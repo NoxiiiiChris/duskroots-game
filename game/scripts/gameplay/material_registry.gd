@@ -128,7 +128,8 @@ static func natural(biome: String, surface: int, step: int) -> String:
 	return BIOME_MATERIAL.get(biome,"earth")
 
 ## Matter a dissolved prop yields: {material: amount}. Grass and plants give
-## fibre, bushes a little besides their wood (A4.5, user 2026-09-28).
+## fibre, bushes a little besides their wood (A4.5, user 2026-09-28); a rock
+## gives stone, or its own `matter` (basalt columns, user 2026-10-04).
 static func prop_yield(prop: Dictionary) -> Dictionary:
 	match str(prop.get("category","")):
 		"tree": return {"wood":12}
@@ -137,7 +138,8 @@ static func prop_yield(prop: Dictionary) -> Dictionary:
 		"prop": return {"wood":4}
 		"rock":
 			var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
-			return {"stone":clampi(roundi(4.0+footprint.x*footprint.y*4.0),4,16)}
+			var matter := str(prop.get("matter",""))
+			return {(matter if buildable(matter) else "stone"):clampi(roundi(4.0+footprint.x*footprint.y*4.0),4,16)}
 	return {}
 
 ## Material a recipe makes.

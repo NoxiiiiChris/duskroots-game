@@ -27,6 +27,16 @@ static func from_screen(screen: Vector2, current: String) -> String:
 			best = direction
 	return best
 
+## The facing `octants` further round from `from` (clockwise on screen; negative: to the left).
+static func turned(from: String, octants: int) -> String:
+	return DIRECTIONS[posmod(DIRECTIONS.find(from)+octants,DIRECTIONS.size())]
+
+## Octants from one facing to another, the short way round (negative: to the left).
+static func steps(from: String, to: String) -> int:
+	var count := DIRECTIONS.size()
+	var half := count>>1
+	return posmod(DIRECTIONS.find(to)-DIRECTIONS.find(from)+half,count)-half
+
 ## World direction (cursor, knockback) mapped back to screen space.
 static func from_world(direction: Vector3, current: String) -> String:
 	return from_screen(CardinalFacing.world_to_screen(direction),current)

@@ -6,9 +6,9 @@ A `Kit` owns the scene and the materials (a written pattern texture per
 material, or a flat colour); a `Piece` collects the geometry of one prop in
 metres (x across, y along, z up) and becomes one object with box-projected
 UVs. Stone and plant parts are small bmeshes (`hexa`, `blob`, `blade`,
-`limb`, `crystal`) shaped by a seeded `random.Random`, so every build gives
-the same model. `export` writes the split GLB and its index (size, height,
-triangles).
+`lathe`, `limb`, `crystal`) shaped by a seeded `random.Random`, so
+every build gives the same model. `export` writes the split GLB and its
+index (size, height, triangles).
 """
 from __future__ import annotations
 
@@ -134,7 +134,7 @@ class Piece:
         self._faces(v, f, mat)
 
     def add(self, part, mat: str) -> None:
-        """Takes over a part built on its own (hexa, blob, blade, crystal)."""
+        """Takes over a part built on its own (hexa, blob, blade, lathe, limb, crystal)."""
         slot = self._slot(mat)
         made: dict = {}
         for face in part.faces:
@@ -260,6 +260,55 @@ def blade(base, yaw: float, length: float, width: float, rise: float, droop: flo
     for (a0, m0, b0), (a1, m1, b1) in zip(rows, rows[1:]):
         bm.faces.new((a0, m0, m1, a1))
         bm.faces.new((m0, b0, b1, m1))
+    return bm
+
+
+def split_end(part, faces: int):
+    """Takes the last `faces` faces off a part (a blade's tip: two faces per
+    segment) and returns them as a part of their own, for another material."""
+    if not 0 < faces < len(part.faces):
+        raise ValueError(f"split_end: {faces} of {len(part.faces)} faces")
+    taken = list(part.faces)[-faces:]
+    end = bmesh.new()
+    made: dict = {}
+    for face in taken:
+        for v in face.verts:
+            if v not in made:
+                made[v] = end.verts.new(v.co)
+        end.faces.new([made[v] for v in face.verts])
+    bmesh.ops.delete(part, geom=taken, context="FACES")
+    return end
+
+
+def lathe(centre, profile, sides: int = 8, ribs: float = 0.0, spin: float = 0.0):
+    """A body turned round the vertical through `centre`: `profile` is its
+    rings (radius, height above the centre) from bottom to top, radius 0
+    closes it to a point; `ribs` pulls every other column in by that share
+    (a cactus's ribs)."""
+    bm = bmesh.new()
+    rings = []
+    for radius, z in profile:
+        if radius <= 0.0:
+            rings.append([bm.verts.new((centre[0], centre[1], centre[2] + z))])
+            continue
+        ring = []
+        for i in range(sides):
+            r, angle = radius * (1.0 - ribs * (i % 2)), spin + math.tau * i / sides
+            ring.append(bm.verts.new((centre[0] + r * math.cos(angle), centre[1] + r * math.sin(angle), centre[2] + z)))
+        rings.append(ring)
+    for low, high in zip(rings, rings[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            if len(low) > 1 and len(high) > 1:
+                bm.faces.new((low[i], low[j], high[j], high[i]))
+            elif len(high) > 1:
+                bm.faces.new((low[0], high[j], high[i]))
+            elif len(low) > 1:
+                bm.faces.new((low[i], low[j], high[0]))
+    for ring, order in ((rings[0], reversed), (rings[-1], list)):
+        if len(ring) > 1:
+            bm.faces.new(tuple(order(ring)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     return bm
 
 

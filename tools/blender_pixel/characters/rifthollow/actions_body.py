@@ -1,37 +1,16 @@
 """Rifthollow body-state clips (user request 2026-09-30, second batch).
 
-Wading and trudging gaits (in place, like the walk), stagger and knockback
+Standing in shallow water (wading and trudging are planned in gaits.py), stagger and knockback
 for the fragment mobs' status effects, death and respawn, and the
 breaststroke swim (character.json "extras" water_level and "submerged"). Stepped keys 3 timeline frames apart.
 """
 from __future__ import annotations
 
-import copy
-
-from pose_kit import _arm, _foot, _limb, _walk_phase, spaced_keys
+from pose_kit import _arm, _foot, _limb, spaced_keys
 
 
-# --- WADE (shallow water): the walk's footfall, but the swing foot lifts high
-# out of the water, short strides, arms held out for balance.
-WADE_LIFT = 2.2          # swing-foot lift over the walk's
-WADE_STRIDE = 0.8        # stride over the walk's
+# --- WADE IDLE (standing in shallow water): arms held out for balance.
 WADE_ARM_OUT = 32
-
-
-def _wade_phase(plant: str, swing: str, i: int):
-    pose = copy.deepcopy(_walk_phase(plant, swing, i))
-    for side in (plant, swing):
-        foot = pose[f"IK_FOOT.{side}"]
-        x, y, z = foot["loc"]
-        foot["loc"] = (x, y * WADE_STRIDE, z * WADE_LIFT if side == swing else z)
-    arm_phase = (1.0, 0.5, 0.0, -0.5)[i]
-    pose["SPINE"]["rot"] = (8, pose["SPINE"]["rot"][1], pose["SPINE"]["rot"][2])
-    pose.update(_arm(plant, -10 * arm_phase, 40, WADE_ARM_OUT))
-    pose.update(_arm(swing, 10 * arm_phase, 40, WADE_ARM_OUT))
-    return pose
-
-
-WADE_POSES = [_wade_phase("L", "R", i) for i in range(4)] + [_wade_phase("R", "L", i) for i in range(4)]
 
 
 def _wade_idle(sway: float, bob: float):
@@ -42,31 +21,6 @@ def _wade_idle(sway: float, bob: float):
 
 
 WADE_IDLE_POSES = [_wade_idle(1, -0.004), _wade_idle(0, 0.004), _wade_idle(-1, -0.004), _wade_idle(0, 0.006)]
-
-
-# --- TRUDGE (deep snow, mud, swamp): heavy high-knee steps, forward lean,
-# deeper bob, elbows bent and swinging wide.
-TRUDGE_LIFT = 1.9
-TRUDGE_STRIDE = 0.85
-
-
-def _trudge_phase(plant: str, swing: str, i: int):
-    pose = copy.deepcopy(_walk_phase(plant, swing, i))
-    for side in (plant, swing):
-        foot = pose[f"IK_FOOT.{side}"]
-        x, y, z = foot["loc"]
-        foot["loc"] = (x, y * TRUDGE_STRIDE, z * TRUDGE_LIFT if side == swing else z)
-    cx, cy, cz = pose["COG"]["loc"]
-    pose["COG"]["loc"] = (cx, cy * 1.6 - 0.012, cz)
-    pose["SPINE"]["rot"] = (12, pose["SPINE"]["rot"][1] * 1.4, pose["SPINE"]["rot"][2])
-    pose["HEAD"]["rot"] = (-8, pose["HEAD"]["rot"][1], pose["HEAD"]["rot"][2])
-    arm_phase = (1.0, 0.5, 0.0, -0.5)[i]
-    pose.update(_arm(plant, -30 * arm_phase, 55, 14))
-    pose.update(_arm(swing, 30 * arm_phase, 55, 14))
-    return pose
-
-
-TRUDGE_POSES = [_trudge_phase("L", "R", i) for i in range(4)] + [_trudge_phase("R", "L", i) for i in range(4)]
 
 
 # --- STAGGER (stunned, loop): the head wobbles round, arms paddle for
@@ -196,9 +150,7 @@ def _tread(scull: float, bob: float):
 SWIM_IDLE_POSES = [_tread(1, 0.0), _tread(0, 0.02), _tread(-1, 0.0), _tread(0, -0.015)]
 
 KEYS = {
-    "RIFTHOLLOW_WADE": spaced_keys(WADE_POSES, 2),
     "RIFTHOLLOW_WADE_IDLE": spaced_keys(WADE_IDLE_POSES),
-    "RIFTHOLLOW_TRUDGE": spaced_keys(TRUDGE_POSES, 2),
     "RIFTHOLLOW_STAGGER": spaced_keys(STAGGER_POSES),
     "RIFTHOLLOW_KNOCKBACK": spaced_keys(KNOCKBACK_POSES),
     "RIFTHOLLOW_DEATH": spaced_keys(DEATH_POSES),

@@ -1,370 +1,424 @@
 {
  "source": "Documentation/progress/world-props-batch1.md",
- "sha256": "e2872a6bbb229adbf96bbe6d398e69e64c4004f1edb67cae7278dd8ab6c2da82",
- "summary": "Progress log of world props batch 1 (ruins and nature fillers): scope, user decisions, what was built, verification and open follow-ups; merged into main 2026-10-02.",
+ "sha256": "141e2beb9251afc9c326dfe0e665f8669aa1a9629b81257685cb8781cd2473b5",
+ "summary": "Progress log of world props batch 1 (self-modelled ruins and nature filler plants): scope, user decisions, what was built, verification and open points; merged into main 2026-10-02.",
  "nodes": [
   {
    "label": "World props batch 1",
    "kind": "phase",
    "line": 1,
-   "note": "Ruins and nature fillers, self-modelled in Blender; merged into main 2026-10-02 on the user's word after his density review."
+   "note": "Ruins (pillars, arch, rune gate with plaza, walls) and nature fillers (flowers, ferns, round bushes); merged into main 2026-10-02 on the user's word after the density review."
   },
   {
-   "label": "Ruin pieces and nature fillers scope",
-   "kind": "decision",
-   "line": 14,
-   "note": "Pillar kit, rubble, free-standing arch, rune gate on a paved plaza, wall pieces; flowers, ferns, round bushes. Houses and settlements out of scope; at most 10,000 triangles per prop; no Meshy credits."
+   "label": "Props self-modelled in Blender, max 10,000 triangles",
+   "kind": "rule",
+   "line": 31,
+   "note": "Batch 1 props are modelled from primitives in Blender at most 10,000 triangles each (largest built 4,858); no Meshy credits spent. Houses and settlements are out of scope."
   },
   {
    "label": "Ruin placement: small groups and composed sites",
    "kind": "decision",
-   "line": 35,
-   "note": "Scattered small groups and composed ruin sites on the landmark regions reserved for ruins (2026-10-01); density 'dezent': a small group about every 100 m, one composed site per ruin landmark region."
+   "line": 38,
+   "note": "User 2026-10-01: scattered small groups plus composed ruin sites on the landmark regions reserved for ruins."
   },
   {
    "label": "Ruins in every biome with a stone cap per biome",
    "kind": "decision",
-   "line": 36,
-   "note": "Blue-grey stone in grass, grove, forest, swamp and snow; the game's stone tones in stone, desert and ash; caps like the rocks (moss, swamp moss, snow, sand dust, ash dust, bare)."
+   "line": 39,
+   "note": "User 2026-10-01: blue-grey stone in grass, grove, forest, swamp and snow; the game's stone tones in stone, desert and ash; caps (moss, swamp moss, snow, sand dust, ash dust, bare) like the rocks."
   },
   {
    "label": "Four rendered turns, never mirrored",
    "kind": "rule",
-   "line": 37,
-   "note": "Ruins use four real rendered turns (0, 45, 90, 135 degrees), never mirrored, so the baked light stays true (new props only for now)."
-  },
-  {
-   "label": "Glow in the biome's element",
-   "kind": "decision",
-   "line": 38,
-   "note": "Rune glyphs and pedestal crystals glow in the biome's element; ash glows in flame (2026-10-01)."
-  },
-  {
-   "label": "Ruins yield no matter and block terrain edits under their foot",
-   "kind": "rule",
    "line": 40,
-   "note": "Category ruin yields no matter; every piece protects the terrain under its foot from edits."
+   "note": "User 2026-10-01: new props get four real rendered turns (0, 45, 90, 135 degrees), never mirrored, so the baked light stays true."
   },
   {
-   "label": "The rune gate is decoration, no function",
+   "label": "Ruin glyphs and crystals glow in the biome's element",
    "kind": "decision",
    "line": 41,
-   "note": "Recorded as the place of the later rift sites; a portal that does something is gameplay and stays the user's decision; the Ancients stay teased only."
+   "note": "User 2026-10-01: rune glyphs and pedestal crystals glow via the existing crystal mask and element tint; ash glows in flame."
   },
   {
-   "label": "Wide ruin pieces never show their narrow end",
+   "label": "Ruins yield no matter and block terrain edits",
    "kind": "rule",
-   "line": 45,
-   "note": "Gate, arch and walls never stand with their narrow end to the camera; their 90 degree sprites stay in stock but are not placed (2026-10-02)."
+   "line": 42,
+   "note": "User 2026-10-01: category ruin yields no matter; every piece blocks terrain edits under its foot; the plaza protects exactly its paved disc (3.7 m radius)."
   },
   {
-   "label": "Every biome carries ruin_cap and cover_density",
-   "kind": "rule",
-   "line": 46,
-   "note": "The biome table names each biome's ruin_cap and cover_density; the build refuses a biome without them; the game reads the cap from the catalogue (also for biomes generated later)."
-  },
-  {
-   "label": "Magic biome ruin and plant variants",
+   "label": "Rune gate is decoration only",
    "kind": "decision",
+   "line": 43,
+   "note": "User 2026-10-01: the gate marks the place of later rift sites and has no function; a portal that does something is gameplay and stays the user's decision; Ancients stay teased only."
+  },
+  {
+   "label": "Ruin and plant density: dezent",
+   "kind": "decision",
+   "line": 44,
+   "note": "User 2026-10-01: a small ruin group about every 100 m, one composed site per ruin landmark region, about four cover plants per 16 m chunk. 2026-10-02 review: ruins fit, plants doubled (grass, grove, magic 0.14; forest 0.12; swamp 0.08)."
+  },
+  {
+   "label": "Wide ruin pieces never show the narrow end to the camera",
+   "kind": "rule",
    "line": 47,
-   "note": "Built, magic biome not generated yet: blue-grey ruins with a violet moss cap, violet-leaf plant variants with softly glowing pale blossoms; ten of twelve plants grow there."
+   "note": "User 2026-10-02: gate, arch and walls are not placed at the 90 degree turn (reads as a post); pillars, rubble and pedestals use all turns."
   },
   {
-   "label": "Bare biomes get no plants from this package",
-   "kind": "decision",
+   "label": "Every biome gets ruin_cap and cover_density",
+   "kind": "rule",
    "line": 48,
-   "note": "Stone, snow, desert and ash get cover density 0.0; fitting plants are a follow-up package, mockups first."
+   "note": "User 2026-10-02: also biomes generated later; the biome table names each biome's ruin_cap and cover_density, the build refuses a biome without them, the game reads the cap from the catalogue."
   },
   {
-   "label": "Doubled plant density",
+   "label": "Magic biome ruins and plants",
    "kind": "decision",
-   "line": 53,
-   "note": "After the user's review ('Mehr Pflanzen'): cover density grass, grove, magic 0.14, forest 0.12, swamp 0.08, about seven plants per 16 m chunk; ruins fit as they are."
+   "line": 49,
+   "note": "User 2026-10-02: blue-grey ruins with a violet moss cap; own plant variants (violet leaves, softly glowing pale blossoms); ten of the twelve plants grow there (not red and yellow flowers)."
+  },
+  {
+   "label": "Bare biomes get no plants from batch 1",
+   "kind": "decision",
+   "line": 50,
+   "note": "User 2026-10-02: stone, snow, desert and ash get cover density 0.0 in this package; fitting plants are a follow-up package (since built as its own package)."
+  },
+  {
+   "label": "Ruin hum sfx_mys_ruin_hum",
+   "kind": "decision",
+   "line": 54,
+   "note": "User 2026-10-02: one quiet hum for all biomes on the glowing parts, signed off by the user; played by RuinSounds at the nearest glowing piece."
+  },
+  {
+   "label": "Rubble sits in the ground like the rocks",
+   "kind": "decision",
+   "line": 58,
+   "note": "User-approved plan 2026-10-02: blocks built deeper than the ground line and cut there, fallen shaft sinks with its far end; proven with the seat check contour_seat.py."
+  },
+  {
+   "label": "Old rocks recoloured to the ruins' stone",
+   "kind": "decision",
+   "line": 46,
+   "note": "Follow-up done 2026-10-04: 'C: voller Ruinen-Ton' under the caps moss, swamp and snow; merged into main 2026-10-04 with the magic rocks and flame crystals."
   },
   {
    "label": "Ash crystals take the flame element",
    "kind": "decision",
-   "line": 54,
-   "note": "The ash fields' element is flame for the rocks' crystals too; they take the tint with the props queue's next rock build."
-  },
-  {
-   "label": "Ruin hum sound",
-   "kind": "decision",
-   "line": 140,
-   "note": "One quiet hum event sfx_mys_ruin_hum for all biomes, signed off by the user and played by RuinSounds at the nearest glowing piece."
-  },
-  {
-   "label": "Rubble seated in the ground",
-   "kind": "decision",
    "line": 56,
-   "note": "The five rubble pieces sit in the ground like the rocks, proven with the seat check contour_seat.py; 140 of 140 rubble sprites seated; stone cover check foot 55 to 89 %."
+   "note": "User 2026-10-02: the ash fields' element is flame for the rocks' crystals too; they take the tint since the rock build of 2026-10-04."
   },
   {
-   "label": "Stone steps on the plaza",
-   "kind": "feature",
-   "line": 145,
-   "note": "Plaza paving answers stone to GroundSurface, stone dust under the foot, paving is never trudged (snow and swamp: plain gait, full speed); user decisions 2026-10-02."
+   "label": "Plaza paving: stone steps, stone dust, no trudging",
+   "kind": "decision",
+   "line": 147,
+   "note": "Follow-up 2026-10-02: GroundSurface answers stone on the plaza, the puff under a foot is stone dust, and paving is never trudged (snow and swamp: plain gait, full speed)."
   },
   {
-   "label": "Plaza protects exactly its paved disc",
+   "label": "Ground cover stays off paving",
    "kind": "rule",
-   "line": 90,
-   "note": "The plaza protects its paved disc (3.7 m radius) from edits; the ground cover stays off it (paving rule, GroundCoverProps.PAVED_GROUP); in deep snow it lies in a shallow hollow."
+   "line": 100,
+   "note": "The plaza is paving: ground cover stays off it (the cover session's paving rule, GroundCoverProps.PAVED_GROUP)."
   },
   {
    "label": "Ruin sites are pure functions of seed and natural terrain",
    "kind": "rule",
-   "line": 79,
-   "note": "Four site layouts (gate plaza, pillar court, wall ruin, arch) placed within 24 m of the region's rolled centre; 45 degree turns; scattered props keep 7 m clear of a site's centre and 2.2 m of any piece; no piece in the spawn clearing."
+   "line": 82,
+   "note": "RuinSites places four layouts (gate plaza, pillar court, wall ruin, arch) from world seed and natural terrain; no ruin piece in the spawn clearing (5 m); scattered props keep 7 m clear of a site's centre, trees 2.5 m more."
   },
   {
-   "label": "Ruin sites search cost left for final performance test",
-   "kind": "open_question",
-   "line": 157,
-   "note": "The ground search reads a few hundred terrain cells on the main thread once per site (45-110 ms under load, cached); the paving test walks paved props per call. Left for the final performance test."
-  },
-  {
-   "label": "Recolour existing rocks to the ruins' stone",
-   "kind": "open_question",
-   "line": 164,
-   "note": "Follow-up (user 2026-10-01), mockup first; not started. Also fitting plants for stone, snow, desert and ash (mockups first)."
-  },
-  {
-   "label": "Foot on plate or floor shows ground colours below",
-   "kind": "open_question",
-   "line": 172,
-   "note": "Left as is: Footfalls.ground_colours knows no plates, and the gait changes at the plaza's rim from one step to the next, as at a plate's edge."
-  },
-  {
-   "label": "Six rubble sprites between 55 and 64 % foot",
-   "kind": "open_question",
-   "line": 177,
-   "note": "Over the 50 % gate of the stone cover check, under the props queue's 65 % target."
-  },
-  {
-   "label": "Phase A4.8",
-   "kind": "phase",
+   "label": "Ruin props reserve the old terrain landmark values",
+   "kind": "decision",
    "line": 93,
-   "note": "Terrain depth and water session; agreed read-only changes to terrain_landmarks.gd for ruins."
+   "note": "terrain_landmarks.gd gained only read-only helpers; site() returns the same values as before and the terrain is unchanged (agreed with the A4.8 session)."
+  },
+  {
+   "label": "Prop modelling kit tools",
+   "kind": "tool",
+   "line": 62,
+   "note": "tools/blender_pixel/props/: model_kit.py (shared kit), prop_sets.py, ruin_props.py, ruin_models.py, flora_props.py; BIOMES in tools/tile_pack/catalog.py gained ruin_cap and cover_density."
+  },
+  {
+   "label": "Prop stage size check",
+   "kind": "tool",
+   "line": 114,
+   "note": "Prop stage check against the player (1.75 m) read factor 0.99 to 1.01 for every tested ruin and plant."
+  },
+  {
+   "label": "Ruin site ground search cost",
+   "kind": "open_question",
+   "line": 159,
+   "note": "A site's ground search reads a few hundred terrain cells on the main thread once per site (45 to 110 ms under load, cached); left for the final performance test."
+  },
+  {
+   "label": "Six bare rubble sprites under the 65 % foot target",
+   "kind": "open_question",
+   "line": 180,
+   "note": "Six of 20 bare rubble sprites stand at 55 to 64 % foot in the stone cover check: over the 50 % gate, under the props queue's 65 % target."
+  },
+  {
+   "label": "Final performance test",
+   "kind": "phase",
+   "line": 159,
+   "note": "Performance work is deferred to this test between the closed Playtest and the alpha release."
   }
  ],
  "edges": [
   {
-   "from": "Ruin pieces and nature fillers scope",
+   "from": "Props self-modelled in Blender, max 10,000 triangles",
    "to": "World props batch 1",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 14
+   "line": 31
   },
   {
    "from": "Ruin placement: small groups and composed sites",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 35
-  },
-  {
-   "from": "Ruin placement: small groups and composed sites",
-   "to": "class:RuinSites",
-   "relation": "implements",
-   "confidence": "EXTRACTED",
-   "line": 79
-  },
-  {
-   "from": "Ruin sites are pure functions of seed and natural terrain",
-   "to": "class:RuinSites",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 79
-  },
-  {
-   "from": "Ruin sites are pure functions of seed and natural terrain",
-   "to": "class:TerrainLandmarks",
-   "relation": "requires",
-   "confidence": "EXTRACTED",
-   "line": 91
-  },
-  {
-   "from": "Ruin sites are pure functions of seed and natural terrain",
-   "to": "Phase A4.8",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 93
-  },
-  {
-   "from": "Ruin sites are pure functions of seed and natural terrain",
-   "to": "Ruin placement: small groups and composed sites",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 79
-  },
-  {
-   "from": "Ruins in every biome with a stone cap per biome",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 36
-  },
-  {
-   "from": "Four rendered turns, never mirrored",
-   "to": "World props batch 1",
-   "relation": "part_of",
-   "confidence": "EXTRACTED",
-   "line": 37
-  },
-  {
-   "from": "Glow in the biome's element",
    "to": "World props batch 1",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 38
   },
   {
-   "from": "Ruins yield no matter and block terrain edits under their foot",
-   "to": "class:WorldPropField",
-   "relation": "references",
+   "from": "Ruins in every biome with a stone cap per biome",
+   "to": "World props batch 1",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 94
+   "line": 39
   },
   {
-   "from": "The rune gate is decoration, no function",
+   "from": "Four rendered turns, never mirrored",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Ruin glyphs and crystals glow in the biome's element",
    "to": "World props batch 1",
    "relation": "part_of",
    "confidence": "EXTRACTED",
    "line": 41
   },
   {
-   "from": "Wide ruin pieces never show their narrow end",
-   "to": "Four rendered turns, never mirrored",
-   "relation": "conceptually_related_to",
+   "from": "Ruins yield no matter and block terrain edits",
+   "to": "World props batch 1",
+   "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 45
+   "line": 42
   },
   {
-   "from": "Every biome carries ruin_cap and cover_density",
+   "from": "Ruins yield no matter and block terrain edits",
+   "to": "class:TerrainEdits",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 42
+  },
+  {
+   "from": "Rune gate is decoration only",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Ruin and plant density: dezent",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 44
+  },
+  {
+   "from": "Wide ruin pieces never show the narrow end to the camera",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Every biome gets ruin_cap and cover_density",
+   "to": "class:WorldPropCatalog",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Every biome gets ruin_cap and cover_density",
    "to": "code:tools/tile_pack/catalog.py",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 67
   },
   {
-   "from": "Every biome carries ruin_cap and cover_density",
-   "to": "class:WorldPropCatalog",
+   "from": "Magic biome ruins and plants",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 49
+  },
+  {
+   "from": "Bare biomes get no plants from batch 1",
+   "to": "doc:Documentation/progress/bare-biome-plants.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 170
+  },
+  {
+   "from": "Ruin hum sfx_mys_ruin_hum",
+   "to": "class:RuinSounds",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 142
+  },
+  {
+   "from": "Ruin hum sfx_mys_ruin_hum",
+   "to": "Ruin glyphs and crystals glow in the biome's element",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Rubble sits in the ground like the rocks",
+   "to": "code:tools/blender_pixel/props/contour_seat.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 58
+  },
+  {
+   "from": "Old rocks recoloured to the ruins' stone",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "Old rocks recoloured to the ruins' stone",
+   "to": "doc:Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "Ash crystals take the flame element",
+   "to": "Ruin glyphs and crystals glow in the biome's element",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Plaza paving: stone steps, stone dust, no trudging",
+   "to": "class:GroundSurface",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 148
+  },
+  {
+   "from": "Plaza paving: stone steps, stone dust, no trudging",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 175
+  },
+  {
+   "from": "Plaza paving: stone steps, stone dust, no trudging",
+   "to": "World props batch 1",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 171
+  },
+  {
+   "from": "Ground cover stays off paving",
+   "to": "class:GroundCoverProps",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 102
+  },
+  {
+   "from": "Ruin sites are pure functions of seed and natural terrain",
+   "to": "class:RuinSites",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 81
+  },
+  {
+   "from": "Ruin sites are pure functions of seed and natural terrain",
+   "to": "class:TerrainLandmarks",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "Ruin sites are pure functions of seed and natural terrain",
+   "to": "code:game/scripts/world/props/ruin_sites.gd",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 81
+  },
+  {
+   "from": "Ruin props reserve the old terrain landmark values",
+   "to": "class:TerrainLandmarks",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "Ruin props reserve the old terrain landmark values",
+   "to": "Ruin sites are pure functions of seed and natural terrain",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "Ruin sites are pure functions of seed and natural terrain",
+   "to": "class:WorldPropField",
    "relation": "references",
    "confidence": "EXTRACTED",
    "line": 96
   },
   {
-   "from": "Magic biome ruin and plant variants",
-   "to": "Every biome carries ruin_cap and cover_density",
-   "relation": "conceptually_related_to",
-   "confidence": "INFERRED",
-   "line": 47
+   "from": "Ruin sites are pure functions of seed and natural terrain",
+   "to": "class:WorldPropScatter",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 97
   },
   {
-   "from": "Bare biomes get no plants from this package",
-   "to": "Every biome carries ruin_cap and cover_density",
-   "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 48
+   "from": "Prop modelling kit tools",
+   "to": "World props batch 1",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 62
   },
   {
-   "from": "Doubled plant density",
+   "from": "Prop modelling kit tools",
+   "to": "code:tools/blender_pixel/props/model_kit.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Prop stage size check",
    "to": "World props batch 1",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 53
+   "line": 114
   },
   {
-   "from": "Doubled plant density",
-   "to": "class:WorldPropScatter",
-   "relation": "references",
-   "confidence": "INFERRED",
-   "line": 77
-  },
-  {
-   "from": "Ash crystals take the flame element",
-   "to": "Glow in the biome's element",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 54
-  },
-  {
-   "from": "Ruin hum sound",
-   "to": "class:RuinSounds",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 141
-  },
-  {
-   "from": "Ruin hum sound",
-   "to": "Glow in the biome's element",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 45
-  },
-  {
-   "from": "Rubble seated in the ground",
-   "to": "code:tools/blender_pixel/props/contour_seat.py",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 56
-  },
-  {
-   "from": "Stone steps on the plaza",
-   "to": "class:GroundSurface",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 146
-  },
-  {
-   "from": "Stone steps on the plaza",
-   "to": "class:Footfalls",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 172
-  },
-  {
-   "from": "Plaza protects exactly its paved disc",
-   "to": "class:GroundCoverProps",
-   "relation": "references",
-   "confidence": "EXTRACTED",
-   "line": 99
-  },
-  {
-   "from": "Plaza protects exactly its paved disc",
-   "to": "Ruins yield no matter and block terrain edits under their foot",
+   "from": "Ruin site ground search cost",
+   "to": "Final performance test",
    "relation": "part_of",
-   "confidence": "INFERRED",
-   "line": 90
+   "confidence": "EXTRACTED",
+   "line": 159
   },
   {
-   "from": "Ruin sites search cost left for final performance test",
+   "from": "Ruin site ground search cost",
    "to": "doc:Documentation/progress/performance.md",
    "relation": "references",
    "confidence": "EXTRACTED",
-   "line": 158
+   "line": 160
   },
   {
-   "from": "Recolour existing rocks to the ruins' stone",
+   "from": "Six bare rubble sprites under the 65 % foot target",
    "to": "World props batch 1",
    "relation": "part_of",
    "confidence": "EXTRACTED",
-   "line": 164
-  },
-  {
-   "from": "Foot on plate or floor shows ground colours below",
-   "to": "Stone steps on the plaza",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 172
-  },
-  {
-   "from": "Six rubble sprites between 55 and 64 % foot",
-   "to": "Rubble seated in the ground",
-   "relation": "conceptually_related_to",
-   "confidence": "EXTRACTED",
-   "line": 177
+   "line": 180
   }
  ]
 }

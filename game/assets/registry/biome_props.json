@@ -54,7 +54,7 @@
     },
     "stone": {
       "density": 0.22,
-      "cover_density": 0.0,
+      "cover_density": 0.12,
       "ruin_cap": "bare",
       "particles": [
         "dust"
@@ -68,7 +68,7 @@
     },
     "snow": {
       "density": 0.26,
-      "cover_density": 0.0,
+      "cover_density": 0.12,
       "ruin_cap": "snow",
       "particles": [
         "snow"
@@ -84,7 +84,7 @@
     },
     "desert": {
       "density": 0.1,
-      "cover_density": 0.0,
+      "cover_density": 0.08,
       "ruin_cap": "sand",
       "particles": [
         "dust"
@@ -126,7 +126,7 @@
     },
     "ash": {
       "density": 0.08,
-      "cover_density": 0.0,
+      "cover_density": 0.08,
       "ruin_cap": "ash",
       "particles": [
         "dust"
@@ -627,7 +627,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -644,7 +643,7 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_00_bare_crystal.png",
       "crystal_elements": {
         "stone": "earth",
-        "magic": "nature"
+        "ash": "flame"
       },
       "depth_m": 1.497,
       "depth_origin_m": 0.832
@@ -698,7 +697,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -715,7 +713,7 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_14_bare_crystal.png",
       "crystal_elements": {
         "stone": "earth",
-        "magic": "nature"
+        "ash": "flame"
       },
       "depth_m": 1.954,
       "depth_origin_m": 1.286
@@ -769,7 +767,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -786,7 +783,7 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_18_bare_crystal.png",
       "crystal_elements": {
         "stone": "earth",
-        "magic": "nature"
+        "ash": "flame"
       },
       "depth_m": 2.391,
       "depth_origin_m": 1.43
@@ -840,7 +837,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -857,7 +853,7 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_26_bare_crystal.png",
       "crystal_elements": {
         "stone": "earth",
-        "magic": "nature"
+        "ash": "flame"
       },
       "depth_m": 0.914,
       "depth_origin_m": 0.662
@@ -911,7 +907,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -928,7 +923,7 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_31_bare_crystal.png",
       "crystal_elements": {
         "stone": "earth",
-        "magic": "nature"
+        "ash": "flame"
       },
       "depth_m": 1.483,
       "depth_origin_m": 0.97
@@ -982,7 +977,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -999,7 +993,7 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_36_bare_crystal.png",
       "crystal_elements": {
         "stone": "earth",
-        "magic": "nature"
+        "ash": "flame"
       },
       "depth_m": 1.777,
       "depth_origin_m": 1.116
@@ -1053,7 +1047,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -1070,7 +1063,7 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_37_bare_crystal.png",
       "crystal_elements": {
         "stone": "earth",
-        "magic": "nature"
+        "ash": "flame"
       },
       "depth_m": 1.951,
       "depth_origin_m": 1.138
@@ -1124,7 +1117,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -1141,7 +1133,7 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_39_bare_crystal.png",
       "crystal_elements": {
         "stone": "earth",
-        "magic": "nature"
+        "ash": "flame"
       },
       "depth_m": 0.86,
       "depth_origin_m": 0.494
@@ -1195,7 +1187,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -1212,7 +1203,7 @@
       "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_46_bare_crystal.png",
       "crystal_elements": {
         "stone": "earth",
-        "magic": "nature"
+        "ash": "flame"
       },
       "depth_m": 2.4,
       "depth_origin_m": 1.523
@@ -1266,7 +1257,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 1,
-        "magic": 1,
         "ash": 1
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -1480,7 +1470,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 5,
-        "magic": 2,
         "ash": 5
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -3777,7 +3766,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 5,
-        "magic": 2,
         "ash": 5
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -4522,7 +4510,6 @@
       "wind": 0.0,
       "biomes": {
         "stone": 5,
-        "magic": 2,
         "ash": 5
       },
       "source": "tools/blender_pixel/props/world_props.py",
@@ -33821,6 +33808,290 @@
       "depth_origin_m": 2.59
     },
     {
+      "id": "flora_agave_r0_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_agave_r0_sand.png",
+      "anchor_px": [
+        8.9,
+        15.3
+      ],
+      "world_height_m": 0.667,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_agave_r0_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.535,
+      "depth_origin_m": 0.496
+    },
+    {
+      "id": "flora_agave_r1_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_agave_r1_sand.png",
+      "anchor_px": [
+        9.4,
+        15.3
+      ],
+      "world_height_m": 0.667,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_agave_r1_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.545,
+      "depth_origin_m": 0.504
+    },
+    {
+      "id": "flora_agave_r2_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_agave_r2_sand.png",
+      "anchor_px": [
+        8.8,
+        14.9
+      ],
+      "world_height_m": 0.667,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_agave_r2_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.57,
+      "depth_origin_m": 0.537
+    },
+    {
+      "id": "flora_agave_r3_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_agave_r3_sand.png",
+      "anchor_px": [
+        8.7,
+        14.8
+      ],
+      "world_height_m": 0.667,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_agave_r3_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.548,
+      "depth_origin_m": 0.501
+    },
+    {
+      "id": "flora_alpine_flower_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_alpine_flower_r0.png",
+      "anchor_px": [
+        10.1,
+        11.9
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_alpine_flower_r0_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_alpine_flower_r0_glow.png",
+      "glow_strength": 0.15,
+      "depth_m": 0.563,
+      "depth_origin_m": 0.428
+    },
+    {
+      "id": "flora_alpine_flower_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_alpine_flower_r1.png",
+      "anchor_px": [
+        10.7,
+        11.4
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_alpine_flower_r1_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_alpine_flower_r1_glow.png",
+      "glow_strength": 0.15,
+      "depth_m": 0.539,
+      "depth_origin_m": 0.396
+    },
+    {
+      "id": "flora_alpine_flower_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_alpine_flower_r2.png",
+      "anchor_px": [
+        7.9,
+        11.8
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_alpine_flower_r2_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_alpine_flower_r2_glow.png",
+      "glow_strength": 0.15,
+      "depth_m": 0.57,
+      "depth_origin_m": 0.389
+    },
+    {
+      "id": "flora_alpine_flower_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_alpine_flower_r3.png",
+      "anchor_px": [
+        9.0,
+        11.9
+      ],
+      "world_height_m": 0.667,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_alpine_flower_r3_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_alpine_flower_r3_glow.png",
+      "glow_strength": 0.15,
+      "depth_m": 0.573,
+      "depth_origin_m": 0.421
+    },
+    {
+      "id": "flora_ash_rose_r0_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ash_rose_r0_ash.png",
+      "anchor_px": [
+        7.5,
+        10.2
+      ],
+      "world_height_m": 0.5,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ash_rose_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.341,
+      "depth_origin_m": 0.265
+    },
+    {
+      "id": "flora_ash_rose_r1_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ash_rose_r1_ash.png",
+      "anchor_px": [
+        6.7,
+        9.4
+      ],
+      "world_height_m": 0.458,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ash_rose_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.34,
+      "depth_origin_m": 0.252
+    },
+    {
+      "id": "flora_ash_rose_r2_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ash_rose_r2_ash.png",
+      "anchor_px": [
+        7.2,
+        9.5
+      ],
+      "world_height_m": 0.458,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ash_rose_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.379,
+      "depth_origin_m": 0.302
+    },
+    {
+      "id": "flora_ash_rose_r3_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ash_rose_r3_ash.png",
+      "anchor_px": [
+        7.2,
+        9.7
+      ],
+      "world_height_m": 0.458,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ash_rose_r3_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.376,
+      "depth_origin_m": 0.289
+    },
+    {
       "id": "flora_bush_round_a_r0",
       "category": "bush",
       "status": "review",
@@ -34585,6 +34856,646 @@
       "depth_origin_m": 1.155
     },
     {
+      "id": "flora_cactus_barrel_r0_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_cactus_barrel_r0_sand.png",
+      "anchor_px": [
+        10.1,
+        10.5
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.222,
+      "layer": "cover",
+      "wind": 0.0,
+      "biomes": {
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.622,
+        0.443
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_cactus_barrel_r0_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.654,
+      "depth_origin_m": 0.417
+    },
+    {
+      "id": "flora_cactus_barrel_r1_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_cactus_barrel_r1_sand.png",
+      "anchor_px": [
+        10.0,
+        12.4
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.265,
+      "layer": "cover",
+      "wind": 0.0,
+      "biomes": {
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.529,
+        0.565
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_cactus_barrel_r1_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.73,
+      "depth_origin_m": 0.363
+    },
+    {
+      "id": "flora_cactus_barrel_r2_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_cactus_barrel_r2_sand.png",
+      "anchor_px": [
+        8.3,
+        14.1
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.222,
+      "layer": "cover",
+      "wind": 0.0,
+      "biomes": {
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.443,
+        0.622
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_cactus_barrel_r2_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.79,
+      "depth_origin_m": 0.423
+    },
+    {
+      "id": "flora_cactus_barrel_r3_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_cactus_barrel_r3_sand.png",
+      "anchor_px": [
+        12.3,
+        14.6
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.265,
+      "layer": "cover",
+      "wind": 0.0,
+      "biomes": {
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.565,
+        0.529
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_cactus_barrel_r3_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.694,
+      "depth_origin_m": 0.404
+    },
+    {
+      "id": "flora_cactus_column_r0_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_cactus_column_r0_sand.png",
+      "anchor_px": [
+        10.8,
+        20.1
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.136,
+      "layer": "cover",
+      "wind": 0.0,
+      "biomes": {
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.554,
+        0.271
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_cactus_column_r0_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.706,
+      "depth_origin_m": 0.581
+    },
+    {
+      "id": "flora_cactus_column_r1_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_cactus_column_r1_sand.png",
+      "anchor_px": [
+        7.0,
+        20.1
+      ],
+      "world_height_m": 1.083,
+      "collision_radius_m": 0.194,
+      "layer": "cover",
+      "wind": 0.0,
+      "biomes": {
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.387,
+        0.499
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_cactus_column_r1_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.695,
+      "depth_origin_m": 0.57
+    },
+    {
+      "id": "flora_cactus_column_r2_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_cactus_column_r2_sand.png",
+      "anchor_px": [
+        5.5,
+        20.4
+      ],
+      "world_height_m": 1.083,
+      "collision_radius_m": 0.136,
+      "layer": "cover",
+      "wind": 0.0,
+      "biomes": {
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.271,
+        0.554
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_cactus_column_r2_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.666,
+      "depth_origin_m": 0.55
+    },
+    {
+      "id": "flora_cactus_column_r3_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_cactus_column_r3_sand.png",
+      "anchor_px": [
+        8.8,
+        20.9
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.194,
+      "layer": "cover",
+      "wind": 0.0,
+      "biomes": {
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.499,
+        0.387
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_cactus_column_r3_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.663,
+      "depth_origin_m": 0.547
+    },
+    {
+      "id": "flora_desert_flower_r0_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_desert_flower_r0_sand.png",
+      "anchor_px": [
+        7.0,
+        11.3
+      ],
+      "world_height_m": 0.542,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_desert_flower_r0_sand_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_desert_flower_r0_sand_glow.png",
+      "glow_strength": 0.15,
+      "depth_m": 0.448,
+      "depth_origin_m": 0.356
+    },
+    {
+      "id": "flora_desert_flower_r1_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_desert_flower_r1_sand.png",
+      "anchor_px": [
+        6.2,
+        12.4
+      ],
+      "world_height_m": 0.583,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_desert_flower_r1_sand_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_desert_flower_r1_sand_glow.png",
+      "glow_strength": 0.15,
+      "depth_m": 0.412,
+      "depth_origin_m": 0.324
+    },
+    {
+      "id": "flora_desert_flower_r2_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_desert_flower_r2_sand.png",
+      "anchor_px": [
+        7.1,
+        13.0
+      ],
+      "world_height_m": 0.583,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_desert_flower_r2_sand_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_desert_flower_r2_sand_glow.png",
+      "glow_strength": 0.15,
+      "depth_m": 0.448,
+      "depth_origin_m": 0.359
+    },
+    {
+      "id": "flora_desert_flower_r3_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_desert_flower_r3_sand.png",
+      "anchor_px": [
+        8.3,
+        13.3
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_desert_flower_r3_sand_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_desert_flower_r3_sand_glow.png",
+      "glow_strength": 0.15,
+      "depth_m": 0.402,
+      "depth_origin_m": 0.354
+    },
+    {
+      "id": "flora_dwarf_heath_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_dwarf_heath_r0.png",
+      "anchor_px": [
+        10.7,
+        9.9
+      ],
+      "world_height_m": 0.583,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_dwarf_heath_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.525,
+      "depth_origin_m": 0.3
+    },
+    {
+      "id": "flora_dwarf_heath_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_dwarf_heath_r1.png",
+      "anchor_px": [
+        9.0,
+        9.8
+      ],
+      "world_height_m": 0.583,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_dwarf_heath_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.56,
+      "depth_origin_m": 0.312
+    },
+    {
+      "id": "flora_dwarf_heath_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_dwarf_heath_r2.png",
+      "anchor_px": [
+        9.9,
+        9.6
+      ],
+      "world_height_m": 0.583,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_dwarf_heath_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.661,
+      "depth_origin_m": 0.371
+    },
+    {
+      "id": "flora_dwarf_heath_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_dwarf_heath_r3.png",
+      "anchor_px": [
+        10.3,
+        8.4
+      ],
+      "world_height_m": 0.542,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_dwarf_heath_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.507,
+      "depth_origin_m": 0.32
+    },
+    {
+      "id": "flora_ember_bloom_r0_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_bloom_r0_ash.png",
+      "anchor_px": [
+        7.0,
+        11.4
+      ],
+      "world_height_m": 0.583,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_bloom_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_bloom_r0_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.506,
+      "depth_origin_m": 0.405
+    },
+    {
+      "id": "flora_ember_bloom_r1_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_bloom_r1_ash.png",
+      "anchor_px": [
+        8.4,
+        11.9
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_bloom_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_bloom_r1_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.566,
+      "depth_origin_m": 0.432
+    },
+    {
+      "id": "flora_ember_bloom_r2_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_bloom_r2_ash.png",
+      "anchor_px": [
+        7.6,
+        12.6
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_bloom_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_bloom_r2_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.553,
+      "depth_origin_m": 0.399
+    },
+    {
+      "id": "flora_ember_bloom_r3_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_bloom_r3_ash.png",
+      "anchor_px": [
+        9.1,
+        13.0
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_bloom_r3_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_bloom_r3_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.471,
+      "depth_origin_m": 0.37
+    },
+    {
+      "id": "flora_ember_mushrooms_r0_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r0_ash.png",
+      "anchor_px": [
+        12.1,
+        12.0
+      ],
+      "world_height_m": 0.583,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r0_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.514,
+      "depth_origin_m": 0.388
+    },
+    {
+      "id": "flora_ember_mushrooms_r1_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r1_ash.png",
+      "anchor_px": [
+        10.7,
+        12.5
+      ],
+      "world_height_m": 0.667,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r1_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.669,
+      "depth_origin_m": 0.355
+    },
+    {
+      "id": "flora_ember_mushrooms_r2_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r2_ash.png",
+      "anchor_px": [
+        6.9,
+        13.5
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r2_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.795,
+      "depth_origin_m": 0.45
+    },
+    {
+      "id": "flora_ember_mushrooms_r3_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r3_ash.png",
+      "anchor_px": [
+        12.0,
+        13.4
+      ],
+      "world_height_m": 0.75,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r3_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_mushrooms_r3_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.612,
+      "depth_origin_m": 0.415
+    },
+    {
       "id": "flora_fern_a_r0",
       "category": "plant",
       "status": "review",
@@ -34967,6 +35878,98 @@
       "depth_strength": 1.0,
       "depth_m": 0.606,
       "depth_origin_m": 0.499
+    },
+    {
+      "id": "flora_fireweed_r0_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_fireweed_r0_ash.png",
+      "anchor_px": [
+        8.3,
+        17.2
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_fireweed_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.684,
+      "depth_origin_m": 0.509
+    },
+    {
+      "id": "flora_fireweed_r1_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_fireweed_r1_ash.png",
+      "anchor_px": [
+        7.5,
+        17.2
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_fireweed_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.705,
+      "depth_origin_m": 0.495
+    },
+    {
+      "id": "flora_fireweed_r2_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_fireweed_r2_ash.png",
+      "anchor_px": [
+        7.6,
+        17.9
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_fireweed_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.7,
+      "depth_origin_m": 0.53
+    },
+    {
+      "id": "flora_fireweed_r3_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_fireweed_r3_ash.png",
+      "anchor_px": [
+        8.5,
+        18.8
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_fireweed_r3_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.602,
+      "depth_origin_m": 0.511
     },
     {
       "id": "flora_flower_blue_mossy_r0_magic",
@@ -35853,6 +36856,198 @@
       "depth_origin_m": 0.536
     },
     {
+      "id": "flora_frost_fern_r0_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_frost_fern_r0_snow.png",
+      "anchor_px": [
+        14.9,
+        19.5
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_frost_fern_r0_snow_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_frost_fern_r0_snow_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.943,
+      "depth_origin_m": 0.74
+    },
+    {
+      "id": "flora_frost_fern_r1_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_frost_fern_r1_snow.png",
+      "anchor_px": [
+        14.5,
+        21.0
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_frost_fern_r1_snow_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_frost_fern_r1_snow_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.908,
+      "depth_origin_m": 0.768
+    },
+    {
+      "id": "flora_frost_fern_r2_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_frost_fern_r2_snow.png",
+      "anchor_px": [
+        15.3,
+        18.5
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_frost_fern_r2_snow_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_frost_fern_r2_snow_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.853,
+      "depth_origin_m": 0.734
+    },
+    {
+      "id": "flora_frost_fern_r3_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_frost_fern_r3_snow.png",
+      "anchor_px": [
+        14.1,
+        18.1
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_frost_fern_r3_snow_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_frost_fern_r3_snow_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.921,
+      "depth_origin_m": 0.733
+    },
+    {
+      "id": "flora_houseleek_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_houseleek_r0.png",
+      "anchor_px": [
+        10.9,
+        10.9
+      ],
+      "world_height_m": 0.583,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_houseleek_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.61,
+      "depth_origin_m": 0.371
+    },
+    {
+      "id": "flora_houseleek_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_houseleek_r1.png",
+      "anchor_px": [
+        9.5,
+        11.6
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_houseleek_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.621,
+      "depth_origin_m": 0.346
+    },
+    {
+      "id": "flora_houseleek_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_houseleek_r2.png",
+      "anchor_px": [
+        8.9,
+        12.5
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_houseleek_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.666,
+      "depth_origin_m": 0.354
+    },
+    {
+      "id": "flora_houseleek_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_houseleek_r3.png",
+      "anchor_px": [
+        9.8,
+        13.6
+      ],
+      "world_height_m": 0.75,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_houseleek_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.526,
+      "depth_origin_m": 0.315
+    },
+    {
       "id": "flora_leafy_a_r0",
       "category": "plant",
       "status": "review",
@@ -36235,6 +37430,466 @@
       "depth_strength": 1.0,
       "depth_m": 0.724,
       "depth_origin_m": 0.69
+    },
+    {
+      "id": "flora_mountain_grass_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_mountain_grass_r0.png",
+      "anchor_px": [
+        8.2,
+        15.0
+      ],
+      "world_height_m": 0.667,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_mountain_grass_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.541,
+      "depth_origin_m": 0.517
+    },
+    {
+      "id": "flora_mountain_grass_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_mountain_grass_r1.png",
+      "anchor_px": [
+        10.1,
+        16.3
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_mountain_grass_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.529,
+      "depth_origin_m": 0.508
+    },
+    {
+      "id": "flora_mountain_grass_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_mountain_grass_r2.png",
+      "anchor_px": [
+        7.8,
+        16.4
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_mountain_grass_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.548,
+      "depth_origin_m": 0.516
+    },
+    {
+      "id": "flora_mountain_grass_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_mountain_grass_r3.png",
+      "anchor_px": [
+        8.9,
+        15.2
+      ],
+      "world_height_m": 0.667,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "stone": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_mountain_grass_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.596,
+      "depth_origin_m": 0.573
+    },
+    {
+      "id": "flora_seed_stalks_r0_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r0_snow.png",
+      "anchor_px": [
+        11.9,
+        21.9
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r0_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.836,
+      "depth_origin_m": 0.668
+    },
+    {
+      "id": "flora_seed_stalks_r1_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r1_snow.png",
+      "anchor_px": [
+        9.3,
+        23.3
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r1_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.886,
+      "depth_origin_m": 0.68
+    },
+    {
+      "id": "flora_seed_stalks_r2_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r2_snow.png",
+      "anchor_px": [
+        5.2,
+        23.2
+      ],
+      "world_height_m": 1.167,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r2_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.056,
+      "depth_origin_m": 0.753
+    },
+    {
+      "id": "flora_seed_stalks_r3_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r3_snow.png",
+      "anchor_px": [
+        10.8,
+        22.9
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_seed_stalks_r3_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.941,
+      "depth_origin_m": 0.711
+    },
+    {
+      "id": "flora_snowdrop_r0_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r0_snow.png",
+      "anchor_px": [
+        8.7,
+        15.3
+      ],
+      "world_height_m": 0.75,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r0_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.647,
+      "depth_origin_m": 0.477
+    },
+    {
+      "id": "flora_snowdrop_r1_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r1_snow.png",
+      "anchor_px": [
+        7.4,
+        16.1
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r1_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.715,
+      "depth_origin_m": 0.515
+    },
+    {
+      "id": "flora_snowdrop_r2_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r2_snow.png",
+      "anchor_px": [
+        6.7,
+        16.6
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r2_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.69,
+      "depth_origin_m": 0.495
+    },
+    {
+      "id": "flora_snowdrop_r3_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r3_snow.png",
+      "anchor_px": [
+        9.1,
+        16.3
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_snowdrop_r3_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.573,
+      "depth_origin_m": 0.414
+    },
+    {
+      "id": "flora_thorn_bush_r0_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r0_sand.png",
+      "anchor_px": [
+        15.1,
+        20.2
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r0_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.711,
+      "depth_origin_m": 0.611
+    },
+    {
+      "id": "flora_thorn_bush_r1_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r1_sand.png",
+      "anchor_px": [
+        14.3,
+        19.1
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r1_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.86,
+      "depth_origin_m": 0.77
+    },
+    {
+      "id": "flora_thorn_bush_r2_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r2_sand.png",
+      "anchor_px": [
+        12.4,
+        19.3
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r2_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.937,
+      "depth_origin_m": 0.794
+    },
+    {
+      "id": "flora_thorn_bush_r3_sand",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r3_sand.png",
+      "anchor_px": [
+        11.8,
+        19.1
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_thorn_bush_r3_sand_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.785,
+      "depth_origin_m": 0.697
+    },
+    {
+      "id": "flora_winterberry_r0_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_winterberry_r0_snow.png",
+      "anchor_px": [
+        12.6,
+        23.3
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_winterberry_r0_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.824,
+      "depth_origin_m": 0.739
+    },
+    {
+      "id": "flora_winterberry_r1_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_winterberry_r1_snow.png",
+      "anchor_px": [
+        10.3,
+        22.2
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_winterberry_r1_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.805,
+      "depth_origin_m": 0.71
+    },
+    {
+      "id": "flora_winterberry_r2_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_winterberry_r2_snow.png",
+      "anchor_px": [
+        8.9,
+        24.2
+      ],
+      "world_height_m": 1.083,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_winterberry_r2_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.786,
+      "depth_origin_m": 0.697
+    },
+    {
+      "id": "flora_winterberry_r3_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_winterberry_r3_snow.png",
+      "anchor_px": [
+        11.1,
+        24.0
+      ],
+      "world_height_m": 1.083,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_winterberry_r3_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.846,
+      "depth_origin_m": 0.76
     },
     {
       "id": "wood_bare_a_r0",
@@ -37030,7 +38685,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37061,7 +38716,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37092,7 +38747,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37123,7 +38778,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37154,7 +38809,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37185,7 +38840,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37216,7 +38871,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37247,7 +38902,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37278,7 +38933,7 @@
       "layer": "main",
       "wind": 0.0,
       "biomes": {
-        "ash": 4
+        "ash": 8
       },
       "source": "tools/blender_pixel/props/tree_props.py",
       "mirror": false,
@@ -37864,6 +39519,1203 @@
       "depth_strength": 0.7,
       "depth_m": 5.044,
       "depth_origin_m": 4.104
+    },
+    {
+      "id": "volc_basalt_fallen_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r0_ash.png",
+      "anchor_px": [
+        32.0,
+        17.0
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 0.619,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 9
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.918,
+        1.237
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "matter": "basalt",
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.333,
+      "depth_origin_m": 1.122
+    },
+    {
+      "id": "volc_basalt_fallen_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r1_ash.png",
+      "anchor_px": [
+        13.0,
+        27.1
+      ],
+      "world_height_m": 1.583,
+      "collision_radius_m": 0.755,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 9
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.511,
+        1.794
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "matter": "basalt",
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.895,
+      "depth_origin_m": 0.618
+    },
+    {
+      "id": "volc_basalt_fallen_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r2_ash.png",
+      "anchor_px": [
+        39.2,
+        26.8
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 0.719,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 9
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.438,
+        1.663
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "matter": "basalt",
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_fallen_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.76,
+      "depth_origin_m": 0.521
+    },
+    {
+      "id": "volc_basalt_low_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r0_ash.png",
+      "anchor_px": [
+        21.5,
+        23.4
+      ],
+      "world_height_m": 1.583,
+      "collision_radius_m": 0.75,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.6,
+        1.5
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.6,
+            1.5
+          ],
+          "offset": [
+            0.0,
+            -0.0
+          ],
+          "yaw_deg": 0.0
+        }
+      ],
+      "matter": "basalt",
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.699,
+      "depth_origin_m": 0.908
+    },
+    {
+      "id": "volc_basalt_low_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r1_ash.png",
+      "anchor_px": [
+        21.6,
+        20.8
+      ],
+      "world_height_m": 1.458,
+      "collision_radius_m": 1.05,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        2.099,
+        2.136
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.6,
+            1.5
+          ],
+          "offset": [
+            -0.0,
+            -0.0
+          ],
+          "yaw_deg": 120.0
+        }
+      ],
+      "matter": "basalt",
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.799,
+      "depth_origin_m": 1.006
+    },
+    {
+      "id": "volc_basalt_low_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r2_ash.png",
+      "anchor_px": [
+        26.5,
+        22.1
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 1.05,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        2.099,
+        2.136
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.6,
+            1.5
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "yaw_deg": 240.0
+        }
+      ],
+      "matter": "basalt",
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_low_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.775,
+      "depth_origin_m": 0.984
+    },
+    {
+      "id": "volc_basalt_tall_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r0_ash.png",
+      "anchor_px": [
+        26.5,
+        58.0
+      ],
+      "world_height_m": 3.0,
+      "collision_radius_m": 0.6,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 8
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.3,
+        1.2
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.2
+          ],
+          "offset": [
+            0.0,
+            -0.0
+          ],
+          "yaw_deg": 0.0
+        }
+      ],
+      "matter": "basalt",
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 2.504,
+      "depth_origin_m": 1.716
+    },
+    {
+      "id": "volc_basalt_tall_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r1_ash.png",
+      "anchor_px": [
+        26.4,
+        57.2
+      ],
+      "world_height_m": 2.958,
+      "collision_radius_m": 0.845,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 8
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.689,
+        1.726
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.2
+          ],
+          "offset": [
+            -0.0,
+            -0.0
+          ],
+          "yaw_deg": 120.0
+        }
+      ],
+      "matter": "basalt",
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 2.648,
+      "depth_origin_m": 1.858
+    },
+    {
+      "id": "volc_basalt_tall_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r2_ash.png",
+      "anchor_px": [
+        21.5,
+        58.1
+      ],
+      "world_height_m": 3.0,
+      "collision_radius_m": 0.845,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 8
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.689,
+        1.726
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.2
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "yaw_deg": 240.0
+        }
+      ],
+      "matter": "basalt",
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_basalt_tall_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 2.515,
+      "depth_origin_m": 1.725
+    },
+    {
+      "id": "volc_slag_boulder_cold_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r0_ash.png",
+      "anchor_px": [
+        18.6,
+        17.7
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.469,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.266,
+        0.938
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.103,
+      "depth_origin_m": 0.603
+    },
+    {
+      "id": "volc_slag_boulder_cold_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r1_ash.png",
+      "anchor_px": [
+        18.5,
+        17.9
+      ],
+      "world_height_m": 1.167,
+      "collision_radius_m": 0.548,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.097,
+        1.18
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.33,
+      "depth_origin_m": 0.672
+    },
+    {
+      "id": "volc_slag_boulder_cold_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r2_ash.png",
+      "anchor_px": [
+        16.5,
+        16.5
+      ],
+      "world_height_m": 1.208,
+      "collision_radius_m": 0.488,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.976,
+        1.291
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_cold_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.359,
+      "depth_origin_m": 0.737
+    },
+    {
+      "id": "volc_slag_boulder_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r0_ash.png",
+      "anchor_px": [
+        18.4,
+        15.9
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.479,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.268,
+        0.958
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r0_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.08,
+      "depth_origin_m": 0.601
+    },
+    {
+      "id": "volc_slag_boulder_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r1_ash.png",
+      "anchor_px": [
+        19.1,
+        16.4
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.539,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.079,
+        1.165
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r1_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.247,
+      "depth_origin_m": 0.62
+    },
+    {
+      "id": "volc_slag_boulder_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r2_ash.png",
+      "anchor_px": [
+        16.6,
+        17.8
+      ],
+      "world_height_m": 1.292,
+      "collision_radius_m": 0.499,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        0.998,
+        1.274
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_boulder_r2_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.344,
+      "depth_origin_m": 0.759
+    },
+    {
+      "id": "volc_slag_cone_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r0_ash.png",
+      "anchor_px": [
+        23.9,
+        26.2
+      ],
+      "world_height_m": 1.792,
+      "collision_radius_m": 0.65,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 6
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.3,
+        1.3
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.3
+          ],
+          "offset": [
+            0.0,
+            -0.0
+          ],
+          "yaw_deg": 0.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r0_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.745,
+      "depth_origin_m": 0.97
+    },
+    {
+      "id": "volc_slag_cone_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r1_ash.png",
+      "anchor_px": [
+        30.7,
+        26.8
+      ],
+      "world_height_m": 1.75,
+      "collision_radius_m": 0.888,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 6
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.776,
+        1.776
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.3
+          ],
+          "offset": [
+            -0.0,
+            -0.0
+          ],
+          "yaw_deg": 120.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r1_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.689,
+      "depth_origin_m": 0.872
+    },
+    {
+      "id": "volc_slag_cone_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r2_ash.png",
+      "anchor_px": [
+        29.7,
+        27.0
+      ],
+      "world_height_m": 1.833,
+      "collision_radius_m": 0.888,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 6
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "collision_footprint_m": [
+        1.776,
+        1.776
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "colliders": [
+        {
+          "size": [
+            1.3,
+            1.3
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "yaw_deg": 240.0
+        }
+      ],
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_cone_r2_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 2.0,
+      "depth_origin_m": 1.013
+    },
+    {
+      "id": "volc_slag_heap_r0_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r0_ash.png",
+      "anchor_px": [
+        21.1,
+        16.0
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r0_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.234,
+      "depth_origin_m": 0.656
+    },
+    {
+      "id": "volc_slag_heap_r1_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r1_ash.png",
+      "anchor_px": [
+        21.5,
+        15.7
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r1_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.358,
+      "depth_origin_m": 0.699
+    },
+    {
+      "id": "volc_slag_heap_r2_ash",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r2_ash.png",
+      "anchor_px": [
+        21.6,
+        16.2
+      ],
+      "world_height_m": 1.167,
+      "collision_radius_m": 0.0,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "ash": 10
+      },
+      "source": "tools/blender_pixel/props/volcanic_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/volcanic/volc_slag_heap_r2_ash_glow.png",
+      "glow_strength": 0.8,
+      "depth_m": 1.279,
+      "depth_origin_m": 0.696
+    },
+    {
+      "id": "bp_crystal_00_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_00_magic.png",
+      "anchor_px": [
+        23.0,
+        34.7
+      ],
+      "world_height_m": 1.958,
+      "collision_radius_m": 0.645,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.473,
+        1.291
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_00_magic_n.png",
+      "depth_strength": 1.0,
+      "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_00_magic_crystal.png",
+      "crystal_elements": {
+        "magic": "nature"
+      },
+      "depth_m": 1.497,
+      "depth_origin_m": 0.832
+    },
+    {
+      "id": "bp_crystal_14_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_14_magic.png",
+      "anchor_px": [
+        14.5,
+        23.8
+      ],
+      "world_height_m": 1.417,
+      "collision_radius_m": 0.428,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        0.857,
+        1.292
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_14_magic_n.png",
+      "depth_strength": 1.0,
+      "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_14_magic_crystal.png",
+      "crystal_elements": {
+        "magic": "nature"
+      },
+      "depth_m": 1.954,
+      "depth_origin_m": 1.286
+    },
+    {
+      "id": "bp_crystal_18_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_18_magic.png",
+      "anchor_px": [
+        27.0,
+        37.9
+      ],
+      "world_height_m": 2.292,
+      "collision_radius_m": 0.876,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.753,
+        1.848
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_18_magic_n.png",
+      "depth_strength": 1.0,
+      "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_18_magic_crystal.png",
+      "crystal_elements": {
+        "magic": "nature"
+      },
+      "depth_m": 2.391,
+      "depth_origin_m": 1.43
+    },
+    {
+      "id": "bp_crystal_26_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_26_magic.png",
+      "anchor_px": [
+        10.5,
+        27.3
+      ],
+      "world_height_m": 1.333,
+      "collision_radius_m": 0.239,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        0.582,
+        0.478
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_26_magic_n.png",
+      "depth_strength": 1.0,
+      "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_26_magic_crystal.png",
+      "crystal_elements": {
+        "magic": "nature"
+      },
+      "depth_m": 0.914,
+      "depth_origin_m": 0.662
+    },
+    {
+      "id": "bp_crystal_31_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_31_magic.png",
+      "anchor_px": [
+        18.5,
+        38.3
+      ],
+      "world_height_m": 2.0,
+      "collision_radius_m": 0.519,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.165,
+        1.039
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_31_magic_n.png",
+      "depth_strength": 1.0,
+      "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_31_magic_crystal.png",
+      "crystal_elements": {
+        "magic": "nature"
+      },
+      "depth_m": 1.483,
+      "depth_origin_m": 0.97
+    },
+    {
+      "id": "bp_crystal_36_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_36_magic.png",
+      "anchor_px": [
+        20.5,
+        38.9
+      ],
+      "world_height_m": 2.083,
+      "collision_radius_m": 0.602,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.203,
+        1.279
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_36_magic_n.png",
+      "depth_strength": 1.0,
+      "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_36_magic_crystal.png",
+      "crystal_elements": {
+        "magic": "nature"
+      },
+      "depth_m": 1.777,
+      "depth_origin_m": 1.116
+    },
+    {
+      "id": "bp_crystal_37_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_37_magic.png",
+      "anchor_px": [
+        23.5,
+        45.7
+      ],
+      "world_height_m": 2.5,
+      "collision_radius_m": 0.723,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.446,
+        1.578
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_37_magic_n.png",
+      "depth_strength": 1.0,
+      "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_37_magic_crystal.png",
+      "crystal_elements": {
+        "magic": "nature"
+      },
+      "depth_m": 1.951,
+      "depth_origin_m": 1.138
+    },
+    {
+      "id": "bp_crystal_39_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_39_magic.png",
+      "anchor_px": [
+        11.0,
+        22.0
+      ],
+      "world_height_m": 1.208,
+      "collision_radius_m": 0.306,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        0.613,
+        0.73
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_39_magic_n.png",
+      "depth_strength": 1.0,
+      "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_39_magic_crystal.png",
+      "crystal_elements": {
+        "magic": "nature"
+      },
+      "depth_m": 0.86,
+      "depth_origin_m": 0.494
+    },
+    {
+      "id": "bp_crystal_46_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_46_magic.png",
+      "anchor_px": [
+        22.5,
+        34.6
+      ],
+      "world_height_m": 2.083,
+      "collision_radius_m": 0.667,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.335,
+        1.71
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_46_magic_n.png",
+      "depth_strength": 1.0,
+      "crystal_mask": "res://assets/runtime/world/props/blender/bp_crystal_46_magic_crystal.png",
+      "crystal_elements": {
+        "magic": "nature"
+      },
+      "depth_m": 2.4,
+      "depth_origin_m": 1.523
+    },
+    {
+      "id": "bp_crystal_50_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_crystal_50_magic.png",
+      "anchor_px": [
+        28.0,
+        31.0
+      ],
+      "world_height_m": 2.292,
+      "collision_radius_m": 0.878,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.757,
+        2.617
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_crystal_50_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 3.014,
+      "depth_origin_m": 1.738
+    },
+    {
+      "id": "bp_rock_02_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_rock_02_magic.png",
+      "anchor_px": [
+        41.0,
+        30.4
+      ],
+      "world_height_m": 1.958,
+      "collision_radius_m": 0.881,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        2.667,
+        1.762
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_02_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 2.077,
+      "depth_origin_m": 1.166
+    },
+    {
+      "id": "bp_rock_20_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_rock_20_magic.png",
+      "anchor_px": [
+        13.5,
+        23.4
+      ],
+      "world_height_m": 1.25,
+      "collision_radius_m": 0.368,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        0.745,
+        0.737
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_20_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.126,
+      "depth_origin_m": 0.732
+    },
+    {
+      "id": "bp_rock_25_magic",
+      "category": "rock",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/blender/bp_rock_25_magic.png",
+      "anchor_px": [
+        27.0,
+        27.3
+      ],
+      "world_height_m": 1.625,
+      "collision_radius_m": 0.619,
+      "layer": "main",
+      "wind": 0.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/world_props.py",
+      "collision_footprint_m": [
+        1.69,
+        1.238
+      ],
+      "collision_offset_m": [
+        0.0,
+        0.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/blender/bp_rock_25_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.39,
+      "depth_origin_m": 0.749
     }
   ]
 }

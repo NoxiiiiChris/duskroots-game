@@ -16,6 +16,7 @@ above (a turn to the left). A clip's frame is where the body stands and faces at
     stop(REST, pattern, strike=0.5, brake=0.2, seconds=0.2)   # after that strike, ends in the stance
     change(REST, walk_pattern, run_pattern, strike=0.0, seconds=0.2, cycles=0.5)
     curve(REST, pattern, strike=0.0, angle=45.0)  # one cycle that ends facing `angle` further left
+    veer(REST, pattern, phase=0.0, angle=45.0, seconds=0.2)   # the way turns at once, the body follows
     step_turn(REST, angle=45.0, seconds=0.4, lift=0.04, order=(0, 1))   # ((0, 3), (1, 2)): in pairs
 
 What is guaranteed where two clips meet: every foot planted in both stands on the same spot (gap()). A foot
@@ -186,11 +187,13 @@ def _ramped(v0: float, v1: float, seconds: float, travel: float | None = None) -
 
 def _plan(rest: tuple[Vec, ...], before: Pattern | None, after: Pattern | None, duration: float, phase0: float,
           pace: _Pace, heading: Callable[[float], float], stand: Callable[[float], float],
-          mix: Callable[[float], float], cycles: float | None = None, join: bool = False) -> Motion:
+          mix: Callable[[float], float], cycles: float | None = None, join: bool = False,
+          course: Callable[[float], float] | None = None) -> Motion:
     """Simulates the feet. `before` is the gait the clip starts in (None: out of the stance), `after` the gait
     it ends in (None: into the stance); phase0 is the cycle phase at t = 0 in the gait that schedules the
     clip's steps (`after`, or `before` for a stop). pace and heading (degrees the body and its way have
-    turned to the left) are functions of the clip's time;
+    turned to the left) are functions of the clip's time; `course` (None: the heading) turns the body's way
+    on its own, the heading then only turns the body (a foot lands along the way, under the turned body);
     `cycles` is how far the cycle clock runs during the clip (None: at the scheduling gait's own rate);
     `join`: a foot that lands in the clip and stands through its end is set down where the gait after the
     clip has it then (it will lift that gait's reach behind its rest spot), not centred on its own stance."""
@@ -205,6 +208,7 @@ def _plan(rest: tuple[Vec, ...], before: Pattern | None, after: Pattern | None, 
     clamp = lambda t: min(max(t, 0.0), duration)
     times = [t0 + i * DT for i in range(count)]
     psi = [heading(clamp(t)) for t in times]
+    along = psi if course is None else [course(clamp(t)) for t in times]
     way = [pace.way(t) for t in times]
     # the cycle clock: the lead gait's before the clip, the scheduling gait's from its start
     in_clip = DT / gait.period if cycles is None else cycles / (end_i - count_before)
@@ -217,10 +221,10 @@ def _plan(rest: tuple[Vec, ...], before: Pattern | None, after: Pattern | None, 
         phase[i] = back - (count_before - i) * DT / lead.period
     path: list[Vec] = [(0.0, 0.0)] * count
     for i in range(count_before + 1, count):
-        ahead = rot((0.0, way[i] - way[i - 1]), (psi[i - 1] + psi[i]) / 2.0)
+        ahead = rot((0.0, way[i] - way[i - 1]), (along[i - 1] + along[i]) / 2.0)
         path[i] = (path[i - 1][0] + ahead[0], path[i - 1][1] + ahead[1])
     for i in range(count_before - 1, -1, -1):
-        ahead = rot((0.0, way[i + 1] - way[i]), (psi[i] + psi[i + 1]) / 2.0)
+        ahead = rot((0.0, way[i + 1] - way[i]), (along[i] + along[i + 1]) / 2.0)
         path[i] = (path[i + 1][0] - ahead[0], path[i + 1][1] - ahead[1])
     stopped_i = (next((i for i in range(count_before, count) if pace.speed(times[i]) <= STILL_EPS), count)
                  if after is None else count)
@@ -273,7 +277,11 @@ def _plan(rest: tuple[Vec, ...], before: Pattern | None, after: Pattern | None, 
                         reach = before.reach() if land_i <= count_before else stance_way(k, land_i, lift_again) / 2.0
                         if join and count_before <= land_i <= end_i < lift_again:
                             reach = stance_way(k, land_i, lift_again) - after.reach()
-                        ahead = rot((r[0], r[1] + reach), psi[land_i])
+                        if along is psi:
+                            ahead = rot((r[0], r[1] + reach), psi[land_i])
+                        else:
+                            under, onward = rot(r, psi[land_i]), rot((0.0, reach), along[land_i])
+                            ahead = (under[0] + onward[0], under[1] + onward[1])
                         to_spot, to_yaw = (path[land_i][0] + ahead[0], path[land_i][1] + ahead[1]), psi[land_i]
                     height = (before.lift + (after.lift - before.lift) * mix(clamp(times[i]))
                               if before and after else gait.lift)
@@ -355,6 +363,72 @@ def curve(rest: tuple[Vec, ...], gait: Pattern, strike: float, angle: float) -> 
     turned = lambda t: angle * smooth(2.0 * t / gait.period)
     return _plan(rest, gait, gait, gait.period, strike, _ramped(gait.speed, gait.speed, gait.period), turned,
                  lambda t: 0.0, lambda t: 0.0)
+
+
+def settle(rest: tuple[Vec, ...], gait: Pattern, phase: float, travel: float, brake: float, land: float,
+           close: float) -> Motion:
+    """Out of the gait at any moment of its cycle, for a body that stops when it is told to and not on a
+    strike (the player: its physics brakes it). The body comes to rest over `brake` s, covering `travel`;
+    within `land` s every foot in the air sets down on the rest spot it will have when the body has come
+    to rest, then each foot that stands off its rest spot steps to it, `close` s each, the one that has
+    stood longest first. Ends in the stance."""
+    cycle = loop(rest, gait)
+    now = cycle.feet((phase % 1.0) * gait.period)
+    final = [(r[0], r[1] + travel) for r in rest]
+    spots0 = [(r[0] + f.right, r[1] + f.forward) for r, f in zip(rest, now)]
+    age = lambda k: (phase - gait.strikes[k]) % 1.0
+    standing = sorted((k for k, f in enumerate(now) if f.planted and math.dist(spots0[k], final[k]) >= REST_EPS),
+                      key=age, reverse=True)
+    seconds = max(land + close * len(standing), brake)     # no foot may be left to step: the body still brakes
+    count_end = int(round(seconds / DT))
+    count = count_end + 1
+    way = [travel * (1.0 - (1.0 - min(i * DT / brake, 1.0)) ** 2) for i in range(count)]   # an even braking
+    path: list[Vec] = [(0.0, w) for w in way]
+    motion = Motion(seconds, rest, 0.0, 0.0, path, [0.0] * count, [phase] * count,
+                    lambda t: smooth(t / seconds), lambda t: 0.0)
+    for k, foot in enumerate(now):
+        if foot.planted and k not in standing:          # at rest already
+            lift_i = land_i = count
+        elif foot.planted:
+            lift_i = int(round((land + close * standing.index(k)) / DT))
+            land_i = lift_i + int(round(close / DT))
+        else:
+            lift_i, land_i = 0, int(round(land / DT))
+        spots, ups, swings = [], [], []
+        for i in range(count):
+            if i < lift_i:
+                spots.append((spots0[k], foot.yaw))
+                ups.append(0.0)
+                swings.append(0.0)
+                continue
+            if i >= land_i:                             # set down on its rest spot, where the body comes to rest
+                spots.append((final[k], 0.0))
+                ups.append(0.0)
+                swings.append(0.0)
+                continue
+            u = (i - lift_i) / (land_i - lift_i)
+            w = smooth(u)
+            # as the rig sees it: from where it was at its lift to its rest spot under the body at its landing
+            a = (spots0[k][0] - path[lift_i][0], spots0[k][1] - path[lift_i][1])
+            b = (final[k][0] - path[land_i][0], final[k][1] - path[land_i][1])
+            spots.append(((path[i][0] + a[0] + (b[0] - a[0]) * w, path[i][1] + a[1] + (b[1] - a[1]) * w),
+                          foot.yaw * (1.0 - w)))
+            # a foot caught in the air comes down from its height, one that steps now rises first
+            ups.append(max(foot.up * (1.0 - u), gait.lift * math.sin(math.pi * u)))
+            swings.append(max(u, PHASE_EPS))
+        motion._spots.append(spots)
+        motion._up.append(ups)
+        motion._swing.append(swings)
+    return motion
+
+
+def veer(rest: tuple[Vec, ...], gait: Pattern, phase: float, angle: float, seconds: float) -> Motion:
+    """The gait from cycle phase `phase` on, with its way turned `angle` further left at once (a body steered
+    by its physics: the player) while the body turns after it over `seconds` (eased): a foot that stands keeps
+    its spot, a foot in the air lands along the new way under the turning body. Ends facing the new way."""
+    turned = lambda t: angle * smooth(t / seconds)
+    return _plan(rest, gait, gait, seconds, phase, _ramped(gait.speed, gait.speed, seconds), turned,
+                 lambda t: 0.0, lambda t: 0.0, course=lambda t: angle if t > 0.0 else 0.0)
 
 
 def step_turn(rest: tuple[Vec, ...], angle: float, seconds: float, lift: float,

@@ -15,7 +15,7 @@
         52,
         43
       ],
-      "sha256": "d641c235f3ecca8c50f0e55a9b016dd663e57a46243378d6d4aa90ee0acd397c",
+      "sha256": "eb0643ab70479e9df56b4b43e80d5bfd2ceebca1f0ab30d3af70373b1abadb4a",
       "height_m": 1.187
     },
     "bp_rock_07_swamp": {
@@ -24,7 +24,7 @@
         52,
         43
       ],
-      "sha256": "fdc75a36a2db849de4080d734b2cd60a3fed66c762aedca23efc86a37ccc68ee",
+      "sha256": "960f7b0838bf7a5e284b62cb6ba3db5aa51200186c060d36d6d35c46dd1fbfad",
       "height_m": 1.187
     },
     "bp_rock_07_snow": {
@@ -33,7 +33,7 @@
         52,
         43
       ],
-      "sha256": "6d5562bb91d3177e0c1283e7f8af9882f091024e525e1976fb07b14f2f42c827",
+      "sha256": "b1d1f43e4ebb051334fb5037dd87604b630df0dca4126becc36085476753c441",
       "height_m": 1.187
     },
     "bp_rock_07_sand": {
@@ -240,7 +240,7 @@
         47,
         47
       ],
-      "sha256": "a78b2c6bda6145fd2d345fa343e32f0b4a9734bd81cfff5c73b5d7574e6e5978",
+      "sha256": "f8c14da6d4c5e21941830bad9d12e164176ea9ec2a07eddfb1419a05bb94caae",
       "height_m": 1.547
     },
     "bp_rock_01_moss": {
@@ -249,7 +249,7 @@
         18,
         23
       ],
-      "sha256": "d93a3ca858963b511372c039575b1bc78b9e6e17de76c5507c821611b1be4db4",
+      "sha256": "bcba8093d42cdd8f33e175664eb813ba173082dd7e8c9b45e821e62769bbe35a",
       "height_m": 0.729
     },
     "bp_rock_01_swamp": {
@@ -258,7 +258,7 @@
         18,
         23
       ],
-      "sha256": "8f346d6b6880f89bfdbae8f6c4b2e9eff435e4364b5230753f9196a8d20105fe",
+      "sha256": "d609059060223374897b843082a75645519f7f6a720a0d441c6a0d4e02b36b9a",
       "height_m": 0.729
     },
     "bp_rock_01_snow": {
@@ -267,7 +267,7 @@
         18,
         23
       ],
-      "sha256": "880929af252e1725d58fba40dcc6b8a07c160d0d0ec6ef4a529e2ded980a6efc",
+      "sha256": "4ef37cb18928e0afabef892e1d0d6789635e0103f0dfab17d0a12125a5e9c347",
       "height_m": 0.729
     },
     "bp_rock_01_sand": {
@@ -294,7 +294,7 @@
         83,
         47
       ],
-      "sha256": "0fe635b292c9aebcbaeaf3eafafdfc47689c0d4eb87f5e31960b4522810c46c1",
+      "sha256": "fb8ad1005a1d8d0cf74406b7038c2838c4cfca4cae2efdce5e79f98d90d91ace",
       "height_m": 1.27
     },
     "bp_rock_02_swamp": {
@@ -303,7 +303,7 @@
         83,
         47
       ],
-      "sha256": "5af3047eb04462c9de01093f45c34d6761910b1ef7092bbcd4a5766aceea3886",
+      "sha256": "bf5b802c5ba9f974e8f08e367273829f19b08359cf1b0940d0261f6fe0596070",
       "height_m": 1.27
     },
     "bp_rock_02_snow": {
@@ -312,7 +312,7 @@
         83,
         47
       ],
-      "sha256": "53fba76523808b10af19461a84290860596e3563d8143105cc63b587c3c4c45d",
+      "sha256": "1080e4699bdbfdba75c78f5b7af9799f7c46cd46e80e2eb1387704d59d9ffd3d",
       "height_m": 1.27
     },
     "bp_rock_02_sand": {
@@ -339,7 +339,7 @@
         125,
         63
       ],
-      "sha256": "b2daa4601cf8cae9787dd31b2007ab3202d5059ad7c67b3f524c88b2e46b5ce9",
+      "sha256": "a7be31310129e79aca2dc7a7be3f585285447f7be5109954c57793ccfb6e4cf6",
       "height_m": 1.785,
       "seat_sink_m": 0.091
     },
@@ -349,7 +349,7 @@
         125,
         63
       ],
-      "sha256": "ae975582c3ec48f511a0b6554f69557b06c3875f959dd0a2f44351e57ff55b94",
+      "sha256": "7402afd2a1f0da149d5bc78ff2c9402d91910fadb3bfceca619757750e7881f4",
       "height_m": 1.785,
       "seat_sink_m": 0.091
     },
@@ -359,7 +359,7 @@
         26,
         24
       ],
-      "sha256": "cdf50acc6c867f3435f633164cebda62e932dbc2678443e62101e86711e10b16",
+      "sha256": "9205462c81afadb8daced3ff1c6baa68456e5e4000d8afaa43a52982b4847f21",
       "height_m": 0.68
     },
     "bp_rock_04_swamp": {
@@ -368,7 +368,7 @@
         26,
         24
       ],
-      "sha256": "c1376ea291bda623761713d52fb9182666cc9c3da452a97b00dca4a1427d2957",
+      "sha256": "ae178e67450e6677a39a729b3368e0fc4a99d9eca19dacc6216bbe072c53ad77",
       "height_m": 0.68
     },
     "bp_rock_04_snow": {
@@ -377,7 +377,7 @@
         26,
         24
       ],
-      "sha256": "c862014db347a402c38ed3f1964fc69feb4948bc4b7d9b014875c6deb9342986",
+      "sha256": "27ffdeb3f5e4c4d773c4919687b86ab4658e4d684b2ba05c997ada9c01fbc885",
       "height_m": 0.68
     },
     "bp_rock_04_sand": {
@@ -404,7 +404,7 @@
         53,
         46
       ],
-      "sha256": "69b234f223fe374d576f68ccc2d9f7b36b7331f9726656f70e2680c5f0e3bfb0",
+      "sha256": "1767c5a745016044c7520ac23a8459936bc0bab9f8f0b7be7cfd974ffc1c2f3f",
       "height_m": 1.595
     },
     "bp_rock_05_swamp": {
@@ -413,7 +413,7 @@
         53,
         46
       ],
-      "sha256": "5c98b6231a62e782f5ad0fdb0d1ca03e6d6ee34ebccb1dd53583753d9fb71f52",
+      "sha256": "1942a5442744156d4ad95f45bcd47c430bee4c4077befe392cf688e685a20a2f",
       "height_m": 1.595
     },
     "bp_rock_05_snow": {
@@ -422,7 +422,7 @@
         53,
         46
       ],
-      "sha256": "f4c8e0a538601f9c04b838efb34bf9aeb99f0f8d2342db50af753b94f4370e17",
+      "sha256": "c1a7fba35bb5d4c31b2af703cefed1785ea6be55b22f5d030aef23324e4bd119",
       "height_m": 1.595
     },
     "bp_rock_05_sand": {
@@ -449,7 +449,7 @@
         45,
         28
       ],
-      "sha256": "4f9e55cd81f7957ffe62a4819cc10dedcc754d0556840d091095fced9d8a8388",
+      "sha256": "fb01dc153e6d7385e04418ec4d3262a1fd66cc074d7900d2d1bc48acabca1c33",
       "height_m": 0.692
     },
     "bp_rock_06_swamp": {
@@ -458,7 +458,7 @@
         45,
         28
       ],
-      "sha256": "881bad02ec03af2d097fc1fbc8b43b99049f0d51971f693c9ae94f83324fdc44",
+      "sha256": "860f8d95f57c0624575fc5a75a01d44eb5585101123946f01db1cc21e69cfebc",
       "height_m": 0.692
     },
     "bp_rock_06_snow": {
@@ -467,7 +467,7 @@
         45,
         28
       ],
-      "sha256": "c16f7794b0263e00785e74a951a7cc3ce98f59860f96f6fcbf9ab5bb9b49e28b",
+      "sha256": "7d54856879a4253d37cd33c78eda1d63b24de4bf01e7c70647699e85d03743a2",
       "height_m": 0.692
     },
     "bp_rock_06_sand": {
@@ -494,7 +494,7 @@
         61,
         40
       ],
-      "sha256": "d6e7c4fd593ba8827e4e54c6503cd968bfc5a9146bf9768983496ded8337bb1b",
+      "sha256": "d7abdf7b2342ee7eec046570362ab69852ac11dd612579aee6f163ba01ea5ddb",
       "height_m": 0.979
     },
     "bp_rock_08_swamp": {
@@ -503,7 +503,7 @@
         61,
         40
       ],
-      "sha256": "c0670e8a89c043d95b0190671c1046d4a2f813aeffdebe58cb45ac6ee6801340",
+      "sha256": "fe39253ee0627d155e1dcb2ebbf2a3031be9a531d7d0d13006d2ec982a757a0f",
       "height_m": 0.979
     },
     "bp_rock_08_snow": {
@@ -512,7 +512,7 @@
         61,
         40
       ],
-      "sha256": "07a083183c77e4b89a563f47f8da6fb101ca1c04ec0ad92a4310835d82fb22ec",
+      "sha256": "50909dea94359a6c4b18cb9d4dd7bb62e2a0e56222c0296756e0d993ff33279f",
       "height_m": 0.979
     },
     "bp_rock_08_sand": {
@@ -539,7 +539,7 @@
         26,
         26
       ],
-      "sha256": "1e7791e7e103f95b66d9d12025c36f98763c6268695c91ed7f46cce57872e7b2",
+      "sha256": "a3903f0b846db1303ae1f62eb1f175c565c5e1a2d0e0f5286e9b5340428d4c5e",
       "height_m": 0.659
     },
     "bp_rock_09_swamp": {
@@ -548,7 +548,7 @@
         26,
         26
       ],
-      "sha256": "05c3435c1c7b5df962084f95cb4a226f33caaf3104c4bf7e7f4daad62554aab0",
+      "sha256": "d5bddf3473cf334dd9a7f7a3f60de45bf8c402014239fd25abcff5e60827cb1e",
       "height_m": 0.659
     },
     "bp_rock_09_snow": {
@@ -557,7 +557,7 @@
         26,
         26
       ],
-      "sha256": "95476c8f06895a01d4cfc9ae6c88ccdf3dc9984dc38fa787aa4443dd496e52a6",
+      "sha256": "391b31ded0514d5779fddda318d10e5138830c967fbd84c34c80c5e6e438c498",
       "height_m": 0.659
     },
     "bp_rock_09_sand": {
@@ -584,7 +584,7 @@
         54,
         56
       ],
-      "sha256": "363552295bc13a064023b691bd586158cd17304d498de5f7f19ba84417d2e51f",
+      "sha256": "87d85101dca788fc18f68d09e4df2ae4b90a658480c71f1709e6c0a31ea7c74c",
       "height_m": 1.707
     },
     "bp_rock_10_swamp": {
@@ -593,7 +593,7 @@
         54,
         56
       ],
-      "sha256": "ffdc447406197bd7eb80b0399f1400b1de6a0b9ac7d179e1e40ad920e606347d",
+      "sha256": "5d12ed4847f391222601607d2da647e8b50a655bb94553e7add9045f9ca50541",
       "height_m": 1.707
     },
     "bp_rock_10_snow": {
@@ -602,7 +602,7 @@
         54,
         56
       ],
-      "sha256": "9e17d8cc54bb9a620b9a12f2c15512fbbc205b1b263dec9ba38c2abc84742037",
+      "sha256": "e201e72871f04b1f508ae6c985a62f81fc88aa1d647f5ed600f421b5aa4b9955",
       "height_m": 1.707
     },
     "bp_rock_10_sand": {
@@ -629,7 +629,7 @@
         105,
         50
       ],
-      "sha256": "5a0c50f9ab6d40743ccd3ecf1399f491d96fb61916c2fe765ca3c041d7f97aca",
+      "sha256": "7e4d8c40705af1d0ed05dc6a6284d2289f4b3e5344aca29027fe3544e7567b38",
       "height_m": 1.005
     },
     "bp_rock_11_swamp": {
@@ -638,7 +638,7 @@
         105,
         50
       ],
-      "sha256": "8335b1b28a180016db531559c00b029e95776a8e04992f7890b0b578798c7254",
+      "sha256": "8f4f89addada9748ce565ce74bd2980381e6e011e33b92c348a0f658be2d8fb2",
       "height_m": 1.005
     },
     "bp_rock_11_snow": {
@@ -647,7 +647,7 @@
         105,
         50
       ],
-      "sha256": "83a7137c1c5128e32577d8906aaf75231b32d59f4b79c36bacc078fc8064db1c",
+      "sha256": "d3fa007ead46ba0f1918c684a250673355a2f746146389e748dcab371d3586e4",
       "height_m": 1.005
     },
     "bp_rock_11_sand": {
@@ -674,7 +674,7 @@
         29,
         24
       ],
-      "sha256": "59db30c765ded9c0e467fa33535ffcb28dd3d9eeb84df103d36045940343bd19",
+      "sha256": "a5bf7f1af1fd3d6644f6033397c28bd36c9dd4760798762450af6eb12c2b43c6",
       "height_m": 0.721
     },
     "bp_rock_12_swamp": {
@@ -683,7 +683,7 @@
         29,
         24
       ],
-      "sha256": "90e3361236df9cedd779392c562bf52da9b7c46c9c7ad2d63def648ea4ffb349",
+      "sha256": "8e8c18b0a53011e74ad66249007d2f4e9434c64893ce0aaf839f86d52f504c2a",
       "height_m": 0.721
     },
     "bp_rock_12_snow": {
@@ -692,7 +692,7 @@
         29,
         24
       ],
-      "sha256": "a02f2c15fd780ad5c6b91406cb859acf3d8adacb5e04217b9aa8e36070c80b57",
+      "sha256": "eee46cbaaff91059e483f12a95717636dd496ea882a177f395d3ad4c965cc8dc",
       "height_m": 0.721
     },
     "bp_rock_12_sand": {
@@ -719,7 +719,7 @@
         36,
         35
       ],
-      "sha256": "95fbf910b5417552b97d43d106d2a3dded34499e3543d1a5400c106ba2968f22",
+      "sha256": "a8c23ecf9b1a6003addd009fb38fd1194b88d9a6d75b6c088e3cd3873f0f7100",
       "height_m": 1.004
     },
     "bp_rock_13_swamp": {
@@ -728,7 +728,7 @@
         36,
         35
       ],
-      "sha256": "7732cd270ff451b254b0cf03b1df59a8677b8f511f653ab2240805ffec9f46f6",
+      "sha256": "c914df9281f94a9fb51fa1876e118d1b80d8e84fa74f56f1d719bbe6f530019c",
       "height_m": 1.004
     },
     "bp_rock_13_snow": {
@@ -737,7 +737,7 @@
         36,
         35
       ],
-      "sha256": "41f0992816731284c58e709552f4f75a54904a94d4c161fbe42d349abf2fbd21",
+      "sha256": "a154e264dcb89ea762838708da5c7d42573a9cace9c2d96cc691a53f913658c4",
       "height_m": 1.004
     },
     "bp_rock_13_sand": {
@@ -773,7 +773,7 @@
         29,
         34
       ],
-      "sha256": "99eadc6658f7cef5e1806fefd34b048cebc7cd1ab47ebd249c7cd9bbd486c44b",
+      "sha256": "65d719452ea94a363c03d5397c2b265f9ac05a37dff316500f1832ea9f5a3f0e",
       "height_m": 1.484
     },
     "bp_rock_15_moss": {
@@ -782,7 +782,7 @@
         74,
         57
       ],
-      "sha256": "d219e20a7101a926359923915400848a6e003a96abf07fe4d4ff69727f52f77c",
+      "sha256": "770ac8e10575373f5d31f0c7f9f411d060884fea3ce77a2c25621e2a2ef2095a",
       "height_m": 1.618
     },
     "bp_rock_15_swamp": {
@@ -791,7 +791,7 @@
         74,
         57
       ],
-      "sha256": "c6b8d046dc6c984c28c41945c721a2821beaebfabd08788ddffde9044c71d1f6",
+      "sha256": "e6f406ac777cfc36e90222e47450408fffd05d011ffef8579b6b4743cad79494",
       "height_m": 1.618
     },
     "bp_rock_15_snow": {
@@ -800,7 +800,7 @@
         74,
         57
       ],
-      "sha256": "2a21ba5e06367cceeb1c64550328fb87188e9560d645476526cab840f1419d7b",
+      "sha256": "ff5b5191262784b4f15647d4d3f826382f58c648a54f9836b25453da57dfe7a2",
       "height_m": 1.618
     },
     "bp_rock_15_sand": {
@@ -827,7 +827,7 @@
         23,
         22
       ],
-      "sha256": "2e9fa52fb1ebc0132a21d6b426cf7030b16347ecc0613e9436057a58875ae245",
+      "sha256": "3081261b673bc791c8ea273dd176fc64bccdbbd734d30f7a43de38660a02658e",
       "height_m": 0.358
     },
     "bp_rock_16_swamp": {
@@ -836,7 +836,7 @@
         23,
         22
       ],
-      "sha256": "64ec8cddf7530e95b9489c1afc0bc7e7b4a166e79895bec8213acd7bcef7f939",
+      "sha256": "f60b5f3893fd8b0e9d78f6ec7d853753fc2a401aebfda37b2b0ca48da75a35b1",
       "height_m": 0.358
     },
     "bp_rock_16_snow": {
@@ -845,7 +845,7 @@
         23,
         22
       ],
-      "sha256": "95b530658fa73c19199e2dac352a697e182fe0c7cde21dfa9f47c3f23ea4d2a3",
+      "sha256": "a9bce05f719d03547c8ef602ce9da39b2f0bf97ee17a90e140fd7dca901691f8",
       "height_m": 0.358
     },
     "bp_rock_16_sand": {
@@ -872,7 +872,7 @@
         48,
         41
       ],
-      "sha256": "8da1ca34ac39f92baa5f074b6a0638069e9a487e92d325c3c80f08de36a55103",
+      "sha256": "847522136b0b94789927e8dbfe1d7a16d5f06e94edfe08def62effd874d938d3",
       "height_m": 0.911
     },
     "bp_rock_17_swamp": {
@@ -881,7 +881,7 @@
         48,
         41
       ],
-      "sha256": "a3939df704bd32d72b454a0a34608540cd66364d9ee42b4f19366a2cec746cf5",
+      "sha256": "fab9fd3ddb64209f515570decc4667c350a457d8f4bca8747e3303f7e4b3c6ba",
       "height_m": 0.911
     },
     "bp_rock_17_snow": {
@@ -890,7 +890,7 @@
         48,
         41
       ],
-      "sha256": "3cd5344313899e670b5578b66eb1052ad95e74efb063651bd179ef6f0830c2ce",
+      "sha256": "eaf01bd542099fd6bcd50a41198e210404c493f1fb575865028a4526d6657ad3",
       "height_m": 0.911
     },
     "bp_rock_17_sand": {
@@ -927,7 +927,7 @@
         55,
         55
       ],
-      "sha256": "22468e8fe25d5e517ece4d20453092a76ca068f6ecc821095e4ca097fe5d0a03",
+      "sha256": "7f8a04bcd7b6b5d5bd1b72be9540b84dde8e09e5ef9a240ee3c930b5ba26427d",
       "height_m": 2.151,
       "seat_sink_m": 0.131
     },
@@ -937,7 +937,7 @@
         27,
         24
       ],
-      "sha256": "4d36c250808d61a52727d808c66584b5383e1689d07997aef050ff55ac5fa3c8",
+      "sha256": "2f26ece266a8b32e801694b7746ce2b5fd241cae83dae465515b3b1066d05ad1",
       "height_m": 0.648
     },
     "bp_rock_19_swamp": {
@@ -946,7 +946,7 @@
         27,
         24
       ],
-      "sha256": "35ff95ff88bea3f4651dc28695a0618bed5d44d6d14d261272f79882bfb71a0c",
+      "sha256": "ebdc8f1f9dd95d3974ab6284ab1964df49c8e0c4399bad073a7996a6414a34d3",
       "height_m": 0.648
     },
     "bp_rock_19_snow": {
@@ -955,7 +955,7 @@
         27,
         24
       ],
-      "sha256": "1681826bbede1d518d478243bcba5a434b0973911dc9dd6ae3bf8077af0b3c28",
+      "sha256": "200de602f924088523c6f0222ac5ba4a29f8be1d3e4673ca6f2bb0466c193b83",
       "height_m": 0.648
     },
     "bp_rock_19_sand": {
@@ -982,7 +982,7 @@
         26,
         30
       ],
-      "sha256": "83134ff27d0f031933b5f32971f29f605c0b76f7b6658cc30e6347f7fa1d8e28",
+      "sha256": "c1a8b9e88493520b4249c805db90c0b4799b6d88182b8819ba9bf383877c8541",
       "height_m": 1.173,
       "seat_sink_m": 0.045
     },
@@ -992,7 +992,7 @@
         26,
         30
       ],
-      "sha256": "384b10501cf813a034efa15b868d1fa1cd3f7c7703bf96636fcd35c556e487c1",
+      "sha256": "863903ae7510554937f5c236b3cf2af19b24e383dadfc57d892188596baf1899",
       "height_m": 1.173,
       "seat_sink_m": 0.045
     },
@@ -1002,7 +1002,7 @@
         26,
         30
       ],
-      "sha256": "43a6c99c0db19a4d1234005b204b91e0abeba378f2d39eea5874f76a84241e07",
+      "sha256": "28ec94c7ec0383195d36cc9516a1d4778b56375efc6fba94650afcf81197da20",
       "height_m": 1.173,
       "seat_sink_m": 0.045
     },
@@ -1032,7 +1032,7 @@
         30,
         23
       ],
-      "sha256": "9a82cb31525fb63f06e003b6047b8bfb1b6ba23e53ab4e23fd965e78c6853f8d",
+      "sha256": "d8aafc26f324d5790160953ebcee4a0fc6d5416a37efe2a755c20e35c36aca07",
       "height_m": 0.337
     },
     "bp_rock_21_swamp": {
@@ -1041,7 +1041,7 @@
         30,
         23
       ],
-      "sha256": "4b9c5f44189ae3209320b1dabc28c4abb982ce57e4b4c078c32e23e71d1dd03f",
+      "sha256": "476e541a3491ad085da62b5fc03728c2add09f055f4cc45f00e8e47490681b11",
       "height_m": 0.337
     },
     "bp_rock_21_snow": {
@@ -1050,7 +1050,7 @@
         30,
         23
       ],
-      "sha256": "ad6fda667181ea1f0ad017b6786fd4b0622fb7b7e48319acdcf1b05bd4457a11",
+      "sha256": "fd9a894e584d7df1c13554d6100d71e74d457a898649b8513a1bdb933dfa1a19",
       "height_m": 0.337
     },
     "bp_rock_21_sand": {
@@ -1077,7 +1077,7 @@
         47,
         41
       ],
-      "sha256": "14def81473a44910c7f02d73cb69cc321f7e43ec5f6e2d0e2db63b8b68817c63",
+      "sha256": "9c43e0a1122c3dc2a7a3cd22ea9fbdca034dc25ee41fcc32e24312135ddb4adf",
       "height_m": 1.131
     },
     "bp_rock_22_swamp": {
@@ -1086,7 +1086,7 @@
         47,
         41
       ],
-      "sha256": "7e8b2018840d3e7fc8e3839d9719751aab19d6527e9faa0fd5942f10e74ef349",
+      "sha256": "98e6107607aa36e4f908c17568f8bc58c5caf3da45abacc6005b2eb83dbbd2ed",
       "height_m": 1.131
     },
     "bp_rock_22_snow": {
@@ -1095,7 +1095,7 @@
         47,
         41
       ],
-      "sha256": "555e073c2e248092ebb98ff503924d35ac487ab6023c3c2b9d1f26acd441df20",
+      "sha256": "6872518ba2a0b88bfcbf3fdd302bb42057ab46b30849923d2322f1c091cbe1bb",
       "height_m": 1.131
     },
     "bp_rock_22_sand": {
@@ -1122,7 +1122,7 @@
         23,
         27
       ],
-      "sha256": "4be9cd84ece3637bc0b2d6d19182939ce99b6be1e32065f9298ded674ba16cf4",
+      "sha256": "0a0527987e16cd1b020e0aaef4e0233cb7edc1dd0926295247e1cec9c3b1193f",
       "height_m": 0.708
     },
     "bp_rock_23_swamp": {
@@ -1131,7 +1131,7 @@
         23,
         27
       ],
-      "sha256": "1c534eec710d8d610c94e485757d106953eecf6b520283802f4bcf0b8ca882dd",
+      "sha256": "5b6fbfb02459ccf60d63164933c5f7472bf9a694cbce5bb57847173cbf9d9050",
       "height_m": 0.708
     },
     "bp_rock_23_snow": {
@@ -1140,7 +1140,7 @@
         23,
         27
       ],
-      "sha256": "b5c3b9aba53b156a1f5722da21f468ff59f7cf0d1a2be8bc179067fc1b9b46f5",
+      "sha256": "920ca2cff84af779d3d12eea848fbd99defb33ce062e2e522cc2541dcc61a1aa",
       "height_m": 0.708
     },
     "bp_rock_23_sand": {
@@ -1167,7 +1167,7 @@
         27,
         22
       ],
-      "sha256": "6e512bcd56167ff42f6057f364a2fa644d54e70e3bdff883fb75cc82f6a4eb39",
+      "sha256": "40c41d700907accf638a0ac24bc8f5f798e4693b46167884a307ea181b45f23c",
       "height_m": 0.681
     },
     "bp_rock_24_swamp": {
@@ -1176,7 +1176,7 @@
         27,
         22
       ],
-      "sha256": "532554e90ae00f5d17533fc56ec96b2a4dd92ef9dbbd2e9350fd029565451bc9",
+      "sha256": "ad4849d1ffdd2c00284e855e1636726c764def5a36ce601848d03d17de92060f",
       "height_m": 0.681
     },
     "bp_rock_24_snow": {
@@ -1185,7 +1185,7 @@
         27,
         22
       ],
-      "sha256": "6903325d5adf19e6b3dacf780144f8b40095916ccb4ab83136ffb77a2e2702ed",
+      "sha256": "cba7f176c88d0d053eec79584f22fdbc0238a4ba36103b6f0e9664d61213c265",
       "height_m": 0.681
     },
     "bp_rock_24_sand": {
@@ -1212,7 +1212,7 @@
         54,
         39
       ],
-      "sha256": "d5b381234aad132d87057a4574f3b89aaac7b7ae9663e27597da4c55e3dfb104",
+      "sha256": "6123278713a8d8da26cdbfbfebb7ce9395609e9aeee81b81126ad4088a7a8e34",
       "height_m": 0.926
     },
     "bp_rock_25_swamp": {
@@ -1221,7 +1221,7 @@
         54,
         39
       ],
-      "sha256": "1998a31a0482b77a597e00bb99871113ecd09db62209e667c06d5debf4586ba9",
+      "sha256": "1ba30708b1077e5f05b9748b2973e6d9174a71d918c2bd1f8730c272f1aafc30",
       "height_m": 0.926
     },
     "bp_rock_25_snow": {
@@ -1230,7 +1230,7 @@
         54,
         39
       ],
-      "sha256": "860de9b52e4193463e5b5b44c2ceb7fa9a14507d218755d547b637bc61db2258",
+      "sha256": "dedd045eb723bb735d8320a63cfd01073127f9114d49f485d718e785404b8209",
       "height_m": 0.926
     },
     "bp_rock_25_sand": {
@@ -1257,7 +1257,7 @@
         24,
         21
       ],
-      "sha256": "d9e814c775d061ca2f16adbd22593877d663d51de120e98a3c296a8536c65a39",
+      "sha256": "0c4f5d0ba75c8ac567ab4aebfc91ea3f711b1550a44d1c6cdd55b3227c171eb2",
       "height_m": 0.592
     },
     "bp_rock_27_swamp": {
@@ -1266,7 +1266,7 @@
         24,
         21
       ],
-      "sha256": "1327caafae7f10f0c88b76c7d468c1652570de250e9a7bda31279cdb20310e5f",
+      "sha256": "bf8967c10c658149718d34d5e894671b840b55bcd3f0ba8924d0e64898b6cb92",
       "height_m": 0.592
     },
     "bp_rock_27_snow": {
@@ -1275,7 +1275,7 @@
         24,
         21
       ],
-      "sha256": "b8c2944e2bd06d1ccaf3a0ca444630e36ff69ee2f9875666c5c898b0bd924c7d",
+      "sha256": "70361398bb43e0fbae4ada6dbc72d5c925fdee9bcbb05b3040e502c0702bcf01",
       "height_m": 0.592
     },
     "bp_rock_27_sand": {
@@ -1302,7 +1302,7 @@
         62,
         65
       ],
-      "sha256": "98f0825c323115555b02a7a954fdc712a4fd36ff3dd3e9f5f86d1ad731141f40",
+      "sha256": "2b1113df0d7d5e3a0ae2e540725c8fa9eb6b81f28d1c2492eb6945c0c0b49aef",
       "height_m": 1.836
     },
     "bp_rock_28_swamp": {
@@ -1311,7 +1311,7 @@
         62,
         65
       ],
-      "sha256": "083b9b34a9da52ff02116974a136297f5ca4d61f14d9f76a1bea1e57b272c218",
+      "sha256": "a9071db465f1b8ebe2ea18974d9d4f36339a8df4c1930435c4abaec9be5e370e",
       "height_m": 1.836
     },
     "bp_rock_28_snow": {
@@ -1320,7 +1320,7 @@
         62,
         65
       ],
-      "sha256": "b0bb360b9b8015f0ced8bdc082d34960160207406ff45ae0fe95e4f47ae58221",
+      "sha256": "9b4000e1a2ceb5dcf10af2329c4753e058fdad5774e79672f8ed1ed97842ef94",
       "height_m": 1.836
     },
     "bp_rock_28_sand": {
@@ -1347,7 +1347,7 @@
         92,
         55
       ],
-      "sha256": "e407427c9b92600a7db36eda8eb6fb0f2459a27ca62d69fe3e9fbae1aa011a4a",
+      "sha256": "ab1ce461362687d5eccb0ce6535b19330175d1797be4680ecffd56736e43d066",
       "height_m": 1.344
     },
     "bp_rock_29_swamp": {
@@ -1356,7 +1356,7 @@
         92,
         55
       ],
-      "sha256": "cadfc79b6ddd81051938039d35f99288f104862132b5c174dea83d3081b60658",
+      "sha256": "55a5cf8e12b1e67299b55eab3950a3056504e6c14739ee577128f4aedb92eda6",
       "height_m": 1.344
     },
     "bp_rock_29_snow": {
@@ -1365,7 +1365,7 @@
         92,
         55
       ],
-      "sha256": "471e0d3995285e34bb3120c19e27011b48ab3b76f5262f6207450bfda0b0685b",
+      "sha256": "e2f5a73ef6e1360260b34018fb6f4a6c8cc7ff9f55f3e389217eb602713f0345",
       "height_m": 1.344
     },
     "bp_rock_29_sand": {
@@ -1392,7 +1392,7 @@
         50,
         45
       ],
-      "sha256": "a93bcd7b5e628c0f7862a00babf09c8a8ca6279f3e1d9ba05357e40e9978c59f",
+      "sha256": "83d84ca845f05a4b027af50157a0ff5529417c50f66ab7ac9835cd98bf4bbe2c",
       "height_m": 1.253
     },
     "bp_rock_30_swamp": {
@@ -1401,7 +1401,7 @@
         50,
         45
       ],
-      "sha256": "0ef9047b3a1549246ee681d8cc1192a0d8a4aeb3b13d5030e105ca1475348295",
+      "sha256": "44fc3ea434d6d20dbcf0bc92c85fb6ce9aa72740b3a7ba2c704a344477f0890c",
       "height_m": 1.253
     },
     "bp_rock_30_snow": {
@@ -1410,7 +1410,7 @@
         50,
         45
       ],
-      "sha256": "fb32ce7b6b0fb831d0a197571ded3ce168d7da60f99e3142d2fee1506d897dcb",
+      "sha256": "58903762944e99785a37b3250ceb23cbd65511dcf8d4c11db2e1a5657f201449",
       "height_m": 1.253
     },
     "bp_rock_30_sand": {
@@ -1446,7 +1446,7 @@
         38,
         48
       ],
-      "sha256": "d0829ce15cce4db7bf09d998e8084b66993d1adbf323f607e50ef65db5e19a4d",
+      "sha256": "84c30f8221f5016c894b5388d380450e01f545048ec6b16f962cbfa5339781db",
       "height_m": 1.793
     },
     "bp_rock_32_moss": {
@@ -1455,7 +1455,7 @@
         42,
         59
       ],
-      "sha256": "2010e88b2da660c3808b4f9ba7e1556d57e5ef55cb36373aeecfd4ce8d764aae",
+      "sha256": "c43b34e9a7147b8387093488b2426fef79061879d5be82f555a68c64380fba7f",
       "height_m": 1.686
     },
     "bp_rock_32_swamp": {
@@ -1464,7 +1464,7 @@
         42,
         59
       ],
-      "sha256": "43a3f2f795db863b31ccfd43ae30e9ed0a93a42dac70e80620b7b6e55ed90d0e",
+      "sha256": "aad0e20a5605bde2d2879b6106124cf9240e81510a9a0076076d8c2415b55c8b",
       "height_m": 1.686
     },
     "bp_rock_32_snow": {
@@ -1473,7 +1473,7 @@
         42,
         59
       ],
-      "sha256": "97b9538ffee1ceaec7f1af7116766be93cef0be86a48bbde2d81b12e2dde59a9",
+      "sha256": "a5d45c4cf4f9ac57efda9ed1b2d0cfb16f6a708a2bff8bcc751ee27771aa9671",
       "height_m": 1.686
     },
     "bp_rock_32_sand": {
@@ -1500,7 +1500,7 @@
         56,
         57
       ],
-      "sha256": "e0bf168de404bdefac01a0479e9badc9318c353b1aefe35fe2d934d70fba46fa",
+      "sha256": "bc2bcc3edd0dbb0cdcf5d89dbeb8d2e3abc1ba18d32baa73a6e050e1b5490fa8",
       "height_m": 1.707
     },
     "bp_rock_33_swamp": {
@@ -1509,7 +1509,7 @@
         56,
         57
       ],
-      "sha256": "178a0c57d206d698fc2a5701f90fece782a6ef675a411b9ed8bc5f4cdb6096c4",
+      "sha256": "ff803f379674e13fd63c28a68d26886ce56f7f37f4d9f97236a7feb401643d66",
       "height_m": 1.707
     },
     "bp_rock_33_snow": {
@@ -1518,7 +1518,7 @@
         56,
         57
       ],
-      "sha256": "6209d44624a995aa8fdbee23fa17c948d26ce28dc8bafc4ddee95fe1453e2d28",
+      "sha256": "976378baa805b2351c73366bd327eb503c33d48bc103d43d139c092a57234b7a",
       "height_m": 1.707
     },
     "bp_rock_33_sand": {
@@ -1545,7 +1545,7 @@
         107,
         64
       ],
-      "sha256": "84b86ef1908e8abc358e7f3456098e7f7978f09104f2d78376091cf21b8ef8e3",
+      "sha256": "4a4357d3c2af85020eba7b90d50d3f65d609db65dd3dd6b983895ee3c0f20a4f",
       "height_m": 1.691
     },
     "bp_rock_34_swamp": {
@@ -1554,7 +1554,7 @@
         107,
         64
       ],
-      "sha256": "32743f68d85555b2ba19c21ca0faa20142a20271fc63b92ef40815d816574a96",
+      "sha256": "55d7b3cfafb8786feb9b2becb033476220c9d0d461fc1d9a19300955226c4ccc",
       "height_m": 1.691
     },
     "bp_rock_34_snow": {
@@ -1563,7 +1563,7 @@
         107,
         64
       ],
-      "sha256": "f7a490f17d36c444c3d9ba02187b14e0c19bc093af4dffc30eec9b6aae49290c",
+      "sha256": "69d49eaae4eaf12336d2ea3af3fe9ad1b47049fb4403ee02c3c1b69019472276",
       "height_m": 1.691
     },
     "bp_rock_34_sand": {
@@ -1590,7 +1590,7 @@
         62,
         59
       ],
-      "sha256": "f86cb0e21bdee4813f1752c6869e4f31a27d67bf4cf97dfe57b54f1bc0d1b76f",
+      "sha256": "d268811fc521bdd164d2f6c84f9cfbfa6dd9b4ff8a030c707bd5056d8e384fb4",
       "height_m": 0.971
     },
     "bp_rock_35_swamp": {
@@ -1599,7 +1599,7 @@
         62,
         59
       ],
-      "sha256": "15a943a78d67ec2d82dd5da53459f49e55a41e2f6de7f4eb14c77992c72815ca",
+      "sha256": "4157b65ef4975740aa4f4d920f40d93d59bfe57e6c153a8aeaffe5bd20f87637",
       "height_m": 0.971
     },
     "bp_crystal_36_bare": {
@@ -1617,7 +1617,7 @@
         41,
         50
       ],
-      "sha256": "10b201f10f5d38c665b23885439f070f08e4dfa2cc71c270cdba2ba07993d593",
+      "sha256": "495e83e76e810dfc5f4e65153d42ff91ce7a97ec99f500791f7ed01b4d0b30c8",
       "height_m": 1.908
     },
     "bp_crystal_37_bare": {
@@ -1635,7 +1635,7 @@
         47,
         60
       ],
-      "sha256": "23484ebe933f29f8f79f45cb76e6b43940bed7c2db3eb24e4b5628e0a78a0c25",
+      "sha256": "05e8a026057a69e77fda2955a3c7e3685ef18698f29e1dc44267bd1980590414",
       "height_m": 1.934
     },
     "bp_rock_38_moss": {
@@ -1644,7 +1644,7 @@
         59,
         60
       ],
-      "sha256": "1ad813722a04949415e178070316d7b4838d8ec296d1a38cbf3d8034ef9a18ff",
+      "sha256": "2a59d1266c5229bc8ed422e5ff8eafcfa790472b51f69b02d24128a0de44c041",
       "height_m": 1.703
     },
     "bp_rock_38_swamp": {
@@ -1653,7 +1653,7 @@
         59,
         60
       ],
-      "sha256": "076414a1b651000498916f4f5cc709c9ecedcf721fefad33e8695828f8546618",
+      "sha256": "22e4b378469e33834a77e1f32c4a818162af2445f6499f134fad4e292f505793",
       "height_m": 1.703
     },
     "bp_rock_38_snow": {
@@ -1662,7 +1662,7 @@
         59,
         60
       ],
-      "sha256": "6a5df368fa6d5a44afa39b83cc19eae82f8a5f2da355cedc6d1adf4ce08d1b3f",
+      "sha256": "89a039a12eeb1f1bb9ef839ee95070a1daaef52d9fdb75ddff0992b89c2e5a79",
       "height_m": 1.703
     },
     "bp_rock_38_sand": {
@@ -1698,7 +1698,7 @@
         22,
         29
       ],
-      "sha256": "d0991c53b3c559523d3780018b3e31abd00bc8cd78dbff171bc303da52db458a",
+      "sha256": "91f17330f1238270119ff0172aff86ad483b6bd3c918af2dca24f39b92f56c1b",
       "height_m": 0.958
     },
     "bp_rock_40_moss": {
@@ -1707,7 +1707,7 @@
         48,
         41
       ],
-      "sha256": "8fac1ed98845c51dd29e21bb66f0f0c16a4f596e02806c9cc14d85cffe9e1ee5",
+      "sha256": "10be3c269da78ec000742972d1438ad13097b5c3f87303a207727a759b636d4e",
       "height_m": 1.041
     },
     "bp_rock_40_swamp": {
@@ -1716,7 +1716,7 @@
         48,
         41
       ],
-      "sha256": "fda561b3ee8870f57e86fabb37cbd168a61a7cea5a7cd5e98c9a87a328e61635",
+      "sha256": "4b7e6f0573e399c37cf04d4af962823032045d355f76ae5eb1d5d428dd5eef6a",
       "height_m": 1.041
     },
     "bp_rock_40_snow": {
@@ -1725,7 +1725,7 @@
         48,
         41
       ],
-      "sha256": "554cbc57ac5a19b2e00c0ec0c7cbc8c3c24da7df4d706f396088a49a4c00510d",
+      "sha256": "49a6a537d9bd422bab7abb5992d956c9440b9981f2b1dcd945626c98b312fb39",
       "height_m": 1.041
     },
     "bp_rock_40_sand": {
@@ -1752,7 +1752,7 @@
         36,
         26
       ],
-      "sha256": "b48d226aad452b21b14d30f07bad76e0848b6fb05a5346d8ff3a40ffa857d691",
+      "sha256": "6a7f047df0d48286fd90f7998e791561f2723d6e08f98bd84505c3786c6dd028",
       "height_m": 0.595
     },
     "bp_rock_41_swamp": {
@@ -1761,7 +1761,7 @@
         36,
         26
       ],
-      "sha256": "5eb1c732e1ca7cfe53d048cc517446f07f670182edb7e9bbbc3e9944190fc374",
+      "sha256": "8ad0a621c77e7ec278ab96b9918463f9a29cdac67933b02ba3c48480819706ee",
       "height_m": 0.595
     },
     "bp_rock_41_snow": {
@@ -1770,7 +1770,7 @@
         36,
         26
       ],
-      "sha256": "5e906494bdbdf69fe222b065c769802433b35266d74ea12e45329c3fc445020a",
+      "sha256": "33f2bb764802b86ccd9ff5fcbc7b8ffe9482ea202272420eb6a91ca716dc09cd",
       "height_m": 0.595
     },
     "bp_rock_41_sand": {
@@ -1797,7 +1797,7 @@
         61,
         41
       ],
-      "sha256": "9c8dfeee24f08a568d671beb09d49c3c498fcc27838bf83e4d09bd283bd65a47",
+      "sha256": "dc7a6b950fd55958bc37a87f4dd6c9c1d042620459bb170ed999403b072229eb",
       "height_m": 1.073,
       "seat_sink_m": 0.105
     },
@@ -1807,7 +1807,7 @@
         61,
         41
       ],
-      "sha256": "9419c50659b9ae35b9cd341f83e9080bb48143af9d3b2c3d1822b50970bf4b16",
+      "sha256": "f5abef0d8ccacf7e9ef1b009cd53eaace2dda6bc645aa967ea8efb8457a12d6d",
       "height_m": 1.073,
       "seat_sink_m": 0.105
     },
@@ -1817,7 +1817,7 @@
         49,
         56
       ],
-      "sha256": "d12abde593b69a9bea1d7281b96b7af398cdbcd1d729d145552b5278595db565",
+      "sha256": "80d213a7a8ce9a0d402b1ebb352849dc924f76e368a13a9b3a96ddeb1c4dc3c0",
       "height_m": 1.694
     },
     "bp_rock_43_swamp": {
@@ -1826,7 +1826,7 @@
         49,
         56
       ],
-      "sha256": "f4f864245f03798da0042d1b792000fbbabf27b3d2b372bc1e3012371a7af5a8",
+      "sha256": "c2a17f336f66dc0a8f1ae8c570bcf52a6d09333969da7360db61a92774e2b0f7",
       "height_m": 1.694
     },
     "bp_rock_43_snow": {
@@ -1835,7 +1835,7 @@
         49,
         56
       ],
-      "sha256": "307ac0ae65032bb53e0c5129e834461d7994029c6ac910112e007e6c8281dc33",
+      "sha256": "6b71314b3dd231cdfed7f6d4474a872ace355fa5410fd21955561d2d676d9dfa",
       "height_m": 1.694
     },
     "bp_rock_43_sand": {
@@ -1880,7 +1880,7 @@
         45,
         50
       ],
-      "sha256": "70e697290c903fda4b022f8873886abc9bfabbf12d3486a23c7f85deaacac7c4",
+      "sha256": "31a5547fa6fde3e6adcd10eab97477770ca61636917fa0a1b8cdf6b89aad9a5b",
       "height_m": 1.987
     },
     "bp_rock_47_moss": {
@@ -1889,7 +1889,7 @@
         30,
         29
       ],
-      "sha256": "c4ec91d3555012bf527724947c7b1ee30eb6acc09ff571b31a4ca15eb55ce40c",
+      "sha256": "2aa5b97e06d8852d1058aa8993f5a9487b7f31546d1b7517dbc32054af973a09",
       "height_m": 0.619
     },
     "bp_rock_47_swamp": {
@@ -1898,7 +1898,7 @@
         30,
         29
       ],
-      "sha256": "5adb51be210daac745af7dee045a12891b1a51aafc5e329b6b9fbaf197bf462a",
+      "sha256": "7c619a20698603938cfc15ae521af3fec9a1e192944a786c8c8c3704d9675b0a",
       "height_m": 0.619
     },
     "bp_rock_47_snow": {
@@ -1907,7 +1907,7 @@
         30,
         29
       ],
-      "sha256": "6b71ab2a13f31f49423a21cedca83ca4f895bb08718ac5aa0dac68fad5c39b00",
+      "sha256": "bcb3c53987b74276674769dad18affe56f4fab05c766099208c25091df2107ad",
       "height_m": 0.619
     },
     "bp_rock_47_sand": {
@@ -1934,7 +1934,7 @@
         40,
         37
       ],
-      "sha256": "5b386752e3bfcfe019f75a9bb43cc44e5d3b70601535684006a0104ea1920a81",
+      "sha256": "9c38e7807adbcb7ada4d170cf867040c1402887e37464025ba2289707be5aa20",
       "height_m": 0.682
     },
     "bp_rock_48_swamp": {
@@ -1943,7 +1943,7 @@
         40,
         37
       ],
-      "sha256": "086d78f953a2d0d2c70763dd0b20abbd733c80566550e73ddc9025e65d0fa9e3",
+      "sha256": "74fba0f3c82c2d1238b0c94002568fd48704642816cfefb42b1887ac8c128776",
       "height_m": 0.682
     },
     "bp_rock_48_snow": {
@@ -1952,7 +1952,7 @@
         40,
         37
       ],
-      "sha256": "d8e4d4719f977957e93311b1e88e15c4abb09ae525ab365a536092e6066b9f26",
+      "sha256": "4a57668d1300746e8b0f9d32d3db6b9888d1cee6417cfdeb99b2f89b4035ba2b",
       "height_m": 0.682
     },
     "bp_rock_48_sand": {
@@ -1979,7 +1979,7 @@
         81,
         62
       ],
-      "sha256": "a2d0793548bcceff2cff40175e3d3ee90d735067f3f107a229c5afabaa9ba816",
+      "sha256": "8501089b03bc9027f636060c0b2cc21a2ec97e55d9748d03c6c89491ab603529",
       "height_m": 1.781,
       "seat_sink_m": 0.104
     },
@@ -1989,7 +1989,7 @@
         81,
         62
       ],
-      "sha256": "5c8f6ea77bd58922f223a41cb437df2ecdd7af1a93a7902c55aa823383676e35",
+      "sha256": "e0b7c9fa8afe49e33c8af27a643f11e17415db03fed14686cc3a47e9abd89c64",
       "height_m": 1.781,
       "seat_sink_m": 0.104
     },
@@ -2009,7 +2009,7 @@
         56,
         55
       ],
-      "sha256": "a66a4b899ee1f9dbd6bfc8f893ab08d05ec250b7d98570701ec983547985e5d2",
+      "sha256": "fd843ed660f18f414cb14a25ae944af4aa7a13b5c40030bda88d46b941a8b2cd",
       "height_m": 2.006,
       "seat_sink_m": 0.096
     },
@@ -2019,7 +2019,7 @@
         127,
         59
       ],
-      "sha256": "30b6d7c2cb3c38899036964077728006189d9465ad7fdea6ea32bb00f6154674",
+      "sha256": "a9ead865163598cd7c153e5581c44bb3704e6933b3f9736c6e0251d453a32e75",
       "height_m": 1.363,
       "seat_sink_m": 0.102
     },
@@ -2029,7 +2029,7 @@
         127,
         59
       ],
-      "sha256": "6680c6fdbdef4ea9c1967f878a03086d5ba8aad607f27edd6311f444cd909c4b",
+      "sha256": "18ce1bd6965b9651407da493e1119606bf1ff59591c34abab89197b5a15cd9d6",
       "height_m": 1.363,
       "seat_sink_m": 0.102
     },
@@ -2048,7 +2048,7 @@
         75,
         54
       ],
-      "sha256": "b7ab6e9755885be95478231339066d7909c2a674b00b2311b884f4fffba0298b",
+      "sha256": "9182479be74ec7b23921b87f4d1b9bf58ef2cc7edc2cfee33323d7edfe5d05c3",
       "height_m": 1.66
     },
     "bp_rock_54_swamp": {
@@ -2057,7 +2057,7 @@
         75,
         54
       ],
-      "sha256": "13f1b8269736ed84ee5c26b78d90cc168bd10e1e1f97943c3d64304d50fe6ea3",
+      "sha256": "ee5ca83171f05594c0251c6bf06d651aaa54f33528351553b2c46caac67633c8",
       "height_m": 1.66
     },
     "bp_rock_54_snow": {
@@ -2066,7 +2066,7 @@
         75,
         54
       ],
-      "sha256": "b0974fca4b5f696c6334a7eb0b22c20c2e6780ae1f5fa4009d3072f1d1c338c8",
+      "sha256": "3a54e67d653b826f8dabef8c6fc1b41d326c3850cf8f188234f30e0ca62f79f3",
       "height_m": 1.66
     },
     "bp_rock_54_sand": {
@@ -2104,6 +2104,126 @@
       ],
       "sha256": "13ce1a209def483a4a6a1ea6ac0f547f24818a7f9bcdedaa1e1b46141cd5dd76",
       "height_m": 0.9
+    },
+    "bp_crystal_00_magic": {
+      "object": "rocks_bushes_00",
+      "size": [
+        47,
+        47
+      ],
+      "sha256": "402fcecb60405d2de5c5a007c92c65e8ee9974f81309f583fe210ffbf46f3f3b",
+      "height_m": 1.547
+    },
+    "bp_rock_02_magic": {
+      "object": "rocks_bushes_02",
+      "size": [
+        83,
+        47
+      ],
+      "sha256": "47b4f6cbde196b4230d45973ced56f0d98a42c570c654a148727a85a55e30854",
+      "height_m": 1.27
+    },
+    "bp_crystal_14_magic": {
+      "object": "rocks_bushes_14",
+      "size": [
+        29,
+        34
+      ],
+      "sha256": "df427f057725b1db9542269a3da4c887f80f7252320a4d32fa40f236366f61d6",
+      "height_m": 1.484
+    },
+    "bp_crystal_18_magic": {
+      "object": "rocks_bushes_18",
+      "size": [
+        55,
+        55
+      ],
+      "sha256": "46925b79dc8d5c118c160b229e696ae85c59107b32d97305673f959b85adf9e1",
+      "height_m": 2.151,
+      "seat_sink_m": 0.131
+    },
+    "bp_rock_20_magic": {
+      "object": "rocks_bushes_20",
+      "size": [
+        26,
+        30
+      ],
+      "sha256": "51e7dba494f5fc8439ceec2f9f10c7c762af144c989f2397132e5525334536ba",
+      "height_m": 1.173,
+      "seat_sink_m": 0.045
+    },
+    "bp_rock_25_magic": {
+      "object": "rocks_bushes_25",
+      "size": [
+        54,
+        39
+      ],
+      "sha256": "7be1fddf77210d57d777038e2c40cefcf0ac9a050461a555a9bd3fcba5fd335a",
+      "height_m": 0.926
+    },
+    "bp_crystal_26_magic": {
+      "object": "rocks_bushes_26",
+      "size": [
+        21,
+        32
+      ],
+      "sha256": "6c680bf79a2c2cfc1bebcbe4dd0a3b7e457f1c9059d84c9db3bf8ae396f90816",
+      "height_m": 1.246
+    },
+    "bp_crystal_31_magic": {
+      "object": "rocks_bushes_31",
+      "size": [
+        38,
+        48
+      ],
+      "sha256": "002b7f901c1f2e358097808090035ed87b6821b7da3ccf498319e06ba24b0d89",
+      "height_m": 1.793
+    },
+    "bp_crystal_36_magic": {
+      "object": "rocks_bushes_36",
+      "size": [
+        41,
+        50
+      ],
+      "sha256": "b8de4370cc918b5581d6774607cdee9760feef5be8796ee38e6a693545de70c7",
+      "height_m": 1.908
+    },
+    "bp_crystal_37_magic": {
+      "object": "rocks_bushes_37",
+      "size": [
+        47,
+        60
+      ],
+      "sha256": "4e8b290b249d8a3633dd1247a5a0205754031cb8db396f90ce89d89467a2523d",
+      "height_m": 1.934
+    },
+    "bp_crystal_39_magic": {
+      "object": "rocks_bushes_39",
+      "size": [
+        22,
+        29
+      ],
+      "sha256": "a6a9a6daa83b119a401877a50ce6d59e4f6caa0449ed7bab63b99c94c6a888ed",
+      "height_m": 0.958
+    },
+    "bp_crystal_46_magic": {
+      "object": "rocks_bushes_46",
+      "size": [
+        45,
+        50
+      ],
+      "sha256": "c4d7f19c67d9d83198e1a3429f290e555b2179563c78cc4178026003cb3b237b",
+      "height_m": 1.987
+    },
+    "bp_crystal_50_magic": {
+      "object": "rocks_bushes_50",
+      "size": [
+        56,
+        55
+      ],
+      "sha256": "f840dd3f753f71b748ee0b3646974a365de308eb242ad2423ae8e27eec63d9fb",
+      "height_m": 2.006,
+      "seat_sink_m": 0.096
     }
   },
   "tool": "tools/blender_pixel/props/world_props.py",

@@ -1,0 +1,265 @@
+{
+ "source": "Documentation/progress/bare-biome-plants.md",
+ "sha256": "bad01d127e0db09449618c9e05725e6ee26fb1cd48248860b9ecf34f04031e1f",
+ "summary": "Progress log of the bare-biome plants package (stone, snow, desert, ash): decisions, what was built, verification and open points.",
+ "nodes": [
+  {
+   "label": "Plants for the bare biomes: stone, snow, desert, ash",
+   "kind": "phase",
+   "line": 1,
+   "note": "Follow-up of world props batch 1, merged into main 2026-10-04 on the user's word after in-game checks and the density review."
+  },
+  {
+   "label": "World props batch 1: ruins and nature fillers",
+   "kind": "phase",
+   "line": 4,
+   "note": "The package this one follows up (user 2026-10-02: fitting plants per biome, mockups first)."
+  },
+  {
+   "label": "Bare biome plants: four kinds per biome, equally frequent",
+   "kind": "decision",
+   "line": 20,
+   "note": "All sixteen proposed kinds, four per biome; all kinds of a biome equally frequent (user 2026-10-02)."
+  },
+  {
+   "label": "Bare biome plants: one faint glow detail per biome",
+   "kind": "decision",
+   "line": 21,
+   "note": "Ember bloom and ember mushrooms 0.5, frost fern tips 0.25, alpine flower and desert flower 0.15."
+  },
+  {
+   "label": "Bare biome plants: densities doubled to 0.12 and 0.08",
+   "kind": "decision",
+   "line": 22,
+   "note": "First cover_density 0.06 / 0.04; doubled by the user on in-game captures 2026-10-04 ('Verdoppeln'). About 1 to 1.7 standing plants per chunk against 2.2 in grass."
+  },
+  {
+   "label": "Stone plants' foot left as it is",
+   "kind": "decision",
+   "line": 23,
+   "note": "Leaves of houseleek, dwarf heath and alpine flower stand above hard ground with a patchy pebble ring (41-71 % covered); accepted by the user 2026-10-04, the 50 % gate is for hard-based props."
+  },
+  {
+   "label": "Bare biome plants carry their biome's cap",
+   "kind": "decision",
+   "line": 24,
+   "note": "Decided 'Alle mit Auflage': snow, sand dust and ash dust on the plants of those biomes; stone has no cap; clean variants not built."
+  },
+  {
+   "label": "Only cacti are obstacles among the new plants",
+   "kind": "decision",
+   "line": 27,
+   "note": "Only the cacti are obstacles; every other new plant is walked through."
+  },
+  {
+   "label": "No game starts for testing",
+   "kind": "rule",
+   "line": 28,
+   "note": "Game starts were released for this package only (prop stage, cover check per biome, density captures); the rule 'no game starts for testing' stays otherwise."
+  },
+  {
+   "label": "Plant colours must avoid the glow key's edge range",
+   "kind": "rule",
+   "line": 59,
+   "note": "A plant colour between cyan and teal (hue 0.425-0.59, saturation above 0.3) counts as the blended edge of a glow face and takes a neighbour's colour; flora_props.py checks every flat colour before a build."
+  },
+  {
+   "label": "Plants built from few, wide parts",
+   "kind": "rule",
+   "line": 65,
+   "note": "Thin parts that cross each other turn into dark lines in the C+ look, so the plants are built from few, wide parts."
+  },
+  {
+   "label": "One limb part for trees and plant stems",
+   "kind": "decision",
+   "line": 129,
+   "note": "User 2026-10-04 ('Jetzt erledigen', then 'Passt, einbauen und mergen'): the plants' own two-point part is gone; stems, stalks and twigs of seven plants use model_kit.limb through two points, with their sprites re-rendered."
+  },
+  {
+   "label": "Sound for bare biome plants",
+   "kind": "open_question",
+   "line": 126,
+   "note": "Nothing built: a plant rustle and an ember crackle at the glowing ash plants are open rows in the sound backlog (per-phase audio check, user 2026-10-02)."
+  },
+  {
+   "label": "Limit the key-edge step to props with glow key faces",
+   "kind": "open_question",
+   "line": 143,
+   "note": "Cleaner than the colour guard but not done: it is the ruins' path and needs their sprites byte-identical as proof."
+  },
+  {
+   "label": "Seat check covers the main layer only",
+   "kind": "open_question",
+   "line": 146,
+   "note": "contour_seat.py checks the main layer only; a --layers option would let it check the cover layer's hard-based plants (the cacti)."
+  },
+  {
+   "label": "Binding prop look C+",
+   "kind": "decision",
+   "line": 61,
+   "note": "The C+ look leans every green towards teal."
+  },
+  {
+   "label": "Prop seat rule: a prop's base lies in the ground",
+   "kind": "rule",
+   "line": 84,
+   "note": "The seat rule is for hard-based props; the cacti were measured with the seat functions (six of eight seated, two borderline) and their bodies now meet the ground at full width."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Plants for the bare biomes: stone, snow, desert, ash",
+   "to": "World props batch 1: ruins and nature fillers",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Plants for the bare biomes: stone, snow, desert, ash",
+   "to": "doc:Documentation/domains/art-and-presentation/prop-and-ground-decisions.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "code:tools/blender_pixel/props/flora_bare.py",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Bare biome plants: four kinds per biome, equally frequent",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Bare biome plants: one faint glow detail per biome",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Bare biome plants: densities doubled to 0.12 and 0.08",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "code:tools/tile_pack/catalog.py",
+   "to": "Bare biome plants: densities doubled to 0.12 and 0.08",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Stone plants' foot left as it is",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 23
+  },
+  {
+   "from": "Stone plants' foot left as it is",
+   "to": "Prop seat rule: a prop's base lies in the ground",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 84
+  },
+  {
+   "from": "Bare biome plants carry their biome's cap",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 24
+  },
+  {
+   "from": "Only cacti are obstacles among the new plants",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Plant colours must avoid the glow key's edge range",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "code:tools/blender_pixel/props/flora_props.py",
+   "to": "Plant colours must avoid the glow key's edge range",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "Plant colours must avoid the glow key's edge range",
+   "to": "Binding prop look C+",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 61
+  },
+  {
+   "from": "Plants built from few, wide parts",
+   "to": "Binding prop look C+",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 65
+  },
+  {
+   "from": "Plants built from few, wide parts",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "One limb part for trees and plant stems",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 129
+  },
+  {
+   "from": "code:tools/blender_pixel/props/model_kit.py",
+   "to": "One limb part for trees and plant stems",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 130
+  },
+  {
+   "from": "Sound for bare biome plants",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 126
+  },
+  {
+   "from": "Limit the key-edge step to props with glow key faces",
+   "to": "code:tools/blender_pixel/props/prop_sets.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 143
+  },
+  {
+   "from": "Seat check covers the main layer only",
+   "to": "code:tools/blender_pixel/props/contour_seat.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 146
+  },
+  {
+   "from": "No game starts for testing",
+   "to": "Plants for the bare biomes: stone, snow, desert, ash",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 28
+  }
+ ]
+}

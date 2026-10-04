@@ -417,10 +417,10 @@ still open.
   seven cover props per 16 m chunk in the green biomes.
 - **Crystal rocks in the ash fields** (reported by the world props session;
   the user decided it there on 2026-10-02: "Flammen Element passt für das
-  Aschebiome und die Kristalle"): they take the flame element. To be applied
-  with this queue's next reviewed rock build (the catalogue field
-  `crystal_elements` gains ash; `BIOME_FORCE` carries `"ash": "flame"` since
-  the world props merge).
+  Aschebiome und die Kristalle"): they take the flame element. Applied
+  2026-10-04 with the magic rocks (the catalogue field `crystal_elements`
+  carries `ash: flame` on the nine bare crystal rocks with a mask; see "Old
+  rocks in the ruins' stone tone" below).
 - **Peer review** (read-only, 2026-10-02): the world props branch at
   `f2d89164` was reviewed from the cover side, no blocker. Three points (the
   paving measurement counting tufts in front of the near rim, a flat prop's
@@ -513,7 +513,9 @@ has not seen them in the game world yet.
   grove 38/23, magic 24/6, forest 46/21, swamp 27/24, snow 62/6, stone 22
   trees, desert 23 trees); the tree density per biome is unchanged, the mix
   changed. The ash fields have no pack tree sum: the stumps carry their own
-  weight (4 per turn, 36 together beside 190 of rocks and crystals).
+  weight (4 per turn, 36 together beside 190 of rocks and crystals; doubled to
+  8 per turn on 2026-10-03 with the volcanic set, see "Basalt and slag props
+  for the ash fields" below).
 - Removed from `world_props.TREES` and `BUSHES`: 5, 15, 16 and bush 44; their
   sprites, registry entries and provenance records are gone from the game
   (backup above).
@@ -545,6 +547,8 @@ sums above. Typing, named pattern constants and stale comments were fixed too.
   second package in `WorldPropScatter`; merged into main 2026-10-03, see
   "Forest composition: groves" below.
 - Ash crystals take the flame element with the next reviewed rock build.
+  Done 2026-10-04 (see "Old rocks in the ruins' stone tone" below): built on
+  the branch with the magic rocks.
 
 ## 2026-10-03 — Forest composition: groves (user decisions)
 
@@ -578,7 +582,8 @@ woodland set it composes is above.
   the chosen mockup (6-12 times the old tree count, no rocks inside stands). It
   is looked at again in the game once A4.8 is in, then tuned if needed.
 - **Next in the props queue (user 2026-10-03):** the basalt and slag prop
-  mockups. No game starts were released for the open visual checks (berry bush
+  mockups (done the same day, built as the volcanic set, see "Basalt and slag
+  props for the ash fields" below). No game starts were released for the open visual checks (berry bush
   cover check, the new trees in the world, the `bp_rock_05_bare` re-run); they
   stay open.
 
@@ -626,9 +631,204 @@ in the in-game look and in the final performance test before the alpha release
   a released capture.
 - Berry bush cover checks, a look at the new trees in the game world, and the
   `bp_rock_05_bare` re-run (all game starts the user has not released yet).
-- Next in this queue: basalt and slag props (mockups first), the rock recolour
-  mockup, the `ground_cover.gd` split, the magic cover check; ash crystals take
-  the flame element with the next rock build.
+- Next in this queue: the rock recolour mockup (done 2026-10-04, see
+  "Old rocks in the ruins' stone tone" below), the `ground_cover.gd` split,
+  the magic cover check; ash crystals take the flame element with the next rock
+  build (done 2026-10-04, same section). (Basalt and slag props: built as the volcanic set, next section.)
+
+## 2026-10-03 — Basalt and slag props for the ash fields (user decisions)
+
+Status: **built (eac800dd1, basalt yield 6c8e2e1c8) and merged into main
+2026-10-04** by fast-forward on the user's word ("Ja, jetzt in main"; dated
+backup bundle of the old main:
+`~/Desktop/Duskroot_Archive/2026-10-04_main_before_volcanic_set.bundle`).
+Registry status `review`. Next package of the props queue after the groves.
+Mockups: `artifacts/volcanic-props/mockup_volcanic_v1.png` and `_v2.png`; built
+sheet `sheet_volcanic_built.png`.
+
+**User decisions of 2026-10-03 (each asked with options on the mockups).**
+
+- **All seven candidates are built:** basalt column cluster tall (up to 2.7 m)
+  and low, toppled columns with a stump, slag boulder with embers, slag boulder
+  cold, slag heap, and the spatter cone with a glowing vent (21 sprites: seven
+  models, three turns each).
+- **Basalt tone: "the same as in Gaiathyr's attack"**, i.e. his FX band
+  `basalt`, sRGB (84, 82, 96), a dark grey with a faint violet cast (second
+  tone (70, 68, 82)). It takes the C+ hewn ramp and the ash cap.
+- **Ember glow as shown on the mockup.**
+- **Mix: the new props replace half of the ash fields' rocks, density
+  unchanged.** The volcanic sprites weigh 189 together beside the rocks' and
+  crystals' 190. The charred stumps were doubled to weight 8 per turn
+  (`tree_props.ASH_WEIGHT`), so about one prop in six there stays a stump (72
+  of 451).
+- Three real turns per prop (0, 120, 240 degrees), never mirrored, as the
+  woodland set.
+
+**User decisions of 2026-10-04 (each asked with options).**
+
+- **Merge: "Ja, jetzt in main".** The volcanic set is in main since 2026-10-04
+  (fast-forward; package commits eac800dd1 and 6c8e2e1c8; backup bundle of the
+  old main above).
+- **Basalt yield: "Basalt".** Dissolved basalt columns (the three basalt
+  props: column clusters tall and low, toppled columns with a stump) yield the
+  material **basalt** instead of stone; the slag props and all other rocks keep
+  yielding stone. Mechanism (6c8e2e1c8): an optional catalogue field `matter`
+  on a prop entry (validated with `MaterialRegistry.buildable`), read by
+  `MaterialRegistry.prop_yield` for category rock; the `prop_sets.py` spec key
+  `matter`; the 9 basalt registry entries carry `"matter": "basalt"`. Checked
+  headless: basalt entries yield `{"basalt": n}`, slag `{"stone": n}`, 1107
+  props load without errors; a Sonnet review found no consumer that assumes
+  stone.
+- **Sound: "Ja, leises Knistern + Zischen".** Glowing slag gets a quiet ember
+  crackle, the spatter cone a quiet vent hiss. Status: decided, not generated
+  and not wired yet (the user generates the sounds from prompts; row in
+  `Documentation/audio/sfx-backlog.md`).
+- **Next in the props queue: the rock recolour mockup** (the old rocks in the
+  ruins' stone tone, mockup first; done 2026-10-04, next section).
+
+**Mechanism.**
+
+- New prop set `volcanic` (sprite prefix `volc`). Set tool
+  `tools/blender_pixel/props/volcanic_props.py`, Blender side
+  `volcanic_models.py`, built on `model_kit.py` and `prop_sets.py` like the
+  ruins and the woodland set. Runtime:
+  `game/assets/runtime/world/props/volcanic/` (21 sprites with normal maps, 9
+  glow masks, `provenance.json`); source `art/blender/props/volcanic/source/`.
+  Registry: 21 `volc_*` entries in `game/assets/registry/biome_props.json`
+  (category rock, biome ash only, status review; the nine basalt entries also
+  carry `matter: basalt`, see the decisions of 2026-10-04); the registry holds
+  1107 props now.
+- **Embers.** Cracks in the slag pattern, ember cores and the cone's vent
+  floor carry the flat colour EMBER (255, 138, 40). They use the `glow` spec of
+  `prop_sets.py` (catalogue `glow_mask`, `glow_strength` 0.8; the mechanism
+  from the bare-biome plants, in main). New on top: `"unlit": True` shows the
+  glow faces in their flat colour, unshaded. A first try with the crystal mask
+  (key colour in the texture) left teal edge pixels and was dropped; the
+  crystal mask stays for flat key faces.
+- **Seat rule.** Columns and the cone are built from below the ground and cut
+  at it; slag lumps have their centres near the ground. Seat check
+  (`contour_seat.py --ids volc_`): 18 seated, 3 to check (the slag heap's
+  three turns: small loose lumps, not solid), 0 hang.
+- **Colliders.** Column clusters and the cone have solids, the heap is not
+  solid, the others use the measured footprint.
+- **Review and merge.** A Sonnet code review found no blocker; fixed: the
+  columns were not cut at the ground, the cone's vent floor was open, magic
+  numbers were named, glow only on the ember props. Main was merged into the
+  branch (the bare-biome plants are in main since 2026-10-04, 6121f746e); the
+  only conflict was the `glow` docstring in `prop_sets.py`; the volcanic
+  sprites are byte-identical after the merge. Merged into main 2026-10-04.
+
+**Checks done without a game start:** the catalogue loads headless (1107
+props); the seat check above. **Not done (no game start released by the
+user):** prop stage size check, cover check, the in-game look, the night glow.
+
+**Open.**
+
+- Closed 2026-10-04: basalt columns stay in the ash fields only ("Nur in der
+  Asche"); the question whether they also stand elsewhere is answered.
+- The glowing slag's crackle and the cone's hiss: decided 2026-10-04, still to
+  generate and wire (audio backlog).
+- The prop stage size check, the cover check, the in-game look and the night
+  glow (game starts the user has not released yet).
+- A basalt rock set for ash cliffs stays a roadmap item and is not part of
+  this package.
+
+## 2026-10-04 — Old rocks in the ruins' stone tone (user decisions)
+
+Status: the recolour is **built (commit 0205b69d0), approved ("Passt, jetzt in
+main") and merged into main 2026-10-04**, together with the magic biome's rocks
+(commit 18dfb4be1) and the flame crystals, by fast-forward on the user's word
+("Ja, alles in main"). Main had moved with the Rifthollow locomotion rework, so
+main was merged into the branch `claude/reverent-stonebraker-7154da` first
+(merge commit 54b208d96, no conflicts). Backup bundle of the old main
+(7469c1d3f): `~/Desktop/Duskroot_Archive/2026-10-04_main_before_rock_tones.bundle`. The in-game look is open (no game start released).
+Next in the props queue (user 2026-10-04): the basalt rock set for the ash
+cliffs (mockups first).
+Closes the follow-up
+"recolour the existing rocks to the ruins' stone" of world props batch 1 (user
+2026-10-01).
+
+**User decisions of 2026-10-04 (each asked with options).**
+
+- **"C: voller Ruinen-Ton"**, on the mockup
+  `artifacts/rock-recolour/mockup_rock_recolour_v1.png` (A today, B halfway, C
+  the ruins' tone, shown for moss and snow). Where the ruins are blue-grey ("Wo
+  Ruinen blaugrau sind"), the old rocks take the ruins' blue-grey stone: the
+  rocks `bp_rock_*` and the stone of the snow crystal rocks `bp_crystal_*_snow`,
+  under the caps **moss** (grass, forest), **swamp** and **snow**. Rocks under
+  **sand** (desert) and **bare** (stone, ash) keep the game's
+  stone tones, as the ruins do there.
+- **Basalt columns stay in the ash fields only** ("Nur in der Asche"): the open
+  point "basalt outside the ash fields" of the volcanic set is closed.
+- **The magic biome's rocks get their own sprites** in the ruins' tone with the
+  violet moss cap ("Ja, mit violettem Moos"; mockup
+  `artifacts/rock-recolour/mockup_rocks_magic_v1.png`). Built 2026-10-04 (see
+  "Magic rocks and flame crystals as built" below).
+- **The ash fields' crystal rocks take the flame element** (decided
+  2026-10-02, "Flammen Element passt für das Aschebiome und die Kristalle";
+  applied 2026-10-04, see below).
+
+**Mechanism.** `tools/blender_pixel/props/world_props.py` holds `RUIN_STONE`
+(100, 114, 148), the single source of the ruins' stone colour
+(`ruin_props.STONE` takes it), and `RUIN_STONE_CAPS` ("moss", "swamp", "snow").
+`ruin_stone_ramp` lets a grey rock material keep its luma and take
+`RUIN_STONE`'s hue and saturation; plants and crystal glints keep their own
+ramp. `cool_stone_ramp` is the light tone that keeps the cool hue (moved from
+`prop_sets.hewn_ramp`, which now calls it; the ruins' ramps are unchanged,
+checked on 5011 colours). Two corrections during the build: at equal HSV value
+the blue read darker than the mockup (now equal luma), and the stone ramp's
+light tone turned teal on blue (now the ruins' cool light tone).
+
+**Result.** 127 sprites rebuilt, colour only: alpha, normal maps, crystal
+masks, anchors and the registry are unchanged; `provenance.json` hashes
+updated. The build was `world_props.py build --only <all rock objects>` (a
+render of all 51 rock models, since the worktree had no cached passes), then
+`--post-only`. Check picture: `artifacts/rock-recolour/built_rocks_ruin_tone.png`.
+Backup of the old sprites (265 files + SHA256SUMS):
+`~/Desktop/Duskroot_Archive/2026-10-04_rocks_before_recolour/`.
+
+**Checks done without a game start:** a Sonnet review found nothing beyond two
+nits (fixed); the catalogue loads headless (1107 props, 0 errors).
+
+**Magic rocks and flame crystals as built (2026-10-04, commit 18dfb4be1, merged
+into main 2026-10-04).**
+
+- **Magic rocks ("Ja, mit violettem Moos").** The magic biome's rocks no longer
+  share the stone biome's bare sprites. The three rocks it scatters
+  (`MAGIC_ROCKS` = 02, 20, 25) and the ten crystal rocks get their own sprites
+  under the magic cap: the ruins' blue-grey stone (`RUIN_STONE_CAPS` now
+  includes magic) with the ruins' violet moss cap (`CAPS["magic"]`, colour (98,
+  80, 163), cover 0.75). 13 new registry entries `bp_rock_{02,20,25}_magic` and
+  `bp_crystal_*_magic` (39 new sprite files with normal maps and crystal
+  masks); the 13 `*_bare` entries lose the magic biome. Weights unchanged
+  (magic rocks 6, magic crystals 10; stone and ash unchanged, 180 rocks + 10
+  crystals each). Registry total 1120 props. Seat check of the new sprites:
+  none hangs. Check picture `artifacts/rock-recolour/built_rocks_magic.png`.
+- **Ash crystals take flame.** The nine bare crystal rocks with a mask carry
+  `crystal_elements` `ash: flame` (through `BIOME_FORCE["ash"]`), so in the ash
+  fields their prisms are tinted and lit with the flame element instead of
+  staying untinted. This closes the open item "ash crystals take the flame
+  element with the next reviewed rock build".
+- **Tool changes** (`tools/blender_pixel/props/world_props.py`): `CRYSTAL_CAPS`,
+  `MAGIC_CAP`, `MAGIC_ROCKS`; crystals take their biomes from `CAPS` like rocks
+  (bare: stone; magic: magic; snow: snow). A partial build (`--only`) that holds
+  every prop of a category now writes fresh weights for that category (before,
+  a partial build always kept the old `biomes` and `crystal_elements`).
+  `RETIRED = [44]`: the removed bush model 44 (2026-10-02) is excluded from the
+  job list, where a full build would have turned it into a rock. The line-up of
+  `game/tests/capture_props_review.gd` uses `bp_crystal_31_magic` for the magic
+  shot and adds `bp_crystal_31_bare` in ash.
+- **Checks without a game start:** a Sonnet review without blockers (two points
+  fixed: a stale docstring and the review line-up); the catalogue loads
+  headless with 1120 props and 0 errors.
+
+**Open.**
+
+- The in-game look of the recoloured rocks, the magic rocks and the flame
+  crystals (a game start the user has not released).
+- The magic cover check, the `ground_cover.gd` split.
+- Next (user 2026-10-04): the basalt rock set for the ash cliffs (mockups
+  first).
 
 ## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
 
@@ -701,8 +901,9 @@ binding:
   biome (the existing crystal mask and element tint of the prop shader; ash
   glows in flame). The ash fields' element is flame for the rocks' crystals
   too (user 2026-10-02: "Flammen Element passt für das Aschebiome und die
-  Kristalle"; `world_props.BIOME_FORCE`): they take the tint with the props
-  queue's next build of the rocks.
+  Kristalle"; `world_props.BIOME_FORCE`): they take the tint since the rock
+  build of 2026-10-04 (built on the branch, see "Old rocks in the ruins' stone
+  tone").
 - **Protection.** Ruins are protected: the catalogue category `ruin` yields
   no matter, and every piece blocks terrain edits under its foot (the plaza
   under exactly its paved disc). Scattered props keep clear of the ruins,
@@ -743,10 +944,69 @@ scatter's cover layer. Details and commands:
 [docs/pipeline/README.md](../../../docs/pipeline/README.md#self-modelled-prop-sets-ruins-and-flora-2026-10-02-review-pending),
 progress log [world-props-batch1.md](../../progress/world-props-batch1.md).
 
-Follow-ups after this package, not started: recolour the existing rocks to
-the ruins' stone (user 2026-10-01; mockup first), and fitting plants for the
-bare biomes stone, snow, desert and ash (user 2026-10-02; a follow-up
-package, mockups first).
+Follow-ups after this package: recolour the existing rocks to the ruins'
+stone (user 2026-10-01; mockup first; done 2026-10-04, see "Old rocks in the
+ruins' stone tone" above; the magic rocks and flame crystals followed the same
+day), and fitting plants for
+the bare biomes stone, snow, desert and ash (user 2026-10-02; built, see the
+next section).
+
+## 2026-10-02 — Plants for the bare biomes: stone, snow, desert, ash (user decisions)
+
+Status: merged into main 2026-10-04 (the user reviewed the density on
+in-game captures and gave the word); registry status `review`. Follow-up of
+world props batch 1. User decisions of
+2026-10-02 (each asked with options), binding:
+
+- **Kinds, four per biome** (all sixteen proposed kinds were chosen).
+  Stone: alpine flower clump (pale star blossoms, felt leaves), houseleek
+  rosettes (green domes with red tips, one flower stalk), mountain grass
+  tussock, dwarf heath (violet blossoms). Snow: snowdrop clump, frost fern
+  (rime tips), winterberry twigs (bare, red berries), frosted seed stalks.
+  Desert: barrel and column cacti (one kind, two models), agave, dry thorn
+  bush, desert flower (a succulent with red and yellow blossoms). Ash: ember
+  bloom, fireweed (magenta spikes), ember mushrooms (dark caps over glowing
+  gills), ash rose (a grey-violet rosette).
+- **Look** approved on mockups ("Passt, so bauen"): boards per biome with
+  the player as the size reference, both dust variants, turns and a
+  simulated night (`artifacts/bare-biome-plants/`, built from the
+  `--review-only` sprites; nothing stood in the runtime folder before the
+  approval).
+- **Glow: one faintly glowing detail per biome**, in the plant's own colour
+  (catalogue `glow_mask`, `glow_strength`, the magic blossoms' mechanism):
+  ember bloom and ember mushrooms 0.5, the frost fern's rime tips 0.25, the
+  alpine flower's and the desert flower's blossoms 0.15 (the magic blossoms
+  glow with 0.4).
+- **Every plant carries its biome** ("Alle mit Auflage"): snow on the snow
+  plants, sand dust in the desert, ash dust in the ash fields (the ruins'
+  caps, on the up faces; blossoms and glowing parts stay free); stone has no
+  cap. The clean variants shown on the mockups were not built.
+- **Density, staggered**: stone and snow denser than desert and ash. First
+  `cover_density` 0.06 and 0.04; on in-game captures the user doubled it
+  (2026-10-04, "Verdoppeln") to 0.12 and 0.08 (grass has 0.14, which counts
+  as about 2.2 standing plants per 16 m chunk; the bare biomes counted 0.5
+  to 1.4 before the doubling).
+- **Stone plants' foot**: houseleek, dwarf heath and alpine flower hold
+  their leaves a little above the hard ground and stand in a patchy pebble
+  ring (41 to 71 % of the foot covered in the cover check). Left as it is
+  (user 2026-10-04): leafy plants are judged like the bushes, the 50 % gate
+  and the seat rule are for hard-based props.
+- **Distribution**: all kinds of a biome equally frequent (the two cactus
+  models share their kind's weight).
+- **Collision**: only the cacti are obstacles, like the round bushes; every
+  other new plant is walked through like the flowers and ferns. The cacti do
+  not sway in the wind.
+- Four real turns each, never mirrored; self-modelled in Blender, far below
+  the limit of 10,000 triangles (largest: 1,004).
+
+How it is built: `tools/blender_pixel/props/flora_bare.py` (tables and
+builders; `flora_props.py` builds the flower clumps and rosettes among them
+with its own builders), the new part `lathe` in `model_kit.py`
+and `split_end` (stems and twigs are the trees' `limb` through two points), and two prop table fields in `prop_sets.py` (`dusted`,
+`glow`). A plant colour must not lie in the glow key's edge range (cyan to
+teal): such faces count as the blended edge of a glow face and lose their
+colour; `flora_props.py` refuses the build. Log:
+[bare-biome-plants.md](../../progress/bare-biome-plants.md).
 
 ## 2026-09-29 — Sizes and projection, checked against the player (user decision)
 

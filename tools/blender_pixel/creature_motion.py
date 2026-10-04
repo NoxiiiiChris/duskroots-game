@@ -56,6 +56,9 @@ def motion(character: str) -> dict:
         if clip == RIG_GATE:
             continue
         action = bpy.data.actions[spec["action"]]
+        # an action that does not key every bone must not inherit the clip before (a turned or lying root)
+        for bone in rig.pose.bones:
+            bone.location, bone.rotation_euler, bone.scale = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
         rig.animation_data_create()
         rig.animation_data.action = action
         if hasattr(rig.animation_data, "action_slot") and action.slots:

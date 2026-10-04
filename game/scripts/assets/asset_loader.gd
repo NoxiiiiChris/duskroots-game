@@ -159,6 +159,15 @@ static func locomotion_speed(category: String, asset_id: String, key: String, fa
 	var configured = locomotion.get(key,fallback) if locomotion is Dictionary else fallback
 	return float(configured) if (configured is int or configured is float) and float(configured)>0 and float(configured)<=100 else fallback
 
+## The motion data a character's planned gaits bring (registry "motion": the
+## feet and the body's travel per pose, the gait table; GaitMotion,
+## PlayerStride). Empty for a character without them.
+static func motion(category: String, asset_id: String) -> Dictionary:
+	var path := str(entry(category,asset_id).get("motion",""))
+	if path.is_empty() or not FileAccess.file_exists(path): return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
 ## Optional per-state frame phases of a character (e.g. "jump", "fall"): which
 ## frames play on the ground, which are held in the air, which land. Empty when
 ## the registry entry has none; callers then use their legacy layout.

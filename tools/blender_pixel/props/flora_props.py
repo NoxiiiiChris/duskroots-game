@@ -10,8 +10,9 @@ only, nothing traced): bushes are leaf clumps round a core, flowers are
 stems with two ground leaves and a blossom, ferns and leafy plants are
 rosettes of bent blades (the coordinates inside a builder are that plant's
 shape, its model data). Flowers and plants are taller than the standing
-ground cover they grow in. Build steps, outputs and the prop table's fields:
-`prop_sets.py`.
+ground cover they grow in. The plants of the bare biomes (stone, snow,
+desert, ash; user 2026-10-02) are the tables and builders of `flora_bare.py`.
+Build steps, outputs and the prop table's fields: `prop_sets.py`.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import flora_bare  # noqa: E402
 import prop_sets  # noqa: E402
 
 SET = prop_sets.PropSet("flora", "flora", "tools/blender_pixel/props/flora_props.py")
@@ -30,6 +32,7 @@ BUSH_GREEN = (70, 150, 64)
 FLAT = {"stem": (62, 126, 60), "blade": (86, 160, 70), "blade_dark": (60, 128, 66), "frond": (70, 150, 78),
         "frond_dark": (52, 120, 70), "white": (236, 234, 222), "yellow": (240, 198, 70), "red": (206, 66, 56),
         "blue": (112, 118, 218), "pink": (226, 124, 172)}
+ALL_FLAT = {**FLAT, **flora_bare.FLAT}
 # Round bushes: lobes (x, y, radius in m).
 BUSHES = {
     "bush_round_a": [(0.0, 0.0, 0.52)],
@@ -53,6 +56,8 @@ FLOWERS = {
 }
 STEM_RADIUS = 0.024
 LEAF_FOLD = 0.5
+# A rosette blade's segments (two faces each).
+BLADE_SEGMENTS = 6
 # Rosettes: blades, length, width, start slope, bend, serrated edge, colours.
 PLANTS = {
     "fern_a": (10, 0.85, 0.24, 2.4, 2.9, 0.4, ("frond", "frond_dark")),
@@ -100,16 +105,17 @@ def _prop(name: str, base: dict) -> dict:
 PROPS = {**{name: _prop(name, BUSH_PROP) for name in BUSHES},
          **{name: _prop(name, PLANT_PROP) for name in list(FLOWERS) + list(PLANTS)},
          MOSSY: {**PLANT_PROP, "object": "flora_flower_blue", "caps": [prop_sets.MAGIC], "capped": True,
-                 "cap_weights": {prop_sets.MAGIC: MAGIC_WEIGHTS["flower_blue"]}}}
+                 "cap_weights": {prop_sets.MAGIC: MAGIC_WEIGHTS["flower_blue"]}},
+         **flora_bare.props(PLANT_PROP)}
 
 
 # --------------------------------------------------------------------------
 # Blender side: the models
 
 def blender_models() -> None:
-    from model_kit import Kit, Piece, blade, blob, rng
+    from model_kit import Kit, Piece, blade, blob, rng, split_end
 
-    kit = Kit(SET.source / "tex", LEAF_METRES, FLAT)
+    kit = Kit(SET.source / "tex", LEAF_METRES, ALL_FLAT)
     objects = []
 
     def bush(name: str, lobes: list) -> None:
@@ -126,7 +132,8 @@ def blender_models() -> None:
                 p.add(blob(at, radius * rnd.uniform(*CLUMP_SHARE), rnd, 0.2, (1.0, 1.0, 0.85), 2), "leaf")
         objects.append(p.finish())
 
-    def flowers(name: str, petal: str, heart, stems: int, height: float, spread: float, head: float, per: int) -> None:
+    def flowers(name: str, petal: str, heart, stems: int, height: float, spread: float, head: float, per: int,
+                green: str = "stem") -> None:
         p = Piece(kit, f"flora_{name}")
         rnd = rng(name)
         for i in range(stems):
@@ -134,10 +141,10 @@ def blender_models() -> None:
             reach = spread * rnd.uniform(0.55, 1.0)
             x, y = math.cos(yaw) * reach, math.sin(yaw) * reach * 0.6
             top = height * rnd.uniform(0.7, 1.0)
-            p.prism(x, y, STEM_RADIUS, 0.0, top, 4, "stem")
+            p.prism(x, y, STEM_RADIUS, 0.0, top, 4, green)
             for k in range(2):
                 p.add(blade((x, y, 0.03), yaw + math.pi * k + rnd.uniform(-0.6, 0.6), rnd.uniform(0.26, 0.36), 0.11,
-                            2.0, 2.2, 4, fold=LEAF_FOLD), "stem")
+                            2.0, 2.2, 4, fold=LEAF_FOLD), green)
             for k in range(per):
                 z = top - k * head * 2.4
                 side = (k % 2 * 2 - 1) * head * 0.8 if per > 1 else 0.0
@@ -148,14 +155,20 @@ def blender_models() -> None:
         objects.append(p.finish())
 
     def rosette(name: str, blades: int, length: float, width: float, rise: float, droop: float, teeth: float,
-                mats: tuple) -> None:
+                mats: tuple, tip: tuple | None = None) -> None:
         p = Piece(kit, f"flora_{name}")
         rnd = rng(name)
         for ring, (count, scale, lift) in enumerate(((blades, 1.0, 0.0), (blades // 2 + 1, 0.65, 1.0))):
             for i in range(count):
                 yaw = math.tau * (i + 0.5 * ring) / count + rnd.uniform(-0.2, 0.2)
-                p.add(blade((0.0, 0.0, 0.03), yaw, length * scale * rnd.uniform(0.85, 1.1), width * scale,
-                            rise + lift + rnd.uniform(-0.3, 0.3), droop, 6, 0.15, teeth, LEAF_FOLD), mats[(i + ring) % 2])
+                reach = length * scale * rnd.uniform(0.85, 1.1)
+                slope = rise + lift + rnd.uniform(-0.3, 0.3)
+                frond = blade((0.0, 0.0, 0.03), yaw, reach, width * scale, slope, droop, BLADE_SEGMENTS, 0.15, teeth,
+                              LEAF_FOLD)
+                if tip:
+                    # The blade's last segments in a colour of their own (a frond's rime).
+                    p.add(split_end(frond, 2 * tip[1]), tip[0])
+                p.add(frond, mats[(i + ring) % 2])
         objects.append(p.finish())
 
     for name, lobes in BUSHES.items():
@@ -164,6 +177,11 @@ def blender_models() -> None:
         flowers(name, *spec)
     for name, spec in PLANTS.items():
         rosette(name, *spec)
+    for name, spec in flora_bare.FLOWERS.items():
+        flowers(name, *spec)
+    for name, spec in flora_bare.ROSETTES.items():
+        rosette(name, *spec)
+    flora_bare.models(kit, objects, LEAF_FOLD)
     index = kit.export(SET.glb, SET.source / "flora_split.json", objects)
     print("exported", SET.glb, {e["id"]: e["triangles"] for e in index})
 
@@ -178,6 +196,11 @@ def main() -> None:
     if "--blender-models" in sys.argv:
         blender_models()
         return
+    shared = sorted(set(FLAT) & set(flora_bare.FLAT))
+    taken = [name for name, colour in ALL_FLAT.items() if prop_sets.key_edge(colour) or prop_sets.is_key(colour)]
+    if shared or taken:
+        raise SystemExit(f"flat colours named twice: {shared}; in the glow key's range (prop_sets.EDGE_HUE, "
+                         f"EDGE_SAT): {taken}")
     prop_sets.build(SET, PROPS, __file__, write_textures)
 
 
