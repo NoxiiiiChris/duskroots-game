@@ -450,3 +450,55 @@ game, the `bp_rock_05_bare` re-run (game starts not released). Next in this
 queue: basalt and slag props (mockups first), the rock recolour mockup, the
 `ground_cover.gd` split, the magic cover check; ash crystals take the flame
 element with the next rock build.
+
+## Basalt and slag props: the volcanic set (2026-10-03/04, props queue)
+
+Commit eac800dd1 on `claude/reverent-stonebraker-7154da`, then main merged in
+(d979b62d6; the bare-biome plants are in main since 2026-10-04, the only
+conflict was the `glow` docstring in `prop_sets.py`, the volcanic sprites are
+byte-identical after the merge). Basalt yield commit 6c8e2e1c8. Merged into
+main 2026-10-04 by fast-forward on the user's word (dated backup bundle of the
+old main: `~/Desktop/Duskroot_Archive/2026-10-04_main_before_volcanic_set.bundle`).
+Decisions of the user on the mockups (2026-10-03): all seven
+candidates are built; basalt in Gaiathyr's FX tone `basalt` (84, 82, 96);
+ember glow as on the mockup; the set replaces half of the ash fields' rocks at
+unchanged density (volcanic weight 189 beside 190 of rocks and crystals;
+charred stumps doubled to 8 per turn, `tree_props.ASH_WEIGHT`; 72 of 451).
+
+New prop set `volcanic` (prefix `volc`): `tools/blender_pixel/props/volcanic_props.py`
+with the Blender side `volcanic_models.py`, built on `model_kit.py` and
+`prop_sets.py`. 21 sprites (seven models, three turns 0/120/240, never
+mirrored) with normal maps, 9 glow masks and `provenance.json` in
+`game/assets/runtime/world/props/volcanic/`; source in
+`art/blender/props/volcanic/source/`; 21 `volc_*` registry entries (category
+rock, ash only, status review), 1107 props in the registry now. Embers use the
+`glow` spec (`glow_strength` 0.8) with the new option `"unlit": True` (flat
+colour EMBER (255, 138, 40), unshaded). Seat check `contour_seat.py --ids
+volc_`: 18 seated, 3 to check (the slag heap), 0 hang. Colliders: column
+clusters and the cone solid, the heap not. A Sonnet code review found no
+blocker; fixed: columns were not cut at the ground, the cone's vent floor was
+open, magic numbers named, glow only on the ember props. Mockups and built
+sheet: `artifacts/volcanic-props/`.
+
+Checked without a game start: the catalogue loads headless (1107 props), the
+seat check. Not done (no game start released): prop stage size check, cover
+check, in-game look, night glow.
+
+Decisions of 2026-10-04 (each asked with options): merge into main ("Ja, jetzt
+in main"); dissolved basalt columns (the three basalt props) yield the material
+basalt instead of stone, slag and all other rocks keep yielding stone
+(6c8e2e1c8: optional catalogue field `matter`, validated with
+`MaterialRegistry.buildable`, read by `MaterialRegistry.prop_yield` for
+category rock; `prop_sets.py` spec key `matter`; 9 registry entries carry
+`"matter": "basalt"`; checked headless: basalt entries yield `{"basalt": n}`,
+slag `{"stone": n}`, 1107 props load without errors; a Sonnet review found no
+consumer that assumes stone); glowing slag gets a quiet ember crackle and the
+spatter cone a quiet vent hiss (decided, not generated and not wired yet, sound
+backlog row updated); next in the props queue the rock recolour mockup (old
+rocks in the ruins' stone tone, mockup first). Still open: whether basalt
+columns also stand outside the ash fields (not asked again). Queue otherwise:
+the rock recolour mockup, the `ground_cover.gd`
+split, the magic cover check, ash crystals taking the flame element with the
+next rock build, a basalt rock set for ash cliffs (roadmap item), the open
+game-start checks (berry bush cover check, the new trees in the world,
+`bp_rock_05_bare` re-run, groves in the world after A4.8).

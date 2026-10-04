@@ -1,4 +1,4 @@
-"""Self-modelled world prop sets (ruins, flora, woodland): the shared build steps.
+"""Self-modelled world prop sets (ruins, flora, woodland, volcanic): the shared build steps.
 
 A set tool (`ruin_props.py`, `flora_props.py`, `tree_props.py`) writes its
 patterns, models its props in Blender at real metric size (`model_kit.py`, at
@@ -39,9 +39,13 @@ Prop table, id -> spec:
              and ash dust), `cap_share` of them; glowing faces stay free
   dust_free  dusted plants: [sRGB, ...], flat colours the cap leaves free
              too (blossoms)
-  glow       plants: {"colours": [sRGB, ...], "strength": s}: the faces in
-             these flat colours keep their colour and glow (`_glow.png`,
-             catalogue `glow_mask`, `glow_strength`)
+  glow       {"colours": [sRGB, ...], "strength": s}: the faces in these
+             flat colours keep their colour and glow (`_glow.png`, catalogue
+             `glow_mask`, `glow_strength`: a plant's blossoms, slag's
+             embers); with "unlit": True they show the flat colour itself,
+             unshaded (embers)
+  matter     rocks: the material a dissolved prop yields instead of stone
+             (catalogue `matter`, MaterialRegistry.prop_yield)
   flat       lies on the ground (paving, catalogue `flat`: a walkable ground
              quad): no foot shading, tops a tone darker
   yaws       model turns in degrees, one sprite each (default [0]: the front
@@ -414,6 +418,9 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
                     glow = {p for p, v in px.items() if glows(spec, v["albedo"])}
                 art, crystal = wp.stylise(px, info["size"], info["depth_m"], cap, name, spec["stylise"], None, height,
                                           look_of(spec, cap))
+            if spec.get("glow", {}).get("unlit"):
+                for p in glow:
+                    art.putpixel(p, tuple(px[p]["albedo"]) + (255,))
             foot = {p for p, v in px.items() if v["height"] * height < wp.FOOT_M}
             final, normal, mask, box = wp.outline_and_crop(art, px, crystal, foot)
             stem = f"{pset.prefix}_{prop_id}{turn}" + (f"_{cap}" if cap else "")
@@ -492,6 +499,8 @@ def entries(pset: PropSet, built: dict) -> list[dict]:
             entry["colliders"] = b["colliders"]
         if spec.get("flat"):
             entry["flat"] = True
+        if "matter" in spec:
+            entry["matter"] = spec["matter"]
         entry.update({"normal_texture": f"{pset.res_root}/{stem}_n.png", "depth_strength": spec.get("depth_strength", 1.0)})
         if b["mask"]:
             entry["crystal_mask"] = f"{pset.res_root}/{stem}_crystal.png"
