@@ -24,16 +24,17 @@ const MAX_SCALE := 4.0
 const LIFT_M := 0.02
 const BACK_DRIFT := 0.4
 ## Wading and trudging (user 2026-09-30): stronger splashes and a water ring
-## per step in water, snow or mud kicked up per trudging step, flying back
-## with TRUDGE_KICK_BACK of the stride's direction.
-const WATER_GAITS := ["wade","stream","pond","swim"]
+## per step in water (a brook's too, A4.8), snow or mud kicked up per
+## trudging step, flying back with TRUDGE_KICK_BACK of the stride's
+## direction.
+const WATER_GAITS := ["wade","stream","brook","pond","swim"]
 const WADE_SPLASH_SCALE := 1.8
 const WADE_RIPPLE_SCALE := 1.0
 const TRUDGE_KICK_SCALE := 0.5
 const TRUDGE_KICK_BACK := 0.3
 ## Gaits with their own step sound instead of the surface's (wading at a lake
-## shore, a swimming stroke).
-const GAIT_STEP_SOUNDS := {"wade":&"sfx_step_wade","swim":&"sfx_step_swim"}
+## shore, a step in a brook's shallow water, a swimming stroke).
+const GAIT_STEP_SOUNDS := {"wade":&"sfx_step_wade","brook":&"sfx_step_water","swim":&"sfx_step_swim"}
 ## Stepping into water, and a landing: its weight grows by this per metre
 ## fallen (over at most DROP_MAX_M) and its step sound is this much louder
 ## (dB). A creature's stride plays the step sound CREATURE_STEP_DB under its

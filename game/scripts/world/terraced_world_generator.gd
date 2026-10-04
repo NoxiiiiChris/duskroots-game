@@ -15,11 +15,16 @@ extends RefCounted
 ## Every seed samples the noise at its own far-away domain offset: Simplex is
 ## 0 at the origin for any seed, so without it every world spawned on the
 ## same flat 2 m meadow.
-## Climate fields pick biomes; lakes keep the cell grid as their shore (frozen
-## in snow); rounded ponds and puddles are placed per chunk; streams run from
-## springs down to the lakes in a bed one step deep (TerrainStreams). The
-## stone mountains hold ash fields of uneven ground whose lava runs on the
-## same traces into lava lakes (TerrainStreams, a second liquid).
+## Climate fields pick biomes; lakes keep the cell grid as their shore
+## (frozen where the snow climate reaches their surface, Field.frost) over
+## real, stepped beds below it (A4.8, user 2026-09-30: visible through the
+## water); rounded ponds and puddles are placed per chunk;
+## streams run from springs down to the lakes in a bed one step deep
+## (TerrainStreams). The stone mountains hold ash fields of uneven ground
+## whose lava runs on the same traces into lava lakes (TerrainStreams, a
+## second liquid). Depth forms (TerrainDepths: gorges, craters, sinkholes,
+## mountain lakes) carve the ground after the despeckle; ground below the
+## lakes' level holds groundwater, a crater or mountain lake its own level.
 ## Pure data: no scene, asset or global RNG owner. Noise objects live per call.
 
 ## Distance (m) of a ground point from the world's spawn (landmarks and lava
@@ -29,10 +34,11 @@ static func from_spawn(point: Vector2) -> float:
 
 ## Rules version (WorldDescriptor.GENERATOR_VERSION counts the world format
 ## it belongs to: v6 relief = descriptor 2; 7 = v6 with massifs, passes,
-## rock stairs, landmarks and basins = descriptor 3). CONTRACT names the v6
-## relief and seeds its noise, so a seed keeps its landscape across rules
-## versions.
-const VERSION := 7
+## rock stairs, landmarks and basins = descriptor 3; 8 = depth forms, lake
+## beds and the water model of A4.8 = descriptor 4, user 2026-09-30).
+## CONTRACT names the v6 relief and seeds its noise, so a seed keeps its
+## landscape across rules versions.
+const VERSION := 8
 const CONTRACT := "r6-terrain-v6"
 const STEP_MM := 250
 ## The world's spawn point (WorldRoot.SPAWN; landmarks keep clear of it).
@@ -42,55 +48,6 @@ const ANY_LEVEL := -2147483648
 const STEP_METRES := 0.25
 ## Shading band of the tops (TerrainContourMesher.shade): 2 m.
 const BAND_STEPS := 8
-## v6 relief (metres; user 2026-09-29, §3.2). Continent and hills everywhere,
-## hills flattened by up to HILL_FLATTEN in swamp and desert climates.
-const CONTINENT_METRES := 6.0
-const BASE_METRES := 2.2
-const HILL_METRES := 3.2
-const HILL_FLATTEN := 0.8
-## Mountains (user 2026-09-29: a massif about every 600-800 m, each with its
-## own height): peak height inside the mask, from x to y by the massif noise
-## (natural peaks of about 8-40 m); the mask blends in over a band of the mask
-## noise, raised on high continent.
-const MOUNTAIN_METRES := Vector2(6.0,40.0)
-const MASSIF_SPREAD := Vector2(-0.35,0.35)
-const MOUNTAIN_SHAPE := 1.1
-const MASK_LOW := -0.05
-const MASK_HIGH := 0.45
-const MASK_CONTINENT := 0.35
-## How fast the mountain mask turns ground into cliff zones (mask x gain).
-const MASK_CLIFF_GAIN := 2.0
-## Cliff bands: lowland cliffs 2.5 m (1.5-3 m with the micro relief), mountain
-## cliffs 6 m (4-8 m). Lowland cliff zones cover a smoothstep band of their
-## noise (rare).
-const LOWLAND_BAND := 2.5
-const MOUNTAIN_BAND := 6.0
-const CLIFF_ZONE_LOW := 0.2
-const CLIFF_ZONE_HIGH := 0.4
-## Bands follow the smooth relief (the mountain and hill noise's first
-## SMOOTH_OCTAVES), so walls run in calm lines and small dips never become
-## band-deep pits.
-const SMOOTH_OCTAVES := 2
-## Passes (user 2026-09-29 "passes and steps"): where the pass noise is within
-## x of zero they are whole, fading out by y. Inside, the mountains keep the
-## smooth relief (a gentler slope) and mountain ground snaps to STAIR_METRES
-## rock steps (walked or jumped: at most a jump per 2 m cell on steep ground).
-const PASS_WIDTH := Vector2(0.065,0.115)
-const STAIR_METRES := 0.5
-## Rock stairs (same decision): where the stair noise, read at the wall point
-## uphill, is within x of zero (fading out by y), the ground below a wall
-## climbs to its edge at STAIR_GRADE (m per m) in STAIR_METRES steps (user
-## 2026-09-29: steps up to 1 m, jumped), so most walls have a way up every few
-## dozen metres. The slope is probed
-## across the neighbour cells; flatter ground than MIN_SLOPE has no wall
-## ahead.
-const STAIR_WIDTH := Vector2(0.11,0.18)
-const STAIR_GRADE := 0.35
-const MIN_SLOPE := 0.02
-## Hollows (the smooth relief curving up by x..y per m, its Laplacian) get
-## stairs all round, so no hollow becomes a pit without a way out.
-const HOLLOW_CURVE := Vector2(0.004,0.012)
-const MICRO_METRES := 0.5
 ## Natural ground stays below this (edits reach TerrainEdits.MAX_HEIGHT);
 ## the rare taller summit is cut flat here.
 const PEAK_METRES := 40.0
@@ -100,10 +57,10 @@ const STONE_MASK := 0.45
 const STONE_METRES := 9.0
 const SNOW_METRES := 17.0
 const COLD := -0.42
-## Flat climates (fraction of the hills removed): desert and swamp tendencies.
-const DESERT_HEAT := Vector2(0.12,0.28)
-const DESERT_DRY := Vector2(-0.15,0.0)
-const SWAMP_WET := Vector2(0.2,0.35)
+## The temperature falls this much per metre of height.
+const LAPSE := 0.03
+## Frost margin (Field.frost) of water above the snow line.
+const FROZEN := 1.0
 ## Noise domain offsets per seed lie within this many metres of the origin.
 const DOMAIN_SPAN := 50000
 const LAYERS := ["continent","detail","temperature","moisture","grove","mountain_mask","mountain","massif","cliff_zone","passes","stairs","micro","ash","ash_relief"]
@@ -112,9 +69,18 @@ const LAYER_NOISE := {"continent":Vector2(800,3),"detail":Vector2(160,5),"temper
 	"grove":Vector2(100,2),"mountain_mask":Vector2(750,2),"mountain":Vector2(350,4),"massif":Vector2(900,1),
 	"cliff_zone":Vector2(420,2),"passes":Vector2(100,2),"stairs":Vector2(60,1),"micro":Vector2(40,2),"ash":Vector2(90,2),
 	"ash_relief":Vector2(14,2)}
-## Continuous height (m) below which lakes form; lake surfaces sit at step 0.
+## Continuous height (m) below which lakes form; lake surfaces sit at step
+## WATER_LEVEL, and all ground below it holds groundwater up to it (a crater
+## or mountain lake keeps its own level, TerrainDepths).
 const WATER_METRES := 0.0
-const DEEP_METRES := 1.4
+const WATER_LEVEL := 0
+## Lake beds (A4.8): the ground under a lake steps down in bands of
+## BED_BAND steps with its continuous depth, at least one step below the
+## water; water this many steps deep or more, ringed by water, is deep.
+const BED_BAND := 2
+const DEEP_STEPS := 6
+## Banks (beach) lie beside open water at most this many steps above it.
+const BANK_STEPS := 2
 ## Biomes generated in the world ("magic" is built but not generated yet).
 const BIOMES := ["grass","grove","forest","stone","snow","desert","swamp",TerrainAsh.BIOME]
 const DIRS := {"n":Vector2i(0,-1),"e":Vector2i(1,0),"s":Vector2i(0,1),"w":Vector2i(-1,0)}
@@ -133,6 +99,7 @@ var _seeds := {}
 var _offset := Vector2.ZERO
 var _streams: TerrainStreams
 var _landmarks := TerrainLandmarks.new()
+var _depths := TerrainDepths.new()
 ## A test stage (AncientStage, user 2026-09-30): every cell takes this climate
 ## biome ("" = the normal climate rules); set before the first chunk.
 var forced_climate := ""
@@ -187,8 +154,9 @@ class Field:
 	var passes: FastNoiseLite
 	var stairs: FastNoiseLite
 	var micro: FastNoiseLite
-	## The mountain and hill noise's first SMOOTH_OCTAVES, and their share of
-	## the full noise's amplitude (fBm normalises by the sum of the octave gains).
+	## The mountain and hill noise's first TerrainRelief.SMOOTH_OCTAVES, and
+	## their share of the full noise's amplitude (fBm normalises by the sum of
+	## the octave gains).
 	var mountain_low: FastNoiseLite
 	var detail_low: FastNoiseLite
 	var mountain_scale := 1.0
@@ -202,6 +170,10 @@ class Field:
 	var reliefs := {}
 	var smooths := {}
 	var landmarks := {}
+	## Depth sites per region (TerrainDepths.near) and the forms per cell.
+	var depth_sites := {}
+	var forms := {}
+	var bases := {}
 	## Stream cells per stream region (TerrainStreams.region_cells), so the
 	## hot path skips its lock.
 	var stream_regions := {}
@@ -221,124 +193,24 @@ class Field:
 			set(layer,TerracedWorldGenerator._noise(generator._seeds[layer],1.0/spec.x,int(spec.y)))
 		mountain_low = _low_noise(generator,"mountain")
 		detail_low = _low_noise(generator,"detail")
-		mountain_scale = _gains(SMOOTH_OCTAVES)/_gains(int((LAYER_NOISE["mountain"] as Vector2).y))
-		detail_scale = _gains(SMOOTH_OCTAVES)/_gains(int((LAYER_NOISE["detail"] as Vector2).y))
+		mountain_scale = _gains(TerrainRelief.SMOOTH_OCTAVES)/_gains(int((LAYER_NOISE["mountain"] as Vector2).y))
+		detail_scale = _gains(TerrainRelief.SMOOTH_OCTAVES)/_gains(int((LAYER_NOISE["detail"] as Vector2).y))
 
 	static func _low_noise(generator: TerracedWorldGenerator, layer: String) -> FastNoiseLite:
 		var spec: Vector2 = LAYER_NOISE[layer]
-		return TerracedWorldGenerator._noise(generator._seeds[layer],1.0/spec.x,SMOOTH_OCTAVES)
+		return TerracedWorldGenerator._noise(generator._seeds[layer],1.0/spec.x,TerrainRelief.SMOOTH_OCTAVES)
 
 	static func _gains(octaves: int) -> float:
 		return 2.0-pow(0.5,octaves-1)
 
-	## Relief shape at the cell's north-west vertex (the cell's sample point):
-	## Vector4(continuous height m, mountain mask 0..1, cliffiness 0..1,
-	## natural ground m). The ground: inside cliff zones the height snaps down
-	## to its band of the smooth relief (lowland and mountain bands blended by
-	## the mask), so a band edge is one wall; micro relief keeps plateaus
-	## alive; mountain passes snap to rock steps, and rock stairs climb to the
-	## walls (_stairs).
+	## Relief shape at the cell's sample point (TerrainRelief.shape):
+	## Vector4(continuous height m, mountain mask, cliffiness, natural ground m).
 	func shape(x: int, y: int) -> Vector4:
-		var key := Vector2i(x,y)
-		var cached: Variant = shapes.get(key)
-		if cached!=null: return cached
-		var at := _point(x,y)
-		var relief := _relief(x,y)
-		var mask := relief.w
-		var zone := smoothstep(CLIFF_ZONE_LOW,CLIFF_ZONE_HIGH,cliff_zone.get_noise_2d(at.x,at.y))
-		# Without mountains or a cliff zone a pass changes nothing.
-		var way := 0.0 if mask<=0.0 and zone<=0.0 else 1.0-smoothstep(PASS_WIDTH.x,PASS_WIDTH.y,absf(passes.get_noise_2d(at.x,at.y)))
-		var h := relief.x+detail.get_noise_2d(at.x,at.y)*_hills(relief)
-		if relief.z>0.0:
-			var rise := mountain.get_noise_2d(at.x,at.y)
-			if way>0.0: rise = lerpf(rise,mountain_low.get_noise_2d(at.x,at.y)*mountain_scale,way)
-			h += _peaks(rise,relief.z)
-		var cliffs := clampf(mask*MASK_CLIFF_GAIN+zone,0.0,1.0)*(1.0-way)*(1.0-relief.y)
-		var ground := h
-		if h>=WATER_METRES and cliffs>0.0:
-			var parts := _smooth_parts(x,y)
-			var smooth := parts.x
-			# Mountain tiers stand on the lowland's own bands, never below them;
-			# the next edge up is the lower of the next tier and the next
-			# lowland band.
-			var lowland := floorf(parts.y/LOWLAND_BAND)*LOWLAND_BAND
-			var tier := floorf(smooth/MOUNTAIN_BAND)*MOUNTAIN_BAND
-			var band := lerpf(floorf(smooth/LOWLAND_BAND)*LOWLAND_BAND,maxf(tier,lowland),mask)
-			var next := tier+MOUNTAIN_BAND if tier>=lowland else minf(tier+MOUNTAIN_BAND,lowland+LOWLAND_BAND)
-			var edge := lerpf(floorf(smooth/LOWLAND_BAND+1.0)*LOWLAND_BAND,next,mask)
-			ground = _stairs(x,y,smooth,edge,lerpf(h,band,cliffs)+micro.get_noise_2d(at.x,at.y)*MICRO_METRES*cliffs,cliffs)
-		if way*mask>0.0 and h>=WATER_METRES: ground = lerpf(ground,floorf(ground/STAIR_METRES)*STAIR_METRES,way*mask)
-		var result := Vector4(h,mask,cliffs,ground)
-		shapes[key] = result
-		return result
+		return TerrainRelief.shape(self,x,y)
 
 	## The cell's centre in the noise domain (climate and the ash relief).
 	func _centre(x: int, y: int) -> Vector2:
 		return Vector2((x+0.5)*metres+offset.x,(y+0.5)*metres+offset.y)
-
-	## The cell's sample point in the noise domain.
-	func _point(x: int, y: int) -> Vector2:
-		return Vector2(x*metres+offset.x,y*metres+offset.y)
-
-	## Vector4(base height m, flatness 0..1 (swamp and desert climates),
-	## mountain height m, mountain mask 0..1) at the cell's sample point.
-	func _relief(x: int, y: int) -> Vector4:
-		var key := Vector2i(x,y)
-		var cached: Variant = reliefs.get(key)
-		if cached!=null: return cached
-		var at := _point(x,y)
-		var land := continent.get_noise_2d(at.x,at.y)
-		var mask := smoothstep(MASK_LOW,MASK_HIGH,mountain_mask.get_noise_2d(at.x,at.y)+land*MASK_CONTINENT)
-		var heat := temperature.get_noise_2d(at.x,at.y)
-		var wet := moisture.get_noise_2d(at.x,at.y)
-		var desert := smoothstep(DESERT_HEAT.x,DESERT_HEAT.y,heat)*(1.0-smoothstep(DESERT_DRY.x,DESERT_DRY.y,wet))
-		var flat := maxf(desert,smoothstep(SWAMP_WET.x,SWAMP_WET.y,wet))*(1.0-mask)
-		var tall := lerpf(MOUNTAIN_METRES.x,MOUNTAIN_METRES.y,smoothstep(MASSIF_SPREAD.x,MASSIF_SPREAD.y,massif.get_noise_2d(at.x,at.y)))*mask
-		var result := Vector4(land*CONTINENT_METRES+BASE_METRES,flat,tall,mask)
-		reliefs[key] = result
-		return result
-
-	static func _hills(relief: Vector4) -> float:
-		return HILL_METRES*(1.0-HILL_FLATTEN*relief.y)
-
-	## Vector2(smooth relief m, its lowland part without the mountains) at the
-	## cell's sample point: hills and mountains of their first octaves only.
-	func _smooth_parts(x: int, y: int) -> Vector2:
-		var key := Vector2i(x,y)
-		var cached: Variant = smooths.get(key)
-		if cached!=null: return cached
-		var relief := _relief(x,y)
-		var at := _point(x,y)
-		var lowland := relief.x+detail_low.get_noise_2d(at.x,at.y)*detail_scale*_hills(relief)
-		var peaks := 0.0 if relief.z<=0.0 else _peaks(mountain_low.get_noise_2d(at.x,at.y)*mountain_scale,relief.z)
-		var result := Vector2(lowland+peaks,lowland)
-		smooths[key] = result
-		return result
-
-	static func _peaks(rise: float, tall: float) -> float:
-		return pow(maxf(rise*0.5+0.5,0.0),MOUNTAIN_SHAPE)*tall
-
-	## The ground with the rock stairs (STAIR_WIDTH): below the next band edge
-	## uphill (the smooth relief's slope across the neighbour cells) the ground
-	## climbs to it at STAIR_GRADE where the stair noise at the wall point is
-	## near zero; so a stair runs straight up to its wall.
-	func _stairs(x: int, y: int, smooth: float, edge: float, ground: float, cliffs: float) -> float:
-		if edge<=smooth: return ground
-		var east := _smooth_parts(x+1,y).x
-		var west := _smooth_parts(x-1,y).x
-		var south := _smooth_parts(x,y+1).x
-		var north := _smooth_parts(x,y-1).x
-		var up := Vector2(east-west,south-north)/(2.0*metres)
-		var slope := up.length()
-		if slope<MIN_SLOPE: return ground
-		var run := (edge-smooth)/slope
-		var ramp := floorf((edge-run*STAIR_GRADE)/STAIR_METRES)*STAIR_METRES
-		if ramp<=ground: return ground
-		var wall := _point(x,y)+up/slope*run
-		var zone := 1.0-smoothstep(STAIR_WIDTH.x,STAIR_WIDTH.y,absf(stairs.get_noise_2d(wall.x,wall.y)))
-		var curve := (east+west+south+north-4.0*smooth)/(metres*metres)
-		zone = maxf(zone,smoothstep(HOLLOW_CURVE.x,HOLLOW_CURVE.y,curve))
-		return lerpf(ground,ramp,zone*cliffs)
 
 	## Continuous terrain height (m) at the cell's sample point.
 	func height(x: int, y: int) -> float:
@@ -350,16 +222,18 @@ class Field:
 		var key := Vector2i(x,y)
 		var cached: Variant = raw.get(key)
 		if cached!=null: return cached
-		# Lakes keep their water; landmarks stand on dry ground only.
+		# Lakes keep their beds; landmarks stand on dry ground only.
 		var natural := natural_steps(x,y)
-		var result := natural if is_water(x,y) else maxi(natural,owner._landmarks.steps_at(owner,x,y,landmarks))
+		var result := natural if lake_ground(x,y) else maxi(natural,owner._landmarks.steps_at(owner,x,y,landmarks))
 		raw[key] = result
 		return result
 
 	## Height in whole 0.25 m steps before landmarks (the natural ground of
-	## shape).
+	## shape); under a lake its bed, stepping down BED_BAND steps per band of
+	## depth, at least one step below the water.
 	func natural_steps(x: int, y: int) -> int:
 		var ground := shape(x,y).w
+		if ground<WATER_METRES: return maxi(-maxi(1,(floori(-ground/STEP_METRES)/BED_BAND)*BED_BAND),TerrainEdits.MIN_HEIGHT)
 		if climate(x,y)==TerrainAsh.BIOME:
 			var at := _centre(x,y)
 			ground += TerrainAsh.relief(ash.get_noise_2d(at.x,at.y),ash_relief.get_noise_2d(at.x,at.y))
@@ -368,34 +242,15 @@ class Field:
 	static func _despeckle(own: int, a: int, b: int) -> int:
 		return maxi(a,b) if own>maxi(a,b) else (mini(a,b) if own<mini(a,b) else own)
 
-	## Height in 0.25 m steps with the stream beds cut in.
+	## Height in 0.25 m steps with the stream beds cut in
+	## (TerrainStreams.level_of).
 	func level(x: int, y: int) -> int:
 		var key := Vector2i(x,y)
 		var cached: Variant = beds.get(key)
 		if cached!=null: return cached
-		var own := terrain_level(x,y)
-		var cells := _stream_cells(x,y)
-		# A bed below lake level is none: the lake fills the cell (holds_lake).
-		if cells.has(key): own = maxi(_bed(x,y),0)
-		elif (not cells.is_empty() or _region_edge(x,y)) and not is_water(x,y):
-			# Banks: dry ground level with a neighbouring bed rises a step, so
-			# stream water never runs out flat to a cell border (user
-			# 2026-09-29: angular overflow); a mouth's bed is at lake level.
-			# Inside a region without streams no neighbour holds a bed.
-			var raised := false
-			for dy in range(-1,2):
-				for dx in range(-1,2):
-					if not raised and (dx!=0 or dy!=0) and not stream_info(x+dx,y+dy).is_empty() and not is_water(x+dx,y+dy) and maxi(_bed(x+dx,y+dy),0)==own: raised = true
-			if raised: own += BED_STEPS
-		beds[key] = own
-		return own
-
-	## The bed of a stream cell (steps): BED_STEPS (lava: LAVA_BED_STEPS)
-	## below its terrain, basins sunk to their centre's. Water at or below lake
-	## level is the lake's (holds_lake); level() never cuts below lake level.
-	func _bed(x: int, y: int) -> int:
-		var info := stream_info(x,y)
-		return int(info.get("bed",terrain_level(x,y)-(LAVA_BED_STEPS if info.has("lava") else BED_STEPS)))
+		var result := TerrainStreams.level_of(self,x,y)
+		beds[key] = result
+		return result
 
 	## Traces through a cell (0: no stream); in a lake only a stream's mouth
 	## cell (TerrainStreams.region_cells).
@@ -404,68 +259,91 @@ class Field:
 
 	## The cell's stream data (TerrainStreams.region_cells), empty without.
 	func stream_info(x: int, y: int) -> Dictionary:
-		return _stream_cells(x,y).get(Vector2i(x,y),{})
+		return TerrainStreams.cells_of(self,x,y).get(Vector2i(x,y),{})
 
-	## Whether a cell lies on its stream region's rim (a neighbour belongs to
-	## another region).
-	static func _region_edge(x: int, y: int) -> bool:
-		var local := Vector2i(posmod(x,TerrainStreams.REGION_CELLS),posmod(y,TerrainStreams.REGION_CELLS))
-		return mini(local.x,local.y)==0 or maxi(local.x,local.y)==TerrainStreams.REGION_CELLS-1
+	## Height in 0.25 m steps before the depth forms: one-cell spikes, pits,
+	## ridges and trenches removed (lake beds stay as generated, dry ground
+	## stays at or above the lakes' level).
+	func base_level(x: int, y: int) -> int:
+		var key := Vector2i(x,y)
+		var cached: Variant = bases.get(key)
+		if cached!=null: return cached
+		var own := raw_steps(x,y)
+		if not lake_ground(x,y):
+			own = _despeckle(own,raw_steps(x,y-1),raw_steps(x,y+1))
+			own = maxi(_despeckle(own,raw_steps(x+1,y),raw_steps(x-1,y)),WATER_LEVEL)
+		bases[key] = own
+		return own
 
-	## The stream cells of the region holding a cell.
-	func _stream_cells(x: int, y: int) -> Dictionary:
-		var region := Vector2i(floori(float(x)/TerrainStreams.REGION_CELLS),floori(float(y)/TerrainStreams.REGION_CELLS))
-		var cells: Variant = stream_regions.get(region)
-		if cells==null:
-			cells = owner._streams.region_cells(owner,Vector2i(x,y))
-			stream_regions[region] = cells
-		return cells
-
-	## Height in 0.25 m steps before the stream beds; one-cell spikes, pits,
-	## ridges and trenches removed.
+	## Height in 0.25 m steps before the stream beds: the base level with the
+	## depth forms (TerrainDepths) carved in and their rims raised.
 	func terrain_level(x: int, y: int) -> int:
 		var key := Vector2i(x,y)
 		var cached: Variant = levels.get(key)
 		if cached!=null: return cached
-		var own := raw_steps(x,y)
-		if not is_water(x,y):
-			own = _despeckle(own,raw_steps(x,y-1),raw_steps(x,y+1))
-			own = _despeckle(own,raw_steps(x+1,y),raw_steps(x-1,y))
-		var result := maxi(own,0)
+		var own := base_level(x,y)
+		var form := form_at(x,y)
+		if form.y!=TerrainDepths.NO_RAISE: own = maxi(own,form.y)
+		if form.x!=TerrainDepths.NO_CARVE: own = mini(own,form.x)
+		var result := maxi(own,TerrainEdits.MIN_HEIGHT)
 		levels[key] = result
 		return result
 
-	## Whether the lake's water fills a cell: a lake cell, or a stream cell
-	## whose bed lies at or would lie below lake level (a mouth, a channel or
-	## basin at lake level). All water at lake level is the lake's (user
-	## 2026-09-30: one surface, no two waters meeting flush); a stream reaches
-	## it over a step, as a cascade. Its ground keeps its biome.
+	## TerrainDepths.shape_at of a cell: Vector3i(carve, raise, own water level).
+	func form_at(x: int, y: int) -> Vector3i:
+		var key := Vector2i(x,y)
+		var cached: Variant = forms.get(key)
+		if cached!=null: return cached
+		var result := owner._depths.shape_at(owner,x,y,depth_sites)
+		forms[key] = result
+		return result
+
+	## The level (steps) water fills a cell's ground up to: a crater or
+	## mountain lake's own, else the lakes' (groundwater).
+	func water_table(x: int, y: int) -> int:
+		var own := form_at(x,y).z
+		return own if own!=TerrainDepths.NO_TABLE else WATER_LEVEL
+
+	## Whether the continuous height lies below the lakes' level: a natural
+	## lake, whose bed is kept as generated.
+	func lake_ground(x: int, y: int) -> bool:
+		return shape(x,y).x<WATER_METRES
+
+	## Whether water fills a cell: ground below its water level (a lake,
+	## groundwater, a crater or mountain lake), or a stream cell whose bed lies
+	## at or below it (a mouth, a channel or basin at the water's level). All
+	## water at a lake's level is the lake's (user 2026-09-30: one surface, no
+	## two waters meeting flush); a stream reaches it over a step, as a
+	## cascade. Its ground keeps its biome.
 	func holds_lake(x: int, y: int) -> bool:
 		var key := Vector2i(x,y)
 		var cached: Variant = lakes.get(key)
 		if cached!=null: return cached
 		var info := stream_info(x,y)
-		var result := is_water(x,y) or (not info.is_empty() and not info.has("lava") and _bed(x,y)<=0)
+		var result := is_water(x,y) or (not info.is_empty() and not info.has("lava") and TerrainStreams.bed_of(self,x,y)<=water_table(x,y))
 		lakes[key] = result
 		return result
 
+	## Whether a cell's ground lies below its water level (holds_lake without
+	## the stream beds).
 	func is_water(x: int, y: int) -> bool:
 		var key := Vector2i(x,y)
 		var cached: Variant = water.get(key)
 		if cached!=null: return cached
-		var result := shape(x,y).x<WATER_METRES
+		var result := terrain_level(x,y)<water_table(x,y)
 		water[key] = result
 		return result
 
-	## Deep water keeps a full ring of wadeable water around it.
+	## Deep water (DEEP_STEPS or more) keeps a full ring of water around it.
 	func is_deep(x: int, y: int) -> bool:
-		if not is_water(x,y) or WATER_METRES-height(x,y)<DEEP_METRES: return false
+		if not is_water(x,y) or water_table(x,y)-terrain_level(x,y)<DEEP_STEPS: return false
 		for dx in range(-1,2):
 			for dy in range(-1,2):
 				if not is_water(x+dx,y+dy): return false
 		return true
 
-	## Climate biome of a cell, ignoring water (lakes take it for ice).
+	## Climate biome of a cell, ignoring water (the ground's own; a lake's ice
+	## is decided at its surface, frost).
 	func climate(x: int, y: int) -> String:
 		var key := Vector2i(x,y)
 		if biomes.has(key): return biomes[key]
@@ -476,7 +354,7 @@ class Field:
 		var wx := at.x
 		var wz := at.y
 		var h := height(x,y)
-		var t := temperature.get_noise_2d(wx,wz)-h*0.03
+		var t := temperature.get_noise_2d(wx,wz)-h*LAPSE
 		var m := moisture.get_noise_2d(wx,wz)
 		var result := "grass"
 		var rocky := shape(x,y).y>STONE_MASK or h>STONE_METRES
@@ -492,16 +370,38 @@ class Field:
 	## Surface biome: lakes are water/ice, banks next to open water are beach;
 	## swamp banks stay swamp (mud and reeds to the water, user 2026-09-29).
 	func biome(x: int, y: int) -> String:
+		if is_water(x,y): return "ice" if frozen(x,y) else "water"
 		var own := climate(x,y)
-		if is_water(x,y): return "ice" if own=="snow" else "water"
 		if own!="swamp" and bank(x,y): return "beach"
 		return own
 
-	## Dry ground beside open water (not frozen): a lake's bank.
+	## Whether a cell's water is frozen: the snow climate at the height of its
+	## water's surface, not of the ground it lies in (user 2026-10-01: a
+	## mountain lake at the snow line showed square ice patches, its cells
+	## froze by their own heights). So a lake freezes as a whole, or along
+	## the smooth line where the cold ends (frost).
+	func frozen(x: int, y: int) -> bool:
+		return frost(x,y)>=0.0
+
+	## How far a cell's water lies inside the snow climate (0 and above:
+	## frozen), in the units of the temperature noise and the mountain mask:
+	## smooth across a lake, so the mesher draws the ice's edge between the
+	## cells (TerrainContourField "frost").
+	func frost(x: int, y: int) -> float:
+		if not owner.forced_climate.is_empty(): return FROZEN if owner.forced_climate=="snow" else -FROZEN
+		var surface := float(water_table(x,y))*STEP_METRES
+		if surface>SNOW_METRES: return FROZEN
+		var at := _centre(x,y)
+		var cold := COLD-(temperature.get_noise_2d(at.x,at.y)-surface*LAPSE)
+		return cold if surface>STONE_METRES else minf(cold,shape(x,y).y-STONE_MASK)
+
+	## Dry ground beside open water (not frozen, and no snow ground), at most
+	## BANK_STEPS above it: a lake's bank.
 	func bank(x: int, y: int) -> bool:
-		if is_water(x,y) or climate(x,y)=="snow": return false
+		if is_water(x,y) or climate(x,y)=="snow" or terrain_level(x,y)>water_table(x,y)+BANK_STEPS: return false
 		for dir: String in DIRS:
-			if is_water(x+DIRS[dir].x,y+DIRS[dir].y): return true
+			var other: Vector2i = Vector2i(x,y)+DIRS[dir]
+			if is_water(other.x,other.y) and not frozen(other.x,other.y): return true
 		return false
 
 	func cell(x: int, y: int) -> Dictionary:
@@ -509,10 +409,14 @@ class Field:
 		var surface := biome(x,y)
 		if surface=="ice": kind = "ice"
 		elif is_deep(x,y): kind = "water_deep"
-		elif holds_lake(x,y): kind = "ice" if climate(x,y)=="snow" else "water_shallow"
+		elif holds_lake(x,y): kind = "ice" if frozen(x,y) else "water_shallow"
 		var result := {"x":x,"y":y,"level":level(x,y),"kind":kind,"biome":surface}
-		# The climate picks the bed under the water (TerrainBare.LAKE_BEDS).
-		if kind!="ground": result["climate"] = climate(x,y)
+		# The climate picks the bed under the water (TerrainBare.LAKE_BEDS);
+		# the water stands at its table's level over the bed.
+		if kind!="ground":
+			result["climate"] = climate(x,y)
+			result["water"] = water_table(x,y)
+			result["frost"] = frost(x,y)
 		if stream(x,y)>0:
 			# Traces through the cell and along its edges (TerrainContourStream;
 			# the rock walls stay flat where it falls, TerrainContourWalls).
@@ -586,9 +490,13 @@ func generate(coord: ChunkCoord) -> WorldChunkState:
 func stream_network() -> TerrainStreams:
 	return _streams
 
-## The world's landmark sites (review tools).
+## The world's landmark sites (review tools, depth forms keep clear of them).
 func landmark_sites() -> TerrainLandmarks:
 	return _landmarks
+
+## The world's depth form sites (review tools, their streams).
+func depth_sites() -> TerrainDepths:
+	return _depths
 
 ## Size (m) of a generator cell.
 func cell_metres() -> float:

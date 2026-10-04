@@ -318,8 +318,9 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				if x>=origin.x+size or z>=origin.y+size: continue
 				var cell: Variant = _cell_at(cells,origin,size,x,z)
 				if cell==null or cell[0]!=texture_set: continue
-				if GroundCoverClear.in_pool(pools,x,z): continue
-				if not edited.is_empty() and edited.has(TerrainEdits.column_at(x,z)-edited_base): continue
+				var column := TerrainEdits.column_at(x,z)
+				if GroundCoverClear.in_pool(pools,x,z) or world.ground.liquid_at(column)!=null: continue
+				if not edited.is_empty() and edited.has(column-edited_base): continue
 				var y := height_at(grid,n,x-from.x,z-from.y)
 				if is_nan(y): continue
 				if _blocks(structures,built,x,z,y,reach): continue
@@ -377,7 +378,10 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 			var cell: Variant = _cell_at(cells,origin,size,world_at.x,world_at.z)
 			# The rim is part of the prop's tussock: it grows on free ground too.
 			if cell==null or not has_tufts(cell[0]) or GroundCoverClear.in_pool(pools,world_at.x,world_at.z): continue
-			if not edited.is_empty() and edited.has(TerrainEdits.column_at(world_at.x,world_at.z)-edited_base): continue
+			# No tuft in the water model's water either (a course, a filled pit).
+			var column := TerrainEdits.column_at(world_at.x,world_at.z)
+			if world.ground.liquid_at(column)!=null: continue
+			if not edited.is_empty() and edited.has(column-edited_base): continue
 			var y := height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
 			if is_nan(y): continue
 			if _blocks(structures,built,world_at.x,world_at.z,y,cover_height(cell[0])) or GroundCoverProps.inside_solid(paving,local): continue
@@ -471,9 +475,13 @@ static func _cell_at(cells: Array, origin: Vector2, size: float, x: float, z: fl
 
 ## The columns of set `texture_set` round a quadrant (the layer's padded
 ## grid, GroundCoverLayer.REACH) that carry its layer: covered ground, not
-## edited. One lookup per column instead of per layer vertex.
+## edited, not under the water model's water (a course, a filled pit) and
+## not in a pond (an oasis in the sand, a frozen pond in the snow, A4.8):
+## the layer tapers to them. One lookup per column instead of per layer
+## vertex.
 static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: Vector2, size: float) -> Dictionary:
 	var reach := GroundCoverLayer.REACH
+	var pools := GroundCoverClear.pools_near(world,origin,size,reach)
 	var first := TerrainEdits.column_at(origin.x-reach,origin.y-reach)
 	var last := TerrainEdits.column_at(origin.x+size+reach,origin.y+size+reach)
 	var cell_sets := {}   # 2 m cell -> covered set ("" none)
@@ -489,25 +497,27 @@ static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: V
 			if not cell_sets.has(key):
 				var cover: Variant = cover_of(world.cell_at(x,z))
 				cell_sets[key] = "" if cover==null else str(cover[0])
-			if cell_sets[key]!=texture_set or world.edits.has_column(column): continue
+			if cell_sets[key]!=texture_set or world.edits.has_column(column) or world.ground.liquid_at(column)!=null: continue
+			if GroundCoverClear.in_pool(pools,x,z): continue
 			if lava_clear>0.0 and _near_lava(world,x,z,lava_clear,lava_cells): continue
 			result[column] = true
 	return result
 
-## Whether a lava cell lies within `reach` metres of a ground point (the 3x3
-## cells round it, so `reach` is at most a cell; `cells` caches cell ->
-## lava).
+## Whether lava lies within `reach` metres of a ground point: a generator
+## lava cell that still carries it (TerrainAsh.live_lava; the 3x3 cells round
+## the point, so `reach` is at most a cell; `cells` caches cell -> lava), or
+## the water model's lava on the columns round it (WorldGround.lava_near).
 static func _near_lava(world: GeneratedWorld, x: float, z: float, reach: float, cells: Dictionary) -> bool:
 	var metres := TerrainPresenter.CELL_METRES
 	var own := Vector2i(floori(x/metres),floori(z/metres))
 	for dz in range(-1,2):
 		for dx in range(-1,2):
 			var key := own+Vector2i(dx,dz)
-			if not cells.has(key): cells[key] = world.cell_at((key.x+0.5)*metres,(key.y+0.5)*metres).has(TerrainContourStream.LAVA_KEY)
+			if not cells.has(key): cells[key] = TerrainAsh.live_lava(world,world.cell_at((key.x+0.5)*metres,(key.y+0.5)*metres))
 			if not cells[key]: continue
 			var nearest := Vector2(clampf(x,key.x*metres,(key.x+1)*metres),clampf(z,key.y*metres,(key.y+1)*metres))
 			if nearest.distance_to(Vector2(x,z))<=reach: return true
-	return false
+	return world.ground.lava_near(x,z,reach)
 
 ## Bilinear height inside the grid; NAN on steep or unhit spots.
 static func height_at(grid: PackedFloat32Array, n: int, lx: float, lz: float) -> float:
