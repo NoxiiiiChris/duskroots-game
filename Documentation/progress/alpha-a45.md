@@ -456,8 +456,10 @@ element with the next rock build.
 Commit eac800dd1 on `claude/reverent-stonebraker-7154da`, then main merged in
 (d979b62d6; the bare-biome plants are in main since 2026-10-04, the only
 conflict was the `glow` docstring in `prop_sets.py`, the volcanic sprites are
-byte-identical after the merge). Not merged into main; the merge waits for the
-user's word. Decisions of the user on the mockups (2026-10-03): all seven
+byte-identical after the merge). Basalt yield commit 6c8e2e1c8. Merged into
+main 2026-10-04 by fast-forward on the user's word (dated backup bundle of the
+old main: `~/Desktop/Duskroot_Archive/2026-10-04_main_before_volcanic_set.bundle`).
+Decisions of the user on the mockups (2026-10-03): all seven
 candidates are built; basalt in Gaiathyr's FX tone `basalt` (84, 82, 96);
 ember glow as on the mockup; the set replaces half of the ash fields' rocks at
 unchanged density (volcanic weight 189 beside 190 of rocks and crystals;
@@ -480,11 +482,22 @@ sheet: `artifacts/volcanic-props/`.
 
 Checked without a game start: the catalogue loads headless (1107 props), the
 seat check. Not done (no game start released): prop stage size check, cover
-check, in-game look, night glow. Open questions for the user: whether basalt
-props yield basalt instead of stone when dissolved (rocks yield stone by
-`MaterialRegistry.prop_yield`), whether the glowing slag and the cone get a
-sound (sound backlog row added), whether basalt columns also stand outside the
-ash fields. Queue otherwise: the rock recolour mockup, the `ground_cover.gd`
+check, in-game look, night glow.
+
+Decisions of 2026-10-04 (each asked with options): merge into main ("Ja, jetzt
+in main"); dissolved basalt columns (the three basalt props) yield the material
+basalt instead of stone, slag and all other rocks keep yielding stone
+(6c8e2e1c8: optional catalogue field `matter`, validated with
+`MaterialRegistry.buildable`, read by `MaterialRegistry.prop_yield` for
+category rock; `prop_sets.py` spec key `matter`; 9 registry entries carry
+`"matter": "basalt"`; checked headless: basalt entries yield `{"basalt": n}`,
+slag `{"stone": n}`, 1107 props load without errors; a Sonnet review found no
+consumer that assumes stone); glowing slag gets a quiet ember crackle and the
+spatter cone a quiet vent hiss (decided, not generated and not wired yet, sound
+backlog row updated); next in the props queue the rock recolour mockup (old
+rocks in the ruins' stone tone, mockup first). Still open: whether basalt
+columns also stand outside the ash fields (not asked again). Queue otherwise:
+the rock recolour mockup, the `ground_cover.gd`
 split, the magic cover check, ash crystals taking the flame element with the
 next rock build, a basalt rock set for ash cliffs (roadmap item), the open
 game-start checks (berry bush cover check, the new trees in the world,

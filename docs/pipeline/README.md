@@ -976,7 +976,7 @@ stay as they are, unturned and mirrored at random by `world_props.py`;
 variety in forests comes from the 17 self-modelled models with three turns each.
 
 **Volcanic set: basalt and slag props for the ash fields (2026-10-03/04, review
-pending, on `claude/reverent-stonebraker-7154da`, not merged into main).** Seven
+pending, merged into main 2026-10-04).** Seven
 self-modelled models (basalt column cluster tall and low, toppled columns with a
 stump, slag boulder with embers, slag boulder cold, slag heap, spatter cone with
 a glowing vent) in three turns each (0, 120, 240 degrees, never mirrored): 21
@@ -996,7 +996,12 @@ below the ground and cut at it, slag lumps have their centres near the ground.
 Colliders: column clusters and the cone have solids, the heap none, the others
 the measured footprint. Scatter: the set replaces half of the ash fields' rocks
 at unchanged density (volcanic weight 189 beside the rocks' and crystals' 190;
-charred stumps 8 per turn, `tree_props.ASH_WEIGHT`). Decisions:
+charred stumps 8 per turn, `tree_props.ASH_WEIGHT`). Yield (user 2026-10-04,
+6c8e2e1c8): the prop spec key `matter` (catalogue field `matter`, validated with
+`MaterialRegistry.buildable`, read by `MaterialRegistry.prop_yield` for category
+rock) lets a prop yield another material than stone when dissolved; the nine
+basalt entries carry `"matter": "basalt"`, slag and all other rocks yield stone.
+Decisions:
 [prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-03--basalt-and-slag-props-for-the-ash-fields-user-decisions).
 
 ```text

@@ -635,11 +635,13 @@ in the in-game look and in the final performance test before the alpha release
 
 ## 2026-10-03 — Basalt and slag props for the ash fields (user decisions)
 
-Status: **built and committed on branch `claude/reverent-stonebraker-7154da`
-(eac800dd1, main merged in as d979b62d6), not merged into main**; the merge
-waits for the user's word. Registry status `review`. Next package of the props
-queue after the groves. Mockups: `artifacts/volcanic-props/mockup_volcanic_v1.png`
-and `_v2.png`; built sheet `sheet_volcanic_built.png`.
+Status: **built (eac800dd1, basalt yield 6c8e2e1c8) and merged into main
+2026-10-04** by fast-forward on the user's word ("Ja, jetzt in main"; dated
+backup bundle of the old main:
+`~/Desktop/Duskroot_Archive/2026-10-04_main_before_volcanic_set.bundle`).
+Registry status `review`. Next package of the props queue after the groves.
+Mockups: `artifacts/volcanic-props/mockup_volcanic_v1.png` and `_v2.png`; built
+sheet `sheet_volcanic_built.png`.
 
 **User decisions of 2026-10-03 (each asked with options on the mockups).**
 
@@ -659,6 +661,28 @@ and `_v2.png`; built sheet `sheet_volcanic_built.png`.
 - Three real turns per prop (0, 120, 240 degrees), never mirrored, as the
   woodland set.
 
+**User decisions of 2026-10-04 (each asked with options).**
+
+- **Merge: "Ja, jetzt in main".** The volcanic set is in main since 2026-10-04
+  (fast-forward; package commits eac800dd1 and 6c8e2e1c8; backup bundle of the
+  old main above).
+- **Basalt yield: "Basalt".** Dissolved basalt columns (the three basalt
+  props: column clusters tall and low, toppled columns with a stump) yield the
+  material **basalt** instead of stone; the slag props and all other rocks keep
+  yielding stone. Mechanism (6c8e2e1c8): an optional catalogue field `matter`
+  on a prop entry (validated with `MaterialRegistry.buildable`), read by
+  `MaterialRegistry.prop_yield` for category rock; the `prop_sets.py` spec key
+  `matter`; the 9 basalt registry entries carry `"matter": "basalt"`. Checked
+  headless: basalt entries yield `{"basalt": n}`, slag `{"stone": n}`, 1107
+  props load without errors; a Sonnet review found no consumer that assumes
+  stone.
+- **Sound: "Ja, leises Knistern + Zischen".** Glowing slag gets a quiet ember
+  crackle, the spatter cone a quiet vent hiss. Status: decided, not generated
+  and not wired yet (the user generates the sounds from prompts; row in
+  `Documentation/audio/sfx-backlog.md`).
+- **Next in the props queue: the rock recolour mockup** (the old rocks in the
+  ruins' stone tone, mockup first).
+
 **Mechanism.**
 
 - New prop set `volcanic` (sprite prefix `volc`). Set tool
@@ -668,8 +692,9 @@ and `_v2.png`; built sheet `sheet_volcanic_built.png`.
   `game/assets/runtime/world/props/volcanic/` (21 sprites with normal maps, 9
   glow masks, `provenance.json`); source `art/blender/props/volcanic/source/`.
   Registry: 21 `volc_*` entries in `game/assets/registry/biome_props.json`
-  (category rock, biome ash only, status review); the registry holds 1107
-  props now.
+  (category rock, biome ash only, status review; the nine basalt entries also
+  carry `matter: basalt`, see the decisions of 2026-10-04); the registry holds
+  1107 props now.
 - **Embers.** Cracks in the slag pattern, ember cores and the cone's vent
   floor carry the flat colour EMBER (255, 138, 40). They use the `glow` spec of
   `prop_sets.py` (catalogue `glow_mask`, `glow_strength` 0.8; the mechanism
@@ -688,18 +713,17 @@ and `_v2.png`; built sheet `sheet_volcanic_built.png`.
   numbers were named, glow only on the ember props. Main was merged into the
   branch (the bare-biome plants are in main since 2026-10-04, 6121f746e); the
   only conflict was the `glow` docstring in `prop_sets.py`; the volcanic
-  sprites are byte-identical after the merge.
+  sprites are byte-identical after the merge. Merged into main 2026-10-04.
 
 **Checks done without a game start:** the catalogue loads headless (1107
 props); the seat check above. **Not done (no game start released by the
 user):** prop stage size check, cover check, the in-game look, the night glow.
 
-**Open (asked, not decided).**
+**Open.**
 
-- Whether basalt props yield basalt instead of stone when dissolved (rocks
-  yield stone by `MaterialRegistry.prop_yield`).
-- Whether the glowing slag and the cone get a sound (audio backlog).
-- Whether basalt columns also stand outside the ash fields.
+- Whether basalt columns also stand outside the ash fields (not asked again).
+- The glowing slag's crackle and the cone's hiss: decided 2026-10-04, still to
+  generate and wire (audio backlog).
 - The prop stage size check, the cover check, the in-game look and the night
   glow (game starts the user has not released yet).
 - A basalt rock set for ash cliffs stays a roadmap item and is not part of

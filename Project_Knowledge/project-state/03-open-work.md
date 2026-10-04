@@ -18,15 +18,19 @@ what is open right now.
   (replace the plants' straight `twig`; re-renders them), the plant rustle
   and the ember crackle (sound backlog).
 - Basalt and slag props for the ash fields (volcanic set, `volc_*`, 21
-  sprites, 2026-10-03/04): built and committed on branch
-  `claude/reverent-stonebraker-7154da` (eac800dd1, main merged in as
-  d979b62d6), NOT in main; the merge waits for the user's word. Open: the game
-  starts the user has not released (prop stage size check, cover check, the
-  in-game look, the night glow); asked, not decided: whether basalt props
-  yield basalt instead of stone when dissolved, whether the glowing slag and
-  the cone get a sound (sound backlog), whether basalt columns also stand
-  outside the ash fields. A basalt rock set for ash cliffs stays a roadmap
-  item. Still in the props queue: the rock recolour mockup, the
+  sprites, 2026-10-03/04): in main since 2026-10-04 (fast-forward on the
+  user's word; package commits eac800dd1 and 6c8e2e1c8; backup bundle
+  `~/Desktop/Duskroot_Archive/2026-10-04_main_before_volcanic_set.bundle`).
+  Decided 2026-10-04: dissolved basalt columns yield the material basalt
+  (catalogue field `matter`, read by `MaterialRegistry.prop_yield`; slag and
+  all other rocks keep yielding stone); glowing slag gets a quiet ember
+  crackle and the spatter cone a quiet vent hiss (decided, not generated and
+  not wired yet, sound backlog). Open: the game starts the user has not
+  released (prop stage size check, cover check, the in-game look, the night
+  glow); whether basalt columns also stand outside the ash fields (not asked
+  again). A basalt rock set for ash cliffs stays a roadmap item. Next in the
+  props queue (user 2026-10-04): the rock recolour mockup (old rocks in the
+  ruins' stone tone, mockup first). Still in the props queue: the
   `ground_cover.gd` split, the magic cover check, the ash crystals taking the
   flame element with the next rock build.
 - Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures,
@@ -35,9 +39,8 @@ what is open right now.
 - Tracks (lanes in the roadmap):
   - props and world art: the A4.5 remainders (furniture batch 2 and the new
     chest look, batches 3-4, world props, final UI art for the placeholder
-    icons), basalt and slag props for A4.9 (built as the volcanic set on
-    branch `claude/reverent-stonebraker-7154da`, not merged, see the bullet
-    below), seating the 17 existing rock
+    icons), basalt and slag props for A4.9 (built as the volcanic set, in
+    main since 2026-10-04, see the bullet above), seating the 17 existing rock
     sprites (seated 2026-10-02 by a seat step in `world_props.py`, 0 hang, in
     main since 2026-10-02; the prop stage size check passed with factor
     1.00; the stone cover check ran with 48 of 50 passing: `bp_bush_44` fails
