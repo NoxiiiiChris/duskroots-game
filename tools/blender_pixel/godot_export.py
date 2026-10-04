@@ -47,8 +47,9 @@ PLANNED = list(GAITS.CLIPS)
 # The physics' paces the registry hands to player.gd: the ones the gaits are planned for.
 GAME_SPEEDS = {"walkSpeed": GAITS.WALK_SPEED, "runSpeed": GAITS.RUN_SPEED}
 EXPORT_ANIMATIONS = [*KEYED_ANIMATIONS, *PLANNED]
-PLANNED_APPROVAL = ("User picks and approval 2026-10-03 (planned locomotion, gaits.py: walk and run with 4 poses, "
-                    "the figure steps with each pose, a hop for wide turns, turns out of every pose, gait-change clips)")
+PLANNED_APPROVAL = ("User picks and approval 2026-10-03/04 (planned locomotion, gaits.py: walk, run and trudge with 6 "
+                    "poses, the figure moves on with the body, a hop for wide turns, turns out of every pose, "
+                    "gait-change clips)")
 MOTION_SCHEMA = 1
 # A planted foot of the exported motion data may drift this far with the body's travel applied (game m:
 # the data is rounded to 0.1 mm of the master).

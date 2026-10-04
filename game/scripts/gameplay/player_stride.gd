@@ -1,15 +1,17 @@
 class_name PlayerStride
 extends RefCounted
 ## How the player's figure walks by its planned gaits (locomotion quality
-## rule, user 2026-10-01/02/03) while its physics and input move the body as
+## rule, user 2026-10-01/02/03/04) while its physics and input move the body as
 ## before: the clips are planned so that a planted foot stays put
 ## (tools/blender_pixel/characters/rifthollow/gaits.py) and bring the body's
 ## travel per pose (motion.json travel_m, travel_side_m, lead_m, beat_m);
 ## this advances a pose when the body has covered its travel, so the feet
-## keep their place at every pace the physics gives. The figure steps on with
-## each pose (user pick 2026-10-03): it stands where the pose began until the
-## next one, on a spot that moves on by each pose's planned way, so a planted
-## foot keeps its pixels on the ground.
+## keep their place at every pace the physics gives. The figure is drawn on the
+## body and moves on with it between two poses (user pick 2026-10-04: a figure
+## standing where its pose began read as a jumping camera, which follows the
+## body), so a planted foot slides by the pose's way on the screen; the feet's
+## ground contact (prints, dust, step sounds) keeps the planned spots: it
+## stands on a ground spot that moves on by each pose's planned way.
 ##
 ## Out of the stance it turns on the spot (an octant in two steps, wider with
 ## a hop) and starts the gait. In the loop, at any moment: the key released
@@ -35,8 +37,8 @@ const TRAVEL_EPS_M := 0.005
 const MAX_POSES_PER_STEP := 4
 ## A body that moved further than this in one step was set there (respawn).
 const TELEPORT_M := 1.0
-## The figure may stand this far behind or ahead of the body along its way
-## before it is pulled along (m): the body's way inside one physics step.
+## The feet's ground spot may lie this far behind or ahead of the body along
+## its way before it is pulled along (m): the body's way inside one physics step.
 const ANCHOR_SLACK_M := 0.12
 ## A body slower than this stands (m/s): a stop begins once it does.
 const STOPPED_PACE := 0.1
@@ -52,18 +54,6 @@ const OFF_WAY_COS := 0.5
 ## A stride straight ahead (to its right, forward): the way of a pose without travel.
 const FORWARD := Vector2(0.0,1.0)
 
-## The walk, the run and the trudge with 6 poses a cycle instead of 4 (runtime
-## "six_poses"; an open choice, user 2026-10-04: switched in the Animation
-## Lab, tab "Gangarten", until the user has picked; the losing set and this
-## switch are deleted then).
-static var six_poses := true
-## The figure moves on with the body between two poses instead of standing
-## where the pose began (an open choice, user 2026-10-04: stepping with each
-## pose read as a camera that jumps, because the camera follows the body;
-## switched in the Animation Lab like six_poses, the loser is deleted after
-## the pick). The feet's ground contact keeps the planned spots either way.
-static var glide := true
-
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
 var data: Dictionary
@@ -71,8 +61,8 @@ var runtime: Dictionary
 var phase := Phase.REST
 var clip := ""
 var pose := 0
-## The gait walked ("" at rest and while turning on the spot); the player
-## state it shows is its "role".
+## The gait walked ("" at rest and while turning on the spot); each gait is
+## named after the player state it shows.
 var gait := ""
 ## The direction the figure shows (it follows the player's facing in steps).
 var shown_facing := "south"
@@ -102,7 +92,7 @@ var _change_pose := 0
 var _wanted_gait := ""
 var _wanted_facing := "south"
 var _pace := 0.0
-## Where the figure stands on the ground (it steps on with each pose).
+## Where the feet's ground contact stands.
 var _anchor := Vector3.ZERO
 
 func _init(owner: CharacterBody3D, motion: Dictionary) -> void:
@@ -118,7 +108,7 @@ func walks_planned() -> bool:
 
 ## The player state the figure shows (PlayerClips base state).
 func state() -> String:
-	return str(runtime.gaits[gait].get("role",gait)) if not gait.is_empty() else TURNING
+	return gait if not gait.is_empty() else TURNING
 
 ## Back to the stance at once (a jump, a fall, a seat, a strike take the figure).
 func rest() -> void:
@@ -141,8 +131,7 @@ func rest() -> void:
 ## stance.
 func walk(delta: float, moved: Vector3, role: String, facing: String, pace: float) -> bool:
 	if not walks_planned(): return false
-	var wanted := str(runtime.get("six_poses",{}).get(role,role)) if six_poses else role
-	_wanted_gait = wanted if runtime.gaits.has(wanted) else ""
+	_wanted_gait = role if runtime.gaits.has(role) else ""
 	_wanted_facing = facing
 	_pace = pace
 	# A state with a clip of its own (swimming): the stride stands aside.
@@ -168,12 +157,7 @@ func walk(delta: float, moved: Vector3, role: String, facing: String, pace: floa
 	_show()
 	return true
 
-## Where the figure is drawn against the body: on it (glide), or on the
-## spot where the pose shown began.
-func offset() -> Vector3:
-	return Vector3.ZERO if glide else _stand()
-
-## Where the figure's planned ground spot lies, seen from the body.
+## Where the feet's planned ground spot lies, seen from the body.
 func _stand() -> Vector3:
 	if phase==Phase.REST: return Vector3.ZERO
 	return Vector3(_anchor.x-player.global_position.x,0.0,_anchor.z-player.global_position.z)
@@ -255,7 +239,7 @@ func _pose_done() -> bool:
 
 func _next_pose(pace: float) -> void:
 	# A stop's first pose shares no standing foot with the pose before (the
-	# one in the air has set down, the other steps): the figure stands at the body.
+	# one in the air has set down, the other steps): the feet's ground spot is the body.
 	if not _pending.is_empty() and _pending_stop: _anchor = player.global_position
 	else: _step_anchor()
 	# What the body covered beyond the pose counts for the next one: the beat stays even.
@@ -364,7 +348,7 @@ func _strike_of(entry: Dictionary, index: int) -> int:
 
 ## A planned one-shot from its first pose; `from_stance`: its first pose
 ## shows the body its lead ahead of where it stood, so the figure answers
-## the key at once (it stands the lead ahead).
+## the key at once (the feet's ground spot lies the lead ahead).
 func _play(clip_name: String, from_stance: bool) -> void:
 	phase = Phase.CLIP
 	clip = clip_name
@@ -413,12 +397,12 @@ func _lead(clip_name: String) -> Vector2:
 	var lead: Array = data.lead_m.get(clip_name,[0.0,0.0])
 	return Vector2(float(lead[1]),float(lead[0]))
 
-## The spot the figure stands on moves on as the pose ends: by the pose's
+## The feet's ground spot moves on as the pose ends: by the pose's
 ## planned way, so a planted foot keeps its place; a pose without travel (a
 ## stop, a turn, a skid) stands where the body is. The body's physics is its
 ## own: where it leaves the planned way sideways (it walks a diagonal 9
 ## degrees steeper than the sprites show it, it slides along a wall) the
-## figure is set beside it again, which is the slide that remains.
+## spot is set beside it again.
 func _step_anchor() -> void:
 	var body: Vector3 = player.global_position
 	if _target<=TRAVEL_EPS_M:

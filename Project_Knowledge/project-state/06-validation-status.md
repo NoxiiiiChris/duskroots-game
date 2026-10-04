@@ -202,7 +202,8 @@
     values, sounds.
 - 2026-10-03 locomotion rework, Rifthollow (runtime v2; commit `54157882`,
   branch `claude/practical-vaughan-4f0ada`; approved by the user 2026-10-03,
-  merged into main 2026-10-04):
+  merged into main 2026-10-04; history: runtime v4 of 2026-10-04 superseded
+  the 4-pose gaits and the stepping figure, see the entry below):
   - Measured in the game (scenario, grass stage): a standing foot stays within
     4 mm walking straight, in stops, turns on the spot and the hop in motion;
     on diagonals it moves 29 mm per step (sprites rendered at 25 degrees, the
@@ -231,17 +232,26 @@
     clean; the static checks of `tools/check.py` pass, its Godot part was not
     run (no engine in the worktree; no game tests until the user's play test,
     user 2026-10-04).
-- 2026-10-04 Rifthollow runtime v3 (6-pose walk, run and trudge beside the
-  4-pose gaits, an open choice):
-  - `gaits.check()` clean for all 115 planned clips; the 65 clips of v2 plan
-    identically (poses, travel, lead and beats hashed before and after).
-  - All 2048 frames of v2 are bit-identical in v3 (sha256 per file), 824 new
-    frames; the motion data of the v2 clips is identical; render QA passed
-    for every new clip; the export's planted-foot drift check and the review
+- 2026-10-04 Rifthollow runtime v4 (6-pose walk, run and trudge, figure drawn
+  on the body; supersedes the intermediate runtime v3 that held the 4- and
+  6-pose gaits side by side behind developer switches, and the stepping
+  variant of 2026-10-03 for the player's drawing):
+  - `gaits.check()` clean for all 69 clips; the final clips plan identically to
+    the 6-pose clips the user played in v3 (poses, travel, lead, beats
+    compared).
+  - Every one of the 2360 frames of v4 is bit-identical to its frame in v3 (the
+    renamed clips compared against their `...6` names), so the 42 keyed clips
+    (1216 frames) are still bit-identical to v1/v2; render QA passed for every
+    re-rendered clip; the export's planted-foot drift check and the review
     page's row check pass.
-  - Headless Godot import without script errors. Sonnet code review: no bug,
-    no path on which a 6-pose gait name reaches code that expects a player
-    state, the 4-pose path unchanged with the switch off.
-  - Not seen in the game (no game tests until the user's play test).
+  - Headless Godot import without script errors. Two Sonnet code reviews: no
+    bug; stale comments and small nits fixed.
+  - The user played the game three times on 2026-10-04 (4 poses stepping, 6
+    poses stepping, 6 poses gliding) and approved the last. Not checked:
+    trudging on snow and the swim gait's rest (review fix) were still not seen
+    deliberately. The in-game slide measurements of 2026-10-03 (4 mm, 29 mm,
+    50 mm, 38 mm for a standing foot) described the withdrawn stepping variant
+    and no longer describe what the screen shows (they still describe the
+    ground-contact spots).
 
 Older state (2026-09-23 and before): [history/2026-09-23/06-validation-status.md](history/2026-09-23/06-validation-status.md).

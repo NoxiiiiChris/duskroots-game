@@ -140,23 +140,22 @@ what is open right now.
   by figure, each figure in its own session with its own questions, review and
   approval: the shared foundation and the Moosling are done and approved
   2026-10-02 (`76d1353b`, branch `claude/charming-yalow-d31da3`); the
-  Rifthollow is done, approved 2026-10-03 and merged into main 2026-10-04
-  (open choice 2026-10-04: 4 or 6 poses for the walk, the run and the
-  trudge, both in runtime v3, switched in the Animation Lab, the user picks
-  in the game and the losing set is deleted; still to see in the user's play test: trudging on snow and the swim
-  gait's rest after the code review's fix; no game tests before the user
-  releases that play test, user 2026-10-04);
+  Rifthollow is done, approved 2026-10-03/04 and merged into main 2026-10-04
+  (user 2026-10-04: 6 poses for the walk, the run and the trudge and the
+  figure drawn on the body, runtime v4, the losing variants and switches are
+  deleted; still to see deliberately in the game: trudging on snow and the
+  swim gait's rest after the code review's fix);
   open, in this order: Fadenfuchs (next, in a fresh session), Kiesel-Molch,
   Glutkäfer, Eisschnepfe, Slime (per figure the user is asked how the rule
   reads for it); known limits: a
   gait pair without its own change clip goes through stop and start (Moosling:
   trot to flee), a way less than about 30 degrees off the facing does not
   curve, the mobs not reworked yet keep their per-direction pivot until their
-  turn; Rifthollow: trudging was not seen in the game (the snow did not load
-  in time on the busy machine; its clips pass every plan check), a standing
-  foot moves 29 mm per step on diagonals (sprites rendered at 25 degrees, the
-  physics walks the true diagonal), no true walk at 1.9 m/s (a float of about
-  50 ms between two steps, the legs are short). Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule
+  turn; Rifthollow: trudging on snow was not seen deliberately in the game (its
+  clips pass every plan check), a planted foot slides on the screen by the
+  pose's way within a pose (up to 19 cm walking, 39 cm running; accepted by
+  the user 2026-10-04, the feet's ground contact keeps the planned spots), no
+  true walk at 1.9 m/s (a float between two steps, the legs are short). Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule
   from its first version
   ([creatures.md §8.2](../../Documentation/plan/creatures.md)).
   Open points of WP2 (known limits): ponds slow a body but do not count as
