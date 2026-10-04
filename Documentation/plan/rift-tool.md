@@ -51,8 +51,8 @@ The radial had grown overloaded: up to 37 entries in three rings at once
 (7 templates, up to 20 materials, 10 builds), a furnishing ring of its own
 and the mode strip. One wheel in the lower right corner replaces all of
 them and gives fight and magic a place to choose the attack and the spell.
-Decided on a clickable HTML concept (`artifacts/hud-wheel/`, local and not
-tracked; preview server `hud-wheel`, port 8773). Built in phase A4.8.
+Decided on a clickable HTML concept (`tools/ui_concepts/hud_wheel/`, served
+from the repo root by any static file server). Built in phase A4.8.
 
 | Topic | Decision |
 |---|---|
