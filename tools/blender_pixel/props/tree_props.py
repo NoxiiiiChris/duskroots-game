@@ -115,8 +115,9 @@ BUSH = {"stylise": "bush", "category": "bush", "yaws": YAWS, "wind": wp.WIND["bu
 STIFF_WIND = 0.2          # bare trees hardly sway
 # The ash fields have no pack trees to share a weight with: a stump turn's
 # own weight (user 2026-10-02: about one prop in six there is a stump; the
-# rocks and crystals weigh 190 together).
-ASH_WEIGHT = 4
+# rocks and crystals weigh 190 together, basalt and slag 189 since
+# 2026-10-03, volcanic_props.py).
+ASH_WEIGHT = 8
 
 
 def bark_tones(bark: str) -> list[tuple]:

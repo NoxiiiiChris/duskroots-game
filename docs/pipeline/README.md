@@ -805,7 +805,7 @@ Tools in `tools/blender_pixel/props/`:
 
 | File | Role |
 |---|---|
-| `model_kit.py` | Shared Blender modelling kit: materials from pattern textures, box-projected UVs, part builders (blocks, blobs, blades, twigs, lathed bodies, crystals), GLB export with a triangle limit. `furniture_props.py` uses it too (its GLB is byte-identical) |
+| `model_kit.py` | Shared Blender modelling kit: materials from pattern textures, box-projected UVs, part builders (blocks, blobs, blades, lathed bodies, limbs as tubes through points, crystals), GLB export with a triangle limit. `furniture_props.py` uses it too (its GLB is byte-identical) |
 | `prop_sets.py` | Shared build steps of self-modelled sets: render jobs per turn, C+ post per biome cap, hewn-stone look, the game's grey stone look, magic look, crystal and glow masks, colliders per turn, catalogue entries, biome guards, contact sheet |
 | `prop_sheet.py` | The contact sheet of a set's sprites (last step of a build) |
 | `ruin_props.py` | Prop table and pattern textures of the ruins |
@@ -990,6 +990,44 @@ their models have a front only (relief models from image-to-3D), and turned
 they show flat slabs and wrongly coloured backs. User decision 2026-10-02: they
 stay as they are, unturned and mirrored at random by `world_props.py`;
 variety in forests comes from the 17 self-modelled models with three turns each.
+
+**Volcanic set: basalt and slag props for the ash fields (2026-10-03/04, review
+pending, merged into main 2026-10-04).** Seven
+self-modelled models (basalt column cluster tall and low, toppled columns with a
+stump, slag boulder with embers, slag boulder cold, slag heap, spatter cone with
+a glowing vent) in three turns each (0, 120, 240 degrees, never mirrored): 21
+sprites `volc_*`, category rock, biome ash only. Set tool
+`tools/blender_pixel/props/volcanic_props.py`, Blender side `volcanic_models.py`,
+built on `model_kit.py` and `prop_sets.py` like the ruins and the woodland set.
+Source `art/blender/props/volcanic/source/`; runtime
+`game/assets/runtime/world/props/volcanic/` (21 sprites with normal maps, 9 glow
+masks, `provenance.json`). Basalt takes Gaiathyr's FX tone (84, 82, 96, second
+tone (70, 68, 82)) through the C+ hewn ramp and the ash cap. Embers (cracks in
+the slag pattern, ember cores, the cone's vent floor) carry the flat colour
+EMBER (255, 138, 40) and use the `glow` spec of `prop_sets.py` (`glow_mask`,
+`glow_strength` 0.8); the spec's new option `"unlit": True` shows the glow faces
+in their flat colour, unshaded (the crystal mask stays for flat key faces: a
+first try with it left teal edge pixels). Columns and the cone are built from
+below the ground and cut at it, slag lumps have their centres near the ground.
+Colliders: column clusters and the cone have solids, the heap none, the others
+the measured footprint. Scatter: the set replaces half of the ash fields' rocks
+at unchanged density (volcanic weight 189 beside the rocks' and crystals' 190;
+charred stumps 8 per turn, `tree_props.ASH_WEIGHT`). Yield (user 2026-10-04,
+6c8e2e1c8): the prop spec key `matter` (catalogue field `matter`, validated with
+`MaterialRegistry.buildable`, read by `MaterialRegistry.prop_yield` for category
+rock) lets a prop yield another material than stone when dissolved; the nine
+basalt entries carry `"matter": "basalt"`, slag and all other rocks yield stone.
+Decisions:
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-03--basalt-and-slag-props-for-the-ash-fields-user-decisions).
+
+```text
+python3 tools/blender_pixel/props/volcanic_props.py build [--post-only] [--review-only] [--only id,id]
+python3 tools/blender_pixel/props/contour_seat.py --ids volc_   # 21 sprites: 18 seated, 3 to check (the slag heap), 0 hang
+```
+
+Checked without a game start: the catalogue loads headless (1107 props), the
+seat check above. Not yet done (no game start released): the prop stage size
+check, the cover check, the in-game look, the night glow.
 
 ### Prop sizes against the player (binding, 2026-09-29)
 

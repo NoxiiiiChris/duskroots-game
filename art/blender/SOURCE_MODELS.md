@@ -52,7 +52,7 @@ textures in `source/tex/`; a rebuild writes them again from the tools below.
 | GLB | sha256 | Size | Objects | Built by | Used for |
 |---|---|---|---|---|---|
 | `art/blender/props/ruins/source/ruins_split.glb` | `277fa704278018e45f8b694070fedc49d1904f0745e016501074176726556766` | 2.9 MB | 29 (at most 4,858 triangles each) | `tools/blender_pixel/props/ruin_props.py` with `ruin_models.py` | pillar kit, rubble, arch, rune gate, plaza, pedestal and wall pieces (`ruin_*` props) |
-| `art/blender/props/flora/source/flora_split.glb` | `2e33ef4e1b4942cedd25744f901ba7f59044ec610ee512e28231ee033d2df12a` | 1.7 MB | 29 (at most 3,360 triangles each) | `tools/blender_pixel/props/flora_props.py` with `flora_bare.py` | flower clumps, ferns, leafy plants and round bushes, and the plants of the bare biomes stone, snow, desert and ash (`flora_*` props) |
+| `art/blender/props/flora/source/flora_split.glb` | `8d4947c7c22464d4de431cc307e47a353e787898a457b9a661397de9bc922926` | 1.7 MB | 29 (at most 3,360 triangles each) | `tools/blender_pixel/props/flora_props.py` with `flora_bare.py` | flower clumps, ferns, leafy plants and round bushes, and the plants of the bare biomes stone, snow, desert and ash (`flora_*` props) |
 
 The furniture GLB (`art/blender/props/furniture/source/furniture_split.glb`) is
 built the same way, with the shared modelling kit

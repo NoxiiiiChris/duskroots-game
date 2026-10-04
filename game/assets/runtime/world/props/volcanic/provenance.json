@@ -1,0 +1,219 @@
+{
+  "tool": "tools/blender_pixel/props/volcanic_props.py",
+  "look": "C+ (user 2026-09-27)",
+  "px_per_metre": 24,
+  "source": "art/blender/props/volcanic/source/volcanic_split.glb",
+  "source_sha256": "920b3e7da41ab46bcfd6892409e7ca95c323176cb4404cc65b884943fd9ae870",
+  "assets": {
+    "volc_basalt_tall_r0_ash": {
+      "object": "volcanic_basalt_tall",
+      "yaw_deg": 0.0,
+      "size": [
+        53,
+        72
+      ],
+      "sha256": "4f214fcf3f174906b61b04c0f86c9090424286cf169997434a557f36f7526bce",
+      "height_m": 2.728
+    },
+    "volc_basalt_tall_r1_ash": {
+      "object": "volcanic_basalt_tall",
+      "yaw_deg": 120.0,
+      "size": [
+        48,
+        71
+      ],
+      "sha256": "8175c4ade3861d51e6987ae539fb67ee9f1051d7a8b6506639df8ecef039218e",
+      "height_m": 2.728
+    },
+    "volc_basalt_tall_r2_ash": {
+      "object": "volcanic_basalt_tall",
+      "yaw_deg": 240.0,
+      "size": [
+        43,
+        72
+      ],
+      "sha256": "e10f51c656bc331c322c24fbab58df8859fd55359c739f0934383de43eecef95",
+      "height_m": 2.728
+    },
+    "volc_basalt_low_r0_ash": {
+      "object": "volcanic_basalt_low",
+      "yaw_deg": 0.0,
+      "size": [
+        48,
+        38
+      ],
+      "sha256": "9b80c266a816ecbd6c4d902fddc51f7ba31cffe925a8a585c71167a91b259709",
+      "height_m": 0.712
+    },
+    "volc_basalt_low_r1_ash": {
+      "object": "volcanic_basalt_low",
+      "yaw_deg": 120.0,
+      "size": [
+        48,
+        35
+      ],
+      "sha256": "884a952ec4241b792072f4a76e16be2d562ff2396bb257c760b9980e65c43f62",
+      "height_m": 0.712
+    },
+    "volc_basalt_low_r2_ash": {
+      "object": "volcanic_basalt_low",
+      "yaw_deg": 240.0,
+      "size": [
+        53,
+        36
+      ],
+      "sha256": "e573517071cdcc7f9213741cf4fbd3f0a84837520f19a7b0a8c0ff24947a316c",
+      "height_m": 0.712
+    },
+    "volc_basalt_fallen_r0_ash": {
+      "object": "volcanic_basalt_fallen",
+      "yaw_deg": 0.0,
+      "size": [
+        61,
+        36
+      ],
+      "sha256": "e35bf46def36a35a269bb57aefc959a2e72b5f74efd4d54d5fe17a331984cd7e",
+      "height_m": 0.628
+    },
+    "volc_basalt_fallen_r1_ash": {
+      "object": "volcanic_basalt_fallen",
+      "yaw_deg": 120.0,
+      "size": [
+        49,
+        38
+      ],
+      "sha256": "aa5994d4a7458cbe0deac346a1fc8f18803a3b164fa8f748d321b19128423fff",
+      "height_m": 0.628
+    },
+    "volc_basalt_fallen_r2_ash": {
+      "object": "volcanic_basalt_fallen",
+      "yaw_deg": 240.0,
+      "size": [
+        47,
+        36
+      ],
+      "sha256": "12d92c273062cec6fafe2c916045b2a018f2d249dd0f66dbd11a597c2e9983fd",
+      "height_m": 0.628
+    },
+    "volc_slag_boulder_r0_ash": {
+      "object": "volcanic_slag_boulder",
+      "yaw_deg": 0.0,
+      "size": [
+        40,
+        25
+      ],
+      "sha256": "4ccede1ddbb5ecb5fb676a7388d2d748119384d53541d6a8250115cdb5e1c4ad",
+      "height_m": 0.655
+    },
+    "volc_slag_boulder_r1_ash": {
+      "object": "volcanic_slag_boulder",
+      "yaw_deg": 120.0,
+      "size": [
+        35,
+        27
+      ],
+      "sha256": "0be93406ae117429fa8fe419621305c98c57aa11e61d110c10812c21b105c792",
+      "height_m": 0.655
+    },
+    "volc_slag_boulder_r2_ash": {
+      "object": "volcanic_slag_boulder",
+      "yaw_deg": 240.0,
+      "size": [
+        34,
+        31
+      ],
+      "sha256": "f82c0cb43cdd8ae12e635dfa5eb6f5bfc8870534e5f6f8740bfb29eaafc0bb46",
+      "height_m": 0.655
+    },
+    "volc_slag_boulder_cold_r0_ash": {
+      "object": "volcanic_slag_boulder_cold",
+      "yaw_deg": 0.0,
+      "size": [
+        40,
+        27
+      ],
+      "sha256": "e1781e2a638003bf6b046610bd3fa411c4c3a25c537c6c580b3d2467c6419b0e",
+      "height_m": 0.613
+    },
+    "volc_slag_boulder_cold_r1_ash": {
+      "object": "volcanic_slag_boulder_cold",
+      "yaw_deg": 120.0,
+      "size": [
+        35,
+        28
+      ],
+      "sha256": "7b9e0793af110551e27c0feb362333adedb05b429b4fd2a16f5b0b4a6f370edf",
+      "height_m": 0.613
+    },
+    "volc_slag_boulder_cold_r2_ash": {
+      "object": "volcanic_slag_boulder_cold",
+      "yaw_deg": 240.0,
+      "size": [
+        32,
+        29
+      ],
+      "sha256": "2267c114f0f238eefd9a51521dcd09f186419b7354bb34badfdd4a8ad236d1dc",
+      "height_m": 0.613
+    },
+    "volc_slag_heap_r0_ash": {
+      "object": "volcanic_slag_heap",
+      "yaw_deg": 0.0,
+      "size": [
+        39,
+        27
+      ],
+      "sha256": "d478dff9cd02d64eb9074f2ae2e28097e550cd7e9bd3d9dba34f46195b6d9d18",
+      "height_m": 0.533
+    },
+    "volc_slag_heap_r1_ash": {
+      "object": "volcanic_slag_heap",
+      "yaw_deg": 120.0,
+      "size": [
+        42,
+        27
+      ],
+      "sha256": "b6b1b64f24c2a5db79e6462375b34c51478101a9eceea38ac290d33892255e04",
+      "height_m": 0.533
+    },
+    "volc_slag_heap_r2_ash": {
+      "object": "volcanic_slag_heap",
+      "yaw_deg": 240.0,
+      "size": [
+        41,
+        28
+      ],
+      "sha256": "97dcb42c84ec0082e495b46e54788265d10d8e75e240cb23867f16c43294fcc5",
+      "height_m": 0.533
+    },
+    "volc_slag_cone_r0_ash": {
+      "object": "volcanic_slag_cone",
+      "yaw_deg": 0.0,
+      "size": [
+        48,
+        43
+      ],
+      "sha256": "1af32fb169eaf75347539f7fa957f33312c536c89e8b46e6338b88b8017011be",
+      "height_m": 1.064
+    },
+    "volc_slag_cone_r1_ash": {
+      "object": "volcanic_slag_cone",
+      "yaw_deg": 120.0,
+      "size": [
+        62,
+        42
+      ],
+      "sha256": "00729c8aa6b7298ff044a140f35d668a4d7b62ebcd9fffa7ddcea5df84267626",
+      "height_m": 1.064
+    },
+    "volc_slag_cone_r2_ash": {
+      "object": "volcanic_slag_cone",
+      "yaw_deg": 240.0,
+      "size": [
+        55,
+        44
+      ],
+      "sha256": "2f8f24052085e1c39568f25b209f71334688fc78e6a53ddd750fdef982631cb8",
+      "height_m": 1.064
+    }
+  }
+}

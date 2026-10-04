@@ -513,7 +513,9 @@ has not seen them in the game world yet.
   grove 38/23, magic 24/6, forest 46/21, swamp 27/24, snow 62/6, stone 22
   trees, desert 23 trees); the tree density per biome is unchanged, the mix
   changed. The ash fields have no pack tree sum: the stumps carry their own
-  weight (4 per turn, 36 together beside 190 of rocks and crystals).
+  weight (4 per turn, 36 together beside 190 of rocks and crystals; doubled to
+  8 per turn on 2026-10-03 with the volcanic set, see "Basalt and slag props
+  for the ash fields" below).
 - Removed from `world_props.TREES` and `BUSHES`: 5, 15, 16 and bush 44; their
   sprites, registry entries and provenance records are gone from the game
   (backup above).
@@ -578,7 +580,8 @@ woodland set it composes is above.
   the chosen mockup (6-12 times the old tree count, no rocks inside stands). It
   is looked at again in the game once A4.8 is in, then tuned if needed.
 - **Next in the props queue (user 2026-10-03):** the basalt and slag prop
-  mockups. No game starts were released for the open visual checks (berry bush
+  mockups (done the same day, built as the volcanic set, see "Basalt and slag
+  props for the ash fields" below). No game starts were released for the open visual checks (berry bush
   cover check, the new trees in the world, the `bp_rock_05_bare` re-run); they
   stay open.
 
@@ -626,9 +629,105 @@ in the in-game look and in the final performance test before the alpha release
   a released capture.
 - Berry bush cover checks, a look at the new trees in the game world, and the
   `bp_rock_05_bare` re-run (all game starts the user has not released yet).
-- Next in this queue: basalt and slag props (mockups first), the rock recolour
-  mockup, the `ground_cover.gd` split, the magic cover check; ash crystals take
-  the flame element with the next rock build.
+- Next in this queue: the rock recolour mockup, the `ground_cover.gd` split,
+  the magic cover check; ash crystals take the flame element with the next rock
+  build. (Basalt and slag props: built as the volcanic set, next section.)
+
+## 2026-10-03 — Basalt and slag props for the ash fields (user decisions)
+
+Status: **built (eac800dd1, basalt yield 6c8e2e1c8) and merged into main
+2026-10-04** by fast-forward on the user's word ("Ja, jetzt in main"; dated
+backup bundle of the old main:
+`~/Desktop/Duskroot_Archive/2026-10-04_main_before_volcanic_set.bundle`).
+Registry status `review`. Next package of the props queue after the groves.
+Mockups: `artifacts/volcanic-props/mockup_volcanic_v1.png` and `_v2.png`; built
+sheet `sheet_volcanic_built.png`.
+
+**User decisions of 2026-10-03 (each asked with options on the mockups).**
+
+- **All seven candidates are built:** basalt column cluster tall (up to 2.7 m)
+  and low, toppled columns with a stump, slag boulder with embers, slag boulder
+  cold, slag heap, and the spatter cone with a glowing vent (21 sprites: seven
+  models, three turns each).
+- **Basalt tone: "the same as in Gaiathyr's attack"**, i.e. his FX band
+  `basalt`, sRGB (84, 82, 96), a dark grey with a faint violet cast (second
+  tone (70, 68, 82)). It takes the C+ hewn ramp and the ash cap.
+- **Ember glow as shown on the mockup.**
+- **Mix: the new props replace half of the ash fields' rocks, density
+  unchanged.** The volcanic sprites weigh 189 together beside the rocks' and
+  crystals' 190. The charred stumps were doubled to weight 8 per turn
+  (`tree_props.ASH_WEIGHT`), so about one prop in six there stays a stump (72
+  of 451).
+- Three real turns per prop (0, 120, 240 degrees), never mirrored, as the
+  woodland set.
+
+**User decisions of 2026-10-04 (each asked with options).**
+
+- **Merge: "Ja, jetzt in main".** The volcanic set is in main since 2026-10-04
+  (fast-forward; package commits eac800dd1 and 6c8e2e1c8; backup bundle of the
+  old main above).
+- **Basalt yield: "Basalt".** Dissolved basalt columns (the three basalt
+  props: column clusters tall and low, toppled columns with a stump) yield the
+  material **basalt** instead of stone; the slag props and all other rocks keep
+  yielding stone. Mechanism (6c8e2e1c8): an optional catalogue field `matter`
+  on a prop entry (validated with `MaterialRegistry.buildable`), read by
+  `MaterialRegistry.prop_yield` for category rock; the `prop_sets.py` spec key
+  `matter`; the 9 basalt registry entries carry `"matter": "basalt"`. Checked
+  headless: basalt entries yield `{"basalt": n}`, slag `{"stone": n}`, 1107
+  props load without errors; a Sonnet review found no consumer that assumes
+  stone.
+- **Sound: "Ja, leises Knistern + Zischen".** Glowing slag gets a quiet ember
+  crackle, the spatter cone a quiet vent hiss. Status: decided, not generated
+  and not wired yet (the user generates the sounds from prompts; row in
+  `Documentation/audio/sfx-backlog.md`).
+- **Next in the props queue: the rock recolour mockup** (the old rocks in the
+  ruins' stone tone, mockup first).
+
+**Mechanism.**
+
+- New prop set `volcanic` (sprite prefix `volc`). Set tool
+  `tools/blender_pixel/props/volcanic_props.py`, Blender side
+  `volcanic_models.py`, built on `model_kit.py` and `prop_sets.py` like the
+  ruins and the woodland set. Runtime:
+  `game/assets/runtime/world/props/volcanic/` (21 sprites with normal maps, 9
+  glow masks, `provenance.json`); source `art/blender/props/volcanic/source/`.
+  Registry: 21 `volc_*` entries in `game/assets/registry/biome_props.json`
+  (category rock, biome ash only, status review; the nine basalt entries also
+  carry `matter: basalt`, see the decisions of 2026-10-04); the registry holds
+  1107 props now.
+- **Embers.** Cracks in the slag pattern, ember cores and the cone's vent
+  floor carry the flat colour EMBER (255, 138, 40). They use the `glow` spec of
+  `prop_sets.py` (catalogue `glow_mask`, `glow_strength` 0.8; the mechanism
+  from the bare-biome plants, in main). New on top: `"unlit": True` shows the
+  glow faces in their flat colour, unshaded. A first try with the crystal mask
+  (key colour in the texture) left teal edge pixels and was dropped; the
+  crystal mask stays for flat key faces.
+- **Seat rule.** Columns and the cone are built from below the ground and cut
+  at it; slag lumps have their centres near the ground. Seat check
+  (`contour_seat.py --ids volc_`): 18 seated, 3 to check (the slag heap's
+  three turns: small loose lumps, not solid), 0 hang.
+- **Colliders.** Column clusters and the cone have solids, the heap is not
+  solid, the others use the measured footprint.
+- **Review and merge.** A Sonnet code review found no blocker; fixed: the
+  columns were not cut at the ground, the cone's vent floor was open, magic
+  numbers were named, glow only on the ember props. Main was merged into the
+  branch (the bare-biome plants are in main since 2026-10-04, 6121f746e); the
+  only conflict was the `glow` docstring in `prop_sets.py`; the volcanic
+  sprites are byte-identical after the merge. Merged into main 2026-10-04.
+
+**Checks done without a game start:** the catalogue loads headless (1107
+props); the seat check above. **Not done (no game start released by the
+user):** prop stage size check, cover check, the in-game look, the night glow.
+
+**Open.**
+
+- Whether basalt columns also stand outside the ash fields (not asked again).
+- The glowing slag's crackle and the cone's hiss: decided 2026-10-04, still to
+  generate and wire (audio backlog).
+- The prop stage size check, the cover check, the in-game look and the night
+  glow (game starts the user has not released yet).
+- A basalt rock set for ash cliffs stays a roadmap item and is not part of
+  this package.
 
 ## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
 
@@ -798,8 +897,8 @@ world props batch 1. User decisions of
 
 How it is built: `tools/blender_pixel/props/flora_bare.py` (tables and
 builders; `flora_props.py` builds the flower clumps and rosettes among them
-with its own builders), two new parts in `model_kit.py` (`twig`, `lathe`)
-and `split_end`, and two prop table fields in `prop_sets.py` (`dusted`,
+with its own builders), the new part `lathe` in `model_kit.py`
+and `split_end` (stems and twigs are the trees' `limb` through two points), and two prop table fields in `prop_sets.py` (`dusted`,
 `glow`). A plant colour must not lie in the glow key's edge range (cyan to
 teal): such faces count as the blended edge of a glow face and lose their
 colour; `flora_props.py` refuses the build. Log:

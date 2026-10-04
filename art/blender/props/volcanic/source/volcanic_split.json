@@ -1,0 +1,74 @@
+{
+  "objects": [
+    {
+      "id": "volcanic_basalt_tall",
+      "size": [
+        2.067,
+        1.89,
+        2.728
+      ],
+      "height": 2.728,
+      "triangles": 2056
+    },
+    {
+      "id": "volcanic_basalt_low",
+      "size": [
+        1.859,
+        1.886,
+        0.712
+      ],
+      "height": 0.712,
+      "triangles": 1220
+    },
+    {
+      "id": "volcanic_basalt_fallen",
+      "size": [
+        2.397,
+        1.546,
+        0.628
+      ],
+      "height": 0.628,
+      "triangles": 252
+    },
+    {
+      "id": "volcanic_slag_boulder",
+      "size": [
+        1.585,
+        1.198,
+        0.655
+      ],
+      "height": 0.655,
+      "triangles": 1002
+    },
+    {
+      "id": "volcanic_slag_boulder_cold",
+      "size": [
+        1.583,
+        1.172,
+        0.613
+      ],
+      "height": 0.613,
+      "triangles": 658
+    },
+    {
+      "id": "volcanic_slag_heap",
+      "size": [
+        1.493,
+        1.508,
+        0.533
+      ],
+      "height": 0.533,
+      "triangles": 3790
+    },
+    {
+      "id": "volcanic_slag_cone",
+      "size": [
+        1.836,
+        2.082,
+        1.064
+      ],
+      "height": 1.064,
+      "triangles": 1506
+    }
+  ]
+}

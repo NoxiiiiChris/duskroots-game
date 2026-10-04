@@ -34,8 +34,8 @@ in-game checks and the user's density review on in-game captures (see
   `flora_props.py` covers); `flora_props.py` builds the new flower clumps
   and rosettes with its own builders (a stem colour for `flowers`, a tip of
   its own colour for `rosette`) and refuses flat colours in the glow key's
-  edge range; `model_kit.py` gained the parts `twig` (twigs, stalks) and
-  `lathe` (cacti, mushroom caps, seed heads) and `split_end` (a blade's tip
+  edge range; `model_kit.py` gained the part `lathe` (cacti, mushroom
+  caps, seed heads) and `split_end` (a blade's tip
   as a part of its own); `prop_sets.py` gained the prop table fields
   `dusted`, `dust_free` and `glow`; its contact sheet moved to
   `prop_sheet.py` (the file had reached 600 lines).
@@ -126,13 +126,20 @@ in; they need a calm machine: a start in stone, snow or ash failed on the
 - Sound (per-phase audio check, user 2026-10-02): nothing built; a plant
   rustle and an ember crackle at the glowing ash plants are open rows in the
   sound backlog.
-- Shared tools with the props queue's tree branch
-  (`claude/reverent-stonebraker-7154da`, agreed between the sessions
-  2026-10-02): its `model_kit.limb` is a tube through any number of points;
-  this package's straight `twig` is its two-point case. Whoever merges into
-  main second replaces `twig` by `limb([start, end], [radius, end_radius],
-  ...)` and deletes it; textual conflicts are expected in `prop_sets.post`
-  and `entries`.
+- One limb part (user 2026-10-04, "Jetzt erledigen", then "Passt, einbauen
+  und mergen" on a before/after board): the package first had a straight
+  two-point part of its own beside the trees' `model_kit.limb` (a tube
+  through any number of points). It is gone; the stems, stalks and twigs of
+  seven plants (snowdrop, winterberry, seed stalks, thorn bush, column
+  cactus, desert flower, fireweed) are `limb` through two points (helper
+  `stick` in `flora_bare.models`, its ring spin seeded by the piece's name
+  so the plant's own random sequence stays). The ring stands turned
+  differently, so their sprites were rendered again: same silhouettes, 2 to
+  41 % of the pixels differ in shading. Backup of the first sprites:
+  `~/Desktop/Duskroot_Archive/2026-10-04_flora_before_limb_rerender/`. All
+  other flora sprites stayed byte-identical; prop stage 1.00 to 1.02 and
+  `tools/check.py` pass on the new sprites; the cover check was not run
+  again for them (their feet and sizes are unchanged).
 - Cleaner than the colour guard, not done (it is the ruins' path and needs
   their sprites byte-identical as proof): limit the key-edge step in
   `prop_sets.passes` to props that have glow key faces.
