@@ -13,7 +13,7 @@ extends SceneTree
 ##             keeps its view fixed on the ground, so a planted foot must stay
 ##             on the same pixels from cell to cell (default)
 ##   contact   consecutive game frames of a walk and a trot at a fixed view
-##             (the body steps on with each pose and stands still between)
+##             (a mob's body steps on with each pose and stands still between)
 ##   scenario  no image: leads the creature through its gaits, turns and
 ##             changes and prints what its walk does (a smoke run)
 ## Writes artifacts/gait-review/<creature>/strides_<gait>_<direction>[_cover].png,

@@ -237,17 +237,19 @@ respawn screen with a timer in A5.
 ## Planned locomotion (2026-10-03)
 
 The locomotion rework brought the player to the locomotion quality rule
-(approved by the user 2026-10-03, merged into main 2026-10-04; runtime v3 `game/assets/runtime/characters/rifthollow/v3/` since 2026-10-04, which adds 6-pose variants of the walk, the run and the trudge as an open choice, switched by `PlayerStride.six_poses`,
+(approved by the user 2026-10-03, merged into main 2026-10-04; runtime v4 `game/assets/runtime/characters/rifthollow/v4/` since 2026-10-04, with 6 poses for the walk, the run and the trudge and the figure drawn on the body, picked by the user in the game 2026-10-04),
 details and numbers in
-[docs/pipeline/README.md](../../../docs/pipeline/README.md) "Rifthollow (runtime v2").
-Walk, run, wade and trudge are planned gaits (4, 4, 6 and 4 poses at the 100 ms
+[docs/pipeline/README.md](../../../docs/pipeline/README.md) "Rifthollow (runtime v4").
+Walk, run, wade and trudge are planned gaits (6 poses each at the 100 ms
 beat) with planned starts, stops, turns and gait-change clips; the paces and
 the physics are unchanged.
 
 **PlayerStride** (`game/scripts/gameplay/player_stride.gd`) owns walking: it
 advances a pose when the body has covered the pose's way along the figure's
-way, and the figure stands on a ground spot that moves on by each pose's planned
-way (sideways the body's own way is caught up as the pose ends). It also owns
+way. The figure is drawn on the body and moves on with it between two poses
+(the camera follows the body, so a figure standing still per pose read as a
+camera that jumps); a ground spot moves on by each pose's planned way for the
+feet's ground contact. It also owns
 the turns (one octant out of a loop pose, a hop for 90 degrees or more),
 the starts, stops, gait changes and the stall tracking. `PlayerClips` keeps the
 overlays only (gestures, idle variants, channel pose, knockback) and the gait
@@ -259,7 +261,7 @@ splash and surface sound at its strike (airborne feet set down quietly; the
 landing keeps its own sound). The run shows from a stand when sprinting and
 stays through a reversal (`RUN_FROM_PACE`). The player's frames are built once
 and shared (`Player.shared_sprite_frames`), warmed up by the App while the
-title shows. `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 1536. Removed:
+title shows. `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 1024. Removed:
 `MAX_LOCOMOTION_FPS`, `FPS_CAPPED_LOCOMOTION`, `LOCOMOTION_STATES`, the
 cycle-metres playback and the registry's walk, run, wade and trudge cycle
 metres and `walkAnimationRate`.

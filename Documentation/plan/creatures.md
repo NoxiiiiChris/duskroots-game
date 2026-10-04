@@ -342,8 +342,8 @@ foot jump up to 4 px at each turn); the review is a browser compare page (old
 beside new, original size, eight directions, 100 ms playback) plus stride
 strips from the game; open choices are built switchable, the user picks and the
 losers are deleted; the step sound of small mobs is decided per figure; for the
-Rifthollow the planted-feet variants were built behind a developer switch and
-the user picked in the game (2026-10-03, see below), while physics and input
+Rifthollow the variants were built behind developer switches and
+the user picked in the game (2026-10-03/04, see below), while physics and input
 stay untouched.
 
 Foundation (built and code-reviewed, branch `claude/charming-yalow-d31da3`,
@@ -369,22 +369,26 @@ limits: a gait pair without its own change clip goes through stop and start
 not curve (octant hysteresis); the mobs not reworked yet keep their
 per-direction pivot until their turn.
 
-Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v3/`; open choice 2026-10-04: the user found the 4-pose walk and run jerky in the game (2026-10-04) and asked for 6 poses at the same 100 ms beat: `walk6`, `run6` and `trudge6` (the trudge follows the walk) exist beside the 4-pose gaits in runtime v3 (50 more planned clips: loops, starts, stops, turns and the changes inside the 6-pose set and to and from the wade), switched by `PlayerStride.six_poses` in the Animation Lab (tab "Gangarten"); the user picks in the game, the losing set and the switch are deleted then; approved
-2026-10-03, merged into main 2026-10-04): paces stay (walk 1.9, run 3.9 m/s; physics, movement and input
+Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v4/`; approved
+2026-10-03/04, merged into main 2026-10-04): paces stay (walk 1.9, run 3.9 m/s; physics, movement and input
 untouched). The legs are short, so every planned gait strikes at most 0.125
 master m ahead of the rest spot and the hips drop until each leg reaches its
-foot (no stretched leg; consequence: no true walk at 1.9 m/s, a float of about
-50 ms between two steps). Picked in the game: walk 4 poses (over 6), run 4
-poses (over 6), trudge follows the walk, wade 6 poses; the figure steps with
-each pose (it stands where the pose began until the next one; picked over
-gliding); turns of 90 degrees or more are a hop (picked over step turns). Stops
+foot (no stretched leg; consequence: no true walk at 1.9 m/s, a float between
+two steps). Picked in the game (user 2026-10-04, after the 4-pose gaits of
+2026-10-03 read as jerky): walk, run and trudge 6 poses a cycle at the 100 ms
+beat (trudge follows the walk), wade 6 poses; the figure is drawn on the body
+and moves on with it between two poses (glide: the earlier pick "the figure
+steps with each pose" is withdrawn for the player, because the camera follows
+the body and a figure standing still per pose read as a camera that jumps; a
+planted foot slides on the screen by the pose's way within a pose, up to 19 cm
+walking and 39 cm running, which the user accepted; the feet's ground contact
+still falls on the planned spots); turns of 90 degrees or more are a hop (picked over step turns). Stops
 out of every loop pose and turns by an octant out of every loop pose (the way
 turns at once, the body yaw follows until the next strike); 24 gait-change
 clips (all ordered pairs of walk, run, wade, trudge); the approved sprint skids
 `run_stop` and `run_turn` stay as they were. A step sound at every foot's
 strike, each foot with its own print, dust and splash (`ActorFeet` on the
 player); `PlayerStride` advances the poses by the body's way (the player is
-physics-driven, no `GaitWalker`). Known limits: a standing foot moves 29 mm per
-step on diagonals (sprites rendered at 25 degrees, the physics walks the true
-diagonal); trudging was not seen in the game. Details:
-[docs/pipeline/README.md](../../docs/pipeline/README.md) "Rifthollow (runtime v2".
+physics-driven, no `GaitWalker`). Known limits: trudging on snow and the swim
+gait's rest were not seen deliberately in the game. Details:
+[docs/pipeline/README.md](../../docs/pipeline/README.md) "Rifthollow (runtime v4".

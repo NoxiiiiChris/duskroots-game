@@ -989,8 +989,8 @@ func _physics_process(delta: float) -> void:
 	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not showcase_active)
 	visual.rotation = Vector3.ZERO
 	# The edge sit moves the figure onto the lip; swimming floats it at the
-	# surface; a pose-locked stride stands where its pose began.
-	visual.position = seat.offset if sitting else clips.update_float()+stride.offset()
+	# surface.
+	visual.position = seat.offset if sitting else clips.update_float()
 	contact_shadow.position.x = visual.position.x
 	contact_shadow.position.z = visual.position.z
 	_place_feet()

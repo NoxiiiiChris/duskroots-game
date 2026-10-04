@@ -1,28 +1,43 @@
 # Development log
 
-## 2026-10-04 — Rifthollow: 6-pose gaits as an open choice (runtime v3)
+## 2026-10-04 — Rifthollow: 6-pose gaits and a figure drawn on the body (runtime v4)
 
 The user found the 4-pose walk and run jerky in the game and asked for 6 poses
-at the same 100 ms beat (asked twice in the harness; told beforehand that the
-figure's way per pose stays 19 cm walking and 39 cm running, because it steps
-with each pose).
+at the same 100 ms beat. Both were built switchable (`walk6`, `run6`,
+`trudge6` beside the 4-pose gaits, runtime v3, `PlayerStride.six_poses`); it
+still read as jerky with the figure stepping with each pose, because the camera
+follows the body and a figure standing still per pose reads as a camera that
+jumps (19 cm per pose walking, 39 cm running). A second switch
+(`PlayerStride.glide`) drew the figure on the body; the user played the game
+three times (4 poses stepping, 6 poses stepping, 6 poses gliding) and approved
+the last ("Ruckeln ist weg - 6 Posen. Passt jetzt alles."). The losers were
+then deleted.
 
-- `gaits.py`: `walk6`, `run6`, `trudge6` (`SIX_POSES`; the trudge follows the
-  walk) beside the 4-pose gaits: the same steps on the ground, a longer float
-  (147, 225, 120 ms a step). 50 more planned clips (115 in all, 207 poses);
-  changes only inside a pose set, the wade belongs to both; a change out of
-  the sprint lasts at most two beats (`SPRINT_CHANGE`).
-- Runtime v3: 2872 frames, 1224 directional clips; the 2048 frames and the
-  motion data of v2 bit-identical; v2 removed (backup with sha256 in the
-  archive). `MAX_SEQUENCE_CLIPS` 1536.
-- Game: `PlayerStride.six_poses` (static developer switch, Animation Lab tab
-  "Gangarten") maps the wanted state to its 6-pose gait; a gait entry names
-  the player state it shows (`role`).
-- Checked: `gaits.check()` clean, the 65 approved clips plan identically, the
-  export's drift check and the review page's row check pass, headless import
-  without script errors, Sonnet code review (no bug; four nits fixed). Not
-  seen in the game (no game tests until the user's play test).
-- Open: the user's pick; then the losing set, the switch and its clips go.
+- Final state: walk, run and trudge 6 poses a cycle (the wade keeps its 6);
+  walk 153 ms on the ground and 147 ms afloat a step, run 75 and 225 ms, wade
+  278 and 22 ms at 1.045 m/s, trudge 180 and 120 ms at 1.615 m/s; the steps on
+  the ground are as long as before (`REACH` 0.125 master m). 69 planned clips,
+  143 poses; a change out of the sprint lasts at most two beats
+  (`SPRINT_CHANGE`).
+- Accepted by the user: on the screen a planted foot slides by the pose's way
+  within a pose (up to 19 cm walking, 39 cm running). The feet's ground contact
+  (prints, dust, splash, step sound) still falls on the planned spots:
+  `PlayerStride` keeps a ground spot that moves on by each pose's planned way
+  (`_anchor`, `foot_spots()`); `PlayerStride.offset()` is removed. For mobs the
+  body still steps on with each pose.
+- Runtime v4: 2360 frames, 856 directional clips (111 clips),
+  `MAX_SEQUENCE_CLIPS` 1024; v1, v2 and v3 removed from the repo (backups with
+  sha256 in `~/Desktop/Duskroot_Archive/`: v2 runtime zip, the master before
+  six poses, v3 runtime zip, the master with 4 and 6 poses). Deleted: the 4-pose
+  gaits, both switches, the Animation Lab tab "Gangarten", the temporary names.
+- Checked: `gaits.check()` clean for all 69 clips; the final clips plan
+  identically to the 6-pose clips played in v3; all 2360 frames bit-identical
+  to v3; the export's drift check and the review page's row check pass;
+  headless import without script errors; two Sonnet code reviews (no bug).
+  Not seen deliberately: trudging on snow, the swim gait's rest.
+- Lesson: a figure the camera follows must be drawn on the body; see the skill
+  `duskroot-blender-sprites` section 4D.
+
 ## 2026-10-04 — Gaiathyr phase 2: game integration and sounds (merged into main)
 
 Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
