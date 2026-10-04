@@ -25,7 +25,7 @@ SET = prop_sets.PropSet("ruins", "ruin", "tools/blender_pixel/props/ruin_props.p
 STONE_PX = 64
 PANEL_PX = 16
 # Stone base tones (the C+ ramp adds navy shadows and warm lights).
-STONE = (100, 114, 148)
+STONE = prop_sets.wp.RUIN_STONE
 STONE_B = (86, 98, 132)
 PANEL = (58, 66, 96)
 PANEL_MOTIF = (104, 118, 150)

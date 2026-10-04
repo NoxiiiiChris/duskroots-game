@@ -155,6 +155,13 @@ CAPS = {
     "magic": {"colour": (98, 80, 163), "cover": 0.75},
 }
 ROCK_CAPS = ["moss", "swamp", "snow", "sand", "bare"]
+# The ruins' blue-grey stone (ruin_props.STONE takes it from here). Under
+# these caps the rocks' stone takes its hue and saturation too (user
+# 2026-10-04 on a mockup: the full ruin tone where the ruins are blue-grey),
+# so rocks and ruins read as one stone; under sand and bare both keep the
+# game's stone tones.
+RUIN_STONE = (100, 114, 148)
+RUIN_STONE_CAPS = ("moss", "swamp", "snow")
 CRYSTAL_GREYS = [(58, 62, 78), (104, 110, 128), (158, 166, 184), (206, 214, 228), (240, 244, 252)]
 BIOME_FORCE = {"grass": "nature", "grove": "nature", "forest": "nature", "swamp": "nature", "magic": "nature",
                "stone": "earth", "beach": "water", "desert": "flame", "snow": "frost", "ash": "flame"}
@@ -592,6 +599,38 @@ def stone_ramp(colour) -> list[tuple]:
             shift(colour, SHADOW_HUE, 0.12, 0.74, 0.08), tuple(colour), shift(colour, LIGHT_HUE, 0.2, 1.32, 0.02)]
 
 
+# Blue-grey stone: the stone ramp's light tone turns towards yellow through
+# teal on blue, so its light tone is the colour itself, COOL_LIGHT lighter
+# and mixed WARM_SHARE towards a warm white.
+COOL_LIGHT = 1.3
+LIGHT_TONE = 4            # index of the light tone in a five-tone ramp
+WARM_WHITE = (255, 236, 200)
+WARM_SHARE = 0.18
+
+
+def cool_stone_ramp(colour: tuple[int, int, int]) -> list[tuple]:
+    """The stone ramp with a light tone that keeps a blue-grey's cool hue
+    (the ruins' hewn stone, prop_sets.hewn_ramp, and the rocks beside them)."""
+    tones = stone_ramp(colour)
+    tones[LIGHT_TONE] = tuple(int(round(min(255.0, c * COOL_LIGHT) * (1.0 - WARM_SHARE) + w * WARM_SHARE))
+                              for c, w in zip(colour, WARM_WHITE))
+    return tones
+
+
+def ruin_stone_ramp(colour: tuple[int, int, int]) -> list[tuple]:
+    """A rock's ramp in the ruins' stone: a grey material keeps its
+    brightness (luma: a blue of the same value would read darker; up to the
+    luma that hue reaches at full value) and takes RUIN_STONE's hue and
+    saturation; plants and crystal glints keep the stone ramp of their own
+    colour."""
+    if not grey(colour):
+        return stone_ramp(colour)
+    hue, sat, _ = colorsys.rgb_to_hsv(*(c / 255.0 for c in RUIN_STONE))
+    unit = luma(colorsys.hsv_to_rgb(hue, sat, 1.0))
+    value = min(1.0, luma(colour) / 255.0 / unit)
+    return cool_stone_ramp(tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(hue, sat, value)))
+
+
 def material_base(colour) -> tuple:
     """A material cluster's median colour as its ramp base: greens lean towards the pack's teal foliage, every
     material a touch darker and less saturated."""
@@ -958,8 +997,9 @@ def post(jobs: list[dict], partial: bool = False) -> None:
             if look:
                 art, crystal = tree_look.stylise(px, info["size"], info["depth_m"], job["height"], look), set()
             else:
+                ruin_stone = category == "rock" and cap in RUIN_STONE_CAPS
                 art, crystal = stylise(px, info["size"], info["depth_m"], cap, name, category, GLOW.get(job.get("id")),
-                                       job["height"])
+                                       job["height"], {"ramp_of": ruin_stone_ramp} if ruin_stone else None)
             foot = {p for p, v in px.items() if v["height"] * job["height"] < FOOT_M}
             final, normal, mask, box = outline_and_crop(art, px, crystal, foot)
             if category == "trace":
