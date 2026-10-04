@@ -1,4 +1,4 @@
-// The fill animation of edit water (WaterFill, A4.8): the lake, stream and
+// The fill animation of edit water (WaterFill, A4.8): the water, stream and
 // lava shaders include it; only a chunk's copy made for the animation sets
 // fill_active. fill_mask holds the chunk's fresh 0.5 m columns: r = when
 // the water reaches the column (share of fill_max_delay s), g = how far it
@@ -37,8 +37,9 @@ float water_fill_sink(vec2 p) {
 	return fill.y * (1.0 - fill.x);
 }
 
-// Whether the texel `px` of the water at ground point p is not shown yet.
-bool water_fill_hidden(vec2 p, vec2 px) {
-	float shown = water_fill(p).x * fill_reveal;
+// Whether the world texel `px` (per_metre texels per metre) of the water is
+// not shown yet.
+bool water_fill_hidden(vec2 px, float per_metre) {
+	float shown = water_fill((px + 0.5) / per_metre).x * fill_reveal;
 	return shown < 1.0 && bayer4(px) >= shown;
 }

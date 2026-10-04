@@ -195,17 +195,12 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 	_end(END_LIMIT,NONE,-1)
 
 ## Notes in the result how a way of the course ended (each kind of end
-## once), the stream cell it joined, the other liquid's column it met (with
-## the height of its surface: a lake's or a pool's level, a stream's bed)
-## and the trace index it came back at.
+## once), the stream cell it joined, the other liquid's column it met and
+## the trace index it came back at.
 func _end(end: String, at: Vector2i, rejoin: int) -> void:
 	if not (result.ends as Array).has(end): (result.ends as Array).append(end)
 	if end==END_JOIN: result.joins[TerrainWater.cell_of(at)] = true
-	if end==END_MEET and at!=NONE:
-		var level := water.lake_level(at)
-		var held: Variant = water.columns.get(at)
-		if level==NO_WATER: level = (held as Vector4i).x if held!=null else water.height(at)
-		result.meets[at] = level
+	if end==END_MEET and at!=NONE: result.meets[at] = true
 	if rejoin>=0 and (_rejoin<0 or rejoin<_rejoin): _rejoin = rejoin
 
 ## Wets a column with water flowing over its ground toward the column

@@ -58,7 +58,10 @@ func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument=="--stats": stats = true
 		elif argument.begins_with("--only="): only = argument.trim_prefix("--only=").split(",")
-		elif argument.begins_with("--looks="): looks.merge(JSON.parse_string(FileAccess.get_file_as_string(argument.trim_prefix("--looks="))) as Dictionary)
+		elif argument.begins_with("--looks="):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(argument.trim_prefix("--looks=")))
+			if parsed is Dictionary: looks.merge(parsed)
+			else: push_error("No look variants in "+argument)
 		elif not argument.begins_with("--"): seeds = argument.split(",")
 	var app: Node = null
 	var directory := ProjectSettings.globalize_path("res://../artifacts/depths")

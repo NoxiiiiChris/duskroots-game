@@ -74,15 +74,19 @@ func spots(at: Vector3) -> Dictionary:
 func _courses(home: Vector2i, found: Dictionary) -> void:
 	if world.water==null or world.water.columns.is_empty(): return
 	var metres := TerrainPresenter.CELL_METRES
-	var seen := {}
+	# Cells the scan of the generated water found sound already.
+	var seen := {"stream":{},"lava":{}}
+	for kind: String in seen:
+		for spot: Vector3 in found[kind]: seen[kind][Vector2i(floori(spot.x/metres),floori(spot.z/metres))] = true
 	for column: Vector2i in world.water.columns:
 		var value: Vector4i = world.water.columns[column]
 		var lava := value.z&TerrainWater.FLAG_LAVA!=0
 		if value.z&TerrainWater.FLAG_POOL and not lava: continue
 		var cell := TerrainWater.cell_of(column)
-		if seen.has(cell) or maxi(absi(cell.x-home.x),absi(cell.y-home.y))>SCAN_CELLS: continue
-		seen[cell] = true
-		(found["lava" if lava else "stream"] as Array).append(Vector3((cell.x+0.5)*metres,float(value.x)*TerrainPresenter.STEP_METRES,(cell.y+0.5)*metres))
+		var kind := "lava" if lava else "stream"
+		if seen[kind].has(cell) or maxi(absi(cell.x-home.x),absi(cell.y-home.y))>SCAN_CELLS: continue
+		seen[kind][cell] = true
+		(found[kind] as Array).append(Vector3((cell.x+0.5)*metres,float(value.x)*TerrainPresenter.STEP_METRES,(cell.y+0.5)*metres))
 
 ## Whether a lake cell borders dry ground.
 static func _shore(cells: Dictionary, at: Vector2i) -> bool:

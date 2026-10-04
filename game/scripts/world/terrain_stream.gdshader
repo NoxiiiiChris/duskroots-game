@@ -17,6 +17,7 @@ uniform vec3 snow_color : source_color = vec3(0.941, 0.965, 0.992);
 uniform vec3 pale_color : source_color = vec3(0.780, 0.894, 0.953);
 uniform vec3 ice_color : source_color = vec3(0.620, 0.800, 0.910);
 uniform float ice_alpha = 0.8;
+uniform float snow_alpha = 0.95;
 // Frozen: pale ice within this distance (m) of the bank's foot.
 uniform float pale_metres = 0.35;
 // Metres the ripples are carried downstream per step; falling stripe speed
@@ -33,6 +34,8 @@ uniform float lane_pace = 1.0;
 // rest mid tone).
 uniform float sheet_glint = 0.36;
 uniform float sheet_shallow = 0.8;
+// Opacity of a falling sheet's streaks.
+uniform float sheet_alpha = 0.85;
 
 varying vec3 world_pos;
 varying vec2 flow;
@@ -61,7 +64,7 @@ void vertex() {
 
 void fragment() {
 	vec2 texel = floor(world_pos.xz * px_per_metre);
-	if (water_fill_hidden((texel + 0.5) / px_per_metre, texel)) discard;
+	if (water_fill_hidden(texel, px_per_metre)) discard;
 	float t = floor(TIME * step_fps);
 	vec2 dir = normalize(flow + vec2(1e-4));
 	vec3 color;
@@ -78,9 +81,9 @@ void fragment() {
 		float h = terrain_hash(vec2(u, v));
 		color = h < sheet_glint ? glint_color : (h < sheet_shallow ? shallow_color : mid_color);
 		bright = h < sheet_glint;
-		alpha = 0.85;
-		if (bank - height < lip_metres) { color = glint_color; alpha = 0.9; bright = true; }
-		if (height < foot_metres && bayer4(vec2(u, floor(world_pos.y * px_per_metre))) > height / foot_metres) { color = foam_color; alpha = 0.9; bright = true; }
+		alpha = sheet_alpha;
+		if (bank - height < lip_metres) { color = glint_color; alpha = foam_alpha; bright = true; }
+		if (height < foot_metres && bayer4(vec2(u, floor(world_pos.y * px_per_metre))) > height / foot_metres) { color = foam_color; alpha = foam_alpha; bright = true; }
 		if (frozen > 0.5) { color = terrain_hash(vec2(u, floor(world_pos.y * px_per_metre / 4.0))) < 0.3 ? snow_color : pale_color; alpha = ice_alpha; }
 	} else {
 		vec2 px = texel;
@@ -90,7 +93,7 @@ void fragment() {
 			// Ice: a snow-dusted rim, pale edges, clear blue ice further out
 			// with fixed frost streaks along the flow.
 			color = rim ? snow_color : (bank < pale_metres ? pale_color : ice_color);
-			alpha = rim ? 0.95 : ice_alpha;
+			alpha = rim ? snow_alpha : ice_alpha;
 			float streak = floor(dot(px, dir) / 6.0);
 			if (!rim && terrain_hash(vec2(streak, floor(dot(px, vec2(-dir.y, dir.x))))) < 0.05) color = snow_color;
 		} else {
@@ -98,7 +101,7 @@ void fragment() {
 			color = water_surface(px, at, dir * t * flow_metres, depth, t, alpha, bright);
 			water_shore(bank, false, color, alpha, bright);
 			// Fallen water foams on, thinning out downstream.
-			if (foam < 1.0 && bayer4(px) > foam) { color = foam_color; alpha = 0.9; bright = true; }
+			if (foam < 1.0 && bayer4(px) > foam) { color = foam_color; alpha = foam_alpha; bright = true; }
 		}
 	}
 	ALBEDO = color;

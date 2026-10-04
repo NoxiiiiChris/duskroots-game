@@ -441,17 +441,20 @@ func _hold(node: Node) -> void:
 
 ## Shoots the held fill animations at FILL_SHOTS, then lets them run out.
 func _fill_shots(name: String) -> void:
-	var held: Array[WaterFill] = []
+	var held := []
 	for fill: Variant in _fills:
 		if is_instance_valid(fill): held.append(fill)
 	_fills.clear()
 	if held.is_empty():
 		print("%s: no fill animation" % name)
 		return
+	# A later swap of its chunk ends a held animation (WaterFill.stop).
 	for index in range(FILL_SHOTS.size()):
-		for fill: WaterFill in held: fill.seek(FILL_SHOTS[index])
+		for fill: Variant in held:
+			if is_instance_valid(fill): (fill as WaterFill).seek(FILL_SHOTS[index])
 		await _shot("%s_fill%d" % [name,index+1],FILL_FRAMES)
-	for fill: WaterFill in held: fill.set_process(true)
+	for fill: Variant in held:
+		if is_instance_valid(fill): (fill as WaterFill).set_process(true)
 
 func _id() -> String:
 	serial += 1

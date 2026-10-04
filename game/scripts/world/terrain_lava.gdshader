@@ -83,7 +83,8 @@ uniform float lip_metres = 0.08;
 uniform float foot_metres = 0.18;
 uniform float spark_share = 0.25;
 uniform float sheet_glow = 2.0;
-// Meeting points with water (ground x, z; the first meet_count hold one):
+// Meeting points with water (ground x, z; the first meet_count hold one;
+// the array's size is TerrainPresenter.MAX_MEETS, keep them in step):
 // the crust reaches meet_metres from each, its edge ragged by value noise
 // (meet_ragged of the reach, scale 1/m) and dithered over the outer
 // meet_fade of it; cracks follow a fixed cellular pattern (cell size m,
@@ -159,7 +160,7 @@ float cooled(vec2 p) {
 
 void fragment() {
 	vec2 texel = floor(world_pos.xz * px_per_metre);
-	if (water_fill_hidden((texel + 0.5) / px_per_metre, texel)) discard;
+	if (water_fill_hidden(texel, px_per_metre)) discard;
 	float steps = floor(TIME * step_fps);
 	vec3 color;
 	float emit;
@@ -184,7 +185,7 @@ void fragment() {
 		if (edge && terrain_hash(vec2(u, v + 3.0)) < spark_share) { color = hot_color; emit = hot_emit; }
 		emit *= sheet_glow;
 	} else {
-		vec2 px = floor(world_pos.xz * px_per_metre);
+		vec2 px = texel;
 		vec2 p = (px + 0.5) / px_per_metre;
 		// Downstream along the flow; a still pool drifts along a slowly
 		// turning direction.

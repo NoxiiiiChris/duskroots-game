@@ -159,6 +159,7 @@ static func attach(body: StaticBody3D, origin: Vector2i, plan: Dictionary, runni
 ## away: called before the chunk's mesh is replaced, it keeps the old
 ## mesh's liquid surfaces on those columns until they have sunk.
 static func drain(body: StaticBody3D, origin: Vector2i, plan: Dictionary) -> void:
+	if plan.is_empty(): return
 	var mask := _mask(origin,plan)
 	if mask.is_empty(): return
 	var old := (body.get_node("GroundMesh") as MeshInstance3D).mesh
@@ -169,7 +170,7 @@ static func drain(body: StaticBody3D, origin: Vector2i, plan: Dictionary) -> voi
 	for index in range(old.get_surface_count()):
 		var material := old.surface_get_material(index) as ShaderMaterial
 		if material==null or not _fills(material.shader): continue
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,old.surface_get_arrays(index))
+		mesh.add_surface_from_arrays(old.surface_get_primitive_type(index),old.surface_get_arrays(index))
 		var copy := _copy(material,mask.texture,origin,0.0,true)
 		mesh.surface_set_material(mesh.get_surface_count()-1,copy)
 		fill._copies.append(copy)
@@ -241,7 +242,6 @@ func _process(delta: float) -> void:
 	queue_free()
 
 func _finish() -> void:
-	if _temporary!=null: _copies.clear()
 	if not is_instance_valid(_visual): return
 	for index: int in _surfaces:
 		if index<_visual.get_surface_override_material_count(): _visual.set_surface_override_material(index,null)

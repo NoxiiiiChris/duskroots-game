@@ -33,9 +33,10 @@ extends RefCounted
 ## alone; what one source's result depends on of another's is followed until
 ## nothing changes (_resolve): a trace comes back where another source joins
 ## its dried bed, a course crosses the other liquid's bed only where that
-## has dried, and lava ends on the columns another source's water holds. Water runs downhill, so these dependencies never circle and the
-## state is the same whatever the order of the edits, and the same after a
-## reload (solve_all).
+## has dried, and lava ends on the columns another source's water holds.
+## Water runs downhill, so these dependencies never circle and the state is
+## the same whatever the order of the edits, and the same after a reload
+## (solve_all).
 ## Main-thread owned (TerrainNaturalField); pure data, headless.
 
 ## A trace cell counts as touched when a changed column lies within this
@@ -81,10 +82,9 @@ var blockers := func() -> Array: return []
 ## stream included).
 var columns := {}
 var dry := {}
-## Where the two liquids meet: column -> the height (steps) of the other
-## liquid's surface on the column a course ended on (TerrainWaterCourse
-## END_MEET); the lava there cools to a crust and steam rises
-## (presentation).
+## Where the two liquids meet: the columns of the other liquid a course
+## ended on (TerrainWaterCourse END_MEET, column -> true); the lava there
+## cools to a crust and steam rises (presentation, at meet_level).
 var meets := {}
 ## What the last update changed (the fill animation, WaterFill): column ->
 ## its water before (Vector4i, null: none), cell -> whether it was dry
@@ -98,7 +98,7 @@ var lava_columns := 0
 var field: TerracedWorldGenerator.Field
 ## source key -> {columns, dry (its trace's cells), cells (the 2 m cells its
 ## course read), joins (stream cells its water joins), meets (columns of the
-## other liquid it ended on -> their surface), ends (the ways its courses
+## other liquid it ended on), ends (the ways its courses
 ## ended, each kind once), lava, and its definition: trace (the
 ## TerrainStreams record) or gate ({columns, level})}.
 var _sources := {}
@@ -247,7 +247,8 @@ static func _note(touched: Dictionary, solved: Dictionary) -> void:
 
 ## The window of the state around a chunk (chunk columns plus `margin`), a
 ## fresh dictionary for a worker: {columns: {column: Vector4i}, dry: {cell:
-## true}, meets: {column: surface}}; empty dictionaries without water there.
+## true}, meets: {column: meet_level}}; empty dictionaries without water
+## there.
 func window(chunk: Vector2i, margin: int) -> Dictionary:
 	var result := {"columns":{},"dry":{},"meets":{}}
 	if columns.is_empty() and dry.is_empty(): return result
@@ -256,7 +257,7 @@ func window(chunk: Vector2i, margin: int) -> Dictionary:
 	for column: Vector2i in columns:
 		if column.x>=low.x and column.y>=low.y and column.x<=high.x and column.y<=high.y: result.columns[column] = columns[column]
 	for column: Vector2i in meets:
-		if column.x>=low.x and column.y>=low.y and column.x<=high.x and column.y<=high.y: result.meets[column] = meets[column]
+		if column.x>=low.x and column.y>=low.y and column.x<=high.x and column.y<=high.y: result.meets[column] = meet_level(column)
 	var cell_low := cell_of(low)
 	var cell_high := cell_of(high)
 	for cell: Vector2i in dry:
@@ -290,8 +291,16 @@ func ends() -> Dictionary:
 	for key: String in _sources: result[key] = _sources[key].ends
 	return result
 
+## The surface (steps) of the liquid on a meeting column as it stands now:
+## a lake's level, the model's water, else the ground (a stream's bed).
+func meet_level(column: Vector2i) -> int:
+	var level := lake_level(column)
+	if level!=TerrainEdits.NO_WATER: return level
+	var held: Variant = columns.get(column)
+	return (held as Vector4i).x if held!=null else height(column)
+
 ## The columns that sources of both liquids hold (none in a solved state:
-## the lava ends on the water; tests).
+## the lava ends on the water). For tests only.
 func contested() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for column: Vector2i in _holders:
@@ -490,7 +499,7 @@ func _add(key: String, solved: Dictionary) -> void:
 	for cell: Vector2i in solved.joins: _mark(_join_marks,cell,key)
 	for column: Vector2i in solved.meets:
 		_mark(_meet_marks,column,key)
-		meets[column] = solved.meets[column]
+		meets[column] = true
 	if solved.has("trace"):
 		for cell: Vector2i in solved.trace.cells: _mark(_trace_cells,cell,key)
 	for column: Vector2i in solved.columns:

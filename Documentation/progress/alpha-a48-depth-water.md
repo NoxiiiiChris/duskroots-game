@@ -532,13 +532,54 @@ Verified: `test_water_model.gd` 76, `test_terrain_v6.gd` 45,
 `test_water_fit.gd` 23 checks, 0 failures; captures in `artifacts/depths`,
 `artifacts/streams`, `artifacts/water-edits` (seed 1 and 2).
 
+Review fixes (2026-10-04, fresh session on `claude/kind-meitner-c1d093`,
+which carries this branch plus the current `main`: groves, bare-biome
+plants, volcanic props, Gaiathyr phase 2; the merge had no conflicts):
+- The fill and drain plan waits in `WaterFillQueue` and goes with the
+  rebuild that is launched next for its chunk (before, the swap read it, so
+  a second edit during a rebuild in flight gave its plan to the wrong swap);
+  a reload clears it. `generated_world.gd` is at 581 lines with that.
+- `TerrainWater.meets` holds the meeting columns only; their surface is read
+  when a chunk's window is taken (`meet_level`), so no stored level goes
+  stale and the state no longer depends on which source was added last.
+- Meeting points are one per 2 m cell (`MeetSteam.points`): the lava's crust
+  takes the `MAX_MEETS` nearest to the chunk's middle (before: the first
+  eight of the window incl. its margin), steam is one emitter per cell, at
+  most `MAX_EMITTERS` per chunk, on the waterfall spray's particle helpers.
+- Shaders: `water_fill_lower` and `water_fill_hidden` shared by the three
+  liquid shaders, the surface's alphas and ripple mix are uniforms, a pool
+  decal no longer reads the depth texture; `lake_material` is
+  `ice_material`; `LiquidSounds` gives a cell one loop.
+- Left as they are: the third copy of the start-deadline wait
+  (`capture_start.gd` beside the Ancient stage and promo capture tools,
+  which belong to other sessions) and the shore field computed for every
+  chunk (only ice reads it).
+- Not judged yet (needs the screen): the fill animation at a chunk seam (the
+  plan is split by column ownership).
+
+Answers of the user to the open points (2026-10-04):
+- Water plants: a package of the props queue after A4.8 is in `main`.
+- Sounds: all three (a hiss where lava meets water, water running in, water
+  draining); row in `Documentation/audio/sfx-backlog.md`, prompts with the
+  phase's audio check.
+- Water a world dent lets in follows the terrain, onto a plot too where its
+  ground lies lower; no rule for the plot's edge.
+- Mobs slow to 85 % in stream water like the player; the splash in the
+  water model's water is added in A4.8 (through `Footfalls`).
+
 Open after this package:
-- Water plants (under and above water, every water but puddles; user
-  2026-10-04: later).
-- Sounds to ask for: a hiss where lava meets water, water running in.
-- Water a world dent lets in does not stop at a plot's edge any more (the
-  water model follows the terrain alone).
-- No splash when the player steps into the water model's water; mobs slow
-  to 85 % in stream water like the player.
-- `generated_world.gd` stands at 600 lines, `structure_authority.gd` at 622:
-  split with their next change.
+- The splash in the water model's water (above).
+- The oasis frequency (`TerrainPools.OASIS_CHANCE` 0.06) is not confirmed
+  by the user yet.
+- Owed once game starts are allowed: before and after captures of the
+  cascades, a mob check in every cover, the fill animation at a chunk seam.
+- `structure_authority.gd` stands at 622 lines: split with its next change.
+
+## Added requirement: mountain shapes (user 2026-10-04)
+
+Binding for the terrain generation: when the depth forms are built, the
+generation of the mountains is reworked too. Almost all mountains look
+alike today (a big block with rounded corners), which does not read as
+natural. The terrain is generated naturally random, with real, noticeable
+variance in shape, in every biome. It is part of the package "organic depth
+forms" (roadmap A4.8 part 2, `plan/world.md` row "Depth variation A4.8").

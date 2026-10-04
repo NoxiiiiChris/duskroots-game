@@ -22,10 +22,9 @@ const STEP_METRES := 0.25
 const CLIFF_METRES := 1.4
 const RAIL_METRES := 1.2
 const DEEP_BLOCK_METRES := 2.0
-const WATER_SURFACE_METRES := 0.02
 const POOL_SURFACE_METRES := 0.015
-## Meeting points of lava and water one chunk's lava cools round (the size
-## of terrain_lava.gdshader's meets array).
+## Meeting points of lava and water one chunk's lava cools round. Keep in
+## step with the size of terrain_lava.gdshader's meets array.
 const MAX_MEETS := 8
 ## Murky ponds (look "murky": the swamp) are the one water in swamp tones
 ## (terrain_water_surface.gdshaderinc uniforms); every other pond and
@@ -115,27 +114,32 @@ static func shader(kind: String) -> Shader:
 ## Per-chunk ice material: the shader reads this chunk's shore-distance
 ## corner field, so bands continue seamlessly across chunk seams (lake water
 ## reads its depth from the depth texture and needs none).
-static func lake_material(kind: String, depths: PackedFloat32Array, origin: Vector2) -> ShaderMaterial:
+static func ice_material(depths: PackedFloat32Array, origin: Vector2) -> ShaderMaterial:
 	var samples := int(round(sqrt(depths.size())))
 	var image := Image.create_from_data(samples,samples,false,Image.FORMAT_RF,depths.to_byte_array())
 	var result := ShaderMaterial.new()
-	result.shader = shader(kind)
+	result.shader = shader("ice")
 	result.set_shader_parameter("shore_field",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",origin)
 	return result
 
 ## Per-chunk lava material with the points where it meets water (`meets`,
-## column -> surface; the first MAX_MEETS in column order): the lava
-## round them is a cooled crust (terrain_lava.gdshader).
-static func lava_material(meets: Dictionary) -> ShaderMaterial:
+## column -> surface, in the chunk's window; MeetSteam.points, the
+## MAX_MEETS nearest to the chunk's middle `centre`, m): the lava round them
+## is a cooled crust (terrain_lava.gdshader).
+static func lava_material(meets: Dictionary, centre: Vector2) -> ShaderMaterial:
 	var result := pool_material(TerrainContourStream.LAVA_KEY).duplicate() as ShaderMaterial
-	var columns := meets.keys()
-	columns.sort()
-	var points := PackedVector2Array()
-	for column: Vector2i in columns.slice(0,MAX_MEETS): points.append((Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES)
+	var near: Array[Vector2] = []
+	for at: Vector3 in MeetSteam.points(meets): near.append(Vector2(at.x,at.z))
+	near.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+		var da := a.distance_squared_to(centre)
+		var db := b.distance_squared_to(centre)
+		return da<db or (da==db and a<b))
+	var points := PackedVector2Array(near.slice(0,MAX_MEETS))
+	var count := points.size()
 	points.resize(MAX_MEETS)
 	result.set_shader_parameter("meets",points)
-	result.set_shader_parameter("meet_count",mini(columns.size(),MAX_MEETS))
+	result.set_shader_parameter("meet_count",count)
 	return result
 
 ## Per-chunk blended top material: shared biome textures plus this chunk's
@@ -426,9 +430,9 @@ static func attach_sides(body: StaticBody3D) -> void:
 ## whose old water drains away (WaterFill.drained).
 static func swap(body: StaticBody3D, data: Dictionary, edits: Dictionary = {}, changed_cells: Array = [], flows: Dictionary = {}, fill: Dictionary = {}, drain: Dictionary = {}) -> void:
 	var running := WaterFill.stop(body)
-	WaterFill.drain(body,_origin(str(body.get_meta("chunk_key")))*TerrainWater.CELL_COLUMNS,drain)
-	var cells: Dictionary = body.get_meta("cells")
 	var origin := _origin(str(body.get_meta("chunk_key")))
+	WaterFill.drain(body,origin*TerrainWater.CELL_COLUMNS,drain)
+	var cells: Dictionary = body.get_meta("cells")
 	var meets: Dictionary = flows.get("meets",{})
 	var mesh := array_mesh(data,cells,body.get_meta("depths"),origin.x,origin.y,meets)
 	body.set_meta("mesh_data",data)
@@ -512,11 +516,11 @@ static func array_mesh(data: Dictionary, cells: Dictionary, depths: PackedFloat3
 		if key=="top:blend":
 			mesh.surface_set_material(index,blend_material(cells,cx,cy))
 		elif key==TerrainContourStream.LAVA_KEY and not meets.is_empty():
-			mesh.surface_set_material(index,lava_material(meets))
+			mesh.surface_set_material(index,lava_material(meets,Vector2(cx,cy)*CELL_METRES+Vector2.ONE*ChunkRuntimeCoordinator.CHUNK_METRES*0.5))
 		elif key in [TerrainContourStream.KEY,TerrainContourStream.LAVA_KEY,"water"]:
 			mesh.surface_set_material(index,pool_material(key))
 		elif key=="ice":
-			mesh.surface_set_material(index,lake_material(key,depths,Vector2(cx,cy)*CELL_METRES))
+			mesh.surface_set_material(index,ice_material(depths,Vector2(cx,cy)*CELL_METRES))
 		else:
 			mesh.surface_set_material(index,material(key))
 	return mesh
@@ -546,5 +550,5 @@ static func _pool(pool: Dictionary, index: int) -> MeshInstance3D:
 	instance.set_instance_shader_parameter("pool_center",Vector2(float(pool.x),float(pool.z)))
 	instance.set_instance_shader_parameter("pool_radius",float(pool.radius))
 	instance.set_instance_shader_parameter("pool_phase",pool.phase)
-	instance.set_instance_shader_parameter("pool_slope",POOL_SLOPES[str(pool.kind)])
+	if look!="frozen": instance.set_instance_shader_parameter("pool_slope",POOL_SLOPES[str(pool.kind)])
 	return instance

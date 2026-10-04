@@ -173,7 +173,7 @@ classic pixel art:
   nearest filter), only if R1 + R2 are not enough and only after measuring.
   The user decides once R1 + R2 run in the game ("depends", 2026-09-29).
 - **R4 Wet reflections.** Puddles and wet ground mirror lamps, rift glow and
-  lightning as short stepped streaks (extends `terrain_puddle.gdshader`);
+  lightning as short stepped streaks (extends the one water surface, `terrain_water_surface.gdshaderinc`);
   ice mirrors dimmer and dithered.
 - **R5 Glints.** Crystals, ice, wet stone and the rift core catch the sun or
   moon with a stepped pixel glint that moves with the light.

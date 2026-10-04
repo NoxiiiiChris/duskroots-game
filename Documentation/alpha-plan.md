@@ -93,12 +93,12 @@ See: [Terrain v6 decisions (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2
 
 Water that reacts to editing, depth forms, visibility, the caves (the former A4.6, moved here by the user because they fit best) and a final check. A spike with captures per form and cave mockups come before the build.
 
-Session: `Build phase A4.8 Depth and water`; Branch: `claude/jovial-lamarr-218ce6`.
+Session: `Finish A4.8 water look, then depth forms and caves`; Branch: `claude/kind-meitner-c1d093 (continues claude/jovial-lamarr-218ce6)`.
 
 Parts:
 
 - 1 Water model: digging diverts streams (the old bed dries), dug pits fill from a stream or fall up to the rim and the water flows on, channels dug from a lake carry water downhill, no damming (a filled bed sends the water the next way around); a deterministic settled state per edit (server-authoritative) plus a 1-2 s fill animation; unlimited sources, lakes stay full; reach like the generator's streams; always recomputed from the current terrain.
-- 2 Depth forms: gorges and passages, craters, sinkholes, mountain lakes with and without an outflow, stepped lake beds visible through the water; depth up to 16 m, the dig limit to -16 m; about one form per 150-250 m; volcano craters stay reserved for A4.9.
+- 2 Depth forms: gorges and passages, craters, sinkholes, mountain lakes with and without an outflow, stepped lake beds visible through the water; depth up to 16 m, the dig limit to -16 m; about one form per 150-250 m; volcano craters stay reserved for A4.9. With the depth forms the mountains are reworked (user 2026-10-04, binding): a mountain is no longer a big block with rounded corners; mountains and massifs get naturally random, clearly varied shapes in every biome.
 - 3 Visibility: deeper gorges get wider (about 0.7 m per metre of depth) and the camera cuts away the near wall when the player is inside.
 - 4 Caves (the former A4.6): stepped caves as a second height layer under the surface, floors and ceilings in 0.25 m steps, rock walls like the cliffs, several storeys, sideways digging column by column (0.5 m); an own cave view (a short fade, the surface disappears while the player is below); multi-storey down to about -48 m (shallow caves in every biome, deep systems of 2-4 storeys under the mountains, ramps and shafts; entrances in sinkholes, cliff and gorge walls; the dig limit in caves goes with it); darkness and light (flashlight, lamps, glowing crystals and fungi, daylight only at entrances), underground water on the same model, finds and material (crystals, ore veins, splinters), cave creatures (Kiesel-Molch and others). Built multiplayer-ready; A5 replicates it.
 - 5 Final check: every mob in every ground cover (snow and sand layers, grass, reeds, gravel) renders and acts like the player; no ramps or stacked rock forms remain.
@@ -117,6 +117,8 @@ Decisions:
 - Fall damage (user 2026-10-01): none below 4 m, rising evenly from 4 m, lethal from about 12 m. Landing in water (lake, filled pit; not lava) takes no damage, a deep snow layer halves it, ground cover does not soften a fall.
 - Mobs at cliffs (user 2026-10-01): a mob never walks or jumps off a cliff by itself, but a shove can knock it over the edge; it then takes fall damage like the player.
 - Stream water (user 2026-10-01): flowing stream water slows to 85 % everywhere. Shallow streams (ankle-deep) keep the plain walk, run and idle clips with splashes and rings; stream cells at lake level (lake depth) keep the wade clip and now slow to 85 % as well (they were unslowed before).
+- Mountain shapes (user 2026-10-04, binding for the terrain generation): when the depth forms are built, the generation of the mountains is reworked too; today almost all look alike (a big block with rounded corners), which does not read as natural. The terrain is generated naturally random with real, noticeable variance, in every biome.
+- Water look answers (user 2026-10-04): water plants are a props-queue package after A4.8; water a world dent lets in follows the terrain onto a plot (no rule for the plot's edge); mobs slow to 85 % in stream water like the player; three new water sounds.
 
 Exit criteria:
 
@@ -134,7 +136,7 @@ Open questions (ask the user):
 
 - Asked with the cave mockups: cave view details, sideways digging and building (tool targeting), which finds and materials, which creatures, light values.
 - For the cliff-drop part: dug walls keep an old quirk in their collision (a steep dug staircase is a railed cliff or a climbable step depending on its direction); that part decides it with the user.
-- Water plants (under and above water, every water but puddles; user 2026-10-04: later). Sounds to ask for: a hiss where lava meets water, water running in. Whether a plot's edge should hold water a world dent lets in.
+- Water look leftovers: the splash in the water model's water (user 2026-10-04: add it, mobs stay slowed to 85 % in streams); the three water sounds (hiss where lava meets water, running in, draining) wait in the sound backlog for their prompts; the oasis frequency is not confirmed yet.
 
 See: [World decisions: water when editing, depth (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47); [A4.8 log (on its branch until merged)](progress/alpha-a48-depth-water.md).
 

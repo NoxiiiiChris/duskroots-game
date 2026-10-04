@@ -39,8 +39,10 @@ const GRAVITY := 6.0
 const PX_PER_METRE := 24.0
 const TEXELS := 2.0
 const SCALE_SPREAD := Vector2(1.0,1.5)
-## Droplet tones (terrain_stream.gdshader foam, glint, shallow).
+## Droplet tones (terrain_stream.gdshader foam, glint, shallow) and the
+## shares of the droplets from which each is picked.
 const TONES := [Color(0.886,0.949,0.918),Color(0.847,0.957,0.933),Color(0.459,0.769,0.745)]
+const TONE_STEPS := [0.0,0.5,0.8]
 ## At full night the droplets take NIGHT_TINT and shimmer with SHIMMER of
 ## their tone.
 const NIGHT_TINT := Color(0.32,0.38,0.55)
@@ -135,16 +137,20 @@ static func _create(foot: Dictionary) -> WaterfallSpray:
 ## night tint never dims it).
 static func _quad(lava: bool) -> QuadMesh:
 	if lava:
-		if _ember_mesh==null: _ember_mesh = _particle()
+		if _ember_mesh==null: _ember_mesh = particle(TEXELS,false)
 		return _ember_mesh
-	if _mesh==null: _mesh = _particle()
+	if _mesh==null: _mesh = particle(TEXELS,false)
 	return _mesh
 
-static func _particle() -> QuadMesh:
+## A pixel particle's billboard quad of `texels` texels with its own
+## material: unshaded and opaque (droplets, embers), or as `vapour` lit like
+## the ground and see-through (MeetSteam).
+static func particle(texels: float, vapour: bool) -> QuadMesh:
 	var mesh := QuadMesh.new()
-	mesh.size = Vector2.ONE*TEXELS/PX_PER_METRE
+	mesh.size = Vector2.ONE*texels/PX_PER_METRE
 	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if vapour: material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	else: material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
@@ -154,16 +160,17 @@ static func _particle() -> QuadMesh:
 
 ## Droplet tones, picked at random per droplet.
 static func _tones() -> Gradient:
-	if _ramp==null: _ramp = _ramp_of(TONES)
+	if _ramp==null: _ramp = stepped_ramp(TONES,TONE_STEPS)
 	return _ramp
 
 static func _ember_tones() -> Gradient:
-	if _ember_ramp==null: _ember_ramp = _ramp_of(EMBER_TONES)
+	if _ember_ramp==null: _ember_ramp = stepped_ramp(EMBER_TONES,TONE_STEPS)
 	return _ember_ramp
 
-static func _ramp_of(tones: Array) -> Gradient:
+## A gradient that steps through `tones` at `offsets` without blending.
+static func stepped_ramp(tones: Array, offsets: Array) -> Gradient:
 	var ramp := Gradient.new()
 	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	ramp.offsets = PackedFloat32Array([0.0,0.5,0.8])
+	ramp.offsets = PackedFloat32Array(offsets)
 	ramp.colors = PackedColorArray(tones)
 	return ramp

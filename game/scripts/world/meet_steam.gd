@@ -2,14 +2,17 @@ class_name MeetSteam
 extends CPUParticles3D
 ## Steam where lava meets water (A4.8, user 2026-10-03: crust and steam
 ## where the liquids meet): pixel puffs that rise from the meeting point
-## (TerrainWater.meets), swell and thin out in steps. One emitter per
-## meeting column of a chunk, a child of its chunk body, so it goes with the
-## chunk; WindParticles switches emitting on near the view focus. The puffs
-## are lit like the ground (grey at night); the lava's crust there is drawn
-## by terrain_lava.gdshader.
+## (TerrainWater.meets), swell and thin out in steps. One emitter per 2 m
+## cell with meeting columns in a chunk (`points`), a child of its chunk
+## body, so it goes with the chunk; WindParticles switches emitting on near
+## the view focus. The puffs are lit like the ground (grey at night); the
+## lava's crust there is drawn by terrain_lava.gdshader. Particle quad and
+## scale are the waterfall spray's (WaterfallSpray).
 
 const GROUP := "meet_steam"
-const ACTIVE_METRES := 26.0
+const ACTIVE_METRES := WaterfallSpray.ACTIVE_METRES
+## Emitters one chunk carries at most (the first in cell order).
+const MAX_EMITTERS := 12
 ## Puffs alive at once, their lifetime (s), rise speed (m/s), spread
 ## (degrees), drift (m/s² up: they rise faster as they warm the air) and the
 ## emitter's radius and lift above the surface (m).
@@ -20,8 +23,7 @@ const SPREAD := 25.0
 const BUOYANCY := 0.25
 const RADIUS := 0.45
 const LIFT := 0.05
-## One puff: texels at 24 px per metre, swelling to GROWTH times its size.
-const PX_PER_METRE := 24.0
+## One puff: texels, swelling to GROWTH times its size.
 const TEXELS := 4.0
 const GROWTH := 2.5
 ## Tones over a puff's life (white steam turning grey and thin), in steps.
@@ -32,17 +34,33 @@ static var _mesh: QuadMesh
 static var _tones: Gradient
 static var _growth: Curve
 
-## One emitter per meeting column of `meets` (column -> surface height in
-## steps) inside the chunk whose first column is `origin`.
+## The meeting points of `meets` (column -> surface height in steps), one
+## per 2 m cell in cell order: the middle of the cell's meeting columns at
+## their highest surface (m).
+static func points(meets: Dictionary) -> Array[Vector3]:
+	var cells := {}
+	for column: Vector2i in meets:
+		var cell := TerrainWater.cell_of(column)
+		var sum: Vector4 = cells.get(cell,Vector4(0.0,-INF,0.0,0.0))
+		cells[cell] = Vector4(sum.x+float(column.x)+0.5,maxf(sum.y,float(meets[column])),sum.z+float(column.y)+0.5,sum.w+1.0)
+	var keys := cells.keys()
+	keys.sort()
+	var result: Array[Vector3] = []
+	for cell: Vector2i in keys:
+		var sum: Vector4 = cells[cell]
+		result.append(Vector3(sum.x/sum.w*TerrainEdits.COLUMN_METRES,sum.y*TerrainEdits.STEP_METRES,sum.z/sum.w*TerrainEdits.COLUMN_METRES))
+	return result
+
+## One emitter per meeting point of `meets` (points) inside the chunk whose
+## first column is `origin`, MAX_EMITTERS at most.
 static func create_all(meets: Dictionary, origin: Vector2i) -> Array[MeetSteam]:
 	var result: Array[MeetSteam] = []
-	var columns := meets.keys()
-	columns.sort()
-	for column: Vector2i in columns:
-		var local := column-origin
-		if local.x<0 or local.y<0 or local.x>=TerrainEdits.CHUNK_COLUMNS or local.y>=TerrainEdits.CHUNK_COLUMNS: continue
-		var at := Vector3((float(column.x)+0.5)*TerrainEdits.COLUMN_METRES,float(meets[column])*TerrainEdits.STEP_METRES+LIFT,(float(column.y)+0.5)*TerrainEdits.COLUMN_METRES)
-		result.append(_create(at))
+	var low := Vector2(origin)*TerrainEdits.COLUMN_METRES
+	var high := low+Vector2.ONE*ChunkRuntimeCoordinator.CHUNK_METRES
+	for at: Vector3 in points(meets):
+		if at.x<low.x or at.z<low.y or at.x>=high.x or at.z>=high.y: continue
+		if result.size()>=MAX_EMITTERS: break
+		result.append(_create(at+Vector3.UP*LIFT))
 	return result
 
 static func _create(at: Vector3) -> MeetSteam:
@@ -69,24 +87,11 @@ static func _create(at: Vector3) -> MeetSteam:
 	return emitter
 
 static func _quad() -> QuadMesh:
-	if _mesh!=null: return _mesh
-	_mesh = QuadMesh.new()
-	_mesh.size = Vector2.ONE*TEXELS/PX_PER_METRE
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_mesh.material = material
+	if _mesh==null: _mesh = WaterfallSpray.particle(TEXELS,true)
 	return _mesh
 
 static func _ramp() -> Gradient:
-	if _tones!=null: return _tones
-	_tones = Gradient.new()
-	_tones.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	_tones.offsets = PackedFloat32Array(TONE_STEPS)
-	_tones.colors = PackedColorArray(TONES)
+	if _tones==null: _tones = WaterfallSpray.stepped_ramp(TONES,TONE_STEPS)
 	return _tones
 
 static func _curve() -> Curve:

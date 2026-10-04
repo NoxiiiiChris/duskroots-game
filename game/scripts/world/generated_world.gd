@@ -77,10 +77,8 @@ var _edit_started := {}
 ## Chunks whose rebuilt mesh waits in the job queue: their next rebuild must
 ## start from the swapped-in pieces, so it waits too.
 var _swapping := {}
-## chunk key -> the fresh columns its next swap fills in (WaterFill.plan)
-## and the columns whose water drains away then (WaterFill.drained).
-var _fills := {}
-var _drains := {}
+## The water the edits moved, waiting for the rebuilds that show it.
+var _water_moves := WaterFillQueue.new()
 func _ready() -> void:
 	configure_substrate(ChunkRuntimeCoordinator.STREAMING)
 	super._ready()
@@ -265,8 +263,7 @@ func _detach(key: String) -> void:
 	_swapping.erase(key)
 	_edit_started.erase(key)
 	_dirty.erase(key)
-	_fills.erase(key)
-	_drains.erase(key)
+	_water_moves.forget(key)
 	prop_field.detach(key)
 	cover.forget(key)
 	if not terrain.has(key): return
@@ -378,24 +375,7 @@ func _schedule(changed: Array, flowed: Array = []) -> void:
 		if not _edit_started.has(key): _edit_started[key] = now
 	for column: Vector2i in changed:
 		_edited_cells[Vector2i(floori(column.x/4.0),floori(column.y/4.0))] = true
-	_plan_fill()
-
-## Hands the water the last change brought and took (WaterFill.plan,
-## drained) to the resident chunks that show it with their next swap; the
-## change counts once.
-func _plan_fill() -> void:
-	if water==null: return
-	_hand(_fills,WaterFill.plan(water))
-	_hand(_drains,WaterFill.drained(water))
-	water.before.clear()
-	water.dry_before.clear()
-
-func _hand(into: Dictionary, plan: Dictionary) -> void:
-	for column: Vector2i in plan:
-		var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(floori(float(column.x)/TerrainEdits.CHUNK_COLUMNS),floori(float(column.y)/TerrainEdits.CHUNK_COLUMNS)))
-		if not terrain.has(key): continue
-		if not into.has(key): into[key] = {}
-		into[key][column] = plan[column]
+	if water!=null: _water_moves.note(water,terrain)
 
 func _mark_dirty(key: String, cells: Dictionary) -> void:
 	if not _dirty.has(key): _dirty[key] = {}
@@ -421,17 +401,20 @@ func _launch_rebuilds() -> void:
 		var only: Array = _dirty[key].keys()
 		var ring: Dictionary = (body.get_meta("mesh_data") as Dictionary).get("ring",{})
 		_dirty.erase(key)
+		# The water this rebuild's window shows fresh goes with it: a later
+		# edit's water waits for the rebuild launched after it.
+		var moved := _water_moves.take(key)
 		if previous.is_empty() or ring.is_empty():
 			# Without cached pieces or ring the whole chunk is rebuilt at once.
 			var out := {}
 			var task := WorkerThreadPool.add_task(ChunkRuntimeCoordinator.rebuild.bind(runtime.generator,coord,window,flows,[],previous,out))
-			_rebuilds[key] = {"task":task,"group":false,"out":out,"body":body,"window":window,"flows":flows,"only":[],"started":Time.get_ticks_usec()}
+			_rebuilds[key] = {"task":task,"group":false,"out":out,"body":body,"window":window,"flows":flows,"moved":moved,"only":[],"started":Time.get_ticks_usec()}
 			continue
 		# One worker job per dirty cell, spread over every core.
 		var into := []
 		for i in range(only.size()): into.append({})
 		var group := WorkerThreadPool.add_group_task(ChunkRuntimeCoordinator.rebuild_cell.bind(ring,coord,runtime.generator.edge_seed(),window,flows,only,into),only.size())
-		_rebuilds[key] = {"task":group,"group":true,"into":into,"previous":previous,"ring":ring,"body":body,"window":window,"flows":flows,"only":only,"started":Time.get_ticks_usec()}
+		_rebuilds[key] = {"task":group,"group":true,"into":into,"previous":previous,"ring":ring,"body":body,"window":window,"flows":flows,"moved":moved,"only":only,"started":Time.get_ticks_usec()}
 
 func _collect_rebuilds() -> void:
 	for key: String in _rebuilds.keys():
@@ -457,9 +440,7 @@ func _collect_rebuilds() -> void:
 		_swapping[key] = true
 		queue_job("swap",key,func() -> void:
 			_swapping.erase(key)
-			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only,job.flows,_fills.get(key,{}),_drains.get(key,{}))
-			_fills.erase(key)
-			_drains.erase(key)
+			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only,job.flows,job.moved.fill,job.moved.drain)
 			body.set_meta("edits",job.window)
 			body.set_meta("flows",job.flows)
 			prop_field.hide_cover(body)
@@ -527,6 +508,9 @@ func reload_edits() -> Dictionary:
 	if structure_view!=null: structure_view.rebuild_all()
 	_index_edited_cells()
 	water.solve_all()
+	# A load animates nothing, in a rebuild already under way either.
+	_water_moves.clear()
+	for job: Dictionary in _rebuilds.values(): job.moved = {"fill":{},"drain":{}}
 	for key: String in terrain:
 		_mark_dirty(key,_all_cells(ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)))
 	return {"ok":true,"message":""}
@@ -572,8 +556,7 @@ func fail(reason: String) -> void:
 	_dirty.clear()
 	_swapping.clear()
 	_edit_started.clear()
-	_fills.clear()
-	_drains.clear()
+	_water_moves.clear()
 	_jobs.clear()
 	if cover!=null: cover.clear_queue()
 	for body: StaticBody3D in terrain.values():

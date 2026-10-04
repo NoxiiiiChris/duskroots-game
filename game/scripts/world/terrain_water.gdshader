@@ -32,13 +32,15 @@ void vertex() {
 void fragment() {
 	vec2 px = floor(world_pos.xz * px_per_metre);
 	vec2 at = (px + 0.5) / px_per_metre;
-	if (water_fill_hidden(at, px)) discard;
-	float depth = water_depth(texture(depth_texture, SCREEN_UV).r, SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, world_pos.y);
+	if (water_fill_hidden(px, px_per_metre)) discard;
+	float depth;
 	float shore = shore_distance;
 	if (pool_radius > 0.0) {
 		shore = pool_inside(at);
 		if (shore < 0.0) discard;
 		depth = shore * pool_slope;
+	} else {
+		depth = water_depth(texture(depth_texture, SCREEN_UV).r, SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, world_pos.y);
 	}
 	float alpha;
 	bool bright;

@@ -23,6 +23,9 @@ uniform vec3 glint_color : source_color = vec3(0.847, 0.957, 0.933);
 uniform float shallow_alpha = 0.45;
 uniform float mid_alpha = 0.68;
 uniform float deep_alpha = 0.88;
+uniform float glint_alpha = 0.95;
+uniform float foam_alpha = 0.9;
+uniform float rim_alpha = 0.6;
 // Water depth (m) where the mid and the deep tone begin, and the width (m)
 // of each dithered transition.
 uniform float mid_depth = 0.4;
@@ -38,6 +41,10 @@ uniform float rim_depth = 0.13;
 // the tone toward glint_color, and darker).
 uniform vec4 ripple_metres = vec4(1.6, 0.5, 0.9, 0.3);
 uniform vec2 ripple_drift = vec2(0.04, 0.03);
+// The first layer's share of the ripples' height; the direction the second
+// layer drifts against (along, across the rows).
+uniform float ripple_mix = 0.6;
+uniform vec2 ripple_cross = vec2(0.4, -1.0);
 uniform float ripple_cut = 0.3;
 uniform float glint_cut = 0.85;
 uniform float ripple_light = 0.25;
@@ -61,8 +68,8 @@ float water_dithered(float value, float start, float width, float threshold) {
 // The ripples' height (0..1) at a ground point at stepped time `t`.
 float water_ripple(vec2 p, float t) {
 	vec2 q = vec2(dot(p, WATER_ROWS), dot(p, WATER_ACROSS));
-	return 0.6 * terrain_value_noise((q + vec2(t * ripple_drift.x, 0.0)) / ripple_metres.xy)
-		+ 0.4 * terrain_value_noise((q - vec2(0.4, -1.0) * t * ripple_drift.y) / ripple_metres.zw);
+	return ripple_mix * terrain_value_noise((q + vec2(t * ripple_drift.x, 0.0)) / ripple_metres.xy)
+		+ (1.0 - ripple_mix) * terrain_value_noise((q - ripple_cross * t * ripple_drift.y) / ripple_metres.zw);
 }
 
 // The depth (m) of water whose surface lies at height `surface` over the
@@ -90,7 +97,7 @@ vec3 water_surface(vec2 px, vec2 at, vec2 carried, float depth, float t, out flo
 	vec2 sun = normalize(vec2(dot(sun_direction.xz, WATER_ROWS), dot(sun_direction.xz, WATER_ACROSS)) + vec2(1e-4));
 	float facing = -dot(slope, sun);
 	bright = false;
-	if (facing > glint_cut) { color = glint_color; alpha = 0.95; bright = true; }
+	if (facing > glint_cut) { color = glint_color; alpha = glint_alpha; bright = true; }
 	else if (facing > ripple_cut) { color = mix(color, glint_color, ripple_light); alpha = mix(alpha, 1.0, ripple_light); }
 	else if (facing < -ripple_cut) color *= 1.0 - ripple_shade;
 	return color;
@@ -98,6 +105,6 @@ vec3 water_surface(vec2 px, vec2 at, vec2 carried, float depth, float t, out flo
 
 // The shoreline `d` m from the bank: the foam line, the dark rim inside it.
 void water_shore(float d, bool foams, inout vec3 color, inout float alpha, inout bool bright) {
-	if (foams && d < foam_depth) { color = foam_color; alpha = 0.9; bright = true; }
-	else if (d < rim_depth) { color = rim_color; alpha = 0.6; bright = false; }
+	if (foams && d < foam_depth) { color = foam_color; alpha = foam_alpha; bright = true; }
+	else if (d < rim_depth) { color = rim_color; alpha = rim_alpha; bright = false; }
 }

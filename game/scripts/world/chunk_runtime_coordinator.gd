@@ -96,7 +96,7 @@ func update(new_center: ChunkCoord) -> Array[String]:
 ## flood water, water: TerrainWater.window}.
 func windows(coord: ChunkCoord) -> Dictionary:
 	var at := Vector2i(coord.x,coord.y)
-	var flows := water.window(at,EDIT_MARGIN) if water!=null else {"columns":{},"dry":{}}
+	var flows := water.window(at,EDIT_MARGIN) if water!=null else {"columns":{},"dry":{},"meets":{}}
 	var window := edits.window(at,EDIT_MARGIN) if edits!=null else {}
 	return {"edits":TerrainWater.merge_pools(window,flows),"water":flows}
 

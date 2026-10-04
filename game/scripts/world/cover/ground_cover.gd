@@ -476,7 +476,8 @@ static func _cell_at(cells: Array, origin: Vector2, size: float, x: float, z: fl
 ## The columns of set `texture_set` round a quadrant (the layer's padded
 ## grid, GroundCoverLayer.REACH) that carry its layer: covered ground, not
 ## edited, not under the water model's water (a course, a filled pit) and
-## not in a pond (an oasis in the sand, a frozen pond in the snow, A4.8):
+## not in a pond or puddle (an oasis in the sand, a frozen pond in the snow,
+## A4.8):
 ## the layer tapers to them. One lookup per column instead of per layer
 ## vertex.
 static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: Vector2, size: float) -> Dictionary:

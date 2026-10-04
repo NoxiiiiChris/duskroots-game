@@ -235,8 +235,8 @@ implementation and numbers in
   rift-core plot, the player's own included (`StructureAuthority.terrain_locked`);
   props and structures stay protected. Water a dent lets in follows the
   water model of A4.8 (`TerrainWater`: it runs where the ground leads it,
-  onto a plot too where the plot's own ground lies lower; whether a plot's
-  edge should hold it is an open point of the A4.8 log).
+  onto a plot too where the plot's own ground lies lower; user 2026-10-04:
+  the water follows the terrain, a plot's edge does not hold it).
   `TerrainEditAuthority.WORLD_ACTOR`
   ("world"): `TerrainEditAuthority.submit` refuses the actor name "world"
   (reason `unknown_actor`); only host code edits as the world, through
