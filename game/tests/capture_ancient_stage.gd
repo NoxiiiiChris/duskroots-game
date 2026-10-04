@@ -103,6 +103,7 @@ func run() -> void:
 	root.add_child(app)
 	await process_frame
 	app.developer_stage = AncientStage.ID
+	app.developer_ancient = ancient_id
 	app.open_world(null)
 	var waiting := Time.get_ticks_msec()
 	while not app.world_ready and Time.get_ticks_msec()-waiting<START_WAIT_MSEC:

@@ -79,6 +79,9 @@ var developer_spawn_biome := ""
 ## Test stage of the unsaved developer world (AncientStage, promo/dev only):
 ## `--stage=ancient` at launch, or a script sets it before open_world(null).
 var developer_stage := ""
+## The Ancient that stage is laid out for (`--ancient=<id>`, or a script sets
+## it before open_world(null); empty: AncientStage's default).
+var developer_ancient := ""
 var ancient_stage: AncientStage
 var world_menu: WorldMenu
 var backdrop: SpaceBackdrop
@@ -178,6 +181,7 @@ func _ready() -> void:
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
 		if argument.begins_with("--stage="): developer_stage = argument.trim_prefix("--stage=")
+		if argument.begins_with("--ancient="): developer_ancient = argument.trim_prefix("--ancient=")
 	show_menu()
 	music.play_title()
 	if "--play" in OS.get_cmdline_user_args():

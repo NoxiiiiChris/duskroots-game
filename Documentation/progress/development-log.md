@@ -1,9 +1,9 @@
 # Development log
 
-## 2026-10-04 — Gaiathyr phase 2: game integration and sounds (branch, not merged)
+## 2026-10-04 — Gaiathyr phase 2: game integration and sounds (merged into main)
 
 Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
-`dc2f32fe8` sounds); the merge into main waits for the user.
+`dc2f32fe8` sounds); merged into main on 2026-10-04 with the user's OK.
 
 - Runtime export `creature_export.py gaiathyr --version v1 --layers` into
   `game/assets/runtime/ancients/gaiathyr/v1/` (schema 3): 968 strips for the 39 clips, body 384 px, FX canvas 768 px, five ground sets, `feet_m` for
@@ -30,8 +30,13 @@ Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
   Gaiathyr 5.80 m (target 6), Sylvaroth 6.58 m as before; stage captures (sheets,
   strides, contact, blows). `tools/check.py` not run. Sonnet code review: no bugs,
   two small fixes applied.
-- Open: the merge; phase 3 (state table, canon row, handover of Nerevyth) in its
-  own session; the stage's glade is narrow for his body; `ancient_actor.gd` is at
+- Stage glade (user decision 2026-10-04): the test stage's prop-free glade depends
+  on the Ancient (`AncientStage.CLEARINGS_M`: Gaiathyr 11 m, every other Ancient
+  `CLEARING_M` 6.5 m; `App.developer_ancient` names it, `--ancient=<id>` or a
+  script before `open_world(null)`); checked headless: he walks 9 m east without
+  a stop.
+- Open: phase 3 (state table, canon row, handover of Nerevyth) in its
+  own session; `ancient_actor.gd` is at
   590 lines (split with the next addition); the export weighs 127 MB in git.
 
 ## 2026-10-03 — Gaiathyr phase 1 approved and merged

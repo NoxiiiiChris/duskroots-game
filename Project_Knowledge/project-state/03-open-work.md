@@ -107,10 +107,9 @@ what is open right now.
   (accessibility).
 - Gaiathyr (the second Ancient; phase 1 approved by the user 2026-10-03 and in
   main; phase 2, the game integration and the 24 sounds, built 2026-10-04 on
-  branch `claude/peaceful-shaw-dea9e4`, not merged): the merge waits for the
-  user; then phase 3 in its own session (state table, canon row, handover of
-  Nerevyth). Open points: the stage's 6.5 m glade is narrow for his 2 m body
-  radius and his 10 m column line; `ancient_actor.gd` is at 590 lines (split
+  branch `claude/peaceful-shaw-dea9e4`, merged into main 2026-10-04): next
+  phase 3 in its own session (state table, canon row, handover of
+  Nerevyth). Open points: `ancient_actor.gd` is at 590 lines (split
   with the next addition); the export weighs 127 MB in git; heavy-step variants
   per surface come later with the audio package
   ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03)).

@@ -138,7 +138,7 @@ State: **Sylvaroth complete** (2026-10-02; open: idle, emerge and the attacks
 move to the 100 ms beat with his fight design, §14.5). **Gaiathyr phase 1
 (Blender master, clips, FX layer, pixel look, review page) is approved by the
 user (2026-10-03) and in main; **phase 2 (game integration and sounds) is
-built (2026-10-04) on branch `claude/peaceful-shaw-dea9e4`, not merged yet**
+built (2026-10-04) on branch `claude/peaceful-shaw-dea9e4` and merged into main (2026-10-04)**
 (§14.7); phase 3 (state table, canon row, handover of Nerevyth) follows in its
 own session. The
 others are queued; known source notes: Nerevyth's back is too flat and its
@@ -168,7 +168,7 @@ Built (phase 1, 2026-10-02) and approved by the user (2026-10-03: the clips,
 the look, the start and stop lengths and the chest core above); in main.
 Phase 2 (the runtime export, `AncientActor` on the test stage, ground contact,
 blows with test values and the sounds) was built on 2026-10-04 on branch
-`claude/peaceful-shaw-dea9e4` and awaits the user's merge; phase 3 follows in
+`claude/peaceful-shaw-dea9e4` and merged into main (2026-10-04); phase 3 follows in
 its own session. Decisions of phase 2 (user 2026-10-04):
 
 | Topic | Decision |
@@ -176,6 +176,7 @@ its own session. Decisions of phase 2 (user 2026-10-04):
 | Blows | The session's proposal for the **test values** of all blows is accepted; his fight is designed with the encounter. Dents in the terrain only for the two-fist slam, the leap and the boulder throw (not the columns, not the fist combo); the rock shell and the chest drum both act (a push without damage) |
 | Limb weights | Footfall weight: fists 10, feet 7 |
 | Glow and light | The chest glow and the amber light are right as captured ("passt so") |
+| Stage glade | The test stage's prop-free glade depends on the Ancient it is laid out for: `AncientStage.CLEARINGS_M` gives Gaiathyr 11 m (his column line and boulder reach 10 m), every other Ancient keeps `CLEARING_M` 6.5 m. `App.developer_ancient` names that Ancient (`--ancient=<id>` at launch, or a script sets it before `open_world(null)`; `capture_ancient_stage.gd` does). Checked headless: he walks 9 m east without a stop |
 | Sounds | Character "stone with a deep voice": grinding rock, rumbling earth, a deep mineral hum and low crystal ring; roar and breath with a deep throaty animal voice. Variations: steps 4, voice (breath in and out, roar, hurt, calm) 5, the rest 3. 24 events `sfx_cr_gaia_*`, 84 takes, all signed off |
 
 State and technical details:

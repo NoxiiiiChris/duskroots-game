@@ -172,7 +172,7 @@
     identical to the old one (224 frames, stance and slam on grass and snow).
   - Not done in phase 1: the runtime export, `AncientActor`, ground contact,
     blows and sounds (phase 2, below).
-- 2026-10-04 Gaiathyr phase 2 (branch `claude/peaceful-shaw-dea9e4`, not merged):
+- 2026-10-04 Gaiathyr phase 2 (branch `claude/peaceful-shaw-dea9e4`, merged into main 2026-10-04):
   - A headless scratch check on the stage (deleted afterwards), 0 faults: spawn
     from v1, four ground contacts with weights 10/10/7/7, every gait walked east,
     south and north-east and arrived, planted limbs within the stride fit, turns
@@ -180,6 +180,9 @@
     and boulder throw accepted by the terrain authority, the leap carries him,
     flinch / stagger / no reaction in the rock shell, every cue one of his sound
     ids, Sylvaroth spawns and walks as before.
+  - Stage glade (user decision 2026-10-04: 11 m for Gaiathyr, 6.5 m for the
+    others, `App.developer_ancient`): checked headless, he walks 9 m east
+    without a stop.
   - Size check `capture_prop_stage.gd -- ancients`: Gaiathyr 5.80 m (target 6),
     Sylvaroth 6.58 m as before. Stage captures: sheets for all 39 clips (night and
     noon), strides, contact, blows for 12 clips; the user confirmed glow and light.

@@ -116,7 +116,7 @@ target Spring 2027), then the only performance test, then the alpha release
   pixel look, review page) was built on branch `claude/amazing-neumann-ff3c25`
   (2026-10-02), approved by the user (2026-10-03: the clips, the look, the start
   and stop lengths, the chest core) and merged into main. Phase 2 (built 2026-10-04 on branch
-  `claude/peaceful-shaw-dea9e4`, not merged, awaits the user) puts him on the test
+  `claude/peaceful-shaw-dea9e4`, merged into main 2026-10-04) puts him on the test
   stage (`--stage=ancient --ancient=gaiathyr`): runtime export v1 (127 MB, palette
   strips), `AncientActor` with per-limb ground contact (weights fists 10, feet 7),
   blows with test values, 24 sounds `sfx_cr_gaia_*`. The
@@ -132,7 +132,7 @@ target Spring 2027), then the only performance test, then the alpha release
   sprite density 0.030. Shared code lifted out of Sylvaroth's modules:
   `clip_motion.py`, `creature_limbs.py`; Sylvaroth and the Moosling are
   unchanged (checked, see [06-validation-status.md](06-validation-status.md)).
-  Next: the user's merge of phase 2, then phase 3 in its own session (state table,
+  Next: phase 3 in its own session (state table,
   canon row, handover of Nerevyth)
   ([docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03),
   [plan §14.7](../../Documentation/plan/ancients.md)).
