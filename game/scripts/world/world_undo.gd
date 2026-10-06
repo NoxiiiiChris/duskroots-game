@@ -113,6 +113,7 @@ static func _change(before: Dictionary, after: Dictionary) -> Dictionary:
 
 ## Validates and applies an {intent_id, actor, op: "undo" / "redo"} intent.
 ## {ok, reason, revision, op, changed: Array[Vector2i] terrain columns,
+##  flowed: Array[Vector2i] columns whose water changed,
 ##  chunks: Array[Vector2i] structure chunks, regrow: [[chunk, key]] props
 ##  back in the world, removed_props: [key] props gone again}
 func submit(intent: Variant) -> Dictionary:
@@ -223,19 +224,25 @@ func _apply(step: Dictionary, back: bool) -> Dictionary:
 		edits.restore(column,step.columns[column][to],next)
 		changed.append(column)
 	var chunks := {}
+	# Columns whose ground or solid pieces changed: the water follows.
+	var ground: Array = changed.duplicate()
 	for key: Vector3i in step.plates:
 		var column := Vector2i(key.x,key.z)
 		var goal: Variant = step.plates[key][to]
 		if goal is Vector4i: layer.put_plate(column,key.y,goal,next)
 		else: layer.remove_plate(column,key.y,next)
 		chunks[StructureLayer.chunk_of(column)] = true
+		ground.append(column)
 	for id: String in step.pieces:
 		var goal: Dictionary = step.pieces[id][to]
 		var now := layer.remove_piece(id,next)
-		if not now.is_empty(): chunks[StructureLayer.chunk_of(now.column)] = true
+		if not now.is_empty():
+			chunks[StructureLayer.chunk_of(now.column)] = true
+			ground.append_array(StructureLayer.piece_footprint(now))
 		if goal.is_empty(): continue
 		layer.put_piece(goal.duplicate(true),next)
 		chunks[StructureLayer.chunk_of(goal.column)] = true
+		ground.append_array(StructureLayer.piece_footprint(goal))
 	var regrow := []
 	var gone: Array[String] = []
 	for entry: Array in step.props:
@@ -246,7 +253,7 @@ func _apply(step: Dictionary, back: bool) -> Dictionary:
 			edits.remove(entry[0],entry[1],next)
 			gone.append(entry[1])
 	edits.revision = maxi(edits.revision,next)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"chunks":chunks.keys(),"regrow":regrow,"removed_props":gone}
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"flowed":builds.terrain.flow(ground),"chunks":chunks.keys(),"regrow":regrow,"removed_props":gone}
 
 ## Same value of the same type (plates: Vector4i or null).
 static func _same(a: Variant, b: Variant) -> bool:
@@ -270,4 +277,4 @@ func _schema(intent: Variant) -> String:
 	return "" if intent.op in OPS else "invalid"
 
 static func reject(reason: String) -> Dictionary:
-	return {"ok":false,"reason":reason,"revision":-1,"changed":[],"chunks":[],"regrow":[],"removed_props":[]}
+	return {"ok":false,"reason":reason,"revision":-1,"changed":[],"flowed":[],"chunks":[],"regrow":[],"removed_props":[]}

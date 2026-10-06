@@ -4,20 +4,24 @@ extends RefCounted
 ## chunk up to one pond and three puddles from the world's digest, each on
 ## dry, flat, level ground of one terrace away from streams, their basins and
 ## banks (where a stream ends, its basin holds the water: TerrainStreams). A
-## pool is {x, z (m),
-## radius (m), kind, level (steps), look (ponds), phase (Vector3 outline
-## phases)}. Pure data.
+## pool is {x, z (m), radius (m), kind, level (steps), look (ponds), phase
+## (Vector3 outline phases)}. Ponds lie in every climate but the ash fields
+## (A4.8, user 2026-10-01: a rare oasis in the desert, frozen ponds in the
+## snow); puddles not in the desert and the snow. Pure data.
 
 ## Radius range (m) per kind.
 const SPECS := {"pond":{"min":1.4,"max":3.2},"puddle":{"min":0.4,"max":1.1}}
-## Climates without ponds or puddles (desert; snow freezes open ground; the
-## ash fields hold lava, not water).
-const NO_POOLS := ["desert","snow","ash"]
+## Climates without ponds or puddles (the ash fields hold lava, not water),
+## and without puddles (dry sand swallows them, snow covers them).
+const NO_POOLS := ["ash"]
+const NO_PUDDLES := ["desert","snow"]
 ## Pool rolls per chunk: the first is a pond, the others puddles.
 const ROLLS := 4
-## Chance of a pond and of a puddle, in the swamp and elsewhere.
+## Chance of a pond and of a puddle, in the swamp and elsewhere; of a pond
+## in the desert (an oasis, rare).
 const POND_CHANCE := Vector2(0.45,0.16)
 const PUDDLE_CHANCE := Vector2(0.2,0.3)
+const OASIS_CHANCE := 0.06
 ## The ground a pool needs reaches this share of its radius (its lobes stay
 ## inside), and pools keep SPACING metres between those reaches.
 const REACH := 1.3
@@ -42,9 +46,8 @@ static func of(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array[Di
 		var digest := generator.digest("terrain-pool",coord.key()+"/"+str(index))
 		var kind := "pond" if index==0 else "puddle"
 		var biome := field.climate(coord.x*size+size/2,coord.y*size+size/2)
-		if NO_POOLS.has(biome): continue
-		var chances := POND_CHANCE if kind=="pond" else PUDDLE_CHANCE
-		if _read(digest,0)>=(chances.x if biome=="swamp" else chances.y): continue
+		if NO_POOLS.has(biome) or (kind=="puddle" and NO_PUDDLES.has(biome)): continue
+		if _read(digest,0)>=_chance(kind,biome): continue
 		var spec: Dictionary = SPECS[kind]
 		var radius: float = lerpf(spec.min,spec.max,_read(digest,1))
 		var margin := radius*REACH+EDGE
@@ -66,10 +69,21 @@ static func of(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array[Di
 			"phase":Vector3(_read(digest,4),_read(digest,5),_read(digest,6))*TAU})
 	return result
 
-## Pond water look: murky in the swamp, the lakes' clear water elsewhere
-## (user 2026-09-29).
+## Chance of a pool of `kind` in a chunk of `biome`.
+static func _chance(kind: String, biome: String) -> float:
+	if kind=="puddle": return PUDDLE_CHANCE.x if biome=="swamp" else PUDDLE_CHANCE.y
+	if biome=="desert": return OASIS_CHANCE
+	return POND_CHANCE.x if biome=="swamp" else POND_CHANCE.y
+
+## Pond look: murky in the swamp, frozen in the snow, the lakes' clear water
+## elsewhere (user 2026-09-29; an oasis in the desert is clear water too).
 static func pond_look(biome: String) -> String:
-	return "murky" if biome=="swamp" else "clear"
+	if biome=="swamp": return "murky"
+	return "frozen" if biome=="snow" else "clear"
+
+## Whether a pool is water to wade in (a frozen pond is walked on).
+static func open_water(pool: Dictionary) -> bool:
+	return str(pool.get("kind",""))=="pond" and str(pool.get("look",""))!="frozen"
 
 ## Rounded, lobed pool outline shared by the pool shaders and gameplay:
 ## negative inside, positive outside (in radius units).

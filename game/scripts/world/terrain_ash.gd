@@ -27,18 +27,13 @@ static func is_ash(ash_noise: float) -> bool:
 static func relief(ash_noise: float, relief_noise: float) -> float:
 	return relief_noise*RELIEF_METRES*smoothstep(THRESHOLD,THRESHOLD+BLEND,ash_noise)
 
-## Whether a resident cell (GeneratedWorld.cell_at) holds lava that no edit
-## has dug, filled or built over: the mesher draws none where a column
-## changed (TerrainContourStream), flood water alone does not count. Reads
-## the live edits, so an undo brings the lava back at once.
+## Whether a resident cell (GeneratedWorld.cell_at) still holds its
+## generated lava: the water model (TerrainWater, A4.8) dries a lava stream
+## below where an edit diverted it; the diverted lava is its own course
+## (WorldGround.lava_at). Reads the live state, so an undo brings the lava
+## back at once.
 static func live_lava(world: GeneratedWorld, cell: Dictionary) -> bool:
-	if not cell.has("lava"): return false
-	var origin := Vector2i(int(cell.x),int(cell.y))*TerrainContourMesher.CELL_COLUMNS
-	for dy in range(TerrainContourMesher.CELL_COLUMNS):
-		for dx in range(TerrainContourMesher.CELL_COLUMNS):
-			var column := origin+Vector2i(dx,dy)
-			if world.edits.has_column(column) and world.edits.column(column).y&TerrainContourMesher.STYLE_MASK!=TerrainEdits.WATER_ONLY: return false
-	return true
+	return cell.has("lava") and not world.water.dry.has(Vector2i(int(cell.x),int(cell.y)))
 
 ## Whether a body at `height` (m) over `cell` stands in its lava.
 static func burns(world: GeneratedWorld, cell: Dictionary, height: float) -> bool:

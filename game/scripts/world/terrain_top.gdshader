@@ -55,7 +55,7 @@ uniform int lake_bed_of[12];
 uniform float bed_wobble = 0.6;
 uniform float bed_wobble_metres = 1.3;
 // This chunk's cells plus the border ring (10x10): R = biome index / 255,
-// G = terrace level (0.25 m steps) + 48 (/ 255); TerrainPresenter.LEVEL_BIAS;
+// G = terrace level (0.25 m steps) + 64 (/ 255, a float map); TerrainPresenter.LEVEL_BIAS;
 // B = 0.5 on stream cells with their own water, 0.625 on lava cells, 1 on
 // stream cells whose water is the lake's (TerrainPresenter.STREAM_OWN /
 // STREAM_LAVA / STREAM_LAKE; read against STREAM_FLAG / LAKE_FLAG and
@@ -151,7 +151,7 @@ void fragment() {
 	// Negative UV2.x: flooded ground (player edits) draws the lake bed.
 	bool bed = surface_level < -0.5;
 	float surface = abs(surface_level);
-	// UV2.x = level + 48 + 1 (TerrainPresenter.LEVEL_BIAS), map G = level + 48.
+	// UV2.x = level + 64 + 1 (TerrainPresenter.LEVEL_BIAS), map G = level + 64.
 	float own_level = surface > 0.5 ? (surface - 1.0) / 255.0 : own.g;
 	// Score each biome of the same-level 3x3 neighbourhood; on the way, the
 	// lava heat of the ash cracks: 1 on lava cells (any level), falling off

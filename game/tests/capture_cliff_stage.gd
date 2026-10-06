@@ -193,7 +193,7 @@ func _apply_digs(cells: Dictionary, edits: TerrainEdits) -> Array:
 			"style":stroke.style,"base_revision":edits.revision,"targets":targets,"fit":stroke.fit}
 		if stroke.fit!="cut": intent["material"] = DIG_MATERIAL
 		var result := authority.submit(intent)
-		print("Dig %s: %s, %d columns (%d flooded)" % [stroke.name,"ok" if result.ok else str(result.reason),(result.changed as Array).size(),int(result.flooded)])
+		print("Dig %s: %s, %d columns" % [stroke.name,"ok" if result.ok else str(result.reason),(result.changed as Array).size()])
 		changed.append_array(result.changed)
 	return changed
 

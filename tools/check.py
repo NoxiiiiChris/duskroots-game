@@ -163,12 +163,25 @@ def check_roadmap() -> None:
 
 
 root = Path(__file__).resolve().parent.parent
+# Ceiling per Godot run, wall time: it only catches a run that hangs. The
+# water fit suite meshes 243 chunks and the edit scenes (about four minutes
+# of CPU); other sessions' renders stretched that to 24 minutes.
+SUITE_SECONDS = 1800
 engine = os.environ.get('GODOT_BIN', str(root / '.tools/Godot.app/Contents/MacOS/Godot'))
 commands = [
     ('import', ['--headless', '--editor', '--import', '--quit']),
     # Rebuilt lean at the A4.7 phase end (user 2026-09-30): the old suites
     # were deleted on 2026-09-29; each phase adds the tests that guard it.
     ('terrain-v6-tests', ['--headless', '--script', 'res://tests/test_terrain_v6.gd']),
+    # A4.8: the water model of edited terrain (determinism, undo, no damming,
+    # lake gates, joins, save/load).
+    ('water-model-tests', ['--headless', '--script', 'res://tests/test_water_model.gd']),
+    # A4.8: no liquid standing past its ground (every surface edge and every
+    # falling sheet of the generated chunk meshes, three seeds).
+    ('water-fit-tests', ['--headless', '--script', 'res://tests/test_water_fit.gd']),
+    # A4.8: the depth forms (frequency per climate, depth at most 16 m, the
+    # spawn clear, gorges, craters and spiral sinkholes walked in and out).
+    ('depth-form-tests', ['--headless', '--script', 'res://tests/test_depth_forms.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
@@ -181,7 +194,7 @@ for name, args in commands:
     command = [engine, '--path', str(root / 'game'), *args]
     print('RUN:', repr(command), flush=True)
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=240)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=SUITE_SECONDS)
     except (OSError, subprocess.TimeoutExpired) as error:
         print(f'FAILED: {error}', file=sys.stderr)
         sys.exit(1)

@@ -1,39 +1,28 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
-#include "res://scripts/world/terrain_water_glint.gdshaderinc"
-// Pixel-art stream water (A4.7, TerrainContourStream), one family with the
-// lakes (terrain_water.gdshader): the same foam, rim, shallow and mid tones
-// and alphas, the same ordered dither and the same screen-horizontal glint
-// dashes, here stepping downstream along the stream's flow direction. The
-// water fills the cut bed; toward the banks (UV.x: distance to the bank's
-// foot) a dark rim and translucent shallows over the bed, mid water
-// further out. Falling sheets (user 2026-09-29: a curtain) stream down in
-// lanes of glint, shallow and mid streaks, each lane at its own pace, under a
-// bright lip and over a foam foot; fallen water foams on. At night foam,
-// glints and the lip shimmer faintly (global night_factor). Frozen streams
-// take the ice tones of terrain_ice.gdshader. World texel grid, stepped time.
+#include "res://scripts/world/terrain_water_surface.gdshaderinc"
+#include "res://scripts/world/terrain_water_fill.gdshaderinc"
+// Pixel-art stream water (A4.7, TerrainContourStream): the one water
+// surface (terrain_water_surface.gdshaderinc: depth tones over its cut bed,
+// ripples, glints, the dark rim at the banks), its ripples carried
+// downstream along the flow. Falling sheets (user 2026-09-29: a curtain)
+// stream down in lanes of glint, shallow and mid streaks, each lane at its
+// own pace, under a bright lip and over a foam foot; fallen water foams on.
+// At night foam, glints and the lip shimmer faintly. Frozen streams take
+// the ice tones of terrain_ice.gdshader. World texel grid, stepped time.
+// The fresh water of an edit runs in (terrain_water_fill.gdshaderinc).
 
-uniform float px_per_metre = 24.0;
-uniform vec3 foam_color : source_color = vec3(0.886, 0.949, 0.918);
-uniform vec3 rim_color : source_color = vec3(0.184, 0.408, 0.439);
-uniform vec3 shallow_color : source_color = vec3(0.459, 0.769, 0.745);
-uniform vec3 mid_color : source_color = vec3(0.255, 0.576, 0.643);
-uniform vec3 glint_color : source_color = vec3(0.847, 0.957, 0.933);
-uniform float shallow_alpha = 0.34;
-uniform float mid_alpha = 0.58;
 uniform vec3 snow_color : source_color = vec3(0.941, 0.965, 0.992);
 uniform vec3 pale_color : source_color = vec3(0.780, 0.894, 0.953);
 uniform vec3 ice_color : source_color = vec3(0.620, 0.800, 0.910);
 uniform float ice_alpha = 0.8;
-// Distance to the bank's foot (m): rim, then shallows, then mid water
-// (dithered across blend_metres).
-uniform float rim_metres = 0.08;
-uniform float shallow_metres = 0.35;
-uniform float blend_metres = 0.12;
-uniform float step_fps = 4.0;
-// Texels the glints move downstream per step; falling stripe speed.
-uniform float flow_texels = 1.0;
+uniform float snow_alpha = 0.95;
+// Frozen: pale ice within this distance (m) of the bank's foot.
+uniform float pale_metres = 0.35;
+// Metres the ripples are carried downstream per step; falling stripe speed
+// (texels per step).
+uniform float flow_metres = 0.042;
 uniform float fall_texels = 2.0;
 // Foam foot and bright lip of a falling sheet (m); streak length of a lane
 // (texels, x + lane share * y) and its extra pace (share of fall_texels).
@@ -45,9 +34,8 @@ uniform float lane_pace = 1.0;
 // rest mid tone).
 uniform float sheet_glint = 0.36;
 uniform float sheet_shallow = 0.8;
-// Emission of foam, glints and the lip at full night (share of their tone).
-uniform float shimmer = 0.35;
-global uniform float night_factor;
+// Opacity of a falling sheet's streaks.
+uniform float sheet_alpha = 0.85;
 
 varying vec3 world_pos;
 varying vec2 flow;
@@ -65,9 +53,18 @@ void vertex() {
 	bank = UV.x;
 	sheet = UV2.x;
 	height = UV2.y;
+	// Level water rises with the pool it meets; a falling sheet only shows
+	// once the water has reached it.
+	if (sheet <= 0.5) {
+		float sink = water_fill_sink(world_pos.xz);
+		VERTEX.y -= sink;
+		world_pos.y -= sink;
+	}
 }
 
 void fragment() {
+	vec2 texel = floor(world_pos.xz * px_per_metre);
+	if (water_fill_hidden(texel, px_per_metre)) discard;
 	float t = floor(TIME * step_fps);
 	vec2 dir = normalize(flow + vec2(1e-4));
 	vec3 color;
@@ -84,30 +81,27 @@ void fragment() {
 		float h = terrain_hash(vec2(u, v));
 		color = h < sheet_glint ? glint_color : (h < sheet_shallow ? shallow_color : mid_color);
 		bright = h < sheet_glint;
-		alpha = 0.85;
-		if (bank - height < lip_metres) { color = glint_color; alpha = 0.9; bright = true; }
-		if (height < foot_metres && bayer4(vec2(u, floor(world_pos.y * px_per_metre))) > height / foot_metres) { color = foam_color; alpha = 0.9; bright = true; }
+		alpha = sheet_alpha;
+		if (bank - height < lip_metres) { color = glint_color; alpha = foam_alpha; bright = true; }
+		if (height < foot_metres && bayer4(vec2(u, floor(world_pos.y * px_per_metre))) > height / foot_metres) { color = foam_color; alpha = foam_alpha; bright = true; }
 		if (frozen > 0.5) { color = terrain_hash(vec2(u, floor(world_pos.y * px_per_metre / 4.0))) < 0.3 ? snow_color : pale_color; alpha = ice_alpha; }
 	} else {
-		vec2 px = floor(world_pos.xz * px_per_metre);
-		float threshold = bayer4(px);
-		bool shallow = (bank - shallow_metres) / blend_metres + 0.5 < threshold;
-		color = shallow ? shallow_color : mid_color;
-		alpha = shallow ? shallow_alpha : mid_alpha;
-		bool rim = bank < rim_metres;
-		if (rim) { color = rim_color; alpha = 0.6; }
+		vec2 px = texel;
+		vec2 at = (px + 0.5) / px_per_metre;
+		bool rim = bank < rim_depth;
 		if (frozen > 0.5) {
 			// Ice: a snow-dusted rim, pale edges, clear blue ice further out
 			// with fixed frost streaks along the flow.
-			color = rim ? snow_color : (shallow ? pale_color : ice_color);
-			alpha = rim ? 0.95 : ice_alpha;
+			color = rim ? snow_color : (bank < pale_metres ? pale_color : ice_color);
+			alpha = rim ? snow_alpha : ice_alpha;
 			float streak = floor(dot(px, dir) / 6.0);
 			if (!rim && terrain_hash(vec2(streak, floor(dot(px, vec2(-dir.y, dir.x))))) < 0.05) color = snow_color;
 		} else {
-			// Glints carried downstream a texel per step.
-			if (!rim && water_glint(px, dir * t * flow_texels)) { color = glint_color; alpha = 0.95; bright = true; }
+			float depth = water_depth(texture(depth_texture, SCREEN_UV).r, SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, world_pos.y);
+			color = water_surface(px, at, dir * t * flow_metres, depth, t, alpha, bright);
+			water_shore(bank, false, color, alpha, bright);
 			// Fallen water foams on, thinning out downstream.
-			if (foam < 1.0 && threshold > foam) { color = foam_color; alpha = 0.9; bright = true; }
+			if (foam < 1.0 && bayer4(px) > foam) { color = foam_color; alpha = foam_alpha; bright = true; }
 		}
 	}
 	ALBEDO = color;

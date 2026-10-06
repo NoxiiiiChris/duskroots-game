@@ -85,7 +85,7 @@ func effects(result: Dictionary, fit: String) -> void:
 	if pool==null: return
 	var matter: Dictionary = result.get("matter",{})
 	var changed: Array = result.changed
-	var own := changed.size()-int(result.get("flooded",0))
+	var own := changed.size()
 	var removed: Array = []
 	for id: String in matter.get("dissolved",{}):
 		if id!="water": removed.append(MaterialRegistry.COLOURS.get(id,Color.GRAY))
