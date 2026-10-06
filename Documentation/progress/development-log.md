@@ -139,7 +139,7 @@ meets the locomotion quality rule. Next: the Fadenfuchs, in a fresh session.
   50 mm in a 45 degree turn; wading seen in the generated world; 42 approved
   keyed clips bit-identical to v1; prop stage identical to the baseline (night:
   only the player's glow). Details in
-  `Project_Knowledge/project-state/06-validation-status.md`.
+  `Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md`.
 - Open: the Fadenfuchs next; trudging and the swim gait's rest not seen in the
   game yet (the user's play test); known limits: a standing foot moves 29 mm per step on diagonals.
 ## 2026-10-03 — Gaiathyr phase 1 approved and merged
@@ -200,7 +200,7 @@ not merged, awaiting the user's review, not in the game (approved and merged
 - Validated: planner self-check clean, a planted limb drifts at most 0.09 mm in
   all 17 travel clips, reach check passes for all 882 poses, Sonnet code review
   fixed before the review (details in
-  `Project_Knowledge/project-state/06-validation-status.md`).
+  `Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md`).
 - Open: the user's review of the clips, the start and stop lengths to confirm
   (the 1.0 to 1.5 s first proposed is not reachable for the slow stride and the
   walk), the merge; then phase 2 in its own session (runtime export,
@@ -235,7 +235,7 @@ Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (open).
 - Validated: planner self-check clean, planted foot drift at most 0.1 mm,
   scenario run in the real game, prop stage identical to the baseline, Sonnet
   code review fixed before the commit (details in
-  `Project_Knowledge/project-state/06-validation-status.md`).
+  `Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md`).
 - Open: Rifthollow next (own session); known limits: a gait pair without its
   own change clip goes through stop and start (Moosling: trot to flee), a way
   less than about 30 degrees off the facing does not curve, the mobs not
@@ -370,7 +370,7 @@ already used for cover builds. The body guards in the staging, swap and
 prop jobs went as dead code; `_collect_rebuilds` checks that the body still
 exists before it uses it. Staging order, collision readiness, physics,
 movement and input are unchanged. Verification:
-[validation status](../../Project_Knowledge/project-state/06-validation-status.md).
+[validation status](../../Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md).
 
 ## 2026-09-30 — Performance deferred to the final test before the alpha release
 

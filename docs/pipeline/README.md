@@ -465,7 +465,7 @@ phases 1 and 2 from the start.
   slow walk at `STRIDE_MAX_CELLS` (160 poses) and the contact mode's `CONTACT_CELL` (200 x 120 px) is too small
   for Gaiathyr. They are adapted with Nerevyth's phase 2 (user 2026-10-04: not before), per Ancient like the
   stage glade.
-- **`ancient_actor.gd` is at 590 lines:** the next addition splits it by responsibility first (CLAUDE.md §4.3).
+- **`ancient_actor.gd` is at 590 lines:** the next addition splits it by responsibility first (CLAUDE.md, Code standards).
 - **Export size:** Gaiathyr's runtime export weighs 127 MB in git (Sylvaroth 47 MB). Left as it is for now (user
   2026-10-04); the question returns when more Ancients arrive and is asked then, not decided.
 - **Nerevyth's source:** the back is too flat and the source has only 15 joints for a serpent body
@@ -565,7 +565,7 @@ Turns on the spot: `turn_left_45` / `turn_right_45` 8 poses, `turn_left_90` / `t
 ## Planned locomotion: the step planner and the gait walker (locomotion rework, user 2026-10-02)
 
 The locomotion rework package (branch `claude/charming-yalow-d31da3`) brings the Rifthollow and the six mobs to the
-locomotion quality rule (AGENTS.md; [creatures §8.2](../../Documentation/plan/creatures.md)). Its shared foundation
+locomotion quality rule (CLAUDE.md; [creatures §8.2](../../Documentation/plan/creatures.md)). Its shared foundation
 and the **Moosling pilot** are built and approved (user 2026-10-02); the **Rifthollow** follows, approved 2026-10-03/04 (merged into
 main 2026-10-04; walk, run, wade and trudge with 6 poses and the figure drawn on the body, user 2026-10-04); the other figures follow one by one
 (Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime), each with its own questions, review and approval.

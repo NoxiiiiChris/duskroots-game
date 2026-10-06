@@ -21,7 +21,7 @@ Sources of truth (read before acting):
 5. **UI sounds are warm and muffled** (user 2026-09-30: the glass/crystal version hurt the ears): wood, felt, leather, soft stone, low-mid tones; every UI prompt ends with "warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry". `import_sfx.py` low-passes `sfx_ui_*` at 5 kHz. Regenerate UI takes that `review_page.py` flags as bright.
 6. **Nothing enters `game/` before the user's sign-off** on the listening page. Rejected takes are deleted completely (user 2026-09-30), not kept.
 7. **Cross-platform** (Windows, Linux, macOS): OGG/MP3 only, lower-case file names, catalogue loaded through the resource system, no platform APIs. `oggenc` (`brew install vorbis-tools`) and ffmpeg are dev tools only.
-8. **Code rules (CLAUDE.md §4) apply to hooks:** search before building (use the directors, never a new player system), no magic numbers, presentation only (sounds follow events, never drive simulation), physics/movement/input untouched (a hook is one sound call), multiplayer-ready (prefer world signals/results over local tool state).
+8. **Code rules (CLAUDE.md, Code standards) apply to hooks:** search before building (use the directors, never a new player system), no magic numbers, presentation only (sounds follow events, never drive simulation), physics/movement/input untouched (a hook is one sound call), multiplayer-ready (prefer world signals/results over local tool state).
 9. **Music is the user's own composition.** Never generate music; integrate only tracks the user hands over (copy with sha256 check to `game/assets/runtime/audio/music/`, lower-case names).
 
 ## 1. Per-phase audio check (every phase end, and when a feature lands)
@@ -84,7 +84,7 @@ Loops must stop when the world closes (`AudioDirector.stop_all_loops()` runs in 
 ## 6. Verify, review, commit
 
 1. Headless check (scratch script under `game/tests/_scratch_*.gd`, deleted afterwards): load `res://scenes/main.tscn`, `app.begin()`, wait for `app.started`, assert the new ids build (`app.audio.catalogue.stream(id) != null`), trigger the hook or emit the signal, check players/loops. Parse-check every changed script (`load(path).can_instantiate()`).
-2. Sonnet code review of the diff (CLAUDE.md §4 briefing template); Opus decides and fixes.
+2. Check the diff yourself against the code standards and hard rules of CLAUDE.md and fix what you find.
 3. Launch the game for the user when they want to listen: `.tools/Godot.app/Contents/MacOS/Godot --path game` in the background.
 4. Commit per work package on the phase branch (stage only own paths; never another session's changes); merge only on the user's word (via a temporary worktree when the checkout is dirty).
 5. Update `sfx-backlog.md` (done log), the master plan if rows changed, `Documentation/plan/audio.md` §9 for new binding decisions (the audio track in `Documentation/roadmap/roadmap.json` for status changes, then `python3 tools/roadmap/build_roadmap.py`), and the A8 memory entry.

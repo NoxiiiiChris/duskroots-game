@@ -61,7 +61,7 @@ The Sylvaroth locomotion review (gaits with start and stop transitions, the
 Animationen sind sehr gut geworden"). The user wants this quality for all
 other Ancients and for all mobs and characters.
 
-**The locomotion quality is a binding rule** (user 2026-10-01, AGENTS.md
+**The locomotion quality is a binding rule** (user 2026-10-01, CLAUDE.md
 "Locomotion quality rule"): everything that walks moves at the 100 ms beat
 with start and stop transitions, planted feet and per-foot ground contact.
 Every future mob, character and Ancient is built to it from its first version,

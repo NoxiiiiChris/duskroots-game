@@ -61,7 +61,7 @@ alpha release, §14.4.5).
 ### 17.4 Fitted to the binding project rules
 
 The briefing's technical tasks assume a 3D-rigged player; Duskroots draws
-sprites (binding presentation decision, AGENTS.md). Fit confirmed by the user 2026-09-29 (§17.6); the costume layer touches the
+sprites (binding presentation decision, CLAUDE.md). Fit confirmed by the user 2026-09-29 (§17.6); the costume layer touches the
 player's sprites, so building it needs the user's go (plan header):
 
 | Briefing | In Duskroots |

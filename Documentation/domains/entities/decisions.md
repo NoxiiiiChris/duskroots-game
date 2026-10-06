@@ -21,7 +21,7 @@
   regenerated or subjected to another general art approval cycle. Technical
   import, backup, hash and runtime checks remain mandatory.
   *Superseded:* both creatures were rebuilt through the Blender pixel pipeline
-  (AGENTS.md, character pipeline 2026-09-24): Slime v3 (2026-09-26) and the
+  (CLAUDE.md, character pipeline 2026-09-24): Slime v3 (2026-09-26) and the
   Moosling rebuild (runtime `creatures/moosling/v3/`, 2026-09-26; the runtime
   is `creatures/moosling/v4/` since the locomotion rework, 2026-10-02).
 - Mobs and player structures (user, 2026-09-28; alpha-plan §7.1): mob bodies

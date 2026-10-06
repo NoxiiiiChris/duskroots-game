@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -rln \"^class_name Entity$\\\\|^class_name WindParticles\\\\|^class_name TerrainPresenter\" scripts)",
+      "Bash(git add *)",
+      "Bash(git commit -q -m 'A4.5 planning: decisions \\(§7.2\\), co-op/server decisions \\(§10.1\\), phase order *)",
+      "Bash(python3 -)",
+      "Bash(python3 -c ' *)",
+      "Bash(git -C \"/Users/christiandreger/Desktop/Websites - Projekte/Farming/.claude/worktrees/relaxed-dhawan-05b9c6\" status --short)",
+      "Bash(git commit -q -m 'A4.5 WP1+2: plate data v2 \\(style, natural, cut, 6 m support\\), higher-level targeting and level lock *)",
+      "Bash(sed -i '' 's#\"res://scripts/world/housing_rooms.gd\"\\\\]#\"res://scripts/world/housing_rooms.gd\",\"res://scripts/world/natural_plates.gd\",\"res://scripts/world/generated_world.gd\"]#' /private/tmp/claude-501/-Users-christiandreger-Desktop-Websites---Projekte-Farming/05020f87-c2ee-45e6-b966-1e9615c7e257/scratchpad/parse_check.gd)",
+      "Bash(python3 /private/tmp/claude-501/-Users-christiandreger-Desktop-Websites---Projekte-Farming/05020f87-c2ee-45e6-b966-1e9615c7e257/scratchpad/gd.py 240 --script /private/tmp/claude-501/-Users-christiandreger-Desktop-Websites---Projekte-Farming/05020f87-c2ee-45e6-b966-1e9615c7e257/scratchpad/parse_check.gd)",
+      "Bash(grep -v \"^$\")",
+      "Bash(python3 build/fragment_scratch/lava_gen.py)",
+      "Bash(python3 build/fragment_scratch/check_scripts.py)",
+      "Bash(build/godot --path game --script res://tests/capture_fragment_review.gd -- --only=ash)",
+      "Bash(git rm *)",
+      "Bash(grep -v \"^\\\\s*$\" build/fragment_scratch/review_ash.log)",
+      "Bash(build/godot --headless --path game --script res://../build/fragment_scratch/gen_bench.gd)",
+      "Bash(sleep 20; cat \"/private/tmp/claude-501/-Users-christiandreger-Desktop-Websites---Projekte-Farming--claude-worktrees-strange-mirzakhani-e6e4ff/84b9097f-0863-4abf-b560-88b90fc1f633/tasks/bts8r5mvj.output\" | head)",
+      "Bash(/Applications/Godot.app/Contents/MacOS/Godot --headless --editor --import --quit --path .)",
+      "Bash(ps -Ao pcpu,command)",
+      "Bash(/Applications/Godot.app/Contents/MacOS/Godot --path . --script res://tests/capture_landmarks.gd -- 1,2)"
+    ]
+  }
+}
