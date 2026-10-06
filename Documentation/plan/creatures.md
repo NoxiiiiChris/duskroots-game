@@ -325,7 +325,7 @@ worked figure by figure, each figure in its own session with its own questions,
 review and approval (user 2026-10-02). Order: the shared foundation plus the
 Moosling (done, approved 2026-10-02), the Rifthollow (done, approved
 2026-10-03), the Fadenfuchs (done, approved 2026-10-04, branch
-`claude/great-mclaren-a7a115`, not yet merged into main), then Kiesel-Molch,
+`claude/great-mclaren-a7a115`, in main since 2026-10-06), then Kiesel-Molch,
 Glutkäfer, Eisschnepfe and Slime (open; next the Kiesel-Molch, in a fresh
 session). Per figure the user is
 asked how the rule reads for it (Slime hops, Eisschnepfe flies and hops,
@@ -394,7 +394,7 @@ gait's rest were not seen deliberately in the game. Details:
 
 Fadenfuchs (runtime `game/assets/runtime/creatures/fadenfuchs/v2/` and
 `v2_juvenile/`, approved by the user 2026-10-04, branch
-`claude/great-mclaren-a7a115`, not yet merged into main): walk 0.3 m/s (8
+`claude/great-mclaren-a7a115`, in main since 2026-10-06): walk 0.3 m/s (8
 poses; the curious approach walks at it too, before 0.24), a new trot of 1.0
 m/s (4 poses; wander legs of 3 m or more, later the companion's follow) and the
 gallop of the flight at 2.6 m/s (6 poses); 40 planned clips, 173 poses, all

@@ -610,7 +610,7 @@ User decisions 2026-10-02 (binding for every figure of the package unless a figu
 
 ### Fadenfuchs (runtime v2, approved 2026-10-04)
 
-Third figure of the package and the first four-legged mob; branch `claude/great-mclaren-a7a115`, approved by the user 2026-10-04 on the review pages (gaits, changes, turns; the nine keyed clips with the tail wave).
+Third figure of the package and the first four-legged mob; built on branch `claude/great-mclaren-a7a115`, in main since 2026-10-06, approved by the user 2026-10-04 on the review pages (gaits, changes, turns; the nine keyed clips with the tail wave).
 
 | Topic | State |
 |---|---|
