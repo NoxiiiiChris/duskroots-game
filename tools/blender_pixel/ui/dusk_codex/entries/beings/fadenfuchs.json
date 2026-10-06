@@ -12,7 +12,7 @@
   "level": 5,
   "element": "flame",
   "elements": "all",
-  "sprite": "fadenfuchs/v1",
+  "sprite": "fadenfuchs/v2",
   "hearts": 3,
   "stats": [
     4,
@@ -21,22 +21,22 @@
   ],
   "variants": [
     {
-      "sprite": "fadenfuchs/v1",
+      "sprite": "fadenfuchs/v2",
       "element": "flame",
       "hidden": false
     },
     {
-      "sprite": "fadenfuchs/v1",
+      "sprite": "fadenfuchs/v2",
       "element": "water",
       "hidden": false
     },
     {
-      "sprite": "fadenfuchs/v1_juvenile",
+      "sprite": "fadenfuchs/v2_juvenile",
       "element": "frost",
       "hidden": false
     },
     {
-      "sprite": "fadenfuchs/v1",
+      "sprite": "fadenfuchs/v2",
       "element": null,
       "hidden": true
     }

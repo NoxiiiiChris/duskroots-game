@@ -92,6 +92,33 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
     return rig
 
 
+def ik_misses(rig, legs: list[dict], frames: dict[str, list[int]], tolerance: float) -> list[str]:
+    """Key poses in which a leg does not reach its paw: per action (name -> key frames) and leg, how far the
+    chain's tip stays from its IK control (m, beyond `tolerance`). A planned gait puts the paws where the
+    ground has them; a leg too short for it would show the paw sliding."""
+    scene = bpy.context.scene
+    frame_before = scene.frame_current
+    misses = []
+    rig.animation_data_create()
+    for name, keys in frames.items():
+        action = bpy.data.actions[name]
+        rig.animation_data.action = action
+        if hasattr(rig.animation_data, "action_slot") and action.slots:
+            rig.animation_data.action_slot = action.slots[0]
+        for frame in keys:
+            scene.frame_set(frame)
+            for leg in legs:
+                off = (rig.pose.bones[leg["chain"][-1]].tail - rig.pose.bones[leg["ik"]].head).length
+                if off > tolerance:
+                    misses.append(f"{name} frame {frame}: {leg['ik']} is {off * 1000:.1f} mm out of its leg's reach")
+    # leave the rig as it was found: no action, the rest pose, the frame
+    rig.animation_data.action = None
+    for bone in rig.pose.bones:
+        bone.location, bone.rotation_euler, bone.scale = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
+    scene.frame_set(frame_before)
+    return misses
+
+
 # ---------------------------------------------------------------- weights
 def _smooth_box(co: np.ndarray, box: list[float], falloff: float) -> np.ndarray:
     """1 inside the box, smoothstep to 0 within `falloff` outside it."""

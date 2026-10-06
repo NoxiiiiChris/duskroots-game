@@ -109,6 +109,19 @@ def _motion_data(library: dict, clip: str, spec: dict, motion: dict, count: int,
         library.setdefault("travel_side_m", {})[clip] = [round(side * scale, 4) for _, side in steps]
 
 
+def _scaled_runtime(runtime: dict, scale: float) -> dict:
+    """The runtime block of a size variant: the same clips rendered `scale` times the size walk that share of
+    the way per pose, so the gaits' paces and the feet's radius shrink with it."""
+    if scale == 1.0:
+        return runtime
+    out = json.loads(json.dumps(runtime))
+    for gait in out.get("gaits", {}).values():
+        gait["speed_mps"] = round(gait["speed_mps"] * scale, 4)
+    if "foot_radius_m" in out:
+        out["foot_radius_m"] = round(out["foot_radius_m"] * scale, 4)
+    return out
+
+
 def export(creature: str, version: str, variant: str | None = None) -> dict:
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
@@ -154,8 +167,8 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
     motion = _motion(creature, char) if any(char["animations"][a].get("travel") for a in clips) else None
     if motion is not None:
         library.update({"pixel_size": char["source_model"]["game_pixel_size"], "ground_anchor": prof["frame_anchor"],
-                        "camera_elevation_deg": prof["camera_elevation_deg"], "runtime": char.get("runtime", {}),
-                        "feet_m": {}, "travel_m": {}})
+                        "camera_elevation_deg": prof["camera_elevation_deg"],
+                        "runtime": _scaled_runtime(char.get("runtime", {}), scale), "feet_m": {}, "travel_m": {}})
     files = {}
     for clip in clips:
         spec = char["animations"][clip]

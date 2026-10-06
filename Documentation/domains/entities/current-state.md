@@ -62,10 +62,20 @@ resident chunks:
   IDLE/WANDER/CURIOUS/WARY/REST/POUNCE with sit/sleep rests, mouse pounce and
   terrain-step jump/fall (the shared `ActorContact` rule on the branch
   `feature/actor-world-contact`, merged into main 2026-10-02; it keeps its jump and fall clip
-  frames); 30 % juveniles (`v1_juvenile`). Taming and companion
+  frames); 30 % juveniles. Since the locomotion rework (approved by the user
+  2026-10-04, branch `claude/great-mclaren-a7a115`, not yet merged into main)
+  it walks by its gaits through `GaitWalker` (walk 0.3, trot 1.0 for wander
+  legs of 3 m or more, flee 2.6 m/s; its own step sound every 0.3 m; calm
+  turns in steps, a hop turn in a hurry; one pivot for every direction), moved
+  by `ActorContact` with per-paw ground contact (`ActorFeet`: print, dust or
+  splash with every paw); the pounce moves the body pose by pose in its three
+  air poses (0.9 m), never toward lava. The juvenile (`v2_juvenile`) uses the
+  same clips at 70 % of the pace. Runtime art: Blender rebuild v2
+  (`game/assets/runtime/creatures/fadenfuchs/v2/`, 49 clips; v1 is removed),
+  its tail runs a wave in every gait and keyed clip. Taming and companion
   behaviour are not implemented; the exported tame clip is unused.
 - **Facing:** Slime, Moosling and Fadenfuchs all use `OctantFacing`
-  (`slime_motion.gd:141`, the Moosling through its `GaitWalker` (`gait_walker.gd`), `fadenfuchs.gd:260`).
+  (`slime_motion.gd:141`, the Moosling and the Fadenfuchs through their `GaitWalker` (`gait_walker.gd`)).
 - **World contact (every mob; branch `feature/actor-world-contact`, 2026-10-01,
   committed as `949b9180`, merged into main 2026-10-02; `main` merged in, `31414518`):**
   Moosling, Fadenfuchs, the fragment mobs and the Slime (through `SlimeBrain`)
