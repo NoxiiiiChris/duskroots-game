@@ -345,8 +345,9 @@ def _semantics(clip: Clip) -> list[str]:
             strikes = GAITS[clip.gait].strikes if on_strike else ()
             struck = [LIMB_NAMES[k] for k, s in enumerate(strikes) if abs(s - clip.strike) < cg.PHASE_EPS]
         standing = [LIMB_NAMES[k] for k, f in enumerate(now) if f.planted]
-        label = ("strike_" + "_".join(struck) if struck else
-                 "stand_" + "_".join(standing) if standing else "flight")
+        # limbs joined by "-": two limb names in a row must not spell a token of the naming audit (tools/check.py)
+        label = ("strike_" + "-".join(struck) if struck else
+                 "stand_" + "-".join(standing) if standing else "flight")
         seen[label] = seen.get(label, 0) + 1
         names.append(label if seen[label] == 1 else f"{label}.{seen[label]}")
     return names

@@ -171,7 +171,18 @@ def build(char_dir: Path, save: bool = False, pose_style: dict | None = None, sa
         sys.path.insert(0, str(char_dir))
         actions = importlib.import_module("actions")
         importlib.reload(actions)
+        # planned locomotion (gaits.py): the plan's rig points must be the built rig's, and every leg must
+        # reach its foot in every planned pose
+        if "plan" in char["rig_setup"]:
+            faults = creature_rig.plan_faults(rig, char["rig_setup"])
+            if faults:
+                raise ValueError("rig_setup.plan does not match the built rig:\n" + "\n".join(faults))
         info["actions"] = actions.build_all(rig, pose_style)
+        if hasattr(actions, "planned_frames"):
+            misses = creature_rig.ik_misses(rig, char["rig_setup"]["legs"], actions.planned_frames(),
+                                            creature_rig.REACH_EPS)
+            if misses:
+                raise ValueError("planned poses out of a leg's reach:\n" + "\n".join(misses[:20]))
     else:
         info["joints"] = {k: [round(c, 4) for c in v] for k, v in sorted(joints.items())}
 
