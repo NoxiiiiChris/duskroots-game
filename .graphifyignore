@@ -1,7 +1,7 @@
 # What Graphify itself parses: the Python and shell tools, nothing else.
 # The game (GDScript, shaders, scenes, resources, data), the links to the tools
 # and the document layer come from tools/code_graph/ and are merged into the
-# same graph. Build with: uv run tools/code_graph/build.py   (CLAUDE.md §7)
+# same graph. Build with: uv run tools/code_graph/build.py   (tools/code_graph/README.md)
 # Same syntax as .gitignore; .gitignore is respected as well.
 
 # Other checkouts, vendored tools, third-party code and the promo clips
@@ -10,6 +10,9 @@
 node_modules/
 /game/addons/
 /promo/
+
+# HTML concepts with their scripts: not code the game or the pipeline runs
+/tools/ui_concepts/
 
 # Assets, art sources and review output
 /art/

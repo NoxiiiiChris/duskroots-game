@@ -24,7 +24,7 @@ Binding product plan (restructured with the user on 2026-09-30). This roadmap ho
 | Timeline | Target Spring 2027 for the closed Playtest (user 2026-09-30), communicated publicly as "Spring 2027" / "Frühjahr 2027" (TikTok end cards; the profile is to read "Closed Playtest: Spring 2027", changed by the user). The alpha release date is open. Quality comes first. |
 | Tutorial | Last, once everything else fits (A9). |
 | Alpha content | Build and dig, base and housing, level, energy tree and element, creatures (catching and the Slime combat test), plus everything the phases up to A9 add. |
-| Player character | The Rifthollow through the Blender pixel pipeline under the rules of AGENTS.md (reviewed clips, the user's approval before any integration, backups). The former rule that agents never change player sprites or animations is dropped (user 2026-09-30). |
+| Player character | The Rifthollow through the Blender pixel pipeline under the rules of CLAUDE.md (reviewed clips, the user's approval before any integration, backups). The former rule that agents never change player sprites or animations is dropped (user 2026-09-30). |
 
 ## Core loop
 
@@ -391,9 +391,9 @@ See: [Promo README](../promo/tiktok/README.md).
 
 ## Rules
 
-- Ask, don't decide: every open design, gameplay, art or scope point goes to the user (CLAUDE.md §1).
-- No performance checks during development (frame rate, edit latency, world start); the final performance test runs between the closed Playtest and the alpha release (CLAUDE.md §4 rule 5).
-- Locomotion quality (binding, user 2026-10-01; AGENTS.md, Locomotion quality rule): everything that walks and is built or rebuilt through the Blender pipeline (every Ancient, mob and player character) moves at the world's 100 ms beat with gaits as functions of time, start and stop transitions and turns in steps, so a foot never turns or slides on the ground; it exports its motion data with the sprites (feet_m, travel_m; tools/blender_pixel/creature_motion.py), and in the game its feet stay planted with per-foot ground contact (ActorFeet, Footfalls). Every future mob, character and Ancient meets it from its first version, like the world contact rule; the Rifthollow (done, approved 2026-10-03/04, in main) and the existing mobs that do not meet it yet are reworked in one package (user 2026-10-02).
+- Ask, don't decide: every open design, gameplay, art or scope point goes to the user (CLAUDE.md, Communication).
+- No performance checks during development (frame rate, edit latency, world start); the final performance test runs between the closed Playtest and the alpha release (CLAUDE.md, Code standards).
+- Locomotion quality (binding, user 2026-10-01; CLAUDE.md, Locomotion quality rule): everything that walks and is built or rebuilt through the Blender pipeline (every Ancient, mob and player character) moves at the world's 100 ms beat with gaits as functions of time, start and stop transitions and turns in steps, so a foot never turns or slides on the ground; it exports its motion data with the sprites (feet_m, travel_m; tools/blender_pixel/creature_motion.py), and in the game its feet stay planted with per-foot ground contact (ActorFeet, Footfalls). Every future mob, character and Ancient meets it from its first version, like the world contact rule; the Rifthollow (done, approved 2026-10-03/04, in main) and the existing mobs that do not meet it yet are reworked in one package (user 2026-10-02).
 - Phase IDs stay (user 2026-09-30); new packages get an ID by their place (A4.9 magic and ash, A8.5 visual finish); A4.6 lives on as part 4 of A4.8.
 - Keep the roadmap current: edit Documentation/roadmap/roadmap.json and run `python3 tools/roadmap/build_roadmap.py`; after a merge into main also `--desktop`, which refreshes the user's page on the Desktop and keeps the notes.
 - The user writes notes in the Desktop page; read them at the start of a session with `python3 tools/roadmap/build_roadmap.py --notes`.

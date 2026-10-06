@@ -36,7 +36,8 @@ checks / same 24 receiver failures. Each has 107 verified capture hashes.
 [2026-09-12 qualification](../../archive/rebaseline/R3-successor-qualification-2026-09-12.md).
 
 Status: `Partially Implemented`. Current results and exact attempts are owned
-by the [global validation page](../../../Project_Knowledge/project-state/06-validation-status.md).
+by [STATE.md](../../../STATE.md); the log up to 2026-10-04 is the
+[former validation page](../../../Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md).
 Dated smaller totals belong to phase/progress records, not competing “latest”
 paragraphs in this page. Superseded duplicate chronology was removed on
 2026-09-12; its pre-edit copy remains in the verified external checkpoint.

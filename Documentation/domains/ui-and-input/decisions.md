@@ -135,8 +135,8 @@ art-and-presentation owns display/audio presentation, world-generation owns
 chunk readiness, testing-and-performance owns acceptance. No additional domain,
 roadmap, R-phase or global manager is introduced.
 
-Source: user-supplied start/loading/settings requirements, completely read from
-`/Users/christiandreger/.codex/attachments/4ad64244-fd27-49c3-8a30-3bf14cd7340d/pasted-text.txt`;
+Source: user-supplied start/loading/settings requirements (a pasted text,
+not kept in the repository);
 SHA-256 `6ba19f83cce8a49d872cc85358113157f256e7609be2b0dd99bdef55ab695c97`.
 Examples are design input, never implementation evidence. Coordinator
 `01a07c34-a7cd-7590-9804-3303b459da0d` authorized documentation only.

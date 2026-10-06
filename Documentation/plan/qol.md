@@ -73,7 +73,7 @@ references `art/references/inspo/codex/`.
 
 1. Runtime export of the frames with their maps (UV, tabs, glow) into
    `game/assets/runtime/ui/dusk_codex/v1/` with provenance hashes; a dated
-   backup and the integration gates of AGENTS.md apply.
+   backup and the integration gates of CLAUDE.md apply.
 2. A menu scene: the book at 2× native scale, everything else hidden; the
    game draws each page at runtime (pixel font, the entry's layout) into a
    page texture and maps it through the frames' UV maps with the C+ tone

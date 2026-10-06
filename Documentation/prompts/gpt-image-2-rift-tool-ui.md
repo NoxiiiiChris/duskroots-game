@@ -178,4 +178,4 @@ Integration notes (for the implementer, not for the image model):
 - Replace `RiftToolHud._icon`, `RiftToolHud.material_icon` and the
   `FusionPanel` drawing with the sliced textures; keep the element icons
   keyed by `Entity.BASE_ELEMENTS`.
-- Asset review and hashes before integration (AGENTS.md).
+- Asset review and hashes before integration (CLAUDE.md).
