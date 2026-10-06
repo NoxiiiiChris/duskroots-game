@@ -1,5 +1,51 @@
 # Development log
 
+## 2026-10-04 — Locomotion rework: Fadenfuchs
+
+Branch `claude/great-mclaren-a7a115` (not yet merged into main); approved by the
+user 2026-10-04 on the review pages. Third figure of the locomotion rework
+package (after the Moosling and the Rifthollow) and the first four-legged mob.
+Next: the Kiesel-Molch, in a fresh session, then Glutkäfer, Eisschnepfe, Slime.
+
+- User decisions (each asked with options): walk 0.3 m/s (four-beat, 8 poses;
+  the curious approach walks at it too, before 0.24), a new trot of 1.0 m/s
+  (diagonal pairs, 4 poses; wander legs of 3 m or more, later the companion's
+  follow), the gallop of the flight at 2.6 m/s (6 poses); on the spot it turns
+  in steps when calm and with a hop when in a hurry; one pivot for every
+  direction; its own step sound every 0.3 m of the way, a print, dust or splash
+  with every paw; the juvenile walks the same clips at 70 % of the pace (before
+  85 %); the pounce clip stays and the game moves the body pose by pose in its
+  three air poses (0.9 m), never toward lava.
+- 40 planned clips, 173 poses, all at 100 ms: starts, stops after either exit
+  strike, curves, gait changes walk-trot, trot-flee and walk-flee, step turns of
+  45 degrees (diagonal pairs), the hop turn.
+- Tail: the user found it stiff; it now runs a wave from root to tip (5 bones
+  stay, 8 showed no difference) in every gait and in the nine keyed clips (idle,
+  curious, sit, sleep, jump, fall, pounce, attack, tame), re-rendered and
+  approved again.
+- Runtime `game/assets/runtime/creatures/fadenfuchs/v2` and `v2_juvenile` (49
+  clips, 1920 frames each); v1 removed from the repo; backups in
+  `~/Desktop/Duskroot_Archive/` (`2026-10-04_fadenfuchs_master_before_locomotion.blend`,
+  `2026-10-04_fadenfuchs_v1_runtime.zip`, sha256 `079740349d3d785bf3579345bdd65a7218fb5aafde7198608eefe9695c1aad30`).
+- Game: `fadenfuchs.gd` walks by `GaitWalker` with `ActorContact` and
+  `ActorFeet` (per-paw contact); the speed constants and the per-direction pivot
+  are removed. New headless test `game/tests/test_fadenfuchs_gaits.gd` (adult and
+  juvenile) passes.
+- Shared tools: `creature_gait.py` gained `change(join=)` and a lead phase for
+  many-legged gait changes (the planned motions of Moosling, Rifthollow and
+  Gaiathyr unchanged, fingerprint checked); `creature_rig.ik_misses`;
+  `creature_export` scales a size variant's paces and foot radius; a stale
+  duplicated block was removed from `gait_review.py`.
+- Verification limits: by user decision 2026-10-04 no Godot window in this
+  package (no prop-stage baseline, no captures). Open for the user's play test:
+  the walk in the generated world, the trot on wander legs, the pounce's stepped
+  leap, the hop turn out of a rest, landings on steps, the one pivot against the
+  old standing position. Details in
+  `docs/pipeline/README.md` "Fadenfuchs (runtime v2".
+- Open question to the user (audio, asked, not decided): own sounds for the
+  fox's hop turn and its gallop (today its step sound by distance and the
+  surface's footfall per paw).
+
 ## 2026-10-04 — Rifthollow: 6-pose gaits and a figure drawn on the body (runtime v4)
 
 The user found the 4-pose walk and run jerky in the game and asked for 6 poses
@@ -38,6 +84,25 @@ then deleted.
 - Lesson: a figure the camera follows must be drawn on the body; see the skill
   `duskroot-blender-sprites` section 4D.
 
+## 2026-10-04 — Gaiathyr phase 3: documented as complete, Nerevyth handed over
+
+Branch `claude/bold-cartwright-02d7b3`; documentation only, no code, no asset
+and no sound changed.
+
+- Gaiathyr is complete as the second Ancient: the state table and his section
+  in `docs/pipeline/README.md`, `art/blender/ancients/README.md`, plan §14.6 /
+  §14.7, the roadmap's Ancients lane, the project state and the document layer
+  say so. The canon row already names him a colossus on fists and feet
+  (two-armed, user 2026-10-02); no four-armed statement is left outside the
+  user's verbatim briefing, which carries the exception at its top.
+- Open points recorded, nothing changed (user 2026-10-04): the export's 127 MB
+  in git, the capture tools sized for Sylvaroth (adapted with Nerevyth),
+  `ancient_actor.gd` at 590 lines (split with the next addition), heavy-step
+  variants per surface, his fight (test values).
+- Audio check: no new sound events.
+- Nerevyth (water, serpentine leviathan without legs) is handed to a fresh
+  session for its phase 1.
+
 ## 2026-10-04 — Gaiathyr phase 2: game integration and sounds (merged into main)
 
 Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
@@ -73,8 +138,7 @@ Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
   `CLEARING_M` 6.5 m; `App.developer_ancient` names it, `--ancient=<id>` or a
   script before `open_world(null)`); checked headless: he walks 9 m east without
   a stop.
-- Open: phase 3 (state table, canon row, handover of Nerevyth) in its
-  own session; `ancient_actor.gd` is at
+- Open then (phase 3 is done, see the entry above): `ancient_actor.gd` is at
   590 lines (split with the next addition); the export weighs 127 MB in git.
 
 ## 2026-10-03 — Locomotion rework: Rifthollow
@@ -121,7 +185,7 @@ meets the locomotion quality rule. Next: the Fadenfuchs, in a fresh session.
   50 mm in a 45 degree turn; wading seen in the generated world; 42 approved
   keyed clips bit-identical to v1; prop stage identical to the baseline (night:
   only the player's glow). Details in
-  `Project_Knowledge/project-state/06-validation-status.md`.
+  `Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md`.
 - Open: the Fadenfuchs next; trudging and the swim gait's rest not seen in the
   game yet (the user's play test); known limits: a standing foot moves 29 mm per step on diagonals.
 ## 2026-10-03 — Gaiathyr phase 1 approved and merged
@@ -146,9 +210,10 @@ the chest and face seams. Merged into main.
 
 ## 2026-10-02 — Gaiathyr phase 1: Blender master, clips, FX layer, pixel look
 
-Branch `claude/amazing-neumann-ff3c25`, not merged; the second Ancient's phase 1
-(Blender master, clips, FX layer, pixel look, review page) awaits the user's
-review. Not in the game.
+Branch `claude/amazing-neumann-ff3c25`; the second Ancient's phase 1
+(Blender master, clips, FX layer, pixel look, review page). State at the time:
+not merged, awaiting the user's review, not in the game (approved and merged
+2026-10-03, on the test stage since 2026-10-04, see the entries above).
 
 - Source finding and user decisions: the source GLB is not four-armed but a
   colossus on fists and feet (two huge arms, two short pillar legs, no lower
@@ -181,7 +246,7 @@ review. Not in the game.
 - Validated: planner self-check clean, a planted limb drifts at most 0.09 mm in
   all 17 travel clips, reach check passes for all 882 poses, Sonnet code review
   fixed before the review (details in
-  `Project_Knowledge/project-state/06-validation-status.md`).
+  `Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md`).
 - Open: the user's review of the clips, the start and stop lengths to confirm
   (the 1.0 to 1.5 s first proposed is not reachable for the slow stride and the
   walk), the merge; then phase 2 in its own session (runtime export,
@@ -216,7 +281,7 @@ Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (open).
 - Validated: planner self-check clean, planted foot drift at most 0.1 mm,
   scenario run in the real game, prop stage identical to the baseline, Sonnet
   code review fixed before the commit (details in
-  `Project_Knowledge/project-state/06-validation-status.md`).
+  `Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md`).
 - Open: Rifthollow next (own session); known limits: a gait pair without its
   own change clip goes through stop and start (Moosling: trot to flee), a way
   less than about 30 degrees off the facing does not curve, the mobs not
@@ -351,7 +416,7 @@ already used for cover builds. The body guards in the staging, swap and
 prop jobs went as dead code; `_collect_rebuilds` checks that the body still
 exists before it uses it. Staging order, collision readiness, physics,
 movement and input are unchanged. Verification:
-[validation status](../../Project_Knowledge/project-state/06-validation-status.md).
+[validation status](../../Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md).
 
 ## 2026-09-30 — Performance deferred to the final test before the alpha release
 

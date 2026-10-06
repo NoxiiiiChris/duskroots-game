@@ -1,7 +1,7 @@
 """The document layer: what the current documentation says, as graph nodes.
 
 Reading documents needs a language model, so it is not part of a normal build.
-Sonnet subagents extract each document once (see doc_extraction_brief.md); the
+A model extracts each document once (see doc_extraction_brief.md); the
 checked result lives in `doc_layer/<document path>.json` with the document's
 hash, is tracked in git, and every build merges the entries that still match
 their document. A changed document is reported as pending until it is re-read.
@@ -14,7 +14,6 @@ import shutil
 from pathlib import Path
 
 from crosslinks import Crosslinks
-from gd_parse import GAME_DIR
 from gd_project import Project
 from graph_model import (ENCODING, EXTRACTED, INFERRED, READ_BY_MODEL, SCORE_EXTRACTED, SCORE_STRONG,
                          GraphBuilder, file_id, make_id, walk_files)
@@ -27,30 +26,11 @@ LAYER_EXTENSION = '.json'
 PLAN_PATTERN, RESULT_PATTERN = '*.todo.json', '*.result.json'
 # One subagent reads about this much; a longer document gets a chunk of its own.
 CHUNK_WORDS = 14_000
-# Directories whose Markdown is not current project documentation: retired or
-# historical documents (AGENTS.md: "historical evidence only"), third-party
-# files, other checkouts, generated output.
-EXCLUDED_DOC_DIRS = (
-    '.git', '.claude', '.tools', 'MCPs', 'Claude outputs', 'graphify-out', 'build', 'artifacts',
-    'audio_review', 'visuals_v2_review', 'concept-art', 'promo',
-    'Documentation/archive',
-    # PixelLab and Sprite-Fusion era contracts, image-generation prompts and the
-    # 2026-09-12 audit: not needed for programming (user decision 2026-10-02).
-    'Documentation/asset-pipeline', 'Documentation/prompts', 'Documentation/audits',
-    'Project_Knowledge/project-state/history',
-    'Project_Knowledge/project-state/snapshots',
-    # game/art/README.md: 2d is legacy runtime art, 3d is retained diagnostic evidence.
-    f'{GAME_DIR}/.godot', f'{GAME_DIR}/addons', f'{GAME_DIR}/assets', f'{GAME_DIR}/art/2d',
-    f'{GAME_DIR}/art/3d', f'{GAME_DIR}/art/vendor',
-)
-EXCLUDED_DIR_NAMES = ('node_modules', '__pycache__')
-# Codex-era documents, not maintained since 2026-09-23, and this tool's own brief.
-EXCLUDED_FILES = (
-    'Duskroots_Technical_Design_Paper.md',
-    'Farming_Game_Master_Prompt.md',
-    'Documentation/ai-development-contract.md',
-    BRIEF_PATH,
-)
+# Reading a document costs a model, so only the binding documents are in scope
+# (user decision 2026-10-06): the plan, the architecture and the pipeline state.
+# Status pages, logs and everything historical stay out.
+SCOPE_DIRS = ('Documentation/plan',)
+SCOPE_FILES = ('Documentation/architecture.md', 'docs/pipeline/README.md')
 NODE_KINDS = ('decision', 'rule', 'phase', 'system', 'feature', 'entity', 'tool', 'asset',
               'open_question')
 # Decisions and rules are Graphify 'rationale' nodes, everything else a 'concept'.
@@ -64,8 +44,10 @@ CLASS_PREFIX, CODE_PREFIX, DOC_PREFIX = 'class:', 'code:', 'doc:'
 
 
 def documents_in_scope(repo_root: Path) -> list[str]:
-    return [path for path in walk_files(repo_root, '', EXCLUDED_DOC_DIRS, EXCLUDED_DIR_NAMES)
-            if path.endswith(DOCUMENT_EXTENSION) and path not in EXCLUDED_FILES]
+    documents = [path for directory in SCOPE_DIRS for path in walk_files(repo_root, directory, ())
+                 if path.endswith(DOCUMENT_EXTENSION)]
+    documents += [path for path in SCOPE_FILES if (repo_root / path).is_file()]
+    return sorted(documents)
 
 
 def _sha256(path: Path) -> str:

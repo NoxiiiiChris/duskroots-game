@@ -10,10 +10,11 @@ No generator execution, workers, Manager or production effect.
 
 ## Documentation architecture
 
-The canonical new product specification is
-`../Duskroots_Technical_Design_Paper.md`. The executable agent brief is
-`../Farming_Game_Master_Prompt.md`; the mandatory agent workflow is
-`ai-development-contract.md`.
+The Codex-era product specification
+(`archive/Duskroots_Technical_Design_Paper.md`), agent brief
+(`archive/Farming_Game_Master_Prompt.md`) and agent workflow
+(`../.claude/archive/codex-legacy/ai-development-contract.md`) are archived
+and historical only. The working rules are in `../CLAUDE.md`.
 
 Global implementation status lives under
 `../Project_Knowledge/project-state/`. Detailed domain truth lives under
@@ -87,7 +88,7 @@ and all Blender-rebuilt creatures face eight directions through `OctantFacing`
 (`game/scripts/entities/mobs/`). The four-direction rule above applies only to
 directional actors not yet rebuilt through the Blender pipeline;
 `CardinalFacing` keeps the camera yaw and world/screen conversion. See
-AGENTS.md, direction rule.
+CLAUDE.md, direction rule.
 
 Node3D/world space, logical height and depth, semantic terrain data, collision,
 navigation, lighting, camera systems and invisible technical proxies remain
@@ -109,7 +110,7 @@ domain consequences are recorded in the existing
 supplied rationale was the
 [Sprite-Fusion migration specification](archive/sprite-fusion-migration.md),
 archived with Sprite-Fusion on 2026-09-24; the production path is the Blender
-pixel pipeline (`AGENTS.md`).
+pixel pipeline (`CLAUDE.md`).
 
 ## Current milestone boundary
 

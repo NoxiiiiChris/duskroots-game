@@ -87,7 +87,7 @@ const PROFILES := "res://../tools/blender_pixel/profiles/"
 ## A creature's still frame: the first of these clips it has.
 const IDLE_CLIPS := ["idle_south","idle_loop_south","perch_south"]
 const CREATURES := {"slime":"res://assets/runtime/creatures/slime/v3/",
-	"moosling":Moosling.DATA_ROOT,"fadenfuchs":"res://assets/runtime/creatures/fadenfuchs/v1/",
+	"moosling":Moosling.DATA_ROOT,"fadenfuchs":Fadenfuchs.DATA_ROOT,
 	"glutkaefer":Glutkaefer.DATA_ROOT,"eisschnepfe":Eisschnepfe.DATA_ROOT,"kieselmolch":Kieselmolch.DATA_ROOT}
 const VIEWPORT := Vector2i(1280,800)
 const GAP_M := 0.8

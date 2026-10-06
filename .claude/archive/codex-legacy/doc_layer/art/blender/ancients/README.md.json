@@ -1,0 +1,234 @@
+{
+ "source": "art/blender/ancients/README.md",
+ "sha256": "b53c06e449afb06cd859c2610166886755980441768d91be30bec5b65506ff96",
+ "summary": "Source models of the eight Ancients (inputs for the Blender pipeline rebuild), their immutable originals, LFS rule, rebuild order and state, known fixes and the sprite lighting rule.",
+ "nodes": [
+  {
+   "label": "Ancient source models are inputs, never runtime art",
+   "kind": "rule",
+   "line": 7,
+   "note": "User-supplied rigged models received 2026-09-26; never edit the sources in place; derived changes are recorded in each asset's character.json."
+  },
+  {
+   "label": "Ancient source GLBs versioned with Git LFS",
+   "kind": "decision",
+   "line": 19,
+   "note": "User decision 2026-09-26; pattern in the root .gitattributes, LFS OID = sha256; about 330 MB in total; originals archived read-only with SHA256SUMS."
+  },
+  {
+   "label": "Ancients rebuilt one after another, one session each",
+   "kind": "decision",
+   "line": 9,
+   "note": "Scheduled last 2026-09-26; since the Sylvaroth pilot (user 2026-09-30) in the order of the table: Sylvaroth, Gaiathyr, Nerevyth, Pyrathos, Iskariel, Aurelion, Selunara, Astravae."
+  },
+  {
+   "label": "Briefing rigs apply to every Ancient except Gaiathyr",
+   "kind": "decision",
+   "line": 73,
+   "note": "User decisions 2026-09-30; every Ancient gets combat clips with environment attacks and FX; boss fights end in calming, never death."
+  },
+  {
+   "label": "Gaiathyr stays two-armed as delivered",
+   "kind": "decision",
+   "line": 63,
+   "note": "User 2026-10-02: a colossus on fists and feet with two huge arms and short pillar legs; the briefing's four-armed rig does not apply."
+  },
+  {
+   "label": "Ancient sprites follow the world-sprite lighting rule",
+   "kind": "rule",
+   "line": 85,
+   "note": "Lit like the ground they stand on via dr_lighting_sprite_world.gdshaderinc or WorldSpriteLight.attach(sprite) (merge ba99f42b, 2026-09-26); never SpriteBase3D.shaded = true."
+  },
+  {
+   "label": "Nerevyth back side is too flat",
+   "kind": "open_question",
+   "line": 79,
+   "note": "User note 2026-09-26: must be reshaped before or during the rebuild."
+  },
+  {
+   "label": "Nerevyth has only 15 joints for a serpent body",
+   "kind": "open_question",
+   "line": 81,
+   "note": "Likely too few for a flowing spine; to check in Blender."
+  },
+  {
+   "label": "Other six Ancients not yet opened in Blender",
+   "kind": "open_question",
+   "line": 43,
+   "note": "Orientation, scale and stray objects unknown; Sylvaroth, Nerevyth and Astravae have no reference PNG."
+  },
+  {
+   "label": "Sylvaroth rebuild complete 2026-10-02",
+   "kind": "phase",
+   "line": 49,
+   "note": "Pilot rebuild: own rig after the briefing, 29 clips, FX layer, C+ look, master built by tools/blender_pixel/characters/sylvaroth/build_master.py; plays on the test stage only."
+  },
+  {
+   "label": "Gaiathyr rebuild complete 2026-10-04",
+   "kind": "phase",
+   "line": 59,
+   "note": "Master built by tools/blender_pixel/characters/gaiathyr/build_master.py, 39 clips at the 100 ms beat, runtime v1 (127 MB), four ground contacts, 24 sounds; open: his fight, heavy-step variants, export size in git."
+  },
+  {
+   "label": "Nerevyth rebuild is next",
+   "kind": "phase",
+   "line": 70,
+   "note": "Phase 1 handed to a fresh session on 2026-10-04."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 9,
+   "note": "Rebuild path for the Ancients (duskroot-blender-sprites skill, docs/pipeline/)."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 26,
+   "note": "Nature Ancient."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 27,
+   "note": "Earth Ancient."
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 28,
+   "note": "Water Ancient (file says Storm/Water)."
+  },
+  {
+   "label": "WorldSpriteLight",
+   "kind": "system",
+   "line": 91
+  },
+  {
+   "label": "AncientActor",
+   "kind": "system",
+   "line": 56
+  }
+ ],
+ "edges": [
+  {
+   "from": "Ancient source models are inputs, never runtime art",
+   "to": "Blender pixel pipeline",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "Ancient source GLBs versioned with Git LFS",
+   "to": "Ancient source models are inputs, never runtime art",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Ancients rebuilt one after another, one session each",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Ancients rebuilt one after another, one session each",
+   "to": "doc:Documentation/plan/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Briefing rigs apply to every Ancient except Gaiathyr",
+   "to": "doc:docs/pipeline/ancients_briefing.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Gaiathyr stays two-armed as delivered",
+   "to": "Briefing rigs apply to every Ancient except Gaiathyr",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "Ancient sprites follow the world-sprite lighting rule",
+   "to": "class:WorldSpriteLight",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 91
+  },
+  {
+   "from": "Nerevyth back side is too flat",
+   "to": "Nerevyth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 79
+  },
+  {
+   "from": "Nerevyth has only 15 joints for a serpent body",
+   "to": "Nerevyth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 81
+  },
+  {
+   "from": "Nerevyth rebuild is next",
+   "to": "Nerevyth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Nerevyth rebuild is next",
+   "to": "Nerevyth back side is too flat",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Sylvaroth rebuild complete 2026-10-02",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 49
+  },
+  {
+   "from": "Sylvaroth rebuild complete 2026-10-02",
+   "to": "code:tools/blender_pixel/characters/sylvaroth/build_master.py",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 52
+  },
+  {
+   "from": "Sylvaroth rebuild complete 2026-10-02",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Gaiathyr rebuild complete 2026-10-04",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "Gaiathyr rebuild complete 2026-10-04",
+   "to": "code:tools/blender_pixel/characters/gaiathyr/build_master.py",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 61
+  },
+  {
+   "from": "Gaiathyr rebuild complete 2026-10-04",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 65
+  }
+ ]
+}

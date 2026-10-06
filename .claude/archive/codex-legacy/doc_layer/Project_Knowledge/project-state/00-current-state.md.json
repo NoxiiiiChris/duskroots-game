@@ -1,0 +1,382 @@
+{
+ "source": "Project_Knowledge/project-state/00-current-state.md",
+ "sha256": "403edbc0598202e2e68be99d6cbafae30131718304fc43e52c2c66a422568751",
+ "summary": "Status page of the project as of 2026-10-03/04: binding plan, what is merged into main, the world-contact and locomotion work, the Ancients and what is in progress.",
+ "nodes": [
+  {
+   "label": "Roadmap alpha-plan.md is the binding plan",
+   "kind": "rule",
+   "line": 3,
+   "note": "The roadmap is generated from Documentation/roadmap/roadmap.json by tools/roadmap/build_roadmap.py; decisions live in Documentation/plan/ (restructured with the user 2026-09-30)."
+  },
+  {
+   "label": "Release path: closed Playtest A9, then performance test, then alpha release",
+   "kind": "decision",
+   "line": 13,
+   "note": "User 2026-09-30: closed Playtest A9 (private builds, target Spring 2027), then the only performance test, then the alpha release (Steam Playtest app, date open)."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 13,
+   "note": "Closed Playtest, private builds, target Spring 2027."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 150,
+   "note": "Depth, water and caves (the former A4.6 is its part 4); in progress on branch claude/jovial-lamarr-218ce6."
+  },
+  {
+   "label": "Phase A4.9",
+   "kind": "phase",
+   "line": 162,
+   "note": "The rest of the magic and ash biomes, mockups first; next."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 38,
+   "note": "Respawn screen belongs here; movement package comes before A5."
+  },
+  {
+   "label": "Cliff drops and movement package scheduled",
+   "kind": "decision",
+   "line": 36,
+   "note": "User 2026-10-01: cliff drops with fall damage in A4.8, movement package (swimming, ledge pull-up, glide) after the A4.8 merge and before A5, respawn screen in A5, pull-up and glide unlocks in A6. Deep water stays closed."
+  },
+  {
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 104,
+   "note": "Binding since 2026-10-01 (AGENTS.md): Sylvaroth-level locomotion holds for everything that walks and is built or rebuilt through the Blender pipeline."
+  },
+  {
+   "label": "Locomotion rework runs figure by figure",
+   "kind": "decision",
+   "line": 106,
+   "note": "User 2026-10-02: Rifthollow and the six existing mobs are reworked one figure per session; foundation and Moosling done 2026-10-02, Rifthollow done 2026-10-04."
+  },
+  {
+   "label": "Rifthollow gaits of 6 poses, figure drawn on the body",
+   "kind": "decision",
+   "line": 113,
+   "note": "User 2026-10-04: walk, run, wade and trudge are planned 6-pose gaits at the 100 ms beat (the 4-pose gaits read as jerky); figure drawn on the body the camera follows; paces, physics and input unchanged."
+  },
+  {
+   "label": "Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe and Slime do not meet the locomotion rule yet",
+   "kind": "open_question",
+   "line": 120,
+   "note": "Still to be reworked, one figure per session."
+  },
+  {
+   "label": "World contact work packages WP1 to WP3",
+   "kind": "phase",
+   "line": 45,
+   "note": "Branch feature/actor-world-contact, merged into main 2026-10-02: WP1 Sylvaroth locomotion and per-foot contact, WP2 shared mob world contact, WP3 abilities act on the world."
+  },
+  {
+   "label": "Mobs use WorldGait and trudge through snow and swamp at 0.85",
+   "kind": "decision",
+   "line": 56,
+   "note": "WP2: mobs use WorldGait like the player; ActorContact keeps each mob body on the ground, hops steps, falls drops, eases small steps and keeps mobs out of lava."
+  },
+  {
+   "label": "Only heavy blows dent terrain; world actor never touches rift-core plots",
+   "kind": "rule",
+   "line": 82,
+   "note": "WP3: heavy blows dent the terrain permanently, but the world actor touches no column of any rift-core plot, the player's included; submit refuses the actor 'world', host code uses submit_as_world."
+  },
+  {
+   "label": "Player is thrown back only by a push of 5 m/s or more",
+   "kind": "rule",
+   "line": 79,
+   "note": "A lighter blow only nudges a step with the hurt gesture (user decisions 2026-10-01/02)."
+  },
+  {
+   "label": "Mobs hold blows while another creature stands in them, then circle",
+   "kind": "rule",
+   "line": 86,
+   "note": "BlowHold: hold the blow, wait 0.6 s, circle to a free side; a creature hit by anyone but the player flinches and resumes, only the player's blow turns it on the player."
+  },
+  {
+   "label": "Ancients play on the test stage only",
+   "kind": "decision",
+   "line": 40,
+   "note": "Sylvaroth and Gaiathyr are on the promo/dev test stage (--stage=ancient), never in normal play; Ancient blows are test values."
+  },
+  {
+   "label": "Gaiathyr stays two-armed as delivered",
+   "kind": "decision",
+   "line": 133,
+   "note": "User 2026-10-02: the briefing's four-armed rig does not apply; all four limbs on IK, 39 clips at the 100 ms beat."
+  },
+  {
+   "label": "Performance deferred to final test before alpha release",
+   "kind": "decision",
+   "line": 163,
+   "note": "No performance checks during development; findings go to Documentation/progress/performance.md."
+  },
+  {
+   "label": "Old test suites deleted 2026-09-29",
+   "kind": "decision",
+   "line": 165,
+   "note": "User decision; tools/check.py runs Godot import, file audits, roadmap check and test_terrain_v6.gd (41 checks); each phase adds the tests that guard it."
+  },
+  {
+   "label": "Nerevyth next Ancient phase 1 in its own session",
+   "kind": "phase",
+   "line": 147,
+   "note": "Water, the third Ancient."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 29,
+   "note": "Player character; 31 clips, movement clips, runtime v4."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 109,
+   "note": "Runtime v4 with four gaits, approved 2026-10-02."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 40,
+   "note": "First Ancient, on the Ancient test stage."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 124,
+   "note": "Second Ancient, complete 2026-10-04, test stage only."
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 147,
+   "note": "Water Ancient, next."
+  },
+  {
+   "label": "ActorContact",
+   "kind": "system",
+   "line": 57
+  },
+  {
+   "label": "WorldImpacts",
+   "kind": "system",
+   "line": 77
+  },
+  {
+   "label": "BlowHold",
+   "kind": "system",
+   "line": 86
+  },
+  {
+   "label": "PlayerStride",
+   "kind": "system",
+   "line": 117
+  },
+  {
+   "label": "AncientActor",
+   "kind": "system",
+   "line": 41
+  },
+  {
+   "label": "WorldGait",
+   "kind": "system",
+   "line": 33
+  },
+  {
+   "label": "ActorFeet",
+   "kind": "system",
+   "line": 119
+  }
+ ],
+ "edges": [
+  {
+   "from": "Release path: closed Playtest A9, then performance test, then alpha release",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Performance deferred to final test before alpha release",
+   "to": "Release path: closed Playtest A9, then performance test, then alpha release",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 163
+  },
+  {
+   "from": "Cliff drops and movement package scheduled",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 36
+  },
+  {
+   "from": "Cliff drops and movement package scheduled",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Locomotion rework runs figure by figure",
+   "to": "Locomotion quality rule",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 106
+  },
+  {
+   "from": "Rifthollow gaits of 6 poses, figure drawn on the body",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 113
+  },
+  {
+   "from": "Rifthollow gaits of 6 poses, figure drawn on the body",
+   "to": "class:PlayerStride",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 117
+  },
+  {
+   "from": "Rifthollow gaits of 6 poses, figure drawn on the body",
+   "to": "class:ActorFeet",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 119
+  },
+  {
+   "from": "Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe and Slime do not meet the locomotion rule yet",
+   "to": "Locomotion quality rule",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 120
+  },
+  {
+   "from": "World contact work packages WP1 to WP3",
+   "to": "Locomotion quality rule",
+   "relation": "rationale_for",
+   "confidence": "INFERRED",
+   "line": 104
+  },
+  {
+   "from": "Mobs use WorldGait and trudge through snow and swamp at 0.85",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Mobs use WorldGait and trudge through snow and swamp at 0.85",
+   "to": "class:ActorContact",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Mobs use WorldGait and trudge through snow and swamp at 0.85",
+   "to": "World contact work packages WP1 to WP3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 54
+  },
+  {
+   "from": "Only heavy blows dent terrain; world actor never touches rift-core plots",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "Only heavy blows dent terrain; world actor never touches rift-core plots",
+   "to": "World contact work packages WP1 to WP3",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 75
+  },
+  {
+   "from": "Player is thrown back only by a push of 5 m/s or more",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 79
+  },
+  {
+   "from": "Mobs hold blows while another creature stands in them, then circle",
+   "to": "class:BlowHold",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 86
+  },
+  {
+   "from": "Ancients play on the test stage only",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 40
+  },
+  {
+   "from": "Ancients play on the test stage only",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Ancients play on the test stage only",
+   "to": "Gaiathyr",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 124
+  },
+  {
+   "from": "Gaiathyr stays two-armed as delivered",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 133
+  },
+  {
+   "from": "Nerevyth next Ancient phase 1 in its own session",
+   "to": "Nerevyth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 147
+  },
+  {
+   "from": "Moosling",
+   "to": "Locomotion rework runs figure by figure",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 109
+  },
+  {
+   "from": "Old test suites deleted 2026-09-29",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 166
+  },
+  {
+   "from": "Roadmap alpha-plan.md is the binding plan",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Roadmap alpha-plan.md is the binding plan",
+   "to": "code:tools/roadmap/build_roadmap.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  }
+ ]
+}

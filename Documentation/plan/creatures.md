@@ -61,7 +61,7 @@ The Sylvaroth locomotion review (gaits with start and stop transitions, the
 Animationen sind sehr gut geworden"). The user wants this quality for all
 other Ancients and for all mobs and characters.
 
-**The locomotion quality is a binding rule** (user 2026-10-01, AGENTS.md
+**The locomotion quality is a binding rule** (user 2026-10-01, CLAUDE.md
 "Locomotion quality rule"): everything that walks moves at the 100 ms beat
 with start and stop transitions, planted feet and per-foot ground contact.
 Every future mob, character and Ancient is built to it from its first version,
@@ -317,7 +317,7 @@ implementation and numbers in
   only); `CameraTremor` has no settings entry; the locomotion rework package
   for the Rifthollow and the existing mobs is in progress, figure by figure
   (see "Locomotion rework package" below; shared foundation and Moosling done,
-  user 2026-10-02; Rifthollow done, approved 2026-10-03); the new sounds of the blows come later with the audio
+  user 2026-10-02; Rifthollow done, approved 2026-10-03; Fadenfuchs done, approved 2026-10-04); the new sounds of the blows come later with the audio
   package (user 2026-10-02).
 
 #### Locomotion rework package (user 2026-10-02)
@@ -327,8 +327,10 @@ Glutkäfer, Eisschnepfe, Kiesel-Molch brought to the locomotion quality rule) is
 worked figure by figure, each figure in its own session with its own questions,
 review and approval (user 2026-10-02). Order: the shared foundation plus the
 Moosling (done, approved 2026-10-02), the Rifthollow (done, approved
-2026-10-03), then Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe and Slime
-(open; next the Fadenfuchs, in a fresh session). Per figure the user is
+2026-10-03), the Fadenfuchs (done, approved 2026-10-04, branch
+`claude/great-mclaren-a7a115`, in main since 2026-10-06), then Kiesel-Molch,
+Glutkäfer, Eisschnepfe and Slime (open; next the Kiesel-Molch, in a fresh
+session). Per figure the user is
 asked how the rule reads for it (Slime hops, Eisschnepfe flies and hops,
 Fadenfuchs runs and jumps, Kiesel-Molch rams).
 
@@ -392,3 +394,24 @@ player); `PlayerStride` advances the poses by the body's way (the player is
 physics-driven, no `GaitWalker`). Known limits: trudging on snow and the swim
 gait's rest were not seen deliberately in the game. Details:
 [docs/pipeline/README.md](../../docs/pipeline/README.md) "Rifthollow (runtime v4".
+
+Fadenfuchs (runtime `game/assets/runtime/creatures/fadenfuchs/v2/` and
+`v2_juvenile/`, approved by the user 2026-10-04, branch
+`claude/great-mclaren-a7a115`, in main since 2026-10-06): walk 0.3 m/s (8
+poses; the curious approach walks at it too, before 0.24), a new trot of 1.0
+m/s (4 poses; wander legs of 3 m or more, later the companion's follow) and the
+gallop of the flight at 2.6 m/s (6 poses); 40 planned clips, 173 poses, all
+at 100 ms (starts, stops after either exit strike, curves, gait changes,
+45 degree step turns, a hop turn in a hurry); one pivot for every direction;
+its own step sound every 0.3 m of the way, a print, dust or splash with every
+paw (`GaitWalker`, `ActorContact`, `ActorFeet`); the juvenile walks the same
+clips at 70 % of the pace (before 85 %); the pounce clip stays and the game
+moves the body pose by pose in its three air poses (0.9 m), never toward lava.
+The tail runs a wave from root to tip (5 bones; 8 showed no difference) in
+every gait and in the nine keyed clips, which were re-rendered and approved
+again. No Godot window in this package (user 2026-10-04); open for the user's
+play test: the walk in the generated world, the trot on wander legs, the
+pounce's stepped leap, the hop turn out of a rest, landings on steps, the one
+pivot against the old standing position. Open question (audio, asked, not
+decided): own sounds for the hop turn and the gallop. Details:
+[docs/pipeline/README.md](../../docs/pipeline/README.md) "Fadenfuchs (runtime v2".

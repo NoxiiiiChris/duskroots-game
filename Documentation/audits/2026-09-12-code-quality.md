@@ -57,4 +57,4 @@ is synchronized with the paper, master prompt and executable Goal.
 Scope is current navigation, not exhaustive archival deletion. Remaining
 historical phase logs and failed attempts are intentionally retained. Current
 results and unexecuted gates belong in
-[validation](../../Project_Knowledge/project-state/06-validation-status.md).
+[validation](../../Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md).

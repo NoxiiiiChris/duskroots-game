@@ -13,7 +13,7 @@ pattern" and "Ancients pilot", and skill `duskroot-blender-sprites` §2, §4C an
   not apply to it.
 - **Motion**: procedural (harmonics, envelopes, springs), sampled at the key poses and keyed stepped (CONSTANT),
   on a natural stance, never on the rig's T/A-pose.
-- **Locomotion** (AGENTS.md, locomotion quality rule): gaits as functions of time at the world's 100 ms beat,
+- **Locomotion** (CLAUDE.md, locomotion quality rule): gaits as functions of time at the world's 100 ms beat,
   start and stop transitions, turns in steps so a foot never turns or slides on the ground, motion data
   exported with the sprites (`feet_m`, `travel_m`); from the first version of every Ancient.
 - **Clips**: the briefing's suite (Idle_Ambient, Resonance_Awaken, Attack_Primordial, locomotion) plus movement
@@ -22,7 +22,7 @@ pattern" and "Ancients pilot", and skill `duskroot-blender-sprites` §2, §4C an
 - **Environment attacks**: self-modelled FX layer (built from triangles, no polygon limit since 2026-10-02 but
   built efficiently (Sylvaroth keeps his 5-10k per effect group), rigged where sensible, ground-torn parts wear
   the ground), mandatory for every Ancient.
-- **World contact** (AGENTS.md, world contact rule): the body stands in the world through `ActorContact`,
+- **World contact** (CLAUDE.md, world contact rule): the body stands in the world through `ActorContact`,
   footfalls through `Footfalls`, every ability is a blow through `WorldImpacts` (`character.json` `abilities`);
   on the test stage only, with test values.
 - **Look**: Duskroot pixel look C+ for the FX layer and (Sylvaroth's pick) the body.

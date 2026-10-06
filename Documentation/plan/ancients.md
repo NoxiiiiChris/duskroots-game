@@ -82,7 +82,7 @@ Decisions for the test-stage Ancients (promo/dev only; §14.3 stays: no Ancient
 in normal play):
 
 The other seven Ancients are built to the same locomotion quality and world
-contact from their first version (user 2026-10-02; AGENTS.md, both rules).
+contact from their first version (user 2026-10-02; CLAUDE.md, both rules).
 
 | Topic | Decision |
 |---|---|
@@ -135,16 +135,15 @@ Decisions for building the Ancients (test stage only; §14.3 stays):
 | Per Ancient | Size, clip list, gaits, effects, glow, sounds and the blows' test values are asked for each Ancient, not carried over from Sylvaroth |
 
 State: **Sylvaroth complete** (2026-10-02; open: idle, emerge and the attacks
-move to the 100 ms beat with his fight design, §14.5). **Gaiathyr phase 1
-(Blender master, clips, FX layer, pixel look, review page) is approved by the
-user (2026-10-03) and in main; **phase 2 (game integration and sounds) is
-built (2026-10-04) on branch `claude/peaceful-shaw-dea9e4` and merged into main (2026-10-04)**
-(§14.7); phase 3 (state table, canon row, handover of Nerevyth) follows in its
-own session. The
-others are queued; known source notes: Nerevyth's back is too flat and its
-source has only 15 joints (`art/blender/ancients/README.md`).
+move to the 100 ms beat with his fight design, §14.5). **Gaiathyr complete** (2026-10-04,
+§14.7: phase 1 approved by the user 2026-10-03, phase 2 built and merged into
+main 2026-10-04, phase 3 documentation the same day; open: his fight, the blows
+are test values; heavy-step variants per surface; the export's 127 MB in git).
+**Nerevyth is next**: phase 1 is handed to a fresh session (2026-10-04); known
+source notes: its back is too flat and its source has only 15 joints
+(`art/blender/ancients/README.md`). The other five are queued.
 
-### 14.7 Gaiathyr (user 2026-10-02)
+### 14.7 Gaiathyr (user 2026-10-02 to 2026-10-04; complete)
 
 Decisions of the Gaiathyr build session (phase 1: the Blender master, clips,
 FX layer, pixel look and the review page; approved by the user 2026-10-03):
@@ -168,8 +167,9 @@ Built (phase 1, 2026-10-02) and approved by the user (2026-10-03: the clips,
 the look, the start and stop lengths and the chest core above); in main.
 Phase 2 (the runtime export, `AncientActor` on the test stage, ground contact,
 blows with test values and the sounds) was built on 2026-10-04 on branch
-`claude/peaceful-shaw-dea9e4` and merged into main (2026-10-04); phase 3 follows in
-its own session. Decisions of phase 2 (user 2026-10-04):
+`claude/peaceful-shaw-dea9e4` and merged into main (2026-10-04); phase 3
+(documentation and the handover of Nerevyth) closed him the same day. Decisions
+of phase 2 (user 2026-10-04):
 
 | Topic | Decision |
 |---|---|
@@ -179,5 +179,12 @@ its own session. Decisions of phase 2 (user 2026-10-04):
 | Stage glade | The test stage's prop-free glade depends on the Ancient it is laid out for: `AncientStage.CLEARINGS_M` gives Gaiathyr 11 m (his column line and boulder reach 10 m), every other Ancient keeps `CLEARING_M` 6.5 m. `App.developer_ancient` names that Ancient (`--ancient=<id>` at launch, or a script sets it before `open_world(null)`; `capture_ancient_stage.gd` does). Checked headless: he walks 9 m east without a stop |
 | Sounds | Character "stone with a deep voice": grinding rock, rumbling earth, a deep mineral hum and low crystal ring; roar and breath with a deep throaty animal voice. Variations: steps 4, voice (breath in and out, roar, hurt, calm) 5, the rest 3. 24 events `sfx_cr_gaia_*`, 84 takes, all signed off |
 
+Left open (user 2026-10-04): the runtime export weighs 127 MB in git (Sylvaroth
+47 MB) and stays as it is for now, the question returns when more Ancients
+arrive; the capture tools (`capture_ancient_stage.gd`: the stride cut at 160
+poses, the contact cell) are still sized for Sylvaroth and are adapted with
+Nerevyth; heavy-step variants per surface come later with the audio package
+(not decided); his fight is designed with the encounter.
+
 State and technical details:
-[docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-phase-1-approved-2026-10-03).
+[docs/pipeline/README.md](../../docs/pipeline/README.md#gaiathyr-ancient-2-complete-2026-10-04).

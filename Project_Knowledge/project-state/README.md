@@ -5,13 +5,10 @@ What is true now. The binding plan is the roadmap
 is `~/Desktop/Duskroot-Roadmap.html`. Historical statements never count as
 fresh runtime evidence.
 
-## Current pages
+## Current page
 
-Updated at every phase end (CLAUDE.md §5):
-
-- [00 Current state](00-current-state.md)
-- [03 Open work](03-open-work.md)
-- [06 Validation status](06-validation-status.md)
+The state is one page since 2026-10-06: [STATE.md](../../STATE.md) at the
+repository root (at most 60 lines, updated at the end of a larger section).
 
 ## Codex-era pages (archived)
 
@@ -26,6 +23,10 @@ Not maintained since 2026-09-23 and moved to `history/2026-09-23/` on
 
 ## History
 
+- 2026-10-06: the last detailed [current state](history/2026-10-06/00-current-state.md),
+  [open work](history/2026-10-06/03-open-work.md) and
+  [validation status](history/2026-10-06/06-validation-status.md), merged into
+  `STATE.md`.
 - 2026-09-23: the former [current state](history/2026-09-23/00-current-state.md),
   [open work](history/2026-09-23/03-open-work.md) and
   [validation status](history/2026-09-23/06-validation-status.md) before the
