@@ -2402,21 +2402,5 @@
    "hop": "turn_hop",
    "hop_pose": 1
   }
- },
- "gait_review": {
-  "note": "old look beside the new one on the review page (tools/blender_pixel/gait_review.py) until the user's approval: the v1 clips as the game played them (coupled to the ground speed)",
-  "old_version": "v1",
-  "old": {
-   "walk": {
-    "clip": "walk",
-    "rate": 1.2,
-    "label": "Alt (v1) · walk, 8 Posen, 1,2-fach abgespielt, gleitend"
-   },
-   "ram": {
-    "clip": "ram",
-    "rate": 3.38,
-    "label": "Alt (v1) · ram, 4 Posen, 3,4-fach abgespielt, gleitend"
-   }
-  }
  }
 }
