@@ -15,8 +15,7 @@ test, then the alpha release (Steam Playtest app, date open).
   knockback, death, respawn, swim); planned locomotion, runtime v4.
 - World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`,
   `BlowHold`.
-- Locomotion rework: foundation, Moosling (v4), Rifthollow, Fadenfuchs (v2),
-  Kiesel-Molch (v2; `FragmentStride` for fragment mobs with gaits).
+- Locomotion rework: foundation, Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch.
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
 - World props batch 1, plants for the bare biomes, volcanic set, basalt rock
