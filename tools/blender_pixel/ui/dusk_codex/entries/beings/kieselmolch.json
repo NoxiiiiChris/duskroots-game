@@ -14,7 +14,7 @@
   "elements": [
     "earth"
   ],
-  "sprite": "kieselmolch/v1",
+  "sprite": "kieselmolch/v2",
   "hearts": 3,
   "stats": [
     5,
@@ -23,12 +23,12 @@
   ],
   "variants": [
     {
-      "sprite": "kieselmolch/v1",
+      "sprite": "kieselmolch/v2",
       "element": "earth",
       "hidden": false
     },
     {
-      "sprite": "kieselmolch/v1",
+      "sprite": "kieselmolch/v2",
       "element": null,
       "hidden": true
     }

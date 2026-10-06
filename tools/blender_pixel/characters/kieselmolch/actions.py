@@ -1,11 +1,11 @@
-"""Kiesel-Molch Blender Actions (key poses only; keying in tools/blender_pixel/creature_actions.py).
+"""Kiesel-Molch Blender Actions (keying in tools/blender_pixel/creature_actions.py).
 
-Bone axes (creature_rig.py aligns rolls):
-- COG stands on the ground (local Y = up): loc Y lifts/lowers the body, rot X leans, scale squashes.
-- CHEST / NECK point forward (local Z = up): rot X + lifts the front, rot Z turns. HEAD points down to
-  the snout (a steep bone, local Z forward): rot X pitches it. HIPS points back: rot X + lifts the rump.
-- TAIL.1-3 point back: rot X + lifts the tip, rot Z + swings it to -X.
-- IK_{FRONT,HIND}.{L,R} own the feet (local Y = forward, Z = up): loc (x out, forward, up).
+The standing clips, the attacks, the curl, hurt and death are keyed pose by pose (below; the attacks, the
+curl, hurt and death are the approved poses of 2026-09-29, unchanged). Every clip in which the newt moves (the
+gaits with their starts, stops and curves, the turns on the spot) is planned in gaits.py as a function of time
+and sampled at the 100 ms beat (locomotion quality rule, user 2026-10-01/02); those poses are keyed as they
+are (no pose_style: the body's travel is measured on them).
+Pose parts and bone axes: poses.py.
 """
 from __future__ import annotations
 
@@ -16,23 +16,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import creature_actions as ca  # noqa: E402
 
-FEET = {"FL": "IK_FRONT.L", "FR": "IK_FRONT.R", "HL": "IK_HIND.L", "HR": "IK_HIND.R"}
-
-
-def _feet(offsets: dict[str, tuple]) -> dict:
-    """{"FL": (forward, up) or (inward, forward, up)}; inward is toward the body middle. The IK controls
-    point forward (-Y) with Z up, so their local +X is world -X: inward is local +X on the .L (+X) side."""
-    pose = {}
-    for key, value in offsets.items():
-        inward, fwd, up = value if len(value) == 3 else (0.0, *value)
-        sign = 1.0 if key.endswith("L") else -1.0
-        pose[FEET[key]] = {"loc": (inward * sign, fwd, up)}
-    return pose
-
-
-def _tail(*rz: float, lift: tuple = ()) -> dict:
-    return {f"TAIL.{i + 1}": {"rot": (lift[i] if i < len(lift) else 0.0, 0, rz[i] if i < len(rz) else 0.0)}
-            for i in range(3)}
+# its own helpers, loaded fresh from this folder (another character's poses may be cached in a live session)
+poses, gaits = ca.local_modules(HERE, ["poses", "gaits"])
+_p, _feet, _tail, FEET = poses.p, poses.foot_offsets, poses.tail_bends, poses.FEET
+ANIMS = poses.CHAR["animations"]
 
 
 # --- RIG STRESS (rig gate only, never exported to the game)
@@ -52,23 +39,6 @@ STRESS_POSES = [
 ]
 
 
-def _p(drop: float = 0.0, lean: float = 0.0, k: float = 1.0, roll: float = 0.0, chest: tuple = (0, 0, 0),
-       hips: tuple = (0, 0, 0), neck: tuple = (0, 0, 0), head: tuple = (0, 0, 0), tail: tuple = (),
-       tail_lift: tuple = (), feet: dict | None = None) -> dict:
-    """Compact Kiesel-Molch pose: drop = COG down (m), lean = forward lean (deg), k = height squash,
-    roll = COG bank (deg), chest / hips / neck / head = rot (x pitch, y, z turn) deg, tail = TAIL.1-3
-    sideways swings (deg, + = to -X), tail_lift = TAIL.1-3 lifts (deg), feet = _feet offsets."""
-    pose = {"COG": {"loc": (0, -drop, 0), "rot": (lean, 0, roll), "scale": ca.squash(k)}}
-    for bone, rot in (("CHEST", chest), ("HIPS", hips), ("NECK", neck), ("HEAD", head)):
-        if any(rot):
-            pose[bone] = {"rot": rot}
-    if tail or tail_lift:
-        pose.update(_tail(*tail, lift=tail_lift))
-    if feet:
-        pose.update(_feet(feet))
-    return pose
-
-
 CURLED = dict(drop=0.08, chest=(8, 0, 25), hips=(8, 0, 25), neck=(-30, 0, 35), head=(-25, 0, 0),
               tail=(45, 50, 55), tail_lift=(-15, -15, -20),
               feet={"FL": (0.12, -0.08, 0.1), "FR": (0.12, -0.08, 0.1), "HL": (0.12, 0.08, 0.1), "HR": (0.12, 0.08, 0.1)})
@@ -85,30 +55,6 @@ IDLE_POSES = [
     _p(k=1.0, neck=(1, 0, 0), tail=(0, 0, 3)),
     _p(k=0.996),
 ]
-
-# --- WALK: diagonal sequence (FL + HR, then FR + HL), 8 poses x 100 ms, in place; the spine snakes
-# (chest and hips turn against each other) and the tail swings with it.
-# Doubled 2026-09-29 (user): 0.5 m/s at ~12 fps with planted feet.
-A = 0.14
-LIFT = 0.04
-_STANCE = [A, A / 3, -A / 3, -A]
-_SWING = [(-A / 2, LIFT * 0.6), (0.0, LIFT), (A / 2, LIFT * 0.6), (A, LIFT * 0.15)]
-PAIRS = (("FL", "HR"), ("FR", "HL"))
-
-
-def _walk_feet(i: int) -> dict:
-    feet = {}
-    for t, pair in enumerate(PAIRS):
-        j = (i + 4 * t) % 8
-        for key in pair:
-            feet[key] = (_STANCE[j], 0.0) if j < 4 else _SWING[j - 4]
-    return feet
-
-
-_SNAKE = [6, 4, 0, -4, -6, -4, 0, 4]
-WALK_POSES = [_p(drop=(0.004 if i % 4 == 1 else 0.0), chest=(0, 0, _SNAKE[i]), hips=(0, 0, _SNAKE[i]),
-                 neck=(0, 0, -_SNAKE[i] * 0.5), tail=(-_SNAKE[i], -_SNAKE[i] * 1.2, -_SNAKE[i] * 1.2),
-                 feet=_walk_feet(i)) for i in range(8)]
 
 # --- GRAZE: 6 poses (1.4 s loop): head down to the moss, two nibbles, look up, down again.
 GRAZE_POSES = [
@@ -144,15 +90,6 @@ RAM_WINDUP_POSES = [
     _p(drop=0.035, lean=9, neck=(-11, 0, 0), head=(-6, 0, 0), feet={"FL": (-0.05, 0.0)}),
     _p(drop=0.03, lean=8, neck=(-10, 0, 0), head=(-6, 0, 0), feet={"FR": (0.06, 0.04)}),
     _p(drop=0.035, lean=9, neck=(-11, 0, 0), head=(-6, 0, 0), feet={"FR": (-0.05, 0.0), "HL": (-0.03, 0.0), "HR": (-0.03, 0.0)}),
-]
-
-# --- RAM (Granit-Rammstoss): 4 poses x 100 ms (loop), a bounding sprint with the stone skull low.
-R = 0.1
-RAM_POSES = [
-    _p(drop=0.02, lean=10, neck=(-12, 0, 0), feet={"FL": (R, 0.03), "FR": (R, 0.02), "HL": (-R, 0.0), "HR": (-R, 0.0)}),
-    _p(drop=-0.02, lean=6, neck=(-10, 0, 0), k=1.03, feet={"FL": (0.0, 0.0), "FR": (0.0, 0.0), "HL": (-R * 0.5, 0.05), "HR": (-R * 0.5, 0.05)}),
-    _p(drop=0.01, lean=12, neck=(-14, 0, 0), feet={"FL": (-R, 0.0), "FR": (-R, 0.0), "HL": (R, 0.03), "HR": (R, 0.02)}),
-    _p(drop=-0.01, lean=8, neck=(-12, 0, 0), k=1.02, feet={"FL": (-R * 0.5, 0.05), "FR": (-R * 0.5, 0.05), "HL": (0.0, 0.0), "HR": (0.0, 0.0)}),
 ]
 
 # --- STOMP (Bodenerdbeben): 8 poses (1.1 s): crouch, rear the front, top, slam both front feet (the hit),
@@ -192,21 +129,51 @@ DEATH_POSES = [
        tail_lift=(-15, -20, -30)),
 ]
 
-ACTION_KEYS = {
-    "KIESELMOLCH_RIG_STRESS": ca.keyed(STRESS_POSES),
-    "KIESELMOLCH_IDLE": ca.keyed(IDLE_POSES, step=4),
-    "KIESELMOLCH_WALK": ca.keyed(WALK_POSES),
-    "KIESELMOLCH_GRAZE": ca.keyed(GRAZE_POSES, step=4),
-    "KIESELMOLCH_STILL": ca.keyed(STILL_POSES),
-    "KIESELMOLCH_CURL": ca.keyed(CURL_POSES),
-    "KIESELMOLCH_CURLED": ca.keyed(CURLED_POSES, step=4),
-    "KIESELMOLCH_RAM_WINDUP": ca.keyed(RAM_WINDUP_POSES, step=4),
-    "KIESELMOLCH_RAM": ca.keyed(RAM_POSES),
-    "KIESELMOLCH_STOMP": ca.keyed(STOMP_POSES),
-    "KIESELMOLCH_HURT": ca.keyed(HURT_POSES),
-    "KIESELMOLCH_DEATH": ca.keyed(DEATH_POSES, step=4),
+# The tail's wave over the standing clips (user 2026-10-06: also in idle and graze; the attacks, the curl,
+# hurt and death stay as approved): per pose (phase, side deg, pitch deg) of poses.tail_wave.
+TAIL_WAVES = {
+    "IDLE": [(i / 6, 5.0, 1.5) for i in range(6)],        # one slow sway per breath
+    "GRAZE": [(i / 6, 4.0, 1.0) for i in range(6)],       # the tail idles behind the grazing head
 }
 
 
+def _waved(name: str, clip_poses: list[dict]) -> list[dict]:
+    """The clip's poses with the tail's wave added to their tail bends (a clip without one: as they are)."""
+    waves = TAIL_WAVES.get(name)
+    if waves is None:
+        return clip_poses
+    return [poses.waved(pose, poses.tail_wave(phase, side=side, pitch=pitch, pitch_cycles=1.0))
+            for pose, (phase, side, pitch) in zip(clip_poses, waves, strict=True)]
+
+
+_CLIPS = {"IDLE": IDLE_POSES, "GRAZE": GRAZE_POSES, "STILL": STILL_POSES, "CURL": CURL_POSES, "CURLED": CURLED_POSES,
+          "RAM_WINDUP": RAM_WINDUP_POSES, "STOMP": STOMP_POSES, "HURT": HURT_POSES, "DEATH": DEATH_POSES}
+# timeline frames between two keys (default creature_gait.KEY_GAP)
+KEY_STEP = {"IDLE": 4, "GRAZE": 4, "CURLED": 4, "RAM_WINDUP": 4, "DEATH": 4}
+
+
+def action_keys() -> dict[str, dict[int, dict]]:
+    """Action name -> {timeline frame: pose}: the keyed clips and the planned locomotion (gaits.py)."""
+    keys = {f"{gaits.PREFIX}_{name}": ca.keyed(_waved(name, clip), KEY_STEP.get(name, gaits.KEY_GAP))
+            for name, clip in _CLIPS.items()}
+    keys[f"{gaits.PREFIX}_RIG_STRESS"] = ca.keyed(STRESS_POSES)
+    for name, clip in gaits.CLIPS.items():
+        if len(ANIMS.get(name, {}).get("frame_durations_ms", [])) != clip.poses:
+            raise ValueError(f"{name}: character.json is stale, run tools/blender_pixel/gait_specs.py kieselmolch")
+        keys[ANIMS[name]["action"]] = ca.keyed([{**gaits.pose_at(name, t), "_fixed": True} for t in clip.starts()])
+    return keys
+
+
+def planned_frames() -> dict[str, list[int]]:
+    """Action name -> key frames of the planned clips (the legs' reach is checked on them after the build)."""
+    return {ANIMS[name]["action"]: ANIMS[name]["sample_frames"] for name, clip in gaits.CLIPS.items() if clip.motion}
+
+
+def travel(anim: str) -> list[list[float]]:
+    """Master metres the body moves from each key pose to the next, [forward, to its right], so the planted
+    feet stay where they stand (creature_motion.py -> library.json travel_m)."""
+    return gaits.travel(anim)
+
+
 def build_all(rig, style: dict | None = None) -> list[str]:
-    return ca.build_all(rig, HERE, ACTION_KEYS, style)
+    return ca.build_all(rig, HERE, action_keys(), style)

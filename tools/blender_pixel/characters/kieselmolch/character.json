@@ -5,7 +5,6 @@
  "direction_root": "KIESELMOLCH_ROOT",
  "rig": "KIESELMOLCH_RIG",
  "prefix": "KIESELMOLCH",
- "game_pivot_by_direction": "static",
  "decisions": {
   "note": "User decisions 2026-09-29 (brief + build-session question rounds), full list in Documentation/domains/entities/fragment-mobs-brief.md",
   "technique": "Blender pixel pipeline like Slime, Moosling and Fadenfuchs: the Meshy GLB is the source model, rigged and animated here, rendered in 8 directions (OctantFacing); no 3D mob in Godot",
@@ -14,11 +13,12 @@
   "drops": "stone + Sedimentkern (earth ingredient)",
   "identity": "Kiesel-Molch (kieselmolch), earth fragment of Gaiathyr, neutral-defensive; stone biome (caves later)",
   "size": "medium: 0.45 m high / 1.3 m long (length fitted; the upright tail reaches ~0.48 m)",
-  "clips": "idle 6, walk 8, graze 6, still (rock pose), curl 5 + curled 2 (uncurl = curl backwards), ram_windup 4, ram 4, stomp 8, hurt 3, death 8",
+  "clips": "idle 6, graze 6, still (rock pose), curl 5 + curled 2 (uncurl = curl backwards), ram_windup 4, stomp 8, hurt 3, death 8; the walk and the ram sprint are planned gaits (gaits.py, user 2026-10-06)",
   "model_gate_2026_09_29": "GLB unchanged (user); size as fitted in source_model",
   "look_2026_09_29": "look A Standard chosen from A (standard) / B (chunky: lone pixels removed, 1-px top rim light) / C (B + contrast 1.25, saturation 1.3, gain 1.05)",
   "glow_2026_09_29": "user 2026-09-29: only the amber eyes, subtle (low glow strength in the game); no lava glow",
-  "rig_gate_2026_09_29": "rig approved by the user from the clay stress sheet"
+  "rig_gate_2026_09_29": "rig approved by the user from the clay stress sheet",
+  "locomotion_2026_10_06": "locomotion rework (user 2026-10-06): walk 0.5 m/s in diagonal pairs, the ram sprint 2.0 m/s a planned gait run along the eight directions and corrected an octant at a time; calm it turns in steps, in a fight with a heavy hop; one pivot for every direction; an individual's pace follows its size; its creep sound every 0.6 m of the way; the tail waves in the gaits, in idle and in graze; walk <-> ram get their change clips; no Godot window in the package"
  },
  "source_model": {
   "file": "art/blender/creatures/kieselmolch/source/kieselmolch_source.glb",
@@ -218,68 +218,6 @@
     ]
    }
   },
-  "walk": {
-   "action": "KIESELMOLCH_WALK",
-   "frame_start": 1,
-   "frame_end": 16,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11,
-    13,
-    15
-   ],
-   "fps": 10,
-   "loop": true,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "A_contact",
-    "A_push",
-    "A_pass",
-    "A_end",
-    "B_contact",
-    "B_push",
-    "B_pass",
-    "B_end"
-   ],
-   "frame_count_rationale": "diagonal-sequence walk (FL+HR / FR+HL), spine and tail snake, 8 x 100 ms = 0.8 s",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ]
-   },
-   "ground_cycle_m": 0.3318,
-   "ground_cycle_note": "game metres per loop: 0.560 master m x 0.5925 (stride doubled, user 2026-09-29)"
-  },
   "graze": {
    "action": "KIESELMOLCH_GRAZE",
    "frame_start": 1,
@@ -470,48 +408,6 @@
     ]
    }
   },
-  "ram": {
-   "action": "KIESELMOLCH_RAM",
-   "frame_start": 1,
-   "frame_end": 8,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7
-   ],
-   "fps": 10,
-   "loop": true,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "reach",
-    "gather",
-    "push",
-    "flight"
-   ],
-   "frame_count_rationale": "Granit-Rammstoss sprint loop, bounding with the skull low, 4 x 100 ms",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     1,
-     1,
-     1,
-     1
-    ]
-   },
-   "ground_cycle_m": 0.237,
-   "ground_cycle_note": "game metres per loop: 0.400 master m x 0.5925 (neutral stride; rescaled with the chosen stride)"
-  },
   "stomp": {
    "action": "KIESELMOLCH_STOMP",
    "frame_start": 1,
@@ -668,6 +564,1203 @@
      0,
      0,
      0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "stance": {
+   "action": "KIESELMOLCH_STANCE",
+   "frame_start": 1,
+   "frame_end": 2,
+   "sample_frames": [
+    1
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100
+   ],
+   "frame_semantics": [
+    "stance"
+   ],
+   "frame_count_rationale": "the rest pose every clip starts from and ends in",
+   "game": {
+    "height_px": [
+     0
+    ],
+    "movement_weights": [
+     0
+    ]
+   }
+  },
+  "walk": {
+   "action": "KIESELMOLCH_WALK",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-HR",
+    "stand_FL-HR",
+    "stand_FL-HR.2",
+    "stand_FL-HR.3",
+    "strike_FR-HL",
+    "stand_FR-HL",
+    "stand_FR-HL.2",
+    "stand_FR-HL.3"
+   ],
+   "frame_count_rationale": "8 poses at the world's 100 ms beat: 0.5 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_start": {
+   "action": "KIESELMOLCH_WALK_START",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FL-FR-HL-HR",
+    "stand_FR-HL",
+    "stand_FR-HL.2",
+    "stand_FR-HL.3"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first feet step out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_stop_l": {
+   "action": "KIESELMOLCH_WALK_STOP_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-HR",
+    "stand_FL-HR",
+    "stand_FL-HR.2",
+    "stand_FL-HR.3"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_left_l": {
+   "action": "KIESELMOLCH_WALK_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-HR",
+    "stand_FL-HR",
+    "stand_FL-HR.2",
+    "stand_FL-HR.3",
+    "strike_FR-HL",
+    "stand_FR-HL",
+    "stand_FR-HL.2",
+    "stand_FR-HL.3",
+    "strike_FL-HR.2",
+    "stand_FL-HR.4",
+    "stand_FL-HR.5",
+    "stand_FL-HR.6"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_right_l": {
+   "action": "KIESELMOLCH_WALK_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-HR",
+    "stand_FL-HR",
+    "stand_FL-HR.2",
+    "stand_FL-HR.3",
+    "strike_FR-HL",
+    "stand_FR-HL",
+    "stand_FR-HL.2",
+    "stand_FR-HL.3",
+    "strike_FL-HR.2",
+    "stand_FL-HR.4",
+    "stand_FL-HR.5",
+    "stand_FL-HR.6"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_stop_r": {
+   "action": "KIESELMOLCH_WALK_STOP_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-HL",
+    "stand_FR-HL",
+    "stand_FR-HL.2",
+    "stand_FR-HL.3"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_left_r": {
+   "action": "KIESELMOLCH_WALK_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-HL",
+    "stand_FR-HL",
+    "stand_FR-HL.2",
+    "stand_FR-HL.3",
+    "strike_FL-HR",
+    "stand_FL-HR",
+    "stand_FL-HR.2",
+    "stand_FL-HR.3",
+    "strike_FR-HL.2",
+    "stand_FR-HL.4",
+    "stand_FR-HL.5",
+    "stand_FR-HL.6"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_right_r": {
+   "action": "KIESELMOLCH_WALK_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-HL",
+    "stand_FR-HL",
+    "stand_FR-HL.2",
+    "stand_FR-HL.3",
+    "strike_FL-HR",
+    "stand_FL-HR",
+    "stand_FL-HR.2",
+    "stand_FL-HR.3",
+    "strike_FR-HL.2",
+    "stand_FR-HL.4",
+    "stand_FR-HL.5",
+    "stand_FR-HL.6"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram": {
+   "action": "KIESELMOLCH_RAM",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-FR",
+    "flight",
+    "strike_HL-HR",
+    "flight.2"
+   ],
+   "frame_count_rationale": "4 poses at the world's 100 ms beat: 2.0 m/s in the game",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram_start": {
+   "action": "KIESELMOLCH_RAM_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FL-FR-HL-HR",
+    "flight"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first feet step out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram_stop_l": {
+   "action": "KIESELMOLCH_RAM_STOP_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-FR",
+    "flight",
+    "strike_HL-HR",
+    "flight.2",
+    "strike_FL-FR.2",
+    "stand_FL-FR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram_left_l": {
+   "action": "KIESELMOLCH_RAM_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-FR",
+    "flight",
+    "strike_HL-HR",
+    "flight.2",
+    "strike_FL-FR.2",
+    "flight.3"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram_right_l": {
+   "action": "KIESELMOLCH_RAM_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-FR",
+    "flight",
+    "strike_HL-HR",
+    "flight.2",
+    "strike_FL-FR.2",
+    "flight.3"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram_stop_r": {
+   "action": "KIESELMOLCH_RAM_STOP_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL-HR",
+    "flight",
+    "strike_FL-FR",
+    "flight.2",
+    "strike_HL-HR.2",
+    "stand_HL-HR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram_left_r": {
+   "action": "KIESELMOLCH_RAM_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL-HR",
+    "flight",
+    "strike_FL-FR",
+    "flight.2",
+    "strike_HL-HR.2",
+    "flight.3"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram_right_r": {
+   "action": "KIESELMOLCH_RAM_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL-HR",
+    "flight",
+    "strike_FL-FR",
+    "flight.2",
+    "strike_HL-HR.2",
+    "flight.3"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_ram_l": {
+   "action": "KIESELMOLCH_WALK_TO_RAM_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-HR",
+    "stand_FL-FR",
+    "flight",
+    "stand_HL-HR"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_ram_r": {
+   "action": "KIESELMOLCH_WALK_TO_RAM_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-HL",
+    "stand_FL-FR",
+    "flight",
+    "stand_HL-HR"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram_to_walk_l": {
+   "action": "KIESELMOLCH_RAM_TO_WALK_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-FR",
+    "flight",
+    "stand_FR-HL",
+    "stand_FR-HL.2"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "ram_to_walk_r": {
+   "action": "KIESELMOLCH_RAM_TO_WALK_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_HL-HR",
+    "flight",
+    "stand_FL-HR",
+    "stand_FL-HR.2"
+   ],
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_left": {
+   "action": "KIESELMOLCH_TURN_LEFT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FL-FR-HL-HR",
+    "stand_FR-HL",
+    "strike_FL-HR",
+    "stand_FL-HR"
+   ],
+   "frame_count_rationale": "an octant on the spot in two steps: a front foot and the opposite hind foot step round together, then the other pair",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_right": {
+   "action": "KIESELMOLCH_TURN_RIGHT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FL-FR-HL-HR",
+    "stand_FL-HR",
+    "strike_FR-HL",
+    "stand_FR-HL"
+   ],
+   "frame_count_rationale": "an octant on the spot in two steps: a front foot and the opposite hind foot step round together, then the other pair",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_hop": {
+   "action": "KIESELMOLCH_TURN_HOP",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "crouch",
+    "air",
+    "air.2",
+    "landing"
+   ],
+   "frame_count_rationale": "a heavy hop on the spot: the game turns the facing while the feet are in the air",
+   "game": {
+    "height_px": [
+     0,
+     5,
+     5,
+     0
+    ],
+    "movement_weights": [
      0,
      0,
      0,
@@ -1075,6 +2168,239 @@
    "HIPS",
    "CHEST"
   ],
-  "idw_power": 2.0
+  "idw_power": 2.0,
+  "plan": {
+   "note": "Rig points the planned locomotion works with (gaits.py, poses.py; master metres, +X = the model's left, -Y = forward), measured on the built rig; creature_rig.plan_faults fails the build when the rig differs. limbs in the order of rig_setup.legs (the planner's limb order and the order of feet_m): paw = the IK control, root = the head of the chain's first bone, length = the chain's stretched length, pole = the IK pole, girdle = the bone the leg hangs on (it swings about pivot: the shoulders with CHEST, the hips with HIPS). pivot = the head of HIPS and CHEST, cog = the COG's foot on the ground, tail = the tail bones' lengths from the root to the tip.",
+   "limbs": [
+    {
+     "name": "FL",
+     "paw": [
+      0.2527,
+      -0.544,
+      0.0433
+     ],
+     "root": [
+      0.1671,
+      -0.4669,
+      0.326
+     ],
+     "length": 0.3685,
+     "pole": [
+      0.3613,
+      -0.1155,
+      0.3061
+     ],
+     "girdle": "CHEST"
+    },
+    {
+     "name": "FR",
+     "paw": [
+      -0.2442,
+      -0.544,
+      0.0433
+     ],
+     "root": [
+      -0.1414,
+      -0.4669,
+      0.326
+     ],
+     "length": 0.3791,
+     "pole": [
+      -0.3527,
+      -0.1155,
+      0.3061
+     ],
+     "girdle": "CHEST"
+    },
+    {
+     "name": "HL",
+     "paw": [
+      0.3641,
+      0.3041,
+      0.0947
+     ],
+     "root": [
+      0.2013,
+      0.1585,
+      0.3946
+     ],
+     "length": 0.4016,
+     "pole": [
+      0.4127,
+      -0.1415,
+      0.3489
+     ],
+     "girdle": "HIPS"
+    },
+    {
+     "name": "HR",
+     "paw": [
+      -0.347,
+      0.3041,
+      0.0947
+     ],
+     "root": [
+      -0.1928,
+      0.1499,
+      0.3946
+     ],
+     "length": 0.3999,
+     "pole": [
+      -0.4041,
+      -0.1415,
+      0.3489
+     ],
+     "girdle": "HIPS"
+    }
+   ],
+   "pivot": [
+    0.0043,
+    0.1242,
+    0.4203
+   ],
+   "cog": [
+    0.0043,
+    0.1242,
+    0.0
+   ],
+   "tail": [
+    0.249,
+    0.2086,
+    0.4985
+   ]
+  }
+ },
+ "runtime": {
+  "note": "game presentation of the Kiesel-Molch's locomotion (kieselmolch.gd / fragment_mob.gd, exported into library.json runtime): the rest clip, each foot's own ground contact (push radius in the cover, the surface step sound's trim under its own creep sound, how close to its rest height a foot in the motion data stands on the ground: a planned foot stands at exactly 0) and the gait table written by tools/blender_pixel/gait_specs.py from gaits.py (gaits, enters, turns, stand_turns)",
+  "rest_clip": "stance",
+  "foot_radius_m": 0.07,
+  "footfall_surface_db": -6.0,
+  "foot_planted_m": 0.001,
+  "gaits": {
+   "walk": {
+    "speed_mps": 0.5,
+    "loop": "walk",
+    "start": "walk_start",
+    "exits": {
+     "0": {
+      "stop": "walk_stop_l",
+      "left": "walk_left_l",
+      "right": "walk_right_l",
+      "to": {
+       "ram": "walk_to_ram_l"
+      }
+     },
+     "4": {
+      "stop": "walk_stop_r",
+      "left": "walk_left_r",
+      "right": "walk_right_r",
+      "to": {
+       "ram": "walk_to_ram_r"
+      }
+     }
+    },
+    "hop_turn": false
+   },
+   "ram": {
+    "speed_mps": 2.0,
+    "loop": "ram",
+    "start": "ram_start",
+    "exits": {
+     "0": {
+      "stop": "ram_stop_l",
+      "left": "ram_left_l",
+      "right": "ram_right_l",
+      "to": {
+       "walk": "ram_to_walk_l"
+      }
+     },
+     "2": {
+      "stop": "ram_stop_r",
+      "left": "ram_left_r",
+      "right": "ram_right_r",
+      "to": {
+       "walk": "ram_to_walk_r"
+      }
+     }
+    },
+    "hop_turn": true
+   }
+  },
+  "enters": {
+   "walk_start": [
+    "walk",
+    0
+   ],
+   "walk_left_l": [
+    "walk",
+    4
+   ],
+   "walk_right_l": [
+    "walk",
+    4
+   ],
+   "walk_left_r": [
+    "walk",
+    0
+   ],
+   "walk_right_r": [
+    "walk",
+    0
+   ],
+   "ram_start": [
+    "ram",
+    0
+   ],
+   "ram_left_l": [
+    "ram",
+    2
+   ],
+   "ram_right_l": [
+    "ram",
+    2
+   ],
+   "ram_left_r": [
+    "ram",
+    0
+   ],
+   "ram_right_r": [
+    "ram",
+    0
+   ],
+   "walk_to_ram_l": [
+    "ram",
+    3
+   ],
+   "walk_to_ram_r": [
+    "ram",
+    3
+   ],
+   "ram_to_walk_l": [
+    "walk",
+    1
+   ],
+   "ram_to_walk_r": [
+    "walk",
+    5
+   ]
+  },
+  "turns": {
+   "walk_left_l": -1,
+   "walk_right_l": 1,
+   "walk_left_r": -1,
+   "walk_right_r": 1,
+   "ram_left_l": -1,
+   "ram_right_l": 1,
+   "ram_left_r": -1,
+   "ram_right_r": 1,
+   "turn_left": -1,
+   "turn_right": 1
+  },
+  "stand_turns": {
+   "left": "turn_left",
+   "right": "turn_right",
+   "hop": "turn_hop",
+   "hop_pose": 1
+  }
  }
 }

@@ -317,7 +317,7 @@ implementation and numbers in
   only); `CameraTremor` has no settings entry; the locomotion rework package
   for the Rifthollow and the existing mobs is in progress, figure by figure
   (see "Locomotion rework package" below; shared foundation and Moosling done,
-  user 2026-10-02; Rifthollow done, approved 2026-10-03; Fadenfuchs done, approved 2026-10-04); the new sounds of the blows come later with the audio
+  user 2026-10-02; Rifthollow done, approved 2026-10-03; Fadenfuchs done, approved 2026-10-04; Kiesel-Molch done, approved 2026-10-06); the new sounds of the blows come later with the audio
   package (user 2026-10-02).
 
 #### Locomotion rework package (user 2026-10-02)
@@ -328,9 +328,13 @@ worked figure by figure, each figure in its own session with its own questions,
 review and approval (user 2026-10-02). Order: the shared foundation plus the
 Moosling (done, approved 2026-10-02), the Rifthollow (done, approved
 2026-10-03), the Fadenfuchs (done, approved 2026-10-04, branch
-`claude/great-mclaren-a7a115`, in main since 2026-10-06), then Kiesel-Molch,
-Glutkäfer, Eisschnepfe and Slime (open; next the Kiesel-Molch, in a fresh
-session). Per figure the user is
+`claude/great-mclaren-a7a115`, in main since 2026-10-06), the Kiesel-Molch
+(done, approved 2026-10-06, branch `claude/relaxed-wright-e276c2`: walk 8
+poses, the ram sprint a planned bound run along the eight directions, a heavy
+hop turn in a fight, pace by size, one pivot; `FragmentStride` leads a fragment
+mob whose export brings gaits, the other two fragment mobs keep the old path
+until their turn), then Glutkäfer, Eisschnepfe and Slime (open; next the
+Glutkäfer, in a fresh session). Per figure the user is
 asked how the rule reads for it (Slime hops, Eisschnepfe flies and hops,
 Fadenfuchs runs and jumps, Kiesel-Molch rams).
 

@@ -50,6 +50,7 @@ var _share := 1.0
 var _way := Vector3.ZERO
 var _look := Vector3.ZERO
 var _wanted := ""
+var _hurried := false
 var _hop_to := ""
 ## Per gait the way the body still makes when it is told to stop (m).
 var _stop_reach: Dictionary = {}
@@ -84,6 +85,16 @@ func lead(way: Vector3, gait_name: String, look: Vector3 = Vector3.ZERO) -> void
 func release() -> void:
 	led = false
 
+## Breaks the walk off where it is (its owner was struck, crashed or died):
+## it rests at once, facing as it does.
+func halt() -> void:
+	phase = Phase.REST
+	clip = ""
+	gait = ""
+	pose = 0
+	_pose_ms = 0.0
+	_hop_to = ""
+
 ## The way the body still makes at most when it is told to stop in `gait_name`
 ## (m): on to the next strike, then the stop; out of the rest its start and
 ## the stop are shorter. What it must see ahead to halt in time.
@@ -100,8 +111,10 @@ func stop_reach(gait_name: String) -> float:
 ## beat (ActorContact.pace: wading, trudging). Returns how far the body
 ## moves this step on the ground plane: it steps on with each pose change
 ## (user 2026-10-02: no gliding between two poses, the planted foot stays
-## on its pixels).
-func step(delta: float, way: Vector3, wanted_gait: String, look: Vector3 = Vector3.ZERO, rate: float = 1.0) -> Vector3:
+## on its pixels). `hurried`: standing and only looking, it is in a hurry
+## all the same (a fighter that turns to its foe: a wide turn is the hop).
+func step(delta: float, way: Vector3, wanted_gait: String, look: Vector3 = Vector3.ZERO, rate: float = 1.0, hurried: bool = false) -> Vector3:
+	_hurried = hurried
 	_way = Vector3(way.x,0.0,way.z)
 	_look = Vector3(look.x,0.0,look.z)
 	_wanted = wanted_gait if runtime.gaits.has(wanted_gait) else ""
@@ -145,7 +158,7 @@ func _leave_rest() -> void:
 	var off := _octants_to(toward)
 	if off!=0:
 		var turns: Dictionary = runtime.stand_turns
-		var hurried := not _way.is_zero_approx() and bool(runtime.gaits[_wanted].get("hop_turn",false))
+		var hurried := _hurried if _way.is_zero_approx() else bool(runtime.gaits[_wanted].get("hop_turn",false))
 		if absi(off)>=HOP_OCTANTS and hurried and turns.has("hop"):
 			_hop_to = _turned(off)
 			_play(str(turns.hop))

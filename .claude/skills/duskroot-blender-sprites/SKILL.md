@@ -109,6 +109,15 @@ Lessons (Fadenfuchs, the first four-legged mob; worked example for four paws: `c
 - A stiff tail or ear is usually not a missing bone: bend the chain as a wave that runs from root to tip (`poses.tail_wave`), in the gaits and over the keyed clips. Show a test sheet (today, the wave, more bones) before changing the rig; five and eight tail bones looked the same at 128 px.
 - When the package may not open a Godot window, prove the action-builder migration by hash before changing any pose (the keyed clips re-rendered identical to the old runtime), and lead the mob through its gaits in a headless test (paces against the gait table, only planned clips, changes, hop turn, rest, pounce).
 
+Lessons (Kiesel-Molch, the first fragment mob and a long sprawling body; worked example: `characters/kieselmolch/gaits.py`, `poses.py`, `kieselmolch.gd`, `fragment_stride.gd`, `game/tests/test_kieselmolch_gaits.gd`):
+- A fragment mob walks by `FragmentStride` as soon as its export has `runtime.gaits`: its states call `walk(way, gait, delta, look, hurried, may_hop)` (true while a locomotion clip shows) and never `face()`; `drive()` stays for standing states and breaks a walk off. A fighter turns to its foe through the walker's look (`hurried`: the hop), strikes only standing and turned, and lets a sprint run out in its own state.
+- A long body cannot turn an octant within one stance: `cg.curve(..., cycles=1.5)` (or more), and let the spine give in every planned pose (`gaits._fit`: a girdle turns toward its planted foot before the body drops too far). Measure which leg fails first (print per limb: planted or not, across, need) before changing a gait.
+- A foot in the air is free: when a fast gait's just-lifted foot trails out of reach, carry it toward its hip (`poses.carried`) instead of dropping the body; the export measures the control, so the feet data stays true.
+- Individual sizes (a sprite scaled in the game): scale the walker's travel, the feet's spots and radius and the step gap by the size; the pace follows the size, ask the user.
+- An attack loop that moves the body (a ram sprint) is locomotion: ask whether it becomes a planned gait; its aim then runs along the eight directions, say what that does to the fight.
+- Pose labels join limb names with "-" (`strike_FL-HR`): two limb names in a row spelled a token of the naming audit in `tools/check.py`, which runs with `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot` in a worktree.
+- The shared kit checks the plan itself: `rig_setup.plan` (with `girdle` per limb) and `actions.planned_frames()` are enough for `creature_master.build` to run `plan_faults` and `ik_misses`.
+
 Lessons (Moosling pilot, Gaiathyr):
 - A pose helper must never hand out a shared dict: a stance dict mutated by one clip leaked into every later clip (the head kept turning through the turn clips). Return new dicts; let the code review probe it.
 - The per-direction pivot of the first rebuilds (`pivot_by_direction`, the rest frame's lowest row) shifts the sprite 3 to 8 px against the feet data and makes a foot jump at every turn. A walking figure uses the one `pivot` and the exported `ground_anchor`.

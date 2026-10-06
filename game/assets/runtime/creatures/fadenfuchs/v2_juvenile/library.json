@@ -1194,113 +1194,113 @@
   ],
   "walk": [
    "strike_HL",
-   "stand_HL_FR",
+   "stand_HL-FR",
    "strike_FL",
-   "stand_HL_FL",
+   "stand_HL-FL",
    "strike_HR",
-   "stand_FL_HR",
+   "stand_FL-HR",
    "strike_FR",
-   "stand_HR_FR"
+   "stand_HR-FR"
   ],
   "walk_start": [
-   "stand_HL_FL_HR_FR",
-   "stand_FL_HR",
+   "stand_HL-FL-HR-FR",
+   "stand_FL-HR",
    "strike_FR",
-   "stand_HR_FR"
+   "stand_HR-FR"
   ],
   "walk_stop_l": [
    "strike_HL",
-   "stand_HL_FR",
-   "stand_HL_FL",
-   "stand_HL_FL_HR"
+   "stand_HL-FR",
+   "stand_HL-FL",
+   "stand_HL-FL-HR"
   ],
   "walk_left_l": [
    "strike_HL",
-   "stand_HL_FR",
+   "stand_HL-FR",
    "strike_FL",
-   "stand_HL_FL",
+   "stand_HL-FL",
    "strike_HR",
-   "stand_FL_HR",
+   "stand_FL-HR",
    "strike_FR",
-   "stand_HR_FR"
+   "stand_HR-FR"
   ],
   "walk_right_l": [
    "strike_HL",
-   "stand_HL_FR",
+   "stand_HL-FR",
    "strike_FL",
-   "stand_HL_FL",
+   "stand_HL-FL",
    "strike_HR",
-   "stand_FL_HR",
+   "stand_FL-HR",
    "strike_FR",
-   "stand_HR_FR"
+   "stand_HR-FR"
   ],
   "walk_stop_r": [
    "strike_HR",
-   "stand_FL_HR",
-   "stand_HR_FR",
-   "stand_HL_HR_FR"
+   "stand_FL-HR",
+   "stand_HR-FR",
+   "stand_HL-HR-FR"
   ],
   "walk_left_r": [
    "strike_HR",
-   "stand_FL_HR",
+   "stand_FL-HR",
    "strike_FR",
-   "stand_HR_FR",
+   "stand_HR-FR",
    "strike_HL",
-   "stand_HL_FR",
+   "stand_HL-FR",
    "strike_FL",
-   "stand_HL_FL"
+   "stand_HL-FL"
   ],
   "walk_right_r": [
    "strike_HR",
-   "stand_FL_HR",
+   "stand_FL-HR",
    "strike_FR",
-   "stand_HR_FR",
+   "stand_HR-FR",
    "strike_HL",
-   "stand_HL_FR",
+   "stand_HL-FR",
    "strike_FL",
-   "stand_HL_FL"
+   "stand_HL-FL"
   ],
   "trot": [
-   "strike_HL_FR",
-   "stand_HL_FR",
-   "strike_FL_HR",
-   "stand_FL_HR"
+   "strike_HL-FR",
+   "stand_HL-FR",
+   "strike_FL-HR",
+   "stand_FL-HR"
   ],
   "trot_start": [
-   "stand_HL_FL_HR_FR",
-   "stand_FL_HR"
+   "stand_HL-FL-HR-FR",
+   "stand_FL-HR"
   ],
   "trot_stop_l": [
-   "strike_HL_FR",
-   "stand_HL_FR"
+   "strike_HL-FR",
+   "stand_HL-FR"
   ],
   "trot_left_l": [
-   "strike_HL_FR",
-   "stand_HL_FR",
-   "strike_FL_HR",
-   "stand_FL_HR"
+   "strike_HL-FR",
+   "stand_HL-FR",
+   "strike_FL-HR",
+   "stand_FL-HR"
   ],
   "trot_right_l": [
-   "strike_HL_FR",
-   "stand_HL_FR",
-   "strike_FL_HR",
-   "stand_FL_HR"
+   "strike_HL-FR",
+   "stand_HL-FR",
+   "strike_FL-HR",
+   "stand_FL-HR"
   ],
   "trot_stop_r": [
-   "strike_FL_HR",
-   "stand_FL_HR"
+   "strike_FL-HR",
+   "stand_FL-HR"
   ],
   "trot_left_r": [
-   "strike_FL_HR",
-   "stand_FL_HR",
-   "strike_HL_FR",
-   "stand_HL_FR"
+   "strike_FL-HR",
+   "stand_FL-HR",
+   "strike_HL-FR",
+   "stand_HL-FR"
   ],
   "trot_right_r": [
-   "strike_FL_HR",
-   "stand_FL_HR",
-   "strike_HL_FR",
-   "stand_HL_FR"
+   "strike_FL-HR",
+   "stand_FL-HR",
+   "strike_HL-FR",
+   "stand_HL-FR"
   ],
   "flee": [
    "strike_HL",
@@ -1311,7 +1311,7 @@
    "flight.2"
   ],
   "flee_start": [
-   "stand_HL_FL_HR_FR",
+   "stand_HL-FL-HR-FR",
    "flight"
   ],
   "flee_stop_l": [
@@ -1323,7 +1323,7 @@
    "stand_FR",
    "strike_HL.2",
    "strike_HR.2",
-   "stand_HL_HR_FR"
+   "stand_HL-HR-FR"
   ],
   "flee_left_l": [
    "strike_HL",
@@ -1350,7 +1350,7 @@
    "stand_HR",
    "strike_FL.2",
    "strike_FR.2",
-   "stand_FL_HR_FR"
+   "stand_FL-HR-FR"
   ],
   "flee_left_r": [
    "strike_FL",
@@ -1370,30 +1370,30 @@
   ],
   "walk_to_trot_l": [
    "strike_HL",
-   "stand_HL_FR"
+   "stand_HL-FR"
   ],
   "walk_to_trot_r": [
    "strike_HR",
-   "stand_FL_HR"
+   "stand_FL-HR"
   ],
   "trot_to_walk_l": [
-   "strike_HL_FR",
+   "strike_HL-FR",
    "stand_FL",
    "stand_HR",
-   "stand_HL_FR"
+   "stand_HL-FR"
   ],
   "trot_to_walk_r": [
-   "strike_FL_HR",
+   "strike_FL-HR",
    "stand_HR",
    "stand_FR",
-   "stand_HL_FL"
+   "stand_HL-FL"
   ],
   "trot_to_flee_l": [
-   "strike_HL_FR",
+   "strike_HL-FR",
    "stand_HR"
   ],
   "trot_to_flee_r": [
-   "strike_FL_HR",
+   "strike_FL-HR",
    "stand_FR"
   ],
   "flee_to_trot_l": [
@@ -1415,26 +1415,26 @@
   "flee_to_walk_l": [
    "strike_HL",
    "stand_FL",
-   "stand_HR_FR",
+   "stand_HR-FR",
    "stand_HL"
   ],
   "flee_to_walk_r": [
    "strike_FL",
    "stand_HR",
-   "stand_HL_FR",
+   "stand_HL-FR",
    "stand_FL"
   ],
   "turn_left": [
-   "stand_HL_FL_HR_FR",
-   "stand_FL_HR",
-   "strike_HL_FR",
-   "stand_HL_FR"
+   "stand_HL-FL-HR-FR",
+   "stand_FL-HR",
+   "strike_HL-FR",
+   "stand_HL-FR"
   ],
   "turn_right": [
-   "stand_HL_FL_HR_FR",
-   "stand_HL_FR",
-   "strike_FL_HR",
-   "stand_FL_HR"
+   "stand_HL-FL-HR-FR",
+   "stand_HL-FR",
+   "strike_FL-HR",
+   "stand_FL-HR"
   ],
   "turn_hop": [
    "crouch",

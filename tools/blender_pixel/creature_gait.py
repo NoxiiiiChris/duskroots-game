@@ -361,12 +361,16 @@ def change_fits(a: Pattern, b: Pattern, seconds: float, travel: float) -> bool:
     return min(a.speed, b.speed) * seconds <= travel <= max(a.speed, b.speed) * seconds
 
 
-def curve(rest: tuple[Vec, ...], gait: Pattern, strike: float, angle: float) -> Motion:
+def curve(rest: tuple[Vec, ...], gait: Pattern, strike: float, angle: float, cycles: float = 1.0) -> Motion:
     """One cycle of the gait that ends facing `angle` further left: the body and its way turn over the foot
     that stands in the first half, the foot in the air lands along the new way, then the other follows; a
-    foot only turns in the air."""
-    turned = lambda t: angle * smooth(2.0 * t / gait.period)
-    return _plan(rest, gait, gait, gait.period, strike, _ramped(gait.speed, gait.speed, gait.period), turned,
+    foot only turns in the air. `cycles` (a whole number of half cycles above one): the turn is spread over
+    that many cycles, each foot landing along the way as it is then, and is complete half a cycle before
+    the end (a long body whose legs cannot follow an octant within one stance)."""
+    seconds = cycles * gait.period
+    turned = ((lambda t: angle * smooth(2.0 * t / gait.period)) if cycles == 1.0 else
+              (lambda t: angle * smooth(t / (seconds - gait.period / 2.0))))
+    return _plan(rest, gait, gait, seconds, strike, _ramped(gait.speed, gait.speed, seconds), turned,
                  lambda t: 0.0, lambda t: 0.0)
 
 
