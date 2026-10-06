@@ -233,8 +233,11 @@ implementation and numbers in
   occupancy.
 - **Terrain dents and plots:** the world actor touches no column on any
   rift-core plot, the player's own included (`StructureAuthority.terrain_locked`);
-  props and structures stay protected, and water a dent lets in stops at a
-  plot's edge. `TerrainEditAuthority.WORLD_ACTOR`
+  props and structures stay protected. Water a dent lets in follows the
+  water model of A4.8 (`TerrainWater`: it runs where the ground leads it,
+  onto a plot too where the plot's own ground lies lower; user 2026-10-04:
+  the water follows the terrain, a plot's edge does not hold it).
+  `TerrainEditAuthority.WORLD_ACTOR`
   ("world"): `TerrainEditAuthority.submit` refuses the actor name "world"
   (reason `unknown_actor`); only host code edits as the world, through
   `submit_as_world` (only op "set" with fit "cut", no props), reached by

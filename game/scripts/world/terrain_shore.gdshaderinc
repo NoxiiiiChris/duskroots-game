@@ -1,6 +1,6 @@
 // The lakes' per-chunk shore field (TerrainShore.distances:
 // distance to dry land at the chunk's 9x9 cell corners) at `corner` (in cell
-// units from the chunk origin), for the water and ice shaders' deep tones. A
+// units from the chunk origin), for the ice shader's deep tones. A
 // smoothstep between the corners instead of the bilinear diamonds on the
 // 2 m grid (user 2026-09-30: no staircase in the lakes); unchanged on the
 // corners, so neighbouring chunks join.

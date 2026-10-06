@@ -17,15 +17,6 @@ signal terrain_edited(result: Dictionary)
 signal structures_changed(result: Dictionary)
 const START_DEADLINE_USEC := 10000000
 const SPAWN_CLEARING_METRES := 5.0
-## biome_point: search rings, open neighbourhood and view line (cells).
-const BIOME_SEARCH_CELLS := 250
-const BIOME_FINE_RINGS := 24
-const BIOME_COARSE_STEP := 4
-const BIOME_CLEAR_CELLS := 3
-const BIOME_VIEW_CELLS := 10
-## Steps the open neighbourhood may rise or fall (terrain v6 swamps have no
-## wholly level 7x7 patch).
-const BIOME_CLEAR_STEPS := 1
 ## Main-thread job budget per frame while playing / while loading.
 const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
@@ -61,6 +52,10 @@ var wind: WindParticles
 var cover: GroundCoverField
 var edits := TerrainEdits.new()
 var authority: TerrainEditAuthority
+## The water the edits move (A4.8 water model, computed from the terrain)
+## and the ground and liquid queries (WorldGround).
+var water: TerrainWater
+var ground: WorldGround
 ## A4 structure layer (pieces, plates, rift cores and plots), its authority
 ## and presentation; stored next to the terrain edits.
 var structures := StructureLayer.new()
@@ -82,10 +77,13 @@ var _edit_started := {}
 ## Chunks whose rebuilt mesh waits in the job queue: their next rebuild must
 ## start from the swapped-in pieces, so it waits too.
 var _swapping := {}
+## The water the edits moved, waiting for the rebuilds that show it.
+var _water_moves := WaterFillQueue.new()
 func _ready() -> void:
 	configure_substrate(ChunkRuntimeCoordinator.STREAMING)
 	super._ready()
 	started_usec = Time.get_ticks_usec()
+	ground = WorldGround.create(self)
 	runtime = ChunkRuntimeCoordinator.new(chunk_manager,seed_text)
 	if not runtime.failed.is_empty():
 		fail(runtime.failed)
@@ -110,13 +108,19 @@ func _ready() -> void:
 	undo = WorldUndo.create(builds)
 	authority.locked = builds.terrain_locked
 	authority.ceiling = builds.terrain_ceiling
+	water = TerrainWater.create(runtime.generator,authority.natural,edits)
+	water.blocked = structures.blocks_ground
+	water.blockers = structures.dam_columns
+	authority.liquids = water
+	water.solve_all()
+	runtime.water = water
 	structure_view = StructurePresenter.new()
 	structure_view.name = "Structures"
 	add_child(structure_view)
 	structure_view.configure(self)
 	spawn_anchor = TerrainSpots.near(runtime.generator,SPAWN)
 	if not spawn_biome.is_empty():
-		var anchor: Variant = biome_point(spawn_biome,spawn_anchor)
+		var anchor: Variant = ground.biome_point(spawn_biome,spawn_anchor)
 		if anchor!=null: spawn_anchor = anchor
 		# The dev search is not part of the start's deadline.
 		started_usec = Time.get_ticks_usec()
@@ -235,6 +239,7 @@ func _admit(row: Dictionary) -> void:
 		body.set_meta("token",row.token)
 		body.set_meta("staging",true)
 		body.set_meta("edits",row.get("edits",{}))
+		body.set_meta("flows",row.get("flows",{}))
 		add_child(body)
 		terrain[key] = body
 		for part in range(TerrainPresenter.FLOOR_PARTS):
@@ -243,9 +248,11 @@ func _admit(row: Dictionary) -> void:
 			TerrainPresenter.attach_sides(body)
 			body.set_meta("staging",false)
 			body.set_meta("attached_frame",Engine.get_physics_frames())
-			# Edits made while this chunk was generating: re-mesh it.
+			# Edits (or their water) changed while this chunk was generating:
+			# re-mesh it.
 			var coord := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
-			if edits.window(Vector2i(coord.x,coord.y),ChunkRuntimeCoordinator.EDIT_MARGIN)!=body.get_meta("edits"):
+			var now := runtime.windows(coord)
+			if now.edits!=body.get_meta("edits") or now.water!=body.get_meta("flows"):
 				_mark_dirty(key,_all_cells(coord))))
 
 func _detach(key: String) -> void:
@@ -256,6 +263,7 @@ func _detach(key: String) -> void:
 	_swapping.erase(key)
 	_edit_started.erase(key)
 	_dirty.erase(key)
+	_water_moves.forget(key)
 	prop_field.detach(key)
 	cover.forget(key)
 	if not terrain.has(key): return
@@ -294,82 +302,26 @@ func _physics_process(_delta: float) -> void:
 
 ## Semantic terrain cell (level, kind, dir, biome) under a resident point.
 func cell_at(x: float, z: float) -> Dictionary:
-	return _chunk_cells(x,z).get(Vector2i(floori(x/2.0),floori(z/2.0)),{})
+	return chunk_cells(x,z).get(Vector2i(floori(x/TerrainPresenter.CELL_METRES),floori(z/TerrainPresenter.CELL_METRES)),{})
 
-func _chunk_cells(x: float, z: float) -> Dictionary:
+## The cells of the resident chunk holding x, z (its own plus the ring).
+func chunk_cells(x: float, z: float) -> Dictionary:
 	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
 	return terrain[key].get_meta("cells",{}) if terrain.has(key) else {}
 
-## Nearest cell of `biome` (ring search from `around`: every ring up to
-## BIOME_FINE_RINGS, then every BIOME_COARSE_STEP-th, BIOME_SEARCH_CELLS
-## rings) whose BIOME_CLEAR_CELLS neighbourhood is the same biome's ground on
-## one level and that no higher ground hides from the camera
-## (BIOME_VIEW_CELLS toward the screen's bottom): its centre, or null (also
-## for a biome the generator does not make). Cheap tests first: the cached
-## climate and level, the full cell only for a candidate.
-func biome_point(biome: String, around: Vector3) -> Variant:
-	if not biome in TerracedWorldGenerator.BIOMES: return null
-	var field := TerracedWorldGenerator.Field.new(runtime.generator)
-	var cell_metres := TerrainPresenter.CELL_METRES
-	var centre := Vector2i(floori(around.x/cell_metres),floori(around.z/cell_metres))
-	var toward := CardinalFacing.screen_to_world(Vector2.DOWN)
-	var ring := 0
-	while ring<BIOME_SEARCH_CELLS:
-		for dy in range(-ring,ring+1):
-			for dx in range(-ring,ring+1):
-				if maxi(absi(dx),absi(dy))!=ring: continue
-				var at := centre+Vector2i(dx,dy)
-				if field.climate(at.x,at.y)!=biome: continue
-				if _biome_spot(field,at,biome,toward): return Vector3((at.x+0.5)*cell_metres,float(field.level(at.x,at.y))*TerracedWorldGenerator.STEP_METRES,(at.y+0.5)*cell_metres)
-		ring += 1 if ring<BIOME_FINE_RINGS else BIOME_COARSE_STEP
-	return null
+## Whether a 2 m cell holds an edited column.
+func edited_cell(at: Vector2i) -> bool:
+	return _edited_cells.has(at)
 
-func _biome_spot(field: TerracedWorldGenerator.Field, at: Vector2i, biome: String, toward: Vector3) -> bool:
-	var level := field.level(at.x,at.y)
-	for j in range(-BIOME_CLEAR_CELLS,BIOME_CLEAR_CELLS+1):
-		for i in range(-BIOME_CLEAR_CELLS,BIOME_CLEAR_CELLS+1):
-			if field.climate(at.x+i,at.y+j)!=biome or absi(field.level(at.x+i,at.y+j)-level)>BIOME_CLEAR_STEPS: return false
-	for k in range(1,BIOME_VIEW_CELLS+1):
-		if field.level(at.x+roundi(toward.x*k),at.y+roundi(toward.z*k))>level: return false
-	var info := field.cell(at.x,at.y)
-	return info.kind=="ground" and str(info.biome)==biome
-
-## Dry, flat, unedited ground away from cliff edges and water (props, mob spawns).
+## Ground and liquid queries (WorldGround).
 func is_open_ground(x: float, z: float) -> bool:
-	var cells := _chunk_cells(x,z)
-	var at := Vector2i(floori(x/2.0),floori(z/2.0))
-	var cell: Dictionary = cells.get(at,{})
-	# Stream beds (water or lava) are no open ground either.
-	if cell.is_empty() or cell.kind!="ground" or cell.biome=="beach" or cell.has("stream"): return false
-	if _edited_cells.has(at): return false
-	if not pool_at(x,z,0.4).is_empty(): return false
-	for step: Vector2i in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
-		var other: Dictionary = cells.get(at+step,{})
-		if other.is_empty() or other.kind!="ground" or other.level!=cell.level: return false
-	return true
+	return ground.is_open_ground(x,z)
 
-## Nearest open cell centre to (x, z) within `rings` cells, in the same
-## resident chunk data; empty when none (deterministic ring order).
 func open_spot_near(x: float, z: float, rings: int = 3) -> Dictionary:
-	var cx := floori(x/2.0)
-	var cz := floori(z/2.0)
-	if is_open_ground(x,z): return {"x":x,"z":z}
-	for ring in range(1,rings+1):
-		for dz in range(-ring,ring+1):
-			for dx in range(-ring,ring+1):
-				if maxi(absi(dx),absi(dz))!=ring: continue
-				var px := (cx+dx)*2.0+1.0
-				var pz := (cz+dz)*2.0+1.0
-				if is_open_ground(px,pz): return {"x":px,"z":pz}
-	return {}
+	return ground.open_spot_near(x,z,rings)
 
-## Pond or puddle whose rounded outline (plus margin, in metres) covers x, z.
 func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
-	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
-	if not terrain.has(key): return {}
-	for pool: Dictionary in terrain[key].get_meta("pools",[]):
-		if TerrainPools.distance(pool,x,z)*float(pool.radius)<margin: return pool
-	return {}
+	return ground.pool_at(x,z,margin)
 
 ## How the ground under `position` is crossed and its water surface (WorldGait).
 func gait_at(position: Vector3) -> String:
@@ -378,13 +330,11 @@ func gait_at(position: Vector3) -> String:
 func water_level_at(position: Vector3) -> float:
 	return WorldGait.water_level(self,position)
 
-## Inside lava (fragment mobs, TerrainAsh.burns).
 func lava_at(position: Vector3) -> bool:
-	return TerrainAsh.burns(self,cell_at(position.x,position.z),position.y)
+	return ground.lava_at(position)
 
-## Lava ground at x, z at any height (creatures that burn keep out of it).
 func lava_cell(x: float, z: float) -> bool:
-	return TerrainAsh.live_lava(self,cell_at(x,z))
+	return ground.lava_cell(x,z)
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:
@@ -404,17 +354,20 @@ func submit_world_edit(intent: Dictionary) -> Dictionary:
 	return _edit(intent,true)
 
 func _edit(intent: Dictionary, by_world: bool) -> Dictionary:
-	if authority==null or status!="READY": return {"ok":false,"reason":"not_ready","revision":-1,"changed":[],"flooded":0}
+	if authority==null or status!="READY": return {"ok":false,"reason":"not_ready","revision":-1,"changed":[]}
 	var result := authority.submit_as_world(intent) if by_world else authority.submit(intent)
 	if result.ok:
 		for key: String in result.get("removed_props",[]): prop_field.drop(key)
-		_schedule(result.changed)
+		_schedule(result.changed,result.flowed)
 		terrain_edited.emit(result)
 	return result
 
-func _schedule(changed: Array) -> void:
+## Marks every cell an edit of `changed` columns and the water it moved
+## (`flowed`: the authorities' results, TerrainWater.update) can reach for a
+## re-mesh.
+func _schedule(changed: Array, flowed: Array = []) -> void:
 	var now := Time.get_ticks_usec()
-	for at: Vector2i in TerrainContourMesher.reach_cells(changed):
+	for at: Vector2i in TerrainContourMesher.reach_cells(changed+flowed):
 		var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(floori(at.x/8.0),floori(at.y/8.0)))
 		# Chunks not resident yet get the edits when they generate.
 		if not terrain.has(key): continue
@@ -422,6 +375,7 @@ func _schedule(changed: Array) -> void:
 		if not _edit_started.has(key): _edit_started[key] = now
 	for column: Vector2i in changed:
 		_edited_cells[Vector2i(floori(column.x/4.0),floori(column.y/4.0))] = true
+	if water!=null: _water_moves.note(water,terrain)
 
 func _mark_dirty(key: String, cells: Dictionary) -> void:
 	if not _dirty.has(key): _dirty[key] = {}
@@ -440,22 +394,27 @@ func _launch_rebuilds() -> void:
 		var body: StaticBody3D = terrain[key]
 		if body.get_meta("staging",true): continue
 		var coord := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
-		var window := edits.window(Vector2i(coord.x,coord.y),ChunkRuntimeCoordinator.EDIT_MARGIN)
+		var windows := runtime.windows(coord)
+		var window: Dictionary = windows.edits
+		var flows: Dictionary = windows.water
 		var previous: Dictionary = (body.get_meta("mesh_data") as Dictionary).get("pieces",{})
 		var only: Array = _dirty[key].keys()
 		var ring: Dictionary = (body.get_meta("mesh_data") as Dictionary).get("ring",{})
 		_dirty.erase(key)
+		# The water this rebuild's window shows fresh goes with it: a later
+		# edit's water waits for the rebuild launched after it.
+		var moved := _water_moves.take(key)
 		if previous.is_empty() or ring.is_empty():
 			# Without cached pieces or ring the whole chunk is rebuilt at once.
 			var out := {}
-			var task := WorkerThreadPool.add_task(ChunkRuntimeCoordinator.rebuild.bind(runtime.generator,coord,window,[],previous,out))
-			_rebuilds[key] = {"task":task,"group":false,"out":out,"body":body,"window":window,"only":[],"started":Time.get_ticks_usec()}
+			var task := WorkerThreadPool.add_task(ChunkRuntimeCoordinator.rebuild.bind(runtime.generator,coord,window,flows,[],previous,out))
+			_rebuilds[key] = {"task":task,"group":false,"out":out,"body":body,"window":window,"flows":flows,"moved":moved,"only":[],"started":Time.get_ticks_usec()}
 			continue
 		# One worker job per dirty cell, spread over every core.
 		var into := []
 		for i in range(only.size()): into.append({})
-		var group := WorkerThreadPool.add_group_task(ChunkRuntimeCoordinator.rebuild_cell.bind(ring,coord,runtime.generator.edge_seed(),window,only,into),only.size())
-		_rebuilds[key] = {"task":group,"group":true,"into":into,"previous":previous,"ring":ring,"body":body,"window":window,"only":only,"started":Time.get_ticks_usec()}
+		var group := WorkerThreadPool.add_group_task(ChunkRuntimeCoordinator.rebuild_cell.bind(ring,coord,runtime.generator.edge_seed(),window,flows,only,into),only.size())
+		_rebuilds[key] = {"task":group,"group":true,"into":into,"previous":previous,"ring":ring,"body":body,"window":window,"flows":flows,"moved":moved,"only":only,"started":Time.get_ticks_usec()}
 
 func _collect_rebuilds() -> void:
 	for key: String in _rebuilds.keys():
@@ -481,8 +440,9 @@ func _collect_rebuilds() -> void:
 		_swapping[key] = true
 		queue_job("swap",key,func() -> void:
 			_swapping.erase(key)
-			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only)
+			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only,job.flows,job.moved.fill,job.moved.drain)
 			body.set_meta("edits",job.window)
+			body.set_meta("flows",job.flows)
 			prop_field.hide_cover(body)
 			if not _dirty.has(key) and not _rebuilds.has(key): prop_field.regrow(key,body)
 			cover.queue(body,ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD))
@@ -513,7 +473,7 @@ func submit_undo(intent: Dictionary) -> Dictionary:
 	var result := undo.submit(intent)
 	if not result.ok: return result
 	for key: String in result.removed_props: prop_field.drop(key)
-	_schedule(result.changed)
+	_schedule(result.changed,result.flowed)
 	prop_field.queue_regrow(result.regrow)
 	if not (result.chunks as Array).is_empty(): structures_changed.emit({"chunks":result.chunks})
 	return result
@@ -522,7 +482,9 @@ func submit_undo(intent: Dictionary) -> Dictionary:
 func submit_structure(intent: Dictionary) -> Dictionary:
 	if builds==null or status!="READY": return StructureAuthority.reject("not_ready")
 	var result := builds.submit(intent)
-	if result.ok: structures_changed.emit(result)
+	if result.ok:
+		_schedule([],result.flowed)
+		structures_changed.emit(result)
 	return result
 
 ## Writes changed edit and structure regions (with every save). {ok, message}
@@ -545,6 +507,10 @@ func reload_edits() -> Dictionary:
 	edits.revision = maxi(edits.revision,structures.revision)
 	if structure_view!=null: structure_view.rebuild_all()
 	_index_edited_cells()
+	water.solve_all()
+	# A load animates nothing, in a rebuild already under way either.
+	_water_moves.clear()
+	for job: Dictionary in _rebuilds.values(): job.moved = {"fill":{},"drain":{}}
 	for key: String in terrain:
 		_mark_dirty(key,_all_cells(ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)))
 	return {"ok":true,"message":""}
@@ -590,8 +556,9 @@ func fail(reason: String) -> void:
 	_dirty.clear()
 	_swapping.clear()
 	_edit_started.clear()
+	_water_moves.clear()
 	_jobs.clear()
-	cover.clear_queue()
+	if cover!=null: cover.clear_queue()
 	for body: StaticBody3D in terrain.values():
 		body.collision_layer = 0
 		body.collision_mask = 0

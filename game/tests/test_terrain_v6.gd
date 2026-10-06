@@ -3,9 +3,12 @@ extends SceneTree
 ## "terrain + water"), headless, on the generator's data only: a seed gives
 ## the same world every time, heights stay under the edit limit, the spawn is
 ## open and not boxed in, and the water is connected: every stream runs
-## downhill into a lake, a basin or its length limit, every tall fall has a
-## plunge pool, and no dry cell lies level with a neighbouring bed (so no
-## water spills flat onto another terrace); a stream reaching a lake keeps
+## downhill into a lake, a basin or its length limit, every tall fall and
+## every stack of falls has a plunge pool, every dry cell stands above the
+## beds of the stream cells
+## round it and level with no bed within two cells (so no water spills flat
+## onto a bank, hangs over lower ground beside its bed or reaches a terrace
+## along a level ledge); a stream reaching a lake keeps
 ## its mouth cell there (user 2026-09-30: one surface where they meet).
 
 const SEEDS := ["1","2","3"]
@@ -17,12 +20,15 @@ const SAME_CELLS := 48
 ## a jump) must hold at least OPEN_CELLS around it.
 const CLIMB_STEPS := 4
 const OPEN_CELLS := 1000
+## Stream regions round the spawn's whose traces are read for stacked falls.
+const STACK_REGIONS := 6
 
 var checks := 0
 var failures := 0
-## Streams reaching a lake over all seeds (the mouth check must not pass
-## vacuously).
+## Streams reaching a lake, and plunge pools under stacked falls, over all
+## seeds (their checks must not pass vacuously).
 var mouths_total := 0
+var stacks_total := 0
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -43,9 +49,11 @@ func run() -> void:
 		_heights(seed_text,field,area)
 		_spawn(seed_text,generator,field)
 		_streams(seed_text,generator,field,area)
+		_stacks(seed_text,generator,field)
 		_banks(seed_text,field,area)
 	check(_generator("1").identity()!=_generator("2").identity(),"Different seeds give different generator identities")
 	check(mouths_total>0,"Streams reach lakes on the test seeds (%d mouths)" % mouths_total)
+	check(stacks_total>0,"Stacked falls end in plunge pools on the test seeds (%d)" % stacks_total)
 	print("TERRAIN V6 TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -144,6 +152,33 @@ func _streams(seed_text: String, generator: TerracedWorldGenerator, field: Terra
 	check(cut_mouths==0,"Seed %s: every stream reaching a lake keeps its mouth cell (%d of %d cut)" % [seed_text,cut_mouths,mouths])
 	mouths_total += mouths
 
+## Falls stacked cell after cell (TerrainStreams.FALL_STEPS or more each)
+## that drop TerrainStreams.FALL_BASIN_STEPS only together end in a plunge
+## pool too (user 2026-10-01), on the traces springing within STACK_REGIONS
+## regions of the spawn (they are rarer than tall falls).
+func _stacks(seed_text: String, generator: TerracedWorldGenerator, field: TerracedWorldGenerator.Field) -> void:
+	var network := generator.stream_network()
+	var home := TerrainStreams.region_of(Vector2i(floori(TerracedWorldGenerator.SPAWN.x/generator.cell_metres()),floori(TerracedWorldGenerator.SPAWN.z/generator.cell_metres())))
+	var pools := 0
+	var unpooled := 0
+	for ry in range(home.y-STACK_REGIONS,home.y+STACK_REGIONS+1):
+		for rx in range(home.x-STACK_REGIONS,home.x+STACK_REGIONS+1):
+			var cells := network.trace(generator,Vector2i(rx,ry))
+			var stacked := 0
+			for i in range(1,cells.size()):
+				var above: Vector2i = cells[i-1]
+				var at: Vector2i = cells[i]
+				var drop := field.terrain_level(above.x,above.y)-field.terrain_level(at.x,at.y)
+				stacked = stacked+drop if drop>=TerrainStreams.FALL_STEPS and drop<TerrainStreams.FALL_BASIN_STEPS else 0
+				var onward: Vector2i = cells[i+1] if i<cells.size()-1 else at
+				# The stack's foot: the next cell falls no further.
+				if drop>=TerrainStreams.FALL_BASIN_STEPS or stacked<TerrainStreams.FALL_BASIN_STEPS or field.is_water(at.x,at.y): continue
+				if field.terrain_level(at.x,at.y)-field.terrain_level(onward.x,onward.y)>=TerrainStreams.FALL_STEPS: continue
+				if field.stream_info(at.x,at.y).has("bed"): pools += 1
+				else: unpooled += 1
+	check(unpooled==0,"Seed %s: every stack of falls has a plunge pool (%d with, %d without)" % [seed_text,pools,unpooled])
+	stacks_total += pools
+
 ## Whether a trace's last cell is a hollow: no neighbour off the trace lies at
 ## or below it.
 func _hollow(field: TerracedWorldGenerator.Field, at: Vector2i, visited: Dictionary) -> bool:
@@ -153,16 +188,22 @@ func _hollow(field: TerracedWorldGenerator.Field, at: Vector2i, visited: Diction
 		if not visited.has(other) and field.terrain_level(other.x,other.y)<=own: return false
 	return true
 
-## No dry cell beside a stream cell lies level with its bed (the water would
-## run out flat onto it: angular overflow, user 2026-09-29).
+## Banks (TerrainStreams.level_of): a dry cell beside a stream cell stands
+## above that cell's bed (the water would run out flat onto it: angular
+## overflow, user 2026-09-29), and no dry cell within BANK_REACH cells of a
+## bed lies level with it.
 func _banks(seed_text: String, field: TerracedWorldGenerator.Field, area: Rect2i) -> void:
 	var flat := 0
 	var example := ""
 	for y in range(area.position.y,area.end.y):
 		for x in range(area.position.x,area.end.x):
 			if field.stream(x,y)>0 or field.holds_lake(x,y): continue
-			for dir: Vector2i in TerracedWorldGenerator.DIRS.values():
-				if field.stream(x+dir.x,y+dir.y)>0 and not field.is_water(x+dir.x,y+dir.y) and field.level(x+dir.x,y+dir.y)==field.level(x,y):
-					flat += 1
-					if example=="": example = " e.g. (%d, %d)" % [x,y]
-	check(flat==0,"Seed %s: no dry cell lies level with a neighbouring bed (%d%s)" % [seed_text,flat,example])
+			for dy in range(-TerrainStreams.BANK_REACH,TerrainStreams.BANK_REACH+1):
+				for dx in range(-TerrainStreams.BANK_REACH,TerrainStreams.BANK_REACH+1):
+					if (dx==0 and dy==0) or field.stream(x+dx,y+dy)==0 or field.is_water(x+dx,y+dy): continue
+					var bed := field.level(x+dx,y+dy)
+					var beside := maxi(absi(dx),absi(dy))==1
+					if bed==field.level(x,y) or (beside and bed>field.level(x,y)):
+						flat += 1
+						if example=="": example = " e.g. (%d, %d)" % [x,y]
+	check(flat==0,"Seed %s: every dry cell stands above the beds beside it and level with none near it (%d%s)" % [seed_text,flat,example])

@@ -57,7 +57,10 @@ Binding source: [plan/world.md §3/§3.1](../../plan/world.md#31-a1-decisions-us
 deltas (`TerrainEdits`, binary region files under `worlds/<id>/edits/`, written with every
 save and the 5-minute autosave). Every change is an intent validated by the headless
 `TerrainEditAuthority` (schema, duplicate, stale revision, rate, range, bounds, props block,
-never bury occupants); dug columns next to lake water flood their connected dry region once.
+never bury occupants). Since A4.8 the water of edited terrain is a settled state computed
+from the terrain (`TerrainWater`; `Documentation/plan/world.md` "Water fit and edit water"):
+ground dug below a lake's level beside it fills to that level, streams and lava take the
+ways the edits open, and undoing an edit brings the old water back.
 Brush looks: soft (organic terrace edge) and hard (crisp column). Structures (A4) remain
 separate placements on top of this terrain layer. The line "Freeform arbitrary 3D building
 is not part of the first implementation" is superseded for terrain shaping only.

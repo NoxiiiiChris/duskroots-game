@@ -13,10 +13,13 @@ extends RefCounted
 ## and fit: "fill" (only raise to the target), "cut" (only lower) or "level"
 ## (both); every target column must lie within reach.
 ## and is validated for schema, duplicates, rate, actor range, staleness,
-## bounds (-8 m .. +48 m), props (edits under a prop are blocked) and
-## occupancy (never raise ground into a player or creature). A duplicate or
-## stale intent changes nothing. Accepted edits bump the world revision; dug
-## columns next to lake water flood their connected dry region once.
+## bounds (-16 m .. +48 m, TerrainEdits.MIN_HEIGHT / MAX_HEIGHT), props
+## (edits under a prop are blocked) and occupancy (never raise ground into a
+## player or creature). A duplicate or stale intent changes nothing. Accepted
+## edits bump the world revision and move the water (A4.8: `liquids`, the
+## TerrainWater computed from the terrain, solved again with every accepted
+## edit; a result's `flowed` lists the columns whose water changed; the A1
+## one-time flooding is gone).
 ## Energy/material costs join in A2/A3 through `cost_check`.
 ## A4.5 QOL material swap (alpha-plan §15, user 2026-09-28): op "swap" with
 ## targets (their height is ignored), material and steps turns the top
@@ -53,7 +56,6 @@ const MAX_AREA := 1024
 const STYLES := {"soft":TerrainEdits.SOFT,"hard":TerrainEdits.HARD}
 const MAX_SIZE := 8
 const REACH_METRES := 10.0
-const FLOOD_CAP := 1024
 ## Raised ground may reach at most this far above an occupant's feet.
 const OCCUPANT_CLEARANCE := 0.05
 const NEIGHBOURS := [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
@@ -61,6 +63,9 @@ const WORLD_ACTOR := "world"
 
 var edits: TerrainEdits
 var natural: TerrainNaturalField
+## The water model of this world (TerrainWater), or null (tests of the
+## terrain alone).
+var liquids: TerrainWater
 ## (column: Vector2i) -> bool: a prop stands on this column.
 var blocked := func(_column: Vector2i) -> bool: return false
 ## () -> Array of {position: Vector3 (feet), radius: float}.
@@ -101,7 +106,16 @@ func revision() -> int:
 
 ## Current height (0.25 m steps) of a column, edits included.
 func height(column: Vector2i) -> int:
-	return edits.column(column).x if edits.has_column(column) else natural.column(column).x
+	return height_of(edits,natural,column)
+
+static func height_of(source_edits: TerrainEdits, source_natural: TerrainNaturalField, column: Vector2i) -> int:
+	return source_edits.column(column).x if source_edits.has_column(column) else source_natural.column(column).x
+
+## The water moved by a change of `columns` (terrain edits, solid pieces):
+## the columns whose water changed (TerrainWater.update), for the re-mesh.
+func flow(columns: Array) -> Array[Vector2i]:
+	var none: Array[Vector2i] = []
+	return liquids.update(columns) if liquids!=null else none
 
 ## Water surface over a column (lake or flood), or NO_WATER.
 func water(column: Vector2i) -> int:
@@ -136,8 +150,8 @@ static func area(a: Vector2i, b: Vector2i, ellipse: bool) -> Array[Vector2i]:
 	return result
 
 ## Validates and applies one intent. Returns {ok, reason, revision, changed
-## (Array[Vector2i], flooded columns included), flooded (int)} and, when
-## accepted, the matter summary, the removed props and the actor.
+## (Array[Vector2i]), flowed (Array[Vector2i]: columns whose water changed)}
+## and, when accepted, the matter summary, the removed props and the actor.
 func submit(intent: Variant) -> Dictionary:
 	return _submit(intent,false)
 
@@ -260,12 +274,11 @@ func _submit_swap(intent: Dictionary, feet: Vector3) -> Dictionary:
 	for column: Vector2i in planned:
 		var now := height(column)
 		var style := edits.column(column).y if edits.has_column(column) else TerrainEdits.SOFT
-		if style==TerrainEdits.WATER_ONLY: style = TerrainEdits.SOFT
 		var runs := _stack(_next_layers(column,now,now-depth,""),material,depth)
 		edits.set_column(column,Vector3i(now,style,water(column)),next)
 		edits.set_layers(column,runs,next)
 		changed.append(column)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"flooded":0,"matter":matter,"removed_props":[],"actor":intent.actor}
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"flowed":[],"matter":matter,"removed_props":[],"actor":intent.actor}
 
 func _blocked(column: Vector2i, freeing: Dictionary) -> bool:
 	if not blocked.call(column): return false
@@ -418,10 +431,8 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 			edits.set_column(column,Vector3i(top,TerrainEdits.SOFT,water(column)),next)
 			edits.set_layers(column,PackedByteArray([MaterialRegistry.index_of(bare),1]),next)
 			changed.append(column)
-	var flooded := _flood(changed,next,str(intent.actor))
-	changed.append_array(flooded)
 	if changed.is_empty() and removed_props.is_empty(): edits.revision = maxi(edits.revision,next)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"flooded":flooded.size(),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
 
 func _schema(intent: Variant) -> String:
 	if typeof(intent)!=TYPE_DICTIONARY: return "invalid"
@@ -473,33 +484,5 @@ func _buries(planned: Dictionary) -> bool:
 			if float(planned[column])*TerrainEdits.STEP_METRES>feet.y+OCCUPANT_CLEARANCE: return true
 	return false
 
-## Simple flooding: a changed dry column below the surface of adjacent water
-## fills, together with every connected dry column below that surface
-## (breadth first, at most FLOOD_CAP columns). No ongoing flow. Water the
-## world's own edit lets in stops at every plot.
-func _flood(changed: Array[Vector2i], at_revision: int, actor: String) -> Array[Vector2i]:
-	var filled: Array[Vector2i] = []
-	for start: Vector2i in changed:
-		if water(start)!=TerrainEdits.NO_WATER: continue
-		var surface := TerrainEdits.NO_WATER
-		for step: Vector2i in NEIGHBOURS:
-			var other := water(start+step)
-			if other!=TerrainEdits.NO_WATER and height(start)<other: surface = maxi(surface,other)
-		if surface==TerrainEdits.NO_WATER: continue
-		var queue: Array[Vector2i] = [start]
-		var seen := {start:true}
-		while not queue.is_empty() and filled.size()<FLOOD_CAP:
-			var column: Vector2i = queue.pop_front()
-			if water(column)!=TerrainEdits.NO_WATER or height(column)>=surface or (actor==WORLD_ACTOR and locked.call(actor,column)): continue
-			var current := edits.column(column) if edits.has_column(column) else Vector3i(height(column),TerrainEdits.WATER_ONLY,0)
-			edits.set_column(column,Vector3i(current.x,current.y,surface),at_revision)
-			if not changed.has(column): filled.append(column)
-			for step: Vector2i in NEIGHBOURS:
-				var next: Vector2i = column+step
-				if not seen.has(next):
-					seen[next] = true
-					queue.append(next)
-	return filled
-
 static func _reject(reason: String) -> Dictionary:
-	return {"ok":false,"reason":reason,"revision":-1,"changed":[],"flooded":0}
+	return {"ok":false,"reason":reason,"revision":-1,"changed":[],"flowed":[]}

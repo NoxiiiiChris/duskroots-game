@@ -26,9 +26,10 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8 depth, water and caves, branch `claude/kind-meitner-c1d093`: organic
-  depth forms, mountain shape rework, visibility, cliff drops, caves; part 6 is
-  the mode wheel in the game.
+- A4.8 depth, water and caves, branch `claude/priceless-mclean-5e1fa0`: the
+  mountain and depth forms are built and approved (2026-10-06); next natural
+  streams, then visibility, cliff drops, caves, the mode wheel. Until the
+  streams package `tools/check.py` is red on the water tests (roadmap "open").
 - Locomotion rework: open are Glutkäfer, Eisschnepfe and Slime, one session
   each; Fadenfuchs and Kiesel-Molch await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
