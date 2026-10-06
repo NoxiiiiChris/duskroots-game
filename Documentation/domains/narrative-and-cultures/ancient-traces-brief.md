@@ -33,6 +33,6 @@ Rules: canon visual rules (organic, natural materials, no armour, no modern
 structures, never a generic game crystal), world prop style and scale
 (pack props), static (no animation; later glow via shader is fine). They
 must read as **very old and much larger than the player's world**, never
-as a monster part. Hashes, review and backup rules of AGENTS.md apply.
+as a monster part. Hashes, review and backup rules of CLAUDE.md apply.
 
 Review capture: `artifacts/a3-review/a3_traces.png` (`tests/capture_a3_review.gd`).

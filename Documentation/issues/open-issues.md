@@ -270,7 +270,7 @@ small reviewed batches; completion requires actual consumer-path validation.
 | RELEASE-001 | testing-and-performance | P0 | Unknown | Target hardware, export and release acceptance remain unknown | Complete M8 QA |
 
 The existing local farming foundation has additional legacy open work in
-`Project_Knowledge/project-state/03-open-work.md`.
+`Project_Knowledge/project-state/history/2026-10-06/03-open-work.md`.
 
 ## Architecture-v2 implementation gaps
 

@@ -30,7 +30,7 @@ archived.
 | UI and input | [ui-and-input](ui-and-input/) |
 | Testing and performance | [testing-and-performance](testing-and-performance/) |
 
-Global status is maintained under `Project_Knowledge/project-state/`.
+Global status is maintained in `STATE.md` at the repository root.
 Binding game typography: **Rubik** (SIL OFL), Regular 400 / Bold 700 for all screen UI; **Pixelify Sans** (SIL OFL), Regular 400 / Bold 700 for lore, dialogue and Label3D world text.
 All game text and future instructions must follow the two-role
 [typography contract](../../Documentation/domains/ui-and-input/typography.md).

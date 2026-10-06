@@ -41,34 +41,68 @@ Next: the Kiesel-Molch, in a fresh session, then Glutkäfer, Eisschnepfe, Slime.
   the walk in the generated world, the trot on wander legs, the pounce's stepped
   leap, the hop turn out of a rest, landings on steps, the one pivot against the
   old standing position. Details in
-  `Project_Knowledge/project-state/06-validation-status.md`.
+  `docs/pipeline/README.md` "Fadenfuchs (runtime v2".
 - Open question to the user (audio, asked, not decided): own sounds for the
   fox's hop turn and its gallop (today its step sound by distance and the
   surface's footfall per paw).
 
-## 2026-10-04 — Rifthollow: 6-pose gaits as an open choice (runtime v3)
+## 2026-10-04 — Rifthollow: 6-pose gaits and a figure drawn on the body (runtime v4)
 
 The user found the 4-pose walk and run jerky in the game and asked for 6 poses
-at the same 100 ms beat (asked twice in the harness; told beforehand that the
-figure's way per pose stays 19 cm walking and 39 cm running, because it steps
-with each pose).
+at the same 100 ms beat. Both were built switchable (`walk6`, `run6`,
+`trudge6` beside the 4-pose gaits, runtime v3, `PlayerStride.six_poses`); it
+still read as jerky with the figure stepping with each pose, because the camera
+follows the body and a figure standing still per pose reads as a camera that
+jumps (19 cm per pose walking, 39 cm running). A second switch
+(`PlayerStride.glide`) drew the figure on the body; the user played the game
+three times (4 poses stepping, 6 poses stepping, 6 poses gliding) and approved
+the last ("Ruckeln ist weg - 6 Posen. Passt jetzt alles."). The losers were
+then deleted.
 
-- `gaits.py`: `walk6`, `run6`, `trudge6` (`SIX_POSES`; the trudge follows the
-  walk) beside the 4-pose gaits: the same steps on the ground, a longer float
-  (147, 225, 120 ms a step). 50 more planned clips (115 in all, 207 poses);
-  changes only inside a pose set, the wade belongs to both; a change out of
-  the sprint lasts at most two beats (`SPRINT_CHANGE`).
-- Runtime v3: 2872 frames, 1224 directional clips; the 2048 frames and the
-  motion data of v2 bit-identical; v2 removed (backup with sha256 in the
-  archive). `MAX_SEQUENCE_CLIPS` 1536.
-- Game: `PlayerStride.six_poses` (static developer switch, Animation Lab tab
-  "Gangarten") maps the wanted state to its 6-pose gait; a gait entry names
-  the player state it shows (`role`).
-- Checked: `gaits.check()` clean, the 65 approved clips plan identically, the
-  export's drift check and the review page's row check pass, headless import
-  without script errors, Sonnet code review (no bug; four nits fixed). Not
-  seen in the game (no game tests until the user's play test).
-- Open: the user's pick; then the losing set, the switch and its clips go.
+- Final state: walk, run and trudge 6 poses a cycle (the wade keeps its 6);
+  walk 153 ms on the ground and 147 ms afloat a step, run 75 and 225 ms, wade
+  278 and 22 ms at 1.045 m/s, trudge 180 and 120 ms at 1.615 m/s; the steps on
+  the ground are as long as before (`REACH` 0.125 master m). 69 planned clips,
+  143 poses; a change out of the sprint lasts at most two beats
+  (`SPRINT_CHANGE`).
+- Accepted by the user: on the screen a planted foot slides by the pose's way
+  within a pose (up to 19 cm walking, 39 cm running). The feet's ground contact
+  (prints, dust, splash, step sound) still falls on the planned spots:
+  `PlayerStride` keeps a ground spot that moves on by each pose's planned way
+  (`_anchor`, `foot_spots()`); `PlayerStride.offset()` is removed. For mobs the
+  body still steps on with each pose.
+- Runtime v4: 2360 frames, 856 directional clips (111 clips),
+  `MAX_SEQUENCE_CLIPS` 1024; v1, v2 and v3 removed from the repo (backups with
+  sha256 in `~/Desktop/Duskroot_Archive/`: v2 runtime zip, the master before
+  six poses, v3 runtime zip, the master with 4 and 6 poses). Deleted: the 4-pose
+  gaits, both switches, the Animation Lab tab "Gangarten", the temporary names.
+- Checked: `gaits.check()` clean for all 69 clips; the final clips plan
+  identically to the 6-pose clips played in v3; all 2360 frames bit-identical
+  to v3; the export's drift check and the review page's row check pass;
+  headless import without script errors; two Sonnet code reviews (no bug).
+  Not seen deliberately: trudging on snow, the swim gait's rest.
+- Lesson: a figure the camera follows must be drawn on the body; see the skill
+  `duskroot-blender-sprites` section 4D.
+
+## 2026-10-04 — Gaiathyr phase 3: documented as complete, Nerevyth handed over
+
+Branch `claude/bold-cartwright-02d7b3`; documentation only, no code, no asset
+and no sound changed.
+
+- Gaiathyr is complete as the second Ancient: the state table and his section
+  in `docs/pipeline/README.md`, `art/blender/ancients/README.md`, plan §14.6 /
+  §14.7, the roadmap's Ancients lane, the project state and the document layer
+  say so. The canon row already names him a colossus on fists and feet
+  (two-armed, user 2026-10-02); no four-armed statement is left outside the
+  user's verbatim briefing, which carries the exception at its top.
+- Open points recorded, nothing changed (user 2026-10-04): the export's 127 MB
+  in git, the capture tools sized for Sylvaroth (adapted with Nerevyth),
+  `ancient_actor.gd` at 590 lines (split with the next addition), heavy-step
+  variants per surface, his fight (test values).
+- Audio check: no new sound events.
+- Nerevyth (water, serpentine leviathan without legs) is handed to a fresh
+  session for its phase 1.
+
 ## 2026-10-04 — Gaiathyr phase 2: game integration and sounds (merged into main)
 
 Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
@@ -104,8 +138,7 @@ Built on branch `claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration,
   `CLEARING_M` 6.5 m; `App.developer_ancient` names it, `--ancient=<id>` or a
   script before `open_world(null)`); checked headless: he walks 9 m east without
   a stop.
-- Open: phase 3 (state table, canon row, handover of Nerevyth) in its
-  own session; `ancient_actor.gd` is at
+- Open then (phase 3 is done, see the entry above): `ancient_actor.gd` is at
   590 lines (split with the next addition); the export weighs 127 MB in git.
 
 ## 2026-10-03 — Locomotion rework: Rifthollow
@@ -152,7 +185,7 @@ meets the locomotion quality rule. Next: the Fadenfuchs, in a fresh session.
   50 mm in a 45 degree turn; wading seen in the generated world; 42 approved
   keyed clips bit-identical to v1; prop stage identical to the baseline (night:
   only the player's glow). Details in
-  `Project_Knowledge/project-state/06-validation-status.md`.
+  `Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md`.
 - Open: the Fadenfuchs next; trudging and the swim gait's rest not seen in the
   game yet (the user's play test); known limits: a standing foot moves 29 mm per step on diagonals.
 ## 2026-10-03 — Gaiathyr phase 1 approved and merged
@@ -177,9 +210,10 @@ the chest and face seams. Merged into main.
 
 ## 2026-10-02 — Gaiathyr phase 1: Blender master, clips, FX layer, pixel look
 
-Branch `claude/amazing-neumann-ff3c25`, not merged; the second Ancient's phase 1
-(Blender master, clips, FX layer, pixel look, review page) awaits the user's
-review. Not in the game.
+Branch `claude/amazing-neumann-ff3c25`; the second Ancient's phase 1
+(Blender master, clips, FX layer, pixel look, review page). State at the time:
+not merged, awaiting the user's review, not in the game (approved and merged
+2026-10-03, on the test stage since 2026-10-04, see the entries above).
 
 - Source finding and user decisions: the source GLB is not four-armed but a
   colossus on fists and feet (two huge arms, two short pillar legs, no lower
@@ -212,7 +246,7 @@ review. Not in the game.
 - Validated: planner self-check clean, a planted limb drifts at most 0.09 mm in
   all 17 travel clips, reach check passes for all 882 poses, Sonnet code review
   fixed before the review (details in
-  `Project_Knowledge/project-state/06-validation-status.md`).
+  `Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md`).
 - Open: the user's review of the clips, the start and stop lengths to confirm
   (the 1.0 to 1.5 s first proposed is not reachable for the slow stride and the
   walk), the merge; then phase 2 in its own session (runtime export,
@@ -247,7 +281,7 @@ Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (open).
 - Validated: planner self-check clean, planted foot drift at most 0.1 mm,
   scenario run in the real game, prop stage identical to the baseline, Sonnet
   code review fixed before the commit (details in
-  `Project_Knowledge/project-state/06-validation-status.md`).
+  `Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md`).
 - Open: Rifthollow next (own session); known limits: a gait pair without its
   own change clip goes through stop and start (Moosling: trot to flee), a way
   less than about 30 degrees off the facing does not curve, the mobs not
@@ -382,7 +416,7 @@ already used for cover builds. The body guards in the staging, swap and
 prop jobs went as dead code; `_collect_rebuilds` checks that the body still
 exists before it uses it. Staging order, collision readiness, physics,
 movement and input are unchanged. Verification:
-[validation status](../../Project_Knowledge/project-state/06-validation-status.md).
+[validation status](../../Project_Knowledge/project-state/history/2026-10-06/06-validation-status.md).
 
 ## 2026-09-30 — Performance deferred to the final test before the alpha release
 

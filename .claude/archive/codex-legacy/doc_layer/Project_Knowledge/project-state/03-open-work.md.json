@@ -1,0 +1,315 @@
+{
+ "source": "Project_Knowledge/project-state/03-open-work.md",
+ "sha256": "7ee2f49e389b3ef5c8a3e2324ccfaf90a7c840982fad71bfcf682e41d7377fc5",
+ "summary": "List of what is open right now: phases, props and world art follow-ups, locomotion rework order, known limits of the world-contact work packages and Ancients follow-ups.",
+ "nodes": [
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 8,
+   "note": "Depth, water and caves: in progress; cave mockup questions open."
+  },
+  {
+   "label": "Phase A4.9",
+   "kind": "phase",
+   "line": 9,
+   "note": "The rest of the magic and ash biomes, mockups first."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 79,
+   "note": "Closed Playtest, Spring 2027, followed by the final performance test and the alpha release."
+  },
+  {
+   "label": "Roadmap order after A4.9",
+   "kind": "decision",
+   "line": 78,
+   "note": "Then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9 closed Playtest, final performance test, alpha release."
+  },
+  {
+   "label": "Dissolved basalt columns yield the material basalt",
+   "kind": "decision",
+   "line": 23,
+   "note": "Decided 2026-10-04: catalogue field matter read by MaterialRegistry.prop_yield; slag and all other rocks keep yielding stone. Basalt columns stay in the ash fields only."
+  },
+  {
+   "label": "Slag props get ember crackle and vent hiss sounds",
+   "kind": "open_question",
+   "line": 26,
+   "note": "Decided but not generated and not wired yet (sound backlog)."
+  },
+  {
+   "label": "Ash cliffs use basalt rock set 6",
+   "kind": "decision",
+   "line": 37,
+   "note": "User 2026-10-04 'A: Blockform': TerrainCliffRelief.ROCK[\"ash\"] = 6, scale 1.5; ledges of ash cliffs take cover set 9 'ash ground'. Look in a real world still open."
+  },
+  {
+   "label": "Old rocks take the ruins' stone tone",
+   "kind": "decision",
+   "line": 57,
+   "note": "User 2026-10-04 'C: voller Ruinen-Ton': bp_rock_* and snow crystal stone take RUIN_STONE (100,114,148) under moss, swamp and snow caps; magic biome gets its own rock sprites with violet moss cap."
+  },
+  {
+   "label": "Props queue paused",
+   "kind": "decision",
+   "line": 72,
+   "note": "On the user's word 2026-10-04. Open: ground_cover.gd split, magic cover check, slag sounds, world checks, bp_rock_05_bare re-run."
+  },
+  {
+   "label": "Groves active only in new worlds",
+   "kind": "decision",
+   "line": 106,
+   "note": "Forest groves need WorldDescriptor.GENERATOR_VERSION >= 4, dormant until the A4.8 branch is merged; density looked at again once A4.8 is in (user 2026-10-03)."
+  },
+  {
+   "label": "Tree rework: three turns each, never mirrored",
+   "kind": "decision",
+   "line": 99,
+   "note": "User 2026-10-02: woodland set models rendered at 0, 120, 240 degrees; remaining GLB trees stay unturned."
+  },
+  {
+   "label": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe, Slime",
+   "kind": "open_question",
+   "line": 147,
+   "note": "Open, one figure per session; per figure the user is asked how the rule reads for it."
+  },
+  {
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 157,
+   "note": "Every future mob, character and Ancient is built to the locomotion quality rule and the world contact rule from its first version."
+  },
+  {
+   "label": "Known limits of world contact WP2",
+   "kind": "open_question",
+   "line": 160,
+   "note": "Ponds slow but do not splash; Moosling and Fadenfuchs cannot burn; MobFooting.HEADROOM 1.0 m assumes mobs no taller than the large slime; mobs do not collide with each other."
+  },
+  {
+   "label": "Known limits of world contact WP3",
+   "kind": "open_question",
+   "line": 165,
+   "note": "A creature hurt by another does not fight back; slag puddle affects only the player; no knockback clip for mobs; Sylvaroth's blow numbers are test values."
+  },
+  {
+   "label": "Gaiathyr export weighs 127 MB in git",
+   "kind": "open_question",
+   "line": 184,
+   "note": "Left for now, asked again when more Ancients arrive; ancient_actor.gd is at 590 lines, split with the next addition."
+  },
+  {
+   "label": "Nerevyth phase 1 in its own session",
+   "kind": "phase",
+   "line": 179,
+   "note": "capture_ancient_stage.gd is sized for Sylvaroth and is adapted with Nerevyth (user 2026-10-04)."
+  },
+  {
+   "label": "Performance deferred to final test before alpha release",
+   "kind": "decision",
+   "line": 191,
+   "note": "Between closed Playtest and alpha release; see Documentation/progress/performance.md."
+  },
+  {
+   "label": "Audio check at every phase end",
+   "kind": "rule",
+   "line": 122,
+   "note": "Open sound questions for blows: prop rustle, earth-break, body thud, lava sizzle."
+  },
+  {
+   "label": "Mob locomotion known limits",
+   "kind": "open_question",
+   "line": 148,
+   "note": "A gait pair without its own change clip goes through stop and start; a way under about 30 degrees off the facing does not curve; mobs not reworked keep their per-direction pivot."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 142
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 126
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 127
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 179
+  },
+  {
+   "label": "TerrainCliffRelief",
+   "kind": "system",
+   "line": 37
+  },
+  {
+   "label": "MaterialRegistry",
+   "kind": "system",
+   "line": 24
+  },
+  {
+   "label": "ActorContact",
+   "kind": "system",
+   "line": 138
+  },
+  {
+   "label": "WorldImpacts",
+   "kind": "system",
+   "line": 138
+  },
+  {
+   "label": "AncientActor",
+   "kind": "system",
+   "line": 181
+  },
+  {
+   "label": "MobFooting",
+   "kind": "system",
+   "line": 162
+  },
+  {
+   "label": "BlowHold",
+   "kind": "system",
+   "line": 138
+  },
+  {
+   "label": "WorldDescriptor",
+   "kind": "system",
+   "line": 107
+  }
+ ],
+ "edges": [
+  {
+   "from": "Dissolved basalt columns yield the material basalt",
+   "to": "class:MaterialRegistry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 24
+  },
+  {
+   "from": "Ash cliffs use basalt rock set 6",
+   "to": "class:TerrainCliffRelief",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Groves active only in new worlds",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 107
+  },
+  {
+   "from": "Groves active only in new worlds",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 108
+  },
+  {
+   "from": "Slag props get ember crackle and vent hiss sounds",
+   "to": "Audio check at every phase end",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 26
+  },
+  {
+   "from": "Props queue paused",
+   "to": "Old rocks take the ruins' stone tone",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 72
+  },
+  {
+   "from": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe, Slime",
+   "to": "Locomotion quality rule",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 157
+  },
+  {
+   "from": "Mob locomotion known limits",
+   "to": "Locomotion rework order: Fadenfuchs, Kiesel-Molch, Glutkaefer, Eisschnepfe, Slime",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 148
+  },
+  {
+   "from": "Known limits of world contact WP2",
+   "to": "class:ActorContact",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 160
+  },
+  {
+   "from": "Known limits of world contact WP2",
+   "to": "class:MobFooting",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 162
+  },
+  {
+   "from": "Known limits of world contact WP3",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 165
+  },
+  {
+   "from": "Known limits of world contact WP3",
+   "to": "class:BlowHold",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 167
+  },
+  {
+   "from": "Gaiathyr export weighs 127 MB in git",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 181
+  },
+  {
+   "from": "Gaiathyr export weighs 127 MB in git",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 184
+  },
+  {
+   "from": "Nerevyth phase 1 in its own session",
+   "to": "Nerevyth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 179
+  },
+  {
+   "from": "Roadmap order after A4.9",
+   "to": "Phase A4.9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 78
+  },
+  {
+   "from": "Roadmap order after A4.9",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 79
+  },
+  {
+   "from": "Performance deferred to final test before alpha release",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 191
+  }
+ ]
+}

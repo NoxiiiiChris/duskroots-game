@@ -5,7 +5,8 @@ old beside new, original size, eight directions, 100 ms playback).
     -> build/gait_review/<character>/index.html (serve the folder over http)
 
 A player character (game/assets/runtime/characters/<id>/<version>/motion.json, godot_export.py)
-is played the way PlayerStride does: see build_character.
+is played by PlayerStride's rules on its planned ground spots (where its feet stand; the game draws
+the figure on the body, which moves on between two poses): see build_character.
 
 Reads the exported runtime (game/assets/runtime/creatures/<id>/<version>/: frames,
 library.json with timing_ms, travel_m, travel_side_m, feet_m, runtime gait table) and

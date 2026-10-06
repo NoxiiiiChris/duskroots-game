@@ -1,0 +1,289 @@
+{
+ "source": "Documentation/domains/characters/animation-integration.md",
+ "sha256": "4c1f96d726022bfb258d93a4046ed27f41a7f64db243dfb76b06ba1a3c0c07f5",
+ "summary": "Rifthollow animation integration: the retired duskroot_default quality_v5 contract (historical) followed by the current strike combo, PlayerClips, PlayerSeat, WorldGait, status, death/respawn and planned locomotion (PlayerStride, ActorFeet).",
+ "nodes": [
+  {
+   "label": "Strike combo",
+   "kind": "feature",
+   "line": 155,
+   "note": "strike_right and strike_left (4 poses each, contact 1, cancel 3) driven by PlayerStrike; two hands alternate; release about 120 ms after the click; busy clicks are dropped, never queued; a staggered player cannot strike."
+  },
+  {
+   "label": "PlayerClips owns presentation overlays",
+   "kind": "decision",
+   "line": 171,
+   "note": "PlayerClips owns idle variants after 8-14 s, gestures (hurt, interact, wave on key V), channel pose, knockback and the gait state; turns and walk/run transitions moved to PlayerStride (2026-10-02)."
+  },
+  {
+   "label": "Seated states",
+   "kind": "feature",
+   "line": 179,
+   "note": "Ground sit (C / pad Y), rest (night or after a 6 s sprint), edge sit (drop of 0.75 m or more within 1 m ahead) and chair (E, four diagonals only); only swimming blocks sitting."
+  },
+  {
+   "label": "WorldGait speed factors",
+   "kind": "rule",
+   "line": 193,
+   "note": "WorldGait.SPEED: wade 0.55, pond 0.7, trudge 0.85; trudge only on the terrain itself, not on plates or floors; swim is still closed off (2026-10-01)."
+  },
+  {
+   "label": "Stagger and knockback status clips",
+   "kind": "feature",
+   "line": 208,
+   "note": "A stunned player plays the stagger loop with pixel stars; a shove of 1 m/s or more turns the body to its source and plays knockback with dust."
+  },
+  {
+   "label": "Death and respawn sequence",
+   "kind": "feature",
+   "line": 213,
+   "note": "Back-fall death, dissolve into rift pixels in four steps, session counts RESPAWN_DELAY_SECONDS (1.8 s), then sparks gather and the figure assembles; the planned respawn screen will own the wait."
+  },
+  {
+   "label": "Rifthollow gait clips and step sounds",
+   "kind": "feature",
+   "line": 224,
+   "note": "Wade splashes and rings, trudge kicks snow or mud, swim stroke and tread sounds; strides are the feet's since 2026-10-03, FootstepDust keeps landings, water entry, idle ripples and swim strokes."
+  },
+  {
+   "label": "Scheduled movement work 2026-10-01",
+   "kind": "decision",
+   "line": 232,
+   "note": "User 2026-10-01: cliff drops with fall damage in A4.8; swimming, ledge pull-up and glide after the A4.8 merge and before A5 (the last two unlocked in A6); respawn screen with a timer in A5."
+  },
+  {
+   "label": "Rifthollow planned locomotion",
+   "kind": "decision",
+   "line": 237,
+   "note": "Approved 2026-10-03, merged 2026-10-04; runtime v4 with 6 poses for walk, run and trudge at the 100 ms beat, figure drawn on the body (user pick 2026-10-04); paces and physics unchanged."
+  },
+  {
+   "label": "PlayerStride advances poses by the body's way",
+   "kind": "decision",
+   "line": 247,
+   "note": "PlayerStride advances a pose when the body covered the pose's way; the figure moves with the body between poses because the camera follows the body; owns turns, starts, stops, gait changes; sprint skids run_stop and run_turn unchanged."
+  },
+  {
+   "label": "Player feet use ActorFeet",
+   "kind": "decision",
+   "line": 259,
+   "note": "Every foot has its own print, dust, splash and surface sound at its strike; airborne feet set down quietly; run shows from a stand when sprinting (RUN_FROM_PACE); player frames built once and shared (Player.shared_sprite_frames)."
+  },
+  {
+   "label": "Sprite animation clip cap 1024",
+   "kind": "rule",
+   "line": 264,
+   "note": "SpriteAnimationSystem.MAX_SEQUENCE_CLIPS is 1024 (512 before the planned locomotion); cycle-metres playback and the registry's cycle metres were removed."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 237,
+   "note": "Player character whose clips and movement presentation this document covers."
+  },
+  {
+   "label": "Retired duskroot_default quality_v5 contract",
+   "kind": "open_question",
+   "line": 1,
+   "note": "The first sections (clip contract, repairs, jump, backup, rebuild) describe the retired duskroot_default player and are historical; not extracted."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Strike combo",
+   "to": "class:PlayerStrike",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 155
+  },
+  {
+   "from": "Strike combo",
+   "to": "class:RiftToolFight",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 155
+  },
+  {
+   "from": "Strike combo",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 155
+  },
+  {
+   "from": "class:PlayerClips",
+   "to": "PlayerClips owns presentation overlays",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 171
+  },
+  {
+   "from": "PlayerClips owns presentation overlays",
+   "to": "PlayerStride advances poses by the body's way",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 176
+  },
+  {
+   "from": "class:PlayerSeat",
+   "to": "Seated states",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 179
+  },
+  {
+   "from": "Seated states",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 179
+  },
+  {
+   "from": "class:WorldGait",
+   "to": "WorldGait speed factors",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 193
+  },
+  {
+   "from": "WorldGait speed factors",
+   "to": "class:PlayerClips",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 198
+  },
+  {
+   "from": "class:StatusFeedback",
+   "to": "Stagger and knockback status clips",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 209
+  },
+  {
+   "from": "class:PlayerStatusBody",
+   "to": "Stagger and knockback status clips",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 210
+  },
+  {
+   "from": "class:PlayerFate",
+   "to": "Death and respawn sequence",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 214
+  },
+  {
+   "from": "class:PlayerBodyFx",
+   "to": "Death and respawn sequence",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 218
+  },
+  {
+   "from": "Death and respawn sequence",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 234
+  },
+  {
+   "from": "class:FootstepDust",
+   "to": "Rifthollow gait clips and step sounds",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 224
+  },
+  {
+   "from": "class:PlayerAirPoses",
+   "to": "Rifthollow gait clips and step sounds",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 230
+  },
+  {
+   "from": "Scheduled movement work 2026-10-01",
+   "to": "Phase A4.8",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 232
+  },
+  {
+   "from": "Scheduled movement work 2026-10-01",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 234
+  },
+  {
+   "from": "Scheduled movement work 2026-10-01",
+   "to": "Phase A6",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 233
+  },
+  {
+   "from": "Rifthollow planned locomotion",
+   "to": "Locomotion quality rule",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 239
+  },
+  {
+   "from": "Rifthollow planned locomotion",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 237
+  },
+  {
+   "from": "Rifthollow planned locomotion",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 242
+  },
+  {
+   "from": "class:PlayerStride",
+   "to": "PlayerStride advances poses by the body's way",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 247
+  },
+  {
+   "from": "PlayerStride advances poses by the body's way",
+   "to": "Rifthollow planned locomotion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 247
+  },
+  {
+   "from": "class:ActorFeet",
+   "to": "Player feet use ActorFeet",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 259
+  },
+  {
+   "from": "Player feet use ActorFeet",
+   "to": "Rifthollow planned locomotion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 259
+  },
+  {
+   "from": "class:SpriteAnimationSystem",
+   "to": "Sprite animation clip cap 1024",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 264
+  },
+  {
+   "from": "code:game/scripts/gameplay/player_stride.gd",
+   "to": "PlayerStride advances poses by the body's way",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 247
+  }
+ ]
+}

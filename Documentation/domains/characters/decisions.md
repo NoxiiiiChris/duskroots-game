@@ -55,7 +55,7 @@
   Canonical state: `docs/pipeline/README.md`.
   *Amended 2026-09-28:* the Blender-rebuilt creatures (Slime v3, Moosling v3,
   Fadenfuchs) face eight directions through `OctantFacing`; only actors not
-  yet rebuilt keep four directions (AGENTS.md, direction rule).
+  yet rebuilt keep four directions (CLAUDE.md, direction rule).
 - `ACCEPTED` (2026-09-25): Slime and Moosling are rebuilt with the Blender
   pixel pipeline. Binding references: their current runtime idle frames (South
   canonical), hash-locked in `game/assets/references/creatures/`. The previous
