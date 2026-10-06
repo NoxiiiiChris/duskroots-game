@@ -70,14 +70,35 @@ decisions and specifications are in `Documentation/plan/`, the current state in
 Before each commit, check the diff yourself against these rules and the hard
 rules above.
 
-## Working lean
+## Orchestration
 
-**Subagents.** The default is one agent. Spawn subagents only when the user
-asks or when at least three independent areas need investigating; at most two
-in parallel. Search and exploration agents use `model: "haiku"`; a
-security-critical review may use a stronger model. Subagents never commit or
-change git state, never integrate art or imports, never change physics,
-movement or input, and never make design decisions.
+The main session orchestrates: it splits the task, writes the briefings,
+checks every result, makes the architecture and security decisions and writes
+security-critical code itself. Roles (`.claude/agents/`):
+
+- **explorer** (cheapest model): search, call sites, inventories, summaries;
+  read-only.
+- **implementer** (middle model): a clearly specified change in named files,
+  with the affected tests.
+- **reviewer** (middle model): a focused diff review against the briefing.
+
+Rules:
+
+- Delegate only a clearly bounded part with an unambiguous result. What fits
+  into one pass of its own, the orchestrator does itself.
+- Every briefing states the goal, the files, the limits (what is not touched),
+  the acceptance criteria and the short output format.
+- Subagents return condensed results, never raw files.
+- The orchestrator checks every implementer result before it counts as done.
+- Auth, secrets, data migrations and destructive operations are never
+  delegated to a cheaper model. Subagents never commit or change git state,
+  never integrate art or imports, never change physics, movement or input,
+  and never make design decisions.
+- Models are set in one place, the model map of the `workflow-core` mod
+  (`~/mods/workflow-core/README.md`); it also limits parallel subagents to
+  two and shows the usage per turn (`/workflow-usage` for the days).
+
+## Working lean
 
 **Context.** Use a targeted search, a targeted read or a targeted graph query
 instead of whole files or chains of documents. What was read in this session

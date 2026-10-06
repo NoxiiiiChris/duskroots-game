@@ -1,9 +1,7 @@
 # Duskroots state — 2026-10-06
 
-One page, at most 60 lines, updated at the end of a larger section. The order,
-status and exit criteria of every phase are in the roadmap
-`Documentation/alpha-plan.md`. The detailed pages this file replaces are in
-`Project_Knowledge/project-state/history/2026-10-06/`.
+At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
+detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
 
 ## Release path
 
@@ -22,6 +20,8 @@ test, then the alpha release (Steam Playtest app, date open).
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
 - World props batch 1, plants for the bare biomes, volcanic set, basalt rock
   set, rock recolour; code graph; mode wheel concept (`tools/ui_concepts/`).
+- Setup (2026-10-06): lean `CLAUDE.md`, role agents in `.claude/agents/`, the
+  `workflow-core` mod (`~/mods/`) for model routing and the usage line.
 
 ## In progress
 
