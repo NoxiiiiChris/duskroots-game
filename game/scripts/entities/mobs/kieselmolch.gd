@@ -29,8 +29,8 @@ const FOOTFALL_WEIGHT := 0.8
 const MAX_HEALTH := 156.0
 ## Its gaits (library.json runtime.gaits): the creep of its wander and of its
 ## circling in a fight (0.5 m/s at size 1), the ram sprint (2 m/s).
-const GAIT_WALK := "walk6"
-const GAIT_RAM := "ram_bound"
+const GAIT_WALK := "walk"
+const GAIT_RAM := "ram"
 ## Its creep sound every this many metres of its way, on the foot set down
 ## there (user 2026-10-06; print, dust and splash fall with every foot).
 const CREEP_STRIDE := 0.6

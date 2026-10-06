@@ -6,11 +6,11 @@ its loop, a start out of the stance, a stop after either of its two exit strikes
 the spot the newt turns in steps (diagonal pairs) or, in a fight, with a heavy hop. Sampled at the world's
 100 ms beat (character.json frame_durations_ms, written from here by tools/blender_pixel/gait_specs.py).
 
-User decisions 2026-10-06: the walk stays 0.5 m/s, built with 6 and with 8 poses for the user's pick (a creep
-in diagonal pairs: the spine snakes, shoulders and hips swing with their legs); the ram sprint of 2.0 m/s
-becomes a planned gait, built as a bound (the front pair, a flight, the hind pair, a flight) and as a running
-trot (diagonal pairs with a flight between them) for the user's pick; calm it turns in steps, in a fight with
-the hop.
+User decisions 2026-10-06: the walk stays 0.5 m/s, a creep of 8 poses in diagonal pairs (picked over a
+6-pose variant: the spine snakes, shoulders and hips swing with their legs); the ram sprint of 2.0 m/s is a
+planned gait, a bound of 4 poses (the front pair, a flight, the hind pair, a flight; picked over a running
+trot in diagonal pairs); walk <-> ram get their change clips; calm it turns in steps, in a fight with the
+hop.
 
 The legs are short (0.37 and 0.40 m) and the hind legs stand at 92 % of their length at rest: the girdles
 swing with the legs (the ride's sway and swing) and the body comes down until every leg reaches its foot
@@ -92,25 +92,18 @@ class Gait:
 DIAGONAL = (0.0, 0.5, 0.5, 0.0)            # front left with hind right, then the other pair
 BOUND = (0.0, 0.0, 0.5, 0.5)               # the front pair, a flight, the hind pair, a flight
 GAITS = {
-    # the creep of a grazing newt, review variant with 6 poses: short quick steps, two feet always down
-    "walk6": Gait(0.5, 0.6, DIAGONAL, ride="creep", lift=0.045, starts=(0.3, 0.6, 0.2, 0.4), brake=0.3,
-                  sway=5.0, swing=12.0, tail_side=9.0),
-    # ... with 8 poses: longer steps, the body snakes and dips more
-    "walk8": Gait(0.5, 0.8, DIAGONAL, ride="creep", lift=0.05, starts=(0.4, 0.8, 0.2, 0.6), brake=0.4,
-                  sway=6.0, swing=14.0, tail_side=11.0, bob=0.06),
-    # the ram sprint, review variant "bound": both front feet, a flight, both hind feet, a flight; the back
-    # arches and stretches, the stone skull low
-    "ram_bound": Gait(2.0, 0.4, BOUND, ride="bound", lift=0.08, reach=0.13, crouch=0.03, hop=0.035, lean=7.0,
-                      flex=9.0, neck=12.0, tail_pitch=7.0, brake=0.4, brake_travel=False, hop_turn=True,
-                      starts=(0.2, 0.4)),
-    # ... "trot": diagonal pairs with a flight between them, flat over the ground, the spine snaking hard
-    "ram_trot": Gait(2.0, 0.4, DIAGONAL, ride="creep", lift=0.07, reach=0.13, crouch=0.035, hop=0.02, lean=7.0,
-                     sway=7.0, swing=14.0, neck=12.0, tail_side=13.0, tail_pitch=3.0, brake=0.4,
-                     brake_travel=False, hop_turn=True, starts=(0.2, 0.4)),
+    # the creep of a grazing newt: diagonal pairs, two feet always down, the body snakes and dips
+    "walk": Gait(0.5, 0.8, DIAGONAL, ride="creep", lift=0.05, starts=(0.4, 0.8, 0.2, 0.6), brake=0.4,
+                 sway=6.0, swing=14.0, tail_side=11.0, bob=0.06),
+    # the ram sprint, a bound: both front feet, a flight, both hind feet, a flight; the back arches and
+    # stretches, the stone skull low
+    "ram": Gait(2.0, 0.4, BOUND, ride="bound", lift=0.08, reach=0.13, crouch=0.03, hop=0.035, lean=7.0,
+                flex=9.0, neck=12.0, tail_pitch=7.0, brake=0.4, brake_travel=False, hop_turn=True,
+                starts=(0.2, 0.4)),
 }
-# the gait changes that get their own clip (the others go through a stop and a start) and how long each lasts;
-# filled once the user has picked the walk and the ram (user 2026-10-06: walk <-> ram get their clips)
-CHANGES: dict[tuple[str, str], float] = {}
+# the gait changes that get their own clip and how long each lasts (user 2026-10-06: walk <-> ram, kept for
+# later behaviour; today the scrape stands between the two)
+CHANGES = {("walk", "ram"): 0.4, ("ram", "walk"): 0.4}
 # turn_hop: a heavy hop on the spot, keyed pose by pose; the game turns the facing while the feet are in the
 # air (from the first "air" pose on) and lifts the sprite
 HOP_POSES = [
@@ -267,7 +260,7 @@ def _ride(g: Gait, p: float) -> dict:
                     tail=poses.tail_wave(p - flight, pitch=g.tail_pitch, pitch_cycles=1.0, lag=0.6))
     q = p - g.strikes[FL]
     lead = math.cos(TWO_PI * q)                   # +1 as the left front foot (and the right hind foot) strikes
-    air = 0.5 - 0.5 * math.cos(2.0 * TWO_PI * q)  # 1 midway between two strikes (a flight in the running trot)
+    air = 0.5 - 0.5 * math.cos(2.0 * TWO_PI * q)  # 1 midway between two strikes
     # the left shoulder goes ahead with its foot (the chest turns right), the right hip with its own (the hips
     # turn left): the trunk bends into a C from one side to the other, and the tail carries the wave on
     return dict(drop=g.crouch - g.hop * air, lean=g.lean, chest=(0.0, -g.sway * lead), hips=(0.0, g.swing * lead),

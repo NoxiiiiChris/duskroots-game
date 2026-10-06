@@ -33,38 +33,26 @@
   "hurt": false,
   "death": false,
   "stance": true,
-  "walk6": true,
-  "walk6_start": false,
-  "walk6_stop_l": false,
-  "walk6_left_l": false,
-  "walk6_right_l": false,
-  "walk6_stop_r": false,
-  "walk6_left_r": false,
-  "walk6_right_r": false,
-  "walk8": true,
-  "walk8_start": false,
-  "walk8_stop_l": false,
-  "walk8_left_l": false,
-  "walk8_right_l": false,
-  "walk8_stop_r": false,
-  "walk8_left_r": false,
-  "walk8_right_r": false,
-  "ram_bound": true,
-  "ram_bound_start": false,
-  "ram_bound_stop_l": false,
-  "ram_bound_left_l": false,
-  "ram_bound_right_l": false,
-  "ram_bound_stop_r": false,
-  "ram_bound_left_r": false,
-  "ram_bound_right_r": false,
-  "ram_trot": true,
-  "ram_trot_start": false,
-  "ram_trot_stop_l": false,
-  "ram_trot_left_l": false,
-  "ram_trot_right_l": false,
-  "ram_trot_stop_r": false,
-  "ram_trot_left_r": false,
-  "ram_trot_right_r": false,
+  "walk": true,
+  "walk_start": false,
+  "walk_stop_l": false,
+  "walk_left_l": false,
+  "walk_right_l": false,
+  "walk_stop_r": false,
+  "walk_left_r": false,
+  "walk_right_r": false,
+  "ram": true,
+  "ram_start": false,
+  "ram_stop_l": false,
+  "ram_left_l": false,
+  "ram_right_l": false,
+  "ram_stop_r": false,
+  "ram_left_r": false,
+  "ram_right_r": false,
+  "walk_to_ram_l": false,
+  "walk_to_ram_r": false,
+  "ram_to_walk_l": false,
+  "ram_to_walk_r": false,
   "turn_left": false,
   "turn_right": false,
   "turn_hop": false
@@ -134,26 +122,7 @@
   "stance": [
    100
   ],
-  "walk6": [
-   100,
-   100,
-   100,
-   100,
-   100,
-   100
-  ],
-  "walk6_start": [
-   100,
-   100,
-   100
-  ],
-  "walk6_stop_l": [
-   100,
-   100,
-   100
-  ],
-  "walk6_left_l": [
-   100,
+  "walk": [
    100,
    100,
    100,
@@ -163,67 +132,19 @@
    100,
    100
   ],
-  "walk6_right_l": [
-   100,
-   100,
-   100,
-   100,
-   100,
+  "walk_start": [
    100,
    100,
    100,
    100
   ],
-  "walk6_stop_r": [
-   100,
-   100,
-   100
-  ],
-  "walk6_left_r": [
-   100,
-   100,
-   100,
-   100,
-   100,
+  "walk_stop_l": [
    100,
    100,
    100,
    100
   ],
-  "walk6_right_r": [
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100
-  ],
-  "walk8": [
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100
-  ],
-  "walk8_start": [
-   100,
-   100,
-   100,
-   100
-  ],
-  "walk8_stop_l": [
-   100,
-   100,
-   100,
-   100
-  ],
-  "walk8_left_l": [
+  "walk_left_l": [
    100,
    100,
    100,
@@ -237,7 +158,7 @@
    100,
    100
   ],
-  "walk8_right_l": [
+  "walk_right_l": [
    100,
    100,
    100,
@@ -251,27 +172,13 @@
    100,
    100
   ],
-  "walk8_stop_r": [
+  "walk_stop_r": [
    100,
    100,
    100,
    100
   ],
-  "walk8_left_r": [
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100,
-   100
-  ],
-  "walk8_right_r": [
+  "walk_left_r": [
    100,
    100,
    100,
@@ -285,17 +192,13 @@
    100,
    100
   ],
-  "ram_bound": [
+  "walk_right_r": [
    100,
    100,
    100,
-   100
-  ],
-  "ram_bound_start": [
    100,
-   100
-  ],
-  "ram_bound_stop_l": [
+   100,
+   100,
    100,
    100,
    100,
@@ -303,7 +206,17 @@
    100,
    100
   ],
-  "ram_bound_left_l": [
+  "ram": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "ram_start": [
+   100,
+   100
+  ],
+  "ram_stop_l": [
    100,
    100,
    100,
@@ -311,7 +224,7 @@
    100,
    100
   ],
-  "ram_bound_right_l": [
+  "ram_left_l": [
    100,
    100,
    100,
@@ -319,7 +232,7 @@
    100,
    100
   ],
-  "ram_bound_stop_r": [
+  "ram_right_l": [
    100,
    100,
    100,
@@ -327,7 +240,7 @@
    100,
    100
   ],
-  "ram_bound_left_r": [
+  "ram_stop_r": [
    100,
    100,
    100,
@@ -335,7 +248,7 @@
    100,
    100
   ],
-  "ram_bound_right_r": [
+  "ram_left_r": [
    100,
    100,
    100,
@@ -343,17 +256,7 @@
    100,
    100
   ],
-  "ram_trot": [
-   100,
-   100,
-   100,
-   100
-  ],
-  "ram_trot_start": [
-   100,
-   100
-  ],
-  "ram_trot_stop_l": [
+  "ram_right_r": [
    100,
    100,
    100,
@@ -361,41 +264,25 @@
    100,
    100
   ],
-  "ram_trot_left_l": [
-   100,
-   100,
-   100,
-   100,
-   100,
-   100
-  ],
-  "ram_trot_right_l": [
-   100,
-   100,
+  "walk_to_ram_l": [
    100,
    100,
    100,
    100
   ],
-  "ram_trot_stop_r": [
-   100,
-   100,
-   100,
-   100,
-   100,
-   100
-  ],
-  "ram_trot_left_r": [
-   100,
-   100,
+  "walk_to_ram_r": [
    100,
    100,
    100,
    100
   ],
-  "ram_trot_right_r": [
+  "ram_to_walk_l": [
    100,
    100,
+   100,
+   100
+  ],
+  "ram_to_walk_r": [
    100,
    100,
    100,
@@ -485,26 +372,7 @@
   "stance": [
    0
   ],
-  "walk6": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk6_start": [
-   0,
-   0,
-   0
-  ],
-  "walk6_stop_l": [
-   0,
-   0,
-   0
-  ],
-  "walk6_left_l": [
-   0,
+  "walk": [
    0,
    0,
    0,
@@ -514,67 +382,19 @@
    0,
    0
   ],
-  "walk6_right_l": [
-   0,
-   0,
-   0,
-   0,
-   0,
+  "walk_start": [
    0,
    0,
    0,
    0
   ],
-  "walk6_stop_r": [
-   0,
-   0,
-   0
-  ],
-  "walk6_left_r": [
-   0,
-   0,
-   0,
-   0,
-   0,
+  "walk_stop_l": [
    0,
    0,
    0,
    0
   ],
-  "walk6_right_r": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8_start": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8_stop_l": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8_left_l": [
+  "walk_left_l": [
    0,
    0,
    0,
@@ -588,7 +408,7 @@
    0,
    0
   ],
-  "walk8_right_l": [
+  "walk_right_l": [
    0,
    0,
    0,
@@ -602,27 +422,13 @@
    0,
    0
   ],
-  "walk8_stop_r": [
+  "walk_stop_r": [
    0,
    0,
    0,
    0
   ],
-  "walk8_left_r": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8_right_r": [
+  "walk_left_r": [
    0,
    0,
    0,
@@ -636,17 +442,13 @@
    0,
    0
   ],
-  "ram_bound": [
+  "walk_right_r": [
    0,
    0,
    0,
-   0
-  ],
-  "ram_bound_start": [
    0,
-   0
-  ],
-  "ram_bound_stop_l": [
+   0,
+   0,
    0,
    0,
    0,
@@ -654,7 +456,17 @@
    0,
    0
   ],
-  "ram_bound_left_l": [
+  "ram": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ram_start": [
+   0,
+   0
+  ],
+  "ram_stop_l": [
    0,
    0,
    0,
@@ -662,7 +474,7 @@
    0,
    0
   ],
-  "ram_bound_right_l": [
+  "ram_left_l": [
    0,
    0,
    0,
@@ -670,7 +482,7 @@
    0,
    0
   ],
-  "ram_bound_stop_r": [
+  "ram_right_l": [
    0,
    0,
    0,
@@ -678,7 +490,7 @@
    0,
    0
   ],
-  "ram_bound_left_r": [
+  "ram_stop_r": [
    0,
    0,
    0,
@@ -686,7 +498,7 @@
    0,
    0
   ],
-  "ram_bound_right_r": [
+  "ram_left_r": [
    0,
    0,
    0,
@@ -694,17 +506,7 @@
    0,
    0
   ],
-  "ram_trot": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "ram_trot_start": [
-   0,
-   0
-  ],
-  "ram_trot_stop_l": [
+  "ram_right_r": [
    0,
    0,
    0,
@@ -712,41 +514,25 @@
    0,
    0
   ],
-  "ram_trot_left_l": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "ram_trot_right_l": [
-   0,
-   0,
+  "walk_to_ram_l": [
    0,
    0,
    0,
    0
   ],
-  "ram_trot_stop_r": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "ram_trot_left_r": [
-   0,
-   0,
+  "walk_to_ram_r": [
    0,
    0,
    0,
    0
   ],
-  "ram_trot_right_r": [
+  "ram_to_walk_l": [
    0,
    0,
+   0,
+   0
+  ],
+  "ram_to_walk_r": [
    0,
    0,
    0,
@@ -836,26 +622,7 @@
   "stance": [
    0
   ],
-  "walk6": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk6_start": [
-   0,
-   0,
-   0
-  ],
-  "walk6_stop_l": [
-   0,
-   0,
-   0
-  ],
-  "walk6_left_l": [
-   0,
+  "walk": [
    0,
    0,
    0,
@@ -865,67 +632,19 @@
    0,
    0
   ],
-  "walk6_right_l": [
-   0,
-   0,
-   0,
-   0,
-   0,
+  "walk_start": [
    0,
    0,
    0,
    0
   ],
-  "walk6_stop_r": [
-   0,
-   0,
-   0
-  ],
-  "walk6_left_r": [
-   0,
-   0,
-   0,
-   0,
-   0,
+  "walk_stop_l": [
    0,
    0,
    0,
    0
   ],
-  "walk6_right_r": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8_start": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8_stop_l": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8_left_l": [
+  "walk_left_l": [
    0,
    0,
    0,
@@ -939,7 +658,7 @@
    0,
    0
   ],
-  "walk8_right_l": [
+  "walk_right_l": [
    0,
    0,
    0,
@@ -953,27 +672,13 @@
    0,
    0
   ],
-  "walk8_stop_r": [
+  "walk_stop_r": [
    0,
    0,
    0,
    0
   ],
-  "walk8_left_r": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "walk8_right_r": [
+  "walk_left_r": [
    0,
    0,
    0,
@@ -987,17 +692,13 @@
    0,
    0
   ],
-  "ram_bound": [
+  "walk_right_r": [
    0,
    0,
    0,
-   0
-  ],
-  "ram_bound_start": [
    0,
-   0
-  ],
-  "ram_bound_stop_l": [
+   0,
+   0,
    0,
    0,
    0,
@@ -1005,7 +706,17 @@
    0,
    0
   ],
-  "ram_bound_left_l": [
+  "ram": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ram_start": [
+   0,
+   0
+  ],
+  "ram_stop_l": [
    0,
    0,
    0,
@@ -1013,7 +724,7 @@
    0,
    0
   ],
-  "ram_bound_right_l": [
+  "ram_left_l": [
    0,
    0,
    0,
@@ -1021,7 +732,7 @@
    0,
    0
   ],
-  "ram_bound_stop_r": [
+  "ram_right_l": [
    0,
    0,
    0,
@@ -1029,7 +740,7 @@
    0,
    0
   ],
-  "ram_bound_left_r": [
+  "ram_stop_r": [
    0,
    0,
    0,
@@ -1037,7 +748,7 @@
    0,
    0
   ],
-  "ram_bound_right_r": [
+  "ram_left_r": [
    0,
    0,
    0,
@@ -1045,17 +756,7 @@
    0,
    0
   ],
-  "ram_trot": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "ram_trot_start": [
-   0,
-   0
-  ],
-  "ram_trot_stop_l": [
+  "ram_right_r": [
    0,
    0,
    0,
@@ -1063,41 +764,25 @@
    0,
    0
   ],
-  "ram_trot_left_l": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "ram_trot_right_l": [
-   0,
-   0,
+  "walk_to_ram_l": [
    0,
    0,
    0,
    0
   ],
-  "ram_trot_stop_r": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "ram_trot_left_r": [
-   0,
-   0,
+  "walk_to_ram_r": [
    0,
    0,
    0,
    0
   ],
-  "ram_trot_right_r": [
+  "ram_to_walk_l": [
    0,
    0,
+   0,
+   0
+  ],
+  "ram_to_walk_r": [
    0,
    0,
    0,
@@ -1197,74 +882,7 @@
   "stance": [
    "stance"
   ],
-  "walk6": [
-   "strike_FL-HR",
-   "stand_FL-HR",
-   "stand_FL-HR.2",
-   "strike_FR-HL",
-   "stand_FR-HL",
-   "stand_FR-HL.2"
-  ],
-  "walk6_start": [
-   "stand_FL-FR-HL-HR",
-   "stand_FR-HL",
-   "stand_FR-HL.2"
-  ],
-  "walk6_stop_l": [
-   "strike_FL-HR",
-   "stand_FL-HR",
-   "stand_FL-HR.2"
-  ],
-  "walk6_left_l": [
-   "strike_FL-HR",
-   "stand_FL-HR",
-   "stand_FL-HR.2",
-   "strike_FR-HL",
-   "stand_FR-HL",
-   "stand_FR-HL.2",
-   "strike_FL-HR.2",
-   "stand_FL-HR.3",
-   "stand_FL-HR.4"
-  ],
-  "walk6_right_l": [
-   "strike_FL-HR",
-   "stand_FL-HR",
-   "stand_FL-HR.2",
-   "strike_FR-HL",
-   "stand_FR-HL",
-   "stand_FR-HL.2",
-   "strike_FL-HR.2",
-   "stand_FL-HR.3",
-   "stand_FL-HR.4"
-  ],
-  "walk6_stop_r": [
-   "strike_FR-HL",
-   "stand_FR-HL",
-   "stand_FR-HL.2"
-  ],
-  "walk6_left_r": [
-   "strike_FR-HL",
-   "stand_FR-HL",
-   "stand_FR-HL.2",
-   "strike_FL-HR",
-   "stand_FL-HR",
-   "stand_FL-HR.2",
-   "strike_FR-HL.2",
-   "stand_FR-HL.3",
-   "stand_FR-HL.4"
-  ],
-  "walk6_right_r": [
-   "strike_FR-HL",
-   "stand_FR-HL",
-   "stand_FR-HL.2",
-   "strike_FL-HR",
-   "stand_FL-HR",
-   "stand_FL-HR.2",
-   "strike_FR-HL.2",
-   "stand_FR-HL.3",
-   "stand_FR-HL.4"
-  ],
-  "walk8": [
+  "walk": [
    "strike_FL-HR",
    "stand_FL-HR",
    "stand_FL-HR.2",
@@ -1274,19 +892,19 @@
    "stand_FR-HL.2",
    "stand_FR-HL.3"
   ],
-  "walk8_start": [
+  "walk_start": [
    "stand_FL-FR-HL-HR",
    "stand_FR-HL",
    "stand_FR-HL.2",
    "stand_FR-HL.3"
   ],
-  "walk8_stop_l": [
+  "walk_stop_l": [
    "strike_FL-HR",
    "stand_FL-HR",
    "stand_FL-HR.2",
    "stand_FL-HR.3"
   ],
-  "walk8_left_l": [
+  "walk_left_l": [
    "strike_FL-HR",
    "stand_FL-HR",
    "stand_FL-HR.2",
@@ -1300,7 +918,7 @@
    "stand_FL-HR.5",
    "stand_FL-HR.6"
   ],
-  "walk8_right_l": [
+  "walk_right_l": [
    "strike_FL-HR",
    "stand_FL-HR",
    "stand_FL-HR.2",
@@ -1314,13 +932,13 @@
    "stand_FL-HR.5",
    "stand_FL-HR.6"
   ],
-  "walk8_stop_r": [
+  "walk_stop_r": [
    "strike_FR-HL",
    "stand_FR-HL",
    "stand_FR-HL.2",
    "stand_FR-HL.3"
   ],
-  "walk8_left_r": [
+  "walk_left_r": [
    "strike_FR-HL",
    "stand_FR-HL",
    "stand_FR-HL.2",
@@ -1334,7 +952,7 @@
    "stand_FR-HL.5",
    "stand_FR-HL.6"
   ],
-  "walk8_right_r": [
+  "walk_right_r": [
    "strike_FR-HL",
    "stand_FR-HL",
    "stand_FR-HL.2",
@@ -1348,17 +966,17 @@
    "stand_FR-HL.5",
    "stand_FR-HL.6"
   ],
-  "ram_bound": [
+  "ram": [
    "strike_FL-FR",
    "flight",
    "strike_HL-HR",
    "flight.2"
   ],
-  "ram_bound_start": [
+  "ram_start": [
    "stand_FL-FR-HL-HR",
    "flight"
   ],
-  "ram_bound_stop_l": [
+  "ram_stop_l": [
    "strike_FL-FR",
    "flight",
    "strike_HL-HR",
@@ -1366,7 +984,7 @@
    "strike_FL-FR.2",
    "stand_FL-FR"
   ],
-  "ram_bound_left_l": [
+  "ram_left_l": [
    "strike_FL-FR",
    "flight",
    "strike_HL-HR",
@@ -1374,7 +992,7 @@
    "strike_FL-FR.2",
    "flight.3"
   ],
-  "ram_bound_right_l": [
+  "ram_right_l": [
    "strike_FL-FR",
    "flight",
    "strike_HL-HR",
@@ -1382,7 +1000,7 @@
    "strike_FL-FR.2",
    "flight.3"
   ],
-  "ram_bound_stop_r": [
+  "ram_stop_r": [
    "strike_HL-HR",
    "flight",
    "strike_FL-FR",
@@ -1390,7 +1008,7 @@
    "strike_HL-HR.2",
    "stand_HL-HR"
   ],
-  "ram_bound_left_r": [
+  "ram_left_r": [
    "strike_HL-HR",
    "flight",
    "strike_FL-FR",
@@ -1398,7 +1016,7 @@
    "strike_HL-HR.2",
    "flight.3"
   ],
-  "ram_bound_right_r": [
+  "ram_right_r": [
    "strike_HL-HR",
    "flight",
    "strike_FL-FR",
@@ -1406,63 +1024,29 @@
    "strike_HL-HR.2",
    "flight.3"
   ],
-  "ram_trot": [
+  "walk_to_ram_l": [
    "strike_FL-HR",
+   "stand_FL-FR",
    "flight",
+   "stand_HL-HR"
+  ],
+  "walk_to_ram_r": [
    "strike_FR-HL",
-   "flight.2"
-  ],
-  "ram_trot_start": [
-   "stand_FL-FR-HL-HR",
-   "flight"
-  ],
-  "ram_trot_stop_l": [
-   "strike_FL-HR",
+   "stand_FL-FR",
    "flight",
-   "strike_FR-HL",
-   "flight.2",
-   "strike_FL-HR.2",
-   "stand_FL-HR"
+   "stand_HL-HR"
   ],
-  "ram_trot_left_l": [
-   "strike_FL-HR",
+  "ram_to_walk_l": [
+   "strike_FL-FR",
    "flight",
-   "strike_FR-HL",
-   "flight.2",
-   "strike_FL-HR.2",
-   "flight.3"
+   "stand_FR-HL",
+   "stand_FR-HL.2"
   ],
-  "ram_trot_right_l": [
-   "strike_FL-HR",
+  "ram_to_walk_r": [
+   "strike_HL-HR",
    "flight",
-   "strike_FR-HL",
-   "flight.2",
-   "strike_FL-HR.2",
-   "flight.3"
-  ],
-  "ram_trot_stop_r": [
-   "strike_FR-HL",
-   "flight",
-   "strike_FL-HR",
-   "flight.2",
-   "strike_FR-HL.2",
-   "stand_FR-HL"
-  ],
-  "ram_trot_left_r": [
-   "strike_FR-HL",
-   "flight",
-   "strike_FL-HR",
-   "flight.2",
-   "strike_FR-HL.2",
-   "flight.3"
-  ],
-  "ram_trot_right_r": [
-   "strike_FR-HL",
-   "flight",
-   "strike_FL-HR",
-   "flight.2",
-   "strike_FR-HL.2",
-   "flight.3"
+   "stand_FL-HR",
+   "stand_FL-HR.2"
   ],
   "turn_left": [
    "stand_FL-FR-HL-HR",
@@ -1494,38 +1078,26 @@
   "hurt": "neutral",
   "death": "neutral",
   "stance": "neutral",
-  "walk6": "neutral",
-  "walk6_start": "neutral",
-  "walk6_stop_l": "neutral",
-  "walk6_left_l": "neutral",
-  "walk6_right_l": "neutral",
-  "walk6_stop_r": "neutral",
-  "walk6_left_r": "neutral",
-  "walk6_right_r": "neutral",
-  "walk8": "neutral",
-  "walk8_start": "neutral",
-  "walk8_stop_l": "neutral",
-  "walk8_left_l": "neutral",
-  "walk8_right_l": "neutral",
-  "walk8_stop_r": "neutral",
-  "walk8_left_r": "neutral",
-  "walk8_right_r": "neutral",
-  "ram_bound": "neutral",
-  "ram_bound_start": "neutral",
-  "ram_bound_stop_l": "neutral",
-  "ram_bound_left_l": "neutral",
-  "ram_bound_right_l": "neutral",
-  "ram_bound_stop_r": "neutral",
-  "ram_bound_left_r": "neutral",
-  "ram_bound_right_r": "neutral",
-  "ram_trot": "neutral",
-  "ram_trot_start": "neutral",
-  "ram_trot_stop_l": "neutral",
-  "ram_trot_left_l": "neutral",
-  "ram_trot_right_l": "neutral",
-  "ram_trot_stop_r": "neutral",
-  "ram_trot_left_r": "neutral",
-  "ram_trot_right_r": "neutral",
+  "walk": "neutral",
+  "walk_start": "neutral",
+  "walk_stop_l": "neutral",
+  "walk_left_l": "neutral",
+  "walk_right_l": "neutral",
+  "walk_stop_r": "neutral",
+  "walk_left_r": "neutral",
+  "walk_right_r": "neutral",
+  "ram": "neutral",
+  "ram_start": "neutral",
+  "ram_stop_l": "neutral",
+  "ram_left_l": "neutral",
+  "ram_right_l": "neutral",
+  "ram_stop_r": "neutral",
+  "ram_left_r": "neutral",
+  "ram_right_r": "neutral",
+  "walk_to_ram_l": "neutral",
+  "walk_to_ram_r": "neutral",
+  "ram_to_walk_l": "neutral",
+  "ram_to_walk_r": "neutral",
   "turn_left": "neutral",
   "turn_right": "neutral",
   "turn_hop": "neutral"
@@ -1543,186 +1115,122 @@
   "footfall_surface_db": -6.0,
   "foot_planted_m": 0.001,
   "gaits": {
-   "walk6": {
+   "walk": {
     "speed_mps": 0.5,
-    "loop": "walk6",
-    "start": "walk6_start",
+    "loop": "walk",
+    "start": "walk_start",
     "exits": {
      "0": {
-      "stop": "walk6_stop_l",
-      "left": "walk6_left_l",
-      "right": "walk6_right_l",
-      "to": {}
-     },
-     "3": {
-      "stop": "walk6_stop_r",
-      "left": "walk6_left_r",
-      "right": "walk6_right_r",
-      "to": {}
-     }
-    },
-    "hop_turn": false
-   },
-   "walk8": {
-    "speed_mps": 0.5,
-    "loop": "walk8",
-    "start": "walk8_start",
-    "exits": {
-     "0": {
-      "stop": "walk8_stop_l",
-      "left": "walk8_left_l",
-      "right": "walk8_right_l",
-      "to": {}
+      "stop": "walk_stop_l",
+      "left": "walk_left_l",
+      "right": "walk_right_l",
+      "to": {
+       "ram": "walk_to_ram_l"
+      }
      },
      "4": {
-      "stop": "walk8_stop_r",
-      "left": "walk8_left_r",
-      "right": "walk8_right_r",
-      "to": {}
+      "stop": "walk_stop_r",
+      "left": "walk_left_r",
+      "right": "walk_right_r",
+      "to": {
+       "ram": "walk_to_ram_r"
+      }
      }
     },
     "hop_turn": false
    },
-   "ram_bound": {
+   "ram": {
     "speed_mps": 2.0,
-    "loop": "ram_bound",
-    "start": "ram_bound_start",
+    "loop": "ram",
+    "start": "ram_start",
     "exits": {
      "0": {
-      "stop": "ram_bound_stop_l",
-      "left": "ram_bound_left_l",
-      "right": "ram_bound_right_l",
-      "to": {}
+      "stop": "ram_stop_l",
+      "left": "ram_left_l",
+      "right": "ram_right_l",
+      "to": {
+       "walk": "ram_to_walk_l"
+      }
      },
      "2": {
-      "stop": "ram_bound_stop_r",
-      "left": "ram_bound_left_r",
-      "right": "ram_bound_right_r",
-      "to": {}
-     }
-    },
-    "hop_turn": true
-   },
-   "ram_trot": {
-    "speed_mps": 2.0,
-    "loop": "ram_trot",
-    "start": "ram_trot_start",
-    "exits": {
-     "0": {
-      "stop": "ram_trot_stop_l",
-      "left": "ram_trot_left_l",
-      "right": "ram_trot_right_l",
-      "to": {}
-     },
-     "2": {
-      "stop": "ram_trot_stop_r",
-      "left": "ram_trot_left_r",
-      "right": "ram_trot_right_r",
-      "to": {}
+      "stop": "ram_stop_r",
+      "left": "ram_left_r",
+      "right": "ram_right_r",
+      "to": {
+       "walk": "ram_to_walk_r"
+      }
      }
     },
     "hop_turn": true
    }
   },
   "enters": {
-   "walk6_start": [
-    "walk6",
+   "walk_start": [
+    "walk",
     0
    ],
-   "walk6_left_l": [
-    "walk6",
-    3
-   ],
-   "walk6_right_l": [
-    "walk6",
-    3
-   ],
-   "walk6_left_r": [
-    "walk6",
-    0
-   ],
-   "walk6_right_r": [
-    "walk6",
-    0
-   ],
-   "walk8_start": [
-    "walk8",
-    0
-   ],
-   "walk8_left_l": [
-    "walk8",
+   "walk_left_l": [
+    "walk",
     4
    ],
-   "walk8_right_l": [
-    "walk8",
+   "walk_right_l": [
+    "walk",
     4
    ],
-   "walk8_left_r": [
-    "walk8",
+   "walk_left_r": [
+    "walk",
     0
    ],
-   "walk8_right_r": [
-    "walk8",
+   "walk_right_r": [
+    "walk",
     0
    ],
-   "ram_bound_start": [
-    "ram_bound",
+   "ram_start": [
+    "ram",
     0
    ],
-   "ram_bound_left_l": [
-    "ram_bound",
+   "ram_left_l": [
+    "ram",
     2
    ],
-   "ram_bound_right_l": [
-    "ram_bound",
+   "ram_right_l": [
+    "ram",
     2
    ],
-   "ram_bound_left_r": [
-    "ram_bound",
+   "ram_left_r": [
+    "ram",
     0
    ],
-   "ram_bound_right_r": [
-    "ram_bound",
+   "ram_right_r": [
+    "ram",
     0
    ],
-   "ram_trot_start": [
-    "ram_trot",
-    0
+   "walk_to_ram_l": [
+    "ram",
+    3
    ],
-   "ram_trot_left_l": [
-    "ram_trot",
-    2
+   "walk_to_ram_r": [
+    "ram",
+    3
    ],
-   "ram_trot_right_l": [
-    "ram_trot",
-    2
+   "ram_to_walk_l": [
+    "walk",
+    1
    ],
-   "ram_trot_left_r": [
-    "ram_trot",
-    0
-   ],
-   "ram_trot_right_r": [
-    "ram_trot",
-    0
+   "ram_to_walk_r": [
+    "walk",
+    5
    ]
   },
   "turns": {
-   "walk6_left_l": -1,
-   "walk6_right_l": 1,
-   "walk6_left_r": -1,
-   "walk6_right_r": 1,
-   "walk8_left_l": -1,
-   "walk8_right_l": 1,
-   "walk8_left_r": -1,
-   "walk8_right_r": 1,
-   "ram_bound_left_l": -1,
-   "ram_bound_right_l": 1,
-   "ram_bound_left_r": -1,
-   "ram_bound_right_r": 1,
-   "ram_trot_left_l": -1,
-   "ram_trot_right_l": 1,
-   "ram_trot_left_r": -1,
-   "ram_trot_right_r": 1,
+   "walk_left_l": -1,
+   "walk_right_l": 1,
+   "walk_left_r": -1,
+   "walk_right_r": 1,
+   "ram_left_l": -1,
+   "ram_right_l": 1,
+   "ram_left_r": -1,
+   "ram_right_r": 1,
    "turn_left": -1,
    "turn_right": 1
   },
@@ -2722,1145 +2230,7 @@
     ]
    ]
   ],
-  "walk6": [
-   [
-    [
-     0.1497,
-     0.3973,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.2473,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.2552,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1052,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3473,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.2862,
-     0.0231
-    ],
-    [
-     0.2157,
-     -0.2163,
-     0.0231
-    ],
-    [
-     -0.2056,
-     -0.1552,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.2973,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.3584,
-     0.0231
-    ],
-    [
-     0.2157,
-     -0.1441,
-     0.0231
-    ],
-    [
-     -0.2056,
-     -0.2052,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.2473,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.3973,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1052,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.2552,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.2862,
-     0.0231
-    ],
-    [
-     -0.1447,
-     0.3473,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1552,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.2163,
-     0.0231
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3584,
-     0.0231
-    ],
-    [
-     -0.1447,
-     0.2973,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.2052,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1441,
-     0.0231
-    ]
-   ]
-  ],
-  "walk6_start": [
-   [
-    [
-     0.1497,
-     0.3223,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.3223,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1802,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1802,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3418,
-     0.0231
-    ],
-    [
-     -0.1447,
-     0.314,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1885,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1607,
-     0.0231
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3779,
-     0.0231
-    ],
-    [
-     -0.1447,
-     0.289,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.2135,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1247,
-     0.0231
-    ]
-   ]
-  ],
-  "walk6_stop_l": [
-   [
-    [
-     0.1497,
-     0.3973,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.2473,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.2552,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1052,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3557,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.2667,
-     0.0231
-    ],
-    [
-     0.2157,
-     -0.2358,
-     0.0231
-    ],
-    [
-     -0.2056,
-     -0.1469,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3307,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.3029,
-     0.0231
-    ],
-    [
-     0.2157,
-     -0.1996,
-     0.0231
-    ],
-    [
-     -0.2056,
-     -0.1719,
-     0.0
-    ]
-   ]
-  ],
-  "walk6_left_l": [
-   [
-    [
-     0.1497,
-     0.3973,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.2473,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.2552,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1052,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1487,
-     0.3473,
-     0.0
-    ],
-    [
-     -0.1024,
-     0.2927,
-     0.0231
-    ],
-    [
-     0.201,
-     -0.2356,
-     0.0231
-    ],
-    [
-     -0.2065,
-     -0.1552,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1425,
-     0.2978,
-     0.0
-    ],
-    [
-     -0.0239,
-     0.3771,
-     0.0231
-    ],
-    [
-     0.1737,
-     -0.1993,
-     0.0231
-    ],
-    [
-     -0.2128,
-     -0.2048,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1279,
-     0.25,
-     0.0
-    ],
-    [
-     0.0184,
-     0.4225,
-     0.0
-    ],
-    [
-     0.159,
-     -0.1798,
-     0.0
-    ],
-    [
-     -0.2274,
-     -0.2525,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1951,
-     0.2306,
-     0.0231
-    ],
-    [
-     -0.005,
-     0.3784,
-     0.0
-    ],
-    [
-     0.1356,
-     -0.2238,
-     0.0
-    ],
-    [
-     -0.2254,
-     -0.1686,
-     0.0231
-    ]
-   ],
-   [
-    [
-     0.3197,
-     0.1945,
-     0.0231
-    ],
-    [
-     -0.0357,
-     0.3389,
-     0.0
-    ],
-    [
-     0.105,
-     -0.2633,
-     0.0
-    ],
-    [
-     -0.2217,
-     -0.0129,
-     0.0231
-    ]
-   ],
-   [
-    [
-     0.3868,
-     0.1751,
-     0.0
-    ],
-    [
-     -0.0703,
-     0.3029,
-     0.0
-    ],
-    [
-     0.0703,
-     -0.2993,
-     0.0
-    ],
-    [
-     -0.2198,
-     0.071,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.3515,
-     0.1397,
-     0.0
-    ],
-    [
-     -0.0057,
-     0.3237,
-     0.0231
-    ],
-    [
-     0.0723,
-     -0.2805,
-     0.0231
-    ],
-    [
-     -0.2551,
-     0.0356,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.3161,
-     0.1043,
-     0.0
-    ],
-    [
-     0.1141,
-     0.3624,
-     0.0231
-    ],
-    [
-     0.0761,
-     -0.2457,
-     0.0231
-    ],
-    [
-     -0.2904,
-     0.0003,
-     0.0
-    ]
-   ]
-  ],
-  "walk6_right_l": [
-   [
-    [
-     0.1497,
-     0.3973,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.2473,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.2552,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1052,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1507,
-     0.3473,
-     0.0
-    ],
-    [
-     -0.1812,
-     0.264,
-     0.0231
-    ],
-    [
-     0.2219,
-     -0.1928,
-     0.0231
-    ],
-    [
-     -0.2046,
-     -0.1552,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.157,
-     0.2978,
-     0.0
-    ],
-    [
-     -0.2491,
-     0.295,
-     0.0231
-    ],
-    [
-     0.2334,
-     -0.077,
-     0.0231
-    ],
-    [
-     -0.1983,
-     -0.2048,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1716,
-     0.25,
-     0.0
-    ],
-    [
-     -0.2857,
-     0.3117,
-     0.0
-    ],
-    [
-     0.2395,
-     -0.0146,
-     0.0
-    ],
-    [
-     -0.1837,
-     -0.2525,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0817,
-     0.2855,
-     0.0231
-    ],
-    [
-     -0.2622,
-     0.2676,
-     0.0
-    ],
-    [
-     0.263,
-     -0.0587,
-     0.0
-    ],
-    [
-     -0.1545,
-     -0.244,
-     0.0231
-    ]
-   ],
-   [
-    [
-     -0.0852,
-     0.3514,
-     0.0231
-    ],
-    [
-     -0.2316,
-     0.2282,
-     0.0
-    ],
-    [
-     0.2936,
-     -0.0982,
-     0.0
-    ],
-    [
-     -0.1002,
-     -0.2282,
-     0.0231
-    ]
-   ],
-   [
-    [
-     -0.1751,
-     0.3868,
-     0.0
-    ],
-    [
-     -0.197,
-     0.1921,
-     0.0
-    ],
-    [
-     0.3282,
-     -0.1342,
-     0.0
-    ],
-    [
-     -0.071,
-     -0.2198,
-     0.0
-    ]
-   ],
-   [
-    [
-     -0.1397,
-     0.3515,
-     0.0
-    ],
-    [
-     -0.2453,
-     0.1887,
-     0.0231
-    ],
-    [
-     0.302,
-     -0.0792,
-     0.0231
-    ],
-    [
-     -0.0356,
-     -0.2551,
-     0.0
-    ]
-   ],
-   [
-    [
-     -0.1043,
-     0.3161,
-     0.0
-    ],
-    [
-     -0.3349,
-     0.1821,
-     0.0231
-    ],
-    [
-     0.2532,
-     0.0231,
-     0.0231
-    ],
-    [
-     -0.0003,
-     -0.2905,
-     0.0
-    ]
-   ]
-  ],
-  "walk6_stop_r": [
-   [
-    [
-     0.1497,
-     0.2473,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.3973,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1052,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.2552,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.2667,
-     0.0231
-    ],
-    [
-     -0.1447,
-     0.3557,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1469,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.2358,
-     0.0231
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3029,
-     0.0231
-    ],
-    [
-     -0.1447,
-     0.3307,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1719,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1996,
-     0.0231
-    ]
-   ]
-  ],
-  "walk6_left_r": [
-   [
-    [
-     0.1497,
-     0.2473,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.3973,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1052,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.2552,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1862,
-     0.2635,
-     0.0231
-    ],
-    [
-     -0.1456,
-     0.3473,
-     0.0
-    ],
-    [
-     0.2147,
-     -0.1552,
-     0.0
-    ],
-    [
-     -0.2119,
-     -0.1938,
-     0.0231
-    ]
-   ],
-   [
-    [
-     0.2539,
-     0.2936,
-     0.0231
-    ],
-    [
-     -0.1519,
-     0.2978,
-     0.0
-    ],
-    [
-     0.2085,
-     -0.2048,
-     0.0
-    ],
-    [
-     -0.2238,
-     -0.0799,
-     0.0231
-    ]
-   ],
-   [
-    [
-     0.2904,
-     0.3098,
-     0.0
-    ],
-    [
-     -0.1665,
-     0.25,
-     0.0
-    ],
-    [
-     0.1939,
-     -0.2525,
-     0.0
-    ],
-    [
-     -0.2302,
-     -0.0185,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.2669,
-     0.2657,
-     0.0
-    ],
-    [
-     -0.077,
-     0.2846,
-     0.0231
-    ],
-    [
-     0.1639,
-     -0.2459,
-     0.0231
-    ],
-    [
-     -0.2536,
-     -0.0626,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.2363,
-     0.2262,
-     0.0
-    ],
-    [
-     0.0892,
-     0.3487,
-     0.0231
-    ],
-    [
-     0.1082,
-     -0.2336,
-     0.0231
-    ],
-    [
-     -0.2843,
-     -0.102,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.2017,
-     0.1902,
-     0.0
-    ],
-    [
-     0.1786,
-     0.3832,
-     0.0
-    ],
-    [
-     0.0782,
-     -0.2269,
-     0.0
-    ],
-    [
-     -0.3189,
-     -0.1381,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.2497,
-     0.1863,
-     0.0231
-    ],
-    [
-     0.1433,
-     0.3479,
-     0.0
-    ],
-    [
-     0.0428,
-     -0.2623,
-     0.0
-    ],
-    [
-     -0.2932,
-     -0.0839,
-     0.0231
-    ]
-   ],
-   [
-    [
-     0.3389,
-     0.179,
-     0.0231
-    ],
-    [
-     0.108,
-     0.3125,
-     0.0
-    ],
-    [
-     0.0075,
-     -0.2977,
-     0.0
-    ],
-    [
-     -0.2454,
-     0.0168,
-     0.0231
-    ]
-   ]
-  ],
-  "walk6_right_r": [
-   [
-    [
-     0.1497,
-     0.2473,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.3973,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1052,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.2552,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1074,
-     0.2932,
-     0.0231
-    ],
-    [
-     -0.1437,
-     0.3473,
-     0.0
-    ],
-    [
-     0.2167,
-     -0.1552,
-     0.0
-    ],
-    [
-     -0.1911,
-     -0.2346,
-     0.0231
-    ]
-   ],
-   [
-    [
-     0.0287,
-     0.3785,
-     0.0231
-    ],
-    [
-     -0.1374,
-     0.2978,
-     0.0
-    ],
-    [
-     0.223,
-     -0.2048,
-     0.0
-    ],
-    [
-     -0.1642,
-     -0.1964,
-     0.0231
-    ]
-   ],
-   [
-    [
-     -0.0137,
-     0.4243,
-     0.0
-    ],
-    [
-     -0.1228,
-     0.25,
-     0.0
-    ],
-    [
-     0.2375,
-     -0.2525,
-     0.0
-    ],
-    [
-     -0.1497,
-     -0.1759,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0098,
-     0.3803,
-     0.0
-    ],
-    [
-     -0.1904,
-     0.2315,
-     0.0231
-    ],
-    [
-     0.2348,
-     -0.1668,
-     0.0231
-    ],
-    [
-     -0.1262,
-     -0.2199,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0403,
-     0.3408,
-     0.0
-    ],
-    [
-     -0.3157,
-     0.1971,
-     0.0231
-    ],
-    [
-     0.2297,
-     -0.0076,
-     0.0231
-    ],
-    [
-     -0.0956,
-     -0.2594,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.075,
-     0.3048,
-     0.0
-    ],
-    [
-     -0.3832,
-     0.1786,
-     0.0
-    ],
-    [
-     0.2269,
-     0.0782,
-     0.0
-    ],
-    [
-     -0.061,
-     -0.2955,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0102,
-     0.3261,
-     0.0231
-    ],
-    [
-     -0.3479,
-     0.1433,
-     0.0
-    ],
-    [
-     0.2622,
-     0.0428,
-     0.0
-    ],
-    [
-     -0.0636,
-     -0.2758,
-     0.0231
-    ]
-   ],
-   [
-    [
-     -0.1102,
-     0.3656,
-     0.0231
-    ],
-    [
-     -0.3125,
-     0.108,
-     0.0
-    ],
-    [
-     0.2976,
-     0.0075,
-     0.0
-    ],
-    [
-     -0.0684,
-     -0.2394,
-     0.0231
-    ]
-   ]
-  ],
-  "walk8": [
+  "walk": [
    [
     [
      0.1497,
@@ -4038,7 +2408,7 @@
     ]
    ]
   ],
-  "walk8_start": [
+  "walk_start": [
    [
     [
      0.1497,
@@ -4128,7 +2498,7 @@
     ]
    ]
   ],
-  "walk8_stop_l": [
+  "walk_stop_l": [
    [
     [
      0.1497,
@@ -4218,7 +2588,7 @@
     ]
    ]
   ],
-  "walk8_left_l": [
+  "walk_left_l": [
    [
     [
      0.1497,
@@ -4484,7 +2854,7 @@
     ]
    ]
   ],
-  "walk8_right_l": [
+  "walk_right_l": [
    [
     [
      0.1497,
@@ -4750,7 +3120,7 @@
     ]
    ]
   ],
-  "walk8_stop_r": [
+  "walk_stop_r": [
    [
     [
      0.1497,
@@ -4840,7 +3210,7 @@
     ]
    ]
   ],
-  "walk8_left_r": [
+  "walk_left_r": [
    [
     [
      0.1497,
@@ -5106,7 +3476,7 @@
     ]
    ]
   ],
-  "walk8_right_r": [
+  "walk_right_r": [
    [
     [
      0.1497,
@@ -5372,7 +3742,7 @@
     ]
    ]
   ],
-  "ram_bound": [
+  "ram": [
    [
     [
      0.1497,
@@ -5462,7 +3832,7 @@
     ]
    ]
   ],
-  "ram_bound_start": [
+  "ram_start": [
    [
     [
      0.1497,
@@ -5508,7 +3878,7 @@
     ]
    ]
   ],
-  "ram_bound_stop_l": [
+  "ram_stop_l": [
    [
     [
      0.1497,
@@ -5642,7 +4012,7 @@
     ]
    ]
   ],
-  "ram_bound_left_l": [
+  "ram_left_l": [
    [
     [
      0.1497,
@@ -5776,7 +4146,7 @@
     ]
    ]
   ],
-  "ram_bound_right_l": [
+  "ram_right_l": [
    [
     [
      0.1497,
@@ -5910,7 +4280,7 @@
     ]
    ]
   ],
-  "ram_bound_stop_r": [
+  "ram_stop_r": [
    [
     [
      0.1497,
@@ -6044,7 +4414,7 @@
     ]
    ]
   ],
-  "ram_bound_left_r": [
+  "ram_left_r": [
    [
     [
      0.1953,
@@ -6178,7 +4548,7 @@
     ]
    ]
   ],
-  "ram_bound_right_r": [
+  "ram_right_r": [
    [
     [
      0.0969,
@@ -6312,943 +4682,363 @@
     ]
    ]
   ],
-  "ram_trot": [
+  "walk_to_ram_l": [
    [
     [
      0.1497,
-     0.3993,
+     0.4223,
      0.0
     ],
     [
      -0.1447,
-     0.2936,
-     0.0385
-    ],
-    [
-     0.2157,
-     -0.209,
-     0.0385
-    ],
-    [
-     -0.2056,
-     -0.1032,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.2454,
-     0.0088
-    ],
-    [
-     -0.1447,
-     0.3636,
-     0.0344
-    ],
-    [
-     0.2157,
-     -0.1389,
-     0.0344
-    ],
-    [
-     -0.1925,
-     -0.2289,
-     0.0318
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.2936,
-     0.0385
-    ],
-    [
-     -0.1447,
-     0.3993,
+     0.2223,
      0.0
     ],
     [
      0.2157,
-     -0.1032,
+     -0.2802,
      0.0
     ],
     [
      -0.2056,
-     -0.209,
-     0.0385
+     -0.158,
+     0.0282
     ]
    ],
    [
     [
      0.1497,
-     0.3636,
-     0.0344
-    ],
-    [
-     -0.1447,
-     0.2454,
-     0.0088
-    ],
-    [
-     0.2028,
-     -0.2313,
-     0.0305
-    ],
-    [
-     -0.2056,
-     -0.1389,
-     0.0344
-    ]
-   ]
-  ],
-  "ram_trot_start": [
-   [
-    [
-     0.1497,
-     0.3223,
+     0.3535,
      0.0
     ],
     [
      -0.1447,
-     0.3223,
+     0.1536,
      0.0
     ],
     [
      0.2157,
-     -0.1802,
-     0.0
+     -0.2209,
+     0.0273
     ],
     [
      -0.2056,
-     -0.1802,
-     0.0
+     -0.121,
+     0.021
     ]
    ],
    [
     [
      0.1497,
-     0.3608,
-     0.0415
+     0.2575,
+     0.0031
     ],
     [
-     -0.1447,
-     0.2933,
-     0.0088
+     -0.1301,
+     0.1035,
+     0.0283
     ],
     [
      0.2157,
-     -0.2092,
-     0.0088
+     -0.1215,
+     0.0212
     ],
     [
      -0.2056,
-     -0.1417,
-     0.0415
-    ]
-   ]
-  ],
-  "ram_trot_stop_l": [
-   [
-    [
-     0.1497,
-     0.3993,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.2788,
-     0.0385
-    ],
-    [
-     0.2157,
-     -0.2237,
-     0.0385
-    ],
-    [
-     -0.2056,
-     -0.1032,
-     0.0
+     -0.0966,
+     0.0093
     ]
    ],
    [
     [
      0.1497,
-     0.2594,
-     0.0088
-    ],
-    [
-     -0.1447,
-     0.3282,
-     0.0344
-    ],
-    [
-     0.2157,
-     -0.1744,
-     0.0344
-    ],
-    [
-     -0.1958,
-     -0.2238,
-     0.026
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.2791,
-     0.0385
-    ],
-    [
-     -0.1447,
-     0.3534,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1491,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.2234,
-     0.0385
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3077,
-     0.0344
-    ],
-    [
-     -0.1447,
-     0.291,
-     0.0088
-    ],
-    [
-     0.2156,
-     -0.2113,
-     0.0091
-    ],
-    [
-     -0.2056,
-     -0.1948,
-     0.0344
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3223,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.3008,
-     0.0385
-    ],
-    [
-     0.2157,
-     -0.2017,
-     0.0385
-    ],
-    [
-     -0.2056,
-     -0.1802,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3223,
-     0.0
-    ],
-    [
-     -0.1447,
-     0.315,
-     0.0344
-    ],
-    [
-     0.2157,
-     -0.1875,
-     0.0344
-    ],
-    [
-     -0.2056,
-     -0.1802,
-     0.0
-    ]
-   ]
-  ],
-  "ram_trot_left_l": [
-   [
-    [
-     0.1497,
-     0.3993,
-     0.0
-    ],
-    [
-     -0.092,
-     0.3016,
-     0.0385
-    ],
-    [
-     0.1977,
-     -0.233,
-     0.0385
-    ],
-    [
-     -0.2056,
-     -0.1032,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1488,
-     0.2426,
-     0.0088
-    ],
-    [
-     -0.0184,
-     0.3828,
-     0.0344
-    ],
-    [
-     0.1727,
-     -0.1965,
-     0.0344
-    ],
-    [
-     -0.1949,
-     -0.2195,
-     0.0358
-    ]
-   ],
-   [
-    [
-     0.2237,
-     0.2219,
-     0.0385
-    ],
-    [
-     0.0192,
-     0.4243,
-     0.0
-    ],
-    [
-     0.1599,
-     -0.1779,
-     0.0
-    ],
-    [
-     -0.2125,
-     -0.1524,
-     0.0385
-    ]
-   ],
-   [
-    [
-     0.3326,
-     0.1919,
-     0.0344
-    ],
-    [
-     -0.053,
-     0.2893,
-     0.0088
-    ],
-    [
-     0.0824,
-     -0.2999,
-     0.02
-    ],
-    [
-     -0.2163,
-     -0.0036,
-     0.0344
-    ]
-   ],
-   [
-    [
-     0.3883,
-     0.1765,
-     0.0
-    ],
-    [
-     0.0199,
-     0.3191,
-     0.0385
-    ],
-    [
-     0.083,
-     -0.2856,
-     0.0385
-    ],
-    [
-     -0.2183,
-     0.0724,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.2794,
-     0.0677,
-     0.0088
-    ],
-    [
-     0.1259,
-     0.3625,
-     0.0344
-    ],
-    [
-     0.0808,
-     -0.2458,
-     0.0344
-    ],
-    [
-     -0.298,
-     -0.0257,
-     0.0318
-    ]
-   ]
-  ],
-  "ram_trot_right_l": [
-   [
-    [
-     0.1497,
-     0.3993,
-     0.0
-    ],
-    [
-     -0.1903,
-     0.266,
-     0.0385
-    ],
-    [
-     0.2231,
-     -0.1799,
-     0.0385
-    ],
-    [
-     -0.2056,
-     -0.1032,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1495,
-     0.2454,
-     0.0088
-    ],
-    [
-     -0.2539,
      0.2974,
-     0.0344
+     0.0339
     ],
     [
-     0.2335,
-     -0.0693,
-     0.0344
+     -0.1447,
+     0.1539,
+     0.0339
     ],
     [
-     -0.1887,
-     -0.2368,
-     0.0276
-    ]
-   ],
-   [
-    [
-     0.0476,
-     0.29,
-     0.0385
-    ],
-    [
-     -0.2865,
-     0.3136,
+     0.2157,
+     -0.1412,
      0.0
     ],
     [
-     0.2388,
-     -0.0127,
+     -0.2056,
+     -0.1412,
      0.0
-    ],
-    [
-     -0.1599,
-     -0.2459,
-     0.0385
-    ]
-   ],
-   [
-    [
-     -0.1007,
-     0.355,
-     0.0344
-    ],
-    [
-     -0.2135,
-     0.1773,
-     0.0088
-    ],
-    [
-     0.2756,
-     -0.111,
-     0.0424
-    ],
-    [
-     -0.102,
-     -0.2277,
-     0.0344
-    ]
-   ],
-   [
-    [
-     -0.1765,
-     0.3883,
-     0.0
-    ],
-    [
-     -0.267,
-     0.1782,
-     0.0385
-    ],
-    [
-     0.2855,
-     -0.0754,
-     0.0385
-    ],
-    [
-     -0.0724,
-     -0.2183,
-     0.0
-    ]
-   ],
-   [
-    [
-     -0.0677,
-     0.2794,
-     0.0088
-    ],
-    [
-     -0.3449,
-     0.1794,
-     0.0344
-    ],
-    [
-     0.2458,
-     0.0271,
-     0.0344
-    ],
-    [
-     0.0257,
-     -0.298,
-     0.0318
     ]
    ]
   ],
-  "ram_trot_stop_r": [
+  "walk_to_ram_r": [
    [
     [
      0.1497,
-     0.2788,
-     0.0385
+     0.2223,
+     0.0
     ],
     [
      -0.1447,
-     0.3993,
+     0.4223,
      0.0
     ],
     [
      0.2157,
-     -0.1032,
-     0.0
+     -0.158,
+     0.0282
     ],
     [
      -0.2056,
-     -0.2237,
-     0.0385
+     -0.2802,
+     0.0
     ]
    ],
    [
     [
      0.1497,
-     0.3282,
-     0.0344
+     0.1536,
+     0.0
     ],
     [
      -0.1447,
-     0.2594,
-     0.0088
+     0.3535,
+     0.0
     ],
     [
-     0.2062,
-     -0.2258,
-     0.0247
+     0.2157,
+     -0.121,
+     0.021
     ],
     [
      -0.2056,
-     -0.1744,
-     0.0344
+     -0.2209,
+     0.0273
     ]
    ],
    [
     [
-     0.1497,
-     0.3534,
-     0.0
+     0.1429,
+     0.0984,
+     0.0262
     ],
     [
      -0.1447,
-     0.2791,
-     0.0385
+     0.2575,
+     0.0031
     ],
     [
      0.2157,
-     -0.2234,
-     0.0385
+     -0.0966,
+     0.0093
     ],
     [
      -0.2056,
-     -0.1491,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.291,
-     0.0088
-    ],
-    [
-     -0.1447,
-     0.3077,
-     0.0344
-    ],
-    [
-     0.2157,
-     -0.1948,
-     0.0344
-    ],
-    [
-     -0.2048,
-     -0.2103,
-     0.0102
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.3008,
-     0.0385
-    ],
-    [
-     -0.1447,
-     0.3223,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1802,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.2017,
-     0.0385
-    ]
-   ],
-   [
-    [
-     0.1497,
-     0.315,
-     0.0344
-    ],
-    [
-     -0.1447,
-     0.3223,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1802,
-     0.0
-    ],
-    [
-     -0.2056,
-     -0.1875,
-     0.0344
-    ]
-   ]
-  ],
-  "ram_trot_left_r": [
-   [
-    [
-     0.1953,
-     0.2653,
-     0.0385
-    ],
-    [
-     -0.1447,
-     0.3993,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1032,
-     0.0
-    ],
-    [
-     -0.2132,
-     -0.1811,
-     0.0385
-    ]
-   ],
-   [
-    [
-     0.2587,
-     0.296,
-     0.0344
-    ],
-    [
-     -0.1445,
-     0.2454,
-     0.0088
-    ],
-    [
-     0.1989,
-     -0.2391,
-     0.0264
-    ],
-    [
-     -0.2239,
-     -0.0723,
-     0.0344
-    ]
-   ],
-   [
-    [
-     0.2912,
-     0.3117,
-     0.0
-    ],
-    [
-     -0.043,
-     0.2889,
-     0.0385
-    ],
-    [
-     0.169,
-     -0.2483,
-     0.0385
-    ],
-    [
-     -0.2294,
-     -0.0166,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.2182,
-     0.1754,
-     0.0088
-    ],
-    [
-     0.1046,
-     0.3523,
-     0.0344
-    ],
-    [
-     0.1098,
-     -0.2332,
-     0.0344
-    ],
-    [
-     -0.2656,
-     -0.1128,
-     0.0432
-    ]
-   ],
-   [
-    [
-     0.2714,
-     0.1757,
-     0.0385
-    ],
-    [
-     0.1801,
-     0.3847,
-     0.0
-    ],
-    [
-     0.0796,
-     -0.2255,
-     0.0
-    ],
-    [
-     -0.2769,
-     -0.0804,
-     0.0385
-    ]
-   ],
-   [
-    [
-     0.3487,
-     0.1763,
-     0.0344
-    ],
-    [
-     0.0713,
-     0.2759,
-     0.0088
-    ],
-    [
-     -0.0201,
-     -0.3069,
-     0.0305
-    ],
-    [
-     -0.2381,
-     0.0207,
-     0.0344
-    ]
-   ]
-  ],
-  "ram_trot_right_r": [
-   [
-    [
-     0.0969,
-     0.3022,
-     0.0385
-    ],
-    [
-     -0.1447,
-     0.3993,
-     0.0
-    ],
-    [
-     0.2157,
-     -0.1032,
-     0.0
-    ],
-    [
-     -0.1878,
-     -0.2317,
-     0.0385
-    ]
-   ],
-   [
-    [
-     0.0232,
-     0.3843,
-     0.0344
-    ],
-    [
-     -0.1437,
-     0.2426,
-     0.0088
-    ],
-    [
-     0.205,
-     -0.2218,
-     0.0346
-    ],
-    [
-     -0.1631,
-     -0.1935,
-     0.0344
-    ]
-   ],
-   [
-    [
-     -0.0145,
-     0.4262,
-     0.0
-    ],
-    [
-     -0.219,
-     0.223,
-     0.0385
-    ],
-    [
-     0.2217,
-     -0.1501,
-     0.0385
-    ],
-    [
-     -0.1504,
-     -0.174,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0577,
-     0.2913,
-     0.0088
-    ],
-    [
-     -0.3287,
-     0.1946,
-     0.0344
-    ],
-    [
-     0.2242,
-     0.0019,
-     0.0344
-    ],
-    [
-     -0.0734,
-     -0.2942,
+     -0.1215,
      0.0212
     ]
    ],
    [
     [
-     -0.0156,
-     0.3216,
-     0.0385
+     0.1497,
+     0.1539,
+     0.0339
     ],
     [
-     -0.3847,
-     0.1801,
+     -0.1447,
+     0.2974,
+     0.0339
+    ],
+    [
+     0.2157,
+     -0.1412,
      0.0
     ],
     [
-     0.2255,
-     0.0796,
+     -0.2056,
+     -0.1412,
+     0.0
+    ]
+   ]
+  ],
+  "ram_to_walk_l": [
+   [
+    [
+     0.1497,
+     0.3993,
      0.0
     ],
     [
-     -0.0743,
-     -0.2807,
-     0.0385
+     -0.1447,
+     0.3615,
+     0.0427
+    ],
+    [
+     0.2157,
+     -0.199,
+     0.0454
+    ],
+    [
+     -0.2056,
+     -0.1032,
+     0.0
     ]
    ],
    [
     [
-     -0.1221,
-     0.3657,
-     0.0344
+     0.1497,
+     0.2535,
+     0.0103
     ],
     [
-     -0.2758,
-     0.0712,
-     0.0088
+     -0.1447,
+     0.3989,
+     0.0223
     ],
     [
-     0.3069,
-     -0.0201,
-     0.0305
+     0.2157,
+     -0.1207,
+     0.0345
     ],
     [
-     -0.0731,
-     -0.2394,
-     0.0344
+     -0.1935,
+     -0.2249,
+     0.0328
+    ]
+   ],
+   [
+    [
+     0.1497,
+     0.3105,
+     0.0446
+    ],
+    [
+     -0.1447,
+     0.3813,
+     0.0
+    ],
+    [
+     0.2157,
+     -0.1212,
+     0.0
+    ],
+    [
+     -0.2056,
+     -0.192,
+     0.0446
+    ]
+   ],
+   [
+    [
+     0.1497,
+     0.3826,
+     0.0271
+    ],
+    [
+     -0.1447,
+     0.2751,
+     0.0
+    ],
+    [
+     0.2157,
+     -0.2274,
+     0.0
+    ],
+    [
+     -0.2056,
+     -0.12,
+     0.0271
+    ]
+   ]
+  ],
+  "ram_to_walk_r": [
+   [
+    [
+     0.1497,
+     0.3035,
+     0.0454
+    ],
+    [
+     -0.1447,
+     0.3993,
+     0.0
+    ],
+    [
+     0.2157,
+     -0.1032,
+     0.0
+    ],
+    [
+     -0.2056,
+     -0.141,
+     0.0427
+    ]
+   ],
+   [
+    [
+     0.1497,
+     0.3819,
+     0.0345
+    ],
+    [
+     -0.1447,
+     0.2535,
+     0.0103
+    ],
+    [
+     0.2039,
+     -0.227,
+     0.031
+    ],
+    [
+     -0.2056,
+     -0.1036,
+     0.0223
+    ]
+   ],
+   [
+    [
+     0.1497,
+     0.3813,
+     0.0
+    ],
+    [
+     -0.1447,
+     0.3105,
+     0.0446
+    ],
+    [
+     0.2157,
+     -0.192,
+     0.0446
+    ],
+    [
+     -0.2056,
+     -0.1212,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1497,
+     0.2751,
+     0.0
+    ],
+    [
+     -0.1447,
+     0.3826,
+     0.0271
+    ],
+    [
+     0.2157,
+     -0.12,
+     0.0271
+    ],
+    [
+     -0.2056,
+     -0.2274,
+     0.0
     ]
    ]
   ],
@@ -7524,74 +5314,7 @@
   ]
  },
  "travel_m": {
-  "walk6": [
-   0.05,
-   0.05,
-   0.05,
-   0.05,
-   0.05,
-   0.05
-  ],
-  "walk6_start": [
-   0.0083,
-   0.025,
-   0.0417
-  ],
-  "walk6_stop_l": [
-   0.0417,
-   0.025,
-   0.0083
-  ],
-  "walk6_left_l": [
-   0.05,
-   0.0496,
-   0.0477,
-   0.0441,
-   0.0395,
-   0.036,
-   0.0354,
-   0.0354,
-   0.0354
-  ],
-  "walk6_right_l": [
-   0.05,
-   0.0496,
-   0.0477,
-   0.0441,
-   0.0395,
-   0.036,
-   0.0354,
-   0.0354,
-   0.0354
-  ],
-  "walk6_stop_r": [
-   0.0417,
-   0.025,
-   0.0083
-  ],
-  "walk6_left_r": [
-   0.05,
-   0.0496,
-   0.0477,
-   0.0441,
-   0.0395,
-   0.036,
-   0.0354,
-   0.0354,
-   0.0354
-  ],
-  "walk6_right_r": [
-   0.05,
-   0.0496,
-   0.0477,
-   0.0441,
-   0.0395,
-   0.036,
-   0.0354,
-   0.0354,
-   0.0354
-  ],
-  "walk8": [
+  "walk": [
    0.05,
    0.05,
    0.05,
@@ -7601,19 +5324,19 @@
    0.05,
    0.05
   ],
-  "walk8_start": [
+  "walk_start": [
    0.0063,
    0.0188,
    0.0312,
    0.0438
   ],
-  "walk8_stop_l": [
+  "walk_stop_l": [
    0.0438,
    0.0312,
    0.0188,
    0.0063
   ],
-  "walk8_left_l": [
+  "walk_left_l": [
    0.05,
    0.0498,
    0.0491,
@@ -7627,7 +5350,7 @@
    0.0354,
    0.0354
   ],
-  "walk8_right_l": [
+  "walk_right_l": [
    0.05,
    0.0498,
    0.0491,
@@ -7641,13 +5364,13 @@
    0.0354,
    0.0354
   ],
-  "walk8_stop_r": [
+  "walk_stop_r": [
    0.0438,
    0.0312,
    0.0188,
    0.0063
   ],
-  "walk8_left_r": [
+  "walk_left_r": [
    0.05,
    0.0498,
    0.0491,
@@ -7661,7 +5384,7 @@
    0.0354,
    0.0354
   ],
-  "walk8_right_r": [
+  "walk_right_r": [
    0.05,
    0.0498,
    0.0491,
@@ -7675,17 +5398,17 @@
    0.0354,
    0.0354
   ],
-  "ram_bound": [
+  "ram": [
    0.2,
    0.2,
    0.2,
    0.2
   ],
-  "ram_bound_start": [
+  "ram_start": [
    0.05,
    0.15
   ],
-  "ram_bound_stop_l": [
+  "ram_stop_l": [
    0.175,
    0.125,
    0.075,
@@ -7693,7 +5416,7 @@
    0.0,
    0.0
   ],
-  "ram_bound_left_l": [
+  "ram_left_l": [
    0.1997,
    0.1931,
    0.1716,
@@ -7701,7 +5424,7 @@
    0.1414,
    0.1414
   ],
-  "ram_bound_right_l": [
+  "ram_right_l": [
    0.1997,
    0.1931,
    0.1716,
@@ -7709,7 +5432,7 @@
    0.1414,
    0.1414
   ],
-  "ram_bound_stop_r": [
+  "ram_stop_r": [
    0.175,
    0.125,
    0.075,
@@ -7717,7 +5440,7 @@
    0.0,
    0.0
   ],
-  "ram_bound_left_r": [
+  "ram_left_r": [
    0.1997,
    0.1931,
    0.1716,
@@ -7725,7 +5448,7 @@
    0.1414,
    0.1414
   ],
-  "ram_bound_right_r": [
+  "ram_right_r": [
    0.1997,
    0.1931,
    0.1716,
@@ -7733,63 +5456,29 @@
    0.1414,
    0.1414
   ],
-  "ram_trot": [
-   0.2,
-   0.2,
-   0.2,
-   0.2
+  "walk_to_ram_l": [
+   0.0687,
+   0.1062,
+   0.1438,
+   0.1813
   ],
-  "ram_trot_start": [
-   0.05,
-   0.15
+  "walk_to_ram_r": [
+   0.0687,
+   0.1062,
+   0.1438,
+   0.1813
   ],
-  "ram_trot_stop_l": [
-   0.175,
-   0.125,
-   0.075,
-   0.025,
-   0.0,
-   0.0
+  "ram_to_walk_l": [
+   0.1813,
+   0.1438,
+   0.1062,
+   0.0687
   ],
-  "ram_trot_left_l": [
-   0.1997,
-   0.1931,
-   0.1716,
-   0.1473,
-   0.1414,
-   0.1414
-  ],
-  "ram_trot_right_l": [
-   0.1997,
-   0.1931,
-   0.1716,
-   0.1473,
-   0.1414,
-   0.1414
-  ],
-  "ram_trot_stop_r": [
-   0.175,
-   0.125,
-   0.075,
-   0.025,
-   0.0,
-   0.0
-  ],
-  "ram_trot_left_r": [
-   0.1997,
-   0.1931,
-   0.1716,
-   0.1473,
-   0.1414,
-   0.1414
-  ],
-  "ram_trot_right_r": [
-   0.1997,
-   0.1931,
-   0.1716,
-   0.1473,
-   0.1414,
-   0.1414
+  "ram_to_walk_r": [
+   0.1813,
+   0.1438,
+   0.1062,
+   0.0687
   ],
   "turn_left": [
    0.0,
@@ -7805,51 +5494,7 @@
   ]
  },
  "travel_side_m": {
-  "walk6_left_l": [
-   -0.001,
-   -0.0063,
-   -0.0146,
-   -0.0235,
-   -0.0306,
-   -0.0346,
-   -0.0354,
-   -0.0354,
-   -0.0354
-  ],
-  "walk6_right_l": [
-   0.001,
-   0.0063,
-   0.0146,
-   0.0235,
-   0.0306,
-   0.0346,
-   0.0354,
-   0.0354,
-   0.0354
-  ],
-  "walk6_left_r": [
-   -0.001,
-   -0.0063,
-   -0.0146,
-   -0.0235,
-   -0.0306,
-   -0.0346,
-   -0.0354,
-   -0.0354,
-   -0.0354
-  ],
-  "walk6_right_r": [
-   0.001,
-   0.0063,
-   0.0146,
-   0.0235,
-   0.0306,
-   0.0346,
-   0.0354,
-   0.0354,
-   0.0354
-  ],
-  "walk8_left_l": [
+  "walk_left_l": [
    -0.0006,
    -0.0037,
    -0.0091,
@@ -7863,7 +5508,7 @@
    -0.0354,
    -0.0354
   ],
-  "walk8_right_l": [
+  "walk_right_l": [
    0.0006,
    0.0037,
    0.0091,
@@ -7877,7 +5522,7 @@
    0.0354,
    0.0354
   ],
-  "walk8_left_r": [
+  "walk_left_r": [
    -0.0006,
    -0.0037,
    -0.0091,
@@ -7891,7 +5536,7 @@
    -0.0354,
    -0.0354
   ],
-  "walk8_right_r": [
+  "walk_right_r": [
    0.0006,
    0.0037,
    0.0091,
@@ -7905,7 +5550,7 @@
    0.0354,
    0.0354
   ],
-  "ram_bound_left_l": [
+  "ram_left_l": [
    -0.0086,
    -0.0496,
    -0.1015,
@@ -7913,7 +5558,7 @@
    -0.1414,
    -0.1414
   ],
-  "ram_bound_right_l": [
+  "ram_right_l": [
    0.0086,
    0.0496,
    0.1015,
@@ -7921,7 +5566,7 @@
    0.1414,
    0.1414
   ],
-  "ram_bound_left_r": [
+  "ram_left_r": [
    -0.0086,
    -0.0496,
    -0.1015,
@@ -7929,39 +5574,7 @@
    -0.1414,
    -0.1414
   ],
-  "ram_bound_right_r": [
-   0.0086,
-   0.0496,
-   0.1015,
-   0.1351,
-   0.1414,
-   0.1414
-  ],
-  "ram_trot_left_l": [
-   -0.0086,
-   -0.0496,
-   -0.1015,
-   -0.1351,
-   -0.1414,
-   -0.1414
-  ],
-  "ram_trot_right_l": [
-   0.0086,
-   0.0496,
-   0.1015,
-   0.1351,
-   0.1414,
-   0.1414
-  ],
-  "ram_trot_left_r": [
-   -0.0086,
-   -0.0496,
-   -0.1015,
-   -0.1351,
-   -0.1414,
-   -0.1414
-  ],
-  "ram_trot_right_r": [
+  "ram_right_r": [
    0.0086,
    0.0496,
    0.1015,

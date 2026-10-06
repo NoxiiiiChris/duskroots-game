@@ -596,431 +596,8 @@
     ]
    }
   },
-  "walk6": {
-   "action": "KIESELMOLCH_WALK6",
-   "frame_start": 1,
-   "frame_end": 12,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11
-   ],
-   "fps": 10,
-   "loop": true,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FL-HR",
-    "stand_FL-HR",
-    "stand_FL-HR.2",
-    "strike_FR-HL",
-    "stand_FR-HL",
-    "stand_FR-HL.2"
-   ],
-   "frame_count_rationale": "6 poses at the world's 100 ms beat: 0.5 m/s in the game",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "walk6_start": {
-   "action": "KIESELMOLCH_WALK6_START",
-   "frame_start": 1,
-   "frame_end": 6,
-   "sample_frames": [
-    1,
-    3,
-    5
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "stand_FL-FR-HL-HR",
-    "stand_FR-HL",
-    "stand_FR-HL.2"
-   ],
-   "frame_count_rationale": "out of the stance: the body gathers speed, the first feet step out and the clip ends on the loop's first pose",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "walk6_stop_l": {
-   "action": "KIESELMOLCH_WALK6_STOP_L",
-   "frame_start": 1,
-   "frame_end": 6,
-   "sample_frames": [
-    1,
-    3,
-    5
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FL-HR",
-    "stand_FL-HR",
-    "stand_FL-HR.2"
-   ],
-   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "walk6_left_l": {
-   "action": "KIESELMOLCH_WALK6_LEFT_L",
-   "frame_start": 1,
-   "frame_end": 18,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11,
-    13,
-    15,
-    17
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FL-HR",
-    "stand_FL-HR",
-    "stand_FL-HR.2",
-    "strike_FR-HL",
-    "stand_FR-HL",
-    "stand_FR-HL.2",
-    "strike_FL-HR.2",
-    "stand_FL-HR.3",
-    "stand_FL-HR.4"
-   ],
-   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "walk6_right_l": {
-   "action": "KIESELMOLCH_WALK6_RIGHT_L",
-   "frame_start": 1,
-   "frame_end": 18,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11,
-    13,
-    15,
-    17
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FL-HR",
-    "stand_FL-HR",
-    "stand_FL-HR.2",
-    "strike_FR-HL",
-    "stand_FR-HL",
-    "stand_FR-HL.2",
-    "strike_FL-HR.2",
-    "stand_FL-HR.3",
-    "stand_FL-HR.4"
-   ],
-   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "walk6_stop_r": {
-   "action": "KIESELMOLCH_WALK6_STOP_R",
-   "frame_start": 1,
-   "frame_end": 6,
-   "sample_frames": [
-    1,
-    3,
-    5
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FR-HL",
-    "stand_FR-HL",
-    "stand_FR-HL.2"
-   ],
-   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "walk6_left_r": {
-   "action": "KIESELMOLCH_WALK6_LEFT_R",
-   "frame_start": 1,
-   "frame_end": 18,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11,
-    13,
-    15,
-    17
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FR-HL",
-    "stand_FR-HL",
-    "stand_FR-HL.2",
-    "strike_FL-HR",
-    "stand_FL-HR",
-    "stand_FL-HR.2",
-    "strike_FR-HL.2",
-    "stand_FR-HL.3",
-    "stand_FR-HL.4"
-   ],
-   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "walk6_right_r": {
-   "action": "KIESELMOLCH_WALK6_RIGHT_R",
-   "frame_start": 1,
-   "frame_end": 18,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11,
-    13,
-    15,
-    17
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FR-HL",
-    "stand_FR-HL",
-    "stand_FR-HL.2",
-    "strike_FL-HR",
-    "stand_FL-HR",
-    "stand_FL-HR.2",
-    "strike_FR-HL.2",
-    "stand_FR-HL.3",
-    "stand_FR-HL.4"
-   ],
-   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "walk8": {
-   "action": "KIESELMOLCH_WALK8",
+  "walk": {
+   "action": "KIESELMOLCH_WALK",
    "frame_start": 1,
    "frame_end": 16,
    "sample_frames": [
@@ -1080,8 +657,8 @@
    },
    "travel": true
   },
-  "walk8_start": {
-   "action": "KIESELMOLCH_WALK8_START",
+  "walk_start": {
+   "action": "KIESELMOLCH_WALK_START",
    "frame_start": 1,
    "frame_end": 8,
    "sample_frames": [
@@ -1121,8 +698,8 @@
    },
    "travel": true
   },
-  "walk8_stop_l": {
-   "action": "KIESELMOLCH_WALK8_STOP_L",
+  "walk_stop_l": {
+   "action": "KIESELMOLCH_WALK_STOP_L",
    "frame_start": 1,
    "frame_end": 8,
    "sample_frames": [
@@ -1162,8 +739,8 @@
    },
    "travel": true
   },
-  "walk8_left_l": {
-   "action": "KIESELMOLCH_WALK8_LEFT_L",
+  "walk_left_l": {
+   "action": "KIESELMOLCH_WALK_LEFT_L",
    "frame_start": 1,
    "frame_end": 24,
    "sample_frames": [
@@ -1243,8 +820,8 @@
    },
    "travel": true
   },
-  "walk8_right_l": {
-   "action": "KIESELMOLCH_WALK8_RIGHT_L",
+  "walk_right_l": {
+   "action": "KIESELMOLCH_WALK_RIGHT_L",
    "frame_start": 1,
    "frame_end": 24,
    "sample_frames": [
@@ -1324,8 +901,8 @@
    },
    "travel": true
   },
-  "walk8_stop_r": {
-   "action": "KIESELMOLCH_WALK8_STOP_R",
+  "walk_stop_r": {
+   "action": "KIESELMOLCH_WALK_STOP_R",
    "frame_start": 1,
    "frame_end": 8,
    "sample_frames": [
@@ -1365,8 +942,8 @@
    },
    "travel": true
   },
-  "walk8_left_r": {
-   "action": "KIESELMOLCH_WALK8_LEFT_R",
+  "walk_left_r": {
+   "action": "KIESELMOLCH_WALK_LEFT_R",
    "frame_start": 1,
    "frame_end": 24,
    "sample_frames": [
@@ -1446,8 +1023,8 @@
    },
    "travel": true
   },
-  "walk8_right_r": {
-   "action": "KIESELMOLCH_WALK8_RIGHT_R",
+  "walk_right_r": {
+   "action": "KIESELMOLCH_WALK_RIGHT_R",
    "frame_start": 1,
    "frame_end": 24,
    "sample_frames": [
@@ -1527,8 +1104,8 @@
    },
    "travel": true
   },
-  "ram_bound": {
-   "action": "KIESELMOLCH_RAM_BOUND",
+  "ram": {
+   "action": "KIESELMOLCH_RAM",
    "frame_start": 1,
    "frame_end": 8,
    "sample_frames": [
@@ -1568,8 +1145,8 @@
    },
    "travel": true
   },
-  "ram_bound_start": {
-   "action": "KIESELMOLCH_RAM_BOUND_START",
+  "ram_start": {
+   "action": "KIESELMOLCH_RAM_START",
    "frame_start": 1,
    "frame_end": 4,
    "sample_frames": [
@@ -1599,8 +1176,8 @@
    },
    "travel": true
   },
-  "ram_bound_stop_l": {
-   "action": "KIESELMOLCH_RAM_BOUND_STOP_L",
+  "ram_stop_l": {
+   "action": "KIESELMOLCH_RAM_STOP_L",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -1650,8 +1227,8 @@
    },
    "travel": true
   },
-  "ram_bound_left_l": {
-   "action": "KIESELMOLCH_RAM_BOUND_LEFT_L",
+  "ram_left_l": {
+   "action": "KIESELMOLCH_RAM_LEFT_L",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -1701,8 +1278,8 @@
    },
    "travel": true
   },
-  "ram_bound_right_l": {
-   "action": "KIESELMOLCH_RAM_BOUND_RIGHT_L",
+  "ram_right_l": {
+   "action": "KIESELMOLCH_RAM_RIGHT_L",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -1752,8 +1329,8 @@
    },
    "travel": true
   },
-  "ram_bound_stop_r": {
-   "action": "KIESELMOLCH_RAM_BOUND_STOP_R",
+  "ram_stop_r": {
+   "action": "KIESELMOLCH_RAM_STOP_R",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -1803,8 +1380,8 @@
    },
    "travel": true
   },
-  "ram_bound_left_r": {
-   "action": "KIESELMOLCH_RAM_BOUND_LEFT_R",
+  "ram_left_r": {
+   "action": "KIESELMOLCH_RAM_LEFT_R",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -1854,8 +1431,8 @@
    },
    "travel": true
   },
-  "ram_bound_right_r": {
-   "action": "KIESELMOLCH_RAM_BOUND_RIGHT_R",
+  "ram_right_r": {
+   "action": "KIESELMOLCH_RAM_RIGHT_R",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -1905,8 +1482,8 @@
    },
    "travel": true
   },
-  "ram_trot": {
-   "action": "KIESELMOLCH_RAM_TROT",
+  "walk_to_ram_l": {
+   "action": "KIESELMOLCH_WALK_TO_RAM_L",
    "frame_start": 1,
    "frame_end": 8,
    "sample_frames": [
@@ -1916,7 +1493,7 @@
     7
    ],
    "fps": 10,
-   "loop": true,
+   "loop": false,
    "frame_durations_ms": [
     100,
     100,
@@ -1925,11 +1502,11 @@
    ],
    "frame_semantics": [
     "strike_FL-HR",
+    "stand_FL-FR",
     "flight",
-    "strike_FR-HL",
-    "flight.2"
+    "stand_HL-HR"
    ],
-   "frame_count_rationale": "4 poses at the world's 100 ms beat: 2.0 m/s in the game",
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every foot that lands is set down where the new gait has it",
    "game": {
     "height_px": [
      0,
@@ -1946,48 +1523,15 @@
    },
    "travel": true
   },
-  "ram_trot_start": {
-   "action": "KIESELMOLCH_RAM_TROT_START",
+  "walk_to_ram_r": {
+   "action": "KIESELMOLCH_WALK_TO_RAM_R",
    "frame_start": 1,
-   "frame_end": 4,
-   "sample_frames": [
-    1,
-    3
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "stand_FL-FR-HL-HR",
-    "flight"
-   ],
-   "frame_count_rationale": "out of the stance: the body gathers speed, the first feet step out and the clip ends on the loop's first pose",
-   "game": {
-    "height_px": [
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "ram_trot_stop_l": {
-   "action": "KIESELMOLCH_RAM_TROT_STOP_L",
-   "frame_start": 1,
-   "frame_end": 12,
+   "frame_end": 8,
    "sample_frames": [
     1,
     3,
     5,
-    7,
-    9,
-    11
+    7
    ],
    "fps": 10,
    "loop": false,
@@ -1995,31 +1539,23 @@
     100,
     100,
     100,
-    100,
-    100,
     100
    ],
    "frame_semantics": [
-    "strike_FL-HR",
-    "flight",
     "strike_FR-HL",
-    "flight.2",
-    "strike_FL-HR.2",
-    "stand_FL-HR"
+    "stand_FL-FR",
+    "flight",
+    "stand_HL-HR"
    ],
-   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every foot that lands is set down where the new gait has it",
    "game": {
     "height_px": [
-     0,
-     0,
      0,
      0,
      0,
      0
     ],
     "movement_weights": [
-     0,
-     0,
      0,
      0,
      0,
@@ -2028,17 +1564,15 @@
    },
    "travel": true
   },
-  "ram_trot_left_l": {
-   "action": "KIESELMOLCH_RAM_TROT_LEFT_L",
+  "ram_to_walk_l": {
+   "action": "KIESELMOLCH_RAM_TO_WALK_L",
    "frame_start": 1,
-   "frame_end": 12,
+   "frame_end": 8,
    "sample_frames": [
     1,
     3,
     5,
-    7,
-    9,
-    11
+    7
    ],
    "fps": 10,
    "loop": false,
@@ -2046,31 +1580,23 @@
     100,
     100,
     100,
-    100,
-    100,
     100
    ],
    "frame_semantics": [
-    "strike_FL-HR",
+    "strike_FL-FR",
     "flight",
-    "strike_FR-HL",
-    "flight.2",
-    "strike_FL-HR.2",
-    "flight.3"
+    "stand_FR-HL",
+    "stand_FR-HL.2"
    ],
-   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every foot that lands is set down where the new gait has it",
    "game": {
     "height_px": [
-     0,
-     0,
      0,
      0,
      0,
      0
     ],
     "movement_weights": [
-     0,
-     0,
      0,
      0,
      0,
@@ -2079,17 +1605,15 @@
    },
    "travel": true
   },
-  "ram_trot_right_l": {
-   "action": "KIESELMOLCH_RAM_TROT_RIGHT_L",
+  "ram_to_walk_r": {
+   "action": "KIESELMOLCH_RAM_TO_WALK_R",
    "frame_start": 1,
-   "frame_end": 12,
+   "frame_end": 8,
    "sample_frames": [
     1,
     3,
     5,
-    7,
-    9,
-    11
+    7
    ],
    "fps": 10,
    "loop": false,
@@ -2097,184 +1621,23 @@
     100,
     100,
     100,
-    100,
-    100,
     100
    ],
    "frame_semantics": [
-    "strike_FL-HR",
+    "strike_HL-HR",
     "flight",
-    "strike_FR-HL",
-    "flight.2",
-    "strike_FL-HR.2",
-    "flight.3"
+    "stand_FL-HR",
+    "stand_FL-HR.2"
    ],
-   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
+   "frame_count_rationale": "the pace, the footfall and the body's motion change; every foot that lands is set down where the new gait has it",
    "game": {
     "height_px": [
-     0,
-     0,
      0,
      0,
      0,
      0
     ],
     "movement_weights": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "ram_trot_stop_r": {
-   "action": "KIESELMOLCH_RAM_TROT_STOP_R",
-   "frame_start": 1,
-   "frame_end": 12,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FR-HL",
-    "flight",
-    "strike_FL-HR",
-    "flight.2",
-    "strike_FR-HL.2",
-    "stand_FR-HL"
-   ],
-   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "ram_trot_left_r": {
-   "action": "KIESELMOLCH_RAM_TROT_LEFT_R",
-   "frame_start": 1,
-   "frame_end": 12,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FR-HL",
-    "flight",
-    "strike_FL-HR",
-    "flight.2",
-    "strike_FR-HL.2",
-    "flight.3"
-   ],
-   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "ram_trot_right_r": {
-   "action": "KIESELMOLCH_RAM_TROT_RIGHT_R",
-   "frame_start": 1,
-   "frame_end": 12,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7,
-    9,
-    11
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_FR-HL",
-    "flight",
-    "strike_FL-HR",
-    "flight.2",
-    "strike_FR-HL.2",
-    "flight.3"
-   ],
-   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over each pair of feet that stands, each foot turns only in the air",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
      0,
      0,
      0,
@@ -2914,186 +2277,122 @@
   "footfall_surface_db": -6.0,
   "foot_planted_m": 0.001,
   "gaits": {
-   "walk6": {
+   "walk": {
     "speed_mps": 0.5,
-    "loop": "walk6",
-    "start": "walk6_start",
+    "loop": "walk",
+    "start": "walk_start",
     "exits": {
      "0": {
-      "stop": "walk6_stop_l",
-      "left": "walk6_left_l",
-      "right": "walk6_right_l",
-      "to": {}
-     },
-     "3": {
-      "stop": "walk6_stop_r",
-      "left": "walk6_left_r",
-      "right": "walk6_right_r",
-      "to": {}
-     }
-    },
-    "hop_turn": false
-   },
-   "walk8": {
-    "speed_mps": 0.5,
-    "loop": "walk8",
-    "start": "walk8_start",
-    "exits": {
-     "0": {
-      "stop": "walk8_stop_l",
-      "left": "walk8_left_l",
-      "right": "walk8_right_l",
-      "to": {}
+      "stop": "walk_stop_l",
+      "left": "walk_left_l",
+      "right": "walk_right_l",
+      "to": {
+       "ram": "walk_to_ram_l"
+      }
      },
      "4": {
-      "stop": "walk8_stop_r",
-      "left": "walk8_left_r",
-      "right": "walk8_right_r",
-      "to": {}
+      "stop": "walk_stop_r",
+      "left": "walk_left_r",
+      "right": "walk_right_r",
+      "to": {
+       "ram": "walk_to_ram_r"
+      }
      }
     },
     "hop_turn": false
    },
-   "ram_bound": {
+   "ram": {
     "speed_mps": 2.0,
-    "loop": "ram_bound",
-    "start": "ram_bound_start",
+    "loop": "ram",
+    "start": "ram_start",
     "exits": {
      "0": {
-      "stop": "ram_bound_stop_l",
-      "left": "ram_bound_left_l",
-      "right": "ram_bound_right_l",
-      "to": {}
+      "stop": "ram_stop_l",
+      "left": "ram_left_l",
+      "right": "ram_right_l",
+      "to": {
+       "walk": "ram_to_walk_l"
+      }
      },
      "2": {
-      "stop": "ram_bound_stop_r",
-      "left": "ram_bound_left_r",
-      "right": "ram_bound_right_r",
-      "to": {}
-     }
-    },
-    "hop_turn": true
-   },
-   "ram_trot": {
-    "speed_mps": 2.0,
-    "loop": "ram_trot",
-    "start": "ram_trot_start",
-    "exits": {
-     "0": {
-      "stop": "ram_trot_stop_l",
-      "left": "ram_trot_left_l",
-      "right": "ram_trot_right_l",
-      "to": {}
-     },
-     "2": {
-      "stop": "ram_trot_stop_r",
-      "left": "ram_trot_left_r",
-      "right": "ram_trot_right_r",
-      "to": {}
+      "stop": "ram_stop_r",
+      "left": "ram_left_r",
+      "right": "ram_right_r",
+      "to": {
+       "walk": "ram_to_walk_r"
+      }
      }
     },
     "hop_turn": true
    }
   },
   "enters": {
-   "walk6_start": [
-    "walk6",
+   "walk_start": [
+    "walk",
     0
    ],
-   "walk6_left_l": [
-    "walk6",
-    3
-   ],
-   "walk6_right_l": [
-    "walk6",
-    3
-   ],
-   "walk6_left_r": [
-    "walk6",
-    0
-   ],
-   "walk6_right_r": [
-    "walk6",
-    0
-   ],
-   "walk8_start": [
-    "walk8",
-    0
-   ],
-   "walk8_left_l": [
-    "walk8",
+   "walk_left_l": [
+    "walk",
     4
    ],
-   "walk8_right_l": [
-    "walk8",
+   "walk_right_l": [
+    "walk",
     4
    ],
-   "walk8_left_r": [
-    "walk8",
+   "walk_left_r": [
+    "walk",
     0
    ],
-   "walk8_right_r": [
-    "walk8",
+   "walk_right_r": [
+    "walk",
     0
    ],
-   "ram_bound_start": [
-    "ram_bound",
+   "ram_start": [
+    "ram",
     0
    ],
-   "ram_bound_left_l": [
-    "ram_bound",
+   "ram_left_l": [
+    "ram",
     2
    ],
-   "ram_bound_right_l": [
-    "ram_bound",
+   "ram_right_l": [
+    "ram",
     2
    ],
-   "ram_bound_left_r": [
-    "ram_bound",
+   "ram_left_r": [
+    "ram",
     0
    ],
-   "ram_bound_right_r": [
-    "ram_bound",
+   "ram_right_r": [
+    "ram",
     0
    ],
-   "ram_trot_start": [
-    "ram_trot",
-    0
+   "walk_to_ram_l": [
+    "ram",
+    3
    ],
-   "ram_trot_left_l": [
-    "ram_trot",
-    2
+   "walk_to_ram_r": [
+    "ram",
+    3
    ],
-   "ram_trot_right_l": [
-    "ram_trot",
-    2
+   "ram_to_walk_l": [
+    "walk",
+    1
    ],
-   "ram_trot_left_r": [
-    "ram_trot",
-    0
-   ],
-   "ram_trot_right_r": [
-    "ram_trot",
-    0
+   "ram_to_walk_r": [
+    "walk",
+    5
    ]
   },
   "turns": {
-   "walk6_left_l": -1,
-   "walk6_right_l": 1,
-   "walk6_left_r": -1,
-   "walk6_right_r": 1,
-   "walk8_left_l": -1,
-   "walk8_right_l": 1,
-   "walk8_left_r": -1,
-   "walk8_right_r": 1,
-   "ram_bound_left_l": -1,
-   "ram_bound_right_l": 1,
-   "ram_bound_left_r": -1,
-   "ram_bound_right_r": 1,
-   "ram_trot_left_l": -1,
-   "ram_trot_right_l": 1,
-   "ram_trot_left_r": -1,
-   "ram_trot_right_r": 1,
+   "walk_left_l": -1,
+   "walk_right_l": 1,
+   "walk_left_r": -1,
+   "walk_right_r": 1,
+   "ram_left_l": -1,
+   "ram_right_l": 1,
+   "ram_left_r": -1,
+   "ram_right_r": 1,
    "turn_left": -1,
    "turn_right": 1
   },
@@ -3108,22 +2407,12 @@
   "note": "old look beside the new one on the review page (tools/blender_pixel/gait_review.py) until the user's approval: the v1 clips as the game played them (coupled to the ground speed)",
   "old_version": "v1",
   "old": {
-   "walk6": {
+   "walk": {
     "clip": "walk",
     "rate": 1.2,
     "label": "Alt (v1) · walk, 8 Posen, 1,2-fach abgespielt, gleitend"
    },
-   "walk8": {
-    "clip": "walk",
-    "rate": 1.2,
-    "label": "Alt (v1) · walk, 8 Posen, 1,2-fach abgespielt, gleitend"
-   },
-   "ram_bound": {
-    "clip": "ram",
-    "rate": 3.38,
-    "label": "Alt (v1) · ram, 4 Posen, 3,4-fach abgespielt, gleitend"
-   },
-   "ram_trot": {
+   "ram": {
     "clip": "ram",
     "rate": 3.38,
     "label": "Alt (v1) · ram, 4 Posen, 3,4-fach abgespielt, gleitend"
