@@ -14,7 +14,7 @@ hop.
 
 The legs are short (0.37 and 0.40 m) and the hind legs stand at 92 % of their length at rest: the girdles
 swing with the legs (the ride's sway and swing) and the body comes down until every leg reaches its foot
-(poses.body_drop), which is the gaits' bob; check() refuses a pose in which a foot is out of reach.
+(gaits._fit, poses.limb_needs), which is the gaits' bob; check() refuses a pose in which a foot is out of reach.
 """
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ class Gait:
     brake_travel: bool = True        # the stop ends over the feet that struck (False: it runs out over more steps)
     stop_cycles: float | None = None  # the cycle clock of a stop (None: the gait's own rate)
     curve_cycles: float = 1.5        # a curve lasts this many cycles: an octant in steps the short legs can follow
-    bob: float = 0.04                # m the body may come down for its feet before a girdle turns toward its foot
+    bob: float = BOB                 # m the body may come down for its feet before a girdle turns toward its foot
     hop_turn: bool = False           # in a hurry: out of the stance it turns two octants or more with the hop
     crouch: float = 0.0              # the body carried this much lower
     hop: float = 0.0                 # the body rises this much in a flight
@@ -343,7 +343,7 @@ def pose_at(name: str, t: float) -> dict:
     if name == "stance":
         return poses.p()
     if name == "turn_hop":
-        return dict(HOP_POSES[min(_count(t), len(HOP_POSES) - 1)])
+        return {bone: dict(channels) for bone, channels in HOP_POSES[min(_count(t), len(HOP_POSES) - 1)].items()}
     pose, feet, drop = _fit(*_body(CLIPS[name], t))
     yaw = CLIPS[name].motion.body(t)[2]
     pose["COG"] = {**pose["COG"], "loc": (0.0, -(drop if drop is not None else MAX_DROP), 0.0)}

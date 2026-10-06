@@ -99,6 +99,18 @@ func run() -> void:
 		if hops: seen["turn_hop"] = true
 		var unplanned := seen.keys().filter(func(clip: String) -> bool: return not newt.data.travel_m.has(clip) and clip!="turn_hop")
 		_check(unplanned.is_empty(),"%s: only planned clips in its walk (%d seen) %s" % [label,seen.size(),str(unplanned)])
+		# A blow in its walk: the walk breaks off, it recoils where it stands and goes on.
+		newt.player = null
+		newt.set_state("calm")
+		newt.wander_to = newt.global_position+east*3.0
+		newt.dwell = 30.0
+		await _steps(1.5,newt,seen)
+		_check(not newt.walker.resting(),"%s: walks again before the blow" % label)
+		newt.take_hit(1.0,newt.global_position+east,"",0.0,foe)
+		await _steps(0.1,newt,seen)
+		_check(newt.state=="recoil" and newt.walker.resting() and newt.velocity.is_zero_approx(),"%s: a blow breaks its walk off (%s)" % [label,newt.state])
+		await _steps(1.0,newt,seen)
+		_check(newt.state=="calm","%s: it goes on after the flinch (%s)" % [label,newt.state])
 		# Its feet are placed by the pose shown, each on its own.
 		_check(newt.stride.feet.feet.size()==4,"%s: four feet with their own ground contact" % label)
 		newt.queue_free()

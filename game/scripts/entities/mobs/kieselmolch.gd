@@ -68,15 +68,16 @@ const CURL_SECONDS := 5.0
 const CURLED_FACTOR := 0.2
 ## A wander ends this close to its point (m: wider than the curve it walks,
 ## so it never circles a point it cannot step on), or when this much of its
-## way was blocked (a rock), or when it could not set out for
+## way was blocked in a row (a rock; m at size 1), or when it could not set out for
 ## WANDER_WAIT_SECONDS (the lava edge).
 const ARRIVE_DISTANCE := 0.4
 const WANDER_BLOCKED_M := 0.15
 const WANDER_WAIT_SECONDS := 1.0
 ## The ram hits inside this frontal arc (cosine) and ends in a crash when
-## this much of its way was blocked (m: about one pose of the sprint).
+## this much of its way was blocked in a row (m at size 1: most of one pose
+## of the sprint).
 const RAM_ARC_COS := 0.3
-const RAM_BLOCKED_M := 0.2
+const RAM_BLOCKED_M := 0.15
 ## The ram aims this far beyond where it may end (m), so its walk never
 ## brakes before the ram is over.
 const RAM_AIM_BEYOND := 2.0
@@ -110,6 +111,13 @@ func _init() -> void:
 	death_sound = &"sfx_cr_newt_death"
 	# Curled up it does not flinch (and only the player's blows make it curl).
 	flinch_resume = {"windup":"fight","ram":"fight","ram_out":"fight","stomp":"fight","curl":"","curled":"","uncurl":""}
+
+## It walks only by its gaits: without them in its export it fails closed.
+func _ready() -> void:
+	super._ready()
+	if not data.is_empty() and stride==null:
+		push_warning("Kieselmolch: no gait table in %s" % data_root)
+		set_physics_process(false)
 
 func _first_state() -> String:
 	return "calm"
@@ -212,7 +220,7 @@ func _enter_ram() -> void:
 	var to := to_player()
 	ram_dir = to.normalized() if to.length_squared()>0.01 else CardinalFacing.screen_to_world(OctantFacing.screen_vector(facing)).normalized()
 	ram_target = global_position+to
-	stride.take_blocked()
+	stride.blocked_m = 0.0
 
 ## The sprint runs along its facing toward where the player stood and
 ## corrects its way an octant at a time, on a foot's strike (user 2026-10-06).

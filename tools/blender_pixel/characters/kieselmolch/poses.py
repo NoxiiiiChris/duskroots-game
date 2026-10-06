@@ -114,7 +114,8 @@ def tail_wave(phase: float, side: float = 0.0, pitch: float = 0.0, cycles: float
 
 
 def waved(pose: dict, wave: dict) -> dict:
-    """The pose with a tail wave added to its tail bends. Always a new dict."""
+    """The pose with a tail wave added to its tail bends. A new dict (the bones it does not touch are shared:
+    never write into a pose's bone)."""
     out = dict(pose)
     for bone, ch in wave.items():
         was = out.get(bone, {}).get("rot", (0.0, 0.0, 0.0))
@@ -125,7 +126,8 @@ def waved(pose: dict, wave: dict) -> dict:
 def turned(pose: dict, yaw: float) -> dict:
     """The pose with the whole body turned `yaw` degrees to its left about the ground centre (the sprite's
     pivot: the game turns the figure about it): the COG turns and is carried round the centre, the IK poles
-    go round with it. The foot controls are not touched: a planned motion places them. Always a new dict."""
+    go round with it. The foot controls are not touched: a planned motion places them. A new dict (the bones
+    it does not touch are shared: never write into a pose's bone)."""
     out = dict(pose)
     if not yaw:
         return out

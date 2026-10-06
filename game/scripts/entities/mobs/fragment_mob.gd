@@ -20,11 +20,10 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const ACCELERATION := 10.0
 ## Ground clips play at the rate that keeps the feet planted (library.json
 ## ground_cycle_m), from MIN_ANIMATION_RATE up to their cap: walks at most
-## 12 fps on the 10 fps grid (like the player's walk), sprints coupled to the
-## speed (like the player's run, user 2026-09-29).
+## 12 fps on the 10 fps grid (user 2026-09-29). A creature that walks by
+## planned gaits (FragmentStride) has no ground clips.
 const MIN_ANIMATION_RATE := 0.5
 const WALK_MAX_RATE := 1.2
-const RUN_MAX_RATE := 4.0
 ## Seconds a corpse stays before the spawner removes it.
 const CORPSE_SECONDS := 2.4
 ## Its blows throw whoever they hit back at this speed per point of damage

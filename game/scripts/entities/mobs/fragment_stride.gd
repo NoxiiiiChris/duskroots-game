@@ -15,10 +15,13 @@ var walker: GaitWalker
 var feet: ActorFeet
 ## World metres on the ground per metre of depth its sprites show (GaitMotion).
 var depth_share := 1.0
-## Metres of its planned way the body could not make since it last rested or
-## was asked (take_blocked): a rock, a wall, a plate's edge in its way.
+## Metres of its planned way the body could not make, pose after pose
+## without a free one between them, at size 1: a rock, a wall, a plate's edge
+## squarely in its way (grazing one does not add up).
 var blocked_m := 0.0
 var _set_down := true
+## A pose whose way was made to this share was free (it only grazed something).
+const FREE_SHARE := 0.8
 
 ## Whether a creature's export walks by planned gaits.
 static func planned(data: Dictionary) -> bool:
@@ -53,12 +56,7 @@ func speed_of(gait: String) -> float:
 func halt() -> void:
 	walker.halt()
 	blocked_m = 0.0
-
-## The way it could not make since the last call (m), and forgets it.
-func take_blocked() -> float:
-	var blocked := blocked_m
-	blocked_m = 0.0
-	return blocked
+	mob.velocity = Vector3.ZERO
 
 ## One physics step of its walk along `way` in `gait` (zero: it stands, and
 ## looks along `look`; `hurried`: a wide turn on the spot is the hop);
@@ -80,7 +78,7 @@ func step(delta: float, way: Vector3, gait: String, look: Vector3, hurried: bool
 	# In the air of a hop or a fall its walk waits; wading and trudging slow its beat.
 	var grounded := contact.air==ActorContact.Air.NONE
 	var stride := walker.step(delta,way,gait,look,contact.pace(),hurried)*mob.size_factor if grounded else Vector3.ZERO
-	contact.aloft = false
+	contact.aloft = mob.altitude>0.0
 	var target := contact.steer(Vector2(stride.x,stride.z)/maxf(delta,FragmentMob.MIN_DELTA))
 	mob.velocity = Vector3(target.x,0.0,target.y)
 	var before := mob.global_position
@@ -88,7 +86,10 @@ func step(delta: float, way: Vector3, gait: String, look: Vector3, hurried: bool
 	mob.global_position.y = before.y
 	# The footing guard keeps it on its plate (plate edges are no collision).
 	var moved := contact.guard(before)
-	if grounded: blocked_m += maxf(0.0,Vector2(stride.x,stride.z).length()-Vector2(moved.x,moved.z).length())
+	var wanted := Vector2(stride.x,stride.z).length()
+	if grounded and wanted>0.0:
+		var made := Vector2(moved.x,moved.z).length()
+		blocked_m = 0.0 if made>=wanted*FREE_SHARE else blocked_m+(wanted-made)/mob.size_factor
 	var heading := walker.heading()
 	# What reads its pace (cover particles, a hop's speed) sees the gait's.
 	mob.velocity = heading*speed_of(walker.gait) if not walker.gait.is_empty() else Vector3.ZERO
@@ -106,7 +107,9 @@ func place_feet() -> void:
 	var poses: Array = data.feet_m.get(mob.shown_clip(),data.feet_m[str(data.runtime.rest_clip)])
 	var pose: Array = poses[clampi(mob.visual.frame,0,poses.size()-1)]
 	var sized: Array = pose.map(func(foot: Array) -> Array: return [float(foot[0])*mob.size_factor,float(foot[1])*mob.size_factor,float(foot[2])*mob.size_factor])
-	var spots := GaitMotion.foot_spots(sized,mob.facing,GaitMotion.ground_centre(data,mob.global_position),depth_share)
+	# The ground centre lies behind the pivot by the sprite's rows, which grow with the size.
+	var centre := mob.global_position+(GaitMotion.ground_centre(data,mob.global_position)-mob.global_position)*mob.size_factor
+	var spots := GaitMotion.foot_spots(sized,mob.facing,centre,depth_share)
 	var lift := mob.visual.position.y
 	feet.place(spots,mob.contact.ground_y,walker.heading(),mob.is_visible_in_tree() and mob.alive(),_set_down,lift)
 	if mob.contact.air==ActorContact.Air.NONE and lift<=ActorFeet.PLANTED_M: _set_down = false
