@@ -1,0 +1,483 @@
+{
+ "source": "Documentation/progress/alpha-a45.md",
+ "sha256": "e5e8e6b77f808dc896e0837404ddbb347c87dc312db3a6f377a1255cc1694371",
+ "summary": "Progress log of phase A4.5 (ledges, floors, furnishing) with its work packages and build state, followed by the props-queue and ground-cover follow-ups through 2026-10-04.",
+ "nodes": [
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 1,
+   "note": "Ledges, floors, furnishing; WP1-WP11 built and merged into main by 2026-09-29."
+  },
+  {
+   "label": "Plate data v2 and 6 m support",
+   "kind": "decision",
+   "line": 33,
+   "note": "WP1: per plate a style (soft/hard) and natural origin, .dkst VERSION 2 (v1 still loads), partial dissolve with exact refund, MAX_OVERHANG 12 columns (6 m)."
+  },
+  {
+   "label": "Higher-level targeting with level lock",
+   "kind": "feature",
+   "line": 35,
+   "note": "WP2: cursor ray against terrain and plates, level lock (Q / R3), pieces stand on the highest surface under their footprint."
+  },
+  {
+   "label": "Plate look B",
+   "kind": "decision",
+   "line": 40,
+   "note": "WP3: plate mesher with the terrain look, soft rounded outline, stepped underside, hard plates stay square."
+  },
+  {
+   "label": "Natural overhangs from seed",
+   "kind": "feature",
+   "line": 44,
+   "note": "WP4: ledges, overhanging edges, rare arches and floating islands derived from seed and natural field; dissolving records removal deltas."
+  },
+  {
+   "label": "Floors and per-floor cutaway",
+   "kind": "feature",
+   "line": 48,
+   "note": "WP5/6: HousingRooms per floor (floor = terrain or plate top), stairs, ladder, cellar; cut plane at player floor + 1 m; cellar terrain drawn half-transparent."
+  },
+  {
+   "label": "Furnishing ring on the own plot",
+   "kind": "feature",
+   "line": 61,
+   "note": "WP8: pieces bed, table, chair, shelf, rug, plant, picture, lamps; bed sleeps until morning and sets respawn; comfort per room gives home-bonus steps; furniture as C+ props in four rotations."
+  },
+  {
+   "label": "QOL package: undo, pipette, swap, chests, pause",
+   "kind": "feature",
+   "line": 73,
+   "note": "WP10 (user 2026-09-28): undo/redo as authority intents, pipette, material swap with 1:1 refund, dimensions, grid, reach ring, chests feed building, quick-store, real pause in single player."
+  },
+  {
+   "label": "Undo rules: 20 steps, refused if others changed it",
+   "kind": "rule",
+   "line": 100,
+   "note": "Undo 20 steps per session; refused when another actor changed an affected column or plate, when reverse material or energy is missing, or when the step took a find."
+  },
+  {
+   "label": "All test suites deleted 2026-09-29",
+   "kind": "decision",
+   "line": 126,
+   "note": "The user had all suites deleted as partly outdated; a new test (at most two runs) and a clean tools/check.py follow at the end of the next phase."
+  },
+  {
+   "label": "Props at rendered size, square texels",
+   "kind": "rule",
+   "line": 158,
+   "note": "Binding size rule (2026-09-29): props at rendered size, Rifthollow frame 3.4 m, camera zoom 21 (14.5-24); checked on the prop stage."
+  },
+  {
+   "label": "Creature sizes",
+   "kind": "decision",
+   "line": 163,
+   "note": "User decisions: fox about 0.9 m (juvenile 0.63), moosling about 0.9 m, slimes 0.5/0.7/1.0 m; sprites square like props; player attacks reach from the target's body edge."
+  },
+  {
+   "label": "Ground cover builds start at READY",
+   "kind": "decision",
+   "line": 150,
+   "note": "World start: ground-cover builds begin at READY, nearest first; the 10 s deadline stays; the contour mesher stays worker-bound."
+  },
+  {
+   "label": "No ground cover through player-built structures",
+   "kind": "rule",
+   "line": 240,
+   "note": "User decision binding for all cover: cover grows up to the edge of pieces, floors and rugs, layers run down to the ground against a structure."
+  },
+  {
+   "label": "Swamp ground cover",
+   "kind": "asset",
+   "line": 181,
+   "note": "Look B sedge and cattail clumps, free spots where water lies, reeds to the water's edge, tussock around every prop's foot."
+  },
+  {
+   "label": "Magic ground cover",
+   "kind": "asset",
+   "line": 197,
+   "note": "Look C: free rift joints, pale violet glowing tips, a little taller than grass; reviewed on a stage because the magic biome was not generated yet."
+  },
+  {
+   "label": "Snow ground cover",
+   "kind": "asset",
+   "line": 208,
+   "note": "Continuous snow layer via fBm, tracks drift shut in 30 s, bursts on landing; no feet visible through any cover."
+  },
+  {
+   "label": "Desert ground cover",
+   "kind": "asset",
+   "line": 225,
+   "note": "Look A: thin sand layer with low waves and sparse dry straw tufts; tracks drift shut in 30 s; stream cells carry no cover."
+  },
+  {
+   "label": "Stone ground cover",
+   "kind": "asset",
+   "line": 259,
+   "note": "Look A: moss cushions on the world moss field, gravel in the joints, rare pebbles, stiff grey grains."
+  },
+  {
+   "label": "World moss field shared contract",
+   "kind": "rule",
+   "line": 266,
+   "note": "World moss field terrain_moss.gdshaderinc / TerrainMoss on the tops' texel grid (TerrainTexel) is a shared contract between the A4.7 terrain and the stone cover."
+  },
+  {
+   "label": "Old hanging rocks seated",
+   "kind": "decision",
+   "line": 286,
+   "note": "2026-10-02: seven rock models rebuilt with a seat step (SEAT_MIN_M 2 cm, SEAT_MAX_M 0.15 m), same ids, dated backup; bp_bush_44 replaced by a new self-modelled bush."
+  },
+  {
+   "label": "Ten trees re-rendered with a new crown look",
+   "kind": "decision",
+   "line": 315,
+   "note": "2026-10-02: tree_look.py gives broadleaf clear light-on-top clumps and calmer conifers (user: 2 for foliage, 3 for needles); silhouette, size, anchor and catalogue unchanged."
+  },
+  {
+   "label": "Woodland set: self-modelled trees, stumps and the berry bush",
+   "kind": "asset",
+   "line": 337,
+   "note": "17 models in three turns (never mirrored), 51 sprites, palm in desert only, charred stumps in ash; share_pack_weights keeps density per biome; GLB trees stay unturned and mirrored."
+  },
+  {
+   "label": "Forest composition: groves with clearings",
+   "kind": "decision",
+   "line": 402,
+   "note": "User 2026-10-03: groves from the seeded WorldGroves field, per-biome cell and cover; dormant until A4.8 is merged (GENERATOR_VERSION 4 or more); existing worlds keep old scatter."
+  },
+  {
+   "label": "Volcanic prop set",
+   "kind": "asset",
+   "line": 455,
+   "note": "21 volc_* sprites for the ash fields (basalt tone, ember glow); dissolved basalt yields basalt (catalogue field matter); basalt columns stay in ash only."
+  },
+  {
+   "label": "Old rocks in the ruins' stone tone",
+   "kind": "decision",
+   "line": 509,
+   "note": "User 2026-10-04: option C full ruin tone under moss, swamp and snow caps; RUIN_STONE (100,114,148) in world_props.py; 127 sprites rebuilt, colour only."
+  },
+  {
+   "label": "Magic rocks with violet moss cap",
+   "kind": "decision",
+   "line": 556,
+   "note": "User 2026-10-04: the magic biome's rocks and crystal rocks get their own *_magic sprites in the ruins' stone with the violet moss cap; ash crystals take the flame element."
+  },
+  {
+   "label": "Basalt rock set for the ash fields' cliffs",
+   "kind": "decision",
+   "line": 601,
+   "note": "User 2026-10-04: A block form, no glowing joints; rock set 6 basalt for ash cliffs, ash ledges use cover set 9; checked on the cliff stage, not in a real world."
+  },
+  {
+   "label": "Open: final UI art and comfort balancing",
+   "kind": "open_question",
+   "line": 135,
+   "note": "Final UI art for the placeholder icons (GPT sheet 2) and balancing of comfort bonuses and furniture costs are open; ask when reached."
+  },
+  {
+   "label": "Open: in-game checks need released game starts",
+   "kind": "open_question",
+   "line": 646,
+   "note": "Props queue paused 2026-10-04; open: ground_cover.gd split, magic cover check, slag sounds to generate and wire, world checks of berry bush and volcanic props, trees, rocks, basalt cliffs, groves after A4.8, bp_rock_05_bare re-run."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Plate data v2 and 6 m support",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 33
+  },
+  {
+   "from": "Plate data v2 and 6 m support",
+   "to": "class:StructureAuthority",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 17
+  },
+  {
+   "from": "Plate data v2 and 6 m support",
+   "to": "class:StructureLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Higher-level targeting with level lock",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 35
+  },
+  {
+   "from": "Plate look B",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Natural overhangs from seed",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 44
+  },
+  {
+   "from": "Floors and per-floor cutaway",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Floors and per-floor cutaway",
+   "to": "class:HousingRooms",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 48
+  },
+  {
+   "from": "Furnishing ring on the own plot",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 61
+  },
+  {
+   "from": "Furnishing ring on the own plot",
+   "to": "class:FurnitureSprites",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 156
+  },
+  {
+   "from": "QOL package: undo, pipette, swap, chests, pause",
+   "to": "Phase A4.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "Undo rules: 20 steps, refused if others changed it",
+   "to": "QOL package: undo, pipette, swap, chests, pause",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "All test suites deleted 2026-09-29",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 129
+  },
+  {
+   "from": "Creature sizes",
+   "to": "Props at rendered size, square texels",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 163
+  },
+  {
+   "from": "No ground cover through player-built structures",
+   "to": "class:StructureLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 244
+  },
+  {
+   "from": "No ground cover through player-built structures",
+   "to": "class:GroundCover",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 245
+  },
+  {
+   "from": "No ground cover through player-built structures",
+   "to": "class:GroundCoverField",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 246
+  },
+  {
+   "from": "No ground cover through player-built structures",
+   "to": "class:StructureRegionCodec",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 252
+  },
+  {
+   "from": "Swamp ground cover",
+   "to": "class:GroundCoverAtlas",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 189
+  },
+  {
+   "from": "Swamp ground cover",
+   "to": "class:GroundCoverProps",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 189
+  },
+  {
+   "from": "Snow ground cover",
+   "to": "class:GroundCoverLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 211
+  },
+  {
+   "from": "Snow ground cover",
+   "to": "class:GroundCoverTrail",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 213
+  },
+  {
+   "from": "Desert ground cover",
+   "to": "class:GroundCoverLayer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 231
+  },
+  {
+   "from": "Stone ground cover",
+   "to": "class:GroundCoverMasks",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 265
+  },
+  {
+   "from": "Stone ground cover",
+   "to": "World moss field shared contract",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 266
+  },
+  {
+   "from": "World moss field shared contract",
+   "to": "class:TerrainMoss",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 267
+  },
+  {
+   "from": "World moss field shared contract",
+   "to": "class:TerrainTexel",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 268
+  },
+  {
+   "from": "World moss field shared contract",
+   "to": "Stone moss as stepped mounds",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 269
+  },
+  {
+   "from": "Ground cover builds start at READY",
+   "to": "class:GroundCoverField",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 150
+  },
+  {
+   "from": "Old hanging rocks seated",
+   "to": "code:tools/blender_pixel/props/world_props.py",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 290
+  },
+  {
+   "from": "Ten trees re-rendered with a new crown look",
+   "to": "code:tools/blender_pixel/props/tree_look.py",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 318
+  },
+  {
+   "from": "Woodland set: self-modelled trees, stumps and the berry bush",
+   "to": "code:tools/blender_pixel/props/tree_props.py",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 346
+  },
+  {
+   "from": "Forest composition: groves with clearings",
+   "to": "class:WorldGroves",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 415
+  },
+  {
+   "from": "Forest composition: groves with clearings",
+   "to": "class:WorldDescriptor",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 434
+  },
+  {
+   "from": "Forest composition: groves with clearings",
+   "to": "class:WorldPropCatalog",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 425
+  },
+  {
+   "from": "Volcanic prop set",
+   "to": "class:MaterialRegistry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 496
+  },
+  {
+   "from": "Volcanic prop set",
+   "to": "code:tools/blender_pixel/props/volcanic_props.py",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 469
+  },
+  {
+   "from": "Old rocks in the ruins' stone tone",
+   "to": "code:tools/blender_pixel/props/world_props.py",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 523
+  },
+  {
+   "from": "Magic rocks with violet moss cap",
+   "to": "Old rocks in the ruins' stone tone",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 546
+  },
+  {
+   "from": "Basalt rock set for the ash fields' cliffs",
+   "to": "class:TerrainCliffRelief",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 607
+  },
+  {
+   "from": "Basalt rock set for the ash fields' cliffs",
+   "to": "class:TerrainCliffRock",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 609
+  },
+  {
+   "from": "Open: in-game checks need released game starts",
+   "to": "Volcanic prop set",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 646
+  }
+ ]
+}

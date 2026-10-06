@@ -1,0 +1,93 @@
+{
+ "source": "Documentation/domains/ui-and-input/known-issues.md",
+ "sha256": "c133ec61aa3b6ed7b0e9eb99f4f049f2d99b7ffdfc2e63091a3995218dc5ceb9",
+ "summary": "Issue table of the UI/input domain (HUD, accessibility, catalogue UI) plus the application-shell findings UI-008 and UI-009.",
+ "nodes": [
+  {
+   "label": "ENTITY-002 Level and element HUD projection and element-constrained setup",
+   "kind": "open_question",
+   "line": 3,
+   "note": "Status Planned in this document; accent controls described as presentation-only."
+  },
+  {
+   "label": "UI-002 Final accessibility, rebinding and responsive layout",
+   "kind": "open_question",
+   "line": 10,
+   "note": "Mouse-only punch dispatch must be covered by real keyboard/controller remapping and context-isolation tests (line 33)."
+  },
+  {
+   "label": "UI-004 HUD vitals values are placeholders",
+   "kind": "open_question",
+   "line": 12,
+   "note": "Three slots rendered but values are placeholders; third runtime node keeps a legacy mana-oriented internal name."
+  },
+  {
+   "label": "UI-007 Local-world catalogue UI",
+   "kind": "open_question",
+   "line": 14,
+   "note": "Listed as Planned here, while decisions.md records the catalogue, seed flow and globe preview as implemented 2026-09-24; multiplayer presentation stays non-connectable before M7."
+  },
+  {
+   "label": "UI-008 Central Settings and real adapters",
+   "kind": "open_question",
+   "line": 27,
+   "note": "Central Settings/application-state and real audio/display adapters absent; runtime entry requires accepted R4."
+  },
+  {
+   "label": "UI-009 Continue and load flow, load cancellation, menu simulation policy",
+   "kind": "open_question",
+   "line": 29,
+   "note": "save_status has no visible reader, Continue starts rather than loads, no load-cancellation protocol."
+  },
+  {
+   "label": "Two-role Rubik and Pixelify Sans typography",
+   "kind": "rule",
+   "line": 21,
+   "note": "Rubik Regular 400/Bold 700 for all screen UI; Pixelify Sans for lore, dialogue and Label3D world text."
+  }
+ ],
+ "edges": [
+  {
+   "from": "ENTITY-002 Level and element HUD projection and element-constrained setup",
+   "to": "class:PlayerEntity",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 3
+  },
+  {
+   "from": "UI-008 Central Settings and real adapters",
+   "to": "Phase R4",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "UI-008 Central Settings and real adapters",
+   "to": "Application shell contract",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 35
+  },
+  {
+   "from": "UI-009 Continue and load flow, load cancellation, menu simulation policy",
+   "to": "Application shell contract",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 35
+  },
+  {
+   "from": "UI-007 Local-world catalogue UI",
+   "to": "World catalogue under user://duskroot/worlds",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 14
+  },
+  {
+   "from": "Two-role Rubik and Pixelify Sans typography",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 23
+  }
+ ]
+}

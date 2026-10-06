@@ -1,0 +1,68 @@
+{
+ "source": "Project_Knowledge/project-state/README.md",
+ "sha256": "0ce0b8e11b79463bc22cd73fe33382d5834155dc124c34c4176677dbda6c0c55",
+ "summary": "Index of the current project-state pages, the archived Codex-era pages and history, plus the binding game typography.",
+ "nodes": [
+  {
+   "label": "Roadmap alpha-plan.md is the binding product plan",
+   "kind": "decision",
+   "line": 3,
+   "note": "The binding plan; the user's page with notes is ~/Desktop/Duskroot-Roadmap.html; historical statements never count as fresh runtime evidence."
+  },
+  {
+   "label": "Project-state pages updated at every phase end",
+   "kind": "rule",
+   "line": 10,
+   "note": "00 Current state, 03 Open work and 06 Validation status are updated at every phase end (CLAUDE.md section 5)."
+  },
+  {
+   "label": "Codex-era state pages are archived historical evidence",
+   "kind": "decision",
+   "line": 16,
+   "note": "Pages 01, 02, 04, 05, 07 (M0-M8, no longer used) and 08 are not maintained since 2026-09-23 and were moved to history/2026-09-23/ on 2026-09-30."
+  },
+  {
+   "label": "Typography contract: Rubik for UI, Pixelify Sans for lore and world text",
+   "kind": "rule",
+   "line": 47,
+   "note": "Rubik (SIL OFL) Regular 400 / Bold 700 for all screen UI; Pixelify Sans (SIL OFL) Regular 400 / Bold 700 for lore, dialogue and Label3D world text."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Roadmap alpha-plan.md is the binding product plan",
+   "to": "doc:Documentation/alpha-plan.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Project-state pages updated at every phase end",
+   "to": "doc:Project_Knowledge/project-state/00-current-state.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Project-state pages updated at every phase end",
+   "to": "doc:Project_Knowledge/project-state/03-open-work.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  },
+  {
+   "from": "Project-state pages updated at every phase end",
+   "to": "doc:Project_Knowledge/project-state/06-validation-status.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 14
+  },
+  {
+   "from": "Typography contract: Rubik for UI, Pixelify Sans for lore and world text",
+   "to": "doc:Documentation/domains/ui-and-input/typography.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 49
+  }
+ ]
+}

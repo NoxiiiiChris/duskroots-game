@@ -1,0 +1,515 @@
+{
+ "source": "Documentation/progress/fragment-mobs.md",
+ "sha256": "4c999edc8499dd16dcea99057756d02e9d6bb76ab415dc5a4d07cd3e65e04333",
+ "summary": "Progress log of the fragment mobs work (Glutkaefer, Eisschnepfe, Kiesel-Molch): build state per work package, review decisions, the lava rebuild on the A4.7 stream system, verification and open points.",
+ "nodes": [
+  {
+   "label": "Fragment mobs",
+   "kind": "phase",
+   "line": 1,
+   "note": "Work packages WP1-WP8 for Glutkaefer, Eisschnepfe and Kiesel-Molch; merged into main 2026-09-30 (fast-forward to 8ae9bd6d) on the user's word."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 43,
+   "note": "Provides the water system that the lava reuses."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 114,
+   "note": "Terrain session that reworks generated_world.gd anyway."
+  },
+  {
+   "label": "Glutkäfer",
+   "kind": "entity",
+   "line": 33,
+   "note": "Fragment mob; patrol 0.3 m/s, chase 0.43 m/s; a flame hit deals 0; drops 3-5 basalt."
+  },
+  {
+   "label": "Eisschnepfe",
+   "kind": "entity",
+   "line": 33,
+   "note": "Fragment mob; flight feet move."
+  },
+  {
+   "label": "Kiesel-Molch",
+   "kind": "entity",
+   "line": 35,
+   "note": "Fragment mob; walk 0.5 m/s, ram 2 m/s."
+  },
+  {
+   "label": "Ash fields biome",
+   "kind": "entity",
+   "line": 20,
+   "note": "Added in WP4; moss greyed, evenly spread glowing cracks."
+  },
+  {
+   "label": "StatusEffects",
+   "kind": "system",
+   "line": 19,
+   "note": "Host-authoritative buff/debuff system (WP3) with save schema 8, HUD effect icons, figure feedback and lava damage rules."
+  },
+  {
+   "label": "FragmentSpawner",
+   "kind": "system",
+   "line": 21,
+   "note": "WP5 spawner, built with the three AIs, Basalt and three ingredients with fusion recipes, codex entries."
+  },
+  {
+   "label": "Fragment mob runtime export v1",
+   "kind": "asset",
+   "line": 22,
+   "note": "WP6: game/assets/runtime/creatures/<id>/v1, library.json schema 2, provenance hashes, doubled walk strides."
+  },
+  {
+   "label": "All 29 clips use the neutral pose style",
+   "kind": "decision",
+   "line": 32,
+   "note": "User review decision 2026-09-29/30."
+  },
+  {
+   "label": "Walk strides doubled",
+   "kind": "decision",
+   "line": 34,
+   "note": "Glutkaefer patrol 0.3 m/s and chase 0.43 m/s, Kiesel-Molch walk 0.5 m/s and ram 2 m/s."
+  },
+  {
+   "label": "Stagger also blocks attacks",
+   "kind": "rule",
+   "line": 36,
+   "note": "User review decision."
+  },
+  {
+   "label": "Natural plates wear the tone of their biome in all biomes",
+   "kind": "decision",
+   "line": 37,
+   "note": "User review decision."
+  },
+  {
+   "label": "No generator version bump for fragment mobs",
+   "kind": "decision",
+   "line": 38,
+   "note": "User review decision."
+  },
+  {
+   "label": "Individual creature size scales health, damage and drops",
+   "kind": "rule",
+   "line": 39,
+   "note": "Size 0.85-1.2 (elders up to 1.3); health scales with size^1.5; damage, reach, burn and knockback scale linearly; drops scale; speeds stay."
+  },
+  {
+   "label": "Ash ground: moss greyed, evenly spread glowing cracks",
+   "kind": "decision",
+   "line": 42,
+   "note": "User review decision."
+  },
+  {
+   "label": "Lava is a second liquid of the A4.7 water system",
+   "kind": "decision",
+   "line": 43,
+   "note": "User 2026-09-30: look at how the water does it; approved 2026-09-30. Replaced the interim decal lava pools."
+  },
+  {
+   "label": "TerrainStreams",
+   "kind": "system",
+   "line": 45,
+   "note": "Gives the ash fields their own lava springs (highest inner-ash cell of 8 tries per 64 m region, chance 0.9)."
+  },
+  {
+   "label": "Lava traces stay on inner ash and end in a lava lake",
+   "kind": "rule",
+   "line": 47,
+   "note": "A trace stays on inner ash (all eight neighbours ash), runs at most 40 cells, always ends in a lava lake (radius 2 cells, as shallow as a water basin so the rim stays within a jump); falls of 1 m and more get a plunge pool; a trace's end never pours onto bare ground."
+  },
+  {
+   "label": "TerrainAsh",
+   "kind": "system",
+   "line": 51,
+   "note": "Holds the ash constants, the uneven ground and the gameplay reading of lava (terrain_ash.gd)."
+  },
+  {
+   "label": "Lava beds sink 2 steps and ash ground is uneven",
+   "kind": "decision",
+   "line": 53,
+   "note": "The generator sinks lava beds 2 steps (water 1) and adds mounds and hollows up to 1 m, faded in at the field's border."
+  },
+  {
+   "label": "TerrainContourStream",
+   "kind": "system",
+   "line": 55,
+   "note": "Draws lava into surface 'lava' (terrain_lava.gdshader, darker and calmer, curtains glowing at falls)."
+  },
+  {
+   "label": "WaterfallSpray",
+   "kind": "system",
+   "line": 57,
+   "note": "Throws embers at lava falls."
+  },
+  {
+   "label": "Ash cracks close into a dense net within 1 m of lava",
+   "kind": "decision",
+   "line": 59,
+   "note": "Dense at the rim, loose elsewhere."
+  },
+  {
+   "label": "No lava within 48 m of the spawn",
+   "kind": "rule",
+   "line": 62,
+   "note": "User 2026-09-30; frequency as built is about 55-70 lava streams within 640 m of the spawn for seeds 1-3; water streams end before the ash in a small basin."
+  },
+  {
+   "label": "Lava gameplay rules",
+   "kind": "rule",
+   "line": 65,
+   "note": "lava_at burns within 0.1 m above the lava surface, lava_cell keeps burning creatures out, lava slows like a pond, a dug or filled cell holds no lava, stream beds (water or lava) are no open ground for props and spawns."
+  },
+  {
+   "label": "Codex texts approved in German, English from the TikTok session",
+   "kind": "decision",
+   "line": 97,
+   "note": "German approved 2026-09-30; English names Frost Snipe, Ember Beetle, Pebble Newt."
+  },
+  {
+   "label": "Basalt and slag boulders and ash cliff rock come with the props queue",
+   "kind": "open_question",
+   "line": 99,
+   "note": "Ash cliffs show the mountain stone rock (no basalt rock set yet); to be asked with the props queue."
+  },
+  {
+   "label": "Merge order for fragment mobs and creature_master split",
+   "kind": "decision",
+   "line": 105,
+   "note": "User 2026-09-30: A4.7, then this branch (done), then claude/gracious-chatterjee-b048ef (creature_master split); that session must merge main in when it resumes."
+  },
+  {
+   "label": "Wire existing fragment mob and lava sounds",
+   "kind": "open_question",
+   "line": 109,
+   "note": "sfx_cr_glut_*, sfx_cr_snipe_*, sfx_cr_newt_*, sfx_cr_drop_ingredient, status-effect sounds (sfx_ply_burn_loop and others), lava and volcano sounds; via the audio phase check against Documentation/audio/sfx-backlog.md."
+  },
+  {
+   "label": "generated_world.gd is 610 lines and gets split with the A4.8 terrain session",
+   "kind": "open_question",
+   "line": 113,
+   "note": "Over the ~600-line rule (600 on main before)."
+  },
+  {
+   "label": "Lava performance goes into the final performance test",
+   "kind": "decision",
+   "line": 115,
+   "note": "Lava traces cost about 175 ms for 441 regions (headless); world start and frame time with lava go into the one final performance test before the alpha release (user 2026-09-30: no performance checks during development)."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Fragment mobs",
+   "to": "doc:Documentation/plan/creatures.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Fragment mobs",
+   "to": "doc:Documentation/domains/entities/fragment-mobs-brief.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 1
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "class:Glutkaefer",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 21
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "class:Eisschnepfe",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 21
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "class:Kieselmolch",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 21
+  },
+  {
+   "from": "StatusEffects",
+   "to": "class:StatusEffects",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "StatusEffects",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "FragmentSpawner",
+   "to": "class:FragmentSpawner",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "FragmentSpawner",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Ash fields biome",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Fragment mob runtime export v1",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 22
+  },
+  {
+   "from": "All 29 clips use the neutral pose style",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 32
+  },
+  {
+   "from": "Walk strides doubled",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "Stagger also blocks attacks",
+   "to": "StatusEffects",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 36
+  },
+  {
+   "from": "Natural plates wear the tone of their biome in all biomes",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "No generator version bump for fragment mobs",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Individual creature size scales health, damage and drops",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 39
+  },
+  {
+   "from": "Ash ground: moss greyed, evenly spread glowing cracks",
+   "to": "Ash fields biome",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Lava is a second liquid of the A4.7 water system",
+   "to": "Phase A4.7",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Lava is a second liquid of the A4.7 water system",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 25
+  },
+  {
+   "from": "TerrainStreams",
+   "to": "class:TerrainStreams",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "TerrainStreams",
+   "to": "Lava is a second liquid of the A4.7 water system",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 45
+  },
+  {
+   "from": "Lava traces stay on inner ash and end in a lava lake",
+   "to": "TerrainStreams",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "TerrainAsh",
+   "to": "class:TerrainAsh",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 51
+  },
+  {
+   "from": "TerrainAsh",
+   "to": "code:game/scripts/world/terrain_ash.gd",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 51
+  },
+  {
+   "from": "Lava beds sink 2 steps and ash ground is uneven",
+   "to": "Lava is a second liquid of the A4.7 water system",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 53
+  },
+  {
+   "from": "TerrainContourStream",
+   "to": "class:TerrainContourStream",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "TerrainContourStream",
+   "to": "Lava is a second liquid of the A4.7 water system",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "WaterfallSpray",
+   "to": "class:WaterfallSpray",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "WaterfallSpray",
+   "to": "Lava is a second liquid of the A4.7 water system",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Ash cracks close into a dense net within 1 m of lava",
+   "to": "Ash fields biome",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "No lava within 48 m of the spawn",
+   "to": "Lava is a second liquid of the A4.7 water system",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 62
+  },
+  {
+   "from": "Lava gameplay rules",
+   "to": "Lava is a second liquid of the A4.7 water system",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "Lava gameplay rules",
+   "to": "StatusEffects",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 19
+  },
+  {
+   "from": "Codex texts approved in German, English from the TikTok session",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 97
+  },
+  {
+   "from": "Basalt and slag boulders and ash cliff rock come with the props queue",
+   "to": "Ash fields biome",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "Merge order for fragment mobs and creature_master split",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 105
+  },
+  {
+   "from": "Wire existing fragment mob and lava sounds",
+   "to": "doc:Documentation/audio/sfx-backlog.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 110
+  },
+  {
+   "from": "generated_world.gd is 610 lines and gets split with the A4.8 terrain session",
+   "to": "class:GeneratedWorld",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 113
+  },
+  {
+   "from": "generated_world.gd is 610 lines and gets split with the A4.8 terrain session",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 114
+  },
+  {
+   "from": "Lava performance goes into the final performance test",
+   "to": "Lava is a second liquid of the A4.7 water system",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 115
+  }
+ ]
+}

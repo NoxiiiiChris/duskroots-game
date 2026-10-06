@@ -1,0 +1,405 @@
+{
+ "source": "Documentation/domains/entities/fragment-mobs-brief.md",
+ "sha256": "a00909e6ec4e08958abe1b7a083c948d4bb1162fcc5567de7b01de1d75420b6b",
+ "summary": "Brief and decisions for the three fragment mobs (Glutkäfer, Eisschnepfe, Kiesel-Molch): technique, behaviour, values, spawns, drops, ash fields, lava and status effects.",
+ "nodes": [
+  {
+   "label": "Fragment mobs",
+   "kind": "system",
+   "line": 1,
+   "note": "The splinters: Glutkäfer, Eisschnepfe and Kiesel-Molch, small creatures carrying a share of an Ancient's force; briefing 2026-09-29."
+  },
+  {
+   "label": "Glutkäfer",
+   "kind": "entity",
+   "line": 27,
+   "note": "Ash runner, flame fragment of Pyrathos; hostile, aggressive, territorial; lives in ash fields; immune to flame, +25 % damage from water and frost."
+  },
+  {
+   "label": "Eisschnepfe",
+   "kind": "entity",
+   "line": 28,
+   "note": "Frost-crystal flier, frost fragment of Iskariel; hostile lurking dive-ambush hunter on permafrost ridges; needs a flight layer."
+  },
+  {
+   "label": "Kiesel-Molch",
+   "kind": "entity",
+   "line": 29,
+   "note": "Granite runner, earth fragment of Gaiathyr; neutral, defends itself by curling up (Kiesel-Panzer) and ramming."
+  },
+  {
+   "label": "Pyrathos",
+   "kind": "entity",
+   "line": 27,
+   "note": "Flame Ancient whose force the Glutkäfer carries."
+  },
+  {
+   "label": "Iskariel",
+   "kind": "entity",
+   "line": 28,
+   "note": "Frost Ancient whose force the Eisschnepfe carries."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 29,
+   "note": "Earth Ancient whose force the Kiesel-Molch carries."
+  },
+  {
+   "label": "Fragment creatures are never bosses",
+   "kind": "rule",
+   "line": 7,
+   "note": "Fragment creatures carry a tiny share of an Ancient's force and are never bosses (canon in ancients.md section 3)."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 15,
+   "note": "The only character and asset production path; Meshy GLBs are source models rigged and animated in Blender."
+  },
+  {
+   "label": "Fragment mobs are built in the Blender pixel pipeline in eight directions",
+   "kind": "decision",
+   "line": 15,
+   "note": "User decision 2026-09-29: C+ sprites in eight directions (OctantFacing) like Slime, Moosling, Fadenfuchs; not 3D mobs in Godot."
+  },
+  {
+   "label": "Fragment mobs are built now as an own package",
+   "kind": "decision",
+   "line": 16,
+   "note": "User 2026-09-29: own branch, independent of A5; fragments come into the Alpha (supersedes 'after the Playtest' of alpha-plan 14.4.5 for these three)."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 16,
+   "note": "Roadmap phase the fragment package is independent of."
+  },
+  {
+   "label": "Eisschnepfe look follows the reference",
+   "kind": "decision",
+   "line": 17,
+   "note": "User 2026-09-29: raptor-like bird with crystal wings and short legs, not the briefing's long-legged wader."
+  },
+  {
+   "label": "Fragment drops: matter plus a rare element ingredient",
+   "kind": "decision",
+   "line": 18,
+   "note": "User 2026-09-29: material into the matter memory plus a rare ingredient for fusion and resonance; no items (no-inventory rule)."
+  },
+  {
+   "label": "Ash fields",
+   "kind": "entity",
+   "line": 19,
+   "note": "New small volcanic zones in the stone mountains (dark ground, slag, glowing cracks) as a generator extension; Glutkäfer habitat. Style reference fantasy_biomes_24_tiles.jpg."
+  },
+  {
+   "label": "Fragment mob status effects and buff/debuff system",
+   "kind": "decision",
+   "line": 20,
+   "note": "User 2026-09-29: all effects as briefed (damage, burn, slow, stagger, knockback) change the player's movement; a general buff/debuff system is built with them, avatars reuse it later."
+  },
+  {
+   "label": "Fragment mob AI is a state machine until brain B at A7",
+   "kind": "decision",
+   "line": 21,
+   "note": "State machine now on the existing creature basis (Entity, FSM component); move to brain B of the neuro-AI research comes with A7."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 21,
+   "note": "Roadmap phase for neuro-AI brain B and creature re-renders."
+  },
+  {
+   "label": "Fragment mob sizes are medium",
+   "kind": "decision",
+   "line": 110,
+   "note": "Glutkäfer 0.5 m high / 0.9 m long; Eisschnepfe 0.6 m perched / 1.4 m wingspan; Kiesel-Molch 0.45 m high / 1.3 m long; checked on the prop stage."
+  },
+  {
+   "label": "Fragment mob values are 'Härter'",
+   "kind": "decision",
+   "line": 112,
+   "note": "Health and damage +30 % over the balanced proposal, chase speeds near the player's run (Glutkäfer 104, Eisschnepfe 72, Kiesel-Molch 156 health); walk speeds later superseded."
+  },
+  {
+   "label": "Fragment mob spawn rules",
+   "kind": "decision",
+   "line": 113,
+   "note": "Glutkäfer only in ash fields (60 % of ash chunks, groups of 2-3); Eisschnepfe on snow ridges (10 %); Kiesel-Molch in the stone biome (15 %); respawn like the slime."
+  },
+  {
+   "label": "Basalt",
+   "kind": "asset",
+   "line": 115,
+   "note": "New buildable material (dark grey columnar look, pixel icon, C hybrid look); also the ground material of the ash fields."
+  },
+  {
+   "label": "Element ingredients Glimmender Splitter, Frostdaune, Sedimentkern",
+   "kind": "entity",
+   "line": 116,
+   "note": "Stored in the matter memory with one discoverable recipe each (2 to 1 rule, +XP): Splitter+Basalt=Obsidian, Frostdaune+Water=Crystal stone, Sedimentkern+Sand=Sandstone; 4 results per ingredient."
+  },
+  {
+   "label": "Ash field look mixes obsidian ash with ember cracks",
+   "kind": "decision",
+   "line": 121,
+   "note": "User chose a mix of mockup A and B: dark obsidian-ash ground, more glowing cracks and sparks near lava lakes."
+  },
+  {
+   "label": "Lava lakes hurt players and mobs unless resistant",
+   "kind": "rule",
+   "line": 122,
+   "note": "25 damage/s plus lingering burn inside a lake; flame-element player takes 50 % less; a fire-ward buff protects fully; Glutkäfer immune. Walking in is allowed but costly."
+  },
+  {
+   "label": "Effect HUD uses icons below the bars plus figure feedback",
+   "kind": "decision",
+   "line": 118,
+   "note": "Pixel icons with a stepped duration ring in HUD artefact style plus feedback on the player figure; no screen filter (post-processing rule)."
+  },
+  {
+   "label": "Dämmerkodex",
+   "kind": "entity",
+   "line": 119,
+   "note": "Animated codex/bestiary book; the teaser entry eisklang becomes the Eisschnepfe's entry, texts in German and English."
+  },
+  {
+   "label": "Status effects live on the host and are saved",
+   "kind": "decision",
+   "line": 120,
+   "note": "Effects live in the world authority next to the vitals, serialisable and in snapshots; client shows a slow at once and the host corrects it; running effects are saved (save-schema change)."
+  },
+  {
+   "label": "Neutral pose style for all 29 fragment clips",
+   "kind": "decision",
+   "line": 130,
+   "note": "User 2026-09-29: neutral level chosen for all 29 clips after a side-by-side preview of three levels."
+  },
+  {
+   "label": "Stagger blocks moving, jumping and attacking",
+   "kind": "rule",
+   "line": 133,
+   "note": "Stagger blocks fist and rift-tool slash as well as movement and jumping."
+  },
+  {
+   "label": "Fragment mob walk speeds after stride doubling",
+   "kind": "decision",
+   "line": 132,
+   "note": "Strides doubled; walks play at most 12 fps; Glutkäfer patrol 0.3 and chase 0.43 m/s; Kiesel-Molch walk 0.5 and ram 2 m/s; supersedes the earlier values row."
+  },
+  {
+   "label": "Hostile fragments keep out of plots and 4 m around lights",
+   "kind": "rule",
+   "line": 136,
+   "note": "The A4.5 slime rule applies; a flier aloft is out of reach of fists and the rift tool; drops are seeded per individual."
+  },
+  {
+   "label": "Individual creature size from entity id",
+   "kind": "decision",
+   "line": 140,
+   "note": "Every creature has its own size 0.85-1.2 (old animal up to 1.3) fixed by its entity id; scales sprite, body, reach, damage, health (size^1.5) and drops; speeds stay."
+  },
+  {
+   "label": "Lava is a real terrain liquid on the A4.7 water system",
+   "kind": "decision",
+   "line": 139,
+   "note": "User 2026-09-29/30, approved 2026-09-30: lava lakes in sunk basins, streams falling down terrace walls, falls, plunge pools; no lava within 48 m of spawn; lava hurts at the surface only."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 139,
+   "note": "Terrain v6 branch whose water system lava is built on."
+  },
+  {
+   "label": "No generator version bump for ash fields",
+   "kind": "decision",
+   "line": 135,
+   "note": "Old worlds get ash fields without a generator version bump (they are deleted later anyway)."
+  },
+  {
+   "label": "Basalt and slag boulders come with the props queue",
+   "kind": "open_question",
+   "line": 138,
+   "note": "Basalt and slag boulders are not built yet; they follow with the props queue."
+  },
+  {
+   "label": "Re-render creatures at player texel density in A7",
+   "kind": "decision",
+   "line": 123,
+   "note": "Fragments are rendered at the current creature density (like fox and moosling); A7 re-renders all creatures at the player's density (size rule 2026-09-29)."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Glutkäfer",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "Pyrathos",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "Iskariel",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 28
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "Gaiathyr",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 29
+  },
+  {
+   "from": "Fragment creatures are never bosses",
+   "to": "doc:Documentation/domains/narrative-and-cultures/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Fragment mobs are built in the Blender pixel pipeline in eight directions",
+   "to": "Blender pixel pipeline",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Fragment mobs are built in the Blender pixel pipeline in eight directions",
+   "to": "class:OctantFacing",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 15
+  },
+  {
+   "from": "Fragment mobs are built now as an own package",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Fragment mob AI is a state machine until brain B at A7",
+   "to": "Phase A7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 21
+  },
+  {
+   "from": "Re-render creatures at player texel density in A7",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 123
+  },
+  {
+   "from": "Fragment mob status effects and buff/debuff system",
+   "to": "Fragment mobs",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Stagger blocks moving, jumping and attacking",
+   "to": "Fragment mob status effects and buff/debuff system",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 133
+  },
+  {
+   "from": "Status effects live on the host and are saved",
+   "to": "Fragment mob status effects and buff/debuff system",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 120
+  },
+  {
+   "from": "Individual creature size from entity id",
+   "to": "class:FragmentMob",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 140
+  },
+  {
+   "from": "Lava is a real terrain liquid on the A4.7 water system",
+   "to": "Phase A4.7",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 139
+  },
+  {
+   "from": "Lava lakes hurt players and mobs unless resistant",
+   "to": "Ash fields",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 122
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "Ash fields",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 19
+  },
+  {
+   "from": "Ash field look mixes obsidian ash with ember cracks",
+   "to": "Ash fields",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 121
+  },
+  {
+   "from": "Basalt",
+   "to": "Ash fields",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 115
+  },
+  {
+   "from": "Dämmerkodex",
+   "to": "Eisschnepfe",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 119
+  },
+  {
+   "from": "Element ingredients Glimmender Splitter, Frostdaune, Sedimentkern",
+   "to": "Fragment drops: matter plus a rare element ingredient",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 116
+  },
+  {
+   "from": "Fragment drops: matter plus a rare element ingredient",
+   "to": "class:MatterMemory",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 18
+  }
+ ]
+}

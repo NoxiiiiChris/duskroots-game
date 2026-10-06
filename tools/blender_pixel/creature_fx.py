@@ -1,6 +1,6 @@
 """Environment attacks with self-modelled effects for Blender-pipeline creatures (runs inside Blender), keyed
 stepped and rendered as their own layer. User decisions 2026-09-30: combat effects are modelled in Blender
-from triangles (fx_meshes.py; 5-10k triangles per effect group, character.json "fx_triangles"), rigged where
+from triangles (fx_meshes.py; no polygon limit since 2026-10-02, built efficiently), rigged where
 the motion needs it, animated with the clip and exported as a separate FX sprite layer (own canvas, glow and
 element tint in the game). Mandatory for every Ancient; for the player, mobs and animals the workflow asks.
 
@@ -174,9 +174,13 @@ def fx_objects(char: dict) -> dict[str, bpy.types.Object]:
 
 
 def check_budget(char: dict, groups: dict[str, list[FxModel]]) -> dict[str, int]:
-    """Triangles per effect group against character.json "fx_triangles" "per_group" [min, max]."""
-    lo, hi = char["fx_triangles"]["per_group"]
+    """Triangles per effect group. Effects have no polygon limit (user 2026-10-02: none, but work efficiently);
+    a character that keeps a budget in character.json "fx_triangles" "per_group" [min, max] (Sylvaroth's
+    approved 5-10k) is still checked against it."""
     counts = {g: sum(m.geo.triangles for m in models) for g, models in groups.items()}
+    if "fx_triangles" not in char:
+        return counts
+    lo, hi = char["fx_triangles"]["per_group"]
     missed = {g: n for g, n in counts.items() if not lo <= n <= hi}
     if missed:
         raise ValueError(f"FX triangle budget {lo}-{hi} per effect group missed: {missed}")

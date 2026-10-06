@@ -14,7 +14,10 @@ G/B = the view depth). Per logical pixel (a supersample block with at least half
 - albedo: the toon colour divided by its light step (character.json "light" steps);
 - material: on the body the nearest character.json "cplus" material (`derive`); on an effect the nearest of its
   own fx_bands colours and the terrain texels of the set: an own part leans like a C+ material, a part torn
-  from the ground keeps the exact texel colour;
+  from the ground keeps the exact texel colour; dust clouds (character.json fx_ground "dust": rendered in the
+  marker colour of fx_bands "band") take the set's dust tone, the mean colour of its top texture (of its side
+  texture for the sets listed in "from_side": the soil under a plant cover) brightened by "lighten" with most of
+  its colour kept (earth-brown dust on grass, white on snow, sand on desert);
 - tone: light / flat-ground light, cut at "cuts" (ground parts at "ground_cuts", so flat ground stays the
   base tone) into deep, shadow, base and light; on the body a texture high-pass moves it one step; lone tone
   steps fold into their neighbours;
@@ -22,6 +25,8 @@ G/B = the view depth). Per logical pixel (a supersample block with at least half
 - within foot_px of the ground one tone darker (not ground parts); where a layer meets the ground (ground_px,
   ground parts up to ground_part_px: the cracked ring and a mound's foot are the ground itself) it gets no
   outline, so it stands in the ground;
+- dust is soft: no deep tone, no inner lines, no darker foot and no outline of its own, so a cloud never reads as
+  a rock;
 - the navy outline; an effect layer draws it over the body only where the effect is in front, and takes the
   body's contour where the body is in front of it.
 
@@ -32,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import colorsys
 import json
 import math
 import sys
@@ -49,6 +55,9 @@ import terrain_sets  # noqa: E402
 from creature_reference import palette_from_pixels  # noqa: E402
 
 DEEP, BASE_TONE, LIGHT = 1, 3, 4   # ramp indices: line, deep shadow, shadow, base, light
+SOFT_LOWEST = BASE_TONE - 1        # the darkest tone of dust: its shadow
+DUST_SATURATION_LOSS = 0.5         # brightening dust by `lighten` 1 would drop its saturation by this share
+FX_OWN, FX_GROUND, FX_DUST = "own", "ground", "dust"   # what an effect pixel is made of
 DEPTH_EDGE = (0, 255)    # high depth bytes at the ends of the data pass range: the depth is clipped there
 REST_CLIP = "stance"     # derive reads the rest pose
 
@@ -152,6 +161,7 @@ class Look:
         # effect colours: (colour, torn from the ground); an own band wins a tie with a terrain texel
         self.fx_colours = [(c, False) for c in bands] + [(c, True) for c in (
             _terrain_colours(ground_set) if ground_set else []) if c not in bands]
+        self.dust = _dust_look(char, ground_set)
         self.outline = tuple(cp.OUTLINE[:3])
         self._ramps: dict = {}
         self._body: dict = {}
@@ -168,11 +178,15 @@ class Look:
             self._body[albedo] = min(self.materials, key=lambda m: _dist(m[0], key))[1]
         return self._body[albedo]
 
-    def fx_base(self, albedo: tuple) -> tuple[tuple, bool]:
-        """(ramp base, torn from the ground) of an effect pixel: the nearest own band or terrain texel."""
+    def fx_base(self, albedo: tuple) -> tuple[tuple, str]:
+        """(ramp base, FX_OWN / FX_GROUND / FX_DUST) of an effect pixel: the nearest own band or terrain texel
+        (a terrain texel: torn from the ground; the dust band: a dust cloud)."""
         if albedo not in self._fx:
             colour, torn = min(self.fx_colours, key=lambda c: _dist(c[0], albedo))
-            self._fx[albedo] = (colour, True) if torn else (cp.material_base(colour), False)
+            if self.dust and not torn and colour == self.dust[0]:
+                self._fx[albedo] = (self.dust[1], FX_DUST)
+            else:
+                self._fx[albedo] = (colour, FX_GROUND) if torn else (cp.material_base(colour), FX_OWN)
         return self._fx[albedo]
 
     def stylise(self, px: dict, size: tuple[int, int], m_px: float, effect: bool, body: dict | None = None
@@ -180,19 +194,23 @@ class Look:
         """One layer frame in look C+ (see the module notes); body = the body's pixels in this layer's
         coordinates (an effect layer: outline and contour against the body)."""
         cfg = self.cfg
-        base, ground, tone = {}, set(), {}
+        base, ground, soft, tone = {}, set(), set(), {}
         for p, info in px.items():
             if info["glow"]:
                 continue
             if effect:
-                base[p], torn = self.fx_base(info["albedo"])
-                if torn:
+                base[p], kind = self.fx_base(info["albedo"])
+                if kind == FX_GROUND:
                     ground.add(p)
+                elif kind == FX_DUST:
+                    soft.add(p)
             else:
                 base[p] = self.body_base(info["albedo"])
             cuts = cfg["ground_cuts"] if p in ground else cfg["cuts"]
             tone[p] = BASE_TONE + (-2 if info["light"] < cuts[0] else -1 if info["light"] < cuts[1]
                                    else 0 if info["light"] < cuts[2] else 1)
+            if p in soft:
+                tone[p] = max(SOFT_LOWEST, tone[p])
         if not effect:
             lum = {p: cp.luma(px[p]["albedo"]) for p in tone}
             for (x, y), t in tone.items():
@@ -204,19 +222,20 @@ class Look:
         folded = cp.fold_lone_steps(tone, base)
         foot = cfg["foot_px"] * m_px
         for p, t in folded.items():
-            if p not in ground and px[p]["height"] < foot:
+            if p not in ground and p not in soft and px[p]["height"] < foot:
                 folded[p] = max(DEEP, t - 1)
         depth = {p: info["depth"] for p, info in px.items()}
         lines = cp.inner_lines(depth, cfg["line_jump_px"] * m_px, cfg["deep_jump_px"] * m_px)
-        folded.update((p, t) for p, t in lines.items() if p in folded)
+        folded.update((p, t) for p, t in lines.items() if p in folded and p not in soft)
         art = Image.new("RGBA", size, (0, 0, 0, 0))
         out = art.load()
         for p, info in px.items():
             out[p] = (self.band if info["glow"] else self.ramp(base[p])[folded[p]]) + (255,)
-        self._outline(out, px, size, m_px, ground, body)
+        self._outline(out, px, size, m_px, ground, soft, body)
         return art
 
-    def _outline(self, out, px: dict, size: tuple[int, int], m_px: float, ground: set, body: dict | None) -> None:
+    def _outline(self, out, px: dict, size: tuple[int, int], m_px: float, ground: set, soft: set,
+                 body: dict | None) -> None:
         w, h = size
         line = self.cfg["line_jump_px"] * m_px
         contact = {p for p, info in px.items()
@@ -229,6 +248,8 @@ class Look:
         for q, touching in ring.items():
             if all(p in contact for p in touching):
                 continue  # where the layer meets the ground it stands in it
+            if all(p in soft for p in touching):
+                continue  # dust has no contour
             if body and q in body and min(px[p]["depth"] for p in touching) > body[q]["depth"] - line:
                 continue  # the body is in front here: the effect hides behind it without a contour
             out[q] = self.outline + (255,)
@@ -244,10 +265,34 @@ def _dist(a, b) -> int:
     return sum((i - j) ** 2 for i, j in zip(a, b))
 
 
+def _texels(path: Path) -> list[tuple]:
+    """The opaque texels' colours of a terrain texture."""
+    return [p[:3] for p in Image.open(path).convert("RGBA").get_flattened_data() if p[3]]
+
+
+def _dust_look(char: dict, ground_set: str | None) -> tuple[tuple, tuple] | None:
+    """(marker band colour, ramp base of the ground set's dust) when the character has dust clouds."""
+    dust = char.get("fx_ground", {}).get("dust")
+    if not dust or not ground_set:
+        return None
+    tone = _dust_colour(ground_set, ground_set in dust.get("from_side", []), dust["lighten"])
+    return tuple(char["fx_bands"][dust["band"]]), cp.material_base(tone)
+
+
+def _dust_colour(ground_set: str, side: bool, lighten: float) -> tuple:
+    """The dust of a ground: the mean colour of its top texture (side: of its side texture), brightened by
+    `lighten` (its value that share of the way to full) with most of its colour kept."""
+    top, side_texture = terrain_sets.textures(ground_set)
+    texels = _texels(side_texture if side else top)
+    h, s, v = colorsys.rgb_to_hsv(*(sum(t[i] for t in texels) / len(texels) / 255.0 for i in range(3)))
+    dust = colorsys.hsv_to_rgb(h, s * (1.0 - DUST_SATURATION_LOSS * lighten), v + (1.0 - v) * lighten)
+    return tuple(round(c * 255.0) for c in dust)
+
+
 def _terrain_colours(ground_set: str) -> list[tuple]:
     colours = set()
     for path in terrain_sets.textures(ground_set):
-        colours |= {p[:3] for p in Image.open(path).convert("RGBA").get_flattened_data() if p[3]}
+        colours |= set(_texels(path))
     return sorted(colours)
 
 

@@ -53,13 +53,15 @@ def flags_for(path: Path) -> tuple[list[str], float]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--only", help="comma-separated ids or id prefixes")
+    parser.add_argument("--out", type=Path, default=OUT_DIR, help="take folder (default audio_review/sfx_v1)")
     args = parser.parse_args()
+    out_dir = args.out.resolve()
     wanted = [w.strip() for w in (args.only or "").split(",") if w.strip()]
 
-    manifest = json.loads((OUT_DIR / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
     groups: dict[str, list[tuple[str, dict]]] = {}
     for key, entry in sorted(manifest.items()):
-        if not (OUT_DIR / key).exists():
+        if not (out_dir / key).exists():
             continue
         if wanted and not any(entry["id"].startswith(w) for w in wanted):
             continue
@@ -72,7 +74,7 @@ def main() -> None:
         loop = takes[-1][1]["loop"]
         rows = []
         for key, _ in takes:
-            flags, peak = flags_for(OUT_DIR / key)
+            flags, peak = flags_for(out_dir / key)
             if flags:
                 flagged += 1
                 print(f"{key}: {', '.join(flags)} (peak {peak} dB)")
@@ -85,7 +87,7 @@ def main() -> None:
              "section{border-bottom:1px solid #333;padding:8px 0}h3{margin:4px 0;font-size:14px;color:#d9b36c}"
              "p{color:#a99f8f;margin:2px 0 6px}audio{height:28px;vertical-align:middle;margin-right:8px}"
              "small{color:#8a8278}.w{color:#e06c5a}")
-    page = OUT_DIR / "index.html"
+    page = out_dir / "index.html"
     page.write_text(f'<!doctype html><meta charset="utf-8"><title>Duskroots SFX</title><style>{style}</style>'
                     f'<h1>Duskroots SFX</h1>{"".join(sections)}', encoding="utf-8")
     print(f"{len(groups)} events, {sum(len(t) for t in groups.values())} takes, {flagged} flagged -> {page}")

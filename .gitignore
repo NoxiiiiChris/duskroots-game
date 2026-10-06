@@ -14,3 +14,6 @@ __pycache__/
 
 # Generated SFX takes awaiting review (tools/audio/elevenlabs_sfx.py)
 audio_review/
+
+# Code graph (generated per checkout by tools/code_graph/build.py, tools/code_graph/README.md)
+graphify-out/

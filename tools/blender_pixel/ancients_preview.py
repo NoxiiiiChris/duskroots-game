@@ -1,6 +1,6 @@
 """Review page for the eight Ancients' Blender masters (plain Python; renders through Blender on demand).
 
-    python3 tools/blender_pixel/ancients_preview.py [--render | --post] [--only sylvaroth,...]
+    python3 tools/blender_pixel/ancients_preview.py [--render | --post] [--only sylvaroth,...] [--jobs N]
     -> build/sprites/ancients_preview.html (open directly or serve build/sprites/ over http)
 
 The canon (name, force, title, principle) comes from game/scripts/entities/ancient_registry.gd, the force
@@ -9,7 +9,8 @@ character.json exists: the page then shows its clips (every direction, stepped a
 pose semantics), the rest pose, the rig (bones, clay stress sheet) and its decisions. The frames are the pixel
 sprites of creature_layers.py: the body in every character.json style variant (the user picks one), the FX
 layer in look C+; --render renders every clip, the rest pose and the clay sheet again and posts them, --post
-only posts the existing renders again, otherwise only what is missing is rendered and posted. Unbuilt Ancients
+posts every clip's renders again (after a change of the look), otherwise only what is missing is rendered and
+only the clips whose pixel frames are older than their renders are posted. Unbuilt Ancients
 show their source reference image, if any. Every layer (a body look, the FX layer, each ground variant) is
 cropped to the union of its visible pixels and stored as one strip per direction (columns = poses, logical
 pixels); the page loads only the strips it shows and draws them unsmoothed at whole-number zoom.
@@ -21,6 +22,7 @@ import json
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
@@ -61,19 +63,19 @@ def _clips(char: dict) -> list[str]:
     return [*rest, *(a for a in char["animations"] if a != RIG_GATE)]
 
 
-def render(ancient: str, char: dict, force: bool) -> bool:
-    """Raw frames (and FX layers) of every clip and the clay rig-stress sheet (only missing ones unless force);
-    True when anything was rendered."""
+def render(ancient: str, char: dict, force: bool, jobs: int = 1) -> None:
+    """Raw frames (and FX layers) of every clip and the clay rig-stress sheet (only missing ones unless force),
+    `jobs` Blender renders at a time."""
     raw = SPRITES / ancient / "renders" / "raw"
-    rendered = False
+    todo = []                                   # (clip, ground set or None)
     for anim in _clips(char):
         if force or not (raw / anim / "manifest.json").exists():
-            render_raw(ancient, anim, raw)
-            rendered = True
+            todo.append((anim, None))
         for ground in _ground_variants(char, anim):
             if force or not (raw / f"{anim}{GROUND_INFIX}{ground}" / "manifest.json").exists():
-                render_raw(ancient, anim, raw, fx_ground=ground)
-                rendered = True
+                todo.append((anim, ground))
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:   # each render is its own Blender process
+        list(pool.map(lambda job: render_raw(ancient, job[0], raw, fx_ground=job[1]), todo))
     clay = SPRITES / ancient / f"clay_{RIG_GATE}.png"
     if RIG_GATE in char["animations"] and (force or not clay.exists()):
         if "clay_framing" not in char:  # clay_poses.py's defaults frame a small creature, not a colossus
@@ -85,7 +87,20 @@ def render(ancient: str, char: dict, force: bool) -> bool:
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0 or "CLAY_POSES" not in proc.stdout:
             raise RuntimeError(f"clay sheet failed for {ancient}:\n{(proc.stdout + proc.stderr)[-3000:]}")
-    return rendered
+
+
+def stale(ancient: str, char: dict) -> list[str]:
+    """The clips whose pixel frames are missing or older than one of their renders (the clip's own or a ground
+    variant's), so a failed or interrupted run is caught up by the next one."""
+    raw = SPRITES / ancient / "renders" / "raw"
+    pixel = SPRITES / ancient / "pixel" / next(iter(creature_layers.looks(char)))
+    out = []
+    for anim in _clips(char):
+        renders = [raw / anim / "manifest.json", *raw.glob(f"{anim}{GROUND_INFIX}*/manifest.json")]
+        made = [m.stat().st_mtime for m in renders if m.exists()]
+        if made and (not (pixel / anim).exists() or (pixel / anim).stat().st_mtime < max(made)):
+            out.append(anim)
+    return out
 
 
 def _ground_variants(char: dict, anim: str) -> list[str]:
@@ -198,7 +213,7 @@ def reference(ancient: str) -> str:
     return _rel(out)
 
 
-def build_page(render_all: bool = False, only: set[str] | None = None, post: bool = False) -> Path:
+def build_page(render_all: bool = False, only: set[str] | None = None, post: bool = False, jobs: int = 1) -> Path:
     tints = parse_element_tints((GAME / "scripts" / "entities" / "entity.gd").read_text())
     ancients = []
     for aid, canon in registry().items():
@@ -207,10 +222,11 @@ def build_page(render_all: bool = False, only: set[str] | None = None, post: boo
         if char_file.exists():
             char = json.loads(char_file.read_text())
             if only is None or aid in only:
-                rendered = render(aid, char, render_all)
-                if rendered or post or not (SPRITES / aid / "pixel").exists():
+                render(aid, char, render_all, jobs)
+                todo = _clips(char) if post else stale(aid, char)   # a clip's pixels depend only on its renders
+                if todo:
                     profile = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
-                    post_character(aid, char, profile, _clips(char))
+                    post_character(aid, char, profile, todo)
             entry["master"] = built(aid, char)
         else:
             entry["reference"] = reference(aid)
@@ -381,10 +397,12 @@ tabs();clipOptions();lookOptions();groundDefault();build();requestAnimationFrame
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--render", action="store_true", help="render every built Ancient's frames and clay sheet again")
-    ap.add_argument("--post", action="store_true", help="post the existing renders into pixel frames again")
+    ap.add_argument("--post", action="store_true",
+                    help="post every clip's renders again (without it only the clips with stale pixel frames)")
     ap.add_argument("--only", help="comma-separated Ancient ids to (re)render; the page always lists all eight")
+    ap.add_argument("--jobs", type=int, default=1, help="Blender renders at a time (each clip is its own process)")
     a = ap.parse_args()
-    print(build_page(a.render, set(a.only.split(",")) if a.only else None, a.post))
+    print(build_page(a.render, set(a.only.split(",")) if a.only else None, a.post, a.jobs))
 
 
 if __name__ == "__main__":

@@ -35,6 +35,8 @@ var core_panel: CorePanel
 var chest_panel: ChestPanel
 ## Pixel particle engine of the open world (A3 feedback) and footstep puffs.
 var particles: PixelParticles
+## The view shakes under heavy footfalls and impacts (Footfalls).
+var tremor: CameraTremor
 var menu: Control
 var menu_scrim: ColorRect
 var menu_items: Control
@@ -77,6 +79,9 @@ var developer_spawn_biome := ""
 ## Test stage of the unsaved developer world (AncientStage, promo/dev only):
 ## `--stage=ancient` at launch, or a script sets it before open_world(null).
 var developer_stage := ""
+## The Ancient that stage is laid out for (`--ancient=<id>`, or a script sets
+## it before open_world(null); empty: AncientStage's default).
+var developer_ancient := ""
 var ancient_stage: AncientStage
 var world_menu: WorldMenu
 var backdrop: SpaceBackdrop
@@ -163,6 +168,9 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	music = MusicDirector.new()
 	add_child(music)
+	tremor = CameraTremor.new()
+	tremor.configure(camera,func() -> Vector3: return focus)
+	add_child(tremor)
 	audio = AudioDirector.new()
 	add_child(audio)
 	ambience = AmbienceDirector.new()
@@ -173,8 +181,12 @@ func _ready() -> void:
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
 		if argument.begins_with("--stage="): developer_stage = argument.trim_prefix("--stage=")
+		if argument.begins_with("--ancient="): developer_ancient = argument.trim_prefix("--ancient=")
 	show_menu()
 	music.play_title()
+	# The player's frames load while the title shows (about a second, once
+	# for every world opened later), not inside a world's start.
+	get_tree().process_frame.connect(Player.shared_sprite_frames,CONNECT_ONE_SHOT)
 	if "--play" in OS.get_cmdline_user_args():
 		begin()
 	if "--capture" in OS.get_cmdline_user_args():
@@ -298,30 +310,34 @@ func _configure_edit_authority() -> void:
 	if authority==null: return
 	authority.actor_position = func(actor: String) -> Variant:
 		return player.global_position if actor=="local" and player!=null and is_instance_valid(player) else null
-	authority.occupants = func() -> Array:
-		var result := []
-		if player!=null and is_instance_valid(player): result.append({"position":player.global_position,"radius":0.35})
-		if mobs!=null and is_instance_valid(mobs):
-			for body: Node in mobs.find_children("*","CharacterBody3D",true,false):
-				# A flier aloft does not stand on the ground below it.
-				if body.has_method("blocks_edits") and not body.blocks_edits(): continue
-				result.append({"position":(body as Node3D).global_position,"radius":0.35})
-		return result
+	authority.occupants = func() -> Array: return ActorContact.occupants(get_tree(),player)
 	# The rift tool (A2) replaces the punch and the A1 developer brush.
 	tool = RiftTool.new()
 	tool.name = "RiftTool"
 	world_root.add_child(tool)
 	particles = PixelParticles.new()
 	world_root.add_child(particles)
-	world_root.add_child(FootstepDust.create(self,particles))
+	var footfalls := Footfalls.new()
+	footfalls.configure(self,particles)
+	world_root.add_child(footfalls)
+	# Every ability's blow is resolved here (damage, knockback, dents) and shown by the footfalls.
+	var impacts := WorldImpacts.new()
+	impacts.configure(world_root,player,session.world)
+	world_root.add_child(impacts)
+	footfalls.watch(impacts)
+	world_root.add_child(FootstepDust.create(self,footfalls))
 	world_root.add_child(PlayerBodyFx.create(self,particles))
 	if world_root is GeneratedWorld:
 		var world_sounds := WorldSounds.new()
 		world_sounds.configure(self,world_root)
 		world_root.add_child(world_sounds)
 		var liquid_sounds := LiquidSounds.new()
-		liquid_sounds.configure(self,world_root)
+		liquid_sounds.configure(self)
+		liquid_sounds.world = world_root
 		world_root.add_child(liquid_sounds)
+		var ruin_sounds := RuinSounds.new()
+		ruin_sounds.configure(self)
+		world_root.add_child(ruin_sounds)
 	tool.configure(self)
 	tool_hud.configure(tool)
 	base = BaseController.new()

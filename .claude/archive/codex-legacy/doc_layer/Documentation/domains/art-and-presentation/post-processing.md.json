@@ -1,0 +1,172 @@
+{
+ "source": "Documentation/domains/art-and-presentation/post-processing.md",
+ "sha256": "65353748316defefe94d2ba5f136c03dfdd517cfbae522851d4df3b1f068f75a",
+ "summary": "State and rebuild requirements for post-processing: the Duskroot full-frame filter was removed (2026-09-26) and nothing may reintroduce a screen overlay until proper post-processing is built.",
+ "nodes": [
+  {
+   "label": "No screen filter until rebuilt as post-processing",
+   "kind": "decision",
+   "line": 3,
+   "note": "User decision 2026-09-26: the game has no full-frame post-processing; the filter was removed because one global grade darkened pipeline sprites (slimes almost black, white eyes grey) and overrode per-asset colour. No overlay stopgap."
+  },
+  {
+   "label": "Duskroot full-frame filter",
+   "kind": "system",
+   "line": 14,
+   "note": "Removed: post_process.gd CanvasLayer with FullFrameFilter ColorRect, dr_post_duskroot.gdshader and the GlobalPostProcess hook in app.gd; recoverable from git history."
+  },
+  {
+   "label": "Visual finish",
+   "kind": "phase",
+   "line": 8,
+   "note": "alpha-plan section 16: atmosphere, lighting and post-processing in three tiers, scheduled last by the user (2026-09-28)."
+  },
+  {
+   "label": "Post-processing rebuild",
+   "kind": "feature",
+   "line": 32,
+   "note": "Open work: rebuild post-processing properly under the listed requirements."
+  },
+  {
+   "label": "Post-processing must be real, not a UI overlay",
+   "kind": "rule",
+   "line": 34,
+   "note": "Use WorldEnvironment/Environment adjustments or a dedicated render path (SubViewport composition, CompositorEffect where supported), never a UI overlay."
+  },
+  {
+   "label": "HUD and text stay outside post-processing and crisp",
+   "kind": "rule",
+   "line": 38,
+   "note": "HUD and all text must stay outside the effect."
+  },
+  {
+   "label": "Pixel art stays pixel-exact under post-processing",
+   "kind": "rule",
+   "line": 39,
+   "note": "No blur or sharpening across sprite pixels and no grain on sprites unless the user asks."
+  },
+  {
+   "label": "Asset palettes survive post-processing",
+   "kind": "rule",
+   "line": 40,
+   "note": "Per-asset colour (palette ramps, energy lines, glowing eyes) must stay readable in day and night; compare captures with pipeline comparison pages before and after."
+  },
+  {
+   "label": "Night mood from lighting before any global grade",
+   "kind": "rule",
+   "line": 44,
+   "note": "Night mood comes from lighting and world shaders first; any global grade is a restrained final step and every parameter is a user decision (ask with options)."
+  },
+  {
+   "label": "Post-processing tests: layering, input pass-through, parameters",
+   "kind": "rule",
+   "line": 46,
+   "note": "Add tests for layering (HUD above), input pass-through and the chosen parameters."
+  },
+  {
+   "label": "Renderer support for CompositorEffect unchecked",
+   "kind": "open_question",
+   "line": 36,
+   "note": "The project currently runs on the Compatibility renderer, so support for the chosen post-processing path must be checked first."
+  },
+  {
+   "label": "Pipeline comparison pages",
+   "kind": "tool",
+   "line": 41,
+   "note": "tools/blender_pixel/compare.py produces the comparison pages used to check in-game captures against pipeline sprites."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Post-processing rebuild",
+   "to": "Visual finish",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Post-processing must be real, not a UI overlay",
+   "to": "Post-processing rebuild",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 34
+  },
+  {
+   "from": "HUD and text stay outside post-processing and crisp",
+   "to": "Post-processing rebuild",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Pixel art stays pixel-exact under post-processing",
+   "to": "Post-processing rebuild",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 39
+  },
+  {
+   "from": "Asset palettes survive post-processing",
+   "to": "Post-processing rebuild",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Night mood from lighting before any global grade",
+   "to": "Post-processing rebuild",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 44
+  },
+  {
+   "from": "Post-processing tests: layering, input pass-through, parameters",
+   "to": "Post-processing rebuild",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 46
+  },
+  {
+   "from": "Renderer support for CompositorEffect unchecked",
+   "to": "Post-processing rebuild",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 36
+  },
+  {
+   "from": "No screen filter until rebuilt as post-processing",
+   "to": "Duskroot full-frame filter",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Post-processing rebuild",
+   "to": "No screen filter until rebuilt as post-processing",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Asset palettes survive post-processing",
+   "to": "Pipeline comparison pages",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Pipeline comparison pages",
+   "to": "code:tools/blender_pixel/compare.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Post-processing rebuild",
+   "to": "doc:Documentation/plan/visual-finish.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 8
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "source": "Documentation/domains/art-and-presentation/README.md",
+ "sha256": "ad5a9b7ad6e7f1de81044287b44e32638432b566f254105cb3396a152e7302c1",
+ "summary": "Domain page for art and presentation: the binding sprite-driven 2.5D architecture, its purpose and boundaries; largely Sprite-Fusion/PixelLab-era wording that is not extracted.",
+ "nodes": [
+  {
+   "label": "Sprite-driven spatial 2.5D presentation is binding",
+   "kind": "decision",
+   "line": 5,
+   "note": "Global decision 2026-09-20 in architecture.md; decision only, not runtime or asset implementation."
+  },
+  {
+   "label": "True visible 3D needs a documented technical exception",
+   "kind": "rule",
+   "line": 7,
+   "note": "True visible 3D is not a default or class-wide exception; any later use needs a concrete documented technical exception. The former class-wide real-3D energy-tool/magic exception is superseded."
+  },
+  {
+   "label": "Presentation never owns domain truth or save state",
+   "kind": "rule",
+   "line": 23,
+   "note": "Presentation never owns domain truth, save state or authority."
+  },
+  {
+   "label": "Production environment objects are 2D pixel-art isometric sprites",
+   "kind": "rule",
+   "line": 33,
+   "note": "Production environment objects must be high-quality 2D pixel-art sprites in isometric 2.5D; diagnostic bakes are not production art."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Sprite-driven spatial 2.5D presentation is binding",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 5
+  },
+  {
+   "from": "True visible 3D needs a documented technical exception",
+   "to": "Sprite-driven spatial 2.5D presentation is binding",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 7
+  },
+  {
+   "from": "Production environment objects are 2D pixel-art isometric sprites",
+   "to": "Sprite-driven spatial 2.5D presentation is binding",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 33
+  },
+  {
+   "from": "Presentation never owns domain truth or save state",
+   "to": "Sprite-driven spatial 2.5D presentation is binding",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "line": 23
+  }
+ ]
+}

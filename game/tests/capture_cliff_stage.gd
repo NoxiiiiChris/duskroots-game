@@ -17,7 +17,8 @@ extends SceneTree
 ## pieces (the game's per-cell rebuild) and reports every cell whose geometry
 ## differs from a full build. `--collision` overlays the step (yellow) and
 ## railed wall (red) collision faces.
-## Usage: Godot --path game --script res://tests/capture_cliff_stage.gd -- [shot,shot,...] [--tag=<name>] [--night] [--dig] [--verify] [--collision]
+## `--ash` (2026-10-04) turns the whole stage into ash fields (the basalt rock set).
+## Usage: Godot --path game --script res://tests/capture_cliff_stage.gd -- [shot,shot,...] [--tag=<name>] [--night] [--dig] [--verify] [--collision] [--ash]
 ## Writes artifacts/cliff-stage/<tag>_<shot>.png (1280x800).
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
@@ -92,6 +93,8 @@ class StageField extends TerrainNaturalField:
 var app: Node
 var player: CharacterBody3D
 var _feet := Vector3.ZERO
+## --ash: every land feature and the ground lie in the ash fields (the basalt rock set).
+var _ash := false
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -109,6 +112,7 @@ func run() -> void:
 		elif argument=="--dig": dig = true
 		elif argument=="--verify": verify = true
 		elif argument=="--collision": collision = true
+		elif argument=="--ash": _ash = true
 		elif not argument.begins_with("--"): shots = Array(argument.split(","))
 	if not dig: shots = shots.filter(func(name: String) -> bool: return name not in DIG_SHOTS)
 	root.size = VIEWPORT
@@ -163,11 +167,11 @@ func _cells() -> Dictionary:
 	for y in range(side):
 		for x in range(side):
 			var centre := (Vector2(x,y)+Vector2(0.5,0.5))*TerrainPresenter.CELL_METRES
-			var cell := {"level":0,"kind":"ground","biome":"grass"}
+			var cell := {"level":0,"kind":"ground","biome":"ash" if _ash else "grass"}
 			for feature: Dictionary in FEATURES:
 				if centre.distance_to(feature.centre)<float(feature.radius):
 					cell.level = int(feature.level)
-					cell.biome = str(feature.biome)
+					cell.biome = "ash" if _ash and not feature.has("kind") else str(feature.biome)
 					cell.kind = str(feature.get("kind","ground"))
 			cells[Vector2i(x,y)] = cell
 	return cells

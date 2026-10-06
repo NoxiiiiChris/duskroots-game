@@ -1,12 +1,15 @@
-"""Export a checked pipeline build into the game: runtime frames, provenance, registry entry.
+"""Export a checked pipeline build into the game: runtime frames, motion data, provenance, registry entry.
 
-    python3 tools/blender_pixel/godot_export.py rifthollow --version v1 [--activate]
+    python3 tools/blender_pixel/godot_export.py rifthollow --version v2 [--activate]
 
 Reads build/sprites/<character>/exports (QA must pass for every exported
 animation), copies frames to game/assets/runtime/characters/<character>/<version>/
 animations/<state>/<direction>/frame_NN.png, writes provenance.json with sha256
 per file and registers the character in game/assets/registry/assets.json
-(--activate also makes it the active player asset). Nothing else is touched.
+(--activate also makes it the active player asset). The planned locomotion
+(characters/<character>/gaits.py, clips with "travel") brings its motion data
+as <version>/motion.json (registry "motion"): each foot and the body's way per
+pose and the gait table the game walks by, see _motion. Nothing else is touched.
 """
 from __future__ import annotations
 
@@ -18,6 +21,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import creature_export
+import gait_specs
+
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 GAME = REPO / "game"
@@ -26,17 +32,28 @@ DIR_NAMES = {"N": "north", "NE": "north-east", "E": "east", "SE": "south-east",
              "S": "south", "SW": "south-west", "W": "west", "NW": "north-west"}
 # Turn, transitions, strike combo, idle variants, gestures and sits (user
 # request 2026-09-30; styles picked per clip in the clip review page).
-CLIPS_2026_09_30 = ["turn", "run_turn", "walk_start", "walk_stop", "run_start", "run_stop", "run_to_walk",
-                    "strike_right", "strike_left", "idle_look", "idle_stretch", "idle_yawn", "idle_hand", "idle_shiver", "idle_wipe", "idle_shake",
+CLIPS_2026_09_30 = ["run_turn", "run_stop", "strike_right", "strike_left", "idle_look", "idle_stretch", "idle_yawn", "idle_hand", "idle_shiver", "idle_wipe", "idle_shake",
                     "channel", "hurt", "interact", "wave", "sit_down", "sit", "sit_up", "rest_down", "rest",
                     "sit_edge_down", "sit_edge", "sit_edge_up", "sit_chair_down", "sit_chair", "sit_chair_up"]
 # Second batch (user style picks 2026-10-01): gaits, status, death/respawn, swimming.
-CLIPS_2026_10_01_BODY = ["wade", "wade_idle", "trudge", "stagger", "knockback", "death", "respawn",
-                         "swim", "swim_idle"]
-EXPORT_ANIMATIONS = ["idle", "walk", "run", "jump", "sprint_jump", "fall",
-                     # A4.5 (user pose approval 2026-09-28, review round 5): four directions each
-                     "climb", "climb_exit", "lie_down", "sleep", "get_up", *CLIPS_2026_09_30,
-                     *CLIPS_2026_10_01_BODY]
+CLIPS_2026_10_01_BODY = ["wade_idle", "stagger", "knockback", "death", "respawn", "swim", "swim_idle"]
+# The keyed clips (approved pose by pose); the planned locomotion comes from gaits.py (PLANNED).
+KEYED_ANIMATIONS = ["idle", "jump", "sprint_jump", "fall",
+                    # A4.5 (user pose approval 2026-09-28, review round 5): four directions each
+                    "climb", "climb_exit", "lie_down", "sleep", "get_up", *CLIPS_2026_09_30,
+                    *CLIPS_2026_10_01_BODY]
+GAITS = gait_specs.load_gaits("rifthollow")
+PLANNED = list(GAITS.CLIPS)
+# The physics' paces the registry hands to player.gd: the ones the gaits are planned for.
+GAME_SPEEDS = {"walkSpeed": GAITS.WALK_SPEED, "runSpeed": GAITS.RUN_SPEED}
+EXPORT_ANIMATIONS = [*KEYED_ANIMATIONS, *PLANNED]
+PLANNED_APPROVAL = ("User picks and approval 2026-10-03/04 (planned locomotion, gaits.py: walk, run and trudge with 6 "
+                    "poses, the figure moves on with the body, a hop for wide turns, turns out of every pose, "
+                    "gait-change clips)")
+MOTION_SCHEMA = 1
+# A planted foot of the exported motion data may drift this far with the body's travel applied (game m:
+# the data is rounded to 0.1 mm of the master).
+PLANTED_DRIFT_M = 0.0005
 CLIP_APPROVALS = {name: "User pose approval 2026-09-28 (A4.5 review round 5, style neutral)"
                   for name in ("climb", "climb_exit", "lie_down", "sleep", "get_up")}
 # Style per clip picked by the user in the clip review pages; the level is
@@ -45,11 +62,7 @@ _SPECS = json.loads((TOOLS / "characters" / "rifthollow" / "character.json").rea
 for _date, _clips in (("2026-09-30", CLIPS_2026_09_30), ("2026-10-01", CLIPS_2026_10_01_BODY)):
     CLIP_APPROVALS.update({name: f"User style pick {_date} (clip review page, style "
                                  f"{_SPECS[name]['pose_style_level'].split()[0].rstrip(',')})" for name in _clips})
-# Game world height of one frame (player.gd VISUAL_LOGICAL_HEIGHT) vs the
-# pipeline camera's world height of one frame (profile ortho_scale). 3.4 m
-# since the size check of 2026-09-29 (was 4.2: the player read as 2.2 m).
-GAME_FRAME_METRES = 3.4
-GAME_SPEEDS = {"walkSpeed": 1.9, "runSpeed": 3.9, "walkAnimationRate": 1.0}
+CLIP_APPROVALS.update({name: PLANNED_APPROVAL for name in PLANNED})
 
 
 def sha256(path: Path) -> str:
@@ -58,6 +71,57 @@ def sha256(path: Path) -> str:
 
 def git_head() -> str:
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+
+
+def _motion(character: str, version: str, char: dict, prof: dict) -> dict:
+    """The planned locomotion's motion data in game metres, as GaitMotion reads it (the mobs' library.json
+    fields): "feet_m" (each foot per pose: to its left, forward, up, from the frame's anchor on the ground),
+    "travel_m" / "travel_side_m" (the body's way from each pose to the next), "lead_m" (its way from the
+    pose a one-shot comes out of to the clip's first pose), "beat_m" (a start: the way the body covers while
+    each pose is shown), "timing_ms", "loop", "frame_semantics" and
+    "runtime" (the gait table of gaits.py plus the character.json "runtime" presentation values and the
+    feet of the stance, runtime rest_clip's first pose). Measured on the master (creature_motion.py); refuses data in which a planted foot
+    drifts."""
+    scale = GAITS.GAME_PER_MASTER
+    measured = creature_export._motion(character, char)
+    motion = {"schema_version": MOTION_SCHEMA, "character": character, "version": version,
+              "frame_size": [prof["output_width"], prof["output_height"]], "pivot": prof["frame_anchor"],
+              "ground_anchor": prof["frame_anchor"], "pixel_size": char["game_frame_metres"] / prof["output_height"],
+              "camera_elevation_deg": prof["camera_elevation_deg"],
+              "directions": [DIR_NAMES[d] for d in prof["direction_order"]],
+              "runtime": dict(char["runtime"]), "timing_ms": {}, "loop": {}, "frame_semantics": {},
+              "feet_m": {}, "travel_m": {}, "lead_m": {}, "beat_m": {}}
+    planted = motion["runtime"]["foot_planted_m"]
+    for clip in PLANNED:
+        spec = char["animations"][clip]
+        count = len(spec["frame_durations_ms"])
+        motion["timing_ms"][clip] = spec["frame_durations_ms"]
+        motion["loop"][clip] = bool(spec["loop"])
+        motion["frame_semantics"][clip] = spec["frame_semantics"]
+        creature_export._motion_data(motion, clip, spec, measured, count, scale)
+        if not spec.get("travel"):
+            continue
+        motion["lead_m"][clip] = [round(v * scale, 4) for v in GAITS.lead(clip)]
+        if GAITS.beats(clip) is not None:
+            motion["beat_m"][clip] = [round(v * scale, 4) for v in GAITS.beats(clip)]
+        drift = _planted_drift(motion, clip, planted)
+        if drift > PLANTED_DRIFT_M:
+            raise SystemExit(f"{clip}: a planted foot drifts {drift * 1000:.2f} mm in the exported motion data")
+    motion["runtime"]["rest_feet_m"] = [[round(v * scale, 4) for v in foot[0]] for foot in measured[motion["runtime"]["rest_clip"]]["feet"].values()]
+    return motion
+
+
+def _planted_drift(motion: dict, clip: str, planted: float) -> float:
+    """The farthest a foot standing in two poses in a row moves on the ground with the body's travel applied."""
+    forward = motion["travel_m"][clip]
+    side = motion.get("travel_side_m", {}).get(clip, [0.0] * len(forward))
+    worst = 0.0
+    for pose in range(len(forward) - 1):
+        for a, b in zip(motion["feet_m"][clip][pose], motion["feet_m"][clip][pose + 1]):
+            if abs(a[2]) <= planted and abs(b[2]) <= planted:
+                # feet: [left, forward, up] from the body; the body moved [forward, right] meanwhile
+                worst = max(worst, ((b[0] - side[pose] - a[0]) ** 2 + (b[1] + forward[pose] - a[1]) ** 2) ** 0.5)
+    return worst
 
 
 def export(character: str, version: str, activate: bool) -> dict:
@@ -70,7 +134,6 @@ def export(character: str, version: str, activate: bool) -> dict:
     # Godot .import files (and their UIDs) of surviving frames stay stable.
     existing = {p for p in dst_root.rglob("*.png")} if dst_root.exists() else set()
     written: set[Path] = set()
-    world_scale = GAME_FRAME_METRES / prof["ortho_scale"]
     clips, animations, phases, files = {}, {}, {}, {}
     frame_size = None
     for anim in EXPORT_ANIMATIONS:
@@ -108,14 +171,9 @@ def export(character: str, version: str, activate: bool) -> dict:
         imp = stale.with_name(stale.name + ".import")
         if imp.exists():
             imp.unlink()
-    # ground cycles scale with the stride of each clip's pose style
-    def cycle(anim: str) -> float:
-        spec = char["animations"][anim]
-        return spec["ground_cycle_m"] * float(spec.get("pose_style", {}).get("stride", 1.0)) * world_scale
-    walk, run = cycle("walk"), cycle("run")
-    # Every other looping gait with a ground cycle (wade, trudge) as <name>CycleMetres.
-    gait_cycles = {f"{anim}CycleMetres": round(cycle(anim), 3) for anim in EXPORT_ANIMATIONS
-                   if anim not in ("walk", "run") and char["animations"][anim].get("ground_cycle_m")}
+    motion_path = GAME / "assets" / "runtime" / "characters" / character / version / "motion.json"
+    motion = _motion(character, version, char, prof)
+    motion_path.write_text(json.dumps(motion, indent=1) + "\n")
     blend = REPO / char["blend"]
     provenance = {
         "provider": "duskroot_blender_pixel_pipeline",
@@ -127,7 +185,9 @@ def export(character: str, version: str, activate: bool) -> dict:
         "pipeline_commit": git_head(),
         "canonical_reference": char["canonical_reference"],
         "canonical_reference_sha256": char["canonical_reference_sha256"],
-        "build": "python3 tools/blender_pixel/build.py rifthollow static " + " ".join(EXPORT_ANIMATIONS),
+        "build": "python3 tools/blender_pixel/gait_specs.py rifthollow; python3 tools/blender_pixel/build.py rifthollow "
+                 "static " + " ".join(EXPORT_ANIMATIONS),
+        "motion_sha256": sha256(motion_path),
         "clip_approvals": CLIP_APPROVALS,
         "activation_authorization": "Explicit user request 2026-09-24: Rifthollow is the binding player character; everything old is archived",
         "files": files,
@@ -140,7 +200,8 @@ def export(character: str, version: str, activate: bool) -> dict:
         "style_profile": "duskroots_rifthollow_v1", "runtime_compatible": True, "format": "image_sequences",
         "frame": {"width": w, "height": h, "anchor": [round(prof["frame_anchor"][0]), round(prof["frame_anchor"][1])]},
         "directions": [DIR_NAMES[d] for d in prof["direction_order"]],
-        "locomotion": {**GAME_SPEEDS, "walkCycleMetres": round(walk, 3), "runCycleMetres": round(run, 3), **gait_cycles},
+        "locomotion": GAME_SPEEDS,
+        "motion": f"res://assets/runtime/characters/{character}/{version}/motion.json",
         "clips": clips,
         "animations": animations,
         "clip_phases": phases,
@@ -155,8 +216,8 @@ def export(character: str, version: str, activate: bool) -> dict:
     if activate:
         reg["active_assets"]["player"] = character
     REGISTRY.write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n")
-    return {"frames": len(files), "clips": len(clips), "walkCycleMetres": entry["locomotion"]["walkCycleMetres"],
-            "runCycleMetres": entry["locomotion"]["runCycleMetres"], "frame": entry["frame"], "active": activate}
+    return {"frames": len(files), "clips": len(clips), "planned": len(PLANNED), "frame": entry["frame"],
+            "active": activate}
 
 
 if __name__ == "__main__":

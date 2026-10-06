@@ -1,15 +1,17 @@
 """Procedural effect meshes built from triangles (pure geometry: numpy, no bpy), used by creature_fx.py.
 
-User decisions 2026-09-30: effect models are designed in detail from triangles, 5-10k triangles per effect
-group (e.g. all five root spikes together), rigged where the motion needs it. Design cues from stylized game
-VFX: braided root spikes with a sharp tip, side rootlets and a glowing tip; a slam ring of upturned soil slabs
-around glowing radial cracks; faceted, chunky rocks; serrated, folded leaves; slash blades with a sharp
-leading edge, a feathered trailing edge and a glowing core layer.
+User decisions 2026-09-30: effect models are designed in detail from triangles and rigged where the motion
+needs it (2026-10-02: no polygon limit, but built efficiently; Sylvaroth keeps his 5-10k per effect group).
+Design cues from stylized game VFX: braided root spikes with a sharp tip, side rootlets and a glowing tip; a
+slam ring of upturned soil slabs around glowing radial cracks; faceted, chunky rocks; serrated, folded leaves;
+slash blades with a sharp leading edge, a feathered trailing edge and a glowing core layer; clusters of
+hexagonal basalt columns with glowing seams; faceted crystal shards; crack stars; angular dust clouds; slabs
+of ground thrust up on edge.
 
 Every generator appends to a Geo (vertices, triangles, per-triangle material and shading, per-vertex part id
 for rig weights) in object space, +Z up, the facing -Y. Sizes in master metres. Open sheets are wound so their
-normals face up (the ground material's top/side split reads them). The segment and ring counts below set the
-triangle budgets.
+normals face up (the ground material's top/side split reads them). The segment and ring counts below set how
+many triangles an effect takes.
 """
 from __future__ import annotations
 
@@ -34,6 +36,14 @@ THORN_RINGS = 22
 BARB_RINGS = 6
 LEAF_ALONG, LEAF_ACROSS = 22, 10
 BLADE_SEGMENTS = 80
+STAR_SEGMENTS, STAR_ROWS = 28, 3
+STAR_CRACK_STEPS = 6
+COLUMN_SIDES = 6
+COLUMN_SATELLITES = 3
+COLUMN_RUBBLE = 4
+SHARD_SIDES = 6
+DUST_LUMPS = 5
+PLATE_CORNERS = 9
 
 
 @dataclass
@@ -251,6 +261,15 @@ def root_spike(geo: Geo, height: float, radius: float, seed: int, part: int = 0,
     return spine
 
 
+def _crack_ribbon(geo: Geo, pts: list[np.ndarray], width: float) -> None:
+    """A glowing crack (material 1, part 0) along a zigzag of points: a ribbon `width` wide at its start that
+    narrows toward its end."""
+    for s in range(len(pts) - 1):
+        side = np.cross(pts[s + 1] - pts[s], UP)
+        side = side / max(np.linalg.norm(side), 1e-12) * width * (1.0 - s / len(pts))
+        geo.tri(geo.vert(pts[s] + side, 0), geo.vert(pts[s] - side, 0), geo.vert(pts[s + 1], 0), 1, FLAT)
+
+
 def shock_ring(geo: Geo, radius: float, slabs: int, seed: int) -> list[tuple[float, float]]:
     """A slam shockwave: a jagged ground annulus with glowing zigzag cracks (part 0) and `slabs` upturned
     ground slabs around it (parts 1..slabs), leaning outward. Materials: 0 ground, 1 glow. Returns each slab's
@@ -264,11 +283,7 @@ def shock_ring(geo: Geo, radius: float, slabs: int, seed: int) -> list[tuple[flo
         pts = [np.array((radius * (0.7 + 0.08 * s) * math.cos(a0 + 0.05 * (1 if s % 2 else -1)),
                          radius * (0.7 + 0.08 * s) * math.sin(a0 + 0.05 * (1 if s % 2 else -1)), 0.03))
                for s in range(CRACK_STEPS)]
-        w = 0.018 * radius
-        for s in range(len(pts) - 1):
-            side = np.cross(pts[s + 1] - pts[s], UP)
-            side = side / max(np.linalg.norm(side), 1e-12) * w * (1.0 - s / len(pts))
-            geo.tri(geo.vert(pts[s] + side, 0), geo.vert(pts[s] - side, 0), geo.vert(pts[s + 1], 0), 1, FLAT)
+        _crack_ribbon(geo, pts, 0.018 * radius)
     placed = []
     for s in range(slabs):
         ang = TAU * (s + 0.3 * rng.random()) / slabs
@@ -281,16 +296,17 @@ def shock_ring(geo: Geo, radius: float, slabs: int, seed: int) -> list[tuple[flo
     return placed
 
 
-def energy_ring(geo: Geo, radius: float) -> None:
+def energy_ring(geo: Geo, radius: float, thickness: float = 1.0) -> None:
     """The resonance pulse: a bright core band (material 1 glow) between two finer bands (0 leaf), the inner
-    one waved, with crystal shards pointing outward."""
+    one waved, with crystal shards pointing outward. thickness scales the bands (1 = Sylvaroth's ring)."""
     def circle(r: float, z: float = 0.0, wave: float = 0.0, waves: int = 0) -> list:
         return [(r * (1 + wave * math.sin(waves * TAU * i / PULSE_SEGMENTS)) * math.cos(TAU * i / PULSE_SEGMENTS),
                  r * (1 + wave * math.sin(waves * TAU * i / PULSE_SEGMENTS)) * math.sin(TAU * i / PULSE_SEGMENTS), z)
                 for i in range(PULSE_SEGMENTS)]
-    tube(geo, circle(radius), lambda u: 0.055 * radius, 10, 0, lambda u, a: 1, closed=True)
-    tube(geo, circle(radius * 0.88, 0.02, 0.03, 12), lambda u: 0.03 * radius, 8, 0, lambda u, a: 0, closed=True)
-    tube(geo, circle(radius * 1.12, -0.02), lambda u: 0.025 * radius, 6, 0, lambda u, a: 0, closed=True)
+    tube(geo, circle(radius), lambda u: 0.055 * radius * thickness, 10, 0, lambda u, a: 1, closed=True)
+    tube(geo, circle(radius * 0.88, 0.02, 0.03, 12), lambda u: 0.03 * radius * thickness, 8, 0, lambda u, a: 0,
+         closed=True)
+    tube(geo, circle(radius * 1.12, -0.02), lambda u: 0.025 * radius * thickness, 6, 0, lambda u, a: 0, closed=True)
     v0, f0 = icosphere(0)
     for s in range(PULSE_SHARDS):
         a = TAU * (s + 0.5) / PULSE_SHARDS
@@ -422,3 +438,122 @@ def slash_blade(geo: Geo, radius: float, arc_deg: float, width: float, thickness
     return np.array([((radius - 0.5 * blade_width(u, 1.0, 0.0)) * math.cos(angle(u)),
                       (radius - 0.5 * blade_width(u, 1.0, 0.0)) * math.sin(angle(u)), 0.0)
                      for u in np.linspace(0.0, 1.0, BLADE_SEGMENTS + 1)])
+
+
+def crack_star(geo: Geo, radius: float, rays: int, seed: int) -> None:
+    """The mark a blow leaves: a low jagged ring of heaved ground (material 0) and glowing zigzag cracks
+    running out from its centre (1)."""
+    rng = _rng(seed)
+    annulus(geo, radius * 0.1, radius, STAR_SEGMENTS, STAR_ROWS,
+            lambda r, a: 0.035 * radius * math.sin(math.pi * r / radius) * (1.0 + 0.3 * math.sin(5 * a)),
+            lambda r, k: 0, 0, jag=0.14 * radius, seed=seed)
+    for c in range(rays):
+        a0 = TAU * (c + 0.6 * rng.random()) / rays
+        reach = radius * rng.uniform(0.7, 1.05)
+        pts = []
+        for s in range(STAR_CRACK_STEPS):
+            r = reach * (0.08 + 0.92 * s / (STAR_CRACK_STEPS - 1))
+            a = a0 + 0.09 * (1 if s % 2 else -1)
+            pts.append(np.array((r * math.cos(a), r * math.sin(a), 0.045 * radius)))
+        _crack_ribbon(geo, pts, 0.05 * radius)
+
+
+def _prism(geo: Geo, at: tuple[float, float, float], radius: float, height: float, turn: float,
+           tilt: tuple[float, float], mat: int, part: int) -> None:
+    """A hexagonal column standing at `at`, its top cut at a slant (tilt = the top's slope along x and y)."""
+    base, top = [], []
+    for k in range(COLUMN_SIDES):
+        a = turn + TAU * k / COLUMN_SIDES
+        x, y = radius * math.cos(a), radius * math.sin(a)
+        base.append(np.array((at[0] + x, at[1] + y, at[2])))
+        top.append(np.array((at[0] + x, at[1] + y, at[2] + height + tilt[0] * x + tilt[1] * y)))
+    b = [geo.vert(v, part) for v in base]
+    for k in range(COLUMN_SIDES):  # every face its own vertices: hard edges between the six sides
+        k2 = (k + 1) % COLUMN_SIDES
+        geo.quad(b[k], b[k2], geo.vert(top[k2], part), geo.vert(top[k], part), mat, FLAT)
+    centre = geo.vert(np.mean(top, axis=0), part)
+    cap = [geo.vert(v, part) for v in top]
+    for k in range(COLUMN_SIDES):
+        geo.tri(cap[k], cap[(k + 1) % COLUMN_SIDES], centre, mat, FLAT)
+
+
+def basalt_column(geo: Geo, height: float, radius: float, seed: int, part: int = 0) -> None:
+    """A cluster of hexagonal basalt columns: a tall one and shorter ones crowding round it, the tops cut at
+    slants, glowing seams where they meet, rubble of the ground at the foot. Materials: 0 basalt, 1 glow,
+    2 ground. The cluster stands on z = 0 and reaches `height`."""
+    rng = _rng(seed)
+    turn = rng.uniform(0.0, TAU / COLUMN_SIDES)
+    _prism(geo, (0.0, 0.0, 0.0), radius * 0.62, height, turn, tuple(rng.uniform(-0.25, 0.25, size=2)), 0, part)
+    for j in range(COLUMN_SATELLITES):
+        a = turn + TAU * (j + 0.5 * rng.random()) / COLUMN_SATELLITES
+        r = radius * rng.uniform(0.36, 0.5)
+        d = radius * 0.62 + r * 0.72
+        h = height * rng.uniform(0.38, 0.8)
+        at = (d * math.cos(a), d * math.sin(a), 0.0)
+        _prism(geo, at, r, h, a, tuple(rng.uniform(-0.3, 0.3, size=2)), 0, part)
+        # the seam between this column and the tall one: a glowing strip a little proud of both
+        mid = np.array((radius * 0.6 * math.cos(a), radius * 0.6 * math.sin(a), 0.0))
+        across = np.array((-math.sin(a), math.cos(a), 0.0)) * radius * 0.13
+        out = np.array((math.cos(a), math.sin(a), 0.0)) * radius * 0.05
+        lo, hi = mid + out + UP * h * 0.12, mid + out + UP * h * 0.92
+        geo.quad(geo.vert(lo - across, part), geo.vert(lo + across, part), geo.vert(hi + across * 0.3, part),
+                 geo.vert(hi - across * 0.3, part), 1, FLAT)
+    for j in range(COLUMN_RUBBLE):
+        a = TAU * (j + rng.random()) / COLUMN_RUBBLE
+        d = radius * rng.uniform(1.0, 1.25)
+        rock_part(geo, radius * rng.uniform(0.2, 0.3), 1, seed * 17 + j, (d * math.cos(a), d * math.sin(a), 0.03), 2,
+                  part, stretch=(1.2, 1.0, 0.7), facets=5)
+
+
+def crystal_shard(geo: Geo, length: float, radius: float, seed: int, part: int = 0) -> None:
+    """A crystal shard along +Z: a short foot, a six-sided shaft and a long point; its facets alternate
+    between the crystal's colour (material 0) and its glow (1)."""
+    rng = _rng(seed)
+    turn = rng.uniform(0.0, TAU)
+    rings = [(0.14 * length, radius), (0.55 * length, radius * rng.uniform(0.7, 0.9))]
+    foot, tip = np.array((0.0, 0.0, 0.0)), np.array((0.0, 0.0, length))
+    rows = [[np.array((r * math.cos(turn + TAU * k / SHARD_SIDES), r * math.sin(turn + TAU * k / SHARD_SIDES), z))
+             for k in range(SHARD_SIDES)] for z, r in rings]
+    for k in range(SHARD_SIDES):
+        k2 = (k + 1) % SHARD_SIDES
+        mat = k % 2
+        geo.tri(geo.vert(rows[0][k2], part), geo.vert(rows[0][k], part), geo.vert(foot, part), mat, FLAT)
+        geo.quad(geo.vert(rows[0][k], part), geo.vert(rows[0][k2], part), geo.vert(rows[1][k2], part),
+                 geo.vert(rows[1][k], part), mat, FLAT)
+        geo.tri(geo.vert(rows[1][k], part), geo.vert(rows[1][k2], part), geo.vert(tip, part), 1 - mat, FLAT)
+
+
+def dust_puff(geo: Geo, radius: float, seed: int, part: int = 0) -> None:
+    """An angular dust cloud: a few faceted lumps crowding together, flat-shaded (material 0)."""
+    rng = _rng(seed)
+    for j in range(DUST_LUMPS):
+        a = TAU * (j + 0.5 * rng.random()) / DUST_LUMPS
+        d = 0.0 if j == 0 else radius * rng.uniform(0.4, 0.62)
+        size = radius * (0.66 if j == 0 else rng.uniform(0.34, 0.5))
+        at = (d * math.cos(a), d * math.sin(a), size * rng.uniform(0.5, 0.9))
+        v, f = faceted_rock(size, 1, seed * 23 + j, stretch=(1.0, 1.0, 0.85), facets=4, lumps=0.1)
+        geo.mesh_part(v + np.asarray(at), f, 0, FLAT, part)
+
+
+def ground_slab(geo: Geo, half_width: float, thickness: float, height: float, seed: int, part: int = 0) -> None:
+    """A slab of ground thrust up on edge: it stands on z = 0 in the XZ plane, `thickness` deep along Y, its
+    upper edge torn unevenly (material 0). The faces that look up wear the ground's top, the broad faces its
+    side."""
+    rng = _rng(seed)
+    outline = [np.array((-half_width, 0.0)), np.array((half_width, 0.0))]
+    for k in range(PLATE_CORNERS):  # the torn upper edge, right to left
+        u = k / (PLATE_CORNERS - 1)
+        outline.append(np.array((half_width * math.cos(math.pi * u) * rng.uniform(0.85, 1.0),
+                                 height * (0.55 + 0.45 * math.sin(math.pi * u)) * rng.uniform(0.8, 1.0))))
+    half = thickness / 2.0
+    n = len(outline)
+    front = [geo.vert((x, -half * (1.0 - 0.3 * z / height), z), part) for x, z in outline]
+    back = [geo.vert((x, half * (1.0 - 0.3 * z / height), z), part) for x, z in outline]
+    mid_front = geo.vert((0.0, -half, height * 0.4), part)
+    mid_back = geo.vert((0.0, half, height * 0.4), part)
+    for k in range(n):
+        k2 = (k + 1) % n
+        geo.tri(front[k], front[k2], mid_front, 0, FLAT)
+        geo.tri(back[k2], back[k], mid_back, 0, FLAT)
+        geo.quad(geo.vert(geo.verts[front[k2]], part), geo.vert(geo.verts[front[k]], part),
+                 geo.vert(geo.verts[back[k]], part), geo.vert(geo.verts[back[k2]], part), 0, FLAT)

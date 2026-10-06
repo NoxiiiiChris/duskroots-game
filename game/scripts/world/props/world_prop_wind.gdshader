@@ -61,6 +61,16 @@ uniform float wind_strength = 1.0;
 uniform float max_sway_px = 3.0;
 uniform float step_fps = 8.0;
 uniform float sway = 1.0;
+// Shakes (WorldPropScatter.shake: a blow struck the ground nearby): x, z,
+// start time (s, the clock of shake_now) and radius (m; 0 = unused). A prop
+// inside one rocks for shake_seconds, harder the nearer it stands, in whole
+// texels like the wind; stiff props (rocks) tremble by stiff_share of it.
+uniform vec4 shakes[4];
+uniform float shake_now = 0.0;
+uniform float shake_seconds = 1.2;
+uniform float shake_hz = 5.0;
+uniform float shake_px = 4.0;
+uniform float stiff_share = 0.3;
 uniform bool mirrored = false;
 // Yaw of the (fixed) game camera, CardinalFacing.SCREEN_YAW. The quad faces
 // this yaw in EVERY pass: a view-derived billboard would turn toward the sun
@@ -87,6 +97,7 @@ uniform float ground_blend_metres = 0.35;
 uniform float base_clearance = 0.08;
 uniform float light_steps = 4.0;
 varying float phase;
+varying float shake;
 varying vec3 lit_normal;
 varying vec3 right_axis;
 varying vec3 facing_axis;
@@ -111,6 +122,16 @@ void vertex() {
 	right_axis = right;
 	facing_axis = facing;
 	phase = dot(NODE_POSITION_WORLD.xz, vec2(0.37, 0.23));
+	shake = 0.0;
+	for (int i = 0; i < 4; i++) {
+		vec4 s = shakes[i];
+		if (s.w <= 0.0) continue;
+		float age = floor((shake_now - s.z) * step_fps) / step_fps;
+		if (age < 0.0 || age >= shake_seconds) continue;
+		float dist = distance(NODE_POSITION_WORLD.xz, s.xy);
+		if (dist >= s.w) continue;
+		shake += (1.0 - dist / s.w) * (1.0 - age / shake_seconds) * sin(age * shake_hz * 6.2831853 + phase);
+	}
 }
 
 void fragment() {
@@ -121,7 +142,8 @@ void fragment() {
 	float wave = 0.65 * sin(t * 1.3 + phase) + 0.35 * sin(t * 2.9 + phase * 1.7);
 	// 0 at the bottom row, 1 at the top row.
 	float up = 1.0 - (ty + 0.5) / tex_height;
-	float shift = floor(wave * sway * wind_strength * max_sway_px * pow(up, 1.8) + 0.5);
+	// Never beyond the quad's spare texels (wind and a shake together).
+	float shift = clamp(floor(wave * sway * wind_strength * max_sway_px * pow(up, 1.8) + shake * shake_px * max(sway, stiff_share) * pow(up, 1.2) + 0.5), -pad, pad);
 	float sx = tx - shift;
 	if (mirrored) sx = tex_width - 1.0 - sx;
 	if (sx < 0.0 || sx >= tex_width) discard;

@@ -10,43 +10,65 @@ enum State { IDLE, WANDER, CURIOUS, WARY, FOLLOW }
 const STATE_NAMES := ["IDLE","WANDER","CURIOUS","WARY","FOLLOW"]
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 ## Blender-pipeline rebuild (user decisions 2026-09-26): eight directions
-## (OctantFacing), clips idle/walk/flee/curious/tame, library.json schema 2
+## (OctantFacing), library.json schema 2
 ## (tools/blender_pixel/characters/moosling/character.json is the source).
-const DATA_ROOT := "res://assets/runtime/creatures/moosling/v3/"
+## It walks by its gaits (locomotion quality rule, user 2026-10-01/02;
+## GaitWalker): the waddle, a trot behind the player, the flight from a
+## hectic one and a sprint to catch up, with starts, stops, gait changes,
+## curves and turns on the spot (in steps when it is calm, with a hop when
+## it is in a hurry), all at the world's 100 ms beat; its feet stay planted
+## and each has its own ground contact (ActorFeet). The gaits' paces come
+## with the clips (library.json runtime.gaits).
+const DATA_ROOT := "res://assets/runtime/creatures/moosling/v4/"
 const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
-## World metres per texel (user 2026-09-29, prop stage: ~0.9 m tall beside the player).
-const PIXEL_SIZE := 0.0105
-## Waddle speed (m/s), scaled with the 0.9 m body (user 2026-09-29; was 1.1).
-## Walk and flee play at the speed that keeps the feet planted (library.json
-## ground_cycle_m per loop, user decision 2026-09-26); faster moves are capped
-## at MAX_ANIMATION_RATE.
-const WALK_SPEED := 0.58
-## Moving away from a hectic player: kept when the body shrank (user
-## 2026-09-29); the flee clip plays at MAX_ANIMATION_RATE until the A7 strides.
-const FLEE_SPEED := 1.65
-## Following a tamed player within FOLLOW_NEAR..FOLLOW_FAR: the old pace, kept
-## so the companion keeps up; the walk clip plays at MAX_ANIMATION_RATE there.
-const FOLLOW_SPEED := 1.1
-## A wander leg gives up after this distance at WALK_SPEED (a timeout).
+## Its gaits by what it does (library.json runtime.gaits, user 2026-10-02:
+## the paces stay): wandering and stepping up to the player, fleeing a
+## hectic one, following a tamed player and catching up with a running one.
+const GAIT_WANDER := "walk"
+const GAIT_FLEE := "flee"
+const GAIT_FOLLOW := "trot"
+const GAIT_CATCH_UP := "sprint"
+## A wander leg gives up after this distance at the waddle's pace (a timeout).
 const WANDER_LEG_METRES := 5.5
-## Fallback when library.json has no ground_cycle_m for a clip.
-const WALK_CYCLE_METRES := 0.2205
-const MAX_ANIMATION_RATE := 3.5
-const CATCH_UP_SPEED := 4.4
-const ACCELERATION := 9.0
+## A wander leg ends this close to its goal (m): wider than the curve it
+## walks, so it never circles a goal it cannot step on.
+const WANDER_ARRIVE_M := 0.5
 const CURIOUS_RADIUS := 7.0
+## Curious, it steps up to COMFORT_DISTANCE of the player; standing, it sets
+## out again only beyond COMFORT_SLACK more (no start and stop on the spot
+## when the player sways at that distance).
 const COMFORT_DISTANCE := 2.4
+const COMFORT_SLACK := 0.5
 const WARY_RADIUS := 5.0
 const SAFE_DISTANCE := 7.5
 const TRUST_RADIUS := 4.0
 const TRUST_NEEDED := 10.0
 const INTERACT_RADIUS := 2.6
+## A companion sets out after the player beyond FOLLOW_FAR and trots up to
+## FOLLOW_NEAR; beyond FOLLOW_SPRINT it sprints until it is back within
+## FOLLOW_FAR.
 const FOLLOW_NEAR := 2.0
 const FOLLOW_FAR := 3.2
-const FOLLOW_TELEPORT := 22.0
-## A companion blocked by a cliff rejoins the player after this long.
+const FOLLOW_SPRINT := 4.5
+## A companion rejoins the player by a jump through the rift only from really
+## far away (user 2026-10-01: no teleporting otherwise): well beyond the
+## screen. Blocked by a cliff or a wall, it waits FOLLOW_WAIT_SECONDS after
+## FOLLOW_STUCK_SECONDS without progress, then tries again.
+const FOLLOW_TELEPORT := 30.0
 const FOLLOW_STUCK_SECONDS := 1.2
+const FOLLOW_WAIT_SECONDS := 2.0
+## Making less than this share of its way toward the player counts as stuck;
+## the way wanted and the way made are weighed over STUCK_WINDOW_S, from
+## STUCK_MIN_M wanted on.
+const STUCK_SPEED_SHARE := 0.25
+const STUCK_WINDOW_S := 0.5
+const STUCK_MIN_M := 0.05
+## Footfall weight (Footfalls: 1 is the Rifthollow).
+const WEIGHT := 0.4
+## Its own step sound is heard every STEP_GAP_M of the way, on the foot set
+## down there (user 2026-10-02; print, dust and splash fall with every foot).
+const STEP_GAP_M := 0.3
 ## Body at the 0.9 m size (user 2026-09-29: collision, depth, shadow and
 ## prompt follow the visible size).
 const BODY_RADIUS := 0.16
@@ -56,6 +78,9 @@ const CONTACT_SHADOW_SIZE := Vector2(0.29,0.15)
 const PUSH_RADIUS := 0.26
 const PROMPT_HEIGHT := 1.3
 
+## Every Moosling shares the library and its frames (read only).
+static var _library: Dictionary = {}
+static var _frames: SpriteFrames
 var entity: Entity
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
@@ -63,17 +88,33 @@ var prompt: Label3D
 var state := State.IDLE
 ## A8 sounds: startle, curiosity and joy on state changes, soft steps, murmurs.
 var _voice := CreatureVoice.new({"WARY": &"sfx_cr_moos_startle", "CURIOUS": &"sfx_cr_moos_idle", "FOLLOW": &"sfx_cr_moos_happy"},
-	&"sfx_cr_moos_walk",0.3,&"sfx_cr_moos_idle",PackedStringArray(["IDLE","WANDER"]),8.0,18.0)
+	&"sfx_cr_moos_walk",0.0,&"sfx_cr_moos_idle",PackedStringArray(["IDLE","WANDER"]),8.0,18.0)
 var facing := "south"
+## Its walk by the gaits and its feet on the ground.
+var walker: GaitWalker
+var feet: ActorFeet
+## World metres on the ground per metre of depth its sprites show (GaitMotion).
+var depth_share := 1.0
+## The clip shown (without its direction).
+var shown_clip := "idle"
 var player: CharacterBody3D
 var home := Vector3.ZERO
 var trust := 0.0
 var timer := 1.0
 var wander_to := Vector3.ZERO
-## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
-var ground_probe: Callable
+## Its ground, steps, water and lava (the rule of every mob).
+var contact: ActorContact
 var rng_state := 1
 var stuck_time := 0.0
+var wait_time := 0.0
+## The way wanted and the way made lately (m, fading over STUCK_WINDOW_S).
+var _wanted_m := 0.0
+var _made_m := 0.0
+var _set_down := true
+## What it wants this step (its mind, or who leads its walk: GaitWalker.lead).
+var _way := Vector3.ZERO
+var _look := Vector3.ZERO
+var _gait := GAIT_WANDER
 var crack_material := ShaderMaterial.new()
 var halo_material := ShaderMaterial.new()
 var contact_shadow: ContactShadow
@@ -84,29 +125,34 @@ var tame_playing := false
 func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int) -> void:
 	entity = record
 	player = local_player
-	ground_probe = ground
+	contact = ActorContact.new(self,BODY_RADIUS,ground)
+	Footfalls.follow(self,contact,WEIGHT)
 	rng_state = seed_value|1
 	home = global_position
 
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
 	add_to_group(GroundCoverField.ACTOR_GROUP)
+	add_to_group(GaitWalker.GROUP)
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,BODY_RADIUS)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
-	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
-	var clips := {}
-	var paths := {}
-	for clip: String in data.timing_ms:
-		for direction: String in data.directions:
-			var key := clip+"_"+direction
-			clips[key] = {"fps":10.0,"loop":bool(data.get("loop",{}).get(clip,true)),"frame_durations_ms":data.timing_ms[clip]}
-			paths[key] = []
-			for i in data.timing_ms[clip].size():
-				paths[key].append(DATA_ROOT+clip+"/"+direction+"/frame_%02d.png" % i)
-	visual.sprite_frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(data.frame_size[0],data.frame_size[1]))
-	visual.pixel_size = PIXEL_SIZE
+	if _library.is_empty():
+		_library = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
+		var clips := {}
+		var paths := {}
+		for clip: String in _library.timing_ms:
+			for direction: String in _library.directions:
+				var key := clip+"_"+direction
+				clips[key] = {"fps":10.0,"loop":bool(_library.get("loop",{}).get(clip,true)),"frame_durations_ms":_library.timing_ms[clip]}
+				paths[key] = []
+				for i in _library.timing_ms[clip].size():
+					paths[key].append(DATA_ROOT+clip+"/"+direction+"/frame_%02d.png" % i)
+		_frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(_library.frame_size[0],_library.frame_size[1]))
+	data = _library
+	visual.sprite_frames = _frames
+	visual.pixel_size = float(data.pixel_size)
 	visual.scale = CardinalFacing.UPRIGHT_SCALE
 	visual.centered = false
 	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -128,7 +174,20 @@ func _ready() -> void:
 	add_child(contact_shadow)
 	visual.animation_finished.connect(_on_animation_finished)
 	visual.play("idle_south")
-	_apply_pivot()
+	# The sprite stands on its pivot pixel, the same in every direction
+	# (Sprite3D offsets use +y up).
+	visual.offset = Vector2(-float(data.pivot[0]),-(float(data.frame_size[1])-float(data.pivot[1])))
+	walker = GaitWalker.new(data,facing)
+	depth_share = GaitMotion.depth_share(float(data.camera_elevation_deg))
+	# Each foot lands by itself (the print, the dust, the step); the body's
+	# shadow and its push in the cover cover both feet.
+	feet = ActorFeet.new()
+	add_child(feet)
+	feet.configure((data.feet_m[str(data.runtime.rest_clip)][0] as Array).size(),float(data.runtime.foot_radius_m),WEIGHT,Vector2.ZERO,float(data.runtime.footfall_surface_db),false)
+	feet.step_gap_m = STEP_GAP_M
+	feet.planted_m = float(data.runtime.foot_planted_m)
+	feet.landed.connect(func(_index: int, at: Vector3, sounded: bool) -> void:
+		if sounded: _voice.step(self,at))
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = BODY_RADIUS
@@ -167,6 +226,12 @@ func follow() -> void:
 	state = State.FOLLOW
 	entity.faction_id = "player_companion"
 
+## A blow threw it back (WorldImpacts): it is no fighter and takes no
+## damage, but a wild one is startled and flees.
+func knocked(from: Vector3, push: float) -> void:
+	contact.knock(from,push)
+	if state!=State.FOLLOW: state = State.WARY
+
 func _roll() -> float:
 	rng_state ^= rng_state<<13
 	rng_state ^= rng_state>>7
@@ -183,10 +248,24 @@ func _player_hectic() -> bool:
 func _physics_process(delta: float) -> void:
 	if entity==null: return
 	var distance := _player_distance()
+	if walker.led:
+		_way = walker.led_way
+		_gait = walker.led_gait
+		_look = walker.led_look
+	else: _think(delta,distance)
+	_walk(delta,distance)
+	prompt.visible = can_be_tamed()
+	prompt.text = "[E]"
+	prompt.modulate = Color("f6e7b8")
+
+## Its mind: where it wants to go (_way) in which gait (_gait), or, standing,
+## where it looks (_look).
+func _think(delta: float, distance: float) -> void:
 	var to_player := (player.global_position-global_position) if is_instance_valid(player) else Vector3.ZERO
 	to_player.y = 0.0
-	var move := Vector3.ZERO
-	var speed := WALK_SPEED
+	var way := Vector3.ZERO
+	var look := Vector3.ZERO
+	var gait := GAIT_WANDER
 	timer -= delta
 	if state!=State.FOLLOW:
 		if distance<=TRUST_RADIUS and not _player_hectic():
@@ -203,114 +282,143 @@ func _physics_process(delta: float) -> void:
 				var angle := _roll()*TAU
 				wander_to = home+Vector3(cos(angle),0,sin(angle))*(1.0+_roll()*3.0)
 				state = State.WANDER
-				timer = WANDER_LEG_METRES/WALK_SPEED
+				timer = WANDER_LEG_METRES/walker.speed_of(GAIT_WANDER)
 			elif state==State.WANDER:
 				var to_target := wander_to-global_position
 				to_target.y = 0.0
-				if to_target.length()<0.3 or timer<=0.0:
+				if to_target.length()<WANDER_ARRIVE_M or timer<=0.0:
 					state = State.IDLE
 					timer = 2.0+_roll()*3.0
 				else:
-					move = to_target.normalized()
+					way = to_target
 		State.CURIOUS:
 			if _player_hectic() and distance<=WARY_RADIUS:
 				state = State.WARY
 			elif distance>CURIOUS_RADIUS*1.3:
 				state = State.IDLE
 				timer = 1.0
-			elif distance>COMFORT_DISTANCE:
-				move = to_player.normalized()
-				speed = WALK_SPEED*0.7
+			elif distance>COMFORT_DISTANCE+(COMFORT_SLACK if walker.resting() else 0.0):
+				way = to_player
 			else:
-				_face(to_player)
+				look = to_player
 		State.WARY:
 			if distance>=SAFE_DISTANCE or (not _player_hectic() and distance>WARY_RADIUS):
 				state = State.IDLE
 				timer = 1.5
 			else:
-				move = -to_player.normalized()
-				speed = FLEE_SPEED
+				way = -to_player
+				gait = GAIT_FLEE
 		State.FOLLOW:
-			if distance>FOLLOW_TELEPORT or stuck_time>FOLLOW_STUCK_SECONDS:
-				stuck_time = 0.0
+			wait_time = maxf(0.0,wait_time-delta)
+			var following := walker.gait in [GAIT_FOLLOW,GAIT_CATCH_UP]
+			if distance>FOLLOW_TELEPORT:
 				# Straight below or above the player there is no direction: land south of it.
 				var away := -to_player.normalized() if to_player.length_squared()>0.01 else Vector3.BACK
 				global_position = player.global_position+away*FOLLOW_NEAR
-			elif distance>FOLLOW_FAR:
-				move = to_player.normalized()
-				speed = clampf(distance*1.2,WALK_SPEED,CATCH_UP_SPEED)
-			elif distance>FOLLOW_NEAR:
-				move = to_player.normalized()
-				speed = FOLLOW_SPEED
+				contact.reset()
+				stuck_time = 0.0
+				wait_time = 0.0
+				_set_down = true
+			elif stuck_time>FOLLOW_STUCK_SECONDS:
+				stuck_time = 0.0
+				wait_time = FOLLOW_WAIT_SECONDS
+			elif wait_time>0.0:
+				look = to_player
+			elif distance>FOLLOW_SPRINT or (walker.gait==GAIT_CATCH_UP and distance>FOLLOW_FAR):
+				way = to_player
+				gait = GAIT_CATCH_UP
+			elif distance>FOLLOW_FAR or (following and distance>FOLLOW_NEAR):
+				way = to_player
+				gait = GAIT_FOLLOW
 			else:
-				_face(to_player)
-	if tame_playing: move = Vector3.ZERO
-	# Ease into and out of motion instead of snapping to full speed.
-	var target := Vector2(move.x,move.z)*speed
-	var eased := Vector2(velocity.x,velocity.z).move_toward(target,ACCELERATION*delta)
-	velocity = Vector3(eased.x,0,eased.y)
+				look = to_player
+	_way = way
+	_gait = gait
+	_look = look
+
+## Its body: the walk by its gaits along the way wanted, on the ground it
+## stands on.
+func _walk(delta: float, distance: float) -> void:
+	var way := _way
+	var look := _look
+	if tame_playing:
+		way = Vector3.ZERO
+		look = Vector3.ZERO
+	# It keeps out of lava: it must see it as far ahead as its gait needs to
+	# stop; near lava it only waddles, at its edge it takes no step.
+	var gait := _gait
+	var ahead := walker.heading() if not walker.gait.is_empty() else way
+	var reach := walker.stop_reach(walker.gait if not walker.gait.is_empty() else GAIT_WANDER)
+	if walker.runtime.gaits.has(gait): reach = maxf(reach,walker.stop_reach(gait))
+	if contact.lava_ahead(ahead,reach): gait = GAIT_WANDER
+	if contact.lava_ahead(ahead,walker.stop_reach(GAIT_WANDER)): way = Vector3.ZERO
+	# In the air of a hop or a fall its walk waits; wading and trudging slow its beat.
+	var grounded := contact.air==ActorContact.Air.NONE
+	var stride := walker.step(delta,way,gait,look,contact.pace()) if grounded else Vector3.ZERO
+	var target := contact.steer(Vector2(stride.x,stride.z)/delta)
+	velocity = Vector3(target.x,0,target.y)
 	var before := global_position
 	move_and_slide()
-	# Real ground speed after the footing guard (plate edges are no collision).
-	var travel := MobFooting.guard(self,before,BODY_RADIUS,ground_probe)/delta
-	# Cliffs, walls and doors: following into them makes no progress, and a
-	# player on another level (upper floor, cliff top) is out of reach, so the
-	# companion catches up beside the player (user decision 2026-09-28).
+	# The way really made, after the footing guard (plate edges are no collision).
+	var made := contact.guard(before)
+	var heading := walker.heading()
+	# What reads its pace (cover particles, a hop's speed) sees the gait's.
+	velocity = heading*walker.speed_of(walker.gait) if not walker.gait.is_empty() else Vector3.ZERO
+	# Cliffs, walls and doors: following into them makes no way, and a
+	# player on another level (upper floor, cliff top) is out of reach: the
+	# companion waits there (FOLLOW_WAIT_SECONDS).
+	var fade := exp(-delta/STUCK_WINDOW_S)
+	_wanted_m = _wanted_m*fade+stride.length()
+	_made_m = _made_m*fade+Vector2(made.x,made.z).length()
 	var other_level := is_instance_valid(player) and absf(player.global_position.y-global_position.y)>MobFooting.CLIMB
-	var blocked := state==State.FOLLOW and ((distance>FOLLOW_FAR and travel.length()<speed*0.25) or other_level)
+	var blocked := state==State.FOLLOW and wait_time<=0.0 and ((distance>FOLLOW_FAR and _wanted_m>=STUCK_MIN_M and _made_m<_wanted_m*STUCK_SPEED_SHARE) or other_level)
 	stuck_time = stuck_time+delta if blocked else 0.0
-	if move.length_squared()>0.0:
-		_face(move)
-	_snap_to_ground()
-	_animate(move.length_squared()>0.0 or Vector2(travel.x,travel.z).length()>0.15,Vector2(travel.x,travel.z).length())
-	prompt.visible = can_be_tamed()
-	prompt.text = "[E]"
-	prompt.modulate = Color("f6e7b8")
+	contact.settle(delta,heading)
+	_animate()
+	# After a hop or a fall the contact's own landing speaks for the feet.
+	if not grounded: _set_down = true
+	_place_feet(heading)
 
-func _face(direction: Vector3) -> void:
-	var before := facing
-	facing = OctantFacing.from_world(direction,facing)
-	if facing!=before: _apply_pivot()
-
-## The feet stand on the ground in every direction: the pivot row differs per
-## direction (library.json pivot_by_direction, from the rest frame).
-func _apply_pivot() -> void:
-	var pivot: Array = data.get("pivot_by_direction",{}).get(facing,data.pivot)
-	# Sprite3D offsets use +y up: the pivot pixel sits on the ground.
-	visual.offset = Vector2(-float(pivot[0]),-(float(data.frame_size[1])-float(pivot[1])))
-
-func _clip_base(moving: bool) -> String:
+## The clip it shows while its walk rests.
+func _rest_clip() -> String:
 	if tame_playing: return "tame"
-	if moving: return "flee" if state==State.WARY and data.timing_ms.has("flee") else "walk"
 	if state==State.CURIOUS and data.timing_ms.has("curious"): return "curious"
 	return "idle"
 
-func _animate(moving: bool, speed: float) -> void:
-	_voice.update(self,STATE_NAMES[state],speed if moving else 0.0,get_physics_process_delta_time())
-	var base := _clip_base(moving)
-	var clip := base+"_"+facing
-	if visual.animation!=clip:
-		var keep := visual.frame if base=="tame" and visual.animation.begins_with("tame_") else 0
-		visual.play(clip)
-		visual.frame = keep
-	# Walk and flee follow the real ground speed so the feet stay planted.
-	var locomotion := base=="walk" or base=="flee"
-	if locomotion:
-		var cycle_seconds := 0.0
-		var fps := maxf(1.0,visual.sprite_frames.get_animation_speed(clip))
-		for index in range(visual.sprite_frames.get_frame_count(clip)):
-			cycle_seconds += visual.sprite_frames.get_frame_duration(clip,index)/fps
-		var metres := float(data.get("ground_cycle_m",{}).get(base,WALK_CYCLE_METRES))
-		visual.speed_scale = clampf(speed/(metres/maxf(0.05,cycle_seconds)),0.5,MAX_ANIMATION_RATE)
-	else:
-		visual.speed_scale = 1.0
+## Shows the walk's pose, or at rest its own clips at their own pace.
+func _animate() -> void:
+	_voice.update(self,STATE_NAMES[state],0.0,get_physics_process_delta_time())
+	facing = walker.facing
+	if walker.resting():
+		var base := _rest_clip()
+		var clip := base+"_"+facing
+		if visual.animation!=clip or not visual.is_playing():
+			# The joy jump goes on from its frame when the direction changes.
+			var keep := visual.frame if base=="tame" and shown_clip=="tame" else 0
+			visual.play(clip)
+			visual.frame = keep
+		shown_clip = base
+		return
+	shown_clip = walker.clip
+	visual.animation = walker.clip+"_"+facing
+	visual.pause()
+	visual.frame = walker.pose
+
+## Its feet where the pose shown has them: each sets down by itself.
+func _place_feet(heading: Vector3) -> void:
+	var poses: Array = data.feet_m[shown_clip]
+	var spots := GaitMotion.foot_spots(poses[mini(visual.frame,poses.size()-1)],facing,GaitMotion.ground_centre(data,global_position),depth_share)
+	var lift := visual.position.y
+	feet.place(spots,contact.ground_y,heading,is_visible_in_tree(),_set_down,lift)
+	if contact.air==ActorContact.Air.NONE and lift<=ActorFeet.PLANTED_M: _set_down = false
 
 func _process(_delta: float) -> void:
 	if data.is_empty() or visual.sprite_frames==null: return
 	var clip := visual.animation
 	# The game lifts the sprite for jumps (library.json height_px, game pixels).
-	var heights: Array = data.get("height_px",{}).get(clip.get_slice("_",0),[])
-	visual.position.y = CardinalFacing.upright_metres(float(heights[visual.frame]),visual.pixel_size) if visual.frame<heights.size() else 0.0
+	var heights: Array = data.get("height_px",{}).get(shown_clip,[])
+	var jump := CardinalFacing.upright_metres(float(heights[visual.frame]),visual.pixel_size) if visual.frame<heights.size() else 0.0
+	visual.position.y = jump+(contact.lift() if contact!=null else 0.0)
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
 	var texture := visual.sprite_frames.get_frame_texture(clip,visual.frame)
@@ -321,11 +429,5 @@ func _process(_delta: float) -> void:
 		material.set_shader_parameter("element_tint",tint)
 
 func _on_animation_finished() -> void:
-	if visual.animation.begins_with("tame_"):
+	if shown_clip=="tame":
 		tame_playing = false
-
-func _snap_to_ground() -> void:
-	if not ground_probe.is_valid(): return
-	var hit: Dictionary = ground_probe.call(global_position.x,global_position.z,global_position.y)
-	if hit.has("position"):
-		global_position.y = float(hit.position.y)

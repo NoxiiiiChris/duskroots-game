@@ -40,7 +40,7 @@ from the brief. It does not replace the brief.
 - The Blender MCP sandbox forbids `read_factory_settings`; `master_common.reset_scene()` clears datablocks instead.
 - A save fails with "Unable to change object mode while transforming" if a transform is active in the Blender UI. Retry after the UI is idle.
 
-### Parallel-integration concerns
+### Parallel-integration concerns (historical, written before the merge of 2026-09-25)
 - Game mechanics on this branch (user decision 2026-09-24), now active with the Rifthollow: `asset_loader.gd` `clip_phases()`; `player.gd` reads jump phases (ground windup before the impulse, apex hang) and runs a ledge-fall state machine with height-dependent landing. Characters without `clip_phases` (the current `duskroot_default`) keep the exact legacy 8-frame jump. Godot tests on the branch pass: motion 246, sprite contract 4712, playable 20, art/UI 85, entity 57. The new phase path is exercised only once the Rifthollow is registered (integration).
 - Game files changed on this branch (user decision 2026-09-24): `game/art/shaders/character/dr_character_white_glow.gdshader` (new uniform `rift_radius`, the crack aura; `glow_radius` stays the outline halo; the default 6 reproduces the old look), `game/scripts/gameplay/player.gd` (`GLOW_DEFAULTS.rift_radius = 3.0` plus the uniform write), `game/scripts/presentation/animation_showcase.gd` (lab slider). Not yet verified in Godot, only through the WebGL translation. `test_art_ui.gd` checks the shader identifiers, which are all kept.
 - Nothing under `game/`, the shared `Documentation/` or `Project_Knowledge/` has been modified. `AGENTS.md` and `docs/animation-pipeline/standard.md` still state the 4-direction rule; they must be amended with the user's 8-direction decision in coordination with the main session.
@@ -51,17 +51,17 @@ from the brief. It does not replace the brief.
 ```text
 build_master.py (bpy)  geometry → box UV → rig → reference bake (marks) → toon material → rig → render rig → actions → .blend
 blender_entry.py        headless: character.json + profile → render_character() → raw logical PNGs + manifest
-build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (majority, 1-px lines, outline) → palette → NN ×2 → frames → strips → sheet → metadata → contact → QA → preview.html
+build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (majority, 1-px lines, outline) → palette → NN × the profile's `integer_scale` (1 for the active profile) → frames → strips → sheet → metadata → contact → QA → preview.html
 ```
 
 | Module | Purpose |
 |---|---|
-| `profiles/duskroot_pixel.json` | DUSKROOT_PIXEL_PROFILE: the only home of render and export constants |
+| `profiles/<profile>.json` | The only home of render and export constants; a character names its profile in `character.json` (`profile`). The Rifthollow uses `duskroot_pixel_192` |
 | `blender_render_rig.py` | Fixed ortho camera, fixed light rig, direction root rotation, `render_character()`, clay review |
 | `characters/rifthollow/character.json` | Blend path, object names, reference hash, per-animation sampling (`sample_frames`, `fps`, `loop`, rationale) |
 | `characters/rifthollow/build_master.py` | Reproducible master construction |
 | `characters/rifthollow/reference_bake.py` | Projects energy lines and face from the reference views onto the master (marks texture) |
-| `characters/rifthollow/actions.py` | Key poses for `RIFTHOLLOW_IDLE` and `RIFTHOLLOW_WALK` |
+| `characters/rifthollow/actions.py` | Key poses for `RIFTHOLLOW_IDLE`; the planned gaits come from `gaits.py` |
 | `characters/rifthollow/poses.py` | Rig stress poses (arms raised, crouch, leg lift, twist, jump/attack anticipation) |
 | `pixelpost.py`, `sheets.py`, `qa.py`, `contact.py`, `preview.py` | Post-processing, sheet builder, validation, QA images, HTML preview |
 | `compare.py` | `build/sprites/compare.html`: resolution variants (128/160/192/256) × face offsets side by side with the reference; synchronised playback, directions, zoom, backgrounds. Glow = the game shader `dr_character_white_glow.gdshader` translated to WebGL2 at page-build time (defaults from `player.gd`, element palettes from `element_matrix.gd`). Serve `build/sprites/` (launch config `sprite-compare`, port 8765) |
@@ -76,7 +76,7 @@ Phase 2 reuse: add `characters/<name>/{character.json, build_master.py, actions.
 - Markings: `textures/rifthollow_marks.png` (128×128, Non-Color, Closest; R = energy lines, G = eyes/mouth). It uses a box UV with four 64×64 sides, about 1 texel per sprite pixel. It is baked by `reference_bake.py`: each bright pixel of the S/N/E/W reference views (sources in `character.json` `marking_sources`) is ray-cast from the identical sprite camera onto the rest mesh, and the hit texel is painted. South paints first and wins; secondary views only paint surfaces they see head-on. UVs stick to the rest mesh, so the lines deform with the rig and match in every direction.
 - Material `RH_MAT_skin`: Diffuse → Shader to RGB → constant ramp (deep, shadow, base, light), plus lit-edge sheen, plus energy and face colours from the marks, all through flat Emission. The Standard view transform keeps the band colours exact.
 - Rig: `ROOT`, `COG`, `SPINE`, `CHEST`, `NECK`, `HEAD`, and `UPPERARM`/`FOREARM`/`HAND` and `THIGH`/`SHIN`/`FOOT` for `.L`/`.R` (deform). Controls: `IK_FOOT.L/R` (they own the feet, which keeps them planted) and `POLE_KNEE.L/R`; the pole angle is auto-calibrated. Rolls are aligned: local Z points forward on every spine and limb bone. Bone collections are `DEFORM` and `CONTROLS`. `COG` scale gives body squash. Stress poses were verified with clay renders.
-- Actions are single and direction-independent: `RIFTHOLLOW_IDLE` (frames 1–36, loop), `RIFTHOLLOW_WALK` (frames 1–16, in place, 8 × 100 ms), `RIFTHOLLOW_RUN` (frames 1–16, in place, lean plus flight phase, 8 × 70 ms) and `RIFTHOLLOW_JUMP` (9 clearly different, held key poses (pixel-art timing, no soft in-betweens): 0–1 ground crouch before the impulse (180 ms, user decision 2026-09-24), 2 launch, 3 rise hold, 4 apex hang (|vy| < 1.4 m/s), 5 fall hold, 6–8 landing) and `RIFTHOLLOW_FALL` (ledge fall: 0 enter after 0.12 s airborne, 1 hold, landing 2–3 light from 0.7 m, 4–5 heavy from 2.0 m, none below). Both are in place; physics moves the body. Frame phases travel as `phases` in the metadata and as registry `clip_phases` for the game.
+- Actions are single and direction-independent: `RIFTHOLLOW_IDLE` (frames 1–36, loop), `RIFTHOLLOW_WALK` and `RIFTHOLLOW_RUN` (walk and run are planned gaits since 2026-10-03: `characters/rifthollow/gaits.py`, 6 poses each since 2026-10-04, see "Rifthollow (runtime v4"; the old hand-keyed walk and run are deleted) and `RIFTHOLLOW_JUMP` (9 clearly different, held key poses (pixel-art timing, no soft in-betweens): 0–1 ground crouch before the impulse (180 ms, user decision 2026-09-24), 2 launch, 3 rise hold, 4 apex hang (|vy| < 1.4 m/s), 5 fall hold, 6–8 landing) and `RIFTHOLLOW_FALL` (ledge fall: 0 enter after 0.12 s airborne, 1 hold, landing 2–3 light from 0.7 m, 4–5 heavy from 2.0 m, none below). Both are in place; physics moves the body. Frame phases travel as `phases` in the metadata and as registry `clip_phases` for the game.
 
 ## Rifthollow A4.5 clips (integrated 2026-09-28)
 
@@ -117,12 +117,12 @@ clip review page (neutral / deutlich).
 
 | Clip | Poses | Loop | Style | Use in the game |
 |---|---|---|---|---|
-| `turn` | 4 (2 left, 2 right) | no | neutral | shown per intermediate octant when the facing changes, 100 ms each |
+| `turn` | 4 (2 left, 2 right) | no | neutral | shown per intermediate octant when the facing changes, 100 ms each; replaced by the planned turns (`turn_left`, `turn_right`, `turn_hop`, turn clips) of 2026-10-03 |
 | `run_turn` | 4 | no | neutral | 180° turn from a sprint (skid sound) |
-| `walk_start`, `walk_stop` | 2 each | no | deutlich | walking transitions |
-| `run_start` | 2 | no | deutlich | sprint start |
+| `walk_start`, `walk_stop` | 2 each | no | deutlich | walking transitions; replaced by the planned starts and stops of 2026-10-03 |
+| `run_start` | 2 | no | deutlich | sprint start; replaced by the planned start of 2026-10-03 |
 | `run_stop` | 3 | no | deutlich | sprint stop (skid sound) |
-| `run_to_walk` | 2 | no | deutlich | sprint released into a walk |
+| `run_to_walk` | 2 | no | deutlich | sprint released into a walk; replaced by the planned gait-change clips of 2026-10-03 |
 | `strike_right`, `strike_left` | 4 each (wind-up, contact, follow-through, recover; phases contact 1, cancel 3) | no | deutlich | two-hit combo (`PlayerStrike`), slash and hit leave the hand at the contact frame |
 | `idle_look` | 6 | no | deutlich | idle variant |
 | `idle_stretch` | 5 | no | deutlich | idle variant (evening: yawn instead) |
@@ -140,8 +140,8 @@ clip review page (neutral / deutlich).
 | `sit_edge_down`, `sit_edge`, `sit_edge_up` | edge sit | sit only | neutral | drop of 0.75 m or more within 1 m ahead; the sprite sits on the lip, the body stays |
 | `sit_chair_down`, `sit_chair`, `sit_chair_up` | chair sit | sit only | neutral | E at a chair (`BaseController`, scripted like the bed); **4 diagonals only** |
 
-- Modules: the shared `tools/blender_pixel/pose_kit.py` plus three clip
-  modules in `tools/blender_pixel/characters/rifthollow/`: `actions_moves.py`
+- Modules, all in `tools/blender_pixel/characters/rifthollow/`: `pose_kit.py`
+  (shared by the Rifthollow's clip modules) plus three clip modules: `actions_moves.py`
   (turn, transitions, strikes), `actions_life.py` (idles, gestures) and
   `actions_sit.py` (sits). Specs live in `character.json`
   (`pose_style_level` per clip).
@@ -171,9 +171,9 @@ eight directions:
 
 | Clip | Poses | Loop | Style | Use in the game |
 |---|---|---|---|---|
-| `wade` | 8 | yes | deutlich | gait in shallow water (lake shore, flooded columns, streams, ponds); high steps, arms out |
+| `wade` | 8 | yes | deutlich | gait in shallow water (lake shore, flooded columns, streams, ponds); high steps, arms out; replaced by the planned wade (6 poses) of 2026-10-03 |
 | `wade_idle` | 4 | yes | deutlich | standing in shallow water |
-| `trudge` | 8 | yes | deutlich | gait in snow and swamp biomes and on built snow, 85 % speed; a sprint plays `run` |
+| `trudge` | 8 | yes | deutlich | gait in snow and swamp biomes and on built snow (never on a plate, a floor or a world prop's paving), 85 % speed; a sprint plays `run`; replaced by the planned trudge (6 poses since 2026-10-04) of 2026-10-03 |
 | `stagger` | 4 | yes | deutlich | while the stagger status lasts (pixel stars circle the head) |
 | `knockback` | 3 | no | deutlich | on a shove of 1 m/s or more, facing the source |
 | `death` | 5 | no | neutral | falls onto the back (user 2026-10-01), then the figure dissolves into rift pixels |
@@ -211,15 +211,19 @@ eight directions:
 
 ## PIXEL_RENDER_PROFILE
 
+The Rifthollow's active profile, `tools/blender_pixel/profiles/duskroot_pixel_192.json`
+(named in its `character.json`; the 1552 runtime frames are 192×192). Creatures use
+the `duskroot_pixel_creature_*` profiles with the same pixel density.
+
 | Key | Value | Why |
 |---|---|---|
-| logical / output | 128² → 256² (NN ×2) | User choice. 64 lost the face and cracks. 80 and 96 do not scale to 256 by an integer, so the brief's candidates were not possible |
-| camera | ortho, fixed, elevation 25°, `ortho_scale` 2.56 (0.01 m per output px) | User choice. 35.264° (the game camera) flattened the head |
-| anchor | (128,192): the world origin maps to it through camera shift | Existing Duskroot standard |
+| logical / output | 192² native (`integer_scale` 1, no upscale) | User decision 2026-09-24, picked from the 128/160/192/256 comparison (`compare.py`). The game scales the frames through `pixel_size`. Alternatives kept: `duskroot_pixel.json` (128² → 256², NN ×2), `_160`, `_256` |
+| camera | ortho, fixed, elevation 25°, `ortho_scale` 2.56 (the frame spans 2.56 m, 0.0133 m per px: the pipeline pixel density) | User choice. 35.264° (the game camera) flattened the head |
+| anchor | (96,144): the world origin maps to it through camera shift | The same world framing as the former 256² frame's (128,192) |
 | directions | N NE E SE S SW W NW; the character rotates about Z (S 0°, SE 45°, E 90°, … SW 315°) | Brief: 8 real renders, no mirroring |
 | EEVEE | 1 sample, film filter 0, Standard view, transparent film, no motion blur | Native low-res composition, no AA |
 | supersample | render 2×, reduce with `pixelpost.pixelize` | Body: majority colour per 2×2 block (no point-sampling noise). Energy lines: coverage mask → Zhang-Suen 1-px skeleton, spurs ≤2 px pruned, components <3 px removed. Face: majority |
-| post | alpha ≥128 → 255 else 0; palette limit 24, no dither; `outline: inner_dark` (silhouette pixels → `deep`) | Pixel-art look close to the reference: 1-px lines and a dark contour (pending user review) |
+| post | alpha ≥128 → 255 else 0; palette limit 24, no dither; `outline: inner_dark` (silhouette pixels → `deep`), `outline_width` 2 | Pixel-art look close to the reference: 1-px lines and a dark 2-px contour |
 
 Community techniques adopted: native low-res render with AA off (KitagawaGameDev); Shader-to-RGB and constant ramp NPR (Blender Studio); rotating direction root with a fixed camera (DirectionalSpriteBatchRender, blender_renderActions); packing with rows as directions and columns as frames (blender_directional_spritesheets). Only the concepts were adopted; no third-party code or add-ons are used.
 
@@ -230,8 +234,8 @@ Community techniques adopted: native low-res render with AA off (KitagawaGameDev
 | Path | Contents |
 |---|---|
 | `renders/raw/<anim>/<dir>/` | Raw Blender output plus `manifest.json` |
-| `renders/logical/` | 128² cleaned and paletted frames |
-| `exports/frames/<anim>/<dir>/<char>_<anim>_<dir>_NNN.png` | 256² final frames |
+| `renders/logical/` | Cleaned and paletted frames at the profile's logical size (Rifthollow: 192²) |
+| `exports/frames/<anim>/<dir>/<char>_<anim>_<dir>_NNN.png` | Final frames at the profile's output size (Rifthollow: 192², equal to the logical size) |
 | `exports/strips/<char>_<anim>_<dir>_strip.png` | Per-direction strips |
 | `exports/sheets/<char>_<anim>_sheet.png` | Rows in canonical direction order; columns are the sampled frames |
 | `exports/sheets/<char>_<anim>_glow_sheet.png` | Energy-line mask (white), same layout as the sheet, for the Godot glow shader |
@@ -268,11 +272,13 @@ python3 tools/blender_pixel/creature_export.py slime --version v3
 ```
 
 Lessons: keep BODY+TOP lean below ~30 deg (more folds the cap into a knob); lobe
-weights must be broad; creature frames must be sampled as `source_color` and
-converted back to sRGB in the shader (the Compatibility renderer linearises them).
+weights must be broad. Colour space: see "Frame colours in creature shaders" below.
 The Duskroot post filter was removed (see `Documentation/domains/art-and-presentation/post-processing.md`).
 
 ## Moosling (Phase 2, integrated 2026-09-26)
+
+Locomotion since the rework (approved 2026-10-02): see "Planned locomotion" below; the walk and flee clips, the
+per-direction pivot and the runtime v3 of this section are replaced by runtime v4.
 
 User decisions 2026-09-26, each asked with options (full list in
 `tools/blender_pixel/characters/moosling/character.json` "decisions"):
@@ -302,10 +308,30 @@ World lighting (user request 2026-09-26): lit world sprites take the ground norm
 `game/art/shaders/README.md`). The Slime palette-ramp shader uses it too.
 
 Lessons: keep head + body forward pitch below ~8 deg (the moss cap hides the face
-mask at the 25 deg camera); in the Compatibility renderer the frame sampler returned
-the stored sRGB values here, so exact-colour matches in shaders test both the sampled
-and the linear_to_srgb values; the side-view antlers reach row 11, so jumps are
+mask at the 25 deg camera); exact-colour matches in shaders: see "Frame colours in
+creature shaders" below; the side-view antlers reach row 11, so jumps are
 game-driven and stretch stays below ~8 %.
+
+### Frame colours in creature shaders (one rule, measured 2026-10-03)
+
+In the Compatibility renderer (the project's renderer) a spatial shader's sampler
+returns the **stored sRGB values** of a frame, with and without the `source_color`
+hint, and `ALBEDO` and `EMISSION` are read as sRGB: the engine linearises them after
+`fragment()`. Measured with Godot 4.5.2 and 4.6 (ImageTexture, imported PNG,
+AtlasTexture; lit and unshaded). So a shader compares a frame's exact colour with
+the sampled value directly (`c.rgb * 255.0`) and writes sRGB colours to `ALBEDO`.
+
+What the shaders do today:
+- `dr_creature_crack_glow` and `dr_creature_crack_halo` match the crack colour on the
+  sampled value and also on its `linear_to_srgb` form. Only the first hits in this
+  renderer; the second is meant for a renderer that linearises `source_color`
+  samplers (Forward+, Mobile; not measured, the project does not use them).
+- `dr_creature_palette_ramp` (Slime) applies `linear_to_srgb` to the sampled grey and
+  writes `srgb_to_linear(col)` to `ALBEDO`. Both conversions are one too many here
+  and partly cancel: the grey reaches the ramp brighter than stored and the result is
+  shown darker than the ramp's colour. The Slime look approved in the game
+  (2026-09-26) is this shader's output; the ramp constants in `character.json`
+  therefore do not map the stored greys as their note describes.
 
 ## Fadenfuchs (Phase 2 queue 3, integrated 2026-09-27, wild only)
 
@@ -360,8 +386,10 @@ its runtime frames after the move, 2026-09-29/30):
 | `tools/blender_pixel/creature_material.py` | toon material (light steps x base colour or a flat sRGB colour, glow texels in the exact energy band) and the glow mask from colour rules limited by UniRig weights (`glow`) |
 | `tools/blender_pixel/creature_rig.py` | own named rig from UniRig joints and `guide_points` (`rig_setup`: `root_bone`, bones, leg IK with poles at `pole_offset`), `bind` (`weight_map` incl. `_idw` body weights, `weight_regions` to one `bone` or split by inverse distance among `bones`) |
 | `tools/blender_pixel/master_common.py` | helpers for every master builder: scene (`reset_scene`, `ensure_collection`, `move_to_collection`) and direction root (`new_scene`, needs character.json `prefix` and `direction_root`), `save_blend_copy`, texture I/O (`save_png`, `image_pixels`, GLB `base_texture`, `drop_glb_images`), `luma`/`hsv`/`srgb_to_linear`/`band_rgba`, `constant_ramp`, `smoothstep`, `segment_distance`, `calibrate_pole`, `finish_rig`, `assign_weights` |
-| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles (stride on the rig's IK targets), loop keys; poses may carry an unscaled `_add` (flight lift) and an `_fx` part (`split_fx`); procedural helpers `sampled` (a motion function sampled at each key pose's start time), `wave`, `envelope`, `ring` (Ancients) |
-| `tools/blender_pixel/creature_fx.py` | environment attacks with self-modelled effects (below): FX models, rigs and weights, the triangle budget, the ground-mask holdout, stepped FX actions, the FX render pass |
+| `tools/blender_pixel/creature_actions.py` | stepped CONSTANT keying, pose styles (stride on the rig's IK targets), loop keys; poses may carry an unscaled `_add` (flight lift) and an `_fx` part (`split_fx`); the procedural helper `sampled` (a motion function sampled at each key pose's start time); `MIN_KEY_GAP` is `creature_gait.KEY_GAP` |
+| `tools/blender_pixel/clip_motion.py` | pure Python, shared by the clip modules of every Ancient (Sylvaroth's `clips_move.py`, `clips_combat.py`, `actions.py` and Gaiathyr's import it directly): the curves `wave`, `envelope`, `ring`; the pose parts `FX_KEY` (`_fx`), `FK_KEY` (`_fk`), `merge`, `fx_pose`, `shown` (an FX entry only while visible, `VISIBLE`), `per_side` (the keyword values for one side out of `_l` / `_r` keys); the effect motions `burst`, `swirl`, `fall`, `shockwave`, `puffs` (dust clouds); `step` (a limb control's step from one spot to another) |
+| `tools/blender_pixel/creature_limbs.py` | Blender: limbs on IK controls that a clip may swing free (joint angles under `FK_KEY`, `solve()`, `pin`, the reach check; see "Gaiathyr", row "Stance and limbs") |
+| `tools/blender_pixel/creature_fx.py` | environment attacks with self-modelled effects (below): FX models, rigs and weights, the optional triangle budget (checked only when `character.json` has `fx_triangles`), the ground-mask holdout, stepped FX actions, the FX render pass |
 | `tools/blender_pixel/fx_materials.py` | FX materials: toon on a flat colour, the exact glow band, and the ground material (the game's terrain textures, top/side, stuck to chunks or live in place) with `set_ground` |
 | `tools/blender_pixel/fx_meshes.py` | pure-geometry effect generators built from triangles (numpy, no bpy) |
 | `tools/blender_pixel/creature_reference.py` | cuts an 8-view sheet (magenta key or flood fill, `cuts_x`; transparent sheets by `search_boxes`, Fadenfuchs), frames the views at the render's South height, derives the palette (also from a pre-cut `reference_dir`, Moosling) |
@@ -394,6 +422,57 @@ python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites
 python3 tools/blender_pixel/creature_export.py <id> --version v1
 ```
 
+## Ancients: order and production pattern (user 2026-09-30, 2026-10-02)
+
+The eight Ancients are built one after another in the order of `AncientRegistry`, each in its own fresh
+session (user 2026-09-30: when one is completely finished it is documented and the next one is handed over,
+same pattern). Sylvaroth is the worked example for every step and Gaiathyr the one for a figure with four
+ground contacts and clips planned from a timeline; the user's briefing with each Ancient's rig
+archetype is [ancients_briefing.md](ancients_briefing.md). No Ancient appears in normal play
+([plan §14.3](../../Documentation/plan/ancients.md)): everything below ends on the promo/dev test stage.
+
+| # | Ancient | Force | Archetype (briefing) | State |
+|---|---|---|---|---|
+| 1 | Sylvaroth | nature | heavy humanoid biped | **complete** (2026-10-02): master, 29 clips, FX layer, C+ look, runtime v2, test stage and script API, 17 sounds, locomotion and world contact. Open: idle, emerge and the attacks move to the 100 ms beat with his fight design |
+| 2 | Gaiathyr | earth | colossus on fists and feet (two-armed as delivered, user 2026-10-02) | **complete** (2026-10-04): master, 39 clips at 100 ms, FX layer, C+ look, runtime v1, test stage (`--stage=ancient --ancient=gaiathyr`), four ground contacts, blows with test values, 24 sounds. Open: his fight (the blows are test values), heavy-step variants per surface with the audio package, the size of the export in git (see "Gaiathyr" below) |
+| 3 | Nerevyth | water | serpentine leviathan, no legs | **next**: phase 1 handed to a fresh session (2026-10-04); source: back too flat, 15 joints (see "Carried over to the next Ancient" below) |
+| 4 | Pyrathos | flame | four-legged volcanic reptile | queued |
+| 5 | Iskariel | frost | slender quadruped, antlers | queued |
+| 6 | Aurelion | sun | four-winged bird, floating | queued |
+| 7 | Selunara | moon | floating moth / manta | queued |
+| 8 | Astravae | star | abstract cosmic organism | queued |
+
+The pattern per Ancient. Design, art and scope points are asked, never decided (skill
+`duskroot-blender-sprites` §1); each phase is committed after its code check and merged only with the user's OK.
+
+| Phase | What | Sylvaroth reference |
+|---|---|---|
+| 1. Blender master and review (fresh session, own worktree) | Ask first: size, clip list (movement, combat, calming), gaits, environment attacks and their effects, glow parts. Inspect the source in Blender. `tools/blender_pixel/characters/<id>/` with the rig after the briefing's archetype, a natural stance, procedural-then-stepped clips, locomotion by the locomotion quality rule (gaits as functions of time at 100 ms, start and stop, step turns, `"travel": true`; a character that plans its clips from `gaits.py` and `timeline.py` (Gaiathyr) gets its character.json entries and the runtime gait table from `python3 tools/blender_pixel/gait_specs.py <id>`), the FX layer, the data pass and the C+ look (`creature_cplus.py derive <id> --write`). Review page `ancients_preview.py --render --only <id>` (`--jobs N`: N Blender renders at a time); the user reviews, then the merge | "Ancients pilot: Sylvaroth", "Locomotion" row, "Environment attacks with self-modelled effects"; for a figure with four ground contacts "Gaiathyr" |
+| 2. Game integration and sounds (fresh session) | `creature_export.py <id> --version v1 --layers` (layered strips with `feet_m`, `travel_m`, `cues`, `abilities`) into `game/assets/runtime/ancients/<id>/v1/`; `AncientActor` on the test stage (`--stage=ancient --ancient=<id>`; the export version of each Ancient is in `AncientActor.VERSIONS`) with the `runtime` block (gaits, feet, `runtime.feet` for limbs that differ in radius, shadow, weight and step sound, `runtime.travel_clips` for one-shots that carry the body, turns, hit clips); `creature_export.py` saves every strip as a palette PNG with identical pixels when it has at most 256 colours, ground contact through `ActorContact` / `ActorFeet` / `Footfalls`, abilities as blows through `WorldImpacts` with test values; the stage and prop-stage captures as evidence; sounds through the `duskroot-audio` skill (asked, then generated); the TikTok session gets the commit hash | "Sylvaroth in the game", "World contact of every mob", "Abilities act on the world" |
+| 3. Documentation and handover | The state table above, [art/blender/ancients/README.md](../../art/blender/ancients/README.md), the canon row ([ancients.md](../../Documentation/domains/narrative-and-cultures/ancients.md)) when the build changed the archetype, `Documentation/plan/ancients.md`, `Project_Knowledge/project-state/`, the progress log, the per-phase audio check, the Ancients lane in `Documentation/roadmap/roadmap.json` (then `build_roadmap.py`, after the merge `--desktop`), the document layer; then the next Ancient goes to a fresh session | this section |
+
+Shared code first: what a new Ancient needs and Sylvaroth's modules already hold (gait machinery, pose parts,
+FX motion, the stage and the actor) is lifted into the shared modules instead of copied (`creature_gait.py`
+for the planned gaits, `clip_motion.py` for the curves, effect motions and pose merging, `creature_limbs.py` for
+limbs on IK controls that a clip swings free); a change to the shared creature kit needs the pixel-identity
+check of every approved character. Sylvaroth's locomotion and
+world contact were added after his first version (2026-10-01/02); for the other seven both are part of
+phases 1 and 2 from the start.
+
+### Carried over to the next Ancient (Nerevyth; user decisions 2026-10-04)
+
+- **Capture tools:** `game/tests/capture_ancient_stage.gd` is still sized for Sylvaroth: the strides mode cuts a
+  slow walk at `STRIDE_MAX_CELLS` (160 poses) and the contact mode's `CONTACT_CELL` (200 x 120 px) is too small
+  for Gaiathyr. They are adapted with Nerevyth's phase 2 (user 2026-10-04: not before), per Ancient like the
+  stage glade.
+- **`ancient_actor.gd` is at 590 lines:** the next addition splits it by responsibility first (CLAUDE.md, Code standards).
+- **Export size:** Gaiathyr's runtime export weighs 127 MB in git (Sylvaroth 47 MB). Left as it is for now (user
+  2026-10-04); the question returns when more Ancients arrive and is asked then, not decided.
+- **Nerevyth's source:** the back is too flat and the source has only 15 joints for a serpent body
+  ([art/blender/ancients/README.md](../../art/blender/ancients/README.md) "Known fixes before the rebuild"); the
+  briefing's archetype is a serpentine leviathan without legs (16 to 24 spine bones, fins), so the locomotion
+  quality rule and the ground contact need their own answer for a body without feet: asked in phase 1.
+
 ## Ancients pilot: Sylvaroth (branch `feature/ancients-pilot`, 2026-09-30, Blender master only)
 
 User decisions 2026-09-30 (the user's "rig and animate the 8 Ancients" briefing, reshaped in two question
@@ -405,7 +484,7 @@ Sylvaroth **~6 m** tall; **cracks + chest crystal glow**.
 
 | Item | State |
 |---|---|
-| Files | `tools/blender_pixel/characters/sylvaroth/`: character.json, build_master.py, actions.py (registry, rig stress), poses.py (pose parts, stance, FX motion), clips_move.py, clips_combat.py, fx.py (effect models); master `art/blender/ancients/sylvaroth/sylvaroth_master.blend` + `textures/` |
+| Files | `tools/blender_pixel/characters/sylvaroth/`: character.json, build_master.py, actions.py (registry, rig stress), poses.py (pose parts, stance; the FX motions are in the shared `tools/blender_pixel/clip_motion.py`), clips_move.py (movement and the gaits, see "Locomotion" below), clips_combat.py, fx.py (effect models); `tools/blender_pixel/creature_motion.py` (feet and travel per key pose); master `art/blender/ancients/sylvaroth/sylvaroth_master.blend` + `textures/` |
 | Rig | 38 bones: Root, Hips, Spine_01..03, Chest, Neck, Head, Antler_L/R_01..03, Clavicle/Shoulder/Elbow/Wrist/Fingers_L/R, Thigh/Knee/Ankle_L/R with foot IK Root_Foot_L/R and Knee_Pole_L/R, Dangle_Cape_L/R, Dangle_Tabard_01/02. Limbs weighted from the UniRig groups, the body by inverse distance, antlers / cape / tabard by weight regions |
 | Clips | on a natural stance (user 2026-09-30: never the A-pose), 17 clips: Stance; movement Idle_Ambient (4.0 s loop), Walk_Heavy (3.2 s loop), Charge (1.2 s loop), Turn_Left/Right_90, Emerge, Submerge, Stagger, Calm (the end of a boss fight: calming, not death); combat Resonance_Awaken, Attack_Primordial (slam), Swipe_Combo, Root_Spikes, Thorn_Volley, Roar, Hit_React; FX layer on 11 of them; rationale per clip in character.json |
 | Pixel look | user 2026-09-30 ("die Pixelart-Texturierung wie den Duskroot-Stil integrieren"): every frame also renders a **data pass** (`character.json` `data_pass`; `blender_render_rig.render_data`: Raw, R = the toon light input, G/B = 16-bit view depth; the manifest's `data` holds the encoding and `flat_light`, the toon light of an unshadowed flat ground). `creature_layers.post_character` posts every clip in parallel into `build/sprites/<id>/pixel/`: the body in its look (`style` `post`; while the user compares, each `style_variants` entry with its `post`: A creature standard = `pixelpost` with the derived `palette`, B **C+** = `creature_cplus.py`, C chunky + outer outline like the Glutkäfer; `build.py` sheets take only `pixelpost` looks), the FX layer always in C+. `creature_cplus.py derive <id> --write` takes the C+ materials, the tone cuts (and, for a creature-post look, the palette) from the stance. **Sylvaroth: look B, C+ like the props** (user 2026-09-30, from A/B/C); density kept at 0.030 (user) |
@@ -419,17 +498,177 @@ stage generated in the normal grass biome**, where the TikTok captures steer him
 **baked ground set** under him; glow in the **mint of the review plus a green chest light**; **only the body**
 casts the sun/moon shadow; he **tramples cover and leaves prints** like every mob; sounds **wood, stone and
 organic with a mystic layer**. 2026-10-01: in the final promo shot only the Ancient is visible (the Rifthollow
-hidden).
+hidden). Locomotion, ground contact and abilities that act on the world (user decisions 2026-10-01) are built on branch
+`feature/actor-world-contact`, merged into main 2026-10-02. Locomotion plays at the world's 100 ms beat like the Moosling (it
+fits the world's style and does not look like stop-motion; still pixel art); only locomotion for now (walk,
+charge, quarter turns and the new gaits), idle, emerge and the attacks stay as approved until the user
+decides; he has real depth: ground contact and motion in space; no promo or sequence video until the user
+asks (Blender frames and review images are allowed).
 
 | Part | How |
 |---|---|
 | Frames | the reviewed pilot pixel frames, reproduced from the pilot's raw renders (`ancients_preview.py --post`): 3110 of 3368 hash-identical; the stone ground set re-rendered (`build.render_raw(..., fx_ground="stone")`) because the game's `stone_top.png` changed after the pilot |
-| Export | `python3 tools/blender_pixel/creature_export.py sylvaroth --version v1 --layers` -> `game/assets/runtime/ancients/sylvaroth/v1/` (schema 3, `layout: layered_strips`): one strip of cropped frames per clip and direction (body) and per clip, ground set and direction (FX, 640 canvas); `library.json` holds per frame `[strip_x, crop_x, crop_y, w, h]` (null = empty), `visible_px`, timing, semantics, `cues` (character.json animation `cues`: semantic -> sound ids), `ground_cycle_m` and the character.json `runtime` block; `provenance.json` holds the sha256 of every strip and of its source frames. 416 strips, 24 MB |
-| Runtime | `AncientActor` (`game/scripts/entities/ancients/ancient_actor.gd`): body and FX as two AnimatedSprite3D driven by one stepped clock in `_process(delta)` (no timers, deterministic under `--fixed-fps`); AtlasTextures whose margin restores the canvas (pivot unchanged); crack glow + halo shaders in the band colour (`crack_white` 0), the FX layer with `ground_depth` (every FX pixel takes the depth of the ground point under the foot of its own texel column: upright spikes sort at their base, rings like the ground), green OmniLight at the chest (height follows the visible figure), crystal pulse, ContactShadow, SpriteSunShadow (body only), GroundCoverField actor while the figure stands on the ground |
-| Script API | `AncientActor.spawn(app, id, at, face, hidden)`, `play(clip)`, `clip_finished(clip)`, `is_done()`, `face(dir)`, `hold(pose)`, `freeze()`, `release()`, `walk_to(point, then)` / `walk_path(points, then)` + `arrived` (walk_heavy at `ground_cycle_m` 3.24 m per 3.2 s), `pulse_crystal(count, interval_s)`, `speed`, `glow`, `shown`, `cue(id, semantic, at)`; quarter turns end facing two octants left/right in the stance (`runtime.turns`) |
+| Export | `python3 tools/blender_pixel/creature_export.py sylvaroth --version v2 --layers` -> `game/assets/runtime/ancients/sylvaroth/v2/` (schema 3, `layout: layered_strips`): one strip of cropped frames per clip and direction (body) and per clip, ground set and direction (FX, 640 canvas); `library.json` holds per frame `[strip_x, crop_x, crop_y, w, h]` (null = empty), `visible_px`, timing, semantics, `cues` (character.json animation `cues`: semantic -> sound ids), `abilities` ({clip: {pose index: [blows]}} from character.json `abilities`, see "Abilities"), `feet_m` {clip: [per pose [[left, forward, up] per foot]]} and `travel_m` {clip: [per pose]} in game metres (written by `tools/blender_pixel/creature_motion.py`, which runs in Blender on the master without a render), `camera_elevation_deg` and the character.json `runtime` block (`ground_cycle_m` is gone); `provenance.json` holds the sha256 of every strip and of its source frames. 504 strips, 45 MB. v1 is removed from the game (backup `~/Desktop/Duskroot_Archive/2026-10-01_sylvaroth_v1_runtime_and_pixel_frames.zip`, sha256 `702b5239...`; master before the locomotion change: `~/Desktop/Duskroot_Archive/2026-10-01_sylvaroth_master_before_locomotion.blend`). The 344 strips of clips that were not re-sampled are hash-identical between v1 and v2; the rebuilt master reproduces untouched clips pixel-identically (checked on idle_ambient, stagger, hit_react: 320 frames) |
+| Runtime | `AncientActor` (`game/scripts/entities/ancients/ancient_actor.gd`): body and FX as two AnimatedSprite3D driven by one stepped clock, walk and ground contact, all stepped in `_physics_process` (no timers, deterministic under `--fixed-fps`; stepping in `_process` made the cover field read the actor's place one frame late and the grass flickered at the feet). `AncientLook` (`ancient_look.gd`) holds the sprites, the glow, the chest light and the sun shadow: AtlasTextures whose margin restores the canvas (pivot unchanged); crack glow + halo shaders in the band colour (`crack_white` 0), the FX layer with `ground_depth` (every FX pixel takes the depth of the ground point under the foot of its own texel column: upright spikes sort at their base, rings like the ground), green OmniLight at the chest (height follows the visible figure), crystal pulse, SpriteSunShadow (body only), GroundCoverField actor while the figure stands on the ground. The per-foot contact shadow is `ActorFeet` (see "Ground contact") |
+| Script API | `AncientActor.spawn(app, id, at, face, hidden)`, `play(clip)`, `clip_finished(clip)`, `is_done()`, `face(dir)`, `hold(pose)`, `freeze()`, `release()`, `walk_to(target, then, gait)` / `walk_path(points, then, gait)` + `arrived` and `blocked(at)`, `gaits()`, `pulse_crystal(count, interval_s)`, `speed`, `glow`, `shown`, `cue(id, semantic, at)`; quarter turns end facing two octants left/right in the stance (`runtime.turns`). Changes for the TikTok session (2026-10-01): data root v2 (since Gaiathyr's phase 2 `AncientActor.data_root(id)` reads the export version per Ancient from `AncientActor.VERSIONS`: sylvaroth v2, gaiathyr v1; the old `DATA_ROOT % id` is gone); `walk_to` takes a gait; `runtime.gaits` + `runtime.default_gait` replace `runtime.walk_clip`; a new cue semantic "footfall" (id empty) fires per foot set down; `actor.contact_shadow` no longer exists (`actor.feet`). World contact (WP2, 2026-10-01): a stride that meets a cliff, a solid prop, a piece or a deep-water lid ends the walk through the gait's stop and emits `blocked(at)` before `arrived` (see "Locomotion" and "World contact of every mob"). Abilities (WP3, 2026-10-01): `take_hit(amount, from, element, push, attacker)` (a blow met him), and the signal `struck(blow, report)` (one of his blows was resolved by `WorldImpacts`; `AncientBlows` deals them; the signal `hit` was removed, no listener) (see "Abilities") |
+| Locomotion | Blender: `tools/blender_pixel/characters/sylvaroth/clips_move.py` has one parametric `Gait` (WALK = the reviewed Walk_Heavy values, SLOW, MARCH), `gait_at`, `gait_start_at` (stance -> the gait's mid-step pose -> its own half step to the left strike) and `gait_stop_at` (after the left or right strike: roll over the striking foot, the other sets down into the stance); the quarter turns are four steps of an eighth turn so a foot never turns on the ground. `actions.py` registers per gait the loop, `_start`, `_stop_l`, `_stop_r`, checks that the character.json clip lengths equal the motion's, and has `travel(anim)`: master metres the body moves per key pose, so the planted foot stays put. Every locomotion clip is stepped at 100 ms per pose and carries `"travel": true`. Clips (29 in total, 17 before): `walk_heavy` 32 poses (3.2 s, 3.24 m per loop, 1.01 m/s), `walk_heavy_start` 13, `walk_heavy_stop_l/_r` 13 each; `walk_slow` 40 (4.0 s, 1.95 m, 0.49 m/s, stance share 0.6), `walk_slow_start` 13, `walk_slow_stop_l/_r` 17; `march` 20 (2.0 s, 4.14 m, 2.07 m/s), `march_start` 10, `march_stop_l/_r` 10; `charge` 12 (1.2 s, 5.62 m, 4.69 m/s); `turn_left_90` / `turn_right_90` 18 (1.8 s). Game: gaits come from library.json `runtime.gaits` (walk, slow, march, charge). `walk_to` / `walk_path` turn in quarter turns toward the way while it is two or more octants off, play the gait's start, its loop for a whole number of half cycles and the stop that begins on the strike reached; the strides are fitted to the distance (stretch at most 1.3). The body moves only at a pose change, by `travel_m` of the pose left, so the planted foot never slides. Toward and away from the camera a stride covers sin(25 deg)/sin(35.26 deg) = 0.73 of the ground, because the sprites are rendered at 25 deg and the game looks at 35.26 deg: the feet stay planted on screen in the four screen-cardinal directions, diagonals are approximate. Collision (WP2, 2026-10-01): each stride is tested with `test_move` against cliffs, solid props, pieces and deep-water lids; a hit ends the walk through the gait's stop and `blocked(at)` is emitted before `arrived`. Open: a 45 degree facing snap at a walk's start when the way is one octant off (Sylvaroth has no 45 degree turn clip; the actor now picks the widest turn clip that does not turn past the way, so Gaiathyr, who has 45 and 90 degree clips, does not snap); charge has no start or stop clips; idle, emerge and the attacks keep their approved slower beats (the user decides later) |
+| Ground contact | The body follows the ground every step (also under rift edits); the sprite eases after a height step. `ActorFeet` (`game/scripts/entities/contact/actor_feet.gd`, shared by actors): each foot is its own contact from `feet_m`: a contact shadow that shrinks as the foot lifts, its own push slot in the cover (GroundCoverField) and a footfall when it sets down. character.json `runtime` values: `foot_radius_m` 0.45, `foot_shadow_m` [1.1, 0.55], `footfall_weight` 8, `footfall_surface_db` 4, `depth_half_width_m` 1.6, `push_radius_m` 0.4 (the body's own small push); `contact_shadow_m` is gone. `Footfalls` (`game/scripts/presentation/footfalls.gd`, shared presenter, group "footfalls", `Footfalls.of(node).land(at, weight, radius, heading, volume_db)`): the surface's step sound (GroundSurface), a puff in the ground's colours or a splash (PixelParticles; preset "stomp" from weight 3 up), the print and flattened cover (`GroundCoverField.footfall`) and a tremor (`CameraTremor`, `game/scripts/presentation/camera_tremor.gd`: a short vertical kick of the view in whole screen pixels, fading with distance; it has an `enabled` flag but no settings entry yet, accessibility). The player's strides (`FootstepDust`) report through Footfalls with unchanged behaviour. `GroundCoverField` metas: `DEPTH_WIDTH_META` (an actor sets its sprite's half width) and `OWN_FOOTFALLS_META` (the actor reports its own footfalls: no distance-based prints and trail) |
+| Abilities | what his clips do to the world on the stage (WP3, user 2026-10-01; never in normal play; see "Abilities act on the world"): character.json `abilities` lists per clip and frame semantic (pose) the blows, in game metres from his ground centre as the sprite shows it; `creature_export.py` writes them into library.json `abilities` (per clip and pose) and `AncientActor` fires each at its pose. **All numbers are test values; his fight is designed with the encounter.** Slam (`attack_primordial`, pose `impact`): reach 5 m, damage 50, push 11, stagger 1.2 s, a dent of radius 2.4 m x 2 steps, props rock within 16 m. Swipe combo (`swipe_combo`): two arcs of 150 deg, reach 3.2 m, damage 30, push 8. Root spikes (`root_spikes`): the stomp (reach 2.4 m, damage 15, stagger) and five spikes along 2.0 to 7.4 m ahead (damage 35, push 7, each a dent of 0.8 m x 1 step; one volley: each body is hit once). Thorn volley (`thorn_volley`): three bands out to 7.3 m in a 70 deg fan, damage 18, one volley. Roar (`roar`): reach 8 m, no damage, push 7, stagger 1 s, props rock within 20 m. Charge (`charge`): a ram arc at each foot strike, damage 40, push 12. Emerge and submerge shake the ground and props. `AncientBlows` (`game/scripts/entities/ancients/ancient_blows.gd`, split out of `AncientActor`) deals the blows, volleys included. Hit reactions: `AncientActor.take_hit` standing plays `hit_react`, or `stagger` from 30 damage (`runtime.hit_clip`, `stagger_clip`, `stagger_damage`); walking or in the middle of a clip he does not react, and a held pose (a capture still) does not either; he takes no damage. `creature_export.py` validates `abilities` (a positive `reach_m` per blow, clip names must exist) |
 | Stage | `AncientStage` (`--stage=ancient [--ancient=<id>]`, or a script sets `app.developer_stage = AncientStage.ID` before `app.open_world(null)`): seed 1, `TerracedWorldGenerator.forced_climate = "grass"` (generator identity carries it), streaming pinned to the spawn anchor, the player within 28 m, mobs disabled, a 6.5 m prop-free glade round `AncientStage.spot(app)` (8 m screen-up of the centre). The Animation Lab (F6) has an "Ancients" tab (clip, direction, crystal pulse, walk, glow) |
-| Evidence | `tests/capture_ancient_stage.gd -- sheets` (every clip x 8 directions x pose at 1 texel = 1 px, night and noon) and `-- sequence` (the promo choreography through the API, every frame + events.json with the cues); `tests/capture_prop_stage.gd -- ancients` for the size check |
+| Evidence | `tests/capture_ancient_stage.gd -- sheets` (every clip x 8 directions x pose at 1 texel = 1 px, night and noon), `-- sequence` (the promo choreography through the API, every frame + events.json with the cues), `-- strides` (per gait and direction one cell per pose at a fixed camera), `-- contact` (48 consecutive game frames cropped round the feet: frame differences only at pose changes and at the grass wind step) and `-- blows` (per clip a strip of stills of his blows, see "Abilities act on the world"; `--steady` for steady shots: view tremor off and the player out of the blows, `AncientStage.steady(app)`); `tests/capture_prop_stage.gd -- ancients` for the size check (unchanged: reads 6.58 m, target 6). The Animation Lab (F6) tab "Ancients" has a gait picker and "Gehen (hin und zurück)", which walks toward the picked direction in the picked gait and back. The user approved the new gaits on 2026-10-01 ("Die Animationen sind sehr gut geworden") and wants this quality for all other Ancients and for all mobs and characters |
 | Sounds | 17 events `sfx_cr_sylv_*` (Documentation/audio/sfx-master-plan.md §4.10), cued per pose semantic and played positionally through `AudioDirector` |
+
+## Gaiathyr (Ancient 2, complete 2026-10-04)
+
+**Gaiathyr is complete as the second Ancient (2026-10-04)** and plays on the promo/dev test stage only.
+Phase 1 (Blender master, clips, FX layer, pixel look, review page) was built on branch
+`claude/amazing-neumann-ff3c25` and approved by the user on 2026-10-03 (the clips, the look, the start and stop
+lengths, the chest core); phase 2 (game integration and sounds) was built on 2026-10-04 on branch
+`claude/peaceful-shaw-dea9e4` (commits `4cbf35963` integration, `dc2f32fe8` sounds) and merged into main the same
+day (`9f0f0a02a`); phase 3 (documentation, handover of Nerevyth) closed him on 2026-10-04. The decisions in the
+table are the user's of 2026-10-02, 2026-10-03 and 2026-10-04. The pattern is Sylvaroth's ("Ancients: order and
+production pattern"); Gaiathyr is the worked example for a figure with four ground contacts.
+
+| Item | State |
+|---|---|
+| Decisions | user 2026-10-02: the model **stays two-armed as delivered** (the briefing's four-armed rig does not apply); size **6 m** to the crystal tip in the knuckle stance (about 5.5 m wide, 4.3 m deep); sprite density `game_pixel_size` **0.030** like Sylvaroth; body look **C+**, FX layer C+; **knuckle-walker on fists and feet, four ground contacts**; glow = the amber mineral veins, the chest core and the crystals; **every clip at the world's 100 ms beat from the start**, idle and attacks too; modelled angular dust clouds on the heavy impacts in the ground's colours; the FX polygon limit lifted (see "Environment attacks") |
+| Source | `art/blender/ancients/gaiathyr/source/gaiathyr_source.glb` (hash in [art/blender/ancients/README.md](../../art/blender/ancients/README.md)). It is **not four-armed**: a colossus on fists and feet (gorilla-like), two huge arms, two short pillar legs, no lower utility arms. It faces -Y; 1.70 GLB units to the crystal tip, 1.56 wide, 1.22 deep; 25 UniRig joints; a stray object `Icosphere`. The briefing's four-armed rig ([ancients_briefing.md](ancients_briefing.md) §1.2) therefore does not apply |
+| Files | `tools/blender_pixel/characters/gaiathyr/`: `character.json`; `build_master.py`; `poses.py` (pose parts, bone axes, the measured rest spots); `gaits.py` (the planned locomotion: four limbs, loops, starts, stops, turns; `specs()`, `runtime()`, `check()`); `timeline.py` (every authored clip's length, pose semantics and effect objects; every mark and clip length lies on the 100 ms beat, checked when the module loads; a pose's `frame_semantics` is the mark that begins on it, the following poses count on: `beat_R`, `beat_R.1`); `clips_move.py` and `clips_combat.py` (the authored clips as functions of time), `clips.py` (their registry); `fx_layout.py` (names and sizes of the effect objects, pure) and `fx.py` (builds them in Blender); `actions.py` (registry, rig stress, keying). Shared modules: `creature_gait.py`, `clip_motion.py`, `creature_limbs.py`. Master `art/blender/ancients/gaiathyr/gaiathyr_master.blend` + `textures/` (base, glow mask). Profile `tools/blender_pixel/profiles/duskroot_pixel_creature_384.json` (384 px frame, anchor 192,292; the 320 px frame clipped the reared attacks); FX canvas 768 px |
+| Rig | own rig after the briefing's hierarchy from the UniRig guide joints: `Root`; `Body` (a control at the ground centre: the whole body's place, height and yaw), `Pelvis`, `Lower_Spine`, `Upper_Spine`, `Broad_Head`, `Jaw`; `Clavicle`, `Shoulder`, `Elbow`, `Fist` L/R; `Thigh`, `Knee`, `Ankle` L/R; the ground controls `Root_Fist_L/R` and `Root_Foot_L/R` with the poles `Elbow_Pole_L/R` and `Knee_Pole_L/R`. The source's rest pose already is the natural knuckle stance; the clips stand on it crouched by 0.1 m (master) so the limbs have slack |
+| Stance and limbs | knuckle-walker on fists and feet, four ground contacts. All four limbs are on IK; the fists are ground contacts like the feet: `rig_setup.legs` lists fist L, fist R, foot L, foot R (the planner's limb order, and the order of `feet_m` in the later export). A limb a clip swings free (a fist leaving the ground) is authored as joint angles under `FK_KEY`; `creature_limbs.solve()` poses the rig with them, reads where the limb's end is and writes that as the control's and the pole's keys (`pin` blends toward a planted spot, so a fist leaves the ground and lands without a jump); it checks that the IK shows the authored pose (5 mm) and that no control is further from its limb's root than the limb is long (the reach check: an overstretched limb would tear its end off); a build reports every such fault at once |
+| Locomotion | planned with `creature_gait.py` in `gaits.py` (planted limbs hold by construction): a **four-beat** footfall (left foot, left fist, right foot, right fist; three limbs always stand) for the slow stride, the walk and the march; the **charge is a gallop** (both fists, then both feet). Every gait has its loop, a start out of the stance and a stop after each side's strike (`_stop_l`, `_stop_r`; the charge: after the fists' and after the feet's); the four-beat stops run their step clock faster (`stop(..., cycles=)`), the starts set every limb that lands down where the loop has it (`start(..., join=True)`). On the spot he turns in steps of 45 degrees, the limbs in diagonal pairs (`step_turn` with limbs that step together); a 90 degree turn is two 45 degree stages (`rounds`). The gaits are in the table below. **Start and stop lengths follow from the planted limbs, not from a free choice**: a limb that stands through a start must end where the loop has it, so the body has to cover the gait's reach meanwhile (kept as built, user 2026-10-03). `gait_specs.py` writes every clip's character.json entry (`"travel": true`, 100 ms per pose) and the runtime gait table (`slow`, `walk`, `march`, `charge`, default gait `walk`, `turns`, `rest_clip` stance, `idle_clip` `idle_ambient`) |
+| Clips | 39 clips, 882 poses, all at 100 ms: `stance`; `idle_ambient` 4.0 s loop; the four gaits with `_start`, `_stop_l`, `_stop_r` each (16 clips); `turn_left_45` / `turn_right_45` (0.8 s) and `turn_left_90` / `turn_right_90` (1.6 s); `emerge` 4.0 s; `submerge` 3.2 s; `stagger` 1.6 s; `hit_react` 0.6 s; `calm` 4.4 s (the end of a boss fight: calming, never death); `rock_shell_close` 1.2 s, `rock_shell_hold` 1.6 s loop, `rock_shell_open` 1.4 s; `tectonic_leap` 3.0 s (travels about 4 m); `resonance_awaken` 5.0 s; `attack_primordial` 4.0 s (two-fist slam, tectonic shockwave); `fist_combo` 3.0 s; `basalt_pillars` 3.6 s; `boulder_throw` 3.6 s; `crystal_volley` 3.2 s; `roar` 3.5 s (with a quake); `chest_drum` 3.0 s |
+| Effects | the FX layer (mandatory for every Ancient, see "Environment attacks"): what is torn out of the ground wears the ground (debris, the shockwave's slabs and cracked ring, the mound, crack stars, the boulder, the slabs of the rock shell, rubble at the columns' feet); his own matter keeps its materials: hexagonal basalt columns with glowing seams, amber crystal shards, stone chips, the amber light ring; **modelled angular dust clouds** on the heavy impacts in the ground's colours (user 2026-10-02). Ground sets of the review: grass (default), stone, snow, desert, swamp. **No polygon limit** (user 2026-10-02), built efficiently: about 25k triangles for all effect objects together, no `fx_triangles` budget entry. Only the shockwave is rigged (a ring bone that widens, one bone per slab) |
+| Pixel look | **C+ body** (`style` `post` `cplus`, like Sylvaroth and the props; user 2026-10-02) and C+ FX layer; `creature_cplus.py derive gaiathyr --write` takes the derived materials from the rendered stance. Glow (character.json `glow`): the amber mineral veins, the chest core and the crystals. The baked texture has no bright chest core, so the glow rules take the orange seams of the chest front and the face as the core (rule `chest_core_and_face`; kept so, user 2026-10-03); elsewhere the brightest saturated orange glows (rule `crystals_and_veins`: the crystals' lit facets and the brightest veins, the brown strata bands stay stone). The dust clouds take the ground set's dust tone in the post (`fx_ground.dust`, see "Environment attacks") |
+| Review | `python3 tools/blender_pixel/ancients_preview.py --only gaiathyr --jobs 5` renders what is missing, posts the clips it rendered and builds the page `build/sprites/ancients_preview.html` (`--render` renders everything again, `--post` posts every clip again, e.g. after a change of the C+ look); serve `build/sprites/` over http on port 8770. The page shows every clip in 8 directions with the look selector, the FX toggle and the ground selector (see "Ancients pilot: Sylvaroth", row "Review") |
+| Commands | `python3 tools/blender_pixel/gait_specs.py gaiathyr` (writes every clip's character.json entry and the runtime gait table; refuses while `gaits.check()` reports a fault); `Blender --background --factory-startup --python tools/blender_pixel/characters/gaiathyr/build_master.py -- --save`; `python3 tools/blender_pixel/creature_cplus.py derive gaiathyr --write` (after the stance is rendered); `python3 tools/blender_pixel/ancients_preview.py --only gaiathyr --jobs 5` |
+| Checked (2026-10-02) | `gaits.check()` clean: no planted limb slides inside a clip, where two clips meet or where a loop closes, and the stops end on the rest spots. Motion data (`creature_motion.py` on the master): with the travel applied a planted limb drifts at most 0.09 mm (master) in all 17 travel clips. The reach check passes for all 882 poses. Identity of the approved characters after the shared changes: Sylvaroth's master rebuilt with the changed tools is identical to the committed master (48 meshes with weights, 22 armatures, 5 materials, 74 objects, 137 actions) and all his action keys are identical; the Moosling's 48 planned clips sample identically (checked again after the code review's fixes, same results). Code review (Sonnet): five clip defects fixed (the chest drum's beats moved onto the beat so every beat has its own landing pose; the fist combo's third blow lifts from where the fists lay and the clip ends with both fists on their rest spots; the fists step back after emerging instead of sliding; the crystal shards' buried tips are masked), duplicated code lifted into the shared modules, re-export shims removed |
+| In the game | Export: `python3 tools/blender_pixel/creature_export.py gaiathyr --version v1 --layers` -> `game/assets/runtime/ancients/gaiathyr/v1/` (schema 3, layered strips): 968 strips for the 39 clips, body 384 px frame, FX canvas 768 px, five ground sets (grass, stone, snow, desert, swamp), `feet_m` for four limbs in the order fist L, fist R, foot L, foot R, `travel_m` for the 16 gait clips and `tectonic_leap`. Made from the reviewed phase-1 pixel frames (26,200 frames, taken unchanged from the phase-1 worktree's `build/sprites/gaiathyr/pixel`; the master's sha256 is identical to main's), nothing was re-rendered. `creature_export.py` now saves every strip as a palette PNG with identical pixels when it has at most 256 colours (`_indexed`, it verifies the pixels and stops on a difference): the export is 127 MB instead of 398 MB; Godot loads them as RGBA8 with alpha. Sylvaroth's v2 export was not re-exported (a re-export would have the same pixels but different file hashes). `AncientActor` (`ancient_actor.gd`, 590 lines): `VERSIONS` + `AncientActor.data_root(id)`; `runtime.feet` (optional list per limb in feet order: `radius_m`, `shadow_m`, `weight`, `cue`) applied through `ActorFeet.shape(index, radius, weight, shadow_m)` (radius and weight now live on each `ActorFeet.Foot`); a limb's step sound plays where that limb lands (the cue semantic "footfall" carries the limb's sound id for Gaiathyr, an empty id for Sylvaroth); a walk's turn picks the widest turn clip that does not turn past the way (45 and 90 degree clips: no facing snap at a walk's start); `runtime.travel_clips` (one-shots that carry the body forward by `travel_m` when played with `play()`, here `tectonic_leap`: about 4.05 m of stride; something solid in the way keeps him in place). Start on the stage: `--stage=ancient --ancient=gaiathyr` |
+| Runtime values | character.json `runtime` (confirmed by the user 2026-10-04 on the captures: glow and light "passt so"): body radius 2.0 m, height 6.0 m, push radius 0.6 m, depth half width 2.8 m; fists: radius 0.7 m, shadow 1.7 x 0.9 m, footfall weight 10; feet: radius 0.55 m, shadow 1.3 x 0.7 m, weight 7 (user 2026-10-04); footfall surface trim 4 dB; chest core 3.6 m high, 1.0 m forward, amber light energy 1.2, range 9 m; glow 0.75, halo 2 px / 0.3; pulse cue `sfx_cr_gaia_core`; hit clip `hit_react`, stagger clip `stagger` from 30 damage. Inside the rock shell a blow does not move him (he only reacts in stance and idle) |
+| Blows (test values) | character.json `abilities`; all numbers are test values (user 2026-10-04: the session's proposal accepted; his fight is designed with the encounter). `attack_primordial`: `impact` 2.5 m ahead, reach 3.5 m, damage 60, push 12, stagger 1.2 s, props rock within 18 m, dent 3.0 m x 2 steps; `shockwave_hold` ring 3.5 to 7.5 m, damage 25, push 9 (one volley: each body once). `fist_combo`: `hit_R` / `hit_L` reach 1.6 m, damage 30, push 7; `hit_both` reach 2.2 m, damage 45, push 10. `basalt_pillars`: `ram` reach 1.5 m, damage 20, push 5, stagger 0.8 s; five columns at 3.8 / 5.4 / 7.0 / 8.6 / 10.0 m ahead, reach 1.1 m, damage 35, push 8, one volley, no dent. `boulder_throw`: `tear_out` 2.6 m ahead, no damage, push 4, dent 1.4 m x 1 step; `boulder_lands` 7.9 m ahead, reach 2.2 m, damage 55, push 11, dent 1.6 m x 1 step. `crystal_volley`: `shards_land` 70 degree fan from 4.5 to 9.7 m, damage 20, push 3. `roar`: `quake` reach 6.8 m, no damage, push 7, stagger 1 s, props rock within 20 m. `chest_drum`: `beat_both` pressure wave 5 m, no damage, push 4. `rock_shell_close`: `plates_rise` 3.5 m, no damage, push 6. `tectonic_leap`: `impact` reach 6 m at the landing point, damage 50, push 11, stagger 1.2 s, dent 2.4 m x 2 steps. `charge`: a ram arc of 140 degrees, reach 2.2 m, at the fists' strike, damage 45, push 13. `emerge` / `submerge`: shake the ground, push 4 to 5, no damage. User decisions 2026-10-04: dents only for the two-fist slam, the leap and the boulder throw (not the columns, not the fist combo); rock shell and chest drum both act (push without damage) |
+| Sounds | 24 events `sfx_cr_gaia_*` (step_fist, step_foot, breath_in, breath_out, grind, emerge, submerge, stir, pulse, core, roar, slam, fist, pillars, boulder_tear, boulder_land, shards, shards_land, drum, shell_close, shell_open, leap, hurt, calm), 84 takes (rows in Documentation/audio/sfx-master-plan.md §4.10; catalogue now 299 events). Character "stone with a deep voice" (user 2026-10-04: grinding rock, rumbling earth, a deep mineral hum and low crystal ring, roar and breath with a deep throaty animal voice); variations: steps 4, voice (breath in and out, roar, hurt, calm) 5, the rest 3 (user 2026-10-04). Generated with a new ElevenLabs key the user placed himself, about 1,700 credits; the chest drum takes came out near-silent twice, the prompt was changed to a rock-on-rock knock and the three takes were raised to the import level for the listening page; the user signed off all 84 takes (the six takes flagged "bright", crystal and column sounds, stay). Hook: steps per limb where it lands (`runtime.feet` cue), everything else by the clips' pose semantics (character.json animation `cues`) |
+| Checked (2026-10-04) | A headless scratch check on the stage (deleted afterwards), 0 faults: he spawns from v1, four ground contacts with weights 10/10/7/7, every gait (slow, walk, march, charge) walked east, south and north-east and arrived on the goal, planted limbs move at most by the stride fit, turns of 45 / 90 / 135 degrees pick `turn_*_45`, `turn_*_90`, or 90 then 45, every clip's blows are dealt (charge per loop), the dents of slam, leap and boulder throw are accepted by the terrain authority, the leap carries him, flinch / stagger / no reaction in the rock shell, every cue is one of his sound ids, Sylvaroth spawns and walks as before. Size check `capture_prop_stage.gd -- ancients`: Gaiathyr reads 5.80 m (target 6, ok), Sylvaroth 6.58 m as before. Stage captures (`capture_ancient_stage.gd -- <mode> ancient=gaiathyr`): sheets for all 39 clips night and noon, strides for the four gaits east and south, contact, blows (`--steady`) for 12 clips. `tools/check.py` was not run (the project has no test suites for this area). Sonnet code review of the integration diff: no bugs, two small fixes applied |
+| Stage glade | user 2026-10-04: the prop-free glade depends on the Ancient the stage is laid out for (`AncientStage.CLEARINGS_M`: Gaiathyr 11 m for his column line and boulder, else `CLEARING_M` 6.5 m). `App.developer_ancient` names it (`--ancient=<id>` at launch, or a script sets it before `open_world(null)`, as `capture_ancient_stage.gd` does); checked headless: he walks 9 m east without a stop |
+| Open | Nothing blocks him: all three phases are done (2026-10-04). Left open on purpose: **his fight** (all blow numbers are test values; it is designed with the encounter); **heavy-step variants per surface** come later with the audio package (not decided); **the export weighs 127 MB in git** (left for now, user 2026-10-04; asked again when more Ancients arrive). Carried to Nerevyth: the capture tools' sizes and the split of `ancient_actor.gd` (see "Carried over to the next Ancient") |
+
+Gaiathyr's gaits (clip names with their pose counts at 100 ms; the pace is the game's):
+
+| Gait | Loop clip | Pace | Cycle | Footfall | Start | Stops (`_stop_l`, `_stop_r`) |
+|---|---|---|---|---|---|---|
+| `slow` | `walk_slow`, 40 poses | 0.45 m/s | 4.0 s | four-beat | 24 poses (2.4 s) | 24 poses (2.4 s) each |
+| `walk` (default) | `walk_heavy`, 32 poses | 0.9 m/s | 3.2 s | four-beat | 18 poses (1.8 s) | 18 poses (1.8 s) each |
+| `march` | `march`, 20 poses | 1.8 m/s | 2.0 s | four-beat | 10 poses (1.0 s) | 12 poses (1.2 s) each |
+| `charge` | `charge`, 10 poses | 4.2 m/s | 1.0 s | gallop | 8 poses (0.8 s) | 12 poses (1.2 s) each |
+
+Turns on the spot: `turn_left_45` / `turn_right_45` 8 poses, `turn_left_90` / `turn_right_90` 16 poses.
+
+## Planned locomotion: the step planner and the gait walker (locomotion rework, user 2026-10-02)
+
+The locomotion rework package (branch `claude/charming-yalow-d31da3`) brings the Rifthollow and the six mobs to the
+locomotion quality rule (CLAUDE.md; [creatures §8.2](../../Documentation/plan/creatures.md)). Its shared foundation
+and the **Moosling pilot** are built and approved (user 2026-10-02); the **Rifthollow** follows, approved 2026-10-03/04 (merged into
+main 2026-10-04; walk, run, wade and trudge with 6 poses and the figure drawn on the body, user 2026-10-04); the other figures follow one by one
+(Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime), each with its own questions, review and approval.
+
+User decisions 2026-10-02 (binding for every figure of the package unless a figure's review says otherwise):
+
+- every gait gets a start out of the stance, a stop after the left and the right strike, gait-change clips and
+  curve clips to both sides; on the spot a figure turns in 45 degree steps; in motion its facing changes only at a
+  foot's strike, at most 45 degrees per step;
+- **the body steps on with each pose** (like Sylvaroth; no gliding between two poses), for all mobs;
+- the review is a browser page (old beside new, original size, eight directions, 100 ms playback) plus stride strips
+  from the game; open choices are built switchable, decided by the user, and the losers are deleted;
+- the step sound of the small mobs is decided per figure.
+
+| Part | How |
+|---|---|
+| Step planner | `tools/blender_pixel/creature_gait.py` (pure Python, any leg count): a clip is a `Motion`, the body's travel and heading as functions of time plus each foot's steps. A foot keeps its world spot while it is planted and swings from its lift to its landing, so planted feet hold by construction. `Pattern(period, speed, stance, lift, strikes)` describes a gait's footfalls; `loop`, `start` (out of the rest), `stop` (after a given strike, braking), `change` (from one gait into another on a strike, with a free cycle clock; `change_fits` says what fits), `curve` (an eighth turn about the planted foot while walking), `step_turn` (an eighth turn on the spot), `settle` (a stop out of any phase of a cycle) and `veer` (the way turns at once and the body's yaw follows until the next strike) build the motions; `_plan` takes the body's way as its own parameter `course` (the Rifthollow's physics-driven body); `step_turn` takes limbs that step together (an `order` entry may be a tuple) and `rounds` (every limb steps that many times: a 90 degree turn in two 45 degree stages), `stop(..., cycles=)` lets a many-legged stop run its step clock faster, and `start(..., join=True)` sets every limb that lands during a start down where the loop has it at the clip's end (a many-legged start, in which several limbs step). Gaiathyr (fists and feet: four limbs, a four-beat walk and a gallop, turns in diagonal pairs) is the worked example for a four-limbed figure, see "Gaiathyr". The shared constants are `BEAT` (0.1 s per key pose), `KEY_GAP` (2 timeline frames between key poses) and `JOIN_EPS`; `clip_faults(clips, loop_of)` is the one check of a figure's planned clips (no slide inside a clip, none where clips meet or a loop closes, one-shots end standing on the rest spots), used by the `gaits.check()` of the Moosling and Gaiathyr. The pace is integrated exactly (power-shaped ramps solved for a target travel); a landing reaches half of the body's travel during the coming stance. `gap()` measures how far the feet planted in both of two poses are apart where clips meet, `slide()` the drift of a planted foot; a foot in the air at a join may be aimed at another landing than the clip before had it (no key pose shows that moment). `game_per_master(char, profile)` converts the game's paces into master metres |
+| Character side | `characters/<id>/gaits.py` (pure): the gaits as data (`Gait`: pace, period, reach, lift, how the body rides it, `hop_turn`), the clip list (`<gait>`, `<gait>_start`, `<gait>_stop_l/_r`, `<gait>_left_l/_r`, `<gait>_right_l/_r`, `<a>_to_<b>_l/_r`, `turn_left`, `turn_right`, `turn_hop`, `stance`), `pose_at(clip, t)` (the planned feet plus the body's ride), `travel(clip)`, `specs()`, `runtime()` and `check()` (no slide inside a clip, none where two clips meet or a loop closes, stops end on the rest spots). `characters/<id>/poses.py` holds the pose helpers (`p`, `turned`, `planned_feet`); `actions.py` keys the planned clips beside the hand-keyed ones through `creature_actions` |
+| Specs | `python3 tools/blender_pixel/gait_specs.py <id> [--check]` writes the generated clip specs (`"travel": true`, 100 ms per pose) into character.json `animations` and the gait table into `runtime`; it refuses to write while `gaits.check()` reports a fault, and removes generated clips that no longer exist |
+| Export | `creature_export.py` schema 2 (the mobs' loose frames) now carries the motion data of a creature with `travel` clips, like the layered export of the Ancients: `feet_m`, `travel_m`, `travel_side_m` (the body's way to its right per pose: curves), `pixel_size`, `camera_elevation_deg`, `ground_anchor` (the frame pixel of the figure's ground centre, which the feet are measured from) and the character.json `runtime` block. Creatures without `travel` clips export as before |
+| Gait table | library.json `runtime`: `gaits.<gait>` = `speed_mps`, `loop`, `start`, `hop_turn`, `exits` {loop pose a foot strikes on: `stop`, `left`, `right`, `to` {gait: clip}}; `enters` {one-shot clip: [gait, loop pose it leads into]}; `turns` {clip: octants, -1 = left; `OctantFacing.DIRECTIONS` runs clockwise}; `stand_turns` {`left`, `right`, `hop`, `hop_pose`}; `rest_clip`; `foot_radius_m`, `footfall_surface_db`, `foot_planted_m` |
+| One pivot | the Moosling stands on **one pivot in every direction** (library.json `pivot`; user 2026-10-02; asked again for each further figure, it is not a standard): its feet keep their place on the ground through a turn. `GaitMotion.ground_centre` reads that one pivot. The older per-direction pivot (`pivot_by_direction`, the lowest row of each rest frame; still used by the mobs not reworked yet) made a foot jump up to 4 px at each 45 degree turn. The feet are measured from the frame's ground anchor, the sprite stands on its pivot row (3 rows below for the 112 px creature profile): `GaitMotion.ground_centre` |
+| `GaitMotion` | `game/scripts/entities/contact/gait_motion.gd` (shared by `AncientActor` and the mobs): the motion data read in the world: `depth_share` (sprites are rendered at 25 degrees, the game looks steeper: a stride in depth covers less ground), `ground_offset`, `gain`, `ground_centre`, `foot_spots`, `clip_travel`, `pose_travel` |
+| `GaitWalker` | `game/scripts/entities/contact/gait_walker.gd` (pure rules on clip, pose and facing): plays the gait table at the 100 ms beat and tells its owner how far the body moves with each pose change. Out of the rest it turns on the spot and starts the gait; a turn of two octants or more is one hop when the creature is in a hurry (the gait it sets out in has `hop_turn`), else it turns in steps (user 2026-10-02). In the loop, on each pose a foot strikes on, it may stop, change the gait or curve one octant; a way three octants or more off the facing is a stop and a turn; a gait change without its own clip goes through the stop. The body walks along its facing's axis, so the feet stay planted in all eight directions; the way wanted only picks the facing. `stop_reach(gait)` is the way it still makes when told to stop (a creature looks that far ahead for lava: `ActorContact.lava_ahead(direction, reach)`). `lead(way, gait, look)` / `release()` let a stage, a capture or the Animation Lab lead the creature (group `gait_walkers`) |
+| `ActorFeet` for small mobs | no foot shadows and no cover slots of their own (the body's shadow and push cover them; the owner is marked with `GroundCoverField.OWN_PRINTS_META`: the body keeps its trail, the feet press the prints); `step_gap_m`: the creature's own step sound is heard every so many metres (prints, dust and splashes fall with every foot); `planted_m`: how close to its rest height a foot of the data stands (planned gaits: exactly 0, so a tight value); `place(..., body_lift)`: the feet are in the air with a hopping or falling body |
+| Animation Lab | F6, tab "Gangarten": a demo walk of the nearest creature that walks by its gaits (gait, direction, there and back) |
+| Review page | `python3 tools/blender_pixel/gait_review.py <id>` -> `build/gait_review/<id>/index.html` (launch config `gait-review`, port 8772): replays the exported runtime the way the walker does (loop, start and stop, curves, gait changes, turns on the spot) in eight directions with the body's travel applied; the marks show where a foot stands by the motion data, a grid lies on the ground every 25 cm. Before a figure's approval its old look runs beside it as the game played it (character.json `gait_review`: old version, clip and playback rate per gait) |
+| Evidence | `game/tests/capture_gait_review.gd -- [strides|contact|scenario] [creature=<id>] [--cover]` on the grass stage with the creature led by script: stride strips per gait and direction (one cell per pose, each row's view fixed on the ground), contact sheets of consecutive game frames, a scenario smoke run that prints every clip the walk shows -> `artifacts/gait-review/<id>/` |
+| Lesson | a pose helper must never hand out a shared pose dict: the first build of the turns wrote the head's look into the module's stance and each later clip inherited it (found by the code review; `poses.turned` and `gaits.pose_at` now always return new dicts) |
+
+### Moosling (runtime v4, approved 2026-10-02)
+
+| Topic | State |
+|---|---|
+| Decisions | user 2026-10-02: speeds stay, four gaits; the waddle has 6 poses (picked over a 4-pose variant); the body steps with each pose; its own step sound every 0.3 m of the way (not every foot); one pivot for all directions; on the spot it turns in steps when it is calm and with the hop when it is in a hurry; the companion's follow distances stay as built; no new sounds for the hop turn and the sprint |
+| Gaits | `walk` waddle 0.58 m/s (6 poses, 0.348 m per cycle), `trot` 1.1 m/s behind the player (4 poses, short flights), `flee` 1.65 m/s (4 poses, crouched, the moss blown back), `sprint` 4.4 m/s (4 poses, bounding; its stop runs out over 6 poses). Per gait: start (2 or 3 poses), stop after the left and the right strike, curves left and right on either strike (one cycle each), changes walk <-> trot, walk <-> flee, trot <-> sprint (2 poses); `turn_left` / `turn_right` (4 poses per 45 degrees), `turn_hop` (4 poses, the game lifts 5 px and turns in the air), `stance`. 48 planned clips, 162 poses, all at 100 ms; trot, flee and sprint have `hop_turn` |
+| Master | `characters/moosling/poses.py`, `gaits.py`; `actions.py` keeps idle, tame and curious as hand-keyed tables (hash-identical to v3). `game_pivot_by_direction` is gone from character.json |
+| Runtime | `game/assets/runtime/creatures/moosling/v4/`; v3 is removed from the repo. Backups: `~/Desktop/Duskroot_Archive/2026-10-02_moosling_master_before_locomotion.blend`, `2026-10-02_moosling_v3_runtime.zip` (sha256 `65a756f8ea025c266f82d09c3638774914bc8fa1a55f3f7288a0668577f42a0a`, 608 files) |
+| Game | `moosling.gd` walks by `GaitWalker`: its mind (`_think`) only says where it wants to go in which gait (wander and curious approach: walk; wary: flee; companion: trot, sprint), `_walk` moves the body by the walker's travel through `ActorContact` (wading and trudging slow the beat). A companion sets out beyond 3.2 m, trots up to 2.0 m and sprints beyond 4.5 m until it is back within 3.2 m (before: speed scaled with the distance). Curious, it steps up to 2.4 m and sets out again only beyond 2.9 m. Near lava it only waddles (it looks ahead as far as its gait needs to stop), at the edge it takes no step. Each foot lands by itself (`ActorFeet`: print, dust, surface sound); after a hop or a fall the contact's landing speaks for the feet |
+| Checked | `gaits.check()` clean; exported motion data: a planted foot drifts at most 0.1 mm in all 46 travel clips; after the code-review fixes only `turn_left` and `turn_right` changed against the first approved frames (the head no longer keeps turning; re-approved 2026-10-02), the other 49 clips hash-identical; scenario run in the real game (start, curve, trot, sprint, back, reversal by a hop turn, flee, stop, calm turns in steps) without errors; prop stage "creatures": day pixel-identical to the baseline before the package, night identical except the player's pulsing glow (channel difference 1), no differing pixel at the Moosling |
+| Commands | `python3 tools/blender_pixel/gait_specs.py moosling`; `Blender --background --factory-startup --python tools/blender_pixel/characters/moosling/build_master.py -- --save`; `python3 tools/blender_pixel/build.py moosling <clips>`; `python3 tools/blender_pixel/creature_export.py moosling --version v4`; `python3 tools/blender_pixel/gait_review.py moosling` |
+
+### Rifthollow (runtime v4, approved 2026-10-04)
+
+The player's figure, second of the package; branch `claude/practical-vaughan-4f0ada`, built 2026-10-02/03, approved by the
+user 2026-10-03, merged into main 2026-10-04; its walk, run and trudge got 6 poses and the figure is drawn on the body (runtime v4, picked by the user in the game 2026-10-04). A physics-driven figure: the body is not led by a `GaitWalker`.
+
+| Topic | State |
+|---|---|
+| Decisions | user 2026-10-02/03: paces stay (walk 1.9 m/s, run 3.9 m/s; physics, movement and input untouched). The legs are short (hip to ankle 0.36 game m): every planned gait strikes at most `REACH` 0.125 master m (about 27 degrees off the upright) ahead of the rest spot and the hips drop until each leg reaches its foot (`_hip_drop`, `MAX_STRETCH` 0.99; `check()` refuses a pose out of reach); consequence: no true walk at 1.9 m/s, a float between two steps (no pose shows it). Built switchable, picked in the game, losers deleted: walk, run and trudge 6 poses a cycle at the 100 ms beat (user 2026-10-04, after the 4-pose gaits of 2026-10-03 read as jerky), the trudge follows the walk, wade 6 poses; the figure is drawn on the body and moves on with it between two poses (glide; the pick of 2026-10-03, "the figure steps with each pose", is withdrawn for the player: the camera follows the body, so a figure standing still per pose read as a camera that jumps, 19 cm per pose walking, 39 cm running); turns of 90 degrees or more are a hop (picked over step turns; the step turn stays for one octant from the stance). Stops out of every loop pose (the physics stops the body after 9 cm), planned with the physics' braking way. Turns by an octant out of every loop pose (2026-10-03, "fix the curve slide"): the way turns at once, the body yaw follows until the next strike (`creature_gait.veer`); a clip only where a foot stands into the next pose, otherwise the next loop pose shows in the new facing; a turn wished for late in a pose (more than half covered) turns out of the next pose. Gait-change clips: one pose per change, all 12 ordered pairs of walk, run, wade and trudge, on either strike (24 clips); in the air (a flight pose of the run) the gait changes without a clip. The approved sprint skids `run_stop` and `run_turn` stay pixel-identical (the run has no planned stops; a reversal of 135 degrees or more while sprinting is the skid turn). Step sound at every foot's strike, each foot with its own print, dust and splash. One pivot: the figure already stood on one anchor (96,144) in every direction, which is also the ground centre of its feet data; nothing changed |
+| Gaits | `characters/rifthollow/gaits.py`: walk 6 poses (stance 0.383: 153 ms on the ground, 147 ms afloat a step), run 6 poses (75 ms on the ground, 225 ms afloat), wade 6 poses at 1.045 m/s (`WorldGait.SHALLOW_SPEED`; pond and stream water show it at their own paces), trudge 6 poses at 1.615 m/s (`TRUDGE_SPEED`; 180 ms on the ground, 120 ms afloat). The beat is planned for the diagonals (100 ms); the physics is equally fast in every direction while a stride in depth covers less ground (sprites rendered at 25 degrees, the game camera at 35.26), so a pose lasts about 114 ms sideways and 84 ms in depth. 69 planned clips, 143 poses: 4 loops, 4 starts matched to the physics' acceleration, 18 stops (walk, wade and trudge: one out of each of their 6 loop poses; the run skids), 16 turn clips, 24 change clips; a change out of the sprint lasts at most two beats (`SPRINT_CHANGE`); the steps on the ground are as long as with the 4-pose gaits (`REACH`), `turn_left`, `turn_right`, `turn_hop` |
+| Master | `characters/rifthollow/gaits.py` (gaits, clips, `pose_at`, `travel`, `lead`, `beats`, `specs`, `runtime`, `check`); `pose_kit.py` holds the pure pose helpers (`stylize`, idle poses, the leg measures `FOOT_OUT`, `HIP_OUT`, `HIP_UP`, `ANKLE_UP`, `LEG`, checked against the rig by `actions.py`; `ankles`, `planned_feet`); `creature_motion.py` resets the rig before measuring each clip (an action that does not key every bone inherited the clip before); `creature_gait.py` gained `settle`, `veer` and the `course` parameter of `_plan` (the Moosling's planned poses are byte-identical, fingerprint checked). Replaced keyed clips, deleted with their pose code: `walk`, `run`, `wade`, `trudge`, `walk_start`, `walk_stop`, `run_start`, `run_to_walk`, `turn`; the names `walk`, `run`, `wade`, `trudge`, `walk_start`, `run_start` now hold the planned clips |
+| Final picks (2026-10-04) | After playing the game three times (4 poses stepping, 6 poses stepping, 6 poses gliding) the user picked 6 poses a cycle for the walk, the run and the trudge (the wade keeps its 6) and the figure drawn on the body ("glide"), and approved the result. Consequence accepted by the user: on the screen a planted foot slides by the pose's way within a pose (up to 19 cm walking, 39 cm running). The feet's ground contact (prints, dust, splash, step sound through `ActorFeet`/`Footfalls`) still falls on the planned spots: `PlayerStride` keeps a ground spot that moves on by each pose's planned way (`_anchor`, `foot_spots()`); only the drawing changed (`PlayerStride.offset()` is removed). The 4-pose gaits, the developer switches (`PlayerStride.six_poses`, `PlayerStride.glide`, Animation Lab tab "Gangarten") and the temporary names `walk6`, `run6`, `trudge6` are deleted. For mobs the rule "the body steps on with each pose" is unchanged |
+| Runtime | `game/assets/runtime/characters/rifthollow/v4/` (2026-10-04): 2360 frames, 856 directional clips (111 clips; `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` 1024); v1, v2 and v3 are removed from the repo (v3 was the intermediate version of 2026-10-04 that held the 4- and 6-pose gaits side by side behind the developer switches). Backups in `~/Desktop/Duskroot_Archive/`: `2026-10-04_rifthollow_v2_runtime.zip` sha256 `257c115b…`, `2026-10-04_rifthollow_master_before_six_poses.blend` sha256 `9418be2a…`, `2026-10-04_rifthollow_v3_runtime.zip` sha256 `35db561e…`, `2026-10-04_rifthollow_master_v3_four_and_six_poses.blend` sha256 `448223fc…`. `godot_export.py` exports the planned clips and `motion.json` (registry "motion": `feet_m`, `travel_m`, `travel_side_m`, `lead_m`, `beat_m`, the runtime gait table, `rest_feet_m`); it refuses data in which a planted foot drifts more than 0.5 mm. `character.json` gained `game_frame_metres` (3.4, the single source of the game scale), `rig_setup.legs` and `runtime` (`rest_clip` idle, foot radius 0.09, planted 0.002) |
+| Game | `PlayerStride` (`game/scripts/gameplay/player_stride.gd`, new): advances a pose when the body has covered the pose's way along the figure's way; the figure is drawn on the body and moves on with it between two poses, while a ground spot moves on by each pose's planned way for the feet's ground contact (`_anchor`, `foot_spots()`). `Player`: `ActorFeet` (per-foot footfalls; airborne feet set down quietly, the landing keeps its own sound), the run shows from a stand when sprinting and stays through a reversal (`RUN_FROM_PACE`), the player's frames are built once and shared (`Player.shared_sprite_frames`, warmed up by the App while the title shows: about 1 s of loading no longer falls inside a world's 10 s start deadline). `PlayerClips` keeps only the overlays (gestures, idle variants, channel pose, knockback) and the gait state; turns, transitions and the stall tracking moved to `PlayerStride`. `FootstepDust` keeps landings, water entry, idle ripples and swim strokes (strides are the feet's). Swim plays its clip at 1x (deep water is still parked). Removed: `MAX_LOCOMOTION_FPS`, `FPS_CAPPED_LOCOMOTION`, `LOCOMOTION_STATES`, the cycle-metres playback and the registry `walkCycleMetres`, `runCycleMetres`, `wadeCycleMetres`, `trudgeCycleMetres`, `walkAnimationRate`. `GaitWalker.looping()` added. The Animation Lab's "Clips" tab lists the planned clips |
+| Checked | Validation 2026-10-04: `gaits.check()` clean for all 69 clips; the final clips plan identically to the 6-pose clips the user played in v3 (poses, travel, lead, beats compared); every one of the 2360 frames of v4 is bit-identical to its frame in v3 (the renamed clips compared against their `…6` names), so the 42 approved keyed clips (1216 frames) are still bit-identical to v1/v2; render QA passed for every re-rendered clip; the export's planted-foot drift check and the review page's row check pass; headless Godot import without script errors; two Sonnet code reviews (no bug; stale comments and small nits fixed). The user played the game three times on 2026-10-04 and approved the last ("Ruckeln ist weg - 6 Posen. Passt jetzt alles."). Not checked: trudging on snow and the swim gait's rest (review fix) were still not seen deliberately. The in-game slide measurements of 2026-10-03 (a standing foot 4 mm walking straight, 29 mm per step on diagonals, 50 mm for a 45 degree turn, 38 mm for a change into the run) described the withdrawn stepping variant and no longer describe what the screen shows; they still describe the ground-contact spots. Earlier (2026-10-03): wading seen in the generated world; prop stage "creatures": day pixel-identical to the baseline before the package, night only the player's pulsing glow (channel difference 1) |
+| Commands | `python3 tools/blender_pixel/gait_specs.py rifthollow`; `Blender --background --factory-startup --python tools/blender_pixel/characters/rifthollow/build_master.py -- --save`; `python3 tools/blender_pixel/build.py rifthollow static <clips>`; `python3 tools/blender_pixel/godot_export.py rifthollow --version v4 --activate`; `python3 tools/blender_pixel/gait_review.py rifthollow`; `Godot --path game --script res://tests/capture_gait_review.gd -- strides|scenario creature=rifthollow` |
+
+## World contact of every mob (`ActorContact`, user 2026-10-01)
+
+Work package 2 of the world-contact work (alpha plan, [creatures §8.2](../../Documentation/plan/creatures.md)), committed
+(`949b9180`) on branch `feature/actor-world-contact`, merged into main 2026-10-02; `main` (the Rifthollow movement batch) is merged into the
+branch (`31414518`). One rule for how a mob's body meets the world: the simulation is `ActorContact`, what is seen and
+heard follows its signals.
+
+| Part | How |
+|---|---|
+| `ActorContact` | `game/scripts/entities/contact/actor_contact.gd` (new, shared, simulation only): one per mob body. It keeps the body on the ground under it every physics step, also when a rift edit moves that ground |
+| Steps and falls | walking toward a rise of 0.4 m or more that `MobFooting` lets it climb (about 1 m without a plate overhead) the body gathers 0.1 s and hops (the sprite flies an arc, `lift()`), but only where the way is free (`test_move`: a step that is part of a cliff, or has a rock on it, is a wall: no hop); a drop of 0.4 m or more is fallen with gravity, and a body killed in the air comes down; smaller steps are eased by the sprite at 1.5 m/s (below the ground cover's landing speed; a rise that was not hopped is eased over at most 0.4 m). An attack's own movement (a fragment mob's bite lunge or ram) does not break off for a hop (`settle` with `may_hop` off). Signal `touched_down(drop, hopped)` |
+| Water | `pace()` is the player's rule (`WorldGait`, since `main` is merged in: wading at a lake shore 0.55, a pond or lava 0.7, trudging through snow and swamp 0.85); signal `entered_water` |
+| Lava | `in_lava()` / `lava_ahead()` (`WorldRoot.lava_at`, `GeneratedWorld.lava_cell`). Fragment mobs as before (burn by their flame factor, stop at the edge unless immune); the Slime now burns (`DuskrootWorld.LAVA_DPS`) and keeps out of lava, a flame slime burns at half (`DuskrootWorld.FLAME_LAVA_FACTOR`) and is not immune; Moosling and Fadenfuchs keep out of lava but take no damage (they have no hurt or death path) |
+| World registry | every body joins the group `world_actors` with its radius in the meta `body_radius`; `WorldRoot.of(node)` (group `world_root`) finds the world. Terrain edits: the occupants are the player (0.32 m) and every body in the group with its real body radius (before: 0.35 m for every body, and the Ancient was not counted) |
+| Mobs on it | Moosling; Fadenfuchs (its former private hop and fall code became the shared rule; it keeps its jump and fall clip frames); the fragment mobs (`FragmentMob.drive`; the `lava_probe` / `lava_ground` callables are gone); the Slime (`SlimeBrain` owns the contact, `SlimeMotion` takes `pace` and `ground_lift`); the Ancient (the same `ActorContact`, without hops; `AncientActor` tests each stride with `test_move` against cliffs, solid props, pieces and deep-water lids, ends the walk through the gait's stop and emits `blocked(at)` before `arrived`) |
+| Companion | the tamed Moosling jumps to the player only beyond 30 m (was 22 m, and also whenever it was stuck for 1.2 s or the player stood on another level); blocked by a cliff or wall it now waits 2 s and tries again |
+| Seen and heard | every creature stride (`CreatureVoice`) also reports a footfall to `Footfalls` (the surface's step sound 6 dB under the creature's own, a small puff in the ground's colours or a splash); a landing after a hop or fall plays the surface sound 4 dB louder with a puff that grows with the drop; stepping into lake water plays `sfx_wx_splash_enter` with a splash (`Footfalls.follow(body, contact, weight)`); the Slime's landing after each hop reports a footfall; since `main` is merged in, `Footfalls` also carries the gait presentation for everyone (gait step sounds, wading splashes and water rings, the trudge kick-up) and `FootstepDust` reports the player's strides through it with main's values |
+| Footfall weights | 1 is the Rifthollow: Moosling 0.4, Fadenfuchs 0.3 (scaled by its variant), Slime 0.5 x its size class, fragment mobs by kind x their size (Kiesel-Molch 0.8, Eisschnepfe 0.3, Glutkäfer 0.4), Sylvaroth 8 |
+| Checked | prop stage "creatures", day and night: images pixel-identical to the baseline before the package (all nine creature entries standing). A scratch run with the real game: Kiesel-Molch and Glutkäfer hop a 0.5 m step (phases WINDUP, JUMP, landing reported); all six mob kinds run 4 s with their AI without errors; pace 1.0 on dry ground and 0.7 in a pond; the occupants list carries the real radii; the Ancient marching into the forest is blocked, takes the stop clip and emits `arrived` |
+| Open (known limits) | ponds slow a body but do not count as water for the splash (the same as for the player); Moosling and Fadenfuchs cannot burn; `MobFooting.HEADROOM` (1.0 m) still assumes mobs no taller than the large slime (the 6 m Ancient would pass under a plate); mobs do not collide with each other; mobs without jump clips hop with their walk clip |
+
+## Abilities act on the world (`WorldImpacts`, user 2026-10-01)
+
+Work package 3 of the world-contact work (alpha plan, [creatures §8.2](../../Documentation/plan/creatures.md)), built on
+top of work package 2 on branch `feature/actor-world-contact`: built, reviewed and committed on the branch (2026-10-02),
+merged into main 2026-10-02. Every ability of every actor (the player's slash, a mob's bite, ram or stomp, an Ancient's slam) is
+a blow: one rule for who is hit, what the world answers and what it keeps. The decisions are the user's of 2026-10-01 and
+2026-10-02 and binding.
+
+| Part | How |
+|---|---|
+| Decisions 2026-10-01 | abilities act on the world also as gameplay. **Terrain:** only heavy blows (Ancients, future big mobs) dent the terrain, permanently like rift edits, and plots with a rift core stay protected; what small mobs leave are marks that regenerate with time (flattened cover, prints). **Props** only rock (nothing breaks); trees shed leaves. **Hits:** an Ancient's blows hit the player and every mob in reach (test stage only); the Ancient reacts to hits (flinch, stagger) but has no health; mob attacks can hit other mobs, but mobs avoid striking each other; hit mobs and the player fly back visibly by the blow's force. **Water and lava** answer (splash, sparks) |
+| Decisions 2026-10-02 | (1) the player is thrown back only by a hard blow, a light one nudges (see "Knockback"); (2) mobs do not strike each other on purpose, but nobody blocks for good (`BlowHold`, see "Mobs avoid each other"); (3) a creature hit by anyone but the player flinches and then goes on with what it was doing, only the player's blow turns it on the player (see "Mobs avoid each other"); (4) steady shots for captures (`AncientStage.steady(app)`: view tremor off, the player out of the blows; dust, scars and rocking props stay; `capture_ancient_stage.gd` takes `--steady`; in the game and on the stage tremor and knockback stay on) |
+| `WorldImpacts` | `game/scripts/entities/contact/world_impacts.gd` (new, shared, a Node under the world, `WorldImpacts.of(node)`): every ability is a blow, plain data: `at`, `reach` (`inner` spares what is closer), `forward` + `arc_cos` (+ `near`), `damage` + `element`, `effects` (status effects on a player), `push` (knockback, m/s), `source` / `name`, `sure` (bodies hit whatever the area says), `spare`, `player` / `mobs` / `fighters_only`, `weight` (Footfalls weights), `ground`, `shake` (props rock within), `dent` {radius, steps}. `area(source, reach, forward, arc_cos, near)` builds a blow's area; `dealing(node)` is `of(node)` with a one-time warning when the scene has no `WorldImpacts` (a stage or tool without them: blows do nothing) |
+| Resolution | `strike(blow)` (host side) applies damage, status effects and the push (knockback or nudge) to the player through the `DuskrootWorld` authority, calls the creatures' own `take_hit(amount, from, element, push, attacker)` (fighters) or `knocked(from, push)` (peaceful ones, Moosling and Fadenfuchs: thrown back and startled, no damage), submits a dent to the terrain authority and emits `landed(blow, report)` with the report `{hit, player}`; `bystanders(blow)` lists the creatures a blow would hit. Dead creatures leave the group `world_actors` (`ActorContact.leave`, called by `FragmentMob._die` and `SlimeBrain._die`): blows pass over a corpse, the slash plays no hit sound on one, no mob holds its blow for one. Hidden bodies (a stage's switched-off fauna) are skipped by blows and by the terrain-edit occupancy |
+| Terrain dents | the world actor touches no column on any rift-core plot, the player's own included (`StructureAuthority.terrain_locked`); props and structures stay protected too. `TerrainEditAuthority.submit` refuses the actor name "world" (`TerrainEditAuthority.WORLD_ACTOR`, reason `unknown_actor`); only host code edits as the world, through `submit_as_world` (only op "set" with fit "cut", no props), reached by `GeneratedWorld.submit_world_edit(intent)`. World intents cost and yield nothing and reach from their own centre; a dent is a bowl (deepest in the middle) cut with style "soft"; it is saved with the world like any edit; `WorldSounds` ignores world-actor edits |
+| Knockback | `ActorContact.knock(from, push)` is the one place a blow throws a body (every creature uses it); `ActorContact.launch(velocity)` is a shove fading over `ActorContact.PUSH_SECONDS` (0.3 s) that keeps the height of a body already in the air; from 3 m/s the body leaves the ground in a low arc and lands with a footfall. The player (user 2026-10-02): a push of 5 m/s or more (`WorldImpacts.THROW_MIN_PUSH`) applies the status effect "knockback" for 0.3 s with the knockback clip (main's clip plays from 1 m/s); a lighter blow applies the quiet status effect "nudge" for 0.15 s (`WorldImpacts.NUDGE_SECONDS`): a small step of about 0.2 m, the hurt gesture stays, no knockback clip, no cue, no dust (`StatusEffects.DEFS` flag "quiet", `StatusEffects.quiet(id)`, `push_velocity(thrown_only)`, `PlayerStatusBody.read`, `StatusFeedback`). Hard today: the Kiesel-Molch's ram (its own knockback effect, 15 m/s), the Eisschnepfe's dive (5.8 m/s at size 1), all of Sylvaroth's blows (7 to 12 m/s). Light: a slime's touch (3 m/s times its reach), the Glutkäfer's bite (3.6), the wing beat (2.6), the Kiesel-Molch's stomp (2.0, plus its stagger). `ActorContact.occupants(tree, player)` gives the terrain-edit occupants (moved out of app.gd) |
+| Mob attacks | `FragmentMob.strike(damage, effects, reach, arc_cos, answer)` (the old `struck` signal and the spawner's `_on_struck` are gone): it meets the player it struck at and every creature in the blow's area; default push 0.2 m/s per point of damage; `answer` `{"spare_player": true}` deals the blow without the player. Glutkäfer bite; its slag puddle splats on the ground (cover swept, puff or splash). Eisschnepfe dive (sweeps the ground) and wing beat. Kiesel-Molch ram (push 15 m/s for creatures; its own knockback effect for the player), stomp (weight 3: tremor, earth ring, cover scarred, props rock within 4 m) and a ram that ends at something solid (the tree it hit rocks). The stomp and the dive strike the ground (tremor, scar, rocking props) whether or not they meet the player. Slime lunge contact (push 3 m/s x its reach). `FragmentMob.blocks_edits()` is now `grounded()` |
+| Rift tool slash | `RiftToolFight` (`game/scripts/gameplay/rift_tool_fight.gd`, new, split out of `RiftTool`, reached as `RiftTool.fight`): the slash is a blow through `WorldImpacts`: `REACH` 1.94 m, `ARC_COS` 0.34, `NEAR` 0.4 m, `DAMAGE` 22, `PUSH` 4.5 m/s, `WEIGHT` 1.0, fighters only (wild animals spared), the cover in the arc swept. It hits only bodies on the player's level (within `MobFooting.CLIMB`), slimes included. `MobDirector.hit_arc` no longer exists |
+| Mobs avoid each other | **`BlowHold`** (`game/scripts/entities/contact/blow_hold.gd`, new): a creature holds its blow while another stands in it, waits `BlowHold.WAIT_SECONDS` (0.6 s), then circles its target to the side away from whoever stands in the way until the blow is clear. `FragmentMob.strike_clear(reach, arc_cos, delta)` and `circle_player(speed, delta, clip)` do it for the Glutkäfer bite, the Eisschnepfe wing beat and the Kiesel-Molch stomp; `SlimeBrain` holds its lunge by a narrow lane (`_lane`: an arc, `LANE_ARC_COS` 0.94, `LANE_NEAR` 2 body radii, built with `WorldImpacts.area`) and hops round. **Flinch:** a creature hit by anyone but the player (another creature's blow, an Ancient's) flinches (hurt clip, thrown back) and then goes on with what it was doing: `FragmentMob._flinch` with the per-creature table `flinch_resume` (state -> the state resumed; an attack it was in the middle of resumes in the pursuit state; "" = it does not flinch there: the curled Kiesel-Molch). Only the player's blow turns a creature on the player (`_on_hurt`): the Molch curls and turns hostile only by the player's blows, the Eisschnepfe's hunt is woken only by them. A slime keeps its state as before |
+| Sylvaroth (test stage only) | his blows come from character.json `abilities`, exported into library.json `abilities` per clip and pose (the numbers are in the row "Abilities" of "Sylvaroth in the game") and dealt by `AncientBlows`; `AncientActor.take_hit`: standing, he plays hit_react, or stagger from 30 damage; walking, in the middle of a clip or in a held pose he does not react; he takes no damage; the signal `struck(blow, report)` (the signal `hit` was removed). A creature's flinch (above) also applies when his blow hits it. All numbers are test values; his fight is designed with the encounter |
+| Seen and heard | `Footfalls.watch(impacts)`: a light blow sweeps the cover it covers flat for a moment (`GroundCoverField.sweep`) with a puff; from weight 3 it leaves a scar in the cover (`GroundCoverField.scar`: the cover lies flat and stands up again over 40 s; a snow or sand layer takes a round print and throws a burst), a ring of earth puffs (splash in water, sparks in lava), the surface thud and a tremor. Props within the blow's shake radius rock for 1.2 s (`WorldPropScatter.shake`: up to four shakes, the wind shader's `shakes` uniforms; stiff props tremble at 0.3; the shader clamps a row's shift to the quad's spare texels, wind plus shake) and the nearest six tree crowns shed a handful of leaves (`TreeLeafEmitter.burst`). Prop shakes end with the world (`Footfalls._exit_tree` -> `WorldPropScatter.shake_clear()`). Stepping or striking in lava now throws sparks (also for the player's strides, which splashed in water colours before). A light blow's nudge has no dust or sound of its own |
+| Sounds | blows play the existing surface step sound of the ground (+4 dB for a heavy one) and the creatures' own attack cues; the open sound questions are in [sfx-backlog.md](../../Documentation/audio/sfx-backlog.md) |
+| Checked (2026-10-02) | a stage check with 64 assertions passes: all changed scripts load; a forged world intent is refused; a dent lowers free ground; no column of a plot changes while the ground beside it does; a light blow nudges 0.20 m, a hard one throws 1.30 m; slimes side by side attack, a slime in line blocks, waits and sidesteps; a corpse is no bystander; a Glutkäfer with a Moosling in its bite waits, circles about 2 s and bites; a Kiesel-Molch flinches and resumes after a stranger's blow and turns hostile after the player's, its missed stomp still strikes the ground; Sylvaroth flinches, a walk with a one-shot clip after a flinch finishes, a held pose stays, the slash makes him flinch, his slam dents and hurts; shakes clear; the steady switch. Prop-stage images of four presets (creatures, world, furniture, ancients), day and night, are pixel-identical to before. `tests/capture_ancient_stage.gd -- blows` (per clip a strip of stills: each blow as it lands, a moment later, and the ground after the clip) runs for all eight clips with blows |
+| Open (known limits) | a creature hurt by another creature does not fight back (mobs only know the player as a target; offered 2026-10-02, not chosen, it would be its own package); with a bystander right beside the player a circle blow (stomp, wing beat) finds no free side and the creature keeps circling; the slag puddle still affects only the player; ponds do not splash; no knockback clip for mobs (they fly in their current pose; the fox shows its fall frames from its clip's `min_height`); the Ancient does not react to hits while walking; Sylvaroth's blow values are test values until his encounter is designed; water has no ripple shader for blows (particles only); `CameraTremor` has no settings entry; the locomotion rework package for the Rifthollow and the existing mobs and the new sounds of the blows are still to do (user 2026-10-02) |
 
 ## Environment attacks with self-modelled effects (FX layer, user 2026-09-30)
 
@@ -438,8 +677,9 @@ player, mobs and animals the workflow asks which clips get one (skill `duskroot-
 
 | Part | How |
 |---|---|
-| Modelling | designed from references and built from triangles (user 2026-09-30) with `fx_meshes.py` (pure geometry: `root_spike`, `shock_ring`, `energy_ring`, `earth_mound`, `faceted_rock`, `thorn`, `spore`, `leaf`, `slash_blade`, `tube`, `icosphere`); **5–10k triangles per effect group** (`character.json` `fx_triangles`, checked on every build); flat `fx_bands` colours toon-lit like the body, glowing parts in the exact energy band; collection `<prefix>_FX`, parented to the direction root |
+| Modelling | designed from references and built from triangles (user 2026-09-30) with `fx_meshes.py` (pure geometry: `root_spike`, `shock_ring`, `energy_ring` (with `thickness=`), `earth_mound`, `faceted_rock`, `thorn`, `spore`, `leaf`, `slash_blade`, `tube`, `icosphere`, `crack_star`, `basalt_column`, `crystal_shard`, `dust_puff`, `ground_slab`); **no polygon limit** (user 2026-10-02: the Blender-rendered effects are built efficiently; this replaces the 5–10k triangles per effect group of 2026-09-30 for new work); a character may keep a budget in `character.json` `fx_triangles` and `creature_fx.check_budget` then checks it (Sylvaroth keeps his approved 5–10k per group; Gaiathyr has no entry, about 25k triangles for all effect objects together); flat `fx_bands` colours toon-lit like the body, glowing parts in the exact energy band; collection `<prefix>_FX`, parented to the direction root |
 | Ground | what is torn out of the ground wears the ground (user 2026-09-30): `creature_fx.ground_material` samples the game's terrain textures (`game/assets/runtime/world/pack/terrain/<set>_top.png` on faces that faced up at rest, `<set>_side.png` on the others; beach uses the desert side) with the terrain shader's mapping (32 texels per game metre, screen-aligned, depth x 0.7071): torn-out chunks sample their own rest position (attribute `fx_rest`, plus a per-object patch offset) so the texture sticks to them as they tip or fly, ground that stays in place (`FxModel.live_parts`, face flag `fx_ground_live`: the crack ring, the mound) samples where it is; top flag `fx_ground_top`; `character.json` `fx_ground` (`default`, `preview_sets`), clips with ground parts set `fx_ground: true`; `blender_entry.py --fx-ground <set>` / `build.render_raw(..., fx_ground=)` re-render only the FX layer per set (`<anim>_ground_<set>`). Sprite phase: the game samples the real ground under the attack (a ground layer with the rest-position data) instead of a baked set |
+| Dust clouds | modelled angular dust clouds on the heavy impacts, in the ground's colours (user 2026-10-02; Gaiathyr): `fx_meshes.dust_puff` lumps in a marker colour (an `fx_bands` entry), moved by `clip_motion.puffs`; `creature_cplus.py` turns the marker into the ground set's dust tone in the post, so they need no own render material per set: character.json `fx_ground.dust` with `band` (the marker colour in `fx_bands`), `lighten` (how far its value is brightened, most of its colour kept: earth-brown on grass, white on snow, sand on desert) and `from_side` (the sets whose dust is the soil of the side texture: grass, swamp). Dust is soft in the post: no deep tone, no inner lines and no outline of its own, so a cloud never reads as a rock |
 | Rigs | where the motion needs it (user 2026-09-30): `FxModel` bones, each owning a geometry part (chains split it by inverse distance); the armature is the animated object. Sylvaroth: spike chains (curl, sway), a ring bone plus one bone per soil slab (widen, burst up, tip over), mound root chains (writhe), leaf stem/tip (flutter), swipe-trail chains from the head (the tail unrolls) |
 | Animation | a clip pose's `_fx` part (loc, rot deg, scale, `bones`; scale 0 = hidden), one stepped action per object `<Action>__<object>`; the clip lists its objects in `character.json` `fx`; `ground_mask: true` adds a holdout plane below the ground |
 | Render | `blender_render_rig.render_character`: character pass (FX hidden) plus FX pass per frame into `<anim>_fx/` on a canvas `fx_canvas_scale` x the frame (same texel density, frame centred), body meshes (`<prefix>_GEO`) as holdout; with `data_pass` each pass also renders its data pass (`<anim>_data/`, `<anim>_fx_data/`); the manifest's `fx` block holds `frames`, `data`, `canvas_scale`, `frame_offset` |
@@ -489,12 +729,60 @@ Blender --background --factory-startup --python tools/blender_pixel/props/split_
 python3 tools/blender_pixel/props/world_props.py build [--post-only | --depth-only] [--only trees_03,rocks_bushes_07]
 Godot --path game --script res://tests/capture_props_review.gd -- <tag>   # one shot per biome + crystal/tree and trace line-ups
 Godot --path game --script res://tests/capture_cover_props.gd             # every prop of a biome group in its standing cover (COVER_BIOMES=swamp, COVER_ONLY=id,id)
+python3 tools/blender_pixel/props/contour_seat.py --ids ruin_rubble --strict  # seat check: bottom contour's true height (SEATED / CHECK / HANGS), no Blender or Godot; --strict for new low props
+```
+
+Seat step for rocks (2026-10-02, `world_props.py`): after the uniform scale
+the build measures each rock's base (`base_height`: the lowest vertex per
+6 cm footprint cell, cells whose lowest vertex is above `SEAT_REACH_M` 0.25 m
+ignored, lower quartile). A loose part (splinter, pebble, leaf tip) reaching
+under the base would otherwise lift the whole model when the lowest vertex is
+put on the ground. A base higher than `SEAT_MIN_M` (2 cm) is lowered to the
+ground plus `SEAT_ROOT_M` (2 cm) and everything under the ground is cut away
+(`seat_in_ground`, a plane cut in Blender); a base above `SEAT_MAX_M`
+(0.15 m) stops the build; rocks at or below 2 cm render unchanged. Crystal
+facets are judged on the whole model before the cut, since the cut splits
+loose parts and would change the crystal mask. The sink is recorded per
+sprite in `provenance.json` as `seat_sink_m`. Only the category rock is
+seated (bushes, trees and Ancient traces are not).
+
+Tree look (2026-10-02, `tree_look.py`, `world_props.py`): the ten reworked
+trees (`bp_tree_00`, `01`, `02`, `03`, `04`, `08`, `09`, `10`, `17`, `18`) take
+their tones from a light of their own instead of the props' nearly frontal sun
+(`PROP_LIGHT`). A job with `"top_light"` renders an extra light pass
+`<name>_toplight` with `tree_look.TOP_LIGHT` (a sun from the upper left,
+steeper than `PROP_LIGHT`); `load_passes` reads it as the optional key
+`"toplight"`, and `post()` calls `tree_look.stylise` for a tree listed in
+`tree_look.REWORKED` (`LOOKS` holds the per-tree values, `look_of` resolves
+them). Broadleaf crowns get clear clumps (light on top, dark underneath, dark
+gaps, light at the upper left to dark at the lower right, a wide five-tone
+ramp); conifers get the calmer variant (more lights, hardly any hue swing) and
+skip the bark rule `world_props.bark`. Trunk and roots keep the C+ look with
+the frontal light. A reworked tree needs a full build, because of the top
+light pass; `--post-only` works only while that pass exists in
+`build/props/world`. The ten trees were rebuilt in place (same ids, backup in
+`~/Desktop/Duskroot_Archive/2026-10-02_trees_before_rework/`):
+
+```text
+python3 tools/blender_pixel/props/world_props.py build --only trees_00,trees_01,trees_02,trees_03,trees_04,trees_08,trees_09,trees_10,trees_17,trees_18
+```
+
+`build --only a,b` keeps the biome weights (`biomes`, `crystal_elements`) and
+the list position of the catalogue's existing entries; before, a partial
+build shared the weights out among the built props only. A prop the catalogue
+does not know yet still needs a full build for its weights. A biome without
+a force (ash) leaves its crystals untinted in the catalogue instead of failing
+the build. The 17 hanging rock sprites were rebuilt this way (backup in
+`~/Desktop/Duskroot_Archive/2026-10-02_rocks_before_seat/`):
+
+```text
+python3 tools/blender_pixel/props/world_props.py build --only rocks_bushes_03,rocks_bushes_18,rocks_bushes_20,rocks_bushes_42,rocks_bushes_49,rocks_bushes_50,rocks_bushes_52
 ```
 
 Known review points: the magic biome is built but not generated yet, so its
-trees and most crystals are not seen in normal play; there are no flowers or
-ferns as ground cover and no wood props (logs, stumps) until they get a
-3D source; the unregistered folders `game/assets/runtime/world/props/{barrels_crates_a,fence_a,fence_post_a,lantern_post_a,log_mossy_a,log_mossy_b,signpost_a,stump_*}` are not used by the catalogue (kept, user to decide).
+trees and most crystals are not seen in normal play; flowers and ferns
+(flora set) and charred stumps (woodland set) exist since 2026-10-02; there are
+still no logs; the unregistered folders `game/assets/runtime/world/props/{barrels_crates_a,fence_a,fence_post_a,lantern_post_a,log_mossy_a,log_mossy_b,signpost_a,stump_*}` are not used by the catalogue (kept, user to decide).
 
 ### Furniture (A4.5, batch 1 built 2026-09-29)
 
@@ -526,6 +814,284 @@ shelf, and a chest after the user's references (`art/references/inspo/`).
 python3 tools/blender_pixel/props/furniture_props.py build [--post-only] [--only bed,chair]
 Godot --path game --script res://tests/capture_prop_stage.gd -- furniture   # ~3 s: props beside the player, day/night, size report
 ```
+
+### Self-modelled prop sets: ruins and flora (2026-10-02, review pending)
+
+World props batch 1 (user decisions 2026-10-01/02:
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-02--world-props-batch-1-ruins-and-nature-fillers-user-decisions);
+log: [world-props-batch1.md](../../Documentation/progress/world-props-batch1.md)).
+In main since 2026-10-02 (the props keep status `review`). Both
+sets are modelled in Blender from primitives (hard limit 10,000 triangles per
+prop) and rendered in the binding C+ look; there is no external original, and
+no Meshy credits are spent.
+
+Tools in `tools/blender_pixel/props/`:
+
+| File | Role |
+|---|---|
+| `model_kit.py` | Shared Blender modelling kit: materials from pattern textures, box-projected UVs, part builders (blocks, blobs, blades, lathed bodies, limbs as tubes through points, crystals), GLB export with a triangle limit. `furniture_props.py` uses it too (its GLB is byte-identical) |
+| `prop_sets.py` | Shared build steps of self-modelled sets: render jobs per turn, C+ post per biome cap, hewn-stone look, the game's grey stone look, magic look, crystal and glow masks, colliders per turn, catalogue entries, biome guards, contact sheet |
+| `prop_sheet.py` | The contact sheet of a set's sprites (last step of a build) |
+| `ruin_props.py` | Prop table and pattern textures of the ruins |
+| `ruin_models.py` | The ruins' Blender models |
+| `flora_props.py` | Plants and round bushes |
+| `flora_bare.py` | Tables and builders of the bare biomes' plants (stone, snow, desert, ash; 2026-10-02), built through `flora_props.py` |
+| `tree_props.py` | Set tool of the woodland set (self-modelled trees, stumps, berry bush): materials, bark and leaf patterns, looks, prop table |
+| `tree_models.py` | The woodland set's Blender models |
+| `world_props.py` | Gained the ash and magic caps (ruins only; the rocks keep `ROCK_CAPS`) and a `look` hook in `stylise`; since 2026-10-02 also `share_pack_weights` (see the woodland set below) |
+
+```text
+python3 tools/blender_pixel/props/ruin_props.py build [--post-only] [--review-only] [--only id,id]
+python3 tools/blender_pixel/props/flora_props.py build [--post-only] [--review-only] [--only id,id]
+python3 tools/blender_pixel/props/tree_props.py build [--post-only] [--review-only] [--only id,id]
+```
+
+`--review-only` writes sprites and a sheet to `build/props/<set>/review/` only
+(mockups); a whole-set build replaces the set's runtime sprites and catalogue
+entries and removes only the sprites (with their imports) of props and turns
+that no longer exist. A set's catalogue entries stay one block at its place
+in the registry, sorted by id, whichever props were built last.
+
+Sources (Git LFS, see `art/blender/SOURCE_MODELS.md`):
+`art/blender/props/ruins/source/ruins_split.glb` (29 objects, at most 4,858
+triangles each) and `art/blender/props/flora/source/flora_split.glb` (29
+objects, at most 3,360 triangles), each with `<set>_split.json` and pattern
+textures in `source/tex/`.
+
+Outputs: `game/assets/runtime/world/props/ruins/` (637 catalogue entries: 25
+props, seven caps, up to four turns; ids `ruin_<name>[_r<turn>]_<cap>`, each
+with a normal map `_n.png`, glowing ones with `_crystal.png`;
+`provenance.json`) and `game/assets/runtime/world/props/flora/` (160 entries:
+12 plants in four turns plus 11 magic variants in four turns, the blue
+flower in two (pale, and `flower_blue_mossy` with the violet moss on its
+blossoms: prop table field `capped`), and the 17 plants of the bare biomes
+in four turns; ids `flora_<name>_r<turn>[_<cap>]`; glowing blossoms with
+`_glow.png`). All entries
+have status `review` in `game/assets/registry/biome_props.json`. The ruins
+carry no scatter weights (`RuinSites` places them); the plants stand on the
+scatter's cover layer, in their own hash domain.
+
+The prop table's main fields (full list in the `prop_sets.py` docstring):
+
+| Field | Meaning |
+|---|---|
+| `yaws` | Model turns in degrees, one sprite each (0, 45, 90, 135; never mirrored, catalogue `mirror` false) |
+| `solids` | Collision boxes in the model's frame, turned with every yaw (catalogue `colliders`, e.g. an arch's legs) |
+| `caps` | Biome caps, one sprite each: moss, swamp moss, snow, sand dust, ash dust, bare, magic |
+| `grey_caps` | Caps under which hewn stone takes the game's stone tones (bare, sand, ash) instead of the ruins' blue-grey |
+| `flat` | Lies on the ground (the plaza): catalogue `flat`, a walkable ground quad, no foot shading |
+| `layer` | Scatter layer (default main; the plants use cover) |
+| `biomes` | Scatter weight per biome for a sprite without a cap (default none: placed, not scattered) |
+| `cap_weights` | Scatter weight of a capped sprite in its cap's biomes |
+| `dusted` | Plants: the cap settles on every up face (snow on leaves, sand and ash dust), `cap_share` of them; glowing faces and the flat colours in `dust_free` (blossoms) stay free |
+| `glow` | Plants: the faces in the given flat colours keep their colour and glow with the given strength (`_glow.png`, catalogue `glow_mask`, `glow_strength`) |
+
+Biome guards (user 2026-10-02): the biome table `BIOMES` in
+`tools/tile_pack/catalog.py` names each biome's `ruin_cap` (a cap of
+`world_props.CAPS`) and its `cover_density` (0.0: no plants there; every
+generated biome has plants since 2026-10-02);
+`prop_sets.py` refuses a build when a biome has no ruin cap or element
+(`world_props.BIOME_FORCE`), or when a biome's cover density and its cover
+props disagree (checked before a whole-set build writes anything). The game
+reads the cap from the catalogue (`WorldPropCatalog.ruin_cap`).
+
+Rubble sits in the ground (the seat rule and its check
+`tools/blender_pixel/props/contour_seat.py`): `ruin_models.py` builds each
+rubble block `RUBBLE_ROOT` deeper than its height and cuts it at the ground
+line; the fallen shaft sinks until its underside lies under the ground.
+`contour_seat.py --ids ruin_rubble --strict` must exit 0 after a rubble
+rebuild.
+
+Magic variants (built, not generated yet; approved on mockups): ruins in the
+blue-grey stone with a violet moss cap (moss and ivy violet); ten of the
+twelve plants have a magic variant with violet leaves and pale blossoms that
+glow softly like the magic cover's tips (catalogue `glow_mask`,
+`glow_strength`); the red and yellow flowers have none.
+
+Plants of the bare biomes (user 2026-10-02; decisions:
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-02--plants-for-the-bare-biomes-stone-snow-desert-ash-user-decisions);
+log: [bare-biome-plants.md](../../Documentation/progress/bare-biome-plants.md)):
+`flora_bare.py` holds four kinds per biome (17 models, the cacti are one
+kind in two), 68 catalogue entries in four turns: `flora_<name>_r<turn>` in
+stone, `..._snow`, `..._sand`, `..._ash` in the others (every plant there is
+`dusted` with its biome's cap). Five of them glow (`glow`). Only the cacti
+are solid (no `footprint` entry: measured) and stand still (`wind` 0). The
+flat colours of a plant must stay out of the glow key's edge range
+(`prop_sets.EDGE_HUE`, `EDGE_SAT`: cyan to teal), or their faces count as
+the blended edge of a glow face and lose their colour; `flora_props.py`
+refuses such a table. The seat check skips the cover layer; the cacti, the
+only hard-based plants, are measured with its functions (their bodies meet
+the ground at full width).
+
+Game code: `game/scripts/world/props/ruin_sites.gd` (`RuinSites`),
+`terrain_landmarks.gd`, `world_prop_field.gd`, `world_prop_scatter.gd`,
+`world_prop_catalog.gd`, `cover/ground_cover_props.gd`. Review tools:
+`game/tests/capture_ruin_sites.gd`, `capture_cover_props.gd`,
+`capture_prop_stage.gd` (presets `ruins`, `ruins_gate`, `ruins_walls`,
+`ruins_turns`, `flora`, and `flora_stone`, `flora_snow`, `flora_desert`,
+`flora_ash` on each biome's own ground).
+
+### Woodland set: self-modelled trees (2026-10-02, review pending)
+
+Own Blender models of 17 trees, stumps and berry bushes, built on branch
+`claude/reverent-stonebraker-7154da` and in main since 2026-10-02 (decisions in
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-02--tree-rework-the-self-modelled-trees-woodland-set)).
+Built like the ruins and flora with `model_kit.py` and `prop_sets.py`, with
+these differences:
+
+- **No triangle limit** for trees (user 2026-10-02); `Kit.export(...,
+  max_triangles)` takes the limit as an argument. The largest model has about
+  28k triangles.
+- **Part `limb`** in `model_kit.py`: trunks, branches and roots, with optional
+  bark ridges and a broken end (charred stumps).
+- **Spec key `look`** in the prop table: a spec with a `look` renders the extra
+  top light pass (`tree_look.TOP_LIGHT`) and is post-processed by
+  `tree_look.stylise`. A prop of the category "tree" collides with its trunk;
+  `depth_strength` is set per spec. `tree_look.py` gained the look options
+  `texture` (tone step from the leaf pattern), `bark_clusters` (the trunk's
+  colours found apart from the crown's), `bark_tones` (tones of a trunk whose
+  hue is not a bark brown: pale, lilac, charred) and `accents` (colours a
+  crown keeps: berries). The ten reworked GLB trees are unchanged by this.
+- **Three turns per model** (`yaws` 0, 120, 240), each its own sprite, never
+  mirrored: ids `wood_<model>_r0..r2`, catalogue `mirror` false.
+- **Scatter weights:** `world_props.share_pack_weights` makes every main-layer
+  tree and bush of a biome, whichever tool built it, share the pack's weight
+  sum of its category there (`PACK_WEIGHTS`): equal per model, a model's share
+  split over its turns, whole numbers by largest remainder, at least 1.
+  `world_props.post` and `prop_sets.write_catalogue` both call it. The ash
+  fields have no pack tree sum; the charred stumps carry their own weight.
+
+Models: `conifer_slim_a`, `conifer_slim_b`, `conifer_young`,
+`broadleaf_round_a`, `broadleaf_oak_a`, `broadleaf_young`, `birch_a`,
+`egg_tree`, `weeping_a`, `palm_a`, `bare_a`, `bare_b`, `charred_a`,
+`charred_b`, `charred_c`, `berry_bush_a`, `berry_bush_b`. Source
+`art/blender/props/woodland/source/woodland_split.glb` (+ `.json`, `tex/`);
+runtime `game/assets/runtime/world/props/woodland/` (51 sprites, normal maps,
+`provenance.json`); 51 catalogue entries in
+`game/assets/registry/biome_props.json` (status review). A crown is a dark core
+covered with leaf tufts, a conifer a stack of serrated bough tiers with needle
+sprays showing the trunk under the lowest boughs, a bare tree a forking limb,
+the palm fronds of a rib with leaflets, the weeping tree strands hung from the
+crown's rim, the berry bush low leaf masses with berries.
+
+`bp_tree_05`, `15`, `16` and `bp_bush_44` were replaced by it (removed from
+`world_props.TREES` and `BUSHES`; backup
+`~/Desktop/Duskroot_Archive/2026-10-02_trees_05_15_16_bush_44_replaced/`).
+
+```text
+python3 tools/blender_pixel/props/tree_props.py build [--post-only] [--review-only] [--only id,id]
+python3 tools/blender_pixel/props/contour_seat.py --ids wood_   # 51 sprites: 45 seated, 6 to check, 0 hang
+```
+
+Checked: the prop stage size check of the 17 models (2026-10-02, one turn
+each): factor 1.01 for the fifteen trees and stumps, 1.04 and 1.05 for the two
+berry bushes, all ok.
+
+Not yet done: the cover checks of the berry bush and a look in the game (game
+starts not released).
+
+**Groves (forest composition, 2026-10-03, on `claude/reverent-stonebraker-7154da`,
+merged into main 2026-10-03).** The woodland set's trees stand in stands with clearings between
+them. Tooling: `tools/tile_pack/catalog.py` (`GROVES`, `GROVE_OCTAVES`,
+`GROVE_EDGE`, `grove_threshold`) writes each biome's `groves`
+`{cell_m, cover, threshold}` and the top-level `grove_field` into
+`game/assets/registry/biome_props.json`; `game/tests/export_grove_scatter.gd`
+dumps the scatter of a 5x3 chunk strip (seed 4242) headless, and
+`tools/blender_pixel/props/grove_overview.py` renders `overview_<biome>.png`
+from it with the real sprites. Groves are active only when
+`WorldDescriptor.GENERATOR_VERSION >= 4` (dormant in main until the A4.8 branch
+is merged; density stays as in the mockup, user 2026-10-03, looked at again once A4.8 is in). Decisions and mechanism:
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-03--forest-composition-groves-user-decisions).
+
+```text
+python3 tools/tile_pack/catalog.py   # rewrites biomes, groves and grove_field (keeps the registry's props)
+Godot --headless --path game --script res://tests/export_grove_scatter.gd -- forest,grass
+python3 tools/blender_pixel/props/grove_overview.py
+```
+
+The remaining GLB trees (`bp_tree_00..19` without 05, 15, 16) cannot be turned:
+their models have a front only (relief models from image-to-3D), and turned
+they show flat slabs and wrongly coloured backs. User decision 2026-10-02: they
+stay as they are, unturned and mirrored at random by `world_props.py`;
+variety in forests comes from the 17 self-modelled models with three turns each.
+
+**Volcanic set: basalt and slag props for the ash fields (2026-10-03/04, review
+pending, merged into main 2026-10-04).** Seven
+self-modelled models (basalt column cluster tall and low, toppled columns with a
+stump, slag boulder with embers, slag boulder cold, slag heap, spatter cone with
+a glowing vent) in three turns each (0, 120, 240 degrees, never mirrored): 21
+sprites `volc_*`, category rock, biome ash only. Set tool
+`tools/blender_pixel/props/volcanic_props.py`, Blender side `volcanic_models.py`,
+built on `model_kit.py` and `prop_sets.py` like the ruins and the woodland set.
+Source `art/blender/props/volcanic/source/`; runtime
+`game/assets/runtime/world/props/volcanic/` (21 sprites with normal maps, 9 glow
+masks, `provenance.json`). Basalt takes Gaiathyr's FX tone (84, 82, 96, second
+tone (70, 68, 82)) through the C+ hewn ramp and the ash cap. Embers (cracks in
+the slag pattern, ember cores, the cone's vent floor) carry the flat colour
+EMBER (255, 138, 40) and use the `glow` spec of `prop_sets.py` (`glow_mask`,
+`glow_strength` 0.8); the spec's new option `"unlit": True` shows the glow faces
+in their flat colour, unshaded (the crystal mask stays for flat key faces: a
+first try with it left teal edge pixels). Columns and the cone are built from
+below the ground and cut at it, slag lumps have their centres near the ground.
+Colliders: column clusters and the cone have solids, the heap none, the others
+the measured footprint. Scatter: the set replaces half of the ash fields' rocks
+at unchanged density (volcanic weight 189 beside the rocks' and crystals' 190;
+charred stumps 8 per turn, `tree_props.ASH_WEIGHT`). Yield (user 2026-10-04,
+6c8e2e1c8): the prop spec key `matter` (catalogue field `matter`, validated with
+`MaterialRegistry.buildable`, read by `MaterialRegistry.prop_yield` for category
+rock) lets a prop yield another material than stone when dissolved; the nine
+basalt entries carry `"matter": "basalt"`, slag and all other rocks yield stone.
+Decisions:
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-03--basalt-and-slag-props-for-the-ash-fields-user-decisions).
+
+```text
+python3 tools/blender_pixel/props/volcanic_props.py build [--post-only] [--review-only] [--only id,id]
+python3 tools/blender_pixel/props/contour_seat.py --ids volc_   # 21 sprites: 18 seated, 3 to check (the slag heap), 0 hang
+```
+
+**Old rocks in the ruins' stone tone (2026-10-04, commit 0205b69d0; merged into
+main 2026-10-04; magic rocks and flame crystals below, commit 18dfb4be1, merged
+into main 2026-10-04).** User decision on a mockup: "C: voller Ruinen-Ton". In the
+biomes where the ruins are blue-grey, the old rocks (`bp_rock_*`) and the stone
+of the snow crystal rocks (`bp_crystal_*_snow`) take the ruins' stone under the
+caps in `world_props.RUIN_STONE_CAPS` ("moss", "swamp", "snow", and since the
+magic rocks "magic"); under sand and bare they keep the game's stone tones, like
+the ruins (`grey_caps`). `world_props.RUIN_STONE` (100, 114, 148) is the single source of
+the ruins' stone colour (`ruin_props.STONE` takes it).
+`world_props.ruin_stone_ramp` lets a grey rock material keep its luma and take
+`RUIN_STONE`'s hue and saturation (plants and crystal glints keep their own
+ramp); `world_props.cool_stone_ramp` is the light tone that keeps the cool hue
+(moved from `prop_sets.hewn_ramp`, which now calls it; the ruins' ramps are
+unchanged, checked on 5011 colours). Colour only: alpha, normal maps, crystal
+masks, anchors and the registry stay, `provenance.json` hashes are updated (127
+sprites). Build: `world_props.py build --only <all rock objects>` (a render of
+all 51 rock models when no cached passes exist), then `--post-only`. Backup of
+the old sprites: `~/Desktop/Duskroot_Archive/2026-10-04_rocks_before_recolour/`.
+Magic rocks (2026-10-04, "Ja, mit violettem Moos", mockup
+`artifacts/rock-recolour/mockup_rocks_magic_v1.png`, check picture
+`artifacts/rock-recolour/built_rocks_magic.png`): the three rocks the magic
+biome scatters (`MAGIC_ROCKS` = 02, 20, 25) and the ten crystal rocks get their
+own sprites under the magic cap (`MAGIC_CAP`, `CRYSTAL_CAPS`): the ruins'
+blue-grey stone with the ruins' violet moss cap (`CAPS["magic"]`, colour (98, 80,
+163), cover 0.75). 13 new registry entries `bp_rock_{02,20,25}_magic` and
+`bp_crystal_*_magic` (39 new sprite files incl. normal maps and crystal masks);
+the 13 `*_bare` entries lose the magic biome; weights unchanged (magic rocks 6,
+magic crystals 10; stone and ash 180 rocks + 10 crystals each); registry total
+1120 props; seat check of the new sprites: none hangs. Flame crystals (user
+2026-10-02, applied 2026-10-04): the nine bare crystal rocks with a mask carry
+`crystal_elements` `ash: flame` (`BIOME_FORCE["ash"]`), so in the ash fields
+their prisms are tinted and lit with the flame element. Crystals take their
+biomes from `CAPS` like rocks (bare: stone; magic: magic; snow: snow). Partial
+builds: a `--only` build that holds every prop of a category now writes fresh
+weights for that category (before, a partial build always kept the old `biomes`
+and `crystal_elements`). `RETIRED = [44]` excludes the old bush model 44
+(removed 2026-10-02) from the job list, where a full build would have turned it
+into a rock. Decisions:
+[prop-and-ground-decisions.md](../../Documentation/domains/art-and-presentation/prop-and-ground-decisions.md#2026-10-04--old-rocks-in-the-ruins-stone-tone-user-decisions).
+
+Checked without a game start: the catalogue loads headless (1107 props), the
+seat check above. Not yet done (no game start released): the prop stage size
+check, the cover check, the in-game look, the night glow.
 
 ### Prop sizes against the player (binding, 2026-09-29)
 
@@ -682,6 +1248,18 @@ and props' contact shadows fall on it. Grass, grove and forest first; swamp
   with the presenter's `touched_chunks`), door swings and chest moves
   regrow nothing. Review tool:
   `tests/capture_cover_structures.gd` (COVER_BIOME, before/built/removed).
+- Prop paving (2026-10-02, the structures rule for world props): a prop in
+  the scene-tree group `GroundCoverProps.PAVED_GROUP` keeps the whole
+  footprint of its `Footprint*` collision shapes (cylinder or box,
+  `GroundCoverProps.footprints`) free of tufts, rim tufts and layers
+  (`GroundCoverProps.paving`, joined to the solids in `GroundCover.build`);
+  it gets no tussock (`stand_zones` skips it) and actors on it are not in
+  the cover (`GroundCoverProps.on_paving` in `GroundCoverField.ground_sets`).
+  A layer ends one `GroundCoverLayer.STEP` outside the paving, so its
+  stepped edge lies on the ground. A prop with several legs names its
+  shapes `Footprint`, `Footprint2`, …; every one of them clears its core.
+  Review tool: `tests/capture_cover_mobs.gd` with `COVER_PAVING=1` (a
+  synthetic paved disc across the walk).
 - Ash fields (user 2026-10-01, looks B + C mixed, with prints): the ash
   biome draws on the stone set's tile, so its cover is keyed by the biome
   (`GroundCover.cover_id`, a style with `"tile"`; styles now live in

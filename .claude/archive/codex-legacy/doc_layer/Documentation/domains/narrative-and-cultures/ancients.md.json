@@ -1,0 +1,555 @@
+{
+ "source": "Documentation/domains/narrative-and-cultures/ancients.md",
+ "sha256": "2b6fc3313f6a5c313657063a489f214c7afd534caeff6b17d0dac3c415c15f88",
+ "summary": "Canonical mythology core of the eight Ancients (forces, body plans, resonance loop, lore tiers), the 2026-09-26 canon decisions, and Sylvaroth's test-stage role in the game.",
+ "nodes": [
+  {
+   "label": "Ancients",
+   "kind": "entity",
+   "line": 14,
+   "note": "Forces older than today's world order, not gods; creature, element and landscape blur. Eight forces: five terrestrial (nature, earth, water, fire, ice) and three celestial (sun, moon, star), one Ancient each. Canon accepted 2026-09-26."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 36,
+   "note": "Nature / life, The Warden of Roots: humanoid colossus of ancient wood, stone, roots and moss with branch antlers; living green life core."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 37,
+   "note": "Earth / stone, The Buried Colossus: golem colossus on fists and feet (two huge arms, two short pillar legs); basalt, granite, strata, mineral veins; core is mineral condensation."
+  },
+  {
+   "label": "Gaiathyr model stays two-armed",
+   "kind": "decision",
+   "line": 37,
+   "note": "User 2026-10-02: the model stays two-armed as delivered, replacing the four-armed rig of 2026-09-30; the golem itself replaced the earlier 'quadruped, no humanoid golem' (user 2026-09-30)."
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 38,
+   "note": "Water / change, The Everflowing One: serpentine body that dissolves into moving water; flowing sphere / water heart."
+  },
+  {
+   "label": "Pyrathos",
+   "kind": "entity",
+   "line": 39,
+   "note": "Fire / transformation, The Ember Sovereign: low, heavy, many-limbed volcanic organism with obsidian shell, fire only inside the cracks; white-hot ember core."
+  },
+  {
+   "label": "Iskariel",
+   "kind": "entity",
+   "line": 40,
+   "note": "Ice / preservation, The Silent Frost: elegant long-legged quadruped with crystal antlers; perfectly preserved crystal heart."
+  },
+  {
+   "label": "Aurelion",
+   "kind": "entity",
+   "line": 41,
+   "note": "Sun, The First Flame of the Sky: cosmic four-winged bird of light, crystal and glowing membranes; miniature sun core; celestial and extremely rare."
+  },
+  {
+   "label": "Selunara",
+   "kind": "entity",
+   "line": 42,
+   "note": "Moon, The Dreaming Veil: floating manta/moth veil, partly mist, particles and shadow; eclipse-like core; celestial and extremely rare."
+  },
+  {
+   "label": "Astravae",
+   "kind": "entity",
+   "line": 43,
+   "note": "Star, The Unwritten Star: abstract, fragmented, floating shards and energy threads defying gravity; tiny star core. Must feel fundamentally different from Sun and Moon, not 'stronger magic'."
+  },
+  {
+   "label": "Shared visual rules for the Ancients",
+   "kind": "rule",
+   "line": 50,
+   "note": "Strong readable silhouettes, organic forms, natural materials, an elemental core that symbolises the being (never a generic game crystal), controlled emission, no armour, no modern structures, no standard fantasy-god look; all eight look like one world."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 56,
+   "note": "Small, independent, maybe playful creature carrying a tiny part of the nature force; the player sees a cute creature, the world may know something very old lives in it."
+  },
+  {
+   "label": "Moosling is a fragment of Sylvaroth",
+   "kind": "decision",
+   "line": 56,
+   "note": "Canonical interpretation: Mooslings are fragments of the nature energy once bound to Sylvaroth, not body parts. Registered as Sylvaroth's fragment in the static AncientRegistry."
+  },
+  {
+   "label": "Fragment creatures are never mini-bosses",
+   "kind": "rule",
+   "line": 64,
+   "note": "Fragment creatures carry a tiny share of an Ancient's force; designs may differ completely, the bond is resonance, not look. Essence can also appear as plants, crystals, resources, rare NPCs, artefacts and phenomena."
+  },
+  {
+   "label": "Fragment creature roster",
+   "kind": "decision",
+   "line": 71,
+   "note": "Names from the user's avatar briefing (2026-09-29): nature Moosling, earth Kiesel-Molch, water Gezeiten-Fragment, flame Glutkäfer, frost Eisschnepfe, sun Solar-Fragment, moon Mond-Fragment, star Stern-Fragment. Three are built since 2026-09-30; the others come after the alpha release."
+  },
+  {
+   "label": "Kiesel-Molch",
+   "kind": "entity",
+   "line": 73,
+   "note": "Earth fragment creature (neutral, defensive); built since 2026-09-30."
+  },
+  {
+   "label": "Glutkäfer",
+   "kind": "entity",
+   "line": 74,
+   "note": "Flame fragment creature (hostile, aggressive); built since 2026-09-30."
+  },
+  {
+   "label": "Eisschnepfe",
+   "kind": "entity",
+   "line": 75,
+   "note": "Frost fragment creature (hostile, lurking hunter); built since 2026-09-30."
+  },
+  {
+   "label": "Avatars",
+   "kind": "feature",
+   "line": 78,
+   "note": "The player's temporary resonance form of an Ancient (crack colour, costume, aura, signature skill), unlocked by the bond with the Ancient plus its energy-tree node; decisions in alpha-plan section 17."
+  },
+  {
+   "label": "Resonance loop instead of element bosses",
+   "kind": "rule",
+   "line": 85,
+   "note": "Never 'fire boss, kill it, unlock fire'. The relation runs Trace, Observation, Resonance, World reaction, Manifestation, Insight; the player resonates with a force instead of defeating an Ancient and may leave permanent traces in an area."
+  },
+  {
+   "label": "Ancients are neither good nor evil",
+   "kind": "rule",
+   "line": 107,
+   "note": "Each Ancient follows its principle (Sylvaroth protects a forest over a village, Pyrathos burns one, Nerevyth floods a settlement); supporting one force can hurt another, real consequences without a morality system."
+  },
+  {
+   "label": "Boss fights end in calming, never in death",
+   "kind": "decision",
+   "line": 112,
+   "note": "User 2026-09-30: an Ancient can be fought in phases but the fight ends when it calms (sinks down, bows, withdraws into its element); it is never killed. Every Ancient needs combat clips with environment attacks and a calming clip."
+  },
+  {
+   "label": "Resonance shapes world generation and dungeons",
+   "kind": "feature",
+   "line": 120,
+   "note": "Regions may carry a resonance signature that biases generation (e.g. Nature+Water: lush forest with living streams). Dungeons are remnants of a resonance, not 'temple of element X' (e.g. Sylvaroth: root network that grows while you play). Aurelion has no dungeon line yet."
+  },
+  {
+   "label": "Three-tier lore",
+   "kind": "rule",
+   "line": 138,
+   "note": "What the world believes, what the player discovers, the actual truth (understood only very late, deliberately kept open)."
+  },
+  {
+   "label": "Ancients are long mysteries, not end bosses",
+   "kind": "rule",
+   "line": 148,
+   "note": "The Ancients are mysteries threaded through the whole game, not 'end bosses 1-8'; a clue may be found early and understood much later."
+  },
+  {
+   "label": "Deliberately open Ancient lore questions",
+   "kind": "open_question",
+   "line": 152,
+   "note": "Left open on purpose, not to canonise: whether they created the world, were originally eight, why they vanished, whether they can die or are gods, whether Astravae belongs to Duskroot's world, what lies behind the moon-energy rifts."
+  },
+  {
+   "label": "Element palette v2",
+   "kind": "decision",
+   "line": 165,
+   "note": "User 2026-09-26: Light and Shadow removed (old saves fall back to nature); Storm becomes Water (saves rewritten); Earth and Water added; base elements nature, earth, water, flame, frost. Ids stay flame and frost (display Flamme/Frost)."
+  },
+  {
+   "label": "Sun, Moon and Star extremely rare",
+   "kind": "decision",
+   "line": 168,
+   "note": "Sun, Moon and Star stay evolutions; all three extremely rare, availability bound to lore (supersedes 'moon energy is common'), user 2026-09-26."
+  },
+  {
+   "label": "ElementMatrix v2 strength matrix",
+   "kind": "decision",
+   "line": 169,
+   "note": "Rebuilt 2026-09-26: flame > frost, nature; frost > water, nature; earth > flame, frost; nature > earth, water; water > flame, earth; sun > moon > star > sun, plus sun > frost, moon > water, star > earth. First pass, balanced in A6."
+  },
+  {
+   "label": "Resonance teaser only in the alpha",
+   "kind": "decision",
+   "line": 170,
+   "note": "The alpha only teases the Ancients; the full resonance system is documented and built after the alpha release (user 2026-09-30)."
+  },
+  {
+   "label": "Ancient models in Git LFS, rebuilt last",
+   "kind": "decision",
+   "line": 171,
+   "note": "Ancient models use Git LFS and are rebuilt last in the Blender queue (user 2026-09-26)."
+  },
+  {
+   "label": "Sylvaroth plays only on a bounded test stage",
+   "kind": "decision",
+   "line": 178,
+   "note": "His clips play in the real game only on a small bounded test stage in the normal grass biome (--stage=ancient), steered by script; never in normal play, no Entity with health. Runtime files ship in normal builds (user 2026-10-01). 17 sounds."
+  },
+  {
+   "label": "Sylvaroth walks at the 100 ms beat with per-foot ground contact",
+   "kind": "decision",
+   "line": 186,
+   "note": "Three gaits (walk, slow stride, brisk march) with start/stop transitions and quarter turns; each foot has its own ground contact (shadow, cover push, step sound, dust, print); in main since 2026-10-02. Idle, emerge and attacks keep their approved beat."
+  },
+  {
+   "label": "Sylvaroth blows through WorldImpacts on the test stage",
+   "kind": "decision",
+   "line": 191,
+   "note": "On the test stage his clips deal blows through WorldImpacts with test values; in main since 2026-10-02."
+  },
+  {
+   "label": "AncientRegistry",
+   "kind": "system",
+   "line": 4,
+   "note": "Static registry of the Ancients, implemented so far together with the element palette v2."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Sylvaroth",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 36
+  },
+  {
+   "from": "Gaiathyr",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Nerevyth",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 38
+  },
+  {
+   "from": "Pyrathos",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 39
+  },
+  {
+   "from": "Iskariel",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 40
+  },
+  {
+   "from": "Aurelion",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 41
+  },
+  {
+   "from": "Selunara",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 42
+  },
+  {
+   "from": "Astravae",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 43
+  },
+  {
+   "from": "Ancients",
+   "to": "doc:Documentation/plan/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Ancients",
+   "to": "doc:art/blender/ancients/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "Gaiathyr model stays two-armed",
+   "to": "Gaiathyr",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 37
+  },
+  {
+   "from": "Shared visual rules for the Ancients",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 50
+  },
+  {
+   "from": "Moosling is a fragment of Sylvaroth",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Moosling is a fragment of Sylvaroth",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "AncientRegistry",
+   "to": "Moosling is a fragment of Sylvaroth",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "AncientRegistry",
+   "to": "Ancients",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Element palette v2",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Fragment creature roster",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "Fragment creature roster",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "Fragment creature roster",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 74
+  },
+  {
+   "from": "Eisschnepfe",
+   "to": "Fragment creature roster",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 75
+  },
+  {
+   "from": "Fragment creature roster",
+   "to": "Alpha release",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "Avatars",
+   "to": "Ancients",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 78
+  },
+  {
+   "from": "Avatars",
+   "to": "doc:Documentation/plan/avatars.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 81
+  },
+  {
+   "from": "Resonance loop instead of element bosses",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 85
+  },
+  {
+   "from": "Ancients are neither good nor evil",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 107
+  },
+  {
+   "from": "Boss fights end in calming, never in death",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "Resonance shapes world generation and dungeons",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 120
+  },
+  {
+   "from": "Three-tier lore",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 138
+  },
+  {
+   "from": "Ancients are long mysteries, not end bosses",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 148
+  },
+  {
+   "from": "Deliberately open Ancient lore questions",
+   "to": "Ancients",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 152
+  },
+  {
+   "from": "Sun, Moon and Star extremely rare",
+   "to": "Element palette v2",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 168
+  },
+  {
+   "from": "ElementMatrix v2 strength matrix",
+   "to": "class:ElementMatrix",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 169
+  },
+  {
+   "from": "ElementMatrix v2 strength matrix",
+   "to": "Phase A6",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 169
+  },
+  {
+   "from": "Resonance teaser only in the alpha",
+   "to": "Alpha release",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 170
+  },
+  {
+   "from": "Resonance teaser only in the alpha",
+   "to": "doc:Documentation/plan/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Ancient models in Git LFS, rebuilt last",
+   "to": "doc:art/blender/ancients/README.md",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 12
+  },
+  {
+   "from": "Ancient models in Git LFS, rebuilt last",
+   "to": "Blender pixel pipeline",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 171
+  },
+  {
+   "from": "Sylvaroth plays only on a bounded test stage",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 178
+  },
+  {
+   "from": "Sylvaroth plays only on a bounded test stage",
+   "to": "class:AncientStage",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 179
+  },
+  {
+   "from": "Sylvaroth plays only on a bounded test stage",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 180
+  },
+  {
+   "from": "Sylvaroth plays only on a bounded test stage",
+   "to": "Duskroot pixel look C+",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 182
+  },
+  {
+   "from": "Sylvaroth plays only on a bounded test stage",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 194
+  },
+  {
+   "from": "Sylvaroth walks at the 100 ms beat with per-foot ground contact",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 186
+  },
+  {
+   "from": "Sylvaroth walks at the 100 ms beat with per-foot ground contact",
+   "to": "Locomotion quality rule",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 186
+  },
+  {
+   "from": "Sylvaroth blows through WorldImpacts on the test stage",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 191
+  },
+  {
+   "from": "Sylvaroth blows through WorldImpacts on the test stage",
+   "to": "World contact rule",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 191
+  },
+  {
+   "from": "Sylvaroth blows through WorldImpacts on the test stage",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 191
+  }
+ ]
+}

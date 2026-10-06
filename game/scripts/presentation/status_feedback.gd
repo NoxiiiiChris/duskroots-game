@@ -5,7 +5,8 @@ extends RefCounted
 ## drifts while chilled, dark slag flecks at the feet in a slag puddle, dust
 ## kicks up while shoved, and pixel stars circle a stunned head (the stagger
 ## clip plays in player.gd). Sounds (A8): an effect that starts plays its own
-## sound (START_SOUNDS), else the buff or debuff cue; a buff that ends
+## sound (START_SOUNDS), else the buff or debuff cue (a quiet effect, a light
+## blow's nudge, has none); a buff that ends
 ## plays BUFF_OFF; LOOPS sound as long as their effect lasts. Effects running
 ## at the first update (a loaded save) start silently. Presentation only:
 ## reads StatusEffects.
@@ -65,7 +66,8 @@ func update(running: StatusEffects, figure: Node3D, pool: PixelParticles, delta:
 
 func _sounds(running: StatusEffects, audio: AudioDirector) -> void:
 	var now := {}
-	for effect: Dictionary in running.effects: now[str(effect.id)] = true
+	for effect: Dictionary in running.effects:
+		if not StatusEffects.quiet(str(effect.id)): now[str(effect.id)] = true
 	if audio!=null and _running!=null:
 		for id: String in now:
 			if not (_running as Dictionary).has(id): audio.play(START_SOUNDS.get(id,BUFF_ON if _buff(id) else DEBUFF_ON))

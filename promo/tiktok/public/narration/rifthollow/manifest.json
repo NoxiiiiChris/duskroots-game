@@ -1,0 +1,376 @@
+{
+  "de/01.mp3": {
+    "generated": "2026-09-30T19:30:12+00:00",
+    "id": "01",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "0b6af95c052d882c59a406fb5b42dbd3b53af77d2cb80844654ac5598d1e7f66",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Man erzählt sich, dass die Welt einst still war. Kein Wind, kein Wasser, kein Morgen.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/02.mp3": {
+    "generated": "2026-09-30T19:30:15+00:00",
+    "id": "02",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "312eca9fb6251b53e139030067963179476dd5e9f842ac8a37950f7f44418df2",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Dann kamen die Uralten, Kräfte, älter als jede Erinnerung. Sie gaben dem Land seine Wurzeln, den Bergen ihr Gewicht und dem Wasser seinen Lauf.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/03.mp3": {
+    "generated": "2026-09-30T19:30:18+00:00",
+    "id": "03",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "54f673b0aea13c5cb83d6321f74f7d3f18595bffe0bb5b6a6fab012955756386",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Wo ihre Macht durch die Erde floss, blieben Risse zurück. Adern aus Licht, tief unter Moos und Stein. Und bis heute atmen die Risse.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/04.mp3": {
+    "generated": "2026-09-30T19:30:21+00:00",
+    "id": "04",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "c4357d021c4eb332d454cecb82cc24c10363a4a306fb272e49209115f0f08fb4",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Die Alten sagen: Wenn ein Riss in der Dämmerung ausatmet, bleibt etwas zurück. Kein Tier. Kein Mensch. Ein Rifthollow.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/05.mp3": {
+    "generated": "2026-09-30T19:30:24+00:00",
+    "id": "05",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "fd27aafe44f669f4ef64296830ad97a819fb6cb30e9a31bd8bca6dd7b8f10724",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Er erwacht allein, im nassen Gras, ohne Namen und ohne Erinnerung. Nur ein Körper, dunkel wie die Dämmerung, und ein Leuchten, das durch ihn fließt wie ein zweiter Herzschlag.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/06.mp3": {
+    "generated": "2026-09-30T19:30:27+00:00",
+    "id": "06",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "2ace363b0a04ffa726151716bf05c1b75d6102b7d1c07c888adcf2c3bdc3351a",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Hohl, so nennen sie ihn. Nicht, weil ihm etwas fehlt. Die Uralten wollten es so: ein Gefäß, geformt aus ihrem eigenen Atem, gemacht, um gefüllt zu werden.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/07.mp3": {
+    "generated": "2026-09-30T19:30:30+00:00",
+    "id": "07",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "b64bac3479daf2767e1771b050649efd1848be9495e3b2c30693df2b16b3cc80",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Also wandert er. Durch Wälder, über Stein, an Wassern entlang, die älter sind als jeder Weg. Und alles, was er berührt, bewahrt er. Den Stein. Das Wasser. Die Wurzel. Die Asche.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/08.mp3": {
+    "generated": "2026-09-30T19:30:33+00:00",
+    "id": "08",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "42f27a45bf2400db6758ec5b74bbc03b1bd987a1ccf96728186646f2e3ef4b2c",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Manche glauben, dass jedes Gefäß auf eine Antwort wartet. Dass eines Tages eine der alten Kräfte zurückkehrt, um zu sehen, was aus ihrem Atem geworden ist.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/09.mp3": {
+    "generated": "2026-09-30T19:30:35+00:00",
+    "id": "09",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "021c562907f7b1690e453cb6aa365f6bfdef1de3c7ee4345b58b3db7674b1d14",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Und tief im Wald, dort, wo die ältesten Wurzeln schlafen, hat sich etwas geregt.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/10.mp3": {
+    "generated": "2026-09-30T19:30:37+00:00",
+    "id": "10",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "15ec15506c0846671fc07a412d9aada911e25ef96108b79ff333e21c296ff6f6",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Sylvaroth. Der Hüter der Wurzeln. Er hat nie aufgehört zu wachen.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "de/11.mp3": {
+    "generated": "2026-09-30T19:30:39+00:00",
+    "id": "11",
+    "lang": "de",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "6df720797ebf17ad3078e602e0fa5f7df6781da69bf6a9ce52ebf9b19c477411",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Das war nur die erste Geschichte. Seid gespannt auf die weiteren Geschichten.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/01.mp3": {
+    "generated": "2026-09-30T19:29:46+00:00",
+    "id": "01",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "4d29933be9d34cd0455e00ed57038382445799cad107300fec0a67b7740058f9",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "They say the world was silent once. No wind, no water, no morning.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/02.mp3": {
+    "generated": "2026-09-30T19:29:48+00:00",
+    "id": "02",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "be2184680d0715318fc2db8a89d00b781d16b72157ef3732ce9dcff4c9e92da5",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Then came the Ancients, forces older than memory. They gave the land its roots, the mountains their weight, and the water its course.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/03.mp3": {
+    "generated": "2026-09-30T19:29:51+00:00",
+    "id": "03",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "f4b66cec4360dddfe98c66b1dfc72c6894c659295294ed413e28245f1e37b8df",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Where their power flowed through the earth, rifts were left behind. Veins of light, deep beneath moss and stone. And to this day, the rifts still breathe.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/04.mp3": {
+    "generated": "2026-09-30T19:29:54+00:00",
+    "id": "04",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "5df752027e4360372511833a0dcc634e9f6404be605c574afed046f5186df902",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "The old folk say: when a rift breathes out at dusk, something stays behind. Not an animal. Not a man. A Rifthollow.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/05.mp3": {
+    "generated": "2026-09-30T19:29:57+00:00",
+    "id": "05",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "6ab64c9f4b50923c9c12152856be9f4c6aff3cfb84645854dd35ba24e3ddd746",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "It wakes alone, in the wet grass, with no name and no memory. Only a body as dark as dusk, and a glow that runs through it like a second heartbeat.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/06.mp3": {
+    "generated": "2026-09-30T19:29:59+00:00",
+    "id": "06",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "a2928bcf68115671b99aba5a8ed4deed1636b8385e8abd752d78fcdb26f83c1e",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Hollow, they call it. Not because something is missing. The Ancients wanted it this way: a vessel, shaped from their own breath, made to be filled.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/07.mp3": {
+    "generated": "2026-09-30T19:30:02+00:00",
+    "id": "07",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "6b3f8ea3566e4f5443ee503a792d742522e64fbf1eac9992a0c3c4e3d6760650",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "So it wanders. Through forests, over stone, along waters older than any path. And whatever it touches, it keeps. The stone. The water. The root. The ash.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/08.mp3": {
+    "generated": "2026-09-30T19:30:05+00:00",
+    "id": "08",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "ad8bc2fb3d93d5de4e027b8c5c9d1c40bb157d2758e4320bb26fdbc98cba7d0c",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Some believe every vessel is waiting for an answer. That one day, one of the old forces will return, to see what has become of its breath.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/09.mp3": {
+    "generated": "2026-09-30T19:30:07+00:00",
+    "id": "09",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "388767a2b1e4e10b1a8a2a35cce0d65c126fea261c502201ff3db3267151c563",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "And deep in the forest, where the oldest roots sleep, something has stirred.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/10.mp3": {
+    "generated": "2026-09-30T19:30:09+00:00",
+    "id": "10",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "5cb01e71a326c7b7444a623a8b962618f3341ccdd6324dcda910256cdf7dad65",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "Sylvaroth. The Warden of Roots. He never stopped watching.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  },
+  "en/11.mp3": {
+    "generated": "2026-09-30T19:30:10+00:00",
+    "id": "11",
+    "lang": "en",
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "sha256": "d005283a50aeaefe0ac0bf8aa5d62f528181621726de56c74262e03feed0d6bd",
+    "source": "ElevenLabs Text to Speech API",
+    "text": "This was only the first story. Stay tuned for the stories still to come.",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_settings": {
+      "similarity_boost": 0.75,
+      "stability": 0.55,
+      "style": 0.15,
+      "use_speaker_boost": true
+    }
+  }
+}

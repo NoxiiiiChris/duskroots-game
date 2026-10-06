@@ -1,0 +1,208 @@
+{
+ "source": "Documentation/domains/characters/decisions.md",
+ "sha256": "31f044506f8c22ba28bbd9e59fb050a9bd5e52f1bc41fb52c3edba39deebe62f",
+ "summary": "Characters decisions: Rifthollow as the single species and Blender-pipeline player, Moosling and Slime reference entities, eight-direction rule for rebuilt creatures and the retired older direction and pipeline decisions.",
+ "nodes": [
+  {
+   "label": "Moosling is the friendly reference Entity and companion",
+   "kind": "decision",
+   "line": 3,
+   "note": "Permanently the friendly M4 reference Entity and future companion, never a hostile M6 alternative; its v3 art is the accepted visual baseline, hash/import/backup/runtime checks remain required."
+  },
+  {
+   "label": "Slime is the first hostile reference Entity",
+   "kind": "decision",
+   "line": 8,
+   "note": "Slime-v2 is the accepted visual baseline for the first hostile M6 Entity; keep AI and damage authority outside SlimeMotion."
+  },
+  {
+   "label": "Phase M4",
+   "kind": "phase",
+   "line": 3,
+   "note": "Milestone of the friendly Moosling reference Entity."
+  },
+  {
+   "label": "Phase M6",
+   "kind": "phase",
+   "line": 8,
+   "note": "Milestone of the first hostile Slime Entity."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 3,
+   "note": "Friendly companion creature."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 8,
+   "note": "First hostile creature."
+  },
+  {
+   "label": "One species with individually distinct characters",
+   "kind": "decision",
+   "line": 11,
+   "note": "The player species has individually distinct characters."
+  },
+  {
+   "label": "Living entities remain 2D authored sprites",
+   "kind": "rule",
+   "line": 12,
+   "note": "Node3D placement or invisible spatial infrastructure does not make the visible environment a true-3D asset pipeline."
+  },
+  {
+   "label": "The species is the Rifthollow, internal id rifthollow",
+   "kind": "rule",
+   "line": 16,
+   "note": "Terminology is fixed across active specifications."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 16,
+   "note": "The player species."
+  },
+  {
+   "label": "Player rift colour projects element state",
+   "kind": "rule",
+   "line": 21,
+   "note": "The accent/rift colour is a projection of persistent element state, not a free cosmetic or shader-owned gameplay value."
+  },
+  {
+   "label": "Automated validation cannot approve art",
+   "kind": "rule",
+   "line": 41,
+   "note": "Promotion and activation are manual and distinct."
+  },
+  {
+   "label": "Four cardinal directions for actors not yet rebuilt",
+   "kind": "rule",
+   "line": 28,
+   "note": "Accepted 2026-09-21: future directional presentation uses N/S/E/W; held keys last pressed wins, analog and mobs dominant axis (amended 2026-09-23); superseded for the player on 2026-09-24 and for Blender-rebuilt creatures on 2026-09-28."
+  },
+  {
+   "label": "Blender pipeline rifthollow is the binding player character",
+   "kind": "decision",
+   "line": 47,
+   "note": "Accepted 2026-09-24: 192x192 frames, anchor (96,144), eight directions; supersedes the four-direction player rule, quality_v5 preservation and the Sprite-Fusion/PixelLab path; duskroot_default archived."
+  },
+  {
+   "label": "Blender-rebuilt creatures face eight directions through OctantFacing",
+   "kind": "decision",
+   "line": 56,
+   "note": "Amended 2026-09-28: Slime v3, Moosling v3 and Fadenfuchs use OctantFacing; only actors not yet rebuilt keep four directions."
+  },
+  {
+   "label": "OctantFacing",
+   "kind": "system",
+   "line": 56,
+   "note": "Eight-direction facing class."
+  },
+  {
+   "label": "Slime and Moosling rebuilt with the Blender pixel pipeline",
+   "kind": "decision",
+   "line": 59,
+   "note": "Accepted 2026-09-25: hash-locked runtime idle frames are the references; old assets stay until each rebuild is integrated; stepped key poses, 10 fps grid, per-clip exaggeration."
+  },
+  {
+   "label": "Blender pixel pipeline",
+   "kind": "tool",
+   "line": 49,
+   "note": "Canonical state in docs/pipeline/README.md, skill duskroot-blender-sprites."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Moosling is the friendly reference Entity and companion",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Slime is the first hostile reference Entity",
+   "to": "Phase M6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 8
+  },
+  {
+   "from": "Moosling is the friendly reference Entity and companion",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 3
+  },
+  {
+   "from": "Slime is the first hostile reference Entity",
+   "to": "Slime",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 8
+  },
+  {
+   "from": "The species is the Rifthollow, internal id rifthollow",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Blender pixel pipeline",
+   "to": "Blender pipeline rifthollow is the binding player character",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 49
+  },
+  {
+   "from": "Blender-rebuilt creatures face eight directions through OctantFacing",
+   "to": "OctantFacing",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Blender-rebuilt creatures face eight directions through OctantFacing",
+   "to": "Four cardinal directions for actors not yet rebuilt",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Blender pipeline rifthollow is the binding player character",
+   "to": "Four cardinal directions for actors not yet rebuilt",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 47
+  },
+  {
+   "from": "Slime and Moosling rebuilt with the Blender pixel pipeline",
+   "to": "Blender pixel pipeline",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 59
+  },
+  {
+   "from": "Blender pipeline rifthollow is the binding player character",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 55
+  },
+  {
+   "from": "Slime and Moosling rebuilt with the Blender pixel pipeline",
+   "to": "doc:docs/pipeline/README.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 65
+  },
+  {
+   "from": "Living entities remain 2D authored sprites",
+   "to": "doc:Documentation/architecture.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 13
+  }
+ ]
+}

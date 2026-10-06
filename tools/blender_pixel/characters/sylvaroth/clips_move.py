@@ -1,17 +1,16 @@
-"""Sylvaroth movement clips as functions of time (seconds): stance, idle, walk, charge, turns, emerge,
+"""Sylvaroth movement clips as functions of time (seconds): stance, idle, gaits, charge, turns, emerge,
 submerge, stagger and the calming at the end of a boss fight. Envelope key times are the clips' key-pose
 start times (character.json frame_durations_ms); loops repeat with the clip length.
 """
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 
 import fx
-from creature_actions import envelope as env, ring, wave
+from clip_motion import FX_KEY, burst, envelope as env, fall, fx_pose, merge, ring, swirl, wave
 from master_common import smoothstep
-from poses import (ANTLER_LAG, antlers, arms, body, burst, fall, feet, flutter, merge, moss, still_antlers,
-                   swirl, turned_foot)
-from poses import fx as fx_pose
+from poses import ANTLER_LAG, antlers, arms, body, feet, flutter, moss, still_antlers, turned_foot
 
 STEP_LIFT = 0.08          # a single weight-shifting step lifts the foot this high (m master)
 
@@ -19,6 +18,12 @@ STEP_LIFT = 0.08          # a single weight-shifting step lifts the foot this hi
 def _stepping(t: float, window: tuple[float, float], lift: float = STEP_LIFT) -> float:
     """The foot's lift while a step is in the air (between the window's times), else 0."""
     return lift if window[0] < t < window[1] else 0.0
+
+
+def _step_arc(t: float, window: tuple[float, float], lift: float = STEP_LIFT) -> float:
+    """A step as an arc: the foot rises from the window's start and sets down at its end (densely sampled clips)."""
+    u = (t - window[0]) / (window[1] - window[0])
+    return lift * math.sin(math.pi * u) if 0.0 < u < 1.0 else 0.0
 
 
 def stance_at(t: float) -> dict:
@@ -44,7 +49,7 @@ def idle_at(t: float, T: float) -> dict:
     )
 
 
-# ---------------------------------------------------------------- strides (walk and charge)
+# ---------------------------------------------------------------- strides (gaits and charge)
 TOE_STRIKE = 10.0         # toes up at the heel strike (deg)
 TOE_PUSH = -15.0          # toes down at the push-off (deg)
 TOE_REACH = 12.0          # toes up as the swing foot reaches forward (deg)
@@ -62,38 +67,124 @@ def _foot(p: float, stride: float, lift: float, stance: float = 0.5) -> tuple[fl
     return (-stride + 2.0 * stride * s, lift * math.sin(math.pi * u), TOE_PUSH * (1.0 - u) + TOE_REACH * u)
 
 
-WALK_STRIDE = 0.36        # foot travel in front of / behind the hip (m master)
-WALK_LIFT = 0.12
-WALK_CROUCH = 0.05        # knees kept bent through the walk (m)
-WALK_IMPACT = 0.06        # extra hip drop at each foot strike (m)
-HEAD_LAG = 0.08           # walk follow-through delays (cycle phases): head bob, antlers, moss
+HEAD_LAG = 0.08           # gait follow-through delays (cycle phases): head bob, antlers, moss
 ANTLER_WALK_LAG = 0.06
 MOSS_LAG = 0.1
 TABARD_LAG = 0.12
 
 
-def walk_at(t: float, T: float) -> dict:
-    """Tremendous slow strides: the hips crash down at every strike and roll over the stance foot, the chest
-    counter-turns, the arms swing like pendulums, antlers and moss bounce behind."""
-    p = t / T
+@dataclass(frozen=True)
+class Gait:
+    """One walking gait (master m and degrees). The walk's values are the reviewed Walk_Heavy; the slow stride
+    and the march (user 2026-10-01) vary stride, weight and swing around it."""
+    period: float             # seconds per cycle (two steps)
+    stride: float = 0.36      # foot travel in front of / behind the hip
+    lift: float = 0.12        # swing foot height
+    stance: float = 0.5       # share of the cycle a foot is on the ground
+    crouch: float = 0.05      # knees kept bent
+    impact: float = 0.06      # extra hip drop at each foot strike
+    shift: float = 0.05       # hips over the stance foot
+    hip_turn: float = 7.0
+    hip_roll: float = 3.0
+    lean: float = 8.0         # forward bend of the spine
+    lean_impact: float = 4.0
+    chest_turn: float = 12.0  # counter-turn of the chest
+    chest_roll: float = 4.0
+    arm_swing: float = 22.0
+    elbow: float = 8.0
+    head_bob: float = 5.0
+    antler_bounce: float = 4.0
+    antler_sweep: float = 3.0
+    cape: tuple = (8.0, 6.0)  # flare, bounce
+    tabard: tuple = (8.0, 10.0)
+
+
+WALK = Gait(period=3.2)
+# a deliberate stride for quiet scenes: short steps, both feet long on the ground, the body upright and calm
+SLOW = Gait(period=4.0, stride=0.26, lift=0.09, stance=0.6, crouch=0.04, impact=0.04, shift=0.065, hip_turn=5.0,
+            lean=4.0, lean_impact=2.0, chest_turn=8.0, arm_swing=13.0, elbow=5.0, head_bob=3.0, antler_bounce=3.0,
+            cape=(6.0, 4.0), tabard=(6.0, 7.0))
+# a brisk march between the walk and the charge: long strides, the body leaning into them, the arms driving
+MARCH = Gait(period=2.0, stride=0.46, lift=0.17, stance=0.5, crouch=0.06, impact=0.08, shift=0.045, hip_turn=9.0,
+             hip_roll=4.0, lean=14.0, lean_impact=5.0, chest_turn=15.0, arm_swing=30.0, elbow=16.0, head_bob=6.0,
+             antler_bounce=5.0, antler_sweep=-2.0, cape=(11.0, 8.0), tabard=(10.0, 12.0))
+GAITS = {"walk": WALK, "slow": SLOW, "march": MARCH}
+
+
+def gait_at(p: float, g: Gait) -> dict:
+    """A gait at cycle phase p (0 = the left foot strikes): the hips crash down at every strike and roll over
+    the stance foot, the chest counter-turns, the arms swing like pendulums, antlers and moss bounce behind."""
     strike = 0.5 + 0.5 * math.cos(4.0 * math.pi * p)          # 1 at each foot strike
     stride = math.cos(2.0 * math.pi * p)                     # +1: left foot in front
     side = math.sin(2.0 * math.pi * p)
-    bend = 8 + 4 * strike
+    bend = g.lean + g.lean_impact * strike
     return merge(
-        body(rise=-WALK_CROUCH - WALK_IMPACT * strike, shift=0.05 * side, hips=(0, 7 * stride, -3 * side),
-             spine=(bend, -12 * stride, 4 * side), neck=(-3 * strike, 3 * stride, 0),
-             head=(-4 + 5 * math.cos(4.0 * math.pi * (p - HEAD_LAG)), 2 * stride, 0)),
-        arms(swing_l=-22 * stride, swing_r=22 * stride, raise_=2 + 3 * strike, shrug=-3 * strike,
-             elbow_l=8 * max(0.0, stride), elbow_r=8 * max(0.0, -stride), fingers=4),
-        antlers(fold=[4 * math.cos(4.0 * math.pi * (p - ANTLER_WALK_LAG - ANTLER_LAG * i / 2)) for i in range(3)],
-                sweep=[3, 3, 3], sway=[3 * math.sin(2.0 * math.pi * (p - ANTLER_LAG * i)) for i in range(3)]),
-        moss(bend=bend, cape=8 + 6 * math.cos(4.0 * math.pi * (p - MOSS_LAG)),
+        body(rise=-g.crouch - g.impact * strike, shift=g.shift * side, hips=(0, g.hip_turn * stride, -g.hip_roll * side),
+             spine=(bend, -g.chest_turn * stride, g.chest_roll * side), neck=(-3 * strike, 3 * stride, 0),
+             head=(-4 + g.head_bob * math.cos(4.0 * math.pi * (p - HEAD_LAG)), 2 * stride, 0)),
+        arms(swing_l=-g.arm_swing * stride, swing_r=g.arm_swing * stride, raise_=2 + 3 * strike, shrug=-3 * strike,
+             elbow_l=g.elbow * max(0.0, stride), elbow_r=g.elbow * max(0.0, -stride), fingers=4),
+        antlers(fold=[g.antler_bounce * math.cos(4.0 * math.pi * (p - ANTLER_WALK_LAG - ANTLER_LAG * i / 2))
+                      for i in range(3)],
+                sweep=[g.antler_sweep] * 3, sway=[3 * math.sin(2.0 * math.pi * (p - ANTLER_LAG * i)) for i in range(3)]),
+        moss(bend=bend, cape=g.cape[0] + g.cape[1] * math.cos(4.0 * math.pi * (p - MOSS_LAG)),
              cape_side=-6 * math.sin(2.0 * math.pi * (p - TABARD_LAG)),
-             tabard=(8 * stride, 10 * math.cos(2.0 * math.pi * (p - TABARD_LAG))),
+             tabard=(g.tabard[0] * stride, g.tabard[1] * math.cos(2.0 * math.pi * (p - TABARD_LAG))),
              tabard_side=-5 * math.sin(2.0 * math.pi * (p - TABARD_LAG))),
-        feet(l=_foot(p, WALK_STRIDE, WALK_LIFT), r=_foot(p + 0.5, WALK_STRIDE, WALK_LIFT)),
+        feet(l=_foot(p, g.stride, g.lift, g.stance), r=_foot(p + 0.5, g.stride, g.lift, g.stance)),
     )
+
+
+def walk_at(t: float, g: Gait) -> dict:
+    """A gait loop (the clip length is the gait's period)."""
+    return gait_at(t / g.period, g)
+
+
+# ---------------------------------------------------------------- gait start / stop (one-shots)
+SETTLE = 0.5              # s between the stance and a gait's mid-step pose (the weight shifts, a foot lifts or lands)
+
+
+def _mid_step(g: Gait) -> float:
+    """Cycle phase after a strike at which the stance foot is under the hip and the other at the top of its swing."""
+    return g.stance / 2.0
+
+
+def _blend(a: dict, b: dict, w: float) -> dict:
+    """Pose a toward pose b (w 0..1), channel by channel."""
+    out = {}
+    for bone in {**a, **b}:
+        if bone == FX_KEY:
+            continue
+        from_, to = a.get(bone, {}), b.get(bone, {})
+        out[bone] = {ch: tuple(x + (y - x) * w for x, y in zip(from_.get(ch, (0, 0, 0)), to.get(ch, (0, 0, 0))))
+                     for ch in {**from_, **to}}
+    return out
+
+
+def gait_start_seconds(g: Gait) -> float:
+    return SETTLE + (0.5 - _mid_step(g)) * g.period
+
+
+def gait_stop_seconds(g: Gait) -> float:
+    return _mid_step(g) * g.period + SETTLE
+
+
+def gait_start_at(t: float, g: Gait) -> dict:
+    """From the stance into the gait: the weight rolls onto the right foot as the left lifts, then the gait's
+    own half step carries the body over the right foot to the left strike (the loop's first pose)."""
+    entry = 0.5 + _mid_step(g)                     # the left foot at the top of its swing, the right under the hip
+    if t < SETTLE:
+        return _blend(stance_at(0.0), gait_at(entry, g), float(smoothstep(0.0, SETTLE, t)))
+    return gait_at(min(entry + (t - SETTLE) / g.period, 1.0), g)
+
+
+def gait_stop_at(t: float, g: Gait, strike: float) -> dict:
+    """Out of the gait after a foot strike (`strike` = its cycle phase: 0 left, 0.5 right): the body rolls over
+    the striking foot, the other swings up beside it and sets down into the stance."""
+    roll = _mid_step(g) * g.period
+    if t < roll:
+        return gait_at(strike + t / g.period, g)
+    return _blend(gait_at(strike + _mid_step(g), g), stance_at(0.0), float(smoothstep(roll, roll + SETTLE, t)))
 
 
 # ---------------------------------------------------------------- CHARGE (loop)
@@ -134,29 +225,40 @@ def charge_at(t: float, T: float) -> dict:
 
 # ---------------------------------------------------------------- TURN_LEFT_90 / TURN_RIGHT_90
 TURN_ANGLE = 90.0
-TURN_END = 1.5            # the last key pose (s): the turn is complete
+TURN_END = 1.7            # the turn is complete (s); the clip settles after it
 TURN_STEP_LIFT = 0.1
-TURN_STEPS = ((0.2, 0.5), (0.8, 1.1))  # the leading foot, then the other, is in the air between these times
+# four steps of an eighth turn each: the leading foot, the other, and again; a foot only turns in the air
+TURN_STEPS = ((0.1, 0.45), (0.5, 0.85), (0.9, 1.25), (1.3, 1.65))
+
+
+def _turn_share(t: float, first: tuple[float, float], second: tuple[float, float]) -> float:
+    """Share of the turn a foot has made: half in each of its two steps, held while it stands."""
+    return env(t, [(first[0], 0.0), (first[1], 0.5), (second[0], 0.5), (second[1], 1.0)])
 
 
 def turn_at(t: float, direction: float) -> dict:
-    """A heavy quarter turn in two steps (direction +1 = left, counter-clockwise): the chest and head lead,
-    the hips follow, first the leading foot steps round, then the other."""
+    """A heavy quarter turn in four steps (direction +1 = left, counter-clockwise): the chest and head lead,
+    the hips follow, the feet step round one after the other and never turn on the ground."""
     a = TURN_ANGLE * direction
-    hips = a * env(t, [(0.0, 0.0), (0.3, 0.12), (0.6, 0.4), (0.9, 0.65), (1.2, 0.92), (TURN_END, 1.0)])
-    lead = a * env(t, [(0.0, 0.0), (0.3, 0.35), (0.6, 0.62), (0.9, 0.9), (1.2, 1.0), (TURN_END, 1.0)])
+    hips = a * env(t, [(0.0, 0.0), (TURN_STEPS[0][0], 0.02), (TURN_STEPS[1][1], 0.45), (TURN_STEPS[3][0], 0.9),
+                       (TURN_END, 1.0)])
+    lead = a * env(t, [(0.0, 0.0), (TURN_STEPS[0][1], 0.3), (TURN_STEPS[2][0], 0.75), (TURN_STEPS[3][0], 1.0)])
     first, second = ("l", "r") if direction > 0 else ("r", "l")
-    foot_a = a * env(t, [(0.0, 0.0), (0.3, 0.2), (0.6, 0.55), (0.9, 0.55), (1.2, 1.0), (TURN_END, 1.0)])
-    foot_b = a * env(t, [(0.0, 0.0), (0.6, 0.0), (0.9, 0.6), (1.2, 1.0), (TURN_END, 1.0)])
+    foot_a = a * _turn_share(t, TURN_STEPS[0], TURN_STEPS[2])
+    foot_b = a * _turn_share(t, TURN_STEPS[1], TURN_STEPS[3])
+    up_a = _step_arc(t, TURN_STEPS[0], TURN_STEP_LIFT) + _step_arc(t, TURN_STEPS[2], TURN_STEP_LIFT)
+    up_b = _step_arc(t, TURN_STEPS[1], TURN_STEP_LIFT) + _step_arc(t, TURN_STEPS[3], TURN_STEP_LIFT)
     arc = math.sin(math.pi * min(t / TURN_END, 1.0))       # 0 at both ends, 1 mid-turn
+    sway = math.sin(2.0 * math.pi * min(t / TURN_END, 1.0) * 2.0)  # the weight leaves each stepping foot
     return merge(
-        body(rise=-0.04 - 0.03 * arc, hips=(0, hips, 0), spine=(6, (lead - hips) * 0.8, 0),
-             neck=(0, (lead - hips) * 0.3, 0), head=(0, (lead - hips) * 0.2, 0)),
-        arms(swing_l=-10 * direction, swing_r=10 * direction, raise_=4, elbow=6),
+        body(rise=-0.04 * arc - 0.02 * abs(sway), shift=-0.04 * direction * sway * arc, hips=(0, hips, 0),
+             spine=(6 * arc, (lead - hips) * 0.8, 0), neck=(0, (lead - hips) * 0.3, 0),
+             head=(0, (lead - hips) * 0.2, 0)),
+        arms(swing_l=-10 * direction * arc, swing_r=10 * direction * arc, raise_=4 * arc, elbow=6 * arc),
         antlers(fold=[0, 0, 0], sweep=[0, 0, 0], sway=[-4 * direction * arc] * 3),
-        moss(bend=6, cape=6, cape_side=-8 * direction * arc),
-        feet(**{first: turned_foot(first.upper(), foot_a, up=_stepping(t, TURN_STEPS[0], TURN_STEP_LIFT)),
-                second: turned_foot(second.upper(), foot_b, up=_stepping(t, TURN_STEPS[1], TURN_STEP_LIFT))}),
+        moss(bend=6 * arc, cape=6 * arc, cape_side=-8 * direction * arc),
+        feet(**{first: turned_foot(first.upper(), foot_a, up=up_a),
+                second: turned_foot(second.upper(), foot_b, up=up_b)}),
     )
 
 

@@ -62,10 +62,15 @@ const ROCK_CODE := 8
 const COVER_CODE := 64
 const TEXEL_LIMIT := 254.0
 ## Biome above the wall -> rock set and cover set.
-const ROCK := {"grass":0,"grove":0,"forest":0,"stone":1,"snow":2,"ice":2,"desert":3,"beach":3,"water":3,"swamp":4,"magic":5,"ash":1}
+const ROCK := {"grass":0,"grove":0,"forest":0,"stone":1,"snow":2,"ice":2,"desert":3,"beach":3,"water":3,"swamp":4,"magic":5,"ash":6}
 const COVER := {"grass":1,"grove":1,"forest":1,"stone":6,"snow":2,"ice":2,"desert":3,"beach":3,"water":0,"swamp":4,"magic":5,"ash":0}
 ## Rock sets (earth under grass, mountain stone, frost, sandstone, bog,
-## arcane): cap, lit, mid, dark, deep (terrain_cliff.gdshader TONES per set).
+## arcane, basalt): cap, lit, mid, dark, deep (terrain_cliff.gdshader TONES
+## per set). Basalt (the ash fields, user 2026-10-04: the mountains' block
+## form in basalt tones, no glowing joints): on screen it reads in
+## the tones of the basalt props and Gaiathyr's basalt columns (the scene's
+## light darkens dark tones more than light ones, so the palette is lighter
+## than those sprites' colours).
 const ROCK_TONES := [
 	["d6d0c1","b0ab9e","8a857b","635f59","302e33"],
 	["d3d0d8","adaab6","8a8794","625f6c","32303c"],
@@ -73,20 +78,23 @@ const ROCK_TONES := [
 	["f1dfbf","d4bc97","b09876","7f6c57","43382f"],
 	["a8a47f","858162","686549","474533","25251d"],
 	["c1b4e2","9888bf","76689e","524676","2a2146"],
+	["908d9a","807e8c","6f6d7c","55535f","2a2933"],
 ]
 ## Cover sets (none, grass, snow, sand, swamp grass, magic grass, moss,
-## stone ground, beach): the top tile they show (TerrainPresenter.TOP_SETS)
+## stone ground, beach, ash ground: the stone tile greyed and without its
+## moss, as terrain_top.gdshader shows the ash fields): the top tile they show (TerrainPresenter.TOP_SETS)
 ## and a shade on it, how many caps carry it, the fringe over the rim (0 none,
 ## 1 blades, 2 lumps).
-const COVER_TILE := ["","grass","snow","desert","swamp","magic","grass","stone","beach"]
-const COVER_SHADE := [1.0,1.0,1.0,1.0,1.0,1.0,0.72,1.0,1.0]
-const COVER_CHANCE := [0.0,0.55,0.9,0.5,0.55,0.45,0.18,0.0,0.0]
-const FRINGE_STYLE := [0,1,2,0,1,1,0,0,0]
+const COVER_TILE := ["","grass","snow","desert","swamp","magic","grass","stone","beach","stone"]
+const COVER_SHADE := [1.0,1.0,1.0,1.0,1.0,1.0,0.72,1.0,1.0,1.0]
+const COVER_CHANCE := [0.0,0.55,0.9,0.5,0.55,0.45,0.18,0.0,0.0,0.0]
+const FRINGE_STYLE := [0,1,2,0,1,1,0,0,0,0]
+const ASH_COVER := 9
 ## Biome above the wall -> the cover set of its own ground: ledges (caps
 ## reaching LEDGE_METRES out, and every cap on the rim, as an overhang's top)
 ## show the ground of the terrace above in full (user 2026-09-29: the ledges
 ## looked glued on as bare rock plates).
-const GROUND := {"grass":1,"grove":1,"forest":1,"stone":7,"snow":2,"ice":2,"desert":3,"beach":8,"water":3,"swamp":4,"magic":5,"ash":7}
+const GROUND := {"grass":1,"grove":1,"forest":1,"stone":7,"snow":2,"ice":2,"desert":3,"beach":8,"water":3,"swamp":4,"magic":5,"ash":ASH_COVER}
 const LEDGE_METRES := 0.3
 static var _material: ShaderMaterial
 
@@ -160,6 +168,7 @@ static func material() -> ShaderMaterial:
 	var slots := PackedInt32Array()
 	for tile: String in COVER_TILE: slots.append(TerrainPresenter.TOP_SETS.find(tile))
 	result.set_shader_parameter("rock_tones",rock)
+	result.set_shader_parameter("ash_cover",ASH_COVER)
 	result.set_shader_parameter("base_atlas",TerrainPresenter._atlas("top"))
 	result.set_shader_parameter("atlas_slots",float(TerrainPresenter.TOP_SETS.size()))
 	result.set_shader_parameter("tile_metres",TerrainPresenter.TOP_TILE_METRES)

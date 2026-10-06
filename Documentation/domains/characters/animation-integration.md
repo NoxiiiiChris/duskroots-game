@@ -45,6 +45,9 @@ cardinal names remain unchanged. All eight directions use their own references.
 | strike_left | strike_left | 4 | see `character.json` | see `character.json` | false |
 | strike_right | strike_right | 4 | see `character.json` | see `character.json` | false |
 
+The `walk` and `sprint`/`run` rows are historical: since 2026-10-03 the walk, run, wade and trudge are planned
+gaits (see "Planned locomotion" below).
+
 Each PNG is transparent RGBA, 256 × 256, hard alpha, with anchor (128,192).
 Sheets are 2048 × 256, eight columns without gaps. Canvas offset from idle is
 (0,0); the character is not scaled. Sleep uses the documented same-canvas
@@ -161,17 +164,17 @@ driven by `PlayerStrike` (`game/scripts/gameplay/player_strike.gd`). The click
 calls `start_strike(world_direction, release)`; the two hands alternate as a
 two-hit combo. The rift tool's element slash and the hit leave the hand at the
 contact frame (`release` callback, about 120 ms after the click, sounds via
-`RiftTool._release_slash`). The body stops for the strike; from the `cancel`
+`RiftToolFight._release`). The body stops for the strike; from the `cancel`
 frame on, movement or the next strike cuts it. A staggered player cannot
 strike. Busy clicks are dropped, never queued.
 
 **PlayerClips** (`game/scripts/gameplay/player_clips.gd`) owns the
-presentation clips around locomotion: turn steps (one pose per intermediate
-octant), the sprint turn, walk/run start, stop and run-to-walk transitions,
-idle variants after 8-14 s (context: rain shakes, snow or night shivers,
+presentation clips around the player: idle variants after 8-14 s (context: rain shakes, snow or night shivers,
 desert wipes, evening yawns instead of stretching), the gestures hurt,
-interact and wave (key V, action `emote_wave`), and the channel pose while a
-Shape/Dissolve stroke is drawn.
+interact and wave (key V, action `emote_wave`), the channel pose while a
+Shape/Dissolve stroke is drawn, knockback and the gait state. The turn steps,
+the sprint turn and the walk/run transitions it owned until 2026-10-02 moved to
+`PlayerStride` (see "Planned locomotion" below).
 
 **PlayerSeat** (`game/scripts/gameplay/player_seat.gd`) owns the seated
 states: ground sit (key C / pad Y), rest (at night or after a sprint of 6 s
@@ -198,8 +201,9 @@ gait and the water surface to the Player every physics frame
 clip: `wade` / `wade_idle` in water, `trudge` in snow and swamp (a sprint
 plays `run`), `swim` / `swim_idle` in deep water (the figure then floats
 with its anchor at the surface, `PlayerClips.update_float`). The gait clips
-sync to the ground speed like the walk (`wadeCycleMetres`,
-`trudgeCycleMetres` in the registry). Only swimming blocks sitting.
+are played by `PlayerStride` since 2026-10-03 (planned wade and trudge gaits;
+the registry's cycle-metres entries are gone); swim plays its clip at 1x. Only
+swimming blocks sitting.
 
 **Status.** A stunned player plays the `stagger` loop while pixel stars
 circle the head (`StatusFeedback`). A shove of 1 m/s or more
@@ -221,12 +225,46 @@ on a chair or on a ladder respawns the same way.
 per wading step, rings now and then while standing in water, and kicks up
 snow or mud chunks per trudging step; the wade gait plays `sfx_step_wade`,
 the swim gait `sfx_step_swim` per stride and `sfx_step_tread` on the spot.
-The airborne poses (jump, fall, step hop) live in `PlayerAirPoses`.
+Since 2026-10-03 the strides are the feet's (`ActorFeet`, see "Planned
+locomotion"); `FootstepDust` keeps landings, water entry, idle ripples and swim
+strokes. The airborne poses (jump, fall, step hop) live in `PlayerAirPoses`.
 
 Scheduled (user 2026-10-01, the roadmap's creatures track): cliff drops with
 fall damage in A4.8; the movement package (swimming, a ledge pull-up and a
 glide, the last two unlocked in A6) after the A4.8 merge and before A5; the
 respawn screen with a timer in A5.
+
+## Planned locomotion (2026-10-03)
+
+The locomotion rework brought the player to the locomotion quality rule
+(approved by the user 2026-10-03, merged into main 2026-10-04; runtime v4 `game/assets/runtime/characters/rifthollow/v4/` since 2026-10-04, with 6 poses for the walk, the run and the trudge and the figure drawn on the body, picked by the user in the game 2026-10-04),
+details and numbers in
+[docs/pipeline/README.md](../../../docs/pipeline/README.md) "Rifthollow (runtime v4").
+Walk, run, wade and trudge are planned gaits (6 poses each at the 100 ms
+beat) with planned starts, stops, turns and gait-change clips; the paces and
+the physics are unchanged.
+
+**PlayerStride** (`game/scripts/gameplay/player_stride.gd`) owns walking: it
+advances a pose when the body has covered the pose's way along the figure's
+way. The figure is drawn on the body and moves on with it between two poses
+(the camera follows the body, so a figure standing still per pose read as a
+camera that jumps); a ground spot moves on by each pose's planned way for the
+feet's ground contact. It also owns
+the turns (one octant out of a loop pose, a hop for 90 degrees or more),
+the starts, stops, gait changes and the stall tracking. `PlayerClips` keeps the
+overlays only (gestures, idle variants, channel pose, knockback) and the gait
+state. The sprint skids `run_stop` and `run_turn` are unchanged: a reversal of
+135 degrees or more while sprinting is the skid turn.
+
+**Feet.** `Player` uses `ActorFeet`: every foot has its own print, dust,
+splash and surface sound at its strike (airborne feet set down quietly; the
+landing keeps its own sound). The run shows from a stand when sprinting and
+stays through a reversal (`RUN_FROM_PACE`). The player's frames are built once
+and shared (`Player.shared_sprite_frames`), warmed up by the App while the
+title shows. `SpriteAnimationSystem.MAX_SEQUENCE_CLIPS` is 1024. Removed:
+`MAX_LOCOMOTION_FPS`, `FPS_CAPPED_LOCOMOTION`, `LOCOMOTION_STATES`, the
+cycle-metres playback and the registry's walk, run, wade and trudge cycle
+metres and `walkAnimationRate`.
 
 ## Backup and restore
 

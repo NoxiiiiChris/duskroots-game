@@ -733,6 +733,258 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_cr_gaia_boulder_land": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_boulder_land/sfx_cr_gaia_boulder_land_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_boulder_land/sfx_cr_gaia_boulder_land_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_boulder_land/sfx_cr_gaia_boulder_land_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_boulder_tear": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_boulder_tear/sfx_cr_gaia_boulder_tear_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_boulder_tear/sfx_cr_gaia_boulder_tear_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_boulder_tear/sfx_cr_gaia_boulder_tear_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_breath_in": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_in/sfx_cr_gaia_breath_in_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_in/sfx_cr_gaia_breath_in_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_in/sfx_cr_gaia_breath_in_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_in/sfx_cr_gaia_breath_in_04.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_in/sfx_cr_gaia_breath_in_05.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_breath_out": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_out/sfx_cr_gaia_breath_out_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_out/sfx_cr_gaia_breath_out_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_out/sfx_cr_gaia_breath_out_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_out/sfx_cr_gaia_breath_out_04.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_breath_out/sfx_cr_gaia_breath_out_05.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_calm": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_calm/sfx_cr_gaia_calm_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_calm/sfx_cr_gaia_calm_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_calm/sfx_cr_gaia_calm_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_calm/sfx_cr_gaia_calm_04.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_calm/sfx_cr_gaia_calm_05.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_core": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_core/sfx_cr_gaia_core_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_core/sfx_cr_gaia_core_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_core/sfx_cr_gaia_core_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_drum": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_drum/sfx_cr_gaia_drum_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_drum/sfx_cr_gaia_drum_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_drum/sfx_cr_gaia_drum_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_emerge": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_emerge/sfx_cr_gaia_emerge_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_emerge/sfx_cr_gaia_emerge_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_emerge/sfx_cr_gaia_emerge_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_fist": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_fist/sfx_cr_gaia_fist_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_fist/sfx_cr_gaia_fist_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_fist/sfx_cr_gaia_fist_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_grind": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_grind/sfx_cr_gaia_grind_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_grind/sfx_cr_gaia_grind_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_grind/sfx_cr_gaia_grind_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_hurt": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_hurt/sfx_cr_gaia_hurt_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_hurt/sfx_cr_gaia_hurt_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_hurt/sfx_cr_gaia_hurt_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_hurt/sfx_cr_gaia_hurt_04.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_hurt/sfx_cr_gaia_hurt_05.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_leap": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_leap/sfx_cr_gaia_leap_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_leap/sfx_cr_gaia_leap_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_leap/sfx_cr_gaia_leap_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_pillars": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_pillars/sfx_cr_gaia_pillars_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_pillars/sfx_cr_gaia_pillars_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_pillars/sfx_cr_gaia_pillars_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_pulse": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_pulse/sfx_cr_gaia_pulse_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_pulse/sfx_cr_gaia_pulse_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_pulse/sfx_cr_gaia_pulse_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_roar": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_roar/sfx_cr_gaia_roar_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_roar/sfx_cr_gaia_roar_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_roar/sfx_cr_gaia_roar_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_roar/sfx_cr_gaia_roar_04.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_roar/sfx_cr_gaia_roar_05.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_shards": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shards/sfx_cr_gaia_shards_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shards/sfx_cr_gaia_shards_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shards/sfx_cr_gaia_shards_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_shards_land": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shards_land/sfx_cr_gaia_shards_land_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shards_land/sfx_cr_gaia_shards_land_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shards_land/sfx_cr_gaia_shards_land_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_shell_close": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shell_close/sfx_cr_gaia_shell_close_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shell_close/sfx_cr_gaia_shell_close_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shell_close/sfx_cr_gaia_shell_close_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_shell_open": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shell_open/sfx_cr_gaia_shell_open_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shell_open/sfx_cr_gaia_shell_open_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_shell_open/sfx_cr_gaia_shell_open_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_slam": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_slam/sfx_cr_gaia_slam_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_slam/sfx_cr_gaia_slam_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_slam/sfx_cr_gaia_slam_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_step_fist": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_step_fist/sfx_cr_gaia_step_fist_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_step_fist/sfx_cr_gaia_step_fist_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_step_fist/sfx_cr_gaia_step_fist_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_step_fist/sfx_cr_gaia_step_fist_04.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_step_foot": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_step_foot/sfx_cr_gaia_step_foot_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_step_foot/sfx_cr_gaia_step_foot_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_step_foot/sfx_cr_gaia_step_foot_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_step_foot/sfx_cr_gaia_step_foot_04.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_stir": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_stir/sfx_cr_gaia_stir_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_stir/sfx_cr_gaia_stir_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_stir/sfx_cr_gaia_stir_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
+ "sfx_cr_gaia_submerge": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_submerge/sfx_cr_gaia_submerge_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_submerge/sfx_cr_gaia_submerge_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_gaia_submerge/sfx_cr_gaia_submerge_03.ogg"
+  ],
+  "loop": false,
+  "prio": "L"
+ },
  "sfx_cr_glut_aggro": {
   "bus": "SFX",
   "files": [
@@ -1438,6 +1690,14 @@
    "res://assets/runtime/audio/sfx/sfx_mys_rift_pulse/sfx_mys_rift_pulse_03.ogg"
   ],
   "loop": false,
+  "prio": "P"
+ },
+ "sfx_mys_ruin_hum": {
+  "bus": "Ambience",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_mys_ruin_hum/sfx_mys_ruin_hum_01.ogg"
+  ],
+  "loop": true,
   "prio": "P"
  },
  "sfx_mys_trace_hush": {

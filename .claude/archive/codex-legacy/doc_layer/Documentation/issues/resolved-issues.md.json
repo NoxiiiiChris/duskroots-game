@@ -1,0 +1,40 @@
+{
+ "source": "Documentation/issues/resolved-issues.md",
+ "sha256": "b422c67983beec3408ddf5b7a019626a060129fda66f784d73e5b4a125a43686",
+ "summary": "Log of resolved issues; only the objective-route removal and the HUD integration still state current constraints, the animation and generated-character entries belong to retired pipelines.",
+ "nodes": [
+  {
+   "label": "No tracked objectives or mandatory house routing",
+   "kind": "rule",
+   "line": 27,
+   "note": "Objective tracking and mandatory house routing were removed (2026-09-07); physical signs stay untracked world dressing. Future narrative work must not rebuild the removed route."
+  },
+  {
+   "label": "Discovery-led direction",
+   "kind": "decision",
+   "line": 26,
+   "note": "Tracked discovery/objective presentation conflicts with the discovery-led direction of the game."
+  },
+  {
+   "label": "HQ-v3 HUD presentation",
+   "kind": "system",
+   "line": 39,
+   "note": "HQ-v3 assets, integer scaling, alpha clipping, fluid bars and responsive presentation are integrated (2026-09-08)."
+  },
+  {
+   "label": "HUD vitals values and player name are placeholders",
+   "kind": "open_question",
+   "line": 42,
+   "note": "Remaining risk after HUD integration: vitals values and player name are placeholders; accessibility and target-device acceptance are separate."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Discovery-led direction",
+   "to": "No tracked objectives or mandatory house routing",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 26
+  }
+ ]
+}

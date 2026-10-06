@@ -19,14 +19,14 @@ identifiers and the `duskroot` asset paths stay stable.
 
 | What | Where |
 |---|---|
-| Project facts and binding decisions | [AGENTS.md](AGENTS.md) |
-| How Claude works here: language, git, checks, subagents | [CLAUDE.md](CLAUDE.md) |
+| Project facts, binding rules and how Claude works here | [CLAUDE.md](CLAUDE.md), creature and art rules in `.claude/rules/` |
 | Roadmap (generated, never edited by hand) | [Documentation/alpha-plan.md](Documentation/alpha-plan.md), from `Documentation/roadmap/roadmap.json` via `tools/roadmap/build_roadmap.py` |
 | Decisions and specifications behind the roadmap | [Documentation/plan/](Documentation/plan/) |
 | The user's roadmap page with notes | `~/Desktop/Duskroot-Roadmap.html`, refreshed with `python3 tools/roadmap/build_roadmap.py --desktop` |
-| Current state, open work, validation | [Project_Knowledge/project-state/](Project_Knowledge/project-state/README.md) |
+| Current state, open work, validation | [STATE.md](STATE.md); older pages in [Project_Knowledge/project-state/](Project_Knowledge/project-state/README.md) |
 | Documentation index: domains, phase logs, audio, issues | [Documentation/README.md](Documentation/README.md) |
 | Character, creature and prop pipeline | [docs/pipeline/](docs/pipeline/README.md), tools in `tools/blender_pixel/`, masters in `art/blender/` |
+| Code graph of game, tools and documents (generated per checkout) | `graphify-out/`, built with `uv run tools/code_graph/build.py`, details in [tools/code_graph/README.md](tools/code_graph/README.md) |
 | Promo clips | [promo/tiktok/](promo/tiktok/README.md) |
 | Retired plans, specifications, prompts and logs | [Documentation/archive/](Documentation/archive/README.md) |
 

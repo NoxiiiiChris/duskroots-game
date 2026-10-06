@@ -1,0 +1,64 @@
+{
+ "source": "Documentation/domains/rift-dungeons/decisions.md",
+ "sha256": "b4cc810a4fea2fec3c055a52627e2e6aab1cf3b127f5dec5d39d390642e80d92",
+ "summary": "Dungeon decisions: stable portal ids, atomic run reservation, exact resume, idempotent claims, validated generation without rerolling an active run.",
+ "nodes": [
+  {
+   "label": "RiftDungeonId identifies a persistent RiftPortal",
+   "kind": "decision",
+   "line": 3
+  },
+  {
+   "label": "Authority reserves DungeonRunId and seed atomically",
+   "kind": "decision",
+   "line": 4,
+   "note": "Seed derives from world seed, portal ID and monotonic visit index before activation."
+  },
+  {
+   "label": "Pending and Active runs resume exactly across save, load and reconnect",
+   "kind": "decision",
+   "line": 6,
+   "note": "Leaving or completion closes the run; the next visit creates a fresh complete instance."
+  },
+  {
+   "label": "Closed-run claims and shared discoveries are authoritative and idempotent",
+   "kind": "decision",
+   "line": 8
+  },
+  {
+   "label": "Never reroll the overworld topology or an active dungeon run",
+   "kind": "rule",
+   "line": 9,
+   "note": "Generation validates a reachable gameplay graph; bounded anti-repeat may reduce repetition but may never reroll an active run."
+  },
+  {
+   "label": "Carried-resource state survives per its owning contract",
+   "kind": "decision",
+   "line": 11,
+   "note": "Does not restore the deprecated inventory implementation."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Authority reserves DungeonRunId and seed atomically",
+   "to": "RiftDungeonId identifies a persistent RiftPortal",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Pending and Active runs resume exactly across save, load and reconnect",
+   "to": "Authority reserves DungeonRunId and seed atomically",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 6
+  },
+  {
+   "from": "Never reroll the overworld topology or an active dungeon run",
+   "to": "Pending and Active runs resume exactly across save, load and reconnect",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 9
+  }
+ ]
+}

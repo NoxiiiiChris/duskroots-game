@@ -3,19 +3,29 @@ extends CanvasLayer
 
 # Clips of the Rifthollow (Blender pixel pipeline). The chair clips exist for
 # the four diagonals only; other directions simply do not open.
-const TYPES := ["idle","walk","run","jump","sprint_jump","fall",
-	"turn","run_turn","walk_start","walk_stop","run_start","run_stop","run_to_walk","strike_right","strike_left","idle_look",
+const TYPES := ["idle","jump","sprint_jump","fall",
+	"run_turn","run_stop","strike_right","strike_left","idle_look",
 	"idle_stretch","idle_yawn","idle_hand","idle_shiver","idle_wipe","idle_shake","channel","hurt","interact","wave",
 	"sit_down","sit","sit_up","rest_down","rest","sit_edge_down","sit_edge","sit_edge_up","sit_chair_down","sit_chair","sit_chair_up",
-	"wade","wade_idle","trudge","stagger","knockback","death","respawn","swim","swim_idle"]
+	"wade_idle","stagger","knockback","death","respawn","swim","swim_idle"]
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
-## Ancients tab: the walk demo goes this far toward the camera and back (m);
-## crystal pulses (count, interval s); glow slider range and step.
+## Ancients tab: the walk demo goes this far toward the picked direction (m),
+## rests this long (s) and walks back; crystal pulses (count, interval s);
+## glow slider range and step.
 const ANCIENT_WALK_M := 8.0
+const ANCIENT_REST_S := 1.0
 const ANCIENT_PULSES := 3
 const ANCIENT_PULSE_S := 1.2
 const ANCIENT_GLOW_MAX := 3.0
 const ANCIENT_GLOW_STEP := 0.05
+## Gaits tab: the demo walk of the nearest creature that walks by its gaits
+## goes this far (m; a leg gives up after WALKER_LEG_S, it may be blocked,
+## and its stop after WALKER_STOP_S more) and rests WALKER_REST_S before it
+## walks back.
+const WALKER_WALK_M := 4.0
+const WALKER_LEG_S := 12.0
+const WALKER_STOP_S := 3.0
+const WALKER_REST_S := 1.0
 ## Width of the wrapping notes in the tabs (px).
 const NOTE_WIDTH := 310
 
@@ -57,6 +67,11 @@ var tabs: TabContainer
 var ancient_status: Label
 var ancient_clip_picker: OptionButton
 var ancient_direction_picker: OptionButton
+var ancient_gait_picker: OptionButton
+## Gaits tab (the nearest creature that walks by a GaitWalker).
+var walker_status: Label
+var walker_gait_picker: OptionButton
+var walker_direction_picker: OptionButton
 
 func layout_pixel_ui() -> void:
 	if panel == null:
@@ -93,8 +108,7 @@ func configure(owner: Node3D) -> void:
 	clips.add_theme_constant_override("separation",10)
 	tabs.add_child(clips)
 	type_picker = OptionButton.new()
-	for animation_type: String in TYPES:
-		type_picker.add_item(animation_type.capitalize())
+	for animation_type: String in TYPES: _add_clip_type(animation_type)
 	type_picker.item_selected.connect(func(_index: int) -> void: refresh_preview())
 	clips.add_child(app.label("Animation type",14))
 	clips.add_child(type_picker)
@@ -119,6 +133,11 @@ func configure(owner: Node3D) -> void:
 	ancient_tab.add_theme_constant_override("separation",10)
 	tabs.add_child(ancient_tab)
 	build_ancient_controls(ancient_tab)
+	var gait_tab := VBoxContainer.new()
+	gait_tab.name = "Gangarten"
+	gait_tab.add_theme_constant_override("separation",10)
+	tabs.add_child(gait_tab)
+	build_gait_controls(gait_tab)
 	var close_button := Button.new()
 	close_button.text = "Return to Duskroot"
 	close_button.pressed.connect(close)
@@ -242,6 +261,9 @@ func build_ancient_controls(column: VBoxContainer) -> void:
 	ancient_direction_picker.select(DIRECTIONS.find("south"))
 	column.add_child(app.label("Richtung",14))
 	column.add_child(ancient_direction_picker)
+	ancient_gait_picker = OptionButton.new()
+	column.add_child(app.label("Gangart",14))
+	column.add_child(ancient_gait_picker)
 	for entry: Array in [["Abspielen",_play_ancient],["Kristall-Puls",func() -> void: _with_ancient(func(actor: AncientActor) -> void: actor.pulse_crystal(ANCIENT_PULSES,ANCIENT_PULSE_S))],
 			["Gehen (hin und zurück)",_walk_ancient]]:
 		var button := Button.new()
@@ -276,6 +298,8 @@ func refresh_ancient() -> void:
 		return
 	ancient_status.text = "%s · Boden-Set %s" % [actor.ancient_id.capitalize(),actor.ground_set]
 	for clip_name: String in actor.clips(): ancient_clip_picker.add_item(clip_name)
+	ancient_gait_picker.clear()
+	for gait: String in actor.gaits(): ancient_gait_picker.add_item(gait)
 
 func _play_ancient() -> void:
 	_with_ancient(func(actor: AncientActor) -> void:
@@ -283,10 +307,91 @@ func _play_ancient() -> void:
 		actor.face(DIRECTIONS[ancient_direction_picker.selected])
 		actor.play(ancient_clip_picker.get_item_text(ancient_clip_picker.selected)))
 
+## There and back: toward the picked direction, a rest, then home again.
 func _walk_ancient() -> void:
 	_with_ancient(func(actor: AncientActor) -> void:
-		var start := actor.global_position
-		actor.walk_path([start+CardinalFacing.screen_to_world(Vector2(0,ANCIENT_WALK_M)),start]))
+		if actor.is_walking(): return
+		var home := actor.global_position
+		var gait := ancient_gait_picker.get_item_text(ancient_gait_picker.selected) if ancient_gait_picker.selected>=0 else ""
+		var away := CardinalFacing.screen_to_world(OctantFacing.screen_vector(DIRECTIONS[ancient_direction_picker.selected]))*ANCIENT_WALK_M
+		actor.walk_to(home+away,"",gait)
+		await actor.arrived
+		await get_tree().create_timer(ANCIENT_REST_S).timeout
+		if is_instance_valid(actor): actor.walk_to(home,"",gait))
+
+## The locomotion review (user 2026-10-02): a demo walk of the nearest
+## creature that walks by its gaits.
+func build_gait_controls(column: VBoxContainer) -> void:
+	walker_status = app.label("",14,Color("c9ceb5"))
+	walker_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	walker_status.custom_minimum_size.x = NOTE_WIDTH
+	column.add_child(walker_status)
+	walker_gait_picker = OptionButton.new()
+	column.add_child(app.label("Gangart",14))
+	column.add_child(walker_gait_picker)
+	walker_direction_picker = OptionButton.new()
+	for direction: String in DIRECTIONS: walker_direction_picker.add_item(direction)
+	walker_direction_picker.select(DIRECTIONS.find("east"))
+	column.add_child(app.label("Richtung",14))
+	column.add_child(walker_direction_picker)
+	var button := Button.new()
+	button.text = "Gehen (hin und zurück)"
+	button.pressed.connect(_walk_creature)
+	column.add_child(button)
+
+## One clip of the "Clips" tab (its name rides as the item's metadata).
+func _add_clip_type(animation_type: String) -> void:
+	type_picker.add_item(animation_type.capitalize())
+	type_picker.set_item_metadata(type_picker.item_count-1,animation_type)
+
+## The player's planned clips (motion.json: gaits, turns, changes) join the
+## "Clips" tab once the player's motion data names them.
+func list_planned_clips() -> void:
+	if app.player==null or not app.player.stride.walks_planned(): return
+	var listed: Array = range(type_picker.item_count).map(func(index: int) -> String: return str(type_picker.get_item_metadata(index)))
+	for clip: String in app.player.stride.data.timing_ms:
+		if not clip in listed: _add_clip_type(clip)
+
+## The creature nearest to the player that walks by its gaits (GaitWalker.GROUP).
+func _nearest_walker() -> Node3D:
+	var nearest: Node3D = null
+	if app.player==null: return null
+	var from: Vector3 = app.player.global_position
+	for node: Node in get_tree().get_nodes_in_group(GaitWalker.GROUP):
+		var creature := node as Node3D
+		if creature!=null and (nearest==null or creature.global_position.distance_squared_to(from)<nearest.global_position.distance_squared_to(from)): nearest = creature
+	return nearest
+
+func refresh_walker() -> void:
+	walker_gait_picker.clear()
+	var creature := _nearest_walker()
+	if creature==null:
+		walker_status.text = "Kein Wesen mit Gangarten in der Nähe."
+		return
+	walker_status.text = "%s · %.1f m entfernt" % [creature.name,creature.global_position.distance_to(app.player.global_position)]
+	var walker: GaitWalker = creature.get("walker")
+	for gait: String in walker.runtime.gaits: walker_gait_picker.add_item(gait)
+
+## There and back: the nearest creature walks along the picked direction in
+## the picked gait, rests and walks back; then its own mind takes over again.
+func _walk_creature() -> void:
+	var creature := _nearest_walker()
+	if creature==null or walker_gait_picker.selected<0: return
+	var walker: GaitWalker = creature.get("walker")
+	if walker.led: return
+	var gait := walker_gait_picker.get_item_text(walker_gait_picker.selected)
+	var away := CardinalFacing.screen_to_world(OctantFacing.screen_vector(DIRECTIONS[walker_direction_picker.selected]))
+	for way: Vector3 in [away,-away]:
+		var from := creature.global_position
+		var deadline := Time.get_ticks_msec()+int(WALKER_LEG_S*1000.0)
+		walker.lead(way,gait)
+		while is_instance_valid(creature) and creature.global_position.distance_to(from)<WALKER_WALK_M and Time.get_ticks_msec()<deadline: await get_tree().physics_frame
+		walker.lead(Vector3.ZERO,"")
+		deadline += int(WALKER_STOP_S*1000.0)
+		while is_instance_valid(creature) and not walker.resting() and Time.get_ticks_msec()<deadline: await get_tree().physics_frame
+		if not is_instance_valid(creature): return
+		await get_tree().create_timer(WALKER_REST_S).timeout
+	walker.release()
 
 func tuning_caption(text: String) -> Label:
 	var caption: Label = app.label(text,13,Color("c9ceb5"))
@@ -356,6 +461,8 @@ func open() -> void:
 		app.player.set_night_preview(1.0 if night_toggle.button_pressed else -1.0)
 	refresh_preview()
 	refresh_ancient()
+	refresh_walker()
+	list_planned_clips()
 
 func close() -> void:
 	if app!=null and app.player!=null:
@@ -374,7 +481,7 @@ func handle_input(event: InputEvent) -> bool:
 	return false
 
 func selected_clip() -> String:
-	return TYPES[type_picker.selected]+"_"+DIRECTIONS[direction_picker.selected]
+	return str(type_picker.get_item_metadata(type_picker.selected))+"_"+DIRECTIONS[direction_picker.selected]
 
 func selected_provenance() -> String:
 	return "Blender pixel pipeline (art/blender/characters/rifthollow/rifthollow_master.blend)"

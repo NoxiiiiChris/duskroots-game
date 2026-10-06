@@ -1,0 +1,264 @@
+{
+ "source": "Project_Knowledge/project-state/06-validation-status.md",
+ "sha256": "d8ba08149b72c178c535be5a409fc03448c3b7f12013b8921b761ca77d4a4eba",
+ "summary": "Log of what was verified and how per phase and package (terrain v6, props, locomotion rework, Gaiathyr, Rifthollow), plus what was explicitly not checked.",
+ "nodes": [
+  {
+   "label": "Old test suites deleted 2026-09-29",
+   "kind": "decision",
+   "line": 9,
+   "note": "At the A4.7 phase end (2026-09-30) tools/check.py was rebuilt lean: Godot import, file audits and test_terrain_v6.gd; each later phase adds its own tests."
+  },
+  {
+   "label": "test_terrain_v6 guards terrain with 41 checks",
+   "kind": "system",
+   "line": 33,
+   "note": "Headless, seeds 1-3: determinism, edit limit, open spawn, streams downhill with plunge pools, no dry cell level with a neighbouring bed, mouths kept, streams reach lakes."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 14,
+   "note": "Terrain v6, connected water, landmarks, stone moss; user approved the water and the stone moss 2026-09-30."
+  },
+  {
+   "label": "Performance deferred to final test before alpha release",
+   "kind": "decision",
+   "line": 111,
+   "note": "After the 2026-09-30 phase-end check (frame time 18-21 ms at 1280x800, 60 fps floor missed) the user deferred performance to a final test; stone moss shader cost moved there."
+  },
+  {
+   "label": "Terrain job queue fix: evicted chunks drop their waiting jobs",
+   "kind": "decision",
+   "line": 117,
+   "note": "2026-09-30 fix/terrain-job-eviction: after the fix 0 freed captures, 0 script errors, 0 untracked bodies under extra load; the 10 s start fail-safe stays."
+  },
+  {
+   "label": "Prop stage size check",
+   "kind": "tool",
+   "line": 56,
+   "note": "capture_prop_stage.gd presets (ruins, flora, furniture, world, creatures, ancients) check props at factor 1 against the player's 1.75 m; used instead of full-world captures."
+  },
+  {
+   "label": "Cover check of props per biome",
+   "kind": "tool",
+   "line": 71,
+   "note": "capture_cover_props.gd: ruins' rubble in stone failed at 30-45 % foot, then was seated in the ground; seat check contour_seat.py --ids ruin_rubble --strict exits 0."
+  },
+  {
+   "label": "Plaza paved with stone steps and no trudging",
+   "kind": "feature",
+   "line": 83,
+   "note": "2026-10-02: GroundSurface.at is stone on the whole paved disc; plain gait and speed factor 1.0 on the plaza in snow and swamp."
+  },
+  {
+   "label": "Stage glade 11 m for Gaiathyr, 6.5 m for others",
+   "kind": "decision",
+   "line": 197,
+   "note": "User decision 2026-10-04, App.developer_ancient; checked headless, he walks 9 m east without a stop."
+  },
+  {
+   "label": "Gaiathyr phase 1 verification",
+   "kind": "phase",
+   "line": 159,
+   "note": "Approved by the user 2026-10-03: no planted limb slides (drift at most 0.09 mm), reach check passes for all 882 poses, Sylvaroth's master and the Moosling's clips identical after shared changes."
+  },
+  {
+   "label": "Gaiathyr phase 2 verification",
+   "kind": "phase",
+   "line": 189,
+   "note": "Headless scratch check with 0 faults; size check Gaiathyr 5.80 m (target 6), Sylvaroth 6.58 m; tools/check.py not run."
+  },
+  {
+   "label": "Locomotion rework verification: foundation and Moosling",
+   "kind": "phase",
+   "line": 137,
+   "note": "2026-10-02, approved: planner self-check clean, planted foot drifts at most 0.1 mm in all 46 travel clips, only turn_left and turn_right changed after the final re-render."
+  },
+  {
+   "label": "Rifthollow runtime v4 verification",
+   "kind": "phase",
+   "line": 240,
+   "note": "2026-10-04: gaits.check() clean for 69 clips, all 2360 frames bit-identical to v3, 42 keyed clips still identical to v1/v2; user played three variants and approved the 6-pose gliding one."
+  },
+  {
+   "label": "Trudging on snow and swim-gait rest not seen deliberately in the game",
+   "kind": "open_question",
+   "line": 255,
+   "note": "Still unchecked after the Rifthollow rework; deep water is parked."
+  },
+  {
+   "label": "In-game slide measurements describe only ground-contact spots",
+   "kind": "rule",
+   "line": 258,
+   "note": "The 2026-10-03 measurements (4/29/50/38 mm) described the withdrawn stepping variant and still describe the ground-contact spots, not what the screen shows."
+  },
+  {
+   "label": "No game tests until the user's play test",
+   "kind": "decision",
+   "line": 237,
+   "note": "User 2026-10-04: Godot part of tools/check.py not run on the Rifthollow branch; static checks pass."
+  },
+  {
+   "label": "Sonnet code review before each commit",
+   "kind": "rule",
+   "line": 153,
+   "note": "Code reviews by Sonnet precede commits; findings are fixed (swim gait froze the stride, lava look-ahead, duplicated helpers)."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 208
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 159
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 137
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 167
+  }
+ ],
+ "edges": [
+  {
+   "from": "Old test suites deleted 2026-09-29",
+   "to": "code:tools/check.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 10
+  },
+  {
+   "from": "test_terrain_v6 guards terrain with 41 checks",
+   "to": "code:game/tests/test_terrain_v6.gd",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 12
+  },
+  {
+   "from": "test_terrain_v6 guards terrain with 41 checks",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 31
+  },
+  {
+   "from": "Performance deferred to final test before alpha release",
+   "to": "Phase A4.7",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 98
+  },
+  {
+   "from": "Performance deferred to final test before alpha release",
+   "to": "doc:Documentation/progress/performance.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 116
+  },
+  {
+   "from": "Terrain job queue fix: evicted chunks drop their waiting jobs",
+   "to": "Phase A4.7",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 117
+  },
+  {
+   "from": "Prop stage size check",
+   "to": "code:game/tests/capture_prop_stage.gd",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 56
+  },
+  {
+   "from": "Cover check of props per biome",
+   "to": "code:game/tests/capture_cover_props.gd",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "Plaza paved with stone steps and no trudging",
+   "to": "class:GroundSurface",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 84
+  },
+  {
+   "from": "Stage glade 11 m for Gaiathyr, 6.5 m for others",
+   "to": "Gaiathyr phase 2 verification",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 197
+  },
+  {
+   "from": "Gaiathyr phase 1 verification",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 159
+  },
+  {
+   "from": "Gaiathyr phase 2 verification",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 189
+  },
+  {
+   "from": "Gaiathyr phase 2 verification",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 202
+  },
+  {
+   "from": "Locomotion rework verification: foundation and Moosling",
+   "to": "Moosling",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 137
+  },
+  {
+   "from": "Rifthollow runtime v4 verification",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 240
+  },
+  {
+   "from": "Trudging on snow and swim-gait rest not seen deliberately in the game",
+   "to": "Rifthollow runtime v4 verification",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 255
+  },
+  {
+   "from": "In-game slide measurements describe only ground-contact spots",
+   "to": "Rifthollow runtime v4 verification",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 258
+  },
+  {
+   "from": "No game tests until the user's play test",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 237
+  },
+  {
+   "from": "Sonnet code review before each commit",
+   "to": "Rifthollow runtime v4 verification",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 252
+  }
+ ]
+}

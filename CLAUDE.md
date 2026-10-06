@@ -1,145 +1,146 @@
-# Duskroots — Claude working rules
+# Duskroots — working rules for Claude Code
 
-@AGENTS.md
+Godot project `game/project.godot` with 2D-sprite-driven spatial 2.5D
+presentation. The binding plan is the roadmap `Documentation/alpha-plan.md`
+(generated from `Documentation/roadmap/roadmap.json`, never edited by hand);
+decisions and specifications are in `Documentation/plan/`, the current state in
+`STATE.md`. On conflict the latest explicit user decision wins.
 
-AGENTS.md holds the project facts and binding decisions (pipeline, directions,
-integration gates). This file holds how Claude works in this repo: user rules,
-code standards and subagent orchestration. Both are binding; on conflict,
-AGENTS.md and the latest explicit user decision win.
+## Commands
 
-## 1. Communication
+- Full suite: `python3 tools/check.py` (headless import + `game/tests/`). It
+  imports first: never run it while the Godot editor is open on the checkout.
+- Roadmap: `python3 tools/roadmap/build_roadmap.py` (`--check`, `--notes`,
+  `--desktop` for the user's page `~/Desktop/Duskroot-Roadmap.html`).
+- Code graph: `uv run tools/code_graph/build.py`.
 
-- Chat with the user in **German**. Code, comments, commits, docs and this file
-  stay **English**.
-- **Ask, don't decide.** Open design, gameplay, art or scope questions go to the
-  user, batched via AskUserQuestion. Never settle them silently; never let a
-  subagent settle them.
-- Final reports are short: what is done, what was verified (and how), which
-  parts ran on which model, then a list of open questions for the user.
+## Communication
 
-## 2. Git workflow
+- Chat with the user in **German**. Code, comments, commits and docs are
+  **English**.
+- **Ask, don't decide.** Open design, gameplay, art or scope questions go to
+  the user, batched via AskUserQuestion, never as prose and never settled by a
+  subagent. Destructive or irreversible changes are asked first.
+- Answers: a small task gets the result plus a short validation. Context and
+  agent reports only for large or risky tasks.
 
-- One feature branch or worktree per phase (A4.5, A5, …). Commit per work
-  package, after the code check in §4 passed.
-- Merge into `main` only after the user says so.
-- Only the Opus orchestrator commits, merges or rebases. Subagents never touch git
-  state.
+## Hard rules
 
-## 3. Verification cadence
+- **Git:** one branch or worktree per phase, a commit per work package. Merge
+  into `main` only after the user says so.
+- **Preserve physics, movement and input** unless the user asked for the change.
+- **Saves:** never overwrite, delete or silently migrate a player's saves;
+  worlds the game can no longer load are listed and left untouched.
+- **Approved assets** are never overwritten in place: a change is a new
+  reviewed version with a dated backup outside `game/`.
+- **World data:** no global float32 transforms as persistent world addresses;
+  never reroll the overworld topology or an active dungeon run during
+  streaming, revisit, reconnect or save/load.
+- **Art integration fails closed.** Passing tests or a new skill do not
+  authorize swapping active art; the gates are in
+  `.claude/rules/art-and-creatures.md`. No duplicate Godot imports or UIDs, no
+  bulk deletion of directories.
+- **One asset path:** the Blender pixel pipeline (`docs/pipeline/README.md`,
+  `tools/blender_pixel/`, player `rifthollow`). Sprite-Fusion, PixelLab and the
+  2D part-based pipeline are archived; their documents are historical only.
+- **Creatures:** the direction, locomotion quality and world contact rules bind
+  every mob, Ancient and player character (same rules file).
+- **No screen filter:** post-processing is rebuilt later as real
+  post-processing, never as a UI overlay.
+- **Nothing is deleted without a usage check** (graph or search). Dead code
+  goes in the package that replaces it.
+- **Security:** secrets stay outside the repository, external input is
+  validated, and anything unclear fails closed.
 
-- Do **not** run tests or screenshot captures after every sub-step. Implement
-  the batch, then verify once at the end (or when genuinely blocked).
-- The real suite is `python3 tools/check.py` (headless import + `game/tests/`).
-  It imports first: never run it while the Godot editor is open on the shared
-  checkout.
-- A test that fails because it is outdated is **deleted**, not repaired. Only
-  keep and adjust tests that guard what is being built now.
-- Spend the saved time on the feature and its visual result.
+## Code standards
 
-## 4. Code standards
-
-Hard rules for every change, whoever writes it:
-
-1. **Search before building.** Before new code, look for existing helpers,
-   classes, autoloads and patterns and extend them. No parallel
-   implementations of an existing concept.
-2. **Delete dead code in the same package.** Replaced paths, unused functions,
-   signals, exports, scenes and resources go when their replacement lands.
-3. **File size.** GDScript files beyond ~600 lines get split by responsibility
-   instead of growing further.
-4. **No magic numbers.** Tuning values become named constants or `@export`s.
-5. **Performance: final test before the alpha release.** During development
-   there are no performance checks per change or phase (user decision
-   2026-09-30): no 60 fps floor, no frame-time, edit-latency or world-start
-   measurements. The targets (stable 60 fps, an edit visible in ≤150 ms, the
-   world start inside 10 s) are measured and met in a final test between the
-   closed Playtest of A9 and the alpha release (see the roadmap); the 10 s
-   start fail-safe in the code (`START_DEADLINE_USEC`) stays active.
+1. Search before building: extend existing helpers, classes, autoloads and
+   patterns; no parallel implementation of an existing concept.
+2. GDScript files beyond ~600 lines are split by responsibility.
+3. No magic numbers: tuning values are named constants or `@export`s.
+4. Multiplayer-ready: serialisable state, simulation separate from
+   presentation, no hidden local-only global state.
+5. New code is typed: a new script gets a `class_name`; new members,
+   parameters and return values get a declared type. Existing code is not
+   retyped.
+6. Performance is measured once, between the closed Playtest (A9) and the alpha
+   release; no per-change checks. `START_DEADLINE_USEC` stays active.
    Optimisations never lower image quality.
-6. **Multiplayer-ready.** Design new systems so they could run
-   server-authoritative: state is serialisable, simulation is separate from
-   presentation, and there is no hidden local-only global state (co-op and
-   dedicated-server plans in the alpha plan).
-7. Preserve physics, movement and input unless the user asked for the change.
 
-**Code check per work package, before its commit:** a Sonnet reviewer inspects
-the diff for quality, dead code, duplication, maintainability and the rules
-above. Opus decides which findings to fix, fixes them, then commits.
+Before each commit, check the diff yourself against these rules and the hard
+rules above.
 
-## 5. Documentation upkeep
+## Orchestration
 
-At the end of each phase (or work package that changes status), update:
-the roadmap source `Documentation/roadmap/roadmap.json` (status, next steps,
-open questions) and run `python3 tools/roadmap/build_roadmap.py`, which
-rewrites `Documentation/alpha-plan.md` (generated, never edited by hand);
-new decisions in the matching `Documentation/plan/*.md` file;
-`Project_Knowledge/project-state/` (current state, open work, validation), the
-relevant `Documentation/progress/` logs, the `Documentation/domains/` pages the
-phase touched (refresh their Codex-era status paragraphs then; user decision
-2026-09-30: no bulk rewrite), and the Claude memory entry for the phase. After a merge into `main`, refresh the user's Desktop page with
-`python3 tools/roadmap/build_roadmap.py --desktop` (it keeps the user's
-notes). Opus states what changed; the edit itself may be delegated (§6).
+The main session orchestrates: it splits the task, writes the briefings,
+checks every result, makes the architecture and security decisions and writes
+security-critical code itself. Roles (`.claude/agents/`):
 
-**User notes:** the user writes notes in the Desktop roadmap
-(`~/Desktop/Duskroot-Roadmap.html`). Read them at the start of a session with
-`python3 tools/roadmap/build_roadmap.py --notes` and raise what concerns the
-current work with the user; a note is not an approval.
+- **explorer** (cheapest model): search, call sites, inventories, summaries;
+  read-only.
+- **implementer** (middle model): a clearly specified change in named files,
+  with the affected tests.
+- **reviewer** (middle model): a focused diff review against the briefing.
 
-**Audio check per phase:** at the end of every phase (and whenever a feature
-that should make a sound lands) run the `duskroot-audio` skill's per-phase
-check against `Documentation/audio/sfx-backlog.md`; open sounds are asked,
-not decided.
+Rules:
 
-## 6. Subagent orchestration
+- Delegate only a clearly bounded part with an unambiguous result. What fits
+  into one pass of its own, the orchestrator does itself.
+- Every briefing states the goal, the files, the limits (what is not touched),
+  the acceptance criteria and the short output format.
+- Subagents return condensed results, never raw files.
+- The orchestrator checks every implementer result before it counts as done.
+- Auth, secrets, data migrations and destructive operations are never
+  delegated to a cheaper model. Subagents never commit or change git state,
+  never integrate art or imports, never change physics, movement or input,
+  and never make design decisions.
+- Models are set in one place, the model map of the `workflow-core` mod
+  (`~/mods/workflow-core/README.md`); it also limits parallel subagents to
+  two and shows the usage per turn (`/workflow-usage` for the days).
 
-Opus 5.5 is the orchestrator: it plans, writes every subagent briefing, makes
-every decision and signs off every result. Delegation happens automatically;
-the final report names what each model did.
+## Working lean
 
-### Who does what
+**Context.** Use a targeted search, a targeted read or a targeted graph query
+instead of whole files or chains of documents. What was read in this session
+is not loaded again.
 
-| Work | Model |
+**Tests.** While working, run the tests of the affected modules and a parse
+check of the changed files. The full suite runs once before a commit or PR, or
+on instruction. A bug fix gets a regression test. A test that fails because it
+is outdated is deleted, not repaired. No runs or captures after sub-steps.
+
+**Documentation.** Nothing is documented after sub-steps; interim state stays
+in the chat. At the end of a larger section (feature done, milestone reached)
+or on instruction, update in one pass, and only for real changes to
+architecture, API, schema, setup or binding decisions:
+`Documentation/roadmap/roadmap.json` (then run the roadmap build), the
+matching `Documentation/plan/*.md`, `docs/pipeline/README.md` for pipeline
+changes, and `STATE.md` (at most 60 lines). Progress logs, domain pages and
+the graph's document layer are updated only when the user asks. After a merge
+into `main`, refresh the user's page with `--desktop`.
+
+**Phase start and end.** At the start of a phase read the user's notes with
+`--notes` and raise what concerns the work; a note is not an approval. At the
+end of a phase run the `duskroot-audio` skill's check against
+`Documentation/audio/sfx-backlog.md`; open sounds are asked, not decided.
+
+## Code graph
+
+`graphify-out/` is a generated graph of game, tools and binding documents; a
+SessionStart hook refreshes it. Rebuild after adding, renaming or removing
+files, classes, functions or signals. Use it for "who uses or depends on X"
+and the reach of a change (`graphify explain|affected "<name>"`,
+`graphify path "<A>" "<B>"`, `graphify query "<question>" --budget <tokens>`);
+use plain search for string literals, comments and files you already know.
+Never read `graph.json` or `GRAPH_REPORT.md` into the context and never run
+`graphify update` or `graphify extract`. An empty answer is no proof;
+`INFERRED` edges are confirmed in the code.
+
+## Load on demand
+
+| Topic | File |
 |---|---|
-| Planning, architecture, user questions, all implementation of game code | Opus (main session) |
-| Visual review, pose/frame/art decisions, active art integration | Opus |
-| Codebase search, "where is X / who uses Y", doc and code summaries | Sonnet (`Explore` or `general-purpose`, `model: "sonnet"`) |
-| Running `tools/check.py` or single tests, reading failures | Sonnet |
-| Code review of a work package diff (§4) | Sonnet |
-| Documentation and memory updates from an Opus change list | Sonnet |
-| Running Blender pipeline scripts/exports/checks by exact instruction | Sonnet |
-
-Always pass `model: "sonnet"` explicitly when spawning. Haiku is not used.
-
-### Never without Opus sign-off
-
-Subagents may not, on their own:
-- swap or integrate active art, runtime assets, imports or UIDs;
-- commit, merge, rebase or otherwise change git state;
-- make design, gameplay, art or scope decisions (they report the open question);
-- change physics, movement or input code.
-
-### Briefing template (every spawn)
-
-```
-GOAL: <one sentence, the outcome>
-CONTEXT: <why; the relevant binding rules copied in, not just linked>
-FILES: <exact paths to read / to touch; everything else is read-only>
-DO NOT: <off-limits files, systems and actions from the list above>
-ACCEPTANCE: <concrete, checkable criteria>
-RETURN: <exact format: findings with file:line, diff summary, command output
-         excerpt, and a list of UNCERTAINTIES>
-If anything is ambiguous, stop and report it under UNCERTAINTIES instead of guessing.
-```
-
-Subagents start cold: the briefing must carry every fact they need.
-
-### Parallelism
-
-Run subagents in parallel only when their file sets do not overlap (read-only
-research always may). Otherwise run them one after another.
-
-### Escalation
-
-If a subagent fails or reports uncertainty: one retry with a sharper briefing;
-if that fails too, Opus does the task itself. Never pass an unverified
-subagent result on to the user or into a commit.
+| Creature and art rules (loaded with matching files) | `.claude/rules/art-and-creatures.md` |
+| Pipeline state and decisions | `docs/pipeline/README.md` |
+| Code graph details and the document layer | `tools/code_graph/README.md` |
+| Retired setup (Codex era) | `.claude/archive/codex-legacy/` |

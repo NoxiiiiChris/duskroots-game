@@ -47,9 +47,7 @@ def check_typography() -> None:
         if 'Typography.REGULAR' in source or 'Typography.BOLD' in source:
             raise SystemExit(f'Control typography must use semantic screen/lore roles: {path}')
     required_docs = [root / name for name in (
-        'README.md', 'Farming_Game_Master_Prompt.md', 'Duskroots_Technical_Design_Paper.md',
-        'Documentation/art-direction.md', 'Documentation/architecture.md',
-        'Documentation/ai-development-contract.md',
+        'README.md', 'Documentation/art-direction.md', 'Documentation/architecture.md',
         'Documentation/domains/ui-and-input/README.md',
         'Project_Knowledge/project-state/README.md')]
     # New active prompts/instructions automatically join this audit; the
@@ -133,9 +131,10 @@ def check_duskroot_naming() -> None:
     excluded_parts = {'snapshots', '__pycache__'}
     excluded_files = {
         root / 'Documentation/archive/execution.md',
+        root / 'Documentation/archive/Duskroots_Technical_Design_Paper.md',
     }
     scan_roots = [root / 'game', root / 'Documentation', root / 'Project_Knowledge']
-    scan_files = [root / 'README.md', root / 'Farming_Game_Master_Prompt.md']
+    scan_files = [root / 'README.md']
     for scan_root in scan_roots:
         scan_files.extend(path for path in scan_root.rglob('*') if path.is_file() and '.godot' not in path.parts and not excluded_parts.intersection(path.parts))
     findings = []

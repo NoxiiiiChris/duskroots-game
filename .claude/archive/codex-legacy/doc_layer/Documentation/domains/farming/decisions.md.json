@@ -1,0 +1,71 @@
+{
+ "source": "Documentation/domains/farming/decisions.md",
+ "sha256": "9165c6348849926cf6b8cbd65b2fc80aad263600eb19cc2d2db85592c235c714",
+ "summary": "Binding farming decisions: R2 removal, equal core pillar, grid-cell mutations, shared authoritative state, stamina boundary, Entity participation.",
+ "nodes": [
+  {
+   "label": "R2 removes coupled farming and forbids resurrecting old aliases",
+   "kind": "decision",
+   "line": 3,
+   "note": "Clock/weather survive independently; M3 must define new resource ownership before farming returns; no old aliases, capacities or transfer semantics."
+  },
+  {
+   "label": "Farming is an equal core pillar",
+   "kind": "decision",
+   "line": 7,
+   "note": "Not a decorative side activity."
+  },
+  {
+   "label": "Farming mutations target stable grid cells",
+   "kind": "rule",
+   "line": 8
+  },
+  {
+   "label": "Shared farm state is authoritative",
+   "kind": "rule",
+   "line": 9,
+   "note": "A new personal/shared resource model needs an explicit decision and must not reuse the deprecated inventory."
+  },
+  {
+   "label": "Farming cannot mutate PlayerVitalsState outside its authority boundary",
+   "kind": "rule",
+   "line": 11,
+   "note": "Strenuous farming actions may consume stamina, validated by the authority."
+  },
+  {
+   "label": "Farming objects use the common Entity contract through minimal archetypes",
+   "kind": "rule",
+   "line": 13,
+   "note": "Plants, harvestables and destructible farming objects share identity/element/level; ordinary static pickups need not enable XP."
+  },
+  {
+   "label": "Phase M3",
+   "kind": "phase",
+   "line": 3,
+   "note": "Milestone that defines new resource ownership before farming returns."
+  }
+ ],
+ "edges": [
+  {
+   "from": "R2 removes coupled farming and forbids resurrecting old aliases",
+   "to": "Phase M3",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Farming cannot mutate PlayerVitalsState outside its authority boundary",
+   "to": "class:PlayerVitalsState",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Farming objects use the common Entity contract through minimal archetypes",
+   "to": "class:Entity",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 13
+  }
+ ]
+}

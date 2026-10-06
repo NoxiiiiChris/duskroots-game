@@ -1,0 +1,74 @@
+{
+ "source": "Documentation/domains/magic-and-combat/README.md",
+ "sha256": "c7e58d6128c13e94ee864c7c38619fd5733ecaadc324cb5548caed95f9e83816",
+ "summary": "Magic and combat domain overview: real-time use of rift tools, boundaries to rift-energy and player-state, current state of the strike combo.",
+ "nodes": [
+  {
+   "label": "Magic and combat",
+   "kind": "system",
+   "line": 3,
+   "note": "Owns real-time use of offensive, defensive and environmental rift tools, cooldowns, targeting, damage/protection rules and action feedback."
+  },
+  {
+   "label": "Combat boundaries: energy to rift-energy, health to player-state",
+   "kind": "rule",
+   "line": 10,
+   "note": "World mutations belong to the target domain; networking validates intents but does not define combat rules."
+  },
+  {
+   "label": "Rift tool fight mode strikes with the Rifthollow two-hit combo",
+   "kind": "feature",
+   "line": 16,
+   "note": "Implemented since 2026-09-30; the slash and hit leave the hand in the contact frame; the old punch path was removed."
+  },
+  {
+   "label": "Damage, hit testing and RPG combat rules are planned",
+   "kind": "open_question",
+   "line": 18,
+   "note": "Only the strike combo is implemented."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 16,
+   "note": "The player species and binding player character."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Rift tool fight mode strikes with the Rifthollow two-hit combo",
+   "to": "class:PlayerStrike",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Rift tool fight mode strikes with the Rifthollow two-hit combo",
+   "to": "class:RiftTool",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Rift tool fight mode strikes with the Rifthollow two-hit combo",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 16
+  },
+  {
+   "from": "Rift tool fight mode strikes with the Rifthollow two-hit combo",
+   "to": "doc:Documentation/domains/characters/animation-integration.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Rift tool fight mode strikes with the Rifthollow two-hit combo",
+   "to": "Magic and combat",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 16
+  }
+ ]
+}

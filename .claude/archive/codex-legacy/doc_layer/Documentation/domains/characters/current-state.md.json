@@ -1,0 +1,47 @@
+{
+ "source": "Documentation/domains/characters/current-state.md",
+ "sha256": "83a816182868a215bd967cffc3db5e529aa28cc3c29d4cdadfaf1f8def4cb2c0",
+ "summary": "Characters current-state log, mostly historical (duskroot_default quality_v5, PixelLab candidates, the animation toolchain); only the Moosling companion role, its K.O. block and the body-rift shader boundary are extracted.",
+ "nodes": [
+  {
+   "label": "Moosling is the friendly reference Entity and companion",
+   "kind": "decision",
+   "line": 59,
+   "note": "Role friendly_animal / player_companion, not a hostile enemy; runtime integration Planned, earliest M4, excluded from the clean bootstrap."
+  },
+  {
+   "label": "ANIM-MOOS-001 Moosling K.O. clip missing",
+   "kind": "open_question",
+   "line": 5,
+   "note": "Visible Moosling K.O. is Blocked; this does not block its M4 Idle/Walk integration."
+  },
+  {
+   "label": "Phase M4",
+   "kind": "phase",
+   "line": 60,
+   "note": "Earliest phase for Moosling runtime integration."
+  },
+  {
+   "label": "Body-rift shader is presentation, not energy-tool gameplay",
+   "kind": "rule",
+   "line": 40,
+   "note": "The 2D character body-rift shader must not be confused with the Planned sprite-driven energy-tool presentation or with authority-owned Rift-energy gameplay."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Moosling is the friendly reference Entity and companion",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 60
+  },
+  {
+   "from": "ANIM-MOOS-001 Moosling K.O. clip missing",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 5
+  }
+ ]
+}

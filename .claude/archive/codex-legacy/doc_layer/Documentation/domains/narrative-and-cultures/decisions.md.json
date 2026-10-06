@@ -1,0 +1,60 @@
+{
+ "source": "Documentation/domains/narrative-and-cultures/decisions.md",
+ "sha256": "9e2487e35b087a1a85d5343d302ebf6e8114f6bd40bb9516ce35350ea153e2e0",
+ "summary": "Narrative decisions: the Rifthollow name is canonical, story is discovery-led, no goal-list routing, EarthBound as tone only, and the origin saga.",
+ "nodes": [
+  {
+   "label": "Rifthollow name is canonical and permanent",
+   "kind": "decision",
+   "line": 3,
+   "note": "The player species is named the Rifthollow; working titles must not replace it."
+  },
+  {
+   "label": "Narrative is discovery-led, no mandatory quest journal",
+   "kind": "rule",
+   "line": 4,
+   "note": "Story is discovery-led; the player is not routed through individual houses by a goal list."
+  },
+  {
+   "label": "EarthBound is a tonal reference only",
+   "kind": "rule",
+   "line": 6,
+   "note": "All narrative content is original."
+  },
+  {
+   "label": "Rifthollow origin saga",
+   "kind": "decision",
+   "line": 7,
+   "note": "User 2026-09-30: a rift's breath at dusk leaves a Rifthollow behind, a vessel the Ancients shaped from their own breath, hollow to be filled; told as folk saga."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 3,
+   "note": "Canonical name of the player species."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Rifthollow name is canonical and permanent",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "Rifthollow origin saga",
+   "to": "doc:Documentation/domains/narrative-and-cultures/rifthollow-origin.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 7
+  },
+  {
+   "from": "Rifthollow origin saga",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 7
+  }
+ ]
+}

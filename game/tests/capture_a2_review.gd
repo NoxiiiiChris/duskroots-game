@@ -71,9 +71,9 @@ func run() -> void:
 		app.session.world.player_entity("local").primary_element = element
 		for i in range(4): await process_frame
 		app.session.world.player_vitals("local").rift_energy = 100.0
-		tool._cooldown = 0.0
+		tool.fight.rearm()
 		tool.target_point = feet+right*1.5-toward*0.5
-		tool._slash()
+		tool.fight.slash()
 		await create_timer(RiftFx.SLASH_SECONDS*0.45).timeout
 		await _shot("slash_"+element,false)
 	print("A2 review done")

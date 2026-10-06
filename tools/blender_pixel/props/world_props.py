@@ -8,7 +8,9 @@ game camera's elevation (35.26 deg) from the front, orthographic, 4x
 supersampled. Passes per prop: albedo (texture colour as emission), light
 (white clay under the sun), depth (near = white), normal (camera space, the
 sprite normal map), up (world normal z, for biome caps) and, on crystal
-rocks, crystal (planar prism facets).
+rocks, crystal (planar prism facets). Reworked trees (tree_look.py) add
+toplight (white clay under a sun from the upper left) and take their crown
+look from there.
 
 Binding look "C+" (user 2026-09-27, for ALL props, also future ones): world
 pixel art at 24 px per metre that reads hand-drawn and fits Duskroot. The
@@ -19,8 +21,12 @@ texture high-pass adds detail, a depth jump to a nearer neighbour draws a dark
 inner line (clump and rock-face edges); single pixels fold into their
 neighbours; the pack's navy outline. Uniform scaling only (never one axis).
 
+Rocks sit in the ground (user 2026-10-02): a rock whose base hangs above
+its lowest point is lowered onto that base and cut at the ground
+(`seat_in_ground`).
+
 Rocks get a cap per biome on upward faces (moss, swamp moss, snow, sand
-dust, bare). Crystal rocks keep their prisms light grey; a mask texture lets
+dust, bare; the magic biome's violet moss on the rocks it scatters). Crystal rocks keep their prisms light grey; a mask texture lets
 the prop shader tint them with the biome's element (`crystal_element`,
 `WorldRemnants.BIOME_FORCE`) and make them glow.
 
@@ -44,10 +50,16 @@ import colorsys
 import hashlib
 import json
 import math
+import re
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import bpy
+    from mathutils import Vector
 
 REPO = Path(__file__).resolve().parents[3]
 BUILD = REPO / "build/props/world"
@@ -102,14 +114,32 @@ CRYSTAL_PART_SHARE = 0.3  # facet share of a loose part that makes it crystal
 # so pine skirts and willow curtains stay walk-past.
 TRUNK_BAND = 0.05
 TRUNK_MAX_SHARE = 0.45
+# Light of the light pass: the sun's rotation (XYZ euler, degrees), its energy
+# and the ambient strength. A job's "top_light" (tree_look.TOP_LIGHT) adds a
+# second light pass in the same format.
+PROP_LIGHT = {"sun_deg": (40.0, 0.0, -35.0), "energy": 1.6, "ambient": 0.12}
 # Ground contact (user 2026-09-27: props looked pasted on): pixels whose
 # surface lies below FOOT_M get no outline towards the ground and one tone
 # darker (contact occlusion); rock pixels below BOUNCE_M pick up the colour
 # of the biome ground they stand on (terrain_art.py base tones).
 FOOT_M = 0.1
 BOUNCE_M = 0.3
+# Seat (user 2026-10-02, "props sit in the ground"): a splinter or a leaf tip
+# reaching under a rock's base lifts the whole model, so its bottom contour
+# hangs centimetres up (contour_seat.py). The base is the lower quartile of
+# the underside: per footprint cell the lowest vertex, cells whose lowest
+# vertex lies above SEAT_REACH_M are ignored (flanks, overhangs). A base
+# higher than SEAT_MIN_M is lowered SEAT_ROOT_M into the ground (a tilted base
+# reaches it all round) and what ends up under the ground is cut away; a base
+# above SEAT_MAX_M is no splinter under a rock and stops the build.
+SEAT_CELL_M = 0.06
+SEAT_REACH_M = 0.25
+SEAT_SHARE = 0.25
+SEAT_MIN_M = 0.02
+SEAT_MAX_M = 0.15
+SEAT_ROOT_M = 0.02
 GROUND = {"moss": (84, 128, 58), "swamp": (91, 93, 34), "snow": (203, 216, 238),
-          "sand": (212, 155, 85), "bare": (123, 121, 133)}
+          "sand": (212, 155, 85), "bare": (123, 121, 133), "ash": (48, 45, 58), "magic": (74, 58, 130)}
 
 # Biome caps on rocks: colour, share of up-facing pixels and the biomes.
 CAP_UP = 0.62             # world normal z above which a face counts as "up"
@@ -118,28 +148,51 @@ CAPS = {
     "swamp": {"colour": (66, 98, 62), "cover": 0.85, "biomes": ["swamp"]},
     "snow": {"colour": (226, 236, 246), "cover": 0.95, "biomes": ["snow"]},
     "sand": {"colour": (206, 180, 124), "cover": 0.45, "biomes": ["desert"]},
-    "bare": {"colour": None, "cover": 0.0, "biomes": ["stone", "magic"]},
+    "bare": {"colour": None, "cover": 0.0, "biomes": ["stone"]},
+    # Ash dust: ruins and the volcanic set only (prop_sets.py, their biomes
+    # from the registry's biome table). The magic biome's violet moss: the
+    # ruins, and the rocks that biome scatters (MAGIC_ROCKS and the crystal
+    # rocks; user 2026-10-04: the ruins' stone with violet moss there too).
+    "ash": {"colour": (74, 70, 84), "cover": 0.6},
+    "magic": {"colour": (98, 80, 163), "cover": 0.75, "biomes": ["magic"]},
 }
+ROCK_CAPS = ["moss", "swamp", "snow", "sand", "bare"]
+CRYSTAL_CAPS = ["bare", "snow", "magic"]
+MAGIC_CAP = "magic"
+# The ruins' blue-grey stone (ruin_props.STONE takes it from here). Under
+# these caps the rocks' stone takes its hue and saturation too (user
+# 2026-10-04 on a mockup: the full ruin tone where the ruins are blue-grey),
+# so rocks and ruins read as one stone; under sand and bare both keep the
+# game's stone tones.
+RUIN_STONE = (100, 114, 148)
+RUIN_STONE_CAPS = ("moss", "swamp", "snow", MAGIC_CAP)
 CRYSTAL_GREYS = [(58, 62, 78), (104, 110, 128), (158, 166, 184), (206, 214, 228), (240, 244, 252)]
 BIOME_FORCE = {"grass": "nature", "grove": "nature", "forest": "nature", "swamp": "nature", "magic": "nature",
-               "stone": "earth", "beach": "water", "desert": "flame", "snow": "frost"}
+               "stone": "earth", "beach": "water", "desert": "flame", "snow": "frost", "ash": "flame"}
 
-# User decisions 2026-09-27: tree heights like the pack, tree biomes.
+# User decisions 2026-09-27: tree heights like the pack, tree biomes. Trees
+# 5, 15, 16 and bush 44 left on 2026-10-02 for self-modelled ones (the birch,
+# the bare trees, the berry bush of tree_props.py).
 TREES = {
     0: (8.0, ["forest", "stone"]), 1: (6.5, ["forest", "stone", "snow"]), 2: (7.0, ["snow"]),
-    3: (6.0, ["grass", "forest"]), 4: (6.0, ["grass", "forest"]), 5: (6.5, ["grass", "forest"]),
+    3: (6.0, ["grass", "forest"]), 4: (6.0, ["grass", "forest"]),
     6: (6.0, ["swamp"]), 7: (5.5, ["grove"]), 8: (5.0, ["grass"]), 9: (5.0, ["grass"]),
     10: (5.5, ["grove"]), 11: (5.5, ["grove"]), 12: (5.5, ["grove"]), 13: (5.5, ["grove"]),
-    14: (6.5, ["magic"]), 15: (5.0, ["stone", "desert", "swamp"]), 16: (5.0, ["desert"]),
-    17: (6.5, ["swamp"]), 18: (6.5, ["magic"]), 19: (6.0, ["magic"]),
+    14: (6.5, ["magic"]), 17: (6.5, ["swamp"]), 18: (6.5, ["magic"]), 19: (6.0, ["magic"]),
 }
 # rocks_bushes: bushes, crystal rocks, rock + plant groups (moss/swamp only).
 # Bushes: (height in metres like the pack's 1-3 m bushes, biomes).
-BUSHES = {44: (1.0, ["grass", "forest", "swamp", "stone"]), 45: (1.4, ["grass", "grove", "magic"]),
+BUSHES = {45: (1.4, ["grass", "grove", "magic"]),
           51: (1.3, ["grass", "grove", "magic"]), 53: (1.1, ["forest", "swamp"]), 55: (1.6, ["grass", "grove"]),
           56: (0.9, ["forest", "swamp", "snow"])}
 CRYSTALS = [0, 14, 18, 26, 31, 36, 37, 39, 46, 50]
+# Models of the rocks-and-bushes source that left the game (bush 44, replaced
+# by the berry bush on 2026-10-02): no job, or they would build as rocks.
+RETIRED = [44]
 GROUPS = [3, 35, 42, 49, 52]
+# The rocks the magic biome scatters (its subset since the pack weights were
+# frozen): only they get a sprite under the magic cap.
+MAGIC_ROCKS = [2, 20, 25]
 ROCK_SCALE = 11.0         # model units -> metres, one factor for all rocks
 CRYSTAL_SHARE = {"stone": 0.05, "snow": 0.05, "magic": 0.4}
 WIND = {"tree": 1.0, "bush": 0.6, "rock": 0.0, "trace": 0.0}
@@ -183,6 +236,14 @@ PACK_WEIGHTS = {
 # Biomes without pack props that take another biome's rocks and crystals at the same weights, no plants
 # (the ash fields of the fragment mobs, user 2026-09-29).
 ROCKS_LIKE = {"ash": "stone"}
+# Categories whose main-layer props share a biome's pack weight sum across every tool that builds them.
+SHARED = ("tree", "bush")
+TURN_SUFFIX = re.compile(r"_r\d+$")
+WEIGHT_MAX = 100          # WorldPropCatalog's limit for a scatter weight
+# Catalogue fields a partial build (--only) takes over from the existing
+# entry, unless the build holds every prop of the entry's category (then its
+# weights are complete and fresh).
+PARTIAL_KEEPS = ("biomes", "crystal_elements")
 
 
 def split_index(name: str) -> int:
@@ -190,18 +251,24 @@ def split_index(name: str) -> int:
 
 
 def jobs_from_sources() -> list[dict]:
+    import tree_look
     jobs = []
     for i, (height, _) in TREES.items():
-        jobs.append({"set": "trees", "object": f"trees_{i:02d}", "category": "tree", "height": height})
+        job = {"set": "trees", "object": f"trees_{i:02d}", "category": "tree", "height": height}
+        if tree_look.look_of(i):
+            job["top_light"] = tree_look.TOP_LIGHT
+        jobs.append(job)
     index = json.loads((REPO / "art/blender/props/rocks_bushes/source/rocks_bushes_split.json").read_text())
     for entry in index["objects"]:
         i = split_index(entry["id"])
+        if i in RETIRED:
+            continue
         model_height = entry["size"][2]
         if i in BUSHES:
             jobs.append({"set": "rocks_bushes", "object": entry["id"], "category": "bush", "height": BUSHES[i][0]})
         else:
             jobs.append({"set": "rocks_bushes", "object": entry["id"], "category": "rock",
-                         "height": round(model_height * ROCK_SCALE, 3), "crystal": i in CRYSTALS})
+                         "height": round(model_height * ROCK_SCALE, 3), "crystal": i in CRYSTALS, "seat": True})
     for i, (trace, height, ancient) in enumerate(TRACES):
         jobs.append({"set": "ancient_traces", "object": f"ancient_traces_{i:02d}", "category": "trace",
                      "height": height, "id": trace, "ancient": ancient})
@@ -298,6 +365,33 @@ def facet_mask(obj) -> list[float]:
     return values
 
 
+def base_height(points: list[Vector]) -> float:
+    """Height (m) of the base a scaled model stands on, above its lowest point."""
+    cells: dict[tuple[int, int], float] = {}
+    for point in points:
+        cell = (math.floor(point.x / SEAT_CELL_M), math.floor(point.y / SEAT_CELL_M))
+        cells[cell] = min(cells.get(cell, point.z), point.z)
+    under = sorted(z for z in cells.values() if z < SEAT_REACH_M)
+    return under[int(len(under) * SEAT_SHARE)] if under else 0.0
+
+
+def seat_in_ground(obj: bpy.types.Object, sink: float) -> None:
+    """Lowers the model by `sink` metres and cuts away what lies under the ground."""
+    import bmesh
+    import bpy
+    obj.location.z -= sink
+    bpy.context.view_layer.update()
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    # The ground plane in the mesh's own space; its normal is the matrix's third row.
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
+                           plane_co=obj.matrix_world.inverted().translation,
+                           plane_no=obj.matrix_world.row[2].to_3d().normalized(), clear_inner=True)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
 def blender_main(jobs: list[dict], out: Path) -> None:
     import bpy
     from bpy_extras.object_utils import world_to_camera_view
@@ -314,7 +408,7 @@ def blender_main(jobs: list[dict], out: Path) -> None:
     world = bpy.data.worlds.new("ambient")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.12
+    ambient = world.node_tree.nodes["Background"].inputs["Strength"]
     scene.world = world
 
     def data_material(name: str):
@@ -372,8 +466,6 @@ def blender_main(jobs: list[dict], out: Path) -> None:
     cl.new(attribute.outputs["Fac"], ce.inputs["Color"])
 
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-    sun.data.energy = 1.6
-    sun.rotation_euler = (math.radians(40), 0, math.radians(-35))
     scene.collection.objects.link(sun)
     camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     camera.data.type = "ORTHO"
@@ -383,6 +475,11 @@ def blender_main(jobs: list[dict], out: Path) -> None:
 
     loaded: dict[str, list] = {}
     meta = {}
+
+    def shine(light: dict) -> None:
+        sun.rotation_euler = [math.radians(angle) for angle in light["sun_deg"]]
+        sun.data.energy = light["energy"]
+        ambient.default_value = light["ambient"]
 
     def render(name: str, override, raw: bool) -> None:
         bpy.context.view_layer.material_override = override
@@ -412,6 +509,8 @@ def blender_main(jobs: list[dict], out: Path) -> None:
                 obj.hide_render = True
         target = bpy.data.objects[job["object"]]
         target.hide_render = False
+        shine(PROP_LIGHT)
+        hang = sink = 0.0
         if "yaw_deg" in job:
             # Metric model (furniture_props.py): its pivot on the origin, turned
             # to one of its placement rotations as the game camera sees it.
@@ -427,7 +526,20 @@ def blender_main(jobs: list[dict], out: Path) -> None:
                            (min(p.y for p in points) + max(p.y for p in points)) / 2, low_z))
             target.location = (target.location - base) * scale
             target.scale = target.scale * scale
+            if job.get("seat"):
+                hang = base_height([(p - base) * scale for p in points])
         bpy.context.view_layer.update()
+        if job.get("crystal"):
+            # Judged on the whole model, before a seat cuts it: the cut splits loose parts.
+            attr = target.data.attributes.get("crystal") or target.data.attributes.new("crystal", "FLOAT", "FACE")
+            attr.data.foreach_set("value", facet_mask(target))
+        if hang > SEAT_MAX_M:
+            raise SystemExit(f"{job['object']}: base {hang:.3f} m above its lowest point, look at the model")
+        if hang > SEAT_MIN_M:
+            sink = round(hang + SEAT_ROOT_M, 3)
+            seat_in_ground(target, sink)
+            print(f"seat {job['object']}: base {hang:.3f} m up, lowered {sink:.3f} m")
+            bpy.context.view_layer.update()
         points = [target.matrix_world @ v.co for v in target.data.vertices]
         centre = Vector((0, 0, job["height"] / 2))
         camera.location = centre + Vector((0, -20, 20 * rise))
@@ -448,6 +560,9 @@ def blender_main(jobs: list[dict], out: Path) -> None:
         name = job.get("render_name", job["object"])
         render(f"{name}_albedo", None, False)
         render(f"{name}_light", clay, False)
+        if "top_light" in job:
+            shine(job["top_light"])
+            render(f"{name}_toplight", clay, False)
         render(f"{name}_depth", depth, True)
         render(f"{name}_normal", normal, True)
         render(f"{name}_up", up, True)
@@ -455,9 +570,6 @@ def blender_main(jobs: list[dict], out: Path) -> None:
         height_range.inputs["From Max"].default_value = job["height"]
         render(f"{name}_height", height, True)
         if job.get("crystal"):
-            values = facet_mask(target)
-            attr = target.data.attributes.get("crystal") or target.data.attributes.new("crystal", "FLOAT", "FACE")
-            attr.data.foreach_set("value", values)
             render(f"{name}_crystal", crystal, True)
         bpy.context.view_layer.material_override = None
         scene.view_settings.view_transform = "Standard"
@@ -466,6 +578,8 @@ def blender_main(jobs: list[dict], out: Path) -> None:
         meta[name] = {"size": side, "anchor": [ground.x * side, (1 - ground.y) * side], "depth_m": far - near,
                       "footprint": [max(p.x for p in low) - min(p.x for p in low),
                                     max(p.y for p in low) - min(p.y for p in low)]}
+        if sink > 0.0:
+            meta[name]["seat_sink_m"] = sink
         target.hide_render = True
     (out / "render.json").write_text(json.dumps(meta, indent=2))
 
@@ -499,6 +613,38 @@ def stone_ramp(colour) -> list[tuple]:
             shift(colour, SHADOW_HUE, 0.12, 0.74, 0.08), tuple(colour), shift(colour, LIGHT_HUE, 0.2, 1.32, 0.02)]
 
 
+# Blue-grey stone: the stone ramp's light tone turns towards yellow through
+# teal on blue, so its light tone is the colour itself, COOL_LIGHT lighter
+# and mixed WARM_SHARE towards a warm white.
+COOL_LIGHT = 1.3
+LIGHT_TONE = 4            # index of the light tone in a five-tone ramp
+WARM_WHITE = (255, 236, 200)
+WARM_SHARE = 0.18
+
+
+def cool_stone_ramp(colour: tuple[int, int, int]) -> list[tuple]:
+    """The stone ramp with a light tone that keeps a blue-grey's cool hue
+    (the ruins' hewn stone, prop_sets.hewn_ramp, and the rocks beside them)."""
+    tones = stone_ramp(colour)
+    tones[LIGHT_TONE] = tuple(int(round(min(255.0, c * COOL_LIGHT) * (1.0 - WARM_SHARE) + w * WARM_SHARE))
+                              for c, w in zip(colour, WARM_WHITE))
+    return tones
+
+
+def ruin_stone_ramp(colour: tuple[int, int, int]) -> list[tuple]:
+    """A rock's ramp in the ruins' stone: a grey material keeps its
+    brightness (luma: a blue of the same value would read darker; up to the
+    luma that hue reaches at full value) and takes RUIN_STONE's hue and
+    saturation; plants and crystal glints keep the stone ramp of their own
+    colour."""
+    if not grey(colour):
+        return stone_ramp(colour)
+    hue, sat, _ = colorsys.rgb_to_hsv(*(c / 255.0 for c in RUIN_STONE))
+    unit = luma(colorsys.hsv_to_rgb(hue, sat, 1.0))
+    value = min(1.0, luma(colour) / 255.0 / unit)
+    return cool_stone_ramp(tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(hue, sat, value)))
+
+
 def material_base(colour) -> tuple:
     """A material cluster's median colour as its ramp base: greens lean towards the pack's teal foliage, every
     material a touch darker and less saturated."""
@@ -524,7 +670,7 @@ def load_passes(name: str, size: int, folder: Path = BUILD):
     albedo colour and the mean of every data pass."""
     from PIL import Image
     raw = {}
-    for key in ("albedo", "light", "depth", "normal", "up", "height", "crystal"):
+    for key in ("albedo", "light", "toplight", "depth", "normal", "up", "height", "crystal"):
         path = folder / f"{name}_{key}.png"
         raw[key] = Image.open(path).convert("RGBA").load() if path.exists() else None
     n = SUPERSAMPLE
@@ -541,6 +687,7 @@ def load_passes(name: str, size: int, folder: Path = BUILD):
             k = len(samples)
             info = {"albedo": best,
                     "light": sum(luma(raw["light"][s]) for s in samples) / k / 255.0,
+                    "toplight": sum(luma(raw["toplight"][s]) for s in samples) / k / 255.0 if raw["toplight"] else None,
                     "depth": max(raw["depth"][s][0] for s in samples) / 255.0,
                     "normal": tuple(sum(raw["normal"][s][i] for s in samples) / k / 255.0 * 2 - 1 for i in range(3)),
                     "up": sum(raw["up"][s][0] for s in samples) / k / 255.0,
@@ -631,8 +778,13 @@ def crystal_cleanup(px: dict) -> set:
 
 
 def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, category: str = "rock",
-             glow: str | None = None, height_m: float = 1.0):
-    """Look C+ plus the optional biome cap. Returns (art, crystal pixels)."""
+             glow: str | None = None, height_m: float = 1.0, look: dict | None = None):
+    """Look C+ plus the optional biome cap. Returns (art, crystal pixels).
+    `look` adapts it to hewn stone (prop_sets.HEWN_LOOK): "ramp_of" (colour ->
+    five tones) replaces the category's ramp, "light_cuts" (three light
+    values) the light quantiles, "line_m" the depth jump of a fine seam; a
+    pixel's "capable" flag replaces the grey test for caps."""
+    look = look or {}
     from PIL import Image
     pixels = list(px)
     stone = category in ("rock", "trace")
@@ -645,9 +797,9 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
     for i in set(index):
         members = sorted((px[p]["albedo"] for p, k in zip(pixels, index) if k == i), key=luma)
         bases[i] = material_base(members[len(members) // 2])
-    ramps = {k: stone_ramp(c) if stone else ramp(c) for k, c in bases.items()}
+    ramps = {k: look.get("ramp_of", stone_ramp if stone else ramp)(c) for k, c in bases.items()}
     values = sorted(px[p]["light"] for p in pixels)
-    cut = [values[int(len(values) * q)] for q in (STONE_CUTS if stone else CUTS)]
+    cut = look.get("light_cuts") or [values[int(len(values) * q)] for q in (STONE_CUTS if stone else CUTS)]
     lum = {p: luma(px[p]["albedo"]) for p in pixels}
     crystal = crystal_cleanup(px) if category == "rock" else set()
     glowing = {p for p in pixels if glow and glow_zone(px[p]["albedo"], glow)}
@@ -676,7 +828,7 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
             tone = max(2, tone)
         elif p in crystal:
             tones = CRYSTAL_GREYS
-        elif cap_ramp and grey(px[p]["albedo"]) and px[p]["up"] > CAP_UP \
+        elif cap_ramp and px[p].get("capable", grey(px[p]["albedo"])) and px[p]["up"] > CAP_UP \
                 and noise(x, y, salt) < cap_spec["cover"] * min(1.0, (px[p]["up"] - CAP_UP) / 0.2 + 0.4):
             tones = cap_ramp
             tone = max(2, tone)
@@ -684,7 +836,7 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
         out[p] = tones[tone] + (255,)
     art = fold_lone(art, pixels, glowing)
     out = art.load()
-    jump = (STONE_LINE_M if stone else LINE_M) / max(depth_m, 0.01)
+    jump = look.get("line_m", STONE_LINE_M if stone else LINE_M) / max(depth_m, 0.01)
     deep = LINE_M / max(depth_m, 0.01)
     for p in pixels:
         x, y = p
@@ -820,8 +972,13 @@ def refresh_depth(jobs: list[dict]) -> None:
     print("depth fields for", count, "props")
 
 
-def post(jobs: list[dict]) -> None:
-    from PIL import Image
+def post(jobs: list[dict], partial: bool = False) -> None:
+    """`partial` (--only): the built props cannot share out the biome weights among
+    themselves, so their catalogue entries keep the weights and the place they have
+    (a prop the catalogue does not know yet needs a full build for its weights),
+    unless the build holds every prop of the entry's category: then its weights
+    are complete and fresh (PARTIAL_KEEPS)."""
+    import tree_look
     meta = json.loads((BUILD / "render.json").read_text())
     RUNTIME.mkdir(parents=True, exist_ok=True)
     registry = json.loads(REGISTRY.read_text())
@@ -844,16 +1001,26 @@ def post(jobs: list[dict]) -> None:
         px = load_passes(name, info["size"])
         i = split_index(name)
         category = job["category"]
-        if category == "tree" and i not in NO_BARK_TREES:
+        look = tree_look.look_of(i) if category == "tree" else None
+        if category == "tree" and i not in NO_BARK_TREES and (look or {}).get("bark", True):
             bark(px)
         depth = depth_fields(px, info, job["height"])
         if category == "rock":
-            caps = ["moss", "swamp"] if i in GROUPS else (["bare", "snow"] if job.get("crystal") else list(CAPS))
+            if i in GROUPS:
+                caps = ["moss", "swamp"]
+            elif job.get("crystal"):
+                caps = CRYSTAL_CAPS
+            else:
+                caps = ROCK_CAPS + ([MAGIC_CAP] if i in MAGIC_ROCKS else [])
         else:
             caps = [None]
         for cap in caps:
-            art, crystal = stylise(px, info["size"], info["depth_m"], cap, name, category, GLOW.get(job.get("id")),
-                                   job["height"])
+            if look:
+                art, crystal = tree_look.stylise(px, info["size"], info["depth_m"], job["height"], look), set()
+            else:
+                ruin_stone = category == "rock" and cap in RUIN_STONE_CAPS
+                art, crystal = stylise(px, info["size"], info["depth_m"], cap, name, category, GLOW.get(job.get("id")),
+                                       job["height"], {"ramp_of": ruin_stone_ramp} if ruin_stone else None)
             foot = {p for p, v in px.items() if v["height"] * job["height"] < FOOT_M}
             final, normal, mask, box = outline_and_crop(art, px, crystal, foot)
             if category == "trace":
@@ -874,12 +1041,29 @@ def post(jobs: list[dict]) -> None:
                            "mask": mask is not None, "path": folder / f"{stem}.png", "depth": depth}
             record = {"object": name, "size": list(final.size), "sha256": sha256(folder / f"{stem}.png"),
                       "height_m": job["height"]}
+            if "seat_sink_m" in info:
+                record["seat_sink_m"] = info["seat_sink_m"]
             (trace_provenance if category == "trace" else provenance)["assets"][stem] = record
         print("built", name, category, len(caps))
     entries = catalogue_entries(built)
     provenance.pop("replaced_pack_biomes", None)
-    ids = {e["id"] for e in entries}
-    registry["props"] = [p for p in registry["props"] if p["id"] not in ids] + entries
+    if partial:
+        known = {p["id"]: p for p in registry["props"]}
+        built_jobs = Counter(job["category"] for job in jobs)
+        whole = {category for category, count in Counter(j["category"] for j in jobs_from_sources()).items()
+                 if built_jobs[category] == count}
+        for entry in entries:
+            if entry["category"] in whole:
+                continue
+            for key in PARTIAL_KEEPS:
+                if key in known.get(entry["id"], {}):
+                    entry[key] = known[entry["id"]][key]
+        fresh = {e["id"]: e for e in entries}
+        registry["props"] = [fresh.pop(p["id"], p) for p in registry["props"]] + list(fresh.values())
+    else:
+        ids = {e["id"] for e in entries}
+        registry["props"] = [p for p in registry["props"] if p["id"] not in ids] + entries
+    share_pack_weights(registry["props"])
     REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
     provenance_path.write_text(json.dumps(provenance, indent=2) + "\n")
     if trace_provenance["assets"]:
@@ -890,10 +1074,37 @@ def post(jobs: list[dict]) -> None:
     sheets(built)
 
 
+def share_pack_weights(props: list[dict]) -> None:
+    """Every main-layer tree and bush of a biome, whichever tool built it,
+    shares the pack's weight sum of its category there: equal per model, a
+    model's share split over its turns (ids ending in `_r<k>`), whole
+    numbers by largest remainder, at least 1 (so more sprites than the sum
+    holds exceed it). A prop is in a biome when its `biomes` gives it a
+    weight above 0; a biome without a pack sum keeps the weights it was given."""
+    for biome, sums in PACK_WEIGHTS.items():
+        for category in SHARED:
+            members = [p for p in props if p["category"] == category and p.get("layer", "main") == "main"
+                       and p["biomes"].get(biome)]
+            if not members or not sums.get(category):
+                continue
+            turns = Counter(TURN_SUFFIX.sub("", p["id"]) for p in members)
+            ideal = {p["id"]: sums[category] / len(turns) / turns[TURN_SUFFIX.sub("", p["id"])] for p in members}
+            weight = {stem: max(1, int(share)) for stem, share in ideal.items()}
+            # A share below 1 is already rounded up: it takes none of the remainder.
+            ranked = sorted((stem for stem in ideal if ideal[stem] >= 1.0),
+                            key=lambda stem: (int(ideal[stem]) - ideal[stem],
+                                              hashlib.sha1(f"{biome}:{stem}".encode()).hexdigest()))
+            for stem in ranked[:max(0, sums[category] - sum(weight.values()))]:
+                weight[stem] += 1
+            for p in members:
+                p["biomes"] = {**p["biomes"], biome: min(WEIGHT_MAX, weight[p["id"]])}
+
+
 def catalogue_entries(built: dict) -> list[dict]:
-    """Biome weights: per biome and category the new props share the pack's
-    weight sum (PACK_WEIGHTS); rocks use a subset per biome sized to that
-    sum; crystal rocks take CRYSTAL_SHARE of the rock weight in their biomes."""
+    """Biome weights: rocks share the pack's weight sum (PACK_WEIGHTS) in a
+    subset per biome sized to that sum; crystal rocks take CRYSTAL_SHARE of
+    the rock weight in their biomes; trees and bushes only name their biomes
+    (weight 1), share_pack_weights sets their weights."""
     sums = {biome: Counter(weights) for biome, weights in PACK_WEIGHTS.items()}
     members: dict = {}   # (biome, category) -> [stem]
     for stem, b in built.items():
@@ -905,8 +1116,6 @@ def catalogue_entries(built: dict) -> list[dict]:
             biomes = TREES[i][1]
         elif job["category"] == "bush":
             biomes = BUSHES[i][1]
-        elif job.get("crystal"):
-            biomes = ["stone", "magic"] if cap == "bare" else ["snow"]
         else:
             biomes = CAPS[cap]["biomes"]
         for biome in biomes:
@@ -919,11 +1128,15 @@ def catalogue_entries(built: dict) -> list[dict]:
             total = max(len(stems), round(total * CRYSTAL_SHARE.get(biome, 0.0)))
         if total <= 0:
             continue
+        if key in SHARED:
+            for stem in stems:
+                weights[stem][biome] = 1
+            continue
         if key == "rock":
             # A stable subset per biome, about two weight units per rock.
             count = max(3, min(len(stems), round(total / 2)))
             stems = sorted(stems, key=lambda s: hashlib.sha1(f"{biome}:{s}".encode()).hexdigest())[:count]
-        each = max(1, min(100, round(total / len(stems))))
+        each = max(1, min(WEIGHT_MAX, round(total / len(stems))))
         for stem in stems:
             weights[stem][biome] = each
     for stem, b in built.items():
@@ -956,7 +1169,7 @@ def catalogue_entries(built: dict) -> list[dict]:
                  "normal_texture": f"{RES_ROOT}/{stem}_n.png", "depth_strength": DEPTH_STRENGTH[category]}
         if b["mask"]:
             entry["crystal_mask"] = f"{RES_ROOT}/{stem}_crystal.png"
-            entry["crystal_elements"] = {biome: BIOME_FORCE[biome] for biome in weights[stem]}
+            entry["crystal_elements"] = {biome: BIOME_FORCE[biome] for biome in weights[stem] if biome in BIOME_FORCE}
         entry.update(b["depth"])
         entries.append(entry)
     return entries
@@ -1022,7 +1235,7 @@ def main() -> None:
             if path.exists():
                 merged.update(json.loads(path.read_text()))
         (BUILD / "render.json").write_text(json.dumps(merged, indent=2))
-    post(jobs)
+    post(jobs, partial="--only" in sys.argv)
 
 
 if __name__ == "__main__":

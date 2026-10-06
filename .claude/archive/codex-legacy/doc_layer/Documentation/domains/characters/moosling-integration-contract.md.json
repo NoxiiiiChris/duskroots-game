@@ -1,0 +1,230 @@
+{
+ "source": "Documentation/domains/characters/moosling-integration-contract.md",
+ "sha256": "745d4b409f627d4bcb3947926a185058e31440dafd300c70b4f54f35f63add26",
+ "summary": "Dated 2026-09-11 contract for the Moosling M4 integration: friendly companion role, planned spawn, ownership, streaming, save and network obligations and acceptance checks; written for the earlier Moosling candidate (candidate hashes and evidence skipped).",
+ "nodes": [
+  {
+   "label": "Moosling is the friendly reference Entity and companion",
+   "kind": "decision",
+   "line": 15,
+   "note": "Binding role: character id moosling, type friendly_animal, gameplay role player_companion; harmless, curious, calm; never turned hostile by M6."
+  },
+  {
+   "label": "Phase M4",
+   "kind": "phase",
+   "line": 20,
+   "note": "Earliest active integration, after accepted world/surface/connector, biome, navigation, persistence and streaming contracts; never R0-R3 or R4's content-free terrain bootstrap."
+  },
+  {
+   "label": "MOB-001 Moosling M4 runtime integration open",
+   "kind": "open_question",
+   "line": 4,
+   "note": "Runtime integration is Planned; all runtime gates are NOT_RUN."
+  },
+  {
+   "label": "Moosling spawn identity is deterministic",
+   "kind": "rule",
+   "line": 67,
+   "note": "Stable entity ID from world seed, generator version, independent moosling.spawn domain, home ChunkCoord/Surface ID and spawn ordinal; never node instance ID or local float position."
+  },
+  {
+   "label": "Moosling spawns only on ready reachable dry surfaces",
+   "kind": "rule",
+   "line": 68,
+   "note": "Deterministic finite candidates in versioned M4 biome data; no random retry based on frame or load order."
+  },
+  {
+   "label": "Moosling movement is non-combat over accepted surfaces",
+   "kind": "rule",
+   "line": 69,
+   "note": "Idle/roam/wait/follow/catch-up; no teleport through walls, water, cliffs or unloaded cells; calibrate scale and 0.96 s stride beside the player."
+  },
+  {
+   "label": "One live Moosling per ID, companion ownership separate",
+   "kind": "rule",
+   "line": 70,
+   "note": "The registry reserves IDs atomically before instantiation; a companion association is persistent ownership, not a respawned copy."
+  },
+  {
+   "label": "Moosling unload persists changed state first",
+   "kind": "rule",
+   "line": 71,
+   "note": "Unload removes presentation only after persisting changed logical state; cancelled or late load tokens cannot spawn stale entities; missing neighbours cause waiting, not despawn or reseed."
+  },
+  {
+   "label": "Moosling save/load restores only on ready valid Surface",
+   "kind": "rule",
+   "line": 72,
+   "note": "Persist changed WorldAddress, behavior revision, home identity and companion association; deletion is never inferred from unloaded presentation."
+  },
+  {
+   "label": "Host owns Moosling spawn and state revisions",
+   "kind": "rule",
+   "line": 73,
+   "note": "Clients request bounded verbs and render snapshots; reject stale, duplicate and spoofed commands; reconnect cannot create a second instance; M7 verifies 2-4 peers."
+  },
+  {
+   "label": "Moosling has no combat or damage",
+   "kind": "rule",
+   "line": 74,
+   "note": "No damage, attacks, combat hitbox, stamina cost or hostile target acquisition."
+  },
+  {
+   "label": "Moosling taming and talent branches",
+   "kind": "feature",
+   "line": 77,
+   "note": "Nature common, rare Moon/Star variants with subtle aura only, no colour or size variants; all variants tameable via time, calm proximity, interaction and food; several owned instances, one active companion; talent branches exploration, farm help, healing."
+  },
+  {
+   "label": "Phase M7",
+   "kind": "phase",
+   "line": 73,
+   "note": "Multiplayer milestone adding sender, authority, reconnect and duplicate checks."
+  },
+  {
+   "label": "Phase M8",
+   "kind": "phase",
+   "line": 97,
+   "note": "Target-hardware and export acceptance."
+  },
+  {
+   "label": "ANIM-MOOS-001 Moosling K.O. clip missing",
+   "kind": "open_question",
+   "line": 89,
+   "note": "Blocked: no dedicated reviewed K.O. clip; only visible K.O. is disabled."
+  },
+  {
+   "label": "Moosling reuses the loader and does not clone the player state machine",
+   "kind": "rule",
+   "line": 88,
+   "note": "Before activation: verify hashes, source/registry/import contract, dated outside-game backup, real Godot playback and isolated restore; reuse existing loader/SpriteFrames infrastructure."
+  },
+  {
+   "label": "Moosling M4 acceptance checks",
+   "kind": "rule",
+   "line": 93,
+   "note": "Deterministic seed/spawn and changed load order, negative addresses, surface-safe navigation, boundary waiting, cancellation, cross-chunk ownership, unload/reload and save/load without duplicate spawn; capture all directions beside Rifthollow."
+  }
+ ],
+ "edges": [
+  {
+   "from": "Moosling spawn identity is deterministic",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "Moosling spawns only on ready reachable dry surfaces",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 68
+  },
+  {
+   "from": "Moosling movement is non-combat over accepted surfaces",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 69
+  },
+  {
+   "from": "One live Moosling per ID, companion ownership separate",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 70
+  },
+  {
+   "from": "Moosling unload persists changed state first",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 71
+  },
+  {
+   "from": "Moosling save/load restores only on ready valid Surface",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "Host owns Moosling spawn and state revisions",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "Moosling has no combat or damage",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 74
+  },
+  {
+   "from": "Moosling is the friendly reference Entity and companion",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Host owns Moosling spawn and state revisions",
+   "to": "Phase M7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 73
+  },
+  {
+   "from": "Moosling taming and talent branches",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 77
+  },
+  {
+   "from": "ANIM-MOOS-001 Moosling K.O. clip missing",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 89
+  },
+  {
+   "from": "Moosling reuses the loader and does not clone the player state machine",
+   "to": "Moosling is the friendly reference Entity and companion",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 88
+  },
+  {
+   "from": "Moosling spawn identity is deterministic",
+   "to": "class:ChunkCoord",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 67
+  },
+  {
+   "from": "MOB-001 Moosling M4 runtime integration open",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 4
+  },
+  {
+   "from": "Moosling M4 acceptance checks",
+   "to": "Phase M4",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 93
+  },
+  {
+   "from": "Moosling M4 acceptance checks",
+   "to": "Phase M8",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 97
+  }
+ ]
+}

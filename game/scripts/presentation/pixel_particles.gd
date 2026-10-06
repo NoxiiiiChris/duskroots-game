@@ -7,7 +7,7 @@ extends Node3D
 ## texel grid, so particles read as pixel art. Opaque, unshaded, no shadows:
 ## no sorting, cheap in the Compatibility renderer.
 ## Use: emit(preset, position, colours[, amount scale, direction]). Presets
-## live in PRESETS (chunks, dust, place, sparkle, footstep, splash, embers,
+## live in PRESETS (chunks, dust, place, sparkle, footstep, stomp, splash, embers,
 ## rime, ripple); new
 ## effects add a preset, not a new system.
 
@@ -22,6 +22,8 @@ const PRESETS := {
 	"place":{"count":8,"speed":[0.8,1.3],"up":[0.1,0.3],"gravity":1.0,"drag":4.0,"life":[0.25,0.45],"size":[2,4],"shade":0.25},
 	"sparkle":{"count":14,"speed":[0.2,0.7],"up":[0.8,1.8],"gravity":-0.6,"drag":1.5,"life":[0.6,1.1],"size":[1,2],"shade":0.4},
 	"footstep":{"count":3,"speed":[0.25,0.5],"up":[0.15,0.35],"gravity":0.6,"drag":4.0,"life":[0.22,0.38],"size":[2,3],"shade":0.2},
+	# A heavy foot (Footfalls.HEAVY): earth thrown up and aside, falling back.
+	"stomp":{"count":5,"speed":[0.5,1.3],"up":[0.6,1.5],"gravity":6.0,"drag":1.6,"life":[0.4,0.75],"size":[2,4],"shade":0.1},
 	"splash":{"count":6,"speed":[0.3,0.7],"up":[0.8,1.4],"gravity":7.0,"drag":1.0,"life":[0.3,0.5],"size":[1,2],"shade":0.3},
 	# Status feedback on the figure (fragment mobs 2026-09-29): burning embers rise, rime drifts down.
 	"embers":{"count":3,"speed":[0.05,0.2],"up":[0.5,1.0],"gravity":-0.8,"drag":1.2,"life":[0.5,0.9],"size":[1,2],"shade":0.3},

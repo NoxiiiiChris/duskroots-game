@@ -33,11 +33,31 @@ const PRESETS := {
 	"creatures": ["creature:slime@small","creature:slime","creature:slime@large","creature:moosling",
 		"creature:fadenfuchs","creature:fadenfuchs@juvenile","creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
 	"fragments": ["creature:glutkaefer","creature:eisschnepfe","creature:kieselmolch"],
-	"ancients": ["ancient:sylvaroth"],
+	"ancients": ["ancient:sylvaroth","ancient:gaiathyr"],
+	"ruins": ["prop:ruin_pillar_short_intact_r0_moss","prop:ruin_pillar_mid_chipped_r1_moss","prop:ruin_pillar_tall_intact_r0_moss",
+		"prop:ruin_pillar_tall_broken_r1_moss","prop:ruin_pillar_tall_split_r0_moss","prop:ruin_rubble_c_r0_moss",
+		"prop:ruin_rubble_d_r1_moss","prop:ruin_rubble_e_r0_moss","prop:ruin_pedestal_r0_moss"],
+	"ruins_gate": ["prop:ruin_arch_r0_moss","prop:ruin_arch_r1_moss","prop:ruin_gate_r0_moss"],
+	"ruins_walls": ["prop:ruin_wall_window_r1_moss","prop:ruin_wall_long_r0_moss","prop:ruin_wall_pier_r1_moss","prop:ruin_wall_low_r0_moss"],
+	"flora": ["prop:flora_bush_round_a_r0","prop:flora_bush_round_b_r1","prop:flora_bush_round_c_r2","prop:flora_fern_a_r0","prop:flora_fern_b_r3",
+		"prop:flora_leafy_a_r1","prop:flora_leafy_b_r2","prop:flora_flower_white_r0","prop:flora_flower_red_r1","prop:flora_flower_blue_r2",
+		"prop:flora_flower_pink_r3","prop:flora_flower_yellow_r0"],
+	# The bare biomes' plants (flora_bare.py), each on its biome's ground.
+	"flora_stone": ["prop:flora_alpine_flower_r0","prop:flora_houseleek_r1","prop:flora_mountain_grass_r2","prop:flora_dwarf_heath_r3"],
+	"flora_snow": ["prop:flora_snowdrop_r0_snow","prop:flora_frost_fern_r1_snow","prop:flora_winterberry_r2_snow","prop:flora_seed_stalks_r3_snow"],
+	"flora_desert": ["prop:flora_cactus_barrel_r0_sand","prop:flora_cactus_column_r1_sand","prop:flora_agave_r2_sand",
+		"prop:flora_thorn_bush_r3_sand","prop:flora_desert_flower_r0_sand"],
+	"flora_ash": ["prop:flora_ember_bloom_r0_ash","prop:flora_fireweed_r1_ash","prop:flora_ember_mushrooms_r2_ash","prop:flora_ash_rose_r3_ash"],
+	"ruins_turns": ["prop:ruin_arch_r0_moss","prop:ruin_arch_r1_moss","prop:ruin_arch_r2_moss","prop:ruin_arch_r3_moss",
+		"prop:ruin_wall_window_r0_bare","prop:ruin_wall_window_r1_bare","prop:ruin_wall_window_r2_bare","prop:ruin_wall_window_r3_bare"],
 }
 const DEFAULT_PRESET := "furniture"
 ## Floor look per preset (StructureLooks keys: top, side); planks otherwise.
-const FLOORS := {"world":["ntop:grass","nside:grass"],"creatures":["ntop:grass","nside:grass"],"fragments":["ntop:grass","nside:grass"],"ancients":["ntop:grass","nside:grass"]}
+const GRASS_FLOOR := ["ntop:grass","nside:grass"]
+const FLOORS := {"world":GRASS_FLOOR,"creatures":GRASS_FLOOR,"fragments":GRASS_FLOOR,"ancients":GRASS_FLOOR,
+	"ruins":GRASS_FLOOR,"ruins_gate":GRASS_FLOOR,"ruins_walls":GRASS_FLOOR,"ruins_turns":GRASS_FLOOR,"flora":GRASS_FLOOR}
+## Presets shown on a biome's own ground (TerrainPresenter.SURFACES: set and tone).
+const FLOOR_BIOMES := {"flora_stone":"stone","flora_snow":"snow","flora_desert":"desert","flora_ash":"ash"}
 const FLOOR_LOOK := ["top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD]
 ## Plausible real heights (m) of a piece's top. The lamp stands on the floor
 ## as its own piece, so it is checked as a floor lamp.
@@ -50,7 +70,7 @@ const TARGET_READS_M := {"slime small":0.5,"slime":0.7,"slime large":1.0,"moosli
 	# 0.55 m perched, molch 1.3 m long with its tail up) projected at 25 deg, the highest point at mid-body.
 	"glutkaefer":0.76,"eisschnepfe":0.77,"kieselmolch":0.97,
 	# Ancients (user 2026-09-30): Sylvaroth about 6 m tall (antler tips).
-	"sylvaroth":6.0}
+	"sylvaroth":6.0,"gaiathyr":6.0}
 ## Reference person for the size check (an upright box of this height and depth).
 const PERSON_M := 1.75
 const PERSON_DEPTH_M := 0.3
@@ -59,13 +79,15 @@ const TOLERANCE := 0.15
 ## Texels per camera-plane metre of the Blender prop renders (world_props.py
 ## PX_PER_METRE), rendered at the game camera's elevation.
 const PROP_PX_PER_M := 24.0
-const PROVENANCE := "res://assets/runtime/world/props/blender/provenance.json"
+## Model heights of the catalogue props, per prop set (world_props.py, prop_sets.py).
+const PROVENANCES := ["res://assets/runtime/world/props/blender/provenance.json",
+	"res://assets/runtime/world/props/ruins/provenance.json","res://assets/runtime/world/props/flora/provenance.json"]
 ## Creature render profiles (camera elevation, ortho scale) of the pipeline.
 const PROFILES := "res://../tools/blender_pixel/profiles/"
 ## A creature's still frame: the first of these clips it has.
 const IDLE_CLIPS := ["idle_south","idle_loop_south","perch_south"]
 const CREATURES := {"slime":"res://assets/runtime/creatures/slime/v3/",
-	"moosling":"res://assets/runtime/creatures/moosling/v3/","fadenfuchs":"res://assets/runtime/creatures/fadenfuchs/v1/",
+	"moosling":Moosling.DATA_ROOT,"fadenfuchs":"res://assets/runtime/creatures/fadenfuchs/v1/",
 	"glutkaefer":Glutkaefer.DATA_ROOT,"eisschnepfe":Eisschnepfe.DATA_ROOT,"kieselmolch":Kieselmolch.DATA_ROOT}
 const VIEWPORT := Vector2i(1280,800)
 const GAP_M := 0.8
@@ -116,6 +138,8 @@ func _initialize() -> void:
 func run() -> void:
 	var entries := _entries()
 	root.size = VIEWPORT
+	# A background window stops drawing on macOS: keep this one on top.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
@@ -175,7 +199,7 @@ func _groups(entries: Array) -> Array:
 			"prop":
 				if catalog_props.is_empty():
 					for prop: Dictionary in WorldPropCatalog.load_default().props: catalog_props[prop.id] = prop
-					provenance = _json(PROVENANCE).get("assets",{})
+					for path: String in PROVENANCES: provenance.merge(_json(path).get("assets",{}))
 				if catalog_props.has(name):
 					var prop: Dictionary = catalog_props[name]
 					group.append(_sprite_object(name.trim_prefix("bp_"),str(prop.category),prop,
@@ -197,7 +221,8 @@ func _sprite_object(name: String, kind: String, prop: Dictionary, model: float) 
 	# An upright quad: its height shows foreshortened by the camera.
 	var row_screen := WorldPropScatter.row_metres(prop)*cos_e
 	var node := WorldPropScatter.sprite(prop,false)
-	var shadow := WorldPropScatter.contact_shadow(prop,false)
+	var shadow := Node3D.new()
+	for contact: Node3D in WorldPropScatter.contact_shadows(prop,false): shadow.add_child(contact)
 	node.add_child(shadow)
 	return {"name":name,"kind":kind,"node":node,"shadow":shadow,"model_m":model,
 		"width_m":texture.get_width()*float(prop.pixel_size),"screen_m":texture.get_height()*row_screen,
@@ -263,7 +288,7 @@ func _creature(kind: String, variant: String) -> Dictionary:
 
 ## An Ancient as its stage builds it (AncientActor), in its rest pose facing south.
 func _ancient(id: String) -> Dictionary:
-	if not FileAccess.file_exists(AncientActor.DATA_ROOT % id+"library.json"): return {}
+	if not FileAccess.file_exists(AncientActor.data_root(id)+"library.json"): return {}
 	var actor := AncientActor.new()
 	actor.ancient_id = id
 	stage.add_child(actor)
@@ -271,13 +296,14 @@ func _ancient(id: String) -> Dictionary:
 		actor.queue_free()
 		return {}
 	actor.play(str(actor.runtime.rest_clip))
+	actor._physics_process(0.0)
 	actor._process(0.0)
 	var visual := actor.visual
 	var used := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame).get_image().get_used_rect()
-	var library := _json(AncientActor.DATA_ROOT % id+"library.json")
+	var library := _json(AncientActor.data_root(id)+"library.json")
 	var profile := _json(PROFILES+str(library.get("profile",""))+".json")
 	# The master stands at the game texel density: its render texels are game texels.
-	return {"name":id,"kind":id,"node":actor,"shadow":actor.contact_shadow,"model_m":-1.0,
+	return {"name":id,"kind":id,"node":actor,"shadow":actor.feet,"model_m":-1.0,
 		"width_m":used.size.x*visual.pixel_size,"screen_m":used.size.y*visual.pixel_size*visual.scale.y*cos_e,"below_m":0.0,
 		"true_m":used.size.y*visual.pixel_size,"elevation":deg_to_rad(float(profile.get("camera_elevation_deg",35.264)))}
 
@@ -334,6 +360,13 @@ func _add_player(row: int) -> Dictionary:
 	players.append(entry)
 	return entry
 
+## The natural floor look of a biome: its pack top and cliff side in its
+## tone (the keys of a natural plate, PlateLook).
+static func _biome_floor(biome: String) -> Array:
+	var surface: Array = TerrainPresenter._surface(biome)
+	var tone: String = ":"+(surface[1] as Color).to_html(false)
+	return ["ntop:"+str(surface[0])+tone,"nside:"+TerrainPresenter._side_set(str(surface[0]))+tone]
+
 func _add_floor() -> void:
 	var low := Vector3.INF
 	var high := -Vector3.INF
@@ -341,7 +374,7 @@ func _add_floor() -> void:
 		var at: Vector3 = (item.node as Node3D).position
 		low = low.min(at)
 		high = high.max(at)
-	var look: Array = FLOORS.get(preset,FLOOR_LOOK)
+	var look: Array = _biome_floor(str(FLOOR_BIOMES[preset])) if FLOOR_BIOMES.has(preset) else FLOORS.get(preset,FLOOR_LOOK)
 	var boxes := StructureBoxes.new()
 	boxes.box(Vector3(low.x-FLOOR_MARGIN_M,-TerrainEdits.STEP_METRES,low.z-FLOOR_MARGIN_M),
 		Vector3(high.x+FLOOR_MARGIN_M,0.0,high.z+FLOOR_MARGIN_M),str(look[0]),str(look[1]))

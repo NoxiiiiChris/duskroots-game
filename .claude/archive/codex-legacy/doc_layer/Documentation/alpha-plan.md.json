@@ -1,0 +1,1125 @@
+{
+ "source": "Documentation/alpha-plan.md",
+ "sha256": "40cad016b2a24b64e3f03d96d020dd875f841d95fa8d00ffe4e2d151b63e8bc7",
+ "summary": "The generated binding roadmap: release stages, phase order A1 to A9 with decisions, exit criteria and open questions, parallel tracks (props, ground cover, creatures, audio, Ancients, promo) and the working rules.",
+ "nodes": [
+  {
+   "label": "Phase A1",
+   "kind": "phase",
+   "line": 56,
+   "note": "Terrain foundation (done 2026-09-25): 0.25 m terrain field, deterministic generation, edit deltas, mesher, flooding, headless edit authority."
+  },
+  {
+   "label": "Phase A2",
+   "kind": "phase",
+   "line": 62,
+   "note": "Rift tool core (done 2026-09-26): modes, dissolve and build, drawing brushes, brush UI."
+  },
+  {
+   "label": "Phase A3",
+   "kind": "phase",
+   "line": 68,
+   "note": "Matter memory and discovery (done 2026-09-26/27): material registry, HUD meters, discovery, Ancient teaser hooks."
+  },
+  {
+   "label": "Phase A4",
+   "kind": "phase",
+   "line": 74,
+   "note": "Structures and base (done, merged 2026-09-28): structure layer, rift core, plot, protection, respawn, housing."
+  },
+  {
+   "label": "Phase A4.5",
+   "kind": "phase",
+   "line": 80,
+   "note": "Ledges, floors, furnishing (done, merged 2026-09-29)."
+  },
+  {
+   "label": "Phase A4.7",
+   "kind": "phase",
+   "line": 86,
+   "note": "Terrain v6 (merged and closed 2026-09-30); its performance check moved to the final test."
+  },
+  {
+   "label": "Phase A4.8",
+   "kind": "phase",
+   "line": 92,
+   "note": "Depth, water and caves, in progress since 2026-09-30: water model, depth forms, visibility, caves, final check."
+  },
+  {
+   "label": "Phase A4.6",
+   "kind": "phase",
+   "line": 135,
+   "note": "Caves; no longer a phase of its own, absorbed into A4.8 part 4 (user 2026-09-30)."
+  },
+  {
+   "label": "Phase A4.9",
+   "kind": "phase",
+   "line": 139,
+   "note": "Magic and ash biomes, the rest; mockups first; next after A4.8."
+  },
+  {
+   "label": "Phase A5",
+   "kind": "phase",
+   "line": 163,
+   "note": "Co-op core: host authority, Steam invites, replication, server foundations, co-op QOL."
+  },
+  {
+   "label": "Phase A5.5",
+   "kind": "phase",
+   "line": 185,
+   "note": "Map and compass (decided 2026-09-28, not built)."
+  },
+  {
+   "label": "Phase A6",
+   "kind": "phase",
+   "line": 209,
+   "note": "Progression: XP, energy tree, element abilities, element matrix v2, movement unlocks."
+  },
+  {
+   "label": "Phase A7",
+   "kind": "phase",
+   "line": 229,
+   "note": "Creatures: Ranger-style catching, companions, Slime combat test, Dämmerkodex integration, creature re-render at player texel density."
+  },
+  {
+   "label": "Phase A7.5",
+   "kind": "phase",
+   "line": 247,
+   "note": "Villages and NPCs; own question round and mockups first."
+  },
+  {
+   "label": "Phase A8.5",
+   "kind": "phase",
+   "line": 257,
+   "note": "Visual finish: atmosphere, lighting, real post-processing; the last phase before A9."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 276,
+   "note": "Closed Playtest (target Spring 2027): server package, exports with signing, tutorial, licences, accessibility QOL."
+  },
+  {
+   "label": "Release stages: Closed Playtest, final performance test, alpha release",
+   "kind": "decision",
+   "line": 20,
+   "note": "Closed Playtest (A9, private builds), then the final performance test, then the alpha release via the Steam Playtest app, date open (user 2026-09-30)."
+  },
+  {
+   "label": "Closed Playtest is private builds, no public sign-up",
+   "kind": "decision",
+   "line": 11,
+   "note": "Private builds or keys for invited players; every phase up to A9 comes before it, nothing moves behind it (user 2026-09-30)."
+  },
+  {
+   "label": "Final performance test",
+   "kind": "phase",
+   "line": 12,
+   "note": "Only performance check: 60 fps (no frame over 16.7 ms), edit visible in 150 ms or less, world start inside 10 s, on target hardware in the densest scenes; fixes never cost image quality (user 2026-09-30)."
+  },
+  {
+   "label": "No performance checks during development",
+   "kind": "rule",
+   "line": 391,
+   "note": "Frame rate, edit latency and world start are measured only in the final test between the closed Playtest and the alpha release (CLAUDE.md section 4 rule 5)."
+  },
+  {
+   "label": "Alpha release",
+   "kind": "phase",
+   "line": 13,
+   "note": "Follows the closed Playtest; Steam Playtest app, store page, AI disclosure and Valve review moved here from A9 (user 2026-09-30)."
+  },
+  {
+   "label": "Resonance system and avatars after the alpha release",
+   "kind": "decision",
+   "line": 14,
+   "note": "Full resonance system of the Ancients and the avatars moved after the alpha release (user 2026-09-30); farming on the player's plot also later."
+  },
+  {
+   "label": "Co-op in the Alpha: 2-4 players, designed for 16",
+   "kind": "decision",
+   "line": 22,
+   "note": "Joining via Steam invites; the headless server core in A5, the server package in A9."
+  },
+  {
+   "label": "Ask, don't decide",
+   "kind": "rule",
+   "line": 390,
+   "note": "Every open design, gameplay, art or scope point goes to the user (CLAUDE.md section 1)."
+  },
+  {
+   "label": "Rifthollow is the player character",
+   "kind": "decision",
+   "line": 27,
+   "note": "Built through the Blender pixel pipeline under AGENTS.md rules; the former rule that agents never change player sprites is dropped (user 2026-09-30)."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 336,
+   "note": "Player character; runtime v4 locomotion (6-pose walk, run, trudge, figure drawn on the body) approved 2026-10-03/04, in main."
+  },
+  {
+   "label": "Roadmap generated from roadmap.json",
+   "kind": "rule",
+   "line": 394,
+   "note": "Edit Documentation/roadmap/roadmap.json and run tools/roadmap/build_roadmap.py; after a merge into main also --desktop. This file is never edited by hand."
+  },
+  {
+   "label": "Water model: digging diverts streams, no damming",
+   "kind": "decision",
+   "line": 100,
+   "note": "Dug pits fill from a stream, channels from lakes carry water downhill, deterministic settled state per edit plus a 1-2 s fill animation, always recomputed from terrain."
+  },
+  {
+   "label": "Lava behaves like water",
+   "kind": "decision",
+   "line": 108,
+   "note": "Digging diverts lava, pits fill with it, channels from lava lakes carry it, no damming; a channel can lead lava out of the ash field."
+  },
+  {
+   "label": "Generator version bump for A4.8",
+   "kind": "decision",
+   "line": 109,
+   "note": "TerracedWorldGenerator.VERSION 7 -> 8, WorldDescriptor.GENERATOR_VERSION 3 -> 4; old worlds unsupported, a seed keeps its base landscape."
+  },
+  {
+   "label": "Solid pieces block water",
+   "kind": "decision",
+   "line": 110,
+   "note": "Walls, blocks and pillars count as high ground; floors and plates let water pass beneath."
+  },
+  {
+   "label": "Caves: stepped second height layer, multi-storey to about -48 m",
+   "kind": "decision",
+   "line": 103,
+   "note": "Own cave view, floors and ceilings in 0.25 m steps, darkness and light, underground water on the same model, built multiplayer-ready; A5 replicates it."
+  },
+  {
+   "label": "Depth forms up to 16 m, dig limit -16 m",
+   "kind": "decision",
+   "line": 101,
+   "note": "Gorges, craters, sinkholes, mountain lakes, stepped lake beds; about one form per 150-250 m; volcano craters reserved for A4.9."
+  },
+  {
+   "label": "Cliff drops",
+   "kind": "decision",
+   "line": 112,
+   "note": "The player may drop from every cliff, gorge and crater edge, nothing climbs a cliff wall without a way up; user 2026-10-01, built with A4.8 because it reworks terrain collision."
+  },
+  {
+   "label": "Fall damage curve",
+   "kind": "decision",
+   "line": 113,
+   "note": "None below 4 m, rising evenly, lethal from about 12 m; water landing takes none, deep snow halves it (user 2026-10-01)."
+  },
+  {
+   "label": "Mobs never walk off a cliff by themselves",
+   "kind": "decision",
+   "line": 114,
+   "note": "A shove can knock a mob over the edge; it then takes fall damage like the player (user 2026-10-01)."
+  },
+  {
+   "label": "Stream water slows to 85 percent",
+   "kind": "decision",
+   "line": 115,
+   "note": "Flowing stream water slows everywhere to 85 %; shallow streams keep the plain clips, lake-level cells keep the wade clip (user 2026-10-01)."
+  },
+  {
+   "label": "WorldGait reads the new water model at the A4.8 merge",
+   "kind": "decision",
+   "line": 339,
+   "note": "Wading and trudging must follow dug pits, diverted streams and lava once A4.8 is merged."
+  },
+  {
+   "label": "Movement package II before A5",
+   "kind": "decision",
+   "line": 340,
+   "note": "Swimming, ledge pull-up and glide, starts when A4.8 is merged, done before A5, locked behind a test switch until A6 unlocks them (user 2026-10-01)."
+  },
+  {
+   "label": "Host owns respawn timing",
+   "kind": "decision",
+   "line": 170,
+   "note": "Respawn screen with timer built in A5 in HUD style; its transition look comes with U3 in A8.5 (user 2026-10-01)."
+  },
+  {
+   "label": "Glide is a soft sinking",
+   "kind": "decision",
+   "line": 216,
+   "note": "Brakes the fall, no fall damage, drains rift energy; with energy empty the player falls normally (user 2026-10-01)."
+  },
+  {
+   "label": "Movement unlocks in the Body/Movement branch",
+   "kind": "decision",
+   "line": 215,
+   "note": "Ledge pull-up in tiers (costs rift energy) and glide, locked until A6 nodes exist (user 2026-10-01)."
+  },
+  {
+   "label": "Basalt rock set for the ash cliffs",
+   "kind": "decision",
+   "line": 149,
+   "note": "Ash cliff walls take rock set 6 basalt, block form, no glowing joints (user 2026-10-04); in main since 2026-10-04."
+  },
+  {
+   "label": "Dissolved basalt columns yield basalt",
+   "kind": "decision",
+   "line": 148,
+   "note": "Slag and all other rocks keep yielding stone (user 2026-10-04); read by MaterialRegistry.prop_yield."
+  },
+  {
+   "label": "Forest groves dormant until GENERATOR_VERSION >= 4",
+   "kind": "decision",
+   "line": 304,
+   "note": "Groves with clearings in WorldPropScatter, per-biome styles chosen on mockups (user 2026-10-03); active only in new worlds, so dormant in main until A4.8 merges; density stays as in the mockup."
+  },
+  {
+   "label": "Remaining GLB trees stay unturned",
+   "kind": "decision",
+   "line": 300,
+   "note": "Old GLB trees stay mirrored at random because their models only have a front (user 2026-10-02); variety comes from the 17 self-modelled woodland models."
+  },
+  {
+   "label": "Rocks take the ruins' stone tone",
+   "kind": "decision",
+   "line": 300,
+   "note": "Old rocks take the ruins' blue-grey stone under moss, swamp and snow caps (user 2026-10-04, option C); magic biome rocks get violet moss."
+  },
+  {
+   "label": "Ash fields carry their own ground cover",
+   "kind": "decision",
+   "line": 318,
+   "note": "Thin ash layer with prints, slag with embers, charred scrub (user 2026-10-01)."
+  },
+  {
+   "label": "Every mob leaves prints and pushes cover like the player",
+   "kind": "rule",
+   "line": 318,
+   "note": "Binding for all mobs (user 2026-09-30); sinks at most a quarter of its height, the slime a tenth."
+  },
+  {
+   "label": "World contact rule",
+   "kind": "rule",
+   "line": 330,
+   "note": "Every creature meets the world through ActorContact, Footfalls and WorldImpacts; abilities are blows; heavy blows dent terrain but never a rift-core plot."
+  },
+  {
+   "label": "Hard blows throw the player back, light blows nudge",
+   "kind": "decision",
+   "line": 330,
+   "note": "Thrown back only at a push of 5 m/s or more (user 2026-10-02); mobs do not strike each other on purpose, BlowHold circles to a free side; a creature hit by others flinches and resumes."
+  },
+  {
+   "label": "Locomotion quality rule",
+   "kind": "rule",
+   "line": 392,
+   "note": "Everything that walks moves at the 100 ms beat with gaits as functions of time, start/stop transitions, stepped turns, exported feet_m/travel_m, planted feet via ActorFeet and Footfalls (user 2026-10-01)."
+  },
+  {
+   "label": "Locomotion rework package",
+   "kind": "phase",
+   "line": 336,
+   "note": "Rifthollow and existing mobs brought to the locomotion rule figure by figure; Moosling and Rifthollow done; next Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 336,
+   "note": "Rebuilt with the locomotion rework (runtime v4, four gaits), approved 2026-10-02."
+  },
+  {
+   "label": "Fadenfuchs",
+   "kind": "entity",
+   "line": 336,
+   "note": "Next figure in the locomotion rework, own session."
+  },
+  {
+   "label": "Slime",
+   "kind": "entity",
+   "line": 231,
+   "note": "Slime v3 is the combat test creature in A7; last in the locomotion rework."
+  },
+  {
+   "label": "Glutkäfer",
+   "kind": "entity",
+   "line": 145,
+   "note": "Fragment mob of the ash fields, merged 2026-09-30; open in the locomotion rework."
+  },
+  {
+   "label": "Kiesel-Molch",
+   "kind": "entity",
+   "line": 103,
+   "note": "Fragment mob, planned cave creature in A4.8; open in the locomotion rework."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 363,
+   "note": "First Ancient, complete as pattern for the other seven; plays on the test stage only; blows are test values until his fight is designed."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 363,
+   "note": "Second Ancient, complete 2026-10-04 (runtime export v1, 24 sound events); export weighs 127 MB in git, left for now."
+  },
+  {
+   "label": "Nerevyth",
+   "kind": "entity",
+   "line": 367,
+   "note": "Third Ancient (water, serpentine leviathan without legs); phase 1 in its own session since 2026-10-04."
+  },
+  {
+   "label": "Ancients order after Nerevyth",
+   "kind": "decision",
+   "line": 367,
+   "note": "Pyrathos, Iskariel, Aurelion, Selunara and Astravae one after another; each built to locomotion and world contact rules from its first version (user 2026-10-02)."
+  },
+  {
+   "label": "Sylvaroth idle and attacks move to the 100 ms beat with his fight design",
+   "kind": "decision",
+   "line": 369,
+   "note": "One pass with a new render and review (user 2026-10-02)."
+  },
+  {
+   "label": "Replace remaining tile-pack assets before A9",
+   "kind": "decision",
+   "line": 309,
+   "note": "Lower terrace walls, overlays, particles replaced with own art; removes the licence question (user 2026-09-30)."
+  },
+  {
+   "label": "Magic biome is not generated yet",
+   "kind": "open_question",
+   "line": 146,
+   "note": "Placement, frequency, relief and forms such as floating islands still to do in A4.9; asked with mockups."
+  },
+  {
+   "label": "Volcano form, size and frequency",
+   "kind": "open_question",
+   "line": 158,
+   "note": "Volcano and its craters reserved for A4.9; undecided."
+  },
+  {
+   "label": "Cave details asked with the cave mockups",
+   "kind": "open_question",
+   "line": 130,
+   "note": "Cave view details, sideways digging and building, finds and materials, creatures, light values."
+  },
+  {
+   "label": "Respawn screen details",
+   "kind": "open_question",
+   "line": 180,
+   "note": "Timer length, bed or core choice, what it shows, co-op behaviour."
+  },
+  {
+   "label": "Pad Back button assignment",
+   "kind": "open_question",
+   "line": 200,
+   "note": "A5.5 gives tap to the map and hold to the fusion altar; which button takes the grid toggle is open."
+  },
+  {
+   "label": "Pull-up tiers and glide values",
+   "kind": "open_question",
+   "line": 225,
+   "note": "Heights and energy cost per tier, glide sink speed, steering and drain; asked when the movement package is built."
+  },
+  {
+   "label": "Which species are catchable in the Alpha",
+   "kind": "open_question",
+   "line": 240,
+   "note": "Also field abilities per species."
+  },
+  {
+   "label": "Minimum target hardware",
+   "kind": "open_question",
+   "line": 287,
+   "note": "For Windows and macOS; also the basis of the final performance test."
+  },
+  {
+   "label": "Ground cover split and open world checks",
+   "kind": "open_question",
+   "line": 300,
+   "note": "ground_cover.gd split, magic cover check, slag sounds and in-game looks wait on released game starts; props queue paused 2026-10-04."
+  },
+  {
+   "label": "Plan documents keep the former section numbers",
+   "kind": "rule",
+   "line": 400,
+   "note": "Code comments cite alpha-plan section numbers; the plan files in Documentation/plan/ keep them."
+  },
+  {
+   "label": "TerrainEdits",
+   "kind": "system",
+   "line": 58
+  },
+  {
+   "label": "TerracedWorldGenerator",
+   "kind": "system",
+   "line": 109
+  },
+  {
+   "label": "WorldDescriptor",
+   "kind": "system",
+   "line": 109
+  },
+  {
+   "label": "WorldGait",
+   "kind": "system",
+   "line": 126
+  },
+  {
+   "label": "ActorContact",
+   "kind": "system",
+   "line": 330
+  },
+  {
+   "label": "Footfalls",
+   "kind": "system",
+   "line": 330
+  },
+  {
+   "label": "WorldImpacts",
+   "kind": "system",
+   "line": 330
+  },
+  {
+   "label": "BlowHold",
+   "kind": "system",
+   "line": 330
+  },
+  {
+   "label": "ActorFeet",
+   "kind": "system",
+   "line": 392
+  },
+  {
+   "label": "WorldPropScatter",
+   "kind": "system",
+   "line": 304
+  },
+  {
+   "label": "MaterialRegistry",
+   "kind": "system",
+   "line": 148
+  },
+  {
+   "label": "TerrainCliffRelief",
+   "kind": "system",
+   "line": 300
+  },
+  {
+   "label": "AncientActor",
+   "kind": "system",
+   "line": 363
+  },
+  {
+   "label": "PlayerStride",
+   "kind": "system",
+   "line": 336
+  }
+ ],
+ "edges": [
+  {
+   "from": "Phase A4.8",
+   "to": "Phase A4.9",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 47
+  },
+  {
+   "from": "Phase A4.6",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 135
+  },
+  {
+   "from": "Closed Playtest is private builds, no public sign-up",
+   "to": "Phase A9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 11
+  },
+  {
+   "from": "Release stages: Closed Playtest, final performance test, alpha release",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 20
+  },
+  {
+   "from": "Final performance test",
+   "to": "Alpha release",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 12
+  },
+  {
+   "from": "No performance checks during development",
+   "to": "Final performance test",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 391
+  },
+  {
+   "from": "Rifthollow is the player character",
+   "to": "Rifthollow",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 27
+  },
+  {
+   "from": "Roadmap generated from roadmap.json",
+   "to": "code:tools/roadmap/build_roadmap.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 394
+  },
+  {
+   "from": "Roadmap generated from roadmap.json",
+   "to": "code:Documentation/roadmap/roadmap.json",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 394
+  },
+  {
+   "from": "Water model: digging diverts streams, no damming",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 100
+  },
+  {
+   "from": "Lava behaves like water",
+   "to": "Water model: digging diverts streams, no damming",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 108
+  },
+  {
+   "from": "Lava behaves like water",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 108
+  },
+  {
+   "from": "Generator version bump for A4.8",
+   "to": "class:TerracedWorldGenerator",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 109
+  },
+  {
+   "from": "Generator version bump for A4.8",
+   "to": "class:WorldDescriptor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 109
+  },
+  {
+   "from": "Generator version bump for A4.8",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 109
+  },
+  {
+   "from": "Solid pieces block water",
+   "to": "Water model: digging diverts streams, no damming",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 110
+  },
+  {
+   "from": "Caves: stepped second height layer, multi-storey to about -48 m",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 103
+  },
+  {
+   "from": "Caves: stepped second height layer, multi-storey to about -48 m",
+   "to": "Phase A5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 103
+  },
+  {
+   "from": "Depth forms up to 16 m, dig limit -16 m",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 101
+  },
+  {
+   "from": "Depth forms up to 16 m, dig limit -16 m",
+   "to": "Phase A4.9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 101
+  },
+  {
+   "from": "Cliff drops",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 112
+  },
+  {
+   "from": "Fall damage curve",
+   "to": "Cliff drops",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 113
+  },
+  {
+   "from": "Mobs never walk off a cliff by themselves",
+   "to": "Cliff drops",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 114
+  },
+  {
+   "from": "Stream water slows to 85 percent",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 115
+  },
+  {
+   "from": "WorldGait reads the new water model at the A4.8 merge",
+   "to": "class:WorldGait",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 339
+  },
+  {
+   "from": "WorldGait reads the new water model at the A4.8 merge",
+   "to": "Water model: digging diverts streams, no damming",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 339
+  },
+  {
+   "from": "Movement package II before A5",
+   "to": "Phase A5",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 169
+  },
+  {
+   "from": "Movement package II before A5",
+   "to": "Phase A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 340
+  },
+  {
+   "from": "Movement unlocks in the Body/Movement branch",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 215
+  },
+  {
+   "from": "Glide is a soft sinking",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 216
+  },
+  {
+   "from": "Host owns respawn timing",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 170
+  },
+  {
+   "from": "Host owns respawn timing",
+   "to": "Phase A8.5",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 170
+  },
+  {
+   "from": "Basalt rock set for the ash cliffs",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 149
+  },
+  {
+   "from": "Basalt rock set for the ash cliffs",
+   "to": "class:TerrainCliffRelief",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 300
+  },
+  {
+   "from": "Dissolved basalt columns yield basalt",
+   "to": "class:MaterialRegistry",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 148
+  },
+  {
+   "from": "Dissolved basalt columns yield basalt",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 148
+  },
+  {
+   "from": "Forest groves dormant until GENERATOR_VERSION >= 4",
+   "to": "class:WorldPropScatter",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 304
+  },
+  {
+   "from": "Forest groves dormant until GENERATOR_VERSION >= 4",
+   "to": "Generator version bump for A4.8",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 304
+  },
+  {
+   "from": "Rocks take the ruins' stone tone",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 312
+  },
+  {
+   "from": "Ash fields carry their own ground cover",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 145
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:ActorContact",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 330
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 330
+  },
+  {
+   "from": "World contact rule",
+   "to": "class:WorldImpacts",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 330
+  },
+  {
+   "from": "Hard blows throw the player back, light blows nudge",
+   "to": "class:BlowHold",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 330
+  },
+  {
+   "from": "Hard blows throw the player back, light blows nudge",
+   "to": "World contact rule",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 330
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "class:ActorFeet",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 392
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "class:Footfalls",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 392
+  },
+  {
+   "from": "Locomotion quality rule",
+   "to": "code:tools/blender_pixel/creature_motion.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 392
+  },
+  {
+   "from": "Locomotion rework package",
+   "to": "Locomotion quality rule",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 336
+  },
+  {
+   "from": "Locomotion rework package",
+   "to": "class:PlayerStride",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 336
+  },
+  {
+   "from": "Rifthollow",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 336
+  },
+  {
+   "from": "Moosling",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 336
+  },
+  {
+   "from": "Fadenfuchs",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 336
+  },
+  {
+   "from": "Slime",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 336
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 336
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "Locomotion rework package",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 336
+  },
+  {
+   "from": "Glutkäfer",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 145
+  },
+  {
+   "from": "Kiesel-Molch",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 103
+  },
+  {
+   "from": "Slime",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 231
+  },
+  {
+   "from": "Gaiathyr",
+   "to": "Sylvaroth",
+   "relation": "conceptually_related_to",
+   "confidence": "EXTRACTED",
+   "line": 363
+  },
+  {
+   "from": "Gaiathyr",
+   "to": "class:AncientActor",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 363
+  },
+  {
+   "from": "Nerevyth",
+   "to": "Ancients order after Nerevyth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 367
+  },
+  {
+   "from": "Sylvaroth idle and attacks move to the 100 ms beat with his fight design",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 369
+  },
+  {
+   "from": "Replace remaining tile-pack assets before A9",
+   "to": "Phase A9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 309
+  },
+  {
+   "from": "Magic biome is not generated yet",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 146
+  },
+  {
+   "from": "Volcano form, size and frequency",
+   "to": "Phase A4.9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 158
+  },
+  {
+   "from": "Cave details asked with the cave mockups",
+   "to": "Phase A4.8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 130
+  },
+  {
+   "from": "Respawn screen details",
+   "to": "Phase A5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 180
+  },
+  {
+   "from": "Pad Back button assignment",
+   "to": "Phase A5.5",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 200
+  },
+  {
+   "from": "Pull-up tiers and glide values",
+   "to": "Phase A6",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 225
+  },
+  {
+   "from": "Which species are catchable in the Alpha",
+   "to": "Phase A7",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 240
+  },
+  {
+   "from": "Minimum target hardware",
+   "to": "Phase A9",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 287
+  },
+  {
+   "from": "Minimum target hardware",
+   "to": "Final performance test",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 287
+  },
+  {
+   "from": "Phase A4.8",
+   "to": "doc:Documentation/plan/world.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 133
+  },
+  {
+   "from": "Phase A4.9",
+   "to": "doc:Documentation/plan/creatures.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 161
+  },
+  {
+   "from": "Phase A5",
+   "to": "doc:Documentation/plan/coop-and-servers.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 183
+  },
+  {
+   "from": "Phase A5.5",
+   "to": "doc:Documentation/plan/qol.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 207
+  },
+  {
+   "from": "Phase A6",
+   "to": "doc:Documentation/plan/progression.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 227
+  },
+  {
+   "from": "Phase A7",
+   "to": "doc:Documentation/plan/creatures.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 245
+  },
+  {
+   "from": "Phase A8.5",
+   "to": "doc:Documentation/plan/visual-finish.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 274
+  },
+  {
+   "from": "Phase A4",
+   "to": "doc:Documentation/plan/base-and-housing.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 78
+  },
+  {
+   "from": "Phase A2",
+   "to": "doc:Documentation/plan/rift-tool.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 66
+  },
+  {
+   "from": "Phase A3",
+   "to": "doc:Documentation/plan/resources.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 72
+  },
+  {
+   "from": "Phase A1",
+   "to": "class:TerrainEdits",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 58
+  },
+  {
+   "from": "Plan documents keep the former section numbers",
+   "to": "doc:Documentation/plan/ancients.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 416
+  },
+  {
+   "from": "Ask, don't decide",
+   "to": "doc:CLAUDE.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 390
+  }
+ ]
+}

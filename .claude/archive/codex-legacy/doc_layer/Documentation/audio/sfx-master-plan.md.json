@@ -1,0 +1,585 @@
+{
+ "source": "Documentation/audio/sfx-master-plan.md",
+ "sha256": "45e8d56246079d380aa49aac3b401150f8b51c936c28d430dcc28fa3a7b4642c",
+ "summary": "Single source of truth for every Duskroots sound effect: decisions, generation and Godot integration spec, naming, the full prompt catalogue and the A8 runtime audio system.",
+ "nodes": [
+  {
+   "label": "SFX generated with ElevenLabs Sound Effects API",
+   "kind": "decision",
+   "line": 9,
+   "note": "Effects are generated with the ElevenLabs Sound Effects API instead of CC0 plus code synthesis (user decision 2026-09-30). Music stays outside this plan."
+  },
+  {
+   "label": "SFX master plan",
+   "kind": "asset",
+   "line": 1,
+   "note": "Catalogue of every sound event (ID, trigger, variations, length, loop, influence, bus, priority, prompt); the generator reads its tables directly, so prompts are edited only here."
+  },
+  {
+   "label": "Hybrid sound identity",
+   "kind": "decision",
+   "line": 15,
+   "note": "World and nature organic-realistic; UI and mystery slightly synthetic and unreal (user interview 2026-09-30)."
+  },
+  {
+   "label": "Ten footstep surfaces",
+   "kind": "decision",
+   "line": 16,
+   "note": "Grass, earth, stone, gravel, sand, snow, mud, shallow water, wood, ash; wade, swim, tread and ladder steps are added in the catalogue."
+  },
+  {
+   "label": "Ambience per biome with day, night and dusk loops",
+   "kind": "decision",
+   "line": 19,
+   "note": "Per biome a day loop, a night loop and a dusk layer that fades in at sunset to mix in unease."
+  },
+  {
+   "label": "UI sounds warm and muffled",
+   "kind": "rule",
+   "line": 24,
+   "note": "UI is warm and muffled (user 2026-09-30, the glass version hurt the ears): wood, felt, leather, soft stone, low-mid tones; no glass, metal or high frequencies; import adds a low-pass."
+  },
+  {
+   "label": "Two notification families",
+   "kind": "decision",
+   "line": 26,
+   "note": "Warm for progress, cold/foreign for mystery; mystery carries a distant voice."
+  },
+  {
+   "label": "Unease by place and night",
+   "kind": "decision",
+   "line": 27,
+   "note": "Almost never by day, noticeable at night, stronger at rift spots, in the magic biome and in caves; driven by a director, not baked into loops."
+  },
+  {
+   "label": "Every being gets its own Duskroot accent",
+   "kind": "decision",
+   "line": 29,
+   "note": "Voices are organic; the Moosling is a friendly fragment; each creature has an accent matching its character (section 4.10)."
+  },
+  {
+   "label": "Rifthollow voice is gibberish speech",
+   "kind": "decision",
+   "line": 30,
+   "note": "Syllable babble per speech bubble plus effort sounds; pitch varied per NPC, the player uses the neutral set."
+  },
+  {
+   "label": "Prompts describe audible content, never low loudness",
+   "kind": "rule",
+   "line": 49,
+   "note": "Words like quiet, faint or silence produced a near-silent loop in the pilot; ambience prompts say clearly audible, the level is set in Godot. Sounds are generated dry, reverb comes from Godot."
+  },
+  {
+   "label": "Sound lengths and loop rules",
+   "kind": "decision",
+   "line": 35,
+   "note": "One-shots 0.3-2 s, stingers 2-5 s, ambience and weather loops 15 s (user 2026-09-30, cost); generated dry."
+  },
+  {
+   "label": "Nothing enters game/ without review",
+   "kind": "rule",
+   "line": 53,
+   "note": "Raw takes go to audio_review/sfx_v1 outside game/ with a manifest (prompt, parameters, date, sha256) as license proof; import into game/ only after the user's sign-off."
+  },
+  {
+   "label": "Audio buses Master, Music, Ambience, SFX, UI",
+   "kind": "rule",
+   "line": 58,
+   "note": "Voices and creatures run on SFX; world sounds are 3D-positioned, UI about 3 dB below world actions."
+  },
+  {
+   "label": "Sound naming sfx_category_subject_event",
+   "kind": "rule",
+   "line": 74,
+   "note": "Files are <id>_NN.<ext>; categories step, amb, wx, act, rift, fus, bld, cft, ui, codex, map, note, ply, vox, cr, mys, cave."
+  },
+  {
+   "label": "Priority P versus L",
+   "kind": "rule",
+   "line": 36,
+   "note": "P = needed for the closed Playtest (A9) and so for the alpha release, L = later."
+  },
+  {
+   "label": "Phase A8",
+   "kind": "phase",
+   "line": 57,
+   "note": "Audio phase: Godot integration of the reviewed sounds and the runtime audio system (2026-09-30)."
+  },
+  {
+   "label": "Phase A9",
+   "kind": "phase",
+   "line": 36,
+   "note": "Closed Playtest; priority P sounds are those it needs."
+  },
+  {
+   "label": "All 638 Playtest takes approved",
+   "kind": "decision",
+   "line": 475,
+   "note": "User sign-off 2026-09-30 for all 638 Playtest takes before import into game/."
+  },
+  {
+   "label": "SFX generation and import workflow",
+   "kind": "tool",
+   "line": 462,
+   "note": "elevenlabs_sfx.py generates (key in env or ~/.config, never in the project), review_page.py builds the listening page, import_sfx.py trims, converts to OGG and writes the runtime catalogue and license register."
+  },
+  {
+   "label": "SFX catalogue and provenance files",
+   "kind": "asset",
+   "line": 479,
+   "note": "Runtime catalogue game/data/audio/sfx_catalogue.json and license register Documentation/audio/sfx-provenance.json, updated from their committed state."
+  },
+  {
+   "label": "Sylvaroth sound accent",
+   "kind": "decision",
+   "line": 347,
+   "note": "User 2026-09-30: wood, stone and organic sounds with a mystic layer; creaking timber, grinding stone, breath like wind through a hollow trunk; promo stage only."
+  },
+  {
+   "label": "Gaiathyr sound accent",
+   "kind": "decision",
+   "line": 348,
+   "note": "User 2026-10-04: stone with a deep voice, grinding rock and rubble, deep mineral hum, warm low crystal ring on glowing moments; roar and breath carry a throaty animal voice; promo stage only."
+  },
+  {
+   "label": "Gaiathyr limb-cued footfall sounds",
+   "kind": "feature",
+   "line": 411,
+   "note": "sfx_cr_gaia_step_fist and sfx_cr_gaia_step_foot play where the limb lands, in every clip; 24 Gaiathyr events in total."
+  },
+  {
+   "label": "Rifthollow",
+   "kind": "entity",
+   "line": 28,
+   "note": "Player and NPCs have voice, effort, sit, rise and skid sound sets."
+  },
+  {
+   "label": "Moosling",
+   "kind": "entity",
+   "line": 29,
+   "note": "Friendly fragment of nature: mossy rustle plus a hollow wooden-flute breath."
+  },
+  {
+   "label": "Sylvaroth",
+   "kind": "entity",
+   "line": 347,
+   "note": "Ancient of nature with a full L-priority sound set."
+  },
+  {
+   "label": "Gaiathyr",
+   "kind": "entity",
+   "line": 348,
+   "note": "Ancient of earth with a full L-priority sound set."
+  },
+  {
+   "label": "Fadenfuchs",
+   "kind": "entity",
+   "line": 343,
+   "note": "Wild fox with a faint taut thread vibration on its sounds."
+  },
+  {
+   "label": "Audio runtime is presentation only",
+   "kind": "rule",
+   "line": 489,
+   "note": "All in game/scripts/presentation/audio/, no saved or synced state, a server never needs it; formats and paths identical on Windows, Linux and macOS."
+  },
+  {
+   "label": "Not-yet-wired sounds",
+   "kind": "open_question",
+   "line": 514,
+   "note": "Not wired on that branch: status effects, crafting stations, fragment mobs, thunder, streams/waterfalls/lava, caves, codex/map UI, quests, lamps, rift-spot pulse loops."
+  },
+  {
+   "label": "Crafting station sounds are later",
+   "kind": "open_question",
+   "line": 219,
+   "note": "Workbench, furnace and cauldron sounds are priority L; stations are planned for later, fusion is the current crafting."
+  },
+  {
+   "label": "SfxCatalogue",
+   "kind": "system",
+   "line": 496
+  },
+  {
+   "label": "AudioDirector",
+   "kind": "system",
+   "line": 497
+  },
+  {
+   "label": "AmbienceDirector",
+   "kind": "system",
+   "line": 498
+  },
+  {
+   "label": "MusicDirector",
+   "kind": "system",
+   "line": 499
+  },
+  {
+   "label": "WorldSounds",
+   "kind": "system",
+   "line": 500
+  },
+  {
+   "label": "GroundSurface",
+   "kind": "system",
+   "line": 501
+  },
+  {
+   "label": "CreatureVoice",
+   "kind": "system",
+   "line": 502
+  },
+  {
+   "label": "SpotLoops",
+   "kind": "system",
+   "line": 503
+  },
+  {
+   "label": "LiquidSounds",
+   "kind": "system",
+   "line": 503
+  },
+  {
+   "label": "RuinSounds",
+   "kind": "system",
+   "line": 503
+  },
+  {
+   "label": "FootstepDust",
+   "kind": "system",
+   "line": 505
+  }
+ ],
+ "edges": [
+  {
+   "from": "SFX generated with ElevenLabs Sound Effects API",
+   "to": "SFX master plan",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "SFX generation and import workflow",
+   "to": "SFX generated with ElevenLabs Sound Effects API",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 462
+  },
+  {
+   "from": "SFX generation and import workflow",
+   "to": "code:tools/audio/elevenlabs_sfx.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 466
+  },
+  {
+   "from": "SFX generation and import workflow",
+   "to": "code:tools/audio/review_page.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 471
+  },
+  {
+   "from": "SFX generation and import workflow",
+   "to": "code:tools/audio/import_sfx.py",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 476
+  },
+  {
+   "from": "SFX catalogue and provenance files",
+   "to": "code:game/data/audio/sfx_catalogue.json",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 480
+  },
+  {
+   "from": "SFX catalogue and provenance files",
+   "to": "code:Documentation/audio/sfx-provenance.json",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 481
+  },
+  {
+   "from": "SFX catalogue and provenance files",
+   "to": "SFX generation and import workflow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 479
+  },
+  {
+   "from": "SFX master plan",
+   "to": "doc:Documentation/audio/sfx-backlog.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 3
+  },
+  {
+   "from": "SFX master plan",
+   "to": "doc:Documentation/plan/audio.md",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "SFX generated with ElevenLabs Sound Effects API",
+   "to": "doc:Documentation/plan/audio.md",
+   "relation": "supersedes",
+   "confidence": "EXTRACTED",
+   "line": 9
+  },
+  {
+   "from": "All 638 Playtest takes approved",
+   "to": "SFX generation and import workflow",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "line": 475
+  },
+  {
+   "from": "Nothing enters game/ without review",
+   "to": "All 638 Playtest takes approved",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "line": 475
+  },
+  {
+   "from": "Audio buses Master, Music, Ambience, SFX, UI",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 57
+  },
+  {
+   "from": "Priority P versus L",
+   "to": "Phase A9",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 36
+  },
+  {
+   "from": "Ambience per biome with day, night and dusk loops",
+   "to": "AmbienceDirector",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 498
+  },
+  {
+   "from": "Unease by place and night",
+   "to": "AmbienceDirector",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 498
+  },
+  {
+   "from": "Ten footstep surfaces",
+   "to": "GroundSurface",
+   "relation": "implements",
+   "confidence": "EXTRACTED",
+   "line": 501
+  },
+  {
+   "from": "Every being gets its own Duskroot accent",
+   "to": "CreatureVoice",
+   "relation": "implements",
+   "confidence": "INFERRED",
+   "line": 502
+  },
+  {
+   "from": "Sylvaroth sound accent",
+   "to": "Sylvaroth",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 347
+  },
+  {
+   "from": "Gaiathyr sound accent",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 348
+  },
+  {
+   "from": "Gaiathyr limb-cued footfall sounds",
+   "to": "Gaiathyr",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 411
+  },
+  {
+   "from": "Gaiathyr limb-cued footfall sounds",
+   "to": "Gaiathyr sound accent",
+   "relation": "requires",
+   "confidence": "INFERRED",
+   "line": 411
+  },
+  {
+   "from": "Every being gets its own Duskroot accent",
+   "to": "Moosling",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 342
+  },
+  {
+   "from": "Every being gets its own Duskroot accent",
+   "to": "Fadenfuchs",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 343
+  },
+  {
+   "from": "Rifthollow voice is gibberish speech",
+   "to": "Rifthollow",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 30
+  },
+  {
+   "from": "Every being gets its own Duskroot accent",
+   "to": "Sylvaroth",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 347
+  },
+  {
+   "from": "Every being gets its own Duskroot accent",
+   "to": "Gaiathyr",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 348
+  },
+  {
+   "from": "Audio runtime is presentation only",
+   "to": "code:game/scripts/presentation/audio/",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 489
+  },
+  {
+   "from": "SfxCatalogue",
+   "to": "class:SfxCatalogue",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 496
+  },
+  {
+   "from": "AudioDirector",
+   "to": "class:AudioDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 497
+  },
+  {
+   "from": "AmbienceDirector",
+   "to": "class:AmbienceDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 498
+  },
+  {
+   "from": "MusicDirector",
+   "to": "class:MusicDirector",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 499
+  },
+  {
+   "from": "WorldSounds",
+   "to": "class:WorldSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 500
+  },
+  {
+   "from": "GroundSurface",
+   "to": "class:GroundSurface",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 501
+  },
+  {
+   "from": "CreatureVoice",
+   "to": "class:CreatureVoice",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 502
+  },
+  {
+   "from": "SpotLoops",
+   "to": "class:SpotLoops",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 503
+  },
+  {
+   "from": "LiquidSounds",
+   "to": "class:LiquidSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 503
+  },
+  {
+   "from": "RuinSounds",
+   "to": "class:RuinSounds",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 503
+  },
+  {
+   "from": "FootstepDust",
+   "to": "class:FootstepDust",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "line": 505
+  },
+  {
+   "from": "SfxCatalogue",
+   "to": "SFX catalogue and provenance files",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 496
+  },
+  {
+   "from": "SfxCatalogue",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 487
+  },
+  {
+   "from": "AudioDirector",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 487
+  },
+  {
+   "from": "AmbienceDirector",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "EXTRACTED",
+   "line": 487
+  },
+  {
+   "from": "SpotLoops",
+   "to": "LiquidSounds",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 503
+  },
+  {
+   "from": "SpotLoops",
+   "to": "RuinSounds",
+   "relation": "requires",
+   "confidence": "EXTRACTED",
+   "line": 503
+  },
+  {
+   "from": "Not-yet-wired sounds",
+   "to": "Phase A8",
+   "relation": "part_of",
+   "confidence": "INFERRED",
+   "line": 514
+  }
+ ]
+}
