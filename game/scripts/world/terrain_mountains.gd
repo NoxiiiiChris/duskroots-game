@@ -46,9 +46,18 @@ const TALL_RUGGED := Vector2(0.5,0.9)
 ## Form scores: the form noise's weight beside the climate's shares, the
 ## distance in its domain between the forms' samples (m) and the score band
 ## below the best over which forms blend.
-const FORM_SPREAD := 0.6
+const FORM_SPREAD := 0.9
 const FORM_SHIFT := 5000.0
 const FORM_BLEND := 0.12
+## Erosion (user 2026-10-06: mountains differ more in size, height and
+## form, as the worlds of Minecraft and Terraria do): a low-frequency noise
+## of its own says how worn a massif is, in any climate. Over its band a
+## massif's height goes from x to y of its climate's, and its ruggedness
+## shifts by -EROSION_RUGGED to +EROSION_RUGGED: worn, low, rounded hill
+## country here, a young, tall, jagged range there.
+const EROSION := Vector2(-0.45,0.45)
+const EROSION_HEIGHT := Vector2(0.7,1.3)
+const EROSION_RUGGED := 0.35
 ## Domain warp (m): of the mask's outline and of the profiles; the warp's
 ## second axis is read this far away.
 const MASK_WARP := 90.0
@@ -66,19 +75,21 @@ const PEDESTAL := 0.24
 const PEDESTAL_EXPONENT := 0.35
 ## Ridges: the crest line's exponent from soft to rugged, the finer octaves'
 ## weights (spurs; the second weighted by the first) and the height they
-## leave at least, the sample shift between the octaves (m), and the crest's
+## leave at least, the sample shift between the octaves (m) and their
+## scales, and the crest's
 ## lowest height (saddles).
 const RIDGE_EXPONENT := Vector2(1.3,2.4)
 const SPUR_GAINS := Vector2(0.65,0.35)
 const SPUR_LOW := 0.5
 const RIDGE_SHIFT := 700.0
+const SPUR_SCALES := Vector2(2.0,4.0)
 const SADDLE := 0.5
 ## Summits per kind: grid (m), chance per grid cell, radius (m), height
 ## (share), lean (share of the radius it grows toward one side). A radius
 ## with its lean stays within the grid, so a point reads 3 x 3 cells.
 const SUMMITS := {
-	PEAK:{"grid":180.0,"chance":0.9,"radius":Vector2(95.0,135.0),"height":Vector2(0.6,1.0),"lean":Vector2(0.1,0.3)},
-	MASSIF:{"grid":150.0,"chance":0.9,"radius":Vector2(95.0,120.0),"height":Vector2(0.55,1.0),"lean":Vector2(0.0,0.2)},
+	PEAK:{"grid":180.0,"chance":0.9,"radius":Vector2(60.0,135.0),"height":Vector2(0.4,1.0),"lean":Vector2(0.1,0.3)},
+	MASSIF:{"grid":150.0,"chance":0.9,"radius":Vector2(70.0,120.0),"height":Vector2(0.4,1.0),"lean":Vector2(0.0,0.2)},
 	BUTTE:{"grid":80.0,"chance":0.3,"radius":Vector2(9.0,22.0),"height":Vector2(0.35,0.8),"lean":Vector2(0.0,0.2)},
 }
 ## A cone's exponent from soft (a dome instead) to rugged; a massif's blunt
@@ -142,7 +153,9 @@ static func rise(field: TerracedWorldGenerator.Field, at: Vector2, mask: float, 
 		rugged += share*float(RUGGED[climate])
 		height += share*float(HEIGHT[climate])
 		for form in range(FORMS): scores[form] += share*float(SHARES[climate][form])
-	rugged = maxf(rugged,smoothstep(TALL_RUGGED.x,TALL_RUGGED.y,tallness))
+	var young := smoothstep(EROSION.x,EROSION.y,field.erosion.get_noise_2d(at.x,at.y))
+	rugged = clampf(maxf(rugged,smoothstep(TALL_RUGGED.x,TALL_RUGGED.y,tallness))+(young*2.0-1.0)*EROSION_RUGGED,0.0,1.0)
+	height *= lerpf(EROSION_HEIGHT.x,EROSION_HEIGHT.y,young)
 	var best := -INF
 	for form in range(FORMS):
 		scores[form] += FORM_SPREAD*field.form.get_noise_2d(at.x+FORM_SHIFT*form,at.y-FORM_SHIFT*form)
@@ -173,8 +186,8 @@ static func _swing(field: TerracedWorldGenerator.Field, point: Vector2) -> float
 ## octaves as its spurs, the crest's height swinging along it (saddles).
 static func _ridge(field: TerracedWorldGenerator.Field, point: Vector2, rugged: float) -> float:
 	var crest := pow(clampf(1.0-absf(field.ridge.get_noise_2d(point.x,point.y)),0.0,1.0),lerpf(RIDGE_EXPONENT.x,RIDGE_EXPONENT.y,rugged))
-	var second := 1.0-absf(field.ridge.get_noise_2d(point.x*2.0+RIDGE_SHIFT,point.y*2.0))
-	var third := (1.0-absf(field.ridge.get_noise_2d(point.x*4.0,point.y*4.0+RIDGE_SHIFT)))*second
+	var second := 1.0-absf(field.ridge.get_noise_2d(point.x*SPUR_SCALES.x+RIDGE_SHIFT,point.y*SPUR_SCALES.x))
+	var third := (1.0-absf(field.ridge.get_noise_2d(point.x*SPUR_SCALES.y,point.y*SPUR_SCALES.y+RIDGE_SHIFT)))*second
 	return crest*lerpf(SPUR_LOW,1.0,clampf(SPUR_GAINS.x*second+SPUR_GAINS.y*third,0.0,1.0))*lerpf(SADDLE,1.0,_swing(field,point))
 
 ## The highest of the summits of a kind reaching a point: cones (a dome when

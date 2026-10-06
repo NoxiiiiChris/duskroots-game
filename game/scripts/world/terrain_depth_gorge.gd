@@ -114,7 +114,7 @@ static func build(field: TerracedWorldGenerator.Field, region: Vector2i, result:
 	if best.is_empty(): return {"kind":TerrainSites.NONE}
 	var spec: Dictionary = STYLES[style]
 	var depth_steps := _depth(region,spec,salt)
-	var half := _range(spec.floor,TerrainSites.unit(region,V_FLOOR,salt))*0.5
+	var half := TerrainDepths.ranged(spec.floor,TerrainSites.unit(region,V_FLOOR,salt))*0.5
 	var sides := [_side(region,spec,depth_steps,salt,0),_side(region,spec,depth_steps,salt,1)]
 	_dress(best,region,salt,ARM,half,sides)
 	result.merge(best)
@@ -139,13 +139,13 @@ static func build(field: TerracedWorldGenerator.Field, region: Vector2i, result:
 
 ## A style's depth at a site (steps).
 static func _depth(region: Vector2i, spec: Dictionary, salt: int) -> int:
-	return mini(roundi(_range(spec.depth,TerrainSites.unit(region,V_DEPTH,salt))/STEP),TerrainDepths.MAX_DEPTH_STEPS)
+	return mini(roundi(TerrainDepths.ranged(spec.depth,TerrainSites.unit(region,V_DEPTH,salt))/STEP),TerrainDepths.MAX_DEPTH_STEPS)
 
 ## The path of a gorge of a style through `centre` with its floors, or empty
 ## where none fits: a graded style takes the direction of DIRECTIONS that
 ## carves most, the others their first.
 static func _main(field: TerracedWorldGenerator.Field, region: Vector2i, centre: Vector2, spec: Dictionary, salt: int) -> Dictionary:
-	var length := _range(spec.length,TerrainSites.unit(region,V_LENGTH,salt))
+	var length := TerrainDepths.ranged(spec.length,TerrainSites.unit(region,V_LENGTH,salt))
 	var depth_steps := _depth(region,spec,salt)
 	var graded := bool(spec.graded)
 	var best := {}
@@ -169,16 +169,13 @@ static func _main(field: TerracedWorldGenerator.Field, region: Vector2i, centre:
 			best.floors = floors
 	return {} if graded and deepest<MIN_CUT else best
 
-static func _range(span: Vector2, share: float) -> float:
-	return lerpf(span.x,span.y,share)
-
 ## A winding path from `start` along `direction`: {points, lengths (m along
 ## it), grounds (base level per cell of length), sample (m)}. `index`: the
 ## arm's first hash index.
 static func _path(field: TerracedWorldGenerator.Field, region: Vector2i, start: Vector2, direction: Vector2, length: float, salt: int, index: int) -> Dictionary:
 	var across := Vector2(-direction.y,direction.x)
-	var bend := _range(BEND,TerrainSites.unit(region,index+A_BEND,salt))
-	var waves := _range(BEND_WAVES,TerrainSites.unit(region,index+A_WAVES,salt))
+	var bend := TerrainDepths.ranged(BEND,TerrainSites.unit(region,index+A_BEND,salt))
+	var waves := TerrainDepths.ranged(BEND_WAVES,TerrainSites.unit(region,index+A_WAVES,salt))
 	var phase := TerrainSites.unit(region,index+A_PHASE,salt)*TAU
 	var points := PackedVector2Array()
 	for i in range(PATH_POINTS):
@@ -232,12 +229,12 @@ static func _dress(arm: Dictionary, region: Vector2i, salt: int, index: int, hal
 	var sample: float = arm.sample
 	var waves := PackedFloat32Array()
 	for i in range(SWING_WAVES.size()):
-		waves.append(TAU/_range(SWING_WAVES[i],TerrainSites.unit(region,index+A_SWING+i,salt)))
+		waves.append(TAU/TerrainDepths.ranged(SWING_WAVES[i],TerrainSites.unit(region,index+A_SWING+i,salt)))
 		waves.append(TerrainSites.unit(region,index+A_SWING_PHASE+i,salt)*TAU)
 	var chamber := TerrainSites.unit(region,index+A_CHAMBER,salt)<CHAMBER_CHANCE
-	var place := _range(CHAMBER_PLACE,TerrainSites.unit(region,index+A_CHAMBER_PLACE,salt))*lengths[-1]
-	var span := _range(CHAMBER_METRES,TerrainSites.unit(region,index+A_CHAMBER_METRES,salt))
-	var gain := _range(CHAMBER_GAIN,TerrainSites.unit(region,index+A_CHAMBER_GAIN,salt))
+	var place := TerrainDepths.ranged(CHAMBER_PLACE,TerrainSites.unit(region,index+A_CHAMBER_PLACE,salt))*lengths[-1]
+	var span := TerrainDepths.ranged(CHAMBER_METRES,TerrainSites.unit(region,index+A_CHAMBER_METRES,salt))
+	var gain := TerrainDepths.ranged(CHAMBER_GAIN,TerrainSites.unit(region,index+A_CHAMBER_GAIN,salt))
 	var halves := PackedFloat32Array()
 	for k in range((arm.floors as PackedInt32Array).size()):
 		var s := float(k)*sample
@@ -255,13 +252,13 @@ static func _dress(arm: Dictionary, region: Vector2i, salt: int, index: int, hal
 static func _side(region: Vector2i, spec: Dictionary, depth_steps: int, salt: int, side: int) -> PackedFloat32Array:
 	var index := SIDE+side*SIDE_VALUES
 	var gentle := TerrainSites.unit(region,index+S_GENTLE,salt)<float(spec.gentle)
-	var slope := _range(GENTLE_SLOPE if gentle else spec.slope,TerrainSites.unit(region,index+S_SLOPE,salt))
+	var slope := TerrainDepths.ranged(GENTLE_SLOPE if gentle else spec.slope,TerrainSites.unit(region,index+S_SLOPE,salt))
 	var bench := 0.0
 	var ledge := 0.0
 	if not gentle and TerrainSites.unit(region,index+S_BENCH,salt)<float(spec.bench):
-		bench = roundf(float(depth_steps)*_range(BENCH_HEIGHT,TerrainSites.unit(region,index+S_BENCH_HEIGHT,salt)))
-		ledge = _range(BENCH_LEDGE,TerrainSites.unit(region,index+S_BENCH_LEDGE,salt))
-	return PackedFloat32Array([slope,bench,ledge,_range(spec.slope,TerrainSites.unit(region,index+S_UPPER,salt))])
+		bench = roundf(float(depth_steps)*TerrainDepths.ranged(BENCH_HEIGHT,TerrainSites.unit(region,index+S_BENCH_HEIGHT,salt)))
+		ledge = TerrainDepths.ranged(BENCH_LEDGE,TerrainSites.unit(region,index+S_BENCH_LEDGE,salt))
+	return PackedFloat32Array([slope,bench,ledge,TerrainDepths.ranged(spec.slope,TerrainSites.unit(region,index+S_UPPER,salt))])
 
 ## The side arm of a gorge, or empty: it leaves the path's floor to one side
 ## and climbs to the ground at its own end.
@@ -270,10 +267,10 @@ static func _branch(field: TerracedWorldGenerator.Field, region: Vector2i, form:
 	var points: PackedVector2Array = form.points
 	var lengths: PackedFloat32Array = form.lengths
 	var floors: PackedInt32Array = form.floors
-	var s := _range(BRANCH_PLACE,TerrainSites.unit(region,V_BRANCH_PLACE,salt))*lengths[-1]
-	var turn := _range(BRANCH_ANGLE,TerrainSites.unit(region,V_BRANCH_ANGLE,salt))*(1.0 if TerrainSites.unit(region,V_BRANCH_SIDE,salt)<0.5 else -1.0)
+	var s := TerrainDepths.ranged(BRANCH_PLACE,TerrainSites.unit(region,V_BRANCH_PLACE,salt))*lengths[-1]
+	var turn := TerrainDepths.ranged(BRANCH_ANGLE,TerrainSites.unit(region,V_BRANCH_ANGLE,salt))*(1.0 if TerrainSites.unit(region,V_BRANCH_SIDE,salt)<0.5 else -1.0)
 	var direction := (points[points.size()-1]-points[0]).normalized().rotated(turn)
-	var length := _range(BRANCH_LENGTH,TerrainSites.unit(region,V_BRANCH_LENGTH,salt))*lengths[-1]
+	var length := TerrainDepths.ranged(BRANCH_LENGTH,TerrainSites.unit(region,V_BRANCH_LENGTH,salt))*lengths[-1]
 	var arm := _path(field,region,along(points,lengths,s),direction,length,salt,BRANCH)
 	var junction := floors[clampi(roundi(s/float(form.sample)),0,floors.size()-1)]
 	var own := _floors(field,arm,spec,depth_steps,junction)

@@ -179,6 +179,9 @@ commands = [
     # A4.8: no liquid standing past its ground (every surface edge and every
     # falling sheet of the generated chunk meshes, three seeds).
     ('water-fit-tests', ['--headless', '--script', 'res://tests/test_water_fit.gd']),
+    # A4.8: the depth forms (frequency per climate, depth at most 16 m, the
+    # spawn clear, gorges, craters and spiral sinkholes walked in and out).
+    ('depth-form-tests', ['--headless', '--script', 'res://tests/test_depth_forms.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

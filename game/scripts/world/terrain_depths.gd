@@ -108,6 +108,10 @@ static func _shape(field: TerracedWorldGenerator.Field, region: Vector2i, kind: 
 		LAKE: return TerrainDepthRound.lake(field,region,result,salt)
 	return {"kind":NONE}
 
+## A value of a span (x to y) by its share.
+static func ranged(span: Vector2, share: float) -> float:
+	return lerpf(span.x,span.y,share)
+
 ## Gives a form its reach (m, its outline's farthest point from its centre).
 static func reaching(form: Dictionary, reach: float) -> Dictionary:
 	form.reach = reach

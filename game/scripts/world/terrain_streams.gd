@@ -170,24 +170,30 @@ func _basins(generator: TerracedWorldGenerator, region: Vector2i, area: Rect2i, 
 				if field==null: field = TerracedWorldGenerator.Field.new(generator)
 				# The drop (steps) of the falls stacked right above a cell.
 				var stacked := 0
+				# Whether the cell above got a pool of its own.
+				var pooled := false
 				for i in range(cells.size()):
 					var cell: Vector2i = cells[i]
 					var above: Vector2i = cells[i-1] if i>0 else cell
 					var drop := field.terrain_level(above.x,above.y)-field.terrain_level(cell.x,cell.y)
 					# A tall fall has its own pool: the stack starts anew below it.
 					stacked = stacked+drop if drop>=FALL_STEPS and drop<FALL_BASIN_STEPS else 0
-					if not near.has_point(cell): continue
 					var last := i==cells.size()-1
 					var onward: Vector2i = cell if last else cells[i+1]
 					var stack_foot := stacked>=FALL_BASIN_STEPS and field.terrain_level(cell.x,cell.y)-field.terrain_level(onward.x,onward.y)<FALL_STEPS
 					var lake := last and (lava or bool(record.hollow))
-					if (drop>=FALL_BASIN_STEPS or stack_foot or lake) and not field.is_water(cell.x,cell.y): _basin(field,cell,cell-above,lava,lake and lava,area,result)
+					var pool := (drop>=FALL_BASIN_STEPS or stack_foot or lake) and not field.is_water(cell.x,cell.y)
+					if pool and near.has_point(cell): _basin(field,cell,cell-above,pooled,lava,lake and lava,area,result)
+					pooled = pool
 
 ## One basin around `centre` into the region's cells; `pour` the direction
-## its fall pours in (ZERO: a still basin). Lava basins lie on lava ground
+## its fall pours in (ZERO: a still basin). Under a pool (`under_pool`: the
+## cell above has its own) the basin keeps off the cells beside that pool,
+## so the upper pool's water has a bank there and falls over its lip only.
+## Lava basins lie on lava ground
 ## only (_lava_ground), water basins never on ash; a lava lake (`lake`) is
 ## wider and rounded.
-func _basin(field: TerracedWorldGenerator.Field, centre: Vector2i, pour: Vector2i, lava: bool, lake: bool, area: Rect2i, result: Dictionary) -> void:
+func _basin(field: TerracedWorldGenerator.Field, centre: Vector2i, pour: Vector2i, under_pool: bool, lava: bool, lake: bool, area: Rect2i, result: Dictionary) -> void:
 	var floor := field.terrain_level(centre.x,centre.y)
 	var bed := floor-(TerracedWorldGenerator.LAVA_BED_STEPS if lava else TerracedWorldGenerator.BED_STEPS)
 	var reach := LAVA_LAKE_CELLS if lake else BASIN_CELLS
@@ -195,6 +201,7 @@ func _basin(field: TerracedWorldGenerator.Field, centre: Vector2i, pour: Vector2
 		for dx in range(-reach,reach+1):
 			var at := centre+Vector2i(dx,dy)
 			if not area.has_point(at) or field.is_water(at.x,at.y): continue
+			if under_pool and at!=centre and maxi(absi(dx+pour.x),absi(dy+pour.y))<=1: continue
 			var own_ground := _lava_ground(field,at) if lava else field.climate(at.x,at.y)!=TerrainAsh.BIOME
 			if not own_ground or (lake and not _lake_cell(dx,dy,at)): continue
 			var level := field.terrain_level(at.x,at.y)

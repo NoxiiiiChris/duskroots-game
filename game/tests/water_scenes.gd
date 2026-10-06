@@ -7,8 +7,11 @@ extends RefCounted
 ## Headless, no scene.
 
 ## A stream to edit: at least TRACE_CELLS long, its first TRACE_CELLS cells
-## on dry ground, within REGIONS stream regions of the spawn.
+## on dry ground with no other stream's cells or pools within ALONE_CELLS
+## cells of them (the scenes edit one stream), within REGIONS stream regions
+## of the spawn.
 const TRACE_CELLS := 16
+const ALONE_CELLS := 4
 const REGIONS := 4
 ## A pit: its half size (columns) and depth (steps); a fill: steps above the
 ## banks.
@@ -259,8 +262,20 @@ func trace(lava: bool = false) -> Array:
 				var dry := true
 				for k in range(TRACE_CELLS):
 					if field.holds_lake(cells[k].x,cells[k].y): dry = false
-				if dry: return cells
+				if dry and _alone(cells): return cells
 	return []
+
+## Whether no stream cell off a trace lies within ALONE_CELLS cells of its
+## first TRACE_CELLS cells.
+func _alone(cells: Array) -> bool:
+	var own := {}
+	for cell: Vector2i in cells: own[cell] = true
+	for k in range(TRACE_CELLS):
+		for dy in range(-ALONE_CELLS,ALONE_CELLS+1):
+			for dx in range(-ALONE_CELLS,ALONE_CELLS+1):
+				var other: Vector2i = cells[k]+Vector2i(dx,dy)
+				if not own.has(other) and not field.stream_info(other.x,other.y).is_empty(): return false
+	return true
 
 ## Pairs of water streams near the spawn that come close: [{from (trace
 ## record), at (its cell index), into (the other record), to (its cell

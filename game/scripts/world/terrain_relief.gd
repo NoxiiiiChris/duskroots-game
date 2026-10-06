@@ -18,11 +18,14 @@ const HILL_FLATTEN := 0.8
 ## own height): the height of a massif's highest summits over the lowland,
 ## from x to y by the massif noise; the mask blends in over a band of the mask
 ## noise, raised on high continent.
-const MOUNTAIN_METRES := Vector2(12.0,34.0)
+const MOUNTAIN_METRES := Vector2(12.0,32.0)
 const MASSIF_SPREAD := Vector2(-0.35,0.35)
 const MASK_LOW := -0.05
 const MASK_HIGH := 0.45
 const MASK_CONTINENT := 0.35
+## The mask's finer noise: foothills and lone hills before a massif, bays
+## into it (user 2026-10-06: mountains differ in size).
+const MASK_OUTLIER := 0.22
 ## Cliff bands: lowland cliffs 2.5 m (1.5-3 m with the micro relief); the
 ## mountains' tiers are TerrainMountains.LADDER. Lowland cliff zones cover a
 ## smoothstep band of their noise (rare).
@@ -108,7 +111,8 @@ static func point(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector
 ## Vector4(base height m, flatness 0..1 (swamp and desert climates), 0,
 ## mountain mask 0..1) at the cell's sample point; the mountain there
 ## (TerrainMountains.rise, zero outside the mask) goes to the Field's
-## `mountains`. The mask's outline is warped, so it runs in bays and spurs.
+## `mountains`. The mask's outline is warped and carries a finer noise, so it
+## runs in bays and spurs with hills before it.
 static func _relief(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector4:
 	var key := Vector2i(x,y)
 	var cached: Variant = field.reliefs.get(key)
@@ -116,7 +120,7 @@ static func _relief(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vect
 	var at := point(field,x,y)
 	var land := field.continent.get_noise_2d(at.x,at.y)
 	var outline := TerrainMountains.warped(field,at,TerrainMountains.MASK_WARP)
-	var mask := smoothstep(MASK_LOW,MASK_HIGH,field.mountain_mask.get_noise_2d(outline.x,outline.y)+land*MASK_CONTINENT)
+	var mask := smoothstep(MASK_LOW,MASK_HIGH,field.mountain_mask.get_noise_2d(outline.x,outline.y)+land*MASK_CONTINENT+field.outlier.get_noise_2d(at.x,at.y)*MASK_OUTLIER)
 	var heat := field.temperature.get_noise_2d(at.x,at.y)
 	var wet := field.moisture.get_noise_2d(at.x,at.y)
 	var desert := smoothstep(DESERT_HEAT.x,DESERT_HEAT.y,heat)*(1.0-smoothstep(DESERT_DRY.x,DESERT_DRY.y,wet))

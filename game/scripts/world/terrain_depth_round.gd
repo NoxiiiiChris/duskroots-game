@@ -30,8 +30,8 @@ const LOBE_SWING := [0.14,0.1,0.06]
 const STRETCH := 1.45
 ## Craters: radius (m; the share squared, so small ones are common), depth
 ## below the site (m, per climate; larger craters deeper, from x to y of
-## it), the rim's height (m), its swing round the crater (share) and its
-## width (share of the radius beyond it), the bowl's bands (steps). Per
+## it), the rim's height (m), its swing round the crater (share, in up to
+## CRATER_RIM_LOBES waves) and its width (share of the radius beyond it), the bowl's bands (steps). Per
 ## variant: its share, the flat floor (share of the radius) and the wall's
 ## curve; a terraced bowl has BENCHES benches, each flat over CRATER_BENCH of
 ## its width. A crater whose floor stays above the lakes' level holds a small
@@ -44,6 +44,7 @@ const CRATER_DEPTH := {"stone":Vector2(3.0,7.0),"snow":Vector2(3.0,7.0),"desert"
 const CRATER_DEEPER := Vector2(0.8,1.6)
 const CRATER_RIM := Vector2(0.25,2.25)
 const CRATER_RIM_SWING := 0.6
+const CRATER_RIM_LOBES := 3
 const CRATER_RIM_WIDTH := Vector2(0.3,0.6)
 const CRATER_BAND := 2
 const CRATER_VARIANTS := {
@@ -67,8 +68,9 @@ const MOUND_CURVE := 1.5
 ## 2 m cells stays joined edge to edge), its walls' slope (m outward per m
 ## up), its bends to the side (m) and their length (m). It leaves toward
 ## the lowest ground of GULLY_DIRECTIONS directions that it meets within
-## GULLY_SLACK (m) beyond the rim's crest height; a crater without one is
-## no site.
+## GULLY_SLACK (m) beyond the rim's crest height, and meets level (ground at
+## most GULLY_DROP steps below its floor there: no way out over a cliff); a
+## crater without one is no site.
 const GULLY_RISE := 1.0
 const GULLY_HALF := Vector2(1.5,2.2)
 const GULLY_WALL := 0.35
@@ -76,6 +78,9 @@ const GULLY_BEND := Vector2(0.5,1.6)
 const GULLY_WAVE := Vector2(10.0,18.0)
 const GULLY_DIRECTIONS := 12
 const GULLY_SLACK := 6.0
+const GULLY_DROP := 2
+## The ground along a gully's way is read every GULLY_PROBE cells.
+const GULLY_PROBE := 0.5
 ## Sinkholes: a shaft's radius (m; the share squared) and depth (m); a
 ## funnel lip of x to y m deep and wide round it. A rubble cone on a shaft's
 ## floor: its chance, how far from the middle it stands and its radius
@@ -93,29 +98,35 @@ const RUBBLE_HEIGHT := Vector2(0.15,0.4)
 ## ledge is LEDGE_METRES wide at the narrowest (2 m cells stay joined edge
 ## to edge), winds inward by its width per turn down to the floor in the
 ## middle (SPIRAL_CORE of the radius) and falls SPIRAL_GRADE steps per metre
-## walked.
+## walked. It starts level with the lowest ground of SPIRAL_DIRECTIONS
+## directions round the rim, toward it, so it is stepped onto there.
 const SPIRAL_CHANCE := 0.4
 const SPIRAL_RADIUS := Vector2(10.5,14.0)
 const SPIRAL_CALM := 0.15
 const LEDGE_METRES := 3.2
 const SPIRAL_CORE := 0.15
 const SPIRAL_GRADE := 0.8
+const SPIRAL_DIRECTIONS := 16
 ## Mountain lakes: radius and bed depth (m), the bed's curve and bands
 ## (steps), the least height of the lake above the lakes' level (m), the rim
-## kept at the lake's level round the basin (m). The lake stands
-## LAKE_RIM_FILL steps above the lowest ground of its basin and rim (the dam
-## on the downhill side) and cuts into the slope above it, at most
-## LAKE_HEADWALL steps deep (steeper ground is no site). An island: from LAKE_ISLAND_RADIUS (m) on, its chance, how far
+## kept LAKE_BANK steps above the lake's level round the basin (m). A closed
+## lake stands LAKE_RIM_FILL steps above the lowest ground of its basin and
+## rim (the dam on the downhill side), one with an outflow OUTFLOW_FILL steps
+## above the lowest ground out to its notch's end (its water leaves over
+## level ground); both cut into the slope above, at most LAKE_HEADWALL steps
+## deep (steeper ground is no site). An island: from LAKE_ISLAND_RADIUS (m) on, its chance, how far
 ## from the middle it lies and its radius (shares of the lake's), its height
 ## over the water (steps).
 const LAKE_RADIUS := Vector2(6.0,16.0)
 const LAKE_DEPTH := Vector2(1.5,4.0)
 const LAKE_SHAPE := Vector2(0.5,1.2)
 const LAKE_BAND := 2
-const LAKE_MIN_METRES := 8.0
-const LAKE_RIM := 2.5
+const LAKE_MIN_METRES := 6.0
+const LAKE_RIM := 4.5
 const LAKE_RIM_FILL := 6
-const LAKE_HEADWALL := 32
+const OUTFLOW_FILL := 1
+const LAKE_BANK := 1
+const LAKE_HEADWALL := 48
 const LAKE_ISLAND_RADIUS := 9.0
 const LAKE_ISLAND_CHANCE := 0.35
 const LAKE_ISLAND_OFFSET := Vector2(0.0,0.45)
@@ -135,7 +146,7 @@ const NOTCH_REACH := 4.0
 enum {V_AXIS = 16, V_STRETCH = 17, V_SWING = 18, V_PHASE = 21, V_RADIUS = 24, V_DEPTH = 25, V_VARIANT = 26, V_FLOOR = 27, V_CURVE = 28,
 	V_BENCHES = 29, V_RIM = 30, V_RIM_WIDTH = 31, V_RIM_SWING = 32, V_RIM_LOBES = 33, V_RIM_PHASE = 34, V_MOUND = 35, V_MOUND_RADIUS = 36,
 	V_MOUND_HEIGHT = 37, V_MOUND_ANGLE = 38, V_MOUND_OFFSET = 39, V_LAKE = 40, V_LAKE_STEPS = 41, V_GULLY_HALF = 42, V_GULLY_BEND = 43,
-	V_GULLY_WAVE = 44, V_GULLY_PHASE = 45, V_LIP = 46, V_LIP_WIDTH = 47, V_SPIRAL_START = 48, V_SPIRAL_TURN = 49, V_SHAPE = 50,
+	V_GULLY_WAVE = 44, V_GULLY_PHASE = 45, V_LIP = 46, V_LIP_WIDTH = 47, V_SPIRAL_TURN = 49, V_SHAPE = 50,
 	V_OUTFLOW = 51, V_ISLAND_STEPS = 52}
 ## A gully's values: its direction, the level it starts at (steps), where it
 ## starts and ends along its direction (m from the centre), its half width,
@@ -150,9 +161,6 @@ enum {M_X, M_Y, M_RADIUS, M_HEIGHT}
 
 static func _unit(region: Vector2i, index: int, salt: int) -> float:
 	return TerrainSites.unit(region,index,salt)
-
-static func _range(span: Vector2, share: float) -> float:
-	return lerpf(span.x,span.y,share)
 
 ## Gives a round form its outline: {radius (m), axis, stretch, lobes (a
 ## swing and a phase per harmonic), extent (m, the outline's farthest
@@ -205,9 +213,9 @@ static func _mound_at(mound: PackedFloat32Array, point: Vector2) -> int:
 static func crater(field: TerracedWorldGenerator.Field, region: Vector2i, result: Dictionary, salt: int) -> Dictionary:
 	var climate := str(result.climate)
 	var size := _unit(region,V_RADIUS,salt)
-	_outline(result,region,salt,_range(CRATER_RADIUS,size*size),1.0)
+	_outline(result,region,salt,TerrainDepths.ranged(CRATER_RADIUS,size*size),1.0)
 	var depth_range: Vector2 = CRATER_DEPTH.get(climate,CRATER_DEPTH.forest)
-	var depth := mini(roundi(_range(depth_range,_unit(region,V_DEPTH,salt))*_range(CRATER_DEEPER,size)/STEP),TerrainDepths.MAX_DEPTH_STEPS)
+	var depth := mini(roundi(TerrainDepths.ranged(depth_range,_unit(region,V_DEPTH,salt))*TerrainDepths.ranged(CRATER_DEEPER,size)/STEP),TerrainDepths.MAX_DEPTH_STEPS)
 	var floor := int(result.base)-depth
 	var roll := _unit(region,V_VARIANT,salt)
 	var variant := ""
@@ -218,17 +226,17 @@ static func crater(field: TerracedWorldGenerator.Field, region: Vector2i, result
 	var spec: Dictionary = CRATER_VARIANTS[variant]
 	result.variant = variant
 	result.floor = floor
-	result.floor_share = _range(spec.floor,_unit(region,V_FLOOR,salt))
-	result.curve = _range(spec.curve,_unit(region,V_CURVE,salt))
+	result.floor_share = TerrainDepths.ranged(spec.floor,_unit(region,V_FLOOR,salt))
+	result.curve = TerrainDepths.ranged(spec.curve,_unit(region,V_CURVE,salt))
 	result.benches = BENCHES.x+int(_unit(region,V_BENCHES,salt)*(BENCHES.y-BENCHES.x+1)) if variant=="terraced" else 0
-	result.rim = roundi(_range(CRATER_RIM,_unit(region,V_RIM,salt))/STEP)
-	result.rim_width = _range(CRATER_RIM_WIDTH,_unit(region,V_RIM_WIDTH,salt))
-	result.rim_swing = Vector3(CRATER_RIM_SWING*_unit(region,V_RIM_SWING,salt),1.0+floorf(_unit(region,V_RIM_LOBES,salt)*3.0),_unit(region,V_RIM_PHASE,salt)*TAU)
+	result.rim = roundi(TerrainDepths.ranged(CRATER_RIM,_unit(region,V_RIM,salt))/STEP)
+	result.rim_width = TerrainDepths.ranged(CRATER_RIM_WIDTH,_unit(region,V_RIM_WIDTH,salt))
+	result.rim_swing = Vector3(CRATER_RIM_SWING*_unit(region,V_RIM_SWING,salt),1.0+floorf(_unit(region,V_RIM_LOBES,salt)*float(CRATER_RIM_LOBES)),_unit(region,V_RIM_PHASE,salt)*TAU)
 	result.mound = PackedFloat32Array()
 	var centre: Vector2 = result.centre
 	if float(result.radius)>=CRATER_MOUND_RADIUS and _unit(region,V_MOUND,salt)<CRATER_MOUND_CHANCE:
-		var wide := float(result.inner)*_range(CRATER_MOUND,_unit(region,V_MOUND_RADIUS,salt))
-		result.mound = PackedFloat32Array([centre.x,centre.y,wide,minf(float(depth)*_range(CRATER_MOUND_HEIGHT,_unit(region,V_MOUND_HEIGHT,salt)),wide*MOUND_GRADE)])
+		var wide := float(result.inner)*TerrainDepths.ranged(CRATER_MOUND,_unit(region,V_MOUND_RADIUS,salt))
+		result.mound = PackedFloat32Array([centre.x,centre.y,wide,minf(float(depth)*TerrainDepths.ranged(CRATER_MOUND_HEIGHT,_unit(region,V_MOUND_HEIGHT,salt)),wide*MOUND_GRADE)])
 	result.lake = TerrainDepths.NO_TABLE
 	if floor>TerracedWorldGenerator.WATER_LEVEL and _unit(region,V_LAKE,salt)<float(CRATER_LAKE_CHANCE.get(climate,0.0)):
 		result.lake = floor+CRATER_LAKE_STEPS.x+int(_unit(region,V_LAKE_STEPS,salt)*(CRATER_LAKE_STEPS.y-CRATER_LAKE_STEPS.x+1))
@@ -263,10 +271,12 @@ static func _gully(field: TerracedWorldGenerator.Field, region: Vector2i, form: 
 		var s := radius*(1.0+float(form.rim_width))
 		while s<=end:
 			var at := centre+way*s
-			if field.base_level(floori(at.x/metres),floori(at.y/metres))<=start+floori((s-from)*GULLY_RISE):
-				return PackedFloat32Array([way.x,way.y,float(start),from,s+metres,_range(GULLY_HALF,_unit(region,V_GULLY_HALF,salt)),
-					_range(GULLY_BEND,_unit(region,V_GULLY_BEND,salt)),TAU/_range(GULLY_WAVE,_unit(region,V_GULLY_WAVE,salt)),_unit(region,V_GULLY_PHASE,salt)*TAU])
-			s += metres*0.5
+			var above := start+floori((s-from)*GULLY_RISE)-field.base_level(floori(at.x/metres),floori(at.y/metres))
+			if above>GULLY_DROP: break
+			if above>=0:
+				return PackedFloat32Array([way.x,way.y,float(start),from,s+metres,TerrainDepths.ranged(GULLY_HALF,_unit(region,V_GULLY_HALF,salt)),
+					TerrainDepths.ranged(GULLY_BEND,_unit(region,V_GULLY_BEND,salt)),TAU/TerrainDepths.ranged(GULLY_WAVE,_unit(region,V_GULLY_WAVE,salt)),_unit(region,V_GULLY_PHASE,salt)*TAU])
+			s += metres*GULLY_PROBE
 	return PackedFloat32Array()
 
 ## The level a crater's gully carves a point to (NO_CARVE outside it).
@@ -310,30 +320,41 @@ static func crater_at(form: Dictionary, point: Vector2) -> Vector3i:
 
 ## A sinkhole (SINKHOLE_*, SPIRAL_*), on dry ground: {the outline, variant,
 ## bottom (steps), lip (steps), lip_width (m), mound (a shaft's rubble),
-## spiral (P_*, or empty)}.
+## spiral (P_*, or empty), top (steps, where a spiral's ledge starts)}.
 static func sinkhole(field: TerracedWorldGenerator.Field, region: Vector2i, result: Dictionary, salt: int) -> Dictionary:
 	var size := _unit(region,V_RADIUS,salt)
 	var spiral := _unit(region,V_VARIANT,salt)<SPIRAL_CHANCE
-	_outline(result,region,salt,_range(SPIRAL_RADIUS,size) if spiral else _range(SINKHOLE_RADIUS,size*size),SPIRAL_CALM if spiral else 1.0)
-	var depth := roundi(_range(SINKHOLE_DEPTH,_unit(region,V_DEPTH,salt))/STEP)
-	var lip := roundi(_range(LIP_DEPTH,_unit(region,V_LIP,salt))/STEP)
+	_outline(result,region,salt,TerrainDepths.ranged(SPIRAL_RADIUS,size) if spiral else TerrainDepths.ranged(SINKHOLE_RADIUS,size*size),SPIRAL_CALM if spiral else 1.0)
+	var depth := roundi(TerrainDepths.ranged(SINKHOLE_DEPTH,_unit(region,V_DEPTH,salt))/STEP)
+	var lip := roundi(TerrainDepths.ranged(LIP_DEPTH,_unit(region,V_LIP,salt))/STEP)
 	var centre: Vector2 = result.centre
 	result.variant = "spiral" if spiral else "shaft"
 	result.lip = lip
-	result.lip_width = _range(LIP_WIDTH,_unit(region,V_LIP_WIDTH,salt))
+	result.lip_width = TerrainDepths.ranged(LIP_WIDTH,_unit(region,V_LIP_WIDTH,salt))
 	result.spiral = PackedFloat32Array()
 	result.mound = PackedFloat32Array()
 	if spiral:
 		var inner: float = result.inner
 		var ledge := LEDGE_METRES/inner
-		result.spiral = PackedFloat32Array([_unit(region,V_SPIRAL_START,salt)*TAU,1.0 if _unit(region,V_SPIRAL_TURN,salt)<0.5 else -1.0,ledge,inner])
+		var top := int(result.base)-lip
+		var start := 0.0
+		for i in range(SPIRAL_DIRECTIONS):
+			var way := Vector2.from_angle(TAU*float(i)/float(SPIRAL_DIRECTIONS))
+			var probe := centre+way*(1.0/polar(result,centre+way).x+field.metres)
+			var ground := field.base_level(floori(probe.x/field.metres),floori(probe.y/field.metres))
+			# Never deeper than the forms may cut.
+			if ground<top and ground>=int(result.base)-TerrainDepths.MAX_DEPTH_STEPS:
+				top = ground
+				start = polar(result,probe).y
+		result.top = top
+		result.spiral = PackedFloat32Array([start,1.0 if _unit(region,V_SPIRAL_TURN,salt)<0.5 else -1.0,ledge,inner])
 		# No deeper than its ledge leads.
-		depth = mini(depth,lip+floori(_spiral_fall(result.spiral,(1.0-SPIRAL_CORE)/ledge-1.0)))
+		depth = mini(depth,int(result.base)-top+floori(_spiral_fall(result.spiral,(1.0-SPIRAL_CORE)/ledge-1.0)))
 	elif _unit(region,V_MOUND,salt)<RUBBLE_CHANCE:
 		var radius: float = result.inner
-		var middle := centre+Vector2.from_angle(_unit(region,V_MOUND_ANGLE,salt)*TAU)*radius*_range(RUBBLE_OFFSET,_unit(region,V_MOUND_OFFSET,salt))
-		result.mound = PackedFloat32Array([middle.x,middle.y,radius*_range(RUBBLE_RADIUS,_unit(region,V_MOUND_RADIUS,salt)),
-			float(depth)*_range(RUBBLE_HEIGHT,_unit(region,V_MOUND_HEIGHT,salt))])
+		var middle := centre+Vector2.from_angle(_unit(region,V_MOUND_ANGLE,salt)*TAU)*radius*TerrainDepths.ranged(RUBBLE_OFFSET,_unit(region,V_MOUND_OFFSET,salt))
+		result.mound = PackedFloat32Array([middle.x,middle.y,radius*TerrainDepths.ranged(RUBBLE_RADIUS,_unit(region,V_MOUND_RADIUS,salt)),
+			float(depth)*TerrainDepths.ranged(RUBBLE_HEIGHT,_unit(region,V_MOUND_HEIGHT,salt))])
 	result.bottom = int(result.base)-depth
 	var reach := float(result.extent)+float(result.lip_width)+field.metres
 	return TerrainDepths.reaching(result,reach) if TerrainSites.dry_round(field,centre,reach) else {"kind":TerrainSites.NONE}
@@ -347,7 +368,6 @@ static func _spiral_fall(spiral: PackedFloat32Array, turns: float) -> float:
 ## A sinkhole at a point (TerrainDepths.shape_at).
 static func sinkhole_at(form: Dictionary, point: Vector2) -> Vector3i:
 	var at := polar(form,point)
-	var top := int(form.base)-int(form.lip)
 	if at.x<=1.0:
 		var level := int(form.bottom)
 		var spiral: PackedFloat32Array = form.spiral
@@ -356,6 +376,7 @@ static func sinkhole_at(form: Dictionary, point: Vector2) -> Vector3i:
 			# The ledge of a turn lies a ledge's width inside the turn before.
 			var phase := fposmod((at.y-spiral[P_START])*spiral[P_TURN]/TAU,1.0)
 			var band := floorf((1.0-at.x)/spiral[P_LEDGE]-phase)
+			var top := int(form.top)
 			level = top if band<0.0 else maxi(top-floori(_spiral_fall(spiral,band+phase)),level)
 		return Vector3i(level,TerrainDepths.NO_RAISE,TerrainDepths.NO_TABLE)
 	var lip := _beyond(form,point,at.x)
@@ -367,35 +388,37 @@ static func sinkhole_at(form: Dictionary, point: Vector2) -> Vector3i:
 ## {the outline, level, depth (steps), shape, island, outflow (Vector2
 ## direction or ZERO), source}.
 static func lake(field: TerracedWorldGenerator.Field, region: Vector2i, result: Dictionary, salt: int) -> Dictionary:
-	_outline(result,region,salt,_range(LAKE_RADIUS,_unit(region,V_RADIUS,salt)),1.0)
+	_outline(result,region,salt,TerrainDepths.ranged(LAKE_RADIUS,_unit(region,V_RADIUS,salt)),1.0)
 	var centre: Vector2 = result.centre
 	var extent: float = result.extent
 	var reach := extent+LAKE_RIM
 	var metres := field.metres
+	var flowing := _unit(region,V_OUTFLOW,salt)<OUTFLOW_CHANCE
+	var around := reach+(NOTCH_REACH+metres if flowing else 0.0)
 	var lowest := TerrainDepths.NO_CARVE
 	var highest := TerrainDepths.NO_RAISE
-	for y in range(floori((centre.y-reach)/metres),floori((centre.y+reach)/metres)+1):
-		for x in range(floori((centre.x-reach)/metres),floori((centre.x+reach)/metres)+1):
+	for y in range(floori((centre.y-around)/metres),floori((centre.y+around)/metres)+1):
+		for x in range(floori((centre.x-around)/metres),floori((centre.x+around)/metres)+1):
 			var distance := ((Vector2(x,y)+Vector2(0.5,0.5))*metres).distance_to(centre)
-			if distance>reach: continue
+			if distance>around: continue
 			if field.lake_ground(x,y): return {"kind":TerrainSites.NONE}
 			var ground := field.base_level(x,y)
 			lowest = mini(lowest,ground)
 			if distance<=extent: highest = maxi(highest,ground)
-	var level := lowest+LAKE_RIM_FILL
+	var level := lowest+(OUTFLOW_FILL if flowing else LAKE_RIM_FILL)
 	if float(level)*STEP<LAKE_MIN_METRES or highest-level>LAKE_HEADWALL: return {"kind":TerrainSites.NONE}
 	result.level = level
-	result.depth = roundi(_range(LAKE_DEPTH,_unit(region,V_DEPTH,salt))/STEP)
-	result.shape = _range(LAKE_SHAPE,_unit(region,V_SHAPE,salt))
+	result.depth = roundi(TerrainDepths.ranged(LAKE_DEPTH,_unit(region,V_DEPTH,salt))/STEP)
+	result.shape = TerrainDepths.ranged(LAKE_SHAPE,_unit(region,V_SHAPE,salt))
 	result.variant = "closed"
 	result.island = PackedFloat32Array()
 	var inner: float = result.inner
 	if float(result.radius)>=LAKE_ISLAND_RADIUS and _unit(region,V_MOUND,salt)<LAKE_ISLAND_CHANCE:
-		var middle := centre+Vector2.from_angle(_unit(region,V_MOUND_ANGLE,salt)*TAU)*inner*_range(LAKE_ISLAND_OFFSET,_unit(region,V_MOUND_OFFSET,salt))
-		result.island = PackedFloat32Array([middle.x,middle.y,inner*_range(LAKE_ISLAND,_unit(region,V_MOUND_RADIUS,salt)),
+		var middle := centre+Vector2.from_angle(_unit(region,V_MOUND_ANGLE,salt)*TAU)*inner*TerrainDepths.ranged(LAKE_ISLAND_OFFSET,_unit(region,V_MOUND_OFFSET,salt))
+		result.island = PackedFloat32Array([middle.x,middle.y,inner*TerrainDepths.ranged(LAKE_ISLAND,_unit(region,V_MOUND_RADIUS,salt)),
 			float(LAKE_ISLAND_STEPS.x+int(_unit(region,V_ISLAND_STEPS,salt)*(LAKE_ISLAND_STEPS.y-LAKE_ISLAND_STEPS.x+1)))])
 	result.outflow = Vector2.ZERO
-	if _unit(region,V_OUTFLOW,salt)<OUTFLOW_CHANCE:
+	if flowing:
 		# Out toward the lowest ground beyond the rim.
 		var best := TerrainDepths.NO_CARVE
 		for i in range(OUTFLOW_DIRECTIONS):
@@ -405,7 +428,12 @@ static func lake(field: TerracedWorldGenerator.Field, region: Vector2i, result: 
 			if ground<best:
 				best = ground
 				result.outflow = way
-		if best>=level: result.outflow = Vector2.ZERO
+		if best>=level:
+			# No lower ground to flow to: a closed lake at its own level.
+			result.outflow = Vector2.ZERO
+			level = lowest+LAKE_RIM_FILL
+			if highest-level>LAKE_HEADWALL: return {"kind":TerrainSites.NONE}
+			result.level = level
 		else:
 			var way: Vector2 = result.outflow
 			var spring := centre+way*(1.0/polar(result,centre+way).x+metres*0.5)
@@ -424,7 +452,7 @@ static func lake_at(form: Dictionary, point: Vector2) -> Vector3i:
 		var island := _mound_at(form.island,point)
 		if island>0: result = Vector3i(TerrainDepths.NO_CARVE,level+island,level)
 		else: result = Vector3i(level-1-floori(pow(1.0-r,float(form.shape))*float(form.depth)/LAKE_BAND)*LAKE_BAND,TerrainDepths.NO_RAISE,level)
-	elif _beyond(form,point,r)<=LAKE_RIM: result = Vector3i(TerrainDepths.NO_CARVE,level,level)
+	elif _beyond(form,point,r)<=LAKE_RIM: result = Vector3i(TerrainDepths.NO_CARVE,level+LAKE_BANK,level)
 	var outflow: Vector2 = form.outflow
 	if outflow!=Vector2.ZERO and r>1.0:
 		# The notch: the rim cut down to the water's level along the outflow.

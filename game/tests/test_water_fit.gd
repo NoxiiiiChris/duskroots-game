@@ -25,10 +25,13 @@ extends SceneTree
 ## courses and pools after a pit dug into a bed, a trench that diverts a
 ## stream, a filled bed, a side channel with a pit, a level dead-end
 ## channel, a pit joined to a bed, a trench from a lake and a pit in a lava
-## stream.
-## Usage: Godot --headless --path game --script res://tests/test_water_fit.gd -- [--seeds=1,2] [--chunks=N] [--list] [--edits]
-## --list prints every fault's place (for captures); --edits runs the edit
-## scenes only.
+## stream. And on the depth forms that hold water (FORM_SEED, the nearest
+## of each within FORM_REGIONS regions of the spawn): a crater lake, a
+## closed mountain lake, a mountain lake with an outflow, and the groundwater
+## in a shaft and in a spiral sinkhole.
+## Usage: Godot --headless --path game --script res://tests/test_water_fit.gd -- [--seeds=1,2] [--chunks=N] [--list] [--edits] [--forms]
+## --list prints every fault's place (for captures); --edits and --forms
+## skip the seeds' audit.
 
 const SEEDS := ["1","2","3"]
 ## The edit scenes' seed and their shapes: the stream cells edited (indices
@@ -38,6 +41,10 @@ const EDIT_SEED := "1"
 const PIT_AT := 4
 const TRENCH := Vector2i(6,10)
 const GATE := Vector2i(8,4)
+## The depth form scenes' seed and how far (regions) round the spawn's they
+## are searched.
+const FORM_SEED := "1"
+const FORM_REGIONS := 10
 ## Chunks audited per seed: a square of this radius (chunks) round the spawn
 ## (the suite's size; --chunks=8 is the wide run of a water change).
 const CHUNKS := 4
@@ -134,7 +141,7 @@ func run() -> void:
 		if argument.begins_with("--seeds="): seeds = argument.trim_prefix("--seeds=").split(",")
 		elif argument.begins_with("--chunks="): radius = int(argument.trim_prefix("--chunks="))
 		elif argument=="--list": list = true
-		elif argument=="--edits": seeds = []
+		elif argument=="--edits" or argument=="--forms": seeds = []
 	for seed_text: String in seeds:
 		var generator := TerracedWorldGenerator.create(WorldSeed.create(seed_text),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
 		var home := ChunkRuntimeCoordinator.coord_for_position(TerracedWorldGenerator.SPAWN)
@@ -150,6 +157,7 @@ func run() -> void:
 		check(total==0,"Seed %s: every liquid edge ends at a bank, a fall or more liquid, every fall hangs between its liquid and its landing (%d faults on %d outer edges and %d falls: %s)" % [seed_text,total,judged.x,judged.y,_summary(faults)])
 		_print(faults,"seed "+seed_text,list)
 	_edited(list)
+	_forms(list)
 	print("WATER FIT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -205,6 +213,44 @@ func _edited(list: bool) -> void:
 		for kind: String in faults: total += (faults[kind] as Array).size()
 		check(judged.x>=MIN_EDGES,"Edits, %s: liquid to measure (%d outer edges)" % [name,judged.x])
 		check(total==0,"Edits, %s: every liquid edge and fall fits (%d faults on %d outer edges and %d falls: %s)" % [name,total,judged.x,judged.y,_summary(faults)])
+		_print(faults,name,list)
+
+## The depth forms that hold water: which scene a form is, or "".
+static func _wet_form(form: Dictionary) -> String:
+	match int(form.kind):
+		TerrainDepths.CRATER: return "crater lake" if int(form.lake)!=TerrainDepths.NO_TABLE else ""
+		TerrainDepths.LAKE: return "mountain lake, "+str(form.variant)
+		TerrainDepths.SINKHOLE: return "groundwater in a %s sinkhole" % form.variant if int(form.bottom)<TerracedWorldGenerator.WATER_LEVEL else ""
+	return ""
+
+## The depth form scenes: the nearest form of each scene, every chunk its
+## reach touches audited.
+func _forms(list: bool) -> void:
+	var generator := TerracedWorldGenerator.create(WorldSeed.create(FORM_SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var depths := generator.depth_sites()
+	var metres := float(CHUNK_CELLS)*TerrainContourMesher.CELL
+	var home := depths.region_of(floori(TerracedWorldGenerator.SPAWN.x/generator.cell_metres()),floori(TerracedWorldGenerator.SPAWN.z/generator.cell_metres()))
+	var scenes := {"crater lake":null,"mountain lake, closed":null,"mountain lake, outflow":null,"groundwater in a shaft sinkhole":null,"groundwater in a spiral sinkhole":null}
+	for ry in range(home.y-FORM_REGIONS,home.y+FORM_REGIONS+1):
+		for rx in range(home.x-FORM_REGIONS,home.x+FORM_REGIONS+1):
+			var form := depths.site(generator,Vector2i(rx,ry))
+			var name := _wet_form(form)
+			if not scenes.has(name): continue
+			if scenes[name]==null or TerracedWorldGenerator.from_spawn(form.centre)<TerracedWorldGenerator.from_spawn(scenes[name].centre): scenes[name] = form
+	for name: String in scenes:
+		check(scenes[name]!=null,"Forms, %s: one within %d regions of the spawn of seed %s" % [name,FORM_REGIONS,FORM_SEED])
+		if scenes[name]==null: continue
+		var form: Dictionary = scenes[name]
+		var centre: Vector2 = form.centre
+		var reach: float = form.reach
+		var faults := {}
+		var judged := Vector2i.ZERO
+		for cy in range(floori((centre.y-reach)/metres),floori((centre.y+reach)/metres)+1):
+			for cx in range(floori((centre.x-reach)/metres),floori((centre.x+reach)/metres)+1): judged += _audit(generator,ChunkCoord.create(cx,cy),faults)
+		var total := 0
+		for kind: String in faults: total += (faults[kind] as Array).size()
+		check(judged.x>=MIN_EDGES,"Forms, %s: liquid to measure (%d outer edges)" % [name,judged.x])
+		check(total==0,"Forms, %s at %s: every liquid edge and fall fits (%d faults on %d outer edges and %d falls: %s)" % [name,centre,total,judged.x,judged.y,_summary(faults)])
 		_print(faults,name,list)
 
 ## The faults as "kind count, ...".
