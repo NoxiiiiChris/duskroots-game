@@ -36,3 +36,9 @@ The unreferenced root `idle_south_spritesheet.png` (row AST-08 of the
 [Sprite-Fusion inventory](rebaseline/sprite-fusion-migration-inventory-2026-09-20.md):
 DELETE) was deleted on 2026-09-30; a dated copy is in
 `~/Desktop/Duskroot_Archive/2026-09-30_idle_south_spritesheet.png`.
+
+Archived on 2026-10-06 with the setup cleanup: the Codex-era
+[technical design paper](Duskroots_Technical_Design_Paper.md) and
+[master prompt](Farming_Game_Master_Prompt.md), formerly in the repository
+root. The former `AGENTS.md`, the AI development contract and the Codex
+launcher are in `.claude/archive/codex-legacy/`.

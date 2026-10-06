@@ -1,7 +1,7 @@
 # Duskroots documentation
 
-Start with [AGENTS.md](../AGENTS.md) (project facts and binding decisions) and
-[CLAUDE.md](../CLAUDE.md) (working rules), then the roadmap. Load only the
+Start with [CLAUDE.md](../CLAUDE.md) (project facts, binding rules and working
+rules) and [STATE.md](../STATE.md), then the roadmap. Load only the
 documents the current work needs.
 
 ## Plan
@@ -43,14 +43,13 @@ documents the current work needs.
 ## Codex era
 
 Kept in place, not maintained since 2026-09-23. They never override
-AGENTS.md, CLAUDE.md or the roadmap.
+CLAUDE.md or the roadmap.
 
-- [Technical design paper](../Duskroots_Technical_Design_Paper.md): product
-  vision.
-- [Master prompt](../Farming_Game_Master_Prompt.md): the original agent
-  brief.
-- [AI development contract](ai-development-contract.md): agent workflow and
-  the status vocabulary below.
+- Archived on 2026-10-06: the
+  [technical design paper](archive/Duskroots_Technical_Design_Paper.md), the
+  [master prompt](archive/Farming_Game_Master_Prompt.md) and the AI development
+  contract with the former `AGENTS.md`
+  (`.claude/archive/codex-legacy/`).
 - [Source-quality audit](audits/2026-09-12-code-quality.md) of 2026-09-12.
 - Also from that time: the [MCP setup](../MCPs/README.md), the
   [art layout](../game/art/README.md), the
