@@ -3,9 +3,9 @@ extends RefCounted
 ## The v6 relief of TerracedWorldGenerator (split out of its Field,
 ## 2026-09-30): the continuous height of a cell's sample point (continent,
 ## rolling hills flattened in swamp and desert climates, mountains inside a
-## low-frequency mountain mask, each massif with its own height) and the
-## natural ground it becomes (cliff bands, passes, rock stairs, micro
-## relief). Static functions on a Field (its noise objects and memo caches);
+## low-frequency mountain mask, each massif with its own height and form,
+## TerrainMountains) and the natural ground it becomes (cliff bands and the
+## mountains' tier ladder, passes, rock stairs, micro relief). Static functions on a Field (its noise objects and memo caches);
 ## pure data.
 
 ## v6 relief (metres; user 2026-09-29, §3.2). Continent and hills everywhere,
@@ -15,27 +15,23 @@ const BASE_METRES := 2.2
 const HILL_METRES := 3.2
 const HILL_FLATTEN := 0.8
 ## Mountains (user 2026-09-29: a massif about every 600-800 m, each with its
-## own height): peak height inside the mask, from x to y by the massif noise
-## (natural peaks of about 8-40 m); the mask blends in over a band of the mask
+## own height): the height of a massif's highest summits over the lowland,
+## from x to y by the massif noise; the mask blends in over a band of the mask
 ## noise, raised on high continent.
-const MOUNTAIN_METRES := Vector2(6.0,40.0)
+const MOUNTAIN_METRES := Vector2(12.0,34.0)
 const MASSIF_SPREAD := Vector2(-0.35,0.35)
-const MOUNTAIN_SHAPE := 1.1
 const MASK_LOW := -0.05
 const MASK_HIGH := 0.45
 const MASK_CONTINENT := 0.35
-## How fast the mountain mask turns ground into cliff zones (mask x gain).
-const MASK_CLIFF_GAIN := 2.0
-## Cliff bands: lowland cliffs 2.5 m (1.5-3 m with the micro relief), mountain
-## cliffs 6 m (4-8 m). Lowland cliff zones cover a smoothstep band of their
-## noise (rare).
+## Cliff bands: lowland cliffs 2.5 m (1.5-3 m with the micro relief); the
+## mountains' tiers are TerrainMountains.LADDER. Lowland cliff zones cover a
+## smoothstep band of their noise (rare).
 const LOWLAND_BAND := 2.5
-const MOUNTAIN_BAND := 6.0
 const CLIFF_ZONE_LOW := 0.2
 const CLIFF_ZONE_HIGH := 0.4
-## Bands follow the smooth relief (the mountain and hill noise's first
-## SMOOTH_OCTAVES), so walls run in calm lines and small dips never become
-## band-deep pits.
+## Bands follow the smooth relief (the hill noise's first SMOOTH_OCTAVES and
+## the mountains' profiles without their roughness), so walls run in calm
+## lines and small dips never become band-deep pits.
 const SMOOTH_OCTAVES := 2
 ## Passes (user 2026-09-29 "passes and steps"): where the pass noise is within
 ## x of zero they are whole, fading out by y. Inside, the mountains keep the
@@ -63,43 +59,45 @@ const DESERT_DRY := Vector2(-0.15,0.0)
 const SWAMP_WET := Vector2(0.2,0.35)
 
 ## Relief shape at the cell's north-west vertex (the cell's sample point):
-## Vector4(continuous height m, mountain mask 0..1, cliffiness 0..1,
-## natural ground m). The ground: inside cliff zones the height snaps down
-## to its band of the smooth relief (lowland and mountain bands blended by
-## the mask), so a band edge is one wall; micro relief keeps plateaus
-## alive; mountain passes snap to rock steps, and rock stairs climb to the
-## walls (_stairs).
+## Vector4(continuous height m, rock 0..1 (the mountain's share,
+## TerrainMountains), cliffiness 0..1, natural ground m). The ground: inside
+## cliff zones the height snaps down to its band of the smooth relief
+## (lowland bands and the mountains' uneven tier ladder blended by the rock),
+## so a band edge is one wall; on a mountain's gentle sides only a share of
+## each tier is wall and the rest slope; micro relief keeps plateaus alive;
+## mountain passes snap to rock steps, and rock stairs climb to the walls
+## (_stairs).
 static func shape(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector4:
 	var key := Vector2i(x,y)
 	var cached: Variant = field.shapes.get(key)
 	if cached!=null: return cached
 	var at := point(field,x,y)
 	var relief := _relief(field,x,y)
-	var mask := relief.w
+	var mountain: Vector4 = field.mountains[key]
+	var rock := mountain.y
 	var zone := smoothstep(CLIFF_ZONE_LOW,CLIFF_ZONE_HIGH,field.cliff_zone.get_noise_2d(at.x,at.y))
 	# Without mountains or a cliff zone a pass changes nothing.
-	var way := 0.0 if mask<=0.0 and zone<=0.0 else 1.0-smoothstep(PASS_WIDTH.x,PASS_WIDTH.y,absf(field.passes.get_noise_2d(at.x,at.y)))
-	var h := relief.x+field.detail.get_noise_2d(at.x,at.y)*_hills(relief)
-	if relief.z>0.0:
-		var rise := field.mountain.get_noise_2d(at.x,at.y)
-		if way>0.0: rise = lerpf(rise,field.mountain_low.get_noise_2d(at.x,at.y)*field.mountain_scale,way)
-		h += _peaks(rise,relief.z)
-	var cliffs := clampf(mask*MASK_CLIFF_GAIN+zone,0.0,1.0)*(1.0-way)*(1.0-relief.y)
+	var way := 0.0 if rock<=0.0 and zone<=0.0 else 1.0-smoothstep(PASS_WIDTH.x,PASS_WIDTH.y,absf(field.passes.get_noise_2d(at.x,at.y)))
+	var h := relief.x+field.detail.get_noise_2d(at.x,at.y)*_hills(relief)+mountain.x
+	# The mountain noise's high octaves roughen the rock, not the passes.
+	if rock>0.0 and way<1.0: h += (field.mountain.get_noise_2d(at.x,at.y)-field.mountain_low.get_noise_2d(at.x,at.y)*field.mountain_scale)*mountain.w*rock*(1.0-way)
+	var cliffs := clampf(rock*mountain.z+zone,0.0,1.0)*(1.0-way)*(1.0-relief.y)
 	var ground := h
 	if h>=TerracedWorldGenerator.WATER_METRES and cliffs>0.0:
 		var parts := _smooth_parts(field,x,y)
 		var smooth := parts.x
 		# Mountain tiers stand on the lowland's own bands, never below them;
 		# the next edge up is the lower of the next tier and the next
-		# lowland band.
+		# lowland band. The ladder shifts with its noise.
 		var lowland := floorf(parts.y/LOWLAND_BAND)*LOWLAND_BAND
-		var tier := floorf(smooth/MOUNTAIN_BAND)*MOUNTAIN_BAND
-		var band := lerpf(floorf(smooth/LOWLAND_BAND)*LOWLAND_BAND,maxf(tier,lowland),mask)
-		var next := tier+MOUNTAIN_BAND if tier>=lowland else minf(tier+MOUNTAIN_BAND,lowland+LOWLAND_BAND)
-		var edge := lerpf(floorf(smooth/LOWLAND_BAND+1.0)*LOWLAND_BAND,next,mask)
+		var shift := 0.0 if rock<=0.0 else field.ladder.get_noise_2d(at.x,at.y)*TerrainMountains.LADDER_SHIFT
+		var tiers := TerrainMountains.tier(smooth+shift)-Vector2(shift,shift)
+		var band := lerpf(floorf(smooth/LOWLAND_BAND)*LOWLAND_BAND,maxf(tiers.x,lowland),rock)
+		var next := tiers.y if tiers.x>=lowland else minf(tiers.y,lowland+LOWLAND_BAND)
+		var edge := lerpf(floorf(smooth/LOWLAND_BAND+1.0)*LOWLAND_BAND,next,rock)
 		ground = _stairs(field,x,y,smooth,edge,lerpf(h,band,cliffs)+field.micro.get_noise_2d(at.x,at.y)*MICRO_METRES*cliffs,cliffs)
-	if way*mask>0.0 and h>=TerracedWorldGenerator.WATER_METRES: ground = lerpf(ground,floorf(ground/STAIR_METRES)*STAIR_METRES,way*mask)
-	var result := Vector4(h,mask,cliffs,ground)
+	if way*rock>0.0 and h>=TerracedWorldGenerator.WATER_METRES: ground = lerpf(ground,floorf(ground/STAIR_METRES)*STAIR_METRES,way*rock)
+	var result := Vector4(h,rock,cliffs,ground)
 	field.shapes[key] = result
 	return result
 
@@ -107,29 +105,33 @@ static func shape(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector
 static func point(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector2:
 	return Vector2(x*field.metres+field.offset.x,y*field.metres+field.offset.y)
 
-## Vector4(base height m, flatness 0..1 (swamp and desert climates),
-## mountain height m, mountain mask 0..1) at the cell's sample point.
+## Vector4(base height m, flatness 0..1 (swamp and desert climates), 0,
+## mountain mask 0..1) at the cell's sample point; the mountain there
+## (TerrainMountains.rise, zero outside the mask) goes to the Field's
+## `mountains`. The mask's outline is warped, so it runs in bays and spurs.
 static func _relief(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector4:
 	var key := Vector2i(x,y)
 	var cached: Variant = field.reliefs.get(key)
 	if cached!=null: return cached
 	var at := point(field,x,y)
 	var land := field.continent.get_noise_2d(at.x,at.y)
-	var mask := smoothstep(MASK_LOW,MASK_HIGH,field.mountain_mask.get_noise_2d(at.x,at.y)+land*MASK_CONTINENT)
+	var outline := TerrainMountains.warped(field,at,TerrainMountains.MASK_WARP)
+	var mask := smoothstep(MASK_LOW,MASK_HIGH,field.mountain_mask.get_noise_2d(outline.x,outline.y)+land*MASK_CONTINENT)
 	var heat := field.temperature.get_noise_2d(at.x,at.y)
 	var wet := field.moisture.get_noise_2d(at.x,at.y)
 	var desert := smoothstep(DESERT_HEAT.x,DESERT_HEAT.y,heat)*(1.0-smoothstep(DESERT_DRY.x,DESERT_DRY.y,wet))
-	var flat := maxf(desert,smoothstep(SWAMP_WET.x,SWAMP_WET.y,wet))*(1.0-mask)
-	var tall := lerpf(MOUNTAIN_METRES.x,MOUNTAIN_METRES.y,smoothstep(MASSIF_SPREAD.x,MASSIF_SPREAD.y,field.massif.get_noise_2d(at.x,at.y)))*mask
-	var result := Vector4(land*CONTINENT_METRES+BASE_METRES,flat,tall,mask)
+	var swamp := smoothstep(SWAMP_WET.x,SWAMP_WET.y,wet)
+	var result := Vector4(land*CONTINENT_METRES+BASE_METRES,maxf(desert,swamp)*(1.0-mask),0.0,mask)
 	field.reliefs[key] = result
+	field.mountains[key] = TerrainMountains.rise(field,at,mask,heat,desert,swamp) if mask>0.0 else Vector4.ZERO
 	return result
 
 static func _hills(relief: Vector4) -> float:
 	return HILL_METRES*(1.0-HILL_FLATTEN*relief.y)
 
 ## Vector2(smooth relief m, its lowland part without the mountains) at the
-## cell's sample point: hills and mountains of their first octaves only.
+## cell's sample point: the hills of their first octaves and the mountain's
+## rise.
 static func _smooth_parts(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector2:
 	var key := Vector2i(x,y)
 	var cached: Variant = field.smooths.get(key)
@@ -137,13 +139,9 @@ static func _smooth_parts(field: TerracedWorldGenerator.Field, x: int, y: int) -
 	var relief := _relief(field,x,y)
 	var at := point(field,x,y)
 	var lowland := relief.x+field.detail_low.get_noise_2d(at.x,at.y)*field.detail_scale*_hills(relief)
-	var peaks := 0.0 if relief.z<=0.0 else _peaks(field.mountain_low.get_noise_2d(at.x,at.y)*field.mountain_scale,relief.z)
-	var result := Vector2(lowland+peaks,lowland)
+	var result := Vector2(lowland+(field.mountains[key] as Vector4).x,lowland)
 	field.smooths[key] = result
 	return result
-
-static func _peaks(rise: float, tall: float) -> float:
-	return pow(maxf(rise*0.5+0.5,0.0),MOUNTAIN_SHAPE)*tall
 
 ## The ground with the rock stairs (STAIR_WIDTH): below the next band edge
 ## uphill (the smooth relief's slope across the neighbour cells) the ground

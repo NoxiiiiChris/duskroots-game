@@ -272,9 +272,9 @@ func _outflow(lake: Dictionary) -> void:
 	var radius: float = lake.radius
 	var targets := []
 	var level := int(lake.level)
-	for column: Vector2i in _line_columns(centre+way*radius*0.8,centre+way*(radius+TerrainDepths.LAKE_RIM+OUTFLOW_PAST),TRENCH_HALF):
+	for column: Vector2i in _line_columns(centre+way*float(lake.inner)*0.8,centre+way*(radius+TerrainDepthRound.LAKE_RIM+OUTFLOW_PAST),TRENCH_HALF):
 		targets.append([column.x,column.y,level-OUTFLOW_STEPS])
-	await _stand(centre+way*(radius+TerrainDepths.LAKE_RIM))
+	await _stand(centre+way*(radius+TerrainDepthRound.LAKE_RIM))
 	await _shot("outflow_before")
 	var result := _edit(targets,"cut")
 	await _settle()
@@ -337,8 +337,9 @@ func _shore(generator: TerracedWorldGenerator) -> Variant:
 					return {"at":(Vector2(at)+Vector2(0.5,0.5)+Vector2(step)*0.5)*2.0,"inland":Vector2(step),"level":field.water_table(at.x,at.y)}
 	return null
 
-## The nearest closed mountain lake: {centre, radius, level, way (toward
-## the lowest ground outside)}, or null.
+## The nearest closed mountain lake: {centre, radius (its outline's farthest
+## point), inner (its nearest), level, way (toward the lowest ground
+## outside)}, or null.
 func _mountain_lake(generator: TerracedWorldGenerator) -> Variant:
 	var depths := generator.depth_sites()
 	var field := TerracedWorldGenerator.Field.new(generator)
@@ -353,14 +354,14 @@ func _mountain_lake(generator: TerracedWorldGenerator) -> Variant:
 			if best!=null and (frozen and not bool(best.frozen) or (frozen==bool(best.frozen) and (site.centre as Vector2).distance_to(spawn)>=(best.centre as Vector2).distance_to(spawn))): continue
 			var way := Vector2.ZERO
 			var lowest := 2147483647
-			for i in range(TerrainDepths.OUTFLOW_DIRECTIONS):
-				var dir := Vector2.from_angle(TAU*float(i)/float(TerrainDepths.OUTFLOW_DIRECTIONS))
-				var probe: Vector2 = (site.centre as Vector2)+dir*(float(site.radius)+TerrainDepths.LAKE_RIM+TerrainDepths.OUTFLOW_PROBE)
+			for i in range(TerrainDepthRound.OUTFLOW_DIRECTIONS):
+				var dir := Vector2.from_angle(TAU*float(i)/float(TerrainDepthRound.OUTFLOW_DIRECTIONS))
+				var probe: Vector2 = (site.centre as Vector2)+dir*(float(site.extent)+TerrainDepthRound.LAKE_RIM+TerrainDepthRound.OUTFLOW_PROBE)
 				var ground := field.level(floori(probe.x/2.0),floori(probe.y/2.0))
 				if ground<lowest:
 					lowest = ground
 					way = dir
-			best = {"centre":site.centre,"radius":float(site.radius),"level":int(site.level),"way":way,"frozen":frozen}
+			best = {"centre":site.centre,"radius":float(site.extent),"inner":float(site.inner),"level":int(site.level),"way":way,"frozen":frozen}
 	if best!=null: print("mountain lake at %s level %d" % [best.centre,best.level])
 	return best
 

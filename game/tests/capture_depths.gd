@@ -155,7 +155,7 @@ func _survey(seed_text: String, generator: TerracedWorldGenerator) -> Dictionary
 			else:
 				# Craters from inside their bowl; sinkholes and lakes from the rim
 				# (the shaft and the water have no floor to stand on).
-				var reach := float(site.radius)*(ROUND_STAND if int(site.kind)==TerrainDepths.CRATER else 1.0+TerrainDepths.WOBBLE)+(0.0 if int(site.kind)==TerrainDepths.CRATER else RIM_STAND)
+				var reach := float(site.radius)*ROUND_STAND if int(site.kind)==TerrainDepths.CRATER else float(site.extent)+RIM_STAND
 				best[name] = [_at(field,(site.centre as Vector2)+toward*reach),ZOOMS.round,distance]
 	var lake: Variant = _deep_lake(field,spawn)
 	if lake!=null: best["lake_bed"] = [lake,ZOOMS.lake_bed,Vector2(lake.x,lake.z).distance_to(spawn)]
@@ -183,9 +183,9 @@ static func _deepest(field: TerracedWorldGenerator.Field, site: Dictionary) -> A
 	var points: PackedVector2Array = site.points
 	var lengths: PackedFloat32Array = site.lengths
 	var floors: PackedInt32Array = site.floors
-	var best := [TerrainDepths.along(points,lengths,lengths[-1]*0.5),-1]
+	var best := [TerrainDepthGorge.along(points,lengths,lengths[-1]*0.5),-1]
 	for k in range(floors.size()):
-		var point := TerrainDepths.along(points,lengths,minf(float(k)*float(site.sample),lengths[-1]))
+		var point := TerrainDepthGorge.along(points,lengths,minf(float(k)*float(site.sample),lengths[-1]))
 		var depth := field.base_level(floori(point.x/field.metres),floori(point.y/field.metres))-floors[k]
 		if depth>int(best[1]): best = [point,depth]
 	return best
