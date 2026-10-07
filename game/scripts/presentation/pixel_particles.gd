@@ -8,7 +8,7 @@ extends Node3D
 ## no sorting, cheap in the Compatibility renderer.
 ## Use: emit(preset, position, colours[, amount scale, direction]). Presets
 ## live in PRESETS (chunks, dust, place, sparkle, footstep, stomp, splash, embers,
-## rime, ripple, wake, churn, crust); new
+## rime, ripple, wake, bow, displace, crust); new
 ## effects add a preset, not a new system.
 
 const MAX_PARTICLES := 1536
@@ -32,10 +32,14 @@ const PRESETS := {
 	"rime":{"count":3,"speed":[0.1,0.3],"up":[0.1,0.3],"gravity":0.6,"drag":2.0,"life":[0.5,0.8],"size":[1,1],"shade":0.2},
 	# Water rings round wading and swimming legs (user 2026-09-30): flat, outward, no lift.
 	"ripple":{"count":14,"speed":[0.75,0.85],"up":[0.0,0.0],"gravity":0.0,"drag":2.2,"life":[0.45,0.6],"size":[1,1],"shade":0.35},
-	# A body's trail through liquid (LiquidWake, user 2026-10-07): bow waves
-	# drifting out sideways, churned foam behind it, a dark crust in lava.
-	"wake":{"count":2,"speed":[0.35,0.45],"up":[0.0,0.0],"gravity":0.0,"drag":1.0,"life":[1.1,1.6],"size":[2,2],"shade":0.0,"spread":0.1,"jitter":0.03},
-	"churn":{"count":4,"speed":[0.05,0.18],"up":[0.0,0.0],"gravity":0.0,"drag":3.0,"life":[0.4,0.7],"size":[2,3],"shade":0.1,"jitter":0.08},
+	# A body moving through liquid (LiquidWake, user 2026-10-07): the two
+	# arms of its V-shaped wake (one particle each, its velocity exactly the
+	# given direction: speed 1, no spread, no jitter, so the arms are
+	# straight lines), the bow wave ahead of it, the water it displaces
+	# thrown aside, a dark crust in lava.
+	"wake":{"count":1,"speed":[1.0,1.0],"up":[0.0,0.0],"gravity":0.0,"drag":0.4,"life":[1.3,1.3],"size":[2,3],"shade":0.0,"spread":0.0,"jitter":0.0},
+	"bow":{"count":1,"speed":[1.0,1.0],"up":[0.0,0.0],"gravity":0.0,"drag":2.5,"life":[0.35,0.45],"size":[1,2],"shade":0.1,"spread":0.0,"jitter":0.0},
+	"displace":{"count":1,"speed":[0.9,1.1],"up":[0.5,0.9],"gravity":6.0,"drag":1.5,"life":[0.25,0.4],"size":[1,2],"shade":0.15,"spread":0.15,"jitter":0.02},
 	"crust":{"count":3,"speed":[0.0,0.03],"up":[0.0,0.0],"gravity":0.0,"drag":4.0,"life":[2.0,3.0],"size":[2,3],"shade":0.0,"jitter":0.08},
 }
 ## Random offset (m) round a burst's spawn point.
