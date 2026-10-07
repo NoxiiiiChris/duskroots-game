@@ -1702,13 +1702,13 @@
    ],
    "frame_semantics": [
     "strike_HL",
-    "stand_HL_FR",
+    "stand_HL-FR",
     "strike_FL",
-    "stand_HL_FL",
+    "stand_HL-FL",
     "strike_HR",
-    "stand_FL_HR",
+    "stand_FL-HR",
     "strike_FR",
-    "stand_HR_FR"
+    "stand_HR-FR"
    ],
    "frame_count_rationale": "8 poses at the world's 100 ms beat: 0.3 m/s in the game",
    "game": {
@@ -1754,10 +1754,10 @@
     100
    ],
    "frame_semantics": [
-    "stand_HL_FL_HR_FR",
-    "stand_FL_HR",
+    "stand_HL-FL-HR-FR",
+    "stand_FL-HR",
     "strike_FR",
-    "stand_HR_FR"
+    "stand_HR-FR"
    ],
    "frame_count_rationale": "out of the stance: the body gathers speed, the first paws step out and the clip ends on the loop's first pose",
    "game": {
@@ -1796,9 +1796,9 @@
    ],
    "frame_semantics": [
     "strike_HL",
-    "stand_HL_FR",
-    "stand_HL_FL",
-    "stand_HL_FL_HR"
+    "stand_HL-FR",
+    "stand_HL-FL",
+    "stand_HL-FL-HR"
    ],
    "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
    "game": {
@@ -1845,13 +1845,13 @@
    ],
    "frame_semantics": [
     "strike_HL",
-    "stand_HL_FR",
+    "stand_HL-FR",
     "strike_FL",
-    "stand_HL_FL",
+    "stand_HL-FL",
     "strike_HR",
-    "stand_FL_HR",
+    "stand_FL-HR",
     "strike_FR",
-    "stand_HR_FR"
+    "stand_HR-FR"
    ],
    "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
    "game": {
@@ -1906,13 +1906,13 @@
    ],
    "frame_semantics": [
     "strike_HL",
-    "stand_HL_FR",
+    "stand_HL-FR",
     "strike_FL",
-    "stand_HL_FL",
+    "stand_HL-FL",
     "strike_HR",
-    "stand_FL_HR",
+    "stand_FL-HR",
     "strike_FR",
-    "stand_HR_FR"
+    "stand_HR-FR"
    ],
    "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
    "game": {
@@ -1959,9 +1959,9 @@
    ],
    "frame_semantics": [
     "strike_HR",
-    "stand_FL_HR",
-    "stand_HR_FR",
-    "stand_HL_HR_FR"
+    "stand_FL-HR",
+    "stand_HR-FR",
+    "stand_HL-HR-FR"
    ],
    "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
    "game": {
@@ -2008,13 +2008,13 @@
    ],
    "frame_semantics": [
     "strike_HR",
-    "stand_FL_HR",
+    "stand_FL-HR",
     "strike_FR",
-    "stand_HR_FR",
+    "stand_HR-FR",
     "strike_HL",
-    "stand_HL_FR",
+    "stand_HL-FR",
     "strike_FL",
-    "stand_HL_FL"
+    "stand_HL-FL"
    ],
    "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
    "game": {
@@ -2069,13 +2069,13 @@
    ],
    "frame_semantics": [
     "strike_HR",
-    "stand_FL_HR",
+    "stand_FL-HR",
     "strike_FR",
-    "stand_HR_FR",
+    "stand_HR-FR",
     "strike_HL",
-    "stand_HL_FR",
+    "stand_HL-FR",
     "strike_FL",
-    "stand_HL_FL"
+    "stand_HL-FL"
    ],
    "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
    "game": {
@@ -2121,10 +2121,10 @@
     100
    ],
    "frame_semantics": [
-    "strike_HL_FR",
-    "stand_HL_FR",
-    "strike_FL_HR",
-    "stand_FL_HR"
+    "strike_HL-FR",
+    "stand_HL-FR",
+    "strike_FL-HR",
+    "stand_FL-HR"
    ],
    "frame_count_rationale": "4 poses at the world's 100 ms beat: 1.0 m/s in the game",
    "game": {
@@ -2158,8 +2158,8 @@
     100
    ],
    "frame_semantics": [
-    "stand_HL_FL_HR_FR",
-    "stand_FL_HR"
+    "stand_HL-FL-HR-FR",
+    "stand_FL-HR"
    ],
    "frame_count_rationale": "out of the stance: the body gathers speed, the first paws step out and the clip ends on the loop's first pose",
    "game": {
@@ -2189,8 +2189,8 @@
     100
    ],
    "frame_semantics": [
-    "strike_HL_FR",
-    "stand_HL_FR"
+    "strike_HL-FR",
+    "stand_HL-FR"
    ],
    "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
    "game": {
@@ -2224,10 +2224,10 @@
     100
    ],
    "frame_semantics": [
-    "strike_HL_FR",
-    "stand_HL_FR",
-    "strike_FL_HR",
-    "stand_FL_HR"
+    "strike_HL-FR",
+    "stand_HL-FR",
+    "strike_FL-HR",
+    "stand_FL-HR"
    ],
    "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
    "game": {
@@ -2265,10 +2265,10 @@
     100
    ],
    "frame_semantics": [
-    "strike_HL_FR",
-    "stand_HL_FR",
-    "strike_FL_HR",
-    "stand_FL_HR"
+    "strike_HL-FR",
+    "stand_HL-FR",
+    "strike_FL-HR",
+    "stand_FL-HR"
    ],
    "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
    "game": {
@@ -2302,8 +2302,8 @@
     100
    ],
    "frame_semantics": [
-    "strike_FL_HR",
-    "stand_FL_HR"
+    "strike_FL-HR",
+    "stand_FL-HR"
    ],
    "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
    "game": {
@@ -2337,10 +2337,10 @@
     100
    ],
    "frame_semantics": [
-    "strike_FL_HR",
-    "stand_FL_HR",
-    "strike_HL_FR",
-    "stand_HL_FR"
+    "strike_FL-HR",
+    "stand_FL-HR",
+    "strike_HL-FR",
+    "stand_HL-FR"
    ],
    "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
    "game": {
@@ -2378,10 +2378,10 @@
     100
    ],
    "frame_semantics": [
-    "strike_FL_HR",
-    "stand_FL_HR",
-    "strike_HL_FR",
-    "stand_HL_FR"
+    "strike_FL-HR",
+    "stand_FL-HR",
+    "strike_HL-FR",
+    "stand_HL-FR"
    ],
    "frame_count_rationale": "one cycle that turns an octant: the body turns over the paws that stand, each paw turns only in the air",
    "game": {
@@ -2466,7 +2466,7 @@
     100
    ],
    "frame_semantics": [
-    "stand_HL_FL_HR_FR",
+    "stand_HL-FL-HR-FR",
     "flight"
    ],
    "frame_count_rationale": "out of the stance: the body gathers speed, the first paws step out and the clip ends on the loop's first pose",
@@ -2519,7 +2519,7 @@
     "stand_FR",
     "strike_HL.2",
     "strike_HR.2",
-    "stand_HL_HR_FR"
+    "stand_HL-HR-FR"
    ],
    "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
    "game": {
@@ -2687,7 +2687,7 @@
     "stand_HR",
     "strike_FL.2",
     "strike_FR.2",
-    "stand_FL_HR_FR"
+    "stand_FL-HR-FR"
    ],
    "frame_count_rationale": "out of the gait after this strike: the body brakes, every paw not at rest takes a last step into the stance",
    "game": {
@@ -2834,7 +2834,7 @@
    ],
    "frame_semantics": [
     "strike_HL",
-    "stand_HL_FR"
+    "stand_HL-FR"
    ],
    "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
    "game": {
@@ -2865,7 +2865,7 @@
    ],
    "frame_semantics": [
     "strike_HR",
-    "stand_FL_HR"
+    "stand_FL-HR"
    ],
    "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
    "game": {
@@ -2899,10 +2899,10 @@
     100
    ],
    "frame_semantics": [
-    "strike_HL_FR",
+    "strike_HL-FR",
     "stand_FL",
     "stand_HR",
-    "stand_HL_FR"
+    "stand_HL-FR"
    ],
    "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
    "game": {
@@ -2940,10 +2940,10 @@
     100
    ],
    "frame_semantics": [
-    "strike_FL_HR",
+    "strike_FL-HR",
     "stand_HR",
     "stand_FR",
-    "stand_HL_FL"
+    "stand_HL-FL"
    ],
    "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
    "game": {
@@ -2977,7 +2977,7 @@
     100
    ],
    "frame_semantics": [
-    "strike_HL_FR",
+    "strike_HL-FR",
     "stand_HR"
    ],
    "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
@@ -3008,7 +3008,7 @@
     100
    ],
    "frame_semantics": [
-    "strike_FL_HR",
+    "strike_FL-HR",
     "stand_FR"
    ],
    "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
@@ -3169,7 +3169,7 @@
    "frame_semantics": [
     "strike_HL",
     "stand_FL",
-    "stand_HR_FR",
+    "stand_HR-FR",
     "stand_HL"
    ],
    "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
@@ -3210,7 +3210,7 @@
    "frame_semantics": [
     "strike_FL",
     "stand_HR",
-    "stand_HL_FR",
+    "stand_HL-FR",
     "stand_FL"
    ],
    "frame_count_rationale": "the pace, the footfall and the body's motion change; every paw that lands is set down where the new gait has it",
@@ -3249,10 +3249,10 @@
     100
    ],
    "frame_semantics": [
-    "stand_HL_FL_HR_FR",
-    "stand_FL_HR",
-    "strike_HL_FR",
-    "stand_HL_FR"
+    "stand_HL-FL-HR-FR",
+    "stand_FL-HR",
+    "strike_HL-FR",
+    "stand_HL-FR"
    ],
    "frame_count_rationale": "an octant on the spot in two steps: a hind paw and the opposite front paw step round together, then the other pair",
    "game": {
@@ -3290,10 +3290,10 @@
     100
    ],
    "frame_semantics": [
-    "stand_HL_FL_HR_FR",
-    "stand_HL_FR",
-    "strike_FL_HR",
-    "stand_FL_HR"
+    "stand_HL-FL-HR-FR",
+    "stand_HL-FR",
+    "strike_FL-HR",
+    "stand_FL-HR"
    ],
    "frame_count_rationale": "an octant on the spot in two steps: a hind paw and the opposite front paw step round together, then the other pair",
    "game": {

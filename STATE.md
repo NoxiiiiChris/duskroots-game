@@ -15,7 +15,7 @@ test, then the alpha release (Steam Playtest app, date open).
   knockback, death, respawn, swim); planned locomotion, runtime v4.
 - World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`,
   `BlowHold`.
-- Locomotion rework: foundation, Moosling (v4), Rifthollow, Fadenfuchs (v2).
+- Locomotion rework: foundation, Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch.
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
 - World props batch 1, plants for the bare biomes, volcanic set, basalt rock
@@ -25,12 +25,12 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8 depth, water and caves, branch `claude/friendly-fermat-84eb46`:
-  mountains, depth forms and natural streams and rivers are built (streams
-  committed 2026-10-07, `tools/check.py` green); next the river flow shader
-  with round brook beds, then visibility, cliff drops, caves, the mode wheel.
-- Locomotion rework: open are Kiesel-Molch, Glutkäfer, Eisschnepfe and Slime,
-  one session each; the Fadenfuchs awaits the play test in the game.
+- A4.8 depth, water and caves: mountains, depth forms and natural streams
+  and rivers are in `main` (2026-10-07, `tools/check.py` green); next the
+  river flow shader with round brook beds, then visibility, cliff drops,
+  caves, the mode wheel.
+- Locomotion rework: open are Glutkäfer, Eisschnepfe and Slime, one session
+  each; Fadenfuchs and Kiesel-Molch await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 
 ## Next
@@ -43,7 +43,7 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
-- Sounds in the backlog: plant rustle, ember crackle, Ancients' blows, fox.
+- Sounds in the backlog: plant rustle, ember crackle, Ancients' blows, fox, newt.
 - Ancients: Gaiathyr's fight (test values), the 127 MB export in git, the
   `ancient_actor.gd` split (590 lines) together with Nerevyth.
 - World contact, known limits: ponds slow a body but do not count as water; a

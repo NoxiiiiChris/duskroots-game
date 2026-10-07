@@ -92,6 +92,39 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
     return rig
 
 
+PLAN_EPS = 1.5e-3      # m the built rig may differ from rig_setup.plan (the plan is rounded to 0.1 mm)
+REACH_EPS = 1.5e-3     # m a leg's tip may stay away from its foot control in a planned pose
+
+
+def plan_faults(rig, setup: dict) -> list[str]:
+    """The rig points a creature's planned locomotion works with (character.json rig_setup.plan: per limb in
+    the order of `legs` its foot control, the root of its chain, the chain's stretched length, its pole and
+    the girdle bone it hangs on; the girdles' pivot, the COG's foot, the tail bones' lengths) against the rig
+    as built. Returns what differs: a plan measured on another rig would put the feet where no leg reaches."""
+    plan, bones = setup["plan"], rig.data.bones
+    faults = []
+
+    def differs(what: str, built, planned) -> None:
+        if (Vector(built) - Vector(planned)).length > PLAN_EPS:
+            faults.append(f"{what}: built {[round(v, 4) for v in built]}, plan {[round(v, 4) for v in planned]}")
+
+    for limb, leg in zip(plan["limbs"], setup["legs"], strict=True):
+        differs(f"{limb['name']} paw", bones[leg["ik"]].head_local, limb["paw"])
+        differs(f"{limb['name']} root", bones[leg["chain"][0]].head_local, limb["root"])
+        differs(f"{limb['name']} pole", bones[leg["pole"]].head_local, limb["pole"])
+        differs(f"{limb['name']} girdle", bones[limb["girdle"]].head_local, plan["pivot"])
+        if bones[leg["chain"][0]].parent.name != limb["girdle"]:
+            faults.append(f"{limb['name']}: hangs on {bones[leg['chain'][0]].parent.name}, plan {limb['girdle']}")
+        length = sum(bones[b].length for b in leg["chain"])
+        if abs(length - limb["length"]) > PLAN_EPS:
+            faults.append(f"{limb['name']} length: built {length:.4f}, plan {limb['length']:.4f}")
+    differs("cog", bones["COG"].head_local, plan["cog"])
+    tail = sorted(b.name for b in bones if b.name.startswith("TAIL."))
+    if len(tail) != len(plan["tail"]) or any(abs(bones[n].length - l) > PLAN_EPS for n, l in zip(tail, plan["tail"])):
+        faults.append(f"tail: built {[round(bones[n].length, 4) for n in tail]}, plan {plan['tail']}")
+    return faults
+
+
 def ik_misses(rig, legs: list[dict], frames: dict[str, list[int]], tolerance: float) -> list[str]:
     """Key poses in which a leg does not reach its paw: per action (name -> key frames) and leg, how far the
     chain's tip stays from its IK control (m, beyond `tolerance`). A planned gait puts the paws where the
