@@ -116,6 +116,22 @@ LEGACY_BRANDING = (
     ''.join(chr(code) for code in (72, 76)) + '_',
 )
 TEXT_SUFFIXES = {'.gd', '.godot', '.json', '.md', '.py', '.tscn', '.cfg', '.log', '.txt'}
+# A token is only a finding where it is not a legitimate name: the retired
+# two-letter prefix doubles as the hind-left leg in creature gait labels
+# (HL_FL, HL_FR_HR, ...), so it does not count before another leg label.
+LEGACY_ALLOWED_AFTER = {LEGACY_BRANDING[-1]: re.compile(r'(?:FL|FR|HL|HR)(?![A-Za-z])')}
+
+
+def _contains_legacy(text: str, token: str) -> bool:
+    allowed = LEGACY_ALLOWED_AFTER.get(token)
+    if allowed is None:
+        return token in text
+    start = text.find(token)
+    while start >= 0:
+        if not allowed.match(text, start + len(token)):
+            return True
+        start = text.find(token, start + 1)
+    return False
 
 
 def check_duskroot_naming() -> None:
@@ -146,7 +162,7 @@ def check_duskroot_naming() -> None:
         except (OSError, UnicodeDecodeError):
             continue
         for token in LEGACY_BRANDING + forbidden_active:
-            if token in text:
+            if _contains_legacy(text, token):
                 findings.append(f'{path.relative_to(root)} contains {token!r}')
     if findings:
         raise SystemExit('DUSKROOT NAMING AUDIT FAILED:\n' + '\n'.join(findings))

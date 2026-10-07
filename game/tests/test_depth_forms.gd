@@ -83,7 +83,8 @@ func run() -> void:
 		var spacing := TerrainDepths.REGION_CELLS*_generator(SEEDS[0]).cell_metres()/sqrt(maxf(float(tally.y)/float(tally.x),0.001))
 		check(spacing<=CLIMATE_SPACING,"Climate %s: a form at most every %.0f m (%d forms in %d regions: every %.0f m)" % [climate,CLIMATE_SPACING,tally.y,tally.x,spacing])
 	for name: String in NAMES: check(names.has(name),"The seeds show the form %s" % name)
-	print("DEPTH FORM TESTS: %d checks, %d failures; forms %s; regions and forms per climate %s" % [checks,failures,names,climates])
+	print("DEPTH FORMS: forms %s; regions and forms per climate %s" % [names,climates])
+	print("DEPTH FORM TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
 func _generator(seed_text: String) -> TerracedWorldGenerator:

@@ -10,10 +10,14 @@ extends RefCounted
 ## Most cached values (columns, sample levels, edge distances) before all
 ## caches start over.
 const CACHE_LIMIT := 262144
+## 0.25 m samples along a column's side.
+const COLUMN_SAMPLES := 2
 
 var generator: TerracedWorldGenerator
 var _mesher: TerrainContourMesher
 var _cache := {}
+## Column -> its lowest natural ground (low).
+var _lows := {}
 ## 0.25 m sample -> natural level, and Vector3i(sample, level) -> distance
 ## (m) to the real edge below that level.
 var _levels := {}
@@ -31,6 +35,7 @@ static func create(source: TerracedWorldGenerator) -> TerrainNaturalField:
 
 func _reset() -> void:
 	_cache.clear()
+	_lows.clear()
 	_levels.clear()
 	_edges.clear()
 	_last_index = Vector2i.MAX
@@ -42,6 +47,26 @@ func column(at: Vector2i) -> Vector2i:
 	if _cache.size()>=CACHE_LIMIT: _reset()
 	var result := _mesher.fields.natural_column(at)
 	_cache[at] = result
+	return result
+
+## The lowest natural ground (steps) a stream's water lies on within a
+## column, else the column's own: the levels of the 0.25 m samples on it and
+## on its edge (the points the mesher draws its ground from) that a
+## generated stream's bed owns at its own level. Where the rounded corner of
+## a lower bed reaches into a column whose middle stands on the bank, this
+## reads the bed (TerrainWater.flow_height: a pit beside it drains there).
+func low(at: Vector2i) -> int:
+	var cached: Variant = _lows.get(at)
+	if cached!=null: return cached
+	var result := column(at).x
+	for dy in range(COLUMN_SAMPLES+1):
+		for dx in range(COLUMN_SAMPLES+1):
+			var index := at*COLUMN_SAMPLES+Vector2i(dx,dy)
+			if _level(index)>=result: continue
+			var sample := _natural(index)
+			var owner := _mesher.fields.bed_owner(sample)
+			if owner!=TerrainContourField.NO_OWNER and int((sample.levels as PackedFloat32Array)[owner])==int(sample.level): result = int(sample.level)
+	_lows[at] = result
 	return result
 
 ## Surface biome of the 2 m generator cell a column lies in (A3 yields).

@@ -87,7 +87,7 @@ static func shape(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector
 	var cliffs := clampf(rock*mountain.z+zone,0.0,1.0)*(1.0-way)*(1.0-relief.y)
 	var ground := h
 	if h>=TerracedWorldGenerator.WATER_METRES and cliffs>0.0:
-		var parts := _smooth_parts(field,x,y)
+		var parts := smooth_parts(field,x,y)
 		var smooth := parts.x
 		# Mountain tiers stand on the lowland's own bands, never below them;
 		# the next edge up is the lower of the next tier and the next
@@ -100,9 +100,21 @@ static func shape(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector
 		var edge := lerpf(floorf(smooth/LOWLAND_BAND+1.0)*LOWLAND_BAND,next,rock)
 		ground = _stairs(field,x,y,smooth,edge,lerpf(h,band,cliffs)+field.micro.get_noise_2d(at.x,at.y)*MICRO_METRES*cliffs,cliffs)
 	if way*rock>0.0 and h>=TerracedWorldGenerator.WATER_METRES: ground = lerpf(ground,floorf(ground/STAIR_METRES)*STAIR_METRES,way*rock)
+	# A river's channel and valley (TerrainRivers) lower the height and the
+	# ground alike.
+	var river := TerrainRivers.cut(field,x,y,h,smooth_parts(field,x,y).y,relief.w)
+	if river<h:
+		field.river_cuts[key] = h-river
+		ground = minf(ground,river)
+		h = river
 	var result := Vector4(h,rock,cliffs,ground)
 	field.shapes[key] = result
 	return result
+
+## How far (m) a river lowered the continuous height of a cell (0: none).
+static func river_cut(field: TerracedWorldGenerator.Field, x: int, y: int) -> float:
+	shape(field,x,y)
+	return field.river_cuts.get(Vector2i(x,y),0.0)
 
 ## The cell's sample point in the noise domain.
 static func point(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector2:
@@ -136,7 +148,7 @@ static func _hills(relief: Vector4) -> float:
 ## Vector2(smooth relief m, its lowland part without the mountains) at the
 ## cell's sample point: the hills of their first octaves and the mountain's
 ## rise.
-static func _smooth_parts(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector2:
+static func smooth_parts(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector2:
 	var key := Vector2i(x,y)
 	var cached: Variant = field.smooths.get(key)
 	if cached!=null: return cached
@@ -153,10 +165,10 @@ static func _smooth_parts(field: TerracedWorldGenerator.Field, x: int, y: int) -
 ## near zero; so a stair runs straight up to its wall.
 static func _stairs(field: TerracedWorldGenerator.Field, x: int, y: int, smooth: float, edge: float, ground: float, cliffs: float) -> float:
 	if edge<=smooth: return ground
-	var east := _smooth_parts(field,x+1,y).x
-	var west := _smooth_parts(field,x-1,y).x
-	var south := _smooth_parts(field,x,y+1).x
-	var north := _smooth_parts(field,x,y-1).x
+	var east := smooth_parts(field,x+1,y).x
+	var west := smooth_parts(field,x-1,y).x
+	var south := smooth_parts(field,x,y+1).x
+	var north := smooth_parts(field,x,y-1).x
 	var metres := field.metres
 	var up := Vector2(east-west,south-north)/(2.0*metres)
 	var slope := up.length()
