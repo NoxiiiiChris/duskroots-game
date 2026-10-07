@@ -296,10 +296,39 @@
       ]
     },
     {
+      "id": "A4.95",
+      "name": "Menu codex and real preloading",
+      "status": "planned",
+      "when": "after A4.8 and A4.9, before A5 (user 2026-10-07)",
+      "summary": "The menus get the Dämmerkodex look, subtle but visible, and give the game real time to preload behind their animations. Decided with the user on a clickable mockup (three rounds, 2026-10-07; mockup https://claude.ai/artifact/WcfBNP1sCLzS1gE8UybrTe, integration plan https://claude.ai/artifact/MQJPvwA5q7BPpLq6akm6CE). A5 builds its server list and join flow on this package's loading foundation, so it comes first; other sessions touching the menus, app.gd, the loading screen, SettingsSchema/InputBindings or the codex build should coordinate with it.",
+      "parts": [
+        "Screens: title with the closed codex floating in space; world list in space with the planet in a medallion orbit (bronze ring, runes, travelling rift crystal, breathing veins) and mini planets per row; new world and world details in the open codex (chapter Chronik); settings in the open codex; loading with the orbit and a new bar; pause with accents only, no book. The mockup's nebula space backdrop goes into dr_ui_space_backdrop.gdshader.",
+        "Look rules: calm breathing intensity; no rift-glow transition (calm fade); no bookmark symbolism in menus (menu books show no chapter tabs and no ribbon: a codex build variant, the Dämmerkodex itself keeps them; categories are plain text).",
+        "New world on one codex spread: name, seed (rolled and shown when the page opens, a dice button re-rolls, typing overrides) with a live planet preview, and the element as the Rissgeflecht core (the world element is the energy tree's core). On create the preview planet flies to the centre without a cut and becomes the loading planet while the book closes.",
+        "Real preloading: shared resources load on threads from the title, a hidden render warm-up draws every world material once (GL Compatibility compiles on first draw; closes the A4.7 point 'material warm-up at world start'), the new-world page generates the rolled seed's start area at once, the world list prewarms the focused world's start area after about 1 s dwell (read-only, discarded on change). Nothing is written before the player confirms; catalogue.create only on create.",
+        "Loading as one LoadJob with four real phases (terrain, spawn, surroundings: props/cover/structures/water in the visible ring, warm-up: materials drawn, sound loops, mobs); reveal only when all are done; START_DEADLINE_USEC stays active and counts from the player's confirmation; no artificial waits.",
+        "Controls: all keyboard and mouse actions of InputBindings become rebindable (defaults unchanged, Esc and left mouse reserved), schema-driven groups (movement, rift tool, camera and game, controller) so the mode wheel's keys appear by themselves; controller display only (rebinding stays A9).",
+        "World info: created, last played and play time; last played and play time live in a separate stats.json in the world folder (WorldDescriptor.from_data is strict: the descriptor stays unchanged, no migration, a missing file shows a dash).",
+        "Multiplayer-ready: menus are presentation over services (WorldCatalogue now, the A5/A9 server directory later), the loading screen only knows LoadJob (A5 adds join), the element page is a reusable page validated on the authority side, terrain prewarm only for host and local worlds, no hidden global state.",
+        "Shared parts for later phases: CodexBook (frames, glow, clips, pages through the frames' UV maps) is reused by the Dämmerkodex in A7; the Rissgeflecht core widget is shared with A6; the 5x7 codex pixel font is exported as a bitmap font."
+      ],
+      "exit": [
+        "A prewarmed and adopted world equals a cold load (chunk hashes); a seed change or cancel discards everything; no file is written while prewarming.",
+        "Load progress rises monotonically, phases end only at real counters, no reveal before all phases, the deadline counts from confirmation, a stale load_epoch is ignored.",
+        "stats.json written on save, the descriptor byte-identical, a missing file shows a dash; saves never overwritten or migrated.",
+        "Every keyboard and mouse action rebindable with conflicts and reserved inputs handled; settings saved and loaded.",
+        "The codex menu frames pass the art gates (PASS, user review on a frame sheet, hashes, dated backup outside game/, no duplicate imports or UIDs)."
+      ],
+      "open": [
+        "Packages in order: load foundation, prewarm, world stats, codex menu assets, shared parts, screens (title and pause split out of app.gd), controls, final check; one commit each on its own branch.",
+        "Sounds for page turns, the planet flight and the ring at the package's audio check."
+      ]
+    },
+    {
       "id": "A5",
       "name": "Co-op core",
       "status": "planned",
-      "when": "after A4.9",
+      "when": "after A4.95 (menu codex, user 2026-10-07)",
       "summary": "Host authority over the network, Steam invites, replication of terrain (including the A4.8 caves and water), structures, matter memory, players and day and night, join-in-progress. Server foundations: transport interface (Steam relay and ENet), one server core for listen and headless mode, Steam-ID auth, protocol version, player data per world, movement plausibility, chat and commands with permissions and a console log, server.toml. QOL: co-op-safe undo, the co-op sleep rule, other players in the map data.",
       "exit": [
         "2-4 players (designed for 16); stale or duplicate intents rejected over the network; join-in-progress sees the same world.",

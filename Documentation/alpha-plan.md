@@ -45,13 +45,14 @@ In order; the IDs stay (user 2026-09-30).
 | 7 | A4.8 | Depth, water and caves | in progress | in progress since 2026-09-30 |
 | – | A4.6 | Caves | absorbed into another phase | moved into A4.8 (user 2026-09-30) |
 | 8 | A4.9 | Magic and ash biomes: the rest | next | directly after A4.8 (user 2026-09-30) |
-| 9 | A5 | Co-op core | planned | after A4.9 |
-| 10 | A5.5 | Map and compass | planned | after A5 (decided and planned 2026-09-28, not built) |
-| 11 | A6 | Progression | planned | after A5.5 |
-| 12 | A7 | Creatures | planned | after A6 |
-| 13 | A7.5 | Villages and NPCs | planned | after A7 |
-| 14 | A8.5 | Visual finish | planned | the last phase before A9 |
-| 15 | A9 | Closed Playtest | planned | target Spring 2027 |
+| 9 | A4.95 | Menu codex and real preloading | planned | after A4.8 and A4.9, before A5 (user 2026-10-07) |
+| 10 | A5 | Co-op core | planned | after A4.95 (menu codex, user 2026-10-07) |
+| 11 | A5.5 | Map and compass | planned | after A5 (decided and planned 2026-09-28, not built) |
+| 12 | A6 | Progression | planned | after A5.5 |
+| 13 | A7 | Creatures | planned | after A6 |
+| 14 | A7.5 | Villages and NPCs | planned | after A7 |
+| 15 | A8.5 | Visual finish | planned | the last phase before A9 |
+| 16 | A9 | Closed Playtest | planned | target Spring 2027 |
 
 ### A1 Terrain foundation (done)
 
@@ -177,6 +178,35 @@ Open questions (ask the user):
 - Volcano: form, size and frequency of the volcano and its craters.
 
 See: [Biome package decision (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47); [Fragment mobs (§8.1)](plan/creatures.md#81-fragment-mobs-user-2026-09-29); [Fragment mobs log](progress/fragment-mobs.md).
+
+### A4.95 Menu codex and real preloading (planned)
+
+The menus get the Dämmerkodex look, subtle but visible, and give the game real time to preload behind their animations. Decided with the user on a clickable mockup (three rounds, 2026-10-07; mockup https://claude.ai/artifact/WcfBNP1sCLzS1gE8UybrTe, integration plan https://claude.ai/artifact/MQJPvwA5q7BPpLq6akm6CE). A5 builds its server list and join flow on this package's loading foundation, so it comes first; other sessions touching the menus, app.gd, the loading screen, SettingsSchema/InputBindings or the codex build should coordinate with it.
+
+Parts:
+
+- Screens: title with the closed codex floating in space; world list in space with the planet in a medallion orbit (bronze ring, runes, travelling rift crystal, breathing veins) and mini planets per row; new world and world details in the open codex (chapter Chronik); settings in the open codex; loading with the orbit and a new bar; pause with accents only, no book. The mockup's nebula space backdrop goes into dr_ui_space_backdrop.gdshader.
+- Look rules: calm breathing intensity; no rift-glow transition (calm fade); no bookmark symbolism in menus (menu books show no chapter tabs and no ribbon: a codex build variant, the Dämmerkodex itself keeps them; categories are plain text).
+- New world on one codex spread: name, seed (rolled and shown when the page opens, a dice button re-rolls, typing overrides) with a live planet preview, and the element as the Rissgeflecht core (the world element is the energy tree's core). On create the preview planet flies to the centre without a cut and becomes the loading planet while the book closes.
+- Real preloading: shared resources load on threads from the title, a hidden render warm-up draws every world material once (GL Compatibility compiles on first draw; closes the A4.7 point 'material warm-up at world start'), the new-world page generates the rolled seed's start area at once, the world list prewarms the focused world's start area after about 1 s dwell (read-only, discarded on change). Nothing is written before the player confirms; catalogue.create only on create.
+- Loading as one LoadJob with four real phases (terrain, spawn, surroundings: props/cover/structures/water in the visible ring, warm-up: materials drawn, sound loops, mobs); reveal only when all are done; START_DEADLINE_USEC stays active and counts from the player's confirmation; no artificial waits.
+- Controls: all keyboard and mouse actions of InputBindings become rebindable (defaults unchanged, Esc and left mouse reserved), schema-driven groups (movement, rift tool, camera and game, controller) so the mode wheel's keys appear by themselves; controller display only (rebinding stays A9).
+- World info: created, last played and play time; last played and play time live in a separate stats.json in the world folder (WorldDescriptor.from_data is strict: the descriptor stays unchanged, no migration, a missing file shows a dash).
+- Multiplayer-ready: menus are presentation over services (WorldCatalogue now, the A5/A9 server directory later), the loading screen only knows LoadJob (A5 adds join), the element page is a reusable page validated on the authority side, terrain prewarm only for host and local worlds, no hidden global state.
+- Shared parts for later phases: CodexBook (frames, glow, clips, pages through the frames' UV maps) is reused by the Dämmerkodex in A7; the Rissgeflecht core widget is shared with A6; the 5x7 codex pixel font is exported as a bitmap font.
+
+Exit criteria:
+
+- A prewarmed and adopted world equals a cold load (chunk hashes); a seed change or cancel discards everything; no file is written while prewarming.
+- Load progress rises monotonically, phases end only at real counters, no reveal before all phases, the deadline counts from confirmation, a stale load_epoch is ignored.
+- stats.json written on save, the descriptor byte-identical, a missing file shows a dash; saves never overwritten or migrated.
+- Every keyboard and mouse action rebindable with conflicts and reserved inputs handled; settings saved and loaded.
+- The codex menu frames pass the art gates (PASS, user review on a frame sheet, hashes, dated backup outside game/, no duplicate imports or UIDs).
+
+Open questions (ask the user):
+
+- Packages in order: load foundation, prewarm, world stats, codex menu assets, shared parts, screens (title and pause split out of app.gd), controls, final check; one commit each on its own branch.
+- Sounds for page turns, the planet flight and the ring at the package's audio check.
 
 ### A5 Co-op core (planned)
 
