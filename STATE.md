@@ -25,10 +25,10 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8 depth, water and caves: mountains, depth forms and natural streams
-  and rivers are in `main` (2026-10-07, `tools/check.py` green); next the
-  river flow shader with round brook beds, then visibility, cliff drops,
-  caves, the mode wheel.
+- A4.8: mountains, depth forms, streams and rivers in `main`; river flow,
+  round brook steps, liquid wake, real-edge lines approved on branch
+  `claude/friendly-fermat-84eb46` (2026-10-07, not in `main`); next
+  visibility, cliff drops, caves, the mode wheel.
 - Locomotion rework: open are Glutkäfer, Eisschnepfe and Slime, one session
   each; Fadenfuchs and Kiesel-Molch await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
