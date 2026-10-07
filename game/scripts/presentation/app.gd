@@ -326,6 +326,7 @@ func _configure_edit_authority() -> void:
 	world_root.add_child(impacts)
 	footfalls.watch(impacts)
 	world_root.add_child(FootstepDust.create(self,footfalls))
+	world_root.add_child(LiquidWake.create(self,particles))
 	world_root.add_child(PlayerBodyFx.create(self,particles))
 	if world_root is GeneratedWorld:
 		var world_sounds := WorldSounds.new()

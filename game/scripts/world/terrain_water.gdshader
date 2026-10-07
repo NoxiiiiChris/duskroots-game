@@ -12,7 +12,9 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 // the scene under it and its shoreline from the mesh; a decal lies on flat
 // ground, so its depth grows from its outline inward (pool_slope m per m: a
 // puddle stays a film, a pond reaches the mid tone). The fresh water of an
-// edit fills in (terrain_water_fill.gdshaderinc).
+// edit fills in (terrain_water_fill.gdshaderinc). A river's water flows
+// (user 2026-10-07): its current from the mesh carries the ripples and
+// draws streaks (water_current).
 
 // A decal's depth per metre inside its outline.
 instance uniform float pool_slope = 0.0;
@@ -20,6 +22,9 @@ instance uniform float pool_slope = 0.0;
 varying vec3 world_pos;
 // Distance to the contoured shoreline (metres, from the mesh; 2 = open water).
 varying float shore_distance;
+// A river's current (TerrainContourWater.polygon: COLOR.rg, COLOR.a 0; a
+// decal's white is still water).
+varying vec2 current;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -27,6 +32,7 @@ void vertex() {
 	VERTEX.y -= sink;
 	world_pos.y -= sink;
 	shore_distance = UV2.y;
+	current = (COLOR.rg * 2.0 - 1.0) * (1.0 - COLOR.a);
 }
 
 void fragment() {
@@ -44,7 +50,12 @@ void fragment() {
 	}
 	float alpha;
 	bool bright;
-	vec3 color = water_surface(px, at, vec2(0.0), depth, floor(TIME * step_fps), alpha, bright);
+	float t = floor(TIME * step_fps);
+	float speed;
+	float bin;
+	vec2 dir = water_current(current, px, speed, bin);
+	vec3 color = water_surface(px, at, water_carried(dir, speed, t), depth, t, alpha, bright);
+	water_streaks(at, dir, speed, bin, t, color, alpha);
 	water_shore(shore, true, color, alpha, bright);
 	ALBEDO = color;
 	ALPHA = alpha;

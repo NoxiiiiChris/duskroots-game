@@ -88,3 +88,13 @@ static func water_level(world: GeneratedWorld, position: Vector3) -> float:
 		var cell := world.cell_at(position.x,position.z)
 		if _brook(world,cell): return TerrainContourStream.surface(int(cell.level))
 	return NAN if water==TerrainEdits.NO_WATER else float(water)*TerrainEdits.STEP_METRES
+
+## Surface height of the lava over `position` (NAN without lava): a lava
+## pool's or course's of the water model, a lava stream's over its bed.
+static func lava_level(world: GeneratedWorld, position: Vector3) -> float:
+	var liquid: Variant = world.ground.liquid_at(TerrainEdits.column_at(position.x,position.z))
+	if liquid!=null:
+		var value: Vector4i = liquid
+		return TerrainContourStream.surface(value.x) if value.z&TerrainWater.FLAG_LAVA else NAN
+	var cell := world.cell_at(position.x,position.z)
+	return TerrainContourStream.surface(int(cell.level)) if TerrainAsh.live_lava(world,cell) else NAN

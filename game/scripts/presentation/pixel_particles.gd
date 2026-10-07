@@ -8,14 +8,16 @@ extends Node3D
 ## no sorting, cheap in the Compatibility renderer.
 ## Use: emit(preset, position, colours[, amount scale, direction]). Presets
 ## live in PRESETS (chunks, dust, place, sparkle, footstep, stomp, splash, embers,
-## rime, ripple); new
+## rime, ripple, wake, churn, crust); new
 ## effects add a preset, not a new system.
 
 const MAX_PARTICLES := 1536
 const TEXEL := 1.0/32.0
-## count, speed [min, max], up [min, max], spread (0 = straight up, 1 = any
-## horizontal), gravity (m/s², negative floats up), drag (1/s), life [min,
-## max] s, size [min, max] texels, shade: brighten (+) or darken (-).
+## count, speed [min, max], up [min, max], gravity (m/s², negative floats
+## up), drag (1/s), life [min, max] s, size [min, max] texels, shade:
+## brighten (+) or darken (-); optional: spread (share of the speed thrown
+## in a random direction beside `direction`'s, default 1) and jitter (m of
+## random offset round the spawn point, default JITTER).
 const PRESETS := {
 	"chunks":{"count":10,"speed":[0.6,1.6],"up":[1.8,3.0],"gravity":9.0,"drag":0.6,"life":[0.45,0.8],"size":[2,3],"shade":0.0},
 	"dust":{"count":6,"speed":[0.3,0.8],"up":[0.2,0.5],"gravity":-0.4,"drag":3.0,"life":[0.35,0.6],"size":[3,5],"shade":0.35},
@@ -30,7 +32,14 @@ const PRESETS := {
 	"rime":{"count":3,"speed":[0.1,0.3],"up":[0.1,0.3],"gravity":0.6,"drag":2.0,"life":[0.5,0.8],"size":[1,1],"shade":0.2},
 	# Water rings round wading and swimming legs (user 2026-09-30): flat, outward, no lift.
 	"ripple":{"count":14,"speed":[0.75,0.85],"up":[0.0,0.0],"gravity":0.0,"drag":2.2,"life":[0.45,0.6],"size":[1,1],"shade":0.35},
+	# A body's trail through liquid (LiquidWake, user 2026-10-07): bow waves
+	# drifting out sideways, churned foam behind it, a dark crust in lava.
+	"wake":{"count":2,"speed":[0.35,0.45],"up":[0.0,0.0],"gravity":0.0,"drag":1.0,"life":[1.1,1.6],"size":[2,2],"shade":0.0,"spread":0.1,"jitter":0.03},
+	"churn":{"count":4,"speed":[0.05,0.18],"up":[0.0,0.0],"gravity":0.0,"drag":3.0,"life":[0.4,0.7],"size":[2,3],"shade":0.1,"jitter":0.08},
+	"crust":{"count":3,"speed":[0.0,0.03],"up":[0.0,0.0],"gravity":0.0,"drag":4.0,"life":[2.0,3.0],"size":[2,3],"shade":0.0,"jitter":0.08},
 }
+## Random offset (m) round a burst's spawn point.
+const JITTER := 0.12
 
 var multimesh: MultiMesh
 var active := 0
@@ -83,8 +92,9 @@ func emit(preset: String, at: Vector3, colours: Array, scale: float = 1.0, direc
 		active += 1
 		var angle := _random.randf()*TAU
 		var speed := _random.randf_range(spec.speed[0],spec.speed[1])
-		var flat := Vector3(cos(angle),0.0,sin(angle))*speed+direction*speed
-		_position[k] = at+Vector3(_random.randf_range(-0.12,0.12),_random.randf_range(0.0,0.08),_random.randf_range(-0.12,0.12))
+		var flat := Vector3(cos(angle),0.0,sin(angle))*speed*float(spec.get("spread",1.0))+direction*speed
+		var jitter := float(spec.get("jitter",JITTER))
+		_position[k] = at+Vector3(_random.randf_range(-jitter,jitter),_random.randf_range(0.0,0.08) if jitter>=JITTER else 0.0,_random.randf_range(-jitter,jitter))
 		_velocity[k] = flat+Vector3.UP*_random.randf_range(spec.up[0],spec.up[1])
 		_span[k] = _random.randf_range(spec.life[0],spec.life[1])
 		_life[k] = _span[k]

@@ -9,8 +9,9 @@ render_mode cull_disabled, specular_disabled;
 // as a curtain. Liquid look ("more liquid", then "darker and calmer"):
 // slowly flowing molten bands with hot veins and dark crust plates carried
 // downstream (in a still lake along a slowly turning drift); toward the bank
-// (UV.x: distance to its foot) an incandescent seam, then a cooling crust
-// band. Below a fall the lava churns bright (COLOR.b, the water's foam).
+// (UV.x: distance to its foot) a cooling crust band (user 2026-10-07: no
+// bright seam at the rock). Below a fall the lava churns bright (COLOR.b,
+// the water's foam).
 // Falling sheets run down in molten lanes, each at its own pace, under a hot
 // lip and over a bright foot. World texel grid, stepped time; molten parts
 // emit, so the lava lights up the night. Where the lava meets water (meets,
@@ -59,10 +60,7 @@ uniform float plate_drift = 0.6;
 uniform float plate_jitter = 0.8;
 uniform float plate_wobble = 0.12;
 uniform float plate_wobble_scale = 3.0;
-// Bank (m from its foot): a bright seam with a thin hot core (hot_share of
-// it), then cooling crust with dithered embers.
-uniform float seam_metres = 0.1;
-uniform float hot_share = 0.4;
+// Bank (m from its foot): cooling crust with dithered embers.
 uniform float cooling_metres = 0.42;
 uniform float ember_share = 0.15;
 // Churn below a fall: foam values under churn_reach glow, dithered out.
@@ -207,12 +205,9 @@ void fragment() {
 		}
 		// Below a fall the lava churns bright, thinning out downstream.
 		if (churn < churn_reach && bayer4(px) > churn / churn_reach) { color = bright_color; emit = bright_emit; }
-		// Bank: the incandescent seam at the rock, then cooling crust with
-		// dithered embers fading into the melt.
-		if (bank < seam_metres * hot_share) { color = hot_color; emit = hot_emit; }
-		else if (bank < seam_metres) { color = bright_color; emit = bright_emit; }
-		else if (bank < cooling_metres) {
-			float cool = (bank - seam_metres) / (cooling_metres - seam_metres);
+		// Bank: cooling crust with dithered embers fading into the melt.
+		if (bank < cooling_metres) {
+			float cool = bank / cooling_metres;
 			if (bayer4(px) > cool) { color = crust_color; emit = 0.0; }
 			else if (terrain_hash(px) < ember_share) { color = crust_warm_color; emit = warm_emit; }
 		}

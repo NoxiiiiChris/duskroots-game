@@ -6,7 +6,9 @@ extends SceneTree
 ## frozen stream (snow) and the
 ## nearest pond and puddle (to compare the water looks); since the natural
 ## streams (A4.8) also the nearest bend (a stream running at a slant), the
-## nearest wide stream and the nearest river ford.
+## nearest wide stream and the nearest river ford; since the river flow
+## package (2026-10-07) the nearest lava stream and a wake (the player slid
+## WAKE_METRES through the river ford's water before the capture).
 ## Usage: Godot --path game --script res://tests/capture_streams.gd -- [seed,seed,...] [--stats] [--only=<spot>,<spot>]
 ## (--stats: numbers only, runs headless). Writes
 ## artifacts/streams/seed_<seed>_<spot>.png (1280x800).
@@ -33,6 +35,10 @@ const STAND_OFF := Vector2(2.5,2.5)
 const RIVER_CELLS := 200
 const RIVER_STRIDE := 2
 const FORD_STEPS := 2
+## The wake capture: the player slides this far (m) along +x over this many
+## frames (LiquidWake follows positions).
+const WAKE_METRES := 3.0
+const WAKE_FRAMES := 45
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -83,6 +89,10 @@ func run() -> void:
 				for i in range(SETTLE_FRAMES): await process_frame
 				if Vector2(app.player.position.x-target.x,app.player.position.z-target.z).length()<=ARRIVED_METRES: break
 				print("  %s: player left the spot (now %s), again" % [name,app.player.position])
+			if name=="wake":
+				for i in range(WAKE_FRAMES):
+					app.player.global_position += Vector3(WAKE_METRES/float(WAKE_FRAMES),0.0,0.0)
+					await physics_frame
 			await RenderingServer.frame_post_draw
 			var path := "%s/seed_%s_%s.png" % [directory,seed_text,name]
 			root.get_texture().get_image().save_png(path)
@@ -118,6 +128,7 @@ func _survey(seed_text: String, generator: TerracedWorldGenerator, spawn: Vector
 				elif drop>=1 and i+3<trace.size() and field.level(trace[i+1].x,trace[i+1].y)>field.level(trace[i+3].x,trace[i+3].y): name = "cascade"
 				elif field.is_water(b.x,b.y): name = "mouth"
 				elif field.climate(a.x,a.y)=="snow": name = "frozen"
+				if field.stream_info(a.x,a.y).has("lava"): name = "lava"
 				var distance := Vector2(point.x-spawn.x,point.z-spawn.z).length()
 				var names := [name]
 				# A slant: the trace turns at this cell and at the next two.
@@ -142,7 +153,9 @@ func _survey(seed_text: String, generator: TerracedWorldGenerator, spawn: Vector
 			if TerrainRelief.river_cut(field,x,y)<=0.0 or not field.is_water(x,y) or field.water_table(x,y)-field.terrain_level(x,y)>FORD_STEPS: continue
 			var point := Vector3((x+0.5)*generator.cell_metres(),0.0,(y+0.5)*generator.cell_metres())
 			var distance := Vector2(point.x-spawn.x,point.z-spawn.z).length()
-			if not best.has("river") or distance<float(best["river"][1]): best["river"] = [point,distance]
+			if not best.has("river") or distance<float(best["river"][1]):
+				best["river"] = [point,distance]
+				best["wake"] = [point,distance]
 	var result := {}
 	for name: String in best:
 		result[name] = best[name][0]

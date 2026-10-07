@@ -47,6 +47,10 @@ const VALLEY := 14.0
 const LOWLAND := Vector2(3.2,5.2)
 const MOUNTAIN := Vector2(0.0,0.25)
 const SPAWN := Vector2(70.0,110.0)
+## The current (current): the smooth lowland is compared this far (m) up
+## and down the channel; below a difference of SLACK (m) it slackens.
+const CURRENT_PROBE := 40.0
+const SLACK := 0.6
 
 ## The height (m) the river at a cell's sample point lowers the ground to,
 ## or INF without one near: `lowland` the smooth lowland there, `mask` the
@@ -68,6 +72,28 @@ static func cut(field: TerracedWorldGenerator.Field, x: int, y: int, height: flo
 	if beside>half+BANK: target = lerpf(RIM,maxf(height,RIM),smoothstep(0.0,1.0,(beside-half-BANK)/VALLEY))
 	elif beside>half: target = lerpf(bed,RIM,(beside-half)/BANK)
 	return lerpf(height,target,whole) if target<height else INF
+
+## The current of the river at a cell (user 2026-10-07: rivers flow,
+## faster in mid-channel): the way downstream along the channel, as long as
+## its strength (1 on the channel's line, 0 at the top of its bank), or
+## ZERO off the channel. A channel runs along the zero line of the river
+## noise; downstream is the way along it to the lower smooth lowland
+## CURRENT_PROBE metres off on either side, and where both lie within
+## SLACK metres of each other the river slackens (no current that turns
+## round in the open).
+static func current(field: TerracedWorldGenerator.Field, x: int, y: int) -> Vector2:
+	if TerrainRelief.river_cut(field,x,y)<=0.0: return Vector2.ZERO
+	var at := TerrainRelief.point(field,x,y)
+	var value := _noise(field,at)
+	var gradient := Vector2(_noise(field,at+Vector2(SLOPE_SPAN,0.0))-value,_noise(field,at+Vector2(0.0,SLOPE_SPAN))-value)/SLOPE_SPAN
+	var slope := maxf(gradient.length(),MIN_SLOPE)
+	var half := lerpf(HALF_BED.x,HALF_BED.y,field.river_bed.get_noise_2d(at.x+WIDTH_SHIFT.x,at.y+WIDTH_SHIFT.y)*0.5+0.5)
+	var centre := 1.0-clampf(absf(value)/slope/(half+BANK),0.0,1.0)
+	if centre<=0.0 or gradient.is_zero_approx(): return Vector2.ZERO
+	var along := Vector2(-gradient.y,gradient.x).normalized()
+	var reach := Vector2i((along*CURRENT_PROBE/field.metres).round())
+	var fall := TerrainRelief.smooth_parts(field,x-reach.x,y-reach.y).y-TerrainRelief.smooth_parts(field,x+reach.x,y+reach.y).y
+	return along*signf(fall)*centre*smoothstep(0.0,SLACK,absf(fall))
 
 ## The river noise at a point of the noise domain, its domain warped.
 static func _noise(field: TerracedWorldGenerator.Field, at: Vector2) -> float:

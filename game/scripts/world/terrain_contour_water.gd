@@ -73,6 +73,18 @@ static func lake(m: TerrainContourMesher, corners: Array, kind: String, flood: b
 		distances.append(clampf(field*FIELD_METRES,0.0,CELL) if field<SHORE_SATURATION else CELL)
 	polygon(m,kind,points,distances)
 
+## The river current (TerrainRivers.current) at a point, blended bilinearly
+## between the cell centres round it, so it fades in and out over a cell.
+static func current_at(m: TerrainContourMesher, point: Vector2) -> Vector2:
+	var grid := point/CELL-Vector2(0.5,0.5)
+	var low := Vector2i(floori(grid.x),floori(grid.y))
+	var share := grid-Vector2(low)
+	var result := Vector2.ZERO
+	for corner: Vector2i in TerrainContourStream.SQUARE:
+		var weight := (share.x if corner.x==1 else 1.0-share.x)*(share.y if corner.y==1 else 1.0-share.y)
+		result += Vector2(m.fields.cell(low+corner).get("current",Vector2.ZERO))*weight
+	return result
+
 ## Lake field (water or ice) at a sample: where the ground lies below the
 ## water's level near the lake cells (their smoothed field reaches LAKE_REACH
 ## past its outline, so the bank's contour is the shore), reaching up to the
@@ -166,11 +178,22 @@ static func _channel(m: TerrainContourMesher, sample: Dictionary, key: String) -
 
 ## Water or ice triangles of a convex polygon (UV2.y: shore distance). Ice
 ## is walked on (A4.8: the lake bed lies below it), so it is floor too.
+## Open water carries a river's current (current_at) in COLOR.rg as
+## FLOW_CENTRE + current/2, COLOR.a 0 (terrain_water.gdshader: COLOR.a 1, a
+## decal's white, is still water).
 static func polygon(m: TerrainContourMesher, kind: String, points: Array, distances: Array) -> void:
+	var colours := []
+	if kind=="water":
+		for point: Vector3 in points:
+			var current := current_at(m,Vector2(point.x,point.z))*TerrainContourStream.FLOW_CENTRE
+			colours.append(Color(TerrainContourStream.FLOW_CENTRE+current.x,TerrainContourStream.FLOW_CENTRE+current.y,1.0,0.0))
 	for i in range(1,points.size()-1):
 		var order := [0,i,i+1]
 		var tri := [points[0],points[i],points[i+1]]
 		var extra := []
-		for k: int in order: extra.append(Vector2(0.0,float(distances[k])))
-		m.emit_full(kind,tri,Vector3.UP,Color.WHITE,[],extra,TerrainPresenter.TOP_TILE_METRES)
+		var tints := []
+		for k: int in order:
+			extra.append(Vector2(0.0,float(distances[k])))
+			if not colours.is_empty(): tints.append(colours[k])
+		m.emit_full(kind,tri,Vector3.UP,Color.WHITE,[],extra,TerrainPresenter.TOP_TILE_METRES,false,tints)
 		if kind=="ice": m.piece.floor.append_array(PackedVector3Array(tri))

@@ -449,6 +449,10 @@ class Field:
 			result["climate"] = climate(x,y)
 			result["water"] = water_table(x,y)
 			result["frost"] = frost(x,y)
+			# A river's open water flows (TerrainRivers.current).
+			if kind=="water_shallow" or kind=="water_deep":
+				var current := TerrainRivers.current(self,x,y)
+				if current!=Vector2.ZERO: result["current"] = current
 		if stream(x,y)>0:
 			# Traces through the cell and along its edges (TerrainContourStream;
 			# the rock walls stay flat where it falls, TerrainContourWalls).
