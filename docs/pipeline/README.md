@@ -176,7 +176,7 @@ eight directions:
 | `trudge` | 8 | yes | deutlich | gait in snow and swamp biomes and on built snow (never on a plate, a floor or a world prop's paving), 85 % speed; a sprint plays `run`; replaced by the planned trudge (6 poses since 2026-10-04) of 2026-10-03 |
 | `stagger` | 4 | yes | deutlich | while the stagger status lasts (pixel stars circle the head) |
 | `knockback` | 3 | no | deutlich | on a shove of 1 m/s or more, facing the source |
-| `death` | 5 | no | neutral | falls onto the back (user 2026-10-01), then the figure dissolves into rift pixels |
+| `death` | 5 | no | neutral | falls onto the back (user 2026-10-01), then the figure dissolves into rift pixels; also the tumble after a fall that costs half the health or more (user 2026-10-08, `PlayerTumble`): forward and then backwards at twice its pace, the figure gets up again |
 | `respawn` | 4 | no | neutral | the figure assembles from rift pixels at the respawn point |
 | `swim` | 6 | yes | neutral | breaststroke, prone at the surface; reachable once deep water opens (parked) |
 | `swim_idle` | 4 | yes | neutral | treading water |
