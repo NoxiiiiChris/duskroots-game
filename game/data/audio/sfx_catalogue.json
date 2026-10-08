@@ -1004,6 +1004,26 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_cr_glut_fidget": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_fidget/sfx_cr_glut_fidget_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_fidget/sfx_cr_glut_fidget_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_fidget/sfx_cr_glut_fidget_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_cr_glut_groom": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_groom/sfx_cr_glut_groom_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_groom/sfx_cr_glut_groom_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_groom/sfx_cr_glut_groom_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_cr_glut_hurt": {
   "bus": "SFX",
   "files": [
@@ -1028,6 +1048,16 @@
    "res://assets/runtime/audio/sfx/sfx_cr_glut_scratch/sfx_cr_glut_scratch_01.ogg",
    "res://assets/runtime/audio/sfx/sfx_cr_glut_scratch/sfx_cr_glut_scratch_02.ogg",
    "res://assets/runtime/audio/sfx/sfx_cr_glut_scratch/sfx_cr_glut_scratch_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_cr_glut_sense": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_sense/sfx_cr_glut_sense_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_sense/sfx_cr_glut_sense_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_sense/sfx_cr_glut_sense_03.ogg"
   ],
   "loop": false,
   "prio": "P"
@@ -1059,6 +1089,26 @@
    "res://assets/runtime/audio/sfx/sfx_cr_glut_stab/sfx_cr_glut_stab_02.ogg",
    "res://assets/runtime/audio/sfx/sfx_cr_glut_stab/sfx_cr_glut_stab_03.ogg",
    "res://assets/runtime/audio/sfx/sfx_cr_glut_stab/sfx_cr_glut_stab_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_cr_glut_turn": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_turn/sfx_cr_glut_turn_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_turn/sfx_cr_glut_turn_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_turn/sfx_cr_glut_turn_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_cr_glut_vent": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_vent/sfx_cr_glut_vent_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_vent/sfx_cr_glut_vent_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_cr_glut_vent/sfx_cr_glut_vent_03.ogg"
   ],
   "loop": false,
   "prio": "P"

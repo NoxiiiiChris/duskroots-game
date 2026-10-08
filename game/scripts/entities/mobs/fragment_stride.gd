@@ -59,7 +59,7 @@ func halt() -> void:
 	mob.velocity = Vector3.ZERO
 
 ## One physics step of its walk along `way` in `gait` (zero: it stands, and
-## looks along `look`; `hurried`: a wide turn on the spot is the hop);
+## looks along `look`; `hurried`: a wide turn on the spot is the hop or quick steps);
 ## `may_hop` off: it does not break off for a terrain step (an attack's own
 ## run). True while the walk shows one of its clips (false: it rests and the
 ## creature shows its own).

@@ -15,7 +15,7 @@ above (a turn to the left). A clip's frame is where the body stands and faces at
     start(REST, pattern, seconds=0.2)             # out of the stance, ends on the loop's first pose
     stop(REST, pattern, strike=0.5, brake=0.2, seconds=0.2)   # after that strike, ends in the stance
     change(REST, walk_pattern, run_pattern, strike=0.0, seconds=0.2, cycles=0.5)
-    curve(REST, pattern, strike=0.0, angle=45.0)  # one cycle that ends facing `angle` further left
+    curve(REST, pattern, strike=0.0, angle=45.0)  # one cycle that ends facing `angle` further left (cycles=, slow=)
     veer(REST, pattern, phase=0.0, angle=45.0, seconds=0.2)   # the way turns at once, the body follows
     step_turn(REST, angle=45.0, seconds=0.4, lift=0.04, order=(0, 1))   # ((0, 3), (1, 2)): in pairs
 
@@ -181,6 +181,21 @@ def _ramped(v0: float, v1: float, seconds: float, travel: float | None = None) -
             return v0 * t
         u = min(t / seconds, 1.0)
         return v0 * u * seconds + (v1 - v0) * seconds * u ** (power + 1.0) / (power + 1.0) + v1 * max(t - seconds, 0.0)
+
+    return _Pace(speed, way)
+
+
+def _dipped(v: float, seconds: float, slow: float) -> _Pace:
+    """The speed dips from v to slow * v in the middle of `seconds` and is back at v from their end on."""
+    depth = v * (1.0 - slow)
+
+    def speed(t: float) -> float:
+        u = min(max(t / seconds, 0.0), 1.0)
+        return v - depth * math.sin(math.pi * u) ** 2
+
+    def way(t: float) -> float:
+        u = min(max(t / seconds, 0.0), 1.0)
+        return v * t - depth * seconds * (u / 2.0 - math.sin(2.0 * math.pi * u) / (4.0 * math.pi))
 
     return _Pace(speed, way)
 
@@ -361,17 +376,22 @@ def change_fits(a: Pattern, b: Pattern, seconds: float, travel: float) -> bool:
     return min(a.speed, b.speed) * seconds <= travel <= max(a.speed, b.speed) * seconds
 
 
-def curve(rest: tuple[Vec, ...], gait: Pattern, strike: float, angle: float, cycles: float = 1.0) -> Motion:
+def curve(rest: tuple[Vec, ...], gait: Pattern, strike: float, angle: float, cycles: float = 1.0,
+          slow: float = 1.0) -> Motion:
     """One cycle of the gait that ends facing `angle` further left: the body and its way turn over the foot
     that stands in the first half, the foot in the air lands along the new way, then the other follows; a
     foot only turns in the air. `cycles` (a whole number of half cycles above one): the turn is spread over
     that many cycles, each foot landing along the way as it is then, and is complete half a cycle before
-    the end (a long body whose legs cannot follow an octant within one stance)."""
+    the end (a long body whose legs cannot follow an octant within one stance). `slow` (below 1): the pace
+    dips to that share while the body turns and is back when the turn is complete, so the steps shorten
+    meanwhile (a wide body on short legs: the outer legs' roots sweep further than they reach at the full
+    pace)."""
     seconds = cycles * gait.period
     turned = ((lambda t: angle * smooth(2.0 * t / gait.period)) if cycles == 1.0 else
               (lambda t: angle * smooth(t / (seconds - gait.period / 2.0))))
-    return _plan(rest, gait, gait, seconds, strike, _ramped(gait.speed, gait.speed, seconds), turned,
-                 lambda t: 0.0, lambda t: 0.0)
+    turning = gait.period / 2.0 if cycles == 1.0 else seconds - gait.period / 2.0
+    pace = _ramped(gait.speed, gait.speed, seconds) if slow == 1.0 else _dipped(gait.speed, turning, slow)
+    return _plan(rest, gait, gait, seconds, strike, pace, turned, lambda t: 0.0, lambda t: 0.0)
 
 
 def settle(rest: tuple[Vec, ...], gait: Pattern, phase: float, travel: float, brake: float, land: float,
