@@ -1450,5 +1450,45 @@
  "SET_UI_VOLUME": {
   "en": "Interface volume",
   "de": "Menülautstärke"
+ },
+ "WORLD_INFO_UNKNOWN": {
+  "en": "–",
+  "de": "–"
+ },
+ "WORLD_INFO_DATE": {
+  "en": "{year}-{month}-{day}",
+  "de": "{day}.{month}.{year}"
+ },
+ "WORLD_INFO_CREATED": {
+  "en": "Created %s",
+  "de": "Erstellt %s"
+ },
+ "WORLD_INFO_LAST_PLAYED": {
+  "en": "Last played %s",
+  "de": "Zuletzt gespielt %s"
+ },
+ "WORLD_INFO_JUST_NOW": {
+  "en": "just now",
+  "de": "gerade eben"
+ },
+ "WORLD_INFO_TODAY": {
+  "en": "today",
+  "de": "heute"
+ },
+ "WORLD_INFO_YESTERDAY": {
+  "en": "yesterday",
+  "de": "gestern"
+ },
+ "WORLD_INFO_DAYS_AGO": {
+  "en": "%d days ago",
+  "de": "vor %d Tagen"
+ },
+ "WORLD_INFO_PLAY_MINUTES": {
+  "en": "%d min",
+  "de": "%d min"
+ },
+ "WORLD_INFO_PLAY_HOURS": {
+  "en": "%d h %02d min",
+  "de": "%d h %02d min"
  }
 }

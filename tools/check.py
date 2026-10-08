@@ -200,6 +200,9 @@ commands = [
     ('depth-form-tests', ['--headless', '--script', 'res://tests/test_depth_forms.gd']),
     # A4.8: the depth view (opens only in depressions, the dithered band).
     ('depth-view-tests', ['--headless', '--script', 'res://tests/test_depth_view.gd']),
+    # A4.95: world statistics (stats.json beside an untouched descriptor, a
+    # missing file shows a dash, an unreadable one is never overwritten).
+    ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
