@@ -1,0 +1,95 @@
+extends SceneTree
+## Review captures of the menus with the codex look (A4.95), in a window
+## (run only with the user's release):
+##     Godot --path game --script res://tests/capture_menu_codex.gd [-- WIDTHxHEIGHT]
+## Writes artifacts/a495-menus/<size>_<screen>.png: title, credits, world
+## list (two worlds, one with statistics), delete confirmation, the loading
+## screen at several points of a real load, the opened world and the pause
+## menu. Uses the test catalogue, never the player's worlds, and removes its
+## two worlds again.
+
+const DEFAULT_SIZE := Vector2i(1920,1080)
+const SETTLE_FRAMES := 20
+## A loading shot every this many frames while the load runs.
+const LOAD_SHOT_FRAMES := 12
+const MAX_LOAD_SHOTS := 8
+const WAIT_MSEC := 180000
+const NOW := 1800000000
+
+var app: Node
+var directory := ""
+var prefix := ""
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func shot(screen: String) -> void:
+	for frame in range(SETTLE_FRAMES): await process_frame
+	await RenderingServer.frame_post_draw
+	var path := "%s/%s_%s.png" % [directory,prefix,screen]
+	var error := root.get_texture().get_image().save_png(path)
+	print("capture ",path," ",error_string(error))
+
+func run() -> void:
+	var size := DEFAULT_SIZE
+	for argument: String in OS.get_cmdline_user_args():
+		var parts := argument.split("x")
+		if parts.size()==2 and parts[0].is_valid_int() and parts[1].is_valid_int(): size = Vector2i(int(parts[0]),int(parts[1]))
+	root.size = size
+	prefix = "%dx%d" % [size.x,size.y]
+	directory = ProjectSettings.globalize_path("res://../artifacts/a495-menus")
+	DirAccess.make_dir_recursive_absolute(directory)
+	app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	for old: WorldDescriptor in app.catalogue.list(): app.catalogue.delete(old.world_id)
+	await shot("title")
+	app.show_credits()
+	await shot("credits")
+	app.show_menu()
+	var first: WorldDescriptor = app.catalogue.create("Erdenruh","4821937").descriptor
+	var second: WorldDescriptor = app.catalogue.create("Nebelhain","77120458").descriptor
+	var stats := WorldStats.new()
+	stats.add_play(14.0*3600.0+32.0*60.0)
+	stats.store(app.catalogue.stats_path(first),int(Time.get_unix_time_from_system())-2*86400)
+	app.show_worlds()
+	await shot("worlds")
+	app.world_menu._preview_world(second.world_id)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s_worlds_pulse.png" % [directory,prefix])
+	app.world_menu._preview_world(first.world_id)
+	app.world_menu._confirm_delete()
+	await shot("delete")
+	app.world_menu.back()
+	print("before the load: preload ",app.shared_preload.counters()," warm-up ",app.warmup.counters()," at ",Time.get_ticks_msec()," ms")
+	# A real load; the captures hold the start deadline off (capture_start.gd).
+	var opened := Time.get_ticks_msec()
+	app.open_world(first,"flame")
+	print("open_world returned after ",Time.get_ticks_msec()-opened," ms")
+	app.load_job.phase_finished.connect(func(id: String) -> void: print("phase ",id," done after ",Time.get_ticks_msec()-opened," ms, preload ",app.shared_preload.counters()," warm-up ",app.warmup.counters()))
+	var waited := Time.get_ticks_msec()
+	var frame := 0
+	var shots := 0
+	while not app.world_ready and Time.get_ticks_msec()-waited<WAIT_MSEC:
+		if app.world_root!=null: app.world_root.started_usec = Time.get_ticks_usec()
+		await process_frame
+		frame += 1
+		if frame%LOAD_SHOT_FRAMES==1 and shots<MAX_LOAD_SHOTS and app.load_job!=null:
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/%s_loading_%d_%s.png" % [directory,prefix,shots,app.load_job.phase()])
+			shots += 1
+	print("world ready ",app.world_ready," after ",Time.get_ticks_msec()-waited," ms")
+	await shot("world")
+	app.show_menu()
+	await shot("pause")
+	app.resume()
+	app.close_world(false)
+	app.show_menu()
+	app.catalogue.delete(first.world_id)
+	app.catalogue.delete(second.world_id)
+	for player: Node in app.find_children("*","AudioStreamPlayer",true,false)+app.find_children("*","AudioStreamPlayer3D",true,false):
+		player.call("stop")
+	app.queue_free()
+	for wait in range(SETTLE_FRAMES): await process_frame
+	quit(0)
