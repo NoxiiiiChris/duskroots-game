@@ -47,6 +47,8 @@ Prop table, id -> spec:
              unshaded (embers)
   matter     rocks: the material a dissolved prop yields instead of stone
              (catalogue `matter`, MaterialRegistry.prop_yield)
+  rigid      never answers a passing body (a stump, a log: heavy wood stays
+             as still as a rock, user 2026-10-08; catalogue `rigid`)
   flat       lies on the ground (paving, catalogue `flat`: a walkable ground
              quad): no foot shading, tops a tone darker
   afloat     lies on the water (floating leaves): no foot, so its lowest
@@ -510,6 +512,8 @@ def entries(pset: PropSet, built: dict) -> list[dict]:
             entry["flat"] = True
         if "matter" in spec:
             entry["matter"] = spec["matter"]
+        if spec.get("rigid"):
+            entry["rigid"] = True
         if "water" in spec:
             water = spec["water"]
             low, high = water.get("depth") or (b["height"] + SUBMERGED_CLEAR_M, WATER_DEPTH_MAX_M)

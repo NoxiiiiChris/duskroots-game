@@ -66,7 +66,8 @@ const SHAKE_CLOCK := &"prop_shake_now"
 ## Touches (user 2026-10-08: every prop it makes sense for is walked through
 ## and answers a passing body; solid ones answer a body running into them).
 ## A touch shakes the props within TOUCH_RADIUS of the touched one's origin.
-## Rigid categories never answer; a walk-through prop is touched within
+## Rigid categories and props the catalogue calls rigid (stumps) never
+## answer; a walk-through prop is touched within
 ## TOUCH_WIDTH of its sprite's width (inside TOUCH_REACH, m), a solid one
 ## within BUMP_MARGIN of its foot. Bushes are walked through: they keep
 ## their footprint shapes (the cover and their nest read them) and collide
@@ -257,7 +258,7 @@ static func shake_clear() -> void:
 ## they drift, PropTouches)}.
 static func touch_of(prop: Dictionary) -> Dictionary:
 	var category := str(prop.get("category",""))
-	if category in RIGID or prop.get("flat",false): return {}
+	if category in RIGID or prop.get("rigid",false) or prop.get("flat",false): return {}
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
 	var foot := maxf(float(prop.get("collision_radius",0.0)),maxf(footprint.x,footprint.y)*0.5)
 	if foot>0.0 and not category in SOFT: return {"reach":foot+BUMP_MARGIN,"bump":true,"bush":false,"lying":false}

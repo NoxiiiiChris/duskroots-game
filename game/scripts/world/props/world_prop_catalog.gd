@@ -10,6 +10,8 @@ extends RefCounted
 ## (`water_depth_m` [low, high]); optional `special_water` (true: only in
 ## special waters) and `lying` (true: drawn lying on the water's surface); a
 ## biome's `water_density` is their chance.
+## rigid (optional, 2026-10-08): the prop never answers a passing body (a
+## stump; WorldPropScatter.touch_of).
 ## Schema 2 adds biomes: per-biome densities and per-prop biome weights, plus
 ## a wind strength per prop. Schema-1 manifests load into biome ANY.
 ## Schema 3 adds the sprite ground footprint (collision_footprint_m [width,
@@ -271,7 +273,7 @@ static func validated(entry: Variant, texture_root: String, problems: Array[Stri
 		"normal_texture":normal,"depth_strength":depth,"depth_metres":depth_metres,"depth_origin":depth_origin,"crystal_mask":crystal,"crystal_elements":crystal_elements,"glow_mask":glow,"glow_strength":glow_strength,
 		"matter":matter,"weight":weight,"layer":layer,"wind":wind,"biomes":weights,
 		"habitat":habitat,"water_depth":water_depth,"special_water":entry.get("special_water",false)==true,
-		"lying":entry.get("lying",false)==true}
+		"lying":entry.get("lying",false)==true,"rigid":entry.get("rigid",false)==true}
 
 ## [{size, offset (Vector2, metres along the screen axes), yaw (radians)}];
 ## empty when any box is invalid.

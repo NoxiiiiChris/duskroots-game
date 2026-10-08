@@ -928,7 +928,9 @@ missing):
 
 - **Bushes** are walked through but slow a body to 85 %, with a clear swing.
 - **Solid props**: tree crowns, cacti and small solid props swing briefly
-  when a body runs into them; rocks, ruins and basalt stay rigid.
+  when a body runs into them; rocks, ruins and basalt stay rigid, and so do
+  stumps and lying logs ("Stämme und Stümpfe starr"; catalogue field
+  `rigid`, set for the charred stumps).
 - **Every actor** triggers it, a larger body harder.
 - **Wind, weather and water** move props, cover and floating leaves
   together (one wind, its gusts, stronger under clouds and in rain; the
@@ -943,8 +945,7 @@ the catalogue's layer `water`, `PropTouches`, `wind_gusts.gdshaderinc`,
 plants), captures at a lake shore in clear weather and in rain. Review
 tools: `export_water_plants.gd` + `water_overview.py` (map),
 `capture_water_plants.gd` (game). Open: the look in the user's play test,
-the sounds (sound backlog), whether mossy logs and stumps should swing at
-all (they are category `prop`, like fences and lanterns).
+the sounds (sound backlog).
 
 ## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
 

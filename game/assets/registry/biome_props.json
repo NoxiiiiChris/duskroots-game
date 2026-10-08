@@ -39098,6 +39098,7 @@
         0.0,
         0.0
       ],
+      "rigid": true,
       "normal_texture": "res://assets/runtime/world/props/woodland/wood_charred_a_r0_n.png",
       "depth_strength": 0.7,
       "depth_m": 2.264,
@@ -39129,6 +39130,7 @@
         0.0,
         0.0
       ],
+      "rigid": true,
       "normal_texture": "res://assets/runtime/world/props/woodland/wood_charred_a_r1_n.png",
       "depth_strength": 0.7,
       "depth_m": 2.492,
@@ -39160,6 +39162,7 @@
         0.0,
         0.0
       ],
+      "rigid": true,
       "normal_texture": "res://assets/runtime/world/props/woodland/wood_charred_a_r2_n.png",
       "depth_strength": 0.7,
       "depth_m": 2.322,
@@ -39191,6 +39194,7 @@
         0.0,
         0.0
       ],
+      "rigid": true,
       "normal_texture": "res://assets/runtime/world/props/woodland/wood_charred_b_r0_n.png",
       "depth_strength": 0.7,
       "depth_m": 1.435,
@@ -39222,6 +39226,7 @@
         0.0,
         0.0
       ],
+      "rigid": true,
       "normal_texture": "res://assets/runtime/world/props/woodland/wood_charred_b_r1_n.png",
       "depth_strength": 0.7,
       "depth_m": 1.558,
@@ -39253,6 +39258,7 @@
         0.0,
         0.0
       ],
+      "rigid": true,
       "normal_texture": "res://assets/runtime/world/props/woodland/wood_charred_b_r2_n.png",
       "depth_strength": 0.7,
       "depth_m": 1.312,
@@ -39284,6 +39290,7 @@
         0.0,
         0.0
       ],
+      "rigid": true,
       "normal_texture": "res://assets/runtime/world/props/woodland/wood_charred_c_r0_n.png",
       "depth_strength": 0.7,
       "depth_m": 1.217,
@@ -39315,6 +39322,7 @@
         0.0,
         0.0
       ],
+      "rigid": true,
       "normal_texture": "res://assets/runtime/world/props/woodland/wood_charred_c_r1_n.png",
       "depth_strength": 0.7,
       "depth_m": 1.078,
@@ -39346,6 +39354,7 @@
         0.0,
         0.0
       ],
+      "rigid": true,
       "normal_texture": "res://assets/runtime/world/props/woodland/wood_charred_c_r2_n.png",
       "depth_strength": 0.7,
       "depth_m": 1.116,

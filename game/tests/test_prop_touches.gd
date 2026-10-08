@@ -2,7 +2,8 @@ extends SceneTree
 ## Props answer passing bodies (user 2026-10-08), on data only: which props
 ## of the catalogue a body touches and how (rocks, ruins and paving never;
 ## plants, water plants and bushes are walked through; trees, cacti and
-## small solid props are run into; floating leaves drift), bushes collide
+## small solid props are run into, a stump stays rigid; floating leaves
+## drift), bushes collide
 ## with nothing and slow a body like stream water, the field finds the
 ## touched props round a body and a bush's core, and a touch fills the
 ## shader's shake slots with its kick.
@@ -13,6 +14,7 @@ const CACTUS_ID := "flora_cactus_barrel_r0_sand"
 const ROCK_ID := "bp_rock_02_moss"
 const LILY_ID := "aqua_lily_pads_a_r0"
 const REED_ID := "aqua_reed_r0"
+const STUMP_ID := "wood_charred_a_r0"
 
 var checks := 0
 var failures := 0
@@ -33,7 +35,7 @@ func run() -> void:
 		var touch := WorldPropScatter.touch_of(prop)
 		var category := str(prop.category)
 		var place := str(prop.id)
-		if category in WorldPropScatter.RIGID or prop.flat:
+		if category in WorldPropScatter.RIGID or prop.rigid or prop.flat:
 			check(touch.is_empty(),place+": rigid, never touched")
 			continue
 		check(not touch.is_empty() and float(touch.reach)>0.0,place+": answers a body within a reach")
@@ -48,10 +50,11 @@ func run() -> void:
 		check(bool(touch.bush)==(category in WorldPropScatter.SOFT),place+": a bush is walked through slowly")
 		if category=="tree": check(touch.bump,place+": a tree is run into")
 		if prop.layer==WorldPropCatalog.WATER_LAYER: check(not touch.bump and bool(touch.lying)==bool(prop.lying),place+": a water plant is walked or swum through")
-	for id: String in [BUSH_ID,PLANT_ID,CACTUS_ID,ROCK_ID,LILY_ID,REED_ID]:
+	for id: String in [BUSH_ID,PLANT_ID,CACTUS_ID,ROCK_ID,LILY_ID,REED_ID,STUMP_ID]:
 		check(not catalog.by_id(id).is_empty(),"the catalogue holds "+id)
 	check(WorldPropScatter.touch_of(catalog.by_id(CACTUS_ID)).get("bump",false),"a cactus is run into")
 	check(WorldPropScatter.touch_of(catalog.by_id(ROCK_ID)).is_empty(),"a rock never answers")
+	check(WorldPropScatter.touch_of(catalog.by_id(STUMP_ID)).is_empty(),"a stump never answers")
 	check(WorldGait.SPEED.get("bush",1.0)==WorldGait.STREAM_SPEED,"a bush slows like stream water")
 	_field(catalog)
 	_slots()
