@@ -5,7 +5,6 @@
  "direction_root": "EISSCHNEPFE_ROOT",
  "rig": "EISSCHNEPFE_RIG",
  "prefix": "EISSCHNEPFE",
- "game_pivot_by_direction": "static",
  "decisions": {
   "note": "User decisions 2026-09-29 (brief + build-session question rounds), full list in Documentation/domains/entities/fragment-mobs-brief.md",
   "technique": "Blender pixel pipeline like Slime, Moosling and Fadenfuchs: the Meshy GLB is the source model, rigged and animated here, rendered in 8 directions (OctantFacing); no 3D mob in Godot",
@@ -148,7 +147,7 @@
    "action": "EISSCHNEPFE_RIG_STRESS",
    "game": false,
    "frame_start": 1,
-   "frame_end": 18,
+   "frame_end": 22,
    "sample_frames": [
     1,
     3,
@@ -158,11 +157,15 @@
     11,
     13,
     15,
-    17
+    17,
+    19,
+    21
    ],
    "fps": 2,
    "loop": true,
    "frame_durations_ms": [
+    500,
+    500,
     500,
     500,
     500,
@@ -205,7 +208,7 @@
     "look_back",
     "settle"
    ],
-   "frame_count_rationale": "icicle disguise loop, 6 x 300 ms = 1.8 s: wings folded down, only the head moves",
+   "frame_count_rationale": "icicle disguise loop, 6 x 300 ms = 1.8 s: wings folded down, it breathes, the head turns, the feather tips settle",
    "game": {
     "height_px": [
      0,
@@ -225,8 +228,68 @@
     ]
    }
   },
-  "hop": {
-   "action": "EISSCHNEPFE_HOP",
+  "perch_preen": {
+   "action": "EISSCHNEPFE_PERCH_PREEN",
+   "frame_start": 1,
+   "frame_end": 32,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "turn",
+    "reach",
+    "draw_1",
+    "release",
+    "draw_2",
+    "release.2",
+    "fold",
+    "still"
+   ],
+   "frame_count_rationale": "perch variant: the beak drawn twice through the left wing feathers = 1.6 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "perch_shake": {
+   "action": "EISSCHNEPFE_PERCH_SHAKE",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -238,7 +301,7 @@
     11
    ],
    "fps": 10,
-   "loop": true,
+   "loop": false,
    "frame_durations_ms": [
     100,
     100,
@@ -248,14 +311,14 @@
     100
    ],
    "frame_semantics": [
-    "crouch",
-    "push",
-    "air",
-    "reach",
-    "land",
-    "recover"
+    "gather",
+    "twist_left",
+    "twist_right",
+    "twist_left.2",
+    "settle",
+    "still"
    ],
-   "frame_count_rationale": "two-footed ground hop with half-open wings, 6 x 100 ms loop",
+   "frame_count_rationale": "perch variant: it shakes the rime off, the feathers rattle = 0.6 s",
    "game": {
     "height_px": [
      0,
@@ -267,9 +330,119 @@
     ],
     "movement_weights": [
      0,
-     1,
-     1,
-     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "perch_stretch": {
+   "action": "EISSCHNEPFE_PERCH_STRETCH",
+   "frame_start": 1,
+   "frame_end": 32,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "lean",
+    "unfold",
+    "reach",
+    "full",
+    "hold",
+    "draw_in",
+    "fold",
+    "still"
+   ],
+   "frame_count_rationale": "perch variant: right wing and right foot stretch out and back, the feathers fan wide = 1.6 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "perch_listen": {
+   "action": "EISSCHNEPFE_PERCH_LISTEN",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "rise",
+    "cock_left",
+    "hold",
+    "cock_right",
+    "sink",
+    "still"
+   ],
+   "frame_count_rationale": "perch variant: neck up, the head cocks to both sides = 1.2 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
      0,
      0
     ]
@@ -302,10 +475,10 @@
     "spring",
     "down_1",
     "up",
-    "down_2",
-    "level"
+    "top",
+    "down_2"
    ],
-   "frame_count_rationale": "crouch, spring with the wings high, two beats up to the flight lift = 0.6 s",
+   "frame_count_rationale": "crouch, spring with the wings high (the feet leave the ground on this pose), two deep beats up to the flight lift = 0.6 s; leads into climb",
    "game": {
     "height_px": [
      0,
@@ -325,11 +498,70 @@
     ]
    },
    "flight_lift_m": [
-    0.0,
-    0.0,
+    0,
+    0,
     0.1,
     0.2,
     0.3,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "climb": {
+   "action": "EISSCHNEPFE_CLIMB",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "bottom",
+    "recovery",
+    "up",
+    "top",
+    "early_down",
+    "down"
+   ],
+   "frame_count_rationale": "steep wing-beat loop 6 x 100 ms while it gains height, continues the takeoff's beat",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
     0.35
    ],
    "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
@@ -364,7 +596,7 @@
     "recovery",
     "up"
    ],
-   "frame_count_rationale": "wing-beat loop 6 x 100 ms",
+   "frame_count_rationale": "wing-beat loop 6 x 100 ms: the stroke as a function of its phase, feathers bend against the air",
    "game": {
     "height_px": [
      -24,
@@ -399,25 +631,143 @@
    "frame_end": 16,
    "sample_frames": [
     1,
+    3,
     5,
+    7,
     9,
-    13
+    11,
+    13,
+    15
    ],
    "fps": 10,
    "loop": true,
    "frame_durations_ms": [
-    200,
-    200,
-    200,
-    200
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
    ],
    "frame_semantics": [
     "level",
     "flex_down",
-    "level",
-    "flex_up"
+    "down",
+    "ease",
+    "level.2",
+    "flex_up",
+    "up",
+    "ease.2"
    ],
-   "frame_count_rationale": "silent glide loop, 4 x 200 ms, the hands flex, a slow bank",
+   "frame_count_rationale": "silent glide loop at the 100 ms beat, 8 poses: the feather tips breathe, a slow bank",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "hover": {
+   "action": "EISSCHNEPFE_HOVER",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "top",
+    "down",
+    "bottom",
+    "up"
+   ],
+   "frame_count_rationale": "standing in the air, body upright, short fast beats reaching forward, 4 x 100 ms",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "sink": {
+   "action": "EISSCHNEPFE_SINK",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "hold",
+    "spill",
+    "hold.2",
+    "catch"
+   ],
+   "frame_count_rationale": "the way down to the perch: wings in a high V, feet let down, 4 x 100 ms",
    "game": {
     "height_px": [
      -24,
@@ -433,6 +783,594 @@
     ]
    },
    "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "land": {
+   "action": "EISSCHNEPFE_LAND",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "flare",
+    "brake",
+    "reach",
+    "touch",
+    "fold",
+    "perched"
+   ],
+   "frame_count_rationale": "out of the sink: flare, a braking beat, touch down in a crouch (the feet meet the ground on this pose), fold = 0.6 s",
+   "game": {
+    "height_px": [
+     -24,
+     -16,
+     -7,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.24,
+    0.1,
+    0,
+    0,
+    0
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "flap_left": {
+   "action": "EISSCHNEPFE_FLAP_LEFT",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "top",
+    "early_down",
+    "level",
+    "bottom",
+    "recovery",
+    "up"
+   ],
+   "frame_count_rationale": "one beat that turns an octant to the left: banked, the head leads",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "flap_right": {
+   "action": "EISSCHNEPFE_FLAP_RIGHT",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "top",
+    "early_down",
+    "level",
+    "bottom",
+    "recovery",
+    "up"
+   ],
+   "frame_count_rationale": "one beat that turns an octant to the right: banked, the head leads",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "glide_left": {
+   "action": "EISSCHNEPFE_GLIDE_LEFT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "bank_in",
+    "banked",
+    "banked.2",
+    "bank_out"
+   ],
+   "frame_count_rationale": "an octant to the left in the glide: 4 poses, banked",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "glide_right": {
+   "action": "EISSCHNEPFE_GLIDE_RIGHT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "bank_in",
+    "banked",
+    "banked.2",
+    "bank_out"
+   ],
+   "frame_count_rationale": "an octant to the right in the glide: 4 poses, banked",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "hover_turn_left": {
+   "action": "EISSCHNEPFE_HOVER_TURN_LEFT",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "head_round",
+    "body_round"
+   ],
+   "frame_count_rationale": "an octant to the left in the hover, one beat: the head snaps round, the body follows",
+   "game": {
+    "height_px": [
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "hover_turn_right": {
+   "action": "EISSCHNEPFE_HOVER_TURN_RIGHT",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "head_round",
+    "body_round"
+   ],
+   "frame_count_rationale": "an octant to the right in the hover, one beat",
+   "game": {
+    "height_px": [
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "flap_to_glide": {
+   "action": "EISSCHNEPFE_FLAP_TO_GLIDE",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "top",
+    "run_out",
+    "spread"
+   ],
+   "frame_count_rationale": "the last beat runs out into the level wing",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "glide_to_flap": {
+   "action": "EISSCHNEPFE_GLIDE_TO_FLAP",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "lift",
+    "up",
+    "top"
+   ],
+   "frame_count_rationale": "out of the glide the wings lift for the first stroke",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "fly_dip": {
+   "action": "EISSCHNEPFE_FLY_DIP",
+   "frame_start": 1,
+   "frame_end": 10,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "sag",
+    "drop",
+    "catch",
+    "bottom",
+    "spread"
+   ],
+   "frame_count_rationale": "flight variant: it sags and catches itself with one deep beat",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "fly_cry": {
+   "action": "EISSCHNEPFE_FLY_CRY",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "draw",
+    "stretch",
+    "call",
+    "call.2",
+    "ease",
+    "level"
+   ],
+   "frame_count_rationale": "flight variant: neck stretched forward, the wings held stiff: its call",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "fly_shake": {
+   "action": "EISSCHNEPFE_FLY_SHAKE",
+   "frame_start": 1,
+   "frame_end": 10,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "tilt",
+    "shiver_left",
+    "shiver_right",
+    "settle",
+    "level"
+   ],
+   "frame_count_rationale": "flight variant: a shiver runs through the crystal feathers, wing after wing",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "flight_lift_m": [
+    0.35,
     0.35,
     0.35,
     0.35,
@@ -471,9 +1409,9 @@
     "strike",
     "impact",
     "pull_up",
-    "level"
+    "level.2"
    ],
-   "frame_count_rationale": "Sturzflug-Stoss: sweep back, 45 deg nose down, claws forward for the strike = 0.8 s",
+   "frame_count_rationale": "Sturzflug-Stoss: sweep back, 45 deg nose down, claws forward and the wings snap open for the strike = 0.8 s",
    "game": {
     "height_px": [
      -24,
@@ -511,7 +1449,80 @@
     0.4,
     0.35
    ],
-   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude; the dive holds the body higher (the steep nose-down frames stay inside the frame)"
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "dive_spiral": {
+   "action": "EISSCHNEPFE_DIVE_SPIRAL",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "level",
+    "roll_left",
+    "whip_right",
+    "strike",
+    "impact",
+    "pull_up",
+    "level.2"
+   ],
+   "frame_count_rationale": "Sturzflug-Stoss with a twist through the approach (onto the left wing, then over onto the right); same timing and strike as dive",
+   "game": {
+    "height_px": [
+     -24,
+     -31,
+     -37,
+     -34,
+     -31,
+     -27,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      300,
+      500
+     ],
+     "impact_ms": 300,
+     "recovery_ms": 800
+    }
+   },
+   "flight_lift_m": [
+    0.35,
+    0.45,
+    0.55,
+    0.5,
+    0.45,
+    0.4,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
   },
   "frostfieder": {
    "action": "EISSCHNEPFE_FROSTFIEDER",
@@ -547,9 +1558,9 @@
     "follow",
     "hold",
     "recover",
-    "hover"
+    "hover.2"
    ],
-   "frame_count_rationale": "Frostfieder-Hieb: rear back, both wings forward in one beat fanning the shards = 0.8 s",
+   "frame_count_rationale": "Frostfieder-Hieb with both wings: rear back, the wings sweep forward and their feathers fan wide = 0.8 s",
    "game": {
     "height_px": [
      -24,
@@ -592,16 +1603,19 @@
    ],
    "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
   },
-  "land": {
-   "action": "EISSCHNEPFE_LAND",
+  "frostfieder_left": {
+   "action": "EISSCHNEPFE_FROSTFIEDER_LEFT",
    "frame_start": 1,
-   "frame_end": 20,
+   "frame_end": 16,
    "sample_frames": [
     1,
+    3,
     5,
+    7,
     9,
+    11,
     13,
-    17
+    15
    ],
    "fps": 10,
    "loop": false,
@@ -609,39 +1623,232 @@
     100,
     100,
     100,
-    200,
-    200
+    100,
+    100,
+    100,
+    100,
+    100
    ],
    "frame_semantics": [
-    "approach",
-    "flare",
-    "touch",
-    "fold",
-    "perched"
+    "hover",
+    "wind_up",
+    "wings_back",
+    "sweep",
+    "follow",
+    "hold",
+    "recover",
+    "hover.2"
    ],
-   "frame_count_rationale": "approach, flare, touch down, fold = 0.7 s",
+   "frame_count_rationale": "Frostfieder-Hieb with the left wing: the body winds up and the wing comes round like a blade; same timing",
    "game": {
     "height_px": [
      -24,
-     -14,
-     0,
-     0,
-     0
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
     ],
     "movement_weights": [
      0,
      0,
      0,
      0,
+     0,
+     0,
+     0,
      0
-    ]
+    ],
+    "events": {
+     "active_ms": [
+      300,
+      500
+     ],
+     "impact_ms": 300,
+     "recovery_ms": 800
+    }
    },
    "flight_lift_m": [
     0.35,
-    0.2,
-    0.0,
-    0.0,
-    0.0
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "frostfieder_right": {
+   "action": "EISSCHNEPFE_FROSTFIEDER_RIGHT",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "hover",
+    "wind_up",
+    "wings_back",
+    "sweep",
+    "follow",
+    "hold",
+    "recover",
+    "hover.2"
+   ],
+   "frame_count_rationale": "Frostfieder-Hieb with the right wing; same timing",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      300,
+      500
+     ],
+     "impact_ms": 300,
+     "recovery_ms": 800
+    }
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "eissplitter": {
+   "action": "EISSCHNEPFE_EISSPLITTER",
+   "frame_start": 1,
+   "frame_end": 20,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "hover",
+    "draw",
+    "fan_1",
+    "fan_2",
+    "fan_3",
+    "quiver",
+    "fling",
+    "follow",
+    "recover",
+    "hover.2"
+   ],
+   "frame_count_rationale": "Eissplitter-Salve: 0.6 s telegraph (the wings rise and their feathers fan out step by step), then both wings fling the shards = 1.0 s",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      600,
+      800
+     ],
+     "impact_ms": 600,
+     "recovery_ms": 1000
+    }
+   },
+   "flight_lift_m": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
    ],
    "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
   },
@@ -714,7 +1921,7 @@
     "crumple",
     "limp",
     "still",
-    "still"
+    "still.2"
    ],
    "frame_count_rationale": "ice cracks, wings flail, the body crumples, wings spread limp = 1.4 s",
    "game": {
@@ -739,6 +1946,549 @@
      0
     ]
    }
+  },
+  "stance": {
+   "action": "EISSCHNEPFE_STANCE",
+   "frame_start": 1,
+   "frame_end": 2,
+   "sample_frames": [
+    1
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100
+   ],
+   "frame_semantics": [
+    "stance"
+   ],
+   "frame_count_rationale": "the rest pose every ground clip starts from and ends in",
+   "game": {
+    "height_px": [
+     0
+    ],
+    "movement_weights": [
+     0
+    ]
+   }
+  },
+  "hop4": {
+   "action": "EISSCHNEPFE_HOP4",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L-R",
+    "stand_L-R",
+    "flight",
+    "flight.2"
+   ],
+   "frame_count_rationale": "4 poses at the world's 100 ms beat: 0.8 m/s in the game, 0.32 m a hop; both feet land, stand through the push and fly",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "hop4_start": {
+   "action": "EISSCHNEPFE_HOP4_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_L-R",
+    "flight"
+   ],
+   "frame_count_rationale": "out of the stance: the first hop, shorter, lands on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "hop4_stop": {
+   "action": "EISSCHNEPFE_HOP4_STOP",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L-R",
+    "stand_L-R"
+   ],
+   "frame_count_rationale": "out of the hop after its landing: the body passes over the feet it landed on and settles into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "hop4_left": {
+   "action": "EISSCHNEPFE_HOP4_LEFT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L-R",
+    "stand_L-R",
+    "flight",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one hop that turns an octant: the body and the feet turn only in the air and land along the new way",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "hop4_right": {
+   "action": "EISSCHNEPFE_HOP4_RIGHT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L-R",
+    "stand_L-R",
+    "flight",
+    "flight.2"
+   ],
+   "frame_count_rationale": "one hop that turns an octant: the body and the feet turn only in the air and land along the new way",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "hop6": {
+   "action": "EISSCHNEPFE_HOP6",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L-R",
+    "stand_L-R",
+    "flight",
+    "flight.2",
+    "flight.3",
+    "flight.4"
+   ],
+   "frame_count_rationale": "6 poses at the world's 100 ms beat: 0.8 m/s in the game, 0.48 m a hop; both feet land, stand through the push and fly",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "hop6_start": {
+   "action": "EISSCHNEPFE_HOP6_START",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_L-R",
+    "flight",
+    "flight.2"
+   ],
+   "frame_count_rationale": "out of the stance: the first hop, shorter, lands on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "hop6_stop": {
+   "action": "EISSCHNEPFE_HOP6_STOP",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L-R",
+    "stand_L-R"
+   ],
+   "frame_count_rationale": "out of the hop after its landing: the body passes over the feet it landed on and settles into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "hop6_left": {
+   "action": "EISSCHNEPFE_HOP6_LEFT",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L-R",
+    "stand_L-R",
+    "flight",
+    "flight.2",
+    "flight.3",
+    "flight.4"
+   ],
+   "frame_count_rationale": "one hop that turns an octant: the body and the feet turn only in the air and land along the new way",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "hop6_right": {
+   "action": "EISSCHNEPFE_HOP6_RIGHT",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L-R",
+    "stand_L-R",
+    "flight",
+    "flight.2",
+    "flight.3",
+    "flight.4"
+   ],
+   "frame_count_rationale": "one hop that turns an octant: the body and the feet turn only in the air and land along the new way",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_left": {
+   "action": "EISSCHNEPFE_TURN_LEFT",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_L-R",
+    "flight",
+    "flight.2"
+   ],
+   "frame_count_rationale": "an octant on the spot: a small hop, the body and the feet turn in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_right": {
+   "action": "EISSCHNEPFE_TURN_RIGHT",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_L-R",
+    "flight",
+    "flight.2"
+   ],
+   "frame_count_rationale": "an octant on the spot: a small hop, the body and the feet turn in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_hop": {
+   "action": "EISSCHNEPFE_TURN_HOP",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_L-R",
+    "flight",
+    "flight.2",
+    "flight.3"
+   ],
+   "frame_count_rationale": "startled: one hop on the spot, the game turns the facing while the feet are in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
   }
  },
  "palette": [
@@ -963,7 +2713,7 @@
   ]
  },
  "rig_setup": {
-  "note": "Rig gate 2026-09-29. Own named bird rig from the UniRig joints: BODY, NECK, HEAD (crest + beak), upper tail (TAIL.1-2) and the lower tail that reaches the ground (TAIL_LOW), wings of three segments (upper, fore, hand; the hand carries every crystal feather bone), short legs of thigh + shin + foot (toes on the foot) with foot IK, knee pole in front. .L = +X.",
+  "note": "Rig gate 2026-09-29. Own named bird rig from the UniRig joints: BODY, NECK, HEAD (crest + beak), upper tail (TAIL.1-2) and the lower tail that reaches the ground (TAIL_LOW), wings of three segments (upper, fore, hand; the hand carries every crystal feather bone), short legs of thigh + shin + foot (toes on the foot) with foot IK, knee pole in front. .L = +X. Wings extended 2026-10-08 (user: more wing bones): WING_UPPER keeps its place and the shoulder's weights, WING_ARM (the upper arm joint) hangs on it and carries the forearm; the hand keeps its own joint and carries the thumb feather (ALULA) and three crystal feather groups of two segments each (FEATHER_INNER / _MID / _TIP and their _END). Unposed, the new bones leave every older pose as it was.",
   "bones": [
    [
     "COG",
@@ -1024,10 +2774,17 @@
     true
    ],
    [
+    "WING_ARM.L",
+    "Bone_023.head",
+    "Bone_023.tail",
+    "WING_UPPER.L",
+    true
+   ],
+   [
     "WING_FORE.L",
     "Bone_022.head",
     "Bone_022.tail",
-    "WING_UPPER.L",
+    "WING_ARM.L",
     true
    ],
    [
@@ -1038,6 +2795,55 @@
     true
    ],
    [
+    "ALULA.L",
+    "Bone_047.head",
+    "Bone_046.tail",
+    "WING_HAND.L",
+    true
+   ],
+   [
+    "FEATHER_INNER.L",
+    "Bone_049.head",
+    "Bone_049.tail",
+    "WING_HAND.L",
+    true
+   ],
+   [
+    "FEATHER_INNER_END.L",
+    "Bone_048.head",
+    "Bone_048.tail",
+    "FEATHER_INNER.L",
+    true
+   ],
+   [
+    "FEATHER_MID.L",
+    "Bone_051.head",
+    "Bone_051.tail",
+    "WING_HAND.L",
+    true
+   ],
+   [
+    "FEATHER_MID_END.L",
+    "Bone_050.head",
+    "Bone_050.tail",
+    "FEATHER_MID.L",
+    true
+   ],
+   [
+    "FEATHER_TIP.L",
+    "Bone_053.head",
+    "Bone_053.tail",
+    "WING_HAND.L",
+    true
+   ],
+   [
+    "FEATHER_TIP_END.L",
+    "Bone_052.head",
+    "Bone_052.tail",
+    "FEATHER_TIP.L",
+    true
+   ],
+   [
     "WING_UPPER.R",
     "Bone_028.head",
     "Bone_027.tail",
@@ -1045,10 +2851,17 @@
     true
    ],
    [
+    "WING_ARM.R",
+    "Bone_027.head",
+    "Bone_027.tail",
+    "WING_UPPER.R",
+    true
+   ],
+   [
     "WING_FORE.R",
     "Bone_026.head",
     "Bone_026.tail",
-    "WING_UPPER.R",
+    "WING_ARM.R",
     true
    ],
    [
@@ -1056,6 +2869,55 @@
     "Bone_025.head",
     "Bone_060.tail",
     "WING_FORE.R",
+    true
+   ],
+   [
+    "ALULA.R",
+    "Bone_055.head",
+    "Bone_054.tail",
+    "WING_HAND.R",
+    true
+   ],
+   [
+    "FEATHER_INNER.R",
+    "Bone_057.head",
+    "Bone_057.tail",
+    "WING_HAND.R",
+    true
+   ],
+   [
+    "FEATHER_INNER_END.R",
+    "Bone_056.head",
+    "Bone_056.tail",
+    "FEATHER_INNER.R",
+    true
+   ],
+   [
+    "FEATHER_MID.R",
+    "Bone_059.head",
+    "Bone_059.tail",
+    "WING_HAND.R",
+    true
+   ],
+   [
+    "FEATHER_MID_END.R",
+    "Bone_058.head",
+    "Bone_058.tail",
+    "FEATHER_MID.R",
+    true
+   ],
+   [
+    "FEATHER_TIP.R",
+    "Bone_061.head",
+    "Bone_061.tail",
+    "WING_HAND.R",
+    true
+   ],
+   [
+    "FEATHER_TIP_END.R",
+    "Bone_060.head",
+    "Bone_060.tail",
+    "FEATHER_TIP.R",
     true
    ],
    [
@@ -1144,10 +3006,10 @@
    "Bone_005": "TAIL_LOW",
    "Bone_004": "TAIL_LOW",
    "Bone_024": "WING_UPPER.L",
-   "Bone_023": "WING_UPPER.L",
+   "Bone_023": "WING_ARM.L",
    "Bone_022": "WING_FORE.L",
    "Bone_028": "WING_UPPER.R",
-   "Bone_027": "WING_UPPER.R",
+   "Bone_027": "WING_ARM.R",
    "Bone_026": "WING_FORE.R",
    "Bone_019": "HEAD",
    "Bone_018": "HEAD",
@@ -1157,23 +3019,23 @@
    "Bone_044": "HEAD",
    "Bone_045": "HEAD",
    "Bone_021": "WING_HAND.L",
-   "Bone_046": "WING_HAND.L",
-   "Bone_047": "WING_HAND.L",
-   "Bone_048": "WING_HAND.L",
-   "Bone_049": "WING_HAND.L",
-   "Bone_050": "WING_HAND.L",
-   "Bone_051": "WING_HAND.L",
-   "Bone_052": "WING_HAND.L",
-   "Bone_053": "WING_HAND.L",
+   "Bone_046": "ALULA.L",
+   "Bone_047": "ALULA.L",
+   "Bone_048": "FEATHER_INNER_END.L",
+   "Bone_049": "FEATHER_INNER.L",
+   "Bone_050": "FEATHER_MID_END.L",
+   "Bone_051": "FEATHER_MID.L",
+   "Bone_052": "FEATHER_TIP_END.L",
+   "Bone_053": "FEATHER_TIP.L",
    "Bone_025": "WING_HAND.R",
-   "Bone_054": "WING_HAND.R",
-   "Bone_055": "WING_HAND.R",
-   "Bone_056": "WING_HAND.R",
-   "Bone_057": "WING_HAND.R",
-   "Bone_058": "WING_HAND.R",
-   "Bone_059": "WING_HAND.R",
-   "Bone_060": "WING_HAND.R",
-   "Bone_061": "WING_HAND.R",
+   "Bone_054": "ALULA.R",
+   "Bone_055": "ALULA.R",
+   "Bone_056": "FEATHER_INNER_END.R",
+   "Bone_057": "FEATHER_INNER.R",
+   "Bone_058": "FEATHER_MID_END.R",
+   "Bone_059": "FEATHER_MID.R",
+   "Bone_060": "FEATHER_TIP_END.R",
+   "Bone_061": "FEATHER_TIP.R",
    "Bone_014": "LEG_UPPER.L",
    "Bone_013": "LEG_LOWER.L",
    "Bone_012": "LEG_FOOT.L",
@@ -1195,6 +3057,199 @@
    "Bone_033": "LEG_FOOT.R",
    "Bone_034": "LEG_FOOT.R"
   },
-  "weight_default": "BODY"
+  "weight_default": "BODY",
+  "plan": {
+   "note": "Rig points the planned locomotion works with (gaits.py, poses.py; master metres, +X = the model's left, -Y = forward), measured on the built rig; creature_rig.plan_faults fails the build when the rig differs. limbs in the order of rig_setup.legs (the planner's limb order and the order of feet_m): paw = the IK control (the ankle; the foot and its claws hang on it down to the ground), root = the head of the chain's first bone, length = the chain's stretched length, pole = the IK pole, fold = the shortest the chain folds (the difference of its two bones), girdle = the bone the leg hangs on (BODY, which pitches about pivot). cog = the COG's foot on the ground. tail = the lengths of TAIL.1-2.",
+   "limbs": [
+    {
+     "name": "L",
+     "paw": [
+      0.1243,
+      -0.0226,
+      0.3029
+     ],
+     "root": [
+      0.0867,
+      0.1583,
+      0.4913
+     ],
+     "length": 0.2834,
+     "pole": [
+      0.0942,
+      -0.1068,
+      0.4084
+     ],
+     "girdle": "BODY",
+     "fold": 0.1142
+    },
+    {
+     "name": "R",
+     "paw": [
+      -0.1394,
+      0.0528,
+      0.2803
+     ],
+     "root": [
+      -0.1545,
+      0.1432,
+      0.4763
+     ],
+     "length": 0.2925,
+     "pole": [
+      -0.1846,
+      -0.0541,
+      0.3858
+     ],
+     "girdle": "BODY",
+     "fold": 0.0745
+    }
+   ],
+   "pivot": [
+    -0.0414,
+    0.1884,
+    0.6496
+   ],
+   "cog": [
+    -0.0264,
+    0.0452,
+    0.0
+   ],
+   "tail": [
+    0.3619,
+    0.702
+   ]
+  }
+ },
+ "runtime": {
+  "note": "game presentation of the Eisschnepfe's locomotion (eisschnepfe.gd / fragment_mob.gd, exported into library.json runtime): the rest clip, each foot's own ground contact (push radius in the cover, the surface step sound's trim: the landing of a hop is heard by the ground alone, how close to its rest height a foot in the motion data stands on the ground: a planned foot stands at exactly 0), the gait table of its hops written by tools/blender_pixel/gait_specs.py from gaits.py (gaits, enters, turns, stand_turns) and the flight table (flight: per way of flying its loop and the clips that turn an octant, the clips between two ways of flying, the variants shown now and then in the glide)",
+  "rest_clip": "stance",
+  "foot_radius_m": 0.04,
+  "footfall_surface_db": 0.0,
+  "foot_planted_m": 0.001,
+  "flight": {
+   "modes": {
+    "flap": {
+     "loop": "flap",
+     "left": "flap_left",
+     "right": "flap_right"
+    },
+    "glide": {
+     "loop": "glide",
+     "left": "glide_left",
+     "right": "glide_right"
+    },
+    "hover": {
+     "loop": "hover",
+     "left": "hover_turn_left",
+     "right": "hover_turn_right"
+    },
+    "climb": {
+     "loop": "climb"
+    },
+    "sink": {
+     "loop": "sink"
+    }
+   },
+   "changes": {
+    "flap": {
+     "glide": "flap_to_glide"
+    },
+    "glide": {
+     "flap": "glide_to_flap"
+    }
+   },
+   "variants": {
+    "glide": [
+     "fly_dip",
+     "fly_cry",
+     "fly_shake"
+    ]
+   }
+  },
+  "gaits": {
+   "hop4": {
+    "speed_mps": 0.8,
+    "loop": "hop4",
+    "start": "hop4_start",
+    "exits": {
+     "0": {
+      "stop": "hop4_stop",
+      "left": "hop4_left",
+      "right": "hop4_right",
+      "to": {}
+     }
+    },
+    "hop_turn": false
+   },
+   "hop6": {
+    "speed_mps": 0.8,
+    "loop": "hop6",
+    "start": "hop6_start",
+    "exits": {
+     "0": {
+      "stop": "hop6_stop",
+      "left": "hop6_left",
+      "right": "hop6_right",
+      "to": {}
+     }
+    },
+    "hop_turn": false
+   }
+  },
+  "enters": {
+   "hop4_start": [
+    "hop4",
+    0
+   ],
+   "hop4_left": [
+    "hop4",
+    0
+   ],
+   "hop4_right": [
+    "hop4",
+    0
+   ],
+   "hop6_start": [
+    "hop6",
+    0
+   ],
+   "hop6_left": [
+    "hop6",
+    0
+   ],
+   "hop6_right": [
+    "hop6",
+    0
+   ]
+  },
+  "turns": {
+   "hop4_left": -1,
+   "hop4_right": 1,
+   "hop6_left": -1,
+   "hop6_right": 1,
+   "turn_left": -1,
+   "turn_right": 1
+  },
+  "stand_turns": {
+   "left": "turn_left",
+   "right": "turn_right",
+   "hop": "turn_hop",
+   "hop_pose": 2
+  }
+ },
+ "gait_review": {
+  "old_version": "v1",
+  "old": {
+   "hop4": {
+    "clip": "hop",
+    "rate": 1.0,
+    "label": "v1: hop (6 poses, gliding at 0.8 m/s)"
+   },
+   "hop6": {
+    "clip": "hop",
+    "rate": 1.0,
+    "label": "v1: hop (6 poses, gliding at 0.8 m/s)"
+   }
+  }
  }
 }
