@@ -203,6 +203,10 @@ commands = [
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),
+    # A4.95: loading (LoadJob phases and progress; the app's load of a real
+    # world: every phase at its counter, no play before all are done, cancel,
+    # a stale request, the start deadline; warm-up and threaded preload).
+    ('load-tests', ['--headless', '--script', 'res://tests/test_load_job.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

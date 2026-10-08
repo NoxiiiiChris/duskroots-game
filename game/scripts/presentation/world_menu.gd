@@ -368,14 +368,21 @@ func show_loading(descriptor: WorldDescriptor) -> void:
 	app.request_pixel_ui_layout()
 
 func _process(_delta: float) -> void:
-	if view!="loading" or _progress_bar==null or app.world_root==null or not app.world_root.has_method("load_progress"): return
-	var progress: Dictionary = app.world_root.load_progress()
-	var total := maxi(1,int(progress.total))
-	_progress_bar.set_value(float(progress.done)/float(total))
-	match str(progress.status):
-		"LOADING": _progress_label.text = _t("LOAD_TERRAIN") % [progress.done,total]
-		"COLLISION_READY": _progress_label.text = _t("LOAD_SPAWN")
-		_: _progress_label.text = _t("LOAD_ALMOST")
+	if view!="loading" or _progress_bar==null or app.load_job==null: return
+	var job: LoadJob = app.load_job
+	_progress_bar.set_value(job.progress())
+	_progress_label.text = load_text(job)
+
+## What the load is doing right now, from the job's phase and counters.
+func load_text(job: LoadJob) -> String:
+	match job.phase():
+		LoadJob.TERRAIN:
+			var read := job.counters(LoadJob.TERRAIN)
+			return _t("LOAD_TERRAIN") % [read.x,read.y]
+		LoadJob.SPAWN: return _t("LOAD_SPAWN")
+		LoadJob.SURROUNDINGS: return _t("LOAD_SURROUNDINGS")
+		LoadJob.WARMUP: return _t("LOAD_WARMUP")
+	return _t("LOAD_ALMOST")
 
 func show_failed(descriptor: WorldDescriptor, reason: String) -> void:
 	_begin_view("failed")

@@ -92,6 +92,15 @@ var app_state := "startup"
 ## never activate gameplay.
 var load_epoch := 0
 var load_error := ""
+## The open load request (A4.95): four phases with real counters. Play starts
+## only when it has finished; the loading screen reads nothing else.
+var load_job: LoadJob
+## The player stands on verified spawn ground while the job still runs.
+var _spawn_placed := false
+## Running from the title on: the world's shaders drawn once, and the prop
+## textures loaded on threads (LocalLoadJob waits for both before a reveal).
+var warmup: RenderWarmup
+var shared_preload: SharedPreload
 
 func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
@@ -177,6 +186,10 @@ func _ready() -> void:
 	add_child(ambience)
 	ambience.configure(audio)
 	app_state = "title"
+	shared_preload = SharedPreload.new()
+	add_child(shared_preload)
+	warmup = RenderWarmup.new()
+	add_child(warmup)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
@@ -205,6 +218,9 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	descriptor = target
 	app_state = "loading"
 	world_root = create_world()
+	# The request counts from here: this is the player's confirmation.
+	load_job = LocalLoadJob.create(world_root,load_epoch,target!=null,warm_sources())
+	if world_root is GeneratedWorld: world_root.behind_loading_screen = true
 	if world_root is GeneratedWorld and target!=null:
 		world_root.seed_text = target.seed
 		world_root.edits_folder = catalogue.folder_for(target.world_id)+"/"+WorldCatalogue.EDITS_FOLDER
@@ -275,6 +291,9 @@ func close_world(save: bool) -> bool:
 	if save and started and session.save_enabled and not session.save_session():
 		return false
 	load_epoch += 1
+	if load_job!=null: load_job.cancel()
+	load_job = null
+	_spawn_placed = false
 	set_world_paused(false)
 	started = false
 	world_ready = false
@@ -394,19 +413,7 @@ func _physics_process(_delta: float) -> void:
 	if world_root==null or player==null:
 		return
 	if not world_ready:
-		# A catalogue world never falls back to the bootstrap floor: the
-		# request fails visibly with retry/back instead.
-		if descriptor!=null and world_root is GeneratedWorld and world_root.status=="FAILED_FALLBACK":
-			_fail_load(DuskrootLocale.t("MSG_WORLD_PREPARE")+str(world_root.failure))
-			return
-		world_root.prepare_spawn_for(player)
-		if world_root.is_ready_for_play():
-			world_ready = true
-			reset_position()
-			focus = player.position+Vector3(0,0,-1)
-			place_camera()
-			player.set_physics_process(true)
-			_world_ready_reached(load_epoch)
+		_advance_load()
 		return
 	world_root.set_focus(player.position)
 	player.read_ground(world_root)
@@ -417,11 +424,38 @@ func _physics_process(_delta: float) -> void:
 		player.position = last_safe_position
 		player.velocity = Vector3.ZERO
 
+## One step of the open load request: the player is placed as soon as the
+## spawn ground is verified; play starts when the job has finished every
+## phase, so nothing loads in after the reveal.
+func _advance_load() -> void:
+	# A catalogue world never falls back to the bootstrap floor: the request
+	# fails visibly with retry/back instead (LocalLoadJob.fail_on_fallback).
+	if load_job!=null and load_job.state==LoadJob.State.FAILED:
+		_fail_load(DuskrootLocale.t("MSG_WORLD_PREPARE")+load_job.error)
+		return
+	if not _spawn_placed:
+		world_root.prepare_spawn_for(player)
+		if not world_root.is_ready_for_play(): return
+		_spawn_placed = true
+		reset_position()
+		focus = player.position+Vector3(0,0,-1)
+		place_camera()
+		player.set_physics_process(true)
+	if load_job!=null and not load_job.done(): return
+	world_ready = true
+	if world_root is GeneratedWorld: world_root.behind_loading_screen = false
+	_world_ready_reached(load_epoch)
+
+## What must be loaded and drawn before a world is revealed (LocalLoadJob).
+func warm_sources() -> Array:
+	return [shared_preload,warmup]
+
 func place_camera() -> void:
 	camera.position = focus + CAMERA_OFFSET
 	camera.look_at(focus,Vector3.UP)
 
 func _process(delta: float) -> void:
+	if load_job!=null: load_job.poll()
 	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))

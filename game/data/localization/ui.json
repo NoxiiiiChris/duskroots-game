@@ -1490,5 +1490,29 @@
  "WORLD_INFO_PLAY_HOURS": {
   "en": "%d h %02d min",
   "de": "%d h %02d min"
+ },
+ "LOAD_SURROUNDINGS": {
+  "en": "Setting plants, water and buildings…",
+  "de": "Pflanzen, Wasser und Bauten werden gesetzt …"
+ },
+ "LOAD_WARMUP": {
+  "en": "Preparing light and sound…",
+  "de": "Bereite Licht und Klang vor …"
+ },
+ "LOAD_PHASE_TERRAIN": {
+  "en": "Terrain",
+  "de": "Gelände"
+ },
+ "LOAD_PHASE_SPAWN": {
+  "en": "Start",
+  "de": "Startplatz"
+ },
+ "LOAD_PHASE_SURROUNDINGS": {
+  "en": "Surroundings",
+  "de": "Umgebung"
+ },
+ "LOAD_PHASE_WARMUP": {
+  "en": "Warm-up",
+  "de": "Vorwärmen"
  }
 }

@@ -119,6 +119,13 @@ static func create(source: StructureLayer, terrain_authority: TerrainEditAuthori
 	authority.supply.auth = authority
 	return authority
 
+## Breaks the links back from the helpers when the world closes: they and the
+## authority hold each other, so without this neither they nor the terrain
+## authority, the edits and the generator behind them would ever be freed.
+func release() -> void:
+	plate_ops.auth = null
+	supply.auth = null
+
 func revision() -> int:
 	return maxi(terrain.edits.revision,layer.revision)
 
