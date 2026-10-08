@@ -88,6 +88,14 @@ cutaway_near_col={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+cutaway_view_band={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cutaway_view_floor={
+"type": "float",
+"value": 0.0
+}
 sun_direction={
 "type": "vec3",
 "value": Vector3(-0.574, 0.819, 0)

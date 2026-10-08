@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_water_fill.gdshaderinc"
 // Pixel-art lava of the ash fields (fragment mobs, user 2026-09-29/30), the
@@ -157,6 +158,7 @@ float cooled(vec2 p) {
 }
 
 void fragment() {
+	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec2 texel = floor(world_pos.xz * px_per_metre);
 	if (water_fill_hidden(texel, px_per_metre)) discard;
 	float steps = floor(TIME * step_fps);

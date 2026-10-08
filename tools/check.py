@@ -198,6 +198,8 @@ commands = [
     # A4.8: the depth forms (frequency per climate, depth at most 16 m, the
     # spawn clear, gorges, craters and spiral sinkholes walked in and out).
     ('depth-form-tests', ['--headless', '--script', 'res://tests/test_depth_forms.gd']),
+    # A4.8: the depth view (opens only in depressions, the dithered band).
+    ('depth-view-tests', ['--headless', '--script', 'res://tests/test_depth_view.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

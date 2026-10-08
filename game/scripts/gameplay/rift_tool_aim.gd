@@ -63,7 +63,8 @@ func update() -> void:
 			return
 	_aim_hit(_ray(from,along*200.0,mask))
 
-## A physics ray that passes through geometry the housing cutaway hides.
+## A physics ray that passes through geometry the housing cutaway hides or
+## the depth view dithers.
 func _ray(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
 	var view: StructurePresenter = tool.world.structure_view
 	var space := tool.get_world_3d().direct_space_state
@@ -74,7 +75,7 @@ func _ray(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(start,end,mask))
 		if hit.is_empty() or view==null: return hit
 		var structure := (hit.collider as Node).has_meta("structure_chunk")
-		if not view.cutaway.hides(hit.position,structure): return hit
+		if not view.cutaway.hides(hit.position,structure) and not view.depth_view.hides(hit.position): return hit
 		start = (hit.position as Vector3)+direction*0.02
 	return {}
 
