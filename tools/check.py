@@ -178,6 +178,17 @@ def check_roadmap() -> None:
         raise SystemExit(result.stderr.strip() or 'Roadmap check failed')
 
 
+def check_menu_assets() -> None:
+    """A4.95: the input icons and the menu codex frames match their provenance
+    (hashes, nothing unlisted); the icons are also rebuilt from the archived
+    pack and compared pixel for pixel where the archive is on this machine."""
+    for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py'):
+        result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
+        print(result.stdout.strip())
+        if result.returncode:
+            raise SystemExit(result.stderr.strip() or f'Menu asset check failed: {script}')
+
+
 root = Path(__file__).resolve().parent.parent
 # Ceiling per Godot run, wall time: it only catches a run that hangs. The
 # water fit suite meshes 243 chunks and the edit scenes (about four minutes
@@ -218,6 +229,7 @@ check_roadmap()
 check_typography()
 check_hud_assets()
 check_surface_textures()
+check_menu_assets()
 (root / 'artifacts').mkdir(exist_ok=True)
 godot_counts = {}
 for name, args in commands:

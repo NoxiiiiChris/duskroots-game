@@ -1,0 +1,121 @@
+{
+ "inputs": {
+  "atlas_index.json": "27cc6db62af52fee4d1e966a2420774df29224b06d8bcb58468508ad54a44243",
+  "styles.json": "b41627020915a561dd094ede5e6abee93ba0066f697f20af69ff46108b79b7c7"
+ },
+ "outputs": {
+  "index.json": {
+   "sha256": "17020f90365c6d6a119a81336ab5b0a048879d383ad30c31c8e741feca88306e"
+  },
+  "ink.png": {
+   "pixels_sha256": "c1250b4baa2ab41f8b99961710fa91804e7a8041b1c84c55f435d946a84d85e4",
+   "sha256": "d34af86ef5a09535dfafdfeeb82a598b521f527d5ca29e53f32e9e1d74737cb8",
+   "size": [
+    256,
+    1056
+   ]
+  },
+  "rune_stone.png": {
+   "pixels_sha256": "295cf589fd6c1805b77a6228bf0ed274b24fe0b87e0aff2f5870b43bce6a8a5f",
+   "sha256": "b95bea7559f80808be0f3fbbb1a7792c87dc529e96496d33e7ec5a7bc85571da",
+   "size": [
+    256,
+    1056
+   ]
+  }
+ },
+ "pack": {
+  "author": "Vryell",
+  "credits": [
+   "Input icons: Controllers and Keyboard by Vryell (vryell.itch.io), recoloured.",
+   "Icon palette: Rosy 42 by PineTreePizza, with three blues from edg32."
+  ],
+  "licence": "Purchased on itch.io. The pack ships no licence file (only Thanks.txt); commercial use confirmed by the user on 2026-10-08.",
+  "title": "Controllers and Keyboard",
+  "url": "https://vryell.itch.io/"
+ },
+ "sources": [
+  {
+   "bytes": 104,
+   "file": "Palette/Palette.txt",
+   "sha256": "07610bd1590418eb7dad4e94de420bbde540556f998ad43c4dc466827dedf42f"
+  },
+  {
+   "bytes": 266,
+   "file": "Palette/rosyandblue.png",
+   "sha256": "3c6262a7345c6ef6bc3e8a9787a499be0fc93596e1a605077b572a6bb9e09446"
+  },
+  {
+   "bytes": 264,
+   "file": "Thanks.txt",
+   "sha256": "e0714bb761637e2bba95f003b255e48a28703092cf94c2b8c54457a3af6eb3e6"
+  },
+  {
+   "bytes": 4328,
+   "file": "controller_minimal.png",
+   "sha256": "ed17c9fcce445d111c250b9a2632c7c44770420ebd28c5dd6bc3ff7be4ec553f"
+  },
+  {
+   "bytes": 7266,
+   "file": "controller_ps.png",
+   "sha256": "57c8317e1565836fba32aefb4e2b4b3e4cc27dd121eb7f5f5b7ee014a2c9fcaa"
+  },
+  {
+   "bytes": 7529,
+   "file": "controller_switch.png",
+   "sha256": "fa635ac4b7b5cc8082c7d81670ae9b9587b0a954e18a63d7842893c3f13e9254"
+  },
+  {
+   "bytes": 5798,
+   "file": "controller_xbox.png",
+   "sha256": "3836b3f47bc96e6ff6fec6dd05f164c629cf2022137c6246d7729e0fce798321"
+  },
+  {
+   "bytes": 6290,
+   "file": "cursors.png",
+   "sha256": "6af9a84b7d8b7a316a89e1c2ac27eb03b0571d808a7cf24cf315a2ad959b1c7d"
+  },
+  {
+   "bytes": 7957,
+   "file": "kb_dark_all.png",
+   "sha256": "1028aeb1eccf838e361ffe90c1fa276889e84985f76d44af3c651dd097fadd73"
+  },
+  {
+   "bytes": 3821,
+   "file": "kb_dark_alphanumeric.png",
+   "sha256": "ce450858ca6103a45c4624e5a5a673db8e78ac62cfe628e2b66854876dd6d024"
+  },
+  {
+   "bytes": 4523,
+   "file": "kb_dark_symbols.png",
+   "sha256": "d4b9c09efb026eef8ea0a80e716268c5d092f13ad8ecfc3f5009ecb80d88dfc9"
+  },
+  {
+   "bytes": 8104,
+   "file": "kb_light_all.png",
+   "sha256": "56b26d4b906a7b62d6eb2e2b8e6c2021042c696fb6e3fa5fee3267a6296ed4b5"
+  },
+  {
+   "bytes": 3870,
+   "file": "kb_light_alphanumeric.png",
+   "sha256": "4a6b86e5aea4209d4660237fb4a377b3a66bb6269ec2768af10bbe0a7fad00b4"
+  },
+  {
+   "bytes": 4701,
+   "file": "kb_light_symbols.png",
+   "sha256": "719983d84967012324f31ddc8ec03e314fa92699bc9ab3aa1a5d7876250ef74d"
+  },
+  {
+   "bytes": 1669,
+   "file": "mouse.png",
+   "sha256": "be3fde125048e5bb1cb174f73d48bdfaf3a739d2fb1865a13654b9d7012ac88c"
+  },
+  {
+   "bytes": 2181,
+   "file": "sticks.png",
+   "sha256": "ff79d736416a23a5bb851c082fd99c2b1807d45451ff107d0ec135fdf2001b4c"
+  }
+ ],
+ "tool": "tools/input_icons/build_input_icons.py",
+ "version": 1
+}

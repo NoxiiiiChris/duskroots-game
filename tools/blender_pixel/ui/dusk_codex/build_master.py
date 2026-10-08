@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1]))
 import blender_render_rig as br  # noqa: E402
 import geometry as g  # noqa: E402
+import variant  # noqa: E402
 
 REPO = HERE.parents[3]
 SPEC = g.SPEC
@@ -157,7 +158,7 @@ def build(save: bool = True) -> None:
     background.inputs["Strength"].default_value = light["ambient"]
     scene.frame_start, scene.frame_end = 1, 1
     if save:
-        path = REPO / SPEC["blend"]
+        path = variant.BLEND
         path.parent.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(path), relative_remap=True, compress=True)
         print("BOOK_MASTER", path)

@@ -1166,6 +1166,16 @@
     "rise": 2,
     "life": 3
   },
+  "variants": {
+    "notes": "Build variants (build.py --variant <name>, read by variant.py). A variant only switches parts off; it saves its own master and frames below 'out' and never writes the tracked master or textures.",
+    "menu": {
+      "notes": "Menu books (user 2026-10-07): no bookmark symbolism in menus, so no chapter tabs and no ribbon; the Dämmerkodex itself keeps both. Clips: the closed book on the title, open and close, the breathing open book, a page turn each way; static_open is the post's flat-light reference.",
+      "tabs": false,
+      "ribbon": false,
+      "out": "build/codex_menu",
+      "clips": ["static_open", "static_closed", "open", "close", "turn_fwd", "turn_back", "idle"]
+    }
+  },
   "language": "de",
   "entries_notes": "Entries are data: entries/<chapter id>/<entry id>.json (codex_data.py documents the format); a chapter's 'layout' is the default page layout of its entries, 'source' takes entries from the game (ancient_registry). Player findings live apart (entries/_progress.json for the preview, the save later)."
 }

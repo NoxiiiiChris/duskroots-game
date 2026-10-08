@@ -56,8 +56,8 @@
   "de": "Abbrechen"
  },
  "CREDITS_BODY": {
-  "en": "An original Duskroot world in progress.\nBuilt with Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanet previews: PixelPlanets by Deep-Fold (MIT).\nFonts: Rubik and Pixelify Sans (SIL OFL 1.1).\nConcept art: AI-generated pitch references.",
-  "de": "Eine eigene Duskroot-Welt im Entstehen.\nErstellt mit der Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanetenvorschau: PixelPlanets von Deep-Fold (MIT).\nSchriften: Rubik und Pixelify Sans (SIL OFL 1.1).\nKonzeptkunst: KI-generierte Pitch-Referenzen."
+  "en": "An original Duskroot world in progress.\nBuilt with Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanet previews: PixelPlanets by Deep-Fold (MIT).\nFonts: Rubik and Pixelify Sans (SIL OFL 1.1).\nConcept art: AI-generated pitch references.\nInput icons: Controllers and Keyboard by Vryell, recoloured (palette Rosy 42 by PineTreePizza with three edg32 blues).",
+  "de": "Eine eigene Duskroot-Welt im Entstehen.\nErstellt mit der Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanetenvorschau: PixelPlanets von Deep-Fold (MIT).\nSchriften: Rubik und Pixelify Sans (SIL OFL 1.1).\nKonzeptkunst: KI-generierte Pitch-Referenzen.\nEingabe-Icons: Controllers and Keyboard von Vryell, umgefärbt (Palette Rosy 42 von PineTreePizza mit drei edg32-Blautönen)."
  },
  "DELETE_BODY": {
   "en": "\"%s\" will be deleted permanently. This cannot be undone.",

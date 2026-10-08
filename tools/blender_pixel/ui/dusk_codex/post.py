@@ -33,11 +33,12 @@ import world_props  # noqa: E402  (C+ ramps: one look for every prop)
 sys.path.insert(0, str(HERE))
 import geometry  # noqa: E402  (layout: frame position of the margin cracks)
 import tab_motion  # noqa: E402
+import variant  # noqa: E402
 from codes import BASE_TONE, SLOT_BITS, TONE_INDEX, palette as book_palette  # noqa: E402
 
 SPEC = json.loads((HERE / "codex.json").read_text())
-RAW = REPO / "build/codex/raw"
-OUT = REPO / "build/codex/frames"
+RAW = variant.OUT / "raw"
+OUT = variant.OUT / "frames"
 POST = SPEC["post"]
 CUTS = SPEC["light"]["cuts"]
 PALETTE = book_palette(SPEC)
