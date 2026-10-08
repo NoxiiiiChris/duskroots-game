@@ -21,6 +21,15 @@
         "Rubik.ttf": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
         "Rubik-OFL.txt": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb"
       }
+    },
+    "Duskroot Codex": {
+      "role": "codex pages",
+      "license": "Project-owned (generated from the project's own glyphs)",
+      "source": "tools/blender_pixel/ui/dusk_codex/pixelfont.py, exported by tools/blender_pixel/ui/dusk_codex/export_font.py",
+      "files": {
+        "codex_pixel.png": "4b77ecfed4cb83c5812b3433d2875e9127e915c9e390e2f5ed6b712afac35122",
+        "codex_pixel.fnt": "8803d20d5cc13d6cf07b108bdb937df3efe8a183c458ae3e4990c029a6f6e201"
+      }
     }
   }
 }

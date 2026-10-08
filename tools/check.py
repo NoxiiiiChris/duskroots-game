@@ -12,12 +12,18 @@ import re
 def check_typography() -> None:
     font_dir = root / 'game/art/fonts'
     provenance = json.loads((font_dir / 'provenance.json').read_text())
-    expected_roles = {'Pixelify Sans': 'lore, dialogue, Label3D world text', 'Rubik': 'all screen UI'}
+    open_font = 'SIL Open Font License 1.1'
+    # The codex pixel font (A4.95, user 2026-10-08) is the project's own: the
+    # glyphs of the codex cards, exported as a bitmap font.
+    own_font = "Project-owned (generated from the project's own glyphs)"
+    expected_roles = {'Pixelify Sans': ('lore, dialogue, Label3D world text', open_font),
+                      'Rubik': ('all screen UI', open_font),
+                      'Duskroot Codex': ('codex pages', own_font)}
     if set(provenance.get('families', {})) != set(expected_roles):
-        raise SystemExit('Typography provenance must declare Pixelify Sans and Rubik')
-    for family, role in expected_roles.items():
+        raise SystemExit('Typography provenance must declare Pixelify Sans, Rubik and Duskroot Codex')
+    for family, (role, license_name) in expected_roles.items():
         record = provenance['families'][family]
-        if record.get('role') != role or record.get('license') != 'SIL Open Font License 1.1':
+        if record.get('role') != role or record.get('license') != license_name:
             raise SystemExit(f'Font provenance role/license mismatch: {family}')
         for name, expected in record.get('files', {}).items():
             if hashlib.sha256((font_dir / name).read_bytes()).hexdigest() != expected:
@@ -36,6 +42,11 @@ def check_typography() -> None:
                      'oversampling=1.0'):
         if required not in rubik_settings:
             raise SystemExit(f'Rubik import policy missing: {required}')
+    # The codex font's files are the glyphs of pixelfont.py, nothing else.
+    result = subprocess.run([sys.executable, str(root / 'tools/blender_pixel/ui/dusk_codex/export_font.py'), '--check'],
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit(result.stderr.strip() or 'Codex font check failed')
     if 'theme/custom="res://art/fonts/theme.tres"' not in (root / 'game/project.godot').read_text():
         raise SystemExit('Global typography theme missing')
     for path in (root / 'game/scripts').rglob('*.gd'):
@@ -61,7 +72,7 @@ def check_typography() -> None:
         content = path.read_text()
         if 'Rubik' not in content or 'Pixelify Sans' not in content or 'typography.md' not in content:
             raise SystemExit(f'Binding typography contract missing: {path}')
-    print('TYPOGRAPHY: verified Rubik/Pixelify provenance, license, renderer policy and instruction contract')
+    print('TYPOGRAPHY: verified Rubik/Pixelify/codex font provenance, license, renderer policy and instruction contract')
 
 
 def check_hud_assets() -> None:

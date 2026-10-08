@@ -6,7 +6,9 @@ extends SceneTree
 ##     pages over; callbacks run once, at the clip's end;
 ##   * the pages' rest rectangles come from the idle frame's uv map;
 ##   * only the still open book passes input on: a click inside a page
-##     reaches the widget under it, keys go to the active page.
+##     reaches the widget under it, keys go to the active page;
+##   * the codex pixel font: one glyph pixel per texel at its size, lower case
+##     shows the upper-case glyphs, other characters fall back to the lore font.
 
 const STEP := 0.1
 const EPSILON := 0.001
@@ -28,7 +30,21 @@ func seconds_of(book: CodexBook, clip: String) -> float:
 	for duration: float in book.clips[clip].durations: total += duration
 	return total
 
+func font() -> void:
+	var codex := DuskrootTypography.CODEX
+	var size := DuskrootTypography.CODEX_SIZE
+	check(codex!=null and size==7,"the codex font is a typography role")
+	for text: String in ["A","Z","a","z","Ä","ä","0","9","%","+","→",":","?"]:
+		check(codex.has_char(text.unicode_at(0)),"the codex font has '%s'" % text)
+	# Advance = glyph width + 1; the widest glyphs are five pixels.
+	check(codex.get_string_size("AB",HORIZONTAL_ALIGNMENT_LEFT,-1,size).x==12.0,"two wide glyphs advance twelve pixels (%s)" % codex.get_string_size("AB",HORIZONTAL_ALIGNMENT_LEFT,-1,size).x)
+	check(codex.get_string_size("I I",HORIZONTAL_ALIGNMENT_LEFT,-1,size).x==codex.get_string_size("I",HORIZONTAL_ALIGNMENT_LEFT,-1,size).x*2.0+4.0,"a space advances four pixels")
+	check(codex.get_string_size("duskroot",HORIZONTAL_ALIGNMENT_LEFT,-1,size)==codex.get_string_size("DUSKROOT",HORIZONTAL_ALIGNMENT_LEFT,-1,size),"lower case shows the upper-case glyphs")
+	check(codex.get_height(size)==9.0,"a line is nine pixels high (%s)" % codex.get_height(size))
+	check(codex.has_char("@".unicode_at(0)),"a character outside the font falls back to the lore font")
+
 func run() -> void:
+	font()
 	var missing := CodexBook.new()
 	check(not missing.configure("res://assets/runtime/ui/no_such_book/") and not missing.ready_to_show,"a folder without an export is refused")
 	missing.advance(1.0)
