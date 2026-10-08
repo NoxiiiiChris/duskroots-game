@@ -107,7 +107,8 @@ func _ready() -> void:
 	# Test runners assert English texts on any machine.
 	if get_tree().get_script()!=null: DuskrootLocale.forced = "en"
 	DuskrootLocale.install()
-	settings.start(settings_path,[LocaleSettingsAdapter.new(),InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window())])
+	var numbers_adapter := DamageNumbersSettingsAdapter.new()
+	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window())])
 	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
 		catalogue_root = "user://duskroot_test_runs/worlds"
 	catalogue = WorldCatalogue.new(catalogue_root)
@@ -173,6 +174,10 @@ func _ready() -> void:
 	add_child(tremor)
 	audio = AudioDirector.new()
 	add_child(audio)
+	# Found by DamageNumbers.of(); the settings' value reaches it through the adapter.
+	var damage_numbers := DamageNumbers.new()
+	add_child(damage_numbers)
+	numbers_adapter.bind(damage_numbers)
 	ambience = AmbienceDirector.new()
 	add_child(ambience)
 	ambience.configure(audio)
@@ -415,6 +420,7 @@ func _physics_process(_delta: float) -> void:
 		last_safe_position = player.position
 	else:
 		player.position = last_safe_position
+		player.fall_watch.forget()
 		player.velocity = Vector3.ZERO
 
 func place_camera() -> void:

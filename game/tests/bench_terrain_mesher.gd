@@ -129,6 +129,7 @@ static func _digest(hashing: HashingContext, pieces: Dictionary) -> void:
 	for at: Vector2i in keys:
 		var piece: Dictionary = pieces[at]
 		for faces: String in ["floor","steps","walls"]: _feed(hashing,(piece[faces] as PackedVector3Array).to_byte_array())
+		for rails: PackedVector3Array in piece.rails: _feed(hashing,rails.to_byte_array())
 		var names: Array = piece.surfaces.keys()
 		names.sort()
 		for key: String in names:

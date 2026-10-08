@@ -49,6 +49,13 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if not bed.is_empty() and _in_stream(position,int(bed.level)): return "brook"
 	return "trudge" if str(cell.get("biome","")) in TRUDGE_BIOMES and _on_terrain(world,position) else ""
 
+## Whether a snow layer lies where a body at `position` stands: the ground
+## it trudges through is snow (the biome's, or built snow), not swamp.
+static func in_snow(world: GeneratedWorld, position: Vector3) -> bool:
+	if at(world,position)!="trudge": return false
+	# Edited ground is trudged through only as built snow.
+	return world.edits.has_column(TerrainEdits.column_at(position.x,position.z)) or str(world.cell_at(position.x,position.z).get("biome",""))=="snow"
+
 ## Whether a resident cell is a generated stream's that still carries open
 ## water (not lava, not frozen: a snow stream or a bed in a frozen lake, not
 ## dried by the water model).

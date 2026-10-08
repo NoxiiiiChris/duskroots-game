@@ -655,6 +655,10 @@
   "en": "Controller: stick / d-pad move · A jump · X interact · Y sit · RB run · Start menu. The attack stays on the mouse.",
   "de": "Controller: Stick / Steuerkreuz bewegen · A springen · X interagieren · Y sitzen · RB rennen · Start Menü. Angriff bleibt auf der Maus."
  },
+ "SET_DAMAGE_NUMBERS": {
+  "en": "Damage numbers",
+  "de": "Schadenszahlen"
+ },
  "SET_DEADZONE": {
   "en": "Stick deadzone",
   "de": "Stick-Totzone"

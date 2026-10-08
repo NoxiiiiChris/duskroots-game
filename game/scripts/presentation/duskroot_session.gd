@@ -19,6 +19,9 @@ const AUTOSAVE_SECONDS := 300.0
 ## Seconds between the death and the respawn; the death clip and the dissolve
 ## play in it (the planned respawn screen will own this wait).
 const RESPAWN_DELAY_SECONDS := 1.8
+## The top of the local figure's head above its feet (m): its damage
+## numbers rise from there.
+const HEAD_METRES := 2.3
 ## Countdown to the respawn while the local player is dead; negative while alive.
 var _respawn_wait := -1.0
 var autosave_elapsed := 0.0
@@ -146,6 +149,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if app.player.stamina_spender.is_null():
 		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina("local",cost)
+	if not app.player.fell.is_connected(_on_player_fell): app.player.fell.connect(_on_player_fell)
+	if not world.player_hurt.is_connected(_on_player_hurt):
+		world.player_hurt.connect(_on_player_hurt)
+		world.player_healed.connect(_on_player_healed)
 	var wants: bool = app.started and app.world_ready and not app.menu_open and app.player.wants_sprint()
 	app.player.sprint_allowed = world.exert("local",delta,wants)
 	# Status effects (fragment mobs): the authority ticks them (damage over
@@ -167,6 +174,36 @@ func _physics_process(delta: float) -> void:
 		if _respawn_wait<=0.0:
 			_respawn()
 			app.player.fate.arrive()
+
+## The local player came down after `height` m of falling (FallDamage): the
+## landing jolts the camera, the authority takes the health and the figure
+## shows what it cost: the hurt gesture, from STAGGER_SHARE of its health a
+## stagger, from TUMBLE_SHARE it goes down and gets up again. A fall that
+## kills is taken over by the death above.
+func _on_player_fell(height: float) -> void:
+	if not app.started or not app.world_ready: return
+	var vitals: PlayerVitalsState = world.player_vitals("local")
+	if vitals==null or not vitals.alive(): return
+	var feet: Vector3 = app.player.global_position
+	var ground := FallDamage.ground_at(app.world_root,feet)
+	if ground!=FallDamage.Ground.WATER: app.tremor.kick(feet,FallDamage.kick(height))
+	var share := FallDamage.share(height,ground)
+	if share<=0.0 or not world.damage_player("local",share*vitals.health_max): return
+	app.player.show_hurt(feet)
+	if not vitals.alive(): return
+	if share>=FallDamage.TUMBLE_SHARE: app.player.tumble.begin()
+	elif share>=FallDamage.STAGGER_SHARE: world.apply_effect("local","stagger",FallDamage.STAGGER_SECONDS,1.0,"fall")
+	# The landing pose owns the sprite: the hurt gesture follows it.
+	else: app.player.clips.play_gesture_after("hurt")
+
+## What the local player loses and gains rises over the figure's head.
+func _on_player_hurt(player_id: String, amount: float, element: String, steady: bool) -> void:
+	var numbers := DamageNumbers.of(app)
+	if player_id=="local" and numbers!=null: numbers.hurt(app.player,HEAD_METRES,amount,element,true,steady)
+
+func _on_player_healed(player_id: String, amount: float) -> void:
+	var numbers := DamageNumbers.of(app)
+	if player_id=="local" and numbers!=null: numbers.heal(app.player,HEAD_METRES,amount)
 
 ## A4: an echo stays behind, the player respawns at their core.
 func _respawn() -> void:

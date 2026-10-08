@@ -200,6 +200,11 @@ commands = [
     ('depth-form-tests', ['--headless', '--script', 'res://tests/test_depth_forms.gd']),
     # A4.8: the depth view (opens only in depressions, the dithered band).
     ('depth-view-tests', ['--headless', '--script', 'res://tests/test_depth_view.gd']),
+    # A4.8: cliff drops (walls and one-way rails, dug steps judged alone, the
+    # closed rail over deep water, a shoved mob) and the fall damage rules.
+    ('cliff-drop-tests', ['--headless', '--script', 'res://tests/test_cliff_drops.gd']),
+    # The damage numbers (text, colours, bundles of steady damage, the switch).
+    ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

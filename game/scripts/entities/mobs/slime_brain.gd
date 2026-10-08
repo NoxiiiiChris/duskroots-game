@@ -61,6 +61,7 @@ func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D,
 	contact = ActorContact.new(motion,motion.body_radius,ground)
 	motion.hit_handler = take_hit
 	Footfalls.follow(motion,contact,motion.footfall_weight())
+	contact.touched_down.connect(_on_touched_down)
 	motion.play_spawn()
 	motion.contact_targets = [player] as Array[Node3D]
 	timer = 1.0+_roll()*2.0
@@ -78,13 +79,13 @@ func _roll() -> float:
 ## A blow met it (WorldImpacts): thrown back at `push` (m/s), hurt by
 ## `amount`; a slime that lives through its target's blow gives chase.
 ## Returns the damage dealt.
-func take_hit(amount: float, from: Vector3, _element: String = "", push: float = 0.0, attacker: Node = null) -> float:
+func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
 	if state==State.DEAD: return 0.0
 	contact.knock(from,push)
 	if amount<=0.0: return 0.0
 	flash = HURT_FLASH_S
 	motion.play_hurt()
-	if entity.damage(amount): _die()
+	if entity.damage(amount,element): _die()
 	elif state!=State.CHASE and is_instance_valid(target) and (attacker==null or attacker==target):
 		state = State.CHASE
 	return amount
@@ -104,7 +105,12 @@ func _die() -> void:
 ## FLAME_LAVA_FACTOR of it.
 func _burn(delta: float) -> void:
 	var factor := DuskrootWorld.FLAME_LAVA_FACTOR if entity.primary_element=="flame" else 1.0
-	if entity.damage(DuskrootWorld.LAVA_DPS*factor*delta): _die()
+	if entity.damage(DuskrootWorld.LAVA_DPS*factor*delta,"flame",true): _die()
+
+## A fall hurts it like the player (FallDamage; user 2026-10-01: a shove
+## knocks a mob over a cliff's edge): a hit by nobody.
+func _on_touched_down(drop: float, hopped: bool) -> void:
+	if not hopped: take_hit(FallDamage.points(WorldRoot.of(motion),motion.global_position,drop,entity.health_max),motion.global_position,"",0.0,motion)
 
 ## Walks along `direction`, but not into lava.
 func _walk(direction: Vector3) -> void:

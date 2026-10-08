@@ -293,8 +293,8 @@ static func _measure(data: Dictionary, area: Rect2, faults: Dictionary) -> Vecto
 			else: _bin(ground,triangle)
 			i += TerrainContourMesher.TRIANGLE
 	var walls := {}
-	_bin_walls(walls,data.steps,0.0)
-	_bin_walls(walls,data.walls,TerrainContourWalls.RAIL)
+	_bin_walls(walls,data.steps)
+	_bin_walls(walls,data.walls)
 	var judged := Vector2i.ZERO
 	for triangle: Array in flats:
 		for corner in range(TerrainContourMesher.TRIANGLE):
@@ -406,10 +406,9 @@ static func _near(bins: Dictionary, at: Vector2, low: float, high: float) -> boo
 			if _reaches(_read(bins,point,point),low,high): return true
 	return false
 
-## Sorts the walls of a collision array (two triangles each; `rail`: how
-## far its faces stand above the wall's top) into every bin they touch, as
-## [end, end (ground points), bottom, top].
-static func _bin_walls(bins: Dictionary, faces: PackedVector3Array, rail: float) -> void:
+## Sorts the walls of a collision array (two triangles each) into every bin
+## they touch, as [end, end (ground points), bottom, top].
+static func _bin_walls(bins: Dictionary, faces: PackedVector3Array) -> void:
 	var count := 2*TerrainContourMesher.TRIANGLE
 	for first in range(0,faces.size()-count+1,count):
 		var a := Vector2(faces[first].x,faces[first].z)
@@ -422,7 +421,7 @@ static func _bin_walls(bins: Dictionary, faces: PackedVector3Array, rail: float)
 			top = maxf(top,corner.y)
 			var at := Vector2(corner.x,corner.z)
 			if at.distance_to(a)>WELD: b = at
-		var wall := [a,b,bottom,top-rail]
+		var wall := [a,b,bottom,top]
 		var low := Vector2i(floori(minf(a.x,b.x)/BIN),floori(minf(a.y,b.y)/BIN))
 		var high := Vector2i(floori(maxf(a.x,b.x)/BIN),floori(maxf(a.y,b.y)/BIN))
 		for y in range(low.y,high.y+1):
