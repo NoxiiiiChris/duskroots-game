@@ -6,9 +6,10 @@ extends RefCounted
 ## pose (library.json travel_m, travel_side_m); this plays them at the
 ## world's 100 ms beat and tells the owner how far to move the body. Out of
 ## the rest it turns on the spot (in steps; in a hurry a wide turn is one
-## hop) and starts the gait; in the gait's loop, on each pose a foot strikes on,
-## it may stop, change the gait or curve an octant (runtime.gaits); every
-## one-shot leads on to a loop pose or back to the rest (runtime.enters).
+## hop, or quick steps for a creature without a hop) and starts the gait; in
+## the gait's loop, on each pose a foot strikes on, it may stop, change the
+## gait or curve an octant (runtime.gaits); every one-shot leads on to a loop
+## pose or back to the rest (runtime.enters).
 ## The body walks along its facing's axis, so its feet stay planted in all
 ## eight directions; the way wanted only picks the facing.
 ## Pure rules on plain data (clip, pose, facing): the same runs on a host.
@@ -52,6 +53,8 @@ var _look := Vector3.ZERO
 var _wanted := ""
 var _hurried := false
 var _hop_to := ""
+## A wide turn in quick steps is under way: it stays quick to its end.
+var _quick := false
 ## Per gait the way the body still makes when it is told to stop (m).
 var _stop_reach: Dictionary = {}
 
@@ -94,6 +97,7 @@ func halt() -> void:
 	pose = 0
 	_pose_ms = 0.0
 	_hop_to = ""
+	_quick = false
 
 ## The way the body still makes at most when it is told to stop in `gait_name`
 ## (m): on to the next strike, then the stop; out of the rest its start and
@@ -112,7 +116,8 @@ func stop_reach(gait_name: String) -> float:
 ## moves this step on the ground plane: it steps on with each pose change
 ## (user 2026-10-02: no gliding between two poses, the planted foot stays
 ## on its pixels). `hurried`: standing and only looking, it is in a hurry
-## all the same (a fighter that turns to its foe: a wide turn is the hop).
+## all the same (a fighter that turns to its foe: a wide turn is the hop, or
+## quick steps for a creature without one).
 func step(delta: float, way: Vector3, wanted_gait: String, look: Vector3 = Vector3.ZERO, rate: float = 1.0, hurried: bool = false) -> Vector3:
 	_hurried = hurried
 	_way = Vector3(way.x,0.0,way.z)
@@ -154,15 +159,22 @@ func _play(clip_name: String) -> void:
 ## Out of the rest: turn toward the way (or the look), then start the gait.
 func _leave_rest() -> void:
 	var toward := _way if not _way.is_zero_approx() else _look
+	var off := _octants_to(toward) if not toward.is_zero_approx() else 0
+	if off==0: _quick = false
 	if toward.is_zero_approx(): return
-	var off := _octants_to(toward)
 	if off!=0:
 		var turns: Dictionary = runtime.stand_turns
 		var hurried := _hurried if _way.is_zero_approx() else bool(runtime.gaits[_wanted].get("hop_turn",false))
+		var side := "left" if off<0 else "right"
 		if absi(off)>=HOP_OCTANTS and hurried and turns.has("hop"):
 			_hop_to = _turned(off)
 			_play(str(turns.hop))
-		else: _play(str(turns.left if off<0 else turns.right))
+			return
+		# A creature without a hop turns a wide turn (HOP_OCTANTS or more) in
+		# quick steps instead, through to its end; a single octant stays calm
+		# (stand_turns.fast_left / fast_right; user 2026-10-06, the Glutkaefer).
+		_quick = hurried and turns.has("fast_"+side) and (_quick or absi(off)>=HOP_OCTANTS)
+		_play(str(turns["fast_"+side] if _quick else turns[side]))
 	elif not _way.is_zero_approx():
 		gait = _wanted
 		_play(str(runtime.gaits[gait].start))

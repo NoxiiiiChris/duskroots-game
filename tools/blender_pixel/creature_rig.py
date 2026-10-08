@@ -167,9 +167,9 @@ def bind(char: dict, body, rig) -> dict:
     match our body split, and a smooth function of position keeps the Meshy mesh's loose shells together.
     "weight_regions" [{bone, box [x0,y0,z0,x1,y1,z1] master m, falloff m}] then hand the vertices inside a
     box to one bone (e.g. wing cases without a UniRig bone), or with "bones" [...] instead of "bone" share them
-    among those bones by inverse distance (a chain such as an antler; needs "idw_power"). Weights below
-    WEIGHT_EPS are dropped and the
-    rest renormalised per vertex."""
+    among those bones by inverse distance (a chain such as an antler; needs "idw_power"); "from" [...] takes
+    only those bones' weights inside the box (a body bone split in two: the legs and shells there keep
+    theirs). Weights below WEIGHT_EPS are dropped and the rest renormalised per vertex."""
     cfg = char["rig_setup"]
     wmap, default = cfg["weight_map"], cfg["weight_default"]
     deform = {b.name for b in rig.data.bones if b.use_deform}
@@ -178,7 +178,7 @@ def bind(char: dict, body, rig) -> dict:
         if ("bone" in region) == ("bones" in region):
             raise ValueError(f"weight region {region.get('box')}: give exactly one of 'bone' / 'bones'")
     named = {*wmap.values(), default, *cfg.get("idw_bones", []),
-             *(b for r in regions for b in r.get("bones", [r.get("bone")]))}
+             *(b for r in regions for b in [*r.get("bones", [r.get("bone")]), *r.get("from", [])])}
     unknown = sorted(named - deform - {IDW})
     if unknown:
         raise ValueError(f"rig_setup names no deform bone: {unknown}")
@@ -206,8 +206,9 @@ def bind(char: dict, body, rig) -> dict:
         idw_split(out.pop(IDW), cfg["idw_bones"])
     for region in regions:
         k = _smooth_box(co, region["box"], region["falloff"])
-        total = sum(out.values())
-        for name in out:
+        sources = [name for name in region.get("from", out) if name in out]
+        total = sum(out[name] for name in sources)
+        for name in sources:
             out[name] *= 1.0 - k
         if "bones" in region:
             idw_split(k * total, region["bones"])

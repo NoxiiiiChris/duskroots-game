@@ -503,7 +503,7 @@ func turn_to(direction: String) -> void:
 
 ## Its walk by its gaits (FragmentStride; only with an export that brings
 ## them): one physics step along `way` in `gait`, or, with no way, standing
-## and turning to look along `look` (`hurried`: a wide turn is the hop).
+## and turning to look along `look` (`hurried`: a wide turn is the hop or quick steps).
 ## True while the walk shows its own clips (starts, loops, stops, turns);
 ## false: it rests, the creature shows its own clip.
 func walk(way: Vector3, gait: String, delta: float, look: Vector3 = Vector3.ZERO, hurried: bool = false, may_hop: bool = true) -> bool:

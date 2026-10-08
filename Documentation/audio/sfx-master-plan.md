@@ -374,6 +374,11 @@ base pitch; the player uses the neutral set.
 | `sfx_cr_glut_puddle_loop` | burning slag puddle (4 s) | 1 | 4 | yes | 0.5 | SFX | P | Small puddle of burning slag, steady low sizzle and ember crackle, dry, no music |
 | `sfx_cr_glut_hurt` | Glutkäfer hit | 3 | 0.5 | no | 0.6 | SFX | P | Armored beetle struck, hard shell crack with a shrill chitter and ember burst, close-mic, dry |
 | `sfx_cr_glut_death` | Glutkäfer dies | 2 | 1.5 | no | 0.5 | SFX | P | Armored fire beetle collapsing, shell plates crumbling into cooling slag with a dying hiss, close-mic, dry |
+| `sfx_cr_glut_vent` | Glutkäfer airs its wing cases (idle variant) | 3 | 1.1 | no | 0.6 | SFX | P | Armored beetle opening its hard wing cases, two short dry rattling flutters of chitin plates, then the plates clacking shut, a small ember crackle underneath, close-mic, dry |
+| `sfx_cr_glut_groom` | Glutkäfer cleans a fore claw (idle variant) | 3 | 1.5 | no | 0.6 | SFX | P | Armored beetle nibbling its claw with hard mandibles, two short runs of dry chitin clicks and scrapes, a small ember crackle underneath, close-mic, dry |
+| `sfx_cr_glut_sense` | Glutkäfer scents the air (idle variant) | 3 | 1.2 | no | 0.6 | SFX | P | Armored beetle probing the air, a short dry chittering trill and a few separate mandible taps, hard chitin, a small ember crackle underneath, close-mic, dry |
+| `sfx_cr_glut_fidget` | Glutkäfer shifts its feet on the spot (idle variant) | 3 | 0.6 | no | 0.6 | SFX | P | Armored beetle shifting on the spot, four quick hard leg clicks on slag and a short shell creak, close-mic, dry |
+| `sfx_cr_glut_turn` | Glutkäfer turns in quick steps (fight) | 3 | 0.5 | no | 0.6 | SFX | P | Armored beetle spinning round fast on six legs, a hasty burst of hard clicking legs scrabbling over ash and slag, close-mic, dry |
 | `sfx_cr_snipe_glide` | Eisschnepfe glides | 3 | 2 | no | 0.4 | SFX | P | Bird of prey gliding silently overhead, soft air rush with faint tinkling ice crystals, dry |
 | `sfx_cr_snipe_perch` | Eisschnepfe on a ledge (idle) | 2 | 1 | no | 0.5 | SFX | P | Crystal-feathered bird shifting on an icy ledge, faint crackle of frost and tiny glassy chimes, close-mic, dry |
 | `sfx_cr_snipe_shriek` | Eisschnepfe dive cry | 3 | 1 | no | 0.5 | SFX | P | Sharp piercing cry of a hunting raptor, cold and glassy with an icy hiss, close-mic, dry |

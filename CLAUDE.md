@@ -70,6 +70,15 @@ decisions and specifications are in `Documentation/plan/`, the current state in
 Before each commit, check the diff yourself against these rules and the hard
 rules above.
 
+## GodotPrompter
+
+Before implementing or changing a Godot system (UI, shaders, tweens, input,
+threads, saves, multiplayer and the like), check for a matching
+`godot-prompter:*` skill and invoke it; subagents writing Godot code do the
+same. The skill informs how something is built: the rules in this file and the
+user's decisions win on conflict. State the pattern picked and the alternative
+rejected in the result.
+
 ## Orchestration
 
 The main session orchestrates: it splits the task, writes the briefings,
