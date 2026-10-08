@@ -160,10 +160,15 @@ func fine_info(column: Vector2i, value: Vector4i) -> Dictionary:
 static func merge(source: Dictionary) -> Dictionary:
 	var keys := source.keys()
 	keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y<b.y or (a.y==b.y and a.x<b.x))
-	var result := {"surfaces":{},"floor":PackedVector3Array(),"steps":PackedVector3Array(),"walls":PackedVector3Array()}
+	var result := {"surfaces":{},"floor":PackedVector3Array(),"steps":PackedVector3Array(),"walls":PackedVector3Array(),
+		"rails":TerrainContourWalls.rail_sets()}
 	for at: Vector2i in keys:
 		var part: Dictionary = source[at]
 		for faces: String in ["floor","steps","walls"]: result[faces].append_array(part[faces])
+		for held in range(CliffRails.SETS):
+			var rails: PackedVector3Array = result.rails[held]
+			rails.append_array(part.rails[held])
+			result.rails[held] = rails
 		for key: String in part.surfaces:
 			var from: Dictionary = part.surfaces[key]
 			if not result.surfaces.has(key):
@@ -189,7 +194,8 @@ func _build(only: Array = []) -> void:
 		for x in range(cx,cx+8):
 			var at := Vector2i(x,y)
 			if not only.is_empty() and not only.has(at): continue
-			piece = {"surfaces":{},"floor":PackedVector3Array(),"steps":PackedVector3Array(),"walls":PackedVector3Array(),"falls":[]}
+			piece = {"surfaces":{},"floor":PackedVector3Array(),"steps":PackedVector3Array(),"walls":PackedVector3Array(),
+				"rails":TerrainContourWalls.rail_sets(),"falls":[]}
 			pieces[at] = piece
 			wet = stream_zone.has(at)
 			band_corners = []

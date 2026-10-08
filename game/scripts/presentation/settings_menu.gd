@@ -142,6 +142,7 @@ func _build_general(body: VBoxContainer) -> void:
 	var note := MenuStyle.note(_t("SET_LANGUAGE_NOTE"),MenuStyle.NOTE_SIZE,MenuStyle.DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(note)
+	_toggle(body,"general/damage_numbers").name = "DamageNumbers"
 
 func _build_controls(body: VBoxContainer) -> void:
 	for action: String in SettingsSchema.REBINDABLE:

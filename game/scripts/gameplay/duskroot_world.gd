@@ -272,11 +272,18 @@ func settle_undo(player_id: String, matter: Dictionary, energy: float) -> String
 	state.players[player_id].vitals = owner.as_data()
 	return ""
 
+## A player lost `amount` health to `element` (`steady`: damage over time,
+## as lava or a burn) or gained it, for whoever shows it (DamageNumbers
+## through the session).
+signal player_hurt(player_id: String, amount: float, element: String, steady: bool)
+signal player_healed(player_id: String, amount: float)
+
 ## Authority-side damage; clients never submit health results.
-func damage_player(player_id: String, amount: float) -> bool:
+func damage_player(player_id: String, amount: float, element: String = "", steady: bool = false) -> bool:
 	var owner: PlayerVitalsState = vitals.get(player_id)
 	if owner==null or not owner.take_damage(amount): return false
 	state.players[player_id].vitals = owner.as_data()
+	player_hurt.emit(player_id,amount,element,steady)
 	return true
 
 # --- Status effects (fragment mobs, 2026-09-29) ----------------------------------
@@ -301,7 +308,8 @@ func tick_effects(player_id: String, delta: float) -> void:
 	var running: StatusEffects = effects.get(player_id)
 	if running==null or running.effects.is_empty(): return
 	var damage := running.tick(delta)
-	if damage>0.0: damage_player(player_id,damage)
+	# The only damage over time is the burn.
+	if damage>0.0: damage_player(player_id,damage,"flame",true)
 	if running.ended_last_tick: _store_effects(player_id)
 
 ## Brings the saved copies up to the running remaining times (before a save
@@ -333,7 +341,7 @@ func lava_tick(player_id: String, delta: float) -> void:
 	if not is_finite(delta) or delta<=0.0 or delta>1.0: return
 	var factor := fire_factor(player_id)
 	if factor<=0.0: return
-	damage_player(player_id,LAVA_DPS*factor*delta)
+	damage_player(player_id,LAVA_DPS*factor*delta,"flame",true)
 	apply_effect(player_id,"burn",LAVA_BURN_SECONDS,LAVA_BURN_DPS*factor,"lava")
 
 ## Death ends every effect; rest and the new day only the debuffs.
@@ -375,9 +383,11 @@ func home_regen(player_id: String, delta: float, comfort: int = 0) -> void:
 	var owner: PlayerVitalsState = vitals.get(player_id)
 	if owner==null or not is_finite(delta) or delta<=0.0 or delta>1.0: return
 	var revision := owner.revision
+	var health := owner.health
 	var step := clampi(comfort,0,COMFORT_HEALTH.size()-1)
 	owner.restore(float(COMFORT_HEALTH[step])*delta,owner.rift_energy_max/PlayerVitalsState.RIFT_REFILL_SECONDS*(float(COMFORT_RIFT[step])-1.0)*delta)
 	if owner.revision!=revision: state.players[player_id].vitals = owner.as_data()
+	if owner.health>health: player_healed.emit(player_id,owner.health-health)
 
 func rest(player_id: String) -> void:
 	var owner: PlayerVitalsState = vitals.get(player_id)

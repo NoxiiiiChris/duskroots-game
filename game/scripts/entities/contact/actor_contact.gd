@@ -67,6 +67,8 @@ var _wet := false
 var _dry_s := 0.0
 var _push := Vector3.ZERO
 var _push_left := 0.0
+## A shove has taken the cliff rails out of the body's way.
+var _rails_open := false
 
 func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callable) -> void:
 	body = owner_body
@@ -129,6 +131,7 @@ func knock(from: Vector3, push: float) -> void:
 func launch(velocity: Vector3) -> void:
 	_push = Vector3(velocity.x,0.0,velocity.z)
 	_push_left = PUSH_SECONDS
+	_open_rails(not aloft)
 	if aloft or _push.length()<LAUNCH_MIN_SPEED: return
 	if not airborne():
 		air_y = body.global_position.y
@@ -151,6 +154,7 @@ func steer(wanted: Vector2) -> Vector2:
 ## off); a drop makes it fall; smaller steps the sprite eases.
 func settle(delta: float, move: Vector3 = Vector3.ZERO, may_hop: bool = true) -> void:
 	if _push_left>0.0: _shove(delta)
+	elif not airborne(): _open_rails(false)
 	var previous := body.global_position.y
 	var here := ground_y(body.global_position.x,body.global_position.z)
 	body.global_position.y = here
@@ -189,6 +193,22 @@ func _shove(delta: float) -> void:
 	body.move_and_collide(_push*(_push_left/PUSH_SECONDS)*delta)
 	guard(before)
 	_push_left -= delta
+
+## What a walking body of this contact collides with: a mob that sets its
+## mask as it goes (a flier that lands) takes it from here, so the rails
+## stay open while a shove carries it.
+func walk_mask() -> int:
+	return PhysicsLayers.MOB_MASK&~PhysicsLayers.CLIFF_RAILS if _rails_open else PhysicsLayers.MOB_MASK
+
+## A mob never walks off a cliff by itself, but a shove knocks it over the
+## edge (user 2026-10-01): the rails that hold it stand open while a shove
+## carries it and until it has come down.
+func _open_rails(open: bool) -> void:
+	if open==_rails_open: return
+	_rails_open = open
+	if open: body.collision_mask &= ~PhysicsLayers.CLIFF_RAILS
+	# Only a body that still walks gets them back (a flier took off meanwhile).
+	elif body.collision_mask&PhysicsLayers.CLIFFS: body.collision_mask |= PhysicsLayers.CLIFF_RAILS
 
 ## Begins a hop when the ground ahead rises by a step the body can climb; it
 ## flies on at the pace it had, at least HOP_MIN_SPEED.

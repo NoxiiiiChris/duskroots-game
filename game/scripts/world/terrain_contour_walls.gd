@@ -40,6 +40,9 @@ const TERRACE_PROBE := 0.3
 ## cliff_across reads the ground (m).
 const RAIL := 1.2
 const LEDGE_PROBE := 0.6
+## A drop ends in deep water when it stands this far (m) out from the wall's
+## foot: where a body lands that walks off the edge.
+const DEEP_PROBES: Array[float] = [0.5,1.5]
 
 ## The walls of a triangle, bottom up: [field index, bottom, top] (levels)
 ## per band boundary. Every wall keeps its own collision. Walls whose lines
@@ -67,8 +70,7 @@ static func build(m: TerrainContourMesher, polygon: Array, walls: Array, ground:
 
 ## Where field `index` crosses the triangle: {p0, p1 (x, z), edges ([i, t]
 ## per end: from corner i toward the next), normal (toward the low side),
-## mid, across (the direction the collision reads the ground across the wall
-## in, cliff_across)}, or {} when it does not.
+## mid}, or {} when it does not.
 static func crossing(polygon: Array, index: int) -> Dictionary:
 	var ends := []
 	var edges := []
@@ -93,16 +95,11 @@ static func crossing(polygon: Array, index: int) -> Dictionary:
 	var along: Vector2 = ends[1]-ends[0]
 	var normal := Vector2(-along.y,along.x).normalized()
 	var mid: Vector2 = (ends[0]+ends[1])*0.5
-	# The collision's side of the wall: away from the high corners' middle.
-	# A hard edit's wall runs through its high corners, so there this side
-	# follows the wall's line, not its fall: the movement on dug walls stays
-	# as it is until cliffs are reworked (physics change only on the user's
-	# word).
-	var across := -normal if normal.dot(high_side/positives-mid)>0.0 else normal
 	# Face the low side: from where the field is positive toward where it is
-	# not (the corners themselves, which also tells a hard edit's wall).
+	# not (the corners themselves, which also tells a hard edit's wall, whose
+	# line runs through its high corners).
 	if normal.dot(high_side/positives-low_side/(count-positives))>0.0: normal = -normal
-	return {"p0":ends[0],"p1":ends[1],"edges":edges,"normal":normal,"mid":mid,"across":across}
+	return {"p0":ends[0],"p1":ends[1],"edges":edges,"normal":normal,"mid":mid}
 
 ## True when two wall lines of a triangle run within MERGE_METRES.
 static func coincide(a: Dictionary, b: Dictionary) -> bool:
@@ -112,20 +109,56 @@ static func coincide(a: Dictionary, b: Dictionary) -> bool:
 		(a0.distance_to(b.p1)<=MERGE_METRES and a1.distance_to(b.p0)<=MERGE_METRES)
 
 ## Collision of one wall from `bottom` to `top` (levels): a climbable step
-## face, or from CLIFF_LEVELS a cliff wall with a rail. A cliff is judged by
-## the whole drop from `ground` (the triangle's lowest level), so a thin
-## ledge inside a cliff never makes it climbable.
+## face, or from CLIFF_LEVELS a cliff wall with a rail above it. A cliff is
+## judged by the whole drop from `ground` (the triangle's lowest level), so
+## a thin ledge inside a cliff never makes it climbable. A step dug, raised
+## or built by the player is judged alone, the same in every direction (user
+## 2026-10-08): up to 0.5 m walked, up to 1.0 m jumped, a wall from
+## CLIFF_LEVELS in one piece, so a way out can be dug anywhere.
+## The rail holds only from below (CliffRails): it goes to the rails of the
+## side its cliff drops toward. Where the drop ends in deep water it goes to
+## the closed rails, a wall for everybody until deep water opens.
 static func collision(m: TerrainContourMesher, line: Dictionary, bottom: float, top: float, ground: float) -> void:
 	var p0: Vector2 = line.p0
 	var p1: Vector2 = line.p1
 	var y0 := bottom*STEP
 	var y1 := top*STEP
 	var quad := [Vector3(p0.x,y1,p0.y),Vector3(p1.x,y1,p1.y),Vector3(p1.x,y0,p1.y),Vector3(p0.x,y0,p0.y)]
-	if top-minf(bottom,ground)>=CLIFF_LEVELS or cliff_across(m,line.mid,line.across):
-		var rail := [quad[0]+Vector3.UP*RAIL,quad[1]+Vector3.UP*RAIL]
-		m.piece.walls.append_array(PackedVector3Array([quad[3],rail[0],rail[1],quad[3],rail[1],quad[2]]))
-	else:
-		m.piece.steps.append_array(PackedVector3Array([quad[3],quad[0],quad[1],quad[3],quad[1],quad[2]]))
+	var faces := PackedVector3Array([quad[3],quad[0],quad[1],quad[3],quad[1],quad[2]])
+	if top-minf(bottom,ground)<CLIFF_LEVELS and (dug(m,line.mid,line.normal) or not cliff_across(m,line.mid,line.normal)):
+		m.piece.steps.append_array(faces)
+		return
+	m.piece.walls.append_array(faces)
+	var rim := [quad[0]+Vector3.UP*RAIL,quad[1]+Vector3.UP*RAIL]
+	var rail := PackedVector3Array([quad[0],rim[0],rim[1],quad[0],rim[1],quad[1]])
+	var held := CliffRails.CLOSED if deep_below(m,line.mid,line.normal) else CliffRails.side_of(line.normal)
+	var rails: PackedVector3Array = m.piece.rails[held]
+	rails.append_array(rail)
+	m.piece.rails[held] = rails
+
+## A cell's or a chunk's rails: CliffRails.SETS empty face lists.
+static func rail_sets() -> Array:
+	var sets := []
+	for _held in range(CliffRails.SETS): sets.append(PackedVector3Array())
+	return sets
+
+## True when the ground on either side of a wall at `mid` (low side along
+## `normal`) is the player's: a column that was dug, raised or built.
+static func dug(m: TerrainContourMesher, mid: Vector2, normal: Vector2) -> bool:
+	if not m.fields.edited_cells.has(Vector2i(floori(mid.x/CELL),floori(mid.y/CELL))): return false
+	for side: float in [-NATURAL_PROBE,NATURAL_PROBE]:
+		var probe := mid+normal*side
+		var column := Vector2i(floori(probe.x/COLUMN),floori(probe.y/COLUMN))
+		if m.fields.columns.has(column) and m.fields.changed(column): return true
+	return false
+
+## True when a body that walks off the wall at `mid` (low side along
+## `normal`) lands in deep water.
+static func deep_below(m: TerrainContourMesher, mid: Vector2, normal: Vector2) -> bool:
+	for reach: float in DEEP_PROBES:
+		var foot := mid+normal*reach
+		if str(m.fields.cell(Vector2i(floori(foot.x/CELL),floori(foot.y/CELL))).get("kind",""))=="water_deep": return true
+	return false
 
 ## The look of a wall (or of coincident walls, see build) from `bottom` to
 ## `top` (levels) along the zero line of threshold `level`'s field: its

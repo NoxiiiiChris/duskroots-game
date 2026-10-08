@@ -52,6 +52,8 @@ var _afloat := false
 var _idle_wait := 0.0
 var _idle_due := 0.0
 var _channeling := false
+# A gesture that waits for the figure's own poses (play_gesture_after).
+var _due := ""
 var _rng := RandomNumberGenerator.new()
 # Surroundings (set by the session each frame).
 var _biome := ""
@@ -80,6 +82,11 @@ func play_gesture(clip: String) -> bool:
 		return false
 	_start(clip,player.facing)
 	return true
+
+## A gesture that plays now or, while a landing or a hop owns the sprite,
+## as soon as the figure's own poses are back.
+func play_gesture_after(clip: String) -> void:
+	_due = "" if play_gesture(clip) else clip
 
 ## Drops every overlay and the stride (jumps, falls, sitting, scripted states take the sprite).
 func interrupt() -> void:
@@ -119,6 +126,7 @@ func present(state: String, delta: float) -> bool:
 	_watch_push()
 	var previous := _base
 	_base = state
+	if _due!="": play_gesture_after(_due)
 	# The channel pose follows the aim at once: it covers the figure's turn on the spot under it.
 	var channels := _channeling and state in CHANNEL_STATES
 	# Setting out or stopping ends a gesture or variant (a hit plays on).

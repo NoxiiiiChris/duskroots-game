@@ -203,6 +203,7 @@ func _ready() -> void:
 	set_meta(GroundCoverField.PUSH_RADIUS_META,push_radius)
 	contact = ActorContact.new(self,body_radius,ground_probe)
 	Footfalls.follow(self,contact,footfall_weight*size_factor)
+	contact.touched_down.connect(_on_touched_down)
 	if voice!=null: voice.weight = footfall_weight*size_factor
 	_apply_pivot()
 	if FragmentStride.planned(data):
@@ -326,7 +327,7 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	if amount>0.0 and dealt<=0.0: return 0.0
 	contact.knock(from,push)
 	if dealt<=0.0: return 0.0
-	if entity.damage(dealt):
+	if entity.damage(dealt,element):
 		_die()
 		return dealt
 	_sound(hurt_sound)
@@ -339,7 +340,12 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 func _lava(delta: float) -> void:
 	if not alive() or altitude>=FLIGHT_CLEARANCE: return
 	var factor := damage_factor("flame")
-	if factor>0.0 and contact.in_lava() and entity.damage(DuskrootWorld.LAVA_DPS*factor*delta): _die()
+	if factor>0.0 and contact.in_lava() and entity.damage(DuskrootWorld.LAVA_DPS*factor*delta,"flame",true): _die()
+
+## A fall hurts a mob like the player (FallDamage; user 2026-10-01: a shove
+## knocks it over a cliff's edge): a hit by nobody, it flinches and goes on.
+func _on_touched_down(drop: float, hopped: bool) -> void:
+	if not hopped: take_hit(FallDamage.points(WorldRoot.of(self),global_position,drop,entity.health_max),global_position,"",0.0,self)
 
 func _die() -> void:
 	_sound(death_sound)
@@ -467,7 +473,7 @@ func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELE
 	if not flying and damage_factor("flame")>0.0 and contact.lava_ahead(Vector3(eased.x,0.0,eased.y)): eased = Vector2.ZERO
 	velocity = Vector3(eased.x,0.0,eased.y)
 	var before := global_position
-	collision_mask = 0 if flying else PhysicsLayers.MOB_MASK
+	collision_mask = 0 if flying else contact.walk_mask()
 	move_and_slide()
 	global_position.y = before.y
 	var travel := (global_position-before) if flying else contact.guard(before)
@@ -497,7 +503,7 @@ func turn_to(direction: String) -> void:
 
 ## Its walk by its gaits (FragmentStride; only with an export that brings
 ## them): one physics step along `way` in `gait`, or, with no way, standing
-## and turning to look along `look` (`hurried`: a wide turn is the hop).
+## and turning to look along `look` (`hurried`: a wide turn is the hop or quick steps).
 ## True while the walk shows its own clips (starts, loops, stops, turns);
 ## false: it rests, the creature shows its own clip.
 func walk(way: Vector3, gait: String, delta: float, look: Vector3 = Vector3.ZERO, hurried: bool = false, may_hop: bool = true) -> bool:

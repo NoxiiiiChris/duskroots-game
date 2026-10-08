@@ -13,24 +13,24 @@ test, then the alpha release (Steam Playtest app, date open).
 - Phases A1 to A4.5 and A4.7 (terrain v6, closed 2026-09-30).
 - Rifthollow: 31 clips plus the movement batch (wade, trudge, stagger,
   knockback, death, respawn, swim); planned locomotion, runtime v4.
-- World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`,
-  `BlowHold`.
-- Locomotion rework: foundation, Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch.
+- World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`, `BlowHold`.
+- Locomotion rework: foundation, Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch,
+  Glutkäfer.
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
 - World props batch 1, plants for the bare biomes, volcanic set, basalt rock
-  set, rock recolour; code graph; mode wheel concept (`tools/ui_concepts/`).
+  set, rock recolour, water plants; props answer bodies, wind and weather.
+- Code graph; mode wheel concept (`tools/ui_concepts/`).
 - Setup (2026-10-06): lean `CLAUDE.md`, role agents in `.claude/agents/`, the
   `workflow-core` mod (`~/mods/`) for model routing and the usage line.
 
 ## In progress
 
-- A4.8: forms, streams, river flow, wake, the depth view and the full
-  see-through silhouette are in `main` (2026-10-08); next cliff drops,
-  caves, the mode wheel.
-- Locomotion rework: open are Glutkäfer, Eisschnepfe and Slime, one session
-  each; Fadenfuchs and Kiesel-Molch await the play test in the game.
-- Water plants; props answer bodies, wind, weather: `feature/water-plants`, unmerged.
+- A4.8: forms, streams, river flow, wake, the depth view, the full
+  see-through silhouette, cliff drops, fall damage and the damage numbers
+  are in `main` (2026-10-08); next caves, the mode wheel.
+- Locomotion rework: open are Eisschnepfe and Slime, one session each;
+  Fadenfuchs, Kiesel-Molch and Glutkäfer await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 
 ## Next

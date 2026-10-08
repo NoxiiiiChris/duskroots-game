@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## A body event for the presentation (PlayerBodyFx: sounds and particles):
 ## "sit", "rise", "skid", "stretch", "shiver", "yawn", "dissolve", "assemble".
 signal body_event(kind: StringName)
+## The body came down after falling `height` m (PlayerFall).
+signal fell(height: float)
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const CharacterLight := preload("res://scripts/presentation/character_light.gd")
 const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_white_glow.gdshader")
@@ -128,6 +130,8 @@ var feet: ActorFeet
 var clips: PlayerClips
 var seat: PlayerSeat
 var fate: PlayerFate
+var tumble: PlayerTumble
+var fall_watch: PlayerFall
 var air_poses: PlayerAirPoses
 ## Extra energy-line brightness while the rift hand is looked at (idle_hand).
 var glow_flare := 0.0
@@ -255,6 +259,8 @@ func _ready() -> void:
 	clips = PlayerClips.new(self,CHARACTER_ID)
 	strike = PlayerStrike.new(self,CHARACTER_ID)
 	fate = PlayerFate.new(self)
+	tumble = PlayerTumble.new(self)
+	fall_watch = PlayerFall.new(self)
 	air_poses = PlayerAirPoses.new(self,CHARACTER_ID)
 	seat = PlayerSeat.new(self,CHARACTER_ID)
 	occluded_outline = AnimatedSprite3D.new()
@@ -680,6 +686,7 @@ func begin_scripted(at: Vector3, face: String) -> void:
 	scripted = true
 	action_locked = true
 	velocity = Vector3.ZERO
+	fall_watch.forget()
 	set_physics_process(false)
 	position = at
 	facing = face
@@ -723,6 +730,8 @@ func set_depth_radius(radius: float) -> void:
 func reset_local_animation_state() -> void:
 	if strike!=null: strike.reset()
 	if fate!=null: fate.end()
+	if tumble!=null: tumble.end()
+	if fall_watch!=null: fall_watch.forget()
 	if seat!=null: seat.clear()
 	if clips!=null: clips.interrupt()
 	jump_landing = false
@@ -815,6 +824,8 @@ func step_up(motion: Vector3) -> bool:
 	if not blocked: return false
 	# Far enough that the capsule base clears the step edge, not its rim.
 	var forward := motion.normalized()*maxf(motion.length(),0.2)
+	# A step under a cliff's rail is part of the cliff.
+	if CliffRails.blocks(self,forward): return false
 	var raised := global_transform.translated(Vector3.UP*STEP_UP)
 	if test_move(global_transform,Vector3.UP*STEP_UP) or test_move(raised,forward): return false
 	var landing := KinematicCollision3D.new()
@@ -915,6 +926,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -1.0
 	else:
 		velocity.y -= GRAVITY * delta
+	# A cliff's rail holds the body only from below: it drops from every edge.
+	velocity = CliffRails.hold(self,velocity,delta)
 	var horizontal := Vector3(velocity.x,0.0,velocity.z)
 	var before := global_position
 	move_and_slide()
@@ -932,6 +945,7 @@ func _physics_process(delta: float) -> void:
 	if position.y < float(TerrainEdits.MIN_HEIGHT)*TerrainEdits.STEP_METRES-FALL_GUARD_METRES:
 		position = safe_spawn
 		velocity = Vector3.ZERO
+		fall_watch.forget()
 	var actual := get_real_velocity()
 	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
 	update_contact_shadow()
@@ -945,6 +959,7 @@ func _physics_process(delta: float) -> void:
 		jump_cooldown = JUMP_COOLDOWN
 		jump_landing = true
 		jump_landing_elapsed = 0.0
+	fall_watch.watch()
 	if not visual_assets_ready:
 		return
 	# Jumps, falls, hops, sleep, sitting and the lab own the sprite: the clip
@@ -954,6 +969,8 @@ func _physics_process(delta: float) -> void:
 		clips.interrupt()
 	if fate.active():
 		fate.update(delta)
+	elif tumble.active():
+		tumble.update(delta)
 	elif showcase_active:
 		if visual.animation!=showcase_clip or not visual.is_playing():
 			visual.play(showcase_clip)

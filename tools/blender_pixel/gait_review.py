@@ -165,6 +165,17 @@ def _sections(library: dict, old: dict) -> list[dict]:
             for _ in DIRECTIONS:
                 turn.clip(turns[kind]).rest(REST_MS // 3)
             rows.append({"kind": "new", "label": f"Drehen im Stand nach {name} (8 × 45°)", "frames": turn.frames})
+    # a creature without a hop turns a wide turn in quick steps (stand_turns.fast_left / fast_right), played
+    # through without a rest between the octants
+    for kind, name in (("fast_left", "links"), ("fast_right", "rechts")):
+        if kind in turns:
+            turn = Sequence(library).rest()
+            for octants in (2, 4, 2):
+                for _ in range(octants):
+                    turn.clip(turns[kind])
+                turn.rest()
+            rows.append({"kind": "new", "label": f"Schnelle Schrittdrehung nach {name} (in Eile: 90°, 180°, 90°)",
+                         "frames": turn.frames})
     if "hop" in turns:
         for octants in HOP_TURNS:
             turn = Sequence(library).rest().clip(turns["hop"], octants).rest().clip(turns["hop"], -octants).rest()
