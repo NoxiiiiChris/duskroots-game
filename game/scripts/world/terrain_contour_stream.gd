@@ -73,6 +73,9 @@ const SHEET_OFFSET := 0.04
 const SIDE_PROBE := 0.3
 ## How far (m) behind an edge the bed whose water pours over it is read.
 const LIP_PROBE := 0.05
+## The shares of LIP_PROBE at which the bed behind a lip is looked for
+## (_lip_bed).
+const LIP_REACHES := [1.0,0.3,0.1]
 ## A fall runs on over the edge of a dry ledge it lands on: the lip is
 ## looked for LEDGE_STEPS times, every LEDGE_STEP (m) from SHEET_OFFSET on,
 ## along LEDGE_WAYS directions over LEDGE_FAN (radians) on the edge's uphill
@@ -302,17 +305,19 @@ static func still(m: TerrainContourMesher, key: String, points: Array, banks: Ar
 			[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],1.0,false,[colour,colour,colour])
 
 ## Flow direction of a stream cell: from its main inflow to its main outflow;
-## in a plunge pool beside the stream, the way its fall pours in; a course's
+## in a plunge pool beside the stream, the way its fall pours in; beside a
+## wider stream's trace cell that cell's way (TerrainStreamWidth); a course's
 ## column its own.
 static func flow(info: Dictionary) -> Vector2:
 	if info.has("flow"): return info.flow
 	var at := Vector2i(int(info.x),int(info.y))
-	var from := _main(info.get("in",{}))
-	var to := _main(info.get("out",{}))
+	var from := main(info.get("in",{}))
+	var to := main(info.get("out",{}))
 	var along := Vector2.ZERO
 	if from!=TerrainStreams.NONE: along += Vector2(at-from)
 	if to!=TerrainStreams.NONE: along += Vector2(to-at)
 	if along==Vector2.ZERO and info.has("pour"): along = Vector2(info.pour)
+	if along==Vector2.ZERO and info.has("along"): along = Vector2(info.along)
 	return along.normalized()
 
 ## Foam at a point of a bed: how far (as a share of FOAM_METRES) it lies
@@ -421,6 +426,15 @@ static func _lands(m: TerrainContourMesher, ledge: Vector2, bed: Vector2, level:
 	# The bed's own lip (a bank's wall at that level has no water behind it).
 	return not bed_at(m,mid-normal*LIP_PROBE,level).is_empty() and m.fields.level_at(mid+normal*SHEET_OFFSET)==top
 
+## Whether ground at `top` lies behind the lip at `point` (outward `normal`),
+## read at LIP_REACHES shares of LIP_PROBE (a wedge of bed thinner than the
+## probe still pours). A hard edit cut along a lip leaves a crest without
+## width there: no bed behind either side, and no sheet falls from it.
+static func _lip_bed(m: TerrainContourMesher, point: Vector2, normal: Vector2, top: int) -> bool:
+	for share: float in LIP_REACHES:
+		if m.fields.level_at(point-normal*LIP_PROBE*share)==top: return true
+	return false
+
 ## A falling sheet in front of a wall where water pours over its edge
 ## (_pour_source), or runs on over the ledge a fall above it lands on
 ## (_ledge_source): down to what lies right in front of it (the lake's
@@ -433,6 +447,7 @@ static func fall(m: TerrainContourMesher, line: Dictionary, top: int) -> void:
 	var normal: Vector2 = line.normal
 	var info := _pour_source(m,mid,normal,top,true)
 	var own := not info.is_empty()
+	if own and not _lip_bed(m,mid,normal,top): return
 	if not own: info = _ledge_source(m,mid,normal,top)
 	if info.is_empty(): return
 	# No fall into a slot: where the lip runs into its bank, ground as high
@@ -476,11 +491,15 @@ static func _in_lake(m: TerrainContourMesher, point: Vector2) -> bool:
 	var sample := m.fields.sample_at(_index(point))
 	return float(sample.lake)>=0.0
 
-## The neighbour with the most traces, or NONE.
-static func _main(entries: Dictionary) -> Vector2i:
+## The neighbour with the most traces, or NONE; a tie goes to the lower x,
+## then the lower y, so the answer never depends on the dictionary's order.
+static func main(entries: Dictionary) -> Vector2i:
 	var best := TerrainStreams.NONE
 	for other: Vector2i in entries:
-		if best==TerrainStreams.NONE or int(entries[other])>int(entries[best]): best = other
+		if best==TerrainStreams.NONE: best = other
+		elif int(entries[other])!=int(entries[best]):
+			if int(entries[other])>int(entries[best]): best = other
+		elif other.x<best.x or (other.x==best.x and other.y<best.y): best = other
 	return best
 
 static func _index(point: Vector2) -> Vector2i:

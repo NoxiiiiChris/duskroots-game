@@ -8,6 +8,9 @@ extends RefCounted
 ## biome's natural ground.
 
 const FALLBACK := "grass"
+## Feet this little (m) below a water surface still stand dry (ground level
+## with a lake is its shore).
+const DRY_MARGIN := 0.01
 ## Surface of a world prop's paving (WorldGait.on_paving).
 const PAVING_SURFACE := "stone"
 const MATERIAL_SURFACE := {
@@ -38,12 +41,13 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if built>0: return MATERIAL_SURFACE.get(MaterialRegistry.id_of(built),FALLBACK)
 	return BIOME_SURFACE.get(str(world.cell_at(position.x,position.z).get("biome",FALLBACK)),FALLBACK)
 
-## Cheap per-frame test: standing in lake or pond water.
+## Cheap per-frame test: standing in water, a lake's, a stream's or the
+## water model's (its pools and courses, A4.8: they splash too), below its
+## surface (WorldGait.water_level; not on a plate over it).
 static func is_water(world: GeneratedWorld, position: Vector3) -> bool:
 	if world==null or world.authority==null: return false
-	var column := TerrainEdits.column_at(position.x,position.z)
-	var water: int = world.authority.water(column)
-	return water!=TerrainEdits.NO_WATER and water>=world.authority.height(column)
+	var level := WorldGait.water_level(world,position)
+	return not is_nan(level) and position.y<level-DRY_MARGIN
 
 ## Footstep event id for `surface`.
 static func step_id(surface: String) -> StringName:

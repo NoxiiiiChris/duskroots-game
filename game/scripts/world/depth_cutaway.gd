@@ -1,0 +1,113 @@
+class_name DepthCutaway
+extends RefCounted
+## A4.8 depth view (user 2026-10-01: the gorge cutaway is dithered like the
+## cellar's; 2026-10-08: a band like the cellar's, in gorges, craters,
+## sinkholes and dug pits, not behind a wall or a cliff on open ground;
+## props dither with their ground): while the player stands in a depression
+## and the ground on the camera side, rising TRIGGER_METRES or more over
+## their floor, hides them, what stands in front of them is dithered (a hard
+## raster keeping one pixel in four, user 2026-10-08; the shader globals
+## cutaway_view_* of cutaway.gdshaderinc): in a band
+## SIDE_METRES either side of the view line through the feet, where it
+## stands more than CUT_METRES over the floor and above the view ray from it.
+## Presentation only: collision, water and the world are untouched. Owned by
+## StructurePresenter beside the housing cutaway (the rift tool's aim passes
+## through both, `hides`); off while the player is in a home room (its own
+## cutaway shows it).
+
+## Ground this far over the floor (m) hides the player and closes the
+## depression round them.
+const TRIGGER_METRES := 1.5
+## Deepest form the view looks out of (m): the depth forms' and the dig
+## limit's 16 m; the band reaches as far as the view ray takes to rise so
+## high.
+const MAX_RISE := 16.0
+## Half width (m) of the dithered band across the view.
+const SIDE_METRES := 2.5
+## Columns either side of the view line through the feet whose ground can
+## hide the body.
+const BODY_COLUMNS := 1
+## Dithered above the floor plus this (m) at least, as cutaway.gdshaderinc.
+const CUT_METRES := 1.0
+## The depression: ground TRIGGER_METRES over the floor behind the player
+## or on both sides across the view, within this share of the camera side's
+## rise plus ENCLOSE_METRES (a gorge's floor widens about 0.7 m per metre of
+## depth; a wall on open ground has no such ground behind it).
+const ENCLOSE_SHARE := 2.0
+const ENCLOSE_METRES := 2.0
+## Height gain of the view ray (m) per metre along the ground toward the
+## camera (the shader's CUTAWAY_VIEW_RISE).
+const VIEW_RISE := CardinalFacing.VIEW_SIN/CardinalFacing.VIEW_COS
+const COLUMN := TerrainEdits.COLUMN_METRES
+const STEP := TerrainEdits.STEP_METRES
+## Column steps toward the camera, away from it and across the view.
+const TOWARD := Vector2i(1,1)
+const AWAY := Vector2i(-1,-1)
+const ACROSS := [Vector2i(1,-1),Vector2i(-1,1)]
+
+var authority: TerrainEditAuthority
+## The open view {floor (m), band (Vector4: feet x, z, half width, reach)},
+## {} while off.
+var view := {}
+var _key := ""
+
+## Follows the player standing on `column` with their floor at
+## `floor_steps` (0.25 m steps), `at_home` in a home room: recomputed when
+## any of them or the terrain changes.
+func follow(column: Vector2i, floor_steps: int, at_home: bool) -> void:
+	if authority==null: return
+	var key := "%s|%d|%s|%d" % [column,floor_steps,at_home,authority.revision()]
+	if key==_key: return
+	_key = key
+	var next := {} if at_home else open(authority,column,floor_steps)
+	if next==view: return
+	view = next
+	RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO if view.is_empty() else view.band)
+	RenderingServer.global_shader_parameter_set("cutaway_view_floor",0.0 if view.is_empty() else view.floor)
+
+## The view for a player on `column` at `floor_steps`, {} unless ground on
+## the camera side hides them (along the view line through the feet,
+## BODY_COLUMNS wide, rising TRIGGER_METRES or more over the floor and
+## above the view ray from it) and they stand in a depression (`enclosed`).
+static func open(source: TerrainEditAuthority, column: Vector2i, floor_steps: int) -> Dictionary:
+	var floor := float(floor_steps)*STEP
+	var along := Vector2(TOWARD).normalized()
+	var rise := 0.0
+	# Out to where the view ray from the floor stands MAX_RISE high.
+	var steps := ceili(MAX_RISE/(COLUMN*along.x*VIEW_RISE))
+	for k in range(1,steps+1):
+		for side in range(-BODY_COLUMNS,BODY_COLUMNS+1):
+			if (k+side)%2!=0: continue
+			var offset := Vector2i((k+side)/2,(k-side)/2)
+			var ray := Vector2(offset).dot(along)*COLUMN*VIEW_RISE
+			var above := float(source.height(column+offset))*STEP-floor
+			if above>=TRIGGER_METRES and above>ray: rise = maxf(rise,minf(above,MAX_RISE))
+	if rise<=0.0 or not enclosed(source,column,floor,rise*ENCLOSE_SHARE+ENCLOSE_METRES): return {}
+	var feet := (Vector2(column)+Vector2(0.5,0.5))*COLUMN
+	return {"floor":floor,"band":Vector4(feet.x,feet.y,SIDE_METRES,MAX_RISE/VIEW_RISE)}
+
+## Whether ground TRIGGER_METRES over `floor` (m) stands within `reach` (m)
+## behind `column` (away from the camera) or on both sides across the view.
+static func enclosed(source: TerrainEditAuthority, column: Vector2i, floor: float, reach: float) -> bool:
+	if _rises(source,column,AWAY,floor,reach): return true
+	for side: Vector2i in ACROSS:
+		if not _rises(source,column,side,floor,reach): return false
+	return true
+
+static func _rises(source: TerrainEditAuthority, column: Vector2i, direction: Vector2i, floor: float, reach: float) -> bool:
+	var stride := Vector2(direction).length()*COLUMN
+	for k in range(1,floori(reach/stride)+1):
+		if float(source.height(column+direction*k))*STEP-floor>=TRIGGER_METRES: return true
+	return false
+
+## Whether `point` lies in the dithered ground (the rift tool's aim passes
+## through it, like the cellar's), as cutaway.gdshaderinc decides.
+func hides(point: Vector3) -> bool:
+	if view.is_empty(): return false
+	var band: Vector4 = view.band
+	var from_feet := Vector2(point.x-band.x,point.z-band.y)
+	var toward := Vector2(TOWARD).normalized()
+	var along := from_feet.dot(toward)
+	var across := from_feet.dot(Vector2(toward.x,-toward.y))
+	if along<0.0 or along>band.w or absf(across)>band.z: return false
+	return point.y>float(view.floor)+maxf(CUT_METRES,along*VIEW_RISE)

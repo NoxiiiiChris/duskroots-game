@@ -12,8 +12,10 @@ extends SceneTree
 ## --looks=<file.json> ({"name": {uniform: value, ...}, ...}; a list of 2 to
 ## 4 numbers is a vector or a colour) shoots every spot once as shipped and
 ## once per look of the lake water (terrain_water.gdshader uniforms).
-## Usage: Godot --path game --script res://tests/capture_depths.gd -- [seed,seed,...] [--stats] [--only=name,name] [--looks=file.json]
-## Writes artifacts/depths/seed_<seed>_<form>[_<look>].png (1280x800).
+## --view-pairs shoots every spot once more with the depth view off
+## (DepthCutaway, user 2026-10-08: before and after).
+## Usage: Godot --path game --script res://tests/capture_depths.gd -- [seed,seed,...] [--stats] [--only=name,name] [--looks=file.json] [--view-pairs]
+## Writes artifacts/depths/seed_<seed>_<form>[_<look>|_view_off].png (1280x800).
 
 const CaptureStart := preload("res://tests/capture_start.gd")
 
@@ -52,11 +54,13 @@ func _initialize() -> void:
 func run() -> void:
 	var seeds: Array = DEFAULT_SEEDS
 	var stats := false
+	var pairs := false
 	var only := PackedStringArray()
 	# "" is the water as shipped.
 	var looks := {"":{}}
 	for argument: String in OS.get_cmdline_user_args():
 		if argument=="--stats": stats = true
+		elif argument=="--view-pairs": pairs = true
 		elif argument.begins_with("--only="): only = argument.trim_prefix("--only=").split(",")
 		elif argument.begins_with("--looks="):
 			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(argument.trim_prefix("--looks=")))
@@ -109,6 +113,13 @@ func run() -> void:
 				root.get_texture().get_image().save_png(path)
 				print("Captured ",path," at ",spot[0]," (player at ",app.player.position,")")
 			_show({})
+			if pairs:
+				RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO)
+				for i in range(LOOK_FRAMES): await process_frame
+				await RenderingServer.frame_post_draw
+				var off := "%s/seed_%s_%s_view_off.png" % [directory,seed_text,name.replace(":","_")]
+				root.get_texture().get_image().save_png(off)
+				print("Captured ",off," (depth view was ",app.world_root.structure_view.depth_view.view,")")
 	quit(0)
 
 ## Shows the lake water with `look`'s uniforms (the shared material of

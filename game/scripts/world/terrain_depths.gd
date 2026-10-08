@@ -37,7 +37,7 @@ const MAX_DEPTH_STEPS := 64
 ## A region tries SITE_TRIES places for its form (the first that fits
 ## wins). Forms keep SPAWN_CLEAR from the spawn; they start on dry ground,
 ## round forms stay on it (TerrainSites.dry_round).
-const SITE_TRIES := 4
+const SITE_TRIES := 6
 ## Hash indices of a site's values (TerrainSites.unit): the chance, the
 ## kind, and a try's position (TRY + try * 2 and + 1). The forms' own start
 ## at 16 (TerrainDepthGorge, TerrainDepthRound).
@@ -142,6 +142,24 @@ func shape_at(generator: TerracedWorldGenerator, x: int, y: int, cache: Dictiona
 			SINKHOLE: part = TerrainDepthRound.sinkhole_at(form,point)
 			LAKE: part = TerrainDepthRound.lake_at(form,point)
 		result = Vector3i(mini(result.x,part.x),maxi(result.y,part.y),maxi(result.z,part.z))
+	return result
+
+## How far a cell lies inside a crater or a sinkhole (the streams keep out
+## of them, user 2026-10-06; TerrainStreamRoute): 1 within a form's reach,
+## falling to 0 at `margin` (m) beyond it.
+func round_share(generator: TerracedWorldGenerator, x: int, y: int, cache: Dictionary, margin: float) -> float:
+	var result := 0.0
+	var point := (Vector2(x,y)+Vector2(0.5,0.5))*generator.cell_metres()
+	# near() only holds the forms reaching into a region, so the regions the
+	# margin reaches into are read too: the fade never stops at a border.
+	var reach := ceili(margin/generator.cell_metres())
+	var low := region_of(x-reach,y-reach)
+	var high := region_of(x+reach,y+reach)
+	for ry in range(low.y,high.y+1):
+		for rx in range(low.x,high.x+1):
+			for form: Dictionary in near(generator,Vector2i(rx,ry),cache):
+				if int(form.kind)!=CRATER and int(form.kind)!=SINKHOLE: continue
+				result = maxf(result,clampf(1.0-(point.distance_to(form.centre)-float(form.reach))/margin,0.0,1.0))
 	return result
 
 ## The stream springs of forms (gorge high ends, lake outflows) in a stream

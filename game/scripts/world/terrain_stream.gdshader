@@ -1,12 +1,13 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_water_surface.gdshaderinc"
 #include "res://scripts/world/terrain_water_fill.gdshaderinc"
 // Pixel-art stream water (A4.7, TerrainContourStream): the one water
 // surface (terrain_water_surface.gdshaderinc: depth tones over its cut bed,
-// ripples, glints, the dark rim at the banks), its ripples carried
-// downstream along the flow. Falling sheets (user 2026-09-29: a curtain)
+// ripples, glints, the dark rim at the banks), its current carrying the
+// ripples and streaks downstream, slower at the banks. Falling sheets (user 2026-09-29: a curtain)
 // stream down in lanes of glint, shallow and mid streaks, each lane at its
 // own pace, under a bright lip and over a foam foot; fallen water foams on.
 // At night foam, glints and the lip shimmer faintly. Frozen streams take
@@ -20,10 +21,12 @@ uniform float ice_alpha = 0.8;
 uniform float snow_alpha = 0.95;
 // Frozen: pale ice within this distance (m) of the bank's foot.
 uniform float pale_metres = 0.35;
-// Metres the ripples are carried downstream per step; falling stripe speed
-// (texels per step).
-uniform float flow_metres = 0.042;
+// Falling stripe speed (texels per step). The current (water_current) runs
+// at slow_share of its full speed at the bank, at full speed from
+// fast_metres off it.
 uniform float fall_texels = 2.0;
+uniform float slow_share = 0.5;
+uniform float fast_metres = 0.6;
 // Foam foot and bright lip of a falling sheet (m); streak length of a lane
 // (texels, x + lane share * y) and its extra pace (share of fall_texels).
 uniform float foot_metres = 0.18;
@@ -63,6 +66,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec2 texel = floor(world_pos.xz * px_per_metre);
 	if (water_fill_hidden(texel, px_per_metre)) discard;
 	float t = floor(TIME * step_fps);
@@ -98,7 +102,11 @@ void fragment() {
 			if (!rim && terrain_hash(vec2(streak, floor(dot(px, vec2(-dir.y, dir.x))))) < 0.05) color = snow_color;
 		} else {
 			float depth = water_depth(texture(depth_texture, SCREEN_UV).r, SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, world_pos.y);
-			color = water_surface(px, at, dir * t * flow_metres, depth, t, alpha, bright);
+			float speed;
+			float bin;
+			vec2 drawn = water_current(dir * mix(slow_share, 1.0, smoothstep(0.0, fast_metres, bank)), px, speed, bin);
+			color = water_surface(px, at, water_carried(drawn, speed, t), depth, t, alpha, bright);
+			water_streaks(at, drawn, speed, bin, t, color, alpha);
 			water_shore(bank, false, color, alpha, bright);
 			// Fallen water foams on, thinning out downstream.
 			if (foam < 1.0 && bayer4(px) > foam) { color = foam_color; alpha = foam_alpha; bright = true; }

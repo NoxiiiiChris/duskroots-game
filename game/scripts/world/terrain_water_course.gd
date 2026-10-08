@@ -142,13 +142,13 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 				elif index>0 and not _starts.has(way.at) and _arms.size()<MAX_ARMS:
 					# Once: a flat searched again finds its ways again.
 					_starts[way.at] = true
-					_arms.append([[way.at],water.height(way.at),distance+int(depth[way.from])+1,level])
+					_arms.append([[way.at],water.flow_height(way.at),distance+int(depth[way.from])+1,level])
 			if str(first.end)!="": return
 			feeders.append([front,level,distance,cap])
 			distance += int(depth[first.from])+1
 			front = [first.at]
 			cap = level
-			level = water.height(first.at)
+			level = water.flow_height(first.at)
 			continue
 		for column: Vector2i in order: _visited[column] = _arm
 		# A closed flat: a dug pit fills. Where the water cannot rise (a
@@ -163,7 +163,7 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 			var under := 0
 			for column: Vector2i in region:
 				_visited[column] = _arm
-				var ground := water.height(column)
+				var ground := water.flow_height(column)
 				if ground>=surface: continue
 				_wet(column,Vector4i(surface,ground,TerrainWater.FLAG_POOL|_flag,distance))
 				under += 1
@@ -188,7 +188,7 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 		# from the pool's edge on, as over a flat (its ways are that flat's).
 		var back: Dictionary = pool.from
 		var edge: Vector2i = pool.spill
-		while back.has(edge) and water.height(back[edge])>=surface: edge = back[edge]
+		while back.has(edge) and water.flow_height(back[edge])>=surface: edge = back[edge]
 		distance += 1
 		front = [edge]
 		level = surface
@@ -206,7 +206,7 @@ func _end(end: String, at: Vector2i, rejoin: int) -> void:
 ## Wets a column with water flowing over its ground toward the column
 ## `towards` (itself: still), `distance` columns from the source.
 func _flow(column: Vector2i, towards: Vector2i, distance: int) -> void:
-	var ground := water.height(column)
+	var ground := water.flow_height(column)
 	_wet(column,Vector4i(ground,ground,_flag|(TerrainWater.direction_index(Vector2(towards-column))<<TerrainWater.DIR_SHIFT),distance))
 
 ## The columns of a flat the water covers on its way from the front to
@@ -287,7 +287,7 @@ func _flat(front: Array, level: int) -> Dictionary:
 			if depth.has(next) or taken.has(next): continue
 			var end := ""
 			_read(next)
-			var ground := water.height(next)
+			var ground := water.flow_height(next)
 			# Higher ground is the flat's bank; so is the ground level with a
 			# gate's lake (its shore: only what was dug below it takes the water).
 			if ground>level or (ground==level and level==lake): continue
@@ -431,10 +431,10 @@ func _push_rim(at: Vector2i, region: Dictionary, buckets: Dictionary, heights: A
 		var next: Vector2i = at+step
 		if region.has(next) or from.has(next) or crossed.has(next): continue
 		if _crossed(next):
-			crossed[next] = water.height(next)
+			crossed[next] = water.flow_height(next)
 			continue
 		_read(next)
-		var ground := water.height(next)
+		var ground := water.flow_height(next)
 		if ground==TerrainWater.HIGH or _own_lake(next): continue
 		from[next] = at
 		if not buckets.has(ground):

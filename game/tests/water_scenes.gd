@@ -77,15 +77,20 @@ static func cell_columns(cell: Vector2i) -> Array:
 		for x in range(TerrainContourMesher.CELL_COLUMNS): result.append(cell*TerrainContourMesher.CELL_COLUMNS+Vector2i(x,y))
 	return result
 
-## A pit of (2 * PIT_HALF)^2 columns PIT_STEPS below the ground, round the
-## column `offset` from a cell's middle.
+## A pit of (2 * PIT_HALF)^2 columns round the column `offset` from a
+## cell's middle, its floor level PIT_STEPS below the lowest ground there
+## (a bed's round step may reach into the cell: no ledge in the pit).
 func pit_plan(cell: Vector2i, offset: Vector2i = Vector2i.ZERO) -> Dictionary:
 	var centre := cell*TerrainContourMesher.CELL_COLUMNS+MIDDLE+offset
 	var plan := {}
+	var floor_level := TerracedWorldGenerator.ANY_LEVEL
 	for dy in range(-PIT_HALF,PIT_HALF):
 		for dx in range(-PIT_HALF,PIT_HALF):
 			var column := centre+Vector2i(dx,dy)
-			plan[column] = natural.column(column).x-PIT_STEPS
+			var ground := natural.column(column).x
+			floor_level = ground if floor_level==TerracedWorldGenerator.ANY_LEVEL else mini(floor_level,ground)
+			plan[column] = 0
+	for column: Vector2i in plan: plan[column] = floor_level-PIT_STEPS
 	return plan
 
 ## A stream cell's columns raised FILL_STEPS above the highest ground round

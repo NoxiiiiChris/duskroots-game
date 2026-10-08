@@ -55,8 +55,9 @@ const EPSILON := 0.0001
 ## The terrace field rises about 1 per 2.2 m across an edge: field -> metres.
 const FIELD_METRES := 2.2
 ## Edge readability (2026-09-24): top faces carry the distance to their own
-## drop edge (UV2.y, outline + lip) and to the foot of the next wall up
-## (COLOR.a, contact shade), both in metres; "no edge" is FAR.
+## drop edge (UV2.y, outline + lip of built tops) and to the foot of the
+## next wall up that rises a real edge's height (COLOR.a, contact shade),
+## both in metres; "no edge" is FAR.
 const FAR := 9.0
 const WALL_FOOT_SHADE := 0.3
 ## Edit column size (TerrainEdits); SOFT/HARD are the style codes.
@@ -67,6 +68,9 @@ const CELL_COLUMNS := 4
 const TRIANGLE := 3
 ## "No threshold above" (_flat_triangle, _bands).
 const NO_ABOVE := 2147483647
+## Steps a drop needs to count as a real edge (0.5 m): outline, lip and
+## contact shade (_real_above, terrain_top.gdshader).
+const REAL_STEPS := 2
 const SOFT := 0
 const HARD := 1
 const NO_WATER := -32768
@@ -313,7 +317,7 @@ func _flat_triangle(a: Dictionary, b: Dictionary, c: Dictionary) -> bool:
 	if int(b.level)!=level or int(c.level)!=level: return false
 	# Ground a pool of flood water may cover is split along its shore (_bands).
 	if level<=maxi(maxi(int(a.flood_level),int(b.flood_level)),int(c.flood_level)): return false
-	var above := mini(mini(_above(a,level),_above(b,level)),_above(c,level))
+	var above := _real_above(level,mini(mini(_above(a,level),_above(b,level)),_above(c,level)))
 	var y := float(level)*STEP
 	var ga := fields.g(a,above) if above<NO_ABOVE else -FAR
 	var gb := fields.g(b,above) if above<NO_ABOVE else -FAR
@@ -332,6 +336,13 @@ static func _rim(field: float) -> float:
 ## Contact shade share toward the foot of the next wall up.
 static func _foot(field: float) -> float:
 	return clampf(-field*FIELD_METRES,0.0,1.0)
+
+## The threshold whose field gives a top at `level` its contact shade, for
+## the next threshold `above` it: a wall of a single step casts none (user
+## 2026-10-07: only real edges, 0.5 m or more, draw their lines), so the
+## field one step higher, which meets the same wall only where it rises on.
+static func _real_above(level: int, above: int) -> int:
+	return maxi(above,level+REAL_STEPS) if above<NO_ABOVE else above
 
 ## A sample's lowest threshold above `level`, or NO_ABOVE.
 static func _above(sample: Dictionary, level: int) -> int:
@@ -358,12 +369,14 @@ func _bands(corners: Array) -> void:
 		if t>low and t<=high: levels.append(t)
 		if t>high and above==NO_ABOVE: above = t
 	# Vertex = [x, z, g(levels[1]), g(levels[2]), ..., g(low), g(above),
-	# flood water, g(levels[0]-1), g(levels[1]-1), ...]. g(low)/g(above) only
-	# feed the edge distances of the lowest/highest band, g(level-1) each
-	# band's distance to a real edge (a drop of two steps or more).
+	# flood water, g(levels[0]-1), g(levels[1]-1), ..., then each band's
+	# contact-shade field (_real_above)]. g(low)/g(above) only feed the edge
+	# distances of the lowest/highest band, g(level-1) each band's distance
+	# to a real edge (a drop of two steps or more).
 	var own_low := 1+levels.size()
 	var own_above := own_low+1
 	var reals := own_above+2
+	var shades := reals+levels.size()
 	var flood_level := TerrainContourField.NO_LEVEL
 	for sample: Dictionary in corners: flood_level = maxi(flood_level,int(sample.flood_level))
 	var polygon := []
@@ -374,6 +387,9 @@ func _bands(corners: Array) -> void:
 		vertex.append(fields.g(sample,above) if above!=NO_ABOVE else -FAR)
 		vertex.append(TerrainContourWater.flood_wet(self,sample))
 		for level: int in levels: vertex.append(fields.g(sample,level-1))
+		for band in range(levels.size()):
+			var shade_at := _real_above(int(levels[band]),int(levels[band+1]) if band<levels.size()-1 else above)
+			vertex.append(fields.g(sample,shade_at) if shade_at!=NO_ABOVE else -FAR)
 		polygon.append(vertex)
 	# [field index, bottom, top] of the wall on every band boundary.
 	var walls := []
@@ -383,7 +399,7 @@ func _bands(corners: Array) -> void:
 		if band<levels.size()-1: part = clip(part,2+band,false)
 		if part.size()>=3:
 			var y := float(levels[band])*STEP
-			var fields_at := Vector3i(1+band if band>0 else own_low,2+band if band<levels.size()-1 else own_above,reals+band)
+			var fields_at := Vector3i(1+band if band>0 else own_low,shades+band,reals+band)
 			# Ground under flood water takes the lake-bed look: the part the
 			# flood water covers (at the lake level itself, the beach a trench
 			# cuts through, the mouth shows no sand bar; lower ground beside a

@@ -141,8 +141,10 @@ func splash(at: Vector3, weight: float) -> void:
 	particles.emit("splash",at+Vector3.UP*LIFT_M,WATER_COLOURS,clampf(weight,MIN_SCALE,MAX_SCALE))
 
 ## Shows and sounds what a creature's world contact reports: its landings
-## (heavier the farther it fell) and its first step into water.
+## (heavier the farther it fell) and its first step into water; its trail
+## through liquid is LiquidWake's.
 static func follow(body: Node3D, contact: ActorContact, weight: float) -> void:
+	LiquidWake.track(body,weight)
 	contact.touched_down.connect(func(drop: float, _hopped: bool) -> void:
 		var falls := Footfalls.of(body)
 		if falls!=null: falls.land(body.global_position,weight*(1.0+clampf(drop,0.0,DROP_MAX_M)*DROP_WEIGHT_PER_M),0.0,Vector3.ZERO,LAND_DB))

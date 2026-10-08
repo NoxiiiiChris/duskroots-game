@@ -29,7 +29,9 @@ extends SceneTree
 ##   * the fill animation's record: a pit's fresh pool rises as one surface
 ##     (WaterFill.plan), a load fills nothing;
 ##   * water never climbs, and a course stays within its reach;
-##   * edits saved and loaded give the same water (it is recomputed).
+##   * edits saved and loaded give the same water (it is recomputed);
+##   * round brook steps: where a higher bed bows into the next cell, the
+##     ground there lies on the higher bed (a body on it is in the brook).
 
 const SEED := "1"
 ## The pits lie PIT_CELLS apart from the stream's cell FIRST_PIT on (the
@@ -84,6 +86,7 @@ func run() -> void:
 		_fence(trace)
 		_save_load(trace)
 		_ways(trace)
+		_brook_steps(trace)
 	_gate()
 	_join()
 	_lava()
@@ -93,21 +96,32 @@ func run() -> void:
 	quit(1 if failures else 0)
 
 ## A pit dug into the bed fills (pool columns there) and the stream comes
-## back below it: the trace's cells from two below the pit on stay wet.
+## back below it: the trace's cells from two below the pit on that the pit
+## does not lie beside stay wet.
 func _pit(trace: Array) -> void:
 	var edits := TerrainEdits.new()
 	var water := scenes.water(edits)
 	var cell: Vector2i = trace[FIRST_PIT]
 	var changed := WaterScenes.apply(edits,scenes.pit_plan(cell))
 	water.update(changed)
+	# The pool stands where the pit's floor lies below its surface (a column
+	# dug from a bank's foot may end level with it: its dry shore).
+	var plan := scenes.pit_plan(cell)
 	var pools := 0
+	var surface := TerracedWorldGenerator.ANY_LEVEL
 	for column: Vector2i in changed:
 		var value: Variant = water.at(column)
-		if value!=null and (value as Vector4i).z&TerrainWater.FLAG_POOL: pools += 1
-	check(pools==changed.size(),"A pit dug into a stream's bed fills (%d of %d columns)" % [pools,changed.size()])
+		if value==null or not (value as Vector4i).z&TerrainWater.FLAG_POOL: continue
+		pools += 1
+		surface = maxi(surface,(value as Vector4i).x)
+	var below := 0
+	for column: Vector2i in changed:
+		if int(plan[column])<surface: below += 1
+	check(pools==below and pools*2>changed.size(),"A pit dug into a stream's bed fills (%d of %d columns below its surface, %d in all)" % [pools,below,changed.size()])
+	# The cells the edit lies beside carry the course's water on their columns.
 	var dry_below := 0
 	for k in range(FIRST_PIT+2,TRACE_CELLS):
-		if water.dry.has(trace[k]): dry_below += 1
+		if water.dry.has(trace[k]) and not water.touched(trace[k]): dry_below += 1
 	check(dry_below==0,"The stream comes back to its bed below the pit (%d cells dry)" % dry_below)
 	check(_ended(water,TerrainWaterCourse.END_REJOIN),"The pit's course ends by coming back to its bed (%s)" % str(water.ends().values()))
 	# The fill animation: the pit's pool was dry before and rises as one
@@ -396,7 +410,7 @@ func _lava() -> void:
 	check(pools==changed.size(),"A pit dug into a lava stream's bed fills with lava (%d of %d columns)" % [pools,changed.size()])
 	var dry_below := 0
 	for k in range(at+2,trace.size()):
-		if water.dry.has(trace[k]): dry_below += 1
+		if water.dry.has(trace[k]) and not water.touched(trace[k]): dry_below += 1
 	check(dry_below==0,"The lava stream comes back to its bed below the pit (%d cells dry, courses end %s)" % [dry_below,str(water.ends().values())])
 	_never_climbs(water,"lava pit")
 	_fresh(water,edits,"lava pit")
@@ -466,3 +480,25 @@ func _never_climbs(water: TerrainWater, name: String) -> void:
 		if not fed: climbing += 1
 	check(climbing==0,"%s: water never climbs (%d columns fed from below)" % [name,climbing])
 	check(farthest<=TerrainWaterCourse.COURSE_COLUMNS+TerrainWaterCourse.FLAT_CAP,"%s: courses stay within their reach (%d columns)" % [name,farthest])
+
+## Round brook steps (2026-10-07): where a higher bed bows downstream into
+## the next cell, TerrainNaturalField.bed_cell names the higher cell for the
+## ground there, so WorldGait reads that bed's surface and a body standing
+## on the tongue counts as in the brook; a lower bed never owns ground in a
+## higher stream cell.
+func _brook_steps(trace: Array) -> void:
+	var step := TerrainContourMesher.CELL/float(TerrainContourMesher.FINE)
+	var tongues := 0
+	var wrong := 0
+	for k in range(TRACE_CELLS):
+		var home: Vector2i = trace[k]
+		var own := int(field.cell(home.x,home.y).level)
+		for j in range(TerrainContourMesher.FINE):
+			for i in range(TerrainContourMesher.FINE):
+				var point := Vector2(home*TerrainContourMesher.FINE+Vector2i(i,j))*step
+				var owner := natural.bed_cell(point)
+				if owner==TerrainNaturalField.NO_BED or owner==home: continue
+				var level := int(field.cell(owner.x,owner.y).level)
+				if level>own: tongues += 1
+				elif level<own: wrong += 1
+	check(tongues>0 and wrong==0,"Round brook steps: a higher bed's tongue in the next cell is read as that bed (%d samples), never a lower one (%d)" % [tongues,wrong])

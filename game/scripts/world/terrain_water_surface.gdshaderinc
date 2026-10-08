@@ -10,6 +10,12 @@
 //   wavelets' sunward flanks and shades the others; the steepest sunward
 //   texels glint.
 // - Shore: a thin foam line and a one-pixel dark rim inside it.
+// - Current (user 2026-10-07, rivers and brooks): flowing water carries its
+//   ripples downstream, faster in mid-channel, under thin light streaks
+//   that drift with it (water_current, water_streaks). A current turns in
+//   current_bins directions, dithered between the two nearest, and runs at
+//   current_speeds speeds, so the pattern only ever slides along the flow
+//   (no shear that tears it up over time).
 // Include after terrain_texel.gdshaderinc.
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
@@ -50,6 +56,22 @@ uniform float glint_cut = 0.85;
 uniform float ripple_light = 0.25;
 uniform float ripple_shade = 0.12;
 uniform float step_fps = 4.0;
+// Current: metres a full current carries the ripples per step; directions
+// and speeds it is drawn in; below min_current (strength) the water is
+// still. Streaks: dash length along the flow and lane width across it (m),
+// the share of lanes' dashes drawn, their share of a dash period, their
+// pace (share of the ripples'), and their light (share toward glint_color).
+uniform float current_metres = 0.05;
+uniform float current_bins = 16.0;
+uniform float current_speeds = 4.0;
+uniform float min_current = 0.125;
+uniform vec2 streak_metres = vec2(0.8, 0.3);
+uniform float streak_share = 0.14;
+uniform float streak_duty = 0.55;
+uniform float streak_pace = 1.6;
+uniform float streak_light = 0.7;
+// Stepped time wraps after this many steps (float precision of the drift).
+uniform float current_wrap = 65536.0;
 // Emission of foam and glints at full night (share of their tone).
 uniform float shimmer = 0.35;
 global uniform float night_factor;
@@ -107,4 +129,39 @@ vec3 water_surface(vec2 px, vec2 at, vec2 carried, float depth, float t, out flo
 void water_shore(float d, bool foams, inout vec3 color, inout float alpha, inout bool bright) {
 	if (foams && d < foam_depth) { color = foam_color; alpha = foam_alpha; bright = true; }
 	else if (d < rim_depth) { color = rim_color; alpha = rim_alpha; bright = false; }
+}
+
+// A current (direction times strength 0..1) at texel `px`, as drawn: one of
+// current_bins directions (dithered between the two nearest; `bin` its
+// index) and its speed in current_speeds steps (0: still water).
+vec2 water_current(vec2 current, vec2 px, out float speed, out float bin) {
+	float strength = length(current);
+	speed = round(min(strength, 1.0) * current_speeds) / current_speeds;
+	if (strength < min_current) { speed = 0.0; bin = 0.0; return vec2(0.0); }
+	float turn = atan(current.y, current.x) / 6.28318531 * current_bins;
+	bin = mod(floor(turn) + step(bayer4(px + vec2(2.0)), fract(turn)), current_bins);
+	float angle = bin / current_bins * 6.28318531;
+	return vec2(cos(angle), sin(angle));
+}
+
+// How far (m) a current drawn by water_current has carried its ripples at
+// stepped time `t`.
+vec2 water_carried(vec2 dir, float speed, float t) {
+	return dir * mod(t, current_wrap) * current_metres * speed;
+}
+
+// Light streaks of a current at texel centre `at` (water_current's `dir`,
+// `speed` and `bin`): one-texel lines along lanes of the flow, dashes drifting
+// downstream. Lightens `color` toward glint_color.
+void water_streaks(vec2 at, vec2 dir, float speed, float bin, float t, inout vec3 color, inout float alpha) {
+	if (speed <= 0.0) return;
+	vec2 frame = vec2(dot(at, dir), dot(at, vec2(-dir.y, dir.x)));
+	float lane = floor(frame.y / streak_metres.y);
+	if (fract(frame.y / streak_metres.y) * streak_metres.y * px_per_metre >= 1.0) return;
+	float pace = mod(t, current_wrap) * current_metres * speed * streak_pace;
+	float run = (frame.x - pace) / streak_metres.x + terrain_hash(vec2(lane, bin)) * 17.0;
+	if (terrain_hash(vec2(lane * 7.0 + bin, floor(run))) < streak_share * speed && fract(run) < streak_duty) {
+		color = mix(color, glint_color, streak_light);
+		alpha = mix(alpha, 1.0, streak_light);
+	}
 }

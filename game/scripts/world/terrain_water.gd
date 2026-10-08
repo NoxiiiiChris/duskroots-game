@@ -334,6 +334,15 @@ static func wins(value: Vector4i, old: Vector4i) -> bool:
 
 # --- terrain -------------------------------------------------------------------
 
+## The height (steps) a course finds on a column: an edit's, else the
+## natural ground at its lowest (TerrainNaturalField.low: where the rounded
+## corner of a lower bed reaches into a column whose middle stands on the
+## bank, a pit beside it drains there and the course runs on over it); HIGH
+## under a solid piece.
+func flow_height(column: Vector2i) -> int:
+	var ground := edits.column(column).x if edits.has_column(column) else natural.low(column)
+	return HIGH if blocked.call(column,ground) else ground
+
 ## Current height of a column (steps): an edit's, else the natural ground;
 ## HIGH under a solid piece.
 func height(column: Vector2i) -> int:
@@ -552,7 +561,7 @@ func _compose_dry(cell: Vector2i) -> void:
 	var info := field.stream_info(cell.x,cell.y)
 	var marks := (_dry_marks.get(cell,{}) as Dictionary).size()
 	_set_dry(cell,marks>0 and marks>=maxi(int(info.get("count",0)),1))
-	var reach := TerrainStreams.LAVA_LAKE_CELLS if info.has("lava") else TerrainStreams.BASIN_CELLS
+	var reach := maxi(TerrainStreams.LAVA_LAKE_CELLS,TerrainStreamWidth.REACH)
 	for dy in range(-reach,reach+1):
 		for dx in range(-reach,reach+1):
 			var other := cell+Vector2i(dx,dy)

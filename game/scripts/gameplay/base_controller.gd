@@ -296,6 +296,13 @@ func _update_home(delta: float) -> void:
 		if home and not at_home: say(DuskrootLocale.t("BASE_HOME"))
 		at_home = home
 		if world.structure_view!=null: world.structure_view.cutaway.set_room(room)
+	# The depth view looks out of gorges, craters and pits (A4.8); a home's
+	# own cutaway shows its rooms. In water its surface is the floor (a lake
+	# in a crater is seen whole, its banks dither only where they rise).
+	if world.structure_view!=null:
+		var water := world.water_level_at(feet)
+		var view_floor := floor if is_nan(water) else maxi(floor,floori(water/TerrainEdits.STEP_METRES))
+		world.structure_view.depth_view.follow(column,view_floor,not room.is_empty())
 	if at_home: app.session.world.home_regen("local",delta,int(room.get("comfort",0)))
 
 ## Comfort step of a room (user 2026-09-28): the number of different

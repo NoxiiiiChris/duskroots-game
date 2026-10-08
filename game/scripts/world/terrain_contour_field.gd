@@ -26,9 +26,20 @@ const NOISE_FREQ := 0.45
 const FLAG_WATER := 1
 const FLAG_ICE := 2
 const FLAG_BED := 4
-## Two stream cells within this share of each other's weight tie for a
+## Two stream cells within this share of each other's reach tie for a
 ## sample (bed_owner: the higher bed takes it).
 const OWNER_TIE := 0.0001
+## Round bed steps (user 2026-10-07): a stream cell reaches a sample along
+## its flow, its lip bowed downstream by up to ROUND_STEP metres on the
+## flow's line, easing to none ROUND_REACH metres off it, where the lip
+## meets the bank square (no thin tongue of one bed along the bank of the
+## other; bed_owner).
+const ROUND_STEP := 2.0
+const ROUND_REACH := 1.6
+## Toward a bank the bow eases out, gone where open ground higher than the
+## bed weighs this share of a sample: the lip meets the bank straight (a
+## bowed lip ran into the bank at a slant and its fall landed on the bank).
+const ROUND_BANK := 0.4
 ## Sample keys of bed_owner's memo (the owning cell's index, NO_OWNER
 ## without one) and of whether the sample lies on a bank.
 const OWNER_MEMO := "owner"
@@ -79,7 +90,8 @@ var _changed := {}
 ## The 5x5 cells around a home cell, shared by all its samples: [levels,
 ## flags (FLAG_WATER, FLAG_ICE, FLAG_BED), lake level within one cell or
 ## NO_LEVEL, sorted distinct levels, whether a stream bed lies among them,
-## the lake cells' frost margins (TerracedWorldGenerator.Field.frost)].
+## the lake cells' frost margins (TerracedWorldGenerator.Field.frost), the
+## stream cells' flows (TerrainContourStream.flow; ZERO elsewhere)].
 var _hoods := {}
 
 ## The packed 7x7 edit window around a column, shared by the samples of that
@@ -193,7 +205,9 @@ func natural_at(point: Vector2) -> Dictionary:
 		"water":water/total+wet-0.5 if water>0.0 else NO_FIELD,"ice":ice/total+wet-0.5 if ice>0.0 else NO_FIELD,
 		"lake":(water+ice)/total+wet-0.5 if water>0.0 or ice>0.0 else NO_FIELD,"frost":frost/(water+ice) if water>0.0 or ice>0.0 else 0.0,
 		"water_level":hood[2],"g":{},"edited":false,"flood":NO_FIELD,"flood_level":NO_LEVEL}
-	if hood[4]: sample.flags = flags
+	if hood[4]:
+		sample.flags = flags
+		sample.flows = hood[6]
 	_levels_sorted(sample,hood[3])
 	return sample
 
@@ -202,6 +216,7 @@ func _hood(home: Vector2i) -> Array:
 	var levels := PackedFloat32Array()
 	var flags := PackedByteArray()
 	var frosts := PackedFloat32Array()
+	var flows := PackedVector2Array()
 	var water_level := NO_LEVEL
 	var distinct := {}
 	var beds := false
@@ -213,14 +228,17 @@ func _hood(home: Vector2i) -> Array:
 			var flag := FLAG_WATER if kind in WATER_KINDS else (FLAG_ICE if kind=="ice" else 0)
 			distinct[int(info.level)] = true
 			if flag!=0 and absi(dx)<=1 and absi(dy)<=1: water_level = maxi(water_level,int(info.get("water",info.level)))
+			var flow := Vector2.ZERO
 			if info.has("stream"):
 				flag |= FLAG_BED
 				beds = true
+				flow = TerrainContourStream.flow(info)
 			flags.append(flag)
+			flows.append(flow)
 			frosts.append(float(info.get("frost",0.0)))
 	var sorted := distinct.keys()
 	sorted.sort()
-	var hood := [levels,flags,water_level,sorted,beds,frosts]
+	var hood := [levels,flags,water_level,sorted,beds,frosts,flows]
 	_hoods[home] = hood
 	return hood
 
@@ -330,8 +348,8 @@ func _edit_window(home: Vector2i) -> Array:
 	return window
 
 ## Stream beds are not smoothed into each other: a sample near a stream
-## belongs to the bed of the stream cell that holds most of it (two cells
-## within OWNER_TIE of each other: the higher one). The stream cells count
+## belongs to the bed of the stream cell that reaches it best (_reach; two
+## cells within OWNER_TIE of each other: the higher one). The stream cells count
 ## toward a threshold only up to that bed's level, only where they hold the
 ## sample against the open ground below the threshold, and never on a bank
 ## (a sample the open ground above its bed holds on its own). So the lip of
@@ -339,10 +357,14 @@ func _edit_window(home: Vector2i) -> Array:
 ## fall at once, a bank's wall runs as one line through the end of a lip,
 ## and no thin ledge of a bed runs on along the walls of the next one or
 ## along the outside of its bank (user 2026-10-01: water crept along them
-## and its falls wrapped round the corners of the lip). A lip that wanders
-## off the cell border (tried 2026-10-02: the owner read from a warped
-## point, a smooth lip field) left wedges of the upper bed where it ran
-## into its bank; the straight lip is the one that fits everywhere.
+## and its falls wrapped round the corners of the lip). A lip read from a
+## warped point (tried 2026-10-02) left wedges of the upper bed where it ran
+## into its bank. Since 2026-10-07 (user: round, slanted steps) a cell
+## reaches along its own flow (_reach): the lip between two cells of one
+## course runs across the flow, bowed downstream, also where the course
+## runs at a slant over the cell grid; only a higher bed reaches past the
+## nearest cell so (a lower one bowing into a higher bed left a lone
+## sample of the higher one standing in the lower).
 ## Returns the owning cell's index in the sample's 5x5 cells, memoised on
 ## the sample with whether the sample lies on a bank; NO_OWNER without one.
 func bed_owner(sample: Dictionary) -> int:
@@ -352,22 +374,51 @@ func bed_owner(sample: Dictionary) -> int:
 	var flags: Variant = sample.get("flags")
 	if flags!=null:
 		var levels: PackedFloat32Array = sample.levels
-		var weights: PackedFloat32Array = sample.weights
+		var flows: PackedVector2Array = sample.flows
 		var bed_flags: PackedByteArray = flags
-		var heaviest := 0.0
-		for i in range(levels.size()):
-			if not bed_flags[i]&FLAG_BED: continue
-			var tie := heaviest*OWNER_TIE
-			if weights[i]>heaviest+tie or (owner!=NO_OWNER and weights[i]>=heaviest-tie and levels[i]>levels[owner]):
-				heaviest = maxf(heaviest,weights[i])
-				owner = i
-		if owner!=NO_OWNER:
-			var above := 0.0
+		var point: Vector2 = sample.point
+		var phase := point-Vector2(floorf(point.x/CELL),floorf(point.y/CELL))*CELL
+		# The nearest stream cell first; then a higher bed may reach past it
+		# with its round lip (never a lower one into a higher bed).
+		var weights: PackedFloat32Array = sample.weights
+		for bowed: bool in [false,true]:
+			var floor_level := levels[owner] if bowed else 0.0
+			var nearest := INF
+			var chosen := owner
 			for i in range(levels.size()):
-				if not bed_flags[i]&FLAG_BED and levels[i]>levels[owner]+EPSILON: above += weights[i]
-			sample[BANK_MEMO] = above/float(sample.total)+float(sample.shift)>=0.5
+				if not bed_flags[i]&FLAG_BED: continue
+				var offset := phase-(Vector2(i%(REACH*2+1)-REACH,i/(REACH*2+1)-REACH)+Vector2(0.5,0.5))*CELL
+				var bow := 0.0
+				if bowed and levels[i]>floor_level: bow = 1.0-clampf(_ground_above(levels,weights,bed_flags,levels[i])/(ROUND_BANK*float(sample.total)),0.0,1.0)
+				var reach := _reach(offset,flows[i],bow) if bow>0.0 else offset.length_squared()
+				var tie := maxf(nearest,1.0)*OWNER_TIE if chosen!=NO_OWNER and nearest<INF else 0.0
+				if nearest==INF or reach<nearest-tie or (reach<=nearest+tie and levels[i]>levels[chosen]):
+					nearest = minf(nearest,reach)
+					chosen = i
+			owner = chosen
+			if owner==NO_OWNER: break
+		if owner!=NO_OWNER: sample[BANK_MEMO] = _ground_above(levels,weights,bed_flags,levels[owner])/float(sample.total)+float(sample.shift)>=0.5
 	sample[OWNER_MEMO] = owner
 	return owner
+
+## The weight of the open ground (no stream cell) above `level` round a
+## sample.
+static func _ground_above(levels: PackedFloat32Array, weights: PackedFloat32Array, flags: PackedByteArray, level: float) -> float:
+	var above := 0.0
+	for i in range(levels.size()):
+		if not flags[i]&FLAG_BED and levels[i]>level+EPSILON: above += weights[i]
+	return above
+
+## How far (squared, m²) a stream cell flowing along `flow` reaches a sample
+## `offset` from its centre: along the flow less the bow of its lip
+## (ROUND_STEP, ROUND_REACH; `share` of it near a bank), and across it;
+## without a flow the plain distance.
+static func _reach(offset: Vector2, flow: Vector2, share: float = 1.0) -> float:
+	if flow==Vector2.ZERO: return offset.length_squared()
+	var across := flow.cross(offset)
+	var bow := share*ROUND_STEP*(0.5+0.5*cos(PI*minf(absf(across)/ROUND_REACH,1.0)))
+	var along := flow.dot(offset)-bow
+	return along*along+across*across
 
 ## The weights of a sample with stream cells in its 5x5 cells, for
 ## threshold t: Vector3(open ground at t or above, stream cells, open ground

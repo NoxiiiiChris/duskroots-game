@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_shore.gdshaderinc"
 #include "res://scripts/world/terrain_pool_outline.gdshaderinc"
@@ -41,6 +42,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec2 px = floor(world_pos.xz * px_per_metre);
 	vec2 snapped = (px + 0.5) / px_per_metre;
 	vec2 corner = (snapped - chunk_origin) / cell_metres;

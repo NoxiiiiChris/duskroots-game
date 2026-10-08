@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
 // Standing ground cover (user 2026-09-28): upright pixel tufts that
@@ -69,9 +70,11 @@ varying float mirrored;
 varying vec3 tuft_tint;
 varying float gust;
 varying float glowing;
+varying vec3 root;
 
 void vertex() {
 	vec3 origin = MODEL_MATRIX[3].xyz;
+	root = origin;
 	vec2 right = vec2(cos(view_yaw), -sin(view_yaw));
 	vec2 push = vec2(0.0);
 	float flat_amount = 0.0;
@@ -136,6 +139,8 @@ void vertex() {
 }
 
 void fragment() {
+	// A tuft goes with the ground it stands on (housing cutaway, depth view).
+	if (cutaway_discards(root, FRAGCOORD.xy)) discard;
 	float tx = floor(UV.x * cell_px.x);
 	float ty = floor(UV.y * cell_px.y);
 	// 0 at the bottom row, 1 at the top.

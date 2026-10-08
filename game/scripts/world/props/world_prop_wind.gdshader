@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 // Upright (Y-billboard) pixel-art prop with wind sway. Geometry never bends:
 // each texel row is shifted by a whole number of texels, more towards the
 // top (trunks stay planted), on stepped time, so the sprite keeps crisp
@@ -135,6 +136,8 @@ void vertex() {
 }
 
 void fragment() {
+	// A prop standing in the depth view's dithered ground dithers whole.
+	if (cutaway_view_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	float padded = tex_width + 2.0 * pad;
 	float tx = floor(UV.x * padded) - pad;
 	float ty = floor(UV.y * tex_height);

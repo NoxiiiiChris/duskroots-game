@@ -64,13 +64,14 @@ const FROZEN := 1.0
 ## Noise domain offsets per seed lie within this many metres of the origin.
 const DOMAIN_SPAN := 50000
 const LAYERS := ["continent","detail","temperature","moisture","grove","mountain_mask","mountain","massif","cliff_zone","passes","stairs","micro","ash","ash_relief",
-	"warp","form","ridge","valley","table","ladder","flank","erosion","outlier"]
+	"warp","form","ridge","valley","table","ladder","flank","erosion","outlier","river","river_warp","river_bed"]
 ## Noise per layer: wavelength (m) and fBm octaves.
 const LAYER_NOISE := {"continent":Vector2(800,3),"detail":Vector2(160,5),"temperature":Vector2(700,3),"moisture":Vector2(550,3),
 	"grove":Vector2(100,2),"mountain_mask":Vector2(750,2),"mountain":Vector2(350,4),"massif":Vector2(900,1),
 	"cliff_zone":Vector2(420,2),"passes":Vector2(100,2),"stairs":Vector2(60,1),"micro":Vector2(40,2),"ash":Vector2(90,2),
 	"ash_relief":Vector2(14,2),"warp":Vector2(260,2),"form":Vector2(1000,1),"ridge":Vector2(300,1),"valley":Vector2(170,2),
-	"table":Vector2(320,3),"ladder":Vector2(170,1),"flank":Vector2(240,1),"erosion":Vector2(1300,2),"outlier":Vector2(260,2)}
+	"table":Vector2(320,3),"ladder":Vector2(170,1),"flank":Vector2(240,1),"erosion":Vector2(1300,2),"outlier":Vector2(260,2),
+	"river":Vector2(640,1),"river_warp":Vector2(150,2),"river_bed":Vector2(110,1)}
 ## Continuous height (m) below which lakes form; lake surfaces sit at step
 ## WATER_LEVEL, and all ground below it holds groundwater up to it (a crater
 ## or mountain lake keeps its own level, TerrainDepths).
@@ -180,6 +181,13 @@ class Field:
 	var flank: FastNoiseLite
 	var erosion: FastNoiseLite
 	var outlier: FastNoiseLite
+	## The rivers' noise (TerrainRivers): the channels' lines, their bends,
+	## and the bed's depth and width along them; and how far a river lowered
+	## the continuous height of a cell (m).
+	var river: FastNoiseLite
+	var river_warp: FastNoiseLite
+	var river_bed: FastNoiseLite
+	var river_cuts := {}
 	var shapes := {}
 	var reliefs := {}
 	## The mountain per cell (TerrainRelief._relief) and the summits per grid
@@ -195,6 +203,11 @@ class Field:
 	## Stream cells per stream region (TerrainStreams.region_cells), so the
 	## hot path skips its lock.
 	var stream_regions := {}
+	## The streams' potential and way on per cell and its meander noise
+	## (TerrainStreamRoute).
+	var stream_potentials := {}
+	var stream_ways := {}
+	var stream_meander: FastNoiseLite
 	var raw := {}
 	var levels := {}
 	var beds := {}
@@ -436,6 +449,10 @@ class Field:
 			result["climate"] = climate(x,y)
 			result["water"] = water_table(x,y)
 			result["frost"] = frost(x,y)
+			# A river's open water flows (TerrainRivers.current).
+			if kind=="water_shallow" or kind=="water_deep":
+				var current := TerrainRivers.current(self,x,y)
+				if current!=Vector2.ZERO: result["current"] = current
 		if stream(x,y)>0:
 			# Traces through the cell and along its edges (TerrainContourStream;
 			# the rock walls stay flat where it falls, TerrainContourWalls).
@@ -444,6 +461,7 @@ class Field:
 			result["in"] = info.in
 			result["out"] = info.out
 			if info.has("pour"): result["pour"] = info.pour
+			if info.has("along"): result["along"] = info.along
 			# Lava (TerrainStreams): the same bed and surfaces, its own look.
 			if info.has("lava"): result["lava"] = true
 		return result
