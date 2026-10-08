@@ -12,6 +12,9 @@ rosettes of bent blades (the coordinates inside a builder are that plant's
 shape, its model data). Flowers and plants are taller than the standing
 ground cover they grow in. The plants of the bare biomes (stone, snow,
 desert, ash; user 2026-10-02) are the tables and builders of `flora_bare.py`.
+Yarrow and wild grain (grass, grove) and the magic biome's bell shrub came
+with the water plants (user 2026-10-08, after two references); the bell
+shrub's shape is their bell anemone (`aquatic_models.py`).
 Build steps, outputs and the prop table's fields: `prop_sets.py`.
 """
 from __future__ import annotations
@@ -31,7 +34,9 @@ BUSH_GREEN = (70, 150, 64)
 # Flat colours of stems, blades and blossoms.
 FLAT = {"stem": (62, 126, 60), "blade": (86, 160, 70), "blade_dark": (60, 128, 66), "frond": (70, 150, 78),
         "frond_dark": (52, 120, 70), "white": (236, 234, 222), "yellow": (240, 198, 70), "red": (206, 66, 56),
-        "blue": (112, 118, 218), "pink": (226, 124, 172)}
+        "blue": (112, 118, 218), "pink": (226, 124, 172), "yarrow_light": (250, 228, 140), "grain": (214, 182, 104),
+        "straw_leaf": (160, 156, 96), "shrub_stalk": (104, 84, 160), "shrub_bell": (170, 132, 226),
+        "shrub_mouth": (226, 214, 255)}
 ALL_FLAT = {**FLAT, **flora_bare.FLAT}
 # Round bushes: lobes (x, y, radius in m).
 BUSHES = {
@@ -66,6 +71,24 @@ PLANTS = {
     "leafy_b": (8, 0.85, 0.16, 3.2, 2.9, 0.0, ("blade", "blade_dark")),
 }
 
+# Yarrow: stems (x, y, height), each under a flat umbel of YARROW_HEADS
+# heads YARROW_UMBEL from its middle. Wild grain: stalks (count, height,
+# spread) leaning out by GRAIN_LEAN of their height, the ear's profile and
+# tilt (radians).
+YARROW = [(-0.16, 0.02, 0.55), (0.0, -0.05, 0.7), (0.15, 0.05, 0.6), (0.04, 0.12, 0.45)]
+YARROW_HEADS = 5
+YARROW_UMBEL = 0.065
+GRAIN = (7, (0.75, 1.05), 0.2)
+GRAIN_LEAN = 0.26
+GRAIN_EAR = [(0.0, 0.0), (0.034, 0.03), (0.038, 0.1), (0.022, 0.19), (0.0, 0.24)]
+GRAIN_NOD = 0.7
+# A clump's spread along the view, as a share of its width.
+DEPTH_SHARE = 0.7
+# The bell shrub: the bell anemone's shape, this much larger.
+BELL_SHRUB = "bell_shrub"
+BELL_SHRUB_SCALE = 1.4
+BELL_SHRUB_WEIGHT = 2
+
 # Orientations per prop (user 2026-10-01: four real turns, never mirrored).
 YAWS = [0.0, 45.0, 90.0, 135.0]
 # The cover layer has its own scatter rolls: the trees, rocks and bushes of
@@ -92,7 +115,9 @@ WEIGHTS = {
     "flower_pink": {"grass": 2, "grove": 3}, "flower_red": {"grass": 2}, "flower_blue": {"grass": 1, "forest": 2, "swamp": 1},
     "fern_a": {"forest": 4, "swamp": 3}, "fern_b": {"grass": 1, "grove": 1, "forest": 3, "swamp": 2},
     "leafy_a": {"grass": 2, "grove": 2, "forest": 2}, "leafy_b": {"grass": 1, "forest": 2, "swamp": 3},
+    "yarrow": {"grass": 2, "grove": 2}, "wild_grain": {"grass": 2, "grove": 1},
 }
+MEADOW = ("yarrow", "wild_grain")
 
 
 def _prop(name: str, base: dict) -> dict:
@@ -103,7 +128,10 @@ def _prop(name: str, base: dict) -> dict:
 
 
 PROPS = {**{name: _prop(name, BUSH_PROP) for name in BUSHES},
-         **{name: _prop(name, PLANT_PROP) for name in list(FLOWERS) + list(PLANTS)},
+         **{name: _prop(name, PLANT_PROP) for name in list(FLOWERS) + list(PLANTS) + list(MEADOW)},
+         # The magic biome's own shrub: its bells' mouths glow like the magic blossoms.
+         BELL_SHRUB: {**PLANT_PROP, "biomes": {prop_sets.MAGIC: BELL_SHRUB_WEIGHT},
+                      "glow": {"colours": [FLAT["shrub_mouth"]], "strength": prop_sets.MAGIC_GLOW}},
          MOSSY: {**PLANT_PROP, "object": "flora_flower_blue", "caps": [prop_sets.MAGIC], "capped": True,
                  "cap_weights": {prop_sets.MAGIC: MAGIC_WEIGHTS["flower_blue"]}},
          **flora_bare.props(PLANT_PROP)}
@@ -113,7 +141,8 @@ PROPS = {**{name: _prop(name, BUSH_PROP) for name in BUSHES},
 # Blender side: the models
 
 def blender_models() -> None:
-    from model_kit import Kit, Piece, blade, blob, rng, split_end
+    import aquatic_models
+    from model_kit import Kit, Piece, blade, blob, lathe, rng, split_end, stick, tilt, whorl
 
     kit = Kit(SET.source / "tex", LEAF_METRES, ALL_FLAT)
     objects = []
@@ -171,6 +200,38 @@ def blender_models() -> None:
                 p.add(frond, mats[(i + ring) % 2])
         objects.append(p.finish())
 
+    def yarrow(name: str) -> None:
+        p = Piece(kit, f"flora_{name}")
+        rnd = rng(name)
+        whorl(p, rnd, (0.0, 0.0, 0.03), 7, 0.3, 0.1, 1.6, 2.4, "blade", 0.0, LEAF_FOLD)
+        for x, y, height in YARROW:
+            stick(p, "stem", (x * 0.3, y * 0.3, 0.0), (x, y, height), STEM_RADIUS)
+            for k in range(YARROW_HEADS):
+                yaw = math.tau * k / YARROW_HEADS
+                at = (x + math.cos(yaw) * YARROW_UMBEL, y + math.sin(yaw) * YARROW_UMBEL * DEPTH_SHARE, height + 0.01)
+                p.add(blob(at, 0.05, rnd, 0.1, (1.0, 1.0, 0.6), 1), ("yellow", "yarrow_light")[k % 2])
+        objects.append(p.finish())
+
+    def wild_grain(name: str) -> None:
+        p = Piece(kit, f"flora_{name}")
+        rnd = rng(name)
+        count, height, spread = GRAIN
+        for i in range(count):
+            yaw = math.tau * i / count + rnd.uniform(-0.3, 0.3)
+            reach = spread * rnd.uniform(0.4, 1.0)
+            x, y = math.cos(yaw) * reach, math.sin(yaw) * reach * DEPTH_SHARE
+            tall = rnd.uniform(*height)
+            top = (x + math.cos(yaw) * GRAIN_LEAN * tall, y + math.sin(yaw) * GRAIN_LEAN * tall * DEPTH_SHARE, tall)
+            stick(p, "straw", (x, y, 0.0), top, STEM_RADIUS * 0.9)
+            p.add(tilt(lathe(top, GRAIN_EAR, 5), top, yaw, GRAIN_NOD), "grain")
+            p.add(blade((x, y, 0.0), yaw + rnd.uniform(-1.0, 1.0), tall * 0.6, 0.05, 4.0, 3.0, 4), "straw_leaf")
+        objects.append(p.finish())
+
+    def bell_shrub(name: str) -> None:
+        p = Piece(kit, f"flora_{name}")
+        aquatic_models.bell_anemone(p, rng(name), ("shrub_stalk", "shrub_bell", "shrub_mouth"), BELL_SHRUB_SCALE)
+        objects.append(p.finish())
+
     for name, lobes in BUSHES.items():
         bush(name, lobes)
     for name, spec in FLOWERS.items():
@@ -181,6 +242,9 @@ def blender_models() -> None:
         flowers(name, *spec)
     for name, spec in flora_bare.ROSETTES.items():
         rosette(name, *spec)
+    yarrow("yarrow")
+    wild_grain("wild_grain")
+    bell_shrub(BELL_SHRUB)
     flora_bare.models(kit, objects, LEAF_FOLD)
     index = kit.export(SET.glb, SET.source / "flora_split.json", objects)
     print("exported", SET.glb, {e["id"]: e["triangles"] for e in index})

@@ -30,6 +30,7 @@ test, then the alpha release (Steam Playtest app, date open).
   caves, the mode wheel.
 - Locomotion rework: open are Glutkäfer, Eisschnepfe and Slime, one session
   each; Fadenfuchs and Kiesel-Molch await the play test in the game.
+- Water plants; props answer bodies, wind, weather: `feature/water-plants`, unmerged.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 
 ## Next
@@ -42,13 +43,13 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
-- Sounds in the backlog: plant rustle, ember crackle, Ancients' blows, fox, newt.
+- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt.
 - Ancients: Gaiathyr's fight (test values), the 127 MB export in git, the
   `ancient_actor.gd` split (590 lines) together with Nerevyth.
 - World contact, known limits: ponds slow a body but do not count as water; a
   45 degree facing snap at a walk's start.
-- Carried over from A4.7, not decided: material warm-up at world start.
-- Promo clip 03 waits for the capture release; mode wheel: keys and gamepad.
+- Not decided: material warm-up at world start (A4.7); promo clip 03 waits
+  for the capture release; mode wheel: keys and gamepad.
 
 ## Validation
 

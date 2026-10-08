@@ -880,6 +880,72 @@ ash cliffs" of the volcanic set and of the props queue.
 released). The user handed a terrain generation requirement to the A4.8 water
 look session at the same time; that session was told about this cliff change.
 
+## 2026-10-08 — Water plants and props that answer the world (user decisions)
+
+Brief (user 2026-10-08): more ground and world props for a livelier world;
+water plants above and under water matter most; built by ourselves after two
+references (a 3 x 3 sheet of small pixel meadow plants; a painted sheet of red,
+coral-like alien shrubs), the sensible ones picked, the rest spread over
+other biomes; Duskroot's art style. References:
+`art/references/inspo/props_rocks_foliage/2026-10-08_*.jpg` (third-party
+images: shapes only, nothing traced). The package was announced on
+2026-10-04 ("water plants under and above water, every water but puddles").
+
+How the references were sorted: the pixel sheet gives the bank plants (reed
+stalks, head spikes, blossom spikes, broad leaves) and two meadow plants; the
+shrub sheet's shapes (finger tubes, forked branches, stems with caps, bells,
+long fronds) read as coral and fit under water in Duskroot tones, its own red
+only in the ash fields, its bells in violet in the magic biome.
+
+Decisions on the mock-up `artifacts/water-plants/mockup_water_plants_v1.png`:
+
+- **All four water groups are built**: bank and shallows, floating, submerged
+  natural, submerged coral forms; and **all four land plants**: ember shrub
+  (ash), bell shrub (magic), yarrow and wild grain (grass, grove).
+- **Deep water: "Überall, auch tief"**: submerged plants also stand on deep
+  ground, where the water hides them (88 % from 1.3 m of water over a
+  pixel); not placed by depth, no change to the water shader.
+- **Coral forms only in special waters**: the magic biome, mountain lakes,
+  flooded sinkholes and craters.
+- **Frozen water**: frosted stalks at the bank (cattail, reed, rush); nothing
+  floating, nothing under the ice.
+- **Edits**: plants follow the natural water (gone where their spot is
+  edited or dry; new edit water stays bare; nothing stored). A growth system
+  for dug ponds was not chosen.
+- **Glow at night**: bell mouths (anemone soft, bell shrub like the magic
+  blossoms), ember shrub tips (as the ember bloom), the lotus's blossom, the
+  finger coral's tips.
+- **Density** on a map of seed 1 (`artifacts/water-plants/density_v1.png`):
+  "Passt so", the mix of habitats "So lassen".
+- **Game starts** released for this package: prop stage and targeted
+  captures at the water.
+
+Decisions on the props' answers (user 2026-10-08: "für alle Props, auch die
+bestehenden und zukünftigen, bei denen es Sinn macht: durchlaufen erlauben
+und Reaktion darauf einbauen (wackeln, wippen etc.)"; and on the first game
+capture: the props' answer to the water and world physics, the weather, was
+missing):
+
+- **Bushes** are walked through but slow a body to 85 %, with a clear swing.
+- **Solid props**: tree crowns, cacti and small solid props swing briefly
+  when a body runs into them; rocks, ruins and basalt stay rigid.
+- **Every actor** triggers it, a larger body harder.
+- **Wind, weather and water** move props, cover and floating leaves
+  together (one wind, its gusts, stronger under clouds and in rain; the
+  water's swell under water; running water).
+
+Built: `tools/blender_pixel/props/aquatic_props.py` + `aquatic_models.py`
+(set `aquatic`, ids `aqua_*`, four turns, never mirrored), the land plants in
+`flora_props.py` / `flora_bare.py`, `WorldWaterPlants`, `WorldValueNoise`,
+the catalogue's layer `water`, `PropTouches`, `wind_gusts.gdshaderinc`,
+`world_prop_afloat.gdshader`. Checked: `test_water_plants.gd`,
+`test_prop_touches.gd`, the prop stage (factor 1.00 to 1.01 for all new
+plants), captures at a lake shore in clear weather and in rain. Review
+tools: `export_water_plants.gd` + `water_overview.py` (map),
+`capture_water_plants.gd` (game). Open: the look in the user's play test,
+the sounds (sound backlog), whether mossy logs and stumps should swing at
+all (they are category `prop`, like fences and lanterns).
+
 ## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
 
 Status: merged into main 2026-10-02 (the user reviewed the density on

@@ -3,6 +3,7 @@ render_mode cull_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
+#include "res://scripts/world/wind_gusts.gdshaderinc"
 // Standing ground cover (user 2026-09-28): upright pixel tufts that
 // everything standing in the grass really stands in (depth-correct: tufts in
 // front of a foot cover it). Each instance is one tuft facing the screen,
@@ -47,12 +48,9 @@ uniform vec3 tip_light : source_color = vec3(1.12, 1.1, 0.9);
 uniform float tuft_variation = 0.07;
 uniform float dry_share = 0.08;
 uniform vec3 dry_tint : source_color = vec3(1.1, 1.04, 0.74);
-// - gusts: bands travelling with the wind (WindParticles.WIND) bend the
-//   tufts one pixel further and light their tips.
-uniform vec2 gust_dir = vec2(0.94, 0.33);
-uniform float gust_metres = 11.0;
-uniform float gust_speed = 2.4;
-uniform float gust_width = 0.2;
+// - gusts: bands travelling with the wind (wind_gusts.gdshaderinc, shared
+//   with the props) bend the tufts one pixel further and light their tips;
+//   the weather's wind strengthens the sway.
 uniform vec3 gust_light : source_color = vec3(1.1, 1.1, 0.96);
 // - glowing tips (magic, user 2026-09-29): on this share of the tufts the
 //   blade tips light up in tip_glow (real emission, alpha-plan §16: glow only
@@ -115,12 +113,12 @@ void vertex() {
 	// by noise across it, so it never reads as a straight line.
 	vec2 along = normalize(gust_dir);
 	float fray = terrain_value_noise(vec2(dot(origin.xz, vec2(-along.y, along.x)), stepped * 0.3) / 3.0) * 0.35;
-	gust = step(1.0 - gust_width, fract(dot(origin.xz, along) / gust_metres - stepped * gust_speed / gust_metres + fray)) * min(wind_px, 1.0);
-	float with_wind = dot(along, right) >= 0.0 ? 1.0 : -1.0;
+	gust = wind_gust(origin.xz, stepped, fray) * min(wind_px, 1.0);
+	float with_wind = wind_side(right);
 	// Stiff kinds (INSTANCE_CUSTOM.w: moss, gravel) neither bend nor sway.
 	float sway = 1.0 - INSTANCE_CUSTOM.w;
 	gust *= sway;
-	shift_px = (clamp(dot(push, right), -1.0, 1.0) * bend_px + wave * wind_px + gust * with_wind) * sway;
+	shift_px = (clamp(dot(push, right), -1.0, 1.0) * bend_px + wave * wind_px * world_wind + gust * with_wind) * sway;
 	squash = floor(clamp(flat_amount, 0.0, 1.0) * flatten_most * 4.0 + 0.5) / 4.0 * sway;
 	variant = INSTANCE_CUSTOM.x;
 	mirrored = INSTANCE_CUSTOM.y;

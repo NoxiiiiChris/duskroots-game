@@ -5,6 +5,7 @@
     "grass": {
       "density": 0.34,
       "cover_density": 0.14,
+      "water_density": 0.5,
       "ruin_cap": "moss",
       "particles": [
         "leaf_green",
@@ -22,6 +23,7 @@
     "grove": {
       "density": 0.4,
       "cover_density": 0.14,
+      "water_density": 0.5,
       "ruin_cap": "moss",
       "particles": [
         "leaf_orange",
@@ -39,6 +41,7 @@
     "forest": {
       "density": 0.5,
       "cover_density": 0.12,
+      "water_density": 0.45,
       "ruin_cap": "moss",
       "particles": [
         "needle"
@@ -55,6 +58,7 @@
     "stone": {
       "density": 0.22,
       "cover_density": 0.12,
+      "water_density": 0.25,
       "ruin_cap": "bare",
       "particles": [
         "dust"
@@ -69,6 +73,7 @@
     "snow": {
       "density": 0.26,
       "cover_density": 0.12,
+      "water_density": 0.3,
       "ruin_cap": "snow",
       "particles": [
         "snow"
@@ -85,6 +90,7 @@
     "desert": {
       "density": 0.1,
       "cover_density": 0.08,
+      "water_density": 0.4,
       "ruin_cap": "sand",
       "particles": [
         "dust"
@@ -94,6 +100,7 @@
     "swamp": {
       "density": 0.34,
       "cover_density": 0.08,
+      "water_density": 0.6,
       "ruin_cap": "swamp",
       "particles": [
         "leaf_green"
@@ -110,6 +117,7 @@
     "magic": {
       "density": 0.3,
       "cover_density": 0.14,
+      "water_density": 0.5,
       "ruin_cap": "magic",
       "particles": [
         "spark_blue",
@@ -127,6 +135,7 @@
     "ash": {
       "density": 0.08,
       "cover_density": 0.08,
+      "water_density": 0.0,
       "ruin_cap": "ash",
       "particles": [
         "dust"
@@ -34092,6 +34101,106 @@
       "depth_origin_m": 0.289
     },
     {
+      "id": "flora_bell_shrub_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_bell_shrub_r0.png",
+      "anchor_px": [
+        17.2,
+        29.2
+      ],
+      "world_height_m": 1.333,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_bell_shrub_r0_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_bell_shrub_r0_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.225,
+      "depth_origin_m": 1.05
+    },
+    {
+      "id": "flora_bell_shrub_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_bell_shrub_r1.png",
+      "anchor_px": [
+        14.8,
+        30.3
+      ],
+      "world_height_m": 1.417,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_bell_shrub_r1_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_bell_shrub_r1_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.289,
+      "depth_origin_m": 1.092
+    },
+    {
+      "id": "flora_bell_shrub_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_bell_shrub_r2.png",
+      "anchor_px": [
+        12.3,
+        30.2
+      ],
+      "world_height_m": 1.458,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_bell_shrub_r2_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_bell_shrub_r2_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.309,
+      "depth_origin_m": 1.026
+    },
+    {
+      "id": "flora_bell_shrub_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_bell_shrub_r3.png",
+      "anchor_px": [
+        14.2,
+        31.6
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_bell_shrub_r3_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_bell_shrub_r3_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.168,
+      "depth_origin_m": 0.931
+    },
+    {
       "id": "flora_bush_round_a_r0",
       "category": "bush",
       "status": "review",
@@ -35494,6 +35603,106 @@
       "glow_strength": 0.5,
       "depth_m": 0.612,
       "depth_origin_m": 0.415
+    },
+    {
+      "id": "flora_ember_shrub_r0_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_shrub_r0_ash.png",
+      "anchor_px": [
+        11.1,
+        19.1
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_shrub_r0_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_shrub_r0_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.672,
+      "depth_origin_m": 0.528
+    },
+    {
+      "id": "flora_ember_shrub_r1_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_shrub_r1_ash.png",
+      "anchor_px": [
+        10.7,
+        20.3
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_shrub_r1_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_shrub_r1_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.836,
+      "depth_origin_m": 0.632
+    },
+    {
+      "id": "flora_ember_shrub_r2_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_shrub_r2_ash.png",
+      "anchor_px": [
+        7.2,
+        19.3
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_shrub_r2_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_shrub_r2_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.939,
+      "depth_origin_m": 0.67
+    },
+    {
+      "id": "flora_ember_shrub_r3_ash",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_ember_shrub_r3_ash.png",
+      "anchor_px": [
+        9.9,
+        17.3
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "ash": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_ember_shrub_r3_ash_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/flora/flora_ember_shrub_r3_ash_glow.png",
+      "glow_strength": 0.5,
+      "depth_m": 0.812,
+      "depth_origin_m": 0.623
     },
     {
       "id": "flora_fern_a_r0",
@@ -37800,6 +38009,102 @@
       "depth_origin_m": 0.697
     },
     {
+      "id": "flora_wild_grain_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_wild_grain_r0.png",
+      "anchor_px": [
+        12.4,
+        28.6
+      ],
+      "world_height_m": 1.292,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_wild_grain_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.031,
+      "depth_origin_m": 0.889
+    },
+    {
+      "id": "flora_wild_grain_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_wild_grain_r1.png",
+      "anchor_px": [
+        12.2,
+        28.5
+      ],
+      "world_height_m": 1.292,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_wild_grain_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.104,
+      "depth_origin_m": 0.983
+    },
+    {
+      "id": "flora_wild_grain_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_wild_grain_r2.png",
+      "anchor_px": [
+        12.2,
+        29.5
+      ],
+      "world_height_m": 1.333,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_wild_grain_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.208,
+      "depth_origin_m": 1.037
+    },
+    {
+      "id": "flora_wild_grain_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_wild_grain_r3.png",
+      "anchor_px": [
+        11.9,
+        31.7
+      ],
+      "world_height_m": 1.417,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 1
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_wild_grain_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.237,
+      "depth_origin_m": 1.066
+    },
+    {
       "id": "flora_winterberry_r0_snow",
       "category": "plant",
       "status": "review",
@@ -37890,6 +38195,102 @@
       "depth_strength": 1.0,
       "depth_m": 0.846,
       "depth_origin_m": 0.76
+    },
+    {
+      "id": "flora_yarrow_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_yarrow_r0.png",
+      "anchor_px": [
+        8.5,
+        16.5
+      ],
+      "world_height_m": 0.75,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_yarrow_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.617,
+      "depth_origin_m": 0.504
+    },
+    {
+      "id": "flora_yarrow_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_yarrow_r1.png",
+      "anchor_px": [
+        6.7,
+        17.3
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_yarrow_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.61,
+      "depth_origin_m": 0.492
+    },
+    {
+      "id": "flora_yarrow_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_yarrow_r2.png",
+      "anchor_px": [
+        7.2,
+        17.9
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_yarrow_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.657,
+      "depth_origin_m": 0.508
+    },
+    {
+      "id": "flora_yarrow_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/flora/flora_yarrow_r3.png",
+      "anchor_px": [
+        7.4,
+        17.5
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "cover",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2
+      },
+      "source": "tools/blender_pixel/props/flora_props.py",
+      "mirror": false,
+      "normal_texture": "res://assets/runtime/world/props/flora/flora_yarrow_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.621,
+      "depth_origin_m": 0.488
     },
     {
       "id": "wood_bare_a_r0",
@@ -40716,6 +41117,4146 @@
       "depth_strength": 1.0,
       "depth_m": 1.39,
       "depth_origin_m": 0.749
+    },
+    {
+      "id": "aqua_antler_coral_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_antler_coral_r0.png",
+      "anchor_px": [
+        18.3,
+        25.5
+      ],
+      "world_height_m": 1.208,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.3,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.12,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_antler_coral_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.926,
+      "depth_origin_m": 0.802
+    },
+    {
+      "id": "aqua_antler_coral_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_antler_coral_r1.png",
+      "anchor_px": [
+        16.7,
+        29.2
+      ],
+      "world_height_m": 1.375,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.3,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.12,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_antler_coral_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.048,
+      "depth_origin_m": 0.874
+    },
+    {
+      "id": "aqua_antler_coral_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_antler_coral_r2.png",
+      "anchor_px": [
+        16.4,
+        29.7
+      ],
+      "world_height_m": 1.375,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.3,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.12,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_antler_coral_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.296,
+      "depth_origin_m": 1.006
+    },
+    {
+      "id": "aqua_antler_coral_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_antler_coral_r3.png",
+      "anchor_px": [
+        19.8,
+        27.1
+      ],
+      "world_height_m": 1.25,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.3,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.12,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_antler_coral_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.107,
+      "depth_origin_m": 0.953
+    },
+    {
+      "id": "aqua_arrowhead_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r0.png",
+      "anchor_px": [
+        17.0,
+        18.6
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.8,
+      "biomes": {
+        "grass": 2,
+        "forest": 2,
+        "swamp": 3
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.4
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.906,
+      "depth_origin_m": 0.669
+    },
+    {
+      "id": "aqua_arrowhead_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r0_magic.png",
+      "anchor_px": [
+        17.0,
+        18.6
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.8,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.4
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r0_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.906,
+      "depth_origin_m": 0.669
+    },
+    {
+      "id": "aqua_arrowhead_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r1.png",
+      "anchor_px": [
+        12.7,
+        18.8
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.8,
+      "biomes": {
+        "grass": 2,
+        "forest": 2,
+        "swamp": 3
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.4
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.933,
+      "depth_origin_m": 0.694
+    },
+    {
+      "id": "aqua_arrowhead_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r1_magic.png",
+      "anchor_px": [
+        12.7,
+        18.8
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.8,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.4
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r1_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.933,
+      "depth_origin_m": 0.694
+    },
+    {
+      "id": "aqua_arrowhead_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r2.png",
+      "anchor_px": [
+        13.2,
+        19.5
+      ],
+      "world_height_m": 0.958,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.8,
+      "biomes": {
+        "grass": 2,
+        "forest": 2,
+        "swamp": 3
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.4
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.958,
+      "depth_origin_m": 0.713
+    },
+    {
+      "id": "aqua_arrowhead_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r2_magic.png",
+      "anchor_px": [
+        13.2,
+        19.5
+      ],
+      "world_height_m": 0.958,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.8,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.4
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r2_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.958,
+      "depth_origin_m": 0.713
+    },
+    {
+      "id": "aqua_arrowhead_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r3.png",
+      "anchor_px": [
+        12.9,
+        18.7
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.8,
+      "biomes": {
+        "grass": 2,
+        "forest": 2,
+        "swamp": 3
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.4
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.682,
+      "depth_origin_m": 0.605
+    },
+    {
+      "id": "aqua_arrowhead_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r3_magic.png",
+      "anchor_px": [
+        12.9,
+        18.7
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.8,
+      "biomes": {
+        "magic": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.4
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_arrowhead_r3_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.682,
+      "depth_origin_m": 0.605
+    },
+    {
+      "id": "aqua_bell_anemone_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r0.png",
+      "anchor_px": [
+        14.2,
+        21.5
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.12,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r0_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r0_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.93,
+      "depth_origin_m": 0.765
+    },
+    {
+      "id": "aqua_bell_anemone_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r1.png",
+      "anchor_px": [
+        12.6,
+        22.6
+      ],
+      "world_height_m": 1.083,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.12,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r1_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r1_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.988,
+      "depth_origin_m": 0.803
+    },
+    {
+      "id": "aqua_bell_anemone_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r2.png",
+      "anchor_px": [
+        10.1,
+        22.4
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.12,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r2_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r2_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 1.03,
+      "depth_origin_m": 0.766
+    },
+    {
+      "id": "aqua_bell_anemone_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r3.png",
+      "anchor_px": [
+        11.5,
+        23.0
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.12,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r3_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_bell_anemone_r3_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.925,
+      "depth_origin_m": 0.704
+    },
+    {
+      "id": "aqua_cap_coral_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cap_coral_r0.png",
+      "anchor_px": [
+        11.4,
+        21.4
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.4,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.03,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cap_coral_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.907,
+      "depth_origin_m": 0.725
+    },
+    {
+      "id": "aqua_cap_coral_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cap_coral_r1.png",
+      "anchor_px": [
+        10.0,
+        21.4
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.4,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.03,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cap_coral_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.938,
+      "depth_origin_m": 0.73
+    },
+    {
+      "id": "aqua_cap_coral_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cap_coral_r2.png",
+      "anchor_px": [
+        7.8,
+        22.1
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.4,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.03,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cap_coral_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.99,
+      "depth_origin_m": 0.693
+    },
+    {
+      "id": "aqua_cap_coral_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cap_coral_r3.png",
+      "anchor_px": [
+        10.1,
+        22.8
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.4,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.03,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cap_coral_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.886,
+      "depth_origin_m": 0.633
+    },
+    {
+      "id": "aqua_cattail_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r0.png",
+      "anchor_px": [
+        10.2,
+        37.9
+      ],
+      "world_height_m": 1.667,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "grass": 3,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 4,
+        "stone": 1,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.188,
+      "depth_origin_m": 1.087
+    },
+    {
+      "id": "aqua_cattail_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r0_magic.png",
+      "anchor_px": [
+        10.2,
+        37.9
+      ],
+      "world_height_m": 1.667,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_cattail_r0_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.188,
+      "depth_origin_m": 1.087
+    },
+    {
+      "id": "aqua_cattail_r0_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r0_snow.png",
+      "anchor_px": [
+        9.7,
+        37.8
+      ],
+      "world_height_m": 1.667,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r0_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.226,
+      "depth_origin_m": 1.088
+    },
+    {
+      "id": "aqua_cattail_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r1.png",
+      "anchor_px": [
+        9.5,
+        38.6
+      ],
+      "world_height_m": 1.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "grass": 3,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 4,
+        "stone": 1,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.216,
+      "depth_origin_m": 1.048
+    },
+    {
+      "id": "aqua_cattail_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r1_magic.png",
+      "anchor_px": [
+        9.5,
+        38.6
+      ],
+      "world_height_m": 1.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_cattail_r1_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.216,
+      "depth_origin_m": 1.048
+    },
+    {
+      "id": "aqua_cattail_r1_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r1_snow.png",
+      "anchor_px": [
+        9.8,
+        38.5
+      ],
+      "world_height_m": 1.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r1_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.216,
+      "depth_origin_m": 1.035
+    },
+    {
+      "id": "aqua_cattail_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r2.png",
+      "anchor_px": [
+        8.8,
+        39.0
+      ],
+      "world_height_m": 1.75,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "grass": 3,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 4,
+        "stone": 1,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.233,
+      "depth_origin_m": 1.036
+    },
+    {
+      "id": "aqua_cattail_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r2_magic.png",
+      "anchor_px": [
+        8.8,
+        39.0
+      ],
+      "world_height_m": 1.75,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_cattail_r2_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.233,
+      "depth_origin_m": 1.036
+    },
+    {
+      "id": "aqua_cattail_r2_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r2_snow.png",
+      "anchor_px": [
+        9.0,
+        37.5
+      ],
+      "world_height_m": 1.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r2_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.241,
+      "depth_origin_m": 1.052
+    },
+    {
+      "id": "aqua_cattail_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r3.png",
+      "anchor_px": [
+        10.1,
+        39.6
+      ],
+      "world_height_m": 1.792,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "grass": 3,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 4,
+        "stone": 1,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.207,
+      "depth_origin_m": 1.093
+    },
+    {
+      "id": "aqua_cattail_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r3_magic.png",
+      "anchor_px": [
+        10.1,
+        39.6
+      ],
+      "world_height_m": 1.792,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_cattail_r3_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.207,
+      "depth_origin_m": 1.093
+    },
+    {
+      "id": "aqua_cattail_r3_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r3_snow.png",
+      "anchor_px": [
+        8.8,
+        39.3
+      ],
+      "world_height_m": 1.75,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_cattail_r3_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.171,
+      "depth_origin_m": 1.017
+    },
+    {
+      "id": "aqua_duckweed_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_duckweed_r0.png",
+      "anchor_px": [
+        16.1,
+        6.3
+      ],
+      "world_height_m": 0.5,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "swamp": 5,
+        "forest": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        99.0
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_duckweed_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.518,
+      "depth_origin_m": 0.29
+    },
+    {
+      "id": "aqua_duckweed_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_duckweed_r1.png",
+      "anchor_px": [
+        12.9,
+        9.3
+      ],
+      "world_height_m": 0.667,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "swamp": 5,
+        "forest": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        99.0
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_duckweed_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.839,
+      "depth_origin_m": 0.382
+    },
+    {
+      "id": "aqua_duckweed_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_duckweed_r2.png",
+      "anchor_px": [
+        8.0,
+        10.0
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "swamp": 5,
+        "forest": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        99.0
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_duckweed_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.031,
+      "depth_origin_m": 0.527
+    },
+    {
+      "id": "aqua_duckweed_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_duckweed_r3.png",
+      "anchor_px": [
+        14.4,
+        6.9
+      ],
+      "world_height_m": 0.583,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "swamp": 5,
+        "forest": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        99.0
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_duckweed_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.768,
+      "depth_origin_m": 0.419
+    },
+    {
+      "id": "aqua_finger_coral_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r0.png",
+      "anchor_px": [
+        12.5,
+        17.3
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.5,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.85,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r0_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r0_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.738,
+      "depth_origin_m": 0.594
+    },
+    {
+      "id": "aqua_finger_coral_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r1.png",
+      "anchor_px": [
+        10.9,
+        19.2
+      ],
+      "world_height_m": 0.958,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.5,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.85,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r1_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r1_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.823,
+      "depth_origin_m": 0.643
+    },
+    {
+      "id": "aqua_finger_coral_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r2.png",
+      "anchor_px": [
+        8.9,
+        19.3
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.5,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.85,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r2_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r2_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.867,
+      "depth_origin_m": 0.639
+    },
+    {
+      "id": "aqua_finger_coral_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r3.png",
+      "anchor_px": [
+        10.6,
+        17.6
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.5,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2,
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.85,
+        99.0
+      ],
+      "special_water": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r3_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_finger_coral_r3_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.84,
+      "depth_origin_m": 0.608
+    },
+    {
+      "id": "aqua_kelp_a_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_a_r0.png",
+      "anchor_px": [
+        17.6,
+        52.1
+      ],
+      "world_height_m": 2.25,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 1,
+        "grove": 1,
+        "forest": 1,
+        "stone": 2,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        2.68,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_a_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.805,
+      "depth_origin_m": 1.648
+    },
+    {
+      "id": "aqua_kelp_a_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_a_r1.png",
+      "anchor_px": [
+        15.0,
+        51.0
+      ],
+      "world_height_m": 2.25,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 1,
+        "grove": 1,
+        "forest": 1,
+        "stone": 2,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        2.68,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_a_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.917,
+      "depth_origin_m": 1.672
+    },
+    {
+      "id": "aqua_kelp_a_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_a_r2.png",
+      "anchor_px": [
+        11.0,
+        51.6
+      ],
+      "world_height_m": 2.333,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 1,
+        "grove": 1,
+        "forest": 1,
+        "stone": 2,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        2.68,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_a_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.912,
+      "depth_origin_m": 1.644
+    },
+    {
+      "id": "aqua_kelp_a_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_a_r3.png",
+      "anchor_px": [
+        13.4,
+        53.1
+      ],
+      "world_height_m": 2.417,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 1,
+        "grove": 1,
+        "forest": 1,
+        "stone": 2,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        2.68,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_a_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.806,
+      "depth_origin_m": 1.633
+    },
+    {
+      "id": "aqua_kelp_b_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_b_r0.png",
+      "anchor_px": [
+        12.3,
+        35.7
+      ],
+      "world_height_m": 1.583,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.8,
+      "biomes": {
+        "grass": 1,
+        "grove": 1,
+        "forest": 1,
+        "stone": 2,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.67,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_b_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.129,
+      "depth_origin_m": 0.888
+    },
+    {
+      "id": "aqua_kelp_b_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_b_r1.png",
+      "anchor_px": [
+        14.1,
+        33.1
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.8,
+      "biomes": {
+        "grass": 1,
+        "grove": 1,
+        "forest": 1,
+        "stone": 2,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.67,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_b_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.222,
+      "depth_origin_m": 0.969
+    },
+    {
+      "id": "aqua_kelp_b_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_b_r2.png",
+      "anchor_px": [
+        12.2,
+        31.0
+      ],
+      "world_height_m": 1.458,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.8,
+      "biomes": {
+        "grass": 1,
+        "grove": 1,
+        "forest": 1,
+        "stone": 2,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.67,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_b_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.388,
+      "depth_origin_m": 1.09
+    },
+    {
+      "id": "aqua_kelp_b_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_b_r3.png",
+      "anchor_px": [
+        14.8,
+        30.2
+      ],
+      "world_height_m": 1.458,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.8,
+      "biomes": {
+        "grass": 1,
+        "grove": 1,
+        "forest": 1,
+        "stone": 2,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.67,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_kelp_b_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.326,
+      "depth_origin_m": 1.152
+    },
+    {
+      "id": "aqua_lily_pads_a_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r0.png",
+      "anchor_px": [
+        16.1,
+        8.8
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 3,
+        "grove": 3,
+        "forest": 2,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.756,
+      "depth_origin_m": 0.593
+    },
+    {
+      "id": "aqua_lily_pads_a_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r0_magic.png",
+      "anchor_px": [
+        16.1,
+        8.8
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r0_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.756,
+      "depth_origin_m": 0.593
+    },
+    {
+      "id": "aqua_lily_pads_a_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r1.png",
+      "anchor_px": [
+        14.6,
+        10.3
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 3,
+        "grove": 3,
+        "forest": 2,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.899,
+      "depth_origin_m": 0.633
+    },
+    {
+      "id": "aqua_lily_pads_a_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r1_magic.png",
+      "anchor_px": [
+        14.6,
+        10.3
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r1_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.899,
+      "depth_origin_m": 0.633
+    },
+    {
+      "id": "aqua_lily_pads_a_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r2.png",
+      "anchor_px": [
+        12.9,
+        11.5
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 3,
+        "grove": 3,
+        "forest": 2,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.997,
+      "depth_origin_m": 0.691
+    },
+    {
+      "id": "aqua_lily_pads_a_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r2_magic.png",
+      "anchor_px": [
+        12.9,
+        11.5
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r2_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.997,
+      "depth_origin_m": 0.691
+    },
+    {
+      "id": "aqua_lily_pads_a_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r3.png",
+      "anchor_px": [
+        15.8,
+        8.6
+      ],
+      "world_height_m": 0.75,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 3,
+        "grove": 3,
+        "forest": 2,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.803,
+      "depth_origin_m": 0.644
+    },
+    {
+      "id": "aqua_lily_pads_a_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r3_magic.png",
+      "anchor_px": [
+        15.8,
+        8.6
+      ],
+      "world_height_m": 0.75,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_a_r3_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.803,
+      "depth_origin_m": 0.644
+    },
+    {
+      "id": "aqua_lily_pads_b_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r0.png",
+      "anchor_px": [
+        14.7,
+        7.4
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 3,
+        "swamp": 2,
+        "stone": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.647,
+      "depth_origin_m": 0.582
+    },
+    {
+      "id": "aqua_lily_pads_b_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r0_magic.png",
+      "anchor_px": [
+        14.7,
+        7.4
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r0_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.647,
+      "depth_origin_m": 0.582
+    },
+    {
+      "id": "aqua_lily_pads_b_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r1.png",
+      "anchor_px": [
+        12.4,
+        8.4
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 3,
+        "swamp": 2,
+        "stone": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.756,
+      "depth_origin_m": 0.615
+    },
+    {
+      "id": "aqua_lily_pads_b_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r1_magic.png",
+      "anchor_px": [
+        12.4,
+        8.4
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r1_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.756,
+      "depth_origin_m": 0.615
+    },
+    {
+      "id": "aqua_lily_pads_b_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r2.png",
+      "anchor_px": [
+        10.2,
+        9.6
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 3,
+        "swamp": 2,
+        "stone": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.801,
+      "depth_origin_m": 0.655
+    },
+    {
+      "id": "aqua_lily_pads_b_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r2_magic.png",
+      "anchor_px": [
+        10.2,
+        9.6
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r2_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.801,
+      "depth_origin_m": 0.655
+    },
+    {
+      "id": "aqua_lily_pads_b_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r3.png",
+      "anchor_px": [
+        12.4,
+        8.6
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 3,
+        "swamp": 2,
+        "stone": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.738,
+      "depth_origin_m": 0.58
+    },
+    {
+      "id": "aqua_lily_pads_b_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r3_magic.png",
+      "anchor_px": [
+        12.4,
+        8.6
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "lying": true,
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lily_pads_b_r3_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.738,
+      "depth_origin_m": 0.58
+    },
+    {
+      "id": "aqua_loosestrife_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r0.png",
+      "anchor_px": [
+        9.5,
+        24.0
+      ],
+      "world_height_m": 1.083,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 3,
+        "forest": 1,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.15
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.867,
+      "depth_origin_m": 0.721
+    },
+    {
+      "id": "aqua_loosestrife_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r0_magic.png",
+      "anchor_px": [
+        9.5,
+        24.0
+      ],
+      "world_height_m": 1.083,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.15
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r0_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.867,
+      "depth_origin_m": 0.721
+    },
+    {
+      "id": "aqua_loosestrife_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r1.png",
+      "anchor_px": [
+        7.7,
+        24.1
+      ],
+      "world_height_m": 1.167,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 3,
+        "forest": 1,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.15
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.902,
+      "depth_origin_m": 0.713
+    },
+    {
+      "id": "aqua_loosestrife_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r1_magic.png",
+      "anchor_px": [
+        7.7,
+        24.1
+      ],
+      "world_height_m": 1.167,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.15
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r1_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.902,
+      "depth_origin_m": 0.713
+    },
+    {
+      "id": "aqua_loosestrife_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r2.png",
+      "anchor_px": [
+        8.8,
+        24.9
+      ],
+      "world_height_m": 1.208,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 3,
+        "forest": 1,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.15
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.936,
+      "depth_origin_m": 0.71
+    },
+    {
+      "id": "aqua_loosestrife_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r2_magic.png",
+      "anchor_px": [
+        8.8,
+        24.9
+      ],
+      "world_height_m": 1.208,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.15
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r2_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.936,
+      "depth_origin_m": 0.71
+    },
+    {
+      "id": "aqua_loosestrife_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r3.png",
+      "anchor_px": [
+        9.4,
+        25.5
+      ],
+      "world_height_m": 1.208,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 3,
+        "forest": 1,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.15
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.867,
+      "depth_origin_m": 0.682
+    },
+    {
+      "id": "aqua_loosestrife_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r3_magic.png",
+      "anchor_px": [
+        9.4,
+        25.5
+      ],
+      "world_height_m": 1.208,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.15
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_loosestrife_r3_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.867,
+      "depth_origin_m": 0.682
+    },
+    {
+      "id": "aqua_lotus_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r0.png",
+      "anchor_px": [
+        13.9,
+        17.8
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grove": 1,
+        "swamp": 2,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r0_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lotus_r0_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 0.861,
+      "depth_origin_m": 0.931
+    },
+    {
+      "id": "aqua_lotus_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r0_magic.png",
+      "anchor_px": [
+        13.9,
+        17.8
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lotus_r0_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.861,
+      "depth_origin_m": 0.931
+    },
+    {
+      "id": "aqua_lotus_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r1.png",
+      "anchor_px": [
+        13.9,
+        17.4
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grove": 1,
+        "swamp": 2,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r1_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lotus_r1_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 1.006,
+      "depth_origin_m": 1.04
+    },
+    {
+      "id": "aqua_lotus_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r1_magic.png",
+      "anchor_px": [
+        13.9,
+        17.4
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lotus_r1_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.006,
+      "depth_origin_m": 1.04
+    },
+    {
+      "id": "aqua_lotus_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r2.png",
+      "anchor_px": [
+        13.4,
+        18.4
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grove": 1,
+        "swamp": 2,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r2_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lotus_r2_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 1.133,
+      "depth_origin_m": 1.119
+    },
+    {
+      "id": "aqua_lotus_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r2_magic.png",
+      "anchor_px": [
+        13.4,
+        18.4
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lotus_r2_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.133,
+      "depth_origin_m": 1.119
+    },
+    {
+      "id": "aqua_lotus_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r3.png",
+      "anchor_px": [
+        14.3,
+        17.3
+      ],
+      "world_height_m": 0.958,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "grove": 1,
+        "swamp": 2,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r3_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lotus_r3_glow.png",
+      "glow_strength": 0.25,
+      "depth_m": 1.137,
+      "depth_origin_m": 1.15
+    },
+    {
+      "id": "aqua_lotus_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r3_magic.png",
+      "anchor_px": [
+        14.3,
+        17.3
+      ],
+      "world_height_m": 0.958,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.6,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "afloat",
+      "water_depth_m": [
+        0.25,
+        1.8
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_lotus_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_lotus_r3_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.137,
+      "depth_origin_m": 1.15
+    },
+    {
+      "id": "aqua_pondweed_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_pondweed_r0.png",
+      "anchor_px": [
+        12.9,
+        30.7
+      ],
+      "world_height_m": 1.375,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 3,
+        "swamp": 3,
+        "stone": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.53,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_pondweed_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.97,
+      "depth_origin_m": 0.891
+    },
+    {
+      "id": "aqua_pondweed_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_pondweed_r1.png",
+      "anchor_px": [
+        11.1,
+        33.3
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 3,
+        "swamp": 3,
+        "stone": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.53,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_pondweed_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.137,
+      "depth_origin_m": 0.935
+    },
+    {
+      "id": "aqua_pondweed_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_pondweed_r2.png",
+      "anchor_px": [
+        6.3,
+        34.3
+      ],
+      "world_height_m": 1.583,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 3,
+        "swamp": 3,
+        "stone": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.53,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_pondweed_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.178,
+      "depth_origin_m": 0.925
+    },
+    {
+      "id": "aqua_pondweed_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_pondweed_r3.png",
+      "anchor_px": [
+        12.5,
+        32.7
+      ],
+      "world_height_m": 1.5,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.6,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 3,
+        "swamp": 3,
+        "stone": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        1.53,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_pondweed_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.026,
+      "depth_origin_m": 0.869
+    },
+    {
+      "id": "aqua_reed_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r0.png",
+      "anchor_px": [
+        11.3,
+        43.5
+      ],
+      "world_height_m": 1.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 3,
+        "grove": 2,
+        "forest": 1,
+        "swamp": 3,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.407,
+      "depth_origin_m": 1.273
+    },
+    {
+      "id": "aqua_reed_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r0_magic.png",
+      "anchor_px": [
+        11.3,
+        43.5
+      ],
+      "world_height_m": 1.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_reed_r0_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.407,
+      "depth_origin_m": 1.273
+    },
+    {
+      "id": "aqua_reed_r0_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r0_snow.png",
+      "anchor_px": [
+        11.2,
+        43.3
+      ],
+      "world_height_m": 1.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r0_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.428,
+      "depth_origin_m": 1.269
+    },
+    {
+      "id": "aqua_reed_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r1.png",
+      "anchor_px": [
+        9.8,
+        47.4
+      ],
+      "world_height_m": 2.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 3,
+        "grove": 2,
+        "forest": 1,
+        "swamp": 3,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.267,
+      "depth_origin_m": 1.082
+    },
+    {
+      "id": "aqua_reed_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r1_magic.png",
+      "anchor_px": [
+        9.8,
+        47.4
+      ],
+      "world_height_m": 2.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_reed_r1_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.267,
+      "depth_origin_m": 1.082
+    },
+    {
+      "id": "aqua_reed_r1_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r1_snow.png",
+      "anchor_px": [
+        11.1,
+        48.3
+      ],
+      "world_height_m": 2.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r1_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.223,
+      "depth_origin_m": 1.047
+    },
+    {
+      "id": "aqua_reed_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r2.png",
+      "anchor_px": [
+        9.2,
+        49.9
+      ],
+      "world_height_m": 2.25,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 3,
+        "grove": 2,
+        "forest": 1,
+        "swamp": 3,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.296,
+      "depth_origin_m": 1.036
+    },
+    {
+      "id": "aqua_reed_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r2_magic.png",
+      "anchor_px": [
+        9.2,
+        49.9
+      ],
+      "world_height_m": 2.25,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_reed_r2_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.296,
+      "depth_origin_m": 1.036
+    },
+    {
+      "id": "aqua_reed_r2_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r2_snow.png",
+      "anchor_px": [
+        11.1,
+        51.4
+      ],
+      "world_height_m": 2.292,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r2_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.445,
+      "depth_origin_m": 1.162
+    },
+    {
+      "id": "aqua_reed_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r3.png",
+      "anchor_px": [
+        13.3,
+        48.5
+      ],
+      "world_height_m": 2.167,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 3,
+        "grove": 2,
+        "forest": 1,
+        "swamp": 3,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.271,
+      "depth_origin_m": 1.078
+    },
+    {
+      "id": "aqua_reed_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r3_magic.png",
+      "anchor_px": [
+        13.3,
+        48.5
+      ],
+      "world_height_m": 2.167,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_reed_r3_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 1.271,
+      "depth_origin_m": 1.078
+    },
+    {
+      "id": "aqua_reed_r3_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r3_snow.png",
+      "anchor_px": [
+        14.4,
+        48.6
+      ],
+      "world_height_m": 2.167,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.5
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_reed_r3_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 1.491,
+      "depth_origin_m": 1.288
+    },
+    {
+      "id": "aqua_rush_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r0.png",
+      "anchor_px": [
+        7.6,
+        18.3
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 3,
+        "stone": 3,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.564,
+      "depth_origin_m": 0.475
+    },
+    {
+      "id": "aqua_rush_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r0_magic.png",
+      "anchor_px": [
+        7.6,
+        18.3
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_rush_r0_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.564,
+      "depth_origin_m": 0.475
+    },
+    {
+      "id": "aqua_rush_r0_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r0_snow.png",
+      "anchor_px": [
+        7.8,
+        16.3
+      ],
+      "world_height_m": 0.75,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r0_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.64,
+      "depth_origin_m": 0.532
+    },
+    {
+      "id": "aqua_rush_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r1.png",
+      "anchor_px": [
+        6.4,
+        17.9
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 3,
+        "stone": 3,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.646,
+      "depth_origin_m": 0.516
+    },
+    {
+      "id": "aqua_rush_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r1_magic.png",
+      "anchor_px": [
+        6.4,
+        17.9
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_rush_r1_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.646,
+      "depth_origin_m": 0.516
+    },
+    {
+      "id": "aqua_rush_r1_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r1_snow.png",
+      "anchor_px": [
+        6.2,
+        16.6
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r1_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.668,
+      "depth_origin_m": 0.539
+    },
+    {
+      "id": "aqua_rush_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r2.png",
+      "anchor_px": [
+        5.7,
+        18.4
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 3,
+        "stone": 3,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.684,
+      "depth_origin_m": 0.567
+    },
+    {
+      "id": "aqua_rush_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r2_magic.png",
+      "anchor_px": [
+        5.7,
+        18.4
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_rush_r2_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.684,
+      "depth_origin_m": 0.567
+    },
+    {
+      "id": "aqua_rush_r2_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r2_snow.png",
+      "anchor_px": [
+        6.0,
+        17.1
+      ],
+      "world_height_m": 0.792,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r2_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.717,
+      "depth_origin_m": 0.59
+    },
+    {
+      "id": "aqua_rush_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r3.png",
+      "anchor_px": [
+        7.1,
+        18.0
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 3,
+        "stone": 3,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.667,
+      "depth_origin_m": 0.545
+    },
+    {
+      "id": "aqua_rush_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r3_magic.png",
+      "anchor_px": [
+        7.1,
+        18.0
+      ],
+      "world_height_m": 0.833,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_rush_r3_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.667,
+      "depth_origin_m": 0.545
+    },
+    {
+      "id": "aqua_rush_r3_snow",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r3_snow.png",
+      "anchor_px": [
+        6.8,
+        18.7
+      ],
+      "world_height_m": 0.875,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.0,
+      "biomes": {
+        "snow": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.25
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_rush_r3_snow_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.672,
+      "depth_origin_m": 0.559
+    },
+    {
+      "id": "aqua_seagrass_a_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r0.png",
+      "anchor_px": [
+        4.6,
+        22.3
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 1,
+        "stone": 1,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.97,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.72,
+      "depth_origin_m": 0.55
+    },
+    {
+      "id": "aqua_seagrass_a_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r0_magic.png",
+      "anchor_px": [
+        4.6,
+        22.3
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.97,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.72,
+      "depth_origin_m": 0.55
+    },
+    {
+      "id": "aqua_seagrass_a_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r1.png",
+      "anchor_px": [
+        4.5,
+        24.1
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 1,
+        "stone": 1,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.97,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.645,
+      "depth_origin_m": 0.44
+    },
+    {
+      "id": "aqua_seagrass_a_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r1_magic.png",
+      "anchor_px": [
+        4.5,
+        24.1
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.97,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.645,
+      "depth_origin_m": 0.44
+    },
+    {
+      "id": "aqua_seagrass_a_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r2.png",
+      "anchor_px": [
+        7.4,
+        21.3
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 1,
+        "stone": 1,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.97,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.542,
+      "depth_origin_m": 0.357
+    },
+    {
+      "id": "aqua_seagrass_a_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r2_magic.png",
+      "anchor_px": [
+        7.4,
+        21.3
+      ],
+      "world_height_m": 1.0,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.97,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.542,
+      "depth_origin_m": 0.357
+    },
+    {
+      "id": "aqua_seagrass_a_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r3.png",
+      "anchor_px": [
+        12.5,
+        19.6
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 1,
+        "stone": 1,
+        "desert": 1
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.97,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.522,
+      "depth_origin_m": 0.393
+    },
+    {
+      "id": "aqua_seagrass_a_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r3_magic.png",
+      "anchor_px": [
+        12.5,
+        19.6
+      ],
+      "world_height_m": 0.917,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 2.0,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.97,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_a_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.522,
+      "depth_origin_m": 0.393
+    },
+    {
+      "id": "aqua_seagrass_b_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r0.png",
+      "anchor_px": [
+        4.6,
+        12.7
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.4,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.57,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.432,
+      "depth_origin_m": 0.304
+    },
+    {
+      "id": "aqua_seagrass_b_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r0_magic.png",
+      "anchor_px": [
+        4.6,
+        12.7
+      ],
+      "world_height_m": 0.625,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.4,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.57,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.432,
+      "depth_origin_m": 0.304
+    },
+    {
+      "id": "aqua_seagrass_b_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r1.png",
+      "anchor_px": [
+        3.3,
+        14.6
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.4,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.57,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.398,
+      "depth_origin_m": 0.204
+    },
+    {
+      "id": "aqua_seagrass_b_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r1_magic.png",
+      "anchor_px": [
+        3.3,
+        14.6
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.4,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.57,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.398,
+      "depth_origin_m": 0.204
+    },
+    {
+      "id": "aqua_seagrass_b_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r2.png",
+      "anchor_px": [
+        6.5,
+        13.9
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.4,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.57,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.448,
+      "depth_origin_m": 0.249
+    },
+    {
+      "id": "aqua_seagrass_b_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r2_magic.png",
+      "anchor_px": [
+        6.5,
+        13.9
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.4,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.57,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.448,
+      "depth_origin_m": 0.249
+    },
+    {
+      "id": "aqua_seagrass_b_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r3.png",
+      "anchor_px": [
+        8.6,
+        14.3
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.4,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2,
+        "stone": 2,
+        "desert": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.57,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.5,
+      "depth_origin_m": 0.341
+    },
+    {
+      "id": "aqua_seagrass_b_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r3_magic.png",
+      "anchor_px": [
+        8.6,
+        14.3
+      ],
+      "world_height_m": 0.708,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 1.4,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bed",
+      "water_depth_m": [
+        0.57,
+        99.0
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_seagrass_b_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.5,
+      "depth_origin_m": 0.341
+    },
+    {
+      "id": "aqua_water_iris_r0",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r0.png",
+      "anchor_px": [
+        7.9,
+        22.8
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.9,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.3
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r0_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.736,
+      "depth_origin_m": 0.64
+    },
+    {
+      "id": "aqua_water_iris_r0_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r0_magic.png",
+      "anchor_px": [
+        7.9,
+        22.8
+      ],
+      "world_height_m": 1.042,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.9,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.3
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r0_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r0_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.736,
+      "depth_origin_m": 0.64
+    },
+    {
+      "id": "aqua_water_iris_r1",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r1.png",
+      "anchor_px": [
+        6.8,
+        23.8
+      ],
+      "world_height_m": 1.083,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.9,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.3
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r1_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.8,
+      "depth_origin_m": 0.657
+    },
+    {
+      "id": "aqua_water_iris_r1_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r1_magic.png",
+      "anchor_px": [
+        6.8,
+        23.8
+      ],
+      "world_height_m": 1.083,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.9,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.3
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r1_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r1_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.8,
+      "depth_origin_m": 0.657
+    },
+    {
+      "id": "aqua_water_iris_r2",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r2.png",
+      "anchor_px": [
+        7.4,
+        24.4
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.9,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.3
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r2_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.729,
+      "depth_origin_m": 0.576
+    },
+    {
+      "id": "aqua_water_iris_r2_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r2_magic.png",
+      "anchor_px": [
+        7.4,
+        24.4
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.9,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.3
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r2_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r2_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.729,
+      "depth_origin_m": 0.576
+    },
+    {
+      "id": "aqua_water_iris_r3",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r3.png",
+      "anchor_px": [
+        8.2,
+        24.5
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.9,
+      "biomes": {
+        "grass": 2,
+        "grove": 2,
+        "forest": 2,
+        "swamp": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.3
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r3_n.png",
+      "depth_strength": 1.0,
+      "depth_m": 0.765,
+      "depth_origin_m": 0.655
+    },
+    {
+      "id": "aqua_water_iris_r3_magic",
+      "category": "plant",
+      "status": "review",
+      "texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r3_magic.png",
+      "anchor_px": [
+        8.2,
+        24.5
+      ],
+      "world_height_m": 1.125,
+      "collision_radius_m": 0.0,
+      "layer": "water",
+      "wind": 0.9,
+      "biomes": {
+        "magic": 2
+      },
+      "source": "tools/blender_pixel/props/aquatic_props.py",
+      "mirror": false,
+      "habitat": "bank",
+      "water_depth_m": [
+        0.0,
+        0.3
+      ],
+      "normal_texture": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r3_magic_n.png",
+      "depth_strength": 1.0,
+      "glow_mask": "res://assets/runtime/world/props/aquatic/aqua_water_iris_r3_magic_glow.png",
+      "glow_strength": 0.4,
+      "depth_m": 0.765,
+      "depth_origin_m": 0.655
     }
   ]
 }

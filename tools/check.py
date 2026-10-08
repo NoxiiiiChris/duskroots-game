@@ -200,6 +200,12 @@ commands = [
     ('depth-form-tests', ['--headless', '--script', 'res://tests/test_depth_forms.gd']),
     # A4.8: the depth view (opens only in depressions, the dithered band).
     ('depth-view-tests', ['--headless', '--script', 'res://tests/test_depth_view.gd']),
+    # Water plants (2026-10-08): the scatter's water layer on the natural
+    # terrain (determinism, habitats, depth ranges, special and frozen water).
+    ('water-plant-tests', ['--headless', '--script', 'res://tests/test_water_plants.gd']),
+    # Props answer passing bodies (2026-10-08): who is touched and how, soft
+    # bushes, the touched props round a body, the shader's shake slots.
+    ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

@@ -36,7 +36,8 @@ Prop table, id -> spec:
   capped     plants: the cap also settles on the plant's blue-grey parts (a
              blue blossom under the magic moss; default: only on hewn stone)
   dusted     plants: the cap settles on every up face (snow on leaves, sand
-             and ash dust), `cap_share` of them; glowing faces stay free
+             and ash dust), `cap_share` of them; glowing faces stay free.
+             True: under every cap of the prop; a list: under these caps only
   dust_free  dusted plants: [sRGB, ...], flat colours the cap leaves free
              too (blossoms)
   glow       {"colours": [sRGB, ...], "strength": s}: the faces in these
@@ -48,6 +49,8 @@ Prop table, id -> spec:
              (catalogue `matter`, MaterialRegistry.prop_yield)
   flat       lies on the ground (paving, catalogue `flat`: a walkable ground
              quad): no foot shading, tops a tone darker
+  afloat     lies on the water (floating leaves): no foot, so its lowest
+             parts keep their outline and tone
   yaws       model turns in degrees, one sprite each (default [0]: the front
              faces the camera). User 2026-10-01: props stand turned differently
              and their light stays true, so these sprites are never mirrored
@@ -59,6 +62,13 @@ Prop table, id -> spec:
   wind       sway strength (plants)
   depth_strength  share of the sprite's depth the lighting uses (default 1)
   layer      scatter layer (default main)
+  water      water plants (layer "water"): {"habitat": "bank" | "afloat" |
+             "bed", "depth": [low, high] m of water at its spot (default
+             for "bed": from the model's height plus SUBMERGED_CLEAR_M, so
+             the plant stays under the surface), "special": True for the
+             plants of special waters only, "lying": True for leaves the
+             game draws lying on the surface} (catalogue `habitat`,
+             `water_depth_m`, `special_water`, `lying`)
   biomes     {biome: scatter weight} of the sprite without a cap (default
              none: placed, not scattered); main-layer trees and bushes only
              name their biomes, `world_props.share_pack_weights` sets the weights
@@ -143,6 +153,10 @@ HEWN_LINE_M = 0.11
 MEASURED_SHARE = 0.8
 FOOTPRINT_M = (0.25, 8.0)
 RADIUS_MAX_M = 4.0
+# Water plants: a submerged plant needs this much water over its top (m);
+# the deepest water any plant is listed for.
+SUBMERGED_CLEAR_M = 0.1
+WATER_DEPTH_MAX_M = 99.0
 # Paving is ground: its up faces take the tone of faces towards the camera.
 FLAT_LIGHT = 0.9
 # Plant patterns: dabs per pattern row, their tone steps and shape (px).
@@ -369,16 +383,19 @@ def passes(pset: PropSet, obj: str, size: int, spec: dict, cap) -> dict:
         kept = wp.crystal_cleanup(px)
         stray = [p for p, info in px.items() if info["crystal"] and p not in kept]
     capped = spec["stylise"] == "rock" or spec.get("capped", False)
+    dust = spec.get("dusted", False)
+    dusty = dust is True or (bool(dust) and cap in dust)
     for (x, y), info in px.items():
         # Only hewn stone takes a cap (a blue blossom is no stone, unless
         # `capped`); a `dusted` plant takes it everywhere but on its glow.
-        dusted = (spec.get("dusted", False) and not glows(spec, info["albedo"])
+        dusted = (dusty and not glows(spec, info["albedo"])
                   and not flat_match(info["albedo"], spec.get("dust_free", ())))
         info["capable"] = (capped and hewn(info["albedo"])) or dusted
         if (x, y) in bare:
             info["up"] = 0.0
-        if spec.get("flat"):
+        if spec.get("flat") or spec.get("afloat"):
             info["height"] = 1.0
+        if spec.get("flat"):
             info["light"] *= FLAT_LIGHT
     if spec.get("capped") and not any(info["capable"] for info in px.values()):
         raise SystemExit(f"{obj}: `capped`, but none of its colours counts as hewn (HEWN_HUE, HEWN_SAT)")
@@ -493,6 +510,14 @@ def entries(pset: PropSet, built: dict) -> list[dict]:
             entry["flat"] = True
         if "matter" in spec:
             entry["matter"] = spec["matter"]
+        if "water" in spec:
+            water = spec["water"]
+            low, high = water.get("depth") or (b["height"] + SUBMERGED_CLEAR_M, WATER_DEPTH_MAX_M)
+            entry.update({"habitat": water["habitat"], "water_depth_m": [round(low, 2), round(high, 2)]})
+            if water.get("special"):
+                entry["special_water"] = True
+            if water.get("lying"):
+                entry["lying"] = True
         entry.update({"normal_texture": f"{pset.res_root}/{stem}_n.png", "depth_strength": spec.get("depth_strength", 1.0)})
         if b["mask"]:
             entry["crystal_mask"] = f"{pset.res_root}/{stem}_crystal.png"

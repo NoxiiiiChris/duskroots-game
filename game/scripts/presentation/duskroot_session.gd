@@ -23,6 +23,12 @@ const RESPAWN_DELAY_SECONDS := 1.8
 var _respawn_wait := -1.0
 var autosave_elapsed := 0.0
 var weather_particles: CPUParticles3D
+## The wind's strength per weather (1: a clear day's breeze) and the seconds
+## a change takes; the eased values.
+const WIND_BY_WEATHER := {"clear":1.0,"cloudy":1.5,"rain":1.8}
+const WIND_EASE := 4.0
+var _wind := 1.0
+var _rain := 0.0
 ## Burn embers, rime and slag flecks on the player figure (fragment mobs).
 var status_feedback := StatusFeedback.new()
 
@@ -125,8 +131,19 @@ func _process(delta: float) -> void:
 	app.player.clips.set_surroundings(biome,night,str(world.state.weather),sheltered)
 	app.player.seat.night = night
 	weather_particles.position = app.player.position+Vector3(0,7,0)
+	_blow(str(world.state.weather),delta)
 	# No rain inside a home (A4).
 	weather_particles.emitting = app.started and world.state.weather=="rain" and not (app.base!=null and app.base.at_home)
+
+## The weather moves the wind (user 2026-10-08: props answer the weather):
+## the global shader uniforms world_wind and world_rain
+## (wind_gusts.gdshaderinc: cover, props and floating leaves sway by them)
+## ease to the day's weather over WIND_EASE seconds.
+func _blow(weather: String, delta: float) -> void:
+	_wind = move_toward(_wind,float(WIND_BY_WEATHER.get(weather,1.0)),delta/WIND_EASE)
+	_rain = move_toward(_rain,1.0 if weather=="rain" else 0.0,delta/WIND_EASE)
+	RenderingServer.global_shader_parameter_set(&"world_wind",_wind)
+	RenderingServer.global_shader_parameter_set(&"world_rain",_rain)
 
 ## Heartbeat loop while health is low (the HUD bar pulses from the same line).
 func _watch_health() -> void:

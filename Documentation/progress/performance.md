@@ -103,6 +103,18 @@ Measure first; every look change goes to the user with before/after shots.
    49 ms; in the game the mesher speed-up read 50-80 ms, the first stroke of
    a session ~200 ms).
 
+## Added since, to look at in the final test
+
+- Props' answers (2026-10-08): `PropTouches` walks the cover's actor group
+  every physics frame (a dictionary lookup of 3 x 3 touch cells per moving
+  actor); a new touch hands the shake arrays to every prop material once per
+  frame (`WorldPropScatter._hand_shakes`: two array uniforms on each shared
+  material); the shake clock is one global uniform. The prop shader loops
+  over 16 shake slots per vertex and evaluates a gust band per fragment.
+- Water plants (2026-10-08): a wet chunk reads up to 256 natural columns
+  (`WorldWaterPlants.candidates`, plus the shore search of bank plants) when
+  its props are placed; dry chunks return after about 100 field lookups.
+
 ## Seen while measuring
 
 - Fast hops across the world: a queued floor job of a chunk that was evicted

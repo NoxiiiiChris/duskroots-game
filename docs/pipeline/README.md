@@ -871,6 +871,9 @@ Tools in `tools/blender_pixel/props/`:
 | `flora_bare.py` | Tables and builders of the bare biomes' plants (stone, snow, desert, ash; 2026-10-02), built through `flora_props.py` |
 | `tree_props.py` | Set tool of the woodland set (self-modelled trees, stumps, berry bush): materials, bark and leaf patterns, looks, prop table |
 | `tree_models.py` | The woodland set's Blender models |
+| `aquatic_props.py` | Set tool of the water plants (2026-10-08): flat colours, habitats, depth ranges, weights per climate, magic and frosted variants, sway per plant; catalogue layer `water` (spec key `water` of `prop_sets.py`: habitat, depth, special, lying) |
+| `aquatic_models.py` | The water plants' Blender models (bank, floating, submerged, coral forms, winter stands); the flora set builds its ember shrub and bell shrub from two of its shapes |
+| `water_overview.py` | Draws the water plants `game/tests/export_water_plants.gd` exported on a raster of ground and water with the water shader's tones (density review, no game start) |
 | `world_props.py` | Gained the ash and magic caps (ruins only; the rocks keep `ROCK_CAPS`) and a `look` hook in `stylise`; since 2026-10-02 also `share_pack_weights` (see the woodland set below) |
 
 ```text

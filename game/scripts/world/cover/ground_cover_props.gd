@@ -168,6 +168,8 @@ static func props_near(world: GeneratedWorld, origin: Vector2, size: float) -> A
 			if body==null: continue
 			for child: Node in body.get_children():
 				if not child.has_meta("prop_id") or not child is Node3D or not (child as Node3D).visible: continue
+				# Water plants stand in water or on its bare bank: no stand, no rim.
+				if child.has_meta(WorldPropField.WATER_META): continue
 				var at := (child as Node3D).global_position
 				if area.has_point(Vector2(at.x,at.z)): result.append(child)
 	return result
