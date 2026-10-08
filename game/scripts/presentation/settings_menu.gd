@@ -124,7 +124,7 @@ func _rebuild() -> void:
 	apply.disabled = not settings.dirty()
 	MenuLayout.entry(footer,_t("COMMON_BACK"),back).name = "Back"
 	MenuLayout.entry(footer,_t("SET_DEFAULTS"),_defaults).name = "Defaults"
-	MenuLayout.hints(app.menu_items,_t("HINT_SETTINGS"))
+	MenuLayout.hints(app.menu_items,HintLine.settings())
 	# Focus comes back to the same control: by path, else by name.
 	var target: Control = null
 	if remembered!="":
@@ -150,12 +150,16 @@ func _build_controls(body: VBoxContainer) -> void:
 		line.name = "Bind_"+action
 		var slots: Array = settings.draft_value(id)
 		for slot in range(SettingsSchema.SLOTS):
-			var text := SettingsSchema.input_label(slots[slot])
-			if capturing.get("id","")==id and capturing.get("slot",-1)==slot: text = _t("SET_PRESS")
+			var input: String = slots[slot]
+			var listening: bool = capturing.get("id","")==id and capturing.get("slot",-1)==slot
+			# The input's icon; the text label for an empty slot, while capturing or without an icon.
+			var icon: Texture2D = null if listening else InputIcons.texture(input)
+			var text := "" if icon!=null else (_t("SET_PRESS") if listening else SettingsSchema.input_label(input))
 			var button := MenuLayout.entry(line,text,_start_capture.bind(id,slot),MenuStyle.SMALL_SIZE)
 			button.name = "Slot%d" % slot
 			button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			button.custom_minimum_size.x = 150
+			if icon!=null: _show_icon(button,input,icon)
 		var reset := MenuLayout.entry(line,_t("SET_RESET"),_reset_action.bind(id),MenuStyle.NOTE_SIZE+1)
 		reset.name = "Reset"
 		reset.tooltip_text = _t("SET_RESET_TIP")
@@ -165,6 +169,16 @@ func _build_controls(body: VBoxContainer) -> void:
 	var pad := MenuStyle.note(_t("SET_CONTROLLER_NOTE"),MenuStyle.NOTE_SIZE,MenuStyle.DIM)
 	pad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(pad)
+
+## A binding slot shows its input's icon, centred; the focus variant while it
+## has the focus (hover takes the focus too).
+func _show_icon(button: MenuEntry, input: String, normal: Texture2D) -> void:
+	var focused := InputIcons.texture(input,InputIcons.STYLE_RUNE_STONE,InputIcons.VARIANT_FOCUS)
+	if focused==null: focused = normal
+	button.icon = normal
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.focus_entered.connect(func() -> void: button.icon = focused)
+	button.focus_exited.connect(func() -> void: button.icon = normal)
 
 func _build_graphics(body: VBoxContainer) -> void:
 	if not DisplaySettingsAdapter.has_display():
@@ -277,7 +291,7 @@ func _build_confirmation() -> void:
 	var revert := MenuLayout.entry(column,_t("SET_REVERT"),settings.revert_pending)
 	revert.name = "Revert"
 	revert.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
+	MenuLayout.hints(app.menu_items,HintLine.menu())
 	keep.grab_focus()
 
 func _confirm() -> void:

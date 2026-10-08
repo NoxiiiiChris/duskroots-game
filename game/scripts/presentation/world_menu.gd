@@ -216,7 +216,7 @@ func show_list(select_id: String = "") -> void:
 	var create := MenuLayout.entry(right,_t("WORLD_NEW"),show_new)
 	create.name = "NewWorld"
 	MenuLayout.entry(right,_t("COMMON_BACK"),back).name = "WorldsBack"
-	MenuLayout.hints(app.menu_items,_t("HINT_WORLDS"))
+	MenuLayout.hints(app.menu_items,HintLine.worlds())
 	(focus_target if focus_target!=null else create).grab_focus()
 	app.request_pixel_ui_layout()
 
@@ -293,7 +293,7 @@ func show_new() -> void:
 	next.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var back_entry := MenuLayout.entry(column,_t("COMMON_BACK"),back)
 	back_entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
+	MenuLayout.hints(app.menu_items,HintLine.menu())
 	name_field.grab_focus()
 	app.request_pixel_ui_layout()
 
@@ -338,7 +338,7 @@ func show_elements(existing: WorldDescriptor) -> void:
 	_add_message(column)
 	var back_entry := MenuLayout.entry(column,_t("COMMON_BACK"),back)
 	back_entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
+	MenuLayout.hints(app.menu_items,HintLine.menu())
 	if first!=null: first.grab_focus()
 	app.request_pixel_ui_layout()
 
@@ -373,7 +373,7 @@ func _confirm_delete() -> void:
 	confirm.tint(MenuStyle.ERROR.darkened(0.2),MenuStyle.ERROR)
 	var cancel := MenuLayout.entry(column,_t("COMMON_CANCEL"),back)
 	cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
+	MenuLayout.hints(app.menu_items,HintLine.menu())
 	cancel.grab_focus()
 	app.request_pixel_ui_layout()
 
@@ -389,7 +389,7 @@ func show_loading(descriptor: WorldDescriptor) -> void:
 	_loading = descriptor
 	preview.show_world(descriptor)
 	loading_screen = LoadingScreen.open(app.menu_items,descriptor.display_name,preview,app.load_job,_planet_scale(),back)
-	MenuLayout.hints(app.menu_items,_t("HINT_LOADING"))
+	MenuLayout.hints(app.menu_items,HintLine.loading())
 	loading_screen.cancel.grab_focus()
 	app.request_pixel_ui_layout()
 
@@ -408,5 +408,5 @@ func show_failed(descriptor: WorldDescriptor, reason: String) -> void:
 	var back_entry := MenuLayout.entry(column,_t("LOAD_BACK"),back)
 	back_entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back_entry.grab_focus()
-	MenuLayout.hints(app.menu_items,_t("HINT_MENU"))
+	MenuLayout.hints(app.menu_items,HintLine.menu())
 	app.request_pixel_ui_layout()

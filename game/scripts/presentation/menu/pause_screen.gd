@@ -30,21 +30,21 @@ static func show(app: Node) -> void:
 		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		app.menu_target.add_child(status)
-	MenuLayout.hints(app.menu_items,DuskrootLocale.t("HINT_PAUSE"))
+	MenuLayout.hints(app.menu_items,HintLine.pause())
 	first.grab_focus()
 
 static func confirm_reload(app: Node) -> void:
 	var entries := _open(app,DuskrootLocale.t("RELOAD_HEADING"),DuskrootLocale.t("RELOAD_BODY"))
 	_entry(entries,"RELOAD_CONFIRM",app.session.load_session,"ConfirmReload")
 	_entry(entries,"COMMON_CANCEL",app.show_menu,"CancelReload").grab_focus()
-	MenuLayout.hints(app.menu_items,DuskrootLocale.t("HINT_MENU"))
+	MenuLayout.hints(app.menu_items,HintLine.menu())
 	app.request_pixel_ui_layout()
 
 static func confirm_unsaved_quit(app: Node) -> void:
 	var entries := _open(app,DuskrootLocale.t("QUIT_UNSAVED_HEADING"),DuskrootLocale.t("QUIT_UNSAVED_BODY"))
 	_entry(entries,"QUIT_UNSAVED_CONFIRM",func() -> void: app.get_tree().quit(),"ConfirmQuitUnsaved")
 	_entry(entries,"QUIT_UNSAVED_KEEP",app.show_menu,"KeepPlaying").grab_focus()
-	MenuLayout.hints(app.menu_items,DuskrootLocale.t("HINT_MENU"))
+	MenuLayout.hints(app.menu_items,HintLine.menu())
 	app.request_pixel_ui_layout()
 
 ## Title, ornament and an optional body line; returns the entry block (its

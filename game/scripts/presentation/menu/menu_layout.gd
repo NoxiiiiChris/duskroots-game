@@ -6,6 +6,7 @@ extends RefCounted
 
 const COLUMN_WIDTH := 460
 const HINT_MARGIN := 18
+const HINT_HEIGHT := 20
 
 static func clear(root: Control) -> void:
 	for child in root.get_children():
@@ -55,16 +56,18 @@ static func split(root: Control, left_width: int = 380, right_width: int = 360) 
 	row.add_child(right)
 	return [left,right]
 
-## Key hints along the bottom edge, e.g. "Enter  choose   ·   Esc  back".
-static func hints(root: Control, text: String) -> Label:
-	var label := MenuStyle.note(text,MenuStyle.NOTE_SIZE,MenuStyle.DIM)
-	label.name = "Hints"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	label.offset_top = -HINT_MARGIN-20
-	label.offset_bottom = -HINT_MARGIN
-	root.add_child(label)
-	return label
+## Key hints along the bottom edge, e.g. "[Enter] choose  ·  [Esc] back";
+## `items` come from HintLine (item() or its presets).
+static func hints(root: Control, items: Array) -> HintLine:
+	var line := HintLine.new(items)
+	line.name = "Hints"
+	line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	line.offset_top = -HINT_MARGIN-HINT_HEIGHT
+	line.offset_bottom = -HINT_MARGIN
+	# A taller line (a cap with a wide font) grows upward, never off the screen.
+	line.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	root.add_child(line)
+	return line
 
 ## A floating entry added to `parent`.
 static func entry(parent: Node, text: String, callback: Callable, size: int = MenuStyle.ENTRY_SIZE) -> MenuEntry:

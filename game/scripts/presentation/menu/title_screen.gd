@@ -28,7 +28,7 @@ static func show(app: Node) -> void:
 	app.menu_button(DuskrootLocale.t("MENU_SETTINGS"),app.show_settings).name = "SettingsButton"
 	app.menu_button(DuskrootLocale.t("MENU_CREDITS"),app.show_credits).name = "CreditsButton"
 	app.menu_button(DuskrootLocale.t("MENU_QUIT"),app.quit_game).name = "QuitButton"
-	MenuLayout.hints(app.menu_items,DuskrootLocale.t("HINT_MENU"))
+	MenuLayout.hints(app.menu_items,HintLine.menu())
 	play.grab_focus()
 
 static func show_credits(app: Node) -> void:
@@ -44,7 +44,7 @@ static func show_credits(app: Node) -> void:
 		column.add_child(note)
 	_gap(column,ENTRY_GAP+4)
 	app.menu_button(DuskrootLocale.t("COMMON_BACK"),app.show_menu).grab_focus()
-	MenuLayout.hints(app.menu_items,DuskrootLocale.t("HINT_BACK"))
+	MenuLayout.hints(app.menu_items,HintLine.back())
 	app.request_pixel_ui_layout()
 
 static func _gap(parent: Control, height: int) -> void:

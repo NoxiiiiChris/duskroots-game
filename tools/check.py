@@ -223,6 +223,9 @@ commands = [
     # A4.95: the floating screens on the app (title, world list with orbit
     # and statistics, delete confirmation).
     ('menu-screen-tests', ['--headless', '--script', 'res://tests/test_menu_screens.gd']),
+    # A4.95: input icons (every default binding has an icon in both styles
+    # and all variants, pad families, the text cap, hint lines per device).
+    ('input-icon-tests', ['--headless', '--script', 'res://tests/test_input_icons.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

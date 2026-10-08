@@ -123,30 +123,6 @@
   "en": "Flowing, changing and adapting.",
   "de": "Fließend, wandelbar und anpassungsfähig."
  },
- "HINT_BACK": {
-  "en": "Enter / Esc  back",
-  "de": "Enter / Esc  zurück"
- },
- "HINT_LOADING": {
-  "en": "Esc  cancel",
-  "de": "Esc  abbrechen"
- },
- "HINT_MENU": {
-  "en": "Enter  choose   ·   Esc  back",
-  "de": "Enter  wählen   ·   Esc  zurück"
- },
- "HINT_PAUSE": {
-  "en": "Enter  choose   ·   Esc  continue",
-  "de": "Enter  wählen   ·   Esc  weiterspielen"
- },
- "HINT_SETTINGS": {
-  "en": "Arrows  change   ·   Enter  choose   ·   Esc  back",
-  "de": "Pfeile  ändern   ·   Enter  wählen   ·   Esc  zurück"
- },
- "HINT_WORLDS": {
-  "en": "Enter  play   ·   Del  delete   ·   Esc  back",
-  "de": "Enter  spielen   ·   Entf  löschen   ·   Esc  zurück"
- },
  "INPUT_MOUSE_BACK": {
   "en": "Mouse back",
   "de": "Maus zurück"
@@ -1514,5 +1490,33 @@
  "LOAD_PHASE_WARMUP": {
   "en": "Warm-up",
   "de": "Vorwärmen"
+ },
+ "HINT_WORD_CHOOSE": {
+  "en": "choose",
+  "de": "wählen"
+ },
+ "HINT_WORD_BACK": {
+  "en": "back",
+  "de": "zurück"
+ },
+ "HINT_WORD_CONTINUE": {
+  "en": "continue",
+  "de": "weiterspielen"
+ },
+ "HINT_WORD_PLAY": {
+  "en": "play",
+  "de": "spielen"
+ },
+ "HINT_WORD_DELETE": {
+  "en": "delete",
+  "de": "löschen"
+ },
+ "HINT_WORD_CANCEL": {
+  "en": "cancel",
+  "de": "abbrechen"
+ },
+ "HINT_WORD_CHANGE": {
+  "en": "change",
+  "de": "ändern"
  }
 }
