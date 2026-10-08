@@ -9,7 +9,9 @@ the same glyphs through Godot's BMFont import: one glyph pixel is one page
 texel, advance = glyph width + pixelfont.SPACING, the space is SPACE_W wide.
 The font is upper case; lower-case letters and umlauts point at the same
 glyphs, so typed text shows without a conversion. Other characters fall back
-to the lore font (game/art/fonts/codex.tres).
+to the lore font (game/art/fonts/codex.tres). The rune script of the cards
+(pixelfont.RUNES, for what is not discovered yet) sits at the private-use
+code points RUNE_BASE + index.
 """
 from __future__ import annotations
 
@@ -31,14 +33,15 @@ GLYPH_HEIGHT = 7
 # Two free rows between lines, as the cards set their text.
 LINE_HEIGHT = GLYPH_HEIGHT + 2
 ATLAS_COLUMNS = 16
-CELL = (5 + 1, GLYPH_HEIGHT + 1)   # widest glyph and the height, one free pixel each
+CELL = (7 + 1, GLYPH_HEIGHT + 1)   # widest glyph (a rune) and the height, one free pixel each
+RUNE_BASE = 0xE000
 INK = (255, 255, 255, 255)
 
 
 def characters() -> list[tuple[int, str]]:
     """(code point, glyph key): every glyph, plus the lower case of the letters."""
     result = []
-    for key in pixelfont.G:
+    for key in glyphs():
         result.append((ord(key), key))
         lower = key.lower()
         if lower != key and len(lower) == 1 and lower not in pixelfont.G:
@@ -46,13 +49,23 @@ def characters() -> list[tuple[int, str]]:
     return sorted(result)
 
 
+def glyphs() -> dict:
+    """Glyph key -> rows; a rune (shorter than a letter) stands on the base line."""
+    result = dict(pixelfont.G)
+    for index, rune in enumerate(pixelfont.RUNES):
+        blank = "." * len(rune[0])
+        result[chr(RUNE_BASE + index)] = [blank] * (GLYPH_HEIGHT - len(rune)) + list(rune)
+    return result
+
+
 def build() -> tuple[Image.Image, str]:
-    keys = list(pixelfont.G)
+    table = glyphs()
+    keys = list(table)
     rows = -(-len(keys) // ATLAS_COLUMNS)
     atlas = Image.new("RGBA", (ATLAS_COLUMNS * CELL[0], rows * CELL[1]), (0, 0, 0, 0))
     place = {}
     for index, key in enumerate(keys):
-        glyph = pixelfont.G[key]
+        glyph = table[key]
         if len(glyph) != GLYPH_HEIGHT or len({len(row) for row in glyph}) != 1 or not 1 <= len(glyph[0]) <= CELL[0] - 1:
             raise SystemExit(f"glyph {key!r} is not {GLYPH_HEIGHT} rows of one width (1..{CELL[0] - 1})")
         x, y = (index % ATLAS_COLUMNS) * CELL[0], (index // ATLAS_COLUMNS) * CELL[1]

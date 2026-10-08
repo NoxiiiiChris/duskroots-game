@@ -33,7 +33,6 @@ static func show(app: Node) -> void:
 	if book.configure():
 		book.pixel_scale = book_scale(app.menu.size,book.frame_size)
 		book.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		book.focus_mode = Control.FOCUS_NONE
 		var slot := Control.new()
 		slot.name = "BookSlot"
 		slot.custom_minimum_size = book.custom_minimum_size+Vector2(0,BOOK_FLOAT_PIXELS)

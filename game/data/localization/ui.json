@@ -1518,5 +1518,37 @@
  "HINT_WORD_CHANGE": {
   "en": "change",
   "de": "ändern"
+ },
+ "CODEX_CHRONICLE": {
+  "en": "Chronicle",
+  "de": "Chronik"
+ },
+ "WORLD_DETAILS": {
+  "en": "Details",
+  "de": "Details"
+ },
+ "DETAILS_ENTRY": {
+  "en": "Entry",
+  "de": "Eintrag"
+ },
+ "DETAILS_CREATED": {
+  "en": "Created",
+  "de": "Erstellt"
+ },
+ "DETAILS_LAST_PLAYED": {
+  "en": "Last played",
+  "de": "Zuletzt gespielt"
+ },
+ "DETAILS_PLAY_TIME": {
+  "en": "Play time",
+  "de": "Spielzeit"
+ },
+ "DETAILS_TRACES": {
+  "en": "Traces of this world",
+  "de": "Spuren dieser Welt"
+ },
+ "DETAILS_TRACES_NOTE": {
+  "en": "They fill as the codex grows.",
+  "de": "Sie füllen sich mit dem Kodex."
  }
 }

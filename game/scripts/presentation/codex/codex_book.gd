@@ -67,7 +67,6 @@ var _active: int = Side.LEFT
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	focus_mode = Control.FOCUS_ALL
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_material = ShaderMaterial.new()
@@ -191,9 +190,12 @@ func set_content(side: int, content: Control) -> void:
 		view.remove_child(child)
 		child.queue_free()
 	if content==null: return
-	content.position = Vector2.ZERO
-	content.size = Vector2(page_size)
+	# The content fills the page: its anchors follow the page viewport.
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.add_child(content)
+	# A page tells when the key focus leaves it sideways.
+	if content.has_signal("edge") and not content.is_connected("edge",_on_page_edge.bind(side)):
+		content.connect("edge",_on_page_edge.bind(side))
 
 func content(side: int) -> Control:
 	var view := page(side)
@@ -326,6 +328,10 @@ func activate(side: int) -> void:
 	var target := content(side)
 	if target!=null and target.has_method("take_focus"): target.call("take_focus")
 
+func _on_page_edge(direction: int, side: int) -> void:
+	if side==Side.LEFT and direction>0: activate(Side.RIGHT)
+	elif side==Side.RIGHT and direction<0: activate(Side.LEFT)
+
 func _release_pages() -> void:
 	for side: int in [Side.LEFT,Side.RIGHT]:
 		var view := page(side)
@@ -351,14 +357,21 @@ func _gui_input(event: InputEvent) -> void:
 			var local := event.duplicate() as InputEventMouse
 			local.position = at-rect.position
 			local.global_position = local.position
-			if event is InputEventMouseButton and event.pressed and _active!=side:
+			# The page under the pointer is the active one (hover takes the
+			# focus inside a page, so only one page may hold a focus).
+			if _active!=side:
 				page(_active).gui_release_focus()
 				_active = side
 			view.push_input(local,true)
 		accept_event()
-		return
-	# Keys and the controller go to the active page; what it does not use
-	# (Escape, for one) stays with the screen behind the book.
+
+## Keys and the controller go to the active page of the still book; what the
+## page does not use (Escape, for one) stays with the screen behind the book.
+## A window has one key focus: once a widget on a page holds it, no control
+## outside does, so the book passes these events on itself.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse or not at_rest() or not is_visible_in_tree(): return
 	var target := page(_active)
+	if target==null: return
 	target.push_input(event,true)
-	if target.is_input_handled(): accept_event()
+	if target.is_input_handled(): get_viewport().set_input_as_handled()

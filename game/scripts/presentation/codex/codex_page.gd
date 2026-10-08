@@ -1,0 +1,213 @@
+class_name CodexPage
+extends Control
+## One page of the codex (A4.95): ink on parchment. A page is a padded
+## column of small widgets in the codex pixel font, built by the calls below;
+## it lives in a page viewport of a CodexBook, one glyph pixel per texel.
+## Pages draw opaque ink only: the book's shader shows page pixels as they
+## are, in the tone the frame gives them.
+
+## The key focus left the page sideways (-1 left, +1 right): the book hands
+## it to the other page.
+signal edge(direction: int)
+
+const INK := Color("7a4b27")
+const INK_DARK := Color("4e2f18")
+const INK_DIM := Color("a88a64")
+const INK_RED := Color("9b3434")
+## A marked row: dark ink at 14 % over the parchment, mixed (opaque).
+const ROW_MARK := Color("ceb98c")
+const MARGIN_SIDE := 15
+const MARGIN_TOP := 16
+const MARGIN_BOTTOM := 14
+const ROW_GAP := 5
+const RULE_HEIGHT := 5
+const RULE_DIAMOND := 2
+## Glyph pixels per texel of a large title.
+const TITLE_SCALE := 2
+const DEFAULT_WIDTH := 172
+
+var column: VBoxContainer
+## Texels across (the book's page width).
+var page_width := DEFAULT_WIDTH
+var _focus: Control
+
+func _init(width: int = DEFAULT_WIDTH) -> void:
+	page_width = width
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left",MARGIN_SIDE)
+	margin.add_theme_constant_override("margin_right",MARGIN_SIDE)
+	margin.add_theme_constant_override("margin_top",MARGIN_TOP)
+	margin.add_theme_constant_override("margin_bottom",MARGIN_BOTTOM)
+	add_child(margin)
+	column = VBoxContainer.new()
+	column.add_theme_constant_override("separation",ROW_GAP)
+	margin.add_child(column)
+
+# --- texts ------------------------------------------------------------------
+
+## A line of ink in the codex font.
+static func ink(text: String, colour: Color = INK, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.horizontal_alignment = alignment
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font",DuskrootTypography.CODEX)
+	label.add_theme_font_size_override("font_size",DuskrootTypography.CODEX_SIZE)
+	label.add_theme_color_override("font_color",colour)
+	label.add_theme_constant_override("line_spacing",0)
+	return label
+
+## Chapter line in red with the ink rule below it.
+func heading(text: String) -> Label:
+	var label := ink(text,INK_RED,HORIZONTAL_ALIGNMENT_CENTER)
+	column.add_child(label)
+	rule()
+	return label
+
+## A large centred title; a long one falls back to the normal size.
+func title(text: String) -> Label:
+	var label := ink(text,INK_DARK,HORIZONTAL_ALIGNMENT_CENTER)
+	var width := DuskrootTypography.CODEX.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,DuskrootTypography.CODEX_SIZE).x
+	if width*TITLE_SCALE>page_width-2*MARGIN_SIDE:
+		column.add_child(label)
+		return label
+	# The bitmap font has one size: a scaled label inside a holder of its size.
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.custom_minimum_size = Vector2(0,DuskrootTypography.CODEX_SIZE*TITLE_SCALE)
+	column.add_child(holder)
+	label.scale = Vector2.ONE*TITLE_SCALE
+	holder.add_child(label)
+	holder.resized.connect(func() -> void:
+		label.size = Vector2(holder.size.x/TITLE_SCALE,DuskrootTypography.CODEX_SIZE)
+		label.position = Vector2.ZERO)
+	return label
+
+func line(text: String, colour: Color = INK, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
+	var label := ink(text,colour,alignment)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(label)
+	return label
+
+## Name on the left, value on the right.
+func pair(caption: String, value: String) -> Label:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(row)
+	var name_label := ink(caption,INK_DIM)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	var value_label := ink(value,INK_DARK,HORIZONTAL_ALIGNMENT_RIGHT)
+	row.add_child(value_label)
+	return value_label
+
+## Hairline with a small diamond in its middle.
+func rule() -> Control:
+	var mark := Control.new()
+	mark.custom_minimum_size = Vector2(0,RULE_HEIGHT)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.draw.connect(func() -> void:
+		var middle := Vector2i(floori(mark.size.x*0.5),RULE_HEIGHT>>1)
+		var reach := middle.x-RULE_DIAMOND-2
+		mark.draw_rect(Rect2(0,middle.y,reach,1),Color(INK,1.0))
+		mark.draw_rect(Rect2(middle.x+RULE_DIAMOND+3,middle.y,reach,1),Color(INK,1.0))
+		for dy in range(-RULE_DIAMOND,RULE_DIAMOND+1):
+			var half := RULE_DIAMOND-absi(dy)
+			mark.draw_rect(Rect2(middle.x-half,middle.y+dy,half*2+1,1),INK))
+	column.add_child(mark)
+	return mark
+
+## Takes the free height, so what follows sits at the bottom.
+func spacer() -> void:
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(gap)
+
+func add(control: Control) -> Control:
+	column.add_child(control)
+	return control
+
+# --- widgets ----------------------------------------------------------------
+
+## A centred text button; `quiet` ones (Back) are lighter ink.
+func button(text: String, callback: Callable, quiet: bool = false) -> InkButton:
+	var result := InkButton.new(text,INK if quiet else INK_DARK)
+	result.pressed.connect(callback)
+	result.focus_entered.connect(func() -> void: _focus = result)
+	column.add_child(result)
+	return result
+
+## The widget that takes the key focus when the page becomes active: the one
+## that had it last, else the first that can.
+func take_focus() -> void:
+	if _focus!=null and is_instance_valid(_focus) and _focus.is_visible_in_tree():
+		_focus.grab_focus()
+		return
+	var first := _first_focusable(self)
+	if first!=null: first.grab_focus()
+
+func remember_focus(control: Control) -> void:
+	_focus = control
+
+func _first_focusable(node: Node) -> Control:
+	for child: Node in node.get_children():
+		if child is Control and child.focus_mode==Control.FOCUS_ALL and child.is_visible_in_tree(): return child
+		var deeper := _first_focusable(child)
+		if deeper!=null: return deeper
+	return null
+
+func _unhandled_input(event: InputEvent) -> void:
+	# No neighbour took a sideways step: the focus leaves the page.
+	for pair_of: Array in [["ui_left",-1],["ui_right",1]]:
+		if event.is_action_pressed(pair_of[0]):
+			get_viewport().set_input_as_handled()
+			edge.emit(pair_of[1])
+			return
+
+## Text button in ink: red with a diamond in front while it has the focus.
+## Hover takes the focus, so mouse, keys and controller agree.
+class InkButton extends Button:
+	const MARK_REACH := 2
+	const MARK_GAP := 3
+	var ink_colour := CodexPage.INK_DARK
+
+	func _init(label_text: String = "", colour: Color = CodexPage.INK_DARK) -> void:
+		text = label_text
+		ink_colour = colour
+		auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		flat = true
+		focus_mode = Control.FOCUS_ALL
+		alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_theme_font_override("font",DuskrootTypography.CODEX)
+		add_theme_font_size_override("font_size",DuskrootTypography.CODEX_SIZE)
+		for style: String in ["normal","hover","pressed","focus","disabled","hover_pressed"]:
+			add_theme_stylebox_override(style,StyleBoxEmpty.new())
+		mouse_entered.connect(func() -> void: if not disabled and is_visible_in_tree(): grab_focus())
+		focus_entered.connect(_restyle)
+		focus_exited.connect(_restyle)
+		pressed.connect(func() -> void: _sound(&"sfx_ui_click"))
+		_restyle()
+
+	func _restyle() -> void:
+		var colour := CodexPage.INK_RED if has_focus() and not disabled else (CodexPage.INK_DIM if disabled else ink_colour)
+		for key: String in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
+			add_theme_color_override(key,colour)
+		queue_redraw()
+
+	func _draw() -> void:
+		if not has_focus() or disabled: return
+		var width := get_theme_font("font").get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,get_theme_font_size("font_size")).x
+		var centre := Vector2i(floori((size.x-width)*0.5)-MARK_GAP-MARK_REACH,floori(size.y*0.5))
+		for dy in range(-MARK_REACH,MARK_REACH+1):
+			var half := MARK_REACH-absi(dy)
+			draw_rect(Rect2(centre.x-half,centre.y+dy,half*2+1,1),CodexPage.INK)
+
+	func _sound(id: StringName) -> void:
+		var audio := AudioDirector.of(self)
+		if audio!=null: audio.play(id)

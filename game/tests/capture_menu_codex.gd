@@ -73,6 +73,17 @@ func run() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/%s_worlds_pulse.png" % [directory,prefix])
 	app.world_menu._preview_world(first.world_id)
+	# The world's details in the open codex.
+	app.world_menu.show_details()
+	if app.world_menu.book!=null:
+		await create_timer(CodexBook.BEAT_SECONDS*4.0).timeout
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/%s_details_opening.png" % [directory,prefix])
+		await create_timer(1.0).timeout
+		await shot("details")
+		app.world_menu.back()
+		await create_timer(1.6).timeout
+	app.world_menu._preview_world(first.world_id)
 	app.world_menu._confirm_delete()
 	await shot("delete")
 	app.world_menu.back()

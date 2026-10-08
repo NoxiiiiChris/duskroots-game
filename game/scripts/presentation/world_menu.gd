@@ -5,8 +5,9 @@ extends Node
 ## A4.95: the planet sits in the medallion orbit, the list shows when a world
 ## was last played and for how long).
 ##
-## Views: list -> new -> element -> (create + load), list -> delete confirm,
-## loading -> gameplay or failure (retry/back). Focusing a world only swaps
+## Views: list -> new -> element -> (create + load), list -> details (in the
+## open codex), list -> delete confirm, loading -> gameplay or failure
+## (retry/back). Focusing a world only swaps
 ## the floating planet; nothing is created, loaded or deleted without an
 ## explicit entry (Enter / click / the Delete key opens the confirmation).
 
@@ -25,6 +26,8 @@ var preview: PlanetPreview
 ## The medallion orbit round the planet of the screen that shows one.
 var orbit: MedallionOrbit
 var loading_screen: LoadingScreen
+## The open codex of the views that live in it (details).
+var book: CodexBook
 var _planet_holder: Control
 var _world_caption: Label
 var _world_seed: Label
@@ -80,6 +83,8 @@ func back() -> void:
 			app.show_menu()
 		"new","delete":
 			show_list()
+		"details":
+			CodexScreen.leave(app,book,show_list)
 		"element":
 			show_new()
 		"loading":
@@ -96,6 +101,7 @@ func _begin_view(name_of_view: String) -> void:
 	MenuLayout.clear(app.menu_items)
 	orbit = null
 	loading_screen = null
+	book = null
 	_element_line = null
 
 func _detach_preview() -> void:
@@ -175,6 +181,9 @@ func show_list(select_id: String = "") -> void:
 	var play := MenuLayout.entry(actions,_t("WORLD_PLAY"),_play_selected,MenuStyle.SMALL_SIZE+2)
 	play.name = "PlayWorld"
 	play.disabled = selected==null
+	var details := MenuLayout.entry(actions,_t("WORLD_DETAILS"),func() -> void: MenuLayout.fade_through(app.menu,show_details),MenuStyle.SMALL_SIZE+2)
+	details.name = "WorldDetails"
+	details.disabled = selected==null
 	var remove := MenuLayout.entry(actions,_t("WORLD_DELETE"),_confirm_delete,MenuStyle.SMALL_SIZE+2)
 	remove.name = "DeleteWorld"
 	remove.disabled = selected==null
@@ -258,6 +267,17 @@ func _play_selected() -> void:
 
 func _has_save(descriptor: WorldDescriptor) -> bool:
 	return FileAccess.file_exists(app.catalogue.save_path(descriptor)) or FileAccess.file_exists(app.catalogue.save_path(descriptor)+".bak1")
+
+## The selected world's page in the open codex (chapter Chronik).
+func show_details() -> void:
+	if selected==null or view!="list": return
+	var world := selected
+	_begin_view("details")
+	var left := WorldPages.details_left(world,back)
+	var right := WorldPages.details_right(world,app.catalogue.stats(world),func() -> void: CodexScreen.leave(app,book,_play_selected))
+	book = CodexScreen.open(app,left,right,HintLine.menu())
+	# Without the codex export the list stays the way to a world.
+	if book==null: show_list()
 
 func show_new() -> void:
 	_begin_view("new")

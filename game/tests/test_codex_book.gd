@@ -159,4 +159,4 @@ func _key(book: CodexBook, code: Key) -> void:
 		event.keycode = code
 		event.physical_keycode = code
 		event.pressed = pressed
-		book._gui_input(event)
+		book._input(event)

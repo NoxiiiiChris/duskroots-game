@@ -5,7 +5,9 @@ extends SceneTree
 ##   * world list: the planet in its medallion orbit, created / last played /
 ##     play time of the selected world, a row per world with its own line, a
 ##     dash where a world has no statistics, the veins pulse on a world change;
-##   * the delete confirmation keeps the orbit and deletes only on confirm.
+##   * the delete confirmation keeps the orbit and deletes only on confirm;
+##   * world details in the open codex: both pages, the dates and play time
+##     in the codex font, a click on Back closes the book and returns.
 ## The loading and pause screens are checked with a real load in
 ## test_load_job.gd.
 
@@ -89,6 +91,40 @@ func run() -> void:
 	check(menu.selected.world_id==second.world_id and is_equal_approx(menu.orbit.state().pulse,1.0) and calm<0.5,"the veins pulse when another world takes the orbit")
 	check(info.text.contains("Last played –"),"the info line follows the selection")
 	check(find("World_"+first.world_id) is MenuEntry and find("NewWorld") is MenuEntry and find("WorldsBack") is MenuEntry,"the rows, New world and Back are entries")
+	# Details in the open codex.
+	menu._preview_world(first.world_id)
+	menu.show_details()
+	var codex: CodexBook = menu.book
+	check(menu.view=="details" and codex!=null and find("CodexBook")==codex and codex.current_clip()==CodexBook.OPEN,"the details open the codex")
+	codex.advance(2.0)
+	await process_frame
+	check(codex.at_rest() and codex.active_side()==CodexBook.Side.RIGHT,"the open codex hands the keys to its right page")
+	var left_page := codex.content(CodexBook.Side.LEFT) as CodexPage
+	var right_page := codex.content(CodexBook.Side.RIGHT) as CodexPage
+	check(left_page!=null and right_page!=null and left_page.size==Vector2(codex.page_size),"both pages fill their viewports")
+	var play_time := right_page.find_child("DetailsPlayTime",true,false) as Label
+	check(play_time!=null and play_time.text=="14 h 32 min" and play_time.get_theme_font("font")==DuskrootTypography.CODEX,"the entry shows the play time in the codex font")
+	check((right_page.find_child("DetailsPlay",true,false) as Button).has_focus(),"Play has the focus on the right page")
+	check(WorldPages.runes("AB C").length()==4 and WorldPages.runes("AB C")[2]==" " and DuskrootTypography.CODEX.has_char(WorldPages.runes("A").unicode_at(0)),"traces are set in the rune script")
+	var planet := left_page.find_child("DetailsPlanet",true,false) as InkPlanet
+	check(planet!=null and planet.preview.pixels==InkPlanet.DEFAULT_PIXELS and planet.preview.viewport.size==Vector2i.ONE*InkPlanet.DEFAULT_PIXELS,"the page's planet renders at its own resolution")
+	# A click on Back (left page) closes the book and returns to the list.
+	var back_button := left_page.find_child("DetailsBack",true,false) as Button
+	var at := Vector2(codex.rest_rect(CodexBook.Side.LEFT).position)+back_button.get_global_rect().get_center()
+	for pressed: bool in [true,false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = at*float(codex.pixel_scale)
+		codex._gui_input(click)
+	check(codex.current_clip()==CodexBook.CLOSE,"Back on the page closes the codex")
+	for frame in range(FADE_WAIT_FRAMES):
+		await process_frame
+		if menu.view=="list": break
+	check(menu.view=="list" and find("CodexBook")==null and menu.book==null,"the closed codex fades back to the list")
+	for frame in range(FADE_WAIT_FRAMES):
+		await process_frame
+		if app.menu.find_child("FadeVeil",true,false)==null: break
 	# Delete: only on confirm.
 	menu._preview_world(first.world_id)
 	menu._confirm_delete()
