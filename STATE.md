@@ -25,10 +25,9 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: forms, streams, river flow, wake, the depth view and the full
-  see-through silhouette are in `main` (2026-10-08). Cliff drops, fall
-  damage and the damage numbers are built on `feature/a48-cliff-drops`
-  (not in `main`); next caves, the mode wheel.
+- A4.8: forms, streams, river flow, wake, the depth view, the full
+  see-through silhouette, cliff drops, fall damage and the damage numbers
+  are in `main` (2026-10-08); next caves, the mode wheel.
 - Locomotion rework: open are Glutkäfer, Eisschnepfe and Slime, one session
   each; Fadenfuchs and Kiesel-Molch await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
