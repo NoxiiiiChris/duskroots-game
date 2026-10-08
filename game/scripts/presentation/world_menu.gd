@@ -11,9 +11,6 @@ extends Node
 ## the floating planet; nothing is created, loaded or deleted without an
 ## explicit entry (Enter / click / the Delete key opens the confirmation).
 
-const ELEMENT_KEYS := {"nature":"ELEMENT_NATURE","earth":"ELEMENT_EARTH","water":"ELEMENT_WATER",
-	"flame":"ELEMENT_FLAME","frost":"ELEMENT_FROST"}
-
 var app: Node
 var view := ""
 var worlds: Array[WorldDescriptor] = []
@@ -22,6 +19,13 @@ var message := ""
 var message_is_error := false
 var draft_name := ""
 var draft_seed := ""
+var draft_element := ""
+## The seed rolled for the new-world page; a typed seed overrides it.
+var _rolled_seed := ""
+## The new world's planet on its way to the loading screen, and the shut
+## codex that stays over the screen until then.
+var flight: PlanetFlight
+var closing_book: Control
 var preview: PlanetPreview
 ## The medallion orbit round the planet of the screen that shows one.
 var orbit: MedallionOrbit
@@ -32,7 +36,6 @@ var _planet_holder: Control
 var _world_caption: Label
 var _world_seed: Label
 var _world_info: Label
-var _element_line: Label
 var _loading: WorldDescriptor
 ## Planet pixel sizes: whole multiples keep the 100 px planet crisp.
 const PLANET_SCALE_LARGE := 3
@@ -46,6 +49,8 @@ const INFO_SIZE := 13
 ## The orbit drifts a little slower and wider than the bare planet did.
 const ORBIT_FLOAT_PIXELS := 4.0
 const ORBIT_FLOAT_SECONDS := 3.0
+## Name of the descriptor that only shows a draft's planet (never stored).
+const DRAFT_NAME := "Preview"
 
 func configure(owner_app: Node) -> void:
 	app = owner_app
@@ -69,6 +74,7 @@ func close() -> void:
 	view = ""
 	message = ""
 	_loading = null
+	_end_flight()
 	_detach_preview()
 	if was_loading:
 		MenuLayout.clear(app.menu_items)
@@ -81,12 +87,12 @@ func back() -> void:
 		"list":
 			close()
 			app.show_menu()
-		"new","delete":
+		"delete":
 			show_list()
-		"details":
+		"new","details":
 			CodexScreen.leave(app,book,show_list)
 		"element":
-			show_new()
+			CodexScreen.leave(app,book,show_list)
 		"loading":
 			app.cancel_load()
 		"failed":
@@ -97,12 +103,13 @@ func _t(key: String) -> String:
 
 func _begin_view(name_of_view: String) -> void:
 	view = name_of_view
-	_detach_preview()
+	# A flight carries the planet into the loading screen; everything else ends it.
+	if name_of_view!="loading": _end_flight()
+	if flight==null: _detach_preview()
 	MenuLayout.clear(app.menu_items)
 	orbit = null
 	loading_screen = null
 	book = null
-	_element_line = null
 
 func _detach_preview() -> void:
 	if preview.get_parent()!=null: preview.get_parent().remove_child(preview)
@@ -279,103 +286,148 @@ func show_details() -> void:
 	# Without the codex export the list stays the way to a world.
 	if book==null: show_list()
 
+## A new world on one codex spread: name, seed and the seed's live planet on
+## the left, the element as the Rissgeflecht core on the right. The seed is
+## rolled when the page opens (typing overrides it, "roll again" replaces
+## it), so the planet shown is the world to come. Nothing is written before
+## the player creates the world.
 func show_new() -> void:
 	_begin_view("new")
 	if draft_name=="": draft_name = app.catalogue.default_name(_t("WORLD_DEFAULT_NAME"))
-	var column := MenuLayout.column(app.menu_items,400,10)
-	column.add_child(MenuStyle.heading(_t("NEW_WORLD_HEADING")))
-	column.add_child(MenuStyle.note(_t("NEW_WORLD_NAME"),MenuStyle.NOTE_SIZE,MenuStyle.DIM))
-	var name_field := MenuStyle.field(draft_name,_t("NEW_WORLD_NAME_PLACEHOLDER"))
-	name_field.name = "WorldName"
-	name_field.max_length = WorldDescriptor.NAME_LIMIT
-	name_field.text_changed.connect(func(text: String) -> void: draft_name = text)
-	name_field.text_submitted.connect(func(_text: String) -> void: _new_next())
-	column.add_child(name_field)
-	column.add_child(MenuStyle.note(_t("NEW_WORLD_SEED"),MenuStyle.NOTE_SIZE,MenuStyle.DIM))
-	var seed_field := MenuStyle.field(draft_seed,_t("NEW_WORLD_SEED_PLACEHOLDER"))
-	seed_field.name = "WorldSeed"
-	seed_field.max_length = 64
-	column.add_child(seed_field)
-	var hint := MenuStyle.note(_seed_hint(draft_seed),MenuStyle.NOTE_SIZE,MenuStyle.DIM)
-	hint.name = "SeedHint"
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(hint)
-	seed_field.text_changed.connect(func(text: String) -> void:
-		draft_seed = text
-		hint.text = _seed_hint(text))
-	seed_field.text_submitted.connect(func(_text: String) -> void: _new_next())
-	_add_message(column)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 6
-	column.add_child(gap)
-	var next := MenuLayout.entry(column,_t("NEW_WORLD_NEXT"),_new_next)
-	next.name = "NewWorldNext"
-	next.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var back_entry := MenuLayout.entry(column,_t("COMMON_BACK"),back)
-	back_entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	MenuLayout.hints(app.menu_items,HintLine.menu())
-	name_field.grab_focus()
-	app.request_pixel_ui_layout()
+	if _rolled_seed=="": _rolled_seed = WorldDescriptor.random_seed()
+	var left := WorldPages.new_world_left(draft_name,draft_seed,_seed_hint(draft_seed),preview,
+		{"name_changed":func(text: String) -> void: draft_name = text,"seed_changed":_seed_typed,"roll":_roll_seed,"back":back})
+	var right := ElementChoicePage.new(_t("NEW_WORLD_ELEMENT"),_t("NEW_WORLD_CREATE"),draft_element)
+	right.confirmed.connect(_create_world)
+	book = CodexScreen.open(app,left,right,HintLine.menu(),CodexBook.Side.LEFT)
+	if book==null:
+		show_list()
+		return
+	_show_draft_planet()
+
+## The seed in effect: the typed one when it is valid, else the rolled one.
+func draft_seed_value() -> String:
+	var typed := WorldDescriptor.seed_from_input(draft_seed) if draft_seed.strip_edges()!="" else ""
+	return typed if typed!="" else _rolled_seed
 
 func _seed_hint(text: String) -> String:
-	if text.strip_edges()=="": return _t("SEED_HINT_RANDOM")
+	if text.strip_edges()=="": return _t("SEED_HINT_ROLLED") % _rolled_seed
 	var seed := WorldDescriptor.seed_from_input(text)
 	if seed=="": return _t("SEED_HINT_INVALID")
 	return _t("SEED_HINT_VALUE") % seed
 
-func _new_next() -> void:
-	message = ""
+func _seed_typed(text: String) -> void:
+	draft_seed = text
+	_refresh_draft()
+
+func _roll_seed() -> void:
+	_rolled_seed = WorldDescriptor.random_seed()
+	draft_seed = ""
+	var field := _page_node(CodexBook.Side.LEFT,"WorldSeed") as LineEdit
+	if field!=null: field.text = ""
+	_refresh_draft()
+
+func _refresh_draft() -> void:
+	var hint := _page_node(CodexBook.Side.LEFT,"SeedHint") as Label
+	if hint!=null:
+		hint.text = _seed_hint(draft_seed)
+		hint.add_theme_color_override("font_color",CodexPage.INK_DIM)
+	_show_draft_planet()
+
+## The planet of the seed in effect, from a descriptor that is never stored.
+func _show_draft_planet() -> void:
+	var draft := WorldDescriptor.create(DRAFT_NAME,draft_seed_value())
+	if draft!=null and preview.is_inside_tree(): preview.show_world(draft)
+
+func _page_node(side: int, node_name: String) -> Node:
+	if book==null or not is_instance_valid(book): return null
+	var page := book.content(side)
+	return page.find_child(node_name,true,false) if page!=null else null
+
+## A problem with the draft, in red where the seed hint stands.
+func _page_error(text: String) -> void:
+	var hint := _page_node(CodexBook.Side.LEFT,"SeedHint") as Label
+	if hint!=null:
+		hint.text = text
+		hint.add_theme_color_override("font_color",CodexPage.INK_RED)
+	app.audio.play(&"sfx_ui_error")
+
+## Create: only now the world is written. Its planet lifts off the page and
+## flies to the loading screen while the codex closes; the load, started at
+## once, runs underneath.
+func _create_world(element_id: String) -> void:
+	if view!="new" or flight!=null or book==null or not book.at_rest(): return
+	draft_element = element_id
 	if WorldDescriptor.clean_display_name(draft_name)=="":
-		_say(_t("NEW_WORLD_NAME_MISSING"),true)
-		show_new()
+		_page_error(_t("NEW_WORLD_NAME_MISSING"))
 		return
 	if draft_seed.strip_edges()!="" and WorldDescriptor.seed_from_input(draft_seed)=="":
-		_say(_t("NEW_WORLD_SEED_INVALID"),true)
-		show_new()
+		_page_error(_t("NEW_WORLD_SEED_INVALID"))
 		return
-	show_elements(null)
+	var created: Dictionary = app.catalogue.create(draft_name,draft_seed_value())
+	if not created.ok:
+		_page_error(str(created.message))
+		return
+	draft_name = ""
+	draft_seed = ""
+	_rolled_seed = ""
+	selected = created.descriptor
+	_take_off(created.descriptor,element_id)
 
-## Element choice for a new world (or a world that never saved).
+func _take_off(target: WorldDescriptor, element_id: String) -> void:
+	var planet := _page_node(CodexBook.Side.LEFT,"NewPlanet") as InkPlanet
+	if planet==null or planet.preview!=preview:
+		app.open_world(target,element_id)
+		return
+	# Where the planet sits on the screen right now, in the menu's coordinates.
+	var page_at := Vector2(book.rest_rect(CodexBook.Side.LEFT).position)+planet.global_position+planet.planet_rect().position
+	var from := Rect2(book.global_position+page_at*book.pixel_scale-app.menu.global_position,planet.planet_rect().size*book.pixel_scale)
+	# The codex stays over the loading screen until it has shut.
+	closing_book = book.get_parent() as Control
+	app.menu_items.remove_child(closing_book)
+	app.menu.add_child(closing_book)
+	planet.release()
+	flight = PlanetFlight.start(app.menu,preview,from)
+	var closing := book
+	if not app.open_world(target,element_id): return
+	closing.close(_drop_closing_book)
+	# The loading screen below has to be laid out before the target is known.
+	await get_tree().process_frame
+	if flight==null or loading_screen==null or not is_instance_valid(loading_screen):
+		_end_flight()
+		return
+	flight.landed.connect(_landed)
+	flight.fly_to(loading_screen.planet_rect_in(app.menu))
+
+func _landed() -> void:
+	if flight==null: return
+	var planet := flight.release()
+	flight = null
+	if loading_screen!=null and is_instance_valid(loading_screen): loading_screen.planet_arrived(planet)
+	_drop_closing_book()
+
+func _drop_closing_book() -> void:
+	# The shut codex leaves when the planet has landed (or the flight ended).
+	if flight!=null or closing_book==null: return
+	if is_instance_valid(closing_book): closing_book.queue_free()
+	closing_book = null
+
+## Ends a flight early (cancel, a failed load): the planet returns to the menu.
+func _end_flight() -> void:
+	if flight!=null and is_instance_valid(flight): flight.release()
+	flight = null
+	_drop_closing_book()
+
+## Element choice for a world that has none yet (its first save never
+## completed): the codex with the world on the left.
 func show_elements(existing: WorldDescriptor) -> void:
 	_begin_view("element")
-	var column := MenuLayout.column(app.menu_items,460,8)
-	var heading := MenuStyle.heading(_t("ELEMENT_HEADING"))
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(heading)
-	_centred(column,_t("ELEMENT_BODY"),MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
-	var first: MenuEntry = null
-	for element_id: String in Entity.BASE_ELEMENTS:
-		var colour: Color = ElementMatrix.palette(element_id).hud
-		var entry := MenuLayout.entry(column,_t(ELEMENT_KEYS[element_id]),_choose_element.bind(element_id,existing))
-		entry.name = "Element_"+element_id
-		entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		entry.tint(colour.darkened(0.15),colour.lightened(0.25))
-		entry.focus_entered.connect(func() -> void:
-			if _element_line!=null and is_instance_valid(_element_line): _element_line.text = _t(ELEMENT_KEYS[element_id]+"_LINE"))
-		if first==null: first = entry
-	_element_line = _centred(column,"",MenuStyle.SMALL_SIZE,MenuStyle.DIM)
-	_element_line.name = "ElementLine"
-	_add_message(column)
-	var back_entry := MenuLayout.entry(column,_t("COMMON_BACK"),back)
-	back_entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	MenuLayout.hints(app.menu_items,HintLine.menu())
-	if first!=null: first.grab_focus()
-	app.request_pixel_ui_layout()
-
-func _choose_element(element_id: String, existing: WorldDescriptor) -> void:
-	var target := existing
-	if target==null:
-		var seed := WorldDescriptor.random_seed() if draft_seed.strip_edges()=="" else WorldDescriptor.seed_from_input(draft_seed)
-		var created: Dictionary = app.catalogue.create(draft_name,seed)
-		if not created.ok:
-			_say(str(created.message),true)
-			show_elements(null)
-			return
-		target = created.descriptor
-		draft_name = ""
-		draft_seed = ""
-	selected = target
-	app.open_world(target,element_id)
+	var left := WorldPages.element_left(existing,back)
+	var right := ElementChoicePage.new(_t("NEW_WORLD_ELEMENT"),_t("WORLD_PLAY"),draft_element)
+	right.confirmed.connect(func(element_id: String) -> void:
+		CodexScreen.leave(app,book,func() -> void: app.open_world(existing,element_id)))
+	book = CodexScreen.open(app,left,right,HintLine.menu())
+	if book==null: show_list()
 
 func _confirm_delete() -> void:
 	if selected==null: return
@@ -407,8 +459,10 @@ func _delete_selected() -> void:
 func show_loading(descriptor: WorldDescriptor) -> void:
 	_begin_view("loading")
 	_loading = descriptor
-	preview.show_world(descriptor)
-	loading_screen = LoadingScreen.open(app.menu_items,descriptor.display_name,preview,app.load_job,_planet_scale(),back)
+	# A new world's planet is still flying in: the screen waits for it.
+	var flown := flight!=null
+	if not flown: preview.show_world(descriptor)
+	loading_screen = LoadingScreen.open(app.menu_items,descriptor.display_name,null if flown else preview,app.load_job,_planet_scale(),back)
 	MenuLayout.hints(app.menu_items,HintLine.loading())
 	loading_screen.cancel.grab_focus()
 	app.request_pixel_ui_layout()

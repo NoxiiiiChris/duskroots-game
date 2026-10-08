@@ -122,6 +122,31 @@ func rule() -> Control:
 	column.add_child(mark)
 	return mark
 
+## Small dim label over a field.
+func caption(text: String) -> Label:
+	var label := ink(text,INK_DIM)
+	column.add_child(label)
+	return label
+
+## A wrapped note in dim ink, left aligned.
+func note(text: String) -> Label:
+	return line(text,INK_DIM,HORIZONTAL_ALIGNMENT_LEFT)
+
+## A line of text to type into, underlined in ink.
+func field(value: String, placeholder: String, limit: int) -> LineEdit:
+	var edit := InkField.new(value,placeholder,limit)
+	edit.focus_entered.connect(func() -> void: _focus = edit)
+	column.add_child(edit)
+	return edit
+
+## A row to pick from a list, with a colour mark; `marked` shows the choice.
+func choice(text: String, mark: Color, callback: Callable) -> InkChoice:
+	var row := InkChoice.new(text,mark)
+	row.pressed.connect(callback)
+	row.focus_entered.connect(func() -> void: _focus = row)
+	column.add_child(row)
+	return row
+
 ## Takes the free height, so what follows sits at the bottom.
 func spacer() -> void:
 	var gap := Control.new()
@@ -211,3 +236,94 @@ class InkButton extends Button:
 	func _sound(id: StringName) -> void:
 		var audio := AudioDirector.of(self)
 		if audio!=null: audio.play(id)
+
+## Text field in ink: an ink underline, red while it has the focus.
+class InkField extends LineEdit:
+	const HEIGHT := 11
+	const PAD := 2
+
+	func _init(value: String = "", placeholder: String = "", limit: int = 0) -> void:
+		text = value
+		placeholder_text = placeholder
+		max_length = limit
+		auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		custom_minimum_size.y = HEIGHT
+		context_menu_enabled = false
+		caret_blink = true
+		add_theme_font_override("font",DuskrootTypography.CODEX)
+		add_theme_font_size_override("font_size",DuskrootTypography.CODEX_SIZE)
+		add_theme_color_override("font_color",CodexPage.INK_DARK)
+		add_theme_color_override("font_placeholder_color",CodexPage.INK_DIM)
+		add_theme_color_override("caret_color",CodexPage.INK_RED)
+		add_theme_color_override("selection_color",CodexPage.ROW_MARK)
+		add_theme_color_override("font_selected_color",CodexPage.INK_DARK)
+		add_theme_stylebox_override("normal",_line(CodexPage.INK,Color(0,0,0,0)))
+		add_theme_stylebox_override("read_only",_line(CodexPage.INK_DIM,Color(0,0,0,0)))
+		add_theme_stylebox_override("focus",_line(CodexPage.INK_RED,CodexPage.ROW_MARK))
+		mouse_entered.connect(func() -> void: if is_visible_in_tree(): grab_focus())
+		# A focused field takes text at once, with keys and controller too.
+		focus_entered.connect(func() -> void: if editable and not is_editing(): edit())
+
+	static func _line(colour: Color, ground: Color) -> StyleBoxFlat:
+		var style := StyleBoxFlat.new()
+		style.bg_color = ground
+		style.border_color = colour
+		style.border_width_bottom = 1
+		style.content_margin_left = PAD
+		style.content_margin_right = PAD
+		style.anti_aliasing = false
+		return style
+
+## A list row in ink: a colour mark in front, a marked ground and a red
+## pointer when it is the choice, red text while it has the focus.
+class InkChoice extends Button:
+	const SWATCH := 5
+	const SWATCH_LEFT := 3
+	const TEXT_LEFT := 12
+	const POINTER_REACH := 2
+	const POINTER_RIGHT := 5
+	var mark := Color.WHITE
+	var marked := false: set = set_marked
+
+	func _init(label_text: String = "", colour: Color = Color.WHITE) -> void:
+		text = label_text
+		mark = colour
+		auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		flat = true
+		focus_mode = Control.FOCUS_ALL
+		alignment = HORIZONTAL_ALIGNMENT_LEFT
+		add_theme_font_override("font",DuskrootTypography.CODEX)
+		add_theme_font_size_override("font_size",DuskrootTypography.CODEX_SIZE)
+		mouse_entered.connect(func() -> void: if is_visible_in_tree(): grab_focus())
+		focus_entered.connect(_restyle)
+		focus_exited.connect(_restyle)
+		pressed.connect(func() -> void:
+			var audio := AudioDirector.of(self)
+			if audio!=null: audio.play(&"sfx_ui_click"))
+		_restyle()
+
+	func set_marked(value: bool) -> void:
+		marked = value
+		_restyle()
+
+	func _restyle() -> void:
+		var ground := StyleBoxFlat.new()
+		ground.bg_color = CodexPage.ROW_MARK if marked else Color(0,0,0,0)
+		ground.content_margin_left = TEXT_LEFT
+		ground.anti_aliasing = false
+		for style: String in ["normal","hover","pressed","focus","hover_pressed"]:
+			add_theme_stylebox_override(style,ground)
+		var colour := CodexPage.INK_RED if has_focus() else (CodexPage.INK_DARK if marked else CodexPage.INK)
+		for key: String in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+			add_theme_color_override(key,colour)
+		queue_redraw()
+
+	func _draw() -> void:
+		var middle := floori(size.y*0.5)
+		draw_rect(Rect2(SWATCH_LEFT,middle-(SWATCH>>1),SWATCH,SWATCH),CodexPage.INK_DARK)
+		draw_rect(Rect2(SWATCH_LEFT+1,middle-(SWATCH>>1)+1,SWATCH-2,SWATCH-2),mark)
+		if not marked: return
+		# A small pointer to the left, at the row's right end.
+		var tip := floori(size.x)-POINTER_RIGHT-POINTER_REACH
+		for step in range(POINTER_REACH+1):
+			draw_rect(Rect2(tip+step,middle-step,1,step*2+1),CodexPage.INK_RED)

@@ -15,6 +15,7 @@ const LOAD_SHOT_FRAMES := 12
 const MAX_LOAD_SHOTS := 8
 ## Shots while the title's codex opens (one per two beats).
 const OPEN_SHOTS := 7
+const FLIGHT_SHOTS := 8
 const WAIT_MSEC := 180000
 const NOW := 1800000000
 
@@ -83,6 +84,29 @@ func run() -> void:
 		await shot("details")
 		app.world_menu.back()
 		await create_timer(1.6).timeout
+	# A new world on one spread, then Create: the planet's flight.
+	app.world_menu.show_new()
+	if app.world_menu.book!=null:
+		await create_timer(1.4).timeout
+		await shot("new_world")
+		var book_now: CodexBook = app.world_menu.book
+		var choice := book_now.content(CodexBook.Side.RIGHT) as ElementChoicePage
+		choice.choose("flame")
+		(choice.find_child("ElementConfirm",true,false) as Button).pressed.emit()
+		var flown := 0
+		while app.world_menu.flight!=null and flown<FLIGHT_SHOTS:
+			if app.world_root!=null: app.world_root.started_usec = Time.get_ticks_usec()
+			await create_timer(0.25).timeout
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/%s_flight_%d.png" % [directory,prefix,flown])
+			flown += 1
+		await create_timer(0.7).timeout
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/%s_flight_landed.png" % [directory,prefix])
+		var made: WorldDescriptor = app.world_menu.selected
+		app.cancel_load()
+		if made!=null: app.catalogue.delete(made.world_id)
+		app.world_menu.show_list()
 	app.world_menu._preview_world(first.world_id)
 	app.world_menu._confirm_delete()
 	await shot("delete")

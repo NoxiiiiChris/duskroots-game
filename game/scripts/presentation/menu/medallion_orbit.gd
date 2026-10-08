@@ -142,6 +142,7 @@ var _pulse := 0.0
 var _progress := 0.0
 var _progress_active := false
 var _birth_active := false
+var _birth_held := false
 var _birth_elapsed := 0.0
 
 func _init() -> void:
@@ -245,11 +246,21 @@ func set_progress(value: float) -> void:
 ## in; runes and crystal appear when complete, then pulse() and birth_finished.
 ## Without breathing there is no animation: it completes at once.
 func begin_birth() -> void:
+	_birth_held = false
 	_pulse = 0.0
 	_birth_elapsed = 0.0
 	_birth_active = true
 	if breathing: _redraw()
 	else: _finish_birth()
+
+## Shows nothing of the ring yet: it is born with begin_birth() (the loading
+## screen waits like this for the planet that flies in from the codex).
+func wait_for_birth() -> void:
+	_pulse = 0.0
+	_birth_elapsed = 0.0
+	_birth_active = true
+	_birth_held = true
+	_redraw()
 
 func current_mode() -> Mode:
 	if _birth_active: return Mode.BIRTH
@@ -298,7 +309,7 @@ func _step_beat() -> void:
 	var step := BEAT_SECONDS*time_scale
 	_time += step
 	_pulse *= PULSE_DECAY
-	if not _birth_active: return
+	if not _birth_active or _birth_held: return
 	_birth_elapsed += step
 	if _birth_elapsed>=BIRTH_SECONDS-TIME_EPSILON: _finish_birth()
 
@@ -312,7 +323,7 @@ func _finish_birth() -> void:
 func set_breathing(value: bool) -> void:
 	breathing = value
 	set_process(value)
-	if not value and _birth_active: _finish_birth()
+	if not value and _birth_active and not _birth_held: _finish_birth()
 	_redraw()
 
 func set_pixel_scale(value: int) -> void:

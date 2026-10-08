@@ -9,6 +9,10 @@ extends Node
 ## Only a few requests are in flight at once; the rest waits its turn, so the
 ## title stays smooth. Creature libraries are not preloaded: they are large
 ## and belong to biomes a player may never visit.
+##
+## A headless run (tests, a dedicated server) loads the same paths on the
+## main thread, a few per frame: its dummy renderer cannot take textures
+## from loader threads (texture errors at random, measured 2026-10-08).
 
 ## Requests running at the same time.
 const IN_FLIGHT := 16
@@ -19,6 +23,8 @@ var paths := PackedStringArray()
 ## Finished requests, failed ones included (a failed one is reported once).
 var done := 0
 var failed := PackedStringArray()
+## False in a headless run: plain loads on the main thread.
+var threaded := DisplayServer.get_name()!="headless"
 var _next := 0
 var _flying: Array[String] = []
 var _kept: Array[Resource] = []
@@ -59,6 +65,9 @@ static func collect() -> PackedStringArray:
 	return found
 
 func _process(_delta: float) -> void:
+	if not threaded:
+		_load_some()
+		return
 	for path: String in _flying.duplicate():
 		var status := ResourceLoader.load_threaded_get_status(path)
 		if status==ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
@@ -78,3 +87,14 @@ func _process(_delta: float) -> void:
 			failed.append(path)
 			done += 1
 	if finished() and _flying.is_empty(): set_process(false)
+
+## The headless way: IN_FLIGHT plain loads per frame.
+func _load_some() -> void:
+	for step in range(IN_FLIGHT):
+		if _next>=paths.size(): break
+		var resource := load(paths[_next])
+		if resource!=null: _kept.append(resource)
+		else: failed.append(paths[_next])
+		_next += 1
+		done += 1
+	if finished(): set_process(false)

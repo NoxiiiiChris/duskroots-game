@@ -179,7 +179,7 @@ func real_load() -> void:
 	check(shaders.all(func(name: String) -> bool: return not name.contains("/ui/")),"menu shaders are not part of the world warm-up")
 	var instanced: Array = app.warmup.entries.filter(func(entry: Dictionary) -> bool: return entry.instanced)
 	check(instanced.size()==RenderWarmup.INSTANCED.size(),"the instanced cover shader is drawn through a MultiMesh")
-	check(app.shared_preload.finished() and app.shared_preload.counters().y>2000 and app.shared_preload.failed.is_empty(),"the prop textures were preloaded on threads (%d, %d failed)" % [app.shared_preload.counters().y,app.shared_preload.failed.size()])
+	check(app.shared_preload.finished() and app.shared_preload.counters().y>2000 and app.shared_preload.failed.is_empty(),"the prop textures were preloaded (%d, %d failed)" % [app.shared_preload.counters().y,app.shared_preload.failed.size()])
 	check(job.counters(LoadJob.WARMUP).y==app.warmup.counters().y+app.shared_preload.counters().y+LocalLoadJob.REVEAL_FRAMES,"the warm-up phase counts both sources and the reveal frames")
 	# Pause: the mockup's order, the ornament, no book.
 	app.show_menu()

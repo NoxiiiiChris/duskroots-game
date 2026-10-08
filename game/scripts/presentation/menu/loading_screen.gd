@@ -12,6 +12,8 @@ const COLUMN_SEPARATION := 6
 const PHASE_SEPARATOR := "  ·  "
 const PHASE_SIZE := 12
 const STATUS_SIZE := 15
+## The screen's parts appear over this time once a flown-in planet landed.
+const APPEAR_SECONDS := 0.6
 const PHASE_KEYS := {LoadJob.TERRAIN:"LOAD_PHASE_TERRAIN",LoadJob.SPAWN:"LOAD_PHASE_SPAWN",
 	LoadJob.SURROUNDINGS:"LOAD_PHASE_SURROUNDINGS",LoadJob.WARMUP:"LOAD_PHASE_WARMUP"}
 ## Phase names: finished, running, still to come.
@@ -25,9 +27,13 @@ var bar: LoadBar
 var status: Label
 var cancel: MenuEntry
 var _phase_labels := {}
+var _parts: Array = []
 
 ## Builds the screen into `root`. `pixel_scale` is the whole-number size of
 ## one planet pixel (PlanetPreview.PIXELS planet pixels across).
+## With `preview` null the screen waits for its planet: the ring is not born
+## yet and everything else is clear, until planet_arrived() (a new world's
+## planet flies in from the codex).
 static func open(root: Control, title_text: String, preview: PlanetPreview, load_job: LoadJob, pixel_scale: int, on_cancel: Callable) -> LoadingScreen:
 	var screen := LoadingScreen.new()
 	screen.name = "LoadingScreen"
@@ -52,6 +58,7 @@ static func open(root: Control, title_text: String, preview: PlanetPreview, load
 	screen.orbit.speed = ORBIT_SPEED
 	column.add_child(screen.orbit)
 	if preview!=null: screen.orbit.hold(preview)
+	else: screen.orbit.wait_for_birth()
 	screen.status = MenuStyle.note(DuskrootLocale.t("LOAD_OPENING"),STATUS_SIZE,MenuStyle.IDLE)
 	screen.status.name = "LoadStatus"
 	screen.status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -77,8 +84,25 @@ static func open(root: Control, title_text: String, preview: PlanetPreview, load
 	screen.cancel = MenuLayout.entry(column,DuskrootLocale.t("COMMON_CANCEL"),on_cancel,MenuStyle.SMALL_SIZE)
 	screen.cancel.name = "CancelLoad"
 	screen.cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	screen._parts = [title,screen.status,screen.bar,phases,screen.cancel]
+	if preview==null:
+		for part: Control in screen._parts: part.modulate.a = 0.0
 	screen.refresh()
 	return screen
+
+## Where the planet will sit, in the coordinates of `host` (valid once the
+## screen has been laid out).
+func planet_rect_in(host: Control) -> Rect2:
+	var slot := orbit.planet_rect()
+	return Rect2(orbit.global_position+slot.position-host.global_position,slot.size)
+
+## The planet has landed: the orbit takes it, the ring draws itself round it
+## and the rest of the screen appears.
+func planet_arrived(preview: PlanetPreview) -> void:
+	orbit.hold(preview)
+	orbit.begin_birth()
+	var tween := create_tween().set_parallel()
+	for part: Control in _parts: tween.tween_property(part,"modulate:a",1.0,APPEAR_SECONDS)
 
 func _process(_delta: float) -> void:
 	refresh()

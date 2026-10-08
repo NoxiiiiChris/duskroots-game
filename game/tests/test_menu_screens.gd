@@ -8,6 +8,10 @@ extends SceneTree
 ##   * the delete confirmation keeps the orbit and deletes only on confirm;
 ##   * world details in the open codex: both pages, the dates and play time
 ##     in the codex font, a click on Back closes the book and returns.
+##   * a new world on one codex spread: the seed is rolled and shown, typing
+##     overrides it, the planet on the page is the seed's; nothing is written
+##     before Create; Create writes the world, its planet flies from the page
+##     into the loading screen's orbit, whose ring is born round it.
 ## The loading and pause screens are checked with a real load in
 ## test_load_job.gd.
 
@@ -125,6 +129,60 @@ func run() -> void:
 	for frame in range(FADE_WAIT_FRAMES):
 		await process_frame
 		if app.menu.find_child("FadeVeil",true,false)==null: break
+	# A new world on one spread.
+	var before: int = app.catalogue.list().size()
+	menu.show_new()
+	codex = menu.book
+	check(menu.view=="new" and codex!=null,"the new world opens the codex")
+	codex.advance(2.0)
+	await process_frame
+	left_page = codex.content(CodexBook.Side.LEFT) as CodexPage
+	var choice_page := codex.content(CodexBook.Side.RIGHT) as ElementChoicePage
+	var rolled: String = menu._rolled_seed
+	var hint := left_page.find_child("SeedHint",true,false) as Label
+	check(rolled!="" and menu.draft_seed_value()==rolled and hint.text=="Rolled: "+rolled,"the seed is rolled and shown when the page opens")
+	var page_planet := left_page.find_child("NewPlanet",true,false) as InkPlanet
+	check(page_planet!=null and page_planet.preview==menu.preview and menu.preview.parameters==PlanetPreview.parameters_for(WorldDescriptor.create("Any",rolled)),"the page shows the planet of the rolled seed")
+	var seed_field := left_page.find_child("WorldSeed",true,false) as LineEdit
+	seed_field.text = "90210"
+	seed_field.text_changed.emit("90210")
+	check(menu.draft_seed_value()=="90210" and hint.text=="World seed: 90210" and menu.preview.parameters==PlanetPreview.parameters_for(WorldDescriptor.create("Any","90210")),"a typed seed overrides the rolled one, planet included")
+	(left_page.find_child("RollSeed",true,false) as Button).pressed.emit()
+	check(seed_field.text=="" and menu._rolled_seed!=rolled and menu.draft_seed_value()==menu._rolled_seed,"rolling again replaces the seed and clears the field")
+	check(codex.active_side()==CodexBook.Side.LEFT and (left_page.find_child("WorldName",true,false) as LineEdit).has_focus(),"the name field has the focus first")
+	(choice_page.find_child("Element_frost",true,false) as Button).pressed.emit()
+	check(choice_page.element=="frost" and choice_page.core.colour==ElementMatrix.palette("frost").hud and (choice_page.find_child("Element_frost",true,false) as CodexPage.InkChoice).marked,"choosing an element colours the Rissgeflecht core")
+	# A draft problem writes nothing.
+	var name_field := left_page.find_child("WorldName",true,false) as LineEdit
+	name_field.text = "   "
+	name_field.text_changed.emit("   ")
+	(choice_page.find_child("ElementConfirm",true,false) as Button).pressed.emit()
+	check(menu.view=="new" and app.catalogue.list().size()==before and hint.text=="Please enter a name.","a missing name is told on the page and nothing is written")
+	name_field.text = "Frostquell"
+	name_field.text_changed.emit("Frostquell")
+	seed_field.text = "77"
+	seed_field.text_changed.emit("77")
+	check(app.catalogue.list().size()==before and app.world_root==null,"nothing is written before Create")
+	# Create: the world is written, its planet flies into the loading screen.
+	(choice_page.find_child("ElementConfirm",true,false) as Button).pressed.emit()
+	var made: WorldDescriptor = menu.selected
+	check(app.catalogue.list().size()==before+1 and made!=null and made.display_name=="Frostquell" and made.seed=="77","Create writes the world with the seed in effect")
+	check(menu.view=="loading" and menu.flight!=null and menu.preview.get_parent()==menu.flight and app.load_job!=null,"the planet lifts off the page while the load runs")
+	var waiting: LoadingScreen = menu.loading_screen
+	check(waiting!=null and waiting.orbit.current_mode()==MedallionOrbit.Mode.BIRTH and is_zero_approx(float(waiting.orbit.state().birth)) and is_zero_approx(waiting.status.modulate.a),"the loading screen waits for its planet, the ring unborn")
+	check(menu.closing_book!=null and menu.closing_book.get_parent()==app.menu,"the codex shuts over the loading screen")
+	for frame in range(FADE_WAIT_FRAMES):
+		if app.world_root!=null: app.world_root.started_usec = Time.get_ticks_usec()
+		await process_frame
+		if menu.flight==null: break
+	check(menu.flight==null and menu.preview.get_parent()==waiting.orbit and Rect2(menu.preview.position,menu.preview.size)==waiting.orbit.planet_rect(),"the planet lands in the loading screen's orbit")
+	check(menu.closing_book==null and app.menu.find_child("CodexHolder",true,false)==null,"the shut codex is gone")
+	waiting.orbit.advance(MedallionOrbit.BIRTH_SECONDS+0.2)
+	check(waiting.orbit.current_mode()==MedallionOrbit.Mode.CIRCLING,"the ring was born round the planet")
+	app.cancel_load()
+	check(menu.view=="list" and app.world_root==null and menu.flight==null,"cancel returns to the list")
+	check(app.catalogue.delete(made.world_id).ok,"the created world is removed again")
+	menu.show_list()
 	# Delete: only on confirm.
 	menu._preview_world(first.world_id)
 	menu._confirm_delete()

@@ -103,10 +103,6 @@
   "en": "Still, clear and preserving.",
   "de": "Still, klar und bewahrend."
  },
- "ELEMENT_HEADING": {
-  "en": "Choose your element",
-  "de": "Wähle dein Element"
- },
  "ELEMENT_NATURE": {
   "en": "Nature",
   "de": "Natur"
@@ -515,14 +511,6 @@
   "en": "World name",
   "de": "Weltname"
  },
- "NEW_WORLD_NEXT": {
-  "en": "Choose element",
-  "de": "Element wählen"
- },
- "NEW_WORLD_SEED": {
-  "en": "Seed · empty for a random world · numbers or any words",
-  "de": "Seed · leer für eine Zufallswelt · Zahlen oder beliebige Wörter"
- },
  "NEW_WORLD_SEED_INVALID": {
   "en": "That seed is not valid.",
   "de": "Dieser Seed ist ungültig."
@@ -598,10 +586,6 @@
  "SEED_HINT_INVALID": {
   "en": "Numbers must be 0 to 18446744073709551615, without a leading zero or sign.",
   "de": "Zahlen müssen zwischen 0 und 18446744073709551615 liegen, ohne führende Null oder Vorzeichen."
- },
- "SEED_HINT_RANDOM": {
-  "en": "A random seed is chosen once when the world is created.",
-  "de": "Beim Erschaffen wird einmalig ein zufälliger Seed gewählt."
  },
  "SEED_HINT_VALUE": {
   "en": "World seed: %s",
@@ -1550,5 +1534,25 @@
  "DETAILS_TRACES_NOTE": {
   "en": "They fill as the codex grows.",
   "de": "Sie füllen sich mit dem Kodex."
+ },
+ "NEW_WORLD_SEED_SHORT": {
+  "en": "Seed",
+  "de": "Seed"
+ },
+ "NEW_WORLD_ROLL": {
+  "en": "Roll again",
+  "de": "Neu würfeln"
+ },
+ "NEW_WORLD_CREATE": {
+  "en": "Create world",
+  "de": "Welt erschaffen"
+ },
+ "NEW_WORLD_ELEMENT": {
+  "en": "Your element",
+  "de": "Dein Element"
+ },
+ "SEED_HINT_ROLLED": {
+  "en": "Rolled: %s",
+  "de": "Gewürfelt: %s"
  }
 }
