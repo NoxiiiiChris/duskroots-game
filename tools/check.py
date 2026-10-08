@@ -207,6 +207,8 @@ commands = [
     # world: every phase at its counter, no play before all are done, cancel,
     # a stale request, the start deadline; warm-up and threaded preload).
     ('load-tests', ['--headless', '--script', 'res://tests/test_load_job.gd']),
+    # A4.95: the code-drawn menu parts (medallion orbit, load bar).
+    ('menu-parts-tests', ['--headless', '--script', 'res://tests/test_menu_parts.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
