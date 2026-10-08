@@ -1,7 +1,9 @@
 class_name WorldMenu
 extends Node
 ## World selection, creation, deletion and the loading screen as floating
-## screens in space (menu redesign 2026-09-24, mockup variant A).
+## screens in space (menu redesign 2026-09-24, mockup variant A; codex look
+## A4.95: the planet sits in the medallion orbit, the list shows when a world
+## was last played and for how long).
 ##
 ## Views: list -> new -> element -> (create + load), list -> delete confirm,
 ## loading -> gameplay or failure (retry/back). Focusing a world only swaps
@@ -20,13 +22,27 @@ var message_is_error := false
 var draft_name := ""
 var draft_seed := ""
 var preview: PlanetPreview
+## The medallion orbit round the planet of the screen that shows one.
+var orbit: MedallionOrbit
+var loading_screen: LoadingScreen
 var _planet_holder: Control
 var _world_caption: Label
 var _world_seed: Label
-var _progress_label: Label
-var _progress_bar: DuskrootHudBar
+var _world_info: Label
 var _element_line: Label
 var _loading: WorldDescriptor
+## Planet pixel sizes: whole multiples keep the 100 px planet crisp.
+const PLANET_SCALE_LARGE := 3
+const PLANET_SCALE_SMALL := 2
+## Canvas height from which the large planet fits.
+const LARGE_CANVAS_HEIGHT := 700.0
+const THUMB_PIXELS := 36
+const ORNAMENT_WIDTH := 300
+const ROW_NOTE_SIZE := 12
+const INFO_SIZE := 13
+## The orbit drifts a little slower and wider than the bare planet did.
+const ORBIT_FLOAT_PIXELS := 4.0
+const ORBIT_FLOAT_SECONDS := 3.0
 
 func configure(owner_app: Node) -> void:
 	app = owner_app
@@ -44,10 +60,17 @@ func is_open() -> bool:
 	return view!=""
 
 func close() -> void:
+	# A finished loading screen leaves with the menus (it would keep animating
+	# behind the game otherwise).
+	var was_loading := view=="loading"
 	view = ""
 	message = ""
 	_loading = null
 	_detach_preview()
+	if was_loading:
+		MenuLayout.clear(app.menu_items)
+		orbit = null
+		loading_screen = null
 
 ## Escape / Back: one step up.
 func back() -> void:
@@ -71,8 +94,8 @@ func _begin_view(name_of_view: String) -> void:
 	view = name_of_view
 	_detach_preview()
 	MenuLayout.clear(app.menu_items)
-	_progress_label = null
-	_progress_bar = null
+	orbit = null
+	loading_screen = null
 	_element_line = null
 
 func _detach_preview() -> void:
@@ -98,24 +121,28 @@ func _centred(parent: Control, text: String, size: int, colour: Color) -> Label:
 	parent.add_child(line)
 	return line
 
-## Big planet size: whole multiples of the 100 px planet stay crisp.
-func _planet_size() -> int:
-	return 300 if app.menu.size.y>=700.0 else 200
+## Screen pixels per planet pixel: the large planet where it fits.
+func _planet_scale() -> int:
+	return PLANET_SCALE_LARGE if app.menu.size.y>=LARGE_CANVAS_HEIGHT else PLANET_SCALE_SMALL
 
-## The floating planet: preview inside a holder so it can drift freely.
+## The floating planet in its medallion orbit, inside a holder so it can
+## drift freely.
 func _floating_planet(parent: Control, descriptor: WorldDescriptor) -> void:
-	var size := _planet_size()
+	orbit = MedallionOrbit.new()
+	orbit.name = "PlanetOrbit"
+	orbit.pixel_scale = _planet_scale()
+	var side := orbit.custom_minimum_size.x
 	_planet_holder = Control.new()
 	_planet_holder.name = "PlanetHolder"
-	_planet_holder.custom_minimum_size = Vector2(size,size+12)
+	_planet_holder.custom_minimum_size = Vector2(side,side+ORBIT_FLOAT_PIXELS*2.0)
 	_planet_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_planet_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(_planet_holder)
-	preview.size = Vector2(size,size)
-	preview.position = Vector2(0,6)
-	_planet_holder.add_child(preview)
+	orbit.position = Vector2(0,ORBIT_FLOAT_PIXELS)
+	_planet_holder.add_child(orbit)
+	orbit.hold(preview)
 	preview.show_world(descriptor)
-	MenuLayout.float_gently(preview)
+	MenuLayout.float_gently(orbit,ORBIT_FLOAT_PIXELS,ORBIT_FLOAT_SECONDS)
 
 func show_list(select_id: String = "") -> void:
 	_begin_view("list")
@@ -139,6 +166,8 @@ func show_list(select_id: String = "") -> void:
 		_world_caption = _centred(left,selected.display_name,MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
 		_world_caption.name = "WorldCaption"
 		_world_seed = _centred(left,_t("WORLD_SEED") % selected.seed,MenuStyle.NOTE_SIZE,MenuStyle.DIM)
+		_world_info = _centred(left,WorldInfoText.full_line(selected,app.catalogue.stats(selected)),INFO_SIZE,MenuStyle.DIM)
+		_world_info.name = "WorldInfo"
 	else:
 		preview.clear()
 		_centred(left,_t("WORLDS_EMPTY"),MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
@@ -152,20 +181,30 @@ func show_list(select_id: String = "") -> void:
 	_add_message(left)
 	# Right: the list, each world with its own small planet.
 	right.add_child(MenuStyle.heading(_t("WORLDS_HEADING")))
+	var ornament := MenuOrnament.new(ORNAMENT_WIDTH)
+	ornament.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	right.add_child(ornament)
 	var focus_target: Control = null
 	for descriptor: WorldDescriptor in worlds:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation",36)
 		right.add_child(line)
 		var thumb := PlanetPreview.new()
-		thumb.custom_minimum_size = Vector2(36,36)
+		thumb.custom_minimum_size = Vector2(THUMB_PIXELS,THUMB_PIXELS)
 		thumb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(thumb)
 		thumb.show_world(descriptor)
 		thumb.freeze_after()
-		var entry := MenuLayout.entry(line,descriptor.display_name,_play.bind(descriptor.world_id))
+		# Name, and below it when it was last played and for how long.
+		var texts := VBoxContainer.new()
+		texts.add_theme_constant_override("separation",0)
+		line.add_child(texts)
+		var entry := MenuLayout.entry(texts,descriptor.display_name,_play.bind(descriptor.world_id))
 		entry.name = "World_"+descriptor.world_id
 		entry.focus_entered.connect(_preview_world.bind(descriptor.world_id))
+		var played := MenuStyle.note(WorldInfoText.short_line(app.catalogue.stats(descriptor)),ROW_NOTE_SIZE,MenuStyle.DIM)
+		played.name = "Played_"+descriptor.world_id
+		texts.add_child(played)
 		if selected!=null and descriptor.world_id==selected.world_id: focus_target = entry
 	for entry: Dictionary in app.catalogue.broken:
 		var broken := MenuStyle.note(_t("WORLD_UNREADABLE") % str(entry.folder).substr(0,8),MenuStyle.SMALL_SIZE,MenuStyle.DISABLED)
@@ -189,8 +228,11 @@ func _preview_world(world_id: String) -> void:
 		selected = descriptor
 		message = ""
 		preview.show_world(descriptor)
+		# The veins brighten briefly when another world takes the orbit.
+		if orbit!=null and is_instance_valid(orbit): orbit.pulse()
 		if _world_caption!=null and is_instance_valid(_world_caption): _world_caption.text = descriptor.display_name
 		if _world_seed!=null and is_instance_valid(_world_seed): _world_seed.text = _t("WORLD_SEED") % descriptor.seed
+		if _world_info!=null and is_instance_valid(_world_info): _world_info.text = WorldInfoText.full_line(descriptor,app.catalogue.stats(descriptor))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if view=="list" and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_DELETE and selected!=null:
@@ -322,6 +364,7 @@ func _confirm_delete() -> void:
 	var heading := MenuStyle.heading(_t("DELETE_HEADING"))
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(heading)
+	column.add_child(MenuOrnament.new(ORNAMENT_WIDTH))
 	_floating_planet(column,selected)
 	_centred(column,_t("DELETE_BODY") % selected.display_name,MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
 	var confirm := MenuLayout.entry(column,_t("DELETE_CONFIRM"),_delete_selected)
@@ -344,45 +387,11 @@ func _delete_selected() -> void:
 func show_loading(descriptor: WorldDescriptor) -> void:
 	_begin_view("loading")
 	_loading = descriptor
-	var column := MenuLayout.column(app.menu_items,440,10)
-	_floating_planet(column,descriptor)
-	_centred(column,descriptor.display_name,MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
-	_progress_label = _centred(column,_t("LOAD_OPENING"),MenuStyle.NOTE_SIZE+1,MenuStyle.DIM)
-	_progress_label.name = "LoadStatus"
-	# The HUD's own bar, three times its native size.
-	var bar_holder := Control.new()
-	bar_holder.custom_minimum_size = DuskrootHudBar.NATIVE_SIZE*3
-	bar_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	bar_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(bar_holder)
-	_progress_bar = DuskrootHudBar.new()
-	_progress_bar.name = "LoadProgress"
-	_progress_bar.configure(Color("587fff"),0.0)
-	_progress_bar.scale = Vector2(3,3)
-	bar_holder.add_child(_progress_bar)
-	var cancel := MenuLayout.entry(column,_t("COMMON_CANCEL"),back)
-	cancel.name = "CancelLoad"
-	cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	preview.show_world(descriptor)
+	loading_screen = LoadingScreen.open(app.menu_items,descriptor.display_name,preview,app.load_job,_planet_scale(),back)
 	MenuLayout.hints(app.menu_items,_t("HINT_LOADING"))
-	cancel.grab_focus()
+	loading_screen.cancel.grab_focus()
 	app.request_pixel_ui_layout()
-
-func _process(_delta: float) -> void:
-	if view!="loading" or _progress_bar==null or app.load_job==null: return
-	var job: LoadJob = app.load_job
-	_progress_bar.set_value(job.progress())
-	_progress_label.text = load_text(job)
-
-## What the load is doing right now, from the job's phase and counters.
-func load_text(job: LoadJob) -> String:
-	match job.phase():
-		LoadJob.TERRAIN:
-			var read := job.counters(LoadJob.TERRAIN)
-			return _t("LOAD_TERRAIN") % [read.x,read.y]
-		LoadJob.SPAWN: return _t("LOAD_SPAWN")
-		LoadJob.SURROUNDINGS: return _t("LOAD_SURROUNDINGS")
-		LoadJob.WARMUP: return _t("LOAD_WARMUP")
-	return _t("LOAD_ALMOST")
 
 func show_failed(descriptor: WorldDescriptor, reason: String) -> void:
 	_begin_view("failed")

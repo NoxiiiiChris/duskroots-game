@@ -209,6 +209,9 @@ commands = [
     ('load-tests', ['--headless', '--script', 'res://tests/test_load_job.gd']),
     # A4.95: the code-drawn menu parts (medallion orbit, load bar).
     ('menu-parts-tests', ['--headless', '--script', 'res://tests/test_menu_parts.gd']),
+    # A4.95: the floating screens on the app (title, world list with orbit
+    # and statistics, delete confirmation).
+    ('menu-screen-tests', ['--headless', '--script', 'res://tests/test_menu_screens.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

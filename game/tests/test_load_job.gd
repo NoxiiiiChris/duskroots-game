@@ -132,6 +132,11 @@ func real_load() -> void:
 	var world: GeneratedWorld = app.world_root
 	check(world.started_usec>=job.confirmed_usec,"the start deadline counts from the confirmation")
 	check(world.behind_loading_screen,"the world loads behind the loading screen")
+	# The loading screen reads the job alone.
+	var screen: LoadingScreen = app.world_menu.loading_screen
+	check(screen!=null and screen.job==job and app.world_menu.preview.get_parent()==screen.orbit,"the loading screen shows the world's planet in the orbit")
+	check(is_equal_approx(screen.orbit.speed,LoadingScreen.ORBIT_SPEED) and screen.bar.mark_columns().size()==LoadJob.PHASES.size()-1,"the crystal circles and the bar marks the phase borders")
+	var bar_follows := true
 	var last := 0.0
 	var monotonic := true
 	var early_play := false
@@ -151,6 +156,7 @@ func real_load() -> void:
 		if job.progress()<last: monotonic = false
 		last = job.progress()
 		if app.started and not job.done(): early_play = true
+		if is_instance_valid(screen) and not is_equal_approx(screen.bar.value,job.progress()): bar_follows = false
 		if job.done() and not (app.warmup.finished() and app.shared_preload.finished()): early_play = true
 		# A phase is finished only when the world's own state says so.
 		if job.phase_done(LoadJob.TERRAIN) and world.status=="LOADING": phase_rules = false
@@ -158,6 +164,8 @@ func real_load() -> void:
 		if app.world_ready: break
 	check(job.done() and app.world_ready,"the load finishes (state %d, phase '%s', world %s)" % [job.state,job.phase(),world.status])
 	check(monotonic and is_equal_approx(job.progress(),1.0),"the progress rises monotonically to one")
+	check(bar_follows,"the load bar shows the job's progress")
+	check(app.world_menu.loading_screen==null and app.menu_items.find_child("LoadingScreen",true,false)==null,"the loading screen is gone after the reveal")
 	check(phase_rules,"terrain and spawn end at the world's real state")
 	check(seen.pending==0,"the surroundings end with nothing pending in the visible ring (%d)" % seen.pending)
 	check(not early_play and app.started and app.app_state=="playing","play starts only after all four phases")
@@ -173,6 +181,14 @@ func real_load() -> void:
 	check(instanced.size()==RenderWarmup.INSTANCED.size(),"the instanced cover shader is drawn through a MultiMesh")
 	check(app.shared_preload.finished() and app.shared_preload.counters().y>2000 and app.shared_preload.failed.is_empty(),"the prop textures were preloaded on threads (%d, %d failed)" % [app.shared_preload.counters().y,app.shared_preload.failed.size()])
 	check(job.counters(LoadJob.WARMUP).y==app.warmup.counters().y+app.shared_preload.counters().y+LocalLoadJob.REVEAL_FRAMES,"the warm-up phase counts both sources and the reveal frames")
+	# Pause: the mockup's order, the ornament, no book.
+	app.show_menu()
+	var entries := app.menu_items.find_child("Entries",true,false) as VBoxContainer
+	var order: Array = []
+	if entries!=null: order = entries.get_children().map(func(node: Node) -> String: return str(node.name))
+	check(order==["ContinueButton","SaveButton","ReloadButton","RespawnButton","SettingsButton","ExitToTitle","QuitButton"],"the pause menu lists its entries in order (%s)" % str(order))
+	check(app.menu_items.find_children("*","MenuOrnament",true,false).size()==1 and app.menu_items.find_child("PauseTitle",true,false)!=null,"the pause menu carries title and ornament")
+	app.resume()
 	# Readiness of an older request is ignored.
 	app.app_state = "loading"
 	app.started = false
