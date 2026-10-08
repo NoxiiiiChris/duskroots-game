@@ -47,6 +47,12 @@ const SCRATCH_CHANCE := 0.3
 const PAUSE_CHANCE := 0.3
 const PAUSE_BREATHS := 2
 const IDLE_VARIANTS: Array[String] = ["idle_sense","idle_groom","idle_vent","idle_fidget"]
+## The sound of each idle variant and of a turn in quick steps (one per turn,
+## however many octants it takes).
+const IDLE_SOUNDS := {"idle_sense":&"sfx_cr_glut_sense","idle_groom":&"sfx_cr_glut_groom","idle_vent":&"sfx_cr_glut_vent",
+	"idle_fidget":&"sfx_cr_glut_fidget"}
+const QUICK_TURN_SOUND := &"sfx_cr_glut_turn"
+const QUICK_TURN_CLIPS: Array[String] = ["turn_fast_left","turn_fast_right"]
 const SIGHT_RADIUS := 8.0
 const NOISE_RADIUS := 12.0
 ## Gives up and walks home beyond this distance from its territory.
@@ -87,6 +93,7 @@ var leg_done := false
 var pause_clip := ""
 var pause_until := 0.0
 var waiting := false
+var _walk_clip := ""
 
 func _init() -> void:
 	data_root = DATA_ROOT
@@ -135,6 +142,9 @@ func _physics_process(delta: float) -> void:
 	cooldown = maxf(0.0,cooldown-delta)
 	spit_cooldown = maxf(0.0,spit_cooldown-delta)
 	super._physics_process(delta)
+	if walker!=null and walker.clip!=_walk_clip:
+		_walk_clip = walker.clip
+		if _walk_clip in QUICK_TURN_CLIPS: _sound(QUICK_TURN_SOUND)
 
 func _sees_player() -> bool:
 	return player_distance()<=SIGHT_RADIUS and not player_guarded()
@@ -204,6 +214,7 @@ func _tick_pause(delta: float) -> void:
 		if state_time>=pause_until:
 			pause_clip = IDLE_VARIANTS[int(roll()*float(IDLE_VARIANTS.size()))%IDLE_VARIANTS.size()]
 			play_once(pause_clip)
+			_sound(IDLE_SOUNDS.get(pause_clip,&""))
 	elif clip_done(pause_clip):
 		set_state("patrol")
 
