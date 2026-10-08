@@ -1,4 +1,4 @@
-# Duskroots state — 2026-10-07
+# Duskroots state — 2026-10-08
 
 At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
 detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
@@ -25,9 +25,9 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: mountains, depth forms, streams and rivers, river flow, round
-  brook steps, liquid wake and real-edge lines are in `main` (2026-10-07);
-  next visibility, cliff drops, caves, the mode wheel.
+- A4.8: forms, streams, river flow and wake in `main`; depth view and the
+  full see-through silhouette on `claude/brave-leakey-a6da30` (2026-10-08);
+  next cliff drops, caves, the mode wheel.
 - Locomotion rework: open are Glutkäfer, Eisschnepfe and Slime, one session
   each; Fadenfuchs and Kiesel-Molch await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
