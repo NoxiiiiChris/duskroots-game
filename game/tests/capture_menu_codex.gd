@@ -13,6 +13,8 @@ const SETTLE_FRAMES := 20
 ## A loading shot every this many frames while the load runs.
 const LOAD_SHOT_FRAMES := 12
 const MAX_LOAD_SHOTS := 8
+## Shots while the title's codex opens (one per two beats).
+const OPEN_SHOTS := 7
 const WAIT_MSEC := 180000
 const NOW := 1800000000
 
@@ -44,6 +46,18 @@ func run() -> void:
 	await process_frame
 	for old: WorldDescriptor in app.catalogue.list(): app.catalogue.delete(old.world_id)
 	await shot("title")
+	# Play: the codex opens (a shot per beat), then the calm fade.
+	var book := app.menu_items.find_child("TitleBook",true,false) as CodexBook
+	if book!=null:
+		(app.menu_items.find_child("PlayButton",true,false) as MenuEntry).pressed.emit()
+		var beat := 0
+		while app.world_menu.view!="list" and beat<OPEN_SHOTS:
+			await create_timer(CodexBook.BEAT_SECONDS*2.0).timeout
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/%s_title_open_%d.png" % [directory,prefix,beat])
+			beat += 1
+		for frame in range(SETTLE_FRAMES*3): await process_frame
+		app.world_menu.back()
 	app.show_credits()
 	await shot("credits")
 	app.show_menu()

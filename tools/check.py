@@ -226,6 +226,9 @@ commands = [
     # A4.95: input icons (every default binding has an icon in both styles
     # and all variants, pad families, the text cap, hint lines per device).
     ('input-icon-tests', ['--headless', '--script', 'res://tests/test_input_icons.gd']),
+    # A4.95: the codex book (clips on their frame times, pages handed over by
+    # a turn, rest rectangles from the uv map, input only on the still book).
+    ('codex-book-tests', ['--headless', '--script', 'res://tests/test_codex_book.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

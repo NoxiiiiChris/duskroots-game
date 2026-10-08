@@ -1,6 +1,7 @@
 extends SceneTree
 ## Floating menu screens with the codex look (A4.95), headless on the app:
-##   * title: logo, ornament, the four entries, credits and back;
+##   * title: the closed codex beside the logo, ornament, the four entries,
+##     credits and back; Play opens the codex and fades to the worlds;
 ##   * world list: the planet in its medallion orbit, created / last played /
 ##     play time of the selected world, a row per world with its own line, a
 ##     dash where a world has no statistics, the veins pulse on a world change;
@@ -9,6 +10,8 @@ extends SceneTree
 ## test_load_job.gd.
 
 const QUIET_FRAMES := 30
+## Frames the open clip and the fade may take.
+const FADE_WAIT_FRAMES := 600
 const NOW := 1800000000
 
 var checks := 0
@@ -43,14 +46,29 @@ func run() -> void:
 	check(_ornaments()==1 and find("TitleLogo")==null,"the credits replace the title")
 	app.show_menu()
 	check(find("TitleLogo")!=null,"back from the credits")
-	# World list.
+	# The closed codex floats beside the title; Play opens it, then the fade.
+	var book := find("TitleBook") as CodexBook
+	check(book!=null and book.ready_to_show and book.current_clip()==CodexBook.CLOSED,"the closed codex floats on the title")
+	check(TitleScreen.book_scale(Vector2(960,540),Vector2i(432,360))==1 and TitleScreen.book_scale(Vector2(1280,800),Vector2i(432,360))==1
+		and TitleScreen.book_scale(Vector2(1440,900),Vector2i(432,360))==TitleScreen.BOOK_SCALE_LARGE,"the codex takes the large scale only where it fits")
 	var first: WorldDescriptor = app.catalogue.create("Erdenruh","4821937").descriptor
 	var second: WorldDescriptor = app.catalogue.create("Nebelhain","77120458").descriptor
 	var stats := WorldStats.new()
 	stats.add_play(14.0*3600.0+32.0*60.0)
 	check(stats.store(app.catalogue.stats_path(first),NOW)==OK,"the first world gets statistics")
-	app.show_worlds()
-	await process_frame
+	(find("PlayButton") as MenuEntry).pressed.emit()
+	check(book.current_clip()==CodexBook.OPEN and (find("PlayButton") as MenuEntry).disabled and app.world_menu.view=="","Play opens the codex first; the entries rest")
+	(find("PlayButton") as MenuEntry).pressed.emit()
+	check(book.current_clip()==CodexBook.OPEN and book.current_frame()==0,"a second press changes nothing")
+	for frame in range(FADE_WAIT_FRAMES):
+		await process_frame
+		if app.world_menu.view=="list": break
+	check(app.world_menu.view=="list" and find("TitleBook")==null,"the calm fade leads to the world list")
+	for frame in range(FADE_WAIT_FRAMES):
+		await process_frame
+		if app.menu.find_child("FadeVeil",true,false)==null: break
+	check(app.menu.find_child("FadeVeil",true,false)==null,"the fade's veil is gone again")
+	# World list.
 	var menu: WorldMenu = app.world_menu
 	check(menu.view=="list" and menu.worlds.size()==2,"the list shows both worlds")
 	check(menu.orbit!=null and find("PlanetOrbit")==menu.orbit and menu.preview.get_parent()==menu.orbit,"the planet sits in the medallion orbit")

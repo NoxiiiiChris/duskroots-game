@@ -96,6 +96,26 @@ static func setting_row(parent: Node, caption: String) -> HBoxContainer:
 	line.add_child(label)
 	return line
 
+## The calm fade between two screens (A4.95, no rift glow): `host` darkens,
+## `then` builds the next screen at the darkest point, the dark lifts again.
+## The veil is a child of `host`, so clearing the screen below leaves it.
+const FADE_COLOUR := Color("05060f")
+const FADE_ALPHA := 0.85
+const FADE_HALF_SECONDS := 0.25
+
+static func fade_through(host: Control, then: Callable) -> void:
+	var veil := ColorRect.new()
+	veil.name = "FadeVeil"
+	veil.color = Color(FADE_COLOUR,0.0)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.add_child(veil)
+	var tween := veil.create_tween()
+	tween.tween_property(veil,"color:a",FADE_ALPHA,FADE_HALF_SECONDS).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(then)
+	tween.tween_property(veil,"color:a",0.0,FADE_HALF_SECONDS).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(veil.queue_free)
+
 ## Floating planet: a slow vertical drift, as if it hangs in space.
 static func float_gently(node: Control, amplitude: float = 5.0, seconds: float = 3.2) -> void:
 	var tween := node.create_tween().set_loops()
