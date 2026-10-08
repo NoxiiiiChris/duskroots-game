@@ -195,6 +195,7 @@ Parts:
 - World info: created, last played and play time; last played and play time live in a separate stats.json in the world folder (WorldDescriptor.from_data is strict: the descriptor stays unchanged, no migration, a missing file shows a dash).
 - Multiplayer-ready: menus are presentation over services (WorldCatalogue now, the A5/A9 server directory later), the loading screen only knows LoadJob (A5 adds join), the element page is a reusable page validated on the authority side, terrain prewarm only for host and local worlds, no hidden global state.
 - Shared parts for later phases: CodexBook (frames, glow, clips, pages through the frames' UV maps) is reused by the Dämmerkodex in A7; the Rissgeflecht core widget is shared with A6; the 5x7 codex pixel font is exported as a bitmap font.
+- Keyboard, mouse and controller icons (user 2026-10-08): the purchased pack 'Controllers and Keyboard' by Vryell (itch.io; commercial use confirmed by the user, kept, credits for Vryell and the palette Rosy 42 by PineTreePizza with three edg32 blues), originals archived with provenance outside game/; a deterministic recolour tool over the pack's one shared palette (an unknown colour fails): 'rune stone' (blue-grey cap, teal glyph) for floating menus, hint lines and later the HUD, 'ink on parchment' for the codex pages (controller buttons lightened); platform colours of the controller buttons kept, muted into Duskroot tones. InputIcons resolves any binding to an icon (normal, focus, pressed, locked), Xbox/PlayStation/Switch by the connected pad (default Xbox), a styled text cap where an icon is missing; used in the binding slots and every hint line.
 
 Exit criteria:
 
@@ -203,6 +204,7 @@ Exit criteria:
 - stats.json written on save, the descriptor byte-identical, a missing file shows a dash; saves never overwritten or migrated.
 - Every keyboard and mouse action rebindable with conflicts and reserved inputs handled; settings saved and loaded.
 - The codex menu frames pass the art gates (PASS, user review on a frame sheet, hashes, dated backup outside game/, no duplicate imports or UIDs).
+- Every default binding (keyboard, mouse, controller) has an icon in both styles; the recolour is deterministic with no unknown colours; the icons' provenance hashes are checked in tools/check.py; the user approves an icon sheet before integration.
 
 Open questions (ask the user):
 
