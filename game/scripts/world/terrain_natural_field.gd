@@ -12,12 +12,16 @@ extends RefCounted
 const CACHE_LIMIT := 262144
 ## 0.25 m samples along a column's side.
 const COLUMN_SAMPLES := 2
+## bed_cell where the ground lies on no stream bed.
+const NO_BED := Vector2i(-2147483648,-2147483648)
 
 var generator: TerracedWorldGenerator
 var _mesher: TerrainContourMesher
 var _cache := {}
 ## Column -> its lowest natural ground (low).
 var _lows := {}
+## 0.25 m sample -> the cell whose bed owns it (bed_cell).
+var _beds := {}
 ## 0.25 m sample -> natural level, and Vector3i(sample, level) -> distance
 ## (m) to the real edge below that level.
 var _levels := {}
@@ -36,6 +40,7 @@ static func create(source: TerracedWorldGenerator) -> TerrainNaturalField:
 func _reset() -> void:
 	_cache.clear()
 	_lows.clear()
+	_beds.clear()
 	_levels.clear()
 	_edges.clear()
 	_last_index = Vector2i.MAX
@@ -67,6 +72,27 @@ func low(at: Vector2i) -> int:
 			var owner := _mesher.fields.bed_owner(sample)
 			if owner!=TerrainContourField.NO_OWNER and int((sample.levels as PackedFloat32Array)[owner])==int(sample.level): result = int(sample.level)
 	_lows[at] = result
+	return result
+
+## The 2 m generator cell whose stream bed the natural ground under `point`
+## lies on, read at the nearest 0.25 m sample (the points the mesher draws
+## its ground from): where a higher bed bows downstream into the next cell
+## with its round step (TerrainContourField.bed_owner), the higher cell's;
+## NO_BED on a bank (ground above the owning bed) and away from any bed.
+## Where a body stands in a brook (WorldGait) follows from it.
+func bed_cell(point: Vector2) -> Vector2i:
+	var index := Vector2i((point*float(TerrainContourMesher.FINE)/TerrainContourMesher.CELL).round())
+	var cached: Variant = _beds.get(index)
+	if cached!=null: return cached
+	var result := NO_BED
+	var sample := _natural(index)
+	var owner := _mesher.fields.bed_owner(sample)
+	if owner!=TerrainContourField.NO_OWNER and int((sample.levels as PackedFloat32Array)[owner])==int(sample.level):
+		var span := TerrainContourField.REACH*2+1
+		var at: Vector2 = sample.point
+		var home := Vector2i(floori(at.x/TerrainContourMesher.CELL),floori(at.y/TerrainContourMesher.CELL))
+		result = home+Vector2i(owner%span-TerrainContourField.REACH,owner/span-TerrainContourField.REACH)
+	_beds[index] = result
 	return result
 
 ## Surface biome of the 2 m generator cell a column lies in (A3 yields).
@@ -105,7 +131,7 @@ func _edge(index: Vector2i, level: int) -> float:
 ## what is needed).
 func _natural(index: Vector2i) -> Dictionary:
 	if index==_last_index: return _last_sample
-	if _levels.size()+_edges.size()>=CACHE_LIMIT: _reset()
+	if _levels.size()+_edges.size()+_beds.size()>=CACHE_LIMIT: _reset()
 	_last_index = index
 	_last_sample = _mesher.fields.natural_at(Vector2(index)*(TerrainContourMesher.CELL/float(TerrainContourMesher.FINE)))
 	return _last_sample

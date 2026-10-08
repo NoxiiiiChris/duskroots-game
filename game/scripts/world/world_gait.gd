@@ -45,7 +45,8 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if kind=="water_shallow":
 		return "stream" if cell.has("stream") and str(cell.get("biome",""))!="water" else "wade"
 	if TerrainAsh.live_lava(world,cell) or TerrainPools.open_water(world.pool_at(position.x,position.z)): return "pond"
-	if _brook(world,cell) and _in_stream(position,int(cell.level)): return "brook"
+	var bed := _bed(world,position,cell)
+	if not bed.is_empty() and _in_stream(position,int(bed.level)): return "brook"
 	return "trudge" if str(cell.get("biome","")) in TRUDGE_BIOMES and _on_terrain(world,position) else ""
 
 ## Whether a resident cell is a generated stream's that still carries open
@@ -54,6 +55,17 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 static func _brook(world: GeneratedWorld, cell: Dictionary) -> bool:
 	if not cell.has("stream") or cell.has("lava") or str(cell.get("kind",""))=="ice" or TerrainContourStream.frozen(cell): return false
 	return world.water==null or not world.water.dry.has(Vector2i(int(cell.x),int(cell.y)))
+
+## The generated stream cell carrying open water whose bed the ground under
+## `position` lies on ({} without one): where a higher bed bows into the next
+## cell with its round step, the higher cell (TerrainNaturalField.bed_cell),
+## else the cell the position lies in (`cell`).
+static func _bed(world: GeneratedWorld, position: Vector3, cell: Dictionary) -> Dictionary:
+	var owner := world.authority.natural.bed_cell(Vector2(position.x,position.z)) if world.authority!=null and world.authority.natural!=null else TerrainNaturalField.NO_BED
+	if owner!=TerrainNaturalField.NO_BED and owner!=Vector2i(int(cell.get("x",0)),int(cell.get("y",0))):
+		var other := world.cell_at((float(owner.x)+0.5)*TerrainPresenter.CELL_METRES,(float(owner.y)+0.5)*TerrainPresenter.CELL_METRES)
+		if not other.is_empty(): cell = other
+	return cell if _brook(world,cell) else {}
 
 ## Whether a body at `position` stands in the water of a stream bed at
 ## `level` (its banks inside the cell, and a plate over it, lie higher).
@@ -85,8 +97,8 @@ static func water_level(world: GeneratedWorld, position: Vector3) -> float:
 		if value.z&TerrainWater.FLAG_POOL: water = value.x
 		elif water==TerrainEdits.NO_WATER and value.z&TerrainWater.FLAG_LAVA==0: return TerrainContourStream.surface(value.x)
 	elif water==TerrainEdits.NO_WATER:
-		var cell := world.cell_at(position.x,position.z)
-		if _brook(world,cell): return TerrainContourStream.surface(int(cell.level))
+		var bed := _bed(world,position,world.cell_at(position.x,position.z))
+		if not bed.is_empty(): return TerrainContourStream.surface(int(bed.level))
 	return NAN if water==TerrainEdits.NO_WATER else float(water)*TerrainEdits.STEP_METRES
 
 ## Surface height of the lava over `position` (NAN without lava): a lava

@@ -29,7 +29,9 @@ extends SceneTree
 ##   * the fill animation's record: a pit's fresh pool rises as one surface
 ##     (WaterFill.plan), a load fills nothing;
 ##   * water never climbs, and a course stays within its reach;
-##   * edits saved and loaded give the same water (it is recomputed).
+##   * edits saved and loaded give the same water (it is recomputed);
+##   * round brook steps: where a higher bed bows into the next cell, the
+##     ground there lies on the higher bed (a body on it is in the brook).
 
 const SEED := "1"
 ## The pits lie PIT_CELLS apart from the stream's cell FIRST_PIT on (the
@@ -84,6 +86,7 @@ func run() -> void:
 		_fence(trace)
 		_save_load(trace)
 		_ways(trace)
+		_brook_steps(trace)
 	_gate()
 	_join()
 	_lava()
@@ -477,3 +480,25 @@ func _never_climbs(water: TerrainWater, name: String) -> void:
 		if not fed: climbing += 1
 	check(climbing==0,"%s: water never climbs (%d columns fed from below)" % [name,climbing])
 	check(farthest<=TerrainWaterCourse.COURSE_COLUMNS+TerrainWaterCourse.FLAT_CAP,"%s: courses stay within their reach (%d columns)" % [name,farthest])
+
+## Round brook steps (2026-10-07): where a higher bed bows downstream into
+## the next cell, TerrainNaturalField.bed_cell names the higher cell for the
+## ground there, so WorldGait reads that bed's surface and a body standing
+## on the tongue counts as in the brook; a lower bed never owns ground in a
+## higher stream cell.
+func _brook_steps(trace: Array) -> void:
+	var step := TerrainContourMesher.CELL/float(TerrainContourMesher.FINE)
+	var tongues := 0
+	var wrong := 0
+	for k in range(TRACE_CELLS):
+		var home: Vector2i = trace[k]
+		var own := int(field.cell(home.x,home.y).level)
+		for j in range(TerrainContourMesher.FINE):
+			for i in range(TerrainContourMesher.FINE):
+				var point := Vector2(home*TerrainContourMesher.FINE+Vector2i(i,j))*step
+				var owner := natural.bed_cell(point)
+				if owner==TerrainNaturalField.NO_BED or owner==home: continue
+				var level := int(field.cell(owner.x,owner.y).level)
+				if level>own: tongues += 1
+				elif level<own: wrong += 1
+	check(tongues>0 and wrong==0,"Round brook steps: a higher bed's tongue in the next cell is read as that bed (%d samples), never a lower one (%d)" % [tongues,wrong])
