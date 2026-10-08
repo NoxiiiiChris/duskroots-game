@@ -190,9 +190,11 @@ func _test_shown_number() -> void:
 	check(sprite.no_depth_test,"The terrain never hides a number")
 	check(sprite.render_priority==Material.RENDER_PRIORITY_MAX,"The number draws over the world sprites")
 	check(not sprite.shaded and sprite.top_level,"The number is unlit and placed in world space")
-	check(is_equal_approx(sprite.pixel_size,NumbersScript.PIXEL_SIZE),"The digits have the texel size of the stars")
+	check(is_equal_approx(sprite.pixel_size,NumbersScript.TEXEL_METRES),"Without a screen the digits have their plain texel size")
+	check(is_equal_approx(NumbersScript.texel_metres(50.0)*50.0,roundf(NumbersScript.TEXEL_METRES*50.0)) and is_equal_approx(NumbersScript.texel_metres(37.3)*37.3,roundf(NumbersScript.TEXEL_METRES*37.3)),"On a screen a texel is a whole number of pixels")
+	check(is_equal_approx(NumbersScript.texel_metres(4.0)*4.0,1.0) and NumbersScript.texel_metres(0.0)==NumbersScript.TEXEL_METRES,"A texel is at least one pixel; no screen keeps the plain size")
 	check(sprite.texture==NumbersScript.texture_of("-7",NumbersScript.NEUTRAL_FILL),"The number shows -7 in neutral colours")
-	var step := float(NumbersScript.RISE_TEXELS)*NumbersScript.PIXEL_SIZE
+	var step := float(NumbersScript.RISE_TEXELS)*NumbersScript.TEXEL_METRES
 	var base := 3.0+TOP
 	numbers._process(NumbersScript.STEP_SECONDS*0.5)
 	check(is_equal_approx(sprite.position.y,base),"Within the first step the number has not moved")

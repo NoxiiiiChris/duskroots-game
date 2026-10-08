@@ -25,10 +25,12 @@ extends Node3D
 const GROUP := &"damage_numbers"
 ## Fixed sprite pool; when every sprite is busy the oldest number is reused.
 const POOL_SIZE := 24
-## Metres per texel of a digit: a number stands about a quarter as high as
-## the player's figure, so it reads at the game's zoom (a figure's own texel
-## would leave a digit a few screen pixels high).
-const PIXEL_SIZE := 1.0/16.0
+## Metres per texel of a digit at the game's zoom: a number stands about a
+## sixth as high as the player's figure (a figure's own texel would leave a
+## digit a few screen pixels high). On screen a texel is always a whole
+## number of pixels (texel_metres), so the digits are never stretched
+## unevenly (user 2026-10-08).
+const TEXEL_METRES := 0.045
 ## A number starts this far (m) above its target's head.
 const HEAD_GAP := 0.25
 ## A number lives this long (s) and rises RISE_TEXELS every STEP_SECONDS.
@@ -150,9 +152,17 @@ static func fill_colour(element: String, on_player: bool = false) -> Color:
 	var tint: Color = Entity.ELEMENT_TINTS.get(element,NEUTRAL_FILL)
 	return tint
 
-## Metres a number has risen `age` seconds after it appeared (whole steps).
-static func rise_metres(age: float) -> float:
-	return float(int(age/STEP_SECONDS)*RISE_TEXELS)*PIXEL_SIZE
+## Metres per texel on a screen that shows a metre as `pixels_per_metre`
+## pixels: the nearest whole number of pixels to TEXEL_METRES, at least one
+## (TEXEL_METRES itself without a screen: tests, tools).
+static func texel_metres(pixels_per_metre: float) -> float:
+	if not is_finite(pixels_per_metre) or pixels_per_metre<=0.0: return TEXEL_METRES
+	return maxf(1.0,roundf(TEXEL_METRES*pixels_per_metre))/pixels_per_metre
+
+## Metres a number of `texel` metres per texel has risen `age` seconds after
+## it appeared (whole steps).
+static func rise_metres(age: float, texel: float = TEXEL_METRES) -> float:
+	return float(int(age/STEP_SECONDS)*RISE_TEXELS)*texel
 
 ## The text in the bitmap font on a transparent ground: fill texels, and the
 ## dark outline texels beside, above and below them. Characters without a
@@ -195,6 +205,7 @@ static func _touches_fill(image: Image, x: int, y: int) -> bool:
 	return false
 
 func _process(delta: float) -> void:
+	var texel := _texel()
 	for slot: Slot in _slots:
 		if not slot.busy: continue
 		slot.age += delta
@@ -202,7 +213,7 @@ func _process(delta: float) -> void:
 			slot.busy = false
 			slot.sprite.visible = false
 		else:
-			_place(slot)
+			_place(slot,texel)
 	_flush(_steady,delta,false)
 	_flush(_heals,delta,true)
 
@@ -245,10 +256,21 @@ func _show(at: Vector3, text: String, fill: Color) -> void:
 	slot.origin = at
 	slot.sprite.texture = texture_of(text,fill)
 	slot.sprite.visible = true
-	_place(slot)
+	_place(slot,_texel())
 
-func _place(slot: Slot) -> void:
-	slot.sprite.position = slot.origin+Vector3.UP*rise_metres(slot.age)
+## The digit texel on this screen: whole pixels under the game's
+## orthographic camera, the plain size without one.
+func _texel() -> float:
+	var viewport: Viewport = get_viewport() if is_inside_tree() else null
+	var camera: Camera3D = viewport.get_camera_3d() if viewport!=null else null
+	if camera==null or camera.projection!=Camera3D.PROJECTION_ORTHOGONAL or camera.size<=0.0: return TEXEL_METRES
+	# The pixels the world is drawn in (the camera's size spans one side).
+	var drawn: Vector2 = viewport.get_texture().get_size()
+	return texel_metres((drawn.x if camera.keep_aspect==Camera3D.KEEP_WIDTH else drawn.y)/camera.size)
+
+func _place(slot: Slot, texel: float) -> void:
+	slot.sprite.pixel_size = texel
+	slot.sprite.position = slot.origin+Vector3.UP*rise_metres(slot.age,texel)
 
 ## A free sprite, a new one while the pool is not full, else the oldest number's.
 func _take_slot() -> Slot:
@@ -261,7 +283,7 @@ func _take_slot() -> Slot:
 	var sprite := Sprite3D.new()
 	sprite.name = "Number%d" % _slots.size()
 	sprite.top_level = true
-	sprite.pixel_size = PIXEL_SIZE
+	sprite.pixel_size = TEXEL_METRES
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.shaded = false
