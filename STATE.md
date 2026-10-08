@@ -25,9 +25,9 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: forms, streams, river flow and wake in `main`; depth view and the
-  full see-through silhouette on `claude/brave-leakey-a6da30` (2026-10-08);
-  next cliff drops, caves, the mode wheel.
+- A4.8: forms, streams, river flow, wake, the depth view and the full
+  see-through silhouette are in `main` (2026-10-08); next cliff drops,
+  caves, the mode wheel.
 - Locomotion rework: open are Glutkäfer, Eisschnepfe and Slime, one session
   each; Fadenfuchs and Kiesel-Molch await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
