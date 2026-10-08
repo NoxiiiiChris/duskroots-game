@@ -5,7 +5,6 @@
  "direction_root": "GLUTKAEFER_ROOT",
  "rig": "GLUTKAEFER_RIG",
  "prefix": "GLUTKAEFER",
- "game_pivot_by_direction": "static",
  "decisions": {
   "note": "User decisions 2026-09-29 (brief + build-session question rounds), full list in Documentation/domains/entities/fragment-mobs-brief.md",
   "technique": "Blender pixel pipeline like Slime, Moosling and Fadenfuchs: the Meshy GLB is the source model, rigged and animated here, rendered in 8 directions (OctantFacing); no 3D mob in Godot",
@@ -14,11 +13,14 @@
   "drops": "basalt (new buildable material) + Glimmender Splitter (flame ingredient)",
   "identity": "Glutkaefer (glutkaefer), flame fragment of Pyrathos, hostile, territorial; spawns only in the new ash fields",
   "size": "medium: 0.5 m high / 0.9 m long (fitted together, see source_model real_scale)",
-  "clips": "idle 6, walk 8 (tripod gait), scratch 6, hiss 4, glutsporn 7, magma_spit 10 (1 s telegraph + spit), hurt 3, death 8",
+  "clips": "idle 6 (reworked 2026-10-06), idle_sense 8, idle_groom 8, idle_vent 7, idle_fidget 6, scratch 6, hiss 4, glutsporn 7, magma_spit 10 (1 s telegraph + spit), hurt 3, death 8; the gaits are planned (gaits.py)",
   "model_gate_2026_09_29": "GLB unchanged (user); size as fitted in source_model",
   "look_2026_09_29": "look C pixeliger + Kontrast chosen from A (standard) / B (chunky: lone pixels removed, 1-px top rim light) / C (B + contrast 1.25, saturation 1.3, gain 1.05)",
   "glow_2026_09_29": "user 2026-09-29: magma cracks and eyes glow; the pincers keep their texture colours",
-  "rig_gate_2026_09_29": "rig approved by the user from the clay stress sheet"
+  "rig_gate_2026_09_29": "rig approved by the user from the clay stress sheet",
+  "locomotion_2026_10_06": "user 2026-10-06/08: patrol 0.3 m/s and chase 0.43 m/s stay; the walk has 6 poses (picked over 8) and the chase its own scuttle of 4 poses (picked over 6; all built for the review); calm it turns in steps (4 poses an octant), in a fight in quick steps (2 poses an octant, no hop); the bite stands (reach 0.44 m); one pivot (80,116); skitter sound every 0.5 m; an individual's pace follows its size; no Godot window in the package",
+  "stance_2026_10_06": "user 2026-10-06, variant A of the stance test: every clip stands 3 cm lower with the feet drawn in (front 6 cm back, hind 5 cm forward, middle 2 cm in), because the GLB's legs stand almost stretched at rest; all keyed clips were re-rendered on it",
+  "rig_2026_10_06": "user 2026-10-06: the rig is extended (abdomen split, mandible tips, foot segments keyed); the fore claws stay one bone; the idle is reworked and gets four variants (sense, groom, vent, fidget)"
  },
  "source_model": {
   "file": "art/blender/creatures/glutkaefer/source/glutkaefer_source.glb",
@@ -212,7 +214,7 @@
     "fall",
     "settle"
    ],
-   "frame_count_rationale": "restless breathing loop, 6 x 200 ms = 1.2 s; mandible twitch and a wing-case tick as accents",
+   "frame_count_rationale": "restless breathing loop, 6 x 200 ms = 1.2 s; reworked 2026-10-06 with the extended rig: the abdomen pumps, the mandible tips feel, the head tilts, the fore claws flex in turn",
    "game": {
     "height_px": [
      0,
@@ -232,43 +234,43 @@
     ]
    }
   },
-  "walk": {
-   "action": "GLUTKAEFER_WALK",
+  "idle_sense": {
+   "action": "GLUTKAEFER_IDLE_SENSE",
    "frame_start": 1,
-   "frame_end": 16,
+   "frame_end": 32,
    "sample_frames": [
     1,
-    3,
     5,
-    7,
     9,
-    11,
     13,
-    15
+    17,
+    21,
+    25,
+    29
    ],
    "fps": 10,
-   "loop": true,
+   "loop": false,
    "frame_durations_ms": [
     100,
-    100,
-    100,
-    100,
-    100,
-    100,
-    100,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
     100
    ],
    "frame_semantics": [
-    "A_contact",
-    "A_push",
-    "A_pass",
-    "A_end",
-    "B_contact",
-    "B_push",
-    "B_pass",
-    "B_end"
+    "gather",
+    "rear",
+    "look_left",
+    "feel",
+    "look_right",
+    "feel_right",
+    "lower",
+    "settle"
    ],
-   "frame_count_rationale": "tripod gait: two groups of three legs alternate, each stance 4 poses, 8 x 100 ms = 0.8 s",
+   "frame_count_rationale": "idle variant, one shot of 1.4 s: it scents, the head swings to both sides, the mandible tips feel",
    "game": {
     "height_px": [
      0,
@@ -281,18 +283,181 @@
      0
     ],
     "movement_weights": [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
-   },
-   "ground_cycle_m": 0.2844,
-   "ground_cycle_note": "game metres per loop: 0.480 master m x 0.5925 (stride doubled, user 2026-09-29)"
+   }
+  },
+  "idle_groom": {
+   "action": "GLUTKAEFER_IDLE_GROOM",
+   "frame_start": 1,
+   "frame_end": 32,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25,
+    29
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "lean_in",
+    "left_up",
+    "left_nibble",
+    "left_draw",
+    "right_up",
+    "right_nibble",
+    "right_draw",
+    "settle"
+   ],
+   "frame_count_rationale": "idle variant, one shot of 1.6 s: each fore claw is drawn through the mandibles",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "idle_vent": {
+   "action": "GLUTKAEFER_IDLE_VENT",
+   "frame_start": 1,
+   "frame_end": 28,
+   "sample_frames": [
+    1,
+    5,
+    9,
+    13,
+    17,
+    21,
+    25
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    200,
+    100,
+    100,
+    100,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "gather",
+    "open",
+    "flutter",
+    "ease",
+    "flutter.2",
+    "close",
+    "settle"
+   ],
+   "frame_count_rationale": "idle variant, one shot of 1.1 s: the wing cases open, flutter twice and close",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "idle_fidget": {
+   "action": "GLUTKAEFER_IDLE_FIDGET",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "lift_FL-MR",
+    "lift_HL-FR",
+    "lift_ML-HR",
+    "lift_FL",
+    "squat",
+    "settle"
+   ],
+   "frame_count_rationale": "idle variant, one shot of 0.6 s: it shifts on the spot, two feet at a time, each set down on its own spot",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   "scratch": {
    "action": "GLUTKAEFER_SCRATCH",
@@ -417,7 +582,7 @@
     "recoil",
     "settle"
    ],
-   "frame_count_rationale": "pincer bite + claw stab: 7 poses = 0.8 s, the snap frame hits",
+   "frame_count_rationale": "pincer bite + claw stab: 7 poses = 0.8 s, the snap frame hits; since 2026-10-06 it bites standing (user: no lunge glide, reach 0.44 m in the game)",
    "game": {
     "height_px": [
      0,
@@ -431,8 +596,8 @@
     "movement_weights": [
      0,
      0,
-     1,
-     1,
+     0,
+     0,
      0,
      0,
      0
@@ -619,6 +784,1370 @@
      0
     ]
    }
+  },
+  "stance": {
+   "action": "GLUTKAEFER_STANCE",
+   "frame_start": 1,
+   "frame_end": 2,
+   "sample_frames": [
+    1
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100
+   ],
+   "frame_semantics": [
+    "stance"
+   ],
+   "frame_count_rationale": "the rest pose every clip starts from and ends in",
+   "game": {
+    "height_px": [
+     0
+    ],
+    "movement_weights": [
+     0
+    ]
+   }
+  },
+  "walk": {
+   "action": "GLUTKAEFER_WALK",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "stand_FL-MR-HL.2",
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "stand_FR-ML-HR.2"
+   ],
+   "frame_count_rationale": "6 poses at the world's 100 ms beat: 0.3 m/s in the game, the tripods alternate",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_start": {
+   "action": "GLUTKAEFER_WALK_START",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FL-FR-ML-MR-HL-HR",
+    "stand_FR-ML-HR",
+    "stand_FR-ML-HR.2"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first tripod steps out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_stop_l": {
+   "action": "GLUTKAEFER_WALK_STOP_L",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "stand_FL-MR-HL.2"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_left_l": {
+   "action": "GLUTKAEFER_WALK_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "stand_FL-MR-HL.2",
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "stand_FR-ML-HR.2",
+    "strike_FL-MR-HL.2",
+    "stand_FL-MR-HL.3",
+    "stand_FL-MR-HL.4",
+    "strike_FR-ML-HR.2",
+    "stand_FR-ML-HR.3",
+    "stand_FR-ML-HR.4"
+   ],
+   "frame_count_rationale": "2.0 cycles that turn an octant: the body turns a little over each tripod that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_right_l": {
+   "action": "GLUTKAEFER_WALK_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 36,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31,
+    33,
+    35
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "stand_FL-MR-HL.2",
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "stand_FR-ML-HR.2",
+    "strike_FL-MR-HL.2",
+    "stand_FL-MR-HL.3",
+    "stand_FL-MR-HL.4",
+    "strike_FR-ML-HR.2",
+    "stand_FR-ML-HR.3",
+    "stand_FR-ML-HR.4",
+    "strike_FL-MR-HL.3",
+    "stand_FL-MR-HL.5",
+    "stand_FL-MR-HL.6",
+    "strike_FR-ML-HR.3",
+    "stand_FR-ML-HR.5",
+    "stand_FR-ML-HR.6"
+   ],
+   "frame_count_rationale": "3.0 cycles that turn an octant: the body turns a little over each tripod that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_stop_r": {
+   "action": "GLUTKAEFER_WALK_STOP_R",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "stand_FR-ML-HR.2"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_left_r": {
+   "action": "GLUTKAEFER_WALK_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 36,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31,
+    33,
+    35
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "stand_FR-ML-HR.2",
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "stand_FL-MR-HL.2",
+    "strike_FR-ML-HR.2",
+    "stand_FR-ML-HR.3",
+    "stand_FR-ML-HR.4",
+    "strike_FL-MR-HL.2",
+    "stand_FL-MR-HL.3",
+    "stand_FL-MR-HL.4",
+    "strike_FR-ML-HR.3",
+    "stand_FR-ML-HR.5",
+    "stand_FR-ML-HR.6",
+    "strike_FL-MR-HL.3",
+    "stand_FL-MR-HL.5",
+    "stand_FL-MR-HL.6"
+   ],
+   "frame_count_rationale": "3.0 cycles that turn an octant: the body turns a little over each tripod that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_right_r": {
+   "action": "GLUTKAEFER_WALK_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 36,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31,
+    33,
+    35
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "stand_FR-ML-HR.2",
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "stand_FL-MR-HL.2",
+    "strike_FR-ML-HR.2",
+    "stand_FR-ML-HR.3",
+    "stand_FR-ML-HR.4",
+    "strike_FL-MR-HL.2",
+    "stand_FL-MR-HL.3",
+    "stand_FL-MR-HL.4",
+    "strike_FR-ML-HR.3",
+    "stand_FR-ML-HR.5",
+    "stand_FR-ML-HR.6",
+    "strike_FL-MR-HL.3",
+    "stand_FL-MR-HL.5",
+    "stand_FL-MR-HL.6"
+   ],
+   "frame_count_rationale": "3.0 cycles that turn an octant: the body turns a little over each tripod that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle": {
+   "action": "GLUTKAEFER_SCUTTLE",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR"
+   ],
+   "frame_count_rationale": "4 poses at the world's 100 ms beat: 0.43 m/s in the game, the tripods alternate",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_start": {
+   "action": "GLUTKAEFER_SCUTTLE_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FL-FR-ML-MR-HL-HR",
+    "stand_FR-ML-HR"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first tripod steps out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_stop_l": {
+   "action": "GLUTKAEFER_SCUTTLE_STOP_L",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_left_l": {
+   "action": "GLUTKAEFER_SCUTTLE_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "strike_FL-MR-HL.2",
+    "stand_FL-MR-HL.2",
+    "strike_FR-ML-HR.2",
+    "stand_FR-ML-HR.2",
+    "strike_FL-MR-HL.3",
+    "stand_FL-MR-HL.3",
+    "strike_FR-ML-HR.3",
+    "stand_FR-ML-HR.3"
+   ],
+   "frame_count_rationale": "3.0 cycles that turn an octant: the body turns a little over each tripod that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_right_l": {
+   "action": "GLUTKAEFER_SCUTTLE_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "strike_FL-MR-HL.2",
+    "stand_FL-MR-HL.2",
+    "strike_FR-ML-HR.2",
+    "stand_FR-ML-HR.2",
+    "strike_FL-MR-HL.3",
+    "stand_FL-MR-HL.3",
+    "strike_FR-ML-HR.3",
+    "stand_FR-ML-HR.3"
+   ],
+   "frame_count_rationale": "3.0 cycles that turn an octant: the body turns a little over each tripod that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_stop_r": {
+   "action": "GLUTKAEFER_SCUTTLE_STOP_R",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_left_r": {
+   "action": "GLUTKAEFER_SCUTTLE_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "strike_FR-ML-HR.2",
+    "stand_FR-ML-HR.2",
+    "strike_FL-MR-HL.2",
+    "stand_FL-MR-HL.2",
+    "strike_FR-ML-HR.3",
+    "stand_FR-ML-HR.3",
+    "strike_FL-MR-HL.3",
+    "stand_FL-MR-HL.3"
+   ],
+   "frame_count_rationale": "3.0 cycles that turn an octant: the body turns a little over each tripod that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_right_r": {
+   "action": "GLUTKAEFER_SCUTTLE_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "strike_FR-ML-HR.2",
+    "stand_FR-ML-HR.2",
+    "strike_FL-MR-HL.2",
+    "stand_FL-MR-HL.2",
+    "strike_FR-ML-HR.3",
+    "stand_FR-ML-HR.3",
+    "strike_FL-MR-HL.3",
+    "stand_FL-MR-HL.3"
+   ],
+   "frame_count_rationale": "3.0 cycles that turn an octant: the body turns a little over each tripod that stands, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_scuttle_l": {
+   "action": "GLUTKAEFER_WALK_TO_SCUTTLE_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "stand_FL-MR-HL.2",
+    "stand_FR-ML-HR"
+   ],
+   "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "walk_to_scuttle_r": {
+   "action": "GLUTKAEFER_WALK_TO_SCUTTLE_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "stand_FR-ML-HR.2",
+    "stand_FL-MR-HL"
+   ],
+   "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_to_walk_l": {
+   "action": "GLUTKAEFER_SCUTTLE_TO_WALK_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FL-MR-HL",
+    "stand_FL-MR-HL",
+    "stand_FL-MR-HL.2",
+    "stand_FR-ML-HR"
+   ],
+   "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_to_walk_r": {
+   "action": "GLUTKAEFER_SCUTTLE_TO_WALK_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_FR-ML-HR",
+    "stand_FR-ML-HR",
+    "stand_FR-ML-HR.2",
+    "stand_FL-MR-HL"
+   ],
+   "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_left": {
+   "action": "GLUTKAEFER_TURN_LEFT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FR-ML-HR",
+    "stand_FL-MR-HL",
+    "stand_FR-ML-HR.2",
+    "stand_FL-MR-HL.2"
+   ],
+   "frame_count_rationale": "an octant on the spot: each tripod steps round twice, one in the air in every pose (taken mid-beat)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_fast_left": {
+   "action": "GLUTKAEFER_TURN_FAST_LEFT",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FR-ML-HR",
+    "stand_FL-MR-HL"
+   ],
+   "frame_count_rationale": "an octant on the spot in a fight: each tripod steps round once (taken mid-beat)",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_right": {
+   "action": "GLUTKAEFER_TURN_RIGHT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FL-MR-HL",
+    "stand_FR-ML-HR",
+    "stand_FL-MR-HL.2",
+    "stand_FR-ML-HR.2"
+   ],
+   "frame_count_rationale": "an octant on the spot: each tripod steps round twice, one in the air in every pose (taken mid-beat)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_fast_right": {
+   "action": "GLUTKAEFER_TURN_FAST_RIGHT",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_FL-MR-HL",
+    "stand_FR-ML-HR"
+   ],
+   "frame_count_rationale": "an octant on the spot in a fight: each tripod steps round once (taken mid-beat)",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
   }
  },
  "palette": [
@@ -783,7 +2312,7 @@
   ]
  },
  "rig_setup": {
-  "note": "Rig gate 2026-09-29. Own named hexapod rig from the GLB's UniRig joints (master metres; lists = explicit master positions, the UniRig body bones are off-centre). .L = +X. Legs: 3 bones each (upper, lower, foot), foot owned by an IK control with a pole above-outside the knee. Mandibles (UniRig 020-025) on HEAD, fore claws (002-007) on THORAX. Wing cases (ELYTRON.*) have no UniRig bone: weight_regions hand the back shell to them. Body weights: inverse distance over BODY / THORAX / HEAD.",
+  "note": "Rig gate 2026-09-29. Own named hexapod rig from the GLB's UniRig joints (master metres; lists = explicit master positions, the UniRig body bones are off-centre). .L = +X. Legs: 3 bones each (upper, lower, foot), foot owned by an IK control with a pole above-outside the knee. Mandibles (UniRig 020-025) on HEAD, fore claws (002-007) on THORAX. Wing cases (ELYTRON.*) have no UniRig bone: weight_regions hand the back shell to them. Body weights: inverse distance over BODY / THORAX / HEAD. Locomotion rework 2026-10-06 (user: extend the rig): the abdomen's rear half is its own bone (ABDOMEN on BODY; a weight region hands it BODY's weights there, legs and wing cases keep theirs), the mandibles have a tip segment (MANDIBLE_TIP.* from the UniRig middle joint), and the foot bones (LEG_*_FOOT.*, on their IK controls) are keyed in the swing. Unposed, the new bones leave every older pose as it was.",
   "bones": [
    [
     "COG",
@@ -803,6 +2332,21 @@
      0.46
     ],
     "COG",
+    true
+   ],
+   [
+    "ABDOMEN",
+    [
+     0.011,
+     0.36,
+     0.487
+    ],
+    [
+     0.011,
+     0.62,
+     0.46
+    ],
+    "BODY",
     true
    ],
    [
@@ -843,6 +2387,20 @@
     "Bone_025.head",
     "Bone_023.tail",
     "HEAD",
+    true
+   ],
+   [
+    "MANDIBLE_TIP.L",
+    "Bone_021.head",
+    "Bone_020.tail",
+    "MANDIBLE.L",
+    true
+   ],
+   [
+    "MANDIBLE_TIP.R",
+    "Bone_024.head",
+    "Bone_023.tail",
+    "MANDIBLE.R",
     true
    ],
    [
@@ -1124,11 +2682,11 @@
    "Bone_030": "LEG_H_LOWER.R",
    "Bone_029": "LEG_H_FOOT.R",
    "Bone_022": "MANDIBLE.L",
-   "Bone_021": "MANDIBLE.L",
-   "Bone_020": "MANDIBLE.L",
+   "Bone_021": "MANDIBLE_TIP.L",
+   "Bone_020": "MANDIBLE_TIP.L",
    "Bone_025": "MANDIBLE.R",
-   "Bone_024": "MANDIBLE.R",
-   "Bone_023": "MANDIBLE.R",
+   "Bone_024": "MANDIBLE_TIP.R",
+   "Bone_023": "MANDIBLE_TIP.R",
    "Bone_007": "FORECLAW.L",
    "Bone_006": "FORECLAW.L",
    "Bone_005": "FORECLAW.L",
@@ -1167,7 +2725,293 @@
      1.0
     ],
     "falloff": 0.08
+   },
+   {
+    "bone": "ABDOMEN",
+    "from": [
+     "BODY"
+    ],
+    "box": [
+     -0.9,
+     0.42,
+     0.0,
+     0.9,
+     1.0,
+     1.0
+    ],
+    "falloff": 0.14
    }
-  ]
+  ],
+  "plan": {
+   "note": "Rig points the planned locomotion works with (gaits.py, poses.py; master metres, +X = the model's left, -Y = forward), measured on the built rig; creature_rig.plan_faults fails the build when the rig differs. limbs in the order of rig_setup.legs (the planner's limb order and the order of feet_m): paw = the IK control (the ankle; the foot segment hangs on it down to the ground), root = the head of the chain's first bone, length = the chain's stretched length, pole = the IK pole, girdle = the bone the leg hangs on (front and middle legs on THORAX, hind legs on BODY; both swing about pivot). cog = the COG's foot on the ground. No tail.",
+   "limbs": [
+    {
+     "name": "FL",
+     "paw": [
+      0.5008,
+      -0.358,
+      0.214
+     ],
+     "root": [
+      0.445,
+      -0.1225,
+      0.3813
+     ],
+     "length": 0.307,
+     "pole": [
+      0.7508,
+      -0.2712,
+      0.6194
+     ],
+     "girdle": "THORAX"
+    },
+    {
+     "name": "FR",
+     "paw": [
+      -0.4847,
+      -0.358,
+      0.2078
+     ],
+     "root": [
+      -0.4227,
+      -0.1225,
+      0.3813
+     ],
+     "length": 0.312,
+     "pole": [
+      -0.7285,
+      -0.2712,
+      0.6194
+     ],
+     "girdle": "THORAX"
+    },
+    {
+     "name": "ML",
+     "paw": [
+      0.7053,
+      0.0821,
+      0.2264
+     ],
+     "root": [
+      0.476,
+      0.0759,
+      0.3813
+     ],
+     "length": 0.2884,
+     "pole": [
+      0.8624,
+      0.0759,
+      0.638
+     ],
+     "girdle": "THORAX"
+    },
+    {
+     "name": "MR",
+     "paw": [
+      -0.683,
+      0.0821,
+      0.2202
+     ],
+     "root": [
+      -0.4537,
+      0.0759,
+      0.3813
+     ],
+     "length": 0.2932,
+     "pole": [
+      -0.84,
+      0.0759,
+      0.638
+     ],
+     "girdle": "THORAX"
+    },
+    {
+     "name": "HL",
+     "paw": [
+      0.6867,
+      0.4354,
+      0.1582
+     ],
+     "root": [
+      0.4884,
+      0.3176,
+      0.3627
+     ],
+     "length": 0.3137,
+     "pole": [
+      0.8686,
+      0.3796,
+      0.5698
+     ],
+     "girdle": "BODY"
+    },
+    {
+     "name": "HR",
+     "paw": [
+      -0.6582,
+      0.4354,
+      0.1582
+     ],
+     "root": [
+      -0.4661,
+      0.3176,
+      0.3627
+     ],
+     "length": 0.3108,
+     "pole": [
+      -0.8462,
+      0.3796,
+      0.5698
+     ],
+     "girdle": "BODY"
+    }
+   ],
+   "pivot": [
+    0.0112,
+    0.1069,
+    0.5115
+   ],
+   "cog": [
+    0.0112,
+    0.1069,
+    0.0
+   ],
+   "tail": []
+  }
+ },
+ "runtime": {
+  "note": "game presentation of the Glutkaefer's locomotion (glutkaefer.gd / fragment_mob.gd, exported into library.json runtime): the rest clip, each foot's own ground contact (push radius in the cover, the surface step sound's trim under its own skitter sound, how close to its rest height a foot in the motion data stands on the ground: a planned foot stands at exactly 0) and the gait table written by tools/blender_pixel/gait_specs.py from gaits.py (gaits, enters, turns, stand_turns)",
+  "rest_clip": "stance",
+  "foot_radius_m": 0.04,
+  "footfall_surface_db": -6.0,
+  "foot_planted_m": 0.001,
+  "gaits": {
+   "walk": {
+    "speed_mps": 0.3,
+    "loop": "walk",
+    "start": "walk_start",
+    "exits": {
+     "0": {
+      "stop": "walk_stop_l",
+      "left": "walk_left_l",
+      "right": "walk_right_l",
+      "to": {
+       "scuttle": "walk_to_scuttle_l"
+      }
+     },
+     "3": {
+      "stop": "walk_stop_r",
+      "left": "walk_left_r",
+      "right": "walk_right_r",
+      "to": {
+       "scuttle": "walk_to_scuttle_r"
+      }
+     }
+    },
+    "hop_turn": false
+   },
+   "scuttle": {
+    "speed_mps": 0.43,
+    "loop": "scuttle",
+    "start": "scuttle_start",
+    "exits": {
+     "0": {
+      "stop": "scuttle_stop_l",
+      "left": "scuttle_left_l",
+      "right": "scuttle_right_l",
+      "to": {
+       "walk": "scuttle_to_walk_l"
+      }
+     },
+     "2": {
+      "stop": "scuttle_stop_r",
+      "left": "scuttle_left_r",
+      "right": "scuttle_right_r",
+      "to": {
+       "walk": "scuttle_to_walk_r"
+      }
+     }
+    },
+    "hop_turn": true
+   }
+  },
+  "enters": {
+   "walk_start": [
+    "walk",
+    0
+   ],
+   "walk_left_l": [
+    "walk",
+    0
+   ],
+   "walk_right_l": [
+    "walk",
+    0
+   ],
+   "walk_left_r": [
+    "walk",
+    3
+   ],
+   "walk_right_r": [
+    "walk",
+    3
+   ],
+   "scuttle_start": [
+    "scuttle",
+    0
+   ],
+   "scuttle_left_l": [
+    "scuttle",
+    0
+   ],
+   "scuttle_right_l": [
+    "scuttle",
+    0
+   ],
+   "scuttle_left_r": [
+    "scuttle",
+    2
+   ],
+   "scuttle_right_r": [
+    "scuttle",
+    2
+   ],
+   "walk_to_scuttle_l": [
+    "scuttle",
+    3
+   ],
+   "walk_to_scuttle_r": [
+    "scuttle",
+    1
+   ],
+   "scuttle_to_walk_l": [
+    "walk",
+    5
+   ],
+   "scuttle_to_walk_r": [
+    "walk",
+    2
+   ]
+  },
+  "turns": {
+   "walk_left_l": -1,
+   "walk_right_l": 1,
+   "walk_left_r": -1,
+   "walk_right_r": 1,
+   "scuttle_left_l": -1,
+   "scuttle_right_l": 1,
+   "scuttle_left_r": -1,
+   "scuttle_right_r": 1,
+   "turn_left": -1,
+   "turn_fast_left": -1,
+   "turn_right": 1,
+   "turn_fast_right": 1
+  },
+  "stand_turns": {
+   "left": "turn_left",
+   "right": "turn_right",
+   "fast_left": "turn_fast_left",
+   "fast_right": "turn_fast_right"
+  }
  }
 }
