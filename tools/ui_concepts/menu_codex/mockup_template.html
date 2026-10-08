@@ -1,0 +1,674 @@
+<title>Duskroots Menü-Kodex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Layout: one 960x540 game canvas (the menus' logical size) scaled to the page, a screen switcher above, the decisions below. Single dark look: it is a game screen. */
+:root {
+  color-scheme: dark;
+  --night: #0b0d1c;          /* page ground, a navy night */
+  --panel: #13162b;
+  --line: #2a2f52;
+  --text: #cec8b2;           /* MenuStyle.IDLE */
+  --dim: #96968c;            /* MenuStyle.DIM */
+  --accent: #e1c682;         /* MenuStyle.ACCENT, HUD gold */
+  --bronze: #b87a40;         /* MenuStyle.BRONZE */
+  --error: #ffb49a;
+  --rift: #6ff2e0;           /* the codex's rift teal */
+  --glow: rgba(120,170,255,.55);
+  --parch: #e3cf9f;
+  --ink: #7a4b27;
+  --ink-dark: #4e2f18;
+  --ink-dim: #a88a64;
+  --ink-red: #9b3434;
+  --f-screen: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-pixel: "Pixelify Sans", "Courier New", monospace;
+}
+* { box-sizing: border-box }
+html, body { background: var(--night); color: var(--text) }
+body { font-family: var(--f-screen); padding: 20px 16px 40px; margin: 0 }
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; gap: 18px }
+header h1 { font-size: 1.35rem; font-weight: 700; color: var(--accent); margin: 0 0 4px; text-wrap: balance; letter-spacing: .01em }
+header p { margin: 0; color: var(--dim); max-width: 70ch; line-height: 1.5 }
+nav { display: flex; flex-wrap: wrap; gap: 6px }
+nav button { font: 500 .9rem var(--f-screen); color: var(--dim); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 6px 12px; cursor: pointer }
+nav button[aria-pressed="true"] { color: var(--accent); border-color: var(--bronze) }
+nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.stagebox { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: #05060f }
+#stage { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; overflow: hidden; user-select: none }
+canvas, .book img { image-rendering: pixelated; image-rendering: crisp-edges }
+#space { position: absolute; inset: 0; width: 960px; height: 540px }
+#pausebg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(.32) saturate(.7) blur(1px) }
+#pausebg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(3,4,12,.75) 100%) }
+.screen { position: absolute; inset: 0 }
+#fade { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #05060f }
+#fade.go { animation: fade .5s ease-in-out }
+@keyframes fade { 0% { opacity: 0 } 50% { opacity: .85 } 100% { opacity: 0 } }
+.appear { animation: appear .6s ease-out both }
+@keyframes appear { from { opacity: 0 } to { opacity: 1 } }
+.book.gone { opacity: 0; transition: opacity .55s ease-in }
+
+/* Floating entries (MenuEntry): gold + blue glow + HUD gem on focus. */
+.entry { all: unset; position: relative; display: block; cursor: pointer; font: 400 22px/1.35 var(--f-screen); color: var(--text); padding-left: 30px; text-shadow: 0 2px 0 rgba(0,0,0,.6); white-space: nowrap }
+.entry.small { font-size: 18px; padding-left: 26px }
+.entry::before { content: ""; position: absolute; left: 0; top: 50%; width: 18px; height: 24px; margin-top: -12px; background: var(--gem) center / contain no-repeat; image-rendering: pixelated; opacity: 0; transition: opacity .12s }
+.entry:focus, .entry.on { color: var(--accent); text-shadow: 0 0 12px var(--glow), 0 2px 0 rgba(0,0,0,.6) }
+.entry:focus::before, .entry.on::before { opacity: 1 }
+.entry.danger:focus { color: var(--error); text-shadow: 0 0 12px rgba(255,140,110,.45) }
+.heading { font: 700 15px var(--f-screen); letter-spacing: .14em; text-transform: uppercase; color: var(--dim) }
+.title { font: 700 26px var(--f-screen); color: var(--accent); text-shadow: 0 2px 0 rgba(0,0,0,.6) }
+.note { font: 400 14px/1.45 var(--f-screen); color: var(--dim) }
+.hints { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font: 400 13px var(--f-screen); color: var(--dim); white-space: pre }
+.num { font-variant-numeric: tabular-nums }
+
+/* Codex ornament for the floating screens: bronze hairlines, a diamond, a breathing rift spark. */
+.orn { display: flex; align-items: center; gap: 8px; height: 10px }
+.orn i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--bronze) 30%, var(--bronze) 70%, transparent); opacity: .7 }
+.orn b { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--bronze); background: #1b1428; position: relative }
+.orn b::after { content: ""; position: absolute; inset: 2px; background: var(--rift); animation: breathe 4s ease-in-out infinite }
+@keyframes breathe { 0%,100% { opacity: .35 } 50% { opacity: .95 } }
+@keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+.float { animation: bob 6s ease-in-out infinite }
+
+/* Codex book: frame + glow mask + the two page overlays (pages drawn at runtime in the game). */
+.book { position: absolute; width: 432px; height: 360px }
+.book img { position: absolute; inset: 0; width: 432px; height: 360px; pointer-events: none }
+.book .bg { mix-blend-mode: screen; animation: breathe 4s ease-in-out infinite }
+.page { position: absolute; top: 88px; width: 169px; height: 228px; padding: 16px 15px 14px; font: 400 9px/1.35 var(--f-pixel); color: var(--ink); display: flex; flex-direction: column; gap: 5px; transition: opacity .2s }
+.page.L { left: 44px } .page.R { left: 219px }
+.book.moving .page { opacity: 0; pointer-events: none }
+.ph { font: 600 10px var(--f-pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-red); text-align: center }
+.pt { font: 600 12px var(--f-pixel); color: var(--ink-dark); text-align: center }
+.porn { display: flex; align-items: center; gap: 4px; height: 5px }
+.porn i { flex: 1; height: 1px; background: var(--ink); opacity: .55 }
+.porn b { width: 4px; height: 4px; transform: rotate(45deg); background: var(--ink) }
+.page label { font: 600 8px var(--f-pixel); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim) }
+.page input { all: unset; font: 600 11px var(--f-pixel); color: var(--ink-dark); border-bottom: 1px solid var(--ink); padding: 1px 2px; caret-color: var(--ink-red) }
+.page input::placeholder { color: var(--ink-dim) }
+.page input:focus { border-bottom-color: var(--ink-red); background: rgba(155,52,52,.07) }
+.ps { margin: 0; font-size: 8px; color: var(--ink-dim) }
+.pbtn { all: unset; cursor: pointer; font: 600 10px var(--f-pixel); color: var(--ink-dark); text-align: center; padding: 2px 4px }
+.pbtn::before { content: "◆ "; color: var(--ink); opacity: 0 }
+.pbtn:hover, .pbtn:focus { color: var(--ink-red) }
+.pbtn:hover::before, .pbtn:focus::before { opacity: 1 }
+.pbtn.sub { font-weight: 400; color: var(--ink) }
+.grow { flex: 1 }
+.els { display: grid; gap: 1px }
+.el { all: unset; cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 1px 4px; font: 400 10px var(--f-pixel); color: var(--ink) }
+.el img { width: 9px; height: 9px; image-rendering: pixelated }
+.el.on { background: rgba(78,47,24,.14); color: var(--ink-dark); font-weight: 600 }
+.el.on::after { content: "◂"; margin-left: auto; color: var(--ink-red) }
+.el:focus-visible { outline: 1px dotted var(--ink-red) }
+.pline { text-align: center; font-size: 8px; color: var(--ink-dim); min-height: 11px }
+.pc { display: block; margin: 0 auto }
+.rows { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; font-size: 9px }
+.rows dt { color: var(--ink-dim) } .rows dd { margin: 0; color: var(--ink-dark); text-align: right }
+.runes { font: 400 10px "Noto Sans Runic", "Segoe UI Historic", serif; color: var(--ink-dim); letter-spacing: .2em; text-align: center; line-height: 1.6 }
+
+/* World list rows. */
+.wrow { all: unset; position: relative; display: grid; grid-template-columns: 32px 1fr; align-items: center; gap: 10px; padding: 4px 0 4px 30px; cursor: pointer; width: 330px }
+.wrow::before { content: ""; position: absolute; left: 0; top: 50%; width: 18px; height: 24px; margin-top: -12px; background: var(--gem) center / contain no-repeat; image-rendering: pixelated; opacity: 0 }
+.wrow canvas { width: 32px; height: 32px }
+.wrow .n { font: 400 19px var(--f-screen); color: var(--text); text-shadow: 0 2px 0 rgba(0,0,0,.6) }
+.wrow .s { font: 400 12px var(--f-screen); color: var(--dim) }
+.wrow.on .n { color: var(--accent); text-shadow: 0 0 12px var(--glow), 0 2px 0 rgba(0,0,0,.6) }
+.wrow.on::before { opacity: 1 }
+.wrow:focus-visible { outline: none }
+.wrow.broken { cursor: default; opacity: .5; padding-left: 72px; grid-template-columns: 1fr }
+
+/* Settings rows on the codex page. */
+.prow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; font-size: 9px }
+.prow .v { color: var(--ink-dark); font-weight: 600 }
+.prow .v::before { content: "‹ "; color: var(--ink-dim) } .prow .v::after { content: " ›"; color: var(--ink-dim) }
+.brow { display: grid; grid-template-columns: 1fr 34px 34px; align-items: center; gap: 3px; font-size: 8px; padding: 1px 2px; color: var(--ink) }
+.brow:hover { background: rgba(78,47,24,.1) }
+.key { all: unset; cursor: pointer; text-align: center; font: 600 7px var(--f-pixel); color: var(--ink-dark); border: 1px solid rgba(122,75,39,.6); padding: 1px 0; white-space: nowrap; overflow: hidden }
+.key:hover, .key:focus { border-color: var(--ink-red); color: var(--ink-red) }
+.key.empty { color: var(--ink-dim); border-style: dotted }
+.key.wait { background: var(--ink-red); color: var(--parch); border-color: var(--ink-red) }
+.key.lock { cursor: default; border-style: dashed; color: var(--ink-dim) }
+.brow .warn { grid-column: 1 / -1; color: var(--ink-red); font-size: 7px }
+.pbar { width: 64px; height: 5px; border: 1px solid var(--ink); position: relative }
+.pbar span { position: absolute; inset: 0 auto 0 0; background: var(--ink) }
+
+#lift { position: absolute; left: 380px; top: 120px; width: 200px; height: 200px; pointer-events: none; transform-origin: 50% 50%; z-index: 5; image-rendering: pixelated }
+#lift.fly { transition: transform 1.5s cubic-bezier(.45,0,.2,1) }
+
+/* Notes below the stage. */
+.caption { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 12px 16px; line-height: 1.55; max-width: none }
+.caption strong { color: var(--accent); font-weight: 500 }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px }
+.cols section { min-width: 0 }
+.cols h2 { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin: 0 0 8px }
+.cols ol, .cols ul { margin: 0; padding-left: 1.2em; line-height: 1.55; display: grid; gap: 6px }
+.cols li::marker { color: var(--bronze) }
+.tag { font-size: .75rem; color: var(--bronze); border: 1px solid var(--bronze); border-radius: 2px; padding: 0 4px; margin-left: 4px }
+@media (prefers-reduced-motion: reduce) { .float, .book .bg, .orn b::after { animation: none } #fade.go { animation-duration: .01s } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Menüs mit Dämmerkodex</h1>
+    <p>Klickbares Mockup auf der echten Menügröße (960 × 540). Die Bücher sind die gerenderten Kodex-Frames, Planeten, Sternenhimmel und Orbit laufen live. Klicke dich durch: Titel → Spielen → Weltauswahl → Neue Welt (dann „Welt erschaffen“) oder Details.</p>
+  </header>
+  <nav id="nav" aria-label="Bildschirme"></nav>
+  <div class="stagebox" id="box">
+    <div id="stage">
+      <canvas id="space" width="320" height="180"></canvas>
+      <div id="pausebg" hidden></div>
+
+      <!-- Title -->
+      <div class="screen" id="s-title">
+        <div class="book float" id="book-title" style="left:40px;top:70px"><img class="bf" alt=""><img class="bg" alt=""></div>
+        <div style="position:absolute;left:520px;top:150px;width:380px;display:grid;gap:14px">
+          <div style="font:700 50px var(--f-screen);letter-spacing:.08em;color:var(--accent);text-shadow:0 0 18px rgba(225,198,130,.25),0 3px 0 rgba(0,0,0,.6)">DUSKROOTS</div>
+          <div class="orn" style="width:300px"><i></i><b></b><i></i></div>
+          <div style="display:grid;gap:4px;margin-top:10px">
+            <button class="entry" data-act="play">Spielen</button>
+            <button class="entry" data-act="settings">Einstellungen</button>
+            <button class="entry" data-act="noop">Credits</button>
+            <button class="entry" data-act="noop">Beenden</button>
+          </div>
+        </div>
+        <div class="hints">Enter  wählen   ·   Esc  beenden</div>
+      </div>
+
+      <!-- World list -->
+      <div class="screen" id="s-list" hidden>
+        <div style="position:absolute;left:40px;top:14px;width:440px;display:grid;justify-items:center;gap:4px">
+          <canvas id="orbit" width="160" height="160" style="width:320px;height:320px" class="float"></canvas>
+          <div class="title" id="w-name">Erdenruh</div>
+          <div class="note num" id="w-seed">Seed 4821937</div>
+          <div class="note num" id="w-info" style="font-size:13px"></div>
+          <div style="display:flex;gap:26px;margin-top:8px">
+            <button class="entry small" data-act="world-play">Spielen</button>
+            <button class="entry small" data-act="world-detail">Details</button>
+            <button class="entry small" data-act="world-delete">Löschen</button>
+          </div>
+        </div>
+        <div id="list-right" style="position:absolute;left:560px;top:78px;width:360px;display:grid;gap:6px"></div>
+        <div class="hints">Enter  spielen   ·   D  Details   ·   Entf  löschen   ·   Esc  zurück</div>
+      </div>
+
+      <!-- New world in the codex -->
+      <div class="screen" id="s-new" hidden>
+        <div class="book" id="book-new" style="left:264px;top:46px"><img class="bf" alt=""><img class="bg" alt="">
+          <div class="page L">
+            <div class="ph">Chronik</div><div class="porn"><i></i><b></b><i></i></div>
+            <div class="pt">Neue Welt</div>
+            <label for="nw-name">Name</label><input id="nw-name" value="Erdenruh II" maxlength="24">
+            <label for="nw-seed">Seed</label><input id="nw-seed" placeholder="Zufällig" maxlength="20">
+            <p class="ps" id="nw-hint">Beim Erschaffen wird einmalig ein zufälliger Seed gewählt.</p>
+            <canvas class="pc" id="nw-planet" width="48" height="48" style="width:48px;height:48px"></canvas>
+            <div class="grow"></div>
+            <button class="pbtn sub" data-act="new-back">Zurück</button>
+          </div>
+          <div class="page R">
+            <div class="ph">Dein Element</div><div class="porn"><i></i><b></b><i></i></div>
+            <canvas class="pc" id="core" width="52" height="52" style="width:52px;height:52px"></canvas>
+            <div class="pline" id="el-line"></div>
+            <div class="els" id="els"></div>
+            <div class="grow"></div>
+            <button class="pbtn" data-act="create">Welt erschaffen</button>
+          </div>
+        </div>
+        <div class="hints">Enter  wählen   ·   Esc  zurück</div>
+      </div>
+
+      <!-- World details in the codex -->
+      <div class="screen" id="s-detail" hidden>
+        <div class="book" id="book-detail" style="left:264px;top:46px"><img class="bf" alt=""><img class="bg" alt="">
+          <div class="page L">
+            <div class="ph">Chronik</div><div class="porn"><i></i><b></b><i></i></div>
+            <div class="pt" id="d-name">Erdenruh</div>
+            <canvas class="pc" id="d-planet" width="76" height="76" style="width:76px;height:76px;margin-top:6px"></canvas>
+            <div class="pline num" id="d-seed" style="font-size:9px;color:var(--ink)"></div>
+            <div class="grow"></div>
+            <button class="pbtn sub" data-act="detail-back">Zurück</button>
+          </div>
+          <div class="page R">
+            <div class="ph">Eintrag</div><div class="porn"><i></i><b></b><i></i></div>
+            <dl class="rows num" id="d-rows"></dl>
+            <div class="porn" style="margin-top:4px"><i></i><b></b><i></i></div>
+            <div class="pline" style="color:var(--ink)">Spuren dieser Welt</div>
+            <div class="runes">ᚱᛁᛋᛋ ᚷᛖᚠᛚᛖᚲᚺᛏ<br>ᛞᚨᛗᛗᛖᚱ ᚹᚨᛚᛞ<br>ᚢᚱᚨᛚᛏ ᛋᛏᛖᛁᚾ</div>
+            <div class="pline" style="font-size:7px">füllt sich mit dem Kodex (A7)</div>
+            <div class="grow"></div>
+            <button class="pbtn" data-act="world-play">Spielen</button>
+          </div>
+        </div>
+        <div class="hints">Enter  spielen   ·   Esc  zurück</div>
+      </div>
+
+      <!-- Loading -->
+      <div class="screen" id="s-load" hidden>
+        <div class="title load-ui" id="l-name" style="position:absolute;left:0;right:0;top:22px;text-align:center">Erdenruh</div>
+        <canvas id="orbit-load" width="160" height="160" style="position:absolute;left:320px;top:60px;width:320px;height:320px"></canvas>
+        <div class="load-ui" style="position:absolute;left:0;right:0;top:384px;display:grid;justify-items:center;gap:8px">
+          <div class="note num" id="l-text" style="font-size:15px;color:var(--text)">Die Welt öffnet sich …</div>
+          <canvas id="l-bar" width="200" height="16" style="width:400px;height:32px"></canvas>
+          <div class="note" id="l-phases" style="font-size:12px;letter-spacing:.04em"></div>
+          <button class="entry small" data-act="load-cancel">Abbrechen</button>
+        </div>
+        <div class="hints">Esc  abbrechen</div>
+      </div>
+
+      <!-- Settings in the codex -->
+      <div class="screen" id="s-settings" hidden>
+        <div class="book" id="book-set" style="left:264px;top:46px"><img class="bf" alt=""><img class="bg" alt="">
+          <div class="page L">
+            <div class="ph">Einstellungen</div><div class="porn"><i></i><b></b><i></i></div>
+            <div class="els" id="cats" style="margin-top:4px"></div>
+            <div class="els" id="groups" style="margin-top:6px;padding-left:8px;border-left:1px solid rgba(122,75,39,.35)"></div>
+            <div class="grow"></div>
+            <button class="pbtn" data-act="noop">Übernehmen</button>
+            <button class="pbtn sub" data-act="noop">Standard</button>
+            <button class="pbtn sub" data-act="settings-back">Zurück</button>
+          </div>
+          <div class="page R">
+            <div class="ph" id="set-title">Allgemein</div><div class="porn"><i></i><b></b><i></i></div>
+            <div id="set-body" style="display:grid;gap:3px;margin-top:2px"></div>
+            <div class="grow"></div>
+            <div id="set-foot" style="display:flex;justify-content:space-between;align-items:center;font-size:8px;color:var(--ink-dim)"></div>
+          </div>
+        </div>
+        <div class="hints">Pfeile  ändern   ·   Enter  wählen   ·   Esc  zurück</div>
+      </div>
+
+      <!-- Pause -->
+      <div class="screen" id="s-pause" hidden>
+        <div style="position:absolute;left:0;right:0;top:70px;display:grid;justify-items:center;gap:10px">
+          <div class="title">Einen Moment Ruhe</div>
+          <div class="orn" style="width:320px"><i></i><b></b><i></i></div>
+          <div style="display:grid;gap:2px;margin-top:8px;justify-items:start">
+            <button class="entry small" data-act="noop">Weiterspielen</button>
+            <button class="entry small" data-act="noop">Speichern</button>
+            <button class="entry small" data-act="noop">Letzten Spielstand laden</button>
+            <button class="entry small" data-act="noop">Zurück zum Startpunkt</button>
+            <button class="entry small" data-act="settings">Einstellungen</button>
+            <button class="entry small" data-act="to-title">Speichern &amp; zum Titel</button>
+            <button class="entry small" data-act="noop">Speichern &amp; beenden</button>
+          </div>
+        </div>
+        <div class="hints">Enter  wählen   ·   Esc  weiterspielen</div>
+      </div>
+
+      <canvas id="lift" width="100" height="100" hidden></canvas>
+      <div id="fade"></div>
+    </div>
+  </div>
+  <div class="caption" id="caption"></div>
+  <div class="cols">
+    <section>
+      <h2>Entschieden, Runde 1</h2>
+      <ul>
+        <li>Hybrid: Titel mit geschlossenem Kodex, Weltauswahl im All mit Kodex-Akzenten, Neue Welt und Weltdetails im offenen Kodex (Kapitel Chronik).</li>
+        <li>Übergang: Kodex öffnet sich, dann ruhige Abblende (das Riss-Leuchten ist raus).</li>
+        <li>Planet im Medaillon-Orbit; Weltliste mit Mini-Planeten.</li>
+        <li>Weltinfos: Erstellt, Zuletzt gespielt, Spielzeit.</li>
+        <li>Gleiche Aufwertung für Titel, Einstellungen, Pause und Laden; Intensität ruhig atmend.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Entschieden, Runde 2</h2>
+      <ul>
+        <li>Element-Seite zeigt den Kern des Rissgeflechts.</li>
+        <li>Neue Welt auf einer Doppelseite.</li>
+        <li>Welt erschaffen: der Planet löst sich von der Seite und wird ohne Schnitt zum Lade-Planeten in der Mitte.</li>
+        <li>Weltdetails mit Runen-Platzhaltern für die Spuren der Welt (ab A7).</li>
+        <li>Einstellungen im offenen Kodex.</li>
+        <li>Laden: der Kristall kreist, ein neuer Balken zeigt die echten Ladeschritte.</li>
+        <li>Der Sternenhimmel mit den Nebelwolken kommt so ins Spiel.</li>
+        <li>Steuerung: alle Aktionen gut sichtbar und erreichbar.</li>
+        <li>Pause ohne Buch.</li>
+        <li><strong>Keine Lesezeichen-Symbolik in den Menüs</strong>: die Bücher zeigen keine Kapitel-Tabs und kein Leseband, Kategorien sind Text.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Abgleich mit anderen Sessions</h2>
+      <ul>
+        <li>Rissgeflecht (feature/energy-tree-design): Kapitel 7 heißt <strong>Rissgeflecht</strong>, nicht mehr Zauber. Das Element aus „Neue Welt“ ist dessen Kern; die Seite übernimmt Look und Farben des Prototyps, keine eigene Logik.</li>
+        <li>Dämmerkodex: die Frames sind Review-Renders, im Spiel noch nicht integriert (A7). Die Menüs bräuchten eine eigene Frame-Variante ohne Tabs und Leseband (neuer Export, neue Version mit Backup); der Kodex selbst behält seine Tabs.</li>
+        <li>Mode-Wheel und HUD bleiben unberührt; Farben und Gem kommen aus dem HUD (hq_v3).</li>
+        <li>„Zuletzt gespielt“ und „Spielzeit“ sind neue Felder im Weltdeskriptor. Bestehende Welten werden nicht migriert, ein fehlendes Feld zeigt „–“.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const A = /*ASSETS*/null;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.documentElement.style.setProperty("--gem", `url(${A.gem})`);
+$("#pausebg").style.backgroundImage = `url(${A.pause})`;
+
+/* ---------- deterministic helpers ---------- */
+function strHash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+function hsv(h, s, v) { h = ((h % 1) + 1) % 1; const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+  const c = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6]; return c.map(x => Math.round(x * 255)) }
+const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+function h3(x, y, z, s) { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177) ^ Math.imul(s, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 }
+function vn(x, y, z, s) { const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z); let fx = x - ix, fy = y - iy, fz = z - iz;
+  fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
+  const L = (a, b, t) => a + (b - a) * t, c = (a, b, d) => h3(ix + a, iy + b, iz + d, s);
+  return L(L(L(c(0,0,0), c(1,0,0), fx), L(c(0,1,0), c(1,1,0), fx), fy), L(L(c(0,0,1), c(1,0,1), fx), L(c(0,1,1), c(1,1,1), fx), fy), fz) }
+function fbm(x, y, z, s, o = 4) { let v = 0, a = .5, f = 1, n = 0; for (let i = 0; i < o; i++) { v += a * vn(x * f, y * f, z * f, s + i * 31); n += a; a *= .5; f *= 2 } return v / n }
+
+/* ---------- pixel planet (earth-like, after PlanetPreview.earth_colours) ---------- */
+function planetParams(seed) { const r = mulberry(strHash("p" + seed));
+  return { type: r() < .5 ? "rivers" : "land", ns: (r() * 1e6) | 0, light: [.28 + r() * .2, .28 + r() * .2], rot: r() * 6.28,
+    landHue: .2 + r() * .16, landSat: .35 + r() * .25, dry: r(), waterHue: .52 + r() * .1, waterSat: .45 + r() * .25, landCut: .5 + r() * .08 } }
+function palette(p) { const land = [], cloud = [], water = [];
+  for (let i = 0; i < 4; i++) land.push(mix(hsv(p.landHue, p.landSat * (1 - i * .08), .72 - i * .16), hsv(.09, .42, .66 - i * .15), p.dry * (.25 + i * .12)));
+  for (let i = 0; i < 4; i++) cloud.push(hsv(.6, .04 + i * .05, .96 - i * .12));
+  for (let i = 0; i < 3; i++) water.push(hsv(p.waterHue + i * .02, p.waterSat, .7 - i * .17));
+  return { land, cloud, water, river: [hsv(p.waterHue, p.waterSat, .72), hsv(p.waterHue + .03, p.waterSat, .42)] } }
+class Planet {
+  constructor(seed, N) { this.p = planetParams(seed); this.c = palette(this.p); this.N = N; this.cv = document.createElement("canvas"); this.cv.width = this.cv.height = N; this.ctx = this.cv.getContext("2d"); this.img = this.ctx.createImageData(N, N) }
+  render(t) { const { p, c, N } = this, d = this.img.data, rot = p.rot + t * .1, crot = p.rot + t * .16, s = p.ns, k = N < 40 ? 1.7 : 2.3;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, u = (x + .5) / N, v = (y + .5) / N, dx = u * 2 - 1, dy = v * 2 - 1, r2 = dx * dx + dy * dy;
+      if (r2 > 1) { d[i + 3] = 0; continue }
+      const z = Math.sqrt(1 - r2), ca = Math.cos(rot), sa = Math.sin(rot), px = dx * ca + z * sa, pz = -dx * sa + z * ca;
+      const dl = Math.hypot(u - p.light[0], v - p.light[1]) + (((x + y) & 1) ? .025 : -.025);
+      const band = dl < .42 ? 0 : dl < .62 ? 1 : dl < .8 ? 2 : 3;
+      const e = fbm(px * k + 5, dy * k + 5, pz * k + 5, s); let col;
+      if (p.type === "rivers") { const rv = fbm(px * k * 1.8 + 11, dy * k * 1.8 + 11, pz * k * 1.8 + 11, s + 7, 3);
+        col = Math.abs(rv - .5) < .03 ? c.river[band < 2 ? 0 : 1] : c.land[Math.min(3, band + (e < .44 ? 1 : 0))] }
+      else col = e > p.landCut ? c.land[Math.min(3, band + (e < p.landCut + .03 ? 1 : 0))] : c.water[Math.min(2, band)];
+      const cb = Math.cos(crot), sb = Math.sin(crot), qx = dx * cb + z * sb, qz = -dx * sb + z * cb;
+      const cl = fbm(qx * k * 1.2 + 40, dy * k * 2.6 + 40, qz * k * 1.2 + 40, s + 99, 3);
+      if (cl > .6) col = c.cloud[Math.min(3, band + (cl < .625 ? 1 : 0))];
+      d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255 }
+    this.ctx.putImageData(this.img, 0, 0) } }
+
+/* ---------- medallion orbit: bronze ring, runes, travelling rift crystal, breathing veins ---------- */
+const RUNES = [["X.X", ".X.", ".X.", ".X.", ".X."], [".X.", "XXX", ".X.", "X.X", ".X."], ["X..", "XX.", "X.X", "XX.", "X.."], ["X.X", "X.X", "XXX", "..X", "..X"]];
+class Orbit {
+  constructor(cv, N) { this.cv = cv; this.ctx = cv.getContext("2d"); this.G = cv.width; this.N = N; this.c = this.G / 2; this.R = N / 2 + 8; this.RT = this.R + 5; this.pulse = 0; this.progress = null; this.birth = null; this.speed = .22; this.build() }
+  build() { const { G, c, R, RT } = this; this.ring = []; this.teal = [];
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const dx = x + .5 - c, dy = y + .5 - c, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), top = (a + Math.PI * 2.5) % (Math.PI * 2);
+      if (d >= R - 2 && d < R - 1 || d >= R + 1 && d < R + 2) this.ring.push([x, y, "#3a2414", top]);
+      else if (d >= R - 1 && d < R + 1) { const lit = Math.cos(a + 2.35); this.ring.push([x, y, lit > .45 ? "#e3a861" : lit < -.45 ? "#875127" : "#b87a40", top]) }
+      else if (Math.abs(d - RT) < .5) { const gap = [0, 1, 2, 3].some(q => Math.abs(((a - q * Math.PI / 2 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < .11); if (!gap) this.teal.push([x, y, top]) } }
+    const r = mulberry(7); this.veins = []; this.ends = [];
+    const grow = (x, y, dir, len, main) => { for (let i = 0; i < len; i++) { dir += (r() - .5) * .55; x += Math.cos(dir); y += Math.sin(dir);
+        if (Math.hypot(x - c, y - c) > G / 2 - 3) break; this.veins.push([x | 0, y | 0, main ? 1 : .7]);
+        if (main && i > 3 && r() < .16) grow(x, y, dir + (r() < .5 ? .8 : -.8), 4 + (r() * 4 | 0), false) } if (main) this.ends.push([x | 0, y | 0]) };
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + .45 + r() * .4; grow(c + Math.cos(a) * (RT + 1), c + Math.sin(a) * (RT + 1), a, 12 + (r() * 8 | 0), true) } }
+  setWorld(seed) { this.planet = new Planet(seed, this.N); this.pulse = 1 }
+  draw(t) { const { ctx, c, R, RT } = this; ctx.clearRect(0, 0, this.G, this.G); ctx.imageSmoothingEnabled = false;
+    const k = this.birth ?? 1, reveal = k * Math.PI * 2;
+    const breathe = (.5 + .3 * Math.sin(t * 1.55) + this.pulse * .5) * k;
+    ctx.fillStyle = `rgba(111,242,224,${Math.min(1, breathe * .75)})`;
+    for (const [x, y, w] of this.veins) { ctx.globalAlpha = w; ctx.fillRect(x, y, 1, 1) } ctx.globalAlpha = 1;
+    for (const [x, y] of this.ends) ctx.fillRect(x - 1, y - 1, 2, 2);
+    ctx.fillStyle = `rgba(70,200,186,${.55 + .25 * Math.sin(t * 1.55)})`; for (const [x, y, a] of this.teal) if (a <= reveal) ctx.fillRect(x, y, 1, 1);
+    ctx.fillStyle = "#e3a861"; if (k >= 1) RUNES.forEach((g, q) => { const a = q * Math.PI / 2, gx = Math.round(c + Math.cos(a) * RT - 1), gy = Math.round(c + Math.sin(a) * RT - 2);
+      g.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch === "X") ctx.fillRect(gx + xx, gy + yy, 1, 1) })) });
+    for (const [x, y, col, a] of this.ring) if (a <= reveal) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1) }
+    if (this.progress !== null) { ctx.fillStyle = "#7ff7e6"; const end = -Math.PI / 2 + this.progress * Math.PI * 2;
+      for (let a = -Math.PI / 2; a < end; a += .012) ctx.fillRect(Math.floor(c + Math.cos(a) * R), Math.floor(c + Math.sin(a) * R), 1, 1) }
+    if (this.planet) { this.planet.render(t); ctx.drawImage(this.planet.cv, c - this.N / 2, c - this.N / 2) }
+    if (k < 1) { this.pulse *= .9; return }
+    const ang = this.progress !== null ? -Math.PI / 2 + this.progress * Math.PI * 2 : t * this.speed - 1.2;
+    const cx = Math.round(c + Math.cos(ang) * R), cy = Math.round(c + Math.sin(ang) * R);
+    const shape = ["..X..", ".XXX.", "XXLXX", "XXXXX", ".XXX.", "..X.."];
+    shape.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch === ".") return; ctx.fillStyle = ch === "L" ? "#e9fffb" : xx < 2 ? "#5fe3d2" : "#2a9d90"; ctx.fillRect(cx - 2 + xx, cy - 3 + yy, 1, 1) }));
+    this.pulse *= .9 } }
+
+/* ---------- space backdrop (after dr_ui_space_backdrop) ---------- */
+const space = $("#space"), sctx = space.getContext("2d");
+const nebula = document.createElement("canvas"); nebula.width = 320; nebula.height = 180;
+(() => { const n = nebula.getContext("2d"), im = n.createImageData(320, 180), d = im.data;
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const i = (y * 320 + x) * 4, t = y / 180, base = mix([5, 6, 15], [18, 11, 31], t);
+    const v = Math.max(0, fbm(x / 70, y / 50, 0, 3, 4) - .5) * 2.2, col = mix(base, [71, 41, 107], Math.min(.55, v));
+    const dith = ((x + y) & 1) && v > .02 && v < .05 ? base : col; d[i] = dith[0]; d[i + 1] = dith[1]; d[i + 2] = dith[2]; d[i + 3] = 255 }
+  n.putImageData(im, 0, 0) })();
+const stars = []; { const r = mulberry(11); for (const [count, speed, layer] of [[140, .5, 0], [70, 1.1, 1], [26, 2, 2]]) for (let i = 0; i < count; i++)
+  stars.push({ x: r() * 320, y: r() * 180, s: speed, l: layer, ph: r() * 6.28, f: .6 + r() * 1.6, warm: r() < .4, cross: layer === 2 && r() < .5 }) }
+function drawSpace(t) { sctx.drawImage(nebula, 0, 0);
+  for (const st of stars) { const x = Math.floor(((st.x - t * st.s) % 320 + 320) % 320), y = Math.floor(st.y), tw = .55 + .45 * Math.sin(t * st.f + st.ph);
+    const a = (.35 + .65 * tw) * (.45 + .25 * st.l); sctx.fillStyle = st.warm ? `rgba(255,237,204,${a})` : `rgba(184,214,255,${a})`; sctx.fillRect(x, y, 1, 1);
+    if (st.cross) { sctx.globalAlpha = .45 * tw; sctx.fillRect(x - 1, y, 1, 1); sctx.fillRect(x + 1, y, 1, 1); sctx.fillRect(x, y - 1, 1, 1); sctx.fillRect(x, y + 1, 1, 1); sctx.globalAlpha = 1 } }
+  const cyc = t % 11; if (cyc < 1.2) { const k = cyc / 1.2, x = 250 - k * 150, y = 20 + k * 40; for (let i = 0; i < 9; i++) { sctx.fillStyle = `rgba(255,250,235,${(1 - i / 9) * (1 - k)})`; sctx.fillRect(Math.floor(x + i * 2.4), Math.floor(y - i * .64), 1, 1) } } }
+
+/* ---------- codex book clips ---------- */
+function setFrame(book, frame, glow) { $(".bf", book).src = frame; $(".bg", book).src = glow }
+function playClip(book, name, done) { const c = A[name]; clearTimeout(book._t); book.classList.add("moving"); let i = 0;
+  const step = () => { setFrame(book, c.frames[i], c.glows[i]); const ms = reduce ? 20 : c.ms[i]; i++;
+    book._t = setTimeout(i < c.frames.length ? step : () => { done && done() }, ms) }; step() }
+function idle(book) { clearTimeout(book._t); book.classList.remove("moving"); let i = 0;
+  const step = () => { setFrame(book, A.idle.frames[i], A.idle.glows[i]); i = (i + 1) % A.idle.frames.length; book._t = setTimeout(step, A.idle.ms[0]) }; step() }
+function closed(book) { clearTimeout(book._t); book.classList.add("moving"); setFrame(book, A.closed.frame, A.closed.glow) }
+
+/* ---------- data (examples) ---------- */
+let worlds = [
+  { name: "Erdenruh", seed: "4821937", created: "14.09.2026", last: "vor 2 Tagen", play: "14 h 32 min" },
+  { name: "Nebelhain", seed: "77120458", created: "28.09.2026", last: "gestern", play: "3 h 05 min" },
+  { name: "Aschgrund", seed: "90210", created: "02.10.2026", last: "vor 5 Tagen", play: "41 min" },
+];
+let sel = 0, deleting = false, message = "";
+const ELEMENTS = [
+  ["nature", "Natur", "Wachsend, vergehend und wiederkehrend.", [118, 204, 92]],
+  ["earth", "Erde", "Beständig, tief und unerschütterlich.", [182, 132, 82]],
+  ["water", "Wasser", "Fließend, wandelbar und anpassungsfähig.", [86, 154, 226]],
+  ["flame", "Flamme", "Wild, hell und verwandelnd.", [234, 104, 62]],
+  ["frost", "Frost", "Still, klar und bewahrend.", [176, 232, 244]],
+];
+let element = 3;
+
+/* ---------- screens ---------- */
+const SCREENS = [["title", "Titel"], ["list", "Weltauswahl"], ["new", "Neue Welt"], ["detail", "Weltdetails"], ["load", "Laden"], ["settings", "Einstellungen"], ["pause", "Pause"]];
+const CAPTIONS = {
+  title: "<strong>Titel.</strong> Der geschlossene Kodex schwebt im All, seine Rissadern atmen. „Spielen“ öffnet das Buch und blendet ruhig in die Weltauswahl.",
+  list: "<strong>Weltauswahl.</strong> Der Planet liegt im Medaillon-Orbit des Kodexdeckels: Bronze-Ring, vier Runen, ein wandernder Risskristall, atmende Rissadern. Fahre über eine Welt: der Planet wechselt und die Adern leuchten kurz auf. Mini-Planeten in der Liste, darunter Erstellt, Zuletzt gespielt und Spielzeit.",
+  new: "<strong>Neue Welt.</strong> Der Kodex öffnet sich im Kapitel Chronik. Links Name und Seed; die kleine Vorschau zeigt den Planeten des Seeds. Rechts das Element als Kern des Rissgeflechts. „Welt erschaffen“: der Planet löst sich von der Seite und fliegt in die Mitte, während das Buch sich schließt. Ohne Seed wird beim Öffnen gewürfelt, damit die Vorschau schon die echte Welt ist.",
+  detail: "<strong>Weltdetails.</strong> Die Chronik-Seite einer Welt: Planet, Seed, Erstellt, Zuletzt gespielt, Spielzeit. Rechts Platz für die Spuren dieser Welt in Runen, gefüllt erst mit dem Kodex in A7.",
+  load: "<strong>Laden.</strong> Der Kristall kreist, der Balken zeigt die vier echten Ladeschritte (Gelände, Startplatz, Umgebung, Vorwärmen). Nach „Welt erschaffen“ fliegt der Vorschau-Planet von der Seite in die Mitte, wird zum Lade-Planeten, und der Ring zieht sich um ihn.",
+  settings: "<strong>Einstellungen.</strong> Im offenen Kodex: links die Kategorien als Text; bei Steuerung darunter die Gruppen mit Anzahl. Rechts die Aktionen mit zwei Belegungen, Seiten werden geblättert. Klick auf ein Feld und eine Taste drücken belegt neu; Konflikte werden angezeigt. Alle Aktionen aus dem Spiel sind dabei.",
+  pause: "<strong>Pause.</strong> Ornament und atmender Riss-Funke über der abgedunkelten Welt, sonst das bekannte schwebende Menü. Hintergrund: ein älteres Spielbild.",
+};
+let current = "title", returnTo = "title";
+const orbit = new Orbit($("#orbit"), 100), orbitLoad = new Orbit($("#orbit-load"), 100);
+const nav = $("#nav");
+for (const [id, label] of SCREENS) { const b = document.createElement("button"); b.textContent = label; b.dataset.screen = id; b.onclick = () => show(id); nav.append(b) }
+
+function show(id) { current = id;
+  for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== "s-" + id;
+  for (const b of nav.children) b.setAttribute("aria-pressed", b.dataset.screen === id);
+  $("#space").hidden = id === "pause"; $("#pausebg").hidden = id !== "pause";
+  $("#caption").innerHTML = CAPTIONS[id];
+  ({ title: enterTitle, list: enterList, new: enterNew, detail: enterDetail, load: enterLoad, settings: enterSettings, pause: () => {} })[id]() }
+function fade(then) { const f = $("#fade"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); setTimeout(then, reduce ? 0 : 250) }
+
+function enterTitle() { closed($("#book-title")); $("#book-title").classList.remove("moving") }
+function enterList() { deleting = false; renderList(); pick(sel, false) }
+function pick(i, pulse = true) { sel = i; const w = worlds[i]; if (!w) return;
+  orbit.setWorld(w.seed); if (!pulse) orbit.pulse = 0;
+  $("#w-name").textContent = w.name; $("#w-seed").textContent = "Seed " + w.seed;
+  $("#w-info").textContent = `Erstellt ${w.created}  ·  Zuletzt gespielt ${w.last}  ·  ${w.play}`;
+  document.querySelectorAll(".wrow[data-i]").forEach(r => r.classList.toggle("on", +r.dataset.i === i)) }
+function renderList() { const box = $("#list-right"); box.innerHTML = "";
+  if (deleting) { const w = worlds[sel];
+    box.innerHTML = `<div class="heading">Welt löschen?</div><div class="orn" style="width:300px"><i></i><b></b><i></i></div>
+      <div class="note" style="font-size:16px;color:var(--text);margin:8px 0 12px;white-space:normal">„${esc(w.name)}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.</div>
+      <button class="entry small danger" data-act="delete-confirm">Endgültig löschen</button><button class="entry small" data-act="delete-cancel">Abbrechen</button>`;
+    return }
+  box.insertAdjacentHTML("beforeend", `<div class="heading">Welten</div><div class="orn" style="width:300px;margin-bottom:6px"><i></i><b></b><i></i></div>`);
+  worlds.forEach((w, i) => { const row = document.createElement("button"); row.className = "wrow"; row.dataset.i = i;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 16; const p = new Planet(w.seed, 16); p.render(0); cv.getContext("2d").drawImage(p.cv, 0, 0);
+    row.append(cv); row.insertAdjacentHTML("beforeend", `<span><div class="n">${esc(w.name)}</div><div class="s num">${esc(w.last)} · ${esc(w.play)}</div></span>`);
+    row.onmouseenter = row.onfocus = () => { if (sel !== i) pick(i) }; row.onclick = () => act("world-play"); box.append(row) });
+  box.insertAdjacentHTML("beforeend", `<div class="wrow broken"><span><div class="s">Unlesbare Welt (3fa1b2c4)</div></span></div>`);
+  box.insertAdjacentHTML("beforeend", `<div style="height:8px"></div><button class="entry small" data-act="new">+ Neue Welt</button><button class="entry small" data-act="list-back">Zurück</button>`);
+  if (message) box.insertAdjacentHTML("beforeend", `<div class="note" style="margin-top:6px">${message}</div>`) }
+
+const nwPlanetCv = $("#nw-planet");
+let previewPlanet = null, lifting = null;
+function drawInkPlanet(cv, seed, N, planet = null, t = 0) { const ctx = cv.getContext("2d"), G = cv.width, c = G / 2; ctx.clearRect(0, 0, G, G);
+  const p = planet || new Planet(seed, N); p.render(t); ctx.drawImage(p.cv, c - N / 2, c - N / 2);
+  ctx.fillStyle = "#7a4b27"; const R = N / 2 + 3;
+  for (let a = 0; a < Math.PI * 2; a += .02) { const gap = [0, 1, 2, 3].some(q => Math.abs(a - q * Math.PI / 2) < .09 || Math.abs(a - Math.PI * 2) < .09); if (!gap) ctx.fillRect(Math.floor(c + Math.cos(a) * R), Math.floor(c + Math.sin(a) * R), 1, 1) }
+  for (let q = 0; q < 4; q++) ctx.fillRect(Math.round(c + Math.cos(q * Math.PI / 2) * R) - 1, Math.round(c + Math.sin(q * Math.PI / 2) * R) - 1, 2, 2) }
+function seedFor(text) { const s = text.trim(); if (!s) return null; return /^\d+$/.test(s) ? s.replace(/^0+(?=\d)/, "") : String(strHash(s)) }
+let rolledSeed = "";
+function updateNew() { const s = seedFor($("#nw-seed").value);
+  $("#nw-hint").textContent = s === null ? "Zufällig gewürfelt: " + rolledSeed : "Welt-Seed: " + s;
+  previewPlanet = new Planet(s ?? rolledSeed, 40); drawInkPlanet(nwPlanetCv, null, 40, previewPlanet, performance.now() / 1000) }
+$("#nw-seed").addEventListener("input", updateNew);
+const elBox = $("#els");
+ELEMENTS.forEach(([id, name], i) => { const b = document.createElement("button"); b.className = "el"; b.innerHTML = `<img alt="" src="${A.elements[id]}">${name}`;
+  b.onclick = () => { element = i; renderElements() }; elBox.append(b) });
+function renderElements() { [...elBox.children].forEach((b, i) => b.classList.toggle("on", i === element)); $("#el-line").textContent = ELEMENTS[element][2]; drawCore() }
+function drawCore() { const cv = $("#core"), ctx = cv.getContext("2d"), G = 52, c = 26, col = ELEMENTS[element][3]; ctx.clearRect(0, 0, G, G);
+  const r = mulberry(5);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const dx = x + .5 - c, dy = y + .5 - c, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), edge = 21 + 2.2 * Math.sin(a * 5 + 1) + 1.4 * Math.sin(a * 9);
+    if (d < edge - 1) { ctx.fillStyle = "#13172b"; ctx.fillRect(x, y, 1, 1) } else if (d < edge) { ctx.fillStyle = "#8a5a2e"; ctx.fillRect(x, y, 1, 1) } }
+  ctx.fillStyle = "#2a3150"; for (let a = 0; a < Math.PI * 2; a += .14) ctx.fillRect(Math.floor(c + Math.cos(a) * 14), Math.floor(c + Math.sin(a) * 14), 1, 1);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const d = Math.hypot(x + .5 - c, y + .5 - c);
+    if (d >= 7 && d < 9.5) { const lit = d < 8.2 ? 1 : .6; ctx.fillStyle = `rgb(${col.map(v => Math.round(v * lit)).join(",")})`; ctx.fillRect(x, y, 1, 1) }
+    else if (d < 7) { ctx.fillStyle = "#0c0f1f"; ctx.fillRect(x, y, 1, 1) } }
+  const icon = new Image(); icon.onload = () => ctx.drawImage(icon, c - 4.5 | 0, c - 4.5 | 0); icon.src = A.elements[ELEMENTS[element][0]];
+  ctx.fillStyle = "#4fd8c8"; for (const a of [.6, 2.3, 3.9, 5.3]) { let x = c + Math.cos(a) * 22, y = c + Math.sin(a) * 22; for (let i = 0; i < 4; i++) { x += Math.cos(a); y += Math.sin(a) + (r() - .5) * .8; ctx.fillRect(x | 0, y | 0, 1, 1) } } }
+function enterNew() { const book = $("#book-new"); rolledSeed = String(1000000 + Math.floor(Math.random() * 9e9)); updateNew(); renderElements(); playClip(book, "open", () => idle(book)) }
+function enterDetail() { const w = worlds[sel] || worlds[0], book = $("#book-detail");
+  $("#d-name").textContent = w.name; $("#d-seed").textContent = "Seed " + w.seed; drawInkPlanet($("#d-planet"), w.seed, 64);
+  $("#d-rows").innerHTML = `<dt>Erstellt</dt><dd>${w.created}</dd><dt>Zuletzt gespielt</dt><dd>${w.last}</dd><dt>Spielzeit</dt><dd>${w.play}</dd>`;
+  playClip(book, "open", () => idle(book)) }
+let loadStart = 0, loadName = "", birthNext = false, birthStart = 0;
+const PHASES = [["Gelände", .55], ["Startplatz", .1], ["Umgebung", .2], ["Vorwärmen", .15]];
+function phaseText(k) { let at = 0;
+  for (const [name, w] of PHASES) { if (k < at + w) { const f = (k - at) / w;
+      return name === "Gelände" ? `Gelände entsteht · ${Math.round(f * 25)} / 25 Bereiche` : name === "Startplatz" ? "Suche einen sicheren Startplatz …"
+        : name === "Umgebung" ? "Pflanzen, Wasser und Bauten werden gesetzt …" : "Bereite Licht und Klang vor …" } at += w }
+  return "Bereit." }
+function drawBar(k, t) { const cv = $("#l-bar"), ctx = cv.getContext("2d"), W = 200, H = 16; ctx.clearRect(0, 0, W, H);
+  const x0 = 6, x1 = W - 6, y0 = 5, y1 = 11, inner = x1 - x0 - 2;
+  ctx.fillStyle = "#1a0f08"; ctx.fillRect(x0 - 1, y0 - 2, x1 - x0 + 2, y1 - y0 + 4);
+  ctx.fillStyle = "#b87a40"; ctx.fillRect(x0, y0 - 1, x1 - x0, 1); ctx.fillStyle = "#875127"; ctx.fillRect(x0, y1, x1 - x0, 1);
+  ctx.fillStyle = "#e3a861"; ctx.fillRect(x0, y0 - 1, 1, y1 - y0 + 2); ctx.fillStyle = "#875127"; ctx.fillRect(x1 - 1, y0 - 1, 1, y1 - y0 + 2);
+  ctx.fillStyle = "#0b0e1e"; ctx.fillRect(x0 + 1, y0, inner, y1 - y0);
+  const fill = Math.round(inner * k);
+  for (let x = 0; x < fill; x++) { const f = x / inner, col = mix([88, 127, 255], [111, 242, 224], f);
+    ctx.fillStyle = `rgb(${col})`; ctx.fillRect(x0 + 1 + x, y0, 1, y1 - y0);
+    ctx.fillStyle = `rgba(255,255,255,${(x + Math.floor(t * 14)) % 9 === 0 ? .55 : .22})`; ctx.fillRect(x0 + 1 + x, y0, 1, 1);
+    ctx.fillStyle = "rgba(0,0,20,.28)"; ctx.fillRect(x0 + 1 + x, y1 - 1, 1, 1) }
+  let at = 0; PHASES.forEach(([, w], i) => { at += w; if (i === PHASES.length - 1) return; const x = Math.round(x0 + 1 + inner * at), lit = k >= at;
+    ctx.fillStyle = lit ? "#7ff7e6" : "#b87a40"; ctx.fillRect(x, y0 - 4, 1, 2); ctx.fillRect(x - 1, y0 - 3, 3, 1); ctx.fillRect(x, y1 + 2, 1, 2); ctx.fillRect(x - 1, y1 + 2, 3, 1) });
+  if (k > 0) { const hx = x0 + 1 + fill, cy = 8; ["..X..", ".XXX.", "XXLXX", ".XXX.", "..X.."].forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch === ".") return;
+      ctx.fillStyle = ch === "L" ? "#e9fffb" : xx < 2 ? "#5fe3d2" : "#2a9d90"; ctx.fillRect(hx - 2 + xx, cy - 2 + yy, 1, 1) })) }
+  $("#l-phases").innerHTML = PHASES.map(([name, w], i) => { const start = PHASES.slice(0, i).reduce((a, p) => a + p[1], 0);
+    return `<span style="color:${k >= start + w ? "var(--rift)" : k >= start ? "var(--accent)" : "var(--dim)"}">${name}</span>` }).join("  ·  ") }
+function enterLoad() { const w = worlds[sel] || worlds[0]; $("#l-name").textContent = loadName || w.name; orbitLoad.setWorld(w.seed); orbitLoad.pulse = 0; orbitLoad.progress = null; orbitLoad.speed = .9;
+  orbitLoad.birth = birthNext && !reduce ? 0 : null; birthNext = false; birthStart = loadStart = performance.now(); $("#l-text").textContent = "Die Welt öffnet sich …";
+  document.querySelectorAll("#s-load .load-ui").forEach(e => { e.classList.remove("appear"); void e.offsetWidth; e.classList.add("appear") }) }
+
+const SETTINGS = [
+  ["Allgemein", [["Sprache", "Deutsch"]]],
+  ["Grafik", [["Anzeige", "Fenster"], ["Fenstergröße", "1280 × 800"], ["Monitor", "Monitor 1"], ["V-Sync", "An"], ["Bildrate", "Unbegrenzt"]]],
+  ["Audio", [["Gesamt", 80], ["Musik", 70], ["Umgebung", 80], ["Effekte", 80], ["Oberfläche", 70], ["Stumm", "Aus"]]],
+  ["Steuerung", null],
+];
+/* Every keyboard and mouse action of InputBindings, grouped; "lock" = reserved (Esc, left mouse). */
+const CONTROLS = [
+  ["Bewegung", [["Vorwärts", "W", "↑"], ["Zurück", "S", "↓"], ["Links", "A", "←"], ["Rechts", "D", "→"], ["Sprinten", "Shift", ""], ["Springen", "Leertaste", ""], ["Sitzen", "C", ""], ["Winken", "V", ""]]],
+  ["Rissgerät", [["Benutzen", "Linke Maus", "", "lock"], ["Auswahlrad", "Rechte Maus", ""], ["Pipette", "Mittl. Maus", ""], ["Modus 1", "1", ""], ["Modus 2", "2", ""], ["Modus 3", "3", ""], ["Modus 4", "4", ""], ["Modus 5", "5", ""],
+    ["Pinsel größer", "]", ""], ["Pinsel kleiner", "[", ""], ["Weich / hart", "H", ""], ["Fusion", "F", ""], ["Drehen", "R", ""], ["Ebene sperren", "Q", ""], ["Ganze Platte", "Shift", ""], ["Einrichtungsring", "G", ""], ["Raster", "N", ""], ["Rückgängig", "Strg+Z", ""], ["Wiederholen", "Strg+Y", ""]]],
+  ["Kamera & Spiel", [["Interagieren", "E", ""], ["Hineinzoomen", "=", "Rad ↑"], ["Herauszoomen", "-", "Rad ↓"], ["Schnellspeichern", "F5", ""], ["Menü", "Esc", "", "lock"]]],
+  ["Controller", null],
+];
+const ROWS_PER_PAGE = 11;
+let setTab = 0, group = 0, page = 0, capture = null;
+const cats = $("#cats"), groupsBox = $("#groups");
+SETTINGS.forEach(([name], i) => { const b = document.createElement("button"); b.className = "el"; b.textContent = name;
+  b.onclick = () => { setTab = i; page = 0; capture = null; renderSettings() }; cats.append(b) });
+function pagesOf(rows) { return Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE)) }
+function renderSettings() { [...cats.children].forEach((b, i) => b.classList.toggle("on", i === setTab));
+  const controls = SETTINGS[setTab][0] === "Steuerung";
+  groupsBox.hidden = !controls; groupsBox.innerHTML = "";
+  if (controls) CONTROLS.forEach(([name, rows], i) => { const b = document.createElement("button"); b.className = "el" + (i === group ? " on" : "");
+    b.innerHTML = `${esc(name)}<span style="margin-left:auto;color:var(--ink-dim)">${rows ? rows.length : ""}</span>`;
+    b.onclick = () => { group = i; page = 0; capture = null; renderSettings() }; groupsBox.append(b) });
+  const body = $("#set-body"), foot = $("#set-foot");
+  foot.innerHTML = "";
+  if (!controls) { $("#set-title").textContent = SETTINGS[setTab][0];
+    body.innerHTML = SETTINGS[setTab][1].map(([key, v]) => typeof v === "number"
+      ? `<div class="prow"><span>${key}</span><div class="pbar"><span style="width:${v}%"></span></div></div>`
+      : `<div class="prow"><span>${key}</span><span class="v">${v}</span></div>`).join(""); return }
+  const [gname, rows] = CONTROLS[group]; $("#set-title").textContent = gname;
+  if (!rows) { body.innerHTML = `<div class="prow"><span>Totzone</span><div class="pbar"><span style="width:25%"></span></div></div>
+      <div class="ps" style="margin-top:6px">Belegung: linker Stick bewegt, RT benutzt, LT Auswahlrad, Steuerkreuz Modus und Pinsel, A springen, X interagieren, Y sitzen, RB sprinten, Start Menü.</div>
+      <div class="ps">Neu belegen ab A9 (Plan); bis dahin nur Anzeige.</div>`; return }
+  const pages = pagesOf(rows); page = Math.min(page, pages - 1);
+  const shown = rows.slice(page * ROWS_PER_PAGE, (page + 1) * ROWS_PER_PAGE);
+  body.innerHTML = `<div class="brow" style="color:var(--ink-dim)"><span></span><span style="text-align:center">1</span><span style="text-align:center">2</span></div>` + shown.map((row, n) => {
+    const idx = page * ROWS_PER_PAGE + n, lock = row[3] === "lock";
+    const key = slot => { const v = row[1 + slot], waiting = capture && capture.idx === idx && capture.slot === slot;
+      return `<button class="key${lock ? " lock" : waiting ? " wait" : v ? "" : " empty"}" data-idx="${idx}" data-slot="${slot}" ${lock ? 'title="Fest belegt"' : ""}>${waiting ? "Taste …" : v ? esc(v) : "–"}</button>` };
+    const warn = capture && capture.conflict && capture.idx === idx ? `<span class="warn">${esc(capture.conflict)}</span>` : "";
+    return `<div class="brow"><span>${esc(row[0])}${lock ? " ·" : ""}</span>${key(0)}${key(1)}${warn}</div>` }).join("");
+  foot.innerHTML = `<button class="pbtn sub" data-act="page-back" ${page === 0 ? "disabled style=\"opacity:.3\"" : ""}>‹</button><span>Seite ${page + 1} / ${pages} · Klick auf ein Feld belegt neu</span><button class="pbtn sub" data-act="page-fwd" ${page >= pages - 1 ? "disabled style=\"opacity:.3\"" : ""}>›</button>` }
+$("#set-body").addEventListener("click", e => { const k = e.target.closest(".key"); if (!k || k.classList.contains("lock")) return;
+  capture = { idx: +k.dataset.idx, slot: +k.dataset.slot }; renderSettings() });
+function keyName(e) { const named = { " ": "Leertaste", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Shift: "Shift", Control: "Strg", Alt: "Alt" };
+  return named[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key) }
+document.addEventListener("keydown", e => { if (!capture || current !== "settings") return; e.preventDefault(); e.stopImmediatePropagation();
+  if (e.key === "Escape") { capture = null; renderSettings(); return }
+  const rows = CONTROLS[group][1], name = keyName(e), other = rows.findIndex((r, i) => (r[1] === name || r[2] === name) && !(i === capture.idx));
+  rows[capture.idx][1 + capture.slot] = name;
+  const conflict = other >= 0 ? `Auch bei „${rows[other][0]}“ – dort wird sie entfernt.` : "";
+  if (other >= 0) { const r = rows[other]; if (r[1] === name) r[1] = ""; else r[2] = "" }
+  capture = conflict ? { idx: capture.idx, slot: -1, conflict } : null; renderSettings() }, true);
+function enterSettings() { const book = $("#book-set"); renderSettings(); playClip(book, "open", () => idle(book)) }
+
+/* ---------- actions ---------- */
+function act(a) { switch (a) {
+  case "play": playClip($("#book-title"), "open", () => fade(() => show("list"))); break;
+  case "settings": returnTo = current; show("settings"); break;
+  case "settings-back": playClip($("#book-set"), "close", () => fade(() => show(returnTo === "settings" ? "title" : returnTo))); break;
+  case "world-play": loadName = ""; fade(() => show("load")); break;
+  case "world-detail": fade(() => show("detail")); break;
+  case "world-delete": deleting = true; message = ""; renderList(); break;
+  case "delete-cancel": deleting = false; renderList(); pick(sel, false); break;
+  case "delete-confirm": worlds.splice(sel, 1); sel = 0; deleting = false; message = "Welt gelöscht."; renderList(); if (worlds.length) pick(0); break;
+  case "new": message = ""; fade(() => show("new")); break;
+  case "list-back": show("title"); break;
+  case "new-back": playClip($("#book-new"), "close", () => fade(() => show("list"))); break;
+  case "detail-back": playClip($("#book-detail"), "close", () => fade(() => show("list"))); break;
+  case "create": { const name = $("#nw-name").value.trim() || "Welt", seed = seedFor($("#nw-seed").value) ?? rolledSeed;
+    worlds.unshift({ name, seed, created: "07.10.2026", last: "gerade eben", play: "0 min" }); sel = 0; loadName = name; birthNext = true;
+    const lift = $("#lift"), src = $("#nw-planet"), k = $("#box").clientWidth / 960, sr = $("#stage").getBoundingClientRect(), pr = src.getBoundingClientRect();
+    const fromX = (pr.left - sr.left) / k + 24, fromY = (pr.top - sr.top) / k + 24;
+    lifting = new Planet(seed, 100); lift.classList.remove("fly");
+    lift.style.transform = `translate(${fromX - 480}px, ${fromY - 220}px) scale(${40 / 200})`; lift.hidden = false; src.style.visibility = "hidden";
+    const book = $("#book-new"); $("#s-new .hints").style.opacity = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => { lift.classList.add("fly"); lift.style.transform = "none" }));
+    setTimeout(() => playClip(book, "close", () => book.classList.add("gone")), reduce ? 0 : 150);
+    setTimeout(() => { show("load"); lift.hidden = true; lifting = null; lift.classList.remove("fly"); src.style.visibility = ""; book.classList.remove("gone"); $("#s-new .hints").style.opacity = "" }, reduce ? 0 : 1550); break }
+  case "page-fwd": playClip($("#book-set"), "turn_fwd", () => { page++; idle($("#book-set")); renderSettings() }); break;
+  case "page-back": playClip($("#book-set"), "turn_back", () => { page--; idle($("#book-set")); renderSettings() }); break;
+  case "load-cancel": show("list"); break;
+  case "to-title": show("title"); break } }
+$("#stage").addEventListener("click", e => { const t = e.target.closest("[data-act]"); if (t) act(t.dataset.act) });
+$("#stage").addEventListener("mouseover", e => { const t = e.target.closest(".entry"); if (t && document.activeElement !== t) t.focus({ preventScroll: true }) });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return;
+  const back = { list: "list-back", new: "new-back", detail: "detail-back", load: "load-cancel", settings: "settings-back" }[current]; if (back) act(back) });
+
+/* ---------- loop + fit ---------- */
+let lastDraw = 0;
+function loop(now) { requestAnimationFrame(loop); if (now - lastDraw < 80) return; lastDraw = now; const t = now / 1000;
+  if (current !== "pause") drawSpace(reduce ? 0 : t);
+  if (current === "list") orbit.draw(reduce ? 0 : t);
+  if (current === "load") { if (orbitLoad.birth !== null) { orbitLoad.birth = Math.min(1, (now - birthStart) / 1300); if (orbitLoad.birth >= 1) { orbitLoad.birth = null; orbitLoad.pulse = 1; loadStart = now } else loadStart = now }
+    const k = Math.min(1, (now - loadStart) / 5200); orbitLoad.draw(reduce ? 0 : t); drawBar(k, t);
+    $("#l-text").textContent = k >= 1 ? "Hier startet die Welt. Zurück zur Auswahl …" : phaseText(k);
+    if (k >= 1 && now - loadStart > 6600) show("list") }
+  if (lifting) { lifting.render(reduce ? 0 : t); const lc = $("#lift").getContext("2d"); lc.clearRect(0, 0, 100, 100); lc.drawImage(lifting.cv, 0, 0) }
+  if (current === "new") { const p = previewPlanet; if (p) drawInkPlanet(nwPlanetCv, null, 40, p, t) } }
+function fit() { const box = $("#box"), k = box.clientWidth / 960; $("#stage").style.transform = `scale(${k})`; box.style.height = 540 * k + "px" }
+addEventListener("resize", fit); fit();
+show("title"); requestAnimationFrame(loop);
+</script>
