@@ -1,0 +1,64 @@
+{
+ "schema_version": 2,
+ "character": "hohlspinne_lump",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_96",
+ "frame_size": [
+  96,
+  96
+ ],
+ "pivot": [
+  48,
+  72
+ ],
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "fly": true
+ },
+ "timing_ms": {
+  "fly": [
+   100,
+   100,
+   100,
+   100
+  ]
+ },
+ "height_px": {
+  "fly": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "fly": [
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "events": {},
+ "frame_semantics": {
+  "fly": [
+   "wound",
+   "quarter",
+   "half",
+   "three_quarter"
+  ]
+ },
+ "pose_style": {
+  "fly": "neutral"
+ }
+}

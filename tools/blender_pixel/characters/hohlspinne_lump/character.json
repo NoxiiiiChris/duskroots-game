@@ -1,0 +1,315 @@
+{
+ "character": "hohlspinne_lump",
+ "parent": "hohlspinne",
+ "profile": "duskroot_pixel_creature_96",
+ "blend": "art/blender/creatures/hohlspinne/hohlspinne_lump_master.blend",
+ "direction_root": "HOHLSPINNE_LUMP_ROOT",
+ "rig": "HOHLSPINNE_LUMP_RIG",
+ "prefix": "HOHLSPINNE_LUMP",
+ "decisions": {
+  "note": "User decision 2026-10-09: the Hohlspinne's ranged attack is a lump of thread that slows the player for 2 s, its own small Blender object like the Eisschnepfe's ice shard",
+  "technique": "characters/hohlspinne_lump/build_master.py models it from triangles (creature_thrown.py); light, bands, style, palette and ramps are the spider's (the build refuses a difference)",
+  "size": "a ball of 0.22 master m (about 16 px, 13 cm in the game at the spider's pixel size 0.0079) with three loose threads trailing 0.3 m",
+  "colour": "always silk pale (user 2026-10-09, picked over the rift's element colour): it is rendered in the tones of the spider's mark ramp and the game does not recolour it",
+  "approved": "user 2026-10-09: form and size approved (\"Passt so\")"
+ },
+ "source_model": {
+  "game_pixel_size": 0.0079,
+  "note": "no source model: modelled from triangles in characters/hohlspinne_lump/build_master.py (creature_thrown.py)"
+ },
+ "light": {
+  "note": "Toon light of a self-modelled creature: its texture is flat tones, so the light carries the whole shading. Four steps, each 0.55 of the one above (linear), which is one step along a ramp (ramp_palette.py)",
+  "steps": [
+   [
+    0.0,
+    0.166375
+   ],
+   [
+    0.18,
+    0.3025
+   ],
+   [
+    0.5,
+    0.55
+   ],
+   [
+    0.85,
+    1.0
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   10,
+   8,
+   10
+  ],
+  "glow": [
+   255,
+   0,
+   128
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "glow",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "energy_mode": "area",
+  "note": "nothing on the spider glows (user 2026-10-09): the glow band is reserved and never rendered; look A (standard)"
+ },
+ "palette": [
+  [
+   16,
+   9,
+   24
+  ],
+  [
+   24,
+   17,
+   33
+  ],
+  [
+   35,
+   27,
+   45
+  ],
+  [
+   50,
+   40,
+   60
+  ],
+  [
+   70,
+   56,
+   79
+  ],
+  [
+   95,
+   79,
+   103
+  ],
+  [
+   128,
+   108,
+   132
+  ],
+  [
+   77,
+   73,
+   64
+  ],
+  [
+   103,
+   98,
+   85
+  ],
+  [
+   135,
+   129,
+   114
+  ],
+  [
+   178,
+   170,
+   150
+  ],
+  [
+   232,
+   222,
+   196
+  ],
+  [
+   87,
+   80,
+   81
+  ],
+  [
+   117,
+   109,
+   107
+  ],
+  [
+   155,
+   147,
+   139
+  ],
+  [
+   206,
+   196,
+   180
+  ],
+  [
+   10,
+   8,
+   10
+  ],
+  [
+   255,
+   0,
+   128
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "palette_note": "ramp_palette.py --write: every colour of character.json ramps plus the reserved bands",
+ "ramps": {
+  "chitin": [
+   [
+    16,
+    9,
+    24
+   ],
+   [
+    24,
+    17,
+    33
+   ],
+   [
+    35,
+    27,
+    45
+   ],
+   [
+    50,
+    40,
+    60
+   ],
+   [
+    70,
+    56,
+    79
+   ],
+   [
+    95,
+    79,
+    103
+   ],
+   [
+    128,
+    108,
+    132
+   ]
+  ],
+  "mark": [
+   [
+    77,
+    73,
+    64
+   ],
+   [
+    103,
+    98,
+    85
+   ],
+   [
+    135,
+    129,
+    114
+   ],
+   [
+    178,
+    170,
+    150
+   ],
+   [
+    232,
+    222,
+    196
+   ]
+  ],
+  "fang": [
+   [
+    87,
+    80,
+    81
+   ],
+   [
+    117,
+    109,
+    107
+   ],
+   [
+    155,
+    147,
+    139
+   ],
+   [
+    206,
+    196,
+    180
+   ]
+  ]
+ },
+ "fx_bands": {
+  "core": [
+   135,
+   129,
+   114
+  ],
+  "silk": [
+   178,
+   170,
+   150
+  ],
+  "thread": [
+   232,
+   222,
+   196
+  ]
+ },
+ "fx_bands_note": "each a tone of the parent's ramps (ramp, index): core = mark[2], silk = mark[3], thread = mark[4]",
+ "animations": {
+  "fly": {
+   "action": "HOHLSPINNE_LUMP_FLY",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "wound",
+    "quarter",
+    "half",
+    "three_quarter"
+   ],
+   "frame_count_rationale": "the lump turns a quarter about its flight per pose, 4 x 100 ms loop: its wound threads wander, the loose ends wave behind it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ },
+ "canonical_reference": "art/blender/creatures/hohlspinne/concept/south.png",
+ "canonical_reference_sha256": "6aaef2704dd148e25e733e49f2b6237a6beac78cb1cc3f085e458f573504d8db",
+ "canonical_reference_note": "the hohlspinne's concept view (its look source); the object has no reference of its own"
+}
