@@ -107,6 +107,11 @@ var _rifts := TerrainRifts.new()
 ## A test stage (AncientStage, user 2026-09-30): every cell takes this climate
 ## biome ("" = the normal climate rules); set before the first chunk.
 var forced_climate := ""
+## A cave's space (A4.8, user 2026-10-09): the cells are this layout's floors
+## in solid rock, with no lakes, streams, forms or landmarks ("" and null:
+## the overworld); set before the first chunk.
+var cave: CaveLayout
+var cave_id := ""
 
 static func create(seed: WorldSeed, config: WorldGenerationConfig, world: String = "overworld") -> TerracedWorldGenerator:
 	if seed==null or WorldSeed.create(seed.value)==null or config==null or not config.valid() or not WorldContract.token(world): return null
@@ -130,6 +135,7 @@ func valid() -> bool:
 func identity() -> String:
 	if not valid(): return ""
 	var stage := "" if forced_climate.is_empty() else "|climate:"+forced_climate
+	if cave!=null: stage += "|cave:%s|%d" % [cave_id,cave.tier]
 	return _seed.domain_hash("generator",CONTRACT+"|"+str(VERSION)+"|"+_world+"|"+_config.identity()+stage)
 
 static func _noise(seed_value: int, frequency: float, octaves: int) -> FastNoiseLite:
@@ -238,6 +244,9 @@ class Field:
 	## Relief shape at the cell's sample point (TerrainRelief.shape):
 	## Vector4(continuous height m, mountain mask, cliffiness, natural ground m).
 	func shape(x: int, y: int) -> Vector4:
+		if owner.cave!=null:
+			var floor := float(owner.cave.level(x,y))*STEP_METRES
+			return Vector4(floor,0.0,0.0,floor)
 		return TerrainRelief.shape(self,x,y)
 
 	## The cell's centre in the noise domain (climate and the ash relief).
@@ -251,6 +260,7 @@ class Field:
 	## Height in whole 0.25 m steps with the landmarks (TerrainLandmarks)
 	## standing on it.
 	func raw_steps(x: int, y: int) -> int:
+		if owner.cave!=null: return owner.cave.level(x,y)
 		var key := Vector2i(x,y)
 		var cached: Variant = raw.get(key)
 		if cached!=null: return cached
@@ -264,6 +274,7 @@ class Field:
 	## shape); under a lake its bed, stepping down BED_BAND steps per band of
 	## depth, at least one step below the water.
 	func natural_steps(x: int, y: int) -> int:
+		if owner.cave!=null: return owner.cave.level(x,y)
 		var ground := shape(x,y).w
 		if ground<WATER_METRES: return maxi(-maxi(1,(floori(-ground/STEP_METRES)/BED_BAND)*BED_BAND),TerrainEdits.MIN_HEIGHT)
 		if climate(x,y)==TerrainAsh.BIOME:
@@ -277,6 +288,7 @@ class Field:
 	## Height in 0.25 m steps with the stream beds cut in
 	## (TerrainStreams.level_of).
 	func level(x: int, y: int) -> int:
+		if owner.cave!=null: return owner.cave.level(x,y)
 		var key := Vector2i(x,y)
 		var cached: Variant = beds.get(key)
 		if cached!=null: return cached
@@ -291,12 +303,14 @@ class Field:
 
 	## The cell's stream data (TerrainStreams.region_cells), empty without.
 	func stream_info(x: int, y: int) -> Dictionary:
+		if owner.cave!=null: return {}
 		return TerrainStreams.cells_of(self,x,y).get(Vector2i(x,y),{})
 
 	## Height in 0.25 m steps before the depth forms: one-cell spikes, pits,
 	## ridges and trenches removed (lake beds stay as generated, dry ground
 	## stays at or above the lakes' level).
 	func base_level(x: int, y: int) -> int:
+		if owner.cave!=null: return owner.cave.level(x,y)
 		var key := Vector2i(x,y)
 		var cached: Variant = bases.get(key)
 		if cached!=null: return cached
@@ -311,6 +325,7 @@ class Field:
 	## depth forms (TerrainDepths) carved in, at most
 	## TerrainDepths.MAX_DEPTH_STEPS below it, and their rims raised.
 	func terrain_level(x: int, y: int) -> int:
+		if owner.cave!=null: return owner.cave.level(x,y)
 		var key := Vector2i(x,y)
 		var cached: Variant = levels.get(key)
 		if cached!=null: return cached
@@ -324,6 +339,7 @@ class Field:
 
 	## TerrainDepths.shape_at of a cell: Vector3i(carve, raise, own water level).
 	func form_at(x: int, y: int) -> Vector3i:
+		if owner.cave!=null: return Vector3i(TerrainDepths.NO_CARVE,TerrainDepths.NO_RAISE,TerrainDepths.NO_TABLE)
 		var key := Vector2i(x,y)
 		var cached: Variant = forms.get(key)
 		if cached!=null: return cached
@@ -334,12 +350,15 @@ class Field:
 	## The level (steps) water fills a cell's ground up to: a crater or
 	## mountain lake's own, else the lakes' (groundwater).
 	func water_table(x: int, y: int) -> int:
+		# A cave holds no groundwater: its table lies under every floor.
+		if owner.cave!=null: return TerrainEdits.MIN_HEIGHT
 		var own := form_at(x,y).z
 		return own if own!=TerrainDepths.NO_TABLE else WATER_LEVEL
 
 	## Whether the continuous height lies below the lakes' level: a natural
 	## lake, whose bed is kept as generated.
 	func lake_ground(x: int, y: int) -> bool:
+		if owner.cave!=null: return false
 		return shape(x,y).x<WATER_METRES
 
 	## Whether water fills a cell: ground below its water level (a lake,
@@ -380,6 +399,7 @@ class Field:
 	func climate(x: int, y: int) -> String:
 		var key := Vector2i(x,y)
 		if biomes.has(key): return biomes[key]
+		if owner.cave!=null: return CaveLayout.BIOME
 		if not owner.forced_climate.is_empty():
 			biomes[key] = owner.forced_climate
 			return owner.forced_climate
@@ -421,6 +441,7 @@ class Field:
 	## smooth across a lake, so the mesher draws the ice's edge between the
 	## cells (TerrainContourField "frost").
 	func frost(x: int, y: int) -> float:
+		if owner.cave!=null: return -FROZEN
 		if not owner.forced_climate.is_empty(): return FROZEN if owner.forced_climate=="snow" else -FROZEN
 		var surface := float(water_table(x,y))*STEP_METRES
 		if surface>SNOW_METRES: return FROZEN

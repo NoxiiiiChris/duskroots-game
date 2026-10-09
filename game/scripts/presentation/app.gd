@@ -51,6 +51,8 @@ var menu_open := true
 var diagnostic_time := 0.0
 var focus := Vector3.ZERO
 var session: DuskrootSession
+## The overworld and the caves behind its rifts (A4.8).
+var spaces: WorldSpaces
 var music: MusicDirector
 var audio: AudioDirector
 var ambience: AmbienceDirector
@@ -172,6 +174,8 @@ func _ready() -> void:
 	session = DuskrootSession.new()
 	add_child(session)
 	session.configure(self)
+	spaces = WorldSpaces.create(self)
+	add_child(spaces)
 	animation_showcase = AnimationShowcase.new()
 	add_child(animation_showcase)
 	animation_showcase.configure(self)
@@ -265,6 +269,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		mobs.configure(world_root,player,session.world)
 		_configure_edit_authority()
 	if stage: ancient_stage = AncientStage.attach(self)
+	spaces.open()
 	if target!=null:
 		menu_open = true
 		menu_scrim.show()
@@ -280,7 +285,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 func set_world_paused(paused: bool) -> void:
 	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	# The stage keeps its mobs off (AncientStage.attach).
-	for node: Variant in [session,world_root,player,flashlight,mobs if ancient_stage==null else null,base,tool_layer]:
+	for node: Variant in [session,spaces,world_root,player,flashlight,mobs if ancient_stage==null else null,base,tool_layer]:
 		if node!=null and is_instance_valid(node):
 			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
 
@@ -305,6 +310,7 @@ func close_world(save: bool) -> bool:
 	if animation_showcase!=null and animation_showcase.is_open(): animation_showcase.close()
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
+	spaces.close()
 	for node: Node in [base,mobs,flashlight,player,world_root,ancient_stage]:
 		if node!=null and is_instance_valid(node):
 			remove_child(node)
@@ -420,6 +426,8 @@ func _physics_process(_delta: float) -> void:
 	if not world_ready:
 		_advance_load()
 		return
+	# Between two spaces the player is held (WorldSpaces).
+	if spaces.busy(): return
 	world_root.set_focus(player.position)
 	player.read_ground(world_root)
 	# Streaming can lag a sprinting player; never let them walk off loaded ground.
@@ -506,6 +514,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact") and mobs!=null and mobs.interact():
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("interact") and spaces.interact():
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact") and near_trace!=null and is_instance_valid(near_trace) and tool!=null \

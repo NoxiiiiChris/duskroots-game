@@ -38,6 +38,14 @@ var spawn_biome := ""
 ## centre (the spawn anchor) and the player within stage_half_m of it.
 var stage_biome := ""
 var stage_half_m := 0.0
+## The space this world is (A4.8 caves): "" the overworld, else the id of
+## the rift whose cave `cave` lays out (set before _ready; WorldSpaces).
+var space := ""
+var cave: CaveLayout
+## The edits and structures were handed in loaded (WorldSpaces).
+var keeps_edits := false
+## Out of the scene tree for a while: leaving the tree closes nothing.
+var parked := false
 var terrain: Dictionary = {}
 var status := "LOADING"
 var failure := ""
@@ -92,7 +100,9 @@ func _ready() -> void:
 		fail(runtime.failed)
 		return
 	runtime.generator.forced_climate = stage_biome
-	if not edits_folder.is_empty():
+	runtime.generator.cave = cave
+	runtime.generator.cave_id = space
+	if not edits_folder.is_empty() and not keeps_edits:
 		var loaded := edits.load_folder(edits_folder)
 		if loaded.ok: loaded = structures.load_folder(edits_folder)
 		if not loaded.ok:
@@ -121,7 +131,7 @@ func _ready() -> void:
 	structure_view.name = "Structures"
 	add_child(structure_view)
 	structure_view.configure(self)
-	spawn_anchor = TerrainSpots.near(runtime.generator,SPAWN)
+	spawn_anchor = TerrainSpots.near(runtime.generator,SPAWN) if cave==null else Vector3(cave.arrival.x,SPAWN.y,cave.arrival.y)
 	if not spawn_biome.is_empty():
 		var anchor: Variant = ground.biome_point(spawn_biome,spawn_anchor)
 		if anchor!=null: spawn_anchor = anchor
@@ -301,7 +311,8 @@ func _physics_process(_delta: float) -> void:
 		if not runtime.collision_ready(key,int(body.get_meta("token"))):
 			fail("Stale collision completion")
 			return
-		prop_field.place(body,coord)
+		# A cave's rock carries none of the overworld's props.
+		if cave==null: prop_field.place(body,coord)
 		cover.queue(body,coord)
 		cover.queue_neighbours(coord)
 		chunk_resident.emit(key,coord)
@@ -586,6 +597,10 @@ static func _wait(job: Dictionary) -> void:
 	else: WorkerThreadPool.wait_for_task_completion(job.task)
 
 func _exit_tree() -> void:
+	if not parked: shut()
+
+## Ends the world's workers and streaming (leaving the tree, or freed parked).
+func shut() -> void:
 	for key: String in _rebuilds:
 		_wait(_rebuilds[key])
 	_rebuilds.clear()

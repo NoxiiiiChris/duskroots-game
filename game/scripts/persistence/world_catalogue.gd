@@ -14,6 +14,8 @@ const DESCRIPTOR_FILE := "world.json"
 const SAVE_FILE := "save.json"
 ## Terrain edit region files (TerrainEdits), the only allowed subfolder.
 const EDITS_FOLDER := "edits"
+## A world's caves (A4.8): one folder per rift id beside the edits.
+const CAVES_FOLDER := "caves"
 const MAX_DESCRIPTOR_BYTES := 16384
 const MAX_WORLDS := 200
 
@@ -118,8 +120,15 @@ func delete(world_id: String) -> Dictionary:
 	if inside.get_base_dir()!=parent or not DirAccess.dir_exists_absolute(folder): return _failure(DuskrootLocale.t("MSG_WORLD_NOT_FOUND"))
 	if find(world_id)==null: return _failure(DuskrootLocale.t("MSG_WORLD_UNREADABLE"))
 	for sub: String in DirAccess.get_directories_at(folder):
+		if sub==CAVES_FOLDER and _only_caves(folder+"/"+sub): continue
 		if sub!=EDITS_FOLDER or not DirAccess.get_directories_at(folder+"/"+sub).is_empty(): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
 	var error := OK
+	if DirAccess.dir_exists_absolute(folder+"/"+CAVES_FOLDER):
+		for cave: String in DirAccess.get_directories_at(folder+"/"+CAVES_FOLDER):
+			error = _remove_folder(folder+"/"+CAVES_FOLDER+"/"+cave)
+			if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
+		error = _remove_folder(folder+"/"+CAVES_FOLDER)
+		if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
 	if DirAccess.dir_exists_absolute(folder+"/"+EDITS_FOLDER):
 		# Only the world's own edit files (regions and interrupted temp files).
 		for file: String in DirAccess.get_files_at(folder+"/"+EDITS_FOLDER):
@@ -129,6 +138,18 @@ func delete(world_id: String) -> Dictionary:
 	error = _remove_folder(folder)
 	if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
 	return {"ok":true,"message":DuskrootLocale.t("MSG_WORLD_DELETED")}
+
+## Whether `folder` holds nothing but the world's own caves: one flat folder
+## per rift id with region files of edits and structures (and interrupted
+## temp files) only.
+static func _only_caves(folder: String) -> bool:
+	if not DirAccess.get_files_at(folder).is_empty(): return false
+	for cave: String in DirAccess.get_directories_at(folder):
+		if TerrainRifts.region_from_id(cave)==null or not DirAccess.get_directories_at(folder+"/"+cave).is_empty(): return false
+		for file: String in DirAccess.get_files_at(folder+"/"+cave):
+			var name := file.trim_suffix(".tmp")
+			if not (name.ends_with(".dked") or name.ends_with(".dkst")): return false
+	return true
 
 ## Removes the files of one flat folder, the descriptor last so an
 ## interrupted delete stays listable, then the folder itself.

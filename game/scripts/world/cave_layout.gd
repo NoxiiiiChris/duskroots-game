@@ -27,6 +27,8 @@ const ROCK_STEPS := 176
 const DEPTH_STEPS := 192
 ## Level difference between neighbouring cells a body still walks (0.5 m).
 const WALK_STEPS := 2
+## The rock's biome (its ground and wall looks).
+const BIOME := "stone"
 const STEP := TerracedWorldGenerator.STEP_METRES
 const CELL := 2.0
 ## Rooms stand on a grid of slots this many cells wide; a slot holds at most
