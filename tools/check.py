@@ -242,6 +242,9 @@ commands = [
     # Performance package 1: the scatter's memo of neighbour chunks places
     # the same props in any walking order.
     ('scatter-memo-tests', ['--headless', '--script', 'res://tests/test_scatter_memo.gd']),
+    # Performance package 2: the creature frame loader names the frames the
+    # libraries build from.
+    ('creature-frame-loader-tests', ['--headless', '--script', 'res://tests/test_creature_frame_loader.gd']),
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),

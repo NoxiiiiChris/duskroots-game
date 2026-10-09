@@ -55,12 +55,15 @@ static func plan(seed: WorldSeed, coord: ChunkCoord, kind: String) -> Array:
 			"z":centre_z+sin(angle)*spread,"rng":(digest.substr(28,8).hex_to_int()+i*7919)|1})
 	return group
 
-func on_resident(key: String, coord: ChunkCoord) -> void:
-	var world := director.world
-	for kind: String in KINDS:
-		if not FragmentMob.library_exists(str(KINDS[kind].root)): continue
-		for spawn: Dictionary in plan(world.runtime.seed,coord,kind):
-			_spawn(key,kind,spawn)
+## True when the chunk plans creatures of `kind` and their export exists.
+func plans(coord: ChunkCoord, kind: String) -> bool:
+	return FragmentMob.library_exists(str(KINDS[kind].root)) and not plan(director.world.runtime.seed,coord,kind).is_empty()
+
+## Spawns the chunk's creatures of one kind.
+func spawn_kind(key: String, coord: ChunkCoord, kind: String) -> void:
+	if not FragmentMob.library_exists(str(KINDS[kind].root)): return
+	for spawn: Dictionary in plan(director.world.runtime.seed,coord,kind):
+		_spawn(key,kind,spawn)
 
 func _spawn(key: String, kind: String, spawn: Dictionary) -> void:
 	var world := director.world

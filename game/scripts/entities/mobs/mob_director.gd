@@ -44,6 +44,8 @@ var companion: Moosling
 var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
 ## Glutkaefer, Eisschnepfe, Kiesel-Molch (fragment mobs, 2026-09-29).
 var fragments := FragmentSpawner.new()
+## Loads a creature's frames on threads before its first spawn.
+var frame_loader := CreatureFrameLoader.new()
 ## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
 var ground: Callable
 
@@ -55,6 +57,8 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	fragments.name = "Fragments"
 	fragments.configure(self)
 	add_child(fragments)
+	frame_loader.name = "FrameLoader"
+	add_child(frame_loader)
 	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
 	var space := world.get_world_3d()
 	ground = func(x: float, z: float, from_y: float) -> Dictionary:
@@ -161,13 +165,29 @@ static func fadenfuchs_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	return {"spawn_id":"fadenfuchs@"+coord.key(),"x":x,"z":z,"element":element,"juvenile":juvenile,
 		"rng":digest.substr(28,8).hex_to_int()|1}
 
-## The spawns of a resident chunk run as jobs of the chunk, one per kind,
-## inside the world's frame budget (evicting the chunk drops the waiting ones).
+## The spawns of a resident chunk run as jobs of the chunk, one per planned
+## kind, inside the world's frame budget (evicting the chunk drops the
+## waiting ones), each once its creature's frames are loaded (frame_loader).
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
-	world.queue_job(SPAWN_JOB,key,_spawn_moosling.bind(key,coord))
-	world.queue_job(SPAWN_JOB,key,_spawn_fadenfuchs.bind(key,coord))
-	world.queue_job(SPAWN_JOB,key,_spawn_slime.bind(key,coord))
-	world.queue_job(SPAWN_JOB,key,fragments.on_resident.bind(key,coord))
+	var seed := world.runtime.seed
+	if not moosling_for(seed,coord,starter_position()).is_empty():
+		_spawn_loaded(key,[Moosling.DATA_ROOT],_spawn_moosling.bind(key,coord))
+	var fox := fadenfuchs_for(seed,coord)
+	if not fox.is_empty():
+		_spawn_loaded(key,[Fadenfuchs.JUVENILE_DATA_ROOT if fox.juvenile else Fadenfuchs.DATA_ROOT],_spawn_fadenfuchs.bind(key,coord))
+	var slime := spawn_for(seed,coord)
+	if not slime.is_empty():
+		# A form's library is named by the plain one's data: the plain one first.
+		frame_loader.request([SlimeMotion.DATA_ROOT],func() -> void:
+			_spawn_loaded(key,[SlimeForm.root(SlimeMotion.DATA_ROOT,str(slime.element))],_spawn_slime.bind(key,coord)))
+	for kind: String in FragmentSpawner.KINDS:
+		if fragments.plans(coord,kind): _spawn_loaded(key,[str(FragmentSpawner.KINDS[kind].root)],fragments.spawn_kind.bind(key,coord,kind))
+
+## Queues `spawn` as a job of the chunk `key` once the libraries `roots` are
+## loaded, if the chunk is still resident then.
+func _spawn_loaded(key: String, roots: Array[String], spawn: Callable) -> void:
+	frame_loader.request(roots,func() -> void:
+		if world!=null and world.terrain.has(key): world.queue_job(SPAWN_JOB,key,spawn))
 
 ## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
 func on_plot(point: Vector3) -> bool:
