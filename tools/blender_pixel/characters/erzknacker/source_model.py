@@ -74,6 +74,8 @@ JOINT_WIDTH = 0.014
 EDGE_HEIGHT = 0.016
 DARK_PLATES = 0.4           # share of the plates one tone darker
 BACK_SEAM = 0.008           # half width of the seam between the wing cases
+# Pores in the stone: cells per metre, a pore's size in metres, the share of cells with one.
+PORE_CELLS, PORE_SIZE, PORE_SHARE = 26.0, 0.021, 0.3
 
 
 def shell_height(x: float, y: float) -> float:
@@ -82,18 +84,9 @@ def shell_height(x: float, y: float) -> float:
     return SHELL_CENTRE.z + SHELL_RADII.z * math.sqrt(max(0.0, u))
 
 
-def pressed(floor: float, share: float):
-    """Presses everything below `floor` flat to `share` of its depth."""
-    def move(p: Vector) -> Vector:
-        if p.z < floor:
-            p.z = floor - (floor - p.z) * share
-        return p
-    return move
-
-
 def wing_case() -> bmesh.types.BMesh:
     def flare(p: Vector) -> Vector:
-        p = pressed(SHELL_FLOOR, SHELL_FLOOR_SHARE)(p)
+        p = cs.pressed(SHELL_FLOOR, SHELL_FLOOR_SHARE)(p)
         if SHELL_FLOOR <= p.z < SHELL_FLOOR + RIM_HEIGHT:
             grow = 1.0 + RIM_FLARE * (1.0 - (p.z - SHELL_FLOOR) / RIM_HEIGHT)
             p.x = SHELL_CENTRE.x + (p.x - SHELL_CENTRE.x) * grow
@@ -135,11 +128,6 @@ def leg_points(y: float, yaw_deg: float) -> tuple[Vector, Vector, Vector, Vector
         point.z = height
         return point
     return hip, at(KNEE_OUT, KNEE_Z), at(ANKLE_OUT, ANKLE_Z), at(FOOT_OUT, FOOT_Z), out
-
-
-def cone(base, tip, radius: float, rnd) -> bmesh.types.BMesh:
-    """A faceted spike (tooth, claw)."""
-    return cs.facet(mk.limb([tuple(base), tuple(tip)], [radius, radius * 0.12], rnd, 5, 0.0))
 
 
 def crystal(foot: Vector, radius: float, height: float, lean: Vector, rnd) -> tuple[bmesh.types.BMesh, bmesh.types.BMesh]:
@@ -206,7 +194,7 @@ def build() -> dict:
     src.pair(wing_case(), "shell", "elytron")
     src.add(cs.ellipsoid((0.0, 0.15, 0.15), (0.27, 0.34, 0.10), 3), "under", "abdomen")
     src.add(cs.ellipsoid((0.0, -0.2, 0.14), (0.24, 0.16, 0.09), 3), "under", "thorax")
-    src.add(cs.shape(cs.ellipsoid(COLLAR_CENTRE, COLLAR_RADII, 4), pressed(COLLAR_FLOOR, 0.3)), "collar", "thorax")
+    src.add(cs.shape(cs.ellipsoid(COLLAR_CENTRE, COLLAR_RADII, 4), cs.pressed(COLLAR_FLOOR, 0.3)), "collar", "thorax")
     src.add(cs.ellipsoid(HEAD_CENTRE, HEAD_RADII, 3), "head", "head")
     src.add(cs.ellipsoid((0.0, -0.47, 0.215), (0.115, 0.075, 0.05), 3), "brow", "head")
     src.both(mk.blob((0.118, -0.475, 0.2), 0.032, rnd, 0.0, detail=2), "eye", "head")
@@ -215,7 +203,7 @@ def build() -> dict:
     src.pair(flat_jaw(mk.limb(JAW_ROOT, JAW_ROOT_RADII, rnd, 10, 0.0)), "jaw_root", "mandible")
     src.pair(flat_jaw(mk.limb(JAW_TIP, JAW_TIP_RADII, rnd, 10, 0.0)), "jaw_tip", "mandible_tip")
     for (bx, by), (tx, ty), bone in JAW_TEETH:
-        src.pair(cone((bx, by, jaw_height(by)), (tx, ty, jaw_height(ty)), TOOTH_RADIUS, rnd), "jaw_tip", bone)
+        src.pair(cs.spike((bx, by, jaw_height(by)), (tx, ty, jaw_height(ty)), TOOTH_RADIUS, rnd), "jaw_tip", bone)
 
     # antennae: a curved feeler with a club
     src.pair(mk.limb(ANTENNA, ANTENNA_RADII, rnd, 6, 0.0), "antenna", "antenna")
@@ -238,7 +226,7 @@ def build() -> dict:
         for turn in (-1.0, 1.0):
             claw_tip = tip + (out * math.cos(CLAW_SPLAY) + side_way * turn * math.sin(CLAW_SPLAY)) * CLAW_LENGTH
             claw_tip.z = 0.0
-            src.pair(cone(tip, claw_tip, CLAW_RADIUS, rnd), "claw", f"leg_{key}_foot")
+            src.pair(cs.spike(tip, claw_tip, CLAW_RADIUS, rnd), "claw", f"leg_{key}_foot")
 
     # ore: clusters of crystals grown out of the wing cases
     for clusters, side in ((ORE_LEFT, ".L"), (ORE_RIGHT, ".R")):
@@ -257,6 +245,7 @@ def plates(scale: float, back_gap: bool):
         lit_edge = cs.both_of(nt, cs.seams(nt, cs.moved(nt, at, (0.0, 0.0, EDGE_HEIGHT)), scale, JOINT_WIDTH),
                               cs.invert(nt, joints))
         stone = cs.pick(nt, cs.cell_pick(nt, at, scale, DARK_PLATES), STONE[7], STONE[6])
+        stone = cs.pick(nt, cs.dots(nt, at, PORE_CELLS, PORE_SIZE, PORE_SHARE), stone, STONE[5])
         armour = cs.pick(nt, joints, cs.pick(nt, lit_edge, stone, STONE[8]), STONE[4])
         if back_gap:
             return cs.pick(nt, cs.less(nt, cs.axis(nt, at, 1), COLLAR_BACK), STONE[4], armour)
@@ -274,7 +263,7 @@ LOOKS = {
     "under": flat(STONE[4]),
     "head": flat(STONE[5]),
     "brow": flat(STONE[7]),
-    "leg": flat(STONE[6]),
+    "leg": lambda nt, at: cs.pick(nt, cs.dots(nt, at, PORE_CELLS, PORE_SIZE, PORE_SHARE), STONE[6], STONE[5]),
     "joint": flat(STONE[7]),
     "antenna": flat(STONE[5]),
     "jaw_root": flat(BONE[3]),

@@ -2,10 +2,11 @@
 
 A self-modelled creature renders the parts the game recolours in a key ramp (character.json "ramps",
 `ramp_palette.py`): the exact colours of that ramp are swapped for a variant's colours, step by step.
-character.json "variants" lists them: name -> {"ramp": key ramp, "colours": dark to light, as many as
-the key ramp, "label": the sheet's caption, optional "glow": true}.
+character.json "variants" lists them: name -> {"label": the sheet's caption, "ramps": {key ramp:
+colours, dark to light, as many as the key ramp}, "bands": {band: colour} (a glow band's colour, which
+the game tints), optional "glow": true}.
 
-    python3 tools/blender_pixel/ramp_variants.py <creature> [--clip static] [--scale 2] [--views s,se,e]
+    python3 tools/blender_pixel/ramp_variants.py <creature> [--clip static] [--scale 2] [--views s,se,e] [--columns 1]
     -> build/sprites/<creature>/variants_<clip>.png (first frame of each view, on a mid and a dark ground)
 
 A glowing variant gets a stepped halo here as a hint; the real glow is the game shader's.
@@ -57,7 +58,22 @@ def halo(frame: Image.Image, colours: set[tuple]) -> Image.Image:
     return out
 
 
-def build(creature: str, clip: str, scale: int, views: list[str]) -> Path:
+def swaps(char: dict, name: str, variant: dict) -> dict[tuple, tuple]:
+    """A variant's colour swap: every key ramp colour and band colour -> its new colour."""
+    swap: dict[tuple, tuple] = {}
+    for ramp, colours in variant.get("ramps", {}).items():
+        key = char["ramps"][ramp]
+        if len(colours) != len(key):
+            raise SystemExit(f"variant {name}: {len(colours)} colours for the {len(key)} of ramp {ramp}")
+        swap.update({tuple(old): tuple(new) for old, new in zip(key, colours)})
+    for band, colour in variant.get("bands", {}).items():
+        swap[tuple(char["bands"][band])] = tuple(colour)
+    return swap
+
+
+def build(creature: str, clip: str, scale: int, views: list[str], columns: int) -> Path:
+    """One tile per variant (its views side by side, captioned), `columns` tiles a row; the whole grid once
+    on each ground."""
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     root = REPO / "build" / "sprites" / creature
     frames = [Image.open(sorted((root / "exports" / "frames" / clip / view).glob("*.png"))[0]).convert("RGBA")
@@ -66,24 +82,23 @@ def build(creature: str, clip: str, scale: int, views: list[str]) -> Path:
     box = (min(b[0] for b in boxes) - PAD, min(b[1] for b in boxes) - PAD,
            max(b[2] for b in boxes) + PAD, max(b[3] for b in boxes) + PAD)
     w, h = box[2] - box[0], box[3] - box[1]
-    variants = char["variants"]
-    sheet = Image.new("RGB", (w * len(views) * len(GROUNDS), (h + LABEL_H) * len(variants)), GROUNDS[0])
+    variants = list(char["variants"].items())
+    rows = -(-len(variants) // columns)
+    tile_w, tile_h = w * len(views), h + LABEL_H
+    sheet = Image.new("RGB", (tile_w * columns, tile_h * rows * len(GROUNDS)), GROUNDS[0])
     captions = []
-    for row, (name, variant) in enumerate(variants.items()):
-        key = [tuple(c) for c in char["ramps"][variant["ramp"]]]
-        new = [tuple(c) for c in variant["colours"]]
-        if len(new) != len(key):
-            raise SystemExit(f"variant {name}: {len(new)} colours for the {len(key)} of ramp {variant['ramp']}")
-        top = row * (h + LABEL_H)
-        captions.append((PAD * scale, top * scale, variant.get("label", name)))
-        for g, ground in enumerate(GROUNDS):
+    for g, ground in enumerate(GROUNDS):
+        for index, (name, variant) in enumerate(variants):
+            swap = swaps(char, name, variant)
+            left, top = (index % columns) * tile_w, (g * rows + index // columns) * tile_h
+            captions.append(((left + PAD) * scale, top * scale, variant.get("label", name)))
             for v, frame in enumerate(frames):
-                tile = recolour(frame, dict(zip(key, new))).crop(box)
+                tile = recolour(frame, swap).crop(box)
                 if variant.get("glow"):
-                    tile = halo(tile, set(new))
-                cell = Image.new("RGB", (w, h + LABEL_H), ground)
+                    tile = halo(tile, set(swap.values()))
+                cell = Image.new("RGB", (w, tile_h), ground)
                 cell.paste(tile, (0, LABEL_H), tile)
-                sheet.paste(cell, ((g * len(views) + v) * w, top))
+                sheet.paste(cell, (left + v * w, top))
     sheet = sheet.resize((sheet.width * scale, sheet.height * scale), Image.Resampling.NEAREST)
     draw = ImageDraw.Draw(sheet)
     for x, y, text in captions:
@@ -99,8 +114,9 @@ def main() -> None:
     ap.add_argument("--clip", default="static")
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--views", default="s,se,e")
+    ap.add_argument("--columns", type=int, default=1, help="variants per row")
     a = ap.parse_args()
-    print(build(a.creature, a.clip, a.scale, a.views.split(",")))
+    print(build(a.creature, a.clip, a.scale, a.views.split(","), a.columns))
 
 
 if __name__ == "__main__":

@@ -11,8 +11,9 @@ kit (`creature_master.py`) imports it exactly like a Meshy source: mesh
     Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/source_model.py
 
 Parts are the prop kit's small bmeshes (`props/model_kit.py`: blob, limb,
-lathe, crystal) plus `shape` to sculpt them and `facet` to keep hard edges
-(the creature kit shades every face smooth).
+lathe, crystal) and the ones here (`ellipsoid`, `plate`, `spike`), with
+`shape` to sculpt them and `facet` to keep hard edges (the creature kit shades
+every face smooth).
 
 Looks are flat tones, never gradients: the toon light carries the shading and
 the pixel post snaps every lit tone to the palette, so a look picks its tones
@@ -20,7 +21,8 @@ from character.json "ramps" and draws shapes with them (plates, seams, bands;
 `ramp_palette.py` proves that every tone stays on its ramp under the light).
 A look is a function (node tree, object-space position) -> colour socket,
 built from the helpers below: masks are 0/1 sockets (`less`, `seams`,
-`cell_pick`, `both_of`, `either`, `invert`), `pick` chooses between two tones.
+`cell_pick`, `dots`, `oval`, `stripes`, `facing`, `both_of`, `either`, `invert`),
+`pick` chooses between two tones.
 """
 from __future__ import annotations
 
@@ -45,6 +47,7 @@ ARMATURE_NAME = "SourceArmature"
 # armature and the glTF importer's bone shape.
 DROP_OBJECTS = ["Icosphere", ARMATURE_NAME]
 FACET_ANGLE = math.radians(28.0)   # edges sharper than this stay hard on a faceted part
+SPIKE_POINT = 0.12                 # a spike's radius at its tip, as a share of its base radius
 BAKE_MARGIN_PX = 6
 UV_ISLAND_MARGIN = 0.002
 UV_ANGLE = math.radians(66.0)
@@ -86,6 +89,35 @@ def ellipsoid(centre, radii, detail: int = 3) -> bmesh.types.BMesh:
     bmesh.ops.create_icosphere(part, subdivisions=detail, radius=1.0)
     return shape(part, lambda p: Vector((centre[0] + p.x * radii[0], centre[1] + p.y * radii[1],
                                          centre[2] + p.z * radii[2])))
+
+
+def plate(outline: list[tuple[float, float]], height: float, thickness: float) -> bmesh.types.BMesh:
+    """A flat part (wing, fin, leaf): the outline (x, y), counter-clockwise from above, at `height`,
+    `thickness` thick."""
+    part = bmesh.new()
+    top = [part.verts.new((x, y, height + thickness * 0.5)) for x, y in outline]
+    bottom = [part.verts.new((x, y, height - thickness * 0.5)) for x, y in outline]
+    part.faces.new(top)
+    part.faces.new(bottom[::-1])
+    for i in range(len(outline)):
+        j = (i + 1) % len(outline)
+        part.faces.new((top[j], top[i], bottom[i], bottom[j]))
+    bmesh.ops.recalc_face_normals(part, faces=part.faces[:])
+    return part
+
+
+def spike(base, tip, radius: float, rnd, sides: int = 5) -> bmesh.types.BMesh:
+    """A faceted spike from `base` to `tip` (tooth, claw, fang)."""
+    return facet(model_kit.limb([tuple(base), tuple(tip)], [radius, radius * SPIKE_POINT], rnd, sides, 0.0))
+
+
+def pressed(floor: float, share: float) -> Callable[[Vector], Vector]:
+    """For `shape`: presses everything below the height `floor` flat to `share` of its depth."""
+    def move(p: Vector) -> Vector:
+        if p.z < floor:
+            p.z = floor - (floor - p.z) * share
+        return p
+    return move
 
 
 # ---------------------------------------------------------------- looks
@@ -140,6 +172,23 @@ def axis(nt: bpy.types.NodeTree, at: Socket, index: int, absolute: bool = False)
     return _math(nt, "ABSOLUTE", node.outputs[index]) if absolute else node.outputs[index]
 
 
+def oval(nt: bpy.types.NodeTree, at: Socket, centre: tuple, radii: tuple, mirror_x: bool = False) -> Socket:
+    """The mask of an oval mark: inside the ellipsoid of `radii` round `centre`; with `mirror_x` also
+    its mirror image on the other side."""
+    total = None
+    for index in range(3):
+        offset = _math(nt, "SUBTRACT", axis(nt, at, index, absolute=mirror_x and index == 0), centre[index])
+        share = _math(nt, "DIVIDE", offset, radii[index])
+        square = _math(nt, "MULTIPLY", share, share)
+        total = square if total is None else _math(nt, "ADD", total, square)
+    return less(nt, total, 1.0)
+
+
+def stripes(nt: bpy.types.NodeTree, value: Socket, per_metre: float, share: float) -> Socket:
+    """The mask of bands across a coordinate: `per_metre` of them, each `share` of its spacing wide."""
+    return less(nt, _math(nt, "FRACT", _math(nt, "MULTIPLY", value, per_metre)), share)
+
+
 def moved(nt: bpy.types.NodeTree, at: Socket, offset: tuple) -> Socket:
     """The position `offset` metres on: a pattern looked up there lies shifted the other way."""
     node = nt.nodes.new("ShaderNodeVectorMath")
@@ -147,6 +196,27 @@ def moved(nt: bpy.types.NodeTree, at: Socket, offset: tuple) -> Socket:
     nt.links.new(at, node.inputs[0])
     node.inputs[1].default_value = offset
     return node.outputs[0]
+
+
+def direction(nt: bpy.types.NodeTree, at: Socket, centre: tuple) -> Socket:
+    """The unit vector from `centre` to the position: where on a round body a point lies."""
+    offset = nt.nodes.new("ShaderNodeVectorMath")
+    offset.operation = "SUBTRACT"
+    nt.links.new(at, offset.inputs[0])
+    offset.inputs[1].default_value = centre
+    unit = nt.nodes.new("ShaderNodeVectorMath")
+    unit.operation = "NORMALIZE"
+    nt.links.new(offset.outputs[0], unit.inputs[0])
+    return unit.outputs[0]
+
+
+def facing(nt: bpy.types.NodeTree, way: Socket, toward: tuple, angle: float) -> Socket:
+    """The mask of a round patch: where the unit vector `way` lies within `angle` (radians) of `toward`."""
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    nt.links.new(way, dot.inputs[0])
+    dot.inputs[1].default_value = tuple(Vector(toward).normalized())
+    return _math(nt, "GREATER_THAN", dot.outputs["Value"], math.cos(angle))
 
 
 def _cells(nt: bpy.types.NodeTree, at: Socket, scale: float, feature: str) -> bpy.types.Node:
@@ -168,6 +238,15 @@ def cell_pick(nt: bpy.types.NodeTree, at: Socket, scale: float, share: float) ->
     node = nt.nodes.new("ShaderNodeSeparateColor")
     nt.links.new(colour, node.inputs[0])
     return less(nt, node.outputs["Red"], share)
+
+
+def dots(nt: bpy.types.NodeTree, at: Socket, scale: float, size: float, share: float) -> Socket:
+    """Scattered round flecks (pores, bristles' sheen): in a random `share` of cells of about
+    1 / `scale` metres, a dot `size` metres across at the cell's middle."""
+    node = _cells(nt, at, scale, "F1")
+    split = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(node.outputs["Color"], split.inputs[0])
+    return both_of(nt, less(nt, node.outputs["Distance"], size * scale * 0.5), less(nt, split.outputs["Red"], share))
 
 
 # ---------------------------------------------------------------- source

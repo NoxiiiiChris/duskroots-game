@@ -1,0 +1,296 @@
+{
+ "character": "glimmfalter",
+ "profile": "duskroot_pixel_creature_128",
+ "blend": "art/blender/creatures/glimmfalter/glimmfalter_master.blend",
+ "direction_root": "GLIMMFALTER_ROOT",
+ "rig": "GLIMMFALTER_RIG",
+ "prefix": "GLIMMFALTER",
+ "decisions": {
+  "source": "Documentation/domains/entities/cave-creatures-brief.md (user 2026-10-09)",
+  "model": "self-modelled (source_model.py), no triangle limit, built efficiently",
+  "look": "a dark moth with glowing wing patches, antenna clubs and eyes",
+  "glow": "the colour of the rift's element (the game tints the glow band)",
+  "size": "medium: wingspan about 0.4 m; a swarm",
+  "pivot": "one pivot in every direction"
+ },
+ "source_model": {
+  "file": "art/blender/creatures/glimmfalter/source/glimmfalter_source.glb",
+  "sha256": "c43c49d7fbb6a3308b6aa2e0fb973fba4b7f5d7d99444e161a7b00b83a41089c",
+  "origin": "tools/blender_pixel/characters/glimmfalter/source_model.py (self-modelled, creature_source.py)",
+  "object": "Mesh0",
+  "drop_objects": [
+   "Icosphere",
+   "SourceArmature"
+  ],
+  "facing": "the model faces -Y (South): head and antennae at -Y",
+  "real_scale": 1.0,
+  "scale_note": "the source is modelled in real metres: wingspan 0.42 m",
+  "game_pixel_size": 0.0079,
+  "game_pixel_size_note": "game AnimatedSprite3D pixel_size; master metres = real metres x (profile metres per px / game_pixel_size)",
+  "ground_band": 0.03,
+  "texture_size": 1024
+ },
+ "light": {
+  "note": "Toon light of a self-modelled creature: its texture is flat tones, so the light carries the whole shading. Four steps, each 0.55 of the one above (linear), which is one step along a ramp (ramp_palette.py)",
+  "steps": [
+   [
+    0.0,
+    0.166375
+   ],
+   [
+    0.18,
+    0.3025
+   ],
+   [
+    0.5,
+    0.55
+   ],
+   [
+    0.85,
+    1.0
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   10,
+   8,
+   10
+  ],
+  "glow": [
+   250,
+   236,
+   190
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "glow",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "energy_mode": "area",
+  "note": "glow = the exact colour of the glowing texels (wing patches, antenna clubs, eyes), the game's glow source, tinted by the rift's element; look A (standard)"
+ },
+ "canonical_reference": "art/blender/creatures/glimmfalter/concept/south.png",
+ "canonical_reference_sha256": "93b7ffaec56fad9361ae444606266c27da46dbd37a5d574f1723188c1b5ec06a",
+ "canonical_reference_note": "the concept blockout the user decided on (2026-10-09, sheet 2, glow B, front view): a self-modelled creature has no reference sheet",
+ "reference_dir": "art/blender/creatures/glimmfalter/concept",
+ "compare": {
+  "title": "Glimmfalter",
+  "crop": [
+   0,
+   0,
+   128,
+   128
+  ],
+  "ground_row": 112,
+  "colour_mode": "glow",
+  "reference_title": "Konzept (Blockout, vom Nutzer gewählt)",
+  "reference_note": "Selbst modelliert: das freigegebene Blockout von vorn, keine Referenzansichten."
+ },
+ "animations": {},
+ "ramps": {
+  "chitin": [
+   [
+    16,
+    9,
+    24
+   ],
+   [
+    24,
+    17,
+    33
+   ],
+   [
+    35,
+    27,
+    45
+   ],
+   [
+    50,
+    40,
+    60
+   ],
+   [
+    70,
+    56,
+    79
+   ],
+   [
+    95,
+    79,
+    103
+   ],
+   [
+    128,
+    108,
+    132
+   ]
+  ]
+ },
+ "ramps_note": "dark to light, neighbours one light step apart (ramp_palette.py --series): chitin = body and wings, the Hohlspinne's ramp (top 128,108,132, every step down turned by -2,-3,4)",
+ "palette": [
+  [
+   16,
+   9,
+   24
+  ],
+  [
+   24,
+   17,
+   33
+  ],
+  [
+   35,
+   27,
+   45
+  ],
+  [
+   50,
+   40,
+   60
+  ],
+  [
+   70,
+   56,
+   79
+  ],
+  [
+   95,
+   79,
+   103
+  ],
+  [
+   128,
+   108,
+   132
+  ],
+  [
+   10,
+   8,
+   10
+  ],
+  [
+   250,
+   236,
+   190
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "glow": {
+  "note": "wing patches, antenna clubs and eyes: baked in the glow band's colour",
+  "rules": [
+   {
+    "name": "patches",
+    "hue": [
+     38,
+     54
+    ],
+    "min_sat": 0.15,
+    "max_sat": 0.35,
+    "min_value": 0.94
+   }
+  ]
+ },
+ "palette_note": "ramp_palette.py --write: every colour of character.json ramps plus the reserved bands",
+ "variants": {
+  "nature": {
+   "label": "Natur",
+   "bands": {
+    "glow": [
+     167,
+     217,
+     152
+    ]
+   },
+   "glow": true
+  },
+  "earth": {
+   "label": "Erde",
+   "bands": {
+    "glow": [
+     204,
+     179,
+     148
+    ]
+   },
+   "glow": true
+  },
+  "water": {
+   "label": "Wasser",
+   "bands": {
+    "glow": [
+     137,
+     189,
+     228
+    ]
+   },
+   "glow": true
+  },
+  "flame": {
+   "label": "Flamme",
+   "bands": {
+    "glow": [
+     240,
+     162,
+     137
+    ]
+   },
+   "glow": true
+  },
+  "frost": {
+   "label": "Frost",
+   "bands": {
+    "glow": [
+     189,
+     228,
+     243
+    ]
+   },
+   "glow": true
+  },
+  "sun": {
+   "label": "Sonne",
+   "bands": {
+    "glow": [
+     248,
+     211,
+     134
+    ]
+   },
+   "glow": true
+  },
+  "moon": {
+   "label": "Mond",
+   "bands": {
+    "glow": [
+     224,
+     224,
+     241
+    ]
+   },
+   "glow": true
+  },
+  "star": {
+   "label": "Stern",
+   "bands": {
+    "glow": [
+     239,
+     226,
+     255
+    ]
+   },
+   "glow": true
+  }
+ },
+ "variants_note": "the glow in the colour of the rift's element (user 2026-10-09): the game's creature glow shader tints the glow band (Entity.ELEMENT_TINTS, 35 % toward white as its core); shown here for the review only"
+}

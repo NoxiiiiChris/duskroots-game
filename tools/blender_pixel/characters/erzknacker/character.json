@@ -14,7 +14,7 @@
  },
  "source_model": {
   "file": "art/blender/creatures/erzknacker/source/erzknacker_source.glb",
-  "sha256": "96bb5f01c67d1940351604cf73e06e768f5744cc7e507f1250a7a4bd31d103c4",
+  "sha256": "52ec7177956c2cf0e3d636dea337554782d8c1d2706d5cfc2197316ebdfc9b95",
   "origin": "tools/blender_pixel/characters/erzknacker/source_model.py (self-modelled, creature_source.py)",
   "object": "Mesh0",
   "drop_objects": [
@@ -340,149 +340,153 @@
  "palette_note": "ramp_palette.py --write: every colour of character.json ramps plus the reserved bands",
  "variants": {
   "copper": {
-   "ramp": "ore",
    "label": "Kupfer",
-   "colours": [
-    [
-     60,
-     24,
-     30
-    ],
-    [
-     92,
-     38,
-     36
-    ],
-    [
-     132,
-     60,
-     42
-    ],
-    [
-     176,
-     90,
-     54
-    ],
-    [
-     218,
-     130,
-     76
-    ],
-    [
-     250,
-     184,
-     120
+   "ramps": {
+    "ore": [
+     [
+      60,
+      24,
+      30
+     ],
+     [
+      92,
+      38,
+      36
+     ],
+     [
+      132,
+      60,
+      42
+     ],
+     [
+      176,
+      90,
+      54
+     ],
+     [
+      218,
+      130,
+      76
+     ],
+     [
+      250,
+      184,
+      120
+     ]
     ]
-   ]
+   }
   },
   "iron": {
-   "ramp": "ore",
    "label": "Eisen",
-   "colours": [
-    [
-     34,
-     36,
-     52
-    ],
-    [
-     50,
-     54,
-     72
-    ],
-    [
-     72,
-     80,
-     98
-    ],
-    [
-     100,
-     110,
-     126
-    ],
-    [
-     136,
-     146,
-     158
-    ],
-    [
-     186,
-     194,
-     200
+   "ramps": {
+    "ore": [
+     [
+      34,
+      36,
+      52
+     ],
+     [
+      50,
+      54,
+      72
+     ],
+     [
+      72,
+      80,
+      98
+     ],
+     [
+      100,
+      110,
+      126
+     ],
+     [
+      136,
+      146,
+      158
+     ],
+     [
+      186,
+      194,
+      200
+     ]
     ]
-   ]
+   }
   },
   "silver": {
-   "ramp": "ore",
    "label": "Silber",
-   "colours": [
-    [
-     70,
-     74,
-     100
-    ],
-    [
-     100,
-     106,
-     134
-    ],
-    [
-     138,
-     146,
-     170
-    ],
-    [
-     178,
-     188,
-     206
-    ],
-    [
-     216,
-     224,
-     236
-    ],
-    [
-     246,
-     250,
-     255
+   "ramps": {
+    "ore": [
+     [
+      70,
+      74,
+      100
+     ],
+     [
+      100,
+      106,
+      134
+     ],
+     [
+      138,
+      146,
+      170
+     ],
+     [
+      178,
+      188,
+      206
+     ],
+     [
+      216,
+      224,
+      236
+     ],
+     [
+      246,
+      250,
+      255
+     ]
     ]
-   ]
+   }
   },
   "daemmererz": {
-   "ramp": "ore",
    "label": "Daemmererz (leuchtet)",
-   "glow": true,
-   "colours": [
-    [
-     48,
-     20,
-     84
-    ],
-    [
-     76,
-     34,
-     128
-    ],
-    [
-     112,
-     56,
-     178
-    ],
-    [
-     150,
-     90,
-     222
-    ],
-    [
-     190,
-     136,
-     250
-    ],
-    [
-     230,
-     196,
-     255
+   "ramps": {
+    "ore": [
+     [
+      48,
+      20,
+      84
+     ],
+     [
+      76,
+      34,
+      128
+     ],
+     [
+      112,
+      56,
+      178
+     ],
+     [
+      150,
+      90,
+      222
+     ],
+     [
+      190,
+      136,
+      250
+     ],
+     [
+      230,
+      196,
+      255
+     ]
     ]
-   ]
+   },
+   "glow": true
   }
  },
  "variants_note": "the ore of the beetle's vein (user 2026-10-09: four variants, Daemmererz glows): the game swaps the ore key ramp's exact colours for these, step by step; proposal for the model gate, the user decides"
