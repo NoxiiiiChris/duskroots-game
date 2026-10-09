@@ -551,6 +551,42 @@ python3 tools/blender_pixel/gait_review.py <id>; python3 tools/blender_pixel/com
 Blender --background --factory-startup --python tools/blender_pixel/characters/<thrown id>/build_master.py
 ```
 
+## Elementals (branch `feature/elementals`, 2026-10-09, pilot in work)
+
+The caves' mini bosses (decisions: `Documentation/domains/entities/cave-creatures-brief.md`, "Elementals"): floating
+figures after the user's image, one per element, each self-modelled with its own shapes. What all of them share
+lives in `tools/blender_pixel/elementals/`, so an element brings only its shapes and looks:
+
+- `layout.py` (pure Python): the blockout every figure is built on (each part's rest spot and size), the hover
+  height, the guide bones and the rig. **Every part has a bone of its own** in the model's axes (each torso stone,
+  the head with jaw and brows, the hands with three claws and a thumb, the growths, the chips), the hands hang on
+  the COG and not on the torso, and the whirl has a bone per tier. One rig for every element, so the motions are
+  written once.
+- `rig.py <id>` writes that rig (`rig_setup`) and the shared preview clips into a figure's character.json; neither
+  is edited in the JSON.
+- `kit.py` (inside Blender): the parts (`hewn` boulders, `shard` and `bipyramid` crystals whose faces wear their own
+  tones, `gem`, `slab`) and looks (`stone`: plates, joints with a lit edge, strata, pores, glowing veins).
+- `whirl.py`: the whirl round the lower body. It is **part of the figure**: modelled with it, on bones of the same
+  rig and rendered into the same frames, so body, hands and whirl cover each other correctly from every side and
+  in every pose (a whirl layer of its own would cover the free hands wrongly; a shader or particles cannot hold
+  the pixel look). It is built for one sector and set three times round the axis, and its looks are flat tones
+  that do not depend on the place, so **the spin shows the same picture after a third of a turn**: a loop clip's
+  length is a whole multiple of `poses.SPIN_LOOP`. Bands lean their outer face up into the light (the funnel
+  itself opens upward and would face the ground); a band carries a lit rim, a dark lower line and the wind's
+  streaks as strips of geometry.
+- `poses.py` (pure Python): the motions as functions of time, sampled at the 100 ms beat. Built as the rig gate's
+  previews (`"game": false`): `idle` (hover, the whirl turns one loop), `assemble` (a heap of rubble puts itself
+  together: the whirl grows out of the ground and carries part after part to its place) and `strike`.
+- `<element>.py` (so far `earth.py`): the element's own parts and looks.
+
+A figure is `characters/elemental_<element>/` (`source_model.py` on the layout's parts, `actions.py` that keys the
+shared motions) and builds like every self-modelled creature (`source_build.py <id>`). The earth pilot renders on
+the 384 px creature profile at 1.90 m.
+
+Open for the next package: the hands as layers and actors of their own (user 2026-10-09: they move free of the
+body in every direction, also seeking the player; in the rig they already hang free), the clip list, the effects
+of the attacks (FX layer), the model gate and the other seven elements.
+
 ## Ancients: order and production pattern (user 2026-09-30, 2026-10-02)
 
 The eight Ancients are built one after another in the order of `AncientRegistry`, each in its own fresh

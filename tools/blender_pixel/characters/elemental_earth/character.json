@@ -1,0 +1,977 @@
+{
+ "character": "elemental_earth",
+ "profile": "duskroot_pixel_creature_384",
+ "blend": "art/blender/creatures/elemental_earth/elemental_earth_master.blend",
+ "direction_root": "ELEMENTAL_EARTH_ROOT",
+ "rig": "ELEMENTAL_EARTH_RIG",
+ "prefix": "ELEMENTAL_EARTH",
+ "decisions": {
+  "source": "Documentation/domains/entities/cave-creatures-brief.md, section Elementals (user 2026-10-09)",
+  "model": "self-modelled (source_model.py, tools/blender_pixel/elementals/), no triangle limit, built efficiently",
+  "traits": "after the user's reference image: a heavy torso with a face, no legs, no arms, two clawed hands and rock chips that float free; the torso is one mass of stones (picked over the variant whose stones float apart)",
+  "whirl": "its lower body stands in a whirl of its element: here a close funnel of pale dust bands with stones and amber splinters (picked over an open whirl of streaks and debris); modelled and rigged with the figure, rendered into the same frames",
+  "rig": "every part on a bone of its own (elementals/layout.py), one rig and one set of clips for all eight elements: it puts itself together from rubble, falls apart and strikes; the hands move free of the body (in the game they are actors of their own and can seek the player)",
+  "role": "a mini boss that guards its chamber in a cave: it rests as a heap, wakes when the player enters, fights in two phases and falls back into a heap when the player leaves",
+  "size": "1.90 m to the crystals' tips while it hovers (the player is 1.75 m)",
+  "locomotion": "it glides evenly, its poses change at the 100 ms beat, the whirl leans into the way; start and stop clips, turns in 45 degree steps"
+ },
+ "source_model": {
+  "file": "art/blender/creatures/elemental_earth/source/elemental_earth_source.glb",
+  "sha256": "b7fecf99d598837f4cd2d942b027db17f610df780074075f95c3bbb5ac8a0040",
+  "origin": "tools/blender_pixel/characters/elemental_earth/source_model.py (self-modelled, creature_source.py, elementals/kit.py)",
+  "object": "Mesh0",
+  "drop_objects": [
+   "Icosphere",
+   "SourceArmature"
+  ],
+  "facing": "the model faces -Y (South): face and core at -Y",
+  "real_scale": 1.148,
+  "scale_note": "metres per source unit: the crystals' tips stand 1.90 m above the ground while it hovers",
+  "centre": {
+   "joints": [
+    "whirl.head"
+   ]
+  },
+  "game_pixel_size": 0.0079,
+  "game_pixel_size_note": "game AnimatedSprite3D pixel_size; master metres = real metres x (profile metres per px / game_pixel_size)",
+  "ground_band": 0.03,
+  "texture_size": 2048
+ },
+ "light": {
+  "note": "Toon light of a self-modelled creature: its texture is flat tones, so the light carries the whole shading. Four steps, each 0.55 of the one above (linear), which is one step along a ramp (ramp_palette.py)",
+  "steps": [
+   [
+    0.0,
+    0.166375
+   ],
+   [
+    0.18,
+    0.3025
+   ],
+   [
+    0.5,
+    0.55
+   ],
+   [
+    0.85,
+    1.0
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   10,
+   8,
+   10
+  ],
+  "glow": [
+   255,
+   184,
+   77
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "glow",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "energy_mode": "area",
+  "note": "glow = the exact colour of the glowing texels (eyes, core, the veins round the core), the game's glow source; look A (standard)"
+ },
+ "canonical_reference": "art/blender/creatures/elemental_earth/concept/south.png",
+ "canonical_reference_sha256": "a2cf95116e63134bad4b1956e9dc9f17bc70f10773eb9a3c01a783a58a26a0a7",
+ "canonical_reference_note": "self-modelled, no reference sheet: the pixel render from the front of the concept the user picked on 2026-10-09 (one mass, dust funnel, 1.90 m)",
+ "reference_dir": "art/blender/creatures/elemental_earth/concept",
+ "compare": {
+  "title": "Erd-Elementar",
+  "crop": [
+   0,
+   0,
+   384,
+   384
+  ],
+  "ground_row": 292,
+  "colour_mode": "glow",
+  "reference_title": "Konzept (vom Nutzer gew\u00e4hlt)",
+  "reference_note": "Selbst modelliert: der gew\u00e4hlte Entwurf von vorn, keine Referenzansichten."
+ },
+ "animations": {
+  "idle": {
+   "action": "ELEMENTAL_EARTH_IDLE",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "note": "Rig gate preview (never exported to the game): hovering in place, the whirl turns one loop"
+  },
+  "assemble": {
+   "action": "ELEMENTAL_EARTH_ASSEMBLE",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 42,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31,
+    33,
+    35,
+    37,
+    39,
+    41
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "note": "Rig gate preview (never exported to the game): a heap of rubble puts itself together"
+  },
+  "strike": {
+   "action": "ELEMENTAL_EARTH_STRIKE",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "note": "Rig gate preview (never exported to the game): a blow with the left hand"
+  }
+ },
+ "glow": {
+  "note": "eyes, core and the veins in the joints round the core: baked in the glow band's colour",
+  "rules": [
+   {
+    "name": "glow_band",
+    "hue": [
+     33,
+     40
+    ],
+    "min_sat": 0.6,
+    "min_value": 0.97
+   }
+  ]
+ },
+ "ramps": {
+  "rock": [
+   [
+    20,
+    7,
+    12
+   ],
+   [
+    30,
+    14,
+    19
+   ],
+   [
+    43,
+    23,
+    27
+   ],
+   [
+    59,
+    35,
+    37
+   ],
+   [
+    80,
+    52,
+    50
+   ],
+   [
+    106,
+    75,
+    66
+   ],
+   [
+    140,
+    105,
+    86
+   ],
+   [
+    182,
+    145,
+    110
+   ],
+   [
+    236,
+    198,
+    140
+   ]
+  ],
+  "rust": [
+   [
+    46,
+    18,
+    9
+   ],
+   [
+    64,
+    27,
+    16
+   ],
+   [
+    85,
+    39,
+    24
+   ],
+   [
+    114,
+    54,
+    35
+   ],
+   [
+    150,
+    73,
+    48
+   ],
+   [
+    196,
+    98,
+    66
+   ]
+  ],
+  "amber": [
+   [
+    46,
+    29,
+    5
+   ],
+   [
+    63,
+    41,
+    9
+   ],
+   [
+    85,
+    56,
+    15
+   ],
+   [
+    113,
+    76,
+    23
+   ],
+   [
+    149,
+    101,
+    33
+   ],
+   [
+    196,
+    134,
+    47
+   ],
+   [
+    255,
+    176,
+    64
+   ]
+  ],
+  "dust": [
+   [
+    40,
+    37,
+    30
+   ],
+   [
+    55,
+    51,
+    43
+   ],
+   [
+    75,
+    69,
+    59
+   ],
+   [
+    100,
+    93,
+    80
+   ],
+   [
+    132,
+    123,
+    106
+   ],
+   [
+    173,
+    162,
+    140
+   ],
+   [
+    226,
+    212,
+    184
+   ]
+  ]
+ },
+ "ramps_note": "dark to light, neighbours one light step apart (ramp_palette.py --series): rock = the stones (top 236,198,140, every step down turned by 1,-8,5 toward red violet), rust = thin layers in the rock (the exact light series of 196,98,66), amber = the crystals (the exact light series of 255,176,64)",
+ "palette": [
+  [
+   20,
+   7,
+   12
+  ],
+  [
+   30,
+   14,
+   19
+  ],
+  [
+   43,
+   23,
+   27
+  ],
+  [
+   59,
+   35,
+   37
+  ],
+  [
+   80,
+   52,
+   50
+  ],
+  [
+   106,
+   75,
+   66
+  ],
+  [
+   140,
+   105,
+   86
+  ],
+  [
+   182,
+   145,
+   110
+  ],
+  [
+   236,
+   198,
+   140
+  ],
+  [
+   46,
+   18,
+   9
+  ],
+  [
+   64,
+   27,
+   16
+  ],
+  [
+   85,
+   39,
+   24
+  ],
+  [
+   114,
+   54,
+   35
+  ],
+  [
+   150,
+   73,
+   48
+  ],
+  [
+   196,
+   98,
+   66
+  ],
+  [
+   46,
+   29,
+   5
+  ],
+  [
+   63,
+   41,
+   9
+  ],
+  [
+   85,
+   56,
+   15
+  ],
+  [
+   113,
+   76,
+   23
+  ],
+  [
+   149,
+   101,
+   33
+  ],
+  [
+   196,
+   134,
+   47
+  ],
+  [
+   255,
+   176,
+   64
+  ],
+  [
+   40,
+   37,
+   30
+  ],
+  [
+   55,
+   51,
+   43
+  ],
+  [
+   75,
+   69,
+   59
+  ],
+  [
+   100,
+   93,
+   80
+  ],
+  [
+   132,
+   123,
+   106
+  ],
+  [
+   173,
+   162,
+   140
+  ],
+  [
+   226,
+   212,
+   184
+  ],
+  [
+   10,
+   8,
+   10
+  ],
+  [
+   255,
+   184,
+   77
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "palette_note": "ramp_palette.py --write: every colour of character.json ramps plus the reserved bands",
+ "rig_setup": {
+  "note": "Generated by tools/blender_pixel/elementals/rig.py from elementals/layout.py (never edited here): one rig for every element. COG lifts the figure (loc y), BODY turns and leans the torso with every stone on it; each stone, the head with jaw and brows, the hands with their fingers, the growths and the chips have a bone of their own in the model's axes, so a clip moves each alone (it puts itself together from rubble, falls apart, strikes). WHIRL stands on the ground (its scale grows and folds the funnel), WHIRL_1-5 spin about their y axis and sway. No leg IK: it floats.",
+  "bones": [
+   [
+    "COG",
+    {
+     "ground": "whirl.head"
+    },
+    "body.head",
+    "ROOT",
+    false
+   ],
+   [
+    "BODY",
+    "body.head",
+    "body.tail",
+    "COG",
+    true
+   ],
+   [
+    "INNER",
+    "inner.head",
+    "inner.tail",
+    "BODY",
+    true
+   ],
+   [
+    "CORE",
+    "core.head",
+    "core.tail",
+    "BODY",
+    true
+   ],
+   [
+    "BACK",
+    "back.head",
+    "back.tail",
+    "BODY",
+    true
+   ],
+   [
+    "LOIN.L",
+    "loin.L.head",
+    "loin.L.tail",
+    "BODY",
+    true
+   ],
+   [
+    "LOIN.R",
+    "loin.R.head",
+    "loin.R.tail",
+    "BODY",
+    true
+   ],
+   [
+    "CHEST.L",
+    "chest.L.head",
+    "chest.L.tail",
+    "BODY",
+    true
+   ],
+   [
+    "CHEST.R",
+    "chest.R.head",
+    "chest.R.tail",
+    "BODY",
+    true
+   ],
+   [
+    "FLANK.L",
+    "flank.L.head",
+    "flank.L.tail",
+    "BODY",
+    true
+   ],
+   [
+    "FLANK.R",
+    "flank.R.head",
+    "flank.R.tail",
+    "BODY",
+    true
+   ],
+   [
+    "HUMP",
+    "hump.head",
+    "hump.tail",
+    "BODY",
+    true
+   ],
+   [
+    "SHOULDER.L",
+    "shoulder.L.head",
+    "shoulder.L.tail",
+    "BODY",
+    true
+   ],
+   [
+    "SHOULDER.R",
+    "shoulder.R.head",
+    "shoulder.R.tail",
+    "BODY",
+    true
+   ],
+   [
+    "COLLAR.L",
+    "collar.L.head",
+    "collar.L.tail",
+    "BODY",
+    true
+   ],
+   [
+    "COLLAR.R",
+    "collar.R.head",
+    "collar.R.tail",
+    "BODY",
+    true
+   ],
+   [
+    "GROWTH.L",
+    "growth.L.head",
+    "growth.L.tail",
+    "SHOULDER.L",
+    true
+   ],
+   [
+    "GROWTH.R",
+    "growth.R.head",
+    "growth.R.tail",
+    "SHOULDER.R",
+    true
+   ],
+   [
+    "GROWTH_BACK",
+    "growth_back.head",
+    "growth_back.tail",
+    "BACK",
+    true
+   ],
+   [
+    "HEAD",
+    "head.head",
+    "head.tail",
+    "BODY",
+    true
+   ],
+   [
+    "JAW",
+    "jaw.head",
+    "jaw.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "BROW.L",
+    "brow.L.head",
+    "brow.L.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "BROW.R",
+    "brow.R.head",
+    "brow.R.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "BELLY",
+    "belly.head",
+    "belly.tail",
+    "BODY",
+    true
+   ],
+   [
+    "TAIL_1",
+    "tail_1.head",
+    "tail_1.tail",
+    "BODY",
+    true
+   ],
+   [
+    "TAIL_2",
+    "tail_2.head",
+    "tail_2.tail",
+    "BODY",
+    true
+   ],
+   [
+    "HAND.L",
+    "hand.L.head",
+    "hand.L.tail",
+    "COG",
+    true
+   ],
+   [
+    "HAND.R",
+    "hand.R.head",
+    "hand.R.tail",
+    "COG",
+    true
+   ],
+   [
+    "CHIP_1",
+    "chip_1.head",
+    "chip_1.tail",
+    "COG",
+    true
+   ],
+   [
+    "CHIP_2",
+    "chip_2.head",
+    "chip_2.tail",
+    "COG",
+    true
+   ],
+   [
+    "CHIP_3",
+    "chip_3.head",
+    "chip_3.tail",
+    "COG",
+    true
+   ],
+   [
+    "CHIP_4",
+    "chip_4.head",
+    "chip_4.tail",
+    "COG",
+    true
+   ],
+   [
+    "CHIP_5",
+    "chip_5.head",
+    "chip_5.tail",
+    "COG",
+    true
+   ],
+   [
+    "CHIP_6",
+    "chip_6.head",
+    "chip_6.tail",
+    "COG",
+    true
+   ],
+   [
+    "CHIP_7",
+    "chip_7.head",
+    "chip_7.tail",
+    "COG",
+    true
+   ],
+   [
+    "CHIP_8",
+    "chip_8.head",
+    "chip_8.tail",
+    "COG",
+    true
+   ],
+   [
+    "FINGER_A.L",
+    "finger_a.L.head",
+    "finger_a.L.tail",
+    "HAND.L",
+    true
+   ],
+   [
+    "FINGER_B.L",
+    "finger_b.L.head",
+    "finger_b.L.tail",
+    "HAND.L",
+    true
+   ],
+   [
+    "FINGER_C.L",
+    "finger_c.L.head",
+    "finger_c.L.tail",
+    "HAND.L",
+    true
+   ],
+   [
+    "THUMB.L",
+    "thumb.L.head",
+    "thumb.L.tail",
+    "HAND.L",
+    true
+   ],
+   [
+    "FINGER_A.R",
+    "finger_a.R.head",
+    "finger_a.R.tail",
+    "HAND.R",
+    true
+   ],
+   [
+    "FINGER_B.R",
+    "finger_b.R.head",
+    "finger_b.R.tail",
+    "HAND.R",
+    true
+   ],
+   [
+    "FINGER_C.R",
+    "finger_c.R.head",
+    "finger_c.R.tail",
+    "HAND.R",
+    true
+   ],
+   [
+    "THUMB.R",
+    "thumb.R.head",
+    "thumb.R.tail",
+    "HAND.R",
+    true
+   ],
+   [
+    "WHIRL",
+    "whirl.head",
+    "whirl.tail",
+    "ROOT",
+    true
+   ],
+   [
+    "WHIRL_1",
+    "whirl_1.head",
+    "whirl_1.tail",
+    "WHIRL",
+    true
+   ],
+   [
+    "WHIRL_2",
+    "whirl_2.head",
+    "whirl_2.tail",
+    "WHIRL",
+    true
+   ],
+   [
+    "WHIRL_3",
+    "whirl_3.head",
+    "whirl_3.tail",
+    "WHIRL",
+    true
+   ],
+   [
+    "WHIRL_4",
+    "whirl_4.head",
+    "whirl_4.tail",
+    "WHIRL",
+    true
+   ],
+   [
+    "WHIRL_5",
+    "whirl_5.head",
+    "whirl_5.tail",
+    "WHIRL",
+    true
+   ]
+  ],
+  "legs": [],
+  "weight_map": {
+   "body": "BODY",
+   "inner": "INNER",
+   "core": "CORE",
+   "back": "BACK",
+   "loin.L": "LOIN.L",
+   "loin.R": "LOIN.R",
+   "chest.L": "CHEST.L",
+   "chest.R": "CHEST.R",
+   "flank.L": "FLANK.L",
+   "flank.R": "FLANK.R",
+   "hump": "HUMP",
+   "shoulder.L": "SHOULDER.L",
+   "shoulder.R": "SHOULDER.R",
+   "collar.L": "COLLAR.L",
+   "collar.R": "COLLAR.R",
+   "growth.L": "GROWTH.L",
+   "growth.R": "GROWTH.R",
+   "growth_back": "GROWTH_BACK",
+   "head": "HEAD",
+   "jaw": "JAW",
+   "brow.L": "BROW.L",
+   "brow.R": "BROW.R",
+   "belly": "BELLY",
+   "tail_1": "TAIL_1",
+   "tail_2": "TAIL_2",
+   "hand.L": "HAND.L",
+   "hand.R": "HAND.R",
+   "chip_1": "CHIP_1",
+   "chip_2": "CHIP_2",
+   "chip_3": "CHIP_3",
+   "chip_4": "CHIP_4",
+   "chip_5": "CHIP_5",
+   "chip_6": "CHIP_6",
+   "chip_7": "CHIP_7",
+   "chip_8": "CHIP_8",
+   "finger_a.L": "FINGER_A.L",
+   "finger_b.L": "FINGER_B.L",
+   "finger_c.L": "FINGER_C.L",
+   "thumb.L": "THUMB.L",
+   "finger_a.R": "FINGER_A.R",
+   "finger_b.R": "FINGER_B.R",
+   "finger_c.R": "FINGER_C.R",
+   "thumb.R": "THUMB.R",
+   "whirl": "WHIRL",
+   "whirl_1": "WHIRL_1",
+   "whirl_2": "WHIRL_2",
+   "whirl_3": "WHIRL_3",
+   "whirl_4": "WHIRL_4",
+   "whirl_5": "WHIRL_5"
+  },
+  "weight_default": "BODY"
+ }
+}
