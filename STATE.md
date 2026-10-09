@@ -26,9 +26,10 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: all but caves and the mode wheel is in `main`. Caves: decided on
-  mockups 2026-10-09 (rift gates, world.md §3.2), build pending;
-  cave creatures in their own session.
+- A4.8: open are the caves (decided 2026-10-09, world.md §3.2, build
+  pending) and the mode wheel (keys and pad decided, its own session).
+- A4.95 menu codex: menus, settings, loading, element symbols in `main`
+  (2026-10-09); open: controls, world prewarm, final check.
 - Locomotion rework: open is the Slime, in its own session; Fadenfuchs,
   Kiesel-Molch, Glutkäfer and Eisschnepfe await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
@@ -48,8 +49,7 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
   `ancient_actor.gd` split (590 lines) together with Nerevyth.
 - World contact, known limits: ponds slow a body but do not count as water; a
   45 degree facing snap at a walk's start.
-- Not decided: material warm-up at world start (A4.7); promo clip 03 waits
-  for the capture release; mode wheel: keys and gamepad.
+- Promo clip 03 waits for the capture release.
 
 ## Validation
 
