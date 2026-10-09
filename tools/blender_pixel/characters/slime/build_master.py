@@ -44,6 +44,11 @@ BLEND_PATH = REPO / CHAR["blend"]
 BANDS = {k: tuple(v) for k, v in CHAR["bands"].items()}
 EYE_ATTR = "slime_eye"
 EYE_MASK_PATH = BLEND_PATH.parent / "textures" / "slime_eyes_ref.png"
+# Shut eyes (user 2026-10-09, the rest): a second mask on the same projection, a flat bar per eye
+# (character.json eye_regions.shut: its rows of the reference and how far it runs out past the open eye).
+# The control bone LID blends from the open mask to it (its local Y: 0 open, 1 shut) through a driver.
+SHUT_MASK_PATH = BLEND_PATH.parent / "textures" / "slime_eyes_shut.png"
+LID_BONE, LID_NODE = "LID", "SLIME_lid"
 
 
 # ---------------------------------------------------------------- geometry
@@ -122,34 +127,60 @@ def import_body(col, profile: dict, shape: dict | None = None, width_px: float |
     return body, {"scale": round(s, 5), "dimensions_m": dims, "faces": len(mesh.polygons), "eye_faces": eye_faces}
 
 
-def project_reference_eyes(scene, body) -> tuple[bpy.types.Image, int]:
+def _mask_image(name: str, path: Path, size: tuple[int, int], hits: set) -> bpy.types.Image:
+    """A black and white mask written to `path` and loaded from it: `hits` are its white pixels (x, y from the top)."""
+    w, h = size
+    tmp = bpy.data.images.new(name + "_tmp", w, h, alpha=False)
+    out = [0.0] * (w * h * 4)
+    for i in range(w * h):
+        out[i * 4:i * 4 + 4] = (1.0, 1.0, 1.0, 1.0) if (i % w, h - 1 - i // w) in hits else (0.0, 0.0, 0.0, 1.0)
+    tmp.pixels = out
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp.filepath_raw = str(path)
+    tmp.file_format = "PNG"
+    tmp.save()
+    bpy.data.images.remove(tmp)
+    mask = bpy.data.images.load(str(path), check_existing=False)
+    mask.name = name
+    mask.colorspace_settings.name = "Non-Color"
+    return mask
+
+
+def shut_eye_mask(size: tuple[int, int], open_pixels: set) -> bpy.types.Image:
+    """The shut eyes' mask: per eye of the open mask (a run of columns) a bar over the rows of
+    eye_regions.shut, `widen` pixels out to both sides."""
+    shut = CHAR["eye_regions"]["shut"]
+    columns = sorted({x for x, _y in open_pixels})
+    runs, start = [], columns[0]
+    for a, b in zip(columns, columns[1:] + [None]):
+        if b is None or b != a + 1:
+            runs.append((start, a))
+            start = b
+    hits = {(x, y) for x0, x1 in runs for x in range(x0 - shut["widen"], x1 + shut["widen"] + 1)
+            for y in range(shut["rows"][0], shut["rows"][1])}
+    return _mask_image("SLIME_eyes_shut", SHUT_MASK_PATH, size, hits)
+
+
+def project_reference_eyes(scene, body) -> tuple[bpy.types.Image, bpy.types.Image, int]:
     """Eyes from the South reference: a South-camera projection UV (EYE_UV, rest mesh, front
     faces only) and a packed mask image of the reference eye pixels (Closest). South renders
     pixel-exact; the eyes stay on the surface in every direction and under deformation.
-    Pixel grids match because the reference and the render share frame size and ground row."""
+    Pixel grids match because the reference and the render share frame size and ground row.
+    Returns the open mask, the shut one (shut_eye_mask) and the open eyes' pixel count."""
     ref = bpy.data.images.load(str(REPO / CHAR["canonical_reference"]), check_existing=False)
     w, h = ref.size
     px = list(ref.pixels)  # 8-bit PNG: stored sRGB values as floats, rows bottom-up
     bpy.data.images.remove(ref)
     eye = BANDS["eye"][0] / 255.0
     x0, y0, x1, y1 = CHAR["eye_regions"]["reference_box"]
-    tmp = bpy.data.images.new("SLIME_eyes_tmp", w, h, alpha=False)
-    out = [0.0] * (w * h * 4)
-    count = 0
+    hits = set()
     for i in range(w * h):
         x, y = i % w, h - 1 - i // w
-        hit = (x0 <= x < x1 and y0 <= y < y1 and px[i * 4 + 3] > 0.5 and abs(px[i * 4] - eye) < 0.01)
-        out[i * 4:i * 4 + 4] = (1.0, 1.0, 1.0, 1.0) if hit else (0.0, 0.0, 0.0, 1.0)
-        count += hit
-    tmp.pixels = out
-    EYE_MASK_PATH.parent.mkdir(parents=True, exist_ok=True)
-    tmp.filepath_raw = str(EYE_MASK_PATH)
-    tmp.file_format = "PNG"
-    tmp.save()
-    bpy.data.images.remove(tmp)
-    mask = bpy.data.images.load(str(EYE_MASK_PATH), check_existing=False)
-    mask.name = "SLIME_eyes_ref"
-    mask.colorspace_settings.name = "Non-Color"
+        if x0 <= x < x1 and y0 <= y < y1 and px[i * 4 + 3] > 0.5 and abs(px[i * 4] - eye) < 0.01:
+            hits.add((x, y))
+    count = len(hits)
+    mask = _mask_image("SLIME_eyes_ref", EYE_MASK_PATH, (w, h), hits)
+    shut = shut_eye_mask((w, h), hits)
 
     bpy.context.view_layer.update()  # camera matrix_world is stale right after build_render_rig
     cam = scene.camera
@@ -165,7 +196,7 @@ def project_reference_eyes(scene, body) -> tuple[bpy.types.Image, int]:
                 continue
             c = to_cam @ mesh.vertices[mesh.loops[li].vertex_index].co
             uv.data[li].uv = ((c.x - tl.x) / (tr.x - tl.x), (c.y - bl.y) / (tl.y - bl.y))
-    return mask, count
+    return mask, shut, count
 
 
 
@@ -211,6 +242,7 @@ def build_rig(col, root_obj, body) -> bpy.types.Object:
     bone("BODY", (0, 0, 0.40 * h), (0, 0, 0.70 * h), "BASE", connect=True)
     bone("TOP", (0, 0, 0.70 * h), (0, 0, 1.00 * h), "BODY", connect=True)
     bone("CAP", (0, 0, CAP_FROM * h), (0, 0, 1.00 * h), "TOP")
+    bone(LID_BONE, (0, 0, 0), (0, 0, 0.12 * h), "ROOT", deform=False)   # a control: its local Y shuts the eyes
     for key, (dx, dy) in LOBES.items():
         bone(f"LOBE.{key}", (0, 0, LOBE_T * h), (dx * 0.9 * r, dy * 0.9 * r, LOBE_T * h), "BASE")
         bone(f"SKIRT.{key}", (0, 0, 0.04 * h), (dx * 0.9 * r, dy * 0.9 * r, 0.04 * h), "BASE")
@@ -281,7 +313,22 @@ CRUST = {"crack_scale": 3.3, "crack_width": 0.075, "randomness": 0.9}
 CRUST_STOPS = [(0.0, "crust_deep"), (0.30, "crust"), (0.56, "crust_hi"), (0.80, "core_deep")]
 
 
-def build_material(profile: dict, eye_mask: bpy.types.Image | None = None, crust: dict | None = None) -> bpy.types.Material:
+def drive_lid(mat: bpy.types.Material, rig) -> None:
+    """The eyes' blend from the open mask to the shut one follows the control bone LID (no script: an average)."""
+    node = mat.node_tree.nodes.get(LID_NODE)
+    if node is None:
+        return
+    curve = mat.node_tree.driver_add(f'nodes["{LID_NODE}"].inputs[0].default_value')
+    curve.driver.type = "AVERAGE"
+    var = curve.driver.variables.new()
+    var.name, var.type = "lid", "TRANSFORMS"
+    target = var.targets[0]
+    target.id, target.bone_target = rig, LID_BONE
+    target.transform_type, target.transform_space = "LOC_Y", "LOCAL_SPACE"
+
+
+def build_material(profile: dict, eye_mask: bpy.types.Image | None = None, crust: dict | None = None,
+                   shut_mask: bpy.types.Image | None = None) -> bpy.types.Material:
     mat = bpy.data.materials.get("SLIME_MAT_gel") or bpy.data.materials.new("SLIME_MAT_gel")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -370,9 +417,20 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None, crust
         tex = nt.nodes.new("ShaderNodeTexImage"); tex.location = (320, -420)
         tex.image = eye_mask; tex.interpolation = "Closest"; tex.extension = "CLIP"; tex.name = "SLIME_eye_mask"
         L(uvn.outputs[0], tex.inputs["Vector"])
+        seen = tex.outputs["Color"]
+        if shut_mask is not None:   # the open eyes, or the shut ones where LID says so (drive_lid)
+            shut = nt.nodes.new("ShaderNodeTexImage"); shut.location = (320, -700)
+            shut.image = shut_mask; shut.interpolation = "Closest"; shut.extension = "CLIP"; shut.name = "SLIME_eye_shut_mask"
+            L(uvn.outputs[0], shut.inputs["Vector"])
+            lid = nt.nodes.new("ShaderNodeMix"); lid.location = (500, -520)
+            lid.data_type = "RGBA"; lid.name = LID_NODE
+            lid.inputs[0].default_value = 0.0
+            L(tex.outputs["Color"], lid.inputs[6])
+            L(shut.outputs["Color"], lid.inputs[7])
+            seen = lid.outputs[2]
         mx = nt.nodes.new("ShaderNodeMath"); mx.location = (620, -300); mx.operation = "MAXIMUM"
         L(eye_attr.outputs["Fac"], mx.inputs[0])
-        L(tex.outputs["Color"], mx.inputs[1])
+        L(seen, mx.inputs[1])
         eye_fac = mx.outputs[0]
     L(eye_fac, eye.inputs["Factor"])
     L(prev, eye.inputs[6])
@@ -483,15 +541,17 @@ def build(save: bool = False, save_copy: Path | None = None, eye_source: str | N
     scene.render.fps = TIMELINE_FPS
 
     eye_source = eye_source or CHAR.get("eye_source", "model")
-    eye_mask = None
+    eye_mask = shut_mask = None
     if eye_source == "reference":
         for a in body.data.attributes[EYE_ATTR].data:
             a.value = 0.0
-        eye_mask, body_info["eye_pixels"] = project_reference_eyes(scene, body)
+        eye_mask, shut_mask, body_info["eye_pixels"] = project_reference_eyes(scene, body)
         body_info.pop("eye_faces")
     body_info["eye_source"] = eye_source
-    body.data.materials.append(build_material(profile, eye_mask, CRUST if look.get("material") == "magma" else None))
+    gel = build_material(profile, eye_mask, CRUST if look.get("material") == "magma" else None, shut_mask)
+    body.data.materials.append(gel)
     rig = build_rig(rig_col, root, body)
+    drive_lid(gel, rig)
     if look.get("attachment") == "sprout":
         build_sprout(geo_col, rig, body)
     info_actions = actions.build_all(rig, pose_style, look)
@@ -500,7 +560,7 @@ def build(save: bool = False, save_copy: Path | None = None, eye_source: str | N
 
     info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info, "actions": info_actions}
     if save_copy is not None:
-        save_blend_copy(Path(save_copy), [eye_mask] if eye_mask is not None else [])
+        save_blend_copy(Path(save_copy), [image for image in (eye_mask, shut_mask) if image is not None])
         info["saved_copy"] = str(save_copy)
     if save:
         BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)

@@ -6,7 +6,8 @@ extends SceneTree
 ## it curves and changes its gait by their own clips; by its own mind it
 ## wanders, turns to its foe and lunges (the lunge as long for every size),
 ## spits from a distance, shows an idle variant in a pause, flinches on the
-## ground only and falls when it dies in the air. Headless:
+## ground only and falls when it dies in the air (how it lives by its habitat:
+## test_slime_habitat.gd). Headless:
 ## Godot --headless --path game --script res://tests/test_slime_gaits.gd
 
 const PACE_TOLERANCE := 0.03
@@ -25,7 +26,6 @@ const FOE_SHARE := 0.95
 ## The elements whose Slime wears a form with its own frames, and the plain one.
 const FORM_ELEMENTS := ["nature","flame","water"]
 const PLAIN_ELEMENT := "earth"
-
 var failures: Array[String] = []
 ## Checks made (the full suite reads the summary line, tools/check.py).
 var checks := 0

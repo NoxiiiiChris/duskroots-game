@@ -60,6 +60,9 @@ KEYED = {
     "idle_bubble": poses.IDLE_BUBBLE_POSES,
     "idle_melt": poses.IDLE_MELT_POSES,
     "idle_shiver": poses.IDLE_SHIVER_POSES,
+    "sleep_start": poses.SLEEP_START_POSES,
+    "sleep": poses.SLEEP_POSES,
+    "sleep_stop": poses.SLEEP_STOP_POSES,
     "spit": poses.SPIT_POSES,
     "death": poses.DEATH_POSES,
     "hurt": poses.HURT_POSES,
@@ -106,6 +109,8 @@ def stylize(pose: dict, style: dict) -> dict:
 # flatter (`press` of its height per unit of stretch, never below `low`) and drawn in (`shrink` per unit,
 # never below `least`), so the tallest poses stay inside the frame. Widening it there, or letting it lean
 # with the body, turned the tuft into a disc facing the camera that left the frame (QA, 2026-10-09).
+# A pose may pose the attachment itself beside that (the rest: it hangs): its rotation is added, its scale
+# multiplied (poses.resting).
 SWING = {"SPROUT": {"tip": 0.4, "level": 0.4, "press": 1.4, "low": 0.35, "shrink": 0.6, "least": 0.7}}
 
 
@@ -121,8 +126,11 @@ def _swung(pose: dict, bone: str) -> dict:
     small = max(swing["least"], 1.0 - swing["shrink"] * stretch)
     # the body's squash would flatten the leaves with it: they keep their own height and width
     keep = (small / squash[0], small * flat / squash[1], small / squash[2])
-    return {"rot": (swing["tip"] * tip[0] - swing["level"] * (body[0] + top[0]), 0.0,
-                    swing["tip"] * tip[2] - swing["level"] * (body[2] + top[2])), "scale": keep}
+    own = pose.get(bone, {})
+    turn, grow = own.get("rot", (0.0, 0.0, 0.0)), own.get("scale", (1.0, 1.0, 1.0))
+    return {"rot": (swing["tip"] * tip[0] - swing["level"] * (body[0] + top[0]) + turn[0], turn[1],
+                    swing["tip"] * tip[2] - swing["level"] * (body[2] + top[2]) + turn[2]),
+            "scale": tuple(k * g for k, g in zip(keep, grow))}
 
 
 def _set(pb, ch):
