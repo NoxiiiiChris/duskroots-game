@@ -10,6 +10,8 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 
 const SLIME_CHANCE := 0.3
 const START_CLEARING := 14.0
+## The name of a chunk's spawn jobs in the world's job queue.
+const SPAWN_JOB := "spawn"
 ## Two real minutes, whatever the day length.
 const RESPAWN_REAL_SECONDS := 120.0
 const RESPAWN_MINUTES := int(RESPAWN_REAL_SECONDS*Clock.MINUTES_PER_SECOND)
@@ -27,6 +29,10 @@ const FADENFUCHS_JUVENILE_CHANCE := 0.3
 const SLIME_LANDING := "active_end"
 
 var world: GeneratedWorld
+## The starter Moosling's spot (starter_position) and the world and spawn it was found for.
+var _starter_world: GeneratedWorld
+var _starter_anchor: Vector3
+var _starter: Vector3
 var player: CharacterBody3D
 var authority: DuskrootWorld
 var brains: Dictionary = {}      # spawn_id -> SlimeBrain
@@ -115,6 +121,14 @@ static func spawn_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 ## Starter Moosling stands on open ground near the (terrain-aware) spawn.
 func starter_position() -> Vector3:
 	if world==null or world.runtime==null or world.runtime.generator==null: return STARTER_MOOSLING
+	# The search reads the generator and the spawn alone: once per world.
+	if _starter_world!=world or _starter_anchor!=world.spawn_anchor:
+		_starter_world = world
+		_starter_anchor = world.spawn_anchor
+		_starter = _find_starter()
+	return _starter
+
+func _find_starter() -> Vector3:
 	# Never on the player's spawn (v5 has fewer wide flat meadows, so the
 	# nearest open point was often the spawn itself), and on the spawn's own
 	# terrace where one is near (v6 cliffs: user 2026-09-29), else anywhere.
@@ -147,11 +161,13 @@ static func fadenfuchs_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	return {"spawn_id":"fadenfuchs@"+coord.key(),"x":x,"z":z,"element":element,"juvenile":juvenile,
 		"rng":digest.substr(28,8).hex_to_int()|1}
 
+## The spawns of a resident chunk run as jobs of the chunk, one per kind,
+## inside the world's frame budget (evicting the chunk drops the waiting ones).
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
-	_spawn_moosling(key,coord)
-	_spawn_fadenfuchs(key,coord)
-	_spawn_slime(key,coord)
-	fragments.on_resident(key,coord)
+	world.queue_job(SPAWN_JOB,key,_spawn_moosling.bind(key,coord))
+	world.queue_job(SPAWN_JOB,key,_spawn_fadenfuchs.bind(key,coord))
+	world.queue_job(SPAWN_JOB,key,_spawn_slime.bind(key,coord))
+	world.queue_job(SPAWN_JOB,key,fragments.on_resident.bind(key,coord))
 
 ## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
 func on_plot(point: Vector3) -> bool:

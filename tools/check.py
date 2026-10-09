@@ -239,6 +239,9 @@ commands = [
     # Props answer passing bodies (2026-10-08): who is touched and how, soft
     # bushes, the touched props round a body, the shader's shake slots.
     ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),
+    # Performance package 1: the scatter's memo of neighbour chunks places
+    # the same props in any walking order.
+    ('scatter-memo-tests', ['--headless', '--script', 'res://tests/test_scatter_memo.gd']),
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),

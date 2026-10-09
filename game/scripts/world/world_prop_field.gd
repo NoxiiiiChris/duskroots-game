@@ -39,6 +39,16 @@ var _regrowing := {}
 var _touch_cells := {}
 var _chunk_touch := {}
 
+## What the scatter's spacing rule reads of the chunks round a placed one
+## (WorldPropScatter.candidates), kept while the world walks on: at most
+## SCATTER_MEMO_CHUNKS chunks, then it starts over.
+const SCATTER_MEMO_CHUNKS := 128
+var _scatter_known := {}
+
+func _scatter_memo() -> Dictionary:
+	if _scatter_known.size()>SCATTER_MEMO_CHUNKS: _scatter_known.clear()
+	return _scatter_known
+
 ## Props go through the job queue one by one (ray + node per prop), as jobs
 ## of their chunk (evicting it drops the waiting ones). `only` (prop keys)
 ## places just those again (undo) and keeps the chunk's others.
@@ -58,7 +68,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 		ruins.assign(RuinSites.pieces(world.runtime.seed,_field(),world.props,coord,RuinSites.PIECE_CLEAR+RuinSites.TREE_CROWN).filter(
 			func(piece: Dictionary) -> bool: return Vector2(piece.x-world.spawn_anchor.x,piece.z-world.spawn_anchor.z).length()>=GeneratedWorld.SPAWN_CLEARING_METRES))
 		sites = RuinSites.sites_near(world.runtime.seed,_field(),world.props,coord)
-	for candidate: Dictionary in WorldPropScatter.candidates(world.runtime.seed,world.props,coord,world.spawn_anchor,GeneratedWorld.SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome):
+	for candidate: Dictionary in WorldPropScatter.candidates(world.runtime.seed,world.props,coord,world.spawn_anchor,GeneratedWorld.SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome,WorldGroves.enabled(),_scatter_memo()):
 		if not only.is_empty() and not only.has(str(candidate.key)): continue
 		world.queue_job("prop",key,func() -> void:
 			# Dissolved props never regrow (A3).

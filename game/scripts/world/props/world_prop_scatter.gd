@@ -21,6 +21,8 @@ const CELLS_PER_AXIS := {"main":4,"cover":8,"grove":6}
 ## so two trees of neighbouring cells never stand closer than 2x that.
 const GROVE_JITTER := 0.2
 const CHUNK_METRES := 16.0
+## The memo key of the grove field (candidates); chunk keys hold the rest.
+const MEMO_GROVES := "groves"
 ## A candidate's rolls are slices of its cell's digest: ROLL_DIGITS hex
 ## characters from these offsets, a unit roll divided by ROLL_SCALE ("mix"
 ## is the grove layer's leading-model roll, "flip" one character).
@@ -97,11 +99,17 @@ static var _shake_end := -1.0
 ## The shakes changed since the materials last took them.
 static var _shakes_stale := false
 
-static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable(), groves: bool = WorldGroves.enabled()) -> Array[Dictionary]:
+## `memo` keeps what the spacing rule reads of each chunk (its main and grove
+## candidates before the local filters, and the grove field) between calls:
+## they depend on the seed, the catalogue and `spacing_biome` alone, and
+## every chunk is asked for again by its eight neighbours. A caller that
+## passes one keeps it to one world and bounds its size.
+static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable(), groves: bool = WorldGroves.enabled(), memo: Dictionary = {}) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if seed==null or catalog==null or catalog.is_empty() or coord==null: return result
 	var judge := spacing_biome if spacing_biome.is_valid() else biome_at
-	var field := WorldGroves.create(seed,catalog) if groves else null
+	if groves and not memo.has(MEMO_GROVES): memo[MEMO_GROVES] = WorldGroves.create(seed,catalog)
+	var field: WorldGroves = memo[MEMO_GROVES] if groves else null
 	# Main (and grove) candidates of the 3x3 chunk neighbourhood (before local filters).
 	var nearby: Array[Dictionary] = []
 	var stands: Array[Dictionary] = []
@@ -109,8 +117,16 @@ static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkC
 		for dx in range(-1,2):
 			var other := ChunkCoord.create(coord.x+dx,coord.y+dy)
 			if other==null: continue
-			_layer(nearby,seed,catalog,other,Vector3.ZERO,0.0,"main",judge)
-			if field!=null: _grove_layer(stands,seed,catalog,field,other,Vector3.ZERO,0.0,judge)
+			var known: Dictionary = memo.get(other.key(),{})
+			if known.is_empty():
+				var mains: Array[Dictionary] = []
+				var groved: Array[Dictionary] = []
+				_layer(mains,seed,catalog,other,Vector3.ZERO,0.0,"main",judge)
+				if field!=null: _grove_layer(groved,seed,catalog,field,other,Vector3.ZERO,0.0,judge)
+				known = {"main":mains,"stands":groved}
+				memo[other.key()] = known
+			nearby.append_array(known.main)
+			stands.append_array(known.stands)
 	var main: Array[Dictionary] = []
 	_layer(main,seed,catalog,coord,clearing,clearing_radius,"main",biome_at)
 	if field!=null:
