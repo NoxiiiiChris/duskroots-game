@@ -24,6 +24,8 @@ const HARD_DEPTH := 42.0
 ## hold a rift.
 const RIFT_REGIONS := 9
 const RIFT_SHARE := 0.9
+## Rifts within this distance (m) of the origin get their clearings checked.
+const CLEARING_SEARCH := 900.0
 
 var checks := 0
 var failures := 0
@@ -115,7 +117,9 @@ func _rifts() -> void:
 					var rock := cell-Vector2i(roundi(normal.x),roundi(normal.z))*2
 					check(field.level(rock.x,rock.y)-field.level(cell.x,cell.y)>=TerrainRifts.WALL_STEPS,label+": a wall behind it")
 					check(absf((rift.along as Vector3).dot(normal))<0.001,label+": its tear lies in the wall")
+					check(normal.x+normal.z>0.0,label+": its wall faces the view")
 				check(rifts.within(generator,centre,1.0).has(rift),label+": found from the ground")
+		_clearings(text,generator)
 		var regions := (RIFT_REGIONS*2+1)*(RIFT_REGIONS*2+1)
 		check(float(found)/regions>=RIFT_SHARE,"seed %s: %d of %d regions hold a rift" % [text,found,regions])
 		check(tiers[0]>0 and tiers[1]>0 and tiers[2]>0,"seed %s: every tier stands (%s)" % [text,str(tiers)])
@@ -164,3 +168,23 @@ func _memory() -> void:
 	DirAccess.remove_absolute(folder)
 	DirAccess.remove_absolute(folder.get_base_dir())
 	DirAccess.remove_absolute(folder.get_base_dir().get_base_dir())
+
+## Nothing grows or stands on a tear: every chunk a rift reaches carries its
+## clearing, chunks away from it none.
+func _clearings(text: String, generator: TerracedWorldGenerator) -> void:
+	var rifts := generator.rift_sites()
+	var metres := generator.cell_metres()*TerrainRifts.CHUNK_CELLS
+	for rift: Dictionary in rifts.within(generator,Vector2.ZERO,CLEARING_SEARCH):
+		var centre: Vector2 = rift.centre
+		var label := "seed %s rift %s" % [text,rift.id]
+		var half := float((rift.size as Vector2).x)
+		check(half+TerrainRifts.CLEAR_MARGIN<=TerrainRifts.CLEAR_REACH,label+": its clearing within the reach looked up")
+		var home := ChunkCoord.create(floori(centre.x/metres),floori(centre.y/metres))
+		var cleared := rifts.clearings(generator,home)
+		check(TerrainRifts.clears(cleared,centre.x,centre.y) and TerrainRifts.clears(cleared,centre.x+half,centre.y),label+": its chunk keeps the tear clear")
+		check(not TerrainRifts.clears(cleared,centre.x+half+1.0,centre.y),label+": the ground beside it stays covered")
+		# The chunk its tear's end reaches into knows it too.
+		var end := centre+Vector2(half,0.0)
+		var beside := ChunkCoord.create(floori(end.x/metres),floori(end.y/metres))
+		check(TerrainRifts.clears(rifts.clearings(generator,beside),end.x-0.1,end.y),label+": the next chunk knows it")
+		check(rifts.clearings(generator,ChunkCoord.create(home.x+3,home.y)).is_empty(),label+": chunks away from it carry none")

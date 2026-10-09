@@ -135,7 +135,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 ## open ground outside the clearings, on the chunk's own body and, with
 ## `plates`, not under a plate (nothing grows there). {} elsewhere.
 func _standing_hit(body: StaticBody3D, x: float, z: float, plates := true) -> Dictionary:
-	if in_clearing(x,z) or not world.is_open_ground(x,z): return {}
+	if in_clearing(x,z) or _on_rift(body,x,z) or not world.is_open_ground(x,z): return {}
 	if plates and not world.structures.plate_levels(TerrainEdits.column_at(x,z)).is_empty(): return {}
 	var hit := world.terrain_ray(x,z)
 	return hit if not hit.is_empty() and hit.collider==body else {}
@@ -145,7 +145,7 @@ func _standing_hit(body: StaticBody3D, x: float, z: float, plates := true) -> Di
 ## under their spot. Like a cover plant it can be dissolved, and it never
 ## regrows.
 func _place_water(body: StaticBody3D, key: String, chunk: Vector2i, candidate: Dictionary, sites: Array[Vector2], ruins: Array[Dictionary]) -> void:
-	if world.edits.is_removed(chunk,str(candidate.key)) or in_clearing(candidate.x,candidate.z): return
+	if world.edits.is_removed(chunk,str(candidate.key)) or in_clearing(candidate.x,candidate.z) or _on_rift(body,candidate.x,candidate.z): return
 	if RuinSites.keeps_clear(sites,ruins,candidate.x,candidate.z): return
 	var column := TerrainEdits.column_at(candidate.x,candidate.z)
 	if not world.structures.plate_levels(column).is_empty(): return
@@ -340,6 +340,10 @@ func _field() -> TerracedWorldGenerator.Field:
 	if _spacing_field==null or _spacing_field.shapes.size()+_spacing_field.smooths.size()>60000:
 		_spacing_field = TerracedWorldGenerator.Field.new(world.runtime.generator)
 	return _spacing_field
+
+## Nothing stands on a rift's tear (the chunk's clearings, TerrainRifts).
+static func _on_rift(body: StaticBody3D, x: float, z: float) -> bool:
+	return TerrainRifts.clears(body.get_meta(TerrainRifts.CLEARINGS_META,[]),x,z)
 
 func in_clearing(x: float, z: float) -> bool:
 	for clearing: Array in clearings:

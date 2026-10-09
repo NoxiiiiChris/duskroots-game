@@ -244,6 +244,7 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 	var from := origin-Vector2.ONE*GRID_PAD
 	var offset := body.global_position
 	var near := GroundCoverProps.props_near(world,origin,size)
+	var rifts: Array = body.get_meta(TerrainRifts.CLEARINGS_META,[])
 	var stands := GroundCoverProps.stand_zones(near,body,world.props)
 	# Paving keeps tufts, rims and layers off its whole footprint; a layer
 	# ends one grid step outside it, so its stepped edge lies on the ground
@@ -324,6 +325,7 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 				var y := height_at(grid,n,x-from.x,z-from.y)
 				if is_nan(y): continue
 				if _blocks(structures,built,x,z,y,reach): continue
+				if TerrainRifts.clears(rifts,x,z): continue
 				# Rooted on a layer's surface (sand), not under it (the prop
 				# tests below use x and z only).
 				if layers.has(texture_set): y += GroundCoverLayer.depth_at(layers[texture_set],x,z)
