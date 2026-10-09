@@ -73,27 +73,6 @@
       ],
       "sha256": "ea7f72860cb5b5bba6ef5a6d05d98db98f643a2591491ea295240a2ff82ced87"
     },
-    "mode_bind": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "81a60019486ec1839932febefd6939e512f195995770bf4dda77e3f9f2c6294f"
-    },
-    "mode_bind_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "ba07523fff9770ac32d9adfa2b448ee1874583efe5a68d95875faaa14a217bfd"
-    },
-    "mode_bind_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "02091527eb84e2649ceaf53d9a15f3904b839cba495d4134c6dfcff62b5e444b"
-    },
     "shape_unknown": {
       "size": [
         24,
@@ -114,69 +93,6 @@
         24
       ],
       "sha256": "2afe6864257f781940b25b7a4ee182136e83a645d86a931545b675923517a0c9"
-    },
-    "mode_shape_locked": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "1bf4b3aa31111b396a74d966a79690a6aee481f05a2e4a0bcfba04510a2ad910"
-    },
-    "mode_shape_locked_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "0edfb057220de1b069aa960c73a6629aa9c4fbdd509eb262b6d4e04c20483dd3"
-    },
-    "mode_shape_locked_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "dbacd793908fc719d8709f5b7ead116f247628451f0e5233f5daac69a81007be"
-    },
-    "mode_dissolve_locked": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "ae3ef1e6d8334851001986bfcc794e3962c0ae9133b42f81207cf12cf834fbaf"
-    },
-    "mode_dissolve_locked_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "3e9ee4505a8ed78465aa8b30e053b50aa6d86366e4ea2704f7e30fab6210e001"
-    },
-    "mode_dissolve_locked_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "cabd4b79ab17261ec7a2e39aa975a27b910df4a464424c886102e8d4bb92a3ac"
-    },
-    "mode_fight_locked": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "f3441ec8c8407c7aebd61c1e5388d2bb7946a87f6f2b060729bb2c166e96ca7c"
-    },
-    "mode_fight_locked_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "1018daf3dfc6f7f140d08716f2e753dcc0b634344b4d4f543be51871c48378b6"
-    },
-    "mode_fight_locked_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "fedf95c601c262499176270b8c024a480e15345b98caf1caa0e6b804299d9c73"
     },
     "mode_bind_locked": {
       "size": [
@@ -346,90 +262,6 @@
       ],
       "sha256": "82340ce3ab6ff53df24cd2a41787462bcff4f402bb30b58828b18b9490f32a36"
     },
-    "style_soft": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "0b47280dbe6309583006dbe781463e90f5ac5a83a7cb9dc6fe0589daf47095c6"
-    },
-    "style_soft_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "52d0fec317449106055b96473f216f8fb1ea209b47315754f25acc56cdf8a396"
-    },
-    "style_soft_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "04360193e2b7124fd3a19fc62b01f8ce4e8aa0dccb8b447d54016e229108a416"
-    },
-    "style_hard": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "d57c119b5240131f2ef9133c058722be8ac63956839df2e6e16af7a4603a75e1"
-    },
-    "style_hard_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "ee0102d1ca8bb2c1fd9487a0cb5a9c3ff775e260012a9b88353b8551efeab475"
-    },
-    "style_hard_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "f33afe7b1318732681777028687965409a82794d07b6e816997e5aa048fdc27a"
-    },
-    "height_up": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "57aa8ef6d6e6eeeb498bbf42e700f933e55c1d47d317724e80ce0f316c419cf9"
-    },
-    "height_up_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "2af40bce130180e08752c734f206b1a002bcf72b72b213403dbf0a36d5d7d0bf"
-    },
-    "height_up_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "3bc55c68a9e9e457b14b0c7b873443e8efa87ceb643510926e325b979f9441f8"
-    },
-    "height_down": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "ea39cd60e4c518476a1976c37197b80d2aa587ed5406371ecb09a8067c00fd80"
-    },
-    "height_down_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "3bb1bb93457e739f0a80cc47b678494d2d52f6db39eeab8e9376996f1f16fd8b"
-    },
-    "height_down_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "c80f928d6d616d003c39ffebb5578263a87ae12c67ced9ca550226d497eae29e"
-    },
     "fusion": {
       "size": [
         24,
@@ -450,27 +282,6 @@
         24
       ],
       "sha256": "137754b07a1457542cffc1e2242cccc32db57ef6e451c253c6ee2218b1c0245e"
-    },
-    "radial_centre": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "74fb5cd2bbd54ed89cfb047f93a9f756f054a61ced16d5acb30903bdfaaaea5f"
-    },
-    "radial_centre_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "efcf265a5ab547b391a4650e00807d683230cb7fc91e0d9b63e86c419d0647e4"
-    },
-    "radial_centre_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "9ac68b14f98bfe8d6bd483931bb78c07e3b751d0037f4ebb57407e764318d29e"
     },
     "mat_earth": {
       "size": [
@@ -682,27 +493,6 @@
       ],
       "sha256": "6a5dc57a0504cb2a2ce4c2d2988134d28e0b53a132c55bb604e0c72b40620c56"
     },
-    "slot_normal": {
-      "size": [
-        25,
-        24
-      ],
-      "sha256": "78cf8d2d0cbad06377610a1b494c7dd2a5992dda3db04a863f4811c0cec5654b"
-    },
-    "slot_selected": {
-      "size": [
-        25,
-        27
-      ],
-      "sha256": "ae26827d33ef971b6cb74765d4c70cd00baed548d812645423b1b64414e12cac"
-    },
-    "slot_locked": {
-      "size": [
-        25,
-        24
-      ],
-      "sha256": "e1605c0045a45b87cb21d99dc25ee4228c99136331e8934428263f19603345cd"
-    },
     "ingredient_slot": {
       "size": [
         21,
@@ -751,27 +541,6 @@
         11
       ],
       "sha256": "256ad8d84c7786074e116d4e466a72b7ab895c5cbf7e27754c5eed16540ba98a"
-    },
-    "radial_disc": {
-      "size": [
-        288,
-        288
-      ],
-      "sha256": "c65fb4098cebcd5876a227f942240c16f095df794dc8e125233ea1ff444db302"
-    },
-    "radial_ring": {
-      "size": [
-        472,
-        472
-      ],
-      "sha256": "d6a446ff72d3af1aca16fc0615f4b5e6deef03e61510a4dce301c574652143a0"
-    },
-    "radial_segment": {
-      "size": [
-        80,
-        80
-      ],
-      "sha256": "f3eedbae9a8aff3d96e755a84b1fb0925b2794790922d60404533dc377cde789"
     },
     "block_void_obsidian": {
       "size": [
