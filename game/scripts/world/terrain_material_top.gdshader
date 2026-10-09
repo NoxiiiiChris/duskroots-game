@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 // Built terrain tops per material (A3, look variant C, user decision
 // 2026-09-26): one pixel-art tile (a pack texture, optionally recoloured,
 // or a 16 px material pattern) snapped to the 32 px/m texel grid, with the
@@ -42,6 +43,7 @@ void fragment() {
 	if (foot < foot_metres * 0.45) shade *= 1.0 - foot_shade;
 	else if (foot < foot_metres) shade *= 1.0 - foot_shade * 0.5;
 	ALBEDO = color * COLOR.rgb * shade;
+	EMISSION = cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

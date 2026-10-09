@@ -144,14 +144,14 @@ func delete(world_id: String) -> Dictionary:
 	return {"ok":true,"message":DuskrootLocale.t("MSG_WORLD_DELETED")}
 
 ## Whether `folder` holds nothing but the world's own caves: one flat folder
-## per rift id with region files of edits and structures (and interrupted
-## temp files) only.
+## per rift id with region files of edits and structures and the cave's
+## memory (and interrupted temp files) only.
 static func _only_caves(folder: String) -> bool:
 	if not DirAccess.get_files_at(folder).is_empty(): return false
 	for cave: String in DirAccess.get_directories_at(folder):
 		if TerrainRifts.region_from_id(cave)==null or not DirAccess.get_directories_at(folder+"/"+cave).is_empty(): return false
 		for file: String in DirAccess.get_files_at(folder+"/"+cave):
-			if not _own_edits_file(file): return false
+			if not _own_edits_file(file) and not CaveMemory.own_file(file): return false
 	return true
 
 ## Removes the files of one flat folder, the descriptor last so an

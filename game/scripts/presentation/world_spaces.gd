@@ -10,7 +10,8 @@ extends Node
 ##
 ## A cave stays as it was left (natural caves are persistent): its edits and
 ## structures live in its own folder `caves/<rift id>/` beside the world's
-## `edits/`, written with every save like the overworld's. Until the next
+## `edits/`, written with every save like the overworld's, and with them
+## what the player has seen of it (CaveMemory). Until the next
 ## save a left cave's unsaved state is kept here, and "load last save" drops
 ## it with the overworld's unsaved edits.
 ##
@@ -43,10 +44,13 @@ var app: Node3D
 ## The rift whose cave is open; empty in the overworld.
 var rift := {}
 var gates: RiftGates
+## What the player has seen of the open cave; null in the overworld.
+var memory: CaveMemory
 ## The parked overworld: {world, mobs, base, tool, particles, gates}.
 var _overworld := {}
 var _return_position := Vector3.ZERO
-## Left caves with unsaved state: rift id -> {edits, structures, folder}.
+## Left caves with unsaved state: rift id -> {edits, structures, folder,
+## memory}.
 var _kept := {}
 var _state := IDLE
 var _settle := 0
@@ -81,6 +85,7 @@ func close() -> void:
 	_kept.clear()
 	rift = {}
 	gates = null
+	_forget()
 	_state = IDLE
 	_sog_off()
 
@@ -141,11 +146,15 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 	cave.space = id
 	cave.cave = layout
 	cave.edits_folder = cave_folder(id)
+	memory = CaveMemory.create(layout)
+	memory.load_folder(cave.edits_folder)
 	if _kept.has(id):
 		cave.edits = _kept[id].edits
 		cave.structures = _kept[id].structures
 		cave.keeps_edits = true
+		memory = _kept[id].memory
 		_kept.erase(id)
+	CaveMemory.show(memory)
 	rift = through
 	_mount(cave,null,[RiftGates.exit_gate(layout,through)])
 	_state = LOADING
@@ -187,11 +196,15 @@ func flush_all() -> Dictionary:
 		if not world is GeneratedWorld: continue
 		var flushed: Dictionary = (world as GeneratedWorld).flush_edits()
 		if not flushed.ok: return flushed
+	if memory!=null:
+		var remembered := memory.flush((app.world_root as GeneratedWorld).edits_folder)
+		if not remembered.ok: return remembered
 	for id: String in _kept:
 		var entry: Dictionary = _kept[id]
 		if str(entry.folder).is_empty(): continue
 		var flushed: Dictionary = (entry.edits as TerrainEdits).flush(entry.folder)
 		if flushed.ok: flushed = (entry.structures as StructureLayer).flush(entry.folder)
+		if flushed.ok: flushed = (entry.memory as CaveMemory).flush(entry.folder)
 		if not flushed.ok: return flushed
 	return {"ok":true,"message":""}
 
@@ -206,6 +219,11 @@ func reload_all() -> Dictionary:
 		if not world is GeneratedWorld: continue
 		var reloaded: Dictionary = (world as GeneratedWorld).reload_edits()
 		if not reloaded.ok: return reloaded
+	if memory!=null:
+		var cave := app.world_root as GeneratedWorld
+		memory = CaveMemory.create(cave.cave)
+		memory.load_folder(cave.edits_folder)
+		CaveMemory.show(memory)
 	return {"ok":true,"message":""}
 
 func _physics_process(_delta: float) -> void:
@@ -224,6 +242,9 @@ func _physics_process(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	if _state==CLOSING or _state==OPENING: _run_sog(delta)
+	# The figure's glow leaves its mark on the cave's memory.
+	if memory!=null and app.player!=null and (_state==IDLE or _state==OPENING):
+		if memory.visit(Vector2(app.player.global_position.x,app.player.global_position.z)): memory.texture()
 	if gates!=null and app.player!=null:
 		gates.point_out(app.player.global_position,not busy() and app.started and not app.menu_open)
 
@@ -312,8 +333,14 @@ func _furnish(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> RiftGate
 ## Frees the open cave's world; what it holds unsaved is kept.
 func _drop_cave() -> void:
 	var cave := app.world_root as GeneratedWorld
-	_kept[cave.space] = {"edits":cave.edits,"structures":cave.structures,"folder":cave.edits_folder}
+	_kept[cave.space] = {"edits":cave.edits,"structures":cave.structures,"folder":cave.edits_folder,"memory":memory}
+	_forget()
 	for node: Variant in [app.base,app.mobs,cave]:
 		if node!=null and is_instance_valid(node):
 			app.remove_child(node)
 			(node as Node).queue_free()
+
+## The open cave's memory leaves the screen.
+func _forget() -> void:
+	memory = null
+	CaveMemory.show(null)
