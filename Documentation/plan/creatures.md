@@ -54,6 +54,24 @@ lava as a second liquid of the A4.7 stream system, approved by the user) and
 merged into `main` on 2026-09-30 (`8ae9bd6d`). Build state, verification and
 open points: [progress/fragment-mobs.md](../progress/fragment-mobs.md).
 
+### 8.1a Cave creatures and elementals (user 2026-10-09)
+
+For the caves of A4.8 the user picked four creatures: the **Hohlspinne** (lurks on a thread from above and on
+walls, hunts in the dark and backs off from light; its crescent wears the rift's element), the
+**Glimmfalter** (a peaceful glowing swarm that wanders from find to find; single moths are vulnerable), the
+**Erzknacker** (an armoured beetle that carries its vein's ore and defends the vein) and the **Kiesel-Molch**
+with cave spawns. Mini bosses come later. On the same day the user added **elementals**: floating figures after
+the user's image, two per element (a hard melee fighter and a mage) for all eight elements; they follow in
+their own sessions.
+
+None of them has a Meshy model: they are **self-modelled in Blender** through the pixel pipeline, with no
+triangle limit and at the highest quality. Every decision (looks, sizes, behaviour, clip lists, paces, the
+model gate with the rebuilt Glimmfalter) is in
+[domains/entities/cave-creatures-brief.md](../domains/entities/cave-creatures-brief.md); how the models are
+built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-09: the three models are
+approved; rigs, gaits, clips and the game side are open (branch `feature/a48-cave-creatures`). The cave space
+and the spawn sites belong to the cave package.
+
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
 
 The Sylvaroth locomotion review (gaits with start and stop transitions, the

@@ -151,7 +151,7 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 	if find.kind=="shape":
 		for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES:
 			if not memory.has_shape(shape) and authority.learn_shape(actor,shape):
-				return DuskrootLocale.t("TOOL_LEARNED_SHAPE") % DuskrootLocale.t(RiftToolHud.OPTION_KEYS[shape])
+				return DuskrootLocale.t("TOOL_LEARNED_SHAPE") % RiftToolWheel.entry_name(ModeWheel.TEMPLATE,shape)
 	elif find.kind=="recipe":
 		for recipe: String in MaterialRegistry.RECIPES:
 			if not memory.has_recipe(recipe) and authority.learn_recipe(actor,recipe):
@@ -193,7 +193,7 @@ func discover(cells: Array[Vector2i]) -> void:
 	var notes: Array[String] = []
 	for shape: String in found:
 		if tool.app.session.world.learn_shape("local",shape):
-			notes.append(DuskrootLocale.t("TOOL_LEARNED_SHAPE") % DuskrootLocale.t(RiftToolHud.OPTION_KEYS[shape]))
+			notes.append(DuskrootLocale.t("TOOL_LEARNED_SHAPE") % RiftToolWheel.entry_name(ModeWheel.TEMPLATE,shape))
 	if not notes.is_empty():
 		tool.say(" · ".join(notes))
 		tool.changed.emit()

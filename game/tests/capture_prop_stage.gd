@@ -54,6 +54,11 @@ const PRESETS := {
 	"aqua_afloat": ["prop:aqua_lily_pads_a_r0","prop:aqua_lily_pads_b_r1","prop:aqua_lotus_r2","prop:aqua_duckweed_r3"],
 	"aqua_bed": ["prop:aqua_seagrass_a_r0","prop:aqua_seagrass_b_r1","prop:aqua_pondweed_r2","prop:aqua_kelp_a_r3","prop:aqua_kelp_b_r0",
 		"prop:aqua_finger_coral_r1","prop:aqua_antler_coral_r2","prop:aqua_cap_coral_r3","prop:aqua_bell_anemone_r0"],
+	# The magic biome's water plants (not generated yet: reviewed here).
+	"aqua_magic": ["prop:aqua_cattail_r0_magic","prop:aqua_reed_r1_magic","prop:aqua_rush_r2_magic","prop:aqua_loosestrife_r3_magic",
+		"prop:aqua_water_iris_r0_magic","prop:aqua_arrowhead_r1_magic","prop:aqua_lily_pads_a_r0_magic","prop:aqua_lily_pads_b_r1_magic",
+		"prop:aqua_lotus_r2_magic","prop:aqua_seagrass_a_r0_magic","prop:aqua_seagrass_b_r1_magic"],
+	"aqua_magic_special": ["prop:aqua_finger_coral_r1","prop:aqua_antler_coral_r2","prop:aqua_cap_coral_r3","prop:aqua_bell_anemone_r0","prop:flora_bell_shrub_r2"],
 	"flora_new": ["prop:flora_yarrow_r0","prop:flora_wild_grain_r1","prop:flora_bell_shrub_r2","prop:flora_ember_shrub_r3_ash"],
 	"ruins_turns": ["prop:ruin_arch_r0_moss","prop:ruin_arch_r1_moss","prop:ruin_arch_r2_moss","prop:ruin_arch_r3_moss",
 		"prop:ruin_wall_window_r0_bare","prop:ruin_wall_window_r1_bare","prop:ruin_wall_window_r2_bare","prop:ruin_wall_window_r3_bare"],

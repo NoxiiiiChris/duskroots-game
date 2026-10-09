@@ -194,7 +194,7 @@ def check_menu_assets() -> None:
     (hashes, nothing unlisted); the icons are also rebuilt from the archived
     pack and compared pixel for pixel where the archive is on this machine."""
     for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py',
-                   'tools/element_symbols/build_element_symbols.py'):
+                   'tools/element_symbols/build_element_symbols.py', 'tools/combat_symbols/build_combat_symbols.py'):
         result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
         print(result.stdout.strip())
         if result.returncode:
@@ -237,9 +237,12 @@ commands = [
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),
+    # Deleting a built world (2026-10-09): structure regions in edits/ go with
+    # the world, a foreign file there still blocks the deletion.
+    ('world-delete-tests', ['--headless', '--script', 'res://tests/test_world_delete.gd']),
     # A4.95: loading (LoadJob phases and progress; the app's load of a real
     # world: every phase at its counter, no play before all are done, cancel,
-    # a stale request, the start deadline; warm-up and threaded preload).
+    # a stale request, a failed world; warm-up and threaded preload).
     ('load-tests', ['--headless', '--script', 'res://tests/test_load_job.gd']),
     # A4.95: the code-drawn menu parts (medallion orbit, load bar).
     ('menu-parts-tests', ['--headless', '--script', 'res://tests/test_menu_parts.gd']),
@@ -258,6 +261,10 @@ commands = [
     # Element symbols (user review 2026-10-09): all eight elements in both
     # styles and sizes, inside their atlases; the index validation.
     ('element-symbol-tests', ['--headless', '--script', 'res://tests/test_element_symbols.gd']),
+    # A4.8 part 6: the mode wheel (modes, layers and skipped layers by key
+    # and pad, wheel turns, Ctrl/Cmd + wheel zoom, matter list, collapse by
+    # frames, every old entry reachable, nothing left of the old selection UI).
+    ('mode-wheel-tests', ['--headless', '--script', 'res://tests/test_mode_wheel.gd']),
     # Locomotion rework (complete 2026-10-09): each mob led through its gaits
     # outside a world (paces against its gait table, only planned clips, turns,
     # changes, its fight); the Slime's also guards its forms and both shaders.

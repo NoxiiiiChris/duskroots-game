@@ -14,24 +14,25 @@ test, then the alpha release (Steam Playtest app, date open).
 - Rifthollow: 31 clips plus the movement batch (wade, trudge, stagger,
   knockback, death, respawn, swim); planned locomotion, runtime v4.
 - World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`, `BlowHold`.
-- Locomotion rework: foundation, Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch,
-  Glutkäfer, Eisschnepfe (hops, flight by the wing beat, Eissplitter-Salve).
+- Locomotion rework, complete (2026-10-09): foundation, Moosling, Rifthollow, Fadenfuchs,
+  Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (hops by a gait table, gel spit, v4;
+  forms by element: sprout, magma, puddle, halo with a glow shader and real light).
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
-- World props batch 1, plants for the bare biomes, volcanic set, basalt rock
-  set, rock recolour, water plants; props answer bodies, wind and weather.
+- World props batch 1, bare-biome plants, volcanic and basalt sets, rock recolour,
+  water plants; props answer bodies, wind, weather, with touch sounds (`sfx_prop_*`).
 - Code graph; mode wheel concept (`tools/ui_concepts/`).
 - Setup (2026-10-06): lean `CLAUDE.md`, role agents in `.claude/agents/`, the
   `workflow-core` mod (`~/mods/`) for model routing and the usage line.
 
 ## In progress
 
-- A4.8: open are the caves (decided 2026-10-09, world.md §3.2, build
-  pending) and the mode wheel (keys and pad decided, its own session).
+- A4.8: caves open (world.md §3.2), their three creatures modelled (rigs, clips,
+  game open). Mode wheel on `feature/a48-mode-wheel`, merge on the user's word.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
-  (2026-10-09); open: controls, world prewarm, final check.
-- Locomotion rework: complete with the Slime (v4; branch `feature/slime-locomotion-variety`,
-  merge asked), with its forms sprout, magma, puddle, halo; five mobs await the play test.
+  (2026-10-09); open: controls (after the wheel), world prewarm, final check.
+- Slime: spawn and habitat decided (creatures.md §8.2), built next with the queue's
+  forms; Fadenfuchs, Molch, Käfer, Schnepfe and Slime await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 
 ## Next

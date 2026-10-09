@@ -13,7 +13,7 @@ const OUTLINE := Color(0.02,0.03,0.06,0.92)
 ## 9-slice margins (native px, horizontal x vertical) per frame piece: the
 ## corner ornaments must lie fully inside the margins, else the tiled centre
 ## repeats ornament fragments as stray dots.
-const MARGINS := {"slot_normal":Vector2(4,4),"slot_selected":Vector2(5,8),"slot_locked":Vector2(4,4),
+const MARGINS := {
 	"ingredient_slot":Vector2(4,4),"button_normal":Vector2(5,4),"button_active":Vector2(5,4),"panel":Vector2(12,12),
 	"row_highlight":Vector2(8,4),"separator":Vector2(7,0)}
 static var _textures := {}

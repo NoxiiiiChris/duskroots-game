@@ -1,0 +1,543 @@
+{
+ "character": "hohlspinne",
+ "profile": "duskroot_pixel_creature_256",
+ "blend": "art/blender/creatures/hohlspinne/hohlspinne_master.blend",
+ "direction_root": "HOHLSPINNE_ROOT",
+ "rig": "HOHLSPINNE_RIG",
+ "prefix": "HOHLSPINNE",
+ "decisions": {
+  "source": "Documentation/domains/entities/cave-creatures-brief.md (user 2026-10-09)",
+  "model": "self-modelled (source_model.py), no triangle limit, built efficiently",
+  "look": "blockout A: a dark spider with a matt pale crescent on the abdomen and pale eyes, nothing glows",
+  "size": "medium: leg span about 1.05 m, body knee-high",
+  "element": "the rift's element: the mark's colours follow the cave's element (key ramp `mark`)",
+  "pivot": "one pivot in every direction"
+ },
+ "source_model": {
+  "file": "art/blender/creatures/hohlspinne/source/hohlspinne_source.glb",
+  "sha256": "a4a190d906133d478d24a75b7c032dd486b36602edb8fef5e1cd91c16430ceef",
+  "origin": "tools/blender_pixel/characters/hohlspinne/source_model.py (self-modelled, creature_source.py)",
+  "object": "Mesh0",
+  "drop_objects": [
+   "Icosphere",
+   "SourceArmature"
+  ],
+  "facing": "the model faces -Y (South): eyes and fangs at -Y",
+  "real_scale": 0.8,
+  "scale_note": "metres per source unit: the source spans 1.41 over the leg tips and stands 0.7 high -> 1.13 m and 0.56 m (the size of the blockout the user picked as \"mittel\")",
+  "game_pixel_size": 0.0079,
+  "game_pixel_size_note": "game AnimatedSprite3D pixel_size; master metres = real metres x (profile metres per px / game_pixel_size)",
+  "ground_band": 0.03,
+  "texture_size": 2048
+ },
+ "light": {
+  "note": "Toon light of a self-modelled creature: its texture is flat tones, so the light carries the whole shading. Four steps, each 0.55 of the one above (linear), which is one step along a ramp (ramp_palette.py)",
+  "steps": [
+   [
+    0.0,
+    0.166375
+   ],
+   [
+    0.18,
+    0.3025
+   ],
+   [
+    0.5,
+    0.55
+   ],
+   [
+    0.85,
+    1.0
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   10,
+   8,
+   10
+  ],
+  "glow": [
+   255,
+   0,
+   128
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "glow",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "energy_mode": "area",
+  "note": "nothing on the spider glows (user 2026-10-09): the glow band is reserved and never rendered; look A (standard)"
+ },
+ "canonical_reference": "art/blender/creatures/hohlspinne/concept/south.png",
+ "canonical_reference_sha256": "6aaef2704dd148e25e733e49f2b6237a6beac78cb1cc3f085e458f573504d8db",
+ "canonical_reference_note": "the concept blockout the user decided on (2026-10-09, sheet 1, look A, front view): a self-modelled creature has no reference sheet",
+ "reference_dir": "art/blender/creatures/hohlspinne/concept",
+ "compare": {
+  "title": "Hohlspinne",
+  "crop": [
+   0,
+   0,
+   256,
+   256
+  ],
+  "ground_row": 186,
+  "colour_mode": "glow",
+  "reference_title": "Konzept (Blockout, vom Nutzer gewählt)",
+  "reference_note": "Selbst modelliert: das freigegebene Blockout von vorn, keine Referenzansichten."
+ },
+ "animations": {},
+ "ramps": {
+  "chitin": [
+   [
+    16,
+    9,
+    24
+   ],
+   [
+    24,
+    17,
+    33
+   ],
+   [
+    35,
+    27,
+    45
+   ],
+   [
+    50,
+    40,
+    60
+   ],
+   [
+    70,
+    56,
+    79
+   ],
+   [
+    95,
+    79,
+    103
+   ],
+   [
+    128,
+    108,
+    132
+   ]
+  ],
+  "mark": [
+   [
+    77,
+    73,
+    64
+   ],
+   [
+    103,
+    98,
+    85
+   ],
+   [
+    135,
+    129,
+    114
+   ],
+   [
+    178,
+    170,
+    150
+   ],
+   [
+    232,
+    222,
+    196
+   ]
+  ],
+  "fang": [
+   [
+    87,
+    80,
+    81
+   ],
+   [
+    117,
+    109,
+    107
+   ],
+   [
+    155,
+    147,
+    139
+   ],
+   [
+    206,
+    196,
+    180
+   ]
+  ]
+ },
+ "palette": [
+  [
+   16,
+   9,
+   24
+  ],
+  [
+   24,
+   17,
+   33
+  ],
+  [
+   35,
+   27,
+   45
+  ],
+  [
+   50,
+   40,
+   60
+  ],
+  [
+   70,
+   56,
+   79
+  ],
+  [
+   95,
+   79,
+   103
+  ],
+  [
+   128,
+   108,
+   132
+  ],
+  [
+   77,
+   73,
+   64
+  ],
+  [
+   103,
+   98,
+   85
+  ],
+  [
+   135,
+   129,
+   114
+  ],
+  [
+   178,
+   170,
+   150
+  ],
+  [
+   232,
+   222,
+   196
+  ],
+  [
+   87,
+   80,
+   81
+  ],
+  [
+   117,
+   109,
+   107
+  ],
+  [
+   155,
+   147,
+   139
+  ],
+  [
+   206,
+   196,
+   180
+  ],
+  [
+   10,
+   8,
+   10
+  ],
+  [
+   255,
+   0,
+   128
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "ramps_note": "dark to light, neighbours one light step apart (ramp_palette.py --series): chitin = body and legs (top 128,108,132, every step down turned by -2,-3,4), mark = the crescent and the eyes: a key ramp (top 232,222,196, the exact light series), recoloured by the rift's element in the game, fang = the fangs (top 206,196,180, -2,-4,3)",
+ "palette_note": "ramp_palette.py --write: every colour of character.json ramps plus the reserved bands",
+ "variants": {
+  "nature": {
+   "label": "Natur",
+   "ramps": {
+    "mark": [
+     [
+      41,
+      67,
+      33
+     ],
+     [
+      60,
+      98,
+      48
+     ],
+     [
+      86,
+      141,
+      69
+     ],
+     [
+      120,
+      196,
+      96
+     ],
+     [
+      194,
+      228,
+      183
+     ]
+    ]
+   }
+  },
+  "earth": {
+   "label": "Erde",
+   "ramps": {
+    "mark": [
+     [
+      60,
+      47,
+      31
+     ],
+     [
+      88,
+      69,
+      45
+     ],
+     [
+      127,
+      99,
+      65
+     ],
+     [
+      176,
+      138,
+      90
+     ],
+     [
+      219,
+      202,
+      181
+     ]
+    ]
+   }
+  },
+  "water": {
+   "label": "Wasser",
+   "ramps": {
+    "mark": [
+     [
+      25,
+      52,
+      73
+     ],
+     [
+      37,
+      77,
+      107
+     ],
+     [
+      53,
+      111,
+      154
+     ],
+     [
+      74,
+      154,
+      214
+     ],
+     [
+      174,
+      210,
+      237
+     ]
+    ]
+   }
+  },
+  "flame": {
+   "label": "Flamme",
+   "ramps": {
+    "mark": [
+     [
+      79,
+      38,
+      25
+     ],
+     [
+      116,
+      56,
+      37
+     ],
+     [
+      167,
+      81,
+      53
+     ],
+     [
+      232,
+      112,
+      74
+     ],
+     [
+      245,
+      191,
+      174
+     ]
+    ]
+   }
+  },
+  "frost": {
+   "label": "Frost",
+   "ramps": {
+    "mark": [
+     [
+      52,
+      73,
+      80
+     ],
+     [
+      77,
+      107,
+      118
+     ],
+     [
+      111,
+      154,
+      170
+     ],
+     [
+      154,
+      214,
+      236
+     ],
+     [
+      210,
+      237,
+      246
+     ]
+    ]
+   }
+  },
+  "sun": {
+   "label": "Sonne",
+   "ramps": {
+    "mark": [
+     [
+      83,
+      64,
+      23
+     ],
+     [
+      122,
+      94,
+      34
+     ],
+     [
+      176,
+      135,
+      50
+     ],
+     [
+      245,
+      188,
+      69
+     ],
+     [
+      250,
+      225,
+      171
+     ]
+    ]
+   }
+  },
+  "moon": {
+   "label": "Mond",
+   "ramps": {
+    "mark": [
+     [
+      70,
+      71,
+      80
+     ],
+     [
+      104,
+      104,
+      117
+     ],
+     [
+      149,
+      150,
+      168
+     ],
+     [
+      207,
+      208,
+      234
+     ],
+     [
+      233,
+      234,
+      246
+     ]
+    ]
+   }
+  },
+  "star": {
+   "label": "Stern",
+   "ramps": {
+    "mark": [
+     [
+      78,
+      71,
+      87
+     ],
+     [
+      115,
+      105,
+      128
+     ],
+     [
+      166,
+      151,
+      184
+     ],
+     [
+      230,
+      210,
+      255
+     ],
+     [
+      244,
+      235,
+      255
+     ]
+    ]
+   }
+  }
+ },
+ "variants_note": "the crescent and the eyes in the colour of the rift's element (user 2026-10-09), matt: the game swaps the mark key ramp's exact colours for these; built from Entity.ELEMENT_TINTS (tint x 0.34 / 0.5 / 0.72 / 1, then 55 % toward white); proposal for the model gate, the user decides"
+}

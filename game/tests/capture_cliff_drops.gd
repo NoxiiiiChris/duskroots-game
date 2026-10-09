@@ -12,8 +12,8 @@ extends SceneTree
 ## the figure's left, on the player, and a second later the healing.
 ## Usage: Godot --path game --script res://tests/capture_cliff_drops.gd
 ## Writes artifacts/cliff-drops/<shot>_<nn>.png (1280x800).
-## With START_PATIENT set in the environment the world may take longer than
-## its start deadline to load (a busy machine; the user's word per session).
+## With START_PATIENT set in the environment the capture waits longer for the
+## world to load (a busy machine; the user's word per session).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 const BIOME := "grass"
@@ -94,7 +94,7 @@ func run() -> void:
 	quit(0)
 
 ## Starts the world in BIOME as CoverSpot.start_in does. Patient
-## (START_PATIENT): the world's start deadline is pushed back while it
+## (START_PATIENT): the capture waits while it
 ## loads, for at most PATIENT_SECONDS.
 func _start() -> bool:
 	if OS.get_environment("START_PATIENT").is_empty(): return await CoverSpot.start_in(self,app,BIOME)
@@ -102,7 +102,6 @@ func _start() -> bool:
 	app.begin()
 	var deadline := Time.get_ticks_msec()+PATIENT_SECONDS*1000
 	while Time.get_ticks_msec()<deadline and not (app.world_ready and (app.world_root as GeneratedWorld).jobs_idle()):
-		if app.world_root is GeneratedWorld: (app.world_root as GeneratedWorld).started_usec = Time.get_ticks_usec()
 		await process_frame
 	return app.world_ready and (app.world_root as GeneratedWorld).status=="READY"
 

@@ -429,6 +429,69 @@ python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites
 python3 tools/blender_pixel/creature_export.py <id> --version v1
 ```
 
+## Self-modelled creatures (cave creatures, branch `feature/a48-cave-creatures`, 2026-10-09)
+
+User decision 2026-10-09: the cave creatures (Hohlspinne, Glimmfalter, Erzknacker) and the elementals have no
+Meshy model; they are **modelled in Blender by code**, with no triangle limit but efficiently, at the highest
+quality. Brief and decisions: `Documentation/domains/entities/cave-creatures-brief.md`.
+
+**How it fits the kit.** `characters/<id>/source_model.py` builds the creature from parts and writes a GLB with
+a guide armature (`art/blender/creatures/<id>/source/<id>_source.glb`, LFS, built deterministically: the same
+sha256 on every run). The shared creature kit imports that GLB exactly like a Meshy source (mesh `Mesh0`,
+joints `<bone>.head` / `.tail`, one vertex group per guide bone, `drop_objects` `Icosphere` and
+`SourceArmature`); `creature_master.py`, `creature_rig.py` and `creature_material.py` are unchanged.
+
+| Tool | Role |
+|---|---|
+| `tools/blender_pixel/creature_source.py` | Blender side: `Source` (parts with a look and a guide bone, `pair` / `both` for mirrored parts, the bake of all looks into one base colour texture, the GLB export), part helpers (`ellipsoid`, `pixel_plates`, `spike`, `shape`, `pressed`, `facet`, `mirrored`, beside the prop kit's `blob`, `limb`, `lathe`, `crystal`) and look helpers: a look is a function (node tree, object-space position) -> colour built from 0/1 masks (`less`, `seams`, `cell_pick`, `dots`, `oval`, `stripes`, `facing`, `both_of`, `either`, `invert`) and `pick` between two tones |
+| `tools/blender_pixel/ramp_palette.py` | the palette of a self-modelled creature from character.json `ramps`, the closure check, `--series` to generate a ramp |
+| `tools/blender_pixel/ramp_variants.py` | review sheet of colour variants: key ramps and glow bands swapped as the game will do it |
+
+**Flat tones and closed ramps.** A self-modelled texture has no painted shading, so the toon light carries all
+of it: character.json `light.steps` are four steps, each 0.55 of the one above (linear: 1, 0.55, 0.3025,
+0.166). A look only uses tones from character.json `ramps` (name -> colours, dark to light) whose neighbours
+stand one light step apart, so a tone at index i renders at i, i-1, i-2 and i-3 and the post's snap to the
+nearest palette colour always lands on the same ramp. `ramp_palette.py <id>` proves it (it names every tone
+whose lit colour would leave its ramp) and `--write` stores the palette: every ramp colour plus the reserved
+bands. `--series R,G,B --count N [--shift R,G,B]` prints a ramp from its top tone; the shift turns every step
+down toward another hue (the stone and chitin ramps turn violet in the shadows). Looks draw shapes with flat
+tones (plates, joints, bands, flecks), never gradients.
+
+**Key ramps and the glow band.** What the game recolours per variant wears a key ramp: the exact light series
+of one top tone (no shift), which nothing else on the creature comes near. The game swaps those exact colours
+step by step (the Erzknacker's ore: copper, iron, silver, Dämmererz; the Hohlspinne's crescent and eyes: the
+rift's element). What glows is baked in the glow band's colour and found by the kit's `glow` rules; the game's
+creature glow shader already tints that band by element (the Glimmfalter). character.json `variants` lists
+them (`ramps`: key ramp -> colours, `bands`: band -> colour, `glow`), and
+`ramp_variants.py <id> [--clip C --frame N --views s,se,e --columns N --scale N]` shows them on a mid and a
+dark ground. The swap shader on the game side is not built yet.
+
+**Drawn parts.** Where a small figure needs pixel-level control, a flat part is drawn as a table of characters,
+one per pixel of the game's texel size, and built by `pixel_plates` as thin squares in flat tones: seen face on
+the drawing lands pixel for pixel (the Glimmfalter's wings and antennae). The first Glimmfalter (flat wings
+with oval patches) was rejected by the user; the drawn one was approved.
+
+**A reference without a sheet.** `canonical_reference` and `reference_dir` point at the concept blockout view
+the user decided on (`art/blender/creatures/<id>/concept/south.png`); the model gate shows it in its
+reference row.
+
+State (2026-10-09): all three models approved by the user on the pixel renders.
+
+| Creature | Frame, size | Model | Open |
+|---|---|---|---|
+| Erzknacker | 256 px (`duskroot_pixel_creature_256`, anchor row 186); 1.1 m long, 0.91 m wide, 0.38 m high at the back (0.6 m with the crystals) | stone armour in plates with lit edges and pores, crusher mandibles, six stout legs with clawed feet; ore clusters (faceted crystals, growth bands, glints, a druse, a rock socket) and ore in the armour's joints, all in the key ramp `ore` (7 tones); amber eyes glow | rig, gaits (walk 0.4, charge 2.0 m/s), clips, the rock splinters of its slam |
+| Hohlspinne | 256 px; 1.15 m over the leg tips, 0.56 m high | dark chitin with bristle flecks, eight arched legs of three parts, a matt crescent and pale eyes in the key ramp `mark`; nothing glows | rig, gaits (creep 0.6, scuttle 2.6 m/s), clips, the thread and the web lump |
+| Glimmfalter | 128 px (anchor row 112); wingspan 0.45 m | wings and antennae drawn (a crescent on the fore wing, a ring on the hind wing, dots in the edge's scallops, all in the glow band), a modelled furry body; rig and postures built (`poses.py`: it hovers reared up by 58 degrees so its wings face the viewer, its wings beat, it sits with them folded to a roof) | the flight and sitting clips (0.7 and 3.0 m/s), hurt and death |
+
+Commands:
+
+```text
+Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/source_model.py   # the GLB; put its sha256 into character.json
+python3 tools/blender_pixel/ramp_palette.py <id> [--write]
+Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
+python3 tools/blender_pixel/build.py <id> static        # then model_gate.py <id>, ramp_variants.py <id>
+```
+
 ## Ancients: order and production pattern (user 2026-09-30, 2026-10-02)
 
 The eight Ancients are built one after another in the order of `AncientRegistry`, each in its own fresh

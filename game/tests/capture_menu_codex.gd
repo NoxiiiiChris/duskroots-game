@@ -139,7 +139,6 @@ func run() -> void:
 		(choice.find_child("ElementConfirm",true,false) as Button).pressed.emit()
 		var flown := 0
 		while app.world_menu.flight!=null and flown<FLIGHT_SHOTS:
-			if app.world_root!=null: app.world_root.started_usec = Time.get_ticks_usec()
 			await create_timer(0.25).timeout
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/%s_flight_%d.png" % [directory,prefix,flown])
@@ -156,7 +155,7 @@ func run() -> void:
 	await shot("delete")
 	app.world_menu.back()
 	print("before the load: preload ",app.shared_preload.counters()," warm-up ",app.warmup.counters()," at ",Time.get_ticks_msec()," ms")
-	# A real load; the captures hold the start deadline off (capture_start.gd).
+	# A real load.
 	var opened := Time.get_ticks_msec()
 	app.open_world(first,"flame")
 	print("open_world returned after ",Time.get_ticks_msec()-opened," ms")
@@ -165,7 +164,6 @@ func run() -> void:
 	var frame := 0
 	var shots := 0
 	while not app.world_ready and Time.get_ticks_msec()-waited<WAIT_MSEC:
-		if app.world_root!=null: app.world_root.started_usec = Time.get_ticks_usec()
 		await process_frame
 		frame += 1
 		if frame%LOAD_SHOT_FRAMES==1 and shots<MAX_LOAD_SHOTS and app.load_job!=null:

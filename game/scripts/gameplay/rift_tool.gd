@@ -1,29 +1,30 @@
 class_name RiftTool
 extends Node3D
 ## The rift tool (A2, alpha-plan §4.1, revised with the user 2026-09-25): one
-## tool with five modes. In Shape and Dissolve the focus crystal floats
+## tool whose mode, work, template, material and piece are chosen on the mode
+## wheel (A4.8 part 6, §4.2: `wheel`, ModeWheel). In Shape and Dissolve the focus crystal floats
 ## centred over the selected 0.5 m cell (A4.5, user 2026-09-28: not on the
 ## pointer). Holding the use button draws a
 ## lasso on that grid; on release the drawn cells (a closed loop also fills its
 ## inside) are brought to a flat target level: the ground height where the
 ## stroke started plus N steps of 0.25 m (Shape only fills up to it, Dissolve
-## only cuts down to it). Templates from the radial change what the stroke
+## only cuts down to it). Templates from the wheel change what the stroke
 ## makes: free, stairs, ramp, level (both directions), wall, pillar, swap
 ## (A4.5). Fight
-## swings a stepped element slash that replaces the punch. Element (A6) and
+## swings a stepped element slash that replaces the punch. Magic (A6) and
 ## Bind (A7) are locked. Every change is a TerrainEditAuthority intent;
 ## Dissolve and Fight cost rift energy; building costs material (A3).
 ## Matter memory (A3, alpha-plan §5.1): dissolving credits the materials of
 ## the removed steps, props and remnants (click or lasso) to the player's
-## MatterMemory; Shape builds the selected material (outer radial ring) and
+## MatterMemory; Shape builds the selected material (the wheel's layer) and
 ## builds as much as there is. Wall, Pillar, Stairs and Ramp are discovered
 ## by drawing them freehand (or from a rift remnant).
-## Mouse: LMB use, RMB radial, 1-5 mode, [ ] (and the wheel while drawing)
-## height, H soft/hard, F fusion. Controller: RT use, LT radial, d-pad
-## left/right mode, up/down height, right stick aims, Back fusion (held: the
-## A4.5 grid). A started
+## Mouse: LMB use, [ ] (and the wheel while drawing) height, H soft/hard,
+## F fusion; the wheel's own keys are listed in RiftToolWheel. Controller:
+## RT use, LB held + d-pad up/down height, right stick aims, Back fusion
+## (held: the A4.5 grid). A started
 ## stroke is cancelled with RMB, Esc or pad B (A4).
-## A4 "Bauten" ring (radial, Shape mode): the rift core, door, window and
+## A4 layer "Bauten" (Shape): the rift core, door, window and
 ## chest are placed with a click (a ghost at the cursor; R / pad LB rotates),
 ## fences are drawn as a line, plates and roofs as a lasso lid on the level
 ## where the stroke starts (flat, stepped gable, stepped hip). Dissolve
@@ -47,20 +48,17 @@ extends Node3D
 
 signal changed
 
-const MODES := ["shape","dissolve","fight","element","bind"]
-const LIVE := ["shape","dissolve","fight"]
-const LOCKED_PHASE := {"element":"A6","bind":"A7"}
-## Radial templates; later they also carry a material (A3) and buildings (A4).
+## Stroke templates (the wheel's layer Vorlage).
 ## "swap" (A4.5 QOL, Shape only): the stroke turns the top N steps of the
 ## columns and plates under it into the chosen material in place.
 const TEMPLATES := ["free","stairs","ramp","level","wall","pillar","swap"]
-## A4 Bauten ring (radial, Shape mode) and how each one is drawn.
+## A4 Bauten (the wheel's layer, Shape) and how each one is drawn.
 const BUILDS := ["core","door","window","fence","chest","plate","roof_gable","roof_hip","stairs","ladder"]
 const PIECES := ["core","door","window","chest","stairs","ladder"]
 ## Stairs and ladders find their own height (A4.5); the ladder waits for
 ## the Rifthollow climb clip (fails closed until the user approves it).
 const RISING := ["stairs","ladder"]
-## A4.5 furnishing ring (own plot only, G / pad L3 held).
+## A4.5 furnishing (the wheel's layer Einrichten, own plot only).
 const FURNISH := StructureLayer.FURNITURE
 const CLIMB_READY := true
 const LIDS := ["plate","roof_gable","roof_hip"]
@@ -89,10 +87,9 @@ const AIM_INSET := 0.06
 
 var app: Node
 var world: GeneratedWorld
-var mode := 0
 var template := 0
 var style := "hard"
-## Selected building material (outer radial ring).
+## Selected building material.
 var material := "earth"
 ## Preview: material steps the current stroke needs vs has (A3).
 var need := 0
@@ -102,7 +99,6 @@ var lore_card := {}
 const LORE_SECONDS := 7.0
 var steps := 2
 var using := false
-var radial_open := false
 var target_point := Vector3.ZERO
 var target_column: Variant = null
 ## The stroke: grid cells in drawing order and the ground level it started at.
@@ -118,6 +114,9 @@ var strokes := RiftToolStroke.new()
 var aimer := RiftToolAim.new()
 var ledger := RiftToolMatter.new()
 var fight := RiftToolFight.new()
+## The mode wheel: its input and facts (`dial`) and its selection (`wheel`).
+var dial := RiftToolWheel.new()
+var wheel: ModeWheel = dial.state
 var pad := false
 var focus: Node3D
 var beam: MeshInstance3D
@@ -135,7 +134,6 @@ var target_level := 0
 var cost_preview := {}
 var removing := {}
 ## A4.5 level lock: on, and the locked surface step.
-var furnish_open := false
 var level_lock := false
 var lock_level := 0
 ## A4.5 QOL: the 0.5 m grid is shown (N / pad Back held GRID_HOLD s; a
@@ -160,6 +158,7 @@ func configure(owner_app: Node) -> void:
 	aimer.tool = self
 	ledger.tool = self
 	fight.tool = self
+	dial.tool = self
 	world = app.world_root
 	top_level = true
 	world.authority.cost_check = ledger.charge
@@ -183,14 +182,16 @@ func configure(owner_app: Node) -> void:
 	ghosts.name = "Ghosts"
 	add_child(ghosts)
 	ghosts.configure(self)
+	dial.sync()
 
 ## A fresh local intent id of `kind` (tool, build, swap, undo).
 func intent_id(kind: String) -> String:
 	_serial += 1
 	return "local:%s:%d:%d" % [kind,Time.get_ticks_msec(),_serial]
 
+## What the use button does: "shape", "dissolve", "fight", or a locked mode.
 func current_mode() -> String:
-	return MODES[mode]
+	return wheel.action()
 
 func current_template() -> String:
 	return TEMPLATES[template]
@@ -207,33 +208,27 @@ func _active() -> bool:
 		and world!=null and world.status=="READY" and not app.panel_open()
 
 func _input(event: InputEvent) -> void:
-	if not _active(): return
+	if _active() and handle(event): get_viewport().set_input_as_handled()
+
+## Reads one input event of the active tool; true when the tool used it.
+func handle(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion: pad = false
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value)>0.3: pad = true
 	var handled := true
-	if using and (event.is_action_pressed("tool_radial") or event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
+	if using and (_right_click(event) or event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
 		# A started stroke is dropped (user 2026-09-27): RMB, Esc or pad B;
-		# nothing is built, the radial and the pause menu stay closed.
+		# nothing is built, the layer and the pause menu stay as they are.
 		_cancel()
 		say(DuskrootLocale.t("TOOL_CANCELLED"))
-	elif event.is_action_pressed("tool_radial"):
-		radial_open = true
-		if app.audio!=null: app.audio.play(&"sfx_ui_radial_open")
-	elif event.is_action_released("tool_radial"):
-		radial_open = false
-		if app.tool_hud!=null:
-			var choice: String = app.tool_hud.radial_choice()
-			if app.audio!=null and not choice.is_empty(): app.audio.play(&"sfx_ui_radial_select")
-			apply_radial(choice)
 	elif event.is_action_pressed("tool_use"):
 		_chorded = _chorded or Input.is_action_pressed("tool_chord")
 		_begin()
 	elif event.is_action_released("tool_use"):
 		_end()
-	elif event.is_action_pressed("tool_undo") or (event.is_action_pressed("tool_mode_prev") and Input.is_action_pressed("tool_chord")):
+	elif event.is_action_pressed("tool_undo") or (_chord(event) and event.is_action_pressed("wheel_entry_prev")):
 		_chorded = true
 		step_back(true)
-	elif event.is_action_pressed("tool_redo") or (event.is_action_pressed("tool_mode_next") and Input.is_action_pressed("tool_chord")):
+	elif event.is_action_pressed("tool_redo") or (_chord(event) and event.is_action_pressed("wheel_entry_next")):
 		_chorded = true
 		step_back(false)
 	elif event.is_action_pressed("tool_pick") or (event.is_action_pressed("sit") and Input.is_action_pressed("tool_chord")):
@@ -248,22 +243,14 @@ func _input(event: InputEvent) -> void:
 		# A short press opens the fusion panel (held: the grid, see _process).
 		if _back_time>=0.0 and not _back_fired and app.fusion!=null: app.fusion.toggle()
 		_back_time = -1.0
-	elif event.is_action_pressed("tool_mode_next"):
-		set_mode(posmod(mode+1,MODES.size()))
-	elif event.is_action_pressed("tool_mode_prev"):
-		set_mode(posmod(mode-1,MODES.size()))
-	elif event.is_action_pressed("tool_size_up"):
+	elif event.is_action_pressed("tool_size_up") or (_chord(event) and event.is_action_pressed("wheel_layer_prev")):
+		_chorded = _chorded or _chord(event)
 		adjust_steps(1)
-	elif event.is_action_pressed("tool_size_down"):
+	elif event.is_action_pressed("tool_size_down") or (_chord(event) and event.is_action_pressed("wheel_layer_next")):
+		_chorded = _chorded or _chord(event)
 		adjust_steps(-1)
 	elif event.is_action_pressed("tool_style"):
 		toggle_style()
-	elif event.is_action_pressed("furnish_ring"):
-		# Only on the player's own plot; invisible elsewhere (user 2026-09-28).
-		furnish_open = on_own_plot()
-	elif event.is_action_released("furnish_ring"):
-		if furnish_open and app.tool_hud!=null: apply_radial(app.tool_hud.furnish_choice())
-		furnish_open = false
 	elif event.is_action_pressed("tool_level_lock"):
 		toggle_lock()
 	elif event is InputEventJoypadButton and event.is_action_pressed("tool_chord"):
@@ -274,17 +261,19 @@ func _input(event: InputEvent) -> void:
 		_chorded = false
 	elif event.is_action_pressed("tool_rotate") and not event is InputEventJoypadButton:
 		rotate_build()
-	elif using and event is InputEventMouseButton and event.pressed \
-			and (event.button_index==MOUSE_BUTTON_WHEEL_UP or event.button_index==MOUSE_BUTTON_WHEEL_DOWN):
-		# While a stroke is drawn the wheel picks its height instead of zooming.
+	elif using and InputBindings.is_wheel(event) and event.pressed and not InputBindings.is_wheel_zoom(event):
+		# While a stroke is drawn the wheel picks its height instead of an entry.
 		adjust_steps(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)
 	else:
-		handled = false
-		for index in range(MODES.size()):
-			if event.is_action_pressed("tool_mode_%d" % (index+1)):
-				set_mode(index)
-				handled = true
-	if handled: get_viewport().set_input_as_handled()
+		handled = dial.handle(event)
+	return handled
+
+func _right_click(event: InputEvent) -> bool:
+	return event is InputEventMouseButton and event.is_action_pressed("wheel_layer_next")
+
+## True for a pad button pressed while the chord key (LB) is held.
+func _chord(event: InputEvent) -> bool:
+	return event is InputEventJoypadButton and Input.is_action_pressed("tool_chord")
 
 ## N / pad Back held: shows or hides the 0.5 m grid around the cursor.
 func toggle_grid() -> void:
@@ -341,7 +330,6 @@ func pick() -> void:
 		if not kind in BUILDS and not kind in FURNISH:
 			say(DuskrootLocale.t("TOOL_PICK_NONE"))
 			return
-		mode = MODES.find("shape")
 		set_build(kind)
 		if build!=kind: return
 		build_rot = int(value.get("rot",0))
@@ -369,58 +357,55 @@ func pick() -> void:
 	if not MaterialRegistry.buildable(id) or (memory!=null and not memory.knows(id)):
 		say(DuskrootLocale.t("TOOL_PICK_UNKNOWN"))
 		return
-	mode = MODES.find("shape")
-	build = ""
-	material = id
+	dial.choose(ModeWheel.WORK,ModeWheel.SHAPE)
+	set_material(id)
+	dial.choose(ModeWheel.TEMPLATE,current_template())
 	style = look
 	steps = clampi(height,MIN_STEPS,MAX_STEPS)
 	say(DuskrootLocale.t("TOOL_PICKED") % DuskrootLocale.t("MAT_"+id.to_upper()))
 	changed.emit()
 
-func set_mode(index: int) -> void:
+## Puts the wheel on `action`: "shape", "dissolve" or a mode id (captures, tests).
+func set_action(action: String) -> void:
 	_cancel()
-	mode = clampi(index,0,MODES.size()-1)
+	if action in ModeWheel.WORKS: dial.choose(ModeWheel.WORK,action)
+	elif action in ModeWheel.MODES: wheel.set_mode(ModeWheel.MODES.find(action))
 	changed.emit()
+
+## Drops a started stroke without a word (a mode switch).
+func drop_stroke() -> void:
+	_cancel()
 
 func set_template(index: int) -> void:
 	var memory := matter()
 	var next: String = TEMPLATES[clampi(index,0,TEMPLATES.size()-1)]
 	if memory!=null and not memory.has_shape(next): return
-	template = TEMPLATES.find(next)
-	build = ""
-	changed.emit()
+	dial.choose(ModeWheel.TEMPLATE,next)
 
-## A4: picks a Bauten entry; lids start right on the stroke's start level.
-## True while the player stands on a plot they own (furnishing ring).
+## True while the player stands on a plot they own (furnishing).
 func on_own_plot() -> bool:
 	if app==null or app.player==null or world==null or world.builds==null: return false
 	var feet: Vector3 = app.player.global_position
 	var core := world.builds.plot_at(TerrainEdits.column_at(feet.x,feet.z))
 	return not core.is_empty() and core.owner=="local"
 
+## A4: picks a Bauten or furnishing entry (Shape).
 func set_build(id: String) -> void:
-	if id in FURNISH:
-		var memory := matter()
-		if id in MaterialRegistry.SPECIAL_PIECES and memory!=null and not memory.has_piece(id):
-			say(DuskrootLocale.t("TOOL_UNKNOWN_PIECE"))
-			return
-		mode = MODES.find("shape")
-		build = id
-		changed.emit()
+	var list := ModeWheel.FURNISH if id in FURNISH else ModeWheel.BUILDS
+	if not id in FURNISH and not id in BUILDS: return
+	var why := dial.blocked(list,id)
+	if not why.is_empty():
+		say(why)
 		return
-	if not id in BUILDS: return
-	if id=="ladder" and not CLIMB_READY:
-		say(DuskrootLocale.t("TOOL_LADDER_WAITS"))
-		return
-	build = id
-	if id in LIDS: steps = MIN_STEPS
-	changed.emit()
+	dial.choose(ModeWheel.WORK,ModeWheel.SHAPE)
+	dial.choose(list,id)
 
 func set_material(id: String) -> void:
 	var memory := matter()
 	if not MaterialRegistry.buildable(id) or (memory!=null and not memory.knows(id)): return
 	material = id
-	changed.emit()
+	dial.sync()
+	dial.choose(ModeWheel.MATERIAL,id)
 
 func matter() -> MatterMemory:
 	return app.session.world.player_matter("local") if app!=null and app.session!=null and app.session.world!=null else null
@@ -444,17 +429,6 @@ func adjust_steps(amount: int) -> void:
 	steps = clampi(steps+amount,MIN_STEPS,MAX_STEPS)
 	changed.emit()
 
-## Radial choice: a template name (inner ring) or "mat:<id>" (outer ring).
-func apply_radial(choice: String) -> void:
-	if choice.begins_with("mat:"):
-		set_material(choice.trim_prefix("mat:"))
-		return
-	if choice.begins_with("bld:") or choice.begins_with("furn:"):
-		set_build(choice.get_slice(":",1))
-		return
-	var index := TEMPLATES.find(choice)
-	if index>=0: set_template(index)
-
 func _cancel() -> void:
 	using = false
 	path.clear()
@@ -462,6 +436,10 @@ func _cancel() -> void:
 	if app!=null and app.audio!=null: app.audio.stop_loop(&"rift_lasso")
 
 func _begin() -> void:
+	var why := dial.refusal()
+	if not why.is_empty():
+		say(why)
+		return
 	match current_mode():
 		"fight":
 			fight.slash()
@@ -477,8 +455,6 @@ func _begin() -> void:
 			base_level = target_level
 			if current_mode()=="dissolve" and not target_structure.is_empty(): removing = target_structure.duplicate()
 			if app.audio!=null: app.audio.start_loop(&"rift_lasso",&"sfx_rift_lasso_loop")
-		_:
-			say(DuskrootLocale.t("TOOL_LOCKED") % LOCKED_PHASE.get(current_mode(),""))
 
 func _end() -> void:
 	if using:
@@ -574,6 +550,7 @@ func _process(delta: float) -> void:
 			_back_fired = true
 			toggle_grid()
 	fight.tick(delta)
+	dial.tick(delta)
 	_message_time = maxf(0.0,_message_time-delta)
 	if _message_time<=0.0: message = ""
 	if str(app.player.element)!=element:
@@ -586,7 +563,6 @@ func _process(delta: float) -> void:
 	if out_of_reach()!=_far:
 		_far = not _far
 		RiftFx.recolor_focus(focus,RiftFx.OUT_OF_REACH if _far else element)
-	_follow_memory()
 	if using and target_column!=null: _extend(target_column)
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
@@ -608,18 +584,3 @@ func _process(delta: float) -> void:
 	beam.visible = using and terrain_mode()
 	if beam.visible: RiftFx.update_beam(beam,hand,focus.global_position)
 	ghosts.update()
-
-## Keeps the selections valid: a known building material (the first one
-## learned is picked automatically) and a known template.
-func _follow_memory() -> void:
-	var memory := matter()
-	if memory==null: return
-	if not memory.knows(material):
-		for id: String in MaterialRegistry.BUILDABLE:
-			if memory.knows(id):
-				material = id
-				changed.emit()
-				break
-	if not memory.has_shape(current_template()):
-		template = 0
-		changed.emit()
