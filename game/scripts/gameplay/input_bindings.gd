@@ -8,8 +8,10 @@ const BINDINGS := {
 	"jump": [KEY_SPACE], "sit": [KEY_C], "emote_wave": [KEY_V], "animation_showcase": [KEY_F6],
 	"save_session":[KEY_F5],
 	"zoom_in":[KEY_EQUAL], "zoom_out":[KEY_MINUS],
-	# Rift tool (A2): modes 1-5, brush size, soft/hard.
-	"tool_mode_1":[KEY_1], "tool_mode_2":[KEY_2], "tool_mode_3":[KEY_3], "tool_mode_4":[KEY_4], "tool_mode_5":[KEY_5],
+	# Mode wheel (A4.8 part 6, user 2026-10-09): Tab switches the mode (Shift
+	# back), M held shows the full matter list.
+	"wheel_mode_next":[KEY_TAB], "wheel_matter":[KEY_M],
+	# Rift tool (A2): stroke height, soft/hard.
 	"tool_size_up":[KEY_BRACKETRIGHT], "tool_size_down":[KEY_BRACKETLEFT], "tool_style":[KEY_H],
 	# Matter memory (A3): the fusion panel.
 	"tool_fusion":[KEY_F],
@@ -18,8 +20,6 @@ const BINDINGS := {
 	# A4.5: lock the targeted level (toggle); held while dissolving a plate:
 	# the plate's whole group instead of steps.
 	"tool_level_lock":[KEY_Q], "tool_whole":[KEY_SHIFT],
-	# A4.5: the furnishing ring (held, release picks; own plot only).
-	"furnish_ring":[KEY_G],
 	# A4.5 QOL (user 2026-09-28): the 0.5 m grid around the cursor.
 	"tool_grid":[KEY_N]
 }
@@ -28,27 +28,35 @@ const BINDINGS := {
 ## Z stays Z on a German keyboard (A4.5 undo / redo, user 2026-09-28).
 const CTRL_BINDINGS := {"tool_undo":[KEY_Z], "tool_redo":[KEY_Y]}
 
+## Mode wheel: right click switches the layer (Shift back; free in fight
+## mode; it drops a started stroke), the mouse wheel turns the entries.
 const MOUSE_BINDINGS := {
 	"tool_use": [MOUSE_BUTTON_LEFT],
-	"tool_radial": [MOUSE_BUTTON_RIGHT],
+	"wheel_layer_next": [MOUSE_BUTTON_RIGHT],
+	"wheel_entry_prev": [MOUSE_BUTTON_WHEEL_UP],
+	"wheel_entry_next": [MOUSE_BUTTON_WHEEL_DOWN],
 	# A4.5 pipette (user 2026-09-28; pad: LB held + Y, RiftTool).
-	"tool_pick": [MOUSE_BUTTON_MIDDLE],
-	"zoom_in": [MOUSE_BUTTON_WHEEL_UP],
-	"zoom_out": [MOUSE_BUTTON_WHEEL_DOWN]
+	"tool_pick": [MOUSE_BUTTON_MIDDLE]
 }
 
+## Ctrl + mouse button (macOS also Cmd): the camera zoom left the plain wheel
+## to the mode wheel (user 2026-10-04); `=` and `-` stay.
+const CTRL_MOUSE_BINDINGS := {"zoom_in":[MOUSE_BUTTON_WHEEL_UP], "zoom_out":[MOUSE_BUTTON_WHEEL_DOWN]}
+
 ## Controller defaults (not remappable yet): the left stick moves, face
-## buttons act; the rift tool uses RT, holds its radial on LT, switches modes
-## on d-pad left/right and sizes on d-pad up/down (user decision 2026-09-25:
-## the d-pad no longer moves); the right stick aims (RiftTool).
+## buttons act; the rift tool uses RT and the right stick aims (RiftTool).
+## Mode wheel (user 2026-10-09): LT switches the mode, d-pad up/down the
+## layer, d-pad left/right turns the entries, L3 held shows the matter list;
+## the stroke height is LB held + d-pad up/down.
 const JOY_AXES := {
 	"move_left": [JOY_AXIS_LEFT_X,-1.0], "move_right": [JOY_AXIS_LEFT_X,1.0],
 	"move_up": [JOY_AXIS_LEFT_Y,-1.0], "move_down": [JOY_AXIS_LEFT_Y,1.0],
-	"tool_use": [JOY_AXIS_TRIGGER_RIGHT,1.0], "tool_radial": [JOY_AXIS_TRIGGER_LEFT,1.0]
+	"tool_use": [JOY_AXIS_TRIGGER_RIGHT,1.0], "wheel_mode_next": [JOY_AXIS_TRIGGER_LEFT,1.0]
 }
 const JOY_BUTTONS := {
-	"tool_mode_prev": [JOY_BUTTON_DPAD_LEFT], "tool_mode_next": [JOY_BUTTON_DPAD_RIGHT],
-	"tool_size_up": [JOY_BUTTON_DPAD_UP], "tool_size_down": [JOY_BUTTON_DPAD_DOWN],
+	"wheel_entry_prev": [JOY_BUTTON_DPAD_LEFT], "wheel_entry_next": [JOY_BUTTON_DPAD_RIGHT],
+	"wheel_layer_prev": [JOY_BUTTON_DPAD_UP], "wheel_layer_next": [JOY_BUTTON_DPAD_DOWN],
+	"wheel_matter": [JOY_BUTTON_LEFT_STICK],
 	"jump": [JOY_BUTTON_A], "interact": [JOY_BUTTON_X], "sit": [JOY_BUTTON_Y],
 	"sprint": [JOY_BUTTON_RIGHT_SHOULDER], "menu": [JOY_BUTTON_START],
 	# Back: short press opens the fusion panel, held 0.5 s toggles the grid
@@ -59,9 +67,9 @@ const JOY_BUTTONS := {
 	"tool_rotate": [JOY_BUTTON_LEFT_SHOULDER],
 	# A4.5 (user 2026-09-28): R3 locks the level, LB held dissolves a whole plate group.
 	"tool_level_lock": [JOY_BUTTON_RIGHT_STICK], "tool_whole": [JOY_BUTTON_LEFT_SHOULDER],
-	"furnish_ring": [JOY_BUTTON_LEFT_STICK],
 	# A4.5 QOL (user 2026-09-28): LB held is the chord key: + d-pad left/right
-	# undo / redo, + Y pipette; LB alone rotates a piece on release.
+	# undo / redo, + d-pad up/down the stroke height (2026-10-09), + Y
+	# pipette; LB alone rotates a piece on release.
 	"tool_chord": [JOY_BUTTON_LEFT_SHOULDER]
 }
 
@@ -97,6 +105,15 @@ static func install() -> void:
 			var event := InputEventMouseButton.new()
 			event.button_index = button
 			InputMap.action_add_event(action, event)
+	for action: String in CTRL_MOUSE_BINDINGS:
+		if not InputMap.has_action(action): InputMap.add_action(action)
+		for button: int in CTRL_MOUSE_BINDINGS[action]:
+			for command: bool in ([false,true] if OS.get_name()=="macOS" else [false]):
+				var event := InputEventMouseButton.new()
+				event.button_index = button
+				event.ctrl_pressed = not command
+				event.meta_pressed = command
+				if not InputMap.action_has_event(action,event): InputMap.action_add_event(action,event)
 	for action: String in JOY_AXES:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 		var motion := InputEventJoypadMotion.new()
@@ -109,3 +126,19 @@ static func install() -> void:
 			var event := InputEventJoypadButton.new()
 			event.button_index = button
 			if not InputMap.action_has_event(action,event): InputMap.action_add_event(action,event)
+
+## True for a mouse wheel notch.
+static func is_wheel(event: InputEvent) -> bool:
+	return event is InputEventMouseButton and (event as InputEventMouseButton).button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]
+
+## True for a wheel notch with Ctrl (or Cmd) held: the camera zoom. A plain
+## notch belongs to the mode wheel, whatever the zoom actions are bound to.
+static func is_wheel_zoom(event: InputEvent) -> bool:
+	if not is_wheel(event): return false
+	var button := event as InputEventMouseButton
+	return button.ctrl_pressed or button.meta_pressed
+
+## True when `event` may zoom the camera: keys always, the wheel only with
+## Ctrl / Cmd.
+static func zooms(event: InputEvent) -> bool:
+	return not is_wheel(event) or is_wheel_zoom(event)

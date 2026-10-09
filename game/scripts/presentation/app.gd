@@ -26,6 +26,7 @@ var environment_settings: Environment
 var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
+var wheel_hud: ModeWheelHud
 ## The Ancient trace in E range (A3 teaser), else null.
 var near_trace: Node3D
 var fusion: FusionPanel
@@ -365,6 +366,7 @@ func _configure_edit_authority() -> void:
 		world_root.add_child(ruin_sounds)
 	tool.configure(self)
 	tool_hud.configure(tool)
+	wheel_hud.configure(tool)
 	base = BaseController.new()
 	base.name = "Base"
 	add_child(base)
@@ -521,11 +523,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.clips.play_gesture("wave")
 			get_viewport().set_input_as_handled()
 			return
-		if event.is_action_pressed("zoom_in"):
+		if event.is_action_pressed("zoom_in") and InputBindings.zooms(event):
 			set_zoom_target(-CAMERA_ZOOM_STEP)
 			get_viewport().set_input_as_handled()
 			return
-		if event.is_action_pressed("zoom_out"):
+		if event.is_action_pressed("zoom_out") and InputBindings.zooms(event):
 			set_zoom_target(CAMERA_ZOOM_STEP)
 			get_viewport().set_input_as_handled()
 			return
@@ -644,6 +646,9 @@ func build_ui() -> void:
 	tool_hud = RiftToolHud.new()
 	tool_hud.name = "RiftToolHud"
 	tool_layer.add_child(tool_hud)
+	wheel_hud = ModeWheelHud.new()
+	wheel_hud.name = "ModeWheelHud"
+	tool_layer.add_child(wheel_hud)
 	fusion = FusionPanel.new()
 	fusion.name = "FusionPanel"
 	tool_layer.add_child(fusion)

@@ -258,6 +258,10 @@ commands = [
     # Element symbols (user review 2026-10-09): all eight elements in both
     # styles and sizes, inside their atlases; the index validation.
     ('element-symbol-tests', ['--headless', '--script', 'res://tests/test_element_symbols.gd']),
+    # A4.8 part 6: the mode wheel (modes, layers and skipped layers by key
+    # and pad, wheel turns, Ctrl/Cmd + wheel zoom, matter list, collapse by
+    # frames, every old entry reachable, nothing left of the old selection UI).
+    ('mode-wheel-tests', ['--headless', '--script', 'res://tests/test_mode_wheel.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

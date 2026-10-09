@@ -40,16 +40,12 @@ func run() -> void:
 	app.camera.size = 12.0
 	for i in range(60): await process_frame
 	# 1) The crystal on the cursor (Shape).
-	tool.set_mode(0)
+	tool.set_action("shape")
 	_point_at(feet+right*2.2-toward*1.2)
 	for i in range(3): await process_frame
 	var on_screen: Vector2 = app.camera.unproject_position(tool.focus.global_position)
 	print("Crystal offset from cursor: %.1f px" % on_screen.distance_to(tool.get_viewport().get_mouse_position()))
 	await _shot("crystal_cursor")
-	# 2) Radial of templates.
-	tool.radial_open = true
-	await _shot("radial")
-	tool.radial_open = false
 	# 3) Strokes: a filled lasso (+1 m), stairs, a wall and a levelled patch.
 	app.session.world.player_vitals("local").rift_energy = 100.0
 	var cells := _loop(TerrainEdits.column_at(feet.x+right.x*3.0-toward.x*2.0,feet.z+right.z*3.0-toward.z*2.0),Vector2i(12,10))
@@ -65,7 +61,7 @@ func run() -> void:
 	_point_at(feet+right*2.8-toward*2.8)
 	await _shot("strokes")
 	# 4) The element slashes (Fight).
-	tool.set_mode(2)
+	tool.set_action("fight")
 	for element: String in Entity.all_elements():
 		# The session re-applies the authority's element every frame.
 		app.session.world.player_entity("local").primary_element = element
@@ -100,7 +96,7 @@ func _line(start: Vector2i, direction: Vector2i, length: int, width: int) -> Arr
 	return cells
 
 func _stroke(mode: int, template: String, steps: int, cells: Array[Vector2i], name: String, shoot: bool = true) -> void:
-	tool.set_mode(mode)
+	tool.set_action(["shape","dissolve","fight"][mode])
 	tool.set_template(RiftTool.TEMPLATES.find(template))
 	tool.steps = maxi(RiftTool.MIN_STEPS,steps)
 	var started := 0
