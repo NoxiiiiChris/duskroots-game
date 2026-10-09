@@ -177,6 +177,11 @@ def project_reference_eyes(scene, body) -> tuple[bpy.types.Image, int]:
 BAND = {"base_top": 0.50, "top_start": 0.55}   # height fractions (t = z / height)
 LOBES = {"F": (0.0, -1.0), "B": (0.0, 1.0), "L": (1.0, 0.0), "R": (-1.0, 0.0)}  # .L = +X (Blender convention)
 LOBE_T, LOBE_WIDTH, LOBE_MAX = 0.30, 0.50, 0.50  # broad and soft: a narrow lobe pinched a nose with a crease
+# Swing-after bones (user 2026-10-09, locomotion rework): CAP is the tip of TOP (it swings after the body
+# and takes a bubble), SKIRT.* the base's rim at the ground (it runs out under a landing). Each takes its
+# weights from the bone it hangs on, so an unposed CAP or SKIRT leaves every older pose as it was.
+CAP_FROM, CAP_FULL, CAP_MAX = 0.74, 0.97, 0.85     # height fractions of TOP's share that goes to CAP
+SKIRT_T, SKIRT_MAX = 0.26, 0.60                     # the rim reaches up to this height; its largest share
 
 
 def build_rig(col, root_obj, body) -> bpy.types.Object:
@@ -205,15 +210,18 @@ def build_rig(col, root_obj, body) -> bpy.types.Object:
     bone("BASE", (0, 0, 0), (0, 0, 0.40 * h), "COG")
     bone("BODY", (0, 0, 0.40 * h), (0, 0, 0.70 * h), "BASE", connect=True)
     bone("TOP", (0, 0, 0.70 * h), (0, 0, 1.00 * h), "BODY", connect=True)
+    bone("CAP", (0, 0, CAP_FROM * h), (0, 0, 1.00 * h), "TOP")
     for key, (dx, dy) in LOBES.items():
         bone(f"LOBE.{key}", (0, 0, LOBE_T * h), (dx * 0.9 * r, dy * 0.9 * r, LOBE_T * h), "BASE")
-    for b in eb:  # rolls: spine local Z forward (-Y), lobes local Z up
-        b.align_roll(Vector((0.0, 0.0, 1.0)) if b.name.startswith("LOBE") else Vector((0.0, -1.0, 0.0)))
+        bone(f"SKIRT.{key}", (0, 0, 0.04 * h), (dx * 0.9 * r, dy * 0.9 * r, 0.04 * h), "BASE")
+    for b in eb:  # rolls: spine local Z forward (-Y), lobes and the rim local Z up
+        b.align_roll(Vector((0.0, 0.0, 1.0)) if b.name.startswith(("LOBE", "SKIRT")) else Vector((0.0, -1.0, 0.0)))
     bpy.ops.object.mode_set(mode="OBJECT")
     finish_rig(rig)
 
     # procedural weights
-    groups = {n: body.vertex_groups.new(name=n) for n in ["BASE", "BODY", "TOP"] + [f"LOBE.{k}" for k in LOBES]}
+    groups = {n: body.vertex_groups.new(name=n) for n in ["BASE", "BODY", "TOP", "CAP"]
+              + [f"{part}.{k}" for part in ("LOBE", "SKIRT") for k in LOBES]}
     for v in body.data.vertices:
         t = v.co.z / h
         rad = math.hypot(v.co.x, v.co.y)
@@ -227,7 +235,18 @@ def build_rig(col, root_obj, body) -> bpy.types.Object:
                 bell = max(0.0, 1.0 - abs(t - LOBE_T) / LOBE_WIDTH)
                 lobes[k] = LOBE_MAX * c ** 1.5 * (rad / r) ** 1.5 * bell
         rest = 1.0 - min(0.9, sum(lobes.values()))
-        for name, w in (("BASE", w_base * rest), ("BODY", w_body * rest), ("TOP", w_top * rest)):
+        # CAP takes the tip's share of TOP, SKIRT.* the rim's share of BASE (by direction, toward the outside)
+        cap = CAP_MAX * smoothstep(CAP_FROM, CAP_FULL, t)
+        skirts = {}
+        if rad > 1e-6:
+            low = 1.0 - smoothstep(0.0, SKIRT_T, t)
+            for k, (dx, dy) in LOBES.items():
+                c = max(0.0, (v.co.x * dx + v.co.y * dy) / rad)
+                skirts[k] = SKIRT_MAX * c ** 1.5 * (rad / r) ** 2 * low
+        rim = min(1.0, sum(skirts.values()))
+        for name, w in (("BASE", w_base * rest * (1.0 - rim)), ("BODY", w_body * rest),
+                        ("TOP", w_top * rest * (1.0 - cap)), ("CAP", w_top * rest * cap),
+                        *((f"SKIRT.{k}", w_base * rest * w) for k, w in skirts.items())):
             if w > 1e-4:
                 groups[name].add([v.index], w, "REPLACE")
         for k, w in lobes.items():

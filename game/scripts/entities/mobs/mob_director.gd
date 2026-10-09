@@ -234,6 +234,7 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	brain.defeated.connect(_on_defeated.bind(spawn.spawn_id))
 	entity.damaged.connect(DamageNumbers.on_creature.bind(slime,SlimeMotion.BODY_HEIGHT*slime.body_scale))
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
+	slime.spat.connect(_on_slime_spat.bind(brain))
 	brains[spawn.spawn_id] = brain
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
 
@@ -283,6 +284,18 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 		"damage":SlimeBrain.CONTACT_DAMAGE*brain.reach(),"push":SlimeBrain.CONTACT_PUSH*brain.reach(),"element":brain.entity.primary_element,
 		"source":slime,"name":"slime","weight":SlimeMotion.WEIGHT*slime.body_scale,"ground":false})
 
+## A slime's spit left it: the lump flies to the spot its foe stands on
+## (GelLump; it hits only the player).
+func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> void:
+	if brain.state==SlimeBrain.State.DEAD or not is_instance_valid(player): return
+	var at := player.global_position
+	var hit := world.terrain_ray(at.x,at.z)
+	var lump := GelLump.new()
+	lump.tint = brain.motion.element_tint
+	lump.element = brain.entity.primary_element
+	add_child(lump)
+	lump.launch(brain.motion,from,hit.position if not hit.is_empty() else at,SlimeBrain.SPIT_DAMAGE*brain.reach(),[],"slime",brain.motion.body_scale)
+
 ## Mining noise (the rift tool dissolved `materials` at `at`).
 func noise(at: Vector3, materials: Array) -> void:
 	fragments.noise(at,materials)
@@ -292,6 +305,8 @@ func clear() -> void:
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.motion.queue_free()
 	brains.clear()
+	for child: Node in get_children():
+		if child is GelLump: child.queue_free()
 	for moosling: Moosling in mooslings.values():
 		if is_instance_valid(moosling): moosling.queue_free()
 	mooslings.clear()

@@ -2,6 +2,8 @@ class_name SlimeBrain
 extends Node
 ## Hostile Slime behaviour (M6 reference). Owns decisions only; SlimeMotion
 ## stays the presentation/motion adapter and damage goes through the director.
+## It wanders and comes home in its calm hop, chases in its chain of hops,
+## turns to its foe with a hop before it lunges, and spits from a distance.
 
 signal defeated(brain: SlimeBrain)
 
@@ -26,6 +28,25 @@ const CONTACT_PUSH := 3.0
 ## stands in it.
 const LANE_ARC_COS := 0.94
 const LANE_NEAR := 2.0
+## A wander's goal is reached this close to it (m): a hop is 0.76 m along one
+## of eight ways, so it seldom lands on the spot itself.
+const WANDER_ARRIVE := 0.5
+## The lunge's looks (SlimeMotion.LUNGES) and the roll below which each is
+## taken: the plain lunge half the time, the flat thrust and the high arc a
+## quarter each.
+const LUNGE_LOOKS := {"attack":0.5,"attack_low":0.75,"attack_high":1.0}
+## The gel spit, its second attack (user 2026-10-09; test values): chasing,
+## from this far (m, times its reach) it stops and spits a lump (GelLump) at
+## the spot its foe stands on; damage (times its reach), seconds until the
+## next, and the wait before the first of a chase.
+const SPIT_NEAR := 4.0
+const SPIT_FAR := 7.0
+const SPIT_DAMAGE := 6.0
+const SPIT_COOLDOWN := 5.0
+const SPIT_FIRST := Vector2(1.0,3.0)
+## In a pause it shows an idle variant this often, after this many seconds (from, to).
+const VARIANT_CHANCE := 0.6
+const VARIANT_AFTER := Vector2(0.3,1.0)
 
 var entity: Entity
 var size_class := "normal"
@@ -35,6 +56,10 @@ var home := Vector3.ZERO
 var state := State.IDLE
 var timer := 0.0
 var cooldown := 0.0
+var spit_cooldown := 0.0
+## Seconds until an idle variant shows in this pause (negative: none), and which.
+var variant_in := -1.0
+var variant := ""
 var wander_to := Vector3.ZERO
 var flash := 0.0
 ## Its ground, steps, water and lava (the rule of every mob): it keeps out of
@@ -87,7 +112,7 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	motion.play_hurt()
 	if entity.damage(amount,element): _die()
 	elif state!=State.CHASE and is_instance_valid(target) and (attacker==null or attacker==target):
-		state = State.CHASE
+		_give_chase()
 	return amount
 
 ## The lane of a lunge along `to_target` (a WorldImpacts area).
@@ -112,9 +137,30 @@ func _burn(delta: float) -> void:
 func _on_touched_down(drop: float, hopped: bool) -> void:
 	if not hopped: take_hit(FallDamage.points(WorldRoot.of(motion),motion.global_position,drop,entity.health_max),motion.global_position,"",0.0,motion)
 
-## Walks along `direction`, but not into lava.
-func _walk(direction: Vector3) -> void:
-	motion.request_walk(Vector3.ZERO if contact.lava_ahead(direction) else direction)
+## Hops along `direction` in `gait`, but not into lava: it must see it as far
+## ahead as its hop still carries it (along the way it is hopping).
+func _walk(direction: Vector3, gait: String = SlimeMotion.GAIT_CALM) -> void:
+	var heading := motion.walker.heading()
+	var ahead := heading if not heading.is_zero_approx() else direction
+	motion.request_walk(Vector3.ZERO if contact.lava_ahead(ahead,motion.stop_reach(gait)) else direction,gait)
+
+func _give_chase() -> void:
+	state = State.CHASE
+	spit_cooldown = maxf(spit_cooldown,lerpf(SPIT_FIRST.x,SPIT_FIRST.y,_roll()))
+
+## A pause begins: `seconds` of standing, perhaps with an idle variant.
+func _pause(seconds: float) -> void:
+	state = State.IDLE
+	timer = seconds
+	variant_in = lerpf(VARIANT_AFTER.x,VARIANT_AFTER.y,_roll()) if _roll()<VARIANT_CHANCE else -1.0
+	variant = SlimeMotion.IDLE_VARIANTS[mini(int(_roll()*SlimeMotion.IDLE_VARIANTS.size()),SlimeMotion.IDLE_VARIANTS.size()-1)]
+
+## The look of the next lunge.
+func _lunge_look() -> String:
+	var roll := _roll()
+	for look: String in LUNGE_LOOKS:
+		if roll<float(LUNGE_LOOKS[look]): return look
+	return SlimeMotion.LUNGES[0]
 
 func _physics_process(delta: float) -> void:
 	if motion==null: return
@@ -127,7 +173,10 @@ func _physics_process(delta: float) -> void:
 	if state!=State.DEAD and contact.in_lava(): _burn(delta)
 	flash = maxf(0.0,flash-delta)
 	motion.flash = 1.0 if flash>0.0 else 0.0
+	# The lunge's pause counts from where it begins (it may turn to its foe first).
+	if motion.pending in SlimeMotion.LUNGES: cooldown = ATTACK_COOLDOWN
 	cooldown = maxf(0.0,cooldown-delta)
+	spit_cooldown = maxf(0.0,spit_cooldown-delta)
 	timer -= delta
 	if motion.busy() and state!=State.DEAD:
 		motion.request_walk(Vector3.ZERO)
@@ -139,7 +188,12 @@ func _physics_process(delta: float) -> void:
 				motion.queue_free()
 		State.IDLE:
 			motion.request_walk(Vector3.ZERO)
-			if _sees_target(): state = State.CHASE
+			motion.look_toward(Vector3.ZERO)
+			if variant_in>=0.0:
+				# It shows once the slime stands (its last hop may still run out).
+				variant_in = maxf(0.0,variant_in-delta)
+				if variant_in<=0.0 and motion.play_variant(variant): variant_in = -1.0
+			if _sees_target(): _give_chase()
 			elif timer<=0.0:
 				var angle := _roll()*TAU
 				wander_to = home+Vector3(cos(angle),0,sin(angle))*(1.0+_roll()*3.5)
@@ -147,10 +201,9 @@ func _physics_process(delta: float) -> void:
 				timer = 4.0
 		State.WANDER:
 			if _sees_target():
-				state = State.CHASE
-			elif _flat_distance(wander_to)<0.4 or timer<=0.0 or avoid.call(wander_to):
-				state = State.IDLE
-				timer = 1.5+_roll()*2.5
+				_give_chase()
+			elif _flat_distance(wander_to)<WANDER_ARRIVE or timer<=0.0 or avoid.call(wander_to):
+				_pause(1.5+_roll()*2.5)
 			else:
 				_walk(wander_to-motion.global_position)
 		State.CHASE:
@@ -163,17 +216,23 @@ func _physics_process(delta: float) -> void:
 			elif to_target.length()<=ATTACK_RANGE*reach():
 				# It holds its lunge while another creature stands in the lane
 				# (mobs do not strike each other on purpose), then hops round.
-				if cooldown<=0.0 and not hold.clear(_lane(to_target),to_target,delta):
+				if cooldown<=0.0 and not motion.acting() and not hold.clear(_lane(to_target),to_target,delta):
 					_walk(hold.sidestep(to_target))
 				else:
+					# In a fight it stands turned to its foe: a wide turn is one high hop.
 					motion.request_walk(Vector3.ZERO)
-					if cooldown<=0.0 and motion.request_attack(to_target): cooldown = ATTACK_COOLDOWN
+					motion.look_toward(to_target,true)
+					motion.re_aim(to_target)
+					if cooldown<=0.0 and motion.request_attack(to_target,_lunge_look()): cooldown = ATTACK_COOLDOWN
+			elif spit_cooldown<=0.0 and to_target.length()>=SPIT_NEAR*reach() and to_target.length()<=SPIT_FAR*reach() \
+					and GelLump.available() and motion.request_spit(to_target):
+				spit_cooldown = SPIT_COOLDOWN
 			else:
-				_walk(to_target)
+				motion.re_aim(to_target)
+				_walk(to_target,SlimeMotion.GAIT_CHASE)
 		State.RETURN:
 			if _flat_distance(home)<1.0:
-				state = State.IDLE
-				timer = 1.0
+				_pause(1.0)
 			else:
 				_walk(home-motion.global_position)
 

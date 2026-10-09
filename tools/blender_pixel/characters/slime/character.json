@@ -16,7 +16,9 @@
       "flatten": 1.0,
       "bulge": 0.07,
       "bulge_at": 0.15
-    }
+    },
+    "game_pixel_size": 0.0144,
+    "game_pixel_size_note": "slime_motion.gd PIXEL_SIZE (the normal size class; SlimeBrain.SIZES scale it): the game metres a render pixel shows, read by the export and by gaits.py"
   },
   "eye_regions": {
     "note": "eye_source 'model' (variant A, not chosen): eye grooves of the source model, measured once from a front depth map (source coordinates, metres), an arch per eye. Chosen 2026-09-25: eye_source 'reference' (variant B).",
@@ -269,155 +271,6 @@
       },
       "pose_style_level": "deutlich (user 2026-09-25)"
     },
-    "walk": {
-      "action": "SLIME_WALK",
-      "frame_start": 1,
-      "frame_end": 24,
-      "sample_frames": [
-        1,
-        4,
-        7,
-        10,
-        13,
-        16,
-        19,
-        22
-      ],
-      "fps": 10,
-      "loop": true,
-      "frame_durations_ms": [
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
-      ],
-      "frame_semantics": [
-        "rest",
-        "crouch",
-        "takeoff",
-        "rise",
-        "apex",
-        "fall",
-        "land",
-        "recover"
-      ],
-      "frame_count_rationale": "User 2026-09-25 (kompakt): one hop in 8 poses, 800 ms (was 12 frames / 750 ms); the game lifts the sprite (height_px)",
-      "game": {
-        "height_px": [
-          0,
-          0,
-          2,
-          8,
-          11,
-          7,
-          0,
-          0
-        ],
-        "movement_weights": [
-          0,
-          0,
-          0.5,
-          1,
-          1,
-          1,
-          0.3,
-          0
-        ]
-      },
-      "pose_style_level": "neutral (user 2026-09-25)"
-    },
-    "attack": {
-      "action": "SLIME_ATTACK",
-      "frame_start": 1,
-      "frame_end": 33,
-      "sample_frames": [
-        1,
-        4,
-        7,
-        10,
-        13,
-        16,
-        19,
-        22,
-        25,
-        28,
-        31
-      ],
-      "fps": 10,
-      "loop": false,
-      "frame_durations_ms": [
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
-      ],
-      "frame_semantics": [
-        "notice",
-        "wind_back",
-        "crouch",
-        "coiled",
-        "takeoff",
-        "flight",
-        "strike",
-        "impact",
-        "land",
-        "recoil",
-        "settle"
-      ],
-      "frame_count_rationale": "User 2026-09-25 (kompakt): leap strike in 11 poses, 1100 ms; events re-gridded to 100 ms (were 400/630/740/800/1100)",
-      "game": {
-        "height_px": [
-          0,
-          0,
-          0,
-          0,
-          6,
-          16,
-          22,
-          12,
-          0,
-          0,
-          0
-        ],
-        "movement_weights": [
-          0,
-          0,
-          0,
-          0,
-          0.5,
-          1,
-          1,
-          1,
-          0.3,
-          0,
-          0
-        ],
-        "events": {
-          "anticipation": 0,
-          "takeoff": 400,
-          "active_start": 600,
-          "impact": 700,
-          "active_end": 800,
-          "recovery_end": 1100
-        }
-      },
-      "pose_style": {
-        "body": 1.3,
-        "squash": 1.3
-      },
-      "pose_style_level": "deutlich (user 2026-09-25)"
-    },
     "death": {
       "action": "SLIME_DEATH",
       "frame_start": 1,
@@ -564,6 +417,1192 @@
         "squash": 1.3
       },
       "pose_style_level": "deutlich (user 2026-09-25)"
+    },
+    "idle_look": {
+      "action": "SLIME_IDLE_LOOK",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        300,
+        200,
+        200,
+        300,
+        200
+      ],
+      "frame_semantics": [
+        "turn_left",
+        "look_left",
+        "back",
+        "turn_right",
+        "look_right",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-10-09 (idle variants): it looks round, the body turning over the standing base; 6 poses, 1400 ms",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "idle_bubble": {
+      "action": "SLIME_IDLE_BUBBLE",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "gather",
+        "bulge",
+        "bulge_up",
+        "bubble",
+        "pop",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-10-09 (idle variants): a bulge wanders up and pops at the tip; 6 poses, 1000 ms",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "idle_melt": {
+      "action": "SLIME_IDLE_MELT",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        300,
+        200,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "sag",
+        "sag_deeper",
+        "flat",
+        "gather",
+        "upright",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-10-09 (idle variants): it lets itself run flat and pulls itself up; 6 poses, 1200 ms",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "idle_shiver": {
+      "action": "SLIME_IDLE_SHIVER",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "left",
+        "right",
+        "left.2",
+        "right.2",
+        "ease",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-10-09 (idle variants): a short tremble; 6 poses, 600 ms",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "spit": {
+      "action": "SLIME_SPIT",
+      "frame_start": 1,
+      "frame_end": 27,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22,
+        25
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        200,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "notice",
+        "swell",
+        "swell_more",
+        "full",
+        "snap",
+        "follow",
+        "recoil",
+        "wobble",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-10-09 (second attack, the gel spit): 0.5 s of swelling to read, the snap flings the lump; 9 poses, 1000 ms",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "anticipation": 0,
+          "release": 500,
+          "recovery_end": 1000
+        }
+      },
+      "pose_style_level": "deutlich (like the lunge)",
+      "pose_style": {
+        "body": 1.3,
+        "squash": 1.3
+      }
+    },
+    "hop": {
+      "action": "SLIME_HOP",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "crouch",
+        "takeoff",
+        "rise",
+        "apex",
+        "fall",
+        "land",
+        "recover",
+        "rest"
+      ],
+      "frame_count_rationale": "one hop in 8 poses (today's count): the base stands through crouch, takeoff, landing, recover and rest, the way lies in the four steps of the flight (19 cm each)",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          8,
+          11,
+          8,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "hop_start": {
+      "action": "SLIME_HOP_START",
+      "frame_start": 1,
+      "frame_end": 3,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "gather"
+      ],
+      "frame_count_rationale": "out of the rest it gathers itself up for one pose before the first crouch",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0
+        ],
+        "movement_weights": [
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "hop_stop": {
+      "action": "SLIME_HOP_STOP",
+      "frame_start": 1,
+      "frame_end": 3,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "settle"
+      ],
+      "frame_count_rationale": "after a hop's rest it sinks into its stance for one pose",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0
+        ],
+        "movement_weights": [
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "hop_left": {
+      "action": "SLIME_HOP_LEFT",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "crouch",
+        "takeoff",
+        "rise",
+        "apex",
+        "fall",
+        "land",
+        "recover",
+        "rest"
+      ],
+      "frame_count_rationale": "a hop that turns an octant: the body twists over the standing base in the crouch and the takeoff, the base follows in the air, it lands facing the new way",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          8,
+          11,
+          8,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "hop_right": {
+      "action": "SLIME_HOP_RIGHT",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "crouch",
+        "takeoff",
+        "rise",
+        "apex",
+        "fall",
+        "land",
+        "recover",
+        "rest"
+      ],
+      "frame_count_rationale": "a hop that turns an octant: the body twists over the standing base in the crouch and the takeoff, the base follows in the air, it lands facing the new way",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          8,
+          11,
+          8,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "bound": {
+      "action": "SLIME_BOUND",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "squash",
+        "takeoff",
+        "rise",
+        "apex",
+        "fall",
+        "touch"
+      ],
+      "frame_count_rationale": "a chain hop in 6 poses: the landing's squash is the next crouch, so no pose rests; the way lies in the four steps of the flight (19 cm each)",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          8,
+          11,
+          8,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "bound_start": {
+      "action": "SLIME_BOUND_START",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "gather",
+        "squash"
+      ],
+      "frame_count_rationale": "out of the rest: gather, then the deep squash the chain starts from",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "bound_stop": {
+      "action": "SLIME_BOUND_STOP",
+      "frame_start": 1,
+      "frame_end": 9,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "squash",
+        "recover",
+        "settle"
+      ],
+      "frame_count_rationale": "the last landing is not thrown on: squash, swing up, settle",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "bound_left": {
+      "action": "SLIME_BOUND_LEFT",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "squash",
+        "takeoff",
+        "rise",
+        "apex",
+        "fall",
+        "touch"
+      ],
+      "frame_count_rationale": "a chain hop that turns an octant, the base carried round in the air",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          8,
+          11,
+          8,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "bound_right": {
+      "action": "SLIME_BOUND_RIGHT",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "squash",
+        "takeoff",
+        "rise",
+        "apex",
+        "fall",
+        "touch"
+      ],
+      "frame_count_rationale": "a chain hop that turns an octant, the base carried round in the air",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          8,
+          11,
+          8,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "hop_to_bound": {
+      "action": "SLIME_HOP_TO_BOUND",
+      "frame_start": 1,
+      "frame_end": 3,
+      "sample_frames": [
+        1
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100
+      ],
+      "frame_semantics": [
+        "squash"
+      ],
+      "frame_count_rationale": "instead of the calm crouch it drops into the chain's deep squash",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0
+        ],
+        "movement_weights": [
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "bound_to_hop": {
+      "action": "SLIME_BOUND_TO_HOP",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "squash",
+        "recover"
+      ],
+      "frame_count_rationale": "the chain's landing swings up and comes to the calm hop's rest",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "turn_left": {
+      "action": "SLIME_TURN_LEFT",
+      "frame_start": 1,
+      "frame_end": 9,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "crouch",
+        "hop",
+        "land"
+      ],
+      "frame_count_rationale": "a small hop round an octant: the base turns in the air alone",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          4,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "turn_right": {
+      "action": "SLIME_TURN_RIGHT",
+      "frame_start": 1,
+      "frame_end": 9,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "crouch",
+        "hop",
+        "land"
+      ],
+      "frame_count_rationale": "a small hop round an octant: the base turns in the air alone",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          4,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "turn_hop": {
+      "action": "SLIME_TURN_HOP",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "crouch",
+        "rise",
+        "apex",
+        "land"
+      ],
+      "frame_count_rationale": "in a fight one high hop turns it to its foe however far: the game turns the facing on the apex",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          9,
+          13,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "attack": {
+      "action": "SLIME_ATTACK",
+      "frame_start": 1,
+      "frame_end": 33,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22,
+        25,
+        28,
+        31
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "notice",
+        "wind_back",
+        "crouch",
+        "coiled",
+        "takeoff",
+        "flight",
+        "strike",
+        "impact",
+        "land",
+        "recoil",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-09-25: leap strike in 11 poses, 1100 ms; user 2026-10-09: length and timing stay, the way lies in the flight (30 cm with each of its five steps)",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          6,
+          16,
+          22,
+          12,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "anticipation": 0,
+          "takeoff": 400,
+          "active_start": 600,
+          "impact": 700,
+          "active_end": 800,
+          "recovery_end": 1100
+        }
+      },
+      "pose_style_level": "deutlich (user 2026-09-25)",
+      "pose_style": {
+        "body": 1.3,
+        "squash": 1.3
+      }
+    },
+    "attack_low": {
+      "action": "SLIME_ATTACK_LOW",
+      "frame_start": 1,
+      "frame_end": 33,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22,
+        25,
+        28,
+        31
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "notice",
+        "wind_back",
+        "crouch",
+        "coiled",
+        "takeoff",
+        "flight",
+        "strike",
+        "impact",
+        "land",
+        "recoil",
+        "settle"
+      ],
+      "frame_count_rationale": "a look of the lunge (user 2026-10-09): a flat thrust, drawn out long",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          7,
+          9,
+          5,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "anticipation": 0,
+          "takeoff": 400,
+          "active_start": 600,
+          "impact": 700,
+          "active_end": 800,
+          "recovery_end": 1100
+        }
+      },
+      "pose_style_level": "deutlich (user 2026-09-25)",
+      "pose_style": {
+        "body": 1.3,
+        "squash": 1.3
+      }
+    },
+    "attack_high": {
+      "action": "SLIME_ATTACK_HIGH",
+      "frame_start": 1,
+      "frame_end": 33,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22,
+        25,
+        28,
+        31
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "notice",
+        "wind_back",
+        "crouch",
+        "coiled",
+        "takeoff",
+        "flight",
+        "strike",
+        "impact",
+        "land",
+        "recoil",
+        "settle"
+      ],
+      "frame_count_rationale": "a look of the lunge (user 2026-10-09): a high arc that comes down flat",
+      "travel": true,
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          10,
+          24,
+          30,
+          16,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "anticipation": 0,
+          "takeoff": 400,
+          "active_start": 600,
+          "impact": 700,
+          "active_end": 800,
+          "recovery_end": 1100
+        }
+      },
+      "pose_style_level": "deutlich (user 2026-09-25)",
+      "pose_style": {
+        "body": 1.3,
+        "squash": 1.3
+      }
     }
   },
   "eye_source": "reference",
@@ -576,5 +1615,249 @@
     "outline_max": 8,
     "eye_min": 240,
     "note": "User 2026-09-25 (palette-ramp shader, proposal accepted): grey g -> t=(g-lo)/(hi-lo); t<mid: tint*(dark..1); t>=mid: tint towards white by up to `white`; g<outline_max stays black, g>=eye_min stays white and glows. Single source for the compare page and the game (library.json)."
+  },
+  "runtime": {
+    "gaits": {
+      "hop": {
+        "speed_mps": 0.95,
+        "loop": "hop",
+        "start": "hop_start",
+        "exits": {
+          "0": {
+            "stop": "hop_stop",
+            "left": "hop_left",
+            "right": "hop_right",
+            "to": {
+              "bound": "hop_to_bound"
+            }
+          }
+        },
+        "hop_turn": false
+      },
+      "bound": {
+        "speed_mps": 1.2667,
+        "loop": "bound",
+        "start": "bound_start",
+        "exits": {
+          "0": {
+            "stop": "bound_stop",
+            "left": "bound_left",
+            "right": "bound_right",
+            "to": {
+              "hop": "bound_to_hop"
+            }
+          }
+        },
+        "hop_turn": true
+      }
+    },
+    "enters": {
+      "hop_start": [
+        "hop",
+        0
+      ],
+      "hop_left": [
+        "hop",
+        0
+      ],
+      "hop_right": [
+        "hop",
+        0
+      ],
+      "bound_start": [
+        "bound",
+        1
+      ],
+      "bound_left": [
+        "bound",
+        0
+      ],
+      "bound_right": [
+        "bound",
+        0
+      ],
+      "hop_to_bound": [
+        "bound",
+        1
+      ],
+      "bound_to_hop": [
+        "hop",
+        7
+      ]
+    },
+    "turns": {
+      "hop_left": -1,
+      "hop_right": 1,
+      "bound_left": -1,
+      "bound_right": 1,
+      "turn_left": -1,
+      "turn_right": 1
+    },
+    "rest_clip": "idle",
+    "stand_turns": {
+      "left": "turn_left",
+      "right": "turn_right",
+      "hop": "turn_hop",
+      "hop_pose": 2
+    }
+  },
+  "gait_review": {
+    "old_version": "v3",
+    "note": "Jede Zeile spielt denselben Ablauf in allen acht Richtungen, im 100-ms-Takt wie im Spiel. Der Slime hat keine F\u00fc\u00dfe: am Boden steht seine Basis fest (Ducken, Abdruck, Landung, Aufschwingen, Ruhe machen keinen Weg), der Weg liegt allein im Flug, und der K\u00f6rper r\u00fcckt mit jeder Flugpose um 19 cm vor. Die H\u00f6he des H\u00fcpfers hebt das Spiel (hier mitgespielt). Die alte Zeile zeigt den H\u00fcpfer von v3, wie ihn das Spiel bewegte: gleitend nach Bewegungsgewichten, auch in der Landepose am Boden. Das helle Raster liegt alle 25 cm fest auf dem Boden.",
+    "old": {
+      "hop": {
+        "clip": "walk",
+        "rate": 1.0,
+        "weights_mps": 2.0,
+        "label": "Alt (v3) \u00b7 walk, 8 Posen, 0,95 m/s: gleitet nach Bewegungsgewichten, rutscht in der Landepose 6 cm"
+      },
+      "bound": {
+        "clip": "walk",
+        "rate": 1.0,
+        "weights_mps": 2.0,
+        "label": "Alt (v3) \u00b7 derselbe walk auch in der Verfolgung (0,95 m/s, mit Pause zwischen den H\u00fcpfern)"
+      }
+    },
+    "tint": "nature"
+  },
+  "clips_page": {
+    "sections": [
+      {
+        "title": "Alt neben neu: neu gerenderte Clips",
+        "note": "Diese Clips wurden nicht ver\u00e4ndert, aber auf dem erweiterten Rig (Kuppe und Basisrand als neue Knochen) neu gerendert; ein ge\u00e4nderter Eingang macht die alte Abnahme ung\u00fcltig, deshalb stehen sie hier noch einmal nebeneinander. Der Sprungangriff hat dieselben Posen, Zeiten und dieselbe Weite (1,52 m); neu liegt sein Weg allein in den f\u00fcnf Flugschritten (je 30 cm), Ducken und Landung stehen fest.",
+        "rows": [
+          {
+            "label": "Alt (v3) \u00b7 idle (6 Posen, 1200 ms)",
+            "version": "v3",
+            "clip": "idle"
+          },
+          {
+            "label": "Neu (v4) \u00b7 idle (6 Posen, 1200 ms)",
+            "version": "v4",
+            "clip": "idle",
+            "compare": {
+              "version": "v3",
+              "clip": "idle"
+            }
+          },
+          {
+            "label": "Alt (v3) \u00b7 attack, der Sprung (11 Posen, 1100 ms, 1,52 m)",
+            "version": "v3",
+            "clip": "attack",
+            "weights_mps": 4.0
+          },
+          {
+            "label": "Neu (v4) \u00b7 attack, der Sprung (11 Posen, 1100 ms, 1,52 m)",
+            "version": "v4",
+            "clip": "attack",
+            "compare": {
+              "version": "v3",
+              "clip": "attack"
+            }
+          },
+          {
+            "label": "Alt (v3) \u00b7 hurt (3 Posen)",
+            "version": "v3",
+            "clip": "hurt"
+          },
+          {
+            "label": "Neu (v4) \u00b7 hurt (3 Posen)",
+            "version": "v4",
+            "clip": "hurt",
+            "compare": {
+              "version": "v3",
+              "clip": "hurt"
+            }
+          },
+          {
+            "label": "Alt (v3) \u00b7 spawn (5 Posen)",
+            "version": "v3",
+            "clip": "spawn"
+          },
+          {
+            "label": "Neu (v4) \u00b7 spawn (5 Posen)",
+            "version": "v4",
+            "clip": "spawn",
+            "compare": {
+              "version": "v3",
+              "clip": "spawn"
+            }
+          },
+          {
+            "label": "Alt (v3) \u00b7 death (8 Posen)",
+            "version": "v3",
+            "clip": "death"
+          },
+          {
+            "label": "Neu (v4) \u00b7 death (8 Posen)",
+            "version": "v4",
+            "clip": "death",
+            "compare": {
+              "version": "v3",
+              "clip": "death"
+            }
+          }
+        ]
+      },
+      {
+        "title": "Neu: zwei weitere Bilder des Sprungs",
+        "note": "Gleiche Weite, gleiche Zeiten und Ereignisse wie der Sprung oben; das Spiel w\u00fcrfelt (die H\u00e4lfte der Spr\u00fcnge der bekannte, je ein Viertel diese beiden).",
+        "rows": [
+          {
+            "label": "attack_low \u00b7 flacher Vorsto\u00df (9 Texel hoch)",
+            "version": "v4",
+            "clip": "attack_low"
+          },
+          {
+            "label": "attack_high \u00b7 hoher Bogen, flach aufklatschend (30 Texel hoch)",
+            "version": "v4",
+            "clip": "attack_high"
+          }
+        ]
+      },
+      {
+        "title": "Neu: Gel-Spucke (zweiter Angriff, Testwerte)",
+        "note": "Aus 4 bis 7 m: 0,5 s Aufbl\u00e4hen als Ansage, dann schnellt er vor und schleudert einen Gelklumpen im Bogen auf die Stelle, an der du stehst (6 Schaden, alle 5 s). Der Klumpen ist eine eigene kleine Figur aus dem Gel des Slime-Masters und tr\u00e4gt die Elementfarbe.",
+        "rows": [
+          {
+            "label": "spit \u00b7 9 Posen, 1000 ms, der Klumpen l\u00f6st sich mit Pose 4 (nach 500 ms)",
+            "version": "v4",
+            "clip": "spit"
+          },
+          {
+            "label": "Der Gelklumpen im Flug (4 Posen, 13 Texel)",
+            "root": "slime_lump",
+            "version": "v1",
+            "clip": "fly"
+          }
+        ]
+      },
+      {
+        "title": "Neu: vier Idle-Varianten",
+        "note": "Einmal-Clips in den Pausen beim Umherziehen (in 60 % der Pausen eine, gew\u00fcrfelt); alles, was der Slime vorhat, bricht sie ab.",
+        "rows": [
+          {
+            "label": "idle_look \u00b7 sieht sich um, der K\u00f6rper dreht sich \u00fcber der stehenden Basis",
+            "version": "v4",
+            "clip": "idle_look"
+          },
+          {
+            "label": "idle_bubble \u00b7 eine Beule wandert hoch und platzt an der Kuppe",
+            "version": "v4",
+            "clip": "idle_bubble"
+          },
+          {
+            "label": "idle_melt \u00b7 l\u00e4sst sich zerflie\u00dfen und richtet sich wieder auf",
+            "version": "v4",
+            "clip": "idle_melt"
+          },
+          {
+            "label": "idle_shiver \u00b7 kurzes Zittern",
+            "version": "v4",
+            "clip": "idle_shiver"
+          }
+        ]
+      }
+    ]
   }
 }

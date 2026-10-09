@@ -1,0 +1,206 @@
+{
+ "character": "slime_lump",
+ "profile": "duskroot_pixel_creature_96",
+ "blend": "art/blender/creatures/slime/slime_lump_master.blend",
+ "direction_root": "SLIME_ROOT",
+ "rig": "SLIME_LUMP_RIG",
+ "prefix": "SLIME_LUMP",
+ "decisions": {
+  "note": "User decision 2026-10-09: the Slime's second attack is a gel spit; its lump is a small figure of its own from the Slime's master (like the Eisschnepfe's shard)",
+  "technique": "characters/slime_lump/build_master.py opens the Slime's master, keeps its gel material, light and camera and models a lump of that gel (a ball with a tail that trails) on two bones; bands, palette, style and palette_ramp below are the Slime's (build_master.py refuses a difference), so the game colours it by the Slime's element through the same palette ramp",
+  "size": "0.17 master m across (13 px, about 18 cm in the game at the Slime's pixel size 0.0144; a Slime's size class scales it)"
+ },
+ "source_model": {
+  "game_pixel_size": 0.0144,
+  "note": "no model of its own: modelled in art/blender/creatures/slime/slime_master.blend's scene with its gel material"
+ },
+ "bands": {
+  "outline": [
+   0,
+   0,
+   0
+  ],
+  "core_deep": [
+   36,
+   36,
+   36
+  ],
+  "core": [
+   44,
+   44,
+   44
+  ],
+  "shadow": [
+   52,
+   52,
+   52
+  ],
+  "base": [
+   64,
+   64,
+   64
+  ],
+  "mid": [
+   80,
+   80,
+   80
+  ],
+  "rim": [
+   100,
+   100,
+   100
+  ],
+  "rim_hi": [
+   124,
+   124,
+   124
+  ],
+  "gloss_dim": [
+   152,
+   152,
+   152
+  ],
+  "gloss": [
+   184,
+   184,
+   184
+  ],
+  "gloss_hi": [
+   216,
+   216,
+   216
+  ],
+  "eye": [
+   248,
+   248,
+   248
+  ],
+  "no_line": [
+   255,
+   0,
+   255
+  ]
+ },
+ "palette": [
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   36,
+   36,
+   36
+  ],
+  [
+   44,
+   44,
+   44
+  ],
+  [
+   52,
+   52,
+   52
+  ],
+  [
+   64,
+   64,
+   64
+  ],
+  [
+   80,
+   80,
+   80
+  ],
+  [
+   100,
+   100,
+   100
+  ],
+  [
+   124,
+   124,
+   124
+  ],
+  [
+   152,
+   152,
+   152
+  ],
+  [
+   184,
+   184,
+   184
+  ],
+  [
+   216,
+   216,
+   216
+  ],
+  [
+   248,
+   248,
+   248
+  ]
+ ],
+ "style": {
+  "energy_band": "no_line",
+  "face_band": "eye",
+  "outline_band": "outline",
+  "note": "Grey value bands sampled from the slime_v2 South reference. The game maps each grey band onto an element ramp (palette-ramp shader, user decision 2026-09-25); eye = 248 stays white and glows. The slime has no energy lines (no_line is never rendered)."
+ },
+ "palette_ramp": {
+  "lo": 36,
+  "hi": 216,
+  "dark": 0.28,
+  "mid": 0.5,
+  "white": 0.75,
+  "outline_max": 8,
+  "eye_min": 240,
+  "note": "User 2026-09-25 (palette-ramp shader, proposal accepted): grey g -> t=(g-lo)/(hi-lo); t<mid: tint*(dark..1); t>=mid: tint towards white by up to `white`; g<outline_max stays black, g>=eye_min stays white and glows. Single source for the compare page and the game (library.json)."
+ },
+ "animations": {
+  "fly": {
+   "action": "SLIME_LUMP_FLY",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "long",
+    "round",
+    "long_low",
+    "round_wide"
+   ],
+   "frame_count_rationale": "the lump wobbles as it flies: drawn out with its tail trailing, round, drawn out again; 4 x 100 ms loop",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ },
+ "canonical_reference": "game/assets/references/creatures/slime_v2_idle/south.png",
+ "canonical_reference_sha256": "a073d56d8c2e85399340fe5da292864fe7fdec0832d0bf7129de374e1bc91321"
+}
