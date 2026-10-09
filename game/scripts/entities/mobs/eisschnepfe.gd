@@ -5,8 +5,10 @@ extends FragmentMob
 ## reference raptor, values "haerter"). Perches motionless like an icicle or
 ## glides in wide silent circles over its ridge. A sprinting player nearby or
 ## smashed ice/crystal (hear_noise) wakes it: it climbs, dives at 45 deg
-## (Sturzflug-Stoss) or beats its crystal wings up close (Frostfieder-Hieb:
-## chilled), and after one or two attacks flies out of reach to strike again.
+## (Sturzflug-Stoss), beats its crystal wings up close (Frostfieder-Hieb:
+## chilled) or flings crystal feathers from a distance (Eissplitter-Salve,
+## user 2026-10-08), and after one or two attacks flies out of reach to
+## strike again.
 ##
 ## Locomotion (user 2026-10-08, the locomotion quality rule read for a bird):
 ## on the ground it hops by planned gaits (FragmentStride: both feet stand
@@ -20,6 +22,10 @@ extends FragmentMob
 ## Flight layer: the body stays on the ground (streaming, footing, shadow);
 ## `altitude` lifts the sprite. The flight clips carry their own frame lift
 ## (library.json height_px is its negative), so altitude alone is the height.
+
+## It flings its Eissplitter-Salve: the shards fly from `from` to each of
+## `targets` (the spawner sets them flying, IceShard).
+signal shards_flung(mob: Eisschnepfe, from: Vector3, targets: Array[Vector3])
 
 const DATA_ROOT := "res://assets/runtime/creatures/eisschnepfe/v2/"
 const PIXEL_SIZE := 0.0079
@@ -80,6 +86,19 @@ const WING_DAMAGE := 13.0
 const WING_CLIPS: Array[String] = ["frostfieder","frostfieder_left","frostfieder_right"]
 const CHILL_SLOW := 0.35
 const CHILL_SECONDS := 2.0
+## Eissplitter-Salve (test values, user 2026-10-08): hovering this far from
+## its prey (m, min..max) it flings SALVO_SHARDS crystal feathers in a fan
+## (deg between two), each SHARD_DAMAGE and a short chill; not again for
+## SALVO_COOLDOWN s, and with this chance per beat of its wings in range.
+## They leave the bird this far ahead of and above its middle (m at size 1).
+const SALVO_RANGE := Vector2(4.0,8.0)
+const SALVO_SHARDS := 3
+const SALVO_FAN_DEG := 12.0
+const SALVO_COOLDOWN := 6.0
+const SALVO_CHANCE := 0.5
+const SHARD_DAMAGE := 8.0
+const SHARD_CHILL_SECONDS := 1.0
+const SHARD_ORIGIN := Vector2(0.3,0.45)
 ## Out of reach after 1..MAX_ATTACKS attacks, for RETREAT_SECONDS.
 const MAX_ATTACKS := 2
 const RETREAT_SECONDS := 4.0
@@ -90,6 +109,9 @@ const FALL_SPEED := 4.0
 const SINK_SPEED := 2.2
 const FLARE_ALTITUDE := 0.5
 const LAND_TOUCH := "touch"
+## Startled, it turns to its prey for this long at most (s), then takes off
+## as it stands (a prey that keeps circling it).
+const ALERT_SECONDS := 1.5
 ## Instead of taking off after a perch it sometimes hops to a spot close by.
 const HOP_CHANCE := 0.35
 const HOP_DISTANCE := 1.2
@@ -100,7 +122,8 @@ const HOP_TIMEOUT := 2.0
 const HOP_BLOCKED_M := 0.1
 ## Arrival over the perch before it sinks (m).
 const HOME_ARRIVE := 0.5
-## Dives only from near cruise height, with this chance per decision.
+## Dives only from near cruise height; the chance is rolled in every step in
+## reach (as before the rework), so arriving high it nearly always dives.
 const DIVE_HEIGHT_SHARE := 0.9
 const DIVE_CHANCE := 0.6
 ## A dive it has chosen is given up when its prey gets this many times
@@ -122,14 +145,21 @@ var hunting := false
 var dwell := 0.0
 var hop_to := Vector3.ZERO
 var hop_done := false
+## It has arrived over its perch (home) and waits for the beat to sink on.
+var over_home := false
+## The height its dive started at.
+var dive_from := 0.0
 ## Its wing beat in the air (null without a flight table: it fails closed).
 var flight: FragmentFlight
 ## When the next perch or flight variant is due and how long it beats its
 ## wings in the circle (state_time, s).
 var variant_at := 0.0
 var beat_until := 0.0
-## It has chosen to dive and waits for the beat to start on (stalk).
+## It has chosen to dive, or to fling its shards, and waits for the beat to
+## start on (stalk); seconds until it may fling them again.
 var dive_chosen := false
+var salvo_chosen := false
+var salvo_cooldown := 0.0
 ## The attack clip picked for the blow under way.
 var attack_clip := ""
 var _land_touch_ms := 0.0
@@ -151,7 +181,7 @@ func _init() -> void:
 	impact_sounds = {"frostfieder":&"sfx_cr_snipe_wing"}
 	hurt_sound = &"sfx_cr_snipe_hurt"
 	death_sound = &"sfx_cr_snipe_death"
-	flinch_resume = {"dive":"stalk","frostfieder":"stalk","alert":"alert","hop":"perch","land":"perch","takeoff":"climb"}
+	flinch_resume = {"dive":"stalk","frostfieder":"stalk","eissplitter":"stalk","alert":"alert","hop":"perch","land":"","takeoff":""}
 
 ## It hops and flies only by its planned clips: without them in its export it fails closed.
 func _ready() -> void:
@@ -267,7 +297,7 @@ func _tick_hop(delta: float) -> void:
 
 ## Startled on the ground: it turns to its prey with one hop, then takes off.
 func _tick_alert(delta: float) -> void:
-	if walk(Vector3.ZERO,GAIT_HOP,delta,to_player(),true): return
+	if walk(Vector3.ZERO,GAIT_HOP,delta,to_player() if state_time<ALERT_SECONDS else Vector3.ZERO,true): return
 	set_state("takeoff")
 
 ## --- takeoff, circling, landing ---
@@ -277,6 +307,8 @@ func _enter_takeoff() -> void:
 	play_once("takeoff")
 
 func _tick_takeoff(delta: float) -> void:
+	# Struck low over the ground (a landing), it comes down first.
+	altitude = move_toward(altitude,0.0,SINK_SPEED*delta)
 	drive(Vector3.ZERO,0.0,delta)
 	if clip_done("takeoff"): set_state("climb")
 
@@ -284,7 +316,7 @@ func _tick_takeoff(delta: float) -> void:
 ## is clear of the ground; a hunter turns to its prey meanwhile.
 func _tick_climb(delta: float) -> void:
 	_climb(CRUISE_ALTITUDE,delta)
-	_fly(delta,CLIMB,GaitMotion.ground_offset(facing,0.0,1.0,1.0),_pace(CLIMB_DRIFT),to_player() if hunting else Vector3.ZERO)
+	_fly(delta,CLIMB,GaitMotion.ground_offset(facing,0.0,1.0,stride.depth_share),_pace(CLIMB_DRIFT),to_player() if hunting else Vector3.ZERO)
 	if altitude>=FLIGHT_CLEARANCE and flight.beat: set_state("stalk" if hunting and player_distance()<LEASH_RADIUS else "circle")
 
 func _enter_circle() -> void:
@@ -309,6 +341,9 @@ func _tick_circle(delta: float) -> void:
 	_fly(delta,FLAP if state_time<beat_until or altitude<CRUISE_ALTITUDE*DIVE_HEIGHT_SHARE else GLIDE,target-global_position,_pace(GLIDE_SPEED))
 	if state_time>dwell: set_state("home")
 
+func _enter_home() -> void:
+	over_home = false
+
 ## Glides back over its perch, then sinks.
 func _tick_home(delta: float) -> void:
 	if _sprint_alert():
@@ -316,10 +351,12 @@ func _tick_home(delta: float) -> void:
 		return
 	var to := home-global_position
 	to.y = 0.0
-	if to.length()<=HOME_ARRIVE and flight.beat:
+	# Over its perch it stops in the air and sinks from the next beat of its wings.
+	if to.length()<=HOME_ARRIVE: over_home = true
+	if over_home and flight.beat:
 		set_state("descend")
 		return
-	_fly(delta,GLIDE,to,_pace(GLIDE_SPEED))
+	_fly(delta,GLIDE,Vector3.ZERO if over_home else to,_pace(GLIDE_SPEED))
 
 ## Down over its perch with the wings held high, to the height its landing starts at.
 func _tick_descend(delta: float) -> void:
@@ -336,7 +373,8 @@ func _enter_land() -> void:
 
 ## The land clip brings it down: the height left is gone on its touch pose.
 func _tick_land(delta: float) -> void:
-	altitude = FLARE_ALTITUDE*clampf(1.0-clip_ms/maxf(_land_touch_ms,1.0),0.0,1.0)
+	# (one step ahead of the clip's clock: the sprite may show the pose before the next step)
+	altitude = FLARE_ALTITUDE*clampf(1.0-(clip_ms+delta*1000.0)/maxf(_land_touch_ms,1.0),0.0,1.0)
 	drive(Vector3.ZERO,0.0,delta)
 	if clip_done("land"): set_state("perch")
 
@@ -361,6 +399,14 @@ func _tick_stalk(delta: float) -> void:
 		if ready: set_state("dive")
 		else: _fly(delta,FLAP,Vector3.ZERO,0.0,to)
 		return
+	# From a distance it stops in the air and flings its shards.
+	var in_range := to.length()>=SALVO_RANGE.x and to.length()<=SALVO_RANGE.y
+	if not salvo_chosen and in_range and salvo_cooldown<=0.0 and flight.beat and IceShard.available() and roll()<SALVO_CHANCE: salvo_chosen = true
+	if salvo_chosen and not in_range: salvo_chosen = false
+	if salvo_chosen:
+		if ready and flight.mode==HOVER: set_state("eissplitter")
+		else: _fly(delta,HOVER,Vector3.ZERO,0.0,to)
+		return
 	_climb(CRUISE_ALTITUDE if to.length()>DIVE_START else HOVER_ALTITUDE,delta)
 	if to.length()>HOVER_DISTANCE+HOVER_SLACK:
 		_fly(delta,FLAP,to,_pace(GLIDE_SPEED))
@@ -378,8 +424,10 @@ func _tick_stalk(delta: float) -> void:
 
 func _enter_stalk() -> void:
 	dive_chosen = false
+	salvo_chosen = false
 
 func _enter_dive() -> void:
+	dive_from = altitude
 	flight.halt()
 	attack_clip = _pick(DIVE_CLIPS)
 	play_once(attack_clip)
@@ -387,9 +435,9 @@ func _enter_dive() -> void:
 func _tick_dive(delta: float) -> void:
 	var push := clip_weight()
 	drive(to_player() if push>0.0 else Vector3.ZERO,_pace(DIVE_SPEED)*push,delta,ACCELERATION*3.0,true,false)
-	# Sinks from cruise height to the strike height until the impact event.
+	# Sinks from the height it started at to the strike height until the impact event.
 	var impact := maxf(event_ms("impact_ms"),1.0)
-	altitude = STRIKE_ALTITUDE+(CRUISE_ALTITUDE-STRIKE_ALTITUDE)*clampf(1.0-clip_ms/impact,0.0,1.0) if clip_ms<=impact else move_toward(altitude,HOVER_ALTITUDE,CLIMB_SPEED*delta)
+	altitude = STRIKE_ALTITUDE+(dive_from-STRIKE_ALTITUDE)*clampf(1.0-clip_ms/impact,0.0,1.0) if clip_ms<=impact else move_toward(altitude,HOVER_ALTITUDE,CLIMB_SPEED*delta)
 	# The dive strikes the ground whether it meets the player or not.
 	if event_now("impact_ms"):
 		strike(DIVE_DAMAGE,[],STRIKE_REACH,-1.0,{"ground":true,"weight":DIVE_WEIGHT,"spare_player":not player_in_reach(STRIKE_REACH)})
@@ -411,6 +459,28 @@ func _tick_frostfieder(delta: float) -> void:
 		attacks_left -= 1
 		set_state("stalk")
 
+func _enter_eissplitter() -> void:
+	flight.halt()
+	attack_clip = "eissplitter"
+	play_once(attack_clip)
+
+## It stands in the air through the telegraph; on the clip's impact event
+## the shards leave it in a fan toward where its prey stands then.
+func _tick_eissplitter(delta: float) -> void:
+	drive(Vector3.ZERO,0.0,delta)
+	if event_now("impact_ms"):
+		var to := to_player()
+		var from := global_position+Vector3.UP*(altitude+SHARD_ORIGIN.y*size_factor)+to.normalized()*SHARD_ORIGIN.x*size_factor
+		var targets: Array[Vector3] = []
+		for i in range(SALVO_SHARDS):
+			var angle := deg_to_rad(SALVO_FAN_DEG)*(float(i)-float(SALVO_SHARDS-1)*0.5)
+			targets.append(global_position+to.rotated(Vector3.UP,angle))
+		shards_flung.emit(self,from,targets)
+	if clip_done(attack_clip):
+		attacks_left -= 1
+		salvo_cooldown = SALVO_COOLDOWN
+		set_state("stalk")
+
 func _enter_retreat() -> void:
 	var away := -to_player()
 	var angle := roll()*TAU
@@ -422,6 +492,10 @@ func _tick_retreat(delta: float) -> void:
 	if state_time>=RETREAT_SECONDS:
 		attacks_left = 1+int(roll()*MAX_ATTACKS)
 		set_state("stalk")
+
+func _physics_process(delta: float) -> void:
+	salvo_cooldown = maxf(0.0,salvo_cooldown-delta)
+	super._physics_process(delta)
 
 ## A bird shot down falls to the ground while the death clip plays.
 func _tick_dead(delta: float) -> void:

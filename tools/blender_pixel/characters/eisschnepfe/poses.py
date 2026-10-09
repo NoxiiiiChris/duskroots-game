@@ -48,7 +48,6 @@ STANCE_DROP = 0.03          # m the body stands below the rig's rest height
 # m each foot stands off the rig's rest spot: (toward the body middle, forward)
 STANCE_FEET = {"L": (0.0, -0.0375), "R": (0.0, 0.0375)}
 FOOT_TRAIL = 28.0           # deg a foot's claws hang at the top of its swing
-FLIGHT_LIFT = 0.35          # m the flight clips hold the body above the ground anchor (character.json flight_lift_m)
 WING_SEGMENTS = ("WING_UPPER", "WING_ARM", "WING_FORE", "WING_HAND")
 FEATHER_GROUPS = (("FEATHER_INNER", -1.0), ("FEATHER_MID", 0.0), ("FEATHER_TIP", 1.0))   # its share of the fan
 FEATHER_END_FAN = 0.5       # an end segment fans on by this share of its group's fan
@@ -155,13 +154,15 @@ def p(drop: float = 0.0, lean: float = 0.0, k: float = 1.0, body: tuple = (0, 0,
     return pose
 
 
-def lifted(pose: dict, lift: float = FLIGHT_LIFT) -> dict:
+def lifted(pose: dict, lift: float) -> dict:
     """The pose held `lift` m above the ground anchor (a flight clip: the game subtracts the lift again through
     height_px and adds its own altitude), the feet flying with the body. Added after the pose style, so the
     lift stays exactly what height_px compensates. With the stance's drop taken back: a flier does not crouch.
     Call it after turned(): it reads the pose's bank."""
     # a bank rolls the COG about its foot on the ground: carried back so the bird rolls about its own middle,
-    # and the feet and their poles (which hang on the root, not on the body) are carried round with it
+    # and the feet (which hang on the root, not on the body) are carried round with it. The knee poles stay
+    # where they stand on the ground as in every flight clip since v1 (they only aim the knees ahead); in a
+    # bank they swing by the same roll from there, so the knees keep pointing along the body
     deg = pose.get("COG", {}).get("rot", (0, 0, 0))[2]
     roll = math.radians(deg)
     arm = PLAN["pivot"][2] + lift

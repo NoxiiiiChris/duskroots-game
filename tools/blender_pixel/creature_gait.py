@@ -377,7 +377,7 @@ def change_fits(a: Pattern, b: Pattern, seconds: float, travel: float) -> bool:
 
 
 def curve(rest: tuple[Vec, ...], gait: Pattern, strike: float, angle: float, cycles: float = 1.0,
-          slow: float = 1.0, hold: float = 0.0) -> Motion:
+          slow: float = 1.0) -> Motion:
     """One cycle of the gait that ends facing `angle` further left: the body and its way turn over the foot
     that stands in the first half, the foot in the air lands along the new way, then the other follows; a
     foot only turns in the air. `cycles` (a whole number of half cycles above one): the turn is spread over

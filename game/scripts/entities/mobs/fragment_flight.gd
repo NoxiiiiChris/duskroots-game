@@ -40,6 +40,7 @@ func _init(owner: FragmentMob) -> void:
 func halt() -> void:
 	mode = ""
 	clip = ""
+	beat = false
 
 ## Asks for one of the mode's variants (runtime.flight.variants) on the next
 ## beat of its loop; ignored while another clip leads on.

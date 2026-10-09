@@ -142,9 +142,9 @@ def _stop_seconds(name: str, gait: Gait, loop: cg.Motion) -> float:
 
 
 def _curve(gait: Gait, angle: float) -> cg.Motion:
-    """One hop that turns an octant: the body and its way turn only while the feet are in the air."""
-    pattern = gait.pattern()
-    return cg.curve(REST, pattern, EXIT, angle, hold=gait.stance * pattern.period)
+    """One hop that turns an octant: the body begins to turn over the feet it landed on and turns on
+    through the air; the feet turn only in the air and land along the new way."""
+    return cg.curve(REST, gait.pattern(), EXIT, angle)
 
 
 def _clips() -> dict[str, Clip]:
@@ -167,8 +167,9 @@ def _clips() -> dict[str, Clip]:
         for turn, angle in (("left", TURN_DEG), ("right", -TURN_DEG)):
             motion = _curve(gait, angle)
             clips[f"{name}_{turn}"] = Clip(motion, _count(motion.duration), False, name, enters=(name, 0),
-                                           why="one hop that turns an octant: the body and the feet turn only "
-                                               "in the air and land along the new way")
+                                           why="one hop that turns an octant: the body turns over the feet it "
+                                               "landed on and on through the air, the feet turn only in the "
+                                               "air and land along the new way")
     for turn, angle in (("left", TURN_DEG), ("right", -TURN_DEG)):
         clips[f"turn_{turn}"] = Clip(cg.step_turn(REST, angle, TURN_SECONDS, TURN_LIFT, ((0, 1),)),
                                      _count(TURN_SECONDS), False, rise=TURN_RISE,
