@@ -56,12 +56,37 @@ The cave space, the rift gate and the spawn sites belong to the cave session
 
 ## Elementals (own sessions, after the cave creatures)
 
+Decided by the user on 2026-10-09, in two rounds: the first with the cave creatures, the second on the
+pixel renders of the earth pilot (branch `feature/elementals`; how they are built is in
+[docs/pipeline/README.md](../../../docs/pipeline/README.md), "Elementals").
+
 | Topic | Decision |
 |---|---|
-| Idea | Floating elementals in the Duskroot style after the user's image, **two per element**: a hard melee fighter and a mage |
-| Elements | **All eight**: nature, earth, water, flame, frost, sun, moon, star; the image's sand figure becomes the sun elemental |
-| Size | Medium: about 1.45 m, the mage as tall but slender |
-| Open (asked in their session) | where they live, behaviour and values, clip lists, how the locomotion rule reads for a floating body, element-specific attacks and effects |
+| Idea | Floating elementals in the Duskroot style after the user's image (a heavy torso with a face, no legs, no arms, hands and fragments that float free). **One per element for now**: the hard melee fighter. The mage is dropped for the time being (its earth draft is kept outside the repository) |
+| Elements | **All eight**: nature, earth, water, flame, frost, sun, moon, star; the image's sand figure becomes the sun elemental. **Each has its own shapes** on the shared rig (never one model in eight colours) |
+| Whirl | Each stands with its lower body in a **"tornado" of its element**, and the whirl is animated. For earth the user picked the **close funnel of dust bands** over an open whirl of debris |
+| Body | The torso is **one mass** as in the image (picked over a variant whose stones all float apart) |
+| Moving parts | **Every body part moves on its own**: the figure puts itself together from the ground, falls apart and attacks. **The hands move free of the body in every direction, also seeking the player** |
+| Role | A **mini boss** that guards its chamber. It **rests as a heap** of its element and puts itself together when the player comes near; it fights until the player leaves the chamber, then goes back and falls into a heap again (the disposition was left to the session on the basis "mini boss") |
+| Where | **Caves only** |
+| Size | **1.90 m** to its highest point while it hovers (the 1.45 m of the first round was meant for an ordinary mob) |
+| Locomotion | It **glides evenly**, its poses change at the 100 ms beat and the whirl leans into the way; start and stop clips, turns in 45 degree steps (the reading of the locomotion rule for a floating body, as for the Eisschnepfe's flight) |
+| Attacks | All four shared ones: **blow** (the free fist shoots out), **ground slam** (both fists, a shock wave), **whirl rush** (it rams through in a line), **splinter throw** (ranged). Plus **two of its element** each, see below |
+| Phases | **Two**: below half health it rears up, the whirl turns faster and widens, the element's attacks come more often (a clip of its own for the change) |
+| Open | values (health, damage, paces), the clip list with its pose counts, the look of the body (standard or C+), names and Dämmerkodex entries, what it drops, the chamber in the cave (with the cave session) |
+
+The two attacks of each element (user 2026-10-09, as proposed):
+
+| Element | First | Second |
+|---|---|---|
+| Earth | a row of rock columns breaks out of the ground toward the player | stone shell: it pulls its stones tight (hardly vulnerable for a moment) and bursts them outward as a ring |
+| Flame | ember rain: lobbed embers land on marked spots and leave slag puddles | fire trail: its whirl draws a burning trail while it circles |
+| Frost | frost breath: a cone that slows | a fan of icicles shoots out of the ground |
+| Water | a flood wave rolls forward and throws back | pull: its waterspout draws the player in, then bursts |
+| Nature | thorn roots break out under the player and hold for a moment | a spore cloud that stays as a poison field |
+| Sun | a lance of light sweeps across the chamber | sandstorm: its whirl widens into a broad funnel that drags and scours |
+| Moon | crescents fly out in an arc and come back | phase leap: it falls apart and puts itself together behind the player |
+| Star | shooting stars fall on marked spots | nova: its circling splinters burst outward as a ring |
 
 ## Model gate (user, 2026-10-09, on the pixel renders of the self-modelled sources)
 
