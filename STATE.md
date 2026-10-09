@@ -26,8 +26,8 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: cave package 1 built (2026-10-09, world.md §3.2); next discovery,
-  tunnel mode, finds, water, spawns. Mode wheel built (rift-tool.md §4.2).
+- A4.8: cave package 1 built (world.md §3.2), the caves' three creatures
+  modelled; next discovery, tunnel mode, finds, water, spawns. Mode wheel built.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Locomotion rework: open is the Slime, in its own session; Fadenfuchs,
