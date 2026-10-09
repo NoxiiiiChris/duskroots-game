@@ -82,7 +82,10 @@ func run() -> void:
 	var foot := origin.y-(TerrainRifts.WALL_HEIGHT if rift.mount==TerrainRifts.WALL else 0.0)
 	var side := CardinalFacing.screen_to_world(Vector2.LEFT)*STAND
 	if rift.mount==TerrainRifts.WALL: side = (rift.normal as Vector3)*STAND
-	await CoverSpot.go(self,app,Vector3(origin.x+side.x,foot,origin.z+side.z))
+	# Set there in one piece: hopping over high ground ends in a deadly drop
+	# where the rift lies low.
+	await _visit({"centre":Vector2(origin.x+side.x,origin.z+side.z),"level":foot/CaveLayout.STEP})
+	app.focus = app.player.position
 	if memory.is_empty():
 		await _shoot("rift_day")
 		app.session.world.state.minute = NIGHT
