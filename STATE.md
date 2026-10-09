@@ -26,10 +26,10 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: open are the caves (decided 2026-10-09, world.md §3.2, build
-  pending) and the mode wheel (keys and pad decided, its own session).
+- A4.8: caves open (decided 2026-10-09, world.md §3.2). Mode wheel built on
+  `feature/a48-mode-wheel` (rift-tool.md §4.2), merge on the user's word.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
-  (2026-10-09); open: controls, world prewarm, final check.
+  (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Locomotion rework: open is the Slime, in its own session; Fadenfuchs,
   Kiesel-Molch, Glutkäfer and Eisschnepfe await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.

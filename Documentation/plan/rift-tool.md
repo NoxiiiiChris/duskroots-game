@@ -62,15 +62,25 @@ from the repo root by any static file server). Built in phase A4.8.
 | Shape or Dissolve | Picked on the layer **Werk**, not by a key of its own |
 | Form | **Quarter dial** in the corner: the hub shows the mode with one gem per mode, the band shows the entries of the active layer, the selected entry stays at a fixed pointer with its name beside it. A whole small wheel was tried and dropped |
 | At rest | After 2.5 s the wheel **collapses** to the hub and the selected entry (80 % opacity, like the vitals block) and opens again on input |
-| Input | The **mouse wheel turns the entries**; a key switches the mode and a second one the layer. The camera zoom moves to **Ctrl / Cmd + wheel** (`=` and `-` stay); while a stroke is drawn the wheel still sets the height. The keys themselves (proposal: Tab for the mode, right click for the layer, M held for the matter list) and the gamepad mapping are open |
+| Input | The **mouse wheel turns the entries**; a key switches the mode and a second one the layer. The camera zoom moves to **Ctrl / Cmd + wheel** (`=` and `-` stay); while a stroke is drawn the wheel still sets the height. Keys and gamepad: see the rows of 2026-10-09 below |
 | Matter list | **In the wheel**: the stock stands at the material entry, gain and loss flash briefly, the full list shows on a held key |
 | Orientation | After a switch the names of all modes or layers show for about a second, then only icons. Dots along the band mark the position in long lists |
 | Status and cost | Beside the wheel: what the use button does now and **cost / stock** (warning colour when short); it does not repeat the entry's label |
 | Layers without effect | The layer switch **skips** them (Einrichten off the own plot; Material, Bauten and Einrichten while dissolving); their icons stay dimmed in place |
 | Fight mode | Right click stays free; decided with the fight system |
+| Keys (user 2026-10-09) | **Tab** switches to the next mode, **right click** to the next layer, **forward only** (Shift is the sprint and never turns the direction); the **mouse wheel** turns the entries; **G held** shows the full matter list (M stays the map, QOL §15); the number keys 1 to 5 are free; a started stroke is still dropped by right click, Esc or pad B |
+| Gamepad (user 2026-10-09) | **LT** mode, **d-pad up / down** layer, **d-pad left / right** entries, **L3 held** the matter list; the stroke height moves to **LB held + d-pad up / down** (LB + d-pad left / right stays undo / redo) |
+| Before A6 (user 2026-10-09) | **Kampf** shows today's attack (Rissschnitt) as its only entry; the four focus forms stand beside it dimmed and cannot be turned to (a turn names the form and "A6"). **Magie** is shown locked like Binden; its hub carries the player's element symbol |
+| Rissgeflecht (user 2026-10-09) | **No second radial**: equipped spells are entries of the layer Zauber in Magie; the energy-tree plan changes accordingly |
+| Symbols (user 2026-10-09) | Elements use `ElementSymbols`. The attack and the focus forms have **combat symbols** of their own: 40 px HD pixel art without a gold rim, in the player's element colour (`tools/combat_symbols/`, `CombatSymbols`, v1 approved). The gem pendants `element_*` and the gem triangle `mode_element*` are deleted. Key hints use `InputIcons` |
 | Spell icons | Direction from the user's references: a round core with a highlight and a trail of pixel clumps, one tonal ramp per element. The concept's icons are drawn in code and are no art |
 
-Open: the keys and the gamepad mapping, what Kampf and Magie show before A6
-brings the focus forms and spells, and how the wheel meets the Rissgeflecht
-draft (`feature/energy-tree-design`), which casts spells from a radial in
-fight mode.
+Built 2026-10-09 (branch `feature/a48-mode-wheel`): `ModeWheel` holds the
+selection and its rules (serialisable, no world), `RiftToolWheel` feeds it
+from the tool and reads the input, `ModeWheelHud` draws the dial; the tool's
+`current_mode()` still answers "shape", "dissolve" or "fight". The camera
+zoom on Ctrl / Cmd + wheel has actions of its own (`zoom_wheel_in`,
+`zoom_wheel_out`), because the settings rewrite the rebindable `zoom_in` and
+`zoom_out`; a plain wheel never zooms, also with bindings saved before the
+wheel. Open: the wheel's own sounds (sound backlog) and the controls page of
+A4.95, which makes the wheel's actions rebindable.
