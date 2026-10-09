@@ -346,8 +346,15 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 	draw_colored_polygon(PackedVector2Array([tip,tip+out*MARKER_LENGTH+side*MARKER_HALF,tip+out*MARKER_LENGTH-side*MARKER_HALF]),Color(SELECT,alpha))
 
 ## One entry: its icon ("?" for an undiscovered shape), a padlock on what
-## cannot be picked. An entry without art yet shows the padlock alone.
+## cannot be picked. An entry without art yet shows the padlock alone. The
+## attack and the focus forms are combat symbols in the player's element
+## colour, on whole screen pixels at one size (a form to come is only dimmed).
 func _entry_icon(list: String, id: String, at: Vector2, size: float, alpha: float, emphasis: bool, blocked: bool) -> void:
+	var symbol := CombatSymbols.texture(id,tool.element) if list==ModeWheel.FORM else null
+	if symbol!=null:
+		var corner := ((at-Vector2(ENTRY_ICON,ENTRY_ICON)*0.5)*float(_pixel)).round()/float(_pixel)
+		draw_texture_rect(symbol,Rect2(corner,Vector2(ENTRY_ICON,ENTRY_ICON)),false,Color(1,1,1,alpha))
+		return
 	var unknown := list==ModeWheel.TEMPLATE and blocked
 	var icon := UNKNOWN_ICON if unknown else entry_icon(list,id)
 	if RiftUiArt.tex(icon+"_hd")==null and RiftUiArt.tex(icon)==null: icon = LOCK_ICON

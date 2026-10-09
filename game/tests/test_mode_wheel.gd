@@ -404,8 +404,17 @@ func _check_reach() -> void:
 			var title := RiftToolWheel.entry_name(list,id)
 			check(not title.is_empty() and title!=title.to_upper(),"%s %s has a name (%s)" % [list,id,title])
 			var icon := ModeWheelHud.entry_icon(list,id)
-			var pending := list==ModeWheel.FORM and id!=ModeWheel.STRIKE
-			check(pending or RiftUiArt.tex(icon+"_hd")!=null or RiftUiArt.tex(icon)!=null,"%s %s has an icon (%s)" % [list,id,icon])
+			var drawn := CombatSymbols.texture(id)!=null if list==ModeWheel.FORM else (RiftUiArt.tex(icon+"_hd")!=null or RiftUiArt.tex(icon)!=null)
+			check(drawn,"%s %s has an icon (%s)" % [list,id,icon])
+	# The combat symbols: every form in the rift colour and in every element's.
+	var sheet := CombatSymbols.atlas()
+	check(sheet!=null and CombatSymbols.side()==40 and CombatSymbols.symbols()==ModeWheel.FORMS,"the combat atlas holds the attack and the four focus forms")
+	for colour: String in [CombatSymbols.RIFT,"nature","earth","water","flame","frost","sun","moon","star"]:
+		for id: String in ModeWheel.FORMS:
+			var symbol := CombatSymbols.texture(id,colour) as AtlasTexture
+			check(symbol!=null and symbol.region.size==Vector2(40,40) and Rect2(Vector2.ZERO,sheet.get_size()).encloses(symbol.region),"combat symbol %s in %s" % [id,colour])
+	check(CombatSymbols.texture("strike","flame")!=CombatSymbols.texture("strike","frost") and CombatSymbols.texture("strike","no such")==CombatSymbols.texture("strike"),"a symbol follows the element; an unknown one gets the rift colour")
+	check(CombatSymbols.texture("no such")==null and CombatSymbols.parse_index("{\"size\":40,\"symbols\":[\"a\",\"a\"],\"colours\":[\"rift\"]}").is_empty() and CombatSymbols.parse_index("{\"size\":0.5,\"symbols\":[\"a\"],\"colours\":[\"rift\"]}").is_empty() and CombatSymbols.parse_index("[]").is_empty(),"a missing symbol and a malformed index fail closed")
 	for list: String in ModeWheelHud.LAYER_ICONS: check(RiftUiArt.tex(str(ModeWheelHud.LAYER_ICONS[list])+"_sm")!=null,"layer %s has an icon" % list)
 	for mode: String in ModeWheelHud.MODE_ICONS: check(RiftUiArt.tex(str(ModeWheelHud.MODE_ICONS[mode])+"_hd")!=null,"mode %s has an icon" % mode)
 	for element: String in ["nature","earth","water","flame","frost"]: check(ElementSymbols.has(element),"Magie has the element symbol of %s for its hub" % element)
