@@ -2924,6 +2924,72 @@
         "landing"
       ],
       "frame_count_rationale": "a hop on the spot: the game turns the facing while the feet are in the air"
+    },
+    "rift_pull": {
+      "action": "RIFTHOLLOW_RIFT_PULL",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "caught, jerking back",
+        "the legs run into a tail",
+        "swaying over a thin tail",
+        "drawn down, the body still full",
+        "going in, the head on top",
+        "the last puff"
+      ],
+      "frame_count_rationale": "stepping through a rift (user 2026-10-09): caught, then drawn into it like a genie into its lamp, tail first, one pose per 100 ms beat",
+      "pose_style_level": "neutral"
+    },
+    "rift_throw": {
+      "action": "RIFTHOLLOW_RIFT_THROW",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "a wisp rises out of the rift",
+        "the body billows out on its tail",
+        "filling out, swaying back",
+        "snapping free, in the air",
+        "landing crouch",
+        "coming up"
+      ],
+      "frame_count_rationale": "thrown out of a rift (user 2026-10-09): the genie rises on its tail, snaps free in the air, lands and recovers",
+      "pose_style_level": "neutral"
     }
   },
   "pose_styles_note": "Per-animation pose exaggeration (user decision 2026-09-25): walk and idle 'deutlich', everything else neutral (no pose_style = neutral).",
