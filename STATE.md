@@ -1,4 +1,4 @@
-# Duskroots state — 2026-10-08
+# Duskroots state — 2026-10-09
 
 At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
 detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
@@ -26,9 +26,9 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: forms, streams, river flow, wake, the depth view, the full
-  see-through silhouette, cliff drops, fall damage and the damage numbers
-  are in `main` (2026-10-08); next caves, the mode wheel.
+- A4.8: all but caves and the mode wheel is in `main`. Caves: decided on
+  mockups 2026-10-09 (rift gates, world.md §3.2), build pending on
+  `claude/stoic-jones-13008a`; cave creatures in their own session.
 - Locomotion rework: open are Eisschnepfe and Slime, one session each;
   Fadenfuchs, Kiesel-Molch and Glutkäfer await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
