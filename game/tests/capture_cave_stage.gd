@@ -11,8 +11,13 @@ extends SceneTree
 ##                    rooms and corridors of stone brick (hard edits with
 ##                    built layers), stairs down to a lower hall, blue flame
 ##                    torches on the walls
-##   --light=dark     near-black ambient: only the lights show
-##   --light=dim      a cold dim ambient so the whole layout reads
+##   --light=black|dark|soft  how dark the cave is beyond its lights and
+##                    how far the player's light reaches; dim: a cold
+##                    ambient so the whole layout reads (the discovery mockup)
+##   --lamp=glow|cone the player's light: a glow round the figure, or a
+##                    cone ahead of it with a small glow
+##   --finds          placeholder finds in the upper chamber: ore veins in
+##                    the walls, a glowing plant and a hint sign
 ## The arrival rift (the entrance seen from inside, RiftMock) lies on the
 ## floor beside the player's first stand. Crystals, fungi and torches are
 ## placeholder shapes (the cave props come later).
@@ -67,7 +72,19 @@ const TORCH_RANGE := 5.5
 const LAMP_RANGE := 7.0
 const LIGHT_ENERGY := 1.6
 ## Ambient per light variant (colour, energy) and the background.
-const AMBIENTS := {"dark":[Color("0d1018"),0.06],"dim":[Color("5a6780"),0.35]}
+const AMBIENTS := {"black":[Color.BLACK,0.0],"dark":[Color("0d1018"),0.06],"soft":[Color("3a4560"),0.16],"dim":[Color("5a6780"),0.35]}
+## The player's light reach per light variant (m); the cone's reach, angle
+## (degrees), aim and the small glow left round the figure.
+const LAMP_RANGES := {"black":4.5,"dark":7.0,"soft":9.5,"dim":7.0}
+const CONE_RANGE := 12.0
+const CONE_ANGLE := 26.0
+const CONE_AIM := Vector3(1.0,-0.12,-0.45)
+const CONE_GLOW_RANGE := 2.6
+## Placeholder finds: ore veins [position, colour], a glowing plant, a sign.
+const ORES := [[Vector3(9.4,0.7,12.0),Color("c9783a")],[Vector3(11.2,0.7,9.6),Color("8f8f9c")],[Vector3(19.0,0.7,9.4),Color("d8dce6")],[Vector3(21.3,0.7,14.0),Color("8a5ad0")]]
+const PLANT := Vector3(17.5,0.0,19.5)
+const PLANT_COLOUR := Color(0.95,0.55,1.0)
+const SIGN := Vector3(12.5,0.0,18.5)
 const BACKGROUND := Color("050608")
 ## The arrival rift per style (RiftMock) and how dark the stage counts for
 ## its light (0 day .. 1 night).
@@ -92,10 +109,14 @@ func run() -> void:
 	var style := "cave"
 	var light := "dark"
 	var tag := "stage"
+	var lamp_kind := "glow"
+	var finds := false
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--style="): style = argument.trim_prefix("--style=")
 		elif argument.begins_with("--light="): light = argument.trim_prefix("--light=")
 		elif argument.begins_with("--tag="): tag = argument.trim_prefix("--tag=")
+		elif argument.begins_with("--lamp="): lamp_kind = argument.trim_prefix("--lamp=")
+		elif argument=="--finds": finds = true
 	root.size = VIEWPORT
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	app = load("res://scenes/main.tscn").instantiate()
@@ -122,7 +143,18 @@ func run() -> void:
 	player.controls_enabled = false
 	var lamp := OmniLight3D.new()
 	lamp.light_color = LAMP_COLOUR
-	lamp.omni_range = LAMP_RANGE
+	lamp.omni_range = float(LAMP_RANGES.get(light,LAMP_RANGE))
+	if lamp_kind=="cone":
+		lamp.omni_range = CONE_GLOW_RANGE
+		var cone := SpotLight3D.new()
+		cone.light_color = LAMP_COLOUR
+		cone.spot_range = CONE_RANGE
+		cone.spot_angle = CONE_ANGLE
+		cone.light_energy = LIGHT_ENERGY*1.6
+		cone.position = Vector3(0.0,1.2,0.0)
+		player.add_child(cone)
+		cone.look_at_from_position(Vector3(0.0,1.2,0.0),Vector3(0.0,1.2,0.0)+CONE_AIM)
+	if finds: _finds(stage)
 	lamp.light_energy = LIGHT_ENERGY
 	lamp.position = Vector3(0.0,1.2,0.0)
 	player.add_child(lamp)
@@ -202,6 +234,35 @@ func _build(stage: Node3D, cells: Dictionary, edits: TerrainEdits) -> void:
 			var visual := MeshInstance3D.new()
 			visual.mesh = TerrainPresenter.array_mesh(data,cells,depths,cx*8,cy*8)
 			stage.add_child(visual)
+
+## Placeholder finds of the upper chamber.
+func _finds(stage: Node3D) -> void:
+	for ore: Array in ORES:
+		for lump in range(4):
+			var shape := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(0.28,0.22,0.28)*(1.0+0.3*float(lump%2))
+			shape.mesh = box
+			var look := StandardMaterial3D.new()
+			look.albedo_color = ore[1]
+			look.emission_enabled = true
+			look.emission = ore[1]
+			look.emission_energy_multiplier = 0.35
+			shape.material_override = look
+			shape.position = (ore[0] as Vector3)+Vector3(0.32*float(lump%2)-0.16,0.3*float(lump/2)-0.2,0.22*float(lump%3)-0.2)
+			shape.rotation = Vector3(0.4*lump,0.7*lump,0.0)
+			stage.add_child(shape)
+	_glow(stage,PLANT,PLANT_COLOUR,3.0,false)
+	var post := MeshInstance3D.new()
+	var board := BoxMesh.new()
+	board.size = Vector3(0.6,0.4,0.06)
+	post.mesh = board
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color("b98a4a")
+	post.material_override = wood
+	post.position = SIGN+Vector3(0.0,0.75,0.0)
+	post.rotation = Vector3(0.0,PI*0.25,0.0)
+	stage.add_child(post)
 
 ## A placeholder glow: a small emissive shape and its light.
 func _glow(stage: Node3D, spot: Vector3, colour: Color, reach: float, crystal: bool) -> void:
