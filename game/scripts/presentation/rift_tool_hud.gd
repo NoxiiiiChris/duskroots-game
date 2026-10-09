@@ -3,8 +3,8 @@ extends Control
 ## Rift-tool overlays that are not part of the mode wheel (ModeWheelHud holds
 ## the selection, status, cost and matter): the stroke's live dimensions
 ## beside the focus crystal, the base toast and the Ancient lore card. Drawn
-## in native pixels and scaled like the HUD; also the shared colours and
-## template names of the rift-tool UI.
+## in native pixels and scaled like the HUD; also the shared colours of the
+## rift-tool UI.
 ## UI pass (2026-09-26): icons and frames from the user's generated sheets
 ## (RiftUiArt, 24 px icons), text crisp at screen resolution with an outline.
 
@@ -20,8 +20,6 @@ const BRONZE := Color("c88a4a")
 const WARN := Color("ffb49a")
 ## Stroke dimensions: offset (native px) from the focus crystal.
 const EXTENT_OFFSET := Vector2(12,-16)
-const OPTION_KEYS := {"free":"TOOL_TPL_FREE","stairs":"TOOL_TPL_STAIRS","ramp":"TOOL_TPL_RAMP","level":"TOOL_TPL_LEVEL",
-	"wall":"TOOL_TPL_WALL","pillar":"TOOL_TPL_PILLAR","swap":"TOOL_TPL_SWAP"}
 
 var tool: RiftTool
 var _pixel := 2

@@ -1,13 +1,18 @@
 extends SceneTree
 ## The mode wheel (A4.8 part 6, rift-tool.md §4.2), headless:
 ##   * the wheel's rules on their own: modes, layers, skipped layers, turning,
-##     the collapse by counted frames, the name hint, save and restore;
+##     entries that cannot be turned to, the collapse and the name hint by
+##     counted frames, save and restore;
 ##   * the tool's part: keys and pad switch mode and layer and turn the
-##     entries, right click stays free in fight mode, the plain mouse wheel
-##     turns and Ctrl / Cmd + wheel zooms, a drawn stroke keeps the wheel for
-##     its height, the matter list on a held key, LB + d-pad sets the height;
+##     entries, one switch per trigger pull, right click stays free in fight
+##     mode, the focus forms to come never take the attack away, a drawn
+##     stroke keeps the wheel for its height, the matter list on a held key,
+##     LB + d-pad sets the height;
+##   * the camera zoom on Ctrl / Cmd + wheel, also after the settings wrote
+##     the rebindable bindings, and never on the plain wheel;
 ##   * every entry of the old strip, rings and list is reachable on the wheel
-##     and has a name and an icon;
+##     and has a name and an icon; the HUD's lines, stepped opening and
+##     matter flashes;
 ##   * nothing of the old selection UI is left.
 
 const FRAME := 1.0/60.0
@@ -17,6 +22,10 @@ const OLD_TOOL_MEMBERS := ["radial_open","furnish_open","mode"]
 const OLD_TOOL_METHODS := ["apply_radial","set_mode"]
 const OLD_GEMS := "res://art/2d/ui/rift_tool/"
 const STOCK := {"earth":40,"stone":12,"wood":7}
+## A trigger pull as the pad reports it: several events over the deadzone.
+const PULL := [0.6,0.8,1.0]
+const ZOOM_IN := -1
+const ZOOM_OUT := 1
 
 ## The rift tool on the player's own plot, without a world.
 class PlotTool extends RiftTool:
@@ -57,9 +66,11 @@ func run() -> void:
 	_check_timing()
 	_check_saving()
 	_check_input()
+	_check_zoom()
 	_check_reach()
+	_check_hud()
 	_check_leftovers()
-	print("mode wheel: %d checks, %d failures" % [checks,failures])
+	print("MODE WHEEL TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
 func _wheel() -> ModeWheel:
@@ -83,6 +94,15 @@ func _check_rules() -> void:
 	check(wheel.mode_id()==ModeWheel.MAGIC and wheel.locked()=="A6","Magie is locked until A6")
 	wheel.switch_mode(-1)
 	check(wheel.action()==ModeWheel.FIGHT and wheel.list()==ModeWheel.FORM and wheel.selected(ModeWheel.FORM)==ModeWheel.STRIKE and not wheel.switch_layer(1),"Kampf has one layer with today's attack chosen")
+	# Entries that are shown but cannot be turned to.
+	wheel.fixed = {ModeWheel.FORM:["blade","force","thread","shard"]}
+	check(not wheel.turn(1) and not wheel.turn(-1) and wheel.selected(ModeWheel.FORM)==ModeWheel.STRIKE,"the focus forms to come cannot be turned to")
+	check(wheel.neighbour(ModeWheel.FORM,1)=="blade" and wheel.neighbour(ModeWheel.FORM,-1)=="shard","the wheel still knows what lies beside the attack")
+	wheel.chosen[ModeWheel.FORM] = "force"
+	check(wheel.settle() and wheel.selected(ModeWheel.FORM)==ModeWheel.STRIKE,"an entry that cannot be turned to is never the chosen one")
+	wheel.fixed = {ModeWheel.FORM:["blade","thread"]}
+	check(wheel.turn(1) and wheel.selected(ModeWheel.FORM)=="force" and wheel.turn(1) and wheel.selected(ModeWheel.FORM)=="shard","a turn passes over such entries")
+	wheel.fixed = {}
 	wheel.set_mode(0)
 	var layers: Array[String] = []
 	for index in range(5):
@@ -151,13 +171,13 @@ func _check_timing() -> void:
 func _check_saving() -> void:
 	var wheel := _wheel()
 	wheel.switch_layer(1)
-	wheel.turn(2)
+	wheel.turn(1)
 	wheel.choose(ModeWheel.BUILDS,"door")
 	var copy := _wheel()
 	copy.from_dict(JSON.parse_string(JSON.stringify(wheel.to_dict())))
-	check(copy.to_dict()==wheel.to_dict() and copy.selected(ModeWheel.TEMPLATE)=="ramp" and copy.piece==ModeWheel.BUILDS,"the selection survives JSON")
+	check(copy.to_dict()==wheel.to_dict() and copy.selected(ModeWheel.TEMPLATE)=="stairs" and copy.piece==ModeWheel.BUILDS,"the selection survives JSON")
 	copy.from_dict({"mode":"nonsense","layer":{"build":"x","other":3},"chosen":{"template":7,ModeWheel.BUILDS:"no such"},"piece":"hub"})
-	check(copy.mode_id()==ModeWheel.BUILD and copy.selected(ModeWheel.TEMPLATE)=="ramp" and copy.selected(ModeWheel.BUILDS)=="core" and copy.piece==ModeWheel.BUILDS,"unknown saved values are ignored")
+	check(copy.mode_id()==ModeWheel.BUILD and copy.selected(ModeWheel.TEMPLATE)=="stairs" and copy.selected(ModeWheel.BUILDS)=="core" and copy.piece==ModeWheel.BUILDS,"unknown saved values are ignored")
 
 func _key(code: Key, shift: bool = false) -> InputEventKey:
 	var event := InputEventKey.new()
@@ -181,11 +201,24 @@ func _pad(button: JoyButton) -> InputEventJoypadButton:
 	event.pressed = true
 	return event
 
-func _trigger(axis: JoyAxis) -> InputEventJoypadMotion:
+func _trigger(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
 	var event := InputEventJoypadMotion.new()
 	event.axis = axis
-	event.axis_value = 1.0
+	event.axis_value = value
 	return event
+
+## A key or button pressed and let go; true when the tool used the press.
+func _tap(tool: RiftTool, event: InputEvent) -> bool:
+	var used := tool.handle(event)
+	var up := event.duplicate() as InputEvent
+	up.set("pressed",false)
+	tool.handle(up)
+	return used
+
+## One full pull of an analog trigger and its release.
+func _pull(tool: RiftTool, axis: JoyAxis) -> void:
+	for value: float in PULL: tool.handle(_trigger(axis,value))
+	tool.handle(_trigger(axis,0.0))
 
 func _tool(own_plot: bool) -> PlotTool:
 	var tool := PlotTool.new()
@@ -202,48 +235,61 @@ func _tool(own_plot: bool) -> PlotTool:
 	tool.dial.sync()
 	return tool
 
+func _drop(tool: RiftTool) -> void:
+	var app := tool.app
+	app.get_parent().remove_child(app)
+	app.free()
+
 func _check_input() -> void:
 	var tool := _tool(true)
 	var wheel := tool.wheel
 	# Keys.
-	check(tool.handle(_key(KEY_TAB)) and wheel.mode_id()==ModeWheel.FIGHT and tool.current_mode()=="fight","Tab switches to Kampf")
+	check(_tap(tool,_key(KEY_TAB)) and wheel.mode_id()==ModeWheel.FIGHT and tool.current_mode()=="fight","Tab switches to Kampf")
 	check(not tool.handle(_mouse(MOUSE_BUTTON_RIGHT)) and wheel.list()==ModeWheel.FORM,"right click stays free in fight mode")
-	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and wheel.selected(ModeWheel.FORM)=="blade" and not tool.dial.refusal().is_empty(),"the wheel turns to a focus form that is still to come")
-	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_UP)) and wheel.selected(ModeWheel.FORM)==ModeWheel.STRIKE and tool.dial.refusal().is_empty(),"and back to today's attack")
+	tool.message = ""
+	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and wheel.selected(ModeWheel.FORM)==ModeWheel.STRIKE and tool.dial.refusal().is_empty(),"the wheel cannot leave today's attack for a focus form that is still to come")
+	check(tool.message.contains("Blade") and tool.message.contains("A6"),"it names the form and its phase instead (%s)" % tool.message)
+	check(not tool.dial.blocked(ModeWheel.FORM,"shard").is_empty() and tool.dial.blocked(ModeWheel.FORM,ModeWheel.STRIKE).is_empty(),"the four forms are shown dimmed, the attack is not")
+	_tap(tool,_key(KEY_TAB))
+	tool.message = ""
+	check(wheel.mode_id()==ModeWheel.MAGIC and tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and tool.message.contains("A6") and not tool.dial.refusal().is_empty(),"Magie is shown locked: turning names the phase")
+	_tap(tool,_key(KEY_TAB,true))
+	check(wheel.mode_id()==ModeWheel.BIND,"Shift is the sprint: Tab still switches forward")
+	_tap(tool,_key(KEY_TAB))
+	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()=="shape","Tab wraps to Bauen")
 	tool.handle(_key(KEY_TAB))
-	check(wheel.mode_id()==ModeWheel.MAGIC and tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and not tool.message.is_empty() and not tool.dial.refusal().is_empty(),"Magie is shown locked: turning names the phase")
-	tool.handle(_key(KEY_TAB,true))
-	tool.handle(_key(KEY_TAB,true))
-	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()=="shape","Shift + Tab walks back to Bauen")
+	tool.handle(_key(KEY_TAB))
+	check(wheel.mode_id()==ModeWheel.FIGHT,"a held mode key switches once")
+	var up := _key(KEY_TAB)
+	up.pressed = false
+	tool.handle(up)
+	_tap(tool,_key(KEY_TAB))
+	check(wheel.mode_id()==ModeWheel.MAGIC,"and again after it was let go")
+	wheel.set_mode(0)
 	check(tool.handle(_mouse(MOUSE_BUTTON_RIGHT)) and wheel.list()==ModeWheel.TEMPLATE,"right click switches the layer")
 	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and tool.current_template()=="stairs" and tool.build=="","the mouse wheel turns the templates")
-	check(tool.handle(_mouse(MOUSE_BUTTON_RIGHT,true)) and wheel.list()==ModeWheel.WORK,"Shift + right click switches back")
+	check(tool.handle(_mouse(MOUSE_BUTTON_RIGHT,true)) and wheel.list()==ModeWheel.MATERIAL,"right click with Shift (sprinting) still switches forward")
+	wheel.layer[ModeWheel.BUILD] = 0
 	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and tool.current_mode()=="dissolve","Shape or Dissolve is picked on the layer Werk")
 	tool.handle(_mouse(MOUSE_BUTTON_RIGHT))
 	tool.handle(_mouse(MOUSE_BUTTON_RIGHT))
 	check(wheel.list()==ModeWheel.WORK,"dissolving, the layer switch skips Material, Bauten and Einrichten")
 	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_UP))
 	check(tool.current_mode()=="shape","the wheel turns back to shaping")
-	# Zoom left the plain wheel.
-	var zoom := _mouse(MOUSE_BUTTON_WHEEL_UP,false,true)
-	var before := wheel.to_dict()
-	check(not tool.handle(zoom) and wheel.to_dict()==before and zoom.is_action_pressed("zoom_in") and InputBindings.zooms(zoom),"Ctrl + wheel zooms and leaves the wheel alone")
-	var command := _mouse(MOUSE_BUTTON_WHEEL_DOWN,false,false,true)
-	check(not tool.handle(command) and command.is_action_pressed("zoom_out") and InputBindings.zooms(command),"Cmd + wheel zooms out")
-	check(not InputBindings.zooms(_mouse(MOUSE_BUTTON_WHEEL_UP)),"the plain wheel no longer zooms")
-	check(_key(KEY_EQUAL).is_action_pressed("zoom_in") and InputBindings.zooms(_key(KEY_EQUAL)) and _key(KEY_MINUS).is_action_pressed("zoom_out"),"= and - still zoom")
 	# A drawn stroke keeps the wheel for its height; right click drops it.
 	tool.using = true
 	tool.steps = 2
-	before = wheel.to_dict()
+	var before := wheel.to_dict()
 	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_UP)) and tool.steps==3 and wheel.to_dict()==before,"while a stroke is drawn the wheel sets the height")
+	check(tool.handle(_pad(JOY_BUTTON_DPAD_RIGHT)) and tool.handle(_pad(JOY_BUTTON_DPAD_DOWN)) and wheel.to_dict()==before,"and the d-pad leaves the selection alone")
 	check(tool.handle(_mouse(MOUSE_BUTTON_RIGHT)) and not tool.using and wheel.to_dict()==before,"right click drops the stroke and keeps the layer")
 	tool.using = true
-	check(tool.handle(_key(KEY_TAB)) and not tool.using,"a mode switch drops the stroke")
+	check(_tap(tool,_key(KEY_TAB)) and not tool.using,"a mode switch drops the stroke")
 	tool.set_action("shape")
+	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()=="shape","set_action brings the wheel back to Bauen")
 	# The matter list on a held key.
-	var matter := _key(KEY_M)
-	check(matter.is_action_pressed("wheel_matter") and tool.handle(matter),"M is the matter list key")
+	var matter := _key(KEY_G)
+	check(matter.is_action_pressed("wheel_matter") and tool.handle(matter),"G is the matter list key (M stays free for the map)")
 	Input.action_press("wheel_matter")
 	tool.dial.tick(FRAME)
 	check(tool.dial.matter_held and not wheel.collapsed(),"holding it shows the full matter list")
@@ -253,7 +299,10 @@ func _check_input() -> void:
 	# Gamepad.
 	wheel.set_mode(0)
 	wheel.layer[ModeWheel.BUILD] = 0
-	check(tool.handle(_trigger(JOY_AXIS_TRIGGER_LEFT)) and wheel.mode_id()==ModeWheel.FIGHT,"LT switches the mode")
+	_pull(tool,JOY_AXIS_TRIGGER_LEFT)
+	check(wheel.mode_id()==ModeWheel.FIGHT,"one LT pull switches the mode once, however many events it sends")
+	_pull(tool,JOY_AXIS_TRIGGER_LEFT)
+	check(wheel.mode_id()==ModeWheel.MAGIC,"the next pull switches again")
 	wheel.set_mode(0)
 	check(tool.handle(_pad(JOY_BUTTON_DPAD_DOWN)) and wheel.list()==ModeWheel.TEMPLATE,"d-pad down switches to the next layer")
 	check(tool.handle(_pad(JOY_BUTTON_DPAD_RIGHT)) and tool.current_template()=="ramp","d-pad right turns the entries")
@@ -265,6 +314,13 @@ func _check_input() -> void:
 	before = wheel.to_dict()
 	check(tool.handle(_pad(JOY_BUTTON_DPAD_UP)) and tool.steps==5 and tool.handle(_pad(JOY_BUTTON_DPAD_DOWN)) and tool.steps==4 and wheel.to_dict()==before,"LB held + d-pad up/down sets the stroke height")
 	Input.action_release("tool_chord")
+	# The pipette brings the wheel along.
+	tool.set_action("fight")
+	tool.set_build("door")
+	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()=="shape" and tool.build=="door" and wheel.piece==ModeWheel.BUILDS,"picking a piece puts the wheel on Bauen, Formen and that piece")
+	tool.set_material("wood")
+	tool.set_template(RiftTool.TEMPLATES.find("wall"))
+	check(tool.material=="wood" and tool.current_template()=="wall" and tool.build=="" and wheel.selected(ModeWheel.MATERIAL)=="wood","a picked material and template show on the wheel")
 	# Off the own plot.
 	var away := _tool(false)
 	away.wheel.layer[ModeWheel.BUILD] = 3
@@ -273,10 +329,45 @@ func _check_input() -> void:
 	_drop(tool)
 	_drop(away)
 
-func _drop(tool: RiftTool) -> void:
-	var app := tool.app
-	app.get_parent().remove_child(app)
-	app.free()
+## The camera zoom left the plain wheel (user 2026-10-04): Ctrl / Cmd + wheel,
+## `=` and `-`.
+func _check_zoom() -> void:
+	var tool := _tool(true)
+	var wheel := tool.wheel
+	var plain := _mouse(MOUSE_BUTTON_WHEEL_UP)
+	var ctrl_in := _mouse(MOUSE_BUTTON_WHEEL_UP,false,true)
+	var ctrl_out := _mouse(MOUSE_BUTTON_WHEEL_DOWN,false,true)
+	var before := wheel.to_dict()
+	check(not tool.handle(ctrl_in) and not tool.handle(ctrl_out) and wheel.to_dict()==before,"Ctrl + wheel leaves the mode wheel alone")
+	check(InputBindings.zoom_step(ctrl_in)==ZOOM_IN and InputBindings.zoom_step(ctrl_out)==ZOOM_OUT,"Ctrl + wheel zooms in and out")
+	if OS.get_name()=="macOS":
+		check(InputBindings.zoom_step(_mouse(MOUSE_BUTTON_WHEEL_UP,false,false,true))==ZOOM_IN and InputBindings.zoom_step(_mouse(MOUSE_BUTTON_WHEEL_DOWN,false,false,true))==ZOOM_OUT,"Cmd + wheel zooms on macOS")
+	check(InputBindings.zoom_step(plain)==0 and InputBindings.zoom_step(_mouse(MOUSE_BUTTON_WHEEL_DOWN))==0,"the plain wheel no longer zooms")
+	check(InputBindings.zoom_step(_key(KEY_EQUAL))==ZOOM_IN and InputBindings.zoom_step(_key(KEY_MINUS))==ZOOM_OUT,"= and - still zoom")
+	for action: String in ["zoom_in","zoom_out"]:
+		var wheel_bound := false
+		for event: InputEvent in InputMap.action_get_events(action):
+			if InputBindings.is_wheel(event): wheel_bound = true
+		check(not wheel_bound and not "mouse:%d" % MOUSE_BUTTON_WHEEL_UP in SettingsSchema.default_binding(action) and not "mouse:%d" % MOUSE_BUTTON_WHEEL_DOWN in SettingsSchema.default_binding(action),"%s no longer carries the wheel by default" % action)
+	tool.using = true
+	tool.steps = 3
+	check(not tool.handle(ctrl_in) and tool.steps==3,"Ctrl + wheel zooms while a stroke is drawn, the plain wheel sets its height")
+	tool.using = false
+	# The settings rewrite the key and mouse events of the rebindable actions
+	# (regression: that dropped the Ctrl + wheel zoom).
+	var adapter := InputSettingsAdapter.new()
+	var values := SettingsSchema.defaults()
+	check(adapter.apply(values)==OK and InputBindings.zoom_step(ctrl_in)==ZOOM_IN and InputBindings.zoom_step(ctrl_out)==ZOOM_OUT and InputBindings.zoom_step(_key(KEY_EQUAL))==ZOOM_IN,"the zoom survives the settings being applied")
+	# Settings saved before the wheel still hold the plain wheel for the zoom.
+	values["controls/zoom_in"] = ["key:%d" % KEY_EQUAL,"mouse:%d" % MOUSE_BUTTON_WHEEL_UP]
+	values["controls/zoom_out"] = ["key:%d" % KEY_MINUS,"mouse:%d" % MOUSE_BUTTON_WHEEL_DOWN]
+	check(adapter.apply(values)==OK and InputBindings.zoom_step(plain)==0 and InputBindings.zoom_step(ctrl_in)==ZOOM_IN,"with old saved bindings the plain wheel still does not zoom")
+	wheel.set_mode(0)
+	wheel.layer[ModeWheel.BUILD] = 1
+	tool.dial.choose(ModeWheel.TEMPLATE,"free")
+	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and tool.current_template()=="stairs","and turns the entries")
+	adapter.apply(SettingsSchema.defaults())
+	_drop(tool)
 
 ## Every entry of the old mode strip, radial rings, furnishing ring and
 ## matter list is reached by Tab, right click and the mouse wheel alone.
@@ -284,8 +375,6 @@ func _check_reach() -> void:
 	var tool := _tool(true)
 	var wheel := tool.wheel
 	var reached := {}
-	var named := true
-	var drawn := true
 	for mode in range(ModeWheel.MODES.size()):
 		for layer in range(maxi(1,wheel.layers().size())):
 			var list := wheel.list()
@@ -295,18 +384,9 @@ func _check_reach() -> void:
 				if list==ModeWheel.TEMPLATE: reached["tool-template:"+tool.current_template()] = tool.build==""
 				elif list==ModeWheel.MATERIAL: reached["tool-material:"+tool.material] = true
 				elif list in [ModeWheel.BUILDS,ModeWheel.FURNISH]: reached["tool-build:"+tool.build] = true
-				if ModeWheelHud.entry_name(list,id).is_empty() or ModeWheelHud.entry_name(list,id).begins_with("WHEEL_"):
-					named = false
-					print("no name: ",list," ",id)
-				var icon := ModeWheelHud.entry_icon(list,id)
-				var pending := list==ModeWheel.FORM and id!=ModeWheel.STRIKE
-				if not pending and RiftUiArt.tex(icon+"_hd")==null and RiftUiArt.tex(icon)==null:
-					drawn = false
-					print("no icon: ",list," ",id," ",icon)
 				tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
 			tool.handle(_mouse(MOUSE_BUTTON_RIGHT))
-		tool.handle(_key(KEY_TAB))
-	check(named and drawn,"every entry has a name and an icon")
+		_tap(tool,_key(KEY_TAB))
 	check(reached.has("fight:form:strike"),"fight is reached")
 	wheel.set_mode(0)
 	wheel.layer[ModeWheel.BUILD] = 0
@@ -317,17 +397,71 @@ func _check_reach() -> void:
 	for id: String in RiftTool.BUILDS: check(reached.has("tool-build:"+id),"build %s is reached" % id)
 	for id: String in RiftTool.FURNISH: check(reached.has("shape:furnish:"+id),"furniture %s is reached" % id)
 	check(not tool.dial.blocked(ModeWheel.FURNISH,"crystal_lamp").is_empty() and tool.dial.blocked(ModeWheel.FURNISH,"bed").is_empty(),"a special piece stays locked until its splinter is found")
-	# The HUD's lines for the selection.
+	# Every entry of every list has a name and an icon (the focus forms to
+	# come show the padlock until their symbols are reviewed).
+	for list: String in wheel.lists:
+		for id: String in wheel.entries(list):
+			var title := RiftToolWheel.entry_name(list,id)
+			check(not title.is_empty() and title!=title.to_upper(),"%s %s has a name (%s)" % [list,id,title])
+			var icon := ModeWheelHud.entry_icon(list,id)
+			var pending := list==ModeWheel.FORM and id!=ModeWheel.STRIKE
+			check(pending or RiftUiArt.tex(icon+"_hd")!=null or RiftUiArt.tex(icon)!=null,"%s %s has an icon (%s)" % [list,id,icon])
+	for list: String in ModeWheelHud.LAYER_ICONS: check(RiftUiArt.tex(str(ModeWheelHud.LAYER_ICONS[list])+"_sm")!=null,"layer %s has an icon" % list)
+	for mode: String in ModeWheelHud.MODE_ICONS: check(RiftUiArt.tex(str(ModeWheelHud.MODE_ICONS[mode])+"_hd")!=null,"mode %s has an icon" % mode)
+	for element: String in ["nature","earth","water","flame","frost"]: check(ElementSymbols.has(element),"Magie has the element symbol of %s for its hub" % element)
+	_drop(tool)
+
+func _check_hud() -> void:
+	var tool := _tool(true)
+	var wheel := tool.wheel
 	var hud := ModeWheelHud.new()
 	hud.configure(tool)
 	tool.set_action("shape")
-	wheel.choose(ModeWheel.TEMPLATE,"wall")
-	tool.dial.apply()
+	tool.dial.choose(ModeWheel.TEMPLATE,"wall")
 	check(hud.status_line().begins_with("Wall") and hud.status_line().contains("hard"),"the status line names what the use button does (%s)" % hud.status_line())
+	check(hud.costs()==[["earth",0,int(STOCK.earth)]],"a stroke that is not drawn yet shows the stock of its material (%s)" % str(hud.costs()))
+	tool.using = true
+	tool.need = 60
+	tool.have = 40
+	check(hud.costs()==[["earth",60,40]],"a drawn stroke shows cost / stock")
+	tool.using = false
+	tool.set_build("door")
+	tool.cost_preview = {"wood":6}
+	check(hud.status_line()=="Door" and hud.costs()==[["wood",6,int(STOCK.wood)]],"a piece shows its name and its materials")
+	tool.cost_preview = {}
 	tool.set_action("dissolve")
-	check(hud.status_line().begins_with("Dissolve"),"and the dissolve work")
+	check(hud.status_line().begins_with("Dissolve") and hud.costs().is_empty(),"dissolving charges no material")
+	tool.set_action("fight")
+	check(hud.status_line().is_empty(),"fight mode does not repeat the entry's label")
 	tool.set_action("bind")
 	check(hud.status_line().contains("A7") and hud.costs().is_empty(),"a locked mode names its phase and charges nothing")
+	# Opening and collapsing move in steps of one animation frame.
+	tool.set_action("shape")
+	wheel.touch()
+	hud.step(ModeWheelHud.FRAME)
+	check(hud.openness()==1.0,"an open wheel stays open")
+	wheel.tick(ModeWheel.REST_SECONDS)
+	var steps: Array[float] = []
+	for index in range(5):
+		hud.step(ModeWheelHud.FRAME)
+		steps.append(hud.openness())
+	check(steps==[0.75,0.5,0.25,0.0,0.0],"at rest it collapses in four steps (%s)" % str(steps))
+	wheel.touch()
+	steps.clear()
+	for index in range(4):
+		hud.step(ModeWheelHud.FRAME)
+		steps.append(hud.openness())
+	check(steps==[0.25,0.5,0.75,1.0],"and opens again on input")
+	# Gains and losses flash for a moment.
+	var memory: MatterMemory = tool.matter()
+	memory.credit({"stone":5})
+	hud.step(FRAME)
+	check(hud.flashes()=={"stone":5},"a gain flashes (%s)" % str(hud.flashes()))
+	memory.try_debit({"stone":8})
+	hud.step(FRAME)
+	check(hud.flashes()=={"stone":-3},"a loss right after it adds up")
+	for index in range(ceili(ModeWheelHud.FLASH_SECONDS/FRAME)+1): hud.step(FRAME)
+	check(hud.flashes().is_empty(),"the flash ends")
 	hud.free()
 	_drop(tool)
 
@@ -340,7 +474,7 @@ func _check_leftovers() -> void:
 	for member: String in OLD_TOOL_MEMBERS: check(not member in tool,"RiftTool.%s is gone" % member)
 	for method: String in OLD_TOOL_METHODS: check(not tool.has_method(method),"RiftTool.%s is gone" % method)
 	tool.free()
-	for key: int in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_G]:
+	for key: int in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_M]:
 		var used := false
 		for action: StringName in InputMap.get_actions():
 			if not str(action).begins_with("ui_") and InputMap.event_is_action(_key(key),action): used = true

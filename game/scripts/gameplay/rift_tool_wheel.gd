@@ -3,18 +3,25 @@ extends RefCounted
 ## The mode wheel's part of the rift tool (A4.8 part 6, rift-tool.md §4.2):
 ## feeds the wheel with what the lists hold right now, turns its selection
 ## into the tool's work, template, material and piece, and reads the wheel
-## input. Keys: Tab mode (Shift back), right click layer (Shift back; free in
-## fight mode), mouse wheel entries, M held the matter list. Pad: LT mode,
+## input. Keys: Tab the next mode, right click the next layer (free in fight
+## mode), mouse wheel entries, a held key the matter list. Pad: LT mode,
 ## d-pad up/down layer, d-pad left/right entries, L3 held the matter list.
+## Keys only switch forward (user 2026-10-09: Shift is the sprint).
 
 ## Seconds between two refreshes of the lists (stock, plot); input refreshes at once.
 const SYNC_SECONDS := 0.25
+## Translation keys of the stroke templates.
+const TEMPLATE_KEYS := {"free":"TOOL_TPL_FREE","stairs":"TOOL_TPL_STAIRS","ramp":"TOOL_TPL_RAMP","level":"TOOL_TPL_LEVEL",
+	"wall":"TOOL_TPL_WALL","pillar":"TOOL_TPL_PILLAR","swap":"TOOL_TPL_SWAP"}
 
 var tool: RiftTool
 var state := ModeWheel.new()
-## The full matter list is shown (M / pad L3 held).
+## The full matter list is shown (G / pad L3 held).
 var matter_held: bool = false
 var _sync_left: float = 0.0
+## The mode key or trigger is down: an analog trigger sends many events per
+## pull, the mode switches once.
+var _mode_held: bool = false
 
 ## Building materials on the wheel: those the memory or a feeding chest holds
 ## now (user 2026-09-27: an empty material wastes a slot), plus the chosen one.
@@ -41,6 +48,8 @@ func sync() -> void:
 	var idle: Array[String] = []
 	if not tool.on_own_plot(): idle.append(ModeWheel.FURNISH)
 	state.idle = idle
+	# The focus forms A6 brings are shown dimmed; today's attack stays chosen.
+	state.fixed = {ModeWheel.FORM:ModeWheel.FORMS.filter(func(id: String) -> bool: return id!=ModeWheel.STRIKE)}
 	state.settle()
 	apply()
 
@@ -94,6 +103,7 @@ func choose(list: String, id: String) -> void:
 
 func tick(delta: float) -> void:
 	matter_held = Input.is_action_pressed("wheel_matter")
+	if _mode_held and not Input.is_action_pressed("wheel_mode_next"): _mode_held = false
 	state.tick(delta,tool.using or matter_held)
 	_sync_left -= delta
 	if _sync_left<=0.0: sync()
@@ -101,18 +111,24 @@ func tick(delta: float) -> void:
 ## Reads one input event; true when the wheel used it.
 func handle(event: InputEvent) -> bool:
 	if InputBindings.is_wheel_zoom(event): return false
-	var back := event is InputEventWithModifiers and (event as InputEventWithModifiers).shift_pressed
 	if event.is_action_pressed("wheel_mode_next"):
+		if _mode_held: return true
+		_mode_held = true
 		tool.drop_stroke()
-		state.switch_mode(-1 if back else 1)
+		state.switch_mode(1)
+	elif event.is_action_released("wheel_mode_next"):
+		_mode_held = false
+		return false
 	elif event.is_action_pressed("wheel_layer_next") or event.is_action_pressed("wheel_layer_prev"):
 		# Right click stays free in fight mode (decided with the fight system).
 		if event is InputEventMouseButton and state.mode_id()==ModeWheel.FIGHT: return false
-		if not tool.using: state.switch_layer(-1 if back or event.is_action_pressed("wheel_layer_prev") else 1)
+		if not tool.using: state.switch_layer(-1 if event.is_action_pressed("wheel_layer_prev") else 1)
 	elif event.is_action_pressed("wheel_entry_next") or event.is_action_pressed("wheel_entry_prev"):
 		if not tool.using:
-			if state.turn(1 if event.is_action_pressed("wheel_entry_next") else -1): state.settle()
+			var dir := 1 if event.is_action_pressed("wheel_entry_next") else -1
+			if state.turn(dir): state.settle()
 			elif not state.locked().is_empty(): tool.say(DuskrootLocale.t("TOOL_LOCKED") % state.locked())
+			else: _say_fixed(state.neighbour(state.list(),dir))
 	elif event.is_action_pressed("wheel_matter"):
 		state.touch()
 	else:
@@ -120,3 +136,19 @@ func handle(event: InputEvent) -> bool:
 	sync()
 	tool.changed.emit()
 	return true
+
+## A turn met an entry that cannot be chosen yet: its name and the reason.
+func _say_fixed(id: String) -> void:
+	var list := state.list()
+	if id.is_empty() or not id in state.fixed.get(list,[]): return
+	tool.say("%s · %s" % [entry_name(list,id),blocked(list,id)])
+
+## Display name of entry `id` of list `list`.
+static func entry_name(list: String, id: String) -> String:
+	match list:
+		ModeWheel.WORK: return DuskrootLocale.t("TOOL_MODE_"+id.to_upper())
+		ModeWheel.TEMPLATE: return DuskrootLocale.t(str(TEMPLATE_KEYS.get(id,"")))
+		ModeWheel.MATERIAL: return DuskrootLocale.t("MAT_"+id.to_upper())
+		ModeWheel.BUILDS, ModeWheel.FURNISH: return RiftTool.build_name(id)
+		ModeWheel.FORM: return DuskrootLocale.t("WHEEL_FORM_"+id.to_upper())
+	return ""

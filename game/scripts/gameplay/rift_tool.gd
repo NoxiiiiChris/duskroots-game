@@ -261,7 +261,7 @@ func handle(event: InputEvent) -> bool:
 		_chorded = false
 	elif event.is_action_pressed("tool_rotate") and not event is InputEventJoypadButton:
 		rotate_build()
-	elif using and InputBindings.is_wheel(event) and event.pressed:
+	elif using and InputBindings.is_wheel(event) and event.pressed and not InputBindings.is_wheel_zoom(event):
 		# While a stroke is drawn the wheel picks its height instead of an entry.
 		adjust_steps(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)
 	else:

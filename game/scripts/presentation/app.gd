@@ -523,12 +523,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.clips.play_gesture("wave")
 			get_viewport().set_input_as_handled()
 			return
-		if event.is_action_pressed("zoom_in") and InputBindings.zooms(event):
-			set_zoom_target(-CAMERA_ZOOM_STEP)
-			get_viewport().set_input_as_handled()
-			return
-		if event.is_action_pressed("zoom_out") and InputBindings.zooms(event):
-			set_zoom_target(CAMERA_ZOOM_STEP)
+		var zoom := InputBindings.zoom_step(event)
+		if zoom!=0:
+			set_zoom_target(CAMERA_ZOOM_STEP*zoom)
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed("menu") and started:

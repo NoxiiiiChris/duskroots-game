@@ -8,9 +8,9 @@ const BINDINGS := {
 	"jump": [KEY_SPACE], "sit": [KEY_C], "emote_wave": [KEY_V], "animation_showcase": [KEY_F6],
 	"save_session":[KEY_F5],
 	"zoom_in":[KEY_EQUAL], "zoom_out":[KEY_MINUS],
-	# Mode wheel (A4.8 part 6, user 2026-10-09): Tab switches the mode (Shift
-	# back), M held shows the full matter list.
-	"wheel_mode_next":[KEY_TAB], "wheel_matter":[KEY_M],
+	# Mode wheel (A4.8 part 6, user 2026-10-09): Tab switches to the next mode,
+	# a held key shows the full matter list.
+	"wheel_mode_next":[KEY_TAB], "wheel_matter":[KEY_G],
 	# Rift tool (A2): stroke height, soft/hard.
 	"tool_size_up":[KEY_BRACKETRIGHT], "tool_size_down":[KEY_BRACKETLEFT], "tool_style":[KEY_H],
 	# Matter memory (A3): the fusion panel.
@@ -28,8 +28,8 @@ const BINDINGS := {
 ## Z stays Z on a German keyboard (A4.5 undo / redo, user 2026-09-28).
 const CTRL_BINDINGS := {"tool_undo":[KEY_Z], "tool_redo":[KEY_Y]}
 
-## Mode wheel: right click switches the layer (Shift back; free in fight
-## mode; it drops a started stroke), the mouse wheel turns the entries.
+## Mode wheel: right click switches to the next layer (free in fight mode;
+## it drops a started stroke), the mouse wheel turns the entries.
 const MOUSE_BINDINGS := {
 	"tool_use": [MOUSE_BUTTON_LEFT],
 	"wheel_layer_next": [MOUSE_BUTTON_RIGHT],
@@ -40,8 +40,10 @@ const MOUSE_BINDINGS := {
 }
 
 ## Ctrl + mouse button (macOS also Cmd): the camera zoom left the plain wheel
-## to the mode wheel (user 2026-10-04); `=` and `-` stay.
-const CTRL_MOUSE_BINDINGS := {"zoom_in":[MOUSE_BUTTON_WHEEL_UP], "zoom_out":[MOUSE_BUTTON_WHEEL_DOWN]}
+## to the mode wheel (user 2026-10-04); `=` and `-` stay on zoom_in /
+## zoom_out. Actions of their own, because the settings rewrite the key and
+## mouse events of the rebindable zoom_in / zoom_out without modifiers.
+const CTRL_MOUSE_BINDINGS := {"zoom_wheel_in":[MOUSE_BUTTON_WHEEL_UP], "zoom_wheel_out":[MOUSE_BUTTON_WHEEL_DOWN]}
 
 ## Controller defaults (not remappable yet): the left stick moves, face
 ## buttons act; the rift tool uses RT and the right stick aims (RiftTool).
@@ -138,7 +140,11 @@ static func is_wheel_zoom(event: InputEvent) -> bool:
 	var button := event as InputEventMouseButton
 	return button.ctrl_pressed or button.meta_pressed
 
-## True when `event` may zoom the camera: keys always, the wheel only with
-## Ctrl / Cmd.
-static func zooms(event: InputEvent) -> bool:
-	return not is_wheel(event) or is_wheel_zoom(event)
+## The camera zoom `event` asks for: -1 in, 1 out, 0 none. Keys and mouse
+## buttons bound to zoom_in / zoom_out zoom; the wheel zooms only with Ctrl /
+## Cmd (zoom_wheel_in / zoom_wheel_out), whatever else it is bound to.
+static func zoom_step(event: InputEvent) -> int:
+	if is_wheel(event):
+		if not is_wheel_zoom(event): return 0
+		return -1 if event.is_action_pressed("zoom_wheel_in") else (1 if event.is_action_pressed("zoom_wheel_out") else 0)
+	return -1 if event.is_action_pressed("zoom_in") else (1 if event.is_action_pressed("zoom_out") else 0)

@@ -2,7 +2,7 @@ extends SceneTree
 ## Mode wheel review captures (not a test): the wheel in every mode and
 ## layer, collapsed, with the held matter list and with the height gauge of a
 ## drawn stroke. Fixed time. Usage:
-## Godot --path game --script res://tests/capture_mode_wheel.gd -- [tag]
+## Godot --path game --script res://tests/capture_mode_wheel.gd -- [tag] [--lang=de|en]
 ## Writes artifacts/mode-wheel/<tag>_<shot>.png (the frame) and
 ## <tag>_<shot>_wheel.png (the lower right corner, as drawn).
 
@@ -27,7 +27,8 @@ func _initialize() -> void:
 
 func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
-		if not argument.begins_with("--"): tag = argument
+		if argument.begins_with("--lang="): DuskrootLocale.forced = argument.trim_prefix("--lang=")
+		elif not argument.begins_with("--"): tag = argument
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame

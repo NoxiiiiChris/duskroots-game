@@ -49,10 +49,12 @@ var layer: Dictionary = {}
 var chosen: Dictionary = {}
 var piece: String = TEMPLATE
 
-## Facts from the owner: list id -> entry ids, and the layers without effect
-## here (furnishing off the own plot).
+## Facts from the owner: list id -> entry ids, the layers without effect
+## here (furnishing off the own plot), and per list the entries that are shown
+## but cannot be turned to (focus forms still to come).
 var lists: Dictionary = {}
 var idle: Array[String] = []
+var fixed: Dictionary = {}
 
 ## Transient: seconds since the last input, the running name hint, and the
 ## last turn and mode switch (direction and age) for the stepped animation.
@@ -116,14 +118,30 @@ func tick(delta: float, hold: bool = false) -> void:
 	turn_age += delta
 	switch_age += delta
 
-## Turns the active list by `dir` entries (wrapping). False when nothing turns.
+## The entry beside the chosen one of list `id` in direction `dir` ("" for none).
+func neighbour(id: String, dir: int) -> String:
+	var all := entries(id)
+	return str(all[posmod(index_of(id)+signi(dir),all.size())]) if not all.is_empty() else ""
+
+## Turns the active list one entry in direction `dir` (wrapping), passing
+## over entries that cannot be turned to. False when nothing turns.
 func turn(dir: int) -> bool:
 	touch()
 	var id := list()
 	var all := entries(id)
-	if not locked().is_empty() or all.is_empty(): return false
-	chosen[id] = all[posmod(index_of(id)+dir,all.size())]
-	turn_dir = dir
+	var way := signi(dir)
+	if way==0 or not locked().is_empty() or all.is_empty(): return false
+	var skip: Array = fixed.get(id,[])
+	var at := index_of(id)
+	var next := at
+	for step in range(1,all.size()):
+		var candidate := posmod(at+way*step,all.size())
+		if not all[candidate] in skip:
+			next = candidate
+			break
+	if next==at: return false
+	chosen[id] = all[next]
+	turn_dir = way
 	turn_age = 0.0
 	if id in PIECE_LISTS: piece = id
 	return true
@@ -159,7 +177,14 @@ func choose(id: String, value: String) -> void:
 func settle() -> bool:
 	var before := [chosen.duplicate(),layer.duplicate(),piece]
 	for id: String in lists:
-		if not entries(id).is_empty(): chosen[id] = selected(id)
+		if entries(id).is_empty(): continue
+		chosen[id] = selected(id)
+		# An entry that cannot be turned to is never the chosen one.
+		if chosen[id] in fixed.get(id,[]):
+			for entry: String in entries(id):
+				if not entry in fixed[id]:
+					chosen[id] = entry
+					break
 	if not layers().is_empty(): layer[mode_id()] = _usable_from(int(layer.get(mode_id(),0)),1)
 	if piece in idle: piece = TEMPLATE
 	return before!=[chosen,layer,piece]
