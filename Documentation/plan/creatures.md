@@ -382,6 +382,38 @@ later the animal ears with a tail, the antennae with wings and the propeller;
 event slimes (the pumpkin face, the layered one) later still. Details:
 `docs/pipeline/README.md` "Slime (runtime v4, approved 2026-10-09)".
 
+**Slime spawn behaviour and habitat (user 2026-10-09; decided, not built: the
+next slime session builds it first, then the forms of the queue).** Today a
+chunk holds one slime with a chance of 30 %, its element rolled regardless of
+the place (the five base elements alike, sun, moon and star 0.9 % together),
+at any time of day (`MobDirector.spawn_for`). Decided, each asked with
+options:
+- **Habitat by biome, weighted:** in its home biome a slime carries the home
+  element in 60 % of the cases, else one of the others: grass, grove and
+  forest are nature's, stone and desert earth's, the swamp water's, the ash
+  flame's, the snow frost's. Every form has a home, strangers turn up
+  everywhere (picked over strict habitats and over today's free roll).
+- **Small groups:** the chance per chunk stays; a spawn is one slime in 40 %,
+  two in 40 % and three in 20 % of the cases, all of one element, sizes
+  mixed, at most one large (about 80 % more slimes; picked over singles and
+  over rare nests of 3 to 5).
+- **The celestial elements by the time of day:** their chance stays 0.9 %; a
+  sun slime is there by day alone, a moon slime by night, a star slime at
+  dusk and dawn, and its place is empty outside its time (picked over "as
+  today" and over 3 %).
+- **A life of their own ("Mehr Eigenleben"; test values where numbers come):**
+  the puddle form is not slowed in shallow water and likes to wander along a
+  shore; the magma form takes no lava damage (today half) and walks through
+  lava; the frost slime does not sink into snow; slimes stay in their home
+  biome and turn back at its edge; the leaf slime rests at night (asleep
+  until it is disturbed).
+- **Caves and dungeons (user 2026-10-09):** once the caves and the dungeons
+  exist (A4.8 and after), slimes get spawns of their own there, so the forms
+  can be used underground too; rules and forms for it are asked then.
+Note for the build: wild slimes come from the seed, so new spawn rules change
+which slime stands where in existing worlds; saves are not touched (defeats
+are kept by spawn id).
+
 Binding decisions for every figure (user 2026-10-02): every gait gets a start
 out of the stance, a stop after the left and the right strike, gait-change
 clips and curve clips to both sides; standing turns go in 45 degree steps; in
