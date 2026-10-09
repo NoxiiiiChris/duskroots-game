@@ -55,16 +55,11 @@
   "hurt": false,
   "death": false,
   "stance": true,
-  "hop4": true,
-  "hop4_start": false,
-  "hop4_stop": false,
-  "hop4_left": false,
-  "hop4_right": false,
-  "hop6": true,
-  "hop6_start": false,
-  "hop6_stop": false,
-  "hop6_left": false,
-  "hop6_right": false,
+  "hop": true,
+  "hop_start": false,
+  "hop_stop": false,
+  "hop_left": false,
+  "hop_right": false,
   "turn_left": false,
   "turn_right": false,
   "turn_hop": false
@@ -314,33 +309,7 @@
   "stance": [
    100
   ],
-  "hop4": [
-   100,
-   100,
-   100,
-   100
-  ],
-  "hop4_start": [
-   100,
-   100
-  ],
-  "hop4_stop": [
-   100,
-   100
-  ],
-  "hop4_left": [
-   100,
-   100,
-   100,
-   100
-  ],
-  "hop4_right": [
-   100,
-   100,
-   100,
-   100
-  ],
-  "hop6": [
+  "hop": [
    100,
    100,
    100,
@@ -348,16 +317,16 @@
    100,
    100
   ],
-  "hop6_start": [
+  "hop_start": [
    100,
    100,
    100
   ],
-  "hop6_stop": [
+  "hop_stop": [
    100,
    100
   ],
-  "hop6_left": [
+  "hop_left": [
    100,
    100,
    100,
@@ -365,7 +334,7 @@
    100,
    100
   ],
-  "hop6_right": [
+  "hop_right": [
    100,
    100,
    100,
@@ -635,33 +604,7 @@
   "stance": [
    0
   ],
-  "hop4": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "hop4_start": [
-   0,
-   0
-  ],
-  "hop4_stop": [
-   0,
-   0
-  ],
-  "hop4_left": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "hop4_right": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "hop6": [
+  "hop": [
    0,
    0,
    0,
@@ -669,16 +612,16 @@
    0,
    0
   ],
-  "hop6_start": [
+  "hop_start": [
    0,
    0,
    0
   ],
-  "hop6_stop": [
+  "hop_stop": [
    0,
    0
   ],
-  "hop6_left": [
+  "hop_left": [
    0,
    0,
    0,
@@ -686,7 +629,7 @@
    0,
    0
   ],
-  "hop6_right": [
+  "hop_right": [
    0,
    0,
    0,
@@ -956,33 +899,7 @@
   "stance": [
    0
   ],
-  "hop4": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "hop4_start": [
-   0,
-   0
-  ],
-  "hop4_stop": [
-   0,
-   0
-  ],
-  "hop4_left": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "hop4_right": [
-   0,
-   0,
-   0,
-   0
-  ],
-  "hop6": [
+  "hop": [
    0,
    0,
    0,
@@ -990,16 +907,16 @@
    0,
    0
   ],
-  "hop6_start": [
+  "hop_start": [
    0,
    0,
    0
   ],
-  "hop6_stop": [
+  "hop_stop": [
    0,
    0
   ],
-  "hop6_left": [
+  "hop_left": [
    0,
    0,
    0,
@@ -1007,7 +924,7 @@
    0,
    0
   ],
-  "hop6_right": [
+  "hop_right": [
    0,
    0,
    0,
@@ -1327,33 +1244,7 @@
   "stance": [
    "stance"
   ],
-  "hop4": [
-   "strike_L-R",
-   "stand_L-R",
-   "flight",
-   "flight.2"
-  ],
-  "hop4_start": [
-   "stand_L-R",
-   "flight"
-  ],
-  "hop4_stop": [
-   "strike_L-R",
-   "stand_L-R"
-  ],
-  "hop4_left": [
-   "strike_L-R",
-   "stand_L-R",
-   "flight",
-   "flight.2"
-  ],
-  "hop4_right": [
-   "strike_L-R",
-   "stand_L-R",
-   "flight",
-   "flight.2"
-  ],
-  "hop6": [
+  "hop": [
    "strike_L-R",
    "stand_L-R",
    "flight",
@@ -1361,16 +1252,16 @@
    "flight.3",
    "flight.4"
   ],
-  "hop6_start": [
+  "hop_start": [
    "stand_L-R",
    "flight",
    "flight.2"
   ],
-  "hop6_stop": [
+  "hop_stop": [
    "strike_L-R",
    "stand_L-R"
   ],
-  "hop6_left": [
+  "hop_left": [
    "strike_L-R",
    "stand_L-R",
    "flight",
@@ -1378,7 +1269,7 @@
    "flight.3",
    "flight.4"
   ],
-  "hop6_right": [
+  "hop_right": [
    "strike_L-R",
    "stand_L-R",
    "flight",
@@ -1436,16 +1327,11 @@
   "hurt": "neutral",
   "death": "neutral",
   "stance": "neutral",
-  "hop4": "neutral",
-  "hop4_start": "neutral",
-  "hop4_stop": "neutral",
-  "hop4_left": "neutral",
-  "hop4_right": "neutral",
-  "hop6": "neutral",
-  "hop6_start": "neutral",
-  "hop6_stop": "neutral",
-  "hop6_left": "neutral",
-  "hop6_right": "neutral",
+  "hop": "neutral",
+  "hop_start": "neutral",
+  "hop_stop": "neutral",
+  "hop_left": "neutral",
+  "hop_right": "neutral",
   "turn_left": "neutral",
   "turn_right": "neutral",
   "turn_hop": "neutral"
@@ -1503,29 +1389,15 @@
    }
   },
   "gaits": {
-   "hop4": {
+   "hop": {
     "speed_mps": 0.8,
-    "loop": "hop4",
-    "start": "hop4_start",
+    "loop": "hop",
+    "start": "hop_start",
     "exits": {
      "0": {
-      "stop": "hop4_stop",
-      "left": "hop4_left",
-      "right": "hop4_right",
-      "to": {}
-     }
-    },
-    "hop_turn": false
-   },
-   "hop6": {
-    "speed_mps": 0.8,
-    "loop": "hop6",
-    "start": "hop6_start",
-    "exits": {
-     "0": {
-      "stop": "hop6_stop",
-      "left": "hop6_left",
-      "right": "hop6_right",
+      "stop": "hop_stop",
+      "left": "hop_left",
+      "right": "hop_right",
       "to": {}
      }
     },
@@ -1533,36 +1405,22 @@
    }
   },
   "enters": {
-   "hop4_start": [
-    "hop4",
+   "hop_start": [
+    "hop",
     0
    ],
-   "hop4_left": [
-    "hop4",
+   "hop_left": [
+    "hop",
     0
    ],
-   "hop4_right": [
-    "hop4",
-    0
-   ],
-   "hop6_start": [
-    "hop6",
-    0
-   ],
-   "hop6_left": [
-    "hop6",
-    0
-   ],
-   "hop6_right": [
-    "hop6",
+   "hop_right": [
+    "hop",
     0
    ]
   },
   "turns": {
-   "hop4_left": -1,
-   "hop4_right": 1,
-   "hop6_left": -1,
-   "hop6_right": 1,
+   "hop_left": -1,
+   "hop_right": 1,
    "turn_left": -1,
    "turn_right": 1
   },
@@ -3798,209 +3656,7 @@
     ]
    ]
   ],
-  "hop4": [
-   [
-    [
-     0.0736,
-     0.0312,
-     0.0
-    ],
-    [
-     -0.0826,
-     0.031,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0736,
-     -0.0488,
-     0.0
-    ],
-    [
-     -0.0826,
-     -0.0491,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0736,
-     -0.0281,
-     0.0667
-    ],
-    [
-     -0.0826,
-     -0.0283,
-     0.0667
-    ]
-   ],
-   [
-    [
-     0.0736,
-     0.0104,
-     0.0667
-    ],
-    [
-     -0.0826,
-     0.0103,
-     0.0667
-    ]
-   ]
-  ],
-  "hop4_start": [
-   [
-    [
-     0.0736,
-     -0.0088,
-     0.0
-    ],
-    [
-     -0.0826,
-     -0.0091,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0736,
-     0.0112,
-     0.077
-    ],
-    [
-     -0.0826,
-     0.011,
-     0.077
-    ]
-   ]
-  ],
-  "hop4_stop": [
-   [
-    [
-     0.0736,
-     0.0312,
-     0.0
-    ],
-    [
-     -0.0826,
-     0.031,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0736,
-     -0.0088,
-     0.0
-    ],
-    [
-     -0.0826,
-     -0.0091,
-     0.0
-    ]
-   ]
-  ],
-  "hop4_left": [
-   [
-    [
-     0.0736,
-     0.0312,
-     0.0
-    ],
-    [
-     -0.0826,
-     0.031,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.062,
-     -0.0474,
-     0.0
-    ],
-    [
-     -0.0943,
-     -0.0476,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0652,
-     -0.0429,
-     0.0667
-    ],
-    [
-     -0.0793,
-     -0.0145,
-     0.0667
-    ]
-   ],
-   [
-    [
-     0.071,
-     -0.0345,
-     0.0667
-    ],
-    [
-     -0.0515,
-     0.0472,
-     0.0667
-    ]
-   ]
-  ],
-  "hop4_right": [
-   [
-    [
-     0.0736,
-     0.0312,
-     0.0
-    ],
-    [
-     -0.0826,
-     0.031,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.0853,
-     -0.0474,
-     0.0
-    ],
-    [
-     -0.071,
-     -0.0476,
-     0.0
-    ]
-   ],
-   [
-    [
-     0.071,
-     -0.0159,
-     0.0667
-    ],
-    [
-     -0.0734,
-     -0.0447,
-     0.0667
-    ]
-   ],
-   [
-    [
-     0.0444,
-     0.0426,
-     0.0667
-    ],
-    [
-     -0.0779,
-     -0.0394,
-     0.0667
-    ]
-   ]
-  ],
-  "hop6": [
+  "hop": [
    [
     [
      0.0736,
@@ -4074,7 +3730,7 @@
     ]
    ]
   ],
-  "hop6_start": [
+  "hop_start": [
    [
     [
      0.0736,
@@ -4112,7 +3768,7 @@
     ]
    ]
   ],
-  "hop6_stop": [
+  "hop_stop": [
    [
     [
      0.0736,
@@ -4138,7 +3794,7 @@
     ]
    ]
   ],
-  "hop6_left": [
+  "hop_left": [
    [
     [
      0.0736,
@@ -4212,7 +3868,7 @@
     ]
    ]
   ],
-  "hop6_right": [
+  "hop_right": [
    [
     [
      0.0736,
@@ -4414,33 +4070,7 @@
   ]
  },
  "travel_m": {
-  "hop4": [
-   0.08,
-   0.08,
-   0.08,
-   0.08
-  ],
-  "hop4_start": [
-   0.02,
-   0.06
-  ],
-  "hop4_stop": [
-   0.04,
-   0.0
-  ],
-  "hop4_left": [
-   0.0786,
-   0.0638,
-   0.0566,
-   0.0566
-  ],
-  "hop4_right": [
-   0.0786,
-   0.0638,
-   0.0566,
-   0.0566
-  ],
-  "hop6": [
+  "hop": [
    0.08,
    0.08,
    0.08,
@@ -4448,16 +4078,16 @@
    0.08,
    0.08
   ],
-  "hop6_start": [
+  "hop_start": [
    0.0133,
    0.04,
    0.0667
   ],
-  "hop6_stop": [
+  "hop_stop": [
    0.048,
    0.0
   ],
-  "hop6_left": [
+  "hop_left": [
    0.0796,
    0.0735,
    0.0604,
@@ -4465,7 +4095,7 @@
    0.0566,
    0.0566
   ],
-  "hop6_right": [
+  "hop_right": [
    0.0796,
    0.0735,
    0.0604,
@@ -4491,19 +4121,7 @@
   ]
  },
  "travel_side_m": {
-  "hop4_left": [
-   -0.0116,
-   -0.0473,
-   -0.0566,
-   -0.0566
-  ],
-  "hop4_right": [
-   0.0116,
-   0.0473,
-   0.0566,
-   0.0566
-  ],
-  "hop6_left": [
+  "hop_left": [
    -0.0058,
    -0.0304,
    -0.0522,
@@ -4511,7 +4129,7 @@
    -0.0566,
    -0.0566
   ],
-  "hop6_right": [
+  "hop_right": [
    0.0058,
    0.0304,
    0.0522,

@@ -12,7 +12,7 @@ extends SceneTree
 
 const PACE_TOLERANCE := 0.12
 const SIZES := [1.0,1.25]
-const HOPS: Array[String] = ["hop4","hop6"]
+const HOPS: Array[String] = [Eisschnepfe.GAIT_HOP]
 ## The foe stands this far from the bird in the fights (m).
 const FOE_BEHIND := 1.6
 const FOE_CLOSE := 1.2

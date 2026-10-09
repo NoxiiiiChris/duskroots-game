@@ -33,9 +33,8 @@ const GLOW_STRENGTH := 1.3
 ## A light bird: its footfall weight (Footfalls: 1 is the Rifthollow).
 const FOOTFALL_WEIGHT := 0.3
 const MAX_HEALTH := 72.0
-## Its hop on the ground (a gait of library.json runtime.gaits). Two are
-## built for the review, hop4 and hop6; the user picks one.
-const GAIT_HOP := "hop4"
+## Its hop on the ground (a gait of library.json runtime.gaits).
+const GAIT_HOP := "hop"
 ## Ways of flying (library.json runtime.flight.modes).
 const FLAP := "flap"
 const GLIDE := "glide"

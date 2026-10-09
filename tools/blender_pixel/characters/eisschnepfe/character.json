@@ -1972,193 +1972,8 @@
     ]
    }
   },
-  "hop4": {
-   "action": "EISSCHNEPFE_HOP4",
-   "frame_start": 1,
-   "frame_end": 8,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7
-   ],
-   "fps": 10,
-   "loop": true,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_L-R",
-    "stand_L-R",
-    "flight",
-    "flight.2"
-   ],
-   "frame_count_rationale": "4 poses at the world's 100 ms beat: 0.8 m/s in the game, 0.32 m a hop; both feet land, stand through the push and fly",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "hop4_start": {
-   "action": "EISSCHNEPFE_HOP4_START",
-   "frame_start": 1,
-   "frame_end": 4,
-   "sample_frames": [
-    1,
-    3
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "stand_L-R",
-    "flight"
-   ],
-   "frame_count_rationale": "out of the stance: the first hop, shorter, lands on the loop's first pose",
-   "game": {
-    "height_px": [
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "hop4_stop": {
-   "action": "EISSCHNEPFE_HOP4_STOP",
-   "frame_start": 1,
-   "frame_end": 4,
-   "sample_frames": [
-    1,
-    3
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_L-R",
-    "stand_L-R"
-   ],
-   "frame_count_rationale": "out of the hop after its landing: the body passes over the feet it landed on and settles into the stance",
-   "game": {
-    "height_px": [
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "hop4_left": {
-   "action": "EISSCHNEPFE_HOP4_LEFT",
-   "frame_start": 1,
-   "frame_end": 8,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_L-R",
-    "stand_L-R",
-    "flight",
-    "flight.2"
-   ],
-   "frame_count_rationale": "one hop that turns an octant: the body and the feet turn only in the air and land along the new way",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "hop4_right": {
-   "action": "EISSCHNEPFE_HOP4_RIGHT",
-   "frame_start": 1,
-   "frame_end": 8,
-   "sample_frames": [
-    1,
-    3,
-    5,
-    7
-   ],
-   "fps": 10,
-   "loop": false,
-   "frame_durations_ms": [
-    100,
-    100,
-    100,
-    100
-   ],
-   "frame_semantics": [
-    "strike_L-R",
-    "stand_L-R",
-    "flight",
-    "flight.2"
-   ],
-   "frame_count_rationale": "one hop that turns an octant: the body and the feet turn only in the air and land along the new way",
-   "game": {
-    "height_px": [
-     0,
-     0,
-     0,
-     0
-    ],
-    "movement_weights": [
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "travel": true
-  },
-  "hop6": {
-   "action": "EISSCHNEPFE_HOP6",
+  "hop": {
+   "action": "EISSCHNEPFE_HOP",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -2208,8 +2023,8 @@
    },
    "travel": true
   },
-  "hop6_start": {
-   "action": "EISSCHNEPFE_HOP6_START",
+  "hop_start": {
+   "action": "EISSCHNEPFE_HOP_START",
    "frame_start": 1,
    "frame_end": 6,
    "sample_frames": [
@@ -2244,8 +2059,8 @@
    },
    "travel": true
   },
-  "hop6_stop": {
-   "action": "EISSCHNEPFE_HOP6_STOP",
+  "hop_stop": {
+   "action": "EISSCHNEPFE_HOP_STOP",
    "frame_start": 1,
    "frame_end": 4,
    "sample_frames": [
@@ -2275,8 +2090,8 @@
    },
    "travel": true
   },
-  "hop6_left": {
-   "action": "EISSCHNEPFE_HOP6_LEFT",
+  "hop_left": {
+   "action": "EISSCHNEPFE_HOP_LEFT",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -2326,8 +2141,8 @@
    },
    "travel": true
   },
-  "hop6_right": {
-   "action": "EISSCHNEPFE_HOP6_RIGHT",
+  "hop_right": {
+   "action": "EISSCHNEPFE_HOP_RIGHT",
    "frame_start": 1,
    "frame_end": 12,
    "sample_frames": [
@@ -3167,29 +2982,15 @@
    }
   },
   "gaits": {
-   "hop4": {
+   "hop": {
     "speed_mps": 0.8,
-    "loop": "hop4",
-    "start": "hop4_start",
+    "loop": "hop",
+    "start": "hop_start",
     "exits": {
      "0": {
-      "stop": "hop4_stop",
-      "left": "hop4_left",
-      "right": "hop4_right",
-      "to": {}
-     }
-    },
-    "hop_turn": false
-   },
-   "hop6": {
-    "speed_mps": 0.8,
-    "loop": "hop6",
-    "start": "hop6_start",
-    "exits": {
-     "0": {
-      "stop": "hop6_stop",
-      "left": "hop6_left",
-      "right": "hop6_right",
+      "stop": "hop_stop",
+      "left": "hop_left",
+      "right": "hop_right",
       "to": {}
      }
     },
@@ -3197,36 +2998,22 @@
    }
   },
   "enters": {
-   "hop4_start": [
-    "hop4",
+   "hop_start": [
+    "hop",
     0
    ],
-   "hop4_left": [
-    "hop4",
+   "hop_left": [
+    "hop",
     0
    ],
-   "hop4_right": [
-    "hop4",
-    0
-   ],
-   "hop6_start": [
-    "hop6",
-    0
-   ],
-   "hop6_left": [
-    "hop6",
-    0
-   ],
-   "hop6_right": [
-    "hop6",
+   "hop_right": [
+    "hop",
     0
    ]
   },
   "turns": {
-   "hop4_left": -1,
-   "hop4_right": 1,
-   "hop6_left": -1,
-   "hop6_right": 1,
+   "hop_left": -1,
+   "hop_right": 1,
    "turn_left": -1,
    "turn_right": 1
   },
@@ -3235,21 +3022,6 @@
    "right": "turn_right",
    "hop": "turn_hop",
    "hop_pose": 2
-  }
- },
- "gait_review": {
-  "old_version": "v1",
-  "old": {
-   "hop4": {
-    "clip": "hop",
-    "rate": 1.0,
-    "label": "v1: hop (6 poses, gliding at 0.8 m/s)"
-   },
-   "hop6": {
-    "clip": "hop",
-    "rate": 1.0,
-    "label": "v1: hop (6 poses, gliding at 0.8 m/s)"
-   }
   }
  }
 }

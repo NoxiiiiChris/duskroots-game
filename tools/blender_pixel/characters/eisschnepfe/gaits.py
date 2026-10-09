@@ -2,15 +2,15 @@
 2026-10-01/02).
 
 The bird hops on both feet. Every clip in which it moves on the ground is a planned motion of its two feet
-(creature_gait.py): they strike together, stand for a quarter or a fifth of the cycle while the body passes over them
+(creature_gait.py): they strike together, stand for a fifth of the cycle while the body passes over them
 (a landing crouch, then the push) and fly the rest, so nothing slides or turns on the ground. A hop has its
 loop, a start out of the stance, a stop after its strike and curves to either side; on the spot the bird
 turns with a small hop of an octant, and when it is startled with one hop in whose air the game turns it as
 far as it has to. Sampled at the world's 100 ms beat (character.json frame_durations_ms, written from here
 by tools/blender_pixel/gait_specs.py).
 
-User decisions 2026-10-08: the hop stays 0.8 m/s; two hops are built for the review, a sparrow hop of 4 poses
-(0.32 m) and a long hop of 6 poses (0.48 m), the user picks one; turns on the spot are hops (picked over
+User decisions 2026-10-08/09: the hop stays 0.8 m/s and is a long hop of 6 poses, 0.48 m (picked over a
+sparrow hop of 4 poses and 0.32 m; both were built for the review); turns on the spot are hops (picked over
 single steps); every clip stands on stance B (poses.py); an individual's pace follows its size.
 
 The legs are short (0.28 and 0.29 m): the body comes down until both legs reach their feet (gaits._fit,
@@ -73,7 +73,7 @@ class Gait:
     lean: float                      # forward lean in the push
     flare: float                     # the body pitches up before it lands
     starts: tuple[float, ...]        # start lengths tried in this order (s)
-    stance: float = 0.25             # share of the cycle the feet stand
+    stance: float = 0.2              # share of the cycle the feet stand
     brake: float = 0.1               # s the stop brakes
 
     def pattern(self) -> cg.Pattern:
@@ -81,11 +81,8 @@ class Gait:
 
 
 GAITS = {
-    # the sparrow hop: quick and flat, land, push, two poses in the air
-    "hop4": Gait(0.8, 0.4, lift=0.13, rise=0.09, crouch=0.045, lean=7.0, flare=5.0, starts=(0.2, 0.3)),
-    # the long hop: land, push, four poses in the air, the wings open wider
-    "hop6": Gait(0.8, 0.6, lift=0.24, rise=0.18, crouch=0.06, lean=10.0, flare=8.0, starts=(0.3, 0.4, 0.2),
-                 stance=0.2),
+    # land, push, four poses in the air with the wings half open
+    "hop": Gait(0.8, 0.6, lift=0.24, rise=0.18, crouch=0.06, lean=10.0, flare=8.0, starts=(0.3, 0.4, 0.2)),
 }
 
 
