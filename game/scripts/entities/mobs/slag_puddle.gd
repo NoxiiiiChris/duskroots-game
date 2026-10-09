@@ -55,8 +55,8 @@ var refresh_in := 0.0
 var sprite := Sprite3D.new()
 
 ## `reach`, `lasting` and `burn_share` make a smaller, shorter, weaker one
-## (the embers a flame Slime's lunge leaves); call it before the puddle
-## enters the tree.
+## (the embers a flame Slime's lunge leaves): such a puddle is configured
+## before it enters the tree, where its sprite takes its size.
 func configure(local_player: CharacterBody3D, world_authority: DuskrootWorld, reach: float = RADIUS, lasting: float = SECONDS, burn_share: float = 1.0) -> void:
 	player = local_player
 	authority = world_authority

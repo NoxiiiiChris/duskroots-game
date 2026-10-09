@@ -70,6 +70,8 @@ const POSE_SOUNDS := {
 	"spit":{0:&"sfx_cr_slime_spit_swell",4:&"sfx_cr_slime_spit"},
 	"idle_look":{0:&"sfx_cr_slime_idle"},"idle_melt":{1:&"sfx_cr_slime_idle"},"idle_shiver":{0:&"sfx_cr_slime_idle"},
 	"idle_bubble":{4:&"sfx_cr_slime_bubble"}}
+## A wish's direction shorter than this (squared) is no direction.
+const MIN_WAY_SQ := 0.0001
 ## Float sums of pose times (ms) and a height that counts as the ground (texels).
 const TIME_EPS := 0.00001
 const GROUND_PX := 0.001
@@ -101,8 +103,9 @@ var lunge_scale := 1.0
 var pending := ""
 var aim := Vector3.ZERO
 var hit_ids := {}
-## The clip shown is heard by another sound (the duck): its pose sounds stay out.
-var _quiet := false
+## It ducks under a blow (duck): the clip runs through, whatever it wants
+## meanwhile, and is heard by the duck's own sound alone.
+var ducking := false
 var contact_targets: Array[Node3D] = []
 var paused := false
 var locomotion_enabled := true
@@ -158,6 +161,15 @@ func set_element(of_element: String) -> void:
 	element = of_element
 	if contact_shadow!=null: _dress()
 
+## The palette ramp's constants of an export (library.json palette_ramp) on a
+## material of the ramp shader (the Slime, its lump).
+static func set_ramp(material: ShaderMaterial, library_data: Dictionary) -> void:
+	var ramp: Dictionary = library_data.get("palette_ramp",{})
+	for key: String in ["lo","hi","dark","mid","white"]:
+		if ramp.has(key): material.set_shader_parameter("ramp_"+key,float(ramp[key]))
+	for key: String in ["outline_max","eye_min"]:
+		if ramp.has(key): material.set_shader_parameter(key,float(ramp[key]))
+
 ## Loads the frames of its element's form (one library and one set of frames
 ## for every slime of a form: read-only, shared) and dresses it.
 func _dress() -> void:
@@ -169,11 +181,7 @@ func _dress() -> void:
 	data = library.data
 	visual.sprite_frames = library.frames
 	walker = GaitWalker.new(data,facing)
-	var ramp: Dictionary = data.get("palette_ramp",{})
-	for key: String in ["lo","hi","dark","mid","white"]:
-		if ramp.has(key): eye_material.set_shader_parameter("ramp_"+key,float(ramp[key]))
-	for key: String in ["outline_max","eye_min"]:
-		if ramp.has(key): eye_material.set_shader_parameter(key,float(ramp[key]))
+	set_ramp(eye_material,data)
 	form.dress(self)
 	_apply_body()
 	render_pose()
@@ -200,8 +208,8 @@ func _apply_body() -> void:
 	form.fit(self)
 
 ## A blow met the body (WorldImpacts): its driver decides what it does.
-func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
-	return float(hit_handler.call(amount,from,element,push,attacker)) if hit_handler.is_valid() else 0.0
+func take_hit(amount: float, from: Vector3, blow_element: String = "", push: float = 0.0, attacker: Node = null) -> float:
+	return float(hit_handler.call(amount,from,blow_element,push,attacker)) if hit_handler.is_valid() else 0.0
 
 ## Its footfall weight (Footfalls), grown with its size class.
 func footfall_weight() -> float:
@@ -244,7 +252,7 @@ func frame_at(t: float) -> int:
 func begin(clip: String) -> void:
 	state = clip
 	time_ms = 0.0
-	_quiet = false
+	ducking = false
 	_pose_sound(0)
 	if clip in LUNGES:
 		hit_ids.clear()
@@ -258,7 +266,7 @@ func begin(clip: String) -> void:
 ## base stands, and no curve or turn is under way (their poses show the body
 ## turned in the facing it leaves).
 func _may_cut() -> bool:
-	if height_px>GROUND_PX: return false
+	if height_px>GROUND_PX or ducking: return false
 	if state!=WALK: return state==IDLE or state in IDLE_VARIANTS
 	return walker.resting() or not (walker.runtime.turns.has(walker.clip) or walker.clip==str(walker.runtime.stand_turns.hop))
 
@@ -276,7 +284,7 @@ func duck() -> bool:
 	if dead or acting() or not _may_cut() or not data.timing_ms.has(DUCK): return false
 	walker.halt()
 	begin(DUCK)
-	_quiet = true
+	ducking = true
 	_sfx(SOUND_DUCK)
 	return true
 
@@ -293,12 +301,12 @@ func play_variant(clip: String) -> bool:
 	return true
 
 func busy() -> bool:
-	return state in ONE_SHOT_INTERRUPTS
+	return state in ONE_SHOT_INTERRUPTS or ducking
 
 ## It wants to go along `direction` in `gait_name` (zero: to stand).
 func request_walk(direction: Vector3, gait_name: String = GAIT_CALM) -> void:
 	if dead or not direction.is_finite(): return
-	moving = direction.length_squared()>0.0001
+	moving = direction.length_squared()>MIN_WAY_SQ
 	gait = gait_name
 	if moving:
 		desired_direction = Vector3(direction.x,0,direction.z).normalized()
@@ -322,7 +330,7 @@ func request_spit(direction: Vector3) -> bool:
 func _request(clip: String, direction: Vector3) -> bool:
 	if dead or acting() or not direction.is_finite(): return false
 	var flat := Vector3(direction.x,0,direction.z)
-	if flat.length_squared()<0.0001: return false
+	if flat.length_squared()<MIN_WAY_SQ: return false
 	aim = flat.normalized()
 	pending = clip
 	return true
@@ -331,7 +339,7 @@ func _request(clip: String, direction: Vector3) -> bool:
 ## turns to `direction` until the clip begins.
 func re_aim(direction: Vector3) -> void:
 	var flat := Vector3(direction.x,0,direction.z)
-	if not pending.is_empty() and flat.length_squared()>=0.0001: aim = flat.normalized()
+	if not pending.is_empty() and flat.length_squared()>=MIN_WAY_SQ: aim = flat.normalized()
 
 ## A lunge or the spit is asked for or under way.
 func acting() -> bool:
@@ -344,6 +352,7 @@ func kill() -> void:
 	moving = false
 	hit_ids.clear()
 	walker.halt()
+	form.darken()
 	if state==WALK: begin(IDLE)
 	falling_after_death = height_px>GROUND_PX
 	fall_speed = 0.0
@@ -355,8 +364,11 @@ func hit_window(t: float) -> bool:
 	var events: Dictionary = data.events[state]
 	return t>=float(events.active_start) and t<float(events.active_end)
 
+## The lunge touches `target` (once per lunge). The caller says that the hit
+## window was open: _advance_own tests it where a step begins, so the step
+## that ends on the window's end, and carries the last leap, still counts.
 func register_hit(target: Node3D) -> bool:
-	if not is_instance_valid(target) or not hit_window(time_ms) or hit_ids.has(target.get_instance_id()): return false
+	if not is_instance_valid(target) or hit_ids.has(target.get_instance_id()): return false
 	hit_ids[target.get_instance_id()] = true
 	contact_hit.emit(target)
 	return true
@@ -388,6 +400,10 @@ func advance(delta: float) -> void:
 ## The stance and the hops: the gait walker leads. It turns and hops as its
 ## driver wants; a lunge or the spit starts from the stance, turned to its aim.
 func _advance_led(delta: float) -> void:
+	# A duck runs through: nothing it wants meanwhile reaches the walker.
+	if ducking:
+		_advance_own(delta)
+		return
 	var acts := not pending.is_empty()
 	if (acts or state in IDLE_VARIANTS and (moving or not look_direction.is_zero_approx())) and _may_cut():
 		walker.halt()
@@ -396,6 +412,7 @@ func _advance_led(delta: float) -> void:
 	var look := aim if acts else look_direction
 	var stride := walker.step(delta,way,gait,look,pace,acts or hurried) if not walker.led else walker.step(delta,walker.led_way,walker.led_gait,walker.led_look,pace)
 	facing = walker.facing
+	if locomotion_enabled and not stride.is_zero_approx(): move_and_collide(stride*body_scale)
 	if walker.resting():
 		if state==WALK: begin(IDLE)
 		_set_height(0.0)
@@ -407,7 +424,6 @@ func _advance_led(delta: float) -> void:
 		_advance_own(delta)
 		return
 	state = WALK
-	if locomotion_enabled and not stride.is_zero_approx(): move_and_collide(stride*body_scale)
 	_set_height(float(data.height_px[walker.clip][walker.pose]))
 
 ## Its own clips (idle, variants, hurt, spawn, death, the lunges, the spit) on
@@ -475,7 +491,7 @@ func _set_height(texels: float) -> void:
 ## The sound of the pose `pose` of its own clip beginning (POSE_SOUNDS).
 func _pose_sound(pose: int) -> void:
 	var sound: Variant = POSE_SOUNDS.get(state,{}).get(pose)
-	if sound!=null and not _quiet and not dead: _sfx(sound)
+	if sound!=null and not ducking and not dead: _sfx(sound)
 
 ## Positional creature sound (A8), pitched by its size; silent outside a scene with an AudioDirector.
 func _sfx(id: StringName) -> void:

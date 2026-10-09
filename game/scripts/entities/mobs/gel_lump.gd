@@ -54,11 +54,7 @@ static func available() -> bool:
 func _dress(data: Dictionary) -> void:
 	particle_colours.assign(DROP_SHADES.map(func(shade: float) -> Color: return Color(tint.r*shade,tint.g*shade,tint.b*shade).clamp()))
 	material.shader = RAMP_SHADER
-	var ramp: Dictionary = data.get("palette_ramp",{})
-	for key: String in ["lo","hi","dark","mid","white"]:
-		if ramp.has(key): material.set_shader_parameter("ramp_"+key,float(ramp[key]))
-	for key: String in ["outline_max","eye_min"]:
-		if ramp.has(key): material.set_shader_parameter(key,float(ramp[key]))
+	SlimeMotion.set_ramp(material,data)
 	material.set_shader_parameter("element_tint",tint)
 	material.set_shader_parameter("depth_radius",DEPTH_RADIUS)
 	visual.material_override = material
@@ -69,5 +65,5 @@ func _process(_delta: float) -> void:
 
 ## The ramp shader reads the frame shown as its own texture.
 func _show_frame() -> void:
-	if visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return
+	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return
 	material.set_shader_parameter("frame_texture",visual.sprite_frames.get_frame_texture(visual.animation,visual.frame))

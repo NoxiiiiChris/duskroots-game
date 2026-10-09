@@ -43,6 +43,7 @@ uniform float glow_steps = 3.0;
 uniform vec2 frame_px = vec2(96.0);     // library.json frame_size
 const float FLOW_BEAT = 0.1;            // s: the world's beat
 const float FLOW_SWAY = 0.18;           // how far a wave's front leans from column to column (waves)
+const float FLOW_COLUMNS = 0.9;         // how fast that lean changes along the texel columns (rad per texel)
 
 float linear_to_srgb(float c) {
 	return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055;
@@ -71,7 +72,7 @@ void fragment() {
 	float glow = step(glow_lo, g) * step(g, glow_hi);
 	vec2 texel = floor(UV * frame_px);
 	float beat = floor(TIME / FLOW_BEAT) * FLOW_BEAT;
-	float wave = 0.5 + 0.5 * sin(6.2831853 * (texel.y / glow_wave_texels - beat * glow_flow + sin(texel.x * 0.9) * FLOW_SWAY));
+	float wave = 0.5 + 0.5 * sin(6.2831853 * (texel.y / glow_wave_texels - beat * glow_flow + sin(texel.x * FLOW_COLUMNS) * FLOW_SWAY));
 	float level = glow_flow > 0.0 ? floor(wave * glow_steps + 0.5) / glow_steps : 1.0;
 	vec3 hot = mix(mix(glow_ember.rgb, glow_colour.rgb, level), vec3(1.0), flash * 0.7);
 	ALBEDO = srgb_to_linear(col) * (1.0 - glow);

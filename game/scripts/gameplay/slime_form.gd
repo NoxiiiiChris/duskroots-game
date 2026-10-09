@@ -17,6 +17,8 @@ const HALO_SOURCES := {"silhouette":1,"band":2}
 ## What a form adds to the sound of its lunge's landing (by its id): the
 ## sprout's leaves shake, the magma crust sizzles.
 const LAND_SOUNDS := {"sprout":&"sfx_cr_slime_leaf","magma":&"sfx_cr_slime_sizzle"}
+## The glow band's bounds with which nothing glows (the ramp shader's defaults).
+const NO_GLOW := Vector2(256.0,-1.0)
 ## A form's light sits at this share of the body's height and falls off so.
 const LIGHT_HEIGHT_SHARE := 0.5
 const LIGHT_ATTENUATION := 1.6
@@ -83,9 +85,10 @@ func dress(slime: SlimeMotion) -> void:
 	var frame := Vector2(float(slime.data.frame_size[0]),float(slime.data.frame_size[1]))
 	var glows := spec.has("glow") and ramp.has("glow_lo")
 	var glow := _colour(spec.get("glow"),slime.element_tint)
+	# Set either way: a slime dressed anew must not keep the glow of the form before.
+	material.set_shader_parameter("glow_lo",float(ramp.glow_lo) if glows else NO_GLOW.x)
+	material.set_shader_parameter("glow_hi",float(ramp.glow_hi) if glows else NO_GLOW.y)
 	if glows:
-		material.set_shader_parameter("glow_lo",float(ramp.glow_lo))
-		material.set_shader_parameter("glow_hi",float(ramp.glow_hi))
 		material.set_shader_parameter("glow_colour",glow)
 		material.set_shader_parameter("glow_ember",_colour(spec.get("ember"),glow))
 		material.set_shader_parameter("glow_flow",float(spec.get("flow",0.0)))
@@ -99,8 +102,8 @@ func dress(slime: SlimeMotion) -> void:
 		halo_material.set_shader_parameter("halo_source",source)
 		halo_material.set_shader_parameter("halo_radius",float(spec.halo.radius))
 		halo_material.set_shader_parameter("halo_strength",float(spec.halo.strength))
-		halo_material.set_shader_parameter("band_lo",float(ramp.get("glow_lo",256.0)))
-		halo_material.set_shader_parameter("band_hi",float(ramp.get("glow_hi",-1.0)))
+		halo_material.set_shader_parameter("band_lo",float(ramp.get("glow_lo",NO_GLOW.x)))
+		halo_material.set_shader_parameter("band_hi",float(ramp.get("glow_hi",NO_GLOW.y)))
 		material.next_pass = halo_material
 	if spec.has("light"):
 		light = OmniLight3D.new()
@@ -119,6 +122,10 @@ func fit(slime: SlimeMotion) -> void:
 	if light!=null:
 		light.omni_range = float(spec.light.range_m)*slime.body_scale
 		light.position = Vector3(0.0,SlimeMotion.BODY_HEIGHT*slime.body_scale*LIGHT_HEIGHT_SHARE,0.0)
+
+## Its light goes out at once (the slime died; look() would only see it within LIGHT_LOOK_S).
+func darken() -> void:
+	if light!=null: light.visible = false
 
 ## The frame shown, for the halo pass (it reads the frame as its own texture).
 func show_frame(texture: Texture2D) -> void:

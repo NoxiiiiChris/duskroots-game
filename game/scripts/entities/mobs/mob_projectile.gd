@@ -14,6 +14,11 @@ const CLIP := "fly"
 const ANCHOR := Vector2(48.0,64.0)
 ## One that never arrives (no ground under it) is gone after this long (s).
 const MAX_SECONDS := 3.0
+## A throw's height over the share of its way made: PARABOLA*share*(1-share) is 1 at the middle.
+const PARABOLA := 4.0
+## What it sheds in flight: the particle preset's own count and strength.
+const TRAIL_AMOUNT := 1.0
+const TRAIL_STRENGTH := 1.0
 
 ## Its runtime export and the world metres a texel of it shows (times its size).
 var data_root := ""
@@ -48,7 +53,7 @@ var target := Vector3.ZERO
 var velocity := Vector3.ZERO
 var age := 0.0
 var trail_in := 0.0
-var visual := AnimatedSprite3D.new()
+var visual: AnimatedSprite3D
 
 ## Sets it flying from `from` to `to` (world points; add it to the tree
 ## first). `by` deals the blow of `amount` with `status` (StatusEffects
@@ -64,6 +69,7 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	velocity = (to-from).normalized()*speed
 	var library: Dictionary = FragmentMob._library(data_root)
 	if library.frames==null: return
+	visual = AnimatedSprite3D.new()
 	visual.sprite_frames = library.frames
 	visual.pixel_size = pixel_size*size
 	visual.scale = CardinalFacing.UPRIGHT_SCALE
@@ -87,11 +93,11 @@ func _physics_process(delta: float) -> void:
 	var share := age/seconds if seconds>0.0 else 1.0
 	var arrives := share>=1.0 or age>=MAX_SECONDS
 	share = minf(share,1.0)
-	global_position = origin.lerp(target,share)+Vector3.UP*arc*4.0*share*(1.0-share)
+	global_position = origin.lerp(target,share)+Vector3.UP*arc*PARABOLA*share*(1.0-share)
 	trail_in -= delta
 	if trail_in<=0.0:
 		trail_in = trail_every
-		_shed(1.0,1.0)
+		_shed(TRAIL_AMOUNT,TRAIL_STRENGTH)
 	if _meets_player():
 		_break(true)
 	elif arrives:

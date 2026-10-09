@@ -19,8 +19,9 @@ const LUNGE_TOLERANCE := 0.02
 ## The body may not move this far in a step while its base stands (m).
 const SLIDE_EPS := 0.0005
 const FAR := Vector3(60.0,0.0,0.0)
-## The foe stands at this share of the lunge's range.
-const FOE_SHARE := 0.8
+## The foe stands at this share of the lunge's range: only the last leap of
+## the lunge reaches it there (the step that ends on the hit window's end).
+const FOE_SHARE := 0.95
 ## The elements whose Slime wears a form with its own frames, and the plain one.
 const FORM_ELEMENTS := ["nature","flame","water"]
 const PLAIN_ELEMENT := "earth"
@@ -255,7 +256,14 @@ func _forms() -> void:
 	foe.global_position = FAR
 	var plain := _slime("normal",foe)
 	plain.set_element(PLAIN_ELEMENT)
-	_check(plain.form.id().is_empty() and plain.form.light==null and plain.eye_material.next_pass==null,"forms: an element without a form is the plain Slime")
+	plain.set_element("flame")
+	await physics_frame
+	var lit := plain.form.light
+	_check(lit!=null and plain.eye_material.next_pass!=null and float(plain.eye_material.get_shader_parameter("glow_lo"))<SlimeForm.NO_GLOW.x,"forms: the magma form brings its light, its ring and its glow band")
+	plain.set_element(PLAIN_ELEMENT)
+	await physics_frame
+	_check(plain.form.id().is_empty() and plain.form.light==null and not is_instance_valid(lit) and plain.eye_material.next_pass==null
+		and is_equal_approx(float(plain.eye_material.get_shader_parameter("glow_lo")),SlimeForm.NO_GLOW.x),"forms: an element without a form is the plain Slime, also dressed anew")
 	# Both shaders compile (a headless run checks the shader language) and bring what a form sets.
 	var ramp_uniforms := SlimeMotion.RAMP_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
 	var halo_uniforms := SlimeForm.HALO_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
@@ -271,10 +279,11 @@ func _forms() -> void:
 		slime.set_element(element)
 		var spec: Dictionary = slime.form.spec
 		var own := element in FORM_ELEMENTS
-		_check(slime.form.id()==str(spec.id),"forms: %s wears the %s" % [element,spec.id])
-		_check((str(slime.data.get("variant",""))==str(spec.id))==own,"forms: %s shows %s frames" % [element,"its own" if own else "the plain"])
+		_check(slime.form.id()==form_id,"forms: %s wears the %s (%s)" % [element,form_id,slime.form.id()])
+		_check((str(slime.data.get("variant",""))==form_id)==own,"forms: %s shows %s frames" % [element,"its own" if own else "the plain"])
 		var missing: Array = plain.data.timing_ms.keys().filter(func(clip: String) -> bool: return slime.data.timing_ms.get(clip)!=plain.data.timing_ms[clip])
-		_check(missing.is_empty() and slime.data.runtime==plain.data.runtime and slime.data.travel_m==plain.data.travel_m,"forms: %s has every clip and the gait table of the plain Slime %s" % [element,str(missing)])
+		var same := ["runtime","travel_m","travel_side_m","height_px","events"].all(func(key: String) -> bool: return slime.data.get(key)==plain.data.get(key))
+		_check(missing.is_empty() and same,"forms: %s has every clip, way, height and event of the plain Slime %s" % [element,str(missing)])
 		_check((slime.form.light!=null)==spec.has("light") and (slime.eye_material.next_pass!=null)==spec.has("halo"),"forms: %s has its light and its ring of light" % element)
 		_check(is_equal_approx(slime.body_radius,SlimeMotion.BODY_RADIUS*float(spec.get("radius",1.0))),"forms: %s has its body's width" % element)
 		# Led through a hop and a turn in its own frames.
@@ -303,14 +312,20 @@ func _forms() -> void:
 	water_brain.set_physics_process(true)
 	var ducked := 0
 	var struck := 0
+	var cut_short := 0
 	for i in range(40):
 		await _steps(1.4,water)
 		if water_brain.state==SlimeBrain.State.DEAD: break
 		water_brain.entity.health = water_brain.entity.health_max
 		var dealt := water_brain.take_hit(1.0,water.global_position+Vector3.RIGHT,"",0.0,foe)
 		if dealt>0.0: struck += 1
-		elif water.state==SlimeMotion.DUCK: ducked += 1
+		elif water.state==SlimeMotion.DUCK:
+			ducked += 1
+			# The mind is on the chase by now: the duck still runs on.
+			await _steps(0.4,water)
+			if water.state!=SlimeMotion.DUCK: cut_short += 1
 	_check(ducked>0 and struck>ducked,"forms: the puddle form ducks under some of the player's blows (%d of %d)" % [ducked,ducked+struck])
+	_check(cut_short==0,"forms: a duck runs through although the slime gives chase (%d cut short)" % cut_short)
 	for node: Node in [plain,frost,flame,water,foe]: node.queue_free()
 	await physics_frame
 
