@@ -2,7 +2,8 @@ extends SceneTree
 ## Review captures of the menus with the codex look (A4.95), in a window
 ## (run only with the user's release):
 ##     Godot --path game --script res://tests/capture_menu_codex.gd [-- WIDTHxHEIGHT]
-## Writes artifacts/a495-menus/<size>_<screen>.png: title, credits, world
+## Writes artifacts/a495-menus/<size>_<screen>.png: title, credits, the
+## settings in the codex, world
 ## list (two worlds, one with statistics), delete confirmation, the loading
 ## screen at several points of a real load, the opened world and the pause
 ## menu. Uses the test catalogue, never the player's worlds, and removes its
@@ -32,6 +33,37 @@ func shot(screen: String) -> void:
 	var path := "%s/%s_%s.png" % [directory,prefix,screen]
 	var error := root.get_texture().get_image().save_png(path)
 	print("capture ",path," ",error_string(error))
+
+## The settings in the open codex: every category, the binding pages, a
+## listening slot and the same pages in German.
+func settings_shots() -> void:
+	var settings_menu: SettingsMenu = app.settings_menu
+	app.show_settings()
+	await create_timer(1.6).timeout
+	await shot("settings_general")
+	for which: String in ["graphics","audio","controls"]:
+		settings_menu.show_category(which)
+		await shot("settings_"+which)
+	settings_menu.turn_page(1)
+	await create_timer(1.2).timeout
+	await shot("settings_controls_page2")
+	settings_menu.turn_page(-1)
+	await create_timer(1.2).timeout
+	settings_menu.start_capture("controls/"+str(SettingsSchema.REBINDABLE[1]),0)
+	await shot("settings_capture")
+	settings_menu.back()
+	settings_menu.show_group(SettingsPages.GROUP_CONTROLLER)
+	await shot("settings_controller")
+	DuskrootLocale.forced = "de"
+	DuskrootLocale.apply("de")
+	for which: String in ["audio","graphics","controls"]:
+		settings_menu.show_category(which)
+		await shot("settings_%s_de" % which)
+	DuskrootLocale.forced = "en"
+	DuskrootLocale.apply("en")
+	settings_menu.show_group(SettingsPages.GROUP_KEYS)
+	settings_menu.back()
+	while settings_menu.is_open(): await process_frame
 
 func run() -> void:
 	var size := DEFAULT_SIZE
@@ -72,6 +104,7 @@ func run() -> void:
 		app.world_menu.back()
 	app.show_credits()
 	await shot("credits")
+	await settings_shots()
 	app.show_menu()
 	var first: WorldDescriptor = app.catalogue.create("Erdenruh","4821937").descriptor
 	var second: WorldDescriptor = app.catalogue.create("Nebelhain","77120458").descriptor

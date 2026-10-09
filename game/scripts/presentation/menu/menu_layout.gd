@@ -84,18 +84,6 @@ static func row(parent: Node, separation: int = 36) -> HBoxContainer:
 	parent.add_child(line)
 	return line
 
-## Label on the left, control on the right (settings rows).
-static func setting_row(parent: Node, caption: String) -> HBoxContainer:
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation",16)
-	parent.add_child(line)
-	var label := MenuStyle.note(caption,MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
-	label.custom_minimum_size.x = 190
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	line.add_child(label)
-	return line
-
 ## The calm fade between two screens (A4.95, no rift glow): `host` darkens,
 ## `then` builds the next screen at the darkest point, the dark lifts again.
 ## The veil is a child of `host`, so clearing the screen below leaves it.

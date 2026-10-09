@@ -241,6 +241,9 @@ commands = [
     # A4.95: the codex book (clips on their frame times, pages handed over by
     # a turn, rest rectangles from the uv map, input only on the still book).
     ('codex-book-tests', ['--headless', '--script', 'res://tests/test_codex_book.gd']),
+    # A4.95: the settings in the open codex (pages fit in both languages,
+    # draft and Apply, paged bindings, modal capture, display confirmation).
+    ('settings-menu-tests', ['--headless', '--script', 'res://tests/test_settings_menu.gd']),
     # Element symbols (user review 2026-10-09): all eight elements in both
     # styles and sizes, inside their atlases; the index validation.
     ('element-symbol-tests', ['--headless', '--script', 'res://tests/test_element_symbols.gd']),

@@ -251,6 +251,12 @@ class InkButton extends Button:
 		pressed.connect(func() -> void: _sound(&"sfx_ui_click"))
 		_restyle()
 
+	## A button that cannot be used now: dim, and the focus passes it by.
+	func set_usable(usable: bool) -> void:
+		disabled = not usable
+		focus_mode = Control.FOCUS_ALL if usable else Control.FOCUS_NONE
+		_restyle()
+
 	func _restyle() -> void:
 		var colour := CodexPage.INK_RED if has_focus() and not disabled else (CodexPage.INK_DIM if disabled else ink_colour)
 		for key: String in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color"]:
@@ -361,16 +367,21 @@ class InkSymbol extends Button:
 		if symbol!=null: draw_texture(symbol,Vector2(PAD,PAD))
 		if has_focus(): draw_rect(Rect2(PAD,side+PAD,side-2*PAD,FOCUS_LINE),CodexPage.INK_RED)
 
-## A list row in ink: a colour mark in front, a marked ground and a red
-## pointer when it is the choice, red text while it has the focus.
+## A list row in ink: a colour mark in front (none for a clear colour), a
+## marked ground and a red pointer when it is the choice, red text while it
+## has the focus; `tail` is a dim note at the row's right end (a count).
 class InkChoice extends Button:
 	const SWATCH := 5
 	const SWATCH_LEFT := 3
 	const TEXT_LEFT := 12
+	const PLAIN_LEFT := 3
 	const POINTER_REACH := 2
 	const POINTER_RIGHT := 5
+	const TAIL_GAP := 5
 	var mark := Color.WHITE
 	var marked := false: set = set_marked
+	var indent := 0: set = set_indent
+	var tail := "": set = set_tail
 
 	func _init(label_text: String = "", colour: Color = Color.WHITE) -> void:
 		text = label_text
@@ -393,10 +404,18 @@ class InkChoice extends Button:
 		marked = value
 		_restyle()
 
+	func set_indent(value: int) -> void:
+		indent = value
+		_restyle()
+
+	func set_tail(value: String) -> void:
+		tail = value
+		queue_redraw()
+
 	func _restyle() -> void:
 		var ground := StyleBoxFlat.new()
 		ground.bg_color = CodexPage.ROW_MARK if marked else Color(0,0,0,0)
-		ground.content_margin_left = TEXT_LEFT
+		ground.content_margin_left = indent+(TEXT_LEFT if mark.a>0.0 else PLAIN_LEFT)
 		ground.anti_aliasing = false
 		for style: String in ["normal","hover","pressed","focus","hover_pressed"]:
 			add_theme_stylebox_override(style,ground)
@@ -407,8 +426,15 @@ class InkChoice extends Button:
 
 	func _draw() -> void:
 		var middle := floori(size.y*0.5)
-		draw_rect(Rect2(SWATCH_LEFT,middle-(SWATCH>>1),SWATCH,SWATCH),CodexPage.INK_DARK)
-		draw_rect(Rect2(SWATCH_LEFT+1,middle-(SWATCH>>1)+1,SWATCH-2,SWATCH-2),mark)
+		if mark.a>0.0:
+			draw_rect(Rect2(indent+SWATCH_LEFT,middle-(SWATCH>>1),SWATCH,SWATCH),CodexPage.INK_DARK)
+			draw_rect(Rect2(indent+SWATCH_LEFT+1,middle-(SWATCH>>1)+1,SWATCH-2,SWATCH-2),mark)
+		if tail!="":
+			var font := get_theme_font("font")
+			var font_size := get_theme_font_size("font_size")
+			var width := font.get_string_size(tail,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+			var right := size.x-POINTER_RIGHT-POINTER_REACH-TAIL_GAP
+			draw_string(font,Vector2(right-width,floorf((size.y-font.get_height(font_size))*0.5+font.get_ascent(font_size))),tail,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,CodexPage.INK_DIM)
 		if not marked: return
 		# A small pointer to the left, at the row's right end.
 		var tip := floori(size.x)-POINTER_RIGHT-POINTER_REACH

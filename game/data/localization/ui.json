@@ -591,13 +591,25 @@
   "en": "World seed: %s",
   "de": "Welt-Seed: %s"
  },
+ "SET_GROUP_KEYS": {
+  "en": "Keyboard and mouse",
+  "de": "Tastatur und Maus"
+ },
+ "SET_GROUP_CONTROLLER": {
+  "en": "Controller",
+  "de": "Controller"
+ },
+ "SET_PAGE": {
+  "en": "Page %d / %d",
+  "de": "Seite %d / %d"
+ },
+ "SET_ACTION_RESET": {
+  "en": "%s: back to its default.",
+  "de": "%s: wieder Standard."
+ },
  "SET_APPLY": {
   "en": "Apply",
   "de": "Übernehmen"
- },
- "SET_AUDIO_NOTE": {
-  "en": "Master volume applies to all sounds; the other sliders to their own group.",
-  "de": "Die Gesamtlautstärke gilt für alle Klänge, die anderen Regler nur für ihre Gruppe."
  },
  "SET_BIND_REFUSED": {
   "en": "Cannot bind that: another action would have no input left.",
@@ -718,14 +730,6 @@
  "SET_RESERVED": {
   "en": "That input is reserved and cannot be bound.",
   "de": "Diese Eingabe ist reserviert und kann nicht belegt werden."
- },
- "SET_RESET": {
-  "en": "Reset",
-  "de": "Zurücksetzen"
- },
- "SET_RESET_TIP": {
-  "en": "Default for this action",
-  "de": "Standard für diese Aktion"
  },
  "SET_REVERT": {
   "en": "Revert",
