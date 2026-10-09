@@ -141,7 +141,7 @@ func _hit_player(blow: Dictionary, report: Dictionary) -> void:
 	report.player = true
 	if authority==null: return
 	var damage := float(blow.get("damage",0.0))
-	if damage>0.0 and authority.damage_player(LOCAL,damage) and player.has_method("show_hurt"): player.show_hurt(blow.at)
+	if damage>0.0 and authority.damage_player(LOCAL,damage,str(blow.get("element",""))) and player.has_method("show_hurt"): player.show_hurt(blow.at)
 	var source := str(blow.get("name",""))
 	var shoved := false
 	for effect: Dictionary in blow.get("effects",[]):

@@ -99,6 +99,7 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> void:
 	mob.global_position = hit.position
 	mob.home = hit.position
 	mob.defeated.connect(_on_defeated.bind(id,kind))
+	record.damaged.connect(DamageNumbers.on_creature.bind(mob,mob.body_height))
 	mobs[id] = mob
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
 

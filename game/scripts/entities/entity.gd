@@ -48,6 +48,9 @@ var enabled_components: Array[String] = []
 ## Transient combat state (vitals component of mobs); not part of the record.
 var health := 1.0
 var health_max := 1.0
+## The entity lost `amount` health to `element` (`steady`: damage over time,
+## as in lava), for whoever shows it (DamageNumbers).
+signal damaged(amount: float, element: String, steady: bool)
 
 ## Mob-style factory kept for existing callers (Slime): vitals + element.
 static func create(id: String, archetype: String, entity_level: int, element: String, faction: String, max_health: float) -> Entity:
@@ -88,11 +91,12 @@ func _touch() -> void:
 	if entity_revision<MAX_COUNTER: entity_revision += 1
 
 ## Returns true when this hit defeated the entity.
-func damage(amount: float) -> bool:
+func damage(amount: float, element: String = "", steady: bool = false) -> bool:
 	if not alive() or not is_finite(amount) or amount<=0.0: return false
 	health = maxf(0.0,health-amount)
 	_touch()
 	if health<=0.0: lifecycle_state = "defeated"
+	damaged.emit(amount,element,steady)
 	return not alive()
 
 # --- Progression -------------------------------------------------------

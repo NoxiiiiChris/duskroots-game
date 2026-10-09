@@ -232,6 +232,7 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	# Hostile mobs keep out of plots and 4 m around lights (A4.5).
 	brain.avoid = func(point: Vector3) -> bool: return on_plot(point) or world.builds.near_light(point)
 	brain.defeated.connect(_on_defeated.bind(spawn.spawn_id))
+	entity.damaged.connect(DamageNumbers.on_creature.bind(slime,SlimeMotion.BODY_HEIGHT*slime.body_scale))
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
 	brains[spawn.spawn_id] = brain
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]

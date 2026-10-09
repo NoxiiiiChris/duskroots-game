@@ -34,8 +34,7 @@ const LEADING := 0.7
 
 var _seed: WorldSeed
 var _catalog: WorldPropCatalog
-## Lattice values already drawn: "octave:i,j" -> value in [0, 1).
-var _lattice := {}
+var _field: WorldValueNoise
 
 ## Groves stand in the worlds of this build when its world format has them.
 static func enabled() -> bool:
@@ -46,6 +45,7 @@ static func create(seed: WorldSeed, catalog: WorldPropCatalog) -> WorldGroves:
 	var groves := WorldGroves.new()
 	groves._seed = seed
 	groves._catalog = catalog
+	groves._field = WorldValueNoise.create(seed,DOMAIN)
 	return groves
 
 ## A biome's grove style ({cell_m, threshold}); {} where none grows.
@@ -58,7 +58,7 @@ func strength(x: float, z: float, cell: float) -> float:
 	var octaves: Array = _catalog.grove_field.octaves
 	for index in range(octaves.size()):
 		var octave: Vector2 = octaves[index]
-		total += octave.y*_noise(x/cell*octave.x,z/cell*octave.x,index)
+		total += octave.y*_field.at(x/cell*octave.x,z/cell*octave.x,index)
 	return total
 
 ## The field at (x, z) above the threshold of the biome's stands (negative
@@ -98,32 +98,13 @@ func _peak(x: float, z: float, cell: float) -> String:
 	var v := z/cell*octave.x
 	var i := floori(u)
 	var j := floori(v)
-	var fu := _smooth(u-i)
-	var fv := _smooth(v-j)
+	var fu := WorldValueNoise.smooth(u-i)
+	var fv := WorldValueNoise.smooth(v-j)
 	var best := Vector2i(i,j)
 	var most := -1.0
 	for corner: Vector2i in [Vector2i(0,0),Vector2i(1,0),Vector2i(0,1),Vector2i(1,1)]:
-		var share := (fu if corner.x==1 else 1.0-fu)*(fv if corner.y==1 else 1.0-fv)*_value(0,i+corner.x,j+corner.y)
+		var share := (fu if corner.x==1 else 1.0-fu)*(fv if corner.y==1 else 1.0-fv)*_field.value(0,i+corner.x,j+corner.y)
 		if share>most:
 			most = share
 			best = Vector2i(i+corner.x,j+corner.y)
 	return str(best.x)+","+str(best.y)
-
-## Value noise of one octave: lattice values blended with smoothstep.
-func _noise(u: float, v: float, octave: int) -> float:
-	var i := floori(u)
-	var j := floori(v)
-	var fu := _smooth(u-i)
-	var fv := _smooth(v-j)
-	var top := lerpf(_value(octave,i,j),_value(octave,i+1,j),fu)
-	var low := lerpf(_value(octave,i,j+1),_value(octave,i+1,j+1),fu)
-	return lerpf(top,low,fv)
-
-static func _smooth(t: float) -> float:
-	return t*t*(3.0-2.0*t)
-
-func _value(octave: int, i: int, j: int) -> float:
-	var key := str(octave)+":"+str(i)+","+str(j)
-	if not _lattice.has(key):
-		_lattice[key] = WorldPropScatter.roll_at(_seed.domain_hash(DOMAIN,key),0)/float(WorldPropScatter.ROLL_SCALE)
-	return _lattice[key]

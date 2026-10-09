@@ -10,7 +10,8 @@ extends Node
 ## actors with known feet (ActorFeet), every creature's strides
 ## (CreatureVoice) and its landings and first step into water (follow) come
 ## through here, and so does what a blow does to the ground (watch:
-## WorldImpacts). Presentation only: it follows events, it drives nothing.
+## WorldImpacts); what a passing body does to the props is its child
+## PropTouches. Presentation only: it follows events, it drives nothing.
 
 const GROUP := "footfalls"
 ## Weight 1 is the Rifthollow. From HEAVY up a foot throws earth and shakes
@@ -80,6 +81,7 @@ func configure(owner_app: Node, pool: PixelParticles) -> void:
 	particles = pool
 	name = "Footfalls"
 	add_to_group(GROUP)
+	add_child(PropTouches.create(owner_app))
 
 ## The footfalls of the scene tree `node` lives in, or null (tests, tools).
 static func of(node: Node) -> Footfalls:
@@ -183,7 +185,7 @@ func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 
 ## Props within `radius` m of `at` rock and the trees among them shed leaves.
 func _shake_props(at: Vector3, radius: float) -> void:
-	WorldPropScatter.shake(at,radius,_shake_clock())
+	WorldPropScatter.shake(at,radius,WorldPropScatter.shake_clock())
 	_shaking = true
 	var crowns: Array = get_tree().get_nodes_in_group(TreeLeafEmitter.GROUP).filter(func(node: Node) -> bool:
 		var crown := node as Node3D
@@ -191,11 +193,8 @@ func _shake_props(at: Vector3, radius: float) -> void:
 	crowns.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(at)<b.global_position.distance_squared_to(at))
 	for crown: TreeLeafEmitter in crowns.slice(0,MAX_LEAF_BURSTS): crown.burst()
 
-func _shake_clock() -> float:
-	return Time.get_ticks_msec()/1000.0
-
 func _process(_delta: float) -> void:
-	if _shaking: _shaking = WorldPropScatter.shake_tick(_shake_clock())
+	if _shaking: _shaking = WorldPropScatter.shake_tick(WorldPropScatter.shake_clock())
 
 ## The world closes: no shake outlives it in the props' shared materials.
 func _exit_tree() -> void:

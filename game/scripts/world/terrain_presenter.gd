@@ -15,13 +15,13 @@ const CELL_METRES := 2.0
 ## One seamless 256 px top tile covers 8 m (32 px per metre).
 const TOP_TILE_METRES := 8.0
 const STEP_METRES := 0.25
-## Edges at least this high are cliffs: CLIFFS layer plus an invisible rail
-## higher than a jump, crossed at the passes and rock stairs of
-## TerracedWorldGenerator. Lower edges (0.5 m walk-up, 1.0 m jump-up) collide
-## on the ground layer and stay climbable.
-const CLIFF_METRES := 1.4
-const RAIL_METRES := 1.2
-const DEEP_BLOCK_METRES := 2.0
+## Deep water stays closed until the movement package opens it: its lids
+## stand to the top of the world, so no fall or jump from a cliff ends in it.
+const DEEP_BLOCK_TOP := TerrainEdits.MAX_HEIGHT*STEP_METRES
+## The chunk's bodies and shapes that attach_sides builds beside the rails
+## (swap replaces them), and a rail body's name before its side's index.
+const SIDE_NODES: Array[String] = ["StepCollision","Cliffs"]
+const RAIL_NODE := "Rails"
 const POOL_SURFACE_METRES := 0.015
 ## Meeting points of lava and water one chunk's lava cools round. Keep in
 ## step with the size of terrain_lava.gdshader's meets array.
@@ -390,14 +390,17 @@ static func attach_floor(body: StaticBody3D, part: int) -> void:
 	collision.shape = shape
 	body.add_child(collision)
 
-## Stage 3: climbable step faces and railed cliff walls (own body/layer).
+## Stage 3: climbable step faces, cliff walls and their rails (own
+## bodies/layers).
 static func attach_sides(body: StaticBody3D) -> void:
 	var data: Dictionary = body.get_meta("mesh_data")
 	var cells: Dictionary = body.get_meta("cells")
 	var key: String = body.get_meta("chunk_key")
 	var origin := _origin(key)
 	var step_faces: PackedVector3Array = data.steps
+	var rails: Array = data.rails
 	var wall_faces: PackedVector3Array = data.walls.duplicate()
+	wall_faces.append_array(rails[CliffRails.CLOSED])
 	wall_faces.append_array(_deep_lids(cells,origin.x,origin.y))
 	if not step_faces.is_empty():
 		# Climbable step faces: the player steps/jumps up, mobs ray-snap over them.
@@ -422,6 +425,24 @@ static func attach_sides(body: StaticBody3D) -> void:
 		wall_collision.shape = wall_shape
 		walls.add_child(wall_collision)
 		body.add_child(walls)
+	# One body per side the cliffs drop toward: a rail's body tells which
+	# side of it lies below (CliffRails).
+	for side in range(CliffRails.SIDES.size()):
+		var rail_faces: PackedVector3Array = rails[side]
+		if rail_faces.is_empty(): continue
+		var rail := StaticBody3D.new()
+		rail.name = RAIL_NODE+str(side)
+		rail.collision_layer = PhysicsLayers.CLIFF_RAILS
+		rail.collision_mask = 0
+		rail.set_meta(CliffRails.SIDE_META,CliffRails.SIDES[side])
+		var rail_shape := ConcavePolygonShape3D.new()
+		rail_shape.set_faces(rail_faces)
+		rail_shape.backface_collision = true
+		var rail_collision := CollisionShape3D.new()
+		rail_collision.name = "RailCollision"
+		rail_collision.shape = rail_shape
+		rail.add_child(rail_collision)
+		body.add_child(rail)
 
 ## Atomic rebuild swap (edits): new mesh and all collision faces replace the
 ## old ones in the same frame, so there is never a hole or a flicker. `flows`
@@ -443,7 +464,9 @@ static func swap(body: StaticBody3D, data: Dictionary, edits: Dictionary = {}, c
 	for part in range(FLOOR_PARTS):
 		if changed_cells.is_empty() or parts.has(part):
 			(body.get_node(floor_part_name(part)).shape as ConcavePolygonShape3D).set_faces(floor_part(data,part))
-	for name: String in ["StepCollision","Cliffs"]:
+	var replaced := SIDE_NODES.duplicate()
+	for side in range(CliffRails.SIDES.size()): replaced.append(RAIL_NODE+str(side))
+	for name: String in replaced:
 		var old := body.get_node_or_null(name)
 		if old!=null:
 			body.remove_child(old)
@@ -475,7 +498,7 @@ static func update_pools(body: StaticBody3D, edits: Dictionary) -> void:
 		node.visible = not touched
 
 ## Deep water stays unwadeable: invisible lids along its cell edges, from
-## its bed to DEEP_BLOCK_METRES above the water.
+## its bed to DEEP_BLOCK_TOP.
 static func _deep_lids(cells: Dictionary, cx: int, cy: int) -> PackedVector3Array:
 	var faces := PackedVector3Array()
 	for y in range(cy,cy+8):
@@ -484,13 +507,12 @@ static func _deep_lids(cells: Dictionary, cx: int, cy: int) -> PackedVector3Arra
 			var cell: Dictionary = cells.get(at,{})
 			if cell.get("kind","")!="water_deep": continue
 			var bed := float(cell.level)*STEP_METRES
-			var top := float(cell.get("water",cell.level))*STEP_METRES+DEEP_BLOCK_METRES
 			for side: String in STEP:
 				var other: Dictionary = cells.get(at+STEP[side],{})
 				if other.is_empty() or other.kind=="water_deep": continue
 				var edge := _edge(at,side)
 				var low := [Vector3(edge[0].x,bed,edge[0].y),Vector3(edge[1].x,bed,edge[1].y)]
-				var lid := [Vector3(edge[0].x,top,edge[0].y),Vector3(edge[1].x,top,edge[1].y)]
+				var lid := [Vector3(edge[0].x,DEEP_BLOCK_TOP,edge[0].y),Vector3(edge[1].x,DEEP_BLOCK_TOP,edge[1].y)]
 				faces.append_array(PackedVector3Array([low[0],lid[0],lid[1],low[0],lid[1],low[1]]))
 	return faces
 

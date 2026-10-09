@@ -7,7 +7,8 @@ material, or a flat colour); a `Piece` collects the geometry of one prop in
 metres (x across, y along, z up) and becomes one object with box-projected
 UVs. Stone and plant parts are small bmeshes (`hexa`, `blob`, `blade`,
 `lathe`, `limb`, `crystal`) shaped by a seeded `random.Random`, so
-every build gives the same model. `export` writes the split GLB and its
+every build gives the same model; `stick` and `whorl` put a stalk and a
+ring of blades straight on a piece, `tilt` leans a part, `along` walks a path. `export` writes the split GLB and its
 index (size, height, triangles).
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 # Edges sharper than this (radians) are a block's own edges (bevelled).
 SHARP_ANGLE = 0.6
@@ -236,15 +237,17 @@ def blob(centre, radius: float, rnd: random.Random, rough: float = 0.12, squash=
 
 
 def blade(base, yaw: float, length: float, width: float, rise: float, droop: float, segments: int = 4,
-          taper: float = 0.15, teeth: float = 0.0, fold: float = 0.0):
+          taper: float = 0.15, teeth: float = 0.0, fold: float = 0.0, face: float | None = None):
     """A leaf or frond: a strip from `base` outward along `yaw`, starting at
     the slope `rise` (z per metre out) and bending down by `droop` over its
     length, widest in the middle, `taper` of the width at base and tip;
     `teeth` narrows every other row by that share (a fern's serrated edge),
-    `fold` sinks the midrib by that share of the half width (two faces)."""
+    `fold` sinks the midrib by that share of the half width (two faces).
+    `face` is the yaw its width lies along (default: across `yaw`): upright
+    ribbons that all lean one way still show their width from every side."""
     bm = bmesh.new()
     out = Vector((math.cos(yaw), math.sin(yaw), 0.0))
-    side = Vector((-math.sin(yaw), math.cos(yaw), 0.0))
+    side = Vector((-math.sin(yaw), math.cos(yaw), 0.0)) if face is None else Vector((math.cos(face), math.sin(face), 0.0))
     rows = []
     at = Vector(base)
     step = length / segments
@@ -347,6 +350,38 @@ def limb(points: list, radii: list[float], rnd: random.Random, sides: int = 8, r
         bm.faces.new(tuple(rings[-1]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     return bm
+
+
+def along(points: list, share: float) -> tuple:
+    """The point at `share` (0 to 1) of a path through `points`."""
+    at = share * (len(points) - 1)
+    i = min(int(at), len(points) - 2)
+    return tuple(a + (b - a) * (at - i) for a, b in zip(points[i], points[i + 1]))
+
+
+def tilt(part: bmesh.types.BMesh, pivot: tuple, yaw: float, angle: float) -> bmesh.types.BMesh:
+    """Leans a part by `angle` (radians) towards `yaw` round `pivot`."""
+    axis = Vector((-math.sin(yaw), math.cos(yaw), 0.0))
+    bmesh.ops.rotate(part, verts=part.verts[:], cent=Vector(pivot), matrix=Matrix.Rotation(angle, 3, axis))
+    return part
+
+
+def stick(piece: Piece, mat: str, start, end, radius: float, end_radius: float | None = None, sides: int = 4) -> None:
+    """A straight twig or stalk on `piece`: `limb` through two points,
+    smooth; its ring's spin comes from the piece's name, so the piece's own
+    random sequence stays as it is."""
+    ends = [radius, radius if end_radius is None else end_radius]
+    piece.add(limb([start, end], ends, rng(piece.name, "limb"), sides, 0.0), mat)
+
+
+def whorl(piece: Piece, rnd: random.Random, at, count: int, length: float, width: float, rise: float, droop: float,
+          mat: str, turn: float = 0.0, fold: float = 0.0) -> None:
+    """A ring of blades round `at` on `piece` (a rosette's leaves, a
+    blossom's petals), the first one at `turn`."""
+    for i in range(count):
+        yaw = turn + math.tau * i / count + rnd.uniform(-0.2, 0.2)
+        piece.add(blade(at, yaw, length * rnd.uniform(0.85, 1.1), width, rise + rnd.uniform(-0.2, 0.2), droop, 4,
+                        fold=fold), mat)
 
 
 def crystal(base, radius: float, height: float, rnd: random.Random, lean=(0.0, 0.0), sides: int = 6,

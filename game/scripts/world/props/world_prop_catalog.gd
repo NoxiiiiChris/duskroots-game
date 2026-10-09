@@ -5,6 +5,13 @@ extends RefCounted
 ## simply yields an empty catalog so the world stays playable.
 ## Two scatter layers: "main" (trees, rocks, props; sparse grid) and "cover"
 ## (grass, flowers, pebbles; dense grid). Weight 0 = loaded, never scattered.
+## A third, "water" (2026-10-08, WorldWaterPlants): water plants, each with
+## its `habitat` ("bank", "afloat", "bed") and the depth of water it grows in
+## (`water_depth_m` [low, high]); optional `special_water` (true: only in
+## special waters) and `lying` (true: drawn lying on the water's surface); a
+## biome's `water_density` is their chance.
+## rigid (optional, 2026-10-08): the prop never answers a passing body (a
+## stump; WorldPropScatter.touch_of).
 ## Schema 2 adds biomes: per-biome densities and per-prop biome weights, plus
 ## a wind strength per prop. Schema-1 manifests load into biome ANY.
 ## Schema 3 adds the sprite ground footprint (collision_footprint_m [width,
@@ -41,13 +48,20 @@ const CATEGORIES := ["tree","rock","bush","plant","prop","ruin"]
 const MAX_COLLIDERS := 4
 const MAX_GLOW := 2.0
 const RUNTIME_ROOT := "res://assets/runtime/world/"
-const LAYERS := ["main","cover"]
+const LAYERS := ["main","cover","water"]
+const WATER_LAYER := "water"
+## A water plant's habitats (WorldWaterPlants places by them).
+const BANK := "bank"
+const AFLOAT := "afloat"
+const BED := "bed"
+const HABITATS := [BANK,AFLOAT,BED]
+const MAX_WATER_DEPTH := 99.0
 
 var props: Array[Dictionary] = []
 var density := 0.0
 var cover_density := 0.0
 var errors: PackedStringArray = []
-var biomes: Dictionary = {}      # biome -> {density, cover_density, ruin_cap, particles, night_particles, groves}
+var biomes: Dictionary = {}      # biome -> {density, cover_density, water_density, ruin_cap, particles, night_particles, groves}
 ## The grove field: octaves [[scale, weight], ...] and the edge band (WorldGroves); empty without groves.
 var grove_field: Dictionary = {}
 var particles: Dictionary = {}   # group -> Array[Texture2D]
@@ -56,6 +70,7 @@ var _by_id := {}                 # id -> prop
 var _model := {}                 # prop id -> model id (the id without its "_r<k>" turn)
 var _turns := {}                 # model id -> [prop]
 var _kinds := {}                 # "layer/biome/category" -> {total, pool: [[prop, weight], ...]} (pick_kind, built on demand)
+var _water_plants: Array[Dictionary] = []   # the props of the layer "water"
 static var _turn_suffix := RegEx.create_from_string("_r\\d+$")
 
 static func load_default() -> WorldPropCatalog:
@@ -75,6 +90,7 @@ func parse(data: Variant, texture_root: String) -> void:
 	_model = {}
 	_turns = {}
 	_kinds = {}
+	_water_plants = []
 	var schema := int(data.get("schema",0)) if data is Dictionary and typeof(data.get("schema")) in [TYPE_INT,TYPE_FLOAT] else 0
 	if schema not in [1,2,SCHEMA]:
 		errors.append("World prop manifest must be a schema-1 to schema-%d object" % SCHEMA)
@@ -88,6 +104,7 @@ func parse(data: Variant, texture_root: String) -> void:
 			var entry: Variant = data.biomes[biome]
 			if not DuskrootsAssetContract.safe_id(str(biome)) or not entry is Dictionary: continue
 			biomes[str(biome)] = {"density":_unit(entry.get("density",0.0)),"cover_density":_unit(entry.get("cover_density",0.0)),
+				"water_density":_unit(entry.get("water_density",0.0)),
 				"ruin_cap":entry.ruin_cap if entry.get("ruin_cap") is String else "",
 				"particles":_strings(entry.get("particles",[])),"night_particles":_strings(entry.get("night_particles",[])),
 				"groves":_groves(entry.get("groves"))}
@@ -112,6 +129,7 @@ func parse(data: Variant, texture_root: String) -> void:
 		_model[prop.id] = model
 		if not _turns.has(model): _turns[model] = []
 		_turns[model].append(prop)
+		if prop.layer==WATER_LAYER: _water_plants.append(prop)
 		for biome: String in prop.biomes:
 			var key: String = prop.layer+"/"+biome
 			_total_weight[key] = int(_total_weight.get(key,0))+int(prop.biomes[biome])
@@ -236,6 +254,13 @@ static func validated(entry: Variant, texture_root: String, problems: Array[Stri
 	if not matter.is_empty() and not MaterialRegistry.buildable(matter):
 		problems.append("Invalid prop matter: "+id)
 		return {}
+	var habitat := str(entry.get("habitat",""))
+	var water_depth := Vector2.ZERO
+	if layer==WATER_LAYER:
+		water_depth = _pair(entry.get("water_depth_m"),0.0,MAX_WATER_DEPTH)
+		if habitat not in HABITATS or not water_depth.is_finite() or water_depth.x>water_depth.y:
+			problems.append("Invalid water plant: "+id)
+			return {}
 	var flat: bool = entry.get("flat",false)==true
 	# Paving lies round its anchor: its cover-free disc and the ground it
 	# protects are one place.
@@ -246,7 +271,9 @@ static func validated(entry: Variant, texture_root: String, problems: Array[Stri
 		"mirror":entry.get("mirror",true)!=false,"flat":flat,"colliders":colliders,
 		"pixel_size":height/size.y,"collision_radius":radius,"footprint":footprint,"footprint_offset":offset,
 		"normal_texture":normal,"depth_strength":depth,"depth_metres":depth_metres,"depth_origin":depth_origin,"crystal_mask":crystal,"crystal_elements":crystal_elements,"glow_mask":glow,"glow_strength":glow_strength,
-		"matter":matter,"weight":weight,"layer":layer,"wind":wind,"biomes":weights}
+		"matter":matter,"weight":weight,"layer":layer,"wind":wind,"biomes":weights,
+		"habitat":habitat,"water_depth":water_depth,"special_water":entry.get("special_water",false)==true,
+		"lying":entry.get("lying",false)==true,"rigid":entry.get("rigid",false)==true}
 
 ## [{size, offset (Vector2, metres along the screen axes), yaw (radians)}];
 ## empty when any box is invalid.
@@ -308,6 +335,7 @@ static func _unit(value: Variant) -> float:
 ## Scatter chance for a layer in a biome (manifest-wide values for schema 1).
 func layer_density(layer: String, biome: String = ANY) -> float:
 	var entry: Dictionary = biomes.get(biome,{})
+	if layer==WATER_LAYER: return float(entry.get("water_density",0.0))
 	if entry.is_empty(): return cover_density if layer=="cover" else density
 	return float(entry.cover_density) if layer=="cover" else float(entry.density)
 
@@ -355,6 +383,28 @@ func pick_kind(roll: int, category: String, layer: String = "main", biome: Strin
 	for entry: Array in _kinds[key].pool:
 		target -= int(entry[1])
 		if target<0: return entry[0]
+	return {}
+
+func has_water_plants() -> bool:
+	return not _water_plants.is_empty()
+
+## Deterministic weighted pick among the water plants of a habitat that grow
+## in `biome` in water `depth` metres deep; the special waters' plants only
+## in special water, where they join the others. {} when none fits.
+func pick_water(roll: int, biome: String, habitat: String, depth: float, special: bool) -> Dictionary:
+	var pool: Array[Dictionary] = []
+	var total := 0
+	for prop: Dictionary in _water_plants:
+		if prop.habitat!=habitat or not prop.biomes.has(biome) or (prop.special_water and not special): continue
+		var fits: Vector2 = prop.water_depth
+		if depth<fits.x or depth>fits.y: continue
+		pool.append(prop)
+		total += int(prop.biomes[biome])
+	if total<=0: return {}
+	var target := roll % total
+	for prop: Dictionary in pool:
+		target -= int(prop.biomes[biome])
+		if target<0: return prop
 	return {}
 
 ## Deterministic weighted pick from a hash value in [0, 2^28).

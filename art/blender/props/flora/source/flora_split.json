@@ -171,6 +171,36 @@
       "triangles": 312
     },
     {
+      "id": "flora_yarrow",
+      "size": [
+        0.524,
+        0.445,
+        0.746
+      ],
+      "height": 0.742,
+      "triangles": 560
+    },
+    {
+      "id": "flora_wild_grain",
+      "size": [
+        0.943,
+        0.797,
+        1.235
+      ],
+      "height": 1.229,
+      "triangles": 406
+    },
+    {
+      "id": "flora_bell_shrub",
+      "size": [
+        1.299,
+        0.809,
+        1.428
+      ],
+      "height": 1.428,
+      "triangles": 530
+    },
+    {
       "id": "flora_houseleek",
       "size": [
         0.796,
@@ -269,6 +299,16 @@
       ],
       "height": 0.288,
       "triangles": 356
+    },
+    {
+      "id": "flora_ember_shrub",
+      "size": [
+        0.792,
+        0.533,
+        0.798
+      ],
+      "height": 0.761,
+      "triangles": 1040
     },
     {
       "id": "flora_cactus_barrel",

@@ -13,22 +13,22 @@ test, then the alpha release (Steam Playtest app, date open).
 - Phases A1 to A4.5 and A4.7 (terrain v6, closed 2026-09-30).
 - Rifthollow: 31 clips plus the movement batch (wade, trudge, stagger,
   knockback, death, respawn, swim); planned locomotion, runtime v4.
-- World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`,
-  `BlowHold`.
+- World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`, `BlowHold`.
 - Locomotion rework: foundation, Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch,
   Glutkäfer, Eisschnepfe (hops, flight by the wing beat, Eissplitter-Salve).
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
 - World props batch 1, plants for the bare biomes, volcanic set, basalt rock
-  set, rock recolour; code graph; mode wheel concept (`tools/ui_concepts/`).
+  set, rock recolour, water plants; props answer bodies, wind and weather.
+- Code graph; mode wheel concept (`tools/ui_concepts/`).
 - Setup (2026-10-06): lean `CLAUDE.md`, role agents in `.claude/agents/`, the
   `workflow-core` mod (`~/mods/`) for model routing and the usage line.
 
 ## In progress
 
-- A4.8: forms, streams, river flow, wake, the depth view and the full
-  see-through silhouette are in `main` (2026-10-08); next cliff drops,
-  caves, the mode wheel.
+- A4.8: forms, streams, river flow, wake, the depth view, the full
+  see-through silhouette, cliff drops, fall damage and the damage numbers
+  are in `main` (2026-10-08); next caves, the mode wheel.
 - Locomotion rework: open is the Slime, in its own session; Fadenfuchs,
   Kiesel-Molch, Glutkäfer and Eisschnepfe await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
@@ -43,13 +43,13 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
-- Sounds in the backlog: plant rustle, ember crackle, Ancients' blows, fox, newt.
+- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt.
 - Ancients: Gaiathyr's fight (test values), the 127 MB export in git, the
   `ancient_actor.gd` split (590 lines) together with Nerevyth.
 - World contact, known limits: ponds slow a body but do not count as water; a
   45 degree facing snap at a walk's start.
-- Carried over from A4.7, not decided: material warm-up at world start.
-- Promo clip 03 waits for the capture release; mode wheel: keys and gamepad.
+- Not decided: material warm-up at world start (A4.7); promo clip 03 waits
+  for the capture release; mode wheel: keys and gamepad.
 
 ## Validation
 

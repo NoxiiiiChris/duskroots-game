@@ -1,0 +1,1329 @@
+{
+  "tool": "tools/blender_pixel/props/aquatic_props.py",
+  "look": "C+ (user 2026-09-27)",
+  "px_per_metre": 24,
+  "source": "art/blender/props/aquatic/source/aquatic_split.glb",
+  "source_sha256": "a85dda9c96a2d37c29a34b2c3a5d24ca28757a761bfe577256f4c96eb39ecf23",
+  "assets": {
+    "aqua_cattail_r0": {
+      "object": "aquatic_cattail",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        40
+      ],
+      "sha256": "f23c513ca20b8dae405a71ebfe75cac3fb36ce6bdf1c40d75af461150f5f7db2",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r1": {
+      "object": "aquatic_cattail",
+      "yaw_deg": 45.0,
+      "size": [
+        17,
+        41
+      ],
+      "sha256": "bb39494a20b3359657b358a7f19e6a961bc74159d34c1ddddc4d4a5d03ec8f39",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r2": {
+      "object": "aquatic_cattail",
+      "yaw_deg": 90.0,
+      "size": [
+        17,
+        42
+      ],
+      "sha256": "3eb1bb9bfa6c8a24dc43caf3c13560a2cc0bb9877709974015ac5c69a72f4212",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r3": {
+      "object": "aquatic_cattail",
+      "yaw_deg": 135.0,
+      "size": [
+        18,
+        43
+      ],
+      "sha256": "096943af6166d8ab986f81acabd119401b41493b3c978e7f43758f0b7b945048",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r0_magic": {
+      "object": "aquatic_cattail",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        40
+      ],
+      "sha256": "6b46387311b1d6a2ae463949a31dc20a8e8ef5a60ef72874eb0895df86e4143b",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r1_magic": {
+      "object": "aquatic_cattail",
+      "yaw_deg": 45.0,
+      "size": [
+        17,
+        41
+      ],
+      "sha256": "899d7cfd039005688599bed70b16f6a3c2be6bf488cd5ed5f36bfab905fc08d7",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r2_magic": {
+      "object": "aquatic_cattail",
+      "yaw_deg": 90.0,
+      "size": [
+        17,
+        42
+      ],
+      "sha256": "aee0861454a8821db21ded99cdf633783edae2991ad452d2af27eaa79fe17a5b",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r3_magic": {
+      "object": "aquatic_cattail",
+      "yaw_deg": 135.0,
+      "size": [
+        18,
+        43
+      ],
+      "sha256": "c8d62fe24c07e7cd9ae94d24b6a469f51e8d402897a1af55f03b8708404b50c9",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r0_snow": {
+      "object": "aquatic_cattail_frost",
+      "yaw_deg": 0.0,
+      "size": [
+        19,
+        40
+      ],
+      "sha256": "51d552f2106d2bc9fa44643e153a3e76c41be05582e7c51bd79a2c2648915b87",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r1_snow": {
+      "object": "aquatic_cattail_frost",
+      "yaw_deg": 45.0,
+      "size": [
+        19,
+        41
+      ],
+      "sha256": "1c037e5e1604c642129d2ca2a4127b13f84dfcace05fdca3094c8486784c89da",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r2_snow": {
+      "object": "aquatic_cattail_frost",
+      "yaw_deg": 90.0,
+      "size": [
+        18,
+        41
+      ],
+      "sha256": "31d150ddc661583507bf8d8004a98f669e23d8cbdbd0973ee68b87ad3ada119e",
+      "height_m": 1.86
+    },
+    "aqua_cattail_r3_snow": {
+      "object": "aquatic_cattail_frost",
+      "yaw_deg": 135.0,
+      "size": [
+        18,
+        42
+      ],
+      "sha256": "96a5419533e987c67ab66e22ff9786efc6a4b4e2610fe4c9512b11cd2478b606",
+      "height_m": 1.86
+    },
+    "aqua_reed_r0": {
+      "object": "aquatic_reed",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        46
+      ],
+      "sha256": "8b7476c4bc3a53f2977791c29dfbfd020c47bc0794e333a45f8e3ff371a2ce6f",
+      "height_m": 2.174
+    },
+    "aqua_reed_r1": {
+      "object": "aquatic_reed",
+      "yaw_deg": 45.0,
+      "size": [
+        24,
+        51
+      ],
+      "sha256": "ae6c76777ce21e61d051314554cd327e1a485edccc1cb2453286798ad4c22769",
+      "height_m": 2.174
+    },
+    "aqua_reed_r2": {
+      "object": "aquatic_reed",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        54
+      ],
+      "sha256": "e9f2838b555835e9067f477c9ddd881e12a4c4d86859f3ed971e980b63796286",
+      "height_m": 2.174
+    },
+    "aqua_reed_r3": {
+      "object": "aquatic_reed",
+      "yaw_deg": 135.0,
+      "size": [
+        24,
+        52
+      ],
+      "sha256": "4f589887766a339115992b0f1c4df6f5a08088478c421b4e969ccae1a93ee688",
+      "height_m": 2.174
+    },
+    "aqua_reed_r0_magic": {
+      "object": "aquatic_reed",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        46
+      ],
+      "sha256": "bb71be149b2e5bf0ad535ad47615989b1a90e13d27be91974b9a06b5fde89edb",
+      "height_m": 2.174
+    },
+    "aqua_reed_r1_magic": {
+      "object": "aquatic_reed",
+      "yaw_deg": 45.0,
+      "size": [
+        24,
+        51
+      ],
+      "sha256": "0200b4d9c8e8debfbd3ec51b217295d79183f5103eb6c3521159a3a4d52f98c4",
+      "height_m": 2.174
+    },
+    "aqua_reed_r2_magic": {
+      "object": "aquatic_reed",
+      "yaw_deg": 90.0,
+      "size": [
+        20,
+        54
+      ],
+      "sha256": "4711e408edb81c66dbb5f3fc0ceaaa5afbd9b962fa55d094b3a959fcb18ae5a5",
+      "height_m": 2.174
+    },
+    "aqua_reed_r3_magic": {
+      "object": "aquatic_reed",
+      "yaw_deg": 135.0,
+      "size": [
+        24,
+        52
+      ],
+      "sha256": "7659ca7193193ab6f553c61e6adc94e47843f6b3dcdbdfc3235bb4c5f8601a84",
+      "height_m": 2.174
+    },
+    "aqua_reed_r0_snow": {
+      "object": "aquatic_reed_frost",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        46
+      ],
+      "sha256": "610b8720b36750b32ad24c4f4b1c619dbbdffea4a31838f2f5c2e4d066fb8f38",
+      "height_m": 2.144
+    },
+    "aqua_reed_r1_snow": {
+      "object": "aquatic_reed_frost",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        51
+      ],
+      "sha256": "d411f60e204936f247eb05a5c16528a94e9a89eff0ebcc9e52ae56977bc94f85",
+      "height_m": 2.144
+    },
+    "aqua_reed_r2_snow": {
+      "object": "aquatic_reed_frost",
+      "yaw_deg": 90.0,
+      "size": [
+        22,
+        55
+      ],
+      "sha256": "055f345c0d355f8b7a648bb44ecdaa56b36b619221c98f6e342581169a292a73",
+      "height_m": 2.144
+    },
+    "aqua_reed_r3_snow": {
+      "object": "aquatic_reed_frost",
+      "yaw_deg": 135.0,
+      "size": [
+        24,
+        52
+      ],
+      "sha256": "e74a84b8450e13a57c00e118a9c5a25be05fa2c3e11f87473adc76a2e9fa1f16",
+      "height_m": 2.144
+    },
+    "aqua_rush_r0": {
+      "object": "aquatic_rush",
+      "yaw_deg": 0.0,
+      "size": [
+        15,
+        20
+      ],
+      "sha256": "97d4aa29161f94b91a9ca2aa74391afd4fbc4cc874fb02ea911d27541cb61866",
+      "height_m": 0.732
+    },
+    "aqua_rush_r1": {
+      "object": "aquatic_rush",
+      "yaw_deg": 45.0,
+      "size": [
+        14,
+        20
+      ],
+      "sha256": "087126c469e2e66d16fb45d95ce71e58192c4cbe335eee0116434845d40f5ee4",
+      "height_m": 0.732
+    },
+    "aqua_rush_r2": {
+      "object": "aquatic_rush",
+      "yaw_deg": 90.0,
+      "size": [
+        12,
+        21
+      ],
+      "sha256": "67526e6d26f07009b8a402bf5fa86581df6d1a78368fa55710399ecee195e9f1",
+      "height_m": 0.732
+    },
+    "aqua_rush_r3": {
+      "object": "aquatic_rush",
+      "yaw_deg": 135.0,
+      "size": [
+        14,
+        20
+      ],
+      "sha256": "ac32bf015d4c3b875b9da63527722b255c210559eca043fec131c0174bdd7d40",
+      "height_m": 0.732
+    },
+    "aqua_rush_r0_magic": {
+      "object": "aquatic_rush",
+      "yaw_deg": 0.0,
+      "size": [
+        15,
+        20
+      ],
+      "sha256": "576d27894a338950a6b0e1851c92a285f2f8c2a5c0387d0ae931afa46c14b4be",
+      "height_m": 0.732
+    },
+    "aqua_rush_r1_magic": {
+      "object": "aquatic_rush",
+      "yaw_deg": 45.0,
+      "size": [
+        14,
+        20
+      ],
+      "sha256": "5a30e669221b373078c1465b4285c4a359ce0975928cc9b10a2f6c6322677047",
+      "height_m": 0.732
+    },
+    "aqua_rush_r2_magic": {
+      "object": "aquatic_rush",
+      "yaw_deg": 90.0,
+      "size": [
+        12,
+        21
+      ],
+      "sha256": "fb9130dcda95b48b21b81255d22e72d83371bac9d1c777649b0922e1b257cdcc",
+      "height_m": 0.732
+    },
+    "aqua_rush_r3_magic": {
+      "object": "aquatic_rush",
+      "yaw_deg": 135.0,
+      "size": [
+        14,
+        20
+      ],
+      "sha256": "6e091ac8674d70b5c41c248791513ffaf7f77ab3ca237e549d0a42cd8a9cf039",
+      "height_m": 0.732
+    },
+    "aqua_rush_r0_snow": {
+      "object": "aquatic_rush_frost",
+      "yaw_deg": 0.0,
+      "size": [
+        14,
+        18
+      ],
+      "sha256": "7543b1b91d5e22717c3cadba33bb58521f3054db5e732d0c7a66f570c222a1e7",
+      "height_m": 0.73
+    },
+    "aqua_rush_r1_snow": {
+      "object": "aquatic_rush_frost",
+      "yaw_deg": 45.0,
+      "size": [
+        12,
+        19
+      ],
+      "sha256": "c30bb7aa2036fc570e6902b1381b105c3cb6b058639526de03a924edadb57982",
+      "height_m": 0.73
+    },
+    "aqua_rush_r2_snow": {
+      "object": "aquatic_rush_frost",
+      "yaw_deg": 90.0,
+      "size": [
+        12,
+        19
+      ],
+      "sha256": "67fee9fd4e2cfec6f25d13cabfd2879cd40d98fb15a1eaee6db6948f45a812bb",
+      "height_m": 0.73
+    },
+    "aqua_rush_r3_snow": {
+      "object": "aquatic_rush_frost",
+      "yaw_deg": 135.0,
+      "size": [
+        14,
+        21
+      ],
+      "sha256": "65ab62628d07552b961d28289e192568098553fe87da5bbdbdd9d961d7ae4c50",
+      "height_m": 0.73
+    },
+    "aqua_loosestrife_r0": {
+      "object": "aquatic_loosestrife",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        26
+      ],
+      "sha256": "08031a4b5dd3b7ec1b34e1a9feb3605a3b83c8a376c0b9f4008c083adaecec89",
+      "height_m": 1.177
+    },
+    "aqua_loosestrife_r1": {
+      "object": "aquatic_loosestrife",
+      "yaw_deg": 45.0,
+      "size": [
+        18,
+        28
+      ],
+      "sha256": "15a1db24ce0199e79a82797eac2b16ddc6a7b79cbf9a26d63d1d60e8b5ba0b9d",
+      "height_m": 1.177
+    },
+    "aqua_loosestrife_r2": {
+      "object": "aquatic_loosestrife",
+      "yaw_deg": 90.0,
+      "size": [
+        15,
+        29
+      ],
+      "sha256": "1576d10aad51344acbe394bfd0400995beecd42cd1d64a122fb09cebe7f030b0",
+      "height_m": 1.177
+    },
+    "aqua_loosestrife_r3": {
+      "object": "aquatic_loosestrife",
+      "yaw_deg": 135.0,
+      "size": [
+        18,
+        29
+      ],
+      "sha256": "6e83c4e271d9680ffb510233fbe1f6f8e8a362ddaced8558f5587f133efc5d00",
+      "height_m": 1.177
+    },
+    "aqua_loosestrife_r0_magic": {
+      "object": "aquatic_loosestrife",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        26
+      ],
+      "sha256": "f00d103415e019781d7d6f8abe8744595c1813acf9c8783757b962704b2bdb3d",
+      "height_m": 1.177
+    },
+    "aqua_loosestrife_r1_magic": {
+      "object": "aquatic_loosestrife",
+      "yaw_deg": 45.0,
+      "size": [
+        18,
+        28
+      ],
+      "sha256": "e14959ef7bfa950a20d52a227c007606a588e54a3486d694358c41e4b8faa4d9",
+      "height_m": 1.177
+    },
+    "aqua_loosestrife_r2_magic": {
+      "object": "aquatic_loosestrife",
+      "yaw_deg": 90.0,
+      "size": [
+        15,
+        29
+      ],
+      "sha256": "90a5b48f0d6ce9eea334eca3c493cf14092f0b38719405db9574e4aa07d09ef5",
+      "height_m": 1.177
+    },
+    "aqua_loosestrife_r3_magic": {
+      "object": "aquatic_loosestrife",
+      "yaw_deg": 135.0,
+      "size": [
+        18,
+        29
+      ],
+      "sha256": "3306e170bd1ecf31e3abc28e2f4d3e9c5a662ef2666a8c2e165d7bcd2dba7fcb",
+      "height_m": 1.177
+    },
+    "aqua_water_iris_r0": {
+      "object": "aquatic_water_iris",
+      "yaw_deg": 0.0,
+      "size": [
+        15,
+        25
+      ],
+      "sha256": "5c8ff184c9c3152a1682b5816adb8a92620fb7931ed4a2be3f5fe5b091c8dec3",
+      "height_m": 1.089
+    },
+    "aqua_water_iris_r1": {
+      "object": "aquatic_water_iris",
+      "yaw_deg": 45.0,
+      "size": [
+        14,
+        26
+      ],
+      "sha256": "503d340dd3a67c77ef92de674ec574c6d8896568336b55e50159841d574db8ef",
+      "height_m": 1.089
+    },
+    "aqua_water_iris_r2": {
+      "object": "aquatic_water_iris",
+      "yaw_deg": 90.0,
+      "size": [
+        14,
+        27
+      ],
+      "sha256": "57016d2322691616df5540137b47fe17d7a1b317eb27cf24225c18822e672c01",
+      "height_m": 1.089
+    },
+    "aqua_water_iris_r3": {
+      "object": "aquatic_water_iris",
+      "yaw_deg": 135.0,
+      "size": [
+        16,
+        27
+      ],
+      "sha256": "f4adf81f3233fbdde785a40e353c5046b3cfc9cf81ff9ac5fd9d353848d1a6e4",
+      "height_m": 1.089
+    },
+    "aqua_water_iris_r0_magic": {
+      "object": "aquatic_water_iris",
+      "yaw_deg": 0.0,
+      "size": [
+        15,
+        25
+      ],
+      "sha256": "c8c75c3ee0eecb2b5968523952aa354c2714e34753fe7c406e6d312699bd346d",
+      "height_m": 1.089
+    },
+    "aqua_water_iris_r1_magic": {
+      "object": "aquatic_water_iris",
+      "yaw_deg": 45.0,
+      "size": [
+        14,
+        26
+      ],
+      "sha256": "c795ae01d3a91a63bf08a981bd520722de351374a93af0a5cfa94b183b669795",
+      "height_m": 1.089
+    },
+    "aqua_water_iris_r2_magic": {
+      "object": "aquatic_water_iris",
+      "yaw_deg": 90.0,
+      "size": [
+        14,
+        27
+      ],
+      "sha256": "09e127d3caed69dd482b75ee7d411ead8424d66338b4ac20a1ea5ca52a81d746",
+      "height_m": 1.089
+    },
+    "aqua_water_iris_r3_magic": {
+      "object": "aquatic_water_iris",
+      "yaw_deg": 135.0,
+      "size": [
+        16,
+        27
+      ],
+      "sha256": "fd8a4db6e5ca4de8a075f7fe6910e1bcced3db21c5407efdaedf2e2ccf8ab126",
+      "height_m": 1.089
+    },
+    "aqua_arrowhead_r0": {
+      "object": "aquatic_arrowhead",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        20
+      ],
+      "sha256": "f404da2b76512452535bddb265e22a31a4833a03e8170d51dfc21d56a8924834",
+      "height_m": 0.853
+    },
+    "aqua_arrowhead_r1": {
+      "object": "aquatic_arrowhead",
+      "yaw_deg": 45.0,
+      "size": [
+        24,
+        21
+      ],
+      "sha256": "186705d84e7325590899a49dd1367e4c91ecf821942d99f86018d220dd175848",
+      "height_m": 0.853
+    },
+    "aqua_arrowhead_r2": {
+      "object": "aquatic_arrowhead",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        23
+      ],
+      "sha256": "0f08b560890222c026e9a38cccfd0f8e3cb2189c13114a01b760f4f5d39581c5",
+      "height_m": 0.853
+    },
+    "aqua_arrowhead_r3": {
+      "object": "aquatic_arrowhead",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        21
+      ],
+      "sha256": "29c79fd8bf42ffc2c2b750418ff882f2a668297ec1bc7b9eba6eab82089802f7",
+      "height_m": 0.853
+    },
+    "aqua_arrowhead_r0_magic": {
+      "object": "aquatic_arrowhead",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        20
+      ],
+      "sha256": "329af2bbfa8d1d04f1d43bc291a352a7e54221c8971dd7befc2acbe2c7c1fa00",
+      "height_m": 0.853
+    },
+    "aqua_arrowhead_r1_magic": {
+      "object": "aquatic_arrowhead",
+      "yaw_deg": 45.0,
+      "size": [
+        24,
+        21
+      ],
+      "sha256": "14cf98f07a9b810703f1de0efe0601b0c2a30f7770f5c0eb26dc15727d336c0a",
+      "height_m": 0.853
+    },
+    "aqua_arrowhead_r2_magic": {
+      "object": "aquatic_arrowhead",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        23
+      ],
+      "sha256": "8f29f50b27d3107eae24049da5be38ef130235e9361681a8ef585385fb9559d6",
+      "height_m": 0.853
+    },
+    "aqua_arrowhead_r3_magic": {
+      "object": "aquatic_arrowhead",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        21
+      ],
+      "sha256": "2458961ba0749a50d1908f66e10cd27e0d51dd6bbb7de1d72e82fb2b8a7a4b86",
+      "height_m": 0.853
+    },
+    "aqua_lily_pads_a_r0": {
+      "object": "aquatic_lily_pads_a",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        17
+      ],
+      "sha256": "a8d4f5741124f586d077e17bf4a589fb70095e93ff0a0c360987705e23722b51",
+      "height_m": 0.143
+    },
+    "aqua_lily_pads_a_r1": {
+      "object": "aquatic_lily_pads_a",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        19
+      ],
+      "sha256": "f97b58557b64e6477129faabfa0aed54928dbdff487642becf45e18a2fba6d69",
+      "height_m": 0.143
+    },
+    "aqua_lily_pads_a_r2": {
+      "object": "aquatic_lily_pads_a",
+      "yaw_deg": 90.0,
+      "size": [
+        26,
+        22
+      ],
+      "sha256": "125f3fa4456278031148cc86b2f8a3e76bce10b0b6b583c3199ffc485b222d3e",
+      "height_m": 0.143
+    },
+    "aqua_lily_pads_a_r3": {
+      "object": "aquatic_lily_pads_a",
+      "yaw_deg": 135.0,
+      "size": [
+        30,
+        18
+      ],
+      "sha256": "c1fa093fa1e048330a2b114215197c39b5e94727c7721531247d5bd0c3e7e8a1",
+      "height_m": 0.143
+    },
+    "aqua_lily_pads_a_r0_magic": {
+      "object": "aquatic_lily_pads_a",
+      "yaw_deg": 0.0,
+      "size": [
+        33,
+        17
+      ],
+      "sha256": "ceada7972aa1785bc0db3f9787a8d7f226993ddbc1ea91b184ff30e903ec6a5f",
+      "height_m": 0.143
+    },
+    "aqua_lily_pads_a_r1_magic": {
+      "object": "aquatic_lily_pads_a",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        19
+      ],
+      "sha256": "e7450ceea4a1c8326c251f643d093e18a714923ac96a7e97ce91ed7371f7d549",
+      "height_m": 0.143
+    },
+    "aqua_lily_pads_a_r2_magic": {
+      "object": "aquatic_lily_pads_a",
+      "yaw_deg": 90.0,
+      "size": [
+        26,
+        22
+      ],
+      "sha256": "dfba178f225bd3a45eac7bf3eedb3bd50c4ffbd602367e38297057f509042a77",
+      "height_m": 0.143
+    },
+    "aqua_lily_pads_a_r3_magic": {
+      "object": "aquatic_lily_pads_a",
+      "yaw_deg": 135.0,
+      "size": [
+        30,
+        18
+      ],
+      "sha256": "5bd0953e23bbfe065b487a977a495085140a1286f6e441d5f46887db71dca59e",
+      "height_m": 0.143
+    },
+    "aqua_lily_pads_b_r0": {
+      "object": "aquatic_lily_pads_b",
+      "yaw_deg": 0.0,
+      "size": [
+        27,
+        15
+      ],
+      "sha256": "5bec62a7f1864433a81db9291253f6d8e435c4d4503666dcde16fa67826abda5",
+      "height_m": 0.146
+    },
+    "aqua_lily_pads_b_r1": {
+      "object": "aquatic_lily_pads_b",
+      "yaw_deg": 45.0,
+      "size": [
+        25,
+        17
+      ],
+      "sha256": "e9f6721d3df678e641aa6af5d6415e255a939de62183cd2beeba4faeb0cca4de",
+      "height_m": 0.146
+    },
+    "aqua_lily_pads_b_r2": {
+      "object": "aquatic_lily_pads_b",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        19
+      ],
+      "sha256": "6e36992a258f8e634e78916b32d7765ad1cd17f3c7c9d1f97b1af14eaa01c456",
+      "height_m": 0.146
+    },
+    "aqua_lily_pads_b_r3": {
+      "object": "aquatic_lily_pads_b",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        17
+      ],
+      "sha256": "05786ef90f4403bdfa8a1e2d84be8540689ed8211fbfa781cf12481534765e00",
+      "height_m": 0.146
+    },
+    "aqua_lily_pads_b_r0_magic": {
+      "object": "aquatic_lily_pads_b",
+      "yaw_deg": 0.0,
+      "size": [
+        27,
+        15
+      ],
+      "sha256": "7df10ae2312959e1acf1d678b0f06c5e124309f043193a43fcc185d8200b97c8",
+      "height_m": 0.146
+    },
+    "aqua_lily_pads_b_r1_magic": {
+      "object": "aquatic_lily_pads_b",
+      "yaw_deg": 45.0,
+      "size": [
+        25,
+        17
+      ],
+      "sha256": "5d6b6005266f03d559b5380020710c788130585d3ca257ab4a4c36f75b4c91c4",
+      "height_m": 0.146
+    },
+    "aqua_lily_pads_b_r2_magic": {
+      "object": "aquatic_lily_pads_b",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        19
+      ],
+      "sha256": "d8fe48d1291f89b24a966347079a69526c4ee4eff5ce6288abdaa6a1e3b4d590",
+      "height_m": 0.146
+    },
+    "aqua_lily_pads_b_r3_magic": {
+      "object": "aquatic_lily_pads_b",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        17
+      ],
+      "sha256": "cca47c8a63ab9f8f75d1a2f028a387c777a94bc4477f88f5600d825e77fb007d",
+      "height_m": 0.146
+    },
+    "aqua_lotus_r0": {
+      "object": "aquatic_lotus",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        25
+      ],
+      "sha256": "bad90dc0b7992135216419bab6ad1e14d61e5e07e7c923fff27352d699c9194f",
+      "height_m": 0.653
+    },
+    "aqua_lotus_r1": {
+      "object": "aquatic_lotus",
+      "yaw_deg": 45.0,
+      "size": [
+        29,
+        21
+      ],
+      "sha256": "e6930e4097fe633b8ef43b2a36eed76c25b750c6fe0ba53afe334e3bcefcff8f",
+      "height_m": 0.653
+    },
+    "aqua_lotus_r2": {
+      "object": "aquatic_lotus",
+      "yaw_deg": 90.0,
+      "size": [
+        24,
+        22
+      ],
+      "sha256": "8ec0fc22d7facad13b043415b6fe52d1474ab6a54c50a499f56d352a043f3cdc",
+      "height_m": 0.653
+    },
+    "aqua_lotus_r3": {
+      "object": "aquatic_lotus",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        23
+      ],
+      "sha256": "d3be2985486a5c69acc976f9d1e96cee7e8320d9a0880bc4d186f7887e8a4abd",
+      "height_m": 0.653
+    },
+    "aqua_lotus_r0_magic": {
+      "object": "aquatic_lotus",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        25
+      ],
+      "sha256": "55565e28828a875597c19e5fc2fbef16d5c4e666223bf096401d56352a657ff5",
+      "height_m": 0.653
+    },
+    "aqua_lotus_r1_magic": {
+      "object": "aquatic_lotus",
+      "yaw_deg": 45.0,
+      "size": [
+        29,
+        21
+      ],
+      "sha256": "ba09518648b7e910534e680c68880ba1b2540e6aecbfc5ec285230cd1dae92a3",
+      "height_m": 0.653
+    },
+    "aqua_lotus_r2_magic": {
+      "object": "aquatic_lotus",
+      "yaw_deg": 90.0,
+      "size": [
+        24,
+        22
+      ],
+      "sha256": "574044e6ef052ba55a2c00ac21d049d6559dbabaa68f765336d2b1fbc88c1b8b",
+      "height_m": 0.653
+    },
+    "aqua_lotus_r3_magic": {
+      "object": "aquatic_lotus",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        23
+      ],
+      "sha256": "073d8711f91f300186402db55b86d74ba73e34380703fa950d14807afacf8c70",
+      "height_m": 0.653
+    },
+    "aqua_duckweed_r0": {
+      "object": "aquatic_duckweed",
+      "yaw_deg": 0.0,
+      "size": [
+        32,
+        12
+      ],
+      "sha256": "76a6e580c474275ff258fc59a04d55fe3098e466a0380f7887771adab8ef4ced",
+      "height_m": 0.042
+    },
+    "aqua_duckweed_r1": {
+      "object": "aquatic_duckweed",
+      "yaw_deg": 45.0,
+      "size": [
+        24,
+        16
+      ],
+      "sha256": "6d19c6294aad523fa427baae8cd1a07991a012b59d13b12396374c7f029d0030",
+      "height_m": 0.042
+    },
+    "aqua_duckweed_r2": {
+      "object": "aquatic_duckweed",
+      "yaw_deg": 90.0,
+      "size": [
+        17,
+        19
+      ],
+      "sha256": "bad6ab4f235bee7950d8dde7b34311b915e21312d2f5ff4a33c4529599dd8091",
+      "height_m": 0.042
+    },
+    "aqua_duckweed_r3": {
+      "object": "aquatic_duckweed",
+      "yaw_deg": 135.0,
+      "size": [
+        26,
+        14
+      ],
+      "sha256": "ecf220d5b234d6d996bf66d1cf289d51452b6b459fae9f2279012fe7e0978888",
+      "height_m": 0.042
+    },
+    "aqua_seagrass_a_r0": {
+      "object": "aquatic_seagrass_a",
+      "yaw_deg": 0.0,
+      "size": [
+        16,
+        24
+      ],
+      "sha256": "c7caa1117fdb7432e2f5b4de2026d1525447a61504337049f7cdf216a74769fc",
+      "height_m": 0.871
+    },
+    "aqua_seagrass_a_r1": {
+      "object": "aquatic_seagrass_a",
+      "yaw_deg": 45.0,
+      "size": [
+        13,
+        27
+      ],
+      "sha256": "1860abf54248403fff298e2cc8732db9ae71ee33f012cf6f6c241b40d20ec70a",
+      "height_m": 0.871
+    },
+    "aqua_seagrass_a_r2": {
+      "object": "aquatic_seagrass_a",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        24
+      ],
+      "sha256": "a952f15e04d287d3f34e19d7f53ab5b37e049746c58c75871ca60322d67fad2e",
+      "height_m": 0.871
+    },
+    "aqua_seagrass_a_r3": {
+      "object": "aquatic_seagrass_a",
+      "yaw_deg": 135.0,
+      "size": [
+        17,
+        22
+      ],
+      "sha256": "7357c244c1866e75e807016ebc0fbcb27d9eb087a79bd890054df9d601083867",
+      "height_m": 0.871
+    },
+    "aqua_seagrass_a_r0_magic": {
+      "object": "aquatic_seagrass_a",
+      "yaw_deg": 0.0,
+      "size": [
+        16,
+        24
+      ],
+      "sha256": "9a84ed6d41e3425e4d02aa0a795109b599f98abf3fe58438a4e2abd8ccfffa8f",
+      "height_m": 0.871
+    },
+    "aqua_seagrass_a_r1_magic": {
+      "object": "aquatic_seagrass_a",
+      "yaw_deg": 45.0,
+      "size": [
+        13,
+        27
+      ],
+      "sha256": "5a563b8ee237db4a9788601c5b676286db641d454a5044bf9931f616f721a2cf",
+      "height_m": 0.871
+    },
+    "aqua_seagrass_a_r2_magic": {
+      "object": "aquatic_seagrass_a",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        24
+      ],
+      "sha256": "6c6346103bfc4cdfa5f9039cd910367322d06d2eae214ff64ef665cf18322311",
+      "height_m": 0.871
+    },
+    "aqua_seagrass_a_r3_magic": {
+      "object": "aquatic_seagrass_a",
+      "yaw_deg": 135.0,
+      "size": [
+        17,
+        22
+      ],
+      "sha256": "7291b31927284410e2c7586e2a515ebbdc4c0f1a398b7dee365e175e79c362bd",
+      "height_m": 0.871
+    },
+    "aqua_seagrass_b_r0": {
+      "object": "aquatic_seagrass_b",
+      "yaw_deg": 0.0,
+      "size": [
+        14,
+        15
+      ],
+      "sha256": "1d00f68140fc424f68e739b1a7454508e445ee9958a1d4c287f2dca211c4051c",
+      "height_m": 0.469
+    },
+    "aqua_seagrass_b_r1": {
+      "object": "aquatic_seagrass_b",
+      "yaw_deg": 45.0,
+      "size": [
+        10,
+        17
+      ],
+      "sha256": "3c96fcae4927376353e793130f9db4b91e6e883e1bc57c84dd34be63ed94193b",
+      "height_m": 0.469
+    },
+    "aqua_seagrass_b_r2": {
+      "object": "aquatic_seagrass_b",
+      "yaw_deg": 90.0,
+      "size": [
+        11,
+        17
+      ],
+      "sha256": "db5d1e92f442aeb8e3cbb38927b55e6ffea3af58b743ec9fcaaed59f1bceb13c",
+      "height_m": 0.469
+    },
+    "aqua_seagrass_b_r3": {
+      "object": "aquatic_seagrass_b",
+      "yaw_deg": 135.0,
+      "size": [
+        13,
+        17
+      ],
+      "sha256": "cf43e00fe3d362633798d753b4d13e4b54453b8c2c4bf8c3fbc202e73abd7d40",
+      "height_m": 0.469
+    },
+    "aqua_seagrass_b_r0_magic": {
+      "object": "aquatic_seagrass_b",
+      "yaw_deg": 0.0,
+      "size": [
+        14,
+        15
+      ],
+      "sha256": "dd9d6d96643d5ba7b085588e40c61c524db895edff40ef57af041e04d2e63f85",
+      "height_m": 0.469
+    },
+    "aqua_seagrass_b_r1_magic": {
+      "object": "aquatic_seagrass_b",
+      "yaw_deg": 45.0,
+      "size": [
+        10,
+        17
+      ],
+      "sha256": "43b09460798da06a060f277381a0976c334fb51f1a5e7bbdaf39c07fdf091922",
+      "height_m": 0.469
+    },
+    "aqua_seagrass_b_r2_magic": {
+      "object": "aquatic_seagrass_b",
+      "yaw_deg": 90.0,
+      "size": [
+        11,
+        17
+      ],
+      "sha256": "d7ef0c2c65d53243c99bf7d8d269ce97202dbc02f48f6a2fa1f48f249a4c047c",
+      "height_m": 0.469
+    },
+    "aqua_seagrass_b_r3_magic": {
+      "object": "aquatic_seagrass_b",
+      "yaw_deg": 135.0,
+      "size": [
+        13,
+        17
+      ],
+      "sha256": "e8f2b1d38b0001f3bcf63ecdb4e1cb9c0f0157f1dba98a6d0e661950cd840a60",
+      "height_m": 0.469
+    },
+    "aqua_pondweed_r0": {
+      "object": "aquatic_pondweed",
+      "yaw_deg": 0.0,
+      "size": [
+        28,
+        33
+      ],
+      "sha256": "2e86bb48988b6d0d9c21c247becc3752edcb292e5976cdfc75a468595ce6c137",
+      "height_m": 1.425
+    },
+    "aqua_pondweed_r1": {
+      "object": "aquatic_pondweed",
+      "yaw_deg": 45.0,
+      "size": [
+        22,
+        36
+      ],
+      "sha256": "4cfc62469512bd8f56856f73f3468639e1f64ee2eb7d622fb59de7139c1024d9",
+      "height_m": 1.425
+    },
+    "aqua_pondweed_r2": {
+      "object": "aquatic_pondweed",
+      "yaw_deg": 90.0,
+      "size": [
+        13,
+        38
+      ],
+      "sha256": "37ec2fbc06559808f1749a7adf6523b9a8e80cc23f346da09c264f4247370740",
+      "height_m": 1.425
+    },
+    "aqua_pondweed_r3": {
+      "object": "aquatic_pondweed",
+      "yaw_deg": 135.0,
+      "size": [
+        21,
+        36
+      ],
+      "sha256": "b70a306e81d5c5a4a66924b2696158cb6b2078a63e50117d2f59feb39b9324de",
+      "height_m": 1.425
+    },
+    "aqua_kelp_a_r0": {
+      "object": "aquatic_kelp_a",
+      "yaw_deg": 0.0,
+      "size": [
+        35,
+        54
+      ],
+      "sha256": "bc1a1296048238bc83c10466fa8afe3bf09bb11320f7496cd750f7f29e7501e0",
+      "height_m": 2.582
+    },
+    "aqua_kelp_a_r1": {
+      "object": "aquatic_kelp_a",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        54
+      ],
+      "sha256": "820b44c785345058ac974a76d209ca97baf6a77df8da302119ab4e1fccd6a26d",
+      "height_m": 2.582
+    },
+    "aqua_kelp_a_r2": {
+      "object": "aquatic_kelp_a",
+      "yaw_deg": 90.0,
+      "size": [
+        24,
+        56
+      ],
+      "sha256": "39f250d8fb43aa0b935175a6b539240284c1d42b70a6adfa93cb43a8eab7bbdb",
+      "height_m": 2.582
+    },
+    "aqua_kelp_a_r3": {
+      "object": "aquatic_kelp_a",
+      "yaw_deg": 135.0,
+      "size": [
+        27,
+        58
+      ],
+      "sha256": "b7bbb6291b84a64cef55d7a198ac6f0e442a0dc0679f717e48531cb9a29bdb66",
+      "height_m": 2.582
+    },
+    "aqua_kelp_b_r0": {
+      "object": "aquatic_kelp_b",
+      "yaw_deg": 0.0,
+      "size": [
+        26,
+        38
+      ],
+      "sha256": "9e01df24ae0548b7146802f33bbe28c4c1a640ea028bc02ea7d2e0b030170870",
+      "height_m": 1.569
+    },
+    "aqua_kelp_b_r1": {
+      "object": "aquatic_kelp_b",
+      "yaw_deg": 45.0,
+      "size": [
+        26,
+        36
+      ],
+      "sha256": "34d5218d04d39b7d2de920858009205812098454c9e3d0238c9b6df182bc23a1",
+      "height_m": 1.569
+    },
+    "aqua_kelp_b_r2": {
+      "object": "aquatic_kelp_b",
+      "yaw_deg": 90.0,
+      "size": [
+        24,
+        35
+      ],
+      "sha256": "d855b36e9dbdf2f706322f10c0318cd7d5f230026c64f5e7324d6b7112b525b7",
+      "height_m": 1.569
+    },
+    "aqua_kelp_b_r3": {
+      "object": "aquatic_kelp_b",
+      "yaw_deg": 135.0,
+      "size": [
+        25,
+        35
+      ],
+      "sha256": "34054b9018317c76ed93f4ae728232a1120d74e5892a76dd7c4de994e4fd27f2",
+      "height_m": 1.569
+    },
+    "aqua_finger_coral_r0": {
+      "object": "aquatic_finger_coral",
+      "yaw_deg": 0.0,
+      "size": [
+        25,
+        20
+      ],
+      "sha256": "9d2b55aaa2ef86ca428bc3abfa2bc461e7f54e4592e82b4dfc549fe9bd2c65b7",
+      "height_m": 0.75
+    },
+    "aqua_finger_coral_r1": {
+      "object": "aquatic_finger_coral",
+      "yaw_deg": 45.0,
+      "size": [
+        23,
+        23
+      ],
+      "sha256": "ca4f9b89b7a6c0f07cc1f6695a7e2e15fdd5a7213b31f1be05bbec9c4b8d473c",
+      "height_m": 0.75
+    },
+    "aqua_finger_coral_r2": {
+      "object": "aquatic_finger_coral",
+      "yaw_deg": 90.0,
+      "size": [
+        18,
+        24
+      ],
+      "sha256": "e4519af2b5809cadd8ca2dd26a3ab6c61f25aa7ded19272678b5fb70a201f1ad",
+      "height_m": 0.75
+    },
+    "aqua_finger_coral_r3": {
+      "object": "aquatic_finger_coral",
+      "yaw_deg": 135.0,
+      "size": [
+        22,
+        22
+      ],
+      "sha256": "70714d7b67bd6383a46b2692fb807bf088a814aceb1a552bbe5c2a6acfac5a2f",
+      "height_m": 0.75
+    },
+    "aqua_antler_coral_r0": {
+      "object": "aquatic_antler_coral",
+      "yaw_deg": 0.0,
+      "size": [
+        41,
+        29
+      ],
+      "sha256": "50988e836c863bfcfb08fb55805731a30fe73d34d95eaec674aae1c3e54dcf01",
+      "height_m": 1.019
+    },
+    "aqua_antler_coral_r1": {
+      "object": "aquatic_antler_coral",
+      "yaw_deg": 45.0,
+      "size": [
+        34,
+        33
+      ],
+      "sha256": "331026c560327352d16251a3bdd1d5bb289c70b6342374ade5e32bf9d1a6f908",
+      "height_m": 1.019
+    },
+    "aqua_antler_coral_r2": {
+      "object": "aquatic_antler_coral",
+      "yaw_deg": 90.0,
+      "size": [
+        30,
+        33
+      ],
+      "sha256": "caae5edab53520dfd778618428e840e1fe7b676ccae12070c5138a6675013f28",
+      "height_m": 1.019
+    },
+    "aqua_antler_coral_r3": {
+      "object": "aquatic_antler_coral",
+      "yaw_deg": 135.0,
+      "size": [
+        34,
+        30
+      ],
+      "sha256": "3cf871e4d1a3fb6cd87eaa4d0c1474ee40c314c555720351ce63f8a7d1f1230e",
+      "height_m": 1.019
+    },
+    "aqua_cap_coral_r0": {
+      "object": "aquatic_cap_coral",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        24
+      ],
+      "sha256": "0ecf98adade3a9e0add7be1489e5ff9f5ed8471b55ca2c0d3fc0222ef1567186",
+      "height_m": 0.934
+    },
+    "aqua_cap_coral_r1": {
+      "object": "aquatic_cap_coral",
+      "yaw_deg": 45.0,
+      "size": [
+        20,
+        25
+      ],
+      "sha256": "b9c78e95dae7a69d35533eb851304ce2d2189058afa421dcf76425e42b53cadf",
+      "height_m": 0.934
+    },
+    "aqua_cap_coral_r2": {
+      "object": "aquatic_cap_coral",
+      "yaw_deg": 90.0,
+      "size": [
+        16,
+        27
+      ],
+      "sha256": "3acd895b4b0e94402578e978a43f14abb57384ea4b722950191cb9923a007ebc",
+      "height_m": 0.934
+    },
+    "aqua_cap_coral_r3": {
+      "object": "aquatic_cap_coral",
+      "yaw_deg": 135.0,
+      "size": [
+        20,
+        27
+      ],
+      "sha256": "fda767e12acfa3694a7ee640f6a378963971e8037f06bbe2bfe3686a95746643",
+      "height_m": 0.934
+    },
+    "aqua_bell_anemone_r0": {
+      "object": "aquatic_bell_anemone",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        24
+      ],
+      "sha256": "481e7b4619e20464c0e992d90a1a4c3840b08a510e2aa44ae295b1b906f4d5e5",
+      "height_m": 1.02
+    },
+    "aqua_bell_anemone_r1": {
+      "object": "aquatic_bell_anemone",
+      "yaw_deg": 45.0,
+      "size": [
+        25,
+        26
+      ],
+      "sha256": "e1ab1db843cdbb9c3c3781daf303c7958417f1a0cf7cd857235f53f23efcb1b7",
+      "height_m": 1.02
+    },
+    "aqua_bell_anemone_r2": {
+      "object": "aquatic_bell_anemone",
+      "yaw_deg": 90.0,
+      "size": [
+        18,
+        27
+      ],
+      "sha256": "454056c3eeea18e1f0d5edd032cd1e03f310dc1eb2d5143526cfc2afb32659fa",
+      "height_m": 1.02
+    },
+    "aqua_bell_anemone_r3": {
+      "object": "aquatic_bell_anemone",
+      "yaw_deg": 135.0,
+      "size": [
+        22,
+        27
+      ],
+      "sha256": "5b06dbd28a76a95bc3d4ba213d2495974f1739bfe38525826cef228c405b8944",
+      "height_m": 1.02
+    }
+  }
+}
