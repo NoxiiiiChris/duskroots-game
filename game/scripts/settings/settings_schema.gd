@@ -17,8 +17,8 @@ const FPS_CAPS := [0,30,60,90,120,144,165,240]
 
 ## Gameplay actions the player may rebind (keyboard and mouse buttons).
 ## "menu" stays on Escape so a bad binding can never lock the player out;
-## the rift tool keeps its cursor-aimed mouse buttons (left use, right
-## radial); the animation lab is a developer context.
+## the rift tool keeps its cursor-aimed mouse buttons (left use, right for
+## the wheel's layer); the animation lab is a developer context.
 const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","interact","sit","emote_wave","zoom_in","zoom_out","save_session"]
 ## Translation keys (data/localization/ui.json) of the rebindable actions.
 const ACTION_LABELS := {"move_up":"ACTION_MOVE_UP","move_down":"ACTION_MOVE_DOWN","move_left":"ACTION_MOVE_LEFT","move_right":"ACTION_MOVE_RIGHT",

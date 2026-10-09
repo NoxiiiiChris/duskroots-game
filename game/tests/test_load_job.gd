@@ -13,11 +13,9 @@ extends SceneTree
 ##   * play never starts before all four phases are done, nor before the
 ##     shader warm-up and the threaded preload have finished;
 ##   * cancel frees the world and the job; readiness of an older request is
-##     ignored; the start deadline counts from the confirmation and fails a
-##     catalogue world visibly.
-## A machine loaded by other sessions misses the 10 s start deadline, so the
-## run holds it off while it waits (as tests/capture_start.gd does); the
-## deadline itself is checked on its own.
+##     ignored; the load counts from the confirmation and a world that
+##     fails is shown with retry and back. A start has no deadline (user
+##     2026-10-09).
 
 const SEED := "4821937"
 const WAIT_FRAMES := 20000
@@ -130,7 +128,7 @@ func real_load() -> void:
 	var job: LoadJob = app.load_job
 	check(job!=null and job.running() and job.belongs_to(app.load_epoch) and job.confirmed_usec>=before,"a load request creates its job at the confirmation")
 	var world: GeneratedWorld = app.world_root
-	check(world.started_usec>=job.confirmed_usec,"the start deadline counts from the confirmation")
+	check(world.started_usec>=job.confirmed_usec,"the load counts from the confirmation")
 	check(world.behind_loading_screen,"the world loads behind the loading screen")
 	# The loading screen reads the job alone.
 	var screen: LoadingScreen = app.world_menu.loading_screen
@@ -150,7 +148,6 @@ func real_load() -> void:
 	job.finished.connect(func() -> void: seen.done_frame = Engine.get_process_frames())
 	var waited := Time.get_ticks_msec()
 	for frame in range(WAIT_FRAMES):
-		world.started_usec = Time.get_ticks_usec()
 		await process_frame
 		if app.load_job!=job or Time.get_ticks_msec()-waited>WAIT_MSEC: break
 		if job.progress()<last: monotonic = false
@@ -210,7 +207,6 @@ func real_load() -> void:
 	var second: LoadJob = app.load_job
 	var epoch: int = app.load_epoch
 	for frame in range(4):
-		app.world_root.started_usec = Time.get_ticks_usec()
 		await process_frame
 	check(second.running() and not app.started,"the second load is under way")
 	app.cancel_load()
@@ -219,14 +215,14 @@ func real_load() -> void:
 	for frame in range(4): await process_frame
 	second.poll()
 	check(not second.done() and not app.started,"a cancelled request never starts play later")
-	# The start deadline fails a catalogue world visibly, counted from the confirmation.
+	# A world that fails while loading fails its request visibly.
 	check(app.open_world(descriptor,""),"the world opens a third time")
 	var third: LoadJob = app.load_job
-	app.world_root.started_usec = third.confirmed_usec-GeneratedWorld.START_DEADLINE_USEC-1
+	(app.world_root as GeneratedWorld).fail("Test failure")
 	for frame in range(6):
 		await process_frame
 		if app.load_job==null: break
-	check(third.state==LoadJob.State.FAILED and third.error!="" and app.world_root==null,"a missed start deadline fails the request")
+	check(third.state==LoadJob.State.FAILED and third.error!="" and app.world_root==null,"a failed world fails the request")
 	check(app.load_error!="" and app.world_menu.view=="failed" and not app.started,"the failure is shown with retry and back")
 	check(app.catalogue.delete(descriptor.world_id).ok,"the test world is removed")
 	# A stream still playing when the process ends is held by the audio

@@ -2887,25 +2887,6 @@
   "loop": false,
   "prio": "P"
  },
- "sfx_ui_radial_open": {
-  "bus": "UI",
-  "files": [
-   "res://assets/runtime/audio/sfx/sfx_ui_radial_open/sfx_ui_radial_open_01.ogg",
-   "res://assets/runtime/audio/sfx/sfx_ui_radial_open/sfx_ui_radial_open_02.ogg"
-  ],
-  "loop": false,
-  "prio": "P"
- },
- "sfx_ui_radial_select": {
-  "bus": "UI",
-  "files": [
-   "res://assets/runtime/audio/sfx/sfx_ui_radial_select/sfx_ui_radial_select_01.ogg",
-   "res://assets/runtime/audio/sfx/sfx_ui_radial_select/sfx_ui_radial_select_02.ogg",
-   "res://assets/runtime/audio/sfx/sfx_ui_radial_select/sfx_ui_radial_select_03.ogg"
-  ],
-  "loop": false,
-  "prio": "P"
- },
  "sfx_ui_save": {
   "bus": "UI",
   "files": [

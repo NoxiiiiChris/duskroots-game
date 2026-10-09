@@ -174,7 +174,6 @@ func run() -> void:
 	check(waiting!=null and waiting.orbit.current_mode()==MedallionOrbit.Mode.BIRTH and is_zero_approx(float(waiting.orbit.state().birth)) and is_zero_approx(waiting.status.modulate.a),"the loading screen waits for its planet, the ring unborn")
 	check(menu.closing_book!=null and menu.closing_book.get_parent()==app.menu,"the codex shuts over the loading screen")
 	for frame in range(FADE_WAIT_FRAMES):
-		if app.world_root!=null: app.world_root.started_usec = Time.get_ticks_usec()
 		await process_frame
 		if menu.flight==null: break
 	check(menu.flight==null and menu.preview.get_parent()==waiting.orbit and Rect2(menu.preview.position,menu.preview.size)==waiting.orbit.planet_rect(),"the planet lands in the loading screen's orbit")

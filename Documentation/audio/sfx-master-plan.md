@@ -232,8 +232,6 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_ui_menu_open` | menu opens | 2 | 0.8 | no | 0.5 | UI | P | Heavy book-like stone tablet opening, soft low slide with a warm muffled wooden thump at the end, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_menu_close` | menu closes | 2 | 0.7 | no | 0.5 | UI | P | Soft low slide of a stone tablet closing with a gentle muffled thump on felt, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_tab` | tab switch | 3 | 0.5 | no | 0.6 | UI | P | Quick soft page-like shuffle of thick paper and a tiny wooden tap, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
-| `sfx_ui_radial_open` | radial menu opens | 2 | 0.6 | no | 0.5 | UI | P | Soft airy low whoosh of cloth swept in a circle, gentle and round, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
-| `sfx_ui_radial_select` | radial entry selected | 3 | 0.5 | no | 0.6 | UI | P | Single low wooden knock on a thick oak table top, short and soft, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_slider` | slider step | 2 | 0.5 | no | 0.6 | UI | P | Deep soft tick of a wooden peg pressed into a padded board, very short low tock, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_error` | error / not possible | 2 | 0.5 | no | 0.6 | UI | P | Two soft low dull knocks on a wooden table, gentle negative feedback, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_pause` | pause in / out | 2 | 1 | no | 0.4 | UI | P | Soft low warm breath of air settling into stillness with a deep muffled wooden tone, calm, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
@@ -536,7 +534,7 @@ resource system).
 | `SpotLoops` | Positional loops at the nearest spots around the local player (budget per kind, spacing, gliding anchors, muffled at home); base of `LiquidSounds` (streams, lake shores, waterfalls, lava) and `RuinSounds` (the hum at the nearest glowing ruin piece, `sfx_mys_ruin_hum`) |
 
 Hooks: footsteps, landing and wading (`FootstepDust`), rift tool (lasso
-loop, confirm/refusal, energy, slash and hits, undo/redo, radial,
+loop, confirm/refusal, energy, slash and hits, undo/redo,
 discoveries, lore), artefact panels (open/close per artefact, store/take/
 quick-store, core upgrade), fusion (crucibles, ready breath, hold loop,
 results, discovery, wrong pair), bed/sleep/wake, respawn, ladder rungs,
