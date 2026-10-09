@@ -26,8 +26,8 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: caves open (world.md §3.2), their three creatures modelled (rigs, clips,
-  game open). Mode wheel on `feature/a48-mode-wheel`, merge on the user's word.
+- A4.8: cave package 1 built (world.md §3.2), the caves' three creatures
+  modelled; next discovery, tunnel mode, finds, water, spawns. Mode wheel built.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: spawn and habitat decided (creatures.md §8.2), built next with the queue's

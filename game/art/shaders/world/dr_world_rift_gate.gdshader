@@ -1,28 +1,26 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
-// Rift entrance mockup (A4.8 caves, review only; RiftMock sets it as the
-// overlay of the stage's terrain meshes): a jagged tear of rift energy
-// projected onto the terrain. A ground rift is projected straight down, so it
-// lies on every terrace it crosses and runs down the risers between them; a
-// wall rift is projected along its wall's normal. Its pixels are the
-// terrain's own texels (terrain_texel.gdshaderinc), so it sits in the ground
-// like the ash cracks do.
-//   look 0  flat: tone bands by the distance to the tear's edge
+// A rift gate (A4.8 caves, user 2026-10-09; RiftGates lays it over the
+// terrain meshes its rift reaches): a jagged tear of rift energy projected
+// onto the terrain. A lying rift is projected straight down, so it lies on
+// every terrace it crosses and runs down the risers between them; a wall
+// rift is projected along its wall's normal. Its pixels are the terrain's
+// own texels (terrain_texel.gdshaderinc), so it sits in the ground like the
+// ash cracks do, also on ground the player shaped under it.
 //   look 1  depth: the tear is an opening; the view ray is followed down to
 //           the wall it meets, lit near the rim and dark toward the deep
 //   look 2  depth plus broken ground: glowing hairline cracks round the tear
+//           (hard rifts)
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 
-const int RIFTS = 4;
-uniform int rift_count = 0;
 // Centre (world), the tear's long axis and its projection axis (unit), half
-// length and half width (m), a seed per rift.
-uniform vec3 rift_origin[4];
-uniform vec3 rift_along[4];
-uniform vec3 rift_normal[4];
-uniform vec2 rift_size[4];
-uniform float rift_seed[4];
+// length and half width (m), the seed of its zigzag.
+uniform vec3 rift_origin;
+uniform vec3 rift_along = vec3(1.0, 0.0, 0.0);
+uniform vec3 rift_normal = vec3(0.0, 1.0, 0.0);
+uniform vec2 rift_size;
+uniform float rift_seed;
 // A wall rift only marks terrain within this distance of its plane (m).
 uniform float wall_slab = 1.3;
 // It only marks faces turned this much toward its normal; a lying rift's
@@ -30,7 +28,7 @@ uniform float wall_slab = 1.3;
 uniform float wall_facing = 0.3;
 uniform float steep_below = 0.5;
 uniform int look = 1;
-// The base rift energy's tones (RiftFx.STYLES[""]) and the deep below.
+// The tones of the rift's element (RiftFx.STYLES) and the deep below.
 uniform vec3 rim_color : source_color = vec3(0.902, 1.0, 0.969);
 uniform vec3 light_color : source_color = vec3(0.6, 0.94, 0.9);
 uniform vec3 mid_color : source_color = vec3(0.353, 0.847, 0.784);
@@ -125,18 +123,18 @@ void fragment() {
 	// Risers and rock faces under a lying rift carry the tear, not its glow.
 	bool steep = facing.y < steep_below;
 	vec4 result = vec4(0.0);
-	for (int index = 0; index < RIFTS; index++) {
-		if (index >= rift_count) break;
-		vec3 normal = rift_normal[index];
-		vec3 along = rift_along[index];
+	// One pass of a loop, so a finished fragment leaves it with break.
+	for (int once = 0; once < 1; once++) {
+		vec3 normal = rift_normal;
+		vec3 along = rift_along;
 		vec3 across = cross(normal, along);
 		bool lying = normal.y > 0.9;
-		vec3 from_origin = (lying ? vec3(ground.x, world_pos.y, ground.y) : world_pos) - rift_origin[index];
-		if (!lying && (abs(dot(from_origin, normal)) > wall_slab || dot(facing, normal) < wall_facing)) continue;
+		vec3 from_origin = (lying ? vec3(ground.x, world_pos.y, ground.y) : world_pos) - rift_origin;
+		if (!lying && (abs(dot(from_origin, normal)) > wall_slab || dot(facing, normal) < wall_facing)) break;
 		vec2 q = vec2(dot(from_origin, along), dot(from_origin, across));
 		if (!lying) q = (floor(q * TERRAIN_TEXELS) + 0.5) * texel;
-		vec2 size = rift_size[index];
-		float seed = rift_seed[index];
+		vec2 size = rift_size;
+		float seed = rift_seed;
 		float inside = tear(q, size, seed);
 		if (inside < 0.0) {
 			float out_metres = -inside;
@@ -145,23 +143,20 @@ void fragment() {
 				float fade = 1.0 - out_metres / crack_reach;
 				if (crack_edge(q + vec2(seed * 3.0, seed * 7.0)) < crack_width && terrain_value_noise(q * 2.1 + vec2(seed)) < fade * 1.25) {
 					result = vec4(out_metres < crack_reach * 0.3 ? light_color : (out_metres < crack_reach * 0.62 ? mid_color : edge_color), 1.0);
-					continue;
+					break;
 				}
 			}
-			if (lying && steep) continue;
+			if (lying && steep) break;
 			float glow = 0.0;
 			if (out_metres < halo_core_metres) glow = halo_alpha * 1.5;
 			else if (out_metres < reach && bayer4(px) < 1.0 - (out_metres - halo_core_metres) / (reach - halo_core_metres)) glow = halo_alpha;
 			if (glow > result.a) result = vec4(mid_color, glow);
-			continue;
+			break;
 		}
 		vec3 color;
 		if (inside < rim_texels * texel) color = rim_color;
 		else if (inside < (rim_texels + light_texels) * texel) color = light_color;
-		else if (look == 0) {
-			float share = inside / max(size.y, 0.001);
-			color = share < 0.3 ? mid_color : (share < 0.46 ? edge_color : (share < 0.6 ? deep_color : abyss_color));
-		} else {
+		else {
 			// The view ray below the rift's plane: per metre of depth it moves
 			// this far in the plane.
 			float sink = max(-dot(VIEW_DIRECTION, normal), 0.2);

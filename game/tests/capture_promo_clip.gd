@@ -11,7 +11,7 @@ extends SceneTree
 ## 06, the Ancient on its test stage, one camera per run: shot=<name>, see
 ## promo_sylvaroth.gd CAMERAS); scout.
 ## Binding for every clip (user 2026-09-29): no HUD, no world UI labels, the
-## flashlight off, the rift tool away; mobs off unless the clip is about one.
+## rift tool away; mobs off unless the clip is about one.
 ## Clips 01, 02 and 04 (terraform, Dämmerkodex, Moosling) are archived
 ## outside the project.
 ## Writes artifacts/promo/<clip>/f_00000.png ... and events.json (frame of each
@@ -145,8 +145,8 @@ func run() -> void:
 		app.mobs.process_mode = Node.PROCESS_MODE_DISABLED
 		app.mobs.visible = false
 	# Binding for the promo clips (user 2026-09-29, until revoked): no HUD and
-	# the flashlight off.
-	for node: Variant in [app.hud,app.tool_hud,app.flashlight]:
+	# no tool HUD.
+	for node: Variant in [app.hud,app.tool_hud]:
 		if node!=null:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			node.visible = false

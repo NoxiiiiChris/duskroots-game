@@ -45,7 +45,15 @@ const TOWARD := Vector2i(1,1)
 const AWAY := Vector2i(-1,-1)
 const ACROSS := [Vector2i(1,-1),Vector2i(-1,1)]
 
+## The cave view (A4.8 caves, user 2026-10-01: the void): in a cave what
+## stands this far (m) over the player's floor is hidden altogether (the
+## shader global cave_cut), with no band; CAVE_OFF switches it off.
+const CAVE_CUT_METRES := 1.5
+const CAVE_OFF := 100000.0
+
 var authority: TerrainEditAuthority
+## In a cave's world: the cave view instead of the depth view.
+var cave := false
 ## The open view {floor (m), band (Vector4: feet x, z, half width, reach)},
 ## {} while off.
 var view := {}
@@ -60,10 +68,21 @@ func follow(column: Vector2i, floor_steps: int, at_home: bool) -> void:
 	if key==_key: return
 	_key = key
 	var next := {} if at_home else open(authority,column,floor_steps)
+	if cave: next = {"floor":float(floor_steps)*STEP,"band":Vector4.ZERO,"cut":float(floor_steps)*STEP+CAVE_CUT_METRES}
 	if next==view: return
 	view = next
+	RenderingServer.global_shader_parameter_set("cave_cut",float(view.get("cut",CAVE_OFF)))
 	RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO if view.is_empty() else view.band)
 	RenderingServer.global_shader_parameter_set("cutaway_view_floor",0.0 if view.is_empty() else view.floor)
+
+## Closes the view and forgets what it followed (its world leaves the
+## screen or comes back to it: WorldSpaces).
+func forget() -> void:
+	_key = ""
+	view = {}
+	RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO)
+	RenderingServer.global_shader_parameter_set("cutaway_view_floor",0.0)
+	RenderingServer.global_shader_parameter_set("cave_cut",CAVE_OFF)
 
 ## The view for a player on `column` at `floor_steps`, {} unless ground on
 ## the camera side hides them (along the view line through the feet,
@@ -104,6 +123,7 @@ static func _rises(source: TerrainEditAuthority, column: Vector2i, direction: Ve
 ## through it, like the cellar's), as cutaway.gdshaderinc decides.
 func hides(point: Vector3) -> bool:
 	if view.is_empty(): return false
+	if view.has("cut"): return point.y>float(view.cut)
 	var band: Vector4 = view.band
 	var from_feet := Vector2(point.x-band.x,point.z-band.y)
 	var toward := Vector2(TOWARD).normalized()

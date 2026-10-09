@@ -106,6 +106,9 @@ var element_of := func(_actor: String) -> String: return "nature"
 ## () -> game minutes (echo lifetime).
 var minutes := func() -> int: return 0
 var gate := IntentGate.new()
+## A cave's structures (A4.8, user 2026-10-09): everything but a home, so no
+## rift core stands here.
+var underground := false
 ## Plate intents and the matter held by structures (split in A4.5).
 var plate_ops := StructurePlateOps.new()
 var supply := StructureSupply.new()
@@ -365,6 +368,7 @@ func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
 		placed.append({"anchor":anchor,"level":level})
 	if placed.is_empty(): return reject(skipped if not skipped.is_empty() else "bounds")
 	if kind=="core":
+		if underground: return reject("underground")
 		if not layer.core_of(actor).is_empty(): return reject("one_core")
 		if not plot_free(placed[0].anchor,STAGE_HALF[0]): return reject("plot_overlap")
 	var costs := _scaled(piece_cost(kind),placed.size())

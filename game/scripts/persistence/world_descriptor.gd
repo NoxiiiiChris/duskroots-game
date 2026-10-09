@@ -13,9 +13,11 @@ const SCHEMA := 1
 ## compatibility). 3 = TerracedWorldGenerator.VERSION 7 (massifs, passes,
 ## landmarks, basins; A4.7, user 2026-09-30: earlier worlds unsupported). 4 =
 ## TerracedWorldGenerator.VERSION 8 (depth forms, lake beds, the water model;
-## A4.8, user 2026-09-30: count up, earlier worlds unsupported). The chunk
+## A4.8, user 2026-09-30: count up, earlier worlds unsupported). 5 = rifts
+## and caves (A4.8, user 2026-10-09: the terrain of a seed is unchanged, the
+## world format counts up, earlier worlds unsupported). The chunk
 ## request envelope keeps its own format version.
-const GENERATOR_VERSION := 4
+const GENERATOR_VERSION := 5
 const PREVIEW_VERSION := 1
 const NAME_LIMIT := 32
 const FIELDS := ["schema","world_id","seed","display_name","generator_version","created_unix","preview_version"]
