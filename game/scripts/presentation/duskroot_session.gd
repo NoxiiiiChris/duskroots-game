@@ -271,7 +271,7 @@ func save_session() -> bool:
 	autosave_elapsed = 0.0
 	# Terrain edits first: a failed edit write keeps the previous save intact.
 	if app.world_root is GeneratedWorld:
-		var flushed: Dictionary = app.world_root.flush_edits()
+		var flushed: Dictionary = app.spaces.flush_all()
 		if not flushed.ok:
 			save_failed = true
 			save_status = flushed.message
@@ -305,7 +305,7 @@ func load_session() -> void:
 		save_status = DuskrootLocale.t("MSG_COOP_SAVE")
 		return
 	if app.world_root is GeneratedWorld:
-		var reloaded: Dictionary = app.world_root.reload_edits()
+		var reloaded: Dictionary = app.spaces.reload_all()
 		if not reloaded.ok:
 			save_status = reloaded.message
 			return

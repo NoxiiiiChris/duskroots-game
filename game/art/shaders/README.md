@@ -8,7 +8,7 @@ this package avoid renderer-specific compute or Forward+ features.
   (`dr_character_world_sprite` generic, `dr_creature_palette_ramp`,
   `dr_creature_crack_glow` + `dr_creature_crack_halo`).
 - `environment/`: water and world environment effects.
-- `lighting/`: flashlight/light-volume presentation;
+- `lighting/`: light presentation;
   `dr_lighting_sprite_world.gdshaderinc` = the binding world-sprite lighting.
 - `post/`: full-frame colour treatment.
 - `ui/`: HUD-only canvas shaders.

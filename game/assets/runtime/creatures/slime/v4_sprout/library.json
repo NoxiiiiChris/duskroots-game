@@ -1,0 +1,1420 @@
+{
+ "schema_version": 2,
+ "character": "slime",
+ "version": "v4",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_96",
+ "frame_size": [
+  96,
+  96
+ ],
+ "pivot": [
+  48,
+  72
+ ],
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "idle": true,
+  "death": false,
+  "hurt": false,
+  "spawn": false,
+  "idle_look": false,
+  "idle_bubble": false,
+  "idle_melt": false,
+  "idle_shiver": false,
+  "spit": false,
+  "hop": true,
+  "hop_start": false,
+  "hop_stop": false,
+  "hop_left": false,
+  "hop_right": false,
+  "bound": true,
+  "bound_start": false,
+  "bound_stop": false,
+  "bound_left": false,
+  "bound_right": false,
+  "hop_to_bound": false,
+  "bound_to_hop": false,
+  "turn_left": false,
+  "turn_right": false,
+  "turn_hop": false,
+  "attack": false,
+  "attack_low": false,
+  "attack_high": false
+ },
+ "timing_ms": {
+  "idle": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "death": [
+   100,
+   100,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "hurt": [
+   100,
+   100,
+   100
+  ],
+  "spawn": [
+   100,
+   100,
+   100,
+   200,
+   200
+  ],
+  "idle_look": [
+   200,
+   300,
+   200,
+   200,
+   300,
+   200
+  ],
+  "idle_bubble": [
+   200,
+   200,
+   200,
+   100,
+   100,
+   200
+  ],
+  "idle_melt": [
+   200,
+   200,
+   300,
+   200,
+   100,
+   200
+  ],
+  "idle_shiver": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "spit": [
+   100,
+   100,
+   100,
+   200,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "hop": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "hop_start": [
+   100
+  ],
+  "hop_stop": [
+   100
+  ],
+  "hop_left": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "hop_right": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "bound": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "bound_start": [
+   100,
+   100
+  ],
+  "bound_stop": [
+   100,
+   100,
+   100
+  ],
+  "bound_left": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "bound_right": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "hop_to_bound": [
+   100
+  ],
+  "bound_to_hop": [
+   100,
+   100
+  ],
+  "turn_left": [
+   100,
+   100,
+   100
+  ],
+  "turn_right": [
+   100,
+   100,
+   100
+  ],
+  "turn_hop": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "attack": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "attack_low": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "attack_high": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ]
+ },
+ "height_px": {
+  "idle": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "death": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hurt": [
+   0,
+   0,
+   0
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "idle_look": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "idle_bubble": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "idle_melt": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "idle_shiver": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "spit": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hop": [
+   0,
+   0,
+   8,
+   11,
+   8,
+   0,
+   0,
+   0
+  ],
+  "hop_start": [
+   0
+  ],
+  "hop_stop": [
+   0
+  ],
+  "hop_left": [
+   0,
+   0,
+   8,
+   11,
+   8,
+   0,
+   0,
+   0
+  ],
+  "hop_right": [
+   0,
+   0,
+   8,
+   11,
+   8,
+   0,
+   0,
+   0
+  ],
+  "bound": [
+   0,
+   0,
+   8,
+   11,
+   8,
+   0
+  ],
+  "bound_start": [
+   0,
+   0
+  ],
+  "bound_stop": [
+   0,
+   0,
+   0
+  ],
+  "bound_left": [
+   0,
+   0,
+   8,
+   11,
+   8,
+   0
+  ],
+  "bound_right": [
+   0,
+   0,
+   8,
+   11,
+   8,
+   0
+  ],
+  "hop_to_bound": [
+   0
+  ],
+  "bound_to_hop": [
+   0,
+   0
+  ],
+  "turn_left": [
+   0,
+   4,
+   0
+  ],
+  "turn_right": [
+   0,
+   4,
+   0
+  ],
+  "turn_hop": [
+   0,
+   9,
+   13,
+   0
+  ],
+  "attack": [
+   0,
+   0,
+   0,
+   0,
+   6,
+   16,
+   22,
+   12,
+   0,
+   0,
+   0
+  ],
+  "attack_low": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   7,
+   9,
+   5,
+   0,
+   0,
+   0
+  ],
+  "attack_high": [
+   0,
+   0,
+   0,
+   0,
+   10,
+   24,
+   30,
+   16,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "idle": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "death": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hurt": [
+   0,
+   0,
+   0
+  ],
+  "spawn": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "idle_look": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "idle_bubble": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "idle_melt": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "idle_shiver": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "spit": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hop": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hop_start": [
+   0
+  ],
+  "hop_stop": [
+   0
+  ],
+  "hop_left": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hop_right": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "bound": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "bound_start": [
+   0,
+   0
+  ],
+  "bound_stop": [
+   0,
+   0,
+   0
+  ],
+  "bound_left": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "bound_right": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "hop_to_bound": [
+   0
+  ],
+  "bound_to_hop": [
+   0,
+   0
+  ],
+  "turn_left": [
+   0,
+   0,
+   0
+  ],
+  "turn_right": [
+   0,
+   0,
+   0
+  ],
+  "turn_hop": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "attack": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "attack_low": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "attack_high": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "events": {
+  "spit": {
+   "anticipation": 0,
+   "release": 500,
+   "recovery_end": 1000
+  },
+  "attack": {
+   "anticipation": 0,
+   "takeoff": 400,
+   "active_start": 600,
+   "impact": 700,
+   "active_end": 800,
+   "recovery_end": 1100
+  },
+  "attack_low": {
+   "anticipation": 0,
+   "takeoff": 400,
+   "active_start": 600,
+   "impact": 700,
+   "active_end": 800,
+   "recovery_end": 1100
+  },
+  "attack_high": {
+   "anticipation": 0,
+   "takeoff": 400,
+   "active_start": 600,
+   "impact": 700,
+   "active_end": 800,
+   "recovery_end": 1100
+  }
+ },
+ "frame_semantics": {
+  "idle": [
+   "settle",
+   "rise",
+   "rise",
+   "tallest",
+   "fall",
+   "settle"
+  ],
+  "death": [
+   "recoil",
+   "wobble",
+   "sag",
+   "sag_deeper",
+   "melt",
+   "puddle",
+   "puddle_spread",
+   "puddle_hold"
+  ],
+  "hurt": [
+   "squash_back",
+   "overshoot",
+   "settle"
+  ],
+  "spawn": [
+   "puddle",
+   "swell",
+   "stretch",
+   "squash",
+   "rest"
+  ],
+  "idle_look": [
+   "turn_left",
+   "look_left",
+   "back",
+   "turn_right",
+   "look_right",
+   "settle"
+  ],
+  "idle_bubble": [
+   "gather",
+   "bulge",
+   "bulge_up",
+   "bubble",
+   "pop",
+   "settle"
+  ],
+  "idle_melt": [
+   "sag",
+   "sag_deeper",
+   "flat",
+   "gather",
+   "upright",
+   "settle"
+  ],
+  "idle_shiver": [
+   "left",
+   "right",
+   "left.2",
+   "right.2",
+   "ease",
+   "settle"
+  ],
+  "spit": [
+   "notice",
+   "swell",
+   "swell_more",
+   "full",
+   "snap",
+   "follow",
+   "recoil",
+   "wobble",
+   "settle"
+  ],
+  "hop": [
+   "crouch",
+   "takeoff",
+   "rise",
+   "apex",
+   "fall",
+   "land",
+   "recover",
+   "rest"
+  ],
+  "hop_start": [
+   "gather"
+  ],
+  "hop_stop": [
+   "settle"
+  ],
+  "hop_left": [
+   "crouch",
+   "takeoff",
+   "rise",
+   "apex",
+   "fall",
+   "land",
+   "recover",
+   "rest"
+  ],
+  "hop_right": [
+   "crouch",
+   "takeoff",
+   "rise",
+   "apex",
+   "fall",
+   "land",
+   "recover",
+   "rest"
+  ],
+  "bound": [
+   "squash",
+   "takeoff",
+   "rise",
+   "apex",
+   "fall",
+   "touch"
+  ],
+  "bound_start": [
+   "gather",
+   "squash"
+  ],
+  "bound_stop": [
+   "squash",
+   "recover",
+   "settle"
+  ],
+  "bound_left": [
+   "squash",
+   "takeoff",
+   "rise",
+   "apex",
+   "fall",
+   "touch"
+  ],
+  "bound_right": [
+   "squash",
+   "takeoff",
+   "rise",
+   "apex",
+   "fall",
+   "touch"
+  ],
+  "hop_to_bound": [
+   "squash"
+  ],
+  "bound_to_hop": [
+   "squash",
+   "recover"
+  ],
+  "turn_left": [
+   "crouch",
+   "hop",
+   "land"
+  ],
+  "turn_right": [
+   "crouch",
+   "hop",
+   "land"
+  ],
+  "turn_hop": [
+   "crouch",
+   "rise",
+   "apex",
+   "land"
+  ],
+  "attack": [
+   "notice",
+   "wind_back",
+   "crouch",
+   "coiled",
+   "takeoff",
+   "flight",
+   "strike",
+   "impact",
+   "land",
+   "recoil",
+   "settle"
+  ],
+  "attack_low": [
+   "notice",
+   "wind_back",
+   "crouch",
+   "coiled",
+   "takeoff",
+   "flight",
+   "strike",
+   "impact",
+   "land",
+   "recoil",
+   "settle"
+  ],
+  "attack_high": [
+   "notice",
+   "wind_back",
+   "crouch",
+   "coiled",
+   "takeoff",
+   "flight",
+   "strike",
+   "impact",
+   "land",
+   "recoil",
+   "settle"
+  ]
+ },
+ "pose_style": {
+  "idle": "deutlich (user 2026-09-25)",
+  "death": "neutral (user 2026-09-25)",
+  "hurt": "neutral (user 2026-09-25)",
+  "spawn": "deutlich (user 2026-09-25)",
+  "idle_look": "neutral",
+  "idle_bubble": "neutral",
+  "idle_melt": "neutral",
+  "idle_shiver": "neutral",
+  "spit": "deutlich (like the lunge)",
+  "hop": "neutral",
+  "hop_start": "neutral",
+  "hop_stop": "neutral",
+  "hop_left": "neutral",
+  "hop_right": "neutral",
+  "bound": "neutral",
+  "bound_start": "neutral",
+  "bound_stop": "neutral",
+  "bound_left": "neutral",
+  "bound_right": "neutral",
+  "hop_to_bound": "neutral",
+  "bound_to_hop": "neutral",
+  "turn_left": "neutral",
+  "turn_right": "neutral",
+  "turn_hop": "neutral",
+  "attack": "deutlich (user 2026-09-25)",
+  "attack_low": "deutlich (user 2026-09-25)",
+  "attack_high": "deutlich (user 2026-09-25)"
+ },
+ "variant": "sprout",
+ "variant_scale": 1.0,
+ "palette_ramp": {
+  "lo": 36,
+  "hi": 216,
+  "dark": 0.28,
+  "mid": 0.5,
+  "white": 0.75,
+  "outline_max": 8,
+  "eye_min": 240,
+  "note": "User 2026-09-25 (palette-ramp shader, proposal accepted): grey g -> t=(g-lo)/(hi-lo); t<mid: tint*(dark..1); t>=mid: tint towards white by up to `white`; g<outline_max stays black, g>=eye_min stays white and glows. Single source for the compare page and the game (library.json). Since 2026-10-09 (forms): the game's shader encodes the sampled grey once more before the ramp (docs/pipeline/README.md, Frame colours in creature shaders), so every constant here counts for that encoded grey; glow_lo..glow_hi is the band hot (stored 200, encoded 229): a form's glow (the magma form's cracks), drawn in the form's glow colour.",
+  "glow_lo": 226,
+  "glow_hi": 232
+ },
+ "pixel_size": 0.0144,
+ "ground_anchor": [
+  48,
+  64
+ ],
+ "camera_elevation_deg": 25.0,
+ "runtime": {
+  "gaits": {
+   "hop": {
+    "speed_mps": 0.95,
+    "loop": "hop",
+    "start": "hop_start",
+    "exits": {
+     "0": {
+      "stop": "hop_stop",
+      "left": "hop_left",
+      "right": "hop_right",
+      "to": {
+       "bound": "hop_to_bound"
+      }
+     }
+    },
+    "hop_turn": false
+   },
+   "bound": {
+    "speed_mps": 1.2667,
+    "loop": "bound",
+    "start": "bound_start",
+    "exits": {
+     "0": {
+      "stop": "bound_stop",
+      "left": "bound_left",
+      "right": "bound_right",
+      "to": {
+       "hop": "bound_to_hop"
+      }
+     }
+    },
+    "hop_turn": true
+   }
+  },
+  "enters": {
+   "hop_start": [
+    "hop",
+    0
+   ],
+   "hop_left": [
+    "hop",
+    0
+   ],
+   "hop_right": [
+    "hop",
+    0
+   ],
+   "bound_start": [
+    "bound",
+    1
+   ],
+   "bound_left": [
+    "bound",
+    0
+   ],
+   "bound_right": [
+    "bound",
+    0
+   ],
+   "hop_to_bound": [
+    "bound",
+    1
+   ],
+   "bound_to_hop": [
+    "hop",
+    7
+   ]
+  },
+  "turns": {
+   "hop_left": -1,
+   "hop_right": 1,
+   "bound_left": -1,
+   "bound_right": 1,
+   "turn_left": -1,
+   "turn_right": 1
+  },
+  "rest_clip": "idle",
+  "stand_turns": {
+   "left": "turn_left",
+   "right": "turn_right",
+   "hop": "turn_hop",
+   "hop_pose": 2
+  }
+ },
+ "feet_m": {
+  "idle": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "death": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "hurt": [
+   [],
+   [],
+   []
+  ],
+  "spawn": [
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "idle_look": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "idle_bubble": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "idle_melt": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "idle_shiver": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "spit": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "hop": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "hop_start": [
+   []
+  ],
+  "hop_stop": [
+   []
+  ],
+  "hop_left": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "hop_right": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "bound": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "bound_start": [
+   [],
+   []
+  ],
+  "bound_stop": [
+   [],
+   [],
+   []
+  ],
+  "bound_left": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "bound_right": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "hop_to_bound": [
+   []
+  ],
+  "bound_to_hop": [
+   [],
+   []
+  ],
+  "turn_left": [
+   [],
+   [],
+   []
+  ],
+  "turn_right": [
+   [],
+   [],
+   []
+  ],
+  "turn_hop": [
+   [],
+   [],
+   [],
+   []
+  ],
+  "attack": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "attack_low": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "attack_high": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ]
+ },
+ "travel_m": {
+  "hop": [
+   0.0,
+   0.19,
+   0.19,
+   0.19,
+   0.19,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "hop_start": [
+   0.0
+  ],
+  "hop_stop": [
+   0.0
+  ],
+  "hop_left": [
+   0.0,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "hop_right": [
+   0.0,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "bound": [
+   0.0,
+   0.19,
+   0.19,
+   0.19,
+   0.19,
+   0.0
+  ],
+  "bound_start": [
+   0.0,
+   0.0
+  ],
+  "bound_stop": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "bound_left": [
+   0.0,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.0
+  ],
+  "bound_right": [
+   0.0,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.0
+  ],
+  "hop_to_bound": [
+   0.0
+  ],
+  "bound_to_hop": [
+   0.0,
+   0.0
+  ],
+  "turn_left": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "turn_right": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "turn_hop": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "attack": [
+   0.0,
+   0.0,
+   0.0,
+   0.304,
+   0.304,
+   0.304,
+   0.304,
+   0.304,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "attack_low": [
+   0.0,
+   0.0,
+   0.0,
+   0.304,
+   0.304,
+   0.304,
+   0.304,
+   0.304,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "attack_high": [
+   0.0,
+   0.0,
+   0.0,
+   0.304,
+   0.304,
+   0.304,
+   0.304,
+   0.304,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "travel_side_m": {
+  "hop_left": [
+   0.0,
+   -0.1344,
+   -0.1344,
+   -0.1344,
+   -0.1344,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "hop_right": [
+   0.0,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "bound_left": [
+   0.0,
+   -0.1344,
+   -0.1344,
+   -0.1344,
+   -0.1344,
+   0.0
+  ],
+  "bound_right": [
+   0.0,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.1344,
+   0.0
+  ]
+ }
+}

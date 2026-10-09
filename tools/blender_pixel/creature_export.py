@@ -28,6 +28,13 @@ reads build/sprites/<creature>_<variant>/exports and writes <version>_<variant>/
 and ground_cycle_m scale by source_model.targets.<variant>.height_px / source_model.target.height_px.
 Nothing outside the version folder is touched.
 
+Forms (the Slime's looks by its element: another body, material or attachment on the same rig and clips, at
+the same size; character.json "forms"):
+
+    python3 tools/blender_pixel/creature_export.py slime --version v4 --variant sprout
+
+reads build/sprites/<creature>_<form>/exports and writes <version>_<form>/ unscaled.
+
 Layered builds (the Ancients: body look + FX layer per ground set from creature_layers.py):
 
     python3 tools/blender_pixel/creature_export.py sylvaroth --version v2 --layers
@@ -127,13 +134,32 @@ def _scaled_runtime(runtime: dict, scale: float) -> dict:
     return out
 
 
+def _forms(char: dict) -> dict:
+    """The table of a creature's forms for the game (library.json "forms" of its plain export): per form its
+    element, whether it wears the plain frames, its body's width against the plain body's (from its render
+    width) and what the game dresses it with (character.json forms.<id>.game: glow, halo, light)."""
+    plain_width = char["source_model"]["target_width_px"]
+    table = {}
+    for form_id, form in char["forms"].items():
+        if not isinstance(form, dict):
+            continue
+        row = {"element": form["element"], **form.get("game", {})}
+        if form.get("plain"):
+            row["plain"] = True
+        if "target_width_px" in form:
+            row["radius"] = round(form["target_width_px"] / plain_width, 4)
+        table[form_id] = row
+    return table
+
+
 def export(creature: str, version: str, variant: str | None = None) -> dict:
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
     src = REPO / "build" / "sprites" / (f"{creature}_{variant}" if variant else creature) / "exports"
     folder = f"{version}_{variant}" if variant else version
     scale = 1.0
-    if variant:
+    is_form = bool(variant) and variant in char.get("forms", {})
+    if variant and not is_form:
         sm = char["source_model"]
         scale = sm["targets"][variant]["height_px"] / sm["target"]["height_px"]
     rel_root = f"assets/runtime/creatures/{creature}/{folder}"
@@ -155,6 +181,8 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
         library["variant_scale"] = round(scale, 4)
     if "palette_ramp" in char:
         library["palette_ramp"] = char["palette_ramp"]
+    if "forms" in char and not variant:
+        library["forms"] = _forms(char)
     if char.get("game_pivot_by_direction") == "static":
         from PIL import Image
         px = library["pivot"][0]
@@ -226,6 +254,10 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
         "canonical_reference": char["canonical_reference"],
         "canonical_reference_sha256": char["canonical_reference_sha256"],
         "build": (f"python3 tools/blender_pixel/build.py {creature} {' '.join(clips)}" if not variant else
+                  f"blender --background --factory-startup --python tools/blender_pixel/characters/{creature}/build_master.py"
+                  f" -- --form={variant} --save-copy=build/variants/{creature}_{variant}.blend; python3 tools/blender_pixel/build.py"
+                  f" {creature} static {' '.join(clips)} --blend build/variants/{creature}_{variant}.blend --out build/sprites/{creature}_{variant}"
+                  if is_form else
                   f"blender --background --factory-startup --python tools/blender_pixel/characters/{creature}/build_master.py"
                   f" -- --save-copy=build/variants/{creature}_{variant}.blend --target={variant}; python3 tools/blender_pixel/build.py"
                   f" {creature} static {' '.join(clips)} --blend build/variants/{creature}_{variant}.blend --out build/sprites/{creature}_{variant}"),

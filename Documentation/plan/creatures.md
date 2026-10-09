@@ -92,7 +92,9 @@ state and decisions in "Locomotion rework package" at the end of this section).
 Done and approved: Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch and, since
 2026-10-08, the Glutkäfer (tripod walk and scuttle, quick step turns instead
 of a hop, a natural stance, an extended rig, four idle variants; details in
-`docs/pipeline/README.md` "Glutkäfer (runtime v2)"); open: Eisschnepfe, Slime.
+`docs/pipeline/README.md` "Glutkäfer (runtime v2)"), the Eisschnepfe
+(2026-10-09) and, as the last figure, the Slime (2026-10-09): the package is
+complete.
 
 **One world-contact rule for all actors** (player, every mob, Ancients, future
 ones):
@@ -368,10 +370,68 @@ an octant per clip), the takeoff and landing clips carry the height at the
 ground, an attack starts on a beat facing its prey; wings of 10 bones, stance
 B, four perch variants, three versions of the wing beat and two of the dive, a
 third attack (the Eissplitter-Salve with `IceShard`, the first flying object,
-test values), pace by size also in the air, one pivot, 13 new sounds), then
-the Slime (open; in a fresh session). Per figure the user is
+test values), pace by size also in the air, one pivot, 13 new sounds), and
+last the Slime (done, approved 2026-10-09, branch
+`feature/slime-locomotion-variety`: the rule read for a body without feet: the
+way lies in the air alone, the base stands on the ground and the body steps
+on with each pose of a flight; a calm hop of 8 poses as before and a chain of
+6 poses for the chase (0.95 and 1.27 m/s), starts, stops, curves at the
+takeoff, changes, a small hop per octant on the spot and one high hop to its
+foe in a fight; the lunge keeps its poses, timing and events, its way lies in
+its flight and its length follows the size class's reach; a class's hops
+follow its body; two more looks of the lunge, four idle variants, two kinds
+of swing-after bones, a second attack (the gel spit with `GelLump`, test
+values; `MobProjectile` is the shared base with `IceShard`), sounds pitched by
+the size). **The package is complete (2026-10-09).** Per figure the user was
 asked how the rule reads for it (Slime hops, Eisschnepfe flies and hops,
 Fadenfuchs runs and jumps, Kiesel-Molch rams).
+
+**Slime forms (user 2026-10-09, with the Slime's rework):** a Slime wears a
+form by its element, so the element reads from the silhouette. One table
+(`tools/blender_pixel/characters/slime/character.json` `forms`, exported with
+the plain Slime and read by `SlimeForm`) says how a form is built and what the
+game shows of it. Built: the leaf sprout (nature), the magma cracks (flame; the
+glow runs through the cracks by a shader and lights the ground), the puddle
+body (water), the halo (sun; a ring of light and a real light). Element effects
+as test values: frost chills by touch and spit, a flame Slime's lunge leaves
+embers, the puddle form runs flat under some of the player's blows. Queue
+(wanted by the user, not built): ice spikes or a crystal crown (frost), a stone
+cap (earth), a glowing core (moon or star), a crystal shell, the drop shape;
+later the animal ears with a tail, the antennae with wings and the propeller;
+event slimes (the pumpkin face, the layered one) later still. Details:
+`docs/pipeline/README.md` "Slime (runtime v4, approved 2026-10-09)".
+
+**Slime spawn behaviour and habitat (user 2026-10-09; decided, not built: the
+next slime session builds it first, then the forms of the queue).** Today a
+chunk holds one slime with a chance of 30 %, its element rolled regardless of
+the place (the five base elements alike, sun, moon and star 0.9 % together),
+at any time of day (`MobDirector.spawn_for`). Decided, each asked with
+options:
+- **Habitat by biome, weighted:** in its home biome a slime carries the home
+  element in 60 % of the cases, else one of the others: grass, grove and
+  forest are nature's, stone and desert earth's, the swamp water's, the ash
+  flame's, the snow frost's. Every form has a home, strangers turn up
+  everywhere (picked over strict habitats and over today's free roll).
+- **Small groups:** the chance per chunk stays; a spawn is one slime in 40 %,
+  two in 40 % and three in 20 % of the cases, all of one element, sizes
+  mixed, at most one large (about 80 % more slimes; picked over singles and
+  over rare nests of 3 to 5).
+- **The celestial elements by the time of day:** their chance stays 0.9 %; a
+  sun slime is there by day alone, a moon slime by night, a star slime at
+  dusk and dawn, and its place is empty outside its time (picked over "as
+  today" and over 3 %).
+- **A life of their own ("Mehr Eigenleben"; test values where numbers come):**
+  the puddle form is not slowed in shallow water and likes to wander along a
+  shore; the magma form takes no lava damage (today half) and walks through
+  lava; the frost slime does not sink into snow; slimes stay in their home
+  biome and turn back at its edge; the leaf slime rests at night (asleep
+  until it is disturbed).
+- **Caves and dungeons (user 2026-10-09):** once the caves and the dungeons
+  exist (A4.8 and after), slimes get spawns of their own there, so the forms
+  can be used underground too; rules and forms for it are asked then.
+Note for the build: wild slimes come from the seed, so new spawn rules change
+which slime stands where in existing worlds; saves are not touched (defeats
+are kept by spawn id).
 
 Binding decisions for every figure (user 2026-10-02): every gait gets a start
 out of the stance, a stop after the left and the right strike, gait-change

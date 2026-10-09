@@ -1,0 +1,167 @@
+extends SceneTree
+## Stepping through a rift (A4.8 caves, WorldSpaces), headless in the real
+## app on a test world:
+##   * entering: the cave becomes the app's world, the overworld is parked
+##     as it stands, the player stands on the arrival hall's floor beside the
+##     way back, the rift tool and the base controller are the cave's;
+##   * the cave is rock with the layout's floors, no props, no mobs;
+##   * no rift core can be placed underground;
+##   * an edit in the cave is saved into the cave's own folder, never into
+##     the overworld's edits;
+##   * the cave view hides the rock over the player's floor, the cave is dark;
+##   * leaving: the same overworld again, the player where they stepped in;
+##   * a cave left with unsaved edits keeps them until the next save, and
+##     "load last save" drops them;
+##   * a reopened world reads the cave's saved edits again;
+##   * deleting the world takes its caves along.
+
+const SEED := "1"
+const WAIT_FRAMES := 4000
+const WAIT_MSEC := 90000
+## The edited columns (from the arrival's column), their height and revision.
+const EDIT_OFFSETS := [Vector2i(6,0),Vector2i(7,0)]
+const EDIT_STEPS := 2
+## Frames the freed app takes to release what it held.
+const QUIET_FRAMES := 30
+
+var checks := 0
+var failures := 0
+var app: Node
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func run() -> void:
+	await _travels()
+	# Nothing of the worlds is held here any more: the app goes, then the run.
+	await _end()
+
+func _travels() -> void:
+	app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	check(str(app.catalogue_root).begins_with("user://duskroot_test_runs"),"a test run never uses the player's worlds")
+	var created: Dictionary = app.catalogue.create("Cave Test %d" % Time.get_ticks_msec(),SEED)
+	check(created.ok,"the test world is created")
+	var descriptor: WorldDescriptor = created.descriptor
+	await _open(descriptor)
+	var overworld: GeneratedWorld = app.world_root
+	# Untyped on purpose: naming WorldSpaces here would make this script hold
+	# its scripts and their preloaded creature assets until the engine exits.
+	var spaces: Node = app.spaces
+	var generator := overworld.runtime.generator
+	var rift := _first_rift(generator)
+	check(not rift.is_empty(),"the world holds a rift")
+	check(spaces.gates!=null and not spaces.in_cave(),"the overworld shows its gates")
+	var tool: Node = app.tool
+	var stood: Vector3 = app.player.position
+	check(spaces.enter(rift),"the player steps into the rift")
+	check(spaces.busy() and not app.player.controls_enabled,"the player is held between the spaces")
+	await _travel()
+	var cave: GeneratedWorld = app.world_root
+	check(cave!=overworld and cave.cave!=null and cave.space==str(rift.id) and cave.status=="READY","the cave is the app's world (%s)" % cave.status)
+	check(not overworld.is_inside_tree() and overworld.status=="READY" and overworld.parked,"the overworld is parked as it stands")
+	check(app.tool!=tool and app.tool.world==cave and app.base.world==cave and app.mobs==null,"tool and base are the cave's, no mobs")
+	var layout := cave.cave
+	var feet: Vector3 = app.player.position
+	var floor := float(layout.rooms[0].level)*CaveLayout.STEP
+	check(absf(feet.y-floor)<0.3 and Vector2(feet.x,feet.z).distance_to(layout.arrival)<1.0,"the player stands on the arrival hall's floor (%s, floor %.2f)" % [str(feet),floor])
+	check(app.player.controls_enabled and app.player.is_physics_processing(),"the player moves again")
+	var way_back: Dictionary = spaces.gates.gate_at(Vector3(layout.exit_centre.x,floor,layout.exit_centre.y))
+	check(not way_back.is_empty() and str(way_back.id)==str(rift.id),"the way back lies in the arrival hall")
+	check(cave.prop_field.keys_on(TerrainEdits.column_at(feet.x,feet.z)).is_empty() and cave.terrain.size()>0,"rock without props")
+	var cell: Dictionary = cave.cell_at(feet.x,feet.z)
+	var view: DepthCutaway = cave.structure_view.depth_view
+	check(view.view.has("cut") and view.hides(feet+Vector3.UP*(DepthCutaway.CAVE_CUT_METRES+0.5)) and not view.hides(feet+Vector3.UP*0.5),"the cave view hides the rock over the player's floor")
+	# The view holds its world's authority: let go of it before the world goes.
+	view = null
+	check(is_equal_approx(app.spaces.darkness(),1.0) and app.environment_settings.ambient_light_energy<=app.CAVE_AMBIENT_ENERGY+0.001,"the cave is dark")
+	check(str(cell.get("biome",""))==CaveLayout.BIOME and int(cell.get("level",0))==int(layout.rooms[0].level),"the cells are the layout's")
+	# Everything but a home: no rift core underground.
+	var spot := TerrainEdits.column_at(feet.x,feet.z)+Vector2i(3,3)
+	var core: Dictionary = cave.submit_structure({"intent_id":"local:test:1:1","actor":"local","op":"place","base_revision":cave.builds.revision(),"kind":"core","column":[spot.x,spot.y],"rot":0})
+	check(not core.ok and str(core.reason)=="underground","no rift core underground (%s)" % str(core.reason))
+	# An edit in the cave, saved.
+	var home := TerrainEdits.column_at(feet.x,feet.z)
+	cave.edits.set_column(home+EDIT_OFFSETS[0],Vector3i(int(layout.rooms[0].level)+EDIT_STEPS,TerrainEdits.HARD,TerrainEdits.NO_WATER),cave.edits.revision+1)
+	check(app.session.save_session(),"the session saves in the cave")
+	var folder: String = app.catalogue.folder_for(descriptor.world_id)
+	var cave_folder := folder+"/"+WorldCatalogue.CAVES_FOLDER+"/"+str(rift.id)
+	check(DirAccess.dir_exists_absolute(cave_folder) and _files(cave_folder,".dked")==1,"the cave's edits lie in its own folder")
+	check(_files(folder+"/"+WorldCatalogue.EDITS_FOLDER,".dked")==0,"the overworld's edits hold none of it")
+	# A second edit stays unsaved over the way out and back in.
+	cave.edits.set_column(home+EDIT_OFFSETS[1],Vector3i(int(layout.rooms[0].level)+EDIT_STEPS,TerrainEdits.HARD,TerrainEdits.NO_WATER),cave.edits.revision+1)
+	check(spaces.leave(),"the player steps back")
+	await _travel()
+	check(app.world_root==overworld and overworld.is_inside_tree() and not overworld.parked and not spaces.in_cave(),"the same overworld again")
+	check(app.tool==tool and app.tool.world==overworld and app.mobs!=null,"with its own tool and mobs")
+	check(not overworld.structure_view.depth_view.view.has("cut") and is_zero_approx(app.spaces.darkness()),"the cave view and its dark are gone")
+	check(app.player.position.distance_to(stood)<0.5 and app.player.controls_enabled,"the player stands where they stepped in")
+	check(not is_instance_valid(cave) or cave.is_queued_for_deletion(),"the cave's world is gone")
+	check(spaces.enter(rift),"the player steps in again")
+	await _travel()
+	cave = app.world_root
+	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and cave.edits.has_column(home+EDIT_OFFSETS[1]),"the cave kept its saved and its unsaved edits")
+	app.session.load_session()
+	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and not cave.edits.has_column(home+EDIT_OFFSETS[1]),"load last save drops the unsaved edit")
+	# A reopened world reads the cave again.
+	check(app.close_world(false),"the world closes inside the cave")
+	check(not is_instance_valid(overworld) or overworld.is_queued_for_deletion() or not overworld.is_inside_tree(),"the parked overworld is freed with it")
+	await _open(descriptor)
+	check(app.world_root.cave==null and not app.spaces.in_cave(),"a world opens in the overworld")
+	check(app.spaces.enter(app.world_root.runtime.generator.rift_sites().by_id(app.world_root.runtime.generator,str(rift.id))),"its rift leads in again")
+	await _travel()
+	cave = app.world_root
+	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and not cave.edits.has_column(home+EDIT_OFFSETS[1]),"the cave reads its saved edits")
+	check(app.close_world(false),"the world closes")
+	for frame in range(4): await process_frame
+	var deleted: Dictionary = app.catalogue.delete(descriptor.world_id)
+	check(deleted.ok and not DirAccess.dir_exists_absolute(folder),"deleting the world takes its caves along (%s)" % str(deleted.get("message","")))
+
+func _end() -> void:
+	# A stream still playing when the process ends is held by the audio
+	# server (test_load_job.gd): stop them and let the app go first.
+	for player: Node in app.find_children("*","AudioStreamPlayer",true,false)+app.find_children("*","AudioStreamPlayer3D",true,false):
+		player.call("stop")
+	app.queue_free()
+	for frame in range(QUIET_FRAMES): await process_frame
+	print("CAVE TRAVEL TESTS: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures else 0)
+
+func _open(descriptor: WorldDescriptor) -> void:
+	check(app.open_world(descriptor,"flame"),"the world opens")
+	var waited := Time.get_ticks_msec()
+	for frame in range(WAIT_FRAMES):
+		if app.world_root!=null: app.world_root.started_usec = Time.get_ticks_usec()
+		await process_frame
+		if app.world_ready or app.world_root==null or Time.get_ticks_msec()-waited>WAIT_MSEC: break
+	check(app.world_ready and app.started,"the world is ready")
+
+func _travel() -> void:
+	var waited := Time.get_ticks_msec()
+	for frame in range(WAIT_FRAMES):
+		if app.world_root is GeneratedWorld and app.world_root.status=="LOADING": app.world_root.started_usec = Time.get_ticks_usec()
+		await physics_frame
+		if not app.spaces.busy() or Time.get_ticks_msec()-waited>WAIT_MSEC: break
+	check(not app.spaces.busy(),"the player arrives")
+
+## The first rift of the regions round the spawn.
+func _first_rift(generator: TerracedWorldGenerator) -> Dictionary:
+	for ry in range(0,2):
+		for rx in range(0,2):
+			var rift := generator.rift_sites().site(generator,Vector2i(rx,ry))
+			if int(rift.kind)!=TerrainRifts.NONE: return rift
+	return {}
+
+static func _files(folder: String, suffix: String) -> int:
+	var count := 0
+	if DirAccess.dir_exists_absolute(folder):
+		for file: String in DirAccess.get_files_at(folder):
+			if file.ends_with(suffix): count += 1
+	return count

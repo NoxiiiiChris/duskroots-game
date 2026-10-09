@@ -12,7 +12,7 @@
   "level": 2,
   "element": "water",
   "elements": "all",
-  "sprite": "slime/v3",
+  "sprite": "slime/v4",
   "hearts": 2,
   "stats": [
     3,
@@ -21,22 +21,22 @@
   ],
   "variants": [
     {
-      "sprite": "slime/v3",
+      "sprite": "slime/v4",
       "element": "nature",
       "hidden": false
     },
     {
-      "sprite": "slime/v3",
+      "sprite": "slime/v4",
       "element": "water",
       "hidden": false
     },
     {
-      "sprite": "slime/v3",
+      "sprite": "slime/v4",
       "element": "flame",
       "hidden": false
     },
     {
-      "sprite": "slime/v3",
+      "sprite": "slime/v4",
       "element": "sun",
       "hidden": false
     }

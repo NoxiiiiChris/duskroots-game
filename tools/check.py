@@ -226,6 +226,11 @@ commands = [
     # A4.8: cliff drops (walls and one-way rails, dug steps judged alone, the
     # closed rail over deep water, a shoved mob) and the fall damage rules.
     ('cliff-drop-tests', ['--headless', '--script', 'res://tests/test_cliff_drops.gd']),
+    # A4.8: caves (layouts per rift and tier walked to everywhere, rift sites).
+    ('cave-tests', ['--headless', '--script', 'res://tests/test_caves.gd']),
+    # A4.8: stepping through a rift in the real app (the cave as the app's
+    # world, the parked overworld, the cave's own saved edits, world deletion).
+    ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
     # The damage numbers (text, colours, bundles of steady damage, the switch).
     ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
     # Water plants (2026-10-08): the scatter's water layer on the natural
@@ -265,6 +270,14 @@ commands = [
     # and pad, wheel turns, Ctrl/Cmd + wheel zoom, matter list, collapse by
     # frames, every old entry reachable, nothing left of the old selection UI).
     ('mode-wheel-tests', ['--headless', '--script', 'res://tests/test_mode_wheel.gd']),
+    # Locomotion rework (complete 2026-10-09): each mob led through its gaits
+    # outside a world (paces against its gait table, only planned clips, turns,
+    # changes, its fight); the Slime's also guards its forms and both shaders.
+    ('fadenfuchs-gait-tests', ['--headless', '--script', 'res://tests/test_fadenfuchs_gaits.gd']),
+    ('kieselmolch-gait-tests', ['--headless', '--script', 'res://tests/test_kieselmolch_gaits.gd']),
+    ('glutkaefer-gait-tests', ['--headless', '--script', 'res://tests/test_glutkaefer_gaits.gd']),
+    ('eisschnepfe-gait-tests', ['--headless', '--script', 'res://tests/test_eisschnepfe_gaits.gd']),
+    ('slime-gait-tests', ['--headless', '--script', 'res://tests/test_slime_gaits.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
