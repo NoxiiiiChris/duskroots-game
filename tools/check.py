@@ -237,6 +237,9 @@ commands = [
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),
+    # Deleting a built world (2026-10-09): structure regions in edits/ go with
+    # the world, a foreign file there still blocks the deletion.
+    ('world-delete-tests', ['--headless', '--script', 'res://tests/test_world_delete.gd']),
     # A4.95: loading (LoadJob phases and progress; the app's load of a real
     # world: every phase at its counter, no play before all are done, cancel,
     # a stale request, a failed world; warm-up and threaded preload).
