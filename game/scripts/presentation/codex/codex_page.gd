@@ -23,6 +23,9 @@ const ROW_GAP := 5
 const RULE_HEIGHT := 5
 const RULE_DIAMOND := 2
 ## Glyph pixels per texel of a large title.
+## Between a caption and its field, and between a field and the button beside it.
+const CAPTION_GAP := 1
+const BESIDE_GAP := 4
 const TITLE_SCALE := 2
 const DEFAULT_WIDTH := 172
 
@@ -122,21 +125,34 @@ func rule() -> Control:
 	column.add_child(mark)
 	return mark
 
-## Small dim label over a field.
-func caption(text: String) -> Label:
-	var label := ink(text,INK_DIM)
-	column.add_child(label)
-	return label
-
 ## A wrapped note in dim ink, left aligned.
 func note(text: String) -> Label:
 	return line(text,INK_DIM,HORIZONTAL_ALIGNMENT_LEFT)
 
-## A line of text to type into, underlined in ink.
-func field(value: String, placeholder: String, limit: int) -> LineEdit:
+## A field with its dim caption close above it; `beside` (a small button)
+## shares the field's row and is reached with down from the field.
+func captioned_field(caption_text: String, value: String, placeholder: String, limit: int, beside: Control = null) -> LineEdit:
+	var block := VBoxContainer.new()
+	block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	block.add_theme_constant_override("separation",CAPTION_GAP)
+	column.add_child(block)
+	block.add_child(ink(caption_text,INK_DIM))
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation",BESIDE_GAP)
+	block.add_child(row)
 	var edit := InkField.new(value,placeholder,limit)
+	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	edit.focus_entered.connect(func() -> void: _focus = edit)
-	column.add_child(edit)
+	row.add_child(edit)
+	if beside!=null:
+		beside.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		beside.focus_entered.connect(func() -> void: _focus = beside)
+		row.add_child(beside)
+		# The field keeps left and right for its caret.
+		edit.focus_neighbor_bottom = edit.get_path_to(beside)
+		beside.focus_neighbor_top = beside.get_path_to(edit)
+		beside.focus_neighbor_left = beside.get_path_to(edit)
 	return edit
 
 ## A row to pick from a list, with a colour mark; `marked` shows the choice.
@@ -236,6 +252,26 @@ class InkButton extends Button:
 	func _sound(id: StringName) -> void:
 		var audio := AudioDirector.of(self)
 		if audio!=null: audio.play(id)
+
+## A small die in ink (roll again): outlined, red while it has the focus.
+class InkDice extends InkButton:
+	const SIDE := 11
+	## Pip positions of a five, in texels from the die's corner.
+	const PIPS := [Vector2i(2,2),Vector2i(7,2),Vector2i(4,4),Vector2i(2,7),Vector2i(7,7)]
+	const PIP := 2
+
+	func _init() -> void:
+		super("",CodexPage.INK)
+		custom_minimum_size = Vector2(SIDE,SIDE)
+
+	func _draw() -> void:
+		var colour := CodexPage.INK_RED if has_focus() and not disabled else ink_colour
+		var corner := Vector2i(floori((size.x-SIDE)*0.5),floori((size.y-SIDE)*0.5))
+		draw_rect(Rect2(corner.x+1,corner.y,SIDE-2,1),colour)
+		draw_rect(Rect2(corner.x+1,corner.y+SIDE-1,SIDE-2,1),colour)
+		draw_rect(Rect2(corner.x,corner.y+1,1,SIDE-2),colour)
+		draw_rect(Rect2(corner.x+SIDE-1,corner.y+1,1,SIDE-2),colour)
+		for pip: Vector2i in PIPS: draw_rect(Rect2(corner+pip,Vector2i(PIP,PIP)),colour)
 
 ## Text field in ink: an ink underline, red while it has the focus.
 class InkField extends LineEdit:

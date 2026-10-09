@@ -138,6 +138,7 @@ func run() -> void:
 	await process_frame
 	left_page = codex.content(CodexBook.Side.LEFT) as CodexPage
 	var choice_page := codex.content(CodexBook.Side.RIGHT) as ElementChoicePage
+	check(left_page.column.get_combined_minimum_size().y<=codex.page_size.y-CodexPage.MARGIN_TOP-CodexPage.MARGIN_BOTTOM,"the new world's left page fits its sheet")
 	var rolled: String = menu._rolled_seed
 	var hint := left_page.find_child("SeedHint",true,false) as Label
 	check(rolled!="" and menu.draft_seed_value()==rolled and hint.text=="Rolled: "+rolled,"the seed is rolled and shown when the page opens")

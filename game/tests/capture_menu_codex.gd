@@ -38,13 +38,24 @@ func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		var parts := argument.split("x")
 		if parts.size()==2 and parts[0].is_valid_int() and parts[1].is_valid_int(): size = Vector2i(int(parts[0]),int(parts[1]))
-	root.size = size
-	prefix = "%dx%d" % [size.x,size.y]
 	directory = ProjectSettings.globalize_path("res://../artifacts/a495-menus")
 	DirAccess.make_dir_recursive_absolute(directory)
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
+	# The app's display settings size the window when it starts, so the review
+	# size is set after that. A window larger than its screen is shrunk: take the first
+	# screen that holds it, and name the shots after the size really drawn.
+	for screen in range(DisplayServer.get_screen_count()):
+		var usable := DisplayServer.screen_get_usable_rect(screen).size
+		if usable.x>=size.x and usable.y>=size.y:
+			root.current_screen = screen
+			break
+	root.size = size
+	for frame in range(SETTLE_FRAMES): await process_frame
+	var drawn := Vector2i(root.get_texture().get_size())
+	prefix = "%dx%d" % [drawn.x,drawn.y]
+	if drawn!=size: print("capture: asked for ",size,", the window draws ",drawn)
 	for old: WorldDescriptor in app.catalogue.list(): app.catalogue.delete(old.world_id)
 	await shot("title")
 	# Play: the codex opens (a shot per beat), then the calm fade.

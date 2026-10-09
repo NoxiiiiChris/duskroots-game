@@ -20,12 +20,14 @@ static func new_world_left(name_text: String, seed_text: String, hint: String, p
 	var page := CodexPage.new()
 	page.heading(DuskrootLocale.t("CODEX_CHRONICLE"))
 	page.title(DuskrootLocale.t("NEW_WORLD_HEADING"))
-	page.caption(DuskrootLocale.t("NEW_WORLD_NAME"))
-	var name_field := page.field(name_text,DuskrootLocale.t("NEW_WORLD_NAME_PLACEHOLDER"),WorldDescriptor.NAME_LIMIT)
+	var name_field := page.captioned_field(DuskrootLocale.t("NEW_WORLD_NAME"),name_text,DuskrootLocale.t("NEW_WORLD_NAME_PLACEHOLDER"),WorldDescriptor.NAME_LIMIT)
 	name_field.name = "WorldName"
 	name_field.text_changed.connect(on.name_changed)
-	page.caption(DuskrootLocale.t("NEW_WORLD_SEED_SHORT"))
-	var seed_field := page.field(seed_text,DuskrootLocale.t("NEW_WORLD_SEED_PLACEHOLDER"),SEED_LIMIT)
+	# The die beside the seed rolls again.
+	var dice := CodexPage.InkDice.new()
+	dice.name = "RollSeed"
+	dice.pressed.connect(on.roll)
+	var seed_field := page.captioned_field(DuskrootLocale.t("NEW_WORLD_SEED_SHORT"),seed_text,DuskrootLocale.t("NEW_WORLD_SEED_PLACEHOLDER"),SEED_LIMIT,dice)
 	seed_field.name = "WorldSeed"
 	seed_field.text_changed.connect(on.seed_changed)
 	var seed_hint := page.note(hint)
@@ -33,7 +35,6 @@ static func new_world_left(name_text: String, seed_text: String, hint: String, p
 	var planet := InkPlanet.new(NEW_PLANET_PIXELS,preview)
 	planet.name = "NewPlanet"
 	page.add(planet)
-	page.button(DuskrootLocale.t("NEW_WORLD_ROLL"),on.roll,true).name = "RollSeed"
 	page.spacer()
 	page.button(DuskrootLocale.t("COMMON_BACK"),on.back,true).name = "NewWorldBack"
 	page.remember_focus(name_field)

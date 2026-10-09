@@ -51,6 +51,8 @@ const ORBIT_FLOAT_PIXELS := 4.0
 const ORBIT_FLOAT_SECONDS := 3.0
 ## Name of the descriptor that only shows a draft's planet (never stored).
 const DRAFT_NAME := "Preview"
+## The shut codex fades this long once the new world's planet has left it.
+const CLOSED_BOOK_FADE_SECONDS := 0.4
 
 func configure(owner_app: Node) -> void:
 	app = owner_app
@@ -390,7 +392,7 @@ func _take_off(target: WorldDescriptor, element_id: String) -> void:
 	flight = PlanetFlight.start(app.menu,preview,from)
 	var closing := book
 	if not app.open_world(target,element_id): return
-	closing.close(_drop_closing_book)
+	closing.close(_fade_closing_book)
 	# The loading screen below has to be laid out before the target is known.
 	await get_tree().process_frame
 	if flight==null or loading_screen==null or not is_instance_valid(loading_screen):
@@ -405,6 +407,15 @@ func _landed() -> void:
 	flight = null
 	if loading_screen!=null and is_instance_valid(loading_screen): loading_screen.planet_arrived(planet)
 	_drop_closing_book()
+
+## The shut codex fades while the planet still grows, so it never shows
+## from under the landed planet.
+func _fade_closing_book() -> void:
+	if closing_book==null or not is_instance_valid(closing_book): return
+	if flight==null:
+		_drop_closing_book()
+		return
+	closing_book.create_tween().tween_property(closing_book,"modulate:a",0.0,CLOSED_BOOK_FADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _drop_closing_book() -> void:
 	# The shut codex leaves when the planet has landed (or the flight ended).
