@@ -21,7 +21,7 @@ from character.json "ramps" and draws shapes with them (plates, seams, bands;
 `ramp_palette.py` proves that every tone stays on its ramp under the light).
 A look is a function (node tree, object-space position) -> colour socket,
 built from the helpers below: masks are 0/1 sockets (`less`, `seams`,
-`cell_pick`, `dots`, `oval`, `stripes`, `facing`, `both_of`, `either`, `invert`),
+`cell_pick`, `dots`, `oval`, `stripes`, `along`, `facing`, `both_of`, `either`, `invert`),
 `pick` chooses between two tones.
 """
 from __future__ import annotations
@@ -181,6 +181,15 @@ def axis(nt: bpy.types.NodeTree, at: Socket, index: int, absolute: bool = False)
     node = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(at, node.inputs[0])
     return _math(nt, "ABSOLUTE", node.outputs[index]) if absolute else node.outputs[index]
+
+
+def along(nt: bpy.types.NodeTree, at: Socket, way: tuple) -> Socket:
+    """The position measured along the direction `way` (metres): a tilted coordinate for layers and bands."""
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    nt.links.new(at, dot.inputs[0])
+    dot.inputs[1].default_value = tuple(Vector(way).normalized())
+    return dot.outputs["Value"]
 
 
 def oval(nt: bpy.types.NodeTree, at: Socket, centre: tuple, radii: tuple, mirror_x: bool = False) -> Socket:

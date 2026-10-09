@@ -28,6 +28,22 @@ uniform float ramp_mid = 0.5;
 uniform float ramp_white = 0.75;
 uniform float outline_max = 8.0;
 uniform float eye_min = 240.0;
+// A form's glow band (SlimeForm; character.json palette_ramp glow_lo, glow_hi: the band "hot", e.g. the
+// magma form's cracks). Greys in it are not ramped: they glow in glow_colour, unlit, by day and by night.
+// With glow_flow the glow runs down through the band in waves between glow_colour and glow_ember, stepped
+// in time (the world's beat) and in brightness (glow_steps levels): pixel art, never a smooth gradient.
+// The colours are sRGB values as they are meant to show. Unset (glow_lo above every grey) nothing glows.
+uniform float glow_lo = 256.0;
+uniform float glow_hi = -1.0;
+uniform vec4 glow_colour = vec4(1.0);
+uniform vec4 glow_ember = vec4(1.0);
+uniform float glow_flow = 0.0;          // waves a second (0: a steady glow)
+uniform float glow_wave_texels = 16.0;  // a wave's length down the body
+uniform float glow_steps = 3.0;
+uniform vec2 frame_px = vec2(96.0);     // library.json frame_size
+const float FLOW_BEAT = 0.1;            // s: the world's beat
+const float FLOW_SWAY = 0.18;           // how far a wave's front leans from column to column (waves)
+const float FLOW_COLUMNS = 0.9;         // how fast that lean changes along the texel columns (rad per texel)
 
 float linear_to_srgb(float c) {
 	return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055;
@@ -52,8 +68,15 @@ void fragment() {
 	float eye = step(eye_min, g);
 	vec3 col = mix(body, vec3(1.0), eye) * (1.0 - step(g, outline_max - 0.5));
 	col = mix(col, vec3(1.0), flash * 0.7);
-	ALBEDO = srgb_to_linear(col);
-	EMISSION = vec3(eye * eye_glow);
+	// The glow band: its waves run down the frame's texel rows, a step every beat.
+	float glow = step(glow_lo, g) * step(g, glow_hi);
+	vec2 texel = floor(UV * frame_px);
+	float beat = floor(TIME / FLOW_BEAT) * FLOW_BEAT;
+	float wave = 0.5 + 0.5 * sin(6.2831853 * (texel.y / glow_wave_texels - beat * glow_flow + sin(texel.x * FLOW_COLUMNS) * FLOW_SWAY));
+	float level = glow_flow > 0.0 ? floor(wave * glow_steps + 0.5) / glow_steps : 1.0;
+	vec3 hot = mix(mix(glow_ember.rgb, glow_colour.rgb, level), vec3(1.0), flash * 0.7);
+	ALBEDO = srgb_to_linear(col) * (1.0 - glow);
+	EMISSION = vec3(eye * eye_glow) + hot * glow;
 	DR_SPRITE_WORLD_NORMAL
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

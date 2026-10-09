@@ -6,3 +6,4 @@ art/blender/creatures/kieselmolch/source/*.glb filter=lfs diff=lfs merge=lfs -te
 art/blender/creatures/erzknacker/source/*.glb filter=lfs diff=lfs merge=lfs -text
 art/blender/creatures/hohlspinne/source/*.glb filter=lfs diff=lfs merge=lfs -text
 art/blender/creatures/glimmfalter/source/*.glb filter=lfs diff=lfs merge=lfs -text
+art/blender/creatures/elemental_earth/source/*.glb filter=lfs diff=lfs merge=lfs -text

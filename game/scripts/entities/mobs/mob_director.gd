@@ -23,6 +23,8 @@ const STARTER_RING := 12
 ## Slime, 30 % juveniles. Wild only until the taming mechanic arrives.
 const FADENFUCHS_CHANCE := 0.08
 const FADENFUCHS_JUVENILE_CHANCE := 0.3
+## The marker of a slime's lunge on which it lands (its hit window's end).
+const SLIME_LANDING := "active_end"
 
 var world: GeneratedWorld
 var player: CharacterBody3D
@@ -234,6 +236,8 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	brain.defeated.connect(_on_defeated.bind(spawn.spawn_id))
 	entity.damaged.connect(DamageNumbers.on_creature.bind(slime,SlimeMotion.BODY_HEIGHT*slime.body_scale))
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
+	slime.spat.connect(_on_slime_spat.bind(brain))
+	slime.marker_reached.connect(_on_slime_marker.bind(brain))
 	brains[spawn.spawn_id] = brain
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
 
@@ -281,7 +285,31 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 	var slime := brain.motion
 	impacts.strike({"at":slime.global_position,"reach":slime.body_radius+SlimeMotion.CONTACT_MARGIN,"sure":[player],
 		"damage":SlimeBrain.CONTACT_DAMAGE*brain.reach(),"push":SlimeBrain.CONTACT_PUSH*brain.reach(),"element":brain.entity.primary_element,
+		"effects":brain.touch_effects(),
 		"source":slime,"name":"slime","weight":SlimeMotion.WEIGHT*slime.body_scale,"ground":false})
+
+## A slime's spit left it: the lump flies to the spot its foe stands on
+## (GelLump; it hits only the player).
+func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> void:
+	if brain.state==SlimeBrain.State.DEAD or not is_instance_valid(player): return
+	var at := player.global_position
+	var hit := world.terrain_ray(at.x,at.z)
+	var lump := GelLump.new()
+	lump.tint = brain.motion.element_tint
+	lump.element = brain.entity.primary_element
+	add_child(lump)
+	lump.launch(brain.motion,from,hit.position if not hit.is_empty() else at,SlimeBrain.SPIT_DAMAGE*brain.reach(),brain.touch_effects(),"slime",brain.motion.body_scale)
+
+## A flame slime's lunge landed (the marker its hit window ends on): it
+## leaves embers there for a moment (a small SlagPuddle).
+func _on_slime_marker(label: String, brain: SlimeBrain) -> void:
+	if label!=SLIME_LANDING or brain.state==SlimeBrain.State.DEAD or not brain.leaves_embers(): return
+	var slime := brain.motion
+	var hit := world.terrain_ray(slime.global_position.x,slime.global_position.z)
+	var embers := SlagPuddle.new()
+	embers.configure(player,authority,SlimeBrain.EMBER_REACH*slime.body_scale,SlimeBrain.EMBER_SECONDS,SlimeBrain.EMBER_BURN_SHARE)
+	add_child(embers)
+	embers.global_position = hit.position if not hit.is_empty() else slime.global_position
 
 ## Mining noise (the rift tool dissolved `materials` at `at`).
 func noise(at: Vector3, materials: Array) -> void:
@@ -292,6 +320,8 @@ func clear() -> void:
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.motion.queue_free()
 	brains.clear()
+	for child: Node in get_children():
+		if child is GelLump or child is SlagPuddle: child.queue_free()
 	for moosling: Moosling in mooslings.values():
 		if is_instance_valid(moosling): moosling.queue_free()
 	mooslings.clear()
