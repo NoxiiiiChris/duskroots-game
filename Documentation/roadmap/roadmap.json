@@ -299,8 +299,8 @@
     {
       "id": "A4.95",
       "name": "Menu codex and real preloading",
-      "status": "planned",
-      "when": "after A4.8 and A4.9, before A5 (user 2026-10-07)",
+      "status": "active",
+      "when": "in progress since 2026-10-08 (user: build it now although A4.8 and A4.9 are open); first part in main since 2026-10-09",
       "summary": "The menus get the Dämmerkodex look, subtle but visible, and give the game real time to preload behind their animations. Decided with the user on a clickable mockup (three rounds, 2026-10-07; mockup https://claude.ai/artifact/WcfBNP1sCLzS1gE8UybrTe, integration plan https://claude.ai/artifact/MQJPvwA5q7BPpLq6akm6CE). A5 builds its server list and join flow on this package's loading foundation, so it comes first; other sessions touching the menus, app.gd, the loading screen, SettingsSchema/InputBindings or the codex build should coordinate with it.",
       "parts": [
         "Screens: title with the closed codex floating in space; world list in space with the planet in a medallion orbit (bronze ring, runes, travelling rift crystal, breathing veins) and mini planets per row; new world and world details in the open codex (chapter Chronik); settings in the open codex; loading with the orbit and a new bar; pause with accents only, no book. The mockup's nebula space backdrop goes into dr_ui_space_backdrop.gdshader.",
@@ -323,7 +323,8 @@
         "Every default binding (keyboard, mouse, controller) has an icon in both styles; the recolour is deterministic with no unknown colours; the icons' provenance hashes are checked in tools/check.py; the user approves an icon sheet before integration."
       ],
       "open": [
-        "Packages in order: load foundation, prewarm, world stats, codex menu assets, shared parts, screens (title and pause split out of app.gd), controls, final check; one commit each on its own branch.",
+        "In main since 2026-10-09 (on the user's word): the load foundation (LoadJob, warm-up, shared preload), world statistics, the menu assets and input icons, title, world list, world details, new world with the planet flight, loading and pause screens, the settings in the open codex, the codex font version 2 (sharp s) and the element symbols (eight elements, two styles, also in the HUD).",
+        "Still to build, in this order: the mode wheel (A4.8 part 6, its own branch on top of this one; keys Tab / right click / M, decided 2026-10-09), then the controls package (all keyboard and mouse actions rebindable, schema groups), WorldPrewarm (prewarm and adoption with the deadline hold), input icons by the printed key on other keyboard layouts, the final check with the full suite and a capture pass.",
         "Sounds for page turns, the planet flight and the ring at the package's audio check."
       ]
     },

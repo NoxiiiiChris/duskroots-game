@@ -45,7 +45,7 @@ In order; the IDs stay (user 2026-09-30).
 | 7 | A4.8 | Depth, water and caves | in progress | in progress since 2026-09-30 |
 | – | A4.6 | Caves | absorbed into another phase | moved into A4.8 (user 2026-09-30) |
 | 8 | A4.9 | Magic and ash biomes: the rest | next | directly after A4.8 (user 2026-09-30) |
-| 9 | A4.95 | Menu codex and real preloading | planned | after A4.8 and A4.9, before A5 (user 2026-10-07) |
+| 9 | A4.95 | Menu codex and real preloading | in progress | in progress since 2026-10-08 (user: build it now although A4.8 and A4.9 are open); first part in main since 2026-10-09 |
 | 10 | A5 | Co-op core | planned | after A4.95 (menu codex, user 2026-10-07) |
 | 11 | A5.5 | Map and compass | planned | after A5 (decided and planned 2026-09-28, not built) |
 | 12 | A6 | Progression | planned | after A5.5 |
@@ -180,7 +180,7 @@ Open questions (ask the user):
 
 See: [Biome package decision (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2026-09-29--phase-a47); [Fragment mobs (§8.1)](plan/creatures.md#81-fragment-mobs-user-2026-09-29); [Fragment mobs log](progress/fragment-mobs.md).
 
-### A4.95 Menu codex and real preloading (planned)
+### A4.95 Menu codex and real preloading (in progress)
 
 The menus get the Dämmerkodex look, subtle but visible, and give the game real time to preload behind their animations. Decided with the user on a clickable mockup (three rounds, 2026-10-07; mockup https://claude.ai/artifact/WcfBNP1sCLzS1gE8UybrTe, integration plan https://claude.ai/artifact/MQJPvwA5q7BPpLq6akm6CE). A5 builds its server list and join flow on this package's loading foundation, so it comes first; other sessions touching the menus, app.gd, the loading screen, SettingsSchema/InputBindings or the codex build should coordinate with it.
 
@@ -208,7 +208,8 @@ Exit criteria:
 
 Open questions (ask the user):
 
-- Packages in order: load foundation, prewarm, world stats, codex menu assets, shared parts, screens (title and pause split out of app.gd), controls, final check; one commit each on its own branch.
+- In main since 2026-10-09 (on the user's word): the load foundation (LoadJob, warm-up, shared preload), world statistics, the menu assets and input icons, title, world list, world details, new world with the planet flight, loading and pause screens, the settings in the open codex, the codex font version 2 (sharp s) and the element symbols (eight elements, two styles, also in the HUD).
+- Still to build, in this order: the mode wheel (A4.8 part 6, its own branch on top of this one; keys Tab / right click / M, decided 2026-10-09), then the controls package (all keyboard and mouse actions rebindable, schema groups), WorldPrewarm (prewarm and adoption with the deadline hold), input icons by the printed key on other keyboard layouts, the final check with the full suite and a capture pass.
 - Sounds for page turns, the planet flight and the ring at the package's audio check.
 
 ### A5 Co-op core (planned)
