@@ -5,7 +5,8 @@ extends CharacterBody3D
 ## user 2026-10-09). The way lies in the air alone: on the ground its base
 ## stands, and the body steps on with each pose of a flight. Its facing turns
 ## at a takeoff or with a hop on the spot, never on the ground. A hop's height
-## is its clip's (height_px per pose, stepped with the pose).
+## is its clip's (height_px per pose, stepped with the pose). By its element it
+## wears a form (SlimeForm: its own frames, a glow, a light).
 signal marker_reached(name: String)
 signal contact_hit(target: Node3D)
 ## Its spit left it (the spit clip's release): from where, along which way.
@@ -20,6 +21,8 @@ const IDLE := "idle"
 const WALK := "walk"
 const DEATH := "death"
 const SPIT := "spit"
+## The clip of a duck under a blow (it runs flat and rights itself).
+const DUCK := "idle_melt"
 ## Its gaits (library.json runtime.gaits): the calm hop with a rest between
 ## two hops, and the chain of the chase.
 const GAIT_CALM := "hop"
@@ -78,6 +81,9 @@ var look_direction := Vector3.ZERO
 var hurried := false
 ## The lunge's way, taken where it begins.
 var committed_direction := Vector3.ZERO
+## The lunge's length against the normal size class's (SlimeBrain.reach; user
+## 2026-10-09: it follows the class's reach like its damage and its range).
+var lunge_scale := 1.0
 ## A lunge or the spit asked for (its clip; ""): it starts from the stance,
 ## turned to its aim.
 var pending := ""
@@ -87,8 +93,11 @@ var contact_targets: Array[Node3D] = []
 var paused := false
 var locomotion_enabled := true
 var preview_loop := false
-## Element colour (Entity.ELEMENT_TINTS) mapped through the palette ramp; flash 0..1 = hit flash.
+## Its element (set_element): the colour of its gel (Entity.ELEMENT_TINTS,
+## mapped through the palette ramp) and the form it wears; flash 0..1 = hit flash.
+var element := ""
 var element_tint := Color.WHITE
+var form := SlimeForm.new()
 var flash := 0.0
 var eye_material := ShaderMaterial.new()
 var marker_log: Array[String] = []
@@ -110,11 +119,6 @@ var body_shape := CollisionShape3D.new()
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
 	add_to_group(GroundCoverField.ACTOR_GROUP)
-	# One library and one set of frames for every slime (read-only, shared).
-	var library: Dictionary = FragmentMob._library(DATA_ROOT)
-	data = library.data
-	visual.sprite_frames = library.frames
-	walker = GaitWalker.new(data,facing)
 	add_to_group(GaitWalker.GROUP)
 	visual.scale = CardinalFacing.UPRIGHT_SCALE
 	visual.offset = Vector2(0,24)
@@ -126,17 +130,37 @@ func _ready() -> void:
 	# scene so it darkens at night; grey bands map onto the element ramp and
 	# only the eyes keep a faint glow.
 	eye_material.shader = RAMP_SHADER
-	var ramp: Dictionary = data.get("palette_ramp",{})
-	for key in ["lo","hi","dark","mid","white"]:
-		if ramp.has(key): eye_material.set_shader_parameter("ramp_"+key,float(ramp[key]))
-	for key in ["outline_max","eye_min"]:
-		if ramp.has(key): eye_material.set_shader_parameter(key,float(ramp[key]))
 	visual.material_override = eye_material
 	sun_shadow = SpriteSunShadow.attach(visual)
 	contact_shadow = ContactShadow.create(CONTACT_SHADOW_SIZE)
 	add_child(contact_shadow)
 	body_shape.shape = capsule
 	add_child(body_shape)
+	_dress()
+
+## Its element: the colour of its gel and the form it wears (SlimeForm). Set
+## while it stands (its spawn): the form brings its own frames.
+func set_element(of_element: String) -> void:
+	element = of_element
+	if contact_shadow!=null: _dress()
+
+## Loads the frames of its element's form (one library and one set of frames
+## for every slime of a form: read-only, shared) and dresses it.
+func _dress() -> void:
+	if form.light!=null: form.light.queue_free()
+	eye_material.next_pass = null
+	element_tint = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
+	form = SlimeForm.new(element,FragmentMob._library(DATA_ROOT).data)
+	var library: Dictionary = FragmentMob._library(SlimeForm.root(DATA_ROOT,element))
+	data = library.data
+	visual.sprite_frames = library.frames
+	walker = GaitWalker.new(data,facing)
+	var ramp: Dictionary = data.get("palette_ramp",{})
+	for key: String in ["lo","hi","dark","mid","white"]:
+		if ramp.has(key): eye_material.set_shader_parameter("ramp_"+key,float(ramp[key]))
+	for key: String in ["outline_max","eye_min"]:
+		if ramp.has(key): eye_material.set_shader_parameter(key,float(ramp[key]))
+	form.dress(self)
 	_apply_body()
 	render_pose()
 
@@ -147,7 +171,7 @@ func set_body_scale(factor: float) -> void:
 	if contact_shadow!=null: _apply_body()
 
 func _apply_body() -> void:
-	body_radius = BODY_RADIUS*body_scale
+	body_radius = BODY_RADIUS*body_scale*form.radius()
 	visual.pixel_size = PIXEL_SIZE*body_scale
 	capsule.radius = body_radius
 	capsule.height = maxf(body_radius*2.0,BODY_HEIGHT*body_scale)
@@ -159,6 +183,7 @@ func _apply_body() -> void:
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*body_scale)
 	set_meta(GroundCoverField.SINK_META,capsule.height*COVER_SINK_SHARE)
+	form.fit(self)
 
 ## A blow met the body (WorldImpacts): its driver decides what it does.
 func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
@@ -227,6 +252,14 @@ func play_hurt() -> bool:
 	walker.halt()
 	begin("hurt")
 	_sfx(&"sfx_cr_slime_hurt")
+	return true
+
+## It ducks under a blow (a puddle form, SlimeBrain): it runs flat where it
+## stands. False where it cannot (in the air, mid turn, acting).
+func duck() -> bool:
+	if dead or acting() or not _may_cut() or not data.timing_ms.has(DUCK): return false
+	walker.halt()
+	begin(DUCK)
 	return true
 
 ## Emerges from the ground; locomotion and attacks wait until it has finished.
@@ -400,12 +433,11 @@ func _advance_own(delta: float) -> void:
 		_set_height(float(data.height_px[state][frame_at(time_ms)]))
 
 ## A lunge's pose ended: the body makes that pose's way (library.json
-## travel_m) along the way the lunge took. Its length is the same for every
-## size class (user 2026-10-09: the lunge's length stays).
+## travel_m, times lunge_scale) along the way the lunge took.
 func _leap(pose: int) -> void:
 	if dead or not locomotion_enabled or not state in LUNGES or committed_direction.is_zero_approx(): return
 	var metres := GaitMotion.pose_travel(data,state,pose).y
-	if metres>0.0: move_and_collide(committed_direction*metres*pace)
+	if metres>0.0: move_and_collide(committed_direction*metres*lunge_scale*pace)
 
 ## The hop's height with the pose shown; leaving and meeting the ground is heard.
 func _set_height(texels: float) -> void:
@@ -434,9 +466,12 @@ func render_pose() -> void:
 	visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)+ground_lift
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
-	eye_material.set_shader_parameter("frame_texture",visual.sprite_frames.get_frame_texture(animation,visual.frame))
+	var texture := visual.sprite_frames.get_frame_texture(animation,visual.frame)
+	eye_material.set_shader_parameter("frame_texture",texture)
+	form.show_frame(texture)
 	eye_material.set_shader_parameter("element_tint",element_tint)
 	eye_material.set_shader_parameter("flash",flash)
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
+	form.look(self,delta)

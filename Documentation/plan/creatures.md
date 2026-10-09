@@ -73,7 +73,9 @@ state and decisions in "Locomotion rework package" at the end of this section).
 Done and approved: Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch and, since
 2026-10-08, the Glutkäfer (tripod walk and scuttle, quick step turns instead
 of a hop, a natural stance, an extended rig, four idle variants; details in
-`docs/pipeline/README.md` "Glutkäfer (runtime v2)"); open: Eisschnepfe, Slime.
+`docs/pipeline/README.md` "Glutkäfer (runtime v2)"), the Eisschnepfe
+(2026-10-09) and, as the last figure, the Slime (2026-10-09): the package is
+complete.
 
 **One world-contact rule for all actors** (player, every mob, Ancients, future
 ones):
@@ -349,10 +351,36 @@ an octant per clip), the takeoff and landing clips carry the height at the
 ground, an attack starts on a beat facing its prey; wings of 10 bones, stance
 B, four perch variants, three versions of the wing beat and two of the dive, a
 third attack (the Eissplitter-Salve with `IceShard`, the first flying object,
-test values), pace by size also in the air, one pivot, 13 new sounds), then
-the Slime (open; in a fresh session). Per figure the user is
+test values), pace by size also in the air, one pivot, 13 new sounds), and
+last the Slime (done, approved 2026-10-09, branch
+`feature/slime-locomotion-variety`: the rule read for a body without feet: the
+way lies in the air alone, the base stands on the ground and the body steps
+on with each pose of a flight; a calm hop of 8 poses as before and a chain of
+6 poses for the chase (0.95 and 1.27 m/s), starts, stops, curves at the
+takeoff, changes, a small hop per octant on the spot and one high hop to its
+foe in a fight; the lunge keeps its poses, timing and events, its way lies in
+its flight and its length follows the size class's reach; a class's hops
+follow its body; two more looks of the lunge, four idle variants, two kinds
+of swing-after bones, a second attack (the gel spit with `GelLump`, test
+values; `MobProjectile` is the shared base with `IceShard`), sounds pitched by
+the size). **The package is complete (2026-10-09).** Per figure the user was
 asked how the rule reads for it (Slime hops, Eisschnepfe flies and hops,
 Fadenfuchs runs and jumps, Kiesel-Molch rams).
+
+**Slime forms (user 2026-10-09, with the Slime's rework):** a Slime wears a
+form by its element, so the element reads from the silhouette. One table
+(`tools/blender_pixel/characters/slime/character.json` `forms`, exported with
+the plain Slime and read by `SlimeForm`) says how a form is built and what the
+game shows of it. Built: the leaf sprout (nature), the magma cracks (flame; the
+glow runs through the cracks by a shader and lights the ground), the puddle
+body (water), the halo (sun; a ring of light and a real light). Element effects
+as test values: frost chills by touch and spit, a flame Slime's lunge leaves
+embers, the puddle form runs flat under some of the player's blows. Queue
+(wanted by the user, not built): ice spikes or a crystal crown (frost), a stone
+cap (earth), a glowing core (moon or star), a crystal shell, the drop shape;
+later the animal ears with a tail, the antennae with wings and the propeller;
+event slimes (the pumpkin face, the layered one) later still. Details:
+`docs/pipeline/README.md` "Slime (runtime v4, approved 2026-10-09)".
 
 Binding decisions for every figure (user 2026-10-02): every gait gets a start
 out of the stance, a stop after the left and the right strike, gait-change

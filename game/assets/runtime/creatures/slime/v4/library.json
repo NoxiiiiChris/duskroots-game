@@ -943,7 +943,54 @@
   "white": 0.75,
   "outline_max": 8,
   "eye_min": 240,
-  "note": "User 2026-09-25 (palette-ramp shader, proposal accepted): grey g -> t=(g-lo)/(hi-lo); t<mid: tint*(dark..1); t>=mid: tint towards white by up to `white`; g<outline_max stays black, g>=eye_min stays white and glows. Single source for the compare page and the game (library.json)."
+  "note": "User 2026-09-25 (palette-ramp shader, proposal accepted): grey g -> t=(g-lo)/(hi-lo); t<mid: tint*(dark..1); t>=mid: tint towards white by up to `white`; g<outline_max stays black, g>=eye_min stays white and glows. Single source for the compare page and the game (library.json). Since 2026-10-09 (forms): the game's shader encodes the sampled grey once more before the ramp (docs/pipeline/README.md, Frame colours in creature shaders), so every constant here counts for that encoded grey; glow_lo..glow_hi is the band hot (stored 200, encoded 229): a form's glow (the magma form's cracks), drawn in the form's glow colour.",
+  "glow_lo": 226,
+  "glow_hi": 232
+ },
+ "forms": {
+  "sprout": {
+   "element": "nature"
+  },
+  "magma": {
+   "element": "flame",
+   "glow": [
+    255,
+    190,
+    80
+   ],
+   "ember": [
+    214,
+    72,
+    30
+   ],
+   "flow": 0.5,
+   "halo": {
+    "source": "band",
+    "radius": 1,
+    "strength": 0.4
+   },
+   "light": {
+    "energy": 0.4,
+    "range_m": 1.6
+   }
+  },
+  "puddle": {
+   "element": "water",
+   "radius": 1.2222
+  },
+  "halo": {
+   "element": "sun",
+   "halo": {
+    "source": "silhouette",
+    "radius": 3,
+    "strength": 0.55
+   },
+   "light": {
+    "energy": 1.0,
+    "range_m": 3.2
+   },
+   "plain": true
+  }
  },
  "pixel_size": 0.0144,
  "ground_anchor": [

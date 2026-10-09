@@ -44,18 +44,29 @@ const CORE := Color8(255,214,120)
 
 var player: CharacterBody3D
 var authority: DuskrootWorld
+## This puddle's reach (m), its seconds on the ground and the share of the
+## burn it deals (configure; the Glutkaefer's slag is the constants above).
+var radius := RADIUS
+var seconds := SECONDS
+var strength := 1.0
 var age := 0.0
 ## Seconds until the effects on the player need a refresh.
 var refresh_in := 0.0
 var sprite := Sprite3D.new()
 
-func configure(local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
+## `reach`, `lasting` and `burn_share` make a smaller, shorter, weaker one
+## (the embers a flame Slime's lunge leaves); call it before the puddle
+## enters the tree.
+func configure(local_player: CharacterBody3D, world_authority: DuskrootWorld, reach: float = RADIUS, lasting: float = SECONDS, burn_share: float = 1.0) -> void:
 	player = local_player
 	authority = world_authority
+	radius = reach
+	seconds = lasting
+	strength = burn_share
 
 func _ready() -> void:
 	sprite.texture = ImageTexture.create_from_image(_image())
-	sprite.pixel_size = RADIUS*2.0/float(TEXELS)
+	sprite.pixel_size = radius*2.0/float(TEXELS)
 	sprite.rotation_degrees = Vector3(-90.0,0.0,0.0)
 	sprite.position.y = LIFT
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -99,11 +110,11 @@ func _image() -> Image:
 
 func _physics_process(delta: float) -> void:
 	age += delta
-	if age>=SECONDS:
+	if age>=seconds:
 		queue_free()
 		return
 	# The sizzle fades out with the sprite (FADE_SECONDS).
-	if age>=SECONDS-FADE_SECONDS:
+	if age>=seconds-FADE_SECONDS:
 		var audio := AudioDirector.of(self)
 		if audio!=null and audio.is_looping(_sound_key()): audio.stop_loop(_sound_key())
 	refresh_in -= delta
@@ -111,12 +122,12 @@ func _physics_process(delta: float) -> void:
 	# On the same level only (a jump over it or a floor above stays safe);
 	# the effects are renewed halfway through their REFRESH, not every tick.
 	var offset := player.global_position-global_position
-	if Vector2(offset.x,offset.z).length()<=RADIUS and absf(offset.y)<=MobFooting.CLIMB:
-		authority.apply_effect("local","burn",REFRESH,BURN_DPS,"slag_puddle")
+	if Vector2(offset.x,offset.z).length()<=radius and absf(offset.y)<=MobFooting.CLIMB:
+		authority.apply_effect("local","burn",REFRESH,BURN_DPS*strength,"slag_puddle")
 		authority.apply_effect("local","slag",REFRESH,SLOW,"slag_puddle")
 		refresh_in = REFRESH*0.5
 
 func _process(_delta: float) -> void:
 	var pulse := floorf((0.5+0.5*sin(age*TAU*PULSE_HZ))*PULSE_STEPS)/PULSE_STEPS
-	var fade := clampf((SECONDS-age)/FADE_SECONDS,0.0,1.0)
+	var fade := clampf((seconds-age)/FADE_SECONDS,0.0,1.0)
 	sprite.modulate = Color(1.0+0.35*pulse,1.0+0.15*pulse,1.0,fade)

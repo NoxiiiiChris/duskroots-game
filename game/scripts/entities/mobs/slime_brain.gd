@@ -44,6 +44,19 @@ const SPIT_FAR := 7.0
 const SPIT_DAMAGE := 6.0
 const SPIT_COOLDOWN := 5.0
 const SPIT_FIRST := Vector2(1.0,3.0)
+## What an element's Slime does beside its look (user 2026-10-09: light
+## effects, test values). Frost: its touch and its spit chill (the share of
+## the pace taken, seconds). Flame: its lunge leaves embers where it lands (a
+## small SlagPuddle: reach in m times its size, seconds, share of the slag's
+## burn). The puddle form (water) runs flat under this share of the player's
+## blows on the ground and takes nothing from them.
+const CHILL_SLOW := 0.35
+const CHILL_SECONDS := 1.0
+const EMBER_REACH := 0.5
+const EMBER_SECONDS := 2.0
+const EMBER_BURN_SHARE := 0.6
+const DUCK_FORM := "puddle"
+const DUCK_CHANCE := 0.35
 ## In a pause it shows an idle variant this often, after this many seconds (from, to).
 const VARIANT_CHANCE := 0.6
 const VARIANT_AFTER := Vector2(0.3,1.0)
@@ -81,8 +94,9 @@ func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D,
 	target = player
 	home = slime.global_position
 	rng_state = seed_value
-	motion.element_tint = Entity.ELEMENT_TINTS.get(entity.primary_element,Color.WHITE)
+	motion.set_element(entity.primary_element)
 	motion.set_body_scale(float(SIZES[size_class].scale))
+	motion.lunge_scale = reach()
 	contact = ActorContact.new(motion,motion.body_radius,ground)
 	motion.hit_handler = take_hit
 	Footfalls.follow(motion,contact,motion.footfall_weight())
@@ -106,6 +120,10 @@ func _roll() -> float:
 ## Returns the damage dealt.
 func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
 	if state==State.DEAD: return 0.0
+	# The puddle form runs flat under some of the player's blows.
+	if amount>0.0 and attacker!=null and attacker==target and motion.form.id()==DUCK_FORM and _roll()<DUCK_CHANCE and motion.duck():
+		if state!=State.CHASE: _give_chase()
+		return 0.0
 	contact.knock(from,push)
 	if amount<=0.0: return 0.0
 	flash = HURT_FLASH_S
@@ -114,6 +132,14 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	elif state!=State.CHASE and is_instance_valid(target) and (attacker==null or attacker==target):
 		_give_chase()
 	return amount
+
+## What its touch and its spit do beside their damage (StatusEffects entries).
+func touch_effects() -> Array:
+	return [{"id":"chilled","duration":CHILL_SECONDS,"magnitude":CHILL_SLOW}] if entity.primary_element=="frost" else []
+
+## Whether its lunge leaves embers where it lands.
+func leaves_embers() -> bool:
+	return entity.primary_element=="flame"
 
 ## The lane of a lunge along `to_target` (a WorldImpacts area).
 func _lane(to_target: Vector3) -> Dictionary:

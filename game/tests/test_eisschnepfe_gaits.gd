@@ -21,6 +21,8 @@ const FOE_FAR := 9.0
 const FOE_SALVO := 7.5
 
 var failures: Array[String] = []
+## Checks made (the full suite reads the summary line, tools/check.py).
+var checks := 0
 ## What must never happen in the air, over the whole run of one bird.
 var faults := {}
 
@@ -31,6 +33,7 @@ func _ground(x: float, z: float, _from_y: float = 0.0) -> Dictionary:
 	return {"position":Vector3(x,0.0,z),"normal":Vector3.UP}
 
 func _check(ok: bool, what: String) -> void:
+	checks += 1
 	if not ok: failures.append(what)
 	print(("ok   " if ok else "FAIL ")+what)
 
@@ -187,5 +190,6 @@ func run() -> void:
 		bird.queue_free()
 		foe.queue_free()
 		await physics_frame
+	print("EISSCHNEPFE GAITS: %d checks, %d failures" % [checks,failures.size()])
 	print("EISSCHNEPFE_GAITS %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)

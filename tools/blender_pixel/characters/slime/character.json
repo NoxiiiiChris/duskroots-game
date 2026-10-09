@@ -103,6 +103,26 @@
       255,
       0,
       255
+    ],
+    "hot": [
+      200,
+      200,
+      200
+    ],
+    "crust_deep": [
+      12,
+      12,
+      12
+    ],
+    "crust": [
+      20,
+      20,
+      20
+    ],
+    "crust_hi": [
+      30,
+      30,
+      30
     ]
   },
   "palette": [
@@ -110,6 +130,21 @@
       0,
       0,
       0
+    ],
+    [
+      12,
+      12,
+      12
+    ],
+    [
+      20,
+      20,
+      20
+    ],
+    [
+      30,
+      30,
+      30
     ],
     [
       36,
@@ -157,6 +192,11 @@
       184
     ],
     [
+      200,
+      200,
+      200
+    ],
+    [
       216,
       216,
       216
@@ -171,7 +211,7 @@
     "energy_band": "no_line",
     "face_band": "eye",
     "outline_band": "outline",
-    "note": "Grey value bands sampled from the slime_v2 South reference. The game maps each grey band onto an element ramp (palette-ramp shader, user decision 2026-09-25); eye = 248 stays white and glows. The slime has no energy lines (no_line is never rendered)."
+    "note": "Grey value bands sampled from the slime_v2 South reference. The game maps each grey band onto an element ramp (palette-ramp shader, user decision 2026-09-25); eye = 248 stays white and glows. The slime has no energy lines (no_line is never rendered). Forms (2026-10-09): crust_deep, crust and crust_hi are the magma form's crust (below the gel's darkest band), hot its glowing cracks."
   },
   "canonical_reference": "game/assets/references/creatures/slime_v2_idle/south.png",
   "canonical_reference_sha256": "a073d56d8c2e85399340fe5da292864fe7fdec0832d0bf7129de374e1bc91321",
@@ -1614,7 +1654,9 @@
     "white": 0.75,
     "outline_max": 8,
     "eye_min": 240,
-    "note": "User 2026-09-25 (palette-ramp shader, proposal accepted): grey g -> t=(g-lo)/(hi-lo); t<mid: tint*(dark..1); t>=mid: tint towards white by up to `white`; g<outline_max stays black, g>=eye_min stays white and glows. Single source for the compare page and the game (library.json)."
+    "note": "User 2026-09-25 (palette-ramp shader, proposal accepted): grey g -> t=(g-lo)/(hi-lo); t<mid: tint*(dark..1); t>=mid: tint towards white by up to `white`; g<outline_max stays black, g>=eye_min stays white and glows. Single source for the compare page and the game (library.json). Since 2026-10-09 (forms): the game's shader encodes the sampled grey once more before the ramp (docs/pipeline/README.md, Frame colours in creature shaders), so every constant here counts for that encoded grey; glow_lo..glow_hi is the band hot (stored 200, encoded 229): a form's glow (the magma form's cracks), drawn in the form's glow colour.",
+    "glow_lo": 226,
+    "glow_hi": 232
   },
   "runtime": {
     "gaits": {
@@ -1701,163 +1743,357 @@
       "hop_pose": 2
     }
   },
-  "gait_review": {
-    "old_version": "v3",
-    "note": "Jede Zeile spielt denselben Ablauf in allen acht Richtungen, im 100-ms-Takt wie im Spiel. Der Slime hat keine F\u00fc\u00dfe: am Boden steht seine Basis fest (Ducken, Abdruck, Landung, Aufschwingen, Ruhe machen keinen Weg), der Weg liegt allein im Flug, und der K\u00f6rper r\u00fcckt mit jeder Flugpose um 19 cm vor. Die H\u00f6he des H\u00fcpfers hebt das Spiel (hier mitgespielt). Die alte Zeile zeigt den H\u00fcpfer von v3, wie ihn das Spiel bewegte: gleitend nach Bewegungsgewichten, auch in der Landepose am Boden. Das helle Raster liegt alle 25 cm fest auf dem Boden.",
-    "old": {
-      "hop": {
-        "clip": "walk",
-        "rate": 1.0,
-        "weights_mps": 2.0,
-        "label": "Alt (v3) \u00b7 walk, 8 Posen, 0,95 m/s: gleitet nach Bewegungsgewichten, rutscht in der Landepose 6 cm"
-      },
-      "bound": {
-        "clip": "walk",
-        "rate": 1.0,
-        "weights_mps": 2.0,
-        "label": "Alt (v3) \u00b7 derselbe walk auch in der Verfolgung (0,95 m/s, mit Pause zwischen den H\u00fcpfern)"
-      }
-    },
-    "tint": "nature"
-  },
   "clips_page": {
     "sections": [
       {
-        "title": "Alt neben neu: neu gerenderte Clips",
-        "note": "Diese Clips wurden nicht ver\u00e4ndert, aber auf dem erweiterten Rig (Kuppe und Basisrand als neue Knochen) neu gerendert; ein ge\u00e4nderter Eingang macht die alte Abnahme ung\u00fcltig, deshalb stehen sie hier noch einmal nebeneinander. Der Sprungangriff hat dieselben Posen, Zeiten und dieselbe Weite (1,52 m); neu liegt sein Weg allein in den f\u00fcnf Flugschritten (je 30 cm), Ducken und Landung stehen fest.",
+        "title": "Blattspross (Natur)",
+        "note": "F\u00fcnf Bl\u00e4tter am Master modelliert, an der Kuppe aufgeh\u00e4ngt: sie schwingen der Kuppe nach, behalten beim Stauchen ihre Gr\u00f6\u00dfe und werden beim Hochschnellen flach gedr\u00fcckt. Eigener voller Bildsatz (1200 Bilder).",
         "rows": [
           {
-            "label": "Alt (v3) \u00b7 idle (6 Posen, 1200 ms)",
-            "version": "v3",
+            "label": "Blattspross \u00b7 idle",
+            "form": "sprout",
+            "version": "v4",
             "clip": "idle"
           },
           {
-            "label": "Neu (v4) \u00b7 idle (6 Posen, 1200 ms)",
+            "label": "Blattspross \u00b7 ruhiger H\u00fcpfer",
+            "form": "sprout",
             "version": "v4",
-            "clip": "idle",
-            "compare": {
-              "version": "v3",
-              "clip": "idle"
-            }
+            "clip": "hop"
           },
           {
-            "label": "Alt (v3) \u00b7 attack, der Sprung (11 Posen, 1100 ms, 1,52 m)",
-            "version": "v3",
-            "clip": "attack",
-            "weights_mps": 4.0
-          },
-          {
-            "label": "Neu (v4) \u00b7 attack, der Sprung (11 Posen, 1100 ms, 1,52 m)",
+            "label": "Blattspross \u00b7 Kette mit Kurve nach rechts",
+            "form": "sprout",
             "version": "v4",
-            "clip": "attack",
-            "compare": {
-              "version": "v3",
-              "clip": "attack"
-            }
+            "clip": "bound_right"
           },
           {
-            "label": "Alt (v3) \u00b7 hurt (3 Posen)",
-            "version": "v3",
-            "clip": "hurt"
-          },
-          {
-            "label": "Neu (v4) \u00b7 hurt (3 Posen)",
+            "label": "Blattspross \u00b7 Dreh-H\u00fcpfer",
+            "form": "sprout",
             "version": "v4",
-            "clip": "hurt",
-            "compare": {
-              "version": "v3",
-              "clip": "hurt"
-            }
+            "clip": "turn_hop"
           },
           {
-            "label": "Alt (v3) \u00b7 spawn (5 Posen)",
-            "version": "v3",
-            "clip": "spawn"
-          },
-          {
-            "label": "Neu (v4) \u00b7 spawn (5 Posen)",
+            "label": "Blattspross \u00b7 Sprung",
+            "form": "sprout",
             "version": "v4",
-            "clip": "spawn",
-            "compare": {
-              "version": "v3",
-              "clip": "spawn"
-            }
+            "clip": "attack"
           },
           {
-            "label": "Alt (v3) \u00b7 death (8 Posen)",
-            "version": "v3",
-            "clip": "death"
-          },
-          {
-            "label": "Neu (v4) \u00b7 death (8 Posen)",
-            "version": "v4",
-            "clip": "death",
-            "compare": {
-              "version": "v3",
-              "clip": "death"
-            }
-          }
-        ]
-      },
-      {
-        "title": "Neu: zwei weitere Bilder des Sprungs",
-        "note": "Gleiche Weite, gleiche Zeiten und Ereignisse wie der Sprung oben; das Spiel w\u00fcrfelt (die H\u00e4lfte der Spr\u00fcnge der bekannte, je ein Viertel diese beiden).",
-        "rows": [
-          {
-            "label": "attack_low \u00b7 flacher Vorsto\u00df (9 Texel hoch)",
-            "version": "v4",
-            "clip": "attack_low"
-          },
-          {
-            "label": "attack_high \u00b7 hoher Bogen, flach aufklatschend (30 Texel hoch)",
+            "label": "Blattspross \u00b7 hoher Sprung",
+            "form": "sprout",
             "version": "v4",
             "clip": "attack_high"
-          }
-        ]
-      },
-      {
-        "title": "Neu: Gel-Spucke (zweiter Angriff, Testwerte)",
-        "note": "Aus 4 bis 7 m: 0,5 s Aufbl\u00e4hen als Ansage, dann schnellt er vor und schleudert einen Gelklumpen im Bogen auf die Stelle, an der du stehst (6 Schaden, alle 5 s). Der Klumpen ist eine eigene kleine Figur aus dem Gel des Slime-Masters und tr\u00e4gt die Elementfarbe.",
-        "rows": [
+          },
           {
-            "label": "spit \u00b7 9 Posen, 1000 ms, der Klumpen l\u00f6st sich mit Pose 4 (nach 500 ms)",
+            "label": "Blattspross \u00b7 Gel-Spucke",
+            "form": "sprout",
             "version": "v4",
             "clip": "spit"
           },
           {
-            "label": "Der Gelklumpen im Flug (4 Posen, 13 Texel)",
-            "root": "slime_lump",
-            "version": "v1",
-            "clip": "fly"
-          }
-        ]
-      },
-      {
-        "title": "Neu: vier Idle-Varianten",
-        "note": "Einmal-Clips in den Pausen beim Umherziehen (in 60 % der Pausen eine, gew\u00fcrfelt); alles, was der Slime vorhat, bricht sie ab.",
-        "rows": [
-          {
-            "label": "idle_look \u00b7 sieht sich um, der K\u00f6rper dreht sich \u00fcber der stehenden Basis",
-            "version": "v4",
-            "clip": "idle_look"
-          },
-          {
-            "label": "idle_bubble \u00b7 eine Beule wandert hoch und platzt an der Kuppe",
+            "label": "Blattspross \u00b7 Idle-Variante Blubbern",
+            "form": "sprout",
             "version": "v4",
             "clip": "idle_bubble"
           },
           {
-            "label": "idle_melt \u00b7 l\u00e4sst sich zerflie\u00dfen und richtet sich wieder auf",
+            "label": "Blattspross \u00b7 hurt",
+            "form": "sprout",
             "version": "v4",
-            "clip": "idle_melt"
+            "clip": "hurt"
           },
           {
-            "label": "idle_shiver \u00b7 kurzes Zittern",
+            "label": "Blattspross \u00b7 death",
+            "form": "sprout",
             "version": "v4",
-            "clip": "idle_shiver"
+            "clip": "death"
+          },
+          {
+            "label": "Blattspross \u00b7 spawn",
+            "form": "sprout",
+            "version": "v4",
+            "clip": "spawn"
+          }
+        ]
+      },
+      {
+        "title": "Magmarisse (Flamme)",
+        "note": "Dunkle Kruste ohne Glanz; die Risse sind ein eigenes Leuchtband. Im Spiel f\u00e4rbt der Shader sie in der Glutfarbe und l\u00e4sst die Glut in Wellen durch die Risse nach unten laufen (ein Schritt je 100 ms, drei Helligkeitsstufen), dazu ein schmaler Leuchtsaum um die Risse; die Risse leuchten Tag und Nacht gleich hell. Hier nachgestellt. Nur im Spiel sichtbar: das schwache warme Licht, das der Magma-Slime auf Boden und Umgebung wirft. Testwert-Effekt: sein Sprung hinterl\u00e4sst 2 s Glut an der Landestelle.",
+        "rows": [
+          {
+            "label": "Magmarisse \u00b7 idle",
+            "form": "magma",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Magmarisse \u00b7 ruhiger H\u00fcpfer",
+            "form": "magma",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Magmarisse \u00b7 Kette mit Kurve nach rechts",
+            "form": "magma",
+            "version": "v4",
+            "clip": "bound_right"
+          },
+          {
+            "label": "Magmarisse \u00b7 Dreh-H\u00fcpfer",
+            "form": "magma",
+            "version": "v4",
+            "clip": "turn_hop"
+          },
+          {
+            "label": "Magmarisse \u00b7 Sprung",
+            "form": "magma",
+            "version": "v4",
+            "clip": "attack"
+          },
+          {
+            "label": "Magmarisse \u00b7 hoher Sprung",
+            "form": "magma",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Magmarisse \u00b7 Gel-Spucke",
+            "form": "magma",
+            "version": "v4",
+            "clip": "spit"
+          },
+          {
+            "label": "Magmarisse \u00b7 Idle-Variante Blubbern",
+            "form": "magma",
+            "version": "v4",
+            "clip": "idle_bubble"
+          },
+          {
+            "label": "Magmarisse \u00b7 hurt",
+            "form": "magma",
+            "version": "v4",
+            "clip": "hurt"
+          },
+          {
+            "label": "Magmarisse \u00b7 death",
+            "form": "magma",
+            "version": "v4",
+            "clip": "death"
+          },
+          {
+            "label": "Magmarisse \u00b7 spawn",
+            "form": "magma",
+            "version": "v4",
+            "clip": "spawn"
+          }
+        ]
+      },
+      {
+        "title": "Pf\u00fctzenk\u00f6rper (Wasser)",
+        "note": "Derselbe K\u00f6rper flacher und breiter (66 statt 54 Texel), sonst nichts; sein K\u00f6rper im Spiel (Kollision, Schatten, Grasdruck) ist entsprechend breiter. Testwert-Effekt: er zerflie\u00dft unter 35 % deiner Schl\u00e4ge am Boden und nimmt dann keinen Schaden.",
+        "rows": [
+          {
+            "label": "Pf\u00fctze \u00b7 idle",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 ruhiger H\u00fcpfer",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 Kette mit Kurve nach rechts",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "bound_right"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 Dreh-H\u00fcpfer",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "turn_hop"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 Sprung",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "attack"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 hoher Sprung",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 Gel-Spucke",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "spit"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 Idle-Variante Blubbern",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "idle_bubble"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 hurt",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "hurt"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 death",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "death"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 spawn",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "spawn"
+          }
+        ]
+      },
+      {
+        "title": "Lichthof (Sonne)",
+        "note": "Der glatte K\u00f6rper mit einem gestuften Leuchtring von 3 Texeln als Shader-Durchgang (hier nachgestellt). Nur im Spiel sichtbar: die echte Lichtquelle (Reichweite 3,2 m mal Gr\u00f6\u00dfe), die Boden, Pflanzen und andere Figuren beleuchtet.",
+        "rows": [
+          {
+            "label": "Lichthof \u00b7 idle",
+            "form": "halo",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Lichthof \u00b7 ruhiger H\u00fcpfer",
+            "form": "halo",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Lichthof \u00b7 Kette mit Kurve nach rechts",
+            "form": "halo",
+            "version": "v4",
+            "clip": "bound_right"
+          },
+          {
+            "label": "Lichthof \u00b7 Dreh-H\u00fcpfer",
+            "form": "halo",
+            "version": "v4",
+            "clip": "turn_hop"
+          },
+          {
+            "label": "Lichthof \u00b7 Sprung",
+            "form": "halo",
+            "version": "v4",
+            "clip": "attack"
+          },
+          {
+            "label": "Lichthof \u00b7 hoher Sprung",
+            "form": "halo",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Lichthof \u00b7 Gel-Spucke",
+            "form": "halo",
+            "version": "v4",
+            "clip": "spit"
+          },
+          {
+            "label": "Lichthof \u00b7 Idle-Variante Blubbern",
+            "form": "halo",
+            "version": "v4",
+            "clip": "idle_bubble"
+          },
+          {
+            "label": "Lichthof \u00b7 hurt",
+            "form": "halo",
+            "version": "v4",
+            "clip": "hurt"
+          },
+          {
+            "label": "Lichthof \u00b7 death",
+            "form": "halo",
+            "version": "v4",
+            "clip": "death"
+          },
+          {
+            "label": "Lichthof \u00b7 spawn",
+            "form": "halo",
+            "version": "v4",
+            "clip": "spawn"
           }
         ]
       }
     ]
+  },
+  "forms": {
+    "note": "User 2026-10-09: forms of the Slime, bound to its element (the silhouette tells the element without the colour). Each is the same rig and the same clips with its own body shape, material or attachment, built as a copy of the master (build_master.py --form=<id> --save-copy=...), rendered to build/sprites/slime_<id> and exported to game/assets/runtime/creatures/slime/<version>_<id>/. A form with \"game\" alone needs no render: the game dresses the plain frames. What the game shows of a form beside its frames is its \"game\" block (exported as library.json \"forms\", read by SlimeForm): glow and ember (the sRGB colours its glow band runs between), flow (the glow's waves a second), halo (a ring of light as a shader pass: source silhouette or band, radius in texels, strength), light (a real light: energy, range_m at the normal size class). Test values (user 2026-10-09: the magma cracks flow by a shader, the sun form emits real light, a form that glows lights fittingly).",
+    "sprout": {
+      "element": "nature",
+      "attachment": "sprout",
+      "sheet": "row 2, 1st of the user's reference sheet (a leaf sprout on top)"
+    },
+    "magma": {
+      "element": "flame",
+      "material": "magma",
+      "sheet": "row 2, 3rd (glowing magma cracks)",
+      "game": {
+        "glow": [
+          255,
+          190,
+          80
+        ],
+        "ember": [
+          214,
+          72,
+          30
+        ],
+        "flow": 0.5,
+        "halo": {
+          "source": "band",
+          "radius": 1,
+          "strength": 0.4
+        },
+        "light": {
+          "energy": 0.4,
+          "range_m": 1.6
+        }
+      }
+    },
+    "puddle": {
+      "element": "water",
+      "shape": {
+        "flatten": 0.6
+      },
+      "target_width_px": 66,
+      "sheet": "row 4, 1st (a flat puddle body), through the body's shape alone",
+      "max_spread": 1.38,
+      "max_spread_note": "the widest the whole blob is scaled across in a pose (its death and spawn puddles): 66 px x 1.38 = 91 px of the 96 px frame"
+    },
+    "halo": {
+      "element": "sun",
+      "plain": true,
+      "sheet": "row 1, 5th and row 4, 3rd (a glowing halo round the body): a shader pass over the plain frames",
+      "game": {
+        "halo": {
+          "source": "silhouette",
+          "radius": 3,
+          "strength": 0.55
+        },
+        "light": {
+          "energy": 1.0,
+          "range_m": 3.2
+        }
+      }
+    }
   }
 }

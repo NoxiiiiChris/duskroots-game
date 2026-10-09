@@ -18,15 +18,20 @@ The rows come from character.json "clips_page":
   ]}]}
 A row may name "root" (a folder under game/assets/runtime/creatures/) instead of the creature's own, a fixed
 "tint" (an element) and "compare": {"version", "clip"} (its frames are compared pixel by pixel, the count of
-differing frames is added to the label).
+differing frames is added to the label). A row with "form" (an id of character.json "forms") shows that form:
+its own export (<version>_<form>, or the plain one for a plain form) in its element's colour, dressed as the
+game dresses it (the form's "game" block: the glow band running in waves at the world's beat, the ring of
+light; SlimeForm, dr_creature_palette_ramp.gdshader, dr_creature_crack_halo.gdshader). The real light a form
+emits shows in the game alone.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 
 import gait_review
 
@@ -34,6 +39,66 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 CREATURES = REPO / "game" / "assets" / "runtime" / "creatures"
 END_REST_MS = 500   # a one-shot's last pose is held this long before the row starts again
+BEAT_S = 0.1        # the world's beat: a glow's wave steps on with it (dr_creature_palette_ramp FLOW_BEAT)
+# dr_creature_palette_ramp.gdshader: glow_wave_texels, glow_steps, FLOW_SWAY; dr_creature_crack_halo: halo_steps
+WAVE_TEXELS, GLOW_STEPS, FLOW_SWAY, HALO_STEPS = 16.0, 3.0, 0.18, 3.0
+
+
+def _glow_mask(grey: Image.Image, ramp: dict) -> Image.Image:
+    """The pixels of a grey sheet in the glow band (the encoded grey, as the shader reads it)."""
+    table = [255 if ramp["glow_lo"] <= math.floor(gait_review._srgb_encode(g / 255.0) * 255.0 + 0.5) <= ramp["glow_hi"] else 0
+             for g in range(256)]
+    red, _g, _b, alpha = grey.convert("RGBA").split()
+    return ImageChops.multiply(red.point(table), alpha.point(lambda a: 255 if a > 127 else 0))
+
+
+def _lit(sheet: Image.Image, source: Image.Image, colour: tuple, radius: int, strength: float, outside: bool) -> Image.Image:
+    """A ring of light round `source` (a mask) added to a sheet as the halo pass adds it: stepped rings out to
+    `radius` texels, over the body too unless `outside` (a silhouette's ring)."""
+    out = sheet.copy()
+    reached = source
+    for r in range(1, radius + 1):
+        grown = source.filter(ImageFilter.MaxFilter(2 * r + 1))
+        ring = ImageChops.subtract(grown, reached)
+        reached = grown
+        falloff = math.ceil((1.0 - r / (radius + 1.0)) * HALO_STEPS) / HALO_STEPS * strength
+        # additive light: over the body it brightens the colour, beside it the ring shows by its own strength
+        body = out.getchannel("A").point(lambda a: 255 if a > 127 else 0)
+        if not outside:
+            glow = Image.new("RGBA", out.size, tuple(round(c * falloff) for c in colour) + (0,))
+            added = ImageChops.add(out, glow)
+            out.paste(added, mask=ImageChops.multiply(ring, body))
+        beside = ImageChops.multiply(ring, ImageChops.invert(body))
+        out.paste(Image.new("RGBA", out.size, tuple(colour) + (round(255 * falloff),)), mask=beside)
+    return out
+
+
+def form_sheets(grey: Image.Image, tint: str, ramp: dict, look: dict, frame: list[int]) -> list[Image.Image]:
+    """A form's sheet as the game shows it, one sheet per beat of its glow's wave (one sheet when nothing
+    flows): the palette ramp in its element's colour, the glow band between ember and glow, the ring of light."""
+    base = gait_review.tinted(grey, tint, ramp)
+    glow = tuple(look["glow"]) if "glow" in look else tuple(int(tint[i:i + 2], 16) for i in (0, 2, 4))
+    ember = tuple(look.get("ember", glow))
+    flow = float(look.get("flow", 0.0))
+    band = _glow_mask(grey, ramp) if "glow" in look else None
+    spots = [(i % grey.width, i // grey.width) for i, v in enumerate(band.tobytes()) if v] if band else []
+    halo = look.get("halo")
+    sheets = []
+    for phase in range(round(1.0 / (flow * BEAT_S)) if flow > 0.0 else 1):
+        sheet = base.copy()
+        pixels = sheet.load()
+        for x, y in spots:
+            wave = 0.5 + 0.5 * math.sin(2.0 * math.pi * ((y % frame[1]) / WAVE_TEXELS - phase * BEAT_S * flow
+                                                         + math.sin((x % frame[0]) * 0.9) * FLOW_SWAY))
+            level = math.floor(wave * GLOW_STEPS + 0.5) / GLOW_STEPS if flow > 0.0 else 1.0
+            pixels[x, y] = tuple(round(e + (g - e) * level) for e, g in zip(ember, glow)) + (255,)
+        if halo and halo["source"] == "silhouette":
+            sheet = _lit(sheet, sheet.getchannel("A").point(lambda a: 255 if a > 127 else 0), glow, int(halo["radius"]),
+                         float(halo["strength"]), True)
+        elif halo and band:
+            sheet = _lit(sheet, band, glow, int(halo["radius"]), float(halo["strength"]), False)
+        sheets.append(sheet)
+    return sheets
 
 
 def _differing(a_root: Path, a_clip: str, b_root: Path, b_clip: str, poses: int) -> tuple[int, int]:
@@ -57,7 +122,7 @@ def build(creature: str, out: Path | None) -> Path:
     out = out or gait_review.OUT / creature / "clips.html"
     tints = gait_review.element_tints()
     libraries: dict[str, dict] = {}
-    sheets: dict[str, str] = {}
+    sheets: dict[str, object] = {}
 
     def library(root: str, version: str) -> dict:
         key = f"{root}/{version}"
@@ -70,10 +135,26 @@ def build(creature: str, out: Path | None) -> Path:
         rows = []
         for row in section["rows"]:
             root, version, clip = row.get("root", creature), row["version"], row["clip"]
+            form = char.get("forms", {}).get(row.get("form", ""), {})
+            if form and not form.get("plain"):
+                version = f"{version}_{row['form']}"
             lib = library(root, version)
             timing = lib["timing_ms"][clip]
             src = f"clips/{root}_{version}_{clip}.png"
-            if src not in sheets:
+            phases = 0
+            if form:
+                # a form: its own sheets, in its element's colour, dressed as the game dresses it
+                src = f"clips/form_{row['form']}_{clip}.png"
+                phases = sheets.get(src, 0)
+                if not phases:
+                    grey_path = out.parent / "clips" / f"{root}_{version}_{clip}.png"
+                    gait_review._sheet(CREATURES / root / version, clip, len(timing), lib["frame_size"], grey_path)
+                    dressed = form_sheets(Image.open(grey_path), tints[form["element"]], lib["palette_ramp"], form.get("game", {}),
+                                          lib["frame_size"])
+                    for k, image in enumerate(dressed):
+                        image.save(out.parent / src.replace(".png", f"_{k}.png"))
+                    phases = sheets[src] = len(dressed)
+            elif src not in sheets:
                 gait_review._sheet(CREATURES / root / version, clip, len(timing), lib["frame_size"], out.parent / src)
                 sheets[src] = src
                 # the page reads no pixels (a file:// page may not): each element's look is its own sheet
@@ -94,14 +175,14 @@ def build(creature: str, out: Path | None) -> Path:
             rows.append({"label": label, "src": src, "ms": timing, "loop": bool(lib["loop"].get(clip, False)),
                          "height": lib.get("height_px", {}).get(clip, [0] * len(timing)),
                          "travel": travel, "weights": lib.get("movement_weights", {}).get(clip, []),
-                         "weights_mps": row.get("weights_mps", 0.0), "tint": row.get("tint", ""),
-                         "pivot": lib["pivot"], "frame": lib["frame_size"], "ramp": bool(lib.get("palette_ramp")),
+                         "weights_mps": row.get("weights_mps", 0.0), "tint": row.get("tint", ""), "phases": phases,
+                         "pivot": lib["pivot"], "frame": lib["frame_size"], "ramp": bool(lib.get("palette_ramp")) and not form,
                          "pixel_size": lib.get("pixel_size", char["source_model"]["game_pixel_size"])})
         sections.append({"title": section["title"], "note": section.get("note", ""), "rows": rows})
     profile = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
     data = {"title": f"{creature.capitalize()} · Clips", "directions": gait_review.DIRECTIONS,
             "angles": [gait_review.ANGLES[d] for d in gait_review.DIRECTIONS],
-            "elevation": profile["camera_elevation_deg"], "tints": list(tints), "rest": END_REST_MS,
+            "elevation": profile["camera_elevation_deg"], "tints": list(tints), "rest": END_REST_MS, "beat": round(BEAT_S * 1000),
             "sections": sections}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(PAGE.replace("__DATA__", json.dumps(data)).replace("__TITLE__", data["title"]))
@@ -140,7 +221,7 @@ canvas{display:block;image-rendering:pixelated;border-radius:6px}
 <script>
 const D=__DATA__;
 const $=id=>document.getElementById(id);
-const SIN=Math.sin(D.elevation*Math.PI/180),GRID_M=0.25,MARGIN=8,HEADROOM=34;
+const SIN=Math.sin(D.elevation*Math.PI/180),GRID_M=0.25,MARGIN=8,HEADROOM=34,RETRY_MS=400,RETRIES=20;
 const mod=(a,n)=>((a%n)+n)%n;
 D.sections.forEach((s,i)=>{const o=document.createElement("option");o.value=i;o.textContent=s.title;$("section").append(o)});
 D.directions.forEach((d,i)=>{const o=document.createElement("option");o.value=i;o.textContent=d;$("dir").append(o)});
@@ -149,9 +230,14 @@ $("tint").value=D.tints.includes("nature")?"nature":"";
 // A row's sheet in an element's colours (written by the tool through the palette ramp); grey without one.
 const loaded={};
 function sheet(row,tint){
- const src=tint&&row.ramp?row.src.replace("clips/","clips/"+tint+"_"):row.src;
- if(!loaded[src]){const i=new Image();i.onload=()=>draw(true);i.src=src;loaded[src]=i}
- const i=loaded[src];return i.complete&&i.naturalWidth?i:null}
+ // a form's sheets: one per beat of its glow's wave (the one shown falls back to the first until it is there)
+ const src=row.phases?row.src.replace(".png","_"+(Math.floor(clock/D.beat)%row.phases)+".png")
+  :tint&&row.ramp?row.src.replace("clips/","clips/"+tint+"_"):row.src;
+ // A sheet the small review server dropped under the page's burst of requests is asked for again.
+ if(!loaded[src]){const i=new Image();i.onload=()=>draw(true);let left=RETRIES;
+  i.onerror=()=>{if(left-->0)setTimeout(()=>{i.src=src+"?retry="+Date.now()},RETRY_MS)};i.src=src;loaded[src]=i}
+ const i=loaded[src];if(i.complete&&i.naturalWidth)return i;
+ const first=row.phases?loaded[row.src.replace(".png","_0.png")]:null;return first&&first.complete&&first.naturalWidth?first:null}
 function ground(row,f,right,forward){const a=D.angles[f]*Math.PI/180,x=Math.cos(a),y=Math.sin(a);
  return[(x*forward-y*right)/row.pixel_size,(y*forward+x*right)*SIN/row.pixel_size]}
 // A row in direction b: per pose the body's place at its start, and the end; the old look moves by its weights.
@@ -193,7 +279,7 @@ function state(k){const row=k.row,t=clock%k.p.ms;let i=0,left=t;
 function draw(force){
  const z=+$("zoom").value,hex=$("tint").value;
  for(const k of cells){const row=k.row,s=state(k),at=inPlace?[0,0]:[Math.round(s.at[0]),Math.round(s.at[1])],up=inPlace?0:Math.round(s.up);
-  const tint=row.tint||hex,key=[s.pose,at,up,z,tint].join("|");if(!force&&key===k.key)continue;k.key=key;
+  const tint=row.tint||hex,key=[s.pose,at,up,z,tint,row.phases?Math.floor(clock/D.beat)%row.phases:0].join("|");if(!force&&key===k.key)continue;k.key=key;
   const c=k.c,[w,h]=k.size,[ox,oy]=k.origin,[FW,FH]=row.frame;c.width=w*z;c.height=h*z;
   const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.fillStyle="#586c58";x.fillRect(0,0,c.width,c.height);
   if(!inPlace){x.fillStyle="rgba(255,255,255,.16)";const gx=GRID_M/row.pixel_size,gy=GRID_M*SIN/row.pixel_size;

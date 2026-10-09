@@ -12,17 +12,22 @@ extends SceneTree
 const PACE_TOLERANCE := 0.03
 ## Whole cycles of both gaits (0.8 s and 0.6 s), so a stepped way measures true.
 const PACE_SECONDS := 4.8
-## The lunge's way (tools/blender_pixel/characters/slime/gaits.py LUNGE_M).
+## The lunge's way of the normal size class (tools/blender_pixel/characters/slime/gaits.py
+## LUNGE_M); a class's follows its reach.
 const LUNGE_M := 1.52
 const LUNGE_TOLERANCE := 0.02
 ## The body may not move this far in a step while its base stands (m).
 const SLIDE_EPS := 0.0005
 const FAR := Vector3(60.0,0.0,0.0)
-## The foe stands at this share of the lunge's range (a large slime's lunge is
-## as long as a small one's and does not reach from the far end of its range).
-const FOE_SHARE := 0.7
+## The foe stands at this share of the lunge's range.
+const FOE_SHARE := 0.8
+## The elements whose Slime wears a form with its own frames, and the plain one.
+const FORM_ELEMENTS := ["nature","flame","water"]
+const PLAIN_ELEMENT := "earth"
 
 var failures: Array[String] = []
+## Checks made (the full suite reads the summary line, tools/check.py).
+var checks := 0
 ## The farthest the base moved in one step standing on the ground, and the
 ## clips the walker showed.
 var slid := 0.0
@@ -37,6 +42,7 @@ func _ground(x: float, z: float, _from_y: float = 0.0) -> Dictionary:
 	return {"position":Vector3(x,0.0,z),"normal":Vector3.UP}
 
 func _check(ok: bool, what: String) -> void:
+	checks += 1
 	if not ok: failures.append(what)
 	print(("ok   " if ok else "FAIL ")+what)
 
@@ -168,7 +174,8 @@ func run() -> void:
 			if lunge_from.is_finite() and not slime.state in SlimeMotion.LUNGES: break
 		_check(seen.has("turn_hop"),"%s: in a fight it turns to its foe with the high hop" % label)
 		_check(lunge_from.is_finite() and faced=="west","%s: it lunges only turned to its foe (%s)" % [label,faced])
-		_check(lunge_to.is_finite() and absf(lunge_from.distance_to(lunge_to)-LUNGE_M)<=LUNGE_TOLERANCE,"%s: the lunge is %.2f m for every size (%.3f)" % [label,LUNGE_M,lunge_from.distance_to(lunge_to) if lunge_to.is_finite() else -1.0])
+		var lunge_m := LUNGE_M*brain.reach()
+		_check(lunge_to.is_finite() and absf(lunge_from.distance_to(lunge_to)-lunge_m)<=LUNGE_TOLERANCE,"%s: the lunge follows its reach, %.2f m (%.3f)" % [label,lunge_m,lunge_from.distance_to(lunge_to) if lunge_to.is_finite() else -1.0])
 		_check(hits.has(foe),"%s: the lunge touches its foe" % label)
 		_check(slid<=SLIDE_EPS,"%s: its base stands through the lunge's crouch and landing (%.4f m)" % [label,slid])
 		# From a distance it stops and spits; the lump flies in an arc and is gone.
@@ -233,8 +240,78 @@ func run() -> void:
 		slime.queue_free()
 		foe.queue_free()
 		await physics_frame
+	await _forms()
+	print("SLIME GAITS: %d checks, %d failures" % [checks,failures.size()])
 	print("SLIME_GAITS %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)
+
+## A Slime wears the form of its element: its own frames with every clip of
+## the plain Slime and the same gait table, a glow, a ring of light, a real
+## light; an element without a form is the plain Slime. The element effects.
+func _forms() -> void:
+	var foe := CharacterBody3D.new()
+	root.add_child(foe)
+	foe.global_position = FAR
+	var plain := _slime("normal",foe)
+	plain.set_element(PLAIN_ELEMENT)
+	_check(plain.form.id().is_empty() and plain.form.light==null and plain.eye_material.next_pass==null,"forms: an element without a form is the plain Slime")
+	# Both shaders compile (a headless run checks the shader language) and bring what a form sets.
+	var ramp_uniforms := SlimeMotion.RAMP_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
+	var halo_uniforms := SlimeForm.HALO_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
+	_check(["glow_lo","glow_hi","glow_colour","glow_ember","glow_flow","frame_px"].all(func(name: String) -> bool: return ramp_uniforms.has(name)),"forms: the ramp shader compiles with its glow band")
+	_check(["halo_source","band_lo","band_hi","halo_radius","halo_strength"].all(func(name: String) -> bool: return halo_uniforms.has(name)),"forms: the halo shader compiles with its sources")
+	var table: Dictionary = plain.data.get("forms",{})
+	_check(table.size()>=FORM_ELEMENTS.size(),"forms: the plain Slime's export brings the table of forms (%d)" % table.size())
+	for form_id: String in table:
+		var element := str(table[form_id].element)
+		var slime := _slime("normal",foe)
+		var brain: SlimeBrain = slime.get_node("Brain")
+		brain.entity.primary_element = element
+		slime.set_element(element)
+		var spec: Dictionary = slime.form.spec
+		var own := element in FORM_ELEMENTS
+		_check(slime.form.id()==str(spec.id),"forms: %s wears the %s" % [element,spec.id])
+		_check((str(slime.data.get("variant",""))==str(spec.id))==own,"forms: %s shows %s frames" % [element,"its own" if own else "the plain"])
+		var missing: Array = plain.data.timing_ms.keys().filter(func(clip: String) -> bool: return slime.data.timing_ms.get(clip)!=plain.data.timing_ms[clip])
+		_check(missing.is_empty() and slime.data.runtime==plain.data.runtime and slime.data.travel_m==plain.data.travel_m,"forms: %s has every clip and the gait table of the plain Slime %s" % [element,str(missing)])
+		_check((slime.form.light!=null)==spec.has("light") and (slime.eye_material.next_pass!=null)==spec.has("halo"),"forms: %s has its light and its ring of light" % element)
+		_check(is_equal_approx(slime.body_radius,SlimeMotion.BODY_RADIUS*float(spec.get("radius",1.0))),"forms: %s has its body's width" % element)
+		# Led through a hop and a turn in its own frames.
+		brain.set_physics_process(false)
+		await _steps(1.0,slime)
+		slime.walker.lead(GaitMotion.ground_offset("east",0.0,1.0,1.0).normalized(),SlimeMotion.GAIT_CHASE)
+		slid = 0.0
+		await _steps(3.0,slime)
+		_check(slime.walker.gait==SlimeMotion.GAIT_CHASE and slime.visual.sprite_frames.has_animation(slime.visual.animation) and slid<=SLIDE_EPS,"forms: %s hops in its frames (%s)" % [element,slime.visual.animation])
+		slime.queue_free()
+	# The element effects (test values).
+	var frost := _slime("normal",foe)
+	var frost_brain: SlimeBrain = frost.get_node("Brain")
+	frost_brain.entity.primary_element = "frost"
+	_check(frost_brain.touch_effects().size()==1 and str(frost_brain.touch_effects()[0].id)=="chilled" and not frost_brain.leaves_embers(),"forms: a frost slime's touch chills")
+	var flame := _slime("normal",foe)
+	var flame_brain: SlimeBrain = flame.get_node("Brain")
+	flame_brain.entity.primary_element = "flame"
+	_check(flame_brain.leaves_embers() and flame_brain.touch_effects().is_empty(),"forms: a flame slime's lunge leaves embers")
+	var water := _slime("normal",foe)
+	var water_brain: SlimeBrain = water.get_node("Brain")
+	water_brain.entity.primary_element = "water"
+	water.set_element("water")
+	water_brain.set_physics_process(false)
+	await _steps(1.0,water)
+	water_brain.set_physics_process(true)
+	var ducked := 0
+	var struck := 0
+	for i in range(40):
+		await _steps(1.4,water)
+		if water_brain.state==SlimeBrain.State.DEAD: break
+		water_brain.entity.health = water_brain.entity.health_max
+		var dealt := water_brain.take_hit(1.0,water.global_position+Vector3.RIGHT,"",0.0,foe)
+		if dealt>0.0: struck += 1
+		elif water.state==SlimeMotion.DUCK: ducked += 1
+	_check(ducked>0 and struck>ducked,"forms: the puddle form ducks under some of the player's blows (%d of %d)" % [ducked,ducked+struck])
+	for node: Node in [plain,frost,flame,water,foe]: node.queue_free()
+	await physics_frame
 
 ## A check made every step: only its failure is told (once).
 func _check_quiet(ok: bool, what: String) -> void:

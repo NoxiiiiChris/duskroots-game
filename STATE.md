@@ -30,8 +30,8 @@ test, then the alpha release (Steam Playtest app, date open).
   pending) and the mode wheel (keys and pad decided, its own session).
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls, world prewarm, final check.
-- Locomotion rework: open is the Slime, in its own session; Fadenfuchs,
-  Kiesel-Molch, Glutkäfer and Eisschnepfe await the play test in the game.
+- Locomotion rework: complete with the Slime (v4; branch `feature/slime-locomotion-variety`,
+  merge asked), with its forms sprout, magma, puddle, halo; five mobs await the play test.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 
 ## Next
@@ -44,9 +44,9 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
-- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt.
-- Ancients: Gaiathyr's fight (test values), the 127 MB export in git, the
-  `ancient_actor.gd` split (590 lines) together with Nerevyth.
+- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt, slime spit.
+- Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due:
+  `ancient_actor.gd` (590 lines, with Nerevyth), `fragment_mob.gd` (600 lines).
 - World contact, known limits: ponds slow a body but do not count as water; a
   45 degree facing snap at a walk's start.
 - Promo clip 03 waits for the capture release.

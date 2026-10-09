@@ -100,24 +100,59 @@ def stylize(pose: dict, style: dict) -> dict:
     return out
 
 
+# A form's attachment rides the bone it hangs on (SPROUT on CAP). It swings a little further than the tip
+# (`tip`), stays more level than the body leaning under it (`level` of the body's and the top's lean is
+# taken back), keeps its own size while the body squashes and, where the body stretches upward, is pressed
+# flatter (`press` of its height per unit of stretch, never below `low`) and drawn in (`shrink` per unit,
+# never below `least`), so the tallest poses stay inside the frame. Widening it there, or letting it lean
+# with the body, turned the tuft into a disc facing the camera that left the frame (QA, 2026-10-09).
+SWING = {"SPROUT": {"tip": 0.4, "level": 0.4, "press": 1.4, "low": 0.35, "shrink": 0.6, "least": 0.7}}
+
+
+def _swung(pose: dict, bone: str) -> dict:
+    """The attachment's own channels in a pose, derived from the pose of what carries it."""
+    swing = SWING[bone]
+    tip = pose.get("CAP", {}).get("rot", (0.0, 0.0, 0.0))
+    body = pose.get("BODY", {}).get("rot", (0.0, 0.0, 0.0))
+    top = pose.get("TOP", {}).get("rot", (0.0, 0.0, 0.0))
+    squash = pose.get("COG", {}).get("scale", (1.0, 1.0, 1.0))
+    stretch = max(0.0, squash[1] - 1.0)
+    flat = max(swing["low"], 1.0 - swing["press"] * stretch)
+    small = max(swing["least"], 1.0 - swing["shrink"] * stretch)
+    # the body's squash would flatten the leaves with it: they keep their own height and width
+    keep = (small / squash[0], small * flat / squash[1], small / squash[2])
+    return {"rot": (swing["tip"] * tip[0] - swing["level"] * (body[0] + top[0]), 0.0,
+                    swing["tip"] * tip[2] - swing["level"] * (body[2] + top[2])), "scale": keep}
+
+
 def _set(pb, ch):
     pb.location = ch.get("loc", (0, 0, 0))
     pb.rotation_euler = tuple(math.radians(a) for a in ch.get("rot", (0, 0, 0)))
     pb.scale = ch.get("scale", (1, 1, 1))
 
 
+def _fitted(pose: dict, look: dict | None) -> dict:
+    """A pose on a form's body: a wider body (the puddle form) runs out no farther than its frame holds
+    (character.json forms.<id>.max_spread: the widest the whole blob is scaled across)."""
+    widest = (look or {}).get("max_spread")
+    scale = pose.get("COG", {}).get("scale")
+    if not widest or not scale or max(scale[0], scale[2]) <= widest:
+        return pose
+    return {**pose, "COG": {**pose["COG"], "scale": (min(scale[0], widest), scale[1], min(scale[2], widest))}}
+
+
 def _key_all(rig, frame: int, pose: dict, bones: list[str]) -> None:
     for name in bones:
         pb = rig.pose.bones[name]
         pb.rotation_mode = "XYZ"
-        _set(pb, pose.get(name, {}))
+        _set(pb, _swung(pose, name) if name in SWING else pose.get(name, {}))
         for c in CHANNELS:
             pb.keyframe_insert(c, frame=frame)
 
 
-def build_action(rig, name: str, spec: dict, style: dict | None = None) -> bpy.types.Action:
+def build_action(rig, name: str, spec: dict, style: dict | None = None, look: dict | None = None) -> bpy.types.Action:
     style = {**DEFAULT_STYLE, **(style or {})}
-    keys = {f: stylize(p, style) for f, p in ACTION_KEYS[name].items()}
+    keys = {f: _fitted(stylize(p, style), look) for f, p in ACTION_KEYS[name].items()}
     frames = sorted(keys)
     if any(b - a < 2 for a, b in zip(frames, frames[1:])):
         raise ValueError(f"{name}: keys must be at least 2 frames apart")
@@ -146,11 +181,12 @@ def build_action(rig, name: str, spec: dict, style: dict | None = None) -> bpy.t
     return action
 
 
-def build_all(rig, style: dict | None = None) -> list[str]:
+def build_all(rig, style: dict | None = None, look: dict | None = None) -> list[str]:
     """style overrides every animation (comparison variants); otherwise each animation
-    uses its own character.json "pose_style" (absent = neutral)."""
+    uses its own character.json "pose_style" (absent = neutral). look: the form built (character.json
+    "forms" entry), whose body the poses are fitted to."""
     char = json.loads((HERE / "character.json").read_text())
-    return [build_action(rig, spec["action"], spec, style if style is not None else spec.get("pose_style")).name
+    return [build_action(rig, spec["action"], spec, style if style is not None else spec.get("pose_style"), look).name
             for spec in char["animations"].values()]
 
 

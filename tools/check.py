@@ -258,6 +258,14 @@ commands = [
     # Element symbols (user review 2026-10-09): all eight elements in both
     # styles and sizes, inside their atlases; the index validation.
     ('element-symbol-tests', ['--headless', '--script', 'res://tests/test_element_symbols.gd']),
+    # Locomotion rework (complete 2026-10-09): each mob led through its gaits
+    # outside a world (paces against its gait table, only planned clips, turns,
+    # changes, its fight); the Slime's also guards its forms and both shaders.
+    ('fadenfuchs-gait-tests', ['--headless', '--script', 'res://tests/test_fadenfuchs_gaits.gd']),
+    ('kieselmolch-gait-tests', ['--headless', '--script', 'res://tests/test_kieselmolch_gaits.gd']),
+    ('glutkaefer-gait-tests', ['--headless', '--script', 'res://tests/test_glutkaefer_gaits.gd']),
+    ('eisschnepfe-gait-tests', ['--headless', '--script', 'res://tests/test_eisschnepfe_gaits.gd']),
+    ('slime-gait-tests', ['--headless', '--script', 'res://tests/test_slime_gaits.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

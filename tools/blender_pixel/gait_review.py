@@ -116,24 +116,39 @@ def element_tints() -> dict[str, str]:
     return dict(re.findall(r'"(\w+)":Color\("([0-9a-fA-F]{6})"\)', block.group(1)))
 
 
-def ramp_colour(grey: int, tint: tuple[float, float, float], ramp: dict) -> tuple[int, int, int]:
-    """A frame's grey through the palette ramp in `tint` (dr_creature_palette_ramp.gdshader, unlit)."""
-    if grey < ramp["outline_max"]:
+def _srgb_encode(c: float) -> float:
+    return c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1.0 / 2.4) - 0.055
+
+
+def _srgb_decode(c: float) -> float:
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def ramp_colour(grey: int, tint: tuple[float, float, float], ramp: dict, glow: tuple | None = None) -> tuple[int, int, int]:
+    """A frame's stored grey as the game shows it in `tint`, unlit: exactly what
+    dr_creature_palette_ramp.gdshader does in the project's renderer (docs/pipeline/README.md "Frame colours
+    in creature shaders"): the sampled grey is sRGB-encoded once more before the ramp and the ramp's colour is
+    decoded before it is shown, so the constants of character.json palette_ramp count for the encoded grey.
+    The glow band (glow_lo..glow_hi) shows a form's own `glow` colour as it is."""
+    g = math.floor(_srgb_encode(grey / 255.0) * 255.0 + 0.5)
+    if g < ramp["outline_max"]:
         return (0, 0, 0)
-    if grey >= ramp["eye_min"]:
+    if g >= ramp["eye_min"]:
         return (255, 255, 255)
-    t = min(1.0, max(0.0, (grey - ramp["lo"]) / (ramp["hi"] - ramp["lo"])))
+    if glow is not None and ramp.get("glow_lo", 256) <= g <= ramp.get("glow_hi", -1):
+        return tuple(glow)
+    t = min(1.0, max(0.0, (g - ramp["lo"]) / (ramp["hi"] - ramp["lo"])))
     if t < ramp["mid"]:
         col = [v * (ramp["dark"] + (1.0 - ramp["dark"]) * t / ramp["mid"]) for v in tint]
     else:
         col = [v + (1.0 - v) * ramp["white"] * (t - ramp["mid"]) / (1.0 - ramp["mid"]) for v in tint]
-    return tuple(round(v * 255) for v in col)
+    return tuple(round(_srgb_decode(v) * 255) for v in col)
 
 
-def tinted(sheet: Image.Image, hex_colour: str, ramp: dict) -> Image.Image:
+def tinted(sheet: Image.Image, hex_colour: str, ramp: dict, glow: tuple | None = None) -> Image.Image:
     """A grey sheet as the game shows it in an element colour."""
     tint = tuple(int(hex_colour[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
-    table = [ramp_colour(g, tint, ramp) for g in range(256)]
+    table = [ramp_colour(g, tint, ramp, glow) for g in range(256)]
     red, _green, _blue, alpha = sheet.convert("RGBA").split()
     return Image.merge("RGBA", (*(red.point([c[k] for c in table]) for k in range(3)), alpha))
 
