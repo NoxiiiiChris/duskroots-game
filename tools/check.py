@@ -193,7 +193,8 @@ def check_menu_assets() -> None:
     """A4.95: the input icons and the menu codex frames match their provenance
     (hashes, nothing unlisted); the icons are also rebuilt from the archived
     pack and compared pixel for pixel where the archive is on this machine."""
-    for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py'):
+    for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py',
+                   'tools/element_symbols/build_element_symbols.py'):
         result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
         print(result.stdout.strip())
         if result.returncode:
@@ -240,6 +241,9 @@ commands = [
     # A4.95: the codex book (clips on their frame times, pages handed over by
     # a turn, rest rectangles from the uv map, input only on the still book).
     ('codex-book-tests', ['--headless', '--script', 'res://tests/test_codex_book.gd']),
+    # Element symbols (user review 2026-10-09): all eight elements in both
+    # styles and sizes, inside their atlases; the index validation.
+    ('element-symbol-tests', ['--headless', '--script', 'res://tests/test_element_symbols.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
