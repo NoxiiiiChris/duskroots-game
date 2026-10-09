@@ -1,0 +1,455 @@
+{
+ "character": "glimmfalter",
+ "profile": "duskroot_pixel_creature_128",
+ "blend": "art/blender/creatures/glimmfalter/glimmfalter_master.blend",
+ "direction_root": "GLIMMFALTER_ROOT",
+ "rig": "GLIMMFALTER_RIG",
+ "prefix": "GLIMMFALTER",
+ "decisions": {
+  "source": "Documentation/domains/entities/cave-creatures-brief.md (user 2026-10-09)",
+  "model": "self-modelled (source_model.py), no triangle limit, built efficiently",
+  "look": "a dark moth whose wing marks (a crescent, a ring, dots along the edges), antenna tips and eyes glow; the first model was rejected by the user (2026-10-09: rebuild completely), the wings and antennae are now drawn pixel by pixel",
+  "glow": "the colour of the rift's element (the game tints the glow band)",
+  "size": "medium: wingspan about 0.4 m; a swarm",
+  "pivot": "one pivot in every direction"
+ },
+ "source_model": {
+  "file": "art/blender/creatures/glimmfalter/source/glimmfalter_source.glb",
+  "sha256": "08740027da6e0060e27f0757b5713668c37e23af04cb82728fbd6596ca9cf416",
+  "origin": "tools/blender_pixel/characters/glimmfalter/source_model.py (self-modelled, creature_source.py)",
+  "object": "Mesh0",
+  "drop_objects": [
+   "Icosphere",
+   "SourceArmature"
+  ],
+  "facing": "the model faces -Y (South): head and antennae at -Y",
+  "real_scale": 1.0,
+  "scale_note": "the source is modelled in real metres: wingspan 0.45 m (the drawn wings are 26 px long at the game's texel size)",
+  "game_pixel_size": 0.0079,
+  "game_pixel_size_note": "game AnimatedSprite3D pixel_size; master metres = real metres x (profile metres per px / game_pixel_size)",
+  "ground_band": 0.03,
+  "texture_size": 1024
+ },
+ "light": {
+  "note": "Toon light of a self-modelled creature: its texture is flat tones, so the light carries the whole shading. Four steps, each 0.55 of the one above (linear), which is one step along a ramp (ramp_palette.py)",
+  "steps": [
+   [
+    0.0,
+    0.166375
+   ],
+   [
+    0.18,
+    0.3025
+   ],
+   [
+    0.5,
+    0.55
+   ],
+   [
+    0.85,
+    1.0
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   10,
+   8,
+   10
+  ],
+  "glow": [
+   250,
+   236,
+   190
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "glow",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "energy_mode": "area",
+  "note": "glow = the exact colour of the glowing texels (wing patches, antenna clubs, eyes), the game's glow source, tinted by the rift's element; look A (standard)"
+ },
+ "canonical_reference": "art/blender/creatures/glimmfalter/concept/south.png",
+ "canonical_reference_sha256": "93b7ffaec56fad9361ae444606266c27da46dbd37a5d574f1723188c1b5ec06a",
+ "canonical_reference_note": "the concept blockout the user decided on (2026-10-09, sheet 2, glow B, front view): a self-modelled creature has no reference sheet",
+ "reference_dir": "art/blender/creatures/glimmfalter/concept",
+ "compare": {
+  "title": "Glimmfalter",
+  "crop": [
+   0,
+   0,
+   128,
+   128
+  ],
+  "ground_row": 112,
+  "colour_mode": "glow",
+  "reference_title": "Konzept (Blockout, vom Nutzer gewählt)",
+  "reference_note": "Selbst modelliert: das freigegebene Blockout von vorn, keine Referenzansichten."
+ },
+ "animations": {
+  "postures": {
+   "action": "GLIMMFALTER_POSTURES",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 2,
+   "loop": true,
+   "frame_durations_ms": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "frame_semantics": [
+    "rest",
+    "hover",
+    "beat_up",
+    "beat_down",
+    "roof",
+    "half_open",
+    "bank"
+   ],
+   "note": "Rig gate only (never exported to the game): the rest pose and the postures the clips are built from"
+  }
+ },
+ "ramps": {
+  "chitin": [
+   [
+    16,
+    9,
+    24
+   ],
+   [
+    24,
+    17,
+    33
+   ],
+   [
+    35,
+    27,
+    45
+   ],
+   [
+    50,
+    40,
+    60
+   ],
+   [
+    70,
+    56,
+    79
+   ],
+   [
+    95,
+    79,
+    103
+   ],
+   [
+    128,
+    108,
+    132
+   ]
+  ]
+ },
+ "ramps_note": "dark to light, neighbours one light step apart (ramp_palette.py --series): chitin = body and wings, the Hohlspinne's ramp (top 128,108,132, every step down turned by -2,-3,4)",
+ "palette": [
+  [
+   16,
+   9,
+   24
+  ],
+  [
+   24,
+   17,
+   33
+  ],
+  [
+   35,
+   27,
+   45
+  ],
+  [
+   50,
+   40,
+   60
+  ],
+  [
+   70,
+   56,
+   79
+  ],
+  [
+   95,
+   79,
+   103
+  ],
+  [
+   128,
+   108,
+   132
+  ],
+  [
+   10,
+   8,
+   10
+  ],
+  [
+   250,
+   236,
+   190
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "glow": {
+  "note": "wing patches, antenna clubs and eyes: baked in the glow band's colour",
+  "rules": [
+   {
+    "name": "patches",
+    "hue": [
+     38,
+     54
+    ],
+    "min_sat": 0.15,
+    "max_sat": 0.35,
+    "min_value": 0.94
+   }
+  ]
+ },
+ "palette_note": "ramp_palette.py --write: every colour of character.json ramps plus the reserved bands",
+ "variants": {
+  "nature": {
+   "label": "Natur",
+   "bands": {
+    "glow": [
+     167,
+     217,
+     152
+    ]
+   },
+   "glow": true
+  },
+  "earth": {
+   "label": "Erde",
+   "bands": {
+    "glow": [
+     204,
+     179,
+     148
+    ]
+   },
+   "glow": true
+  },
+  "water": {
+   "label": "Wasser",
+   "bands": {
+    "glow": [
+     137,
+     189,
+     228
+    ]
+   },
+   "glow": true
+  },
+  "flame": {
+   "label": "Flamme",
+   "bands": {
+    "glow": [
+     240,
+     162,
+     137
+    ]
+   },
+   "glow": true
+  },
+  "frost": {
+   "label": "Frost",
+   "bands": {
+    "glow": [
+     189,
+     228,
+     243
+    ]
+   },
+   "glow": true
+  },
+  "sun": {
+   "label": "Sonne",
+   "bands": {
+    "glow": [
+     248,
+     211,
+     134
+    ]
+   },
+   "glow": true
+  },
+  "moon": {
+   "label": "Mond",
+   "bands": {
+    "glow": [
+     224,
+     224,
+     241
+    ]
+   },
+   "glow": true
+  },
+  "star": {
+   "label": "Stern",
+   "bands": {
+    "glow": [
+     239,
+     226,
+     255
+    ]
+   },
+   "glow": true
+  }
+ },
+ "variants_note": "the glow in the colour of the rift's element (user 2026-10-09): the game's creature glow shader tints the glow band (Entity.ELEMENT_TINTS, 35 % toward white as its core); shown here for the review only",
+ "rig_setup": {
+  "note": "Own named rig from the source model's guide bones (.L = +X). COG lifts the moth, BODY rears it up and rolls it, the fore wings beat about their roots and bend at a fold (WING_FORE_TIP), the hind wings beat on their own; the legs of each side hang on one bone (they are tucked while it flies). No leg IK: the moth flies and sits, it never walks.",
+  "bones": [
+   [
+    "COG",
+    {
+     "ground": "body.head"
+    },
+    "body.head",
+    "ROOT",
+    false
+   ],
+   [
+    "BODY",
+    "body.head",
+    "body.tail",
+    "COG",
+    true
+   ],
+   [
+    "HEAD",
+    "head.head",
+    "head.tail",
+    "BODY",
+    true
+   ],
+   [
+    "ABDOMEN",
+    "abdomen.head",
+    "abdomen.tail",
+    "BODY",
+    true
+   ],
+   [
+    "ANTENNA.L",
+    "antenna.L.head",
+    "antenna.L.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "WING_FORE.L",
+    "wing_fore.L.head",
+    "wing_fore.L.tail",
+    "BODY",
+    true
+   ],
+   [
+    "WING_FORE_TIP.L",
+    "wing_fore_tip.L.head",
+    "wing_fore_tip.L.tail",
+    "WING_FORE.L",
+    true
+   ],
+   [
+    "WING_HIND.L",
+    "wing_hind.L.head",
+    "wing_hind.L.tail",
+    "BODY",
+    true
+   ],
+   [
+    "LEGS.L",
+    "legs.L.head",
+    "legs.L.tail",
+    "BODY",
+    true
+   ],
+   [
+    "ANTENNA.R",
+    "antenna.R.head",
+    "antenna.R.tail",
+    "HEAD",
+    true
+   ],
+   [
+    "WING_FORE.R",
+    "wing_fore.R.head",
+    "wing_fore.R.tail",
+    "BODY",
+    true
+   ],
+   [
+    "WING_FORE_TIP.R",
+    "wing_fore_tip.R.head",
+    "wing_fore_tip.R.tail",
+    "WING_FORE.R",
+    true
+   ],
+   [
+    "WING_HIND.R",
+    "wing_hind.R.head",
+    "wing_hind.R.tail",
+    "BODY",
+    true
+   ],
+   [
+    "LEGS.R",
+    "legs.R.head",
+    "legs.R.tail",
+    "BODY",
+    true
+   ]
+  ],
+  "legs": [],
+  "weight_map": {
+   "body": "BODY",
+   "head": "HEAD",
+   "abdomen": "ABDOMEN",
+   "antenna.L": "ANTENNA.L",
+   "wing_fore.L": "WING_FORE.L",
+   "wing_fore_tip.L": "WING_FORE_TIP.L",
+   "wing_hind.L": "WING_HIND.L",
+   "legs.L": "LEGS.L",
+   "antenna.R": "ANTENNA.R",
+   "wing_fore.R": "WING_FORE.R",
+   "wing_fore_tip.R": "WING_FORE_TIP.R",
+   "wing_hind.R": "WING_HIND.R",
+   "legs.R": "LEGS.R"
+  },
+  "weight_default": "BODY"
+ }
+}
