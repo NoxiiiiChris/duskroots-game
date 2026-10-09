@@ -1,0 +1,246 @@
+{
+ "character": "eisschnepfe_shard",
+ "profile": "duskroot_pixel_creature_96",
+ "blend": "art/blender/creatures/eisschnepfe/eisschnepfe_shard_master.blend",
+ "direction_root": "EISSCHNEPFE_ROOT",
+ "rig": "EISSCHNEPFE_SHARD_RIG",
+ "prefix": "EISSCHNEPFE_SHARD",
+ "decisions": {
+  "note": "User decision 2026-10-09: the shard of the Eisschnepfe's Eissplitter-Salve is a real crystal feather of its Blender model (picked over a sprite drawn in code and over particles alone), with rime particles as its trail and where it shatters",
+  "technique": "characters/eisschnepfe_shard/build_master.py cuts one wing-tip feather group out of the Eisschnepfe's master and keeps the bird's material, light and camera; light, bands, style and palette below are the bird's (build_master.py refuses a difference)",
+  "size": "0.3 master m long (about 22 px, 18 cm in the game at the bird's pixel size 0.0079)",
+  "reference": "the Eisschnepfe's approved reference view (its look source)"
+ },
+ "source_model": {
+  "game_pixel_size": 0.0079,
+  "note": "no model of its own: cut from art/blender/creatures/eisschnepfe/eisschnepfe_master.blend"
+ },
+ "light": {
+  "note": "Toon light: diffuse (key + rim of the render rig) -> Shader to RGB -> constant ramp of multipliers on the texture colour; pixelpost then snaps every colour to the palette (Moosling values as the start)",
+  "steps": [
+   [
+    0.0,
+    0.62
+   ],
+   [
+    0.18,
+    0.82
+   ],
+   [
+    0.5,
+    1.0
+   ],
+   [
+    0.85,
+    1.12
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   10,
+   8,
+   10
+  ],
+  "glow": [
+   150,
+   236,
+   255
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "glow",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "note": "glow = the exact colour of the glow texels (character.json glow rules), the game's glow source; energy_mode thin = 1-px lines (cracks), area = glowing areas (eyes, crystals). no_face is never rendered (the face comes from the texture); prequantize snaps the supersampled render to the palette before the majority reduction",
+  "energy_mode": "area"
+ },
+ "palette": [
+  [
+   9,
+   2,
+   35
+  ],
+  [
+   9,
+   8,
+   38
+  ],
+  [
+   12,
+   21,
+   51
+  ],
+  [
+   29,
+   29,
+   57
+  ],
+  [
+   34,
+   2,
+   61
+  ],
+  [
+   52,
+   40,
+   68
+  ],
+  [
+   58,
+   71,
+   103
+  ],
+  [
+   61,
+   98,
+   156
+  ],
+  [
+   67,
+   128,
+   193
+  ],
+  [
+   101,
+   179,
+   230
+  ],
+  [
+   108,
+   99,
+   109
+  ],
+  [
+   112,
+   135,
+   170
+  ],
+  [
+   119,
+   216,
+   246
+  ],
+  [
+   149,
+   223,
+   246
+  ],
+  [
+   154,
+   139,
+   139
+  ],
+  [
+   167,
+   177,
+   191
+  ],
+  [
+   175,
+   222,
+   244
+  ],
+  [
+   181,
+   243,
+   253
+  ],
+  [
+   211,
+   252,
+   254
+  ],
+  [
+   215,
+   206,
+   203
+  ],
+  [
+   229,
+   239,
+   244
+  ],
+  [
+   229,
+   252,
+   254
+  ],
+  [
+   241,
+   252,
+   254
+  ],
+  [
+   251,
+   252,
+   252
+  ],
+  [
+   10,
+   8,
+   10
+  ],
+  [
+   150,
+   236,
+   255
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "palette_note": "the Eisschnepfe's palette",
+ "animations": {
+  "fly": {
+   "action": "EISSCHNEPFE_SHARD_FLY",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "flat",
+    "edge",
+    "flat_back",
+    "edge_back"
+   ],
+   "frame_count_rationale": "the shard spins a quarter turn about its length per pose, 4 x 100 ms loop: its facets glint in turn",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ },
+ "canonical_reference": "art/blender/creatures/eisschnepfe/reference/frame320/south.png",
+ "canonical_reference_sha256": "205fc42521e0800246f296f63324c55a71271bd2c559a559d2e9d1bf1deb8456"
+}

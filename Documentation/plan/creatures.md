@@ -321,7 +321,7 @@ implementation and numbers in
   only); `CameraTremor` has no settings entry; the locomotion rework package
   for the Rifthollow and the existing mobs is in progress, figure by figure
   (see "Locomotion rework package" below; shared foundation and Moosling done,
-  user 2026-10-02; Rifthollow done, approved 2026-10-03; Fadenfuchs done, approved 2026-10-04; Kiesel-Molch done, approved 2026-10-06; Glutkäfer done, approved 2026-10-08); the new sounds of the blows come later with the audio
+  user 2026-10-02; Rifthollow done, approved 2026-10-03; Fadenfuchs done, approved 2026-10-04; Kiesel-Molch done, approved 2026-10-06; Glutkäfer done, approved 2026-10-08; Eisschnepfe done, approved 2026-10-09); the new sounds of the blows come later with the audio
   package (user 2026-10-02).
 
 #### Locomotion rework package (user 2026-10-02)
@@ -340,9 +340,17 @@ mob whose export brings gaits), the Glutkäfer (done, approved 2026-10-08,
 branch `claude/peaceful-stonebraker-60b8a2`: a tripod walk of 6 poses and a
 scuttle of 4 for the chase, quick step turns in a fight instead of a hop, a
 natural stance for every clip, an extended rig, a reworked idle with four
-variants and their sounds, the bite standing, pace by size, one pivot), then
-Eisschnepfe and Slime (open; next the Eisschnepfe, in a fresh session; it
-keeps the old path until then). Per figure the user is
+variants and their sounds, the bite standing, pace by size, one pivot), the
+Eisschnepfe (done, approved 2026-10-09, branch `claude/bold-greider-c32efc`:
+the rule read for a bird: a planned hop of 6 poses and hop turns on the
+ground; in the air its body flies on smoothly and its wing poses change at the
+100 ms beat (`FragmentFlight`: flap, glide, hover, climb, sink, banked curves,
+an octant per clip), the takeoff and landing clips carry the height at the
+ground, an attack starts on a beat facing its prey; wings of 10 bones, stance
+B, four perch variants, three versions of the wing beat and two of the dive, a
+third attack (the Eissplitter-Salve with `IceShard`, the first flying object,
+test values), pace by size also in the air, one pivot, 13 new sounds), then
+the Slime (open; in a fresh session). Per figure the user is
 asked how the rule reads for it (Slime hops, Eisschnepfe flies and hops,
 Fadenfuchs runs and jumps, Kiesel-Molch rams).
 

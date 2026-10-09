@@ -14,7 +14,7 @@
   "elements": [
     "frost"
   ],
-  "sprite": "eisschnepfe/v1",
+  "sprite": "eisschnepfe/v2",
   "hearts": 2,
   "stats": [
     4,
@@ -23,12 +23,12 @@
   ],
   "variants": [
     {
-      "sprite": "eisschnepfe/v1",
+      "sprite": "eisschnepfe/v2",
       "element": "frost",
       "hidden": false
     },
     {
-      "sprite": "eisschnepfe/v1",
+      "sprite": "eisschnepfe/v2",
       "element": null,
       "hidden": true
     }
