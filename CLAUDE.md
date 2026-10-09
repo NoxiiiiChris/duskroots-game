@@ -64,7 +64,8 @@ decisions and specifications are in `Documentation/plan/`, the current state in
    parameters and return values get a declared type. Existing code is not
    retyped.
 6. Performance is measured once, between the closed Playtest (A9) and the alpha
-   release; no per-change checks. `START_DEADLINE_USEC` stays active.
+   release; no per-change checks. A world start has no deadline (user
+   2026-10-09).
    Optimisations never lower image quality.
 
 Before each commit, check the diff yourself against these rules and the hard

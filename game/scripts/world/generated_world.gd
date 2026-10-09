@@ -15,7 +15,6 @@ signal chunk_evicted(key: String)
 signal terrain_edited(result: Dictionary)
 ## A4: an accepted structure intent (StructureAuthority result).
 signal structures_changed(result: Dictionary)
-const START_DEADLINE_USEC := 10000000
 const SPAWN_CLEARING_METRES := 5.0
 ## Main-thread job budget per frame while playing / while loading.
 const FRAME_BUDGET_USEC := 3000
@@ -125,7 +124,7 @@ func _ready() -> void:
 	if not spawn_biome.is_empty():
 		var anchor: Variant = ground.biome_point(spawn_biome,spawn_anchor)
 		if anchor!=null: spawn_anchor = anchor
-		# The dev search is not part of the start's deadline.
+		# The dev search is not part of the measured start time.
 		started_usec = Time.get_ticks_usec()
 	focus = spawn_anchor
 	wind = WindParticles.new()
@@ -184,9 +183,6 @@ func prepare_spawn_for(player: CharacterBody3D) -> void:
 
 func _process(_delta: float) -> void:
 	if status=="FAILED_FALLBACK": return
-	if status=="LOADING" and Time.get_ticks_usec()-started_usec>START_DEADLINE_USEC:
-		fail("Start deadline exceeded")
-		return
 	var before := Time.get_ticks_usec()
 	for key: String in runtime.update(ChunkRuntimeCoordinator.coord_for_position(focus)):
 		_detach(key)

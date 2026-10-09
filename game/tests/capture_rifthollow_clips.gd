@@ -34,7 +34,7 @@ var tag := "clips"
 var probe := false
 ## "body": only the second batch's scenarios (status, gaits, death).
 var only_body := false
-## The generated world is up (a start past the deadline falls back to a flat surface).
+## The generated world is up (a failed start falls back to a flat surface).
 var world_ok := false
 var serial := 0
 
@@ -53,8 +53,7 @@ func run() -> void:
 	app.begin()
 	var waiting := Time.get_ticks_msec()
 	while not app.world_ready and Time.get_ticks_msec()-waiting<START_WAIT_MSEC:
-		# A capture waits for the world (a busy machine): the start deadline is the game's.
-		(app.world_root as GeneratedWorld).started_usec = Time.get_ticks_usec()
+		# A capture waits for the world (a busy machine).
 		await process_frame
 	world_ok = (app.world_root as GeneratedWorld).status=="READY"
 	if not world_ok: print("world not ready (",(app.world_root as GeneratedWorld).status,"): terrain scenarios are skipped")

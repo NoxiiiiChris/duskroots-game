@@ -324,7 +324,7 @@
       ],
       "exit": [
         "A prewarmed and adopted world equals a cold load (chunk hashes); a seed change or cancel discards everything; no file is written while prewarming.",
-        "Load progress rises monotonically, phases end only at real counters, no reveal before all phases, the deadline counts from confirmation, a stale load_epoch is ignored.",
+        "Load progress rises monotonically, phases end only at real counters, no reveal before all phases, the load counts from confirmation (no start deadline since 2026-10-09), a stale load_epoch is ignored.",
         "stats.json written on save, the descriptor byte-identical, a missing file shows a dash; saves never overwritten or migrated.",
         "Every keyboard and mouse action rebindable with conflicts and reserved inputs handled; settings saved and loaded.",
         "The codex menu frames pass the art gates (PASS, user review on a frame sheet, hashes, dated backup outside game/, no duplicate imports or UIDs).",
@@ -332,7 +332,7 @@
       ],
       "open": [
         "In main since 2026-10-09 (on the user's word): the load foundation (LoadJob, warm-up, shared preload), world statistics, the menu assets and input icons, title, world list, world details, new world with the planet flight, loading and pause screens, the settings in the open codex, the codex font version 2 (sharp s) and the element symbols (eight elements, two styles, also in the HUD).",
-        "Still to build, in this order (the mode wheel is built on feature/a48-mode-wheel and goes into main first, user 2026-10-09): the controls package (all keyboard and mouse actions rebindable, schema groups; the wheel's actions are wheel_mode_next, wheel_layer_next / _prev, wheel_entry_next / _prev, wheel_matter, and the fixed Ctrl / Cmd + wheel zoom zoom_wheel_in / _out), WorldPrewarm (prewarm and adoption with the deadline hold), input icons by the printed key on other keyboard layouts, the final check with the full suite and a capture pass.",
+        "Still to build, in this order (the mode wheel is built on feature/a48-mode-wheel and goes into main first, user 2026-10-09): the controls package (all keyboard and mouse actions rebindable, schema groups; the wheel's actions are wheel_mode_next, wheel_layer_next / _prev, wheel_entry_next / _prev, wheel_matter, and the fixed Ctrl / Cmd + wheel zoom zoom_wheel_in / _out), WorldPrewarm (prewarm and adoption), input icons by the printed key on other keyboard layouts, the final check with the full suite and a capture pass.",
         "Sounds for page turns, the planet flight and the ring at the package's audio check."
       ]
     },
