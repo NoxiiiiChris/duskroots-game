@@ -1,0 +1,67 @@
+{
+  "profile": "duskroot_pixel_creature_256",
+  "schema_version": 1,
+  "notes": "Cave creatures (2026-10-09): Erzknacker (1.1 m beetle with crystals on its back) and Hohlspinne, 256x256 frame at the pipeline pixel density (1.28 / 96 m per px -> ortho_scale 256 * 0.013333), the same 25 deg camera as the other creature profiles. frame_anchor = ground centre between the feet (world origin) and the one game pivot of every direction. 1-px dark outline. Anchor row 186: room below the feet for lunges toward the camera, room above for a body let down on a thread.",
+  "logical_width": 256,
+  "logical_height": 256,
+  "integer_scale": 1,
+  "output_width": 256,
+  "output_height": 256,
+  "camera_name": "DUSKROOT_SPRITE_CAMERA",
+  "camera_elevation_deg": 25.0,
+  "camera_distance": 20.0,
+  "ortho_scale": 3.413333,
+  "frame_anchor": [
+    128,
+    186
+  ],
+  "direction_order": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "direction_angles_deg": {
+    "S": 0,
+    "SE": 45,
+    "E": 90,
+    "NE": 135,
+    "N": 180,
+    "NW": 225,
+    "W": 270,
+    "SW": 315
+  },
+  "direction_file_tokens": {
+    "N": "n",
+    "NE": "ne",
+    "E": "e",
+    "SE": "se",
+    "S": "s",
+    "SW": "sw",
+    "W": "w",
+    "NW": "nw"
+  },
+  "render_engine": "BLENDER_EEVEE",
+  "samples": 1,
+  "film_filter_size": 0.0,
+  "view_transform": "Standard",
+  "motion_blur": false,
+  "film_transparent": true,
+  "supersample": 2,
+  "line_mode": "thin_1px",
+  "alpha_threshold": 128,
+  "palette_limit": 24,
+  "dither": false,
+  "outline": "inner_dark",
+  "output_format": "PNG_RGBA",
+  "sheet_layout": "directions_as_rows",
+  "outline_width": 1,
+  "game_pivot": [
+    128,
+    186
+  ]
+}

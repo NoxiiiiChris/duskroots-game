@@ -1,0 +1,489 @@
+{
+ "character": "erzknacker",
+ "profile": "duskroot_pixel_creature_256",
+ "blend": "art/blender/creatures/erzknacker/erzknacker_master.blend",
+ "direction_root": "ERZKNACKER_ROOT",
+ "rig": "ERZKNACKER_RIG",
+ "prefix": "ERZKNACKER",
+ "decisions": {
+  "source": "Documentation/domains/entities/cave-creatures-brief.md (user 2026-10-09)",
+  "model": "self-modelled (source_model.py), no triangle limit, built efficiently",
+  "size": "medium: about 1.1 m long with the mandibles, knee-high",
+  "ore": "four variants by the vein's ore (copper, iron, silver, Daemmererz glowing); modelled as copper",
+  "pivot": "one pivot in every direction"
+ },
+ "source_model": {
+  "file": "art/blender/creatures/erzknacker/source/erzknacker_source.glb",
+  "sha256": "96bb5f01c67d1940351604cf73e06e768f5744cc7e507f1250a7a4bd31d103c4",
+  "origin": "tools/blender_pixel/characters/erzknacker/source_model.py (self-modelled, creature_source.py)",
+  "object": "Mesh0",
+  "drop_objects": [
+   "Icosphere",
+   "SourceArmature"
+  ],
+  "facing": "the model faces -Y (South): head and mandibles at -Y",
+  "real_scale": 0.756,
+  "scale_note": "metres per source unit: the source is 1.455 long with the mandibles -> 1.1 m long, 0.91 m wide with the legs, 0.38 m high at the back, 0.6 m with the crystals",
+  "game_pixel_size": 0.0079,
+  "game_pixel_size_note": "game AnimatedSprite3D pixel_size; master metres = real metres x (profile metres per px / game_pixel_size)",
+  "ground_band": 0.03,
+  "texture_size": 2048
+ },
+ "light": {
+  "note": "Toon light of a self-modelled creature: its texture is flat tones, so the light carries the whole shading. Four steps, each 0.55 of the one above (linear), which is one step along a ramp (ramp_palette.py)",
+  "steps": [
+   [
+    0.0,
+    0.166375
+   ],
+   [
+    0.18,
+    0.3025
+   ],
+   [
+    0.5,
+    0.55
+   ],
+   [
+    0.85,
+    1.0
+   ]
+  ]
+ },
+ "bands": {
+  "outline": [
+   10,
+   8,
+   10
+  ],
+  "glow": [
+   255,
+   190,
+   90
+  ],
+  "no_face": [
+   255,
+   0,
+   255
+  ]
+ },
+ "style": {
+  "energy_band": "glow",
+  "face_band": "no_face",
+  "outline_band": "outline",
+  "prequantize": true,
+  "energy_mode": "area",
+  "note": "glow = the exact colour of the glow texels (the eyes), the game's glow source; look A (standard) like Eisschnepfe and Kiesel-Molch"
+ },
+ "canonical_reference": "art/blender/creatures/erzknacker/concept/south.png",
+ "canonical_reference_sha256": "826c00543272cff403472b6d50fe0e02643b124dfd8781a93c680bde3796a27b",
+ "canonical_reference_note": "the concept blockout the user decided on (2026-10-09, sheet 3, front view): a self-modelled creature has no reference sheet",
+ "reference_dir": "art/blender/creatures/erzknacker/concept",
+ "compare": {
+  "title": "Erzknacker",
+  "crop": [
+   0,
+   0,
+   256,
+   256
+  ],
+  "ground_row": 186,
+  "colour_mode": "glow",
+  "reference_title": "Konzept (Blockout, vom Nutzer gewählt)",
+  "reference_note": "Selbst modelliert: das freigegebene Blockout von vorn, keine Referenzansichten."
+ },
+ "animations": {},
+ "palette": [
+  [
+   16,
+   8,
+   23
+  ],
+  [
+   24,
+   16,
+   32
+  ],
+  [
+   35,
+   26,
+   42
+  ],
+  [
+   50,
+   39,
+   55
+  ],
+  [
+   69,
+   57,
+   71
+  ],
+  [
+   94,
+   80,
+   90
+  ],
+  [
+   126,
+   111,
+   113
+  ],
+  [
+   168,
+   151,
+   140
+  ],
+  [
+   222,
+   204,
+   172
+  ],
+  [
+   76,
+   69,
+   75
+  ],
+  [
+   103,
+   95,
+   98
+  ],
+  [
+   138,
+   128,
+   126
+  ],
+  [
+   182,
+   172,
+   162
+  ],
+  [
+   240,
+   230,
+   206
+  ],
+  [
+   58,
+   32,
+   15
+  ],
+  [
+   78,
+   45,
+   24
+  ],
+  [
+   104,
+   62,
+   34
+  ],
+  [
+   138,
+   83,
+   48
+  ],
+  [
+   181,
+   111,
+   66
+  ],
+  [
+   236,
+   146,
+   88
+  ],
+  [
+   10,
+   8,
+   10
+  ],
+  [
+   255,
+   190,
+   90
+  ],
+  [
+   255,
+   0,
+   255
+  ]
+ ],
+ "glow": {
+  "note": "the amber eyes; the ore's glow (Daemmererz) comes with the variants in the game",
+  "rules": [
+   {
+    "name": "eyes",
+    "bones": [
+     "head"
+    ],
+    "min_weight": 0.5,
+    "hue": [
+     25,
+     50
+    ],
+    "min_sat": 0.55,
+    "min_value": 0.95
+   }
+  ]
+ },
+ "ramps": {
+  "stone": [
+   [
+    16,
+    8,
+    23
+   ],
+   [
+    24,
+    16,
+    32
+   ],
+   [
+    35,
+    26,
+    42
+   ],
+   [
+    50,
+    39,
+    55
+   ],
+   [
+    69,
+    57,
+    71
+   ],
+   [
+    94,
+    80,
+    90
+   ],
+   [
+    126,
+    111,
+    113
+   ],
+   [
+    168,
+    151,
+    140
+   ],
+   [
+    222,
+    204,
+    172
+   ]
+  ],
+  "bone": [
+   [
+    76,
+    69,
+    75
+   ],
+   [
+    103,
+    95,
+    98
+   ],
+   [
+    138,
+    128,
+    126
+   ],
+   [
+    182,
+    172,
+    162
+   ],
+   [
+    240,
+    230,
+    206
+   ]
+  ],
+  "ore": [
+   [
+    58,
+    32,
+    15
+   ],
+   [
+    78,
+    45,
+    24
+   ],
+   [
+    104,
+    62,
+    34
+   ],
+   [
+    138,
+    83,
+    48
+   ],
+   [
+    181,
+    111,
+    66
+   ],
+   [
+    236,
+    146,
+    88
+   ]
+  ]
+ },
+ "ramps_note": "dark to light, neighbours one light step apart (ramp_palette.py --series): stone = armour, legs and underside (top 222,204,172, every step down turned by -3,-7,12 toward violet), bone = mandibles and claws (top 240,230,206, -2,-5,6), ore = the crystals as copper (top 236,146,88): a key ramp, the exact light series, recoloured per vein in the game",
+ "palette_note": "ramp_palette.py --write: every colour of character.json ramps plus the reserved bands",
+ "variants": {
+  "copper": {
+   "ramp": "ore",
+   "label": "Kupfer",
+   "colours": [
+    [
+     60,
+     24,
+     30
+    ],
+    [
+     92,
+     38,
+     36
+    ],
+    [
+     132,
+     60,
+     42
+    ],
+    [
+     176,
+     90,
+     54
+    ],
+    [
+     218,
+     130,
+     76
+    ],
+    [
+     250,
+     184,
+     120
+    ]
+   ]
+  },
+  "iron": {
+   "ramp": "ore",
+   "label": "Eisen",
+   "colours": [
+    [
+     34,
+     36,
+     52
+    ],
+    [
+     50,
+     54,
+     72
+    ],
+    [
+     72,
+     80,
+     98
+    ],
+    [
+     100,
+     110,
+     126
+    ],
+    [
+     136,
+     146,
+     158
+    ],
+    [
+     186,
+     194,
+     200
+    ]
+   ]
+  },
+  "silver": {
+   "ramp": "ore",
+   "label": "Silber",
+   "colours": [
+    [
+     70,
+     74,
+     100
+    ],
+    [
+     100,
+     106,
+     134
+    ],
+    [
+     138,
+     146,
+     170
+    ],
+    [
+     178,
+     188,
+     206
+    ],
+    [
+     216,
+     224,
+     236
+    ],
+    [
+     246,
+     250,
+     255
+    ]
+   ]
+  },
+  "daemmererz": {
+   "ramp": "ore",
+   "label": "Daemmererz (leuchtet)",
+   "glow": true,
+   "colours": [
+    [
+     48,
+     20,
+     84
+    ],
+    [
+     76,
+     34,
+     128
+    ],
+    [
+     112,
+     56,
+     178
+    ],
+    [
+     150,
+     90,
+     222
+    ],
+    [
+     190,
+     136,
+     250
+    ],
+    [
+     230,
+     196,
+     255
+    ]
+   ]
+  }
+ },
+ "variants_note": "the ore of the beetle's vein (user 2026-10-09: four variants, Daemmererz glows): the game swaps the ore key ramp's exact colours for these, step by step; proposal for the model gate, the user decides"
+}
