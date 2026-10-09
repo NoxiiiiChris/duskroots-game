@@ -1,16 +1,38 @@
 class_name SlimeMotion
 extends CharacterBody3D
-## Small externally driven presentation/motion adapter, no enemy AI or damage model.
+## The Slime's body, sprite and motion; no mind and no damage model (SlimeBrain).
+## It has no feet: it hops by its gait table (GaitWalker; locomotion rework,
+## user 2026-10-09). The way lies in the air alone: on the ground its base
+## stands, and the body steps on with each pose of a flight. Its facing turns
+## at a takeoff or with a hop on the spot, never on the ground. A hop's height
+## is its clip's (height_px per pose, stepped with the pose). By its element it
+## wears a form (SlimeForm: its own frames, a glow, a light).
 signal marker_reached(name: String)
 signal contact_hit(target: Node3D)
+## Its spit left it (the spit clip's release): from where, along which way.
+signal spat(from: Vector3, direction: Vector3)
 
-const AnimationSystem = preload("res://scripts/presentation/sprite_animation_system.gd")
-const DATA_ROOT := "res://assets/runtime/creatures/slime/v3/"
+const DATA_ROOT := "res://assets/runtime/creatures/slime/v4/"
 const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
 ## The player's body radius (contact_reach).
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
-## Clips that play once and then hand back to idle/walk (death holds its last pose).
-const ONE_SHOT_INTERRUPTS := ["hurt","spawn"]
+const IDLE := "idle"
+## state while the gait walker leads: its clip and pose show.
+const WALK := "walk"
+const DEATH := "death"
+const SPIT := "spit"
+## The clip of a duck under a blow (it runs flat and rights itself).
+const DUCK := "idle_melt"
+## Its gaits (library.json runtime.gaits): the calm hop with a rest between
+## two hops, and the chain of the chase.
+const GAIT_CALM := "hop"
+const GAIT_CHASE := "bound"
+## The lunge and its looks: the same way, timing and events.
+const LUNGES: Array[String] = ["attack","attack_low","attack_high"]
+## One-shots shown in a pause; anything it wants to do breaks them off.
+const IDLE_VARIANTS: Array[String] = ["idle_look","idle_bubble","idle_melt","idle_shiver"]
+## Clips that play once and then hand back to the idle (death holds its last pose).
+const ONE_SHOT_INTERRUPTS: Array[String] = ["hurt","spawn"]
 ## World metres per texel (user 2026-09-29, prop stage: the normal slime
 ## reads 0.7 m beside the player; SlimeBrain.SIZES scale the classes).
 const PIXEL_SIZE := 0.0144
@@ -29,31 +51,70 @@ const COVER_SINK_SHARE := 0.1
 const CONTACT_MARGIN := 0.27
 ## Footfall weight of the normal class (Footfalls: 1 is the Rifthollow).
 const WEIGHT := 0.5
-## Ground speed of its hops and of its lunge (m/s, times the clip's movement
-## weight) and the gravity a slime killed in the air falls with (texels/s²).
-const WALK_SPEED := 2.0
-const ATTACK_SPEED := 4.0
+## The gravity a slime killed in the air falls with (texels/s²).
 const DEATH_FALL := 160.0
+## Where its spit leaves it: this share of its body height up, a body radius ahead.
+const MOUTH_HEIGHT_SHARE := 0.55
+## Its voice by its size (user 2026-10-09: a small one sounds higher, a large
+## one lower): pitch = body scale to this power.
+const PITCH_BY_SCALE := -0.45
+## Its sounds (A8; all pitched by its size): leaving and meeting the ground,
+## a blow, its death, the duck, and per own clip the pose a sound is heard on
+## (the spit's swelling and its fling, the idle variants).
+const SOUND_HOP := &"sfx_cr_slime_hop"
+const SOUND_LAND := &"sfx_cr_slime_land"
+const SOUND_HURT := &"sfx_cr_slime_hurt"
+const SOUND_DEATH := &"sfx_cr_slime_death"
+const SOUND_DUCK := &"sfx_cr_slime_duck"
+const POSE_SOUNDS := {
+	"spit":{0:&"sfx_cr_slime_spit_swell",4:&"sfx_cr_slime_spit"},
+	"idle_look":{0:&"sfx_cr_slime_idle"},"idle_melt":{1:&"sfx_cr_slime_idle"},"idle_shiver":{0:&"sfx_cr_slime_idle"},
+	"idle_bubble":{4:&"sfx_cr_slime_bubble"}}
+## A wish's direction shorter than this (squared) is no direction.
+const MIN_WAY_SQ := 0.0001
+## Float sums of pose times (ms) and a height that counts as the ground (texels).
+const TIME_EPS := 0.00001
+const GROUND_PX := 0.001
+
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
-var state := "idle"
+var walker: GaitWalker
+var state := IDLE
 var facing := "south"
 var time_ms := 0.0
 var height_px := 0.0
 var dead := false
 var falling_after_death := false
 var fall_speed := 0.0
+## What its driver wants: a way and its gait (request_walk), or, standing, a
+## look (look_toward; hurried: a wide turn is the high hop).
 var moving := false
 var desired_direction := Vector3.ZERO
+var gait := GAIT_CALM
+var look_direction := Vector3.ZERO
+var hurried := false
+## The lunge's way, taken where it begins.
 var committed_direction := Vector3.ZERO
-var attack_pending := false
+## The lunge's length against the normal size class's (SlimeBrain.reach; user
+## 2026-10-09: it follows the class's reach like its damage and its range).
+var lunge_scale := 1.0
+## A lunge or the spit asked for (its clip; ""): it starts from the stance,
+## turned to its aim.
+var pending := ""
+var aim := Vector3.ZERO
 var hit_ids := {}
+## It ducks under a blow (duck): the clip runs through, whatever it wants
+## meanwhile, and is heard by the duck's own sound alone.
+var ducking := false
 var contact_targets: Array[Node3D] = []
 var paused := false
 var locomotion_enabled := true
 var preview_loop := false
-## Element colour (Entity.ELEMENT_TINTS) mapped through the palette ramp; flash 0..1 = hit flash.
+## Its element (set_element): the colour of its gel (Entity.ELEMENT_TINTS,
+## mapped through the palette ramp) and the form it wears; flash 0..1 = hit flash.
+var element := ""
 var element_tint := Color.WHITE
+var form := SlimeForm.new()
 var flash := 0.0
 var eye_material := ShaderMaterial.new()
 var marker_log: Array[String] = []
@@ -75,17 +136,7 @@ var body_shape := CollisionShape3D.new()
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
 	add_to_group(GroundCoverField.ACTOR_GROUP)
-	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_ROOT+"library.json"))
-	var clips := {}
-	var paths := {}
-	for clip: String in data.timing_ms:
-		for direction: String in data.directions:
-			var key := clip+"_"+direction
-			clips[key] = {"fps":10.0,"loop":bool(data.loop[clip]),"frame_durations_ms":data.timing_ms[clip]}
-			paths[key] = []
-			for i in data.timing_ms[clip].size():
-				paths[key].append(DATA_ROOT+clip+"/"+direction+"/frame_%02d.png" % i)
-	visual.sprite_frames = AnimationSystem.build_image_sequences(clips,paths,Vector2(96,96))
+	add_to_group(GaitWalker.GROUP)
 	visual.scale = CardinalFacing.UPRIGHT_SCALE
 	visual.offset = Vector2(0,24)
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -96,17 +147,42 @@ func _ready() -> void:
 	# scene so it darkens at night; grey bands map onto the element ramp and
 	# only the eyes keep a faint glow.
 	eye_material.shader = RAMP_SHADER
-	var ramp: Dictionary = data.get("palette_ramp",{})
-	for key in ["lo","hi","dark","mid","white"]:
-		if ramp.has(key): eye_material.set_shader_parameter("ramp_"+key,float(ramp[key]))
-	for key in ["outline_max","eye_min"]:
-		if ramp.has(key): eye_material.set_shader_parameter(key,float(ramp[key]))
 	visual.material_override = eye_material
 	sun_shadow = SpriteSunShadow.attach(visual)
 	contact_shadow = ContactShadow.create(CONTACT_SHADOW_SIZE)
 	add_child(contact_shadow)
 	body_shape.shape = capsule
 	add_child(body_shape)
+	_dress()
+
+## Its element: the colour of its gel and the form it wears (SlimeForm). Set
+## while it stands (its spawn): the form brings its own frames.
+func set_element(of_element: String) -> void:
+	element = of_element
+	if contact_shadow!=null: _dress()
+
+## The palette ramp's constants of an export (library.json palette_ramp) on a
+## material of the ramp shader (the Slime, its lump).
+static func set_ramp(material: ShaderMaterial, library_data: Dictionary) -> void:
+	var ramp: Dictionary = library_data.get("palette_ramp",{})
+	for key: String in ["lo","hi","dark","mid","white"]:
+		if ramp.has(key): material.set_shader_parameter("ramp_"+key,float(ramp[key]))
+	for key: String in ["outline_max","eye_min"]:
+		if ramp.has(key): material.set_shader_parameter(key,float(ramp[key]))
+
+## Loads the frames of its element's form (one library and one set of frames
+## for every slime of a form: read-only, shared) and dresses it.
+func _dress() -> void:
+	if form.light!=null: form.light.queue_free()
+	eye_material.next_pass = null
+	element_tint = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
+	form = SlimeForm.new(element,FragmentMob._library(DATA_ROOT).data)
+	var library: Dictionary = FragmentMob._library(SlimeForm.root(DATA_ROOT,element))
+	data = library.data
+	visual.sprite_frames = library.frames
+	walker = GaitWalker.new(data,facing)
+	set_ramp(eye_material,data)
+	form.dress(self)
 	_apply_body()
 	render_pose()
 
@@ -117,7 +193,7 @@ func set_body_scale(factor: float) -> void:
 	if contact_shadow!=null: _apply_body()
 
 func _apply_body() -> void:
-	body_radius = BODY_RADIUS*body_scale
+	body_radius = BODY_RADIUS*body_scale*form.radius()
 	visual.pixel_size = PIXEL_SIZE*body_scale
 	capsule.radius = body_radius
 	capsule.height = maxf(body_radius*2.0,BODY_HEIGHT*body_scale)
@@ -129,10 +205,11 @@ func _apply_body() -> void:
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*body_scale)
 	set_meta(GroundCoverField.SINK_META,capsule.height*COVER_SINK_SHARE)
+	form.fit(self)
 
 ## A blow met the body (WorldImpacts): its driver decides what it does.
-func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
-	return float(hit_handler.call(amount,from,element,push,attacker)) if hit_handler.is_valid() else 0.0
+func take_hit(amount: float, from: Vector3, blow_element: String = "", push: float = 0.0, attacker: Node = null) -> float:
+	return float(hit_handler.call(amount,from,blow_element,push,attacker)) if hit_handler.is_valid() else 0.0
 
 ## Its footfall weight (Footfalls), grown with its size class.
 func footfall_weight() -> float:
@@ -141,6 +218,23 @@ func footfall_weight() -> float:
 ## Centre distance at which a lunge touches the player.
 func contact_reach() -> float:
 	return body_radius+PlayerScript.BODY_RADIUS+CONTACT_MARGIN
+
+## The pace of a gait for this slime (m/s): its hops grow with its size
+## (user 2026-10-09), the beat is the same.
+func speed_of(gait_name: String) -> float:
+	return walker.speed_of(gait_name)*body_scale
+
+## The way it still makes at most when told to stop in `gait_name` (m): what
+## it must see ahead (lava).
+func stop_reach(gait_name: String) -> float:
+	return walker.stop_reach(gait_name)*body_scale
+
+## The clip shown: the walker's while it leads, else its own.
+func shown_clip() -> String:
+	return walker.clip if state==WALK and walker!=null and not walker.clip.is_empty() else (IDLE if state==WALK else state)
+
+func shown_pose() -> int:
+	return walker.pose if state==WALK and walker!=null and not walker.clip.is_empty() else frame_at(time_ms)
 
 func duration_ms() -> float:
 	var total := 0.0
@@ -158,19 +252,40 @@ func frame_at(t: float) -> int:
 func begin(clip: String) -> void:
 	state = clip
 	time_ms = 0.0
-	if clip=="attack":
+	ducking = false
+	_pose_sound(0)
+	if clip in LUNGES:
 		hit_ids.clear()
-		committed_direction = desired_direction
-		attack_pending = false
+		committed_direction = aim
+	if data.get("events",{}).has(clip):
 		marker_log.clear()
 		emit_marker("anticipation")
 	render_pose()
 
-## Hit reaction: interrupts idle and walk on the ground only (user decision 2026-09-25).
+## Whether what shows stands on the ground and may be broken off there: the
+## base stands, and no curve or turn is under way (their poses show the body
+## turned in the facing it leaves).
+func _may_cut() -> bool:
+	if height_px>GROUND_PX or ducking: return false
+	if state!=WALK: return state==IDLE or state in IDLE_VARIANTS
+	return walker.resting() or not (walker.runtime.turns.has(walker.clip) or walker.clip==str(walker.runtime.stand_turns.hop))
+
+## Hit reaction: breaks off the idle and a hop on the ground only (user decision 2026-09-25).
 func play_hurt() -> bool:
-	if dead or not state in ["idle","walk","hurt"] or height_px>0.001 or not data.timing_ms.has("hurt"): return false
+	if dead or not data.timing_ms.has("hurt") or not (state=="hurt" or _may_cut()): return false
+	walker.halt()
 	begin("hurt")
-	_sfx(&"sfx_cr_slime_hurt")
+	_sfx(SOUND_HURT)
+	return true
+
+## It ducks under a blow (a puddle form, SlimeBrain): it runs flat where it
+## stands. False where it cannot (in the air, mid turn, acting).
+func duck() -> bool:
+	if dead or acting() or not _may_cut() or not data.timing_ms.has(DUCK): return false
+	walker.halt()
+	begin(DUCK)
+	ducking = true
+	_sfx(SOUND_DUCK)
 	return true
 
 ## Emerges from the ground; locomotion and attacks wait until it has finished.
@@ -179,45 +294,81 @@ func play_spawn() -> void:
 	height_px = 0.0
 	begin("spawn")
 
-func busy() -> bool:
-	return state in ONE_SHOT_INTERRUPTS
-
-func request_walk(direction: Vector3) -> void:
-	if dead or not direction.is_finite(): return
-	moving = direction.length_squared()>0.0001
-	if moving: desired_direction = Vector3(direction.x,0,direction.z).normalized()
-	if moving and state=="idle": begin("walk")
-	if moving and state in ["idle","walk"]: update_facing(desired_direction)
-
-func request_attack(direction: Vector3) -> bool:
-	if dead or state=="attack" or attack_pending or not direction.is_finite() or direction.length_squared()<0.0001: return false
-	desired_direction = Vector3(direction.x,0,direction.z).normalized()
-	if desired_direction.is_zero_approx(): return false
-	attack_pending = true
-	if height_px<=0.001 and not busy():
-		update_facing(desired_direction)
-		begin("attack")
+## An idle variant in a pause (IDLE_VARIANTS); false when it is doing something.
+func play_variant(clip: String) -> bool:
+	if dead or state!=IDLE or not walker.resting() or not pending.is_empty() or not data.timing_ms.has(clip): return false
+	begin(clip)
 	return true
 
-func update_facing(direction: Vector3) -> void:
-	facing = OctantFacing.from_world(direction,facing)
+func busy() -> bool:
+	return state in ONE_SHOT_INTERRUPTS or ducking
+
+## It wants to go along `direction` in `gait_name` (zero: to stand).
+func request_walk(direction: Vector3, gait_name: String = GAIT_CALM) -> void:
+	if dead or not direction.is_finite(): return
+	moving = direction.length_squared()>MIN_WAY_SQ
+	gait = gait_name
+	if moving:
+		desired_direction = Vector3(direction.x,0,direction.z).normalized()
+		look_direction = Vector3.ZERO
+
+## Standing, it turns to look along `direction` (zero: as it stands);
+## `in_a_hurry`: a wide turn is one high hop (a fight).
+func look_toward(direction: Vector3, in_a_hurry: bool = false) -> void:
+	look_direction = Vector3(direction.x,0,direction.z)
+	hurried = in_a_hurry
+
+## A lunge along `direction` in the look `clip` (LUNGES): it starts from the
+## stance once it has turned to its aim. False while one is asked for or runs.
+func request_attack(direction: Vector3, clip: String = "attack") -> bool:
+	return _request(clip if clip in LUNGES and data.timing_ms.has(clip) else LUNGES[0],direction)
+
+## The spit along `direction`; `spat` tells where it leaves the slime.
+func request_spit(direction: Vector3) -> bool:
+	return data.timing_ms.has(SPIT) and _request(SPIT,direction)
+
+func _request(clip: String, direction: Vector3) -> bool:
+	if dead or acting() or not direction.is_finite(): return false
+	var flat := Vector3(direction.x,0,direction.z)
+	if flat.length_squared()<MIN_WAY_SQ: return false
+	aim = flat.normalized()
+	pending = clip
+	return true
+
+## A lunge or the spit that waits for its start follows its foe: its aim
+## turns to `direction` until the clip begins.
+func re_aim(direction: Vector3) -> void:
+	var flat := Vector3(direction.x,0,direction.z)
+	if not pending.is_empty() and flat.length_squared()>=MIN_WAY_SQ: aim = flat.normalized()
+
+## A lunge or the spit is asked for or under way.
+func acting() -> bool:
+	return not pending.is_empty() or state in LUNGES or state==SPIT
 
 func kill() -> void:
 	if dead: return
 	dead = true
-	attack_pending = false
+	pending = ""
 	moving = false
 	hit_ids.clear()
-	falling_after_death = height_px>0.001
+	walker.halt()
+	form.darken()
+	if state==WALK: begin(IDLE)
+	falling_after_death = height_px>GROUND_PX
 	fall_speed = 0.0
-	_sfx(&"sfx_cr_slime_death")
-	if not falling_after_death: begin("death")
+	_sfx(SOUND_DEATH)
+	if not falling_after_death: begin(DEATH)
 
 func hit_window(t: float) -> bool:
-	return not dead and state=="attack" and t>=float(data.events.attack.active_start) and t<float(data.events.attack.active_end)
+	if dead or not state in LUNGES: return false
+	var events: Dictionary = data.events[state]
+	return t>=float(events.active_start) and t<float(events.active_end)
 
+## The lunge touches `target` (once per lunge). The caller says that the hit
+## window was open: _advance_own tests it where a step begins, so the step
+## that ends on the window's end, and carries the last leap, still counts.
 func register_hit(target: Node3D) -> bool:
-	if not is_instance_valid(target) or not hit_window(time_ms) or hit_ids.has(target.get_instance_id()): return false
+	if not is_instance_valid(target) or hit_ids.has(target.get_instance_id()): return false
 	hit_ids[target.get_instance_id()] = true
 	contact_hit.emit(target)
 	return true
@@ -225,14 +376,9 @@ func register_hit(target: Node3D) -> bool:
 func emit_marker(label: String) -> void:
 	marker_log.append(label)
 	marker_reached.emit(label)
-
-func sample_height(t: float) -> float:
-	var index := frame_at(t)
-	var start := 0.0
-	for i in index: start += float(data.timing_ms[state][i])
-	var values: Array = data.height_px[state]
-	var next_index := mini(index+1,values.size()-1)
-	return lerpf(float(values[index]),float(values[next_index]),clampf((t-start)/float(data.timing_ms[state][index]),0,1))
+	if state==SPIT and label=="release":
+		var mouth := global_position+aim*body_radius+Vector3.UP*BODY_HEIGHT*body_scale*MOUTH_HEIGHT_SHARE
+		spat.emit(mouth,aim)
 
 func advance(delta: float) -> void:
 	if paused or not is_finite(delta) or delta<=0: return
@@ -242,88 +388,132 @@ func advance(delta: float) -> void:
 		visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)+ground_lift
 		if height_px<=0:
 			falling_after_death = false
-			begin("death")
+			begin(DEATH)
 		return
-	var remaining := delta*1000.0
 	var from := global_position
-	# Split at timeline boundaries. Markers/contact intervals survive skipped renders.
-	while remaining>0.00001:
-		var finish := duration_ms()
-		if time_ms>=finish-0.00001:
-			if state=="death":
-				render_pose()
-				return
-			if state=="attack" and preview_loop:
-				begin("attack")
-			elif attack_pending:
-				update_facing(desired_direction)
-				begin("attack")
-			else:
-				begin("walk" if moving else "idle")
-			finish = duration_ms()
-		var boundary := finish
-		var frame_end := 0.0
-		for t in data.timing_ms[state]:
-			frame_end += float(t)
-			if frame_end>time_ms+0.00001: boundary = minf(boundary,frame_end)
-		if state=="attack":
-			for key: String in data.events.attack:
-				var moment := float(data.events.attack[key])
-				if moment>time_ms+0.00001: boundary = minf(boundary,moment)
-		var step_ms := minf(remaining,boundary-time_ms)
-		if step_ms<=0: break
-		var previous := global_position
-		var direction := committed_direction if state=="attack" else desired_direction
-		var weight := float(data.movement_weights[state][frame_at(time_ms)])
-		if locomotion_enabled and not dead and not direction.is_zero_approx():
-			var speed := (ATTACK_SPEED if state=="attack" else WALK_SPEED)*pace
-			move_and_collide(direction*speed*weight*step_ms/1000.0)
-		if hit_window(time_ms):
-			for target in contact_targets:
-				if not is_instance_valid(target): continue
-				var nearest := Geometry3D.get_closest_point_to_segment(target.global_position,previous,global_position)
-				if nearest.distance_to(target.global_position)<=contact_reach():
-					register_hit(target)
-					if dead:
-						render_pose()
-						return
-		time_ms += step_ms
-		remaining -= step_ms
-		if state=="attack" and not dead:
-			for key: String in data.events.attack:
-				if is_equal_approx(time_ms,float(data.events.attack[key])): emit_marker(key)
-		var airborne := height_px>0.001
-		height_px = sample_height(time_ms)
-		if not airborne and height_px>0.001: _sfx(&"sfx_cr_slime_hop")
-		elif airborne and height_px<=0.001:
-			_sfx(&"sfx_cr_slime_land")
-			var falls := Footfalls.of(self)
-			if falls!=null: falls.land(global_position,footfall_weight(),0.0,direction,Footfalls.CREATURE_STEP_DB)
-		if attack_pending and state=="walk" and height_px<=0.001:
-			update_facing(desired_direction)
-			begin("attack")
+	if not dead and (state==IDLE or state==WALK or state in IDLE_VARIANTS): _advance_led(delta)
+	else: _advance_own(delta)
 	# The pace of this step, for what reads a body's speed (cover particles).
 	velocity = Vector3(global_position.x-from.x,0.0,global_position.z-from.z)/delta
 	render_pose()
 
-## Positional creature sound (A8); silent outside a scene with an AudioDirector.
+## The stance and the hops: the gait walker leads. It turns and hops as its
+## driver wants; a lunge or the spit starts from the stance, turned to its aim.
+func _advance_led(delta: float) -> void:
+	# A duck runs through: nothing it wants meanwhile reaches the walker.
+	if ducking:
+		_advance_own(delta)
+		return
+	var acts := not pending.is_empty()
+	if (acts or state in IDLE_VARIANTS and (moving or not look_direction.is_zero_approx())) and _may_cut():
+		walker.halt()
+		if state!=IDLE: begin(IDLE)
+	var way := desired_direction if moving and not acts else Vector3.ZERO
+	var look := aim if acts else look_direction
+	var stride := walker.step(delta,way,gait,look,pace,acts or hurried) if not walker.led else walker.step(delta,walker.led_way,walker.led_gait,walker.led_look,pace)
+	facing = walker.facing
+	if locomotion_enabled and not stride.is_zero_approx(): move_and_collide(stride*body_scale)
+	if walker.resting():
+		if state==WALK: begin(IDLE)
+		_set_height(0.0)
+		if acts and OctantFacing.from_world(aim,facing)==facing:
+			var clip := pending
+			pending = ""
+			begin(clip)
+			return
+		_advance_own(delta)
+		return
+	state = WALK
+	_set_height(float(data.height_px[walker.clip][walker.pose]))
+
+## Its own clips (idle, variants, hurt, spawn, death, the lunges, the spit) on
+## their own time, split at pose ends and events so that none is skipped. A
+## lunge's way is made where a pose of its flight ends.
+func _advance_own(delta: float) -> void:
+	var remaining := delta*1000.0
+	while remaining>TIME_EPS:
+		var finish := duration_ms()
+		if time_ms>=finish-TIME_EPS:
+			if state==DEATH: return
+			begin(state if state in LUNGES and preview_loop else IDLE)
+			finish = duration_ms()
+		var pose := frame_at(time_ms)
+		var pose_end := 0.0
+		for i in pose+1: pose_end += float(data.timing_ms[state][i])
+		var boundary := minf(finish,pose_end)
+		var events: Dictionary = data.get("events",{}).get(state,{})
+		for key: String in events:
+			var moment := float(events[key])
+			if moment>time_ms+TIME_EPS: boundary = minf(boundary,moment)
+		var step_ms := minf(remaining,boundary-time_ms)
+		if step_ms<=0: break
+		var active := hit_window(time_ms)
+		var before := global_position
+		# Exactly onto the boundary reached: a float sum just short of a pose's
+		# end would show that pose again and make its way twice.
+		time_ms = boundary if step_ms>=boundary-time_ms else time_ms+step_ms
+		remaining -= step_ms
+		if time_ms>=pose_end: _leap(pose)
+		if active:
+			for target in contact_targets:
+				if not is_instance_valid(target): continue
+				var nearest := Geometry3D.get_closest_point_to_segment(target.global_position,before,global_position)
+				if nearest.distance_to(target.global_position)<=contact_reach():
+					register_hit(target)
+					if dead: return
+		if not dead:
+			for key: String in events:
+				if is_equal_approx(time_ms,float(events[key])) and key!="anticipation": emit_marker(key)
+			if frame_at(time_ms)!=pose: _pose_sound(frame_at(time_ms))
+		_set_height(float(data.height_px[state][frame_at(time_ms)]))
+
+## A lunge's pose ended: the body makes that pose's way (library.json
+## travel_m, times lunge_scale) along the way the lunge took.
+func _leap(pose: int) -> void:
+	if dead or not locomotion_enabled or not state in LUNGES or committed_direction.is_zero_approx(): return
+	var metres := GaitMotion.pose_travel(data,state,pose).y
+	if metres>0.0: move_and_collide(committed_direction*metres*lunge_scale*pace)
+
+## The hop's height with the pose shown; leaving and meeting the ground is heard.
+func _set_height(texels: float) -> void:
+	var airborne := height_px>GROUND_PX
+	height_px = texels
+	if not airborne and texels>GROUND_PX:
+		# The chain is heard by its landings alone (user 2026-10-09: two sounds every 0.6 s are too dense).
+		if not (state==WALK and walker.gait==GAIT_CHASE): _sfx(SOUND_HOP)
+	elif airborne and texels<=GROUND_PX:
+		_sfx(SOUND_LAND)
+		# A form's own landing sound is heard where its lunge lands alone (user 2026-10-09: with every hop it is too dense).
+		if state in LUNGES and form.land_sound()!=&"": _sfx(form.land_sound())
+		var falls := Footfalls.of(self)
+		if falls!=null: falls.land(global_position,footfall_weight(),0.0,walker.heading(),Footfalls.CREATURE_STEP_DB)
+
+## The sound of the pose `pose` of its own clip beginning (POSE_SOUNDS).
+func _pose_sound(pose: int) -> void:
+	var sound: Variant = POSE_SOUNDS.get(state,{}).get(pose)
+	if sound!=null and not ducking and not dead: _sfx(sound)
+
+## Positional creature sound (A8), pitched by its size; silent outside a scene with an AudioDirector.
 func _sfx(id: StringName) -> void:
 	var audio := AudioDirector.of(self)
-	if audio!=null: audio.play(id,global_position)
+	if audio!=null: audio.play(id,global_position,0.0,pow(body_scale,PITCH_BY_SCALE))
 
 func render_pose() -> void:
 	if data.is_empty(): return
-	var animation := state+"_"+facing
+	var animation := shown_clip()+"_"+facing
 	if not visual.sprite_frames.has_animation(animation): return
 	visual.animation = animation
 	visual.pause()
-	visual.set_frame_and_progress(frame_at(time_ms),0)
+	visual.set_frame_and_progress(shown_pose(),0)
 	visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)+ground_lift
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
-	eye_material.set_shader_parameter("frame_texture",visual.sprite_frames.get_frame_texture(animation,visual.frame))
+	var texture := visual.sprite_frames.get_frame_texture(animation,visual.frame)
+	eye_material.set_shader_parameter("frame_texture",texture)
+	form.show_frame(texture)
 	eye_material.set_shader_parameter("element_tint",element_tint)
 	eye_material.set_shader_parameter("flash",flash)
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
+	form.look(self,delta)

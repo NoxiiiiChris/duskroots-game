@@ -73,7 +73,7 @@ def reshape(mesh, shape: dict) -> None:
         v.co.z = z0 + (v.co.z - z0) * shape.get("flatten", 1.0)
 
 
-def import_body(col, profile: dict, shape: dict | None = None) -> bpy.types.Object:
+def import_body(col, profile: dict, shape: dict | None = None, width_px: float | None = None) -> bpy.types.Object:
     src = CHAR["source_model"]
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(REPO / src["file"]))
@@ -112,7 +112,7 @@ def import_body(col, profile: dict, shape: dict | None = None) -> bpy.types.Obje
     ys = [v.co.y for v in mesh.vertices]
     zs = [v.co.z for v in mesh.vertices]
     px_m = profile["ortho_scale"] / profile["logical_width"]
-    s = src["target_width_px"] * px_m / (max(xs) - min(xs))
+    s = (width_px or src["target_width_px"]) * px_m / (max(xs) - min(xs))
     off = Vector(((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2, min(zs)))
     mesh.transform(Matrix.Diagonal((s, s, s, 1.0)) @ Matrix.Translation(-off))
     for p in mesh.polygons:
@@ -177,6 +177,11 @@ def project_reference_eyes(scene, body) -> tuple[bpy.types.Image, int]:
 BAND = {"base_top": 0.50, "top_start": 0.55}   # height fractions (t = z / height)
 LOBES = {"F": (0.0, -1.0), "B": (0.0, 1.0), "L": (1.0, 0.0), "R": (-1.0, 0.0)}  # .L = +X (Blender convention)
 LOBE_T, LOBE_WIDTH, LOBE_MAX = 0.30, 0.50, 0.50  # broad and soft: a narrow lobe pinched a nose with a crease
+# Swing-after bones (user 2026-10-09, locomotion rework): CAP is the tip of TOP (it swings after the body
+# and takes a bubble), SKIRT.* the base's rim at the ground (it runs out under a landing). Each takes its
+# weights from the bone it hangs on, so an unposed CAP or SKIRT leaves every older pose as it was.
+CAP_FROM, CAP_FULL, CAP_MAX = 0.74, 0.97, 0.85     # height fractions of TOP's share that goes to CAP
+SKIRT_T, SKIRT_MAX = 0.26, 0.60                     # the rim reaches up to this height; its largest share
 
 
 def build_rig(col, root_obj, body) -> bpy.types.Object:
@@ -205,15 +210,18 @@ def build_rig(col, root_obj, body) -> bpy.types.Object:
     bone("BASE", (0, 0, 0), (0, 0, 0.40 * h), "COG")
     bone("BODY", (0, 0, 0.40 * h), (0, 0, 0.70 * h), "BASE", connect=True)
     bone("TOP", (0, 0, 0.70 * h), (0, 0, 1.00 * h), "BODY", connect=True)
+    bone("CAP", (0, 0, CAP_FROM * h), (0, 0, 1.00 * h), "TOP")
     for key, (dx, dy) in LOBES.items():
         bone(f"LOBE.{key}", (0, 0, LOBE_T * h), (dx * 0.9 * r, dy * 0.9 * r, LOBE_T * h), "BASE")
-    for b in eb:  # rolls: spine local Z forward (-Y), lobes local Z up
-        b.align_roll(Vector((0.0, 0.0, 1.0)) if b.name.startswith("LOBE") else Vector((0.0, -1.0, 0.0)))
+        bone(f"SKIRT.{key}", (0, 0, 0.04 * h), (dx * 0.9 * r, dy * 0.9 * r, 0.04 * h), "BASE")
+    for b in eb:  # rolls: spine local Z forward (-Y), lobes and the rim local Z up
+        b.align_roll(Vector((0.0, 0.0, 1.0)) if b.name.startswith(("LOBE", "SKIRT")) else Vector((0.0, -1.0, 0.0)))
     bpy.ops.object.mode_set(mode="OBJECT")
     finish_rig(rig)
 
     # procedural weights
-    groups = {n: body.vertex_groups.new(name=n) for n in ["BASE", "BODY", "TOP"] + [f"LOBE.{k}" for k in LOBES]}
+    groups = {n: body.vertex_groups.new(name=n) for n in ["BASE", "BODY", "TOP", "CAP"]
+              + [f"{part}.{k}" for part in ("LOBE", "SKIRT") for k in LOBES]}
     for v in body.data.vertices:
         t = v.co.z / h
         rad = math.hypot(v.co.x, v.co.y)
@@ -227,7 +235,18 @@ def build_rig(col, root_obj, body) -> bpy.types.Object:
                 bell = max(0.0, 1.0 - abs(t - LOBE_T) / LOBE_WIDTH)
                 lobes[k] = LOBE_MAX * c ** 1.5 * (rad / r) ** 1.5 * bell
         rest = 1.0 - min(0.9, sum(lobes.values()))
-        for name, w in (("BASE", w_base * rest), ("BODY", w_body * rest), ("TOP", w_top * rest)):
+        # CAP takes the tip's share of TOP, SKIRT.* the rim's share of BASE (by direction, toward the outside)
+        cap = CAP_MAX * smoothstep(CAP_FROM, CAP_FULL, t)
+        skirts = {}
+        if rad > 1e-6:
+            low = 1.0 - smoothstep(0.0, SKIRT_T, t)
+            for k, (dx, dy) in LOBES.items():
+                c = max(0.0, (v.co.x * dx + v.co.y * dy) / rad)
+                skirts[k] = SKIRT_MAX * c ** 1.5 * (rad / r) ** 2 * low
+        rim = min(1.0, sum(skirts.values()))
+        for name, w in (("BASE", w_base * rest * (1.0 - rim)), ("BODY", w_body * rest),
+                        ("TOP", w_top * rest * (1.0 - cap)), ("CAP", w_top * rest * cap),
+                        *((f"SKIRT.{k}", w_base * rest * w) for k, w in skirts.items())):
             if w > 1e-4:
                 groups[name].add([v.index], w, "REPLACE")
         for k, w in lobes.items():
@@ -254,7 +273,15 @@ GLOSS_SPOTS = [
 SHADE_WEIGHT = 0.18   # how much the diffuse light shifts the rim ramp (core_deep on the unlit side)
 
 
-def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bpy.types.Material:
+# The magma form (user 2026-10-09): a dark crust (its own bands below the gel's, no gloss) with cracks that
+# glow (the band "hot": the game's palette ramp draws it in the form's glow colour, lets the glow run
+# through it and lights it). The cracks are the cell borders of a Voronoi texture on the rest shape, so they
+# stay on the gel as it moves.
+CRUST = {"crack_scale": 3.3, "crack_width": 0.075, "randomness": 0.9}
+CRUST_STOPS = [(0.0, "crust_deep"), (0.30, "crust"), (0.56, "crust_hi"), (0.80, "core_deep")]
+
+
+def build_material(profile: dict, eye_mask: bpy.types.Image | None = None, crust: dict | None = None) -> bpy.types.Material:
     mat = bpy.data.materials.get("SLIME_MAT_gel") or bpy.data.materials.new("SLIME_MAT_gel")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -279,7 +306,7 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
     add.operation = "ADD"; add.use_clamp = True
     L(lw.outputs["Facing"], add.inputs[0])
     L(shade.outputs[0], add.inputs[1])
-    body = constant_ramp(nt, [(p, band_rgba(BANDS, k)) for p, k in RIM_STOPS], 20, 200)
+    body = constant_ramp(nt, [(p, band_rgba(BANDS, k)) for p, k in (CRUST_STOPS if crust else RIM_STOPS)], 20, 200)
     body.name = "SLIME_rim_bands"
     L(add.outputs[0], body.inputs[0])
     # unlit core: a darker band where the light does not reach and the surface faces the camera
@@ -290,7 +317,7 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
     deep_mix.data_type = "RGBA"; deep_mix.name = "SLIME_core_deep"
     L(deep.outputs[0], deep_mix.inputs["Factor"])
     L(body.outputs["Color"], deep_mix.inputs[6])
-    deep_mix.inputs[7].default_value = band_rgba(BANDS, "core_deep")
+    deep_mix.inputs[7].default_value = band_rgba(BANDS, "crust_deep" if crust else "core_deep")
 
     # gloss: camera-space highlight spots (the reference keeps them at the same screen
     # place in every direction): dot(camera normal, spot direction) -> constant bands
@@ -300,7 +327,7 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
     cam_rot = Euler((math.pi / 2 - el, 0.0, 0.0)).to_matrix()
     black = (0.0, 0.0, 0.0, 1.0)
     prev = deep_mix.outputs[2]
-    for i, (direction, stops) in enumerate(GLOSS_SPOTS):
+    for i, (direction, stops) in enumerate([] if crust else GLOSS_SPOTS):
         dot = nt.nodes.new("ShaderNodeVectorMath"); dot.location = (-700, -300 - 220 * i)
         dot.operation = "DOT_PRODUCT"
         L(geo.outputs["Normal"], dot.inputs[0])
@@ -314,6 +341,23 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
         L(prev, lighten.inputs[6])
         L(gloss.outputs["Color"], lighten.inputs[7])
         prev = lighten.outputs[2]
+
+    if crust:
+        coords = nt.nodes.new("ShaderNodeTexCoord"); coords.location = (-300, -700)
+        cells = nt.nodes.new("ShaderNodeTexVoronoi"); cells.location = (-100, -700)
+        cells.feature = "DISTANCE_TO_EDGE"
+        cells.inputs["Scale"].default_value = crust["crack_scale"]
+        cells.inputs["Randomness"].default_value = crust["randomness"]
+        L(coords.outputs["Generated"], cells.inputs["Vector"])
+        edge = nt.nodes.new("ShaderNodeMath"); edge.location = (100, -700)
+        edge.operation = "LESS_THAN"; edge.inputs[1].default_value = crust["crack_width"]
+        L(cells.outputs["Distance"], edge.inputs[0])
+        hot = nt.nodes.new("ShaderNodeMix"); hot.location = (520, 150)
+        hot.data_type = "RGBA"; hot.name = "SLIME_cracks"
+        L(edge.outputs[0], hot.inputs["Factor"])
+        L(prev, hot.inputs[6])
+        hot.inputs[7].default_value = band_rgba(BANDS, "hot")
+        prev = hot.outputs[2]
 
     # eyes
     eye_attr = nt.nodes.new("ShaderNodeAttribute"); eye_attr.location = (520, -250)
@@ -341,15 +385,98 @@ def build_material(profile: dict, eye_mask: bpy.types.Image | None = None) -> bp
     return mat
 
 
+# ---------------------------------------------------------------- forms: the sprout
+# The nature form (user 2026-10-09): a tuft of leaves on the tip. Modelled here (a midrib strip per leaf,
+# folded along it and curled out), on one bone that hangs on CAP: it swings with the tip and after it
+# (actions.py adds its swing to every pose). Two flat bands by the light, so the game's palette ramp draws
+# the leaves in the element colour, lighter than the gel.
+SPROUT = {"leaves": 5, "length": 0.27, "width": 0.13, "rise_deg": 34.0, "curl": 0.42, "fold": 0.22, "rows": 6,
+          "small_every": 2, "small": 0.74, "stem": 0.03, "sink": 0.03}
+LEAF_STOPS = [(0.0, "mid"), (0.30, "rim_hi"), (0.62, "gloss_dim")]
+
+
+def build_leaf_material() -> bpy.types.Material:
+    mat = bpy.data.materials.new("SLIME_MAT_leaf")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    diff = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    to_rgb = nt.nodes.new("ShaderNodeShaderToRGB")
+    nt.links.new(diff.outputs[0], to_rgb.inputs[0])
+    bw = nt.nodes.new("ShaderNodeRGBToBW")
+    nt.links.new(to_rgb.outputs["Color"], bw.inputs[0])
+    ramp = constant_ramp(nt, [(p, band_rgba(BANDS, k)) for p, k in LEAF_STOPS], 0, 0)
+    nt.links.new(bw.outputs[0], ramp.inputs[0])
+    emit = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(ramp.outputs["Color"], emit.inputs["Color"])
+    nt.links.new(emit.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def build_sprout(col, rig, body) -> bpy.types.Object:
+    """The leaves on the tip, on the bone SPROUT (added to the rig here, a child of CAP)."""
+    import bmesh
+    spec = SPROUT
+    top = max(v.co.z for v in body.data.vertices)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = rig.data.edit_bones
+    bone = eb.new("SPROUT")
+    bone.head, bone.tail = (0.0, 0.0, top - spec["sink"]), (0.0, 0.0, top + spec["length"] * 0.6)
+    bone.parent = eb["CAP"]
+    bone.align_roll(Vector((0.0, -1.0, 0.0)))
+    bpy.ops.object.mode_set(mode="OBJECT")
+    rig.pose.bones["SPROUT"].rotation_mode = "XYZ"
+    bm = bmesh.new()
+    for i in range(spec["leaves"]):
+        size = spec["small"] if i % spec["small_every"] else 1.0
+        length, width = spec["length"] * size, spec["width"] * size
+        turn = Matrix.Rotation(math.radians(360.0 * i / spec["leaves"] + 18.0), 4, "Z")
+        rise = math.radians(spec["rise_deg"] + (10.0 if size < 1.0 else 0.0))
+        rows = []
+        for r in range(spec["rows"] + 1):
+            u = r / spec["rows"]
+            half = 0.5 * width * math.sin(math.pi * min(1.0, 0.08 + 0.92 * u)) ** 0.8
+            out = spec["stem"] + length * u
+            # the leaf rises from the tip and curls outward toward its end; its halves fold up along the midrib
+            up = out * math.sin(rise) - spec["curl"] * length * u * u
+            along = out * math.cos(rise)
+            fold = spec["fold"] * half
+            rows.append([bm.verts.new(turn @ Vector((-half, -along, top - spec["sink"] + up + fold))),
+                         bm.verts.new(turn @ Vector((0.0, -along, top - spec["sink"] + up))),
+                         bm.verts.new(turn @ Vector((half, -along, top - spec["sink"] + up + fold)))])
+        for a, b in zip(rows, rows[1:]):
+            bm.faces.new((a[0], a[1], b[1], b[0]))
+            bm.faces.new((a[1], a[2], b[2], b[1]))
+    mesh = bpy.data.meshes.new("SLIME_sprout_mesh")
+    bm.normal_update()
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(build_leaf_material())
+    sprout = bpy.data.objects.new("SLIME_GEO_sprout", mesh)
+    col.objects.link(sprout)
+    sprout.parent = rig
+    sprout.vertex_groups.new(name="SPROUT").add(range(len(mesh.vertices)), 1.0, "REPLACE")
+    sprout.modifiers.new("rig", "ARMATURE").object = rig
+    solid = sprout.modifiers.new("thick", "SOLIDIFY")     # a leaf has two sides and an edge the outline finds
+    solid.thickness = 0.008
+    return sprout
+
+
 # ---------------------------------------------------------------- main
 def build(save: bool = False, save_copy: Path | None = None, eye_source: str | None = None,
-          shape: dict | None = None, pose_style: dict | None = None) -> dict:
+          shape: dict | None = None, pose_style: dict | None = None, form: str | None = None) -> dict:
     """eye_source: "model" (grooves of the source model) or "reference" (projected from the
-    South reference); default character.json "eye_source"."""
+    South reference); default character.json "eye_source". form: a look of the Slime (character.json
+    "forms": its own body shape, material or attachment on the same rig and clips), saved as a copy."""
     scene, geo_col, rig_col, root = new_scene(CHAR)
     profile = load_profile(CHAR["profile"])
-    shape = shape if shape is not None else CHAR["source_model"].get("shape")
-    body, body_info = import_body(geo_col, profile, shape)
+    look = CHAR["forms"][form] if form else {}
+    if form and save:
+        raise ValueError("a form is saved as a copy (--save-copy), never as the master")
+    shape = shape if shape is not None else {**CHAR["source_model"].get("shape", {}), **look.get("shape", {})}
+    body, body_info = import_body(geo_col, profile, shape, look.get("target_width_px"))
     body_info["shape"] = shape
     body.parent = root
     build_render_rig(scene, profile, target=root)
@@ -363,9 +490,12 @@ def build(save: bool = False, save_copy: Path | None = None, eye_source: str | N
         eye_mask, body_info["eye_pixels"] = project_reference_eyes(scene, body)
         body_info.pop("eye_faces")
     body_info["eye_source"] = eye_source
-    body.data.materials.append(build_material(profile, eye_mask))
+    body.data.materials.append(build_material(profile, eye_mask, CRUST if look.get("material") == "magma" else None))
     rig = build_rig(rig_col, root, body)
-    info_actions = actions.build_all(rig, pose_style)
+    if look.get("attachment") == "sprout":
+        build_sprout(geo_col, rig, body)
+    info_actions = actions.build_all(rig, pose_style, look)
+    body_info["form"] = form
     body_info["bones"] = [b.name for b in rig.data.bones]
 
     info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info, "actions": info_actions}
@@ -385,5 +515,6 @@ if __name__ == "__main__":
     eyes = next((a.split("=", 1)[1] for a in argv if a.startswith("--eyes=")), None)
     shape = next((json.loads(a.split("=", 1)[1]) for a in argv if a.startswith("--shape=")), None)
     style = next((json.loads(a.split("=", 1)[1]) for a in argv if a.startswith("--style=")), None)
+    form = next((a.split("=", 1)[1] for a in argv if a.startswith("--form=")), None)
     print("SLIME_BUILD", json.dumps(build(save="--save" in argv, save_copy=Path(copy) if copy else None,
-                                          eye_source=eyes, shape=shape, pose_style=style)))
+                                          eye_source=eyes, shape=shape, pose_style=style, form=form)))

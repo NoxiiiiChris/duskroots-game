@@ -74,7 +74,7 @@ func _process(_delta: float) -> void:
 	if _listener_target==null or not is_instance_valid(_listener_target) or _camera==null: return
 	_listener.global_transform = Transform3D(_camera.global_basis,_listener_target.global_position+Vector3.UP*LISTENER_HEIGHT)
 
-func play(id: StringName, position: Variant = null, volume_db: float = 0.0) -> void:
+func play(id: StringName, position: Variant = null, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	var stream := _stream_or_warn(id)
 	if stream==null: return
 	if position is Vector3 and _out_of_earshot(position): return
@@ -83,11 +83,11 @@ func play(id: StringName, position: Variant = null, volume_db: float = 0.0) -> v
 	if position is Vector3:
 		var player := _take_3d()
 		player.global_position = position
-		_start(player,stream,catalogue.bus(id),gain)
+		_start(player,stream,catalogue.bus(id),gain,pitch)
 		_track_voice(id,player)
 	else:
 		var player := _take_2d()
-		_start(player,stream,catalogue.bus(id),gain)
+		_start(player,stream,catalogue.bus(id),gain,pitch)
 		_track_voice(id,player)
 
 ## Starts (or keeps) the loop `key`. `anchor` makes it positional and follows it.
@@ -160,11 +160,13 @@ func _track_voice(id: StringName, player: Node) -> void:
 	player.set_meta(&"sfx_id",id)
 	if not player in _voices[id]: _voices[id].append(player)
 
-func _start(player: Node, stream: AudioStream, bus: StringName, gain_db: float) -> void:
+## `pitch` scales the take's frequency (a voice by its owner's size; the players are pooled, so it is set every time).
+func _start(player: Node, stream: AudioStream, bus: StringName, gain_db: float, pitch: float = 1.0) -> void:
 	player.stop()
 	player.stream = stream
 	player.bus = bus
 	player.volume_db = gain_db
+	player.pitch_scale = pitch
 	player.play()
 
 ## Round-robin with preference for an idle player; steals the oldest otherwise.

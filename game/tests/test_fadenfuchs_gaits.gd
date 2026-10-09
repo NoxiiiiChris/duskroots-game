@@ -11,6 +11,8 @@ const PACE_TOLERANCE := 0.12
 const LEAP_TOLERANCE := 0.05
 
 var failures: Array[String] = []
+## Checks made (the full suite reads the summary line, tools/check.py).
+var checks := 0
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -19,6 +21,7 @@ func _ground(x: float, z: float, _from_y: float = 0.0) -> Dictionary:
 	return {"position":Vector3(x,0.0,z),"normal":Vector3.UP}
 
 func _check(ok: bool, what: String) -> void:
+	checks += 1
 	if not ok: failures.append(what)
 	print(("ok   " if ok else "FAIL ")+what)
 
@@ -78,5 +81,6 @@ func run() -> void:
 		_check(fox.state==Fadenfuchs.State.IDLE or fox.state==Fadenfuchs.State.WANDER,"%s: the pounce ends" % label)
 		fox.queue_free()
 		await physics_frame
+	print("FADENFUCHS GAITS: %d checks, %d failures" % [checks,failures.size()])
 	print("FADENFUCHS_GAITS %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)

@@ -37,7 +37,7 @@ const HEX_SCALE := 65536.0
 ## Ponds and puddles owned by a chunk.
 static func of(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if not generator.valid() or coord==null or not coord.valid(): return result
+	if not generator.valid() or generator.cave!=null or coord==null or not coord.valid(): return result
 	var size := generator.chunk_cells()
 	var metres := generator.cell_metres()
 	var chunk_m := size*metres

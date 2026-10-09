@@ -412,6 +412,7 @@ func _run(field: TerracedWorldGenerator.Field, spring: Vector2i, lava: bool, blo
 ## within reach: water, lava, depth forms and torrents), empty ones left out:
 ## [{key, cells, hollow, lava, ...}, ...] (TerrainWater re-routes them).
 func traces_around(generator: TerracedWorldGenerator, at: Vector2i) -> Array:
+	if generator.cave!=null: return []
 	return _reaching(generator,region_of(at))
 
 ## A region's water spring (SPRING_TRIES cells, high enough, not in

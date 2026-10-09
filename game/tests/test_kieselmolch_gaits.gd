@@ -12,6 +12,8 @@ const SIZES := [1.0,1.25]
 const FOE_DISTANCE := 5.0
 
 var failures: Array[String] = []
+## Checks made (the full suite reads the summary line, tools/check.py).
+var checks := 0
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -20,6 +22,7 @@ func _ground(x: float, z: float, _from_y: float = 0.0) -> Dictionary:
 	return {"position":Vector3(x,0.0,z),"normal":Vector3.UP}
 
 func _check(ok: bool, what: String) -> void:
+	checks += 1
 	if not ok: failures.append(what)
 	print(("ok   " if ok else "FAIL ")+what)
 
@@ -116,5 +119,6 @@ func run() -> void:
 		newt.queue_free()
 		foe.queue_free()
 		await physics_frame
+	print("KIESELMOLCH GAITS: %d checks, %d failures" % [checks,failures.size()])
 	print("KIESELMOLCH_GAITS %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)

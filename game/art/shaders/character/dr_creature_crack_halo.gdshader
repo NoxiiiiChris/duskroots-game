@@ -19,6 +19,12 @@ uniform float depth_bias = 0.0;
 uniform float texel_world = 0.0;
 uniform int column_scan = 0;
 uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
+// What the halo surrounds: 0 the crack colour (the fragment mobs), 1 the frame's whole silhouette, drawn
+// outside it alone (a Slime's sun form: a ring of light round the body), 2 a grey band of a palette-ramp
+// frame (band_lo..band_hi, the encoded grey of dr_creature_palette_ramp: a Slime's magma cracks).
+uniform int halo_source = 0;
+uniform float band_lo = 256.0;
+uniform float band_hi = -1.0;
 uniform vec2 texel_size = vec2(0.008928571);   // 1 / 112, set from library.json frame_size
 uniform float halo_radius : hint_range(1.0, 4.0, 1.0) = 2.0;
 uniform float halo_strength : hint_range(0.0, 2.0) = 0.45;
@@ -34,6 +40,13 @@ vec3 srgb_to_linear(vec3 c) {
 
 float is_crack(vec2 uv) {
 	vec4 c = texture(frame_texture, uv);
+	if (halo_source == 1) {
+		return step(0.5, c.a);
+	}
+	if (halo_source == 2) {
+		float g = floor(linear_to_srgb(c.r) * 255.0 + 0.5);
+		return step(band_lo, g) * step(g, band_hi) * step(0.5, c.a);
+	}
 	vec3 s = vec3(linear_to_srgb(c.r), linear_to_srgb(c.g), linear_to_srgb(c.b)) * 255.0;
 	// matched on the sampled and on the sRGB-converted values (renderer dependent)
 	return max(step(distance(s, crack_colour), 2.5), step(distance(c.rgb * 255.0, crack_colour), 2.5)) * step(0.5, c.a);
@@ -57,6 +70,10 @@ void fragment() {
 	}
 	float falloff = clamp(1.0 - nearest / (halo_radius + 1.0), 0.0, 1.0);
 	falloff = ceil(falloff * halo_steps) / halo_steps;
+	if (halo_source == 1) {
+		// a ring round the body, not a veil over it
+		falloff *= 1.0 - step(0.5, texture(frame_texture, uv).a);
+	}
 	ALBEDO = srgb_to_linear(element_tint.rgb) * halo_strength * falloff;
 	ALPHA = 1.0;
 	// Never sinks into what stands behind or beside it (dr_sprite_depth).
