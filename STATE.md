@@ -18,18 +18,18 @@ test, then the alpha release (Steam Playtest app, date open).
   Glutkäfer, Eisschnepfe (hops, flight by the wing beat, Eissplitter-Salve).
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
-- World props batch 1, plants for the bare biomes, volcanic set, basalt rock
-  set, rock recolour, water plants; props answer bodies, wind and weather.
+- World props batch 1, bare-biome plants, volcanic and basalt sets, rock recolour,
+  water plants; props answer bodies, wind, weather, with touch sounds (`sfx_prop_*`).
 - Code graph; mode wheel concept (`tools/ui_concepts/`).
 - Setup (2026-10-06): lean `CLAUDE.md`, role agents in `.claude/agents/`, the
   `workflow-core` mod (`~/mods/`) for model routing and the usage line.
 
 ## In progress
 
-- A4.8: cave package 1 on `feature/a48-caves` (awaits review, not in `main`);
-  next discovery, tunnel mode, finds, water, spawns; then the mode wheel.
+- A4.8: cave package 1 built (2026-10-09, world.md §3.2); next discovery,
+  tunnel mode, finds, water, spawns. Mode wheel built (rift-tool.md §4.2).
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
-  (2026-10-09); open: controls, world prewarm, final check.
+  (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Locomotion rework: open is the Slime, in its own session; Fadenfuchs,
   Kiesel-Molch, Glutkäfer and Eisschnepfe await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.

@@ -121,7 +121,6 @@ func run() -> void:
 	app.open_world(null)
 	var waiting := Time.get_ticks_msec()
 	while not app.world_ready and Time.get_ticks_msec()-waiting<START_WAIT_MSEC:
-		app.world_root.started_usec = Time.get_ticks_usec()
 		await step()
 	if not app.world_ready or app.world_root.status=="FAILED_FALLBACK":
 		push_error("World did not start: "+str(app.world_root.failure))

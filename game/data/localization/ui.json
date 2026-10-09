@@ -811,10 +811,6 @@
   "en": "Dissolve",
   "de": "Auflösen"
  },
- "TOOL_MODE_ELEMENT": {
-  "en": "Element",
-  "de": "Element"
- },
  "TOOL_MODE_FIGHT": {
   "en": "Fight",
   "de": "Kampf"
@@ -918,10 +914,6 @@
  "TOOL_FOUND_CACHE": {
   "en": "Rift remnant: +%d %s",
   "de": "Rift-Rest: +%d %s"
- },
- "TOOL_NEED": {
-  "en": "%d / %d",
-  "de": "%d / %d"
  },
  "MAT_EARTH": {
   "en": "Earth",
@@ -1562,5 +1554,85 @@
  "SEED_HINT_ROLLED": {
   "en": "Rolled: %s",
   "de": "Gewürfelt: %s"
+ },
+ "WHEEL_MODE_BUILD": {
+  "en": "Build",
+  "de": "Bauen"
+ },
+ "WHEEL_MODE_MAGIC": {
+  "en": "Magic",
+  "de": "Magie"
+ },
+ "WHEEL_LAYER_WORK": {
+  "en": "Work",
+  "de": "Werk"
+ },
+ "WHEEL_LAYER_TEMPLATE": {
+  "en": "Template",
+  "de": "Vorlage"
+ },
+ "WHEEL_LAYER_MATERIAL": {
+  "en": "Material",
+  "de": "Material"
+ },
+ "WHEEL_LAYER_BUILDS": {
+  "en": "Builds",
+  "de": "Bauten"
+ },
+ "WHEEL_LAYER_FURNISH": {
+  "en": "Furnish",
+  "de": "Einrichten"
+ },
+ "WHEEL_LAYER_FORM": {
+  "en": "Focus form",
+  "de": "Fokusform"
+ },
+ "WHEEL_FORM_STRIKE": {
+  "en": "Rift slash",
+  "de": "Rissschnitt"
+ },
+ "WHEEL_FORM_BLADE": {
+  "en": "Blade",
+  "de": "Klinge"
+ },
+ "WHEEL_FORM_FORCE": {
+  "en": "Force",
+  "de": "Wucht"
+ },
+ "WHEEL_FORM_THREAD": {
+  "en": "Thread",
+  "de": "Faden"
+ },
+ "WHEEL_FORM_SHARD": {
+  "en": "Shard",
+  "de": "Splitter"
+ },
+ "WHEEL_UNKNOWN_SHAPE": {
+  "en": "Unknown shape",
+  "de": "Unbekannte Form"
+ },
+ "WHEEL_UNDISCOVERED": {
+  "en": "not discovered yet",
+  "de": "noch nicht entdeckt"
+ },
+ "WHEEL_COMING": {
+  "en": "Comes with %s",
+  "de": "Kommt mit %s"
+ },
+ "WHEEL_STOCK": {
+  "en": "Stock %s",
+  "de": "Bestand %s"
+ },
+ "WHEEL_SUB_SHAPE": {
+  "en": "Draw a lasso to build up",
+  "de": "Lasso ziehen baut auf"
+ },
+ "WHEEL_SUB_DISSOLVE": {
+  "en": "The lasso cuts down, matter returns",
+  "de": "Lasso trägt ab, Materie kehrt zurück"
+ },
+ "WHEEL_DEPTH": {
+  "en": "Depth",
+  "de": "Tiefe"
  }
 }

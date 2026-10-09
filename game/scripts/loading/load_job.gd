@@ -28,8 +28,8 @@ var error := ""
 ## The request this job belongs to (App.load_epoch): readiness of an older
 ## request never starts play.
 var epoch := 0
-## The player's confirmation ("Play" or "Create"); the start deadline counts
-## from here, never from a prewarm before it.
+## The player's confirmation ("Play" or "Create"); the load counts from
+## here, never from a prewarm before it.
 var confirmed_usec := 0
 var _counters := {}
 var _finished := {}

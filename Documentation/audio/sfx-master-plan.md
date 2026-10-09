@@ -75,7 +75,8 @@ generated with the **ElevenLabs Sound Effects API** (user decision
 `step`, `amb`, `wx` (weather/water), `act` (actions/tools), `rift`, `fus`
 (fusion), `bld` (building/furniture), `cft` (planned crafting), `ui`,
 `codex`, `map`, `note` (notifications), `ply` (player feedback/status),
-`vox` (Rifthollow voice), `cr` (creatures), `mys` (mystery), `cave`.
+`vox` (Rifthollow voice), `cr` (creatures), `mys` (mystery), `cave`,
+`prop` (props a body passes).
 
 ## 4. Catalogue
 
@@ -231,8 +232,6 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_ui_menu_open` | menu opens | 2 | 0.8 | no | 0.5 | UI | P | Heavy book-like stone tablet opening, soft low slide with a warm muffled wooden thump at the end, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_menu_close` | menu closes | 2 | 0.7 | no | 0.5 | UI | P | Soft low slide of a stone tablet closing with a gentle muffled thump on felt, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_tab` | tab switch | 3 | 0.5 | no | 0.6 | UI | P | Quick soft page-like shuffle of thick paper and a tiny wooden tap, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
-| `sfx_ui_radial_open` | radial menu opens | 2 | 0.6 | no | 0.5 | UI | P | Soft airy low whoosh of cloth swept in a circle, gentle and round, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
-| `sfx_ui_radial_select` | radial entry selected | 3 | 0.5 | no | 0.6 | UI | P | Single low wooden knock on a thick oak table top, short and soft, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_slider` | slider step | 2 | 0.5 | no | 0.6 | UI | P | Deep soft tick of a wooden peg pressed into a padded board, very short low tock, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_error` | error / not possible | 2 | 0.5 | no | 0.6 | UI | P | Two soft low dull knocks on a wooden table, gentle negative feedback, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_pause` | pause in / out | 2 | 1 | no | 0.4 | UI | P | Soft low warm breath of air settling into stillness with a deep muffled wooden tone, calm, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
@@ -477,6 +476,20 @@ base pitch; the player uses the neutral set.
 | `sfx_cave_rumble` | deep cave rumble | 2 | 4 | no | 0.3 | Ambience | P | Deep distant rumble moving through rock underground, ominous and slow |
 | `sfx_cave_breath` | cave "breathes" (unease) | 2 | 4 | no | 0.3 | Ambience | P | Low slow airflow through a dark cave passage like a giant breathing, hollow and eerie |
 
+### 4.12 Props a body passes (user 2026-10-09: natural, dry, close)
+
+Played by `PropTouches` when a moving body touches a prop.
+
+| ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
+|---|---|---|---|---|---|---|---|---|
+| `sfx_prop_rustle_reed` | a body walks or swims through reeds and water plants | 4 | 0.6 | no | 0.6 | SFX | P | A person brushing past tall dry reeds and cattail stalks at a lake shore, stiff stalks swishing and clacking lightly against each other, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_rustle_bush` | a body pushes through a bush | 4 | 0.7 | no | 0.6 | SFX | P | A person pushing through a dense leafy bush, full rustle of many leaves and thin twigs bending and springing back, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_rustle_leafy` | a body walks through a leafy cover plant (flowers, ferns) | 4 | 0.5 | no | 0.6 | SFX | P | A leg brushing through a small fern and soft flower stems, short gentle swish of fresh green leaves, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_rustle_dry` | a body walks through a dry cover plant (thorn bush, seed stalks) | 4 | 0.5 | no | 0.6 | SFX | P | A leg brushing through brittle dry stalks and withered twigs, short crisp papery crackle and scrape, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_bump_tree` | a body runs into a tree | 3 | 0.7 | no | 0.6 | SFX | P | A small person bumping a shoulder into a tree trunk, dull soft wooden thud followed by a short shiver of leaves above, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_bump_cactus` | a body runs into a cactus | 3 | 0.6 | no | 0.6 | SFX | P | A small person bumping into a thick fleshy cactus, dull hollow watery thump with a light scratch of spines on leather, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_leaf_plop` | floating leaves are pushed aside | 3 | 0.5 | no | 0.6 | SFX | P | A floating lily pad pushed aside on calm pond water, single small soft plop and a tiny lapping ripple, close-mic, dry, no reverb, isolated game foley |
+
 ## 5. Generation workflow
 
 1. Put the API key in `ELEVENLABS_API_KEY` or in `~/.config/duskroot/elevenlabs.key`
@@ -521,7 +534,7 @@ resource system).
 | `SpotLoops` | Positional loops at the nearest spots around the local player (budget per kind, spacing, gliding anchors, muffled at home); base of `LiquidSounds` (streams, lake shores, waterfalls, lava) and `RuinSounds` (the hum at the nearest glowing ruin piece, `sfx_mys_ruin_hum`) |
 
 Hooks: footsteps, landing and wading (`FootstepDust`), rift tool (lasso
-loop, confirm/refusal, energy, slash and hits, undo/redo, radial,
+loop, confirm/refusal, energy, slash and hits, undo/redo,
 discoveries, lore), artefact panels (open/close per artefact, store/take/
 quick-store, core upgrade), fusion (crucibles, ready breath, hold loop,
 results, discovery, wrong pair), bed/sleep/wake, respawn, ladder rungs,

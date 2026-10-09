@@ -11,6 +11,8 @@ extends SceneTree
 const BUSH_ID := "flora_bush_round_a_r0"
 const PLANT_ID := "flora_fern_a_r0"
 const CACTUS_ID := "flora_cactus_barrel_r0_sand"
+const DRY_ID := "flora_thorn_bush_r3_sand"
+const BED_ID := "aqua_seagrass_a_r0"
 const ROCK_ID := "bp_rock_02_moss"
 const LILY_ID := "aqua_lily_pads_a_r0"
 const REED_ID := "aqua_reed_r0"
@@ -31,6 +33,7 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	var catalog := WorldPropCatalog.load_default()
 	var built := {}
+	var sounds := {}
 	for prop: Dictionary in catalog.props:
 		var touch := WorldPropScatter.touch_of(prop)
 		var category := str(prop.category)
@@ -48,11 +51,21 @@ func run() -> void:
 			check((body.collision_layer!=0)==bool(touch.bump),place+": run into exactly when it collides")
 			body.free()
 		check(bool(touch.bush)==(category in WorldPropScatter.SOFT),place+": a bush is walked through slowly")
-		if category=="tree": check(touch.bump,place+": a tree is run into")
+		if category=="tree": check(touch.bump and touch.sound==WorldPropScatter.BUMP_TREE,place+": a tree is run into and knocks")
+		if touch.bush: check(touch.sound==WorldPropScatter.RUSTLE_BUSH,place+": a bush rustles fully")
+		if touch.lying: check(touch.sound==WorldPropScatter.LEAF_PLOP,place+": floating leaves plop")
+		if touch.sound!=&"": sounds[touch.sound] = true
 		if prop.layer==WorldPropCatalog.WATER_LAYER: check(not touch.bump and bool(touch.lying)==bool(prop.lying),place+": a water plant is walked or swum through")
-	for id: String in [BUSH_ID,PLANT_ID,CACTUS_ID,ROCK_ID,LILY_ID,REED_ID,STUMP_ID]:
+	for id: String in [BUSH_ID,PLANT_ID,CACTUS_ID,ROCK_ID,LILY_ID,REED_ID,STUMP_ID,DRY_ID,BED_ID]:
 		check(not catalog.by_id(id).is_empty(),"the catalogue holds "+id)
 	check(WorldPropScatter.touch_of(catalog.by_id(CACTUS_ID)).get("bump",false),"a cactus is run into")
+	check(WorldPropScatter.touch_of(catalog.by_id(CACTUS_ID)).get("sound",&"")==WorldPropScatter.BUMP_CACTUS,"a cactus knocks")
+	check(WorldPropScatter.touch_of(catalog.by_id(DRY_ID)).get("sound",&"")==WorldPropScatter.RUSTLE_DRY,"a dry plant rustles brittle")
+	check(WorldPropScatter.touch_of(catalog.by_id(BED_ID)).get("sound",&"")==&"","a plant under water is silent")
+	# Every sound a touch asks for exists (a missing one would only warn in play).
+	var sfx := SfxCatalogue.new()
+	check(sounds.size()==7,"the catalogue's props ask for all seven touch sounds: "+str(sounds.keys()))
+	for id: StringName in sounds: check(sfx.has(id) and sfx.stream(id)!=null,"the sound %s has takes" % id)
 	check(WorldPropScatter.touch_of(catalog.by_id(ROCK_ID)).is_empty(),"a rock never answers")
 	check(WorldPropScatter.touch_of(catalog.by_id(STUMP_ID)).is_empty(),"a stump never answers")
 	check(WorldGait.SPEED.get("bush",1.0)==WorldGait.STREAM_SPEED,"a bush slows like stream water")

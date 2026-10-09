@@ -69,7 +69,7 @@ func amount(known: MatterMemory, id: String, chests: Dictionary) -> int:
 
 ## Ingredients offered: materials the memory (and the feeding chests) hold
 ## now, then the element ingredients (an empty material wastes a slot, like
-## on the radial).
+## on the mode wheel).
 func ingredients() -> Array[String]:
 	var result: Array[String] = []
 	var known := memory()
