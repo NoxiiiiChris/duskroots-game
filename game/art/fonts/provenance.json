@@ -27,8 +27,8 @@
       "license": "Project-owned (generated from the project's own glyphs)",
       "source": "tools/blender_pixel/ui/dusk_codex/pixelfont.py, exported by tools/blender_pixel/ui/dusk_codex/export_font.py",
       "files": {
-        "codex_pixel.png": "3c0b986ab102019a63712d844333a6c91c1078445999a3135c8e2cd39f6c93e5",
-        "codex_pixel.fnt": "970e9a8ab5935558f2f5d5f79e6df336be67f6a32c6ef829f31aec52c2033e5f"
+        "codex_pixel_v2.png": "cba2a74d4b3923bb5a995e91d3893339c13f8af939d43ceca75ee757d185e466",
+        "codex_pixel_v2.fnt": "2c4a010a9c262b16efca1fcfaae3586dcfdc4b0246ee3600acad2b299fed9057"
       }
     }
   }

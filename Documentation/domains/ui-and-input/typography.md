@@ -34,8 +34,10 @@ positioning and integer sizes/positions. Rubik imports with grayscale
 antialiasing, Full Hinting, no subpixel positioning, no MSDF and integer
 Control layout. Neither family permits system fallback, fractional UI scale or
 runtime font providers. The codex font is a bitmap font (BMFont import of
-`codex_pixel.fnt` and `codex_pixel.png`, written by
-`tools/blender_pixel/ui/dusk_codex/export_font.py`, never edited by hand);
+`codex_pixel_v2.fnt` and `codex_pixel_v2.png`, written by
+`tools/blender_pixel/ui/dusk_codex/export_font.py`, never edited by hand; a
+changed glyph set is a new version with its own files, version 2 added the
+sharp s on 2026-10-09);
 `codex.tres` adds Pixelify Sans as its only fallback.
 
 ## Verification

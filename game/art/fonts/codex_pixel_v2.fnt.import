@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://botgaok147th2"
+path="res://.godot/imported/codex_pixel_v2.fnt-dc1979f0a5644464481edc59359413ab.fontdata"
+
+[deps]
+
+source_file="res://art/fonts/codex_pixel_v2.fnt"
+dest_files=["res://.godot/imported/codex_pixel_v2.fnt-dc1979f0a5644464481edc59359413ab.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

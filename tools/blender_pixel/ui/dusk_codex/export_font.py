@@ -1,6 +1,7 @@
 """Codex pixel font for the game: the 5x7 font of the codex cards as a bitmap font.
 
-    python3 tools/blender_pixel/ui/dusk_codex/export_font.py           # write game/art/fonts/codex_pixel.{png,fnt}
+    python3 tools/blender_pixel/ui/dusk_codex/export_font.py --sheet <png>   # review sheet, writes nothing else
+    python3 tools/blender_pixel/ui/dusk_codex/export_font.py           # write game/art/fonts/codex_pixel_v<n>.{png,fnt}
     python3 tools/blender_pixel/ui/dusk_codex/export_font.py --check   # the files match the glyphs (check suite)
 
 The codex cards draw their text with pixelfont.py (user 2026-09-29: Pixelify
@@ -11,7 +12,10 @@ The font is upper case; lower-case letters and umlauts point at the same
 glyphs, so typed text shows without a conversion. Other characters fall back
 to the lore font (game/art/fonts/codex.tres). The rune script of the cards
 (pixelfont.RUNES, for what is not discovered yet) sits at the private-use
-code points RUNE_BASE + index.
+code points RUNE_BASE + index. GAME_GLYPHS are letters only the game's pages
+need (the cards spell a sharp s as SS); they follow the cards' glyphs in the
+atlas. A changed glyph set is a new font version (VERSION, user review): the
+approved files of an earlier version are never overwritten.
 """
 from __future__ import annotations
 
@@ -26,8 +30,10 @@ import pixelfont  # noqa: E402
 
 REPO = HERE.parents[3]
 FOLDER = REPO / "game/art/fonts"
-ATLAS = "codex_pixel.png"
-FONT = "codex_pixel.fnt"
+# Version 2 (user 2026-10-09): the sharp s.
+VERSION = 2
+ATLAS = f"codex_pixel_v{VERSION}.png"
+FONT = f"codex_pixel_v{VERSION}.fnt"
 FACE = "Duskroot Codex"
 GLYPH_HEIGHT = 7
 # Two free rows between lines, as the cards set their text.
@@ -36,6 +42,9 @@ ATLAS_COLUMNS = 16
 CELL = (7 + 1, GLYPH_HEIGHT + 1)   # widest glyph (a rune) and the height, one free pixel each
 RUNE_BASE = 0xE000
 INK = (255, 255, 255, 255)
+GAME_GLYPHS = {
+    "ß": [".XX..", "X..X.", "X..X.", "X.X..", "X..X.", "X...X", "X.XX."],
+}
 
 
 def characters() -> list[tuple[int, str]]:
@@ -44,7 +53,7 @@ def characters() -> list[tuple[int, str]]:
     for key in glyphs():
         result.append((ord(key), key))
         lower = key.lower()
-        if lower != key and len(lower) == 1 and lower not in pixelfont.G:
+        if lower != key and len(lower) == 1 and lower not in pixelfont.G and lower not in GAME_GLYPHS:
             result.append((ord(lower), key))
     return sorted(result)
 
@@ -52,6 +61,7 @@ def characters() -> list[tuple[int, str]]:
 def glyphs() -> dict:
     """Glyph key -> rows; a rune (shorter than a letter) stands on the base line."""
     result = dict(pixelfont.G)
+    result.update(GAME_GLYPHS)
     for index, rune in enumerate(pixelfont.RUNES):
         blank = "." * len(rune[0])
         result[chr(RUNE_BASE + index)] = [blank] * (GLYPH_HEIGHT - len(rune)) + list(rune)
@@ -89,6 +99,30 @@ def build() -> tuple[Image.Image, str]:
     return atlas, "\n".join(lines) + "\n"
 
 
+SHEET_LINES = ("FENSTERGRÖßE", "STRAßE · GRUß · WEIß", "ABCDEFGHIJKLMNOPQRSTUVWXYZ ÄÖÜß")
+SHEET_ZOOM, SHEET_PAD = 6, 6
+SHEET_GROUND, SHEET_INK = (226, 205, 160, 255), (78, 47, 24, 255)
+
+
+def sheet(atlas: Image.Image, font: str) -> Image.Image:
+    """Review sheet: sample lines set with the built font, in ink on parchment."""
+    cells = {}
+    for line in font.splitlines():
+        if line.startswith("char id="):
+            fields = dict(part.split("=") for part in line.split()[1:])
+            cells[int(fields["id"])] = tuple(int(fields[name]) for name in ("x", "y", "width", "xadvance"))
+    width = max(sum(cells[ord(ch)][3] for ch in text) for text in SHEET_LINES) + 2 * SHEET_PAD
+    image = Image.new("RGBA", (width, len(SHEET_LINES) * LINE_HEIGHT + 2 * SHEET_PAD), SHEET_GROUND)
+    for row, text in enumerate(SHEET_LINES):
+        pen = SHEET_PAD
+        for ch in text:
+            x, y, glyph_width, advance = cells[ord(ch)]
+            glyph = atlas.crop((x, y, x + glyph_width, y + GLYPH_HEIGHT))
+            image.paste(Image.new("RGBA", glyph.size, SHEET_INK), (pen, SHEET_PAD + row * LINE_HEIGHT), glyph)
+            pen += advance
+    return image.resize((image.width * SHEET_ZOOM, image.height * SHEET_ZOOM), Image.NEAREST)
+
+
 def main() -> int:
     atlas, font = build()
     if "--check" in sys.argv:
@@ -98,6 +132,12 @@ def main() -> int:
             print("CODEX FONT FAILED: the exported font differs from pixelfont.py; run export_font.py and review", file=sys.stderr)
             return 1
         print(f"CODEX FONT: {len(characters())} characters match pixelfont.py")
+        return 0
+    if (FOLDER / ATLAS).exists() or (FOLDER / FONT).exists():
+        print(f"CODEX FONT FAILED: version {VERSION} exists; an approved font is never overwritten, raise VERSION", file=sys.stderr)
+        return 1
+    if "--sheet" in sys.argv:
+        sheet(atlas, font).save(sys.argv[sys.argv.index("--sheet") + 1])
         return 0
     atlas.save(FOLDER / ATLAS, "PNG", optimize=False, compress_level=9)
     (FOLDER / FONT).write_text(font)
