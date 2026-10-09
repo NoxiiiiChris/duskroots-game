@@ -163,6 +163,22 @@ func choice(text: String, mark: Color, callback: Callable) -> InkChoice:
 	column.add_child(row)
 	return row
 
+## A centred row of element symbols to pick from; returns element -> InkSymbol.
+func symbol_row(elements: Array, callback: Callable) -> Dictionary:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation",BESIDE_GAP)
+	column.add_child(row)
+	var result := {}
+	for element: String in elements:
+		var entry := InkSymbol.new(element)
+		entry.pressed.connect(callback.bind(element))
+		entry.focus_entered.connect(func() -> void: _focus = entry)
+		row.add_child(entry)
+		result[element] = entry
+	return result
+
 ## Takes the free height, so what follows sits at the bottom.
 func spacer() -> void:
 	var gap := Control.new()
@@ -309,6 +325,41 @@ class InkField extends LineEdit:
 		style.content_margin_right = PAD
 		style.anti_aliasing = false
 		return style
+
+## An element's symbol to pick: a pen drawing, in the element's colour on a
+## marked ground when it is the choice, a red line below while it has the focus.
+class InkSymbol extends Button:
+	const PAD := 1
+	const FOCUS_LINE := 1
+	var element := ""
+	var marked := false: set = set_marked
+
+	func _init(id: String = "") -> void:
+		element = id
+		flat = true
+		focus_mode = Control.FOCUS_ALL
+		var side := ElementSymbols.side()+2*PAD
+		custom_minimum_size = Vector2(side,side+FOCUS_LINE+PAD)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		for style: String in ["normal","hover","pressed","focus","disabled","hover_pressed"]:
+			add_theme_stylebox_override(style,StyleBoxEmpty.new())
+		mouse_entered.connect(func() -> void: if is_visible_in_tree(): grab_focus())
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+		pressed.connect(func() -> void:
+			var audio := AudioDirector.of(self)
+			if audio!=null: audio.play(&"sfx_ui_click"))
+
+	func set_marked(value: bool) -> void:
+		marked = value
+		queue_redraw()
+
+	func _draw() -> void:
+		var side := ElementSymbols.side()+2*PAD
+		if marked: draw_rect(Rect2(0,0,side,side),CodexPage.ROW_MARK)
+		var symbol := ElementSymbols.texture(element,ElementSymbols.STYLE_ELEMENT if marked else ElementSymbols.STYLE_INK)
+		if symbol!=null: draw_texture(symbol,Vector2(PAD,PAD))
+		if has_focus(): draw_rect(Rect2(PAD,side+PAD,side-2*PAD,FOCUS_LINE),CodexPage.INK_RED)
 
 ## A list row in ink: a colour mark in front, a marked ground and a red
 ## pointer when it is the choice, red text while it has the focus.

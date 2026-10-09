@@ -152,7 +152,8 @@ func run() -> void:
 	check(seed_field.text=="" and menu._rolled_seed!=rolled and menu.draft_seed_value()==menu._rolled_seed,"rolling again replaces the seed and clears the field")
 	check(codex.active_side()==CodexBook.Side.LEFT and (left_page.find_child("WorldName",true,false) as LineEdit).has_focus(),"the name field has the focus first")
 	(choice_page.find_child("Element_frost",true,false) as Button).pressed.emit()
-	check(choice_page.element=="frost" and choice_page.core.colour==ElementMatrix.palette("frost").hud and (choice_page.find_child("Element_frost",true,false) as CodexPage.InkChoice).marked,"choosing an element colours the Rissgeflecht core")
+	check(choice_page.element=="frost" and choice_page.core.colour==ElementMatrix.palette("frost").hud and (choice_page.find_child("Element_frost",true,false) as CodexPage.InkSymbol).marked and choice_page.core.symbol==ElementSymbols.texture("frost",ElementSymbols.STYLE_ELEMENT,ElementSymbols.SIZE_SMALL) and (choice_page.find_child("ElementName",true,false) as Label).text=="Frost","choosing an element colours the Rissgeflecht core and shows its symbol and name")
+	check(choice_page.column.get_combined_minimum_size().y<=codex.page_size.y-CodexPage.MARGIN_TOP-CodexPage.MARGIN_BOTTOM,"the element page fits its sheet")
 	# A draft problem writes nothing.
 	var name_field := left_page.find_child("WorldName",true,false) as LineEdit
 	name_field.text = "   "

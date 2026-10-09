@@ -3,7 +3,7 @@ extends Control
 ## The core of the Rissgeflecht as a small ink drawing (A4.95; the energy
 ## tree of A6 grows from the same core): a dark rift blot with a bronze rim,
 ## a dotted inner circle, the core ring in the element's colour round a dark
-## heart, and four short rift veins. Code-drawn on whole pixels.
+## heart with the element's symbol, and four short rift veins. Code-drawn on whole pixels.
 
 const SIDE := 52
 const CENTRE := 26.0
@@ -30,6 +30,8 @@ const VEIN_SEED := 5
 
 ## The element's colour (ElementMatrix palette).
 var colour := Color.WHITE: set = set_colour
+## The element's small symbol in the heart (ElementSymbols), or none.
+var symbol: Texture2D: set = set_symbol
 
 func _init() -> void:
 	custom_minimum_size = Vector2(SIDE,SIDE)
@@ -38,6 +40,10 @@ func _init() -> void:
 
 func set_colour(value: Color) -> void:
 	colour = value
+	queue_redraw()
+
+func set_symbol(value: Texture2D) -> void:
+	symbol = value
 	queue_redraw()
 
 func _draw() -> void:
@@ -65,3 +71,4 @@ func _draw() -> void:
 		for step in range(VEIN_STEPS):
 			at += Vector2(cos(start),sin(start)+(rng.randf()-0.5)*VEIN_WOBBLE)
 			draw_rect(Rect2(floorf(at.x),floorf(at.y),1,1),VEIN_COLOUR)
+	if symbol!=null: draw_texture(symbol,(Vector2(CENTRE,CENTRE)-symbol.get_size()*0.5).floor())

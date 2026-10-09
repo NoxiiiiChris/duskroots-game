@@ -53,7 +53,7 @@ func run() -> void:
 			break
 	root.size = size
 	for frame in range(SETTLE_FRAMES): await process_frame
-	var drawn := Vector2i(root.get_texture().get_size())
+	var drawn := root.get_texture().get_image().get_size()
 	prefix = "%dx%d" % [drawn.x,drawn.y]
 	if drawn!=size: print("capture: asked for ",size,", the window draws ",drawn)
 	for old: WorldDescriptor in app.catalogue.list(): app.catalogue.delete(old.world_id)
