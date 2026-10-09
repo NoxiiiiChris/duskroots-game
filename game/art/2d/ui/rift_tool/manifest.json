@@ -73,27 +73,6 @@
       ],
       "sha256": "ea7f72860cb5b5bba6ef5a6d05d98db98f643a2591491ea295240a2ff82ced87"
     },
-    "mode_element": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "be0ae3c3622d53d09588ea371b53c2e264cb757b7ec083004a490b608a488428"
-    },
-    "mode_element_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "7263be2ab66253646995963c7ec7105ca48aecb4c0ba164e5a17a227917a30d2"
-    },
-    "mode_element_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "27f847fa47e96f8f36ef8c7e1f1a36ab78ebc1604661abe29d2b2d384febac39"
-    },
     "mode_bind": {
       "size": [
         24,
@@ -198,27 +177,6 @@
         24
       ],
       "sha256": "fedf95c601c262499176270b8c024a480e15345b98caf1caa0e6b804299d9c73"
-    },
-    "mode_element_locked": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "c3eef9610765f2eaf394cd3f4c0124ab711a5e55662039e1059003ab322c3d07"
-    },
-    "mode_element_locked_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "425ac60763ce85704926e2233b2cdd9a818f7e90d3a5626b895bde301d5d23a5"
-    },
-    "mode_element_locked_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "31e3864f6d86bff4ff6748e079db76f8a8bd7b52d9d3748d3a58b2f629ca09cb"
     },
     "mode_bind_locked": {
       "size": [
@@ -723,111 +681,6 @@
         24
       ],
       "sha256": "6a5dc57a0504cb2a2ce4c2d2988134d28e0b53a132c55bb604e0c72b40620c56"
-    },
-    "element_nature": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "d2e9b1174dadcf7aedd7e6a9f3df66cb7db53957178ff5b127ba886bfa18b1f8"
-    },
-    "element_nature_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "518e5230fe08f652cd923ebe91df57e4aed5182b22a0fe7f9459d00ad5e8bf07"
-    },
-    "element_nature_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "b45a7eaecd44dcdb29b87beb89e77fcda2fdca34fcdfc4f9ea437194ab408c87"
-    },
-    "element_earth": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "a8334f7b6fd291ba7329edab1c5013261beb9fefd186cf268b3cbb934edaf6e5"
-    },
-    "element_earth_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "3f5247a6c36a5579451df36c9ea16139a7f92fafc3da8692de5866ef713ada8f"
-    },
-    "element_earth_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "d32b41799f36b392c6b54767a2783835a35a65a6b8208f7efd7104a95fa88151"
-    },
-    "element_water": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "6c6b215f23383be72e1563731e5c85dfb8c8dd63e3242389328ef94325e53f76"
-    },
-    "element_water_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "8726239467358561018366880172b77ce9b5c20c63dcd244e6d0dc1f4a483e04"
-    },
-    "element_water_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "17108e4bf2e3efd5b3049185b879d8fb9f3427438eef3b5cec13b476576093b0"
-    },
-    "element_flame": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "c1a25dbb96b168432b879fe83b1b7e3918cdac8f0d3330e16ca22551b9bd1561"
-    },
-    "element_flame_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "25b75965234efd7b1049578c7325b8a7a213792bdb6a9ad96decdd491df0dc1c"
-    },
-    "element_flame_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "c355cc9233d9270fe598123c2a7f471640ba6d500ef008e1d32b23d0d96e2be3"
-    },
-    "element_frost": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "b51c707b1d66f9ae0a6ffd489054cd042659cd0f81b4f243e70559982641c91b"
-    },
-    "element_frost_hd": {
-      "size": [
-        40,
-        40
-      ],
-      "sha256": "1b21ca31ec08416d51ceef73d9a7f83c12a2abb9721526d7c7781609302c7c7d"
-    },
-    "element_frost_sm": {
-      "size": [
-        24,
-        24
-      ],
-      "sha256": "15b21b525a8bbf3eb4bb9efbba94de5af64d21aefac7374304a383faed7e114b"
     },
     "slot_normal": {
       "size": [
