@@ -26,8 +26,8 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: open are the caves (decided 2026-10-09, world.md §3.2, build
-  pending) and the mode wheel (keys and pad decided, its own session).
+- A4.8: cave package 1 on `feature/a48-caves` (awaits review, not in `main`);
+  next discovery, tunnel mode, finds, water, spawns; then the mode wheel.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls, world prewarm, final check.
 - Locomotion rework: open is the Slime, in its own session; Fadenfuchs,

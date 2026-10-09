@@ -69,10 +69,14 @@ func open() -> void:
 
 ## Frees what the open world left behind here (App.close_world).
 func close() -> void:
+	# The parked nodes leave through the scene tree like every other world,
+	# so what they hold is released the usual way.
 	for node: Variant in [_overworld.get("world"),_overworld.get("mobs"),_overworld.get("base")]:
 		if node!=null and is_instance_valid(node):
-			if node is GeneratedWorld: (node as GeneratedWorld).shut()
-			(node as Node).free()
+			if node is GeneratedWorld: (node as GeneratedWorld).parked = false
+			app.add_child(node)
+			app.remove_child(node)
+			(node as Node).queue_free()
 	_overworld = {}
 	_kept.clear()
 	rift = {}

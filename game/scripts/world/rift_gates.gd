@@ -3,12 +3,13 @@ extends Node3D
 ## The rift gates of one world (A4.8 caves, user 2026-10-09), shown and
 ## found: in the overworld the rifts of the generator round the focus
 ## (TerrainRifts), in a cave the one way back (exit_gate). A gate is drawn by
-## rift_gate.gdshader as the overlay of the terrain meshes it reaches, in the
+## dr_world_rift_gate.gdshader as the overlay of the terrain meshes it reaches, in the
 ## tones of its element and sized by its tier; a hard rift adds broken ground
 ## and crystal chips. Each gate carries a light. Presentation only: which
 ## rifts exist is the generator's, who steps through is WorldSpaces'.
 
-const SHADER := preload("res://art/shaders/world/rift_gate.gdshader")
+const SHADER := preload("res://art/shaders/world/dr_world_rift_gate.gdshader")
+const Typography := preload("res://scripts/presentation/duskroot_typography.gd")
 ## The shader's looks; from this tier on a rift breaks the ground round it.
 const LOOK_DEPTH := 1
 const LOOK_BROKEN := 2
@@ -100,7 +101,7 @@ static func material(rift: Dictionary) -> ShaderMaterial:
 func _ready() -> void:
 	prompt = Label3D.new()
 	prompt.name = "RiftPrompt"
-	prompt.font = DuskrootTypography.LORE_BOLD
+	prompt.font = Typography.LORE_BOLD
 	prompt.font_size = 64
 	prompt.pixel_size = 0.008
 	prompt.outline_size = 12
@@ -186,8 +187,8 @@ func _hide(id: String) -> void:
 	var entry: Dictionary = _shown[id]
 	_shown.erase(id)
 	for body: StaticBody3D in world.terrain.values():
-		var mesh := body.get_node_or_null("GroundMesh") as MeshInstance3D
-		if mesh!=null and mesh.material_overlay==entry.material: mesh.material_overlay = null
+		for mesh: MeshInstance3D in _meshes(body):
+			if mesh.material_overlay==entry.material: mesh.material_overlay = null
 	(entry.light as Node).queue_free()
 	if entry.chips!=null: (entry.chips as Node).queue_free()
 
@@ -202,8 +203,17 @@ func _cover(entry: Dictionary) -> void:
 		for x in range(low.x,high.x+1):
 			var body: StaticBody3D = world.terrain.get(ChunkRuntimeCoordinator.key_for(ChunkCoord.create(x,y)))
 			if body==null: continue
-			var mesh := body.get_node_or_null("GroundMesh") as MeshInstance3D
-			if mesh!=null and mesh.material_overlay!=entry.material: mesh.material_overlay = entry.material
+			for mesh: MeshInstance3D in _meshes(body):
+				if mesh.material_overlay!=entry.material: mesh.material_overlay = entry.material
+
+## The meshes of a chunk a gate is drawn on: its ground and the snow and
+## sand layers lying on it (rebuilt with their ground, so looked up anew).
+static func _meshes(body: StaticBody3D) -> Array[MeshInstance3D]:
+	var result: Array[MeshInstance3D] = []
+	var ground := body.get_node_or_null("GroundMesh") as MeshInstance3D
+	if ground!=null: result.append(ground)
+	for layer: Node in body.find_children("*"+GroundCoverLayer.LAYER_NAME,"MeshInstance3D",true,false): result.append(layer as MeshInstance3D)
+	return result
 
 ## Crystal chips of the rift's energy hanging over a lying hard rift.
 func _chips(rift: Dictionary) -> Node3D:

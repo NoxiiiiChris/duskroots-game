@@ -118,6 +118,7 @@ func _ready() -> void:
 	authority.prop_info = prop_field.prop_info
 	builds = StructureAuthority.create(structures,authority)
 	builds.prop_blocked = prop_field.blocks
+	builds.underground = cave!=null
 	undo = WorldUndo.create(builds)
 	authority.locked = builds.terrain_locked
 	authority.ceiling = builds.terrain_ceiling

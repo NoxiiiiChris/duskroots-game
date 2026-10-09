@@ -51,7 +51,7 @@ const NEAR := 260.0
 ## Half length and half width (m) per tier, and their variation (share).
 const SIZES := [Vector2(1.5,0.5),Vector2(2.1,0.68),Vector2(2.8,0.9)]
 const SIZE_VARIATION := 0.15
-## The broken ground's reach round a hard rift (m; rift_gate.gdshader).
+## The broken ground's reach round a hard rift (m; dr_world_rift_gate.gdshader).
 const CRACK_REACH := 1.3
 ## Elements at home in a climate; a rift takes one of them, or with
 ## ANY_SHARE any element.

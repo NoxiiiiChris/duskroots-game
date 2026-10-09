@@ -25,6 +25,10 @@ const STAND := 2.2
 const WIDE_ZOOM := 24.0
 ## Seconds into the Riss-Sog's closing and opening at which it is shot.
 const SOG_SHOTS := [0.25,0.5,0.75]
+## A visited room: the player is set this far over its floor (m) and the
+## ground may take this long to stream in (s).
+const VISIT_LIFT := 0.2
+const VISIT_SECONDS := 60
 
 var app: Node
 var directory := ""
@@ -124,9 +128,23 @@ func _find(generator: TerracedWorldGenerator, around: Vector3, tier: int, mount:
 				best = rift
 	return best
 
+## Sets the player onto a room's floor (no hops: a cave's rooms lie far
+## below each other) and waits for the ground to stream in round them.
 func _visit(room: Dictionary) -> void:
 	var centre: Vector2 = room.centre
-	await CoverSpot.go(self,app,Vector3(centre.x,float(room.level)*CaveLayout.STEP,centre.y))
+	var target := Vector3(centre.x,float(room.level)*CaveLayout.STEP+VISIT_LIFT,centre.y)
+	var world: GeneratedWorld = app.world_root
+	var deadline := Time.get_ticks_msec()+VISIT_SECONDS*1000
+	app.player.set_physics_process(false)
+	while Time.get_ticks_msec()<deadline:
+		app.player.position = target
+		app.player.velocity = Vector3.ZERO
+		app.last_safe_position = target
+		world.set_focus(target)
+		await physics_frame
+		if world.runtime.settled() and world.jobs_idle() and world.edits_settled(): break
+	app.player.fall_watch.forget()
+	app.player.set_physics_process(true)
 
 ## Shoots the running Riss-Sog at SOG_SHOTS while the spaces are in `state`.
 func _sog(shot: String, state: int) -> void:
