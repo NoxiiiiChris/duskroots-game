@@ -1,0 +1,117 @@
+{
+ "clips": {
+  "close": {
+   "durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    300
+   ],
+   "frames": 7,
+   "loop": false,
+   "slot_roles": {
+    "0": "left",
+    "1": "right"
+   }
+  },
+  "idle": {
+   "durations_ms": [
+    300,
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "frames": 6,
+   "loop": true,
+   "slot_roles": {
+    "0": "left",
+    "1": "right",
+    "2": "right"
+   }
+  },
+  "open": {
+   "durations_ms": [
+    200,
+    100,
+    100,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frames": 7,
+   "loop": false,
+   "slot_roles": {
+    "0": "left",
+    "1": "right"
+   }
+  },
+  "static_closed": {
+   "durations_ms": [
+    100
+   ],
+   "frames": 1,
+   "loop": false,
+   "slot_roles": {}
+  },
+  "turn_back": {
+   "durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frames": 7,
+   "loop": false,
+   "slot_roles": {
+    "0": "left_new",
+    "1": "right_old",
+    "2": "right_new",
+    "3": "left_old"
+   }
+  },
+  "turn_fwd": {
+   "durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frames": 7,
+   "loop": false,
+   "slot_roles": {
+    "0": "left_old",
+    "1": "right_new",
+    "2": "right_old",
+    "3": "left_new"
+   }
+  }
+ },
+ "frame_size": [
+  432,
+  360
+ ],
+ "page_size": [
+  172,
+  228
+ ],
+ "passes": [
+  "frame",
+  "glow",
+  "uv"
+ ],
+ "slot_bits": 4,
+ "uv": "R page texel x, G page texel y, B = slot | (tone + 1) << 4 (tone 0 deep, 1 shadow, 2 base, 3 light), A 255 where a page shows",
+ "version": 1
+}

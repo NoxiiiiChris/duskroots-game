@@ -6,6 +6,7 @@ extends RefCounted
 
 const COLUMN_WIDTH := 460
 const HINT_MARGIN := 18
+const HINT_HEIGHT := 20
 
 static func clear(root: Control) -> void:
 	for child in root.get_children():
@@ -55,16 +56,18 @@ static func split(root: Control, left_width: int = 380, right_width: int = 360) 
 	row.add_child(right)
 	return [left,right]
 
-## Key hints along the bottom edge, e.g. "Enter  choose   ·   Esc  back".
-static func hints(root: Control, text: String) -> Label:
-	var label := MenuStyle.note(text,MenuStyle.NOTE_SIZE,MenuStyle.DIM)
-	label.name = "Hints"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	label.offset_top = -HINT_MARGIN-20
-	label.offset_bottom = -HINT_MARGIN
-	root.add_child(label)
-	return label
+## Key hints along the bottom edge, e.g. "[Enter] choose  ·  [Esc] back";
+## `items` come from HintLine (item() or its presets).
+static func hints(root: Control, items: Array) -> HintLine:
+	var line := HintLine.new(items)
+	line.name = "Hints"
+	line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	line.offset_top = -HINT_MARGIN-HINT_HEIGHT
+	line.offset_bottom = -HINT_MARGIN
+	# A taller line (a cap with a wide font) grows upward, never off the screen.
+	line.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	root.add_child(line)
+	return line
 
 ## A floating entry added to `parent`.
 static func entry(parent: Node, text: String, callback: Callable, size: int = MenuStyle.ENTRY_SIZE) -> MenuEntry:
@@ -81,17 +84,25 @@ static func row(parent: Node, separation: int = 36) -> HBoxContainer:
 	parent.add_child(line)
 	return line
 
-## Label on the left, control on the right (settings rows).
-static func setting_row(parent: Node, caption: String) -> HBoxContainer:
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation",16)
-	parent.add_child(line)
-	var label := MenuStyle.note(caption,MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
-	label.custom_minimum_size.x = 190
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	line.add_child(label)
-	return line
+## The calm fade between two screens (A4.95, no rift glow): `host` darkens,
+## `then` builds the next screen at the darkest point, the dark lifts again.
+## The veil is a child of `host`, so clearing the screen below leaves it.
+const FADE_COLOUR := Color("05060f")
+const FADE_ALPHA := 0.85
+const FADE_HALF_SECONDS := 0.25
+
+static func fade_through(host: Control, then: Callable) -> void:
+	var veil := ColorRect.new()
+	veil.name = "FadeVeil"
+	veil.color = Color(FADE_COLOUR,0.0)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.add_child(veil)
+	var tween := veil.create_tween()
+	tween.tween_property(veil,"color:a",FADE_ALPHA,FADE_HALF_SECONDS).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(then)
+	tween.tween_property(veil,"color:a",0.0,FADE_HALF_SECONDS).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(veil.queue_free)
 
 ## Floating planet: a slow vertical drift, as if it hangs in space.
 static func float_gently(node: Control, amplitude: float = 5.0, seconds: float = 3.2) -> void:

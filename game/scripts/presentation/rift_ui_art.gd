@@ -78,6 +78,9 @@ const SMALL := 12.0
 ## Draws icon `name` centred on `centre` (native px) at `size` native units,
 ## with the subtle rift-teal glow outline (see `glowing`).
 static func icon(canvas: CanvasItem, name: String, centre: Vector2, size: float = ICON, modulate: Color = Color.WHITE, emphasis: bool = false) -> void:
+	if name.begins_with(ELEMENT_PREFIX) and ElementSymbols.has(name.trim_prefix(ELEMENT_PREFIX)):
+		_element_symbol(canvas,name.trim_prefix(ELEMENT_PREFIX),centre,size,modulate,emphasis)
+		return
 	var texture := tex(name+("_hd" if size>SMALL else "_sm"))
 	if texture==null: texture = tex(name)
 	if texture==null: return
@@ -86,6 +89,51 @@ static func icon(canvas: CanvasItem, name: String, centre: Vector2, size: float 
 	var scale := size/float(source)
 	var drawn := Vector2(framed.get_width(),framed.get_height())*scale
 	canvas.draw_texture_rect(framed,Rect2(centre-drawn*0.5,drawn),false,modulate)
+
+## An element is shown by its symbol (ElementSymbols, user 2026-10-09), the
+## same one in the codex and the energy tree. It is pixel art: drawn at the
+## whole number of screen pixels per texel nearest to `size`, on whole
+## screen pixels, never stretched in between.
+const ELEMENT_PREFIX := "element_"
+const SCREEN_PER_UNIT := 2.0
+static var _symbols := {}
+
+static func _element_symbol(canvas: CanvasItem, element: String, centre: Vector2, size: float, modulate: Color, emphasis: bool) -> void:
+	if not _symbols.has(element): _symbols[element] = _symbol_layers(element)
+	var layers: Dictionary = _symbols[element]
+	if layers.is_empty(): return
+	var body: Texture2D = layers.body
+	var framed := glowing(body,emphasis)
+	var texel := maxf(1.0,roundf(size*SCREEN_PER_UNIT/body.get_width()))/SCREEN_PER_UNIT
+	var drawn := Vector2(framed.get_size())*texel
+	var corner := ((centre-drawn*0.5)*SCREEN_PER_UNIT).round()/SCREEN_PER_UNIT
+	canvas.draw_texture_rect(framed,Rect2(corner,drawn),false,modulate)
+	var motes: Texture2D = layers.motes
+	canvas.draw_texture_rect(motes,Rect2(corner+Vector2.ONE*GLOW_PAD*texel,Vector2(motes.get_size())*texel),false,modulate)
+
+## A symbol as two textures of its own: the body, which gets the glow, and
+## its loose sparks (single texels with nothing beside them), drawn over it
+## without one, so the glow follows the shape and not the sparks.
+static func _symbol_layers(element: String) -> Dictionary:
+	var source := ElementSymbols.texture(element)
+	var image := source.get_image() if source!=null else null
+	if image==null: return {}
+	image.convert(Image.FORMAT_RGBA8)
+	var body := image.duplicate() as Image
+	var motes := Image.create(image.get_width(),image.get_height(),false,Image.FORMAT_RGBA8)
+	var area := Rect2i(Vector2i.ZERO,image.get_size())
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			if image.get_pixel(x,y).a<0.5: continue
+			var alone := true
+			for dy in range(-1,2):
+				for dx in range(-1,2):
+					var near := Vector2i(x+dx,y+dy)
+					if near!=Vector2i(x,y) and area.has_point(near) and image.get_pixel(near.x,near.y).a>=0.5: alone = false
+			if not alone: continue
+			motes.set_pixel(x,y,image.get_pixel(x,y))
+			body.set_pixel(x,y,Color(0,0,0,0))
+	return {"body":ImageTexture.create_from_image(body),"motes":ImageTexture.create_from_image(motes)}
 
 ## Icon glow outline (user 2026-09-27: "subtle but effective", rift teal):
 ## every icon gets GLOW_PAD transparent texels around it and rings of glow

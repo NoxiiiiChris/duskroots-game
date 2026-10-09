@@ -460,8 +460,8 @@ func player_distance() -> float:
 ## (ActorContact). Returns the ground speed actually travelled (m/s). A flier
 ## off the ground neither hops nor wades; from FLIGHT_CLEARANCE up it also
 ## passes over cliffs and plate edges (no collision, no footing guard) and
-## the lava below; the body follows the ground under it.
-func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELERATION, may_hop: bool = true) -> float:
+## the lava below (`turn` off: it keeps its facing, FragmentFlight turns it).
+func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELERATION, may_hop: bool = true, turn: bool = true) -> float:
 	# A creature that walks by its gaits stands here (a rest clip, an attack,
 	# a recoil): a walk still under way is broken off.
 	if stride!=null: stride.halt()
@@ -479,7 +479,7 @@ func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELE
 	var travel := (global_position-before) if flying else contact.guard(before)
 	travel /= maxf(delta,MIN_DELTA)
 	contact.settle(delta,direction,may_hop)
-	if direction.length_squared()>0.0: face(direction)
+	if turn and direction.length_squared()>0.0: face(direction)
 	return Vector2(travel.x,travel.z).length()
 
 func face(direction: Vector3) -> void:

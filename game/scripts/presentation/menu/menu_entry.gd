@@ -13,7 +13,7 @@ var glow: TextureRect
 static var _glow_texture: GradientTexture2D
 var accent := MenuStyle.ACCENT
 ## Sound on press: a click, the softer back knock for Back entries, none for
-## entries that sound on their own (MenuOption steps).
+## entries that sound on their own (value rows).
 var press_sound := &"sfx_ui_click"
 const NAV_ACTIONS := ["ui_up","ui_down","ui_left","ui_right","ui_focus_next","ui_focus_prev"]
 var idle := MenuStyle.IDLE

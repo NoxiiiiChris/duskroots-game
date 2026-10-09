@@ -1,0 +1,813 @@
+{
+ "cell": 16,
+ "icons": {
+  "key:32": {
+   "name": "key:Space",
+   "w": 16,
+   "x": 0,
+   "y": 432
+  },
+  "key:39": {
+   "name": "key:Apostrophe",
+   "w": 16,
+   "x": 128,
+   "y": 464
+  },
+  "key:4194305": {
+   "name": "key:Escape",
+   "w": 16,
+   "x": 0,
+   "y": 384
+  },
+  "key:4194306": {
+   "name": "key:Tab",
+   "w": 16,
+   "x": 128,
+   "y": 384
+  },
+  "key:4194308": {
+   "name": "key:Backspace",
+   "w": 16,
+   "x": 0,
+   "y": 512
+  },
+  "key:4194309": {
+   "name": "key:Enter",
+   "w": 16,
+   "x": 128,
+   "y": 512
+  },
+  "key:4194311": {
+   "name": "key:Insert",
+   "w": 16,
+   "x": 128,
+   "y": 560
+  },
+  "key:4194312": {
+   "name": "key:Delete",
+   "w": 16,
+   "x": 0,
+   "y": 576
+  },
+  "key:4194317": {
+   "name": "key:Home",
+   "w": 16,
+   "x": 128,
+   "y": 576
+  },
+  "key:4194318": {
+   "name": "key:End",
+   "w": 16,
+   "x": 0,
+   "y": 592
+  },
+  "key:4194319": {
+   "name": "key:Left",
+   "w": 16,
+   "x": 0,
+   "y": 624
+  },
+  "key:4194320": {
+   "name": "key:Up",
+   "w": 16,
+   "x": 128,
+   "y": 608
+  },
+  "key:4194321": {
+   "name": "key:Right",
+   "w": 16,
+   "x": 0,
+   "y": 640
+  },
+  "key:4194322": {
+   "name": "key:Down",
+   "w": 16,
+   "x": 128,
+   "y": 624
+  },
+  "key:4194323": {
+   "name": "key:PageUp",
+   "w": 16,
+   "x": 128,
+   "y": 592
+  },
+  "key:4194324": {
+   "name": "key:PageDown",
+   "w": 16,
+   "x": 0,
+   "y": 608
+  },
+  "key:4194325": {
+   "name": "key:Shift",
+   "w": 16,
+   "x": 128,
+   "y": 400
+  },
+  "key:4194326": {
+   "name": "key:Ctrl",
+   "w": 16,
+   "x": 0,
+   "y": 416
+  },
+  "key:4194328": {
+   "name": "key:Alt",
+   "w": 16,
+   "x": 128,
+   "y": 416
+  },
+  "key:4194329": {
+   "name": "key:CapsLock",
+   "w": 16,
+   "x": 0,
+   "y": 400
+  },
+  "key:4194332": {
+   "name": "key:F1",
+   "w": 16,
+   "x": 0,
+   "y": 208
+  },
+  "key:4194333": {
+   "name": "key:F2",
+   "w": 16,
+   "x": 128,
+   "y": 208
+  },
+  "key:4194334": {
+   "name": "key:F3",
+   "w": 16,
+   "x": 0,
+   "y": 224
+  },
+  "key:4194335": {
+   "name": "key:F4",
+   "w": 16,
+   "x": 128,
+   "y": 224
+  },
+  "key:4194336": {
+   "name": "key:F5",
+   "w": 16,
+   "x": 0,
+   "y": 240
+  },
+  "key:4194337": {
+   "name": "key:F6",
+   "w": 16,
+   "x": 128,
+   "y": 240
+  },
+  "key:4194338": {
+   "name": "key:F7",
+   "w": 16,
+   "x": 0,
+   "y": 256
+  },
+  "key:4194339": {
+   "name": "key:F8",
+   "w": 16,
+   "x": 128,
+   "y": 256
+  },
+  "key:4194340": {
+   "name": "key:F9",
+   "w": 16,
+   "x": 0,
+   "y": 272
+  },
+  "key:4194341": {
+   "name": "key:F10",
+   "w": 16,
+   "x": 128,
+   "y": 272
+  },
+  "key:4194342": {
+   "name": "key:F11",
+   "w": 16,
+   "x": 0,
+   "y": 288
+  },
+  "key:4194343": {
+   "name": "key:F12",
+   "w": 16,
+   "x": 128,
+   "y": 288
+  },
+  "key:42": {
+   "name": "key:Asterisk",
+   "w": 16,
+   "x": 128,
+   "y": 544
+  },
+  "key:43": {
+   "name": "key:Plus",
+   "w": 16,
+   "x": 0,
+   "y": 544
+  },
+  "key:44": {
+   "name": "key:Comma",
+   "w": 16,
+   "x": 0,
+   "y": 480
+  },
+  "key:45": {
+   "name": "key:Minus",
+   "w": 16,
+   "x": 0,
+   "y": 528
+  },
+  "key:46": {
+   "name": "key:Period",
+   "w": 16,
+   "x": 0,
+   "y": 496
+  },
+  "key:47": {
+   "name": "key:Slash",
+   "w": 16,
+   "x": 0,
+   "y": 560
+  },
+  "key:48": {
+   "name": "key:0",
+   "w": 16,
+   "x": 128,
+   "y": 368
+  },
+  "key:49": {
+   "name": "key:1",
+   "w": 16,
+   "x": 0,
+   "y": 304
+  },
+  "key:50": {
+   "name": "key:2",
+   "w": 16,
+   "x": 128,
+   "y": 304
+  },
+  "key:51": {
+   "name": "key:3",
+   "w": 16,
+   "x": 0,
+   "y": 320
+  },
+  "key:52": {
+   "name": "key:4",
+   "w": 16,
+   "x": 128,
+   "y": 320
+  },
+  "key:53": {
+   "name": "key:5",
+   "w": 16,
+   "x": 0,
+   "y": 336
+  },
+  "key:54": {
+   "name": "key:6",
+   "w": 16,
+   "x": 128,
+   "y": 336
+  },
+  "key:55": {
+   "name": "key:7",
+   "w": 16,
+   "x": 0,
+   "y": 352
+  },
+  "key:56": {
+   "name": "key:8",
+   "w": 16,
+   "x": 128,
+   "y": 352
+  },
+  "key:57": {
+   "name": "key:9",
+   "w": 16,
+   "x": 0,
+   "y": 368
+  },
+  "key:58": {
+   "name": "key:Colon",
+   "w": 16,
+   "x": 128,
+   "y": 496
+  },
+  "key:60": {
+   "name": "key:Less",
+   "w": 16,
+   "x": 0,
+   "y": 464
+  },
+  "key:61": {
+   "name": "key:Equal",
+   "w": 16,
+   "x": 128,
+   "y": 528
+  },
+  "key:62": {
+   "name": "key:Greater",
+   "w": 16,
+   "x": 128,
+   "y": 448
+  },
+  "key:63": {
+   "name": "key:Question",
+   "w": 16,
+   "x": 128,
+   "y": 480
+  },
+  "key:65": {
+   "name": "key:A",
+   "w": 16,
+   "x": 0,
+   "y": 0
+  },
+  "key:66": {
+   "name": "key:B",
+   "w": 16,
+   "x": 128,
+   "y": 0
+  },
+  "key:67": {
+   "name": "key:C",
+   "w": 16,
+   "x": 0,
+   "y": 16
+  },
+  "key:68": {
+   "name": "key:D",
+   "w": 16,
+   "x": 128,
+   "y": 16
+  },
+  "key:69": {
+   "name": "key:E",
+   "w": 16,
+   "x": 0,
+   "y": 32
+  },
+  "key:70": {
+   "name": "key:F",
+   "w": 16,
+   "x": 128,
+   "y": 32
+  },
+  "key:71": {
+   "name": "key:G",
+   "w": 16,
+   "x": 0,
+   "y": 48
+  },
+  "key:72": {
+   "name": "key:H",
+   "w": 16,
+   "x": 128,
+   "y": 48
+  },
+  "key:73": {
+   "name": "key:I",
+   "w": 16,
+   "x": 0,
+   "y": 64
+  },
+  "key:74": {
+   "name": "key:J",
+   "w": 16,
+   "x": 128,
+   "y": 64
+  },
+  "key:75": {
+   "name": "key:K",
+   "w": 16,
+   "x": 0,
+   "y": 80
+  },
+  "key:76": {
+   "name": "key:L",
+   "w": 16,
+   "x": 128,
+   "y": 80
+  },
+  "key:77": {
+   "name": "key:M",
+   "w": 16,
+   "x": 0,
+   "y": 96
+  },
+  "key:78": {
+   "name": "key:N",
+   "w": 16,
+   "x": 128,
+   "y": 96
+  },
+  "key:79": {
+   "name": "key:O",
+   "w": 16,
+   "x": 0,
+   "y": 112
+  },
+  "key:80": {
+   "name": "key:P",
+   "w": 16,
+   "x": 128,
+   "y": 112
+  },
+  "key:81": {
+   "name": "key:Q",
+   "w": 16,
+   "x": 0,
+   "y": 128
+  },
+  "key:82": {
+   "name": "key:R",
+   "w": 16,
+   "x": 128,
+   "y": 128
+  },
+  "key:83": {
+   "name": "key:S",
+   "w": 16,
+   "x": 0,
+   "y": 144
+  },
+  "key:84": {
+   "name": "key:T",
+   "w": 16,
+   "x": 128,
+   "y": 144
+  },
+  "key:85": {
+   "name": "key:U",
+   "w": 16,
+   "x": 0,
+   "y": 160
+  },
+  "key:86": {
+   "name": "key:V",
+   "w": 16,
+   "x": 128,
+   "y": 160
+  },
+  "key:87": {
+   "name": "key:W",
+   "w": 16,
+   "x": 0,
+   "y": 176
+  },
+  "key:88": {
+   "name": "key:X",
+   "w": 16,
+   "x": 128,
+   "y": 176
+  },
+  "key:89": {
+   "name": "key:Y",
+   "w": 16,
+   "x": 0,
+   "y": 192
+  },
+  "key:90": {
+   "name": "key:Z",
+   "w": 16,
+   "x": 128,
+   "y": 192
+  },
+  "key:91": {
+   "name": "key:BracketLeft",
+   "w": 16,
+   "x": 0,
+   "y": 448
+  },
+  "key:93": {
+   "name": "key:BracketRight",
+   "w": 16,
+   "x": 128,
+   "y": 432
+  },
+  "mouse:1": {
+   "name": "mouse:Left",
+   "w": 16,
+   "x": 128,
+   "y": 640
+  },
+  "mouse:2": {
+   "name": "mouse:Right",
+   "w": 16,
+   "x": 0,
+   "y": 656
+  },
+  "mouse:3": {
+   "name": "mouse:Middle",
+   "w": 16,
+   "x": 128,
+   "y": 656
+  },
+  "mouse:4": {
+   "name": "mouse:WheelUp",
+   "w": 32,
+   "x": 0,
+   "y": 672
+  },
+  "mouse:5": {
+   "name": "mouse:WheelDown",
+   "w": 32,
+   "x": 128,
+   "y": 672
+  },
+  "pad/joy_button:7": {
+   "name": "pad/joy_button:LeftStick",
+   "w": 16,
+   "x": 0,
+   "y": 1040
+  },
+  "pad/joy_button:8": {
+   "name": "pad/joy_button:RightStick",
+   "w": 16,
+   "x": 128,
+   "y": 1040
+  },
+  "pad/joy_stick:left": {
+   "name": "pad/joy_stick:Left",
+   "w": 16,
+   "x": 0,
+   "y": 1024
+  },
+  "pad/joy_stick:right": {
+   "name": "pad/joy_stick:Right",
+   "w": 16,
+   "x": 128,
+   "y": 1024
+  },
+  "ps/joy_axis:4": {
+   "name": "ps/joy_axis:TriggerLeft",
+   "w": 16,
+   "x": 0,
+   "y": 864
+  },
+  "ps/joy_axis:5": {
+   "name": "ps/joy_axis:TriggerRight",
+   "w": 16,
+   "x": 128,
+   "y": 864
+  },
+  "ps/joy_button:0": {
+   "name": "ps/joy_button:A",
+   "w": 16,
+   "x": 0,
+   "y": 800
+  },
+  "ps/joy_button:1": {
+   "name": "ps/joy_button:B",
+   "w": 16,
+   "x": 128,
+   "y": 800
+  },
+  "ps/joy_button:10": {
+   "name": "ps/joy_button:RightShoulder",
+   "w": 16,
+   "x": 128,
+   "y": 848
+  },
+  "ps/joy_button:11": {
+   "name": "ps/joy_button:DpadUp",
+   "w": 16,
+   "x": 0,
+   "y": 880
+  },
+  "ps/joy_button:12": {
+   "name": "ps/joy_button:DpadDown",
+   "w": 16,
+   "x": 0,
+   "y": 896
+  },
+  "ps/joy_button:13": {
+   "name": "ps/joy_button:DpadLeft",
+   "w": 16,
+   "x": 128,
+   "y": 880
+  },
+  "ps/joy_button:14": {
+   "name": "ps/joy_button:DpadRight",
+   "w": 16,
+   "x": 128,
+   "y": 896
+  },
+  "ps/joy_button:2": {
+   "name": "ps/joy_button:X",
+   "w": 16,
+   "x": 0,
+   "y": 816
+  },
+  "ps/joy_button:3": {
+   "name": "ps/joy_button:Y",
+   "w": 16,
+   "x": 128,
+   "y": 816
+  },
+  "ps/joy_button:4": {
+   "name": "ps/joy_button:Back",
+   "w": 16,
+   "x": 0,
+   "y": 832
+  },
+  "ps/joy_button:6": {
+   "name": "ps/joy_button:Start",
+   "w": 16,
+   "x": 128,
+   "y": 832
+  },
+  "ps/joy_button:9": {
+   "name": "ps/joy_button:LeftShoulder",
+   "w": 16,
+   "x": 0,
+   "y": 848
+  },
+  "switch/joy_axis:4": {
+   "name": "switch/joy_axis:TriggerLeft",
+   "w": 16,
+   "x": 0,
+   "y": 976
+  },
+  "switch/joy_axis:5": {
+   "name": "switch/joy_axis:TriggerRight",
+   "w": 16,
+   "x": 128,
+   "y": 976
+  },
+  "switch/joy_button:0": {
+   "name": "switch/joy_button:A",
+   "w": 16,
+   "x": 0,
+   "y": 912
+  },
+  "switch/joy_button:1": {
+   "name": "switch/joy_button:B",
+   "w": 16,
+   "x": 128,
+   "y": 912
+  },
+  "switch/joy_button:10": {
+   "name": "switch/joy_button:RightShoulder",
+   "w": 16,
+   "x": 128,
+   "y": 960
+  },
+  "switch/joy_button:11": {
+   "name": "switch/joy_button:DpadUp",
+   "w": 16,
+   "x": 0,
+   "y": 992
+  },
+  "switch/joy_button:12": {
+   "name": "switch/joy_button:DpadDown",
+   "w": 16,
+   "x": 0,
+   "y": 1008
+  },
+  "switch/joy_button:13": {
+   "name": "switch/joy_button:DpadLeft",
+   "w": 16,
+   "x": 128,
+   "y": 992
+  },
+  "switch/joy_button:14": {
+   "name": "switch/joy_button:DpadRight",
+   "w": 16,
+   "x": 128,
+   "y": 1008
+  },
+  "switch/joy_button:2": {
+   "name": "switch/joy_button:X",
+   "w": 16,
+   "x": 0,
+   "y": 928
+  },
+  "switch/joy_button:3": {
+   "name": "switch/joy_button:Y",
+   "w": 16,
+   "x": 128,
+   "y": 928
+  },
+  "switch/joy_button:4": {
+   "name": "switch/joy_button:Back",
+   "w": 16,
+   "x": 0,
+   "y": 944
+  },
+  "switch/joy_button:6": {
+   "name": "switch/joy_button:Start",
+   "w": 16,
+   "x": 128,
+   "y": 944
+  },
+  "switch/joy_button:9": {
+   "name": "switch/joy_button:LeftShoulder",
+   "w": 16,
+   "x": 0,
+   "y": 960
+  },
+  "xbox/joy_axis:4": {
+   "name": "xbox/joy_axis:TriggerLeft",
+   "w": 16,
+   "x": 0,
+   "y": 752
+  },
+  "xbox/joy_axis:5": {
+   "name": "xbox/joy_axis:TriggerRight",
+   "w": 16,
+   "x": 128,
+   "y": 752
+  },
+  "xbox/joy_button:0": {
+   "name": "xbox/joy_button:A",
+   "w": 16,
+   "x": 0,
+   "y": 688
+  },
+  "xbox/joy_button:1": {
+   "name": "xbox/joy_button:B",
+   "w": 16,
+   "x": 128,
+   "y": 688
+  },
+  "xbox/joy_button:10": {
+   "name": "xbox/joy_button:RightShoulder",
+   "w": 16,
+   "x": 128,
+   "y": 736
+  },
+  "xbox/joy_button:11": {
+   "name": "xbox/joy_button:DpadUp",
+   "w": 16,
+   "x": 0,
+   "y": 768
+  },
+  "xbox/joy_button:12": {
+   "name": "xbox/joy_button:DpadDown",
+   "w": 16,
+   "x": 0,
+   "y": 784
+  },
+  "xbox/joy_button:13": {
+   "name": "xbox/joy_button:DpadLeft",
+   "w": 16,
+   "x": 128,
+   "y": 768
+  },
+  "xbox/joy_button:14": {
+   "name": "xbox/joy_button:DpadRight",
+   "w": 16,
+   "x": 128,
+   "y": 784
+  },
+  "xbox/joy_button:2": {
+   "name": "xbox/joy_button:X",
+   "w": 16,
+   "x": 0,
+   "y": 704
+  },
+  "xbox/joy_button:3": {
+   "name": "xbox/joy_button:Y",
+   "w": 16,
+   "x": 128,
+   "y": 704
+  },
+  "xbox/joy_button:4": {
+   "name": "xbox/joy_button:Back",
+   "w": 16,
+   "x": 0,
+   "y": 720
+  },
+  "xbox/joy_button:6": {
+   "name": "xbox/joy_button:Start",
+   "w": 16,
+   "x": 128,
+   "y": 720
+  },
+  "xbox/joy_button:9": {
+   "name": "xbox/joy_button:LeftShoulder",
+   "w": 16,
+   "x": 0,
+   "y": 736
+  }
+ },
+ "slot": 32,
+ "styles": {
+  "ink": {
+   "atlas": "ink.png"
+  },
+  "rune_stone": {
+   "atlas": "rune_stone.png"
+  }
+ },
+ "variants": [
+  "normal",
+  "focus",
+  "pressed",
+  "locked"
+ ],
+ "version": 1
+}

@@ -7,6 +7,10 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 ## The open world's authority state; null while no world is open.
 var world: World = null
 var saver: RefCounted = null
+## Local play statistics of the open catalogue world (A4.95); null for an
+## unsaved test world. Written with every verified save.
+var stats: WorldStats = null
+var _stats_path := ""
 var app: Node3D
 var save_enabled := false
 var request_id := 0
@@ -86,6 +90,8 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 		save_status = DuskrootLocale.t("MSG_NEW_WORLD_SAVED")
 	world = candidate
 	saver = candidate_saver
+	_stats_path = catalogue.stats_path(target)
+	stats = WorldStats.read(_stats_path)
 	save_enabled = true
 	save_failed = false
 	request_id = 0
@@ -96,6 +102,8 @@ func close() -> void:
 	world = null
 	status_feedback.reset()
 	saver = null
+	stats = null
+	_stats_path = ""
 	save_enabled = false
 	save_failed = false
 	time_frozen = false
@@ -106,6 +114,9 @@ func _process(delta: float) -> void:
 		return
 	var showcase_open: bool = app.animation_showcase!=null and app.animation_showcase.is_open()
 	if app.started and not showcase_open:
+		# Play time counts only while the world runs: this node stands still
+		# in the single-player pause and nothing has started while loading.
+		if stats!=null: stats.add_play(delta)
 		world.set_position("local",app.player.position)
 		# The development panel can hold the authority clock still without
 		# freezing movement or presentation.
@@ -269,7 +280,17 @@ func save_session() -> bool:
 	var response: Dictionary = saver.save_game(world.state)
 	save_failed = not response.ok
 	save_status = response.message
+	if response.ok: _store_stats()
 	return response.ok
+
+## The play statistics follow every verified save. They are presentation
+## data: a failed write never fails the save, and a stats file this version
+## cannot read stays as it is.
+func _store_stats() -> void:
+	if stats==null or _stats_path=="": return
+	var error := stats.store(_stats_path)
+	if error!=OK and error!=ERR_FILE_UNRECOGNIZED:
+		push_warning("World statistics not written: "+error_string(error))
 
 ## Reloads the open world's last verified save (menu, after confirmation).
 func load_session() -> void:

@@ -56,8 +56,8 @@
   "de": "Abbrechen"
  },
  "CREDITS_BODY": {
-  "en": "An original Duskroot world in progress.\nBuilt with Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanet previews: PixelPlanets by Deep-Fold (MIT).\nFonts: Rubik and Pixelify Sans (SIL OFL 1.1).\nConcept art: AI-generated pitch references.",
-  "de": "Eine eigene Duskroot-Welt im Entstehen.\nErstellt mit der Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanetenvorschau: PixelPlanets von Deep-Fold (MIT).\nSchriften: Rubik und Pixelify Sans (SIL OFL 1.1).\nKonzeptkunst: KI-generierte Pitch-Referenzen."
+  "en": "An original Duskroot world in progress.\nBuilt with Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanet previews: PixelPlanets by Deep-Fold (MIT).\nFonts: Rubik and Pixelify Sans (SIL OFL 1.1).\nConcept art: AI-generated pitch references.\nInput icons: Controllers and Keyboard by Vryell, recoloured (palette Rosy 42 by PineTreePizza with three edg32 blues).",
+  "de": "Eine eigene Duskroot-Welt im Entstehen.\nErstellt mit der Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanetenvorschau: PixelPlanets von Deep-Fold (MIT).\nSchriften: Rubik und Pixelify Sans (SIL OFL 1.1).\nKonzeptkunst: KI-generierte Pitch-Referenzen.\nEingabe-Icons: Controllers and Keyboard von Vryell, umgefärbt (Palette Rosy 42 von PineTreePizza mit drei edg32-Blautönen)."
  },
  "DELETE_BODY": {
   "en": "\"%s\" will be deleted permanently. This cannot be undone.",
@@ -103,10 +103,6 @@
   "en": "Still, clear and preserving.",
   "de": "Still, klar und bewahrend."
  },
- "ELEMENT_HEADING": {
-  "en": "Choose your element",
-  "de": "Wähle dein Element"
- },
  "ELEMENT_NATURE": {
   "en": "Nature",
   "de": "Natur"
@@ -122,30 +118,6 @@
  "ELEMENT_WATER_LINE": {
   "en": "Flowing, changing and adapting.",
   "de": "Fließend, wandelbar und anpassungsfähig."
- },
- "HINT_BACK": {
-  "en": "Enter / Esc  back",
-  "de": "Enter / Esc  zurück"
- },
- "HINT_LOADING": {
-  "en": "Esc  cancel",
-  "de": "Esc  abbrechen"
- },
- "HINT_MENU": {
-  "en": "Enter  choose   ·   Esc  back",
-  "de": "Enter  wählen   ·   Esc  zurück"
- },
- "HINT_PAUSE": {
-  "en": "Enter  choose   ·   Esc  continue",
-  "de": "Enter  wählen   ·   Esc  weiterspielen"
- },
- "HINT_SETTINGS": {
-  "en": "Arrows  change   ·   Enter  choose   ·   Esc  back",
-  "de": "Pfeile  ändern   ·   Enter  wählen   ·   Esc  zurück"
- },
- "HINT_WORLDS": {
-  "en": "Enter  play   ·   Del  delete   ·   Esc  back",
-  "de": "Enter  spielen   ·   Entf  löschen   ·   Esc  zurück"
  },
  "INPUT_MOUSE_BACK": {
   "en": "Mouse back",
@@ -539,14 +511,6 @@
   "en": "World name",
   "de": "Weltname"
  },
- "NEW_WORLD_NEXT": {
-  "en": "Choose element",
-  "de": "Element wählen"
- },
- "NEW_WORLD_SEED": {
-  "en": "Seed · empty for a random world · numbers or any words",
-  "de": "Seed · leer für eine Zufallswelt · Zahlen oder beliebige Wörter"
- },
  "NEW_WORLD_SEED_INVALID": {
   "en": "That seed is not valid.",
   "de": "Dieser Seed ist ungültig."
@@ -623,21 +587,29 @@
   "en": "Numbers must be 0 to 18446744073709551615, without a leading zero or sign.",
   "de": "Zahlen müssen zwischen 0 und 18446744073709551615 liegen, ohne führende Null oder Vorzeichen."
  },
- "SEED_HINT_RANDOM": {
-  "en": "A random seed is chosen once when the world is created.",
-  "de": "Beim Erschaffen wird einmalig ein zufälliger Seed gewählt."
- },
  "SEED_HINT_VALUE": {
   "en": "World seed: %s",
   "de": "Welt-Seed: %s"
  },
+ "SET_GROUP_KEYS": {
+  "en": "Keyboard and mouse",
+  "de": "Tastatur und Maus"
+ },
+ "SET_GROUP_CONTROLLER": {
+  "en": "Controller",
+  "de": "Controller"
+ },
+ "SET_PAGE": {
+  "en": "Page %d / %d",
+  "de": "Seite %d / %d"
+ },
+ "SET_ACTION_RESET": {
+  "en": "%s: back to its default.",
+  "de": "%s: wieder Standard."
+ },
  "SET_APPLY": {
   "en": "Apply",
   "de": "Übernehmen"
- },
- "SET_AUDIO_NOTE": {
-  "en": "Master volume applies to all sounds; the other sliders to their own group.",
-  "de": "Die Gesamtlautstärke gilt für alle Klänge, die anderen Regler nur für ihre Gruppe."
  },
  "SET_BIND_REFUSED": {
   "en": "Cannot bind that: another action would have no input left.",
@@ -762,14 +734,6 @@
  "SET_RESERVED": {
   "en": "That input is reserved and cannot be bound.",
   "de": "Diese Eingabe ist reserviert und kann nicht belegt werden."
- },
- "SET_RESET": {
-  "en": "Reset",
-  "de": "Zurücksetzen"
- },
- "SET_RESET_TIP": {
-  "en": "Default for this action",
-  "de": "Standard für diese Aktion"
  },
  "SET_REVERT": {
   "en": "Revert",
@@ -1454,5 +1418,145 @@
  "SET_UI_VOLUME": {
   "en": "Interface volume",
   "de": "Menülautstärke"
+ },
+ "WORLD_INFO_UNKNOWN": {
+  "en": "–",
+  "de": "–"
+ },
+ "WORLD_INFO_DATE": {
+  "en": "{year}-{month}-{day}",
+  "de": "{day}.{month}.{year}"
+ },
+ "WORLD_INFO_CREATED": {
+  "en": "Created %s",
+  "de": "Erstellt %s"
+ },
+ "WORLD_INFO_LAST_PLAYED": {
+  "en": "Last played %s",
+  "de": "Zuletzt gespielt %s"
+ },
+ "WORLD_INFO_JUST_NOW": {
+  "en": "just now",
+  "de": "gerade eben"
+ },
+ "WORLD_INFO_TODAY": {
+  "en": "today",
+  "de": "heute"
+ },
+ "WORLD_INFO_YESTERDAY": {
+  "en": "yesterday",
+  "de": "gestern"
+ },
+ "WORLD_INFO_DAYS_AGO": {
+  "en": "%d days ago",
+  "de": "vor %d Tagen"
+ },
+ "WORLD_INFO_PLAY_MINUTES": {
+  "en": "%d min",
+  "de": "%d min"
+ },
+ "WORLD_INFO_PLAY_HOURS": {
+  "en": "%d h %02d min",
+  "de": "%d h %02d min"
+ },
+ "LOAD_SURROUNDINGS": {
+  "en": "Setting plants, water and buildings…",
+  "de": "Pflanzen, Wasser und Bauten werden gesetzt …"
+ },
+ "LOAD_WARMUP": {
+  "en": "Preparing light and sound…",
+  "de": "Bereite Licht und Klang vor …"
+ },
+ "LOAD_PHASE_TERRAIN": {
+  "en": "Terrain",
+  "de": "Gelände"
+ },
+ "LOAD_PHASE_SPAWN": {
+  "en": "Start",
+  "de": "Startplatz"
+ },
+ "LOAD_PHASE_SURROUNDINGS": {
+  "en": "Surroundings",
+  "de": "Umgebung"
+ },
+ "LOAD_PHASE_WARMUP": {
+  "en": "Warm-up",
+  "de": "Vorwärmen"
+ },
+ "HINT_WORD_CHOOSE": {
+  "en": "choose",
+  "de": "wählen"
+ },
+ "HINT_WORD_BACK": {
+  "en": "back",
+  "de": "zurück"
+ },
+ "HINT_WORD_CONTINUE": {
+  "en": "continue",
+  "de": "weiterspielen"
+ },
+ "HINT_WORD_PLAY": {
+  "en": "play",
+  "de": "spielen"
+ },
+ "HINT_WORD_DELETE": {
+  "en": "delete",
+  "de": "löschen"
+ },
+ "HINT_WORD_CANCEL": {
+  "en": "cancel",
+  "de": "abbrechen"
+ },
+ "HINT_WORD_CHANGE": {
+  "en": "change",
+  "de": "ändern"
+ },
+ "CODEX_CHRONICLE": {
+  "en": "Chronicle",
+  "de": "Chronik"
+ },
+ "WORLD_DETAILS": {
+  "en": "Details",
+  "de": "Details"
+ },
+ "DETAILS_ENTRY": {
+  "en": "Entry",
+  "de": "Eintrag"
+ },
+ "DETAILS_CREATED": {
+  "en": "Created",
+  "de": "Erstellt"
+ },
+ "DETAILS_LAST_PLAYED": {
+  "en": "Last played",
+  "de": "Zuletzt gespielt"
+ },
+ "DETAILS_PLAY_TIME": {
+  "en": "Play time",
+  "de": "Spielzeit"
+ },
+ "DETAILS_TRACES": {
+  "en": "Traces of this world",
+  "de": "Spuren dieser Welt"
+ },
+ "DETAILS_TRACES_NOTE": {
+  "en": "They fill as the codex grows.",
+  "de": "Sie füllen sich mit dem Kodex."
+ },
+ "NEW_WORLD_SEED_SHORT": {
+  "en": "Seed",
+  "de": "Seed"
+ },
+ "NEW_WORLD_CREATE": {
+  "en": "Create world",
+  "de": "Welt erschaffen"
+ },
+ "NEW_WORLD_ELEMENT": {
+  "en": "Your element",
+  "de": "Dein Element"
+ },
+ "SEED_HINT_ROLLED": {
+  "en": "Rolled: %s",
+  "de": "Gewürfelt: %s"
  }
 }

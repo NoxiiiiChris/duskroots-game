@@ -21,6 +21,8 @@ const TYPES := ["rivers","land_masses"]
 ## multiples of 100 for crisp pixels).
 const PIXELS := 100
 
+## Planet pixels of this preview (set_resolution; PIXELS by default).
+var pixels := PIXELS
 var viewport: SubViewport
 var planet: Control
 var planet_type := ""
@@ -37,6 +39,12 @@ func _init() -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(viewport)
 	texture = viewport.get_texture()
+
+## A smaller (or larger) planet rendered at its own resolution, e.g. on a
+## codex page; call before show_world.
+func set_resolution(count: int) -> void:
+	pixels = maxi(1,count)
+	viewport.size = Vector2i(pixels,pixels)
 
 ## Deterministic choice for a descriptor: {type, seed, light, rotation}.
 static func parameters_for(descriptor: WorldDescriptor) -> Dictionary:
@@ -81,7 +89,7 @@ func show_world(descriptor: WorldDescriptor) -> void:
 	planet.position = Vector2.ZERO
 	viewport.add_child(planet)
 	planet.rng.seed = int(parameters.colour_seed)
-	planet.set_pixels(PIXELS)
+	planet.set_pixels(pixels)
 	planet.set_seed(int(parameters.planet_seed))
 	planet.set_colors(earth_colours(planet_type,parameters))
 	for child: Node in planet.get_children():

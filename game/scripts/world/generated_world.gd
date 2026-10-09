@@ -22,6 +22,9 @@ const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
 ## Edit rebuilds running on workers at once.
 const MAX_REBUILDS := 4
+## True while the loading screen still covers the ready world (A4.95): its
+## main-thread jobs keep the loading budget until the reveal.
+var behind_loading_screen := false
 var runtime: ChunkRuntimeCoordinator
 ## Canonical decimal world seed (WorldDescriptor.seed); set before _ready.
 var seed_text := "1"
@@ -153,6 +156,12 @@ func load_progress() -> Dictionary:
 	var progress := runtime.settle_progress()
 	return {"done":progress.x,"total":progress.y,"status":status}
 
+## Work still open before the start area shows complete (LocalLoadJob,
+## A4.95): edit rebuilds and the cover builds within `metres` of the spawn.
+## Chunk admissions further out are streaming, not the start.
+func start_area_pending(metres: float) -> int:
+	return _dirty.size()+_rebuilds.size()+_swapping.size()+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
+
 func is_ready_for_play() -> bool:
 	return status in ["READY","FAILED_FALLBACK"]
 
@@ -199,7 +208,7 @@ func _process(_delta: float) -> void:
 ## Runs queued main-thread jobs until the frame budget is spent (at least
 ## one). Returns the slowest job as [name, ms] for diagnostics.
 func _run_jobs(since: int) -> Array:
-	var budget := FRAME_BUDGET_USEC if status=="READY" else LOADING_BUDGET_USEC
+	var budget := FRAME_BUDGET_USEC if status=="READY" and not behind_loading_screen else LOADING_BUDGET_USEC
 	var slowest := ["",0.0]
 	# Ground cover builds only run once the world is READY (measured
 	# 2026-09-29: ~0.4 s of a 3.4 s start, quadrants built twice while the
@@ -580,4 +589,5 @@ func _exit_tree() -> void:
 	for key: String in _rebuilds:
 		_wait(_rebuilds[key])
 	_rebuilds.clear()
+	if builds!=null: builds.release()
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")

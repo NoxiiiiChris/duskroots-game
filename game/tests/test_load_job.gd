@@ -1,0 +1,238 @@
+extends SceneTree
+## Loading (A4.95), headless.
+## Scripted job (LoadJob alone):
+##   * progress follows the phase weights and never moves backwards;
+##   * phases finish in order and only at their counters, a finished later
+##     phase never ends the load early;
+##   * failure and cancel end the job for good.
+## The app's own load of a catalogue world (LocalLoadJob on a real world):
+##   * progress rises monotonically and every phase ends at its counter:
+##     terrain with the world's verified collision, spawn with its verified
+##     ground, surroundings with nothing pending in the visible ring, warm-up
+##     after the finished world was drawn REVEAL_FRAMES times;
+##   * play never starts before all four phases are done, nor before the
+##     shader warm-up and the threaded preload have finished;
+##   * cancel frees the world and the job; readiness of an older request is
+##     ignored; the start deadline counts from the confirmation and fails a
+##     catalogue world visibly.
+## A machine loaded by other sessions misses the 10 s start deadline, so the
+## run holds it off while it waits (as tests/capture_start.gd does); the
+## deadline itself is checked on its own.
+
+const SEED := "4821937"
+const WAIT_FRAMES := 20000
+const WAIT_MSEC := 240000
+## Frames the audio server gets to release stopped streams before the exit.
+const QUIET_FRAMES := 30
+
+class ScriptedJob extends LoadJob:
+	var feed := {}
+	var problem := ""
+	func _read(id: String) -> Vector2i:
+		return feed.get(id,Vector2i(0,1))
+	func _failure() -> String:
+		return problem
+
+var checks := 0
+var failures := 0
+var app: Node
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func run() -> void:
+	scripted()
+	await real_load()
+	print("LOAD TESTS: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures>0 else 0)
+
+func scripted() -> void:
+	var weights := 0.0
+	for id: String in LoadJob.PHASES: weights += float(LoadJob.WEIGHTS[id])
+	check(is_equal_approx(weights,1.0) and LoadJob.WEIGHTS.size()==LoadJob.PHASES.size(),"the phase weights cover the bar")
+	var job := ScriptedJob.new(7,123)
+	var finished := [0]
+	var ended: Array[String] = []
+	job.finished.connect(func() -> void: finished[0] += 1)
+	job.phase_finished.connect(func(id: String) -> void: ended.append(id))
+	check(job.running() and job.progress()==0.0 and job.phase()==LoadJob.TERRAIN,"a fresh job runs at zero in the terrain phase")
+	check(job.belongs_to(7) and not job.belongs_to(8) and job.confirmed_usec==123,"a job knows its request and its confirmation")
+	job.feed[LoadJob.TERRAIN] = Vector2i(5,25)
+	job.poll()
+	check(is_equal_approx(job.progress(),0.55*5.0/25.0),"progress follows the terrain counter by its weight")
+	job.feed[LoadJob.TERRAIN] = Vector2i(3,25)
+	job.poll()
+	check(is_equal_approx(job.progress(),0.55*5.0/25.0) and job.counters(LoadJob.TERRAIN)==Vector2i(3,25),"a counter that falls never moves the progress back")
+	# Later phases already complete: the load still waits for the terrain.
+	for id: String in [LoadJob.SPAWN,LoadJob.SURROUNDINGS,LoadJob.WARMUP]: job.feed[id] = Vector2i(1,1)
+	job.feed[LoadJob.TERRAIN] = Vector2i(24,25)
+	job.poll()
+	check(job.running() and job.phase()==LoadJob.TERRAIN and job.progress()<0.55 and ended.is_empty(),"finished later phases never end the load early")
+	check(job.counters(LoadJob.WARMUP)==Vector2i(0,1),"a phase not reached yet shows no progress")
+	job.feed[LoadJob.TERRAIN] = Vector2i(25,25)
+	job.poll()
+	check(job.done() and job.progress()==1.0 and job.phase()=="" and finished[0]==1,"the job is done when every phase reached its counter")
+	check(ended==LoadJob.PHASES,"the phases finished in order")
+	job.poll()
+	check(finished[0]==1,"a finished job reports once")
+	# Phase by phase, with empty and overfull counters.
+	var steps := ScriptedJob.new()
+	steps.feed[LoadJob.TERRAIN] = Vector2i(0,0)
+	steps.poll()
+	check(steps.phase()==LoadJob.TERRAIN and steps.progress()==0.0,"an empty counter is not a finished phase")
+	steps.feed[LoadJob.TERRAIN] = Vector2i(40,25)
+	steps.poll()
+	check(steps.phase()==LoadJob.SPAWN and is_equal_approx(steps.progress(),0.55),"an overfull counter is clamped and ends the phase")
+	steps.feed[LoadJob.SPAWN] = Vector2i(1,1)
+	steps.feed[LoadJob.SURROUNDINGS] = Vector2i(16,64)
+	steps.poll()
+	check(steps.phase()==LoadJob.SURROUNDINGS and is_equal_approx(steps.progress(),0.65+0.2*0.25),"the surroundings phase shows its share")
+	steps.feed[LoadJob.SURROUNDINGS] = Vector2i(64,64)
+	steps.feed[LoadJob.WARMUP] = Vector2i(1,2)
+	steps.poll()
+	check(steps.phase()==LoadJob.WARMUP and steps.running() and is_equal_approx(steps.progress(),0.85+0.15*0.5),"the warm-up phase is the last one")
+	# Failure and cancel.
+	var broken := ScriptedJob.new()
+	var reasons: Array[String] = []
+	broken.failed.connect(func(message: String) -> void: reasons.append(message))
+	broken.feed[LoadJob.TERRAIN] = Vector2i(10,25)
+	broken.poll()
+	broken.problem = "no ground"
+	broken.poll()
+	check(broken.state==LoadJob.State.FAILED and broken.error=="no ground" and reasons==["no ground"],"a failure ends the job with its reason")
+	broken.problem = ""
+	for id: String in LoadJob.PHASES: broken.feed[id] = Vector2i(1,1)
+	broken.poll()
+	broken.cancel()
+	check(broken.state==LoadJob.State.FAILED and not broken.done(),"a failed job stays failed")
+	var cancelled := ScriptedJob.new()
+	cancelled.cancel()
+	for id: String in LoadJob.PHASES: cancelled.feed[id] = Vector2i(1,1)
+	cancelled.poll()
+	check(cancelled.state==LoadJob.State.CANCELLED and not cancelled.done() and cancelled.progress()==0.0,"a cancelled job never finishes")
+
+func real_load() -> void:
+	app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	check(str(app.catalogue_root).begins_with("user://duskroot_test_runs"),"a test run never uses the player's worlds")
+	var created: Dictionary = app.catalogue.create("Load Test %d" % Time.get_ticks_msec(),SEED)
+	check(created.ok,"the test world is created")
+	var descriptor: WorldDescriptor = created.descriptor
+	var before := Time.get_ticks_usec()
+	check(app.open_world(descriptor,"flame"),"the world opens")
+	var job: LoadJob = app.load_job
+	check(job!=null and job.running() and job.belongs_to(app.load_epoch) and job.confirmed_usec>=before,"a load request creates its job at the confirmation")
+	var world: GeneratedWorld = app.world_root
+	check(world.started_usec>=job.confirmed_usec,"the start deadline counts from the confirmation")
+	check(world.behind_loading_screen,"the world loads behind the loading screen")
+	# The loading screen reads the job alone.
+	var screen: LoadingScreen = app.world_menu.loading_screen
+	check(screen!=null and screen.job==job and app.world_menu.preview.get_parent()==screen.orbit,"the loading screen shows the world's planet in the orbit")
+	check(is_equal_approx(screen.orbit.speed,LoadingScreen.ORBIT_SPEED) and screen.bar.mark_columns().size()==LoadJob.PHASES.size()-1,"the crystal circles and the bar marks the phase borders")
+	var bar_follows := true
+	var last := 0.0
+	var monotonic := true
+	var early_play := false
+	var phase_rules := true
+	# Read inside the job's own signals, so at the very poll that decided.
+	var seen := {"pending":-1,"ring_frame":-1,"done_frame":-1}
+	job.phase_finished.connect(func(id: String) -> void:
+		if id!=LoadJob.SURROUNDINGS: return
+		seen.pending = world.start_area_pending(LocalLoadJob.VISIBLE_RING_METRES)
+		seen.ring_frame = Engine.get_process_frames())
+	job.finished.connect(func() -> void: seen.done_frame = Engine.get_process_frames())
+	var waited := Time.get_ticks_msec()
+	for frame in range(WAIT_FRAMES):
+		world.started_usec = Time.get_ticks_usec()
+		await process_frame
+		if app.load_job!=job or Time.get_ticks_msec()-waited>WAIT_MSEC: break
+		if job.progress()<last: monotonic = false
+		last = job.progress()
+		if app.started and not job.done(): early_play = true
+		if is_instance_valid(screen) and not is_equal_approx(screen.bar.value,job.progress()): bar_follows = false
+		if job.done() and not (app.warmup.finished() and app.shared_preload.finished()): early_play = true
+		# A phase is finished only when the world's own state says so.
+		if job.phase_done(LoadJob.TERRAIN) and world.status=="LOADING": phase_rules = false
+		if job.phase_done(LoadJob.SPAWN) and world.status!="READY": phase_rules = false
+		if app.world_ready: break
+	check(job.done() and app.world_ready,"the load finishes (state %d, phase '%s', world %s)" % [job.state,job.phase(),world.status])
+	check(monotonic and is_equal_approx(job.progress(),1.0),"the progress rises monotonically to one")
+	check(bar_follows,"the load bar shows the job's progress")
+	check(app.world_menu.loading_screen==null and app.menu_items.find_child("LoadingScreen",true,false)==null,"the loading screen is gone after the reveal")
+	check(phase_rules,"terrain and spawn end at the world's real state")
+	check(seen.pending==0,"the surroundings end with nothing pending in the visible ring (%d)" % seen.pending)
+	check(not early_play and app.started and app.app_state=="playing","play starts only after all four phases")
+	check(seen.ring_frame>=0 and seen.done_frame-seen.ring_frame>=LocalLoadJob.REVEAL_FRAMES,"the finished world is drawn before the reveal (%d frames)" % (seen.done_frame-seen.ring_frame))
+	check(not world.behind_loading_screen and world.status=="READY","the revealed world runs on its play budget")
+	check(job.counters(LoadJob.TERRAIN).y==25,"the terrain phase counts the 25 chunks of the start area")
+	# The warm sources ran from the title and are part of the last phase.
+	var shaders: Array = app.warmup.entries.map(func(entry: Dictionary) -> String: return entry.name)
+	check(app.warmup.finished() and app.warmup.counters().y>=20,"the render warm-up drew every world material (%d)" % app.warmup.counters().y)
+	check("res://scripts/world/terrain_top.gdshader" in shaders and "res://art/shaders/character/dr_character_sprite.gdshader" in shaders,"terrain and character shaders are warmed")
+	check(shaders.all(func(name: String) -> bool: return not name.contains("/ui/")),"menu shaders are not part of the world warm-up")
+	var instanced: Array = app.warmup.entries.filter(func(entry: Dictionary) -> bool: return entry.instanced)
+	check(instanced.size()==RenderWarmup.INSTANCED.size(),"the instanced cover shader is drawn through a MultiMesh")
+	check(app.shared_preload.finished() and app.shared_preload.counters().y>2000 and app.shared_preload.failed.is_empty(),"the prop textures were preloaded (%d, %d failed)" % [app.shared_preload.counters().y,app.shared_preload.failed.size()])
+	check(job.counters(LoadJob.WARMUP).y==app.warmup.counters().y+app.shared_preload.counters().y+LocalLoadJob.REVEAL_FRAMES,"the warm-up phase counts both sources and the reveal frames")
+	# Pause: the mockup's order, the ornament, no book.
+	app.show_menu()
+	var entries := app.menu_items.find_child("Entries",true,false) as VBoxContainer
+	var order: Array = []
+	if entries!=null: order = entries.get_children().map(func(node: Node) -> String: return str(node.name))
+	check(order==["ContinueButton","SaveButton","ReloadButton","RespawnButton","SettingsButton","ExitToTitle","QuitButton"],"the pause menu lists its entries in order (%s)" % str(order))
+	check(app.menu_items.find_children("*","MenuOrnament",true,false).size()==1 and app.menu_items.find_child("PauseTitle",true,false)!=null,"the pause menu carries title and ornament")
+	app.resume()
+	# Readiness of an older request is ignored.
+	app.app_state = "loading"
+	app.started = false
+	app._world_ready_reached(app.load_epoch-1)
+	check(not app.started and app.app_state=="loading","a stale load epoch never starts play")
+	app.app_state = "playing"
+	app.started = true
+	# Saving writes the stats beside an untouched descriptor.
+	var descriptor_path: String = app.catalogue.folder_for(descriptor.world_id)+"/"+WorldCatalogue.DESCRIPTOR_FILE
+	var descriptor_bytes := FileAccess.get_file_as_bytes(descriptor_path)
+	for frame in range(30): await process_frame
+	check(app.session.save_session(),"the open world saves")
+	var stats: WorldStats = app.catalogue.stats(descriptor)
+	check(stats.known() and stats.play_seconds>0.0 and stats.last_played_unix>0,"a save writes the play statistics")
+	check(FileAccess.get_file_as_bytes(descriptor_path)==descriptor_bytes,"the descriptor is byte-identical after playing and saving")
+	check(app.close_world(true) and app.load_job==null and app.world_root==null and app.app_state=="title","leaving the world ends its request")
+	# Cancel in the middle of a load.
+	check(app.open_world(descriptor,""),"the saved world opens again")
+	var second: LoadJob = app.load_job
+	var epoch: int = app.load_epoch
+	for frame in range(4):
+		app.world_root.started_usec = Time.get_ticks_usec()
+		await process_frame
+	check(second.running() and not app.started,"the second load is under way")
+	app.cancel_load()
+	check(second.state==LoadJob.State.CANCELLED and app.load_job==null and app.world_root==null,"cancel ends the job and frees the world")
+	check(app.load_epoch>epoch and not app.world_ready and not app.started and app.app_state=="title","cancel returns to the menus")
+	for frame in range(4): await process_frame
+	second.poll()
+	check(not second.done() and not app.started,"a cancelled request never starts play later")
+	# The start deadline fails a catalogue world visibly, counted from the confirmation.
+	check(app.open_world(descriptor,""),"the world opens a third time")
+	var third: LoadJob = app.load_job
+	app.world_root.started_usec = third.confirmed_usec-GeneratedWorld.START_DEADLINE_USEC-1
+	for frame in range(6):
+		await process_frame
+		if app.load_job==null: break
+	check(third.state==LoadJob.State.FAILED and third.error!="" and app.world_root==null,"a missed start deadline fails the request")
+	check(app.load_error!="" and app.world_menu.view=="failed" and not app.started,"the failure is shown with retry and back")
+	check(app.catalogue.delete(descriptor.world_id).ok,"the test world is removed")
+	# A stream still playing when the process ends is held by the audio
+	# server, which the engine reports as an error: stop them and let the
+	# server release them before leaving.
+	for player: Node in app.find_children("*","AudioStreamPlayer",true,false)+app.find_children("*","AudioStreamPlayer3D",true,false):
+		player.call("stop")
+	app.queue_free()
+	for frame in range(QUIET_FRAMES): await process_frame

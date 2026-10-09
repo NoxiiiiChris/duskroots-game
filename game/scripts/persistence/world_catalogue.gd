@@ -30,6 +30,13 @@ func folder_for(world_id: String) -> String:
 func save_path(descriptor: WorldDescriptor) -> String:
 	return folder_for(descriptor.world_id)+"/"+SAVE_FILE
 
+func stats_path(descriptor: WorldDescriptor) -> String:
+	return WorldStats.path_in(folder_for(descriptor.world_id))
+
+## The world's local play statistics (never null; read only).
+func stats(descriptor: WorldDescriptor) -> WorldStats:
+	return WorldStats.read(stats_path(descriptor))
+
 ## Valid worlds, most recently created first. Unreadable folders are listed
 ## in `broken` and never touched.
 func list() -> Array[WorldDescriptor]:

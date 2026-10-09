@@ -1,0 +1,167 @@
+{
+ "asset": "D\u00e4mmerkodex, menu variant (no chapter tabs, no ribbon; user 2026-10-07)",
+ "inputs": {
+  "build_master.py": "ce432ec41a3c4750b61560f6b4c6e1b2b43da9fccf974a06a9e289aaaef34ebd",
+  "codex.json": "1f7189ed0a19d9e3bfac189b10978446c8c420746e9ecf12ea8409a705757a25",
+  "export_menu.py": "9cc1defda4a63704179534035a50927528a85aef46cb9603ea008c8f8769ff1f",
+  "geometry.py": "60c727cddcc29e5869a256faea6d1741e3920b06b9e8f3ca1e6eb08a3715b466",
+  "post.py": "b5ff26fab4ab8b717677fa0f5aa1c9f30dd1682876340244664090471e585a31",
+  "render.py": "e74eae0c4310bdd18ca7f2beb63dfdf5b56b4eb7375f1fe705c150ba03991c22",
+  "variant.py": "807ef789a1a22eb235447eaa90c51f608a563f10fc81d0a802bf3f16f77bcee6"
+ },
+ "outputs": {
+  "close_frame.png": {
+   "pixels_sha256": "16bb8054622fc7025c1654e042ea6955ae59f941bb9daa2cf79e154aa28c4fc2",
+   "sha256": "fcea150fb8cf9a8d75e62b64f2ccb111482ebde465effc166e8680c4d15690f5",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "close_glow.png": {
+   "pixels_sha256": "c90026b3b4e10be0af77a734e6ea0fbf893143ada84b98fd1c1f6b38ebaa1b22",
+   "sha256": "bc7ce94293c262909a6a5ed5c6626d624be1d7d31d490fd521e19742b28d41d7",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "close_uv.png": {
+   "pixels_sha256": "337b3bed183f4a68be83a90d4d4d696ebebbc1556af4b4cbb302251cbff5fe27",
+   "sha256": "793b8bbd471ed18ebe3a31546642ef8b991efc860346393b2fea3c870678757c",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "idle_frame.png": {
+   "pixels_sha256": "2d1bf621e114a7bedbe17a9505fb1feae50ca3966c316914ddde596694e6836b",
+   "sha256": "1f2e7d3f68a2da5e4049ab8f54245b4bbf9c48882c7c780b04fe8bb39a6dd52f",
+   "size": [
+    2592,
+    360
+   ]
+  },
+  "idle_glow.png": {
+   "pixels_sha256": "808b0282b4c28a8b55d85049f263c9cabb536e2b82713ab4ba3ed25a3094674b",
+   "sha256": "e6681425c628e125cfc04535a404cce5796acaa038a7f19d6be3e4a5a03edb80",
+   "size": [
+    2592,
+    360
+   ]
+  },
+  "idle_uv.png": {
+   "pixels_sha256": "4ca3855b0c3aaa5760e86b6326d87c9852b476ae4a26488a8f06bd7f64dc4311",
+   "sha256": "f7e7a0012c94c1dd836a94595db29b753d641b4bf1383d7033da53bc849cca40",
+   "size": [
+    2592,
+    360
+   ]
+  },
+  "manifest.json": {
+   "sha256": "a4c7a92b829c67622759263375eba6f7caa4c7f7611e8696fdfb5abd4e052c9f"
+  },
+  "open_frame.png": {
+   "pixels_sha256": "32d575fa8a395f74fc27d185ce3af6a2d751d3696db16c2a8f53a63ac754017c",
+   "sha256": "bf0d6253315a8c5d6fd3877d95aaa1096ee13e63e85d0fa58228da229b509c8d",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "open_glow.png": {
+   "pixels_sha256": "b42bf8740ec25067c344012d3db1f516468c692bdc25bf123acbad3724e0ed45",
+   "sha256": "1d38079c1d59e0377533d55e498c4f55a354d9c4976112fe7e5c38c152f4c27d",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "open_uv.png": {
+   "pixels_sha256": "a9cf0d06ab6820f5f8093e5e1cd80c77eac2ea244044e6a10a7145d08964f241",
+   "sha256": "0e815c9425d8e4aed86b1bb7bc9754f906e13eccc4553baf4f70723e35c1cf7d",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "static_closed_frame.png": {
+   "pixels_sha256": "f18d07f22a8b070a154ee19a55048d6d57eabe05903049ae2c448102d905f070",
+   "sha256": "a0cb04de1e90b83711ef6ef1a1c0764831fc531c714afdb646f2d26afdfc23de",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "static_closed_glow.png": {
+   "pixels_sha256": "c71bc281b7bf91add827fe5ff8173cde7261f84a85872ff7d10fa05561e9516e",
+   "sha256": "8f8b9016ec4224dc5d610d3f39e162f6545be30dacaba1e1d79a691ca1c965dc",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "static_closed_uv.png": {
+   "pixels_sha256": "011cca66bbce7a480da428d191be60f36a46d69fc7d5732aa2445d8411eb1eed",
+   "sha256": "84aa66e301861ad1cc15a5d1e8ba83cabb84d11cf5e59d8c79842fb3ea28196a",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "turn_back_frame.png": {
+   "pixels_sha256": "f9abad4a224cb7090728a62f2745b817de1137b50ff1eec7d952336bc069a4f9",
+   "sha256": "8511502f91e50ea4602a2a751bc064afa73b279b0f6a521096ef94a0d262d915",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_back_glow.png": {
+   "pixels_sha256": "51c9c7ac0b86608f96d13f6c0e2b03a8b527d811c1b3494d50cac41211424227",
+   "sha256": "0ad7ddcdf0924b819a0f3c174ec7989432bc203a66764438efb6a5338ab1ca3e",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_back_uv.png": {
+   "pixels_sha256": "30d287d350a3ab1c78c8dcd393213236e6ff0dd115f48415dc51275b1078717d",
+   "sha256": "53ce2d9f160e5a0886ebae821989e4f301ec506931b79e184f042b9d7bb5f20f",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_fwd_frame.png": {
+   "pixels_sha256": "51a9a83ce4990c678a3b4cc5bf7c3d9d1047d9dc09a0f89f4815cbbd9bdd96b9",
+   "sha256": "17acffcc78e17d60b4f21ff760946b19d32ade8de83b1d1f6cbcc7b63b07bceb",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_fwd_glow.png": {
+   "pixels_sha256": "d04443681258d469b7bd8e9135fade1603793b2af6f2dc014d44d773d739b197",
+   "sha256": "8c0841bb08c908cbf7e80cd4114e52f22e070fe577a930b94f4b71358837f646",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_fwd_uv.png": {
+   "pixels_sha256": "4f10d3c8761c18584ce2ed7cb2f255336e87da0f19f73281b78297622f5ece6d",
+   "sha256": "c9a40ce6337502af0eec62c49fd64db17b1725be69895ba59227cca674aa4842",
+   "size": [
+    3024,
+    360
+   ]
+  }
+ },
+ "source": {
+  "build": "tools/blender_pixel/ui/dusk_codex/build.py --variant menu",
+  "tool": "tools/blender_pixel/ui/dusk_codex/export_menu.py",
+  "variant": "menu"
+ },
+ "version": 1
+}

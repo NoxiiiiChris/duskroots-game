@@ -1,0 +1,10 @@
+{
+ "made_by": "tools/element_symbols/build_element_symbols.py",
+ "source": "tools/element_symbols/symbols.json",
+ "source_sha256": "61c30f06e382dd3129535d0056310801f0c0ca3ad8946b552af61dc11b83c673",
+ "files": {
+  "element.png": "71cd3a56811236d469097f3cf97edc541bd1ce3fe6b663a8103fd0af4b70203b",
+  "ink.png": "29832f5c443071d022aa459a1d43ef7f1f0c43b8bb4c1f7268e1c2756fa45f6f",
+  "index.json": "bc521c39fb09c0e518fce262788522e4cc74d9bead00493659ff4f3b88a90f20"
+ }
+}

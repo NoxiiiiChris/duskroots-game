@@ -310,6 +310,13 @@ func queue_neighbours(coord: ChunkCoord) -> void:
 func has_queued() -> bool:
 	return not _queued.is_empty()
 
+## Queued builds whose quadrant centre lies within `metres` of `centre`.
+func queued_within(centre: Vector2, metres: float) -> int:
+	var count := 0
+	for id: String in _centres:
+		if (_centres[id] as Vector2).distance_squared_to(centre)<=metres*metres: count += 1
+	return count
+
 ## The queued build nearest to the world focus as a job (removed from the queue).
 func next_build() -> Callable:
 	var focus := Vector2(world.focus.x,world.focus.z)

@@ -12,12 +12,18 @@ import re
 def check_typography() -> None:
     font_dir = root / 'game/art/fonts'
     provenance = json.loads((font_dir / 'provenance.json').read_text())
-    expected_roles = {'Pixelify Sans': 'lore, dialogue, Label3D world text', 'Rubik': 'all screen UI'}
+    open_font = 'SIL Open Font License 1.1'
+    # The codex pixel font (A4.95, user 2026-10-08) is the project's own: the
+    # glyphs of the codex cards, exported as a bitmap font.
+    own_font = "Project-owned (generated from the project's own glyphs)"
+    expected_roles = {'Pixelify Sans': ('lore, dialogue, Label3D world text', open_font),
+                      'Rubik': ('all screen UI', open_font),
+                      'Duskroot Codex': ('codex pages', own_font)}
     if set(provenance.get('families', {})) != set(expected_roles):
-        raise SystemExit('Typography provenance must declare Pixelify Sans and Rubik')
-    for family, role in expected_roles.items():
+        raise SystemExit('Typography provenance must declare Pixelify Sans, Rubik and Duskroot Codex')
+    for family, (role, license_name) in expected_roles.items():
         record = provenance['families'][family]
-        if record.get('role') != role or record.get('license') != 'SIL Open Font License 1.1':
+        if record.get('role') != role or record.get('license') != license_name:
             raise SystemExit(f'Font provenance role/license mismatch: {family}')
         for name, expected in record.get('files', {}).items():
             if hashlib.sha256((font_dir / name).read_bytes()).hexdigest() != expected:
@@ -36,6 +42,11 @@ def check_typography() -> None:
                      'oversampling=1.0'):
         if required not in rubik_settings:
             raise SystemExit(f'Rubik import policy missing: {required}')
+    # The codex font's files are the glyphs of pixelfont.py, nothing else.
+    result = subprocess.run([sys.executable, str(root / 'tools/blender_pixel/ui/dusk_codex/export_font.py'), '--check'],
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit(result.stderr.strip() or 'Codex font check failed')
     if 'theme/custom="res://art/fonts/theme.tres"' not in (root / 'game/project.godot').read_text():
         raise SystemExit('Global typography theme missing')
     for path in (root / 'game/scripts').rglob('*.gd'):
@@ -61,7 +72,7 @@ def check_typography() -> None:
         content = path.read_text()
         if 'Rubik' not in content or 'Pixelify Sans' not in content or 'typography.md' not in content:
             raise SystemExit(f'Binding typography contract missing: {path}')
-    print('TYPOGRAPHY: verified Rubik/Pixelify provenance, license, renderer policy and instruction contract')
+    print('TYPOGRAPHY: verified Rubik/Pixelify/codex font provenance, license, renderer policy and instruction contract')
 
 
 def check_hud_assets() -> None:
@@ -178,6 +189,18 @@ def check_roadmap() -> None:
         raise SystemExit(result.stderr.strip() or 'Roadmap check failed')
 
 
+def check_menu_assets() -> None:
+    """A4.95: the input icons and the menu codex frames match their provenance
+    (hashes, nothing unlisted); the icons are also rebuilt from the archived
+    pack and compared pixel for pixel where the archive is on this machine."""
+    for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py',
+                   'tools/element_symbols/build_element_symbols.py'):
+        result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
+        print(result.stdout.strip())
+        if result.returncode:
+            raise SystemExit(result.stderr.strip() or f'Menu asset check failed: {script}')
+
+
 root = Path(__file__).resolve().parent.parent
 # Ceiling per Godot run, wall time: it only catches a run that hangs. The
 # water fit suite meshes 243 chunks and the edit scenes (about four minutes
@@ -211,12 +234,37 @@ commands = [
     # Props answer passing bodies (2026-10-08): who is touched and how, soft
     # bushes, the touched props round a body, the shader's shake slots.
     ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),
+    # A4.95: world statistics (stats.json beside an untouched descriptor, a
+    # missing file shows a dash, an unreadable one is never overwritten).
+    ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),
+    # A4.95: loading (LoadJob phases and progress; the app's load of a real
+    # world: every phase at its counter, no play before all are done, cancel,
+    # a stale request, the start deadline; warm-up and threaded preload).
+    ('load-tests', ['--headless', '--script', 'res://tests/test_load_job.gd']),
+    # A4.95: the code-drawn menu parts (medallion orbit, load bar).
+    ('menu-parts-tests', ['--headless', '--script', 'res://tests/test_menu_parts.gd']),
+    # A4.95: the floating screens on the app (title, world list with orbit
+    # and statistics, delete confirmation).
+    ('menu-screen-tests', ['--headless', '--script', 'res://tests/test_menu_screens.gd']),
+    # A4.95: input icons (every default binding has an icon in both styles
+    # and all variants, pad families, the text cap, hint lines per device).
+    ('input-icon-tests', ['--headless', '--script', 'res://tests/test_input_icons.gd']),
+    # A4.95: the codex book (clips on their frame times, pages handed over by
+    # a turn, rest rectangles from the uv map, input only on the still book).
+    ('codex-book-tests', ['--headless', '--script', 'res://tests/test_codex_book.gd']),
+    # A4.95: the settings in the open codex (pages fit in both languages,
+    # draft and Apply, paged bindings, modal capture, display confirmation).
+    ('settings-menu-tests', ['--headless', '--script', 'res://tests/test_settings_menu.gd']),
+    # Element symbols (user review 2026-10-09): all eight elements in both
+    # styles and sizes, inside their atlases; the index validation.
+    ('element-symbol-tests', ['--headless', '--script', 'res://tests/test_element_symbols.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
 check_typography()
 check_hud_assets()
 check_surface_textures()
+check_menu_assets()
 (root / 'artifacts').mkdir(exist_ok=True)
 godot_counts = {}
 for name, args in commands:

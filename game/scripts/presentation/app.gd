@@ -92,6 +92,15 @@ var app_state := "startup"
 ## never activate gameplay.
 var load_epoch := 0
 var load_error := ""
+## The open load request (A4.95): four phases with real counters. Play starts
+## only when it has finished; the loading screen reads nothing else.
+var load_job: LoadJob
+## The player stands on verified spawn ground while the job still runs.
+var _spawn_placed := false
+## Running from the title on: the world's shaders drawn once, and the prop
+## textures loaded on threads (LocalLoadJob waits for both before a reveal).
+var warmup: RenderWarmup
+var shared_preload: SharedPreload
 
 func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
@@ -182,6 +191,10 @@ func _ready() -> void:
 	add_child(ambience)
 	ambience.configure(audio)
 	app_state = "title"
+	shared_preload = SharedPreload.new()
+	add_child(shared_preload)
+	warmup = RenderWarmup.new()
+	add_child(warmup)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
@@ -210,6 +223,9 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	descriptor = target
 	app_state = "loading"
 	world_root = create_world()
+	# The request counts from here: this is the player's confirmation.
+	load_job = LocalLoadJob.create(world_root,load_epoch,target!=null,warm_sources())
+	if world_root is GeneratedWorld: world_root.behind_loading_screen = true
 	if world_root is GeneratedWorld and target!=null:
 		world_root.seed_text = target.seed
 		world_root.edits_folder = catalogue.folder_for(target.world_id)+"/"+WorldCatalogue.EDITS_FOLDER
@@ -280,6 +296,9 @@ func close_world(save: bool) -> bool:
 	if save and started and session.save_enabled and not session.save_session():
 		return false
 	load_epoch += 1
+	if load_job!=null: load_job.cancel()
+	load_job = null
+	_spawn_placed = false
 	set_world_paused(false)
 	started = false
 	world_ready = false
@@ -399,19 +418,7 @@ func _physics_process(_delta: float) -> void:
 	if world_root==null or player==null:
 		return
 	if not world_ready:
-		# A catalogue world never falls back to the bootstrap floor: the
-		# request fails visibly with retry/back instead.
-		if descriptor!=null and world_root is GeneratedWorld and world_root.status=="FAILED_FALLBACK":
-			_fail_load(DuskrootLocale.t("MSG_WORLD_PREPARE")+str(world_root.failure))
-			return
-		world_root.prepare_spawn_for(player)
-		if world_root.is_ready_for_play():
-			world_ready = true
-			reset_position()
-			focus = player.position+Vector3(0,0,-1)
-			place_camera()
-			player.set_physics_process(true)
-			_world_ready_reached(load_epoch)
+		_advance_load()
 		return
 	world_root.set_focus(player.position)
 	player.read_ground(world_root)
@@ -423,11 +430,38 @@ func _physics_process(_delta: float) -> void:
 		player.fall_watch.forget()
 		player.velocity = Vector3.ZERO
 
+## One step of the open load request: the player is placed as soon as the
+## spawn ground is verified; play starts when the job has finished every
+## phase, so nothing loads in after the reveal.
+func _advance_load() -> void:
+	# A catalogue world never falls back to the bootstrap floor: the request
+	# fails visibly with retry/back instead (LocalLoadJob.fail_on_fallback).
+	if load_job!=null and load_job.state==LoadJob.State.FAILED:
+		_fail_load(DuskrootLocale.t("MSG_WORLD_PREPARE")+load_job.error)
+		return
+	if not _spawn_placed:
+		world_root.prepare_spawn_for(player)
+		if not world_root.is_ready_for_play(): return
+		_spawn_placed = true
+		reset_position()
+		focus = player.position+Vector3(0,0,-1)
+		place_camera()
+		player.set_physics_process(true)
+	if load_job!=null and not load_job.done(): return
+	world_ready = true
+	if world_root is GeneratedWorld: world_root.behind_loading_screen = false
+	_world_ready_reached(load_epoch)
+
+## What must be loaded and drawn before a world is revealed (LocalLoadJob).
+func warm_sources() -> Array:
+	return [shared_preload,warmup]
+
 func place_camera() -> void:
 	camera.position = focus + CAMERA_OFFSET
 	camera.look_at(focus,Vector3.UP)
 
 func _process(delta: float) -> void:
+	if load_job!=null: load_job.poll()
 	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
@@ -699,13 +733,6 @@ func menu_button(text: String, callback: Callable) -> MenuEntry:
 	entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return entry
 
-func _centered_note(parent: Control, text: String, size: int = MenuStyle.SMALL_SIZE, colour: Color = MenuStyle.IDLE) -> Label:
-	var line := MenuStyle.note(text,size,colour)
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	parent.add_child(line)
-	return line
-
 func show_menu() -> void:
 	if settings_menu!=null and settings_menu.is_open():
 		settings.revert_pending()
@@ -720,52 +747,9 @@ func show_menu() -> void:
 	# Title and world screens float in space; in-game menus darken the world.
 	menu_scrim.visible = started
 	menu.show()
-	if not started:
-		var column := menu_screen(MenuLayout.COLUMN_WIDTH)
-		var logo := TextureRect.new()
-		logo.name = "TitleLogo"
-		logo.texture = DUSKROOT_LOGO
-		logo.custom_minimum_size = Vector2(380,190)
-		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		column.add_child(logo)
-		var gap := Control.new()
-		gap.custom_minimum_size.y = 18
-		column.add_child(gap)
-		var play := menu_button(tr("MENU_PLAY"),show_worlds)
-		play.name = "PlayButton"
-		menu_button(tr("MENU_SETTINGS"),show_settings).name = "SettingsButton"
-		menu_button(tr("MENU_CREDITS"),show_credits).name = "CreditsButton"
-		menu_button(tr("MENU_QUIT"),quit_game).name = "QuitButton"
-		MenuLayout.hints(menu_items,tr("HINT_MENU"))
-		play.grab_focus()
-	else:
-		var column := menu_screen()
-		column.add_child(_heading_centered(tr("PAUSE_HEADING")))
-		if descriptor!=null: _centered_note(column,descriptor.display_name,MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
-		var first := menu_button(tr("PAUSE_CONTINUE"),resume)
-		first.name = "ContinueButton"
-		menu_button(tr("PAUSE_RESPAWN"),restart).name = "RespawnButton"
-		if session.save_enabled:
-			menu_button(tr("PAUSE_SAVE"),_save_from_menu).name = "SaveButton"
-			if session.saver!=null and session.saver.has_save():
-				menu_button(tr("PAUSE_RELOAD"),confirm_load).name = "ReloadButton"
-		menu_button(tr("MENU_SETTINGS"),show_settings).name = "SettingsButton"
-		if session.save_failed:
-			menu_button(tr("PAUSE_QUIT_UNSAVED"),confirm_unsaved_quit).name = "QuitUnsaved"
-		menu_button(tr("PAUSE_EXIT_SAVE") if session.save_enabled else tr("PAUSE_EXIT"),exit_to_title).name = "ExitToTitle"
-		menu_button(tr("PAUSE_QUIT_SAVE") if session.save_enabled else tr("MENU_QUIT"),quit_game).name = "QuitButton"
-		if session.save_status!="": _centered_note(column,session.save_status,MenuStyle.NOTE_SIZE,MenuStyle.DIM).name = "SaveStatus"
-		MenuLayout.hints(menu_items,tr("HINT_PAUSE"))
-		first.grab_focus()
+	if not started: TitleScreen.show(self)
+	else: PauseScreen.show(self)
 	request_pixel_ui_layout()
-
-func _heading_centered(text: String) -> Label:
-	var heading := MenuStyle.heading(text)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return heading
 
 func _save_from_menu() -> void:
 	audio.play(&"sfx_ui_save" if session.save_session() else &"sfx_ui_error")
@@ -778,16 +762,7 @@ func show_settings() -> void:
 	settings_menu.show_settings()
 
 func show_credits() -> void:
-	var column := menu_screen()
-	column.add_child(_heading_centered(tr("MENU_CREDITS")))
-	_centered_note(column,"DUSKROOT",MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
-	_centered_note(column,tr("CREDITS_BODY"),MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 12
-	column.add_child(gap)
-	menu_button(tr("COMMON_BACK"),show_menu).grab_focus()
-	MenuLayout.hints(menu_items,tr("HINT_BACK"))
-	request_pixel_ui_layout()
+	TitleScreen.show_credits(self)
 
 ## Starts play in the open world. Without one (developer --play, tests) it
 ## opens an unsaved test world first; play starts when it is ready.
@@ -812,13 +787,7 @@ func resume() -> void:
 	hud.show()
 
 func confirm_load() -> void:
-	var column := menu_screen()
-	column.add_child(_heading_centered(tr("RELOAD_HEADING")))
-	_centered_note(column,tr("RELOAD_BODY"))
-	menu_button(tr("RELOAD_CONFIRM"),session.load_session).name = "ConfirmReload"
-	menu_button(tr("COMMON_CANCEL"),show_menu).grab_focus()
-	MenuLayout.hints(menu_items,tr("HINT_MENU"))
-	request_pixel_ui_layout()
+	PauseScreen.confirm_reload(self)
 
 func quit_game() -> void:
 	if started and session.save_enabled and not session.save_session():
@@ -827,13 +796,7 @@ func quit_game() -> void:
 	get_tree().quit()
 
 func confirm_unsaved_quit() -> void:
-	var column := menu_screen()
-	column.add_child(_heading_centered(tr("QUIT_UNSAVED_HEADING")))
-	_centered_note(column,tr("QUIT_UNSAVED_BODY"))
-	menu_button(tr("QUIT_UNSAVED_CONFIRM"),func(): get_tree().quit()).name = "ConfirmQuitUnsaved"
-	menu_button(tr("QUIT_UNSAVED_KEEP"),show_menu).grab_focus()
-	MenuLayout.hints(menu_items,tr("HINT_MENU"))
-	request_pixel_ui_layout()
+	PauseScreen.confirm_unsaved_quit(self)
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and session!=null:

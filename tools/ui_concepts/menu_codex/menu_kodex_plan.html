@@ -1,0 +1,212 @@
+<title>Menü-Kodex Integrationsplan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Layout: one reading column with a sticky contents list on wide screens; tables scroll inside their own box. Single dark look, matching the game's menus. */
+:root {
+  color-scheme: dark;
+  --night: #0b0d1c; --panel: #13162b; --line: #262b4a;
+  --text: #d9d3bd; --dim: #9a998f; --accent: #e1c682; --bronze: #b87a40; --rift: #6ff2e0; --warn: #ffb49a;
+  --f-body: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mark: "Pixelify Sans", "Courier New", monospace;
+}
+* { box-sizing: border-box }
+html, body { background: var(--night); color: var(--text) }
+body { margin: 0; font: 400 15px/1.6 var(--f-body); padding: 28px 16px 60px }
+.layout { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px }
+@media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr) } aside { display: none } }
+aside nav { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); display: grid; gap: 4px; font-size: 13px }
+aside a { color: var(--dim); text-decoration: none; padding: 2px 0 }
+aside a:hover, aside a:focus-visible { color: var(--accent) }
+main { min-width: 0; max-width: 78ch }
+.eyebrow { font: 500 12px var(--f-mark); letter-spacing: .16em; text-transform: uppercase; color: var(--bronze) }
+h1 { font-size: 1.9rem; line-height: 1.2; color: var(--accent); margin: 6px 0 10px; text-wrap: balance }
+h2 { font-size: 1.15rem; color: var(--accent); margin: 44px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); text-wrap: balance }
+h3 { font-size: 1rem; color: var(--text); margin: 22px 0 6px }
+p, li { color: var(--text) }
+.lead { color: var(--dim); font-size: 1.02rem }
+code { font: 500 .86em ui-monospace, "SF Mono", Menlo, monospace; color: var(--rift); background: #0f1226; padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere }
+ul, ol { padding-left: 1.25em; display: grid; gap: 6px }
+li::marker { color: var(--bronze) }
+strong { color: var(--accent); font-weight: 500 }
+.box { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; margin: 12px 0 }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line) }
+th { font: 500 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); background: var(--panel) }
+tr:last-child td { border-bottom: 0 }
+td:first-child { white-space: nowrap; color: var(--accent) }
+.pk { display: grid; gap: 10px; margin: 12px 0; counter-reset: pk }
+.pk > div { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 12px 16px }
+.pk b { display: block; color: var(--accent); font-weight: 500; margin-bottom: 2px }
+.pk span { color: var(--dim); font-size: 14px }
+.risk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 4px; margin: 12px 0 }
+.risk > div { padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 14px; min-width: 0 }
+.risk > div:nth-child(odd) { color: var(--warn); border-right: 1px solid var(--line) }
+.risk > div:nth-last-child(-n+2) { border-bottom: 0 }
+@media (max-width: 560px) { .risk { grid-template-columns: minmax(0, 1fr) } .risk > div:nth-child(odd) { border-right: 0; border-bottom: 0; padding-bottom: 0 } }
+.q { background: var(--panel); border-left: 2px solid var(--bronze); padding: 10px 14px; margin: 8px 0; border-radius: 0 4px 4px 0 }
+a { color: var(--rift) }
+</style>
+
+<div class="layout">
+  <aside><nav aria-label="Inhalt">
+    <a href="#ziel">Ziel und Rahmen</a>
+    <a href="#bildschirme">Was ins Spiel kommt</a>
+    <a href="#vorladen">Echtes Vorladen</a>
+    <a href="#architektur">Architektur</a>
+    <a href="#multiplayer">Multiplayer-Tauglichkeit</a>
+    <a href="#assets">Assets und Art-Gates</a>
+    <a href="#steuerung">Steuerung</a>
+    <a href="#daten">Daten und Spielstände</a>
+    <a href="#pakete">Arbeitspakete</a>
+    <a href="#tests">Tests</a>
+    <a href="#pruefung">Selbstprüfung</a>
+    <a href="#fragen">Entscheidungen</a>
+  </nav></aside>
+  <main>
+    <div class="eyebrow">Duskroots · Menüs · Plan, Fragen beantwortet</div>
+    <h1>Menü-Kodex ins Spiel bringen</h1>
+    <p class="lead">Wie das Mockup (Version 3) sauber ins Spiel kommt: mit echtem Vorladen hinter den Animationen, gebaut für den kommenden Multiplayer, ohne bestehende Spielstände oder freigegebene Assets anzufassen. Grundlage sind der Code auf <code>main</code> (Stand 2026-10-07) und deine Entscheidungen aus drei Fragerunden.</p>
+
+    <h2 id="ziel">Ziel und Rahmen</h2>
+    <ul>
+      <li><strong>Dezent, aber sichtbar besser:</strong> Kodex-Look in Titel, Weltauswahl, Neue Welt, Weltdetails, Einstellungen, Laden und Pause. Ruhig atmend, kein Riss-Leuchten, keine Lesezeichen-Symbolik.</li>
+      <li><strong>Funktional, nicht nur Optik:</strong> Jede Sekunde, die ein Menü oder eine Animation zeigt, arbeitet das Spiel schon am nächsten Schritt. Das Laden endet erst, wenn die Welt wirklich spielbereit ist.</li>
+      <li><strong>Multiplayer-fähig:</strong> Menüs sind reine Darstellung über Diensten, die A5 für Host, Client und dedizierten Server weiterverwendet.</li>
+      <li><strong>Unverändert bleiben:</strong> Physik, Bewegung, Weltgenerierung (kein Reroll), Spielstände (kein Überschreiben, keine Migration), freigegebene Assets, <code>START_DEADLINE_USEC</code>.</li>
+    </ul>
+
+    <h2 id="bildschirme">Was ins Spiel kommt</h2>
+    <div class="box"><table>
+      <thead><tr><th>Bildschirm</th><th>Umsetzung im Spiel</th></tr></thead>
+      <tbody>
+        <tr><td>Hintergrund</td><td>Der Sternenhimmel mit den Nebelwolken aus dem Mockup wird in <code>dr_ui_space_backdrop.gdshader</code> übernommen: fbm-Nebel mit Raster-Dither, gleiche Farben, weiter nur von <code>TIME</code> abhängig.</td></tr>
+        <tr><td>Titel</td><td>Geschlossener Kodex (Menü-Frames ohne Tabs und Leseband) schwebt, Glow atmet. „Spielen“ spielt die Öffnen-Animation, dann ruhige Abblende.</td></tr>
+        <tr><td>Weltauswahl</td><td><code>PlanetPreview</code> bleibt (PixelPlanets), neu ist der Medaillon-Orbit darum. Liste mit Mini-Planeten (eingefrorene Vorschau, wie heute <code>freeze_after</code>), Erstellt, Zuletzt gespielt, Spielzeit.</td></tr>
+        <tr><td>Neue Welt</td><td>Doppelseite im Kodex: Name, Seed, Live-Vorschau; Element als Rissgeflecht-Kern. Ohne Seed wird beim Öffnen gewürfelt, damit Vorschau und Welt identisch sind.</td></tr>
+        <tr><td>Erschaffen</td><td>Der Vorschau-Planet fliegt ohne Schnitt in die Mitte und wird zum Lade-Planeten; das Buch schließt sich darunter; der Ring zieht sich um ihn.</td></tr>
+        <tr><td>Weltdetails</td><td>Chronik-Seite der Welt, Runen-Platzhalter für die Spuren (gefüllt ab A7).</td></tr>
+        <tr><td>Laden</td><td>Kristall kreist; neuer Ladebalken mit vier echten Phasen und Phasenmarken.</td></tr>
+        <tr><td>Einstellungen</td><td>Im offenen Kodex; Kategorien als Text; Steuerung mit Gruppen, Blättern, zwei Belegungen, Konfliktanzeige.</td></tr>
+        <tr><td>Pause</td><td>Ornament und atmender Funke über der abgedunkelten Welt, kein Buch. Mit Netzwerk-Peer läuft die Welt weiter (bestehende Regel).</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="vorladen">Echtes Vorladen</h2>
+    <p>Heute startet die Generierung erst nach der Element-Wahl, und „bereit“ heißt nur: Startbereich kollidierbar und Spawn geprüft. Pflanzen, Bodendecker, Wasser und Shader kommen danach, also sieht der Spieler Nachladen und erste Ruckler. Der Plan nutzt jede Menüphase:</p>
+    <div class="box"><table>
+      <thead><tr><th>Wann</th><th>Was das Spiel dabei wirklich tut</th></tr></thead>
+      <tbody>
+        <tr><td>Spielstart, Titel</td><td><strong>Gemeinsame Ressourcen</strong> per <code>ResourceLoader.load_threaded_request</code> im Hintergrund: Prop-Katalog, Kreaturen-Bibliotheken, Spieler-Sheets, Wasser-, Gelände- und Prop-Materialien, Audio-Banken. <strong>Shader-Vorwärmen</strong>: Der Renderer ist GL Compatibility, dort kompiliert ein Shader beim ersten Zeichnen. Ein verstecktes SubViewport zeichnet jedes Welt-Material einmal. Das löst auch den offenen A4.7-Punkt „material warm-up at world start“.</td></tr>
+        <tr><td>Neue-Welt-Seite offen</td><td>Der Seed steht fest (gewürfelt oder getippt), Name und Element ändern das Gelände nicht. Deshalb startet <strong>sofort die Generierung des Startbereichs</strong> für diesen Seed, ohne Ordner, ohne Speichern. Ändert der Spieler den Seed, wird verworfen und neu begonnen (nach kurzer Tipp-Pause).</td></tr>
+        <tr><td>Weltliste, Fokus</td><td>Nur Lesen, nichts generieren: Weltdaten und Edits-Index der fokussierten Welt prüfen, damit „Spielen“ sofort loslegt. Nach etwa 1 s Verweilen wird zusätzlich der Startbereich vorgeneriert (nur die fokussierte Welt, Wechsel verwirft).</td></tr>
+        <tr><td>„Welt erschaffen“</td><td>Erst jetzt <code>catalogue.create</code> und Erst-Speichern (wie heute in <code>session.open</code>). Die vorgewärmte Welt wird übernommen, nicht neu gebaut. Der Planetenflug (etwa 1,5 s) läuft über echter Arbeit.</td></tr>
+        <tr><td>Laden</td><td>Vier Phasen mit echten Zählern statt Schätzwerten: <strong>Gelände</strong> (Chunks mit geprüfter Kollision, wie <code>settle_progress</code>), <strong>Startplatz</strong> (<code>prepare_spawn</code>), <strong>Umgebung</strong> (Props, Bodendecker, Bauten und Wasser im sichtbaren Ring fertig), <strong>Vorwärmen</strong> (alle sichtbaren Materialien einmal gezeichnet, Klang-Loops bereit, Mobs um den Start gesetzt). Erst dann wird aufgedeckt.</td></tr>
+        <tr><td>Aufdecken</td><td>Der Ladebildschirm bleibt noch zwei Frames über der fertig gezeichneten Welt und blendet dann aus. Es gibt keine künstliche Wartezeit; einzig eine laufende Animation darf ihr Ende erreichen (höchstens etwa 1,5 s).</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Deadline:</strong> <code>START_DEADLINE_USEC</code> bleibt aktiv und zählt ab der Bestätigung („Spielen“ oder „Erschaffen“), nicht ab dem Vorwärmen. Das Vorwärmen läuft auf Workern mit eigenem kleinem Budget pro Frame, die Menüs bleiben flüssig.</p>
+
+    <h2 id="architektur">Architektur</h2>
+    <p>Neue Skripte sind typisiert, haben eine <code>class_name</code> und bleiben unter 600 Zeilen. Vorhandenes wird erweitert, nicht dupliziert.</p>
+    <div class="box"><table>
+      <thead><tr><th>Baustein</th><th>Aufgabe</th></tr></thead>
+      <tbody>
+        <tr><td><code>CodexBook</code></td><td>Ein Kodex-Knoten für Menüs und später den Dämmerkodex (A7): Frames, Glow, Clips, Seiten als SubViewport-Texturen über die UV-Maps der Frames (wie der Review-Player). Damit biegen sich Seiten beim Blättern mit, und A7 baut nichts doppelt.</td></tr>
+        <tr><td><code>CodexPage</code></td><td>Seiten-Bausteine in Tinte: Überschrift, Ornament, Feld, Zeile, Knopf; Fokus und Hover wie die schwebenden Einträge.</td></tr>
+        <tr><td><code>MedallionOrbit</code></td><td>Ring, Runen, Kristall und Adern um die vorhandene <code>PlanetPreview</code>; Geburtsmodus (Ring zieht sich ein) und Kreisen.</td></tr>
+        <tr><td><code>LoadBar</code></td><td>Neuer Ladebalken (Phasenmarken, Kristallkopf). Der HUD-Balken bleibt fürs HUD.</td></tr>
+        <tr><td><code>WorldPrewarm</code></td><td>Besitzt eine vorgewärmte <code>GeneratedWorld</code> ohne Spieler (Schlüssel: Seed + Generator-Version), wird übernommen oder verworfen, schreibt nie auf die Platte.</td></tr>
+        <tr><td><code>LoadJob</code></td><td>Einheitliche Ladeaufgabe mit Phasen, Fortschritt, Abbrechen und Fehler. Heute lokal (Host); A5 ergänzt „Beitreten“ mit derselben Schnittstelle. Der Ladebildschirm kennt nur <code>LoadJob</code>.</td></tr>
+        <tr><td><code>RenderWarmup</code></td><td>Verstecktes SubViewport, das Materialien einmal zeichnet; meldet „fertig“ als Phase.</td></tr>
+        <tr><td><code>TitleScreen</code>, <code>PauseScreen</code></td><td>Aus <code>app.gd</code> (848 Zeilen) herausgelöst. Die 600-Zeilen-Regel greift, sobald die Datei angefasst wird.</td></tr>
+        <tr><td><code>settings_menu.gd</code></td><td>Neues Layout im Kodex; die Logik in <code>DuskrootSettings</code> (Entwurf, Übernehmen, 15-s-Bestätigung) bleibt.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="multiplayer">Multiplayer-Tauglichkeit</h2>
+    <ul>
+      <li><strong>Darstellung über Diensten:</strong> Menüs lesen <code>WorldCatalogue</code> (lokal) und später ein Server-Verzeichnis (Favoriten, IP:Port, Ping, Spieler, Version aus A5/A9). Die Weltliste ist eine Liste von Quellen; Server-Zeilen nutzen dieselbe Zeile mit anderer Unterzeile.</li>
+      <li><strong>Laden als <code>LoadJob</code>:</strong> lokal Generieren; beim Beitreten (A5) Verbinden, Handshake, Welt-Deltas empfangen, Meshen, Spawn. Abbrechen trennt die Verbindung sauber; der <code>load_epoch</code>-Schutz bleibt.</li>
+      <li><strong>Element pro Spieler und Welt:</strong> Die Element-Seite ist eigenständig (<code>ElementChoicePage</code>). Sie wird beim Erschaffen genutzt und in A5 beim ersten Beitritt in eine fremde Welt, validiert vom Host (<code>choose_player_element</code> liegt schon auf Autoritätsseite).</li>
+      <li><strong>Vorwärmen nur, wo es passt:</strong> Gelände nur für Host und lokale Welten (ein Client bekommt Deltas). Shader und Ressourcen wärmen immer vor, auch beim Beitreten.</li>
+      <li><strong>Kein versteckter Zustand:</strong> Vorwärm-Cache gehört einem Knoten, ist an Seed und Version gebunden und deterministisch (gleiche Chunks wie kalt geladen), damit Host und Clients dieselbe Welt sehen.</li>
+      <li><strong>Statistiken lokal:</strong> Zuletzt gespielt und Spielzeit gelten pro Installation; auf Servern liegen Spielerdaten beim Server (A5-Regel).</li>
+    </ul>
+
+    <h2 id="assets">Assets und Art-Gates</h2>
+    <ul>
+      <li><strong>Menü-Variante des Kodex:</strong> Der Blender-Build bekommt eine Variante ohne Kapitel-Tabs und ohne Leseband (Schalter in <code>codex.json</code>), keine Bildbearbeitung im Nachhinein. Export nach <code>game/assets/runtime/ui/dusk_codex_menu/v1/</code> mit Frames, Glow, UV-Maps und Provenienz-Hashes.</li>
+      <li><strong>Gates:</strong> technischer PASS, deine Abnahme auf einem Frame-Bogen (Originalgröße, Nearest), Hashes, datiertes Backup außerhalb <code>game/</code>, keine doppelten Imports oder UIDs. Der Dämmerkodex selbst behält Tabs und Band.</li>
+      <li><strong>Pixel-Schrift:</strong> Die 5×7-Schrift aus <code>pixelfont.py</code> wird als Bitmap-Font exportiert (geteilt mit A7). Der Rissgeflecht-Branch hat dort Zeichen ergänzt; dessen Stand wird zuerst übernommen oder abgestimmt.</li>
+      <li><strong>Element-Symbole und Farben</strong> kommen aus <code>ElementMatrix</code>/<code>Entity</code> (Kodex-Regel), der Kern-Look aus dem Rissgeflecht-Prototyp. Notiz an die Skilltree-Session, damit A6 dasselbe Kern-Widget nutzt.</li>
+      <li><strong>Tasten- und Controller-Icons</strong> (Entscheidung 2026-10-08): Pack „Controllers and Keyboard“ von Vryell (itch.io, gekauft, kommerzielle Nutzung von dir bestätigt). Originale mit Kaufquelle und Hashes datiert außerhalb <code>game/</code> archiviert, <code>provenance.json</code>, Credits für Vryell und die Palette (Rosy 42 von PineTreePizza, drei Blautöne aus edg32). Ein Werkzeug färbt deterministisch über eine feste Farbtabelle um (das Pack nutzt eine gemeinsame Palette; eine unbekannte Farbe bricht ab): <strong>Runenstein</strong> (blaugraue Kappe, türkise Schrift) für schwebende Menüs, Hinweiszeilen und später das HUD; <strong>Tinte auf Pergament</strong> für die Kodex-Seiten, mit eigens aufgehellten Controller-Knöpfen. Plattformfarben der Controller bleiben erkennbar, gedämpft in Duskroot-Töne.</li>
+      <li><strong>Wiederverwendet:</strong> HUD-Gem, Farben aus <code>MenuStyle</code>, Rubik und Pixelify; kein freigegebenes Asset wird ersetzt.</li>
+    </ul>
+
+    <h2 id="steuerung">Steuerung</h2>
+    <ul>
+      <li>Heute lassen sich 12 Aktionen neu belegen (<code>SettingsSchema.REBINDABLE</code>); das Spiel kennt aber rund 30 Tastatur- und Maus-Aktionen (<code>InputBindings</code>, inklusive Strg+Z/Y und Maustasten).</li>
+      <li>Entschieden: <strong>alle</strong> Tastatur- und Maus-Aktionen belegbar, mit zwei Slots, Gruppen (Bewegung, Rissgerät, Kamera &amp; Spiel, Controller), Konflikterkennung (gibt es schon: <code>conflicts</code>), reserviert bleiben Esc und linke Maus.</li>
+      <li><strong>Datengetrieben:</strong> Gruppen und Reihenfolge stehen im Schema, nicht im Menü. Wenn das Mode-Wheel (A4.8, Teil 6) die Werkzeug-Tasten ändert, erscheinen sie automatisch.</li>
+      <li>Controller: nur Anzeige und Totzone, Neubelegung bleibt in A9 (Roadmap).</li>
+      <li><strong>Icons statt Text:</strong> <code>InputIcons</code> löst eine Belegung (Taste, Maustaste, Controller-Knopf) über einen Atlas-Index in ein Icon mit Varianten auf (normal, Fokus, gedrückt, gesperrt); Xbox, PlayStation oder Switch nach dem verbundenen Gerät, sonst Xbox. Fehlt ein Icon, erscheint eine Text-Kappe im selben Stil. Genutzt in den Belegungsfeldern, in allen Hinweiszeilen (<code>MenuLayout.hints</code>) und später für HUD-Hinweise.</li>
+    </ul>
+
+    <h2 id="daten">Daten und Spielstände</h2>
+    <ul>
+      <li><code>WorldDescriptor.from_data</code> ist streng (genau sieben Felder). Neue Felder dort würden alte Welten unlesbar machen oder eine Migration erzwingen. Deshalb kommen <strong>Zuletzt gespielt und Spielzeit in eine eigene Datei</strong> <code>stats.json</code> im Weltordner, geschrieben beim Speichern und Schließen. Fehlt sie, zeigt das Menü „–“. Der Deskriptor bleibt Byte für Byte unverändert.</li>
+      <li>Spielzeit zählt nur, während die Welt läuft (nicht in der Pause, nicht beim Laden), über die Session.</li>
+      <li>Vorwärmen liest höchstens, schreibt nie. Unlesbare Welten bleiben gelistet und unberührt.</li>
+      <li>Alle neuen Texte in <code>ui.json</code> auf Deutsch und Englisch.</li>
+    </ul>
+
+    <h2 id="pakete">Arbeitspakete</h2>
+    <p>Ein eigener Branch für das Paket, ein Commit pro Arbeitspaket, Merge nach <code>main</code> nur auf dein Wort.</p>
+    <div class="pk">
+      <div><b>1 · Ladefundament</b><span><code>LoadJob</code> mit Phasen; Readiness erweitert um Umgebung und Vorwärmen; <code>RenderWarmup</code>; Ressourcen-Vorladen ab Titel; Deadline ab Bestätigung. Noch ohne neue Optik.</span></div>
+      <div><b>2 · Vorwärmen</b><span><code>WorldPrewarm</code> für die Neue-Welt-Seite (gewürfelter Seed) und das Lese-Vorbereiten in der Weltliste; Übernahme beim Erschaffen.</span></div>
+      <div><b>3 · Weltdaten</b><span><code>stats.json</code> (Zuletzt gespielt, Spielzeit), Anzeige mit „–“.</span></div>
+      <div><b>4 · Kodex-Assets und Icons</b><span>Menü-Variante im Blender-Build, Frame-Bogen zur Abnahme durch dich, danach Export mit Gates; Bitmap-Pixelfont. Input-Icons: Archiv und Provenienz, Umfärbe-Werkzeug (Runenstein, Tinte), Atlas-Index, Abnahmebogen für dich vor dem Einbau.</span></div>
+      <div><b>5 · Kodex-Bausteine</b><span><code>CodexBook</code> (UV-Seiten), <code>CodexPage</code>, <code>MedallionOrbit</code>, <code>LoadBar</code>, Nebel im Backdrop-Shader.</span></div>
+      <div><b>6 · Bildschirme</b><span>Titel und Pause aus <code>app.gd</code> lösen, Weltauswahl, Neue Welt mit Planetenflug, Details, Laden, Einstellungen im Kodex.</span></div>
+      <div><b>7 · Steuerung</b><span>Schema-Gruppen, alle Tastatur- und Maus-Aktionen belegbar.</span></div>
+      <div><b>8 · Abschluss</b><span>Volle Suite, ein gezielter Capture-Durchgang zur Abnahme (deine Freigabe vorausgesetzt), Doku (roadmap.json, Plan-Datei, STATE.md), Audio-Check: Seitenblättern, Planetenflug, Ring.</span></div>
+    </div>
+
+    <h2 id="tests">Tests</h2>
+    <ul>
+      <li><strong>Vorwärmen:</strong> vorgewärmt und übernommen ergibt dieselben Chunks (Hashes) wie kalt geladen; Seed-Wechsel verwirft; Abbrechen räumt alles ab; während des Vorwärmens wird keine Datei geschrieben (Ordner-Schnappschuss).</li>
+      <li><strong>Laden:</strong> Fortschritt steigt monoton, Phasen enden nur an echten Zählern, kein Aufdecken vor allen Phasen, Deadline zählt ab Bestätigung, alter <code>load_epoch</code> wird ignoriert.</li>
+      <li><strong>Weltdaten:</strong> <code>stats.json</code> geschrieben, Deskriptor unverändert, fehlende Datei ergibt „–“.</li>
+      <li><strong>Steuerung:</strong> alle Aktionen gültig, Konflikte, Reservierte, Speichern und Laden der Belegung.</li>
+      <li><strong>Icons:</strong> jede Standardbelegung (Tastatur, Maus, Controller) hat ein Icon in beiden Stilen; Umfärben deterministisch und ohne unbekannte Farben; Provenienz-Hashes geprüft wie die HUD-Assets in <code>tools/check.py</code>.</li>
+      <li>Alles headless in <code>tools/check.py</code>. Keine Performance-Messung pro Änderung (Regel), die kommt einmal vor dem Alpha-Release.</li>
+    </ul>
+
+    <h2 id="pruefung">Selbstprüfung</h2>
+    <p>Gegen Code, Projektregeln und die anderen Sessions geprüft. Risiko links, Absicherung rechts.</p>
+    <div class="risk">
+      <div>Vorgewärmte Welt weicht von kalt geladener ab (Host und Client sähen Unterschiedliches).</div><div>Generator ist rein und deterministisch; Hash-Vergleichstest; Schlüssel Seed + Version.</div>
+      <div>Deadline von 10 s läuft beim Vorwärmen ab, wenn der Spieler lange tippt.</div><div>Deadline startet erst bei Bestätigung; im Vorwärmen gibt es keinen Fehlerzustand, nur Fortschritt.</div>
+      <div>Neue Felder im Deskriptor brechen das strenge Lesen alter Welten.</div><div>Eigene <code>stats.json</code>, Deskriptor unverändert, keine Migration.</div>
+      <div>Ungespeicherte Welt auf der Platte, wenn der Spieler abbricht.</div><div>Vorwärmen ohne Ordner; <code>catalogue.create</code> erst beim Erschaffen.</div>
+      <div>GL Compatibility kompiliert Shader beim ersten Zeichnen, Ruckler beim Aufdecken.</div><div>RenderWarmup ab Titel plus zwei Frames hinter dem Ladebildschirm.</div>
+      <div>Menü-Frames ersetzen Kodex-Assets oder umgehen die Gates.</div><div>Eigene Variante und eigener Ordner, Abnahme durch dich, Backup, keine Nachbearbeitung.</div>
+      <div>Der Kodex-Build schreibt die getrackte Master-.blend um.</div><div>Bekannte Eigenheit (Memory); nach dem Build mit <code>git checkout</code> zurücksetzen, nicht committen.</div>
+      <div>Doppelte Kern-Grafik mit dem Rissgeflecht (A6).</div><div>Ein Kern-Widget, Notiz an die Skilltree-Session; deren Pixelfont-Zeichen werden übernommen.</div>
+      <div>Mode-Wheel ändert Tasten, Steuerungsseite veraltet.</div><div>Gruppen und Aktionen kommen aus dem Schema, nichts ist im Menü fest verdrahtet.</div>
+      <div>Eingabe-System angefasst (Regel: Eingabe nur auf Wunsch).</div><div>Von dir gewünscht (2026-10-07); Standardbelegung bleibt gleich, Bewegung und Physik unberührt.</div>
+      <div><code>app.gd</code> wächst weiter über 600 Zeilen.</div><div>Titel und Pause werden herausgelöst.</div>
+      <div>Animation hält das Spiel auf.</div><div>Laden startet vor der Animation; die Animation wartet nie auf das Laden und umgekehrt höchstens bis zu ihrem Ende.</div>
+    </div>
+
+    <h2 id="fragen">Entscheidungen zum Plan (2026-10-07)</h2>
+    <div class="q"><strong>Phase:</strong> eigenes Paket nach A4.8, vor A5. A5 erweitert die Weltauswahl danach um Server und Beitreten auf demselben <code>LoadJob</code>.</div>
+    <div class="q"><strong>Belegung:</strong> alle Tastatur- und Maus-Aktionen werden belegbar; Standardbelegung bleibt, Esc und linke Maus bleiben fest.</div>
+    <div class="q"><strong>Weltliste:</strong> nach etwa 1 s Verweilen wird der Startbereich der fokussierten Welt vorgeneriert (nur diese eine, Wechsel verwirft, Edits nur gelesen).</div>
+    <div class="q"><strong>Icons (2026-10-08):</strong> Vryell-Pack behalten (gekauft, kommerziell erlaubt); Runenstein für schwebende Menüs und HUD, Tinte für Kodex-Seiten, Plattformfarben gedämpft behalten.</div>
+    <div class="q"><strong>Seed:</strong> wird beim Öffnen von „Neue Welt“ gewürfelt und angezeigt (Würfel-Knopf würfelt neu, Tippen überschreibt); die Generierung startet sofort.</div>
+  </main>
+</div>
