@@ -12,8 +12,11 @@ extends RefCounted
 const DEFAULT_ROOT := "user://duskroot/worlds"
 const DESCRIPTOR_FILE := "world.json"
 const SAVE_FILE := "save.json"
-## Terrain edit region files (TerrainEdits), the only allowed subfolder.
+## Terrain edit and structure region files, the only allowed subfolder.
 const EDITS_FOLDER := "edits"
+## What a world writes into its edits folder: terrain regions (TerrainEdits),
+## structure regions (StructureLayer) and their interrupted temp files.
+const EDITS_SUFFIXES: Array[String] = [".dked",".dked.tmp",".dkst",".dkst.tmp"]
 const MAX_DESCRIPTOR_BYTES := 16384
 const MAX_WORLDS := 200
 
@@ -123,7 +126,7 @@ func delete(world_id: String) -> Dictionary:
 	if DirAccess.dir_exists_absolute(folder+"/"+EDITS_FOLDER):
 		# Only the world's own edit files (regions and interrupted temp files).
 		for file: String in DirAccess.get_files_at(folder+"/"+EDITS_FOLDER):
-			if not (file.ends_with(".dked") or file.ends_with(".dked.tmp")): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
+			if not _own_edits_file(file): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
 		error = _remove_folder(folder+"/"+EDITS_FOLDER)
 		if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
 	error = _remove_folder(folder)
@@ -141,6 +144,11 @@ func _remove_folder(folder: String) -> Error:
 		var error := DirAccess.remove_absolute(folder+"/"+file)
 		if error!=OK: return error
 	return DirAccess.remove_absolute(folder)
+
+static func _own_edits_file(file: String) -> bool:
+	for suffix: String in EDITS_SUFFIXES:
+		if file.ends_with(suffix): return true
+	return false
 
 static func _failure(message: String) -> Dictionary:
 	return {"ok":false,"message":message}
