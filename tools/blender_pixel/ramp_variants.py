@@ -6,8 +6,8 @@ character.json "variants" lists them: name -> {"label": the sheet's caption, "ra
 colours, dark to light, as many as the key ramp}, "bands": {band: colour} (a glow band's colour, which
 the game tints), optional "glow": true}.
 
-    python3 tools/blender_pixel/ramp_variants.py <creature> [--clip static] [--scale 2] [--views s,se,e] [--columns 1]
-    -> build/sprites/<creature>/variants_<clip>.png (first frame of each view, on a mid and a dark ground)
+    python3 tools/blender_pixel/ramp_variants.py <creature> [--clip static] [--scale 2] [--views s,se,e] [--columns 1] [--frame 0]
+    -> build/sprites/<creature>/variants_<clip>.png (one key pose of each view, on a mid and a dark ground)
 
 A glowing variant gets a stepped halo here as a hint; the real glow is the game shader's.
 """
@@ -71,14 +71,14 @@ def swaps(char: dict, name: str, variant: dict) -> dict[tuple, tuple]:
     return swap
 
 
-def build(creature: str, clip: str, scale: int, views: list[str], columns: int) -> Path:
+def build(creature: str, clip: str, scale: int, views: list[str], columns: int, frame: int = 0) -> Path:
     """One tile per variant (its views side by side, captioned), `columns` tiles a row; the whole grid once
-    on each ground."""
+    on each ground. `frame` picks the clip's key pose."""
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     root = REPO / "build" / "sprites" / creature
-    frames = [Image.open(sorted((root / "exports" / "frames" / clip / view).glob("*.png"))[0]).convert("RGBA")
+    frames = [Image.open(sorted((root / "exports" / "frames" / clip / view).glob("*.png"))[frame]).convert("RGBA")
               for view in views]
-    boxes = [frame.getbbox() for frame in frames]
+    boxes = [image.getbbox() for image in frames]
     box = (min(b[0] for b in boxes) - PAD, min(b[1] for b in boxes) - PAD,
            max(b[2] for b in boxes) + PAD, max(b[3] for b in boxes) + PAD)
     w, h = box[2] - box[0], box[3] - box[1]
@@ -92,8 +92,8 @@ def build(creature: str, clip: str, scale: int, views: list[str], columns: int) 
             swap = swaps(char, name, variant)
             left, top = (index % columns) * tile_w, (g * rows + index // columns) * tile_h
             captions.append(((left + PAD) * scale, top * scale, variant.get("label", name)))
-            for v, frame in enumerate(frames):
-                tile = recolour(frame, swap).crop(box)
+            for v, image in enumerate(frames):
+                tile = recolour(image, swap).crop(box)
                 if variant.get("glow"):
                     tile = halo(tile, set(swap.values()))
                 cell = Image.new("RGB", (w, tile_h), ground)
@@ -115,8 +115,9 @@ def main() -> None:
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--views", default="s,se,e")
     ap.add_argument("--columns", type=int, default=1, help="variants per row")
+    ap.add_argument("--frame", type=int, default=0, help="which key pose of the clip (0 = the first)")
     a = ap.parse_args()
-    print(build(a.creature, a.clip, a.scale, a.views.split(","), a.columns))
+    print(build(a.creature, a.clip, a.scale, a.views.split(","), a.columns, a.frame))
 
 
 if __name__ == "__main__":

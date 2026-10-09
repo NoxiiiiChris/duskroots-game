@@ -1,9 +1,10 @@
 """Hohlspinne source model: a dark cave spider with a matt crescent on its abdomen and pale eyes
-(user 2026-10-09, look A; Documentation/domains/entities/cave-creatures-brief.md). Self-modelled in
-source metres (character.json source_model "real_scale" sets the real size), facing -Y, .L = +X. The
-crescent and the eyes wear the key ramp `mark`, which the game recolours by the rift's element.
+(user 2026-10-09, look A, the crescent its only mark, model approved;
+Documentation/domains/entities/cave-creatures-brief.md). Self-modelled in source metres
+(character.json source_model "real_scale" sets the real size), facing -Y, .L = +X. The crescent and
+the eyes wear the key ramp `mark`, which the game recolours by the rift's element.
 
-    Blender --background --factory-startup --python tools/blender_pixel/characters/hohlspinne/source_model.py [-- --rear-spots]
+    Blender --background --factory-startup --python tools/blender_pixel/characters/hohlspinne/source_model.py
 """
 import json
 import math
@@ -30,11 +31,6 @@ PROSOMA_CENTRE, PROSOMA_RADII = (0.0, -0.14, 0.27), (0.19, 0.21, 0.13)
 # it (directions from the abdomen's middle, half angles in degrees). It opens to the right.
 MOON_TOWARD, MOON_ANGLE = (-0.15, -0.22, 0.96), 42.0
 MOON_CUT_TOWARD, MOON_CUT_ANGLE = (0.1, -0.14, 0.98), 35.0
-# Open choice for the model gate (`-- --rear-spots`): two pairs of round spots down the abdomen's back
-# in the mark's colour, so the rift's element also shows from behind (direction of the left spot from
-# the abdomen's middle, half angle in degrees; the right one is its mirror image).
-REAR_SPOTS = [((0.2, 0.45, 0.88), 5.5), ((0.3, 0.75, 0.55), 7.0)]
-WITH_REAR_SPOTS = "--rear-spots" in sys.argv
 # Bristles: flecks one tone lighter and one darker than the chitin (cells per metre, a fleck's size in
 # metres, the share of cells with a light and with a dark fleck, the dark flecks' offset).
 FLECK_CELLS, FLECK_SIZE = 30.0, 0.021
@@ -137,10 +133,6 @@ def abdomen_look(nt, at):
     way = cs.direction(nt, at, tuple(ABDOMEN_CENTRE))
     moon = cs.both_of(nt, cs.facing(nt, way, MOON_TOWARD, math.radians(MOON_ANGLE)),
                       cs.invert(nt, cs.facing(nt, way, MOON_CUT_TOWARD, math.radians(MOON_CUT_ANGLE))))
-    if WITH_REAR_SPOTS:
-        for (x, y, z), angle in REAR_SPOTS:
-            for side in (1.0, -1.0):
-                moon = cs.either(nt, moon, cs.facing(nt, way, (side * x, y, z), math.radians(angle)))
     return cs.pick(nt, moon, bristly(nt, at, CHITIN[4]), MARK[4])
 
 

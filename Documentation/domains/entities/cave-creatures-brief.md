@@ -63,6 +63,18 @@ The cave space, the rift gate and the spawn sites belong to the cave session
 | Size | Medium: about 1.45 m, the mage as tall but slender |
 | Open (asked in their session) | where they live, behaviour and values, clip lists, how the locomotion rule reads for a floating body, element-specific attacks and effects |
 
+## Model gate (user, 2026-10-09, on the pixel renders of the self-modelled sources)
+
+| Creature | Decision |
+|---|---|
+| Erzknacker | Model approved ("Passt so"), with one change: **the ore needs more structure, texture and detail**. Reworked and approved in the second round: faceted crystals with a light, a middle and a dark side, growth bands, glints, a druse of small crystals, a socket of broken rock, and ore in the armour's joints round each cluster. The four ore variants come from one render: the ore wears a key ramp that the game recolours per vein |
+| Hohlspinne | Model approved. **Only the crescent** marks it (two pairs of spots on its back, offered so that the element shows from behind, were not chosen). The crescent and the eyes wear a key ramp recoloured by the rift's element, matt |
+| Glimmfalter | First model **rejected: rebuild completely** ("das sieht aus, als hätte es ein Dreijähriger gemalt": flat wings with oval patches, about 52 x 28 px). Second model approved ("Passt so"): wings and antennae **drawn pixel by pixel** at the game's texel size (a glowing crescent on the fore wing, a glowing ring on the hind wing, glowing dots in the scallops of the edges) on a modelled body; it **hovers reared up**, so its wings face the viewer, and **sits with its wings folded to a roof, opening them slowly to half** (the slow wing beat) |
+
+Measured on the models: Erzknacker 1.1 m long, 0.91 m wide, 0.38 m high at the back (0.6 m with the
+crystals); Hohlspinne 1.15 m over the leg tips, 0.56 m high (the size of the blockout picked as
+"mittel", whose label said 1.05 m).
+
 ## Open points of the cave creatures (asked before the matching step)
 
 Values (health, damage, paces), the element variants' colours on the spider and

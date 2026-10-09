@@ -56,18 +56,36 @@ KNEE_RADIUS, ANKLE_RADIUS = 0.058, 0.046
 CLAW_SPLAY, CLAW_LENGTH, CLAW_RADIUS = math.radians(30.0), 0.055, 0.02
 LEGS = {"f": (-0.26, -48.0), "m": (-0.04, 4.0), "h": (0.2, 50.0)}
 # Ore clusters per wing case: x, y, radius and height of the main crystal (each side its own set,
-# never a mirror image); smaller crystals lean away from its foot.
+# never a mirror image). Round it lean smaller crystals, a druse of tiny ones crusts its foot, and the
+# cluster sits in a socket of broken rock.
 ORE_LEFT = [(0.10, 0.08, 0.07, 0.30), (0.21, 0.28, 0.05, 0.19), (0.12, 0.38, 0.04, 0.13)]
 ORE_RIGHT = [(-0.12, 0.22, 0.075, 0.32), (-0.21, 0.06, 0.045, 0.16), (-0.08, -0.03, 0.038, 0.11)]
 ORE_SINK = 0.04             # a crystal's foot sits this deep in the shell
 ORE_LEAN = 0.4              # share of its height a main crystal leans outward
 ORE_TIP = 0.32              # share of a crystal's height that is its point
 ORE_SIDES = 6
-SATELLITES = 2              # smaller crystals per cluster:
-SATELLITE_RADIUS, SATELLITE_HEIGHT = (0.45, 0.6), (0.35, 0.55)   # shares of the main crystal's
+SATELLITES = 3              # smaller crystals per cluster:
+SATELLITE_RADIUS, SATELLITE_HEIGHT = (0.4, 0.6), (0.35, 0.6)     # shares of the main crystal's
 SATELLITE_OUT = 0.9         # their feet this share of the main radius from its axis,
 SATELLITE_LEAN = 0.55       # leaning away by this share of their height
+DRUSE = 6                   # tiny crystals round a cluster's foot:
+DRUSE_RADIUS, DRUSE_HEIGHT = (0.14, 0.22), (0.16, 0.28)          # shares of the main crystal's
+DRUSE_OUT = (1.2, 1.9)      # their feet this share of the main radius from its axis
+SOCKET_RADIUS, SOCKET_FLAT = 1.75, 0.3    # the rock socket: share of the main radius, its height share
 ORE_SEAM_CLEAR = 0.035      # no crystal stands closer than this to the back's seam
+# A crystal's faces wear three tones by where they face (a fixed light from the front left, so every
+# crystal shows a light, a middle and a dark side from all round); its point is one tone lighter.
+FACET_LIGHT = math.radians(215.0)
+FACET_STEPS = (0.5, -0.3)   # cosine to that light above which a face is light, middle
+ORE_DARK = 3                # the dark face's index in the ore ramp
+# Growth bands across the crystals (per metre of height, their share) and glints (cells per metre, a
+# glint's size in metres, the share of cells with one).
+GROWTH_BANDS, GROWTH_SHARE = 11.0, 0.14
+GLINT_CELLS, GLINT_SIZE, GLINT_SHARE = 22.0, 0.022, 0.22
+# Ore in the armour: the joints within this reach of a cluster (share of its main radius, plus metres)
+# carry ore instead of shadow.
+VEIN_REACH = (2.4, 0.05)
+VEIN_DEPTH = 0.3            # the reach in height (the veins are painted through the dome)
 # Armour plates: about 1 / scale metres across, joints this wide, the lit edge below a joint this high.
 PLATES_SHELL, PLATES_COLLAR = 6.5, 5.0
 JOINT_WIDTH = 0.014
@@ -130,44 +148,50 @@ def leg_points(y: float, yaw_deg: float) -> tuple[Vector, Vector, Vector, Vector
     return hip, at(KNEE_OUT, KNEE_Z), at(ANKLE_OUT, ANKLE_Z), at(FOOT_OUT, FOOT_Z), out
 
 
-def crystal(foot: Vector, radius: float, height: float, lean: Vector, rnd) -> tuple[bmesh.types.BMesh, bmesh.types.BMesh]:
-    """A crystal as (shaft, point): a prism leaning by `lean` (m at its apex) with a pointed end, the
-    two as parts of their own so the point can wear a lighter tone."""
+def crystal(foot: Vector, radius: float, height: float, lean: Vector, rnd) -> list[tuple[bmesh.types.BMesh, str]]:
+    """A crystal as its faces with their looks: a prism leaning by `lean` (m at its apex) with a pointed
+    end. Each face is a part of its own (flat under smooth shading) in the tone of where it faces."""
     spin = rnd.uniform(0.0, math.pi)
     top = foot + lean * (1.0 - ORE_TIP) + Vector((0.0, 0.0, height * (1.0 - ORE_TIP)))
     apex = foot + lean + Vector((0.0, 0.0, height))
     ring = [Vector((radius * math.cos(spin + math.tau * i / ORE_SIDES), radius * math.sin(spin + math.tau * i / ORE_SIDES), 0.0))
             for i in range(ORE_SIDES)]
-    shaft, point = bmesh.new(), bmesh.new()
-    low = [shaft.verts.new(foot + r) for r in ring]
-    high = [shaft.verts.new(top + r) for r in ring]
-    rim = [point.verts.new(top + r) for r in ring]
-    peak = point.verts.new(apex)
+    faces = []
     for i in range(ORE_SIDES):
         j = (i + 1) % ORE_SIDES
-        shaft.faces.new((low[i], low[j], high[j], high[i]))
-        point.faces.new((rim[i], rim[j], peak))
-    return cs.facet(shaft), cs.facet(point)
+        toward = math.cos(spin + math.tau * (i + 0.5) / ORE_SIDES - FACET_LIGHT)
+        tone = ORE_DARK + sum(toward > step for step in FACET_STEPS)
+        for corners, index in (((foot + ring[i], foot + ring[j], top + ring[j], top + ring[i]), tone),
+                               ((top + ring[i], top + ring[j], apex), tone + 1)):
+            part = bmesh.new()
+            part.faces.new([part.verts.new(corner) for corner in corners])
+            faces.append((part, f"ore_{index}"))
+    return faces
 
 
 def ore_cluster(src: cs.Source, x: float, y: float, radius: float, height: float, side: str, rnd) -> None:
     def grow(at_x: float, at_y: float, r: float, h: float, lean: Vector) -> None:
+        if (at_x > 0.0) != (side == ".L") or abs(at_x) < ORE_SEAM_CLEAR:
+            return
         foot = Vector((at_x, at_y, shell_height(at_x, at_y) - ORE_SINK))
-        shaft, point = crystal(foot, r, h, lean, rnd)
-        src.add(shaft, "ore", "elytron" + side)
-        src.add(point, "ore_point", "elytron" + side)
+        for part, look in crystal(foot, r, h, lean, rnd):
+            src.add(part, look, "elytron" + side)
 
+    def ring(count: int, out: tuple, radii: tuple, heights: tuple, lean_share: float) -> None:
+        start = rnd.uniform(0.0, math.tau)
+        for k in range(count):
+            angle = start + math.tau * k / count + rnd.uniform(-0.4, 0.4)
+            away = Vector((math.cos(angle), math.sin(angle), 0.0))
+            at = Vector((x, y, 0.0)) + away * radius * rnd.uniform(*out)
+            h = height * rnd.uniform(*heights)
+            grow(at.x, at.y, radius * rnd.uniform(*radii), h, away * lean_share * h)
+
+    socket = mk.blob((x, y, shell_height(x, y) - ORE_SINK * 0.5), radius * SOCKET_RADIUS, rnd, 0.22, (1.0, 1.0, SOCKET_FLAT), 1)
+    src.add(cs.facet(socket), "socket", "elytron" + side)
     outward = Vector(((x - SHELL_CENTRE.x) / SHELL_RADII.x, (y - SHELL_CENTRE.y) / SHELL_RADII.y, 0.0))
     grow(x, y, radius, height, outward * ORE_LEAN * height)
-    start = rnd.uniform(0.0, math.tau)
-    for k in range(SATELLITES):
-        angle = start + math.tau * k / SATELLITES + rnd.uniform(-0.4, 0.4)
-        away = Vector((math.cos(angle), math.sin(angle), 0.0))
-        at = Vector((x, y, 0.0)) + away * radius * SATELLITE_OUT
-        if (at.x > 0.0) != (side == ".L") or abs(at.x) < ORE_SEAM_CLEAR:
-            continue
-        h = height * rnd.uniform(*SATELLITE_HEIGHT)
-        grow(at.x, at.y, radius * rnd.uniform(*SATELLITE_RADIUS), h, away * SATELLITE_LEAN * h)
+    ring(SATELLITES, (SATELLITE_OUT, SATELLITE_OUT), SATELLITE_RADIUS, SATELLITE_HEIGHT, SATELLITE_LEAN)
+    ring(DRUSE, DRUSE_OUT, DRUSE_RADIUS, DRUSE_HEIGHT, SATELLITE_LEAN)
 
 
 def build() -> dict:
@@ -249,7 +273,21 @@ def plates(scale: float, back_gap: bool):
         armour = cs.pick(nt, joints, cs.pick(nt, lit_edge, stone, STONE[8]), STONE[4])
         if back_gap:
             return cs.pick(nt, cs.less(nt, cs.axis(nt, at, 1), COLLAR_BACK), STONE[4], armour)
+        veins = None
+        for x, y, radius, _ in ORE_LEFT + ORE_RIGHT:
+            reach = radius * VEIN_REACH[0] + VEIN_REACH[1]
+            near = cs.oval(nt, at, (x, y, shell_height(x, y)), (reach, reach, VEIN_DEPTH))
+            veins = near if veins is None else cs.either(nt, veins, near)
+        armour = cs.pick(nt, cs.both_of(nt, joints, veins), armour, ORE[4])
         return cs.pick(nt, cs.less(nt, cs.axis(nt, at, 0, absolute=True), BACK_SEAM), armour, STONE[3])
+    return look
+
+
+def ore_look(index: int):
+    """A crystal face: its tone, growth bands one tone darker, a scatter of glints."""
+    def look(nt, at):
+        banded = cs.pick(nt, cs.stripes(nt, cs.axis(nt, at, 2), GROWTH_BANDS, GROWTH_SHARE), ORE[index], ORE[index - 1])
+        return cs.pick(nt, cs.dots(nt, at, GLINT_CELLS, GLINT_SIZE, GLINT_SHARE), banded, ORE[-1])
     return look
 
 
@@ -270,8 +308,8 @@ LOOKS = {
     "jaw_tip": flat(BONE[4]),
     "claw": flat(BONE[3]),
     "eye": flat(CHAR["bands"][CHAR["style"]["energy_band"]]),
-    "ore": flat(ORE[4]),
-    "ore_point": flat(ORE[5]),
+    "socket": flat(STONE[5]),
+    **{f"ore_{index}": ore_look(index) for index in range(ORE_DARK, ORE_DARK + len(FACET_STEPS) + 2)},
 }
 
 

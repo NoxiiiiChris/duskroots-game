@@ -11,7 +11,7 @@ kit (`creature_master.py`) imports it exactly like a Meshy source: mesh
     Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/source_model.py
 
 Parts are the prop kit's small bmeshes (`props/model_kit.py`: blob, limb,
-lathe, crystal) and the ones here (`ellipsoid`, `plate`, `spike`), with
+lathe, crystal) and the ones here (`ellipsoid`, `pixel_plates`, `spike`), with
 `shape` to sculpt them and `facet` to keep hard edges (the creature kit shades
 every face smooth).
 
@@ -91,19 +91,30 @@ def ellipsoid(centre, radii, detail: int = 3) -> bmesh.types.BMesh:
                                          centre[2] + p.z * radii[2])))
 
 
-def plate(outline: list[tuple[float, float]], height: float, thickness: float) -> bmesh.types.BMesh:
-    """A flat part (wing, fin, leaf): the outline (x, y), counter-clockwise from above, at `height`,
-    `thickness` thick."""
-    part = bmesh.new()
-    top = [part.verts.new((x, y, height + thickness * 0.5)) for x, y in outline]
-    bottom = [part.verts.new((x, y, height - thickness * 0.5)) for x, y in outline]
-    part.faces.new(top)
-    part.faces.new(bottom[::-1])
-    for i in range(len(outline)):
-        j = (i + 1) % len(outline)
-        part.faces.new((top[j], top[i], bottom[i], bottom[j]))
-    bmesh.ops.recalc_face_normals(part, faces=part.faces[:])
-    return part
+def pixel_plates(rows: list[str], origin, across, down, pixel: float, thickness: float,
+                 columns: range | None = None) -> dict[str, bmesh.types.BMesh]:
+    """A flat part drawn as pixel art (a wing, a feathered antenna): one square per character of
+    `rows` that is no space, `pixel` metres wide, the first row's first character at `origin`, the
+    columns running along `across` and the rows along `down` (unit vectors). Returns one part per
+    character (its squares, both faces, and their rim), so each can wear its own flat tone; `columns`
+    keeps only those columns (a wing split at a fold line). Seen face on at the game's texel size the
+    drawing lands pixel for pixel."""
+    across, down = Vector(across).normalized(), Vector(down).normalized()
+    normal = across.cross(down).normalized() * (thickness * 0.5)
+    origin = Vector(origin)
+    filled = {(x, y): mark for y, row in enumerate(rows) for x, mark in enumerate(row)
+              if mark != " " and (columns is None or x in columns)}
+    parts: dict[str, bmesh.types.BMesh] = {}
+    for (x, y), mark in filled.items():
+        part = parts.setdefault(mark, bmesh.new())
+        corners = [origin + across * ((x + dx) * pixel) + down * ((y + dy) * pixel) for dx, dy in ((0, 0), (1, 0), (1, 1), (0, 1))]
+        part.faces.new([part.verts.new(c + normal) for c in corners])
+        part.faces.new([part.verts.new(c - normal) for c in reversed(corners)])
+        for k, (dx, dy) in enumerate(((0, -1), (1, 0), (0, 1), (-1, 0))):
+            if (x + dx, y + dy) not in filled:      # an open side: close the rim
+                a, b = corners[k], corners[(k + 1) % 4]
+                part.faces.new([part.verts.new(c) for c in (a + normal, a - normal, b - normal, b + normal)])
+    return parts
 
 
 def spike(base, tip, radius: float, rnd, sides: int = 5) -> bmesh.types.BMesh:
