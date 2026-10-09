@@ -8,8 +8,13 @@ Prints CREATURE_MOTION <json>: per clip
   "travel"  for clips with "travel": true, the master metres the body moves from each key pose to the next so
             the planted foot stays put (the character's actions.travel: forward, or [forward, to its right]
             for a figure whose clips curve).
-creature_export.py turns both into game metres (library.json feet_m, travel_m, travel_side_m): the game sets a
-foot's shadow, print and footfall by "feet" and moves the body by "travel" at each pose change.
+  "markers" for clips a marker names (character.json rig_setup.markers: {name: {"points": [{"bone", "at":
+            the point in the rig's rest space}], "clips": [...]}}): where the middle of those points, each
+            riding on its bone, is at every key pose: [to the model's left, forward, above the ground]. A marker
+            is a spot the game needs and cannot read from the sprite: the spinnerets a thread leaves from, the
+            mandible tips between which sparks fly.
+creature_export.py turns them into game metres (library.json feet_m, travel_m, travel_side_m, markers_m): the
+game sets a foot's shadow, print and footfall by "feet" and moves the body by "travel" at each pose change.
 """
 from __future__ import annotations
 
@@ -20,8 +25,12 @@ import sys
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import creature_rig  # noqa: E402
+
 RIG_GATE = "rig_stress"
 
 
@@ -45,25 +54,41 @@ def feet(scene, rig, controls: list[str], frames: list[int]) -> dict:
     return out
 
 
+def markers(scene: bpy.types.Scene, rig: bpy.types.Object, setup: dict, clip: str, frames: list[int]) -> dict:
+    """The markers that name `clip`, per key pose: [to the model's left, forward, above the ground]."""
+    out = {}
+    for name, marker in setup.items():
+        if clip not in marker["clips"]:
+            continue
+        riding = [(rig.pose.bones[point["bone"]], Vector(point["at"])) for point in marker["points"]]
+        riding = [(pb, pb.bone.matrix_local.inverted() @ at) for pb, at in riding]
+        out[name] = []
+        for f in frames:
+            scene.frame_set(f)
+            at = sum((pb.matrix @ rest for pb, rest in riding), Vector()) / len(riding)
+            out[name].append([round(at.x, 4), round(-at.y, 4), round(at.z, 4)])
+    return out
+
+
 def motion(character: str) -> dict:
     char = json.loads((TOOLS / "characters" / character / "character.json").read_text())
     scene = bpy.context.scene
     rig = bpy.data.objects[char["rig"]]
     controls = [leg["ik"] for leg in char.get("rig_setup", {}).get("legs", [])]
+    marked = char.get("rig_setup", {}).get("markers", {})
+    unknown = sorted({clip for marker in marked.values() for clip in marker["clips"]} - set(char["animations"]))
+    if unknown:
+        raise SystemExit(f"{character}: rig_setup.markers name unknown clips {unknown}")
     actions = character_actions(character) if any(a.get("travel") for a in char["animations"].values()) else None
     out = {}
     for clip, spec in char["animations"].items():
         if clip == RIG_GATE:
             continue
-        action = bpy.data.actions[spec["action"]]
-        # an action that does not key every bone must not inherit the clip before (a turned or lying root)
-        for bone in rig.pose.bones:
-            bone.location, bone.rotation_euler, bone.scale = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
-        rig.animation_data_create()
-        rig.animation_data.action = action
-        if hasattr(rig.animation_data, "action_slot") and action.slots:
-            rig.animation_data.action_slot = action.slots[0]
+        creature_rig.show_action(rig, bpy.data.actions[spec["action"]])
         out[clip] = {"feet": feet(scene, rig, controls, spec["sample_frames"])}
+        spots = markers(scene, rig, marked, clip, spec["sample_frames"])
+        if spots:
+            out[clip]["markers"] = spots
         if spec.get("travel"):
             out[clip]["travel"] = actions.travel(clip)
     return out

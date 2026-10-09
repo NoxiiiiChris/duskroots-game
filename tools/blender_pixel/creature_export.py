@@ -17,7 +17,8 @@ on the ground in every direction) and "phases" per clip (character.json animatio
 whose clips carry "travel": true (planned locomotion, creature_gait.py) also gets its motion data: "feet_m"
 (each foot per pose), "travel_m" / "travel_side_m" (the body's way per pose), "pixel_size",
 "ground_anchor" (the frame pixel of the figure's ground centre, which the feet are measured from),
-"camera_elevation_deg" and the character.json "runtime" block (the gait table), see _motion_data.
+"camera_elevation_deg" and the character.json "runtime" block (the gait table), see _motion_data; its
+rig_setup.markers (spots the game needs per pose: a thread's end, a jaw's tip) come as "markers_m".
 
 Size variants (e.g. the Fadenfuchs juvenile, a uniformly smaller render of the same master):
 
@@ -98,9 +99,13 @@ def _motion_data(library: dict, clip: str, spec: dict, motion: dict, count: int,
     """A clip's motion in game metres (creature_motion.py measures master metres): each foot per pose
     [left, forward, up] ("feet_m") and, for clips with "travel", the body's way at each pose change that
     keeps the planted foot in place: forward ("travel_m") and, where a clip curves, to its right
-    ("travel_side_m")."""
+    ("travel_side_m"). A clip a marker names (rig_setup.markers) carries that spot per pose [left, forward,
+    above the ground] ("markers_m": {marker: {clip: [...]}})."""
     library["feet_m"][clip] = [[[round(v * scale, 4) for v in foot[i]] for foot in motion[clip]["feet"].values()]
                                for i in range(count)]
+    for name, spots in motion[clip].get("markers", {}).items():
+        library.setdefault("markers_m", {}).setdefault(name, {})[clip] = [[round(v * scale, 4) for v in spot]
+                                                                         for spot in spots[:count]]
     if not spec.get("travel"):
         return
     steps = [step if isinstance(step, list) else [step, 0.0] for step in motion[clip]["travel"]]
@@ -169,6 +174,14 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
         library.update({"pixel_size": char["source_model"]["game_pixel_size"], "ground_anchor": prof["frame_anchor"],
                         "camera_elevation_deg": prof["camera_elevation_deg"],
                         "runtime": _scaled_runtime(char.get("runtime", {}), scale), "feet_m": {}, "travel_m": {}})
+    elif char.get("rig_setup", {}).get("markers"):
+        raise SystemExit(f"{creature}: rig_setup.markers are measured with the motion data, which needs a clip "
+                         "with \"travel\"; a figure without one cannot export markers yet")
+    elif "runtime" in char:
+        # a flier that never walks (the Glimmfalter): no feet to measure, but its flight table and pixel size
+        library.update({"pixel_size": char["source_model"]["game_pixel_size"], "ground_anchor": prof["frame_anchor"],
+                        "camera_elevation_deg": prof["camera_elevation_deg"],
+                        "runtime": _scaled_runtime(char["runtime"], scale)})
     files = {}
     for clip in clips:
         spec = char["animations"][clip]
