@@ -55,7 +55,7 @@ var step_peak_ms := 0.0
 var ready_spawn := Vector3.ZERO
 ## Nearest open, dry, level ground to the nominal spawn (terrain v2).
 var spawn_anchor := SPAWN
-var props := WorldPropCatalog.load_default()
+var props := WorldPropCatalog.shared()
 ## Props and world finds of the resident chunks (A4.5 split).
 var prop_field := WorldPropField.new()
 var wind: WindParticles

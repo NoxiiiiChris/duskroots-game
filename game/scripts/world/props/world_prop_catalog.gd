@@ -76,6 +76,15 @@ static var _turn_suffix := RegEx.create_from_string("_r\\d+$")
 static func load_default() -> WorldPropCatalog:
 	return from_file(MANIFEST_PATH, RUNTIME_ROOT)
 
+## The default catalogue, loaded once per run and shared by every world
+## (worlds only read it): parsing it anew for each world and each cave
+## stalled the frame that opened them.
+static var _shared: WorldPropCatalog
+
+static func shared() -> WorldPropCatalog:
+	if _shared==null: _shared = load_default()
+	return _shared
+
 static func from_file(path: String, texture_root: String = RUNTIME_ROOT) -> WorldPropCatalog:
 	var catalog := WorldPropCatalog.new()
 	if not FileAccess.file_exists(path): return catalog

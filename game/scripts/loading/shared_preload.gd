@@ -86,7 +86,13 @@ func _process(_delta: float) -> void:
 		else:
 			failed.append(path)
 			done += 1
-	if finished() and _flying.is_empty(): set_process(false)
+	if finished() and _flying.is_empty(): _finish()
+
+## With every texture cached the shared catalogue is parsed here, on the
+## title, so the first world finds it built.
+func _finish() -> void:
+	set_process(false)
+	WorldPropCatalog.shared()
 
 ## The headless way: IN_FLIGHT plain loads per frame.
 func _load_some() -> void:
@@ -97,4 +103,4 @@ func _load_some() -> void:
 		else: failed.append(paths[_next])
 		_next += 1
 		done += 1
-	if finished(): set_process(false)
+	if finished(): _finish()
