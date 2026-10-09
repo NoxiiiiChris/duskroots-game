@@ -14,6 +14,9 @@ extends RefCounted
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
 ## What a halo surrounds: the table's name and dr_creature_crack_halo's halo_source.
 const HALO_SOURCES := {"silhouette":1,"band":2}
+## What a form adds to the sound of its lunge's landing (by its id): the
+## sprout's leaves shake, the magma crust sizzles.
+const LAND_SOUNDS := {"sprout":&"sfx_cr_slime_leaf","magma":&"sfx_cr_slime_sizzle"}
 ## A form's light sits at this share of the body's height and falls off so.
 const LIGHT_HEIGHT_SHARE := 0.5
 const LIGHT_ATTENUATION := 1.6
@@ -52,6 +55,10 @@ static func row(plain_data: Dictionary, of_element: String) -> Dictionary:
 ## The form's id ("": the plain Slime).
 func id() -> String:
 	return str(spec.get("id",""))
+
+## The sound its lunge's landing adds (&"": none).
+func land_sound() -> StringName:
+	return LAND_SOUNDS.get(id(),&"")
 
 ## Its body's width against the plain body's.
 func radius() -> float:

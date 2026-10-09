@@ -24,7 +24,7 @@ const BURST_SCALE := 2.5
 const BURST_STRENGTH := 1.6
 ## The drops' shades of its tint: lit, plain, dark.
 const DROP_SHADES: Array[float] = [1.35,1.0,0.6]
-const BURST_SOUND := &"sfx_cr_slime_land"
+const BURST_SOUND := &"sfx_cr_slime_lump_hit"
 ## Depth radius of the sprite (dr_sprite_depth): a lump is small.
 const DEPTH_RADIUS := 0.08
 

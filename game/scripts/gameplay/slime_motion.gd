@@ -58,6 +58,18 @@ const MOUTH_HEIGHT_SHARE := 0.55
 ## Its voice by its size (user 2026-10-09: a small one sounds higher, a large
 ## one lower): pitch = body scale to this power.
 const PITCH_BY_SCALE := -0.45
+## Its sounds (A8; all pitched by its size): leaving and meeting the ground,
+## a blow, its death, the duck, and per own clip the pose a sound is heard on
+## (the spit's swelling and its fling, the idle variants).
+const SOUND_HOP := &"sfx_cr_slime_hop"
+const SOUND_LAND := &"sfx_cr_slime_land"
+const SOUND_HURT := &"sfx_cr_slime_hurt"
+const SOUND_DEATH := &"sfx_cr_slime_death"
+const SOUND_DUCK := &"sfx_cr_slime_duck"
+const POSE_SOUNDS := {
+	"spit":{0:&"sfx_cr_slime_spit_swell",4:&"sfx_cr_slime_spit"},
+	"idle_look":{0:&"sfx_cr_slime_idle"},"idle_melt":{1:&"sfx_cr_slime_idle"},"idle_shiver":{0:&"sfx_cr_slime_idle"},
+	"idle_bubble":{4:&"sfx_cr_slime_bubble"}}
 ## Float sums of pose times (ms) and a height that counts as the ground (texels).
 const TIME_EPS := 0.00001
 const GROUND_PX := 0.001
@@ -89,6 +101,8 @@ var lunge_scale := 1.0
 var pending := ""
 var aim := Vector3.ZERO
 var hit_ids := {}
+## The clip shown is heard by another sound (the duck): its pose sounds stay out.
+var _quiet := false
 var contact_targets: Array[Node3D] = []
 var paused := false
 var locomotion_enabled := true
@@ -230,6 +244,8 @@ func frame_at(t: float) -> int:
 func begin(clip: String) -> void:
 	state = clip
 	time_ms = 0.0
+	_quiet = false
+	_pose_sound(0)
 	if clip in LUNGES:
 		hit_ids.clear()
 		committed_direction = aim
@@ -251,7 +267,7 @@ func play_hurt() -> bool:
 	if dead or not data.timing_ms.has("hurt") or not (state=="hurt" or _may_cut()): return false
 	walker.halt()
 	begin("hurt")
-	_sfx(&"sfx_cr_slime_hurt")
+	_sfx(SOUND_HURT)
 	return true
 
 ## It ducks under a blow (a puddle form, SlimeBrain): it runs flat where it
@@ -260,6 +276,8 @@ func duck() -> bool:
 	if dead or acting() or not _may_cut() or not data.timing_ms.has(DUCK): return false
 	walker.halt()
 	begin(DUCK)
+	_quiet = true
+	_sfx(SOUND_DUCK)
 	return true
 
 ## Emerges from the ground; locomotion and attacks wait until it has finished.
@@ -329,7 +347,7 @@ func kill() -> void:
 	if state==WALK: begin(IDLE)
 	falling_after_death = height_px>GROUND_PX
 	fall_speed = 0.0
-	_sfx(&"sfx_cr_slime_death")
+	_sfx(SOUND_DEATH)
 	if not falling_after_death: begin(DEATH)
 
 func hit_window(t: float) -> bool:
@@ -430,6 +448,7 @@ func _advance_own(delta: float) -> void:
 		if not dead:
 			for key: String in events:
 				if is_equal_approx(time_ms,float(events[key])) and key!="anticipation": emit_marker(key)
+			if frame_at(time_ms)!=pose: _pose_sound(frame_at(time_ms))
 		_set_height(float(data.height_px[state][frame_at(time_ms)]))
 
 ## A lunge's pose ended: the body makes that pose's way (library.json
@@ -445,11 +464,18 @@ func _set_height(texels: float) -> void:
 	height_px = texels
 	if not airborne and texels>GROUND_PX:
 		# The chain is heard by its landings alone (user 2026-10-09: two sounds every 0.6 s are too dense).
-		if not (state==WALK and walker.gait==GAIT_CHASE): _sfx(&"sfx_cr_slime_hop")
+		if not (state==WALK and walker.gait==GAIT_CHASE): _sfx(SOUND_HOP)
 	elif airborne and texels<=GROUND_PX:
-		_sfx(&"sfx_cr_slime_land")
+		_sfx(SOUND_LAND)
+		# A form's own landing sound is heard where its lunge lands alone (user 2026-10-09: with every hop it is too dense).
+		if state in LUNGES and form.land_sound()!=&"": _sfx(form.land_sound())
 		var falls := Footfalls.of(self)
 		if falls!=null: falls.land(global_position,footfall_weight(),0.0,walker.heading(),Footfalls.CREATURE_STEP_DB)
+
+## The sound of the pose `pose` of its own clip beginning (POSE_SOUNDS).
+func _pose_sound(pose: int) -> void:
+	var sound: Variant = POSE_SOUNDS.get(state,{}).get(pose)
+	if sound!=null and not _quiet and not dead: _sfx(sound)
 
 ## Positional creature sound (A8), pitched by its size; silent outside a scene with an AudioDirector.
 func _sfx(id: StringName) -> void:

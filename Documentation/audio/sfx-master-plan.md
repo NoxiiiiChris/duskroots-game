@@ -354,6 +354,13 @@ base pitch; the player uses the neutral set.
 | `sfx_cr_slime_idle` | slime idle wobble | 3 | 1 | no | 0.5 | SFX | P | Small jelly slime wobbling in place, gentle gloopy jiggle with a tiny glassy shimmer, cute, dry, isolated |
 | `sfx_cr_slime_hurt` | slime hit | 3 | 0.5 | no | 0.6 | SFX | P | Small jelly slime hit, squishy splat with a tiny high squeak, close-mic, dry, isolated |
 | `sfx_cr_slime_death` | slime dies | 2 | 1 | no | 0.6 | SFX | P | Small jelly slime bursting into droplets, wet pop and a fading glassy ring, close-mic, dry, isolated |
+| `sfx_cr_slime_spit_swell` | slime swells before it spits | 3 | 1 | no | 0.6 | SFX | P | Small jelly slime swelling up with air, rising wet gurgle and a stretching rubbery creak that builds for one second, a dewy glassy ring inside the goo, close-mic, dry, isolated |
+| `sfx_cr_slime_spit` | slime flings its lump of gel | 4 | 0.5 | no | 0.6 | SFX | P | Small jelly slime spitting out a lump of goo, sharp wet pop and a short gooey whoosh, tiny glassy ring, close-mic, dry, isolated |
+| `sfx_cr_slime_lump_hit` | gel lump bursts where it lands | 4 | 0.5 | no | 0.6 | SFX | P | Lump of thick jelly splatting on the ground, short wet smack with flying droplets, tiny glassy ring, close-mic, dry, isolated |
+| `sfx_cr_slime_bubble` | idle variant: a bubble pops at the tip | 3 | 0.5 | no | 0.5 | SFX | P | Single thick bubble rising through jelly and popping at the top, round gloopy blip and a tiny glassy plink, cute, close-mic, dry, isolated |
+| `sfx_cr_slime_leaf` | sprout form lands (its leaves shake) | 3 | 0.5 | no | 0.5 | SFX | P | Small tuft of fresh leaves shaking once as a jelly body lands, short soft leafy rustle with a little wet wobble, close-mic, dry, isolated |
+| `sfx_cr_slime_sizzle` | magma form lands | 3 | 0.5 | no | 0.5 | SFX | P | Hot crusted lump of magma touching the ground, short sharp sizzle with a dull stony thud and a few ember crackles, close-mic, dry, isolated |
+| `sfx_cr_slime_duck` | puddle form runs flat under a blow | 3 | 0.5 | no | 0.5 | SFX | P | Jelly blob suddenly flattening into a puddle, quick wet slurp and a flat watery splat, tiny glassy ring, close-mic, dry, isolated |
 | `sfx_cr_moos_idle` | Moosling idle murmur | 4 | 1.2 | no | 0.5 | SFX | P | Tiny friendly moss creature murmuring softly, warm little coo with a hollow wooden flute breath and leaf rustle, cute, close-mic, dry |
 | `sfx_cr_moos_happy` | Moosling happy | 3 | 1 | no | 0.5 | SFX | P | Tiny friendly moss creature chirping happily, soft bright trill with a hollow wooden flute tone, cute, close-mic, dry |
 | `sfx_cr_moos_walk` | Moosling steps | 4 | 0.5 | no | 0.6 | SFX | P | Tiny soft mossy footsteps pattering on the ground with leafy rustle, close-mic, dry, isolated |

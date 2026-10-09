@@ -241,6 +241,7 @@ func run() -> void:
 		foe.queue_free()
 		await physics_frame
 	await _forms()
+	_sounds()
 	print("SLIME GAITS: %d checks, %d failures" % [checks,failures.size()])
 	print("SLIME_GAITS %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)
@@ -312,6 +313,22 @@ func _forms() -> void:
 	_check(ducked>0 and struck>ducked,"forms: the puddle form ducks under some of the player's blows (%d of %d)" % [ducked,ducked+struck])
 	for node: Node in [plain,frost,flame,water,foe]: node.queue_free()
 	await physics_frame
+
+## Every sound the Slime, its forms and its lump name is in the catalogue (an
+## unknown id would only warn once and stay silent in the game).
+func _sounds() -> void:
+	var catalogue: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio/sfx_catalogue.json"))
+	var ids: Array = [SlimeMotion.SOUND_HOP,SlimeMotion.SOUND_LAND,SlimeMotion.SOUND_HURT,SlimeMotion.SOUND_DEATH,SlimeMotion.SOUND_DUCK,GelLump.BURST_SOUND]
+	for clip: String in SlimeMotion.POSE_SOUNDS: ids.append_array((SlimeMotion.POSE_SOUNDS[clip] as Dictionary).values())
+	ids.append_array(SlimeForm.LAND_SOUNDS.values())
+	var unknown := ids.filter(func(id: StringName) -> bool: return not catalogue.has(str(id)))
+	_check(unknown.is_empty(),"sounds: all %d ids are in the catalogue %s" % [ids.size(),str(unknown)])
+	var library: Dictionary = FragmentMob._library(SlimeMotion.DATA_ROOT).data
+	var off: Array = []
+	for clip: String in SlimeMotion.POSE_SOUNDS:
+		for pose: int in SlimeMotion.POSE_SOUNDS[clip]:
+			if not library.timing_ms.has(clip) or pose>=(library.timing_ms[clip] as Array).size(): off.append("%s/%d" % [clip,pose])
+	_check(off.is_empty(),"sounds: every pose sound names a pose of its clip %s" % str(off))
 
 ## A check made every step: only its failure is told (once).
 func _check_quiet(ok: bool, what: String) -> void:

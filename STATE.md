@@ -44,7 +44,7 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
-- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt, slime spit.
+- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt.
 - Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due:
   `ancient_actor.gd` (590 lines, with Nerevyth), `fragment_mob.gd` (600 lines).
 - World contact, known limits: ponds slow a body but do not count as water; a
