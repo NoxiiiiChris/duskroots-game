@@ -103,6 +103,7 @@ var _offset := Vector2.ZERO
 var _streams: TerrainStreams
 var _landmarks := TerrainLandmarks.new()
 var _depths := TerrainDepths.new()
+var _rifts := TerrainRifts.new()
 ## A test stage (AncientStage, user 2026-09-30): every cell takes this climate
 ## biome ("" = the normal climate rules); set before the first chunk.
 var forced_climate := ""
@@ -534,6 +535,10 @@ func landmark_sites() -> TerrainLandmarks:
 ## The world's depth form sites (review tools, their streams).
 func depth_sites() -> TerrainDepths:
 	return _depths
+
+## The world's rift sites (the gates to its caves; they change no terrain).
+func rift_sites() -> TerrainRifts:
+	return _rifts
 
 ## Size (m) of a generator cell.
 func cell_metres() -> float:

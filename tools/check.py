@@ -226,6 +226,8 @@ commands = [
     # A4.8: cliff drops (walls and one-way rails, dug steps judged alone, the
     # closed rail over deep water, a shoved mob) and the fall damage rules.
     ('cliff-drop-tests', ['--headless', '--script', 'res://tests/test_cliff_drops.gd']),
+    # A4.8: caves (layouts per rift and tier walked to everywhere, rift sites).
+    ('cave-tests', ['--headless', '--script', 'res://tests/test_caves.gd']),
     # The damage numbers (text, colours, bundles of steady damage, the switch).
     ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
     # Water plants (2026-10-08): the scatter's water layer on the natural
