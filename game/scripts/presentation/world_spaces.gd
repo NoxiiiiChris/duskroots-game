@@ -172,6 +172,7 @@ func _swap_out() -> void:
 		if node!=null: app.add_child(node)
 	overworld.parked = false
 	app.tool_hud.configure(app.tool)
+	app.wheel_hud.configure(app.tool)
 	_overworld = {}
 	_sog_centre = rift.get("centre",Vector2(_return_position.x,_return_position.z))
 	rift = {}
