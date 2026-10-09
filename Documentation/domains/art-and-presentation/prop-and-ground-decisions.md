@@ -947,6 +947,29 @@ tools: `export_water_plants.gd` + `water_overview.py` (map),
 `capture_water_plants.gd` (game). Open: the look in the user's play test,
 the sounds (sound backlog).
 
+Follow-up 2026-10-09 (the merged state checked in the game, a GIF per
+point; `capture_water_plants.gd` gained `--lead`, `--mob`, `--biome`,
+`--gap`, a weather list and `>@<prop>` walks, `tools/review_gif.py` joins
+the frames):
+
+- **Reactions and wind stay as built** (user: "Passt so" for the strength
+  and length of the swing and for the wind per weather, clear 1 / cloudy
+  1.5 / rain 1.8).
+- **Ponds carry only what fits** (user, on a small pond covered by lily
+  pads and an oasis under three lotus leaves): a pond's floating leaves lie
+  wholly inside its outline and clear of each other
+  (`WorldWaterPlants.fits_pond`); a small pond keeps its bank stalks and
+  none or one leaf.
+- **Coral forms in deep special water**: left where they are (hidden from
+  about 3 m of water); their glow through the water is the visual finish's
+  (A8.5).
+- **Sounds: natural, dry, close**, four takes per rustle and three per
+  knock and plop (`sfx_prop_*`, sfx-master-plan 4.12), approved on the
+  listening page; plants on the bed stay silent.
+- Not captured: ruins and charred stumps run into (rigid by
+  `test_prop_touches.gd`), the magic biome in the world (prop stage
+  presets `aqua_magic`, `aqua_magic_special`).
+
 ## 2026-10-02 — World props batch 1: ruins and nature fillers (user decisions)
 
 Status: merged into main 2026-10-02 (the user reviewed the density on

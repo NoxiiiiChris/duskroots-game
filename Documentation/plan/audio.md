@@ -38,3 +38,6 @@ open details are asked, not decided.
 - **Codex (CLI) as second implementer** (e.g. synthesis tools or the audio
   system), Claude reviews; bus layout Master/Music/Ambience/SFX/UI behind the
   existing audio settings.
+- **Props a body passes** (user 2026-10-09): natural, dry, close foley;
+  rustles in four takes, knocks and the plop in three (`sfx_prop_*`);
+  plants under water stay silent.
