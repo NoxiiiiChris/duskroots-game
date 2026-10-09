@@ -234,6 +234,7 @@ func _build_terrain(stage: Node3D, cells: Dictionary, edits: TerrainEdits, colli
 			if collision:
 				stage.add_child(_overlay(data.steps,STEP_COLOUR))
 				stage.add_child(_overlay(data.walls,WALL_COLOUR))
+				for rails: PackedVector3Array in data.rails: stage.add_child(_overlay(rails,WALL_COLOUR))
 	return built
 
 func _overlay(faces: PackedVector3Array, colour: Color) -> MeshInstance3D:
@@ -275,6 +276,8 @@ func _verify(cells: Dictionary, edits: TerrainEdits, changed: Array, built: Dict
 static func _same_piece(a: Dictionary, b: Dictionary) -> bool:
 	for faces: String in ["floor","steps","walls"]:
 		if not _same_points(a[faces],b[faces]): return false
+	for held in range(CliffRails.SETS):
+		if not _same_points(a.rails[held],b.rails[held]): return false
 	if a.surfaces.keys().size()!=b.surfaces.keys().size(): return false
 	for key: String in a.surfaces:
 		if not b.surfaces.has(key) or not _same_points(a.surfaces[key].vertices,b.surfaces[key].vertices): return false

@@ -223,6 +223,17 @@ commands = [
     ('depth-form-tests', ['--headless', '--script', 'res://tests/test_depth_forms.gd']),
     # A4.8: the depth view (opens only in depressions, the dithered band).
     ('depth-view-tests', ['--headless', '--script', 'res://tests/test_depth_view.gd']),
+    # A4.8: cliff drops (walls and one-way rails, dug steps judged alone, the
+    # closed rail over deep water, a shoved mob) and the fall damage rules.
+    ('cliff-drop-tests', ['--headless', '--script', 'res://tests/test_cliff_drops.gd']),
+    # The damage numbers (text, colours, bundles of steady damage, the switch).
+    ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
+    # Water plants (2026-10-08): the scatter's water layer on the natural
+    # terrain (determinism, habitats, depth ranges, special and frozen water).
+    ('water-plant-tests', ['--headless', '--script', 'res://tests/test_water_plants.gd']),
+    # Props answer passing bodies (2026-10-08): who is touched and how, soft
+    # bushes, the touched props round a body, the shader's shake slots.
+    ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),

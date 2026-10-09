@@ -70,6 +70,10 @@ Moosling, Fadenfuchs, Glutkäfer, Eisschnepfe, Kiesel-Molch) did not meet it;
 the package that brings them to it is worked figure by figure, each figure in
 its own session with its own questions, review and approval (user 2026-10-02;
 state and decisions in "Locomotion rework package" at the end of this section).
+Done and approved: Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch and, since
+2026-10-08, the Glutkäfer (tripod walk and scuttle, quick step turns instead
+of a hop, a natural stance, an extended rig, four idle variants; details in
+`docs/pipeline/README.md` "Glutkäfer (runtime v2)"); open: Eisschnepfe, Slime.
 
 **One world-contact rule for all actors** (player, every mob, Ancients, future
 ones):
@@ -317,7 +321,7 @@ implementation and numbers in
   only); `CameraTremor` has no settings entry; the locomotion rework package
   for the Rifthollow and the existing mobs is in progress, figure by figure
   (see "Locomotion rework package" below; shared foundation and Moosling done,
-  user 2026-10-02; Rifthollow done, approved 2026-10-03; Fadenfuchs done, approved 2026-10-04; Kiesel-Molch done, approved 2026-10-06); the new sounds of the blows come later with the audio
+  user 2026-10-02; Rifthollow done, approved 2026-10-03; Fadenfuchs done, approved 2026-10-04; Kiesel-Molch done, approved 2026-10-06; Glutkäfer done, approved 2026-10-08; Eisschnepfe done, approved 2026-10-09); the new sounds of the blows come later with the audio
   package (user 2026-10-02).
 
 #### Locomotion rework package (user 2026-10-02)
@@ -332,9 +336,21 @@ Moosling (done, approved 2026-10-02), the Rifthollow (done, approved
 (done, approved 2026-10-06, branch `claude/relaxed-wright-e276c2`: walk 8
 poses, the ram sprint a planned bound run along the eight directions, a heavy
 hop turn in a fight, pace by size, one pivot; `FragmentStride` leads a fragment
-mob whose export brings gaits, the other two fragment mobs keep the old path
-until their turn), then Glutkäfer, Eisschnepfe and Slime (open; next the
-Glutkäfer, in a fresh session). Per figure the user is
+mob whose export brings gaits), the Glutkäfer (done, approved 2026-10-08,
+branch `claude/peaceful-stonebraker-60b8a2`: a tripod walk of 6 poses and a
+scuttle of 4 for the chase, quick step turns in a fight instead of a hop, a
+natural stance for every clip, an extended rig, a reworked idle with four
+variants and their sounds, the bite standing, pace by size, one pivot), the
+Eisschnepfe (done, approved 2026-10-09, branch `claude/bold-greider-c32efc`:
+the rule read for a bird: a planned hop of 6 poses and hop turns on the
+ground; in the air its body flies on smoothly and its wing poses change at the
+100 ms beat (`FragmentFlight`: flap, glide, hover, climb, sink, banked curves,
+an octant per clip), the takeoff and landing clips carry the height at the
+ground, an attack starts on a beat facing its prey; wings of 10 bones, stance
+B, four perch variants, three versions of the wing beat and two of the dive, a
+third attack (the Eissplitter-Salve with `IceShard`, the first flying object,
+test values), pace by size also in the air, one pivot, 13 new sounds), then
+the Slime (open; in a fresh session). Per figure the user is
 asked how the rule reads for it (Slime hops, Eisschnepfe flies and hops,
 Fadenfuchs runs and jumps, Kiesel-Molch rams).
 

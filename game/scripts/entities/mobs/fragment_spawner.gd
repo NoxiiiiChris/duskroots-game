@@ -79,7 +79,9 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> void:
 		"glutkaefer":
 			mob = Glutkaefer.new()
 			(mob as Glutkaefer).spat.connect(_on_spat)
-		"eisschnepfe": mob = Eisschnepfe.new()
+		"eisschnepfe":
+			mob = Eisschnepfe.new()
+			(mob as Eisschnepfe).shards_flung.connect(_on_shards_flung)
 		_: mob = Kieselmolch.new()
 	var generation: int = director.spawn_generation.get(id,0)
 	var rule: Dictionary = KINDS[kind]
@@ -97,6 +99,7 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> void:
 	mob.global_position = hit.position
 	mob.home = hit.position
 	mob.defeated.connect(_on_defeated.bind(id,kind))
+	record.damaged.connect(DamageNumbers.on_creature.bind(mob,mob.body_height))
 	mobs[id] = mob
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
 
@@ -116,7 +119,7 @@ func clear() -> void:
 	mobs.clear()
 	chunk_spawns.clear()
 	for child: Node in get_children():
-		if child is SlagPuddle: child.queue_free()
+		if child is SlagPuddle or child is IceShard: child.queue_free()
 
 ## Mining noise at `at` (the dissolved materials): beetles hear any mining,
 ## the Eisschnepfe smashed ice, snow and crystal.
@@ -137,6 +140,15 @@ func _on_spat(mob: Glutkaefer, at: Vector3) -> void:
 	var impacts := WorldImpacts.of(self)
 	if impacts!=null: impacts.strike({"at":puddle.global_position,"reach":SlagPuddle.RADIUS,"source":mob,"player":false,"mobs":false,
 		"element":"flame","weight":SlagPuddle.SPLAT_WEIGHT,"ground":true})
+
+## The Eisschnepfe's salvo: each shard flies to its spot on the ground.
+func _on_shards_flung(mob: Eisschnepfe, from: Vector3, targets: Array[Vector3]) -> void:
+	for target: Vector3 in targets:
+		var hit := director.world.terrain_ray(target.x,target.z)
+		var shard := IceShard.new()
+		add_child(shard)
+		shard.launch(mob,from,hit.position if not hit.is_empty() else target,Eisschnepfe.SHARD_DAMAGE*mob.size_factor,
+			[{"id":"chilled","duration":Eisschnepfe.SHARD_CHILL_SECONDS,"magnitude":Eisschnepfe.CHILL_SLOW}],str(mob.entity.archetype_id),mob.size_factor)
 
 func _on_defeated(mob: FragmentMob, id: String, kind: String) -> void:
 	if mobs.get(id)!=mob: return

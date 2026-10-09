@@ -2,15 +2,24 @@ class_name WorldPropField
 extends RefCounted
 ## Props and world finds of the resident chunks (split out of
 ## GeneratedWorld in A4.5): placing the scatter, rift remnants, shape
-## splinters, Ancient traces and ruins on their chunk's ground (job by job), the
-## columns solid props block for edits, the dissolvable ones by key and
-## column, dropping dissolved ones, cover plants hidden by edits, and props
-## an undo brings back once their ground is re-meshed.
+## splinters, Ancient traces, ruins and water plants on their chunk's ground
+## (job by job), the columns solid props block for edits, the dissolvable
+## ones by key and column, dropping dissolved ones, cover and water plants
+## hidden by edits, and props an undo brings back once their ground is
+## re-meshed.
 
 var world: GeneratedWorld
 
 ## Props narrower than this still block edits under their foot.
 const MIN_PROP_RADIUS := 0.25
+## A water plant's node carries its spot (WorldWaterPlants.spot) under this meta.
+const WATER_META := "water_spot"
+## A prop a passing body touches carries WorldPropScatter.touch_of under
+## this meta; they are found by the TOUCH_CELL (m) they stand in. A bush
+## slows a body within BUSH_CORE of its reach (WorldGait).
+const TOUCH_META := "touch"
+const TOUCH_CELL := 2.0
+const BUSH_CORE := 0.75
 
 ## Extra glades kept free of props (e.g. the starter Moosling): [position, radius].
 var clearings: Array = []
@@ -26,6 +35,9 @@ var _chunk_keys := {}
 ## Chunk key -> {prop key: true}: props an undo brings back once the
 ## chunk's ground is re-meshed.
 var _regrowing := {}
+## Touchable props: touch cell -> [node], and chunk key -> [[cell, node]].
+var _touch_cells := {}
+var _chunk_touch := {}
 
 ## Props go through the job queue one by one (ray + node per prop), as jobs
 ## of their chunk (evicting it drops the waiting ones). `only` (prop keys)
@@ -35,6 +47,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 	if only.is_empty():
 		_chunk_props[key] = []
 		_chunk_keys[key] = []
+		_forget_touch(key)
 	var chunk := Vector2i(coord.x,coord.y)
 	var ruins: Array[Dictionary] = []
 	var sites: Array[Vector2] = []
@@ -58,10 +71,15 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			var leaves := TreeLeafEmitter.create(candidate.prop,world.props,str(world.cell_at(candidate.x,candidate.z).get("biome","")),candidate.x,candidate.z)
 			if leaves!=null: prop.add_child(leaves)
 			body.add_child(prop)
+			_note_touch(key,prop,candidate.prop)
 			var claimed := _claim_prop_columns(key,candidate)
 			if not MaterialRegistry.prop_yield(candidate.prop).is_empty():
 				if claimed.is_empty(): claimed.append(TerrainEdits.column_at(candidate.x,candidate.z))
 				_register_prop(key,{"key":str(candidate.key),"node":prop,"prop":candidate.prop,"chunk":chunk,"columns":claimed,"remnant":{}}))
+	var plants := _waters()
+	for candidate: Dictionary in plants.candidates(coord) if plants!=null else []:
+		if not only.is_empty() and not only.has(str(candidate.key)): continue
+		world.queue_job("prop",key,func() -> void: _place_water(body,key,chunk,candidate,sites,ruins))
 	var remnant := WorldRemnants.candidate(world.runtime.seed,coord)
 	if not remnant.is_empty() and (only.is_empty() or only.has(remnant.key)) and not world.edits.is_removed(chunk,remnant.key):
 		world.queue_job("remnant",key,func() -> void:
@@ -122,6 +140,55 @@ func _standing_hit(body: StaticBody3D, x: float, z: float, plates := true) -> Di
 	var hit := world.terrain_ray(x,z)
 	return hit if not hit.is_empty() and hit.collider==body else {}
 
+## A water plant of a chunk (WorldWaterPlants) on its natural water: a
+## floating one on the surface, the others on the ground the terrain gives
+## under their spot. Like a cover plant it can be dissolved, and it never
+## regrows.
+func _place_water(body: StaticBody3D, key: String, chunk: Vector2i, candidate: Dictionary, sites: Array[Vector2], ruins: Array[Dictionary]) -> void:
+	if world.edits.is_removed(chunk,str(candidate.key)) or in_clearing(candidate.x,candidate.z): return
+	if RuinSites.keeps_clear(sites,ruins,candidate.x,candidate.z): return
+	var column := TerrainEdits.column_at(candidate.x,candidate.z)
+	if not world.structures.plate_levels(column).is_empty(): return
+	var y := WorldWaterPlants.surface_y(candidate.water)
+	if str(candidate.habitat)!=WorldWaterPlants.AFLOAT:
+		var hit := world.terrain_ray(candidate.x,candidate.z)
+		if hit.is_empty() or hit.collider!=body: return
+		y = hit.position.y
+	var prop := WorldPropScatter.build(candidate,y)
+	prop.set_meta(WATER_META,candidate.water)
+	body.add_child(prop)
+	_note_touch(key,prop,candidate.prop)
+	prop.visible = _water_stays(body,prop)
+	if not MaterialRegistry.prop_yield(candidate.prop).is_empty():
+		_register_prop(key,{"key":str(candidate.key),"node":prop,"prop":candidate.prop,"chunk":chunk,"columns":[column],"remnant":{}})
+
+## Whether a water plant still stands in what it grew in (user 2026-10-08:
+## the plants follow the natural water): unedited ground, a pond no edit
+## has dug into, a brook's bed the water model has not dried. A lake keeps
+## its level, so its plants only need their ground.
+func _water_stays(body: StaticBody3D, node: Node3D) -> bool:
+	if world.edits.has_column(TerrainEdits.column_at(node.position.x,node.position.z)): return false
+	var water: Dictionary = node.get_meta(WATER_META)
+	if int(water.pond)>=0:
+		var pools: Array = body.get_meta("pools",[])
+		for index in range(pools.size()):
+			if str(pools[index].kind)!="pond": continue
+			var pool := body.get_node_or_null("Pool%d_pond" % index) as Node3D
+			return pool==null or pool.visible
+	if water.has("bed"): return world.water==null or not world.water.dry.has(water.bed)
+	return true
+
+## The chunk's water plants on the cached terrain field (made again when
+## the field is).
+var _water_plants: WorldWaterPlants
+
+func _waters() -> WorldWaterPlants:
+	var field := _field()
+	var natural: TerrainNaturalField = world.authority.natural if world.authority!=null else null
+	if _water_plants==null or _water_plants.field!=field:
+		_water_plants = WorldWaterPlants.create(world.runtime.seed,world.props,field,natural)
+	return _water_plants
+
 ## Solid props block edits on the columns under their foot (returned: the
 ## disc round their footprint, which may lie beside the anchor), and so does
 ## every ruin piece (protected), however small.
@@ -149,6 +216,48 @@ func _claim_prop_columns(key: String, candidate: Dictionary) -> Array:
 			_chunk_props[key].append(column)
 			claimed.append(column)
 	return claimed
+
+## Notes a placed prop a passing body touches (WorldPropScatter.touch_of).
+func _note_touch(chunk_key: String, node: Node3D, prop: Dictionary) -> void:
+	var touch := WorldPropScatter.touch_of(prop)
+	if touch.is_empty(): return
+	node.set_meta(TOUCH_META,touch)
+	var cell := _touch_cell(node.position.x,node.position.z)
+	if not _touch_cells.has(cell): _touch_cells[cell] = []
+	_touch_cells[cell].append(node)
+	if not _chunk_touch.has(chunk_key): _chunk_touch[chunk_key] = []
+	_chunk_touch[chunk_key].append([cell,node])
+
+func _forget_touch(chunk_key: String) -> void:
+	for entry: Array in _chunk_touch.get(chunk_key,[]):
+		var nodes: Array = _touch_cells.get(entry[0],[])
+		nodes.erase(entry[1])
+		if nodes.is_empty(): _touch_cells.erase(entry[0])
+	_chunk_touch.erase(chunk_key)
+
+static func _touch_cell(x: float, z: float) -> Vector2i:
+	return Vector2i(floori(x/TOUCH_CELL),floori(z/TOUCH_CELL))
+
+## The standing props a body of `radius` m at `position` touches (their
+## reach and the body's meet), dissolved and hidden ones left out.
+func touched(position: Vector3, radius: float) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var home := _touch_cell(position.x,position.z)
+	for dz in range(-1,2):
+		for dx in range(-1,2):
+			for node: Variant in _touch_cells.get(home+Vector2i(dx,dz),[]):
+				if not is_instance_valid(node) or not (node as Node3D).visible: continue
+				var prop := node as Node3D
+				var reach: float = prop.get_meta(TOUCH_META).reach
+				if Vector2(prop.position.x-position.x,prop.position.z-position.z).length()<reach+radius: result.append(prop)
+	return result
+
+## Whether `position` lies in a bush (a body there is slowed, WorldGait).
+func in_bush(position: Vector3) -> bool:
+	for prop: Node3D in touched(position,0.0):
+		var touch: Dictionary = prop.get_meta(TOUCH_META)
+		if touch.bush and Vector2(prop.position.x-position.x,prop.position.z-position.z).length()<float(touch.reach)*BUSH_CORE: return true
+	return false
 
 func _register_prop(chunk_key: String, entry: Dictionary) -> void:
 	_props_by_key[entry.key] = entry
@@ -238,12 +347,14 @@ func in_clearing(x: float, z: float) -> bool:
 	return false
 
 ## Non-solid cover plants on edited columns disappear with the old ground
-## (and come back when an undo leaves the column unedited again).
+## (and come back when an undo leaves the column unedited again); water
+## plants also where their water is gone (_water_stays).
 func hide_cover(body: StaticBody3D) -> void:
 	for child: Node in body.get_children():
 		if not child.has_meta("prop_id") or not child is Node3D: continue
 		var node := child as Node3D
-		node.visible = not world.edits.has_column(TerrainEdits.column_at(node.position.x,node.position.z))
+		if node.has_meta(WATER_META): node.visible = _water_stays(body,node)
+		else: node.visible = not world.edits.has_column(TerrainEdits.column_at(node.position.x,node.position.z))
 
 ## Places the props an undo brought back in a resident chunk.
 func regrow(key: String, body: StaticBody3D) -> void:
@@ -258,6 +369,7 @@ func keys_on(column: Vector2i) -> Array:
 ## Forgets an evicted chunk's props, blocked columns and pending regrowth.
 func detach(key: String) -> void:
 	_regrowing.erase(key)
+	_forget_touch(key)
 	for column: Vector2i in _chunk_props.get(key,[]):
 		var count: int = _prop_columns.get(column,0)-1
 		if count<=0: _prop_columns.erase(column)

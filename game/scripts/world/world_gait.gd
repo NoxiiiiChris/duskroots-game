@@ -6,8 +6,9 @@ extends RefCounted
 ## "brook" (flowing stream water, a generated stream's or a course of the
 ## water model: the plain clips, with splashes), "pond" (ponds, lava, also
 ## the water model's), "swim" (deep water), "trudge" (snow and swamp ground,
-## built snow; never a plate, a floor or a world prop's paving) or "" (plain
-## ground). The gait sets the player's speed factor and gait clip.
+## built snow; never a plate, a floor or a world prop's paving), "bush" (a
+## bush walked through, user 2026-10-08: the plain clips, slower) or ""
+## (plain ground). The gait sets the player's speed factor and gait clip.
 
 ## Wading speed factor on shallow water cells; ponds and lava slow a little less.
 const SHALLOW_SPEED := 0.55
@@ -16,9 +17,11 @@ const POND_SPEED := 0.7
 ## 2026-10-01: everywhere, also at lake level).
 const TRUDGE_SPEED := 0.85
 const STREAM_SPEED := 0.85
+## A bush is walked through like stream water (user 2026-10-08).
+const BUSH_SPEED := 0.85
 ## Speed factor per gait. Deep water is closed off; swimming keeps the full
 ## speed until its mechanic is decided.
-const SPEED := {"":1.0,"wade":SHALLOW_SPEED,"pond":POND_SPEED,"stream":STREAM_SPEED,"brook":STREAM_SPEED,"trudge":TRUDGE_SPEED,"swim":1.0}
+const SPEED := {"":1.0,"wade":SHALLOW_SPEED,"pond":POND_SPEED,"stream":STREAM_SPEED,"brook":STREAM_SPEED,"trudge":TRUDGE_SPEED,"bush":BUSH_SPEED,"swim":1.0}
 ## Biomes and built materials whose ground is trudged through.
 const TRUDGE_BIOMES := ["snow","swamp"]
 const TRUDGE_MATERIALS := ["snow"]
@@ -47,7 +50,15 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if TerrainAsh.live_lava(world,cell) or TerrainPools.open_water(world.pool_at(position.x,position.z)): return "pond"
 	var bed := _bed(world,position,cell)
 	if not bed.is_empty() and _in_stream(position,int(bed.level)): return "brook"
-	return "trudge" if str(cell.get("biome","")) in TRUDGE_BIOMES and _on_terrain(world,position) else ""
+	if str(cell.get("biome","")) in TRUDGE_BIOMES and _on_terrain(world,position): return "trudge"
+	return "bush" if world.prop_field.in_bush(position) else ""
+
+## Whether a snow layer lies where a body at `position` stands: the ground
+## it trudges through is snow (the biome's, or built snow), not swamp.
+static func in_snow(world: GeneratedWorld, position: Vector3) -> bool:
+	if at(world,position)!="trudge": return false
+	# Edited ground is trudged through only as built snow.
+	return world.edits.has_column(TerrainEdits.column_at(position.x,position.z)) or str(world.cell_at(position.x,position.z).get("biome",""))=="snow"
 
 ## Whether a resident cell is a generated stream's that still carries open
 ## water (not lava, not frozen: a snow stream or a bed in a frozen lake, not

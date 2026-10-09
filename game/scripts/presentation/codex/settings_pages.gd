@@ -115,6 +115,7 @@ static func _general(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(TAB_KEYS["general"]))
 	_option(page,menu,"general/language",LANGUAGE_KEYS.map(_t)).name = "Language"
 	page.note(_t("SET_LANGUAGE_NOTE"))
+	_toggle(page,menu,"general/damage_numbers").name = "DamageNumbers"
 
 static func _graphics(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(TAB_KEYS["graphics"]))

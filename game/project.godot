@@ -100,3 +100,15 @@ sun_direction={
 "type": "vec3",
 "value": Vector3(-0.574, 0.819, 0)
 }
+prop_shake_now={
+"type": "float",
+"value": 0.0
+}
+world_wind={
+"type": "float",
+"value": 1.0
+}
+world_rain={
+"type": "float",
+"value": 0.0
+}
