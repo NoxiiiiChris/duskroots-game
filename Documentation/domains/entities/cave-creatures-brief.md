@@ -75,6 +75,19 @@ Measured on the models: Erzknacker 1.1 m long, 0.91 m wide, 0.38 m high at the b
 crystals); Hohlspinne 1.15 m over the leg tips, 0.56 m high (the size of the blockout picked as
 "mittel", whose label said 1.05 m).
 
+## Paces and steps (user, 2026-10-09)
+
+For comparison: the player walks 1.9 and runs 3.9 m/s; the Glutkäfer walks 0.3, the Kiesel-Molch rams at 2.0 m/s.
+
+| Creature | Decision |
+|---|---|
+| Erzknacker | Walk **0.4 m/s** (tripod, 6 poses), charge run **2.0 m/s** (4 poses): just faster than the player's walk, running escapes it. Its step is heard **by distance**: a heavy tread every 0.4 m |
+| Hohlspinne | Creep **0.6 m/s** (8 poses), scuttle **2.6 m/s** (4 poses): faster than the player's walk, slower than the run. **No step sound of its own** (a lurking hunter; the ground under it is heard softly) |
+| Glimmfalter | The swarm wanders at **0.7 m/s** and scatters at **3.0 m/s** |
+
+Told and not objected: on the spot the beetle and the spider turn in steps, in a fight in quick steps
+(as the Glutkäfer, no hop); the spider walks in alternating fours.
+
 ## Open points of the cave creatures (asked before the matching step)
 
 Values (health, damage, paces), the element variants' colours on the spider and
