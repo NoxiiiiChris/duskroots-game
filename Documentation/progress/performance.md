@@ -114,6 +114,15 @@ Measure first; every look change goes to the user with before/after shots.
 - Water plants (2026-10-08): a wet chunk reads up to 256 natural columns
   (`WorldWaterPlants.candidates`, plus the shore search of bank plants) when
   its props are placed; dry chunks return after about 100 field lookups.
+  Looked through on 2026-10-09 (nothing measured): a wet chunk without a
+  pond no longer hashes its dry cells (the seed hash of a 1 m cell came
+  before the wet test: up to 256 SHA-256 per chunk, now only the wet
+  cells'); the rest is cached column reads (`TerrainNaturalField`), the
+  shore search runs only for bank plants that passed their roll.
+  `PropTouches` allocates the actor group's array every physics frame and
+  reads 3 x 3 touch cells per moving actor: left as is (small, and no cheaper
+  form keeps every actor's touch); a touch sound adds one `AudioDirector`
+  call per actor at most every 0.28 s.
 
 ## Seen while measuring
 

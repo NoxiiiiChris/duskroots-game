@@ -95,8 +95,12 @@ func candidates(coord: ChunkCoord) -> Array[Dictionary]:
 	var wet := _wet_cells(coord)
 	if wet.is_empty() and ponds.is_empty(): return result
 	var cell := WorldPropScatter.CHUNK_METRES/CELLS_PER_AXIS
+	var afloat: Array[Vector3] = []
+	# Grid cells that each lie in one generator cell can be told dry before their roll.
+	var early := ponds.is_empty() and is_zero_approx(fmod(field.metres,cell))
 	for gy in range(CELLS_PER_AXIS):
 		for gx in range(CELLS_PER_AXIS):
+			if early and not wet.has(_cell_of(coord.x*WorldPropScatter.CHUNK_METRES+(gx+0.5)*cell,coord.y*WorldPropScatter.CHUNK_METRES+(gy+0.5)*cell)): continue
 			var cell_key := coord.key()+"/"+str(gx)+","+str(gy)
 			var digest := _seed.domain_hash(DOMAIN,cell_key)
 			var x := coord.x*WorldPropScatter.CHUNK_METRES+(gx+WorldPropScatter.roll_unit(digest,"x"))*cell
@@ -112,6 +116,11 @@ func candidates(coord: ChunkCoord) -> Array[Dictionary]:
 			if habitat==BANK and str(water.kind)=="lake" and not near_shore(TerrainEdits.column_at(x,z)): continue
 			var prop := _catalog.pick_water(WorldPropScatter.roll(digest,"pick"),biome,habitat,float(water.depth),bool(water.special))
 			if prop.is_empty(): continue
+			if habitat==AFLOAT and int(water.pond)>=0:
+				# A pond's floating leaves lie inside its outline, clear of each other (user 2026-10-09).
+				var reach := WorldPropScatter.ground_rect(prop).size.x*0.5
+				if not fits_pond(ponds[int(water.pond)],prop,x,z) or _crowded(afloat,x,z,reach): continue
+				afloat.append(Vector3(x,z,reach))
 			result.append({"prop":prop,"x":x,"z":z,"flip":false,"biome":biome,"key":LAYER+":"+cell_key,"habitat":habitat,"water":water})
 	return result
 
@@ -217,6 +226,20 @@ func _wet_cells(coord: ChunkCoord) -> Dictionary:
 			for dy in range(-1,2):
 				for dx in range(-1,2): wet[Vector2i(cx+dx,cy+dy)] = true
 	return wet
+
+## Whether the whole ground of a floating plant at (x, z) lies on a pond's
+## water (its sprite's corners inside the outline).
+static func fits_pond(pond: Dictionary, prop: Dictionary, x: float, z: float) -> bool:
+	for corner: Vector2 in WorldPropScatter.ground_corners(prop):
+		if TerrainPools.distance(pond,x+corner.x,z+corner.y)>=0.0: return false
+	return true
+
+## Whether floating leaves of `reach` m at (x, z) would lie over others
+## ((x, z, reach) each).
+static func _crowded(others: Array[Vector3], x: float, z: float, reach: float) -> bool:
+	for other: Vector3 in others:
+		if Vector2(x-other.x,z-other.y).length()<reach+other.z: return true
+	return false
 
 static func _near_pond(ponds: Array[Dictionary], x: float, z: float) -> bool:
 	for pond: Dictionary in ponds:

@@ -2359,6 +2359,80 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_prop_bump_cactus": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_prop_bump_cactus/sfx_prop_bump_cactus_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_bump_cactus/sfx_prop_bump_cactus_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_bump_cactus/sfx_prop_bump_cactus_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_prop_bump_tree": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_prop_bump_tree/sfx_prop_bump_tree_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_bump_tree/sfx_prop_bump_tree_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_bump_tree/sfx_prop_bump_tree_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_prop_leaf_plop": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_prop_leaf_plop/sfx_prop_leaf_plop_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_leaf_plop/sfx_prop_leaf_plop_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_leaf_plop/sfx_prop_leaf_plop_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_prop_rustle_bush": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_bush/sfx_prop_rustle_bush_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_bush/sfx_prop_rustle_bush_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_bush/sfx_prop_rustle_bush_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_bush/sfx_prop_rustle_bush_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_prop_rustle_dry": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_dry/sfx_prop_rustle_dry_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_dry/sfx_prop_rustle_dry_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_dry/sfx_prop_rustle_dry_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_dry/sfx_prop_rustle_dry_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_prop_rustle_leafy": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_leafy/sfx_prop_rustle_leafy_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_leafy/sfx_prop_rustle_leafy_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_leafy/sfx_prop_rustle_leafy_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_leafy/sfx_prop_rustle_leafy_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_prop_rustle_reed": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_reed/sfx_prop_rustle_reed_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_reed/sfx_prop_rustle_reed_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_reed/sfx_prop_rustle_reed_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_prop_rustle_reed/sfx_prop_rustle_reed_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_rift_dissolve": {
   "bus": "SFX",
   "files": [

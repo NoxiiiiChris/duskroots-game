@@ -8,6 +8,7 @@ extends SceneTree
 ## carries the snow biome's bank plants only, the special waters' plants
 ## stand in special waters only, lava and puddles carry none; a plant under
 ## water moves with the swell and one in running water with the current;
+## a pond's floating leaves lie inside its outline and clear of each other;
 ## and the test seeds show every habitat and every kind of water.
 
 const SEEDS := ["1","2","3"]
@@ -17,6 +18,7 @@ const SEARCH := 18
 const JUDGED := 48
 const KINDS := ["lake","pond","brook","bank"]
 
+var pond_leaves := 0
 var checks := 0
 var failures := 0
 
@@ -55,6 +57,7 @@ func run() -> void:
 			# The second set reads its chunks in the opposite order.
 			check(_ids(found)==_ids(again.candidates(coord)),"seed %s chunk %s: the same plants on every read" % [seed_text,coord.key()])
 			var ponds := plants.ponds_of(coord)
+			_judge_ponds(found,ponds,"seed %s chunk %s" % [seed_text,coord.key()])
 			for candidate: Dictionary in found:
 				var water := plants.spot(candidate.x,candidate.z,ponds)
 				var place := "seed %s %s (%.1f, %.1f) %s" % [seed_text,candidate.key,candidate.x,candidate.z,candidate.prop.id]
@@ -73,6 +76,7 @@ func run() -> void:
 		check(habitats.has(habitat),"the seeds show the habitat "+habitat)
 	for kind: String in KINDS:
 		check(kinds.has(kind),"the seeds show plants of the water kind "+kind)
+	check(pond_leaves>0,"the seeds show floating leaves on a pond")
 	print("WATER PLANTS: %d plants in %d wet chunks (%.1f per chunk), %d special, %d at frozen water" % [total,wet,float(total)/maxf(1.0,float(wet)),special,frozen])
 	print("WATER PLANT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
@@ -103,6 +107,19 @@ func _judge(candidate: Dictionary, water: Dictionary, place: String, shore: bool
 	var running: bool = depth>0.0 and not water.still and not water.frozen
 	var wanted := WorldWaterPlants.SWELL if candidate.habitat==WorldWaterPlants.BED else (WorldWaterPlants.FLOW if running else "")
 	check(motion==wanted,place+": moved by '%s'" % wanted)
+
+## A pond's floating leaves lie wholly on its water and clear of each
+## other (user 2026-10-09: small ponds carry only what fits into them).
+func _judge_ponds(found: Array[Dictionary], ponds: Array[Dictionary], place: String) -> void:
+	var lying: Array[Dictionary] = []
+	for candidate: Dictionary in found:
+		if candidate.habitat!=WorldWaterPlants.AFLOAT or int(candidate.water.pond)<0: continue
+		pond_leaves += 1
+		check(WorldWaterPlants.fits_pond(ponds[int(candidate.water.pond)],candidate.prop,candidate.x,candidate.z),"%s %s: floats inside its pond's outline" % [place,candidate.prop.id])
+		var reach := WorldPropScatter.ground_rect(candidate.prop).size.x*0.5
+		for other: Dictionary in lying:
+			check(Vector2(candidate.x-other.x,candidate.z-other.z).length()>=reach+float(other.reach),"%s %s: clear of the pond's other leaves" % [place,candidate.prop.id])
+		lying.append({"x":candidate.x,"z":candidate.z,"reach":reach})
 
 func _plants(seed_text: String, catalog: WorldPropCatalog) -> WorldWaterPlants:
 	var generator := TerracedWorldGenerator.create(WorldSeed.create(seed_text),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)

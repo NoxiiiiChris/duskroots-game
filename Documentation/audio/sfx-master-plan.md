@@ -75,7 +75,8 @@ generated with the **ElevenLabs Sound Effects API** (user decision
 `step`, `amb`, `wx` (weather/water), `act` (actions/tools), `rift`, `fus`
 (fusion), `bld` (building/furniture), `cft` (planned crafting), `ui`,
 `codex`, `map`, `note` (notifications), `ply` (player feedback/status),
-`vox` (Rifthollow voice), `cr` (creatures), `mys` (mystery), `cave`.
+`vox` (Rifthollow voice), `cr` (creatures), `mys` (mystery), `cave`,
+`prop` (props a body passes).
 
 ## 4. Catalogue
 
@@ -474,6 +475,20 @@ base pitch; the player uses the neutral set.
 | `sfx_cave_trickle` | stones trickle down | 3 | 1.5 | no | 0.5 | Ambience | P | Small stones and grit trickling down a rock wall in a cave, dry, isolated |
 | `sfx_cave_rumble` | deep cave rumble | 2 | 4 | no | 0.3 | Ambience | P | Deep distant rumble moving through rock underground, ominous and slow |
 | `sfx_cave_breath` | cave "breathes" (unease) | 2 | 4 | no | 0.3 | Ambience | P | Low slow airflow through a dark cave passage like a giant breathing, hollow and eerie |
+
+### 4.12 Props a body passes (user 2026-10-09: natural, dry, close)
+
+Played by `PropTouches` when a moving body touches a prop.
+
+| ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
+|---|---|---|---|---|---|---|---|---|
+| `sfx_prop_rustle_reed` | a body walks or swims through reeds and water plants | 4 | 0.6 | no | 0.6 | SFX | P | A person brushing past tall dry reeds and cattail stalks at a lake shore, stiff stalks swishing and clacking lightly against each other, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_rustle_bush` | a body pushes through a bush | 4 | 0.7 | no | 0.6 | SFX | P | A person pushing through a dense leafy bush, full rustle of many leaves and thin twigs bending and springing back, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_rustle_leafy` | a body walks through a leafy cover plant (flowers, ferns) | 4 | 0.5 | no | 0.6 | SFX | P | A leg brushing through a small fern and soft flower stems, short gentle swish of fresh green leaves, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_rustle_dry` | a body walks through a dry cover plant (thorn bush, seed stalks) | 4 | 0.5 | no | 0.6 | SFX | P | A leg brushing through brittle dry stalks and withered twigs, short crisp papery crackle and scrape, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_bump_tree` | a body runs into a tree | 3 | 0.7 | no | 0.6 | SFX | P | A small person bumping a shoulder into a tree trunk, dull soft wooden thud followed by a short shiver of leaves above, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_bump_cactus` | a body runs into a cactus | 3 | 0.6 | no | 0.6 | SFX | P | A small person bumping into a thick fleshy cactus, dull hollow watery thump with a light scratch of spines on leather, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_leaf_plop` | floating leaves are pushed aside | 3 | 0.5 | no | 0.6 | SFX | P | A floating lily pad pushed aside on calm pond water, single small soft plop and a tiny lapping ripple, close-mic, dry, no reverb, isolated game foley |
 
 ## 5. Generation workflow
 
