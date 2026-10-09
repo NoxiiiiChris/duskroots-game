@@ -15,6 +15,8 @@ extends SceneTree
 ##   * a reopened world reads the cave's saved edits again;
 ##   * what the figure's glow showed is remembered (CaveMemory), saved with
 ##     the cave and dropped like its edits;
+##   * the tool keeps its selection through the rift; roof forms are not
+##     built underground;
 ##   * deleting the world takes its caves along.
 
 const SEED := "1"
@@ -66,6 +68,8 @@ func _travels() -> void:
 	check(spaces.gates!=null and not spaces.in_cave(),"the overworld shows its gates")
 	var tool: Node = app.tool
 	var stood: Vector3 = app.player.position
+	tool.dial.choose(ModeWheel.BUILDS,"roof_gable")
+	check(tool.dial.refusal().is_empty(),"a roof can be built in the overworld")
 	check(spaces.enter(rift),"the player steps into the rift")
 	check(spaces.busy() and not app.player.controls_enabled,"the player is held between the spaces")
 	await _travel()
@@ -88,6 +92,11 @@ func _travels() -> void:
 	view = null
 	check(is_equal_approx(app.spaces.darkness(),1.0) and app.environment_settings.ambient_light_energy<=app.CAVE_AMBIENT_ENERGY+0.001,"the cave is dark")
 	check(str(cell.get("biome",""))==CaveLayout.BIOME and int(cell.get("level",0))==int(layout.rooms[0].level),"the cells are the layout's")
+	# The tool keeps what was chosen; roof forms are not built underground.
+	check(app.tool.build=="roof_gable" and app.tool.wheel.mode_id()==ModeWheel.BUILD,"the cave's tool takes the selection over")
+	check(not app.tool.dial.refusal().is_empty(),"no roof underground")
+	app.tool.dial.choose(ModeWheel.BUILDS,"plate")
+	check(app.tool.dial.refusal().is_empty(),"a plate is built underground")
 	# What the figure's glow showed is remembered.
 	var saved_mark := layout.arrival+MEMORY_MARKS[0]
 	var unsaved_mark := layout.arrival+MEMORY_MARKS[1]
@@ -113,6 +122,7 @@ func _travels() -> void:
 	await _travel()
 	check(app.world_root==overworld and overworld.is_inside_tree() and not overworld.parked and not spaces.in_cave(),"the same overworld again")
 	check(app.tool==tool and app.tool.world==overworld and app.mobs!=null,"with its own tool and mobs")
+	check(app.tool.build=="plate","which takes the cave's selection back")
 	check(not overworld.structure_view.depth_view.view.has("cut") and is_zero_approx(app.spaces.darkness()),"the cave view and its dark are gone")
 	check(app.player.position.distance_to(stood)<0.5 and app.player.controls_enabled,"the player stands where they stepped in")
 	check(not is_instance_valid(cave) or cave.is_queued_for_deletion(),"the cave's world is gone")

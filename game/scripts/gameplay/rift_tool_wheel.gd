@@ -61,6 +61,7 @@ func blocked(list: String, id: String) -> String:
 			if memory!=null and not memory.has_shape(id): return DuskrootLocale.t("WHEEL_UNDISCOVERED")
 		ModeWheel.BUILDS:
 			if id=="ladder" and not RiftTool.CLIMB_READY: return DuskrootLocale.t("TOOL_LADDER_WAITS")
+			if id in RiftTool.ROOFS and tool.world!=null and tool.world.builds!=null and tool.world.builds.underground: return DuskrootLocale.t("TOOL_NO_ROOF_UNDERGROUND")
 		ModeWheel.FURNISH:
 			if ModeWheel.FURNISH in state.idle: return DuskrootLocale.t("TOOL_OWN_PLOT")
 			if id in MaterialRegistry.SPECIAL_PIECES and memory!=null and not memory.has_piece(id): return DuskrootLocale.t("TOOL_UNKNOWN_PIECE")

@@ -157,6 +157,7 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 	CaveMemory.show(memory)
 	rift = through
 	_mount(cave,null,[RiftGates.exit_gate(layout,through)])
+	app.tool.take_over(_overworld.tool)
 	_state = LOADING
 
 ## Steps from the open cave back to the overworld, beside its rift.
@@ -174,6 +175,7 @@ func _swap_out() -> void:
 	app.world_root = overworld
 	app.mobs = _overworld.mobs
 	app.base = _overworld.base
+	(_overworld.tool as RiftTool).take_over(app.tool)
 	app.tool = _overworld.tool
 	app.particles = _overworld.particles
 	gates = _overworld.gates
