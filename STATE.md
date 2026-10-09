@@ -18,8 +18,8 @@ test, then the alpha release (Steam Playtest app, date open).
   Glutkäfer.
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
-- World props batch 1, plants for the bare biomes, volcanic set, basalt rock
-  set, rock recolour, water plants; props answer bodies, wind and weather.
+- World props batch 1, bare-biome plants, volcanic and basalt sets, rock recolour,
+  water plants; props answer bodies, wind, weather, with touch sounds (`sfx_prop_*`).
 - Code graph; mode wheel concept (`tools/ui_concepts/`).
 - Setup (2026-10-06): lean `CLAUDE.md`, role agents in `.claude/agents/`, the
   `workflow-core` mod (`~/mods/`) for model routing and the usage line.

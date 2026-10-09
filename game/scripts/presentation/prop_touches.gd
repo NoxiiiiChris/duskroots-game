@@ -25,12 +25,17 @@ const DRIFT_BEAT := 0.1
 const DRIFT_META := "drift"
 const REST_META := "rest"
 const LYING_NODE := "Ground"
+## An actor's touches sound at most this often (s): a reed belt is one
+## rustle after another, not a burst.
+const SOUND_GAP := 0.28
 
 var app: Node
 ## Actor instance id -> its last position, and -> {prop instance id: time of
 ## its last touch}.
 var _last := {}
 var _inside := {}
+## Actor instance id -> time of its last touch sound.
+var _sounded := {}
 ## Props are swinging: the shake clock is moved on.
 var _rocking := false
 
@@ -68,12 +73,14 @@ func _physics_process(_delta: float) -> void:
 			if now-since>=RETOUCH:
 				since = now
 				_touch(prop,step.normalized(),radius,now)
+				_sound(id,prop,now)
 			inside[key] = since
 		_inside[id] = inside
 	for id: int in _last.keys():
 		if not seen.has(id):
 			_last.erase(id)
 			_inside.erase(id)
+			_sounded.erase(id)
 
 func _process(_delta: float) -> void:
 	if _rocking: _rocking = WorldPropScatter.shake_tick(WorldPropScatter.shake_clock())
@@ -89,6 +96,14 @@ func _touch(prop: Node3D, heading: Vector3, radius: float, now: float) -> void:
 	var kick := clampf(radius/GroundCoverField.PUSH_METRES,KICK.x,KICK.y)*(BUMP if touch.bump else 1.0)
 	WorldPropScatter.touch(prop.global_position,side*kick,now)
 	_rocking = true
+
+## The touched prop answers with its sound (WorldPropScatter.touch_of), an
+## actor at most every SOUND_GAP seconds.
+func _sound(actor: int, prop: Node3D, now: float) -> void:
+	var id: StringName = prop.get_meta(WorldPropField.TOUCH_META).get("sound",&"")
+	if id==&"" or app.audio==null or now-float(_sounded.get(actor,-SOUND_GAP))<SOUND_GAP: return
+	_sounded[actor] = now
+	app.audio.play(id,prop.global_position)
 
 ## Floating leaves drift along the body's way in whole texels and settle.
 func _drift(prop: Node3D, heading: Vector3) -> void:

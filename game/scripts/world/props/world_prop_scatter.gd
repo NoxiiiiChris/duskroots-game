@@ -78,6 +78,17 @@ const SOFT := ["bush"]
 const TOUCH_WIDTH := 0.3
 const TOUCH_REACH := Vector2(0.2,0.75)
 const BUMP_MARGIN := 0.2
+## The sounds of a touch (sfx-master-plan 4.12) and the props that take the
+## cactus's and the dry plants' (by id).
+const RUSTLE_REED := &"sfx_prop_rustle_reed"
+const RUSTLE_BUSH := &"sfx_prop_rustle_bush"
+const RUSTLE_LEAFY := &"sfx_prop_rustle_leafy"
+const RUSTLE_DRY := &"sfx_prop_rustle_dry"
+const BUMP_TREE := &"sfx_prop_bump_tree"
+const BUMP_CACTUS := &"sfx_prop_bump_cactus"
+const LEAF_PLOP := &"sfx_prop_leaf_plop"
+const CACTUS := "cactus"
+const DRY_PLANTS := ["thorn_bush","seed_stalks"]
 static var _materials: Dictionary = {}
 static var _shakes := PackedVector4Array()
 static var _kicks := PackedFloat32Array()
@@ -255,16 +266,38 @@ static func shake_clear() -> void:
 ## How a passing body touches a prop: {} for the rigid ones and paving, else
 ## {reach (m round its origin), bump (a solid prop: a body only runs into
 ## it), bush (walked through, slowly: WorldGait), lying (floating leaves:
-## they drift, PropTouches)}.
+## they drift, PropTouches), sound (the event it answers with, &"" for
+## none)}.
 static func touch_of(prop: Dictionary) -> Dictionary:
 	var category := str(prop.get("category",""))
 	if category in RIGID or prop.get("rigid",false) or prop.get("flat",false): return {}
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
 	var foot := maxf(float(prop.get("collision_radius",0.0)),maxf(footprint.x,footprint.y)*0.5)
-	if foot>0.0 and not category in SOFT: return {"reach":foot+BUMP_MARGIN,"bump":true,"bush":false,"lying":false}
+	if foot>0.0 and not category in SOFT: return {"reach":foot+BUMP_MARGIN,"bump":true,"bush":false,"lying":false,"sound":_bump_sound(prop)}
 	var width: float = (prop.texture as Texture2D).get_width()*float(prop.pixel_size)
-	return {"reach":clampf(maxf(foot,width*TOUCH_WIDTH),TOUCH_REACH.x,TOUCH_REACH.y),"bump":false,"bush":category in SOFT,
+	var touch := {"reach":clampf(maxf(foot,width*TOUCH_WIDTH),TOUCH_REACH.x,TOUCH_REACH.y),"bump":false,"bush":category in SOFT,
 		"lying":bool(prop.get("lying",false))}
+	touch.sound = _brush_sound(prop,touch)
+	return touch
+
+## The sound of a body running into a solid prop: trees and cacti answer
+## (user 2026-10-09), other solid props stay silent.
+static func _bump_sound(prop: Dictionary) -> StringName:
+	if str(prop.get("category",""))=="tree": return BUMP_TREE
+	return BUMP_CACTUS if str(prop.id).contains(CACTUS) else &""
+
+## The sound of a body passing through a prop: a plop for floating leaves, a
+## full rustle for a bush, the reeds' for water plants standing in the air
+## (plants on the bed are under water: silent), a brittle one for the dry
+## plants, a leafy one for the rest.
+static func _brush_sound(prop: Dictionary, touch: Dictionary) -> StringName:
+	if touch.lying: return LEAF_PLOP
+	if touch.bush: return RUSTLE_BUSH
+	if str(prop.get("layer",""))==WorldPropCatalog.WATER_LAYER:
+		return &"" if str(prop.get("habitat",""))==WorldPropCatalog.BED else RUSTLE_REED
+	for dry: String in DRY_PLANTS:
+		if str(prop.id).contains(dry): return RUSTLE_DRY
+	return RUSTLE_LEAFY
 
 ## One shared wind material per prop texture, orientation, crystal element
 ## and water motion (WorldWaterPlants.motion_of: "" in the air, "swell" under
@@ -371,15 +404,11 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 ## with square texels, like the terrain's own screen-aligned texels. Lit and
 ## shadowed like the ground; the anchor texel lies on the node origin.
 static func ground_quad(prop: Dictionary) -> MeshInstance3D:
-	var texture: Texture2D = prop.texture
-	var size := Vector2(texture.get_size())
-	var anchor: Vector2 = prop.anchor
-	var pixel: float = prop.pixel_size
-	var row := pixel/CardinalFacing.VIEW_SIN
+	var rect := ground_rect(prop)
 	var quad := QuadMesh.new()
 	quad.orientation = PlaneMesh.FACE_Y
-	quad.size = Vector2(size.x*pixel,size.y*row)
-	quad.center_offset = Vector3((size.x/2.0-anchor.x)*pixel,0.0,(size.y/2.0-anchor.y)*row)
+	quad.size = rect.size
+	quad.center_offset = Vector3(rect.get_center().x,0.0,rect.get_center().y)
 	var visual := MeshInstance3D.new()
 	visual.name = "Ground"
 	visual.mesh = quad
@@ -388,6 +417,24 @@ static func ground_quad(prop: Dictionary) -> MeshInstance3D:
 	visual.material_override = _ground_material(prop)
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return visual
+
+## The ground a lying sprite covers, in its quad's own axes (x along the
+## screen's right, y towards the camera; m from the prop's origin).
+static func ground_rect(prop: Dictionary) -> Rect2:
+	var size := Vector2((prop.texture as Texture2D).get_size())
+	var anchor: Vector2 = prop.anchor
+	var pixel: float = prop.pixel_size
+	var row := pixel/CardinalFacing.VIEW_SIN
+	return Rect2(-anchor.x*pixel,-anchor.y*row,size.x*pixel,size.y*row)
+
+## The corners of that ground as world offsets (x, z) from the prop's origin.
+static func ground_corners(prop: Dictionary) -> PackedVector2Array:
+	var rect := ground_rect(prop)
+	var corners := PackedVector2Array()
+	for corner: Vector2 in [rect.position,Vector2(rect.end.x,rect.position.y),rect.end,Vector2(rect.position.x,rect.end.y)]:
+		var turned := Vector3(corner.x,0.0,corner.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+		corners.append(Vector2(turned.x,turned.z))
+	return corners
 
 static func _afloat_material(prop: Dictionary) -> ShaderMaterial:
 	var key: String = prop.id+"/afloat"
