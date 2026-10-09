@@ -468,13 +468,15 @@ with oval patches) was rejected by the user; the drawn one was approved.
 the user decided on (`art/blender/creatures/<id>/concept/south.png`); the model gate shows it in its
 reference row.
 
-State (2026-10-09): all three models approved by the user on the pixel renders.
+State (2026-10-09): all three models, their rigs and all their clips approved by the user; runtime v1 of the
+three creatures and their two thrown objects is exported (see "Cave creatures: rigs, gaits and clips" below).
+The game side (actors, minds, the key-ramp swap shader, spawn sites) is the next package.
 
 | Creature | Frame, size | Model | Open |
 |---|---|---|---|
-| Erzknacker | 256 px (`duskroot_pixel_creature_256`, anchor row 186); 1.1 m long, 0.91 m wide, 0.38 m high at the back (0.6 m with the crystals) | stone armour in plates with lit edges and pores, crusher mandibles, six stout legs with clawed feet; ore clusters (faceted crystals, growth bands, glints, a druse, a rock socket) and ore in the armour's joints, all in the key ramp `ore` (7 tones); amber eyes glow | rig, gaits (walk 0.4, charge 2.0 m/s), clips, the rock splinters of its slam |
-| Hohlspinne | 256 px; 1.15 m over the leg tips, 0.56 m high | dark chitin with bristle flecks, eight arched legs of three parts, a matt crescent and pale eyes in the key ramp `mark`; nothing glows | rig, gaits (creep 0.6, scuttle 2.6 m/s), clips, the thread and the web lump |
-| Glimmfalter | 128 px (anchor row 112); wingspan 0.45 m | wings and antennae drawn (a crescent on the fore wing, a ring on the hind wing, dots in the edge's scallops, all in the glow band), a modelled furry body; rig and postures built (`poses.py`: it hovers reared up by 58 degrees so its wings face the viewer, its wings beat, it sits with them folded to a roof) | the flight and sitting clips (0.7 and 3.0 m/s), hurt and death |
+| Erzknacker | 256 px (`duskroot_pixel_creature_256`, anchor row 186); 1.1 m long, 0.91 m wide, 0.38 m high at the back (0.6 m with the crystals) | stone armour in plates with lit edges and pores, crusher mandibles, six stout legs with clawed feet; ore clusters (faceted crystals, growth bands, glints, a druse, a rock socket) and ore in the armour's joints, all in the key ramp `ore` (7 tones); amber eyes glow | the game package |
+| Hohlspinne | 256 px; 1.15 m over the leg tips, 0.56 m high | dark chitin with bristle flecks, eight arched legs of three parts, a matt crescent and pale eyes in the key ramp `mark`; nothing glows | the game package |
+| Glimmfalter | 128 px (anchor row 112); wingspan 0.45 m | wings and antennae drawn (a crescent on the fore wing, a ring on the hind wing, dots in the edge's scallops, all in the glow band), a modelled furry body; rig and postures built (`poses.py`: it hovers reared up by 58 degrees so its wings face the viewer, its wings beat, it sits with them folded to a roof) | the game package |
 
 Commands:
 
@@ -483,6 +485,63 @@ Blender --background --factory-startup --python tools/blender_pixel/characters/<
 python3 tools/blender_pixel/ramp_palette.py <id> [--write]
 Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
 python3 tools/blender_pixel/build.py <id> static        # then model_gate.py <id>, ramp_variants.py <id>
+```
+
+### Cave creatures: rigs, gaits and clips (runtime v1, approved 2026-10-09)
+
+User approvals 2026-10-09 (brief, "Rig and animation gates"): both rigs on their stress poses, all clips of the
+three creatures, the web lump and the rock splinters.
+
+**Shared tools added for them** (every one is generic; the next many-legged creature copies `characters/erzknacker/`):
+
+| Tool | Role |
+|---|---|
+| `tools/blender_pixel/creature_reach.py` | pure Python: `Legs.of(character.json, forward_girdles, ...)`: the limbs of `rig_setup.plan` with their rest spots, `foot_offsets`, `planned_feet`, `fit` (a girdle turns toward its planted foot up to `max_bend`, the body comes down for the rest, a foot in the air is carried toward its root: the newt's and the Glutkäfer's rule as one function), `turned`, and `rigid` (the whole pose carried by one rotation and move: a wall, a thread, a roll onto the back). `OFF_GROUND` marks such a pose |
+| `tools/blender_pixel/creature_gait_kit.py` | pure Python: `Kit(legs, gaits, strikes, limits, turns, ride, ...)` builds the standard clips of a creature that walks on `creature_gait.py` patterns: `stance`, per gait the loop, `_start`, `_stop_l/_r`, `_left_l/_r`, `_right_l/_r`, the gait changes `<a>_to_<b>_l/_r`, `turn_left/right` and the quick `turn_fast_left/right`; `specs()`, `runtime()` (the gait table), `check()` (`creature_gait.clip_faults` plus the reach of every pose), `report()`. A creature's `gaits.py` holds its numbers and the body's ride and adds its own clips (`Clip` with a `body` overlay: the Erzknacker's `charge_hit`) |
+| `tools/blender_pixel/plan_measure.py` | Blender: measures `rig_setup.plan` on a built master (`--write`), refuses girdles without one shared pivot, prints how far each leg is stretched at rest |
+| `tools/blender_pixel/creature_ground.py` | Blender: reports every key pose in which a part of the posed mesh is lower than `--below` under the ground, with the bone that owns the lowest vertex. A sprite has no ground to hide behind |
+| `creature_actions.guarded` (character.json `rig_setup.ground_guards`) | as a pose is keyed, each guard turns its `bones` about `axis` by the least angle that keeps its `points` (riding on their bones) `floor` m above the ground, in the listed order (the Erzknacker: head, mandibles, feelers; the Hohlspinne: jaws, feelers). Poses with the key `_off_ground` are left alone. Creatures without the key are keyed exactly as before (proof below) |
+| `rig_setup.markers` (`creature_motion.py`, `creature_export.py`) | spots the game needs per pose and cannot read from a sprite: `{name: {"points": [{"bone", "at"}], "clips": [...]}}` -> library.json `markers_m` `{name: {clip: [[left, forward, up] per pose]}}` in game metres (the Erzknacker's `jaws` between the mandible tips: sparks; the Hohlspinne's `spinnerets`: the thread's end and where the web lump leaves) |
+| `tools/blender_pixel/creature_thrown.py` | Blender: a creature's small thrown object as its own figure, modelled from triangles (`fx_meshes.py`) on flat tones of the parent's ramps (`fx_bands`), with the parent's light, palette and ramps (checked); a `characters/<id>/build_master.py` holds the model and its poses. The Eisschnepfe's shard stays as it is (cut from the bird's model) |
+| `creature_export.py` | a flier without walking clips (the Glimmfalter) still gets its `runtime` (the flight table), `pixel_size` and `ground_anchor` |
+
+**Lessons built into them.** A scaled COG (squash) takes every IK leg off its foot (up to 3 px here): the cave
+creatures' pose helpers have no squash. glTF keeps a guide bone's direction but its tail only where it has
+exactly one child: a girdle bone is defined from joint to joint. A part thinner than three pixels renders as
+outline only (the web lump's loose threads became one thick tapering strand).
+
+| Creature | Rig | Locomotion | Clips | Runtime |
+|---|---|---|---|---|
+| Erzknacker | COG, BODY, ABDOMEN, THORAX (front and middle legs), HEAD, wing cases, mandibles with tips, feelers, six legs of three bones on IK with poles; the legs stand 64 % stretched | `gaits.py` on the kit: tripod `walk` 0.4 m/s (6 poses) and `charge` 2.0 m/s (4 poses, each tripod stands 0.3 of the cycle), 27 planned clips incl. `charge_hit_l/_r` (the charge's stop with the ram's blow laid over it; gait-table exit `hit`); step sound by distance (`runtime.step_gap_m` 0.4) | `idle`, `idle_scent`, `idle_whet`, `feed` (`spark_ms`), `threaten` (`clack_ms`), `strike`, `ram_windup` (telegraph, then `charge_start`), `shell_in` / `shell_hold` / `shell_out`, `slam` (0.7 s telegraph), `hurt`, `death` | `game/assets/runtime/creatures/erzknacker/v1/`: 40 clips, 1672 frames |
+| Hohlspinne | COG under the fore body, PROSOMA (all eight legs), ABDOMEN, jaws with fangs, feelers with tips, eight legs of three bones on IK; the pointed foot hangs on its control | `gaits.py` on the kit: alternating fours, `creep` 0.6 m/s (8 poses) and `scuttle` 2.6 m/s (4 poses, a four stands 0.35 of the cycle), 25 planned clips; no step sound of its own (`step_gap_m` 0) | `idle`, `idle_clean`, `idle_feel`, `bite`, `flinch`, `web_throw` (0.7 s telegraph, the lump leaves on the fling), `hurt`, `death` (on its back), `wall_lurk` and `wall_leap` (head down; `wall_lift_m`: its middle up the wall from the pivot), `descend` and `land` (`hang_lift_m`, `thread_ms`) | `.../hohlspinne/v1/`: 37 clips, 1720 frames |
+| Glimmfalter | as at the model gate (no legs on IK: it flies and sits) | none planned: `runtime.flight` (modes `flutter`, `glide`, `scatter`; it turns on the beat) and `pace_mps` (0.7 wandering, 3.0 scattering) for `FragmentFlight` | `flutter` 6, `glide` 3, `scatter` 4, `sit` 4, `takeoff`, `land`, `hurt`, `death` (`fall_ms`, `land_ms`, `dust_ms`); flight clips carry `flight_lift_m` 0.32 (24 px) like the Eisschnepfe's | `.../glimmfalter/v1/`: 8 clips, 288 frames |
+| Web lump | `characters/hohlspinne_lump/` (profile `duskroot_pixel_creature_96`) | | `fly` 4 poses: a wound ball of 0.22 m master with a trailing strand; always silk pale (user) | `.../hohlspinne_lump/v1/`: 32 frames |
+| Rock splinters | `characters/erzknacker_splinter/` (three splinters in one master, each on its own bone) | | `fly_a`, `fly_b`, `fly_c`, 4 poses each; the game recolours the stone ramp to the ground (user) | `.../erzknacker_splinter/v1/`: 96 frames |
+
+Checked (2026-10-09): `gaits.check()` clean for both walkers (52 planned clips); Blender's reach check clean for
+every planned and keyed pose (4 mm); `creature_ground.py`: no pose of the three creatures lower than 3 cm
+under the ground (the spider's wall poses reach below their pivot on purpose); exported motion data: a planted
+foot drifts at most 0.14 mm (26 and 24 travel clips), the loops' paces are exactly 0.4, 2.0, 0.6 and 2.6 m/s;
+the Erzknacker's planning moved into the kit with poses, specs, gait table and check fingerprint-identical;
+the action builder's change proved on the Glutkäfer (`walk`, `hurt` and `death` rendered from a rebuilt master
+copy: all 136 frames pixel-identical to v2); code review by the reviewer agent done and fixed (a girdle check
+that could not fail, one row list shared by a standing clip's travel, a marker export that would have been
+dropped silently, dead names, three copies of "show an action on a reset rig" now `creature_rig.show_action`),
+after which the planned clips are fingerprint-identical and 800 sample frames of the three creatures and all
+128 frames of the thrown objects render pixel-identical from the rebuilt masters; full suite green (11535 checks).
+Not seen in the game (no game code yet): everything; the game package builds the actors.
+
+Commands:
+
+```text
+Blender --background <master.blend> --python tools/blender_pixel/plan_measure.py -- <id> <limb names> [--write]
+python3 tools/blender_pixel/gait_specs.py <id>
+Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
+Blender --background <master.blend> --python tools/blender_pixel/creature_ground.py -- <id> [--below 0.03] [clip ...]
+python3 tools/blender_pixel/build.py <id> <clips>; python3 tools/blender_pixel/pose_sheet.py <id> <clip> --scale 2
+python3 tools/blender_pixel/creature_export.py <id> --version v1
+python3 tools/blender_pixel/gait_review.py <id>; python3 tools/blender_pixel/compare.py --creature <id>
+Blender --background --factory-startup --python tools/blender_pixel/characters/<thrown id>/build_master.py
 ```
 
 ## Ancients: order and production pattern (user 2026-09-30, 2026-10-02)

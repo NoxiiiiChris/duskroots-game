@@ -68,8 +68,9 @@ None of them has a Meshy model: they are **self-modelled in Blender** through th
 triangle limit and at the highest quality. Every decision (looks, sizes, behaviour, clip lists, paces, the
 model gate with the rebuilt Glimmfalter) is in
 [domains/entities/cave-creatures-brief.md](../domains/entities/cave-creatures-brief.md); how the models are
-built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-09: the three models are
-approved; rigs, gaits, clips and the game side are open (branch `feature/a48-cave-creatures`). The cave space
+built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-09: the three models, their
+rigs and all clips are approved and exported as runtime v1 (with the web lump and the rock splinters as small
+figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is open. The cave space
 and the spawn sites belong to the cave package.
 
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
