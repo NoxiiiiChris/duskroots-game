@@ -13,6 +13,10 @@ extends SceneTree
 ##   * a cave left with unsaved edits keeps them until the next save, and
 ##     "load last save" drops them;
 ##   * a reopened world reads the cave's saved edits again;
+##   * what the figure's glow showed is remembered (CaveMemory), saved with
+##     the cave and dropped like its edits;
+##   * the tool keeps its selection through the rift; roof forms are not
+##     built underground;
 ##   * deleting the world takes its caves along.
 
 const SEED := "1"
@@ -21,6 +25,9 @@ const WAIT_MSEC := 90000
 ## The edited columns (from the arrival's column), their height and revision.
 const EDIT_OFFSETS := [Vector2i(6,0),Vector2i(7,0)]
 const EDIT_STEPS := 2
+## Places marked in the cave's memory (from the arrival, m): one saved, one
+## not; both beyond the glow's reach from the arrival.
+const MEMORY_MARKS := [Vector2(-15.0,0.0),Vector2(15.0,0.0)]
 ## Frames the freed app takes to release what it held.
 const QUIET_FRAMES := 30
 
@@ -61,6 +68,8 @@ func _travels() -> void:
 	check(spaces.gates!=null and not spaces.in_cave(),"the overworld shows its gates")
 	var tool: Node = app.tool
 	var stood: Vector3 = app.player.position
+	tool.dial.choose(ModeWheel.BUILDS,"roof_gable")
+	check(tool.dial.refusal().is_empty(),"a roof can be built in the overworld")
 	check(spaces.enter(rift),"the player steps into the rift")
 	check(spaces.busy() and not app.player.controls_enabled,"the player is held between the spaces")
 	await _travel()
@@ -83,6 +92,16 @@ func _travels() -> void:
 	view = null
 	check(is_equal_approx(app.spaces.darkness(),1.0) and app.environment_settings.ambient_light_energy<=app.CAVE_AMBIENT_ENERGY+0.001,"the cave is dark")
 	check(str(cell.get("biome",""))==CaveLayout.BIOME and int(cell.get("level",0))==int(layout.rooms[0].level),"the cells are the layout's")
+	# The tool keeps what was chosen; roof forms are not built underground.
+	check(app.tool.build=="roof_gable" and app.tool.wheel.mode_id()==ModeWheel.BUILD,"the cave's tool takes the selection over")
+	check(not app.tool.dial.refusal().is_empty(),"no roof underground")
+	app.tool.dial.choose(ModeWheel.BUILDS,"plate")
+	check(app.tool.dial.refusal().is_empty(),"a plate is built underground")
+	# What the figure's glow showed is remembered.
+	var saved_mark := layout.arrival+MEMORY_MARKS[0]
+	var unsaved_mark := layout.arrival+MEMORY_MARKS[1]
+	check(spaces.memory!=null and spaces.memory.seen_at(layout.arrival)==1.0 and spaces.memory.seen_at(saved_mark)==0.0,"the arrival is remembered, the cave beyond is not")
+	spaces.memory.visit(saved_mark)
 	# Everything but a home: no rift core underground.
 	var spot := TerrainEdits.column_at(feet.x,feet.z)+Vector2i(3,3)
 	var core: Dictionary = cave.submit_structure({"intent_id":"local:test:1:1","actor":"local","op":"place","base_revision":cave.builds.revision(),"kind":"core","column":[spot.x,spot.y],"rot":0})
@@ -95,20 +114,26 @@ func _travels() -> void:
 	var cave_folder := folder+"/"+WorldCatalogue.CAVES_FOLDER+"/"+str(rift.id)
 	check(DirAccess.dir_exists_absolute(cave_folder) and _files(cave_folder,".dked")==1,"the cave's edits lie in its own folder")
 	check(_files(folder+"/"+WorldCatalogue.EDITS_FOLDER,".dked")==0,"the overworld's edits hold none of it")
+	check(FileAccess.file_exists(cave_folder+"/"+CaveMemory.FILE),"the cave's memory lies with them")
+	spaces.memory.visit(unsaved_mark)
 	# A second edit stays unsaved over the way out and back in.
 	cave.edits.set_column(home+EDIT_OFFSETS[1],Vector3i(int(layout.rooms[0].level)+EDIT_STEPS,TerrainEdits.HARD,TerrainEdits.NO_WATER),cave.edits.revision+1)
 	check(spaces.leave(),"the player steps back")
 	await _travel()
 	check(app.world_root==overworld and overworld.is_inside_tree() and not overworld.parked and not spaces.in_cave(),"the same overworld again")
 	check(app.tool==tool and app.tool.world==overworld and app.mobs!=null,"with its own tool and mobs")
+	check(app.tool.build=="plate","which takes the cave's selection back")
 	check(not overworld.structure_view.depth_view.view.has("cut") and is_zero_approx(app.spaces.darkness()),"the cave view and its dark are gone")
 	check(app.player.position.distance_to(stood)<0.5 and app.player.controls_enabled,"the player stands where they stepped in")
 	check(not is_instance_valid(cave) or cave.is_queued_for_deletion(),"the cave's world is gone")
+	check(spaces.memory==null,"and its memory off the screen")
 	check(spaces.enter(rift),"the player steps in again")
 	await _travel()
 	cave = app.world_root
 	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and cave.edits.has_column(home+EDIT_OFFSETS[1]),"the cave kept its saved and its unsaved edits")
+	check(spaces.memory.seen_at(saved_mark)>0.0 and spaces.memory.seen_at(unsaved_mark)>0.0,"and what was seen of it")
 	app.session.load_session()
+	check(app.spaces.memory.seen_at(saved_mark)>0.0 and app.spaces.memory.seen_at(unsaved_mark)==0.0,"load last save forgets what was seen since")
 	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and not cave.edits.has_column(home+EDIT_OFFSETS[1]),"load last save drops the unsaved edit")
 	# A reopened world reads the cave again.
 	check(app.close_world(false),"the world closes inside the cave")
@@ -119,6 +144,7 @@ func _travels() -> void:
 	await _travel()
 	cave = app.world_root
 	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and not cave.edits.has_column(home+EDIT_OFFSETS[1]),"the cave reads its saved edits")
+	check(app.spaces.memory.seen_at(saved_mark)>0.0 and app.spaces.memory.seen_at(unsaved_mark)==0.0,"and what was seen of it")
 	check(app.close_world(false),"the world closes")
 	for frame in range(4): await process_frame
 	var deleted: Dictionary = app.catalogue.delete(descriptor.world_id)

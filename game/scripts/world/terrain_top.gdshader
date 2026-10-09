@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_moss.gdshaderinc"
 #include "res://scripts/world/terrain_stone_moss.gdshaderinc"
@@ -281,6 +282,7 @@ void fragment() {
 		}
 	}
 	ALBEDO = albedo;
+	EMISSION += cave_memory_emission(albedo, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }
