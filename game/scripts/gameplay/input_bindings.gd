@@ -15,7 +15,7 @@ const BINDINGS := {
 	"tool_size_up":[KEY_BRACKETRIGHT], "tool_size_down":[KEY_BRACKETLEFT], "tool_style":[KEY_H],
 	# Matter memory (A3): the fusion panel.
 	"tool_fusion":[KEY_F],
-	# A4: rotate the piece being placed (Bauten ring).
+	# A4: rotate the piece being placed (layer Bauten).
 	"tool_rotate":[KEY_R],
 	# A4.5: lock the targeted level (toggle); held while dissolving a plate:
 	# the plate's whole group instead of steps.
