@@ -21,9 +21,8 @@ test, then the alpha release (Steam Playtest app, date open).
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
 - World props batch 1, bare-biome plants, volcanic and basalt sets, rock recolour,
   water plants; props answer bodies, wind, weather, with touch sounds (`sfx_prop_*`).
-- Code graph; mode wheel concept (`tools/ui_concepts/`).
-- Setup (2026-10-06): lean `CLAUDE.md`, role agents in `.claude/agents/`, the
-  `workflow-core` mod (`~/mods/`) for model routing and the usage line.
+- Code graph; mode wheel concept (`tools/ui_concepts/`); setup of 2026-10-06 (lean
+  `CLAUDE.md`, role agents, the `workflow-core` mod for model routing and usage).
 
 ## In progress
 
