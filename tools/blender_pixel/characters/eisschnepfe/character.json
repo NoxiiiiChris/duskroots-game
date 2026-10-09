@@ -14,12 +14,13 @@
   "identity": "Eisschnepfe (eisschnepfe), frost fragment of Iskariel, hostile flier with a dive ambush; snow ridges",
   "look": "the reference wins: raptor-like bird with crystal wings and short legs (not the brief's long-legged wader)",
   "size": "medium: 0.6 m perched / 1.4 m wingspan (fitted together, see source_model real_scale)",
-  "clips": "perch 6, hop 6, takeoff 6, flap 6 (loop), glide 4 (loop), dive 7, frostfieder 8, land 5, hurt 3, death 8",
+  "clips": "see animations: 9 planned ground clips (gaits.py: hop, hop_start, hop_stop, hop_left, hop_right, turn_left, turn_right, turn_hop, stance) and 32 keyed clips (actions.py: perch + 4 variants, takeoff, climb, flap, glide, hover, sink, land, banked curves, changes, 3 flight variants, dive + dive_spiral, frostfieder + left + right, eissplitter, hurt, death)",
   "codex": "takes over the teaser entry eisklang",
   "model_gate_2026_09_29": "GLB unchanged (user); size as fitted in source_model",
   "look_2026_09_29": "look A Standard chosen from A (standard) / B (chunky: lone pixels removed, 1-px top rim light) / C (B + contrast 1.25, saturation 1.3, gain 1.05)",
   "glow_2026_09_29": "user 2026-09-29: eyes, chest crystal and a faint rime on the wing tips glow",
-  "rig_gate_2026_09_29": "rig approved by the user from the clay stress sheet"
+  "rig_gate_2026_09_29": "rig approved by the user from the clay stress sheet",
+  "locomotion_2026_10_09": "User decisions 2026-10-08/09 (locomotion rework): the hop stays 0.8 m/s and is a long hop of 6 poses (picked over 4); in the air the body flies on smoothly and the wing poses change at the 100 ms beat; the takeoff and landing clips carry the height at the ground (a climb after, a sink before); turns on the ground are hops, in the air banked curve clips of an octant and a quick turn in the hover; wings extended to 10 bones each (feather groups, picked over single feathers); stance B from the stance test; one pivot (game_pivot_by_direction gone); a hop's landing is heard by the ground alone, new flight sounds generated; an individual's pace follows its size on the ground and in the air; perch variants, a hover of its own, change clips flap-glide and flight variants; both attacks reworked, three versions of the wing beat and two of the dive; a third attack, the Eissplitter-Salve (test values), its shard a real crystal feather of this model (characters/eisschnepfe_shard) that hits only the player; no Godot window in the package"
  },
  "source_model": {
   "file": "art/blender/creatures/eisschnepfe/source/eisschnepfe_source.glb",

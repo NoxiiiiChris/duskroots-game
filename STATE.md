@@ -16,7 +16,7 @@ test, then the alpha release (Steam Playtest app, date open).
 - World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`,
   `BlowHold`.
 - Locomotion rework: foundation, Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch,
-  Glutkäfer.
+  Glutkäfer, Eisschnepfe (hops, flight by the wing beat, Eissplitter-Salve).
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
 - World props batch 1, plants for the bare biomes, volcanic set, basalt rock
@@ -29,8 +29,8 @@ test, then the alpha release (Steam Playtest app, date open).
 - A4.8: forms, streams, river flow, wake, the depth view and the full
   see-through silhouette are in `main` (2026-10-08); next cliff drops,
   caves, the mode wheel.
-- Locomotion rework: open are Eisschnepfe and Slime, one session each;
-  Fadenfuchs, Kiesel-Molch and Glutkäfer await the play test in the game.
+- Locomotion rework: open is the Slime, in its own session; Fadenfuchs,
+  Kiesel-Molch, Glutkäfer and Eisschnepfe await the play test in the game.
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 
 ## Next

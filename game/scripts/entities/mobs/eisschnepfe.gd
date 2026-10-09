@@ -67,6 +67,14 @@ const FLIGHT_VARIANTS: Array[String] = ["fly_dip","fly_cry","fly_shake"]
 const CIRCLE_VARIANT_GAP := Vector2(3.0,6.0)
 const CIRCLE_BEAT_SHARE := 0.4
 const CIRCLE_BEAT_SECONDS := 1.2
+## Sounds of its own clips (A8, user 2026-10-09): the perch and flight
+## variants, the wing beat where a beat of these ways of flying begins, the
+## takeoff, the landing, the startled hop turn and the salvo's telegraph.
+const CLIP_SOUNDS := {"perch_preen":&"sfx_cr_snipe_preen","perch_shake":&"sfx_cr_snipe_shake","perch_stretch":&"sfx_cr_snipe_stretch",
+	"perch_listen":&"sfx_cr_snipe_listen","fly_cry":&"sfx_cr_snipe_call","fly_shake":&"sfx_cr_snipe_shiver","fly_dip":&"sfx_cr_snipe_flap",
+	"takeoff":&"sfx_cr_snipe_takeoff","land":&"sfx_cr_snipe_land","turn_hop":&"sfx_cr_snipe_turn","eissplitter":&"sfx_cr_snipe_salvo_charge"}
+const BEAT_SOUND := &"sfx_cr_snipe_flap"
+const BEAT_MODES: Array[String] = [FLAP,CLIMB,HOVER]
 const SPRINT_ALERT_RADIUS := 10.0
 const NOISE_RADIUS := 14.0
 const LEASH_RADIUS := 22.0
@@ -163,6 +171,7 @@ var salvo_cooldown := 0.0
 ## The attack clip picked for the blow under way.
 var attack_clip := ""
 var _land_touch_ms := 0.0
+var _sounded_clip := ""
 
 func _init() -> void:
 	data_root = DATA_ROOT
@@ -178,7 +187,7 @@ func _init() -> void:
 	# (user 2026-09-30), so it starts with the dive, beside the cry.
 	voice = CreatureVoice.new({"circle":&"sfx_cr_snipe_glide","dive":[&"sfx_cr_snipe_shriek",&"sfx_cr_snipe_dive"]},
 		&"",0.0,&"sfx_cr_snipe_perch",PackedStringArray(["perch"]),PERCH_SECONDS.x,PERCH_SECONDS.y)
-	impact_sounds = {"frostfieder":&"sfx_cr_snipe_wing"}
+	impact_sounds = {"frostfieder":&"sfx_cr_snipe_wing","eissplitter":&"sfx_cr_snipe_salvo"}
 	hurt_sound = &"sfx_cr_snipe_hurt"
 	death_sound = &"sfx_cr_snipe_death"
 	flinch_resume = {"dive":"stalk","frostfieder":"stalk","eissplitter":"stalk","alert":"alert","hop":"perch","land":"","takeoff":""}
@@ -243,6 +252,7 @@ func _faces(to: Vector3) -> bool:
 func _fly(delta: float, mode: String, way: Vector3, speed: float, look: Vector3 = Vector3.ZERO) -> void:
 	drive(way,speed if not way.is_zero_approx() else 0.0,delta,ACCELERATION,true,false)
 	flight.fly(delta,mode,look if not look.is_zero_approx() else way)
+	if flight.beat and flight.mode in BEAT_MODES: _sound(BEAT_SOUND)
 
 func _roll_between(span: Vector2) -> float:
 	return lerpf(span.x,span.y,roll())
@@ -496,6 +506,11 @@ func _tick_retreat(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	salvo_cooldown = maxf(0.0,salvo_cooldown-delta)
 	super._physics_process(delta)
+	# Each of its own clips sounds once as it begins.
+	var shown := shown_clip()
+	if shown!=_sounded_clip:
+		_sounded_clip = shown
+		_sound(CLIP_SOUNDS.get(shown,&""))
 
 ## A bird shot down falls to the ground while the death clip plays.
 func _tick_dead(delta: float) -> void:
