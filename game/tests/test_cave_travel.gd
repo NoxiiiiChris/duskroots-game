@@ -7,6 +7,7 @@ extends SceneTree
 ##   * the cave is rock with the layout's floors, no props, no mobs;
 ##   * an edit in the cave is saved into the cave's own folder, never into
 ##     the overworld's edits;
+##   * the cave view hides the rock over the player's floor, the cave is dark;
 ##   * leaving: the same overworld again, the player where they stepped in;
 ##   * a cave left with unsaved edits keeps them until the next save, and
 ##     "load last save" drops them;
@@ -66,6 +67,9 @@ func run() -> void:
 	check(not way_back.is_empty() and str(way_back.id)==str(rift.id),"the way back lies in the arrival hall")
 	check(cave.prop_field.keys_on(TerrainEdits.column_at(feet.x,feet.z)).is_empty() and cave.terrain.size()>0,"rock without props")
 	var cell: Dictionary = cave.cell_at(feet.x,feet.z)
+	var view: DepthCutaway = cave.structure_view.depth_view
+	check(view.view.has("cut") and view.hides(feet+Vector3.UP*(DepthCutaway.CAVE_CUT_METRES+0.5)) and not view.hides(feet+Vector3.UP*0.5),"the cave view hides the rock over the player's floor")
+	check(is_equal_approx(app.spaces.darkness(),1.0) and app.environment_settings.ambient_light_energy<=app.CAVE_AMBIENT_ENERGY+0.001,"the cave is dark")
 	check(str(cell.get("biome",""))==CaveLayout.BIOME and int(cell.get("level",0))==int(layout.rooms[0].level),"the cells are the layout's")
 	# An edit in the cave, saved.
 	var home := TerrainEdits.column_at(feet.x,feet.z)
@@ -81,6 +85,7 @@ func run() -> void:
 	await _travel()
 	check(app.world_root==overworld and overworld.is_inside_tree() and not overworld.parked and not spaces.in_cave(),"the same overworld again")
 	check(app.tool==tool and app.tool.world==overworld and app.mobs!=null,"with its own tool and mobs")
+	check(not overworld.structure_view.depth_view.view.has("cut") and is_zero_approx(app.spaces.darkness()),"the cave view and its dark are gone")
 	check(app.player.position.distance_to(stood)<0.5 and app.player.controls_enabled,"the player stands where they stepped in")
 	check(not is_instance_valid(cave) or cave.is_queued_for_deletion(),"the cave's world is gone")
 	check(spaces.enter(rift),"the player steps in again")

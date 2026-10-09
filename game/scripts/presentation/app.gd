@@ -6,7 +6,6 @@ const DuskrootSession = preload("res://scripts/presentation/duskroot_session.gd"
 const DuskrootHud = preload("res://scripts/presentation/duskroot_hud.gd")
 const UiScale = preload("res://scripts/presentation/duskroot_ui_scale.gd")
 const AnimationShowcase = preload("res://scripts/presentation/animation_showcase.gd")
-const Flashlight = preload("res://scripts/presentation/flashlight.gd")
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 const DUSKROOT_LOGO := preload("res://art/references/game_style/main_logo.png")
 # Equal XYZ components give true orthographic isometry (35.264° elevation).
@@ -21,7 +20,6 @@ const CAMERA_ZOOM_SMOOTHING := 10.0
 var world_root: WorldRoot
 var player: CharacterBody3D
 var camera: Camera3D
-var flashlight: Node3D
 var environment_settings: Environment
 var hud: DuskrootHud
 var tool: RiftTool
@@ -253,10 +251,6 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	player.read_ground(world_root)
 	focus = player.position+Vector3(0,0,-1)
 	place_camera()
-	flashlight = Flashlight.new()
-	flashlight.name = "DuskrootFlashlight"
-	add_child(flashlight)
-	flashlight.configure(self,player,camera)
 	hud.player = player
 	var opened: Dictionary = session.open(target,catalogue,element)
 	if not opened.ok:
@@ -285,7 +279,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 func set_world_paused(paused: bool) -> void:
 	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	# The stage keeps its mobs off (AncientStage.attach).
-	for node: Variant in [session,spaces,world_root,player,flashlight,mobs if ancient_stage==null else null,base,tool_layer]:
+	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null else null,base,tool_layer]:
 		if node!=null and is_instance_valid(node):
 			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
 
@@ -311,14 +305,13 @@ func close_world(save: bool) -> bool:
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
 	spaces.close()
-	for node: Node in [base,mobs,flashlight,player,world_root,ancient_stage]:
+	for node: Node in [base,mobs,player,world_root,ancient_stage]:
 		if node!=null and is_instance_valid(node):
 			remove_child(node)
 			node.queue_free()
 	mobs = null
 	ancient_stage = null
 	base = null
-	flashlight = null
 	player = null
 	world_root = null
 	hud.player = null
@@ -585,17 +578,30 @@ const NIGHT_AMBIENT := Color("4a62a8")
 const NIGHT_AMBIENT_ENERGY := 0.72
 const MOON_COLOR := Color("9fb4e6")
 const MOON_ENERGY := 0.42
+## A cave (A4.8, user 2026-10-09, light "mittel"): near black, lit by the
+## figure's glow and what else shines.
+const CAVE_BACKGROUND := Color("050608")
+const CAVE_AMBIENT := Color("0d1018")
+const CAVE_AMBIENT_ENERGY := 0.06
 
 func apply_atmosphere(night_factor: float) -> void:
 	if environment_settings == null or sun == null:
 		return
+	# Underground the cave's dark takes the sky's place (WorldSpaces.darkness:
+	# it comes and goes with the Riss-Sog).
+	var dark := spaces.darkness() if spaces!=null else 0.0
 	var daylight := 1.0-clampf(night_factor,0.0,1.0)
 	# Night follows the Codex moonlit mood (visuals v2 C): slate-blue, readable
 	# surfaces, never black; the rift glow and lanterns stay the warm accents.
 	environment_settings.background_color = Color("0a1026").lerp(Color("687b78"),daylight)
 	environment_settings.ambient_light_color = NIGHT_AMBIENT.lerp(Color("87959b"),daylight)
 	environment_settings.ambient_light_energy = lerpf(NIGHT_AMBIENT_ENERGY,0.5,daylight)
-	sun.light_energy = lerpf(MOON_ENERGY,0.58,daylight)
+	sun.light_energy = lerpf(MOON_ENERGY,0.58,daylight)*(1.0-dark)
+	if dark>0.0:
+		environment_settings.background_color = environment_settings.background_color.lerp(CAVE_BACKGROUND,dark)
+		environment_settings.ambient_light_color = environment_settings.ambient_light_color.lerp(CAVE_AMBIENT,dark)
+		environment_settings.ambient_light_energy = lerpf(environment_settings.ambient_light_energy,CAVE_AMBIENT_ENERGY,dark)
+		night_factor = maxf(night_factor,dark)
 	sun.light_color = MOON_COLOR.lerp(Color("ffd8ad"),daylight)
 	sun.rotation_degrees.x = -lerpf(LIGHT_MIN_ELEVATION,LIGHT_MAX_ELEVATION,daylight)
 	SpriteSunShadow.light_travel = -sun.basis.z
@@ -606,8 +612,7 @@ func apply_atmosphere(night_factor: float) -> void:
 	WaterfallSpray.set_night(night_factor)
 	if player != null:
 		player.set_night_glow_factor(night_factor)
-	if flashlight != null:
-		flashlight.set_night_factor(night_factor)
+		player.set_glow_depth(dark)
 	if world_root != null:
 		world_root.set_night_factor(night_factor)
 

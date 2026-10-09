@@ -14,6 +14,13 @@ extends Node
 ## save a left cave's unsaved state is kept here, and "load last save" drops
 ## it with the overworld's unsaved edits.
 ##
+## The way through is the Riss-Sog (user 2026-10-09): a pixel raster spreads
+## from the rift over the world until nothing of it is left, the spaces are
+## swapped in the dark, and the raster uncovers the other side from its rift
+## (the shader global rift_sog of cutaway.gdshaderinc, drawn in the world,
+## never an overlay), in steps of the world's 100 ms beat. The player is
+## held meanwhile.
+##
 ## Local host only for now: the swap is the presentation of "this player is
 ## in that space". A5 replicates spaces server-side (the layout, the rifts
 ## and every edit are deterministic and serialisable).
@@ -23,7 +30,14 @@ signal arrived(space: String)
 ## Physics frames a re-entered overworld's colliders take to register before
 ## the player stands on them again.
 const SETTLE_FRAMES := 3
-enum {IDLE, LOADING, RETURNING}
+## The Riss-Sog: how far it reaches when the world is whole (m, past the
+## screen's corners), its raster band (m), and how long it closes and opens.
+const SOG_REACH := 34.0
+const SOG_BAND := 5.0
+const SOG_CLOSE_SECONDS := 0.9
+const SOG_OPEN_SECONDS := 1.1
+const BEAT_SECONDS := 0.1
+enum {IDLE, CLOSING, LOADING, RETURNING, OPENING}
 
 var app: Node3D
 ## The rift whose cave is open; empty in the overworld.
@@ -36,6 +50,11 @@ var _return_position := Vector3.ZERO
 var _kept := {}
 var _state := IDLE
 var _settle := 0
+## The running Riss-Sog: its ground centre, its time (s) and what follows
+## its closing (a Callable).
+var _sog_centre := Vector2.ZERO
+var _sog_time := 0.0
+var _after_close := Callable()
 
 static func create(owner_app: Node3D) -> WorldSpaces:
 	var result := WorldSpaces.new()
@@ -46,7 +65,7 @@ static func create(owner_app: Node3D) -> WorldSpaces:
 ## A fresh world was opened (App.open_world): its overworld gets its gates.
 func open() -> void:
 	close()
-	if app.world_root is GeneratedWorld: gates = _add_gates(app.world_root,[])
+	if app.world_root is GeneratedWorld: gates = _furnish(app.world_root,[])
 
 ## Frees what the open world left behind here (App.close_world).
 func close() -> void:
@@ -59,6 +78,16 @@ func close() -> void:
 	rift = {}
 	gates = null
 	_state = IDLE
+	_sog_off()
+
+## How far the cave's dark has taken the place of the sky (0 .. 1): the
+## atmosphere follows it (App.apply_atmosphere).
+func darkness() -> float:
+	var closed := 1.0
+	if _state==CLOSING: closed = clampf(_sog_time/SOG_CLOSE_SECONDS,0.0,1.0)
+	elif _state==OPENING: closed = 1.0-clampf(_sog_time/SOG_OPEN_SECONDS,0.0,1.0)
+	elif _state==IDLE: closed = 0.0
+	return 1.0 if in_cave() else closed
 
 ## True while the player is between two spaces.
 func busy() -> bool:
@@ -91,7 +120,14 @@ func enter(through: Dictionary) -> bool:
 	var layout := CaveLayout.create(WorldSeed.create(overworld.seed_text),id,int(through.tier))
 	if layout==null: return false
 	_hold_player()
+	_close(Vector2((through.origin as Vector3).x,(through.origin as Vector3).z),_swap_in.bind(through,layout))
+	return true
+
+func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
+	var overworld := app.world_root as GeneratedWorld
+	var id := str(through.id)
 	_return_position = app.player.position
+	_leave_screen(overworld)
 	overworld.parked = true
 	_overworld = {"world":overworld,"mobs":app.mobs,"base":app.base,"tool":app.tool,"particles":app.particles,"gates":gates}
 	for node: Variant in [app.base,app.mobs,overworld]:
@@ -109,12 +145,17 @@ func enter(through: Dictionary) -> bool:
 	rift = through
 	_mount(cave,null,[RiftGates.exit_gate(layout,through)])
 	_state = LOADING
-	return true
 
 ## Steps from the open cave back to the overworld, beside its rift.
 func leave() -> bool:
 	if busy() or not in_cave(): return false
 	_hold_player()
+	var gate: Dictionary = gates.fixed[0] if gates!=null and not gates.fixed.is_empty() else {"centre":Vector2(app.player.position.x,app.player.position.z)}
+	_close(gate.centre,_swap_out)
+	return true
+
+func _swap_out() -> void:
+	_leave_screen(app.world_root as GeneratedWorld)
 	_drop_cave()
 	var overworld: GeneratedWorld = _overworld.world
 	app.world_root = overworld
@@ -128,10 +169,10 @@ func leave() -> bool:
 	overworld.parked = false
 	app.tool_hud.configure(app.tool)
 	_overworld = {}
+	_sog_centre = rift.get("centre",Vector2(_return_position.x,_return_position.z))
 	rift = {}
 	_settle = SETTLE_FRAMES
 	_state = RETURNING
-	return true
 
 ## Writes every space's changed edits and structures (with every save).
 func flush_all() -> Dictionary:
@@ -163,7 +204,7 @@ func reload_all() -> Dictionary:
 	return {"ok":true,"message":""}
 
 func _physics_process(_delta: float) -> void:
-	if _state==IDLE or app.player==null: return
+	if _state==IDLE or _state==CLOSING or _state==OPENING or app.player==null: return
 	var world := app.world_root as GeneratedWorld
 	if _state==RETURNING:
 		_settle -= 1
@@ -172,12 +213,12 @@ func _physics_process(_delta: float) -> void:
 	world.prepare_spawn_for(app.player)
 	if world.status=="FAILED_FALLBACK":
 		# The cave did not load: back to where the player came from.
-		_state = IDLE
-		leave()
+		_swap_out()
 	elif world.status=="READY":
 		_arrive(world.ready_spawn)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _state==CLOSING or _state==OPENING: _run_sog(delta)
 	if gates!=null and app.player!=null:
 		gates.point_out(app.player.global_position,not busy() and app.started and not app.menu_open)
 
@@ -186,8 +227,48 @@ func _hold_player() -> void:
 	app.player.controls_enabled = false
 	app.player.velocity = Vector3.ZERO
 
+## Starts the Riss-Sog closing on `centre`; `then` runs once nothing is left.
+func _close(centre: Vector2, then: Callable) -> void:
+	_sog_centre = centre
+	_sog_time = 0.0
+	_after_close = then
+	_state = CLOSING
+	_set_sog(SOG_REACH)
+
+func _run_sog(delta: float) -> void:
+	_sog_time += delta
+	# The raster moves on the world's beat.
+	var beat := floorf(_sog_time/BEAT_SECONDS)*BEAT_SECONDS
+	if _state==CLOSING:
+		var left := 1.0-clampf(beat/SOG_CLOSE_SECONDS,0.0,1.0)
+		_set_sog(lerpf(-SOG_BAND,SOG_REACH,left))
+		if _sog_time>=SOG_CLOSE_SECONDS:
+			var then := _after_close
+			_after_close = Callable()
+			then.call()
+	else:
+		var open := clampf(beat/SOG_OPEN_SECONDS,0.0,1.0)
+		_set_sog(lerpf(-SOG_BAND,SOG_REACH,open))
+		if _sog_time>=SOG_OPEN_SECONDS:
+			_sog_off()
+			_state = IDLE
+			app.player.controls_enabled = true
+			arrived.emit(str(rift.get("id","")))
+
+## The raster's reach from its centre (m; at -SOG_BAND nothing is left).
+func _set_sog(reach: float) -> void:
+	RenderingServer.global_shader_parameter_set("rift_sog",Vector4(_sog_centre.x,_sog_centre.y,reach,SOG_BAND))
+
+func _sog_off() -> void:
+	RenderingServer.global_shader_parameter_set("rift_sog",Vector4.ZERO)
+
+## `world` is about to leave the screen: its views let go of the shaders.
+func _leave_screen(world: GeneratedWorld) -> void:
+	if world==null or world.structure_view==null: return
+	world.structure_view.cutaway.set_room({})
+	world.structure_view.depth_view.forget()
+
 func _arrive(position: Vector3) -> void:
-	_state = IDLE
 	var player: CharacterBody3D = app.player
 	player.position = position
 	player.bounds = app.world_root.play_bounds()
@@ -200,8 +281,11 @@ func _arrive(position: Vector3) -> void:
 	app.place_camera()
 	app.world_root.set_focus(position)
 	player.set_physics_process(true)
-	player.controls_enabled = true
-	arrived.emit(str(rift.get("id","")))
+	# The other side opens from its gate.
+	if in_cave(): _sog_centre = (app.world_root as GeneratedWorld).cave.exit_centre
+	_sog_time = 0.0
+	_state = OPENING
+	_set_sog(-SOG_BAND)
 
 ## Makes `world` the app's world with everything bound to it.
 func _mount(world: GeneratedWorld, mobs: MobDirector, fixed_gates: Array[Dictionary]) -> void:
@@ -211,11 +295,13 @@ func _mount(world: GeneratedWorld, mobs: MobDirector, fixed_gates: Array[Diction
 	app.add_child(world)
 	app.player.position = world.spawn_point()
 	app._configure_edit_authority()
-	gates = _add_gates(world,fixed_gates)
+	gates = _furnish(world,fixed_gates)
 
-func _add_gates(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> RiftGates:
+## Gives a world its gates and its glows.
+func _furnish(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> RiftGates:
 	var result := RiftGates.create(world,fixed_gates)
 	world.add_child(result)
+	world.add_child(WorldGlows.create(app,world))
 	return result
 
 ## Frees the open cave's world; what it holds unsaved is kept.

@@ -145,7 +145,7 @@ func run() -> void:
 	app.session.world.state.minute = NOON
 	app.player.controls_enabled = false
 	app.ui_layer.hide()
-	for node: Variant in [app.hud,app.tool_hud,app.flashlight,app.tool]:
+	for node: Variant in [app.hud,app.tool_hud,app.tool]:
 		if node!=null:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			node.visible = false

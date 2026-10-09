@@ -45,6 +45,12 @@ var prompt: Label3D
 ## id -> {rift, material, light, chips (or null)}
 var _shown := {}
 var _scan := 0.0
+## The rifts round the focus, looked up on a worker (a region's site costs
+## too much for a frame): the last finished lookup, the running one's task
+## id (-1: none) and its result.
+var _near: Array[Dictionary] = []
+var _task := -1
+var _found: Array = []
 
 static func create(owner: GeneratedWorld, gates: Array[Dictionary] = []) -> RiftGates:
 	var result := RiftGates.new()
@@ -104,12 +110,29 @@ func _ready() -> void:
 	prompt.visible = false
 	add_child(prompt)
 
-## The rifts within `reach` (m) of a ground point.
+## The shown rifts within `reach` (m) of a ground point.
 func rifts_near(point: Vector2, reach: float) -> Array[Dictionary]:
-	if world.cave!=null or not fixed.is_empty():
-		return fixed.filter(func(rift: Dictionary) -> bool: return (rift.centre as Vector2).distance_to(point)<=reach)
-	if world.runtime==null or world.runtime.generator==null: return []
-	return world.runtime.generator.rift_sites().within(world.runtime.generator,point,reach)
+	var known := fixed if world.cave!=null or not fixed.is_empty() else _near
+	return known.filter(func(rift: Dictionary) -> bool: return (rift.centre as Vector2).distance_to(point)<=reach)
+
+## Looks the generator's rifts round the focus up on a worker and takes the
+## finished lookup over.
+func _look_up() -> void:
+	if world.cave!=null or not fixed.is_empty() or world.runtime==null or world.runtime.generator==null: return
+	if _task>=0:
+		if not WorkerThreadPool.is_task_completed(_task): return
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		_near.assign(_found)
+	_found = []
+	_task = WorkerThreadPool.add_task(_within.bind(world.runtime.generator,Vector2(world.focus.x,world.focus.z),_found))
+
+static func _within(generator: TerracedWorldGenerator, point: Vector2, into: Array) -> void:
+	into.append_array(generator.rift_sites().within(generator,point,SHOW_METRES))
+
+func _exit_tree() -> void:
+	if _task>=0: WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
 
 ## The gate a body at `position` can step through, or {}.
 func gate_at(position: Vector3) -> Dictionary:
@@ -135,6 +158,7 @@ func _process(delta: float) -> void:
 	_scan -= delta
 	if _scan>0.0 or world==null: return
 	_scan = SCAN_SECONDS
+	_look_up()
 	var near := {}
 	for rift: Dictionary in rifts_near(Vector2(world.focus.x,world.focus.z),SHOW_METRES): near[rift.id] = rift
 	for id: String in _shown.keys():

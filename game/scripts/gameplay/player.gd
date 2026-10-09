@@ -88,6 +88,10 @@ const ELEMENT_DRIFT := {"flame":Vector3(0,0.45,0),"sun":Vector3(0,0.35,0),
 	"frost":Vector3(0,-0.25,0),"earth":Vector3(0,-0.3,0),"moon":Vector3(0,-0.1,0),
 	"nature":Vector3(0.15,-0.12,0.1),"water":Vector3(0.25,-0.08,-0.15),"star":Vector3(0,0.12,0)}
 const RIFT_LIGHT_RANGE := 5.0
+## Underground the glow is the figure's only light (user 2026-10-09: it
+## reaches about 7 m in a cave): its range and energy gain in full dark.
+const CAVE_LIGHT_RANGE := 7.0
+const CAVE_LIGHT_GAIN := 2.4
 # Two slow, incommensurable sines. A single one reads as a mechanical loop; this
 # pair only repeats visibly after roughly two minutes.
 const PULSE_PRIMARY_HZ := 0.21
@@ -173,6 +177,7 @@ var desired_motion := Vector3.ZERO
 var element := ""
 var element_particles: CPUParticles3D
 var idle_breath_elapsed := 0.0
+var glow_depth := 0.0
 var night_glow_factor := 0.0
 var glow_tuning := GLOW_DEFAULTS.duplicate(true)
 var rift_light: OmniLight3D
@@ -470,7 +475,7 @@ func update_rift_light() -> void:
 	# The light trails the sprite a little so the world reads as lit by the
 	# character instead of the two blinking in lockstep.
 	var light_pulse := 1.0+(glow_pulse_value(glow_elapsed-PULSE_LIGHT_LAG)-1.0)*PULSE_LIGHT_GAIN
-	rift_light.light_energy = RIFT_LIGHT_ENERGY*float(glow_tuning.light_power)*shaped*light_pulse
+	rift_light.light_energy = RIFT_LIGHT_ENERGY*float(glow_tuning.light_power)*shaped*light_pulse*lerpf(1.0,CAVE_LIGHT_GAIN,glow_depth)
 
 # This is an overlay, never a second interpretation of the authored sprite.
 # Copy every geometric Sprite3D property so both billboards share the exact
@@ -507,6 +512,13 @@ func sync_white_sprite_glow() -> void:
 	if size.x>0 and size.y>0:
 		sprite_glow_material.set_shader_parameter("texel_size",Vector2(1.0/size.x,1.0/size.y))
 	sprite_glow_material.set_shader_parameter("night_factor",night_glow_factor)
+
+## How far underground the figure stands (0 open sky .. 1 a cave): the
+## glow's light reaches further and stronger there.
+func set_glow_depth(value: float) -> void:
+	glow_depth = clampf(value,0.0,1.0)
+	if rift_light!=null: rift_light.omni_range = lerpf(RIFT_LIGHT_RANGE,CAVE_LIGHT_RANGE,glow_depth)
+	update_rift_light()
 
 func set_night_glow_factor(value: float) -> void:
 	night_glow_factor = clampf(value,0.0,1.0)
