@@ -321,6 +321,7 @@ Atmosphere, lighting and real post-processing once the game stands: dusk and moo
 Decisions:
 
 - U3 Respawn gives the respawn screen of A5 its final look (one rift style for every transition); the figure's dissolve into rift pixels and its assembly exist since 2026-10-01.
+- Icon revamp (user 2026-10-09, after the mode wheel): the remaining HUD and wheel icons (modes, templates, materials, builds, furniture, layer icons, padlock) get a revamp to the level of the element and combat symbols; scheduled here, with the post-FX part shortly before the alpha release. New icons are reviewed before integration.
 
 Exit criteria:
 
