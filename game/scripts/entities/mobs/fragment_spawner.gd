@@ -62,16 +62,25 @@ func on_resident(key: String, coord: ChunkCoord) -> void:
 		for spawn: Dictionary in plan(world.runtime.seed,coord,kind):
 			_spawn(key,kind,spawn)
 
+## A cave chunk's planned fragment creatures (CaveSpawns: the Kiesel-Molch).
+func on_cave_resident(key: String, coord: ChunkCoord) -> void:
+	for spawn: Dictionary in director.cave_plan:
+		var kind := str(spawn.kind)
+		if not KINDS.has(kind) or CaveSpawns.chunk_of(spawn)!=Vector2i(coord.x,coord.y): continue
+		if FragmentMob.library_exists(str(KINDS[kind].root)): _spawn(key,kind,spawn)
+
 func _spawn(key: String, kind: String, spawn: Dictionary) -> void:
 	var world := director.world
 	var id: String = spawn.spawn_id
-	if mobs.has(id): return
-	if Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<MobDirector.START_CLEARING: return
+	if mobs.has(id) or director.visit_defeated.has(id): return
+	# A cave's plan keeps its arrival hall free itself and knows no biomes.
+	var planned := world.cave!=null
+	if not planned and Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<MobDirector.START_CLEARING: return
 	var authority := director.authority
 	if authority!=null and authority.total_minutes()<int(director.defeated_until.get(id,0)): return
 	var spot := world.open_spot_near(spawn.x,spawn.z)
 	if spot.is_empty() or director.on_plot(Vector3(spot.x,0,spot.z)): return
-	if str(world.cell_at(spot.x,spot.z).get("biome",""))!=str(KINDS[kind].biome): return
+	if not planned and str(world.cell_at(spot.x,spot.z).get("biome",""))!=str(KINDS[kind].biome): return
 	var hit := world.terrain_ray(spot.x,spot.z)
 	if hit.is_empty(): return
 	var mob: FragmentMob

@@ -126,7 +126,7 @@ func enter(through: Dictionary) -> bool:
 	if busy() or in_cave() or overworld==null or overworld.status!="READY" or overworld.is_stage(): return false
 	var id := str(through.get("id",""))
 	if TerrainRifts.region_from_id(id)==null: return false
-	var layout := CaveLayout.create(WorldSeed.create(overworld.seed_text),id,int(through.tier))
+	var layout := CaveLayout.create(WorldSeed.create(overworld.seed_text),id,int(through.tier),str(through.get("element","")))
 	if layout==null: return false
 	_hold_player()
 	_close(Vector2((through.origin as Vector3).x,(through.origin as Vector3).z),_swap_in.bind(through,layout))
@@ -156,7 +156,7 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 		_kept.erase(id)
 	CaveMemory.show(memory)
 	rift = through
-	_mount(cave,null,[RiftGates.exit_gate(layout,through)])
+	_mount(cave,[RiftGates.exit_gate(layout,through)])
 	app.tool.take_over(_overworld.tool)
 	_state = LOADING
 
@@ -315,12 +315,16 @@ func _arrive(position: Vector3) -> void:
 	_state = OPENING
 	_set_sog(-SOG_BAND)
 
-## Makes `world` the app's world with everything bound to it.
-func _mount(world: GeneratedWorld, mobs: MobDirector, fixed_gates: Array[Dictionary]) -> void:
+## Makes the cave `world` the app's world with everything bound to it: its
+## own mobs (CaveSpawns), its gates and glows.
+func _mount(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> void:
 	app.world_root = world
-	app.mobs = mobs
 	app.near_trace = null
 	app.add_child(world)
+	app.mobs = MobDirector.new()
+	app.mobs.name = "CaveMobs"
+	app.add_child(app.mobs)
+	app.mobs.configure(world,app.player,app.session.world)
 	app.player.position = world.spawn_point()
 	app._configure_edit_authority()
 	gates = _furnish(world,fixed_gates)

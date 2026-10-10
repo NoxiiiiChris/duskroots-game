@@ -4,7 +4,13 @@ extends SceneTree
 ##   * entering: the cave becomes the app's world, the overworld is parked
 ##     as it stands, the player stands on the arrival hall's floor beside the
 ##     way back, the rift tool and the base controller are the cave's;
-##   * the cave is rock with the layout's floors, no props, no mobs;
+##   * the cave is rock with the layout's floors, the overworld's props are
+##     not in it;
+##   * what the cave holds: its rift's element, its finds as props of their
+##     chunks, its light islands in the structure authority's query, its walls
+##     in the ground's, and mobs of its own with the Kiesel-Molch's planned
+##     spawns; a mined vein yields its ore, tells who listens and is gone for
+##     good (also after a save and a reopened world);
 ##   * no rift core can be placed underground;
 ##   * an edit in the cave is saved into the cave's own folder, never into
 ##     the overworld's edits;
@@ -70,13 +76,14 @@ func _travels() -> void:
 	var stood: Vector3 = app.player.position
 	tool.dial.choose(ModeWheel.BUILDS,"roof_gable")
 	check(tool.dial.refusal().is_empty(),"a roof can be built in the overworld")
+	var overworld_mobs: Node = app.mobs
 	check(spaces.enter(rift),"the player steps into the rift")
 	check(spaces.busy() and not app.player.controls_enabled,"the player is held between the spaces")
 	await _travel()
 	var cave: GeneratedWorld = app.world_root
 	check(cave!=overworld and cave.cave!=null and cave.space==str(rift.id) and cave.status=="READY","the cave is the app's world (%s)" % cave.status)
 	check(not overworld.is_inside_tree() and overworld.status=="READY" and overworld.parked,"the overworld is parked as it stands")
-	check(app.tool!=tool and app.tool.world==cave and app.base.world==cave and app.mobs==null,"tool and base are the cave's, no mobs")
+	check(app.tool!=tool and app.tool.world==cave and app.base.world==cave,"tool and base are the cave's")
 	var layout := cave.cave
 	var feet: Vector3 = app.player.position
 	var floor := float(layout.rooms[0].level)*CaveLayout.STEP
@@ -102,6 +109,7 @@ func _travels() -> void:
 	var unsaved_mark := layout.arrival+MEMORY_MARKS[1]
 	check(spaces.memory!=null and spaces.memory.seen_at(layout.arrival)==1.0 and spaces.memory.seen_at(saved_mark)==0.0,"the arrival is remembered, the cave beyond is not")
 	spaces.memory.visit(saved_mark)
+	var mined := await _holds(cave,rift,overworld_mobs)
 	# Everything but a home: no rift core underground.
 	var spot := TerrainEdits.column_at(feet.x,feet.z)+Vector2i(3,3)
 	var core: Dictionary = cave.submit_structure({"intent_id":"local:test:1:1","actor":"local","op":"place","base_revision":cave.builds.revision(),"kind":"core","column":[spot.x,spot.y],"rot":0})
@@ -112,7 +120,7 @@ func _travels() -> void:
 	check(app.session.save_session(),"the session saves in the cave")
 	var folder: String = app.catalogue.folder_for(descriptor.world_id)
 	var cave_folder := folder+"/"+WorldCatalogue.CAVES_FOLDER+"/"+str(rift.id)
-	check(DirAccess.dir_exists_absolute(cave_folder) and _files(cave_folder,".dked")==1,"the cave's edits lie in its own folder")
+	check(DirAccess.dir_exists_absolute(cave_folder) and _files(cave_folder,".dked")>=1,"the cave's edits and its mined vein lie in its own folder")
 	check(_files(folder+"/"+WorldCatalogue.EDITS_FOLDER,".dked")==0,"the overworld's edits hold none of it")
 	check(FileAccess.file_exists(cave_folder+"/"+CaveMemory.FILE),"the cave's memory lies with them")
 	spaces.memory.visit(unsaved_mark)
@@ -121,7 +129,7 @@ func _travels() -> void:
 	check(spaces.leave(),"the player steps back")
 	await _travel()
 	check(app.world_root==overworld and overworld.is_inside_tree() and not overworld.parked and not spaces.in_cave(),"the same overworld again")
-	check(app.tool==tool and app.tool.world==overworld and app.mobs!=null,"with its own tool and mobs")
+	check(app.tool==tool and app.tool.world==overworld and app.mobs==overworld_mobs,"with its own tool and mobs")
 	check(app.tool.build=="plate","which takes the cave's selection back")
 	check(not overworld.structure_view.depth_view.view.has("cut") and is_zero_approx(app.spaces.darkness()),"the cave view and its dark are gone")
 	check(app.player.position.distance_to(stood)<0.5 and app.player.controls_enabled,"the player stands where they stepped in")
@@ -144,11 +152,83 @@ func _travels() -> void:
 	await _travel()
 	cave = app.world_root
 	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and not cave.edits.has_column(home+EDIT_OFFSETS[1]),"the cave reads its saved edits")
+	check(mined.is_empty() or not cave.finds_left().any(func(find: Dictionary) -> bool: return str(find.key)==mined),"a mined vein stays gone in a reopened world")
 	check(app.spaces.memory.seen_at(saved_mark)>0.0 and app.spaces.memory.seen_at(unsaved_mark)==0.0,"and what was seen of it")
 	check(app.close_world(false),"the world closes")
 	for frame in range(4): await process_frame
 	var deleted: Dictionary = app.catalogue.delete(descriptor.world_id)
 	check(deleted.ok and not DirAccess.dir_exists_absolute(folder),"deleting the world takes its caves along (%s)" % str(deleted.get("message","")))
+
+## What the cave holds; mines its first vein in reach and returns its key
+## ("" when the cave's veins all lie out of reach of a walk).
+func _holds(cave: GeneratedWorld, rift: Dictionary, overworld_mobs: Node) -> String:
+	var layout := cave.cave
+	check(layout.element==str(rift.element) and cave.finds!=null and not cave.finds.finds.is_empty(),"the cave knows its rift's element and its finds")
+	check(app.mobs!=null and app.mobs!=overworld_mobs and app.mobs.world==cave,"the cave has mobs of its own")
+	var planned: Array = app.mobs.cave_plan.filter(func(spawn: Dictionary) -> bool: return str(spawn.kind)==CaveSpawns.KIESELMOLCH)
+	check(not planned.is_empty() and str(planned[0].spawn_id).contains("@"+str(rift.id)+":"),"with the Kiesel-Molch's planned spawns, ids of this cave")
+	check(app.mobs.respawn_minutes==CaveSpawns.RESPAWN_MINUTES and app.mobs.mooslings.is_empty() and app.mobs.brains.is_empty(),"and nothing of the overworld's")
+	# The light islands answer the query hostile mobs already ask.
+	var gate := Vector3(layout.exit_centre.x,0.0,layout.exit_centre.y)
+	check(cave.builds.near_light(gate) and str(cave.builds.light_at(gate).source)==CaveFinds.GATE,"the way back is a light island")
+	for find: Dictionary in cave.finds.finds:
+		if float(find.light)>0.0: check(cave.builds.near_light(Vector3(find.x,0.0,find.z)),"a glowing find is a light island")
+	# A wall, read from the columns as they stand.
+	var spot: Dictionary = cave.finds.walls[0]
+	var cell: Vector2i = spot.cell
+	var before := Vector3((cell.x+0.5)*CaveLayout.CELL,float(int(spot.level))*CaveLayout.STEP,(cell.y+0.5)*CaveLayout.CELL)
+	var normal: Vector2 = spot.normal
+	var wall: Dictionary = cave.ground.wall_toward(before,Vector3(-normal.x,0.0,-normal.y),CaveLayout.CELL*2.0)
+	check(not wall.is_empty() and Vector2(wall.normal.x,wall.normal.z).is_equal_approx(normal) and absf(float(wall.distance)-CaveLayout.CELL*0.5)<0.01,"the ground finds the wall before a wall spot (%s)" % str(wall))
+	check(cave.ground.wall_toward(before,Vector3(normal.x,0.0,normal.y),CaveLayout.CELL*0.4).is_empty(),"and none within reach the other way")
+	# A vein: walk the figure to it, mine it.
+	var veins: Array = cave.finds.finds.filter(func(find: Dictionary) -> bool: return str(find.kind)==CaveFinds.ORE)
+	check(not veins.is_empty(),"the cave holds ore")
+	if veins.is_empty(): return ""
+	var vein: Dictionary = veins[0]
+	var column := TerrainEdits.column_at(vein.x,vein.z)
+	var stand := Vector2(vein.x,vein.z)+(vein.normal as Vector2)*2.0
+	app.player.position = Vector3(stand.x,float(int(vein.level))*CaveLayout.STEP+0.1,stand.y)
+	cave.set_focus(app.player.position)
+	var waited := Time.get_ticks_msec()
+	for frame in range(WAIT_FRAMES):
+		await physics_frame
+		if not cave.prop_field.keys_on(column).is_empty() or Time.get_ticks_msec()-waited>WAIT_MSEC: break
+	var key := str(vein.key)
+	check(cave.prop_field.keys_on(column)==[key] and cave.prop_field.blocks(column),"the vein stands as a prop on its column")
+	var info: Dictionary = cave.prop_field.prop_info(key)
+	check(info.get("yield",{})=={str(vein.ore):int(vein.units)},"it yields its ore (%s)" % str(info.get("yield",{})))
+	var heard: Array = []
+	cave.find_mined.connect(func(find: Dictionary, actor: String) -> void: heard.append([str(find.key),actor]))
+	var memory: MatterMemory = app.session.world.player_matter("local")
+	var held := memory.amount(str(vein.ore))
+	var result: Dictionary = cave.submit_edit({"intent_id":app.tool.intent_id("tool"),"actor":"local","op":"set","fit":"cut","size":1,
+		"style":str(TerrainEditAuthority.STYLES.keys()[0]),"base_revision":cave.authority.revision(),"center":[column.x,column.y],
+		"targets":[[column.x,column.y,cave.authority.height(column)]],"props":[key]})
+	check(result.ok and (result.removed_props as Array)==[key],"the vein is dissolved (%s)" % str(result.get("reason","")))
+	check(heard==[[key,"local"]],"who listens hears of the mined vein (%s)" % str(heard))
+	check(memory.amount(str(vein.ore))==held+int(vein.units) and memory.knows(str(vein.ore)),"its ore lies in the matter memory")
+	check(cave.prop_field.keys_on(column).is_empty() and not cave.finds_left().has(vein) and cave.finds_left().size()==cave.finds.finds.size()-1,"the vein is gone from the cave")
+	# The Kiesel-Molch stands at its planned site once its chunk is resident.
+	var molch: Dictionary = planned[0]
+	var room: Dictionary = layout.rooms[int(molch.room)]
+	app.player.position = Vector3(molch.x+2.0,float(int(room.level))*CaveLayout.STEP+0.1,molch.z)
+	cave.set_focus(app.player.position)
+	waited = Time.get_ticks_msec()
+	for frame in range(WAIT_FRAMES):
+		await physics_frame
+		if app.mobs.fragments.mobs.has(molch.spawn_id) or Time.get_ticks_msec()-waited>WAIT_MSEC: break
+	var actor: Node3D = app.mobs.fragments.mobs.get(molch.spawn_id)
+	check(actor is Kieselmolch and Vector2(actor.position.x-float(molch.x),actor.position.z-float(molch.z)).length()<CaveLayout.CELL*3.0,"a Kiesel-Molch lives at its planned site")
+	if actor!=null:
+		check(str(actor.entity.entity_id).begins_with(str(molch.spawn_id)+"#"),"as the entity of its spawn")
+		app.mobs.record_defeat(str(molch.spawn_id))
+		check(app.mobs.visit_defeated.has(molch.spawn_id) and int(app.mobs.defeated_until[molch.spawn_id])>=app.session.world.total_minutes()+CaveSpawns.RESPAWN_MINUTES,"a defeated one is gone for the visit and a game day")
+	actor = null
+	app.player.position = Vector3(layout.arrival.x,float(int(layout.rooms[0].level))*CaveLayout.STEP+0.1,layout.arrival.y)
+	cave.set_focus(app.player.position)
+	for frame in range(4): await physics_frame
+	return key
 
 func _end() -> void:
 	# A stream still playing when the process ends is held by the audio
