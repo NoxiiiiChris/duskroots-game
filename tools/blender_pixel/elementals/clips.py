@@ -109,11 +109,14 @@ def times(seconds: float, extras: dict) -> list[float]:
     return [index * ps.BEAT_MS / 1000.0 for index in range(count)]
 
 
-def hands_m(motion, moments: list[float], metres: float) -> dict:
+def hands_m(motion, moments: list[float], metres: float, only: str | None = None) -> dict:
     """Where each hand's palm is at every pose, in real metres from the ground under the figure:
-    [to its left, forward, up]. The game takes a hand over and gives it back at these spots."""
+    [to its left, forward, up]. The game takes a hand over and gives it back at these spots. `only`:
+    the one layer a free hand's own clip shows (its palm over the frame's ground point)."""
     out = {}
     for layer, side in layout.HAND_LAYERS.items():
+        if only not in (None, layer):
+            continue
         spots = [ps.hand_spot(motion(t), side) for t in moments]
         out[layer] = [[round(x * metres, 4), round(-y * metres, 4), round(z * metres, 4)] for x, y, z in spots]
     return out
@@ -129,8 +132,8 @@ def specs(prefix: str, element: str, real_scale: float) -> dict:
                 "sample_frames": [1 + 2 * i for i in range(count)], "fps": 10, "loop": bool(extras.get("loop")),
                 "frame_durations_ms": [ps.BEAT_MS] * count, "note": note,
                 **{key: value for key, value in extras.items() if key not in ("loop", "held", "once")}}
-        if "only_layer" not in extras and "only_fx" not in extras and name != "stance":
-            spec["hands_m"] = hands_m(motion, moments, real_scale)
+        if "only_fx" not in extras and name != "stance":
+            spec["hands_m"] = hands_m(motion, moments, real_scale, extras.get("only_layer"))
         entry = effect(name, element)
         if entry:
             spec.update({"fx": list(entry[1]), "fx_ground": True, **({"ground_mask": True} if entry[2] else {})})

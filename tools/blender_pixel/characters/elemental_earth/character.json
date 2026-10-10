@@ -1027,6 +1027,25 @@
   "note": "what is torn out of the ground wears the texture of the ground it happens on; it lives in caves, whose ground is the stone set"
  },
  "fx_canvas_scale": 2,
+ "runtime_group": "creatures",
+ "runtime": {
+  "note": "What the game shows the figure by (ElementalActor, AncientLook): its body in the world, the amber light at its core and the glow of eyes, core and veins. Its fight values are the game's (ElementalFight)",
+  "rest_clip": "idle",
+  "idle_clip": "idle",
+  "body_radius_m": 0.55,
+  "body_height_m": 1.7,
+  "push_radius_m": 0.5,
+  "depth_half_width_m": 0.9,
+  "footfall_weight": 2.0,
+  "chest_height_m": 1.05,
+  "chest_forward_m": 0.2,
+  "light_energy": 0.9,
+  "light_range_m": 4.5,
+  "glow_strength": 1.0,
+  "halo_radius_px": 1,
+  "halo_strength": 0.35
+ },
+ "build_command": "uv run --with pillow python tools/blender_pixel/elementals/build.py elemental_earth --jobs 6",
  "animations": {
   "stance": {
    "action": "ELEMENTAL_EARTH_STANCE",
@@ -7015,7 +7034,21 @@
     100
    ],
    "note": "The thrown fist in flight",
-   "only_layer": "hand_l"
+   "only_layer": "hand_l",
+   "hands_m": {
+    "hand_l": [
+     [
+      0.0,
+      -0.0,
+      1.0504
+     ],
+     [
+      0.0,
+      -0.0,
+      1.016
+     ]
+    ]
+   }
   },
   "fist_fly_r": {
    "action": "ELEMENTAL_EARTH_FIST_FLY_R",
@@ -7032,7 +7065,21 @@
     100
    ],
    "note": "The thrown fist in flight",
-   "only_layer": "hand_r"
+   "only_layer": "hand_r",
+   "hands_m": {
+    "hand_r": [
+     [
+      0.0,
+      -0.0,
+      1.0504
+     ],
+     [
+      0.0,
+      -0.0,
+      1.016
+     ]
+    ]
+   }
   },
   "fist_hit_l": {
    "action": "ELEMENTAL_EARTH_FIST_HIT_L",
@@ -7056,6 +7103,35 @@
    ],
    "note": "The fist strikes the ground and sticks (the last pose holds)",
    "only_layer": "hand_l",
+   "hands_m": {
+    "hand_l": [
+     [
+      0.0,
+      -0.0,
+      0.3903
+     ],
+     [
+      0.0,
+      -0.0,
+      0.0574
+     ],
+     [
+      0.0,
+      -0.0,
+      0.0918
+     ],
+     [
+      0.0,
+      -0.0,
+      0.0918
+     ],
+     [
+      0.0,
+      -0.0,
+      0.0918
+     ]
+    ]
+   },
    "fx": [
     "Crack_2",
     "Debris_5",
@@ -7092,6 +7168,35 @@
    ],
    "note": "The fist strikes the ground and sticks (the last pose holds)",
    "only_layer": "hand_r",
+   "hands_m": {
+    "hand_r": [
+     [
+      0.0,
+      -0.0,
+      0.3903
+     ],
+     [
+      0.0,
+      -0.0,
+      0.0574
+     ],
+     [
+      0.0,
+      -0.0,
+      0.0918
+     ],
+     [
+      0.0,
+      -0.0,
+      0.0918
+     ],
+     [
+      0.0,
+      -0.0,
+      0.0918
+     ]
+    ]
+   },
    "fx": [
     "Crack_2",
     "Debris_5",
@@ -7124,6 +7229,25 @@
    ],
    "note": "The stuck fist works itself loose and opens",
    "only_layer": "hand_l",
+   "hands_m": {
+    "hand_l": [
+     [
+      0.0,
+      -0.0,
+      0.1148
+     ],
+     [
+      0.0,
+      -0.0,
+      0.1722
+     ],
+     [
+      0.0,
+      -0.0,
+      0.574
+     ]
+    ]
+   },
    "fx": [
     "Crack_2",
     "Debris_5",
@@ -7151,6 +7275,25 @@
    ],
    "note": "The stuck fist works itself loose and opens",
    "only_layer": "hand_r",
+   "hands_m": {
+    "hand_r": [
+     [
+      0.0,
+      -0.0,
+      0.1148
+     ],
+     [
+      0.0,
+      -0.0,
+      0.1722
+     ],
+     [
+      0.0,
+      -0.0,
+      0.574
+     ]
+    ]
+   },
    "fx": [
     "Crack_2",
     "Debris_5",
@@ -7175,7 +7318,21 @@
     100
    ],
    "note": "The open hand flying back to its body",
-   "only_layer": "hand_l"
+   "only_layer": "hand_l",
+   "hands_m": {
+    "hand_l": [
+     [
+      0.0,
+      -0.0,
+      1.0562
+     ],
+     [
+      0.0,
+      -0.0,
+      1.0102
+     ]
+    ]
+   }
   },
   "hand_return_r": {
    "action": "ELEMENTAL_EARTH_HAND_RETURN_R",
@@ -7192,7 +7349,21 @@
     100
    ],
    "note": "The open hand flying back to its body",
-   "only_layer": "hand_r"
+   "only_layer": "hand_r",
+   "hands_m": {
+    "hand_r": [
+     [
+      0.0,
+      -0.0,
+      1.0562
+     ],
+     [
+      0.0,
+      -0.0,
+      1.0102
+     ]
+    ]
+   }
   },
   "column": {
    "action": "ELEMENTAL_EARTH_COLUMN",
