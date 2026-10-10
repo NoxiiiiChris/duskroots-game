@@ -52,6 +52,9 @@ func show_settings(which: String = "") -> void:
 
 func show_category(which: String) -> void:
 	category = which
+	# A category opens on its first group.
+	var groups := SettingsPages.groups_of(which)
+	if not groups.is_empty() and not group in groups: group = groups[0]
 	binding_page = 0
 	status_text = ""
 	_refresh(CodexBook.Side.LEFT,"Tab_"+which)

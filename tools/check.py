@@ -245,6 +245,9 @@ commands = [
     # Performance package 2: the creature frame loader names the frames the
     # libraries build from.
     ('creature-frame-loader-tests', ['--headless', '--script', 'res://tests/test_creature_frame_loader.gd']),
+    # The terrain's shadow walls: one under each rim of the flat tops, and
+    # the thinned rims of the fast step within their slack.
+    ('terrain-shadow-mesh-tests', ['--headless', '--script', 'res://tests/test_terrain_shadow_mesh.gd']),
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),

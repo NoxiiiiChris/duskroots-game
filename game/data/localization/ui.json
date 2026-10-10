@@ -591,6 +591,14 @@
   "en": "World seed: %s",
   "de": "Welt-Seed: %s"
  },
+ "SET_GROUP_DISPLAY": {
+  "en": "Display",
+  "de": "Anzeige"
+ },
+ "SET_GROUP_QUALITY": {
+  "en": "Quality",
+  "de": "Qualität"
+ },
  "SET_GROUP_KEYS": {
   "en": "Keyboard and mouse",
   "de": "Tastatur und Maus"
@@ -770,6 +778,26 @@
  "SET_VOLUME": {
   "en": "Master volume",
   "de": "Gesamtlautstärke"
+ },
+ "SET_SHADOWS_EFFICIENT": {
+  "en": "Efficient",
+  "de": "Effizient"
+ },
+ "SET_SHADOWS_FAST": {
+  "en": "Fast",
+  "de": "Schnell"
+ },
+ "SET_SHADOWS_FULL": {
+  "en": "Full detail",
+  "de": "Volles Detail"
+ },
+ "SET_TERRAIN_SHADOWS": {
+  "en": "Terrain shadows",
+  "de": "Geländeschatten"
+ },
+ "SET_TERRAIN_SHADOWS_NOTE": {
+  "en": "Full detail casts the terrain's shadow from every stone. Efficient and Fast cast it from simpler walls and run faster.",
+  "de": "Volles Detail wirft den Geländeschatten aus jedem Stein. Effizient und Schnell werfen ihn aus einfacheren Wänden und laufen schneller."
  },
  "SET_VSYNC": {
   "en": "VSync",

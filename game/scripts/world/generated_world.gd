@@ -56,6 +56,8 @@ var ready_spawn := Vector3.ZERO
 ## Nearest open, dry, level ground to the nominal spawn (terrain v2).
 var spawn_anchor := SPAWN
 var props := WorldPropCatalog.shared()
+## The chunks' sun shadow casting, by the graphics setting.
+var shadows := TerrainShadowField.new(self)
 ## Props and world finds of the resident chunks (A4.5 split).
 var prop_field := WorldPropField.new()
 var wind: WindParticles
@@ -205,6 +207,7 @@ func _process(_delta: float) -> void:
 		return
 	_collect_rebuilds()
 	_launch_rebuilds()
+	shadows.collect()
 	var collected := Time.get_ticks_usec()
 	var slowest := _run_jobs(before)
 	var total := (Time.get_ticks_usec()-before)/1000.0
@@ -458,6 +461,7 @@ func _collect_rebuilds() -> void:
 		queue_job("swap",key,func() -> void:
 			_swapping.erase(key)
 			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only,job.flows,job.moved.fill,job.moved.drain)
+			shadows.refresh(key)
 			body.set_meta("edits",job.window)
 			body.set_meta("flows",job.flows)
 			prop_field.hide_cover(body)
@@ -601,5 +605,6 @@ func shut() -> void:
 	for key: String in _rebuilds:
 		_wait(_rebuilds[key])
 	_rebuilds.clear()
+	shadows.shut()
 	if builds!=null: builds.release()
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")

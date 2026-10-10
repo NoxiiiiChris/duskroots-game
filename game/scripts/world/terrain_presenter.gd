@@ -339,6 +339,8 @@ static func build_visual(row: Dictionary) -> StaticBody3D:
 	visual.name = "GroundMesh"
 	visual.mesh = array_mesh(data,cells,depths,cx,cy,meets)
 	body.add_child(visual)
+	body.set_meta("mesh_data",data)
+	TerrainShadowMesh.attach(body)
 	var pools: Array = row.get("pools",[])
 	for index in range(pools.size()):
 		body.add_child(_pool(pools[index],index))

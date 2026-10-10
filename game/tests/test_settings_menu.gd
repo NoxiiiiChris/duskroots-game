@@ -76,7 +76,7 @@ func run() -> void:
 		DuskrootLocale.forced = language
 		DuskrootLocale.apply(language)
 		for which: String in SettingsSchema.CATEGORIES:
-			for group: String in (SettingsPages.GROUPS if which=="controls" else [SettingsPages.GROUP_KEYS]):
+			for group: String in (SettingsPages.groups_of(which) if not SettingsPages.groups_of(which).is_empty() else [SettingsPages.GROUP_KEYS]):
 				menu.show_category(which)
 				menu.show_group(group)
 				await process_frame

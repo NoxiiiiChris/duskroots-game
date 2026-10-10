@@ -121,6 +121,11 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 	out["mesh"] = TerrainContourMesher.mesh(ring,coord.x*size,coord.y*size,source.edge_seed(),windows.get("edits",{}),[],windows.get("water",{}))
 	# Kept with the chunk: edit rebuilds re-mesh cells from it on many workers.
 	out["mesh"]["ring"] = ring
+	# The setting is read once here; a change meanwhile is caught by TerrainShadowField.
+	var slack := TerrainShadowMesh.tolerance()
+	if slack>=0.0:
+		out["mesh"]["shadow"] = TerrainShadowMesh.walls(out["mesh"].surfaces,slack)
+		out["mesh"]["shadow_slack"] = slack
 	# Snapshot and hash are pure and expensive; keep them off the main thread.
 	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
 	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""

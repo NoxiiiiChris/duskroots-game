@@ -8,12 +8,17 @@ extends RefCounted
 
 const TAB_KEYS := {"general":"SET_TAB_GENERAL","controls":"SET_TAB_CONTROLS","graphics":"SET_TAB_GRAPHICS","audio":"SET_TAB_AUDIO"}
 const WINDOW_MODE_KEYS := ["SET_MODE_WINDOWED","SET_MODE_FULLSCREEN","SET_MODE_EXCLUSIVE"]
+const TERRAIN_SHADOW_KEYS := ["SET_SHADOWS_FULL","SET_SHADOWS_EFFICIENT","SET_SHADOWS_FAST"]
 const LANGUAGE_KEYS := ["SET_LANGUAGE_SYSTEM","SET_LANGUAGE_EN","SET_LANGUAGE_DE"]
 ## Groups of the Controls category: the bindings, and the controller's page.
 const GROUP_KEYS := "keys"
 const GROUP_CONTROLLER := "controller"
 const GROUPS := [GROUP_KEYS,GROUP_CONTROLLER]
-const GROUP_LABELS := {GROUP_KEYS:"SET_GROUP_KEYS",GROUP_CONTROLLER:"SET_GROUP_CONTROLLER"}
+## Groups of the Graphics category: the window, and the picture's quality.
+const GROUP_DISPLAY := "display"
+const GROUP_QUALITY := "quality"
+const GRAPHICS_GROUPS := [GROUP_DISPLAY,GROUP_QUALITY]
+const GROUP_LABELS := {GROUP_KEYS:"SET_GROUP_KEYS",GROUP_CONTROLLER:"SET_GROUP_CONTROLLER",GROUP_DISPLAY:"SET_GROUP_DISPLAY",GROUP_QUALITY:"SET_GROUP_QUALITY"}
 const GROUP_INDENT := 8
 ## Binding rows on one page: a name of up to two lines and two slots each.
 const BINDING_ROWS := 7
@@ -26,6 +31,13 @@ const PERCENT := 100.0
 
 static func _t(key: String) -> String:
 	return DuskrootLocale.t(key)
+
+## The groups a category is split into (none: one page).
+static func groups_of(category: String) -> Array:
+	match category:
+		"controls": return GROUPS
+		"graphics": return GRAPHICS_GROUPS
+	return []
 
 ## The actions a group binds (none for the controller's page).
 static func actions(group: String) -> Array:
@@ -46,8 +58,8 @@ static func left(menu: SettingsMenu) -> CodexPage:
 		var tab := page.choice(_t(TAB_KEYS[which]),NO_MARK,menu.show_category.bind(which))
 		tab.name = "Tab_"+which
 		tab.marked = which==menu.category
-		if which!="controls" or menu.category!="controls": continue
-		for group: String in GROUPS:
+		if which!=menu.category: continue
+		for group: String in groups_of(which):
 			var entry := page.choice(_t(GROUP_LABELS[group]),NO_MARK,menu.show_group.bind(group))
 			entry.name = "Group_"+group
 			entry.indent = GROUP_INDENT
@@ -82,7 +94,9 @@ static func right(menu: SettingsMenu) -> CodexPage:
 	var page := CodexPage.new()
 	match menu.category:
 		"general": _general(page,menu)
-		"graphics": _graphics(page,menu)
+		"graphics":
+			if menu.group==GROUP_QUALITY: _quality(page,menu)
+			else: _graphics(page,menu)
 		"audio": _audio(page,menu)
 		"controls":
 			if menu.group==GROUP_CONTROLLER: _controller(page,menu)
@@ -136,6 +150,11 @@ static func _graphics(page: CodexPage, menu: SettingsMenu) -> void:
 	var caps := []
 	for cap: int in SettingsSchema.FPS_CAPS: caps.append(_t("SET_FPS_UNLIMITED") if cap==0 else _t("SET_FPS_N") % cap)
 	_option(page,menu,"graphics/fps_cap",caps).name = "FpsCap"
+
+static func _quality(page: CodexPage, menu: SettingsMenu) -> void:
+	page.heading(_t(GROUP_LABELS[GROUP_QUALITY]))
+	_option(page,menu,TerrainShadowMesh.SETTING,TERRAIN_SHADOW_KEYS.map(_t)).name = "TerrainShadows"
+	page.note(_t("SET_TERRAIN_SHADOWS_NOTE"))
 
 static func _audio(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(TAB_KEYS["audio"]))

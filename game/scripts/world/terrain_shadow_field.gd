@@ -1,0 +1,49 @@
+class_name TerrainShadowField
+extends RefCounted
+## Keeps the resident chunks' shadow casting in step with the setting
+## (TerrainShadowMesh.mode): a chunk whose mesh data has no walls yet
+## (an edit swapped its mesh, or the setting changed) gets them from a worker.
+
+var world: GeneratedWorld
+## Chunk key -> {task, out, data}: walls being built for that mesh data.
+var _tasks := {}
+
+func _init(owner: GeneratedWorld) -> void:
+	world = owner
+
+## Sets a chunk's casting after its mesh was built or swapped.
+func refresh(key: String) -> void:
+	var body: StaticBody3D = world.terrain.get(key)
+	if body==null or TerrainShadowMesh.attach(body) or _tasks.has(key): return
+	var data: Dictionary = body.get_meta("mesh_data",{})
+	var out := {}
+	var slack := TerrainShadowMesh.tolerance()
+	_tasks[key] = {"out":out,"data":data,"slack":slack,"task":WorkerThreadPool.add_task(_build.bind(data.surfaces,slack,out))}
+
+## Every resident chunk again (the setting changed).
+func refresh_all() -> void:
+	for key: String in world.terrain: refresh(key)
+
+static func _build(surfaces: Dictionary, slack: float, out: Dictionary) -> void:
+	out["shadow"] = TerrainShadowMesh.walls(surfaces,slack)
+
+## Takes the finished walls (each frame).
+func collect() -> void:
+	for key: String in _tasks.keys():
+		var job: Dictionary = _tasks[key]
+		if not WorkerThreadPool.is_task_completed(job.task): continue
+		WorkerThreadPool.wait_for_task_completion(job.task)
+		_tasks.erase(key)
+		var body: StaticBody3D = world.terrain.get(key)
+		if body==null: continue
+		var data: Dictionary = body.get_meta("mesh_data",{})
+		# Swapped again meanwhile: these walls belong to the old mesh.
+		if is_same(data,job.data):
+			data["shadow"] = job.out.shadow
+			data["shadow_slack"] = job.slack
+		# Again when the mesh or the setting changed while the worker ran.
+		refresh(key)
+
+func shut() -> void:
+	for key: String in _tasks: WorkerThreadPool.wait_for_task_completion(_tasks[key].task)
+	_tasks.clear()
