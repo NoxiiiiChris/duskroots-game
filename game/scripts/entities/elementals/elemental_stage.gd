@@ -6,7 +6,7 @@ extends Node
 ## free of props and a ring of placeholder pillars stands in it as cover
 ## against the fists. The elemental rests as a heap at its centre; the player
 ## starts outside its chamber. Never part of a saved world. Opened by
-## `--stage=elemental` or by a script that sets
+## `--stage=elemental` (with `--element=<element>` for another than earth) or by a script that sets
 ## `app.developer_stage = ElementalStage.ID` before `app.open_world(null)`
 ## and calls `ElementalStage.build(app)` itself.
 
@@ -14,6 +14,8 @@ const ID := "elemental"
 const SEED := "1"
 const BIOME := "stone"
 const ELEMENT := "earth"
+## `--element=flame` beside `--stage=elemental` starts another element.
+const ELEMENT_ARGUMENT := "--element="
 ## Half the stage's side (m) and the chamber's centre, this far screen-up of
 ## the stage centre (m): the player starts outside the chamber.
 const HALF_M := 26.0
@@ -65,8 +67,11 @@ static func attach(owner_app: Node) -> ElementalStage:
 func _process(_delta: float) -> void:
 	if not _pending or app==null or not app.world_ready or not app.started: return
 	_pending = false
-	actor = build(app)
-	if actor==null: push_warning("ElementalStage: no runtime export for "+ELEMENT)
+	var element := ELEMENT
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with(ELEMENT_ARGUMENT): element = argument.trim_prefix(ELEMENT_ARGUMENT)
+	actor = build(app,element)
+	if actor==null: push_warning("ElementalStage: no runtime export for "+element)
 
 ## The chamber on the ready stage world: the pillars and the heap at its centre.
 static func build(owner_app: Node, element: String = ELEMENT) -> ElementalActor:

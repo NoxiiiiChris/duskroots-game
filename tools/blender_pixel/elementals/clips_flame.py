@@ -28,6 +28,7 @@ FLING_KEYS = [(0.4, 0.0), (0.5, 1.0, "snap"), (0.6, 1.1, "lin"), (0.9, 0.95, "li
               (1.2, 0.12, "lin"), (EMBER_RAIN, 0.0, "lin")]
 SCOOP_HAND = ((-0.3, 0.3, -0.34), (20.0, 0.0, -30.0), 30.0)
 FLING_HAND = ((0.1, 0.12, 0.34), (-40.0, 0.0, 24.0), -36.0)
+EMBER_JUMP = {1: 0.1, 2: -0.08}     # how far its embers jump with the fling (m): reared up they float under the frame's top already
 # --- fire trail: the rush's poses, banked into the circle (degrees) with its head turned to the player.
 TRAIL_BANK, TRAIL_LOOK = -14.0, 24.0
 
@@ -95,7 +96,7 @@ def ember_rain_at(t: float, phase: int = 1) -> dict:
     for side in (".L", ".R"):
         ps.hand(pose, side, to=to, rot=rot, curl=curl)
     for index in range(len(layout.CHIPS)):
-        ps.part(pose, f"chip_{index + 1}", loc=(0.0, 0.0, -0.1 * scoop + 0.1 * fling))
+        ps.part(pose, f"chip_{index + 1}", loc=(0.0, 0.0, -0.1 * scoop + EMBER_JUMP[phase] * fling))
     look = ps.funnel(phase)
     ps.whirl(pose, t, EMBER_RAIN, look["table"], wide=look.get("wide", 1.0) * (1.0 + 0.12 * scoop - 0.08 * fling),
              tall=look.get("tall", 1.0) * (1.0 - 0.1 * scoop + 0.14 * fling))
