@@ -2219,6 +2219,108 @@
             "clip": "sleep"
           }
         ]
+      },
+      {
+        "title": "Neue Formen (2026-10-09): Eisstacheln (Frost), Steinkappe (Erde), Leuchtkern (Stern), Kristallh\u00fclle (Mond)",
+        "note": "Eigene volle Bilds\u00e4tze. Der Leuchtkern l\u00e4uft im Spiel in Wellen und hat ein echtes Licht.",
+        "rows": [
+          {
+            "label": "Eisstacheln \u00b7 idle",
+            "form": "spikes",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Eisstacheln \u00b7 ruhiger H\u00fcpfer",
+            "form": "spikes",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Eisstacheln \u00b7 hoher Sprung",
+            "form": "spikes",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Eisstacheln \u00b7 Schlaf",
+            "form": "spikes",
+            "version": "v4",
+            "clip": "sleep"
+          },
+          {
+            "label": "Steinkappe \u00b7 idle",
+            "form": "stone",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Steinkappe \u00b7 ruhiger H\u00fcpfer",
+            "form": "stone",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Steinkappe \u00b7 hoher Sprung",
+            "form": "stone",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Steinkappe \u00b7 Schlaf",
+            "form": "stone",
+            "version": "v4",
+            "clip": "sleep"
+          },
+          {
+            "label": "Leuchtkern \u00b7 idle",
+            "form": "core",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Leuchtkern \u00b7 ruhiger H\u00fcpfer",
+            "form": "core",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Leuchtkern \u00b7 hoher Sprung",
+            "form": "core",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Leuchtkern \u00b7 Schlaf",
+            "form": "core",
+            "version": "v4",
+            "clip": "sleep"
+          },
+          {
+            "label": "Kristallh\u00fclle \u00b7 idle",
+            "form": "crystal",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Kristallh\u00fclle \u00b7 ruhiger H\u00fcpfer",
+            "form": "crystal",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Kristallh\u00fclle \u00b7 hoher Sprung",
+            "form": "crystal",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Kristallh\u00fclle \u00b7 Schlaf",
+            "form": "crystal",
+            "version": "v4",
+            "clip": "sleep"
+          }
+        ]
       }
     ]
   },
@@ -2281,6 +2383,74 @@
           "range_m": 3.2
         }
       }
+    },
+    "spikes": {
+      "element": "frost",
+      "attachment": "spikes",
+      "sheet": "row 4, 5th (ice spikes over the top and the back; picked 2026-10-09 over the crown of row 2, 4th)"
+    },
+    "stone": {
+      "element": "earth",
+      "attachment": "stone",
+      "sheet": "a stone cap (the user's pick 2026-10-09)"
+    },
+    "core": {
+      "element": "star",
+      "material": "core",
+      "sheet": "row 3, 2nd (a glowing core)",
+      "game": {
+        "glow": [
+          255,
+          244,
+          200
+        ],
+        "ember": [
+          236,
+          196,
+          120
+        ],
+        "flow": 0.3,
+        "halo": {
+          "source": "band",
+          "radius": 2,
+          "strength": 0.5
+        },
+        "light": {
+          "energy": 0.6,
+          "range_m": 2.2
+        }
+      }
+    },
+    "crystal": {
+      "element": "moon",
+      "material": "crystal",
+      "facets": {
+        "faces": 90,
+        "jag": 0.1,
+        "crest": 1.8,
+        "from": 0.55,
+        "seed": 11
+      },
+      "sheet": "row 1, 1st (a crystal shell)",
+      "max_spread": 1.5,
+      "max_spread_note": "its jagged corners reach farther out than the gel: the widest its death and spawn puddles are scaled across so they stay in the 96 px frame"
+    }
+  },
+  "forms_later": {
+    "note": "User 2026-10-09: put back for later (every element has its form). Move an entry into forms to build it (build_master.py --form=<id>).",
+    "drop": {
+      "element": "",
+      "shape": {
+        "flatten": 1.0,
+        "tip": {
+          "from": 0.38,
+          "pinch": 0.96,
+          "power": 1.25,
+          "rise": 0.22,
+          "lean": 0.1
+        }
+      },
+      "sheet": "row 4, 4th (the drop shape)"
     }
   }
 }

@@ -1080,6 +1080,38 @@
     "range_m": 3.2
    },
    "plain": true
+  },
+  "spikes": {
+   "element": "frost"
+  },
+  "stone": {
+   "element": "earth"
+  },
+  "core": {
+   "element": "star",
+   "glow": [
+    255,
+    244,
+    200
+   ],
+   "ember": [
+    236,
+    196,
+    120
+   ],
+   "flow": 0.3,
+   "halo": {
+    "source": "band",
+    "radius": 2,
+    "strength": 0.5
+   },
+   "light": {
+    "energy": 0.6,
+    "range_m": 2.2
+   }
+  },
+  "crystal": {
+   "element": "moon"
   }
  },
  "pixel_size": 0.0144,

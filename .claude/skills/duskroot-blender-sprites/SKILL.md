@@ -152,6 +152,14 @@ Lessons (Slime, the first body without feet and the first creature with forms; w
 - A gait test joins the full suite only with the summary line `tools/check.py` reads (`<NAME> GAITS: <n> checks, <m> failures`).
 - Run scripted edits from a script file and stop the command chain when it fails: an inline script with a syntax error changed nothing while the renders after it still ran on the old state.
 
+Lessons (Slime session 2, 2026-10-09: rest clips and the second batch of forms; `characters/slime/build_master.py`, `actions.py`, `poses.py`):
+- A new clip joins approved sets without a new version when nothing old changes: render every set again from the rebuilt master and compare every approved frame by pixels and by file bytes before exporting (4800 of 4800 here), keep a dated backup, and let the export add files only. Ask the user which of the two (extend, or a new version) they want.
+- A material state per pose (shut eyes) is a control bone and a driver: the action builder keys every bone anyway, the driver type `AVERAGE` needs no script, and an unposed control leaves every older frame as it was. A second mask on the same projection draws the other state.
+- Something inside a body that should show from every side is a ray test in the material, in the body's object space (the direction root turns the body, the camera stands): the texels whose view ray passes a point on the upright. Its height follows the squash by a driver.
+- A candidate for a pick is built for real and cheaply: a form copy, three clips (the stance, a hop, the tallest pose), a labelled sheet in the game's colours with the tallest pose beside the eight directions. The losers' builders are deleted with the pick.
+- The gates that failed the full render were not on the test sheet: an attachment grows with every bone it hangs on (the tip and the top swell in an idle variant, not only the body), and a jagged body's puddle poses are wider than the gel's (`max_spread`). A stiff cap that is drawn in over a stretched body shows its inside: do not shrink it.
+- Edit the pipeline's files only between render runs: a later invocation of a running batch reads the changed `character.json`.
+
 Lessons (cave creatures, the first self-modelled ones, 2026-10-09; worked examples: `characters/erzknacker/`, `characters/hohlspinne/`, `characters/glimmfalter/` each with `source_model.py`):
 - Show concept blockouts first (rough forms beside the player's height and existing mobs, the variants that are open), then the real model through the pixel pipeline in eight directions at an integer scale on a mid and a dark ground. The user decides on these pictures.
 - A self-modelled texture is flat tones: the toon light carries the shading (four steps, each 0.55 of the one above) and every tone comes from a ramp that is closed under that light (`ramp_palette.py`). `master_common.srgb_to_linear` takes 0-255 values.

@@ -24,8 +24,9 @@ const FAR := Vector3(60.0,0.0,0.0)
 ## the lunge reaches it there (the step that ends on the hit window's end).
 const FOE_SHARE := 0.95
 ## The elements whose Slime wears a form with its own frames, and the plain one.
-const FORM_ELEMENTS := ["nature","flame","water"]
-const PLAIN_ELEMENT := "earth"
+const FORM_ELEMENTS := ["nature","flame","water","frost","earth","star","moon"]
+## No element: the plain Slime (every element has its form since 2026-10-09).
+const PLAIN_ELEMENT := ""
 var failures: Array[String] = []
 ## Checks made (the full suite reads the summary line, tools/check.py).
 var checks := 0
@@ -271,6 +272,8 @@ func _forms() -> void:
 	_check(["halo_source","band_lo","band_hi","halo_radius","halo_strength"].all(func(name: String) -> bool: return halo_uniforms.has(name)),"forms: the halo shader compiles with its sources")
 	var table: Dictionary = plain.data.get("forms",{})
 	_check(table.size()>=FORM_ELEMENTS.size(),"forms: the plain Slime's export brings the table of forms (%d)" % table.size())
+	var formless: Array = (Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS).filter(func(any: String) -> bool: return SlimeForm.row(plain.data,any).is_empty())
+	_check(formless.is_empty(),"forms: every element has its form %s" % str(formless))
 	for form_id: String in table:
 		var element := str(table[form_id].element)
 		var slime := _slime("normal",foe)
