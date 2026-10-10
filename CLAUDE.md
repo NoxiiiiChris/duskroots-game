@@ -91,6 +91,10 @@ security-critical code itself. Roles (`.claude/agents/`):
 - **implementer** (middle model): a clearly specified change in named files,
   with the affected tests.
 - **reviewer** (middle model): a focused diff review against the briefing.
+- **godot_auditor** (cheapest model): a read-only audit of one code area
+  against the GodotPrompter skills the briefing names.
+- **godot_verifier** (middle model): tries to refute each audit finding in the
+  code; a finding counts only after this pass.
 
 Rules:
 
