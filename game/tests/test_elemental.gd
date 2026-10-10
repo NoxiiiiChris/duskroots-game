@@ -158,7 +158,7 @@ func _choice() -> void:
 
 func _attacks() -> void:
 	actor.fight.pause_left = 1000.0
-	var vitals: PlayerVitalsState = app.session.world.vitals.get(WorldImpacts.LOCAL)
+	var vitals: PlayerVitalsState = app.session.world.vitals.get(app.player.actor_id)
 	var health := vitals.health
 	var from := blows.size()
 	_put(1.0)

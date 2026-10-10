@@ -73,7 +73,7 @@ func run() -> bool:
 ## One frame of the dummy: alive and with energy, toward or away from the
 ## elemental through the move actions, a slash at whatever is in reach.
 func _lead(delta: float) -> void:
-	var vitals: PlayerVitalsState = app.session.world.vitals.get(WorldImpacts.LOCAL)
+	var vitals: PlayerVitalsState = app.session.world.vitals.get(app.player.actor_id)
 	vitals.health = vitals.health_max
 	vitals.rift_energy = vitals.rift_energy_max
 	_clock = fmod(_clock+delta,CLOSE_S+AWAY_S)

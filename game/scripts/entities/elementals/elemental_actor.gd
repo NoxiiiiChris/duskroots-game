@@ -515,7 +515,7 @@ func _enter_death() -> void:
 	for id: String in gains:
 		if id in MaterialRegistry.IDS: known[id] = gains[id]
 	var impacts := WorldImpacts.of(self)
-	if impacts!=null and impacts.authority!=null and not known.is_empty(): impacts.authority.credit_matter(WorldImpacts.LOCAL,known)
+	if impacts!=null and impacts.authority!=null and is_instance_valid(player) and not known.is_empty(): impacts.authority.credit_matter(str(player.actor_id),known)
 	defeated.emit(self,gains)
 
 func _end_death() -> void:

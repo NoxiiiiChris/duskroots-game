@@ -121,7 +121,7 @@ func _player(ahead: float) -> void:
 	var at := actor.home+GaitMotion.ground_offset("south",0.0,ahead,1.0)
 	app.player.global_position = Vector3(at.x,actor.contact.ground_y(at.x,at.z),at.z)
 	app.player.velocity = Vector3.ZERO
-	var vitals: PlayerVitalsState = app.session.world.vitals.get(WorldImpacts.LOCAL)
+	var vitals: PlayerVitalsState = app.session.world.vitals.get(app.player.actor_id)
 	vitals.health = vitals.health_max
 
 func _count(kind: Variant) -> int:
