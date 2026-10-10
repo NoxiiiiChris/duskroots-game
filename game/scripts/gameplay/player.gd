@@ -553,7 +553,7 @@ func _physics_process(delta: float) -> void:
 	var actual := get_real_velocity()
 	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
 	figure.update_contact_shadow()
-	update_fall_state(delta)
+	fall_watch.update(delta)
 	if jump_active and not jump_windup and grounded() and velocity.y<=0.0:
 		if not move_input:
 			velocity.x = 0.0
@@ -658,28 +658,3 @@ func reset_fall_state() -> void:
 	fall_elapsed = 0.0
 	fall_land_elapsed = 0.0
 
-# Walking off an edge: after a short airborne delay the fall clip takes over;
-# the landing strength follows the drop height. Jumps never enter this path.
-func update_fall_state(delta: float) -> void:
-	if showcase_active or jump_active or jump_landing or step_hop_active or not has_directional_clip("fall"):
-		if fall_active or fall_landing: reset_fall_state()
-		return
-	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,"fall")
-	if phases.is_empty():
-		return
-	if not grounded():
-		if fall_airborne==0.0:
-			fall_start_y = position.y
-		fall_airborne += delta
-		if not fall_active and velocity.y<0.0 and fall_airborne>=float(phases.get("start_delay",0.12)):
-			fall_phase = PlayerPhases.Fall.FALLING
-			fall_elapsed = 0.0
-		return
-	if fall_active:
-		var height := fall_start_y-position.y
-		fall_phase = PlayerPhases.Fall.NONE
-		if height>=float(phases.get("min_height",0.7)):
-			fall_phase = PlayerPhases.Fall.LANDING
-			fall_heavy = height>=float(phases.get("heavy_height",2.0))
-			fall_land_elapsed = 0.0
-	fall_airborne = 0.0
