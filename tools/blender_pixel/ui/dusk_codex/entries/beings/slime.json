@@ -12,7 +12,7 @@
   "level": 2,
   "element": "water",
   "elements": "all",
-  "sprite": "slime/v4_puddle",
+  "sprite": "slime/v4",
   "hearts": 2,
   "stats": [
     3,
