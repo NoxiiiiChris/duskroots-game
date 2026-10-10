@@ -28,7 +28,7 @@ const BACK_DRIFT := 0.4
 ## per step in water (a brook's too, A4.8), snow or mud kicked up per
 ## trudging step, flying back with TRUDGE_KICK_BACK of the stride's
 ## direction.
-const WATER_GAITS := ["wade","stream","brook","pond","swim"]
+const WATER_GAITS := WorldGait.WATER
 const WADE_SPLASH_SCALE := 1.8
 const WADE_RIPPLE_SCALE := 1.0
 const TRUDGE_KICK_SCALE := 0.5

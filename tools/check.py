@@ -278,6 +278,9 @@ commands = [
     ('glutkaefer-gait-tests', ['--headless', '--script', 'res://tests/test_glutkaefer_gaits.gd']),
     ('eisschnepfe-gait-tests', ['--headless', '--script', 'res://tests/test_eisschnepfe_gaits.gd']),
     ('slime-gait-tests', ['--headless', '--script', 'res://tests/test_slime_gaits.gd']),
+    # The Slime's habitat (2026-10-09): groups by the biome, home ground,
+    # the day's parts, the leaf slime's rest, each element's own ground.
+    ('slime-habitat-tests', ['--headless', '--script', 'res://tests/test_slime_habitat.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

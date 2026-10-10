@@ -46,6 +46,11 @@ const DRY_S := 1.0
 const PUSH_SECONDS := 0.3
 const LAUNCH_MIN_SPEED := 3.0
 const LAUNCH_UP_SHARE := 0.4
+## Grounds a creature can be at home in (at_ease): open water (the gaits
+## WorldGait.WATER), lava, a snow layer.
+const WATER := "water"
+const LAVA := "lava"
+const SNOW := "snow"
 
 var body: CharacterBody3D
 var radius: float
@@ -54,6 +59,10 @@ var ground: Callable
 ## A flier off the ground: it follows the ground below without hops, falls
 ## or eased steps, and does not wade.
 var aloft := false
+## The grounds that do not slow this body (WATER, LAVA, SNOW): a creature at
+## home in them (user 2026-10-09: a water slime in the shallows, a flame slime
+## in lava, a frost slime on snow). Nobody's by default: the player's rule.
+var at_ease: Array[String] = []
 var air := Air.NONE
 ## The sprite's feet in the air (world y), its fall speed (m/s), the time in
 ## the phase (s) and where it left the ground.
@@ -243,7 +252,15 @@ func lift() -> float:
 func pace() -> float:
 	var in_world := _world()
 	if in_world==null or aloft or air!=Air.NONE: return 1.0
-	return float(WorldGait.SPEED.get(in_world.gait_at(body.global_position),1.0))
+	var gait := in_world.gait_at(body.global_position)
+	return 1.0 if not at_ease.is_empty() and _ground_of(gait) in at_ease else float(WorldGait.SPEED.get(gait,1.0))
+
+## The ground a gait is walked on, of those a creature can be at home in
+## ("": none of them).
+func _ground_of(gait: String) -> String:
+	if gait in WorldGait.WATER: return LAVA if in_lava() else WATER
+	var generated := _world() as GeneratedWorld
+	return SNOW if gait=="trudge" and generated!=null and WorldGait.in_snow(generated,body.global_position) else ""
 
 ## Standing in lava (the player's rule, WorldRoot.lava_at).
 func in_lava() -> bool:

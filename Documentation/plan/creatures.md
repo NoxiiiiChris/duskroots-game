@@ -151,8 +151,8 @@ WP2 as built:
   walk through the gait's stop and emits `blocked(at)` before `arrived`).
 - **Lava:** fragment mobs as before (burn by their flame factor, stop at the
   edge unless immune); the Slime now burns (`DuskrootWorld.LAVA_DPS`) and keeps
-  out of lava (a flame slime burns at half, `DuskrootWorld.FLAME_LAVA_FACTOR`,
-  and is not immune); Moosling and Fadenfuchs keep out of lava but take no
+  out of lava (a flame slime is at home in it since 2026-10-09: it neither
+  burns nor stops); Moosling and Fadenfuchs keep out of lava but take no
   damage (they have no hurt or death path).
 - **Companion** (tamed Moosling): jumps to the player only beyond 30 m (was
   22 m, and also whenever it was stuck for 1.2 s or the player stood on
@@ -395,38 +395,41 @@ game shows of it. Built: the leaf sprout (nature), the magma cracks (flame; the
 glow runs through the cracks by a shader and lights the ground), the puddle
 body (water), the halo (sun; a ring of light and a real light). Element effects
 as test values: frost chills by touch and spit, a flame Slime's lunge leaves
-embers, the puddle form runs flat under some of the player's blows. Queue
-(wanted by the user, not built): ice spikes or a crystal crown (frost), a stone
-cap (earth), a glowing core (moon or star), a crystal shell, the drop shape;
-later the animal ears with a tail, the antennae with wings and the propeller;
-event slimes (the pumpkin face, the layered one) later still. Details:
+embers, the puddle form runs flat under some of the player's blows. Built in
+the second batch (user 2026-10-09, picked on a test sheet): ice spikes (frost,
+picked over a crown), a stone cap (earth), a glowing core (star; it glows
+through the gel from every side, with a real light) and a crystal shell
+(moon). Every element has its form. Put back: the drop shape (its build plan
+stays in `character.json` `forms_later`); later the animal ears with a tail,
+the antennae with wings and the propeller; event slimes (the pumpkin face, the
+layered one) later still. Details:
 `docs/pipeline/README.md` "Slime (runtime v4, approved 2026-10-09)".
 
-**Slime spawn behaviour and habitat (user 2026-10-09; decided, not built: the
-next slime session builds it first, then the forms of the queue).** Today a
-chunk holds one slime with a chance of 30 %, its element rolled regardless of
-the place (the five base elements alike, sun, moon and star 0.9 % together),
-at any time of day (`MobDirector.spawn_for`). Decided, each asked with
-options:
-- **Habitat by biome, weighted:** in its home biome a slime carries the home
-  element in 60 % of the cases, else one of the others: grass, grove and
-  forest are nature's, stone and desert earth's, the swamp water's, the ash
-  flame's, the snow frost's. Every form has a home, strangers turn up
-  everywhere (picked over strict habitats and over today's free roll).
-- **Small groups:** the chance per chunk stays; a spawn is one slime in 40 %,
-  two in 40 % and three in 20 % of the cases, all of one element, sizes
-  mixed, at most one large (about 80 % more slimes; picked over singles and
-  over rare nests of 3 to 5).
-- **The celestial elements by the time of day:** their chance stays 0.9 %; a
-  sun slime is there by day alone, a moon slime by night, a star slime at
-  dusk and dawn, and its place is empty outside its time (picked over "as
-  today" and over 3 %).
-- **A life of their own ("Mehr Eigenleben"; test values where numbers come):**
-  the puddle form is not slowed in shallow water and likes to wander along a
-  shore; the magma form takes no lava damage (today half) and walks through
-  lava; the frost slime does not sink into snow; slimes stay in their home
-  biome and turn back at its edge; the leaf slime rests at night (asleep
-  until it is disturbed).
+**Slime spawn behaviour and habitat (user 2026-10-09, built the same day;
+rules in `SlimeHabitat`, lived by `SlimeBrain`, spawned by `MobDirector`).**
+Each point was asked with options:
+- **Habitat by biome, weighted:** a chunk holds slimes with 30 % as before.
+  At the planned spot the surface biome decides: 60 % carry the home element
+  (grass, grove and forest nature; stone and desert earth; swamp water; ash
+  flame; snow frost; a lake and its bank water, its ice frost), the other
+  four base elements 10 % each.
+- **Small groups:** one slime in 40 %, two in 40 %, three in 20 % of the
+  spawns, one element and one level, sizes mixed, at most one large. The
+  group answers together: what one sees or feels, all of them chase.
+- **The celestial elements by the time of day:** 0.9 % as before, always
+  alone; sun 07:00 to 17:00, star 05:00 to 07:00 and 17:00 to 19:00, moon
+  19:00 to 05:00 (test values). Out of its time and out of a fight a slime
+  melts away (no defeat, no essence) and rises again in its time.
+- **Home ground:** a slime keeps to the biome it was born in, whatever its
+  element (shores, lakes and ice are everybody's): it wanders there alone,
+  follows its foe about 5 m beyond the border, then comes home and gives no
+  chase by itself for 6 s. The 14 m leash stays.
+- **A life of their own:** water does not slow a water slime and it likes to
+  wander to a shore; lava neither burns nor slows nor stops a flame slime;
+  snow does not slow a frost slime and it does not sink into it; the leaf
+  slime sleeps at night (clips `sleep_start`, `sleep`, `sleep_stop`, eyes
+  shut) and is woken by a blow, its foe within 2.5 m, a rift-tool noise
+  within 12 m, a waking mate or the morning.
 - **Caves and dungeons (user 2026-10-09):** once the caves and the dungeons
   exist (A4.8 and after), slimes get spawns of their own there, so the forms
   can be used underground too; rules and forms for it are asked then.

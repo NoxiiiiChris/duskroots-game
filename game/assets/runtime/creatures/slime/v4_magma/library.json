@@ -31,6 +31,9 @@
   "idle_bubble": false,
   "idle_melt": false,
   "idle_shiver": false,
+  "sleep_start": false,
+  "sleep": true,
+  "sleep_stop": false,
   "spit": false,
   "hop": true,
   "hop_start": false,
@@ -113,6 +116,27 @@
    100,
    100,
    100
+  ],
+  "sleep_start": [
+   200,
+   200,
+   200,
+   300
+  ],
+  "sleep": [
+   300,
+   300,
+   300,
+   300,
+   300,
+   300
+  ],
+  "sleep_stop": [
+   200,
+   100,
+   300,
+   100,
+   200
   ],
   "spit": [
    100,
@@ -320,6 +344,27 @@
    0,
    0
   ],
+  "sleep_start": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sleep": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "sleep_stop": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "spit": [
    0,
    0,
@@ -520,6 +565,27 @@
   ],
   "idle_shiver": [
    0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "sleep_start": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sleep": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "sleep_stop": [
    0,
    0,
    0,
@@ -763,6 +829,27 @@
    "ease",
    "settle"
   ],
+  "sleep_start": [
+   "nod",
+   "sink",
+   "low",
+   "down"
+  ],
+  "sleep": [
+   "out",
+   "in",
+   "in",
+   "full",
+   "out",
+   "out"
+  ],
+  "sleep_stop": [
+   "stir",
+   "rise",
+   "stretch",
+   "squash",
+   "settle"
+  ],
   "spit": [
    "notice",
    "swell",
@@ -915,6 +1002,9 @@
   "idle_bubble": "neutral",
   "idle_melt": "neutral",
   "idle_shiver": "neutral",
+  "sleep_start": "neutral",
+  "sleep": "neutral",
+  "sleep_stop": "neutral",
   "spit": "deutlich (like the lunge)",
   "hop": "neutral",
   "hop_start": "neutral",
@@ -1097,6 +1187,27 @@
   ],
   "idle_shiver": [
    [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "sleep_start": [
+   [],
+   [],
+   [],
+   []
+  ],
+  "sleep": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "sleep_stop": [
    [],
    [],
    [],

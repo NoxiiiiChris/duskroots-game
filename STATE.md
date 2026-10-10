@@ -30,8 +30,8 @@ test, then the alpha release (Steam Playtest app, date open).
   side open), elementals (mini bosses) piloted with earth; next the rift clips, tunnel mode, finds, water, spawns. Wheel built.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
-- Slime: spawn and habitat decided (creatures.md §8.2), built next with the queue's
-  forms; Fadenfuchs, Molch, Käfer, Schnepfe and Slime await the play test in the game.
+- Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
+  the play test. `test_eisschnepfe_gaits` wobbles (touch pose height, 3 of 6 runs red).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 
 ## Next
