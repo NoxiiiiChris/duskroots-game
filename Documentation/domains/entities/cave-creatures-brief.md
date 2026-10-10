@@ -165,5 +165,10 @@ Kiesel-Molch 156 and ram 26, the player's slash 22):
 ## Open points of the cave creatures (asked before the matching step)
 
 Values (the proposal above), the glow dust (a matter or an ingredient), what the
-Hohlspinne drops, spawn numbers per difficulty tier (with the cave session),
-sounds (the phase's audio check). All of them belong to the game package.
+Hohlspinne drops, spawn numbers per difficulty tier (with the cave session).
+All of them belong to the game package.
+
+Sounds (user 2026-10-10): the sounds of all cave mobs and of the elementals are
+generated together **at the end of the cave work**, not package by package;
+until then each package only lists what it needs in
+`Documentation/audio/sfx-backlog.md`.
