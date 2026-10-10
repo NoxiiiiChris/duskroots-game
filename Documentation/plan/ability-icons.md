@@ -2,8 +2,8 @@
 
 Plan for the attack and skill icons of the mode wheel (rift-tool.md §4.2) and,
 later, the nodes of the Rissgeflecht (progression.md §6.1). Started 2026-10-10
-on the user's references (six Pinterest sheets, kept outside the repository in
-`~/Downloads/Inspo/ability_icons/`). Worked out with Codex (`codex exec`,
+on the user's references (seven Pinterest sheets, kept outside the repository
+in `~/Downloads/Inspo/ability_icons/`). Worked out with Codex (`codex exec`,
 read-only, the six references attached). Every decision here was given by the
 user; open details are asked, not decided.
 
@@ -18,6 +18,7 @@ user; open details are asked, not decided.
 | Production | **Generated, then pixel rework**: Codex's image is brought onto a true pixel grid, reduced to the fixed palette and repaired by hand; the user approves every sheet before it enters the game as a new version. For ability icons this replaces "generated sheets are concepts only, the shipped icon is rebuilt by hand as a tone map" |
 | Size | **A disc of 48 px** (24 HUD units), chosen on mockups at 48 and 40 px |
 | Scope | **Attacks and spells first.** The element symbols stay for now; the wheel's other icons stay in the revamp of A8.5 |
+| Symbols (after round 1) | The first anchor sheets were rejected: the user could not tell what the motifs were, and they were not real pixel art. Every icon is **a symbol that names itself** (as in the references: fist, sword, shield, eye, snowflake) and **real low-resolution pixel art like the references**: a true grid, flat colours, no glow. The normal attack is a **punch that sends out a ring**: its icon is a fist with an impact ring |
 
 ## 2. Consequences of the shape
 
@@ -40,32 +41,31 @@ picture is painted as a full square; the disc is a mask.
 
 | Value | Size | Why |
 |---|---|---|
-| Master canvas | 48 x 48 texels, full bleed | One texel per screen pixel at HUD scale 2, the wheel's rule for detail icons |
-| Disc | 48 texels across (24 HUD units) | The band is 26 units wide; entries stand 28 units apart on the arc, which leaves 4 units between discs |
-| Motif | inside a circle of 40 texels, the strokes that carry the meaning inside 36 | Rays, trails and the halo may run to the edge; cutting their tips must not change the meaning |
-| Strokes | at least 2 texels wide where they carry the meaning | Readable at HUD scale 1, where the picture is halved |
+| Master canvas | a full-bleed square, 48 x 48 screen pixels at HUD scale 2 | The disc's size on the band |
+| Art grid | 24 art pixels shown doubled, or 48 at one screen pixel each (open, §8) | The references are drawn at 16 to 32 art pixels; 24 is the coarse grid that fits the disc with whole pixels |
+| Disc | 48 screen pixels across (24 HUD units) | The band is 26 units wide; entries stand 28 units apart on the arc, which leaves 4 units between discs |
+| Symbol | fills the central circle, about 80 percent of the picture's width | The corners are lost to the disc; nothing that carries the meaning stands there |
 
-Codex proposed 40 texels (the size of the rejected symbols); the user chose 48,
-the size the band holds. The safe circles are start values, judged on the
-anchor sheet in the wheel.
+Codex proposed a disc of 40 pixels (the size of the rejected symbols); the user
+chose 48, the size the band holds.
 
 ## 4. Picture grammar (from the references)
 
-- **Ground:** two dark tones of the icon's hue, a sparse halo of pixel dither
-  behind the motif, darker towards the rim. No frame, rim, bevel or lettering
+- **A symbol first.** One big, simple symbol from the vocabulary everyone
+  knows, as the references use it; its silhouette alone names it at the
+  wheel's size. No scene, no landscape, no particles. No icon is another one
+  mirrored, turned or recoloured.
+- **Real pixel art:** a true grid, flat colour clusters, at most eight
+  colours a picture, no anti-aliasing, gradient or glow; light is a brighter
+  flat colour. Dither only sparingly in the ground.
+- **Ground:** the darkest tone of the icon's hue with at most one ring or
+  burst of the next tone behind the symbol. No frame, rim, bevel or lettering
   in the art; a frame or ring is the game's.
-- **Motif:** one silhouette that reads at a glance, built from clear pixel
-  clusters; a deep coloured outline (never pure black), one crisp highlight
-  cluster from the upper left.
-- **Tones:** the motif in a hue-shifted ramp of five steps, the ground in two,
-  plus a neutral ramp of three steps for what is not energy (steel, stone,
-  bone, bark). Twelve fixed tone slots with the outline and the glint.
-- **Told apart by motion first, subject second.** Casting forms: Stoß an
-  outward rupture, Zeichnung a drawn directional stroke, Aura an enclosing
-  field, Ruf a rising or converging signal, Siegel a closed deliberate mark.
-  Focus forms: Klinge a narrow cut, Wucht a broad impact, Faden a taut curved
-  strand, Splitter angular fragments flying apart; the Rissschnitt stays a
-  diagonal rift cut. No icon is another one mirrored, turned or recoloured.
+- **Symbol:** a dark outline, inside it three to four tones up to a pale
+  highlight from the upper left.
+- **Tones:** the symbol in a hue-shifted ramp of five steps, the ground in
+  two, plus a neutral ramp of three steps for what is not energy (steel,
+  stone, bone, bark). Twelve fixed tone slots with the outline and the glint.
 
 ## 5. Colour and palette
 
@@ -83,32 +83,42 @@ element-bound spells are painted in their element's colours.
 
 ## 6. Subjects
 
-Fight (layer Fokusform), all in the player's element: Rissschnitt (strike),
-Klinge (blade), Wucht (force), Faden (thread), Splitter (shard).
+The symbols are proposals found in the references' vocabulary (review board
+`~/Downloads/Inspo/ability_icons/symbol_board_v1.png`: every subject beside
+the reference symbols it follows); the user judges them on the sheets.
 
-Spells (layer Zauber), with form and colour; the motifs are proposals for the
-prompt and are judged on the sheets:
+Fight (layer Fokusform), all in the player's element:
 
-| Spell | Form | Colour | Motif proposal |
+| Entry | Symbol |
+|---|---|
+| The attack (strike), a punch that sends out a ring | a fist with an impact ring |
+| Klinge (blade) | a sword with a slash trail |
+| Wucht (force) | a hammer with an impact star |
+| Faden (thread) | a whip cord in an S-curve with a loop |
+| Splitter (shard) | three crystal shards in flight |
+
+Spells (layer Zauber), with form and colour:
+
+| Spell | Form | Colour | Symbol |
 |---|---|---|---|
-| Bruchwelle (break_wave) | Stoß | player | a ring of ground breaking outward into blocks |
-| Rissentladung (discharge) | Stoß | player | a held charge released as a forked bolt |
-| Erdstoß (earth_thrust) | Stoß | earth | a wedge of ground thrust up, clods flying |
-| Glutatem (ember_breath) | Stoß | flame | a cone of embers fanning out |
-| Eishauch (frost_breath) | Aura | frost | a breath curling into ice crystals around a centre |
-| Gleiten (glide) | Aura | player | a falling leaf shape held on a cushion of air |
-| Materiesog (matter_pull) | Aura | player | cubes of matter spiralling inward |
-| Rissschild (rift_shield) | Aura | player | a curved pane of rift light, a blow glancing off |
-| Rissblick (rift_sight) | Aura | player | an eye opening inside a pulse ring |
-| Umformen (reshape) | Zeichnung | player | a lasso loop carrying a block along its line |
-| Rissbrücke (rift_bridge) | Zeichnung | player | a drawn band of light spanning a gap |
-| Wurzelgriff (root_grip) | Zeichnung | nature | roots growing along a line, gripping |
-| Schöpfen (scoop) | Zeichnung | water | a ribbon of water lifted along a stroke |
-| Lockruf (lure) | Ruf | player | sound rings rising from a small horn shape |
-| Seelenruf (soul_call) | Ruf | player | a wisp leaving the hand and pointing ahead |
-| Heimruf (home_call) | Siegel | player | the rift core inside a closed ring, a path leading in |
-| Abdruck (imprint) | Siegel | player | a stamped block pattern, one copy lifting off |
-| Lichtkeim (light_seed) | Siegel | player | a seed in the ground with a steady light above |
+| Bruchwelle (break_wave) | Stoß | player | cracked ground inside a ring |
+| Rissentladung (discharge) | Stoß | player | a lightning bolt |
+| Erdstoß (earth_thrust) | Stoß | earth | rock spikes bursting from the ground |
+| Glutatem (ember_breath) | Stoß | flame | a blown flame |
+| Eishauch (frost_breath) | Aura | frost | a snowflake |
+| Gleiten (glide) | Aura | player | a feather |
+| Materiesog (matter_pull) | Aura | player | a vortex carrying cubes |
+| Rissschild (rift_shield) | Aura | player | a shield |
+| Rissblick (rift_sight) | Aura | player | an eye |
+| Umformen (reshape) | Zeichnung | player | a cube circled by two arrows |
+| Rissbrücke (rift_bridge) | Zeichnung | player | an arched bridge (no model in the references) |
+| Wurzelgriff (root_grip) | Zeichnung | nature | roots closing like fingers |
+| Schöpfen (scoop) | Zeichnung | water | a wave with a drop |
+| Lockruf (lure) | Ruf | player | a horn with sound arcs |
+| Seelenruf (soul_call) | Ruf | player | a ghost light |
+| Heimruf (home_call) | Siegel | player | a house inside a spiral |
+| Abdruck (imprint) | Siegel | player | a cube and its outlined copy (no model in the references) |
+| Lichtkeim (light_seed) | Siegel | player | a sprouting seed under a star |
 
 Rissgeflecht nodes (36 in six branches, six of them the keystone spells
 above): their motifs are set when the tree is built (A6), on the same format.
@@ -129,11 +139,12 @@ Sources and tools live in `tools/ability_icons/`; the briefing for Codex is
 3. **Sheet layout:** equal square full-bleed pictures on wide gutters of one
    flat key colour; cropped by the measured grid. Attached every time: the
    references, the layout template and the wheel mockup.
-4. **Rework per icon:** find the generated pixel pitch, sample down to 48 x 48
-   with hard pixels, reduce to the tone slots without dither, then repair
-   silhouette, outline and stray pixels by hand. A sheet with an uneven grid,
-   soft edges, lettering, repeated or mirrored motifs or a tinted gutter is
-   generated again, not repaired.
+4. **Rework per icon:** `snap.py` measures the sheet's grid, reduces every
+   picture to a few flat colours without dither and gives each cell of the
+   art grid the colour most of its area has; then the tone slots, and
+   silhouette, outline and stray pixels repaired by hand. A sheet with an
+   uneven grid, soft edges, lettering, repeated or mirrored motifs, a tinted
+   gutter or a symbol nobody can name is generated again, not repaired.
 5. **Review:** each sheet at original size and enlarged with hard pixels, on
    the disc, in the wheel mockup (resting, turning, collapsed) and in all nine
    elements where it is recoloured.
@@ -150,6 +161,11 @@ enters the game on a passing check alone.
 
 - Whether the element symbols are redone by the same path, and whether the
   revamp of A8.5 uses it for the wheel's other icons (after the anchor sheet).
-- The motif of every spell and node, on its sheet.
+- The art grid inside the 48 px disc: 24 art pixels shown doubled (the
+  references' coarse look) or 48 at one pixel each; round 2 of the anchor
+  sheet is generated in both.
+- The attack's name: the wheel calls it "Rissschnitt" (a name from the wheel's
+  build, never asked), the attack is a punch.
+- The symbol of every spell and node, on its sheet.
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).

@@ -1,27 +1,41 @@
-# Ability icons, generation briefing v1 (Codex, built-in image tool)
+# Ability icons, generation briefing (Codex, built-in image tool)
 
 Briefing for the sheets Codex generates. Decisions, format and the path from a
 generated sheet to a shipped icon: `Documentation/plan/ability-icons.md`. A
-generated sheet is raw material: it is brought onto the pixel grid, reduced to
-the tone slots, repaired and reviewed by the user before anything enters
-`game/`.
+generated sheet is raw material: `snap.py` brings it onto the pixel grid with
+few colours, then it is repaired by hand and reviewed by the user before
+anything enters `game/`.
+
+## Rounds
+
+- **Round 1 (2026-10-10, master prompt v1, sheets S0 c1 and c2): rejected.**
+  The user could not tell what the motifs were, and the sheets were not real
+  pixel art (soft glow, fine uneven pixels, small sparks, two landscapes).
+  Lesson: an icon is a **symbol**, named by its silhouette, drawn as
+  low-resolution pixel art.
+- **Round 2 (master prompt v2):** every subject is a universal symbol taken
+  from the vocabulary of the user's references (fist, sword, hammer, shield,
+  eye, snowflake ...); hard rules for the pixel grid and the colour count.
 
 ## Attachments (every run, in this order)
 
 | Image | File | Role |
 |---|---|---|
-| 1 to 6 | `~/Downloads/Inspo/ability_icons/ref_1.jpg` to `ref_6.jpg` | The user's style references. Rendering only, never subjects |
+| 1 | `~/Downloads/Inspo/ability_icons/ref_6.jpg` | Main target: bold symbols, five flat tones, one palette per group, the fist |
+| 2 | `ref_3.jpg` | Main target: one symbol on a dark ground with a dithered burst |
+| 3 | `ref_4.jpg` | Main target: symbols that read at 16 px, one colour family per row |
+| 4 | `ref_7.jpg` | Main target: the plainest symbol shapes |
+| 5 | `ref_5.jpg` | Contrast and light |
+| 6 | `ref_1.jpg` | A glowing motif on a dark ground, tiles as tree nodes |
 | L | `tools/ability_icons/template/sheet_<cols>x<rows>_ff00ff.png` (`sheet_template.py`) | The sheet layout to reproduce |
 | W | `~/Downloads/Inspo/ability_icons/wheel_mockup_standin_48.png` (`wheel_mockup.py`) | How a picture is cut to a disc on the dial. Its pictures are stand-ins from reference 3 |
 | A | the approved anchor sheet, from the first batch after S0 | The style target; it then goes first |
 
+`ref_2.jpg` (frameless orbs) is not attached: the icons have a painted ground.
 Never attach the game's existing symbols (combat symbols, element symbols,
-wheel icons, the old item atlas): the user rejected them.
-
-What the references are for: 1 a painted glowing motif on a dark ground,
-3 and 5 the level of the pictures (halo, bold motif, contrast), 4 one colour
-family per group and readability when small, 6 a limited ramp and the same
-picture recoloured, 2 a round core with a highlight for projectiles.
+wheel icons, the old item atlas) or a rejected sheet: the user rejected them.
+The symbols found in the references for every subject are on the review board
+`~/Downloads/Inspo/ability_icons/symbol_board_v1.png`.
 
 ## Run
 
@@ -29,23 +43,25 @@ One sheet per run, with `codex exec` and the image tool, as
 `tools/icon_concepts/generate.py` does it (that runner is extended by a
 catalogue and an attachment list, not copied). The wrapper asks for exactly
 one image, saved untouched as
-`~/Downloads/Inspo/ability_icons/<date>_codex_<sheet>_c<candidate>.png`. Two
-candidates per sheet; a later round changes one thing only.
+`~/Downloads/Inspo/ability_icons/<date>_codex_<sheet>_c<candidate>.png`. A
+later round changes one thing only. `{canvas}` is the art grid of the format
+under test (24 or 48).
 
-## Master prompt v1
+## Master prompt v2
 
 ```
-You are painting one sheet of original pixel-art ability icons for Duskroots,
-a dark, cozy exploration and building game (dusk mood, teal rift light, mossy
-greens, warm lamp light, cool blue shadows). The icons sit on a round HUD
-dial: each picture is later shown through a round mask.
+You are drawing one sheet of original pixel-art ability icons for Duskroots,
+a dark, cozy exploration and building game. They are HUD symbols: a player
+must name each one at a glance, at thumbnail size.
 
-Attached images: 1 to 6 are style references, L is the sheet layout, W shows
-the dial. Take from 1 to 6 only their rendering: bold silhouettes on dark
-grounds, disciplined hue-shifted colour ramps, crisp pixel clusters, dithered
-halos, restrained light. Never copy a subject, a layout, a frame or an exact
-shape from them. The pictures inside W are stand-ins, neither a style nor a
-subject target; W only shows that the corners of a picture are lost.
+Attached images: the first six are style references, the seventh (L) is the
+sheet layout, the eighth (W) shows the HUD dial. From the references take the
+craft: real low-resolution pixel art, bold universal symbols (a fist, a
+sword, a shield, an eye, a snowflake), flat colour clusters, about five tones
+per icon, a dark ground. Use the same universal symbol language, but draw
+every symbol anew; never trace or copy a reference icon. The pictures inside
+W are stand-ins; W only shows that each picture is later cut to a round disc,
+so its corners are lost.
 
 Layout, binding:
 - Reproduce layout L exactly: {cols} x {rows} equal square pictures,
@@ -55,25 +71,32 @@ Layout, binding:
   bevel, rounded corner, medallion ring, drop shadow, caption, number, letter
   or rune.
 
+Pixel art, binding:
+- Each picture is drawn on a {canvas} x {canvas} pixel grid and shown
+  enlarged: every art pixel is one large, perfectly square, flat-coloured
+  block, the same size in every picture and aligned to one grid. Count the
+  grid: {canvas} blocks across, {canvas} blocks down.
+- At most 8 flat colours per picture. No anti-aliasing, blur, gradient, soft
+  glow, semi-transparent pixel, noise, sub-pixel detail, tiny sparks or dust.
+  Light is a brighter flat colour, never a glow.
+- Checker dither only in the ground behind the symbol, and sparingly.
+
 Each picture, binding:
-- Pixel art as if drawn on a 48 x 48 pixel canvas and shown enlarged with
-  hard square pixels, the same pixel size in every picture. No anti-aliasing,
-  blur, smooth gradient, soft glow, noise or photographic texture.
-- Ground: two dark tones of the picture's own hue, darker towards the
-  corners, with a sparse halo of pixel dither behind the motif.
-- Motif: one bold subject, upright and centred, inside the central circle of
-  40 pixels. The strokes that carry its meaning stay inside 36 pixels and are
-  at least 2 pixels thick. Rays, trails and sparks may reach the edge but
-  stay secondary: cutting their tips must not change what the icon says.
-- Light from the upper left: one crisp highlight cluster. A deep coloured
-  outline, never pure black.
-- Colour: one hue-shifted ramp of five steps for the energy (highlights
-  drift warm and bright, shadows drift cool), at most three neutral steps
-  (steel, stone, bone, bark) for solid matter, and nothing else. The hue of
-  each picture is given with its subject.
-- Every icon is an individually designed motif. None is a mirrored, turned,
-  recoloured or repeated version of another; neighbours differ in
-  silhouette, inner structure and direction of motion.
+- One symbol, big and simple: it fills the central circle, about 80 percent
+  of the picture's width, upright and centred, built from a few large shapes.
+  Its silhouette alone must name it. If a child could not name the symbol in
+  one second, it is wrong.
+- Ground: the darkest tone of the picture's hue, flat, with at most one ring
+  or burst of the second-darkest tone behind the symbol. No scenery, no
+  landscape, no horizon, no background objects.
+- The symbol has a dark outline and inside it three to four tones from a mid
+  tone to a pale highlight, lit from the upper left; the highlight is a few
+  flat blocks.
+- Colour: one hue family per picture, named with its subject. A pale warm
+  cream may serve as the highest highlight; neutral grey only for steel and
+  stone.
+- Every icon is individually designed. None is a mirrored, turned,
+  recoloured or repeated version of another.
 
 Colour families:
 - teal: the rift's own light, deep blue-green shadows to a pale mint highlight.
@@ -88,55 +111,63 @@ Subjects, left to right, top to bottom:
 
 ## Sheets
 
-The subject lines are proposals for the prompt; the user judges the motifs on
-the sheet. Icons marked teal are recoloured to the player's element in the
-game.
+The symbols are proposals from the references' vocabulary; the user judges
+them on the sheet. Icons marked teal are recoloured to the player's element in
+the game.
 
 **S0 anchor (3 x 3, key colour flat magenta #ff00ff)**
 
 ```
-1. Rift slash [teal]: one diagonal cut of rift light tearing the air, the
-   tear widest in its middle, thin splinters of light leaving it.
-2. Blade [teal]: rift energy focused into a narrow thrusting blade, seen at a
-   steep angle, a clean edge of light along one side.
-3. Force [teal]: a broad heavy impact, a blunt head of energy striking down
-   and the shock arcs it throws out to both sides.
-4. Thread [teal]: a taut strand of rift light swung in one open curve that
-   loops once, its tip snapping like a whip.
-5. Shard [teal]: angular fragments of rift crystal flying apart from one
-   point, each fragment a different size and angle.
-6. Ember breath [flame]: a cone of embers fanning out from a small source,
-   single sparks ahead of it.
-7. Rift shield [teal]: a curved pane of rift light held up, a blow glancing
-   off its face.
-8. Rift bridge [teal]: a drawn band of light spanning a gap between two rock
-   edges.
-9. Light seed [teal]: a seed set in the ground with a small steady light
-   above it.
+1. Strike [teal]: a clenched fist seen from the side, punching to the right,
+   with one thick open impact ring behind the knuckles.
+2. Blade [teal]: a short straight sword, its blade pointing to the upper
+   right, with one curved slash trail behind it.
+3. Force [teal]: a heavy war hammer striking down, a jagged impact star under
+   its head.
+4. Thread [teal]: a whip: a short handle at the lower left and a cord drawn
+   as one bold S-curve that ends in a small loop.
+5. Shard [teal]: three pointed crystal shards of different sizes flying to
+   the upper right, short straight speed lines behind them.
+6. Ember breath [flame]: one large flame with three tongues, leaning to the
+   right as if blown.
+7. Rift shield [teal]: a shield seen from the front, a bright diamond in its
+   centre.
+8. Rift bridge [teal]: an arched bridge seen from the side: one thick bright
+   arc resting on two short stone posts, nothing else.
+9. Light seed [teal]: a round seed with a two-leaf sprout and a bright
+   four-point star above it.
 ```
 
 **S1 spells (3 x 3, key colour flat magenta #ff00ff)**
 
 ```
-1. Break wave [teal]: a ring of ground breaking outward into blocks.
-2. Rift discharge [teal]: a held charge released as one forked bolt.
-3. Earth thrust [earth]: a wedge of ground thrust up, clods flying.
-4. Frost breath [frost]: a breath curling into ice crystals around a centre.
-5. Glide [teal]: a leaf shape sinking slowly, held on a cushion of air.
-6. Matter pull [teal]: small cubes of matter spiralling inward to a point.
-7. Rift sight [teal]: an eye opening inside one pulse ring.
-8. Reshape [teal]: a lasso loop carrying a block of ground along its line.
-9. Root grip [nature]: roots growing along a line and closing like a grip.
+1. Break wave [teal]: a round patch of ground split by thick cracks that
+   radiate from its centre, one ring around it.
+2. Rift discharge [teal]: one thick lightning bolt, a zigzag from the upper
+   left to the lower right.
+3. Earth thrust [earth]: three pointed rock spikes bursting up from a ground
+   line, the middle one the tallest.
+4. Frost breath [frost]: one six-armed snowflake.
+5. Glide [teal]: one large feather, drifting diagonally.
+6. Matter pull [teal]: a spiral vortex with three arms and a bright centre,
+   two small cubes riding on its arms.
+7. Rift sight [teal]: one open eye with a bright iris, short rays as lashes.
+8. Reshape [teal]: a cube with two curved arrows circling it, one above
+   pointing right, one below pointing left.
+9. Root grip [nature]: thick roots rising from below and closing around a
+   small round stone like fingers.
 ```
 
 **S2 spells (3 x 2, key colour flat magenta #ff00ff)**
 
 ```
-1. Scoop [water]: a ribbon of water lifted along one drawn stroke.
-2. Lure [teal]: sound rings rising from a small horn shape.
-3. Soul call [teal]: a wisp leaving an open hand and pointing ahead.
-4. Home call [teal]: a rift core inside a closed ring, a path leading in.
-5. Imprint [teal]: a stamped pattern of blocks, one copy lifting off it.
+1. Scoop [water]: a single curling wave with one drop above its crest.
+2. Lure [teal]: a curved horn with three sound arcs leaving its mouth.
+3. Soul call [teal]: a small ghost light: a teardrop wisp with two eyes and a
+   curled tail.
+4. Home call [teal]: a small house with a pointed roof inside a spiral ring.
+5. Imprint [teal]: two identical cubes side by side, the left one solid, the
+   right one drawn as a bright outline only.
 6. A second take on the icon named after the S0 review.
 ```
 
@@ -149,4 +180,4 @@ The Rissgeflecht nodes follow with the tree (A6) as sheets T1 to T4.
 - a gutter is shaded, tinted or touched by a picture's glow;
 - edges are soft, or a picture has a frame, a ring, letters or runes;
 - two motifs repeat, mirror or only recolour each other;
-- a motif needs its corners to be understood.
+- a symbol cannot be named at the wheel's size, or needs its corners.
