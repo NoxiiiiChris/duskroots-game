@@ -6,6 +6,9 @@ extends SceneTree
 ##   * jump and sit arrive as events through the viewport, where the app's
 ##     _unhandled_input handles them;
 ##   * a strike is started on the body directly (the stage has no rift tool).
+## After the record, the written invariants of the body's condition (plan,
+## P5) are driven on the same stage, unrecorded: what a strike holds and
+## what ends it, a hurt during a landing, a reset during a jump.
 ## The record proves that the body repeats itself on this stage. It does
 ## not prove equality with live play, and the stage has no base (bed, seat,
 ## ladder), no tool, no mobs and no streamed terrain.
@@ -41,6 +44,14 @@ const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
 const QUIET_MSEC := 600
+## The invariant checks: ticks to settle, the longest a phase may take, and
+## what counts as standing and as walking (m/s).
+const SETTLE_TICKS := 10
+const PHASE_TICKS := 120
+const STILL_SPEED := 0.01
+const MOVING_SPEED := 1.0
+## How high (m) the jump is when the reset comes.
+const RESET_HEIGHT := 0.3
 const HELD_ACTIONS: Array[String] = ["move_left","move_right","move_up","move_down","sprint"]
 ## The keys of the eight directions.
 const DIRECTION_KEYS := {
@@ -59,6 +70,7 @@ var _stage: GDScript
 var _frames := 0
 var _ticks := 0
 var _odd_frames := 0
+var _combined := 0
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -84,6 +96,8 @@ func run() -> void:
 		if failures==0:
 			var record := await _play()
 			check(_frames==_ticks and _odd_frames==0,"one frame per physics tick (%d frames, %d ticks, %d odd frames)" % [_frames,_ticks,_odd_frames])
+			check(_combined==0,"no tick shows sitting with a jump, a fall or a hop, or a strike with a jump (%d do)" % _combined)
+			await _invariants()
 			var target := _record_target()
 			if target.is_empty(): _compare(record)
 			elif failures==0: _write(target,record)
@@ -184,6 +198,89 @@ func _place(start: Vector3) -> void:
 	app.player.velocity = Vector3.ZERO
 	app.last_safe_position = start
 
+# --- the written invariants -----------------------------------------------------
+
+## Conditions that never hold together after a tick.
+func _excluded(player: CharacterBody3D) -> bool:
+	var in_phase: bool = player.jump_active or player.jump_landing or player.fall_active or player.fall_landing \
+		or player.step_hop_active or player.step_land_active
+	return (player.sitting and in_phase) or (player.strike.active and player.jump_active)
+
+func _no_phase(player: CharacterBody3D) -> bool:
+	return player.jump_phase==PlayerPhases.Jump.NONE and player.fall_phase==PlayerPhases.Fall.NONE and player.step_phase==PlayerPhases.Step.NONE
+
+func _press_event(action: String) -> void:
+	_apply([0,"event",action])
+
+func _tick(count: int = 1) -> void:
+	for tick in range(count): await physics_frame
+
+func _speed() -> float:
+	return Vector2(app.player.velocity.x,app.player.velocity.z).length()
+
+func _invariants() -> void:
+	var player = app.player
+	# A strike holds the body until its cancel frame: no step, no jump.
+	_release_all()
+	_place(_stage.FIELD)
+	await _tick(SETTLE_TICKS)
+	check(player.start_strike(_stage.AHEAD,Callable()),"a strike starts on the ground")
+	Input.action_press("move_right")
+	await _tick(3)
+	check(player.action_locked and player.strike.active and _speed()<STILL_SPEED,"the strike holds the body against the held key")
+	_press_event("jump")
+	await _tick()
+	check(not player.jump_active and player.strike.active,"the strike holds a jump back before its cancel frame")
+	for tick in range(PHASE_TICKS):
+		if not player.action_locked: break
+		await _tick()
+	await _tick()
+	check(not player.action_locked and not player.strike.active,"from the cancel frame the held movement ends the strike")
+	await _tick(SETTLE_TICKS)
+	check(_speed()>MOVING_SPEED,"and the body walks on (%.2f m/s)" % _speed())
+	# After the cancel frame a jump takes the sprite and ends the strike.
+	_release_all()
+	_place(_stage.FIELD)
+	await _tick(SETTLE_TICKS)
+	player.start_strike(_stage.AHEAD,Callable())
+	for tick in range(PHASE_TICKS):
+		await _tick()
+		if not player.action_locked: break
+	check(player.strike.active and not player.action_locked,"standing, the strike plays on past its cancel frame")
+	_press_event("jump")
+	await _tick()
+	check(player.jump_active and not player.strike.active,"a jump from there ends the strike")
+	# A hurt during a landing changes no phase: the landing ends by itself.
+	_place(_stage.FIELD)
+	await _tick(SETTLE_TICKS)
+	_press_event("jump")
+	for tick in range(PHASE_TICKS):
+		await _tick()
+		if player.jump_landing: break
+	check(player.jump_phase==PlayerPhases.Jump.LANDING,"the jump lands")
+	player.show_hurt(_stage.FIELD)
+	await _tick()
+	check(player.jump_phase==PlayerPhases.Jump.LANDING and str(player.visual.animation).begins_with("jump"),"a hurt leaves the landing its pose")
+	for tick in range(PHASE_TICKS):
+		await _tick()
+		if not player.jump_landing: break
+	check(_no_phase(player),"the landing ends by itself")
+	# A reset during a jump clears every phase; the body comes down as a fall.
+	_place(_stage.FIELD)
+	await _tick(SETTLE_TICKS)
+	_press_event("jump")
+	for tick in range(PHASE_TICKS):
+		await _tick()
+		if player.jump_phase==PlayerPhases.Jump.AIR and player.position.y>RESET_HEIGHT: break
+	check(player.jump_phase==PlayerPhases.Jump.AIR and not player.is_on_floor(),"the body is in the air")
+	player.reset_local_animation_state()
+	check(_no_phase(player) and not player.action_locked and not player.sitting and player.velocity==Vector3.ZERO,"a reset in the air clears every phase and the velocity")
+	for tick in range(PHASE_TICKS):
+		await _tick()
+		if player.is_on_floor(): break
+	await _tick(PHASE_TICKS)
+	check(player.is_on_floor() and _no_phase(player) and not player.jump_active,"the body comes down and stands, in no phase")
+
 # --- recording ------------------------------------------------------------------
 
 func _on_frame() -> void:
@@ -213,6 +310,7 @@ func _play() -> Dictionary:
 			await physics_frame
 			_ticks += 1
 			var mask := _mask(player)
+			if _excluded(player): _combined += 1
 			var facing := str(player.facing)
 			var clip := str(player.visual.animation)
 			if not clip in clips: clips.append(clip)

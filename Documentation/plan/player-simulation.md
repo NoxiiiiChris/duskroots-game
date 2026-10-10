@@ -253,6 +253,59 @@ Acceptance: the golden record is unchanged; one focused check per written
 invariant that can be driven on the stage (strike cancel, hurt during a
 landing, reset during a jump).
 
+As built (2026-10-10). Functions are named instead of lines, which P6 moves.
+
+Classification:
+
+| Flag | Kind | Owner |
+|---|---|---|
+| `jump_active`, `jump_windup`, `jump_landing` | phase of jump: `PlayerPhases.Jump` NONE, WINDUP, AIR, LANDING (`jump_phase`) | the body's tick and `start_jump`; `PlayerAirPoses.jump` ends the landing |
+| `fall_active`, `fall_landing` | phase of fall: `PlayerPhases.Fall` NONE, FALLING, LANDING (`fall_phase`) | `update_fall_state`; `PlayerAirPoses.fall` ends the landing |
+| `step_hop_active`, `step_land_active` | phase of step: `PlayerPhases.Step` NONE, HOP, LAND (`step_phase`) | `step_up` and the tick; `PlayerAirPoses.step` ends the settle |
+| `fall_heavy`, `jump_state`, `jump_motion`, the timers | data of a phase, no condition | with their phase |
+| `sitting` | independent | `toggle_sit`, `PlayerSeat` |
+| `scripted` | independent | `begin_scripted` .. `end_scripted` (BaseController) |
+| `showcase_active` | independent | the animation showcase |
+| `action_locked` | independent, three writers | a tool action's clip, `PlayerStrike`, a scripted move |
+| `strike.active` | independent | `PlayerStrike` |
+| `wedged`, `move_input` | derived every tick | the tick |
+| stagger, shove, speed factor | independent | `PlayerStatusBody`, read from the authority's effects |
+| fate (death, arrival), tumble | independent | `PlayerFate`, `PlayerTumble` |
+| input blocked, physics held | independent | `PlayerStillness` (P4) |
+
+The old flag names stay as read-only views of the phase values; nothing
+writes them.
+
+Invariants (each with a focused check where the stage can drive it):
+
+1. Within a group the phases exclude each other by construction. The three
+   groups are not one value: a jump may start in a fall's landing or on a
+   step, and both hold until `update_fall_state` of the same tick clears
+   the fall (a jump or a hop ends a ledge fall; clearing a running fall also
+   clears the step, as before).
+2. A jump is refused while the input is blocked, the action is locked, the
+   body sits, the showcase is open, the body is staggered, a jump phase
+   runs, the cooldown runs, or the body is not grounded (`start_jump`).
+3. A strike starts only on the floor, in no phase, not sitting, not
+   scripted, not staggered. It holds the body (action lock, no ground
+   speed) until its cancel frame; from there held movement or the next
+   strike ends it, and a jump or a sit that takes the sprite ends it too.
+   Checked: the hold against a held key and a jump, the cancel by
+   movement, the end by a jump.
+4. A hurt is a gesture over the figure: it changes no phase and does not
+   show while a phase, a sit or a lock owns the sprite. A shove adds to the
+   velocity after the easing; a stagger blocks movement and a new jump but
+   ends no phase. Checked: a hurt during a landing.
+5. Sitting needs the floor and no jump phase; movement stands up; a tool
+   action, a scripted move and a tumble end it. Never together with a
+   phase after a tick (checked on every tick of the record).
+6. A reset (`reset_local_animation_state`) ends every phase, the sit, the
+   scripted move and its hold, the showcase, the lock, the strike, fate and
+   tumble, and zeroes the velocity; the body then falls as any body in the
+   air. Checked: a reset during a jump.
+7. Opening the showcase ends every phase, the sit and the strike and stops
+   the body; a tumble ends a jump's landing and the fall phases.
+
 ### P6. Split `player.gd` by responsibility
 
 Before each extraction, name in the commit what the part reads and writes

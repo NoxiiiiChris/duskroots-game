@@ -155,26 +155,37 @@ var air_poses: PlayerAirPoses
 ## Extra energy-line brightness while the rift hand is looked at (idle_hand).
 var glow_flare := 0.0
 var jump_state := "jump"
-var jump_landing := false
+## The jump's phase; the flags below read it (PlayerPhases).
+var jump_phase := PlayerPhases.Jump.NONE
+var jump_active: bool:
+	get: return jump_phase==PlayerPhases.Jump.WINDUP or jump_phase==PlayerPhases.Jump.AIR
+var jump_landing: bool:
+	get: return jump_phase==PlayerPhases.Jump.LANDING
 var jump_pose_elapsed := 0.0
 var jump_landing_elapsed := 0.0
-var jump_active := false
 var jump_motion := Vector3.ZERO
 var jump_cooldown := 0.0
 # Ground crouch before the impulse (only for clips whose phases define "ground").
-var jump_windup := false
+var jump_windup: bool:
+	get: return jump_phase==PlayerPhases.Jump.WINDUP
 var jump_windup_elapsed := 0.0
 # Ledge falls (walking off an edge, no jump); only with a "fall" clip.
-var fall_active := false
-var fall_landing := false
+var fall_phase := PlayerPhases.Fall.NONE
+var fall_active: bool:
+	get: return fall_phase==PlayerPhases.Fall.FALLING
+var fall_landing: bool:
+	get: return fall_phase==PlayerPhases.Fall.LANDING
 var fall_heavy := false
 var fall_airborne := 0.0
 var fall_elapsed := 0.0
 var fall_land_elapsed := 0.0
 var fall_start_y := 0.0
 # Small hop onto a step (only for characters whose jump phases define "step").
-var step_hop_active := false
-var step_land_active := false
+var step_phase := PlayerPhases.Step.NONE
+var step_hop_active: bool:
+	get: return step_phase==PlayerPhases.Step.HOP
+var step_land_active: bool:
+	get: return step_phase==PlayerPhases.Step.LAND
 var step_land_elapsed := 0.0
 var step_hop_elapsed := 0.0
 # Movement input this physics frame (landings brake only without input).
@@ -665,8 +676,7 @@ func _update_wedged() -> void:
 func start_jump() -> bool:
 	if not controls_enabled or action_locked or sitting or showcase_active or status.staggered or jump_active or jump_landing or jump_cooldown>0.0 or not grounded() or not has_directional_clip("jump"):
 		return false
-	jump_active = true
-	jump_landing = false
+	jump_phase = PlayerPhases.Jump.AIR
 	jump_pose_elapsed = 0.0
 	jump_state = "sprint_jump" if sprinting() and Vector2(velocity.x,velocity.z).length()>walk_speed() and has_directional_clip("sprint_jump") and spend_stamina(PlayerVitalsState.SPRINT_JUMP_COST) else "jump"
 	# Take off along the intended direction: a player pressed against a step
@@ -676,7 +686,7 @@ func start_jump() -> bool:
 	jump_motion = desired_motion if desired_motion.length()>current.length() else current
 	# A clip with a ground phase crouches first; the impulse follows in
 	# _physics_process once that crouch has played (or the ground vanishes).
-	jump_windup = jump_phases().has("ground")
+	if jump_phases().has("ground"): jump_phase = PlayerPhases.Jump.WINDUP
 	jump_windup_elapsed = 0.0
 	if not jump_windup:
 		velocity.y = JUMP_VELOCITY
@@ -769,12 +779,10 @@ func reset_local_animation_state() -> void:
 	if fall_watch!=null: fall_watch.forget()
 	if seat!=null: seat.clear()
 	if clips!=null: clips.interrupt()
-	jump_landing = false
-	jump_windup = false
+	jump_phase = PlayerPhases.Jump.NONE
 	reset_fall_state()
 	jump_pose_elapsed = 0.0
 	action_locked = false
-	jump_active = false
 	jump_motion = Vector3.ZERO
 	jump_cooldown = 0.0
 	sitting = false
@@ -796,9 +804,7 @@ func open_animation_showcase(clip: String) -> bool:
 	strike.finish()
 	seat.clear()
 	action_locked = false
-	jump_active = false
-	jump_landing = false
-	jump_windup = false
+	jump_phase = PlayerPhases.Jump.NONE
 	reset_fall_state()
 	sitting = false
 	showcase_active = true
@@ -871,8 +877,7 @@ func step_up(motion: Vector3) -> bool:
 	if step_hop_available() and step_height>0.05:
 		# A short real hop instead of a teleport; the horizontal motion carries on.
 		velocity.y = sqrt(2.0*GRAVITY*(step_height+STEP_HOP_CLEARANCE))
-		step_hop_active = true
-		step_land_active = false
+		step_phase = PlayerPhases.Step.HOP
 		step_hop_elapsed = 0.0
 		return true
 	global_position = moved.origin+landing.get_travel()
@@ -950,7 +955,7 @@ func _physics_process(delta: float) -> void:
 	if jump_windup:
 		jump_windup_elapsed += delta
 		if jump_windup_elapsed>=jump_ground_seconds() or not grounded():
-			jump_windup = false
+			jump_phase = PlayerPhases.Jump.AIR
 			jump_pose_elapsed = 0.0
 			velocity.y = JUMP_VELOCITY
 	if showcase_active:
@@ -973,8 +978,7 @@ func _physics_process(delta: float) -> void:
 	if step_hop_active:
 		step_hop_elapsed += delta
 		if grounded() and velocity.y<=0.0 and step_hop_elapsed>0.05:
-			step_hop_active = false
-			step_land_active = true
+			step_phase = PlayerPhases.Step.LAND
 			step_land_elapsed = 0.0
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	position.z = clampf(position.z, bounds.z, bounds.w)
@@ -990,10 +994,9 @@ func _physics_process(delta: float) -> void:
 		if not move_input:
 			velocity.x = 0.0
 			velocity.z = 0.0
-		jump_active = false
 		jump_motion = Vector3.ZERO
 		jump_cooldown = JUMP_COOLDOWN
-		jump_landing = true
+		jump_phase = PlayerPhases.Jump.LANDING
 		jump_landing_elapsed = 0.0
 	fall_watch.watch()
 	if not visual_assets_ready:
@@ -1092,10 +1095,8 @@ func jump_ground_seconds() -> float:
 	return phase_seconds(jump_state+"_"+facing,phases.ground) if phases.has("ground") and visual!=null else 0.0
 
 func reset_fall_state() -> void:
-	step_hop_active = false
-	step_land_active = false
-	fall_active = false
-	fall_landing = false
+	step_phase = PlayerPhases.Step.NONE
+	fall_phase = PlayerPhases.Fall.NONE
 	fall_heavy = false
 	fall_airborne = 0.0
 	fall_elapsed = 0.0
@@ -1115,15 +1116,14 @@ func update_fall_state(delta: float) -> void:
 			fall_start_y = position.y
 		fall_airborne += delta
 		if not fall_active and velocity.y<0.0 and fall_airborne>=float(phases.get("start_delay",0.12)):
-			fall_active = true
-			fall_landing = false
+			fall_phase = PlayerPhases.Fall.FALLING
 			fall_elapsed = 0.0
 		return
 	if fall_active:
 		var height := fall_start_y-position.y
-		fall_active = false
+		fall_phase = PlayerPhases.Fall.NONE
 		if height>=float(phases.get("min_height",0.7)):
-			fall_landing = true
+			fall_phase = PlayerPhases.Fall.LANDING
 			fall_heavy = height>=float(phases.get("heavy_height",2.0))
 			fall_land_elapsed = 0.0
 	fall_airborne = 0.0
