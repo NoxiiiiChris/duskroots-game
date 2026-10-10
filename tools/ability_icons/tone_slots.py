@@ -5,7 +5,7 @@ The step after snap.py (Documentation/plan/ability-icons.md §5, §7). A snapped
 picture has a few flat colours. Each of them takes the slot of the nearest
 tone on the ladder of the picture's colour family (ground 2, symbol 5, glint;
 a grey takes the neutral ramp), without dither. The darkest tone
-becomes the outline where it borders the lit symbol or is enclosed by it. The
+becomes the outline where it runs along the symbol or is enclosed by it. The
 result is one indexed master per icon: its pixel values are the slots, so any
 element's ramp paints it (`paint`). The ramps are ramps.json, the pictures and
 their colour families icons.json.
@@ -15,7 +15,7 @@ hand as a new version before the user reviews it. Nothing here is shipped.
 
 Usage:
     python3 tools/ability_icons/tone_slots.py SHEETS_DIR [--only ID,ID] [--out DIR]
-        [--review REVIEW.png] [--zoom 4]
+        [--review REVIEW.png] [--zoom 4] [--table]
 """
 from __future__ import annotations
 
@@ -45,12 +45,14 @@ NEUTRAL = tuple(SLOTS.index(f"neutral_{step}") for step in range(3))
 OUTLINE, GLINT = SLOTS.index("outline"), SLOTS.index("glint")
 LADDER = GROUND + SYMBOL + (GLINT,)     # the element's tones from dark to light
 LIT = SYMBOL[2:] + NEUTRAL + (GLINT,)   # tones only the symbol carries
+SHADED = (SYMBOL[1],) + LIT             # the symbol with its shadow side: what an outline runs along
 DARKEST = GROUND[0]
 
 # A grey: too little chroma for any family, and neither the ground's dark nor a highlight.
 NEUTRAL_CHROMA = 0.02
 NEUTRAL_LIGHTNESS = (0.3, 0.9)
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+MIN_GROUND = 4              # a patch of the darkest tone smaller than this is outline, not ground
 
 Colour = tuple[int, int, int]
 
@@ -113,9 +115,10 @@ def slot_of(colour: Colour, ramp: list[Colour]) -> int:
 
 
 def mark_outline(slots: list[list[int]]) -> None:
-    """Turn the darkest tone into the outline where it borders a lit tone or is enclosed by them."""
+    """Sort the darkest tone anew: outline where it runs along the symbol or is enclosed by lit tones, else ground."""
     size = len(slots)
     inside = lambda x, y: 0 <= x < size and 0 <= y < size
+    for row in slots: row[:] = [DARKEST if slot == OUTLINE else slot for slot in row]
     # What the border reaches without crossing a lit tone is ground, however it is painted.
     open_ground = [[False] * size for _ in range(size)]
     reach = [(x, y) for x in range(size) for y in range(size) if (x in (0, size - 1) or y in (0, size - 1)) and slots[y][x] not in LIT]
@@ -128,8 +131,25 @@ def mark_outline(slots: list[list[int]]) -> None:
                 open_ground[ny][nx] = True
                 reach.append((nx, ny))
     outline = [(x, y) for y in range(size) for x in range(size) if slots[y][x] == DARKEST and (
-        not open_ground[y][x] or any(inside(x + dx, y + dy) and slots[y + dy][x + dx] in LIT for dx, dy in NEIGHBOURS))]
+        not open_ground[y][x] or any(inside(x + dx, y + dy) and slots[y + dy][x + dx] in SHADED for dx, dy in NEIGHBOURS))]
     for x, y in outline: slots[y][x] = OUTLINE
+    # A scrap of ground left between outlines belongs to them.
+    seen = [[False] * size for _ in range(size)]
+    for y in range(size):
+        for x in range(size):
+            if seen[y][x] or slots[y][x] != DARKEST: continue
+            patch, reach = [], [(x, y)]
+            seen[y][x] = True
+            while reach:
+                px, py = reach.pop()
+                patch.append((px, py))
+                for dx, dy in NEIGHBOURS:
+                    nx, ny = px + dx, py + dy
+                    if inside(nx, ny) and not seen[ny][nx] and slots[ny][nx] == DARKEST:
+                        seen[ny][nx] = True
+                        reach.append((nx, ny))
+            if len(patch) < MIN_GROUND:
+                for px, py in patch: slots[py][px] = OUTLINE
 
 
 def reduce_picture(picture: Image.Image, ramp: list[Colour], fixed: dict[str, str]) -> tuple[Image.Image, list[tuple[Colour, int, int]]]:
@@ -180,6 +200,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=MASTERS / AUTOMATIC, help="folder of the masters")
     parser.add_argument("--review", type=Path, help="write each picture beside its master, enlarged")
     parser.add_argument("--zoom", type=int, default=4, help="enlargement of the review copy")
+    parser.add_argument("--table", action="store_true", help="print which slot each colour of a picture took")
     args = parser.parse_args()
 
     icons, ramps = load_icons(), load_ramps()
@@ -200,7 +221,7 @@ def main() -> int:
         pairs += [picture, paint(master, ramp)]
         used = used_slots(master)
         print(f"{icon['id']} ({family(icon)}): {len(used)} slots: {' '.join(SLOTS[slot] for slot in used)}")
-        for colour, count, slot in table:
+        for colour, count, slot in table if args.table else ():
             print(f"    {'%02x%02x%02x' % colour}  {count:5d}  {SLOTS[slot]}")
     if args.review:
         args.review.parent.mkdir(parents=True, exist_ok=True)

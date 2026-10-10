@@ -7,12 +7,14 @@ the dial of wheel_mockup.py in every element, enlarged and at the real size.
 The run also reports how far the lit symbol stands from what surrounds it,
 against the rift ramp the pictures were approved in, so a pale element that
 loses its silhouette shows as a number too and fails the run
-(Documentation/plan/ability-icons.md §5). A review tool: nothing it writes is
-shipped.
+(Documentation/plan/ability-icons.md §5). With --own each icon is shown once
+in its own colour (OUT_own.png), and OUT_plain.png is the same as a plain
+sheet for wheel_mockup.py. A review tool: nothing it writes is shipped.
 
 Usage:
     python3 tools/ability_icons/proof_sheet.py --out OUT.png
-        [--masters DIR] [--icons strike,blade,force,thread,shard] [--elements rift,flame]
+        [--masters DIR] [--icons strike,blade,force,thread,shard | all] [--elements rift,flame]
+        [--own [--cols 6]]
 """
 from __future__ import annotations
 
@@ -21,11 +23,12 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from tone_slots import (AUTOMATIC, ELEMENTS, GROUND, LIT, MASTERS, NEIGHBOURS, OUTLINE, PLAYER_FAMILY, SLOTS, Colour, load_icons,
-                        load_master, load_ramps, oklab, paint)
+from tone_slots import (AUTOMATIC, ELEMENTS, GROUND, LIT, MASTERS, NEIGHBOURS, OUTLINE, PLAYER_FAMILY, SLOTS, Colour, family,
+                        load_icons, load_master, load_ramps, oklab, paint)
 from wheel_mockup import INK, PANEL, PAPER, PX, TITLE, VISIBLE, ZOOM, Picture, draw_disc, draw_panel
 
 FIGHT = "strike,blade,force,thread,shard"
+EVERY = "all"               # --icons: every icon of icons.json
 GAP = 16
 HEAD = 64                   # room above a block for its title
 NAME = 30                   # room above a dial for its element's name
@@ -127,23 +130,58 @@ def dial_block(masters: list[Image.Image], ramps: dict[str, list[Colour]], eleme
     return block
 
 
+def own_block(icons: list[dict], masters: list[Image.Image], ramps: dict[str, list[Colour]], disc: int, cols: int) -> Image.Image:
+    """Every icon in its own colour (the rift's for the player's): its name, the disc enlarged and at the real size."""
+    large = disc * ZOOM
+    cell, row = large + GAP + disc + GAP * 2, NAME + large + GAP
+    block = Image.new("RGB", (GAP + cols * cell, HEAD + -(-len(icons) // cols) * row), PAPER)
+    draw = ImageDraw.Draw(block)
+    draw.text((GAP, 16), f"Every icon in its own colour: enlarged x{ZOOM} and at the real size ({disc} px)", fill=TITLE, font=font(26))
+    for index, (icon, master) in enumerate(zip(icons, masters)):
+        left, top = GAP + index % cols * cell, HEAD + index // cols * row
+        draw.text((left, top), f"{icon['name']} · {icon['colour']}", fill=INK, font=font(18))
+        shown = draw_disc(picture_of(paint(master, ramps[family(icon)])), disc)
+        block.paste(shown.resize((large, large), Image.NEAREST), (left, top + NAME))
+        block.paste(shown, (left + large + GAP, top + NAME + (large - disc) // 2))
+    return block
+
+
+def plain_sheet(icons: list[dict], masters: list[Image.Image], ramps: dict[str, list[Colour]], cols: int) -> Image.Image:
+    """The icons in their own colour as a plain sheet, for wheel_mockup.py with --gutter 0."""
+    art = masters[0].width
+    sheet = Image.new("RGB", (cols * art, -(-len(icons) // cols) * art), PAPER)
+    for index, (icon, master) in enumerate(zip(icons, masters)):
+        sheet.paste(paint(master, ramps[family(icon)]), (index % cols * art, index // cols * art))
+    return sheet
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--masters", type=Path, default=MASTERS / AUTOMATIC, help="folder of the masters")
-    parser.add_argument("--icons", default=FIGHT, help="comma-separated icon ids, the columns")
+    parser.add_argument("--icons", default=FIGHT, help=f"comma-separated icon ids, the columns; {EVERY!r} for every icon")
     parser.add_argument("--elements", default=",".join(ELEMENTS), help="comma-separated elements, the rows")
+    parser.add_argument("--own", action="store_true", help="each icon once in its own colour instead of the elements")
+    parser.add_argument("--cols", type=int, default=6, help="with --own: icons in a row")
     parser.add_argument("--disc", type=int, default=48, help="disc size in screen pixels")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
-    ramps, art = load_ramps(), load_icons()["art"]
+    ramps, listed = load_ramps(), load_icons()
+    by_id = {icon["id"]: icon for icon in listed["icons"]}
+    names = list(by_id) if args.icons == EVERY else args.icons.split(",")
     elements = args.elements.split(",")
-    if any(element not in ramps for element in elements):
-        raise SystemExit(f"unknown element in {elements}")
-    masters = [load_master(args.masters / f"{name}.png", art) for name in args.icons.split(",")]
-    weak = report(edge_pairs(masters), ramps, elements)
+    if any(element not in ramps for element in elements) or any(name not in by_id for name in names):
+        raise SystemExit(f"unknown element or icon in {elements} {names}")
+    icons = [by_id[name] for name in names]
+    masters = [load_master(args.masters / f"{name}.png", listed["art"]) for name in names]
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    for name, block in (("discs", disc_block(masters, ramps, elements, args.disc)), ("dial", dial_block(masters, ramps, elements, args.disc))):
+    if args.own:
+        blocks = (("own", own_block(icons, masters, ramps, args.disc, args.cols)), ("plain", plain_sheet(icons, masters, ramps, args.cols)))
+        weak: list[str] = []
+    else:
+        weak = report(edge_pairs(masters), ramps, elements)
+        blocks = (("discs", disc_block(masters, ramps, elements, args.disc)), ("dial", dial_block(masters, ramps, elements, args.disc)))
+    for name, block in blocks:
         target = args.out.with_name(f"{args.out.stem}_{name}.png")
         block.save(target)
         print(target, block.size)
