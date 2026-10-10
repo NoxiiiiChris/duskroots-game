@@ -1,12 +1,13 @@
 extends SceneTree
-## Review captures of the earth elemental on its test stage (ElementalStage;
-## not headless: it reads back frames). One scene per part of its fight, a
+## Review captures of an elemental on its test stage (ElementalStage; not
+## headless: it reads back frames). One scene per part of its fight, a
 ## frame at every 100 ms beat:
-##   Godot --path game --fixed-fps 60 --script res://tests/capture_elemental_stage.gd [-- scene ...]
-## Writes artifacts/elemental-stage/<scene>/f_NNN.png (tools/blender_pixel/
-## elementals/stage_gifs.py turns each scene into a GIF). Scenes: wake, blow,
-## slam, throw, columns, shell, rush, phase, blow2, columns2, leave, death;
-## none named: all of them.
+##   Godot --path game --fixed-fps 60 --script res://tests/capture_elemental_stage.gd [-- [--element=flame] scene ...]
+## Writes artifacts/elemental-stage/<scene>/f_NNN.png (another element than
+## earth: <element>_<scene>; tools/blender_pixel/elementals/stage_gifs.py
+## turns each scene into a GIF). Scenes: wake, blow, slam, throw, columns
+## (its element's far attack), shell (its near one), rush, phase, blow2,
+## columns2, leave, death; none named: all of them.
 
 const VIEWPORT := Vector2i(1280,800)
 ## Ortho heights: one sprite texel is one screen pixel, and the wide view of
@@ -30,6 +31,7 @@ const CLOSE_SCENES := ["wake","slam","shell","phase","death"]
 
 var app: Node
 var actor: ElementalActor
+var element := ElementalStage.ELEMENT
 var directory := ""
 var eye := Camera3D.new()
 var look_at_point := Vector3.ZERO
@@ -41,6 +43,7 @@ func run() -> void:
 	var wanted: Array = []
 	for argument: String in OS.get_cmdline_user_args():
 		if argument in SCENES: wanted.append(argument)
+		if argument.begins_with(ElementalStage.ELEMENT_ARGUMENT): element = argument.trim_prefix(ElementalStage.ELEMENT_ARGUMENT)
 	if wanted.is_empty(): wanted = SCENES.duplicate()
 	root.size = VIEWPORT
 	# A background window stops drawing on macOS: keep this one on top.
@@ -66,7 +69,7 @@ func run() -> void:
 		if node!=null:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			node.visible = false
-	actor = ElementalStage.build(app)
+	actor = ElementalStage.build(app,element)
 	if actor==null:
 		push_error("No runtime export for the elemental")
 		quit(1)
@@ -83,8 +86,9 @@ func run() -> void:
 			"blow","blow2": await _attack(scene,shown,"blow",3.6,func() -> bool: return actor.state=="ready" and actor.hands.home() and "catch" in _seen)
 			"slam": await _attack(scene,shown,"slam",1.1)
 			"throw": await _attack(scene,shown,"throw",5.0)
-			"columns","columns2": await _attack(scene,shown,"columns",4.5,func() -> bool: return actor.state=="ready" and _count(ElementalColumn)==0)
-			"shell": await _attack(scene,shown,"shell",2.0)
+			"columns","columns2": await _attack(scene,shown,actor.fight.arts.far(),4.5,func() -> bool:
+				return actor.state=="ready" and _count(ElementalColumn)==0 and _count(ElementalEmber)==0)
+			"shell": await _attack(scene,shown,actor.fight.arts.near(),2.0)
 			"rush": await _attack(scene,shown,"rush",3.0)
 			"phase": await _shoot(scene,shown,func() -> void:
 				_ready_at(3.0)
@@ -134,7 +138,7 @@ func _shoot(scene: String, shown: bool, begin: Callable, done: Callable) -> void
 	var focus := actor.home+(Vector3.ZERO if close else CardinalFacing.screen_to_world(Vector2(0.0,2.0)))
 	_look(focus,CLOSE_ZOOM if close else WIDE_ZOOM,NIGHT if scene in NIGHT_SCENES else NOON)
 	if shown:
-		DirAccess.make_dir_recursive_absolute(directory+"/"+scene)
+		DirAccess.make_dir_recursive_absolute(directory+"/"+_folder(scene))
 		await _frames(SETTLE_FRAMES)
 	_seen.clear()
 	var watch := func(next: String) -> void: _seen.append(next)
@@ -145,12 +149,16 @@ func _shoot(scene: String, shown: bool, begin: Callable, done: Callable) -> void
 	for frame in range(MAX_FRAMES):
 		await _frame()
 		if shown and frame%BEAT_FRAMES==0:
-			root.get_texture().get_image().save_png("%s/%s/f_%03d.png" % [directory,scene,saved])
+			root.get_texture().get_image().save_png("%s/%s/f_%03d.png" % [directory,_folder(scene),saved])
 			saved += 1
 		if ended<0 and done.call(): ended = frame
 		if ended>=0 and frame-ended>=(TAIL_FRAMES if shown else 0): break
 	actor.state_changed.disconnect(watch)
 	print("scene %s: %d frames%s" % [scene,saved,"" if ended>=0 else " (did not end)"])
+
+## A scene's folder: another element than earth carries its name.
+func _folder(scene: String) -> String:
+	return scene if element==ElementalStage.ELEMENT else element+"_"+scene
 
 func _frames(count: int) -> void:
 	for i in range(count): await _frame()

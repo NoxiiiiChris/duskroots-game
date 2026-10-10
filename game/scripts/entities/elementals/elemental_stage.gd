@@ -16,6 +16,7 @@ const BIOME := "stone"
 const ELEMENT := "earth"
 ## `--element=flame` beside `--stage=elemental` starts another element.
 const ELEMENT_ARGUMENT := "--element="
+const FIRE_KEY := KEY_F9
 ## Half the stage's side (m) and the chamber's centre, this far screen-up of
 ## the stage centre (m): the player starts outside the chamber.
 const HALF_M := 26.0
@@ -36,6 +37,7 @@ const PROBE_M := 40.0
 var app: Node
 var actor: ElementalActor
 var _pending := false
+var _fire_alive := true
 
 static func configure(world: GeneratedWorld) -> void:
 	world.seed_text = SEED
@@ -72,6 +74,15 @@ func _process(_delta: float) -> void:
 		if argument.begins_with(ELEMENT_ARGUMENT): element = argument.trim_prefix(ELEMENT_ARGUMENT)
 	actor = build(app,element)
 	if actor==null: push_warning("ElementalStage: no runtime export for "+element)
+
+## FIRE_KEY switches the living fire of a figure of fire on and off (the
+## shader's rising noise; user 2026-10-10: to be judged on the stage).
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode==FIRE_KEY): return
+	_fire_alive = not _fire_alive
+	for sprite: Node in app.world_root.find_children("*","AnimatedSprite3D",true,false):
+		var material := (sprite as AnimatedSprite3D).material_override as ShaderMaterial
+		if material!=null and material.shader==AncientLook.FIRE_SHADER: material.set_shader_parameter("fire_alive",_fire_alive)
 
 ## The chamber on the ready stage world: the pillars and the heap at its centre.
 static func build(owner_app: Node, element: String = ELEMENT) -> ElementalActor:

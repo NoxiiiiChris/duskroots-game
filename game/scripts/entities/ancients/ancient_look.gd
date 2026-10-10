@@ -10,6 +10,13 @@ extends Node3D
 
 const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
+## A figure of fire (library.json runtime "fire_heats": the heat colours of its
+## flames from the rim inward; the flame elemental) wears the fire variant of
+## the lit pass: its fire is unlit, emits its own colours and lives.
+const FIRE_SHADER := preload("res://art/shaders/character/dr_creature_fire_glow.gdshader")
+const FIRE_HEATS_KEY := "fire_heats"
+## The shader's array size (MAX_HEATS).
+const FIRE_SHADER_HEATS := 6
 ## Nominal rate of the SpriteFrames (the actor's clock uses library.json timing_ms).
 const CLIP_FPS := 10.0
 ## Glow core: the band colour itself (user 2026-09-30: the mint of the review).
@@ -93,7 +100,14 @@ func configure(data_root: String, entry: Dictionary) -> void:
 func _glow_materials(sprite: AnimatedSprite3D, band: Color, ground_depth: bool) -> Array[ShaderMaterial]:
 	var lit := ShaderMaterial.new()
 	var halo := ShaderMaterial.new()
-	lit.shader = CRACK_SHADER
+	lit.shader = FIRE_SHADER if runtime.has(FIRE_HEATS_KEY) else CRACK_SHADER
+	if runtime.has(FIRE_HEATS_KEY):
+		var heats := PackedVector3Array()
+		for heat: Array in runtime[FIRE_HEATS_KEY]: heats.append(Vector3(heat[0],heat[1],heat[2]))
+		lit.set_shader_parameter("fire_count",heats.size())
+		heats.resize(FIRE_SHADER_HEATS)
+		lit.set_shader_parameter("fire_heats",heats)
+		lit.set_shader_parameter("fire_glow",float(runtime.get("fire_glow",1.0)))
 	halo.shader = HALO_SHADER
 	for material: ShaderMaterial in [lit,halo]:
 		material.set_shader_parameter("crack_colour",Vector3(data.glow_colour[0],data.glow_colour[1],data.glow_colour[2]))

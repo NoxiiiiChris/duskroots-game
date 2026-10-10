@@ -31,7 +31,7 @@
  ],
  "crop_margin": 3,
  "runtime": {
-  "note": "What the game shows the figure by (ElementalActor, AncientLook): its body in the world, the fire's light at its core and the glow of every flame's heart. Its fight values are the game's (ElementalFight)",
+  "note": "What the game shows the figure by (ElementalActor, AncientLook): its body in the world, the fire's light at its core and the glow of every flame's heart. Its fight values are the game's (ElementalFight). fire_heats = the heat colours of cplus.fire from a flame's rim inward (the game's fire shader keeps them unlit and lets them live); the light is a fire's: stronger and wider than the earth elemental's",
   "rest_clip": "idle",
   "idle_clip": "idle",
   "body_radius_m": 0.55,
@@ -41,12 +41,40 @@
   "footfall_weight": 2.0,
   "chest_height_m": 1.05,
   "chest_forward_m": 0.2,
-  "light_energy": 0.9,
-  "light_range_m": 4.5,
+  "light_energy": 1.5,
+  "light_range_m": 6.0,
   "glow_strength": 1.0,
   "halo_radius_px": 1,
   "halo_strength": 0.35,
-  "splinter_height_m": 1.0332
+  "splinter_height_m": 1.0332,
+  "fire_heats": [
+   [
+    150,
+    30,
+    20
+   ],
+   [
+    214,
+    52,
+    28
+   ],
+   [
+    255,
+    112,
+    36
+   ],
+   [
+    255,
+    158,
+    48
+   ],
+   [
+    255,
+    196,
+    72
+   ]
+  ],
+  "fire_glow": 1.0
  },
  "loop": {
   "rest": true,

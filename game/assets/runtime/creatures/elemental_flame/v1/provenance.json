@@ -8,7 +8,7 @@
  "source_model": "art/blender/creatures/elemental_flame/source/elemental_flame_source.glb",
  "source_model_sha256": "b18721410aefb9f1f9daafd8d3c7e02a242b2040709c7805e173181338bb4d61",
  "profile": "duskroot_pixel_creature_384",
- "pipeline_commit": "d41f2a83fd33144a4a14e343ced447481ff064f3",
+ "pipeline_commit": "1fac0edf47892c83c7277adf6482dfec94c413df",
  "build": "uv run --with pillow python tools/blender_pixel/elementals/build.py elemental_flame --jobs 6; python3 tools/blender_pixel/creature_export.py elemental_flame --version v1 --layers",
  "files": {
   "res://assets/runtime/creatures/elemental_flame/v1/rest/south.png": "3b3674c879cfbd95edf3fb2a970574211c84567026a8ef345f18a30b2d463066",
