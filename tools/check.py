@@ -251,6 +251,10 @@ commands = [
     # The ground cover round the spawn of seed 1 stays tuft for tuft what it
     # was, however its build is moved (rays, workers, queueing).
     ('cover-fingerprint-tests', ['--headless', '--script', 'res://tests/test_cover_fingerprint.gd']),
+    # What a chunk brings from its generation task: the scatter's plan places
+    # the props the live scatter places, and a chunk admitted with another
+    # shadow step's walls gets its own.
+    ('chunk-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_plans.gd']),
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),

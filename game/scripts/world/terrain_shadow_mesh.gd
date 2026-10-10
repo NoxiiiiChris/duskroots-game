@@ -164,7 +164,7 @@ static func attach(body: StaticBody3D) -> bool:
 	var ground := body.get_node_or_null("GroundMesh") as MeshInstance3D
 	if ground==null: return true
 	var data: Dictionary = body.get_meta("mesh_data",{})
-	var built := mode!=FULL and data.has("shadow") and is_equal_approx(float(data.get("shadow_slack",-1.0)),tolerance())
+	var built := mode!=FULL and fits(data)
 	var faces: PackedVector3Array = data.shadow if built else PackedVector3Array()
 	var proxy := body.get_node_or_null(NODE) as MeshInstance3D
 	if faces.is_empty():
@@ -186,6 +186,11 @@ static func attach(body: StaticBody3D) -> bool:
 	proxy.visible = true
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return true
+
+## Whether mesh `data` holds what the current step casts from: nothing more
+## in the full step, else the walls built for this step's slack.
+static func fits(data: Dictionary) -> bool:
+	return mode==FULL or (data.has("shadow") and is_equal_approx(float(data.get("shadow_slack",-1.0)),tolerance()))
 
 static func _wall_material() -> StandardMaterial3D:
 	if _material==null:

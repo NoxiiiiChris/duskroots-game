@@ -5,6 +5,9 @@ extends SceneTree
 ## millimetre), variants, mirrors and tints, and the vertex count of a layer.
 ## Moving the cover's build (rays, worker, queueing) must leave it equal; a
 ## wanted change of the cover's look updates EXPECTED in the same commit.
+## Then the queue: an arriving neighbour rebuilds no border quadrant it left
+## unchanged, a plain queue rebuilds. Before both, on data: what the
+## signature of a quadrant holds (GroundCoverInputs).
 
 const CaptureStart := preload("res://tests/capture_start.gd")
 ## Chunk rings round the spawn's chunk that are fingerprinted.
@@ -67,7 +70,56 @@ func _idle(world: GeneratedWorld) -> void:
 	while not world.jobs_idle() and Time.get_ticks_msec()-waited<IDLE_MSEC: await process_frame
 	for frame in range(SETTLE_FRAMES): await process_frame
 
+## The signature holds what a neighbour's arrival can change about a
+## quadrant, and for tufts nothing else (the padded rim changes with every
+## neighbour and is read by a layer only).
+func _signatures() -> void:
+	var tufted := ""
+	var layered := ""
+	for texture_set: String in GroundCover.STYLES:
+		if tufted.is_empty() and GroundCover.has_tufts(texture_set) and not GroundCover.has_layer(texture_set): tufted = texture_set
+		if layered.is_empty() and GroundCover.has_layer(texture_set): layered = texture_set
+	check(not tufted.is_empty() and not layered.is_empty(),"the styles hold a tufted set and a layered one")
+	var size := GroundCoverField.QUADRANT_METRES
+	var n := int(size)+2*int(GroundCover.GRID_PAD)+1
+	var grid := PackedFloat32Array()
+	grid.resize(n*n)
+	grid.fill(1.0)
+	var cells := []
+	var bare := []
+	for index in range(16):
+		cells.append([tufted,Color.WHITE])
+		bare.append(null)
+	var base := {"grid":grid,"near":[],"paving":[],"cells":cells,"pools":[],"bare_cells":bare}
+	var plain := GroundCoverInputs.signature(size,base)
+	var rim_grid := grid.duplicate()
+	rim_grid[0] = NAN
+	var rim := base.duplicate()
+	rim["grid"] = rim_grid
+	check(GroundCoverInputs.signature(size,rim)==plain,"tufts: the grid's padded rim is no part of the signature")
+	var inner_grid := grid.duplicate()
+	inner_grid[n+1] = 2.0
+	var inner := base.duplicate()
+	inner["grid"] = inner_grid
+	check(GroundCoverInputs.signature(size,inner)!=plain,"the ground inside the quadrant is part of it")
+	var pooled := base.duplicate()
+	pooled["pools"] = [{"x":3.0,"z":4.0,"radius":1.5,"kind":"pond"}]
+	check(GroundCoverInputs.signature(size,pooled)!=plain,"a neighbour's pool is part of it")
+	var edged_bare := bare.duplicate()
+	edged_bare[5] = ["grass",true]
+	var edged := base.duplicate()
+	edged["bare_cells"] = edged_bare
+	check(GroundCoverInputs.signature(size,edged)!=plain,"a bare band a neighbour's lower cell opens is part of it")
+	var layer_cells := cells.duplicate()
+	layer_cells[0] = [layered,Color.WHITE]
+	var layer := base.duplicate()
+	layer["cells"] = layer_cells
+	var layer_rim := layer.duplicate()
+	layer_rim["grid"] = rim_grid
+	check(GroundCoverInputs.signature(size,layer_rim)!=GroundCoverInputs.signature(size,layer),"under a layer the padded rim is part of it")
+
 func run() -> void:
+	_signatures()
 	var app: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame

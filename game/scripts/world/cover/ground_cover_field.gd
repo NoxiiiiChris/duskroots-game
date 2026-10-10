@@ -361,7 +361,7 @@ func clear_queue() -> void:
 func _build(body: StaticBody3D, origin: Vector2, quadrant: int, when_changed: bool) -> void:
 	if not is_instance_valid(body) or world.terrain.get(str(body.get_meta("chunk_key")))!=body: return
 	var read := GroundCoverInputs.read(world,body,origin,QUADRANT_METRES)
-	var signature := GroundCoverInputs.signature(world,origin,QUADRANT_METRES,read)
+	var signature := GroundCoverInputs.signature(QUADRANT_METRES,read)
 	if when_changed and body.has_meta(SIGNATURE_META+str(quadrant)) and int(body.get_meta(SIGNATURE_META+str(quadrant)))==signature: return
 	var plan := GroundCoverBuild.plan(world,body,origin,QUADRANT_METRES,read)
 	if not plan.threaded:

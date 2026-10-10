@@ -79,5 +79,15 @@ func run() -> void:
 	for step in range(64): fan.append_array(PackedVector3Array([Vector3(0.0,1.0,0.0),ring[step],ring[(step+1)%64]]))
 	var round := TerrainShadowMesh.walls({"top:blend":{"vertices":fan}},0.05)
 	check(round.size()>=3*6 and round.size()<64*6,"a round top keeps a closed, thinner rim (%d walls)" % (round.size()/6))
+	# Which mesh data a step casts from (attach, TerrainShadowField.admitted).
+	var step := TerrainShadowMesh.mode
+	TerrainShadowMesh.mode = TerrainShadowMesh.FULL
+	check(TerrainShadowMesh.fits({}),"the full step needs no walls")
+	TerrainShadowMesh.mode = TerrainShadowMesh.EFFICIENT
+	var exact := float(TerrainShadowMesh.TOLERANCE[TerrainShadowMesh.EFFICIENT])
+	check(not TerrainShadowMesh.fits({}) and TerrainShadowMesh.fits({"shadow":real,"shadow_slack":exact}),"a wall step fits the walls built for its slack only")
+	TerrainShadowMesh.mode = TerrainShadowMesh.FAST
+	check(not TerrainShadowMesh.fits({"shadow":real,"shadow_slack":exact}),"another step's walls do not fit")
+	TerrainShadowMesh.mode = step
 	print("TERRAIN SHADOW MESH: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)

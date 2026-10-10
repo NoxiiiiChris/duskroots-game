@@ -120,6 +120,8 @@ func _ready() -> void:
 	_index_edited_cells()
 	runtime.edits = edits
 	prop_field.world = self
+	# A cave's rock carries none of the overworld's props.
+	if cave==null: runtime.prop_plan = WorldPropPlan.create(runtime.seed,props,runtime.generator)
 	authority = TerrainEditAuthority.create(edits,TerrainNaturalField.create(runtime.generator))
 	authority.blocked = prop_field.blocks
 	authority.prop_keys = prop_field.keys_on
@@ -276,8 +278,10 @@ func _admit(row: Dictionary) -> void:
 		body.set_meta("edits",row.get("edits",{}))
 		body.set_meta("flows",row.get("flows",{}))
 		body.set_meta(TerrainRifts.CLEARINGS_META,row.get("rifts",[]))
+		if row.get("props")!=null: body.set_meta(WorldPropPlan.META,row.props)
 		add_child(body)
 		terrain[key] = body
+		shadows.admitted(key)
 		for part in range(TerrainPresenter.FLOOR_PARTS):
 			queue_job("floor",key,func() -> void: TerrainPresenter.attach_floor(body,part))
 		queue_job("sides",key,func() -> void:

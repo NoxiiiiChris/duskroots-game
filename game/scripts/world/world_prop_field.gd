@@ -58,6 +58,16 @@ func _scatter_memo() -> Dictionary:
 	if _scatter_known.size()>SCATTER_MEMO_CHUNKS: _scatter_known.clear()
 	return _scatter_known
 
+## The scatter's candidates of a chunk that stand in the live world. A chunk
+## planned on its generation task (WorldPropPlan) only passes the live tests
+## here; one built without a plan (tests, tools, another catalogue) is
+## planned at once as before.
+func scatter_candidates(body: StaticBody3D, coord: ChunkCoord) -> Array[Dictionary]:
+	var planner := world.runtime.prop_plan
+	if planner!=null and planner.catalog==world.props and body.has_meta(WorldPropPlan.META):
+		return WorldPropPlan.standing(world,body.get_meta(WorldPropPlan.META))
+	return WorldPropScatter.candidates(world.runtime.seed,world.props,coord,world.spawn_anchor,GeneratedWorld.SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome,WorldGroves.enabled(),_scatter_memo())
+
 ## Props go through the job queue one by one (ray + node per prop), as jobs
 ## of their chunk (evicting it drops the waiting ones). `only` (prop keys)
 ## places just those again (undo) and keeps the chunk's others.
@@ -77,7 +87,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 		ruins.assign(RuinSites.pieces(world.runtime.seed,_field(),world.props,coord,RuinSites.PIECE_CLEAR+RuinSites.TREE_CROWN).filter(
 			func(piece: Dictionary) -> bool: return Vector2(piece.x-world.spawn_anchor.x,piece.z-world.spawn_anchor.z).length()>=GeneratedWorld.SPAWN_CLEARING_METRES))
 		sites = RuinSites.sites_near(world.runtime.seed,_field(),world.props,coord)
-	for candidate: Dictionary in WorldPropScatter.candidates(world.runtime.seed,world.props,coord,world.spawn_anchor,GeneratedWorld.SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome,WorldGroves.enabled(),_scatter_memo()):
+	for candidate: Dictionary in scatter_candidates(body,coord):
 		if not only.is_empty() and not only.has(str(candidate.key)): continue
 		world.queue_job("prop",key,func() -> void:
 			# Dissolved props never regrow (A3).
@@ -396,11 +406,7 @@ func _prop_biome(x: float, z: float) -> String:
 var _spacing_field: TerracedWorldGenerator.Field
 
 func _spacing_biome(x: float, z: float) -> String:
-	var field := _field()
-	# Climate only: no levels, streams or landmarks are needed for the biome.
-	var cx := floori(x/field.metres)
-	var cy := floori(z/field.metres)
-	return "" if field.is_water(cx,cy) or field.bank(cx,cy) else field.climate(cx,cy)
+	return WorldPropPlan.spacing_biome(_field(),x,z)
 
 ## One cached field of the natural terrain (noise setup is costly); dropped
 ## when its memo grows large.

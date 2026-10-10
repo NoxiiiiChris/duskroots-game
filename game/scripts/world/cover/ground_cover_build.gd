@@ -33,17 +33,14 @@ static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 	var near: Array = read.near
 	var stands := GroundCoverProps.stand_zones(near,body,world.props)
 	var paving: Array = read.paving
-	var cells := GroundCover._ground_cells(world,origin,size)
+	var cells: Array = read.cells
 	var chunk := TerrainEdits.chunk_of(TerrainEdits.column_at(origin.x,origin.y))
 	# Structures are looked up only on the columns they stand on in the
 	# padded area (both neighbours see the same edge).
 	var built := GroundCover._structure_columns(world.structures,from,size+2.0*pad)
 	var present := {}
-	var view := 0.0
 	for cell: Variant in cells:
-		if cell==null: continue
-		present[cell[0]] = true
-		view = maxf(view,GroundCover.cover_height(cell[0])*GroundCoverClear.POOL_VIEW)
+		if cell!=null: present[cell[0]] = true
 	var covered := {}   # layered set -> its layer's columns
 	var masks := {}     # tufted set -> {MASK_*: PackedByteArray}
 	for texture_set: String in present:
@@ -65,7 +62,7 @@ static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 		"buckets":GroundCoverProps.buckets(origin-Vector2(offset.x,offset.z),size,GroundCoverProps.solids(near,body,world.props)+paving,stands,GroundCoverProps.contacts(near,body)),
 		"cells":cells,"edited":((world.edits.chunks.get(chunk,{}) as Dictionary).get("columns",{}) as Dictionary).duplicate(),
 		"edited_base":chunk*TerrainEdits.CHUNK_COLUMNS,"structures":world.structures,"built":built,"present":present,
-		"pools":GroundCoverClear.pools_near(world,origin,size,view),"bare_cells":GroundCoverClear.bare_cells(world,origin,size),
+		"pools":read.pools,"bare_cells":read.bare_cells,
 		"natural":GroundCoverClear.natural_of(world),"covered":covered,"masks":masks,"liquid":liquid,
 		"rifts":body.get_meta(TerrainRifts.CLEARINGS_META,[]),
 		"threaded":built.is_empty() and paving.is_empty()}

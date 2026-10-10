@@ -15,6 +15,19 @@ func _init(owner: GeneratedWorld) -> void:
 func refresh(key: String) -> void:
 	var body: StaticBody3D = world.terrain.get(key)
 	if body==null or TerrainShadowMesh.attach(body) or _tasks.has(key): return
+	_start(key,body)
+
+## A chunk that just joined the world: its mesh came with the walls of the
+## step its worker read, and TerrainPresenter set its casting from them. When
+## the setting changed while it was generated, those walls do not fit and
+## refresh_all could not reach it yet: it gets its walls now (found by
+## review, 2026-10-11).
+func admitted(key: String) -> void:
+	var body: StaticBody3D = world.terrain.get(key)
+	if body==null or _tasks.has(key) or TerrainShadowMesh.fits(body.get_meta("mesh_data",{})): return
+	_start(key,body)
+
+func _start(key: String, body: StaticBody3D) -> void:
 	var data: Dictionary = body.get_meta("mesh_data",{})
 	var out := {}
 	var slack := TerrainShadowMesh.tolerance()

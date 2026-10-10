@@ -35,6 +35,9 @@ var generated := 0
 var failed := ""
 var peak_ms := 0.0
 var _backlog := true
+## Plans each chunk's scatter props on its generation task (set by the world
+## that scatters props; null: the rows carry no plan).
+var prop_plan: WorldPropPlan
 ## Tasks of chunks released before their mesh arrived, until they end.
 var _dropped: Array[int] = []
 
@@ -89,7 +92,7 @@ func update(new_center: ChunkCoord) -> Array[String]:
 			return evicted
 		var out := {}
 		var window := windows(coord)
-		var task := WorkerThreadPool.add_task(_generate.bind(generator,generation_config,coord,out,window,config))
+		var task := WorkerThreadPool.add_task(_generate.bind(generator,generation_config,coord,out,window,config,TerrainShadowMesh.tolerance(),prop_plan))
 		jobs[key] = {"coord":coord,"token":token,"task":task,"out":out,"edits":window.edits,"flows":window.water}
 	return evicted
 
@@ -106,8 +109,10 @@ func _distance(key: String) -> int:
 	var coord := ChunkStreamingPlan._coord_from_key(key,WORLD)
 	return maxi(absi(coord.x-center.x),absi(coord.y-center.y))
 
-## `windows`: see windows() (empty: no edits).
-static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary, windows: Dictionary = {}, accept: WorldGenerationConfig = null) -> void:
+## `windows`: see windows() (empty: no edits). `slack`: the terrain shadow
+## step's (TerrainShadowMesh.tolerance, read when the task is made; negative:
+## no walls). `planner`: plans the chunk's scatter props here (null: none).
+static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary, windows: Dictionary = {}, accept: WorldGenerationConfig = null, slack: float = -1.0, planner: WorldPropPlan = null) -> void:
 	var started := Time.get_ticks_usec()
 	var chunk := source.generate(coord)
 	var borders := {}
@@ -125,11 +130,13 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 	out["mesh"] = TerrainContourMesher.mesh(ring,coord.x*size,coord.y*size,source.edge_seed(),windows.get("edits",{}),[],windows.get("water",{}))
 	# Kept with the chunk: edit rebuilds re-mesh cells from it on many workers.
 	out["mesh"]["ring"] = ring
-	# The setting is read once here; a change meanwhile is caught by TerrainShadowField.
-	var slack := TerrainShadowMesh.tolerance()
+	# A setting changed meanwhile is caught by TerrainShadowField.admitted.
 	if slack>=0.0:
 		out["mesh"]["shadow"] = TerrainShadowMesh.walls(out["mesh"].surfaces,slack)
 		out["mesh"]["shadow_slack"] = slack
+	# The scatter's plan reads the seed, the catalogue and the natural terrain
+	# alone; the live tests follow when the chunk is resident (WorldPropPlan).
+	if planner!=null: out["props"] = planner.candidates(coord,ring)
 	# Snapshot and hash are pure and expensive; keep them off the main thread.
 	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
 	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""
@@ -164,7 +171,7 @@ func collect() -> Array[Dictionary]:
 		peak_ms = maxf(peak_ms,float(job.out.ms))
 		pending[key] = {"coord":job.coord,"token":job.token}
 		rows.append({"request":{"chunk_key":key},"token":job.token,
-			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"rifts":job.out.get("rifts",[]),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash,"edits":job.edits,"flows":job.flows})
+			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"rifts":job.out.get("rifts",[]),"props":job.out.get("props"),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash,"edits":job.edits,"flows":job.flows})
 	return rows
 
 ## Worker (one call per cell, run as a group task over all cores): meshes
