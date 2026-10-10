@@ -21,7 +21,7 @@ const KIND_LOOKS := {
 	CaveFinds.PLANT:{"core":Color("f0ffc8"),"mid":Color("9ad85a"),"edge":Color("2e6a34")},
 }
 ## Shards of a cluster by kind: [radius, height] of the main one and of the
-## small ones (m, before RiftFx.REMNANT_SCALE), and how far those stand out.
+## small ones (m, before SCALE), and how far those stand out.
 const SHAPES := {
 	CaveFinds.ORE:[Vector2(0.13,0.2),Vector2(0.08,0.12),0.2],
 	CaveFinds.CRYSTAL:[Vector2(0.09,0.4),Vector2(0.06,0.24),0.2],
@@ -29,6 +29,8 @@ const SHAPES := {
 	CaveFinds.PLANT:[Vector2(0.05,0.34),Vector2(0.04,0.22),0.14],
 }
 const SHARDS := 4
+## The cluster's size over the shards' own (readable beside the figure).
+const SCALE := 2.4
 const TILT := 0.3
 ## The light of what glows: its height over the ground (m) and its energy.
 const LIGHT_HEIGHT := 0.5
@@ -68,7 +70,7 @@ static func build(find: Dictionary) -> Node3D:
 	var sprite := RiftFx._shard_sprite(shards,colours)
 	# What does not glow is seen by the light that falls on it.
 	sprite.shaded = float(find.light)<=0.0
-	sprite.scale = Vector3.ONE*RiftFx.REMNANT_SCALE
+	sprite.scale = Vector3.ONE*SCALE
 	root.add_child(sprite)
 	var sign := Label3D.new()
 	sign.name = "Sign"
@@ -77,6 +79,8 @@ static func build(find: Dictionary) -> Node3D:
 	sign.pixel_size = SIGN_TEXEL
 	sign.outline_size = SIGN_OUTLINE
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# A sign at a wall is not cut by the rock behind it.
+	sign.no_depth_test = true
 	sign.shaded = true
 	sign.modulate = colours.core
 	sign.text = DuskrootLocale.t(name_key(find))
