@@ -75,6 +75,10 @@ WHIRL_TIERS = (0.0, 0.10, 0.23, 0.38, 0.54, 0.72)      # where each tier's bone 
 WHIRL_SWAY = ((0.0, 0.0), (0.012, 0.008), (0.026, 0.0), (0.012, -0.012), (-0.014, -0.004))    # each tier's axis (x, y)
 
 
+# The free hands are render layers and, in the game, actors of their own: layer -> the hand's side.
+HAND_LAYERS = {"hand_l": ".L", "hand_r": ".R"}
+
+
 def rest(part: str) -> tuple[float, float, float]:
     """Where a part's middle floats in the built figure."""
     x, y, z = PARTS[part][0]

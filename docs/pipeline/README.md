@@ -551,41 +551,73 @@ python3 tools/blender_pixel/gait_review.py <id>; python3 tools/blender_pixel/com
 Blender --background --factory-startup --python tools/blender_pixel/characters/<thrown id>/build_master.py
 ```
 
-## Elementals (branch `feature/elementals`, 2026-10-09, pilot in work)
+## Elementals (2026-10-09/10, the earth pilot approved, game side next)
 
 The caves' mini bosses (decisions: `Documentation/domains/entities/cave-creatures-brief.md`, "Elementals"): floating
 figures after the user's image, one per element, each self-modelled with its own shapes. What all of them share
-lives in `tools/blender_pixel/elementals/`, so an element brings only its shapes and looks:
+lives in `tools/blender_pixel/elementals/`, so an element brings only its shapes, its two attacks and its effects:
 
-- `layout.py` (pure Python): the blockout every figure is built on (each part's rest spot and size), the hover
-  height, the guide bones and the rig. **Every part has a bone of its own** in the model's axes (each torso stone,
-  the head with jaw and brows, the hands with three claws and a thumb, the growths, the chips), the hands hang on
-  the COG and not on the torso, and the whirl has a bone per tier. One rig for every element, so the motions are
-  written once.
-- `rig.py <id>` writes that rig (`rig_setup`) and the shared preview clips into a figure's character.json; neither
-  is edited in the JSON.
-- `kit.py` (inside Blender): the parts (`hewn` boulders, `shard` and `bipyramid` crystals whose faces wear their own
-  tones, `gem`, `slab`) and looks (`stone`: plates, joints with a lit edge, strata, pores, glowing veins).
-- `whirl.py`: the whirl round the lower body. It is **part of the figure**: modelled with it, on bones of the same
-  rig and rendered into the same frames, so body, hands and whirl cover each other correctly from every side and
-  in every pose (a whirl layer of its own would cover the free hands wrongly; a shader or particles cannot hold
-  the pixel look). It is built for one sector and set three times round the axis, and its looks are flat tones
-  that do not depend on the place, so **the spin shows the same picture after a third of a turn**: a loop clip's
-  length is a whole multiple of `poses.SPIN_LOOP`. Bands lean their outer face up into the light (the funnel
-  itself opens upward and would face the ground); a band carries a lit rim, a dark lower line and the wind's
-  streaks as strips of geometry.
-- `poses.py` (pure Python): the motions as functions of time, sampled at the 100 ms beat. Built as the rig gate's
-  previews (`"game": false`): `idle` (hover, the whirl turns one loop), `assemble` (a heap of rubble puts itself
-  together: the whirl grows out of the ground and carries part after part to its place) and `strike`.
-- `<element>.py` (so far `earth.py`): the element's own parts and looks.
+| Module | Role |
+|---|---|
+| `layout.py` (pure) | the blockout every figure is built on (each part's rest spot and size), the hover height, the guide bones and the rig. **Every part has a bone of its own** in the model's axes (each torso stone, the head with jaw and brows, the hands with three claws and a thumb, the growths, the chips); the hands hang on the COG, not on the torso; the whirl has a bone per tier. `HAND_LAYERS`: the free hands |
+| `kit.py`, `whirl.py`, `<element>.py` (Blender) | parts and looks (`hewn` boulders, crystals whose faces wear their own tones, `stone` plates with joints and lit edges), the whirl, the element's own shapes |
+| `master.py` (Blender) | the figure's master: the shared creature master, then **each hand cut out of the body mesh as an object of its own** (`<prefix>_GEO_hand_l/_r`, same rig and material) |
+| `poses.py` (pure) | pose tools (`track`, `hand`, `hand_to`, `spread`, `mirrored`, `gone`), the whirl, the hover (`drift`) with its second-phase stance, the heap (`rubble`) |
+| `clips_life.py`, `clips_move.py`, `clips_fight.py`, `clips_<element>.py` (pure) | the motions as functions of (seconds, phase) |
+| `clips.py` (pure) | **the clip list**: which motion, how long, loop or held, phases, the twin of the second phase, the free hands' own clips, the effects' own clips; `specs` (character.json "animations" with each hand's spot per pose), `clip` (key poses with their effect part) and `check` (the rules below) |
+| `fx_<element>_motion.py` (pure), `fx_<element>.py` (Blender) | the element's effects: names, sizes, how each clip moves them; the objects |
+| `rig.py <id>` | writes `rig_setup`, `layers` and `animations` into character.json (never edited there); refuses while `clips.check` reports a fault |
+| `build.py <id> [clips] [--jobs N]` | renders (one Blender process per clip) and posts in look C+; fails when a pose reaches the frame's edge |
+| `review.py <id> <name> <label>=clip:<clip> ...` | review stills and GIFs at a whole-number scale on a mid and a dark ground beside the 1.75 m player bar, the clip's hands and effects laid over it |
 
-A figure is `characters/elemental_<element>/` (`source_model.py` on the layout's parts, `actions.py` that keys the
-shared motions) and builds like every self-modelled creature (`source_build.py <id>`). The earth pilot renders on
-the 384 px creature profile at 1.90 m.
+**The whirl is part of the figure**: modelled with it, on bones of the same rig and rendered into the same frames,
+so body, hands and whirl cover each other correctly from every side (a whirl layer of its own would cover the free
+hands wrongly; a shader or particles cannot hold the pixel look). It is built for one sector and set three times
+round the axis and its looks are flat tones, so the spin shows the same picture after a third of a turn. Rules the
+clips are built on (`clips.check`): over every clip each tier turns a **whole number of sectors** and **less than
+half a sector per pose** (five sectors in twelve poses is the fastest table; faster, the stepped spin reads
+backward), a loop closes, and a clip that returns to the hover ends on the hover's first pose (`poses.beat`: a
+whole number of bobs per clip). A clip of N poses is N beats long and hands over to the next clip's first pose.
 
-Open for the next package: the hands as layers and actors of their own (user 2026-10-09: they move free of the
-body in every direction, also seeking the player; in the rig they already hang free), the clip list, the effects
-of the attacks (FX layer), the model gate and the other seven elements.
+**The hands are layers** (user 2026-10-09: they move free of the body in every direction, also seeking the
+player). character.json `layers` (name -> objects) is a general switch of `blender_render_rig.render_character`:
+the character pass leaves those objects out and each layer gets a pass of its own with every other body mesh held
+out (frames `<clip>_<layer>`, with the data pass; manifest `layers`). `creature_layers.post_character` posts each in
+the body's look with its outline and contour drawn against the body and the other layers of the same pose
+(`pixel/main/<clip>_<layer>/`), and the effects see the whole figure. Body, whirl and chips stay one picture. A
+character without `layers` renders and posts as before (proved pixel-identical on the Erzknacker's static frames).
+Every clip's spec carries `hands_m`: each palm's spot per pose in real metres from the ground under the figure
+(to its left, forward, up), so the game takes a hand over and gives it back without a jump. The blow marks the
+hand it throws (`free_hand`: the layer and the pose from which it is the game's); the hand's own pictures are the
+clips `fist_fly`, `fist_hit` (its last pose holds while it sticks), `fist_pull` and `hand_return`, each for both
+hands, rendered as the hand layer alone over the frame's ground point.
+
+**Two phases.** `drift(w, phase)` gives the second stance (reared up, stones farther apart, claws spread) and
+`funnel(phase)` the wider, taller, faster whirl; every clip a fight can show then exists a second time as
+`p2_<clip>`, sampled from the same motion.
+
+**Effects** (FX layer, look C+, the ground set of the caves: stone): the slam's shock ring, crack stars, debris
+and dust, the shell's slabs of ground (they break out round it, lean in, and fly outward with the burst), an
+amber pulse, dust under the rush. Two effects are **actors of their own** with clips that show no figure
+(`only_fx`): `column` (a rock column of segments with rust bands and amber crystals breaks out, stands and
+crumbles; the game sets a row of them toward the player, so the row follows the ground and any aim) and
+`splinter` (the thrown amber splinter).
+
+The earth pilot (`characters/elemental_earth`, 384 px creature profile, 1.90 m, look C+): 54 clips, 425 poses.
+**Model, clips and effects approved by the user on 2026-10-10** (pixel renders in eight directions, GIFs of every
+clip group, a demo of the blow with the fist led as the game will lead it).
+
+```text
+python3 tools/blender_pixel/elementals/rig.py elemental_earth
+python3 tools/blender_pixel/source_build.py elemental_earth [--no-source]
+uv run --with pillow python tools/blender_pixel/elementals/build.py elemental_earth [clips] --jobs 6
+uv run --with pillow python tools/blender_pixel/elementals/review.py elemental_earth <name> "Label=clip:slam" --views s,se,e
+```
+
+Next (user 2026-10-10): **the game side for earth first** (the export with layers, an actor on `ActorContact`, the
+hands as actors, the two phases, a test stage, the spawn in a cave chamber with the cave session), then the
+other seven elements (a module beside `earth.py`, its two attacks and effects, a `characters/elemental_<element>/`
+folder). A model change after a gate is shown as a still first; a full render runs once at the end.
 
 ## Ancients: order and production pattern (user 2026-09-30, 2026-10-02)
 

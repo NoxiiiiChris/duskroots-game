@@ -63,7 +63,8 @@ walls, hunts in the dark and backs off from light; its crescent wears the rift's
 with cave spawns. On the same day the user added **elementals**: floating figures after the user's image for
 all eight elements, each with its lower body in a whirl of its element. They are the caves' **mini bosses**:
 one per element for now (the mage is dropped for the time being), 1.90 m, resting as a heap that puts itself
-together when the player enters its chamber. They are built in their own sessions (branch `feature/elementals`).
+together when the player enters its chamber. They are built in their own sessions; look, clip list, the
+fist's behaviour, values, names, drops and the chamber rule were decided on 2026-10-10 (the brief's third table).
 
 None of them has a Meshy model: they are **self-modelled in Blender** through the pixel pipeline, with no
 triangle limit and at the highest quality. Every decision (looks, sizes, behaviour, clip lists, paces, the
