@@ -27,17 +27,10 @@ const DECELERATION := 20.0
 ## godot_export.py GAME_FRAME_METRES must match.
 const VISUAL_LOGICAL_HEIGHT := 3.4
 const GRAVITY := 24.0
-const JUMP_VELOCITY := 7.0
 ## Fall guard: below the lowest ground there can be (TerrainEdits.MIN_HEIGHT,
 ## A4.8: dug pits and depth forms reach 16 m below the lakes) by this much
 ## (m), the player has left the world and goes back to the spawn.
 const FALL_GUARD_METRES := 4.0
-# Recovery after landing. Without it a held Space key retriggers on the first
-# grounded frame and the character chain-hops.
-const JUMP_COOLDOWN := 0.15
-## Frame layout of jump clips without registry "clip_phases": 0-3 timed take-off,
-## 4 held while rising, 5 held while falling, 6-7 landing (the original contract).
-const LEGACY_JUMP_PHASES := {"takeoff":[0,3],"rise_hold":4,"fall_hold":5,"landing":[6,7]}
 ## Sprinting shows the run once the body is this much faster than a walk
 ## (and from a stand, and for as long as the run is shown).
 const RUN_FROM_PACE := 1.15
@@ -197,6 +190,7 @@ func _ready() -> void:
 	seat = PlayerSeat.new(self,CHARACTER_ID)
 	moves = PlayerScriptedMoves.new(self)
 	steps = PlayerStep.new(self,CHARACTER_ID)
+	jump = PlayerJump.new(self,CHARACTER_ID)
 	figure.build_outline()
 	visual.frame_changed.connect(figure.sync_occlusion)
 	visual.frame_changed.connect(glow.sync_sprite)
@@ -279,7 +273,7 @@ func wants_sprint() -> bool:
 func receive_intent(value: PlayerIntent) -> void:
 	intent = value
 	for action: StringName in value.actions:
-		if action==PlayerIntent.JUMP: start_jump()
+		if action==PlayerIntent.JUMP: jump.start()
 		elif action==PlayerIntent.SIT: toggle_sit()
 
 func sprinting() -> bool:
@@ -326,27 +320,6 @@ func _update_wedged() -> void:
 		contacts += 1
 	wedged = contacts>=2 and sum.length()>0.01 and sum.normalized().y>=cos(floor_max_angle)
 
-func start_jump() -> bool:
-	if not controls_enabled or action_locked or sitting or showcase_active or status.staggered or jump_active or jump_landing or jump_cooldown>0.0 or not grounded() or not has_directional_clip("jump"):
-		return false
-	jump_phase = PlayerPhases.Jump.AIR
-	jump_pose_elapsed = 0.0
-	jump_state = "sprint_jump" if sprinting() and Vector2(velocity.x,velocity.z).length()>walk_speed() and has_directional_clip("sprint_jump") and spend_stamina(PlayerVitalsState.SPRINT_JUMP_COST) else "jump"
-	# Take off along the intended direction: a player pressed against a step
-	# (eased velocity ~0) still jumps up onto it instead of straight up.
-	var eased := status.without_push(Vector2(velocity.x,velocity.z))
-	var current := Vector3(eased.x,0,eased.y)
-	jump_motion = desired_motion if desired_motion.length()>current.length() else current
-	# A clip with a ground phase crouches first; the impulse follows in
-	# _physics_process once that crouch has played (or the ground vanishes).
-	if jump_phases().has("ground"): jump_phase = PlayerPhases.Jump.WINDUP
-	jump_windup_elapsed = 0.0
-	if not jump_windup:
-		velocity.y = JUMP_VELOCITY
-	play_directional_state(jump_state,1.0)
-	visual.pause()
-	return true
-
 ## Sit key: sits down (ground, rest or edge, PlayerSeat) or stands up again.
 func toggle_sit() -> bool:
 	if not controls_enabled or action_locked or showcase_active:
@@ -372,6 +345,8 @@ func stop_sitting() -> void:
 
 ## A scripted move holds the body (bed, seat, ladder: PlayerScriptedMoves).
 var scripted := false
+## The jump: its start, its crouch and its landing (PlayerJump).
+var jump: PlayerJump
 ## Climbing a terrain step: the lift or the hop onto it (PlayerStep).
 var steps: PlayerStep
 ## The scripted moves and the animation showcase (PlayerScriptedMoves).
@@ -476,12 +451,7 @@ func _physics_process(delta: float) -> void:
 	if status.shove_began: facing = facing_for_world_direction(-status.push)
 	velocity.x += shove.x
 	velocity.z += shove.z
-	if jump_windup:
-		jump_windup_elapsed += delta
-		if jump_windup_elapsed>=jump_ground_seconds() or not grounded():
-			jump_phase = PlayerPhases.Jump.AIR
-			jump_pose_elapsed = 0.0
-			velocity.y = JUMP_VELOCITY
+	jump.wind_up(delta)
 	if showcase_active:
 		velocity.y = 0.0
 	elif is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
@@ -508,14 +478,7 @@ func _physics_process(delta: float) -> void:
 	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
 	figure.update_contact_shadow()
 	fall_watch.update(delta)
-	if jump_active and not jump_windup and grounded() and velocity.y<=0.0:
-		if not move_input:
-			velocity.x = 0.0
-			velocity.z = 0.0
-		jump_motion = Vector3.ZERO
-		jump_cooldown = JUMP_COOLDOWN
-		jump_phase = PlayerPhases.Jump.LANDING
-		jump_landing_elapsed = 0.0
+	jump.land()
 	fall_watch.watch()
 	if not visual_assets_ready:
 		return
@@ -584,13 +547,6 @@ func _place_feet() -> void:
 func _floor_y(_x: float, _z: float) -> float:
 	return global_position.y
 
-func jump_phases() -> Dictionary:
-	var phases := AssetCatalog.clip_phases("characters",CHARACTER_ID,jump_state)
-	return phases if not phases.is_empty() else LEGACY_JUMP_PHASES
-
-func jump_frame_seconds(index: int) -> float:
-	return clip_frame_seconds(jump_state+"_"+facing,index)
-
 func clip_frame_seconds(clip: String, index: int) -> float:
 	return visual.sprite_frames.get_frame_duration(clip,index)/visual.sprite_frames.get_animation_speed(clip)
 
@@ -599,10 +555,6 @@ func phase_seconds(clip: String, span: Array) -> float:
 	for index in range(int(span[0]),int(span[1])+1):
 		seconds += clip_frame_seconds(clip,index)
 	return seconds
-
-func jump_ground_seconds() -> float:
-	var phases := jump_phases()
-	return phase_seconds(jump_state+"_"+facing,phases.ground) if phases.has("ground") and visual!=null else 0.0
 
 func reset_fall_state() -> void:
 	step_phase = PlayerPhases.Step.NONE

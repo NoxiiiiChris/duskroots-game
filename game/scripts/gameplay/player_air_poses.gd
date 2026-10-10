@@ -31,7 +31,7 @@ func jump(delta: float) -> void:
 		player.visual.animation = clip
 	player.visual.speed_scale = 1.0
 	player.visual.pause()
-	var phases: Dictionary = player.jump_phases()
+	var phases: Dictionary = player.jump.phases()
 	if player.jump_windup:
 		player.visual.set_frame_and_progress(int(timed_frame(clip,phases.ground,player.jump_windup_elapsed)[0]),0.0)
 		return
