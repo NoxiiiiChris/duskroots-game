@@ -196,3 +196,64 @@ The head's walk read 22.8 ms median, 94.6 ms worst the evening before
 (`f283dfb3e`, quieter machine): tonight's 24.7 and 131.5 are within what the
 load does, so the merge of `main` shows no cost of its own here.
 
+
+
+## Readings of 2026-10-11, after the prop plan (`996afe704`)
+
+No Godot or Blender ran beside these; a system daemon (`dasd`) held one core
+for part of the time, the load average was 4 to 9.
+
+**The walk** (`measure_streaming.gd`, three runs after the scatter and the
+ruins moved to the generation task): median 22.8 to 24.1 ms, p95 29.7 to
+32.4, p99 34.8 to 38.2, worst frame 83 to 100 ms, 30 to 72 frames over
+33 ms of about 1850. The planning of a chunk's props in its physics tick:
+0.4 to 0.5 ms at worst (scatter 0.37 ms, ruins 0.01 ms), from 26.7 to
+29.7 ms. Between the two moves the peak read 17.7 ms, 17.4 ms of it the
+ruins' search for a site's ground. The streaming step's slowest job: a
+creature spawn, 9.4 to 14.4 ms.
+
+**A frame's phases** (`frame_phases.gd`, medians of one walk): physics
+scripts 2.0 ms, physics server 0.2, process scripts 2.2, flush 0.4, render
+17.2, idle 0.0. The eight worst frames of that walk: render 81.5 ms of
+100.5 with nothing arriving and a streaming step of 1.0 ms; then frames of
+40 to 44 ms with a render of 19 to 39 ms and a spawn job (9.4 and 14.3 ms)
+or a cover job (1.7 to 3.2 ms) in the process step. Chunks becoming
+resident took 0.6 ms of a tick at most, their listeners 0.2 ms.
+
+**What the picture costs** (`measure_picture_cost.gd`, the spawn, three
+interleaved rounds, medians; 25 chunks with 1,278,000 ground vertices, 94
+props, 5 creatures, shadow map 4096, four splits):
+
+| Variant | Frame (ms) | Draw calls | Triangles |
+|---|---|---|---|
+| As it is | 20.5 | 422 | 877,658 |
+| Sun shadow off | 11.0 | 217 | 211,721 |
+| Nothing casts (the shadow is only read) | 12.8 | 219 | 211,721 |
+| Terrain casts nothing | 15.1 | 305 | 211,897 |
+| Terrain casts from walls (medium step) | 18.5 | 341 | 447,675 |
+| Props cast nothing | 19.0 | 345 | 877,500 |
+| Shadow map 2048 | 20.1 | 421 | 877,654 |
+| Shadow map 1024 | 20.3 | 421 | 877,648 |
+| One shadow split | 20.5 | 312 | 551,611 |
+| Terrain hidden | 14.2 | 270 | 29,207 |
+| Props hidden | 18.9 | 263 | 877,122 |
+| Creatures hidden | 19.8 | 414 | 877,630 |
+| Ground cover hidden | 19.0 | 389 | 849,742 |
+| 3D world hidden | 4.8 | 68 | 849 |
+| 3D picture at half size | 21.2 | 421 | 877,666 |
+| Window at half size | 20.0 | 424 | 877,520 |
+
+A round varies by about 1.5 ms, so differences under 1 ms say nothing. The
+render phase is the frame less about 3 ms in every variant.
+
+**A chunk's generation task** (single thread, headless, six chunks along
+the walk; ms a chunk): `generate` 189.9, the four borders 3.0, shore 4.3,
+pools 0.5, rifts 6.5, `cells_around(3)` 8.2, mesh 271.2, snapshot and hash
+11.4; together 494.9. The ring's 196 cells on one fresh field: 8.1 ms. The
+slowest task of a world start: 1683 ms. The scatter's spacing layers of
+nine chunks on a fresh field cost 48 ms (a far, cold region), so the plan
+adds little to a task.
+
+**The scatter on resident chunks** (25 chunks, 94 candidates): 18.9 ms a
+chunk with a cold memo (81 ms the first call of a run), 2.6 ms with a warm
+one; the chunk's own layers: main 0.3, cover 1.3, grove 2.5 ms.

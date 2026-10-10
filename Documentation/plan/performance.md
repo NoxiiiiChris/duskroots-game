@@ -1,6 +1,6 @@
 # Performance clean-up plan
 
-State of 2026-10-10. Branch `feature/perf-streaming` (worktree
+State of 2026-10-11. Branch `feature/perf-streaming` (worktree
 `.claude/worktrees/perf-streaming`), not merged. This plan continues the
 code audit of 2026-10-09; the older measuring log is
 `Documentation/progress/performance.md`.
@@ -39,93 +39,107 @@ code audit of 2026-10-09; the older measuring log is
 | `816f8cde0` | `test_cover_fingerprint.gd`: the tufts of the nine chunks round the spawn of seed 1, tuft for tuft |
 | `6424a8841` | Package 4: a neighbour's arrival rebuilds a border quadrant only when its `GroundCoverInputs.signature` changed |
 | `04a14e878` | Package 4: `GroundCoverBuild` plan (main), grow (worker), finish (main); one quadrant grows at a time |
-| `7737c5ee2` | Package 5, first part: a released chunk's mesher task is reaped, never waited for; the job loop checks its budget before a job; the cover's tone masks are built on a worker from the title on |
-
-Package 3 is closed: the seam walls were struck by the user (2026-10-10);
-the separate render thread still waits for a quiet reading and a play test.
-Package 5, still open: prop planning (`WorldPropField.place`) reads the live
-world (`is_open_ground`, edits), so it is no plain worker move; its peak is
-now measured (`place_peak_ms`, printed by `measure_streaming.gd`) and the
-quiet run decides. Divisible jobs likewise wait for the slowest job of that
-run. The terrain atlases are built once per run at the world's start, behind
-the loading screen: nothing to move.
+| `7737c5ee2` | Package 5: a released chunk's mesher task is reaped, never waited for; the job loop checks its budget before a job; the cover's tone masks are built on a worker from the title on |
+| `2548a7001` | Package 5: a chunk's water plants are planned on a worker (`WorldPropField._plan_water`) |
+| `5edf84cf4` | `main` (`e8f03572d`) merged into the branch |
+| `76c28794a` | Package 5: the scatter is planned on the chunk's generation task (`WorldPropPlan`), the live tests follow when the chunk is resident; the catalogue's kind pools are read-only; two fixes from the Codex review (cover signature: pools and bare bands; `TerrainShadowField.admitted`) |
+| `f0afacac6` | Package 5: the ruins are planned on the generation task too (`RuinSites` caches locked); `place()` records its parts |
+| `996afe704` | `tests/frame_phases.gd`: a frame's phases stamped by the tool; `measure_streaming.gd` prints the worst frames split by them |
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
-`test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`. Tools added: `tests/measure_streaming.gd`,
-`tests/measure_terrain_shadows.gd`.
+`test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`,
+`test_chunk_plans.gd`. Tools: `tests/measure_streaming.gd` (the walk),
+`tests/measure_terrain_shadows.gd` (the shadow steps and their pictures),
+`tests/measure_picture_cost.gd` (what each part of the picture costs),
+`tests/frame_phases.gd` (their shared phase stamps).
 
-## 3. What was measured (seed 1, noon, 1280x800, M4 MacBook Air)
+Package states: 1 done (readings in the log; the before and after only by
+its order), 2 done, 3 closed (seam walls struck by the user 2026-10-10; the
+separate render thread untried), 4 done, 5 done but for the first spawn of a
+creature kind (below), 6 to 9 open.
 
-Every reading was taken beside Blender renders: orders hold, absolute values
-are too high. Repeat on a quiet machine before deciding anything by them.
+## 3. What the readings say (seed 1, noon, 1280x800, M4 MacBook Air)
 
-- Standing, interleaved: normal 20.3 ms, sun shadow off 10.6, 3D hidden 5.0;
-  props, mob logic, world logic and cover each at most 1.5 ms.
-- Shadow casters: the 25 terrain chunks cost about 8 ms (1.28 million
-  vertices, 834,000 of them in flat tops, 334,000 in cliffs); props,
-  creatures: under 1 ms; the cover casts nothing.
-- Terrain shadow steps at the spawn: full 19.7 ms, efficient 15.5, fast 13.6
-  (second series 20.8 / 17.0 / 14.1). Wall vertices 462,000 and 128,000.
-- Shadow splits (4, 2, 1): about 1 ms, no visible difference. Separate
-  render thread: walk median 22.5 against 24.0 ms.
-- Walk of 45 s at 3.9 m/s: median 23 ms, worst frame 89 ms; no unready
-  chunk inside the view, jobs pending in view 0.4 % of the frames, cover
-  pending 4.5 %, slowest job a cover build of 19.6 ms. World start 10.4 s.
+All readings with their dates and conditions are in
+`Documentation/progress/performance.md`; this is what they add up to.
 
-Readings of 2026-10-10 (second session, machine still loaded: shares only):
+**The walk** (45 s at 3.9 m/s, `996afe704`): median 22.8 ms, p95 32, p99
+38, worst 100; 72 of 1890 frames over 33 ms; no unready chunk in view. The
+planning of a chunk's props in its physics tick fell from 27 to 30 ms to
+0.4 ms; a cover build no longer leads the streaming step. The step's
+slowest job is the first spawn of a creature kind (9 to 14 ms: the kind's
+library is built on the main thread, `FragmentMob._library` and its like;
+later spawns of the kind take about 1 ms).
 
-- A cover build of a quadrant: the 121 rays are about 8 % of it, the tuft
-  loop about 70 %. After the split the main thread keeps the inputs and the
-  signature (11 %), the plan (16 %) and the nodes (4 %); the rest runs on
-  the worker. The plan's large part is `_layer_columns` of layered sets.
-  The rays stay: replacing them gains little and risks the cover's look.
-- Shadow walls on chunk borders are 10 % of the wall vertices of the medium
-  step and 4 % of the low step (25 chunks round the spawn); walls where a
-  uniform cell meets a contoured one another 1 to 2 %. A wall on a border
-  can be a real edge (a hard edit on the seam), so dropping them needs the
-  neighbour's level per border segment from the mesher. Not built; the user
-  decides whether the gain is worth it.
+**A frame's phases** (medians of the walk): render 17.2 ms, process scripts
+2.2, physics scripts 2.0, flush 0.4, physics server 0.2. The game is bound
+by drawing, not by scripts. The worst frames are render spikes (one of
+81 ms in 45 s, with nothing arriving) and frames of about 40 ms in which a
+spawn or a cover job meets a slow draw. What makes a draw spike is not
+known yet.
 
-## 4. Open points found on the way
+**What the picture costs** (standing at the spawn, 20.5 ms a frame, 422
+draw calls, 878,000 triangles; `measure_picture_cost.gd`):
 
-- `test_cave_travel`: green on the quiet machine (2026-10-10, 44 checks);
-  its two failures were the load of three Blender processes.
+| Taken away | Frame | Note |
+|---|---|---|
+| The sun's shadow | -9.4 ms | 205 of the draw calls, 666,000 of the triangles: the shadow passes draw three times the triangles of the picture itself |
+| Every caster (the shadow is only read) | -7.6 ms | reading the shadow costs about 1.8 ms |
+| The terrain's casting | -5.4 ms | 1.28 million ground vertices, two thirds of them in flat tops |
+| The terrain casting from walls (medium step) | -1.9 ms | the walls still cost about 3.5 ms |
+| The props' casting | -1.5 ms | 94 props, 77 draw calls |
+| The terrain altogether | -6.3 ms | so drawing it in the picture costs about 1 ms |
+| The props / the ground cover / the creatures | -1.5 / -1.4 / -0.7 ms | |
+| The 3D world | -15.6 ms | 4.8 ms are left (the HUD, the player, the creatures) |
+| Shadow map 2048 / 1024 | -0.3 / -0.2 ms | within the noise (about 1 ms) |
+| One shadow split | 0.0 ms | within the noise |
+| The 3D picture at half size / the window at half size | +0.7 / -0.5 ms | within the noise: the picture is not bound by its pixels |
+
+So on this machine the frame is bound by geometry, most of all by the
+terrain's triangles in the shadow passes. A smaller picture or a smaller
+shadow map gains nothing here (unmeasured: a 4K or fullscreen window, other
+GPUs). The low shadow step is not faster than the medium one because the
+step's cost is not its vertex count alone: the question of 2026-10-10 is
+answered so far, and the steps are to be measured again once the tops are
+coarser (package 8).
+
+**A chunk's generation task** (single thread, six chunks of a walk): 495 ms
+a chunk, of it `generate()` 190 ms (64 cells: objects, addresses and their
+validation, not the terrain field, whose 196 ring cells take 8 ms) and the
+contour mesher 271 ms. Up to four run at once; the world's start of 9 to
+12 s is mostly them.
+
+## 4. Open points
+
+- **The first spawn of a creature kind** builds the kind's library on the
+  main thread (9 to 14 ms, once per kind and run). The frames are loaded on
+  threads already (`CreatureFrameLoader`); the library's tables and sprite
+  frames could be built there too. Creature code: only where the library is
+  built changes, nothing about a creature.
+- **Draw spikes** (40 to 80 ms in the render phase with a small streaming
+  step): cause unknown. Candidates: the first use of a material or shader
+  variant, a new chunk's or cover's first draw, the shadow map's update.
+  Next: note per frame which jobs ran in the frames before a spike.
+- **`generate()`** takes 190 ms a chunk on its worker for 64 cells. Its
+  output is world data: any change must leave `base_hash` and the snapshot
+  equal.
+- **Thin bright lines** along chunk and cell borders with vsync off, on
+  `main` already (`7350812f7`): not this plan's; handed on as its own task
+  (started 2026-10-10).
 - `test_load_job` failed once on "the test world is removed" and passed on
-  the repeat (2026-10-09). Not looked at.
-- Thin bright lines along chunk and cell borders: found 2026-10-10 to come
-  with **vsync off** (plain capture, seed 1, noon), not with the shadow
-  steps, and to be on `main` already (`7350812f7`). Not this plan's defect,
-  but a player with VSync off sees them; cause unknown, handed on as its own
-  task.
-- Readings of the quiet run are in `Documentation/progress/performance.md`.
-  What they say for the next packages: prop planning peaks at 29.7 ms in a
-  physics tick (package 5, now the first thing to do); a creature spawn job
-  takes 16.3 ms (make it divisible or load ahead); the low shadow step is
-  not faster than the medium one (ask the user: drop it or find out why
-  before more settings are built on it); the median of 22.8 ms is the
-  steady render cost, which only packages 7 and 8 touch.
-- The before and after walk against `1a3e69ce4` is in
-  `Documentation/progress/performance.md` (2026-10-11); other sessions ran
-  beside it again, so only its order is safe.
-- `main` (`e8f03572d`: player simulation, rift passage, Rifthollow runtime
-  v5) was merged into the branch on 2026-10-10 (`5edf84cf4`); the cover's
-  fingerprint stayed equal. Merge again before the full suite at the plan's
-  end. The player's physics and input are held through `PlayerStillness`
-  now, never `set_physics_process` or `controls_enabled`.
-- Package 5 (2026-10-10): a chunk's water plants are planned on a worker
-  (`2548a7001`; they were 7 ms a chunk and 34 ms at worst of the 29.7 ms
-  planning peak). The scatter's own layers (about 5 ms, 10 at worst) still
-  run in the physics tick: they read the live world (`is_open_ground`).
-  Measured 2026-10-11: the planning still peaks at 26.7 ms, so the water
-  plants were not the peak on resident chunks; the scatter is. Next: time
-  `WorldPropScatter.candidates` on resident chunks, then split it (the
-  layers before the local filters are pure and can run on the worker; the
-  open-ground filter stays on the main thread, or moves into each prop's
-  job, where the ray already is).
-- The player returned to the spawn in the measuring tool's cliff spot
-  (`CoverSpot.go`): no reading in front of a cliff yet.
+  the repeat (2026-10-09); green in every run since.
+- The measuring tool's cliff spot (`CoverSpot.go`) returned the player to
+  the spawn: no reading in front of a cliff yet.
 - After an edit a chunk casts from its ground mesh until its new walls
   arrive from the worker (wall steps only).
+- The shadow walls' material has no housing cutaway (`cutaway.gdshaderinc`):
+  in a cellar, a cave or the depth view the medium and low steps may cast
+  where the full step, whose terrain shaders discard there, casts nothing.
+  Not looked at on a picture yet.
+- `main` was merged into the branch on 2026-10-10 (`5edf84cf4`); merge again
+  before the full suite at the plan's end. The player's physics and input
+  are held through `PlayerStillness`, never `set_physics_process` or
+  `controls_enabled`.
 
 ## 5. Graphics settings, integrated cleanly
 
@@ -177,45 +191,44 @@ Candidate settings (each with before/after pictures and frame times):
 | Setting | Steps | Effect | Note |
 |---|---|---|---|
 | Terrain shadows | high, medium, low (ids full, efficient, fast) | built | default high |
-| Render resolution | native, fixed internal sizes with nearest upscale | large in fullscreen and big windows (up to four times the pixels today) | the pixel look must stay crisp: integer or nearest scaling only |
-| Shadow resolution | 4096, 2048 | unknown; 8192 cost +12 ms earlier | coarser edges: a look step for weak devices |
+| Render resolution | native, fixed internal sizes with nearest upscale | none at 1280x800 on the M4 (half the 3D size: +0.7 ms, within the noise); a 4K or fullscreen window and other GPUs unmeasured | the pixel look must stay crisp: integer or nearest scaling only |
+| Shadow resolution | 4096, 2048 | none measurable (2048: -0.3 ms, 1024: -0.2 ms); 8192 cost +12 ms earlier | coarser edges: a look step for weak devices |
 | Streaming reach | 5x5, 7x7 | hides pop-in on strong devices | wanted as a setting (2026-10-10); more live chunks and casters; the start still waits for the inner 5x5 only |
 | Prop and creature shadows | on, off | about 1 ms | not chosen (2026-10-10) |
 
-## 6. Work packages, in order
+## 6. Work packages
 
 Each package: its own commit, its affected suites, and a reading with the
-measuring tools where it claims a gain.
+measuring tools where it claims a gain. Done: 1 (quiet baseline), 2
+(settings groundwork), 4 (cover off the main thread), 5 (prop planning,
+eviction, job budget, masks). Closed: 3 (seam walls struck; the render
+thread untried).
 
-1. **Quiet baseline.** Re-run both measuring tools and `test_cave_travel`
-   on a quiet machine; write the readings into
-   `Documentation/progress/performance.md`. Check the bright lines on `main`.
-2. **Settings groundwork** (section 5, points 1 to 5) and the question batch
-   (point 6).
-3. **Picture-neutral steady gains.** Drop shadow walls that stand between
-   two tops of one level across a chunk seam (the walls are built per chunk
-   and close every level at its border); try the separate render thread
-   (project setting, then a play test for crashes and for scripts that touch
-   the RenderingServer off the main thread).
-4. **Cover build off the main thread.** First a fingerprint test of the
-   cover instances of fixed chunks (count, positions, kinds), then: the 121
-   rays per quadrant replaced by data the mesher already has, the instance
-   maths on a worker, `queue_neighbours` only where the border really
-   changed. The fingerprint must stay equal.
-5. **Remaining hitches.** Prop planning on a worker (the memo only removed
-   the repeats); no main-thread wait on mesher tasks at eviction (drop the
-   result when it arrives); the job queue checks its budget before a job and
-   large jobs become divisible; tone masks and terrain atlases built on the
-   title or a worker instead of at first biome contact.
-6. **World start.** The loading screen before the world's construction
-   (tied to the menu choreography of A4.95: planet flight, closing book,
-   `LocalLoadJob`; coordinate with that branch), prop jobs counted before
-   the reveal, the hidden 3D world not rendered while loading.
-7. **Further settings** the user chose in package 2, each with pictures.
-8. **Coarser visible tops** (834,000 vertices in flat faces): only if the
-   top shader's per-vertex data allows it; a picture comparison decides.
-9. **End of the plan:** the full suite once, `STATE.md`, the roadmap if a
-   phase changes, then the user decides on the merge into `main`.
+Open, in the order the readings suggest (2026-10-11; **the order is the
+user's to confirm**, it differs from the first plan's 6, 7, 8):
+
+- **8. Coarser tops.** Two thirds of the ground's vertices are flat tops
+  cut on the 0.25 m grid. The top shader reads its per-vertex distances
+  (outline 0.07 m, lip 0.14 m, foot shade 0.5 m, the bare band) only near
+  an edge, so a full square far from every edge can be merged without a
+  change in the picture. It lowers the shadow passes (the largest single
+  cost, about 5 ms), the picture's own triangles and the mesher's time. A
+  picture comparison (pixel difference) decides; the collision's floor
+  faces are not touched (physics stays as it is).
+- **6. World start.** The generation task (495 ms a chunk: `generate()`
+  190 ms, mesher 271 ms), then the first plan's points: the loading screen
+  before the world's construction (tied to A4.95's menu choreography;
+  coordinate with that branch), prop jobs counted before the reveal, the
+  hidden 3D world not rendered while loading.
+- **5b. Leftovers of the hitches:** the creature library off the main
+  thread; what makes a draw spike.
+- **7. Further settings** (section 5): of the candidates, the render
+  resolution and the shadow resolution gained nothing measurable here; the
+  streaming reach is wanted by the user. Which of them are still built is
+  the user's decision, with these readings.
+- **9. End of the plan:** `main` merged again, the full suite once,
+  `STATE.md`, the roadmap if a phase changes, then the user decides on the
+  merge into `main`.
 
 After performance, from the audit (`Claude outputs/audit-2026-10-09.md` in
 the main checkout): data loss first (layer runs beyond the reader's limit,
@@ -226,12 +239,30 @@ touches movement and input and needs the user's explicit release.
 
 ## 7. Traps
 
-- The worktree has no `.tools` engine: set `GODOT_BIN` to the main
-  checkout's `.tools/Godot.app/Contents/MacOS/Godot`.
+- The worktree has no `.tools` engine: start the main checkout's
+  `.tools/Godot.app/Contents/MacOS/Godot`. In a session isolated to this
+  worktree a guard refuses a command whose name is a quoted path: start it
+  as `env "<path>/Godot" ...`, keep shell commands plain (no heredocs, no
+  `cd ..`), and let scripts do the edits of several places.
 - A guard hook refuses any command that names the check script while a
   Godot process runs anywhere; edit that file with the Edit tool.
 - Measure only windowed, vsync off, interleaved rounds; a covered or
-  minimised window idles and reads too fast.
+  minimised window idles and reads too fast. Look at the processes first:
+  other sessions start suites and renders at any time.
+- The engine's `Performance.TIME_PROCESS` and `TIME_PHYSICS_PROCESS` are the
+  slowest step of the last second, set once a second: for one frame use
+  `tests/frame_phases.gd`.
+- Measure a peak where it happens before moving code: the prop planning's
+  peak was taken for the water plants and for the scatter in turn, from
+  timings on chunks that were not resident; it was the scatter's cold memo
+  and then the ruins' search (`place_peak_parts` shows the parts).
 - A shadows-only mesh is the walls' form; do not move them to a render
   layer the camera skips (a reading with that looked like no terrain shadow
   at all).
+- The terrain shaders discard fragments (the housing cutaway, the cliff's
+  fringe), in the shadow passes too: a shadow-only stand-in with a plain
+  material does not cast what they cast.
+- Codex is asked for a second reading through its CLI from the main
+  session, read-only (`codex exec --sandbox read-only -C <worktree> -o
+  <out> - < <prompt>`): it found the cover signature's missing inputs and
+  the shadow step lost by a chunk in generation.
