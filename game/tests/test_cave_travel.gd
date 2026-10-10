@@ -17,7 +17,10 @@ extends SceneTree
 ##     the cave and dropped like its edits;
 ##   * the tool keeps its selection through the rift; roof forms are not
 ##     built underground;
-##   * deleting the world takes its caves along.
+##   * deleting the world takes its caves along;
+##   * the figure's way (RiftPassage): the rift draws the figure in before the
+##     raster closes and throws it out after the raster has opened, the body
+##     carried pose by pose; without the clips the raster alone is the way.
 
 const SEED := "1"
 const WAIT_FRAMES := 4000
@@ -30,6 +33,12 @@ const EDIT_STEPS := 2
 const MEMORY_MARKS := [Vector2(-15.0,0.0),Vector2(15.0,0.0)]
 ## Frames the freed app takes to release what it held.
 const QUIET_FRAMES := 30
+## The figure's clips at a rift, and where the test's gate lies from the
+## figure (m).
+const RIFT_CLIPS := "rift_"
+const PULL_CLIP := "rift_pull"
+const TEST_GATE := Vector3(1.0,0.0,0.0)
+const NEAR := 0.001
 
 var checks := 0
 var failures := 0
@@ -72,7 +81,11 @@ func _travels() -> void:
 	check(tool.dial.refusal().is_empty(),"a roof can be built in the overworld")
 	check(spaces.enter(rift),"the player steps into the rift")
 	check(spaces.busy() and not app.player.controls_enabled,"the player is held between the spaces")
-	await _travel()
+	check(app.player.scripted and str(app.player.visual.animation).begins_with(PULL_CLIP),"the rift draws the figure in first (%s)" % app.player.visual.animation)
+	check(is_zero_approx(spaces.darkness()),"the raster waits for the figure")
+	var way: Dictionary = await _travel()
+	check(way.hidden,"the figure is gone while the raster closes and opens")
+	check(app.player.visible and not app.player.scripted and not str(app.player.visual.animation).begins_with(RIFT_CLIPS),"the cave's rift threw the figure out (%s)" % app.player.visual.animation)
 	var cave: GeneratedWorld = app.world_root
 	check(cave!=overworld and cave.cave!=null and cave.space==str(rift.id) and cave.status=="READY","the cave is the app's world (%s)" % cave.status)
 	check(not overworld.is_inside_tree() and overworld.status=="READY" and overworld.parked,"the overworld is parked as it stands")
@@ -125,10 +138,15 @@ func _travels() -> void:
 	check(app.tool.build=="plate","which takes the cave's selection back")
 	check(not overworld.structure_view.depth_view.view.has("cut") and is_zero_approx(app.spaces.darkness()),"the cave view and its dark are gone")
 	check(app.player.position.distance_to(stood)<0.5 and app.player.controls_enabled,"the player stands where they stepped in")
+	check(app.player.visible and not app.player.scripted and app.player.is_physics_processing(),"thrown out and the physics' again")
+	_passage_poses()
+	_drop_rift_clips()
 	check(not is_instance_valid(cave) or cave.is_queued_for_deletion(),"the cave's world is gone")
 	check(spaces.memory==null,"and its memory off the screen")
 	check(spaces.enter(rift),"the player steps in again")
-	await _travel()
+	check(not app.player.scripted and is_zero_approx(spaces.darkness()),"without the figure's clips the raster alone is the way")
+	way = await _travel()
+	check(not way.hidden and app.player.visible and app.player.controls_enabled,"and the figure is never hidden")
 	cave = app.world_root
 	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and cave.edits.has_column(home+EDIT_OFFSETS[1]),"the cave kept its saved and its unsaved edits")
 	check(spaces.memory.seen_at(saved_mark)>0.0 and spaces.memory.seen_at(unsaved_mark)>0.0,"and what was seen of it")
@@ -169,13 +187,59 @@ func _open(descriptor: WorldDescriptor) -> void:
 		if app.world_ready or app.world_root==null or Time.get_ticks_msec()-waited>WAIT_MSEC: break
 	check(app.world_ready and app.started,"the world is ready")
 
-func _travel() -> void:
+## Waits for the way through a rift; "hidden": the figure was gone on it.
+func _travel() -> Dictionary:
 	var waited := Time.get_ticks_msec()
+	var seen := {"hidden":false}
 	for frame in range(WAIT_FRAMES):
 		if app.world_root is GeneratedWorld and app.world_root.status=="LOADING": app.world_root.started_usec = Time.get_ticks_usec()
 		await physics_frame
+		if not app.player.visible: seen.hidden = true
 		if not app.spaces.busy() or Time.get_ticks_msec()-waited>WAIT_MSEC: break
 	check(not app.spaces.busy(),"the player arrives")
+	return seen
+
+## The body is carried with the pose shown: led through the poses by hand.
+func _passage_poses() -> void:
+	var player: CharacterBody3D = app.player
+	# Untyped like the spaces above.
+	var passage: RefCounted = load("res://scripts/presentation/rift_passage.gd").new()
+	var stood: Vector3 = player.position
+	var gate := stood+TEST_GATE
+	var shadow: float = player.contact_shadow.position.y
+	check(passage.throw(player,gate,stood),"the throw begins")
+	player.visual.speed_scale = 0.0
+	check(player.position.distance_to(gate)<NEAR and player.scripted and not player.is_physics_processing(),"the figure rises in the rift, held")
+	var air := 3
+	var lift: float = passage.THROW_LIFT[air]
+	player.visual.frame = air
+	check(not passage.update() and lift>0.0,"the throw runs")
+	check(player.position.distance_to(gate.lerp(stood,passage.THROW_WAY[air])+Vector3.UP*lift)<NEAR,"snapped free it flies in an arc (%s)" % str(player.position))
+	check(absf(player.contact_shadow.position.y-(shadow-lift))<NEAR,"its shadow stays on the ground")
+	player.visual.frame = passage.THROW_WAY.size()-1
+	player.visual.pause()
+	check(passage.update() and not passage.active(),"the throw ends with its last pose")
+	check(player.position.distance_to(stood)<NEAR and not player.scripted and player.is_physics_processing(),"it stands where it landed, the physics' again")
+	check(absf(player.contact_shadow.position.y-shadow)<NEAR,"with its shadow under it")
+	check(passage.pull(player,gate),"the pull begins")
+	player.visual.speed_scale = 0.0
+	check(player.position.distance_to(stood)<NEAR,"caught where it stands")
+	player.visual.frame = 2
+	check(not passage.update() and player.position.distance_to(gate)<NEAR,"its tail stands in the rift")
+	player.visual.pause()
+	check(passage.update() and not player.visible,"gone with the last puff")
+	passage.release(player,stood)
+	check(player.visible and not player.scripted and player.position.distance_to(stood)<NEAR and player.is_physics_processing(),"a released figure stands as it was")
+
+## The runtime loses the figure's clips at a rift: the way must fail closed.
+func _drop_rift_clips() -> void:
+	var frames: SpriteFrames = app.player.visual.sprite_frames
+	var dropped := 0
+	for clip: StringName in frames.get_animation_names():
+		if str(clip).begins_with(RIFT_CLIPS):
+			frames.remove_animation(clip)
+			dropped += 1
+	check(dropped>0,"the runtime held the figure's rift clips")
 
 ## The first rift of the regions round the spawn.
 func _first_rift(generator: TerracedWorldGenerator) -> Dictionary:
