@@ -7,7 +7,6 @@ signal body_event(kind: StringName)
 signal fell(height: float)
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const CharacterLight := preload("res://scripts/presentation/character_light.gd")
-const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_white_glow.gdshader")
 ## Sprite depth rule (A4): the default sprite look plus depth that never sinks
 ## into walls or objects behind the figure; radius = the body capsule.
 const SPRITE_SHADER := preload("res://art/shaders/character/dr_character_sprite.gdshader")
@@ -62,43 +61,6 @@ const STEP_UP := 0.55
 const STEP_HOP_CLEARANCE := 0.12
 # The Rifthollow faces all eight directions (user decision 2026-09-24).
 const DIRECTIONS := OctantFacing.DIRECTIONS
-# Live-tunable presentation of the night glow. The animation lab writes these;
-# nothing else does, and they never leave memory.
-const GLOW_DEFAULTS := {
-	"radius": 3.0,
-	# Aura reach around the rift cracks only (texels); the outline keeps "radius".
-	"rift_radius": 1.0,
-	"strength": 2.35,
-	"bloom": 0.55,
-	"softness": 0.45,
-	"light_power": 1.0,
-	"core_tint": 1.0,
-	"body_tint": 0.0,
-	"body_depth": 0.30,
-	"daylight_tint": 0.0,
-	"colour": Color(0.92,0.97,1.0),
-	"body_colour": Color(0.06,0.06,0.08)
-}
-const RIFT_LIGHT_ENERGY := 0.62
-## Element accents (ENTITY-002): the cracks carry the element colour in daylight
-## too; the black body never changes.
-const ELEMENT_DAYLIGHT_TINT := 0.55
-## Drift of the subtle element particles per element (gravity, m/s^2).
-const ELEMENT_DRIFT := {"flame":Vector3(0,0.45,0),"sun":Vector3(0,0.35,0),
-	"frost":Vector3(0,-0.25,0),"earth":Vector3(0,-0.3,0),"moon":Vector3(0,-0.1,0),
-	"nature":Vector3(0.15,-0.12,0.1),"water":Vector3(0.25,-0.08,-0.15),"star":Vector3(0,0.12,0)}
-const RIFT_LIGHT_RANGE := 5.0
-## Underground the glow is the figure's only light (user 2026-10-09: it
-## reaches about 7 m in a cave): its range and energy gain in full dark.
-const CAVE_LIGHT_RANGE := 7.0
-const CAVE_LIGHT_GAIN := 2.4
-# Two slow, incommensurable sines. A single one reads as a mechanical loop; this
-# pair only repeats visibly after roughly two minutes.
-const PULSE_PRIMARY_HZ := 0.21
-const PULSE_SECONDARY_HZ := 0.077
-const PULSE_DEPTH := 0.16
-const PULSE_LIGHT_GAIN := 1.35
-const PULSE_LIGHT_LAG := 0.12
 ## Why the body's input is blocked and why its physics rests.
 var stillness := PlayerStillness.new(self)
 ## True while nothing blocks the input (read only for the game: owners use
@@ -133,8 +95,6 @@ var status := PlayerStatusBody.new()
 var stamina_spender: Callable
 var visual: AnimatedSprite3D
 var occluded_outline: AnimatedSprite3D
-var glow_overlay: AnimatedSprite3D
-var sprite_glow_material: ShaderMaterial
 var action_locked := false
 ## The strike combo (rift tool fight mode, PlayerStrike).
 var strike: PlayerStrike
@@ -152,8 +112,6 @@ var fate: PlayerFate
 var tumble: PlayerTumble
 var fall_watch: PlayerFall
 var air_poses: PlayerAirPoses
-## Extra energy-line brightness while the rift hand is looked at (idle_hand).
-var glow_flare := 0.0
 var jump_state := "jump"
 ## The jump's phase; the flags below read it (PlayerPhases).
 var jump_phase := PlayerPhases.Jump.NONE
@@ -199,24 +157,17 @@ var sprite_material: ShaderMaterial
 var occluded_material: ShaderMaterial
 ## Target ground velocity from input this tick (before easing).
 var desired_motion := Vector3.ZERO
+## The night glow, the rift's light and the element accents (PlayerGlow).
+var glow: PlayerGlow
 ## Primary element shown by the accents; set from the PlayerEntity only.
-var element := ""
-var element_particles: CPUParticles3D
+var element: String:
+	get: return glow.element if glow!=null else ""
 var idle_breath_elapsed := 0.0
-var glow_depth := 0.0
-var night_glow_factor := 0.0
-var glow_tuning := GLOW_DEFAULTS.duplicate(true)
-var rift_light: OmniLight3D
-var glow_elapsed := 0.0
-var glow_pulse := 1.0
 var visual_assets_ready := false
 # The feet were off the ground last step (they set down again without a footfall).
 var _feet_lifted := true
 static var _frames: SpriteFrames
 var _asset_error_reported := false
-# Development override so the animation lab can inspect the night glow at any
-# hour. Negative means "off"; the atmosphere keeps full authority.
-var night_preview := -1.0
 
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
@@ -237,20 +188,8 @@ func _ready() -> void:
 	light.name = "PlayerLight"
 	light.configure(VISUAL_LOGICAL_HEIGHT,0.0,false)
 	add_child(light)
-	# Deliberately a sibling of PlayerLight rather than part of it: the warm
-	# CharacterLight halo stays switched off for the farmer, while the rift emits
-	# its own cool light that follows the glow colour and the same pulse.
-	rift_light = OmniLight3D.new()
-	rift_light.name = "RiftNightLight"
-	rift_light.position = Vector3(0,1.15,0)
-	rift_light.omni_range = RIFT_LIGHT_RANGE
-	rift_light.omni_attenuation = 1.8
-	rift_light.shadow_enabled = false
-	rift_light.light_specular = 0.0
-	rift_light.light_bake_mode = Light3D.BAKE_DISABLED
-	rift_light.light_energy = 0.0
-	rift_light.visible = false
-	add_child(rift_light)
+	glow = PlayerGlow.new(self)
+	glow.build_light()
 	visual = AnimatedSprite3D.new()
 	visual.sprite_frames = shared_sprite_frames()
 	visual_assets_ready = has_required_visual_assets()
@@ -277,7 +216,7 @@ func _ready() -> void:
 	SpriteSunShadow.attach(visual)
 	contact_shadow = ContactShadow.create(Vector2(0.62,0.3))
 	add_child(contact_shadow)
-	build_white_glow_overlay()
+	glow.build_overlay()
 	visual.animation_finished.connect(_on_animation_finished)
 	stride = PlayerStride.new(self,AssetCatalog.motion("characters",CHARACTER_ID))
 	if stride.walks_planned():
@@ -314,11 +253,11 @@ func _ready() -> void:
 	occluded_outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(occluded_outline)
 	visual.frame_changed.connect(sync_occlusion)
-	visual.frame_changed.connect(sync_white_sprite_glow)
+	visual.frame_changed.connect(glow.sync_sprite)
 	visual.animation_changed.connect(sync_occlusion)
-	visual.animation_changed.connect(sync_white_sprite_glow)
+	visual.animation_changed.connect(glow.sync_sprite)
 	sync_occlusion()
-	sync_white_sprite_glow()
+	glow.sync_sprite()
 
 func has_required_visual_assets() -> bool:
 	if visual == null or visual.sprite_frames == null:
@@ -370,200 +309,6 @@ func sync_occlusion() -> void:
 func set_cover_height(metres: float) -> void:
 	if occluded_material!=null: occluded_material.set_shader_parameter("floor_metres",metres)
 
-func build_white_glow_overlay() -> void:
-	sprite_glow_material = ShaderMaterial.new()
-	sprite_glow_material.shader = WHITE_GLOW_SHADER
-	sprite_glow_material.render_priority = 1
-	sprite_glow_material.set_shader_parameter("depth_radius",SPRITE_DEPTH_RADIUS)
-	glow_overlay = AnimatedSprite3D.new()
-	glow_overlay.name = "WhiteNightGlow"
-	glow_overlay.sprite_frames = visual.sprite_frames
-	glow_overlay.no_depth_test = false
-	glow_overlay.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-	glow_overlay.material_override = sprite_glow_material
-	glow_overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	glow_overlay.visible = false
-	add_child(glow_overlay)
-	sync_white_glow_geometry()
-	apply_glow_tuning()
-
-# The player owns the tunables, not the development panel, so they survive the
-# panel being rebuilt or never opened at all. sync_white_sprite_glow() writes a
-# disjoint set of uniforms, so per-frame syncing can never clobber these.
-func apply_glow_tuning() -> void:
-	if sprite_glow_material!=null:
-		var colour: Color = glow_tuning.colour
-		var body: Color = glow_tuning.body_colour
-		sprite_glow_material.set_shader_parameter("glow_radius",float(glow_tuning.radius))
-		sprite_glow_material.set_shader_parameter("rift_radius",float(glow_tuning.get("rift_radius",glow_tuning.radius)))
-		sprite_glow_material.set_shader_parameter("glow_strength",float(glow_tuning.strength))
-		sprite_glow_material.set_shader_parameter("bloom_strength",float(glow_tuning.bloom))
-		sprite_glow_material.set_shader_parameter("glow_softness",float(glow_tuning.softness))
-		sprite_glow_material.set_shader_parameter("light_power",float(glow_tuning.light_power))
-		sprite_glow_material.set_shader_parameter("core_tint",float(glow_tuning.core_tint))
-		sprite_glow_material.set_shader_parameter("body_tint",float(glow_tuning.body_tint))
-		sprite_glow_material.set_shader_parameter("body_depth",float(glow_tuning.body_depth))
-		sprite_glow_material.set_shader_parameter("daylight_tint",float(glow_tuning.daylight_tint))
-		sprite_glow_material.set_shader_parameter("glow_colour",Vector3(colour.r,colour.g,colour.b))
-		sprite_glow_material.set_shader_parameter("body_colour",Vector3(body.r,body.g,body.b))
-	if glow_overlay!=null:
-		glow_overlay.visible = glow_overlay_wanted()
-	if rift_light!=null:
-		# Pull the world light towards white so a saturated pick lights the ground
-		# rather than flooding it with one flat hue.
-		rift_light.light_color = (glow_tuning.colour as Color).lerp(Color.WHITE,0.25)
-
-# The overlay also carries the colour overrides, so it has to stay on whenever
-# a tint is meant to show outside the night window.
-func glow_overlay_wanted() -> bool:
-	if figure_dissolve>0.0: return false
-	if night_glow_factor>0.01:
-		return true
-	return float(glow_tuning.daylight_tint)>0.01 and (float(glow_tuning.body_tint)>0.01 or float(glow_tuning.core_tint)>0.01)
-
-## Applies the PlayerEntity's element to the presentation (never the reverse).
-func apply_element(element_id: String) -> void:
-	var palette := ElementMatrix.palette(element_id)
-	if palette.is_empty() or element_id==element: return
-	element = element_id
-	glow_tuning.colour = palette.glow
-	glow_tuning.daylight_tint = ELEMENT_DAYLIGHT_TINT
-	apply_glow_tuning()
-	_build_element_particles(element_id)
-
-## A few slow, glowing motes around the body in the element's colour.
-func _build_element_particles(element_id: String) -> void:
-	if element_particles!=null:
-		element_particles.queue_free()
-	element_particles = CPUParticles3D.new()
-	element_particles.name = "ElementParticles"
-	element_particles.amount = 6
-	element_particles.lifetime = 2.4
-	element_particles.randomness = 1.0
-	element_particles.local_coords = false
-	element_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	element_particles.emission_sphere_radius = 0.42
-	element_particles.position = Vector3(0,1.1,0)
-	element_particles.direction = Vector3.UP
-	element_particles.spread = 180.0
-	element_particles.initial_velocity_min = 0.02
-	element_particles.initial_velocity_max = 0.12
-	element_particles.gravity = ELEMENT_DRIFT.get(element_id,Vector3.ZERO)
-	var curve := Curve.new()
-	curve.add_point(Vector2(0.0,0.0))
-	curve.add_point(Vector2(0.2,1.0))
-	curve.add_point(Vector2(0.75,1.0))
-	curve.add_point(Vector2(1.0,0.0))
-	element_particles.scale_amount_curve = curve
-	var quad := QuadMesh.new()
-	# Two texels of the character sprite: a pixel-sized mote.
-	quad.size = Vector2.ONE*maxf(visual.pixel_size*2.0,0.03) if visual!=null else Vector2.ONE*0.03
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = ElementMatrix.PARTICLES.get(element_id,Color.WHITE)
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	quad.material = material
-	element_particles.mesh = quad
-	element_particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(element_particles)
-
-func set_glow_tuning(key: String, value: Variant) -> void:
-	if not glow_tuning.has(key):
-		return
-	glow_tuning[key] = value
-	apply_glow_tuning()
-
-func reset_glow_tuning() -> void:
-	glow_tuning = GLOW_DEFAULTS.duplicate(true)
-	apply_glow_tuning()
-
-# A breath, not a blink: flattened troughs and rounded crests.
-func glow_pulse_value(elapsed: float) -> float:
-	var wave := sin(elapsed*TAU*PULSE_PRIMARY_HZ)*0.68+sin(elapsed*TAU*PULSE_SECONDARY_HZ+1.7)*0.32
-	wave = wave*(0.75+0.25*absf(wave))
-	return 1.0+wave*PULSE_DEPTH
-
-func _process(delta: float) -> void:
-	glow_elapsed += delta
-	glow_pulse = glow_pulse_value(glow_elapsed)*(1.0+glow_flare)
-	if sprite_glow_material!=null:
-		sprite_glow_material.set_shader_parameter("glow_pulse",glow_pulse)
-	update_rift_light()
-
-func update_rift_light() -> void:
-	if rift_light==null:
-		return
-	# smoothstep keeps the ground dark through dusk; the raw night factor would
-	# already be pooling light under the farmer in the late afternoon.
-	var shaped := smoothstep(0.18,0.90,night_glow_factor)
-	rift_light.visible = shaped>0.002
-	# The light trails the sprite a little so the world reads as lit by the
-	# character instead of the two blinking in lockstep.
-	var light_pulse := 1.0+(glow_pulse_value(glow_elapsed-PULSE_LIGHT_LAG)-1.0)*PULSE_LIGHT_GAIN
-	rift_light.light_energy = RIFT_LIGHT_ENERGY*float(glow_tuning.light_power)*shaped*light_pulse*lerpf(1.0,CAVE_LIGHT_GAIN,glow_depth)
-
-# This is an overlay, never a second interpretation of the authored sprite.
-# Copy every geometric Sprite3D property so both billboards share the exact
-# anchor, scale and camera-facing plane. Do not add a depth offset here: that
-# would make the glow appear parallel-shifted along the map.
-func sync_white_glow_geometry() -> void:
-	if glow_overlay==null or visual==null:
-		return
-	glow_overlay.position = visual.position
-	glow_overlay.rotation = visual.rotation
-	glow_overlay.scale = visual.scale
-	glow_overlay.pixel_size = visual.pixel_size
-	glow_overlay.offset = visual.offset
-	glow_overlay.centered = visual.centered
-	glow_overlay.flip_h = visual.flip_h
-	glow_overlay.flip_v = visual.flip_v
-	glow_overlay.billboard = visual.billboard
-	glow_overlay.texture_filter = visual.texture_filter
-
-func sync_white_sprite_glow() -> void:
-	if not visual_assets_ready or sprite_glow_material==null or glow_overlay==null or visual==null or visual.sprite_frames==null:
-		return
-	if not visual.sprite_frames.has_animation(visual.animation) or visual.frame>=visual.sprite_frames.get_frame_count(visual.animation):
-		return
-	var frame_texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame) as Texture2D
-	if frame_texture==null:
-		return
-	glow_overlay.animation = visual.animation
-	glow_overlay.set_frame_and_progress(visual.frame,visual.frame_progress)
-	sync_white_glow_geometry()
-	glow_overlay.visible = glow_overlay_wanted()
-	sprite_glow_material.set_shader_parameter("sprite_texture",frame_texture)
-	var size := frame_texture.get_size()
-	if size.x>0 and size.y>0:
-		sprite_glow_material.set_shader_parameter("texel_size",Vector2(1.0/size.x,1.0/size.y))
-	sprite_glow_material.set_shader_parameter("night_factor",night_glow_factor)
-
-## How far underground the figure stands (0 open sky .. 1 a cave): the
-## glow's light reaches further and stronger there.
-func set_glow_depth(value: float) -> void:
-	glow_depth = clampf(value,0.0,1.0)
-	if rift_light!=null: rift_light.omni_range = lerpf(RIFT_LIGHT_RANGE,CAVE_LIGHT_RANGE,glow_depth)
-	update_rift_light()
-
-func set_night_glow_factor(value: float) -> void:
-	night_glow_factor = clampf(value,0.0,1.0)
-	# The atmosphere keeps calling this every frame, so the lab cannot simply set
-	# the factor once. It parks an override here instead, disabled by default.
-	if night_preview>=0.0:
-		night_glow_factor = clampf(night_preview,0.0,1.0)
-	if sprite_glow_material!=null:
-		sprite_glow_material.set_shader_parameter("night_factor",night_glow_factor)
-	if glow_overlay!=null:
-		glow_overlay.visible = glow_overlay_wanted()
-	update_rift_light()
-
-# Pass a negative value to hand authority back to the atmosphere, which
-# reasserts the real night factor on its next frame.
-func set_night_preview(value: float) -> void:
-	night_preview = value
-	set_night_glow_factor(night_glow_factor)
-
 ## The figure's frames, built once and shared by every player instance (the
 ## sprite, its see-through outline and its glow read them; nothing changes
 ## them once built). The App builds them while the title shows.
@@ -591,6 +336,13 @@ func _on_animation_finished() -> void:
 	elif visual.animation.begins_with("action") or visual.animation.begins_with("gather"):
 		action_locked = false
 
+func _process(delta: float) -> void:
+	glow.process(delta)
+
+## Applies the PlayerEntity's element to the presentation (never the reverse).
+func apply_element(element_id: String) -> void:
+	glow.apply_element(element_id)
+
 ## Dissolves the figure into pixels: 0 whole, 1 gone (death and respawn,
 ## stepped by PlayerFate). The see-through silhouette and the glow hide
 ## meanwhile; the gone figure casts no shadow.
@@ -598,7 +350,7 @@ func set_figure_dissolve(amount: float) -> void:
 	figure_dissolve = amount
 	sprite_material.set_shader_parameter("dissolve",amount)
 	occluded_outline.visible = amount<=0.0
-	glow_overlay.visible = glow_overlay_wanted()
+	glow.refresh_visibility()
 	visual.visible = visual_assets_ready and amount<1.0
 
 ## The ground under the feet, read from the world each physics frame (App).
@@ -769,7 +521,7 @@ func end_scripted(at: Vector3) -> void:
 ## Sprite depth radius (A4 depth rule): lying in a bed the body reaches half
 ## the bed toward the camera, so the bed does not hide the legs.
 func set_depth_radius(radius: float) -> void:
-	for material: ShaderMaterial in [sprite_material,occluded_material,sprite_glow_material]:
+	for material: ShaderMaterial in [sprite_material,occluded_material,glow.material]:
 		if material!=null: material.set_shader_parameter("depth_radius",radius)
 
 func reset_local_animation_state() -> void:
@@ -1055,8 +807,7 @@ func _physics_process(delta: float) -> void:
 	occluded_outline.rotation = Vector3.ZERO
 	occluded_outline.scale = visual.scale
 	occluded_outline.position = visual.position
-	if glow_overlay!=null:
-		sync_white_glow_geometry()
+	glow.sync_geometry()
 
 ## The feet where the pose shown has them: each sets down by itself (its
 ## print, its dust or splash, the surface's step). In the air, seated or

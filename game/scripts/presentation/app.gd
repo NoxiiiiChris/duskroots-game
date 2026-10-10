@@ -614,8 +614,8 @@ func apply_atmosphere(night_factor: float) -> void:
 	RenderingServer.global_shader_parameter_set("night_factor",clampf(night_factor,0.0,1.0))
 	WaterfallSpray.set_night(night_factor)
 	if player != null:
-		player.set_night_glow_factor(night_factor)
-		player.set_glow_depth(dark)
+		player.glow.set_night_factor(night_factor)
+		player.glow.set_depth(dark)
 	if world_root != null:
 		world_root.set_night_factor(night_factor)
 

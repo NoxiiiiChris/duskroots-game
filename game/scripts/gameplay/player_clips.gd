@@ -93,7 +93,7 @@ func interrupt() -> void:
 	_base = ""
 	_overlay = ""
 	_idle_wait = 0.0
-	player.glow_flare = 0.0
+	player.glow.flare = 0.0
 	player.stride.rest()
 
 ## The state that shows the gait under the feet.
@@ -137,7 +137,7 @@ func present(state: String, delta: float) -> bool:
 		_overlay = ""
 	_update_idle_timer(state,delta)
 	if _overlay=="":
-		player.glow_flare = 0.0
+		player.glow.flare = 0.0
 		return false
 	return _show_overlay(delta)
 
@@ -162,10 +162,10 @@ func _show_overlay(delta: float) -> bool:
 			index = 0
 		else:
 			_overlay = ""
-			player.glow_flare = 0.0
+			player.glow.flare = 0.0
 			_restart_base()
 			return false
-	player.glow_flare = HAND_GLOW_FLARE if _glow.size()==2 and index>=int(_glow[0]) and index<=int(_glow[1]) else 0.0
+	player.glow.flare = HAND_GLOW_FLARE if _glow.size()==2 and index>=int(_glow[0]) and index<=int(_glow[1]) else 0.0
 	return _show(_overlay,_overlay_dir,index)
 
 func _show(state: String, direction: String, frame: int) -> bool:

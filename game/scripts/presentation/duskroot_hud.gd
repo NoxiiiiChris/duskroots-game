@@ -349,7 +349,7 @@ func sync_portrait_texture() -> void:
 func sync_portrait_effects(force: bool = false) -> void:
 	if player == null or avatar_material == null or avatar_ring == null:
 		return
-	var pulse := float(player.glow_pulse)
+	var pulse := float(player.glow.pulse)
 	if force or not is_equal_approx(_last_night_factor,active_night_factor):
 		avatar_material.set_shader_parameter("night_factor",active_night_factor)
 		avatar_ring.material.set_shader_parameter("night_factor",active_night_factor)
@@ -358,8 +358,8 @@ func sync_portrait_effects(force: bool = false) -> void:
 		avatar_material.set_shader_parameter("glow_pulse",pulse)
 		avatar_ring.material.set_shader_parameter("glow_pulse",pulse)
 		_last_glow_pulse = pulse
-	if player.glow_tuning is Dictionary and (force or _last_glow_tuning!=player.glow_tuning):
-		var tuning: Dictionary = player.glow_tuning
+	if player.glow.tuning is Dictionary and (force or _last_glow_tuning!=player.glow.tuning):
+		var tuning: Dictionary = player.glow.tuning
 		for key: String in ["colour","body_colour","core_tint","body_tint"]:
 			var uniform_name := "glow_colour" if key == "colour" else key
 			if tuning.has(key):

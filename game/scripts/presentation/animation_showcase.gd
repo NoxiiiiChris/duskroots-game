@@ -171,7 +171,7 @@ func build_tuning_controls(column: VBoxContainer) -> void:
 	body_colour_button = build_colour_row(tuning,"Körperfarbe","body_colour")
 	daylight_toggle = CheckButton.new()
 	daylight_toggle.text = "Farben auch bei Tag"
-	daylight_toggle.toggled.connect(func(pressed: bool) -> void: app.player.set_glow_tuning("daylight_tint",1.0 if pressed else 0.0))
+	daylight_toggle.toggled.connect(func(pressed: bool) -> void: app.player.glow.set_tuning("daylight_tint",1.0 if pressed else 0.0))
 	tuning.add_child(daylight_toggle)
 
 	tuning.add_child(app.label("TAG / NACHT",15,Color("e1c682")))
@@ -180,7 +180,7 @@ func build_tuning_controls(column: VBoxContainer) -> void:
 	var reset_button := Button.new()
 	reset_button.text = "Werte zurücksetzen"
 	reset_button.pressed.connect(func() -> void:
-		app.player.reset_glow_tuning()
+		app.player.glow.reset_tuning()
 		sync_tuning_controls())
 	tuning.add_child(reset_button)
 	UiScale.readable_controls(panel)
@@ -196,7 +196,7 @@ func build_colour_row(column: VBoxContainer, caption: String, key: String) -> Co
 	picker.custom_minimum_size.y = 24
 	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	picker.color = _tuning(key)
-	picker.color_changed.connect(func(value: Color) -> void: app.player.set_glow_tuning(key,value))
+	picker.color_changed.connect(func(value: Color) -> void: app.player.glow.set_tuning(key,value))
 	row.add_child(picker)
 	column.add_child(row)
 	return picker
@@ -234,7 +234,7 @@ func build_time_controls(column: VBoxContainer) -> void:
 	night_toggle = CheckButton.new()
 	night_toggle.text = "Nachtvorschau"
 	night_toggle.button_pressed = true
-	night_toggle.toggled.connect(func(pressed: bool) -> void: app.player.set_night_preview(1.0 if pressed else -1.0))
+	night_toggle.toggled.connect(func(pressed: bool) -> void: app.player.glow.set_night_preview(1.0 if pressed else -1.0))
 	column.add_child(night_toggle)
 
 func apply_time_of_day(value: float) -> void:
@@ -246,7 +246,7 @@ func apply_time_of_day(value: float) -> void:
 	# release the forced night rather than silently ignoring the new hour.
 	if night_toggle!=null and night_toggle.button_pressed:
 		night_toggle.set_pressed_no_signal(false)
-		app.player.set_night_preview(-1.0)
+		app.player.glow.set_night_preview(-1.0)
 
 func build_ancient_controls(column: VBoxContainer) -> void:
 	ancient_status = app.label("",14,Color("c9ceb5"))
@@ -417,7 +417,7 @@ func build_tuning_row(column: VBoxContainer, key: String, caption: String, minim
 	row.add_child(value_label)
 	slider.value_changed.connect(func(value: float) -> void:
 		value_label.text = "%.2f" % value
-		app.player.set_glow_tuning(key,value))
+		app.player.glow.set_tuning(key,value))
 	column.add_child(row)
 	tuning_sliders[key] = slider
 
@@ -426,7 +426,7 @@ func build_tuning_row(column: VBoxContainer, key: String, caption: String, minim
 ## The panel is built before any player exists (no world at launch); it
 ## shows the defaults until open() syncs it with the live player.
 func _tuning(key: String) -> Variant:
-	var source: Dictionary = app.player.glow_tuning if app.player!=null else Player.GLOW_DEFAULTS
+	var source: Dictionary = app.player.glow.tuning if app.player!=null else PlayerGlow.DEFAULTS
 	return source[key]
 
 func sync_tuning_controls() -> void:
@@ -434,16 +434,16 @@ func sync_tuning_controls() -> void:
 		return
 	for key: String in tuning_sliders:
 		var slider := tuning_sliders[key] as HSlider
-		slider.set_value_no_signal(float(app.player.glow_tuning[key]))
+		slider.set_value_no_signal(float(app.player.glow.tuning[key]))
 		var row := slider.get_parent() as HBoxContainer
 		var value_label := row.get_child(2) as Label
 		value_label.text = "%.2f" % slider.value
 	if colour_button!=null:
-		colour_button.color = app.player.glow_tuning.colour
+		colour_button.color = app.player.glow.tuning.colour
 	if body_colour_button!=null:
-		body_colour_button.color = app.player.glow_tuning.body_colour
+		body_colour_button.color = app.player.glow.tuning.body_colour
 	if daylight_toggle!=null:
-		daylight_toggle.set_pressed_no_signal(float(app.player.glow_tuning.daylight_tint)>0.01)
+		daylight_toggle.set_pressed_no_signal(float(app.player.glow.tuning.daylight_tint)>0.01)
 	if app.session!=null and time_slider!=null:
 		var minute := int(app.session.world.state.minute)
 		time_slider.set_value_no_signal(minute)
@@ -458,7 +458,7 @@ func open() -> void:
 	layout_pixel_ui()
 	sync_tuning_controls()
 	if app!=null and app.player!=null and night_toggle!=null:
-		app.player.set_night_preview(1.0 if night_toggle.button_pressed else -1.0)
+		app.player.glow.set_night_preview(1.0 if night_toggle.button_pressed else -1.0)
 	refresh_preview()
 	refresh_ancient()
 	refresh_walker()
@@ -468,7 +468,7 @@ func close() -> void:
 	if app!=null and app.player!=null:
 		# Hand the night factor back to the atmosphere before leaving, or the
 		# the world would stay lit for the night glow in broad daylight.
-		app.player.set_night_preview(-1.0)
+		app.player.glow.set_night_preview(-1.0)
 		app.player.close_animation_showcase()
 	hide()
 
