@@ -35,6 +35,8 @@ var generated := 0
 var failed := ""
 var peak_ms := 0.0
 var _backlog := true
+## Tasks of chunks released before their mesh arrived, until they end.
+var _dropped: Array[int] = []
 
 func _init(owner_manager: ChunkManager, seed_text: String = "1") -> void:
 	manager = owner_manager
@@ -139,6 +141,7 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 func collect() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	if not failed.is_empty(): return rows
+	_reap()
 	# Strictly nearest first: a farther chunk that finished early waits for the
 	# ground nearer the player (a few ms at most).
 	var order: Array = jobs.keys()
@@ -222,16 +225,26 @@ func release(key: String) -> void:
 		pending.erase(key)
 	elif jobs.has(key):
 		token = jobs[key].token
-		# The worker only writes its own dictionary; finish it before dropping.
-		WorkerThreadPool.wait_for_task_completion(jobs[key].task)
+		# The worker only writes its own dictionary: its result is dropped
+		# when it arrives (_reap), never waited for in a frame.
+		_dropped.append(jobs[key].task)
 		jobs.erase(key)
 	if token!=0: manager.cancel(key,token)
+
+## Ends the released tasks that are done (every started task is waited for).
+func _reap() -> void:
+	for index in range(_dropped.size()-1,-1,-1):
+		if not WorkerThreadPool.is_task_completed(_dropped[index]): continue
+		WorkerThreadPool.wait_for_task_completion(_dropped[index])
+		_dropped.remove_at(index)
 
 func manager_token(key: String) -> int:
 	return manager.token_for(key)
 
 func abort(reason: String) -> void:
 	failed = reason
+	for task: int in _dropped: WorkerThreadPool.wait_for_task_completion(task)
+	_dropped.clear()
 	for key: String in jobs:
 		WorkerThreadPool.wait_for_task_completion(jobs[key].task)
 	for key: String in residents.keys()+pending.keys()+jobs.keys():
