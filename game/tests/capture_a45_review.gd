@@ -208,7 +208,7 @@ func _inside_shots() -> void:
 	if not up.is_empty():
 		app.base._grab_ladder(str(up.id),false)
 		app.player.position.y = float(floor)*TerrainEdits.STEP_METRES+1.2
-		app.player.play_scripted("climb",1.0)
+		app.player.moves.play("climb",1.0)
 		for i in range(8): await process_frame
 		await _shot("08_climb",false)
 		app.base._let_go()

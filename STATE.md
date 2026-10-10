@@ -33,6 +33,8 @@ test, then the alpha release (Steam Playtest app, date open).
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
   the play test. `test_eisschnepfe_gaits` wobbles (touch pose height, 3 of 6 runs red).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
+- Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
+  split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
 
 ## Next
 
@@ -53,8 +55,6 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Validation
 
-`python3 tools/check.py` runs the Godot import, the file audits, the roadmap
-check and `game/tests/`. The old suites were deleted on 2026-09-29 by the
-user's decision; each phase adds the tests that guard it. Performance is not
-checked during development; findings for the final test are collected in
-`Documentation/progress/performance.md`.
+`python3 tools/check.py` runs the Godot import, the file audits, the roadmap check and
+`game/tests/` (old suites deleted 2026-09-29; each phase adds the tests that guard it).
+Performance is not checked during development; findings: `Documentation/progress/performance.md`.

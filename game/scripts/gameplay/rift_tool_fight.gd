@@ -34,8 +34,8 @@ func slash() -> void:
 	# A staggered player cannot strike (user 2026-09-29); a strike still in its
 	# wind-up/contact holds the next one (no double slash).
 	if _cooldown>0.0 or app.player.status.staggered or app.player.strike.locked(): return
-	var vitals: PlayerVitalsState = app.session.world.player_vitals(WorldImpacts.LOCAL)
-	if vitals==null or not app.session.world.spend_rift_energy(WorldImpacts.LOCAL,vitals.rift_energy_max/SLASHES_PER_POOL):
+	var vitals: PlayerVitalsState = app.session.world.player_vitals(tool.actor())
+	if vitals==null or not app.session.world.spend_rift_energy(tool.actor(),vitals.rift_energy_max/SLASHES_PER_POOL):
 		tool.say(DuskrootLocale.t("TOOL_NO_ENERGY"))
 		if app.audio!=null: app.audio.play(&"sfx_rift_energy_empty")
 		return
@@ -58,7 +58,7 @@ func _release(hand: String, toward: Vector3) -> void:
 	tool.world.add_child(slash)
 	# It hits what fights (wild animals are spared) with the player's element.
 	var impacts := WorldImpacts.dealing(tool)
-	var record: Entity = app.session.world.player_entity(WorldImpacts.LOCAL)
+	var record: Entity = app.session.world.player_entity(tool.actor())
 	var hits := 0
 	if impacts!=null:
 		hits = (impacts.strike({"at":feet,"reach":REACH,"forward":toward,"arc_cos":ARC_COS,"near":NEAR,

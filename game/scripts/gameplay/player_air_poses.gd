@@ -3,8 +3,8 @@ extends RefCounted
 ## The airborne poses of the player's figure, moved out of player.gd
 ## (2026-09-30, file size): the jump clip driven by its phases and the
 ## vertical speed, the ledge-fall hold and landings, and the step hop. The
-## Player owns the state (jump_*, fall_*, step_*); these only pick frames and
-## end the landings.
+## Player owns the state (jump_*, fall_*, step_* and their phases,
+## PlayerPhases); these only pick frames and end the landings.
 
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 
@@ -31,7 +31,7 @@ func jump(delta: float) -> void:
 		player.visual.animation = clip
 	player.visual.speed_scale = 1.0
 	player.visual.pause()
-	var phases: Dictionary = player.jump_phases()
+	var phases: Dictionary = player.jump.phases()
 	if player.jump_windup:
 		player.visual.set_frame_and_progress(int(timed_frame(clip,phases.ground,player.jump_windup_elapsed)[0]),0.0)
 		return
@@ -41,7 +41,7 @@ func jump(delta: float) -> void:
 		player.visual.set_frame_and_progress(int(landing[0]),0.0)
 		# Moving on: only the impact frame shows, then locomotion takes over.
 		if landing[1] or (player.move_input and player.jump_landing_elapsed>=player.clip_frame_seconds(clip,int(phases.landing[0]))):
-			player.jump_landing = false
+			player.jump_phase = PlayerPhases.Jump.NONE
 		return
 	player.jump_pose_elapsed += delta
 	var takeoff := timed_frame(clip,phases.takeoff,player.jump_pose_elapsed)
@@ -67,7 +67,7 @@ func fall(delta: float) -> void:
 		var landing := timed_frame(clip,span,player.fall_land_elapsed)
 		player.visual.set_frame_and_progress(int(landing[0]),0.0)
 		if landing[1] or (player.move_input and player.fall_land_elapsed>=player.clip_frame_seconds(clip,int(span[0]))):
-			player.fall_landing = false
+			player.fall_phase = PlayerPhases.Fall.NONE
 		return
 	player.fall_elapsed += delta
 	var enter := int(phases.enter)
@@ -86,6 +86,6 @@ func step(delta: float) -> void:
 		var land := int(hop.get("land",0))
 		player.visual.set_frame_and_progress(land,0.0)
 		if player.step_land_elapsed>=player.clip_frame_seconds(clip,land):
-			player.step_land_active = false
+			player.step_phase = PlayerPhases.Step.NONE
 		return
 	player.visual.set_frame_and_progress(int(hop.get("up",0)) if player.step_hop_elapsed<player.clip_frame_seconds(clip,int(hop.get("up",0))) else int(hop.get("air",0)),0.0)

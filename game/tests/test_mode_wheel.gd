@@ -42,6 +42,7 @@ class FakeWorldState extends RefCounted:
 
 class FakeSession extends RefCounted:
 	var world := FakeWorldState.new()
+	var actor_id := DuskrootSession.SOLO_ACTOR
 
 class FakeApp extends Node:
 	var session := FakeSession.new()
