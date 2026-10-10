@@ -225,7 +225,7 @@ func _run_jobs(since: int) -> Array:
 	# neighbours load) and then only in frames without other jobs (terrain,
 	# collision and props settle first); the nearest quadrant comes first.
 	var covers := status=="READY"
-	while not _jobs.is_empty() or (covers and cover.has_queued()):
+	while not _jobs.is_empty() or (covers and cover.has_work()):
 		var entry: Dictionary = _jobs.pop_front() if not _jobs.is_empty() else {"name":"cover","job":cover.next_build()}
 		var job: Callable = entry.job
 		var started := Time.get_ticks_usec()
@@ -606,5 +606,6 @@ func shut() -> void:
 		_wait(_rebuilds[key])
 	_rebuilds.clear()
 	shadows.shut()
+	if cover!=null: cover.clear_queue()
 	if builds!=null: builds.release()
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")

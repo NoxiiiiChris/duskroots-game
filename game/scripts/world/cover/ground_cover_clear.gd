@@ -20,6 +20,7 @@ const CELL := TerrainPresenter.CELL_METRES
 ## generator: independent of the edit authority, a cache like the tile
 ## masks.
 static var _natural: TerrainNaturalField
+static var _natural_lock := Mutex.new()
 
 ## Per 2 m cell of the area (laid out as GroundCover's ground cells):
 ## [biome, whether a real edge can lie within its bare band] for biomes with
@@ -48,9 +49,18 @@ static func bare_cells(world: GeneratedWorld, origin: Vector2, size: float) -> A
 ## the band along real edges; user 2026-09-30: no cover on bare earth);
 ## `cell` its entry of bare_cells.
 static func shows_bare(world: GeneratedWorld, cell: Variant, x: float, z: float) -> bool:
+	return bare(natural_of(world),cell,x,z)
+
+## shows_bare on the world's natural field (natural_of), from any thread: the
+## field fills caches while it reads, so one reader at a time.
+static func bare(natural: TerrainNaturalField, cell: Variant, x: float, z: float) -> bool:
 	if cell==null: return false
 	if TerrainBare.bare_at(cell[0],x,z): return true
-	return cell[1] and TerrainBare.band_open(x,z) and TerrainBare.in_band(x,z,_natural_of(world).real_edge(Vector2(x,z)))
+	if not cell[1] or not TerrainBare.band_open(x,z): return false
+	_natural_lock.lock()
+	var edge := natural.real_edge(Vector2(x,z))
+	_natural_lock.unlock()
+	return TerrainBare.in_band(x,z,edge)
 
 ## The pools that reach into the area or within `view` metres of it (a tuft
 ## there may hide them), from every resident chunk that close: a pool lies
@@ -90,7 +100,9 @@ static func in_pool(pools: Array, x: float, z: float) -> bool:
 		if TerrainPools.distance(pool,x,z)*float(pool.radius)<GroundCover.POOL_MARGIN: return true
 	return false
 
-static func _natural_of(world: GeneratedWorld) -> TerrainNaturalField:
+## The natural field of the world's generator (main thread; read it through
+## bare()).
+static func natural_of(world: GeneratedWorld) -> TerrainNaturalField:
 	var generator: TerracedWorldGenerator = world.runtime.generator
 	if _natural==null or _natural.generator!=generator: _natural = TerrainNaturalField.create(generator)
 	return _natural
