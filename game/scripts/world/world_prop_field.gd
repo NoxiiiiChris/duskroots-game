@@ -27,7 +27,8 @@ var clearings: Array = []
 var _prop_columns := {}
 var _chunk_props := {}
 ## Dissolvable props and rift remnants (A3): key -> {key, node, prop, chunk,
-## columns, remnant}; column -> keys standing on it; chunk key -> keys.
+## columns, remnant, and for an ore vein its yield}; column -> keys standing
+## on it; chunk key -> keys.
 var _props_by_key := {}
 var _column_keys := {}
 var _chunk_keys := {}
@@ -49,6 +50,10 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 		_chunk_keys[key] = []
 		_forget_touch(key)
 	var chunk := Vector2i(coord.x,coord.y)
+	# A cave's rock carries none of the overworld's props, only its finds.
+	if world.cave!=null:
+		_place_finds(body,key,chunk,only)
+		return
 	var ruins: Array[Dictionary] = []
 	var sites: Array[Vector2] = []
 	# An undo (`only`) leaves the ruins alone: they never dissolve, and the
@@ -130,6 +135,26 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			var sprite_height: float = WorldPropScatter.row_metres(prop)*float((prop.texture as Texture2D).get_height())
 			AncientTrace.attach(node,str(trace.ancient),sprite_height)
 			body.add_child(node))
+
+## A cave chunk's finds (CaveFinds) on the ground as it stands: each blocks
+## the column under it; an ore vein dissolves like a rock and yields its ore.
+func _place_finds(body: StaticBody3D, key: String, chunk: Vector2i, only: Dictionary) -> void:
+	if world.finds==null: return
+	for find: Dictionary in world.finds.in_chunk(chunk):
+		var find_key := str(find.key)
+		if not only.is_empty() and not only.has(find_key): continue
+		world.queue_job("prop",key,func() -> void:
+			if world.edits.is_removed(chunk,find_key): return
+			var column := TerrainEdits.column_at(find.x,find.z)
+			var node := CaveFindLook.build(find)
+			node.position = Vector3(find.x,float(world.authority.height(column))*TerrainEdits.STEP_METRES,find.z)-body.global_position
+			node.set_meta("find_key",find_key)
+			body.add_child(node)
+			_prop_columns[column] = int(_prop_columns.get(column,0))+1
+			_chunk_props[key].append(column)
+			if str(find.kind)!=CaveFinds.ORE: return
+			_register_prop(key,{"key":find_key,"node":node,"prop":{"category":CaveFinds.ORE},"chunk":chunk,"columns":[column],
+				"remnant":{},"yield":{str(find.ore):int(find.units)}}))
 
 ## The terrain hit under (x, z) where something may stand on this chunk:
 ## open ground outside the clearings, on the chunk's own body and, with
@@ -311,7 +336,7 @@ func prop_info(key: String) -> Dictionary:
 	# Cover plants hidden by an edit under them are gone (no fibre from them).
 	if not node.visible: return {}
 	return {"key":key,"chunk":entry.chunk,"position":node.global_position,"columns":entry.columns,
-		"yield":MaterialRegistry.prop_yield(entry.prop),"find":entry.remnant}
+		"yield":entry.get("yield",MaterialRegistry.prop_yield(entry.prop)),"find":entry.remnant}
 
 func blocks(column: Vector2i) -> bool:
 	return _prop_columns.has(column)

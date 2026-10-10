@@ -109,6 +109,11 @@ var gate := IntentGate.new()
 ## A cave's structures (A4.8, user 2026-10-09): everything but a home, so no
 ## rift core stands here.
 var underground := false
+## () -> [{centre, radius, source}]: the light islands the world itself
+## holds (a cave's finds and gate, CaveFinds.lights).
+var natural_lights := func() -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	return none
 ## Plate intents and the matter held by structures (split in A4.5).
 var plate_ops := StructurePlateOps.new()
 var supply := StructureSupply.new()
@@ -404,14 +409,33 @@ func _furnish_rule(actor: String, kind: String, columns: Array[Vector2i]) -> Str
 	if kind in MaterialRegistry.SPECIAL_PIECES and not knows_piece.call(actor,kind): return "unknown_piece"
 	return ""
 
-## True when a light stands within LIGHT_RADIUS of a point (hostile mobs
-## keep out, also beyond the plot's boundary).
-func near_light(point: Vector3) -> bool:
+## The light islands of this world: [{centre (m), radius (m), source}], the
+## built lights (source: the piece's id, LIGHT_RADIUS) and the world's own
+## (`natural_lights`: a cave's crystals, fungi, glowing ore and its gate).
+func light_islands() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	for light: Dictionary in layer.lights():
 		var column: Vector2i = light.column
-		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
-		if middle.distance_to(Vector2(point.x,point.z))<=LIGHT_RADIUS: return true
-	return false
+		result.append({"centre":(Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES,"radius":LIGHT_RADIUS,"source":str(light.get("id",""))})
+	result.append_array(natural_lights.call())
+	return result
+
+## The light island `point` stands in ({}: it stands in none), the one it
+## lies deepest inside.
+func light_at(point: Vector3) -> Dictionary:
+	var found := {}
+	var share := 1.0
+	for island: Dictionary in light_islands():
+		var own := (island.centre as Vector2).distance_to(Vector2(point.x,point.z))/float(island.radius)
+		if own>share: continue
+		share = own
+		found = island
+	return found
+
+## True when `point` stands in a light island (hostile mobs keep out, also
+## beyond the plot's boundary).
+func near_light(point: Vector3) -> bool:
+	return not light_at(point).is_empty()
 
 ## E at a bed by day (A4.5): the actor respawns there from now on (only one
 ## bed per actor; anyone may use any bed on a plot they are trusted on).

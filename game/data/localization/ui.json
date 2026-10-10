@@ -1638,5 +1638,33 @@
  "WHEEL_DEPTH": {
   "en": "Depth",
   "de": "Tiefe"
+ },
+ "MAT_COPPER": {
+  "en": "Copper",
+  "de": "Kupfer"
+ },
+ "MAT_IRON": {
+  "en": "Iron",
+  "de": "Eisen"
+ },
+ "MAT_SILVER": {
+  "en": "Silver",
+  "de": "Silber"
+ },
+ "MAT_DUSK_ORE": {
+  "en": "Dusk Ore",
+  "de": "Dämmererz"
+ },
+ "FIND_CRYSTAL": {
+  "en": "Crystal",
+  "de": "Kristall"
+ },
+ "FIND_FUNGUS": {
+  "en": "Glow Fungus",
+  "de": "Leuchtpilz"
+ },
+ "FIND_PLANT": {
+  "en": "Glow Plant",
+  "de": "Leuchtpflanze"
  }
 }

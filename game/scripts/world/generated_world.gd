@@ -13,6 +13,9 @@ signal fallback_activated
 signal chunk_resident(key: String, coord: ChunkCoord)
 signal chunk_evicted(key: String)
 signal terrain_edited(result: Dictionary)
+## An ore vein of this cave was mined (dissolved) by `actor`: `find` is its
+## CaveFinds entry (key, ore, units, x, z, ...). Authority-side.
+signal find_mined(find: Dictionary, actor: String)
 ## A4: an accepted structure intent (StructureAuthority result).
 signal structures_changed(result: Dictionary)
 const SPAWN_CLEARING_METRES := 5.0
@@ -41,6 +44,9 @@ var stage_half_m := 0.0
 ## the rift whose cave `cave` lays out (set before _ready; WorldSpaces).
 var space := ""
 var cave: CaveLayout
+## What the cave holds (finds, light islands, wall and thread spots); null
+## in the overworld.
+var finds: CaveFinds
 ## The edits and structures were handed in loaded (WorldSpaces).
 var keeps_edits := false
 ## Out of the scene tree for a while: leaving the tree closes nothing.
@@ -118,6 +124,9 @@ func _ready() -> void:
 	builds = StructureAuthority.create(structures,authority)
 	builds.prop_blocked = prop_field.blocks
 	builds.underground = cave!=null
+	if cave!=null:
+		finds = CaveFinds.create(runtime.seed,cave)
+		if finds!=null: builds.natural_lights = func() -> Array[Dictionary]: return finds.lights(edits)
 	undo = WorldUndo.create(builds)
 	authority.locked = builds.terrain_locked
 	authority.ceiling = builds.terrain_ceiling
@@ -309,8 +318,7 @@ func _physics_process(_delta: float) -> void:
 		if not runtime.collision_ready(key,int(body.get_meta("token"))):
 			fail("Stale collision completion")
 			return
-		# A cave's rock carries none of the overworld's props.
-		if cave==null: prop_field.place(body,coord)
+		prop_field.place(body,coord)
 		cover.queue(body,coord)
 		cover.queue_neighbours(coord)
 		chunk_resident.emit(key,coord)
@@ -378,6 +386,7 @@ func _edit(intent: Dictionary, by_world: bool) -> Dictionary:
 		for key: String in result.get("removed_props",[]): prop_field.drop(key)
 		_schedule(result.changed,result.flowed)
 		terrain_edited.emit(result)
+		_mined(result.get("removed_props",[]),str(result.get("actor","")))
 	return result
 
 ## Marks every cell an edit of `changed` columns and the water it moved
@@ -477,6 +486,18 @@ func _index_edited_cells() -> void:
 
 ## True while the chunk `key` waits for or runs a re-mesh (props an undo
 ## brings back wait for the new ground).
+## Tells who listens which of the removed props were this cave's ore veins.
+func _mined(keys: Array, actor: String) -> void:
+	if finds==null: return
+	for key: Variant in keys:
+		var find := finds.by_key(str(key))
+		if not find.is_empty(): find_mined.emit(find,actor)
+
+## The finds of this cave that still stand ([] in the overworld).
+func finds_left() -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	return finds.left(edits) if finds!=null else none
+
 func remeshing(key: String) -> bool:
 	return _dirty.has(key) or _rebuilds.has(key) or _swapping.has(key)
 
@@ -493,6 +514,7 @@ func submit_undo(intent: Dictionary) -> Dictionary:
 	for key: String in result.removed_props: prop_field.drop(key)
 	_schedule(result.changed,result.flowed)
 	prop_field.queue_regrow(result.regrow)
+	_mined(result.removed_props,str(intent.get("actor","")))
 	if not (result.chunks as Array).is_empty(): structures_changed.emit({"chunks":result.chunks})
 	return result
 

@@ -228,6 +228,9 @@ commands = [
     ('cliff-drop-tests', ['--headless', '--script', 'res://tests/test_cliff_drops.gd']),
     # A4.8: caves (layouts per rift and tier walked to everywhere, rift sites).
     ('cave-tests', ['--headless', '--script', 'res://tests/test_caves.gd']),
+    # A4.8: what a cave holds (finds, ores by depth, light islands, wall and
+    # thread spots, the spawn plan per tier, the four ores as materials).
+    ('cave-find-tests', ['--headless', '--script', 'res://tests/test_cave_finds.gd']),
     # A4.8: stepping through a rift in the real app (the cave as the app's
     # world, the parked overworld, the cave's own saved edits, world deletion).
     ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
