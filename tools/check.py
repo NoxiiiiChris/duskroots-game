@@ -287,6 +287,9 @@ commands = [
     # The scripted moves the base drives (a ladder's climb and its release),
     # on a test world: what the trajectory test's stage cannot show.
     ('scripted-move-tests', ['--headless', '--script', 'res://tests/test_scripted_moves.gd']),
+    # What a save holds, byte for byte: the same play of the authority
+    # writes the golden save, and the golden save survives load and write.
+    ('save-identity-tests', ['--headless', '--script', 'res://tests/test_save_identity.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

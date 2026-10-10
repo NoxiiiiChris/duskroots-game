@@ -181,7 +181,7 @@ func submit_swap(cells: Array[Vector2i]) -> void:
 		else: plates.append([cell.x,cell.y,top-tool.steps,top])
 	var results: Array[Dictionary] = []
 	if not terrain.is_empty():
-		results.append(tool.world.submit_edit({"intent_id":tool.intent_id("swap"),"actor":"local","op":"swap",
+		results.append(tool.world.submit_edit({"intent_id":tool.intent_id("swap"),"actor":tool.actor(),"op":"swap",
 			"center":[int(terrain[0][0]),int(terrain[0][1])],"size":1,"style":tool.style,"base_revision":tool.world.authority.revision(),
 			"targets":terrain.slice(0,RiftTool.MAX_CELLS),"material":tool.material,"steps":tool.steps}))
 		if results[-1].ok: tool.ledger.effects(results[-1],"fill")
@@ -200,7 +200,7 @@ func submit_swap(cells: Array[Vector2i]) -> void:
 
 func _submit(targets: Array, fit: String, look: String, keys: Array[String] = []) -> void:
 	var first: Array = targets[0]
-	var intent := {"intent_id":tool.intent_id("tool"),"actor":"local","op":"set",
+	var intent := {"intent_id":tool.intent_id("tool"),"actor":tool.actor(),"op":"set",
 		"center":[int(first[0]),int(first[1])],"size":1,"style":look,"base_revision":tool.world.authority.revision(),
 		"targets":targets,"fit":fit}
 	if fit!="cut": intent["material"] = tool.material
@@ -211,7 +211,7 @@ func _submit(targets: Array, fit: String, look: String, keys: Array[String] = []
 	else: tool.ledger.effects(tool.last_result,fit)
 
 func _structure_intent(op: String, fields: Dictionary) -> Dictionary:
-	var intent := {"intent_id":tool.intent_id("build"),"actor":"local","op":op,
+	var intent := {"intent_id":tool.intent_id("build"),"actor":tool.actor(),"op":op,
 		"base_revision":tool.world.builds.revision()}
 	intent.merge(fields)
 	return intent

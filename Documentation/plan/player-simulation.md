@@ -175,6 +175,32 @@ Acceptance: the inventory names every remaining literal and why it stays;
 `test_load_job`, `test_cave_travel` and the suites of the touched panels
 pass; a save written before the package loads byte-equal state after it.
 
+Inventory as built (2026-10-10; 67 uses in 21 files at the start, counting
+`WorldImpacts.LOCAL` and the two id prefixes `"local:..."`).
+
+One source: `DuskrootSession.actor_id` (a single player's is
+`DuskrootSession.SOLO_ACTOR`). The app gives it to the body
+(`Player.actor_id`); the rift tool asks `RiftTool.actor()`.
+
+| Kind | Where | Now |
+|---|---|---|
+| Authority setup | `duskroot_world.gd:34` creates the player | literal stays (A5) |
+| Transport | `duskroot_transport.gd:54` host id | literal stays (A5) |
+| Save check | `duskroot_session.gd` `open` and `load_session`: exactly one player keyed `"local"` | literal stays: it is the saved key |
+| The source | `duskroot_session.gd` `SOLO_ACTOR` | the one new literal |
+| Session's own calls (16) | position report, entity, effects, vitals, sprint charge, stamina, lava, fall damage, rest, new world's element, hurt and heal numbers | `actor_id` |
+| Tool and base intents (12) | `rift_tool.gd`, `rift_tool_stroke.gd`, `base_controller.gd` (intent actor and id prefix, undo) | `RiftTool.actor()`, `app.player.actor_id` |
+| Tool lookups (10) | `rift_tool*.gd` (matter, chest stock, plot, core owner, energy, level), `mode_wheel_hud.gd` | `RiftTool.actor()` |
+| Base (7) | defeat, echo, bed, respawn core, home regen, rest, all asleep | `app.player.actor_id` |
+| UI lookups (13) | `fusion_panel.gd`, `core_panel.gd`, `chest_panel.gd`, `duskroot_hud.gd`, `animation_showcase.gd` | `app.session.actor_id`, the HUD its body's |
+| Body lookup (2) | `app.gd` edit authority's actor position, trace reading | the body's `actor_id` |
+| Damage (4) | `world_impacts.gd` (the const `LOCAL` is gone) | the actor of the body it hit |
+| Mobs (4) | `slag_puddle.gd` (the body in it), `mob_director.gd`, `fragment_spawner.gd` (drops) | the body's `actor_id`; drops go to `MobDirector.credited_actor()` |
+
+Still single-player, for A5: a drop is credited to the one player the mob
+director knows, not to who fought; `WorldImpacts` and `SlagPuddle` know one
+body; `BaseController._all_asleep` compares with this machine's actor.
+
 ### P4. Owners for the body's stillness
 
 Two independent sets of reasons on the body, because blocking input still

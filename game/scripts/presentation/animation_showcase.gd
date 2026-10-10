@@ -229,7 +229,7 @@ func build_time_controls(column: VBoxContainer) -> void:
 	var xp_button := Button.new()
 	xp_button.text = "+100 XP"
 	xp_button.pressed.connect(func() -> void:
-		if app!=null and app.session!=null: app.session.world.grant_xp("local",100))
+		if app!=null and app.session!=null: app.session.world.grant_xp(app.session.actor_id,100))
 	column.add_child(xp_button)
 	night_toggle = CheckButton.new()
 	night_toggle.text = "Nachtvorschau"

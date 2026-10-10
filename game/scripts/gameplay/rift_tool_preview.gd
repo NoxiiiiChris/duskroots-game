@@ -95,7 +95,7 @@ func _update_body() -> void:
 	else:
 		var column: Vector2i = tool.target_column
 		targets = [[column.x,column.y,tool.target_level-tool.steps if tool.swapping() else tool.target_level]]
-	tool.have = tool.world.builds.supply.available("local",tool.material)
+	tool.have = tool.world.builds.supply.available(tool.actor(),tool.material)
 	var key := "%s|%d|%d|%d|%s|%s|%d|%s|%d|%s" % [tool.current_mode(),targets.size(),tool.steps,tool.base_level,str(targets[0]),str(targets[-1]),
 		tool.template,tool.material,tool.world.builds.revision(),tool.level_lock]
 	if key==_preview_key and body.visible: return
@@ -211,7 +211,7 @@ func _structure_preview() -> bool:
 	else:
 		tool.cost_preview = tool.strokes.build_cost()
 		for id: String in tool.cost_preview:
-			if tool.world.builds.supply.available("local",id)<int(tool.cost_preview[id]): tint = Color(0.94,0.42,0.36)
+			if tool.world.builds.supply.available(tool.actor(),id)<int(tool.cost_preview[id]): tint = Color(0.94,0.42,0.36)
 		tint = MaterialRegistry.COLOURS.get(tool.material,tint) if tool.build in RiftTool.LIDS and tint!=Color(0.94,0.42,0.36) else tint
 		if tool.build in RiftTool.RISING:
 			var at: Vector2i = tool.target_column
@@ -232,7 +232,7 @@ func _structure_preview() -> bool:
 			var height := maxi(int(StructureLayer.KINDS[tool.build].height),1)
 			for column: Vector2i in StructureLayer.footprint(tool.build,at,tool.build_rot): boxes.append([column,level,height])
 			if view!=null:
-				var free := tool.world.builds.plot_free(at,StructureAuthority.STAGE_HALF[0]) and layer.core_of("local").is_empty()
+				var free := tool.world.builds.plot_free(at,StructureAuthority.STAGE_HALF[0]) and layer.core_of(tool.actor()).is_empty()
 				view.preview_plot = {"column":at,"half":StructureAuthority.STAGE_HALF[0],"ok":free} if tool.build=="core" else {}
 		else:
 			if view!=null: view.preview_plot = {}

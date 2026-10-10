@@ -210,7 +210,7 @@ func interact() -> bool:
 var _serial := 0
 func _intent(op: String, fields: Dictionary) -> Dictionary:
 	_serial += 1
-	var intent := {"intent_id":"local:base:%d:%d" % [Time.get_ticks_msec(),_serial],"actor":"local","op":op,"base_revision":world.builds.revision()}
+	var intent := {"intent_id":"%s:base:%d:%d" % [app.player.actor_id,Time.get_ticks_msec(),_serial],"actor":app.player.actor_id,"op":op,"base_revision":world.builds.revision()}
 	intent.merge(fields)
 	return intent
 
@@ -227,11 +227,11 @@ func submit(op: String, fields: Dictionary) -> Dictionary:
 ## echo stays where they fell, they respawn at their core.
 func defeated() -> void:
 	var feet: Vector3 = app.player.global_position
-	var share: Dictionary = app.session.world.defeat("local")
-	var echo := world.builds.supply.drop_echo("local",feet,share)
+	var share: Dictionary = app.session.world.defeat(app.player.actor_id)
+	var echo := world.builds.supply.drop_echo(app.player.actor_id,feet,share)
 	if not echo.is_empty(): world.structures_changed.emit({"placed":[echo.id]})
 	# A4.5: the bed last slept in comes before the core.
-	var bed := world.structures.bed_of("local")
+	var bed := world.structures.bed_of(app.player.actor_id)
 	_bed = {}
 	_ladder = {}
 	_chair = {}
@@ -248,7 +248,7 @@ func defeated() -> void:
 		app.player.set_physics_process(false)
 		say(DuskrootLocale.t("BASE_RESPAWN_ECHO") if not echo.is_empty() else DuskrootLocale.t("MSG_COLLAPSED"))
 		return
-	var core := world.builds.respawn_core("local")
+	var core := world.builds.respawn_core(app.player.actor_id)
 	if core.is_empty():
 		app.reset_position()
 	else:
@@ -303,7 +303,7 @@ func _update_home(delta: float) -> void:
 		var water := world.water_level_at(feet)
 		var view_floor := floor if is_nan(water) else maxi(floor,floori(water/TerrainEdits.STEP_METRES))
 		world.structure_view.depth_view.follow(column,view_floor,not room.is_empty())
-	if at_home: app.session.world.home_regen("local",delta,int(room.get("comfort",0)))
+	if at_home: app.session.world.home_regen(app.player.actor_id,delta,int(room.get("comfort",0)))
 
 ## Comfort step of a room (user 2026-09-28): the number of different
 ## decoration kinds on its floor (table, chair, shelf, rug, plant, picture,
@@ -374,7 +374,7 @@ func _update_bed(delta: float) -> void:
 			if _step_fade(1.0):
 				woke_in_bed = true
 				app.session.world.next_day()
-				app.session.world.rest("local")
+				app.session.world.rest(app.player.actor_id)
 				_bed.phase = "light"
 				_bed.timer = -0.4
 		"light":
@@ -387,10 +387,10 @@ func _update_bed(delta: float) -> void:
 					_sfx(&"sfx_ply_rested")
 				_bed = {}
 
-## Every player of the world lies in a bed (single player: only "local").
+## Every player of the world lies in a bed (single player: only this machine's actor).
 func _all_asleep() -> bool:
 	for player_id: String in app.session.world.state.players:
-		if player_id!="local": return false
+		if player_id!=app.player.actor_id: return false
 	return true
 
 ## The fade toward `goal` alpha in hard steps (no interpolation); true when reached.

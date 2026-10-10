@@ -246,6 +246,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	player = Player.new()
 	player.name = "LocalRifthollow"
 	add_child(player)
+	player.actor_id = session.actor_id
 	player_input = LocalPlayerInput.attach(player)
 	# Physics waits for verified spawn ground; see _physics_process.
 	player.set_physics_process(false)
@@ -337,7 +338,7 @@ func _configure_edit_authority() -> void:
 	var authority: TerrainEditAuthority = world_root.authority
 	if authority==null: return
 	authority.actor_position = func(actor: String) -> Variant:
-		return player.global_position if actor=="local" and player!=null and is_instance_valid(player) else null
+		return player.global_position if player!=null and is_instance_valid(player) and actor==player.actor_id else null
 	authority.occupants = func() -> Array: return ActorContact.occupants(get_tree(),player)
 	# The rift tool (A2) replaces the punch and the A1 developer brush.
 	tool = RiftTool.new()
@@ -519,7 +520,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact") and near_trace!=null and is_instance_valid(near_trace) and tool!=null \
-				and tool.read_trace("local",str(near_trace.get_meta("ancient",""))):
+				and tool.read_trace(player.actor_id,str(near_trace.get_meta("ancient",""))):
 			player.clips.play_gesture("interact")
 			get_viewport().set_input_as_handled()
 			return

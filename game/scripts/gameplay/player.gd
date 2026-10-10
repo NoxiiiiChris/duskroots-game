@@ -100,6 +100,9 @@ const PULSE_DEPTH := 0.16
 const PULSE_LIGHT_GAIN := 1.35
 const PULSE_LIGHT_LAG := 0.12
 var controls_enabled := false
+## The actor this body belongs to at the world authority (the app gives it
+## the session's; a body nobody owns has none).
+var actor_id := ""
 ## What the player wants this tick (LocalPlayerInput hands it in; a body
 ## without one stands on this neutral intent).
 var intent := PlayerIntent.new()

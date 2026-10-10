@@ -26,6 +26,10 @@ const RESPAWN_DELAY_SECONDS := 1.8
 ## The top of the local figure's head above its feet (m): its damage
 ## numbers rise from there.
 const HEAD_METRES := 2.3
+## The actor of this machine at the world authority. A single player's is
+## SOLO_ACTOR; A5 sets it from the authenticated session binding.
+const SOLO_ACTOR := "local"
+var actor_id := SOLO_ACTOR
 ## Countdown to the respawn while the local player is dead; negative while alive.
 var _respawn_wait := -1.0
 var autosave_elapsed := 0.0
@@ -83,7 +87,7 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 		candidate.reset_runtime()
 		save_status = response.message
 	else:
-		if element!="" and not candidate.choose_player_element("local",element):
+		if element!="" and not candidate.choose_player_element(actor_id,element):
 			return {"ok":false,"message":DuskrootLocale.t("MSG_ELEMENT_UNAVAILABLE")}
 		var first: Dictionary = candidate_saver.save_game(candidate.state)
 		if not first.ok: return {"ok":false,"message":DuskrootLocale.t("MSG_NEW_WORLD_UNSAVED")+str(first.message)}
@@ -117,7 +121,7 @@ func _process(delta: float) -> void:
 		# Play time counts only while the world runs: this node stands still
 		# in the single-player pause and nothing has started while loading.
 		if stats!=null: stats.add_play(delta)
-		world.set_position("local",app.player.position)
+		world.set_position(actor_id,app.player.position)
 		# The development panel can hold the authority clock still without
 		# freezing movement or presentation.
 		if not time_frozen:
@@ -127,11 +131,11 @@ func _process(delta: float) -> void:
 			autosave_elapsed += delta
 			if autosave_elapsed>=AUTOSAVE_SECONDS: save_session()
 	# The PlayerEntity owns the element; presentation follows it.
-	var record: Entity = world.player_entity("local")
+	var record: Entity = world.player_entity(actor_id)
 	if record!=null and app.player!=null: app.player.apply_element(record.primary_element)
 	if app.hud != null:
 		app.hud.refresh(world,self)
-	status_feedback.update(world.player_effects("local"),app.player,app.particles,delta)
+	status_feedback.update(world.player_effects(actor_id),app.player,app.particles,delta)
 	# Authority clock drives presentation. Neither lighting nor UI owns time.
 	var minute := int(world.state.minute)
 	app.apply_atmosphere(Clock.night_factor(minute))
@@ -161,7 +165,7 @@ func _blow(weather: String, delta: float) -> void:
 
 ## Heartbeat loop while health is low (the HUD bar pulses from the same line).
 func _watch_health() -> void:
-	var vitals: PlayerVitalsState = world.player_vitals("local")
+	var vitals: PlayerVitalsState = world.player_vitals(actor_id)
 	var low := vitals!=null and vitals.alive() and vitals.health<=vitals.health_max*DuskrootHudBar.LOW_FRACTION
 	if low and not app.audio.is_looping(&"low_health"): app.audio.start_loop(&"low_health",&"sfx_ply_low_hp_loop")
 	elif not low and app.audio.is_looping(&"low_health"): app.audio.stop_loop(&"low_health")
@@ -176,20 +180,20 @@ func _physics_process(delta: float) -> void:
 	if app==null or app.player==null or world==null:
 		return
 	if app.player.stamina_spender.is_null():
-		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina("local",cost)
+		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina(actor_id,cost)
 	if not app.player.fell.is_connected(_on_player_fell): app.player.fell.connect(_on_player_fell)
 	if not world.player_hurt.is_connected(_on_player_hurt):
 		world.player_hurt.connect(_on_player_hurt)
 		world.player_healed.connect(_on_player_healed)
 	var wants: bool = app.started and app.world_ready and not app.menu_open and app.player.wants_sprint()
-	app.player.sprint_allowed = world.exert("local",delta,wants)
+	app.player.sprint_allowed = world.exert(actor_id,delta,wants)
 	# Status effects (fragment mobs): the authority ticks them (damage over
 	# time), the player body reads movement factor, stagger and shove.
 	if app.started:
-		world.tick_effects("local",delta)
-		if app.world_root!=null and app.player.grounded() and app.world_root.lava_at(app.player.global_position): world.lava_tick("local",delta)
-	app.player.status.read(world.player_effects("local"))
-	var vitals: PlayerVitalsState = world.player_vitals("local")
+		world.tick_effects(actor_id,delta)
+		if app.world_root!=null and app.player.grounded() and app.world_root.lava_at(app.player.global_position): world.lava_tick(actor_id,delta)
+	app.player.status.read(world.player_effects(actor_id))
+	var vitals: PlayerVitalsState = world.player_vitals(actor_id)
 	if vitals==null or vitals.alive():
 		_respawn_wait = -1.0
 	elif _respawn_wait<0.0:
@@ -210,35 +214,35 @@ func _physics_process(delta: float) -> void:
 ## kills is taken over by the death above.
 func _on_player_fell(height: float) -> void:
 	if not app.started or not app.world_ready: return
-	var vitals: PlayerVitalsState = world.player_vitals("local")
+	var vitals: PlayerVitalsState = world.player_vitals(actor_id)
 	if vitals==null or not vitals.alive(): return
 	var feet: Vector3 = app.player.global_position
 	var ground := FallDamage.ground_at(app.world_root,feet)
 	if ground!=FallDamage.Ground.WATER: app.tremor.kick(feet,FallDamage.kick(height))
 	var share := FallDamage.share(height,ground)
-	if share<=0.0 or not world.damage_player("local",share*vitals.health_max): return
+	if share<=0.0 or not world.damage_player(actor_id,share*vitals.health_max): return
 	app.player.show_hurt(feet)
 	if not vitals.alive(): return
 	if share>=FallDamage.TUMBLE_SHARE: app.player.tumble.begin()
-	elif share>=FallDamage.STAGGER_SHARE: world.apply_effect("local","stagger",FallDamage.STAGGER_SECONDS,1.0,"fall")
+	elif share>=FallDamage.STAGGER_SHARE: world.apply_effect(actor_id,"stagger",FallDamage.STAGGER_SECONDS,1.0,"fall")
 	# The landing pose owns the sprite: the hurt gesture follows it.
 	else: app.player.clips.play_gesture_after("hurt")
 
 ## What the local player loses and gains rises over the figure's head.
 func _on_player_hurt(player_id: String, amount: float, element: String, steady: bool) -> void:
 	var numbers := DamageNumbers.of(app)
-	if player_id=="local" and numbers!=null: numbers.hurt(app.player,HEAD_METRES,amount,element,true,steady)
+	if player_id==actor_id and numbers!=null: numbers.hurt(app.player,HEAD_METRES,amount,element,true,steady)
 
 func _on_player_healed(player_id: String, amount: float) -> void:
 	var numbers := DamageNumbers.of(app)
-	if player_id=="local" and numbers!=null: numbers.heal(app.player,HEAD_METRES,amount)
+	if player_id==actor_id and numbers!=null: numbers.heal(app.player,HEAD_METRES,amount)
 
 ## A4: an echo stays behind, the player respawns at their core.
 func _respawn() -> void:
 	if app.base!=null:
 		app.base.defeated()
 	else:
-		world.rest("local")
+		world.rest(actor_id)
 		app.reset_position()
 		app.audio.play(&"sfx_ply_respawn")
 	save_status = DuskrootLocale.t("MSG_COLLAPSED")
@@ -255,7 +259,7 @@ func day_transition() -> void:
 	if day_seen==world.state.day:
 		return
 	day_seen = int(world.state.day)
-	world.rest("local")
+	world.rest(actor_id)
 	# A4.5: a morning slept through in a bed keeps the player there.
 	if app.base!=null and app.base.woke_in_bed: app.base.woke_in_bed = false
 	else: app.reset_position()

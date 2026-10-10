@@ -285,15 +285,15 @@ func refresh(world: RefCounted, session: Node) -> void:
 		coordinates_label.text = "X %+.1f Y %+.1f Z %+.1f" % [at.x,at.y,at.z]
 	if last_state.get("facing")!=str(player.facing):
 		heading_label.text = "LOOK %s" % FACING_LABELS.get(str(player.facing),"S")
-	var vitals: PlayerVitalsState = world.player_vitals("local") if world.has_method("player_vitals") else null
+	var vitals: PlayerVitalsState = world.player_vitals(player.actor_id) if world.has_method("player_vitals") else null
 	if vitals!=null and last_state.get("vitals_revision",-1)!=vitals.revision:
 		bars[0].set_value(vitals.health/vitals.health_max)
 		bars[1].set_value(vitals.rift_energy/vitals.rift_energy_max)
 		bars[2].set_value(vitals.stamina/vitals.stamina_max)
 	next_state["vitals_revision"] = vitals.revision if vitals!=null else -1
-	var running: StatusEffects = world.player_effects("local") if world.has_method("player_effects") else null
+	var running: StatusEffects = world.player_effects(player.actor_id) if world.has_method("player_effects") else null
 	effects_row.show_effects(running.shown() if running!=null else [])
-	var record: Entity = world.player_entity("local") if world.has_method("player_entity") else null
+	var record: Entity = world.player_entity(player.actor_id) if world.has_method("player_entity") else null
 	if record!=null and (record.entity_revision!=entity_revision_seen or record.primary_element!=element_seen):
 		apply_entity_projection(PlayerEntity.projection(record))
 		entity_revision_seen = record.entity_revision
