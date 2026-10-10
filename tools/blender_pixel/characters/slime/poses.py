@@ -182,6 +182,44 @@ IDLE_SHIVER_POSES = [
     p(0.97),
 ]
 
+# --- REST (user 2026-10-09: the leaf slime rests at night; the clips are every Slime's). It nods and sinks
+# down (sleep_start), breathes slowly lying low with its eyes shut (sleep, a loop) and rights itself with a
+# stretch (sleep_stop). A form's sprout hangs meanwhile: the tuft tilts forward and runs flat and wide.
+SPROUT_HANG_DEG, SPROUT_HANG_FLAT, SPROUT_HANG_WIDE = 14.0, 0.5, 0.12
+
+
+def resting(pose: dict, hang: float = 1.0, shut: bool = True) -> dict:
+    """A pose of the rest: the eyes shut (the control bone LID) and a form's sprout hanging by `hang`
+    (0: carried as in any pose, 1: flat). Bones a body does not have are skipped by the action builder."""
+    out = dict(pose)
+    if shut:
+        out["LID"] = {"loc": (0.0, 1.0, 0.0)}
+    if hang:
+        wide = 1.0 + SPROUT_HANG_WIDE * hang
+        out["SPROUT"] = {"rot": (SPROUT_HANG_DEG * hang, 0.0, 0.0), "scale": (wide, 1.0 - SPROUT_HANG_FLAT * hang, wide)}
+    return out
+
+
+# sleep_start: 4 poses (200, 200, 200, 300 ms): nod, sink (the eyes fall shut), low, down.
+SLEEP_START_POSES = [
+    resting(p(0.90, lean=4, spread=0.006, cap=6), hang=0.25, shut=False),
+    resting(p(0.78, lean=5, spread=0.012, foot=0.008, cap=9), hang=0.5),
+    resting(p(0.68, lean=3, spread=0.016, foot=0.014, cap=11, cap_k=0.94), hang=0.8),
+    resting(p(0.62, spread=0.018, foot=0.018, cap=12, cap_k=0.9)),
+]
+# sleep: 6 poses of 300 ms, a slow breath (out, in, in, full, out, out): (height, lobes out, rim out).
+_BREATH = [(0.62, 0.018, 0.018), (0.64, 0.016, 0.017), (0.67, 0.014, 0.015),
+           (0.69, 0.012, 0.013), (0.67, 0.014, 0.015), (0.64, 0.016, 0.017)]
+SLEEP_POSES = [resting(p(k, spread=spread, foot=foot, cap=12, cap_k=0.9)) for k, spread, foot in _BREATH]
+# sleep_stop: 5 poses (200, 100, 300, 100, 200 ms): stir, rise (the eyes open), stretch, squash back, settle.
+SLEEP_STOP_POSES = [
+    resting(p(0.70, spread=0.012, foot=0.010, cap=8), hang=0.7),
+    resting(p(0.86, lean=-4, cap=-3), hang=0.3, shut=False),
+    p(1.16, top_k=1.06, cap=-8),
+    p(0.92, spread=0.008, cap=4),
+    p(0.97),
+]
+
 # --- SPIT (user 2026-10-09, the second attack): it swells (0.5 s to read), snaps forward and flings a
 # lump of gel. Events: release 500 (pose 4), recovery end 1000.
 SPIT_POSES = [

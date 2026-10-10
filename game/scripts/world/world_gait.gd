@@ -22,6 +22,8 @@ const BUSH_SPEED := 0.85
 ## Speed factor per gait. Deep water is closed off; swimming keeps the full
 ## speed until its mechanic is decided.
 const SPEED := {"":1.0,"wade":SHALLOW_SPEED,"pond":POND_SPEED,"stream":STREAM_SPEED,"brook":STREAM_SPEED,"trudge":TRUDGE_SPEED,"bush":BUSH_SPEED,"swim":1.0}
+## The gaits of open water (lava too is a "pond").
+const WATER := ["wade","stream","brook","pond","swim"]
 ## Biomes and built materials whose ground is trudged through.
 const TRUDGE_BIOMES := ["snow","swamp"]
 const TRUDGE_MATERIALS := ["snow"]

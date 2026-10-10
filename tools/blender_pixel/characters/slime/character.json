@@ -36,7 +36,15 @@
       66,
       70
     ],
-    "reference_note": "eye_source 'reference': eye pixels (band eye) of the South reference inside reference_box [x0,y0,x1,y1) (excludes the 248 gloss spots); mask written to textures/slime_eyes_ref.png"
+    "reference_note": "eye_source 'reference': eye pixels (band eye) of the South reference inside reference_box [x0,y0,x1,y1) (excludes the 248 gloss spots); mask written to textures/slime_eyes_ref.png",
+    "shut": {
+      "rows": [
+        60,
+        62
+      ],
+      "widen": 1,
+      "note": "User 2026-10-09 (the rest): the shut eyes, a flat bar per eye over these rows of the reference (from the top, end exclusive), `widen` pixels out to both sides of the open eye; mask written to textures/slime_eyes_shut.png, blended in by the control bone LID"
+    }
   },
   "bands": {
     "outline": [
@@ -653,6 +661,144 @@
         ],
         "movement_weights": [
           0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "sleep_start": {
+      "action": "SLIME_SLEEP_START",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        300
+      ],
+      "frame_semantics": [
+        "nod",
+        "sink",
+        "low",
+        "down"
+      ],
+      "frame_count_rationale": "User 2026-10-09 (the leaf slime's night rest, a new clip): it nods, sinks and lies down, its eyes fall shut; 4 poses, 900 ms",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "sleep": {
+      "action": "SLIME_SLEEP",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "out",
+        "in",
+        "in",
+        "full",
+        "out",
+        "out"
+      ],
+      "frame_count_rationale": "User 2026-10-09 (night rest): a slow breath lying low, the eyes shut; 6 poses, 1800 ms loop (the idle breathes in 1200 ms)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pose_style_level": "neutral"
+    },
+    "sleep_stop": {
+      "action": "SLIME_SLEEP_STOP",
+      "frame_start": 1,
+      "frame_end": 15,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        300,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "stir",
+        "rise",
+        "stretch",
+        "squash",
+        "settle"
+      ],
+      "frame_count_rationale": "User 2026-10-09 (night rest): it stirs, opens its eyes, stretches and settles into the stance; 5 poses, 900 ms",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
           0,
           0,
           0,
@@ -2032,6 +2178,149 @@
             "clip": "spawn"
           }
         ]
+      },
+      {
+        "title": "Nachtruhe (alle Formen; im Spiel ruht der Blatt-Slime nachts)",
+        "note": "Drei Clips: Einsinken (4 Posen, 0,9 s), Schlaf-Schleife (6 Posen je 300 ms), Aufwachen mit Strecken (5 Posen, 0,9 s). Die Augen schliessen sich (Steuerknochen LID, zweite Augenmaske), der Spross haengt flach.",
+        "rows": [
+          {
+            "label": "Blattspross \u00b7 Einsinken",
+            "form": "sprout",
+            "version": "v4",
+            "clip": "sleep_start"
+          },
+          {
+            "label": "Blattspross \u00b7 Schlaf-Schleife",
+            "form": "sprout",
+            "version": "v4",
+            "clip": "sleep"
+          },
+          {
+            "label": "Blattspross \u00b7 Aufwachen",
+            "form": "sprout",
+            "version": "v4",
+            "clip": "sleep_stop"
+          },
+          {
+            "label": "Standard \u00b7 Schlaf-Schleife",
+            "version": "v4",
+            "clip": "sleep"
+          },
+          {
+            "label": "Magma \u00b7 Schlaf-Schleife",
+            "form": "magma",
+            "version": "v4",
+            "clip": "sleep"
+          },
+          {
+            "label": "Pf\u00fctze \u00b7 Schlaf-Schleife",
+            "form": "puddle",
+            "version": "v4",
+            "clip": "sleep"
+          }
+        ]
+      },
+      {
+        "title": "Neue Formen (2026-10-09): Eisstacheln (Frost), Steinkappe (Erde), Leuchtkern (Stern), Kristallh\u00fclle (Mond)",
+        "note": "Eigene volle Bilds\u00e4tze. Der Leuchtkern l\u00e4uft im Spiel in Wellen und hat ein echtes Licht.",
+        "rows": [
+          {
+            "label": "Eisstacheln \u00b7 idle",
+            "form": "spikes",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Eisstacheln \u00b7 ruhiger H\u00fcpfer",
+            "form": "spikes",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Eisstacheln \u00b7 hoher Sprung",
+            "form": "spikes",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Eisstacheln \u00b7 Schlaf",
+            "form": "spikes",
+            "version": "v4",
+            "clip": "sleep"
+          },
+          {
+            "label": "Steinkappe \u00b7 idle",
+            "form": "stone",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Steinkappe \u00b7 ruhiger H\u00fcpfer",
+            "form": "stone",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Steinkappe \u00b7 hoher Sprung",
+            "form": "stone",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Steinkappe \u00b7 Schlaf",
+            "form": "stone",
+            "version": "v4",
+            "clip": "sleep"
+          },
+          {
+            "label": "Leuchtkern \u00b7 idle",
+            "form": "core",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Leuchtkern \u00b7 ruhiger H\u00fcpfer",
+            "form": "core",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Leuchtkern \u00b7 hoher Sprung",
+            "form": "core",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Leuchtkern \u00b7 Schlaf",
+            "form": "core",
+            "version": "v4",
+            "clip": "sleep"
+          },
+          {
+            "label": "Kristallh\u00fclle \u00b7 idle",
+            "form": "crystal",
+            "version": "v4",
+            "clip": "idle"
+          },
+          {
+            "label": "Kristallh\u00fclle \u00b7 ruhiger H\u00fcpfer",
+            "form": "crystal",
+            "version": "v4",
+            "clip": "hop"
+          },
+          {
+            "label": "Kristallh\u00fclle \u00b7 hoher Sprung",
+            "form": "crystal",
+            "version": "v4",
+            "clip": "attack_high"
+          },
+          {
+            "label": "Kristallh\u00fclle \u00b7 Schlaf",
+            "form": "crystal",
+            "version": "v4",
+            "clip": "sleep"
+          }
+        ]
       }
     ]
   },
@@ -2094,6 +2383,74 @@
           "range_m": 3.2
         }
       }
+    },
+    "spikes": {
+      "element": "frost",
+      "attachment": "spikes",
+      "sheet": "row 4, 5th (ice spikes over the top and the back; picked 2026-10-09 over the crown of row 2, 4th)"
+    },
+    "stone": {
+      "element": "earth",
+      "attachment": "stone",
+      "sheet": "a stone cap (the user's pick 2026-10-09)"
+    },
+    "core": {
+      "element": "star",
+      "material": "core",
+      "sheet": "row 3, 2nd (a glowing core)",
+      "game": {
+        "glow": [
+          255,
+          244,
+          200
+        ],
+        "ember": [
+          236,
+          196,
+          120
+        ],
+        "flow": 0.3,
+        "halo": {
+          "source": "band",
+          "radius": 2,
+          "strength": 0.5
+        },
+        "light": {
+          "energy": 0.6,
+          "range_m": 2.2
+        }
+      }
+    },
+    "crystal": {
+      "element": "moon",
+      "material": "crystal",
+      "facets": {
+        "faces": 90,
+        "jag": 0.1,
+        "crest": 1.8,
+        "from": 0.55,
+        "seed": 11
+      },
+      "sheet": "row 1, 1st (a crystal shell)",
+      "max_spread": 1.5,
+      "max_spread_note": "its jagged corners reach farther out than the gel: the widest its death and spawn puddles are scaled across so they stay in the 96 px frame"
+    }
+  },
+  "forms_later": {
+    "note": "User 2026-10-09: put back for later (every element has its form). Move an entry into forms to build it (build_master.py --form=<id>).",
+    "drop": {
+      "element": "",
+      "shape": {
+        "flatten": 1.0,
+        "tip": {
+          "from": 0.38,
+          "pinch": 0.96,
+          "power": 1.25,
+          "rise": 0.22,
+          "lean": 0.1
+        }
+      },
+      "sheet": "row 4, 4th (the drop shape)"
     }
   }
 }

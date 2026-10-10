@@ -33,6 +33,12 @@ const LUNGES: Array[String] = ["attack","attack_low","attack_high"]
 const IDLE_VARIANTS: Array[String] = ["idle_look","idle_bubble","idle_melt","idle_shiver"]
 ## Clips that play once and then hand back to the idle (death holds its last pose).
 const ONE_SHOT_INTERRUPTS: Array[String] = ["hurt","spawn"]
+## Its rest (SlimeBrain: the leaf slime at night): it settles, sleeps in a
+## loop and rights itself. A form without these clips rests in its stance.
+const SLEEP_START := "sleep_start"
+const SLEEP := "sleep"
+const SLEEP_STOP := "sleep_stop"
+const SLEEP_CLIPS: Array[String] = [SLEEP_START,SLEEP,SLEEP_STOP]
 ## World metres per texel (user 2026-09-29, prop stage: the normal slime
 ## reads 0.7 m beside the player; SlimeBrain.SIZES scale the classes).
 const PIXEL_SIZE := 0.0144
@@ -46,6 +52,9 @@ const PUSH_RADIUS := 0.29
 ## Share of its height the slime sinks into snow or sand at most: its eyes
 ## sit low on the body and stay free (GroundCoverField.SINK_META).
 const COVER_SINK_SHARE := 0.1
+## A slime that does not sink (`sinks`) caps a layer this far over its base
+## (m): 0 would hide it as deep as the layer lies.
+const NO_SINK_M := 0.005
 ## A lunge touches the player when the centres come within both body radii
 ## plus CONTACT_MARGIN (bodies collide, so the reach must exceed their sum).
 const CONTACT_MARGIN := 0.27
@@ -106,6 +115,10 @@ var hit_ids := {}
 ## It ducks under a blow (duck): the clip runs through, whatever it wants
 ## meanwhile, and is heard by the duck's own sound alone.
 var ducking := false
+## It rests (sleep, wake): the sleep's loop shows until it is woken.
+var asleep := false
+## Whether it sinks into snow and sand (a frost slime does not, SlimeBrain).
+var sinks := true
 var contact_targets: Array[Node3D] = []
 var paused := false
 var locomotion_enabled := true
@@ -204,7 +217,7 @@ func _apply_body() -> void:
 	eye_material.set_shader_parameter("depth_radius",body_radius)
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*body_scale)
-	set_meta(GroundCoverField.SINK_META,capsule.height*COVER_SINK_SHARE)
+	set_meta(GroundCoverField.SINK_META,capsule.height*COVER_SINK_SHARE if sinks else NO_SINK_M)
 	form.fit(self)
 
 ## A blow met the body (WorldImpacts): its driver decides what it does.
@@ -267,13 +280,14 @@ func begin(clip: String) -> void:
 ## turned in the facing it leaves).
 func _may_cut() -> bool:
 	if height_px>GROUND_PX or ducking: return false
-	if state!=WALK: return state==IDLE or state in IDLE_VARIANTS
+	if state!=WALK: return state==IDLE or state in IDLE_VARIANTS or state in SLEEP_CLIPS
 	return walker.resting() or not (walker.runtime.turns.has(walker.clip) or walker.clip==str(walker.runtime.stand_turns.hop))
 
 ## Hit reaction: breaks off the idle and a hop on the ground only (user decision 2026-09-25).
 func play_hurt() -> bool:
 	if dead or not data.timing_ms.has("hurt") or not (state=="hurt" or _may_cut()): return false
 	walker.halt()
+	asleep = false
 	begin("hurt")
 	_sfx(SOUND_HURT)
 	return true
@@ -300,8 +314,25 @@ func play_variant(clip: String) -> bool:
 	begin(clip)
 	return true
 
+## It lies down to rest where it stands and sleeps until it is woken. False
+## while it cannot (in the air, turning, acting).
+func sleep() -> bool:
+	if dead or asleep: return asleep
+	if acting() or not walker.resting() or not _may_cut(): return false
+	asleep = true
+	moving = false
+	if data.timing_ms.has(SLEEP_START) and data.timing_ms.has(SLEEP): begin(SLEEP_START)
+	elif state!=IDLE: begin(IDLE)
+	return true
+
+## It wakes and rights itself; `at_once`: it is up without that (startled).
+func wake(at_once: bool = false) -> void:
+	if not asleep: return
+	asleep = false
+	if state in SLEEP_CLIPS: begin(IDLE if at_once or not data.timing_ms.has(SLEEP_STOP) else SLEEP_STOP)
+
 func busy() -> bool:
-	return state in ONE_SHOT_INTERRUPTS or ducking
+	return state in ONE_SHOT_INTERRUPTS or ducking or state==SLEEP_STOP
 
 ## It wants to go along `direction` in `gait_name` (zero: to stand).
 func request_walk(direction: Vector3, gait_name: String = GAIT_CALM) -> void:
@@ -345,9 +376,12 @@ func re_aim(direction: Vector3) -> void:
 func acting() -> bool:
 	return not pending.is_empty() or state in LUNGES or state==SPIT
 
-func kill() -> void:
+## It dies and melts where it stands; `quiet`: without its death's sound (a
+## slime whose time of day is over melts away).
+func kill(quiet: bool = false) -> void:
 	if dead: return
 	dead = true
+	asleep = false
 	pending = ""
 	moving = false
 	hit_ids.clear()
@@ -356,7 +390,7 @@ func kill() -> void:
 	if state==WALK: begin(IDLE)
 	falling_after_death = height_px>GROUND_PX
 	fall_speed = 0.0
-	_sfx(SOUND_DEATH)
+	if not quiet: _sfx(SOUND_DEATH)
 	if not falling_after_death: begin(DEATH)
 
 func hit_window(t: float) -> bool:
@@ -435,7 +469,7 @@ func _advance_own(delta: float) -> void:
 		var finish := duration_ms()
 		if time_ms>=finish-TIME_EPS:
 			if state==DEATH: return
-			begin(state if state in LUNGES and preview_loop else IDLE)
+			begin(_next_clip())
 			finish = duration_ms()
 		var pose := frame_at(time_ms)
 		var pose_end := 0.0
@@ -466,6 +500,12 @@ func _advance_own(delta: float) -> void:
 				if is_equal_approx(time_ms,float(events[key])) and key!="anticipation": emit_marker(key)
 			if frame_at(time_ms)!=pose: _pose_sound(frame_at(time_ms))
 		_set_height(float(data.height_px[state][frame_at(time_ms)]))
+
+## The clip its own clip hands over to where it ends: the sleep's loop while
+## it rests, else the stance.
+func _next_clip() -> String:
+	if state in LUNGES and preview_loop: return state
+	return SLEEP if asleep and (state==SLEEP_START or state==SLEEP) else IDLE
 
 ## A lunge's pose ended: the body makes that pose's way (library.json
 ## travel_m, times lunge_scale) along the way the lunge took.

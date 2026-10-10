@@ -60,6 +60,9 @@ KEYED = {
     "idle_bubble": poses.IDLE_BUBBLE_POSES,
     "idle_melt": poses.IDLE_MELT_POSES,
     "idle_shiver": poses.IDLE_SHIVER_POSES,
+    "sleep_start": poses.SLEEP_START_POSES,
+    "sleep": poses.SLEEP_POSES,
+    "sleep_stop": poses.SLEEP_STOP_POSES,
     "spit": poses.SPIT_POSES,
     "death": poses.DEATH_POSES,
     "hurt": poses.HURT_POSES,
@@ -106,7 +109,14 @@ def stylize(pose: dict, style: dict) -> dict:
 # flatter (`press` of its height per unit of stretch, never below `low`) and drawn in (`shrink` per unit,
 # never below `least`), so the tallest poses stay inside the frame. Widening it there, or letting it lean
 # with the body, turned the tuft into a disc facing the camera that left the frame (QA, 2026-10-09).
-SWING = {"SPROUT": {"tip": 0.4, "level": 0.4, "press": 1.4, "low": 0.35, "shrink": 0.6, "least": 0.7}}
+# A pose may pose the attachment itself beside that (the rest: it hangs): its rotation is added, its scale
+# multiplied (poses.resting).
+# Crystals and a stone cap are stiff: they swing less than leaves and are pressed less flat; the cap is not
+# drawn in at all (a narrower cap showed its inside over a stretched body). `own_size`: it does not grow with
+# the top and the tip it hangs on either (the spikes left the frame where they swell, idle_bubble).
+SWING = {"SPROUT": {"tip": 0.4, "level": 0.4, "press": 1.4, "low": 0.35, "shrink": 0.6, "least": 0.7},
+         "SPIKES": {"tip": 0.15, "level": 0.4, "press": 0.9, "low": 0.5, "shrink": 0.5, "least": 0.72, "own_size": True},
+         "STONE": {"tip": 0.15, "level": 0.2, "press": 0.5, "low": 0.7, "shrink": 0.0, "least": 1.0}}
 
 
 def _swung(pose: dict, bone: str) -> dict:
@@ -121,8 +131,14 @@ def _swung(pose: dict, bone: str) -> dict:
     small = max(swing["least"], 1.0 - swing["shrink"] * stretch)
     # the body's squash would flatten the leaves with it: they keep their own height and width
     keep = (small / squash[0], small * flat / squash[1], small / squash[2])
-    return {"rot": (swing["tip"] * tip[0] - swing["level"] * (body[0] + top[0]), 0.0,
-                    swing["tip"] * tip[2] - swing["level"] * (body[2] + top[2])), "scale": keep}
+    if swing.get("own_size"):
+        for carrier in ("TOP", "CAP"):
+            keep = tuple(k / c for k, c in zip(keep, pose.get(carrier, {}).get("scale", (1.0, 1.0, 1.0))))
+    own = pose.get(bone, {})
+    turn, grow = own.get("rot", (0.0, 0.0, 0.0)), own.get("scale", (1.0, 1.0, 1.0))
+    return {"rot": (swing["tip"] * tip[0] - swing["level"] * (body[0] + top[0]) + turn[0], turn[1],
+                    swing["tip"] * tip[2] - swing["level"] * (body[2] + top[2]) + turn[2]),
+            "scale": tuple(k * g for k, g in zip(keep, grow))}
 
 
 def _set(pb, ch):

@@ -22,7 +22,7 @@ The development panel (Animation Lab) grants +100 XP. Regression:
 resident chunks:
 
 - **Spawning:** deterministic per world seed and chunk
-  (`MobDirector.spawn_for`, `moosling_for`, `fadenfuchs_for`); Slime and
+  (`SlimeHabitat.site` and `group`, `moosling_for`, `fadenfuchs_for`); Slime and
   Fadenfuchs element per individual (celestial elements 0.9 %), Moosling
   always nature (`AncientRegistry.fragment_element`). A starter Moosling stands
   near the spawn. No spawns on rift-core plots (`on_plot`). Spawns are a flat

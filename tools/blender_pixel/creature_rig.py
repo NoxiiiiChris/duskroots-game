@@ -125,6 +125,17 @@ def plan_faults(rig, setup: dict) -> list[str]:
     return faults
 
 
+def show_action(rig: bpy.types.Object, action: bpy.types.Action) -> None:
+    """The rig reset to its rest pose and playing `action`: an action that does not key every bone must not
+    inherit the clip shown before (a turned or lying root)."""
+    for bone in rig.pose.bones:
+        bone.location, bone.rotation_euler, bone.scale = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
+    rig.animation_data_create()
+    rig.animation_data.action = action
+    if hasattr(rig.animation_data, "action_slot") and action.slots:
+        rig.animation_data.action_slot = action.slots[0]
+
+
 def ik_misses(rig, legs: list[dict], frames: dict[str, list[int]], tolerance: float) -> list[str]:
     """Key poses in which a leg does not reach its paw: per action (name -> key frames) and leg, how far the
     chain's tip stays from its IK control (m, beyond `tolerance`). A planned gait puts the paws where the

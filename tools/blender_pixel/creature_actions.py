@@ -8,7 +8,8 @@ CONSTANT (stepped, checked per fcurve) and at least 2 timeline frames apart at 2
 IK constraints whatever their names), applied by stylize.
 
 Pose = {bone: {"rot": (x, y, z) degrees local XYZ, "loc": (x, y, z) m, "scale": (x, y, z)}}; a pose with the
-key "_fixed" is keyed without stylization.
+key "_fixed" is keyed without stylization. A creature with character.json rig_setup.ground_guards gets every
+pose fitted to the ground as it is keyed (see guarded), but for poses with the key "_off_ground".
 """
 from __future__ import annotations
 
@@ -17,14 +18,17 @@ import math
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 from clip_motion import FX_KEY
 from creature_gait import KEY_GAP
+from creature_reach import OFF_GROUND
 
 CHANNELS = ("location", "rotation_euler", "scale")
 DEFAULT_STYLE = {"body": 1.0, "squash": 1.0, "stride": 1.0}
 SCALE_LIMITS = (0.1, 2.2)
 MIN_KEY_GAP = KEY_GAP
+GUARD_STEPS = 14    # halvings of a ground guard's search (its `max_deg` / 2^14: far below a pixel)
 
 
 def squash(k: float) -> tuple[float, float, float]:
@@ -91,13 +95,63 @@ def set_channels(target, ch: dict) -> None:
     target.scale = ch.get("scale", (1, 1, 1))
 
 
-def _key_all(rig, frame: int, pose: dict, bones: list[str]) -> None:
+def _pose_all(rig: bpy.types.Object, pose: dict, bones: list[str]) -> None:
     for name in bones:
         pb = rig.pose.bones[name]
         pb.rotation_mode = "XYZ"
         set_channels(pb, pose.get(name, {}))
+
+
+def _key_all(rig, frame: int, pose: dict, bones: list[str]) -> None:
+    _pose_all(rig, pose, bones)
+    for name in bones:
         for c in CHANNELS:
-            pb.keyframe_insert(c, frame=frame)
+            rig.pose.bones[name].keyframe_insert(c, frame=frame)
+
+
+def _guard_clearance(rig: bpy.types.Object, points: list[tuple]) -> float:
+    """How far the lowest guarded point is above its floor (negative: below it)."""
+    bpy.context.view_layer.update()
+    return min((rig.pose.bones[bone].matrix @ rest).z - floor for bone, rest, floor in points)
+
+
+def guarded(rig: bpy.types.Object, pose: dict, bones: list[str], guards: list[dict], what: str) -> dict:
+    """The pose with its ground guards applied (character.json rig_setup.ground_guards). A part that hangs out
+    in front of or behind the body (a beetle's mandibles) dips below the ground as soon as the body leans, and
+    a sprite has no ground to hide it. Each guard turns its `bones` about `axis` (0, 1, 2 = local x, y, z;
+    `sign` 1 or -1 = the way that lifts) by the least angle that keeps its `points` (each riding on its bone,
+    `at` in the rig's rest space) `floor` m above the ground (a point may name its own `floor`), up to
+    `max_deg`; a pose it cannot lift that far is an error. The guards work in their listed order (a head before
+    the jaws that hang on it). Call it with no action on the rig: the pose is set on the bones and measured."""
+    _pose_all(rig, pose, bones)
+    out = dict(pose)
+    for guard in guards:
+        points = [(p["bone"], rig.pose.bones[p["bone"]].bone.matrix_local.inverted() @ Vector(p["at"]),
+                   p.get("floor", guard["floor"])) for p in guard["points"]]
+        if _guard_clearance(rig, points) >= 0.0:
+            continue
+        axis, sign = guard["axis"], guard["sign"]
+        base = {name: rig.pose.bones[name].rotation_euler[axis] for name in guard["bones"]}
+
+        def lifted(deg: float) -> float:
+            for name, angle in base.items():
+                rig.pose.bones[name].rotation_euler[axis] = angle + sign * math.radians(deg)
+            return _guard_clearance(rig, points)
+
+        low, high = 0.0, float(guard["max_deg"])
+        if lifted(high) < 0.0:
+            raise ValueError(f"{what}: the ground guard of {guard['bones']} cannot lift its points above "
+                             f"their floor within {high:g} degrees")
+        for _ in range(GUARD_STEPS):
+            mid = (low + high) / 2
+            low, high = (mid, high) if lifted(mid) < 0.0 else (low, mid)
+        lifted(high)
+        for name in guard["bones"]:
+            channels = dict(out.get(name, {}))
+            rot = list(channels.get("rot", (0.0, 0.0, 0.0)))
+            rot[axis] = round(rot[axis] + sign * high, 3)
+            out[name] = {**channels, "rot": tuple(rot)}
+    return out
 
 
 def fcurves(action):
@@ -143,10 +197,12 @@ def local_modules(here: Path, names: list[str]) -> list:
     return mods
 
 
-def build_action(rig, name: str, keys: dict[int, dict], spec: dict, style: dict | None = None) -> bpy.types.Action:
+def build_action(rig, name: str, keys: dict[int, dict], spec: dict, style: dict | None = None,
+                 guards: list[dict] | None = None) -> bpy.types.Action:
     style = {**DEFAULT_STYLE, **(style or {})}
     ik_targets = frozenset(c.subtarget for pb in rig.pose.bones for c in pb.constraints if c.type == "IK")
-    keys = {f: stylize(p, style, ik_targets) for f, p in keys.items()}
+    off_ground = {f for f, p in keys.items() if OFF_GROUND in p}
+    keys = {f: stylize({b: ch for b, ch in p.items() if b != OFF_GROUND}, style, ik_targets) for f, p in keys.items()}
     frames = sorted(keys)
     if any(b - a < MIN_KEY_GAP for a, b in zip(frames, frames[1:])):
         raise ValueError(f"{name}: keys must be at least {MIN_KEY_GAP} frames apart")
@@ -160,6 +216,9 @@ def build_action(rig, name: str, keys: dict[int, dict], spec: dict, style: dict 
     rig.animation_data.action = None
     # key every bone so a pose never inherits another pose's channels
     bones = sorted(pb.name for pb in rig.pose.bones if pb.parent is not None)  # all but the root bone
+    if guards:
+        keys = {f: keys[f] if f in off_ground else guarded(rig, keys[f], bones, guards, f"{name} frame {f}")
+                for f in frames}
     for f in frames:
         _key_all(rig, f, keys[f], bones)
     if spec.get("loop"):
@@ -175,6 +234,7 @@ def build_all(rig, char_dir: Path, action_keys: dict[str, dict[int, dict]], styl
     """Every animation of character.json; `style` overrides each animation's own "pose_style" (comparison
     variants), absent = neutral."""
     char = json.loads((char_dir / "character.json").read_text())
+    guards = char.get("rig_setup", {}).get("ground_guards")
     return [build_action(rig, spec["action"], action_keys[spec["action"]], spec,
-                         style if style is not None else spec.get("pose_style")).name
+                         style if style is not None else spec.get("pose_style"), guards).name
             for spec in char["animations"].values()]

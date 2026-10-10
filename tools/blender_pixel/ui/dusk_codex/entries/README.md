@@ -49,7 +49,7 @@ player's findings (the save), so a companion form of a being gets its own id.
   (a being: name, element, order, hint) and once discovered (the full card).
   A being can therefore start as a teaser and get its card later. A missing
   field, an unknown layout or source, a folder without a chapter, a duplicate
-  id or order, or more variants than the card shows stops the build with the
+  id or order, or more variants than the card shows (two rows of four) stops the build with the
   entry named.
 - The pixel font covers upper case, umlauts, digits and the card punctuation;
   a character it lacks stops the build (add it to `pixelfont.G`).
