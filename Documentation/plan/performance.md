@@ -1,0 +1,166 @@
+# Performance clean-up plan
+
+State of 2026-10-10. Branch `feature/perf-streaming` (worktree
+`.claude/worktrees/perf-streaming`), not merged. This plan continues the
+code audit of 2026-10-09; the older measuring log is
+`Documentation/progress/performance.md`.
+
+## 1. The user's requirements
+
+- Fix the lag when a world is created and while walking; the world loading
+  in must not be noticeable.
+- **No visual loss.** A change that can alter the picture is shown as
+  before/after pictures with frame times and is taken only when the user
+  releases it. The default of every graphics setting keeps today's picture.
+- Graphics choices are **settings**, so stronger devices keep the choice,
+  and they are **integrated cleanly into the menu** (section 5).
+- Efficient and good-looking: no setting may exist only to hide a defect.
+- Test cadence (2026-10-09): per package only the affected suites. The full
+  suite runs **once at the very end** of this plan, never before each
+  commit; other sessions run suites and renders on the same machine.
+- Questions on look, naming, defaults and scope go to the user through
+  AskUserQuestion, never decided here.
+
+## 2. What is built (commits on the branch)
+
+| Commit | Content |
+|---|---|
+| `6001f1805` | Scatter memo of neighbour chunks, one starter search per world, spawns as chunk jobs |
+| `5858c594f` | `CreatureFrameLoader`: a kind's frames load on threads before its first spawn |
+| `db4e82adb` | One shared `WorldPropCatalog` per run, parsed on the title |
+| `c9651333d` | Setting `graphics/terrain_shadows` (full, efficient, fast; default full), `TerrainShadowMesh`, `TerrainShadowField`, graphics page groups Display and Quality |
+
+Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
+`test_terrain_shadow_mesh.gd`. Tools added: `tests/measure_streaming.gd`,
+`tests/measure_terrain_shadows.gd`.
+
+## 3. What was measured (seed 1, noon, 1280x800, M4 MacBook Air)
+
+Every reading was taken beside Blender renders: orders hold, absolute values
+are too high. Repeat on a quiet machine before deciding anything by them.
+
+- Standing, interleaved: normal 20.3 ms, sun shadow off 10.6, 3D hidden 5.0;
+  props, mob logic, world logic and cover each at most 1.5 ms.
+- Shadow casters: the 25 terrain chunks cost about 8 ms (1.28 million
+  vertices, 834,000 of them in flat tops, 334,000 in cliffs); props,
+  creatures: under 1 ms; the cover casts nothing.
+- Terrain shadow steps at the spawn: full 19.7 ms, efficient 15.5, fast 13.6
+  (second series 20.8 / 17.0 / 14.1). Wall vertices 462,000 and 128,000.
+- Shadow splits (4, 2, 1): about 1 ms, no visible difference. Separate
+  render thread: walk median 22.5 against 24.0 ms.
+- Walk of 45 s at 3.9 m/s: median 23 ms, worst frame 89 ms; no unready
+  chunk inside the view, jobs pending in view 0.4 % of the frames, cover
+  pending 4.5 %, slowest job a cover build of 19.6 ms. World start 10.4 s.
+
+## 4. Open points found on the way
+
+- `test_cave_travel` failed twice on 2026-10-10 with different checks
+  ("the world is ready" among them) while three Blender processes ran; it
+  was green on 2026-10-09. Its wait is bounded. Re-run on a quiet machine
+  first; if it still fails, find the commit.
+- `test_load_job` failed once on "the test world is removed" and passed on
+  the repeat (2026-10-09). Not looked at.
+- Thin bright lines along chunk and cell borders in the captures, in every
+  shadow step and already in captures taken before the shadow walls
+  existed; absent in some captures. Not from the HUD or the tool layer.
+  Cause unknown; check on `main` whether they are older than this branch.
+- The player returned to the spawn in the measuring tool's cliff spot
+  (`CoverSpot.go`): no reading in front of a cliff yet.
+- `Documentation/progress/performance.md` still names `START_DEADLINE_USEC`,
+  which no longer exists in the code.
+- After an edit a chunk casts from its ground mesh until its new walls
+  arrive from the worker (wall steps only).
+
+## 5. Graphics settings, integrated cleanly
+
+Today: `SettingsSchema` holds `graphics/terrain_shadows`;
+`TerrainShadowSettingsAdapter` applies it; `SettingsPages._quality` shows it
+under the group Quality. To do before more settings are added:
+
+1. **One owner per id.** `DisplaySettingsAdapter.ids()` returns every id of
+   the category `graphics` and so also validates the quality ids. Give the
+   display adapter its own id list and move the quality settings to one
+   `GraphicsQualitySettingsAdapter` (replacing the single-setting adapter)
+   that owns all quality ids and hands them to their consumers.
+2. **Schema.** Each quality setting is an enum with named steps, a default
+   that keeps today's picture, a label key and option keys in
+   `data/localization/ui.json` (en and de; insert keys, never re-sort the
+   file). No `confirm` flag: only window changes need the timed confirmation.
+3. **Page.** Rows on the Quality page in a fixed order, strongest effect
+   first; one short note per row only where the effect is not obvious. The
+   page must fit its sheet in both languages (`test_settings_menu` checks
+   it); if the rows outgrow the sheet, page them like the binding rows
+   instead of shrinking gaps.
+4. **Behaviour.** A change applies at once to the open world, without a
+   restart and without a hitch: work goes to workers or the job queue
+   (`TerrainShadowField` is the pattern). Defaults restores today's picture.
+5. **Tests.** Per setting: schema validation, the adapter reaching its
+   consumer, and the page fit. Headless runs have no display: skip, never fake.
+6. **Questions for the user before building** (one batch): presets (low,
+   medium, high, own) above the single rows or not; the step names; which
+   of the settings below are wanted; whether a first start may pick a
+   preset by device or always starts on today's picture.
+
+Candidate settings (each with before/after pictures and frame times):
+
+| Setting | Steps | Effect | Note |
+|---|---|---|---|
+| Terrain shadows | full, efficient, fast | built | default full |
+| Render resolution | native, fixed internal sizes with nearest upscale | large in fullscreen and big windows (up to four times the pixels today) | the pixel look must stay crisp: integer or nearest scaling only |
+| Shadow resolution | 4096, 2048 | unknown; 8192 cost +12 ms earlier | coarser edges: a look step for weak devices |
+| Streaming reach | 5x5, 7x7 | hides pop-in on strong devices | more live chunks and casters; the start still waits for the inner 5x5 only |
+| Prop and creature shadows | on, off | about 1 ms | low value; ask whether it is wanted |
+
+## 6. Work packages, in order
+
+Each package: its own commit, its affected suites, and a reading with the
+measuring tools where it claims a gain.
+
+1. **Quiet baseline.** Re-run both measuring tools and `test_cave_travel`
+   on a quiet machine; write the readings into
+   `Documentation/progress/performance.md`. Check the bright lines on `main`.
+2. **Settings groundwork** (section 5, points 1 to 5) and the question batch
+   (point 6).
+3. **Picture-neutral steady gains.** Drop shadow walls that stand between
+   two tops of one level across a chunk seam (the walls are built per chunk
+   and close every level at its border); try the separate render thread
+   (project setting, then a play test for crashes and for scripts that touch
+   the RenderingServer off the main thread).
+4. **Cover build off the main thread.** First a fingerprint test of the
+   cover instances of fixed chunks (count, positions, kinds), then: the 121
+   rays per quadrant replaced by data the mesher already has, the instance
+   maths on a worker, `queue_neighbours` only where the border really
+   changed. The fingerprint must stay equal.
+5. **Remaining hitches.** Prop planning on a worker (the memo only removed
+   the repeats); no main-thread wait on mesher tasks at eviction (drop the
+   result when it arrives); the job queue checks its budget before a job and
+   large jobs become divisible; tone masks and terrain atlases built on the
+   title or a worker instead of at first biome contact.
+6. **World start.** The loading screen before the world's construction
+   (tied to the menu choreography of A4.95: planet flight, closing book,
+   `LocalLoadJob`; coordinate with that branch), prop jobs counted before
+   the reveal, the hidden 3D world not rendered while loading.
+7. **Further settings** the user chose in package 2, each with pictures.
+8. **Coarser visible tops** (834,000 vertices in flat faces): only if the
+   top shader's per-vertex data allows it; a picture comparison decides.
+9. **End of the plan:** the full suite once, `STATE.md`, the roadmap if a
+   phase changes, then the user decides on the merge into `main`.
+
+After performance, from the audit (`Claude outputs/audit-2026-10-09.md` in
+the main checkout): data loss first (layer runs beyond the reader's limit,
+destructive reload, saving across files, the silent schema 6 to 7 rewrite),
+then the missing tests (SaveSystem, world catalogue, structure authority),
+then architecture (player.gd, simulation inside the presentation), which
+touches movement and input and needs the user's explicit release.
+
+## 7. Traps
+
+- The worktree has no `.tools` engine: set `GODOT_BIN` to the main
+  checkout's `.tools/Godot.app/Contents/MacOS/Godot`.
+- A guard hook refuses any command that names the check script while a
+  Godot process runs anywhere; edit that file with the Edit tool.
+- Measure only windowed, vsync off, interleaved rounds; a covered or
+  minimised window idles and reads too fast.
+- A shadows-only mesh is the walls' form; do not move them to a render
+  layer the camera skips (a reading with that looked like no terrain shadow
+  at all).
