@@ -106,8 +106,16 @@ Readings of 2026-10-10 (second session, machine still loaded: shares only):
   steady render cost, which only packages 7 and 8 touch.
 - The before and after walk against `1a3e69ce4` is still owed (other
   sessions started work during the baseline run).
-- `main` is 12 commits ahead of the branch's base (`7350812f7`): merge it
-  into the branch before the full suite at the plan's end.
+- `main` (`e8f03572d`: player simulation, rift passage, Rifthollow runtime
+  v5) was merged into the branch on 2026-10-10 (`5edf84cf4`); the cover's
+  fingerprint stayed equal. Merge again before the full suite at the plan's
+  end. The player's physics and input are held through `PlayerStillness`
+  now, never `set_physics_process` or `controls_enabled`.
+- Package 5 (2026-10-10): a chunk's water plants are planned on a worker
+  (`2548a7001`; they were 7 ms a chunk and 34 ms at worst of the 29.7 ms
+  planning peak). The scatter's own layers (about 5 ms, 10 at worst) still
+  run in the physics tick: they read the live world (`is_open_ground`).
+  Not yet measured on a quiet machine.
 - The player returned to the spawn in the measuring tool's cliff spot
   (`CoverSpot.go`): no reading in front of a cliff yet.
 - After an edit a chunk casts from its ground mesh until its new walls
