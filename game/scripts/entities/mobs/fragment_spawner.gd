@@ -158,7 +158,7 @@ func _on_defeated(mob: FragmentMob, id: String, kind: String) -> void:
 	director.record_defeat(id)
 	if director.authority!=null:
 		var gains := drops(kind,roll_seed,mob.size_factor)
-		director.authority.credit_matter("local",gains)
+		director.authority.credit_matter(director.credited_actor(),gains)
 		var audio := AudioDirector.of(self)
 		if audio!=null and gains.has(str(KINDS[kind].ingredient)): audio.play(&"sfx_cr_drop_ingredient",mob.global_position)
 	mob.queue_free()

@@ -53,6 +53,11 @@ var fragments := FragmentSpawner.new()
 ## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
 var ground: Callable
 
+## Who a defeated mob's drop goes to: the one player's actor ("" without a
+## player). Attribution to the fighter comes with co-op (A5).
+func credited_actor() -> String:
+	return str(player.actor_id) if is_instance_valid(player) else ""
+
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
 	world.prop_field.clearings.append([starter_position(),3.5])
@@ -316,7 +321,7 @@ func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
 	if authority!=null:
 		# A defeated Slime leaves a little rift essence (A4); the local player
 		# is the only one who fights until co-op attribution (A5).
-		authority.credit_matter("local",{"essence":MaterialRegistry.ESSENCE_SLIME})
+		authority.credit_matter(credited_actor(),{"essence":MaterialRegistry.ESSENCE_SLIME})
 
 ## Every defeated spawn (slimes, fragments) waits RESPAWN_MINUTES and comes
 ## back as a new entity (generation); the authority keeps both. Returns the

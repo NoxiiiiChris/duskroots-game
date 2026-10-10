@@ -266,8 +266,8 @@ func _process(delta: float) -> void:
 		gates.point_out(app.player.global_position,not busy() and app.started and not app.menu_open)
 
 func _hold_player() -> void:
-	app.player.set_physics_process(false)
-	app.player.controls_enabled = false
+	app.player.stillness.hold_physics(PlayerStillness.TRAVEL)
+	app.player.stillness.block_input(PlayerStillness.TRAVEL)
 	app.player.velocity = Vector3.ZERO
 
 ## The way out of this space through the gate at `gate`: the rift draws the
@@ -314,7 +314,7 @@ func _land() -> void:
 	_state = IDLE
 	if app.tool!=null: app.tool.visible = true
 	app.player.fall_watch.forget()
-	app.player.controls_enabled = true
+	app.player.stillness.unblock_input(PlayerStillness.TRAVEL)
 	arrived.emit(str(rift.get("id","")))
 
 ## The raster's reach from its centre (m; at -SOG_BAND nothing is left).
@@ -347,7 +347,7 @@ func _arrive(position: Vector3) -> void:
 	app.focus = position+Vector3(0,0,-1)
 	app.place_camera()
 	app.world_root.set_focus(position)
-	player.set_physics_process(true)
+	player.stillness.release_physics(PlayerStillness.TRAVEL)
 	# The other side opens from its gate.
 	if in_cave(): _sog_centre = (app.world_root as GeneratedWorld).cave.exit_centre
 	_sog_time = 0.0

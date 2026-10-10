@@ -285,6 +285,18 @@ commands = [
     # its test stage (the export with hand layers, waking, the attack choice,
     # every attack's blow, the free fist, the second phase, leaving, death).
     ('elemental-tests', ['--headless', '--script', 'res://tests/test_elemental.gd']),
+    # The player's trajectory (player simulation plan, P1): scripted input on
+    # a fixed stage against the golden record; one tick per frame.
+    ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
+    # The scripted moves the base drives (a ladder's climb and its release),
+    # on a test world: what the trajectory test's stage cannot show.
+    ('scripted-move-tests', ['--headless', '--script', 'res://tests/test_scripted_moves.gd']),
+    # What a save holds, byte for byte: the same play of the authority
+    # writes the golden save, and the golden save survives load and write.
+    ('save-identity-tests', ['--headless', '--script', 'res://tests/test_save_identity.gd']),
+    # The authority's player tick without an app: clock, day change, sprint,
+    # effects, the respawn wait and when a save is due.
+    ('authority-tick-tests', ['--headless', '--script', 'res://tests/test_authority_tick.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

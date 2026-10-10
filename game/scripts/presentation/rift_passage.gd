@@ -69,9 +69,9 @@ func throw(body: Variant, rift: Vector3, landing: Vector3) -> bool:
 
 func _begin(body: Variant, next: Phase, clip: String, from: Vector3, to: Vector3, way: Array[float], lift: Array[float]) -> bool:
 	_body = body
-	body.begin_scripted(from,body.facing)
-	if not body.play_scripted(clip):
-		body.end_scripted(from)
+	body.moves.begin(from,body.facing)
+	if not body.moves.play(clip):
+		body.moves.end(from)
 		return false
 	# A clip that ran before starts at its first pose again.
 	body.visual.set_frame_and_progress(0,0.0)
@@ -95,13 +95,13 @@ func update() -> bool:
 		phase = Phase.NONE
 		return true
 	_place()
-	if not _body.scripted_clip_done(): return false
+	if not _body.moves.clip_done(): return false
 	var thrown := phase==Phase.THROW
 	phase = Phase.NONE
 	_ground_shadow(0.0)
 	if thrown:
 		_holds = false
-		_body.end_scripted(_to)
+		_body.moves.end(_to)
 	else: _body.visible = false
 	_body = null
 	return true
@@ -116,7 +116,7 @@ func release(body: Variant, at: Vector3) -> void:
 	if not held or body==null or not is_instance_valid(body): return
 	body.visible = true
 	if body.contact_shadow!=null: body.contact_shadow.position.y = _shadow_y
-	if body.scripted: body.end_scripted(at)
+	if body.scripted: body.moves.end(at)
 
 func _place() -> void:
 	var pose := clampi(int(_body.visual.frame),0,_way.size()-1)
