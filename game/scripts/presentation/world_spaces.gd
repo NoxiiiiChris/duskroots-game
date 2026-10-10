@@ -20,7 +20,10 @@ extends Node
 ## swapped in the dark, and the raster uncovers the other side from its rift
 ## (the shader global rift_sog of cutaway.gdshaderinc, drawn in the world,
 ## never an overlay), in steps of the world's 100 ms beat. The player is
-## held meanwhile.
+## held meanwhile. One after the other (user 2026-10-09): first the rift
+## draws the figure in, then the raster closes; on the other side the raster
+## opens, then the rift throws the figure out (RiftPassage). Without the
+## figure's clips the raster alone is the way through.
 ##
 ## Local host only for now: the swap is the presentation of "this player is
 ## in that space". A5 replicates spaces server-side (the layout, the rifts
@@ -38,7 +41,7 @@ const SOG_BAND := 5.0
 const SOG_CLOSE_SECONDS := 0.9
 const SOG_OPEN_SECONDS := 1.1
 const BEAT_SECONDS := 0.1
-enum {IDLE, CLOSING, LOADING, RETURNING, OPENING}
+enum {IDLE, PULLING, CLOSING, LOADING, RETURNING, OPENING, THROWING}
 
 var app: Node3D
 ## The rift whose cave is open; empty in the overworld.
@@ -49,6 +52,10 @@ var memory: CaveMemory
 ## The parked overworld: {world, mobs, base, tool, particles, gates}.
 var _overworld := {}
 var _return_position := Vector3.ZERO
+## The gate the player comes out of on the other side.
+var _gate := Vector3.ZERO
+## The figure's part of the way (drawn in, thrown out).
+var _passage := RiftPassage.new()
 ## Left caves with unsaved state: rift id -> {edits, structures, folder,
 ## memory}.
 var _kept := {}
@@ -59,6 +66,8 @@ var _settle := 0
 var _sog_centre := Vector2.ZERO
 var _sog_time := 0.0
 var _after_close := Callable()
+## Where the figure lands on the other side.
+var _landing := Vector3.ZERO
 
 static func create(owner_app: Node3D) -> WorldSpaces:
 	var result := WorldSpaces.new()
@@ -86,6 +95,7 @@ func close() -> void:
 	rift = {}
 	gates = null
 	_forget()
+	_passage.release(app.player,app.player.position if app.player!=null else Vector3.ZERO)
 	_state = IDLE
 	_sog_off()
 
@@ -95,7 +105,7 @@ func darkness() -> float:
 	var closed := 1.0
 	if _state==CLOSING: closed = clampf(_sog_time/SOG_CLOSE_SECONDS,0.0,1.0)
 	elif _state==OPENING: closed = 1.0-clampf(_sog_time/SOG_OPEN_SECONDS,0.0,1.0)
-	elif _state==IDLE: closed = 0.0
+	elif _state==IDLE or _state==PULLING or _state==THROWING: closed = 0.0
 	return 1.0 if in_cave() else closed
 
 ## True while the player is between two spaces.
@@ -128,14 +138,14 @@ func enter(through: Dictionary) -> bool:
 	if TerrainRifts.region_from_id(id)==null: return false
 	var layout := CaveLayout.create(WorldSeed.create(overworld.seed_text),id,int(through.tier),str(through.get("element","")))
 	if layout==null: return false
+	_return_position = app.player.position
 	_hold_player()
-	_close(Vector2((through.origin as Vector3).x,(through.origin as Vector3).z),_swap_in.bind(through,layout))
+	_depart(through.origin,_swap_in.bind(through,layout))
 	return true
 
 func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 	var overworld := app.world_root as GeneratedWorld
 	var id := str(through.id)
-	_return_position = app.player.position
 	_leave_screen(overworld)
 	overworld.parked = true
 	_overworld = {"world":overworld,"mobs":app.mobs,"base":app.base,"tool":app.tool,"particles":app.particles,"gates":gates}
@@ -157,6 +167,7 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 	CaveMemory.show(memory)
 	rift = through
 	_mount(cave,[RiftGates.exit_gate(layout,through)])
+	_gate = gates.fixed[0].origin
 	app.tool.take_over(_overworld.tool)
 	_state = LOADING
 
@@ -164,8 +175,8 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 func leave() -> bool:
 	if busy() or not in_cave(): return false
 	_hold_player()
-	var gate: Dictionary = gates.fixed[0] if gates!=null and not gates.fixed.is_empty() else {"centre":Vector2(app.player.position.x,app.player.position.z)}
-	_close(gate.centre,_swap_out)
+	var gate: Dictionary = gates.fixed[0] if gates!=null and not gates.fixed.is_empty() else {}
+	_depart(gate.get("origin",app.player.position),_swap_out)
 	return true
 
 func _swap_out() -> void:
@@ -186,6 +197,7 @@ func _swap_out() -> void:
 	app.wheel_hud.configure(app.tool)
 	_overworld = {}
 	_sog_centre = rift.get("centre",Vector2(_return_position.x,_return_position.z))
+	_gate = rift.get("origin",_return_position)
 	rift = {}
 	_settle = SETTLE_FRAMES
 	_state = RETURNING
@@ -229,7 +241,7 @@ func reload_all() -> Dictionary:
 	return {"ok":true,"message":""}
 
 func _physics_process(_delta: float) -> void:
-	if _state==IDLE or _state==CLOSING or _state==OPENING or app.player==null: return
+	if (_state!=LOADING and _state!=RETURNING) or app.player==null: return
 	var world := app.world_root as GeneratedWorld
 	if _state==RETURNING:
 		_settle -= 1
@@ -244,22 +256,36 @@ func _physics_process(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	if _state==CLOSING or _state==OPENING: _run_sog(delta)
+	elif _state==PULLING or _state==THROWING: _run_passage()
+	# The tool's crystal floats at the figure's hand: gone with it in a rift.
+	if busy() and app.tool!=null and app.player!=null: app.tool.visible = app.player.visible
 	# The figure's glow leaves its mark on the cave's memory.
-	if memory!=null and app.player!=null and (_state==IDLE or _state==OPENING):
+	if memory!=null and app.player!=null and (_state==IDLE or _state==OPENING or _state==THROWING):
 		if memory.visit(Vector2(app.player.global_position.x,app.player.global_position.z)): memory.texture()
 	if gates!=null and app.player!=null:
 		gates.point_out(app.player.global_position,not busy() and app.started and not app.menu_open)
 
 func _hold_player() -> void:
-	app.player.set_physics_process(false)
-	app.player.controls_enabled = false
+	app.player.stillness.hold_physics(PlayerStillness.TRAVEL)
+	app.player.stillness.block_input(PlayerStillness.TRAVEL)
 	app.player.velocity = Vector3.ZERO
 
-## Starts the Riss-Sog closing on `centre`; `then` runs once nothing is left.
-func _close(centre: Vector2, then: Callable) -> void:
-	_sog_centre = centre
-	_sog_time = 0.0
+## The way out of this space through the gate at `gate`: the rift draws the
+## figure in, then the Riss-Sog closes on it; `then` runs once nothing is left.
+func _depart(gate: Vector3, then: Callable) -> void:
+	_sog_centre = Vector2(gate.x,gate.z)
 	_after_close = then
+	if _passage.pull(app.player,gate): _state = PULLING
+	else: _close()
+
+func _run_passage() -> void:
+	if not _passage.update(): return
+	if _state==PULLING: _close()
+	else: _land()
+
+## Starts the Riss-Sog closing on its centre.
+func _close() -> void:
+	_sog_time = 0.0
 	_state = CLOSING
 	_set_sog(SOG_REACH)
 
@@ -279,9 +305,17 @@ func _run_sog(delta: float) -> void:
 		_set_sog(lerpf(-SOG_BAND,SOG_REACH,open))
 		if _sog_time>=SOG_OPEN_SECONDS:
 			_sog_off()
-			_state = IDLE
-			app.player.controls_enabled = true
-			arrived.emit(str(rift.get("id","")))
+			# The other side is whole: its rift throws the figure out.
+			if _passage.throw(app.player,_gate,_landing): _state = THROWING
+			else: _land()
+
+## The player is on the other side and moves again.
+func _land() -> void:
+	_state = IDLE
+	if app.tool!=null: app.tool.visible = true
+	app.player.fall_watch.forget()
+	app.player.stillness.unblock_input(PlayerStillness.TRAVEL)
+	arrived.emit(str(rift.get("id","")))
 
 ## The raster's reach from its centre (m; at -SOG_BAND nothing is left).
 func _set_sog(reach: float) -> void:
@@ -298,6 +332,11 @@ func _leave_screen(world: GeneratedWorld) -> void:
 
 func _arrive(position: Vector3) -> void:
 	var player: CharacterBody3D = app.player
+	# A figure the rift drew in stays in it until the raster has opened; one
+	# no clip throws out stands there as the raster opens.
+	_landing = position
+	if RiftPassage.throws(player): player.visible = false
+	else: _passage.release(player,position)
 	player.position = position
 	player.bounds = app.world_root.play_bounds()
 	player.safe_spawn = position
@@ -308,7 +347,7 @@ func _arrive(position: Vector3) -> void:
 	app.focus = position+Vector3(0,0,-1)
 	app.place_camera()
 	app.world_root.set_focus(position)
-	player.set_physics_process(true)
+	player.stillness.release_physics(PlayerStillness.TRAVEL)
 	# The other side opens from its gate.
 	if in_cave(): _sog_centre = (app.world_root as GeneratedWorld).cave.exit_centre
 	_sog_time = 0.0

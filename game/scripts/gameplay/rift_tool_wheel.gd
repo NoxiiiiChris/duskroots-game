@@ -29,7 +29,7 @@ func materials() -> Array[String]:
 	var result: Array[String] = []
 	var memory := tool.matter()
 	if memory==null: return result
-	var chests: Dictionary = tool.world.builds.supply.chest_stock("local") if tool.world!=null and tool.world.builds!=null else {}
+	var chests: Dictionary = tool.world.builds.supply.chest_stock(tool.actor()) if tool.world!=null and tool.world.builds!=null else {}
 	for id: String in MaterialRegistry.BUILDABLE:
 		if memory.knows(id) and (memory.amount(id)+int(chests.get(id,0))>0 or id==tool.material): result.append(id)
 	# Nothing in stock and the tool's material unknown: the first one learned.

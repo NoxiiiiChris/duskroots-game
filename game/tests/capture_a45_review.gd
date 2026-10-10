@@ -208,7 +208,7 @@ func _inside_shots() -> void:
 	if not up.is_empty():
 		app.base._grab_ladder(str(up.id),false)
 		app.player.position.y = float(floor)*TerrainEdits.STEP_METRES+1.2
-		app.player.play_scripted("climb",1.0)
+		app.player.moves.play("climb",1.0)
 		for i in range(8): await process_frame
 		await _shot("08_climb",false)
 		app.base._let_go()
@@ -389,6 +389,7 @@ func _point_at(point: Vector3) -> void:
 	var ground := world.terrain_ray(point.x,point.z,app.player.get_rid())
 	var at: Vector3 = ground.position if not ground.is_empty() else point
 	var screen: Vector2 = app.camera.unproject_position(at)
+	app.tool.aimer.pointer = RiftToolAim.Pointer.HELD
 	Input.warp_mouse(screen)
 	var motion := InputEventMouseMotion.new()
 	motion.position = screen

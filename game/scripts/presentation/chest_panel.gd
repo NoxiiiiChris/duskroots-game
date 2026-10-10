@@ -150,7 +150,7 @@ func _strip_halves() -> Array[Vector2]:
 
 func _memory_ids() -> Array[String]:
 	var result: Array[String] = []
-	var memory: MatterMemory = app.session.world.player_matter("local")
+	var memory: MatterMemory = app.session.world.player_matter(app.session.actor_id)
 	if memory==null: return result
 	for id: String in MaterialRegistry.IDS:
 		if memory.knows(id) and memory.amount(id)>0: result.append(id)
@@ -173,7 +173,7 @@ func _draw_panel(_at: Vector2) -> void:
 	draw_texture(_casket_glow,-Vector2.ONE*RiftUiArt.GLOW_PAD)
 	var stored: Dictionary = chest.data.matter
 	_draw_grid(_chest_ids(chest),func(id: String) -> int: return int(stored.get(id,0)))
-	var memory: MatterMemory = app.session.world.player_matter("local")
+	var memory: MatterMemory = app.session.world.player_matter(app.session.actor_id)
 	_draw_strip(_memory_ids(),func(id: String) -> int: return memory.amount(id) if memory!=null else 0)
 	_draw_quick_store(extent)
 

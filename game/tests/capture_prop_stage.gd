@@ -510,7 +510,7 @@ func _shot(name: String, night: float) -> void:
 
 func _atmosphere(night: float) -> void:
 	app.apply_atmosphere(night)
-	for entry: Dictionary in players: entry.node.set_night_glow_factor(night)
+	for entry: Dictionary in players: entry.node.glow.set_night_factor(night)
 
 func _frame_image() -> Image:
 	for i in range(SETTLE_FRAMES): await process_frame

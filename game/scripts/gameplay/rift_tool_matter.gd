@@ -192,7 +192,7 @@ func discover(cells: Array[Vector2i]) -> void:
 	if rises.size()+1>=RiftTool.RAMP_BUILDS and rises.all(func(r: int) -> bool: return r==1): found.append("ramp")
 	var notes: Array[String] = []
 	for shape: String in found:
-		if tool.app.session.world.learn_shape("local",shape):
+		if tool.app.session.world.learn_shape(tool.actor(),shape):
 			notes.append(DuskrootLocale.t("TOOL_LEARNED_SHAPE") % RiftToolWheel.entry_name(ModeWheel.TEMPLATE,shape))
 	if not notes.is_empty():
 		tool.say(" · ".join(notes))

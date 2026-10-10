@@ -313,7 +313,7 @@ func _walk(body: CharacterBody3D, heading: Vector3, jumps: bool, held: bool) -> 
 		body.velocity.x = heading.x
 		body.velocity.z = heading.z
 		if not body.is_on_floor(): body.velocity.y -= PlayerScript.GRAVITY*DELTA
-		elif jumps and frame%JUMP_EVERY==0: body.velocity.y = PlayerScript.JUMP_VELOCITY
+		elif jumps and frame%JUMP_EVERY==0: body.velocity.y = PlayerJump.VELOCITY
 		else: body.velocity.y = 0.0
 		if held: body.velocity = CliffRails.hold(body,body.velocity,DELTA)
 		body.move_and_slide()

@@ -6,6 +6,14 @@ extends RefCounted
 ## vitals authority's to decide (FallDamage, DuskrootSession). A figure
 ## that is dying, arriving or shown in the lab does not fall; a body that
 ## was set down somewhere else starts afresh (forget).
+## It also runs the ledge fall's phases (`update`, moved out of player.gd
+## 2026-10-10, player simulation plan P6): it reads whether the body is
+## grounded, its vertical speed and height and the jump and step phases,
+## and writes fall_phase, fall_heavy and the fall's timers, which the body
+## still owns. In the tick it runs after the body has moved and stepped and
+## before the jump's landing is read.
+
+const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
@@ -30,3 +38,29 @@ func watch() -> void:
 		var height: float = _top-player.position.y
 		_top = NAN
 		if height>0.0: player.fell.emit(height)
+
+# Walking off an edge: after a short airborne delay the fall clip takes over;
+# the landing strength follows the drop height. Jumps never enter this path.
+func update(delta: float) -> void:
+	if player.showcase_active or player.jump_active or player.jump_landing or player.step_hop_active or not player.has_directional_clip("fall"):
+		if player.fall_active or player.fall_landing: player.reset_fall_state()
+		return
+	var phases := AssetCatalog.clip_phases("characters",player.CHARACTER_ID,"fall")
+	if phases.is_empty():
+		return
+	if not player.grounded():
+		if player.fall_airborne==0.0:
+			player.fall_start_y = player.position.y
+		player.fall_airborne += delta
+		if not player.fall_active and player.velocity.y<0.0 and player.fall_airborne>=float(phases.get("start_delay",0.12)):
+			player.fall_phase = PlayerPhases.Fall.FALLING
+			player.fall_elapsed = 0.0
+		return
+	if player.fall_active:
+		var height: float = player.fall_start_y-player.position.y
+		player.fall_phase = PlayerPhases.Fall.NONE
+		if height>=float(phases.get("min_height",0.7)):
+			player.fall_phase = PlayerPhases.Fall.LANDING
+			player.fall_heavy = height>=float(phases.get("heavy_height",2.0))
+			player.fall_land_elapsed = 0.0
+	player.fall_airborne = 0.0

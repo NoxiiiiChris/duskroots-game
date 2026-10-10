@@ -93,7 +93,7 @@ func interrupt() -> void:
 	_base = ""
 	_overlay = ""
 	_idle_wait = 0.0
-	player.glow_flare = 0.0
+	player.glow.flare = 0.0
 	player.stride.rest()
 
 ## The state that shows the gait under the feet.
@@ -115,7 +115,7 @@ func update_float() -> Vector3:
 	var afloat: bool = player.gait=="swim" and not is_nan(player.water_level)
 	if afloat!=_afloat:
 		_afloat = afloat
-		player.set_depth_radius(SWIM_DEPTH_RADIUS if afloat else player.SPRITE_DEPTH_RADIUS)
+		player.figure.set_depth_radius(SWIM_DEPTH_RADIUS if afloat else player.SPRITE_DEPTH_RADIUS)
 	return Vector3.UP*(player.water_level-player.global_position.y) if afloat else Vector3.ZERO
 
 ## Called every physics frame while the player is grounded and standing or
@@ -137,7 +137,7 @@ func present(state: String, delta: float) -> bool:
 		_overlay = ""
 	_update_idle_timer(state,delta)
 	if _overlay=="":
-		player.glow_flare = 0.0
+		player.glow.flare = 0.0
 		return false
 	return _show_overlay(delta)
 
@@ -162,10 +162,10 @@ func _show_overlay(delta: float) -> bool:
 			index = 0
 		else:
 			_overlay = ""
-			player.glow_flare = 0.0
+			player.glow.flare = 0.0
 			_restart_base()
 			return false
-	player.glow_flare = HAND_GLOW_FLARE if _glow.size()==2 and index>=int(_glow[0]) and index<=int(_glow[1]) else 0.0
+	player.glow.flare = HAND_GLOW_FLARE if _glow.size()==2 and index>=int(_glow[0]) and index<=int(_glow[1]) else 0.0
 	return _show(_overlay,_overlay_dir,index)
 
 func _show(state: String, direction: String, frame: int) -> bool:

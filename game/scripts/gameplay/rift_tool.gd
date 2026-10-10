@@ -189,7 +189,12 @@ func configure(owner_app: Node) -> void:
 ## A fresh local intent id of `kind` (tool, build, swap, undo).
 func intent_id(kind: String) -> String:
 	_serial += 1
-	return "local:%s:%d:%d" % [kind,Time.get_ticks_msec(),_serial]
+	return "%s:%s:%d:%d" % [actor(),kind,Time.get_ticks_msec(),_serial]
+
+## The actor this tool acts for: this machine's (a tool without an app, in
+## tests, is the single player's).
+func actor() -> String:
+	return app.session.actor_id if app!=null and app.session!=null else DuskrootSession.SOLO_ACTOR
 
 ## What the use button does: "shape", "dissolve", "fight", or a locked mode.
 func current_mode() -> String:
@@ -301,7 +306,7 @@ func rotate_build() -> void:
 ## player's newest tool step (WorldUndo intent).
 func step_back(back: bool) -> void:
 	if using or world.undo==null: return
-	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":"local",
+	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":actor(),
 		"op":"undo" if back else "redo"})
 	if app.audio!=null:
 		var id: StringName = (&"sfx_ui_back" if back else &"sfx_ui_click") if result.ok else &"sfx_ui_error"
@@ -389,7 +394,7 @@ func on_own_plot() -> bool:
 	if app==null or app.player==null or world==null or world.builds==null: return false
 	var feet: Vector3 = app.player.global_position
 	var core := world.builds.plot_at(TerrainEdits.column_at(feet.x,feet.z))
-	return not core.is_empty() and core.owner=="local"
+	return not core.is_empty() and core.owner==actor()
 
 ## A4: picks a Bauten or furnishing entry (Shape).
 func set_build(id: String) -> void:
@@ -410,7 +415,7 @@ func set_material(id: String) -> void:
 	dial.choose(ModeWheel.MATERIAL,id)
 
 func matter() -> MatterMemory:
-	return app.session.world.player_matter("local") if app!=null and app.session!=null and app.session.world!=null else null
+	return app.session.world.player_matter(actor()) if app!=null and app.session!=null and app.session.world!=null else null
 
 ## Q / pad R3: locks the level under the cursor, or frees it again.
 func toggle_lock() -> void:
@@ -461,7 +466,7 @@ func _begin() -> void:
 func _end() -> void:
 	if using:
 		last_result = {}
-		world.undo.begin("local")
+		world.undo.begin(actor())
 		_finish()
 		world.undo.end()
 		_result_sound()

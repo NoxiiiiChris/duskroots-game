@@ -1,4 +1,4 @@
-# Duskroots state — 2026-10-09
+# Duskroots state — 2026-10-10
 
 At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
 detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
@@ -12,7 +12,7 @@ test, then the alpha release (Steam Playtest app, date open).
 
 - Phases A1 to A4.5 and A4.7 (terrain v6, closed 2026-09-30).
 - Rifthollow: 31 clips plus the movement batch (wade, trudge, stagger,
-  knockback, death, respawn, swim); planned locomotion, runtime v4.
+  knockback, death, respawn, swim, the way through a rift); planned locomotion, runtime v5.
 - World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`, `BlowHold`.
 - Locomotion rework, complete (2026-10-09): foundation, Moosling, Rifthollow, Fadenfuchs,
   Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (hops by a gait table, gel spit, v4;
@@ -26,13 +26,15 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: caves with discovery, finds (placeholders), light islands, wall spots and own mobs built (world.md §3.2);
-  next the cave creatures' game package (v1 exported; interface in their brief), tunnel mode; elementals piloted. Wheel built.
+- A4.8: caves with discovery, the figure's way through a rift, finds (placeholders), light islands, wall spots and own
+  mobs built (world.md §3.2); next the cave creatures' game package (v1 exported; interface in their brief), tunnel mode.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
   the play test. `test_eisschnepfe_gaits` wobbles (touch pose height, 3 of 6 runs red).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
+- Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
+  split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
 
 ## Next
 
@@ -53,8 +55,6 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Validation
 
-`python3 tools/check.py` runs the Godot import, the file audits, the roadmap
-check and `game/tests/`. The old suites were deleted on 2026-09-29 by the
-user's decision; each phase adds the tests that guard it. Performance is not
-checked during development; findings for the final test are collected in
-`Documentation/progress/performance.md`.
+`python3 tools/check.py` runs the Godot import, the file audits, the roadmap check and
+`game/tests/` (old suites deleted 2026-09-29; each phase adds the tests that guard it).
+Performance is not checked during development; findings: `Documentation/progress/performance.md`.
