@@ -21,6 +21,10 @@ user; open details are asked, not decided.
 | Symbols (after round 1) | The first anchor sheets were rejected: the user could not tell what the motifs were, and they were not real pixel art. Every icon is **a symbol that names itself** (as in the references: fist, sword, shield, eye, snowflake) and **real low-resolution pixel art like the references**: a true grid, flat colours, no glow. The normal attack is a **punch that sends out a ring**: its icon is a fist with an impact ring |
 | Anchor sheet (2026-10-11) | Round 2 is approved: sheet `2026-10-11_codex_S0_r2_g24_c1`, brought onto the grid, is the **style target for every further icon**, and its nine symbols fit. The art grid is **48 pixels**, one per screen pixel (a 24 grid would mean drawing every icon by hand). The attack is named **Rissschlag** (EN Rift strike); "Rissschnitt" was a name from the wheel's build |
 | Spell sheets (2026-10-11) | The sheets of the remaining fourteen spells are approved: **all symbols fit**. Abdruck is the **stamp** (the cube with its outlined copy is dropped). With the anchor's nine, the symbols of all five fight icons and eighteen spells stand |
+| Element ramps (2026-10-11) | The **nine ramps are approved** on the proof sheet (`tools/ability_icons/ramps.json`). Steel and stone **stay in the element's colour**, as on the approved sheets; the neutral slots stay free. **Lichtkeim follows the player's colour**, although its sheet picture was green |
+| Masters v1 (2026-10-11) | The **23 repaired masters are approved** (`tools/ability_icons/masters/v1`). Materiesog keeps its upper cube cut by the disc |
+| Normal maps (2026-10-11) | **None for the wheel's icons.** A trial (a relief derived from the masters, a light walking around the disc) was barely visible at the real size inside the palette and left the flat colours when added smoothly. They may be looked at again for the Rissgeflecht |
+| States (2026-10-11) | Approved on a mockup, see §2. The four focus forms to come show **dimmed with the padlock**; the cooldown veil runs **for the Rissschlag too** (0.35 s). The **padlock icon is to be redrawn soon** (user); path and style are asked before it is built |
 
 ## 2. Consequences of the shape
 
@@ -34,10 +38,16 @@ picture is painted as a full square; the disc is a mask.
 - **The mask is baked at export** (the disc never changes), so the HUD keeps
   drawing a plain texture and needs no shader or textured polygon.
 - **States are drawn by the game over the unchanged picture**, never as art
-  variants: chosen (ring and wedge), neighbour (fade), locked (dim and
-  padlock), unknown (rune disc), cooldown (a sweep in steps on the world's
-  beat), not enough energy (dim and a ring in the warning colour). An overlay
-  never covers the centre of the motif.
+  variants (`AbilityDisc`; mockup approved by the user 2026-10-11): a
+  neighbour fades with its distance; the chosen disc has a gold ring and the
+  wedge (collapsed, the rest disc's rim is the ring); a locked one is dimmed
+  with the padlock at the lower right; an unknown one is a dark rune disc
+  with a bronze ring and an unlit diamond; a cooldown is a dark veil on the
+  outer ring only, leaving clockwise in eighths on the world's beat; not
+  enough energy dims the picture and rings it in the HUD's warning colour. An
+  overlay never covers the centre of the motif. The wheel wires what the game
+  knows today: the lock of the forms to come, the Rissschlag's cooldown and
+  its energy cost. The rune disc is wired with the spells (A6).
 
 ## 3. Format
 
@@ -78,6 +88,17 @@ flame, frost, sun, moon, star), for an element-bound spell once in its own.
 The ramps are built new against the references (hue-shifted, highlights warm,
 shadows cool) and reviewed as a proof sheet: the five fight icons in all nine
 elements. Pale elements are checked for the silhouette against the ground.
+
+As built (approved 2026-10-11, `tools/ability_icons/ramps.json`): the slots in
+order are ground 0 to 1, symbol 0 to 4, neutral 0 to 2, outline, glint. The
+element's tones form one ladder from dark to light (ground, symbol, glint);
+the ring or burst behind a symbol uses the ground's second tone and the
+symbol's two darkest. The rift ramp is measured from the approved teal
+pictures; flame, frost, water and nature keep the tones of their approved
+spell pictures with the missing steps added; earth, sun, moon and star are
+new. `proof_sheet.py` measures the lightness step from the lit symbol to the
+ground and outline beside it and fails for an element that falls below nine
+tenths of the rift ramp's; no element does.
 
 For the generation every icon without an element is painted in the rift teal,
 so the reduction to tone slots is a matter of brightness inside one hue;
@@ -146,18 +167,30 @@ Sources and tools live in `tools/ability_icons/`; the briefing for Codex is
    references, the layout template and the wheel mockup.
 4. **Rework per icon:** `snap.py` measures the sheet's grid, reduces every
    picture to a few flat colours without dither and gives each cell of the
-   art grid the colour most of its area has; then the tone slots, and
-   silhouette, outline and stray pixels repaired by hand. A sheet with an
-   uneven grid, soft edges, lettering, repeated or mirrored motifs, a tinted
-   gutter or a symbol nobody can name is generated again, not repaired.
+   art grid the colour most of its area has. `tone_slots.py` gives each of
+   those colours the slot of the nearest tone of its family's ramp and writes
+   an indexed master per icon (`masters/v0`, listed in `icons.json`).
+   `repair.py` writes the next master version: it clears single stray pixels,
+   sorts the outline anew and applies the hand's edits written down per icon
+   (`repairs/<version>.json`). A version the user approved carries the file
+   `APPROVED` and is never written again. A sheet with an uneven grid, soft
+   edges, lettering, repeated or mirrored motifs, a tinted gutter or a symbol
+   nobody can name is generated again, not repaired. A picture's corners are
+   lost to the disc: what the disc cuts off a symbol is redrawn inside it (v1:
+   the sword's point, the main crystal's point, the drop of Schöpfen).
 5. **Review:** each sheet at original size and enlarged with hard pixels, on
    the disc, in the wheel mockup (resting, turning, collapsed) and in all nine
-   elements where it is recoloured.
-6. **Export** only into a new version folder
-   (`game/assets/runtime/ui/ability_icons/v1/`, index with hashes, a check in
-   the suite), with a dated backup outside `game/`. A class `AbilityIcons`
-   replaces `CombatSymbols`; the combat symbols and their tool leave in the
-   same package after a usage check.
+   elements where it is recoloured (`proof_sheet.py`, with `--own` for every
+   icon in its own colour and a plain sheet for `wheel_mockup.py`).
+6. **Export** only into a new version folder: `export.py` writes
+   `game/assets/runtime/ui/ability_icons/v1/` (one atlas, a column per icon
+   and a row per colour, the disc baked into the alpha; an index with the
+   hashes of the atlas and of every source; `--check` runs in the suite) and
+   a dated backup outside `game/`. The class `AbilityIcons` replaces
+   `CombatSymbols`; the combat symbols and their tool left in the same
+   package after a usage check (2026-10-11; backups in
+   `~/Desktop/Duskroot_Archive/`: `2026-10-11_ability_icons_v1.zip` sha256
+   `a86018c2…`, `2026-10-11_combat_symbols_v1.zip` sha256 `3dbbd70a…`).
 
 The integration gates of `.claude/rules/art-and-creatures.md` hold: no sheet
 enters the game on a passing check alone.
@@ -167,6 +200,10 @@ enters the game on a passing check alone.
 - Whether the element symbols are redone by the same path, and whether the
   revamp of A8.5 uses it for the wheel's other icons (after the anchor sheet).
 - The symbol of every Rissgeflecht node, on its sheet (A6).
-- The colour ramps of the nine elements, on the proof sheet of §5.
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).
+- The padlock's redraw (user 2026-10-11): by which path and in which style.
+  On a locked disc the wheel shows today's padlock icon, which is larger than
+  the stand-in of the approved mockup.
+- The wheel's look in the game: checked by tests and mockups only, the play
+  test is the user's.

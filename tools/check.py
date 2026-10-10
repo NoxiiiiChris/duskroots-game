@@ -194,7 +194,7 @@ def check_menu_assets() -> None:
     (hashes, nothing unlisted); the icons are also rebuilt from the archived
     pack and compared pixel for pixel where the archive is on this machine."""
     for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py',
-                   'tools/element_symbols/build_element_symbols.py', 'tools/combat_symbols/build_combat_symbols.py'):
+                   'tools/element_symbols/build_element_symbols.py', 'tools/ability_icons/export.py'):
         result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
         print(result.stdout.strip())
         if result.returncode:

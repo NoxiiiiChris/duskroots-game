@@ -1,4 +1,4 @@
-# Duskroots state — 2026-10-10
+# Duskroots state — 2026-10-11
 
 At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
 detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
@@ -35,6 +35,8 @@ test, then the alpha release (Steam Playtest app, date open).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 - Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
+- Ability icons (`feature/ability-icons`, unmerged, 2026-10-11): 23 icons as 48 px discs in nine element
+  ramps, the wheel draws the fight discs and their states; open: play test, the padlock's redraw.
 
 ## Next
 
@@ -46,15 +48,13 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
-- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt.
+- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt. Promo clip 03 awaits its capture release.
 - Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due:
   `ancient_actor.gd` (590 lines, with Nerevyth), `fragment_mob.gd` (600 lines).
 - World contact, known limits: ponds slow a body but do not count as water; a
   45 degree facing snap at a walk's start.
-- Promo clip 03 waits for the capture release.
 
 ## Validation
 
-`python3 tools/check.py` runs the Godot import, the file audits, the roadmap check and
-`game/tests/` (old suites deleted 2026-09-29; each phase adds the tests that guard it).
-Performance is not checked during development; findings: `Documentation/progress/performance.md`.
+`python3 tools/check.py`: Godot import, file audits, roadmap check and `game/tests/` (each phase adds
+the tests that guard it). Performance is not checked during development (`Documentation/progress/performance.md`).

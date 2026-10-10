@@ -15,12 +15,12 @@ const DIM := RiftToolHud.DIM
 const SELECT := RiftToolHud.SELECT
 const WARN := RiftToolHud.WARN
 const BRONZE := RiftToolHud.BRONZE
-const BRONZE_DARK := Color("825a30")
+const BRONZE_DARK := RiftToolHud.BRONZE_DARK
 const GOLD := RiftToolHud.GOLD
 const TEAL := RiftToolHud.TEAL
 const GAIN := Color("9ae6a0")
 const GEM_CORE := Color("3a7cf0")
-const GEM_OFF := Color("1a2030")
+const GEM_OFF := RiftToolHud.GEM_OFF
 const FILL := Color(0.05,0.07,0.12,0.9)
 const BAND_FILL := RiftToolHud.RADIAL_FILL
 const GAUGE_OFF := Color(0.63,0.6,0.53,0.45)
@@ -150,7 +150,7 @@ const BUILD_ICONS := {"core":"bld_core","door":"bld_door","window":"bld_window",
 	# A4.5 placeholders until the GPT icons are reviewed.
 	"stairs":"tpl_stairs","ladder":"mat_fibre"}
 const UNKNOWN_ICON := "shape_unknown"
-const LOCK_ICON := "padlock"
+const LOCK_ICON := AbilityDisc.LOCK_ICON
 
 var tool: RiftTool
 var _pixel: int = 2
@@ -289,9 +289,7 @@ func _wedge(c: Vector2, inner: float, outer: float, degrees: float, half: float,
 	draw_polyline(points,Color(GOLD,WEDGE_RIM*alpha),RIM)
 
 func _gem(at: Vector2, radius: float, lit: bool, alpha: float) -> void:
-	for part: Array in [[radius,GOLD if lit else BRONZE_DARK],[radius*0.5,GEM_CORE if lit else GEM_OFF]]:
-		var r: float = part[0]
-		draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r),at+Vector2(r,0),at+Vector2(0,r),at+Vector2(-r,0)]),Color(part[1] as Color,alpha))
+	RiftUiArt.gem(self,at,radius,Color(GOLD if lit else BRONZE_DARK,alpha),Color(GEM_CORE if lit else GEM_OFF,alpha))
 
 ## The layer band: one icon per layer, the active one on a wedge, layers
 ## without effect dimmed in place.
@@ -329,10 +327,14 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 		var place := float(away)+offset
 		var seen := clampf((SPAN_DEG-absf(place)*STEP_DEG)/FADE_DEG,0.0,1.0)
 		var blocked := not tool.dial.blocked(list,id).is_empty()
-		var shade := (1.0 if index==chosen else seen*_open*maxf(FAR_ALPHA,NEAR_ALPHA-SLOT_FADE*absf(place)))*(BLOCKED_ALPHA if blocked else 1.0)
+		# The attack and the focus forms are ability discs in the player's element colour.
+		var picture := AbilityIcons.texture(id,tool.element) if list==ModeWheel.FORM else null
+		# A disc that cannot be used is dimmed by its own state, not by its alpha.
+		var shade := (1.0 if index==chosen else seen*_open*maxf(FAR_ALPHA,NEAR_ALPHA-SLOT_FADE*absf(place)))*(BLOCKED_ALPHA if blocked and picture==null else 1.0)
 		if shade<=0.0: continue
 		var at := _at(c,POINTER_DEG+place*STEP_DEG,rest_radius if index==chosen else BAND_RADIUS)
-		_entry_icon(list,id,at,SELECTED_ICON if index==chosen else ENTRY_ICON,alpha*shade,index==chosen and not blocked,blocked)
+		if picture!=null: AbilityDisc.draw(self,picture,at,_pixel,alpha*shade,disc_state(id),index==chosen and _open>=1.0,disc_veil(id))
+		else: _entry_icon(list,id,at,SELECTED_ICON if index==chosen else ENTRY_ICON,alpha*shade,index==chosen and not blocked,blocked)
 	if items.size()>=DOTS_FROM and _open>0.0:
 		var from := ARC_DEG.x+DOT_MARGIN_DEG
 		var sweep := ARC_DEG.y-ARC_DEG.x-2.0*DOT_MARGIN_DEG
@@ -345,16 +347,21 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 	var side := Vector2(-out.y,out.x)
 	draw_colored_polygon(PackedVector2Array([tip,tip+out*MARKER_LENGTH+side*MARKER_HALF,tip+out*MARKER_LENGTH-side*MARKER_HALF]),Color(SELECT,alpha))
 
-## One entry: its icon ("?" for an undiscovered shape), a padlock on what
-## cannot be picked. An entry without art yet shows the padlock alone. The
-## attack and the focus forms are combat symbols in the player's element
-## colour, on whole screen pixels at one size (a form to come is only dimmed).
+## How the disc of fight entry `id` stands: locked while its form is still to
+## come, starved while the pool does not hold a slash.
+func disc_state(id: String) -> AbilityDisc.State:
+	if not tool.dial.blocked(ModeWheel.FORM,id).is_empty(): return AbilityDisc.State.LOCKED
+	if id==ModeWheel.STRIKE and not tool.fight.can_afford(): return AbilityDisc.State.STARVED
+	return AbilityDisc.State.READY
+
+## The steps of the cooldown veil still closed on the disc of fight entry `id`.
+func disc_veil(id: String) -> int:
+	return AbilityDisc.veil_steps(tool.fight.cooldown_left(),RiftToolFight.COOLDOWN) if id==ModeWheel.STRIKE else 0
+
+## One entry that is not an ability disc: its icon ("?" for an undiscovered
+## shape), a padlock on what cannot be picked. An entry without art yet shows
+## the padlock alone.
 func _entry_icon(list: String, id: String, at: Vector2, size: float, alpha: float, emphasis: bool, blocked: bool) -> void:
-	var symbol := CombatSymbols.texture(id,tool.element) if list==ModeWheel.FORM else null
-	if symbol!=null:
-		var corner := ((at-Vector2(ENTRY_ICON,ENTRY_ICON)*0.5)*float(_pixel)).round()/float(_pixel)
-		draw_texture_rect(symbol,Rect2(corner,Vector2(ENTRY_ICON,ENTRY_ICON)),false,Color(1,1,1,alpha))
-		return
 	var unknown := list==ModeWheel.TEMPLATE and blocked
 	var icon := UNKNOWN_ICON if unknown else entry_icon(list,id)
 	if RiftUiArt.tex(icon+"_hd")==null and RiftUiArt.tex(icon)==null: icon = LOCK_ICON
