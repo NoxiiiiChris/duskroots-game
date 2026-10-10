@@ -16,6 +16,8 @@ user; open details are asked, not decided.
 | Build-up | **A painted picture with its ground**: a dark ground with a halo in the element colour, one bold motif on it. No free-standing motif on a ground the game draws |
 | Colour | **The player's element**: fight icons and spells without an element of their own take the colour of the player's element; element-bound spells keep their element's colour. Each icon is therefore reduced to fixed tone steps and recoloured |
 | Production | **Generated, then pixel rework**: Codex's image is brought onto a true pixel grid, reduced to the fixed palette and repaired by hand; the user approves every sheet before it enters the game as a new version. For ability icons this replaces "generated sheets are concepts only, the shipped icon is rebuilt by hand as a tone map" |
+| Size | **A disc of 48 px** (24 HUD units), chosen on mockups at 48 and 40 px |
+| Scope | **Attacks and spells first.** The element symbols stay for now; the wheel's other icons stay in the revamp of A8.5 |
 
 ## 2. Consequences of the shape
 
@@ -34,7 +36,7 @@ picture is painted as a full square; the disc is a mask.
   beat), not enough energy (dim and a ring in the warning colour). An overlay
   never covers the centre of the motif.
 
-## 3. Format (start values, confirmed on the anchor sheet in the wheel)
+## 3. Format
 
 | Value | Size | Why |
 |---|---|---|
@@ -43,9 +45,9 @@ picture is painted as a full square; the disc is a mask.
 | Motif | inside a circle of 40 texels, the strokes that carry the meaning inside 36 | Rays, trails and the halo may run to the edge; cutting their tips must not change the meaning |
 | Strokes | at least 2 texels wide where they carry the meaning | Readable at HUD scale 1, where the picture is halved |
 
-Codex proposed 40 texels (the size of today's symbols); 48 is the size the
-band holds and the size of the mockup the shape was chosen on. The anchor
-sheet is reviewed at both sizes before the rest is generated.
+Codex proposed 40 texels (the size of the rejected symbols); the user chose 48,
+the size the band holds. The safe circles are start values, judged on the
+anchor sheet in the wheel.
 
 ## 4. Picture grammar (from the references)
 
@@ -146,10 +148,8 @@ enters the game on a passing check alone.
 
 ## 8. Open (asked, not decided)
 
-- Whether the element symbols and the wheel's other icons (modes, layers,
-  templates, materials, builds, furniture; revamp scheduled in A8.5) are
-  redone by the same path, and when.
-- The disc's size (48 or 40 texels), on the anchor sheet in the wheel.
+- Whether the element symbols are redone by the same path, and whether the
+  revamp of A8.5 uses it for the wheel's other icons (after the anchor sheet).
 - The motif of every spell and node, on its sheet.
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).

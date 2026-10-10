@@ -422,7 +422,7 @@
       "open": [
         "The concrete element abilities and terrain reactions per element (five base elements since palette v2).",
         "Pull-up tiers (heights and energy cost per tier); the glide's sink speed, steering and energy drain (first values asked when the movement package is built).",
-        "Ability icons: nothing is generated yet; the anchor sheet (five fight icons, four spells) comes first and fixes the style and the disc's size (48 or 40 px). Asked, not decided: whether the element symbols and the wheel's other icons (revamp in A8.5) are redone by the same path; the motif of every spell and node on its sheet; how the tree shows a node's stages around the disc."
+        "Ability icons: nothing is generated yet; the anchor sheet (five fight icons, four spells) comes first and fixes the style; attacks and spells are done first, the element symbols stay for now and the wheel's other icons stay in A8.5 (user 2026-10-10). Asked, not decided: whether the element symbols and the A8.5 revamp use the same path; the motif of every spell and node on its sheet; how the tree shows a node's stages around the disc."
       ],
       "links": [
         {
