@@ -116,8 +116,8 @@ def face(src: cs.Source, rnd) -> None:
         centre, radii, _ = layout.PARTS["brow" + side]
         src.add(ek.hewn(centre, radii, rnd, 4, keep=(0.7, 0.9), turn=(BROW_TURN[0], sign * BROW_TURN[1], sign * BROW_TURN[2])),
                 "rock_brow", "brow" + side)
-    earth.marks(src, SOCKET, FACE_Y, 1, "hollow", "head")
-    earth.marks(src, EYE, FACE_Y, 2, "glow", "head")
+    ek.marks(src, SOCKET, FACE_Y, 1, "hollow", "head")
+    ek.marks(src, EYE, FACE_Y, 2, "glow", "head")
     upper = [(x, MOUTH_Z + (MOUTH_JAG if i % 2 == 0 else -MOUTH_JAG)) for i, x in enumerate(MOUTH_X)]
     lower = [(x, z - MOUTH_WIDTH) for x, z in reversed(upper)]
     src.add(ek.slab(lower + upper, FACE_Y - ek.MARK_LIFT), "hollow", "head")
@@ -135,11 +135,11 @@ def hand(src: cs.Source, rnd, side: str) -> None:
     for name, (offset, length) in claws.items():
         root = palm + Vector((s * offset[0], offset[1], offset[2]))
         src.add(ek.hewn(root + Vector(KNUCKLE_LIFT), KNUCKLE_RADII, rnd, 4, keep=(0.7, 0.92)), "rock_b", name + side)
-        src.add(earth.claw(root, length, CLAW_RADII, rnd, (s * CLAW_SPLAY * offset[0] / widest, 0.0), CLAW_CURL), "claw", name + side)
+        src.add(ek.claw(root, length, CLAW_RADII, rnd, (s * CLAW_SPLAY * offset[0] / widest, 0.0), CLAW_CURL), "claw", name + side)
     offset, length = layout.FINGERS["thumb"]
     root = palm + Vector((s * offset[0], offset[1], offset[2]))
     src.add(ek.hewn(root + Vector((0.0, 0.0, THUMB_LIFT)), THUMB_RADII, rnd, 4, keep=(0.7, 0.92)), "rock_b", "thumb" + side)
-    src.add(earth.claw(root, length, THUMB_CLAW, rnd, (-s * THUMB_LEAN[0], THUMB_LEAN[1]), CLAW_CURL), "claw", "thumb" + side)
+    src.add(ek.claw(root, length, THUMB_CLAW, rnd, (-s * THUMB_LEAN[0], THUMB_LEAN[1]), CLAW_CURL), "claw", "thumb" + side)
 
 
 def build() -> dict:

@@ -15,11 +15,12 @@ from __future__ import annotations
 import functools
 
 import clip_motion
-from elementals import clips_earth, clips_fight as cf, clips_life as cl, clips_move as cm, fx_earth_motion, layout
+from elementals import clips_earth, clips_fight as cf, clips_flame, clips_life as cl, clips_move as cm, fx_earth_motion, fx_flame_motion, layout
 from elementals import poses as ps
 
-ELEMENTS = {"earth": clips_earth.CLIPS}
-EFFECTS = {"earth": fx_earth_motion}     # each element's effects: its FX table and the effects that are actors of their own
+ELEMENTS = {"earth": clips_earth.CLIPS, "flame": clips_flame.CLIPS}
+EFFECTS = {"earth": fx_earth_motion, "flame": fx_flame_motion}     # each element's effects: its FX table and the effects that are actors of their own
+ALIVE = {"flame": clips_flame.alive}     # what an element's matter does in every pose of every clip (fire flickers): (pose, pose index) -> pose
 
 
 def _stance(t: float, phase: int = 1) -> dict:
@@ -89,10 +90,19 @@ def table(element: str) -> dict:
     for name, (motion, seconds, note, extras) in HAND_CLIPS.items():
         for layer, side in layout.HAND_LAYERS.items():
             out[f"{name}_{layer[-1]}"] = (functools.partial(motion, side=side), seconds, note, {**extras, "only_layer": layer})
+    if element in ALIVE:
+        out = {name: (_alive(motion, seconds, ALIVE[element]), seconds, note, extras) for name, (motion, seconds, note, extras) in out.items()}
     effects = EFFECTS[element]
     for name, (seconds, note, extras) in effects.ALONE.items():
         out[name] = (effects.nothing, seconds, note, {**extras, "only_fx": True})
     return out
+
+
+def _alive(motion, seconds: float, alive):
+    """The motion with its element's own life laid over every pose; a clip's first pose and the pose
+    it hands over to stay as they are."""
+    count = round(seconds * 1000 / ps.BEAT_MS)
+    return lambda t: alive(motion(t), round(t * 1000 / ps.BEAT_MS) % count)
 
 
 def effect(name: str, element: str):
