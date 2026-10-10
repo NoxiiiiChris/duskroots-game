@@ -4,6 +4,9 @@ extends RefCounted
 ## and render FPS cap. The FPS cap never touches physics ticks. Without a
 ## real display (headless runs) window changes are skipped, not faked.
 
+## The ids of the window; the picture's quality has its own adapter.
+const IDS: Array[String] = ["graphics/window_mode","graphics/window_size","graphics/monitor","graphics/vsync","graphics/fps_cap"]
+
 var window: Window
 
 func _init(target: Window = null) -> void:
@@ -13,7 +16,7 @@ func label() -> String:
 	return "Graphics"
 
 func ids() -> PackedStringArray:
-	return SettingsSchema.ids("graphics")
+	return PackedStringArray(IDS)
 
 static func has_display() -> bool:
 	return DisplayServer.get_name()!="headless"

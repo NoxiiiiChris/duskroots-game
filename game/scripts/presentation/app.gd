@@ -57,7 +57,7 @@ var audio: AudioDirector
 var ambience: AmbienceDirector
 var sun: DirectionalLight3D
 var zoom_target := CAMERA_DEFAULT_SIZE
-var shadow_adapter: TerrainShadowSettingsAdapter
+var quality_adapter: GraphicsQualitySettingsAdapter
 var animation_showcase
 var ui_layout_updates := 0
 var _ui_layout_queued := false
@@ -119,8 +119,8 @@ func _ready() -> void:
 	if get_tree().get_script()!=null: DuskrootLocale.forced = "en"
 	DuskrootLocale.install()
 	var numbers_adapter := DamageNumbersSettingsAdapter.new()
-	shadow_adapter = TerrainShadowSettingsAdapter.new()
-	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window()),shadow_adapter])
+	quality_adapter = GraphicsQualitySettingsAdapter.new()
+	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window()),quality_adapter])
 	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
 		catalogue_root = "user://duskroot_test_runs/worlds"
 	catalogue = WorldCatalogue.new(catalogue_root)
@@ -231,7 +231,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	# The request counts from here: this is the player's confirmation.
 	load_job = LocalLoadJob.create(world_root,load_epoch,target!=null,warm_sources())
 	if world_root is GeneratedWorld: world_root.behind_loading_screen = true
-	shadow_adapter.bind(world_root as GeneratedWorld)
+	quality_adapter.bind(world_root as GeneratedWorld)
 	if world_root is GeneratedWorld and target!=null:
 		world_root.seed_text = target.seed
 		world_root.edits_folder = catalogue.folder_for(target.world_id)+"/"+WorldCatalogue.EDITS_FOLDER

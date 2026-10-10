@@ -173,6 +173,30 @@ func run() -> void:
 	else:
 		check(right("WindowSize")!=null,"without a display the change applies without a confirmation")
 	check(app.settings.value("graphics/vsync")==vsync_before,"other settings stay as they were")
+	# Quality: one owner per id, the preset row, the adapter's consumer.
+	var owners := {}
+	for adapter: Object in app.settings.adapters:
+		for owned: String in adapter.ids(): owners[owned] = int(owners.get(owned,0))+1
+	var single := true
+	for known: String in SettingsSchema.ids(): single = single and int(owners.get(known,0))==1
+	check(single,"every setting has exactly one adapter")
+	for quality: String in GraphicsQualitySettingsAdapter.IDS:
+		var entry := SettingsSchema.definition(quality)
+		check(entry.get("type","")=="enum" and not SettingsSchema.requires_confirmation(quality) and SettingsSchema.validate(quality,"no such step")==null,"%s is an enum of named steps without a confirmation" % quality)
+		check(GraphicsQualitySettingsAdapter.PRESETS[GraphicsQualitySettingsAdapter.PRESET_HIGH][quality]==entry.default,"%s: the default is the High preset" % quality)
+	menu.show_group(SettingsPages.GROUP_QUALITY)
+	await process_frame
+	var preset := right("QualityPreset") as InkControls.Option
+	check(preset!=null and preset.index==0 and preset.labels.size()==GraphicsQualitySettingsAdapter.PRESET_ORDER.size(),"the preset row shows High on the defaults")
+	preset.step(1)
+	check(app.settings.draft_value(TerrainShadowMesh.SETTING)==TerrainShadowMesh.EFFICIENT and (right("TerrainShadows") as InkControls.Option).index==1 and (right("QualityPreset") as Control).has_focus(),"a preset writes its rows and keeps the focus")
+	(right("TerrainShadows") as InkControls.Option).step(1)
+	check((right("QualityPreset") as InkControls.Option).index==2,"the preset row follows its rows")
+	menu.apply()
+	check(TerrainShadowMesh.mode==TerrainShadowMesh.FAST,"an applied step reaches the terrain's shadow at once")
+	menu.defaults()
+	menu.apply()
+	check(TerrainShadowMesh.mode==TerrainShadowMesh.FULL and app.settings.value(TerrainShadowMesh.SETTING)==TerrainShadowMesh.FULL,"Defaults restores today's picture")
 	# Back discards the draft, closes the book and returns to the title.
 	menu.show_category("general")
 	await process_frame

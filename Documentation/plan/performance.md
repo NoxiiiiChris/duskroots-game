@@ -73,9 +73,28 @@ are too high. Repeat on a quiet machine before deciding anything by them.
 
 ## 5. Graphics settings, integrated cleanly
 
-Today: `SettingsSchema` holds `graphics/terrain_shadows`;
-`TerrainShadowSettingsAdapter` applies it; `SettingsPages._quality` shows it
-under the group Quality. To do before more settings are added:
+Built (package 2): `GraphicsQualitySettingsAdapter` owns every quality id
+(`IDS`, in the order of the page's rows) and hands each to its consumer;
+`DisplaySettingsAdapter` owns the window's ids only. The Quality page shows a
+preset row above the single rows. A preset is never stored: it is the set of
+rows it writes (`PRESETS`), and the row reads itself back from the draft,
+with "Own" as a last step for a mix. A new setting is added to `IDS`, to
+every preset, to the schema and to `SettingsPages._quality`.
+
+The user's decisions of 2026-10-10:
+
+- Presets above the single rows, and the **first start picks a preset by
+  device** (this replaces "always today's picture" for the first start only;
+  the schema's defaults and the High preset stay today's picture). The rule
+  that maps a device to a preset is open: it needs the quiet readings and is
+  asked in package 7.
+- Steps are named alike in every row: High, Medium, Low (Hoch, Mittel,
+  Niedrig); numbers only where the value is a number.
+- Wanted: render resolution, shadow resolution, streaming reach, and
+  whatever else matters for Duskroots (candidates are proposed with readings
+  in package 7). Prop and creature shadows were not chosen.
+
+The rules for every further setting:
 
 1. **One owner per id.** `DisplaySettingsAdapter.ids()` returns every id of
    the category `graphics` and so also validates the quality ids. Give the
@@ -96,20 +115,16 @@ under the group Quality. To do before more settings are added:
    (`TerrainShadowField` is the pattern). Defaults restores today's picture.
 5. **Tests.** Per setting: schema validation, the adapter reaching its
    consumer, and the page fit. Headless runs have no display: skip, never fake.
-6. **Questions for the user before building** (one batch): presets (low,
-   medium, high, own) above the single rows or not; the step names; which
-   of the settings below are wanted; whether a first start may pick a
-   preset by device or always starts on today's picture.
 
 Candidate settings (each with before/after pictures and frame times):
 
 | Setting | Steps | Effect | Note |
 |---|---|---|---|
-| Terrain shadows | full, efficient, fast | built | default full |
+| Terrain shadows | high, medium, low (ids full, efficient, fast) | built | default high |
 | Render resolution | native, fixed internal sizes with nearest upscale | large in fullscreen and big windows (up to four times the pixels today) | the pixel look must stay crisp: integer or nearest scaling only |
 | Shadow resolution | 4096, 2048 | unknown; 8192 cost +12 ms earlier | coarser edges: a look step for weak devices |
-| Streaming reach | 5x5, 7x7 | hides pop-in on strong devices | more live chunks and casters; the start still waits for the inner 5x5 only |
-| Prop and creature shadows | on, off | about 1 ms | low value; ask whether it is wanted |
+| Streaming reach | 5x5, 7x7 | hides pop-in on strong devices | wanted as a setting (2026-10-10); more live chunks and casters; the start still waits for the inner 5x5 only |
+| Prop and creature shadows | on, off | about 1 ms | not chosen (2026-10-10) |
 
 ## 6. Work packages, in order
 

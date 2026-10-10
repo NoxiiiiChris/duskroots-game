@@ -135,6 +135,15 @@ func edit(id: String, new_value: Variant, keep_focus: String = "") -> void:
 	settings.last_error = ""
 	if settings.set_draft(id,new_value): _refresh(CodexBook.Side.RIGHT,keep_focus)
 
+## Several values in one step (a preset): all of them or none.
+func edit_many(values: Dictionary, keep_focus: String = "") -> void:
+	status_text = ""
+	settings.last_error = ""
+	for id: String in values:
+		if SettingsSchema.validate(id,values[id])==null: return
+	for id: String in values: settings.set_draft(id,values[id])
+	_refresh(CodexBook.Side.RIGHT,keep_focus)
+
 func slide(id: String, new_value: float) -> void:
 	status_text = ""
 	if settings.set_draft(id,new_value): _refresh_left()
