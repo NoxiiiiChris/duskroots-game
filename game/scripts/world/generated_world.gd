@@ -19,8 +19,6 @@ const SPAWN_CLEARING_METRES := 5.0
 ## Main-thread job budget per frame while playing / while loading.
 const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
-## Edit rebuilds running on workers at once.
-const MAX_REBUILDS := 4
 ## True while the loading screen still covers the ready world (A4.95): its
 ## main-thread jobs keep the loading budget until the reveal.
 var behind_loading_screen := false
@@ -61,6 +59,8 @@ var prop_field := WorldPropField.new()
 var wind: WindParticles
 var cover: GroundCoverField
 var edits := TerrainEdits.new()
+## A4.8 tunnels: the hollows under the ground, stored next to the edits.
+var hollows := TerrainHollows.new()
 var authority: TerrainEditAuthority
 ## The water the edits move (A4.8 water model, computed from the terrain)
 ## and the ground and liquid queries (WorldGround).
@@ -73,23 +73,19 @@ var builds: StructureAuthority
 ## A4.5 undo/redo of the players' own tool actions (session only).
 var undo: WorldUndo
 var structure_view: StructurePresenter
+## The edit re-mesh pipeline (TerrainRebuilds); bound to this world in _ready.
+var rebuilds := TerrainRebuilds.new()
 ## Last edit rebuild: worker ms and submit-to-swap ms (diagnostics/tests).
-var last_rebuild_ms := 0.0
-var last_edit_latency_ms := 0.0
+var last_rebuild_ms: float:
+	get: return rebuilds.last_rebuild_ms
+var last_edit_latency_ms: float:
+	get: return rebuilds.last_edit_latency_ms
 ## Split of the slowest frame so far: update/collect/jobs ms and slowest job.
 var peak_parts := {}
 ## Waiting main-thread jobs in run order: {name, chunk, job} (queue_job).
 var _jobs: Array[Dictionary] = []
-var _dirty := {}
-var _rebuilds := {}
-var _edited_cells := {}
-var _edit_started := {}
-## Chunks whose rebuilt mesh waits in the job queue: their next rebuild must
-## start from the swapped-in pieces, so it waits too.
-var _swapping := {}
-## The water the edits moved, waiting for the rebuilds that show it.
-var _water_moves := WaterFillQueue.new()
 func _ready() -> void:
+	rebuilds.world = self
 	configure_substrate(ChunkRuntimeCoordinator.STREAMING)
 	super._ready()
 	started_usec = Time.get_ticks_usec()
@@ -102,19 +98,29 @@ func _ready() -> void:
 	runtime.generator.cave = cave
 	runtime.generator.cave_id = space
 	if not edits_folder.is_empty() and not keeps_edits:
-		var loaded := edits.load_folder(edits_folder)
+		var loaded := RegionCommit.recover(edits_folder)
+		if loaded.ok: loaded = edits.load_folder(edits_folder)
 		if loaded.ok: loaded = structures.load_folder(edits_folder)
+		if loaded.ok: loaded = hollows.load_folder(edits_folder)
 		if not loaded.ok:
 			fail(loaded.message)
 			return
-	edits.revision = maxi(edits.revision,structures.revision)
-	_index_edited_cells()
+	edits.revision = maxi(edits.revision,maxi(structures.revision,hollows.revision))
+	rebuilds.index_edited_cells()
 	runtime.edits = edits
+	runtime.hollows = hollows
 	prop_field.world = self
 	authority = TerrainEditAuthority.create(edits,TerrainNaturalField.create(runtime.generator))
 	authority.blocked = prop_field.blocks
 	authority.prop_keys = prop_field.keys_on
 	authority.prop_info = prop_field.prop_info
+	authority.hollows = hollows
+	# Hollows and ground are separate files: a pair that does not fit (a save
+	# cut short between them) fails closed, nothing is repaired silently.
+	var unfit := TerrainHollowOps.mismatch(authority)
+	if not unfit.is_empty():
+		fail(unfit)
+		return
 	builds = StructureAuthority.create(structures,authority)
 	builds.prop_blocked = prop_field.blocks
 	builds.underground = cave!=null
@@ -170,7 +176,7 @@ func load_progress() -> Dictionary:
 ## A4.95): edit rebuilds and the cover builds within `metres` of the spawn.
 ## Chunk admissions further out are streaming, not the start.
 func start_area_pending(metres: float) -> int:
-	return _dirty.size()+_rebuilds.size()+_swapping.size()+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
+	return rebuilds.dirty.size()+rebuilds.running.size()+rebuilds.swapping.size()+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
 
 func is_ready_for_play() -> bool:
 	return status in ["READY","FAILED_FALLBACK"]
@@ -203,8 +209,8 @@ func _process(_delta: float) -> void:
 	if not runtime.failed.is_empty():
 		fail(runtime.failed)
 		return
-	_collect_rebuilds()
-	_launch_rebuilds()
+	rebuilds.collect()
+	rebuilds.launch()
 	var collected := Time.get_ticks_usec()
 	var slowest := _run_jobs(before)
 	var total := (Time.get_ticks_usec()-before)/1000.0
@@ -270,17 +276,14 @@ func _admit(row: Dictionary) -> void:
 			var coord := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
 			var now := runtime.windows(coord)
 			if now.edits!=body.get_meta("edits") or now.water!=body.get_meta("flows"):
-				_mark_dirty(key,_all_cells(coord))))
+				rebuilds.mark_dirty(key,rebuilds.all_cells(coord))))
 
 func _detach(key: String) -> void:
 	# The chunk's waiting jobs go with it, plus what a dropped swap would have
 	# cleared: run later they would get a freed body, and a "visual" job would
 	# rebuild the gone chunk (then "Stale collision completion").
 	_jobs = _jobs.filter(func(entry: Dictionary) -> bool: return entry.chunk!=key)
-	_swapping.erase(key)
-	_edit_started.erase(key)
-	_dirty.erase(key)
-	_water_moves.forget(key)
+	rebuilds.forget(key)
 	prop_field.detach(key)
 	cover.forget(key)
 	if not terrain.has(key): return
@@ -329,7 +332,7 @@ func chunk_cells(x: float, z: float) -> Dictionary:
 
 ## Whether a 2 m cell holds an edited column.
 func edited_cell(at: Vector2i) -> bool:
-	return _edited_cells.has(at)
+	return rebuilds.edited_cells.has(at)
 
 ## Ground and liquid queries (WorldGround).
 func is_open_ground(x: float, z: float) -> bool:
@@ -376,113 +379,18 @@ func _edit(intent: Dictionary, by_world: bool) -> Dictionary:
 	var result := authority.submit_as_world(intent) if by_world else authority.submit(intent)
 	if result.ok:
 		for key: String in result.get("removed_props",[]): prop_field.drop(key)
-		_schedule(result.changed,result.flowed)
+		rebuilds.schedule(result.changed,result.flowed,result.hollowed)
 		terrain_edited.emit(result)
 	return result
-
-## Marks every cell an edit of `changed` columns and the water it moved
-## (`flowed`: the authorities' results, TerrainWater.update) can reach for a
-## re-mesh.
-func _schedule(changed: Array, flowed: Array = []) -> void:
-	var now := Time.get_ticks_usec()
-	for at: Vector2i in TerrainContourMesher.reach_cells(changed+flowed):
-		var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(floori(at.x/8.0),floori(at.y/8.0)))
-		# Chunks not resident yet get the edits when they generate.
-		if not terrain.has(key): continue
-		_mark_dirty(key,{at:true})
-		if not _edit_started.has(key): _edit_started[key] = now
-	for column: Vector2i in changed:
-		_edited_cells[Vector2i(floori(column.x/4.0),floori(column.y/4.0))] = true
-	if water!=null: _water_moves.note(water,terrain)
-
-func _mark_dirty(key: String, cells: Dictionary) -> void:
-	if not _dirty.has(key): _dirty[key] = {}
-	_dirty[key].merge(cells)
-
-func _all_cells(coord: ChunkCoord) -> Dictionary:
-	var result := {}
-	for y in range(8):
-		for x in range(8): result[Vector2i(coord.x*8+x,coord.y*8+y)] = true
-	return result
-
-func _launch_rebuilds() -> void:
-	for key: String in _dirty.keys():
-		if _rebuilds.size()>=MAX_REBUILDS: return
-		if _rebuilds.has(key) or _swapping.has(key) or not terrain.has(key): continue
-		var body: StaticBody3D = terrain[key]
-		if body.get_meta("staging",true): continue
-		var coord := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
-		var windows := runtime.windows(coord)
-		var window: Dictionary = windows.edits
-		var flows: Dictionary = windows.water
-		var previous: Dictionary = (body.get_meta("mesh_data") as Dictionary).get("pieces",{})
-		var only: Array = _dirty[key].keys()
-		var ring: Dictionary = (body.get_meta("mesh_data") as Dictionary).get("ring",{})
-		_dirty.erase(key)
-		# The water this rebuild's window shows fresh goes with it: a later
-		# edit's water waits for the rebuild launched after it.
-		var moved := _water_moves.take(key)
-		if previous.is_empty() or ring.is_empty():
-			# Without cached pieces or ring the whole chunk is rebuilt at once.
-			var out := {}
-			var task := WorkerThreadPool.add_task(ChunkRuntimeCoordinator.rebuild.bind(runtime.generator,coord,window,flows,[],previous,out))
-			_rebuilds[key] = {"task":task,"group":false,"out":out,"body":body,"window":window,"flows":flows,"moved":moved,"only":[],"started":Time.get_ticks_usec()}
-			continue
-		# One worker job per dirty cell, spread over every core.
-		var into := []
-		for i in range(only.size()): into.append({})
-		var group := WorkerThreadPool.add_group_task(ChunkRuntimeCoordinator.rebuild_cell.bind(ring,coord,runtime.generator.edge_seed(),window,flows,only,into),only.size())
-		_rebuilds[key] = {"task":group,"group":true,"into":into,"previous":previous,"ring":ring,"body":body,"window":window,"flows":flows,"moved":moved,"only":only,"started":Time.get_ticks_usec()}
-
-func _collect_rebuilds() -> void:
-	for key: String in _rebuilds.keys():
-		var job: Dictionary = _rebuilds[key]
-		if job.group:
-			if not WorkerThreadPool.is_group_task_completed(job.task): continue
-			WorkerThreadPool.wait_for_group_task_completion(job.task)
-		else:
-			if not WorkerThreadPool.is_task_completed(job.task): continue
-			WorkerThreadPool.wait_for_task_completion(job.task)
-		_rebuilds.erase(key)
-		# The chunk was evicted while its worker ran (its body may be freed).
-		if not is_instance_valid(job.body) or terrain.get(key)!=job.body: continue
-		var body: StaticBody3D = job.body
-		last_rebuild_ms = (Time.get_ticks_usec()-int(job.started))/1000.0
-		if job.group:
-			var pieces: Dictionary = (job.previous as Dictionary).duplicate()
-			for index in range((job.only as Array).size()): pieces[job.only[index]] = job.into[index]
-			var merged := TerrainContourMesher.merge(pieces)
-			merged["pieces"] = pieces
-			merged["ring"] = job.ring
-			job["out"] = {"mesh":merged}
-		_swapping[key] = true
-		queue_job("swap",key,func() -> void:
-			_swapping.erase(key)
-			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only,job.flows,job.moved.fill,job.moved.drain)
-			body.set_meta("edits",job.window)
-			body.set_meta("flows",job.flows)
-			prop_field.hide_cover(body)
-			if not _dirty.has(key) and not _rebuilds.has(key): prop_field.regrow(key,body)
-			cover.queue(body,ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD))
-			if _edit_started.has(key):
-				last_edit_latency_ms = (Time.get_ticks_usec()-int(_edit_started[key]))/1000.0
-				_edit_started.erase(key),true)
-
-func _index_edited_cells() -> void:
-	_edited_cells.clear()
-	for owner: Vector2i in edits.chunks:
-		for local: Vector2i in edits.chunks[owner].columns:
-			var column: Vector2i = owner*TerrainEdits.CHUNK_COLUMNS+local
-			_edited_cells[Vector2i(floori(column.x/4.0),floori(column.y/4.0))] = true
 
 ## True while the chunk `key` waits for or runs a re-mesh (props an undo
 ## brings back wait for the new ground).
 func remeshing(key: String) -> bool:
-	return _dirty.has(key) or _rebuilds.has(key) or _swapping.has(key)
+	return rebuilds.remeshing(key)
 
 ## True while an edit is still being re-meshed or swapped in.
 func edits_settled() -> bool:
-	return _dirty.is_empty() and _rebuilds.is_empty() and _swapping.is_empty() and _edit_started.is_empty()
+	return rebuilds.settled()
 
 ## A4.5: validates and applies an undo/redo intent (WorldUndo) and brings
 ## the terrain, structures and props it touched up to date.
@@ -491,7 +399,7 @@ func submit_undo(intent: Dictionary) -> Dictionary:
 	var result := undo.submit(intent)
 	if not result.ok: return result
 	for key: String in result.removed_props: prop_field.drop(key)
-	_schedule(result.changed,result.flowed)
+	rebuilds.schedule(result.changed,result.flowed,result.hollowed)
 	prop_field.queue_regrow(result.regrow)
 	if not (result.chunks as Array).is_empty(): structures_changed.emit({"chunks":result.chunks})
 	return result
@@ -501,36 +409,40 @@ func submit_structure(intent: Dictionary) -> Dictionary:
 	if builds==null or status!="READY": return StructureAuthority.reject("not_ready")
 	var result := builds.submit(intent)
 	if result.ok:
-		_schedule([],result.flowed)
+		rebuilds.schedule([],result.flowed)
 		structures_changed.emit(result)
 	return result
 
 ## Writes changed edit and structure regions (with every save). {ok, message}
 func flush_edits() -> Dictionary:
 	if edits_folder.is_empty(): return {"ok":true,"message":""}
-	var result := edits.flush(edits_folder)
-	return structures.flush(edits_folder) if result.ok else result
+	return RegionCommit.save(edits_folder,[edits,structures,hollows])
 
 ## Drops unsaved edits and re-reads the saved ones ("load last save").
 func reload_edits() -> Dictionary:
 	if edits_folder.is_empty():
 		edits.chunks.clear()
 		edits.revision = 0
+		hollows.clear()
 	else:
-		var loaded := edits.load_folder(edits_folder)
+		var loaded := RegionCommit.recover(edits_folder)
+		if loaded.ok: loaded = edits.load_folder(edits_folder)
 		if loaded.ok: loaded = structures.load_folder(edits_folder)
+		if loaded.ok: loaded = hollows.load_folder(edits_folder)
+		if loaded.ok and authority!=null:
+			var unfit := TerrainHollowOps.mismatch(authority)
+			if not unfit.is_empty(): loaded = {"ok":false,"message":unfit}
 		if not loaded.ok: return loaded
 	if edits_folder.is_empty(): structures.load_folder("")
 	if undo!=null: undo.clear()
-	edits.revision = maxi(edits.revision,structures.revision)
+	edits.revision = maxi(edits.revision,maxi(structures.revision,hollows.revision))
 	if structure_view!=null: structure_view.rebuild_all()
-	_index_edited_cells()
+	rebuilds.index_edited_cells()
 	water.solve_all()
 	# A load animates nothing, in a rebuild already under way either.
-	_water_moves.clear()
-	for job: Dictionary in _rebuilds.values(): job.moved = {"fill":{},"drain":{}}
+	rebuilds.clear_water_moves()
 	for key: String in terrain:
-		_mark_dirty(key,_all_cells(ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)))
+		rebuilds.mark_dirty(key,rebuilds.all_cells(ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)))
 	return {"ok":true,"message":""}
 
 func prepare_spawn(player: CharacterBody3D) -> bool:
@@ -568,13 +480,9 @@ func fail(reason: String) -> void:
 	failure = reason
 	status = "FAILED_FALLBACK"
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort(reason)
-	for key: String in _rebuilds:
-		_wait(_rebuilds[key])
-	_rebuilds.clear()
-	_dirty.clear()
-	_swapping.clear()
-	_edit_started.clear()
-	_water_moves.clear()
+	for key: String in rebuilds.running:
+		_wait(rebuilds.running[key])
+	rebuilds.reset()
 	_jobs.clear()
 	if cover!=null: cover.clear_queue()
 	for body: StaticBody3D in terrain.values():
@@ -599,8 +507,8 @@ func _exit_tree() -> void:
 
 ## Ends the world's workers and streaming (leaving the tree, or freed parked).
 func shut() -> void:
-	for key: String in _rebuilds:
-		_wait(_rebuilds[key])
-	_rebuilds.clear()
+	for key: String in rebuilds.running:
+		_wait(rebuilds.running[key])
+	rebuilds.running.clear()
 	if builds!=null: builds.release()
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")

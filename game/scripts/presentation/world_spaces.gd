@@ -161,6 +161,7 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 	if _kept.has(id):
 		cave.edits = _kept[id].edits
 		cave.structures = _kept[id].structures
+		cave.hollows = _kept[id].hollows
 		cave.keeps_edits = true
 		memory = _kept[id].memory
 		_kept.erase(id)
@@ -216,8 +217,7 @@ func flush_all() -> Dictionary:
 	for id: String in _kept:
 		var entry: Dictionary = _kept[id]
 		if str(entry.folder).is_empty(): continue
-		var flushed: Dictionary = (entry.edits as TerrainEdits).flush(entry.folder)
-		if flushed.ok: flushed = (entry.structures as StructureLayer).flush(entry.folder)
+		var flushed := RegionCommit.save(entry.folder,[entry.edits,entry.structures,entry.hollows])
 		if flushed.ok: flushed = (entry.memory as CaveMemory).flush(entry.folder)
 		if not flushed.ok: return flushed
 	return {"ok":true,"message":""}
@@ -374,7 +374,7 @@ func _furnish(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> RiftGate
 ## Frees the open cave's world; what it holds unsaved is kept.
 func _drop_cave() -> void:
 	var cave := app.world_root as GeneratedWorld
-	_kept[cave.space] = {"edits":cave.edits,"structures":cave.structures,"folder":cave.edits_folder,"memory":memory}
+	_kept[cave.space] = {"edits":cave.edits,"structures":cave.structures,"hollows":cave.hollows,"folder":cave.edits_folder,"memory":memory}
 	_forget()
 	for node: Variant in [app.base,app.mobs,cave]:
 		if node!=null and is_instance_valid(node):

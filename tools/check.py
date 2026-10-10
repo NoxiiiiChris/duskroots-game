@@ -231,6 +231,10 @@ commands = [
     # A4.8: stepping through a rift in the real app (the cave as the app's
     # world, the parked overworld, the cave's own saved edits, world deletion).
     ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
+    # A4.8 tunnels, the hollow layer: spans under intact ground, crossing and
+    # joining, the break-through rule, validation, the mesh with its collision
+    # and the open mouth, save/load exact and failing closed, undo and redo.
+    ('hollow-tests', ['--headless', '--script', 'res://tests/test_hollows.gd']),
     # The damage numbers (text, colours, bundles of steady damage, the switch).
     ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
     # Water plants (2026-10-08): the scatter's water layer on the natural

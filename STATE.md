@@ -27,7 +27,7 @@ test, then the alpha release (Steam Playtest app, date open).
 ## In progress
 
 - A4.8: caves, discovery, rift passage built; cave creatures exported (game side open), elementals piloted;
-  tunnels decided as real roofed hollows (world.md §3.2 "Tunnels"): next the hollow layer, then finds, water.
+  tunnels (world.md §3.2): hollow layer built (1 of 3); next bodies, view and light, then the tool, finds, water.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await

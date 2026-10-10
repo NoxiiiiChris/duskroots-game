@@ -598,7 +598,7 @@ func in_reach(feet: Vector3, column: Vector2i) -> bool:
 
 func stale(intent: Dictionary, column: Vector2i) -> bool:
 	var chunk := TerrainEdits.chunk_of(column)
-	return layer.chunk_revision(chunk)>int(intent.base_revision) or terrain.edits.chunk_revision(chunk)>int(intent.base_revision)
+	return layer.chunk_revision(chunk)>int(intent.base_revision) or terrain.chunk_revision(chunk)>int(intent.base_revision)
 
 ## True when a solid volume on `columns` from step `low` to `high` would
 ## enclose a player or creature (also WorldUndo).

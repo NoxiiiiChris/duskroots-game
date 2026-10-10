@@ -185,7 +185,9 @@ static func material() -> ShaderMaterial:
 ## `top` (metres) into the mesher's current piece: n0/n1 are the outward
 ## field normals at its ends, `biome` the biome above the rock; `fringe`:
 ## the rock reaches the terrace top (not a built or dug band above it).
-static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vector2, n1: Vector2, bottom: float, top: float, biome: String, fringe: bool) -> void:
+## `flat`: the blocks lie flat in the wall (a hollow's walls, A4.8 tunnels:
+## no rock stands out into a corridor).
+static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vector2, n1: Vector2, bottom: float, top: float, biome: String, fringe: bool, flat: bool = false) -> void:
 	var wall := Wall.new()
 	wall.mesher = mesher
 	wall.p0 = p0
@@ -210,8 +212,8 @@ static func emit(mesher: TerrainContourMesher, p0: Vector2, p1: Vector2, n0: Vec
 	if absf(wall.span)<EDGE_ON or maxf(wall.view0,wall.view1)<=0.0:
 		_face(wall,top,bottom,0.0,FACE)
 		return
-	wall.fade0 = wall.view0*TerrainContourWalls.relief_at(mesher,p0,n0,level,wall.scale)
-	wall.fade1 = wall.view1*TerrainContourWalls.relief_at(mesher,p1,n1,level,wall.scale)
+	wall.fade0 = 0.0 if flat else wall.view0*TerrainContourWalls.relief_at(mesher,p0,n0,level,wall.scale)
+	wall.fade1 = 0.0 if flat else wall.view1*TerrainContourWalls.relief_at(mesher,p1,n1,level,wall.scale)
 	var low := minf(wall.u0,wall.u0+wall.span)
 	var high := maxf(wall.u0,wall.u0+wall.span)
 	var mid := (p0+p1)*0.5

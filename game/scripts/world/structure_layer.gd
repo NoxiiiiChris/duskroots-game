@@ -499,7 +499,9 @@ func _fail(message: String) -> Dictionary:
 
 ## Writes every changed region atomically (temp file, verified read-back,
 ## rename). Returns {ok, message}.
-func flush(folder: String) -> Dictionary:
+## With a `plan` (RegionCommit) the moves and removals are only listed, see
+## TerrainEdits.flush.
+func flush(folder: String, plan: Variant = null) -> Dictionary:
 	if _dirty_regions.is_empty(): return {"ok":true,"message":""}
 	var error := DirAccess.make_dir_recursive_absolute(folder)
 	if error!=OK: return {"ok":false,"message":"Structure folder: "+error_string(error)}
@@ -512,6 +514,9 @@ func flush(folder: String) -> Dictionary:
 			# Never-changed chunks hold only generated natural plates: not stored.
 			if region_of(owner)==region and (int(chunks[owner].revision)>0 or bool(chunks[owner].get("natural",false))): owned[owner] = chunks[owner]
 		if owned.is_empty():
+			if plan is Dictionary:
+				if FileAccess.file_exists(path): (plan.removes as Array).append(path)
+				continue
 			if FileAccess.file_exists(path) and DirAccess.remove_absolute(path)!=OK: return {"ok":false,"message":"Cannot remove "+path}
 			_dirty_regions.erase(region)
 			continue
@@ -524,7 +529,14 @@ func flush(folder: String) -> Dictionary:
 		if FileAccess.get_file_as_bytes(temp)!=bytes:
 			DirAccess.remove_absolute(temp)
 			return {"ok":false,"message":"Structure file verification failed"}
+		if plan is Dictionary:
+			(plan.moves as Array).append([temp,path])
+			continue
 		error = DirAccess.rename_absolute(temp,path)
 		if error!=OK: return {"ok":false,"message":"Structure file rename: "+error_string(error)}
 		_dirty_regions.erase(region)
 	return {"ok":true,"message":""}
+
+## A commit carried this store's planned moves out (RegionCommit).
+func flushed() -> void:
+	_dirty_regions.clear()
