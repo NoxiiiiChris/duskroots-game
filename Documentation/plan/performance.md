@@ -215,6 +215,15 @@ user's to confirm**, it differs from the first plan's 6, 7, 8):
   cost, about 5 ms), the picture's own triangles and the mesher's time. A
   picture comparison (pixel difference) decides; the collision's floor
   faces are not touched (physics stays as it is).
+  **First step, not run yet:** `measure_picture_cost.gd` holds two trial
+  variants (written and parse-checked 2026-10-11, the machine was busy): the
+  terrain casting from a plain stand-in of its own triangles, and from one
+  with the flat tops merged into rectangles. Their difference is what
+  coarser tops gain in the shadow passes; the plain one against "as it is"
+  is what the terrain shaders' discards cost there. The earlier readings do
+  not tell the gain (between 1 and 3.5 ms: a round varies by 1.5 ms, raise
+  ROUNDS for this). Run it, then put the order of the open packages to the
+  user with the number.
 - **6. World start.** The generation task (495 ms a chunk: `generate()`
   190 ms, mesher 271 ms), then the first plan's points: the loading screen
   before the world's construction (tied to A4.95's menu choreography;
