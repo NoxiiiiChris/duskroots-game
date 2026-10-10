@@ -281,6 +281,9 @@ commands = [
     # The Slime's habitat (2026-10-09): groups by the biome, home ground,
     # the day's parts, the leaf slime's rest, each element's own ground.
     ('slime-habitat-tests', ['--headless', '--script', 'res://tests/test_slime_habitat.gd']),
+    # The player's trajectory (player simulation plan, P1): scripted input on
+    # a fixed stage against the golden record; one tick per frame.
+    ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
