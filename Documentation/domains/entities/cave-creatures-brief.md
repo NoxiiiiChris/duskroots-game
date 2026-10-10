@@ -132,9 +132,38 @@ the spider's leap is two poses on the wall, three in the air while the game carr
 ground; it dies on its back; the moth sits standing on its legs so that its folded wings rest on
 the ground.
 
+## Game package: decisions and order (user, 2026-10-10)
+
+| Topic | Decision |
+|---|---|
+| Order | **The cave's finds first.** The game package (actors, minds, swap shader, spawns) waits until the cave session has built ore veins, finds and light; it is not built against a stand-in interface and gets no provisional spawn |
+| Hohlspinne's colours | The eight `mark` variants of character.json `variants` as shown on the variant sheet (the element's tint, matt, 55 % toward white) |
+| Glimmfalter's glow | As shown on the variant sheet: the existing creature glow shader tints the glow band by the rift's element |
+| Rock splinters | The `stone` ramp is **computed from the ground's dust colour at the spot** (the source of the footfall dust, `Footfalls.ground_colours`), as the exact light series of that top tone; no table per biome |
+
+What the creatures need from the cave (found 2026-10-10: none of it exists yet; a cave is mounted
+without mobs, props or finds, and `CaveLayout` knows neither its rift's element nor walls):
+
+| Need | For |
+|---|---|
+| Ore veins as world objects with a kind (copper, iron, silver, Dämmererz), a position and an event when one is mined, and the four ores as ids in `MaterialRegistry` (append-only) | the Erzknacker's home, its ore variant, its anger and its drops |
+| The finds of a cave as a list (crystals, fungi, ore veins: position, kind) | the Glimmfalter swarm's way from find to find |
+| Light islands as a query (position and radius of crystals, fungi and lamps; `StructureAuthority.near_light` only knows built furniture) | the Hohlspinne backing away from light |
+| Wall spots (a point on a cave wall with the wall's normal) and where a thread may hang | the Hohlspinne's lurking on a wall and above the picture |
+| The rift's element on the cave (today only in the rift's dictionary, `WorldSpaces.rift`) | the Hohlspinne's mark and damage, the Glimmfalter's glow |
+| Mobs mounted in a cave, with spawn ids that carry the cave's space (today `kind@chunk:i`, so a cave's ids can meet the overworld's and share `defeated_until`; read from the code, not run) and creature counts per difficulty tier | every cave spawn, the Kiesel-Molch's included |
+
+Test values proposed on 2026-10-10, **not decided** (for comparison: Glutkäfer 104 health and bite 18,
+Kiesel-Molch 156 and ram 26, the player's slash 22):
+
+| Creature | Proposal |
+|---|---|
+| Erzknacker | health 180; strike 20, reach 0.5 m; ram 28 with a hard push of 12 m/s from 3 to 9 m, cooldown 5 s; slam 14 within 2.2 m with 0.6 s stagger and 5 splinters of 6 each landing 2.5 to 4 m away, cooldown 7 s; shell: 35 % after a hit, at most every 6 s, 1.6 s at a quarter of the damage; threatens when its vein is mined within 6 m; calm after 6 s beyond 10 m |
+| Hohlspinne | health 90; bite 16 in the rift's element, reach 0.5 m, cooldown 1.6 s; wall leap 22 from 5 m, descent from 3.5 m; web lump 5 and 45 % slower for 2 s from 3 to 8 m, cooldown 6 s; sight 9 m, leash 16 m; keeps 4 m from a light and flinches 0.8 s from an attack's flash |
+| Glimmfalter | health 8 each (one slash); a swarm of 5 to 8; scatters when the player is faster than 3 m/s within 4 m or strikes; gathers after 6 s; rests 8 to 15 s at a find; 1 glow dust per moth |
+
 ## Open points of the cave creatures (asked before the matching step)
 
-Values (health, damage), the element variants' colours on the spider and the
-moths, the glow dust (a matter or an ingredient), spawn numbers per difficulty
-tier (with the cave session), the grounds' tones for the rock splinters, sounds
-(the phase's audio check). All of them belong to the game package.
+Values (the proposal above), the glow dust (a matter or an ingredient), what the
+Hohlspinne drops, spawn numbers per difficulty tier (with the cave session),
+sounds (the phase's audio check). All of them belong to the game package.
