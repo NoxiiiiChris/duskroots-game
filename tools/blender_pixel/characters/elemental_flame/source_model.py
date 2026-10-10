@@ -112,8 +112,8 @@ def head(src: cs.Source, rnd) -> None:
     src.add(mk.blob(centre, 1.0, rnd, 0.1, tuple(r * JAW_SIZE for r in radii), 2), "fire", "jaw")
     face = (0.0, FACE_Y + FACE[1], FACE_Z)
     src.add(cs.ellipsoid(face, FACE, 3), "fire", "head")
-    for eye in (EYE, [(-x, z) for x, z in reversed(EYE)]):
-        src.add(flame.inlay(face, FACE, eye), "white", "head")
+    for bone, eye in (("brow.L", EYE), ("brow.R", [(-x, z) for x, z in reversed(EYE)])):
+        src.add(flame.inlay(face, FACE, eye), "white", bone)     # on the brows' bones: a clip slants and shuts them
 
 
 def hand(src: cs.Source, rnd, side: str) -> None:

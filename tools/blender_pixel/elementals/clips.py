@@ -20,7 +20,7 @@ from elementals import poses as ps
 
 ELEMENTS = {"earth": clips_earth.CLIPS, "flame": clips_flame.CLIPS}
 EFFECTS = {"earth": fx_earth_motion, "flame": fx_flame_motion}     # each element's effects: its FX table and the effects that are actors of their own
-ALIVE = {"flame": clips_flame.alive}     # what an element's matter does in every pose of every clip (fire flickers): (pose, pose index) -> pose
+ALIVE = {"flame": clips_flame.alive}     # what an element's matter does in every pose of every clip (fire flickers): (pose, pose index, clip) -> pose
 
 
 def _stance(t: float, phase: int = 1) -> dict:
@@ -91,18 +91,18 @@ def table(element: str) -> dict:
         for layer, side in layout.HAND_LAYERS.items():
             out[f"{name}_{layer[-1]}"] = (functools.partial(motion, side=side), seconds, note, {**extras, "only_layer": layer})
     if element in ALIVE:
-        out = {name: (_alive(motion, seconds, ALIVE[element]), seconds, note, extras) for name, (motion, seconds, note, extras) in out.items()}
+        out = {name: (_alive(name, motion, seconds, ALIVE[element]), seconds, note, extras) for name, (motion, seconds, note, extras) in out.items()}
     effects = EFFECTS[element]
     for name, (seconds, note, extras) in effects.ALONE.items():
         out[name] = (effects.nothing, seconds, note, {**extras, "only_fx": True})
     return out
 
 
-def _alive(motion, seconds: float, alive):
+def _alive(name: str, motion, seconds: float, alive):
     """The motion with its element's own life laid over every pose; a clip's first pose and the pose
     it hands over to stay as they are."""
     count = round(seconds * 1000 / ps.BEAT_MS)
-    return lambda t: alive(motion(t), round(t * 1000 / ps.BEAT_MS) % count)
+    return lambda t: alive(motion(t), round(t * 1000 / ps.BEAT_MS) % count, name)
 
 
 def effect(name: str, element: str):
@@ -202,16 +202,16 @@ def check(element: str) -> list[str]:
             goal, what = ps.rubble(), "the heap"
         elif extras.get("held") or "turn_deg" in extras:
             continue    # ends in a state of its own / in the next facing
-        elif name.endswith(("glide_start",)):
-            goal, what = clips[name.replace("glide_start", "glide")][0](0.0), "the glide"
-        elif name.endswith(("rush_start",)):
-            goal, what = clips[name.replace("rush_start", "rush")][0](0.0), "the rush"
+        elif name.endswith("_start") and name.removesuffix("_start") in clips:
+            goal, what = clips[name.removesuffix("_start")][0](0.0), "its loop"
         elif name == "phase_change":
             goal, what = ps.idle_at(0.0, 2), "the second hover"
         elif "free_hand" in extras and "from_pose" in extras["free_hand"]:
             continue    # ends without its thrown hand
         else:
             goal, what = ps.idle_at(0.0, phase), "the hover"
+        if element in ALIVE:
+            goal = ALIVE[element](goal, 0, name)
         gap = _far({k: v for k, v in end.items() if k != "WHIRL"}, {k: v for k, v in goal.items() if k != "WHIRL"})
         if gap > RETURNS:
             faults.append(f"{name}: ends {gap:.3f} from {what}")
