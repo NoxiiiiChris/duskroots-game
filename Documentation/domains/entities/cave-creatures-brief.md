@@ -73,7 +73,7 @@ pixel renders of the earth pilot (branch `feature/elementals`; how they are buil
 | Locomotion | It **glides evenly**, its poses change at the 100 ms beat and the whirl leans into the way; start and stop clips, turns in 45 degree steps (the reading of the locomotion rule for a floating body, as for the Eisschnepfe's flight) |
 | Attacks | All four shared ones: **blow** (the free fist shoots out), **ground slam** (both fists, a shock wave), **whirl rush** (it rams through in a line), **splinter throw** (ranged). Plus **two of its element** each, see below |
 | Phases | **Two**: below half health it rears up, the whirl turns faster and widens, the element's attacks come more often (a clip of its own for the change) |
-| Open | Dämmerkodex entries (texts), sounds (the phase's audio check), what the Wirbelkern is used for (Rissgeflecht, fusion) |
+| Open | Dämmerkodex entries (texts), what the Wirbelkern is used for (Rissgeflecht, fusion), the Wirbelkern and the ores as matter (with the cave finds) |
 
 The two attacks of each element (user 2026-10-09, as proposed):
 
@@ -104,9 +104,24 @@ Decided by the user on 2026-10-10 (third round, on the look comparison and a dia
 **Gates of the earth pilot (user, 2026-10-10, on pixel renders in eight directions and GIFs of the clips):** the
 model in look C+ ("Passt so"), the clips of life and locomotion (waking, falling apart, glide, turns, phase
 change, hit, death; "Passt so") and the attacks with their effects (the blow with the free fist, ground slam,
-splinter throw, whirl rush, rock columns, stone shell; "Passt so") are approved. **Next: the game side for
-earth first**, the other seven elements after it (so the pattern is proved in the game before seven more
-figures are built on it).
+splinter throw, whirl rush, rock columns, stone shell; "Passt so") are approved. **The game side for earth is built on its test stage** (2026-10-10); the other seven elements follow.
+
+Decided by the user on 2026-10-10 (fourth round, for the game side; how it is built is in the pipeline
+README, "The game side"):
+
+| Topic | Decision |
+|---|---|
+| Attack choice | **By distance**: near (up to 2.5 m) the ground slam or the blow, in the middle (up to 6 m) the blow or the whirl rush, far the splinter throw or the rush; never the same attack twice in a row; 1.6 s between two attacks, 1.0 s in phase two |
+| Element attacks | **Phase one every fourth attack, phase two every second** (near the shell, otherwise the columns) |
+| Rock columns | "Gerade und folgend zufällig verteilt auf die Phasen": a row runs straight at where the player stood or follows the player, picked at random in both phases. Built with five columns (seven in phase two), 1.4 m apart, 0.15 s between two, a following row bends at most 25 degrees per column |
+| Splinters | Three at **9 m/s in a fan of 12 degrees**, 12 m far; pillars stop them |
+| The stuck fist | A hit on it counts **1.5 times** on the elemental's health and it flinches |
+| Stone shell | **80 % less damage** while it pulls its stones tight and holds them |
+| Whirl rush | Throws the player at **10 m/s**; it ends at a pillar |
+| Floating | It **floats and keeps to its level**: water, snow and swamp do not slow it, a step or drop of 0.4 m or more is a wall (it cannot be lured out of its chamber) |
+| Retreat | As a heap it is **whole again**: full health, the first phase |
+| Where first | **A test stage first**; the chamber comes with the cave session |
+| Sounds | **Grinding stone and rubble, a deep growl as its voice, a bright resinous ring for the amber**; all 19 events generated after a dry run |
 
 ## Model gate (user, 2026-10-09, on the pixel renders of the self-modelled sources)
 

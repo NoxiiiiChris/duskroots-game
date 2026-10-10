@@ -551,7 +551,7 @@ python3 tools/blender_pixel/gait_review.py <id>; python3 tools/blender_pixel/com
 Blender --background --factory-startup --python tools/blender_pixel/characters/<thrown id>/build_master.py
 ```
 
-## Elementals (2026-10-09/10, the earth pilot approved, game side next)
+## Elementals (2026-10-09/10, the earth pilot approved and in the game on its test stage)
 
 The caves' mini bosses (decisions: `Documentation/domains/entities/cave-creatures-brief.md`, "Elementals"): floating
 figures after the user's image, one per element, each self-modelled with its own shapes. What all of them share
@@ -614,10 +614,38 @@ uv run --with pillow python tools/blender_pixel/elementals/build.py elemental_ea
 uv run --with pillow python tools/blender_pixel/elementals/review.py elemental_earth <name> "Label=clip:slam" --views s,se,e
 ```
 
-Next (user 2026-10-10): **the game side for earth first** (the export with layers, an actor on `ActorContact`, the
-hands as actors, the two phases, a test stage, the spawn in a cave chamber with the cave session), then the
-other seven elements (a module beside `earth.py`, its two attacks and effects, a `characters/elemental_<element>/`
-folder). A model change after a gate is shown as a still first; a full render runs once at the end.
+### The game side (earth, 2026-10-10, branch `claude/heuristic-northcutt-04b156`)
+
+User decisions of the fourth round (2026-10-10): attacks are picked **by distance** (near, up to 2.5 m: slam or
+blow; middle, up to 6 m: blow or rush; far: splinter throw or rush; never the same twice in a row; 1.6 s between
+two attacks, 1.0 s in phase two); **every fourth attack is one of its element, in phase two every second** (near
+the shell, otherwise the columns); the columns' row runs **straight or follows the player, picked at random in
+both phases** (five columns, seven in phase two, the first 1.5 m ahead, 1.4 m apart, 0.15 s between two, a
+following row bends at most 25 degrees per column); three splinters at **9 m/s in a fan of 12 degrees**, 12 m
+far, pillars stop them; a hit on the **stuck fist counts 1.5 times** on its health; the shell takes **80 % off**
+a hit; the rush throws at **10 m/s**; it **floats and keeps to its level** (water, snow and swamp do not slow it,
+a step or drop of 0.4 m or more is a wall); **a test stage first**, the chamber with the cave session; as a heap
+after a retreat it is **whole again** (full health, phase one); sounds: grinding stone with a bright resinous
+ring for the amber, all generated after a dry run.
+
+| Part | How |
+|---|---|
+| Export | `python3 tools/blender_pixel/creature_export.py elemental_earth --version v1 --layers` -> `game/assets/runtime/creatures/elemental_earth/v1/` (schema 3, `layered_strips`, 1272 strips, 35 MB; character.json `runtime_group` names the folder, `build_command` the provenance's build line). A figure with character.json `layers` exports each layer as strips of its own (`layers/<layer>/<clip>/<direction>.png`, library.json `layers.frames`), with `hands_m`, `free_hand`, `phases`, `clip_phase`, `turn_deg`, `only_layer` and `only_fx`; a clip marked `only_layer` or `only_fx` has no body strips, a clip marked `"game": false` is not exported, a figure without planned strides is not measured in Blender. The free hands' own clips carry their palm spot too (`clips.specs`). Proof for the shared exporter: Gaiathyr v1 re-exports byte for byte (968 strips and library.json), Sylvaroth v2 pixel for pixel with the same library.json (its committed strips are RGBA from before the palette PNGs) |
+| `ElementalActor` | `game/scripts/entities/elementals/elemental_actor.gd`: the body, the stepped clock on the physics step, the state machine (one `_enter_` / `_tick_` / `_end_` method per state, as `FragmentMob`: rest, assemble, ready, turn, glide, the attacks, catch, hit, phase_change, fall_apart, death, dead), `take_hit`, the drops, `as_data` / `restore`. Health through the `Entity` record (640, phase two from half). It glides evenly at 1.6 / 2.3 m/s with the start and stop clips' ramps, slides round a pillar, turns by the 45 degree clips on the spot and faces its way by octant while it glides. `ActorContact` holds it on the ground (no hop, no pace: it floats), its whirl's foot reports a footfall every 0.8 m through `Footfalls`, and the stones of assemble, fall_apart and death land through it too |
+| `ElementalFight` | the attack choice and what each attack's pose does: every blow through `WorldImpacts` (`ElementalActor.strike`; its own fists are spared; a `probe` blow is only dealt when somebody stands in it). Values: blow 28, slam 34 (reach 1.72 / 2.18 m by phase), rush 30 (6 m/s over 7 m, a ram arc at every pose, each body once, the player is not solid for it meanwhile), splinter 16, column 26 (a row hits each body once), shell ring 30 (reach 3 m). No dent in the terrain (only Ancients dent) |
+| The hands | `ElementalHands` leads both, each an `ElementalHand` (simulation: ATTACHED, FLY, HIT, PULL, RETURN, WAIT), an `ElementalPiece` (its picture) and an `ElementalFist` (its body in `world_actors` while it sticks). The blow lets the hand go at `free_hand.from_pose` on the spot `hands_m` gives (`GaitMotion.ground_offset`, the picture's height through `ElementalPiece.rise`: the sprites are rendered at 25 degrees); it steers at 60 degrees/s for 0.5 s at 9 m/s (phase two: hunts 1.5 s at 4.5 m/s), comes down on the player, on a pillar or at its way's end, strikes on `fist_hit` pose 1, sticks 0.8 s, pulls itself loose and flies back in a bow (0.5 s) to the first pose's spot of `blow_catch`, where it waits until the body plays the catch. One-handed the elemental only rushes or pulls its shell |
+| `ElementalPiece` | extends `AncientLook`: one render layer and the effect of the clip it plays, or an effect alone, at its own place with the same glow and a light. Over its body a hand shows the body clip's layer frames 2 mm toward the camera |
+| Columns, splinters | `ElementalColumn` (the `column` clip on the ground where the row leads; the blow at its rise; amber light while it stands) and `ElementalSplinter` (the `splinter` loop, an amber light, breaks on what is solid) |
+| Light | the amber light at its core and the glow of eyes, core and veins (`AncientLook`, character.json `runtime`), stepped from pose to pose (`BREATH`), dim as a heap, stronger in phase two, a flash on the slam, the shell's burst, the phase change and its death |
+| Sounds | 19 events `sfx_cr_elem_earth_*` (sfx-master-plan §4.10), cued by `ElementalActor.sound` where they happen (played when the catalogue has them), the whirl as a loop at the figure while it is up |
+| Stage | `ElementalStage` (`--stage=elemental`, or `app.developer_stage = ElementalStage.ID` and `ElementalStage.build(app)`): the stone biome, a 9.5 m place free of props, five placeholder pillars on a 4.6 m ring, the heap at its centre, the player outside its 7 m chamber |
+| Checked | `game/tests/test_elemental.gd` (in `tools/check.py`, 94 checks): the export's data and strips, waking, the attack choice, every attack's blow and values, the fist's way, the second phase, the retreat, death and drops. Review: `game/tests/capture_elemental_stage.gd` (one scene per part of the fight, a frame per beat) and `tools/blender_pixel/elementals/stage_gifs.py` -> `artifacts/elemental-stage/<scene>.gif`; the whole fight against the player dummy: `capture_promo_clip.gd -- elemental` (`game/tests/promo/promo_elemental.gd`) |
+| Open | the drops name ids the matter memory does not know yet (`whirl_core_earth`, `ore:<tier>`): only the stone is credited until the cave finds' ores and the Wirbelkern exist as matter (appending material indices on this branch would collide with the cave finds branch); the chamber and the spawn (cave session; `as_data` / `restore` keep a slain heap); the Dämmerkodex entry; what the Wirbelkern is for; the slam and the shell only come when the player stands within 2.5 m (it closes in to 3.2 m); after a retreat it wakes in the first-phase `assemble` |
+
+Next: the other seven elements (a module beside `earth.py`, its two attacks and effects, a
+`characters/elemental_<element>/` folder, its entries in `ElementalActor.VERSIONS`, `MAX_HEALTH`, `DROP_MATTER` and
+its attacks in `ElementalFight`). A model change after a gate is shown as a still first; a full render runs once
+at the end.
 
 ## Ancients: order and production pattern (user 2026-09-30, 2026-10-02)
 

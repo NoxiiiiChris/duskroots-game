@@ -27,7 +27,8 @@ test, then the alpha release (Steam Playtest app, date open).
 ## In progress
 
 - A4.8: caves, discovery and the figure's way through a rift built (world.md §3.2), three cave creatures
-  exported (v1) and the earth elemental approved (game sides open); next tunnel mode, finds, water, spawns.
+  exported (v1; game side open), the earth elemental in the game on its test stage (runtime v1; chamber,
+  drops as matter and seven elements open); next tunnel mode, finds, water, spawns.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
