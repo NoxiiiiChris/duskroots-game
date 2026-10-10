@@ -33,6 +33,8 @@ const SCATTER := "scatter"
 const CRUISE_ALTITUDE := 0.7
 const BOB := 0.12
 const BOB_SECONDS := 2.4
+## Each moth bobs this share of a cycle after the one before it.
+const BOB_OFFSET := 0.37
 const CLIMB_SPEED := 0.9
 const GLIDE_DROP := 0.06
 ## At its place it hovers within this distance (m); it lands this close to it.
@@ -40,6 +42,8 @@ const HOLD_DISTANCE := 0.12
 const LAND_DISTANCE := 0.2
 ## Scattered it flees this long (s), then mills about at its wandering pace.
 const FLEE_SECONDS := 2.0
+## Fleeing, each moth strays up to this angle to either side of the way off (rad).
+const FLEE_STRAY := PI*0.4
 const FALL_SPEED := 2.5
 ## Once the swarm sets out, a sitting moth rises with this chance per physics step.
 const RISE_CHANCE := 0.12
@@ -70,8 +74,9 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	if data.is_empty(): return
-	if not FragmentFlight.planned(data) or swarm==null:
-		push_warning("Glimmfalter: no flight table in %s, or no swarm" % data_root)
+	var runtime: Dictionary = data.get("runtime",{})
+	if not FragmentFlight.planned(data) or swarm==null or not runtime.has("rest_clip") or not runtime.get("pace_mps") is Dictionary:
+		push_warning("Glimmfalter: no flight table, rest clip or paces in %s, or no swarm" % data_root)
 		set_physics_process(false)
 		return
 	flight = FragmentFlight.new(self)
@@ -98,11 +103,6 @@ func _pace(mode: String) -> float:
 
 func _place() -> Vector3:
 	return swarm.place(index,swarm.moths.size())
-
-func _to(point: Vector3) -> Vector3:
-	var to := point-global_position
-	to.y = 0.0
-	return to
 
 ## One step in the air: the body flies on along `way` at `speed`, the wings
 ## beat in `mode`, the height eases to `height`.
@@ -137,11 +137,11 @@ func _tick_fly(delta: float) -> void:
 	if swarm.scattered():
 		set_state("flee")
 		return
-	var to := _to(_place())
+	var to := way_to(_place())
 	if swarm.resting() and to.length()<=LAND_DISTANCE:
 		set_state("land")
 		return
-	var height := CRUISE_ALTITUDE+sin((state_time/BOB_SECONDS+float(index)*0.37)*TAU)*BOB
+	var height := CRUISE_ALTITUDE+sin((state_time/BOB_SECONDS+float(index)*BOB_OFFSET)*TAU)*BOB
 	var sinking := altitude-height>GLIDE_DROP
 	_fly(delta,GLIDE if sinking else FLUTTER,to if to.length()>HOLD_DISTANCE else Vector3.ZERO,_pace(FLUTTER),height)
 
@@ -159,8 +159,8 @@ func _tick_land(delta: float) -> void:
 
 ## It flees from the scare, each moth a little to its own side.
 func _enter_flee() -> void:
-	var from := _to(swarm.scare)
-	var turn := (roll()-0.5)*PI*0.8
+	var from := way_to(swarm.scare)
+	var turn := lerpf(-FLEE_STRAY,FLEE_STRAY,roll())
 	flee_way = (-from.normalized() if from.length_squared()>0.0001 else Vector3.FORWARD).rotated(Vector3.UP,turn)
 
 func _tick_flee(delta: float) -> void:

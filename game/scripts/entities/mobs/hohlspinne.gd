@@ -22,6 +22,9 @@ const BODY_RADIUS := 0.3
 const BODY_HEIGHT := 0.5
 const CONTACT_SHADOW_SIZE := Vector2(1.0,0.55)
 const PUSH_RADIUS := 0.45
+## character.json bands.glow: reserved, no pixel wears it (nothing on it glows).
+const GLOW_COLOUR := Vector3(255.0,0.0,128.0)
+const GLOW_STRENGTH := 0.0
 const FOOTFALL_WEIGHT := 0.35
 const MAX_HEALTH := 90.0
 const GAIT_CREEP := "creep"
@@ -66,6 +69,11 @@ const HOME_RADIUS := 0.8
 const BLOCKED_M := 0.15
 const REST_SECONDS := Vector2(3.0,7.0)
 const IDLE_VARIANTS := ["idle_clean","idle_feel"]
+const UNBROKEN_STATES := ["descend","land","wall_leap"]
+## It takes up the hunt again from home within this share of its leash.
+const HOME_SHARE := 0.5
+## A player on another level for this long is lost (s).
+const LOST_SECONDS := 3.0
 
 ## How and where it lurks, set by the spawner before it enters the tree
 ## (CaveSpawns: a thread spot or a wall spot with the wall's normal into the cave).
@@ -81,6 +89,7 @@ var away := Vector3.ZERO
 var dwell := 0.0
 var rest_clip := ""
 var waiting := false
+var lost := 0.0
 var thread := MeshInstance3D.new()
 
 func _init() -> void:
@@ -91,6 +100,8 @@ func _init() -> void:
 	contact_shadow_size = CONTACT_SHADOW_SIZE
 	push_radius = PUSH_RADIUS
 	footfall_weight = FOOTFALL_WEIGHT
+	glow_colour = GLOW_COLOUR
+	glow_strength = GLOW_STRENGTH
 	# Hanging or on its wall no blow reaches it; an attack resumes in the hunt.
 	flinch_resume = {"lurk_thread":"","descend":"","land":"","lurk_wall":"","wall_leap":"","bite":"hunt","web":"hunt",
 		"flinch":"hunt","back_off":"hunt","home":"hunt"}
@@ -107,8 +118,9 @@ func _ready() -> void:
 	add_child(thread)
 	super._ready()
 	if data.is_empty(): return
-	if stride==null or not walker.runtime.gaits.has(GAIT_CREEP) or not walker.runtime.gaits.has(GAIT_SCUTTLE):
-		push_warning("Hohlspinne: no gait table with its gaits in %s" % data_root)
+	if stride==null or not walker.runtime.gaits.has(GAIT_CREEP) or not walker.runtime.gaits.has(GAIT_SCUTTLE) \
+			or not data.get("events",{}).get("wall_leap",{}).get("air_ms") is Array:
+		push_warning("Hohlspinne: no gait table with its gaits or no leap times in %s" % data_root)
 		set_physics_process(false)
 		return
 	mesh.size = Vector3(pixel_size,THREAD_LENGTH,pixel_size)
@@ -123,6 +135,11 @@ func _first_state() -> String:
 
 func _after_recoil() -> String:
 	return "hunt"
+
+## Coming down, landing or in its leap a blow hurts it but does not break the
+## move off (it would hang in the air or stand in the wall).
+func _on_hurt(from: Vector3) -> void:
+	if not state in UNBROKEN_STATES: super._on_hurt(from)
 
 ## Hanging above the picture it is out of every blow's reach.
 func grounded() -> bool:
@@ -152,16 +169,11 @@ func _in_light(point: Vector3) -> bool:
 func _sees_player() -> bool:
 	return player_distance()<=SIGHT_RADIUS and _player_level()
 
-func _to(point: Vector3) -> Vector3:
-	var to := point-global_position
-	to.y = 0.0
-	return to
-
 ## The thread from its spinnerets upward, while it hangs on it.
 func _draw_thread() -> void:
 	var hangs := alive() and (state=="descend" or (state=="land" and _thread_holds()))
 	thread.visible = hangs
-	if hangs: thread.global_position = stride.marker(MARKER_SPINNERETS)+Vector3.UP*THREAD_LENGTH*0.5
+	if hangs: thread.global_position = stride.marker(MARKER_SPINNERETS)+Vector3.UP*(THREAD_LENGTH/2.0)
 
 func _thread_holds() -> bool:
 	var span: Variant = data.get("events",{}).get("land",{}).get("thread_ms")
@@ -232,7 +244,10 @@ func _tick_wall_leap(delta: float) -> void:
 func _tick_hunt(delta: float) -> void:
 	var to := to_player()
 	var distance := to.length()
-	if not is_instance_valid(player) or distance>LEASH_RADIUS or _to(home).length()>LEASH_RADIUS:
+	# Out of reach for good: beyond its leash, or on a ledge or storey it cannot follow to.
+	lost = 0.0 if _player_level() else lost+delta
+	if not is_instance_valid(player) or distance>LEASH_RADIUS or way_to(home).length()>LEASH_RADIUS or lost>=LOST_SECONDS:
+		lost = 0.0
 		set_state("home")
 		return
 	# Light: it leaves an island it stands in and keeps off a player who stands in one.
@@ -297,8 +312,8 @@ func _enter_home() -> void:
 	stride.blocked_m = 0.0
 
 func _tick_home(delta: float) -> void:
-	var to := _to(home)
-	if _sees_player() and not player_guarded() and to.length()<LEASH_RADIUS*0.5:
+	var to := way_to(home)
+	if _sees_player() and not player_guarded() and to.length()<LEASH_RADIUS*HOME_SHARE:
 		set_state("hunt")
 		return
 	var going := to.length()>HOME_RADIUS and stride.blocked_m<BLOCKED_M

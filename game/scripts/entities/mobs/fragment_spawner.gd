@@ -34,6 +34,8 @@ const KINDS := {
 const MOTH_ID := "%s/%d"
 ## A swarm rests this far before a find, on the open floor (m).
 const SWARM_BEFORE := 1.0
+## Each member of a group rolls from its group's number plus this step times its index.
+const RNG_STEP := 7919
 ## Group members stand this far apart around the group centre (m).
 const GROUP_SPREAD := 2.2
 ## The group centre lies this far inside its chunk, within SPAWN_SPAN (m).
@@ -66,7 +68,7 @@ static func plan(seed: WorldSeed, coord: ChunkCoord, kind: String) -> Array:
 		var angle := TAU*float(i)/float(count)+float(digest.substr(25,3).hex_to_int())/4096.0*TAU
 		var spread := GROUP_SPREAD if count>1 else 0.0
 		group.append({"spawn_id":"%s@%s:%d" % [kind,coord.key(),i],"x":centre_x+cos(angle)*spread,
-			"z":centre_z+sin(angle)*spread,"rng":(digest.substr(28,8).hex_to_int()+i*7919)|1})
+			"z":centre_z+sin(angle)*spread,"rng":(digest.substr(28,8).hex_to_int()+i*RNG_STEP)|1})
 	return group
 
 func on_resident(key: String, coord: ChunkCoord) -> void:
@@ -100,7 +102,7 @@ func _spawn_swarm(key: String, spawn: Dictionary) -> void:
 		swarms[id] = swarm
 	for index in range(int(spawn.count)):
 		var place := swarm.place(index,int(spawn.count))
-		var moth := _spawn(key,Glimmfalter.KIND,{"spawn_id":MOTH_ID % [id,index],"x":place.x,"z":place.z,"rng":int(spawn.rng)+index*7919,"swarm":swarm,"index":index})
+		var moth := _spawn(key,Glimmfalter.KIND,{"spawn_id":MOTH_ID % [id,index],"x":place.x,"z":place.z,"rng":int(spawn.rng)+index*RNG_STEP,"swarm":swarm,"index":index})
 		if moth!=null: swarm.join(moth as Glimmfalter)
 
 ## The finds a swarm visits in turn: those of its storey that still stand,

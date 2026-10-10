@@ -45,6 +45,9 @@ const RIFT_CLIPS := "rift_"
 const PULL_CLIP := "rift_pull"
 const TEST_GATE := Vector3(1.0,0.0,0.0)
 const NEAR := 0.001
+## Spawn ids of the creatures the test has the spawner put at a vein.
+const GUARD_ID := "erzknacker@test:0"
+const LURKER_ID := "hohlspinne@test:0"
 
 var checks := 0
 var failures := 0
@@ -216,6 +219,16 @@ func _holds(cave: GeneratedWorld, rift: Dictionary, overworld_mobs: Node) -> Str
 	check(cave.prop_field.keys_on(column)==[key] and cave.prop_field.blocks(column),"the vein stands as a prop on its column")
 	var info: Dictionary = cave.prop_field.prop_info(key)
 	check(info.get("yield",{})=={str(vein.ore):int(vein.units)},"it yields its ore (%s)" % str(info.get("yield",{})))
+	# A beetle at this vein and a spider beside it, put there by the spawner as the plan would.
+	var fragments: Node = app.mobs.fragments
+	var before_vein := Vector2(vein.x,vein.z)+(vein.normal as Vector2)*CaveSpawns.VEIN_OUT
+	var guard := fragments.call("_spawn","test",CaveSpawns.ERZKNACKER,{"spawn_id":GUARD_ID,"x":before_vein.x,"z":before_vein.y,"rng":1,
+		"find":key,"ore":str(vein.ore)}) as Erzknacker
+	check(guard!=null and guard.vein==key and guard.ore==str(vein.ore) and not guard.angered,"the spawner gives an Erzknacker its vein and its ore")
+	var lurker := fragments.call("_spawn","test",CaveSpawns.HOHLSPINNE,{"spawn_id":LURKER_ID,"x":stand.x+(vein.normal as Vector2).x*3.0,
+		"z":stand.y+(vein.normal as Vector2).y*3.0,"rng":3,"thread":{"x":0.0}}) as Hohlspinne
+	check(lurker!=null and lurker.lurk==Hohlspinne.LURK_THREAD and str(lurker.entity.primary_element)==layout.element and lurker.avoid.is_valid(),
+		"and a Hohlspinne its thread, the rift's element and the light it keeps out of")
 	var heard: Array = []
 	cave.find_mined.connect(func(find: Dictionary, actor: String) -> void: heard.append([str(find.key),actor]))
 	var memory: MatterMemory = app.session.world.player_matter("local")
@@ -227,6 +240,7 @@ func _holds(cave: GeneratedWorld, rift: Dictionary, overworld_mobs: Node) -> Str
 	check(heard==[[key,"local"]],"who listens hears of the mined vein (%s)" % str(heard))
 	check(memory.amount(str(vein.ore))==held+int(vein.units) and memory.knows(str(vein.ore)),"its ore lies in the matter memory")
 	check(cave.prop_field.keys_on(column).is_empty() and not cave.finds_left().has(vein) and cave.finds_left().size()==cave.finds.finds.size()-1,"the vein is gone from the cave")
+	await _wired(fragments,guard,lurker,str(vein.ore),memory)
 	# The Kiesel-Molch stands at its planned site once its chunk is resident.
 	var molch: Dictionary = planned[0]
 	var room: Dictionary = layout.rooms[int(molch.room)]
@@ -248,6 +262,7 @@ func _holds(cave: GeneratedWorld, rift: Dictionary, overworld_mobs: Node) -> Str
 		var site := {}
 		for spawn: Dictionary in app.mobs.cave_plan:
 			if site.is_empty() and str(spawn.kind)==kind: site = spawn
+		check(not site.is_empty() or int(CaveSpawns.COUNTS[kind][layout.tier].x)==0,"the tier's %s is planned" % kind)
 		if site.is_empty(): continue
 		# A swarm's first moth (FragmentSpawner.MOTH_ID; naming that class here keeps the app's scripts alive at exit).
 		var id := str(site.spawn_id)+("/0" if kind==CaveSpawns.GLIMMFALTER else "")
@@ -258,7 +273,8 @@ func _holds(cave: GeneratedWorld, rift: Dictionary, overworld_mobs: Node) -> Str
 			await physics_frame
 			if app.mobs.fragments.mobs.has(id) or Time.get_ticks_msec()-waited>WAIT_MSEC: break
 		var creature: FragmentMob = app.mobs.fragments.mobs.get(id)
-		check(creature!=null and str(creature.entity.archetype_id)==kind,"a planned %s lives in the cave" % kind)
+		check(creature!=null and str(creature.entity.archetype_id)==kind
+			and Vector2(creature.global_position.x-float(site.x),creature.global_position.z-float(site.z)).length()<CaveLayout.CELL*3.0,"a planned %s lives at its site" % kind)
 		if creature is Erzknacker:
 			var beetle := creature as Erzknacker
 			check(beetle.ore==str(site.ore) and beetle.vein==("" if str(site.find)==key else str(site.find)),"the Erzknacker carries its vein's ore and knows whether it still stands (%s)" % beetle.ore)
@@ -267,12 +283,48 @@ func _holds(cave: GeneratedWorld, rift: Dictionary, overworld_mobs: Node) -> Str
 			check(str(spider.entity.primary_element)==layout.element and spider.lurk in [Hohlspinne.LURK_WALL,Hohlspinne.LURK_THREAD],"the Hohlspinne lurks in the rift's element (%s)" % spider.lurk)
 		elif creature is Glimmfalter:
 			var moth := creature as Glimmfalter
+			var all_there := true
+			for index in range(int(site.count)): all_there = all_there and app.mobs.fragments.mobs.has("%s/%d" % [site.spawn_id,index])
+			check(all_there,"every moth of the swarm has its own spawn id")
 			check(str(moth.entity.primary_element)==layout.element and moth.swarm!=null and moth.swarm.moths.size()==int(site.count) and not moth.swarm.stops.is_empty(),
 				"the Glimmfalter swarm flies in the rift's element with all its moths (%d)" % (moth.swarm.moths.size() if moth.swarm!=null else 0))
 	app.player.position = Vector3(layout.arrival.x,float(int(layout.rooms[0].level))*CaveLayout.STEP+0.1,layout.arrival.y)
 	cave.set_focus(app.player.position)
 	for frame in range(4): await physics_frame
 	return key
+
+## What the spawner wires for the cave creatures: the mined vein, the thrown
+## splinters and lump, the flash of the player's blow, a defeat's drops.
+func _wired(fragments: Node, guard: Erzknacker, lurker: Hohlspinne, ore: String, memory: MatterMemory) -> void:
+	if guard==null or lurker==null: return
+	check(guard.angered and guard.vein.is_empty(),"its vein mined, the Erzknacker has none any more and is angry")
+	var children := fragments.get_child_count()
+	var targets: Array[Vector3] = [guard.global_position+Vector3(2.5,0.0,0.0)]
+	guard.splinters_flung.emit(guard,guard.global_position+Vector3.UP*Erzknacker.SPLINTER_LIFT,targets)
+	var splinter := fragments.get_child(fragments.get_child_count()-1) as RockSplinter
+	check(fragments.get_child_count()==children+1 and splinter!=null and splinter.visual!=null,"its slam's splinters fly")
+	if splinter!=null:
+		var ground: Color = Footfalls.of(splinter).ground_colours(splinter.origin)[0]
+		var tones: PackedVector3Array = splinter.material.get_shader_parameter("swap_to")
+		check(int(splinter.material.get_shader_parameter("swap_count"))==KeyRamp.ramp(RockSplinter.KIND).size()
+			and tones[RockSplinter.FACE_TONE].distance_to(Vector3(ground.r8,ground.g8,ground.b8))<1.1,"in the colour of the ground they left (%s)" % str(tones[RockSplinter.FACE_TONE]))
+		splinter.queue_free()
+	lurker.lump_thrown.emit(lurker,lurker.global_position+Vector3.UP,app.player.global_position)
+	var lump := fragments.get_child(fragments.get_child_count()-1) as WebLump
+	check(lump!=null and not lump.effects.is_empty() and str(lump.effects[0].id)==WebLump.EFFECT and lump.damage>0.0,"the Hohlspinne's lump flies with its web")
+	if lump!=null: lump.queue_free()
+	# The flash of the player's blow reaches a hunting spider through the spawner.
+	lurker.set_state("hunt")
+	WorldImpacts.of(lurker).strike({"at":lurker.global_position+Vector3(1.0,0.0,0.0),"reach":0.1,"source":app.player,"player":false,"mobs":false})
+	check(lurker.state=="flinch","the Hohlspinne flinches from the flash of the player's blow (%s)" % lurker.state)
+	# A defeat: its ore lies in the matter memory, and it stays away.
+	var held := memory.amount(ore)
+	guard.take_hit(guard.entity.health_max*10.0,guard.global_position,"",0.0,app.player)
+	for frame in range(int((FragmentMob.CORPSE_SECONDS+0.5)*Engine.physics_ticks_per_second)): await physics_frame
+	var gained := memory.amount(ore)-held
+	check(gained>=2 and gained<=7 and app.mobs.visit_defeated.has(GUARD_ID) and not fragments.get("mobs").has(GUARD_ID),"a fallen Erzknacker leaves its ore and stays away (%d)" % gained)
+	fragments.get("mobs").erase(LURKER_ID)
+	lurker.queue_free()
 
 func _end() -> void:
 	# A stream still playing when the process ends is held by the audio

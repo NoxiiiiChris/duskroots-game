@@ -133,6 +133,8 @@ func _erzknacker() -> void:
 	foe.global_position = beetle.global_position+CardinalFacing.screen_to_world(OctantFacing.screen_vector(beetle.facing)).normalized()*0.9
 	beetle.slam_cooldown = 60.0
 	beetle.ram_cooldown = 60.0
+	states.clear()
+	shown.clear()
 	await _steps(6.0,beetle,seen,states,shown)
 	_check(states.has("strike") and shown.has("strike"),"Erzknacker: it strikes with its mandibles at a player in reach")
 	# The ram: windup, the charge, and its own end on the player.
@@ -144,6 +146,7 @@ func _erzknacker() -> void:
 	await _steps(9.0,beetle,seen,states,shown)
 	_check(states.has("windup") and states.has("ram") and seen.has(Erzknacker.GAIT_CHARGE),"Erzknacker: the ram runs through the windup into the charge")
 	_check(states.has("ram_hit") and _any(seen,Erzknacker.HIT_CLIP_PREFIX),"Erzknacker: the charge ends in its hit on the player %s" % str(seen.keys()))
+	_check(beetle.state!="ram_hit" and beetle.walker.exit_by.is_empty(),"Erzknacker: the hit taken, none is left asked of its walk (%s)" % beetle.state)
 	# A miss: the player steps aside and the charge runs out by its stop.
 	foe.global_position = beetle.global_position+CardinalFacing.screen_to_world(OctantFacing.screen_vector(beetle.facing)).normalized()*5.0
 	beetle.ram_cooldown = 0.0
@@ -163,6 +166,29 @@ func _erzknacker() -> void:
 	_check(beetle.state=="shell_hold" and absf((before-beetle.entity.health)-20.0*Erzknacker.SHELLED_FACTOR)<0.01,"Erzknacker: in its shell a blow deals %.2f of its damage" % Erzknacker.SHELLED_FACTOR)
 	await _steps(3.0,beetle)
 	_check(beetle.state=="fight","Erzknacker: it comes out of its shell and fights on (%s)" % beetle.state)
+	for phase: String in Erzknacker.SHELL_STATES:
+		beetle.set_state(phase)
+		var health := beetle.entity.health
+		beetle.take_hit(4.0,foe.global_position,"",0.0,foe)
+		_check(beetle.state==phase and is_equal_approx(health-beetle.entity.health,4.0*Erzknacker.SHELLED_FACTOR),"Erzknacker: a quarter of the damage in %s, and it stays in it" % phase)
+	beetle.set_state("fight")
+	# The sparks' moments as it feeds: both of the loop's times in each cycle.
+	beetle.angered = false
+	beetle.home = beetle.global_position
+	beetle.vein_at = beetle.global_position+east*1.2
+	beetle.set_state("feed")
+	var sparks := 0
+	var feeding := 0.0
+	for i in range(int(8.0*Engine.physics_ticks_per_second)):
+		await physics_frame
+		if beetle.shown_clip()!="feed": continue
+		feeding += 1.0/Engine.physics_ticks_per_second
+		if beetle._loop_event("spark_ms"): sparks += 1
+	var cycle := float(FragmentMob._library(Erzknacker.DATA_ROOT).cycle_seconds.feed)
+	var per_cycle: int = (beetle.data.events.feed.spark_ms as Array).size()
+	_check(feeding>cycle and absf(float(sparks)-feeding/cycle*float(per_cycle))<=float(per_cycle),"Erzknacker: sparks fly %d times a feeding cycle (%d in %.1f s)" % [per_cycle,sparks,feeding])
+	beetle.angered = true
+	beetle.set_state("fight")
 	# Left alone it calms.
 	foe.global_position = beetle.global_position+east*40.0
 	await _steps(Erzknacker.CALM_DOWN+2.0,beetle)
@@ -204,11 +230,12 @@ func _hohlspinne() -> void:
 	_check(states.has("descend") and states.has("land") and states.has("hunt") and spider.altitude<=0.0 and spider.visual.visible,
 		"Hohlspinne: it comes down, lands and hunts %s" % str(states.keys()))
 	_check(threads.has("descend") and not spider.thread.visible,"Hohlspinne: the thread shows while it hangs and is gone on the ground")
+	_check(_any(seen,Hohlspinne.GAIT_SCUTTLE) and spider.global_position.distance_to(foe.global_position)<1.5,"Hohlspinne: landed, it scuttles up to the player (%.2f m)" % spider.global_position.distance_to(foe.global_position))
 	# The hunt: it scuttles up and bites standing.
 	states.clear()
 	spider.web_cooldown = 60.0
 	await _steps(6.0,spider,seen,states)
-	_check(states.has("bite") and _any(seen,Hohlspinne.GAIT_SCUTTLE),"Hohlspinne: it scuttles up and bites %s" % str(states.keys()))
+	_check(states.has("bite") and spider.walker.resting(),"Hohlspinne: it bites standing %s" % str(states.keys()))
 	# The web lump at a player out of reach.
 	foe.global_position = spider.global_position+east*5.0
 	spider.web_cooldown = 0.0
@@ -216,7 +243,12 @@ func _hohlspinne() -> void:
 	states.clear()
 	await _steps(2.5,spider,seen,states)
 	_check(states.has("web") and lumps.size()==1 and (lumps[0] as Vector3).distance_to(aimed)<0.5,"Hohlspinne: it throws its lump at where the player stood %s" % str(lumps))
-	_check(StatusEffects.kind(WebLump.EFFECT)=="speed" and float(WebLump.caught()[0].duration)==WebLump.SLOW_SECONDS,"Hohlspinne: the lump slows for %.0f s" % WebLump.SLOW_SECONDS)
+	var effects := StatusEffects.new()
+	var caught: Dictionary = WebLump.caught()[0]
+	_check(effects.apply(str(caught.id),float(caught.duration),float(caught.magnitude)) and is_equal_approx(effects.speed_scale(),1.0-WebLump.SLOW),
+		"Hohlspinne: caught in the lump the player is %.0f %% slower (scale %.2f)" % [WebLump.SLOW*100.0,effects.speed_scale()])
+	for step in range(int(WebLump.SLOW_SECONDS*10.0)+1): effects.tick(0.1)
+	_check(not effects.has(WebLump.EFFECT) and is_equal_approx(effects.speed_scale(),1.0),"Hohlspinne: the web lets go after %.0f s" % WebLump.SLOW_SECONDS)
 	# Light: a player in a light island is not bitten, and it never steps in.
 	var edge := spider.global_position.dot(east)+3.0
 	spider.avoid = func(point: Vector3) -> bool: return point.dot(east)>=edge
@@ -243,9 +275,39 @@ func _hohlspinne() -> void:
 	_check(states.has("flinch") and states.has("back_off") and (spider.global_position-from).dot(-east)>0.5,"Hohlspinne: it flinches from a blow's flash and backs away (%.2f m)" % (spider.global_position-from).dot(-east))
 	await _steps(2.0,spider,seen,states)
 	_check(states.has("hunt"),"Hohlspinne: after the flinch it hunts on")
+	# Beyond its leash it creeps home and rests; a player on another level is lost too.
+	spider.home = spider.global_position-east*1.5
+	foe.global_position = spider.global_position+east*(Hohlspinne.LEASH_RADIUS+2.0)
+	spider.set_state("hunt")
+	states.clear()
+	await _steps(9.0,spider,seen,states)
+	_check(states.has("home") and spider.state=="rest" and spider.global_position.distance_to(spider.home)<=Hohlspinne.HOME_RADIUS+0.3,
+		"Hohlspinne: beyond its leash it goes home and rests (%s, %.2f m)" % [spider.state,spider.global_position.distance_to(spider.home)])
+	foe.global_position = spider.global_position+east*3.0+Vector3.UP*(MobFooting.CLIMB+1.0)
+	spider.set_state("hunt")
+	states.clear()
+	await _steps(Hohlspinne.LOST_SECONDS+1.0,spider,seen,states)
+	_check(states.has("home") and not states.has("bite"),"Hohlspinne: a player on another level is given up %s" % str(states.keys()))
 	var unplanned := seen.keys().filter(func(clip: String) -> bool: return not spider.data.travel_m.has(clip))
 	_check(unplanned.is_empty(),"Hohlspinne: only planned clips in its hunt's walk %s" % str(unplanned))
 	spider.queue_free()
+	# A blow as it comes down hurts it but does not leave it hanging.
+	var hanging := _spider(1.0,Hohlspinne.LURK_THREAD)
+	root.add_child(hanging)
+	hanging.global_position = Vector3(20.0,0.0,20.0)
+	hanging.home = hanging.global_position
+	foe.global_position = hanging.global_position+east*2.5
+	hanging.player = foe
+	var struck := false
+	for i in range(int(4.0*Engine.physics_ticks_per_second)):
+		await physics_frame
+		if not struck and hanging.state=="descend" and hanging.altitude<FragmentMob.FLIGHT_CLEARANCE:
+			struck = true
+			var health := hanging.entity.health
+			hanging.take_hit(5.0,foe.global_position,"",0.0,foe)
+			_check(hanging.state=="descend" and hanging.entity.health<health,"Hohlspinne: struck on its thread it is hurt and comes on down")
+	_check(struck and hanging.altitude<=0.0 and hanging.state in ["hunt","bite","web"],"Hohlspinne: it stands on the ground after that (%s, %.2f m)" % [hanging.state,hanging.altitude])
+	hanging.queue_free()
 	# On a wall: head down, it leaps at a player who comes near.
 	var lurker := _spider(1.0,Hohlspinne.LURK_WALL)
 	lurker.wall_normal = east
@@ -303,7 +365,7 @@ func _glimmfalter() -> void:
 		last = swarm.centre
 	_check(states.has("takeoff") and states.has("fly") and states.has("land"),"Glimmfalter: it takes off, flies and lands %s" % str(states.keys()))
 	_check(shown.keys().all(func(clip: String) -> bool: return clip in [Glimmfalter.FLUTTER,Glimmfalter.GLIDE]) and shown.has(Glimmfalter.FLUTTER),"Glimmfalter: in the swarm it flutters and glides %s" % str(shown.keys()))
-	_check(fastest<=float(library.runtime.pace_mps[Glimmfalter.FLUTTER])+0.01,"Glimmfalter: the swarm wanders at most at %.2f m/s (%.2f)" % [float(library.runtime.pace_mps[Glimmfalter.FLUTTER]),fastest])
+	_check(fastest<=float(library.runtime.pace_mps[Glimmfalter.FLUTTER])+0.01 and fastest>=swarm.pace*0.9,"Glimmfalter: the swarm wanders at its pace, below a moth's %.2f m/s (%.2f)" % [float(library.runtime.pace_mps[Glimmfalter.FLUTTER]),fastest])
 	_check(swarm.resting() and moths.all(func(moth: Glimmfalter) -> bool: return moth.state=="sit" and moth.global_position.distance_to(route[1])<1.5),
 		"Glimmfalter: the swarm rests at the next find (%s)" % first.state)
 	# Rushed at, it scatters fast; later it gathers again.
@@ -319,9 +381,22 @@ func _glimmfalter() -> void:
 	var pace := first.global_position.distance_to(from)
 	var wanted := float(library.runtime.pace_mps[Glimmfalter.SCATTER])
 	_check(first.state=="flee" and shown.has(Glimmfalter.SCATTER) and absf(pace-wanted)<=wanted*0.25,"Glimmfalter: it flees at %.2f m/s (table %.2f)" % [pace,wanted])
-	_check(first.altitude<FragmentMob.FLIGHT_CLEARANCE and first.grounded(),"Glimmfalter: in the air a blow still reaches it")
+	_check(first.altitude>Glimmfalter.CRUISE_ALTITUDE*0.5 and first.altitude<FragmentMob.FLIGHT_CLEARANCE and first.grounded(),"Glimmfalter: it flies, and a blow still reaches it (%.2f m)" % first.altitude)
 	await _steps(GlimmfalterSwarm.GATHER_SECONDS,first)
 	_check(not swarm.scattered() and first.state in ["fly","land","sit"],"Glimmfalter: it gathers again (%s)" % first.state)
+	# A blow that does not fell it hurts it and scatters the swarm.
+	var hurt := moths[3]
+	var health := hurt.entity.health
+	hurt.take_hit(1.0,hurt.global_position+east,"",0.0,foe)
+	_check(hurt.alive() and hurt.state=="recoil" and is_equal_approx(health-hurt.entity.health,1.0) and swarm.scattered(),"Glimmfalter: a light blow hurts a moth and scatters the swarm (%s)" % hurt.state)
+	await _steps(GlimmfalterSwarm.GATHER_SECONDS+0.2,first)
+	_check(not swarm.scattered() and hurt.state in ["fly","land","sit"],"Glimmfalter: the hurt moth flies on with the gathered swarm (%s)" % hurt.state)
+	# A swarm without a find to go to rests where it is, also after a scare.
+	var nowhere: Array[Vector3] = []
+	var lone := GlimmfalterSwarm.new(nowhere,5,0.7)
+	lone.startle(Vector3.ZERO)
+	for frame in range(3): lone.tick(GlimmfalterSwarm.GATHER_SECONDS,frame,null)
+	_check(lone.resting(),"Glimmfalter: a swarm with no find to go to rests")
 	# Struck, a moth falls, its swarm scatters, and it leaves its glow dust.
 	var victim := moths[1]
 	victim.take_hit(22.0,victim.global_position+east,"",0.0,foe)
@@ -329,9 +404,14 @@ func _glimmfalter() -> void:
 	await _steps(FragmentMob.CORPSE_SECONDS+0.5,first)
 	_check(fallen.has(victim) and victim.altitude==0.0,"Glimmfalter: the fallen moth lies on the ground and is reported")
 	_check(swarm.moths.size()==count-1,"Glimmfalter: the others fly on (%d)" % swarm.moths.size())
+	# A moth freed with its chunk leaves the swarm without a fault.
+	moths[2].queue_free()
+	await _steps(0.2,first)
+	_check(swarm.moths.size()==count-2 and not swarm.moths.has(null),"Glimmfalter: a moth freed with its chunk is no longer counted (%d)" % swarm.moths.size())
 	var gains := FragmentSpawner.drops(Glimmfalter.KIND,5,1.0)
 	_check(gains=={"glow_dust":1} and MaterialRegistry.valid("glow_dust"),"Glimmfalter: a moth leaves one glow dust %s" % str(gains))
-	for moth: Glimmfalter in moths: moth.queue_free()
+	for moth: Variant in moths:
+		if is_instance_valid(moth): (moth as Glimmfalter).queue_free()
 	foe.queue_free()
 	await physics_frame
 

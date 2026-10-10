@@ -44,6 +44,8 @@ const VARIANT_CHANCE := 0.5
 const IDLE_VARIANTS := ["idle_scent","idle_whet"]
 const STROLL_CHANCE := 0.4
 const STROLL_RADIUS := 2.5
+## A stroll leads at least this share of STROLL_RADIUS away.
+const STROLL_NEAR := 0.4
 const ARRIVE_DISTANCE := 0.35
 const BLOCKED_M := 0.15
 const STROLL_TIMEOUT := 12.0
@@ -89,6 +91,8 @@ const SPLINTERS := 5
 const SPLINTER_DAMAGE := 6.0
 const SPLINTER_RANGE := Vector2(2.5,4.0)
 const SPLINTER_LIFT := 0.25
+## Each splinter's direction strays this share of the even spacing.
+const SPLINTER_STRAY := 0.6
 ## The shell: after a hit it may pull its head in.
 const SHELL_CHANCE := 0.35
 const SHELL_COOLDOWN := 6.0
@@ -184,11 +188,6 @@ func _physics_process(delta: float) -> void:
 	shell_cooldown = maxf(0.0,shell_cooldown-delta)
 	super._physics_process(delta)
 
-func _to(point: Vector3) -> Vector3:
-	var to := point-global_position
-	to.y = 0.0
-	return to
-
 ## Times (ms) of a looping clip's event crossed in this step.
 func _loop_event(key: String) -> bool:
 	var times: Variant = data.get("events",{}).get(shown_clip(),{}).get(key)
@@ -215,10 +214,10 @@ func _tick_feed(delta: float) -> void:
 		set_state("rest")
 		return
 	# Back at its place before the vein, then turned to it.
-	var home_way := _to(home)
+	var home_way := way_to(home)
 	if _homing and (home_way.length()<=ARRIVE_DISTANCE or stride.blocked_m>=BLOCKED_M or state_time>=STROLL_TIMEOUT): _homing = false
 	if _homing and walk(home_way,GAIT_WALK,delta): return
-	if walk(Vector3.ZERO,GAIT_WALK,delta,_to(vein_at)): return
+	if walk(Vector3.ZERO,GAIT_WALK,delta,way_to(vein_at)): return
 	play_loop("feed")
 	if _loop_event("spark_ms"): _sparks()
 	dwell -= delta
@@ -247,11 +246,11 @@ func _tick_rest(delta: float) -> void:
 
 func _enter_stroll() -> void:
 	var angle := roll()*TAU
-	stroll_to = home+Vector3(cos(angle),0.0,sin(angle))*STROLL_RADIUS*(0.4+0.6*roll())
+	stroll_to = home+Vector3(cos(angle),0.0,sin(angle))*STROLL_RADIUS*lerpf(STROLL_NEAR,1.0,roll())
 	stride.blocked_m = 0.0
 
 func _tick_stroll(delta: float) -> void:
-	var to := _to(stroll_to)
+	var to := way_to(stroll_to)
 	var going := to.length()>ARRIVE_DISTANCE and stride.blocked_m<BLOCKED_M and state_time<STROLL_TIMEOUT
 	if walk(to if going else Vector3.ZERO,GAIT_WALK,delta): return
 	set_state("feed" if has_vein() else "rest")
@@ -275,7 +274,9 @@ func _tick_threaten(delta: float) -> void:
 
 func _tick_fight(delta: float) -> void:
 	var distance := player_distance()
-	calm_timer = calm_timer+delta if distance>CALM_DISTANCE else 0.0
+	# Out of its reach for good (far away, or on another level) the player is left alone.
+	var level := _player_level()
+	calm_timer = calm_timer+delta if distance>CALM_DISTANCE or not level else 0.0
 	if calm_timer>=CALM_DOWN or not is_instance_valid(player):
 		angered = false
 		set_state("feed" if has_vein() else "stroll")
@@ -283,10 +284,10 @@ func _tick_fight(delta: float) -> void:
 	var to := to_player()
 	var slamming := player_near(SLAM_RADIUS) and slam_cooldown<=0.0
 	var striking := not slamming and strike_cooldown<=0.0 and player_in_reach(STRIKE_REACH)
-	var ramming := not slamming and not striking and ram_cooldown<=0.0 and distance>=RAM_RANGE.x*size_factor and distance<=RAM_RANGE.y
+	var ramming := level and not slamming and not striking and ram_cooldown<=0.0 and distance>=RAM_RANGE.x and distance<=RAM_RANGE.y
 	if not slamming and not striking and not ramming:
 		# It closes in at its walk, or waits turned to the player while its blows cool down.
-		if not player_in_reach(STRIKE_REACH) and distance<=CALM_DISTANCE:
+		if level and not player_in_reach(STRIKE_REACH) and distance<=CALM_DISTANCE:
 			walk(to,GAIT_WALK,delta)
 			return
 		if not walk(Vector3.ZERO,GAIT_WALK,delta,to,true): play_loop("idle")
@@ -331,7 +332,7 @@ func _enter_ram() -> void:
 	_hit_dealt = false
 
 func _ram_aim() -> Vector3:
-	return _to(ram_target+ram_dir*(RAM_OVERSHOOT+RAM_AIM_BEYOND))
+	return way_to(ram_target+ram_dir*(RAM_OVERSHOOT+RAM_AIM_BEYOND))
 
 ## The charge runs along its facing toward where the player stood and
 ## corrects its way an octant at a time, on a tripod's strike.
@@ -352,6 +353,7 @@ func _tick_ram(delta: float) -> void:
 
 func _end_ram(next: String) -> void:
 	ram_cooldown = RAM_COOLDOWN
+	walker.exit_by = ""
 	set_state(next)
 
 ## The charge's own end: its stop with the blow laid over it (charge_hit, the
@@ -391,7 +393,7 @@ func _fling() -> void:
 	var targets: Array[Vector3] = []
 	var turn := roll()*TAU
 	for index in range(SPLINTERS):
-		var angle := turn+TAU*(float(index)+roll()*0.6)/float(SPLINTERS)
+		var angle := turn+TAU*(float(index)+roll()*SPLINTER_STRAY)/float(SPLINTERS)
 		targets.append(global_position+Vector3(cos(angle),0.0,sin(angle))*lerpf(SPLINTER_RANGE.x,SPLINTER_RANGE.y,roll())*size_factor)
 	splinters_flung.emit(self,global_position+Vector3.UP*SPLINTER_LIFT*size_factor,targets)
 
