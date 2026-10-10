@@ -1,5 +1,6 @@
 import { Composition } from "remotion";
 import { Rifthollow, rifthollowMetadata } from "./clips/rifthollow/Rifthollow";
+import { RubbleWarden, rubbleWardenMetadata } from "./clips/rubblewarden/RubbleWarden";
 import { Sylvaroth, sylvarothMetadata } from "./clips/sylvaroth/Sylvaroth";
 import { Waterfall, waterfallMetadata } from "./clips/Waterfall";
 import { VIDEO } from "./brand";
@@ -47,6 +48,19 @@ export const RemotionRoot: React.FC = () => (
         durationInFrames={FPS}
         defaultProps={{ lang, timing: null, take: null }}
         calculateMetadata={sylvarothMetadata}
+      />
+    ))}
+    {LANGS.map((lang) => (
+      <Composition
+        key={`rubblewarden-${lang}`}
+        id={`RubbleWarden-${lang.toUpperCase()}`}
+        component={RubbleWarden}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={FPS}
+        defaultProps={{ lang, cues: [] }}
+        calculateMetadata={rubbleWardenMetadata}
       />
     ))}
   </>

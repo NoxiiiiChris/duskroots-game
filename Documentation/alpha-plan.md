@@ -451,7 +451,7 @@ See: [The Ancients (§14)](plan/ancients.md#14-the-ancients-user-decisions-2026-
 
 ### Promo (TikTok)
 
-Status: Clips 01, 02 and 04 delivered and archived. Clip 05 "The Rifthollow" (narrated origin saga) and clip 06 "Sylvaroth" (the Warden of Roots introduced on the Ancients' test stage, three cameras, narrator, the user's track) are delivered and closed (2026-10-02). The Remotion project, the capture tool, the narrator pipeline (ElevenLabs voice, tools/audio/elevenlabs_voice.py) and the saga canon are in main.
+Status: Clips 01, 02 and 04 delivered and archived. Clip 05 "The Rifthollow" (narrated origin saga) and clip 06 "Sylvaroth" (the Warden of Roots introduced on the Ancients' test stage, three cameras, narrator, the user's track) are delivered and closed (2026-10-02). Clip 07 "Rubble Warden" (a devlog mini clip cut from the earth elemental's test fight: heap, waking, thrown fist, ground slam, phase two, stone shell, rock columns, death; silent, with music and sound prompts) is delivered beside the raw take (2026-10-10). The Remotion project, the capture tool, the narrator pipeline (ElevenLabs voice, tools/audio/elevenlabs_voice.py) and the saga canon are in main.
 
 Queue:
 

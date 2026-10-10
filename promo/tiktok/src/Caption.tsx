@@ -44,6 +44,8 @@ export const Caption: React.FC<{
         fontFamily: PIXEL_FONT,
         // Pixelify Sans has no fi/fl ligature glyphs: keep the letters apart.
         fontVariantLigatures: "none",
+        // A text may set its own line break ("\n").
+        whiteSpace: "pre-line",
         fontSize: size,
         lineHeight: 1.12,
         color,

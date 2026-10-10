@@ -167,9 +167,15 @@ export const impactEnergy = (frame: number, impacts: Impact[]): number =>
     return k < 0 || k > 1 ? sum : sum + hit.amplitude * (1 - k) ** 2;
   }, 0);
 
+/** Camera shake offset (px) from impacts as numbers, snapped to `texel` screen pixels. */
+export const impactOffset = (frame: number, impacts: Impact[], texel: number = TEXEL_PX): [number, number] => {
+  const energy = impactEnergy(frame, impacts);
+  const snap = (axis: string) => Math.round(((random(`${axis}${frame}`) - 0.5) * 2 * energy) / texel) * texel;
+  return [snap("ix"), snap("iy")];
+};
+
 /** Camera shake offset (px) from impacts, snapped to texels. */
 export const impactShake = (frame: number, impacts: Impact[]): string => {
-  const energy = impactEnergy(frame, impacts);
-  const snap = (v: number) => Math.round(((random(v > 0 ? `ix${frame}` : `iy${frame}`) - 0.5) * 2 * energy) / TEXEL_PX) * TEXEL_PX;
-  return `${snap(1)}px ${snap(-1)}px`;
+  const [x, y] = impactOffset(frame, impacts);
+  return `${x}px ${y}px`;
 };

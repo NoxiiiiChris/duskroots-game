@@ -3,8 +3,9 @@
 Portrait promo clips (1080x1920, 60 fps), one composition per clip and language:
 `Waterfall-EN/DE` (clip 03, cozy night), `Rifthollow-EN/DE` (clip 05, a
 narrated cinematic trailer: the Rifthollow's origin saga and a Sylvaroth teaser;
-delivered and closed) and `Sylvaroth-EN/DE` (clip 06, the Warden of Roots
-introduced in one performance on the Ancients' test stage). Delivered clips are archived outside
+delivered and closed), `Sylvaroth-EN/DE` (clip 06, the Warden of Roots
+introduced in one performance on the Ancients' test stage) and `RubbleWarden-EN/DE`
+(clip 07, a devlog mini clip cut from the earth elemental's test fight). Delivered clips are archived outside
 the project with their scripts once posted (`~/Desktop/Duskroot_Archive/`:
 `2026-09-29_tiktok_promo_clips_01_02.zip`, `2026-09-30_tiktok_promo_clip_04.zip`).
 
@@ -89,6 +90,23 @@ Book pages or cards (Dämmerkodex) for a clip are rendered per language with
   line is spoken; the user's track `public/music/rifthollow_descent.mp3` lies
   under the middle of the clip. Render with a lift and the limiter:
   `CRF=18 tools/render_chunked.sh Sylvaroth-DE <out.mp4> <frames> 5`.
+
+## Clip 07 "Rubble Warden" (user 2026-10-10)
+
+- A devlog mini clip, light on purpose: it introduces the idea of the cave mini boss (it
+  rests as a heap, puts itself together, fights with free hands, has two phases) and is
+  not a trailer. Silent, with a music prompt and sound prompts in its folder.
+- Footage: the one unbroken test fight, `capture_promo_clip.gd -- elemental`
+  (`tests/promo/promo_elemental.gd`), copied or linked to `public/footage/elemental/`.
+  The take is delivered raw as `Geroellwaechter_Testkampf.mp4`. The warden fights by
+  itself, so a new take fights differently: the cuts and views in
+  `src/clips/rubblewarden/plan.ts` are source frames of this take, and a recapture
+  means a new cut.
+- The figure is small in the frame, so every cut is a punch-in by a whole number (2x or
+  3x, nearest-neighbour) around a footage point, and the shake moves in whole footage
+  pixels. Hits come from the `cue:` events of the take.
+- Render: `npx remotion render RubbleWarden-DE out/Duskroot_Geroellwaechter_DE.mp4
+  --muted --crf=14` (and `-EN`).
 
 ## Preview and render
 
