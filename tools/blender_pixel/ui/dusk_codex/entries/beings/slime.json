@@ -21,45 +21,65 @@
   ],
   "variants": [
     {
-      "sprite": "slime/v4",
+      "sprite": "slime/v4_sprout",
       "element": "nature",
       "hidden": false
     },
     {
-      "sprite": "slime/v4",
+      "sprite": "slime/v4_stone",
+      "element": "earth",
+      "hidden": false
+    },
+    {
+      "sprite": "slime/v4_puddle",
       "element": "water",
       "hidden": false
     },
     {
-      "sprite": "slime/v4",
+      "sprite": "slime/v4_magma",
       "element": "flame",
+      "hidden": false
+    },
+    {
+      "sprite": "slime/v4_spikes",
+      "element": "frost",
       "hidden": false
     },
     {
       "sprite": "slime/v4",
       "element": "sun",
       "hidden": false
+    },
+    {
+      "sprite": "slime/v4_crystal",
+      "element": "moon",
+      "hidden": false
+    },
+    {
+      "sprite": "slime/v4_core",
+      "element": "star",
+      "hidden": false
     }
   ],
   "home": {
-    "de": "Überall",
-    "en": "Everywhere"
+    "de": "Alle Biome",
+    "en": "All biomes"
   },
   "size": {
     "de": "0,5 - 1,0 m",
     "en": "0.5 - 1.0 m"
   },
   "nature": {
-    "de": "Hüpft, beißt",
-    "en": "Hops, bites"
+    "de": "Hüpft, spuckt",
+    "en": "Hops, spits"
   },
   "rule": {
-    "de": "Zufällig",
-    "en": "Random"
+    "de": "Nach Biom",
+    "en": "By biome"
   },
   "lore": {
-    "de": "Gallert aus Rissmaterie. Jeder trägt das Element des Bodens in sich, auf dem er entstand.",
-    "en": "Jelly made of rift matter. Each one carries the element of the ground it was born on."
+    "de": "Trägt meist das Element seines Bodens.",
+    "en": "Mostly carries the element of its ground."
   },
   "hint": {
     "de": "Am Waldrand glänzt etwas Feuchtes im Gras, das sich von selbst bewegt.",

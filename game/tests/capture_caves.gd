@@ -9,7 +9,11 @@ extends SceneTree
 ##   cave_wide             the same from further out
 ##   cave_hall, cave_deep  the next hall and the cave's deepest room
 ##   back                  the overworld again after stepping back
-## Usage: Godot --path game --script res://tests/capture_caves.gd -- [--tier=0|1|2] [--mount=ground|wall] [--biome=<biome>] [--tag=<name>]
+## With --memory only the discovery look is shot, once per given strength
+## (shares of CaveMemory.GLOW): the player has walked from the arrival toward
+## the next hall and looks back at what the light has left.
+##   memory_<n>
+## Usage: Godot --path game --script res://tests/capture_caves.gd -- [--tier=0|1|2] [--mount=ground|wall] [--biome=<biome>] [--tag=<name>] [--memory=1,2,4]
 ## Writes artifacts/caves/<tag>_<shot>.png (1280x800).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
@@ -29,6 +33,8 @@ const SOG_SHOTS := [0.25,0.5,0.75]
 ## ground may take this long to stream in (s).
 const VISIT_LIFT := 0.2
 const VISIT_SECONDS := 60
+## The discovery shots: the player stands this far (m) from the arrival.
+const MEMORY_WALK := 13.0
 
 var app: Node
 var directory := ""
@@ -40,12 +46,14 @@ func _initialize() -> void:
 func run() -> void:
 	var tier := 0
 	var mount := ""
+	var memory := PackedFloat64Array()
 	var biome := "grass"
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--tier="): tier = int(argument.trim_prefix("--tier="))
 		elif argument.begins_with("--mount="): mount = argument.trim_prefix("--mount=")
 		elif argument.begins_with("--biome="): biome = argument.trim_prefix("--biome=")
 		elif argument.begins_with("--tag="): tag = argument.trim_prefix("--tag=")
+		elif argument.begins_with("--memory="): memory = argument.trim_prefix("--memory=").split_floats(",")
 	root.size = VIEWPORT
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	directory = ProjectSettings.globalize_path("res://../artifacts/caves")
@@ -74,22 +82,30 @@ func run() -> void:
 	var foot := origin.y-(TerrainRifts.WALL_HEIGHT if rift.mount==TerrainRifts.WALL else 0.0)
 	var side := CardinalFacing.screen_to_world(Vector2.LEFT)*STAND
 	if rift.mount==TerrainRifts.WALL: side = (rift.normal as Vector3)*STAND
-	await CoverSpot.go(self,app,Vector3(origin.x+side.x,foot,origin.z+side.z))
-	await _shoot("rift_day")
-	app.session.world.state.minute = NIGHT
-	await _shoot("rift_night")
-	app.session.world.state.minute = NOON
-	for i in range(SETTLE_FRAMES): await process_frame
+	# Set there in one piece: hopping over high ground ends in a deadly drop
+	# where the rift lies low.
+	await _visit({"centre":Vector2(origin.x+side.x,origin.z+side.z),"level":foot/CaveLayout.STEP})
+	app.focus = app.player.position
+	if memory.is_empty():
+		await _shoot("rift_day")
+		app.session.world.state.minute = NIGHT
+		await _shoot("rift_night")
+		app.session.world.state.minute = NOON
+		for i in range(SETTLE_FRAMES): await process_frame
 	var spaces: WorldSpaces = app.spaces
 	if not spaces.enter(rift):
 		push_error("The rift did not open")
 		quit(1)
 		return
-	await _sog("sog_out",WorldSpaces.CLOSING)
+	if memory.is_empty(): await _sog("sog_out",WorldSpaces.CLOSING)
 	while spaces._state!=WorldSpaces.OPENING: await process_frame
-	await _sog("sog_in",WorldSpaces.OPENING)
+	if memory.is_empty(): await _sog("sog_in",WorldSpaces.OPENING)
 	while spaces.busy(): await process_frame
 	app.player.controls_enabled = false
+	if not memory.is_empty():
+		await _remember(memory)
+		quit(0)
+		return
 	await _shoot("cave_arrival")
 	var zoom: float = app.zoom_target
 	app.zoom_target = WIDE_ZOOM
@@ -127,6 +143,27 @@ func _find(generator: TerracedWorldGenerator, around: Vector3, tier: int, mount:
 				nearest = distance
 				best = rift
 	return best
+
+## The discovery look: the player walks from the arrival toward the next hall
+## and is shot there at each strength.
+func _remember(strengths: PackedFloat64Array) -> void:
+	var layout: CaveLayout = (app.world_root as GeneratedWorld).cave
+	var spaces: WorldSpaces = app.spaces
+	var from: Vector2 = layout.rooms[0].centre
+	var to: Vector2 = layout.rooms[mini(1,layout.rooms.size()-1)].centre
+	# Along the straight line, as far as it stays on carved ground.
+	var end := from
+	for metre in range(int(MEMORY_WALK)+1):
+		var point := from+(to-from).limit_length(float(metre))
+		if layout.level(floori(point.x/CaveLayout.CELL),floori(point.y/CaveLayout.CELL))>=CaveLayout.ROCK_STEPS: continue
+		spaces.memory.visit(point)
+		end = point
+	await _visit({"centre":end,"level":layout.level(floori(end.x/CaveLayout.CELL),floori(end.y/CaveLayout.CELL))})
+	for node: Variant in [app.hud,app.tool_hud,app.wheel_hud,app.tool]:
+		if node!=null: node.hide()
+	for index in range(strengths.size()):
+		CaveMemory.show(spaces.memory,strengths[index])
+		await _shoot("memory_%d" % (index+1))
 
 ## Sets the player onto a room's floor (no hops: a cave's rooms lie far
 ## below each other) and waits for the ground to stream in round them.

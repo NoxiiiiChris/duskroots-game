@@ -62,6 +62,8 @@ const RISING := ["stairs","ladder"]
 const FURNISH := StructureLayer.FURNITURE
 const CLIMB_READY := true
 const LIDS := ["plate","roof_gable","roof_hip"]
+## Roof forms: not built underground (user 2026-10-09; a flat plate is).
+const ROOFS := ["roof_gable","roof_hip"]
 const MIN_STEPS := 1
 const MAX_STEPS := 16
 const MAX_CELLS := TerrainEditAuthority.MAX_AREA
@@ -496,6 +498,16 @@ func _finish() -> void:
 			if current_mode()=="dissolve": keys = world.prop_field.props_on(cells)
 			strokes.submit_stroke(targets,fit,look,keys)
 			if last_result.get("ok",false) and current_mode()=="shape" and current_template()=="free": ledger.discover(cells)
+
+## Takes over what `other`, the tool of the space the player comes from, had
+## chosen (WorldSpaces: every space has its own tool).
+func take_over(other: RiftTool) -> void:
+	wheel.from_dict(other.wheel.to_dict())
+	steps = other.steps
+	style = other.style
+	build_rot = other.build_rot
+	grid_on = other.grid_on
+	dial.sync()
 
 ## Extends the stroke to `column` along a grid line (no gaps between cells).
 func _extend(column: Vector2i) -> void:
