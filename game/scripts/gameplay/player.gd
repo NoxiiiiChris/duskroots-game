@@ -200,6 +200,7 @@ func _ready() -> void:
 	fall_watch = PlayerFall.new(self)
 	air_poses = PlayerAirPoses.new(self,CHARACTER_ID)
 	seat = PlayerSeat.new(self,CHARACTER_ID)
+	moves = PlayerScriptedMoves.new(self)
 	figure.build_outline()
 	visual.frame_changed.connect(figure.sync_occlusion)
 	visual.frame_changed.connect(glow.sync_sprite)
@@ -373,54 +374,10 @@ func stop_sitting() -> void:
 	seat.clear()
 	play_directional_state("idle",1.0)
 
-# --- A4.5 scripted states (bed, rope ladder) ------------------------------------
-# BaseController drives the body and the approved clips (lie_down, sleep,
-# get_up, climb, climb_exit; user pose approval 2026-09-28). Physics and every
-# other action are held (action_locked) until end_scripted.
+## A scripted move holds the body (bed, seat, ladder: PlayerScriptedMoves).
 var scripted := false
-
-func begin_scripted(at: Vector3, face: String) -> void:
-	# Before the lock: ending a strike or a sit releases action_locked.
-	strike.finish()
-	stop_sitting()
-	clips.interrupt()
-	scripted = true
-	action_locked = true
-	velocity = Vector3.ZERO
-	fall_watch.forget()
-	stillness.hold_physics(PlayerStillness.SCRIPTED)
-	position = at
-	facing = face
-
-## Plays a directional clip of the scripted state; `backwards` for climbing
-## down; speed 0 holds the current pose.
-func play_scripted(state: String, speed: float = 1.0, backwards: bool = false) -> bool:
-	var clip := directional_animation(state)
-	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip): return false
-	if speed<=0.0:
-		if visual.animation!=clip: visual.play(clip)
-		visual.speed_scale = 0.0
-		return true
-	visual.speed_scale = speed
-	# Same clip: play()/play_backwards() resume from the current frame.
-	if backwards: visual.play_backwards(clip)
-	else: visual.play(clip)
-	return true
-
-## Last frame reached of a one-shot scripted clip.
-func scripted_clip_done() -> bool:
-	return visual!=null and not visual.is_playing()
-
-func end_scripted(at: Vector3) -> void:
-	scripted = false
-	action_locked = false
-	position = at
-	velocity = Vector3.ZERO
-	figure.set_depth_radius(SPRITE_DEPTH_RADIUS)
-	stillness.release_physics(PlayerStillness.SCRIPTED)
-	# The physics (and with it the clip layer) paused: start it fresh.
-	clips.interrupt()
-	play_directional_state("idle",1.0)
+## The scripted moves and the animation showcase (PlayerScriptedMoves).
+var moves: PlayerScriptedMoves
 
 func reset_local_animation_state() -> void:
 	if strike!=null: strike.reset()
@@ -445,32 +402,6 @@ func reset_local_animation_state() -> void:
 	velocity = Vector3.ZERO
 	if visual!=null:
 		play_directional_state("idle",1.0)
-
-func open_animation_showcase(clip: String) -> bool:
-	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(clip):
-		return false
-	# The laboratory owns only transient presentation state. Entering it always
-	# leaves gameplay actions in a clean local state and never touches DuskrootWorld.
-	strike.finish()
-	seat.clear()
-	action_locked = false
-	jump_phase = PlayerPhases.Jump.NONE
-	reset_fall_state()
-	sitting = false
-	showcase_active = true
-	showcase_clip = clip
-	velocity = Vector3.ZERO
-	visual.speed_scale = 1.0
-	visual.play(clip)
-	visual.set_frame_and_progress(0,0)
-	return true
-
-func close_animation_showcase() -> void:
-	if not showcase_active:
-		return
-	showcase_active = false
-	showcase_clip = ""
-	play_directional_state("idle",1.0)
 
 func play_directional_state(state: String, speed: float) -> bool:
 	var clip := directional_animation(state)

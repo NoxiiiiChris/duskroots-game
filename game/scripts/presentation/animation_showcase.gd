@@ -469,7 +469,7 @@ func close() -> void:
 		# Hand the night factor back to the atmosphere before leaving, or the
 		# the world would stay lit for the night glow in broad daylight.
 		app.player.glow.set_night_preview(-1.0)
-		app.player.close_animation_showcase()
+		app.player.moves.close_showcase()
 	hide()
 
 func handle_input(event: InputEvent) -> bool:
@@ -493,7 +493,7 @@ func refresh_preview() -> void:
 		# A missing selection must not leave an older preview running under an
 		# "unavailable" label. Keep the development panel open, but return the
 		# player presentation to its neutral local state without touching DuskrootWorld.
-		app.player.close_animation_showcase()
+		app.player.moves.close_showcase()
 		details.text = "%s\nNo manifest-loaded frames.\nProvenance: %s" % [clip,selected_provenance()]
 		unavailable.text = "This clip is unavailable until its validated image sequence is registered in assets.json."
 		return
@@ -505,4 +505,4 @@ func refresh_preview() -> void:
 	var loop := "Loop" if frames.get_animation_loop(clip) else "One-shot"
 	details.text = "%s\nFrames: %d · Duration: %.2f s · %s\nProvenance: %s" % [clip,count,duration,loop,selected_provenance()]
 	unavailable.text = "Playing the same manifest-loaded SpriteFrames used by the Rifthollow."
-	app.player.open_animation_showcase(clip)
+	app.player.moves.open_showcase(clip)

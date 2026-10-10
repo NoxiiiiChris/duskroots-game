@@ -343,9 +343,9 @@ func _use_bed(id: String) -> void:
 	if int(app.session.world.state.minute)<EVENING:
 		if made.ok: say(DuskrootLocale.t("BASE_BED_SET"))
 		return
-	app.player.begin_scripted(floor_centre(bed),FACINGS[int(bed.rot)%4])
+	app.player.moves.begin(floor_centre(bed),FACINGS[int(bed.rot)%4])
 	app.player.figure.set_depth_radius(BED_DEPTH_RADIUS)
-	app.player.play_scripted("lie_down")
+	app.player.moves.play("lie_down")
 	_bed = {"id":id,"phase":"lie","timer":0.0,"foot":bed_foot(bed)}
 
 func _update_bed(delta: float) -> void:
@@ -354,8 +354,8 @@ func _update_bed(delta: float) -> void:
 	match str(_bed.phase):
 		"lie":
 			if moving: _wake(false)
-			elif app.player.scripted_clip_done():
-				app.player.play_scripted("sleep")
+			elif app.player.moves.clip_done():
+				app.player.moves.play("sleep")
 				_sfx(&"sfx_vox_yawn")
 				_bed.phase = "asleep"
 				_bed.timer = 0.0
@@ -380,8 +380,8 @@ func _update_bed(delta: float) -> void:
 		"light":
 			if _step_fade(0.0): _wake(true)
 		"wake":
-			if app.player.scripted_clip_done():
-				app.player.end_scripted(_bed.foot)
+			if app.player.moves.clip_done():
+				app.player.moves.end(_bed.foot)
 				if bool(_bed.get("rested",false)):
 					say(DuskrootLocale.t("BASE_RESTED"))
 					_sfx(&"sfx_ply_rested")
@@ -403,7 +403,7 @@ func _step_fade(goal: float) -> bool:
 func _wake(rested: bool) -> void:
 	if _bed.is_empty(): return
 	_fade.color.a = 0.0
-	app.player.play_scripted("get_up")
+	app.player.moves.play("get_up")
 	_bed.phase = "wake"
 	_bed.rested = rested
 
@@ -415,8 +415,8 @@ func _sit_on_chair(id: String) -> void:
 	var facing: String = FACINGS[int(chair.rot)%4]
 	if not app.player.visual.sprite_frames.has_animation("sit_chair_down_"+facing): return
 	var seat := floor_centre(chair)
-	app.player.begin_scripted(seat,facing)
-	app.player.play_scripted("sit_chair_down")
+	app.player.moves.begin(seat,facing)
+	app.player.moves.play("sit_chair_down")
 	_sfx(&"sfx_bld_chair_sit")
 	var ahead := OctantFacing.screen_vector(facing)
 	var forward: Vector3 = app.player.movement_vector(ahead,false).normalized()
@@ -426,19 +426,19 @@ func _update_chair() -> void:
 	var moving: bool = app.player_input.move().length()>0.3
 	match str(_chair.phase):
 		"down":
-			if app.player.scripted_clip_done():
-				app.player.play_scripted("sit_chair")
+			if app.player.moves.clip_done():
+				app.player.moves.play("sit_chair")
 				_chair.phase = "sit"
 		"sit":
 			if moving: _rise_from_chair()
 		"up":
-			if app.player.scripted_clip_done():
-				app.player.end_scripted(_chair.stand)
+			if app.player.moves.clip_done():
+				app.player.moves.end(_chair.stand)
 				_chair = {}
 
 func _rise_from_chair() -> void:
 	if str(_chair.get("phase",""))=="up": return
-	app.player.play_scripted("sit_chair_up")
+	app.player.moves.play("sit_chair_up")
 	_chair.phase = "up"
 	_sfx(&"sfx_bld_chair_rise")
 
@@ -456,8 +456,8 @@ func _grab_ladder(id: String, from_top: bool) -> void:
 	_ladder = {"id":id,"centre":centre,"bottom":bottom,"top":top,"facing":FACINGS[int(ladder.rot)%4],"phase":"climb","step":-1,"timer":0.0,
 		"edge":Vector3((exit.column.x+0.5)*TerrainEdits.COLUMN_METRES,top,(exit.column.y+0.5)*TerrainEdits.COLUMN_METRES)}
 	var height := top-CLIMB_REACH if from_top else bottom+0.05
-	app.player.begin_scripted(Vector3(centre.x,height,centre.z),str(_ladder.facing))
-	app.player.play_scripted("climb",0.0)
+	app.player.moves.begin(Vector3(centre.x,height,centre.z),str(_ladder.facing))
+	app.player.moves.play("climb",0.0)
 
 func _update_ladder(delta: float) -> void:
 	if world.structures.piece(str(_ladder.id)).is_empty() or app.player_input.jump_just_pressed():
@@ -478,7 +478,7 @@ func _update_ladder(delta: float) -> void:
 				Vector3((centre.x+edge.x)*0.5,top-0.05,(centre.z+edge.z)*0.5),edge]
 			player.position = spots[step]
 		if float(_ladder.timer)>=0.8:
-			app.player.end_scripted((_ladder.edge as Vector3)+Vector3.UP*0.05)
+			app.player.moves.end((_ladder.edge as Vector3)+Vector3.UP*0.05)
 			_ladder = {}
 		return
 	var axis: float = -app.player_input.move().y
@@ -486,10 +486,10 @@ func _update_ladder(delta: float) -> void:
 	if axis>0.2 and y>=top-CLIMB_REACH:
 		_ladder.phase = "exit"
 		_ladder.timer = 0.0
-		app.player.play_scripted("climb_exit")
+		app.player.moves.play("climb_exit")
 		return
 	if axis<-0.2 and y<=bottom:
-		app.player.end_scripted(Vector3(centre.x,bottom+0.05,centre.z))
+		app.player.moves.end(Vector3(centre.x,bottom+0.05,centre.z))
 		_ladder = {}
 		return
 	var climbed := clampf(y,bottom,top-CLIMB_REACH)
@@ -499,14 +499,14 @@ func _update_ladder(delta: float) -> void:
 		if app.audio!=null: app.audio.play(&"sfx_step_ladder",player.global_position)
 	player.position.y = climbed
 	# Up plays the loop forward, down backwards; holding still keeps the pose.
-	if absf(axis)>0.2: app.player.play_scripted("climb",1.0,axis<0.0)
-	else: app.player.play_scripted("climb",0.0)
+	if absf(axis)>0.2: app.player.moves.play("climb",1.0,axis<0.0)
+	else: app.player.moves.play("climb",0.0)
 
 func _sfx(id: StringName) -> void:
 	if app.audio!=null: app.audio.play(id)
 
 func _let_go() -> void:
 	if _ladder.is_empty(): return
-	app.player.end_scripted(app.player.position)
+	app.player.moves.end(app.player.position)
 	_ladder = {}
 

@@ -18,7 +18,7 @@ extends RefCounted
 ##                                                side has opened
 ## RESPAWN           -             yes            BaseController.defeated .. the ground there
 ##                                                collides
-## SCRIPTED          -             yes            Player.begin_scripted .. end_scripted (bed,
+## SCRIPTED          -             yes            PlayerScriptedMoves.begin .. end (bed,
 ##                                                seat, ladder; action_locked holds the input)
 ## STAGE             yes           -              stage scripts (captures) through
 ##                                                Player.controls_enabled
