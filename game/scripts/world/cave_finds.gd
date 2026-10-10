@@ -47,8 +47,9 @@ const GATE_LIGHT := 4.0
 const GATE := "gate"
 ## Finds keep this far from the arrival and the way back (m).
 const ARRIVAL_CLEAR := 3.0
-## A wall find stands this far inside its cell from the wall's face (m).
-const WALL_INSET := 0.3
+## A wall find stands this far inside its cell from the wall's face (m):
+## clear of the rock's rounded relief, which reaches into the cell.
+const WALL_INSET := 0.75
 ## Thread spots per room by its kind.
 const THREADS := {CaveLayout.HALL:2,CaveLayout.SIDE:1}
 const KEY := "find:%s:%d,%d"
@@ -180,10 +181,19 @@ func _survey(index: int, room: Dictionary, edges: Dictionary, open: Dictionary) 
 					if not layout.carved(x+dx,y+dy) or layout.level(x+dx,y+dy)!=int(room.level): level = false
 			if level: (open[index] as Array).append(Vector2i(x,y))
 
-## A find at the foot of one of the room's walls (none when every wall cell
-## is taken).
+## A find at the foot of one of the room's walls that face the view
+## (TerrainRifts.VIEW_SIDE; user 2026-10-10), none when every such cell is
+## taken.
 func _at_wall(rng: RandomNumberGenerator, index: int, edges: Dictionary, taken: Dictionary, kind: String, ore: String, units: int, light: float) -> void:
-	var free: Array = (edges[index] as Array).filter(func(entry: Array) -> bool: return not taken.has(entry[0]))
+	var free: Array = []
+	for entry: Array in edges[index]:
+		var at_cell: Vector2i = entry[0]
+		if taken.has(at_cell): continue
+		# Only at a wall whose face looks at the camera, so the find is seen whole.
+		for wall: Vector2i in layout.wall_sides(at_cell.x,at_cell.y):
+			if -wall.x*TerrainRifts.VIEW_SIDE.x-wall.y*TerrainRifts.VIEW_SIDE.y>0:
+				free.append([at_cell,wall])
+				break
 	var roll := rng.randi()
 	if free.is_empty(): return
 	var entry: Array = free[roll%free.size()]

@@ -76,7 +76,7 @@ func _finds() -> void:
 							var storey := int(find.storey)
 							check(int(find.units)>=CaveFinds.UNITS.x and int(find.units)<=CaveFinds.UNITS.y,label+": a vein yields 4 to 16")
 							check(MaterialRegistry.valid(str(find.ore)),label+": its ore is a material")
-							check(not (find.normal as Vector2).is_zero_approx(),label+": a vein stands at a wall")
+							check((find.normal as Vector2).dot(Vector2(TerrainRifts.VIEW_SIDE))>0.0,label+": a vein stands at a wall that faces the view")
 							match str(find.ore):
 								CaveFinds.IRON: check(storey>=1,label+": iron from the second storey on")
 								CaveFinds.SILVER: check(storey>=1 and storey*2>=storeys,label+": silver in the lower half")
