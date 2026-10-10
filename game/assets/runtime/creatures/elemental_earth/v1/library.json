@@ -45,7 +45,8 @@
   "light_range_m": 4.5,
   "glow_strength": 1.0,
   "halo_radius_px": 1,
-  "halo_strength": 0.35
+  "halo_strength": 0.35,
+  "splinter_height_m": 1.0332
  },
  "loop": {
   "rest": false,

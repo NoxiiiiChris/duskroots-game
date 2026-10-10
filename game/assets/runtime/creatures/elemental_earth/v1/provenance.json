@@ -8,7 +8,7 @@
  "source_model": "art/blender/creatures/elemental_earth/source/elemental_earth_source.glb",
  "source_model_sha256": "76b903e7a45ca680647339d4cf26dd8259d942f59096f43826b1672635f6ee1a",
  "profile": "duskroot_pixel_creature_384",
- "pipeline_commit": "426c976ba5a30a097ed97215f944cce27a7ef27d",
+ "pipeline_commit": "7fe7470e50626150a61b8d0dc863fcec3dcf6452",
  "build": "uv run --with pillow python tools/blender_pixel/elementals/build.py elemental_earth --jobs 6; python3 tools/blender_pixel/creature_export.py elemental_earth --version v1 --layers",
  "files": {
   "res://assets/runtime/creatures/elemental_earth/v1/rest/south.png": "d04c09bd218022d61e0da2c1dc44107d185a6aedc50471ec33eeaa9ca19eb2d6",
