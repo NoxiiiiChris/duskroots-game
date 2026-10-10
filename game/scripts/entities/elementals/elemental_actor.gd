@@ -35,7 +35,6 @@ const VERSIONS := {"earth":"v1"}
 const SCHEMA := 3
 const PHASE_TWO := "p2_"
 const BEAT_MS := 100.0
-const SOUND_ID := "sfx_cr_elem_%s_%s"
 ## Values (user 2026-10-10, "Mittel"): health, the share below which the
 ## second phase begins, the glide's pace by phase (m/s).
 const MAX_HEALTH := {"earth":640.0}
@@ -57,6 +56,8 @@ const FLINCH_STATES := ["ready","glide","turn"]
 const UNHURT_STATES := ["rest","assemble","fall_apart","death","dead"]
 const ATTACKS := ["blow","slam","rush","throw","columns","shell"]
 const PLAIN_ATTACKS := ["slam","throw","columns","shell"]
+## States whose clip ends in the hover.
+const HOVER_AFTER := ["assemble","hit","catch"]
 const QUIET_STATES := ["rest","dead"]
 ## The whirl's contact with the ground: a footfall every WHIRL_STEP_M of its
 ## way (Footfalls weights: gliding, rushing), under the whirl's foot.
@@ -246,12 +247,9 @@ func _somebody_in(impacts: WorldImpacts, blow: Dictionary) -> bool:
 		if absf(offset.y)<=MobFooting.CLIMB and Vector2(offset.x,offset.z).length()<=float(blow.reach)+PlayerScript.BODY_RADIUS: return true
 	return not impacts.bystanders(blow).is_empty()
 
-## Plays a sound event of its element where it happens, when the catalogue has it.
+## Plays a sound event of its element where it happens (ElementalVoice).
 func sound(event: String, at: Vector3) -> void:
-	var id := SOUND_ID % [element,event]
-	var audio := AudioDirector.of(self)
-	if audio!=null and audio.catalogue.has(StringName(id)): audio.play(StringName(id),at)
-	cue.emit(id,at)
+	cue.emit(String(ElementalVoice.play(self,event,at)),at)
 
 # --- hits --------------------------------------------------------------------------
 
@@ -313,7 +311,7 @@ func set_state(next: String) -> void:
 	state_time = 0.0
 	if next in PLAIN_ATTACKS: _attack(next)
 	elif has_method("_enter_"+next): call("_enter_"+next)
-	_sync_loop()
+	ElementalVoice.loop(self,next not in QUIET_STATES and next!="death")
 	state_changed.emit(next)
 
 ## The clip of the phase it is in (its second-phase twin where one exists).
@@ -340,6 +338,7 @@ func _step_clip(delta: float) -> void:
 		if last and not bool(data.loop.get(clip,false)):
 			_done = true
 			if state in PLAIN_ATTACKS: _attack_over()
+			elif state in HOVER_AFTER: set_state("ready")
 			elif has_method("_end_"+state): call("_end_"+state)
 			continue
 		pose = 0 if last else pose+1
@@ -361,9 +360,6 @@ func _tick_rest(_delta: float) -> void:
 func _enter_assemble() -> void:
 	_play("assemble")
 	sound("assemble",global_position)
-
-func _end_assemble() -> void:
-	set_state("ready")
 
 func _enter_ready() -> void:
 	_play("idle")
@@ -428,9 +424,6 @@ func _end_glide() -> void:
 func _enter_hit() -> void:
 	_play("hit")
 
-func _end_hit() -> void:
-	set_state("ready")
-
 func _enter_phase_change() -> void:
 	_phase_due = false
 	_play("phase_change")
@@ -457,9 +450,6 @@ func _enter_catch() -> void:
 	_play("blow_catch_"+hand.side)
 	hand.attach()
 	sound("blow_catch",global_position)
-
-func _end_catch() -> void:
-	set_state("ready")
 
 func _enter_blow() -> void:
 	fight.began("blow")
@@ -561,23 +551,14 @@ func _move(motion: Vector3, weight: float, slides: bool = true) -> bool:
 
 func _footfall(weight: float, heading: Vector3 = Vector3.ZERO) -> void:
 	var footfalls := Footfalls.of(self)
-	if footfalls!=null: footfalls.land(global_position,weight,WHIRL_RADIUS_M,heading)
+	# Dust, cover and tremor only: its own sounds are heard, not the ground's step sound.
+	if footfalls!=null: footfalls.land(global_position,weight,WHIRL_RADIUS_M,heading,0.0,1.0,null,true)
 
 func _probe(x: float, z: float, from_y: float) -> Dictionary:
 	return MobFooting.probe(get_world_3d().direct_space_state,x,z,from_y,[get_rid()]) if is_inside_tree() else {}
 
-## The whirl's loop sounds while it is up (the catalogue's entry, when there is one).
-func _sync_loop() -> void:
-	var audio := AudioDirector.of(self)
-	if audio==null: return
-	var key := StringName("elemental_%d" % get_instance_id())
-	var id := StringName(SOUND_ID % [element,"whirl_loop"])
-	if state in QUIET_STATES or state=="death": audio.stop_loop(key)
-	elif audio.catalogue.has(id): audio.start_loop(key,id,self)
-
 func _exit_tree() -> void:
-	var audio := AudioDirector.of(self)
-	if audio!=null: audio.stop_loop(StringName("elemental_%d" % get_instance_id()))
+	ElementalVoice.loop(self,false)
 
 ## Its state as plain data (a host hands it to a client, a save keeps the
 ## heap of a slain one).
