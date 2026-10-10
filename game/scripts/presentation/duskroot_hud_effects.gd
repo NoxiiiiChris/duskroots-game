@@ -24,6 +24,8 @@ const ICONS := {
 		"rows":["....a....",".a..a..a.","..a.a.a..","...aba...","aaabcbaaa","...aba...","..a.a.a..",".a..a..a.","....a...."]},
 	"slag": {"colours":{"a":Color8(40,30,30),"b":Color8(110,60,40),"c":Color8(255,140,50)},
 		"rows":[".........","...aaa...","..abbba..",".abbcbba.",".abbbbba.","aabbbbbaa","abbbcbbba",".aaaaaaa.","........."]},
+	"webbed": {"colours":{"a":Color8(135,129,114),"b":Color8(178,170,150),"c":Color8(232,222,196)},
+		"rows":["a...b...a",".a..b..a.","..abbba..","..b.c.b..","bbbcccbbb","..b.c.b..","..abbba..",".a..b..a.","a...b...a"]},
 	"fire_ward": {"colours":{"a":Color8(60,130,150),"b":Color8(120,210,220),"c":Color8(255,150,60)},
 		"rows":[".aaaaaaa.","abbbbbbba","abbbcbbba","abbccbbba","abbcccbba","abbbcbbba",".abbbbba.","..abbba..","...aaa..."]},
 	"stagger": {"colours":{"a":Color8(255,230,120),"b":Color8(255,255,220),"c":Color8(220,180,90)},

@@ -1655,6 +1655,14 @@
   "en": "Dusk Ore",
   "de": "Dämmererz"
  },
+ "MAT_GLOW_DUST": {
+  "en": "Glow Dust",
+  "de": "Glühstaub"
+ },
+ "MAT_SPIDER_SILK": {
+  "en": "Spider Silk",
+  "de": "Spinnseide"
+ },
  "FIND_CRYSTAL": {
   "en": "Crystal",
   "de": "Kristall"

@@ -25,10 +25,12 @@ const FUSION_RESULTS_PER_POOL := 75.0
 ## the ash-field ground) and the three rare element ingredients they drop.
 ## Caves (user 2026-10-10) append the four ores of their veins (CaveFinds):
 ## ingredients for now, what they fuse into is decided later.
+## Cave creatures (user 2026-10-10) append the Glimmfalter's glow dust and the
+## Hohlspinne's spider silk, ingredients too.
 const IDS := ["","earth","stone","sand","snow","wood","water","glass","clay","ice","brick",
 	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
 	"ember_stone","obsidian","essence","fibre","basalt","glimmer_shard","frost_down","sediment_core",
-	"copper","iron","silver","dusk_ore"]
+	"copper","iron","silver","dusk_ore","glow_dust","spider_silk"]
 ## Materials that can be built into terrain columns (water, essence and the
 ## fragment ingredients are ingredients).
 const BUILDABLE := ["earth","stone","sand","snow","wood","glass","clay","ice","brick",
@@ -44,7 +46,7 @@ const COLOURS := {"earth":Color("7e583a"),"stone":Color("8a8e96"),"sand":Color("
 	"crystal_stone":Color("76a0b0"),"ember_stone":Color("6e4a3c"),"obsidian":Color("2a2040"),"essence":Color("3fc9b8"),
 	"fibre":Color("b8a468"),"basalt":Color("3a3c44"),"glimmer_shard":Color("ff9a3c"),"frost_down":Color("bfe8ff"),
 	"sediment_core":Color("a88a5c"),"copper":Color("c8743a"),"iron":Color("8a6a5e"),"silver":Color("b4c0d2"),
-	"dusk_ore":Color("8a5cd8")}
+	"dusk_ore":Color("8a5cd8"),"glow_dust":Color("faecbe"),"spider_silk":Color("e8dec4")}
 const BIOME_MATERIAL := {"grass":"earth","grove":"earth","forest":"earth","swamp":"earth","magic":"earth",
 	"stone":"stone","desert":"sand","beach":"sand","snow":"snow","water":"sand","ice":"snow","ash":"basalt"}
 ## Natural ground keeps its biome material this many 0.25 m steps deep.

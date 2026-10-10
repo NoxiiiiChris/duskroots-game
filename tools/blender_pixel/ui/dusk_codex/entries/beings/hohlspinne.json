@@ -1,0 +1,88 @@
+{
+  "layout": "being",
+  "order": 8,
+  "name": {
+    "de": "Hohlspinne",
+    "en": "Hollow Spider"
+  },
+  "kind": {
+    "de": "Lauerjägerin · Höhlenwesen",
+    "en": "Lurking hunter · Cave being"
+  },
+  "level": 8,
+  "element": "moon",
+  "elements": "all",
+  "sprite": "hohlspinne/v1",
+  "hearts": 3,
+  "stats": [
+    3,
+    4,
+    4
+  ],
+  "variants": [
+    {
+      "sprite": "hohlspinne/v1",
+      "element": "nature",
+      "hidden": false
+    },
+    {
+      "sprite": "hohlspinne/v1",
+      "element": "earth",
+      "hidden": false
+    },
+    {
+      "sprite": "hohlspinne/v1",
+      "element": "water",
+      "hidden": false
+    },
+    {
+      "sprite": "hohlspinne/v1",
+      "element": "flame",
+      "hidden": false
+    },
+    {
+      "sprite": "hohlspinne/v1",
+      "element": "frost",
+      "hidden": false
+    },
+    {
+      "sprite": "hohlspinne/v1",
+      "element": "sun",
+      "hidden": false
+    },
+    {
+      "sprite": "hohlspinne/v1",
+      "element": "moon",
+      "hidden": false
+    },
+    {
+      "sprite": "hohlspinne/v1",
+      "element": "star",
+      "hidden": false
+    }
+  ],
+  "home": {
+    "de": "Höhlen, im Dunkeln",
+    "en": "Caves, in the dark"
+  },
+  "size": {
+    "de": "1,15 m Spannweite",
+    "en": "1.15 m leg span"
+  },
+  "nature": {
+    "de": "Lauernd, lichtscheu",
+    "en": "Lurking, shy of light"
+  },
+  "rule": {
+    "de": "Nach dem Element des Risses",
+    "en": "By the rift's element"
+  },
+  "lore": {
+    "de": "Sie hängt über dem Bild, wo kein Licht hinreicht, und nur ihr Schatten verrät sie. Ihre Sichel trägt die Farbe des Risses, durch den man kam. Vor Licht weicht sie zurück, vor dem eigenen Schein des Wanderers nicht.",
+    "en": "It hangs above the picture where no light reaches, and only its shadow gives it away. Its crescent wears the colour of the rift one came through. It backs away from light, but not from the wanderer's own glow."
+  },
+  "hint": {
+    "de": "Ein Schatten liegt auf dem Höhlenboden, und nichts steht darüber.",
+    "en": "A shadow lies on the cave floor, and nothing stands above it."
+  }
+}

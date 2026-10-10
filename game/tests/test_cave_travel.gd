@@ -243,6 +243,32 @@ func _holds(cave: GeneratedWorld, rift: Dictionary, overworld_mobs: Node) -> Str
 		app.mobs.record_defeat(str(molch.spawn_id))
 		check(app.mobs.visit_defeated.has(molch.spawn_id) and int(app.mobs.defeated_until[molch.spawn_id])>=app.session.world.total_minutes()+CaveSpawns.RESPAWN_MINUTES,"a defeated one is gone for the visit and a game day")
 	actor = null
+	# The cave creatures stand at their planned sites too (whichever this cave's tier holds).
+	for kind: String in [CaveSpawns.ERZKNACKER,CaveSpawns.HOHLSPINNE,CaveSpawns.GLIMMFALTER]:
+		var site := {}
+		for spawn: Dictionary in app.mobs.cave_plan:
+			if site.is_empty() and str(spawn.kind)==kind: site = spawn
+		if site.is_empty(): continue
+		# A swarm's first moth (FragmentSpawner.MOTH_ID; naming that class here keeps the app's scripts alive at exit).
+		var id := str(site.spawn_id)+("/0" if kind==CaveSpawns.GLIMMFALTER else "")
+		app.player.position = Vector3(site.x+6.0,float(int(layout.rooms[int(site.room)].level))*CaveLayout.STEP+0.1,site.z)
+		cave.set_focus(app.player.position)
+		waited = Time.get_ticks_msec()
+		for frame in range(WAIT_FRAMES):
+			await physics_frame
+			if app.mobs.fragments.mobs.has(id) or Time.get_ticks_msec()-waited>WAIT_MSEC: break
+		var creature: FragmentMob = app.mobs.fragments.mobs.get(id)
+		check(creature!=null and str(creature.entity.archetype_id)==kind,"a planned %s lives in the cave" % kind)
+		if creature is Erzknacker:
+			var beetle := creature as Erzknacker
+			check(beetle.ore==str(site.ore) and beetle.vein==("" if str(site.find)==key else str(site.find)),"the Erzknacker carries its vein's ore and knows whether it still stands (%s)" % beetle.ore)
+		elif creature is Hohlspinne:
+			var spider := creature as Hohlspinne
+			check(str(spider.entity.primary_element)==layout.element and spider.lurk in [Hohlspinne.LURK_WALL,Hohlspinne.LURK_THREAD],"the Hohlspinne lurks in the rift's element (%s)" % spider.lurk)
+		elif creature is Glimmfalter:
+			var moth := creature as Glimmfalter
+			check(str(moth.entity.primary_element)==layout.element and moth.swarm!=null and moth.swarm.moths.size()==int(site.count) and not moth.swarm.stops.is_empty(),
+				"the Glimmfalter swarm flies in the rift's element with all its moths (%d)" % (moth.swarm.moths.size() if moth.swarm!=null else 0))
 	app.player.position = Vector3(layout.arrival.x,float(int(layout.rooms[0].level))*CaveLayout.STEP+0.1,layout.arrival.y)
 	cave.set_focus(app.player.position)
 	for frame in range(4): await physics_frame

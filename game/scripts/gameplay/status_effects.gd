@@ -16,6 +16,8 @@ const DEFS := {
 	"burn": {"kind":"dot","buff":false},
 	"chilled": {"kind":"speed","buff":false},
 	"slag": {"kind":"speed","buff":false},
+	# Caught in a Hohlspinne's web lump (user 2026-10-09: it slows for 2 s).
+	"webbed": {"kind":"speed","buff":false},
 	"stagger": {"kind":"stagger","buff":false},
 	"knockback": {"kind":"push","buff":false},
 	"nudge": {"kind":"push","buff":false,"quiet":true},
