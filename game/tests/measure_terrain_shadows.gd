@@ -72,6 +72,10 @@ func run() -> void:
 		for i in range(240): await process_frame
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		print("MODE %s: player at %s, chunks %d" % [spot,app.player.global_position,world.terrain.size()])
+		# Before any step was switched: do the thin bright border lines of the
+		# later pictures come with the switching?
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/mode_%s_before.png" % [out,spot])
 		var sums := {}
 		for mode: String in TerrainShadowMesh.MODES: sums[mode] = []
 		for round in range(ROUNDS):
