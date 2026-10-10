@@ -136,22 +136,45 @@ the ground.
 
 | Topic | Decision |
 |---|---|
-| Order | **The cave's finds first.** The game package (actors, minds, swap shader, spawns) waits until the cave session has built ore veins, finds and light; it is not built against a stand-in interface and gets no provisional spawn |
+| Order | **The cave's finds first.** The game package (actors, minds, swap shader, spawns) waits until the cave session has built ore veins, finds and light; it is not built against a stand-in interface and gets no provisional spawn. **Built 2026-10-10** (below): the game package is free to start |
 | Hohlspinne's colours | The eight `mark` variants of character.json `variants` as shown on the variant sheet (the element's tint, matt, 55 % toward white) |
 | Glimmfalter's glow | As shown on the variant sheet: the existing creature glow shader tints the glow band by the rift's element |
 | Rock splinters | The `stone` ramp is **computed from the ground's dust colour at the spot** (the source of the footfall dust, `Footfalls.ground_colours`), as the exact light series of that top tone; no table per biome |
 
-What the creatures need from the cave (found 2026-10-10: none of it exists yet; a cave is mounted
-without mobs, props or finds, and `CaveLayout` knows neither its rift's element nor walls):
+What the creatures need from the cave, **built on 2026-10-10** (cave session, user decisions of that
+day; plan/world.md §3.2 row "Caves: finds, light, walls and mobs"). The cave's world is
+`app.world_root` (`GeneratedWorld`, `cave!=null`); everything below is deterministic from the world
+seed, the rift's id and the tier, and never rolled again.
 
-| Need | For |
+| Need | What exists and how it is called |
 |---|---|
-| Ore veins as world objects with a kind (copper, iron, silver, Dämmererz), a position and an event when one is mined, and the four ores as ids in `MaterialRegistry` (append-only) | the Erzknacker's home, its ore variant, its anger and its drops |
-| The finds of a cave as a list (crystals, fungi, ore veins: position, kind) | the Glimmfalter swarm's way from find to find |
-| Light islands as a query (position and radius of crystals, fungi and lamps; `StructureAuthority.near_light` only knows built furniture) | the Hohlspinne backing away from light |
-| Wall spots (a point on a cave wall with the wall's normal) and where a thread may hang | the Hohlspinne's lurking on a wall and above the picture |
-| The rift's element on the cave (today only in the rift's dictionary, `WorldSpaces.rift`) | the Hohlspinne's mark and damage, the Glimmfalter's glow |
-| Mobs mounted in a cave, with spawn ids that carry the cave's space (today `kind@chunk:i`, so a cave's ids can meet the overworld's and share `defeated_until`; read from the code, not run) and creature counts per difficulty tier | every cave spawn, the Kiesel-Molch's included |
+| Ore veins | `CaveFinds` (`world.finds`): a find `{key, kind: "ore", ore, x, z, cell, level, room, storey, units, light, normal, seed}`; ores `CaveFinds.COPPER / IRON / SILVER / DUSK_ORE`, the same ids in `MaterialRegistry` (appended, ingredients). A vein is a dissolvable prop of its chunk (`WorldPropField`, key = `find.key`) and yields `units` (4 to 16) of its ore; mined, it is gone for good (the cave's removed set). **Event**: `GeneratedWorld.find_mined(find, actor)`. Still standing: `world.finds_left()`. One vein by key: `world.finds.by_key(key)` |
+| The finds as a list | `world.finds.finds` (all, in build order) and `world.finds_left()` (without the mined ones); kinds `CaveFinds.ORE / CRYSTAL / FUNGUS / PLANT`; `world.finds.in_chunk(chunk)` for one chunk. Crystals, fungi and plants do not dissolve (what they yield is open) |
+| Light islands | `world.builds.light_islands()` → `[{centre: Vector2, radius, source}]`: built lights (4 m), crystals (4 m), fungi and plants (3 m), Dämmererz veins (2 m) and the way back's gate (4 m, source `CaveFinds.GATE`). `world.builds.light_at(point)` → the island a point stands in (or `{}`), `world.builds.near_light(point)` → bool (the query `mob.avoid` already uses). The player's own glow and a blow's flash (`WorldImpacts.landed`) are no islands |
+| Wall spots | `world.finds.walls` → `[{x, z (on the wall's face), normal: Vector2 (into the cave), cell (the floor cell before it), level, room, storey}]`, every wall of a hall or side chamber without a find. Live walls, also dug or built ones: `world.ground.wall_toward(from: Vector3, direction: Vector3, reach)` → `{point, normal: Vector3, distance}` or `{}`; a cell's own walls: `world.cave.wall_sides(x, y)` |
+| Where a thread may hang | `world.finds.threads` → `[{x, z, cell, level, room, storey}]`: open floor with floor on all eight sides, two per hall and one per side chamber |
+| The rift's element | `world.cave.element` (and `world.cave.id`, the rift's id); every find carries it as `find.element` |
+| Mobs in a cave | A `MobDirector` of its own per cave (`app.mobs`, node `CaveMobs`), freed on leaving. Its plan: `mobs.cave_plan` = `CaveSpawns.plan(seed, finds)` → `[{spawn_id, kind, x, z, room, storey, rng, count, find, ore, wall, thread}]`; ids `<kind>@<rift id>:<index>`, so they never meet an overworld id in `defeated_until`. A defeated spawn: `mobs.record_defeat(spawn_id)` (gone for the visit, `mobs.visit_defeated`, and back after a game day at the earliest, `CaveSpawns.RESPAWN_MINUTES`). The Kiesel-Molch spawns from the plan (`FragmentSpawner.on_cave_resident`); **the plan already holds the sites of Erzknacker, Hohlspinne and Glimmfalter, nobody spawns them yet** |
+
+Counts per cave (user 2026-10-10; easy / medium / hard; `CaveSpawns.COUNTS`), nothing in the arrival
+hall (room 0):
+
+| Creature | Count | Site in the plan |
+|---|---|---|
+| Kiesel-Molch | 1-2 / 2-3 / 3-4 | near the middle of a hall or side chamber, one per room |
+| Erzknacker | 0-1 / 1-2 / 2-4 | 1.2 m before an ore vein: `find` is the vein's key, `ore` its variant |
+| Hohlspinne | 0 / 2-3 / 4-6 | in turn a wall spot (`wall`) and a thread spot (`thread`), only outside every light island |
+| Glimmfalter | 1 / 1-2 / 2-3 swarms | at a find (`find`), `count` = 5 to 8 moths |
+
+What the game package adds for its actors: a spawner per kind that reads `mobs.cave_plan` when a chunk
+becomes resident (as `FragmentSpawner.on_cave_resident` does: skip `mobs.visit_defeated` and running
+cooldowns, call `mobs.record_defeat` on a defeat), the Erzknacker's hook on `find_mined` and on
+`MobDirector.noise`, and the swarm's way over `world.finds_left()`.
+
+Finds per cave (user 2026-10-10, "mittel"): ore veins 2-3 / 4-6 / 8-12; copper everywhere, iron from
+the second storey on, silver rare and in the lower half, Dämmererz (1-2 veins) only on a hard cave's
+last storey. A light island in about every second hall and every third side chamber, descents dark.
+All finds are placeholders with a sign (`CaveFindLook`) until their props come through the pipeline.
 
 Test values proposed on 2026-10-10, **not decided** (for comparison: Glutkäfer 104 health and bite 18,
 Kiesel-Molch 156 and ram 26, the player's slash 22):
@@ -165,8 +188,8 @@ Kiesel-Molch 156 and ram 26, the player's slash 22):
 ## Open points of the cave creatures (asked before the matching step)
 
 Values (the proposal above), the glow dust (a matter or an ingredient), what the
-Hohlspinne drops, spawn numbers per difficulty tier (with the cave session).
-All of them belong to the game package.
+Hohlspinne drops. All of them belong to the game package. The spawn numbers per
+difficulty tier are decided (table above).
 
 Sounds (user 2026-10-10): the sounds of all cave mobs and of the elementals are
 generated together **at the end of the cave work**, not package by package;
