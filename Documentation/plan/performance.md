@@ -29,9 +29,13 @@ code audit of 2026-10-09; the older measuring log is
 | `5858c594f` | `CreatureFrameLoader`: a kind's frames load on threads before its first spawn |
 | `db4e82adb` | One shared `WorldPropCatalog` per run, parsed on the title |
 | `c9651333d` | Setting `graphics/terrain_shadows` (full, efficient, fast; default full), `TerrainShadowMesh`, `TerrainShadowField`, graphics page groups Display and Quality |
+| `5a1634c85` | Package 2: `GraphicsQualitySettingsAdapter` owns the quality ids, preset row, steps named High, Medium, Low |
+| `816f8cde0` | `test_cover_fingerprint.gd`: the tufts of the nine chunks round the spawn of seed 1, tuft for tuft |
+| `6424a8841` | Package 4: a neighbour's arrival rebuilds a border quadrant only when its `GroundCoverInputs.signature` changed |
+| `04a14e878` | Package 4: `GroundCoverBuild` plan (main), grow (worker), finish (main); one quadrant grows at a time |
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
-`test_terrain_shadow_mesh.gd`. Tools added: `tests/measure_streaming.gd`,
+`test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`. Tools added: `tests/measure_streaming.gd`,
 `tests/measure_terrain_shadows.gd`.
 
 ## 3. What was measured (seed 1, noon, 1280x800, M4 MacBook Air)
@@ -52,6 +56,20 @@ are too high. Repeat on a quiet machine before deciding anything by them.
   chunk inside the view, jobs pending in view 0.4 % of the frames, cover
   pending 4.5 %, slowest job a cover build of 19.6 ms. World start 10.4 s.
 
+Readings of 2026-10-10 (second session, machine still loaded: shares only):
+
+- A cover build of a quadrant: the 121 rays are about 8 % of it, the tuft
+  loop about 70 %. After the split the main thread keeps the inputs and the
+  signature (11 %), the plan (16 %) and the nodes (4 %); the rest runs on
+  the worker. The plan's large part is `_layer_columns` of layered sets.
+  The rays stay: replacing them gains little and risks the cover's look.
+- Shadow walls on chunk borders are 10 % of the wall vertices of the medium
+  step and 4 % of the low step (25 chunks round the spawn); walls where a
+  uniform cell meets a contoured one another 1 to 2 %. A wall on a border
+  can be a real edge (a hard edit on the seam), so dropping them needs the
+  neighbour's level per border segment from the mesher. Not built; the user
+  decides whether the gain is worth it.
+
 ## 4. Open points found on the way
 
 - `test_cave_travel` failed twice on 2026-10-10 with different checks
@@ -60,10 +78,18 @@ are too high. Repeat on a quiet machine before deciding anything by them.
   first; if it still fails, find the commit.
 - `test_load_job` failed once on "the test world is removed" and passed on
   the repeat (2026-10-09). Not looked at.
-- Thin bright lines along chunk and cell borders in the captures, in every
-  shadow step and already in captures taken before the shadow walls
-  existed; absent in some captures. Not from the HUD or the tool layer.
-  Cause unknown; check on `main` whether they are older than this branch.
+- Thin bright lines along chunk and cell borders in the shadow tool's
+  pictures. Checked 2026-10-10: a plain capture of the same view (seed 1,
+  noon, 1280x800) shows none, neither on `main` (`4f246f70f`) nor on this
+  branch. They come with something the measuring tool does (the switching
+  of the steps, vsync off or the long run). The tool now saves
+  `mode_<spot>_before.png` before the first switch: compare it at the quiet
+  run. If the lines come with the switching, the setting itself is at
+  fault and must be fixed before the merge.
+- `main` is 12 commits ahead of the branch's base (`7350812f7`): merge it
+  into the branch before the full suite at the plan's end.
+- The quiet baseline (package 1) is still open: the machine was loaded all
+  through the second session. Packages 2 and 4 have no frame readings yet.
 - The player returned to the spawn in the measuring tool's cliff spot
   (`CoverSpot.go`): no reading in front of a cliff yet.
 - `Documentation/progress/performance.md` still names `START_DEADLINE_USEC`,
