@@ -123,8 +123,8 @@ func _physics_process(delta: float) -> void:
 	# the effects are renewed halfway through their REFRESH, not every tick.
 	var offset := player.global_position-global_position
 	if Vector2(offset.x,offset.z).length()<=radius and absf(offset.y)<=MobFooting.CLIMB:
-		authority.apply_effect("local","burn",REFRESH,BURN_DPS*strength,"slag_puddle")
-		authority.apply_effect("local","slag",REFRESH,SLOW,"slag_puddle")
+		authority.apply_effect(player.actor_id,"burn",REFRESH,BURN_DPS*strength,"slag_puddle")
+		authority.apply_effect(player.actor_id,"slag",REFRESH,SLOW,"slag_puddle")
 		refresh_in = REFRESH*0.5
 
 func _process(_delta: float) -> void:

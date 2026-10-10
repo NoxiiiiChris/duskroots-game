@@ -290,6 +290,21 @@ commands = [
     ('glutkaefer-gait-tests', ['--headless', '--script', 'res://tests/test_glutkaefer_gaits.gd']),
     ('eisschnepfe-gait-tests', ['--headless', '--script', 'res://tests/test_eisschnepfe_gaits.gd']),
     ('slime-gait-tests', ['--headless', '--script', 'res://tests/test_slime_gaits.gd']),
+    # The Slime's habitat (2026-10-09): groups by the biome, home ground,
+    # the day's parts, the leaf slime's rest, each element's own ground.
+    ('slime-habitat-tests', ['--headless', '--script', 'res://tests/test_slime_habitat.gd']),
+    # The player's trajectory (player simulation plan, P1): scripted input on
+    # a fixed stage against the golden record; one tick per frame.
+    ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
+    # The scripted moves the base drives (a ladder's climb and its release),
+    # on a test world: what the trajectory test's stage cannot show.
+    ('scripted-move-tests', ['--headless', '--script', 'res://tests/test_scripted_moves.gd']),
+    # What a save holds, byte for byte: the same play of the authority
+    # writes the golden save, and the golden save survives load and write.
+    ('save-identity-tests', ['--headless', '--script', 'res://tests/test_save_identity.gd']),
+    # The authority's player tick without an app: clock, day change, sprint,
+    # effects, the respawn wait and when a save is due.
+    ('authority-tick-tests', ['--headless', '--script', 'res://tests/test_authority_tick.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

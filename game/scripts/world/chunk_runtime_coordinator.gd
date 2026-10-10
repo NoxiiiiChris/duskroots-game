@@ -117,6 +117,8 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 	out["borders"] = borders
 	out["water"] = TerrainShore.distances(source,coord)
 	out["pools"] = TerrainPools.of(source,coord)
+	# Nothing grows or stands on a rift's tear (a cave's rock has no rifts).
+	out["rifts"] = source.rift_sites().clearings(source,coord) if source.cave==null and source.rift_sites()!=null else []
 	# Contoured terrace/shore geometry is pure data: build it off the main thread.
 	var size := 8
 	var ring := source.cells_around(coord,3)
@@ -162,7 +164,7 @@ func collect() -> Array[Dictionary]:
 		peak_ms = maxf(peak_ms,float(job.out.ms))
 		pending[key] = {"coord":job.coord,"token":job.token}
 		rows.append({"request":{"chunk_key":key},"token":job.token,
-			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash,"edits":job.edits,"flows":job.flows})
+			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"rifts":job.out.get("rifts",[]),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash,"edits":job.edits,"flows":job.flows})
 	return rows
 
 ## Worker (one call per cell, run as a group task over all cores): meshes

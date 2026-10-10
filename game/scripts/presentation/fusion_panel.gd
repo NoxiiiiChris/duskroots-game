@@ -55,13 +55,13 @@ func close() -> void:
 	super.close()
 
 func memory() -> MatterMemory:
-	return app.session.world.player_matter("local") if app!=null and app.session!=null and app.session.world!=null else null
+	return app.session.world.player_matter(app.session.actor_id) if app!=null and app.session!=null and app.session.world!=null else null
 
 ## A4.5 QOL: the matter in the chests that feed the player's fusion (its
 ## own or trusted plot it stands on), {material: amount}.
 func stock() -> Dictionary:
 	var builds: StructureAuthority = app.world_root.builds if app!=null and app.world_root!=null else null
-	return builds.supply.chest_stock("local") if builds!=null else {}
+	return builds.supply.chest_stock(app.session.actor_id) if builds!=null else {}
 
 ## What the player can fuse with: memory plus feeding chests.
 func amount(known: MatterMemory, id: String, chests: Dictionary) -> int:
@@ -95,8 +95,8 @@ func _filled_sound() -> void:
 func fuse_once() -> Dictionary:
 	if slots[0].is_empty() or slots[1].is_empty(): return {"ok":false,"reason":"nothing"}
 	var builds: StructureAuthority = app.world_root.builds
-	var result: Dictionary = app.session.world.fuse("local",slots[0],slots[1],stock(),
-		func(shortfall: Dictionary) -> bool: return builds.supply.draw_to_memory("local",shortfall))
+	var result: Dictionary = app.session.world.fuse(app.session.actor_id,slots[0],slots[1],stock(),
+		func(shortfall: Dictionary) -> bool: return builds.supply.draw_to_memory(app.session.actor_id,shortfall))
 	if result.ok:
 		_stream = STREAM_SECONDS
 		sfx(&"sfx_fus_discovery" if result.discovered else &"sfx_fus_result")

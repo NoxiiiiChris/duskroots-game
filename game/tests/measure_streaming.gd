@@ -34,7 +34,7 @@ func run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var world: GeneratedWorld = app.world_root
 	var player: CharacterBody3D = app.player
-	player.set_physics_process(false)
+	player.stillness.hold_physics(PlayerStillness.SCRIPTED)
 	var dir := Vector2(1.0,0.6).normalized()
 	var at := Vector2(player.global_position.x,player.global_position.z)
 	var frames: Array[float] = []

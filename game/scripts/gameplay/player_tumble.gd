@@ -33,11 +33,11 @@ func begin() -> void:
 	player.stop_sitting()
 	player.clips.interrupt()
 	player.reset_fall_state()
-	player.jump_landing = false
+	if player.jump_landing: player.jump_phase = PlayerPhases.Jump.NONE
 	player.velocity.x = 0.0
 	player.velocity.z = 0.0
 	player.jump_motion = Vector3.ZERO
-	if not player.play_scripted(CLIP,PACE): return
+	if not player.moves.play(CLIP,PACE): return
 	player.action_locked = true
 	phase = Phase.FALLING
 	_elapsed = 0.0
@@ -47,15 +47,15 @@ func update(delta: float) -> void:
 	_elapsed += delta
 	match phase:
 		Phase.FALLING:
-			if player.scripted_clip_done():
+			if player.moves.clip_done():
 				phase = Phase.LYING
 				_elapsed = 0.0
 		Phase.LYING:
 			if _elapsed>=LIE_SECONDS:
 				phase = Phase.RISING
-				player.play_scripted(CLIP,PACE,true)
+				player.moves.play(CLIP,PACE,true)
 		Phase.RISING:
-			if player.scripted_clip_done(): end()
+			if player.moves.clip_done(): end()
 
 ## Back to normal play (also when the figure dies or is reset).
 func end() -> void:

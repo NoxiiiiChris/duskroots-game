@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
 #include "res://scripts/world/wind_gusts.gdshaderinc"
@@ -162,6 +163,8 @@ void fragment() {
 	if (tip) tone *= tip_light;
 	if (gust > 0.5 && (tip || up > 0.6)) tone *= gust_light;
 	ALBEDO = tone * COLOR.rgb * shade;
+	// A tuft is remembered with its ground (cave discovery).
+	EMISSION = cave_memory_emission(ALBEDO, root.xz, FRAGCOORD.xy);
 	if (tip && glowing > 0.5) {
 		ALBEDO = tip_glow;
 		EMISSION = tip_glow * glow_strength;

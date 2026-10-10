@@ -62,6 +62,8 @@ const RISING := ["stairs","ladder"]
 const FURNISH := StructureLayer.FURNITURE
 const CLIMB_READY := true
 const LIDS := ["plate","roof_gable","roof_hip"]
+## Roof forms: not built underground (user 2026-10-09; a flat plate is).
+const ROOFS := ["roof_gable","roof_hip"]
 const MIN_STEPS := 1
 const MAX_STEPS := 16
 const MAX_CELLS := TerrainEditAuthority.MAX_AREA
@@ -187,7 +189,12 @@ func configure(owner_app: Node) -> void:
 ## A fresh local intent id of `kind` (tool, build, swap, undo).
 func intent_id(kind: String) -> String:
 	_serial += 1
-	return "local:%s:%d:%d" % [kind,Time.get_ticks_msec(),_serial]
+	return "%s:%s:%d:%d" % [actor(),kind,Time.get_ticks_msec(),_serial]
+
+## The actor this tool acts for: this machine's (a tool without an app, in
+## tests, is the single player's).
+func actor() -> String:
+	return app.session.actor_id if app!=null and app.session!=null else DuskrootSession.SOLO_ACTOR
 
 ## What the use button does: "shape", "dissolve", "fight", or a locked mode.
 func current_mode() -> String:
@@ -299,7 +306,7 @@ func rotate_build() -> void:
 ## player's newest tool step (WorldUndo intent).
 func step_back(back: bool) -> void:
 	if using or world.undo==null: return
-	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":"local",
+	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":actor(),
 		"op":"undo" if back else "redo"})
 	if app.audio!=null:
 		var id: StringName = (&"sfx_ui_back" if back else &"sfx_ui_click") if result.ok else &"sfx_ui_error"
@@ -387,7 +394,7 @@ func on_own_plot() -> bool:
 	if app==null or app.player==null or world==null or world.builds==null: return false
 	var feet: Vector3 = app.player.global_position
 	var core := world.builds.plot_at(TerrainEdits.column_at(feet.x,feet.z))
-	return not core.is_empty() and core.owner=="local"
+	return not core.is_empty() and core.owner==actor()
 
 ## A4: picks a Bauten or furnishing entry (Shape).
 func set_build(id: String) -> void:
@@ -408,7 +415,7 @@ func set_material(id: String) -> void:
 	dial.choose(ModeWheel.MATERIAL,id)
 
 func matter() -> MatterMemory:
-	return app.session.world.player_matter("local") if app!=null and app.session!=null and app.session.world!=null else null
+	return app.session.world.player_matter(actor()) if app!=null and app.session!=null and app.session.world!=null else null
 
 ## Q / pad R3: locks the level under the cursor, or frees it again.
 func toggle_lock() -> void:
@@ -459,7 +466,7 @@ func _begin() -> void:
 func _end() -> void:
 	if using:
 		last_result = {}
-		world.undo.begin("local")
+		world.undo.begin(actor())
 		_finish()
 		world.undo.end()
 		_result_sound()
@@ -496,6 +503,16 @@ func _finish() -> void:
 			if current_mode()=="dissolve": keys = world.prop_field.props_on(cells)
 			strokes.submit_stroke(targets,fit,look,keys)
 			if last_result.get("ok",false) and current_mode()=="shape" and current_template()=="free": ledger.discover(cells)
+
+## Takes over what `other`, the tool of the space the player comes from, had
+## chosen (WorldSpaces: every space has its own tool).
+func take_over(other: RiftTool) -> void:
+	wheel.from_dict(other.wheel.to_dict())
+	steps = other.steps
+	style = other.style
+	build_rot = other.build_rot
+	grid_on = other.grid_on
+	dial.sync()
 
 ## Extends the stroke to `column` along a grid line (no gaps between cells).
 func _extend(column: Vector2i) -> void:

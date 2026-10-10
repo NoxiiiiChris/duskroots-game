@@ -19,6 +19,13 @@ const REGION_CELLS := 160
 const MARGIN_CELLS := 12
 const SPAWN_KEEP := 24.0
 const RIFT := 1
+## Props and ground cover keep this far (m) clear of a tear beyond its half
+## length; no tear with that margin is longer than CLEAR_REACH (m). A chunk
+## is CHUNK_CELLS cells wide; its body carries its clearings in this meta.
+const CLEAR_MARGIN := 0.4
+const CLEAR_REACH := 4.5
+const CHUNK_CELLS := 8
+const CLEARINGS_META := "rift_clearings"
 const SALT := 0x51f7
 ## Places a region tries (the first that fits wins).
 const SITE_TRIES := 10
@@ -34,6 +41,9 @@ const WALL := "wall"
 const WALL_STEPS := 12
 const WALL_HEIGHT := 1.5
 const WALL_SEARCH := 6
+## The side the world is always looked at from (the fixed view of
+## CardinalFacing stands toward +x and +z): a wall's rift faces it.
+const VIEW_SIDE := Vector2i(1,1)
 ## Probe points of a depth form's floor round its centre (shares of its reach).
 const DEEP_PROBES := [0.0,0.2,0.4,0.6]
 const DEEP_ANGLES := 8
@@ -97,6 +107,25 @@ func within(generator: TerracedWorldGenerator, point: Vector2, reach: float) -> 
 			if int(rift.kind)!=NONE and (rift.centre as Vector2).distance_to(point)<=reach: result.append(rift)
 	return result
 
+## The clearings ([x, z, radius], m) of the rifts reaching into chunk `coord`:
+## nothing grows or stands on a tear. Pure data, computed in the chunk's
+## generation job (a region's site costs too much for the main thread) and
+## kept with its body (meta CLEARINGS_META).
+func clearings(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array:
+	var result := []
+	var half := generator.cell_metres()*CHUNK_CELLS*0.5
+	var middle := Vector2(coord.x*2.0+1.0,coord.y*2.0+1.0)*half
+	for rift: Dictionary in within(generator,middle,half*sqrt(2.0)+CLEAR_REACH):
+		var centre: Vector2 = rift.centre
+		result.append([centre.x,centre.y,float((rift.size as Vector2).x)+CLEAR_MARGIN])
+	return result
+
+## Whether the ground point (x, z) lies in one of `cleared` (see clearings).
+static func clears(cleared: Array, x: float, z: float) -> bool:
+	for clearing: Array in cleared:
+		if Vector2(x-float(clearing[0]),z-float(clearing[1])).length()<float(clearing[2]): return true
+	return false
+
 ## The site of a region: {kind, id, centre (m), reach (m), mount (GROUND or
 ## WALL), origin (the tear's centre), normal (UP on the ground, out of a
 ## wall), along (the tear's long axis), size (half length, half width, m),
@@ -145,6 +174,8 @@ static func _wall(field: TerracedWorldGenerator.Field, at: Vector2i, metres: flo
 					var step: Vector2i = TerracedWorldGenerator.DIRS[dir]
 					# The wall's own cell stands one past the foot's level neighbour
 					# (the foot is open ground: its ring is level).
+					# A tear on a wall that faces away from the view is never seen.
+					if step.x*VIEW_SIDE.x+step.y*VIEW_SIDE.y>=0: continue
 					var rock := foot+step*2
 					if field.level(rock.x,rock.y)-own<WALL_STEPS or field.level(rock.x+step.x,rock.y+step.y)-own<WALL_STEPS: continue
 					var face := (Vector2(foot)+Vector2(0.5,0.5)+Vector2(step)*1.5)*metres

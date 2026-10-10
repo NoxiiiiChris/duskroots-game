@@ -1167,6 +1167,10 @@
   "en": "No rift core underground",
   "de": "Unter Tage steht kein Riftkern"
  },
+ "TOOL_NO_ROOF_UNDERGROUND": {
+  "en": "No roofs underground",
+  "de": "Unter Tage gibt es keine Dächer"
+ },
  "TOOL_PLOT_OVERLAP": {
   "en": "Too close to another plot",
   "de": "Zu nah an einem anderen Grundstück"

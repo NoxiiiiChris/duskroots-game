@@ -67,6 +67,7 @@ static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 		"edited_base":chunk*TerrainEdits.CHUNK_COLUMNS,"structures":world.structures,"built":built,"present":present,
 		"pools":GroundCoverClear.pools_near(world,origin,size,view),"bare_cells":GroundCoverClear.bare_cells(world,origin,size),
 		"natural":GroundCoverClear.natural_of(world),"covered":covered,"masks":masks,"liquid":liquid,
+		"rifts":body.get_meta(TerrainRifts.CLEARINGS_META,[]),
 		"threaded":built.is_empty() and paving.is_empty()}
 
 ## Grows the plan's cover: {"layers": set -> GroundCoverLayer surface,
@@ -90,6 +91,7 @@ static func grow(plan: Dictionary) -> Dictionary:
 	var bare_cells: Array = plan.bare_cells
 	var natural: TerrainNaturalField = plan.natural
 	var liquid: Dictionary = plan.liquid
+	var rifts: Array = plan.rifts
 	var patches := {}
 	var spots := {}   # texture set -> [[local, variant, mirror, depth bias, colour]]
 	var layers := {}  # texture set -> GroundCoverLayer surface
@@ -139,6 +141,7 @@ static func grow(plan: Dictionary) -> Dictionary:
 				var y := GroundCover.height_at(grid,n,x-from.x,z-from.y)
 				if is_nan(y): continue
 				if GroundCover._blocks(structures,built,x,z,y,reach): continue
+				if TerrainRifts.clears(rifts,x,z): continue
 				# Rooted on a layer's surface (sand), not under it (the prop
 				# tests below use x and z only).
 				if layers.has(texture_set): y += GroundCoverLayer.depth_at(layers[texture_set],x,z)

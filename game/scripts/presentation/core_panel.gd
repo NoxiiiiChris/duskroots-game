@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 func _draw_panel(_at: Vector2) -> void:
 	var core := _core()
 	if core.is_empty(): return
-	var owner: bool = core.owner=="local"
+	var owner: bool = core.owner==app.session.actor_id
 	var stage := int(core.data.stage)
 	draw_art(TABLET,Vector2.ZERO)
 	# Socket crystal: a stepped pulse of light over the gem.
@@ -98,7 +98,7 @@ func _draw_panel(_at: Vector2) -> void:
 func _draw_needs(stage: int) -> void:
 	var at := Vector2(art_size(TABLET).x+6,UPGRADE.y-26)
 	var level: int = StructureAuthority.STAGE_LEVEL[stage]
-	var record: Entity = app.session.world.player_entity("local")
+	var record: Entity = app.session.world.player_entity(app.session.actor_id)
 	var builds: StructureAuthority = app.world_root.builds
 	var costs: Dictionary = StructureAuthority.STAGE_COSTS[stage]
 	var height := 16+costs.size()*14+(12 if StructureAuthority.STAGE_TREE[stage] else 0)
@@ -107,7 +107,7 @@ func _draw_needs(stage: int) -> void:
 	var y := at.y+20
 	for id: String in costs:
 		icon("mat_"+id,Vector2(at.x+12,y+4),12.0)
-		var short := builds.supply.available("local",id)<int(costs[id])
+		var short := builds.supply.available(app.session.actor_id,id)<int(costs[id])
 		text(Vector2(at.x+22,y+8),str(costs[id]),HORIZONTAL_ALIGNMENT_LEFT,0,7.5,WARN if short else IDLE,true)
 		y += 14
 	if StructureAuthority.STAGE_TREE[stage]:

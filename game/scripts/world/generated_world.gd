@@ -275,6 +275,7 @@ func _admit(row: Dictionary) -> void:
 		body.set_meta("staging",true)
 		body.set_meta("edits",row.get("edits",{}))
 		body.set_meta("flows",row.get("flows",{}))
+		body.set_meta(TerrainRifts.CLEARINGS_META,row.get("rifts",[]))
 		add_child(body)
 		terrain[key] = body
 		for part in range(TerrainPresenter.FLOOR_PARTS):

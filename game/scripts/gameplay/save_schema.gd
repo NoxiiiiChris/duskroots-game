@@ -12,7 +12,7 @@ const FIELDS := ["schema","seed","revision","day","minute","weather","season","p
 ## something.
 static func migrate(value: Variant) -> Dictionary:
 	if not value is Dictionary:
-		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","detail":World.STATE_SCHEMA}
 	var state: Dictionary = value.duplicate(true)
 	var migrated := false
 	if state.get("schema")==6 and state.get("players") is Dictionary:
@@ -26,7 +26,7 @@ static func migrate(value: Variant) -> Dictionary:
 			if actor is Dictionary and not actor.has("effects"): actor["effects"] = []
 		migrated = true
 	if state.get("schema")!=World.STATE_SCHEMA:
-		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","detail":World.STATE_SCHEMA}
 	if migrate_elements(state): migrated = true
 	return {"ok":true,"state":state,"migrated":migrated}
 

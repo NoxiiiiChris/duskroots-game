@@ -129,6 +129,410 @@
     "bank"
    ],
    "note": "Rig gate only (never exported to the game): the rest pose and the postures the clips are built from"
+  },
+  "flutter": {
+   "action": "GLIMMFALTER_FLUTTER",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "top",
+    "through",
+    "bottom",
+    "top.2",
+    "through.2",
+    "bottom.2"
+   ],
+   "frame_count_rationale": "its flight while the swarm wanders (user 2026-10-09: flutter, 6 poses): reared up so the wings face the viewer, two beats of three poses in 0.6 s, the second shallower and uneven",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.32,
+    0.32,
+    0.32,
+    0.32,
+    0.32,
+    0.32
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "glide": {
+   "action": "GLIMMFALTER_GLIDE",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "hold",
+    "tremble",
+    "tremble.2"
+   ],
+   "frame_count_rationale": "gliding or sinking (user 2026-10-09: 3 poses), 3 x 200 ms: the wings held in a high V and trembling",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.32,
+    0.32,
+    0.32
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "scatter": {
+   "action": "GLIMMFALTER_SCATTER",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "up",
+    "down",
+    "up.2",
+    "down.2"
+   ],
+   "frame_count_rationale": "fleeing fast (user 2026-10-09: scatter), 4 x 100 ms: pitched forward, the wings swept back and beating their whole way from pose to pose",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.32,
+    0.32,
+    0.32,
+    0.32
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "sit": {
+   "action": "GLIMMFALTER_SIT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    400,
+    300,
+    400,
+    300
+   ],
+   "frame_semantics": [
+    "roof",
+    "opening",
+    "half_open",
+    "closing"
+   ],
+   "frame_count_rationale": "sitting on a find (user 2026-10-09: the wings folded to a roof, opening slowly to half: the slow wing beat, 4 poses) = 1.4 s",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "takeoff": {
+   "action": "GLIMMFALTER_TAKEOFF",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "open",
+    "wings_up",
+    "first_beat",
+    "flying"
+   ],
+   "frame_count_rationale": "off its find, 0.4 s: the wings open, are thrown up, the first beat lifts it; the clip brings the body up to the flight clips' lift (the game adds no height meanwhile)",
+   "game": {
+    "height_px": [
+     0,
+     -3,
+     -12,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.0,
+    0.04,
+    0.16,
+    0.32
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "land": {
+   "action": "GLIMMFALTER_LAND",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "brake",
+    "sink",
+    "touch",
+    "fold"
+   ],
+   "frame_count_rationale": "onto a find, 0.4 s: it brakes reared back, sinks on a down beat, touches with the wings up and folds them half; the height the game still holds is gone on the touch pose",
+   "game": {
+    "height_px": [
+     -24,
+     -9,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "touch_ms": 200
+    }
+   },
+   "flight_lift_m": [
+    0.32,
+    0.12,
+    0.0,
+    0.0
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "hurt": {
+   "action": "GLIMMFALTER_HURT",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "knocked",
+    "crumple",
+    "recover"
+   ],
+   "frame_count_rationale": "hit in the air (single moths are vulnerable, user 2026-10-09), 3 x 100 ms",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   },
+   "flight_lift_m": [
+    0.32,
+    0.32,
+    0.32
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
+  },
+  "death": {
+   "action": "GLIMMFALTER_DEATH",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    200,
+    200,
+    400
+   ],
+   "frame_semantics": [
+    "knocked",
+    "crumple",
+    "tumble",
+    "tumble.2",
+    "tumble.3",
+    "on_ground",
+    "twitch",
+    "still"
+   ],
+   "frame_count_rationale": "a struck moth falls and drops a little glow dust (user 2026-10-09), 1.3 s: thrown back, the wings crumple, it tumbles over backward while the game lets it fall (fall_ms), lies on the ground, twitches and is still; the glow dust drops where it lands (dust_ms), held on the last frame",
+   "game": {
+    "height_px": [
+     -24,
+     -24,
+     -24,
+     -24,
+     -24,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "fall_ms": [
+      100,
+      500
+     ],
+     "land_ms": 500,
+     "dust_ms": 500
+    }
+   },
+   "flight_lift_m": [
+    0.32,
+    0.32,
+    0.32,
+    0.32,
+    0.32,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "flight_lift_note": "body held above the ground anchor (master m); height_px = minus that lift in frame px, the game adds its altitude"
   }
  },
  "ramps": {
@@ -451,5 +855,28 @@
    "legs.R": "LEGS.R"
   },
   "weight_default": "BODY"
+ },
+ "runtime": {
+  "note": "game presentation of the Glimmfalter (exported into library.json runtime): the clip it rests in and its flight table as FragmentFlight reads it (flight: per way of flying its loop; no curve clips, so it turns an octant on the beat; no change clips, a way of flying follows the other on the beat). pace_mps are the user's paces of 2026-10-09 (the swarm wanders, it scatters); the glide has none of its own",
+  "rest_clip": "sit",
+  "flight": {
+   "modes": {
+    "flutter": {
+     "loop": "flutter"
+    },
+    "glide": {
+     "loop": "glide"
+    },
+    "scatter": {
+     "loop": "scatter"
+    }
+   },
+   "changes": {},
+   "variants": {}
+  },
+  "pace_mps": {
+   "flutter": 0.7,
+   "scatter": 3.0
+  }
  }
 }
