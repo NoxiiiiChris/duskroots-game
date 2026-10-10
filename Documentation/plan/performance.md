@@ -104,8 +104,9 @@ Readings of 2026-10-10 (second session, machine still loaded: shares only):
   not faster than the medium one (ask the user: drop it or find out why
   before more settings are built on it); the median of 22.8 ms is the
   steady render cost, which only packages 7 and 8 touch.
-- The before and after walk against `1a3e69ce4` is still owed (other
-  sessions started work during the baseline run).
+- The before and after walk against `1a3e69ce4` is in
+  `Documentation/progress/performance.md` (2026-10-11); other sessions ran
+  beside it again, so only its order is safe.
 - `main` (`e8f03572d`: player simulation, rift passage, Rifthollow runtime
   v5) was merged into the branch on 2026-10-10 (`5edf84cf4`); the cover's
   fingerprint stayed equal. Merge again before the full suite at the plan's
@@ -115,7 +116,12 @@ Readings of 2026-10-10 (second session, machine still loaded: shares only):
   (`2548a7001`; they were 7 ms a chunk and 34 ms at worst of the 29.7 ms
   planning peak). The scatter's own layers (about 5 ms, 10 at worst) still
   run in the physics tick: they read the live world (`is_open_ground`).
-  Not yet measured on a quiet machine.
+  Measured 2026-10-11: the planning still peaks at 26.7 ms, so the water
+  plants were not the peak on resident chunks; the scatter is. Next: time
+  `WorldPropScatter.candidates` on resident chunks, then split it (the
+  layers before the local filters are pure and can run on the worker; the
+  open-ground filter stays on the main thread, or moves into each prop's
+  job, where the ray already is).
 - The player returned to the spawn in the measuring tool's cliff spot
   (`CoverSpot.go`): no reading in front of a cliff yet.
 - After an edit a chunk casts from its ground mesh until its new walls

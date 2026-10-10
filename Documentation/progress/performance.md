@@ -169,3 +169,30 @@ soon as vsync is off; with vsync on the same view shows none. They are also
 there on the branch's base on `main` (`7350812f7`, vsync off). So they are
 older than this branch, are not caused by the shadow setting, and a player
 who turns VSync off sees them. Cause not found.
+
+## Before and after, night of 2026-10-11
+
+Same tool and view, two walks three minutes apart. No Godot or Blender ran
+when each began, but another session started test suites during the second
+(the baseline), and the load average stayed near 5 to 7 throughout: the
+order of the two holds, the size of the gap does not.
+
+| Walk of 45 s | `1a3e69ce4` (before packages 2 to 5) | `e94c2600d` (after, `main` merged) |
+|---|---|---|
+| Median / p95 / p99 (ms) | 34.4 / 55.5 / 81.5 | 24.7 / 38.0 / 49.5 |
+| Worst frame (ms) | 165.1 | 131.5 |
+| Frames over 33 ms | 677 of 1259 | 169 of 1713 |
+| Jobs pending in view | 4.7 % | 0.5 % |
+| Cover pending in view | 16.9 % | 8.6 % |
+| Slowest job of the streaming step | cover, 27.2 ms | spawn, 19.9 ms |
+| World start | 11.7 s | 11.9 s |
+
+What holds whatever the load: a cover build no longer leads the streaming
+step. What did not work: **the prop planning still peaks at 26.7 ms** with
+the water plants on their worker (29.7 ms before). The parts were timed on
+chunks that were not resident, where the scatter's own layers find no open
+ground and return early; on resident chunks the scatter is the long part.
+The head's walk read 22.8 ms median, 94.6 ms worst the evening before
+(`f283dfb3e`, quieter machine): tonight's 24.7 and 131.5 are within what the
+load does, so the merge of `main` shows no cost of its own here.
+
