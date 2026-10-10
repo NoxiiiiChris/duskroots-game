@@ -15,6 +15,12 @@ code audit of 2026-10-09; the older measuring log is
 - Graphics choices are **settings**, so stronger devices keep the choice,
   and they are **integrated cleanly into the menu** (section 5).
 - Efficient and good-looking: no setting may exist only to hide a defect.
+- **Everything built here must work in multiplayer** (user 2026-10-10):
+  graphics settings and their statics are this device's presentation only,
+  never world state; nothing a worker or a skipped rebuild decides may
+  change what the simulation or another player sees (the cover, the shadow
+  walls and the streaming order are derived from seed, edits and props, the
+  same on every device); headless servers run the same paths.
 - Test cadence (2026-10-09): per package only the affected suites. The full
   suite runs **once at the very end** of this plan, never before each
   commit; other sessions run suites and renders on the same machine.
@@ -33,6 +39,16 @@ code audit of 2026-10-09; the older measuring log is
 | `816f8cde0` | `test_cover_fingerprint.gd`: the tufts of the nine chunks round the spawn of seed 1, tuft for tuft |
 | `6424a8841` | Package 4: a neighbour's arrival rebuilds a border quadrant only when its `GroundCoverInputs.signature` changed |
 | `04a14e878` | Package 4: `GroundCoverBuild` plan (main), grow (worker), finish (main); one quadrant grows at a time |
+| `7737c5ee2` | Package 5, first part: a released chunk's mesher task is reaped, never waited for; the job loop checks its budget before a job; the cover's tone masks are built on a worker from the title on |
+
+Package 3 is closed: the seam walls were struck by the user (2026-10-10);
+the separate render thread still waits for a quiet reading and a play test.
+Package 5, still open: prop planning (`WorldPropField.place`) reads the live
+world (`is_open_ground`, edits), so it is no plain worker move; its peak is
+now measured (`place_peak_ms`, printed by `measure_streaming.gd`) and the
+quiet run decides. Divisible jobs likewise wait for the slowest job of that
+run. The terrain atlases are built once per run at the world's start, behind
+the loading screen: nothing to move.
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 `test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`. Tools added: `tests/measure_streaming.gd`,

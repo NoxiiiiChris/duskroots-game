@@ -55,6 +55,9 @@ var focus := Vector3.ZERO
 var started_usec := 0
 var ready_msec := 0.0
 var step_peak_ms := 0.0
+## Diagnostics: the longest prop planning of one chunk (WorldPropField.place,
+## in the physics tick, outside the job budget).
+var place_peak_ms := 0.0
 var ready_spawn := Vector3.ZERO
 ## Nearest open, dry, level ground to the nominal spawn (terrain v2).
 var spawn_anchor := SPAWN
@@ -324,7 +327,9 @@ func _physics_process(_delta: float) -> void:
 			fail("Stale collision completion")
 			return
 		# A cave's rock carries none of the overworld's props.
+		var planning := Time.get_ticks_usec()
 		if cave==null: prop_field.place(body,coord)
+		place_peak_ms = maxf(place_peak_ms,(Time.get_ticks_usec()-planning)/1000.0)
 		cover.queue(body,coord)
 		cover.queue_neighbours(coord)
 		chunk_resident.emit(key,coord)
