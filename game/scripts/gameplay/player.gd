@@ -99,7 +99,16 @@ const PULSE_SECONDARY_HZ := 0.077
 const PULSE_DEPTH := 0.16
 const PULSE_LIGHT_GAIN := 1.35
 const PULSE_LIGHT_LAG := 0.12
-var controls_enabled := false
+## Why the body's input is blocked and why its physics rests.
+var stillness := PlayerStillness.new(self)
+## True while nothing blocks the input (read only for the game: owners use
+## `stillness`). A stage script may still set it: true frees the input for
+## good, false blocks it as the stage.
+var controls_enabled: bool:
+	get: return not stillness.input_blocked()
+	set(value):
+		if value: stillness.free_input()
+		else: stillness.block_input(PlayerStillness.STAGE)
 ## The actor this body belongs to at the world authority (the app gives it
 ## the session's; a body nobody owns has none).
 var actor_id := ""
@@ -713,7 +722,7 @@ func begin_scripted(at: Vector3, face: String) -> void:
 	action_locked = true
 	velocity = Vector3.ZERO
 	fall_watch.forget()
-	set_physics_process(false)
+	stillness.hold_physics(PlayerStillness.SCRIPTED)
 	position = at
 	facing = face
 
@@ -742,7 +751,7 @@ func end_scripted(at: Vector3) -> void:
 	position = at
 	velocity = Vector3.ZERO
 	set_depth_radius(SPRITE_DEPTH_RADIUS)
-	set_physics_process(true)
+	stillness.release_physics(PlayerStillness.SCRIPTED)
 	# The physics (and with it the clip layer) paused: start it fresh.
 	clips.interrupt()
 	play_directional_state("idle",1.0)
@@ -769,6 +778,7 @@ func reset_local_animation_state() -> void:
 	jump_motion = Vector3.ZERO
 	jump_cooldown = 0.0
 	sitting = false
+	if scripted: stillness.release_physics(PlayerStillness.SCRIPTED)
 	scripted = false
 	set_depth_radius(SPRITE_DEPTH_RADIUS)
 	showcase_active = false

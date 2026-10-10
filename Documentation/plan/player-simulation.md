@@ -222,6 +222,18 @@ record is unchanged; focused checks for a panel opened while moving
 (`artefact_panel.gd`), travel between spaces (`test_cave_travel`), a bed and
 a ladder (scripted moves), the loading start.
 
+As built (2026-10-10): `PlayerStillness` (`player_stillness.gd`) holds both
+sets; its head lists every reason with its owner and its span.
+`Player.controls_enabled` is read-only for the game and keeps a setter for
+stage scripts (captures). Two behaviours changed, both where two owners
+overlapped and the last writer used to win:
+- A panel left open under the pause menu still blocks the input after
+  "resume", until it closes (before, resuming handed the controls back
+  with the panel open).
+- A death during a scripted move (on a ladder, in a bed) now ends the
+  scripted hold with the reset; without a bed or a core the body's physics
+  stayed off before.
+
 ### P5. The body's condition, written down and then tidied
 
 No single mode value: the flags do not all exclude each other (F7).

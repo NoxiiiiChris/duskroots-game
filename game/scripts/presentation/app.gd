@@ -249,8 +249,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	player.actor_id = session.actor_id
 	player_input = LocalPlayerInput.attach(player)
 	# Physics waits for verified spawn ground; see _physics_process.
-	player.set_physics_process(false)
-	player.controls_enabled = false
+	player.stillness.hold_physics(PlayerStillness.LOADING)
 	reset_position()
 	world_root.set_focus(player.position)
 	player.read_ground(world_root)
@@ -454,7 +453,7 @@ func _advance_load() -> void:
 		reset_position()
 		focus = player.position+Vector3(0,0,-1)
 		place_camera()
-		player.set_physics_process(true)
+		player.stillness.release_physics(PlayerStillness.LOADING)
 	if load_job!=null and not load_job.done(): return
 	world_ready = true
 	if world_root is GeneratedWorld: world_root.behind_loading_screen = false
@@ -765,7 +764,7 @@ func show_menu() -> void:
 		world_menu.close()
 	menu_open = true
 	set_world_paused(started)
-	if player!=null: player.controls_enabled = false
+	if player!=null: player.stillness.block_input(PlayerStillness.MENU)
 	hud.hide()
 	# Title and world screens float in space; in-game menus darken the world.
 	menu_scrim.visible = started
@@ -806,7 +805,8 @@ func resume() -> void:
 	menu_open = false
 	menu_scrim.hide()
 	menu.hide()
-	player.controls_enabled = true
+	player.stillness.unblock_input(PlayerStillness.MENU)
+	player.stillness.unblock_input(PlayerStillness.NOT_STARTED)
 	hud.show()
 
 func confirm_load() -> void:

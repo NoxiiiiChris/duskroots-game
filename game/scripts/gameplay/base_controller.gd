@@ -245,7 +245,7 @@ func defeated() -> void:
 		world.set_focus(foot)
 		_respawn_at = foot
 		_respawn_on_floor = true
-		app.player.set_physics_process(false)
+		app.player.stillness.hold_physics(PlayerStillness.RESPAWN)
 		say(DuskrootLocale.t("BASE_RESPAWN_ECHO") if not echo.is_empty() else DuskrootLocale.t("MSG_COLLAPSED"))
 		return
 	var core := world.builds.respawn_core(app.player.actor_id)
@@ -262,7 +262,7 @@ func defeated() -> void:
 		world.set_focus(spot)
 		# Hold the body until the core's ground is resident and collides.
 		_respawn_at = spot
-		app.player.set_physics_process(false)
+		app.player.stillness.hold_physics(PlayerStillness.RESPAWN)
 	say(DuskrootLocale.t("BASE_RESPAWN_ECHO") if not echo.is_empty() else DuskrootLocale.t("MSG_COLLAPSED"))
 
 func _wait_for_respawn_ground() -> void:
@@ -272,7 +272,7 @@ func _wait_for_respawn_ground() -> void:
 	if hit.is_empty() or not world.has_ground(spot): return
 	app.player.position = spot if _respawn_on_floor else (hit.position as Vector3)+Vector3.UP*0.1
 	_respawn_on_floor = false
-	app.player.set_physics_process(true)
+	app.player.stillness.release_physics(PlayerStillness.RESPAWN)
 	_respawn_at = null
 	_sfx(&"sfx_ply_respawn")
 
