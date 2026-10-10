@@ -7,17 +7,11 @@ signal body_event(kind: StringName)
 signal fell(height: float)
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const CharacterLight := preload("res://scripts/presentation/character_light.gd")
-## Sprite depth rule (A4): the default sprite look plus depth that never sinks
-## into walls or objects behind the figure; radius = the body capsule.
-const SPRITE_SHADER := preload("res://art/shaders/character/dr_character_sprite.gdshader")
-const OCCLUDED_SHADER := preload("res://art/shaders/character/dr_character_occluded.gdshader")
 ## Body capsule radius (m); slime lunges measure their contact against it.
 const BODY_RADIUS := 0.32
 ## The weight a foot sets down with (Footfalls: 1 is the Rifthollow).
 const FOOT_WEIGHT := 1.0
 const SPRITE_DEPTH_RADIUS := BODY_RADIUS
-## Farthest drop the ground blob shadow follows (m).
-const SHADOW_REACH := 6.0
 const CHARACTER_ID := "rifthollow"
 ## Ground speeds (m/s; user decision 2026-09-23: calmer, grounded movement).
 ## The planned gaits are built for them (gaits.py): the figure's poses
@@ -32,7 +26,6 @@ const DECELERATION := 20.0
 ## true-scale geometry (4.2 m read as 2.2 m, 1.64x the Blender frame).
 ## godot_export.py GAME_FRAME_METRES must match.
 const VISUAL_LOGICAL_HEIGHT := 3.4
-const IDLE_BREATH_CYCLES_PER_SECOND := 0.32
 const GRAVITY := 24.0
 const JUMP_VELOCITY := 7.0
 ## Fall guard: below the lowest ground there can be (TerrainEdits.MIN_HEIGHT,
@@ -94,7 +87,9 @@ var status := PlayerStatusBody.new()
 ## Optional authority hook for strenuous actions: func(cost: float) -> bool.
 var stamina_spender: Callable
 var visual: AnimatedSprite3D
-var occluded_outline: AnimatedSprite3D
+## The sprite's build, its see-through outline, the ground shadow and the
+## idle breathing (PlayerFigure).
+var figure: PlayerFigure
 var action_locked := false
 ## The strike combo (rift tool fight mode, PlayerStrike).
 var strike: PlayerStrike
@@ -153,8 +148,6 @@ var showcase_active := false
 var showcase_clip := ""
 var facing := "south"
 var contact_shadow: ContactShadow
-var sprite_material: ShaderMaterial
-var occluded_material: ShaderMaterial
 ## Target ground velocity from input this tick (before easing).
 var desired_motion := Vector3.ZERO
 ## The night glow, the rift's light and the element accents (PlayerGlow).
@@ -162,12 +155,10 @@ var glow: PlayerGlow
 ## Primary element shown by the accents; set from the PlayerEntity only.
 var element: String:
 	get: return glow.element if glow!=null else ""
-var idle_breath_elapsed := 0.0
 var visual_assets_ready := false
 # The feet were off the ground last step (they set down again without a footfall).
 var _feet_lifted := true
 static var _frames: SpriteFrames
-var _asset_error_reported := false
 
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
@@ -190,32 +181,8 @@ func _ready() -> void:
 	add_child(light)
 	glow = PlayerGlow.new(self)
 	glow.build_light()
-	visual = AnimatedSprite3D.new()
-	visual.sprite_frames = shared_sprite_frames()
-	visual_assets_ready = has_required_visual_assets()
-	if visual_assets_ready:
-		visual.animation = "idle_south"
-		visual.play(visual.animation)
-	else:
-		report_missing_visual_assets_once()
-		visual.visible = false
-	visual.pixel_size = AssetCatalog.render_pixel_size("characters",CHARACTER_ID,VISUAL_LOGICAL_HEIGHT)
-	visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	AssetCatalog.apply_pivot(visual,"characters",CHARACTER_ID)
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.no_depth_test = false
-	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	visual.flip_h = false
-	sprite_material = ShaderMaterial.new()
-	sprite_material.shader = SPRITE_SHADER
-	sprite_material.set_shader_parameter("depth_radius",SPRITE_DEPTH_RADIUS)
-	visual.material_override = sprite_material
-	add_child(visual)
-	# Real sun/moon shadow from a camera-yaw twin (no self-shadowed half),
-	# growing out of a small contact shadow at the feet.
-	SpriteSunShadow.attach(visual)
-	contact_shadow = ContactShadow.create(Vector2(0.62,0.3))
-	add_child(contact_shadow)
+	figure = PlayerFigure.new(self)
+	figure.build_sprite()
 	glow.build_overlay()
 	visual.animation_finished.connect(_on_animation_finished)
 	stride = PlayerStride.new(self,AssetCatalog.motion("characters",CHARACTER_ID))
@@ -233,81 +200,19 @@ func _ready() -> void:
 	fall_watch = PlayerFall.new(self)
 	air_poses = PlayerAirPoses.new(self,CHARACTER_ID)
 	seat = PlayerSeat.new(self,CHARACTER_ID)
-	occluded_outline = AnimatedSprite3D.new()
-	occluded_outline.sprite_frames = visual.sprite_frames
-	if visual_assets_ready:
-		occluded_outline.animation = visual.animation
-		occluded_outline.play(visual.animation)
-	occluded_outline.pixel_size = visual.pixel_size
-	occluded_outline.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	occluded_outline.position = visual.position
-	occluded_outline.offset = visual.offset
-	occluded_outline.texture_filter = visual.texture_filter
-	# Only the part really behind something shows (inverted depth test).
-	occluded_material = ShaderMaterial.new()
-	occluded_material.shader = OCCLUDED_SHADER
-	occluded_material.set_shader_parameter("depth_radius",SPRITE_DEPTH_RADIUS)
-	occluded_outline.material_override = occluded_material
-	occluded_outline.visible = true
-	occluded_outline.stop()
-	occluded_outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(occluded_outline)
-	visual.frame_changed.connect(sync_occlusion)
+	figure.build_outline()
+	visual.frame_changed.connect(figure.sync_occlusion)
 	visual.frame_changed.connect(glow.sync_sprite)
-	visual.animation_changed.connect(sync_occlusion)
+	visual.animation_changed.connect(figure.sync_occlusion)
 	visual.animation_changed.connect(glow.sync_sprite)
-	sync_occlusion()
+	figure.sync_occlusion()
 	glow.sync_sprite()
-
-func has_required_visual_assets() -> bool:
-	if visual == null or visual.sprite_frames == null:
-		return false
-	for direction: String in DIRECTIONS:
-		var clip := "idle_"+direction
-		if not visual.sprite_frames.has_animation(clip) or visual.sprite_frames.get_frame_count(clip)<1 or visual.sprite_frames.get_frame_texture(clip,0)==null:
-			return false
-	return true
-
-func report_missing_visual_assets_once() -> void:
-	if _asset_error_reported:
-		return
-	_asset_error_reported = true
-	push_error("Player asset '%s' is missing required directional idle frames; rendering is disabled safely." % CHARACTER_ID)
-
-## The blob shadow stays on the ground under the player (A4 shadow decision
-## 2026-09-27): airborne it lies where the feet will land and shrinks and
-## fades in steps with the height; beyond SHADOW_REACH it is gone.
-func update_contact_shadow() -> void:
-	if contact_shadow==null: return
-	if grounded() and (not jump_active or jump_windup):
-		contact_shadow.visible = true
-		contact_shadow.position.y = 0.03
-		contact_shadow.follow(0.0)
-		return
-	var from := global_position+Vector3.UP*0.1
-	var query := PhysicsRayQueryParameters3D.create(from,from+Vector3.DOWN*SHADOW_REACH,PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES,[get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	contact_shadow.visible = not hit.is_empty()
-	if hit.is_empty(): return
-	var ground: Vector3 = hit.position
-	contact_shadow.global_position.y = ground.y+0.03
-	contact_shadow.follow(global_position.y-ground.y)
-
-func sync_occlusion() -> void:
-	if not visual_assets_ready or occluded_outline==null or visual==null:
-		return
-	occluded_outline.animation = visual.animation
-	occluded_outline.set_frame_and_progress(visual.frame,visual.frame_progress)
-	if sprite_material!=null and visual.sprite_frames.has_animation(visual.animation) and visual.frame<visual.sprite_frames.get_frame_count(visual.animation):
-		var frame_texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
-		sprite_material.set_shader_parameter("sprite_texture",frame_texture)
-		occluded_material.set_shader_parameter("sprite_texture",frame_texture)
 
 ## The ground cover's height where the player stands (GroundCoverField):
 ## the see-through silhouette shows only where what hides the body rises
 ## above it, so feet in grass, reeds or snow never shine through it.
 func set_cover_height(metres: float) -> void:
-	if occluded_material!=null: occluded_material.set_shader_parameter("floor_metres",metres)
+	figure.set_cover_height(metres)
 
 ## The figure's frames, built once and shared by every player instance (the
 ## sprite, its see-through outline and its glow read them; nothing changes
@@ -348,8 +253,7 @@ func apply_element(element_id: String) -> void:
 ## meanwhile; the gone figure casts no shadow.
 func set_figure_dissolve(amount: float) -> void:
 	figure_dissolve = amount
-	sprite_material.set_shader_parameter("dissolve",amount)
-	occluded_outline.visible = amount<=0.0
+	figure.show_dissolve(amount)
 	glow.refresh_visibility()
 	visual.visible = visual_assets_ready and amount<1.0
 
@@ -512,17 +416,11 @@ func end_scripted(at: Vector3) -> void:
 	action_locked = false
 	position = at
 	velocity = Vector3.ZERO
-	set_depth_radius(SPRITE_DEPTH_RADIUS)
+	figure.set_depth_radius(SPRITE_DEPTH_RADIUS)
 	stillness.release_physics(PlayerStillness.SCRIPTED)
 	# The physics (and with it the clip layer) paused: start it fresh.
 	clips.interrupt()
 	play_directional_state("idle",1.0)
-
-## Sprite depth radius (A4 depth rule): lying in a bed the body reaches half
-## the bed toward the camera, so the bed does not hide the legs.
-func set_depth_radius(radius: float) -> void:
-	for material: ShaderMaterial in [sprite_material,occluded_material,glow.material]:
-		if material!=null: material.set_shader_parameter("depth_radius",radius)
 
 func reset_local_animation_state() -> void:
 	if strike!=null: strike.reset()
@@ -540,7 +438,7 @@ func reset_local_animation_state() -> void:
 	sitting = false
 	if scripted: stillness.release_physics(PlayerStillness.SCRIPTED)
 	scripted = false
-	set_depth_radius(SPRITE_DEPTH_RADIUS)
+	figure.set_depth_radius(SPRITE_DEPTH_RADIUS)
 	showcase_active = false
 	showcase_clip = ""
 	facing = "south"
@@ -644,23 +542,6 @@ func walk_speed() -> float:
 func run_speed() -> float:
 	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"runSpeed",RUN_SPEED)
 
-func idle_breath_scale(elapsed: float) -> Vector3:
-	var breath := maxf(0.0,sin(elapsed*TAU*IDLE_BREATH_CYCLES_PER_SECOND))
-	return Vector3.ONE*(1.0+breath*0.012)
-
-func apply_idle_breathing(delta: float, idle: bool) -> void:
-	# Authored breathing pixels already contain the motion; never scale them again.
-	if has_directional_clip("idle") and visual.sprite_frames.get_frame_count("idle_"+facing)>1:
-		visual.scale = Vector3.ONE
-		idle_breath_elapsed = 0.0
-		return
-	if idle:
-		idle_breath_elapsed += delta
-		visual.scale = idle_breath_scale(idle_breath_elapsed)
-	else:
-		idle_breath_elapsed = 0.0
-		visual.scale = Vector3.ONE
-
 func _physics_process(delta: float) -> void:
 	var direction := Vector2.ZERO
 	jump_cooldown = maxf(0.0,jump_cooldown-delta)
@@ -740,7 +621,7 @@ func _physics_process(delta: float) -> void:
 		fall_watch.forget()
 	var actual := get_real_velocity()
 	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
-	update_contact_shadow()
+	figure.update_contact_shadow()
 	update_fall_state(delta)
 	if jump_active and not jump_windup and grounded() and velocity.y<=0.0:
 		if not move_input:
@@ -794,19 +675,12 @@ func _physics_process(delta: float) -> void:
 			if visual.animation!=animation or not visual.is_playing():
 				visual.play(animation)
 			visual.speed_scale = 1.0
-	apply_idle_breathing(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not showcase_active)
-	visual.rotation = Vector3.ZERO
+	figure.breathe(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not showcase_active)
 	# The edge sit moves the figure onto the lip; swimming floats it at the
 	# surface.
-	visual.position = seat.offset if sitting else clips.update_float()
-	contact_shadow.position.x = visual.position.x
-	contact_shadow.position.z = visual.position.z
+	figure.place(seat.offset if sitting else clips.update_float())
 	_place_feet()
-	sync_occlusion()
-	occluded_outline.flip_h = false
-	occluded_outline.rotation = Vector3.ZERO
-	occluded_outline.scale = visual.scale
-	occluded_outline.position = visual.position
+	figure.sync_outline()
 	glow.sync_geometry()
 
 ## The feet where the pose shown has them: each sets down by itself (its

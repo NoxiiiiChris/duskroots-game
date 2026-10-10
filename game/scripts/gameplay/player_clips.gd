@@ -115,7 +115,7 @@ func update_float() -> Vector3:
 	var afloat: bool = player.gait=="swim" and not is_nan(player.water_level)
 	if afloat!=_afloat:
 		_afloat = afloat
-		player.set_depth_radius(SWIM_DEPTH_RADIUS if afloat else player.SPRITE_DEPTH_RADIUS)
+		player.figure.set_depth_radius(SWIM_DEPTH_RADIUS if afloat else player.SPRITE_DEPTH_RADIUS)
 	return Vector3.UP*(player.water_level-player.global_position.y) if afloat else Vector3.ZERO
 
 ## Called every physics frame while the player is grounded and standing or

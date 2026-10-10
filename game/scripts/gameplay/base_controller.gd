@@ -344,7 +344,7 @@ func _use_bed(id: String) -> void:
 		if made.ok: say(DuskrootLocale.t("BASE_BED_SET"))
 		return
 	app.player.begin_scripted(floor_centre(bed),FACINGS[int(bed.rot)%4])
-	app.player.set_depth_radius(BED_DEPTH_RADIUS)
+	app.player.figure.set_depth_radius(BED_DEPTH_RADIUS)
 	app.player.play_scripted("lie_down")
 	_bed = {"id":id,"phase":"lie","timer":0.0,"foot":bed_foot(bed)}
 
