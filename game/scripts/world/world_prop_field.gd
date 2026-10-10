@@ -45,6 +45,9 @@ var _chunk_touch := {}
 const SCATTER_MEMO_CHUNKS := 128
 var _scatter_known := {}
 
+## Diagnostics: the parts (ms) of the last place() up to its trace site,
+## for the world's place_peak_parts.
+var last_parts := {}
 ## Water plans: the chunks waiting ({key, body, coord, chunk, sites, ruins}),
 ## the one on the worker (+ task, out; empty when none) and the worker's own
 ## tools (_plan_water).
@@ -63,15 +66,30 @@ func _scatter_memo() -> Dictionary:
 ## here; one built without a plan (tests, tools, another catalogue) is
 ## planned at once as before.
 func scatter_candidates(body: StaticBody3D, coord: ChunkCoord) -> Array[Dictionary]:
-	var planner := world.runtime.prop_plan
-	if planner!=null and planner.catalog==world.props and body.has_meta(WorldPropPlan.META):
-		return WorldPropPlan.standing(world,body.get_meta(WorldPropPlan.META))
+	var plan := _plan_of(body)
+	if not plan.is_empty(): return WorldPropPlan.standing(world,plan[WorldPropPlan.SCATTER])
 	return WorldPropScatter.candidates(world.runtime.seed,world.props,coord,world.spawn_anchor,GeneratedWorld.SPAWN_CLEARING_METRES,_prop_biome,_spacing_biome,WorldGroves.enabled(),_scatter_memo())
+
+## The plan a chunk came with (WorldPropPlan.plan), {} without one or when
+## it was made from another catalogue than the world's.
+func _plan_of(body: StaticBody3D) -> Dictionary:
+	var planner := world.runtime.prop_plan
+	if planner==null or planner.catalog!=world.props or not body.has_meta(WorldPropPlan.META): return {}
+	return body.get_meta(WorldPropPlan.META)
+
+## The ruin pieces in and round a chunk and the sites near it, from its plan
+## or, without one, searched at once: [pieces, sites].
+func ruins_near(body: StaticBody3D, coord: ChunkCoord) -> Array:
+	var plan := _plan_of(body)
+	if not plan.is_empty(): return [plan[WorldPropPlan.RUINS],plan[WorldPropPlan.SITES]]
+	return [RuinSites.pieces(world.runtime.seed,_field(),world.props,coord,RuinSites.PIECE_CLEAR+RuinSites.TREE_CROWN),
+		RuinSites.sites_near(world.runtime.seed,_field(),world.props,coord)]
 
 ## Props go through the job queue one by one (ray + node per prop), as jobs
 ## of their chunk (evicting it drops the waiting ones). `only` (prop keys)
 ## places just those again (undo) and keeps the chunk's others.
 func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void:
+	var began := Time.get_ticks_usec()
 	var key: String = body.get_meta("chunk_key")
 	if only.is_empty():
 		_chunk_props[key] = []
@@ -84,9 +102,11 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 	# props it brings back stood clear of them before.
 	if only.is_empty():
 		# No ruin piece stands in the spawn clearing (the scatter keeps it free itself).
-		ruins.assign(RuinSites.pieces(world.runtime.seed,_field(),world.props,coord,RuinSites.PIECE_CLEAR+RuinSites.TREE_CROWN).filter(
+		var near := ruins_near(body,coord)
+		ruins.assign((near[0] as Array).filter(
 			func(piece: Dictionary) -> bool: return Vector2(piece.x-world.spawn_anchor.x,piece.z-world.spawn_anchor.z).length()>=GeneratedWorld.SPAWN_CLEARING_METRES))
-		sites = RuinSites.sites_near(world.runtime.seed,_field(),world.props,coord)
+		sites.assign(near[1])
+	var ruined := Time.get_ticks_usec()
 	for candidate: Dictionary in scatter_candidates(body,coord):
 		if not only.is_empty() and not only.has(str(candidate.key)): continue
 		world.queue_job("prop",key,func() -> void:
@@ -105,6 +125,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			if not MaterialRegistry.prop_yield(candidate.prop).is_empty():
 				if claimed.is_empty(): claimed.append(TerrainEdits.column_at(candidate.x,candidate.z))
 				_register_prop(key,{"key":str(candidate.key),"node":prop,"prop":candidate.prop,"chunk":chunk,"columns":claimed,"remnant":{}}))
+	var scattered := Time.get_ticks_usec()
 	if only.is_empty():
 		# A chunk's water plants are planned on a worker (_plan_water).
 		if world.authority!=null and world.props.has_water_plants():
@@ -114,6 +135,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 		var plants := _waters()
 		for candidate: Dictionary in plants.candidates(coord) if plants!=null else []:
 			if only.has(str(candidate.key)): _queue_water(body,key,chunk,candidate,sites,ruins)
+	var watered := Time.get_ticks_usec()
 	var remnant := WorldRemnants.candidate(world.runtime.seed,coord)
 	if not remnant.is_empty() and (only.is_empty() or only.has(remnant.key)) and not world.edits.is_removed(chunk,remnant.key):
 		world.queue_job("remnant",key,func() -> void:
@@ -141,6 +163,7 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			body.add_child(node)
 			_register_prop(key,{"key":splinter.key,"node":node,"prop":{},"chunk":chunk,
 				"columns":[TerrainEdits.column_at(splinter.x,splinter.z)],"remnant":splinter}))
+	var remnants := Time.get_ticks_usec()
 	# Ruins (protected: they block edits under their foot and never dissolve).
 	for piece: Dictionary in ruins:
 		if not piece.own: continue
@@ -152,7 +175,10 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			body.add_child(node)
 			_claim_prop_columns(key,piece))
 	# Ancient trace sites: only once their pipeline art is in the catalogue.
+	var pieced := Time.get_ticks_usec()
 	var trace := WorldRemnants.trace_candidate(world.runtime.seed,coord,_spacing_biome)
+	last_parts = {"ruin sites":(ruined-began)/1000.0,"scatter":(scattered-ruined)/1000.0,"water":(watered-scattered)/1000.0,
+		"remnants":(remnants-watered)/1000.0,"ruin jobs":(pieced-remnants)/1000.0,"trace":(Time.get_ticks_usec()-pieced)/1000.0}
 	if only.is_empty() and not trace.is_empty() and not world.props.by_id(trace.prop_id).is_empty() and not world.edits.is_removed(chunk,trace.key):
 		world.queue_job("trace",key,func() -> void:
 			if RuinSites.keeps_clear(sites,ruins,trace.x,trace.z): return

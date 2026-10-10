@@ -80,5 +80,5 @@ func run() -> void:
 	var over20 := frames.filter(func(ms: float) -> bool: return ms>20.0).size()
 	print("MEASURE frames: n=%d median=%.1f p95=%.1f p99=%.1f max=%.1f over20ms=%d over33ms=%d" % [n,frames[n/2],frames[int(n*0.95)],frames[int(n*0.99)],frames[n-1],over20,over33])
 	print("MEASURE view: frames with unready chunk in view %.1f%% (worst %d points), with jobs pending in view %.1f%%, with cover pending in view %.1f%%" % [100.0*holes/n,worst_holes,100.0*prop_frames/n,100.0*cover_frames/n])
-	print("MEASURE world: step_peak %.1f ms parts %s; prop planning peak %.1f ms; live chunks %d" % [world.step_peak_ms,str(world.peak_parts),world.place_peak_ms,world.terrain.size()])
+	print("MEASURE world: step_peak %.1f ms parts %s; prop planning peak %.1f ms parts %s; live chunks %d" % [world.step_peak_ms,str(world.peak_parts),world.place_peak_ms,str(world.place_peak_parts),world.terrain.size()])
 	quit(0)

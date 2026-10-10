@@ -6,7 +6,8 @@ extends SceneTree
 ##     places the same props in the same order as planning it with the live
 ##     biome, for any pattern of open ground, with and without a clearing;
 ##     on a running world the planned chunks give exactly the props the old
-##     way gives, and the plan really is the larger set;
+##     way gives, and the plan really is the larger set; the plan carries the
+##     ruin pieces and sites a search on the spot finds;
 ##   * the catalogue's kind pools are built when it is parsed (workers read
 ##     them): a pick equals the pick from a pool built on the spot, and a
 ##     kind nothing belongs to adds no pool;
@@ -27,6 +28,10 @@ const WATER_SHARE := 0.2
 const OPEN_SHARES := [0.0,0.35,0.8,1.0]
 const CLEARINGS := [[Vector3(-100000.0,0.0,-100000.0),0.0],[Vector3(8.0,0.0,8.0),6.0],[Vector3(-20.0,0.0,30.0),9.0]]
 const ROLLS := [0,1,7,1234,99991,268435455]
+## Ruin centres are looked for this far round the origin (m), and at most
+## this many are tried for a site that found its ground.
+const RUIN_SEARCH := 1500.0
+const RUIN_TRIES := 12
 const IDLE_MSEC := 180000
 const SETTLE_FRAMES := 30
 
@@ -50,9 +55,46 @@ func _same(one: Array, other: Array) -> bool:
 		var a: Dictionary = one[index]
 		var b: Dictionary = other[index]
 		if a.size()!=b.size() or not is_same(a.prop,b.prop): return false
-		for field: String in ["key","x","z","flip","biome","priority"]:
-			if typeof(a[field])!=typeof(b[field]) or a[field]!=b[field]: return false
+		for field: String in a:
+			if field=="prop": continue
+			if not b.has(field) or typeof(a[field])!=typeof(b[field]) or a[field]!=b[field]: return false
 	return true
+
+## The ruins round a rolled ruin site of seed 1: the plan carries the pieces
+## and sites a search on the spot finds (another field, the spots' cache
+## emptied in between).
+func _ruins_on_data() -> void:
+	var seed := WorldSeed.create("1")
+	var catalog := WorldPropCatalog.load_default()
+	var generator := TerracedWorldGenerator.create(seed,WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var planner := WorldPropPlan.create(seed,catalog,generator)
+	var field := TerracedWorldGenerator.Field.new(generator)
+	var site := {}
+	var tried := 0
+	for centre: Vector2 in RuinSites._centres(generator,Rect2(-RUIN_SEARCH,-RUIN_SEARCH,2.0*RUIN_SEARCH,2.0*RUIN_SEARCH)):
+		if tried>=RUIN_TRIES: break
+		tried += 1
+		site = RuinSites.site_at(seed,field,catalog,centre)
+		if not site.is_empty(): break
+	check(not site.is_empty(),"a ruin site stands within reach of the origin (%d centres tried)" % tried)
+	if site.is_empty(): return
+	var home := ChunkRuntimeCoordinator.coord_for_position(Vector3(site.at.x,0.0,site.at.y))
+	var same := true
+	var pieces := 0
+	var sites := 0
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			var coord := ChunkCoord.create(home.x+dx,home.y+dy)
+			var plan := planner.plan(coord,generator.cells_around(coord,0))
+			RuinSites._memo.clear()
+			var other := TerracedWorldGenerator.Field.new(generator)
+			var found := RuinSites.pieces(seed,other,catalog,coord,RuinSites.PIECE_CLEAR+RuinSites.TREE_CROWN)
+			var centres := RuinSites.sites_near(seed,other,catalog,coord)
+			same = same and _same(plan[WorldPropPlan.RUINS],found) and plan[WorldPropPlan.SITES]==centres
+			pieces += found.size()
+			sites += centres.size()
+	check(same,"a chunk's plan carries the ruin pieces and sites a search on the spot finds")
+	check(pieces>0 and sites>0,"ruins stand round the site (%d pieces, %d site entries)" % [pieces,sites])
 
 ## Whether the 2 m cell of (x, z) is open in a made-up world of `share`.
 static func _open(x: float, z: float, share: float) -> bool:
@@ -132,6 +174,7 @@ func _idle(world: GeneratedWorld) -> void:
 
 func run() -> void:
 	_plans_on_data()
+	_ruins_on_data()
 	var app: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
@@ -147,6 +190,7 @@ func run() -> void:
 	await _idle(world)
 	var field: WorldPropField = world.prop_field
 	var with_plan := 0
+	var ruins_same := true
 	var same := true
 	var placed := 0
 	var planned := 0
@@ -161,9 +205,13 @@ func run() -> void:
 		var now := field.scatter_candidates(body,coord)
 		same = same and _same(old,now)
 		placed += now.size()
-		planned += (body.get_meta(WorldPropPlan.META,[]) as Array).size()
+		planned += ((body.get_meta(WorldPropPlan.META,{}) as Dictionary).get(WorldPropPlan.SCATTER,[]) as Array).size()
+		var near := field.ruins_near(body,coord)
+		ruins_same = ruins_same and _same(near[0],RuinSites.pieces(world.runtime.seed,field._field(),world.props,coord,RuinSites.PIECE_CLEAR+RuinSites.TREE_CROWN)) \
+			and near[1]==RuinSites.sites_near(world.runtime.seed,field._field(),world.props,coord)
 	check(chunks>0 and with_plan==chunks,"every chunk came with its plan (%d of %d)" % [with_plan,chunks])
 	check(same,"the planned chunks place what the live scatter places, in its order")
+	check(ruins_same,"and carry the ruins a search on the spot finds")
 	check(placed>0 and planned>placed,"props stand round the spawn, and the plans held more than stood (%d of %d)" % [placed,planned])
 	# A chunk admitted with the walls of another step gets its own.
 	var key: String = ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(world.spawn_anchor))

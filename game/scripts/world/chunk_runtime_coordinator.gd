@@ -35,7 +35,7 @@ var generated := 0
 var failed := ""
 var peak_ms := 0.0
 var _backlog := true
-## Plans each chunk's scatter props on its generation task (set by the world
+## Plans each chunk's scatter props and ruins on its generation task (set by the world
 ## that scatters props; null: the rows carry no plan).
 var prop_plan: WorldPropPlan
 ## Tasks of chunks released before their mesh arrived, until they end.
@@ -136,7 +136,7 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 		out["mesh"]["shadow_slack"] = slack
 	# The scatter's plan reads the seed, the catalogue and the natural terrain
 	# alone; the live tests follow when the chunk is resident (WorldPropPlan).
-	if planner!=null: out["props"] = planner.candidates(coord,ring)
+	if planner!=null: out["props"] = planner.plan(coord,ring)
 	# Snapshot and hash are pure and expensive; keep them off the main thread.
 	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
 	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""
