@@ -235,20 +235,16 @@ static func heights(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, 
 ## props near the quadrant sorted into 1 m buckets, so each tuft tests only
 ## the few props reaching its bucket (a dense forest quadrant stays well
 ## inside a frame).
-static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float) -> Node3D:
-	# The height grid reaches GRID_PAD metres past the quadrant, so samples
-	# near its edge (a layer's taper and normals) read real ground
-	# and both neighbours compute the same shared edge.
-	var grid := heights(world,body,origin-Vector2.ONE*GRID_PAD,size+2.0*GRID_PAD)
+## `given`: the quadrant's GroundCoverInputs.read when the caller has it.
+static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float, given: Dictionary = {}) -> Node3D:
+	var read := given if not given.is_empty() else GroundCoverInputs.read(world,body,origin,size)
+	var grid: PackedFloat32Array = read.grid
 	var n := int(size+2.0*GRID_PAD)+1
 	var from := origin-Vector2.ONE*GRID_PAD
 	var offset := body.global_position
-	var near := GroundCoverProps.props_near(world,origin,size)
+	var near: Array = read.near
 	var stands := GroundCoverProps.stand_zones(near,body,world.props)
-	# Paving keeps tufts, rims and layers off its whole footprint; a layer
-	# ends one grid step outside it, so its stepped edge lies on the ground
-	# (GRID_PAD covers the layer's padded grid plus that step).
-	var paving := GroundCoverProps.paving(world.get_tree(),body,from,size+2.0*GRID_PAD)
+	var paving: Array = read.paving
 	var buckets := GroundCoverProps.buckets(origin-Vector2(offset.x,offset.z),size,GroundCoverProps.solids(near,body,world.props)+paving,stands,GroundCoverProps.contacts(near,body))
 	var cells := _ground_cells(world,origin,size)
 	var chunk := TerrainEdits.chunk_of(TerrainEdits.column_at(origin.x,origin.y))

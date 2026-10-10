@@ -49,6 +49,24 @@ static func quadrant_print(node: Node3D) -> String:
 	parts.sort()
 	return "; ".join(parts)
 
+## The instance ids of the cover nodes of the fingerprinted chunks, sorted.
+func _cover_nodes(world: GeneratedWorld, centre: ChunkCoord) -> PackedInt64Array:
+	var result := PackedInt64Array()
+	for dy in range(-RINGS,RINGS+1):
+		for dx in range(-RINGS,RINGS+1):
+			var body: StaticBody3D = world.terrain.get(ChunkRuntimeCoordinator.key_for(ChunkCoord.create(centre.x+dx,centre.y+dy)))
+			if body==null: continue
+			for quadrant in range(4):
+				var node := body.get_node_or_null(GroundCover.NAME+str(quadrant))
+				if node!=null: result.append(node.get_instance_id())
+	result.sort()
+	return result
+
+func _idle(world: GeneratedWorld) -> void:
+	var waited := Time.get_ticks_msec()
+	while not world.jobs_idle() and Time.get_ticks_msec()-waited<IDLE_MSEC: await process_frame
+	for frame in range(SETTLE_FRAMES): await process_frame
+
 func run() -> void:
 	var app: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
@@ -83,6 +101,21 @@ func run() -> void:
 				for child: Node in node.get_children():
 					if child is MultiMeshInstance3D: tufts += (child as MultiMeshInstance3D).multimesh.instance_count
 	var fingerprint := "\n".join(lines).sha256_text().left(16)
+	# A neighbour's arrival rebuilds only what it changed: here nothing.
+	var before := _cover_nodes(world,centre)
+	world.cover.queue_neighbours(centre)
+	check(world.cover.has_queued(),"an arriving chunk queues its neighbours' border quadrants")
+	await _idle(world)
+	var after := _cover_nodes(world,centre)
+	check(after==before,"border quadrants a neighbour left unchanged are not rebuilt")
+	var middle: StaticBody3D = world.terrain.get(ChunkRuntimeCoordinator.key_for(centre))
+	if middle!=null:
+		world.cover.queue(middle,centre)
+		await _idle(world)
+		var fresh := 0
+		for id: int in _cover_nodes(world,centre):
+			if not before.has(id): fresh += 1
+		check(fresh>0,"a plain queue rebuilds its quadrants (%d new)" % fresh)
 	check(tufts>0,"the chunks round the spawn carry cover (%d tufts)" % tufts)
 	check(fingerprint==EXPECTED,"the cover's fingerprint is unchanged (%s, expected %s)" % [fingerprint,EXPECTED])
 	if fingerprint!=EXPECTED: print("\n".join(lines))

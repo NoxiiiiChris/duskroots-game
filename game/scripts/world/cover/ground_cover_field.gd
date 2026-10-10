@@ -110,6 +110,8 @@ const PARTICLES := {
 const BURST_SPREAD := 75.0
 ## Cover is built per chunk quadrant.
 const QUADRANT_METRES := 8.0
+## Chunk body meta (+ quadrant): GroundCoverInputs.signature of its built cover.
+const SIGNATURE_META := "cover_signature"
 
 var world: GeneratedWorld
 var _trail: Array[Vector4] = []
@@ -122,7 +124,7 @@ var _airborne: Dictionary = {}       # instance id -> fastest fall (m/s) while i
 var _lifts: Dictionary = {}          # instance id -> sprite lift last frame (m)
 var _print_side: Dictionary = {}     # instance id -> 0 left foot next, 1 right
 var _emitters: Dictionary = {}       # instance id -> {PARTICLES kind -> CPUParticles3D}
-var _queued: Dictionary = {}         # "chunk key|quadrant" -> [body, origin, quadrant]
+var _queued: Dictionary = {}         # "chunk key|quadrant" -> [body, origin, quadrant, only when changed]
 var _centres: Dictionary = {}        # "chunk key|quadrant" -> quadrant centre (x, z)
 static var _particle_meshes: Dictionary = {}   # "set|kind" -> QuadMesh
 
@@ -269,13 +271,15 @@ func _resident_body(coord: ChunkCoord) -> StaticBody3D:
 	var body: StaticBody3D = world.terrain[key]
 	return null if body.get_meta("staging",true) else body
 
-## Queues the cover of a chunk's quadrants (all four by default).
-func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3]) -> void:
+## Queues the cover of a chunk's quadrants (all four by default). With
+## `when_changed` a quadrant is rebuilt only if what a neighbour can change
+## about it did (GroundCoverInputs.signature); a queued plain build stays one.
+func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3], when_changed: bool = false) -> void:
 	var key: String = body.get_meta("chunk_key")
 	for quadrant: int in quadrants:
 		var origin := Vector2((coord.x*2+quadrant%2)*QUADRANT_METRES,(coord.y*2+quadrant/2)*QUADRANT_METRES)
 		var id := _id(key,quadrant)
-		_queued[id] = [body,origin,quadrant]
+		_queued[id] = [body,origin,quadrant,when_changed and (not _queued.has(id) or bool(_queued[id][3]))]
 		_centres[id] = origin+Vector2.ONE*QUADRANT_METRES*0.5
 
 ## Drops the queued builds of an evicted chunk (its body is freed, so a
@@ -305,7 +309,7 @@ func queue_neighbours(coord: ChunkCoord) -> void:
 				var qx := quadrant%2
 				var qy := quadrant/2
 				if (dx==0 or qx==(0 if dx>0 else 1)) and (dy==0 or qy==(0 if dy>0 else 1)): quadrants.append(quadrant)
-			queue(body,neighbour,quadrants)
+			queue(body,neighbour,quadrants,true)
 
 func has_queued() -> bool:
 	return not _queued.is_empty()
@@ -336,9 +340,14 @@ func clear_queue() -> void:
 	_queued.clear()
 	_centres.clear()
 
-func _build(body: StaticBody3D, origin: Vector2, quadrant: int) -> void:
+func _build(body: StaticBody3D, origin: Vector2, quadrant: int, when_changed: bool) -> void:
 	if not is_instance_valid(body) or world.terrain.get(str(body.get_meta("chunk_key")))!=body: return
-	var node := GroundCover.build(world,body,origin,QUADRANT_METRES)
+	var read := GroundCoverInputs.read(world,body,origin,QUADRANT_METRES)
+	var signature := GroundCoverInputs.signature(world,origin,QUADRANT_METRES,read)
+	var meta := SIGNATURE_META+str(quadrant)
+	if when_changed and body.has_meta(meta) and int(body.get_meta(meta))==signature: return
+	body.set_meta(meta,signature)
+	var node := GroundCover.build(world,body,origin,QUADRANT_METRES,read)
 	var old := body.get_node_or_null(GroundCover.NAME+str(quadrant))
 	if old!=null:
 		body.remove_child(old)
