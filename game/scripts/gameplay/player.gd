@@ -100,6 +100,9 @@ const PULSE_DEPTH := 0.16
 const PULSE_LIGHT_GAIN := 1.35
 const PULSE_LIGHT_LAG := 0.12
 var controls_enabled := false
+## What the player wants this tick (LocalPlayerInput hands it in; a body
+## without one stands on this neutral intent).
+var intent := PlayerIntent.new()
 var bounds := Vector4(-24, 24, -22, 20)
 var safe_spawn := WorldRoot.SPAWN
 ## Ground speed factor supplied by the world (e.g. wading in shallow water).
@@ -592,8 +595,16 @@ func start_strike(world_direction: Vector3, release: Callable) -> bool:
 
 ## Raw player intent, before the stamina authority decides.
 func wants_sprint() -> bool:
-	return controls_enabled and Input.is_action_pressed("sprint") and not (action_locked or sitting or showcase_active) \
-		and Input.get_vector("move_left","move_right","move_up","move_down").length_squared()>0.0001
+	return controls_enabled and intent.sprint and not (action_locked or sitting or showcase_active) \
+		and intent.move.length_squared()>0.0001
+
+## This tick's intent, at the tick's start: its presses act at once, in
+## their order (a refused one is lost).
+func receive_intent(value: PlayerIntent) -> void:
+	intent = value
+	for action: StringName in value.actions:
+		if action==PlayerIntent.JUMP: start_jump()
+		elif action==PlayerIntent.SIT: toggle_sit()
 
 func sprinting() -> bool:
 	return sprint_allowed and wants_sprint()
@@ -884,7 +895,7 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector2.ZERO
 	jump_cooldown = maxf(0.0,jump_cooldown-delta)
 	if controls_enabled:
-		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		direction = intent.move
 	if direction.length_squared()>0.0001:
 		# A one-shot jump keeps its take-off direction until landing.
 		if not jump_active and not jump_landing and not action_locked and not sitting:

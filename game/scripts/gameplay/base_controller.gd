@@ -350,7 +350,7 @@ func _use_bed(id: String) -> void:
 
 func _update_bed(delta: float) -> void:
 	_bed.timer = float(_bed.timer)+delta
-	var moving := Input.get_vector("move_left","move_right","move_up","move_down").length()>0.3
+	var moving: bool = app.player_input.move().length()>0.3
 	match str(_bed.phase):
 		"lie":
 			if moving: _wake(false)
@@ -423,7 +423,7 @@ func _sit_on_chair(id: String) -> void:
 	_chair = {"id":id,"phase":"down","stand":seat+forward*CHAIR_STAND_OFF}
 
 func _update_chair() -> void:
-	var moving := Input.get_vector("move_left","move_right","move_up","move_down").length()>0.3
+	var moving: bool = app.player_input.move().length()>0.3
 	match str(_chair.phase):
 		"down":
 			if app.player.scripted_clip_done():
@@ -460,7 +460,7 @@ func _grab_ladder(id: String, from_top: bool) -> void:
 	app.player.play_scripted("climb",0.0)
 
 func _update_ladder(delta: float) -> void:
-	if world.structures.piece(str(_ladder.id)).is_empty() or Input.is_action_just_pressed("jump"):
+	if world.structures.piece(str(_ladder.id)).is_empty() or app.player_input.jump_just_pressed():
 		_let_go()
 		return
 	var player: Node3D = app.player
@@ -481,7 +481,7 @@ func _update_ladder(delta: float) -> void:
 			app.player.end_scripted((_ladder.edge as Vector3)+Vector3.UP*0.05)
 			_ladder = {}
 		return
-	var axis := -Input.get_vector("move_left","move_right","move_up","move_down").y
+	var axis: float = -app.player_input.move().y
 	var y := player.position.y+axis*CLIMB_SPEED*delta
 	if axis>0.2 and y>=top-CLIMB_REACH:
 		_ladder.phase = "exit"

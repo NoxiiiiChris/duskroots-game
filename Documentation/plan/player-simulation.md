@@ -141,6 +141,22 @@ Acceptance: no `Input.` in `player.gd`, no movement or jump `Input.` in
 feeds the same sequences through the event adapter; a focused check that a
 jump pressed on a ladder still leaves it.
 
+As built (2026-10-10), three points differ from the contract above, each
+to keep today's behaviour:
+- The base runs per drawn frame (`base_controller.gd` `_process`), not per
+  physics tick. It reads the held movement and the jump key's press through
+  `LocalPlayerInput.move()` and `jump_just_pressed()` at its own moment, as
+  before; it does not read the tick's intent (an intent would miss a press
+  in a frame with two ticks).
+- Presses are not merged: two presses between two ticks were two calls
+  before (two sit presses sit down and stand up), so the queue keeps both.
+- The presses act at the start of the next physics tick instead of at the
+  moment of the event: at most one tick (16 ms) later. Within one frame a
+  press and a tool click now resolve in tick order, not in event order.
+`LocalPlayerInput` is a child of the body it feeds and runs before every
+other node's physics tick; the session's sprint charge reads the intent
+through `Player.wants_sprint()`.
+
 ### P3. The actor id from one source
 
 First an inventory in this document: each of the 64 uses with its kind

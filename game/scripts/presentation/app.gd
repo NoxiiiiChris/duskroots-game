@@ -19,6 +19,8 @@ const CAMERA_ZOOM_STEP := 1.2
 const CAMERA_ZOOM_SMOOTHING := 10.0
 var world_root: WorldRoot
 var player: CharacterBody3D
+## This machine's movement input, a child of `player` (LocalPlayerInput).
+var player_input: LocalPlayerInput
 var camera: Camera3D
 var environment_settings: Environment
 var hud: DuskrootHud
@@ -244,6 +246,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	player = Player.new()
 	player.name = "LocalRifthollow"
 	add_child(player)
+	player_input = LocalPlayerInput.attach(player)
 	# Physics waits for verified spawn ground; see _physics_process.
 	player.set_physics_process(false)
 	player.controls_enabled = false
@@ -314,6 +317,7 @@ func close_world(save: bool) -> bool:
 	ancient_stage = null
 	base = null
 	player = null
+	player_input = null
 	world_root = null
 	hud.player = null
 	hud.forget_progress()
@@ -502,7 +506,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if started and not menu_open:
 		if event.is_action_pressed("jump"):
-			player.start_jump()
+			player_input.press(PlayerIntent.JUMP)
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact") and base!=null and base.interact():
@@ -520,7 +524,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("sit"):
-			player.toggle_sit()
+			player_input.press(PlayerIntent.SIT)
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("emote_wave"):
