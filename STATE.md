@@ -26,8 +26,8 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: cave package 1 built (world.md §3.2), the caves' three creatures
-  modelled; next discovery, tunnel mode, finds, water, spawns. Mode wheel built.
+- A4.8: caves with discovery built (world.md §3.2), three cave creatures modelled, the elementals
+  (mini bosses) piloted with earth; next the rift clips, tunnel mode, finds, water, spawns. Wheel built.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat (groups by biome, times of day, night rest) and all eight forms built

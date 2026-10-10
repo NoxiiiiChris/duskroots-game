@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode depth_draw_opaque;
 #include "res://scripts/world/wind_gusts.gdshaderinc"
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 // Floating leaves (water lilies, duckweed: WorldPropScatter's lying water
 // props): a pixel-art quad lying on the water, lit like the ground. The
 // leaves ride the water (user 2026-10-08: props answer the water and the
@@ -32,6 +33,8 @@ void vertex() {
 void fragment() {
 	vec4 texel = texture(albedo_tex, UV);
 	if (texel.a < 0.5) discard;
+	// A plant goes with the water it lies on (depth view, Riss-Sog).
+	if (cutaway_view_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	ALBEDO = texel.rgb;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

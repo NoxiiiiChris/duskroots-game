@@ -30,6 +30,7 @@ render_mode cull_disabled, shadows_disabled;
 // = the top's tint and level shade; code = kind + KIND_CODE * rock set +
 // SET_CODE * cover set (TerrainCliffRelief ROCK_CODE, COVER_CODE).
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_moss.gdshaderinc"
 #include "res://scripts/world/terrain_stone_moss.gdshaderinc"
@@ -233,6 +234,7 @@ void fragment() {
 		}
 	}
 	ALBEDO = colour;
+	EMISSION = cave_memory_emission(colour, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
