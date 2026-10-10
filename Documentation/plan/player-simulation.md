@@ -328,6 +328,26 @@ closing for 4, a strike for 7). At the end `player.gd` is under 600 lines
 and `_physics_process` is a short ordered list of steps. The capture
 scripts get a parse check; that only shows they still load.
 
+As built (2026-10-10): `player.gd` has 589 lines. Its tick is the ordered
+list written above `_physics_process` (held input, ground speed, the
+jump's crouch and gravity, the move, what the move did, the figure); the
+longer steps are private functions of the body in that order.
+
+| Part | Now in | The body keeps |
+|---|---|---|
+| glow, rift light, element particles | `PlayerGlow` (`player.glow`) | `apply_element`, `element` |
+| sprite build, outline, ground shadow, depth radius, breathing (items 2, 3) | `PlayerFigure` (`player.figure`) | `visual`, `contact_shadow`, `set_cover_height`, `set_figure_dissolve` (used by name from outside) |
+| scripted moves, showcase | `PlayerScriptedMoves` (`player.moves`) | the flags `scripted`, `showcase_active`, `showcase_clip` |
+| ledge fall's phases | `PlayerFall.update` (`player.fall_watch`) | the fall's values, `reset_fall_state` (it also ends the step) |
+| step up, step hop, the wedge check | `PlayerStep` (`player.steps`) | `wedged`, the step's values, `grounded()` |
+| jump | `PlayerJump` (`player.jump`) | the jump's values |
+
+The helpers follow the existing pattern: the body owns the state, a helper
+holds the logic of one responsibility. Every extraction was checked
+against the golden record on its own; the scripted move suite covers the
+bed, the ladder and the showcase. All 154 scripts under the game's
+gameplay, presentation and stage folders load (a parse check only).
+
 ### P7. Interfaces for A5, no behaviour
 
 Only what A5 needs to start, and only if the user wants it here (section 4):

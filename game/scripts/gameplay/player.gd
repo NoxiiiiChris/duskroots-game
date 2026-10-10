@@ -144,6 +144,11 @@ var glow: PlayerGlow
 var element: String:
 	get: return glow.element if glow!=null else ""
 var visual_assets_ready := false
+# This tick's move, for the figure: where the body stood before it, its real
+# velocity after it and whether that counts as moving.
+var _before := Vector3.ZERO
+var _actual := Vector3.ZERO
+var _moving := false
 # The feet were off the ground last step (they set down again without a footfall).
 var _feet_lifted := true
 static var _frames: SpriteFrames
@@ -305,21 +310,6 @@ var wedged := false
 func grounded() -> bool:
 	return is_on_floor() or wedged
 
-## After move_and_slide: wedged when two or more ground contacts, none of
-## them floor, add up to a floor normal and the body is not rising.
-func _update_wedged() -> void:
-	wedged = false
-	if is_on_floor() or velocity.y>0.0: return
-	var sum := Vector3.ZERO
-	var contacts := 0
-	for index in range(get_slide_collision_count()):
-		var hit := get_slide_collision(index)
-		var body := hit.get_collider() as CollisionObject3D
-		if body==null or not body.collision_layer&(PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES): continue
-		sum += hit.get_normal()
-		contacts += 1
-	wedged = contacts>=2 and sum.length()>0.01 and sum.normalized().y>=cos(floor_max_angle)
-
 ## Sit key: sits down (ground, rest or edge, PlayerSeat) or stands up again.
 func toggle_sit() -> bool:
 	if not controls_enabled or action_locked or showcase_active:
@@ -408,9 +398,42 @@ func walk_speed() -> float:
 func run_speed() -> float:
 	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"runSpeed",RUN_SPEED)
 
+## One physics tick of the body, in this order (the order matters):
+##   the intent's presses have acted before it (receive_intent);
+##   1. the held input: facing, standing up from a sit, the strike;
+##   2. the ground speed: the wanted motion, its easing, a landing's stop,
+##      a shove on top;
+##   3. the jump's crouch and impulse, then gravity;
+##   4. the move: rails, move_and_slide, the wedge, a step, the bounds;
+##   5. what the move did: the shadow, the ledge fall, the jump's landing,
+##      the fall's report;
+##   6. the figure: who owns the sprite, the breathing, its place, the
+##      feet, the outline, the glow.
 func _physics_process(delta: float) -> void:
-	var direction := Vector2.ZERO
 	jump_cooldown = maxf(0.0,jump_cooldown-delta)
+	_steer(_read_held_input(delta),delta)
+	jump.wind_up(delta)
+	_apply_gravity(delta)
+	_move(delta)
+	figure.update_contact_shadow()
+	fall_watch.update(delta)
+	jump.land()
+	fall_watch.watch()
+	if not visual_assets_ready:
+		return
+	_show(delta)
+	figure.breathe(delta,not action_locked and not _moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not showcase_active)
+	# The edge sit moves the figure onto the lip; swimming floats it at the
+	# surface.
+	figure.place(seat.offset if sitting else clips.update_float())
+	_place_feet()
+	figure.sync_outline()
+	glow.sync_geometry()
+
+## Step 1: the held movement of this tick's intent (zero while the input is
+## blocked); it turns the figure, stands a sitter up and feeds the strike.
+func _read_held_input(delta: float) -> Vector2:
+	var direction := Vector2.ZERO
 	if controls_enabled:
 		direction = intent.move
 	if direction.length_squared()>0.0001:
@@ -422,6 +445,10 @@ func _physics_process(delta: float) -> void:
 	move_input = controls_enabled and direction.length_squared()>0.0001
 	seat.track_sprint(delta,sprinting())
 	strike.update(delta,move_input)
+	return direction
+
+## Step 2: the ground speed toward the wanted motion.
+func _steer(direction: Vector2, delta: float) -> void:
 	var movement_blocked := action_locked or sitting or showcase_active or status.staggered
 	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())*terrain_speed_scale*status.speed_scale
 	# The arc is committed at take-off: input during the jump steers neither the
@@ -451,7 +478,9 @@ func _physics_process(delta: float) -> void:
 	if status.shove_began: facing = facing_for_world_direction(-status.push)
 	velocity.x += shove.x
 	velocity.z += shove.z
-	jump.wind_up(delta)
+
+## Step 3 (after the jump's crouch): the vertical speed.
+func _apply_gravity(delta: float) -> void:
 	if showcase_active:
 		velocity.y = 0.0
 	elif is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
@@ -461,12 +490,16 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -1.0
 	else:
 		velocity.y -= GRAVITY * delta
+
+## Step 4: the body moves; `_before`, `_actual` and `_moving` tell step 6
+## what the move did.
+func _move(delta: float) -> void:
 	# A cliff's rail holds the body only from below: it drops from every edge.
 	velocity = CliffRails.hold(self,velocity,delta)
 	var horizontal := Vector3(velocity.x,0.0,velocity.z)
-	var before := global_position
+	_before = global_position
 	move_and_slide()
-	_update_wedged()
+	steps.update_wedged()
 	steps.update(horizontal*delta,delta)
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	position.z = clampf(position.z, bounds.z, bounds.w)
@@ -474,14 +507,11 @@ func _physics_process(delta: float) -> void:
 		position = safe_spawn
 		velocity = Vector3.ZERO
 		fall_watch.forget()
-	var actual := get_real_velocity()
-	var moving := Vector2(actual.x,actual.z).length_squared()>0.01
-	figure.update_contact_shadow()
-	fall_watch.update(delta)
-	jump.land()
-	fall_watch.watch()
-	if not visual_assets_ready:
-		return
+	_actual = get_real_velocity()
+	_moving = Vector2(_actual.x,_actual.z).length_squared()>0.01
+
+## Step 6: who owns the sprite this tick.
+func _show(delta: float) -> void:
 	# Jumps, falls, hops, sleep, sitting and the lab own the sprite: the clip
 	# layer starts fresh when locomotion returns.
 	if showcase_active or jump_active or jump_landing or fall_active or fall_landing or step_hop_active \
@@ -512,10 +542,10 @@ func _physics_process(delta: float) -> void:
 		# The gait under the feet while the key is held and the body moves. A
 		# sprint out of a walk shows the run only once the body is actually
 		# faster than a walk; a reversal or a slowed body keeps the run.
-		var pace := Vector2(actual.x,actual.z).length()
+		var pace := Vector2(_actual.x,_actual.z).length()
 		var fast := sprinting() and (pace>walk_speed()*RUN_FROM_PACE or stride.state()!="walk")
-		var role := clips.gait_state(gait,fast) if moving and move_input else ""
-		var walking := stride.walk(delta,global_position-before,role,facing,pace)
+		var role := clips.gait_state(gait,fast) if _moving and move_input else ""
+		var walking := stride.walk(delta,global_position-_before,role,facing,pace)
 		var state: String = stride.state() if walking else (role if not role.is_empty() else clips.idle_state(gait))
 		# An overlay (a gesture, an idle variant) shows over the figure's gait or stance.
 		if not clips.present(state,delta) and not walking:
@@ -523,13 +553,6 @@ func _physics_process(delta: float) -> void:
 			if visual.animation!=animation or not visual.is_playing():
 				visual.play(animation)
 			visual.speed_scale = 1.0
-	figure.breathe(delta,not action_locked and not moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not showcase_active)
-	# The edge sit moves the figure onto the lip; swimming floats it at the
-	# surface.
-	figure.place(seat.offset if sitting else clips.update_float())
-	_place_feet()
-	figure.sync_outline()
-	glow.sync_geometry()
 
 ## The feet where the pose shown has them: each sets down by itself (its
 ## print, its dust or splash, the surface's step). In the air, seated or

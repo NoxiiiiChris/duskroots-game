@@ -8,9 +8,11 @@ extends RefCounted
 ## grounded or wedged, the jump phase, the cliff rails, test moves from the
 ## body's place. Writes: the body's place (the lift) or its vertical speed
 ## and step_phase with its timers (the hop), which the body still owns.
-## In the tick it runs right after move_and_slide and the wedge check, with
-## the horizontal motion the tick asked for, and before the bounds, the
-## shadow and the fall update.
+## It also tells whether the body is wedged on the rims of a narrow hole
+## (`update_wedged`; the body owns `wedged`).
+## In the tick it runs right after move_and_slide, the wedge check first,
+## with the horizontal motion the tick asked for, and before the bounds,
+## the shadow and the fall update.
 
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 ## Terrain steps up to this height are climbed without a ramp (0.5 m steps by
@@ -28,6 +30,21 @@ var _character := ""
 func _init(owner: CharacterBody3D, character: String) -> void:
 	player = owner
 	_character = character
+
+## After move_and_slide: wedged when two or more ground contacts, none of
+## them floor, add up to a floor normal and the body is not rising.
+func update_wedged() -> void:
+	player.wedged = false
+	if player.is_on_floor() or player.velocity.y>0.0: return
+	var sum := Vector3.ZERO
+	var contacts := 0
+	for index in range(player.get_slide_collision_count()):
+		var hit: KinematicCollision3D = player.get_slide_collision(index)
+		var body := hit.get_collider() as CollisionObject3D
+		if body==null or not body.collision_layer&(PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES): continue
+		sum += hit.get_normal()
+		contacts += 1
+	player.wedged = contacts>=2 and sum.length()>0.01 and sum.normalized().y>=cos(player.floor_max_angle)
 
 ## After the body has moved by its own motion: `motion` is the ground motion
 ## the tick asked for (m).
