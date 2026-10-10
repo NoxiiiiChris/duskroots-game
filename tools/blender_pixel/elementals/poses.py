@@ -13,8 +13,8 @@ master's metres. Bone axes (creature_rig.roll_bone on the layout's guide bones):
 - WHIRL_1-5 stand on the whirl's axis: rot y spins a tier (positive: counter-clockwise from above),
   loc (x, -, forward) moves its axis; WHIRL has the model's axes (its scale grows and folds the funnel).
 
-The clips here are the rig gate's previews (character.json "game": false): they show that the whirl
-turns and that every part moves on its own. The clip list and its values are the user's to decide.
+The clips themselves (which motion, how long, in which phase) are listed in `clips.py`; this module
+holds what they share: the pose tools, the whirl, the hover and the heap.
 """
 from __future__ import annotations
 
@@ -27,23 +27,35 @@ from elementals import layout
 TOOLS = Path(__file__).resolve().parents[1]
 BEAT_MS = 100
 HIDDEN = 0.001              # the scale of a part that is not there yet (never exactly 0)
+GONE = 6.0                  # how far below the ground a part that is out of the picture waits (m)
 
 # --- whirl: each tier's turn per SPIN_LOOP in sectors (from the foot up: the foot spins fastest), so
 # the spin shows the same picture after SPIN_LOOP; in that time each tier's axis circles the middle once.
+# A tier turns less than half a sector per pose, or the stepped spin reads backward: BUSY is the
+# fastest table (five sectors in twelve poses).
 SPIN_LOOP = 1.2
-TIER_TURNS = (4, 4, 3, 3, 2)
-# --- idle: the hover's bob (m), the torso's sway (degrees), how far the stones drift apart and close
-# again, the hands' bob and turn, the fingers' curl, the chips' bob.
+CALM, BUSY = (4, 4, 3, 3, 2), (5, 5, 4, 4, 3)
+MOST_PER_POSE = 0.45                # sectors a tier may turn per 100 ms pose
+# --- hover: the bob (m), the torso's sway (degrees), how far the stones drift apart and close again,
+# the hands' bob and turn, the fingers' curl, the chips' bob.
 IDLE_LOOP = 1.2
-BOB, SWAY, BREATH = 0.018, 1.6, 0.012
-HAND_BOB, HAND_DRIFT, HAND_TURN, FINGER_CURL, CHIP_BOB = 0.03, 0.012, 4.0, 7.0, 0.022
-HEAD_NOD, CHIP_TURN = 2.0, 20.0     # degrees
+BOB, SWAY, BREATH = 0.022, 2.0, 0.022
+HAND_BOB, HAND_DRIFT, HAND_TURN, FINGER_CURL, CHIP_BOB = 0.035, 0.014, 5.0, 8.0, 0.026
+HEAD_NOD, CHIP_TURN = 2.5, 20.0     # degrees
+STONE_TILT = 2.2                    # a stone rocks this far (degrees) as it drifts
 # How far behind the body's bob each part follows, as a phase (radians): the torso's sway, the stones'
 # drift (and how much later the higher ones go), the head, a hand (the left one HAND_SPLIT later, the
 # right one earlier; its drift, turn and fingers later still), the chips (each CHIP_LAG after the last).
 SWAY_LAG, BREATH_LAG, BREATH_RISE, HEAD_LAG = 0.8, 1.4, 2.0, 1.2
 HAND_LAG, HAND_SPLIT, DRIFT_LAG, TURN_LAG, CURL_LAG = 1.7, 0.5, 0.6, 0.4, 0.9
 CHIP_LAG, CHIP_TURN_LAG = 0.9, 0.7
+# --- phase two (below half health it rears up): the body's lift (m) and lean back (degrees), how much
+# farther apart its stones float (m), the hands' place (out, up; m) and their spread claws (degrees),
+# the whirl's width and height, and how much stronger everything bobs.
+P2_LIFT, P2_REAR, P2_SPREAD = 0.03, -6.0, 0.022
+P2_HAND, P2_CLAW, P2_HAND_TURN = (0.08, 0.1), -22.0, 14.0
+P2_WIDE, P2_TALL, P2_BOB = 1.3, 1.06, 1.3
+P2_CHIPS = 1.2                      # its chips float this much farther from the axis
 # --- rubble: where each part lies while the figure is a heap on the ground: part -> (x, y, z, turn).
 # The big stones lie in a ring, the smaller ones on top; the head lies face down, so its eyes show only
 # when it rises; what is set on a part (growths, jaw, brows, fingers) lies with it.
@@ -73,25 +85,7 @@ RUBBLE = {
     "chip_7": (-0.92, 0.10, 0.04, (0, 0, 0)), "chip_8": (-0.52, -0.52, 0.04, (0, 0, 0)),
 }
 HEAP = (0.0, 0.0, 0.1)      # the heap's middle: what is not there yet waits here
-# --- assemble: the heap trembles, the whirl grows out of the ground, then part after part lifts off,
-# is carried round the axis and sets itself in its place (from the tail up, head and hands last).
-ASSEMBLE = 2.0
-TREMBLE, TREMBLE_END = 0.012, 0.3
-WHIRL_GROWS = (0.1, 0.7)            # when the funnel starts and stops growing (s)
-LIFT_FROM, LIFT_GAP, FLIGHT = 0.3, 0.04, 0.6        # the first lift-off, the gap to the next, a part's flight (s)
-SWING = 0.14                        # how far a part swings out on its way (m)
-OVERSHOOT = 1.7                     # a part runs past its place and comes back (ease-out-back)
-ORDER = ("tail_2", "tail_1", "belly", "loin.L", "loin.R", "back", "flank.R", "flank.L", "chest.L", "chest.R", "core",
-         "hump", "collar.L", "collar.R", "shoulder.R", "shoulder.L", "head", "hand.L", "hand.R",
-         "chip_6", "chip_1", "chip_7", "chip_2", "chip_8", "chip_3", "chip_5", "chip_4")
-INNER_GROWS = (0.8, 1.4)
-SETTLE_DIP, SETTLE_LEAD = 0.05, 0.2 # the figure dips this far (m) as the head sets, from this long before (s)
-BUSY_PACE = 1.5                     # the whirl's pace while the figure puts itself together or strikes
-# --- strike: the left hand is drawn back, shoots forward and holds; the torso winds up and lunges.
-STRIKE = 1.1
-STRIKE_KEYS = (0.0, 0.3, 0.4, 0.5, 0.7, 1.1)    # rest, wound up, hit, pushed through, held, rest again
-JOLT = 0.035                         # how far the stones jump apart on the hit (m)
-WHIRL_FOLLOWS = 0.6                  # the whirl's top leans this share of the body's lunge
+OVERSHOOT = 1.7             # a part runs past its place and comes back (ease-out-back)
 
 
 # ---------------------------------------------------------------- pose tools
@@ -156,176 +150,191 @@ def stones() -> list[str]:
     return [name for name, (_, _, parent) in layout.PARTS.items() if parent == "body" and name not in ("inner", "core")]
 
 
-# ---------------------------------------------------------------- motions
-def whirl(pose: dict, t: float, pace: float = 1.0, grow: float = 1.0, lean: tuple = (0.0, 0.0)) -> None:
-    """The whirl at `t`: every tier turned and its axis on its circle round the middle. `pace` speeds
-    the spin, `grow` scales the funnel from the ground (0 = folded), `lean` (x, forward) bends its top."""
-    circle = math.tau * t / SPIN_LOOP
-    top = layout.WHIRL_TIERS[-1]
-    for index, (turns, (x, y), low) in enumerate(zip(TIER_TURNS, layout.WHIRL_SWAY, layout.WHIRL_TIERS)):
-        dx = x * math.cos(circle) - y * math.sin(circle) - x + lean[0] * low / top
-        dy = x * math.sin(circle) + y * math.cos(circle) - y - lean[1] * low / top
-        put(pose, f"WHIRL_{index + 1}", loc=(dx, 0.0, -dy), rot=(0.0, 360.0 / layout.FOLD * turns * pace * t / SPIN_LOOP, 0.0))
-    put(pose, "WHIRL", scale=(max(grow, HIDDEN),) * 3)
-
-
-def idle_at(t: float) -> dict:
-    """Hovering in place: the body bobs, the stones drift a little apart and close again, the hands
-    and chips bob after it, the whirl turns."""
-    pose: dict = {}
-    w = math.tau * t / IDLE_LOOP
-    put(pose, "COG", loc=(0.0, BOB * math.sin(w), 0.0))
-    put(pose, "BODY", rot=(SWAY * math.sin(w - SWAY_LAG), 0.0, 0.0))
-    pivot = layout.PARTS["body"][0]
-    for name in stones():
-        spot = layout.PARTS[name][0]
-        away = [a - b for a, b in zip(spot, pivot)]
-        reach = math.sqrt(sum(v * v for v in away)) or 1.0
-        swell = BREATH * (0.5 + 0.5 * math.sin(w - BREATH_LAG - BREATH_RISE * spot[2]))
-        part(pose, name, loc=tuple(v / reach * swell for v in away))
-    part(pose, "head", rot=(HEAD_NOD * math.sin(w - HEAD_LAG), 0.0, 0.0))
-    for side, sign in ((".L", 1.0), (".R", -1.0)):
-        lag = HAND_LAG + HAND_SPLIT * sign
-        part(pose, "hand" + side, loc=(sign * HAND_DRIFT * math.sin(w - lag - DRIFT_LAG), 0.0, HAND_BOB * math.sin(w - lag)),
-             rot=(0.0, 0.0, sign * HAND_TURN * math.sin(w - lag - TURN_LAG)))
-        for finger in layout.FINGERS:
-            part(pose, finger + side, rot=(FINGER_CURL * math.sin(w - lag - CURL_LAG), 0.0, 0.0))
-    for index in range(len(layout.CHIPS)):
-        part(pose, f"chip_{index + 1}", loc=(0.0, 0.0, CHIP_BOB * math.sin(w - CHIP_LAG * index)),
-             rot=(0.0, 0.0, CHIP_TURN * math.sin(w - CHIP_TURN_LAG * index)))
-    whirl(pose, t)
+def add(pose: dict, other: dict, share: float = 1.0) -> dict:
+    """Adds `share` of another pose's moves and turns to `pose` (scales are left alone)."""
+    for bone, ch in other.items():
+        put(pose, bone, loc=tuple(v * share for v in ch.get("loc", (0.0, 0.0, 0.0))),
+            rot=tuple(v * share for v in ch.get("rot", (0.0, 0.0, 0.0))))
     return pose
 
 
-def _lying(name: str) -> tuple[tuple, tuple]:
-    """A part's move and turn from its place in the figure to its place in the heap."""
+def mirrored(pose: dict) -> dict:
+    """The pose with left and right swapped (a move's x and a turn's y and z change sign)."""
+    out = {}
+    for bone, ch in pose.items():
+        other = bone[:-2] + (".R" if bone.endswith(".L") else ".L") if bone[-2:] in (".L", ".R") else bone
+        new = dict(ch)
+        if "loc" in ch:
+            new["loc"] = (-ch["loc"][0], ch["loc"][1], ch["loc"][2])
+        if "rot" in ch:
+            new["rot"] = (ch["rot"][0], -ch["rot"][1], -ch["rot"][2])
+        out[other] = new
+    return out
+
+
+EASES = {
+    "lin": lambda u: u,
+    "smooth": smooth,
+    "in": lambda u: u * u,
+    "out": lambda u: 1.0 - (1.0 - u) ** 3,
+    "back": out_back,
+    "snap": lambda u: 1.0 if u >= 1.0 else 0.0,
+}
+
+
+def track(t: float, keys: list[tuple]) -> float | tuple:
+    """A value keyed over time: keys are (time, value, ease into it), values numbers or tuples. Before
+    the first key and after the last the value holds."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (t0, v0, *_), (t1, v1, *ease) in zip(keys, keys[1:]):
+        if t <= t1:
+            u = EASES[ease[0] if ease else "smooth"](ramp(t, t0, t1))
+            if isinstance(v0, tuple):
+                return tuple(a + (b - a) * u for a, b in zip(v0, v1))
+            return v0 + (v1 - v0) * u
+    return keys[-1][1]
+
+
+def away(name: str) -> tuple[float, float, float]:
+    """The unit way from the torso's pivot out to a stone."""
+    reach = [a - b for a, b in zip(layout.PARTS[name][0], layout.PARTS["body"][0])]
+    length = math.sqrt(sum(v * v for v in reach)) or 1.0
+    return tuple(v / length for v in reach)
+
+
+def spread(pose: dict, metres: float) -> None:
+    """Every stone of the torso this far out from its pivot (negative: pulled tight)."""
+    for name in stones():
+        part(pose, name, loc=tuple(v * metres for v in away(name)))
+
+
+def cog(pose: dict) -> tuple[float, float, float]:
+    """The centre of gravity's move in the model's axes (x, back, up)."""
+    x, up, forward = pose.get("COG", {}).get("loc", (0.0, 0.0, 0.0))
+    return (x, -forward, up)
+
+
+def hand(pose: dict, side: str, to: tuple = (0.0, 0.0, 0.0), rot: tuple = (0.0, 0.0, 0.0), curl: float = 0.0,
+         thumb: float | None = None) -> None:
+    """Moves a hand from where it floats: `to` (out from the body, forward, up) and `rot` are written
+    for the left hand and mirrored for the right one; `curl` bends its claws (positive: clenched under
+    the palm, negative: spread)."""
+    sign = 1.0 if side == ".L" else -1.0
+    part(pose, "hand" + side, loc=(sign * to[0], -to[1], to[2]), rot=(rot[0], sign * rot[1], sign * rot[2]))
+    for finger in layout.FINGERS:
+        part(pose, finger + side, rot=(-((curl if thumb is None else thumb) if finger == "thumb" else curl), 0.0, 0.0))
+
+
+def gone(pose: dict, *bones: str) -> None:
+    """Takes rig bones out of the picture: folded to nothing and far below the frame."""
+    for bone in bones:
+        pose[bone] = {"loc": (0.0, 0.0, -GONE), "scale": (HIDDEN,) * 3}
+
+
+def hand_spot(pose: dict, side: str) -> tuple[float, float, float]:
+    """Where a hand's palm is in `pose`: (x, back, up) in source metres from the ground under the figure."""
+    loc = pose.get(layout.rig_name("hand" + side), {}).get("loc", (0.0, 0.0, 0.0))
+    return tuple(a + b + c for a, b, c in zip(layout.rest("hand" + side), loc, cog(pose)))
+
+
+def hand_to(pose: dict, side: str, spot: tuple) -> None:
+    """Moves a hand so its palm is at `spot` ((x, back, up) from the ground under the figure), whatever
+    the body does: for a fist that meets the ground."""
+    now = hand_spot(pose, side)
+    part(pose, "hand" + side, loc=tuple(a - b for a, b in zip(spot, now)))
+
+
+# ---------------------------------------------------------------- whirl and hover
+def whirl(pose: dict, t: float, length: float = SPIN_LOOP, table: tuple = CALM, grow: float = 1.0,
+          wide: float = 1.0, tall: float = 1.0, lean: tuple = (0.0, 0.0), trail: float = 0.0) -> None:
+    """The whirl at `t` of a clip `length` seconds long: every tier turned and its axis on its circle
+    round the middle. Over the clip every tier turns a whole number of sectors (near `table`'s pace) and
+    the axes circle a whole number of times, so the clip ends on the picture the next one starts with.
+    `grow` scales the funnel from the ground (0 = folded), `wide` and `tall` stretch it, `lean`
+    (x, forward) bends its top, `trail` leaves its foot this far behind the body (m)."""
+    loops = length / SPIN_LOOP
+    share = t / length if length > 0.0 else 0.0
+    circle = math.tau * max(round(loops), 1 if loops > 0.4 else 0) * share
+    top = layout.WHIRL_TIERS[-1]
+    poses_in_clip = max(length * 1000.0 / BEAT_MS, 1.0)
+    for index, (turns, (x, y), low) in enumerate(zip(table, layout.WHIRL_SWAY, layout.WHIRL_TIERS)):
+        sectors = min(round(turns * loops), math.floor(MOST_PER_POSE * poses_in_clip))
+        dx = x * math.cos(circle) - y * math.sin(circle) - x + lean[0] * low / top
+        dy = x * math.sin(circle) + y * math.cos(circle) - y - lean[1] * low / top + trail * (1.0 - low / top)
+        put(pose, f"WHIRL_{index + 1}", loc=(dx, 0.0, -dy), rot=(0.0, 360.0 / layout.FOLD * sectors * share, 0.0))
+    grow = max(grow, HIDDEN)
+    put(pose, "WHIRL", scale=(grow * wide, grow * wide, grow * tall))
+
+
+def beat(t: float, length: float) -> float:
+    """The hover's phase (radians) at `t` of a clip `length` seconds long: a whole number of bobs per
+    clip, so every clip starts and ends on the hover's first pose."""
+    if length <= 0.0:
+        return 0.0
+    return math.tau * round(length / IDLE_LOOP) * t / length
+
+
+def drift(w: float, phase: int = 1, hands: float = 1.0, chips: float = 1.0) -> dict:
+    """The hover at phase angle `w`, without the whirl: the body bobs, the torso sways, every stone
+    drifts out and rocks a little on its own, the hands and chips bob after it. In phase two the figure
+    is reared up, its stones float farther apart and its claws are spread. `hands` and `chips` scale
+    their share (a clip that leads a hand itself takes it out)."""
+    pose: dict = {}
+    rear = phase == 2
+    strong = P2_BOB if rear else 1.0
+    put(pose, "COG", loc=(0.0, BOB * strong * math.sin(w) + (P2_LIFT if rear else 0.0), 0.0))
+    put(pose, "BODY", rot=(SWAY * strong * math.sin(w - SWAY_LAG) + (P2_REAR if rear else 0.0), 0.0, 0.0))
+    for index, name in enumerate(stones()):
+        height = layout.PARTS[name][0][2]
+        swell = BREATH * strong * (0.5 + 0.5 * math.sin(w - BREATH_LAG - BREATH_RISE * height)) + (P2_SPREAD if rear else 0.0)
+        rock = STONE_TILT * strong * math.sin(w - 0.9 * index)
+        part(pose, name, loc=tuple(v * swell for v in away(name)), rot=(rock, 0.0, rock * (0.6 if index % 2 else -0.6)))
+    part(pose, "head", rot=(HEAD_NOD * math.sin(w - HEAD_LAG), 0.0, 0.0))
+    for side, sign in ((".L", 1.0), (".R", -1.0)):
+        lag = HAND_LAG + HAND_SPLIT * sign
+        out, up = (P2_HAND if rear else (0.0, 0.0))
+        hand(pose, side,
+             to=(hands * (out + HAND_DRIFT * math.sin(w - lag - DRIFT_LAG)), 0.0, hands * (up + HAND_BOB * strong * math.sin(w - lag))),
+             rot=(0.0, 0.0, hands * (HAND_TURN * math.sin(w - lag - TURN_LAG) + (P2_HAND_TURN if rear else 0.0))),
+             curl=hands * (FINGER_CURL * math.sin(w - lag - CURL_LAG) + (P2_CLAW if rear else 0.0)))
+    for index, (x, y, _, _) in enumerate(layout.CHIPS):
+        wider = (P2_CHIPS - 1.0) if rear else 0.0
+        part(pose, f"chip_{index + 1}", loc=(chips * x * wider, chips * y * wider, chips * CHIP_BOB * strong * math.sin(w - CHIP_LAG * index)),
+             rot=(0.0, 0.0, chips * CHIP_TURN * math.sin(w - CHIP_TURN_LAG * index)))
+    return pose
+
+
+def funnel(phase: int) -> dict:
+    """The whirl's table, width and height in a phase."""
+    return {"table": BUSY, "wide": P2_WIDE, "tall": P2_TALL} if phase == 2 else {"table": CALM}
+
+
+def idle_at(t: float, phase: int = 1) -> dict:
+    """Hovering in place, the whirl turning one loop."""
+    pose = drift(beat(t, IDLE_LOOP), phase)
+    whirl(pose, t, IDLE_LOOP, **funnel(phase))
+    return pose
+
+
+# ---------------------------------------------------------------- the heap
+def lying(name: str, wide: float = 1.0) -> tuple[tuple, tuple]:
+    """A part's move and turn from its place in the figure to its place in the heap (`wide` scatters it)."""
     x, y, z, turn = RUBBLE[name]
-    return tuple(a - b for a, b in zip((x, y, z), layout.rest(name))), turn
+    return tuple(a - b for a, b in zip((x * wide, y * wide, z), layout.rest(name))), turn
 
 
-def _buried(name: str) -> tuple:
+def buried(name: str) -> tuple:
     """A hidden part's move from its place in the figure down into the heap."""
     return tuple(a - b for a, b in zip(HEAP, layout.rest(name)))
 
 
-def rubble() -> dict:
+def rubble(wide: float = 1.0) -> dict:
     """The figure as a heap of rubble on the ground, its whirl folded away."""
     pose: dict = {}
     for name in RUBBLE:
-        loc, turn = _lying(name)
+        loc, turn = lying(name, wide)
         part(pose, name, loc=loc, rot=turn)
-    part(pose, "inner", loc=_buried("inner"), scale=(HIDDEN,) * 3)
+    part(pose, "inner", loc=buried("inner"), scale=(HIDDEN,) * 3)
     put(pose, "WHIRL", scale=(HIDDEN,) * 3)
     return pose
-
-
-def _flight(name: str, share: float) -> tuple[tuple, tuple]:
-    """A part on its way from the heap to its place (`share` 0 to 1): carried round the axis
-    counter-clockwise, swung out, lifted early; it turns upright as it goes."""
-    gx, gy, gz, turn = RUBBLE[name]
-    rx, ry, rz = layout.rest(name)
-    from_angle, to_angle = math.atan2(gy, gx), math.atan2(ry, rx)
-    sweep = (to_angle - from_angle) % math.tau
-    angle = from_angle + sweep * share
-    reach = math.hypot(gx, gy) + (math.hypot(rx, ry) - math.hypot(gx, gy)) * share + SWING * math.sin(math.pi * min(max(share, 0.0), 1.0))
-    height = gz + (rz - gz) * (1.0 - (1.0 - share) ** 2)
-    left = 1.0 - share
-    spin = math.degrees(sweep) * left
-    return ((reach * math.cos(angle) - rx, reach * math.sin(angle) - ry, height - rz),
-            (turn[0] * left, turn[1] * left, turn[2] * left - spin))
-
-
-def assemble_at(t: float) -> dict:
-    """The heap puts itself together: it trembles, the whirl grows out of the ground and carries the
-    parts up one after another, each sets itself in its place, the figure settles into its hover."""
-    pose: dict = {}
-    shake = TREMBLE * (1.0 - ramp(t, 0.0, TREMBLE_END) * 0.5)
-    for index, name in enumerate(ORDER):
-        start = LIFT_FROM + LIFT_GAP * index
-        if t <= start:
-            loc, turn = _lying(name)
-            jitter = wobble(index, t) if t > 0.0 else (0.0, 0.0, 0.0)
-            part(pose, name, loc=(loc[0] + jitter[0] * shake, loc[1] + jitter[1] * shake, loc[2]), rot=turn)
-        else:
-            loc, turn = _flight(name, out_back(ramp(t, start, start + FLIGHT)))
-            part(pose, name, loc=loc, rot=turn)
-    grown = smooth(ramp(t, *INNER_GROWS))
-    part(pose, "inner", loc=tuple(v * (1.0 - grown) for v in _buried("inner")), scale=(max(grown, HIDDEN),) * 3)
-    done = LIFT_FROM + LIFT_GAP * ORDER.index("head") + FLIGHT
-    put(pose, "COG", loc=(0.0, -SETTLE_DIP * math.sin(math.pi * ramp(t, done - SETTLE_LEAD, ASSEMBLE)), 0.0))
-    whirl(pose, t, pace=BUSY_PACE, grow=smooth(ramp(t, *WHIRL_GROWS)))
-    return pose
-
-
-def _strike_keys() -> list[dict]:
-    """The strike's poses: wound up, hit, pushed through, held (the rest pose stands before and after)."""
-    def hand(pose: dict, side: str, spot: tuple, turn: tuple, curl: float) -> None:
-        part(pose, "hand" + side, loc=tuple(a - b for a, b in zip(spot, layout.rest("hand" + side))), rot=turn)
-        for finger in layout.FINGERS:
-            part(pose, finger + side, rot=(curl, 0.0, 0.0))
-    wound, hit = {}, {}
-    put(wound, "COG", loc=(0.0, 0.03, -0.06))
-    put(wound, "BODY", rot=(-7.0, 0.0, 16.0))
-    hand(wound, ".L", (0.62, 0.34, 1.16), (55.0, 0.0, 20.0), -12.0)
-    hand(wound, ".R", (-0.50, -0.30, 0.95), (-20.0, 0.0, -12.0), 10.0)
-    part(wound, "head", rot=(-6.0, 0.0, -8.0))
-    put(hit, "COG", loc=(0.0, -0.04, 0.17))
-    put(hit, "BODY", rot=(14.0, 0.0, -24.0))
-    hand(hit, ".L", (0.16, -0.72, 0.64), (-78.0, 0.0, -10.0), -18.0)
-    hand(hit, ".R", (-0.74, 0.26, 0.92), (22.0, 0.0, -22.0), 14.0)
-    part(hit, "head", rot=(8.0, 0.0, 10.0))
-    part(hit, "jaw", loc=(0.0, 0.0, -0.03), rot=(10.0, 0.0, 0.0))
-    for side, sign in ((".L", 1.0), (".R", -1.0)):
-        part(hit, "brow" + side, rot=(0.0, sign * 10.0, 0.0))
-    through = blend({}, hit, 1.0)
-    part(through, "hand.L", loc=(0.0, -0.05, -0.04))
-    pivot = layout.PARTS["body"][0]
-    for name in stones():
-        away = [a - b for a, b in zip(layout.PARTS[name][0], pivot)]
-        reach = math.sqrt(sum(v * v for v in away)) or 1.0
-        part(through, name, loc=tuple(v / reach * JOLT for v in away))
-    return [{}, wound, hit, through, hit, {}]
-
-
-def strike_at(t: float) -> dict:
-    """A blow with the left hand: drawn back with the torso wound up, then thrown forward in one
-    beat, pushed through (the stones jolt apart) and held before it all floats back."""
-    keys = _strike_keys()
-    index = max(i for i, start in enumerate(STRIKE_KEYS) if t >= start - 1e-9)
-    if index >= len(keys) - 1:
-        pose = {}
-    else:
-        share = ramp(t, STRIKE_KEYS[index], STRIKE_KEYS[index + 1])
-        pose = blend(keys[index], keys[index + 1], smooth(share))
-    forward = pose.get("COG", {}).get("loc", (0.0, 0.0, 0.0))[2]
-    whirl(pose, t, pace=BUSY_PACE, lean=(0.0, forward * WHIRL_FOLLOWS))
-    return pose
-
-
-# ---------------------------------------------------------------- clips
-MOTIONS = {"idle": (idle_at, IDLE_LOOP, True), "assemble": (assemble_at, ASSEMBLE, False), "strike": (strike_at, STRIKE, False)}
-NOTES = {
-    "idle": "Rig gate preview (never exported to the game): hovering in place, the whirl turns one loop",
-    "assemble": "Rig gate preview (never exported to the game): a heap of rubble puts itself together",
-    "strike": "Rig gate preview (never exported to the game): a blow with the left hand",
-}
-
-
-def specs(prefix: str) -> dict:
-    """The preview clips as character.json "animations": one key pose per 100 ms."""
-    out = {}
-    for name, (_, length, loop) in MOTIONS.items():
-        count = round(length * 1000 / BEAT_MS) + (0 if loop else 1)
-        out[name] = {
-            "action": f"{prefix}_{name.upper()}", "game": False, "frame_start": 1, "frame_end": 2 * count,
-            "sample_frames": [1 + 2 * i for i in range(count)], "fps": 10, "loop": loop,
-            "frame_durations_ms": [BEAT_MS] * count, "note": NOTES[name],
-        }
-    return out
-
-
-def clip(name: str, durations_ms: list[int], metres: float) -> list[dict]:
-    """A clip's key poses in the master's metres."""
-    motion = MOTIONS[name][0]
-    starts = [sum(durations_ms[:i]) / 1000.0 for i in range(len(durations_ms))]
-    return [scaled(motion(start), metres) for start in starts]

@@ -33,11 +33,6 @@ const CELESTIAL_LOOK_S := 2.0
 
 var world: GeneratedWorld
 var player: CharacterBody3D
-
-## Who a defeated mob's drop goes to: the one player's actor ("" without a
-## player). Attribution to the fighter comes with co-op (A5).
-func credited_actor() -> String:
-	return str(player.actor_id) if is_instance_valid(player) else ""
 var authority: DuskrootWorld
 var brains: Dictionary = {}      # spawn_id -> SlimeBrain
 ## Resident chunks of a celestial element's slimes (SlimeHabitat.TIMES):
@@ -64,6 +59,11 @@ var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
 var fragments := FragmentSpawner.new()
 ## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
 var ground: Callable
+
+## Who a defeated mob's drop goes to: the one player's actor ("" without a
+## player). Attribution to the fighter comes with co-op (A5).
+func credited_actor() -> String:
+	return str(player.actor_id) if is_instance_valid(player) else ""
 
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated

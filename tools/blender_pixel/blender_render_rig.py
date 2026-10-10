@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+from contextlib import contextmanager
 from pathlib import Path
 
 import bpy
@@ -235,8 +236,14 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
     # Swim clips: every frame is rendered whole and once more with the water
     # surface, which tells the post-processing what lies under water.
     water = [obj for obj in extras if obj.get(WATER_SURFACE_TAG)]
+    # Parts rendered as layers of their own (character.json "layers": name -> {"objects"}; the elementals'
+    # free hands): the character pass leaves them out, each layer's pass shows only its objects and holds
+    # every other body mesh out, so the layers composite exactly over the character frame.
+    parts = {layer: [bpy.data.objects[o] for o in entry["objects"]] for layer, entry in char.get("layers", {}).items()}
+    layered = [obj for objs in parts.values() for obj in objs]
     # layer suffix -> {direction: paths}
-    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}, ABOVE_WATER_SUFFIX: {}}
+    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}, ABOVE_WATER_SUFFIX: {},
+              **{f"_{layer}{tail}": {} for layer in parts for tail in ("", DATA_SUFFIX)}}
 
     def render_layer(suffix: str, direction: str, i: int) -> None:
         tok = profile["direction_file_tokens"][direction]
@@ -250,8 +257,14 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
             scene.frame_set(f)
             if not fx_ground:  # a ground variant re-renders the FX layer only
                 _show(water, False)
+                _show(layered, False)
                 for suffix in ("", DATA_SUFFIX) if data else ("",):
                     render_layer(suffix, d, i)
+                _show(layered, True)
+                for layer, objs in parts.items():
+                    with held_out(char, objs):
+                        for tail in ("", DATA_SUFFIX) if data else ("",):
+                            render_layer(f"_{layer}{tail}", d, i)
                 if water:
                     _show(water, True)
                     render_layer(ABOVE_WATER_SUFFIX, d, i)
@@ -268,6 +281,9 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
         result["data"] = {"frames": layers[DATA_SUFFIX], "profile": profile_name, "light_span": DATA_LIGHT_SPAN,
                           "depth_near_m": profile["camera_distance"] - DATA_DEPTH_SPAN_M / 2,
                           "depth_span_m": DATA_DEPTH_SPAN_M, "flat_light": flat}
+    if parts:
+        result["layers"] = {layer: {"frames": layers[f"_{layer}"], **({"data": layers[f"_{layer}{DATA_SUFFIX}"]} if data else {})}
+                            for layer in parts}
     if fx_ground:
         result["ground"] = fx_ground
     if fx_mod:
@@ -283,6 +299,19 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
     if water:
         result["above_water"] = layers[ABOVE_WATER_SUFFIX]
     return result
+
+
+@contextmanager
+def held_out(char: dict, shown: list):
+    """Every body mesh but `shown` is a holdout while this runs."""
+    held = [o for o in bpy.data.collections[f"{char['prefix']}_GEO"].all_objects if o.type == "MESH" and o not in shown]
+    for obj in held:
+        obj.is_holdout = True
+    try:
+        yield
+    finally:
+        for obj in held:
+            obj.is_holdout = False
 
 
 def _show(objects: list, shown: bool) -> None:
