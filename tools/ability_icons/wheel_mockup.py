@@ -10,7 +10,7 @@ writes is shipped (Documentation/plan/ability-icons.md).
 
 Usage:
     python3 tools/ability_icons/wheel_mockup.py SHEET --grid 3x3 --out OUT.png
-        [--gutter 0.25] [--crop 1.0] [--art 48] [--disc 48] [--pick 0,1,2,3,4,5,6]
+        [--key ff00ff | --gutter 0.25] [--crop 1.0] [--art 48] [--disc 48] [--pick 0,1,2,3,4,5,6]
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import argparse
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 # The dial, in HUD units (mode_wheel_hud.gd); PX screen pixels per unit (HUD scale 2).
 PX = 2
@@ -47,25 +47,60 @@ GOLD, TEAL, SELECT = (232, 180, 90), (31, 140, 140), (255, 215, 106)
 PAPER, INK, TITLE = (20, 24, 30), (206, 200, 178), (225, 198, 130)
 STATES = (("resting", 0.0, 1.0), ("turning", TURN_OFFSET, 1.0), ("collapsed", 0.0, 0.0))
 
+# Measuring a generated sheet's grid from its key-colour gutters.
+KEY_TOLERANCE = 48          # grey distance below which a pixel counts as key colour
+GUTTER_SHARE = 230          # of 255: a line this full of key colour is gutter
+MIN_PICTURE = 3.0           # a run shorter than a picture's share / this is noise
+
 Colour = tuple[int, int, int]
 Picture = list[list[Colour]]
+Span = tuple[float, float]
 
 
-def cut_pictures(sheet: Image.Image, cols: int, rows: int, gutter: float, crop: float, art: int) -> list[Picture]:
+def plain_spans(length: int, count: int, gutter: float) -> list[Span]:
+    """`count` equal pictures along `length`, gutters a share of a picture's edge."""
+    edge = length / (count + (count + 1) * gutter)
+    return [((gutter + index * (1.0 + gutter)) * edge, (gutter + index * (1.0 + gutter) + 1.0) * edge) for index in range(count)]
+
+
+def measured_spans(key_share: list[int], count: int) -> list[Span]:
+    """The picture runs along one axis: where a line is not gutter (key colour)."""
+    spans: list[Span] = []
+    start = -1
+    for at, share in enumerate(key_share + [255]):
+        gutter = share >= GUTTER_SHARE
+        if not gutter and start < 0: start = at
+        elif gutter and start >= 0:
+            if at - start >= len(key_share) / (count * MIN_PICTURE): spans.append((float(start), float(at)))
+            start = -1
+    if len(spans) != count:
+        raise SystemExit(f"measured {len(spans)} pictures along an axis, expected {count}: the sheet's gutters are not clean")
+    return spans
+
+
+def picture_spans(sheet: Image.Image, cols: int, rows: int, gutter: float, key: Colour | None) -> tuple[list[Span], list[Span]]:
+    """Columns and rows of the pictures: measured from the key-colour gutters, or a plain grid."""
+    if key is None:
+        return plain_spans(sheet.width, cols, gutter), plain_spans(sheet.height, rows, gutter)
+    away = ImageChops.difference(sheet, Image.new("RGB", sheet.size, key)).convert("L")
+    mask = away.point(lambda value: 255 if value < KEY_TOLERANCE else 0)
+    across = list(mask.resize((sheet.width, 1), Image.BOX).tobytes())
+    down = list(mask.resize((1, sheet.height), Image.BOX).tobytes())
+    return measured_spans(across, cols), measured_spans(down, rows)
+
+
+def cut_pictures(sheet: Image.Image, spans: tuple[list[Span], list[Span]], crop: float, art: int) -> list[Picture]:
     """The sheet's pictures in reading order, each sampled to art x art pixels.
 
-    `gutter` is the gutter's width as a share of a picture's edge (0 for a plain
-    grid), `crop` the centred share of a picture that is used.
+    `crop` is the centred share of a picture that is used.
     """
-    edge = sheet.width / (cols + (cols + 1) * gutter)
     pictures: list[Picture] = []
-    for row in range(rows):
-        for col in range(cols):
-            left = (gutter + col * (1.0 + gutter)) * edge + edge * (1.0 - crop) * 0.5
-            top = (gutter + row * (1.0 + gutter)) * edge + edge * (1.0 - crop) * 0.5
-            step = edge * crop / art
-            pictures.append([[sheet.getpixel((min(int(left + (i + 0.5) * step), sheet.width - 1),
-                                              min(int(top + (j + 0.5) * step), sheet.height - 1)))
+    for top, bottom in spans[1]:
+        for left, right in spans[0]:
+            x, y = left + (right - left) * (1.0 - crop) * 0.5, top + (bottom - top) * (1.0 - crop) * 0.5
+            step_x, step_y = (right - left) * crop / art, (bottom - top) * crop / art
+            pictures.append([[sheet.getpixel((min(int(x + (i + 0.5) * step_x), sheet.width - 1),
+                                              min(int(y + (j + 0.5) * step_y), sheet.height - 1)))
                               for i in range(art)] for j in range(art)])
     return pictures
 
@@ -143,11 +178,24 @@ def draw_panel(pictures: list[Picture], disc: int, offset: float, openness: floa
     return image
 
 
+def draw_disc(picture: Picture, disc: int) -> Image.Image:
+    """One picture cut to its disc, in screen pixels."""
+    image = Image.new("RGB", (disc, disc), PAPER)
+    put = image.load()
+    art = len(picture)
+    for j in range(disc):
+        for i in range(disc):
+            if math.hypot(i + 0.5 - disc * 0.5, j + 0.5 - disc * 0.5) <= disc * 0.5:
+                put[i, j] = picture[j * art // disc][i * art // disc]
+    return image
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("sheet", type=Path)
     parser.add_argument("--grid", default="3x3", help="pictures on the sheet, COLSxROWS")
-    parser.add_argument("--gutter", type=float, default=0.25, help="gutter width as a share of a picture's edge")
+    parser.add_argument("--key", default="", help="key colour of the gutters, hex: the grid is measured from them")
+    parser.add_argument("--gutter", type=float, default=0.25, help="without --key: gutter width as a share of a picture's edge")
     parser.add_argument("--crop", type=float, default=1.0, help="centred share of each picture that is used")
     parser.add_argument("--art", type=int, default=48, help="art pixels a picture is sampled to")
     parser.add_argument("--disc", type=int, default=48, help="disc size in screen pixels")
@@ -156,12 +204,15 @@ def main() -> int:
     args = parser.parse_args()
 
     cols, rows = (int(part) for part in args.grid.lower().split("x"))
-    pictures = cut_pictures(Image.open(args.sheet).convert("RGB"), cols, rows, args.gutter, args.crop, args.art)
+    sheet_image = Image.open(args.sheet).convert("RGB")
+    key = tuple(int(args.key[k:k + 2], 16) for k in (0, 2, 4)) if args.key else None
+    pictures = cut_pictures(sheet_image, picture_spans(sheet_image, cols, rows, args.gutter, key), args.crop, args.art)
     order = [int(part) for part in args.pick.split(",")] if args.pick else list(range(len(pictures)))
     shown = [pictures[index % len(pictures)] for index in (order * VISIBLE)[:VISIBLE]]
 
     small, large, gap, head = PANEL * PX, PANEL * PX * ZOOM, 24, 56
-    sheet = Image.new("RGB", (gap + len(STATES) * (large + gap), head + large + gap + small + gap + 36), PAPER)
+    strip_top = head + large + gap + small + gap
+    sheet = Image.new("RGB", (gap + len(STATES) * (large + gap), strip_top + args.disc * ZOOM + gap + args.disc + gap), PAPER)
     draw = ImageDraw.Draw(sheet)
     try:
         font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 26)
@@ -174,6 +225,12 @@ def main() -> int:
         sheet.paste(panel.resize((large, large), Image.NEAREST), (x, head))
         sheet.paste(panel, (x, head + large + gap))
     draw.text((gap + small + gap, head + large + gap + small - 30), f"real size at HUD scale 2, disc {args.disc} px", fill=INK, font=font)
+    # Every picture of the sheet on its disc, enlarged and at the real size.
+    for index, picture in enumerate(pictures):
+        disc = draw_disc(picture, args.disc)
+        x = gap + index * (args.disc * ZOOM + gap)
+        sheet.paste(disc.resize((args.disc * ZOOM, args.disc * ZOOM), Image.NEAREST), (x, strip_top))
+        sheet.paste(disc, (x, strip_top + args.disc * ZOOM + gap))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(args.out)
     print(args.out, sheet.size)
