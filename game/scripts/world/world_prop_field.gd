@@ -45,6 +45,15 @@ var _chunk_touch := {}
 const SCATTER_MEMO_CHUNKS := 128
 var _scatter_known := {}
 
+## Water plans: the chunks waiting ({key, body, coord, chunk, sites, ruins}),
+## the one on the worker (+ task, out; empty when none) and the worker's own
+## tools (_plan_water).
+var _water_waiting: Array[Dictionary] = []
+var _water_plan: Dictionary = {}
+var _water_tools := {}
+## A field of the natural terrain is dropped when its memo holds this much.
+const FIELD_MEMO := 60000
+
 func _scatter_memo() -> Dictionary:
 	if _scatter_known.size()>SCATTER_MEMO_CHUNKS: _scatter_known.clear()
 	return _scatter_known
@@ -86,10 +95,15 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			if not MaterialRegistry.prop_yield(candidate.prop).is_empty():
 				if claimed.is_empty(): claimed.append(TerrainEdits.column_at(candidate.x,candidate.z))
 				_register_prop(key,{"key":str(candidate.key),"node":prop,"prop":candidate.prop,"chunk":chunk,"columns":claimed,"remnant":{}}))
-	var plants := _waters()
-	for candidate: Dictionary in plants.candidates(coord) if plants!=null else []:
-		if not only.is_empty() and not only.has(str(candidate.key)): continue
-		world.queue_job("prop",key,func() -> void: _place_water(body,key,chunk,candidate,sites,ruins))
+	if only.is_empty():
+		# A chunk's water plants are planned on a worker (_plan_water).
+		if world.authority!=null and world.props.has_water_plants():
+			_water_waiting.append({"key":key,"body":body,"coord":coord,"chunk":chunk,"sites":sites,"ruins":ruins})
+			_start_water()
+	else:
+		var plants := _waters()
+		for candidate: Dictionary in plants.candidates(coord) if plants!=null else []:
+			if only.has(str(candidate.key)): _queue_water(body,key,chunk,candidate,sites,ruins)
 	var remnant := WorldRemnants.candidate(world.runtime.seed,coord)
 	if not remnant.is_empty() and (only.is_empty() or only.has(remnant.key)) and not world.edits.is_removed(chunk,remnant.key):
 		world.queue_job("remnant",key,func() -> void:
@@ -154,6 +168,50 @@ func _standing_hit(body: StaticBody3D, x: float, z: float, plates := true) -> Di
 ## floating one on the surface, the others on the ground the terrain gives
 ## under their spot. Like a cover plant it can be dissolved, and it never
 ## regrows.
+func _queue_water(body: StaticBody3D, key: String, chunk: Vector2i, candidate: Dictionary, sites: Array[Vector2], ruins: Array[Dictionary]) -> void:
+	world.queue_job("prop",key,func() -> void: _place_water(body,key,chunk,candidate,sites,ruins))
+
+## Starts the next waiting chunk's water plan when the worker is free.
+func _start_water() -> void:
+	if not _water_plan.is_empty() or _water_waiting.is_empty(): return
+	_water_plan = _water_waiting.pop_front()
+	var out := {}
+	_water_plan["out"] = out
+	_water_plan["task"] = WorkerThreadPool.add_task(_plan_water.bind(world.runtime.seed,world.props,world.runtime.generator,_water_tools,_water_plan.coord,out))
+
+## Worker: a chunk's water plants (WorldWaterPlants.candidates reads the
+## seed, the catalogue and the natural terrain alone, never the live world).
+## `tools` holds the worker's own field and natural terrain: they fill
+## caches while they read, so the main thread's are never shared; one plan
+## runs at a time. Fills only its own `out`.
+static func _plan_water(seed: WorldSeed, catalog: WorldPropCatalog, generator: TerracedWorldGenerator, tools: Dictionary, coord: ChunkCoord, out: Dictionary) -> void:
+	var plants: WorldWaterPlants = tools.get("plants")
+	if plants==null or plants.field.shapes.size()+plants.field.smooths.size()>FIELD_MEMO:
+		plants = WorldWaterPlants.create(seed,catalog,TerracedWorldGenerator.Field.new(generator),TerrainNaturalField.create(generator))
+		tools["plants"] = plants
+	out["candidates"] = plants.candidates(coord) if plants!=null else []
+
+## Takes a finished water plan (each frame): its plants become prop jobs of
+## their chunk, unless it left meanwhile.
+func collect() -> void:
+	if _water_plan.is_empty() or not WorkerThreadPool.is_task_completed(_water_plan.task): return
+	var plan := _water_plan
+	_water_plan = {}
+	WorkerThreadPool.wait_for_task_completion(plan.task)
+	if is_instance_valid(plan.body) and world.terrain.get(plan.key)==plan.body:
+		for candidate: Dictionary in plan.out.candidates: _queue_water(plan.body,plan.key,plan.chunk,candidate,plan.sites,plan.ruins)
+	_start_water()
+
+## Chunks whose water plants are still being planned.
+func plans_open() -> int:
+	return _water_waiting.size()+(0 if _water_plan.is_empty() else 1)
+
+## Ends the planning (the world closes): a started task is waited for.
+func shut() -> void:
+	_water_waiting.clear()
+	if not _water_plan.is_empty(): WorkerThreadPool.wait_for_task_completion(_water_plan.task)
+	_water_plan = {}
+
 func _place_water(body: StaticBody3D, key: String, chunk: Vector2i, candidate: Dictionary, sites: Array[Vector2], ruins: Array[Dictionary]) -> void:
 	if world.edits.is_removed(chunk,str(candidate.key)) or in_clearing(candidate.x,candidate.z): return
 	if RuinSites.keeps_clear(sites,ruins,candidate.x,candidate.z): return
@@ -347,7 +405,7 @@ func _spacing_biome(x: float, z: float) -> String:
 ## One cached field of the natural terrain (noise setup is costly); dropped
 ## when its memo grows large.
 func _field() -> TerracedWorldGenerator.Field:
-	if _spacing_field==null or _spacing_field.shapes.size()+_spacing_field.smooths.size()>60000:
+	if _spacing_field==null or _spacing_field.shapes.size()+_spacing_field.smooths.size()>FIELD_MEMO:
 		_spacing_field = TerracedWorldGenerator.Field.new(world.runtime.generator)
 	return _spacing_field
 
@@ -378,6 +436,7 @@ func keys_on(column: Vector2i) -> Array:
 
 ## Forgets an evicted chunk's props, blocked columns and pending regrowth.
 func detach(key: String) -> void:
+	_water_waiting = _water_waiting.filter(func(plan: Dictionary) -> bool: return plan.key!=key)
 	_regrowing.erase(key)
 	_forget_touch(key)
 	for column: Vector2i in _chunk_props.get(key,[]):

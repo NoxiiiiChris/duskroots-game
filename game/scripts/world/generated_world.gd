@@ -179,7 +179,7 @@ func load_progress() -> Dictionary:
 ## A4.95): edit rebuilds and the cover builds within `metres` of the spawn.
 ## Chunk admissions further out are streaming, not the start.
 func start_area_pending(metres: float) -> int:
-	return _dirty.size()+_rebuilds.size()+_swapping.size()+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
+	return _dirty.size()+_rebuilds.size()+_swapping.size()+prop_field.plans_open()+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
 
 func is_ready_for_play() -> bool:
 	return status in ["READY","FAILED_FALLBACK"]
@@ -215,6 +215,7 @@ func _process(_delta: float) -> void:
 	_collect_rebuilds()
 	_launch_rebuilds()
 	shadows.collect()
+	prop_field.collect()
 	var collected := Time.get_ticks_usec()
 	var slowest := _run_jobs(before)
 	var total := (Time.get_ticks_usec()-before)/1000.0
@@ -252,7 +253,7 @@ func _run_jobs(since: int) -> Array:
 
 ## True when no job and no cover build is waiting (tests).
 func jobs_idle() -> bool:
-	return _jobs.is_empty() and not cover.has_queued()
+	return _jobs.is_empty() and not cover.has_queued() and prop_field.plans_open()==0
 
 ## Queues a job of the chunk `chunk` (its key); `first` runs it before the
 ## waiting ones (edit swaps). Evicting the chunk drops its waiting jobs
@@ -596,6 +597,7 @@ func fail(reason: String) -> void:
 	_edit_started.clear()
 	_water_moves.clear()
 	_jobs.clear()
+	prop_field.shut()
 	if cover!=null: cover.clear_queue()
 	for body: StaticBody3D in terrain.values():
 		body.collision_layer = 0
@@ -623,6 +625,7 @@ func shut() -> void:
 		_wait(_rebuilds[key])
 	_rebuilds.clear()
 	shadows.shut()
+	prop_field.shut()
 	if cover!=null: cover.clear_queue()
 	if builds!=null: builds.release()
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")
