@@ -47,11 +47,6 @@ const NO_SIT_GAITS := ["swim"]
 const NO_FEET_GAITS := ["swim"]
 ## How far off the ground the feet count while the body is in the air (m).
 const AIR_FEET_LIFT := 1.0
-## Terrain steps up to this height are climbed without a ramp (0.5 m steps by
-## walking; 1.0 m ledges from a jump). Cliff rails stay out of reach.
-const STEP_UP := 0.55
-## A step is hopped, not teleported: the hop clears the step by this margin (m).
-const STEP_HOP_CLEARANCE := 0.12
 # The Rifthollow faces all eight directions (user decision 2026-09-24).
 const DIRECTIONS := OctantFacing.DIRECTIONS
 ## Why the body's input is blocked and why its physics rests.
@@ -201,6 +196,7 @@ func _ready() -> void:
 	air_poses = PlayerAirPoses.new(self,CHARACTER_ID)
 	seat = PlayerSeat.new(self,CHARACTER_ID)
 	moves = PlayerScriptedMoves.new(self)
+	steps = PlayerStep.new(self,CHARACTER_ID)
 	figure.build_outline()
 	visual.frame_changed.connect(figure.sync_occlusion)
 	visual.frame_changed.connect(glow.sync_sprite)
@@ -376,6 +372,8 @@ func stop_sitting() -> void:
 
 ## A scripted move holds the body (bed, seat, ladder: PlayerScriptedMoves).
 var scripted := false
+## Climbing a terrain step: the lift or the hop onto it (PlayerStep).
+var steps: PlayerStep
 ## The scripted moves and the animation showcase (PlayerScriptedMoves).
 var moves: PlayerScriptedMoves
 
@@ -428,44 +426,6 @@ func facing_for_world_direction(world_direction: Vector3) -> String:
 func movement_vector(direction: Vector2, running: bool) -> Vector3:
 	var limited := direction.limit_length(1.0)
 	return CardinalFacing.screen_to_world(limited) * (run_speed() if running else walk_speed())
-
-## Lifts the body onto a terrain step it walked into, if the raised body
-## fits and lands on a floor. Only ground-layer walls count (not props/mobs).
-func step_up(motion: Vector3) -> bool:
-	if motion.length_squared()<0.000001 or not (is_on_wall() or wedged): return false
-	# Wedged on rims: stepping out over the lower rim is always worth a try.
-	var blocked := wedged
-	for index in range(get_slide_collision_count()):
-		var hit := get_slide_collision(index)
-		var body := hit.get_collider() as CollisionObject3D
-		if body==null or not body.collision_layer&(PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES): continue
-		# A wall, or a rim edge above the feet too steep to stand on (the
-		# capsule rounds against the lip of a narrow hole, A4).
-		var normal := hit.get_normal()
-		if absf(normal.y)<0.3 or (normal.y<cos(floor_max_angle) and hit.get_position().y>global_position.y+0.02):
-			blocked = true
-	if not blocked: return false
-	# Far enough that the capsule base clears the step edge, not its rim.
-	var forward := motion.normalized()*maxf(motion.length(),0.2)
-	# A step under a cliff's rail is part of the cliff.
-	if CliffRails.blocks(self,forward): return false
-	var raised := global_transform.translated(Vector3.UP*STEP_UP)
-	if test_move(global_transform,Vector3.UP*STEP_UP) or test_move(raised,forward): return false
-	var landing := KinematicCollision3D.new()
-	var moved := raised.translated(forward)
-	if not test_move(moved,Vector3.DOWN*(STEP_UP+0.05),landing) or landing.get_normal().y<0.7: return false
-	var step_height := (moved.origin+landing.get_travel()).y-global_position.y
-	if step_hop_available() and step_height>0.05:
-		# A short real hop instead of a teleport; the horizontal motion carries on.
-		velocity.y = sqrt(2.0*GRAVITY*(step_height+STEP_HOP_CLEARANCE))
-		step_phase = PlayerPhases.Step.HOP
-		step_hop_elapsed = 0.0
-		return true
-	global_position = moved.origin+landing.get_travel()
-	return true
-
-func step_hop_available() -> bool:
-	return has_directional_clip("jump") and AssetCatalog.clip_phases("characters",CHARACTER_ID,"jump").has("step")
 
 func walk_speed() -> float:
 	return AssetCatalog.locomotion_speed("characters",CHARACTER_ID,"walkSpeed",WALK_SPEED)
@@ -537,13 +497,7 @@ func _physics_process(delta: float) -> void:
 	var before := global_position
 	move_and_slide()
 	_update_wedged()
-	if grounded() and not jump_active and not step_hop_active:
-		step_up(horizontal*delta)
-	if step_hop_active:
-		step_hop_elapsed += delta
-		if grounded() and velocity.y<=0.0 and step_hop_elapsed>0.05:
-			step_phase = PlayerPhases.Step.LAND
-			step_land_elapsed = 0.0
+	steps.update(horizontal*delta,delta)
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	position.z = clampf(position.z, bounds.z, bounds.w)
 	if position.y < float(TerrainEdits.MIN_HEIGHT)*TerrainEdits.STEP_METRES-FALL_GUARD_METRES:
