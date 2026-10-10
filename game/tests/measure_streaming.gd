@@ -2,15 +2,23 @@ extends SceneTree
 ## Streaming measurement (a tool, not a test; Documentation/plan/performance.md):
 ## seed 1, the player slides diagonally at a run for SECONDS; per frame the
 ## frame time and what is still missing inside the camera's ground reach
-## (unready chunks, queued jobs, queued cover), then the slowest job.
+## (unready chunks, queued jobs, queued cover), then the slowest job and
+## the WORST frames split by where they went (FramePhases: the scripts of
+## the physics and the process step, the physics server, the flush of freed
+## nodes, drawing with the buffer swap), with the world's streaming step and
+## its slowest job, the chunks that became resident and the viewport's own
+## render time beside them.
 ## Run on a quiet machine, windowed, never beside another Godot or a render.
 ## Usage: Godot --path game --script res://tests/measure_streaming.gd
 ## (add --render-thread separate before --script to compare thread models).
 const CaptureStart := preload("res://tests/capture_start.gd")
+const FramePhases := preload("res://tests/frame_phases.gd")
 const VIEW := 26.0
 const SPEED := 3.9
 const SECONDS := 45.0
 const GRID := 4.0
+## The slowest frames that are printed with their parts.
+const WORST := 8
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -43,16 +51,34 @@ func run() -> void:
 	var began := last
 	world.step_peak_ms = 0.0
 	world.place_peak_ms = 0.0
+	world.resident_ms = 0.0
+	world.resident_listeners_ms = 0.0
+	var viewport := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport,true)
+	var phases: Node = FramePhases.new()
+	root.add_child(phases)
+	# Per frame: [frame, phases, world step, slowest job, resident chunks'
+	# tick, their listeners, viewport render cpu, arrived, bodies, jobs].
+	var parts: Array[Array] = []
+	var residents := world.runtime.residents.size()
+	var bodies := world.terrain.size()
 	while Time.get_ticks_usec()-began<SECONDS*1000000.0:
 		await process_frame
 		var now := Time.get_ticks_usec()
 		var dt := (now-last)/1000000.0
 		last = now
 		frames.append(dt*1000.0)
+		parts.append([dt*1000.0,phases.frame(),world.last_step_ms,world.last_step_job,world.resident_ms,world.resident_listeners_ms,
+			RenderingServer.viewport_get_measured_render_time_cpu(viewport),
+			world.runtime.residents.size()-residents,world.terrain.size()-bodies,world._jobs.size()])
+		residents = world.runtime.residents.size()
+		bodies = world.terrain.size()
+		world.resident_ms = 0.0
+		world.resident_listeners_ms = 0.0
 		at += dir*SPEED*dt
 		var hit := world.terrain_ray(at.x,at.y)
 		player.global_position = Vector3(at.x,hit.position.y if not hit.is_empty() else player.global_position.y,at.y)
-		var vitals: PlayerVitalsState = app.session.world.player_vitals("local")
+		var vitals: PlayerVitalsState = app.session.world.player_vitals(app.session.actor_id)
 		vitals.health = vitals.health_max
 		var missing := 0
 		var x := -VIEW
@@ -74,6 +100,21 @@ func run() -> void:
 			if centre.distance_to(at)<=VIEW+8.0: props += 1
 		if props>0: prop_frames += 1
 		if world.cover.queued_within(at,VIEW)>0: cover_frames += 1
+	var order := range(parts.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return float(parts[a][0])>float(parts[b][0]))
+	for index: int in order.slice(0,WORST):
+		var row: Array = parts[index]
+		var phase: Dictionary = row[1]
+		print("MEASURE worst %.1f ms: physics scripts %.1f (chunks becoming resident %.1f, their listeners %.1f), physics server %.1f, process scripts %.1f (world step %.1f, slowest job %s), flush %.1f, render %.1f (viewport cpu %.1f), idle %.1f; %d arrived, bodies %+d, jobs queued %d" % [
+			row[0],phase[FramePhases.PHYSICS_SCRIPTS],row[4],row[5],phase[FramePhases.PHYSICS_SERVER],phase[FramePhases.PROCESS_SCRIPTS],row[2],str(row[3]),
+			phase[FramePhases.FLUSH],phase[FramePhases.RENDER],row[6],phase[FramePhases.IDLE],row[7],row[8],row[9]])
+	# The phases' medians, for the steady cost.
+	var steady := PackedStringArray()
+	for name: String in FramePhases.PHASES:
+		var values: Array = parts.map(func(row: Array) -> float: return float((row[1] as Dictionary)[name]))
+		values.sort()
+		steady.append("%s %.1f" % [name,values[values.size()/2]])
+	print("MEASURE phases, median ms: "+", ".join(steady))
 	frames.sort()
 	var n := frames.size()
 	var over33 := frames.filter(func(ms: float) -> bool: return ms>33.3).size()

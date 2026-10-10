@@ -59,6 +59,14 @@ var step_peak_ms := 0.0
 ## in the physics tick, outside the job budget).
 var place_peak_ms := 0.0
 var place_peak_parts := {}
+## Diagnostics for the measuring tools: the last streaming step (ms) and its
+## slowest job [name, ms]; the time (ms) the physics ticks spent on chunks
+## becoming resident, and the share of it in the chunk_resident listeners,
+## both summed until a reader sets them back.
+var last_step_ms := 0.0
+var last_step_job: Array = ["",0.0]
+var resident_ms := 0.0
+var resident_listeners_ms := 0.0
 var ready_spawn := Vector3.ZERO
 ## Nearest open, dry, level ground to the nominal spawn (terrain v2).
 var spawn_anchor := SPAWN
@@ -222,6 +230,8 @@ func _process(_delta: float) -> void:
 	var collected := Time.get_ticks_usec()
 	var slowest := _run_jobs(before)
 	var total := (Time.get_ticks_usec()-before)/1000.0
+	last_step_ms = total
+	last_step_job = slowest
 	if total>step_peak_ms:
 		step_peak_ms = total
 		peak_parts = {"update":(updated-before)/1000.0,"collect":(collected-updated)/1000.0,"job":slowest}
@@ -320,6 +330,7 @@ func terrain_ray(x: float, z: float, actor: RID = RID()) -> Dictionary:
 
 func _physics_process(_delta: float) -> void:
 	if status=="FAILED_FALLBACK": return
+	var ticked := Time.get_ticks_usec()
 	for key: String in runtime.pending.keys():
 		if not terrain.has(key): continue
 		var body: StaticBody3D = terrain[key]
@@ -342,7 +353,10 @@ func _physics_process(_delta: float) -> void:
 			place_peak_parts = prop_field.last_parts
 		cover.queue(body,coord)
 		cover.queue_neighbours(coord)
+		var listening := Time.get_ticks_usec()
 		chunk_resident.emit(key,coord)
+		resident_listeners_ms += (Time.get_ticks_usec()-listening)/1000.0
+	resident_ms += (Time.get_ticks_usec()-ticked)/1000.0
 	if status=="LOADING" and runtime.settled():
 		status = "COLLISION_READY"
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0

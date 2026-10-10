@@ -45,8 +45,8 @@ var _chunk_touch := {}
 const SCATTER_MEMO_CHUNKS := 128
 var _scatter_known := {}
 
-## Diagnostics: the parts (ms) of the last place() up to its trace site,
-## for the world's place_peak_parts.
+## Diagnostics: the parts (ms) of the last place(), for the world's
+## place_peak_parts.
 var last_parts := {}
 ## Water plans: the chunks waiting ({key, body, coord, chunk, sites, ruins}),
 ## the one on the worker (+ task, out; empty when none) and the worker's own
@@ -177,8 +177,6 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 	# Ancient trace sites: only once their pipeline art is in the catalogue.
 	var pieced := Time.get_ticks_usec()
 	var trace := WorldRemnants.trace_candidate(world.runtime.seed,coord,_spacing_biome)
-	last_parts = {"ruin sites":(ruined-began)/1000.0,"scatter":(scattered-ruined)/1000.0,"water":(watered-scattered)/1000.0,
-		"remnants":(remnants-watered)/1000.0,"ruin jobs":(pieced-remnants)/1000.0,"trace":(Time.get_ticks_usec()-pieced)/1000.0}
 	if only.is_empty() and not trace.is_empty() and not world.props.by_id(trace.prop_id).is_empty() and not world.edits.is_removed(chunk,trace.key):
 		world.queue_job("trace",key,func() -> void:
 			if RuinSites.keeps_clear(sites,ruins,trace.x,trace.z): return
@@ -190,6 +188,8 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			var sprite_height: float = WorldPropScatter.row_metres(prop)*float((prop.texture as Texture2D).get_height())
 			AncientTrace.attach(node,str(trace.ancient),sprite_height)
 			body.add_child(node))
+	last_parts = {"ruin sites":(ruined-began)/1000.0,"scatter":(scattered-ruined)/1000.0,"water":(watered-scattered)/1000.0,
+		"remnants":(remnants-watered)/1000.0,"ruin jobs":(pieced-remnants)/1000.0,"trace":(Time.get_ticks_usec()-pieced)/1000.0}
 
 ## The terrain hit under (x, z) where something may stand on this chunk:
 ## open ground outside the clearings, on the chunk's own body and, with
