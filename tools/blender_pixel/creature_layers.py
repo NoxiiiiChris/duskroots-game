@@ -85,6 +85,22 @@ def _post_direction(task: dict) -> None:
                 style = {**char["style"], **variant.get("style", {}), "bands": char["bands"]}
                 img = pixelpost.process_frames([REPO / toon], profile, char["palette"], style)[0][0]
             _save(img, pixel_frame(who, f"{look}/{clip}", toon))
+        # parts rendered as layers of their own (manifest "layers"): each in the body's looks, its outline and
+        # contour drawn against the body and the other parts of the same pose
+        parts = {layer: frame.reduce(REPO / entry["frames"][d][i], REPO / entry["data"][d][i], anchor_y)
+                 for layer, entry in man.get("layers", {}).items()}
+        for layer, px in parts.items():
+            behind = dict(body)
+            for other, other_px in parts.items():
+                if other != layer:
+                    behind.update(other_px)
+            for look, variant in looks(char).items():
+                if variant["post"] != POST_CPLUS:
+                    raise ValueError(f"{who}: layered parts need the {POST_CPLUS} look")
+                img = _look(char, None).stylise(px, size, frame.m_px, effect=False, body=behind)
+                _save(img, pixel_frame(who, f"{look}/{clip}_{layer}", man["layers"][layer]["frames"][d][i]))
+        for px in parts.values():
+            body = {**body, **px}   # the effects see the whole figure
         shifted = None
         for layer, fx in task["fx"].items():
             ox, oy = fx["frame_offset"]
@@ -109,7 +125,8 @@ def post_character(character: str, char: dict, profile: dict, clips: list[str]) 
         if "data" not in man:
             raise ValueError(f"{character}/{clip}: rendered without the data pass (character.json data_pass); "
                              "render again (ancients_preview.py --render)")
-        for old in [*(pixel / look / clip for look in looks(char)), *pixel.glob(f"{FX_DIR}/{clip}"),
+        for old in [*(pixel / look / name for look in looks(char) for name in (clip, *(f"{clip}_{layer}" for layer in man.get("layers", {})))),
+                    *pixel.glob(f"{FX_DIR}/{clip}"),
                     *pixel.glob(f"{FX_DIR}/{clip}{GROUND_INFIX}*")]:
             shutil.rmtree(old, ignore_errors=True)  # no stale frames of this clip linger
         fx = {}
