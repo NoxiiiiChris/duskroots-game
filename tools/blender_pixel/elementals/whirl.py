@@ -27,7 +27,8 @@ cs = ek.cs
 
 FOLD = layout.FOLD          # sectors round the axis
 STEP = 9.0                  # a band's segments are at most this many degrees long
-MIN_HALF = 0.009            # a band's half height at its ends (m): a blunt end, never a hairline
+MIN_HALF = 0.022            # a band's half height at its ends (m): a blunt end of three pixels, never a hairline
+                            # (a thinner tail on the funnel's far side read as a dark line under the outline)
 STRIP_LIFT = 0.003          # a band's rim, shade and streak strips stand this far outside its face
 STREAK_ENDS = 0.25          # a streak thins out over this share of its length at either end
 PUFF_PARTS = ((0.0, 0.0, 0.0, 1.0), (0.75, 0.3, 0.12, 0.7), (-0.7, -0.2, 0.05, 0.62))   # x, y, z, size of a puff's lumps
@@ -58,7 +59,7 @@ class Funnel:
         return polar(angle, self.radius(z) + out, z)
 
 
-def taper(width: float, head: float = 0.14, tail: float = 0.45, sharp: float = 0.6) -> Along:
+def taper(width: float, head: float = 0.14, tail: float = 0.3, sharp: float = 0.6) -> Along:
     """A band's half height along its length (0 = tail, 1 = head): it grows over the first `tail`
     share and rounds off over the last `head` share."""
     return lambda s: width * 0.5 * min(1.0, s / tail) ** sharp * min(1.0, (1.0 - s) / head) ** 0.5
@@ -102,7 +103,7 @@ def ribbon(funnel: Funnel, start: float, sweep: float, centre: Along, half: Alon
 
 def band(funnel: Funnel, bone: str, start: float, sweep: float, low: float, high: float, width: float,
          looks: dict[str, str], thickness: float = 0.016, out: float = 0.0, lean: float = 0.0, rim: float = 0.0,
-         shade: float = 0.0, streaks: tuple = (), head: float = 0.14, tail: float = 0.45) -> list[Part]:
+         shade: float = 0.0, streaks: tuple = (), head: float = 0.14, tail: float = 0.3) -> list[Part]:
     """A band of the whirl: it climbs from `low` (its tail's middle) to `high` (its head's) and is
     `width` high at its fullest. `looks` names the look of each side ("out", "in", "top", "bottom")
     and of the strips on its outer face: "rim" along its upper edge (`rim` metres high, the lit edge),

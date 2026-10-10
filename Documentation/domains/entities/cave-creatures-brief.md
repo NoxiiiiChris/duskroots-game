@@ -73,7 +73,7 @@ pixel renders of the earth pilot (branch `feature/elementals`; how they are buil
 | Locomotion | It **glides evenly**, its poses change at the 100 ms beat and the whirl leans into the way; start and stop clips, turns in 45 degree steps (the reading of the locomotion rule for a floating body, as for the Eisschnepfe's flight) |
 | Attacks | All four shared ones: **blow** (the free fist shoots out), **ground slam** (both fists, a shock wave), **whirl rush** (it rams through in a line), **splinter throw** (ranged). Plus **two of its element** each, see below |
 | Phases | **Two**: below half health it rears up, the whirl turns faster and widens, the element's attacks come more often (a clip of its own for the change) |
-| Open | values (health, damage, paces), the clip list with its pose counts, the look of the body (standard or C+), names and Dämmerkodex entries, what it drops, the chamber in the cave (with the cave session) |
+| Open | Dämmerkodex entries (texts), sounds (the phase's audio check), what the Wirbelkern is used for (Rissgeflecht, fusion) |
 
 The two attacks of each element (user 2026-10-09, as proposed):
 
@@ -87,6 +87,26 @@ The two attacks of each element (user 2026-10-09, as proposed):
 | Sun | a lance of light sweeps across the chamber | sandstorm: its whirl widens into a broad funnel that drags and scours |
 | Moon | crescents fly out in an arc and come back | phase leap: it falls apart and puts itself together behind the player |
 | Star | shooting stars fall on marked spots | nova: its circling splinters burst outward as a ring |
+
+Decided by the user on 2026-10-10 (third round, on the look comparison and a diagram of the fist):
+
+| Topic | Decision |
+|---|---|
+| Body look | **C+ like the props** (picked over the creature standard on pixel renders of both) |
+| Clip list | As proposed, one pose per 100 ms: rest heap 1, assemble 21, fall apart 16, idle 12, glide (start 4, loop 12, stop 5), turns by 45 degrees 3 + 3, hit 4, death 18, blow 11 (wind-up and throw 7, the hand's return 4), ground slam 14, whirl rush (start 5, loop 6, stop 6), splinter throw 12, rock columns 14, stone shell 18 (pull 5, hold 6, burst 7), the change to phase two 16. **Every attack, the hit and the locomotion exist a second time for phase two** (the wider, faster whirl), so the whirl never jumps back during a fight |
+| The blow's fist | **Phase one: it steers in flight** (up to 60 degrees/s, 4.5 m in 0.5 s; a sprint aside is enough). **Phase two: it hunts** for 1.5 s at 4.5 m/s (the player runs at 3.9 m/s: run, or let it hit a pillar) |
+| The fist's return | It strikes, **sticks in the ground for 0.8 s** (the player can hit it there and the elemental has one hand), then flies back to its place **in a bow within 0.5 s** |
+| Values (earth) | **640 health**, phase two from 320. Blow 28, ground slam 34, whirl rush 30, splinter 16 per hit, rock columns 26, the shell's ring 30. It glides at **1.6 m/s**, in phase two at **2.3 m/s**; the rush runs at 6 m/s over 7 m |
+| Names (Dämmerkodex) | The **Wächter names**, with matching English names: Geröllwächter / Rubble Warden (earth), Schlackenwächter / Slag Warden (flame), Firnwächter / Firn Warden (frost), Flutwächter / Flood Warden (water), Dornwächter / Thorn Warden (nature), Sandwächter / Sand Warden (sun), Sichelwächter / Crescent Warden (moon), Splitterwächter / Shard Warden (star) |
+| Drops | Always a **Wirbelkern** of its element (a new rare ingredient: its glowing core stays in the heap), **10-14 matter** of its element (earth: stone) and **4-8 ore by the rift's tier** (iron, silver, Dämmererz) |
+| Chamber | A round chamber of about 14 m at the deepest point of **medium and hard rifts**, its element the rift's, four to six rock pillars as cover against the fists. **It does not come back**: its heap stays for good (natural caves are unique). The chamber itself is built by the cave session |
+
+**Gates of the earth pilot (user, 2026-10-10, on pixel renders in eight directions and GIFs of the clips):** the
+model in look C+ ("Passt so"), the clips of life and locomotion (waking, falling apart, glide, turns, phase
+change, hit, death; "Passt so") and the attacks with their effects (the blow with the free fist, ground slam,
+splinter throw, whirl rush, rock columns, stone shell; "Passt so") are approved. **Next: the game side for
+earth first**, the other seven elements after it (so the pattern is proved in the game before seven more
+figures are built on it).
 
 ## Model gate (user, 2026-10-09, on the pixel renders of the self-modelled sources)
 
