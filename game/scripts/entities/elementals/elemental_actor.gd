@@ -31,13 +31,13 @@ signal cue(id: String, at: Vector3)
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const DATA_ROOT := "res://assets/runtime/creatures/elemental_%s/%s/"
 ## The runtime export each element is shown from (one without is not in the game yet).
-const VERSIONS := {"earth":"v1"}
+const VERSIONS := {"earth":"v1","flame":"v1"}
 const SCHEMA := 3
 const PHASE_TWO := "p2_"
 const BEAT_MS := 100.0
 ## Values (user 2026-10-10, "Mittel"): health, the share below which the
 ## second phase begins, the glide's pace by phase (m/s).
-const MAX_HEALTH := {"earth":640.0}
+const MAX_HEALTH := {"earth":640.0,"flame":640.0}
 const PHASE_TWO_SHARE := 0.5
 const GLIDE_SPEED := {1:1.6,2:2.3}
 ## Its chamber: the player within CHAMBER_M of its home wakes it, beyond
@@ -54,8 +54,9 @@ const FIST_SHARE := 1.5
 const FLINCH_GAP_S := 2.5
 const FLINCH_STATES := ["ready","glide","turn"]
 const UNHURT_STATES := ["rest","assemble","fall_apart","death","dead"]
-const ATTACKS := ["blow","slam","rush","throw","columns","shell"]
-const PLAIN_ATTACKS := ["slam","throw","columns","shell"]
+## The shared attacks; the two of its element are its fight's arts (ElementalArts).
+const ATTACKS := ["blow","slam","rush","throw"]
+const PLAIN_ATTACKS := ["slam","throw"]
 ## States whose clip ends in the hover.
 const HOVER_AFTER := ["assemble","hit","catch"]
 const QUIET_STATES := ["rest","dead"]
@@ -77,11 +78,11 @@ const REST_GLOW := 0.35
 const DEAD_GLOW := 0.15
 const PHASE_TWO_GLOW := 1.35
 const FLASH := [1.0,0.6,0.3,0.1]
-const FLASH_POSES := {"shell":11,"phase_change":7,"death":1,"slam":6}
+const FLASH_POSES := {"phase_change":7,"death":1,"slam":6}
 ## Drops (user 2026-10-10): always a Wirbelkern of its element, 10-14 of its
-## matter, 4-8 ore by the rift's tier.
+## matter (flame: ember stone and basalt mixed), 4-8 ore by the rift's tier.
 const DROP_CORE := "whirl_core_%s"
-const DROP_MATTER := {"earth":"stone"}
+const DROP_MATTER := {"earth":["stone"],"flame":["ember_stone","basalt"]}
 const DROP_MATTER_RANGE := [10,14]
 const DROP_ORE := "ore:%s"
 const DROP_ORE_RANGE := [4,8]
@@ -230,6 +231,7 @@ func strike(blow: Dictionary, attack: String) -> Dictionary:
 	blow["name"] = "elemental_"+element
 	blow["attack"] = attack
 	if not blow.has("element"): blow["element"] = element
+	if float(blow.get("damage",0.0))>0.0 and not blow.has("effects") and not fight.arts.blow_effects().is_empty(): blow["effects"] = fight.arts.blow_effects()
 	var spare: Array = blow.get("spare",[])
 	spare.append_array(hands.fists)
 	blow["spare"] = spare
@@ -257,8 +259,8 @@ func sound(event: String, at: Vector3) -> void:
 ## falls apart it takes none; in its shell hardly any. It is never thrown.
 func take_hit(amount: float, _from: Vector3, hit_element: String = "", _push: float = 0.0, _attacker: Node = null) -> float:
 	if state in UNHURT_STATES or amount<=0.0: return 0.0
-	var guarded := state=="shell" and fight.shelled(plain(),pose)
-	return _hurt(amount*(ElementalFight.SHELL_SHARE if guarded else 1.0),hit_element,not guarded)
+	var share := fight.arts.hit_share(state,plain(),pose)
+	return _hurt(amount*share,hit_element,share>=1.0)
 
 ## Its stuck fist was hit (ElementalFist).
 func fist_hit(amount: float, _from: Vector3, hit_element: String, _attacker: Node) -> float:
@@ -284,6 +286,7 @@ func _physics_process(delta: float) -> void:
 	state_time += delta
 	_flinch_wait = maxf(0.0,_flinch_wait-delta)
 	if has_method("_tick_"+state): call("_tick_"+state,delta)
+	elif state in fight.arts.led(): fight.arts.tick(state,delta)
 	_step_clip(delta)
 	fight.step(delta)
 	hands.step(delta)
@@ -303,13 +306,14 @@ func _glow() -> float:
 	return breath*(REST_GLOW if state=="rest" else (PHASE_TWO_GLOW if phase==2 else 1.0))
 
 func _flash() -> float:
-	var since: int = pose-int(FLASH_POSES.get(plain(),pose+1))
+	var since: int = pose-int(FLASH_POSES.get(plain(),fight.arts.flash_poses().get(plain(),pose+1)))
 	return float(FLASH[since]) if since>=0 and since<FLASH.size() else 0.0
 
 func set_state(next: String) -> void:
 	state = next
 	state_time = 0.0
-	if next in PLAIN_ATTACKS: _attack(next)
+	if next in PLAIN_ATTACKS or next in fight.arts.plain(): _attack(next)
+	elif next in fight.arts.led(): fight.arts.enter(next)
 	elif has_method("_enter_"+next): call("_enter_"+next)
 	ElementalVoice.loop(self,next not in QUIET_STATES and next!="death")
 	state_changed.emit(next)
@@ -318,7 +322,7 @@ func set_state(next: String) -> void:
 func phased(clip_name: String) -> String:
 	return PHASE_TWO+clip_name if phase==2 and data.timing_ms.has(PHASE_TWO+clip_name) else clip_name
 
-func _play(clip_name: String) -> void:
+func play(clip_name: String) -> void:
 	clip = phased(clip_name)
 	pose = 0
 	_pose_ms = 0.0
@@ -332,12 +336,13 @@ func _step_clip(delta: float) -> void:
 		_pose_ms -= BEAT_MS
 		# A glide ends on the beat: the stop begins where a pose would.
 		if state=="glide" and _stop_wanted and plain()=="glide":
-			_play("glide_stop")
+			play("glide_stop")
 			continue
 		var last: bool = pose+1>=data.timing_ms[clip].size()
 		if last and not bool(data.loop.get(clip,false)):
 			_done = true
-			if state in PLAIN_ATTACKS: _attack_over()
+			if state in PLAIN_ATTACKS or state in fight.arts.plain(): attack_over()
+			elif state in fight.arts.led(): fight.arts.end(state)
 			elif state in HOVER_AFTER: set_state("ready")
 			elif has_method("_end_"+state): call("_end_"+state)
 			continue
@@ -345,24 +350,24 @@ func _step_clip(delta: float) -> void:
 		_on_pose()
 
 func _on_pose() -> void:
-	if state in ATTACKS: fight.on_pose(state,plain(),pose)
+	if state in ATTACKS or state in fight.arts.plain() or state in fight.arts.led(): fight.on_pose(state,plain(),pose)
 	var ground: Array = GROUND_POSES.get(plain(),[])
 	if not ground.is_empty() and pose in ground[0]: _footfall(float(ground[1]))
 
 # --- states ------------------------------------------------------------------------
 
 func _enter_rest() -> void:
-	_play("rest")
+	play("rest")
 
 func _tick_rest(_delta: float) -> void:
 	if _player_inside(false): set_state("assemble")
 
 func _enter_assemble() -> void:
-	_play("assemble")
+	play("assemble")
 	sound("assemble",global_position)
 
 func _enter_ready() -> void:
-	_play("idle")
+	play("idle")
 
 func _tick_ready(_delta: float) -> void:
 	if _phase_due:
@@ -390,7 +395,7 @@ func _tick_ready(_delta: float) -> void:
 
 func _enter_turn() -> void:
 	_turn_way = signi(OctantFacing.steps(facing,OctantFacing.from_world(_flat(target_point()-global_position),facing)))
-	_play("turn_right" if _turn_way>0 else "turn_left")
+	play("turn_right" if _turn_way>0 else "turn_left")
 
 func _end_turn() -> void:
 	facing = OctantFacing.turned(facing,_turn_way)
@@ -398,7 +403,7 @@ func _end_turn() -> void:
 
 func _enter_glide() -> void:
 	_stop_wanted = false
-	_play("glide_start")
+	play("glide_start")
 
 func _tick_glide(delta: float) -> void:
 	var to := _flat((home if _leaving else target_point())-global_position)
@@ -413,20 +418,20 @@ func _tick_glide(delta: float) -> void:
 	var share := 1.0
 	if part=="glide_start": share = (float(pose)+1.0)/count
 	elif part=="glide_stop": share = maxf(0.0,1.0-(float(pose)+1.0)/count)
-	if not _move(to.normalized()*float(GLIDE_SPEED[phase])*share*delta,WHIRL_WEIGHT): _stop_wanted = true
+	if not move(to.normalized()*float(GLIDE_SPEED[phase])*share*delta,WHIRL_WEIGHT): _stop_wanted = true
 	facing = OctantFacing.from_world(to,facing)
 
 func _end_glide() -> void:
 	match plain():
-		"glide_start": _play("glide_stop" if _stop_wanted else "glide")
+		"glide_start": play("glide_stop" if _stop_wanted else "glide")
 		_: set_state("ready")
 
 func _enter_hit() -> void:
-	_play("hit")
+	play("hit")
 
 func _enter_phase_change() -> void:
 	_phase_due = false
-	_play("phase_change")
+	play("phase_change")
 	sound("phase_change",global_position)
 
 func _end_phase_change() -> void:
@@ -434,7 +439,7 @@ func _end_phase_change() -> void:
 	set_state("ready")
 
 func _enter_fall_apart() -> void:
-	_play("fall_apart")
+	play("fall_apart")
 	sound("fall_apart",global_position)
 
 ## As a heap it is whole again (user 2026-10-10): full health, the first phase.
@@ -447,39 +452,39 @@ func _end_fall_apart() -> void:
 
 func _enter_catch() -> void:
 	var hand := hands.waiting()
-	_play("blow_catch_"+hand.side)
+	play("blow_catch_"+hand.side)
 	hand.attach()
 	sound("blow_catch",global_position)
 
 func _enter_blow() -> void:
 	fight.began("blow")
-	_play("blow_"+("l" if fight.random.randf()<0.5 else "r"))
+	play("blow_"+("l" if fight.random.randf()<0.5 else "r"))
 
 ## An attack that is one clip (PLAIN_ATTACKS): its poses do the rest (ElementalFight.on_pose).
 func _attack(attack: String) -> void:
 	fight.began(attack)
-	_play(attack)
+	play(attack)
 	sound(attack+"_start",global_position)
 
 func _end_blow() -> void:
-	_attack_over()
+	attack_over()
 
-func _attack_over() -> void:
+func attack_over() -> void:
 	fight.ended()
 	set_state("ready")
 
 func _enter_rush() -> void:
 	fight.began("rush")
-	_play("rush_start")
+	play("rush_start")
 	sound("rush_start",global_position)
 
 func _tick_rush(delta: float) -> void:
 	if plain()!="rush": return
 	var before := global_position
-	var free := _move(fight.rush_along*ElementalFight.RUSH_SPEED*delta,RUSH_WEIGHT,false)
+	var free := move(fight.rush_along*ElementalFight.RUSH_SPEED*delta,RUSH_WEIGHT,false)
 	fight.rush_left -= _flat(global_position-before).length()
 	# The way is run, or a pillar ends it.
-	if not free or fight.rush_left<=0.0: _play("rush_stop")
+	if not free or fight.rush_left<=0.0: play("rush_stop")
 
 func _end_rush() -> void:
 	match plain():
@@ -488,17 +493,17 @@ func _end_rush() -> void:
 			facing = OctantFacing.from_world(fight.rush_along,facing)
 			# It rams through whoever stands in its way.
 			collision_mask = PhysicsLayers.MOB_MASK&~PhysicsLayers.PLAYER
-			_play("rush")
+			play("rush")
 		_:
 			collision_mask = PhysicsLayers.MOB_MASK
-			_attack_over()
+			attack_over()
 
 func _enter_death() -> void:
 	collision_mask = PhysicsLayers.MOB_MASK
-	fight.row_left = 0
+	fight.arts.stop()
 	hands.drop()
 	contact.leave()
-	_play("death")
+	play("death")
 	sound("death",global_position)
 	var gains := drops(element,tier,hash(entity.entity_id))
 	var known := {}
@@ -516,9 +521,14 @@ func _end_death() -> void:
 static func drops(of_element: String, rift_tier: String, roll_seed: int) -> Dictionary:
 	var random := RandomNumberGenerator.new()
 	random.seed = roll_seed
-	return {DROP_CORE % of_element:1,
-		str(DROP_MATTER[of_element]):random.randi_range(int(DROP_MATTER_RANGE[0]),int(DROP_MATTER_RANGE[1])),
-		DROP_ORE % rift_tier:random.randi_range(int(DROP_ORE_RANGE[0]),int(DROP_ORE_RANGE[1]))}
+	var gains := {DROP_CORE % of_element:1}
+	# Its matter in equal shares (the first kinds take what is left over).
+	var kinds: Array = DROP_MATTER[of_element]
+	var matter := random.randi_range(int(DROP_MATTER_RANGE[0]),int(DROP_MATTER_RANGE[1]))
+	for index in range(kinds.size()):
+		gains[str(kinds[index])] = matter/kinds.size()+int(index<matter%kinds.size())
+	gains[DROP_ORE % rift_tier] = random.randi_range(int(DROP_ORE_RANGE[0]),int(DROP_ORE_RANGE[1]))
+	return gains
 
 # --- body --------------------------------------------------------------------------
 
@@ -533,7 +543,7 @@ func _player_inside(leashed: bool) -> bool:
 ## a step, the chamber's edge or something solid stopped it (`slides`: it
 ## slides round what is solid first). Its whirl's foot
 ## is seen and heard along the way.
-func _move(motion: Vector3, weight: float, slides: bool = true) -> bool:
+func move(motion: Vector3, weight: float, slides: bool = true) -> bool:
 	var before := global_position
 	var along := motion.normalized()
 	var probe := before+along*(body_radius()+STEP_LOOK_M)
