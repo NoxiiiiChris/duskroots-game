@@ -20,6 +20,7 @@ user; open details are asked, not decided.
 | Scope | **Attacks and spells first.** The element symbols stay for now; the wheel's other icons stay in the revamp of A8.5 |
 | Symbols (after round 1) | The first anchor sheets were rejected: the user could not tell what the motifs were, and they were not real pixel art. Every icon is **a symbol that names itself** (as in the references: fist, sword, shield, eye, snowflake) and **real low-resolution pixel art like the references**: a true grid, flat colours, no glow. The normal attack is a **punch that sends out a ring**: its icon is a fist with an impact ring |
 | Anchor sheet (2026-10-11) | Round 2 is approved: sheet `2026-10-11_codex_S0_r2_g24_c1`, brought onto the grid, is the **style target for every further icon**, and its nine symbols fit. The art grid is **48 pixels**, one per screen pixel (a 24 grid would mean drawing every icon by hand). The attack is named **Rissschlag** (EN Rift strike); "Rissschnitt" was a name from the wheel's build |
+| Spell sheets (2026-10-11) | The sheets of the remaining fourteen spells are approved: **all symbols fit**. Abdruck is the **stamp** (the cube with its outlined copy is dropped). With the anchor's nine, the symbols of all five fight icons and eighteen spells stand |
 
 ## 2. Consequences of the shape
 
@@ -84,9 +85,12 @@ element-bound spells are painted in their element's colours.
 
 ## 6. Subjects
 
-The symbols are proposals found in the references' vocabulary (review board
+The symbols come from the references' vocabulary (review board
 `~/Downloads/Inspo/ability_icons/symbol_board_v1.png`: every subject beside
-the reference symbols it follows); the user judges them on the sheets.
+the reference symbols it follows) and are approved on their generated sheets
+(user 2026-10-11). The raw sheets and their copies on the grid lie beside the
+board: `2026-10-11_codex_S0_r2_g24_c1` (the anchor), `..._S1_r1_g48_c1`,
+`..._S2_r1_g48_c1` (Abdruck is its sixth picture), each with `_snap48`.
 
 Fight (layer Fokusform), all in the player's element:
 
@@ -118,7 +122,7 @@ Spells (layer Zauber), with form and colour:
 | Lockruf (lure) | Ruf | player | a horn with sound arcs |
 | Seelenruf (soul_call) | Ruf | player | a ghost light |
 | Heimruf (home_call) | Siegel | player | a house inside a spiral |
-| Abdruck (imprint) | Siegel | player | a cube and its outlined copy (no model in the references) |
+| Abdruck (imprint) | Siegel | player | a stamp pressing its pattern on a block (no model in the references) |
 | Lichtkeim (light_seed) | Siegel | player | a sprouting seed under a star |
 
 Rissgeflecht nodes (36 in six branches, six of them the keystone spells
@@ -162,8 +166,7 @@ enters the game on a passing check alone.
 
 - Whether the element symbols are redone by the same path, and whether the
   revamp of A8.5 uses it for the wheel's other icons (after the anchor sheet).
-- The symbol of every further spell and node, on its sheet (the anchor's nine
-  are approved).
+- The symbol of every Rissgeflecht node, on its sheet (A6).
 - The colour ramps of the nine elements, on the proof sheet of §5.
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).

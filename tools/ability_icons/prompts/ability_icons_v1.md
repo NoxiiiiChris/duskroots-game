@@ -21,6 +21,11 @@ anything enters `game/`.
   to 48 it is `~/Downloads/Inspo/ability_icons/anchor_S0.png`. Asked for a 24
   grid, the image tool still drew finer; `snap.py` to 24 turned it to mud.
 
+- **Spell sheets (2026-10-11): approved.** `2026-10-11_codex_S1_r1_g48_c1`
+  and `2026-10-11_codex_S2_r1_g48_c1`, one candidate each with the anchor
+  attached, all symbols fit. Imprint is the stamp (picture 6 of S2); the cube
+  with its outlined copy (picture 5) is dropped.
+
 From the first batch after S0 the anchor goes first, and `{anchor_line}` reads:
 "the first (A) is the approved anchor sheet of this icon set and the style
 target: match its pixel size, its dark ground with one ring behind the symbol,
@@ -49,13 +54,14 @@ The symbols found in the references for every subject are on the review board
 
 ## Run
 
-One sheet per run, with `codex exec` and the image tool, as
-`tools/icon_concepts/generate.py` does it (that runner is extended by a
-catalogue and an attachment list, not copied). The wrapper asks for exactly
-one image, saved untouched as
-`~/Downloads/Inspo/ability_icons/<date>_codex_<sheet>_c<candidate>.png`. A
-later round changes one thing only. `{canvas}` is the art grid of the format
-under test (24 or 48).
+One sheet per run: `python3 tools/ability_icons/generate.py <sheet>` runs
+`codex exec` with the image tool and the attachments above. The wrapper asks
+for exactly one image, saved untouched as
+`~/Downloads/Inspo/ability_icons/<date>_codex_<sheet>_r<round>_g<canvas>_c<candidate>.png`.
+A later round changes one thing only. `{canvas}` is the art grid named in the
+prompt (48). The concept runner `tools/icon_concepts/generate.py` follows the
+same pattern but is untracked in the main checkout; when it is committed, the
+two become one.
 
 ## Master prompt v2
 
