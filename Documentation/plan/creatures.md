@@ -69,8 +69,9 @@ None of them has a Meshy model: they are **self-modelled in Blender** through th
 triangle limit and at the highest quality. Every decision (looks, sizes, behaviour, clip lists, paces, the
 model gate with the rebuilt Glimmfalter) is in
 [domains/entities/cave-creatures-brief.md](../domains/entities/cave-creatures-brief.md); how the models are
-built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-09: the three models are
-approved; rigs, gaits, clips and the game side are open (branch `feature/a48-cave-creatures`). The cave space
+built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-09: the three models, their
+rigs and all clips are approved and exported as runtime v1 (with the web lump and the rock splinters as small
+figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is open. The cave space
 and the spawn sites belong to the cave package.
 
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
@@ -473,7 +474,7 @@ limits: a gait pair without its own change clip goes through stop and start
 not curve (octant hysteresis); the mobs not reworked yet keep their
 per-direction pivot until their turn.
 
-Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v4/`; approved
+Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v5/` since 2026-10-10, which adds the two rift clips to v4; approved
 2026-10-03/04, merged into main 2026-10-04): paces stay (walk 1.9, run 3.9 m/s; physics, movement and input
 untouched). The legs are short, so every planned gait strikes at most 0.125
 master m ahead of the rest spot and the hips drop until each leg reaches its

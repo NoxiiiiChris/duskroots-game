@@ -30,7 +30,7 @@ def load_gaits(character: str):
     return module
 
 
-def _dump(char: dict, like: str) -> str:
+def dump(char: dict, like: str) -> str:
     """character.json text in the style the file already has (indent, ASCII escapes)."""
     for indent, ascii_ in JSON_STYLES:
         if json.dumps(json.loads(like), indent=indent, ensure_ascii=ascii_) + "\n" == like:
@@ -52,7 +52,7 @@ def write(character: str, check_only: bool = False) -> dict:
     char["animations"] = {**kept, **specs}
     char["runtime"] = {**char.get("runtime", {}), **gaits.runtime()}
     if not check_only:
-        path.write_text(_dump(char, text))
+        path.write_text(dump(char, text))
     return {"clips": len(specs), "poses": sum(len(s["frame_durations_ms"]) for s in specs.values()),
             "removed": stale, "written": not check_only}
 

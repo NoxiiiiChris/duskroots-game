@@ -93,7 +93,1929 @@
   "reference_title": "Konzept (Blockout, vom Nutzer gewählt)",
   "reference_note": "Selbst modelliert: das freigegebene Blockout von vorn, keine Referenzansichten."
  },
- "animations": {},
+ "animations": {
+  "rig_stress": {
+   "action": "HOHLSPINNE_RIG_STRESS",
+   "game": false,
+   "frame_start": 1,
+   "frame_end": 20,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19
+   ],
+   "fps": 2,
+   "loop": true,
+   "frame_durations_ms": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "frame_semantics": [
+    "rest",
+    "step_fours",
+    "crouch",
+    "rear",
+    "bite",
+    "clean",
+    "curled",
+    "flinch",
+    "thread",
+    "wall"
+   ],
+   "note": "Rig gate only (never exported to the game)"
+  },
+  "idle": {
+   "action": "HOHLSPINNE_IDLE",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "settle",
+    "feel_left",
+    "rise",
+    "feel_right",
+    "fall",
+    "settle.2"
+   ],
+   "frame_count_rationale": "it waits, 6 x 200 ms = 1.2 s: the body breathes, the abdomen pulses, the feelers feel in turn",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "idle_clean": {
+   "action": "HOHLSPINNE_IDLE_CLEAN",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "lean_in",
+    "left_up",
+    "left_draw",
+    "left_out",
+    "right_up",
+    "right_draw",
+    "right_out",
+    "settle"
+   ],
+   "frame_count_rationale": "idle variant (user 2026-10-09: cleaning its legs), one shot of 1.6 s: each front leg is drawn through the jaws and set down on its spot",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "idle_feel": {
+   "action": "HOHLSPINNE_IDLE_FEEL",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    100
+   ],
+   "frame_semantics": [
+    "gather",
+    "left_up",
+    "left_tap",
+    "left_wave",
+    "right_up",
+    "right_tap",
+    "right_wave",
+    "settle"
+   ],
+   "frame_count_rationale": "idle variant (user 2026-10-09: feeling), one shot of 1.4 s: each front leg rises, taps the air ahead and waves",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "bite": {
+   "action": "HOHLSPINNE_BITE",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "crouch",
+    "rear",
+    "lunge",
+    "stab",
+    "hold",
+    "recoil",
+    "settle"
+   ],
+   "frame_count_rationale": "the bite, 7 poses = 0.8 s: it rears with the fangs bared, lunges and stabs (the stab pose hits); it bites standing",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "active_ms": [
+      200,
+      400
+     ],
+     "impact_ms": 300,
+     "recovery_ms": 800
+    }
+   }
+  },
+  "flinch": {
+   "action": "HOHLSPINNE_FLINCH",
+   "frame_start": 1,
+   "frame_end": 10,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    200,
+    300,
+    200,
+    100
+   ],
+   "frame_semantics": [
+    "start_back",
+    "shield",
+    "cower",
+    "peer",
+    "settle"
+   ],
+   "frame_count_rationale": "flinching from light (user 2026-10-09), 0.9 s: the front legs go up before the eyes, it cowers and peers out; the game then lets it back away",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "web_throw": {
+   "action": "HOHLSPINNE_WEB_THROW",
+   "frame_start": 1,
+   "frame_end": 18,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    200,
+    200,
+    200,
+    100,
+    100,
+    200,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "plant",
+    "raise",
+    "raise_high",
+    "aim",
+    "coil",
+    "fling",
+    "follow",
+    "lower",
+    "settle"
+   ],
+   "frame_count_rationale": "the ranged attack (user 2026-10-09: a lump of thread that slows 2 s), 1.4 s: 0.7 s telegraph with the abdomen raised over the back, then the fling; the game's lump leaves on the fling pose",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "telegraph_ms": [
+      0,
+      700
+     ],
+     "impact_ms": 800,
+     "recovery_ms": 1400
+    }
+   }
+  },
+  "hurt": {
+   "action": "HOHLSPINNE_HURT",
+   "frame_start": 1,
+   "frame_end": 6,
+   "sample_frames": [
+    1,
+    3,
+    5
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "knocked",
+    "cower",
+    "recover"
+   ],
+   "frame_count_rationale": "hit reaction, 3 x 100 ms",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "death": {
+   "action": "HOHLSPINNE_DEATH",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    200,
+    200,
+    300,
+    400
+   ],
+   "frame_semantics": [
+    "last_threat",
+    "buckle",
+    "tip",
+    "over",
+    "on_back",
+    "curl",
+    "curled",
+    "still"
+   ],
+   "frame_count_rationale": "a last threat, the legs buckle, it rolls onto its back and the legs curl in over its belly = 1.5 s, held on the last frame",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "wall_lurk": {
+   "action": "HOHLSPINNE_WALL_LURK",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    300,
+    300,
+    300,
+    300,
+    300,
+    300
+   ],
+   "frame_semantics": [
+    "pressed",
+    "feel_left",
+    "look_left",
+    "look_right",
+    "feel",
+    "pressed.2"
+   ],
+   "frame_count_rationale": "lurking head down on a wall (user 2026-10-09), 6 x 300 ms = 1.8 s: it breathes, a front leg feels, the fore body turns to either side; its middle sits wall_lift_m (game m) up the wall from the sprite's pivot",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "wall_lift_m": 0.296
+    }
+   }
+  },
+  "wall_leap": {
+   "action": "HOHLSPINNE_WALL_LEAP",
+   "frame_start": 1,
+   "frame_end": 14,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "gather",
+    "push_off",
+    "air",
+    "air.2",
+    "air.3",
+    "touch",
+    "settle"
+   ],
+   "frame_count_rationale": "the leap from the wall, 0.8 s: two poses on the wall (its middle wall_lift_m up the wall from the pivot), three in the air (the game carries the body to where it lands meanwhile; the height the poses still hold is the clip's), touch down and settle",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "wall_lift_m": 0.296,
+     "air_ms": [
+      200,
+      500
+     ],
+     "land_ms": 500
+    }
+   }
+  },
+  "descend": {
+   "action": "HOHLSPINNE_DESCEND",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "frame_semantics": [
+    "hang",
+    "pay_left",
+    "hang.2",
+    "pay_right"
+   ],
+   "frame_count_rationale": "letting itself down head first on its thread, 4 x 200 ms: the hind feet pay the thread out in turn; the game draws the thread from the spinnerets (library markers_m.spinnerets) upward and lowers the body, which hangs hang_lift_m (game m) above its standing height",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "hang_lift_m": 0.593
+    }
+   }
+  },
+  "land": {
+   "action": "HOHLSPINNE_LAND",
+   "frame_start": 1,
+   "frame_end": 10,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    200
+   ],
+   "frame_semantics": [
+    "let_go",
+    "swing_under",
+    "touch",
+    "rise",
+    "settle"
+   ],
+   "frame_count_rationale": "off the thread, 0.6 s: the legs swing under it (the height it still has is the clip's), a squat, the stance; the thread ends on the first pose",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "events": {
+     "thread_ms": [
+      0,
+      100
+     ],
+     "touch_ms": 200
+    }
+   }
+  },
+  "stance": {
+   "action": "HOHLSPINNE_STANCE",
+   "frame_start": 1,
+   "frame_end": 2,
+   "sample_frames": [
+    1
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100
+   ],
+   "frame_semantics": [
+    "stance"
+   ],
+   "frame_count_rationale": "the rest pose every clip starts from and ends in",
+   "game": {
+    "height_px": [
+     0
+    ],
+    "movement_weights": [
+     0
+    ]
+   }
+  },
+  "creep": {
+   "action": "HOHLSPINNE_CREEP",
+   "frame_start": 1,
+   "frame_end": 16,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.3",
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.3"
+   ],
+   "frame_count_rationale": "8 poses at the world's 100 ms beat: 0.6 m/s in the game, the fours alternate",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "creep_start": {
+   "action": "HOHLSPINNE_CREEP_START",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_L1-R1-L2-R2-L3-R3-L4-R4",
+    "stand_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.3"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first feet step out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "creep_stop_l": {
+   "action": "HOHLSPINNE_CREEP_STOP_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.3"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "creep_left_l": {
+   "action": "HOHLSPINNE_CREEP_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.3",
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.3",
+    "strike_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.4",
+    "stand_L1-R2-L3-R4.5",
+    "stand_L1-R2-L3-R4.6"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "creep_right_l": {
+   "action": "HOHLSPINNE_CREEP_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.3",
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.3",
+    "strike_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.4",
+    "stand_L1-R2-L3-R4.5",
+    "stand_L1-R2-L3-R4.6"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "creep_stop_r": {
+   "action": "HOHLSPINNE_CREEP_STOP_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.3"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "creep_left_r": {
+   "action": "HOHLSPINNE_CREEP_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.3",
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.3",
+    "strike_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.4",
+    "stand_R1-L2-R3-L4.5",
+    "stand_R1-L2-R3-L4.6"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "creep_right_r": {
+   "action": "HOHLSPINNE_CREEP_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 24,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.3",
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.3",
+    "strike_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.4",
+    "stand_R1-L2-R3-L4.5",
+    "stand_R1-L2-R3-L4.6"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle": {
+   "action": "HOHLSPINNE_SCUTTLE",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": true,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4"
+   ],
+   "frame_count_rationale": "4 poses at the world's 100 ms beat: 2.6 m/s in the game, the fours alternate",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_start": {
+   "action": "HOHLSPINNE_SCUTTLE_START",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_L1-R1-L2-R2-L3-R3-L4-R4",
+    "stand_R1-L2-R3-L4"
+   ],
+   "frame_count_rationale": "out of the stance: the body gathers speed, the first feet step out and the clip ends on the loop's first pose",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_stop_l": {
+   "action": "HOHLSPINNE_SCUTTLE_STOP_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "strike_R1-L2-R3-L4",
+    "stand_L1-R1-L2-R2-L3-R3-L4-R4",
+    "stand_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.3"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_left_l": {
+   "action": "HOHLSPINNE_SCUTTLE_LEFT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "strike_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.2"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_right_l": {
+   "action": "HOHLSPINNE_SCUTTLE_RIGHT_L",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "strike_L1-R2-L3-R4.2",
+    "stand_L1-R2-L3-R4.2"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_stop_r": {
+   "action": "HOHLSPINNE_SCUTTLE_STOP_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R1-L2-R2-L3-R3-L4-R4",
+    "stand_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.3"
+   ],
+   "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_left_r": {
+   "action": "HOHLSPINNE_SCUTTLE_LEFT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "strike_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.2"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_right_r": {
+   "action": "HOHLSPINNE_SCUTTLE_RIGHT_R",
+   "frame_start": 1,
+   "frame_end": 12,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "strike_R1-L2-R3-L4.2",
+    "stand_R1-L2-R3-L4.2"
+   ],
+   "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "creep_to_scuttle_l": {
+   "action": "HOHLSPINNE_CREEP_TO_SCUTTLE_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4"
+   ],
+   "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "creep_to_scuttle_r": {
+   "action": "HOHLSPINNE_CREEP_TO_SCUTTLE_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4"
+   ],
+   "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_to_creep_l": {
+   "action": "HOHLSPINNE_SCUTTLE_TO_CREEP_L",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4",
+    "stand_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4.2"
+   ],
+   "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "scuttle_to_creep_r": {
+   "action": "HOHLSPINNE_SCUTTLE_TO_CREEP_R",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "strike_R1-L2-R3-L4",
+    "stand_R1-L2-R3-L4",
+    "stand_L1-R2-L3-R4",
+    "stand_L1-R2-L3-R4.2"
+   ],
+   "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_left": {
+   "action": "HOHLSPINNE_TURN_LEFT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_R1-L2-R3-L4",
+    "stand_L1-R2-L3-R4",
+    "stand_R1-L2-R3-L4.2",
+    "stand_L1-R2-L3-R4.2"
+   ],
+   "frame_count_rationale": "an octant on the spot: each group of feet steps round 2 times, one in the air in every pose (taken mid-beat)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_fast_left": {
+   "action": "HOHLSPINNE_TURN_FAST_LEFT",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_R1-L2-R3-L4",
+    "stand_L1-R2-L3-R4"
+   ],
+   "frame_count_rationale": "an octant on the spot in a fight: each group of feet steps round once (taken mid-beat)",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_right": {
+   "action": "HOHLSPINNE_TURN_RIGHT",
+   "frame_start": 1,
+   "frame_end": 8,
+   "sample_frames": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_L1-R2-L3-R4",
+    "stand_R1-L2-R3-L4",
+    "stand_L1-R2-L3-R4.2",
+    "stand_R1-L2-R3-L4.2"
+   ],
+   "frame_count_rationale": "an octant on the spot: each group of feet steps round 2 times, one in the air in every pose (taken mid-beat)",
+   "game": {
+    "height_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "travel": true
+  },
+  "turn_fast_right": {
+   "action": "HOHLSPINNE_TURN_FAST_RIGHT",
+   "frame_start": 1,
+   "frame_end": 4,
+   "sample_frames": [
+    1,
+    3
+   ],
+   "fps": 10,
+   "loop": false,
+   "frame_durations_ms": [
+    100,
+    100
+   ],
+   "frame_semantics": [
+    "stand_L1-R2-L3-R4",
+    "stand_R1-L2-R3-L4"
+   ],
+   "frame_count_rationale": "an octant on the spot in a fight: each group of feet steps round once (taken mid-beat)",
+   "game": {
+    "height_px": [
+     0,
+     0
+    ],
+    "movement_weights": [
+     0,
+     0
+    ]
+   },
+   "travel": true
+  }
+ },
  "ramps": {
   "chitin": [
    [
@@ -539,5 +2461,801 @@
    }
   }
  },
- "variants_note": "the crescent and the eyes in the colour of the rift's element (user 2026-10-09), matt: the game swaps the mark key ramp's exact colours for these; built from Entity.ELEMENT_TINTS (tint x 0.34 / 0.5 / 0.72 / 1, then 55 % toward white); proposal for the model gate, the user decides"
+ "variants_note": "the crescent and the eyes in the colour of the rift's element (user 2026-10-09), matt: the game swaps the mark key ramp's exact colours for these; built from Entity.ELEMENT_TINTS (tint x 0.34 / 0.5 / 0.72 / 1, then 55 % toward white); proposal for the model gate, the user decides",
+ "rig_setup": {
+  "note": "Own named rig from the source model's guide bones (master metres, .L = +X, the spider faces -Y), in the shape of the Glutkaefer's: COG on the ground under the fore body, PROSOMA (forward) carries the jaws (CHELICERA with FANG), the feelers (PALP with PALP_TIP) and all eight legs, ABDOMEN hangs on the COG behind it. Legs 1 (front) to 4 (rear): upper and lower on an IK control at the second joint with a pole above and outside the knee; the pointed foot (second joint down to the ground) hangs on its control. Weights: every part of the source is bound to its guide bone.",
+  "bones": [
+   [
+    "COG",
+    {
+     "ground": "prosoma.head"
+    },
+    "prosoma.head",
+    "ROOT",
+    false
+   ],
+   [
+    "PROSOMA",
+    "prosoma.head",
+    "prosoma.tail",
+    "COG",
+    true
+   ],
+   [
+    "ABDOMEN",
+    "abdomen.head",
+    "abdomen.tail",
+    "COG",
+    true
+   ],
+   [
+    "CHELICERA.L",
+    "chelicera.L.head",
+    "chelicera.L.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "FANG.L",
+    "fang.L.head",
+    "fang.L.tail",
+    "CHELICERA.L",
+    true
+   ],
+   [
+    "PALP.L",
+    "palp.L.head",
+    "palp.L.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "PALP_TIP.L",
+    "palp_tip.L.head",
+    "palp_tip.L.tail",
+    "PALP.L",
+    true
+   ],
+   [
+    "CHELICERA.R",
+    "chelicera.R.head",
+    "chelicera.R.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "FANG.R",
+    "fang.R.head",
+    "fang.R.tail",
+    "CHELICERA.R",
+    true
+   ],
+   [
+    "PALP.R",
+    "palp.R.head",
+    "palp.R.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "PALP_TIP.R",
+    "palp_tip.R.head",
+    "palp_tip.R.tail",
+    "PALP.R",
+    true
+   ],
+   [
+    "LEG_1_UPPER.L",
+    "leg_1_upper.L.head",
+    "leg_1_upper.L.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "LEG_1_LOWER.L",
+    "leg_1_lower.L.head",
+    "leg_1_lower.L.tail",
+    "LEG_1_UPPER.L",
+    true
+   ],
+   [
+    "LEG_1_FOOT.L",
+    "leg_1_foot.L.head",
+    "leg_1_foot.L.tail",
+    "LEG_1_LOWER.L",
+    true
+   ],
+   [
+    "LEG_1_UPPER.R",
+    "leg_1_upper.R.head",
+    "leg_1_upper.R.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "LEG_1_LOWER.R",
+    "leg_1_lower.R.head",
+    "leg_1_lower.R.tail",
+    "LEG_1_UPPER.R",
+    true
+   ],
+   [
+    "LEG_1_FOOT.R",
+    "leg_1_foot.R.head",
+    "leg_1_foot.R.tail",
+    "LEG_1_LOWER.R",
+    true
+   ],
+   [
+    "LEG_2_UPPER.L",
+    "leg_2_upper.L.head",
+    "leg_2_upper.L.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "LEG_2_LOWER.L",
+    "leg_2_lower.L.head",
+    "leg_2_lower.L.tail",
+    "LEG_2_UPPER.L",
+    true
+   ],
+   [
+    "LEG_2_FOOT.L",
+    "leg_2_foot.L.head",
+    "leg_2_foot.L.tail",
+    "LEG_2_LOWER.L",
+    true
+   ],
+   [
+    "LEG_2_UPPER.R",
+    "leg_2_upper.R.head",
+    "leg_2_upper.R.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "LEG_2_LOWER.R",
+    "leg_2_lower.R.head",
+    "leg_2_lower.R.tail",
+    "LEG_2_UPPER.R",
+    true
+   ],
+   [
+    "LEG_2_FOOT.R",
+    "leg_2_foot.R.head",
+    "leg_2_foot.R.tail",
+    "LEG_2_LOWER.R",
+    true
+   ],
+   [
+    "LEG_3_UPPER.L",
+    "leg_3_upper.L.head",
+    "leg_3_upper.L.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "LEG_3_LOWER.L",
+    "leg_3_lower.L.head",
+    "leg_3_lower.L.tail",
+    "LEG_3_UPPER.L",
+    true
+   ],
+   [
+    "LEG_3_FOOT.L",
+    "leg_3_foot.L.head",
+    "leg_3_foot.L.tail",
+    "LEG_3_LOWER.L",
+    true
+   ],
+   [
+    "LEG_3_UPPER.R",
+    "leg_3_upper.R.head",
+    "leg_3_upper.R.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "LEG_3_LOWER.R",
+    "leg_3_lower.R.head",
+    "leg_3_lower.R.tail",
+    "LEG_3_UPPER.R",
+    true
+   ],
+   [
+    "LEG_3_FOOT.R",
+    "leg_3_foot.R.head",
+    "leg_3_foot.R.tail",
+    "LEG_3_LOWER.R",
+    true
+   ],
+   [
+    "LEG_4_UPPER.L",
+    "leg_4_upper.L.head",
+    "leg_4_upper.L.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "LEG_4_LOWER.L",
+    "leg_4_lower.L.head",
+    "leg_4_lower.L.tail",
+    "LEG_4_UPPER.L",
+    true
+   ],
+   [
+    "LEG_4_FOOT.L",
+    "leg_4_foot.L.head",
+    "leg_4_foot.L.tail",
+    "LEG_4_LOWER.L",
+    true
+   ],
+   [
+    "LEG_4_UPPER.R",
+    "leg_4_upper.R.head",
+    "leg_4_upper.R.tail",
+    "PROSOMA",
+    true
+   ],
+   [
+    "LEG_4_LOWER.R",
+    "leg_4_lower.R.head",
+    "leg_4_lower.R.tail",
+    "LEG_4_UPPER.R",
+    true
+   ],
+   [
+    "LEG_4_FOOT.R",
+    "leg_4_foot.R.head",
+    "leg_4_foot.R.tail",
+    "LEG_4_LOWER.R",
+    true
+   ]
+  ],
+  "legs": [
+   {
+    "chain": [
+     "LEG_1_UPPER.L",
+     "LEG_1_LOWER.L"
+    ],
+    "foot": "LEG_1_FOOT.L",
+    "ik": "IK_LEG_1.L",
+    "pole": "POLE_LEG_1.L",
+    "pole_offset": [
+     0.159,
+     -0.2544,
+     0.6
+    ]
+   },
+   {
+    "chain": [
+     "LEG_1_UPPER.R",
+     "LEG_1_LOWER.R"
+    ],
+    "foot": "LEG_1_FOOT.R",
+    "ik": "IK_LEG_1.R",
+    "pole": "POLE_LEG_1.R",
+    "pole_offset": [
+     -0.159,
+     -0.2544,
+     0.6
+    ]
+   },
+   {
+    "chain": [
+     "LEG_2_UPPER.L",
+     "LEG_2_LOWER.L"
+    ],
+    "foot": "LEG_2_FOOT.L",
+    "ik": "IK_LEG_2.L",
+    "pole": "POLE_LEG_2.L",
+    "pole_offset": [
+     0.2782,
+     -0.1124,
+     0.6
+    ]
+   },
+   {
+    "chain": [
+     "LEG_2_UPPER.R",
+     "LEG_2_LOWER.R"
+    ],
+    "foot": "LEG_2_FOOT.R",
+    "ik": "IK_LEG_2.R",
+    "pole": "POLE_LEG_2.R",
+    "pole_offset": [
+     -0.2782,
+     -0.1124,
+     0.6
+    ]
+   },
+   {
+    "chain": [
+     "LEG_3_UPPER.L",
+     "LEG_3_LOWER.L"
+    ],
+    "foot": "LEG_3_FOOT.L",
+    "ik": "IK_LEG_3.L",
+    "pole": "POLE_LEG_3.L",
+    "pole_offset": [
+     0.2853,
+     0.0927,
+     0.6
+    ]
+   },
+   {
+    "chain": [
+     "LEG_3_UPPER.R",
+     "LEG_3_LOWER.R"
+    ],
+    "foot": "LEG_3_FOOT.R",
+    "ik": "IK_LEG_3.R",
+    "pole": "POLE_LEG_3.R",
+    "pole_offset": [
+     -0.2853,
+     0.0927,
+     0.6
+    ]
+   },
+   {
+    "chain": [
+     "LEG_4_UPPER.L",
+     "LEG_4_LOWER.L"
+    ],
+    "foot": "LEG_4_FOOT.L",
+    "ik": "IK_LEG_4.L",
+    "pole": "POLE_LEG_4.L",
+    "pole_offset": [
+     0.1763,
+     0.2427,
+     0.6
+    ]
+   },
+   {
+    "chain": [
+     "LEG_4_UPPER.R",
+     "LEG_4_LOWER.R"
+    ],
+    "foot": "LEG_4_FOOT.R",
+    "ik": "IK_LEG_4.R",
+    "pole": "POLE_LEG_4.R",
+    "pole_offset": [
+     -0.1763,
+     0.2427,
+     0.6
+    ]
+   }
+  ],
+  "weight_map": {
+   "body": "PROSOMA",
+   "prosoma": "PROSOMA",
+   "abdomen": "ABDOMEN",
+   "chelicera.L": "CHELICERA.L",
+   "fang.L": "FANG.L",
+   "palp.L": "PALP.L",
+   "palp_tip.L": "PALP_TIP.L",
+   "chelicera.R": "CHELICERA.R",
+   "fang.R": "FANG.R",
+   "palp.R": "PALP.R",
+   "palp_tip.R": "PALP_TIP.R",
+   "leg_1_upper.L": "LEG_1_UPPER.L",
+   "leg_1_lower.L": "LEG_1_LOWER.L",
+   "leg_1_foot.L": "LEG_1_FOOT.L",
+   "leg_1_upper.R": "LEG_1_UPPER.R",
+   "leg_1_lower.R": "LEG_1_LOWER.R",
+   "leg_1_foot.R": "LEG_1_FOOT.R",
+   "leg_2_upper.L": "LEG_2_UPPER.L",
+   "leg_2_lower.L": "LEG_2_LOWER.L",
+   "leg_2_foot.L": "LEG_2_FOOT.L",
+   "leg_2_upper.R": "LEG_2_UPPER.R",
+   "leg_2_lower.R": "LEG_2_LOWER.R",
+   "leg_2_foot.R": "LEG_2_FOOT.R",
+   "leg_3_upper.L": "LEG_3_UPPER.L",
+   "leg_3_lower.L": "LEG_3_LOWER.L",
+   "leg_3_foot.L": "LEG_3_FOOT.L",
+   "leg_3_upper.R": "LEG_3_UPPER.R",
+   "leg_3_lower.R": "LEG_3_LOWER.R",
+   "leg_3_foot.R": "LEG_3_FOOT.R",
+   "leg_4_upper.L": "LEG_4_UPPER.L",
+   "leg_4_lower.L": "LEG_4_LOWER.L",
+   "leg_4_foot.L": "LEG_4_FOOT.L",
+   "leg_4_upper.R": "LEG_4_UPPER.R",
+   "leg_4_lower.R": "LEG_4_LOWER.R",
+   "leg_4_foot.R": "LEG_4_FOOT.R"
+  },
+  "weight_default": "PROSOMA",
+  "plan": {
+   "note": "Rig points the planned locomotion works with (gaits.py, poses.py, creature_reach.py; master metres, +X = the model's left, -Y = forward), measured on the built rig by tools/blender_pixel/plan_measure.py; creature_rig.plan_faults fails the build when the rig differs. limbs in the order of rig_setup.legs (the planner's limb order and the order of feet_m): paw = the IK control (the leg's second joint; the pointed foot hangs on it down to the ground), root = the head of the chain's first bone, length = the chain's stretched length, pole = the IK pole, girdle = the bone the leg hangs on (all eight on PROSOMA, which swings about pivot). cog = the COG's foot on the ground. No tail.",
+   "limbs": [
+    {
+     "name": "L1",
+     "paw": [
+      0.5782,
+      -0.7461,
+      0.3836
+     ],
+     "root": [
+      0.2025,
+      -0.145,
+      0.3431
+     ],
+     "length": 1.0702,
+     "pole": [
+      0.5268,
+      -0.6639,
+      1.3617
+     ],
+     "girdle": "PROSOMA"
+    },
+    {
+     "name": "R1",
+     "paw": [
+      -0.5782,
+      -0.7461,
+      0.3836
+     ],
+     "root": [
+      -0.2025,
+      -0.145,
+      0.3431
+     ],
+     "length": 1.0702,
+     "pole": [
+      -0.5268,
+      -0.6639,
+      1.3617
+     ],
+     "girdle": "PROSOMA"
+    },
+    {
+     "name": "L2",
+     "paw": [
+      0.7972,
+      -0.2772,
+      0.3836
+     ],
+     "root": [
+      0.2025,
+      -0.037,
+      0.3431
+     ],
+     "length": 1.0263,
+     "pole": [
+      0.7424,
+      -0.2551,
+      1.3617
+     ],
+     "girdle": "PROSOMA"
+    },
+    {
+     "name": "R2",
+     "paw": [
+      -0.7972,
+      -0.2772,
+      0.3836
+     ],
+     "root": [
+      -0.2025,
+      -0.037,
+      0.3431
+     ],
+     "length": 1.0263,
+     "pole": [
+      -0.7424,
+      -0.2551,
+      1.3617
+     ],
+     "girdle": "PROSOMA"
+    },
+    {
+     "name": "L3",
+     "paw": [
+      0.8125,
+      0.2692,
+      0.3836
+     ],
+     "root": [
+      0.2025,
+      0.0711,
+      0.3431
+     ],
+     "length": 1.0263,
+     "pole": [
+      0.7562,
+      0.251,
+      1.3617
+     ],
+     "girdle": "PROSOMA"
+    },
+    {
+     "name": "R3",
+     "paw": [
+      -0.8125,
+      0.2692,
+      0.3836
+     ],
+     "root": [
+      -0.2025,
+      0.0711,
+      0.3431
+     ],
+     "length": 1.0263,
+     "pole": [
+      -0.7562,
+      0.251,
+      1.3617
+     ],
+     "girdle": "PROSOMA"
+    },
+    {
+     "name": "L4",
+     "paw": [
+      0.6192,
+      0.7526,
+      0.3836
+     ],
+     "root": [
+      0.2025,
+      0.1791,
+      0.3431
+     ],
+     "length": 1.0702,
+     "pole": [
+      0.5622,
+      0.6741,
+      1.3617
+     ],
+     "girdle": "PROSOMA"
+    },
+    {
+     "name": "R4",
+     "paw": [
+      -0.6192,
+      0.7526,
+      0.3836
+     ],
+     "root": [
+      -0.2025,
+      0.1791,
+      0.3431
+     ],
+     "length": 1.0702,
+     "pole": [
+      -0.5622,
+      0.6741,
+      1.3617
+     ],
+     "girdle": "PROSOMA"
+    }
+   ],
+   "pivot": [
+    0.0,
+    0.1656,
+    0.3701
+   ],
+   "cog": [
+    0.0,
+    0.1656,
+    0.0
+   ],
+   "tail": []
+  },
+  "markers": {
+   "spinnerets": {
+    "points": [
+     {
+      "bone": "ABDOMEN",
+      "at": [
+       0.0,
+       1.03,
+       0.36
+      ]
+     }
+    ],
+    "clips": [
+     "descend",
+     "land",
+     "web_throw"
+    ],
+    "why": "the abdomen's tip: the thread it hangs on leaves here (user 2026-10-09: the game draws it), the web lump is flung from here"
+   }
+  },
+  "ground_guards": [
+   {
+    "bones": [
+     "CHELICERA.L",
+     "CHELICERA.R"
+    ],
+    "axis": 0,
+    "sign": 1,
+    "floor": 0.0,
+    "max_deg": 80,
+    "points": [
+     {
+      "bone": "FANG.L",
+      "at": [
+       0.0438,
+       -0.3045,
+       0.0856
+      ]
+     },
+     {
+      "bone": "FANG.R",
+      "at": [
+       -0.0438,
+       -0.3045,
+       0.0856
+      ]
+     }
+    ],
+    "why": "the fangs hang 0.09 m above the ground: where the fore body comes down further (a bite, a landing) the jaws swing forward until the fangs' tips touch the ground"
+   },
+   {
+    "bones": [
+     "PALP.L",
+     "PALP.R"
+    ],
+    "axis": 0,
+    "sign": 1,
+    "floor": 0.0,
+    "max_deg": 80,
+    "points": [
+     {
+      "bone": "PALP_TIP.L",
+      "at": [
+       0.1888,
+       -0.4123,
+       0.1552
+      ]
+     },
+     {
+      "bone": "PALP_TIP.R",
+      "at": [
+       -0.1888,
+       -0.4123,
+       0.1552
+      ]
+     }
+    ],
+    "why": "the feelers' tips hang 0.16 m above the ground and reach 0.45 m ahead: they lift where the fore body comes down on them"
+   }
+  ]
+ },
+ "runtime": {
+  "note": "game presentation of the Hohlspinne's locomotion (exported into library.json runtime): the rest clip, each foot's own ground contact (push radius in the cover, the surface step sound's trim, how close to its rest height a foot in the motion data stands on the ground: a planned foot stands at exactly 0), no step sound of its own (user 2026-10-09: a lurking hunter, step_gap_m 0) and the gait table written by tools/blender_pixel/gait_specs.py from gaits.py (gaits, enters, turns, stand_turns)",
+  "rest_clip": "stance",
+  "foot_radius_m": 0.03,
+  "footfall_surface_db": -10.0,
+  "foot_planted_m": 0.001,
+  "step_gap_m": 0.0,
+  "gaits": {
+   "creep": {
+    "speed_mps": 0.6,
+    "loop": "creep",
+    "start": "creep_start",
+    "exits": {
+     "0": {
+      "stop": "creep_stop_l",
+      "left": "creep_left_l",
+      "right": "creep_right_l",
+      "to": {
+       "scuttle": "creep_to_scuttle_l"
+      }
+     },
+     "4": {
+      "stop": "creep_stop_r",
+      "left": "creep_left_r",
+      "right": "creep_right_r",
+      "to": {
+       "scuttle": "creep_to_scuttle_r"
+      }
+     }
+    },
+    "hop_turn": false
+   },
+   "scuttle": {
+    "speed_mps": 2.6,
+    "loop": "scuttle",
+    "start": "scuttle_start",
+    "exits": {
+     "0": {
+      "stop": "scuttle_stop_l",
+      "left": "scuttle_left_l",
+      "right": "scuttle_right_l",
+      "to": {
+       "creep": "scuttle_to_creep_l"
+      }
+     },
+     "2": {
+      "stop": "scuttle_stop_r",
+      "left": "scuttle_left_r",
+      "right": "scuttle_right_r",
+      "to": {
+       "creep": "scuttle_to_creep_r"
+      }
+     }
+    },
+    "hop_turn": true
+   }
+  },
+  "enters": {
+   "creep_start": [
+    "creep",
+    0
+   ],
+   "creep_left_l": [
+    "creep",
+    4
+   ],
+   "creep_right_l": [
+    "creep",
+    4
+   ],
+   "creep_left_r": [
+    "creep",
+    0
+   ],
+   "creep_right_r": [
+    "creep",
+    0
+   ],
+   "scuttle_start": [
+    "scuttle",
+    0
+   ],
+   "scuttle_left_l": [
+    "scuttle",
+    2
+   ],
+   "scuttle_right_l": [
+    "scuttle",
+    2
+   ],
+   "scuttle_left_r": [
+    "scuttle",
+    0
+   ],
+   "scuttle_right_r": [
+    "scuttle",
+    0
+   ],
+   "creep_to_scuttle_l": [
+    "scuttle",
+    0
+   ],
+   "creep_to_scuttle_r": [
+    "scuttle",
+    2
+   ],
+   "scuttle_to_creep_l": [
+    "creep",
+    1
+   ],
+   "scuttle_to_creep_r": [
+    "creep",
+    5
+   ]
+  },
+  "turns": {
+   "creep_left_l": -1,
+   "creep_right_l": 1,
+   "creep_left_r": -1,
+   "creep_right_r": 1,
+   "scuttle_left_l": -1,
+   "scuttle_right_l": 1,
+   "scuttle_left_r": -1,
+   "scuttle_right_r": 1,
+   "turn_left": -1,
+   "turn_fast_left": -1,
+   "turn_right": 1,
+   "turn_fast_right": 1
+  },
+  "stand_turns": {
+   "left": "turn_left",
+   "right": "turn_right",
+   "fast_left": "turn_fast_left",
+   "fast_right": "turn_fast_right"
+  }
+ }
 }

@@ -113,8 +113,28 @@ For comparison: the player walks 1.9 and runs 3.9 m/s; the Glutkäfer walks 0.3,
 Told and not objected: on the spot the beetle and the spider turn in steps, in a fight in quick steps
 (as the Glutkäfer, no hop); the spider walks in alternating fours.
 
+## Rig and animation gates (user, 2026-10-09, on pictures and the review pages)
+
+| Topic | Decision |
+|---|---|
+| Rigs | Erzknacker and Hohlspinne rigs approved on their stress poses ("Passt so"); the Glimmfalter flies and sits on the postures of its model gate |
+| Hohlspinne on a wall | It lurks **head down** |
+| Hohlspinne's thread | **The game draws it** (a line from the spinnerets upward); the export carries where the spinnerets are in every pose of the descent, the landing and the web throw |
+| Clips | All clips of the three creatures approved ("Passt so"): Erzknacker 40, Hohlspinne 37, Glimmfalter 8 |
+| Sparks as the Erzknacker feeds | **The game's particle engine**, at the mandible tips (the export carries that spot and the moments) |
+| Web lump | Form and size approved: a wound ball of thread with a trailing strand of silk, 13 cm. Colour: **always silk pale**, not the rift's element |
+| Rock splinters | Three forms approved (a long shard, a chunk, a sliver; 12 to 18 cm). Colour: **the ground's** (the game recolours them like its dust) |
+
+How the clip lists were read while building (shown with the clips, approved with them): the ram
+is the telegraph `ram_windup`, the planned charge and its own end `charge_hit` (the charge's stop
+with the blow laid over it, so no foot slides); pulling the head in is three clips (in, held, out);
+the spider's leap is two poses on the wall, three in the air while the game carries it, two on the
+ground; it dies on its back; the moth sits standing on its legs so that its folded wings rest on
+the ground.
+
 ## Open points of the cave creatures (asked before the matching step)
 
-Values (health, damage, paces), the element variants' colours on the spider and
-the moths, the glow dust (a matter or an ingredient), spawn numbers per
-difficulty tier (with the cave session), sounds (the phase's audio check).
+Values (health, damage), the element variants' colours on the spider and the
+moths, the glow dust (a matter or an ingredient), spawn numbers per difficulty
+tier (with the cave session), the grounds' tones for the rock splinters, sounds
+(the phase's audio check). All of them belong to the game package.

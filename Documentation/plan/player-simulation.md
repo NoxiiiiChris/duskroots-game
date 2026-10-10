@@ -2,9 +2,12 @@
 
 State of 2026-10-10. Branch `feature/player-simulation` (worktree
 `.claude/worktrees/player-simulation`), from `main` at `4f246f70f`.
-**Built on that branch on 2026-10-10, not merged: P0 to P6 and P8; of P7
-only the written list.** Each package's "As built" note says what differs
-from the plan. Open: the user's play test, the merge. Source: the code audit of 2026-10-09
+**Built on that branch on 2026-10-10: P0 to P6 and P8; of P7 only the
+written list.** Each package's "As built" note says what differs from the
+plan. The user played the branch and released the merge into `main` the
+same day; `main` (the rift passage, Rifthollow runtime v5) was merged into
+the branch first, and the golden record's head rewritten for v5 with the
+user's release (every row and transition unchanged). Source: the code audit of 2026-10-09
 (`Claude outputs/audit-2026-10-09.md` in the main checkout, areas gameplay,
 presentation-core, architecture, Codex B). The plan was checked against the
 code by Codex (CLI, read-only) on 2026-10-10; its corrections are worked in

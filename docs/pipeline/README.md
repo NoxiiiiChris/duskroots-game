@@ -475,13 +475,15 @@ with oval patches) was rejected by the user; the drawn one was approved.
 the user decided on (`art/blender/creatures/<id>/concept/south.png`); the model gate shows it in its
 reference row.
 
-State (2026-10-09): all three models approved by the user on the pixel renders.
+State (2026-10-09): all three models, their rigs and all their clips approved by the user; runtime v1 of the
+three creatures and their two thrown objects is exported (see "Cave creatures: rigs, gaits and clips" below).
+The game side (actors, minds, the key-ramp swap shader, spawn sites) is the next package.
 
 | Creature | Frame, size | Model | Open |
 |---|---|---|---|
-| Erzknacker | 256 px (`duskroot_pixel_creature_256`, anchor row 186); 1.1 m long, 0.91 m wide, 0.38 m high at the back (0.6 m with the crystals) | stone armour in plates with lit edges and pores, crusher mandibles, six stout legs with clawed feet; ore clusters (faceted crystals, growth bands, glints, a druse, a rock socket) and ore in the armour's joints, all in the key ramp `ore` (7 tones); amber eyes glow | rig, gaits (walk 0.4, charge 2.0 m/s), clips, the rock splinters of its slam |
-| Hohlspinne | 256 px; 1.15 m over the leg tips, 0.56 m high | dark chitin with bristle flecks, eight arched legs of three parts, a matt crescent and pale eyes in the key ramp `mark`; nothing glows | rig, gaits (creep 0.6, scuttle 2.6 m/s), clips, the thread and the web lump |
-| Glimmfalter | 128 px (anchor row 112); wingspan 0.45 m | wings and antennae drawn (a crescent on the fore wing, a ring on the hind wing, dots in the edge's scallops, all in the glow band), a modelled furry body; rig and postures built (`poses.py`: it hovers reared up by 58 degrees so its wings face the viewer, its wings beat, it sits with them folded to a roof) | the flight and sitting clips (0.7 and 3.0 m/s), hurt and death |
+| Erzknacker | 256 px (`duskroot_pixel_creature_256`, anchor row 186); 1.1 m long, 0.91 m wide, 0.38 m high at the back (0.6 m with the crystals) | stone armour in plates with lit edges and pores, crusher mandibles, six stout legs with clawed feet; ore clusters (faceted crystals, growth bands, glints, a druse, a rock socket) and ore in the armour's joints, all in the key ramp `ore` (7 tones); amber eyes glow | the game package |
+| Hohlspinne | 256 px; 1.15 m over the leg tips, 0.56 m high | dark chitin with bristle flecks, eight arched legs of three parts, a matt crescent and pale eyes in the key ramp `mark`; nothing glows | the game package |
+| Glimmfalter | 128 px (anchor row 112); wingspan 0.45 m | wings and antennae drawn (a crescent on the fore wing, a ring on the hind wing, dots in the edge's scallops, all in the glow band), a modelled furry body; rig and postures built (`poses.py`: it hovers reared up by 58 degrees so its wings face the viewer, its wings beat, it sits with them folded to a roof) | the game package |
 
 Commands:
 
@@ -490,6 +492,63 @@ Blender --background --factory-startup --python tools/blender_pixel/characters/<
 python3 tools/blender_pixel/ramp_palette.py <id> [--write]
 Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
 python3 tools/blender_pixel/build.py <id> static        # then model_gate.py <id>, ramp_variants.py <id>
+```
+
+### Cave creatures: rigs, gaits and clips (runtime v1, approved 2026-10-09)
+
+User approvals 2026-10-09 (brief, "Rig and animation gates"): both rigs on their stress poses, all clips of the
+three creatures, the web lump and the rock splinters.
+
+**Shared tools added for them** (every one is generic; the next many-legged creature copies `characters/erzknacker/`):
+
+| Tool | Role |
+|---|---|
+| `tools/blender_pixel/creature_reach.py` | pure Python: `Legs.of(character.json, forward_girdles, ...)`: the limbs of `rig_setup.plan` with their rest spots, `foot_offsets`, `planned_feet`, `fit` (a girdle turns toward its planted foot up to `max_bend`, the body comes down for the rest, a foot in the air is carried toward its root: the newt's and the Glutkäfer's rule as one function), `turned`, and `rigid` (the whole pose carried by one rotation and move: a wall, a thread, a roll onto the back). `OFF_GROUND` marks such a pose |
+| `tools/blender_pixel/creature_gait_kit.py` | pure Python: `Kit(legs, gaits, strikes, limits, turns, ride, ...)` builds the standard clips of a creature that walks on `creature_gait.py` patterns: `stance`, per gait the loop, `_start`, `_stop_l/_r`, `_left_l/_r`, `_right_l/_r`, the gait changes `<a>_to_<b>_l/_r`, `turn_left/right` and the quick `turn_fast_left/right`; `specs()`, `runtime()` (the gait table), `check()` (`creature_gait.clip_faults` plus the reach of every pose), `report()`. A creature's `gaits.py` holds its numbers and the body's ride and adds its own clips (`Clip` with a `body` overlay: the Erzknacker's `charge_hit`) |
+| `tools/blender_pixel/plan_measure.py` | Blender: measures `rig_setup.plan` on a built master (`--write`), refuses girdles without one shared pivot, prints how far each leg is stretched at rest |
+| `tools/blender_pixel/creature_ground.py` | Blender: reports every key pose in which a part of the posed mesh is lower than `--below` under the ground, with the bone that owns the lowest vertex. A sprite has no ground to hide behind |
+| `creature_actions.guarded` (character.json `rig_setup.ground_guards`) | as a pose is keyed, each guard turns its `bones` about `axis` by the least angle that keeps its `points` (riding on their bones) `floor` m above the ground, in the listed order (the Erzknacker: head, mandibles, feelers; the Hohlspinne: jaws, feelers). Poses with the key `_off_ground` are left alone. Creatures without the key are keyed exactly as before (proof below) |
+| `rig_setup.markers` (`creature_motion.py`, `creature_export.py`) | spots the game needs per pose and cannot read from a sprite: `{name: {"points": [{"bone", "at"}], "clips": [...]}}` -> library.json `markers_m` `{name: {clip: [[left, forward, up] per pose]}}` in game metres (the Erzknacker's `jaws` between the mandible tips: sparks; the Hohlspinne's `spinnerets`: the thread's end and where the web lump leaves) |
+| `tools/blender_pixel/creature_thrown.py` | Blender: a creature's small thrown object as its own figure, modelled from triangles (`fx_meshes.py`) on flat tones of the parent's ramps (`fx_bands`), with the parent's light, palette and ramps (checked); a `characters/<id>/build_master.py` holds the model and its poses. The Eisschnepfe's shard stays as it is (cut from the bird's model) |
+| `creature_export.py` | a flier without walking clips (the Glimmfalter) still gets its `runtime` (the flight table), `pixel_size` and `ground_anchor` |
+
+**Lessons built into them.** A scaled COG (squash) takes every IK leg off its foot (up to 3 px here): the cave
+creatures' pose helpers have no squash. glTF keeps a guide bone's direction but its tail only where it has
+exactly one child: a girdle bone is defined from joint to joint. A part thinner than three pixels renders as
+outline only (the web lump's loose threads became one thick tapering strand).
+
+| Creature | Rig | Locomotion | Clips | Runtime |
+|---|---|---|---|---|
+| Erzknacker | COG, BODY, ABDOMEN, THORAX (front and middle legs), HEAD, wing cases, mandibles with tips, feelers, six legs of three bones on IK with poles; the legs stand 64 % stretched | `gaits.py` on the kit: tripod `walk` 0.4 m/s (6 poses) and `charge` 2.0 m/s (4 poses, each tripod stands 0.3 of the cycle), 27 planned clips incl. `charge_hit_l/_r` (the charge's stop with the ram's blow laid over it; gait-table exit `hit`); step sound by distance (`runtime.step_gap_m` 0.4) | `idle`, `idle_scent`, `idle_whet`, `feed` (`spark_ms`), `threaten` (`clack_ms`), `strike`, `ram_windup` (telegraph, then `charge_start`), `shell_in` / `shell_hold` / `shell_out`, `slam` (0.7 s telegraph), `hurt`, `death` | `game/assets/runtime/creatures/erzknacker/v1/`: 40 clips, 1672 frames |
+| Hohlspinne | COG under the fore body, PROSOMA (all eight legs), ABDOMEN, jaws with fangs, feelers with tips, eight legs of three bones on IK; the pointed foot hangs on its control | `gaits.py` on the kit: alternating fours, `creep` 0.6 m/s (8 poses) and `scuttle` 2.6 m/s (4 poses, a four stands 0.35 of the cycle), 25 planned clips; no step sound of its own (`step_gap_m` 0) | `idle`, `idle_clean`, `idle_feel`, `bite`, `flinch`, `web_throw` (0.7 s telegraph, the lump leaves on the fling), `hurt`, `death` (on its back), `wall_lurk` and `wall_leap` (head down; `wall_lift_m`: its middle up the wall from the pivot), `descend` and `land` (`hang_lift_m`, `thread_ms`) | `.../hohlspinne/v1/`: 37 clips, 1720 frames |
+| Glimmfalter | as at the model gate (no legs on IK: it flies and sits) | none planned: `runtime.flight` (modes `flutter`, `glide`, `scatter`; it turns on the beat) and `pace_mps` (0.7 wandering, 3.0 scattering) for `FragmentFlight` | `flutter` 6, `glide` 3, `scatter` 4, `sit` 4, `takeoff`, `land`, `hurt`, `death` (`fall_ms`, `land_ms`, `dust_ms`); flight clips carry `flight_lift_m` 0.32 (24 px) like the Eisschnepfe's | `.../glimmfalter/v1/`: 8 clips, 288 frames |
+| Web lump | `characters/hohlspinne_lump/` (profile `duskroot_pixel_creature_96`) | | `fly` 4 poses: a wound ball of 0.22 m master with a trailing strand; always silk pale (user) | `.../hohlspinne_lump/v1/`: 32 frames |
+| Rock splinters | `characters/erzknacker_splinter/` (three splinters in one master, each on its own bone) | | `fly_a`, `fly_b`, `fly_c`, 4 poses each; the game recolours the stone ramp to the ground (user) | `.../erzknacker_splinter/v1/`: 96 frames |
+
+Checked (2026-10-09): `gaits.check()` clean for both walkers (52 planned clips); Blender's reach check clean for
+every planned and keyed pose (4 mm); `creature_ground.py`: no pose of the three creatures lower than 3 cm
+under the ground (the spider's wall poses reach below their pivot on purpose); exported motion data: a planted
+foot drifts at most 0.14 mm (26 and 24 travel clips), the loops' paces are exactly 0.4, 2.0, 0.6 and 2.6 m/s;
+the Erzknacker's planning moved into the kit with poses, specs, gait table and check fingerprint-identical;
+the action builder's change proved on the Glutkäfer (`walk`, `hurt` and `death` rendered from a rebuilt master
+copy: all 136 frames pixel-identical to v2); code review by the reviewer agent done and fixed (a girdle check
+that could not fail, one row list shared by a standing clip's travel, a marker export that would have been
+dropped silently, dead names, three copies of "show an action on a reset rig" now `creature_rig.show_action`),
+after which the planned clips are fingerprint-identical and 800 sample frames of the three creatures and all
+128 frames of the thrown objects render pixel-identical from the rebuilt masters; full suite green (11535 checks).
+Not seen in the game (no game code yet): everything; the game package builds the actors.
+
+Commands:
+
+```text
+Blender --background <master.blend> --python tools/blender_pixel/plan_measure.py -- <id> <limb names> [--write]
+python3 tools/blender_pixel/gait_specs.py <id>
+Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
+Blender --background <master.blend> --python tools/blender_pixel/creature_ground.py -- <id> [--below 0.03] [clip ...]
+python3 tools/blender_pixel/build.py <id> <clips>; python3 tools/blender_pixel/pose_sheet.py <id> <clip> --scale 2
+python3 tools/blender_pixel/creature_export.py <id> --version v1
+python3 tools/blender_pixel/gait_review.py <id>; python3 tools/blender_pixel/compare.py --creature <id>
+Blender --background --factory-startup --python tools/blender_pixel/characters/<thrown id>/build_master.py
 ```
 
 ## Elementals (branch `feature/elementals`, 2026-10-09, pilot in work)
@@ -819,6 +878,19 @@ user 2026-10-03, merged into main 2026-10-04; its walk, run and trudge got 6 pos
 | Game | `PlayerStride` (`game/scripts/gameplay/player_stride.gd`, new): advances a pose when the body has covered the pose's way along the figure's way; the figure is drawn on the body and moves on with it between two poses, while a ground spot moves on by each pose's planned way for the feet's ground contact (`_anchor`, `foot_spots()`). `Player`: `ActorFeet` (per-foot footfalls; airborne feet set down quietly, the landing keeps its own sound), the run shows from a stand when sprinting and stays through a reversal (`RUN_FROM_PACE`), the player's frames are built once and shared (`Player.shared_sprite_frames`, warmed up by the App while the title shows: about 1 s of loading no longer falls inside a world's 10 s start deadline). `PlayerClips` keeps only the overlays (gestures, idle variants, channel pose, knockback) and the gait state; turns, transitions and the stall tracking moved to `PlayerStride`. `FootstepDust` keeps landings, water entry, idle ripples and swim strokes (strides are the feet's). Swim plays its clip at 1x (deep water is still parked). Removed: `MAX_LOCOMOTION_FPS`, `FPS_CAPPED_LOCOMOTION`, `LOCOMOTION_STATES`, the cycle-metres playback and the registry `walkCycleMetres`, `runCycleMetres`, `wadeCycleMetres`, `trudgeCycleMetres`, `walkAnimationRate`. `GaitWalker.looping()` added. The Animation Lab's "Clips" tab lists the planned clips |
 | Checked | Validation 2026-10-04: `gaits.check()` clean for all 69 clips; the final clips plan identically to the 6-pose clips the user played in v3 (poses, travel, lead, beats compared); every one of the 2360 frames of v4 is bit-identical to its frame in v3 (the renamed clips compared against their `…6` names), so the 42 approved keyed clips (1216 frames) are still bit-identical to v1/v2; render QA passed for every re-rendered clip; the export's planted-foot drift check and the review page's row check pass; headless Godot import without script errors; two Sonnet code reviews (no bug; stale comments and small nits fixed). The user played the game three times on 2026-10-04 and approved the last ("Ruckeln ist weg - 6 Posen. Passt jetzt alles."). Not checked: trudging on snow and the swim gait's rest (review fix) were still not seen deliberately. The in-game slide measurements of 2026-10-03 (a standing foot 4 mm walking straight, 29 mm per step on diagonals, 50 mm for a 45 degree turn, 38 mm for a change into the run) described the withdrawn stepping variant and no longer describe what the screen shows; they still describe the ground-contact spots. Earlier (2026-10-03): wading seen in the generated world; prop stage "creatures": day pixel-identical to the baseline before the package, night only the player's pulsing glow (channel difference 1) |
 | Commands | `python3 tools/blender_pixel/gait_specs.py rifthollow`; `Blender --background --factory-startup --python tools/blender_pixel/characters/rifthollow/build_master.py -- --save`; `python3 tools/blender_pixel/build.py rifthollow static <clips>`; `python3 tools/blender_pixel/godot_export.py rifthollow --version v4 --activate`; `python3 tools/blender_pixel/gait_review.py rifthollow`; `Godot --path game --script res://tests/capture_gait_review.gd -- strides|scenario creature=rifthollow` |
+
+### Rifthollow (runtime v5, 2026-10-10): the way through a rift
+
+Two keyed clips for stepping through a rift gate (A4.8 caves; form "a genie drawn into its lamp", user 2026-10-09; poses approved in all eight directions 2026-10-10): `rift_pull` (6 poses of 100 ms: caught, the legs run into a tail, swaying over a thin tail, drawn down, going in, the last puff) and `rift_throw` (6 poses, 100/100/100/200/200/200 ms: a wisp, billowing out, filling out, snapped free in the air, the crouch, coming up). Both play in place over the sprite's ground point, which is the rift's middle while the tail stands in it.
+
+| Point | State |
+|---|---|
+| Poses | `characters/rifthollow/actions_rift.py`, helper `_genie(thin, long, body, sway, arms, head, turn)`. **Even scales only**: the legs' IK does not solve under an uneven parent scale (the first draft scaled the COG thin and long: the legs missed the feet and sheared, which drew an arrowhead at the tail's tip and crossed legs). The COG shrinks evenly to a waist (`thin ** WAIST`), each `THIGH` thins and stretches along its own axes (the shin inherits it), both IK feet stand in the rift's middle at `thin * TIP` of their size, the hips stand `OVER_REACH` out of the stretched legs' reach so the legs are straight, `SPINE` scales the upper body back to `body`, `ROOT` rolls the figure about the rift (the sway) and the spine leans back by `COUNTER` of it |
+| Runtime | `game/assets/runtime/characters/rifthollow/v5/` (2456 frames, 872 directional clips, 113 clips); the registry points to it; v4 is removed from the repo (user 2026-10-10). Backups in `~/Desktop/Duskroot_Archive/`: `2026-10-10_rifthollow_master_before_rift_clips.blend` sha256 `6f013e58cf81a79ff12983de18808f1778ecded8e7ce73909f296172f4bcff3f`, `2026-10-10_rifthollow_v4_runtime.zip` sha256 `88b52695f2f835df834a5292ce9f76c6d70a5488dd00f14c38401cc1eecccc4b` (4723 files, read back), all sums in `2026-10-10_rifthollow_before_rift_clips.sha256` |
+| Game | `RiftPassage` (`game/scripts/presentation/rift_passage.gd`) carries the held body with the pose shown: to the rift while `rift_pull` plays (`PULL_WAY`), from the rift to the landing in a small arc while `rift_throw` plays (`THROW_WAY`, `THROW_LIFT`; the contact shadow stays on the ground). `WorldSpaces` runs it as the states `PULLING` (before the raster closes) and `THROWING` (after it has opened); the figure is hidden in between. A missing clip fails closed: the raster alone is the way |
+| Checked | the master was rebuilt and every one of the 113 clips rendered fresh (render QA passed for all); all 2360 frames of v4 are pixel-identical in v5 (decoded pixels), `motion.json` is identical but for its version; headless import without errors; `game/tests/test_cave_travel.gd` (the pull comes first and the raster waits, the figure is gone while the raster runs and thrown out after it, the body's place and its shadow pose by pose, the way without the clips) |
+| Cost | a fresh worktree has no `build/`: the export needs every clip rendered (about 35 minutes for 113 clips beside other sessions) |
+| Commands | `Blender --background --python-expr "import runpy; ns=runpy.run_path('tools/blender_pixel/characters/rifthollow/build_master.py', run_name='x'); ns['build'](save=True)"`; `python3 tools/blender_pixel/build.py rifthollow <clips>`; `python3 tools/blender_pixel/godot_export.py rifthollow --version v5 --activate`; a mock without touching the master: `build(save=False, save_copy=build/rift_mock/rifthollow_rift.blend)` and `build.py rifthollow rift_pull rift_throw --blend build/rift_mock/rifthollow_rift.blend --out build/rift_mock/out` |
 
 ## World contact of every mob (`ActorContact`, user 2026-10-01)
 

@@ -1,4 +1,4 @@
-# Duskroots state — 2026-10-09
+# Duskroots state — 2026-10-10
 
 At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
 detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
@@ -12,7 +12,7 @@ test, then the alpha release (Steam Playtest app, date open).
 
 - Phases A1 to A4.5 and A4.7 (terrain v6, closed 2026-09-30).
 - Rifthollow: 31 clips plus the movement batch (wade, trudge, stagger,
-  knockback, death, respawn, swim); planned locomotion, runtime v4.
+  knockback, death, respawn, swim, the way through a rift); planned locomotion, runtime v5.
 - World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`, `BlowHold`.
 - Locomotion rework, complete (2026-10-09): foundation, Moosling, Rifthollow, Fadenfuchs,
   Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (hops by a gait table, gel spit, v4;
@@ -26,15 +26,15 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: caves with discovery built (world.md §3.2), three cave creatures modelled, the elementals
-  (mini bosses) piloted with earth; next the rift clips, tunnel mode, finds, water, spawns. Wheel built.
+- A4.8: caves, discovery and the figure's way through a rift built (world.md §3.2), three cave creatures
+  exported (v1; game side open), elementals piloted with earth; next tunnel mode, finds, water, spawns.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
   the play test. `test_eisschnepfe_gaits` wobbles (touch pose height, 3 of 6 runs red).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
-- Player simulation (branch `feature/player-simulation`, unmerged): intent, actor id, stillness,
-  phases, `player.gd` split, authority tick; plan `Documentation/plan/player-simulation.md`.
+- Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
+  split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
 
 ## Next
 

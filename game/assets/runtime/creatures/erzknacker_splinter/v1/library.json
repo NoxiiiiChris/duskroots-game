@@ -1,0 +1,116 @@
+{
+ "schema_version": 2,
+ "character": "erzknacker_splinter",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_96",
+ "frame_size": [
+  96,
+  96
+ ],
+ "pivot": [
+  48,
+  72
+ ],
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "fly_a": true,
+  "fly_b": true,
+  "fly_c": true
+ },
+ "timing_ms": {
+  "fly_a": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "fly_b": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "fly_c": [
+   100,
+   100,
+   100,
+   100
+  ]
+ },
+ "height_px": {
+  "fly_a": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "fly_b": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "fly_c": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "fly_a": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "fly_b": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "fly_c": [
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "events": {},
+ "frame_semantics": {
+  "fly_a": [
+   "flat",
+   "edge",
+   "back",
+   "edge_back"
+  ],
+  "fly_b": [
+   "flat",
+   "edge",
+   "back",
+   "edge_back"
+  ],
+  "fly_c": [
+   "flat",
+   "edge",
+   "back",
+   "edge_back"
+  ]
+ },
+ "pose_style": {
+  "fly_a": "neutral",
+  "fly_b": "neutral",
+  "fly_c": "neutral"
+ }
+}

@@ -3,8 +3,10 @@ extends SceneTree
 ## in one biome; the player is taken to the nearest rift of a tier and
 ## steps through it and back.
 ##   rift_day, rift_night  the rift gate on the terrain
+##   pull_1..6             the rift draws the figure in, pose by pose
 ##   sog_out_1..3          the Riss-Sog closing on the overworld
 ##   sog_in_1..3           the Riss-Sog opening the cave
+##   throw_1..6            the cave's rift throws the figure out, pose by pose
 ##   cave_arrival          the arrival hall in the cave view, with the way back
 ##   cave_wide             the same from further out
 ##   cave_hall, cave_deep  the next hall and the cave's deepest room
@@ -97,9 +99,13 @@ func run() -> void:
 		push_error("The rift did not open")
 		quit(1)
 		return
-	if memory.is_empty(): await _sog("sog_out",WorldSpaces.CLOSING)
+	if memory.is_empty():
+		await _poses("pull",WorldSpaces.PULLING)
+		await _sog("sog_out",WorldSpaces.CLOSING)
 	while spaces._state!=WorldSpaces.OPENING: await process_frame
-	if memory.is_empty(): await _sog("sog_in",WorldSpaces.OPENING)
+	if memory.is_empty():
+		await _sog("sog_in",WorldSpaces.OPENING)
+		await _poses("throw",WorldSpaces.THROWING)
 	while spaces.busy(): await process_frame
 	app.player.controls_enabled = false
 	if not memory.is_empty():
@@ -190,6 +196,19 @@ func _sog(shot: String, state: int) -> void:
 		while app.spaces._state==state and (Time.get_ticks_msec()-started)/1000.0<float(SOG_SHOTS[index]): await process_frame
 		if app.spaces._state!=state: return
 		await _save("%s_%d" % [shot,index+1])
+
+## Shoots every pose of the figure's clip while the spaces are in `state`
+## (nothing when the runtime lacks the clip: the state never comes).
+func _poses(shot: String, state: int) -> void:
+	while app.spaces.busy() and app.spaces._state<state: await process_frame
+	var last := -1
+	while app.spaces._state==state:
+		var pose := int(app.player.visual.frame)
+		if pose==last:
+			await process_frame
+			continue
+		last = pose
+		await _save("%s_%d" % [shot,pose+1])
 
 func _shoot(shot: String) -> void:
 	for i in range(SETTLE_FRAMES): await process_frame

@@ -37,11 +37,13 @@ CLIPS_2026_09_30 = ["run_turn", "run_stop", "strike_right", "strike_left", "idle
                     "sit_edge_down", "sit_edge", "sit_edge_up", "sit_chair_down", "sit_chair", "sit_chair_up"]
 # Second batch (user style picks 2026-10-01): gaits, status, death/respawn, swimming.
 CLIPS_2026_10_01_BODY = ["wade_idle", "stagger", "knockback", "death", "respawn", "swim", "swim_idle"]
+# Stepping through a rift (A4.8 caves; user pose approval 2026-10-10): drawn in, thrown out.
+CLIPS_2026_10_10_RIFT = ["rift_pull", "rift_throw"]
 # The keyed clips (approved pose by pose); the planned locomotion comes from gaits.py (PLANNED).
 KEYED_ANIMATIONS = ["idle", "jump", "sprint_jump", "fall",
                     # A4.5 (user pose approval 2026-09-28, review round 5): four directions each
                     "climb", "climb_exit", "lie_down", "sleep", "get_up", *CLIPS_2026_09_30,
-                    *CLIPS_2026_10_01_BODY]
+                    *CLIPS_2026_10_01_BODY, *CLIPS_2026_10_10_RIFT]
 GAITS = gait_specs.load_gaits("rifthollow")
 PLANNED = list(GAITS.CLIPS)
 # The physics' paces the registry hands to player.gd: the ones the gaits are planned for.
@@ -62,6 +64,8 @@ _SPECS = json.loads((TOOLS / "characters" / "rifthollow" / "character.json").rea
 for _date, _clips in (("2026-09-30", CLIPS_2026_09_30), ("2026-10-01", CLIPS_2026_10_01_BODY)):
     CLIP_APPROVALS.update({name: f"User style pick {_date} (clip review page, style "
                                  f"{_SPECS[name]['pose_style_level'].split()[0].rstrip(',')})" for name in _clips})
+CLIP_APPROVALS.update({name: "User pose approval 2026-10-10 (genie drawn into its lamp, eight directions, style neutral)"
+                       for name in CLIPS_2026_10_10_RIFT})
 CLIP_APPROVALS.update({name: PLANNED_APPROVAL for name in PLANNED})
 
 
