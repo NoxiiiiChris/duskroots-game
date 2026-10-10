@@ -19,6 +19,7 @@ user; open details are asked, not decided.
 | Size | **A disc of 48 px** (24 HUD units), chosen on mockups at 48 and 40 px |
 | Scope | **Attacks and spells first.** The element symbols stay for now; the wheel's other icons stay in the revamp of A8.5 |
 | Symbols (after round 1) | The first anchor sheets were rejected: the user could not tell what the motifs were, and they were not real pixel art. Every icon is **a symbol that names itself** (as in the references: fist, sword, shield, eye, snowflake) and **real low-resolution pixel art like the references**: a true grid, flat colours, no glow. The normal attack is a **punch that sends out a ring**: its icon is a fist with an impact ring |
+| Anchor sheet (2026-10-11) | Round 2 is approved: sheet `2026-10-11_codex_S0_r2_g24_c1`, brought onto the grid, is the **style target for every further icon**, and its nine symbols fit. The art grid is **48 pixels**, one per screen pixel (a 24 grid would mean drawing every icon by hand). The attack is named **Rissschlag** (EN Rift strike); "Rissschnitt" was a name from the wheel's build |
 
 ## 2. Consequences of the shape
 
@@ -42,7 +43,7 @@ picture is painted as a full square; the disc is a mask.
 | Value | Size | Why |
 |---|---|---|
 | Master canvas | a full-bleed square, 48 x 48 screen pixels at HUD scale 2 | The disc's size on the band |
-| Art grid | 24 art pixels shown doubled, or 48 at one screen pixel each (open, §8) | The references are drawn at 16 to 32 art pixels; 24 is the coarse grid that fits the disc with whole pixels |
+| Art grid | 48 x 48, one art pixel per screen pixel | The image tool draws finer than a 24 grid whatever it is told, and reducing its sheet to 24 turns the symbols to mud; 48 keeps them |
 | Disc | 48 screen pixels across (24 HUD units) | The band is 26 units wide; entries stand 28 units apart on the arc, which leaves 4 units between discs |
 | Symbol | fills the central circle, about 80 percent of the picture's width | The corners are lost to the disc; nothing that carries the meaning stands there |
 
@@ -91,7 +92,7 @@ Fight (layer Fokusform), all in the player's element:
 
 | Entry | Symbol |
 |---|---|
-| The attack (strike), a punch that sends out a ring | a fist with an impact ring |
+| Rissschlag (strike), a punch that sends out a ring | a fist with an impact ring |
 | Klinge (blade) | a sword with a slash trail |
 | Wucht (force) | a hammer with an impact star |
 | Faden (thread) | a whip cord in an S-curve with a loop |
@@ -161,11 +162,8 @@ enters the game on a passing check alone.
 
 - Whether the element symbols are redone by the same path, and whether the
   revamp of A8.5 uses it for the wheel's other icons (after the anchor sheet).
-- The art grid inside the 48 px disc: 24 art pixels shown doubled (the
-  references' coarse look) or 48 at one pixel each; round 2 of the anchor
-  sheet is generated in both.
-- The attack's name: the wheel calls it "Rissschnitt" (a name from the wheel's
-  build, never asked), the attack is a punch.
-- The symbol of every spell and node, on its sheet.
+- The symbol of every further spell and node, on its sheet (the anchor's nine
+  are approved).
+- The colour ramps of the nine elements, on the proof sheet of §5.
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).

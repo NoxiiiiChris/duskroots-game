@@ -13,9 +13,19 @@ anything enters `game/`.
   pixel art (soft glow, fine uneven pixels, small sparks, two landscapes).
   Lesson: an icon is a **symbol**, named by its silhouette, drawn as
   low-resolution pixel art.
-- **Round 2 (master prompt v2):** every subject is a universal symbol taken
-  from the vocabulary of the user's references (fist, sword, hammer, shield,
-  eye, snowflake ...); hard rules for the pixel grid and the colour count.
+- **Round 2 (2026-10-11, master prompt v2): approved.** Every subject is a
+  universal symbol taken from the vocabulary of the user's references (fist,
+  sword, hammer, shield, eye, snowflake ...); hard rules for the pixel grid
+  and the colour count. The user chose sheet `2026-10-11_codex_S0_r2_g24_c1`
+  as the **anchor sheet** (all nine symbols fit) and the **48 grid**; snapped
+  to 48 it is `~/Downloads/Inspo/ability_icons/anchor_S0.png`. Asked for a 24
+  grid, the image tool still drew finer; `snap.py` to 24 turned it to mud.
+
+From the first batch after S0 the anchor goes first, and `{anchor_line}` reads:
+"the first (A) is the approved anchor sheet of this icon set and the style
+target: match its pixel size, its dark ground with one ring behind the symbol,
+its outlines, its tone count and how large its symbols sit; never repeat one
+of its symbols; ". For S0 it was empty.
 
 ## Attachments (every run, in this order)
 
@@ -54,8 +64,8 @@ You are drawing one sheet of original pixel-art ability icons for Duskroots,
 a dark, cozy exploration and building game. They are HUD symbols: a player
 must name each one at a glance, at thumbnail size.
 
-Attached images: the first six are style references, the seventh (L) is the
-sheet layout, the eighth (W) shows the HUD dial. From the references take the
+Attached images: {anchor_line}the next six are style references, then L, the
+sheet layout, and W, the HUD dial. From the references take the
 craft: real low-resolution pixel art, bold universal symbols (a fist, a
 sword, a shield, an eye, a snowflake), flat colour clusters, about five tones
 per icon, a dark ground. Use the same universal symbol language, but draw
@@ -168,7 +178,8 @@ the game.
 4. Home call [teal]: a small house with a pointed roof inside a spiral ring.
 5. Imprint [teal]: two identical cubes side by side, the left one solid, the
    right one drawn as a bright outline only.
-6. A second take on the icon named after the S0 review.
+6. Imprint, a second take [teal]: a stamp with a handle pressing down on a
+   square block that shows the same pattern as the stamp's face.
 ```
 
 The Rissgeflecht nodes follow with the tree (A6) as sheets T1 to T4.
