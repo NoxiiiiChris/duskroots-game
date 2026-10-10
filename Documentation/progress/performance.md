@@ -6,8 +6,9 @@ world-start measurements. The targets (stable 60 fps and an edit visible in
 ≤150 ms, alpha-plan §3.1; the world start inside 10 s, §7.2) are measured and
 met in a final test between the closed Playtest of A9 (a private setting,
 target Spring 2027) and the alpha release (alpha-plan §11), so it includes the
-effects of the visual finish of §16. The 10 s start fail-safe in the code
-(`START_DEADLINE_USEC`) stays active. The performance session planned after
+effects of the visual finish of §16. The 10 s start fail-safe of that time
+(`START_DEADLINE_USEC`) is gone from the code: a world start has no deadline
+(user 2026-10-09). The performance session planned after
 the A4.7 merge was stopped after its first measurements; this log keeps them
 so the final test starts from them. Nothing was changed in the game.
 
@@ -133,3 +134,38 @@ Measure first; every look change goes to the user with before/after shots.
   (`terrain_presenter.gd:340`). Not fixed in this session; fixed on
   2026-09-30 on `fix/terrain-job-eviction` (evicting a chunk now drops its
   waiting jobs; see the development log).
+
+## Performance clean-up, readings of 2026-10-10 (evening)
+
+Branch `feature/perf-streaming` at `f283dfb3e` (packages 2, 4 and the first
+part of 5), seed 1, noon, 1280x800 windowed, vsync off, M4 MacBook Air. No
+Godot and no Blender ran beside it; Spotlight was indexing (about one and a
+half cores). Plan: `Documentation/plan/performance.md`.
+
+- Walk of 45 s at 3.9 m/s (`measure_streaming.gd`): median 22.8 ms, p95
+  31.9, p99 44.0, worst frame 94.6; 75 of 1875 frames over 33 ms. No unready
+  chunk in view, jobs pending in view 0.4 % of the frames, cover pending
+  4.9 %. World start 9.8 s (the world itself 7.7 s).
+- The streaming step's peak 16.3 ms, all of it one job: a creature `spawn`.
+  Cover jobs no longer lead it (before the split a cover build led with
+  19.6 ms).
+- **Prop planning (`WorldPropField.place`) peaks at 29.7 ms** in one physics
+  tick, outside the job budget: the largest single hitch left.
+- Terrain shadow steps at the spawn (`measure_terrain_shadows.gd`, four
+  interleaved rounds): high (full) 20.4 ms, medium (efficient) 16.5, low
+  (fast) 17.9; wall vertices 461,886 and 127,794. **Low is not faster than
+  medium** in any round (13.2, 17.4, 18.4, 18.7 against 11.6, 16.4, 16.6,
+  17.2), with under a third of the vertices: the walls' vertex count is not
+  what the shadow pass costs.
+- `test_cave_travel`: 44 checks, 0 failures (it had failed twice beside
+  renders).
+- A baseline walk on `1a3e69ce4` was started for a before and after, but a
+  Blender render and a Godot import of other sessions began during it
+  (median 40.0 ms, start 21.5 s): not usable. The comparison is still owed.
+
+The thin bright lines along chunk and cell borders: they are in the shadow
+tool's picture taken before any step is switched, and in a plain capture as
+soon as vsync is off; with vsync on the same view shows none. They are also
+there on the branch's base on `main` (`7350812f7`, vsync off). So they are
+older than this branch, are not caused by the shadow setting, and a player
+who turns VSync off sees them. Cause not found.

@@ -88,28 +88,28 @@ Readings of 2026-10-10 (second session, machine still loaded: shares only):
 
 ## 4. Open points found on the way
 
-- `test_cave_travel` failed twice on 2026-10-10 with different checks
-  ("the world is ready" among them) while three Blender processes ran; it
-  was green on 2026-10-09. Its wait is bounded. Re-run on a quiet machine
-  first; if it still fails, find the commit.
+- `test_cave_travel`: green on the quiet machine (2026-10-10, 44 checks);
+  its two failures were the load of three Blender processes.
 - `test_load_job` failed once on "the test world is removed" and passed on
   the repeat (2026-10-09). Not looked at.
-- Thin bright lines along chunk and cell borders in the shadow tool's
-  pictures. Checked 2026-10-10: a plain capture of the same view (seed 1,
-  noon, 1280x800) shows none, neither on `main` (`4f246f70f`) nor on this
-  branch. They come with something the measuring tool does (the switching
-  of the steps, vsync off or the long run). The tool now saves
-  `mode_<spot>_before.png` before the first switch: compare it at the quiet
-  run. If the lines come with the switching, the setting itself is at
-  fault and must be fixed before the merge.
+- Thin bright lines along chunk and cell borders: found 2026-10-10 to come
+  with **vsync off** (plain capture, seed 1, noon), not with the shadow
+  steps, and to be on `main` already (`7350812f7`). Not this plan's defect,
+  but a player with VSync off sees them; cause unknown, handed on as its own
+  task.
+- Readings of the quiet run are in `Documentation/progress/performance.md`.
+  What they say for the next packages: prop planning peaks at 29.7 ms in a
+  physics tick (package 5, now the first thing to do); a creature spawn job
+  takes 16.3 ms (make it divisible or load ahead); the low shadow step is
+  not faster than the medium one (ask the user: drop it or find out why
+  before more settings are built on it); the median of 22.8 ms is the
+  steady render cost, which only packages 7 and 8 touch.
+- The before and after walk against `1a3e69ce4` is still owed (other
+  sessions started work during the baseline run).
 - `main` is 12 commits ahead of the branch's base (`7350812f7`): merge it
   into the branch before the full suite at the plan's end.
-- The quiet baseline (package 1) is still open: the machine was loaded all
-  through the second session. Packages 2 and 4 have no frame readings yet.
 - The player returned to the spawn in the measuring tool's cliff spot
   (`CoverSpot.go`): no reading in front of a cliff yet.
-- `Documentation/progress/performance.md` still names `START_DEADLINE_USEC`,
-  which no longer exists in the code.
 - After an edit a chunk casts from its ground mesh until its new walls
   arrive from the worker (wall steps only).
 
