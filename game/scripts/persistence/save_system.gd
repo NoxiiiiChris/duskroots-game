@@ -4,6 +4,9 @@ const Schema = preload("res://scripts/gameplay/save_schema.gd")
 const MAX_BYTES := 2097152
 ## One save per catalogue world (WorldCatalogue.save_path); there is no
 ## global slot and no import of older formats (user decision 2026-09-24).
+## Every answer carries `ok` and a `code` ("SAVE_DONE", "SAVE_CHECKSUM",
+## "INCOMPATIBLE_SCHEMA", ...) with an optional `detail`, never a text: this
+## side knows no language.
 var base_path: String
 var last_duration_ms := 0
 
@@ -19,26 +22,26 @@ func has_save() -> bool:
 func read_file(path: String) -> Dictionary:
 	var file := FileAccess.open(path,FileAccess.READ)
 	if file==null:
-		return failure(DuskrootLocale.t("MSG_SAVE_OPEN"))
+		return failure("SAVE_OPEN")
 	if file.get_length()>MAX_BYTES:
-		return failure(DuskrootLocale.t("MSG_SAVE_SIZE"))
+		return failure("SAVE_SIZE")
 	var text := file.get_as_text()
 	file.close()
 	var json := JSON.new()
 	if json.parse(text)!=OK or not json.data is Dictionary:
-		return failure(DuskrootLocale.t("MSG_SAVE_MALFORMED"))
+		return failure("SAVE_MALFORMED")
 	var envelope: Dictionary = json.data
 	if envelope.get("format")!="duskroot" or not envelope.get("data") is String or not envelope.get("checksum") is String:
-		return failure(DuskrootLocale.t("MSG_SAVE_ENVELOPE"))
+		return failure("SAVE_ENVELOPE")
 	if envelope.data.sha256_text()!=envelope.checksum:
-		return failure(DuskrootLocale.t("MSG_SAVE_CHECKSUM"))
+		return failure("SAVE_CHECKSUM")
 	if json.parse(envelope.data)!=OK:
-		return failure(DuskrootLocale.t("MSG_SAVE_PAYLOAD"))
+		return failure("SAVE_PAYLOAD")
 	var migrated := Schema.migrate(json.data)
 	if not migrated.ok:
 		return migrated
 	if not Schema.validate(migrated.state):
-		return failure(DuskrootLocale.t("MSG_SAVE_VALUES"))
+		return failure("SAVE_VALUES")
 	Schema.normalize(migrated.state)
 	return migrated
 
@@ -50,51 +53,51 @@ func load_game() -> Dictionary:
 			return candidate
 		if candidate.ok:
 			candidate.recovered = not suffix.is_empty()
-			candidate.message = DuskrootLocale.t("MSG_SAVE_RECOVERED") if candidate.recovered else DuskrootLocale.t("MSG_SAVE_LOADED")
+			candidate.code = "SAVE_RECOVERED" if candidate.recovered else "SAVE_LOADED"
 			last_duration_ms = Time.get_ticks_msec()-start
 			return candidate
 	last_duration_ms = Time.get_ticks_msec()-start
-	return failure(DuskrootLocale.t("MSG_SAVE_NONE"))
+	return failure("SAVE_NONE")
 
 func save_game(state: Dictionary) -> Dictionary:
 	var start := Time.get_ticks_msec()
 	if not Schema.validate(state):
-		return failure(DuskrootLocale.t("MSG_SAVE_INVALID_STATE"))
+		return failure("SAVE_INVALID_STATE")
 	if FileAccess.file_exists(base_path):
 		var existing := read_file(base_path)
 		if existing.get("code")=="INCOMPATIBLE_SCHEMA":
-			return failure(DuskrootLocale.t("MSG_SAVE_INCOMPATIBLE_EXISTING"))
+			return failure("SAVE_INCOMPATIBLE_EXISTING")
 	var directory := ProjectSettings.globalize_path(base_path.get_base_dir())
 	var error := DirAccess.make_dir_recursive_absolute(directory)
 	if error!=OK:
-		return failure(DuskrootLocale.t("MSG_SAVE_DIR")+error_string(error))
+		return failure("SAVE_DIR",error_string(error))
 	var serialized := JSON.stringify(state)
 	var envelope := JSON.stringify({"format":"duskroot","checksum":serialized.sha256_text(),"data":serialized})
 	var temporary := base_path+".tmp"
 	var file := FileAccess.open(temporary,FileAccess.WRITE)
 	if file==null:
-		return failure(DuskrootLocale.t("MSG_SAVE_TEMP"))
+		return failure("SAVE_TEMP")
 	file.store_string(envelope)
 	file.flush()
 	error = file.get_error()
 	file.close()
 	if error!=OK or not read_file(temporary).ok:
-		return failure(DuskrootLocale.t("MSG_SAVE_VERIFY"))
+		return failure("SAVE_VERIFY")
 	# Copy only verified generations. A corrupt primary must never displace a
 	# good recovery backup. Every destination is replaced by same-directory rename.
 	if read_file(base_path).ok:
 		if read_file(base_path+".bak1").ok:
 			error = copy_atomic(base_path+".bak1",base_path+".bak2")
 			if error!=OK:
-				return failure(DuskrootLocale.t("MSG_SAVE_ROTATE"))
+				return failure("SAVE_ROTATE")
 		error = copy_atomic(base_path,base_path+".bak1")
 		if error!=OK:
-			return failure(DuskrootLocale.t("MSG_SAVE_BACKUP"))
+			return failure("SAVE_BACKUP")
 	error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(base_path))
 	last_duration_ms = Time.get_ticks_msec()-start
 	if error!=OK:
-		return failure(DuskrootLocale.t("MSG_SAVE_COMMIT")+error_string(error))
-	return {"ok":true,"message":DuskrootLocale.t("MSG_SAVE_DONE") % last_duration_ms}
+		return failure("SAVE_COMMIT",error_string(error))
+	return {"ok":true,"code":"SAVE_DONE","detail":last_duration_ms}
 
 func copy_atomic(source: String, destination: String) -> Error:
 	var staging := destination+".tmp"
@@ -105,5 +108,7 @@ func copy_atomic(source: String, destination: String) -> Error:
 		return ERR_FILE_CORRUPT
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(staging),ProjectSettings.globalize_path(destination))
 
-func failure(message: String) -> Dictionary:
-	return {"ok":false,"message":message}
+## A refusal: its code and, where one belongs to it, a detail (an engine
+## error's name). The menu side turns codes into text (SaveMessages).
+func failure(code: String, detail: Variant = "") -> Dictionary:
+	return {"ok":false,"code":code,"detail":detail}

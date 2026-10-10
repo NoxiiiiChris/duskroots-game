@@ -290,6 +290,9 @@ commands = [
     # What a save holds, byte for byte: the same play of the authority
     # writes the golden save, and the golden save survives load and write.
     ('save-identity-tests', ['--headless', '--script', 'res://tests/test_save_identity.gd']),
+    # The authority's player tick without an app: clock, day change, sprint,
+    # effects, the respawn wait and when a save is due.
+    ('authority-tick-tests', ['--headless', '--script', 'res://tests/test_authority_tick.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

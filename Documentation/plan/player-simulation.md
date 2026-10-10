@@ -1,13 +1,16 @@
 # Player simulation plan: ready for co-op without a change in feel
 
 State of 2026-10-10. Branch `feature/player-simulation` (worktree
-`.claude/worktrees/player-simulation`), from `main` at `4f246f70f`. Nothing
-is built. Source: the code audit of 2026-10-09
+`.claude/worktrees/player-simulation`), from `main` at `4f246f70f`.
+**Built on that branch on 2026-10-10, not merged: P0 to P6 and P8; of P7
+only the written list.** Each package's "As built" note says what differs
+from the plan. Open: the user's play test, the merge. Source: the code audit of 2026-10-09
 (`Claude outputs/audit-2026-10-09.md` in the main checkout, areas gameplay,
 presentation-core, architecture, Codex B). The plan was checked against the
 code by Codex (CLI, read-only) on 2026-10-10; its corrections are worked in
-and the lines below were read again. Nothing was run: whether the body's
-movement repeats exactly in a headless run is unverified until P1.
+and the lines below were read again (they are the lines of `4f246f70f`;
+the packages have moved them). P1 settled that the body's movement repeats
+exactly in a headless run with `--fixed-fps 60`.
 
 ## 1. Goal and limits
 
@@ -110,6 +113,19 @@ Acceptance:
 - The golden record is kept in `game/tests/fixtures/`. It proves repeatable
   behaviour on this stage, not equality with live play; the play test at the
   end of the plan stays necessary.
+
+As built (2026-10-10): `game/tests/test_player_motion.gd` on the stage
+`tests/fixtures/motion_stage.gd`, in the real app (`motion_stage_app.gd`),
+28 sequences, 3700 ticks, 326 transitions; the golden record is
+`tests/fixtures/player_motion_golden.json`. Two records of the unchanged
+code were byte-equal; nothing was narrowed. The run needs
+`--fixed-fps 60` (one physics tick per frame, so the sprite's clips step
+with the body); the test measures the frames and fails without it. The
+clip layer's random idle variants get a fixed seed. A strike is started
+on the body (the stage has no rift tool); the stage has no base either:
+`tests/test_scripted_moves.gd` covers bed, ladder, panel, menu, respawn
+and the showcase on a test world. A deliberately shifted record (2 mm in
+one row) fails the test.
 
 ### P2. The player's intent
 
@@ -365,6 +381,37 @@ Only what A5 needs to start, and only if the user wants it here (section 4):
 The remote body itself, its interpolation, delay and error bounds, its
 contacts and the wire format are A5.
 
+Decided 2026-10-10 (user): P7's code (`motion_snapshot`) is A5's; only the
+list is written here.
+
+What a remote body cannot derive itself, because it does not move through
+physics, and so must arrive as an event or be derived from what is shown:
+- floor and wall state (`is_on_floor`, `is_on_wall`) and `wedged`
+  (`PlayerStep.update_wedged`): the local tick reads them from this tick's
+  slide contacts;
+- the real velocity (`get_real_velocity` in `_move`), which picks walk or
+  run and feeds the stride's pace;
+- the step's result (`PlayerStep.climb`: a lift or a hop) and the jump's
+  and the fall's phase changes (`PlayerJump`, `PlayerFall.update`); the
+  three phase values of P5 are the natural content of a snapshot;
+- the fall's report (`fell`, `PlayerFall.watch`): fall damage is charged on
+  the falling machine and must not be charged again from a copy;
+- foot placement (`_place_feet`): it reads `grounded()` and the body's
+  height as the floor under the feet.
+
+Single-player assumptions that remain:
+- `WorldImpacts` and `SlagPuddle` know one body; a mob's drop goes to the
+  one player the director knows (`MobDirector.credited_actor`);
+- the app's edit authority answers one actor's position
+  (`App._configure_edit_authority`);
+- `BaseController._all_asleep` compares with this machine's actor only;
+- the session feeds `AuthorityPlayerTick` one actor, and it performs the
+  save itself (a scene-free save needs a persistence interface for the
+  terrain and structure flushes of `WorldSpaces.flush_all`);
+- `DuskrootSession.actor_id` is the constant `SOLO_ACTOR`; the authority
+  still creates `"local"`, the transport still names its host `"local"`,
+  and the save check accepts exactly one player with that key.
+
 ### P8. The authority's player tick behind an interface
 
 Narrow on purpose:
@@ -386,6 +433,19 @@ Acceptance: a headless test ticks the object without an `App` and sees the
 clock, the effects and the save-due decision; `test_load_job` passes; saved
 files are byte-equal before and after for the same play.
 
+As built (2026-10-10): `AuthorityPlayerTick`
+(`scripts/gameplay/authority_player_tick.gd`) holds the clock, the day
+change, the sprint charge, effects and lava per actor, the wait between
+defeat and respawn and the autosave's time; its head states the order.
+`DuskrootSession` feeds it one actor and keeps the presentation, the
+body's reset on a new day and the save. The save system and the schema
+answer `{ok, code, detail}` and know no language; `SaveMessages`
+(`scripts/presentation/save_messages.gd`) gives every code its text.
+`tests/test_authority_tick.gd` ticks the object without an app;
+`tests/test_save_identity.gd` plays the authority directly and through the
+tick object: both write the bytes of the golden save, which the code
+before P3 wrote.
+
 ## 4. Questions for the user (one batch, before P1)
 
 1. Release to restructure movement and input code under the trajectory test.
@@ -398,6 +458,12 @@ files are byte-equal before and after for the same play.
 5. The save contradiction of section 1 (conversion on load today, automatic
    migration planned for servers, silent migration forbidden): which rule
    holds. This plan touches none of it either way.
+
+Answers (user, 2026-10-10): 1 released. 2 this plan first. 3 P8 here, P7
+to A5 (only its list here). 4 a new golden record is written only after
+the user accepted the changed movement in a play test; date and reason go
+into the commit and into the record's head. 5 decided with A5; until then
+nothing changes.
 
 ## 5. Risks, ranked
 
