@@ -1,0 +1,159 @@
+{
+ "version": 1,
+ "slots": [
+  "ground_0",
+  "ground_1",
+  "symbol_0",
+  "symbol_1",
+  "symbol_2",
+  "symbol_3",
+  "symbol_4",
+  "neutral_0",
+  "neutral_1",
+  "neutral_2",
+  "outline",
+  "glint"
+ ],
+ "neutral": [
+  "424850",
+  "858d96",
+  "cdd5db"
+ ],
+ "elements": {
+  "rift": {
+   "ground": [
+    "011823",
+    "023947"
+   ],
+   "symbol": [
+    "024b5a",
+    "045f6f",
+    "109198",
+    "44ded0",
+    "adf4d3"
+   ],
+   "outline": "020c12",
+   "glint": "dafad3"
+  },
+  "nature": {
+   "ground": [
+    "011a14",
+    "113326"
+   ],
+   "symbol": [
+    "19482d",
+    "235b2a",
+    "438b32",
+    "86c34c",
+    "c3e467"
+   ],
+   "outline": "020d0a",
+   "glint": "f0f79a"
+  },
+  "earth": {
+   "ground": [
+    "230917",
+    "4c1b27"
+   ],
+   "symbol": [
+    "6f2b1f",
+    "8a4f30",
+    "b67a47",
+    "ddaa68",
+    "edd4a6"
+   ],
+   "outline": "18020d",
+   "glint": "f6eed9"
+  },
+  "water": {
+   "ground": [
+    "011429",
+    "022e57"
+   ],
+   "symbol": [
+    "02417c",
+    "035fa1",
+    "168ed5",
+    "2ab8ef",
+    "9ae2ef"
+   ],
+   "outline": "010b18",
+   "glint": "d3f7f6"
+  },
+  "flame": {
+   "ground": [
+    "2b0710",
+    "620d1b"
+   ],
+   "symbol": [
+    "7e1318",
+    "ad1816",
+    "f53317",
+    "fa931a",
+    "fcda6c"
+   ],
+   "outline": "190206",
+   "glint": "fcf4c2"
+  },
+  "frost": {
+   "ground": [
+    "041034",
+    "0c2a69"
+   ],
+   "symbol": [
+    "193d85",
+    "2752a0",
+    "5f94db",
+    "9dc9f6",
+    "c9e4fa"
+   ],
+   "outline": "00042b",
+   "glint": "ecf6fd"
+  },
+  "sun": {
+   "ground": [
+    "280b12",
+    "581c12"
+   ],
+   "symbol": [
+    "683515",
+    "844f19",
+    "bf8620",
+    "f4c428",
+    "fbe474"
+   ],
+   "outline": "190207",
+   "glint": "faf6c5"
+  },
+  "moon": {
+   "ground": [
+    "0f0f2d",
+    "26265a"
+   ],
+   "symbol": [
+    "373578",
+    "4c4997",
+    "7f7fbb",
+    "babadc",
+    "dddcef"
+   ],
+   "outline": "070327",
+   "glint": "f3f3f8"
+  },
+  "star": {
+   "ground": [
+    "180a2d",
+    "381a5c"
+   ],
+   "symbol": [
+    "4e257d",
+    "6933a2",
+    "a162de",
+    "d3aaf2",
+    "eed3f6"
+   ],
+   "outline": "0e0321",
+   "glint": "f9f0f8"
+  }
+ }
+}

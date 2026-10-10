@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "art": 48,
+ "sheets": {
+  "S0": {"file": "2026-10-11_codex_S0_r2_g24_c1_snap48.png", "grid": "3x3"},
+  "S1": {"file": "2026-10-11_codex_S1_r1_g48_c1_snap48.png", "grid": "3x3"},
+  "S2": {"file": "2026-10-11_codex_S2_r1_g48_c1_snap48.png", "grid": "3x2"}
+ },
+ "icons": [
+  {"id": "strike", "layer": "fight", "sheet": "S0", "picture": 1, "colour": "player"},
+  {"id": "blade", "layer": "fight", "sheet": "S0", "picture": 2, "colour": "player"},
+  {"id": "force", "layer": "fight", "sheet": "S0", "picture": 3, "colour": "player"},
+  {"id": "thread", "layer": "fight", "sheet": "S0", "picture": 4, "colour": "player"},
+  {"id": "shard", "layer": "fight", "sheet": "S0", "picture": 5, "colour": "player"},
+  {"id": "break_wave", "layer": "spell", "sheet": "S1", "picture": 1, "colour": "player"},
+  {"id": "discharge", "layer": "spell", "sheet": "S1", "picture": 2, "colour": "player"},
+  {"id": "earth_thrust", "layer": "spell", "sheet": "S1", "picture": 3, "colour": "earth"},
+  {"id": "ember_breath", "layer": "spell", "sheet": "S0", "picture": 6, "colour": "flame"},
+  {"id": "frost_breath", "layer": "spell", "sheet": "S1", "picture": 4, "colour": "frost"},
+  {"id": "glide", "layer": "spell", "sheet": "S1", "picture": 5, "colour": "player"},
+  {"id": "matter_pull", "layer": "spell", "sheet": "S1", "picture": 6, "colour": "player"},
+  {"id": "rift_shield", "layer": "spell", "sheet": "S0", "picture": 7, "colour": "player"},
+  {"id": "rift_sight", "layer": "spell", "sheet": "S1", "picture": 7, "colour": "player"},
+  {"id": "reshape", "layer": "spell", "sheet": "S1", "picture": 8, "colour": "player"},
+  {"id": "rift_bridge", "layer": "spell", "sheet": "S0", "picture": 8, "colour": "player"},
+  {"id": "root_grip", "layer": "spell", "sheet": "S1", "picture": 9, "colour": "nature"},
+  {"id": "scoop", "layer": "spell", "sheet": "S2", "picture": 1, "colour": "water"},
+  {"id": "lure", "layer": "spell", "sheet": "S2", "picture": 2, "colour": "player"},
+  {"id": "soul_call", "layer": "spell", "sheet": "S2", "picture": 3, "colour": "player"},
+  {"id": "home_call", "layer": "spell", "sheet": "S2", "picture": 4, "colour": "player"},
+  {"id": "imprint", "layer": "spell", "sheet": "S2", "picture": 6, "colour": "player"},
+  {"id": "light_seed", "layer": "spell", "sheet": "S0", "picture": 9, "colour": "player"}
+ ]
+}

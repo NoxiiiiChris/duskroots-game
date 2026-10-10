@@ -44,6 +44,25 @@ def snap_picture(picture: Image.Image, art: int, colours: int) -> Image.Image:
     return snapped
 
 
+def plain_pictures(sheet: Image.Image, cols: int, rows: int) -> list[Image.Image]:
+    """The pictures of a plain sheet (equal squares, no gutters) in reading order."""
+    art = sheet.width // cols
+    if sheet.size != (cols * art, rows * art):
+        raise SystemExit(f"a plain sheet of {cols}x{rows} squares does not measure {sheet.size}")
+    return [sheet.crop((col * art, row * art, (col + 1) * art, (row + 1) * art)) for row in range(rows) for col in range(cols)]
+
+
+def enlarged(pictures: list[Image.Image], cols: int, zoom: int) -> Image.Image:
+    """Equal square `pictures` in rows of `cols` on paper, with hard pixels: the copy for the eye."""
+    rows = -(-len(pictures) // cols)
+    pitch = pictures[0].width + ZOOM_GAP
+    large = Image.new("RGB", ((cols * pitch + ZOOM_GAP) * zoom, (rows * pitch + ZOOM_GAP) * zoom), PAPER)
+    for index, picture in enumerate(pictures):
+        large.paste(picture.resize((picture.width * zoom, picture.height * zoom), Image.NEAREST),
+                    ((index % cols * pitch + ZOOM_GAP) * zoom, (index // cols * pitch + ZOOM_GAP) * zoom))
+    return large
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("sheet", type=Path)
@@ -60,19 +79,16 @@ def main() -> int:
     key = tuple(int(args.key[k:k + 2], 16) for k in (0, 2, 4))
     across, down = picture_spans(sheet, cols, rows, 0.0, key)
     plain = Image.new("RGB", (cols * args.art, rows * args.art))
-    pitch = args.art + ZOOM_GAP
-    large = Image.new("RGB", ((cols * pitch + ZOOM_GAP) * args.zoom, (rows * pitch + ZOOM_GAP) * args.zoom), PAPER)
-    for row, (top, bottom) in enumerate(down):
-        for col, (left, right) in enumerate(across):
-            snapped = snap_picture(sheet.crop((round(left), round(top), round(right), round(bottom))), args.art, args.colours)
-            plain.paste(snapped, (col * args.art, row * args.art))
-            large.paste(snapped.resize((args.art * args.zoom, args.art * args.zoom), Image.NEAREST),
-                        ((col * pitch + ZOOM_GAP) * args.zoom, (row * pitch + ZOOM_GAP) * args.zoom))
+    pictures = [snap_picture(sheet.crop((round(left), round(top), round(right), round(bottom))), args.art, args.colours)
+                for top, bottom in down for left, right in across]
+    for index, snapped in enumerate(pictures):
+        plain.paste(snapped, (index % cols * args.art, index // cols * args.art))
+    large = enlarged(pictures, cols, args.zoom)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     plain.save(args.out)
-    enlarged = args.out.with_name(args.out.stem + "_large.png")
-    large.save(enlarged)
-    print(args.out, plain.size, enlarged, large.size)
+    large_path = args.out.with_name(args.out.stem + "_large.png")
+    large.save(large_path)
+    print(args.out, plain.size, large_path, large.size)
     return 0
 
 
