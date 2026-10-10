@@ -116,6 +116,7 @@ func _point_at(point: Vector3) -> void:
 	var ground: Dictionary = app.world_root.terrain_ray(point.x,point.z,app.player.get_rid())
 	var at: Vector3 = ground.position if not ground.is_empty() else point
 	var screen: Vector2 = app.camera.unproject_position(at)
+	app.tool.aimer.pointer = RiftToolAim.Pointer.HELD
 	Input.warp_mouse(screen)
 	var motion := InputEventMouseMotion.new()
 	motion.position = screen
