@@ -13,6 +13,8 @@ extends SceneTree
 ##   * every entry of the old strip, rings and list is reachable on the wheel
 ##     and has a name and an icon; the HUD's lines, stepped opening and
 ##     matter flashes;
+##   * the pointer aims the tool only in the focused window, and a capture
+##     can park it;
 ##   * nothing of the old selection UI is left.
 
 const FRAME := 1.0/60.0
@@ -69,10 +71,25 @@ func run() -> void:
 	_check_input()
 	_check_zoom()
 	_check_reach()
+	_check_pointer()
 	_check_hud()
 	_check_leftovers()
 	print("MODE WHEEL TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
+
+## The mouse aim (2026-10-10: the reach ring showed in captures and for a
+## pointer lying outside the window, taken for a render fault).
+func _check_pointer() -> void:
+	var view := Rect2(0,0,1440,900)
+	check(RiftToolAim.pointer_in_window(true,Vector2(720,450),view),"the pointer in the focused window aims the tool")
+	check(not RiftToolAim.pointer_in_window(true,Vector2(2038,1462),view) and not RiftToolAim.pointer_in_window(true,Vector2(-4,450),view),"a pointer outside the window aims at nothing")
+	check(not RiftToolAim.pointer_in_window(false,Vector2(720,450),view),"a window without focus aims at nothing")
+	var aim := RiftToolAim.new()
+	check(aim.pointer==RiftToolAim.Pointer.LIVE,"the aim follows the live pointer by default")
+	aim.pointer = RiftToolAim.Pointer.PARKED
+	check(not aim._pointer_aims(Vector2(720,450)),"a parked pointer never aims")
+	aim.pointer = RiftToolAim.Pointer.HELD
+	check(aim._pointer_aims(Vector2(2038,1462)),"a held pointer aims wherever it is")
 
 func _wheel() -> ModeWheel:
 	var wheel := ModeWheel.new()
