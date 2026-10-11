@@ -56,7 +56,8 @@ Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 Package states: 1 done (readings in the log; the before and after only by
 its order), 2 done, 3 closed (seam walls struck by the user 2026-10-10; the
 separate render thread tried on 2026-10-11: no gain), 4 done, 5 done, 5b
-half done, 8 struck (2026-10-11), 6, 7 and 9 open (section 6).
+half done, 8 struck (2026-10-11), 6 built (2026-10-11, its open ends in
+section 6), 7 and 9 open (section 6).
 
 ## 3. What the readings say (seed 1, noon, 1280x800, M4 MacBook Air)
 
@@ -270,6 +271,36 @@ Open:
   - Open for a free, cool machine: how many generation tasks run while
     loading and at which priority (low priority holds them to three of the
     pool's ten threads; single trials read 5.8 to 11 s and settle nothing).
+  - **Built on 2026-10-11** (`81a8b8a52` to `f635aa67f`; readings in the
+    log's last section):
+    - 6a: a field sample is an array read by `TerrainSample` slots; a
+      wall's cliff check reads levels only and is bounded by the cells'
+      levels; dry cells skip the lake passes; tops emit without arrays; a
+      sample's own top is memoised. The 25 start chunks mesh in about
+      300 ms a chunk alone (459 before); every fingerprint is equal. Pure
+      moves: `TerrainContourTops`, `TerrainContourEdits`.
+    - 6c: `TerrainStreams._claim` / `_publish`: a trace or region is
+      computed once, other askers wait (`test_stream_caches.gd`).
+    - 6b: `SpawnSearch`: the anchor and the starter's spot on one pool
+      task; `open_world` holds the main thread about 0.45 s instead of
+      1.5 s (`test_spawn_search.gd`).
+    - 6d: the start area's waiting jobs count before the reveal; the
+      covered 3D world is not drawn before the warm-up phase.
+  - **Open ends of package 6:**
+    - Thread scaling of the mesher is not read cleanly yet (another
+      session's game ran: four tasks at once took about twice as long
+      each, before and after). Left in the mesher by the profile: the
+      cliff relief's emission (about 68 ms a chunk), `_bands`' polygon
+      building, the sampling (`natural_at`, about 55 ms).
+    - 6d in a window: the reveal's picture with the 3D world hidden until
+      the warm-up, and what that gains; the time from READY to the reveal
+      (cover builds and warm-up, about 0.5 s headless) is unchanged.
+    - One frame of 0.6 to 0.8 s while loading (headless): the first
+      Fadenfuchs's spawn job. Not looked into; whether it is there in a
+      window is open.
+    - The world object's first creation (about 0.45 s inside
+      `open_world`).
+    - `generated_world.gd` is at about 690 lines (654 before): to split.
 - **7. Further settings** (section 5): streaming reach, render resolution,
   shadow resolution, each built switchable with pictures and frame times;
   the preset rule by device.

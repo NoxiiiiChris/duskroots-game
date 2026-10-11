@@ -361,3 +361,46 @@ an int key, a packed array read and a new Vector3 scale (x1.2).
 order of size): eight low-priority tasks while loading 5.8 s of generation
 (6.5 s with four), eight at high priority 11 s, four at high priority
 7.9 s. Not kept: single runs on a warm machine do not settle it.
+
+
+## Package 6 built, readings of 2026-10-11 (late)
+
+Seed 1, M4 MacBook Air, headless scratch scripts; another session's game
+ran beside every reading (load average 5 to 11), so only best passes and
+shares are given and no reading of the thread scaling is clean.
+
+**The mesher's profile before** (25 start chunks, overriding subclasses,
+so with overhead: 508 ms a chunk against 408 plain): `_bands` 309 ms for
+1,010 triangles (the walls: their look 92 ms, their collision 78 ms, 63 of
+it `cliff_across`, which built two full samples a wall), the flat path
+75 ms for 6,782 triangles, sampling 73 ms, the two lake passes 36 ms. Not
+the lakes but the walls were the largest part.
+
+| Step | Start chunks alone (ms a chunk, best pass) |
+|---|---|
+| Before | 459 |
+| Samples as arrays (`81a8b8a52`) | 370 |
+| Cliff levels, dry cells, tops (`80f2de708`) | 294 |
+| Level bound, own top (`eb1faba6a`) | about 300 (within the noise) |
+
+The profile after: 318 ms plain; left are the cliff relief 68 ms, the
+flat path 56 ms, sampling 56 ms, the walls' collision 52 ms (its level
+reads 38 ms before the bound), the band tops 29 ms. Four tasks at once
+took 1.8 to 2.4 times as long each in every reading, function by function
+alike, before and after: that looks like the cores (another game running),
+not like one contended function. The bench's fingerprints (`843cc2a1885c6eca`,
+`8fccb436733eda11`, `d5452d05b79a8978`) and those of the start chunks of
+seeds 1 and 7 held after every step.
+
+**The stream caches** (`84f3a35f0`): 223 and 225 traces and regions for
+the 25 regions round the spawn of seeds 1 and 7, the same asked in order,
+backwards and from eight threads; the test's run fell from 23 to 10 s.
+
+**A start** (headless, two runs each): `open_world` held the main thread
+1438 and 1545 ms before, 437 to 680 ms after (`530bed995`); the anchor
+arrives about 1.5 s after the request, READY at 7.3 to 9.5 s, the reveal
+0.5 s later. The call was held by two searches, not one: the world's
+anchor and, in `MobDirector.configure`, the starter's spot (about 1 s
+while the caches were cold). One frame of 0.6 to 0.8 s stands in every
+start: the first Fadenfuchs's spawn job.
+
