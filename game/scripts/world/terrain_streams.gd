@@ -152,15 +152,17 @@ func _claim(memo: Dictionary, key: Variant) -> Variant:
 		(cached as Mutex).unlock()
 	return null
 
-## Stores a claimed key's value and lets the waiting threads go on. A
-## computation that broke off (a script error: no Dictionary) is not kept;
-## the key is free again and the next asker computes it, as before the
-## single flight. Nothing may fail between _claim and _publish: the
+## Stores a claimed key's value and lets the waiting threads go on. Every
+## computation makes its result read-only as its last step (_region, _run):
+## one that broke off on a script error hands back an empty dictionary that
+## is not (a debug build's typed default), or nothing. Such a value is not
+## kept; the key is free again and the next asker computes it, as before
+## the single flight. Nothing may fail between _claim and _publish: the
 ## computation is a function of its own, called from the claiming one.
 func _publish(memo: Dictionary, key: Variant, value: Variant) -> void:
 	_lock.lock()
 	var flight: Mutex = memo[key]
-	if value is Dictionary: memo[key] = value
+	if value is Dictionary and (value as Dictionary).is_read_only(): memo[key] = value
 	else: memo.erase(key)
 	_lock.unlock()
 	flight.unlock()
