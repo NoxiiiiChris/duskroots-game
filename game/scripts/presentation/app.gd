@@ -478,6 +478,16 @@ func _advance_load() -> void:
 	if world_root is GeneratedWorld: world_root.behind_loading_screen = false
 	_world_ready_reached(load_epoch)
 
+## The 3D world behind the loading screen is not drawn while it is still
+## put together (2026-10-11): the backdrop covers it, and its draws took the
+## frame's time from the load. From the warm-up phase on it is drawn again,
+## so its shaders compile and its meshes are on the GPU before the reveal.
+func _hide_loading_world() -> void:
+	var hidden := app_state=="loading" and backdrop.visible and load_job!=null and load_job.running() \
+		and not load_job.phase_done(LoadJob.SURROUNDINGS)
+	var view := get_viewport()
+	if view.disable_3d!=hidden: view.disable_3d = hidden
+
 ## What must be loaded and drawn before a world is revealed (LocalLoadJob).
 func warm_sources() -> Array:
 	return [shared_preload,warmup]
@@ -488,6 +498,7 @@ func place_camera() -> void:
 
 func _process(delta: float) -> void:
 	if load_job!=null: load_job.poll()
+	_hide_loading_world()
 	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))

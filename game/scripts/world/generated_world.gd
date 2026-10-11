@@ -206,9 +206,24 @@ func load_progress() -> Dictionary:
 
 ## Work still open before the start area shows complete (LocalLoadJob,
 ## A4.95): edit rebuilds and the cover builds within `metres` of the spawn.
-## Chunk admissions further out are streaming, not the start.
+## Chunk admissions further out are streaming, not the start. The waiting
+## jobs of the chunks in that reach count too (2026-10-11: their props and
+## creatures were placed after the reveal).
 func start_area_pending(metres: float) -> int:
-	return _dirty.size()+_rebuilds.size()+_swapping.size()+prop_field.plans_open()+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
+	return _dirty.size()+_rebuilds.size()+_swapping.size()+prop_field.plans_open()+_jobs_within(metres)+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
+
+## The waiting jobs of the chunks that reach within `metres` of the spawn.
+func _jobs_within(metres: float) -> int:
+	if _jobs.is_empty(): return 0
+	var low := ChunkRuntimeCoordinator.coord_for_position(spawn_anchor-Vector3(metres,0.0,metres))
+	var high := ChunkRuntimeCoordinator.coord_for_position(spawn_anchor+Vector3(metres,0.0,metres))
+	var near := {}
+	for y in range(low.y,high.y+1):
+		for x in range(low.x,high.x+1): near[ChunkRuntimeCoordinator.key_for(ChunkCoord.create(x,y))] = true
+	var count := 0
+	for entry: Dictionary in _jobs:
+		if near.has(entry.chunk): count += 1
+	return count
 
 func is_ready_for_play() -> bool:
 	return status in ["READY","FAILED_FALLBACK"]
