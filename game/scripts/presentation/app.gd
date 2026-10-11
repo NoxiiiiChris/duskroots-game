@@ -44,6 +44,7 @@ var menu_items: Control
 ## Column the current screen adds its entries to (menu_button).
 var menu_target: Control
 var diagnostics: Label
+var display_adapter: DisplaySettingsAdapter
 var ui_layer: CanvasLayer
 ## The rift tool HUD and its artefact panels (paused with the world).
 var tool_layer: CanvasLayer
@@ -122,7 +123,8 @@ func _ready() -> void:
 	DuskrootLocale.install()
 	var numbers_adapter := DamageNumbersSettingsAdapter.new()
 	quality_adapter = GraphicsQualitySettingsAdapter.new()
-	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window()),quality_adapter])
+	display_adapter = DisplaySettingsAdapter.new(get_window())
+	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),display_adapter,quality_adapter])
 	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
 		catalogue_root = "user://duskroot_test_runs/worlds"
 	catalogue = WorldCatalogue.new(catalogue_root)
@@ -699,7 +701,11 @@ func build_ui() -> void:
 	menu_scrim.hide()
 	# Developer diagnostics remain separate from the player HUD.
 	diagnostics = label("",13,Color("c9ceb5"))
-	diagnostics.visible = "--debug-ui" in OS.get_cmdline_user_args()
+	# Shown by the setting (DisplaySettingsAdapter.SHOW_FPS) or the flag.
+	var forced := "--debug-ui" in OS.get_cmdline_user_args()
+	diagnostics.visible = forced or display_adapter.show_fps
+	diagnostics.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	display_adapter.fps_shown = func(shown: bool) -> void: diagnostics.visible = forced or shown
 	diagnostics.position = Vector2(28,28)
 	hud.add_child(diagnostics)
 	# Floating menus (redesign 2026-09-24): a full-canvas root without any

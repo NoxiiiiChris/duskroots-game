@@ -197,6 +197,14 @@ func run() -> void:
 	menu.defaults()
 	menu.apply()
 	check(TerrainShadowMesh.mode==TerrainShadowMesh.FULL and app.settings.value(TerrainShadowMesh.SETTING)==TerrainShadowMesh.FULL,"Defaults restores today's picture")
+	# The frame rate display: off by default, the row reaches the HUD's label.
+	check(not app.display_adapter.show_fps and (app.diagnostics==null or not app.diagnostics.visible),"the frame rate is hidden by default")
+	(right("ShowFps") as InkControls.Option).step(1)
+	menu.apply()
+	check(app.display_adapter.show_fps and (app.diagnostics==null or app.diagnostics.visible),"the frame rate row shows the HUD's frame rate")
+	(right("ShowFps") as InkControls.Option).step(-1)
+	menu.apply()
+	check(not app.display_adapter.show_fps,"and hides it again")
 	# Back discards the draft, closes the book and returns to the title.
 	menu.show_category("general")
 	await process_frame

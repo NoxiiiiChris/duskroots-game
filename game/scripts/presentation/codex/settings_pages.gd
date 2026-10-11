@@ -157,6 +157,8 @@ static func _quality(page: CodexPage, menu: SettingsMenu) -> void:
 	_preset(page,menu)
 	_option(page,menu,TerrainShadowMesh.SETTING,QUALITY_KEYS.map(_t)).name = "TerrainShadows"
 	page.note(_t("SET_TERRAIN_SHADOWS_NOTE"))
+	# The Display page's sheet is full: the frame rate row sits here.
+	_toggle(page,menu,DisplaySettingsAdapter.SHOW_FPS).name = "ShowFps"
 
 static func _audio(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(TAB_KEYS["audio"]))

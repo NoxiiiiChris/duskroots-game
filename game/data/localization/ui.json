@@ -807,6 +807,10 @@
   "en": "High casts the terrain's shadow from every stone. Medium and Low cast it from simpler walls and run faster.",
   "de": "Hoch wirft den Geländeschatten aus jedem Stein. Mittel und Niedrig werfen ihn aus einfacheren Wänden und laufen schneller."
  },
+ "SET_SHOW_FPS": {
+  "en": "Show frame rate",
+  "de": "Bildrate anzeigen"
+ },
  "SET_VSYNC": {
   "en": "VSync",
   "de": "VSync"
