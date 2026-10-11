@@ -1,0 +1,31 @@
+{
+ "version": 1,
+ "parts": {
+  "socket": [
+   59,
+   58
+  ],
+  "chosen": [
+   60,
+   59
+  ],
+  "hub": [
+   62,
+   61
+  ],
+  "small": [
+   35,
+   33
+  ]
+ },
+ "source": {
+  "file": "2026-10-11_codex_dial_parts_r1.png",
+  "sha256": "34723fa04656e2832c56773c1a97d1d5942a23a3557b36293c7e83735104b49f"
+ },
+ "sha256": {
+  "socket.png": "e842d32407b6de8774d83b97a2b219275a2168169f9d8cc0cc88d5dfa826ecd8",
+  "chosen.png": "3bee0c11af00b2b6626217b68f88ef7508273d6f14e25b46ce28921e9c0cfa96",
+  "hub.png": "252cfbc076f88a8772abaabd35a7749850e9c049d77065b57cc7d0a8c64b7d74",
+  "small.png": "2483dd819f186bd8fd201b68c739c6526e95ce2539c5d83e4f771c1495e5e9b4"
+ }
+}

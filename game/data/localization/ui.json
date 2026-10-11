@@ -1632,8 +1632,8 @@
   "de": "Fokusform"
  },
  "WHEEL_FORM_STRIKE": {
-  "en": "Rift slash",
-  "de": "Rissschnitt"
+  "en": "Rift strike",
+  "de": "Rissschlag"
  },
  "WHEEL_FORM_BLADE": {
   "en": "Blade",
@@ -1714,5 +1714,37 @@
  "FIND_PLANT": {
   "en": "Glow Plant",
   "de": "Leuchtpflanze"
+ },
+ "CREATURE_GLUTKAEFER": {
+  "en": "Ember Beetle",
+  "de": "Glutkäfer"
+ },
+ "CREATURE_EISSCHNEPFE": {
+  "en": "Ice Snipe",
+  "de": "Eisschnepfe"
+ },
+ "CREATURE_KIESELMOLCH": {
+  "en": "Pebble Newt",
+  "de": "Kiesel-Molch"
+ },
+ "CREATURE_ERZKNACKER": {
+  "en": "Ore Cracker",
+  "de": "Erzknacker"
+ },
+ "CREATURE_HOHLSPINNE": {
+  "en": "Hollow Spider",
+  "de": "Hohlspinne"
+ },
+ "CREATURE_GLIMMFALTER": {
+  "en": "Glimmer Moth",
+  "de": "Glimmfalter"
+ },
+ "CREATURE_SLIME": {
+  "en": "Slime",
+  "de": "Schleim"
+ },
+ "CREATURE_ELEMENTAL_EARTH": {
+  "en": "Rubble Warden",
+  "de": "Geröllwächter"
  }
 }

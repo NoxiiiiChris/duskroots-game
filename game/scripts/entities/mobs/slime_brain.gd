@@ -59,6 +59,10 @@ const SPIT_FIRST := Vector2(1.0,3.0)
 ## blows on the ground and takes nothing from them.
 const CHILL_SLOW := 0.35
 const CHILL_SECONDS := 1.0
+## Nature: its touch poisons (damage per second and stack, seconds; user
+## 2026-10-11, test values).
+const POISON_DPS := 1.5
+const POISON_SECONDS := 8.0
 const EMBER_REACH := 0.5
 const EMBER_SECONDS := 2.0
 const EMBER_BURN_SHARE := 0.6
@@ -183,7 +187,10 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 
 ## What its touch and its spit do beside their damage (StatusEffects entries).
 func touch_effects() -> Array:
-	return [{"id":"chilled","duration":CHILL_SECONDS,"magnitude":CHILL_SLOW}] if entity.primary_element=="frost" else []
+	match entity.primary_element:
+		"frost": return [{"id":"chilled","duration":CHILL_SECONDS,"magnitude":CHILL_SLOW}]
+		"nature": return [{"id":"poisoned","duration":POISON_SECONDS,"magnitude":POISON_DPS}]
+	return []
 
 ## Whether its lunge leaves embers where it lands.
 func leaves_embers() -> bool:
@@ -405,3 +412,7 @@ func _sees_target() -> bool:
 
 func _flat_distance(point: Vector3) -> float:
 	return Vector2(point.x-motion.global_position.x,point.z-motion.global_position.z).length()
+
+## Whether it has the player as its aim right now (MobBars).
+func fights_player() -> bool:
+	return state==State.CHASE

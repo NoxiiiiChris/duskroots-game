@@ -2,7 +2,7 @@ class_name BaseController
 extends Node
 ## A4 base gameplay of the local host (alpha-plan §7.1): feeds the structure
 ## authority the player's matter memory, level and the game clock; E at a
-## door, rift core or chest (an "[E]" prompt over the nearest one); a fallen
+## door, rift core or chest (the interact input's icon over the nearest one); a fallen
 ## player leaves a matter echo and respawns at their core (else a core they
 ## are trusted on, else the world spawn); expired echoes decay; the room
 ## the player stands in is recognised as a home (HP and rift regeneration,
@@ -49,7 +49,7 @@ var room := {}
 var at_home := false
 var toast := ""
 var toast_time := 0.0
-var prompt: Label3D
+var prompt: InteractPrompt
 var _room_key := ""
 var _prune := 0.0
 var _respawn_at: Variant = null
@@ -92,15 +92,8 @@ func configure(owner_app: Node) -> void:
 		if vitals==null: return false
 		var cost := float(steps)*vitals.rift_energy_max/MaterialRegistry.DISSOLVE_STEPS_PER_POOL
 		return cost<=0.0 or app.session.world.spend_rift_energy(actor,cost)
-	prompt = Label3D.new()
+	prompt = InteractPrompt.new()
 	prompt.name = "BasePrompt"
-	prompt.font = Typography.LORE_BOLD
-	prompt.font_size = 64
-	prompt.pixel_size = 0.008
-	prompt.outline_size = 12
-	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	prompt.no_depth_test = true
-	prompt.text = "[E]"
 	prompt.visible = false
 	world.add_child(prompt)
 	var layer := CanvasLayer.new()

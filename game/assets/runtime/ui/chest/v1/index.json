@@ -1,0 +1,37 @@
+{
+ "version": 1,
+ "parts": {
+  "lid": [
+   247,
+   69
+  ],
+  "row": [
+   247,
+   30
+  ],
+  "front": [
+   247,
+   56
+  ],
+  "closed": [
+   247,
+   129
+  ]
+ },
+ "source": {
+  "file": "2026-10-11_codex_chest_r2.png",
+  "sha256": "6f1f39787fc137d3f705aebb8feef221855b89964887592cb8019afcaf9b2161"
+ },
+ "more_sources": [
+  {
+   "file": "2026-10-11_codex_chest_closed_r1.png",
+   "sha256": "197e4bb9d33d95f9e4f130939a020669acf9c908577bc24f56dbb7a2f00cee68"
+  }
+ ],
+ "sha256": {
+  "lid.png": "cae89037988e8c59839f6fb7d18ad8eaa32512da4a58966925b2ec428692fd0b",
+  "row.png": "b4bb20374c5182e7bc8eaa064e7fb8d41fbe5f7c67f517d3833bd69fa5c52a37",
+  "front.png": "a06fb30db92a18ba72e6ba25ea41bb26aa99e1892915a30760fa86ea04385f54",
+  "closed.png": "9b4f3987971d8eb50be7c27c84bee768b73f9dda63e12d402f59e2792ef5c9e2"
+ }
+}

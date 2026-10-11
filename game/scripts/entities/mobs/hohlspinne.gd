@@ -53,6 +53,10 @@ const BITE_REACH := 0.5
 const BITE_ARC_COS := 0.3
 const BITE_DAMAGE := 16.0
 const BITE_COOLDOWN := 1.6
+## Its bite poisons (damage per second and stack, seconds; user 2026-10-11,
+## test values).
+const POISON_DPS := 1.5
+const POISON_SECONDS := 8.0
 ## It sets out again when the player is this far beyond its bite (m).
 const CHASE_RESUME := 0.2
 ## The web lump: thrown from WEB_RANGE (m) away.
@@ -93,6 +97,7 @@ var lost := 0.0
 var thread := MeshInstance3D.new()
 
 func _init() -> void:
+	fight_states = ["descend","land","hunt","wall_leap","bite","web","back_off","flinch"]
 	data_root = DATA_ROOT
 	pixel_size = PIXEL_SIZE
 	body_radius = BODY_RADIUS
@@ -276,7 +281,7 @@ func _enter_bite() -> void:
 
 func _tick_bite(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
-	if event_now("impact_ms") and player_in_reach(BITE_REACH,BITE_ARC_COS): strike(BITE_DAMAGE,[],BITE_REACH,BITE_ARC_COS)
+	if event_now("impact_ms") and player_in_reach(BITE_REACH,BITE_ARC_COS): strike(BITE_DAMAGE,[{"id":"poisoned","duration":POISON_SECONDS,"magnitude":POISON_DPS}],BITE_REACH,BITE_ARC_COS)
 	if clip_done("bite"):
 		bite_cooldown = BITE_COOLDOWN
 		set_state("hunt")

@@ -86,7 +86,7 @@ def check_hud_assets() -> None:
         width, height, depth, color_type = struct.unpack('>IIBB', data[16:26])
         if [width, height] != record['native_size'] or depth != 8 or color_type != 6:
             raise SystemExit(f'HUD dimensions/RGBA contract failed: {name}')
-    print('HUD ASSETS: 14 reviewed RGBA slices and native dimensions verified')
+    print(f"HUD ASSETS: {len(manifest['assets'])} reviewed RGBA slices and native dimensions verified")
 
 
 def check_surface_textures() -> None:
@@ -203,7 +203,7 @@ def check_menu_assets() -> None:
     (hashes, nothing unlisted); the icons are also rebuilt from the archived
     pack and compared pixel for pixel where the archive is on this machine."""
     for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py',
-                   'tools/element_symbols/build_element_symbols.py', 'tools/combat_symbols/build_combat_symbols.py'):
+                   'tools/element_symbols/build_element_symbols.py', 'tools/ability_icons/export.py'):
         result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
         print(result.stdout.strip())
         if result.returncode:
@@ -340,6 +340,14 @@ commands = [
     # The authority's player tick without an app: clock, day change, sprint,
     # effects, the respawn wait and when a save is due.
     ('authority-tick-tests', ['--headless', '--script', 'res://tests/test_authority_tick.gd']),
+    # Status effects: stacks, elements, pair rules, records and the 8 -> 9 reader.
+    ('status-effect-tests', ['--headless', '--script', 'res://tests/test_status_effects.gd']),
+    # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
+    ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
+    # The hint over something to use: the interact input's icon, per device.
+    ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
+    # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
+    ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

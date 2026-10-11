@@ -12,13 +12,20 @@ extends RefCounted
 ## a decaying shove (magnitude = start speed in m/s along `dir`). A "quiet"
 ## effect moves the body without a clip or a cue of its own (a light blow's
 ## nudge beside the hurt gesture, user 2026-10-02).
+## A "mark" does nothing by itself; the pair rules read it (wet). A dot names
+## the element of its damage and may stack: a single hit adds a stack up to
+## `stacks`, a lasting source (lava, a puddle, water) only refreshes (user
+## 2026-10-11).
 const DEFS := {
-	"burn": {"kind":"dot","buff":false},
+	"burn": {"kind":"dot","buff":false,"element":"flame","stacks":3},
+	"poisoned": {"kind":"dot","buff":false,"element":"nature","stacks":3},
 	"chilled": {"kind":"speed","buff":false},
 	"slag": {"kind":"speed","buff":false},
-	# Caught in a Hohlspinne's web lump (user 2026-10-09: it slows for 2 s).
+	# Caught in a Hohlspinne's web lump (user 2026-10-11: much slower for 3 s).
 	"webbed": {"kind":"speed","buff":false},
+	"wet": {"kind":"mark","buff":false},
 	"stagger": {"kind":"stagger","buff":false},
+	"frozen": {"kind":"stagger","buff":false},
 	"knockback": {"kind":"push","buff":false},
 	"nudge": {"kind":"push","buff":false,"quiet":true},
 	# Resistance buffs (magnitude = share of that element's damage blocked);
@@ -26,8 +33,19 @@ const DEFS := {
 	"fire_ward": {"kind":"resist","buff":true,"element":"flame"},
 }
 const KIND_LIMITS := {"dot":Vector2(0.0,1000.0),"speed":Vector2(-1.0,0.95),"stagger":Vector2(0.0,1.0),"push":Vector2(0.0,30.0),
-	"resist":Vector2(0.0,1.0)}
-const FIELDS := ["id","remaining","duration","magnitude","source","dir","tick"]
+	"resist":Vector2(0.0,1.0),"mark":Vector2(0.0,1.0)}
+const FIELDS := ["id","remaining","duration","magnitude","source","dir","tick","stacks"]
+## Pair rules (user 2026-10-11), read when an effect is applied:
+##   wet and burn end each other (the burn that meets water never starts);
+##   cold on a wet body bites COLD_ON_WET times as hard and as long;
+##   a cold blow on a body already wet and chilled freezes it for
+##   FROZEN_SECONDS and dries it (the world's lasting cold never freezes);
+##   fire ends the chill and burns FIRE_ON_CHILL of its time.
+const COLD_ON_WET := 1.5
+const FIRE_ON_CHILL := 0.5
+const FROZEN_SECONDS := 1.0
+## How long a body stays wet after leaving the water (s).
+const WET_SECONDS := 20.0
 const MAX_EFFECTS := 16
 ## Long enough for avatar forms; a debuff is seconds.
 const MAX_DURATION := 900.0
@@ -47,6 +65,8 @@ const MIN_DURATION := 0.001
 var effects: Array[Dictionary] = []
 ## True when an effect ended in the last tick (the saved copy follows then).
 var ended_last_tick := false
+## Element -> damage over time dealt in the last tick.
+var dealt_last_tick: Dictionary = {}
 
 static func kind(id: String) -> String:
 	return DEFS[id].kind if DEFS.has(id) else ""
@@ -57,43 +77,79 @@ static func quiet(id: String) -> bool:
 ## Starts or refreshes an effect. On a repeat of the same id the stronger
 ## magnitude runs on: an equal or stronger one refreshes to the longer time,
 ## a weaker one leaves the running effect as it is (a slag puddle re-applies
-## every step anyway). A push is replaced (the newest shove). Returns false for
+## every step anyway). A push is replaced (the newest shove). `hit` marks a
+## single blow: it adds a stack to an effect that stacks. The pair rules come
+## first and may end other effects or swallow this one. Returns false for
 ## unknown ids or values out of range.
-func apply(id: String, duration: float, magnitude: float, source: String = "", dir: Vector2 = Vector2.ZERO) -> bool:
+func apply(id: String, duration: float, magnitude: float, source: String = "", dir: Vector2 = Vector2.ZERO, hit: bool = false) -> bool:
 	if not DEFS.has(id) or not is_finite(duration) or duration<=0.0 or duration>MAX_DURATION: return false
 	var limits: Vector2 = KIND_LIMITS[kind(id)]
 	if not is_finite(magnitude) or magnitude<limits.x or magnitude>limits.y or not dir.is_finite(): return false
 	if source.length()>MAX_SOURCE_LENGTH: return false
+	match id:
+		"burn":
+			if has("wet"):
+				_end("wet")
+				return true
+			if has("chilled"):
+				_end("chilled")
+				duration *= FIRE_ON_CHILL
+		"wet":
+			_end("burn")
+		"chilled":
+			if has("wet"):
+				# Only a blow freezes: cold water would freeze its bather for good.
+				if has("chilled") and hit:
+					_end("wet")
+					apply("frozen",FROZEN_SECONDS,1.0,source)
+				magnitude = minf(magnitude*COLD_ON_WET,limits.y)
+				duration = minf(duration*COLD_ON_WET,MAX_DURATION)
 	var direction := dir.normalized() if dir.length_squared()>0.0 else Vector2.ZERO
 	for effect: Dictionary in effects:
 		if effect.id!=id: continue
 		if kind(id)=="push":
 			effect.merge({"remaining":duration,"duration":duration,"magnitude":magnitude,"source":source,"dir":[direction.x,direction.y]},true)
-		elif magnitude>=float(effect.magnitude):
-			effect.magnitude = magnitude
+		elif magnitude>=float(effect.magnitude) or (hit and stack_limit(id)>1):
+			# A weaker hit on an effect that stacks still adds its stack.
+			effect.magnitude = maxf(magnitude,float(effect.magnitude))
 			effect.remaining = maxf(float(effect.remaining),duration)
 			effect.duration = maxf(float(effect.duration),float(effect.remaining))
 			effect.source = source
+			if hit: effect.stacks = mini(int(effect.stacks)+1,stack_limit(id))
 		return true
 	if effects.size()>=MAX_EFFECTS: return false
-	effects.append({"id":id,"remaining":duration,"duration":duration,"magnitude":magnitude,"source":source,"dir":[direction.x,direction.y],"tick":0.0})
+	effects.append({"id":id,"remaining":duration,"duration":duration,"magnitude":magnitude,"source":source,"dir":[direction.x,direction.y],"tick":0.0,"stacks":1})
 	return true
+
+## How many stacks an effect may reach (1: it only refreshes).
+static func stack_limit(id: String) -> int:
+	return int(DEFS[id].get("stacks",1)) if DEFS.has(id) else 1
+
+func _end(id: String) -> void:
+	effects.assign(effects.filter(func(effect: Dictionary) -> bool: return effect.id!=id))
 
 ## Advances every effect by delta seconds; returns the damage over time dealt
 ## in this step. `ended_last_tick` tells whether an effect ended in it.
 func tick(delta: float) -> float:
 	ended_last_tick = false
+	dealt_last_tick = {}
 	if not is_finite(delta) or delta<=0.0 or delta>1.0 or effects.is_empty(): return 0.0
 	var damage := 0.0
 	for effect: Dictionary in effects:
 		var step := minf(delta,float(effect.remaining))
 		effect.remaining = float(effect.remaining)-delta
 		if kind(effect.id)=="dot":
+			var dealt := 0.0
+			var per_second := float(effect.magnitude)*float(effect.stacks)
 			effect.tick = float(effect.tick)+step
 			while float(effect.tick)>=DOT_STEP:
 				effect.tick = float(effect.tick)-DOT_STEP
-				damage += float(effect.magnitude)*DOT_STEP
-			if float(effect.remaining)<=0.0: damage += float(effect.magnitude)*float(effect.tick)
+				dealt += per_second*DOT_STEP
+			if float(effect.remaining)<=0.0: dealt += per_second*float(effect.tick)
+			if dealt>0.0:
+				var element := str(DEFS[effect.id].get("element",""))
+				dealt_last_tick[element] = float(dealt_last_tick.get(element,0.0))+dealt
+				damage += dealt
 		if float(effect.remaining)<=0.0: ended_last_tick = true
 	if ended_last_tick: effects.assign(effects.filter(func(effect: Dictionary) -> bool: return float(effect.remaining)>0.0))
 	return damage
@@ -139,13 +195,14 @@ func push_velocity(thrown_only: bool = false) -> Vector3:
 		push += Vector3(float(effect.dir[0]),0.0,float(effect.dir[1]))*float(effect.magnitude)*left
 	return push
 
-## HUD view in the order the effects began: [{id, remaining, duration, buff}]
-## of every effect with an icon (a push is instant and shows none).
+## HUD view in the order the effects began: [{id, remaining, duration, buff,
+## stacks}] of every effect with an icon (a push is instant and shows none).
 func shown() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for effect: Dictionary in effects:
 		if kind(effect.id)=="push": continue
-		out.append({"id":effect.id,"remaining":float(effect.remaining),"duration":float(effect.duration),"buff":bool(DEFS[effect.id].buff)})
+		out.append({"id":effect.id,"remaining":float(effect.remaining),"duration":float(effect.duration),"buff":bool(DEFS[effect.id].buff),
+			"stacks":int(effect.stacks)})
 	return out
 
 func as_data() -> Array:
@@ -156,8 +213,17 @@ static func from_data(value: Variant) -> StatusEffects:
 	var out := StatusEffects.new()
 	for entry: Dictionary in value:
 		out.effects.append({"id":String(entry.id),"remaining":float(entry.remaining),"duration":float(entry.duration),
-			"magnitude":float(entry.magnitude),"source":String(entry.source),"dir":[float(entry.dir[0]),float(entry.dir[1])],"tick":float(entry.tick)})
+			"magnitude":float(entry.magnitude),"source":String(entry.source),"dir":[float(entry.dir[0]),float(entry.dir[1])],"tick":float(entry.tick),
+			"stacks":int(entry.stacks)})
 	return out
+
+## Schema 8 -> 9: an effect record without `stacks` gains one stack. Works on
+## the loaded copy; anything else is left for `valid_data`.
+static func with_stacks(value: Variant) -> Variant:
+	if not value is Array: return value
+	for entry: Variant in value:
+		if entry is Dictionary and not entry.has("stacks"): entry["stacks"] = 1
+	return value
 
 static func valid_data(value: Variant) -> bool:
 	if not value is Array or value.size()>MAX_EFFECTS: return false
@@ -172,6 +238,8 @@ static func valid_data(value: Variant) -> bool:
 		var limits: Vector2 = KIND_LIMITS[kind(entry.id)]
 		if float(entry.remaining)<=0.0 or float(entry.duration)>MAX_DURATION or float(entry.remaining)>float(entry.duration): return false
 		if float(entry.magnitude)<limits.x or float(entry.magnitude)>limits.y or float(entry.tick)<0.0 or float(entry.tick)>DOT_STEP: return false
+		if not (entry.stacks is int or entry.stacks is float) or not is_finite(float(entry.stacks)) or float(entry.stacks)!=floorf(float(entry.stacks)): return false
+		if int(entry.stacks)<1 or int(entry.stacks)>stack_limit(entry.id): return false
 		if not entry.dir is Array or entry.dir.size()!=2: return false
 		for v: Variant in entry.dir:
 			if not (v is int or v is float) or not is_finite(float(v)): return false

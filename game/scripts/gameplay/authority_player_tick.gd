@@ -38,6 +38,10 @@ var day_seen := 1
 var autosave_elapsed := 0.0
 # Countdown to the respawn per defeated actor; negative while alive.
 var _respawn_wait: Dictionary = {}
+## Seconds an actor may stand in the cold open air before it chills.
+const COLD_EXPOSURE_SECONDS := 20.0
+# Seconds each actor has stood in the cold open air without a break.
+var _cold_exposure: Dictionary = {}
 
 func _init(authority: DuskrootWorld) -> void:
 	world = authority
@@ -47,6 +51,7 @@ func _init(authority: DuskrootWorld) -> void:
 ## is the day seen.
 func note_loaded() -> void:
 	day_seen = int(world.state.day)
+	_cold_exposure.clear()
 
 ## One drawn frame of play. `positions` maps each actor to where its body
 ## stands; `clock_runs` is false while the clock is held. Returns
@@ -72,11 +77,20 @@ func note_save() -> void:
 
 ## One physics tick of `actor`: charges the sprint it wants and returns
 ## whether it may sprint; while play runs (`playing`) its effects tick and,
-## standing in lava, the lava burns.
-func advance_actor(actor: String, delta: float, wants_sprint: bool, playing: bool, in_lava: bool) -> bool:
+## standing in lava, the lava burns; standing in water, it is wet. Cold
+## (user 2026-10-11): `in_cold_water` is water of the snow climate and chills
+## at once; `in_cold_air` is that climate's open air away from every
+## shelter, which chills an actor who stayed in it for COLD_EXPOSURE_SECONDS
+## while it snows or is night (DuskrootWorld.cold_out).
+func advance_actor(actor: String, delta: float, wants_sprint: bool, playing: bool, in_lava: bool, in_water: bool = false,
+		in_cold_water: bool = false, in_cold_air: bool = false) -> bool:
 	var allowed := world.exert(actor,delta,wants_sprint)
 	if playing:
 		world.tick_effects(actor,delta)
+		if in_water: world.water_tick(actor)
+		var exposed := float(_cold_exposure.get(actor,0.0))+delta if in_cold_air and world.cold_out() else 0.0
+		_cold_exposure[actor] = minf(exposed,COLD_EXPOSURE_SECONDS)
+		if in_cold_water or exposed>=COLD_EXPOSURE_SECONDS: world.cold_tick(actor)
 		if in_lava: world.lava_tick(actor,delta)
 	return allowed
 

@@ -144,7 +144,7 @@ func _hit_player(blow: Dictionary, report: Dictionary) -> void:
 	var shoved := false
 	for effect: Dictionary in blow.get("effects",[]):
 		var dir: Array = effect.get("dir",[0.0,0.0])
-		authority.apply_effect(player.actor_id,str(effect.id),float(effect.duration),float(effect.magnitude),source,Vector2(float(dir[0]),float(dir[1])))
+		authority.apply_effect(player.actor_id,str(effect.id),float(effect.duration),float(effect.magnitude),source,Vector2(float(dir[0]),float(dir[1])),true)
 		shoved = shoved or StatusEffects.kind(str(effect.id))=="push"
 	# A blow with a push moves the player, unless its own effects do: a hard
 	# one throws, a light one nudges.

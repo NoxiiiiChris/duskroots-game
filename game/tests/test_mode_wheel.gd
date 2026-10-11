@@ -24,6 +24,15 @@ const OLD_TOOL_MEMBERS := ["radial_open","furnish_open","mode"]
 const OLD_TOOL_METHODS := ["apply_radial","set_mode"]
 const OLD_GEMS := "res://art/2d/ui/rift_tool/"
 const STOCK := {"earth":40,"stone":12,"wood":7}
+## The ability icons (tools/ability_icons): texels along a disc, the icons of
+## version 1 and the colours an icon is painted in.
+const ICON_SIDE := 48
+const ICON_COUNT := 104
+const ICON_COLOURS: Array[String] = ["rift","nature","earth","water","flame","frost","sun","moon","star"]
+const OLD_COMBAT_SYMBOLS := "res://assets/runtime/ui/combat_symbols/v1/combat_symbols.png"
+## Drawing the wheel: frames per state and where the test's rune disc stands.
+const DRAW_FRAMES := 2
+const RUNE_AT := Vector2(40,40)
 ## A trigger pull as the pad reports it: several events over the deadzone.
 const PULL := [0.6,0.8,1.0]
 const ZOOM_IN := -1
@@ -37,8 +46,11 @@ class PlotTool extends RiftTool:
 
 class FakeWorldState extends RefCounted:
 	var memory := MatterMemory.create()
+	var vitals := PlayerVitalsState.new()
 	func player_matter(_actor: String) -> MatterMemory:
 		return memory
+	func player_vitals(_actor: String) -> PlayerVitalsState:
+		return vitals
 
 class FakeSession extends RefCounted:
 	var world := FakeWorldState.new()
@@ -48,6 +60,25 @@ class FakeApp extends Node:
 	var session := FakeSession.new()
 	var player: Node3D = null
 	var audio: Node = null
+
+## Hears what the wheel plays.
+class FakeAudio extends Node:
+	var played: Array[StringName] = []
+	func play(id: StringName, _at: Variant = null) -> void:
+		played.append(id)
+	func start_loop(_key: StringName, _id: StringName, _anchor: Variant = null) -> void:
+		pass
+	func stop_loop(_key: StringName) -> void:
+		pass
+
+## The wheel in the tree, counting its draws; it also draws the rune disc of a
+## spell that is not known yet (wired with the spells, A6).
+class DrawnHud extends ModeWheelHud:
+	var draws := 0
+	func _draw() -> void:
+		super._draw()
+		AbilityDisc.draw(self,null,RUNE_AT,_pixel,1.0,AbilityDisc.State.UNKNOWN,true)
+		draws += 1
 
 var checks := 0
 var failures := 0
@@ -73,6 +104,8 @@ func run() -> void:
 	_check_reach()
 	_check_pointer()
 	_check_hud()
+	await _check_draw()
+	_check_sounds()
 	_check_leftovers()
 	print("MODE WHEEL TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
@@ -247,6 +280,7 @@ func _tool(own_plot: bool) -> PlotTool:
 	for shape: String in RiftTool.TEMPLATES: app.session.world.memory.learn_shape(shape)
 	tool.app = app
 	tool.dial.tool = tool
+	tool.fight.tool = tool
 	app.add_child(tool)
 	tool.set_process(false)
 	tool.set_process_input(false)
@@ -415,26 +449,50 @@ func _check_reach() -> void:
 	for id: String in RiftTool.BUILDS: check(reached.has("tool-build:"+id),"build %s is reached" % id)
 	for id: String in RiftTool.FURNISH: check(reached.has("shape:furnish:"+id),"furniture %s is reached" % id)
 	check(not tool.dial.blocked(ModeWheel.FURNISH,"crystal_lamp").is_empty() and tool.dial.blocked(ModeWheel.FURNISH,"bed").is_empty(),"a special piece stays locked until its splinter is found")
-	# Every entry of every list has a name and an icon (the focus forms to
-	# come show the padlock until their symbols are reviewed).
+	# Every entry of every list has a name and an icon.
 	for list: String in wheel.lists:
 		for id: String in wheel.entries(list):
 			var title := RiftToolWheel.entry_name(list,id)
 			check(not title.is_empty() and title!=title.to_upper(),"%s %s has a name (%s)" % [list,id,title])
-			var icon := ModeWheelHud.entry_icon(list,id)
-			var drawn := CombatSymbols.texture(id)!=null if list==ModeWheel.FORM else (RiftUiArt.tex(icon+"_hd")!=null or RiftUiArt.tex(icon)!=null)
-			check(drawn,"%s %s has an icon (%s)" % [list,id,icon])
-	# The combat symbols: every form in the rift colour and in every element's.
-	var sheet := CombatSymbols.atlas()
-	check(sheet!=null and CombatSymbols.side()==40 and CombatSymbols.symbols()==ModeWheel.FORMS,"the combat atlas holds the attack and the four focus forms")
-	for colour: String in [CombatSymbols.RIFT,"nature","earth","water","flame","frost","sun","moon","star"]:
+			# A disc of its own; a material that is an element has its element's disc.
+			check(AbilityIcons.texture(ModeWheelHud.entry_disc(list,id))!=null,"%s %s has a disc (%s)" % [list,id,ModeWheelHud.entry_disc(list,id)])
+	# The ability icons: every fight icon in the rift colour and in every element's.
+	var sheet := AbilityIcons.atlas()
+	check(sheet!=null and AbilityIcons.side()==ICON_SIDE and AbilityIcons.icons().size()==ICON_COUNT and AbilityIcons.icons().slice(0,ModeWheel.FORMS.size())==ModeWheel.FORMS,
+		"the ability atlas holds the fight icons first and every icon of version 3 with the padlock (%d)" % AbilityIcons.icons().size())
+	check(AbilityIcons.colours()==ICON_COLOURS,"an ability icon has the rift colour and every element's (%s)" % str(AbilityIcons.colours()))
+	check(float(AbilityIcons.side())==AbilityDisc.SIZE*RiftUiArt.SCREEN_PER_UNIT,"a disc shows one texel per screen pixel at HUD scale 2")
+	for colour: String in ICON_COLOURS:
 		for id: String in ModeWheel.FORMS:
-			var symbol := CombatSymbols.texture(id,colour) as AtlasTexture
-			check(symbol!=null and symbol.region.size==Vector2(40,40) and Rect2(Vector2.ZERO,sheet.get_size()).encloses(symbol.region),"combat symbol %s in %s" % [id,colour])
-	check(CombatSymbols.texture("strike","flame")!=CombatSymbols.texture("strike","frost") and CombatSymbols.texture("strike","no such")==CombatSymbols.texture("strike"),"a symbol follows the element; an unknown one gets the rift colour")
-	check(CombatSymbols.texture("no such")==null and CombatSymbols.parse_index("{\"size\":40,\"symbols\":[\"a\",\"a\"],\"colours\":[\"rift\"]}").is_empty() and CombatSymbols.parse_index("{\"size\":0.5,\"symbols\":[\"a\"],\"colours\":[\"rift\"]}").is_empty() and CombatSymbols.parse_index("[]").is_empty(),"a missing symbol and a malformed index fail closed")
-	for list: String in ModeWheelHud.LAYER_ICONS: check(RiftUiArt.tex(str(ModeWheelHud.LAYER_ICONS[list])+"_sm")!=null,"layer %s has an icon" % list)
-	for mode: String in ModeWheelHud.MODE_ICONS: check(RiftUiArt.tex(str(ModeWheelHud.MODE_ICONS[mode])+"_hd")!=null,"mode %s has an icon" % mode)
+			var picture := AbilityIcons.texture(id,colour) as AtlasTexture
+			check(picture!=null and picture.region.size==Vector2(ICON_SIDE,ICON_SIDE) and Rect2(Vector2.ZERO,sheet.get_size()).encloses(picture.region),"fight icon %s in %s" % [id,colour])
+	check(AbilityIcons.texture("strike","flame")!=AbilityIcons.texture("strike","frost") and AbilityIcons.texture("strike","no such")==AbilityIcons.texture("strike"),"an icon follows the element; an unknown one gets the rift colour")
+	check(AbilityIcons.bound("ember_breath")=="flame" and AbilityIcons.bound("strike").is_empty() and AbilityIcons.texture("ember_breath","frost")==AbilityIcons.texture("ember_breath","flame"),
+		"an element-bound spell keeps its own colour")
+	check(AbilityIcons.texture("no such")==null and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\",\"a\"],\"colours\":[\"rift\"]}").is_empty()
+		and AbilityIcons.parse_index("{\"size\":0.5,\"icons\":[\"a\"],\"colours\":[\"rift\"]}").is_empty() and AbilityIcons.parse_index("[]").is_empty()
+		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"a\":\"flame\"}}").is_empty()
+		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"b\":\"rift\"}}").is_empty()
+		and not AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"]}").is_empty(),"a missing icon and a malformed index fail closed")
+	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelHud.LAYER_DISC+list)!=null,"layer %s has a disc" % list)
+	for part: String in [WheelChain.SOCKET,WheelChain.CHOSEN,WheelChain.HUB,WheelChain.SMALL]: check(WheelChain.part(part)!=null,"the chain has its %s" % part)
+	check(WheelChain.part("no such")==null,"a missing chain part fails closed")
+	# The chest's casket is stacked from its segments, a row of compartments per row of the chest.
+	var two := ChestPanel.casket(2)
+	var three := ChestPanel.casket(3)
+	check(two.size()==2 and three.size()==2 and (three[0] as Texture2D).get_height()-(two[0] as Texture2D).get_height()==ChestPanel.part(ChestPanel.ROW).get_height(),
+		"a casket grows by one row segment per row")
+	check(ChestPanel.rows_of({})==ChestPanel.ROWS and ChestPanel.rows_of({"data":{"rows":99}})==ChestPanel.MAX_ROWS and ChestPanel.rows_of({"data":{"rows":3}})==3,
+		"a chest shows its own rows, two without any, never more than the casket is stacked for")
+	check(ChestPanel.part(ChestPanel.CLOSED)!=null and ChestPanel.part("no such")==null,"the casket has its closed picture; a missing segment fails closed")
+	check(ChestPanel.GRID_FIRST+(ChestPanel.COLUMNS-1)*ChestPanel.GRID_STEP+AbilityDisc.SIZE*0.5<(two[0] as Texture2D).get_width(),"six discs fit a row")
+	check(WheelChain.part(WheelChain.SOCKET).get_width()>ICON_SIDE and WheelChain.part(WheelChain.SOCKET).get_width()*WheelChain.TEXEL*0.5<=WheelChain.SOCKET_RADIUS,
+		"a socket frames a disc (%d px)" % WheelChain.part(WheelChain.SOCKET).get_width())
+	for element: String in Entity.BASE_ELEMENTS:
+		check(AbilityIcons.bound("element_"+element)==AbilityIcons.RIFT and AbilityIcons.texture(RiftUiArt.ingredient(MaterialRegistry.ELEMENT_PREFIX+element))!=null,"element %s has its disc" % element)
+	for mode: String in ModeWheel.MODES: check(AbilityIcons.texture(ModeWheelHud.MODE_DISC+mode)!=null,"mode %s has a disc" % mode)
+	check(AbilityIcons.texture(AbilityDisc.LOCK_ICON)!=null,"the padlock is in the atlas")
+	check(AbilityIcons.bound("mat_stone")==AbilityIcons.RIFT and AbilityIcons.texture("mat_stone","flame")==AbilityIcons.texture("mat_stone"),"a material keeps its own colours")
 	for element: String in ["nature","earth","water","flame","frost"]: check(ElementSymbols.has(element),"Magie has the element symbol of %s for its hub" % element)
 	_drop(tool)
 
@@ -462,6 +520,23 @@ func _check_hud() -> void:
 	check(hud.status_line().is_empty(),"fight mode does not repeat the entry's label")
 	tool.set_action("bind")
 	check(hud.status_line().contains("A7") and hud.costs().is_empty(),"a locked mode names its phase and charges nothing")
+	# The fight discs: the attack is ready, a form to come is locked, an empty
+	# pool starves the attack and a slash's cooldown veils it in steps.
+	var vitals: PlayerVitalsState = tool.app.session.world.vitals
+	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY and hud.disc_state(ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"the attack's disc is ready, a form to come is locked")
+	vitals.rift_energy = 0.0
+	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.STARVED and hud.disc_state(ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"an empty pool starves the attack; a locked form stays locked")
+	vitals.rift_energy = RiftToolFight.slash_cost(vitals.rift_energy_max)
+	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY,"a pool that holds one slash is enough")
+	var veil: Array[int] = []
+	for left: float in [RiftToolFight.COOLDOWN,0.3,0.2,0.1,0.0]: veil.append(AbilityDisc.veil_steps(left,RiftToolFight.COOLDOWN))
+	check(veil==[8,7,5,3,0],"a slash's cooldown veil leaves in steps on the world's beat (%s)" % str(veil))
+	check(AbilityDisc.veil_steps(4.0,8.0)==4 and AbilityDisc.veil_steps(0.01,8.0)==1 and AbilityDisc.veil_steps(1.0,0.0)==0,"a long cooldown leaves in eighths; none has no veil")
+	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==0 and hud.disc_veil(ModeWheel.FORM,"blade")==0,"a rested attack has no veil")
+	tool.fight._cooldown = 0.2
+	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==5 and hud.disc_veil(ModeWheel.FORM,"blade")==0,"the veil follows the slash's cooldown; another form has none")
+	tool.fight.tick(0.2)
+	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==0,"the veil is gone when the cooldown is")
 	# Opening and collapsing move in steps of one animation frame.
 	tool.set_action("shape")
 	wheel.touch()
@@ -492,7 +567,53 @@ func _check_hud() -> void:
 	hud.free()
 	_drop(tool)
 
+## The dial draws its fight discs without a script error (the suite fails on
+## one): ready under the cooldown veil, starved, locked, and the rune disc.
+func _check_draw() -> void:
+	var tool := _tool(true)
+	var hud := DrawnHud.new()
+	hud.configure(tool)
+	root.add_child(hud)
+	tool.set_action("fight")
+	tool.wheel.touch()
+	var vitals: PlayerVitalsState = tool.app.session.world.vitals
+	for energy: float in [vitals.rift_energy_max,0.0]:
+		vitals.rift_energy = energy
+		tool.fight._cooldown = RiftToolFight.COOLDOWN if energy>0.0 else 0.0
+		for frame in range(DRAW_FRAMES): await process_frame
+	check(hud.draws>=2,"the wheel draws its fight discs (%d draws)" % hud.draws)
+	root.remove_child(hud)
+	hud.free()
+	_drop(tool)
+
+## The wheel's own sounds (user 2026-10-11): a tick for an entry turned, a cue
+## for the layer and for the mode, a knock for what cannot be chosen.
+func _check_sounds() -> void:
+	var tool := _tool(true)
+	var audio := FakeAudio.new()
+	tool.app.add_child(audio)
+	tool.app.audio = audio
+	tool.wheel.set_mode(0)
+	tool.wheel.layer[ModeWheel.BUILD] = 1
+	tool.dial.sync()
+	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
+	check(audio.played==[RiftToolWheel.SOUND_TICK],"an entry turned ticks (%s)" % str(audio.played))
+	audio.played.clear()
+	tool.handle(_mouse(MOUSE_BUTTON_RIGHT))
+	check(audio.played==[RiftToolWheel.SOUND_LAYER],"a layer switched has its cue (%s)" % str(audio.played))
+	audio.played.clear()
+	_tap(tool,_key(KEY_TAB))
+	check(audio.played==[RiftToolWheel.SOUND_MODE],"a mode switched has its cue (%s)" % str(audio.played))
+	audio.played.clear()
+	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
+	check(audio.played==[RiftToolWheel.SOUND_REFUSE],"a form to come knocks (%s)" % str(audio.played))
+	for id: StringName in [RiftToolWheel.SOUND_TICK,RiftToolWheel.SOUND_MODE,RiftToolWheel.SOUND_LAYER,RiftToolWheel.SOUND_REFUSE]:
+		check(SfxCatalogue.new().stream(id)!=null,"the catalogue holds %s" % id)
+	_drop(tool)
+
 func _check_leftovers() -> void:
+	var classes := ProjectSettings.get_global_class_list().map(func(entry: Dictionary) -> String: return str(entry["class"]))
+	check(not "CombatSymbols" in classes and "AbilityIcons" in classes and not ResourceLoader.exists(OLD_COMBAT_SYMBOLS),"the old combat symbols are gone")
 	for action: String in OLD_ACTIONS: check(not InputMap.has_action(action),"the old action %s is gone" % action)
 	var old_hud := RiftToolHud.new()
 	for method: String in OLD_HUD_METHODS: check(not old_hud.has_method(method),"RiftToolHud.%s is gone" % method)

@@ -1,7 +1,7 @@
 class_name AncientTrace
 extends RefCounted
 ## Ancient trace sites (A3 teaser, alpha-plan §14.3): pipeline props placed by
-## `WorldRemnants.trace_candidate`. A trace with an Ancient shows "[E]" when
+## `WorldRemnants.trace_candidate`. A trace with an Ancient shows the interact input's icon when
 ## the player stands close; E shows the next tier-1 line about its Ancient
 ## (user decision 2026-09-26). Traces cannot be dissolved; the meteorite
 ## (no terrestrial Ancient) is scenery only.
@@ -15,15 +15,8 @@ static func attach(body: Node3D, ancient: String, height: float) -> void:
 	body.set_meta("ancient",ancient)
 	if ancient.is_empty(): return
 	body.add_to_group(GROUP)
-	var prompt := Label3D.new()
+	var prompt := InteractPrompt.new()
 	prompt.name = "TracePrompt"
-	prompt.font = Typography.LORE_BOLD
-	prompt.font_size = 64
-	prompt.pixel_size = 0.008
-	prompt.outline_size = 12
-	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	prompt.no_depth_test = true
-	prompt.text = "[E]"
 	prompt.position.y = height+0.3
 	prompt.visible = false
 	body.add_child(prompt)
@@ -40,6 +33,6 @@ static func nearest(tree: SceneTree, at: Vector3) -> Node3D:
 			best = body
 			best_distance = distance
 	for node: Node in tree.get_nodes_in_group(GROUP):
-		var prompt := node.get_node_or_null("TracePrompt") as Label3D
+		var prompt := node.get_node_or_null("TracePrompt") as InteractPrompt
 		if prompt!=null: prompt.visible = node==best
 	return best

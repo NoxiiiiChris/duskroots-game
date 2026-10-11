@@ -14,10 +14,11 @@ const HIT_HEIGHT := 1.5
 const BREAK_WEIGHT := 0.2
 const BREAK_REACH := 0.3
 const DAMAGE := 5.0
-## Caught, the player is this much slower for this long (StatusEffects "webbed").
+## Caught, the player is this much slower for this long (StatusEffects
+## "webbed"; user 2026-10-11: much slower, for 3 s).
 const EFFECT := "webbed"
-const SLOW := 0.45
-const SLOW_SECONDS := 2.0
+const SLOW := 0.6
+const SLOW_SECONDS := 3.0
 ## Strands it sheds in flight and where it bursts (PixelParticles preset, colours).
 const STRANDS := "footstep"
 const TRAIL_EVERY := 0.1

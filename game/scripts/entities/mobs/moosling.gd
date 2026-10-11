@@ -84,7 +84,7 @@ static var _frames: SpriteFrames
 var entity: Entity
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
-var prompt: Label3D
+var prompt: InteractPrompt
 var state := State.IDLE
 ## A8 sounds: startle, curiosity and joy on state changes, soft steps, murmurs.
 var _voice := CreatureVoice.new({"WARY": &"sfx_cr_moos_startle", "CURIOUS": &"sfx_cr_moos_idle", "FOLLOW": &"sfx_cr_moos_happy"},
@@ -206,13 +206,7 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = BODY_HEIGHT*0.5
 	add_child(shape)
-	prompt = Label3D.new()
-	prompt.font = Typography.LORE_BOLD
-	prompt.font_size = 64
-	prompt.pixel_size = 0.008
-	prompt.outline_size = 12
-	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	prompt.no_depth_test = true
+	prompt = InteractPrompt.new()
 	prompt.position.y = PROMPT_HEIGHT
 	prompt.visible = false
 	add_child(prompt)
@@ -266,8 +260,6 @@ func _physics_process(delta: float) -> void:
 	else: _think(delta,distance)
 	_walk(delta,distance)
 	prompt.visible = can_be_tamed()
-	prompt.text = "[E]"
-	prompt.modulate = Color("f6e7b8")
 
 ## Its mind: where it wants to go (_way) in which gait (_gait), or, standing,
 ## where it looks (_look).

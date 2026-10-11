@@ -1,0 +1,430 @@
+# Ability icons, generation briefing (Codex, built-in image tool)
+
+Briefing for the sheets Codex generates. Decisions, format and the path from a
+generated sheet to a shipped icon: `Documentation/plan/ability-icons.md`. A
+generated sheet is raw material: `snap.py` brings it onto the pixel grid with
+few colours, then it is repaired by hand and reviewed by the user before
+anything enters `game/`.
+
+## Rounds
+
+- **Round 1 (2026-10-10, master prompt v1, sheets S0 c1 and c2): rejected.**
+  The user could not tell what the motifs were, and the sheets were not real
+  pixel art (soft glow, fine uneven pixels, small sparks, two landscapes).
+  Lesson: an icon is a **symbol**, named by its silhouette, drawn as
+  low-resolution pixel art.
+- **Round 2 (2026-10-11, master prompt v2): approved.** Every subject is a
+  universal symbol taken from the vocabulary of the user's references (fist,
+  sword, hammer, shield, eye, snowflake ...); hard rules for the pixel grid
+  and the colour count. The user chose sheet `2026-10-11_codex_S0_r2_g24_c1`
+  as the **anchor sheet** (all nine symbols fit) and the **48 grid**; snapped
+  to 48 it is `~/Downloads/Inspo/ability_icons/anchor_S0.png`. Asked for a 24
+  grid, the image tool still drew finer; `snap.py` to 24 turned it to mud.
+
+- **Spell sheets (2026-10-11): approved.** `2026-10-11_codex_S1_r1_g48_c1`
+  and `2026-10-11_codex_S2_r1_g48_c1`, one candidate each with the anchor
+  attached, all symbols fit. Imprint is the stamp (picture 6 of S2); the cube
+  with its outlined copy (picture 5) is dropped.
+
+From the first batch after S0 the anchor goes first, and `{anchor_line}` reads:
+"the first (A) is the approved anchor sheet of this icon set and the style
+target: match its pixel size, its dark ground with one ring behind the symbol,
+its outlines, its tone count and how large its symbols sit; never repeat one
+of its symbols; ". For S0 it was empty.
+
+## Attachments (every run, in this order)
+
+| Image | File | Role |
+|---|---|---|
+| 1 | `~/Downloads/Inspo/ability_icons/ref_6.jpg` | Main target: bold symbols, five flat tones, one palette per group, the fist |
+| 2 | `ref_3.jpg` | Main target: one symbol on a dark ground with a dithered burst |
+| 3 | `ref_4.jpg` | Main target: symbols that read at 16 px, one colour family per row |
+| 4 | `ref_7.jpg` | Main target: the plainest symbol shapes |
+| 5 | `ref_5.jpg` | Contrast and light |
+| 6 | `ref_1.jpg` | A glowing motif on a dark ground, tiles as tree nodes |
+| L | `tools/ability_icons/template/sheet_<cols>x<rows>_ff00ff.png` (`sheet_template.py`) | The sheet layout to reproduce |
+| W | `~/Downloads/Inspo/ability_icons/wheel_mockup_standin_48.png` (`wheel_mockup.py`) | How a picture is cut to a disc on the dial. Its pictures are stand-ins from reference 3 |
+| A | the approved anchor sheet, from the first batch after S0 | The style target; it then goes first |
+
+`ref_2.jpg` (frameless orbs) is not attached: the icons have a painted ground.
+Never attach the game's existing symbols (combat symbols, element symbols,
+wheel icons, the old item atlas) or a rejected sheet: the user rejected them.
+The symbols found in the references for every subject are on the review board
+`~/Downloads/Inspo/ability_icons/symbol_board_v1.png`.
+
+## Run
+
+One sheet per run: `python3 tools/ability_icons/generate.py <sheet>` runs
+`codex exec` with the image tool and the attachments above. The wrapper asks
+for exactly one image, saved untouched as
+`~/Downloads/Inspo/ability_icons/<date>_codex_<sheet>_r<round>_g<canvas>_c<candidate>.png`.
+A later round changes one thing only. `{canvas}` is the art grid named in the
+prompt (48). The concept runner `tools/icon_concepts/generate.py` follows the
+same pattern but is untracked in the main checkout; when it is committed, the
+two become one.
+
+## Master prompt v2
+
+```
+You are drawing one sheet of original pixel-art ability icons for Duskroots,
+a dark, cozy exploration and building game. They are HUD symbols: a player
+must name each one at a glance, at thumbnail size.
+
+Attached images: {anchor_line}the next six are style references, then L, the
+sheet layout, and W, the HUD dial. From the references take the
+craft: real low-resolution pixel art, bold universal symbols (a fist, a
+sword, a shield, an eye, a snowflake), flat colour clusters, about five tones
+per icon, a dark ground. Use the same universal symbol language, but draw
+every symbol anew; never trace or copy a reference icon. The pictures inside
+W are stand-ins; W only shows that each picture is later cut to a round disc,
+so its corners are lost.
+
+Layout, binding:
+- Reproduce layout L exactly: {cols} x {rows} equal square pictures,
+  separated and surrounded by wide gutters of one perfectly flat colour,
+  {key}, identical in every gutter pixel and used nowhere inside a picture.
+- Every picture is a full square painted to its four edges. No frame, border,
+  bevel, rounded corner, medallion ring, drop shadow, caption, number, letter
+  or rune.
+
+Pixel art, binding:
+- Each picture is drawn on a {canvas} x {canvas} pixel grid and shown
+  enlarged: every art pixel is one large, perfectly square, flat-coloured
+  block, the same size in every picture and aligned to one grid. Count the
+  grid: {canvas} blocks across, {canvas} blocks down.
+- At most 8 flat colours per picture. No anti-aliasing, blur, gradient, soft
+  glow, semi-transparent pixel, noise, sub-pixel detail, tiny sparks or dust.
+  Light is a brighter flat colour, never a glow.
+- Checker dither only in the ground behind the symbol, and sparingly.
+
+Each picture, binding:
+- One symbol, big and simple: it fills the central circle, about 80 percent
+  of the picture's width, upright and centred, built from a few large shapes.
+  Its silhouette alone must name it. If a child could not name the symbol in
+  one second, it is wrong.
+- Ground: the darkest tone of the picture's hue, flat, with at most one ring
+  or burst of the second-darkest tone behind the symbol. No scenery, no
+  landscape, no horizon, no background objects.
+- The symbol has a dark outline and inside it three to four tones from a mid
+  tone to a pale highlight, lit from the upper left; the highlight is a few
+  flat blocks.
+- Colour: one hue family per picture, named with its subject. A pale warm
+  cream may serve as the highest highlight; neutral grey only for steel and
+  stone.
+- Every icon is individually designed. None is a mirrored, turned,
+  recoloured or repeated version of another.
+
+Colour families:
+- teal: the rift's own light, deep blue-green shadows to a pale mint highlight.
+- flame: deep wine red through orange to pale yellow.
+- frost: deep indigo through ice blue to near white.
+- earth: dark umber through ochre to pale sand, shadows towards violet.
+- nature: deep blue-green through leaf green to pale yellow-green.
+- water: deep navy through clear blue to pale cyan.
+
+Subjects, left to right, top to bottom:
+```
+
+## Sheets
+
+The symbols are proposals from the references' vocabulary; the user judges
+them on the sheet. Icons marked teal are recoloured to the player's element in
+the game.
+
+**S0 anchor (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Strike [teal]: a clenched fist seen from the side, punching to the right,
+   with one thick open impact ring behind the knuckles.
+2. Blade [teal]: a short straight sword, its blade pointing to the upper
+   right, with one curved slash trail behind it.
+3. Force [teal]: a heavy war hammer striking down, a jagged impact star under
+   its head.
+4. Thread [teal]: a whip: a short handle at the lower left and a cord drawn
+   as one bold S-curve that ends in a small loop.
+5. Shard [teal]: three pointed crystal shards of different sizes flying to
+   the upper right, short straight speed lines behind them.
+6. Ember breath [flame]: one large flame with three tongues, leaning to the
+   right as if blown.
+7. Rift shield [teal]: a shield seen from the front, a bright diamond in its
+   centre.
+8. Rift bridge [teal]: an arched bridge seen from the side: one thick bright
+   arc resting on two short stone posts, nothing else.
+9. Light seed [teal]: a round seed with a two-leaf sprout and a bright
+   four-point star above it.
+```
+
+**S1 spells (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Break wave [teal]: a round patch of ground split by thick cracks that
+   radiate from its centre, one ring around it.
+2. Rift discharge [teal]: one thick lightning bolt, a zigzag from the upper
+   left to the lower right.
+3. Earth thrust [earth]: three pointed rock spikes bursting up from a ground
+   line, the middle one the tallest.
+4. Frost breath [frost]: one six-armed snowflake.
+5. Glide [teal]: one large feather, drifting diagonally.
+6. Matter pull [teal]: a spiral vortex with three arms and a bright centre,
+   two small cubes riding on its arms.
+7. Rift sight [teal]: one open eye with a bright iris, short rays as lashes.
+8. Reshape [teal]: a cube with two curved arrows circling it, one above
+   pointing right, one below pointing left.
+9. Root grip [nature]: thick roots rising from below and closing around a
+   small round stone like fingers.
+```
+
+**S2 spells (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Scoop [water]: a single curling wave with one drop above its crest.
+2. Lure [teal]: a curved horn with three sound arcs leaving its mouth.
+3. Soul call [teal]: a small ghost light: a teardrop wisp with two eyes and a
+   curled tail.
+4. Home call [teal]: a small house with a pointed roof inside a spiral ring.
+5. Imprint [teal]: two identical cubes side by side, the left one solid, the
+   right one drawn as a bright outline only.
+6. Imprint, a second take [teal]: a stamp with a handle pressing down on a
+   square block that shows the same pattern as the stamp's face.
+```
+
+The Rissgeflecht nodes follow with the tree (A6) as sheets T1 to T4.
+
+### The wheel's other icons (user 2026-10-11)
+
+Modes, layers, works, templates, building pieces, furniture and materials get
+icons by the same path; each symbol shows **what the entry does**. They are
+painted teal like every icon that is recoloured; whether they follow the
+player's colour or a fixed colour per mode is decided on a mockup. W0 is their
+first sheet and is reviewed before the batches.
+
+**W0 modes, layers, works (4 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Build mode [teal]: a mason's trowel lying across one stone block.
+2. Fight mode [teal]: two swords crossed in an X, points up.
+3. Magic mode [teal]: a wizard's staff, upright, topped with a round orb.
+4. Bind mode [teal]: an animal's paw print inside one closed rope loop.
+5. Work layer [teal]: a pickaxe and a shovel crossed in an X.
+6. Shapes layer [teal]: a set square (drafting triangle) lying over a square
+   drawn as a dashed outline.
+7. Materials layer [teal]: three stacked blocks, two below and one on top,
+   each with a different surface pattern.
+8. Buildings layer [teal]: a small house front with a pointed roof and a door.
+9. Furnishing layer [teal]: one armchair seen from the front.
+10. Fight forms layer [teal]: a knight's helmet seen from the front, with a
+    visor slit.
+11. Shape, raising ground [teal]: one cube rising out of a ground line, a
+    thick arrow pointing up beside it.
+12. Dissolve, removing ground [teal]: one cube whose right half breaks apart
+    into small squares drifting away to the right.
+```
+
+W0 is approved (user 2026-10-11: all twelve symbols fit; these icons follow
+the player's colour too).
+
+**W1 templates and building pieces (4 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Free shape [teal]: a lasso: one rope drawn as an irregular closed loop
+   with a short loose end.
+2. Stairs in the ground [teal]: four stone steps seen from the side, rising
+   to the right.
+3. Ramp [teal]: one solid wedge seen from the side, rising to the right.
+4. Level ground [teal]: a flat slab with a mason's level (a bar with a bubble
+   vial) lying on it.
+5. Wall [teal]: a straight wall of large bricks seen from the front.
+6. Pillar [teal]: one free-standing round column with base and capital.
+7. Swap material [teal]: two different blocks side by side with two curved
+   arrows between them, one pointing each way.
+8. Base core [teal]: a faceted crystal standing in a low stone socket.
+9. Door [teal]: a wooden door with an arched top, a ring handle.
+10. Window [teal]: a window with four panes in a frame.
+11. Fence [teal]: a wooden fence of three pointed pickets on two rails.
+12. Chest [teal]: a closed treasure chest with a lock plate.
+```
+
+**W2 building pieces and furniture (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Floor plate [teal]: one flat square floor tile seen from above at an
+   angle, with a plank pattern.
+2. Gable roof [teal]: a house roof with two slopes seen from the front, a
+   triangle of tiles.
+3. Hip roof [teal]: a roof with four slopes seen from an angle, a low pyramid
+   of tiles.
+4. Built stairs [teal]: a wooden staircase with a handrail seen from the
+   side.
+5. Ladder [teal]: a wooden ladder of five rungs, leaning.
+6. Bed [teal]: a bed seen from the side with a pillow and a blanket.
+7. Table [teal]: a four-legged table seen from an angle.
+8. Chair [teal]: a plain wooden chair seen from an angle.
+9. Shelf [teal]: a shelf of three boards holding a few books.
+```
+
+**W3 furniture (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Rug [teal]: a rectangular rug with a border and fringes, seen from above.
+2. Plant [teal]: a potted plant with three large leaves.
+3. Picture [teal]: a framed picture of a mountain, hanging.
+4. Lamp [teal]: a standing oil lamp with a round glass and a flame.
+5. Lantern [teal]: a hanging lantern with a handle ring and a flame inside.
+6. Crystal lamp [teal]: a glowing crystal set on a small stand.
+7. Rift shelf [teal]: a shelf of two boards with a jagged crack of light
+   running down its middle.
+8. Free shape, a second take [teal]: a hand-drawn dashed outline of an
+   irregular blob with a pencil at its end.
+9. Swap material, a second take [teal]: one block split diagonally, each
+   half with a different surface pattern, one curved arrow around it.
+```
+
+Materials keep **their own natural colour** (user 2026-10-11) and are not
+recoloured; the same icons serve the wheel, the cost rows and the matter
+list. A building material is one cube of it, an ingredient is the thing
+itself. The ground behind it is the darkest tone of the material's own hue.
+
+**M1 materials (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Earth [dark brown to warm ochre]: one cube of soil with small stones and
+   a root in it.
+2. Stone [cool grey]: one rough grey stone cube with a crack.
+3. Sand [pale yellow sand]: one cube of sand, grains trickling off a corner.
+4. Snow [white with pale blue shadows]: one cube of snow with a soft rounded
+   top.
+5. Wood [warm brown]: one short log seen at an angle, rings on its cut end.
+6. Water [clear blue]: one cube of water with a wave line on top and a
+   bright reflection.
+7. Glass [pale blue-green]: one clear glass cube, bright edges and a
+   diagonal shine.
+8. Clay [red-brown terracotta]: one smooth lump of clay with a thumb dent.
+9. Ice [light icy blue]: one ice cube with sharp facets and a white edge.
+```
+
+**M2 materials (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Brick [brick red with pale mortar]: one cube built of red bricks.
+2. Planks [mid brown wood]: one cube of wooden planks with nail heads.
+3. Birch planks [cream wood with dark knots]: one cube of pale planks.
+4. Dark planks [very dark brown wood]: one cube of dark planks.
+5. Cobblestone [mixed greys]: one cube of round cobbles set in mortar.
+6. Stone brick [light grey]: one cube of large cut stone bricks.
+7. Sandstone [warm sand yellow with bands]: one cube with horizontal layers.
+8. Crystal grass [violet-pink grass on dark earth]: one cube of earth with a
+   top of glowing violet grass blades.
+9. Crystal stone [blue-grey stone with cyan crystals]: one stone cube with
+   two crystals growing from it.
+```
+
+**M3 materials (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Ember stone [dark brown rock with orange cracks]: one rock cube with
+   glowing cracks.
+2. Obsidian [black with violet shine]: one sharp-edged glassy black cube.
+3. Essence [bright teal]: one drop-shaped flask of glowing teal liquid.
+4. Fibre [straw yellow]: one bundle of plant fibres tied in the middle.
+5. Basalt [dark charcoal grey]: one cube of hexagonal basalt columns.
+6. Glimmer shard [bright orange]: one pointed glowing orange shard.
+7. Frost down [white and pale blue]: one fluffy feather tuft with frost
+   crystals.
+8. Sediment core [layered ochre and brown]: one drilled cylinder of layered
+   sediment.
+9. Copper [orange-brown metal with green patina]: one lump of copper ore in
+   rock.
+```
+
+**M4 materials (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Iron [rust brown and dark grey]: one lump of iron ore in rock.
+2. Silver [pale cool grey-white metal]: one lump of silver ore in rock.
+3. Dusk ore [deep violet with bright violet veins]: one lump of dark ore
+   with glowing veins.
+4. Glow dust [pale warm yellow]: one small heap of glowing dust with three
+   large grains.
+5. Spider silk [off-white]: one skein of silk thread wound in a figure of
+   eight.
+6. Essence, a second take [bright teal]: one faceted teal gem drop without a
+   flask.
+```
+
+The rug and the picture of W3 filled their square and lost their edges to the
+disc; they are generated again, smaller:
+
+**W4 rug and picture again (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Rug [teal]: a small rectangular rug with a border and short fringes at
+   its two short ends, seen from above, lying well inside the central
+   circle with dark ground all around it.
+2. Rug, a second take [teal]: a rug half rolled up, the rolled end on the
+   left, the flat end with fringes on the right, well inside the circle.
+3. Rug, a third take [teal]: a small round rug with a ring pattern and
+   fringes all around, well inside the circle.
+4. Picture [teal]: a small framed picture of a mountain hanging from a nail
+   by a cord, the whole frame well inside the central circle with dark
+   ground all around it.
+5. Picture, a second take [teal]: a small oval framed portrait silhouette
+   hanging from a nail, well inside the circle.
+6. Picture, a third take [teal]: a small square frame holding a sun over
+   hills, standing on a small easel, well inside the circle.
+```
+
+The rug is the half rolled one and the picture the hanging mountain (user).
+The wall, the rift shelf and the gable roof fill their square too and are
+generated again, smaller:
+
+**W5 wall, rift shelf, gable roof again (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Wall [teal]: a short free-standing piece of wall of large bricks, three
+   rows high, with an uneven top edge, seen from the front, well inside the
+   central circle with dark ground all around it.
+2. Wall, a second take [teal]: a short piece of brick wall seen at an angle,
+   so that its thickness shows, well inside the circle.
+3. Rift shelf [teal]: a small wall shelf of two boards on brackets, a jagged
+   crack of bright light running down its middle, well inside the central
+   circle with dark ground all around it.
+4. Rift shelf, a second take [teal]: a small standing shelf with two boards
+   and side posts, a bright jagged crack glowing between the boards, well
+   inside the circle.
+5. Gable roof [teal]: a small roof with two slopes seen at an angle, tiles on
+   the near slope and a ridge, the triangle of the gable facing left, well
+   inside the central circle with dark ground all around it.
+6. Gable roof, a second take [teal]: a small roof seen from the front as an
+   upturned V of tiles on a short beam, well inside the circle.
+```
+
+W1 to W3 and M1 to M4 are approved (user 2026-10-11): Free is the lasso, Swap
+the two blocks with arrows, Essence the flask. Crystal grass and glow dust are
+generated again:
+
+**M5 two materials again (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Crystal grass [violet-pink blades on dark brown earth]: one cube of dark
+   earth seen at an angle, its top covered by short upright grass blades in
+   glowing violet-pink. Clearly grass on soil, not coral.
+2. Crystal grass, a second take [violet-pink on dark earth]: one grass tuft
+   of seven pointed violet-pink blades growing from a small mound of earth.
+3. Crystal grass, a third take [violet-pink on dark earth]: one square sod of
+   earth seen from the side, a thick fringe of violet-pink grass on top.
+4. Glow dust [pale warm yellow]: one low cone-shaped heap of fine dust, drawn
+   as many tiny grains, a few grains scattered beside it.
+5. Glow dust, a second take [pale warm yellow]: one small open pouch with
+   fine glowing dust spilling out of it.
+6. Glow dust, a third take [pale warm yellow]: one shallow bowl filled with
+   fine glowing dust, a thin trail of grains falling into it.
+```
+
+## A sheet is generated again, not repaired, when
+
+- the pictures are not equal squares on the template's grid, or the pixel
+  size differs between pictures;
+- a gutter is shaded, tinted or touched by a picture's glow;
+- edges are soft, or a picture has a frame, a ring, letters or runes;
+- two motifs repeat, mirror or only recolour each other;
+- a symbol cannot be named at the wheel's size, or needs its corners.

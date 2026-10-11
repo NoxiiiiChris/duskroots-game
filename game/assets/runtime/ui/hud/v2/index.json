@@ -1,0 +1,65 @@
+{
+ "version": 2,
+ "parts": {
+  "status": [
+   156,
+   104
+  ],
+  "vital_health": [
+   29,
+   28
+  ],
+  "vital_energy": [
+   20,
+   30
+  ],
+  "vital_stamina": [
+   29,
+   33
+  ],
+  "plaque": [
+   114,
+   38
+  ],
+  "symbol_clock": [
+   16,
+   18
+  ],
+  "symbol_compass": [
+   17,
+   18
+  ],
+  "symbol_place": [
+   13,
+   18
+  ]
+ },
+ "source": {
+  "file": "2026-10-11_codex_status_r1.png",
+  "sha256": "9da734df1e40176e3b5946d69cf6768ad93a28aa92b318a107e7bb502917299a"
+ },
+ "more_sources": [
+  {
+   "file": "2026-10-11_codex_vitals_r1.png",
+   "sha256": "1755cbcca98db550943621f31b9d945c20c9470bd32026eaa3542a282311debf"
+  },
+  {
+   "file": "2026-10-11_codex_plaque_r1.png",
+   "sha256": "81cfa4595ff0b312771f633c1e4025e26c9531a17fb24b3258abc9c614da60cb"
+  },
+  {
+   "file": "2026-10-11_codex_status_retakes_r1.png",
+   "sha256": "ae173fd2953d874e800f12d26afda6b3a6a5ed05fdae6683778fef49576bb552"
+  }
+ ],
+ "sha256": {
+  "status.png": "f2f2c4ad97ee76f1804a77377f698646611e513b47720f77de91901727c3a7c8",
+  "vital_health.png": "5d1145c6afa2a9719a03ee6c93c3cbf4bafe50341c8b13790766ce0769e85f69",
+  "vital_energy.png": "e4324f5ae6c85db8d7c3fecf66a916041b580ac2f4c2035aae920de60e939ec5",
+  "vital_stamina.png": "4b2d9e71b5660f9d8e64586269be94f54c43f524a7f5b9ef9501777e218597e5",
+  "plaque.png": "9eb0fd254f5dff5d1efe842d7e296fe72533c25e6733c8c6492c25f338dafe75",
+  "symbol_clock.png": "6ef0cd44e0e18ef918e7f9281b5306721f8c3eb7b3645b2f053d6ea5401269f5",
+  "symbol_compass.png": "f573f921db5c3b8b60c93a4aee1772305511e8b866e6673d8ede7a35aa4f6b13",
+  "symbol_place.png": "5213c5067bba486ed42430a520b1e3163cf5a5b926793b49b475831eae50a75a"
+ }
+}

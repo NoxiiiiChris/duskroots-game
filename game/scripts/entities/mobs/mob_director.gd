@@ -361,6 +361,7 @@ func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> Slim
 	brain.defeated.connect(_on_defeated.bind(id))
 	brain.faded.connect(_on_faded.bind(id))
 	entity.damaged.connect(DamageNumbers.on_creature.bind(slime,SlimeMotion.BODY_HEIGHT*slime.body_scale))
+	MobBars.track(self,entity,slime,SlimeMotion.BODY_HEIGHT*slime.body_scale,brain.fights_player)
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
 	slime.spat.connect(_on_slime_spat.bind(brain))
 	slime.marker_reached.connect(_on_slime_marker.bind(brain))

@@ -116,10 +116,15 @@ func shown_inputs() -> Array:
 	return _shown.duplicate()
 
 func _input(event: InputEvent) -> void:
+	note_event(get_tree(),event)
+
+## What an input event says about the device in use, for every reader of
+## `device` (hint lines, world prompts): a change redraws all hint lines.
+static func note_event(tree: SceneTree, event: InputEvent) -> void:
 	var used := device_of_event(event)
 	if used=="" or used==device: return
 	device = used
-	get_tree().call_group(GROUP,&"rebuild")
+	if tree!=null: tree.call_group(GROUP,&"rebuild")
 
 func _item_node(inputs: Array[String], text: String) -> HBoxContainer:
 	var line := HBoxContainer.new()

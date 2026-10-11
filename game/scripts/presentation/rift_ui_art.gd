@@ -73,6 +73,12 @@ static func frame(canvas: CanvasItem, name: String, rect: Rect2, fill: Color = F
 	if name!="separator": canvas.draw_rect(Rect2(rect.position+inset,rect.size-inset*2.0),fill)
 	canvas.draw_style_box(box(name),rect)
 
+## A diamond gem as the mode wheel shows them: a rim and a core half its size.
+static func gem(canvas: CanvasItem, at: Vector2, radius: float, rim: Color, core: Color) -> void:
+	for part: Array in [[radius,rim],[radius*0.5,core]]:
+		var r: float = part[0]
+		canvas.draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r),at+Vector2(r,0),at+Vector2(0,r),at+Vector2(-r,0)]),part[1] as Color)
+
 ## Detail icons are drawn one texel per screen pixel: 40 px ("_hd") at
 ## ICON native units, 24 px ("_sm") at SMALL native units (HUD scale 2).
 const ICON := 20.0

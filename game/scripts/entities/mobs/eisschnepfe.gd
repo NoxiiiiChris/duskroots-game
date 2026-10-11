@@ -173,6 +173,10 @@ var attack_clip := ""
 var _land_touch_ms := 0.0
 var _sounded_clip := ""
 
+## Hunting it has the player as its aim, on the ground and in the air (MobBars).
+func fights_player() -> bool:
+	return hunting or state=="recoil"
+
 func _init() -> void:
 	data_root = DATA_ROOT
 	pixel_size = PIXEL_SIZE
