@@ -306,6 +306,25 @@ Open:
     - The world object's first creation (about 0.45 s inside
       `open_world`).
     - `generated_world.gd` is at about 690 lines (654 before): to split.
+- **6s. Sprite sheets, a pilot with the Slime** (user 2026-10-11, before
+  package 7). The creatures are 24,824 single PNGs (239 MB; 112 to 128 px
+  a frame, uncompressed, no mipmaps), each a texture of its own: texture
+  memory stands at 1.8 GB at the reveal and grows while frames trickle in
+  (16 a frame), and the draw spike follows the creatures. The Slime alone
+  is 10,560 frames in eight forms (84 MB). The pilot: the Slime's clips
+  as sheets with the frames cropped to their figure and packed (offsets
+  in the table), built by the Blender pipeline's sheet builder
+  (`docs/pipeline/README.md`), read by the creature's library in place of
+  single frames; a test that every frame is pixel for pixel today's;
+  readings in a window of texture memory, load time and the spike, shown
+  to the user before any other kind follows. No visual loss, no VRAM
+  compression. Art integration fails closed
+  (`.claude/rules/art-and-creatures.md`): the sheets are a new reviewed
+  version beside the frames, nothing approved is overwritten, no
+  duplicate imports or UIDs. Afterwards, as steps of their own: indexed
+  textures (a palette in the shader), kinds unloaded when none is near.
+  Cheap first check: does the spike go when a kind's frames are drawn
+  once behind the loading screen?
 - **7. Further settings** (section 5): streaming reach, render resolution,
   shadow resolution, each built switchable with pictures and frame times;
   the preset rule by device.
