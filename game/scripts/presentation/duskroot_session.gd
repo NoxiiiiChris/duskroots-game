@@ -158,7 +158,7 @@ func _blow(weather: String, delta: float) -> void:
 ## Heartbeat loop while health is low (the HUD bar pulses from the same line).
 func _watch_health() -> void:
 	var vitals: PlayerVitalsState = world.player_vitals(actor_id)
-	var low := vitals!=null and vitals.alive() and vitals.health<=vitals.health_max*DuskrootHudBar.LOW_FRACTION
+	var low := vitals!=null and vitals.alive() and vitals.health<=vitals.health_max*DuskrootHud.LOW_FRACTION
 	if low and not app.audio.is_looping(&"low_health"): app.audio.start_loop(&"low_health",&"sfx_ply_low_hp_loop")
 	elif not low and app.audio.is_looping(&"low_health"): app.audio.stop_loop(&"low_health")
 
