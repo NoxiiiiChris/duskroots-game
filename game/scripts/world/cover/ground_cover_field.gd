@@ -124,15 +124,13 @@ var _airborne: Dictionary = {}       # instance id -> fastest fall (m/s) while i
 var _lifts: Dictionary = {}          # instance id -> sprite lift last frame (m)
 var _print_side: Dictionary = {}     # instance id -> 0 left foot next, 1 right
 var _emitters: Dictionary = {}       # instance id -> {PARTICLES kind -> CPUParticles3D}
-var _queued: Dictionary = {}         # "chunk key|quadrant" -> [body, origin, quadrant, only when changed]
-var _centres: Dictionary = {}        # "chunk key|quadrant" -> quadrant centre (x, z)
-## The quadrant whose tufts grow on a worker, one at a time: {task, plan,
-## out, body, quadrant, signature, centre}; empty when none.
-var _growing: Dictionary = {}
+## The quadrants waiting for their cover and those growing on workers.
+var _builds := GroundCoverQueue.new()
 static var _particle_meshes: Dictionary = {}   # "set|kind" -> QuadMesh
 
 func configure(owner_world: GeneratedWorld) -> void:
 	world = owner_world
+	_builds.world = owner_world
 	world.structures_changed.connect(_on_structures_changed)
 	GroundCover.tuft_materials()
 	GroundCover.layer_materials()
@@ -274,26 +272,13 @@ func _resident_body(coord: ChunkCoord) -> StaticBody3D:
 	var body: StaticBody3D = world.terrain[key]
 	return null if body.get_meta("staging",true) else body
 
-## Queues the cover of a chunk's quadrants (all four by default). With
-## `when_changed` a quadrant is rebuilt only if what a neighbour can change
-## about it did (GroundCoverInputs.signature); a queued plain build stays one.
+## Queues the cover of a chunk's quadrants (GroundCoverQueue.queue).
 func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3], when_changed: bool = false) -> void:
-	var key: String = body.get_meta("chunk_key")
-	for quadrant: int in quadrants:
-		var origin := Vector2((coord.x*2+quadrant%2)*QUADRANT_METRES,(coord.y*2+quadrant/2)*QUADRANT_METRES)
-		var id := _id(key,quadrant)
-		_queued[id] = [body,origin,quadrant,when_changed and (not _queued.has(id) or bool(_queued[id][3]))]
-		_centres[id] = origin+Vector2.ONE*QUADRANT_METRES*0.5
+	_builds.queue(body,coord,quadrants,when_changed)
 
-## Drops the queued builds of an evicted chunk (its body is freed, so a
-## queued job could no longer be called).
+## Drops the queued builds of an evicted chunk.
 func forget(key: String) -> void:
-	for quadrant in range(4):
-		_queued.erase(_id(key,quadrant))
-		_centres.erase(_id(key,quadrant))
-
-static func _id(key: String, quadrant: int) -> String:
-	return "%s|%d" % [key,quadrant]
+	_builds.forget(key)
 
 ## A chunk's new props shape the cover next door too (stands cross chunk
 ## borders): the resident neighbours' quadrants along the shared border are
@@ -314,86 +299,24 @@ func queue_neighbours(coord: ChunkCoord) -> void:
 				if (dx==0 or qx==(0 if dx>0 else 1)) and (dy==0 or qy==(0 if dy>0 else 1)): quadrants.append(quadrant)
 			queue(body,neighbour,quadrants,true)
 
-## Whether cover is still to come: queued, or growing on its worker.
+## Whether cover is still to come: queued, or growing on a worker.
 func has_queued() -> bool:
-	return not _queued.is_empty() or not _growing.is_empty()
+	return _builds.has_queued()
 
-## Whether next_build has work for this frame: a grown quadrant to finish,
-## or a queued one while the worker is free.
+## Whether next_build has work for this frame.
 func has_work() -> bool:
-	if _growing.is_empty(): return not _queued.is_empty()
-	return WorkerThreadPool.is_task_completed(_growing.task)
+	return _builds.has_work()
 
 ## Unbuilt quadrants whose centre lies within `metres` of `centre`.
 func queued_within(centre: Vector2, metres: float) -> int:
-	var count := 0
-	for id: String in _centres:
-		if (_centres[id] as Vector2).distance_squared_to(centre)<=metres*metres: count += 1
-	if not _growing.is_empty() and (_growing.centre as Vector2).distance_squared_to(centre)<=metres*metres: count += 1
-	return count
+	return _builds.queued_within(centre,metres)
 
-## The next step of the cover as a job: the grown quadrant's nodes, else the
-## queued build nearest to the world focus (removed from the queue).
+## The next step of the cover as a job (GroundCoverQueue.next_build).
 func next_build() -> Callable:
-	if not _growing.is_empty(): return _finish
-	var focus := Vector2(world.focus.x,world.focus.z)
-	var id: String = _queued.keys()[0]
-	var best := INF
-	for key: String in _queued:
-		var distance := (_centres[key] as Vector2).distance_squared_to(focus)
-		if distance<best:
-			best = distance
-			id = key
-	var job := _build.bindv(_queued[id])
-	_queued.erase(id)
-	_centres.erase(id)
-	return job
+	return _builds.next_build()
 
 func clear_queue() -> void:
-	_queued.clear()
-	_centres.clear()
-	# A started task is always waited for; its cover is dropped.
-	if not _growing.is_empty(): WorkerThreadPool.wait_for_task_completion(_growing.task)
-	_growing = {}
-
-## Plans a quadrant's cover and lets its tufts grow on a worker (_finish
-## takes them); with structures or paving in reach it is built at once.
-func _build(body: StaticBody3D, origin: Vector2, quadrant: int, when_changed: bool) -> void:
-	if not is_instance_valid(body) or world.terrain.get(str(body.get_meta("chunk_key")))!=body: return
-	var read := GroundCoverInputs.read(world,body,origin,QUADRANT_METRES)
-	var signature := GroundCoverInputs.signature(QUADRANT_METRES,read)
-	if when_changed and body.has_meta(SIGNATURE_META+str(quadrant)) and int(body.get_meta(SIGNATURE_META+str(quadrant)))==signature: return
-	var plan := GroundCoverBuild.plan(world,body,origin,QUADRANT_METRES,read)
-	if not plan.threaded:
-		_place(body,quadrant,signature,GroundCoverBuild.finish(plan,GroundCoverBuild.grow(plan)))
-		return
-	var out := {}
-	_growing = {"task":WorkerThreadPool.add_task(_grow.bind(plan,out)),"plan":plan,"out":out,"body":body,"quadrant":quadrant,
-		"signature":signature,"centre":origin+Vector2.ONE*QUADRANT_METRES*0.5}
-
-## Worker: fills only its own `out`.
-static func _grow(plan: Dictionary, out: Dictionary) -> void:
-	out["grown"] = GroundCoverBuild.grow(plan)
-
-## The grown quadrant's nodes, unless its chunk left meanwhile. A quadrant
-## queued again while it grew (an edit) is simply built once more.
-func _finish() -> void:
-	var job := _growing
-	_growing = {}
-	WorkerThreadPool.wait_for_task_completion(job.task)
-	if not is_instance_valid(job.body) or world.terrain.get(str(job.body.get_meta("chunk_key")))!=job.body: return
-	_place(job.body,job.quadrant,job.signature,GroundCoverBuild.finish(job.plan,job.out.grown))
-
-## Swaps a quadrant's cover for `node` (null: nothing grows there).
-func _place(body: StaticBody3D, quadrant: int, signature: int, node: Node3D) -> void:
-	body.set_meta(SIGNATURE_META+str(quadrant),signature)
-	var old := body.get_node_or_null(GroundCover.NAME+str(quadrant))
-	if old!=null:
-		body.remove_child(old)
-		old.queue_free()
-	if node!=null:
-		node.name = GroundCover.NAME+str(quadrant)
-		body.add_child(node)
+	_builds.clear_queue()
 
 ## The covered texture set under a position, "" without standing cover
 ## (a pond or puddle carries none: GroundCover.POOL_MARGIN).
