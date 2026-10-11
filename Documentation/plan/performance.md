@@ -237,11 +237,39 @@ Open:
   suspects are the first draw of a kind's frames (1,400 to 1,900 textures
   loaded on threads) or a program variant the warm-up's quad does not
   reach. Needs an uncovered window to settle.
-- **6. World start.** The generation task (495 ms a chunk: `generate()`
-  190 ms, mesher 271 ms), then the first plan's points: the loading screen
-  before the world's construction (tied to A4.95's menu choreography;
-  coordinate with that branch), prop jobs counted before the reveal, the
-  hidden 3D world not rendered while loading.
+- **6. World start** (readings in the log's section "where a world
+  start's time goes"; scope decided by the user on 2026-10-11, all of it
+  built on this branch):
+  - **6a. The contour mesher made faster** (the largest lever, for the
+    start and for chunks arriving in play): a task is 480 ms, 437 ms of it
+    the mesher (sampling the fine grid 53 ms, building from cached samples
+    259 ms for about 14,000 triangles), and it scales badly over threads
+    (four tasks at once take 640 ms each). What stops scaling in GDScript:
+    dictionaries read by string keys, object fields, new dictionaries and
+    arrays, `str()`; int keys, packed arrays and vectors scale. So: the
+    samples and the per-triangle work on packed or int-keyed data, fewer
+    allocations a triangle (`TerrainContourWater.lake` twice and
+    `_lava_flood` run for every triangle), measured function by function
+    first. `bench_terrain_mesher.gd` prints the fingerprints every change
+    must keep (seed 1: chunks `843cc2a1885c6eca`, pits `8fccb436733eda11`
+    and `d5452d05b79a8978`).
+  - **6b. A start without the freeze:** the call that opens a world blocks
+    the main thread for about 2 s before the loading screen moves (the
+    world object 0.5 s; `GeneratedWorld._ready` 1.2 s, nearly all of it
+    the spawn search `TerrainSpots.near`). Search on a worker, the world
+    waiting for its anchor; the anchor must stay the same (a test).
+  - **6c. The stream network's shared caches computed once:** the first
+    chunk's cells cost about 1 s (114 traces, each on a fresh field), the
+    others 6 to 19 ms, and the four first tasks each compute the same
+    traces. World data: the traces and regions must stay equal, with a
+    Codex review.
+  - **6d. The loading screen's points:** about 1 s passes between READY
+    and the reveal; prop jobs counted before the reveal; the hidden 3D
+    world not rendered while loading. Built here (user 2026-10-11); expect
+    conflicts with A4.95's branch at the merge.
+  - Open for a free, cool machine: how many generation tasks run while
+    loading and at which priority (low priority holds them to three of the
+    pool's ten threads; single trials read 5.8 to 11 s and settle nothing).
 - **7. Further settings** (section 5): streaming reach, render resolution,
   shadow resolution, each built switchable with pictures and frame times;
   the preset rule by device.
