@@ -248,6 +248,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	if stage: AncientStage.prepare(world_root,self)
 	if world_root.has_signal("fallback_activated"):
 		world_root.fallback_activated.connect(_on_world_fallback)
+	if world_root.has_signal("spawn_anchor_found"):
+		world_root.spawn_anchor_found.connect(_on_spawn_anchor)
 	player = Player.new()
 	player.name = "LocalRifthollow"
 	add_child(player)
@@ -257,7 +259,9 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	player.stillness.hold_physics(PlayerStillness.LOADING)
 	reset_position()
 	world_root.set_focus(player.position)
-	player.read_ground(world_root)
+	# A world still searching its anchor is read once it has it
+	# (_on_spawn_anchor): a read here would wait for the search's worker.
+	if not (world_root is GeneratedWorld and world_root.anchor_pending()): player.read_ground(world_root)
 	focus = player.position+Vector3(0,0,-1)
 	place_camera()
 	hud.player = player
@@ -420,6 +424,16 @@ func reset_position() -> void:
 	player.safe_spawn = player.position
 	player.velocity = Vector3.ZERO
 	last_safe_position = player.position
+
+## The world found its spawn anchor (on a worker, SpawnSearch): the waiting
+## player is parked over it, as open_world parks them.
+func _on_spawn_anchor() -> void:
+	if world_ready or _spawn_placed or player==null: return
+	reset_position()
+	world_root.set_focus(player.position)
+	player.read_ground(world_root)
+	focus = player.position+Vector3(0,0,-1)
+	place_camera()
 
 func _on_world_fallback() -> void:
 	if world_ready: reset_position()

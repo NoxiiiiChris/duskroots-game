@@ -10,6 +10,8 @@ extends WorldRoot
 ## re-meshed on workers and swapped in atomically.
 
 signal fallback_activated
+## The spawn anchor is known (SpawnSearch): streaming starts round it.
+signal spawn_anchor_found
 signal chunk_resident(key: String, coord: ChunkCoord)
 signal chunk_evicted(key: String)
 signal terrain_edited(result: Dictionary)
@@ -68,8 +70,12 @@ var last_step_job: Array = ["",0.0]
 var resident_ms := 0.0
 var resident_listeners_ms := 0.0
 var ready_spawn := Vector3.ZERO
-## Nearest open, dry, level ground to the nominal spawn (terrain v2).
+## Nearest open, dry, level ground to the nominal spawn (terrain v2); the
+## nominal spawn itself until its search on a worker is done (_settle_anchor).
 var spawn_anchor := SPAWN
+var spawn_search := SpawnSearch.new()
+## What the spawn search found beside the anchor (SpawnSearch.also), by name.
+var spawn_found := {}
 var props := WorldPropCatalog.shared()
 ## The chunks' sun shadow casting, by the graphics setting.
 var shadows := TerrainShadowField.new(self)
@@ -151,13 +157,6 @@ func _ready() -> void:
 	structure_view.name = "Structures"
 	add_child(structure_view)
 	structure_view.configure(self)
-	spawn_anchor = TerrainSpots.near(runtime.generator,SPAWN) if cave==null else Vector3(cave.arrival.x,SPAWN.y,cave.arrival.y)
-	if not spawn_biome.is_empty():
-		var anchor: Variant = ground.biome_point(spawn_biome,spawn_anchor)
-		if anchor!=null: spawn_anchor = anchor
-		# The dev search is not part of the measured start time.
-		started_usec = Time.get_ticks_usec()
-	focus = spawn_anchor
 	wind = WindParticles.new()
 	wind.name = "WindParticles"
 	wind.configure(self,props)
@@ -166,6 +165,25 @@ func _ready() -> void:
 	cover.name = "GroundCoverField"
 	cover.configure(self)
 	add_child(cover)
+	if cave!=null: _settle_anchor(Vector3(cave.arrival.x,SPAWN.y,cave.arrival.y))
+	# A developer start reads its anchor at once (AncientStage.prepare).
+	elif is_stage() or not spawn_biome.is_empty(): _settle_anchor(TerrainSpots.near(runtime.generator,SPAWN))
+	else: spawn_search.request(runtime.generator)
+
+## Whether the spawn anchor is still searched for (SpawnSearch).
+func anchor_pending() -> bool:
+	return spawn_search.running()
+
+## Takes the spawn anchor over; from here on the world streams round it.
+func _settle_anchor(anchor: Vector3) -> void:
+	spawn_anchor = anchor
+	if not spawn_biome.is_empty():
+		var found: Variant = ground.biome_point(spawn_biome,spawn_anchor)
+		if found!=null: spawn_anchor = found
+		# The dev search is not part of the measured start time.
+		started_usec = Time.get_ticks_usec()
+	focus = spawn_anchor
+	spawn_anchor_found.emit()
 
 func spawn_point() -> Vector3:
 	if status=="READY": return ready_spawn
@@ -214,6 +232,11 @@ func prepare_spawn_for(player: CharacterBody3D) -> void:
 
 func _process(_delta: float) -> void:
 	if status=="FAILED_FALLBACK": return
+	if spawn_search.running():
+		var found := spawn_search.poll()
+		if found.is_empty(): return
+		spawn_found = found
+		_settle_anchor(found[SpawnSearch.ANCHOR])
 	var before := Time.get_ticks_usec()
 	for key: String in runtime.update(ChunkRuntimeCoordinator.coord_for_position(focus)):
 		_detach(key)
@@ -644,6 +667,7 @@ func _exit_tree() -> void:
 
 ## Ends the world's workers and streaming (leaving the tree, or freed parked).
 func shut() -> void:
+	spawn_search.shut()
 	for key: String in _rebuilds:
 		_wait(_rebuilds[key])
 	_rebuilds.clear()

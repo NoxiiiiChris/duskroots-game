@@ -18,6 +18,10 @@ const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
 const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
 const STARTER_SPACING := 4.0
+## Metres round the starter kept free of props; its search's name in the
+## world's spawn search (SpawnSearch.also).
+const STARTER_CLEARING := 3.5
+const STARTER_SEARCH := "starter"
 ## Rings (2 m cells) the starter search looks through.
 const STARTER_RING := 12
 ## Fadenfuchs (user decision 2026-09-26): rare, element per individual like the
@@ -68,7 +72,11 @@ var ground: Callable
 
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
-	world.prop_field.clearings.append([starter_position(),3.5])
+	# A world still searching its anchor searches the starter's spot on the
+	# same worker; its clearing follows before the first chunk is planned.
+	if world.anchor_pending() and world.spawn_search.also(STARTER_SEARCH,_starter_near):
+		world.spawn_anchor_found.connect(_on_spawn_anchor,CONNECT_ONE_SHOT)
+	else: _clear_starter()
 	player = local_player
 	authority = world_authority
 	fragments.name = "Fragments"
@@ -126,6 +134,18 @@ func reload_from_authority() -> void:
 	sync_from_authority()
 	restore_companion()
 
+## The starter's spot as the world's spawn search found it.
+func _on_spawn_anchor() -> void:
+	if world.spawn_found.has(STARTER_SEARCH):
+		_starter_world = world
+		_starter_anchor = world.spawn_anchor
+		_starter = world.spawn_found[STARTER_SEARCH]
+	_clear_starter()
+
+## Keeps the props off the starter's spot.
+func _clear_starter() -> void:
+	world.prop_field.clearings.append([starter_position(),STARTER_CLEARING])
+
 ## Starter Moosling stands on open ground near the (terrain-aware) spawn.
 func starter_position() -> Vector3:
 	if world==null or world.runtime==null or world.runtime.generator==null: return STARTER_MOOSLING
@@ -133,18 +153,19 @@ func starter_position() -> Vector3:
 	if _starter_world!=world or _starter_anchor!=world.spawn_anchor:
 		_starter_world = world
 		_starter_anchor = world.spawn_anchor
-		_starter = _find_starter()
+		_starter = _starter_near(world.runtime.generator,world.spawn_anchor)
 	return _starter
 
-func _find_starter() -> Vector3:
+## The starter's spot for a spawn anchor: a pure function of the generator
+## (also asked on the spawn search's worker).
+static func _starter_near(generator: TerracedWorldGenerator, anchor: Vector3) -> Vector3:
 	# Never on the player's spawn (v5 has fewer wide flat meadows, so the
 	# nearest open point was often the spawn itself), and on the spawn's own
 	# terrace where one is near (v6 cliffs: user 2026-09-29), else anywhere.
-	var generator: TerracedWorldGenerator = world.runtime.generator
-	var near: Vector3 = world.spawn_anchor+STARTER_MOOSLING-WorldRoot.SPAWN
-	var level := roundi(world.spawn_anchor.y/TerracedWorldGenerator.STEP_METRES)
-	var found := TerrainSpots.near(generator,near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING,level)
-	return found if found!=near else TerrainSpots.near(generator,near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING)
+	var near: Vector3 = anchor+STARTER_MOOSLING-WorldRoot.SPAWN
+	var level := roundi(anchor.y/TerracedWorldGenerator.STEP_METRES)
+	var found := TerrainSpots.near(generator,near,STARTER_RING,1,anchor,STARTER_SPACING,level)
+	return found if found!=near else TerrainSpots.near(generator,near,STARTER_RING,1,anchor,STARTER_SPACING)
 
 static func moosling_for(seed: WorldSeed, coord: ChunkCoord, starter_at: Vector3 = STARTER_MOOSLING) -> Dictionary:
 	var starter_coord := ChunkRuntimeCoordinator.coord_for_position(starter_at)
