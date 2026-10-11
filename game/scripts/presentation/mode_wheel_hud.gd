@@ -102,9 +102,10 @@ const HINT_SIZE := 8.5
 const SUB_DROP := 11.0
 ## Status block left of the wheel (offset of its right baseline from the hub).
 const STATUS_OFFSET := Vector2(-94.0,24.0)
-const TITLE_RISE := 13.0
-const HINT_RISE := 28.0
-const MESSAGE_RISE := 42.0
+## The lines above the status line stand clear of the cost row's discs.
+const TITLE_RISE := 24.0
+const HINT_RISE := 39.0
+const MESSAGE_RISE := 53.0
 const TEXT_WIDTH := 320.0
 const HINT_SEPARATOR := "  ·  "
 ## A layer without effect in the name hint.
@@ -126,13 +127,14 @@ const FLASH_FADE := 0.25
 const FLASH_RISE := 87.0
 const FLASH_ROW := 13.0
 const LIST_RISE := 102.0
-const LIST_ROWS := 8
-const LIST_COLUMN := 58.0
-const LIST_ROW := 14.0
+## A row holds a material's 48 px disc and its amount.
+const LIST_ROWS := 6
+const LIST_COLUMN := 72.0
+const LIST_ROW := 26.0
 const LIST_FRAME := Vector2(4,10)
 const LIST_PAD := Vector2(6,5)
-const LIST_ICON_AT := Vector2(6,6)
-const LIST_TEXT_AT := Vector2(16,10)
+const LIST_ICON_AT := Vector2(13,13)
+const LIST_TEXT_AT := Vector2(29,17)
 const LIST_MARK_INSET := Vector2(2,1)
 const LIST_EMPTY_ALPHA := 0.4
 const EDGE := 8.0
@@ -454,9 +456,9 @@ func _draw_status(c: Vector2, wheel: ModeWheel, list: String, alpha: float) -> v
 		var have := int(cost[2])
 		var value := "%s / %s" % [_short(need),_short(have)] if need>0 else _short(have)
 		_right(Vector2(x,at.y),value,STATUS_SIZE,Color(WARN if need>have else ACCENT,alpha),bold)
-		x -= _width(value,STATUS_SIZE,bold)+TAB_ICON*0.5+COST_ICON_GAP
-		RiftUiArt.icon(self,"mat_"+str(cost[0]),Vector2(x,at.y-COST_ICON_RISE),TAB_ICON,Color(1,1,1,alpha))
-		x -= TAB_ICON*0.5+COST_GAP
+		x -= _width(value,STATUS_SIZE,bold)+AbilityDisc.SIZE*0.5+COST_ICON_GAP
+		_material(str(cost[0]),Vector2(x,at.y-COST_ICON_RISE),alpha)
+		x -= AbilityDisc.SIZE*0.5+COST_GAP
 	_right(Vector2(x,at.y),status_line(),STATUS_SIZE,Color(IDLE,alpha))
 	if wheel.hint_left>0.0: _draw_hint(at-Vector2(0,HINT_RISE),wheel)
 	if not tool.message.is_empty(): _right(at-Vector2(0,MESSAGE_RISE),tool.message,STATUS_SIZE,WARN,bold)
@@ -540,8 +542,15 @@ func _draw_matter(corner: Vector2) -> void:
 		var selected := id==tool.material
 		var amount := memory.amount(id)
 		if selected: draw_style_box(RiftUiArt.box("row_highlight"),Rect2(row-LIST_MARK_INSET,Vector2(LIST_COLUMN-LIST_FRAME.x,LIST_ROW)))
-		RiftUiArt.icon(self,"mat_"+id,row+LIST_ICON_AT,RiftUiArt.SMALL,Color.WHITE if amount>0 else Color(1,1,1,LIST_EMPTY_ALPHA))
+		_material(id,row+LIST_ICON_AT,1.0 if amount>0 else LIST_EMPTY_ALPHA)
 		_text(row+LIST_TEXT_AT,_short(amount),HORIZONTAL_ALIGNMENT_LEFT,0,SUB_SIZE,ACCENT if selected else (IDLE if amount>0 else DIM))
+
+## Material `id` centred on `at`: its 48 px disc, or the small icon of one
+## without a disc.
+func _material(id: String, at: Vector2, alpha: float) -> void:
+	var picture := AbilityIcons.texture(DISC_PREFIX[ModeWheel.MATERIAL]+id)
+	if picture!=null: AbilityDisc.draw(self,picture,at,_pixel,alpha)
+	else: RiftUiArt.icon(self,RiftUiArt.ingredient(id),at,TAB_ICON,Color(1,1,1,alpha))
 
 ## Amounts over 9999 as "12k" (the cells are narrow).
 static func _short(value: int) -> String:

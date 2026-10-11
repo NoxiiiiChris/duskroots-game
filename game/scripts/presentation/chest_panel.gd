@@ -20,22 +20,30 @@ const CLOSED := "casket_closed"
 ## grid (the central strap STRAP cleared), box rows from BOX_START on; the
 ## front planks start at FRONT_START.
 const WIDEN_AT := [44,92]
-const WIDEN := 14
+const WIDEN := 40
 const LID_END := 64
 const RAIL := 66
 const STRAP := Vector2i(63,73)
 const BOX_START := 70
 const FRONT_START := 76
+## The front grows by repeating its plank row FRONT_ROW, so that the strip
+## holds whole discs.
+const FRONT_ROW := 82
+const FRONT_EXTRA := 10
 const INTERIOR := Color8(22,35,62)
-## Grid: chest contents.
+## Grid: chest contents, a cell per 48 px material disc with its amount
+## below (layout B of the mockup, user 2026-10-11).
 const COLUMNS := 6
-const ROWS := 3
-const CELL := Vector2(18,20)
+const ROWS := 2
+const CELL := Vector2(26,32)
 const GRID_TOP := 2.0
+## Where a cell's disc and its amount sit.
+const DISC_Y := 13.0
+const AMOUNT_RISE := 1.0
 ## Strip: the player's matter, two halves around the clasp.
-const STRIP_CELL := Vector2(14,18)
+const STRIP_CELL := Vector2(26,32)
 const STRIP_PER_HALF := 3
-const STRIP_Y := 18.0
+const STRIP_Y := 25.0
 const CLASP_HALF := 13.0
 const MOVE_RATE := 5.0
 ## Quick-store: what stays in the memory, the socket centres on the lid's
@@ -43,7 +51,7 @@ const MOVE_RATE := 5.0
 ## above the lid, since the lid's middle carries the clasp gem and strap.
 const QUICK_KEEP := 20
 const STORE_KEEP := Vector2(40,9)
-const STORE_NEAR := Vector2(124,9)
+const STORE_NEAR := Vector2(96+2*WIDEN,9)
 const SOCKET := 7.0
 const CAPTION_Y := -4.0
 const NOTE_SECONDS := 1.6
@@ -108,13 +116,16 @@ static func casket() -> Texture2D:
 	var width := image.get_width()
 	var middle := int(ROWS*CELL.y+GRID_TOP*2.0)
 	var box := image.get_height()-BOX_START
-	var result := Image.create(width,LID_END+middle+box,false,Image.FORMAT_RGBA8)
+	var result := Image.create(width,LID_END+middle+box+FRONT_EXTRA,false,Image.FORMAT_RGBA8)
 	result.blit_rect(image,Rect2i(0,0,width,LID_END),Vector2i.ZERO)
 	var rail := image.get_region(Rect2i(0,RAIL,width,1))
 	# The central strap does not run through the grid.
 	for x in range(STRAP.x+WIDEN,STRAP.y+WIDEN+1): rail.set_pixel(x,0,INTERIOR)
 	for y in range(middle): result.blit_rect(rail,Rect2i(0,0,width,1),Vector2i(0,LID_END+y))
-	result.blit_rect(image,Rect2i(0,BOX_START,width,box),Vector2i(0,LID_END+middle))
+	var upper := FRONT_ROW-BOX_START
+	result.blit_rect(image,Rect2i(0,BOX_START,width,upper),Vector2i(0,LID_END+middle))
+	for y in range(FRONT_EXTRA): result.blit_rect(image,Rect2i(0,FRONT_ROW,width,1),Vector2i(0,LID_END+middle+upper+y))
+	result.blit_rect(image,Rect2i(0,FRONT_ROW,width,box-upper),Vector2i(0,LID_END+middle+upper+FRONT_EXTRA))
 	_casket = ImageTexture.create_from_image(result)
 	_casket_glow = RiftUiArt.glowing(_casket)
 	return _casket
@@ -140,7 +151,7 @@ func _grid_origin() -> Vector2:
 ## Top-left of the two strip halves on the front (either side of the clasp).
 func _strip_halves() -> Array[Vector2]:
 	var extent := _panel_size()
-	var front := extent.y-(art_size(OPEN).y-FRONT_START)
+	var front := extent.y-(art_size(OPEN).y-FRONT_START)-FRONT_EXTRA
 	var width := STRIP_PER_HALF*STRIP_CELL.x
 	var centre := extent.x*0.5
 	var top := front+STRIP_Y-STRIP_CELL.y*0.5
@@ -202,8 +213,8 @@ func _draw_grid(ids: Array[String], amount: Callable) -> void:
 		if index>=ids.size(): continue
 		var id := ids[index]
 		var entry := target("take",rect,{"id":id})
-		icon("mat_"+id,at+Vector2(CELL.x*0.5,8),11.0,hovered(entry))
-		text(at+Vector2(0,CELL.y-2),_short(counted("take"+id,amount.call(id))),HORIZONTAL_ALIGNMENT_CENTER,CELL.x,6.5,ACCENT if hovered(entry) else IDLE)
+		icon("mat_"+id,at+Vector2(CELL.x*0.5,DISC_Y),11.0,hovered(entry))
+		text(at+Vector2(0,CELL.y-AMOUNT_RISE),_short(counted("take"+id,amount.call(id))),HORIZONTAL_ALIGNMENT_CENTER,CELL.x,6.5,ACCENT if hovered(entry) else IDLE)
 	var side := origin.x+COLUMNS*CELL.x+1
 	if ids.size()>start+COLUMNS*ROWS: arrow(Vector2(side+3,origin.y+ROWS*CELL.y-6),Vector2.DOWN)
 	if _scroll_grid>0: arrow(Vector2(side+3,origin.y+6),Vector2.UP)
@@ -222,8 +233,8 @@ func _draw_strip(ids: Array[String], amount: Callable) -> void:
 			var rect := Rect2(at,STRIP_CELL)
 			var id := ids[index]
 			var entry := target("store",rect,{"id":id})
-			icon("mat_"+id,at+Vector2(STRIP_CELL.x*0.5,6.0),9.0,hovered(entry))
-			text(at+Vector2(0,STRIP_CELL.y-0.5),_short(counted("store"+id,amount.call(id))),HORIZONTAL_ALIGNMENT_CENTER,STRIP_CELL.x,6.5,ACCENT if hovered(entry) else IDLE)
+			icon("mat_"+id,at+Vector2(STRIP_CELL.x*0.5,DISC_Y),9.0,hovered(entry))
+			text(at+Vector2(0,STRIP_CELL.y-AMOUNT_RISE),_short(counted("store"+id,amount.call(id))),HORIZONTAL_ALIGNMENT_CENTER,STRIP_CELL.x,6.5,ACCENT if hovered(entry) else IDLE)
 	var right: Vector2 = halves[1]
 	if ids.size()>start+STRIP_PER_HALF*2: arrow(right+Vector2(STRIP_PER_HALF*STRIP_CELL.x+4,STRIP_CELL.y*0.5),Vector2.RIGHT)
 	if _scroll_strip>0:

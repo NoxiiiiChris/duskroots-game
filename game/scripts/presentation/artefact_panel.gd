@@ -328,7 +328,10 @@ func _rounded_fill(r: Rect2, radius: float, colour: Color) -> void:
 
 ## Small icon with the glow outline (emphasised when hovered) in panel units.
 func icon(name: String, centre: Vector2, extent: float, emphasis: bool = false, tint: Color = Color.WHITE) -> void:
-	RiftUiArt.icon(self,name,centre,extent,tint,emphasis)
+	# A material is its 48 px disc wherever it shows (user 2026-10-11); a disc keeps its size.
+	var disc := AbilityIcons.texture(name) if AbilityIcons.has(name) else null
+	if disc!=null: AbilityDisc.draw(self,disc,centre,_pixel,tint.a)
+	else: RiftUiArt.icon(self,name,centre,extent,tint,emphasis)
 
 ## A small pixel arrow (the screen fonts lack the arrow glyphs): `direction`
 ## one of Vector2.UP/DOWN/LEFT/RIGHT, `centre` in panel units; it steps
