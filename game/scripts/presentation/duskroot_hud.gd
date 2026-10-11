@@ -15,6 +15,10 @@ const Fade = preload("res://scripts/presentation/duskroot_ui_fade_controller.gd"
 const VIAL_SHADER = preload("res://art/shaders/ui/dr_ui_vial.gdshader")
 const FACE_SHADER = preload("res://art/shaders/ui/dr_ui_hud_face.gdshader")
 const MARGIN := 16
+## The vitals panel and the plaque stand this much larger than the HUD's
+## unit (user 2026-10-11 after the play test: 1.5; the mode wheel keeps its
+## size). At HUD factor 2 a unit is three screen pixels.
+const SIZE_FACTOR := 1.5
 ## A vital at or below this fraction flashes (and low health plays a heartbeat).
 const LOW_FRACTION := 0.25
 const FACING_LABELS := {
@@ -177,7 +181,7 @@ func apply_layout() -> void:
 	# number of physical pixels.
 	UiScale.apply_layer(output_layer,get_viewport())
 	var screen := Vector2(UiScale.render_size(get_viewport()))
-	pixel_scale = UiScale.hud_scale(Vector2i(screen))
+	pixel_scale = roundi(UiScale.hud_scale(Vector2i(screen))*SIZE_FACTOR)
 	var p := float(pixel_scale)
 	var right := corner == Corner.TOP_RIGHT or corner == Corner.BOTTOM_RIGHT
 	var top := corner == Corner.TOP_LEFT or corner == Corner.TOP_RIGHT
