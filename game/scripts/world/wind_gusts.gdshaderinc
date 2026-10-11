@@ -2,7 +2,7 @@
 // the props, floating leaves): its strength follows the weather (the global
 // world_wind, set by DuskrootSession: 1 in clear weather, more under clouds
 // and in rain; world_rain is 1 while it rains), and gust bands travel with
-// it (WindParticles.WIND) over the ground, the same bands for all of them.
+// it (gust_dir) over the ground, the same bands for all of them.
 global uniform float world_wind;
 global uniform float world_rain;
 uniform vec2 gust_dir = vec2(0.94, 0.33);

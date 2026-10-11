@@ -7,6 +7,10 @@ extends RefCounted
 ## cover). Headless, cached, main-thread owned (the edit authority's view of
 ## untouched ground).
 
+## The sample slots read here (TerrainSample).
+const S_POINT := TerrainSample.POINT
+const S_LEVELS := TerrainSample.LEVELS
+const S_LEVEL := TerrainSample.LEVEL
 ## Most cached values (columns, sample levels, edge distances) before all
 ## caches start over.
 const CACHE_LIMIT := 262144
@@ -28,7 +32,7 @@ var _levels := {}
 var _edges := {}
 ## The last fresh sample (real_edge reads its nearest sample twice).
 var _last_index := Vector2i.MAX
-var _last_sample := {}
+var _last_sample: Array = []
 
 static func create(source: TerracedWorldGenerator) -> TerrainNaturalField:
 	if source==null or not source.valid(): return null
@@ -70,7 +74,7 @@ func low(at: Vector2i) -> int:
 			if _level(index)>=result: continue
 			var sample := _natural(index)
 			var owner := _mesher.fields.bed_owner(sample)
-			if owner!=TerrainContourField.NO_OWNER and int((sample.levels as PackedFloat32Array)[owner])==int(sample.level): result = int(sample.level)
+			if owner!=TerrainContourField.NO_OWNER and int((sample[S_LEVELS] as PackedFloat32Array)[owner])==int(sample[S_LEVEL]): result = int(sample[S_LEVEL])
 	_lows[at] = result
 	return result
 
@@ -87,9 +91,9 @@ func bed_cell(point: Vector2) -> Vector2i:
 	var result := NO_BED
 	var sample := _natural(index)
 	var owner := _mesher.fields.bed_owner(sample)
-	if owner!=TerrainContourField.NO_OWNER and int((sample.levels as PackedFloat32Array)[owner])==int(sample.level):
+	if owner!=TerrainContourField.NO_OWNER and int((sample[S_LEVELS] as PackedFloat32Array)[owner])==int(sample[S_LEVEL]):
 		var span := TerrainContourField.REACH*2+1
-		var at: Vector2 = sample.point
+		var at: Vector2 = sample[S_POINT]
 		var home := Vector2i(floori(at.x/TerrainContourMesher.CELL),floori(at.y/TerrainContourMesher.CELL))
 		result = home+Vector2i(owner%span-TerrainContourField.REACH,owner/span-TerrainContourField.REACH)
 	_beds[index] = result
@@ -114,7 +118,7 @@ func real_edge(point: Vector2) -> float:
 func _level(index: Vector2i) -> int:
 	var cached: Variant = _levels.get(index)
 	if cached!=null: return cached
-	var result := int(_natural(index).level)
+	var result := int(_natural(index)[S_LEVEL])
 	_levels[index] = result
 	return result
 
@@ -129,7 +133,7 @@ func _edge(index: Vector2i, level: int) -> float:
 
 ## A fresh natural sample (only the last is kept: the caches above hold
 ## what is needed).
-func _natural(index: Vector2i) -> Dictionary:
+func _natural(index: Vector2i) -> Array:
 	if index==_last_index: return _last_sample
 	if _levels.size()+_edges.size()+_beds.size()>=CACHE_LIMIT: _reset()
 	_last_index = index

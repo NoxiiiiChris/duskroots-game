@@ -316,10 +316,10 @@ static func _strip(wall: Wall, lower: Array, upper: Array) -> void:
 	var j := 0
 	while i<low.size()-1 or j<up.size()-1:
 		if i<low.size()-1 and (j>=up.size()-1 or low[i+1]<=up[j+1]):
-			_triangle(wall,[lower,i],[lower,i+1],[upper,j])
+			_triangle(wall,lower,i,lower,i+1,upper,j)
 			i += 1
 		else:
-			_triangle(wall,[lower,i],[upper,j+1],[upper,j])
+			_triangle(wall,lower,i,upper,j+1,upper,j)
 			j += 1
 
 ## Caps on joint j where the block below stands out further than the one
@@ -348,8 +348,8 @@ static func _emit_caps(wall: Wall, column: TerrainCliffRock.Column, j: int, line
 				uvs.append(Vector2(code+_texels(reach*float(side)*wall.fade(u)*GROUND_ROWS),random+TEXEL_LIMIT))
 				uv2s.append(Vector2(y-wall.bottom,0.0))
 		var quad := [points,uvs,uv2s]
-		_triangle(wall,[quad,0],[quad,1],[quad,3])
-		_triangle(wall,[quad,0],[quad,3],[quad,2])
+		_triangle(wall,quad,0,quad,1,quad,3)
+		_triangle(wall,quad,0,quad,3,quad,2)
 
 ## One flat face along the whole piece from `upper` to `lower` (m), `depth`
 ## out of the wall (Wall.offset: not flattened by edits, so it stays behind
@@ -366,23 +366,20 @@ static func _face(wall: Wall, upper: float, lower: float, depth: float, kind: in
 			uvs.append(Vector2(code+_texels(upper-y),TEXEL_LIMIT+0.5))
 			uv2s.append(Vector2(y-wall.bottom,0.0))
 	var quad := [points,uvs,uv2s]
-	_triangle(wall,[quad,0],[quad,1],[quad,3])
-	_triangle(wall,[quad,0],[quad,3],[quad,2])
+	_triangle(wall,quad,0,quad,1,quad,3)
+	_triangle(wall,quad,0,quad,3,quad,2)
 
-## One triangle of three [row, index] vertices, normal from its geometry.
-static func _triangle(wall: Wall, a: Array, b: Array, c: Array) -> void:
-	var tri := []
-	var uvs := []
-	var uv2s := []
-	for vertex: Array in [a,b,c]:
-		var row: Array = vertex[0]
-		var index: int = vertex[1]
-		tri.append((row[0] as PackedVector3Array)[index])
-		uvs.append((row[1] as PackedVector2Array)[index])
-		uv2s.append((row[2] as PackedVector2Array)[index])
-	var normal: Vector3 = (tri[1]-tri[0]).cross(tri[2]-tri[0])
+## One triangle of three vertices, each a row ([points, uvs, uv2s, ...]) and
+## its index there; the normal from its geometry. No Arrays a triangle (the
+## rock is a third of a cliff chunk's triangles).
+static func _triangle(wall: Wall, row_a: Array, a: int, row_b: Array, b: int, row_c: Array, c: int) -> void:
+	var p0: Vector3 = (row_a[0] as PackedVector3Array)[a]
+	var p1: Vector3 = (row_b[0] as PackedVector3Array)[b]
+	var p2: Vector3 = (row_c[0] as PackedVector3Array)[c]
+	var normal := (p1-p0).cross(p2-p0)
 	if normal.length_squared()<MIN_AREA: return
 	normal = normal.normalized()
 	var out := wall.n0.lerp(wall.n1,0.5)
 	if normal.dot(Vector3(out.x,0.0,out.y))+normal.y<0.0: normal = -normal
-	wall.mesher.emit_triangle(KEY,tri,normal,uvs,uv2s,[wall.tint,wall.tint,wall.tint])
+	wall.mesher.emit_corners(KEY,p0,p1,p2,normal,(row_a[1] as PackedVector2Array)[a],(row_b[1] as PackedVector2Array)[b],(row_c[1] as PackedVector2Array)[c],
+		(row_a[2] as PackedVector2Array)[a],(row_b[2] as PackedVector2Array)[b],(row_c[2] as PackedVector2Array)[c],wall.tint)

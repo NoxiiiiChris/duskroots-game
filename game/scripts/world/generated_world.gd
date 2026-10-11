@@ -10,6 +10,8 @@ extends WorldRoot
 ## re-meshed on workers and swapped in atomically.
 
 signal fallback_activated
+## The spawn anchor is known (SpawnSearch): streaming starts round it.
+signal spawn_anchor_found
 signal chunk_resident(key: String, coord: ChunkCoord)
 signal chunk_evicted(key: String)
 signal terrain_edited(result: Dictionary)
@@ -21,9 +23,6 @@ signal structures_changed(result: Dictionary)
 const SPAWN_CLEARING_METRES := 5.0
 ## Where terrain_ray starts when it looks for the land's top (m).
 const RAY_TOP := 50.0
-## Main-thread job budget per frame while playing / while loading.
-const FRAME_BUDGET_USEC := 3000
-const LOADING_BUDGET_USEC := 12000
 ## True while the loading screen still covers the ready world (A4.95): its
 ## main-thread jobs keep the loading budget until the reveal.
 var behind_loading_screen := false
@@ -58,10 +57,28 @@ var focus := Vector3.ZERO
 var started_usec := 0
 var ready_msec := 0.0
 var step_peak_ms := 0.0
+## Diagnostics: the longest prop planning of one chunk (WorldPropField.place,
+## in the physics tick, outside the job budget).
+var place_peak_ms := 0.0
+var place_peak_parts := {}
+## Diagnostics for the measuring tools: the last streaming step (ms) and its
+## slowest job [name, ms]; the time (ms) the physics ticks spent on chunks
+## becoming resident, and the share of it in the chunk_resident listeners,
+## both summed until a reader sets them back.
+var last_step_ms := 0.0
+var last_step_job: Array = ["",0.0]
+var resident_ms := 0.0
+var resident_listeners_ms := 0.0
 var ready_spawn := Vector3.ZERO
-## Nearest open, dry, level ground to the nominal spawn (terrain v2).
+## Nearest open, dry, level ground to the nominal spawn (terrain v2); the
+## nominal spawn itself until its search on a worker is done (_settle_anchor).
 var spawn_anchor := SPAWN
-var props := WorldPropCatalog.load_default()
+var spawn_search := SpawnSearch.new()
+## What the spawn search found beside the anchor (SpawnSearch.also), by name.
+var spawn_found := {}
+var props := WorldPropCatalog.shared()
+## The chunks' sun shadow casting, by the graphics setting.
+var shadows := TerrainShadowField.new(self)
 ## Props and world finds of the resident chunks (A4.5 split).
 var prop_field := WorldPropField.new()
 var wind: WindParticles
@@ -90,8 +107,8 @@ var last_edit_latency_ms: float:
 	get: return rebuilds.last_edit_latency_ms
 ## Split of the slowest frame so far: update/collect/jobs ms and slowest job.
 var peak_parts := {}
-## Waiting main-thread jobs in run order: {name, chunk, job} (queue_job).
-var _jobs: Array[Dictionary] = []
+## The waiting main-thread jobs and their frame budget (queue_job).
+var jobs := WorldJobs.create(self)
 func _ready() -> void:
 	rebuilds.world = self
 	configure_substrate(ChunkRuntimeCoordinator.STREAMING)
@@ -118,6 +135,8 @@ func _ready() -> void:
 	runtime.edits = edits
 	runtime.hollows = hollows
 	prop_field.world = self
+	# A cave's rock carries none of the overworld's props.
+	if cave==null: runtime.prop_plan = WorldPropPlan.create(runtime.seed,props,runtime.generator)
 	authority = TerrainEditAuthority.create(edits,TerrainNaturalField.create(runtime.generator))
 	authority.blocked = prop_field.blocks
 	authority.prop_keys = prop_field.keys_on
@@ -148,13 +167,6 @@ func _ready() -> void:
 	structure_view.name = "Structures"
 	add_child(structure_view)
 	structure_view.configure(self)
-	spawn_anchor = TerrainSpots.near(runtime.generator,SPAWN) if cave==null else Vector3(cave.arrival.x,SPAWN.y,cave.arrival.y)
-	if not spawn_biome.is_empty():
-		var anchor: Variant = ground.biome_point(spawn_biome,spawn_anchor)
-		if anchor!=null: spawn_anchor = anchor
-		# The dev search is not part of the measured start time.
-		started_usec = Time.get_ticks_usec()
-	focus = spawn_anchor
 	wind = WindParticles.new()
 	wind.name = "WindParticles"
 	wind.configure(self,props)
@@ -163,6 +175,25 @@ func _ready() -> void:
 	cover.name = "GroundCoverField"
 	cover.configure(self)
 	add_child(cover)
+	if cave!=null: _settle_anchor(Vector3(cave.arrival.x,SPAWN.y,cave.arrival.y))
+	# A developer start reads its anchor at once (AncientStage.prepare).
+	elif is_stage() or not spawn_biome.is_empty(): _settle_anchor(TerrainSpots.near(runtime.generator,SPAWN))
+	else: spawn_search.request(runtime.generator)
+
+## Whether the spawn anchor is still searched for (SpawnSearch).
+func anchor_pending() -> bool:
+	return spawn_search.running()
+
+## Takes the spawn anchor over; from here on the world streams round it.
+func _settle_anchor(anchor: Vector3) -> void:
+	spawn_anchor = anchor
+	if not spawn_biome.is_empty():
+		var found: Variant = ground.biome_point(spawn_biome,spawn_anchor)
+		if found!=null: spawn_anchor = found
+		# The dev search is not part of the measured start time.
+		started_usec = Time.get_ticks_usec()
+	focus = spawn_anchor
+	spawn_anchor_found.emit()
 
 func spawn_point() -> Vector3:
 	if status=="READY": return ready_spawn
@@ -185,9 +216,11 @@ func load_progress() -> Dictionary:
 
 ## Work still open before the start area shows complete (LocalLoadJob,
 ## A4.95): edit rebuilds and the cover builds within `metres` of the spawn.
-## Chunk admissions further out are streaming, not the start.
+## Chunk admissions further out are streaming, not the start. The waiting
+## jobs of the chunks in that reach count too (2026-10-11: their props and
+## creatures were placed after the reveal).
 func start_area_pending(metres: float) -> int:
-	return rebuilds.dirty.size()+rebuilds.running.size()+rebuilds.swapping.size()+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
+	return rebuilds.dirty.size()+rebuilds.running.size()+rebuilds.swapping.size()+prop_field.plans_open()+jobs.within(spawn_anchor,metres)+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
 
 func is_ready_for_play() -> bool:
 	return status in ["READY","FAILED_FALLBACK"]
@@ -211,6 +244,11 @@ func prepare_spawn_for(player: CharacterBody3D) -> void:
 
 func _process(_delta: float) -> void:
 	if status=="FAILED_FALLBACK": return
+	if spawn_search.running():
+		var found := spawn_search.poll()
+		if found.is_empty(): return
+		spawn_found = found
+		_settle_anchor(found[SpawnSearch.ANCHOR])
 	var before := Time.get_ticks_usec()
 	for key: String in runtime.update(ChunkRuntimeCoordinator.coord_for_position(focus)):
 		_detach(key)
@@ -222,42 +260,25 @@ func _process(_delta: float) -> void:
 		return
 	rebuilds.collect()
 	rebuilds.launch()
+	shadows.collect()
+	prop_field.collect()
 	var collected := Time.get_ticks_usec()
-	var slowest := _run_jobs(before)
+	var slowest := jobs.run(before)
 	var total := (Time.get_ticks_usec()-before)/1000.0
+	last_step_ms = total
+	last_step_job = slowest
 	if total>step_peak_ms:
 		step_peak_ms = total
 		peak_parts = {"update":(updated-before)/1000.0,"collect":(collected-updated)/1000.0,"job":slowest}
 
-## Runs queued main-thread jobs until the frame budget is spent (at least
-## one). Returns the slowest job as [name, ms] for diagnostics.
-func _run_jobs(since: int) -> Array:
-	var budget := FRAME_BUDGET_USEC if status=="READY" and not behind_loading_screen else LOADING_BUDGET_USEC
-	var slowest := ["",0.0]
-	# Ground cover builds only run once the world is READY (measured
-	# 2026-09-29: ~0.4 s of a 3.4 s start, quadrants built twice while the
-	# neighbours load) and then only in frames without other jobs (terrain,
-	# collision and props settle first); the nearest quadrant comes first.
-	var covers := status=="READY"
-	while not _jobs.is_empty() or (covers and cover.has_queued()):
-		var entry: Dictionary = _jobs.pop_front() if not _jobs.is_empty() else {"name":"cover","job":cover.next_build()}
-		var job: Callable = entry.job
-		var started := Time.get_ticks_usec()
-		job.call()
-		var ms := (Time.get_ticks_usec()-started)/1000.0
-		if ms>float(slowest[1]): slowest = [entry.name,ms]
-		if status=="FAILED_FALLBACK" or Time.get_ticks_usec()-since>=budget: break
-	return slowest
-
 ## True when no job and no cover build is waiting (tests).
 func jobs_idle() -> bool:
-	return _jobs.is_empty() and not cover.has_queued()
+	return jobs.waiting.is_empty() and not cover.has_queued() and prop_field.plans_open()==0
 
-## Queues a job of the chunk `chunk` (its key); `first` runs it before the
-## waiting ones (edit swaps). Evicting the chunk drops its waiting jobs
-## (_detach), so a job only ever runs while its chunk is still admitted.
+## Queues a job of the chunk `chunk` (WorldJobs.queue). Evicting the chunk
+## drops its waiting jobs (_detach).
 func queue_job(name: String, chunk: String, job: Callable, first: bool = false) -> void:
-	_jobs.insert(0 if first else _jobs.size(),{"name":name,"chunk":chunk,"job":job})
+	jobs.queue(name,chunk,job,first)
 
 ## Chunk admission in stages over separate jobs: visual, floor collision
 ## (one per quadrant), step/cliff collision. Only a fully staged body takes part in
@@ -274,8 +295,10 @@ func _admit(row: Dictionary) -> void:
 		body.set_meta("edits",row.get("edits",{}))
 		body.set_meta("flows",row.get("flows",{}))
 		body.set_meta(TerrainRifts.CLEARINGS_META,row.get("rifts",[]))
+		if row.get("props")!=null: body.set_meta(WorldPropPlan.META,row.props)
 		add_child(body)
 		terrain[key] = body
+		shadows.admitted(key)
 		for part in range(TerrainPresenter.FLOOR_PARTS):
 			queue_job("floor",key,func() -> void: TerrainPresenter.attach_floor(body,part))
 		queue_job("sides",key,func() -> void:
@@ -293,7 +316,7 @@ func _detach(key: String) -> void:
 	# The chunk's waiting jobs go with it, plus what a dropped swap would have
 	# cleared: run later they would get a freed body, and a "visual" job would
 	# rebuild the gone chunk (then "Stale collision completion").
-	_jobs = _jobs.filter(func(entry: Dictionary) -> bool: return entry.chunk!=key)
+	jobs.drop(key)
 	rebuilds.forget(key)
 	prop_field.detach(key)
 	cover.forget(key)
@@ -312,6 +335,7 @@ func terrain_ray(x: float, z: float, actor: RID = RID(), from: float = RAY_TOP) 
 
 func _physics_process(_delta: float) -> void:
 	if status=="FAILED_FALLBACK": return
+	var ticked := Time.get_ticks_usec()
 	for key: String in runtime.pending.keys():
 		if not terrain.has(key): continue
 		var body: StaticBody3D = terrain[key]
@@ -325,10 +349,19 @@ func _physics_process(_delta: float) -> void:
 		if not runtime.collision_ready(key,int(body.get_meta("token"))):
 			fail("Stale collision completion")
 			return
+		# A cave's chunk gets its finds there, the overworld's its props.
+		var planning := Time.get_ticks_usec()
 		prop_field.place(body,coord)
+		var placing := (Time.get_ticks_usec()-planning)/1000.0
+		if placing>place_peak_ms:
+			place_peak_ms = placing
+			place_peak_parts = prop_field.last_parts
 		cover.queue(body,coord)
 		cover.queue_neighbours(coord)
+		var listening := Time.get_ticks_usec()
 		chunk_resident.emit(key,coord)
+		resident_listeners_ms += (Time.get_ticks_usec()-listening)/1000.0
+	resident_ms += (Time.get_ticks_usec()-ticked)/1000.0
 	if status=="LOADING" and runtime.settled():
 		status = "COLLISION_READY"
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0
@@ -509,7 +542,8 @@ func fail(reason: String) -> void:
 	for key: String in rebuilds.running:
 		_wait(rebuilds.running[key])
 	rebuilds.reset()
-	_jobs.clear()
+	jobs.clear()
+	prop_field.shut()
 	if cover!=null: cover.clear_queue()
 	for body: StaticBody3D in terrain.values():
 		body.collision_layer = 0
@@ -533,8 +567,12 @@ func _exit_tree() -> void:
 
 ## Ends the world's workers and streaming (leaving the tree, or freed parked).
 func shut() -> void:
+	spawn_search.shut()
 	for key: String in rebuilds.running:
 		_wait(rebuilds.running[key])
 	rebuilds.running.clear()
+	shadows.shut()
+	prop_field.shut()
+	if cover!=null: cover.clear_queue()
 	if builds!=null: builds.release()
 	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")

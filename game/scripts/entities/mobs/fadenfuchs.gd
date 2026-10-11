@@ -140,7 +140,16 @@ func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, 
 	juvenile = is_juvenile
 
 static func sprite_set(root: String) -> SpriteSet:
-	if _sets.has(root): return _sets[root]
+	if not _sets.has(root): _sets[root] = build_sprite_set(root)
+	return _sets[root]
+
+## Main thread: takes a sprite set built ahead, unless one is held already.
+static func adopt_sprite_set(root: String, built: Variant) -> void:
+	if built is SpriteSet and not _sets.has(root): _sets[root] = built
+
+## The sprite set of `root` from its files: touches no shared state, so
+## CreatureFrameLoader builds it on a worker and hands it to adopt_sprite_set.
+static func build_sprite_set(root: String) -> SpriteSet:
 	var sprites := SpriteSet.new()
 	sprites.data = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json"))
 	var clips := {}
@@ -162,7 +171,6 @@ static func sprite_set(root: String) -> SpriteSet:
 				clips[key] = {"fps":10.0,"loop":parts[part][1],"frame_durations_ms":indices.map(func(i: Variant) -> int: return int(durations[int(i)]))}
 				paths[key] = indices.map(func(i: Variant) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % int(i))
 	sprites.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(sprites.data.frame_size[0],sprites.data.frame_size[1]))
-	_sets[root] = sprites
 	return sprites
 
 func _ready() -> void:

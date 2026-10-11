@@ -28,12 +28,18 @@ var threaded := DisplayServer.get_name()!="headless"
 var _next := 0
 var _flying: Array[String] = []
 var _kept: Array[Resource] = []
+var _masks_started := false
+var _masks_taken := false
 
-## (done, total) for LocalLoadJob.
+## (done, total) for LocalLoadJob: the textures, and the cover's tone masks
+## as one more step.
 func counters() -> Vector2i:
-	return Vector2i(done,paths.size())
+	return Vector2i(done+(1 if _masks_taken else 0),paths.size()+1)
 
 func finished() -> bool:
+	return _loaded() and _masks_taken
+
+func _loaded() -> bool:
 	return done>=paths.size()
 
 func _ready() -> void:
@@ -52,10 +58,6 @@ static func collect() -> PackedStringArray:
 	for entry: Variant in parsed.get("props",[]):
 		if not entry is Dictionary: continue
 		for field: String in PROP_FIELDS: candidates.append(entry.get(field,""))
-	var particles: Variant = parsed.get("particles",{})
-	if particles is Dictionary:
-		for group: Variant in particles.values():
-			if group is Array: candidates.append_array(group)
 	for candidate: Variant in candidates:
 		if not candidate is String or candidate=="" or seen.has(candidate): continue
 		if not candidate.begins_with(WorldPropCatalog.RUNTIME_ROOT) or candidate.contains(".."): continue
@@ -65,6 +67,11 @@ static func collect() -> PackedStringArray:
 	return found
 
 func _process(_delta: float) -> void:
+	if _masks_started:
+		if GroundCoverMasks.warm_taken():
+			_masks_taken = true
+			set_process(false)
+		return
 	if not threaded:
 		_load_some()
 		return
@@ -86,7 +93,20 @@ func _process(_delta: float) -> void:
 		else:
 			failed.append(path)
 			done += 1
-	if finished() and _flying.is_empty(): set_process(false)
+	if _loaded() and _flying.is_empty(): _finish()
+
+## With every texture cached the shared catalogue is parsed here, on the
+## title, so the first world finds it built; then the cover's tone masks
+## are built on a worker (GroundCoverMasks.warm), so no biome's first
+## quadrant waits for them.
+func _finish() -> void:
+	WorldPropCatalog.shared()
+	GroundCoverMasks.warm()
+	_masks_started = true
+
+func _exit_tree() -> void:
+	# A started worker task is always waited for.
+	GroundCoverMasks.warm_taken(true)
 
 ## The headless way: IN_FLIGHT plain loads per frame.
 func _load_some() -> void:
@@ -97,4 +117,4 @@ func _load_some() -> void:
 		else: failed.append(paths[_next])
 		_next += 1
 		done += 1
-	if finished(): set_process(false)
+	if _loaded(): _finish()

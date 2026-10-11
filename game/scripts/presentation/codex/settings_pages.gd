@@ -8,12 +8,18 @@ extends RefCounted
 
 const TAB_KEYS := {"general":"SET_TAB_GENERAL","controls":"SET_TAB_CONTROLS","graphics":"SET_TAB_GRAPHICS","audio":"SET_TAB_AUDIO"}
 const WINDOW_MODE_KEYS := ["SET_MODE_WINDOWED","SET_MODE_FULLSCREEN","SET_MODE_EXCLUSIVE"]
+## The steps of every quality row and of the presets, strongest first.
+const QUALITY_KEYS := ["SET_QUALITY_HIGH","SET_QUALITY_MEDIUM","SET_QUALITY_LOW"]
 const LANGUAGE_KEYS := ["SET_LANGUAGE_SYSTEM","SET_LANGUAGE_EN","SET_LANGUAGE_DE"]
 ## Groups of the Controls category: the bindings, and the controller's page.
 const GROUP_KEYS := "keys"
 const GROUP_CONTROLLER := "controller"
 const GROUPS := [GROUP_KEYS,GROUP_CONTROLLER]
-const GROUP_LABELS := {GROUP_KEYS:"SET_GROUP_KEYS",GROUP_CONTROLLER:"SET_GROUP_CONTROLLER"}
+## Groups of the Graphics category: the window, and the picture's quality.
+const GROUP_DISPLAY := "display"
+const GROUP_QUALITY := "quality"
+const GRAPHICS_GROUPS := [GROUP_DISPLAY,GROUP_QUALITY]
+const GROUP_LABELS := {GROUP_KEYS:"SET_GROUP_KEYS",GROUP_CONTROLLER:"SET_GROUP_CONTROLLER",GROUP_DISPLAY:"SET_GROUP_DISPLAY",GROUP_QUALITY:"SET_GROUP_QUALITY"}
 const GROUP_INDENT := 8
 ## Binding rows on one page: a name of up to two lines and two slots each.
 const BINDING_ROWS := 7
@@ -26,6 +32,13 @@ const PERCENT := 100.0
 
 static func _t(key: String) -> String:
 	return DuskrootLocale.t(key)
+
+## The groups a category is split into (none: one page).
+static func groups_of(category: String) -> Array:
+	match category:
+		"controls": return GROUPS
+		"graphics": return GRAPHICS_GROUPS
+	return []
 
 ## The actions a group binds (none for the controller's page).
 static func actions(group: String) -> Array:
@@ -46,8 +59,8 @@ static func left(menu: SettingsMenu) -> CodexPage:
 		var tab := page.choice(_t(TAB_KEYS[which]),NO_MARK,menu.show_category.bind(which))
 		tab.name = "Tab_"+which
 		tab.marked = which==menu.category
-		if which!="controls" or menu.category!="controls": continue
-		for group: String in GROUPS:
+		if which!=menu.category: continue
+		for group: String in groups_of(which):
 			var entry := page.choice(_t(GROUP_LABELS[group]),NO_MARK,menu.show_group.bind(group))
 			entry.name = "Group_"+group
 			entry.indent = GROUP_INDENT
@@ -80,9 +93,13 @@ static func confirmation_left() -> CodexPage:
 
 static func right(menu: SettingsMenu) -> CodexPage:
 	var page := CodexPage.new()
+	# A page's rows may outgrow its sheet (a new setting, a longer language).
+	page.make_scrollable()
 	match menu.category:
 		"general": _general(page,menu)
-		"graphics": _graphics(page,menu)
+		"graphics":
+			if menu.group==GROUP_QUALITY: _quality(page,menu)
+			else: _graphics(page,menu)
 		"audio": _audio(page,menu)
 		"controls":
 			if menu.group==GROUP_CONTROLLER: _controller(page,menu)
@@ -136,6 +153,13 @@ static func _graphics(page: CodexPage, menu: SettingsMenu) -> void:
 	var caps := []
 	for cap: int in SettingsSchema.FPS_CAPS: caps.append(_t("SET_FPS_UNLIMITED") if cap==0 else _t("SET_FPS_N") % cap)
 	_option(page,menu,"graphics/fps_cap",caps).name = "FpsCap"
+	_toggle(page,menu,DisplaySettingsAdapter.SHOW_FPS).name = "ShowFps"
+
+static func _quality(page: CodexPage, menu: SettingsMenu) -> void:
+	page.heading(_t(GROUP_LABELS[GROUP_QUALITY]))
+	_preset(page,menu)
+	_option(page,menu,TerrainShadowMesh.SETTING,QUALITY_KEYS.map(_t)).name = "TerrainShadows"
+	page.note(_t("SET_TERRAIN_SHADOWS_NOTE"))
 
 static func _audio(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(TAB_KEYS["audio"]))
@@ -212,6 +236,22 @@ static func _option(page: CodexPage, menu: SettingsMenu, id: String, labels: Arr
 	option.value_changed.connect(func(index: int) -> void: menu.edit(id,entry.options[index],option.name))
 	page.add(option)
 	return option
+
+## The preset row writes every quality row at once and reads itself back from
+## them; a mix of the player's own shows as one more, last step.
+static func _preset(page: CodexPage, menu: SettingsMenu) -> InkControls.Option:
+	var order := GraphicsQualitySettingsAdapter.PRESET_ORDER
+	var labels := QUALITY_KEYS.map(_t)
+	var current := order.find(GraphicsQualitySettingsAdapter.preset_of(menu.settings.draft))
+	if current<0:
+		current = labels.size()
+		labels.append(_t("SET_QUALITY_OWN"))
+	var preset := InkControls.Option.new(_t("SET_QUALITY_PRESET"),labels,current)
+	preset.name = "QualityPreset"
+	preset.value_changed.connect(func(index: int) -> void:
+		if index<order.size(): menu.edit_many(GraphicsQualitySettingsAdapter.PRESETS[order[index]],preset.name))
+	page.add(preset)
+	return preset
 
 static func _toggle(page: CodexPage, menu: SettingsMenu, id: String) -> InkControls.Option:
 	var toggle := InkControls.Option.new(_t(SettingsSchema.definition(id).label),[_t("SET_OFF"),_t("SET_ON")],1 if bool(menu.settings.draft_value(id)) else 0)

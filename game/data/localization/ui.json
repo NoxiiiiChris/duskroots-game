@@ -591,6 +591,14 @@
   "en": "World seed: %s",
   "de": "Welt-Seed: %s"
  },
+ "SET_GROUP_DISPLAY": {
+  "en": "Display",
+  "de": "Anzeige"
+ },
+ "SET_GROUP_QUALITY": {
+  "en": "Quality",
+  "de": "Qualität"
+ },
  "SET_GROUP_KEYS": {
   "en": "Keyboard and mouse",
   "de": "Tastatur und Maus"
@@ -770,6 +778,38 @@
  "SET_VOLUME": {
   "en": "Master volume",
   "de": "Gesamtlautstärke"
+ },
+ "SET_QUALITY_PRESET": {
+  "en": "Preset",
+  "de": "Voreinstellung"
+ },
+ "SET_QUALITY_HIGH": {
+  "en": "High",
+  "de": "Hoch"
+ },
+ "SET_QUALITY_MEDIUM": {
+  "en": "Medium",
+  "de": "Mittel"
+ },
+ "SET_QUALITY_LOW": {
+  "en": "Low",
+  "de": "Niedrig"
+ },
+ "SET_QUALITY_OWN": {
+  "en": "Own",
+  "de": "Eigene"
+ },
+ "SET_TERRAIN_SHADOWS": {
+  "en": "Terrain shadows",
+  "de": "Geländeschatten"
+ },
+ "SET_TERRAIN_SHADOWS_NOTE": {
+  "en": "High casts the terrain's shadow from every stone. Medium and Low cast it from simpler walls and run faster.",
+  "de": "Hoch wirft den Geländeschatten aus jedem Stein. Mittel und Niedrig werfen ihn aus einfacheren Wänden und laufen schneller."
+ },
+ "SET_SHOW_FPS": {
+  "en": "Show frame rate",
+  "de": "Bildrate anzeigen"
  },
  "SET_VSYNC": {
   "en": "VSync",

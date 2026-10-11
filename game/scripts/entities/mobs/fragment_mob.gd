@@ -216,23 +216,31 @@ static func library_exists(root: String) -> bool:
 	return FileAccess.file_exists(root+"library.json")
 
 static func _library(root: String) -> Dictionary:
-	if not _libraries.has(root):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
-		var loaded: Dictionary = parsed if parsed is Dictionary else {}
-		var entry := {"data":loaded,"frames":null,"cycle_seconds":{}}
-		if not loaded.is_empty():
-			var clips := {}
-			var paths := {}
-			for clip: String in loaded.timing_ms:
-				var durations: Array = loaded.timing_ms[clip]
-				entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
-				for direction: String in loaded.directions:
-					var key := clip+"_"+direction
-					clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
-					paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
-			entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(loaded.frame_size[0],loaded.frame_size[1]))
-		_libraries[root] = entry
+	if not _libraries.has(root): _libraries[root] = build_library(root)
 	return _libraries[root]
+
+## The library of `root` from its files: touches no shared state, so
+## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
+static func build_library(root: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
+	var loaded: Dictionary = parsed if parsed is Dictionary else {}
+	var entry := {"data":loaded,"frames":null,"cycle_seconds":{}}
+	if not loaded.is_empty():
+		var clips := {}
+		var paths := {}
+		for clip: String in loaded.timing_ms:
+			var durations: Array = loaded.timing_ms[clip]
+			entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
+			for direction: String in loaded.directions:
+				var key := clip+"_"+direction
+				clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
+				paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
+		entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(loaded.frame_size[0],loaded.frame_size[1]))
+	return entry
+
+## Main thread: takes a library built ahead, unless one is held already.
+static func adopt_library(root: String, entry: Variant) -> void:
+	if entry is Dictionary and not _libraries.has(root): _libraries[root] = entry
 
 # --- to override -----------------------------------------------------------------
 

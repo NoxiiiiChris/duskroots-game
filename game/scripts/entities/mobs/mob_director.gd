@@ -9,6 +9,8 @@ extends Node3D
 const Clock = preload("res://scripts/gameplay/time_system.gd")
 
 const START_CLEARING := 14.0
+## The name of a chunk's spawn jobs in the world's job queue.
+const SPAWN_JOB := "spawn"
 ## Two real minutes, whatever the day length.
 const RESPAWN_REAL_SECONDS := 120.0
 const RESPAWN_MINUTES := int(RESPAWN_REAL_SECONDS*Clock.MINUTES_PER_SECOND)
@@ -16,6 +18,10 @@ const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
 const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
 const STARTER_SPACING := 4.0
+## Metres round the starter kept free of props; its search's name in the
+## world's spawn search (SpawnSearch.also).
+const STARTER_CLEARING := 3.5
+const STARTER_SEARCH := "starter"
 ## Rings (2 m cells) the starter search looks through.
 const STARTER_RING := 12
 ## Fadenfuchs (user decision 2026-09-26): rare, element per individual like the
@@ -32,6 +38,10 @@ const SLIME_APART := 0.8
 const CELESTIAL_LOOK_S := 2.0
 
 var world: GeneratedWorld
+## The starter Moosling's spot (starter_position) and the world and spawn it was found for.
+var _starter_world: GeneratedWorld
+var _starter_anchor: Vector3
+var _starter: Vector3
 var player: CharacterBody3D
 var authority: DuskrootWorld
 var brains: Dictionary = {}      # spawn_id -> SlimeBrain
@@ -57,6 +67,8 @@ var companion: Moosling
 var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
 ## Glutkaefer, Eisschnepfe, Kiesel-Molch (fragment mobs, 2026-09-29).
 var fragments := FragmentSpawner.new()
+## Loads a creature's frames on threads before its first spawn.
+var frame_loader := CreatureFrameLoader.new()
 ## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
 var ground: Callable
 
@@ -67,15 +79,24 @@ func credited_actor() -> String:
 
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
-	if world.cave==null: world.prop_field.clearings.append([starter_position(),3.5])
-	else:
+	if world.cave!=null:
 		cave_plan = CaveSpawns.plan(world.runtime.seed,world.finds)
 		respawn_minutes = CaveSpawns.RESPAWN_MINUTES
+	# A world still searching its anchor searches the starter's spot on the
+	# same worker; its clearing follows before the first chunk is planned.
+	elif world.anchor_pending() and world.spawn_search.also(STARTER_SEARCH,_starter_near):
+		world.spawn_anchor_found.connect(_on_spawn_anchor,CONNECT_ONE_SHOT)
+	else: _clear_starter()
 	player = local_player
 	authority = world_authority
 	fragments.name = "Fragments"
 	fragments.configure(self)
 	add_child(fragments)
+	frame_loader.name = "FrameLoader"
+	frame_loader.builders[Moosling.DATA_ROOT] = [Moosling.build_library,Moosling.adopt_library]
+	for fox_root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
+		frame_loader.builders[fox_root] = [Fadenfuchs.build_sprite_set,Fadenfuchs.adopt_sprite_set]
+	add_child(frame_loader)
 	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
 	var space := world.get_world_3d()
 	ground = func(x: float, z: float, from_y: float) -> Dictionary:
@@ -124,17 +145,38 @@ func reload_from_authority() -> void:
 	sync_from_authority()
 	restore_companion()
 
+## The starter's spot as the world's spawn search found it.
+func _on_spawn_anchor() -> void:
+	if world.spawn_found.has(STARTER_SEARCH):
+		_starter_world = world
+		_starter_anchor = world.spawn_anchor
+		_starter = world.spawn_found[STARTER_SEARCH]
+	_clear_starter()
+
+## Keeps the props off the starter's spot.
+func _clear_starter() -> void:
+	world.prop_field.clearings.append([starter_position(),STARTER_CLEARING])
+
 ## Starter Moosling stands on open ground near the (terrain-aware) spawn.
 func starter_position() -> Vector3:
 	if world==null or world.runtime==null or world.runtime.generator==null: return STARTER_MOOSLING
+	# The search reads the generator and the spawn alone: once per world.
+	if _starter_world!=world or _starter_anchor!=world.spawn_anchor:
+		_starter_world = world
+		_starter_anchor = world.spawn_anchor
+		_starter = _starter_near(world.runtime.generator,world.spawn_anchor)
+	return _starter
+
+## The starter's spot for a spawn anchor: a pure function of the generator
+## (also asked on the spawn search's worker).
+static func _starter_near(generator: TerracedWorldGenerator, anchor: Vector3) -> Vector3:
 	# Never on the player's spawn (v5 has fewer wide flat meadows, so the
 	# nearest open point was often the spawn itself), and on the spawn's own
 	# terrace where one is near (v6 cliffs: user 2026-09-29), else anywhere.
-	var generator: TerracedWorldGenerator = world.runtime.generator
-	var near: Vector3 = world.spawn_anchor+STARTER_MOOSLING-WorldRoot.SPAWN
-	var level := roundi(world.spawn_anchor.y/TerracedWorldGenerator.STEP_METRES)
-	var found := TerrainSpots.near(generator,near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING,level)
-	return found if found!=near else TerrainSpots.near(generator,near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING)
+	var near: Vector3 = anchor+STARTER_MOOSLING-WorldRoot.SPAWN
+	var level := roundi(anchor.y/TerracedWorldGenerator.STEP_METRES)
+	var found := TerrainSpots.near(generator,near,STARTER_RING,1,anchor,STARTER_SPACING,level)
+	return found if found!=near else TerrainSpots.near(generator,near,STARTER_RING,1,anchor,STARTER_SPACING)
 
 static func moosling_for(seed: WorldSeed, coord: ChunkCoord, starter_at: Vector3 = STARTER_MOOSLING) -> Dictionary:
 	var starter_coord := ChunkRuntimeCoordinator.coord_for_position(starter_at)
@@ -159,15 +201,38 @@ static func fadenfuchs_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	return {"spawn_id":"fadenfuchs@"+coord.key(),"x":x,"z":z,"element":element,"juvenile":juvenile,
 		"rng":digest.substr(28,8).hex_to_int()|1}
 
+## The spawns of a resident chunk run as jobs of the chunk, one per planned
+## kind, inside the world's frame budget (evicting the chunk drops the
+## waiting ones), each once its creature's frames are loaded (frame_loader).
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	# A cave holds what its plan names, nothing of the overworld's.
 	if world.cave!=null:
 		fragments.on_cave_resident(key,coord)
 		return
-	_spawn_moosling(key,coord)
-	_spawn_fadenfuchs(key,coord)
-	_spawn_slimes(key,coord)
-	fragments.on_resident(key,coord)
+	var seed := world.runtime.seed
+	if not moosling_for(seed,coord,starter_position()).is_empty():
+		_spawn_loaded(key,[Moosling.DATA_ROOT],_spawn_moosling.bind(key,coord))
+	var fox := fadenfuchs_for(seed,coord)
+	if not fox.is_empty():
+		_spawn_loaded(key,[Fadenfuchs.JUVENILE_DATA_ROOT if fox.juvenile else Fadenfuchs.DATA_ROOT],_spawn_fadenfuchs.bind(key,coord))
+	var site := SlimeHabitat.site(seed,coord)
+	if not site.is_empty():
+		# A form's library is named by the plain one's data: the plain one
+		# first, then the forms of the group that lives round the site.
+		frame_loader.request([SlimeMotion.DATA_ROOT],func() -> void:
+			var roots: Array[String] = []
+			for slime: Dictionary in SlimeHabitat.group(site,biome_at(Vector3(site.x,0.0,site.z))):
+				var root := SlimeForm.root(SlimeMotion.DATA_ROOT,str(slime.element))
+				if not roots.has(root): roots.append(root)
+			_spawn_loaded(key,roots,_spawn_slimes.bind(key,coord)))
+	for kind: String in FragmentSpawner.KINDS:
+		if fragments.plans(coord,kind): _spawn_loaded(key,[str(FragmentSpawner.KINDS[kind].root)],fragments.spawn_kind.bind(key,coord,kind))
+
+## Queues `spawn` as a job of the chunk `key` once the libraries `roots` are
+## loaded, if the chunk is still resident then.
+func _spawn_loaded(key: String, roots: Array[String], spawn: Callable) -> void:
+	frame_loader.request(roots,func() -> void:
+		if world!=null and world.terrain.has(key): world.queue_job(SPAWN_JOB,key,spawn))
 
 ## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
 func on_plot(point: Vector3) -> bool:

@@ -44,6 +44,7 @@ var menu_items: Control
 ## Column the current screen adds its entries to (menu_button).
 var menu_target: Control
 var diagnostics: Label
+var display_adapter: DisplaySettingsAdapter
 var ui_layer: CanvasLayer
 ## The rift tool HUD and its artefact panels (paused with the world).
 var tool_layer: CanvasLayer
@@ -59,6 +60,7 @@ var audio: AudioDirector
 var ambience: AmbienceDirector
 var sun: DirectionalLight3D
 var zoom_target := CAMERA_DEFAULT_SIZE
+var quality_adapter: GraphicsQualitySettingsAdapter
 var animation_showcase
 var ui_layout_updates := 0
 var _ui_layout_queued := false
@@ -122,7 +124,9 @@ func _ready() -> void:
 	if get_tree().get_script()!=null: DuskrootLocale.forced = "en"
 	DuskrootLocale.install()
 	var numbers_adapter := DamageNumbersSettingsAdapter.new()
-	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window())])
+	quality_adapter = GraphicsQualitySettingsAdapter.new()
+	display_adapter = DisplaySettingsAdapter.new(get_window())
+	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),display_adapter,quality_adapter])
 	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
 		catalogue_root = "user://duskroot_test_runs/worlds"
 	catalogue = WorldCatalogue.new(catalogue_root)
@@ -233,6 +237,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	# The request counts from here: this is the player's confirmation.
 	load_job = LocalLoadJob.create(world_root,load_epoch,target!=null,warm_sources())
 	if world_root is GeneratedWorld: world_root.behind_loading_screen = true
+	quality_adapter.bind(world_root as GeneratedWorld)
 	if world_root is GeneratedWorld and target!=null:
 		world_root.seed_text = target.seed
 		world_root.edits_folder = catalogue.folder_for(target.world_id)+"/"+WorldCatalogue.EDITS_FOLDER
@@ -248,6 +253,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	if chamber: ElementalStage.prepare(world_root,self)
 	if world_root.has_signal("fallback_activated"):
 		world_root.fallback_activated.connect(_on_world_fallback)
+	if world_root.has_signal("spawn_anchor_found"):
+		world_root.spawn_anchor_found.connect(_on_spawn_anchor)
 	player = Player.new()
 	player.name = "LocalRifthollow"
 	add_child(player)
@@ -257,7 +264,9 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	player.stillness.hold_physics(PlayerStillness.LOADING)
 	reset_position()
 	world_root.set_focus(player.position)
-	player.read_ground(world_root)
+	# A world still searching its anchor is read once it has it
+	# (_on_spawn_anchor): a read here would wait for the search's worker.
+	if not (world_root is GeneratedWorld and world_root.anchor_pending()): player.read_ground(world_root)
 	focus = player.position+Vector3(0,0,-1)
 	place_camera()
 	hud.player = player
@@ -423,6 +432,16 @@ func reset_position() -> void:
 	player.velocity = Vector3.ZERO
 	last_safe_position = player.position
 
+## The world found its spawn anchor (on a worker, SpawnSearch): the waiting
+## player is parked over it, as open_world parks them.
+func _on_spawn_anchor() -> void:
+	if world_ready or _spawn_placed or player==null: return
+	reset_position()
+	world_root.set_focus(player.position)
+	player.read_ground(world_root)
+	focus = player.position+Vector3(0,0,-1)
+	place_camera()
+
 func _on_world_fallback() -> void:
 	if world_ready: reset_position()
 
@@ -466,6 +485,16 @@ func _advance_load() -> void:
 	if world_root is GeneratedWorld: world_root.behind_loading_screen = false
 	_world_ready_reached(load_epoch)
 
+## The 3D world behind the loading screen is not drawn while it is still
+## put together (2026-10-11): the backdrop covers it, and its draws took the
+## frame's time from the load. From the warm-up phase on it is drawn again,
+## so its shaders compile and its meshes are on the GPU before the reveal.
+func _hide_loading_world() -> void:
+	var hidden := app_state=="loading" and backdrop.visible and load_job!=null and load_job.running() \
+		and not load_job.phase_done(LoadJob.SURROUNDINGS)
+	var view := get_viewport()
+	if view.disable_3d!=hidden: view.disable_3d = hidden
+
 ## What must be loaded and drawn before a world is revealed (LocalLoadJob).
 func warm_sources() -> Array:
 	return [shared_preload,warmup]
@@ -476,6 +505,7 @@ func place_camera() -> void:
 
 func _process(delta: float) -> void:
 	if load_job!=null: load_job.poll()
+	_hide_loading_world()
 	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
@@ -706,7 +736,11 @@ func build_ui() -> void:
 	menu_scrim.hide()
 	# Developer diagnostics remain separate from the player HUD.
 	diagnostics = label("",13,Color("c9ceb5"))
-	diagnostics.visible = "--debug-ui" in OS.get_cmdline_user_args()
+	# Shown by the setting (DisplaySettingsAdapter.SHOW_FPS) or the flag.
+	var forced := "--debug-ui" in OS.get_cmdline_user_args()
+	diagnostics.visible = forced or display_adapter.show_fps
+	diagnostics.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	display_adapter.fps_shown = func(shown: bool) -> void: diagnostics.visible = forced or shown
 	diagnostics.position = Vector2(28,28)
 	hud.add_child(diagnostics)
 	# Floating menus (redesign 2026-09-24): a full-canvas root without any

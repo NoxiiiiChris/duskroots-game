@@ -93,7 +93,7 @@ static func _span(m: TerrainContourMesher, column: Vector2i, floor: int, ceiling
 	var ring := [Vector3(low.x,y,low.y),Vector3(high.x,y,low.y),Vector3(high.x,y,high.y),Vector3(low.x,y,high.y)]
 	var floor_key := "mtop:"+MaterialRegistry.natural(biome,surface,floor)
 	var floor_tone := Color.WHITE.darkened(TerrainContourMesher.shade(floor))
-	var u := TerrainContourMesher._top_u(floor,false)
+	var u := TerrainContourTops.u_of(floor,false)
 	for tri: Array in [[ring[0],ring[1],ring[2]],[ring[0],ring[2],ring[3]]]:
 		var uvs := []
 		for point: Vector3 in tri: uvs.append(Vector2(TerrainContourMesher.FAR,point.z/tile))

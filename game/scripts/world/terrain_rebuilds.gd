@@ -107,6 +107,7 @@ func collect() -> void:
 		world.queue_job("swap",key,func() -> void:
 			swapping.erase(key)
 			TerrainPresenter.swap(body,job.out.mesh,job.window,job.only,job.flows,job.moved.fill,job.moved.drain)
+			world.shadows.refresh(key)
 			body.set_meta("edits",job.window)
 			body.set_meta("flows",job.flows)
 			world.prop_field.hide_cover(body)

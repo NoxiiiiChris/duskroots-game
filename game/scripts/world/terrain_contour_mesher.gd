@@ -41,10 +41,18 @@ extends RefCounted
 ## the rock flattens toward edited columns (TerrainContourWalls.relief_at).
 ##
 ## Split by responsibility (2026-09-29): TerrainContourField samples the
-## fields and composes the edits, TerrainContourWalls builds walls and their
-## collision, TerrainContourWater lakes, ice and flood water; this class
-## builds the cells, bands and tops and holds the emitted pieces.
+## fields (TerrainContourEdits composes the edits into them),
+## TerrainContourWalls builds walls and their collision, TerrainContourWater
+## lakes, ice and flood water, TerrainContourTops (2026-10-11) the tops;
+## this class builds the cells and bands and holds the emitted pieces.
 
+## The sample slots read here (TerrainSample).
+const S_POINT := TerrainSample.POINT
+const S_FLOOD_LEVEL := TerrainSample.FLOOD_LEVEL
+const S_LEVEL := TerrainSample.LEVEL
+const S_THRESHOLDS := TerrainSample.THRESHOLDS
+const S_TOP := TerrainSample.TOP
+const S_ABOVE := TerrainSample.ABOVE
 const CELL := 2.0
 const STEP := 0.25
 const FINE := 8
@@ -108,6 +116,9 @@ var stream_zone := {}
 ## TerrainContourWater.wet).
 var lake_zone := {}
 var wet := false
+## Whether no triangle of the cell being built can draw lake, ice or flood
+## water (_waterless).
+var waterless := false
 ## The water model of the edits (TerrainWater.window): column -> Vector4i of
 ## the courses' water, and the generator stream cells whose water is gone;
 ## the cells round the courses (TerrainContourStream.flow_zone: their water
@@ -239,7 +250,7 @@ func _uniform(at: Vector2i, info: Dictionary) -> bool:
 	var corners := [Vector2(at)*CELL,Vector2(at+Vector2i(1,0))*CELL,Vector2(at+Vector2i(1,1))*CELL,Vector2(at+Vector2i(0,1))*CELL]
 	var top := []
 	for corner: Vector2 in corners: top.append(Vector3(corner.x,y,corner.y))
-	_top_polygon(top,int(info.level))
+	TerrainContourTops.polygon(self,top,int(info.level))
 	if lake:
 		var surface := float(info.get("water",info.level))*STEP+WATER_SURFACE
 		var water := []
@@ -283,10 +294,22 @@ func _flat_interior(at: Vector2i, info: Dictionary) -> bool:
 			var point: Vector2 = origin+side[0]+side[1]*step*i
 			rim.append(Vector3(point.x,y,point.y))
 	rim.append(rim[1])
-	_top_polygon(rim,height)
+	TerrainContourTops.polygon(self,rim,height)
+	return true
+
+## Whether no sample of the cell `at` holds a lake or flood field: its
+## samples lie in the cell and the three after it, and none of those has a
+## lake cell among its 5x5 cells, lies in the lake zone (a stream bed the
+## lake fills, TerrainContourWater._channel) or sees an edit. Then
+## TerrainContourWater.lake returns before it draws for every triangle.
+func _waterless(at: Vector2i) -> bool:
+	for corner: Vector2i in TerrainContourStream.SQUARE:
+		var home := at+corner
+		if lake_zone.has(home) or fields.edited_cells.has(home) or fields.lake_near(home): return false
 	return true
 
 func _contour_cell(at: Vector2i) -> void:
+	waterless = _waterless(at)
 	var base := at*FINE
 	for j in range(FINE):
 		for i in range(FINE):
@@ -306,6 +329,7 @@ func _contour_cell(at: Vector2i) -> void:
 func _triangle(corners: Array) -> void:
 	band_corners = corners
 	if not _flat_triangle(corners[0],corners[1],corners[2]): _bands(corners)
+	if waterless: return
 	var lava := _lava_flood(corners)
 	TerrainContourWater.lake(self,corners,"water",not lava)
 	TerrainContourWater.lake(self,corners,"ice")
@@ -316,9 +340,9 @@ func _triangle(corners: Array) -> void:
 func _lava_flood(corners: Array) -> bool:
 	if flows.is_empty(): return false
 	var flooded := false
-	for sample: Dictionary in corners: flooded = flooded or int(sample.flood_level)!=TerrainContourField.NO_LEVEL
+	for sample: Array in corners: flooded = flooded or int(sample[S_FLOOD_LEVEL])!=TerrainContourField.NO_LEVEL
 	if not flooded: return false
-	var middle: Vector2 = (corners[0].point+corners[1].point+corners[2].point)/3.0
+	var middle: Vector2 = (corners[0][S_POINT]+corners[1][S_POINT]+corners[2][S_POINT])/3.0
 	var home := Vector2i(floori(middle.x/COLUMN),floori(middle.y/COLUMN))
 	for dy in range(-1,2):
 		for dx in range(-1,2):
@@ -330,21 +354,37 @@ func _lava_flood(corners: Array) -> bool:
 ## allocations kept it from scaling over worker threads): all three corners
 ## on one level, so one top triangle and no wall. Returns false for anything
 ## else (then _bands); the output is the same either way.
-func _flat_triangle(a: Dictionary, b: Dictionary, c: Dictionary) -> bool:
-	var level := int(a.level)
-	if int(b.level)!=level or int(c.level)!=level: return false
+func _flat_triangle(a: Array, b: Array, c: Array) -> bool:
+	var level := int(a[S_LEVEL])
+	if int(b[S_LEVEL])!=level or int(c[S_LEVEL])!=level: return false
 	# Ground a pool of flood water may cover is split along its shore (_bands).
-	if level<=maxi(maxi(int(a.flood_level),int(b.flood_level)),int(c.flood_level)): return false
-	var above := _real_above(level,mini(mini(_above(a,level),_above(b,level)),_above(c,level)))
+	if level<=maxi(maxi(int(a[S_FLOOD_LEVEL]),int(b[S_FLOOD_LEVEL])),int(c[S_FLOOD_LEVEL])): return false
+	var ta := _own_top(a)
+	var tb := _own_top(b)
+	var tc := _own_top(c)
+	var above := _real_above(level,mini(mini(int(a[S_ABOVE]),int(b[S_ABOVE])),int(c[S_ABOVE])))
 	var y := float(level)*STEP
 	var ga := fields.g(a,above) if above<NO_ABOVE else -FAR
 	var gb := fields.g(b,above) if above<NO_ABOVE else -FAR
 	var gc := fields.g(c,above) if above<NO_ABOVE else -FAR
-	var rims := Vector3(_rim(fields.g(a,level)),_rim(fields.g(b,level)),_rim(fields.g(c,level)))
+	var rims := Vector3(ta.x,tb.x,tc.x)
 	var feet := Vector3(_foot(ga),_foot(gb),_foot(gc))
-	var reals := Vector3(_rim(fields.g(a,level-1)),_rim(fields.g(b,level-1)),_rim(fields.g(c,level-1)))
-	_top_triangle(Vector3(a.point.x,y,a.point.y),Vector3(b.point.x,y,b.point.y),Vector3(c.point.x,y,c.point.y),level,rims,feet,reals)
+	var reals := Vector3(ta.y,tb.y,tc.y)
+	TerrainContourTops.triangle(self,Vector3(a[S_POINT].x,y,a[S_POINT].y),Vector3(b[S_POINT].x,y,b[S_POINT].y),Vector3(c[S_POINT].x,y,c[S_POINT].y),level,rims,feet,reals)
 	return true
+
+## A sample's top at its own level, memoised on the sample (a sample is a
+## corner of up to eight triangles): Vector2(_rim of its level's field, _rim
+## of the field one step below), and in TerrainSample.ABOVE its lowest
+## threshold above that level. Both go into the vertex data as 32-bit floats.
+func _own_top(sample: Array) -> Vector2:
+	var cached: Variant = sample[S_TOP]
+	if cached!=null: return cached
+	var level := int(sample[S_LEVEL])
+	var top := Vector2(_rim(fields.g(sample,level)),_rim(fields.g(sample,level-1)))
+	sample[S_TOP] = top
+	sample[S_ABOVE] = _above(sample,level)
+	return top
 
 ## A top's distance to an edge (m) from the field of the level that ends
 ## there: its own (the drop edge) or the one below (a real edge, TerrainBare).
@@ -363,8 +403,8 @@ static func _real_above(level: int, above: int) -> int:
 	return maxi(above,level+REAL_STEPS) if above<NO_ABOVE else above
 
 ## A sample's lowest threshold above `level`, or NO_ABOVE.
-static func _above(sample: Dictionary, level: int) -> int:
-	for t: int in sample.thresholds:
+static func _above(sample: Array, level: int) -> int:
+	for t: int in sample[S_THRESHOLDS]:
 		if t>level: return t
 	return NO_ABOVE
 
@@ -374,10 +414,10 @@ func _bands(corners: Array) -> void:
 	var low := 999
 	var high := -999
 	var union := {}
-	for sample: Dictionary in corners:
-		low = mini(low,int(sample.level))
-		high = maxi(high,int(sample.level))
-		for t: int in sample.thresholds: union[t] = true
+	for sample: Array in corners:
+		low = mini(low,int(sample[S_LEVEL]))
+		high = maxi(high,int(sample[S_LEVEL]))
+		for t: int in sample[S_THRESHOLDS]: union[t] = true
 	var levels := [low]
 	var sorted := union.keys()
 	sorted.sort()
@@ -396,10 +436,10 @@ func _bands(corners: Array) -> void:
 	var reals := own_above+2
 	var shades := reals+levels.size()
 	var flood_level := TerrainContourField.NO_LEVEL
-	for sample: Dictionary in corners: flood_level = maxi(flood_level,int(sample.flood_level))
+	for sample: Array in corners: flood_level = maxi(flood_level,int(sample[S_FLOOD_LEVEL]))
 	var polygon := []
-	for sample: Dictionary in corners:
-		var vertex := [sample.point.x,sample.point.y]
+	for sample: Array in corners:
+		var vertex := [sample[S_POINT].x,sample[S_POINT].y]
 		for k in range(1,levels.size()): vertex.append(fields.g(sample,levels[k]))
 		vertex.append(fields.g(sample,low))
 		vertex.append(fields.g(sample,above) if above!=NO_ABOVE else -FAR)
@@ -444,7 +484,7 @@ func _band_top(part: Array, y: float, at: Vector3i, level: int, bed: bool) -> vo
 		rims.append(_rim(float(vertex[at.x])))
 		feet.append(_foot(float(vertex[at.y])))
 		reals.append(_rim(float(vertex[at.z])))
-	_top_polygon(points,level,rims,feet,bed,reals)
+	TerrainContourTops.polygon(self,points,level,rims,feet,bed,reals)
 
 ## Sutherland-Hodgman clip of a convex polygon against value[index] >= 0
 ## (keep_positive) or < 0; every vertex field is interpolated linearly.
@@ -466,159 +506,77 @@ static func clip(polygon: Array, index: int, keep_positive: bool) -> Array:
 			result.append(mixed)
 	return result
 
-## Top material key of a band at `level` around `point`, or "" (biome look).
-func _top_key(point: Vector2, level: int) -> String:
-	var edit: Variant = fields.columns.get(Vector2i(floori(point.x/COLUMN),floori(point.y/COLUMN)))
-	if edit==null: return ""
-	var column: Vector3i = edit
-	var first := (column.y>>LAYER_SHIFT)&MATERIAL_MASK
-	if column.x!=level: return ""
-	if first>0: return "mtop:"+MaterialRegistry.id_of(first)
-	# Dug below the natural surface: the ground there is the biome's own
-	# material at that depth (earth under grass, stone further down), never
-	# the grass top again (user 2026-09-28).
-	var home := Vector2i(floori(point.x/COLUMN),floori(point.y/COLUMN))
-	var natural := fields.natural_column(home).x
-	if level>=natural: return ""
-	var biome := str(fields.cell(Vector2i(floori(point.x/CELL),floori(point.y/CELL))).get("biome","grass"))
-	return "mtop:"+MaterialRegistry.natural(biome,natural,level)
-
 static func shade(level: int) -> float:
 	var band := floori(float(level)/TerracedWorldGenerator.BAND_STEPS)
 	return 0.1-0.025*float(clampi(band,0,4))
 
-## Flat or sloped top polygon (convex, fan) on the blended top material;
-## UV2.x carries level+LEVEL_BIAS+1 (always positive, also below 0 m) so the
-## shader blends only biomes of this level.
-## `bed`: flooded ground; UV2.x turns negative so the top shader draws the
-## lake bed instead of the cell's biome. UV.x: distance to a real edge
-## (`reals`, TerrainBare's eroded band; FAR without).
-func _top_polygon(points: Array, level: int, rims: Array = [], feet: Array = [], bed: bool = false, reals: Array = []) -> void:
-	var tone := Color.WHITE.darkened(shade(level))
-	var key := "top:blend"
-	if not bed and not fields.columns.is_empty():
-		var centre := Vector2.ZERO
-		for point: Vector3 in points: centre += Vector2(point.x,point.z)
-		key = _top_surface(centre/points.size(),level)
-	for i in range(1,points.size()-1):
-		var tri := [points[0],points[i],points[i+1]]
-		var uv2s := []
-		var colors := []
-		var uvs := []
-		for k: int in [0,i,i+1]:
-			var point: Vector3 = points[k]
-			uvs.append(Vector2(float(reals[k]) if not reals.is_empty() else FAR,point.z/TerrainPresenter.TOP_TILE_METRES))
-			uv2s.append(Vector2(_top_u(level,bed),float(rims[k]) if not rims.is_empty() else FAR))
-			var shaded := tone
-			shaded.a = float(feet[k]) if not feet.is_empty() else 1.0
-			colors.append(shaded)
-		emit_full(key,tri,Vector3.UP,tone,uvs,uv2s,TerrainPresenter.TOP_TILE_METRES,true,colors)
-		piece.floor.append_array(PackedVector3Array(tri))
-		if wet and not bed:
-			TerrainContourStream.water(self,tri[0],tri[1],tri[2],level,Vector3(feet[0],feet[i],feet[i+1]) if not feet.is_empty() else Vector3(FAR,FAR,FAR))
-
-## Top surface key at a band's centre: a material look or the blended top.
-func _top_surface(centre: Vector2, level: int) -> String:
-	var built := _top_key(centre,level)
-	return built if not built.is_empty() else "top:blend"
-
-## UV2.x of a top at `level` (see _top_polygon).
-static func _top_u(level: int, bed: bool) -> float:
-	return (float(level+TerrainPresenter.LEVEL_BIAS)+1.0)*(-1.0 if bed else 1.0)
-
-## One top triangle straight into the piece's packed arrays (_flat_triangle;
-## no per-triangle Arrays): the same output as _top_polygon over three
-## points with emit_full's geometric normal and winding, so the three must
-## change together. `rims`, `feet` and `reals` per corner. Never flooded
-## ground (_flat_triangle).
-func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vector3, feet: Vector3, reals: Vector3) -> void:
-	var tone := Color.WHITE.darkened(shade(level))
-	var key := "top:blend"
-	if not fields.columns.is_empty():
-		var centre := Vector2.ZERO
-		centre += Vector2(p0.x,p0.z)
-		centre += Vector2(p1.x,p1.z)
-		centre += Vector2(p2.x,p2.z)
-		key = _top_surface(centre/TRIANGLE,level)
-	var u := _top_u(level,false)
-	var winding := (p2-p0).cross(p1-p0)
-	var n := winding.normalized()
-	if n.dot(Vector3.UP)<0.0: n = -n
-	var target := _surface(key)
-	var vertices: PackedVector3Array = target.vertices
-	var normals: PackedVector3Array = target.normals
-	var colors: PackedColorArray = target.colors
-	var uvs: PackedVector2Array = target.uvs
-	var uv2s: PackedVector2Array = target.uv2s
-	var c0 := tone
-	c0.a = feet.x
-	var c1 := tone
-	c1.a = feet.y
-	var c2 := tone
-	c2.a = feet.z
-	var tile := TerrainPresenter.TOP_TILE_METRES
-	vertices.append(p0)
-	uvs.append(Vector2(reals.x,p0.z/tile))
-	uv2s.append(Vector2(u,rims.x))
-	colors.append(c0)
-	if winding.dot(n)<0.0:
-		vertices.append(p2)
-		uvs.append(Vector2(reals.z,p2.z/tile))
-		uv2s.append(Vector2(u,rims.z))
-		colors.append(c2)
-		vertices.append(p1)
-		uvs.append(Vector2(reals.y,p1.z/tile))
-		uv2s.append(Vector2(u,rims.y))
-		colors.append(c1)
-	else:
-		vertices.append(p1)
-		uvs.append(Vector2(reals.y,p1.z/tile))
-		uv2s.append(Vector2(u,rims.y))
-		colors.append(c1)
-		vertices.append(p2)
-		uvs.append(Vector2(reals.z,p2.z/tile))
-		uv2s.append(Vector2(u,rims.z))
-		colors.append(c2)
-	normals.append(n)
-	normals.append(n)
-	normals.append(n)
-	var faces: PackedVector3Array = piece.floor
-	faces.append(p0)
-	faces.append(p1)
-	faces.append(p2)
-	if wet: TerrainContourStream.water(self,p0,p1,p2,level,feet)
-
 ## The piece's vertex arrays of surface `key` (created on first use).
-func _surface(key: String) -> Dictionary:
+func arrays_of(key: String) -> Dictionary:
 	var surfaces: Dictionary = piece.surfaces
 	if not surfaces.has(key):
 		surfaces[key] = {"vertices":PackedVector3Array(),"normals":PackedVector3Array(),"colors":PackedColorArray(),
 			"uvs":PackedVector2Array(),"uv2s":PackedVector2Array()}
 	return surfaces[key]
 
-## One triangle with per-vertex UV, UV2 and colours (TerrainCliffRelief).
-func emit_triangle(key: String, tri: Array, normal: Vector3, uvs: Array, uv2s: Array, colors: Array) -> void:
-	emit_full(key,tri,normal,Color.WHITE,uvs,uv2s,TerrainPresenter.TOP_TILE_METRES,false,colors)
+## One triangle of single corners in one colour, with per-vertex UV and UV2,
+## wound front-facing along `normal` as emit_full winds it, straight into
+## the packed arrays (TerrainCliffRelief).
+func emit_corners(key: String, p0: Vector3, p1: Vector3, p2: Vector3, normal: Vector3, uv0: Vector2, uv1: Vector2, uv2: Vector2,
+		extra0: Vector2, extra1: Vector2, extra2: Vector2, color: Color) -> void:
+	var flipped := (p2-p0).cross(p1-p0).dot(normal)<0.0
+	var target := arrays_of(key)
+	var to_vertices: PackedVector3Array = target.vertices
+	var to_normals: PackedVector3Array = target.normals
+	var to_colors: PackedColorArray = target.colors
+	var to_uvs: PackedVector2Array = target.uvs
+	var to_uv2s: PackedVector2Array = target.uv2s
+	to_vertices.append(p0)
+	to_uvs.append(uv0)
+	to_uv2s.append(extra0)
+	if flipped:
+		to_vertices.append(p2)
+		to_uvs.append(uv2)
+		to_uv2s.append(extra2)
+		to_vertices.append(p1)
+		to_uvs.append(uv1)
+		to_uv2s.append(extra1)
+	else:
+		to_vertices.append(p1)
+		to_uvs.append(uv1)
+		to_uv2s.append(extra1)
+		to_vertices.append(p2)
+		to_uvs.append(uv2)
+		to_uv2s.append(extra2)
+	for corner in range(TRIANGLE):
+		to_normals.append(normal)
+		to_colors.append(color)
 
 func _emit(key: String, tri: Array, normal: Vector3, color: Color, uv2: Vector2, tile: float, geometric: bool) -> void:
 	var extra := [uv2,uv2,uv2]
 	emit_full(key,tri,normal,color,[],extra,tile,geometric)
 
 ## Appends one triangle, wound front-facing along its normal (the flat path
-## repeats this in _top_triangle).
+## repeats this in TerrainContourTops.emit).
 func emit_full(key: String, tri: Array, normal: Vector3, color: Color, uvs: Array, uv2s: Array, tile: float, geometric: bool = false, colors: Array = []) -> void:
 	var n := normal
-	if geometric:
-		n = (tri[2]-tri[0]).cross(tri[1]-tri[0]).normalized()
-		if n.dot(Vector3.UP)<0.0: n = -n
-	var order := [0,1,2]
 	var winding: Vector3 = (tri[2]-tri[0]).cross(tri[1]-tri[0])
-	if winding.dot(n)<0.0: order = [0,2,1]
-	var target := _surface(key)
-	for i: int in order:
+	if geometric:
+		n = winding.normalized()
+		if n.dot(Vector3.UP)<0.0: n = -n
+	var flipped := winding.dot(n)<0.0
+	var target := arrays_of(key)
+	var to_vertices: PackedVector3Array = target.vertices
+	var to_normals: PackedVector3Array = target.normals
+	var to_colors: PackedColorArray = target.colors
+	var to_uvs: PackedVector2Array = target.uvs
+	var to_uv2s: PackedVector2Array = target.uv2s
+	var tinted := not colors.is_empty()
+	var mapped := not uvs.is_empty()
+	for corner in range(TRIANGLE):
+		var i := corner if corner==0 or not flipped else TRIANGLE-corner
 		var point: Vector3 = tri[i]
-		target.vertices.append(point)
-		target.normals.append(n)
-		target.colors.append(colors[i] if not colors.is_empty() else color)
-		target.uvs.append(uvs[i] if not uvs.is_empty() else Vector2(point.x,point.z)/tile)
-		target.uv2s.append(uv2s[i])
+		to_vertices.append(point)
+		to_normals.append(n)
+		to_colors.append(colors[i] if tinted else color)
+		to_uvs.append(uvs[i] if mapped else Vector2(point.x,point.z)/tile)
+		to_uv2s.append(uv2s[i])

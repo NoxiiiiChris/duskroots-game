@@ -259,6 +259,25 @@ commands = [
     # Props answer passing bodies (2026-10-08): who is touched and how, soft
     # bushes, the touched props round a body, the shader's shake slots.
     ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),
+    # Performance package 1: the scatter's memo of neighbour chunks places
+    # the same props in any walking order.
+    ('scatter-memo-tests', ['--headless', '--script', 'res://tests/test_scatter_memo.gd']),
+    # Performance package 2: the creature frame loader names the frames the
+    # libraries build from.
+    ('creature-frame-loader-tests', ['--headless', '--script', 'res://tests/test_creature_frame_loader.gd']),
+    # The terrain's shadow walls: one under each rim of the flat tops, and
+    # the thinned rims of the fast step within their slack.
+    ('terrain-shadow-mesh-tests', ['--headless', '--script', 'res://tests/test_terrain_shadow_mesh.gd']),
+    # The ground cover round the spawn of seed 1 stays tuft for tuft what it
+    # was, however its build is moved (rays, workers, queueing).
+    ('cover-fingerprint-tests', ['--headless', '--script', 'res://tests/test_cover_fingerprint.gd']),
+    # What a chunk brings from its generation task: the scatter's plan places
+    # the props the live scatter places, and a chunk admitted with another
+    # shadow step's walls gets its own.
+    ('chunk-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_plans.gd']),
+    ('stream-cache-tests', ['--headless', '--script', 'res://tests/test_stream_caches.gd']),
+    ('spawn-search-tests', ['--headless', '--script', 'res://tests/test_spawn_search.gd']),
+    ('local-emitter-tests', ['--headless', '--script', 'res://tests/test_local_emitters.gd']),
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),

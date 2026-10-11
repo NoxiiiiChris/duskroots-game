@@ -120,6 +120,8 @@ func rifts_near(point: Vector2, reach: float) -> Array[Dictionary]:
 ## finished lookup over.
 func _look_up() -> void:
 	if world.cave!=null or not fixed.is_empty() or world.runtime==null or world.runtime.generator==null: return
+	# Not round the nominal spawn: the world's focus follows its anchor.
+	if world.anchor_pending(): return
 	if _task>=0:
 		if not WorkerThreadPool.is_task_completed(_task): return
 		WorkerThreadPool.wait_for_task_completion(_task)

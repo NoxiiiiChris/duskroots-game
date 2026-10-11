@@ -37,14 +37,20 @@ extends RefCounted
 ## trace's end pours over an edge only onto lava below, never onto bare
 ## ground. Static helpers on a mesher; pure data.
 
+## The sample slots read here (TerrainSample).
+const S_POINT := TerrainSample.POINT
+const S_LEVELS := TerrainSample.LEVELS
+const S_LEVEL := TerrainSample.LEVEL
+const S_WATER_LEVEL := TerrainSample.WATER_LEVEL
+const S_FLOOD_LEVEL := TerrainSample.FLOOD_LEVEL
+const S_LAKE := TerrainSample.LAKE
+const S_BEDS := TerrainSample.BEDS
+const S_WETNESS := TerrainSample.WETNESS
 const CELL := TerrainContourMesher.CELL
 const STEP := TerrainContourMesher.STEP
 const FINE := TerrainContourMesher.FINE
 const KEY := "stream"
 const LAVA_KEY := "lava"
-## Sample keys of bed_of's memo and of _wetness's.
-const BED_MEMO := "beds"
-const WET_MEMO := "wetness"
 ## The samples round a sample (the mesh joins it to some of them).
 const RING := [Vector2i(-1,-1),Vector2i(0,-1),Vector2i(1,-1),Vector2i(-1,0),Vector2i(1,0),Vector2i(-1,1),Vector2i(0,1),Vector2i(1,1)]
 ## The corners of the sample grid's square round a point (bed_at), and
@@ -145,8 +151,8 @@ static func bed_at(m: TerrainContourMesher, point: Vector2, level: int) -> Dicti
 ## memoised on the sample: the generator stream whose bed reaches it
 ## (_reaching: its cell's info), else a course of the water model on a
 ## column there (_course), or {}.
-static func bed_of(m: TerrainContourMesher, sample: Dictionary, level: int) -> Dictionary:
-	var memo := _memo(sample,BED_MEMO)
+static func bed_of(m: TerrainContourMesher, sample: Array, level: int) -> Dictionary:
+	var memo := _memo(sample,S_BEDS)
 	var cached: Variant = memo.get(level)
 	if cached!=null: return cached
 	var found := _reaching(m,sample,level)
@@ -154,12 +160,12 @@ static func bed_of(m: TerrainContourMesher, sample: Dictionary, level: int) -> D
 	memo[level] = found
 	return found
 
-## A sample's memo under `key` (level -> value), made on first use.
-static func _memo(sample: Dictionary, key: String) -> Dictionary:
-	var memo: Variant = sample.get(key)
+## A sample's memo in `slot` (level -> value), made on first use.
+static func _memo(sample: Array, slot: int) -> Dictionary:
+	var memo: Variant = sample[slot]
 	if memo==null:
 		memo = {}
-		sample[key] = memo
+		sample[slot] = memo
 	return memo
 
 ## The stream cell that owns a sample (TerrainContourField.bed_owner) when
@@ -168,12 +174,12 @@ static func _memo(sample: Dictionary, key: String) -> Dictionary:
 ## that level (the terrain field's own rule: the band there is that bed's);
 ## else {}. A sample on a bank or below the bed is never the bed's: a band
 ## of the bed's level that holds no sample of its own is other ground.
-static func _reaching(m: TerrainContourMesher, sample: Dictionary, level: int) -> Dictionary:
+static func _reaching(m: TerrainContourMesher, sample: Array, level: int) -> Dictionary:
 	var owner := m.fields.bed_owner(sample)
-	if owner==TerrainContourField.NO_OWNER or int(sample.level)!=level: return {}
-	var levels: PackedFloat32Array = sample.levels
+	if owner==TerrainContourField.NO_OWNER or int(sample[S_LEVEL])!=level: return {}
+	var levels: PackedFloat32Array = sample[S_LEVELS]
 	if int(levels[owner])!=level: return {}
-	var point: Vector2 = sample.point
+	var point: Vector2 = sample[S_POINT]
 	var side := TerrainContourField.REACH*2+1
 	var cell := Vector2i(floori(point.x/CELL),floori(point.y/CELL))+Vector2i(owner%side,owner/side)-Vector2i(TerrainContourField.REACH,TerrainContourField.REACH)
 	if m.dry.has(cell): return {}
@@ -189,7 +195,7 @@ static func _reaching(m: TerrainContourMesher, sample: Dictionary, level: int) -
 ## Outside a marching triangle (a uniform cell) bed_at.
 static func band_bed(m: TerrainContourMesher, point: Vector2, level: int) -> Dictionary:
 	if m.band_corners.is_empty(): return bed_at(m,point,level)
-	for sample: Dictionary in m.band_corners:
+	for sample: Array in m.band_corners:
 		var info := bed_of(m,sample,level)
 		if not info.is_empty(): return info
 	return {}
@@ -199,16 +205,16 @@ static func band_bed(m: TerrainContourMesher, point: Vector2, level: int) -> Dic
 ## flowing at that level. As a stream cell info with its own flow; empty for
 ## none (a pool is flood water, TerrainContourWater). So the water covers
 ## its columns and the band on from them to the bank's own contour.
-static func _course(m: TerrainContourMesher, sample: Dictionary, level: int) -> Dictionary:
-	if m.flows.is_empty() or int(sample.level)!=level: return {}
+static func _course(m: TerrainContourMesher, sample: Array, level: int) -> Dictionary:
+	if m.flows.is_empty() or int(sample[S_LEVEL])!=level: return {}
 	var column := _column_at(m,sample,level,false)
 	return {} if column==TerrainWater.NONE else m.fine_info(column,m.flows[column])
 
 ## The edit column a sample lies on (its own, or one it borders) that holds
 ## the water model's water at `level`: flowing water, or (`pool`) a pool
 ## standing there. TerrainWater.NONE without one.
-static func _column_at(m: TerrainContourMesher, sample: Dictionary, level: int, pool: bool) -> Vector2i:
-	var at: Vector2 = (sample.point as Vector2)/TerrainContourMesher.COLUMN
+static func _column_at(m: TerrainContourMesher, sample: Array, level: int, pool: bool) -> Vector2i:
+	var at: Vector2 = (sample[S_POINT] as Vector2)/TerrainContourMesher.COLUMN
 	for y in range(ceili(at.y)-1,floori(at.y)+1):
 		for x in range(ceili(at.x)-1,floori(at.x)+1):
 			var value: Variant = m.flows.get(Vector2i(x,y))
@@ -238,16 +244,16 @@ static func lift_at(m: TerrainContourMesher, point: Vector2, level: int) -> floa
 ## edge runs into them); POOL where its water borders a pool that stands
 ## level with the bed (a full pit beside a stream, a pool's outflow: one
 ## surface, no step between them); else WET.
-static func _wetness(m: TerrainContourMesher, sample: Dictionary, level: int) -> float:
-	var memo := _memo(sample,WET_MEMO)
+static func _wetness(m: TerrainContourMesher, sample: Array, level: int) -> float:
+	var memo := _memo(sample,S_WETNESS)
 	var cached: Variant = memo.get(level)
 	if cached!=null: return cached
 	var result := WET
-	if int(sample.level)==level:
+	if int(sample[S_LEVEL])==level:
 		if _runs_out(m,sample,level): result = RUN_OUT
 		elif _column_at(m,sample,level,true)!=TerrainWater.NONE: result = POOL
 	else:
-		var index := _index(sample.point)
+		var index := _index(sample[S_POINT])
 		for step: Vector2i in RING:
 			if _runs_out(m,m.fields.sample_at(index+step),level):
 				result = RUN_OUT
@@ -257,9 +263,9 @@ static func _wetness(m: TerrainContourMesher, sample: Dictionary, level: int) ->
 
 ## Whether the model's water runs out on a sample: its ground lies at
 ## `level` near the model's water (film_zone) and holds none.
-static func _runs_out(m: TerrainContourMesher, sample: Dictionary, level: int) -> bool:
-	if int(sample.level)!=level: return false
-	var point: Vector2 = sample.point
+static func _runs_out(m: TerrainContourMesher, sample: Array, level: int) -> bool:
+	if int(sample[S_LEVEL])!=level: return false
+	var point: Vector2 = sample[S_POINT]
 	return m.film_zone.has(Vector2i(floori(point.x/CELL),floori(point.y/CELL))) and bed_of(m,sample,level).is_empty()
 
 ## Vertex colour of stream water: flow direction, foam, frozen.
@@ -327,7 +333,7 @@ static func _foam(m: TerrainContourMesher, point: Vector2, level: int, direction
 	var distance := step
 	while distance<=FOAM_PROBE:
 		var probe := point-direction*distance
-		var above := int(m.fields.sample_at(_index(probe)).level)
+		var above := int(m.fields.sample_at(_index(probe))[S_LEVEL])
 		if above>level and not bed_at(m,probe,above).is_empty():
 			var start := CASCADE_FOAM if above-level==1 else 0.0
 			return minf(start+(distance-step)/FOAM_METRES,NO_FOAM)
@@ -351,7 +357,7 @@ static func _bed_above(m: TerrainContourMesher, point: Vector2, top: int) -> Dic
 	var low := TerrainContourField.square_of(point)
 	for corner: Vector2i in SQUARE:
 		var sample := m.fields.sample_at(low+corner)
-		var level := int(sample.level)
+		var level := int(sample[S_LEVEL])
 		if level<=top: continue
 		var info := bed_of(m,sample,level)
 		if not info.is_empty() and not lake_water(info): return info
@@ -368,7 +374,7 @@ static func _pour_source(m: TerrainContourMesher, point: Vector2, normal: Vector
 	if not _trace_end(high): return high
 	var below := point+normal*SIDE_PROBE
 	if _in_lake(m,below): return {} if high.has("lava") else high
-	var level := int(m.fields.sample_at(_index(below)).level)
+	var level := int(m.fields.sample_at(_index(below))[S_LEVEL])
 	var low := bed_at(m,below,level) if level<top else {}
 	# A liquid pours only onto its own kind below.
 	return high if not low.is_empty() and low.has("lava")==high.has("lava") else {}
@@ -405,7 +411,7 @@ static func _wet_above(m: TerrainContourMesher, point: Vector2, top: int) -> boo
 	for dy in range(LEDGE_BLOCK.x,LEDGE_BLOCK.y):
 		for dx in range(LEDGE_BLOCK.x,LEDGE_BLOCK.y):
 			var sample := m.fields.sample_at(low+Vector2i(dx,dy))
-			var level := int(sample.level)
+			var level := int(sample[S_LEVEL])
 			if level>top and not bed_of(m,sample,level).is_empty(): return true
 	return false
 
@@ -459,12 +465,12 @@ static func fall(m: TerrainContourMesher, line: Dictionary, top: int) -> void:
 	var low := bed_at(m,near,foot)
 	var y0 := float(foot)*STEP
 	# Onto a lake: its surface, however deep its bed lies at the foot.
-	var lake := float(sample.water_level)*STEP+TerrainContourMesher.WATER_SURFACE if int(sample.water_level)!=TerrainContourField.NO_LEVEL else -INF
+	var lake := float(sample[S_WATER_LEVEL])*STEP+TerrainContourMesher.WATER_SURFACE if int(sample[S_WATER_LEVEL])!=TerrainContourField.NO_LEVEL else -INF
 	var still := not low.is_empty() and lake_water(low)
 	if lake>y0 and (still or _in_lake(m,near)): y0 = lake
 	elif not low.is_empty() and not still: y0 += lift_at(m,near,foot)
 	# A pool of the water model below: the sheet ends on its surface.
-	if TerrainContourWater.flood_wet(m,sample)>=0.0: y0 = maxf(y0,float(sample.flood_level)*STEP+TerrainContourMesher.WATER_SURFACE)
+	if TerrainContourWater.flood_wet(m,sample)>=0.0: y0 = maxf(y0,float(sample[S_FLOOD_LEVEL])*STEP+TerrainContourMesher.WATER_SURFACE)
 	var rim := float(top)*STEP
 	var lifts := Vector2(lift_at(m,line.p0,top),lift_at(m,line.p1,top)) if own else Vector2.ZERO
 	if own and lifts==Vector2.ZERO: return
@@ -489,7 +495,7 @@ static func fall(m: TerrainContourMesher, line: Dictionary, top: int) -> void:
 ## Whether the lake's water (or ice) covers `point`.
 static func _in_lake(m: TerrainContourMesher, point: Vector2) -> bool:
 	var sample := m.fields.sample_at(_index(point))
-	return float(sample.lake)>=0.0
+	return float(sample[S_LAKE])>=0.0
 
 ## The neighbour with the most traces, or NONE; a tie goes to the lower x,
 ## then the lower y, so the answer never depends on the dictionary's order.

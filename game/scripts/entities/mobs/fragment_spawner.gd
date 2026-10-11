@@ -71,12 +71,17 @@ static func plan(seed: WorldSeed, coord: ChunkCoord, kind: String) -> Array:
 			"z":centre_z+sin(angle)*spread,"rng":(digest.substr(28,8).hex_to_int()+i*RNG_STEP)|1})
 	return group
 
-func on_resident(key: String, coord: ChunkCoord) -> void:
-	var world := director.world
-	for kind: String in KINDS:
-		if str(KINDS[kind].biome).is_empty() or not FragmentMob.library_exists(str(KINDS[kind].root)): continue
-		for spawn: Dictionary in plan(world.runtime.seed,coord,kind):
-			_spawn(key,kind,spawn)
+## True when the chunk plans creatures of `kind` and their export exists. A
+## cave's kinds have no biome: they come from its plan (on_cave_resident).
+func plans(coord: ChunkCoord, kind: String) -> bool:
+	if str(KINDS[kind].biome).is_empty(): return false
+	return FragmentMob.library_exists(str(KINDS[kind].root)) and not plan(director.world.runtime.seed,coord,kind).is_empty()
+
+## Spawns the chunk's creatures of one kind.
+func spawn_kind(key: String, coord: ChunkCoord, kind: String) -> void:
+	if not FragmentMob.library_exists(str(KINDS[kind].root)): return
+	for spawn: Dictionary in plan(director.world.runtime.seed,coord,kind):
+		_spawn(key,kind,spawn)
 
 ## A cave chunk's planned creatures (CaveSpawns).
 func on_cave_resident(key: String, coord: ChunkCoord) -> void:

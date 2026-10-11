@@ -7,6 +7,10 @@ extends RefCounted
 ## low edges as flat faces), coincident walls merged, rock flattened next to
 ## edits. Static helpers on a mesher; pure data.
 
+## The sample slots read here (TerrainSample).
+const S_POINT := TerrainSample.POINT
+const S_EDITED := TerrainSample.EDITED
+const S_LEVEL := TerrainSample.LEVEL
 const CELL := TerrainContourMesher.CELL
 const STEP := TerrainContourMesher.STEP
 const FINE := TerrainContourMesher.FINE
@@ -181,8 +185,8 @@ static func look(m: TerrainContourMesher, line: Dictionary, bottom: float, top: 
 	var surface := TerrainPresenter._surface(biome)
 	var key := "side:"+TerrainPresenter._side_set(str(surface[0]))
 	var edited := false
-	for corner: Dictionary in corners:
-		if corner.edited: edited = true
+	for corner: Array in corners:
+		if corner[S_EDITED]: edited = true
 	# Every natural run from 0.5 m is rock; the rest stays flat.
 	var flat := []
 	var normals := []
@@ -192,7 +196,7 @@ static func look(m: TerrainContourMesher, line: Dictionary, bottom: float, top: 
 			continue
 		if normals.is_empty():
 			var gradients := []
-			for corner: Dictionary in corners: gradients.append(gradient(m,corner,level))
+			for corner: Array in corners: gradients.append(gradient(m,corner,level))
 			var edges: Array = line.edges
 			normals = [edge_normal(gradients,edges[0],normal),edge_normal(gradients,edges[1],normal)]
 		var rim := int(segment[1])
@@ -294,8 +298,8 @@ static func segments(m: TerrainContourMesher, mid: Vector2, normal: Vector2, bot
 		var candidate: Variant = m.fields.columns.get(Vector2i(floori(probe.x/COLUMN),floori(probe.y/COLUMN)))
 		if candidate!=null and (candidate as Vector3i).x>=top and ((candidate as Vector3i).y>>LAYER_SHIFT)!=0: edit = candidate
 	if edit==null and not edited: return [[bottom,top,natural]]
-	var low := int(m.fields.natural_at(mid+normal*NATURAL_PROBE).level)
-	var high := int(m.fields.natural_at(mid-normal*NATURAL_PROBE).level)
+	var low := int(m.fields.natural_at(mid+normal*NATURAL_PROBE)[S_LEVEL])
+	var high := int(m.fields.natural_at(mid-normal*NATURAL_PROBE)[S_LEVEL])
 	var biome := terrace_biome(m,mid-normal*TERRACE_PROBE,high)
 	var result := []
 	for step in range(bottom+1,top+1):
@@ -317,8 +321,8 @@ static func edge_normal(gradients: Array, edge: Array, fallback: Vector2) -> Vec
 	return -slope.normalized() if slope.length_squared()>EPSILON*EPSILON else fallback
 
 ## Gradient of threshold field `level` at a sample (central differences).
-static func gradient(m: TerrainContourMesher, sample: Dictionary, level: int) -> Vector2:
-	var point: Vector2 = sample.point
+static func gradient(m: TerrainContourMesher, sample: Array, level: int) -> Vector2:
+	var point: Vector2 = sample[S_POINT]
 	var index := Vector2i(roundi(point.x*FINE/CELL),roundi(point.y*FINE/CELL))
 	return Vector2(m.fields.g(m.fields.sample_at(index+Vector2i(1,0)),level)-m.fields.g(m.fields.sample_at(index-Vector2i(1,0)),level),
 		m.fields.g(m.fields.sample_at(index+Vector2i(0,1)),level)-m.fields.g(m.fields.sample_at(index-Vector2i(0,1)),level))
@@ -340,6 +344,8 @@ static func step_key(edit: Vector3i, step: int, natural: String) -> String:
 ## ground a little way out on both sides: a total drop of CLIFF_LEVELS across
 ## that span makes every wall in it a railed cliff wall.
 static func cliff_across(m: TerrainContourMesher, mid: Vector2, normal: Vector2) -> bool:
-	var low := int(m.fields.evaluate(mid+normal*LEDGE_PROBE).level)
-	var high := int(m.fields.evaluate(mid-normal*LEDGE_PROBE).level)
-	return high-low>=CLIFF_LEVELS
+	var high := mid-normal*LEDGE_PROBE
+	var low := mid+normal*LEDGE_PROBE
+	# Most walls stand in ground whose cells span less than a cliff.
+	if m.fields.level_span(high,low)<CLIFF_LEVELS: return false
+	return m.fields.level_of(high)-m.fields.level_of(low)>=CLIFF_LEVELS
