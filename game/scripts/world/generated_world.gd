@@ -18,12 +18,6 @@ signal terrain_edited(result: Dictionary)
 ## A4: an accepted structure intent (StructureAuthority result).
 signal structures_changed(result: Dictionary)
 const SPAWN_CLEARING_METRES := 5.0
-## Main-thread job budget per frame while playing / while loading.
-const FRAME_BUDGET_USEC := 3000
-const LOADING_BUDGET_USEC := 12000
-## Frames in a row that may run no job because the streaming step alone
-## spent the budget (_run_jobs).
-const JOBLESS_FRAMES := 2
 ## Edit rebuilds running on workers at once.
 const MAX_REBUILDS := 4
 ## True while the loading screen still covers the ready world (A4.95): its
@@ -101,9 +95,8 @@ var last_rebuild_ms := 0.0
 var last_edit_latency_ms := 0.0
 ## Split of the slowest frame so far: update/collect/jobs ms and slowest job.
 var peak_parts := {}
-## Waiting main-thread jobs in run order: {name, chunk, job} (queue_job).
-var _jobs: Array[Dictionary] = []
-var _jobless_frames := 0
+## The waiting main-thread jobs and their frame budget (queue_job).
+var jobs := WorldJobs.create(self)
 var _dirty := {}
 var _rebuilds := {}
 var _edited_cells := {}
@@ -210,20 +203,7 @@ func load_progress() -> Dictionary:
 ## jobs of the chunks in that reach count too (2026-10-11: their props and
 ## creatures were placed after the reveal).
 func start_area_pending(metres: float) -> int:
-	return _dirty.size()+_rebuilds.size()+_swapping.size()+prop_field.plans_open()+_jobs_within(metres)+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
-
-## The waiting jobs of the chunks that reach within `metres` of the spawn.
-func _jobs_within(metres: float) -> int:
-	if _jobs.is_empty(): return 0
-	var low := ChunkRuntimeCoordinator.coord_for_position(spawn_anchor-Vector3(metres,0.0,metres))
-	var high := ChunkRuntimeCoordinator.coord_for_position(spawn_anchor+Vector3(metres,0.0,metres))
-	var near := {}
-	for y in range(low.y,high.y+1):
-		for x in range(low.x,high.x+1): near[ChunkRuntimeCoordinator.key_for(ChunkCoord.create(x,y))] = true
-	var count := 0
-	for entry: Dictionary in _jobs:
-		if near.has(entry.chunk): count += 1
-	return count
+	return _dirty.size()+_rebuilds.size()+_swapping.size()+prop_field.plans_open()+jobs.within(spawn_anchor,metres)+cover.queued_within(Vector2(spawn_anchor.x,spawn_anchor.z),metres)
 
 func is_ready_for_play() -> bool:
 	return status in ["READY","FAILED_FALLBACK"]
@@ -266,7 +246,7 @@ func _process(_delta: float) -> void:
 	shadows.collect()
 	prop_field.collect()
 	var collected := Time.get_ticks_usec()
-	var slowest := _run_jobs(before)
+	var slowest := jobs.run(before)
 	var total := (Time.get_ticks_usec()-before)/1000.0
 	last_step_ms = total
 	last_step_job = slowest
@@ -274,43 +254,14 @@ func _process(_delta: float) -> void:
 		step_peak_ms = total
 		peak_parts = {"update":(updated-before)/1000.0,"collect":(collected-updated)/1000.0,"job":slowest}
 
-## Runs queued main-thread jobs while the frame budget lasts; it is checked
-## before each job, so a frame whose streaming step already spent it runs
-## none (at most JOBLESS_FRAMES in a row, then one job runs all the same).
-## Returns the slowest job as [name, ms] for diagnostics.
-func _run_jobs(since: int) -> Array:
-	var budget := FRAME_BUDGET_USEC if status=="READY" and not behind_loading_screen else LOADING_BUDGET_USEC
-	var slowest := ["",0.0]
-	var ran := 0
-	# Ground cover builds only run once the world is READY (measured
-	# 2026-09-29: ~0.4 s of a 3.4 s start, quadrants built twice while the
-	# neighbours load) and then only in frames without other jobs (terrain,
-	# collision and props settle first); the nearest quadrant comes first.
-	var covers := status=="READY"
-	while not _jobs.is_empty() or (covers and cover.has_work()):
-		if Time.get_ticks_usec()-since>=budget and (ran>0 or _jobless_frames<JOBLESS_FRAMES):
-			if ran==0: _jobless_frames += 1
-			return slowest
-		var entry: Dictionary = _jobs.pop_front() if not _jobs.is_empty() else {"name":"cover","job":cover.next_build()}
-		var job: Callable = entry.job
-		var started := Time.get_ticks_usec()
-		job.call()
-		ran += 1
-		var ms := (Time.get_ticks_usec()-started)/1000.0
-		if ms>float(slowest[1]): slowest = [entry.name,ms]
-		if status=="FAILED_FALLBACK": break
-	_jobless_frames = 0
-	return slowest
-
 ## True when no job and no cover build is waiting (tests).
 func jobs_idle() -> bool:
-	return _jobs.is_empty() and not cover.has_queued() and prop_field.plans_open()==0
+	return jobs.waiting.is_empty() and not cover.has_queued() and prop_field.plans_open()==0
 
-## Queues a job of the chunk `chunk` (its key); `first` runs it before the
-## waiting ones (edit swaps). Evicting the chunk drops its waiting jobs
-## (_detach), so a job only ever runs while its chunk is still admitted.
+## Queues a job of the chunk `chunk` (WorldJobs.queue). Evicting the chunk
+## drops its waiting jobs (_detach).
 func queue_job(name: String, chunk: String, job: Callable, first: bool = false) -> void:
-	_jobs.insert(0 if first else _jobs.size(),{"name":name,"chunk":chunk,"job":job})
+	jobs.queue(name,chunk,job,first)
 
 ## Chunk admission in stages over separate jobs: visual, floor collision
 ## (one per quadrant), step/cliff collision. Only a fully staged body takes part in
@@ -348,7 +299,7 @@ func _detach(key: String) -> void:
 	# The chunk's waiting jobs go with it, plus what a dropped swap would have
 	# cleared: run later they would get a freed body, and a "visual" job would
 	# rebuild the gone chunk (then "Stale collision completion").
-	_jobs = _jobs.filter(func(entry: Dictionary) -> bool: return entry.chunk!=key)
+	jobs.drop(key)
 	_swapping.erase(key)
 	_edit_started.erase(key)
 	_dirty.erase(key)
@@ -657,7 +608,7 @@ func fail(reason: String) -> void:
 	_swapping.clear()
 	_edit_started.clear()
 	_water_moves.clear()
-	_jobs.clear()
+	jobs.clear()
 	prop_field.shut()
 	if cover!=null: cover.clear_queue()
 	for body: StaticBody3D in terrain.values():

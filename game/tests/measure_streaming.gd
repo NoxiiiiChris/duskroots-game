@@ -84,7 +84,7 @@ func run() -> void:
 		frames.append(dt*1000.0)
 		parts.append([dt*1000.0,phases.frame(),world.last_step_ms,world.last_step_job,world.resident_ms,world.resident_listeners_ms,
 			RenderingServer.viewport_get_measured_render_time_cpu(viewport),
-			world.runtime.residents.size()-residents,world.terrain.size()-bodies,world._jobs.size(),_arrivals(app.mobs,known)])
+			world.runtime.residents.size()-residents,world.terrain.size()-bodies,world.jobs.waiting.size(),_arrivals(app.mobs,known)])
 		residents = world.runtime.residents.size()
 		bodies = world.terrain.size()
 		world.resident_ms = 0.0
@@ -107,7 +107,7 @@ func run() -> void:
 		if missing>0: holes += 1
 		worst_holes = maxi(worst_holes,missing)
 		var props := 0
-		for job: Dictionary in world._jobs:
+		for job: Dictionary in world.jobs.waiting:
 			var coord := ChunkStreamingPlan._coord_from_key(str(job.chunk),ChunkRuntimeCoordinator.WORLD)
 			if coord==null: continue
 			var centre := Vector2(coord.x*16.0+8.0,coord.y*16.0+8.0)
