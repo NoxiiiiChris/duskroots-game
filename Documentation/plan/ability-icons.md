@@ -232,9 +232,16 @@ icon is the skill `.claude/skills/duskroot-icons`.
 - The symbol of every Rissgeflecht node, on its sheet (A6).
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).
-- The play test of the player HUD and the status effects (§10); the sounds
-  and the figure's feedback of the new effects (after the play test, user
-  2026-10-11); a cold world source.
+- The sounds and the figure's feedback of the new effects; effects on
+  creatures and their place on the creature bars; other players' bars; a
+  boss bar for the Ancients; the wheel's backing. The user leaves the
+  missing UI elements for another time (2026-10-11).
+
+Done (2026-10-11): §10 and §11 were played by the user from `main` and
+accepted ("Passt alles"). After the play test the vitals panel and the
+plaque stand 1.5 times larger (`DuskrootHud.SIZE_FACTOR`; the wheel keeps
+its size) and the portrait shows head and shoulders (72 texels across)
+instead of the face alone.
 
 Decided 2026-10-11: the HUD's text stays the screen font drawn crisp, as on
 the wheel; the unused parts of the old HUD art (`art/2d/ui/hq_v3`) are
