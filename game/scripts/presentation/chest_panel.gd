@@ -1,11 +1,13 @@
 class_name ChestPanel
 extends ArtefactPanel
-## Chest panel (A4, alpha-plan §7.1; layout user 2026-09-27): the rune
-## casket opens beside the chest (its lid in hard frames, the chest in the
-## world opens with it). The casket is cut from casket_open: the open lid on
-## top, a grid of cells in the box (what the chest holds), the box front
-## below with a recessed strip of the player's matter (3 + 3 between the
-## corner fittings and the clasp). Amounts only: click / A in the strip stores 1, in the grid
+## Chest panel (A4, alpha-plan §7.1; layout user 2026-09-27, casket user
+## 2026-10-11): the rune casket opens beside the chest (its lid in hard
+## frames, the chest in the world opens with it). The casket is stacked from
+## the segments of `assets/runtime/ui/chest/v1` (tools/ability_icons/
+## chest_parts.py): the open lid on top, a row of compartments per row of the
+## chest (what it holds, a 48 px material disc each), the front wall below
+## with two grooves of the player's matter (3 + 3 beside the clasp).
+## Amounts only: click / A in the grooves stores 1, in the grid
 ## takes 1; Shift-click / X moves 10, holding keeps moving (MOVE_RATE per
 ## second); the wheel scrolls grid or strip. Numbers count, moves burst.
 ## A4.5 quick-store (alpha-plan §15, user 2026-09-28): two sockets on the
@@ -13,45 +15,42 @@ extends ArtefactPanel
 ## (left) or into the chests nearby on the plot (right, StructureAuthority
 ## "stash"); hovering names them above the lid, a store shows its total.
 
-const OPEN := "casket_open"
-const CLOSED := "casket_closed"
-## Casket cut (HD texels of casket_open): widened at WIDEN_AT columns by
-## WIDEN each, lid rows [0, LID_END), one interior row RAIL repeated for the
-## grid (the central strap STRAP cleared), box rows from BOX_START on; the
-## front planks start at FRONT_START.
-const WIDEN_AT := [44,92]
-const WIDEN := 40
-const LID_END := 64
-const RAIL := 66
-const STRAP := Vector2i(63,73)
-const BOX_START := 70
-const FRONT_START := 76
-## The front grows by repeating its plank row FRONT_ROW, so that the strip
-## holds whole discs.
-const FRONT_ROW := 82
-const FRONT_EXTRA := 10
-const INTERIOR := Color8(22,35,62)
-## Grid: chest contents, a cell per 48 px material disc with its amount
-## below (layout B of the mockup, user 2026-10-11).
-const COLUMNS := 6
+const FOLDER := "res://assets/runtime/ui/chest/v1/"
+const LID := "lid"
+const ROW := "row"
+const FRONT := "front"
+const CLOSED := "closed"
+## Rows of compartments: of a chest that names none, and the most a casket
+## is stacked for (a chest's "rows"; upgrades are a later package).
 const ROWS := 2
-const CELL := Vector2(26,32)
-const GRID_TOP := 2.0
-## Where a cell's disc and its amount sit.
-const DISC_Y := 13.0
-const AMOUNT_RISE := 1.0
-## Strip: the player's matter, two halves around the clasp.
-const STRIP_CELL := Vector2(26,32)
+const MAX_ROWS := 6
+## Grid: the compartments drawn in a row segment (panel units): the first
+## one's centre, the step to the next, a compartment's size.
+const COLUMNS := 6
+const GRID_FIRST := 46.8
+const GRID_STEP := 30.6
+const CELL := Vector2(28,26)
+## Where a compartment's disc and the baseline of its amount sit in its row.
+const DISC_Y := 14.0
+const AMOUNT_Y := 29.0
+## Strip: the player's matter in the front wall's two grooves: the first
+## centre of each half, the step, a compartment's size, the centre's and the
+## amount's height in the front segment.
 const STRIP_PER_HALF := 3
-const STRIP_Y := 25.0
-const CLASP_HALF := 13.0
+const STRIP_FIRST := [40.2,153.4]
+const STRIP_STEP := 26.5
+const STRIP_CELL := Vector2(25,26)
+const STRIP_Y := 27.0
+const STRIP_AMOUNT_Y := 42.0
+## The scroll arrows stand right of the last compartment.
+const ARROW_GAP := 4.0
 const MOVE_RATE := 5.0
 ## Quick-store: what stays in the memory, the socket centres on the lid's
 ## top board (panel units), their half size, and the caption baseline: just
-## above the lid, since the lid's middle carries the clasp gem and strap.
+## above the lid.
 const QUICK_KEEP := 20
-const STORE_KEEP := Vector2(40,9)
-const STORE_NEAR := Vector2(96+2*WIDEN,9)
+const STORE_KEEP := Vector2(81,14)
+const STORE_NEAR := Vector2(165.5,14)
 const SOCKET := 7.0
 const CAPTION_Y := -4.0
 const NOTE_SECONDS := 1.6
@@ -64,8 +63,9 @@ var _held_time := 0.0
 ## Result of the last quick-store (shown in the lid) and its time left.
 var _note := ""
 var _note_time := 0.0
-static var _casket: Texture2D
-static var _casket_glow: Texture2D
+static var _parts: Dictionary = {}
+## Rows -> [casket, casket with its glow].
+static var _caskets: Dictionary = {}
 
 func open(id: String) -> void:
 	chest_id = id
@@ -102,60 +102,62 @@ func _chest() -> Dictionary:
 func _still_valid() -> bool:
 	return not _chest().is_empty()
 
-# --- The cut casket -------------------------------------------------------------------
+# --- The stacked casket ---------------------------------------------------------------
 
-## The open casket with its grid box, built once from casket_open.
-static func casket() -> Texture2D:
-	if _casket!=null: return _casket
-	var source := art(OPEN)
-	if source==null: return null
-	var image := source.get_image()
-	if image.is_compressed(): image.decompress()
-	image.convert(Image.FORMAT_RGBA8)
-	for column: int in [WIDEN_AT[1],WIDEN_AT[0]]: image = _widen(image,column,WIDEN)
-	var width := image.get_width()
-	var middle := int(ROWS*CELL.y+GRID_TOP*2.0)
-	var box := image.get_height()-BOX_START
-	var result := Image.create(width,LID_END+middle+box+FRONT_EXTRA,false,Image.FORMAT_RGBA8)
-	result.blit_rect(image,Rect2i(0,0,width,LID_END),Vector2i.ZERO)
-	var rail := image.get_region(Rect2i(0,RAIL,width,1))
-	# The central strap does not run through the grid.
-	for x in range(STRAP.x+WIDEN,STRAP.y+WIDEN+1): rail.set_pixel(x,0,INTERIOR)
-	for y in range(middle): result.blit_rect(rail,Rect2i(0,0,width,1),Vector2i(0,LID_END+y))
-	var upper := FRONT_ROW-BOX_START
-	result.blit_rect(image,Rect2i(0,BOX_START,width,upper),Vector2i(0,LID_END+middle))
-	for y in range(FRONT_EXTRA): result.blit_rect(image,Rect2i(0,FRONT_ROW,width,1),Vector2i(0,LID_END+middle+upper+y))
-	result.blit_rect(image,Rect2i(0,FRONT_ROW,width,box-upper),Vector2i(0,LID_END+middle+upper+FRONT_EXTRA))
-	_casket = ImageTexture.create_from_image(result)
-	_casket_glow = RiftUiArt.glowing(_casket)
-	return _casket
+## Segment `name` of the casket, or null (a missing one fails closed).
+static func part(name: String) -> Texture2D:
+	if not _parts.has(name):
+		var path := FOLDER+name+".png"
+		_parts[name] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _parts[name]
 
-## Repeats pixel column `column` `extra` times (the planks run across, so
-## the casket simply grows wider).
-static func _widen(image: Image, column: int, extra: int) -> Image:
-	var height := image.get_height()
-	var result := Image.create(image.get_width()+extra,height,false,Image.FORMAT_RGBA8)
-	result.blit_rect(image,Rect2i(0,0,column,height),Vector2i.ZERO)
-	var slice := image.get_region(Rect2i(column,0,1,height))
-	for i in range(extra): result.blit_rect(slice,Rect2i(0,0,1,height),Vector2i(column+i,0))
-	result.blit_rect(image,Rect2i(column,0,image.get_width()-column,height),Vector2i(column+extra,0))
-	return result
+## The rows of compartments chest `chest` shows.
+static func rows_of(chest: Dictionary) -> int:
+	var data: Dictionary = chest.get("data",{})
+	return clampi(int(data.get("rows",ROWS)),1,MAX_ROWS)
+
+## The open casket with `rows` rows of compartments, stacked once from its
+## segments: [casket, casket with its glow]; empty when a segment is missing.
+static func casket(rows: int) -> Array:
+	if _caskets.has(rows): return _caskets[rows]
+	var images: Array[Image] = []
+	for name: String in [LID,ROW,FRONT]:
+		var texture := part(name)
+		var image := texture.get_image() if texture!=null else null
+		if image==null:
+			_caskets[rows] = []
+			return []
+		if image.is_compressed(): image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		images.append(image)
+	var width := images[0].get_width()
+	var result := Image.create(width,images[0].get_height()+rows*images[1].get_height()+images[2].get_height(),false,Image.FORMAT_RGBA8)
+	var y := 0
+	for index in range(rows+2):
+		var segment := images[0 if index==0 else (2 if index==rows+1 else 1)]
+		result.blit_rect(segment,Rect2i(Vector2i.ZERO,segment.get_size()),Vector2i(0,y))
+		y += segment.get_height()
+	var whole := ImageTexture.create_from_image(result)
+	_caskets[rows] = [whole,RiftUiArt.glowing(whole)]
+	return _caskets[rows]
+
+func _rows() -> int:
+	return rows_of(_chest())
 
 func _panel_size() -> Vector2:
-	var texture := casket()
-	return Vector2(texture.get_size()) if texture!=null else Vector2(164,174)
+	var built := casket(_rows())
+	return Vector2((built[0] as Texture2D).get_size()) if not built.is_empty() else Vector2(247,185)
 
-func _grid_origin() -> Vector2:
-	return Vector2(floorf((_panel_size().x-COLUMNS*CELL.x)*0.5),LID_END+GRID_TOP)
+func _segment_height(name: String) -> float:
+	var texture := part(name)
+	return float(texture.get_height()) if texture!=null else 0.0
 
-## Top-left of the two strip halves on the front (either side of the clasp).
-func _strip_halves() -> Array[Vector2]:
-	var extent := _panel_size()
-	var front := extent.y-(art_size(OPEN).y-FRONT_START)-FRONT_EXTRA
-	var width := STRIP_PER_HALF*STRIP_CELL.x
-	var centre := extent.x*0.5
-	var top := front+STRIP_Y-STRIP_CELL.y*0.5
-	return [Vector2(floorf(centre-CLASP_HALF-width),top),Vector2(floorf(centre+CLASP_HALF),top)]
+## Top of the first row of compartments, and of the front wall.
+func _grid_top() -> float:
+	return _segment_height(LID)
+
+func _front_top() -> float:
+	return _grid_top()+_rows()*_segment_height(ROW)
 
 # --- Drawing ------------------------------------------------------------------------
 
@@ -175,13 +177,15 @@ func _chest_ids(chest: Dictionary) -> Array[String]:
 
 func _draw_panel(_at: Vector2) -> void:
 	var chest := _chest()
-	if chest.is_empty() or casket()==null: return
+	var built := casket(_rows())
+	if chest.is_empty() or built.is_empty(): return
 	var extent := _panel_size()
 	# The lid: closed for the first transition frames, then open.
-	if _frame<2 and not _closing:
-		draw_art(CLOSED,Vector2(floorf((extent.x-art_size(CLOSED).x)*0.5),extent.y-art_size(CLOSED).y))
+	if _frame<2 and not _closing and part(CLOSED)!=null:
+		var closed := part(CLOSED)
+		draw_texture(closed,Vector2(floorf((extent.x-closed.get_width())*0.5),extent.y-closed.get_height()))
 		return
-	draw_texture(_casket_glow,-Vector2.ONE*RiftUiArt.GLOW_PAD)
+	draw_texture(built[1],-Vector2.ONE*RiftUiArt.GLOW_PAD)
 	var stored: Dictionary = chest.data.matter
 	_draw_grid(_chest_ids(chest),func(id: String) -> int: return int(stored.get(id,0)))
 	var memory: MatterMemory = app.session.world.player_matter(app.session.actor_id)
@@ -200,46 +204,38 @@ func _draw_quick_store(extent: Vector2) -> void:
 	if not caption.is_empty(): text(Vector2(0,CAPTION_Y),caption,HORIZONTAL_ALIGNMENT_CENTER,extent.x,7,ACCENT,true)
 
 func _draw_grid(ids: Array[String], amount: Callable) -> void:
-	var origin := _grid_origin()
+	var rows := _rows()
+	var pitch := _segment_height(ROW)
 	var start := _scroll_grid*COLUMNS
-	# All cells first: a wide number may reach over its cell's rim and must
-	# not be painted over by the next cell.
-	for slot in range(COLUMNS*ROWS):
-		recess(Rect2(origin+Vector2((slot%COLUMNS)*CELL.x,(slot/COLUMNS)*CELL.y)+Vector2(1,1),CELL-Vector2(2,2)))
-	for slot in range(COLUMNS*ROWS):
-		var at := origin+Vector2((slot%COLUMNS)*CELL.x,(slot/COLUMNS)*CELL.y)
-		var rect := Rect2(at+Vector2(1,1),CELL-Vector2(2,2))
+	for slot in range(COLUMNS*rows):
 		var index := start+slot
-		if index>=ids.size(): continue
+		if index>=ids.size(): break
+		@warning_ignore("integer_division")
+		var top := _grid_top()+(slot/COLUMNS)*pitch
+		var centre := Vector2(GRID_FIRST+(slot%COLUMNS)*GRID_STEP,top+DISC_Y)
 		var id := ids[index]
-		var entry := target("take",rect,{"id":id})
-		icon("mat_"+id,at+Vector2(CELL.x*0.5,DISC_Y),11.0,hovered(entry))
-		text(at+Vector2(0,CELL.y-AMOUNT_RISE),_short(counted("take"+id,amount.call(id))),HORIZONTAL_ALIGNMENT_CENTER,CELL.x,6.5,ACCENT if hovered(entry) else IDLE)
-	var side := origin.x+COLUMNS*CELL.x+1
-	if ids.size()>start+COLUMNS*ROWS: arrow(Vector2(side+3,origin.y+ROWS*CELL.y-6),Vector2.DOWN)
-	if _scroll_grid>0: arrow(Vector2(side+3,origin.y+6),Vector2.UP)
+		var entry := target("take",Rect2(centre-CELL*0.5,CELL),{"id":id})
+		icon("mat_"+id,centre,11.0,hovered(entry))
+		text(Vector2(centre.x-CELL.x*0.5,top+AMOUNT_Y),_short(counted("take"+id,amount.call(id))),HORIZONTAL_ALIGNMENT_CENTER,CELL.x,6.5,ACCENT if hovered(entry) else IDLE)
+	var side := GRID_FIRST+(COLUMNS-1)*GRID_STEP+CELL.x*0.5+ARROW_GAP
+	if ids.size()>start+COLUMNS*rows: arrow(Vector2(side,_front_top()-6),Vector2.DOWN)
+	if _scroll_grid>0: arrow(Vector2(side,_grid_top()+6),Vector2.UP)
 
 func _draw_strip(ids: Array[String], amount: Callable) -> void:
-	var halves := _strip_halves()
+	var front := _front_top()
 	var start := _scroll_strip*STRIP_PER_HALF
-	# The grooves cut into the planks, both before any content.
-	for origin: Vector2 in halves: recess(Rect2(origin-Vector2(2,2),Vector2(STRIP_PER_HALF*STRIP_CELL.x+4,STRIP_CELL.y+4)),RECESS_WOOD)
 	for half in range(2):
-		var origin: Vector2 = halves[half]
 		for slot in range(STRIP_PER_HALF):
 			var index := start+half*STRIP_PER_HALF+slot
 			if index>=ids.size(): continue
-			var at := origin+Vector2(slot*STRIP_CELL.x,0)
-			var rect := Rect2(at,STRIP_CELL)
+			var centre := Vector2(float(STRIP_FIRST[half])+slot*STRIP_STEP,front+STRIP_Y)
 			var id := ids[index]
-			var entry := target("store",rect,{"id":id})
-			icon("mat_"+id,at+Vector2(STRIP_CELL.x*0.5,DISC_Y),9.0,hovered(entry))
-			text(at+Vector2(0,STRIP_CELL.y-AMOUNT_RISE),_short(counted("store"+id,amount.call(id))),HORIZONTAL_ALIGNMENT_CENTER,STRIP_CELL.x,6.5,ACCENT if hovered(entry) else IDLE)
-	var right: Vector2 = halves[1]
-	if ids.size()>start+STRIP_PER_HALF*2: arrow(right+Vector2(STRIP_PER_HALF*STRIP_CELL.x+4,STRIP_CELL.y*0.5),Vector2.RIGHT)
-	if _scroll_strip>0:
-		var left: Vector2 = halves[0]
-		arrow(left+Vector2(-5,STRIP_CELL.y*0.5),Vector2.LEFT)
+			var entry := target("store",Rect2(centre-STRIP_CELL*0.5,STRIP_CELL),{"id":id})
+			icon("mat_"+id,centre,9.0,hovered(entry))
+			text(Vector2(centre.x-STRIP_CELL.x*0.5,front+STRIP_AMOUNT_Y),_short(counted("store"+id,amount.call(id))),HORIZONTAL_ALIGNMENT_CENTER,STRIP_CELL.x,6.5,ACCENT if hovered(entry) else IDLE)
+	var edge := STRIP_CELL.x*0.5+ARROW_GAP
+	if ids.size()>start+STRIP_PER_HALF*2: arrow(Vector2(float(STRIP_FIRST[1])+(STRIP_PER_HALF-1)*STRIP_STEP+edge,front+STRIP_Y),Vector2.RIGHT)
+	if _scroll_strip>0: arrow(Vector2(float(STRIP_FIRST[0])-edge,front+STRIP_Y),Vector2.LEFT)
 
 static func _short(value: int) -> String:
 	return str(value) if value<1000 else "%dk" % (value/1000)
@@ -303,7 +299,7 @@ func _process(delta: float) -> void:
 
 func _scroll(direction: int) -> void:
 	var mouse := _to_panel(get_viewport().get_mouse_position())
-	if mouse.y<_grid_origin().y+ROWS*CELL.y+4:
-		_scroll_grid = clampi(_scroll_grid+direction,0,maxi(0,ceili(_chest_ids(_chest()).size()/float(COLUMNS))-ROWS))
+	if mouse.y<_front_top():
+		_scroll_grid = clampi(_scroll_grid+direction,0,maxi(0,ceili(_chest_ids(_chest()).size()/float(COLUMNS))-_rows()))
 	else:
 		_scroll_strip = clampi(_scroll_strip+direction,0,maxi(0,ceili(_memory_ids().size()/float(STRIP_PER_HALF))-2))

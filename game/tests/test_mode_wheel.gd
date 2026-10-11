@@ -477,6 +477,15 @@ func _check_reach() -> void:
 	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelHud.LAYER_DISC+list)!=null,"layer %s has a disc" % list)
 	for part: String in [WheelChain.SOCKET,WheelChain.CHOSEN,WheelChain.HUB,WheelChain.SMALL]: check(WheelChain.part(part)!=null,"the chain has its %s" % part)
 	check(WheelChain.part("no such")==null,"a missing chain part fails closed")
+	# The chest's casket is stacked from its segments, a row of compartments per row of the chest.
+	var two := ChestPanel.casket(2)
+	var three := ChestPanel.casket(3)
+	check(two.size()==2 and three.size()==2 and (three[0] as Texture2D).get_height()-(two[0] as Texture2D).get_height()==ChestPanel.part(ChestPanel.ROW).get_height(),
+		"a casket grows by one row segment per row")
+	check(ChestPanel.rows_of({})==ChestPanel.ROWS and ChestPanel.rows_of({"data":{"rows":99}})==ChestPanel.MAX_ROWS and ChestPanel.rows_of({"data":{"rows":3}})==3,
+		"a chest shows its own rows, two without any, never more than the casket is stacked for")
+	check(ChestPanel.part(ChestPanel.CLOSED)!=null and ChestPanel.part("no such")==null,"the casket has its closed picture; a missing segment fails closed")
+	check(ChestPanel.GRID_FIRST+(ChestPanel.COLUMNS-1)*ChestPanel.GRID_STEP+AbilityDisc.SIZE*0.5<(two[0] as Texture2D).get_width(),"six discs fit a row")
 	check(WheelChain.part(WheelChain.SOCKET).get_width()>ICON_SIDE and WheelChain.part(WheelChain.SOCKET).get_width()*WheelChain.TEXEL*0.5<=WheelChain.SOCKET_RADIUS,
 		"a socket frames a disc (%d px)" % WheelChain.part(WheelChain.SOCKET).get_width())
 	for element: String in Entity.BASE_ELEMENTS:

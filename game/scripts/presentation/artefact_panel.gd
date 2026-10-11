@@ -42,12 +42,11 @@ const RECESS_EDGE := Color8(58,32,14)
 ## Dark wood: the floor of a groove cut into planks.
 const RECESS_WOOD := Color8(40,22,11)
 const RECESS_LIGHT := Color8(214,150,74)
-## The name plate of a hovered target: text size, padding, height and its
-## gap to the target.
+## The name of a hovered target: text size, the width it is centred in and
+## its gap to the target.
 const TIP_SIZE := 7.0
-const TIP_PAD := Vector2(5,4)
-const TIP_HEIGHT := 13.0
-const TIP_GAP := 2.0
+const TIP_WIDTH := 160.0
+const TIP_GAP := 3.0
 const CLOSE_DISTANCE := 3.2
 const MOTES := ["mote_spark","mote_diamond","mote_glint"]
 
@@ -319,16 +318,13 @@ static func matter_name(id: String) -> String:
 	if MaterialRegistry.is_element(id): return DuskrootLocale.t("ELEMENT_"+MaterialRegistry.element_of(id).to_upper())
 	return DuskrootLocale.t("MAT_"+id.to_upper())
 
-## A small name plate centred above `rect` (below it when it would leave the
-## screen's top).
+## The name of a hovered target: outlined text alone, centred above `rect`
+## (below it when it would leave the screen's top), no plate (user 2026-10-11).
 func _draw_tip(rect: Rect2, value: String) -> void:
 	if value.is_empty(): return
-	var factor := float(_pixel)*_scale()
-	var width := ceilf(RiftUiArt.text_width(DuskrootTypography.SCREEN_BOLD,value,TIP_SIZE,factor))+TIP_PAD.x*2.0
-	var at := Vector2(floorf(rect.get_center().x-width*0.5),rect.position.y-TIP_HEIGHT-TIP_GAP)
-	if _offset.y+at.y*factor<0.0: at.y = rect.end.y+TIP_GAP
-	RiftUiArt.frame(self,"panel",Rect2(at,Vector2(width,TIP_HEIGHT)))
-	text(at+Vector2(0,TIP_HEIGHT-TIP_PAD.y),value,HORIZONTAL_ALIGNMENT_CENTER,width,TIP_SIZE,ACCENT,true)
+	var baseline := rect.position.y-TIP_GAP
+	if _offset.y+(baseline-TIP_SIZE)*float(_pixel)*_scale()<0.0: baseline = rect.end.y+TIP_GAP+TIP_SIZE
+	text(Vector2(rect.get_center().x-TIP_WIDTH*0.5,baseline),value,HORIZONTAL_ALIGNMENT_CENTER,TIP_WIDTH,TIP_SIZE,ACCENT,true)
 
 ## A 1-unit outline with the corner pixels left out (rounded like the art).
 func rounded_outline(rect: Rect2, colour: Color) -> void:
