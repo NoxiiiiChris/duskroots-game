@@ -32,7 +32,11 @@ enum Corner { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 ## (texels from the frame's corner; Rifthollow runtime v5, 192 px frames).
 const PORTRAIT_CLIP := "idle_south"
 const HURT_CLIP := "hurt_south"
-const FACE_ORIGIN := Vector2(72,66)
+## The medallion shows FACE_TEXELS of the frame across (head and shoulders;
+## user 2026-10-11: the face alone was too close to tell the figure), two
+## screen pixels per texel at HUD factor 2.
+const FACE_ORIGIN := Vector2(60,50)
+const FACE_TEXELS := 72.0
 ## How the liquid is stirred (0..1): a kick per change and per share of the
 ## vital changed, a floor while the body moves faster than MOVE_SPEED (m/s),
 ## and what calms per second.
@@ -341,7 +345,8 @@ func _show_portrait_frame() -> void:
 		source = (texture as AtlasTexture).atlas
 	var extent := Vector2(source.get_size())
 	face.texture = source
-	face_material.set_shader_parameter("portrait_crop",Vector4(corner_at.x/extent.x,corner_at.y/extent.y,HudVitalsArt.FACE/extent.x,HudVitalsArt.FACE/extent.y))
+	face_material.set_shader_parameter("portrait_crop",Vector4(corner_at.x/extent.x,corner_at.y/extent.y,FACE_TEXELS/extent.x,FACE_TEXELS/extent.y))
+	face_material.set_shader_parameter("grid",FACE_TEXELS)
 	face.visible = true
 
 func sync_portrait_effects(force: bool = false) -> void:
