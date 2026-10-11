@@ -404,3 +404,39 @@ anchor and, in `MobDirector.configure`, the starter's spot (about 1 s
 while the caches were cold). One frame of 0.6 to 0.8 s stands in every
 start: the first Fadenfuchs's spawn job.
 
+## Readings in a window, 2026-10-11 (19:30, the machine free)
+
+Seed 1, 1280x800, vsync off, no other Godot.
+
+**The mesher, clean:** the 25 start chunks of seeds 1 and 7 take 289 and
+286 ms a chunk alone and 466 and 421 ms each with four at once (x1.5 to
+x1.6; the bare mesher was 437 ms before the package).
+
+**A start** (`f635aa67f`, one run each): with the covered world hidden,
+READY after 6.7 s and the reveal after 7.2 and 7.5 s, the longest frame
+while loading 34 and 252 ms (the first draw before the reveal); with the
+world drawn all along, READY after 7.0 s, the reveal after 8.1 s, the
+longest frame 365 ms. The first revealed frames are the same picture
+(props and cover stand). `open_world` holds 230 to 410 ms. No Fadenfuchs
+job of 0.6 s: that was the headless run's. One run stalled 35 s after the
+reveal with 7.4 ms frames before it: its window was covered.
+
+**The walk** (45 s): median 22.3 ms, p95 28.1, p99 31.0, worst 77.9; 11
+of 1963 frames over 33 ms (19 to 41 before, 72 at the plan's start); the
+streaming step peaks at 6.4 ms.
+
+**The draw spike is not the walk's and not a spawn's.** It stands with
+`--no-spawns` (72.5 ms at frame 459) and with `--stand` (58.1 ms at frame
+502): about ten seconds after the tool's begin whatever the player does.
+A probe standing for 25 s from the reveal on (the engine's monitors a
+frame) reads frames of 57 to 113 ms at the same moments in every run
+(about 0.1 s, 3.4 s and 15.1 s after the begin), in the render phase,
+with one more draw call in that frame and no node added. With the
+creatures' node hidden the frames at 3.4 s and 15.1 s are gone (others
+remain at 0.7 s, 14.3 s and 21 s); with the player or the ambient
+particles hidden they stay. So the suspects are a creature's first draw
+of something (an animation's frames) at a fixed moment of its behaviour;
+not settled. Beside it: texture memory stands at 1.8 GB at the reveal
+and grows by about 1 MB a frame for many seconds (16 new resources a
+frame: the creatures' frames arriving).
+
