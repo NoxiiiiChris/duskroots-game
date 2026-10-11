@@ -324,16 +324,29 @@ Open:
     step after the merges (other unmerged branches change it). The task
     count and priority while loading is still to be read on a free
     machine.
-- **6e. An engine build without the per-frame timestamp queries** (user
-  2026-10-11; open questions asked the same day): Godot built from
-  source with `GLES3::Utilities::capture_timestamp` issuing its GL query
-  only while timestamps are captured (the editor's visual profiler, the
-  measured render time), as editor and as macOS export templates; the
-  repository's `.tools` engine and the tests move with it. Before and
-  after with `tools/perf/query_probe` and the walk; the pictures must be
-  the same (the change touches no draw). The same change goes upstream
-  as an issue with the readings. On Windows the probe decides whether
-  the official build waits there at all.
+- **6e. An engine build without the per-frame timestamp queries.** The
+  user's decisions of 2026-10-11:
+  - **One patched 4.6 build for everything:** the editor, the
+    repository's `.tools` engine (the tests, `tools/check.py`, every
+    reading) and the export templates come from the same patched 4.6
+    source; the affected suites run once against it.
+  - **Its own session, after the Slime pilot has its readings** (the
+    compile loads the machine for 20 to 40 minutes).
+  - **Windows is read by the user** on their own PC with
+    `tools/perf/query_probe`: first the official 4.6 build alone (its
+    median and its "OpenGL API" line), then the official against the
+    patched Windows build.
+  - **Upstream:** the issue's draft is
+    `Documentation/upstream/godot-gles3-timestamp-queries.md`; the patch
+    joins it once the build has checked it. The user sends it, or
+    releases it to be sent.
+  The change: `GLES3::Utilities::capture_timestamp` issues its GL query
+  only while a reader exists (`capturing_timestamps`, a viewport
+  measuring its render time) and reads back only issued queries. Before
+  and after with the probe and the walk; the pictures must be the same
+  (the change touches no draw). Every earlier reading of what a part of
+  the picture costs is taken again with the patched build before package
+  7's settings are judged.
 - **6s. Sprite sheets, a pilot with the Slime** (user 2026-10-11, before
   package 7). The creatures are 24,824 single PNGs (239 MB; 112 to 128 px
   a frame, uncompressed, no mipmaps), each a texture of its own: texture
