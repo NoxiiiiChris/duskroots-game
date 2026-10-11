@@ -26,9 +26,6 @@ const S_LEVEL := TerrainSample.LEVEL
 const S_THRESHOLDS := TerrainSample.THRESHOLDS
 const S_FLAGS := TerrainSample.FLAGS
 const S_FLOWS := TerrainSample.FLOWS
-const S_TABLE := TerrainSample.TABLE
-const S_WIN_HEIGHTS := TerrainSample.WIN_HEIGHTS
-const S_WIN_STYLES := TerrainSample.WIN_STYLES
 const S_OWNER := TerrainSample.OWNER
 const S_BANK := TerrainSample.BANK
 const CELL := TerrainContourMesher.CELL
@@ -74,7 +71,7 @@ const SOFT_SCALE := 0.23
 const SOFT_NOISE := 0.08
 ## Metres around a soft edge that follow the rounded shape (beyond: distance).
 const SOFT_BLEND := 0.5
-## Packed 7x7 edit window (see _compose): side, "no edit", centre index,
+## Packed 7x7 edit window (TerrainContourEdits.compose): side, "no edit", centre index,
 ## per-threshold membership bits, lookup-table cap.
 const WINDOW := EDIT_REACH*2+1
 const NONE := -2147483648
@@ -82,6 +79,8 @@ const NONE := -2147483648
 ## and flood fields (water, ice, lake, flood) with none round it.
 const NO_LEVEL := -999
 const NO_FIELD := -1.0
+## level_span without a bound.
+const NO_BOUND := 2147483647
 const CENTRE := EDIT_REACH*WINDOW+EDIT_REACH
 const RAISE_SOFT := 1
 const RAISE_HARD := 2
@@ -100,7 +99,8 @@ var columns: Dictionary = {}
 ## 2 m cells whose samples can see an edited column.
 var edited_cells := {}
 var _natural_tables := {}
-var _window_tables := {}
+## TerrainContourEdits.window_table's tables, by a point's offset in its column.
+var window_tables := {}
 var noise: FastNoiseLite
 var water_noise: FastNoiseLite
 var _low := Vector2i.ZERO
@@ -119,7 +119,7 @@ var _hoods := {}
 ## The packed 7x7 edit window around a column, shared by the samples of that
 ## column: [heights, styles, any height edit, flooded (empty if none), flood
 ## level, edit heights], or [] without edits.
-var _edit_windows := {}
+var edit_windows := {}
 
 
 static func create(source: Dictionary, seed: int, edits: Dictionary) -> TerrainContourField:
@@ -176,7 +176,7 @@ func sample_at(index: Vector2i) -> Array:
 ## Smoothed terrace/lake fields at any world point, edits included (uncached).
 func evaluate(point: Vector2) -> Array:
 	var sample := natural_at(point)
-	if edited_cells.has(Vector2i(floori(point.x/CELL),floori(point.y/CELL))): _compose(sample)
+	if edited_cells.has(Vector2i(floori(point.x/CELL),floori(point.y/CELL))): TerrainContourEdits.compose(self,sample)
 	return sample
 
 ## The level evaluate(point) lies on, without its sample where no edit and
@@ -204,6 +204,17 @@ func level_of(point: Vector2) -> int:
 		if above/total+shift-0.5<0.0: break
 		level = t
 	return level
+
+## The most level_of(high) can lie above level_of(low): a point's level is
+## one of its 5x5 cells' levels. NO_BOUND where an edit reaches either point
+## (its columns add levels of their own).
+func level_span(high: Vector2, low: Vector2) -> int:
+	var high_home := Vector2i(floori(high.x/CELL),floori(high.y/CELL))
+	var low_home := Vector2i(floori(low.x/CELL),floori(low.y/CELL))
+	if edited_cells.has(high_home) or edited_cells.has(low_home): return NO_BOUND
+	var highest: Array = _hood(high_home)[3]
+	var lowest: Array = _hood(low_home)[3]
+	return int(highest[-1])-int(lowest[0])
 
 ## True when an edited column differs from the natural ground: another
 ## height or built layers on top (flood water alone does not count).
@@ -308,7 +319,7 @@ func _hood(home: Vector2i) -> Array:
 	_hoods[home] = hood
 	return hood
 
-func _levels(sample: Array, distinct: Dictionary) -> void:
+func set_levels(sample: Array, distinct: Dictionary) -> void:
 	var sorted := distinct.keys()
 	sorted.sort()
 	_levels_sorted(sample,sorted)
@@ -332,86 +343,6 @@ func _natural_table(phase: Vector2) -> PackedFloat32Array:
 			table.append(exp(-distance*distance/(2.0*SIGMA*SIGMA)))
 	if _natural_tables.size()<TABLE_LIMIT: _natural_tables[key] = table
 	return table
-
-## Soft weights, box distances and the touching columns of the 7x7 edit
-## window around a point, by the point's offset inside its column:
-## [weights, distances, weight total, touching window indices].
-func _window_table(phase: Vector2) -> Array:
-	var key := Vector2i(roundi(phase.x*1024.0),roundi(phase.y*1024.0))
-	if _window_tables.has(key): return _window_tables[key]
-	var weights := PackedFloat32Array()
-	var distances := PackedFloat32Array()
-	var touching := PackedInt32Array()
-	var total := 0.0
-	for dy in range(-EDIT_REACH,EDIT_REACH+1):
-		for dx in range(-EDIT_REACH,EDIT_REACH+1):
-			var low := Vector2(dx,dy)*COLUMN
-			var weight := exp(-(phase-low-Vector2(COLUMN,COLUMN)*0.5).length_squared()/(2.0*SOFT_SIGMA*SOFT_SIGMA))
-			weights.append(weight)
-			total += weight
-			var q := Vector2(maxf(maxf(low.x-phase.x,0.0),phase.x-low.x-COLUMN),maxf(maxf(low.y-phase.y,0.0),phase.y-low.y-COLUMN))
-			distances.append(q.length())
-			var local := phase-low
-			if local.x>=-EPSILON and local.y>=-EPSILON and local.x<=COLUMN+EPSILON and local.y<=COLUMN+EPSILON:
-				touching.append(weights.size()-1)
-	var table := [weights,distances,total,touching]
-	if _window_tables.size()<TABLE_LIMIT: _window_tables[key] = table
-	return table
-
-## Adds the edit columns within EDIT_REACH to a natural sample: packed window
-## heights/styles for the threshold fields, their heights as thresholds, and
-## flooded water.
-func _compose(sample: Array) -> void:
-	var point: Vector2 = sample[S_POINT]
-	var home := Vector2i(floori(point.x/COLUMN),floori(point.y/COLUMN))
-	var window := _edit_window(home)
-	if window.is_empty(): return
-	var table := _window_table(point-Vector2(home)*COLUMN)
-	var flooded: PackedByteArray = window[3]
-	sample[S_TABLE] = table
-	sample[S_WIN_HEIGHTS] = window[0]
-	sample[S_WIN_STYLES] = window[1]
-	sample[S_EDITED] = window[2]
-	if not flooded.is_empty():
-		sample[S_FLOOD] = _set_field(table,flooded,1)
-		sample[S_FLOOD_LEVEL] = window[4]
-	sample[S_G] = {}
-	var distinct := {}
-	for t: int in window[5]: distinct[t] = true
-	for t: int in sample[S_THRESHOLDS]: distinct[t] = true
-	_levels(sample,distinct)
-
-func _edit_window(home: Vector2i) -> Array:
-	if _edit_windows.has(home): return _edit_windows[home]
-	var heights := PackedInt32Array()
-	heights.resize(WINDOW*WINDOW)
-	heights.fill(NONE)
-	var styles := PackedByteArray()
-	styles.resize(WINDOW*WINDOW)
-	var flooded := PackedByteArray()
-	var flood_level := NO_LEVEL
-	var any := false
-	var distinct := {}
-	var index := 0
-	for dy in range(-EDIT_REACH,EDIT_REACH+1):
-		for dx in range(-EDIT_REACH,EDIT_REACH+1):
-			var column := home+Vector2i(dx,dy)
-			if columns.has(column):
-				var edit: Vector3i = columns[column]
-				# Style 2 (TerrainEdits.WATER_ONLY): flood water on natural ground.
-				if edit.y&STYLE_MASK!=TerrainEdits.WATER_ONLY:
-					heights[index] = edit.x
-					styles[index] = edit.y&STYLE_MASK
-					distinct[edit.x] = true
-					any = true
-				if edit.z!=NO_WATER and edit.z>edit.x:
-					if flooded.is_empty(): flooded.resize(WINDOW*WINDOW)
-					flooded[index] = 1
-					flood_level = maxi(flood_level,edit.z)
-			index += 1
-	var window := [heights,styles,any,flooded,flood_level,distinct.keys()] if any or not flooded.is_empty() else []
-	_edit_windows[home] = window
-	return window
 
 ## Stream beds are not smoothed into each other: a sample near a stream
 ## belongs to the bed of the stream cell that reaches it best (_reach; two
@@ -525,7 +456,7 @@ func g(sample: Array, t: int) -> float:
 		above = shares.x
 		if levels[owner]>=float(t)-EPSILON and shares.y>=shares.z and not bool(sample[S_BANK]): above += shares.y
 	var value: float = above/total+float(sample[S_SHIFT])-0.5
-	if sample[S_EDITED]: value = _carve(sample,t,value)
+	if sample[S_EDITED]: value = TerrainContourEdits.carve(self,sample,t,value)
 	cache[t] = value
 	return value
 
@@ -586,73 +517,3 @@ func wall_at(point: Vector2, top: int) -> Dictionary:
 	var polygon := []
 	for sample: Array in triangle_at(point)[0]: polygon.append([sample[S_POINT].x,sample[S_POINT].y,g(sample,top)])
 	return TerrainContourWalls.crossing(polygon,2)
-
-## CSG of the edit columns into threshold field t (see the class comment),
-## one pass over the packed window.
-func _carve(sample: Array, t: int, natural: float) -> float:
-	var heights: PackedInt32Array = sample[S_WIN_HEIGHTS]
-	var styles: PackedByteArray = sample[S_WIN_STYLES]
-	var table: Array = sample[S_TABLE]
-	var weights: PackedFloat32Array = table[0]
-	var bits := PackedByteArray()
-	bits.resize(heights.size())
-	# Soft rounding counts every raised (or lowered) column, whatever its
-	# style: a soft column keeps its shape when a neighbour turns hard, and a
-	# soft and a hard column of one height join without a zero-width seam
-	# (user bug 2026-09-27: neighbours changed shape, the boundary flickered).
-	var raised := 0.0
-	var lowered := 0.0
-	var present := 0
-	for k in range(heights.size()):
-		var h := heights[k]
-		if h==NONE: continue
-		var bit := 0
-		if h>=t:
-			bit = RAISE_HARD if styles[k]==HARD else RAISE_SOFT
-			raised += weights[k]
-		else:
-			bit = LOWER_HARD if styles[k]==HARD else LOWER_SOFT
-			lowered += weights[k]
-		bits[k] = bit
-		present |= bit
-	var value := natural
-	var total: float = table[2]
-	var wobble := noise.get_noise_2dv(sample[S_POINT]*2.3)*SOFT_NOISE if present & (RAISE_SOFT|LOWER_SOFT) else 0.0
-	if present & RAISE_SOFT:
-		var soft := _soft_field(table,bits,RAISE_SOFT,raised/total+wobble)
-		# A rounded edge never reaches into an edited column that is lower
-		# (no leftover bits after a cut in the other style).
-		if present & (LOWER_SOFT|LOWER_HARD): soft = minf(soft,-_set_field(table,bits,LOWER_SOFT|LOWER_HARD))
-		value = maxf(value,soft)
-	if present & RAISE_HARD: value = maxf(value,_set_field(table,bits,RAISE_HARD))
-	if present & LOWER_SOFT:
-		var soft := _soft_field(table,bits,LOWER_SOFT,lowered/total+wobble)
-		if present & (RAISE_SOFT|RAISE_HARD): soft = minf(soft,-_set_field(table,bits,RAISE_SOFT|RAISE_HARD))
-		value = minf(value,-soft)
-	if present & LOWER_HARD: value = minf(value,-_set_field(table,bits,LOWER_HARD))
-	return value
-
-## Soft column set: the rounded Gaussian share near its edge, the true box
-## distance further away (so edge and foot shading measure real metres).
-func _soft_field(table: Array, bits: PackedByteArray, mask: int, share: float) -> float:
-	var box := _set_field(table,bits,mask)
-	var rounded := (share-0.5)*SOFT_SCALE
-	var near := clampf(1.0-absf(box)*FIELD_METRES/SOFT_BLEND,0.0,1.0)
-	return lerpf(box,rounded,near)
-
-## Signed distance (field units) to the union of window columns whose bit
-## matches `mask`: positive inside, exactly 0 on its boundary (column edges
-## lie on sample lines, so hard walls fall on them), negative outside.
-func _set_field(table: Array, bits: PackedByteArray, mask: int) -> float:
-	var touching: PackedInt32Array = table[3]
-	var inside := 0
-	for k: int in touching:
-		if bits[k] & mask: inside += 1
-	var interior: bool = (bits[CENTRE] & mask)!=0 and inside==touching.size()
-	if not interior and inside>0: return 0.0
-	var distances: PackedFloat32Array = table[1]
-	var best := COLUMN*EDIT_REACH
-	for k in range(bits.size()):
-		if ((bits[k] & mask)!=0)==interior: continue
-		best = minf(best,distances[k])
-	return (best if interior else -best)/FIELD_METRES

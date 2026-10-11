@@ -25,7 +25,7 @@ const FROST := 8
 const WATER_LEVEL := 9
 ## Memo of TerrainContourField.g: threshold (int) -> field.
 const G := 10
-## Whether edit columns alter the sample (_compose), their flood field and
+## Whether edit columns alter the sample (TerrainContourEdits.compose), their flood field and
 ## its level.
 const EDITED := 11
 const FLOOD := 12
@@ -49,7 +49,12 @@ const CHANNEL_WATER := 23
 const CHANNEL_ICE := 24
 const BEDS := 25
 const WETNESS := 26
-const SIZE := 27
+## Memos of the mesher's flat path (TerrainContourMesher._own_top): the
+## top's distances at the sample's own level (Vector2: to its drop edge, to
+## a real edge) and its lowest threshold above that level.
+const TOP := 27
+const ABOVE := 28
+const SIZE := 29
 
 ## An empty sample: every slot null.
 static func create() -> Array:
