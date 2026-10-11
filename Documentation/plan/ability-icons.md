@@ -212,9 +212,12 @@ icon is the skill `.claude/skills/duskroot-icons`.
   variant was shown and not taken): every entry in a bronze socket, the
   chosen one in a notched gold one, the mode's disc in the hub frame with the
   mode gems on its rim, the layers as half discs in small sockets
-  (`WheelChain`, parts `ui/mode_wheel/v1` from `dial_parts.py`). The dark bed
-  under the chains is under rework (the user finds the translucent blue out
-  of place).
+  (`WheelChain`, parts `ui/mode_wheel/v1` from `dial_parts.py`). Nothing
+  lies under the chains: the sockets are joined by small bronze links and
+  the world shows between them (the translucent blue band was rejected as
+  out of place; only the height gauge of a drawn stroke keeps a dark band).
+  Open, the hub is 1.5 and the chosen entry 1.25 times the chain's size; at
+  rest both shrink to it and the chosen entry rests close to the hub.
 - **Chest:** a new casket drawn for the discs, stacked from lid, one
   repeating row and front (`ui/chest/v1`, `chest_parts.py`); a chest shows
   its own number of rows (two today, upgrades are a later package).
@@ -226,7 +229,8 @@ icon is the skill `.claude/skills/duskroot-icons`.
 
 ## 9. Open (asked, not decided)
 
-- The wheel's backing instead of the translucent bed (concepts shown next).
+- The player HUD's rework with a status effect system (mockups first, its
+  own session).
 - Whether the old casket art (`art/2d/ui/a4/casket_*`), no longer drawn by
   the game, is removed.
 - The symbol of every Rissgeflecht node, on its sheet (A6).

@@ -19,6 +19,11 @@ const TEXEL := 0.5
 ## laid out around them.
 const SOCKET_RADIUS := 15.0
 const SMALL_RADIUS := 8.75
+## A link between two sockets and between two small ones: its edge in texels
+## and the colour of its outline.
+const LINK := 7
+const SMALL_LINK := 5
+const LINK_EDGE := Color("10141e")
 ## Edge of a layer's half disc.
 const SMALL_DISC := 12.0
 
@@ -32,13 +37,26 @@ static func part(name: String) -> Texture2D:
 		_parts[name] = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	return _parts[name]
 
-## Draws part `name` centred on `at` with `alpha`, on whole screen pixels.
-static func draw(canvas: CanvasItem, name: String, at: Vector2, pixel: int, alpha: float) -> void:
+## Draws part `name` centred on `at` with `alpha`, on whole screen pixels,
+## enlarged by `scale` with the disc it frames.
+static func draw(canvas: CanvasItem, name: String, at: Vector2, pixel: int, alpha: float, scale: float = 1.0) -> void:
 	var texture := part(name)
 	if texture==null or alpha<=0.0: return
-	var extent := Vector2(texture.get_size())*TEXEL
+	var extent := Vector2(texture.get_size())*TEXEL*scale
 	var corner := ((at-extent*0.5)*float(pixel)).round()/float(pixel)
 	canvas.draw_texture_rect(texture,Rect2(corner,extent),false,Color(1,1,1,alpha))
+
+## Draws a link of the chain centred on `at`: a square bronze stud of `size`
+## texels with a dark edge, lit from above (the sockets it joins lie over it;
+## nothing lies under a chain, user 2026-10-11).
+static func link(canvas: CanvasItem, at: Vector2, size: int, alpha: float) -> void:
+	if alpha<=0.0: return
+	var corner := ((at/TEXEL).round()-Vector2.ONE*floorf(size*0.5))*TEXEL
+	var inner := float(size-2)*TEXEL
+	canvas.draw_rect(Rect2(corner,Vector2.ONE*size*TEXEL),Color(LINK_EDGE,alpha))
+	canvas.draw_rect(Rect2(corner+Vector2.ONE*TEXEL,Vector2(inner,inner)),Color(RiftToolHud.BRONZE,alpha))
+	canvas.draw_rect(Rect2(corner+Vector2.ONE*TEXEL,Vector2(inner,TEXEL)),Color(RiftToolHud.GOLD,alpha))
+	canvas.draw_rect(Rect2(corner+Vector2(TEXEL,inner),Vector2(inner,TEXEL)),Color(RiftToolHud.BRONZE_DARK,alpha))
 
 ## Draws disc `picture` (an icon of AbilityIcons) at half its size centred on
 ## `at`: averaged down once, so that no pixel row is dropped.

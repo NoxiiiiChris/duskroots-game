@@ -47,27 +47,29 @@ static func veil_steps(left: float, total: float) -> int:
 ## Draws `picture` centred on `at` with `alpha`: in `state`, with the ring of
 ## the chosen entry when `ring` is set and `veil` steps of a cooldown still
 ## closed. A missing picture draws nothing but the rune disc of UNKNOWN.
+## `scale` enlarges the whole disc (the wheel's hub and its chosen entry).
 static func draw(canvas: CanvasItem, picture: Texture2D, at: Vector2, pixel: int, alpha: float,
-		state: State = State.READY, ring: bool = false, veil: int = 0) -> void:
+		state: State = State.READY, ring: bool = false, veil: int = 0, scale: float = 1.0) -> void:
 	if alpha<=0.0 or (picture==null and state!=State.UNKNOWN): return
+	var size := SIZE*scale
 	# Pixel art: the disc stands on whole screen pixels.
-	var corner := ((at-Vector2(SIZE,SIZE)*0.5)*float(pixel)).round()/float(pixel)
-	var centre := corner+Vector2(SIZE,SIZE)*0.5
+	var corner := ((at-Vector2(size,size)*0.5)*float(pixel)).round()/float(pixel)
+	var centre := corner+Vector2(size,size)*0.5
 	if state==State.UNKNOWN:
-		canvas.draw_circle(centre,SIZE*0.5,Color(RUNE_FILL,alpha))
-		canvas.draw_arc(centre,SIZE*0.5-RUNE_RING_INSET,0.0,TAU,ARC_POINTS,Color(RiftToolHud.BRONZE_DARK,alpha),RING)
-		RiftUiArt.gem(canvas,centre,RUNE_GEM,Color(RiftToolHud.BRONZE_DARK,alpha),Color(RiftToolHud.GEM_OFF,alpha))
+		canvas.draw_circle(centre,size*0.5,Color(RUNE_FILL,alpha))
+		canvas.draw_arc(centre,size*0.5-RUNE_RING_INSET,0.0,TAU,ARC_POINTS,Color(RiftToolHud.BRONZE_DARK,alpha),RING)
+		RiftUiArt.gem(canvas,centre,RUNE_GEM*scale,Color(RiftToolHud.BRONZE_DARK,alpha),Color(RiftToolHud.GEM_OFF,alpha))
 	else:
 		var light := 1.0 if state==State.READY else DIM
-		canvas.draw_texture_rect(picture,Rect2(corner,Vector2(SIZE,SIZE)),false,Color(light,light,light,alpha))
+		canvas.draw_texture_rect(picture,Rect2(corner,Vector2(size,size)),false,Color(light,light,light,alpha))
 		if state==State.READY:
 			for step in range(VEIL_STEPS-clampi(veil,0,VEIL_STEPS),VEIL_STEPS):
-				canvas.draw_colored_polygon(_veil_step(centre,step),Color(VEIL,VEIL.a*alpha))
+				canvas.draw_colored_polygon(_veil_step(centre,step,scale),Color(VEIL,VEIL.a*alpha))
 		elif state==State.LOCKED:
-			lock(canvas,centre+LOCK_OFFSET,pixel,alpha)
+			lock(canvas,centre+LOCK_OFFSET*scale,pixel,alpha)
 	if state==State.STARVED or ring:
 		var rim := RiftToolHud.WARN if state==State.STARVED else RiftToolHud.SELECT
-		canvas.draw_arc(centre,(SIZE+RING)*0.5,0.0,TAU,ARC_POINTS,Color(rim,alpha),RING)
+		canvas.draw_arc(centre,(size+RING)*0.5,0.0,TAU,ARC_POINTS,Color(rim,alpha),RING)
 
 ## The glow around a hovered disc, centred on `at`: RiftUiArt's emphasised
 ## glow rings along the disc's outline (built once), drawn under the picture.
@@ -94,11 +96,11 @@ static func lock(canvas: CanvasItem, at: Vector2, pixel: int, alpha: float) -> v
 
 ## Step `step` of the veil (0 is the first after the top, clockwise): a piece
 ## of the disc's outer ring.
-static func _veil_step(centre: Vector2, step: int) -> PackedVector2Array:
+static func _veil_step(centre: Vector2, step: int, scale: float) -> PackedVector2Array:
 	var from := -PI*0.5+TAU*float(step)/VEIL_STEPS
 	var points := PackedVector2Array()
 	for k in range(VEIL_STEP_POINTS+1):
-		points.append(centre+Vector2.from_angle(from+TAU/VEIL_STEPS*float(k)/VEIL_STEP_POINTS)*SIZE*0.5)
+		points.append(centre+Vector2.from_angle(from+TAU/VEIL_STEPS*float(k)/VEIL_STEP_POINTS)*SIZE*0.5*scale)
 	for k in range(VEIL_STEP_POINTS,-1,-1):
-		points.append(centre+Vector2.from_angle(from+TAU/VEIL_STEPS*float(k)/VEIL_STEP_POINTS)*VEIL_INNER)
+		points.append(centre+Vector2.from_angle(from+TAU/VEIL_STEPS*float(k)/VEIL_STEP_POINTS)*VEIL_INNER*scale)
 	return points

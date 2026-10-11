@@ -26,29 +26,27 @@ const GAUGE_OFF := Color(0.63,0.6,0.53,0.45)
 ## Dial geometry (native px; the concept's stage values halved).
 const MARGIN := 38.0
 const HUB := 22.0
-const TAB_RADIUS := 48.0
-const TAB_BAND := 13.0
-const BAND_RADIUS := 73.5
+const TAB_RADIUS := 42.0
+const BAND_RADIUS := 68.0
 const BAND := 25.0
 const POINTER_DEG := 225.0
-const SPAN_DEG := 62.0
-const STEP_DEG := 24.0
+const SPAN_DEG := 66.0
+const STEP_DEG := 26.0
 const ARC_DEG := Vector2(166.0,284.0)
-const TAB_STEP_DEG := 21.0
+const TAB_STEP_DEG := 24.0
 const FADE_DEG := 12.0
 const LABEL_GAP := 30.0
 const RIM := 0.75
 const ARC_POINTS := 24
-## The dark bed under a chain reaches this many slots to either side of the
-## pointer (the layers': half a slot beyond the outermost one).
-const BED_SLOTS := 2.45
-const TAB_BED_SLOTS := 0.4
 ## A socket's bronze stays this much clearer than the fading disc it holds.
 const SOCKET_LIFT := 0.2
 ## The active layer's ring around its small socket.
 const TAB_RING := 9.25
 ## Collapsed: the chosen entry rests this far outside the hub in its socket.
-const REST_GAP := 20.0
+const REST_GAP := 11.0
+## Open, the hub and the chosen entry are larger than the chain (user 2026-10-11); at rest both shrink to its size.
+const HUB_GROW := 1.5
+const CHOSEN_GROW := 1.25
 const REST_ALPHA := 0.8
 const ENTRY_ICON := 20.0
 const SELECTED_ICON := 22.0
@@ -241,7 +239,6 @@ func _draw() -> void:
 	var items := wheel.entries(list)
 	var chosen := wheel.index_of(list)
 	var rest_radius := lerpf(HUB+REST_GAP,BAND_RADIUS,_open)
-	if not list.is_empty(): _bed(c,BAND_RADIUS,BAND,BED_SLOTS*STEP_DEG,whole*_open)
 	_draw_layers(c,wheel,list,whole*_open)
 	if not list.is_empty() and _drawing(): _draw_gauge(c,whole)
 	elif not items.is_empty(): _draw_entries(c,wheel,list,items,chosen,rest_radius,whole)
@@ -274,11 +271,22 @@ func _sector(c: Vector2, inner: float, outer: float, from: float, to: float) -> 
 	for k in range(ARC_POINTS+1): points.append(_at(c,lerpf(to,from,float(k)/ARC_POINTS),inner))
 	return points
 
-## The dark bed under a chain of medallions: a translucent ring band `half`
-## degrees to either side of the pointer.
-func _bed(c: Vector2, radius: float, width: float, half: float, alpha: float) -> void:
-	if alpha<=0.0: return
-	draw_colored_polygon(_sector(c,radius-width*0.5,radius+width*0.5,POINTER_DEG-half,POINTER_DEG+half),Color(BAND_FILL,BAND_FILL.a*alpha))
+## The size of what grows with the wheel: `most` while it is open, 1 at rest
+## (in the steps the wheel opens in).
+func _grown(most: float) -> float:
+	return lerpf(1.0,most,_open)
+
+## Slots from the pointer to entry `index` of `count`, the short way round.
+static func _away(index: int, chosen: int, count: int) -> int:
+	var away := posmod(index-chosen,count)
+	return away-count if away*2>count else away
+
+## How clearly the entry `place` slots from the pointer shows (the chosen one
+## whole): entries fade by their distance and leave at the span's ends.
+func _slot_shade(place: float, is_chosen: bool) -> float:
+	if is_chosen: return 1.0
+	var seen := clampf((SPAN_DEG-absf(place)*STEP_DEG)/FADE_DEG,0.0,1.0)
+	return seen*_open*maxf(FAR_ALPHA,NEAR_ALPHA-SLOT_FADE*absf(place))
 
 func _gem(at: Vector2, radius: float, lit: bool, alpha: float) -> void:
 	RiftUiArt.gem(self,at,radius,Color(GOLD if lit else BRONZE_DARK,alpha),Color(GEM_CORE if lit else GEM_OFF,alpha))
@@ -288,17 +296,24 @@ func _gem(at: Vector2, radius: float, lit: bool, alpha: float) -> void:
 func _draw_layers(c: Vector2, wheel: ModeWheel, list: String, alpha: float) -> void:
 	var layers := wheel.layers()
 	if layers.size()<2 or alpha<=0.0: return
-	_bed(c,TAB_RADIUS,TAB_BAND,(layers.size()*0.5+TAB_BED_SLOTS)*TAB_STEP_DEG,alpha)
+	var shades: Array[float] = []
+	for id: String in layers: shades.append(1.0 if id==list else (LAYER_ALPHA if wheel.usable(id) else LAYER_IDLE_ALPHA))
+	# The links of the chain lie under the sockets they join.
+	for index in range(layers.size()-1):
+		WheelChain.link(self,_at(c,POINTER_DEG+(index-(layers.size()-2)*0.5)*TAB_STEP_DEG,TAB_RADIUS),WheelChain.SMALL_LINK,
+			alpha*minf(1.0,minf(shades[index],shades[index+1])+SOCKET_LIFT))
 	for index in range(layers.size()):
 		var id := str(layers[index])
 		var at := _at(c,POINTER_DEG+(index-(layers.size()-1)*0.5)*TAB_STEP_DEG,TAB_RADIUS)
-		var shade := 1.0 if id==list else (LAYER_ALPHA if wheel.usable(id) else LAYER_IDLE_ALPHA)
+		var shade := shades[index]
 		WheelChain.draw_half(self,AbilityIcons.texture(LAYER_DISC+id,tool.element),at,_pixel,alpha*shade)
 		WheelChain.draw(self,WheelChain.SMALL,at,_pixel,alpha*minf(1.0,shade+SOCKET_LIFT))
 		if id==list: draw_arc(at,TAB_RING,0.0,TAU,ARC_POINTS*2,Color(SELECT,alpha),RIM)
 
-## While a stroke is drawn the band shows its height: 16 steps of 0.25 m.
+## While a stroke is drawn a dark band shows its height: 16 steps of 0.25 m.
 func _draw_gauge(c: Vector2, alpha: float) -> void:
+	var half := (RiftTool.MAX_STEPS-RiftTool.MIN_STEPS+2)*0.5*GAUGE_STEP_DEG
+	draw_colored_polygon(_sector(c,BAND_RADIUS-BAND*0.5,BAND_RADIUS+BAND*0.5,POINTER_DEG-half,POINTER_DEG+half),Color(BAND_FILL,BAND_FILL.a*alpha))
 	for level in range(RiftTool.MIN_STEPS,RiftTool.MAX_STEPS+1):
 		var degrees := POINTER_DEG+(level-(RiftTool.MAX_STEPS+1)*0.5)*GAUGE_STEP_DEG
 		var inset := GAUGE_INSET_CURRENT if level==tool.steps else GAUGE_INSET
@@ -308,31 +323,39 @@ func _draw_gauge(c: Vector2, alpha: float) -> void:
 func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, chosen: int, rest_radius: float, alpha: float) -> void:
 	var frame := int(wheel.turn_age/FRAME)
 	var offset := float(wheel.turn_dir)*float(SCROLL_FRAMES[frame]) if frame<SCROLL_FRAMES.size() else 0.0
+	# The links of the chain lie under the sockets they join (none while it folds away).
 	for index in range(items.size()):
+		var away := _away(index,chosen,items.size())
+		if (away+1)*2>items.size(): continue
+		var joined := minf(_slot_shade(away+offset,away==0),_slot_shade(away+1+offset,away==-1))
+		if joined>0.0: WheelChain.link(self,_at(c,POINTER_DEG+(away+offset+0.5)*STEP_DEG,BAND_RADIUS),WheelChain.LINK,alpha*_open*minf(1.0,joined+SOCKET_LIFT))
+	# The chosen entry is drawn last: it is larger and lies over its neighbours.
+	var order: Array = range(items.size())
+	order.erase(chosen)
+	order.append(chosen)
+	for index: int in order:
 		var id := str(items[index])
-		var away := posmod(index-chosen,items.size())
-		if away*2>items.size(): away -= items.size()
-		var place := float(away)+offset
-		var seen := clampf((SPAN_DEG-absf(place)*STEP_DEG)/FADE_DEG,0.0,1.0)
+		var place := float(_away(index,chosen,items.size()))+offset
 		var blocked := not tool.dial.blocked(list,id).is_empty()
 		# Every entry is a disc: in the player's element colour, a material in its own.
 		var picture := AbilityIcons.texture(entry_disc(list,id),tool.element)
 		# A disc that cannot be used is dimmed by its own state, not by its alpha.
-		var shade := (1.0 if index==chosen else seen*_open*maxf(FAR_ALPHA,NEAR_ALPHA-SLOT_FADE*absf(place)))*(BLOCKED_ALPHA if blocked and picture==null else 1.0)
+		var shade := _slot_shade(place,index==chosen)*(BLOCKED_ALPHA if blocked and picture==null else 1.0)
 		if shade<=0.0: continue
 		var at := _at(c,POINTER_DEG+place*STEP_DEG,rest_radius if index==chosen else BAND_RADIUS)
-		if picture!=null: AbilityDisc.draw(self,picture,at,_pixel,alpha*shade,disc_state(list,id),false,disc_veil(list,id))
+		var grown := _grown(CHOSEN_GROW) if index==chosen else 1.0
+		if picture!=null: AbilityDisc.draw(self,picture,at,_pixel,alpha*shade,disc_state(list,id),false,disc_veil(list,id),grown)
 		else: _entry_icon(list,id,at,SELECTED_ICON if index==chosen else ENTRY_ICON,alpha*shade,index==chosen and not blocked,blocked)
 		# Its socket: the chosen entry's is the notched gold one.
-		WheelChain.draw(self,WheelChain.CHOSEN if index==chosen else WheelChain.SOCKET,at,_pixel,alpha*minf(1.0,shade+SOCKET_LIFT))
+		WheelChain.draw(self,WheelChain.CHOSEN if index==chosen else WheelChain.SOCKET,at,_pixel,alpha*minf(1.0,shade+SOCKET_LIFT),grown)
 	if items.size()>=DOTS_FROM and _open>0.0:
 		var from := ARC_DEG.x+DOT_MARGIN_DEG
 		var sweep := ARC_DEG.y-ARC_DEG.x-2.0*DOT_MARGIN_DEG
 		for index in range(items.size()):
-			draw_circle(_at(c,from+sweep*index/float(items.size()-1),BAND_RADIUS+WheelChain.SOCKET_RADIUS+DOT_INSET),DOT*2.0 if index==chosen else DOT,
+			draw_circle(_at(c,from+sweep*index/float(items.size()-1),BAND_RADIUS+WheelChain.SOCKET_RADIUS*CHOSEN_GROW+DOT_INSET),DOT*2.0 if index==chosen else DOT,
 				Color(SELECT if index==chosen else DIM,alpha*_open))
 	# Gold marker outside the chosen entry's socket, pointing at it.
-	var tip := _at(c,POINTER_DEG,rest_radius+WheelChain.SOCKET_RADIUS+MARKER_GAP)
+	var tip := _at(c,POINTER_DEG,rest_radius+WheelChain.SOCKET_RADIUS*_grown(CHOSEN_GROW)+MARKER_GAP)
 	var out := Vector2.from_angle(deg_to_rad(POINTER_DEG))
 	var side := Vector2(-out.y,out.x)
 	draw_colored_polygon(PackedVector2Array([tip,tip+out*MARKER_LENGTH+side*MARKER_HALF,tip+out*MARKER_LENGTH-side*MARKER_HALF]),Color(SELECT,alpha))
@@ -371,21 +394,22 @@ func _entry_icon(list: String, id: String, at: Vector2, size: float, alpha: floa
 func _draw_hub(c: Vector2, wheel: ModeWheel, alpha: float) -> void:
 	var mode := wheel.mode_id()
 	var pulse: float = PULSE_FRAMES[clampi(int(wheel.switch_age/FRAME),0,PULSE_FRAMES.size()-1)]
-	draw_circle(c,AbilityDisc.SIZE*0.5,Color(FILL,FILL.a*alpha))
+	var grown := _grown(HUB_GROW)
+	draw_circle(c,AbilityDisc.SIZE*0.5*grown,Color(FILL,FILL.a*alpha))
 	AbilityDisc.draw(self,AbilityIcons.texture(MODE_DISC+mode,tool.element),c,_pixel,alpha*pulse,
-		AbilityDisc.State.LOCKED if ModeWheel.LOCKED_PHASE.has(mode) else AbilityDisc.State.READY)
-	WheelChain.draw(self,WheelChain.HUB,c,_pixel,alpha)
+		AbilityDisc.State.LOCKED if ModeWheel.LOCKED_PHASE.has(mode) else AbilityDisc.State.READY,false,0,grown)
+	WheelChain.draw(self,WheelChain.HUB,c,_pixel,alpha,grown)
 	var count := ModeWheel.MODES.size()
 	@warning_ignore("integer_division")
 	var left := count/2
 	for index in range(count):
 		var away := HUB_GEM_FIRST_DEG+(left-1-index)*HUB_GEM_STEP_DEG if index<left else -HUB_GEM_FIRST_DEG-(index-left)*HUB_GEM_STEP_DEG
-		_gem(_at(c,HUB_STUD_DEG+away,HUB_GEM_RADIUS),GEM_ACTIVE if index==wheel.mode else GEM_REST,index==wheel.mode,alpha)
+		_gem(_at(c,HUB_STUD_DEG+away,HUB_GEM_RADIUS*grown),GEM_ACTIVE if index==wheel.mode else GEM_REST,index==wheel.mode,alpha)
 
 ## Name and second line of the chosen entry beside the pointer (while a
 ## stroke is drawn: its height and the keys that set and drop it).
 func _draw_label(c: Vector2, wheel: ModeWheel, list: String, items: Array, chosen: int, rest_radius: float, alpha: float) -> void:
-	var at := _at(c,POINTER_DEG,rest_radius+LABEL_GAP)
+	var at := _at(c,POINTER_DEG,rest_radius+LABEL_GAP+WheelChain.SOCKET_RADIUS*(_grown(CHOSEN_GROW)-1.0))
 	var bold := DuskrootTypography.SCREEN_BOLD
 	if _drawing():
 		_right(at,_height_text(),NAME_SIZE,Color(ACCENT,alpha),bold)
