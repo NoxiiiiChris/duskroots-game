@@ -55,8 +55,8 @@ Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 
 Package states: 1 done (readings in the log; the before and after only by
 its order), 2 done, 3 closed (seam walls struck by the user 2026-10-10; the
-separate render thread untried), 4 done, 5 done but for the first spawn of a
-creature kind (below), 6 to 9 open.
+separate render thread tried on 2026-10-11: no gain), 4 done, 5 done, 5b
+half done, 8 struck (2026-10-11), 6, 7 and 9 open (section 6).
 
 ## 3. What the readings say (seed 1, noon, 1280x800, M4 MacBook Air)
 
@@ -204,40 +204,54 @@ measuring tools where it claims a gain. Done: 1 (quiet baseline), 2
 eviction, job budget, masks). Closed: 3 (seam walls struck; the render
 thread untried).
 
-Open, in the order the readings suggest (2026-10-11; **the order is the
-user's to confirm**, it differs from the first plan's 6, 7, 8):
+**The user's decisions of 2026-10-11 (evening)**, after the readings in the
+log's last section:
 
-- **8. Coarser tops.** Two thirds of the ground's vertices are flat tops
-  cut on the 0.25 m grid. The top shader reads its per-vertex distances
-  (outline 0.07 m, lip 0.14 m, foot shade 0.5 m, the bare band) only near
-  an edge, so a full square far from every edge can be merged without a
-  change in the picture. It lowers the shadow passes (the largest single
-  cost, about 5 ms), the picture's own triangles and the mesher's time. A
-  picture comparison (pixel difference) decides; the collision's floor
-  faces are not touched (physics stays as it is).
-  **First step, not run yet:** `measure_picture_cost.gd` holds two trial
-  variants (written and parse-checked 2026-10-11, the machine was busy): the
-  terrain casting from a plain stand-in of its own triangles, and from one
-  with the flat tops merged into rectangles. Their difference is what
-  coarser tops gain in the shadow passes; the plain one against "as it is"
-  is what the terrain shaders' discards cost there. The earlier readings do
-  not tell the gain (between 1 and 3.5 ms: a round varies by 1.5 ms, raise
-  ROUNDS for this). Run it, then put the order of the open packages to the
-  user with the number.
+- **Package 8 (coarser tops) is struck.** Merged tops gain at most about
+  1 ms in the shadow passes and nothing measurable in a form without
+  T-junctions; shared vertices and the renderer on its own thread gain
+  nothing.
+- **The median frame is to be cleared up thoroughly** (about 50 FPS
+  standing, 44 walking; it hardly answers to less work for the GPU, and
+  what bounds it is not known). This needs a window nobody covers: the
+  user gives the machine free for it; until then the other packages run.
+  Tried so far: see the log. Not possible: the GL renderer gives no GPU
+  time on macOS (`viewport_get_measured_render_time_gpu` reads 0), and the
+  frame profile is not exposed to scripts. Next: an Instruments reading
+  (Metal System Trace, Time Profiler) of a slow frame, readings on a
+  matched GPU clock state, an exported release build.
+- **Order of the rest: 5b, 6, 7.** Package 7 builds all three settings
+  (streaming reach, render resolution, shadow resolution); the preset rule
+  by device is still to be asked.
+
+Open:
+
+- **5b. Leftovers of the hitches.** Done: a creature kind's library is
+  built on a worker (`CreatureFrameLoader`, `69ed75cf3`); the walk's
+  streaming step peaks at 5.5 ms (15.8 before), 19 to 41 frames of about
+  1930 over 33 ms. Open: one draw spike of 76 to 111 ms a walk, always near
+  frame 600, in the render phase with a viewport CPU time of 2 ms. It is
+  not the freeing of evicted chunks (freed one a frame, the spike stayed;
+  the trial is not kept). It follows the first slimes of the walk by 5 to
+  8 frames; the shaders are warmed already (`RenderWarmup`), so the
+  suspects are the first draw of a kind's frames (1,400 to 1,900 textures
+  loaded on threads) or a program variant the warm-up's quad does not
+  reach. Needs an uncovered window to settle.
 - **6. World start.** The generation task (495 ms a chunk: `generate()`
   190 ms, mesher 271 ms), then the first plan's points: the loading screen
   before the world's construction (tied to A4.95's menu choreography;
   coordinate with that branch), prop jobs counted before the reveal, the
   hidden 3D world not rendered while loading.
-- **5b. Leftovers of the hitches:** the creature library off the main
-  thread; what makes a draw spike.
-- **7. Further settings** (section 5): of the candidates, the render
-  resolution and the shadow resolution gained nothing measurable here; the
-  streaming reach is wanted by the user. Which of them are still built is
-  the user's decision, with these readings.
+- **7. Further settings** (section 5): streaming reach, render resolution,
+  shadow resolution, each built switchable with pictures and frame times;
+  the preset rule by device.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
+
+Also built on 2026-10-11: the setting `graphics/show_fps` (a row on the
+Quality page, off by default) shows the HUD's frame rate label
+(`3a5664d05`).
 
 After performance, from the audit (`Claude outputs/audit-2026-10-09.md` in
 the main checkout): data loss first (layer runs beyond the reader's limit,
