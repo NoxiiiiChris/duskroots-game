@@ -61,6 +61,16 @@ class FakeApp extends Node:
 	var player: Node3D = null
 	var audio: Node = null
 
+## Hears what the wheel plays.
+class FakeAudio extends Node:
+	var played: Array[StringName] = []
+	func play(id: StringName, _at: Variant = null) -> void:
+		played.append(id)
+	func start_loop(_key: StringName, _id: StringName, _anchor: Variant = null) -> void:
+		pass
+	func stop_loop(_key: StringName) -> void:
+		pass
+
 ## The wheel in the tree, counting its draws; it also draws the rune disc of a
 ## spell that is not known yet (wired with the spells, A6).
 class DrawnHud extends ModeWheelHud:
@@ -95,6 +105,7 @@ func run() -> void:
 	_check_pointer()
 	_check_hud()
 	await _check_draw()
+	_check_sounds()
 	_check_leftovers()
 	print("MODE WHEEL TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
@@ -561,6 +572,31 @@ func _check_draw() -> void:
 	check(hud.draws>=2,"the wheel draws its fight discs (%d draws)" % hud.draws)
 	root.remove_child(hud)
 	hud.free()
+	_drop(tool)
+
+## The wheel's own sounds (user 2026-10-11): a tick for an entry turned, a cue
+## for the layer and for the mode, a knock for what cannot be chosen.
+func _check_sounds() -> void:
+	var tool := _tool(true)
+	var audio := FakeAudio.new()
+	tool.app.add_child(audio)
+	tool.app.audio = audio
+	tool.wheel.set_mode(0)
+	tool.wheel.layer[ModeWheel.BUILD] = 1
+	tool.dial.sync()
+	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
+	check(audio.played==[RiftToolWheel.SOUND_TICK],"an entry turned ticks (%s)" % str(audio.played))
+	audio.played.clear()
+	tool.handle(_mouse(MOUSE_BUTTON_RIGHT))
+	check(audio.played==[RiftToolWheel.SOUND_LAYER],"a layer switched has its cue (%s)" % str(audio.played))
+	audio.played.clear()
+	_tap(tool,_key(KEY_TAB))
+	check(audio.played==[RiftToolWheel.SOUND_MODE],"a mode switched has its cue (%s)" % str(audio.played))
+	audio.played.clear()
+	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
+	check(audio.played==[RiftToolWheel.SOUND_REFUSE],"a form to come knocks (%s)" % str(audio.played))
+	for id: StringName in [RiftToolWheel.SOUND_TICK,RiftToolWheel.SOUND_MODE,RiftToolWheel.SOUND_LAYER,RiftToolWheel.SOUND_REFUSE]:
+		check(SfxCatalogue.new().stream(id)!=null,"the catalogue holds %s" % id)
 	_drop(tool)
 
 func _check_leftovers() -> void:

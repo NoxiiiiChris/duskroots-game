@@ -10,6 +10,12 @@ extends RefCounted
 
 ## Seconds between two refreshes of the lists (stock, plot); input refreshes at once.
 const SYNC_SECONDS := 0.25
+## The wheel's own sounds: an entry turned, the mode and the layer switched,
+## and a mode or entry that cannot be chosen.
+const SOUND_TICK := &"sfx_ui_wheel_tick"
+const SOUND_MODE := &"sfx_ui_wheel_mode"
+const SOUND_LAYER := &"sfx_ui_wheel_layer"
+const SOUND_REFUSE := &"sfx_ui_wheel_refuse"
 ## Translation keys of the stroke templates.
 const TEMPLATE_KEYS := {"free":"TOOL_TPL_FREE","stairs":"TOOL_TPL_STAIRS","ramp":"TOOL_TPL_RAMP","level":"TOOL_TPL_LEVEL",
 	"wall":"TOOL_TPL_WALL","pillar":"TOOL_TPL_PILLAR","swap":"TOOL_TPL_SWAP"}
@@ -117,18 +123,26 @@ func handle(event: InputEvent) -> bool:
 		_mode_held = true
 		tool.drop_stroke()
 		state.switch_mode(1)
+		_sound(SOUND_MODE)
 	elif event.is_action_released("wheel_mode_next"):
 		_mode_held = false
 		return false
 	elif event.is_action_pressed("wheel_layer_next") or event.is_action_pressed("wheel_layer_prev"):
 		# Right click stays free in fight mode (decided with the fight system).
 		if event is InputEventMouseButton and state.mode_id()==ModeWheel.FIGHT: return false
-		if not tool.using: state.switch_layer(-1 if event.is_action_pressed("wheel_layer_prev") else 1)
+		if not tool.using:
+			var before := state.list()
+			state.switch_layer(-1 if event.is_action_pressed("wheel_layer_prev") else 1)
+			if state.list()!=before: _sound(SOUND_LAYER)
 	elif event.is_action_pressed("wheel_entry_next") or event.is_action_pressed("wheel_entry_prev"):
 		if not tool.using:
 			var dir := 1 if event.is_action_pressed("wheel_entry_next") else -1
-			if state.turn(dir): state.settle()
-			elif not state.locked().is_empty(): tool.say(DuskrootLocale.t("TOOL_LOCKED") % state.locked())
+			if state.turn(dir):
+				state.settle()
+				_sound(SOUND_TICK)
+			elif not state.locked().is_empty():
+				tool.say(DuskrootLocale.t("TOOL_LOCKED") % state.locked())
+				_sound(SOUND_REFUSE)
 			else: _say_fixed(state.neighbour(state.list(),dir))
 	elif event.is_action_pressed("wheel_matter"):
 		state.touch()
@@ -143,6 +157,13 @@ func _say_fixed(id: String) -> void:
 	var list := state.list()
 	if id.is_empty() or not id in state.fixed.get(list,[]): return
 	tool.say("%s · %s" % [entry_name(list,id),blocked(list,id)])
+	_sound(SOUND_REFUSE)
+
+## One of the wheel's own sounds (user 2026-10-11: wood and leather); silent
+## outside the game.
+func _sound(id: StringName) -> void:
+	var audio: Variant = tool.app.get("audio") if tool.app!=null else null
+	if audio!=null: audio.play(id)
 
 ## Display name of entry `id` of list `list`.
 static func entry_name(list: String, id: String) -> String:
