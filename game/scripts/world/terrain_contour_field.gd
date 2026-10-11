@@ -191,9 +191,9 @@ func level_of(point: Vector2) -> int:
 	var hood := _hood(home)
 	if hood[4]: return int(natural_at(point)[S_LEVEL])
 	var levels: PackedFloat32Array = hood[0]
-	var weights := _natural_table(point-Vector2(home)*CELL)
-	var total := 0.0
-	for weight: float in weights: total += weight
+	var table := _natural_table(point-Vector2(home)*CELL)
+	var weights: PackedFloat32Array = table[0]
+	var total: float = table[1]
 	var shift := noise.get_noise_2dv(point)*NOISE_AMP
 	var sorted: Array = hood[3]
 	var level := int(sorted[0])
@@ -240,20 +240,22 @@ func natural_at(point: Vector2) -> Array:
 	var hood := _hood(home)
 	var levels: PackedFloat32Array = hood[0]
 	var flags: PackedByteArray = hood[1]
-	var weights := _natural_table(point-Vector2(home)*CELL)
-	var frosts: PackedFloat32Array = hood[5]
+	var table := _natural_table(point-Vector2(home)*CELL)
+	var weights: PackedFloat32Array = table[0]
+	var total: float = table[1]
 	var water := 0.0
 	var ice := 0.0
 	var frost := 0.0
-	var total := 0.0
-	for index in range(weights.size()):
-		var weight: float = weights[index]
-		total += weight
-		var flag := flags[index]
-		if flag & FLAG_WATER: water += weight
-		elif flag & FLAG_ICE: ice += weight
-		else: continue
-		frost += weight*frosts[index]
+	# Only a lake cell among the 5x5 gives the lake fields a weight.
+	if hood[7]:
+		var frosts: PackedFloat32Array = hood[5]
+		for index in range(weights.size()):
+			var flag := flags[index]
+			if flag==0 or flag==FLAG_BED: continue
+			var weight: float = weights[index]
+			if flag & FLAG_WATER: water += weight
+			else: ice += weight
+			frost += weight*frosts[index]
 	var shift := noise.get_noise_2dv(point)*NOISE_AMP
 	var wet := water_noise.get_noise_2dv(point)*NOISE_AMP if water>0.0 or ice>0.0 else 0.0
 	# The lake cells' fields: open water, ice, and both together (one lake,
@@ -326,23 +328,34 @@ func set_levels(sample: Array, distinct: Dictionary) -> void:
 
 func _levels_sorted(sample: Array, sorted: Array) -> void:
 	sample[S_LEVEL] = int(sorted[0])
+	sample[S_THRESHOLDS] = sorted
+	# Without a stream bed or an edit the fields of rising thresholds only
+	# fall (level_of): the first one below zero ends the search, and the
+	# fields above it are computed when something asks for them.
+	var plain: bool = sample[S_FLAGS]==null and not sample[S_EDITED]
 	for t: int in sorted:
 		if g(sample,t)>=0.0: sample[S_LEVEL] = t
-	sample[S_THRESHOLDS] = sorted
+		elif plain: break
 
 ## Gaussian weights of the 5x5 cells around a point, by the point's offset
 ## inside its cell. Sample points lie on a 0.25 m grid, so a mesher sees only
 ## a handful of offsets: the weights are computed once per offset.
-func _natural_table(phase: Vector2) -> PackedFloat32Array:
+## Returns [the weights, their sum in the cells' order (as natural_at sums
+## them)].
+func _natural_table(phase: Vector2) -> Array:
 	var key := Vector2i(roundi(phase.x*1024.0),roundi(phase.y*1024.0))
-	if _natural_tables.has(key): return _natural_tables[key]
+	var cached: Variant = _natural_tables.get(key)
+	if cached!=null: return cached
 	var table := PackedFloat32Array()
 	for dy in range(-REACH,REACH+1):
 		for dx in range(-REACH,REACH+1):
 			var distance := (phase-(Vector2(dx,dy)+Vector2(0.5,0.5))*CELL).length()/CELL
 			table.append(exp(-distance*distance/(2.0*SIGMA*SIGMA)))
-	if _natural_tables.size()<TABLE_LIMIT: _natural_tables[key] = table
-	return table
+	var total := 0.0
+	for weight: float in table: total += weight
+	var entry := [table,total]
+	if _natural_tables.size()<TABLE_LIMIT: _natural_tables[key] = entry
+	return entry
 
 ## Stream beds are not smoothed into each other: a sample near a stream
 ## belongs to the bed of the stream cell that reaches it best (_reach; two

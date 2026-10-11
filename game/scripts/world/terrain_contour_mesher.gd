@@ -506,9 +506,38 @@ func arrays_of(key: String) -> Dictionary:
 			"uvs":PackedVector2Array(),"uv2s":PackedVector2Array()}
 	return surfaces[key]
 
-## One triangle with per-vertex UV, UV2 and colours (TerrainCliffRelief).
-func emit_triangle(key: String, tri: Array, normal: Vector3, uvs: Array, uv2s: Array, colors: Array) -> void:
-	emit_full(key,tri,normal,Color.WHITE,uvs,uv2s,TerrainPresenter.TOP_TILE_METRES,false,colors)
+## One triangle of single corners in one colour, with per-vertex UV and UV2,
+## wound front-facing along `normal` as emit_full winds it, straight into
+## the packed arrays (TerrainCliffRelief).
+func emit_corners(key: String, p0: Vector3, p1: Vector3, p2: Vector3, normal: Vector3, uv0: Vector2, uv1: Vector2, uv2: Vector2,
+		extra0: Vector2, extra1: Vector2, extra2: Vector2, color: Color) -> void:
+	var flipped := (p2-p0).cross(p1-p0).dot(normal)<0.0
+	var target := arrays_of(key)
+	var to_vertices: PackedVector3Array = target.vertices
+	var to_normals: PackedVector3Array = target.normals
+	var to_colors: PackedColorArray = target.colors
+	var to_uvs: PackedVector2Array = target.uvs
+	var to_uv2s: PackedVector2Array = target.uv2s
+	to_vertices.append(p0)
+	to_uvs.append(uv0)
+	to_uv2s.append(extra0)
+	if flipped:
+		to_vertices.append(p2)
+		to_uvs.append(uv2)
+		to_uv2s.append(extra2)
+		to_vertices.append(p1)
+		to_uvs.append(uv1)
+		to_uv2s.append(extra1)
+	else:
+		to_vertices.append(p1)
+		to_uvs.append(uv1)
+		to_uv2s.append(extra1)
+		to_vertices.append(p2)
+		to_uvs.append(uv2)
+		to_uv2s.append(extra2)
+	for corner in range(TRIANGLE):
+		to_normals.append(normal)
+		to_colors.append(color)
 
 func _emit(key: String, tri: Array, normal: Vector3, color: Color, uv2: Vector2, tile: float, geometric: bool) -> void:
 	var extra := [uv2,uv2,uv2]
