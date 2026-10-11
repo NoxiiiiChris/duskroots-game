@@ -323,3 +323,41 @@ The frame hardly answers to less work for the GPU (fewer triangles in the
 shadow passes, shared vertices, a smaller map, fewer splits, a smaller
 picture); it answers to whole casters taken away. What bounds it is not
 settled by these readings.
+
+## Readings of 2026-10-11 (night): where a world start's time goes
+
+Seed 1, M4 MacBook Air (warm from the evening's runs, in use beside them),
+scratch scripts, nothing kept in the code.
+
+**The timeline of one start** (10.2 s to the reveal): the call that opens
+the world blocks the main thread for 1.7 to 2.6 s (headless: creating the
+world object 0.5 s, its `_ready` 1.2 s, nearly all of it the spawn search
+`TerrainSpots.near`, which fills the stream network's shared caches on the
+main thread); then 6.5 s in which the 25 chunks are generated, four tasks
+at a time, the main thread nearly idle (no job waiting, a world step of 5
+to 60 ms a quarter second); then about 1 s from READY to the reveal.
+
+**A chunk's cells** on one thread, the 25 start chunks nearest first: the
+first chunk 1011 ms (the shared region caches: 6 stream regions, 42 water,
+42 lava and 30 torrent traces, each trace on a fresh field), every further
+chunk 6 to 19 ms. Four workers starting together each compute the same
+traces.
+
+**A generation task alone** (warm caches): 480 ms, of it the contour mesher
+437 ms. **Tasks at once** (high priority): 2 take 575 ms, 4 take 748 ms
+(a task 640 ms), 8 take 2656 ms (a task 2050 ms: the six efficiency cores
+and contention). With the release export template: alone 388 ms, 4 at once
+509 ms, 8 at once 1143 ms. The generation tasks are added at low priority,
+which the pool holds to three of its ten threads. The mesher bench reads
+all 25 chunks in parallel at 1.5 times the serial speed.
+
+**What stops scaling** (400,000 operations, alone against each of four
+tasks, editor and release build alike): a dictionary read by a string key
+x10, a typed object's field x10 to x12, a new dictionary x9 to x10, a new
+array x6.5, `str()` with a string compare x17 to x20; a dictionary read by
+an int key, a packed array read and a new Vector3 scale (x1.2).
+
+**Trials of the task count in the game** (one start each, so only their
+order of size): eight low-priority tasks while loading 5.8 s of generation
+(6.5 s with four), eight at high priority 11 s, four at high priority
+7.9 s. Not kept: single runs on a warm machine do not settle it.
