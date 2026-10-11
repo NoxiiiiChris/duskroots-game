@@ -193,17 +193,44 @@ Sources and tools live in `tools/ability_icons/`; the briefing for Codex is
    `a86018c2…`, `2026-10-11_combat_symbols_v1.zip` sha256 `3dbbd70a…`).
 
 The integration gates of `.claude/rules/art-and-creatures.md` hold: no sheet
-enters the game on a passing check alone.
+enters the game on a passing check alone. The path as a checklist for a new
+icon is the skill `.claude/skills/duskroot-icons`.
 
-## 8. Open (asked, not decided)
+## 8. The whole wheel and the menus (user 2026-10-11)
 
-- Whether the element symbols are redone by the same path, and whether the
-  revamp of A8.5 uses it for the wheel's other icons (after the anchor sheet).
+- **Every icon of the wheel is a disc** (masters v2, then v3): the modes, the
+  layers, Formen and Auflösen, templates, building pieces and furniture in
+  the player's colour; the 32 materials in their own natural colours
+  (`"colour": "own"`, bound to the atlas' first row). A material is its 48 px
+  disc wherever it shows: wheel, cost row, matter list, chest, fusion, core.
+  The atlas lies in bands of 32 columns; the padlock is the small grey one of
+  the overlay mockup, in a cell of its own.
+- **Element discs** (v3): an element stands beside materials as the approved
+  element symbol, doubled, on a disc of its own ramp (`element_discs.py`,
+  sheet E1). The free symbols stay everywhere else.
+- **The wheel is a chain of medallions** (mockup A, flat; a normal-map-lit
+  variant was shown and not taken): every entry in a bronze socket, the
+  chosen one in a notched gold one, the mode's disc in the hub frame with the
+  mode gems on its rim, the layers as half discs in small sockets
+  (`WheelChain`, parts `ui/mode_wheel/v1` from `dial_parts.py`). The dark bed
+  under the chains is under rework (the user finds the translucent blue out
+  of place).
+- **Chest:** a new casket drawn for the discs, stacked from lid, one
+  repeating row and front (`ui/chest/v1`, `chest_parts.py`); a chest shows
+  its own number of rows (two today, upgrades are a later package).
+- **Menus:** a hovered disc glows; a hovered target shows the name of its
+  matter as plain outlined text, without a plate.
+- **Wheel sounds:** tick, mode, layer and refuse, wood and leather.
+- Codex draws through its CLI and gives second opinions read-only; it never
+  writes code or decides.
+
+## 9. Open (asked, not decided)
+
+- The wheel's backing instead of the translucent bed (concepts shown next).
+- Whether the old casket art (`art/2d/ui/a4/casket_*`), no longer drawn by
+  the game, is removed.
 - The symbol of every Rissgeflecht node, on its sheet (A6).
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).
-- The padlock's redraw (user 2026-10-11): by which path and in which style.
-  On a locked disc the wheel shows today's padlock icon, which is larger than
-  the stand-in of the approved mockup.
-- The wheel's look in the game: checked by tests and mockups only, the play
-  test is the user's.
+- The play test of chest, fusion, core, matter list and cost row at 48 px:
+  their measures were computed, not seen rendered by the builder.

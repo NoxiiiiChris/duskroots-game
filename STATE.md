@@ -35,8 +35,8 @@ test, then the alpha release (Steam Playtest app, date open).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 - Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
-- Ability icons (`feature/ability-icons`, unmerged, 2026-10-11): 23 icons as 48 px discs in nine element
-  ramps, the wheel draws the fight discs and their states; open: play test, the padlock's redraw.
+- Ability icons (`feature/ability-icons`, unmerged, 2026-10-11): 103 disc icons (v3), the wheel as a medallion
+  chain, segmented chest casket, wheel sounds; skill `duskroot-icons`. Open: wheel backing, menu play test, HUD.
 
 ## Next
 
