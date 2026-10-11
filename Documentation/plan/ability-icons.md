@@ -233,9 +233,12 @@ icon is the skill `.claude/skills/duskroot-icons`.
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).
 - The play test of the player HUD and the status effects (§10); the sounds
-  of the new effects; a source for snared and a cold world source; whether
-  the unused parts of the old HUD art (`art/2d/ui/hq_v3`) are removed; the
-  HUD's text is the screen font drawn crisp, not a pixel font.
+  and the figure's feedback of the new effects (after the play test, user
+  2026-10-11); a source for snared and a cold world source.
+
+Decided 2026-10-11: the HUD's text stays the screen font drawn crisp, as on
+the wheel; the unused parts of the old HUD art (`art/2d/ui/hq_v3`) are
+removed with a backup.
 
 Played by the user 2026-10-11: wheel sizes, chest, fusion, core, matter list
 and cost row at 48 px all fit.

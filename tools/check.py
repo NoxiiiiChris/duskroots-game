@@ -86,7 +86,7 @@ def check_hud_assets() -> None:
         width, height, depth, color_type = struct.unpack('>IIBB', data[16:26])
         if [width, height] != record['native_size'] or depth != 8 or color_type != 6:
             raise SystemExit(f'HUD dimensions/RGBA contract failed: {name}')
-    print('HUD ASSETS: 14 reviewed RGBA slices and native dimensions verified')
+    print(f"HUD ASSETS: {len(manifest['assets'])} reviewed RGBA slices and native dimensions verified")
 
 
 def check_surface_textures() -> None:
