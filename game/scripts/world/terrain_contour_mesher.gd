@@ -45,6 +45,11 @@ extends RefCounted
 ## collision, TerrainContourWater lakes, ice and flood water; this class
 ## builds the cells, bands and tops and holds the emitted pieces.
 
+## The sample slots read here (TerrainSample).
+const S_POINT := TerrainSample.POINT
+const S_FLOOD_LEVEL := TerrainSample.FLOOD_LEVEL
+const S_LEVEL := TerrainSample.LEVEL
+const S_THRESHOLDS := TerrainSample.THRESHOLDS
 const CELL := 2.0
 const STEP := 0.25
 const FINE := 8
@@ -304,9 +309,9 @@ func _triangle(corners: Array) -> void:
 func _lava_flood(corners: Array) -> bool:
 	if flows.is_empty(): return false
 	var flooded := false
-	for sample: Dictionary in corners: flooded = flooded or int(sample.flood_level)!=TerrainContourField.NO_LEVEL
+	for sample: Array in corners: flooded = flooded or int(sample[S_FLOOD_LEVEL])!=TerrainContourField.NO_LEVEL
 	if not flooded: return false
-	var middle: Vector2 = (corners[0].point+corners[1].point+corners[2].point)/3.0
+	var middle: Vector2 = (corners[0][S_POINT]+corners[1][S_POINT]+corners[2][S_POINT])/3.0
 	var home := Vector2i(floori(middle.x/COLUMN),floori(middle.y/COLUMN))
 	for dy in range(-1,2):
 		for dx in range(-1,2):
@@ -318,11 +323,11 @@ func _lava_flood(corners: Array) -> bool:
 ## allocations kept it from scaling over worker threads): all three corners
 ## on one level, so one top triangle and no wall. Returns false for anything
 ## else (then _bands); the output is the same either way.
-func _flat_triangle(a: Dictionary, b: Dictionary, c: Dictionary) -> bool:
-	var level := int(a.level)
-	if int(b.level)!=level or int(c.level)!=level: return false
+func _flat_triangle(a: Array, b: Array, c: Array) -> bool:
+	var level := int(a[S_LEVEL])
+	if int(b[S_LEVEL])!=level or int(c[S_LEVEL])!=level: return false
 	# Ground a pool of flood water may cover is split along its shore (_bands).
-	if level<=maxi(maxi(int(a.flood_level),int(b.flood_level)),int(c.flood_level)): return false
+	if level<=maxi(maxi(int(a[S_FLOOD_LEVEL]),int(b[S_FLOOD_LEVEL])),int(c[S_FLOOD_LEVEL])): return false
 	var above := _real_above(level,mini(mini(_above(a,level),_above(b,level)),_above(c,level)))
 	var y := float(level)*STEP
 	var ga := fields.g(a,above) if above<NO_ABOVE else -FAR
@@ -331,7 +336,7 @@ func _flat_triangle(a: Dictionary, b: Dictionary, c: Dictionary) -> bool:
 	var rims := Vector3(_rim(fields.g(a,level)),_rim(fields.g(b,level)),_rim(fields.g(c,level)))
 	var feet := Vector3(_foot(ga),_foot(gb),_foot(gc))
 	var reals := Vector3(_rim(fields.g(a,level-1)),_rim(fields.g(b,level-1)),_rim(fields.g(c,level-1)))
-	_top_triangle(Vector3(a.point.x,y,a.point.y),Vector3(b.point.x,y,b.point.y),Vector3(c.point.x,y,c.point.y),level,rims,feet,reals)
+	_top_triangle(Vector3(a[S_POINT].x,y,a[S_POINT].y),Vector3(b[S_POINT].x,y,b[S_POINT].y),Vector3(c[S_POINT].x,y,c[S_POINT].y),level,rims,feet,reals)
 	return true
 
 ## A top's distance to an edge (m) from the field of the level that ends
@@ -351,8 +356,8 @@ static func _real_above(level: int, above: int) -> int:
 	return maxi(above,level+REAL_STEPS) if above<NO_ABOVE else above
 
 ## A sample's lowest threshold above `level`, or NO_ABOVE.
-static func _above(sample: Dictionary, level: int) -> int:
-	for t: int in sample.thresholds:
+static func _above(sample: Array, level: int) -> int:
+	for t: int in sample[S_THRESHOLDS]:
 		if t>level: return t
 	return NO_ABOVE
 
@@ -362,10 +367,10 @@ func _bands(corners: Array) -> void:
 	var low := 999
 	var high := -999
 	var union := {}
-	for sample: Dictionary in corners:
-		low = mini(low,int(sample.level))
-		high = maxi(high,int(sample.level))
-		for t: int in sample.thresholds: union[t] = true
+	for sample: Array in corners:
+		low = mini(low,int(sample[S_LEVEL]))
+		high = maxi(high,int(sample[S_LEVEL]))
+		for t: int in sample[S_THRESHOLDS]: union[t] = true
 	var levels := [low]
 	var sorted := union.keys()
 	sorted.sort()
@@ -384,10 +389,10 @@ func _bands(corners: Array) -> void:
 	var reals := own_above+2
 	var shades := reals+levels.size()
 	var flood_level := TerrainContourField.NO_LEVEL
-	for sample: Dictionary in corners: flood_level = maxi(flood_level,int(sample.flood_level))
+	for sample: Array in corners: flood_level = maxi(flood_level,int(sample[S_FLOOD_LEVEL]))
 	var polygon := []
-	for sample: Dictionary in corners:
-		var vertex := [sample.point.x,sample.point.y]
+	for sample: Array in corners:
+		var vertex := [sample[S_POINT].x,sample[S_POINT].y]
 		for k in range(1,levels.size()): vertex.append(fields.g(sample,levels[k]))
 		vertex.append(fields.g(sample,low))
 		vertex.append(fields.g(sample,above) if above!=NO_ABOVE else -FAR)

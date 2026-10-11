@@ -227,7 +227,7 @@ func _check_plateau(data: Dictionary, cells: Dictionary) -> void:
 			var along: Vector2 = (rail[1] as Vector2)-(rail[0] as Vector2)
 			var across := Vector2(-along.y,along.x).normalized()
 			var mid := ((rail[0] as Vector2)+(rail[1] as Vector2))*0.5
-			var fall := int(field.evaluate(mid-across*SIDE_PROBE).level)-int(field.evaluate(mid+across*SIDE_PROBE).level)
+			var fall := int(field.evaluate(mid-across*SIDE_PROBE)[TerrainSample.LEVEL])-int(field.evaluate(mid+across*SIDE_PROBE)[TerrainSample.LEVEL])
 			var above := is_equal_approx(float(rail[2]),top) and is_equal_approx(float(rail[3]),top+TerrainContourWalls.RAIL)
 			if fall==0: unread += 1
 			elif not above or CliffRails.SIDES[side].dot(Vector3(across.x,0.0,across.y))*signf(float(fall))<NEAREST_SIDE: misplaced += 1
