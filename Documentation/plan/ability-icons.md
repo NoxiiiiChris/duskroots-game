@@ -231,8 +231,6 @@ icon is the skill `.claude/skills/duskroot-icons`.
 
 - The player HUD's rework with a status effect system (mockups first, its
   own session).
-- Whether the old casket art (`art/2d/ui/a4/casket_*`), no longer drawn by
-  the game, is removed.
 - The symbol of every Rissgeflecht node, on its sheet (A6).
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).
