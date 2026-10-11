@@ -190,6 +190,211 @@ the game.
 
 The Rissgeflecht nodes follow with the tree (A6) as sheets T1 to T4.
 
+### The wheel's other icons (user 2026-10-11)
+
+Modes, layers, works, templates, building pieces, furniture and materials get
+icons by the same path; each symbol shows **what the entry does**. They are
+painted teal like every icon that is recoloured; whether they follow the
+player's colour or a fixed colour per mode is decided on a mockup. W0 is their
+first sheet and is reviewed before the batches.
+
+**W0 modes, layers, works (4 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Build mode [teal]: a mason's trowel lying across one stone block.
+2. Fight mode [teal]: two swords crossed in an X, points up.
+3. Magic mode [teal]: a wizard's staff, upright, topped with a round orb.
+4. Bind mode [teal]: an animal's paw print inside one closed rope loop.
+5. Work layer [teal]: a pickaxe and a shovel crossed in an X.
+6. Shapes layer [teal]: a set square (drafting triangle) lying over a square
+   drawn as a dashed outline.
+7. Materials layer [teal]: three stacked blocks, two below and one on top,
+   each with a different surface pattern.
+8. Buildings layer [teal]: a small house front with a pointed roof and a door.
+9. Furnishing layer [teal]: one armchair seen from the front.
+10. Fight forms layer [teal]: a knight's helmet seen from the front, with a
+    visor slit.
+11. Shape, raising ground [teal]: one cube rising out of a ground line, a
+    thick arrow pointing up beside it.
+12. Dissolve, removing ground [teal]: one cube whose right half breaks apart
+    into small squares drifting away to the right.
+```
+
+W0 is approved (user 2026-10-11: all twelve symbols fit; these icons follow
+the player's colour too).
+
+**W1 templates and building pieces (4 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Free shape [teal]: a lasso: one rope drawn as an irregular closed loop
+   with a short loose end.
+2. Stairs in the ground [teal]: four stone steps seen from the side, rising
+   to the right.
+3. Ramp [teal]: one solid wedge seen from the side, rising to the right.
+4. Level ground [teal]: a flat slab with a mason's level (a bar with a bubble
+   vial) lying on it.
+5. Wall [teal]: a straight wall of large bricks seen from the front.
+6. Pillar [teal]: one free-standing round column with base and capital.
+7. Swap material [teal]: two different blocks side by side with two curved
+   arrows between them, one pointing each way.
+8. Base core [teal]: a faceted crystal standing in a low stone socket.
+9. Door [teal]: a wooden door with an arched top, a ring handle.
+10. Window [teal]: a window with four panes in a frame.
+11. Fence [teal]: a wooden fence of three pointed pickets on two rails.
+12. Chest [teal]: a closed treasure chest with a lock plate.
+```
+
+**W2 building pieces and furniture (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Floor plate [teal]: one flat square floor tile seen from above at an
+   angle, with a plank pattern.
+2. Gable roof [teal]: a house roof with two slopes seen from the front, a
+   triangle of tiles.
+3. Hip roof [teal]: a roof with four slopes seen from an angle, a low pyramid
+   of tiles.
+4. Built stairs [teal]: a wooden staircase with a handrail seen from the
+   side.
+5. Ladder [teal]: a wooden ladder of five rungs, leaning.
+6. Bed [teal]: a bed seen from the side with a pillow and a blanket.
+7. Table [teal]: a four-legged table seen from an angle.
+8. Chair [teal]: a plain wooden chair seen from an angle.
+9. Shelf [teal]: a shelf of three boards holding a few books.
+```
+
+**W3 furniture (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Rug [teal]: a rectangular rug with a border and fringes, seen from above.
+2. Plant [teal]: a potted plant with three large leaves.
+3. Picture [teal]: a framed picture of a mountain, hanging.
+4. Lamp [teal]: a standing oil lamp with a round glass and a flame.
+5. Lantern [teal]: a hanging lantern with a handle ring and a flame inside.
+6. Crystal lamp [teal]: a glowing crystal set on a small stand.
+7. Rift shelf [teal]: a shelf of two boards with a jagged crack of light
+   running down its middle.
+8. Free shape, a second take [teal]: a hand-drawn dashed outline of an
+   irregular blob with a pencil at its end.
+9. Swap material, a second take [teal]: one block split diagonally, each
+   half with a different surface pattern, one curved arrow around it.
+```
+
+Materials keep **their own natural colour** (user 2026-10-11) and are not
+recoloured; the same icons serve the wheel, the cost rows and the matter
+list. A building material is one cube of it, an ingredient is the thing
+itself. The ground behind it is the darkest tone of the material's own hue.
+
+**M1 materials (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Earth [dark brown to warm ochre]: one cube of soil with small stones and
+   a root in it.
+2. Stone [cool grey]: one rough grey stone cube with a crack.
+3. Sand [pale yellow sand]: one cube of sand, grains trickling off a corner.
+4. Snow [white with pale blue shadows]: one cube of snow with a soft rounded
+   top.
+5. Wood [warm brown]: one short log seen at an angle, rings on its cut end.
+6. Water [clear blue]: one cube of water with a wave line on top and a
+   bright reflection.
+7. Glass [pale blue-green]: one clear glass cube, bright edges and a
+   diagonal shine.
+8. Clay [red-brown terracotta]: one smooth lump of clay with a thumb dent.
+9. Ice [light icy blue]: one ice cube with sharp facets and a white edge.
+```
+
+**M2 materials (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Brick [brick red with pale mortar]: one cube built of red bricks.
+2. Planks [mid brown wood]: one cube of wooden planks with nail heads.
+3. Birch planks [cream wood with dark knots]: one cube of pale planks.
+4. Dark planks [very dark brown wood]: one cube of dark planks.
+5. Cobblestone [mixed greys]: one cube of round cobbles set in mortar.
+6. Stone brick [light grey]: one cube of large cut stone bricks.
+7. Sandstone [warm sand yellow with bands]: one cube with horizontal layers.
+8. Crystal grass [violet-pink grass on dark earth]: one cube of earth with a
+   top of glowing violet grass blades.
+9. Crystal stone [blue-grey stone with cyan crystals]: one stone cube with
+   two crystals growing from it.
+```
+
+**M3 materials (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Ember stone [dark brown rock with orange cracks]: one rock cube with
+   glowing cracks.
+2. Obsidian [black with violet shine]: one sharp-edged glassy black cube.
+3. Essence [bright teal]: one drop-shaped flask of glowing teal liquid.
+4. Fibre [straw yellow]: one bundle of plant fibres tied in the middle.
+5. Basalt [dark charcoal grey]: one cube of hexagonal basalt columns.
+6. Glimmer shard [bright orange]: one pointed glowing orange shard.
+7. Frost down [white and pale blue]: one fluffy feather tuft with frost
+   crystals.
+8. Sediment core [layered ochre and brown]: one drilled cylinder of layered
+   sediment.
+9. Copper [orange-brown metal with green patina]: one lump of copper ore in
+   rock.
+```
+
+**M4 materials (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Iron [rust brown and dark grey]: one lump of iron ore in rock.
+2. Silver [pale cool grey-white metal]: one lump of silver ore in rock.
+3. Dusk ore [deep violet with bright violet veins]: one lump of dark ore
+   with glowing veins.
+4. Glow dust [pale warm yellow]: one small heap of glowing dust with three
+   large grains.
+5. Spider silk [off-white]: one skein of silk thread wound in a figure of
+   eight.
+6. Essence, a second take [bright teal]: one faceted teal gem drop without a
+   flask.
+```
+
+The rug and the picture of W3 filled their square and lost their edges to the
+disc; they are generated again, smaller:
+
+**W4 rug and picture again (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Rug [teal]: a small rectangular rug with a border and short fringes at
+   its two short ends, seen from above, lying well inside the central
+   circle with dark ground all around it.
+2. Rug, a second take [teal]: a rug half rolled up, the rolled end on the
+   left, the flat end with fringes on the right, well inside the circle.
+3. Rug, a third take [teal]: a small round rug with a ring pattern and
+   fringes all around, well inside the circle.
+4. Picture [teal]: a small framed picture of a mountain hanging from a nail
+   by a cord, the whole frame well inside the central circle with dark
+   ground all around it.
+5. Picture, a second take [teal]: a small oval framed portrait silhouette
+   hanging from a nail, well inside the circle.
+6. Picture, a third take [teal]: a small square frame holding a sun over
+   hills, standing on a small easel, well inside the circle.
+```
+
+W1 to W3 and M1 to M4 are approved (user 2026-10-11): Free is the lasso, Swap
+the two blocks with arrows, Essence the flask. Crystal grass and glow dust are
+generated again:
+
+**M5 two materials again (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Crystal grass [violet-pink blades on dark brown earth]: one cube of dark
+   earth seen at an angle, its top covered by short upright grass blades in
+   glowing violet-pink. Clearly grass on soil, not coral.
+2. Crystal grass, a second take [violet-pink on dark earth]: one grass tuft
+   of seven pointed violet-pink blades growing from a small mound of earth.
+3. Crystal grass, a third take [violet-pink on dark earth]: one square sod of
+   earth seen from the side, a thick fringe of violet-pink grass on top.
+4. Glow dust [pale warm yellow]: one low cone-shaped heap of fine dust, drawn
+   as many tiny grains, a few grains scattered beside it.
+5. Glow dust, a second take [pale warm yellow]: one small open pouch with
+   fine glowing dust spilling out of it.
+6. Glow dust, a third take [pale warm yellow]: one shallow bowl filled with
+   fine glowing dust, a thin trail of grains falling into it.
+```
+
 ## A sheet is generated again, not repaired, when
 
 - the pictures are not equal squares on the template's grid, or the pixel

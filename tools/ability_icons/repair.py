@@ -26,7 +26,7 @@ import argparse
 import json
 from pathlib import Path
 
-from tone_slots import MASTERS, NEIGHBOURS, SLOTS, family, load_icons, load_master, load_ramps, mark_outline, master_of
+from tone_slots import MASTERS, NEIGHBOURS, OWN, SLOTS, family, load_icons, load_master, load_ramps, mark_outline, master_of
 
 ROOT = Path(__file__).resolve().parent
 REPAIRS = ROOT / "repairs"
@@ -108,6 +108,12 @@ def main() -> int:
         slots = [[pixels[x, y] for x in range(master.width)] for y in range(master.height)]
         repair = repairs["icons"].get(icon["id"], {})
         strays = clear_strays(slots, {(x, y) for x, y in repair.get("keep", [])})
+        if icon["colour"] == OWN:
+            # A picture in its own colours has no slots: only its strays are cleared.
+            own = master.getpalette()
+            master_of(slots, [tuple(own[k * 3:k * 3 + 3]) for k in range(len(own) // 3)]).save(target / f"{icon['id']}.png")
+            print(f"{icon['id']}: {strays} strays cleared (own colours)")
+            continue
         mark_outline(slots)
         for edit in repair.get("edits", []): apply_edit(slots, edit)
         master_of(slots, ramps[family(icon)]).save(target / f"{icon['id']}.png")

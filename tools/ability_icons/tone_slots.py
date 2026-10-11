@@ -39,6 +39,7 @@ SLOTS = ("ground_0", "ground_1", "symbol_0", "symbol_1", "symbol_2", "symbol_3",
 ELEMENTS = ("rift", "nature", "earth", "water", "flame", "frost", "sun", "moon", "star")
 PLAYER = "player"           # an icon's colour when it follows the player's element
 PLAYER_FAMILY = "rift"      # the family such an icon is generated and reduced in
+OWN = "own"                 # an icon's colour when it keeps the colours it was painted in (a material)
 GROUND = tuple(SLOTS.index(name) for name in ("ground_0", "ground_1"))
 SYMBOL = tuple(SLOTS.index(f"symbol_{step}") for step in range(5))
 NEUTRAL = tuple(SLOTS.index(f"neutral_{step}") for step in range(3))
@@ -96,7 +97,7 @@ def load_icons(path: Path = ICONS) -> dict:
     data = json.loads(path.read_text())
     seen: set[str] = set()
     for icon in data["icons"]:
-        if icon["id"] in seen or icon["sheet"] not in data["sheets"] or icon["colour"] not in (PLAYER,) + ELEMENTS:
+        if icon["id"] in seen or icon["sheet"] not in data["sheets"] or icon["colour"] not in (PLAYER, OWN) + ELEMENTS:
             raise SystemExit(f"{path}: {icon['id']} is listed twice or names an unknown sheet or colour")
         seen.add(icon["id"])
     return data
@@ -174,6 +175,20 @@ def master_of(slots: list[list[int]], ramp: list[Colour]) -> Image.Image:
     return master
 
 
+def own_master(picture: Image.Image) -> Image.Image:
+    """A picture that keeps its own colours as an indexed master: its few colours from dark to light."""
+    colours = sorted((colour for _, colour in picture.getcolors(picture.width * picture.height)), key=lambda colour: oklab(colour)[0])
+    if len(colours) > len(SLOTS):
+        raise SystemExit(f"a picture of {len(colours)} colours is not snapped")
+    pixels = picture.load()
+    return master_of([[colours.index(pixels[x, y]) for x in range(picture.width)] for y in range(picture.height)], colours)
+
+
+def shown(icon: dict, master: Image.Image, ramps: dict[str, list[Colour]], element: str = "") -> Image.Image:
+    """`master` as a picture: in its own colours, or in the ramp of `element` (its family's without one)."""
+    return master.convert("RGB") if icon["colour"] == OWN else paint(master, ramps[element or family(icon)])
+
+
 def load_master(path: Path, art: int) -> Image.Image:
     """A master from disk: indexed, art x art, no value beyond the slots."""
     master = Image.open(path)
@@ -213,9 +228,14 @@ def main() -> int:
     pairs: list[Image.Image] = []
     for icon in icons["icons"]:
         if only and icon["id"] not in only: continue
-        picture, ramp = sheets[icon["sheet"]][icon["picture"] - 1], ramps[family(icon)]
+        picture = sheets[icon["sheet"]][icon["picture"] - 1]
         if picture.size != (icons["art"], icons["art"]):
             raise SystemExit(f"{icon['id']}: the picture measures {picture.size}, not the art grid of {icons['art']}")
+        if icon["colour"] == OWN:
+            own_master(picture).save(args.out / f"{icon['id']}.png")
+            print(f"{icon['id']} (own colours)")
+            continue
+        ramp = ramps[family(icon)]
         master, table = reduce_picture(picture, ramp, icon.get("map", {}))
         master.save(args.out / f"{icon['id']}.png")
         pairs += [picture, paint(master, ramp)]

@@ -23,8 +23,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from tone_slots import (AUTOMATIC, ELEMENTS, GROUND, LIT, MASTERS, NEIGHBOURS, OUTLINE, PLAYER_FAMILY, SLOTS, Colour, family,
-                        load_icons, load_master, load_ramps, oklab, paint)
+from tone_slots import (AUTOMATIC, ELEMENTS, GROUND, LIT, MASTERS, NEIGHBOURS, OUTLINE, PLAYER_FAMILY, SLOTS, Colour, load_icons,
+                        load_master, load_ramps, oklab, paint, shown)
 from wheel_mockup import INK, PANEL, PAPER, PX, TITLE, VISIBLE, ZOOM, Picture, draw_disc, draw_panel
 
 FIGHT = "strike,blade,force,thread,shard"
@@ -140,9 +140,9 @@ def own_block(icons: list[dict], masters: list[Image.Image], ramps: dict[str, li
     for index, (icon, master) in enumerate(zip(icons, masters)):
         left, top = GAP + index % cols * cell, HEAD + index // cols * row
         draw.text((left, top), f"{icon['name']} · {icon['colour']}", fill=INK, font=font(18))
-        shown = draw_disc(picture_of(paint(master, ramps[family(icon)])), disc)
-        block.paste(shown.resize((large, large), Image.NEAREST), (left, top + NAME))
-        block.paste(shown, (left + large + GAP, top + NAME + (large - disc) // 2))
+        cut = draw_disc(picture_of(shown(icon, master, ramps)), disc)
+        block.paste(cut.resize((large, large), Image.NEAREST), (left, top + NAME))
+        block.paste(cut, (left + large + GAP, top + NAME + (large - disc) // 2))
     return block
 
 
@@ -151,7 +151,7 @@ def plain_sheet(icons: list[dict], masters: list[Image.Image], ramps: dict[str, 
     art = masters[0].width
     sheet = Image.new("RGB", (cols * art, -(-len(icons) // cols) * art), PAPER)
     for index, (icon, master) in enumerate(zip(icons, masters)):
-        sheet.paste(paint(master, ramps[family(icon)]), (index % cols * art, index // cols * art))
+        sheet.paste(shown(icon, master, ramps), (index % cols * art, index // cols * art))
     return sheet
 
 
