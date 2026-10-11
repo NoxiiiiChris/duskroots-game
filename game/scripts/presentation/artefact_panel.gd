@@ -95,7 +95,7 @@ func open_at(point: Variant) -> void:
 	_motes.clear()
 	_counts.clear()
 	show()
-	if app.player!=null and is_instance_valid(app.player): app.player.controls_enabled = false
+	if app.player!=null and is_instance_valid(app.player): app.player.stillness.block_input(PlayerStillness.PANEL)
 	if not _sound_prefix().is_empty(): sfx(StringName(_sound_prefix()+"_open"))
 	_opened()
 
@@ -105,8 +105,9 @@ func close() -> void:
 	if not _sound_prefix().is_empty(): sfx(StringName(_sound_prefix()+"_close"))
 	_frame = OPEN_SCALE.size()-1
 	_frame_time = 0.0
-	# The controls return at once; the fold-away frames play on their own.
-	if app!=null and not app.menu_open and app.player!=null and is_instance_valid(app.player): app.player.controls_enabled = true
+	# The panel hands the controls back at once (the fold-away frames play
+	# on their own); a pause menu over it keeps its own hold.
+	if app!=null and app.player!=null and is_instance_valid(app.player): app.player.stillness.unblock_input(PlayerStillness.PANEL)
 
 func _finish_close() -> void:
 	_closing = false

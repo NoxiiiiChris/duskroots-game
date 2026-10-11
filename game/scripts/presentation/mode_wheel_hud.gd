@@ -404,7 +404,7 @@ func _draw_label(c: Vector2, wheel: ModeWheel, list: String, items: Array, chose
 
 ## What the player can build with of material `id`: memory plus feeding chests.
 func _stock(id: String) -> int:
-	if tool.world!=null and tool.world.builds!=null: return tool.world.builds.supply.available("local",id)
+	if tool.world!=null and tool.world.builds!=null: return tool.world.builds.supply.available(tool.actor(),id)
 	var memory := tool.matter()
 	return memory.amount(id) if memory!=null else 0
 

@@ -44,6 +44,13 @@ var fallen: Dictionary = {}
 var _celestial_look := 0.0
 var chunk_spawns: Dictionary = {} # chunk key -> Array[spawn_id]
 var defeated_until: Dictionary = {} # spawn_id -> game minute (mirrors authority)
+## A cave's director (A4.8, user 2026-10-10): its planned spawns
+## (CaveSpawns.plan; empty in the overworld), how long a defeated spawn stays
+## away (game minutes) and who fell on this visit (spawn_id -> true: gone
+## until the cave is left, whatever the clock says).
+var cave_plan: Array[Dictionary] = []
+var respawn_minutes := RESPAWN_MINUTES
+var visit_defeated: Dictionary = {}
 var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respawn)
 var mooslings: Dictionary = {}   # spawn_id -> Moosling (wild)
 var companion: Moosling
@@ -53,9 +60,17 @@ var fragments := FragmentSpawner.new()
 ## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
 var ground: Callable
 
+## Who a defeated mob's drop goes to: the one player's actor ("" without a
+## player). Attribution to the fighter comes with co-op (A5).
+func credited_actor() -> String:
+	return str(player.actor_id) if is_instance_valid(player) else ""
+
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
-	world.prop_field.clearings.append([starter_position(),3.5])
+	if world.cave==null: world.prop_field.clearings.append([starter_position(),3.5])
+	else:
+		cave_plan = CaveSpawns.plan(world.runtime.seed,world.finds)
+		respawn_minutes = CaveSpawns.RESPAWN_MINUTES
 	player = local_player
 	authority = world_authority
 	fragments.name = "Fragments"
@@ -68,7 +83,8 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	world.chunk_resident.connect(_on_chunk_resident)
 	world.chunk_evicted.connect(_on_chunk_evicted)
 	world.fallback_activated.connect(clear)
-	world.chunk_resident.connect(func(_key: String, _coord: ChunkCoord) -> void: restore_companion(),CONNECT_ONE_SHOT)
+	# The companion stays with the parked overworld while its player is in a cave.
+	if world.cave==null: world.chunk_resident.connect(func(_key: String, _coord: ChunkCoord) -> void: restore_companion(),CONNECT_ONE_SHOT)
 	sync_from_authority()
 
 ## Rebuilds cooldown mirrors after a new or loaded session.
@@ -144,6 +160,10 @@ static func fadenfuchs_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 		"rng":digest.substr(28,8).hex_to_int()|1}
 
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
+	# A cave holds what its plan names, nothing of the overworld's.
+	if world.cave!=null:
+		fragments.on_cave_resident(key,coord)
+		return
 	_spawn_moosling(key,coord)
 	_spawn_fadenfuchs(key,coord)
 	_spawn_slimes(key,coord)
@@ -316,13 +336,14 @@ func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
 	if authority!=null:
 		# A defeated Slime leaves a little rift essence (A4); the local player
 		# is the only one who fights until co-op attribution (A5).
-		authority.credit_matter("local",{"essence":MaterialRegistry.ESSENCE_SLIME})
+		authority.credit_matter(credited_actor(),{"essence":MaterialRegistry.ESSENCE_SLIME})
 
-## Every defeated spawn (slimes, fragments) waits RESPAWN_MINUTES and comes
+## Every defeated spawn (slimes, fragments) waits `respawn_minutes` and comes
 ## back as a new entity (generation); the authority keeps both. Returns the
 ## new generation.
 func record_defeat(spawn_id: String) -> int:
-	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+RESPAWN_MINUTES
+	if world!=null and world.cave!=null: visit_defeated[spawn_id] = true
+	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+respawn_minutes
 	spawn_generation[spawn_id] = int(spawn_generation.get(spawn_id,0))+1
 	if authority!=null:
 		authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])

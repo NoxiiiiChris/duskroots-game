@@ -1638,5 +1638,41 @@
  "WHEEL_DEPTH": {
   "en": "Depth",
   "de": "Tiefe"
+ },
+ "MAT_COPPER": {
+  "en": "Copper",
+  "de": "Kupfer"
+ },
+ "MAT_IRON": {
+  "en": "Iron",
+  "de": "Eisen"
+ },
+ "MAT_SILVER": {
+  "en": "Silver",
+  "de": "Silber"
+ },
+ "MAT_DUSK_ORE": {
+  "en": "Dusk Ore",
+  "de": "Dämmererz"
+ },
+ "MAT_GLOW_DUST": {
+  "en": "Glow Dust",
+  "de": "Glühstaub"
+ },
+ "MAT_SPIDER_SILK": {
+  "en": "Spider Silk",
+  "de": "Spinnseide"
+ },
+ "FIND_CRYSTAL": {
+  "en": "Crystal",
+  "de": "Kristall"
+ },
+ "FIND_FUNGUS": {
+  "en": "Glow Fungus",
+  "de": "Leuchtpilz"
+ },
+ "FIND_PLANT": {
+  "en": "Glow Plant",
+  "de": "Leuchtpflanze"
  }
 }

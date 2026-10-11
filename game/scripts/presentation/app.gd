@@ -19,6 +19,8 @@ const CAMERA_ZOOM_STEP := 1.2
 const CAMERA_ZOOM_SMOOTHING := 10.0
 var world_root: WorldRoot
 var player: CharacterBody3D
+## This machine's movement input, a child of `player` (LocalPlayerInput).
+var player_input: LocalPlayerInput
 var camera: Camera3D
 var environment_settings: Environment
 var hud: DuskrootHud
@@ -84,6 +86,8 @@ var developer_stage := ""
 ## it before open_world(null); empty: AncientStage's default).
 var developer_ancient := ""
 var ancient_stage: AncientStage
+## The elementals' test stage (`--stage=elemental`, ElementalStage).
+var elemental_stage: ElementalStage
 var world_menu: WorldMenu
 var backdrop: SpaceBackdrop
 ## Observable application state (single owner: this script):
@@ -236,17 +240,21 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		world_root.seed_text = developer_seed
 	if world_root is GeneratedWorld: world_root.spawn_biome = developer_spawn_biome
 	var stage := world_root is GeneratedWorld and target==null and developer_stage==AncientStage.ID
+	var chamber := world_root is GeneratedWorld and target==null and developer_stage==ElementalStage.ID
 	if stage: AncientStage.configure(world_root)
+	if chamber: ElementalStage.configure(world_root)
 	add_child(world_root)
 	if stage: AncientStage.prepare(world_root,self)
+	if chamber: ElementalStage.prepare(world_root,self)
 	if world_root.has_signal("fallback_activated"):
 		world_root.fallback_activated.connect(_on_world_fallback)
 	player = Player.new()
 	player.name = "LocalRifthollow"
 	add_child(player)
+	player.actor_id = session.actor_id
+	player_input = LocalPlayerInput.attach(player)
 	# Physics waits for verified spawn ground; see _physics_process.
-	player.set_physics_process(false)
-	player.controls_enabled = false
+	player.stillness.hold_physics(PlayerStillness.LOADING)
 	reset_position()
 	world_root.set_focus(player.position)
 	player.read_ground(world_root)
@@ -264,6 +272,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		mobs.configure(world_root,player,session.world)
 		_configure_edit_authority()
 	if stage: ancient_stage = AncientStage.attach(self)
+	if chamber: elemental_stage = ElementalStage.attach(self)
 	spaces.open()
 	if target!=null:
 		menu_open = true
@@ -279,8 +288,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 ## (co-op, A5) the world keeps running.
 func set_world_paused(paused: bool) -> void:
 	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
-	# The stage keeps its mobs off (AncientStage.attach).
-	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null else null,base,tool_layer]:
+	# A stage keeps its mobs off (AncientStage.attach, ElementalStage.attach).
+	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null and elemental_stage==null else null,base,tool_layer]:
 		if node!=null and is_instance_valid(node):
 			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
 
@@ -306,14 +315,16 @@ func close_world(save: bool) -> bool:
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
 	spaces.close()
-	for node: Node in [base,mobs,player,world_root,ancient_stage]:
+	for node: Node in [base,mobs,player,world_root,ancient_stage,elemental_stage]:
 		if node!=null and is_instance_valid(node):
 			remove_child(node)
 			node.queue_free()
 	mobs = null
 	ancient_stage = null
+	elemental_stage = null
 	base = null
 	player = null
+	player_input = null
 	world_root = null
 	hud.player = null
 	hud.forget_progress()
@@ -333,7 +344,7 @@ func _configure_edit_authority() -> void:
 	var authority: TerrainEditAuthority = world_root.authority
 	if authority==null: return
 	authority.actor_position = func(actor: String) -> Variant:
-		return player.global_position if actor=="local" and player!=null and is_instance_valid(player) else null
+		return player.global_position if player!=null and is_instance_valid(player) and actor==player.actor_id else null
 	authority.occupants = func() -> Array: return ActorContact.occupants(get_tree(),player)
 	# The rift tool (A2) replaces the punch and the A1 developer brush.
 	tool = RiftTool.new()
@@ -449,7 +460,7 @@ func _advance_load() -> void:
 		reset_position()
 		focus = player.position+Vector3(0,0,-1)
 		place_camera()
-		player.set_physics_process(true)
+		player.stillness.release_physics(PlayerStillness.LOADING)
 	if load_job!=null and not load_job.done(): return
 	world_ready = true
 	if world_root is GeneratedWorld: world_root.behind_loading_screen = false
@@ -502,7 +513,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if started and not menu_open:
 		if event.is_action_pressed("jump"):
-			player.start_jump()
+			player_input.press(PlayerIntent.JUMP)
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact") and base!=null and base.interact():
@@ -515,12 +526,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact") and near_trace!=null and is_instance_valid(near_trace) and tool!=null \
-				and tool.read_trace("local",str(near_trace.get_meta("ancient",""))):
+				and tool.read_trace(player.actor_id,str(near_trace.get_meta("ancient",""))):
 			player.clips.play_gesture("interact")
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("sit"):
-			player.toggle_sit()
+			player_input.press(PlayerIntent.SIT)
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("emote_wave"):
@@ -613,8 +624,8 @@ func apply_atmosphere(night_factor: float) -> void:
 	RenderingServer.global_shader_parameter_set("night_factor",clampf(night_factor,0.0,1.0))
 	WaterfallSpray.set_night(night_factor)
 	if player != null:
-		player.set_night_glow_factor(night_factor)
-		player.set_glow_depth(dark)
+		player.glow.set_night_factor(night_factor)
+		player.glow.set_depth(dark)
 	if world_root != null:
 		world_root.set_night_factor(night_factor)
 
@@ -763,7 +774,7 @@ func show_menu() -> void:
 		world_menu.close()
 	menu_open = true
 	set_world_paused(started)
-	if player!=null: player.controls_enabled = false
+	if player!=null: player.stillness.block_input(PlayerStillness.MENU)
 	hud.hide()
 	# Title and world screens float in space; in-game menus darken the world.
 	menu_scrim.visible = started
@@ -804,7 +815,8 @@ func resume() -> void:
 	menu_open = false
 	menu_scrim.hide()
 	menu.hide()
-	player.controls_enabled = true
+	player.stillness.unblock_input(PlayerStillness.MENU)
+	player.stillness.unblock_input(PlayerStillness.NOT_STARTED)
 	hud.show()
 
 func confirm_load() -> void:

@@ -138,7 +138,7 @@ func _walks(seed_text: String, name: String, spot: Dictionary) -> void:
 		var deepest := INF
 		_press(walk.toward,true)
 		for i in range(WALK_FRAMES):
-			if walk.jump: app.player.start_jump()
+			if walk.jump: app.player.jump.start()
 			await physics_frame
 			var at: Vector3 = app.player.position
 			lowest = minf(lowest,at.y)

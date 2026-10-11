@@ -35,7 +35,7 @@ CORE_SETTING = 1.3                        # the dark setting behind a core gem, 
 # amber splinters (face tones as CRYSTAL_TONES, points up and down as multiples of the radius, lit
 # edge in metres, the most they lean in degrees).
 BAND_RIM, BAND_SHADE, BAND_LEAN = 0.016, 0.012, 0.45
-WISP = 0.07                               # a band thinner than this is a wisp
+WISP = 0.09                               # a band thinner than this is a wisp
 BAND_SIDES = {"out": 0, "in": -2, "top": 1, "bottom": -2, "rim": 1, "shade": -3, "streak": -1}
 # The wind's lines in a band from this width on (m): where across it, height, from and to which share of its length.
 BAND_STREAKS = ((0.08, ((0.3, 0.012, 0.06, 0.6), (-0.35, 0.011, 0.34, 0.92))), (0.045, ((0.1, 0.01, 0.2, 0.8),)))

@@ -26,13 +26,15 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: caves, discovery, rift passage built; cave creatures exported (game side open), elementals piloted;
-  tunnels (world.md §3.2): hollow layer, then bodies, view and light built (2 of 3); next the tool Graben, finds, water.
+- A4.8: caves with discovery, the way through a rift, finds (placeholders), light islands, wall spots and own mobs
+  built (world.md §3.2), earth elemental on its test stage (v1), three cave creatures in the game (play test open); tunnels: hollow layer, bodies, view and light built (2 of 3); next the tool Graben.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
   the play test. `test_eisschnepfe_gaits` wobbles (touch pose height, 3 of 6 runs red).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
+- Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
+  split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
 
 ## Next
 
@@ -53,8 +55,6 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Validation
 
-`python3 tools/check.py` runs the Godot import, the file audits, the roadmap
-check and `game/tests/`. The old suites were deleted on 2026-09-29 by the
-user's decision; each phase adds the tests that guard it. Performance is not
-checked during development; findings for the final test are collected in
-`Documentation/progress/performance.md`.
+`python3 tools/check.py` runs the Godot import, the file audits, the roadmap check and
+`game/tests/` (old suites deleted 2026-09-29; each phase adds the tests that guard it).
+Performance is not checked during development; findings: `Documentation/progress/performance.md`.

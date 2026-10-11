@@ -210,7 +210,7 @@ func interact() -> bool:
 var _serial := 0
 func _intent(op: String, fields: Dictionary) -> Dictionary:
 	_serial += 1
-	var intent := {"intent_id":"local:base:%d:%d" % [Time.get_ticks_msec(),_serial],"actor":"local","op":op,"base_revision":world.builds.revision()}
+	var intent := {"intent_id":"%s:base:%d:%d" % [app.player.actor_id,Time.get_ticks_msec(),_serial],"actor":app.player.actor_id,"op":op,"base_revision":world.builds.revision()}
 	intent.merge(fields)
 	return intent
 
@@ -227,11 +227,11 @@ func submit(op: String, fields: Dictionary) -> Dictionary:
 ## echo stays where they fell, they respawn at their core.
 func defeated() -> void:
 	var feet: Vector3 = app.player.global_position
-	var share: Dictionary = app.session.world.defeat("local")
-	var echo := world.builds.supply.drop_echo("local",feet,share)
+	var share: Dictionary = app.session.world.defeat(app.player.actor_id)
+	var echo := world.builds.supply.drop_echo(app.player.actor_id,feet,share)
 	if not echo.is_empty(): world.structures_changed.emit({"placed":[echo.id]})
 	# A4.5: the bed last slept in comes before the core.
-	var bed := world.structures.bed_of("local")
+	var bed := world.structures.bed_of(app.player.actor_id)
 	_bed = {}
 	_ladder = {}
 	_chair = {}
@@ -245,10 +245,10 @@ func defeated() -> void:
 		world.set_focus(foot)
 		_respawn_at = foot
 		_respawn_on_floor = true
-		app.player.set_physics_process(false)
+		app.player.stillness.hold_physics(PlayerStillness.RESPAWN)
 		say(DuskrootLocale.t("BASE_RESPAWN_ECHO") if not echo.is_empty() else DuskrootLocale.t("MSG_COLLAPSED"))
 		return
-	var core := world.builds.respawn_core("local")
+	var core := world.builds.respawn_core(app.player.actor_id)
 	if core.is_empty():
 		app.reset_position()
 	else:
@@ -262,7 +262,7 @@ func defeated() -> void:
 		world.set_focus(spot)
 		# Hold the body until the core's ground is resident and collides.
 		_respawn_at = spot
-		app.player.set_physics_process(false)
+		app.player.stillness.hold_physics(PlayerStillness.RESPAWN)
 	say(DuskrootLocale.t("BASE_RESPAWN_ECHO") if not echo.is_empty() else DuskrootLocale.t("MSG_COLLAPSED"))
 
 func _wait_for_respawn_ground() -> void:
@@ -272,7 +272,7 @@ func _wait_for_respawn_ground() -> void:
 	if hit.is_empty() or not world.has_ground(spot): return
 	app.player.position = spot if _respawn_on_floor else (hit.position as Vector3)+Vector3.UP*0.1
 	_respawn_on_floor = false
-	app.player.set_physics_process(true)
+	app.player.stillness.release_physics(PlayerStillness.RESPAWN)
 	_respawn_at = null
 	_sfx(&"sfx_ply_respawn")
 
@@ -303,7 +303,7 @@ func _update_home(delta: float) -> void:
 		var water := world.water_level_at(feet)
 		var view_floor := floor if is_nan(water) else maxi(floor,floori(water/TerrainEdits.STEP_METRES))
 		world.structure_view.depth_view.follow(column,view_floor,not room.is_empty(),feet,delta)
-	if at_home: app.session.world.home_regen("local",delta,int(room.get("comfort",0)))
+	if at_home: app.session.world.home_regen(app.player.actor_id,delta,int(room.get("comfort",0)))
 
 ## Comfort step of a room (user 2026-09-28): the number of different
 ## decoration kinds on its floor (table, chair, shelf, rug, plant, picture,
@@ -343,19 +343,19 @@ func _use_bed(id: String) -> void:
 	if int(app.session.world.state.minute)<EVENING:
 		if made.ok: say(DuskrootLocale.t("BASE_BED_SET"))
 		return
-	app.player.begin_scripted(floor_centre(bed),FACINGS[int(bed.rot)%4])
-	app.player.set_depth_radius(BED_DEPTH_RADIUS)
-	app.player.play_scripted("lie_down")
+	app.player.moves.begin(floor_centre(bed),FACINGS[int(bed.rot)%4])
+	app.player.figure.set_depth_radius(BED_DEPTH_RADIUS)
+	app.player.moves.play("lie_down")
 	_bed = {"id":id,"phase":"lie","timer":0.0,"foot":bed_foot(bed)}
 
 func _update_bed(delta: float) -> void:
 	_bed.timer = float(_bed.timer)+delta
-	var moving := Input.get_vector("move_left","move_right","move_up","move_down").length()>0.3
+	var moving: bool = app.player_input.move().length()>0.3
 	match str(_bed.phase):
 		"lie":
 			if moving: _wake(false)
-			elif app.player.scripted_clip_done():
-				app.player.play_scripted("sleep")
+			elif app.player.moves.clip_done():
+				app.player.moves.play("sleep")
 				_sfx(&"sfx_vox_yawn")
 				_bed.phase = "asleep"
 				_bed.timer = 0.0
@@ -374,23 +374,23 @@ func _update_bed(delta: float) -> void:
 			if _step_fade(1.0):
 				woke_in_bed = true
 				app.session.world.next_day()
-				app.session.world.rest("local")
+				app.session.world.rest(app.player.actor_id)
 				_bed.phase = "light"
 				_bed.timer = -0.4
 		"light":
 			if _step_fade(0.0): _wake(true)
 		"wake":
-			if app.player.scripted_clip_done():
-				app.player.end_scripted(_bed.foot)
+			if app.player.moves.clip_done():
+				app.player.moves.end(_bed.foot)
 				if bool(_bed.get("rested",false)):
 					say(DuskrootLocale.t("BASE_RESTED"))
 					_sfx(&"sfx_ply_rested")
 				_bed = {}
 
-## Every player of the world lies in a bed (single player: only "local").
+## Every player of the world lies in a bed (single player: only this machine's actor).
 func _all_asleep() -> bool:
 	for player_id: String in app.session.world.state.players:
-		if player_id!="local": return false
+		if player_id!=app.player.actor_id: return false
 	return true
 
 ## The fade toward `goal` alpha in hard steps (no interpolation); true when reached.
@@ -403,7 +403,7 @@ func _step_fade(goal: float) -> bool:
 func _wake(rested: bool) -> void:
 	if _bed.is_empty(): return
 	_fade.color.a = 0.0
-	app.player.play_scripted("get_up")
+	app.player.moves.play("get_up")
 	_bed.phase = "wake"
 	_bed.rested = rested
 
@@ -415,30 +415,30 @@ func _sit_on_chair(id: String) -> void:
 	var facing: String = FACINGS[int(chair.rot)%4]
 	if not app.player.visual.sprite_frames.has_animation("sit_chair_down_"+facing): return
 	var seat := floor_centre(chair)
-	app.player.begin_scripted(seat,facing)
-	app.player.play_scripted("sit_chair_down")
+	app.player.moves.begin(seat,facing)
+	app.player.moves.play("sit_chair_down")
 	_sfx(&"sfx_bld_chair_sit")
 	var ahead := OctantFacing.screen_vector(facing)
 	var forward: Vector3 = app.player.movement_vector(ahead,false).normalized()
 	_chair = {"id":id,"phase":"down","stand":seat+forward*CHAIR_STAND_OFF}
 
 func _update_chair() -> void:
-	var moving := Input.get_vector("move_left","move_right","move_up","move_down").length()>0.3
+	var moving: bool = app.player_input.move().length()>0.3
 	match str(_chair.phase):
 		"down":
-			if app.player.scripted_clip_done():
-				app.player.play_scripted("sit_chair")
+			if app.player.moves.clip_done():
+				app.player.moves.play("sit_chair")
 				_chair.phase = "sit"
 		"sit":
 			if moving: _rise_from_chair()
 		"up":
-			if app.player.scripted_clip_done():
-				app.player.end_scripted(_chair.stand)
+			if app.player.moves.clip_done():
+				app.player.moves.end(_chair.stand)
 				_chair = {}
 
 func _rise_from_chair() -> void:
 	if str(_chair.get("phase",""))=="up": return
-	app.player.play_scripted("sit_chair_up")
+	app.player.moves.play("sit_chair_up")
 	_chair.phase = "up"
 	_sfx(&"sfx_bld_chair_rise")
 
@@ -456,11 +456,11 @@ func _grab_ladder(id: String, from_top: bool) -> void:
 	_ladder = {"id":id,"centre":centre,"bottom":bottom,"top":top,"facing":FACINGS[int(ladder.rot)%4],"phase":"climb","step":-1,"timer":0.0,
 		"edge":Vector3((exit.column.x+0.5)*TerrainEdits.COLUMN_METRES,top,(exit.column.y+0.5)*TerrainEdits.COLUMN_METRES)}
 	var height := top-CLIMB_REACH if from_top else bottom+0.05
-	app.player.begin_scripted(Vector3(centre.x,height,centre.z),str(_ladder.facing))
-	app.player.play_scripted("climb",0.0)
+	app.player.moves.begin(Vector3(centre.x,height,centre.z),str(_ladder.facing))
+	app.player.moves.play("climb",0.0)
 
 func _update_ladder(delta: float) -> void:
-	if world.structures.piece(str(_ladder.id)).is_empty() or Input.is_action_just_pressed("jump"):
+	if world.structures.piece(str(_ladder.id)).is_empty() or app.player_input.jump_just_pressed():
 		_let_go()
 		return
 	var player: Node3D = app.player
@@ -478,18 +478,18 @@ func _update_ladder(delta: float) -> void:
 				Vector3((centre.x+edge.x)*0.5,top-0.05,(centre.z+edge.z)*0.5),edge]
 			player.position = spots[step]
 		if float(_ladder.timer)>=0.8:
-			app.player.end_scripted((_ladder.edge as Vector3)+Vector3.UP*0.05)
+			app.player.moves.end((_ladder.edge as Vector3)+Vector3.UP*0.05)
 			_ladder = {}
 		return
-	var axis := -Input.get_vector("move_left","move_right","move_up","move_down").y
+	var axis: float = -app.player_input.move().y
 	var y := player.position.y+axis*CLIMB_SPEED*delta
 	if axis>0.2 and y>=top-CLIMB_REACH:
 		_ladder.phase = "exit"
 		_ladder.timer = 0.0
-		app.player.play_scripted("climb_exit")
+		app.player.moves.play("climb_exit")
 		return
 	if axis<-0.2 and y<=bottom:
-		app.player.end_scripted(Vector3(centre.x,bottom+0.05,centre.z))
+		app.player.moves.end(Vector3(centre.x,bottom+0.05,centre.z))
 		_ladder = {}
 		return
 	var climbed := clampf(y,bottom,top-CLIMB_REACH)
@@ -499,14 +499,14 @@ func _update_ladder(delta: float) -> void:
 		if app.audio!=null: app.audio.play(&"sfx_step_ladder",player.global_position)
 	player.position.y = climbed
 	# Up plays the loop forward, down backwards; holding still keeps the pose.
-	if absf(axis)>0.2: app.player.play_scripted("climb",1.0,axis<0.0)
-	else: app.player.play_scripted("climb",0.0)
+	if absf(axis)>0.2: app.player.moves.play("climb",1.0,axis<0.0)
+	else: app.player.moves.play("climb",0.0)
 
 func _sfx(id: StringName) -> void:
 	if app.audio!=null: app.audio.play(id)
 
 func _let_go() -> void:
 	if _ladder.is_empty(): return
-	app.player.end_scripted(app.player.position)
+	app.player.moves.end(app.player.position)
 	_ladder = {}
 

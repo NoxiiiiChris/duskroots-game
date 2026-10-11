@@ -90,6 +90,42 @@ func is_open_ground(x: float, z: float) -> bool:
 		if other.is_empty() or other.kind!="ground" or other.level!=cell.level: return false
 	return true
 
+## The first wall a level line from `from` meets within `reach` (m) along
+## `direction` (its y is ignored): ground, dug or built, that stands at
+## least CaveLayout.WALL_STEPS over the height of `from`. {point (on the
+## wall's face, at the height of `from`), normal (away from the wall),
+## distance (m)}, or {} for none. Read from the columns as they stand (also
+## where no chunk is resident), so a wall the player dug away is gone.
+func wall_toward(from: Vector3, direction: Vector3, reach: float) -> Dictionary:
+	var way := Vector2(direction.x,direction.z)
+	if world.authority==null or way.is_zero_approx() or reach<=0.0: return {}
+	way = way.normalized()
+	var metres := TerrainEdits.COLUMN_METRES
+	var start := Vector2(from.x,from.z)
+	var column := TerrainEdits.column_at(start.x,start.y)
+	var limit := floori(from.y/TerrainEdits.STEP_METRES)+CaveLayout.WALL_STEPS
+	var step := Vector2i(int(signf(way.x)),int(signf(way.y)))
+	# Distance along the way to the next column border on each axis.
+	var next := Vector2(INF,INF)
+	var span := Vector2(INF,INF)
+	for axis in range(2):
+		if step[axis]==0: continue
+		var border := float(column[axis]+(1 if step[axis]>0 else 0))*metres
+		next[axis] = (border-start[axis])/way[axis]
+		span[axis] = metres/absf(way[axis])
+	while true:
+		var axis := 0 if next.x<=next.y else 1
+		var distance: float = next[axis]
+		if distance>reach: return {}
+		column[axis] += step[axis]
+		next[axis] += span[axis]
+		if world.authority.height(column)<limit: continue
+		var normal := Vector3.ZERO
+		normal[0 if axis==0 else 2] = -float(step[axis])
+		var at := start+way*distance
+		return {"point":Vector3(at.x,from.y,at.y),"normal":normal,"distance":distance}
+	return {}
+
 ## Nearest open cell centre to (x, z) within `rings` cells, in the same
 ## resident chunk data; empty when none (deterministic ring order).
 func open_spot_near(x: float, z: float, rings: int = 3) -> Dictionary:

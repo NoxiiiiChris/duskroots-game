@@ -457,6 +457,31 @@ base pitch; the player uses the neutral set.
 | `sfx_cr_gaia_hurt` | Gaiathyr hit (hit react, stagger) | 5 | 1 | no | 0.5 | SFX | L | Giant stone creature struck hard, sharp crack of rock chipping and a short deep throaty grunt of pain, stone chips scattering, close-mic, dry |
 | `sfx_cr_gaia_calm` | Gaiathyr calmed: sinks down and bows (end of the fight) | 5 | 4 | no | 0.3 | SFX | L | Ancient stone giant letting out a long deep throaty sigh and settling down onto the ground, rock joints grinding to rest, a low mineral hum slowly dying away |
 
+Earth elemental, the Geröllwächter (user 2026-10-10: grinding stone and rubble, a deep growl as its voice, a bright
+resinous ring for its amber; no animal sound). Cued by `ElementalActor.sound` (`sfx_cr_elem_<element>_<event>`):
+
+| ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
+|---|---|---|---|---|---|---|---|---|
+| `sfx_cr_elem_earth_assemble` | the heap puts itself together (assemble, 2.1 s) | 3 | 2.5 | no | 0.6 | SFX | L | A heap of heavy rocks grinding and rising off the ground one after another, stones clacking into place, a swirling rush of dust and gravel building up, ending in a low rocky growl, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_fall_apart` | it falls back into a heap (fall_apart, 1.6 s) | 3 | 2.0 | no | 0.6 | SFX | L | A whirl of dust dying down while heavy rocks drop one by one onto a pile, stones thudding and clattering on stone, gravel trickling out, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_whirl_loop` | its whirl turns while it is up (loop at the figure) | 1 | 15 | yes | 0.4 | SFX | L | Clearly audible steady whirl of dust and gravel grinding round and round, pebbles rattling and sand hissing in a circling rush with a low stony rumble, full and present, no music, no voices |
+| `sfx_cr_elem_earth_hurt` | a hit lands on it | 4 | 0.8 | no | 0.6 | SFX | L | A hard blow cracking against a boulder, stone chips flying off, a short low rocky grunt, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_phase_change` | below half health it rears up (phase_change, 1.6 s) | 3 | 2.5 | no | 0.6 | SFX | L | A rock creature sagging with a slow stony groan, then rearing up with a deep grinding roar of rocks, its dust whirl surging wider, amber crystals ringing with a bright resinous chime, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_death` | its stones burst apart and rain down (death, 1.7 s) | 3 | 2.5 | no | 0.6 | SFX | L | A boulder creature bursting apart with a sharp rocky crack, stones raining down and thudding onto the ground in a wide heap, a last bright resinous crystal ring fading, gravel settling, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_blow_throw` | the fist is thrown (blow, launch pose) | 4 | 0.8 | no | 0.6 | SFX | L | A heavy stone fist hurled through the air, a short deep whoosh with a gritty rattle of pebbles, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_blow_hit` | the thrown fist strikes the ground | 4 | 1.2 | no | 0.6 | SFX | L | A heavy stone fist smashing into rocky ground, deep compact thud, stone cracking and chips scattering, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_fist_pull` | the stuck fist works itself loose | 3 | 1.0 | no | 0.6 | SFX | L | A stone fist wrenched out of cracked rock, grinding twist, a pop of loosened stones and gravel falling back, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_blow_catch` | the hand comes back to the body | 3 | 0.7 | no | 0.6 | SFX | L | A heavy rock caught and locked back into place, short solid stone clack with a dull thump, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_slam_hit` | both fists come down (ground slam) | 4 | 1.8 | no | 0.6 | SFX | L | Two massive stone fists slamming the ground together, earth-shaking boom, rock splitting, a ring of rubble and dust bursting outward, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_rush_start` | it gathers itself for the whirl rush | 3 | 1.6 | no | 0.6 | SFX | L | A dust whirl winding up fast and tearing forward, gravel roaring and rocks grinding as a heavy mass rams ahead, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_rush_hit` | the rush rams somebody | 3 | 0.8 | no | 0.6 | SFX | L | A heavy mass of rock ramming into a body, blunt hard thud with a spray of gravel, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_throw` | the splinters leave its hand (splinter throw) | 3 | 0.8 | no | 0.6 | SFX | L | Three sharp crystal shards flung through the air, quick triple whoosh with a bright resinous glassy ring, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_splinter_hit` | a splinter hits | 4 | 0.6 | no | 0.6 | SFX | L | A sharp amber crystal shard striking and shattering, bright brittle crack with tiny fragments tinkling on stone, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_columns_start` | it digs into the ground and heaves (rock columns) | 3 | 1.4 | no | 0.6 | SFX | L | A stone hand digging into rock and heaving upward, deep grinding scrape, the ground groaning and cracking open, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_column_hit` | one rock column breaks out of the ground | 4 | 1.0 | no | 0.6 | SFX | L | A rock column bursting up out of stone ground, sharp crack and a deep upward thrust of grinding rock, rubble scattering at its foot, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_shell_start` | it pulls its stones tight (stone shell) | 3 | 1.4 | no | 0.6 | SFX | L | Slabs of rock torn up from the ground and pulled tight round a body, grinding stone closing in and locking with heavy clacks, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_shell_hit` | the shell bursts outward as a ring | 3 | 1.6 | no | 0.6 | SFX | L | A shell of rock slabs bursting outward in all directions, explosive stony crack, slabs flying and crashing down in a ring, a bright resinous crystal ring on top, close-mic, dry, isolated |
+
 ### 4.11 Mystery, Ancients, night and caves
 
 | ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |

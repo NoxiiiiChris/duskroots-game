@@ -63,9 +63,16 @@ const WAVES := Vector2(0.5,1.5)
 const ATTEMPTS := 12
 const SLOT_TRIES := 8
 const DIRS := [Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
+## A neighbouring cell this much higher is a wall (1.5 m, the cliff rule).
+const WALL_STEPS := 6
 enum {HALL, LANDING, SIDE}
 
 var tier := 0
+## The rift this cave lies behind and that rift's element (TerrainRifts
+## .ELEMENTS; "" unknown). The element shapes no rock: it colours the cave's
+## crystals and its creatures (CaveFinds, the cave creatures).
+var id := ""
+var element := ""
 ## [{kind, slot, centre (m), radius (m), level (steps), storey, phase, lobes}]
 ## in build order; rooms[0] is the arrival hall.
 var rooms: Array[Dictionary] = []
@@ -81,11 +88,13 @@ var _levels := {}
 
 ## The cave of `id` (the rift's id, RiftSites) at `tier`, or null for
 ## arguments no cave can be made of.
-static func create(seed: WorldSeed, id: String, cave_tier: int) -> CaveLayout:
+static func create(seed: WorldSeed, id: String, cave_tier: int, of_element: String = "") -> CaveLayout:
 	if seed==null or id.is_empty() or cave_tier<0 or cave_tier>=TIER_COUNT: return null
 	for roll in range(ATTEMPTS+1):
 		var layout := CaveLayout.new()
 		layout.tier = cave_tier
+		layout.id = id
+		layout.element = of_element
 		layout.attempt = roll
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed.domain_hash("cave-layout","%s|%d|%d" % [id,cave_tier,roll]).substr(0,15).hex_to_int()
@@ -101,6 +110,15 @@ func level(x: int, y: int) -> int:
 
 func carved(x: int, y: int) -> bool:
 	return _levels.has(Vector2i(x,y))
+
+## The sides (DIRS) on which a carved cell meets a wall: solid rock, or a
+## floor at least WALL_STEPS higher. Empty for a cell that is not carved.
+func wall_sides(x: int, y: int) -> Array[Vector2i]:
+	var sides: Array[Vector2i] = []
+	if not carved(x,y): return sides
+	for side: Vector2i in DIRS:
+		if level(x+side.x,y+side.y)-level(x,y)>=WALL_STEPS: sides.append(side)
+	return sides
 
 ## The storey (0: the arrival's) a floor level belongs to.
 func storey_of(steps: int) -> int:

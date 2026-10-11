@@ -189,6 +189,15 @@ def check_roadmap() -> None:
         raise SystemExit(result.stderr.strip() or 'Roadmap check failed')
 
 
+def check_key_ramps() -> None:
+    """The game's copy of the creatures' key ramps (KeyRamp) matches their character.json."""
+    result = subprocess.run([sys.executable, str(root / 'tools/blender_pixel/key_ramps_export.py'), '--check'],
+                            capture_output=True, text=True)
+    print(result.stdout.strip())
+    if result.returncode:
+        raise SystemExit(result.stderr.strip() or 'Key ramp check failed')
+
+
 def check_menu_assets() -> None:
     """A4.95: the input icons and the menu codex frames match their provenance
     (hashes, nothing unlisted); the icons are also rebuilt from the archived
@@ -228,6 +237,9 @@ commands = [
     ('cliff-drop-tests', ['--headless', '--script', 'res://tests/test_cliff_drops.gd']),
     # A4.8: caves (layouts per rift and tier walked to everywhere, rift sites).
     ('cave-tests', ['--headless', '--script', 'res://tests/test_caves.gd']),
+    # A4.8: what a cave holds (finds, ores by depth, light islands, wall and
+    # thread spots, the spawn plan per tier, the four ores as materials).
+    ('cave-find-tests', ['--headless', '--script', 'res://tests/test_cave_finds.gd']),
     # A4.8: stepping through a rift in the real app (the cave as the app's
     # world, the parked overworld, the cave's own saved edits, world deletion).
     ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
@@ -289,9 +301,30 @@ commands = [
     # The Slime's habitat (2026-10-09): groups by the biome, home ground,
     # the day's parts, the leaf slime's rest, each element's own ground.
     ('slime-habitat-tests', ['--headless', '--script', 'res://tests/test_slime_habitat.gd']),
+    # Elementals (2026-10-10): the earth elemental led through its states on
+    # its test stage (the export with hand layers, waking, the attack choice,
+    # every attack's blow, the free fist, the second phase, leaving, death).
+    ('elemental-tests', ['--headless', '--script', 'res://tests/test_elemental.gd']),
+    # Cave creatures (2026-10-10): Erzknacker, Hohlspinne and the Glimmfalter
+    # swarm led outside a world (paces against their gait tables, only planned
+    # clips, their minds, attacks, the thread, the swarm), the key ramps.
+    ('cave-creature-tests', ['--headless', '--script', 'res://tests/test_cave_creatures.gd']),
+    # The player's trajectory (player simulation plan, P1): scripted input on
+    # a fixed stage against the golden record; one tick per frame.
+    ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
+    # The scripted moves the base drives (a ladder's climb and its release),
+    # on a test world: what the trajectory test's stage cannot show.
+    ('scripted-move-tests', ['--headless', '--script', 'res://tests/test_scripted_moves.gd']),
+    # What a save holds, byte for byte: the same play of the authority
+    # writes the golden save, and the golden save survives load and write.
+    ('save-identity-tests', ['--headless', '--script', 'res://tests/test_save_identity.gd']),
+    # The authority's player tick without an app: clock, day change, sprint,
+    # effects, the respawn wait and when a save is due.
+    ('authority-tick-tests', ['--headless', '--script', 'res://tests/test_authority_tick.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
+check_key_ramps()
 check_typography()
 check_hud_assets()
 check_surface_textures()

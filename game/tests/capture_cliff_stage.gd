@@ -138,7 +138,7 @@ func run() -> void:
 	player.set_physics_process(false)
 	player.controls_enabled = false
 	app.apply_atmosphere(night)
-	player.set_night_glow_factor(night)
+	player.glow.set_night_factor(night)
 	var directory := ProjectSettings.globalize_path("res://../artifacts/cliff-stage")
 	DirAccess.make_dir_recursive_absolute(directory)
 	for name: String in shots:

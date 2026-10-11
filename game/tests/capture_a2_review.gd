@@ -118,6 +118,7 @@ func _stroke(mode: int, template: String, steps: int, cells: Array[Vector2i], na
 
 func _point_at(point: Vector3) -> Vector2:
 	var screen: Vector2 = app.camera.unproject_position(point)
+	app.tool.aimer.pointer = RiftToolAim.Pointer.HELD
 	Input.warp_mouse(screen)
 	var motion := InputEventMouseMotion.new()
 	motion.position = screen

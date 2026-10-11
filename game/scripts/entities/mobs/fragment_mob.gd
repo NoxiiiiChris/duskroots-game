@@ -451,6 +451,12 @@ func to_player() -> Vector3:
 	to.y = 0.0
 	return to
 
+## The way from the body to `point` on the ground plane.
+func way_to(point: Vector3) -> Vector3:
+	var to := point-global_position
+	to.y = 0.0
+	return to
+
 func player_distance() -> float:
 	return to_player().length() if is_instance_valid(player) else INF
 

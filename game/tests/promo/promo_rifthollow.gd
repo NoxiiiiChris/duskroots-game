@@ -135,8 +135,8 @@ func _prepare() -> void:
 	match cap.shot:
 		"wake":
 			# Sleep and get_up exist in the four diagonals only (bed facings).
-			app.player.begin_scripted(app.player.global_position,"south-east")
-			app.player.play_scripted("sleep")
+			app.player.moves.begin(app.player.global_position,"south-east")
+			app.player.moves.play("sleep")
 		"stone","ash": app.player.facing = "west"
 		"root": app.player.facing = "west"
 		"walk": app.player.facing = "east"
@@ -158,12 +158,12 @@ func _drift(frames: int) -> void:
 func _wake(frames: int) -> void:
 	await _hold(WAKE_SLEEP_FRAMES)
 	cap.mark("rise")
-	app.player.play_scripted("get_up")
+	app.player.moves.play("get_up")
 	var rising := 0
-	while not app.player.scripted_clip_done():
+	while not app.player.moves.clip_done():
 		await cap.step()
 		rising += 1
-	app.player.end_scripted(app.player.global_position)
+	app.player.moves.end(app.player.global_position)
 	await _hold(GESTURE_FRAMES/2)
 	cap.mark("stretch")
 	app.player.clips.play_gesture("idle_stretch")

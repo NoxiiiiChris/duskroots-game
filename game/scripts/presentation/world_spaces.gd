@@ -136,7 +136,7 @@ func enter(through: Dictionary) -> bool:
 	if busy() or in_cave() or overworld==null or overworld.status!="READY" or overworld.is_stage(): return false
 	var id := str(through.get("id",""))
 	if TerrainRifts.region_from_id(id)==null: return false
-	var layout := CaveLayout.create(WorldSeed.create(overworld.seed_text),id,int(through.tier))
+	var layout := CaveLayout.create(WorldSeed.create(overworld.seed_text),id,int(through.tier),str(through.get("element","")))
 	if layout==null: return false
 	_return_position = app.player.position
 	_hold_player()
@@ -167,7 +167,7 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 		_kept.erase(id)
 	CaveMemory.show(memory)
 	rift = through
-	_mount(cave,null,[RiftGates.exit_gate(layout,through)])
+	_mount(cave,[RiftGates.exit_gate(layout,through)])
 	_gate = gates.fixed[0].origin
 	app.tool.take_over(_overworld.tool)
 	_state = LOADING
@@ -266,8 +266,8 @@ func _process(delta: float) -> void:
 		gates.point_out(app.player.global_position,not busy() and app.started and not app.menu_open)
 
 func _hold_player() -> void:
-	app.player.set_physics_process(false)
-	app.player.controls_enabled = false
+	app.player.stillness.hold_physics(PlayerStillness.TRAVEL)
+	app.player.stillness.block_input(PlayerStillness.TRAVEL)
 	app.player.velocity = Vector3.ZERO
 
 ## The way out of this space through the gate at `gate`: the rift draws the
@@ -314,7 +314,7 @@ func _land() -> void:
 	_state = IDLE
 	if app.tool!=null: app.tool.visible = true
 	app.player.fall_watch.forget()
-	app.player.controls_enabled = true
+	app.player.stillness.unblock_input(PlayerStillness.TRAVEL)
 	arrived.emit(str(rift.get("id","")))
 
 ## The raster's reach from its centre (m; at -SOG_BAND nothing is left).
@@ -347,19 +347,23 @@ func _arrive(position: Vector3) -> void:
 	app.focus = position+Vector3(0,0,-1)
 	app.place_camera()
 	app.world_root.set_focus(position)
-	player.set_physics_process(true)
+	player.stillness.release_physics(PlayerStillness.TRAVEL)
 	# The other side opens from its gate.
 	if in_cave(): _sog_centre = (app.world_root as GeneratedWorld).cave.exit_centre
 	_sog_time = 0.0
 	_state = OPENING
 	_set_sog(-SOG_BAND)
 
-## Makes `world` the app's world with everything bound to it.
-func _mount(world: GeneratedWorld, mobs: MobDirector, fixed_gates: Array[Dictionary]) -> void:
+## Makes the cave `world` the app's world with everything bound to it: its
+## own mobs (CaveSpawns), its gates and glows.
+func _mount(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> void:
 	app.world_root = world
-	app.mobs = mobs
 	app.near_trace = null
 	app.add_child(world)
+	app.mobs = MobDirector.new()
+	app.mobs.name = "CaveMobs"
+	app.add_child(app.mobs)
+	app.mobs.configure(world,app.player,app.session.world)
 	app.player.position = world.spawn_point()
 	app._configure_edit_authority()
 	gates = _furnish(world,fixed_gates)
