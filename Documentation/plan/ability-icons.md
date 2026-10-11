@@ -234,7 +234,7 @@ icon is the skill `.claude/skills/duskroot-icons`.
   around the disc (with the tree, A6).
 - The play test of the player HUD and the status effects (§10); the sounds
   and the figure's feedback of the new effects (after the play test, user
-  2026-10-11); a source for snared and a cold world source.
+  2026-10-11); a cold world source.
 
 Decided 2026-10-11: the HUD's text stays the screen font drawn crisp, as on
 the wheel; the unused parts of the old HUD art (`art/2d/ui/hq_v3`) are
@@ -274,10 +274,10 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   | Effect | Does | Source | Repeat |
   |---|---|---|---|
   | burn | flame damage over time | lava, slag, Glutkäfer | stacks to 3 |
-  | poisoned | nature damage over time | nature slime (Hohlspinne later) | stacks to 3 |
+  | poisoned | nature damage over time | nature slime, the Hohlspinne's bite | stacks to 3 |
   | chilled | slower | frost mobs | refreshes |
   | wet | nothing by itself | wading, swimming; 20 s after | refreshes |
-  | snared | much slower | no source yet (web, roots) | refreshes |
+  | webbed | slower | the Hohlspinne's web lump (roots later) | refreshes |
   | frozen | no movement for 1 s | cold on a wet and chilled body | refreshes |
   | slag, stagger, fire_ward | as before | as before | refreshes |
 

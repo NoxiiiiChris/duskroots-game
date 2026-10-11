@@ -72,8 +72,9 @@ model gate with the rebuilt Glimmfalter) is in
 [domains/entities/cave-creatures-brief.md](../domains/entities/cave-creatures-brief.md); how the models are
 built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-09: the three models, their
 rigs and all clips are approved and exported as runtime v1 (with the web lump and the rock splinters as small
-figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is open. The cave space
-and the spawn sites belong to the cave package.
+figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is built (2026-10-10:
+actors, minds, the key-ramp swap, cave spawns; brief, "The game package as built"; the user's play test is open).
+The cave space and the spawn sites belong to the cave package.
 
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
 

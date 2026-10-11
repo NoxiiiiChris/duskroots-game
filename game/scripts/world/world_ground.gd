@@ -19,7 +19,22 @@ const BIOME_CLEAR_STEPS := 1
 ## Pools within this margin (m) of a spot keep it from being open ground.
 const OPEN_POOL_MARGIN := 0.4
 
+## Feet this far (steps) under a hollow's floor still stand in it (a body
+## settles a little into its floor's collision).
+const HOLLOW_SUNK := 1
+
 var world: GeneratedWorld
+
+## The hollow [floor, ceiling] (steps) a body with its feet at `position`
+## stands in (A4.8 tunnels); empty on open ground and on the land above one.
+func hollow_at(position: Vector3) -> PackedInt32Array:
+	if world.authority==null or world.authority.hollows.is_empty(): return PackedInt32Array()
+	return world.authority.hollows.span_at(TerrainEdits.column_at(position.x,position.z),roundi(position.y/TerrainEdits.STEP_METRES),HOLLOW_SUNK)
+
+## Under a tunnel's roof: what lies on the surface above (water, snow,
+## cover, props, lava) is not where this body stands.
+func roofed(position: Vector3) -> bool:
+	return not hollow_at(position).is_empty()
 
 static func create(owner: GeneratedWorld) -> WorldGround:
 	var result := WorldGround.new()
@@ -138,6 +153,7 @@ func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 ## Inside lava: a generated lava stream or lake that still carries it, or a
 ## course of lava (TerrainWater), within TerrainAsh.HEAT_HEIGHT above it.
 func lava_at(position: Vector3) -> bool:
+	if roofed(position): return false
 	var value: Variant = liquid_at(TerrainEdits.column_at(position.x,position.z))
 	if value!=null and (value as Vector4i).z&TerrainWater.FLAG_LAVA:
 		return position.y<=TerrainContourStream.surface((value as Vector4i).x)+TerrainAsh.HEAT_HEIGHT

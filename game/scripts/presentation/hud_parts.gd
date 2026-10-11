@@ -15,7 +15,7 @@ const SYMBOL_PLACE := "symbol_place"
 ## The vials' symbols in the order health, rift energy, stamina.
 const VITALS := ["vital_health","vital_energy","vital_stamina"]
 ## The atlas' cells in reading order (hud_parts.py STATUS).
-const STATUS := ["burn","poisoned","chilled","wet","snared","slag",
+const STATUS := ["burn","poisoned","chilled","wet","webbed","slag",
 	"stagger","frozen","bleed","blind","weak","vulnerable",
 	"exhausted","rested","fed","strength","haste","ward",
 	"regeneration","fire_ward","frost_ward","poison_ward","rift_charged","unknown"]

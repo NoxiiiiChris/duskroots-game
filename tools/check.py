@@ -189,6 +189,15 @@ def check_roadmap() -> None:
         raise SystemExit(result.stderr.strip() or 'Roadmap check failed')
 
 
+def check_key_ramps() -> None:
+    """The game's copy of the creatures' key ramps (KeyRamp) matches their character.json."""
+    result = subprocess.run([sys.executable, str(root / 'tools/blender_pixel/key_ramps_export.py'), '--check'],
+                            capture_output=True, text=True)
+    print(result.stdout.strip())
+    if result.returncode:
+        raise SystemExit(result.stderr.strip() or 'Key ramp check failed')
+
+
 def check_menu_assets() -> None:
     """A4.95: the input icons and the menu codex frames match their provenance
     (hashes, nothing unlisted); the icons are also rebuilt from the archived
@@ -234,6 +243,14 @@ commands = [
     # A4.8: stepping through a rift in the real app (the cave as the app's
     # world, the parked overworld, the cave's own saved edits, world deletion).
     ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
+    # A4.8 tunnels, the hollow layer: spans under intact ground, crossing and
+    # joining, the break-through rule, validation, the mesh with its collision
+    # and the open mouth, save/load exact and failing closed, undo and redo.
+    ('hollow-tests', ['--headless', '--script', 'res://tests/test_hollows.gd']),
+    # A4.8 tunnels, bodies, view and light: the ground under a body in a
+    # tunnel and above it, footing and ground rays on the mesher's collision,
+    # the way to the open air and its dark, the local tunnel view.
+    ('tunnel-body-tests', ['--headless', '--script', 'res://tests/test_tunnel_bodies.gd']),
     # The damage numbers (text, colours, bundles of steady damage, the switch).
     ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
     # Water plants (2026-10-08): the scatter's water layer on the natural
@@ -288,6 +305,10 @@ commands = [
     # its test stage (the export with hand layers, waking, the attack choice,
     # every attack's blow, the free fist, the second phase, leaving, death).
     ('elemental-tests', ['--headless', '--script', 'res://tests/test_elemental.gd']),
+    # Cave creatures (2026-10-10): Erzknacker, Hohlspinne and the Glimmfalter
+    # swarm led outside a world (paces against their gait tables, only planned
+    # clips, their minds, attacks, the thread, the swarm), the key ramps.
+    ('cave-creature-tests', ['--headless', '--script', 'res://tests/test_cave_creatures.gd']),
     # The player's trajectory (player simulation plan, P1): scripted input on
     # a fixed stage against the golden record; one tick per frame.
     ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
@@ -303,6 +324,7 @@ commands = [
 ]
 check_duskroot_naming()
 check_roadmap()
+check_key_ramps()
 check_typography()
 check_hud_assets()
 check_surface_textures()

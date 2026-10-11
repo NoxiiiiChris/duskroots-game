@@ -30,7 +30,7 @@ import parts_export
 RUNTIME = parts_export.ROOT / "game/assets/runtime/ui/hud"
 SHIPPED = "v1"              # the version HudParts loads (game/scripts/presentation/hud_parts.gd)
 # The status atlas' cells in reading order; HudParts.STATUS mirrors it.
-STATUS = ("burn", "poisoned", "chilled", "wet", "snared", "slag",
+STATUS = ("burn", "poisoned", "chilled", "wet", "webbed", "slag",
           "stagger", "frozen", "bleed", "blind", "weak", "vulnerable",
           "exhausted", "rested", "fed", "strength", "haste", "ward",
           "regeneration", "fire_ward", "frost_ward", "poison_ward", "rift_charged", "unknown")

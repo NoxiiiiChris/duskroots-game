@@ -30,6 +30,8 @@ const PRESETS := {
 	"splash":{"count":6,"speed":[0.3,0.7],"up":[0.8,1.4],"gravity":7.0,"drag":1.0,"life":[0.3,0.5],"size":[1,2],"shade":0.3},
 	# Status feedback on the figure (fragment mobs 2026-09-29): burning embers rise, rime drifts down.
 	"embers":{"count":3,"speed":[0.05,0.2],"up":[0.5,1.0],"gravity":-0.8,"drag":1.2,"life":[0.5,0.9],"size":[1,2],"shade":0.3},
+	# Sparks struck off a hard thing (the Erzknacker's mandibles on its vein).
+	"sparks":{"count":5,"speed":[0.6,1.6],"up":[0.6,1.6],"gravity":7.0,"drag":1.0,"life":[0.18,0.35],"size":[1,1],"shade":0.0},
 	"rime":{"count":3,"speed":[0.1,0.3],"up":[0.1,0.3],"gravity":0.6,"drag":2.0,"life":[0.5,0.8],"size":[1,1],"shade":0.2},
 	# Water rings round wading and swimming legs (user 2026-09-30): flat, outward, no lift.
 	"ripple":{"count":14,"speed":[0.75,0.85],"up":[0.0,0.0],"gravity":0.0,"drag":2.2,"life":[0.45,0.6],"size":[1,1],"shade":0.35},

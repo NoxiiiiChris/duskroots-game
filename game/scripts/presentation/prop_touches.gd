@@ -63,7 +63,8 @@ func _physics_process(_delta: float) -> void:
 		var step: Vector3 = at-_last.get(id,at)
 		_last[id] = at
 		step.y = 0.0
-		if step.length()<MIN_STEP: continue
+		# A body in a tunnel touches nothing that stands on the land above it.
+		if step.length()<MIN_STEP or world.ground.roofed(at): continue
 		var radius := float(actor.get_meta(GroundCoverField.PUSH_RADIUS_META,GroundCoverField.PUSH_METRES))
 		var before: Dictionary = _inside.get(id,{})
 		var inside := {}

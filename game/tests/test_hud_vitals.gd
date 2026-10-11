@@ -133,7 +133,7 @@ func _effects(hud: DuskrootHud, world: DuskrootWorld, app: Node) -> void:
 	shown = hud.art.shown_effects()
 	@warning_ignore("integer_division")
 	check(shown.size()==1 and absi(int(shown[0].rows)-HudParts.CELL/2)<=1,"half its time gone veils half the icon (%s rows)" % [shown[0].rows if shown.size()==1 else -1])
-	for id: String in ["chilled","slag","snared","poisoned","stagger","fire_ward"]: world.apply_effect(ACTOR,id,BURN_SECONDS,0.3,"row")
+	for id: String in ["chilled","slag","webbed","poisoned","stagger","fire_ward"]: world.apply_effect(ACTOR,id,BURN_SECONDS,0.3,"row")
 	hud.refresh(world,app)
 	check(hud.art.shown_effects().size()==HudVitalsArt.STATUS_SHOWN and hud.art.hidden_effects()==7-HudVitalsArt.STATUS_SHOWN,
 		"effects beyond the row are counted behind it (%d shown, %d more)" % [hud.art.shown_effects().size(),hud.art.hidden_effects()])

@@ -80,7 +80,7 @@ const LEVEL_BIAS := -TerrainEdits.MIN_HEIGHT
 
 ## Shared material for "side:<set>" pack textures (tops use blend_material).
 static func material(key: String) -> Material:
-	if key.begins_with("mtop:") or key.begins_with("mside:"): return MaterialLooks.material(key)
+	if key.begins_with("mtop:") or key.begins_with("mside:") or key.begins_with("mwall:"): return MaterialLooks.material(key)
 	if key==TerrainCliffRelief.KEY: return TerrainCliffRelief.material()
 	if _materials.has(key): return _materials[key]
 	var parts := key.split(":")

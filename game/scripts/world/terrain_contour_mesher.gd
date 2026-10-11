@@ -83,8 +83,17 @@ const MATERIAL_MASK := 63
 const COUNT_SHIFT := 6
 const SECOND_SHIFT := 14
 const SECOND_COUNT_SHIFT := 20
+## Key of the hollows window inside the water window (A4.8 tunnels;
+## ChunkRuntimeCoordinator.windows).
+const HOLLOWS := "hollows"
+## Key beside it: true in a cave's world (the hollows' look there).
+const UNDERGROUND := "underground"
 ## The fields of this build.
 var fields: TerrainContourField
+## The hollows under the ground: column -> spans (TerrainHollows.window);
+## TerrainHollowMesh draws them and cuts their mouths into the walls.
+var hollows := {}
+var underground := false
 ## The piece (one 2 m cell's output) being emitted, and all built pieces.
 var piece: Dictionary = {}
 var pieces := {}
@@ -137,6 +146,8 @@ static func create(source: Dictionary, seed: int, edits: Dictionary = {}, water:
 	mesher.rock = TerrainCliffRock.new(seed)
 	mesher.flows = water.get("columns",{})
 	mesher.dry = water.get("dry",{})
+	mesher.hollows = water.get(HOLLOWS,{})
+	mesher.underground = bool(water.get(UNDERGROUND,false))
 	mesher.stream_zone = TerrainContourStream.zone(source)
 	mesher.flow_zone = TerrainContourStream.flow_zone(mesher.flows)
 	mesher.film_zone = TerrainContourStream.film_zone(mesher.flow_zone,mesher.dry)
@@ -205,6 +216,7 @@ func _build(only: Array = []) -> void:
 				if not _flat_interior(at,info): _contour_cell(at)
 			elif not _uniform(at,info):
 				_contour_cell(at)
+			TerrainHollowMesh.emit(self,at)
 
 ## Whether a cell kind is a lake's water or ice.
 static func lake_kind(kind: String) -> bool:

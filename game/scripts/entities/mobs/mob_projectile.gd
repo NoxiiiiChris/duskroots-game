@@ -23,6 +23,8 @@ const TRAIL_STRENGTH := 1.0
 ## Its runtime export and the world metres a texel of it shows (times its size).
 var data_root := ""
 var pixel_size := 0.01
+## The clip of its export it shows in flight.
+var clip := CLIP
 ## Its pace (m/s) and the apex of its throw above the straight way (m; 0: it flies straight).
 var speed := 9.0
 var arc := 0.0
@@ -80,7 +82,7 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	visual.shaded = false
 	add_child(visual)
-	visual.play(CLIP+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south"))
+	visual.play(clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south"))
 	_dress(library.data)
 
 ## A kind's own look on the sprite (a material); `data` is its library.json.

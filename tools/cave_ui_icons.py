@@ -5,7 +5,8 @@
 Like the fragment-mob placeholders (tools/fragment_ui_icons.py, whose drawing it uses): one 16 px
 ore lump with the navy outline in each ore's colours, scaled with nearest neighbour to the
 rift-tool icon sizes, until the user's own icons are reviewed. Copper, iron, silver and
-Dämmererz (user 2026-10-10: the ores of a cave's veins, ingredients for now).
+Dämmererz (user 2026-10-10: the ores of a cave's veins, ingredients for now), and what the cave
+creatures leave: glow dust and spider silk.
 """
 from __future__ import annotations
 
@@ -42,13 +43,56 @@ LUMP = [
     ".....aaaaaa.....",
     "................",
 ]
+# What the cave creatures leave (user 2026-10-10): the Glimmfalter's glow dust (a small heap with
+# motes above it) and the Hohlspinne's spider silk (a wound skein with a loose end).
+DROPS = {
+    "glow_dust": ({"a": (150, 128, 90), "b": (214, 190, 132), "c": (250, 236, 190), "d": (255, 255, 240)}, [
+        "................",
+        "......d.........",
+        "..........d.....",
+        "....c...........",
+        "........c...d...",
+        "...d............",
+        "......c...c.....",
+        "................",
+        ".......cc.......",
+        "......cddc......",
+        ".....bcdccb.....",
+        "....bccccccb....",
+        "...abbccccbba...",
+        "..aabbbbbbbbaa..",
+        "...aaaaaaaaaa...",
+        "................",
+    ]),
+    "spider_silk": ({"a": (104, 98, 86), "b": (135, 129, 114), "c": (178, 170, 150), "d": (232, 222, 196)}, [
+        "................",
+        "................",
+        ".....cccc.......",
+        "...ccddddcc.....",
+        "..cddcccdddc....",
+        "..cdcdddccdc....",
+        ".bcddcccdddcb...",
+        ".bcdcdddccdcb...",
+        ".bccdcccddccb...",
+        "..bccdddcccb....",
+        "..abbccccbba....",
+        "...aabbbbaa.d...",
+        ".....aaaa..d....",
+        "..........dc....",
+        ".........cd.....",
+        "................",
+    ]),
+}
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     assert len(LUMP) == SIZE and all(len(row) == SIZE for row in LUMP)
-    for name, colours in ORES.items():
-        base = icon({**ROCK, **colours}, LUMP)
+    icons = {name: icon({**ROCK, **colours}, LUMP) for name, colours in ORES.items()}
+    for name, (colours, rows) in DROPS.items():
+        assert len(rows) == SIZE and all(len(row) == SIZE for row in rows), name
+        icons[name] = icon(colours, rows)
+    for name, base in icons.items():
         for suffix, size in SCALES.items():
             base.resize((size, size), Image.NEAREST).save(OUT / f"mat_{name}{suffix}.png")
     print(sorted(path.name for path in OUT.glob("*.png")))

@@ -464,7 +464,9 @@ rift's element). What glows is baked in the glow band's colour and found by the 
 creature glow shader already tints that band by element (the Glimmfalter). character.json `variants` lists
 them (`ramps`: key ramp -> colours, `bands`: band -> colour, `glow`), and
 `ramp_variants.py <id> [--clip C --frame N --views s,se,e --columns N --scale N]` shows them on a mid and a
-dark ground. The swap shader on the game side is not built yet.
+dark ground. In the game `KeyRamp` swaps them through the creature shader (`swap_from` / `swap_to`); the game reads
+the ramps from `game/data/creatures/key_ramps.json`, written by `python3 tools/blender_pixel/key_ramps_export.py`
+(run it after any change to a key ramp or its variants; `--check` is part of the full suite).
 
 **Drawn parts.** Where a small figure needs pixel-level control, a flat part is drawn as a table of characters,
 one per pixel of the game's texel size, and built by `pixel_plates` as thin squares in flat tones: seen face on
@@ -477,7 +479,7 @@ reference row.
 
 State (2026-10-09): all three models, their rigs and all their clips approved by the user; runtime v1 of the
 three creatures and their two thrown objects is exported (see "Cave creatures: rigs, gaits and clips" below).
-The game side (actors, minds, the key-ramp swap shader, spawn sites) is the next package.
+The game side is built (2026-10-10, not seen in the game): see "Cave creatures in the game" below.
 
 | Creature | Frame, size | Model | Open |
 |---|---|---|---|
@@ -536,7 +538,17 @@ that could not fail, one row list shared by a standing clip's travel, a marker e
 dropped silently, dead names, three copies of "show an action on a reset rig" now `creature_rig.show_action`),
 after which the planned clips are fingerprint-identical and 800 sample frames of the three creatures and all
 128 frames of the thrown objects render pixel-identical from the rebuilt masters; full suite green (11535 checks).
-Not seen in the game (no game code yet): everything; the game package builds the actors.
+Not seen in the game: everything (the game package of 2026-10-10 built the actors without a Godot window).
+
+**Cave creatures in the game (2026-10-10).** Decisions, values and the full description are in the brief
+(`Documentation/domains/entities/cave-creatures-brief.md`, "The game package as built"). On the shared foundation,
+nothing private: `erzknacker.gd` and `hohlspinne.gd` walk by `FragmentStride`, `glimmfalter.gd` flies by
+`FragmentFlight` with `GlimmfalterSwarm` as the swarm's mind; `RockSplinter` and `WebLump` are `MobProjectile`s;
+`FragmentSpawner` spawns all of them from the cave's plan. Added to the foundation for them:
+`GaitWalker.exit_by` (a loop's own exit by name, the Erzknacker's `hit`), `FragmentStride.marker(name)` (a
+`markers_m` spot of the pose shown, in the world), `MobProjectile.clip` (which clip of its export a thrown object
+shows), `FragmentSpawner.drops(..., matter)` and a kind's own `amount`, the particle preset `sparks`, the status
+effect `webbed`. Test: `Godot --headless --path game --script res://tests/test_cave_creatures.gd`.
 
 Commands:
 

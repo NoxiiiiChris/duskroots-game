@@ -600,6 +600,9 @@ func apply_atmosphere(night_factor: float) -> void:
 	# Underground the cave's dark takes the sky's place (WorldSpaces.darkness:
 	# it comes and goes with the Riss-Sog).
 	var dark := spaces.darkness() if spaces!=null else 0.0
+	# Deep in a tunnel on the surface the same dark closes in (TunnelDepth).
+	var generated := world_root as GeneratedWorld
+	if generated!=null and generated.structure_view!=null: dark = maxf(dark,generated.structure_view.depth_view.tunnel_dark)
 	var daylight := 1.0-clampf(night_factor,0.0,1.0)
 	# Night follows the Codex moonlit mood (visuals v2 C): slate-blue, readable
 	# surfaces, never black; the rift glow and lanterns stay the warm accents.
