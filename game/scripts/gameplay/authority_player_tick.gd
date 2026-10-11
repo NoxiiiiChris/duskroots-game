@@ -72,11 +72,12 @@ func note_save() -> void:
 
 ## One physics tick of `actor`: charges the sprint it wants and returns
 ## whether it may sprint; while play runs (`playing`) its effects tick and,
-## standing in lava, the lava burns.
-func advance_actor(actor: String, delta: float, wants_sprint: bool, playing: bool, in_lava: bool) -> bool:
+## standing in lava, the lava burns; standing in water, it is wet.
+func advance_actor(actor: String, delta: float, wants_sprint: bool, playing: bool, in_lava: bool, in_water: bool = false) -> bool:
 	var allowed := world.exert(actor,delta,wants_sprint)
 	if playing:
 		world.tick_effects(actor,delta)
+		if in_water: world.water_tick(actor)
 		if in_lava: world.lava_tick(actor,delta)
 	return allowed
 

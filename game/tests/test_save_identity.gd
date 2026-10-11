@@ -12,6 +12,9 @@ extends SceneTree
 ## purpose: that key is part of the format and nothing here may change it.
 ## `-- --record` writes the golden save instead of comparing; like the
 ## trajectory's record it is only replaced after the user's release.
+## RELEASED 2026-10-11: schema 9 (an effect record carries its stacks); the
+## schema 8 golden save loaded through the 8 -> 9 reader before it was
+## replaced, and only the schema number differs in the new one.
 
 const WORLD := "res://scripts/gameplay/duskroot_world.gd"
 const SAVES := "res://scripts/persistence/save_system.gd"

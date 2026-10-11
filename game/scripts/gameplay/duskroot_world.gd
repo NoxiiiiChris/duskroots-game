@@ -8,7 +8,7 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 ## Schema 7 (2026-09-26, A3): every player carries its MatterMemory.
 ## Schema 8 (2026-09-29, fragment mobs): every player carries its running
 ## StatusEffects (user decision: effects are saved).
-const STATE_SCHEMA := 8
+const STATE_SCHEMA := 9
 ## Persistent mob memory: tamed companion and defeated-spawn cooldowns.
 const MAX_DEFEATED := 256
 const MAX_COUNTER := 2147483647
@@ -295,22 +295,30 @@ func _store_effects(player_id: String) -> void:
 	state.players[player_id].effects = effects[player_id].as_data()
 
 ## Authority-side: starts or refreshes a buff/debuff (StatusEffects.apply).
-func apply_effect(player_id: String, id: String, duration: float, magnitude: float, source: String = "", dir: Vector2 = Vector2.ZERO) -> bool:
+## `hit` is a single blow (it may add a stack); lasting sources leave it off.
+func apply_effect(player_id: String, id: String, duration: float, magnitude: float, source: String = "", dir: Vector2 = Vector2.ZERO, hit: bool = false) -> bool:
 	var running: StatusEffects = effects.get(player_id)
 	var owner: PlayerVitalsState = vitals.get(player_id)
-	if running==null or owner==null or not owner.alive() or not running.apply(id,duration,magnitude,source,dir): return false
+	if running==null or owner==null or not owner.alive() or not running.apply(id,duration,magnitude,source,dir,hit): return false
 	_store_effects(player_id)
 	return true
 
 ## One authority step of a player's effects: damage over time hits the
-## vitals. The saved copy follows when an effect ends (and in sync_effects).
+## vitals, each in its effect's element. The saved copy follows when an
+## effect ends (and in sync_effects).
 func tick_effects(player_id: String, delta: float) -> void:
 	var running: StatusEffects = effects.get(player_id)
 	if running==null or running.effects.is_empty(): return
-	var damage := running.tick(delta)
-	# The only damage over time is the burn.
-	if damage>0.0: damage_player(player_id,damage,"flame",true)
-	if running.ended_last_tick: _store_effects(player_id)
+	running.tick(delta)
+	var ended := running.ended_last_tick
+	var dealt := running.dealt_last_tick
+	for element: String in dealt: damage_player(player_id,float(dealt[element]),element,true)
+	if ended: _store_effects(player_id)
+
+## One authority step of a player standing in water (the host decides that
+## from the trusted body): the body is wet, and stays so for a while after.
+func water_tick(player_id: String) -> void:
+	apply_effect(player_id,"wet",StatusEffects.WET_SECONDS,1.0,"water")
 
 ## Brings the saved copies up to the running remaining times (before a save
 ## or a snapshot).

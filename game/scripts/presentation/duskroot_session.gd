@@ -182,7 +182,9 @@ func _physics_process(delta: float) -> void:
 	# charge, then the status effects (fragment mobs; damage over time) and
 	# the lava. The body reads movement factor, stagger and shove from them.
 	var in_lava: bool = app.started and app.world_root!=null and app.player.grounded() and app.world_root.lava_at(app.player.global_position)
-	app.player.sprint_allowed = tick.advance_actor(actor_id,delta,wants,app.started,in_lava)
+	# Lava walks like a pond (WorldGait) but never wets.
+	var in_water: bool = app.started and app.world_root!=null and str(app.player.gait) in WorldGait.WATER and not app.world_root.lava_at(app.player.global_position)
+	app.player.sprint_allowed = tick.advance_actor(actor_id,delta,wants,app.started,in_lava,in_water)
 	app.player.status.read(world.player_effects(actor_id))
 	match tick.fate_step(actor_id,delta):
 		AuthorityPlayerTick.Fate.FELL:
