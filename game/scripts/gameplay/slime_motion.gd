@@ -133,6 +133,8 @@ var eye_material := ShaderMaterial.new()
 var marker_log: Array[String] = []
 var sun_shadow: SpriteSunShadow
 var contact_shadow: ContactShadow
+## The frame its shaders were last handed (render_pose).
+var _shown_frame: Texture2D
 var body_scale := 1.0
 ## Set by its driver (SlimeBrain, from the slime's ActorContact): the share of
 ## its speed the ground leaves it (wading) and the sprite's lift over the body
@@ -188,6 +190,7 @@ static func set_ramp(material: ShaderMaterial, library_data: Dictionary) -> void
 func _dress() -> void:
 	if form.light!=null: form.light.queue_free()
 	eye_material.next_pass = null
+	_shown_frame = null
 	element_tint = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
 	form = SlimeForm.new(element,FragmentMob._library(DATA_ROOT).data)
 	var library: Dictionary = FragmentMob._library(SlimeForm.root(DATA_ROOT,element))
@@ -548,9 +551,16 @@ func render_pose() -> void:
 	visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)+ground_lift
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
+	# The shaders read the frame shown by its texel grid (a frame of its own
+	# or a cell of a sheet); the parameters change only with the frame.
 	var texture := visual.sprite_frames.get_frame_texture(animation,visual.frame)
-	eye_material.set_shader_parameter("frame_texture",texture)
-	form.show_frame(texture)
+	if texture!=_shown_frame:
+		_shown_frame = texture
+		var grid := SpriteAnimationSystem.frame_grid(texture)
+		eye_material.set_shader_parameter("frame_texture",texture)
+		eye_material.set_shader_parameter("frame_px",grid.size)
+		eye_material.set_shader_parameter("frame_origin",grid.position)
+		form.show_frame(texture,grid)
 	eye_material.set_shader_parameter("element_tint",element_tint)
 	eye_material.set_shader_parameter("flash",flash)
 

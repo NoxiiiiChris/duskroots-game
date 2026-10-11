@@ -221,6 +221,8 @@ static func _library(root: String) -> Dictionary:
 
 ## The library of `root` from its files: touches no shared state, so
 ## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
+## Its frames are read from the export's sheets where it has them
+## (CreatureSheets), else from its single frames.
 static func build_library(root: String) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
 	var loaded: Dictionary = parsed if parsed is Dictionary else {}
@@ -228,6 +230,8 @@ static func build_library(root: String) -> Dictionary:
 	if not loaded.is_empty():
 		var clips := {}
 		var paths := {}
+		var sheet := CreatureSheets.table(root,loaded)
+		var cells := {}
 		for clip: String in loaded.timing_ms:
 			var durations: Array = loaded.timing_ms[clip]
 			entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
@@ -235,7 +239,12 @@ static func build_library(root: String) -> Dictionary:
 				var key := clip+"_"+direction
 				clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
 				paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
-		entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(loaded.frame_size[0],loaded.frame_size[1]))
+				cells[key] = CreatureSheets.cells(sheet,clip,direction)
+		var frame_size := Vector2(loaded.frame_size[0],loaded.frame_size[1])
+		if not sheet.is_empty():
+			entry.frames = SpriteAnimationSystem.build_sheet_sequences(clips,cells,CreatureSheets.pages(root,sheet),frame_size)
+			if entry.frames==null: push_warning("FragmentMob: the sheets of %s do not fit its library; its single frames are read" % root)
+		if entry.frames==null: entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,frame_size)
 	return entry
 
 ## Main thread: takes a library built ahead, unless one is held already.

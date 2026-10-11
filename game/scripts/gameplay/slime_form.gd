@@ -82,7 +82,6 @@ static func _colour(rgb: Variant, fallback: Color) -> Color:
 func dress(slime: SlimeMotion) -> void:
 	var material := slime.eye_material
 	var ramp: Dictionary = slime.data.get("palette_ramp",{})
-	var frame := Vector2(float(slime.data.frame_size[0]),float(slime.data.frame_size[1]))
 	var glows := spec.has("glow") and ramp.has("glow_lo")
 	var glow := _colour(spec.get("glow"),slime.element_tint)
 	# Set either way: a slime dressed anew must not keep the glow of the form before.
@@ -92,13 +91,11 @@ func dress(slime: SlimeMotion) -> void:
 		material.set_shader_parameter("glow_colour",glow)
 		material.set_shader_parameter("glow_ember",_colour(spec.get("ember"),glow))
 		material.set_shader_parameter("glow_flow",float(spec.get("flow",0.0)))
-		material.set_shader_parameter("frame_px",frame)
 	var source := int(HALO_SOURCES.get(str(spec.get("halo",{}).get("source","")),0))
 	if source==HALO_SOURCES.silhouette or (source==HALO_SOURCES.band and glows):
 		halo_material = ShaderMaterial.new()
 		halo_material.shader = HALO_SHADER
 		halo_material.set_shader_parameter("element_tint",glow)
-		halo_material.set_shader_parameter("texel_size",Vector2.ONE/frame)
 		halo_material.set_shader_parameter("halo_source",source)
 		halo_material.set_shader_parameter("halo_radius",float(spec.halo.radius))
 		halo_material.set_shader_parameter("halo_strength",float(spec.halo.strength))
@@ -127,9 +124,12 @@ func fit(slime: SlimeMotion) -> void:
 func darken() -> void:
 	if light!=null: light.visible = false
 
-## The frame shown, for the halo pass (it reads the frame as its own texture).
-func show_frame(texture: Texture2D) -> void:
-	if halo_material!=null: halo_material.set_shader_parameter("frame_texture",texture)
+## The frame shown, for the halo pass (it reads the frame as its own
+## texture, by the texels of `grid`: SpriteAnimationSystem.frame_grid).
+func show_frame(texture: Texture2D, grid: Rect2) -> void:
+	if halo_material==null: return
+	halo_material.set_shader_parameter("frame_texture",texture)
+	halo_material.set_shader_parameter("texel_size",Vector2.ONE/grid.size)
 
 ## One physics step: its light shines while it lives, near the camera.
 func look(slime: SlimeMotion, delta: float) -> void:

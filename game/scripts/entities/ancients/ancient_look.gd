@@ -136,9 +136,7 @@ static func _add_strip(frames: SpriteFrames, animation: String, path: String, en
 		var texture := AtlasTexture.new()
 		var cell: Variant = entries[index]
 		if cell!=null and strip!=null:
-			texture.atlas = strip
-			texture.region = Rect2(cell[0],0,cell[3],cell[4])
-			texture.margin = Rect2(cell[1],cell[2],float(canvas[0])-float(cell[3]),float(canvas[1])-float(cell[4]))
+			texture = SpriteAnimationSystem.cropped_frame(strip,Rect2(cell[0],0,cell[3],cell[4]),Vector2(cell[1],cell[2]),Vector2(canvas[0],canvas[1]))
 		frames.add_frame(animation,texture,float(durations[index])*CLIP_FPS/1000.0)
 
 ## The baked ground set of a terrain biome.

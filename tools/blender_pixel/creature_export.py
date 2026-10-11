@@ -80,12 +80,17 @@ def _source_provenance(char: dict, prof: dict) -> dict:
 
 def _write_export(dst_root: Path, existing: set[Path], written: set[Path], library: dict, provenance: dict) -> None:
     """Removes stale PNGs one by one (with their .import, so surviving frames keep their UIDs) and writes
-    library.json and provenance.json."""
+    library.json and provenance.json. Sheets packed from the frames before (creature_sheets.py) no longer
+    hold: their pages go with the stale PNGs and their table with them; pack them again."""
     for stale in sorted(existing - written):
         stale.unlink()
         imp = stale.with_name(stale.name + ".import")
         if imp.exists():
             imp.unlink()
+    table = dst_root / "sheets.json"
+    if table.exists():
+        table.unlink()
+        print(f"{dst_root.relative_to(REPO)}: its sheets were removed with this export; run creature_sheets.py again")
     (dst_root / "library.json").write_text(json.dumps(library, indent=1) + "\n")
     (dst_root / "provenance.json").write_text(json.dumps(provenance, indent=1) + "\n")
 

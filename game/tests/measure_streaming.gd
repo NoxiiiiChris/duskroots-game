@@ -11,6 +11,10 @@ extends SceneTree
 ## Run on a quiet machine, windowed, never beside another Godot or a render.
 ## Usage: Godot --path game --script res://tests/measure_streaming.gd
 ## (add --render-thread separate before --script to compare thread models).
+## It also prints the texture memory at the reveal and at the end and how
+## long each creature library took from its request to its adoption
+## (LibraryClock); `-- --no-sheets` reads every creature from its single
+## frames (CreatureSheets off: the state before package 6s).
 const CaptureStart := preload("res://tests/capture_start.gd")
 const FramePhases := preload("res://tests/frame_phases.gd")
 const VIEW := 26.0
@@ -21,21 +25,55 @@ const GRID := 4.0
 const WORST := 8
 const BEFORE_WORST := 16
 
+const MEGABYTE := 1048576.0
+
+## Times every creature library from the frame its request is seen to the
+## frame it is adopted (the loader's own state, read each frame).
+class LibraryClock extends Node:
+	var app: Node
+	## Library root -> [asked msec, ready msec (-1: not yet), textures].
+	var seen := {}
+
+	func _process(_delta: float) -> void:
+		var loader: CreatureFrameLoader = app.mobs.frame_loader if app.get("mobs")!=null and app.mobs!=null else null
+		if loader==null: return
+		for library_root: String in loader._libraries:
+			var library: Dictionary = loader._libraries[library_root]
+			if not seen.has(library_root): seen[library_root] = [Time.get_ticks_msec(),-1,library.paths.size()]
+			if int(seen[library_root][1])<0 and bool(library.ready): seen[library_root][1] = Time.get_ticks_msec()
+
+	func report() -> String:
+		var rows := PackedStringArray()
+		var total := 0
+		for library_root: String in seen:
+			var row: Array = seen[library_root]
+			total += int(row[2])
+			rows.append("%s %s ms (%d textures)" % [library_root.trim_prefix("res://assets/runtime/creatures/"),str(int(row[1])-int(row[0])) if int(row[1])>=0 else "unfinished",row[2]])
+		return "%d libraries, %d textures: %s" % [seen.size(),total,", ".join(rows)]
+
 func _initialize() -> void:
 	call_deferred("run")
+
+func _texture_megabytes() -> float:
+	return Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)/MEGABYTE
 
 func run() -> void:
 	root.size = Vector2i(1280,800)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
+	CreatureSheets.enabled = not OS.get_cmdline_user_args().has("--no-sheets")
 	var app: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
+	var clock := LibraryClock.new()
+	clock.app = app
+	root.add_child(clock)
 	app.developer_seed = "1"
 	var opened := Time.get_ticks_msec()
 	app.open_world(null)
 	if not await CaptureStart.wait_ready(self,app):
 		print("MEASURE: world fell back"); quit(1); return
 	print("MEASURE start: ready after %d ms (world %.0f ms)" % [Time.get_ticks_msec()-opened,app.world_root.ready_msec])
+	print("MEASURE creatures %s, texture memory at the reveal %.0f MB" % ["from sheets" if CreatureSheets.enabled else "from single frames",_texture_megabytes()])
 	app.begin()
 	# `-- --no-spawns`: no creature is spawned during the walk (is a spike
 	# theirs?).
@@ -143,6 +181,7 @@ func run() -> void:
 	print("MEASURE frames: n=%d median=%.1f p95=%.1f p99=%.1f max=%.1f over20ms=%d over33ms=%d" % [n,frames[n/2],frames[int(n*0.95)],frames[int(n*0.99)],frames[n-1],over20,over33])
 	print("MEASURE view: frames with unready chunk in view %.1f%% (worst %d points), with jobs pending in view %.1f%%, with cover pending in view %.1f%%" % [100.0*holes/n,worst_holes,100.0*prop_frames/n,100.0*cover_frames/n])
 	print("MEASURE world: step_peak %.1f ms parts %s; prop planning peak %.1f ms parts %s; live chunks %d" % [world.step_peak_ms,str(world.peak_parts),world.place_peak_ms,str(world.place_peak_parts),world.terrain.size()])
+	print("MEASURE textures: %.0f MB at the end; creature %s" % [_texture_megabytes(),clock.report()])
 	quit(0)
 
 ## The creatures added to `mobs` since the call before, by their script.

@@ -1,7 +1,8 @@
 extends SceneTree
 ## The creature frame loader (performance package 2, 2026-10-09), on data
-## only: it names exactly the frames each creature's library builds from,
-## every one of them exists, and a headless run answers a request at once.
+## only: it names exactly the textures each creature's library builds from
+## (its frames, or the pages of its sheets), every one of them exists, and a
+## headless run answers a request at once.
 
 const ROOTS: Array[String] = [Moosling.DATA_ROOT,Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT,SlimeMotion.DATA_ROOT,
 	Glutkaefer.DATA_ROOT,Eisschnepfe.DATA_ROOT,Kieselmolch.DATA_ROOT]
@@ -27,12 +28,24 @@ func run() -> void:
 		for path: String in paths:
 			if not ResourceLoader.exists(path): missing += 1
 		check(missing==0,root+": every named frame exists (%d missing)" % missing)
-	# The frames a library builds from are the ones the loader names.
-	var library: Dictionary = FragmentMob._library(SlimeMotion.DATA_ROOT)
-	var built := 0
-	for animation: StringName in (library.frames as SpriteFrames).get_animation_names():
-		built += (library.frames as SpriteFrames).get_frame_count(animation)
-	check(built==CreatureFrameLoader.frame_paths(SlimeMotion.DATA_ROOT).size(),"the slime's library builds from the named frames")
+	# The textures a library builds from are the ones the loader names: the
+	# pages of its sheets (package 6s), and a file a frame without them.
+	var default_enabled := CreatureSheets.enabled
+	for sheets: bool in [true,false]:
+		CreatureSheets.enabled = sheets
+		var library: Dictionary = FragmentMob.build_library(SlimeMotion.DATA_ROOT)
+		var built := 0
+		var read := {}
+		for animation: StringName in (library.frames as SpriteFrames).get_animation_names():
+			for index in range((library.frames as SpriteFrames).get_frame_count(animation)):
+				built += 1
+				var texture := (library.frames as SpriteFrames).get_frame_texture(animation,index)
+				read[(texture as AtlasTexture).atlas.resource_path if texture is AtlasTexture else texture.resource_path] = true
+		var named := CreatureFrameLoader.frame_paths(SlimeMotion.DATA_ROOT)
+		check(built>0 and named.size()==read.size() and Array(named).all(func(path: String) -> bool: return read.has(path)),
+			"the slime's library builds from the named textures (%s)" % ("its sheets" if sheets else "its single frames"))
+		check((named.size()<built)==sheets,"the loader names %s" % ("pages, fewer than the frames" if sheets else "a file a frame"))
+	CreatureSheets.enabled = default_enabled
 	check(CreatureFrameLoader.frame_paths("res://assets/runtime/creatures/none/").is_empty(),"a missing library names no frames")
 	var loader := CreatureFrameLoader.new()
 	root.add_child(loader)

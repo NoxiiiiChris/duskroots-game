@@ -245,6 +245,9 @@ commands = [
     # Performance package 2: the creature frame loader names the frames the
     # libraries build from.
     ('creature-frame-loader-tests', ['--headless', '--script', 'res://tests/test_creature_frame_loader.gd']),
+    # Performance package 6s: every Slime frame read from its sheet is the
+    # single frame pixel for pixel, on the same canvas.
+    ('creature-sheet-tests', ['--headless', '--script', 'res://tests/test_creature_sheets.gd']),
     # The terrain's shadow walls: one under each rim of the flat tops, and
     # the thinned rims of the fast step within their slack.
     ('terrain-shadow-mesh-tests', ['--headless', '--script', 'res://tests/test_terrain_shadow_mesh.gd']),

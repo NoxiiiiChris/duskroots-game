@@ -41,12 +41,16 @@ var _waiting: Array[Dictionary] = []
 func _ready() -> void:
 	set_process(false)
 
-## Every frame a library's json names: its clips in each direction.
+## The textures a library builds from: the pages of its sheets
+## (CreatureSheets), or every frame its json names, its clips in each
+## direction.
 static func frame_paths(root: String) -> PackedStringArray:
 	var paths := PackedStringArray()
 	if not FragmentMob.library_exists(root): return paths
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json"))
 	if not parsed is Dictionary or not parsed.get("timing_ms") is Dictionary or not parsed.get("directions") is Array: return paths
+	var pages := CreatureSheets.page_paths(root,CreatureSheets.table(root,parsed))
+	if not pages.is_empty(): return pages
 	for clip: String in parsed.timing_ms:
 		var durations: Variant = parsed.timing_ms[clip]
 		if not durations is Array: continue
