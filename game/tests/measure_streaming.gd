@@ -37,6 +37,9 @@ func run() -> void:
 		print("MEASURE: world fell back"); quit(1); return
 	print("MEASURE start: ready after %d ms (world %.0f ms)" % [Time.get_ticks_msec()-opened,app.world_root.ready_msec])
 	app.begin()
+	# `-- --no-spawns`: no creature is spawned during the walk (is a spike
+	# theirs?).
+	if OS.get_cmdline_user_args().has("--no-spawns"): app.world_root.chunk_resident.disconnect(app.mobs._on_chunk_resident)
 	app.session.time_frozen = true
 	app.session.world.state.minute = 720
 	for i in range(240): await process_frame
@@ -44,6 +47,8 @@ func run() -> void:
 	# way: the stored settings may hold it off): the frames over 20 ms are
 	# then the ones that missed a 60 Hz refresh.
 	var vsync := OS.get_cmdline_user_args().has("--vsync")
+	# `-- --stand`: the player stands (is a spike the walk's or the clock's?).
+	var stand := OS.get_cmdline_user_args().has("--stand")
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	print("MEASURE vsync %s, screen %.0f Hz" % ["on" if vsync else "off",DisplayServer.screen_get_refresh_rate()])
 	var world: GeneratedWorld = app.world_root
@@ -84,7 +89,7 @@ func run() -> void:
 		bodies = world.terrain.size()
 		world.resident_ms = 0.0
 		world.resident_listeners_ms = 0.0
-		at += dir*SPEED*dt
+		at += dir*(0.0 if stand else SPEED)*dt
 		var hit := world.terrain_ray(at.x,at.y)
 		player.global_position = Vector3(at.x,hit.position.y if not hit.is_empty() else player.global_position.y,at.y)
 		var vitals: PlayerVitalsState = app.session.world.player_vitals(app.session.actor_id)
