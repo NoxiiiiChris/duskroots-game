@@ -38,8 +38,9 @@ const FIELDS := ["id","remaining","duration","magnitude","source","dir","tick","
 ## Pair rules (user 2026-10-11), read when an effect is applied:
 ##   wet and burn end each other (the burn that meets water never starts);
 ##   cold on a wet body bites COLD_ON_WET times as hard and as long;
-##   cold on a body already wet and chilled freezes it for FROZEN_SECONDS and
-##   dries it; fire ends the chill and burns FIRE_ON_CHILL of its time.
+##   a cold blow on a body already wet and chilled freezes it for
+##   FROZEN_SECONDS and dries it (the world's lasting cold never freezes);
+##   fire ends the chill and burns FIRE_ON_CHILL of its time.
 const COLD_ON_WET := 1.5
 const FIRE_ON_CHILL := 0.5
 const FROZEN_SECONDS := 1.0
@@ -97,7 +98,8 @@ func apply(id: String, duration: float, magnitude: float, source: String = "", d
 			_end("burn")
 		"chilled":
 			if has("wet"):
-				if has("chilled"):
+				# Only a blow freezes: cold water would freeze its bather for good.
+				if has("chilled") and hit:
 					_end("wet")
 					apply("frozen",FROZEN_SECONDS,1.0,source)
 				magnitude = minf(magnitude*COLD_ON_WET,limits.y)

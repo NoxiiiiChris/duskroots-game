@@ -32,6 +32,8 @@ var weather_particles: CPUParticles3D
 ## a change takes; the eased values.
 const WIND_BY_WEATHER := {"clear":1.0,"cloudy":1.5,"rain":1.8}
 const WIND_EASE := 4.0
+## The climate whose water and open air chill (TerracedWorldGenerator.BIOMES).
+const COLD_CLIMATE := "snow"
 var _wind := 1.0
 var _rain := 0.0
 ## Burn embers, rime and slag flecks on the player figure (fragment mobs).
@@ -168,6 +170,23 @@ func _biome_here() -> String:
 	var feet: Vector3 = app.player.global_position
 	return str(app.world_root.cell_at(feet.x,feet.z).get("biome",""))
 
+## Whether the local player stands in the snow climate (its ground, or its
+## open water, whose cells name their climate beside the biome "water").
+func _snow_here() -> bool:
+	if not app.world_root is GeneratedWorld: return false
+	var feet: Vector3 = app.player.global_position
+	var cell: Dictionary = app.world_root.cell_at(feet.x,feet.z)
+	return str(cell.get("climate",cell.get("biome","")))==COLD_CLIMATE
+
+## Whether the cold air cannot reach the local player: inside a home, under
+## a tunnel's roof, or beside a lamp or a cave's light (StructureAuthority).
+func _sheltered_here() -> bool:
+	if app.base!=null and app.base.at_home: return true
+	var world_here := app.world_root as GeneratedWorld
+	if world_here==null: return true
+	var feet: Vector3 = app.player.global_position
+	return world_here.ground.roofed(feet) or (world_here.builds!=null and world_here.builds.near_light(feet))
+
 func _physics_process(delta: float) -> void:
 	if app==null or app.player==null or world==null:
 		return
@@ -184,7 +203,10 @@ func _physics_process(delta: float) -> void:
 	var in_lava: bool = app.started and app.world_root!=null and app.player.grounded() and app.world_root.lava_at(app.player.global_position)
 	# Lava walks like a pond (WorldGait) but never wets.
 	var in_water: bool = app.started and app.world_root!=null and str(app.player.gait) in WorldGait.WATER and not app.world_root.lava_at(app.player.global_position)
-	app.player.sprint_allowed = tick.advance_actor(actor_id,delta,wants,app.started,in_lava,in_water)
+	# Cold (user 2026-10-11): the snow climate's water, and its open air away
+	# from every shelter; the authority adds the weather and the hour.
+	var snow: bool = app.started and _snow_here()
+	app.player.sprint_allowed = tick.advance_actor(actor_id,delta,wants,app.started,in_lava,in_water,snow and in_water,snow and not _sheltered_here())
 	app.player.status.read(world.player_effects(actor_id))
 	match tick.fate_step(actor_id,delta):
 		AuthorityPlayerTick.Fate.FELL:

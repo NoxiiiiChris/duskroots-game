@@ -326,6 +326,27 @@ func sync_effects() -> void:
 	for player_id: String in effects:
 		if state.players.has(player_id): _store_effects(player_id)
 
+# --- Cold (user 2026-10-11) ----------------------------------------------------------
+
+## The world's cold slows by this share and lingers this long after its
+## source (test values). The open air of the snow climate is cold while it
+## snows (the day's rain) or from this share of the night on.
+const COLD_SLOW := 0.25
+const COLD_SECONDS := 4.0
+const COLD_NIGHT := 0.5
+
+## Whether the snow climate's open air chills right now.
+func cold_out() -> bool:
+	return str(state.weather)=="rain" or Clock.night_factor(int(state.minute))>=COLD_NIGHT
+
+## One authority step of a player in the world's cold (its water, or its
+## open air after the exposure time; the host decides both from the trusted
+## body). A flame-element player is not chilled.
+func cold_tick(player_id: String) -> void:
+	var record: Entity = entities.get(player_id)
+	if record!=null and record.primary_element=="flame": return
+	apply_effect(player_id,"chilled",COLD_SECONDS,COLD_SLOW,"cold")
+
 # --- Lava (ash fields, user 2026-09-29) ---------------------------------------------
 
 ## Inside lava: damage per second plus a burn that lingers after

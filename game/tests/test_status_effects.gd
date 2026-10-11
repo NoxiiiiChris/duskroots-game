@@ -88,7 +88,9 @@ func _pairs() -> void:
 		"cold on a wet body bites harder and longer")
 	check(not running.has("frozen"),"the first cold on a wet body does not freeze")
 	running.apply("chilled",SECONDS,CHILL)
-	check(running.has("frozen") and running.staggered() and not running.has("wet"),"cold on a wet and chilled body freezes and dries it")
+	check(not running.has("frozen") and running.has("wet"),"lasting cold on a wet and chilled body never freezes")
+	running.apply("chilled",SECONDS,CHILL,"shard",Vector2.ZERO,true)
+	check(running.has("frozen") and running.staggered() and not running.has("wet"),"a cold blow on a wet and chilled body freezes and dries it")
 	running.apply("chilled",SECONDS,CHILL)
 	for step in range(int(StatusEffects.FROZEN_SECONDS/DELTA)+2): running.tick(DELTA)
 	check(not running.has("frozen") and running.has("chilled"),"the freeze ends by itself, the chill stays")
@@ -136,3 +138,36 @@ func _authority() -> void:
 	world.apply_effect(ACTOR,"poisoned",SECONDS,DPS,"slime",Vector2.ZERO,true)
 	for step in range(int(StatusEffects.DOT_STEP/DELTA)+1): tick.advance_actor(ACTOR,DELTA,false,true,false)
 	check(hurt.has("nature") and not hurt.has("flame"),"poison reaches the vitals as nature damage")
+	_cold()
+
+## The world's cold (user 2026-10-11): the snow climate's water chills at
+## once; its open air chills after the exposure time while it snows or is
+## night; shelter starts the count anew; a flame-element actor stays warm.
+func _cold() -> void:
+	var world: DuskrootWorld = load(WORLD).new(SEED)
+	world.add_player(ACTOR)
+	var tick := AuthorityPlayerTick.new(world)
+	var running: StatusEffects = world.player_effects(ACTOR)
+	var almost := int((AuthorityPlayerTick.COLD_EXPOSURE_SECONDS-1.0)/DELTA)
+	world.state.weather = "clear"
+	world.state.minute = 720
+	for step in range(almost*2): tick.advance_actor(ACTOR,DELTA,false,true,false,false,false,true)
+	check(not world.cold_out() and not running.has("chilled"),"a clear day's snow air does not chill")
+	world.state.weather = "rain"
+	for step in range(almost): tick.advance_actor(ACTOR,DELTA,false,true,false,false,false,true)
+	check(world.cold_out() and not running.has("chilled"),"snowfall does not chill before the exposure time")
+	tick.advance_actor(ACTOR,DELTA,false,true,false,false,false,false)
+	for step in range(almost): tick.advance_actor(ACTOR,DELTA,false,true,false,false,false,true)
+	check(not running.has("chilled"),"a moment of shelter starts the count anew")
+	for step in range(int(2.0/DELTA)): tick.advance_actor(ACTOR,DELTA,false,true,false,false,false,true)
+	check(running.has("chilled") and is_equal_approx(running.speed_scale(),1.0-DuskrootWorld.COLD_SLOW),"after the exposure time the open air chills")
+	world.state.weather = "clear"
+	world.state.minute = 1300
+	check(world.cold_out(),"the night is cold too")
+	world.rest(ACTOR)
+	for step in range(int(3.0/DELTA)): tick.advance_actor(ACTOR,DELTA,false,true,false,true,true,false)
+	check(running.has("chilled") and running.has("wet") and not running.has("frozen"),"cold water chills at once and never freezes its bather")
+	world.rest(ACTOR)
+	world.player_entity(ACTOR).primary_element = "flame"
+	for step in range(int(3.0/DELTA)): tick.advance_actor(ACTOR,DELTA,false,true,false,true,true,false)
+	check(not running.has("chilled"),"a flame-element actor is not chilled")
