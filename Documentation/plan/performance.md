@@ -302,21 +302,22 @@ Open:
       1.5 s (`test_spawn_search.gd`).
     - 6d: the start area's waiting jobs count before the reveal; the
       covered 3D world is not drawn before the warm-up phase.
-  - **Open ends of package 6:**
-    - Thread scaling of the mesher is not read cleanly yet (another
-      session's game ran: four tasks at once took about twice as long
-      each, before and after). Left in the mesher by the profile: the
-      cliff relief's emission (about 68 ms a chunk), `_bands`' polygon
-      building, the sampling (`natural_at`, about 55 ms).
-    - Seen in a window (19:30, the machine free): the mesher alone
-      288 ms a chunk, four at once 421 to 466 ms each; the reveal's
-      picture is the same with the 3D world hidden, the reveal comes 0.5
-      to 0.9 s earlier in single runs; the Fadenfuchs job of 0.6 s was the
-      headless run's. The time from READY to the reveal (cover builds and
-      warm-up, about 0.5 s) is unchanged.
-    - The world object's first creation (about 0.45 s inside
-      `open_world`).
-    - `generated_world.gd` is at about 690 lines (654 before): to split.
+  - **The open ends of package 6 are closed** (2026-10-11 evening, the
+    log's section of that name): the stream caches keep only a finished
+    result (a real script error was tried in both builds); the particles'
+    removal is seen in a window and held by `test_local_emitters.gd`;
+    "the world object's first creation" was the title's preload not yet
+    done when a script opens a world within 1.5 s of the launch (29 to
+    35 ms once the title has idled); READY to the reveal fell from about
+    730 to 380 ms (four cover quadrants grow at once behind the loading
+    screen, `GroundCoverQueue`); the mesher's rest brought the start
+    chunks to about 260 ms a chunk alone and 400 ms each with four at
+    once; the world's job queue is `WorldJobs`.
+  - **Left on purpose:** `generated_world.gd` is at 644 lines; the edit
+    rebuilds' machinery is the next part to move out, in the architecture
+    step after the merges (other unmerged branches change it). The task
+    count and priority while loading is still to be read on a free
+    machine.
 - **6s. Sprite sheets, a pilot with the Slime** (user 2026-10-11, before
   package 7). The creatures are 24,824 single PNGs (239 MB; 112 to 128 px
   a frame, uncompressed, no mipmaps), each a texture of its own: texture

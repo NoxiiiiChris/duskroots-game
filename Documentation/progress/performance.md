@@ -495,3 +495,47 @@ reading of what a part of the picture costs was taken with the wait in
 place and is to be read again without it before package 7's settings
 are judged.
 
+## The open ends of package 6, closed on 2026-10-11 (evening)
+
+Seed 1, M4 MacBook Air; another session worked in the same worktree and
+ran its own Godot now and then, so the readings are repeated ones.
+
+**The stream caches' failure path.** A real script error raised inside a
+claimed region (by hand, the debug and the release build) showed that a
+debug build's broken-off function hands back its typed default, an empty
+dictionary, which the single flight kept as the region. `_publish` now
+keeps only a read-only dictionary (`fa0886ecf`); with it the waiting
+thread got through and computed the region's 16 cells in both builds.
+
+**The particles' removal, seen in a window.** A started world holds 19
+spray emitters under its chunks and the player's own particle node and
+nothing else, at dawn, at night (minute 1380) and in rain; the spray by
+the player emits. `test_local_emitters.gd` holds the switching.
+
+**"The world object's first creation" was the title's unfinished
+preload.** `open_world` holds the main thread 29 and 35 ms once the
+title has idled for 3.5 s, and 406 to 579 ms when a script opens a world
+0.8 to 1.5 s after the launch: the shared prop catalogue then loads its
+textures in the call instead of finding them preloaded. A player cannot
+reach "Play" that fast; nothing is changed.
+
+**From READY to the reveal.** It was 730 ms: 536 and 555 ms for the 49
+cover quadrants of the visible ring, built one a frame (a quadrant's
+main-thread share is 1.3 to 2.8 ms of a 12 ms loading budget; the frame
+waited for its one worker), then two warm-up frames, one of 150 ms (the
+world's first draw). With four quadrants growing at once behind the
+loading screen (`13322facb`, `GroundCoverQueue`) the surroundings phase
+takes 177 ms (twice) and READY to the reveal about 380 ms; the cover's
+fingerprint is unchanged.
+
+**The mesher's rest** (`emit_corners` for the rock's triangles, a weight
+table's total kept with it, a plain sample's level search ended at its
+first field below zero): the 25 start chunks of seeds 1 and 7 take 266
+and 253 ms a chunk alone (289 and 286 before) and 422 and 394 ms each
+with four at once; the bench's chunks 317 and 325 ms (474 to 604 at the
+package's start). Every fingerprint is equal.
+
+**`generated_world.gd`** is at 644 lines (693): its job queue is
+`WorldJobs` (`5bde55a91`). What is left above 600 is the edit rebuilds'
+machinery, which other unmerged branches change.
+
