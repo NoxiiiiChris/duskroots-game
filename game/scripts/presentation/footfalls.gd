@@ -61,12 +61,10 @@ const PAVING_COLOURS: Array = BIOME_COLOURS["stone"]
 ## A blow that strikes the ground (WorldImpacts): a light one flattens the
 ## cover it sweeps for a moment; from HEAVY up it leaves a scar in the cover
 ## and throws up BLOW_RING puffs round it, at BLOW_RING_SHARE of its radius,
-## each BLOW_RING_WEIGHT of its weight. Trees within its shake radius shed
-## leaves, the nearest MAX_LEAF_BURSTS of them.
+## each BLOW_RING_WEIGHT of its weight.
 const BLOW_RING := 6
 const BLOW_RING_SHARE := 0.7
 const BLOW_RING_WEIGHT := 0.5
-const MAX_LEAF_BURSTS := 6
 ## An arc's blow sweeps the ground ahead of its origin: a circle of this
 ## share of its reach, as far ahead.
 const ARC_SWEEP_SHARE := 0.5
@@ -183,15 +181,10 @@ func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 		var point := centre+out*radius*BLOW_RING_SHARE
 		_puff(point,weight*BLOW_RING_WEIGHT,-out,1.0,world.gait_at(point) if world!=null else "")
 
-## Props within `radius` m of `at` rock and the trees among them shed leaves.
+## Props within `radius` m of `at` rock.
 func _shake_props(at: Vector3, radius: float) -> void:
 	WorldPropScatter.shake(at,radius,WorldPropScatter.shake_clock())
 	_shaking = true
-	var crowns: Array = get_tree().get_nodes_in_group(TreeLeafEmitter.GROUP).filter(func(node: Node) -> bool:
-		var crown := node as Node3D
-		return crown!=null and Vector2(crown.global_position.x-at.x,crown.global_position.z-at.z).length()<=radius)
-	crowns.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(at)<b.global_position.distance_squared_to(at))
-	for crown: TreeLeafEmitter in crowns.slice(0,MAX_LEAF_BURSTS): crown.burst()
 
 func _process(_delta: float) -> void:
 	if _shaking: _shaking = WorldPropScatter.shake_tick(WorldPropScatter.shake_clock())

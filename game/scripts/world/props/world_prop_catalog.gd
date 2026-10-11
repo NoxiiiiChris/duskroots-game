@@ -61,10 +61,9 @@ var props: Array[Dictionary] = []
 var density := 0.0
 var cover_density := 0.0
 var errors: PackedStringArray = []
-var biomes: Dictionary = {}      # biome -> {density, cover_density, water_density, ruin_cap, particles, night_particles, groves}
+var biomes: Dictionary = {}      # biome -> {density, cover_density, water_density, ruin_cap, groves}
 ## The grove field: octaves [[scale, weight], ...] and the edge band (WorldGroves); empty without groves.
 var grove_field: Dictionary = {}
-var particles: Dictionary = {}   # group -> Array[Texture2D]
 var _total_weight := {}          # "layer/biome" -> int
 var _by_id := {}                 # id -> prop
 var _model := {}                 # prop id -> model id (the id without its "_r<k>" turn)
@@ -115,18 +114,8 @@ func parse(data: Variant, texture_root: String) -> void:
 			biomes[str(biome)] = {"density":_unit(entry.get("density",0.0)),"cover_density":_unit(entry.get("cover_density",0.0)),
 				"water_density":_unit(entry.get("water_density",0.0)),
 				"ruin_cap":entry.ruin_cap if entry.get("ruin_cap") is String else "",
-				"particles":_strings(entry.get("particles",[])),"night_particles":_strings(entry.get("night_particles",[])),
 				"groves":_groves(entry.get("groves"))}
 	grove_field = _grove_field(data.get("grove_field"))
-	particles.clear()
-	if data.get("particles") is Dictionary:
-		for group: Variant in data.particles:
-			var textures: Array[Texture2D] = []
-			for path: Variant in data.particles[group] if data.particles[group] is Array else []:
-				var text := str(path)
-				if text.begins_with(texture_root) and not text.contains("..") and ResourceLoader.exists(text):
-					textures.append(load(text))
-			if not textures.is_empty(): particles[str(group)] = textures
 	var seen := {}
 	for entry: Variant in data.get("props",[]) if data.get("props") is Array else []:
 		var prop := _validated(entry, texture_root)
@@ -318,12 +307,6 @@ static func _pair(value: Variant, low: float, high: float) -> Vector2:
 		if typeof(item) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(item)) or float(item)<low or float(item)>high:
 			return Vector2(INF,INF)
 	return Vector2(float(value[0]),float(value[1]))
-
-static func _strings(value: Variant) -> PackedStringArray:
-	var result := PackedStringArray()
-	for item: Variant in value if value is Array else []:
-		if item is String: result.append(item)
-	return result
 
 ## A biome's grove style, {} when invalid or absent.
 static func _groves(value: Variant) -> Dictionary:

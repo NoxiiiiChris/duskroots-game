@@ -27,7 +27,6 @@ const HEAD_METRES := 2.3
 ## SOLO_ACTOR; A5 sets it from the authenticated session binding.
 const SOLO_ACTOR := "local"
 var actor_id := SOLO_ACTOR
-var weather_particles: CPUParticles3D
 ## The wind's strength per weather (1: a clear day's breeze) and the seconds
 ## a change takes; the eased values.
 const WIND_BY_WEATHER := {"clear":1.0,"cloudy":1.5,"rain":1.8}
@@ -39,23 +38,6 @@ var status_feedback := StatusFeedback.new()
 
 func configure(owner_app: Node3D) -> void:
 	app = owner_app
-	weather_particles = CPUParticles3D.new()
-	weather_particles.amount = 70
-	weather_particles.lifetime = 0.8
-	weather_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	weather_particles.emission_box_extents = Vector3(10,0.1,10)
-	weather_particles.direction = Vector3(0,-1,0)
-	weather_particles.initial_velocity_min = 7
-	weather_particles.initial_velocity_max = 10
-	weather_particles.gravity = Vector3(0,-3,0)
-	var drop := BoxMesh.new()
-	drop.size = Vector3(0.02,0.24,0.02)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("b8d3d4")
-	drop.material = mat
-	weather_particles.mesh = drop
-	weather_particles.emitting = false
-	app.add_child(weather_particles)
 
 ## Opens the authority state for `target` (null: an unsaved developer/test
 ## world). A catalogue world loads its own save; a new one takes `element`
@@ -106,7 +88,6 @@ func close() -> void:
 	save_enabled = false
 	save_failed = false
 	time_frozen = false
-	if weather_particles!=null: weather_particles.emitting = false
 
 func _process(delta: float) -> void:
 	if app==null or world==null or app.player==null:
@@ -140,10 +121,7 @@ func _process(delta: float) -> void:
 	# Idle variants and the rest follow the weather, biome and time (user 2026-09-30).
 	app.player.clips.set_surroundings(biome,night,str(world.state.weather),sheltered)
 	app.player.seat.night = night
-	weather_particles.position = app.player.position+Vector3(0,7,0)
 	_blow(str(world.state.weather),delta)
-	# No rain inside a home (A4).
-	weather_particles.emitting = app.started and world.state.weather=="rain" and not (app.base!=null and app.base.at_home)
 
 ## The weather moves the wind (user 2026-10-08: props answer the weather):
 ## the global shader uniforms world_wind and world_rain

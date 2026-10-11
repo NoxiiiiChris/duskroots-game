@@ -117,8 +117,6 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 			if hit.is_empty(): return
 			# Children of the chunk body, so eviction frees them with their ground.
 			var prop := WorldPropScatter.build(candidate,hit.position.y)
-			var leaves := TreeLeafEmitter.create(candidate.prop,world.props,str(world.cell_at(candidate.x,candidate.z).get("biome","")),candidate.x,candidate.z)
-			if leaves!=null: prop.add_child(leaves)
 			body.add_child(prop)
 			_note_touch(key,prop,candidate.prop)
 			var claimed := _claim_prop_columns(key,candidate)

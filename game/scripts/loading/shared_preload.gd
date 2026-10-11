@@ -58,10 +58,6 @@ static func collect() -> PackedStringArray:
 	for entry: Variant in parsed.get("props",[]):
 		if not entry is Dictionary: continue
 		for field: String in PROP_FIELDS: candidates.append(entry.get(field,""))
-	var particles: Variant = parsed.get("particles",{})
-	if particles is Dictionary:
-		for group: Variant in particles.values():
-			if group is Array: candidates.append_array(group)
 	for candidate: Variant in candidates:
 		if not candidate is String or candidate=="" or seen.has(candidate): continue
 		if not candidate.begins_with(WorldPropCatalog.RUNTIME_ROOT) or candidate.contains(".."): continue
