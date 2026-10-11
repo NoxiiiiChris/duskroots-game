@@ -335,6 +335,4 @@ static func step_key(edit: Vector3i, step: int, natural: String) -> String:
 ## ground a little way out on both sides: a total drop of CLIFF_LEVELS across
 ## that span makes every wall in it a railed cliff wall.
 static func cliff_across(m: TerrainContourMesher, mid: Vector2, normal: Vector2) -> bool:
-	var low := int(m.fields.evaluate(mid+normal*LEDGE_PROBE)[S_LEVEL])
-	var high := int(m.fields.evaluate(mid-normal*LEDGE_PROBE)[S_LEVEL])
-	return high-low>=CLIFF_LEVELS
+	return m.fields.level_of(mid-normal*LEDGE_PROBE)-m.fields.level_of(mid+normal*LEDGE_PROBE)>=CLIFF_LEVELS

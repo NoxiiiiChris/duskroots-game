@@ -112,7 +112,8 @@ var _changed := {}
 ## flags (FLAG_WATER, FLAG_ICE, FLAG_BED), lake level within one cell or
 ## NO_LEVEL, sorted distinct levels, whether a stream bed lies among them,
 ## the lake cells' frost margins (TerracedWorldGenerator.Field.frost), the
-## stream cells' flows (TerrainContourStream.flow; ZERO elsewhere)].
+## stream cells' flows (TerrainContourStream.flow; ZERO elsewhere), whether
+## a lake cell (water or ice) lies among them].
 var _hoods := {}
 
 ## The packed 7x7 edit window around a column, shared by the samples of that
@@ -177,6 +178,32 @@ func evaluate(point: Vector2) -> Array:
 	var sample := natural_at(point)
 	if edited_cells.has(Vector2i(floori(point.x/CELL),floori(point.y/CELL))): _compose(sample)
 	return sample
+
+## The level evaluate(point) lies on, without its sample where no edit and
+## no stream bed reaches the point (TerrainContourWalls.cliff_across reads
+## two such points for every wall): the same sums in the same order as
+## natural_at and g. The fields of rising thresholds only fall there (a
+## threshold's cells are among the lower one's, summed in one order), so the
+## first one below zero ends the search.
+func level_of(point: Vector2) -> int:
+	var home := Vector2i(floori(point.x/CELL),floori(point.y/CELL))
+	if edited_cells.has(home): return int(evaluate(point)[S_LEVEL])
+	var hood := _hood(home)
+	if hood[4]: return int(natural_at(point)[S_LEVEL])
+	var levels: PackedFloat32Array = hood[0]
+	var weights := _natural_table(point-Vector2(home)*CELL)
+	var total := 0.0
+	for weight: float in weights: total += weight
+	var shift := noise.get_noise_2dv(point)*NOISE_AMP
+	var sorted: Array = hood[3]
+	var level := int(sorted[0])
+	for t: int in sorted:
+		var above := 0.0
+		for i in range(levels.size()):
+			if levels[i]>=float(t)-EPSILON: above += weights[i]
+		if above/total+shift-0.5<0.0: break
+		level = t
+	return level
 
 ## True when an edited column differs from the natural ground: another
 ## height or built layers on top (flood water alone does not count).
@@ -243,6 +270,11 @@ func natural_at(point: Vector2) -> Array:
 	_levels_sorted(sample,hood[3])
 	return sample
 
+## Whether a lake cell lies among the 5x5 cells round `home`: only then a
+## sample there holds a lake field (natural_at).
+func lake_near(home: Vector2i) -> bool:
+	return _hood(home)[7]
+
 func _hood(home: Vector2i) -> Array:
 	if _hoods.has(home): return _hoods[home]
 	var levels := PackedFloat32Array()
@@ -252,12 +284,14 @@ func _hood(home: Vector2i) -> Array:
 	var water_level := NO_LEVEL
 	var distinct := {}
 	var beds := false
+	var lakes := false
 	for dy in range(-REACH,REACH+1):
 		for dx in range(-REACH,REACH+1):
 			var info := cell(home+Vector2i(dx,dy))
 			levels.append(float(info.level))
 			var kind := str(info.get("kind",""))
 			var flag := FLAG_WATER if kind in WATER_KINDS else (FLAG_ICE if kind=="ice" else 0)
+			if flag!=0: lakes = true
 			distinct[int(info.level)] = true
 			if flag!=0 and absi(dx)<=1 and absi(dy)<=1: water_level = maxi(water_level,int(info.get("water",info.level)))
 			var flow := Vector2.ZERO
@@ -270,7 +304,7 @@ func _hood(home: Vector2i) -> Array:
 			frosts.append(float(info.get("frost",0.0)))
 	var sorted := distinct.keys()
 	sorted.sort()
-	var hood := [levels,flags,water_level,sorted,beds,frosts,flows]
+	var hood := [levels,flags,water_level,sorted,beds,frosts,flows,lakes]
 	_hoods[home] = hood
 	return hood
 

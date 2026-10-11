@@ -104,6 +104,9 @@ var stream_zone := {}
 ## TerrainContourWater.wet).
 var lake_zone := {}
 var wet := false
+## Whether no triangle of the cell being built can draw lake, ice or flood
+## water (_waterless).
+var waterless := false
 ## The water model of the edits (TerrainWater.window): column -> Vector4i of
 ## the courses' water, and the generator stream cells whose water is gone;
 ## the cells round the courses (TerrainContourStream.flow_zone: their water
@@ -279,7 +282,19 @@ func _flat_interior(at: Vector2i, info: Dictionary) -> bool:
 	_top_polygon(rim,height)
 	return true
 
+## Whether no sample of the cell `at` holds a lake or flood field: its
+## samples lie in the cell and the three after it, and none of those has a
+## lake cell among its 5x5 cells, lies in the lake zone (a stream bed the
+## lake fills, TerrainContourWater._channel) or sees an edit. Then
+## TerrainContourWater.lake returns before it draws for every triangle.
+func _waterless(at: Vector2i) -> bool:
+	for corner: Vector2i in TerrainContourStream.SQUARE:
+		var home := at+corner
+		if lake_zone.has(home) or fields.edited_cells.has(home) or fields.lake_near(home): return false
+	return true
+
 func _contour_cell(at: Vector2i) -> void:
+	waterless = _waterless(at)
 	var base := at*FINE
 	for j in range(FINE):
 		for i in range(FINE):
@@ -299,6 +314,7 @@ func _contour_cell(at: Vector2i) -> void:
 func _triangle(corners: Array) -> void:
 	band_corners = corners
 	if not _flat_triangle(corners[0],corners[1],corners[2]): _bands(corners)
+	if waterless: return
 	var lava := _lava_flood(corners)
 	TerrainContourWater.lake(self,corners,"water",not lava)
 	TerrainContourWater.lake(self,corners,"ice")
@@ -493,22 +509,16 @@ func _top_polygon(points: Array, level: int, rims: Array = [], feet: Array = [],
 		var centre := Vector2.ZERO
 		for point: Vector3 in points: centre += Vector2(point.x,point.z)
 		key = _top_surface(centre/points.size(),level)
+	var u := _top_u(level,bed)
+	var shaded := not feet.is_empty()
 	for i in range(1,points.size()-1):
-		var tri := [points[0],points[i],points[i+1]]
-		var uv2s := []
-		var colors := []
-		var uvs := []
-		for k: int in [0,i,i+1]:
-			var point: Vector3 = points[k]
-			uvs.append(Vector2(float(reals[k]) if not reals.is_empty() else FAR,point.z/TerrainPresenter.TOP_TILE_METRES))
-			uv2s.append(Vector2(_top_u(level,bed),float(rims[k]) if not rims.is_empty() else FAR))
-			var shaded := tone
-			shaded.a = float(feet[k]) if not feet.is_empty() else 1.0
-			colors.append(shaded)
-		emit_full(key,tri,Vector3.UP,tone,uvs,uv2s,TerrainPresenter.TOP_TILE_METRES,true,colors)
-		piece.floor.append_array(PackedVector3Array(tri))
-		if wet and not bed:
-			TerrainContourStream.water(self,tri[0],tri[1],tri[2],level,Vector3(feet[0],feet[i],feet[i+1]) if not feet.is_empty() else Vector3(FAR,FAR,FAR))
+		var p0: Vector3 = points[0]
+		var p1: Vector3 = points[i]
+		var p2: Vector3 = points[i+1]
+		var contact := Vector3(feet[0],feet[i],feet[i+1]) if shaded else Vector3(FAR,FAR,FAR)
+		_emit_top(key,tone,u,p0,p1,p2,Vector3(rims[0],rims[i],rims[i+1]) if not rims.is_empty() else Vector3(FAR,FAR,FAR),
+			contact if shaded else Vector3.ONE,Vector3(reals[0],reals[i],reals[i+1]) if not reals.is_empty() else Vector3(FAR,FAR,FAR))
+		if wet and not bed: TerrainContourStream.water(self,p0,p1,p2,level,contact)
 
 ## Top surface key at a band's centre: a material look or the blended top.
 func _top_surface(centre: Vector2, level: int) -> String:
@@ -519,13 +529,9 @@ func _top_surface(centre: Vector2, level: int) -> String:
 static func _top_u(level: int, bed: bool) -> float:
 	return (float(level+TerrainPresenter.LEVEL_BIAS)+1.0)*(-1.0 if bed else 1.0)
 
-## One top triangle straight into the piece's packed arrays (_flat_triangle;
-## no per-triangle Arrays): the same output as _top_polygon over three
-## points with emit_full's geometric normal and winding, so the three must
-## change together. `rims`, `feet` and `reals` per corner. Never flooded
-## ground (_flat_triangle).
+## One top triangle of _flat_triangle: never flooded ground. `rims`, `feet`
+## and `reals` per corner.
 func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vector3, feet: Vector3, reals: Vector3) -> void:
-	var tone := Color.WHITE.darkened(shade(level))
 	var key := "top:blend"
 	if not fields.columns.is_empty():
 		var centre := Vector2.ZERO
@@ -533,7 +539,15 @@ func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vect
 		centre += Vector2(p1.x,p1.z)
 		centre += Vector2(p2.x,p2.z)
 		key = _top_surface(centre/TRIANGLE,level)
-	var u := _top_u(level,false)
+	_emit_top(key,Color.WHITE.darkened(shade(level)),_top_u(level,false),p0,p1,p2,rims,feet,reals)
+	if wet: TerrainContourStream.water(self,p0,p1,p2,level,feet)
+
+## One top triangle straight into the piece's packed arrays (no Arrays a
+## triangle), wound front-facing along its geometric normal as emit_full
+## winds it, and into the floor's collision faces as given. `u`: UV2.x
+## (_top_u); `rims` (UV2.y), `shades` (COLOR.a) and `reals` (UV.x) per
+## corner.
+func _emit_top(key: String, tone: Color, u: float, p0: Vector3, p1: Vector3, p2: Vector3, rims: Vector3, shades: Vector3, reals: Vector3) -> void:
 	var winding := (p2-p0).cross(p1-p0)
 	var n := winding.normalized()
 	if n.dot(Vector3.UP)<0.0: n = -n
@@ -544,11 +558,11 @@ func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vect
 	var uvs: PackedVector2Array = target.uvs
 	var uv2s: PackedVector2Array = target.uv2s
 	var c0 := tone
-	c0.a = feet.x
+	c0.a = shades.x
 	var c1 := tone
-	c1.a = feet.y
+	c1.a = shades.y
 	var c2 := tone
-	c2.a = feet.z
+	c2.a = shades.z
 	var tile := TerrainPresenter.TOP_TILE_METRES
 	vertices.append(p0)
 	uvs.append(Vector2(reals.x,p0.z/tile))
@@ -579,7 +593,6 @@ func _top_triangle(p0: Vector3, p1: Vector3, p2: Vector3, level: int, rims: Vect
 	faces.append(p0)
 	faces.append(p1)
 	faces.append(p2)
-	if wet: TerrainContourStream.water(self,p0,p1,p2,level,feet)
 
 ## The piece's vertex arrays of surface `key` (created on first use).
 func _surface(key: String) -> Dictionary:
@@ -601,17 +614,24 @@ func _emit(key: String, tri: Array, normal: Vector3, color: Color, uv2: Vector2,
 ## repeats this in _top_triangle).
 func emit_full(key: String, tri: Array, normal: Vector3, color: Color, uvs: Array, uv2s: Array, tile: float, geometric: bool = false, colors: Array = []) -> void:
 	var n := normal
-	if geometric:
-		n = (tri[2]-tri[0]).cross(tri[1]-tri[0]).normalized()
-		if n.dot(Vector3.UP)<0.0: n = -n
-	var order := [0,1,2]
 	var winding: Vector3 = (tri[2]-tri[0]).cross(tri[1]-tri[0])
-	if winding.dot(n)<0.0: order = [0,2,1]
+	if geometric:
+		n = winding.normalized()
+		if n.dot(Vector3.UP)<0.0: n = -n
+	var flipped := winding.dot(n)<0.0
 	var target := _surface(key)
-	for i: int in order:
+	var to_vertices: PackedVector3Array = target.vertices
+	var to_normals: PackedVector3Array = target.normals
+	var to_colors: PackedColorArray = target.colors
+	var to_uvs: PackedVector2Array = target.uvs
+	var to_uv2s: PackedVector2Array = target.uv2s
+	var tinted := not colors.is_empty()
+	var mapped := not uvs.is_empty()
+	for corner in range(TRIANGLE):
+		var i := corner if corner==0 or not flipped else TRIANGLE-corner
 		var point: Vector3 = tri[i]
-		target.vertices.append(point)
-		target.normals.append(n)
-		target.colors.append(colors[i] if not colors.is_empty() else color)
-		target.uvs.append(uvs[i] if not uvs.is_empty() else Vector2(point.x,point.z)/tile)
-		target.uv2s.append(uv2s[i])
+		to_vertices.append(point)
+		to_normals.append(n)
+		to_colors.append(colors[i] if tinted else color)
+		to_uvs.append(uvs[i] if mapped else Vector2(point.x,point.z)/tile)
+		to_uv2s.append(uv2s[i])
