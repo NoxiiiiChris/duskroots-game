@@ -39,7 +39,12 @@ func run() -> void:
 	app.session.time_frozen = true
 	app.session.world.state.minute = 720
 	for i in range(240): await process_frame
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# `-- --vsync` turns the vertical sync on, as a player has it (set either
+	# way: the stored settings may hold it off): the frames over 20 ms are
+	# then the ones that missed a 60 Hz refresh.
+	var vsync := OS.get_cmdline_user_args().has("--vsync")
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	print("MEASURE vsync %s, screen %.0f Hz" % ["on" if vsync else "off",DisplayServer.screen_get_refresh_rate()])
 	var world: GeneratedWorld = app.world_root
 	var player: CharacterBody3D = app.player
 	player.stillness.hold_physics(PlayerStillness.SCRIPTED)

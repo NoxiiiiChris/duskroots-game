@@ -257,3 +257,69 @@ adds little to a task.
 **The scatter on resident chunks** (25 chunks, 94 candidates): 18.9 ms a
 chunk with a cold memo (81 ms the first call of a run), 2.6 ms with a warm
 one; the chunk's own layers: main 0.3, cover 1.3, grove 2.5 ms.
+
+## Readings of 2026-10-11 (evening): what cheaper terrain casting gains
+
+Branch at `3b5c3341b` plus the tool's new variants; seed 1, the spawn, noon,
+1280x800, vsync off unless said, M4 MacBook Air shortly after a restart. No
+other Godot and no Blender ran; the load average was 2 to 3.5.
+`measure_picture_cost.gd` with `--rounds=12` and `--only` (fewer variants
+over more rounds); the tool now also takes `--vsync`.
+
+**The ground of the 25 chunks:** 1,278,000 vertices in 426,000 un-indexed
+triangles, 422,239 of them in surfaces that cast. Its flat 0.25 m squares
+merged freely into rectangles (T-junctions, no regard for what the shaders
+read): 262,579 triangles. Merged as a mesh could carry them (only squares
+whose corners the top shaders read as far from every edge, inside one 2 m
+cell and one surface, each rectangle a fan that keeps its rim's points):
+350,102. So the squares that can merge are 38 % of the triangles at best
+and 17 % in a form without T-junctions, not two thirds: most top triangles
+near an edge are band polygons. With vertices equal in every attribute
+shared by an index the ground has 497,702 vertices; with equal positions
+shared, 268,733.
+
+| Variant (what the terrain casts from) | Run 1 (ms) | Run 2 (ms) | Primitives |
+|---|---|---|---|
+| As it is | 20.5 | 20.0 | 877,660 |
+| Nothing | 16.8 | 17.4 | 211,900 |
+| Its shadow walls (the medium step) | 18.0 | | 447,670 |
+| A plain stand-in of its triangles | 19.6 | 19.2 | 872,590 |
+| A stand-in, tops merged freely | 18.6 | 19.0 | 653,260 |
+| A stand-in, tops merged cell by cell | 19.8 | 19.4 | 780,700 |
+| A plain stand-in, indexed | | 18.0 | 872,580 |
+| A stand-in merged freely, indexed | | 18.6 | 653,260 |
+| The ground meshes themselves indexed | | 20.0 | 877,530 |
+
+Medians of 12 interleaved rounds; a round of the stand-ins varies by about
+1 ms, the rounds of "nothing" and of the walls are bimodal (about 12 to 13
+and 17 to 19 ms), and one stretch of 13 s read 7.2 ms in every variant (the
+window was covered).
+
+- **Coarser tops gain at most about 1 ms** in the shadow passes (merged
+  freely against the plain stand-in: -1.0 and -0.2 ms), and nothing that
+  can be measured in the form a mesh without T-junctions could carry (+0.2
+  and +0.2 ms). Package 8's premise (about 5 ms) does not hold.
+- The terrain's own shaders cost about 0.9 ms in the shadow passes (the
+  plain stand-in against "as it is": -0.9 and -0.8 ms).
+- Indexing the ground meshes gains nothing (-0.1 ms). A stand-in of bare
+  positions gains about 1 ms from its index.
+- The terrain's casting altogether: 2.6 to 3.7 ms in these runs (5.4 ms in
+  the reading of three rounds).
+- **The renderer on its own thread** (`--render-thread separate`, two
+  alternating runs of 8 rounds each): 20.3 and 20.7 ms against 20.5 and
+  20.4 ms on the main thread. No gain; the lever left untried in package 3
+  is tried.
+- **With vsync on** (set by the tool, 60 Hz screen, 6 rounds): as it is
+  20.2 ms, the sun's shadow off 12.6 ms, the terrain casting nothing
+  18.0 ms, from walls 18.8 ms. The frames are not held to the screen's
+  refresh in this window (12.6 ms), so the readings with vsync off stand
+  for what a player gets here.
+- The walk with vsync off (45 s): median 22.6 ms, p95 30.4, p99 36.2, worst
+  82.1 (its render phase 68.5 ms with a viewport CPU time of 2.2 ms and
+  nothing arriving); 44 of 1919 frames over 33 ms. A walk with vsync on was
+  taken while the window was covered: no reading.
+
+The frame hardly answers to less work for the GPU (fewer triangles in the
+shadow passes, shared vertices, a smaller map, fewer splits, a smaller
+picture); it answers to whole casters taken away. What bounds it is not
+settled by these readings.
