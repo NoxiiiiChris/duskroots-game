@@ -11,6 +11,10 @@ extends SceneTree
 ##                    package 2 will), surface_shaft, surface_shaft_cut (dug
 ##                    down onto it from above: the break-through), surface_pit
 ##                    (a plain dug pit: its freed walls follow the same rule)
+##   --stage=surface_walk, --stage=cave_walk  (package 2: bodies, view and
+##                    light) the figure walks into a long corridor: walk_0
+##                    before the mouth, then walk_<columns in>, drawn with
+##                    the game's own tunnel view and light (no cut, no lamp)
 ## Usage: Godot --path game --script res://tests/capture_tunnels.gd -- --stage=<stage> [--biome=<biome>]
 ## Writes artifacts/tunnels/<shot>.png (1280x800).
 
@@ -43,6 +47,10 @@ const PIT_STEPS := 10
 const PIT_AWAY := 3
 ## What the surface shots hide above the corridor's floor (m).
 const CUT_METRES := 1.5
+## The walk: the corridor's length (columns, dug in two strokes) and how
+## far in (columns; negative: before the mouth) each shot is taken.
+const WALK_LENGTH := 24
+const WALK_STOPS := [-4,1,4,8,14,22]
 const ACTOR := "local"
 ## Standing props this near (m) the mouth are hidden: the view stays free.
 const CLEAR := 9.0
@@ -62,6 +70,8 @@ var directory := ""
 var serial := 0
 ## World y of the cut the next shots are drawn with; none while INF.
 var cut := INF
+## Put before every shot's name.
+var prefix := ""
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -90,7 +100,7 @@ func run() -> void:
 	app.zoom_target = ZOOM
 	_hide_ui()
 	world = app.world_root
-	var mount := TerrainRifts.WALL if stage=="surface" else TerrainRifts.GROUND
+	var mount := TerrainRifts.WALL if stage.begins_with("surface") else TerrainRifts.GROUND
 	var rift := {}
 	for tier in range(CaveLayout.TIER_COUNT):
 		rift = _find(world.runtime.generator,app.player.position,tier,mount)
@@ -99,7 +109,14 @@ func run() -> void:
 		push_error("No rift found")
 		quit(1)
 		return
+	prefix = stage+"_" if stage.ends_with("_walk") else ""
 	if stage=="surface": await _surface(rift)
+	elif stage=="surface_walk":
+		var cliff := await _cliff(rift,WALK_LENGTH-1)
+		if not cliff.is_empty(): await _walk(cliff.wall,cliff.dir,cliff.level)
+	elif stage=="cave_walk":
+		var hall := await _hall(rift)
+		if not hall.is_empty(): await _walk(hall.wall,hall.dir,hall.level)
 	else: await _cave(rift)
 	quit(0)
 
@@ -108,13 +125,34 @@ func _apply_cut() -> void:
 
 ## A corridor into the wall of the cave's first hall, then one across it.
 func _cave(rift: Dictionary) -> void:
+	var hall := await _hall(rift)
+	if hall.is_empty(): return
+	var wall: Vector2i = hall.wall
+	var dir: Vector2i = hall.dir
+	var level: int = hall.level
+	await _stand(wall-dir*STAND,level)
+	await _shoot("cave_before")
+	await _dig(_cells(wall,dir,WIDTH,LENGTH,level))
+	await _shoot("cave_mouth")
+	var lamp := _light(wall+dir*LIGHT_AT,level)
+	await _shoot("cave_mouth_lit")
+	lamp.hide()
+	var across := Vector2i(-dir.y,dir.x)
+	await _dig(_cells(wall+dir*CROSS_AT-across*(LENGTH/2),across,WIDTH,LENGTH,level))
+	await _shoot("cave_cross")
+	lamp.show()
+	await _shoot("cave_cross_lit")
+
+## Enters the rift's cave: {wall, dir, level} of its first hall's far wall,
+## {} when the cave did not open.
+func _hall(rift: Dictionary) -> Dictionary:
 	var origin: Vector3 = rift.origin
 	var side := CardinalFacing.screen_to_world(Vector2.LEFT)*2.2
 	await _visit(Vector2(origin.x+side.x,origin.z+side.z),roundi(origin.y/STEP))
 	var spaces: WorldSpaces = app.spaces
 	if not spaces.enter(rift):
 		push_error("The rift did not open")
-		return
+		return {}
 	while spaces._state!=WorldSpaces.OPENING: await process_frame
 	while spaces.busy(): await process_frame
 	app.player.controls_enabled = false
@@ -130,21 +168,37 @@ func _cave(rift: Dictionary) -> void:
 	var dir: Vector2i = heading.dir
 	var wall: Vector2i = centre+dir*int(heading.steps)
 	print("wall ",wall," dir ",dir," level ",level)
+	return {"wall":wall,"dir":dir,"level":level}
+
+## The figure walks into a corridor dug at `wall` along `dir`: the game's
+## own tunnel view and light.
+func _walk(wall: Vector2i, dir: Vector2i, level: int) -> void:
 	await _stand(wall-dir*STAND,level)
-	await _shoot("cave_before")
-	await _dig(_cells(wall,dir,WIDTH,LENGTH,level))
-	await _shoot("cave_mouth")
-	var lamp := _light(wall+dir*LIGHT_AT,level)
-	await _shoot("cave_mouth_lit")
-	lamp.hide()
-	var across := Vector2i(-dir.y,dir.x)
-	await _dig(_cells(wall+dir*CROSS_AT-across*(LENGTH/2),across,WIDTH,LENGTH,level))
-	await _shoot("cave_cross")
-	lamp.show()
-	await _shoot("cave_cross_lit")
+	level = world.authority.height(wall-dir*STAND)
+	_clear((Vector2(wall-dir*STAND)+Vector2(0.5,0.5))*COLUMN)
+	# The mouth opens where the ground first rises over the figure's floor.
+	for back in range(STAND):
+		if world.authority.height(wall-dir)>level: wall -= dir
+	await _dig(_cells(wall,dir,WIDTH,WALK_LENGTH/2,level))
+	await _stand(wall+dir*(WALK_LENGTH/2-2),level)
+	await _dig(_cells(wall+dir*(WALK_LENGTH/2),dir,WIDTH,WALK_LENGTH-WALK_LENGTH/2,level))
+	for stop: int in WALK_STOPS:
+		await _stand(wall+dir*stop,level)
+		await _shoot("walk_%d" % (stop-WALK_STOPS[0]))
+		print("stop ",stop," in a hollow ",world.ground.roofed(app.player.position)," dark ",world.structure_view.depth_view.tunnel_dark)
 
 ## A corridor into the cliff beside a wall rift, then a shaft dug down onto it.
 func _surface(rift: Dictionary) -> void:
+	var cliff := await _cliff(rift,LENGTH-1)
+	if cliff.is_empty(): return
+	var wall: Vector2i = cliff.wall
+	var dir: Vector2i = cliff.dir
+	var level: int = cliff.level
+	await _surface_shots(wall,dir,level)
+
+## The cliff beside a wall rift that stands high for `deep` columns in (else
+## for its mouth): {wall, dir, level}, {} without one.
+func _cliff(rift: Dictionary, deep_first: int) -> Dictionary:
 	_free_edits()
 	var origin: Vector3 = rift.origin
 	var normal: Vector3 = rift.normal
@@ -156,7 +210,7 @@ func _surface(rift: Dictionary) -> void:
 	var wall := base
 	# Beside the rift, where the cliff stands high for the corridor's whole length.
 	# The whole corridor under a roof if such a place is near, else its mouth.
-	for deep: int in [LENGTH-1,2]:
+	for deep: int in [deep_first,2]:
 		for reach in range(SIDE_FROM,SIDE_TO):
 			for side: int in [reach,-reach]:
 				var from: Vector2i = base+across*side
@@ -165,7 +219,11 @@ func _surface(rift: Dictionary) -> void:
 				if found!=from and (found-from).length()<12 and world.authority.height(found+dir*deep)>=level+WALL_STEPS: wall = found
 	if wall==base:
 		push_error("No cliff beside the rift")
-		return
+		return {}
+	return {"wall":wall,"dir":dir,"level":level}
+
+func _surface_shots(wall: Vector2i, dir: Vector2i, level: int) -> void:
+	var across := Vector2i(-dir.y,dir.x)
 	await _stand(wall-dir*STAND,level)
 	level = world.authority.height(wall-dir*STAND)
 	_clear((Vector2(wall-dir*STAND)+Vector2(0.5,0.5))*COLUMN)
@@ -318,6 +376,6 @@ func _visit(centre: Vector2, level: int) -> void:
 func _shoot(shot: String) -> void:
 	for i in range(SETTLE_FRAMES): await process_frame
 	await RenderingServer.frame_post_draw
-	var file := "%s/%s.png" % [directory,shot]
+	var file := "%s/%s%s.png" % [directory,prefix,shot]
 	root.get_texture().get_image().save_png(file)
 	print("Captured ",file," (player at ",app.player.position,")")

@@ -29,6 +29,8 @@ const TRUDGE_BIOMES := ["snow","swamp"]
 const TRUDGE_MATERIALS := ["snow"]
 
 static func at(world: GeneratedWorld, position: Vector3) -> String:
+	# A tunnel's floor is plain dry ground whatever lies on the land above it.
+	if world.ground.roofed(position): return ""
 	var column := TerrainEdits.column_at(position.x,position.z)
 	# The water model's water (TerrainWater, A4.8): a filled pit wades like a
 	# shore, lava like a pond, a course's flowing water like any stream.
@@ -100,6 +102,7 @@ static func on_paving(world: GeneratedWorld, position: Vector3) -> bool:
 ## Water surface height over `position` (NAN without water): a lake's or a
 ## pool's, and a brook's over its bed (TerrainContourStream.surface).
 static func water_level(world: GeneratedWorld, position: Vector3) -> float:
+	if world.ground.roofed(position): return NAN
 	var column := TerrainEdits.column_at(position.x,position.z)
 	var liquid: Variant = world.ground.liquid_at(column)
 	var water: int = world.authority.water(column)
@@ -117,6 +120,7 @@ static func water_level(world: GeneratedWorld, position: Vector3) -> float:
 ## Surface height of the lava over `position` (NAN without lava): a lava
 ## pool's or course's of the water model, a lava stream's over its bed.
 static func lava_level(world: GeneratedWorld, position: Vector3) -> float:
+	if world.ground.roofed(position): return NAN
 	var liquid: Variant = world.ground.liquid_at(TerrainEdits.column_at(position.x,position.z))
 	if liquid!=null:
 		var value: Vector4i = liquid

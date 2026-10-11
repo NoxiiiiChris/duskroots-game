@@ -344,7 +344,7 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> void:
 	if brain.state==SlimeBrain.State.DEAD or not is_instance_valid(player): return
 	var at := player.global_position
-	var hit := world.terrain_ray(at.x,at.z)
+	var hit := world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
 	var lump := GelLump.new()
 	lump.tint = brain.motion.element_tint
 	lump.element = brain.entity.primary_element
@@ -356,7 +356,7 @@ func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> vo
 func _on_slime_marker(label: String, brain: SlimeBrain) -> void:
 	if label!=SLIME_LANDING or brain.state==SlimeBrain.State.DEAD or not brain.leaves_embers(): return
 	var slime := brain.motion
-	var hit := world.terrain_ray(slime.global_position.x,slime.global_position.z)
+	var hit := world.terrain_ray(slime.global_position.x,slime.global_position.z,RID(),slime.global_position.y+MobFooting.HEADROOM)
 	var embers := SlagPuddle.new()
 	embers.configure(player,authority,SlimeBrain.EMBER_REACH*slime.body_scale,SlimeBrain.EMBER_SECONDS,SlimeBrain.EMBER_BURN_SHARE)
 	add_child(embers)

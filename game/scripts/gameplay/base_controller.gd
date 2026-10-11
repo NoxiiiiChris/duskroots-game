@@ -268,7 +268,7 @@ func defeated() -> void:
 func _wait_for_respawn_ground() -> void:
 	if _respawn_at==null: return
 	var spot: Vector3 = _respawn_at
-	var hit := world.terrain_ray(spot.x,spot.z,app.player.get_rid())
+	var hit := world.terrain_ray(spot.x,spot.z,app.player.get_rid(),spot.y+MobFooting.HEADROOM)
 	if hit.is_empty() or not world.has_ground(spot): return
 	app.player.position = spot if _respawn_on_floor else (hit.position as Vector3)+Vector3.UP*0.1
 	_respawn_on_floor = false
@@ -302,7 +302,7 @@ func _update_home(delta: float) -> void:
 	if world.structure_view!=null:
 		var water := world.water_level_at(feet)
 		var view_floor := floor if is_nan(water) else maxi(floor,floori(water/TerrainEdits.STEP_METRES))
-		world.structure_view.depth_view.follow(column,view_floor,not room.is_empty())
+		world.structure_view.depth_view.follow(column,view_floor,not room.is_empty(),feet,delta)
 	if at_home: app.session.world.home_regen("local",delta,int(room.get("comfort",0)))
 
 ## Comfort step of a room (user 2026-09-28): the number of different

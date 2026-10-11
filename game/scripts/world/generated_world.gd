@@ -16,6 +16,8 @@ signal terrain_edited(result: Dictionary)
 ## A4: an accepted structure intent (StructureAuthority result).
 signal structures_changed(result: Dictionary)
 const SPAWN_CLEARING_METRES := 5.0
+## Where terrain_ray starts when it looks for the land's top (m).
+const RAY_TOP := 50.0
 ## Main-thread job budget per frame while playing / while loading.
 const FRAME_BUDGET_USEC := 3000
 const LOADING_BUDGET_USEC := 12000
@@ -292,8 +294,10 @@ func _detach(key: String) -> void:
 	body.queue_free()
 	chunk_evicted.emit(key)
 
-func terrain_ray(x: float, z: float, actor: RID = RID()) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(Vector3(x,50,z),Vector3(x,-50,z),1)
+## The ground at x, z met from the height `from` down (the sky: the land's
+## top; a body's head height: the floor it stands over, also in a tunnel).
+func terrain_ray(x: float, z: float, actor: RID = RID(), from: float = RAY_TOP) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(Vector3(x,from,z),Vector3(x,MobFooting.RAY_FLOOR,z),1)
 	query.exclude = [get_node("BootstrapSurface").get_rid(),actor] if actor.is_valid() else [get_node("BootstrapSurface").get_rid()]
 	return get_world_3d().direct_space_state.intersect_ray(query)
 

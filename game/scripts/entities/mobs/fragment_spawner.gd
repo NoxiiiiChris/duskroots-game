@@ -133,7 +133,7 @@ func noise(at: Vector3, materials: Array) -> void:
 func _on_spat(mob: Glutkaefer, at: Vector3) -> void:
 	var puddle := SlagPuddle.new()
 	add_child(puddle)
-	var hit := director.world.terrain_ray(at.x,at.z)
+	var hit := director.world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
 	puddle.global_position = hit.position if not hit.is_empty() else at
 	puddle.configure(director.player,director.authority)
 	# The slag splats on the ground (the puddle itself burns who stands in it).
@@ -144,7 +144,7 @@ func _on_spat(mob: Glutkaefer, at: Vector3) -> void:
 ## The Eisschnepfe's salvo: each shard flies to its spot on the ground.
 func _on_shards_flung(mob: Eisschnepfe, from: Vector3, targets: Array[Vector3]) -> void:
 	for target: Vector3 in targets:
-		var hit := director.world.terrain_ray(target.x,target.z)
+		var hit := director.world.terrain_ray(target.x,target.z,RID(),target.y+MobFooting.HEADROOM)
 		var shard := IceShard.new()
 		add_child(shard)
 		shard.launch(mob,from,hit.position if not hit.is_empty() else target,Eisschnepfe.SHARD_DAMAGE*mob.size_factor,

@@ -103,6 +103,12 @@ func _aim_hit(hit: Dictionary) -> void:
 		return
 	var point: Vector3 = hit.position
 	var inside := point-(hit.normal as Vector3)*RiftTool.AIM_INSET
+	# A tunnel's floor, wall or ceiling is no target of the works on the
+	# land's top (they would change the ground above it, unseen); the work
+	# Graben aims there (tunnel package 3).
+	if tool.world.ground.roofed(point+(hit.normal as Vector3)*RiftTool.AIM_INSET):
+		_aim_none()
+		return
 	tool.target_point = point
 	tool.target_column = TerrainEdits.column_at(inside.x,inside.z)
 	tool.target_level = tool.world.authority.height(tool.target_column)

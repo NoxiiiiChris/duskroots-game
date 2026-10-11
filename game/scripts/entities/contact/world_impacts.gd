@@ -174,6 +174,8 @@ func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary) -> void:
 func _dent(at: Vector3, dent: Dictionary) -> void:
 	var generated := world as GeneratedWorld
 	if generated==null or generated.authority==null: return
+	# A blow in a tunnel leaves the land above it alone.
+	if generated.ground.roofed(at): return
 	var radius := minf(float(dent.radius),DENT_MAX_RADIUS)
 	var centre := TerrainEdits.column_at(at.x,at.z)
 	var span := ceili(radius/TerrainEdits.COLUMN_METRES)

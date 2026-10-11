@@ -70,6 +70,24 @@ func inside(column: Vector2i, step: int) -> bool:
 		if step>held[i] and step<=held[i+1]: return true
 	return false
 
+## The ground a body whose feet are at step `at` stands over in a column
+## with its top at `top`: the floor of the lowest hollow whose ceiling lies
+## above the feet, else the top (tunnels, package 2: a body in a tunnel has
+## the tunnel's floor under it, one on the land above it the surface).
+static func ground_below(held: PackedInt32Array, top: int, at: int) -> int:
+	for i in range(0,held.size(),2):
+		if at<held[i+1]: return held[i]
+	return top
+
+## The hollow span [floor, ceiling] of the column a body with its feet at
+## step `at` stands in (its feet under the ceiling, at most `sunk` steps
+## under the floor); empty when it stands in none.
+func span_at(column: Vector2i, at: int, sunk: int = 0) -> PackedInt32Array:
+	var held := spans(column)
+	for i in range(0,held.size(),2):
+		if at<held[i+1]: return held.slice(i,i+2) if at>=held[i]-sunk else PackedInt32Array()
+	return PackedInt32Array()
+
 func chunk_revision(chunk: Vector2i) -> int:
 	return int(chunks.get(chunk,{}).get("revision",0))
 

@@ -88,7 +88,7 @@ func stash(intent: Dictionary, feet: Vector3) -> Dictionary:
 func drop_echo(actor: String, position: Vector3, share: Dictionary) -> Dictionary:
 	if share.is_empty(): return {}
 	var column := TerrainEdits.column_at(position.x,position.z)
-	var level := auth.terrain.height(column)
+	var level := TerrainHollows.ground_below(auth.terrain.hollows.spans(column),auth.terrain.height(column),roundi(position.y/TerrainEdits.STEP_METRES))
 	var now: int = auth.minutes.call()
 	var id := "echo:%s:%d:%d:%d" % [actor.left(40),column.x,column.y,now]
 	var serial := 0
