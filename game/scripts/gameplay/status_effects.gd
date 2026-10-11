@@ -21,7 +21,7 @@ const DEFS := {
 	"poisoned": {"kind":"dot","buff":false,"element":"nature","stacks":3},
 	"chilled": {"kind":"speed","buff":false},
 	"slag": {"kind":"speed","buff":false},
-	# Caught in a Hohlspinne's web lump (user 2026-10-09: it slows for 2 s).
+	# Caught in a Hohlspinne's web lump (user 2026-10-11: much slower for 3 s).
 	"webbed": {"kind":"speed","buff":false},
 	"wet": {"kind":"mark","buff":false},
 	"stagger": {"kind":"stagger","buff":false},

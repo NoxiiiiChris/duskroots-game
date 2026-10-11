@@ -277,7 +277,7 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   | poisoned | nature damage over time | nature slime, the Hohlspinne's bite | stacks to 3 |
   | chilled | slower | frost mobs | refreshes |
   | wet | nothing by itself | wading, swimming; 20 s after | refreshes |
-  | webbed | slower | the Hohlspinne's web lump (roots later) | refreshes |
+  | webbed | 60 % slower for 3 s | the Hohlspinne's web lump (roots later) | refreshes |
   | frozen | no movement for 1 s | cold on a wet and chilled body | refreshes |
   | slag, stagger, fire_ward | as before | as before | refreshes |
 
