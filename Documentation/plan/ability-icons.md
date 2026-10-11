@@ -229,10 +229,61 @@ icon is the skill `.claude/skills/duskroot-icons`.
 
 ## 9. Open (asked, not decided)
 
-- The player HUD's rework with a status effect system (mockups first, its
-  own session).
 - The symbol of every Rissgeflecht node, on its sheet (A6).
 - How the Rissgeflecht shows a node's stages and its locked and rune states
   around the disc (with the tree, A6).
-- The play test of chest, fusion, core, matter list and cost row at 48 px:
-  their measures were computed, not seen rendered by the builder.
+- The play test of the player HUD and the status effects (§10); the sounds
+  of the new effects; a source for snared and a cold world source; whether
+  the unused parts of the old HUD art (`art/2d/ui/hq_v3`) are removed; the
+  HUD's text is the screen font drawn crisp, not a pixel font.
+
+Played by the user 2026-10-11: wheel sizes, chest, fusion, core, matter list
+and cost row at 48 px all fit.
+
+## 10. Player HUD and status effects (user 2026-10-11)
+
+Chosen on four layout mockups (rails, rings, vials, split) and three further
+rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
+
+- **Layout "vials":** a portrait medallion (the wheel's hub frame at one
+  texel per HUD unit) with the face of the current figure, playing its idle
+  and flinching when health drops; chained to three wheel sockets, each a
+  vial of liquid: health (heart), rift energy (bolt), stamina (wing), the
+  amount as text under it. Level and experience under the portrait. The
+  liquid is a shader (`dr_ui_vial`): a stepped surface that rocks and ripples,
+  stirred when the amount changes or the body moves, flashing when low.
+- **Status effects** stand under the vials as free icons (thick dark
+  outline, drop shadow, about 22 texels, two screen pixels per texel); the
+  share of time gone darkens an icon from its top; a stack above one shows
+  its number. An effect without an icon of its own shows the rune stone.
+- **Plaque** in the top right corner: day and time, heading, coordinates
+  (three numbers), with a clock, a compass and a pin symbol. It steps to the
+  top left when the player moves the vitals to the top right.
+- **Art:** `game/assets/runtime/ui/hud/v1` (status atlas of 24 icons, the
+  three vial symbols, the plaque and its symbols), cut by
+  `tools/ability_icons/hud_parts.py` from three Codex sheets on magenta at
+  each sheet's own pixel pitch (magenta is the only key: cyan is an icon
+  colour), with hand repairs as data. Game side: `DuskrootHud`,
+  `HudVitalsArt`, `HudClockPlaque`, `HudParts`; drawn in HUD units scaled by
+  the HUD factor like the wheel, without the old low-resolution viewport.
+- **Effects and rules** (`StatusEffects`, save schema 9):
+
+  | Effect | Does | Source | Repeat |
+  |---|---|---|---|
+  | burn | flame damage over time | lava, slag, Glutkäfer | stacks to 3 |
+  | poisoned | nature damage over time | nature slime (Hohlspinne later) | stacks to 3 |
+  | chilled | slower | frost mobs | refreshes |
+  | wet | nothing by itself | wading, swimming; 20 s after | refreshes |
+  | snared | much slower | no source yet (web, roots) | refreshes |
+  | frozen | no movement for 1 s | cold on a wet and chilled body | refreshes |
+  | slag, stagger, fire_ward | as before | as before | refreshes |
+
+  Only a single hit adds a stack; a lasting source (lava, a puddle, water)
+  refreshes. Pairs: wet and burn end each other; cold on a wet body bites
+  1.5 times as hard and long; cold on a wet and chilled body freezes and
+  dries it; fire ends the chill and burns half as long.
+- **Reserve icons** without rules: bleed, blind, weak, vulnerable, exhausted,
+  rested, fed, strength, haste, ward, regeneration, frost_ward, poison_ward,
+  rift_charged, and the rune stone for an unknown effect.
+- Mobs carrying effects is prepared (the rules are per actor) and built
+  later.

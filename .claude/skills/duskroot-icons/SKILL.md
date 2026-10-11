@@ -36,7 +36,7 @@ Element discs are not generated: `element_discs.py OUT.png` builds them from the
 
 ## HUD parts from a generated sheet
 
-For panel art (not discs): ask Codex for the parts on flat magenta `#ff00ff` (and cyan `#00ffff` for what is cut out inside a picture), then cut them with a small tool on `parts_export.py` (snap to the art grid, key colours out, index with hashes, dated backup, version folder never rewritten). Existing ones: `dial_parts.py` (wheel sockets, `ui/mode_wheel/v1`), `chest_parts.py` (casket segments, `ui/chest/v1`). Show a mockup at the real size first; a part is drawn at one texel per screen pixel beside discs (wheel) or one texel per HUD unit as panel art (casket).
+For panel art (not discs): ask Codex for the parts on flat magenta `#ff00ff` (and cyan `#00ffff` for what is cut out inside a picture), then cut them with a small tool on `parts_export.py` (snap to the art grid, key colours out, index with hashes, dated backup, version folder never rewritten). Existing ones: `dial_parts.py` (wheel sockets, `ui/mode_wheel/v1`), `chest_parts.py` (casket segments, `ui/chest/v1`), `hud_parts.py` (the player HUD: status effect icons, vial symbols, clock plaque, `ui/hud/v1`; free-standing icons are cut at the sheet's own pixel pitch with magenta as the only key, because cyan is an icon colour there; a new status icon is a new cell of its sheet, a name in `STATUS` of the tool and of `HudParts`, and the next version). Show a mockup at the real size first; a part is drawn at one texel per screen pixel beside discs (wheel) or one texel per HUD unit as panel art (casket).
 
 ## Traps
 
