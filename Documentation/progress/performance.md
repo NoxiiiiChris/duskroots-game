@@ -569,3 +569,59 @@ frames later. Whether a given Windows driver holds the frame is to be
 read there: the probe project under the official build and under one
 without the queries, median against median.
 
+
+## Package 6s: the Slime's sprite sheets, built on 2026-10-11 (night)
+
+No window reading yet but one picture (below); the window block is moved
+to 2026-10-12.
+
+**The frames, measured offline.** All 10,560 Slime frames are 96x96 RGBA
+PNGs with an alpha of 0 or 255 and load as `FORMAT_RGBA8` without mipmaps
+(36,864 bytes each, 389 MB for the eight folders). The figure's opaque box
+is 44 / 56 / 88 px wide and 34 / 45 / 58 px high (least, median, most, the
+plain form); summed it is 21 to 33 % of the frames' texels, 29 to 42 %
+with 4 texels of margin a side. No frame touches its edge. Of a form's
+1,320 cropped cells about 1,040 are distinct.
+
+**The pages.** Shelves, tallest first, margin 4, no gap: one page a form
+(2048 x 1770 to 2046 x 2048), two for the spikes; 9 pages, 30 to 43 % of
+the frames' texels (130 MB of RGBA8), 2.8 MB of PNG beside the frames'
+10.6 MB. The packer's check (every frame rebuilt from its cell, nothing
+opaque within the margin of a region but its own figure) passes for all
+eight.
+
+**Headless.** `test_creature_sheets.gd`: 106 checks, every frame of every
+clip and direction read from its page equal to the single frame; it fails
+and names the frame when a cell's x or its place in the frame is moved by
+one in a table. `test_creature_frame_loader.gd` 28, `test_slime_gaits.gd`
+171 (with the sheets on and off), `test_slime_habitat.gd` 31 checks, no
+failure.
+
+**Codex** (CLI, read-only): its design read came to the same design on
+its own (pages by form, a 2048 px cap, a region with a margin, the glow's
+waves by the frame's own texels); it asked for a gap between cells, which
+the margin of both neighbours already is (the packer checks it). Its
+review of the diff found two gaps, both closed: a table that fits in
+form but is another export's was taken (now refused by character,
+version, variant and frame size; that the pixels are the frames' stays
+the packer's and the test's proof, not a check at run time), and the
+sheets were active before any window evidence (now off until the A/B
+picture).
+
+**One A/B picture** (`capture_sheet_compare.gd`'s first form; 54 slimes,
+every element in six clips and facings, three size classes, 1280x800, by
+day and by night): halo, glow band, core and shadows show in both; 2,732
+of 1,024,000 pixels differ by day at 0.69 screen pixels a texel (31,490
+by night), and two passes drawn from the sheets differ by 2,155 (37,129),
+because the clocks ran on between the passes. Where both sheet passes
+agree and the frames differ: 360 to 1,202 pixels, 20 to 40 of them by
+more than a step of 40, single pixels and rows at texel boundaries. So nothing structural shows, and
+nothing is proved: the tool now holds the clocks through all passes and
+adds a layout at one screen pixel a texel.
+
+**All kinds, estimated offline** with the packer's cells and shelves:
+24,824 frames, 2,613 MB of RGBA8 as single frames, 710 MB in 56 pages
+(27 %). By kind (MB before -> after): Eisschnepfe 666 -> 104 (320 px
+frames), Hohlspinne 430 -> 124, Erzknacker 418 -> 94, Kiesel-Molch 205
+-> 63, Glutkäfer 188 -> 81, Fadenfuchs 120 -> 54 and its juvenile 120 ->
+29, Moosling 70 -> 35, the Slime's folders 46 -> 14 to 20 each.

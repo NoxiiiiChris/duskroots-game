@@ -366,6 +366,49 @@ Open:
   textures (a palette in the shader), kinds unloaded when none is near.
   Cheap first check: does the spike go when a kind's frames are drawn
   once behind the loading screen?
+  - **Built on 2026-10-11** (`638933710`; readings in the log's section
+    "Package 6s"): `tools/blender_pixel/creature_sheets.py` packs an
+    export's frames beside them, the Slime's eight folders are 9 pages
+    (30 to 43 % of the frames' texels, 389 MB of RGBA8 down to 130 MB);
+    `CreatureSheets`, `SpriteAnimationSystem.build_sheet_sequences` and
+    `frame_grid`, the loader and the Slime's shaders read them
+    (`docs/pipeline/README.md`, "Runtime sheets of cropped frames");
+    `test_creature_sheets.gd` proves every frame equal. The user's
+    decisions that day: the window readings in one block at the end; the
+    sheets inside the `v4` folders beside the frames, no new version; the
+    art gate for a repack of approved pixels is the automatic evidence
+    (the equality test, the packer's check, hashes, a dated backup, the
+    A/B picture in a window), and the sheets are then active on the
+    unmerged branch.
+  - **Open, in this order** (the user moved the window block to
+    2026-10-12):
+    1. The A/B picture: `tests/capture_sheet_compare.gd` (sheets, single
+       frames, sheets again, the clocks stopped). A first run, with the
+       clocks not yet held between the passes, showed the same picture to
+       the eye (halo, glow, shadow) and scattered single pixels that
+       differ by about as much as two sheet passes differ: not a proof
+       yet.
+    2. With it clean: `CreatureSheets.enabled` on, in a commit of its own.
+    3. The cheap first check and the spike: `tests/measure_creature_draws.gd`
+       with `--no-sheets`, `--no-sheets --predraw`, the sheets, and
+       `--no-lights` / `--no-halo` if a spike names a light or a second
+       pass (beside the first draw of a texture a shader variant or a
+       form's light becoming visible is a suspect: one more draw call,
+       no node added).
+    4. The walk with and without the sheets in turn
+       (`measure_streaming.gd`, `-- --no-sheets`): texture memory, each
+       library's load time, median and frames over 33 ms; once more with
+       the timestamp-query shim.
+    5. The readings to the user with a recommendation on the other kinds.
+       Packed as they are (an offline estimate with the packer's own
+       cells), all 24,824 frames go from 2,613 MB of RGBA8 to 710 MB in
+       56 pages; the large ones are the Eisschnepfe (320 px frames, 666
+       to 104 MB), the Hohlspinne (430 to 124) and the Erzknacker (418 to
+       94). A kind joins only with its display code reading
+       `frame_grid` (`SHEET_READERS`), its test and the user's word.
+    6. Left as it is: `fragment_mob.gd` stands at about 617 lines (608
+       before); its library (`_library`, `build_library`,
+       `adopt_library`) is the part to move out when other kinds join.
 - **7. Further settings** (section 5): streaming reach, render resolution,
   shadow resolution, each built switchable with pictures and frame times;
   the preset rule by device.
