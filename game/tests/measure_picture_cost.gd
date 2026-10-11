@@ -28,6 +28,8 @@ extends SceneTree
 ## `--vsync` turns the vertical sync on, as a player has it: the frames then
 ## fall on the screen's refreshes, and the share of late ones (over LATE_MS)
 ## says whether a variant holds the refresh rate.
+## `--profile` prints, for each variant's first round, the root viewport's
+## measured render times (CPU side and GPU).
 ## `--only` keeps "as it is" and the variants whose name holds one of the
 ## parts: fewer variants over more rounds settle a small difference.
 const CaptureStart := preload("res://tests/capture_start.gd")
@@ -38,6 +40,8 @@ const ROUNDS := 8
 const ROUNDS_ARGUMENT := "--rounds="
 const ONLY_ARGUMENT := "--only="
 const VSYNC_ARGUMENT := "--vsync"
+const PROFILE_ARGUMENT := "--profile"
+const PROFILE_SECONDS := 4.0
 ## A frame that missed a 60 Hz refresh (16.7 ms).
 const LATE_MS := 20.0
 const WAIT_MSEC := 60000
@@ -103,6 +107,21 @@ func _sample() -> Vector3:
 	renders.sort()
 	var late := frames.filter(func(frame: float) -> bool: return frame>LATE_MS).size()
 	return Vector3(frames[frames.size()/2],renders[renders.size()/2],100.0*late/frames.size())
+
+## Prints the root viewport's measured render times of the view as it
+## stands: what the renderer's CPU side and the GPU spend on it.
+func _profile(name: String) -> void:
+	var cpu: Array[float] = []
+	var gpu: Array[float] = []
+	var began := Time.get_ticks_usec()
+	while Time.get_ticks_usec()-began<PROFILE_SECONDS*1000000.0:
+		await process_frame
+		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()))
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
+	cpu.sort()
+	gpu.sort()
+	print("PROFILE %s: viewport cpu %.2f ms (p10 %.2f, p90 %.2f), gpu %.2f ms (p10 %.2f, p90 %.2f)" % [name,cpu[cpu.size()/2],cpu[cpu.size()/10],cpu[cpu.size()*9/10],
+		gpu[gpu.size()/2],gpu[gpu.size()/10],gpu[gpu.size()*9/10]])
 
 func _counts() -> String:
 	return "%d draw calls, %d objects, %d primitives" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
@@ -335,10 +354,12 @@ func run() -> void:
 	var rounds := ROUNDS
 	var only := PackedStringArray()
 	var vsync := false
+	var profile := false
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with(ROUNDS_ARGUMENT): rounds = maxi(1,int(argument.trim_prefix(ROUNDS_ARGUMENT)))
 		elif argument.begins_with(ONLY_ARGUMENT): only = argument.trim_prefix(ONLY_ARGUMENT).split(",",false)
 		elif argument==VSYNC_ARGUMENT: vsync = true
+		elif argument==PROFILE_ARGUMENT: profile = true
 	root.size = WINDOW
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	app = load("res://scenes/main.tscn").instantiate()
@@ -419,6 +440,8 @@ func run() -> void:
 		print("COST indexed: the ground's %d vertices are %d when equal ones are shared; its plain stand-in has %d points" % [vertices,_index_grounds(),stand_in_points])
 	print("COST rounds: %d over %d variants, the renderer on %s, vsync %s, screen %.0f Hz" % [rounds,variants.size(),
 		"the main thread" if RenderingServer.is_on_render_thread() else "its own thread","on" if vsync else "off",DisplayServer.screen_get_refresh_rate()])
+	if profile:
+		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(),true)
 	var readings := {}
 	var counts := {}
 	for name: String in variants: readings[name] = []
@@ -428,6 +451,7 @@ func run() -> void:
 		for name: String in order:
 			await (variants[name][0] as Callable).call()
 			(readings[name] as Array).append(await _sample())
+			if profile and round==0: await _profile(name)
 			counts[name] = _counts()
 			await (variants[name][1] as Callable).call()
 	var base := 0.0
