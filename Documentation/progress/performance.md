@@ -539,3 +539,33 @@ package's start). Every fingerprint is equal.
 `WorldJobs` (`5bde55a91`). What is left above 600 is the edit rebuilds'
 machinery, which other unmerged branches change.
 
+## The timestamp queries in Godot 4.6, and on Windows (2026-10-11, late)
+
+**Which engine runs what.** `game/project.godot` names 4.6 as its
+feature version and the editor in `/Applications` is 4.6.stable
+(`89cea1439`); the repository's own engine, `.tools/Godot.app`, which
+every test, `tools/check.py` and every reading of this log use, is
+4.5.2.stable, and only 4.5.2's export templates are installed.
+
+**4.6 is the same.** The 4.6 branch's
+`drivers/gles3/storage/utilities.cpp` issues the two queries a frame
+without a condition, like 4.5 and master. Measured with the probe
+project `tools/perf/query_probe` (a plain scene, 400 boxes, a shadowed
+sun, 1,091 draw calls) under 4.6.stable: median 6.85 and 6.72 ms a
+frame as it is, 1.38 and 1.41 ms with the measuring shim (alternating
+runs); the sample shows the main thread 59.7 % of its time in
+`capture_timestamps_end` -> `glQueryCounter` -> `flushContext` -> a
+semaphore wait. So the wait is the engine's on macOS, whatever the game.
+
+**Windows is not measured.** What can be said from the code and the
+sample: the engine issues the same queries wherever its GLES3 driver
+runs on desktop OpenGL (`is_gles_over_gl()`), which on Windows is the
+native driver of the graphics card; where it falls back to ANGLE it
+issues none. The wait itself sits in Apple's OpenGL layer over Metal
+(`gldGetQueryInfo` flushing the context in AppleMetalOpenGLRenderer),
+which Windows does not have; a desktop driver is expected to record a
+timestamp query without waiting, and the engine reads the answers two
+frames later. Whether a given Windows driver holds the frame is to be
+read there: the probe project under the official build and under one
+without the queries, median against median.
+

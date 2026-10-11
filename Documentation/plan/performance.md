@@ -221,8 +221,14 @@ log's last section:
   19.6 ms and the walk's 12.5 ms instead of 22.2 ms. No project setting
   switches them off and ANGLE is slower (45.7 ms). The way out is the
   engine: a build from source with the query issued only while
-  timestamps are captured, or an upstream fix; which, is the user's
-  decision (asked 2026-10-11). The earlier text of this point:
+  timestamps are captured, or an upstream fix. The user (2026-10-11): an
+  engine build of our own sounds right, on Godot 4.6 (the editor in use;
+  the repository's `.tools` engine and its export templates are still
+  4.5.2), and is Windows hit as well? 4.6 is measured the same
+  (`tools/perf/query_probe`: 6.8 ms against 1.4 ms a frame); Windows is
+  not measured and not expected to wait (the wait is Apple's OpenGL
+  layer), to be read with the probe there. The build is a package of
+  its own (section 6, package 6e). The earlier text of this point:
 - **The median frame was to be cleared up thoroughly** (about 50 FPS
   standing, 44 walking; it hardly answers to less work for the GPU, and
   what bounds it is not known). This needs a window nobody covers: the
@@ -318,6 +324,16 @@ Open:
     step after the merges (other unmerged branches change it). The task
     count and priority while loading is still to be read on a free
     machine.
+- **6e. An engine build without the per-frame timestamp queries** (user
+  2026-10-11; open questions asked the same day): Godot built from
+  source with `GLES3::Utilities::capture_timestamp` issuing its GL query
+  only while timestamps are captured (the editor's visual profiler, the
+  measured render time), as editor and as macOS export templates; the
+  repository's `.tools` engine and the tests move with it. Before and
+  after with `tools/perf/query_probe` and the walk; the pictures must be
+  the same (the change touches no draw). The same change goes upstream
+  as an issue with the readings. On Windows the probe decides whether
+  the official build waits there at all.
 - **6s. Sprite sheets, a pilot with the Slime** (user 2026-10-11, before
   package 7). The creatures are 24,824 single PNGs (239 MB; 112 to 128 px
   a frame, uncompressed, no mipmaps), each a texture of its own: texture
