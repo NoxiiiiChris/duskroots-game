@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nhnefx4wed5p"
-path="res://.godot/imported/status.png-db06741acf60f8d16d248f81213be76f.ctex"
+uid="uid://rtfhpcjg5atd"
+path="res://.godot/imported/symbol_compass.png-c45ac4fe96c64561a296b79d6180ccdd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/runtime/ui/hud/v1/status.png"
-dest_files=["res://.godot/imported/status.png-db06741acf60f8d16d248f81213be76f.ctex"]
+source_file="res://assets/runtime/ui/hud/v2/symbol_compass.png"
+dest_files=["res://.godot/imported/symbol_compass.png-c45ac4fe96c64561a296b79d6180ccdd.ctex"]
 
 [params]
 

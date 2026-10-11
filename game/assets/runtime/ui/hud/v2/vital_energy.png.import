@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfhb12s2bkc6t"
-path="res://.godot/imported/symbol_place.png-f8a11467d4a4577bbffbdd551a728312.ctex"
+uid="uid://ugixhwvqtgtq"
+path="res://.godot/imported/vital_energy.png-81e422cdadc467c02f2bd222fb5c30cb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/runtime/ui/hud/v1/symbol_place.png"
-dest_files=["res://.godot/imported/symbol_place.png-f8a11467d4a4577bbffbdd551a728312.ctex"]
+source_file="res://assets/runtime/ui/hud/v2/vital_energy.png"
+dest_files=["res://.godot/imported/vital_energy.png-81e422cdadc467c02f2bd222fb5c30cb.ctex"]
 
 [params]
 

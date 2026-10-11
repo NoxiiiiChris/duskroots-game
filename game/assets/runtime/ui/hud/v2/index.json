@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "parts": {
   "status": [
    156,
@@ -46,10 +46,14 @@
   {
    "file": "2026-10-11_codex_plaque_r1.png",
    "sha256": "81cfa4595ff0b312771f633c1e4025e26c9531a17fb24b3258abc9c614da60cb"
+  },
+  {
+   "file": "2026-10-11_codex_status_retakes_r1.png",
+   "sha256": "ae173fd2953d874e800f12d26afda6b3a6a5ed05fdae6683778fef49576bb552"
   }
  ],
  "sha256": {
-  "status.png": "25c6763ee59132a6adfb37f81bcdc5bfc28049ad0f94003b1e44dbd0fef23cb1",
+  "status.png": "f2f2c4ad97ee76f1804a77377f698646611e513b47720f77de91901727c3a7c8",
   "vital_health.png": "5d1145c6afa2a9719a03ee6c93c3cbf4bafe50341c8b13790766ce0769e85f69",
   "vital_energy.png": "e4324f5ae6c85db8d7c3fecf66a916041b580ac2f4c2035aae920de60e939ec5",
   "vital_stamina.png": "4b2d9e71b5660f9d8e64586269be94f54c43f524a7f5b9ef9501777e218597e5",

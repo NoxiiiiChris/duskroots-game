@@ -12,7 +12,7 @@ cells in the order of STATUS; the game shows them at two screen pixels per
 texel, the plaque at one texel per HUD unit, the symbols at one per screen
 pixel.
 
-  hud_parts.py STATUS VITALS PLAQUE [VERSION]          writes game/assets/runtime/ui/hud/VERSION
+  hud_parts.py STATUS VITALS PLAQUE [VERSION] [--retakes SHEET]   writes game/assets/runtime/ui/hud/VERSION
                                                 (never over an existing one) and a dated
                                                 backup of sheets and export outside game/
   hud_parts.py STATUS VITALS PLAQUE [VERSION] --check  the runtime folder matches the sheets
@@ -28,7 +28,7 @@ from PIL import Image
 import parts_export
 
 RUNTIME = parts_export.ROOT / "game/assets/runtime/ui/hud"
-SHIPPED = "v1"              # the version HudParts loads (game/scripts/presentation/hud_parts.gd)
+SHIPPED = "v2"              # the version HudParts loads (game/scripts/presentation/hud_parts.gd)
 # The status atlas' cells in reading order; HudParts.STATUS mirrors it.
 STATUS = ("burn", "poisoned", "chilled", "wet", "webbed", "slag",
           "stagger", "frozen", "bleed", "blind", "weak", "vulnerable",
@@ -41,6 +41,10 @@ VITALS_GRID = (3, 2)
 VITALS = {"vital_health": (0, 0), "vital_energy": (1, 0), "vital_stamina": (2, 1)}
 PLAQUE_SPLIT = 0.625        # share of the plaque sheet's height above the row of symbols
 SYMBOLS = ("symbol_clock", "symbol_compass", "symbol_place")
+# v2 (user 2026-10-11): two icons drawn again on a sheet of their own (4 x 1), which of its
+# pictures replaces which cell of the atlas.
+RETAKES_GRID, RETAKES_PITCH = (4, 1), 14.9      # coarser than drawn: the widest icon fills its cell
+RETAKES = {"blind": 0, "exhausted": 2}
 SHADOW = (0, 0, 0, 120)
 BAND_GAP = 12               # sheet pixels of key colour that still belong to one picture
 # Hand repairs of the status atlas: icon -> rows of (y, first x, letters of REPAIR_TONES).
@@ -125,8 +129,11 @@ def pictures(sheet: Image.Image, grid: tuple[int, int], pitch: float, tones: int
     return found
 
 
-def build(status_path: Path, vitals_path: Path, plaque_path: Path) -> dict[str, Image.Image]:
+def build(status_path: Path, vitals_path: Path, plaque_path: Path, retakes_path: Path | None = None) -> dict[str, Image.Image]:
     icons = pictures(Image.open(status_path).convert("RGB"), STATUS_GRID, STATUS_PITCH, STATUS_TONES)
+    if retakes_path is not None:
+        again = pictures(Image.open(retakes_path).convert("RGB"), RETAKES_GRID, RETAKES_PITCH, STATUS_TONES)
+        for name, picture in RETAKES.items(): icons[STATUS.index(name)] = again[picture]
     atlas = Image.new("RGBA", (STATUS_GRID[0] * CELL, STATUS_GRID[1] * CELL), (0, 0, 0, 0))
     for index, icon in enumerate(icons):
         if max(icon.size) > CELL: parts_export.fail(f"status icon {STATUS[index]} is {icon.size}, larger than its cell")
@@ -151,11 +158,13 @@ def main() -> None:
     parser.add_argument("vitals", type=Path, help="the 3 x 2 sheet of vial symbols")
     parser.add_argument("plaque", type=Path, help="the plaque with its row of three symbols")
     parser.add_argument("version", nargs="?", default=SHIPPED)
+    parser.add_argument("--retakes", type=Path, help="the sheet of icons drawn again (v2: blinded, exhausted)")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--preview", type=Path, help="write the parts enlarged and stop")
     parser.add_argument("--archive", type=Path, default=parts_export.ARCHIVE, help="folder of the dated backup, outside game/")
     arguments = parser.parse_args()
-    built, folder = build(arguments.status, arguments.vitals, arguments.plaque), RUNTIME / arguments.version
+    built, folder = build(arguments.status, arguments.vitals, arguments.plaque, arguments.retakes), RUNTIME / arguments.version
+    more = (arguments.vitals, arguments.plaque) + ((arguments.retakes,) if arguments.retakes else ())
     if arguments.preview:
         zoom, gap = 4, 8
         sheet = Image.new("RGBA", (max(part.width for part in built.values()) * zoom + gap * 2,
@@ -166,8 +175,8 @@ def main() -> None:
             at += part.height * zoom + gap
         sheet.save(arguments.preview)
         print(arguments.preview, {name: part.size for name, part in built.items()})
-    elif arguments.check: parts_export.check(folder, arguments.status, built, (arguments.vitals, arguments.plaque))
-    else: parts_export.write(folder, arguments.status, built, arguments.archive, "hud_parts", (arguments.vitals, arguments.plaque))
+    elif arguments.check: parts_export.check(folder, arguments.status, built, more)
+    else: parts_export.write(folder, arguments.status, built, arguments.archive, "hud_parts", more)
 
 
 if __name__ == "__main__":

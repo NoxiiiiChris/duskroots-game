@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://botvoesda2vh6"
-path="res://.godot/imported/vital_health.png-e2de44dc121fbe622b88a2ae1c730c51.ctex"
+uid="uid://8ip75oi518gn"
+path="res://.godot/imported/plaque.png-abbdcd2405d25f9e043a72685ec18081.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/runtime/ui/hud/v1/vital_health.png"
-dest_files=["res://.godot/imported/vital_health.png-e2de44dc121fbe622b88a2ae1c730c51.ctex"]
+source_file="res://assets/runtime/ui/hud/v2/plaque.png"
+dest_files=["res://.godot/imported/plaque.png-abbdcd2405d25f9e043a72685ec18081.ctex"]
 
 [params]
 

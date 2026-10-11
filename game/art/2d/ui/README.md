@@ -2,7 +2,7 @@
 
 ## Player HUD (2026-10-11)
 
-The player HUD draws the art of `game/assets/runtime/ui/hud/v1` (status
+The player HUD draws the art of `game/assets/runtime/ui/hud/v2` (status
 effect icons, vial symbols, clock plaque) and the wheel's sockets
 (`assets/runtime/ui/mode_wheel/v1`); see `Documentation/plan/ability-icons.md`
 §10. Everything below is history.

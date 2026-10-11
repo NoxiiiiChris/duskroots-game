@@ -262,7 +262,7 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
 - **Plaque** in the top right corner: day and time, heading, coordinates
   (three numbers), with a clock, a compass and a pin symbol. It steps to the
   top left when the player moves the vitals to the top right.
-- **Art:** `game/assets/runtime/ui/hud/v1` (status atlas of 24 icons, the
+- **Art:** `game/assets/runtime/ui/hud/v2` (status atlas of 24 icons, the
   three vial symbols, the plaque and its symbols), cut by
   `tools/ability_icons/hud_parts.py` from three Codex sheets on magenta at
   each sheet's own pixel pitch (magenta is the only key: cyan is an icon
@@ -285,6 +285,9 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   refreshes. Pairs: wet and burn end each other; cold on a wet body bites
   1.5 times as hard and long; cold on a wet and chilled body freezes and
   dries it; fire ends the chill and burns half as long.
+- **v2** (user 2026-10-11): blinded (a blindfold) and exhausted (a tired,
+  sweating face) are drawn again on a sheet of their own (`--retakes`); every
+  other icon is unchanged.
 - **Reserve icons** without rules: bleed, blind, weak, vulnerable, exhausted,
   rested, fed, strength, haste, ward, regeneration, frost_ward, poison_ward,
   rift_charged, and the rune stone for an unknown effect.

@@ -1,12 +1,12 @@
 class_name HudParts
 extends RefCounted
 ## The player HUD's free-standing pixel art (user 2026-10-11):
-## `assets/runtime/ui/hud/v1`, cut by tools/ability_icons/hud_parts.py. The
+## `assets/runtime/ui/hud/v2`, cut by tools/ability_icons/hud_parts.py. The
 ## status effect icons are one atlas of CELL x CELL cells in the order of
 ## STATUS; a missing part fails closed (nothing is drawn), an effect without
 ## an icon of its own shows the rune stone (UNKNOWN).
 
-const FOLDER := "res://assets/runtime/ui/hud/v1/"
+const FOLDER := "res://assets/runtime/ui/hud/v2/"
 const STATUS_ATLAS := "status"
 const PLAQUE := "plaque"
 const SYMBOL_CLOCK := "symbol_clock"
