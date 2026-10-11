@@ -212,7 +212,18 @@ log's last section:
   1 ms in the shadow passes and nothing measurable in a form without
   T-junctions; shared vertices and the renderer on its own thread gain
   nothing.
-- **The median frame is to be cleared up thoroughly** (about 50 FPS
+- **The median frame is cleared up** (2026-10-11, the log's section "The
+  median frame"): on macOS the engine's GLES3 driver issues two GL
+  timestamp queries every frame, and Apple's OpenGL layer answers them by
+  flushing and waiting for the GPU; the main thread stands in that wait
+  for about 70 % of a frame. Without the queries (a measuring shim,
+  `tools/perf/gl_noquery_shim.c`) the standing frame is 11 ms instead of
+  19.6 ms and the walk's 12.5 ms instead of 22.2 ms. No project setting
+  switches them off and ANGLE is slower (45.7 ms). The way out is the
+  engine: a build from source with the query issued only while
+  timestamps are captured, or an upstream fix; which, is the user's
+  decision (asked 2026-10-11). The earlier text of this point:
+- **The median frame was to be cleared up thoroughly** (about 50 FPS
   standing, 44 walking; it hardly answers to less work for the GPU, and
   what bounds it is not known). This needs a window nobody covers: the
   user gives the machine free for it; until then the other packages run.

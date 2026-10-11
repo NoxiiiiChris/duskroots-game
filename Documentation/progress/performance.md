@@ -440,3 +440,58 @@ not settled. Beside it: texture memory stands at 1.8 GB at the reveal
 and grows by about 1 MB a frame for many seconds (16 new resources a
 frame: the creatures' frames arriving).
 
+## The median frame, 2026-10-11 (20:00): the engine's timestamp queries
+
+Seed 1, 1280x800, vsync off, the player standing (`measure_streaming.gd
+-- --stand`) unless said; another session's Godot ran now and then, the
+readings below were repeated and interleaved.
+
+**Where the main thread is** (macOS `sample`, 10 s at 1 ms, the official
+4.5.2 editor binary, driver "OpenGL API 4.1 Metal"): 68 to 71 % of its
+time in `GLES3::Utilities::capture_timestamps_end` ->
+`capture_timestamp` -> `glQueryCounter` -> `gldGetQueryInfo` ->
+`GLDContextRec::flushContext` -> a semaphore wait
+(AppleMetalOpenGLRenderer). No other thread is busy meanwhile: the main
+thread waits for the GPU to finish the frame. Drawing itself
+(`draw_viewports`) is 12 %, the physics step 8 %, the process step 7 %.
+The GLES3 driver issues two timestamp queries a frame ("Internal Begin",
+"Internal End") whether or not a profiler listens (the same in the 4.5
+branch and in master, `drivers/gles3/storage/utilities.cpp`); Apple's
+OpenGL layer over Metal answers the query by flushing the context and
+waiting. So a frame is the CPU's work plus the GPU's, one after the
+other, and the GPU idles while the scripts run: that is why the frame
+answered to whole passes taken away and hardly to fewer triangles,
+pixels or a smaller shadow map, and why its readings were bimodal.
+
+**Without the queries** (`tools/perf/gl_noquery_shim.c`, a measuring aid
+loaded with `DYLD_INSERT_LIBRARIES`; nothing else changes, the picture
+is the engine's own):
+
+| | With the queries (ms) | Without (ms) |
+|---|---|---|
+| Standing, median | 19.5, 19.6, 19.8 | 11.1, 10.9 |
+| Standing, render phase | 16.5 | 8.8 |
+| Walk, median / p95 / p99 | 22.2 / 28.0 / 31.0 | 12.5 / 16.3 / 26.0 |
+| Walk, frames over 20 ms / 33 ms | 1810 / 13 of 1965 | 49 / 2 of 3554 |
+
+About 51 -> 90 frames a second standing and 45 -> 80 walking. Without
+the queries the main thread is busy half its time: 41 % waits in the
+buffer swap (the GPU's pace), 24 % draws, 22 % is the process step's
+scripts, 8 % the physics step. The worst frame of a walk (72 ms) stays:
+the draw spike is its own matter.
+
+**What does not help:** the project setting
+`debug/settings/profiler/max_timestamp_query_elements` (set to 0 in a
+linked scratch project: the queries are issued all the same, the
+driver's limit is its own constant); ANGLE (`--rendering-driver
+opengl3_angle`, which issues no such query): median 45.7 ms, the main
+thread waits in ANGLE's Metal buffer pool in the shadow passes.
+
+**So:** on macOS the frame's bound is not this game's but the engine's
+driver. It goes with an engine built from source with the query issued
+only while timestamps are captured (a change of a few lines), or with an
+upstream fix; nothing in the project can switch it off. Every earlier
+reading of what a part of the picture costs was taken with the wait in
+place and is to be read again without it before package 7's settings
+are judged.
+
