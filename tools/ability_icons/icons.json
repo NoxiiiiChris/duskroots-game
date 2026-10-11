@@ -15,7 +15,8 @@
   "M4": {"file": "2026-10-11_codex_M4_r1_g48_c1_snap48.png", "grid": "3x2"},
   "M5": {"file": "2026-10-11_codex_M5_r1_g48_c1_snap48.png", "grid": "3x2"},
   "W4": {"file": "2026-10-11_codex_W4_r1_g48_c1_snap48.png", "grid": "3x2"},
-  "W5": {"file": "2026-10-11_codex_W5_r1_g48_c1_snap48.png", "grid": "3x2"}
+  "W5": {"file": "2026-10-11_codex_W5_r1_g48_c1_snap48.png", "grid": "3x2"},
+  "E1": {"file": "2026-10-11_element_discs_E1_snap48.png", "grid": "4x2"}
  },
  "icons": [
   {"id": "strike", "name": "Rissschlag", "layer": "fight", "sheet": "S0", "picture": 1, "colour": "player"},
@@ -112,6 +113,14 @@
   {"id": "mat_dusk_ore", "name": "Dämmererz", "layer": "material", "sheet": "M4", "picture": 3, "colour": "own"},
   {"id": "mat_spider_silk", "name": "Spinnenseide", "layer": "material", "sheet": "M4", "picture": 5, "colour": "own"},
   {"id": "mat_crystal_grass", "name": "Kristallgras", "layer": "material", "sheet": "M5", "picture": 1, "colour": "own"},
-  {"id": "mat_glow_dust", "name": "Glimmstaub", "layer": "material", "sheet": "M5", "picture": 4, "colour": "own"}
+  {"id": "mat_glow_dust", "name": "Glimmstaub", "layer": "material", "sheet": "M5", "picture": 4, "colour": "own"},
+  {"id": "element_nature", "name": "Natur", "layer": "element", "sheet": "E1", "picture": 1, "colour": "own"},
+  {"id": "element_earth", "name": "Erde", "layer": "element", "sheet": "E1", "picture": 2, "colour": "own"},
+  {"id": "element_water", "name": "Wasser", "layer": "element", "sheet": "E1", "picture": 3, "colour": "own"},
+  {"id": "element_flame", "name": "Flamme", "layer": "element", "sheet": "E1", "picture": 4, "colour": "own"},
+  {"id": "element_frost", "name": "Frost", "layer": "element", "sheet": "E1", "picture": 5, "colour": "own"},
+  {"id": "element_sun", "name": "Sonne", "layer": "element", "sheet": "E1", "picture": 6, "colour": "own"},
+  {"id": "element_moon", "name": "Mond", "layer": "element", "sheet": "E1", "picture": 7, "colour": "own"},
+  {"id": "element_star", "name": "Stern", "layer": "element", "sheet": "E1", "picture": 8, "colour": "own"}
  ]
 }

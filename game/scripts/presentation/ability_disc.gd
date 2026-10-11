@@ -35,6 +35,8 @@ const RUNE_RING_INSET := 1.5
 const RUNE_GEM := 3.5
 const ARC_POINTS := 32
 
+static var _glow: Texture2D
+
 ## The steps of the veil still closed while `left` of `total` seconds of a
 ## cooldown remain. Time moves on the world's beat, so the veil does too.
 static func veil_steps(left: float, total: float) -> int:
@@ -66,6 +68,21 @@ static func draw(canvas: CanvasItem, picture: Texture2D, at: Vector2, pixel: int
 	if state==State.STARVED or ring:
 		var rim := RiftToolHud.WARN if state==State.STARVED else RiftToolHud.SELECT
 		canvas.draw_arc(centre,(SIZE+RING)*0.5,0.0,TAU,ARC_POINTS,Color(rim,alpha),RING)
+
+## The glow around a hovered disc, centred on `at`: RiftUiArt's emphasised
+## glow rings along the disc's outline (built once), drawn under the picture.
+static func glow(canvas: CanvasItem, at: Vector2, pixel: int, alpha: float) -> void:
+	var side := AbilityIcons.side()
+	if side<=0 or alpha<=0.0: return
+	if _glow==null:
+		var mask := Image.create(side,side,false,Image.FORMAT_RGBA8)
+		for y in range(side):
+			for x in range(side):
+				if Vector2(x+0.5-side*0.5,y+0.5-side*0.5).length()<=side*0.5: mask.set_pixel(x,y,RUNE_FILL)
+		_glow = RiftUiArt.glowing(ImageTexture.create_from_image(mask),true)
+	var extent := Vector2(_glow.get_size())*SIZE/float(side)
+	var corner := ((at-extent*0.5)*float(pixel)).round()/float(pixel)
+	canvas.draw_texture_rect(_glow,Rect2(corner,extent),false,Color(1,1,1,alpha))
 
 ## The small padlock of what cannot be picked, centred on `at`, on whole
 ## screen pixels (the atlas holds it centred in a cell of its own).

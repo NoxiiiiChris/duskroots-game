@@ -108,7 +108,7 @@ func fuse_once() -> Dictionary:
 		_stream = STREAM_SECONDS
 		sfx(&"sfx_fus_discovery" if result.discovered else &"sfx_fus_result")
 		if result.discovered: burst(SOCKET,8,MOTES,15.0)
-		if result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % _name(MaterialRegistry.result_of(result.recipe)))
+		if result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % matter_name(MaterialRegistry.result_of(result.recipe)))
 	else:
 		sfx({"nothing":&"sfx_fus_wrong_pair","energy":&"sfx_rift_energy_empty"}.get(result.reason,&"sfx_ui_error"))
 		_say(DuskrootLocale.t({"nothing":"FUSION_NOTHING","energy":"TOOL_NO_ENERGY"}.get(result.reason,"FUSION_MATTER")))
@@ -118,9 +118,12 @@ func _say(value: String) -> void:
 	message = value
 	_message_time = MESSAGE_SECONDS
 
-static func _name(id: String) -> String:
-	if MaterialRegistry.is_element(id): return DuskrootLocale.t("ELEMENT_"+MaterialRegistry.element_of(id).to_upper())
-	return DuskrootLocale.t("MAT_"+id.to_upper())
+## A crucible names what lies in it, a recipe what it yields.
+func _tip(entry: Dictionary) -> String:
+	match str(entry.kind):
+		"slot": return matter_name(slots[int(entry.index)]) if not slots[int(entry.index)].is_empty() else ""
+		"recipe": return matter_name(MaterialRegistry.result_of(str(entry.id)))
+	return super._tip(entry)
 
 # --- Input -----------------------------------------------------------------------
 

@@ -27,7 +27,7 @@ const STOCK := {"earth":40,"stone":12,"wood":7}
 ## The ability icons (tools/ability_icons): texels along a disc, the icons of
 ## version 1 and the colours an icon is painted in.
 const ICON_SIDE := 48
-const ICON_COUNT := 96
+const ICON_COUNT := 104
 const ICON_COLOURS: Array[String] = ["rift","nature","earth","water","flame","frost","sun","moon","star"]
 const OLD_COMBAT_SYMBOLS := "res://assets/runtime/ui/combat_symbols/v1/combat_symbols.png"
 ## Drawing the wheel: frames per state and where the test's rune disc stands.
@@ -454,15 +454,12 @@ func _check_reach() -> void:
 		for id: String in wheel.entries(list):
 			var title := RiftToolWheel.entry_name(list,id)
 			check(not title.is_empty() and title!=title.to_upper(),"%s %s has a name (%s)" % [list,id,title])
-			var icon := ModeWheelHud.entry_icon(list,id)
-			# A disc of its own; a material that is an element keeps its element symbol.
-			var drawn := AbilityIcons.texture(ModeWheelHud.entry_disc(list,id))!=null or RiftUiArt.tex(icon+"_hd")!=null or RiftUiArt.tex(icon)!=null
-			check(drawn,"%s %s has an icon (%s)" % [list,id,ModeWheelHud.entry_disc(list,id)])
-			if list!=ModeWheel.MATERIAL: check(AbilityIcons.has(ModeWheelHud.entry_disc(list,id)),"%s %s has a disc" % [list,id])
+			# A disc of its own; a material that is an element has its element's disc.
+			check(AbilityIcons.texture(ModeWheelHud.entry_disc(list,id))!=null,"%s %s has a disc (%s)" % [list,id,ModeWheelHud.entry_disc(list,id)])
 	# The ability icons: every fight icon in the rift colour and in every element's.
 	var sheet := AbilityIcons.atlas()
 	check(sheet!=null and AbilityIcons.side()==ICON_SIDE and AbilityIcons.icons().size()==ICON_COUNT and AbilityIcons.icons().slice(0,ModeWheel.FORMS.size())==ModeWheel.FORMS,
-		"the ability atlas holds the fight icons first and every icon of version 2 with the padlock (%d)" % AbilityIcons.icons().size())
+		"the ability atlas holds the fight icons first and every icon of version 3 with the padlock (%d)" % AbilityIcons.icons().size())
 	check(AbilityIcons.colours()==ICON_COLOURS,"an ability icon has the rift colour and every element's (%s)" % str(AbilityIcons.colours()))
 	check(float(AbilityIcons.side())==AbilityDisc.SIZE*RiftUiArt.SCREEN_PER_UNIT,"a disc shows one texel per screen pixel at HUD scale 2")
 	for colour: String in ICON_COLOURS:
@@ -477,7 +474,13 @@ func _check_reach() -> void:
 		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"a\":\"flame\"}}").is_empty()
 		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"b\":\"rift\"}}").is_empty()
 		and not AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"]}").is_empty(),"a missing icon and a malformed index fail closed")
-	for list: String in ModeWheelHud.LAYER_ICONS: check(RiftUiArt.tex(str(ModeWheelHud.LAYER_ICONS[list])+"_sm")!=null,"layer %s has an icon" % list)
+	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelHud.LAYER_DISC+list)!=null,"layer %s has a disc" % list)
+	for part: String in [WheelChain.SOCKET,WheelChain.CHOSEN,WheelChain.HUB,WheelChain.SMALL]: check(WheelChain.part(part)!=null,"the chain has its %s" % part)
+	check(WheelChain.part("no such")==null,"a missing chain part fails closed")
+	check(WheelChain.part(WheelChain.SOCKET).get_width()>ICON_SIDE and WheelChain.part(WheelChain.SOCKET).get_width()*WheelChain.TEXEL*0.5<=WheelChain.SOCKET_RADIUS,
+		"a socket frames a disc (%d px)" % WheelChain.part(WheelChain.SOCKET).get_width())
+	for element: String in Entity.BASE_ELEMENTS:
+		check(AbilityIcons.bound("element_"+element)==AbilityIcons.RIFT and AbilityIcons.texture(RiftUiArt.ingredient(MaterialRegistry.ELEMENT_PREFIX+element))!=null,"element %s has its disc" % element)
 	for mode: String in ModeWheel.MODES: check(AbilityIcons.texture(ModeWheelHud.MODE_DISC+mode)!=null,"mode %s has a disc" % mode)
 	check(AbilityIcons.texture(AbilityDisc.LOCK_ICON)!=null,"the padlock is in the atlas")
 	check(AbilityIcons.bound("mat_stone")==AbilityIcons.RIFT and AbilityIcons.texture("mat_stone","flame")==AbilityIcons.texture("mat_stone"),"a material keeps its own colours")
