@@ -119,6 +119,10 @@ var ram_target := Vector3.ZERO
 var _hit_dealt := false
 var _homing := false
 
+## Angered it has the player as its aim, whatever it does (MobBars).
+func fights_player() -> bool:
+	return angered
+
 func _init() -> void:
 	data_root = DATA_ROOT
 	pixel_size = PIXEL_SIZE

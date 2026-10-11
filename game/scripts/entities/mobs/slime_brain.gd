@@ -412,3 +412,7 @@ func _sees_target() -> bool:
 
 func _flat_distance(point: Vector3) -> float:
 	return Vector2(point.x-motion.global_position.x,point.z-motion.global_position.z).length()
+
+## Whether it has the player as its aim right now (MobBars).
+func fights_player() -> bool:
+	return state==State.CHASE

@@ -192,6 +192,7 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	mob.home = hit.position
 	mob.defeated.connect(_on_defeated.bind(id,kind))
 	record.damaged.connect(DamageNumbers.on_creature.bind(mob,mob.body_height))
+	MobBars.track(self,record,mob,mob.body_height,mob.fights_player)
 	mobs[id] = mob
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
 	return mob

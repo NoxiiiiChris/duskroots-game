@@ -293,3 +293,28 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   rift_charged, and the rune stone for an unknown effect.
 - Mobs carrying effects is prepared (the rules are per actor) and built
   later.
+
+## 11. Creature bars, prompts and the world's cold (user 2026-10-11)
+
+- **Creature bars** (`MobBars`, chosen on mockup M3): over a creature that
+  has the player as its aim (`fights_player()` on `FragmentMob`, `SlimeBrain`,
+  `ElementalActor`) or took a blow, while it stands within 12 m: five
+  segments in its element's colour, the pale rest of the last blow, the
+  element's symbol, the level and the name (`CREATURE_*` in `ui.json`); it
+  fades 4 s after the fight. The frame is drawn in code on the HUD's pixel
+  grid with its corners taken off; the fill is liquid, its front rocking in
+  steps and wider after a blow. A large enemy has its bar at the top of the
+  screen (today the earth elemental, which lives on its test stage only; the
+  Ancients have no health yet). Status effects of creatures and the bars of
+  other players come later on the same bar. English creature names are a
+  first proposal.
+- **Interact prompts** (`InteractPrompt`): over a Moosling to tame, a door,
+  core or chest, a rift gate and an Ancient's trace stands the icon of the
+  input bound to `interact`, the one the settings show, for the device used
+  last, with nothing written beside it.
+- **Cold:** water of the snow climate chills at once; its open air chills
+  an actor who stayed in it for 20 s while it snows (the day's rain) or is
+  night. Shelter: a home, a tunnel's roof, a lamp or a cave's light within
+  its radius (every placed lamp counts, there is no burning state); a
+  flame-element actor stays warm. Only a cold blow freezes a wet and chilled
+  body. Test values: 25 % slower, lingering 4 s.

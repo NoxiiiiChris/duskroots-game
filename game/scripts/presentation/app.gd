@@ -27,6 +27,7 @@ var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
 var wheel_hud: ModeWheelHud
+var mob_bars: MobBars
 ## The Ancient trace in E range (A3 teaser), else null.
 var near_trace: Node3D
 var fusion: FusionPanel
@@ -676,6 +677,11 @@ func build_ui() -> void:
 	wheel_hud = ModeWheelHud.new()
 	wheel_hud.name = "ModeWheelHud"
 	tool_layer.add_child(wheel_hud)
+	mob_bars = MobBars.new()
+	mob_bars.name = "MobBars"
+	mob_bars.app = self
+	tool_layer.add_child(mob_bars)
+	tool_layer.move_child(mob_bars,0)
 	fusion = FusionPanel.new()
 	fusion.name = "FusionPanel"
 	tool_layer.add_child(fusion)

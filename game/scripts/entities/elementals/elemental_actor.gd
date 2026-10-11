@@ -53,6 +53,8 @@ const FIST_SHARE := 1.5
 ## It flinches at most this often (s), and only while it is not attacking.
 const FLINCH_GAP_S := 2.5
 const FLINCH_STATES := ["ready","glide","turn"]
+## Asleep or gone it has nobody as its aim (MobBars shows its bar otherwise).
+const PEACE_STATES := ["rest","fall_apart","death","dead"]
 const UNHURT_STATES := ["rest","assemble","fall_apart","death","dead"]
 const ATTACKS := ["blow","slam","rush","throw","columns","shell"]
 const PLAIN_ATTACKS := ["slam","throw","columns","shell"]
@@ -182,6 +184,7 @@ func _ready() -> void:
 	hands = ElementalHands.new(self)
 	entity = Entity.create("elemental_%s_%d" % [element,get_instance_id()],"elemental_"+element,1,element,"wild",float(MAX_HEALTH[element]))
 	entity.damaged.connect(DamageNumbers.on_creature.bind(self,capsule.height))
+	MobBars.track(self,entity,self,capsule.height,fights_player,true)
 	fight = ElementalFight.new(self,hash(entity.entity_id))
 	set_state("rest")
 
@@ -579,3 +582,8 @@ func restore(saved: Dictionary) -> void:
 	clip = phased("death")
 	pose = data.timing_ms[clip].size()-1
 	_done = true
+
+## Whether it has the player as its aim right now (awake, whole and not on
+## its way home).
+func fights_player() -> bool:
+	return not _leaving and not state in PEACE_STATES

@@ -206,7 +206,7 @@ func _physics_process(delta: float) -> void:
 	# Cold (user 2026-10-11): the snow climate's water, and its open air away
 	# from every shelter; the authority adds the weather and the hour.
 	var snow: bool = app.started and _snow_here()
-	app.player.sprint_allowed = tick.advance_actor(actor_id,delta,wants,app.started,in_lava,in_water,snow and in_water,snow and not _sheltered_here())
+	app.player.sprint_allowed = tick.advance_actor(actor_id,delta,wants,app.started,in_lava,in_water,snow and in_water,snow and not in_water and not _sheltered_here())
 	app.player.status.read(world.player_effects(actor_id))
 	match tick.fate_step(actor_id,delta):
 		AuthorityPlayerTick.Fate.FELL:

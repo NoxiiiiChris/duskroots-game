@@ -51,6 +51,7 @@ func _init(authority: DuskrootWorld) -> void:
 ## is the day seen.
 func note_loaded() -> void:
 	day_seen = int(world.state.day)
+	_cold_exposure.clear()
 
 ## One drawn frame of play. `positions` maps each actor to where its body
 ## stands; `clock_runs` is false while the clock is held. Returns

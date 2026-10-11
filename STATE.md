@@ -36,7 +36,7 @@ test, then the alpha release (Steam Playtest app, date open).
 - Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
 - Ability icons (`feature/ability-icons`, unmerged, 2026-10-11): 103 disc icons (v3), wheel as medallion chain,
-  chest casket; player HUD with vials, status effects with stacks (save schema 9). Open: HUD play test, sounds.
+  chest casket; player HUD with vials, status effects (schema 9), creature bars, cold. Open: play test, sounds.
 
 ## Next
 

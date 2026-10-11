@@ -327,6 +327,8 @@ commands = [
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
     # The hint over something to use: the interact input's icon, per device.
     ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
+    # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
+    ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

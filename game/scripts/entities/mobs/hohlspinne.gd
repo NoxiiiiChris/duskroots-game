@@ -97,6 +97,7 @@ var lost := 0.0
 var thread := MeshInstance3D.new()
 
 func _init() -> void:
+	fight_states = ["descend","land","hunt","wall_leap","bite","web","back_off","flinch"]
 	data_root = DATA_ROOT
 	pixel_size = PIXEL_SIZE
 	body_radius = BODY_RADIUS
