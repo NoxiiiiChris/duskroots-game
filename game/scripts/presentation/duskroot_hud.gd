@@ -15,6 +15,10 @@ const Fade = preload("res://scripts/presentation/duskroot_ui_fade_controller.gd"
 const VIAL_SHADER = preload("res://art/shaders/ui/dr_ui_vial.gdshader")
 const FACE_SHADER = preload("res://art/shaders/ui/dr_ui_hud_face.gdshader")
 const MARGIN := 16
+## The vitals panel and the plaque stand this much larger than the HUD's
+## unit (user 2026-10-11 after the play test: 1.5; the mode wheel keeps its
+## size). At HUD factor 2 a unit is three screen pixels.
+const SIZE_FACTOR := 1.5
 ## A vital at or below this fraction flashes (and low health plays a heartbeat).
 const LOW_FRACTION := 0.25
 const FACING_LABELS := {
@@ -28,7 +32,11 @@ enum Corner { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 ## (texels from the frame's corner; Rifthollow runtime v5, 192 px frames).
 const PORTRAIT_CLIP := "idle_south"
 const HURT_CLIP := "hurt_south"
-const FACE_ORIGIN := Vector2(72,66)
+## The medallion shows FACE_TEXELS of the frame across (head and shoulders;
+## user 2026-10-11: the face alone was too close to tell the figure), two
+## screen pixels per texel at HUD factor 2.
+const FACE_ORIGIN := Vector2(60,50)
+const FACE_TEXELS := 72.0
 ## How the liquid is stirred (0..1): a kick per change and per share of the
 ## vital changed, a floor while the body moves faster than MOVE_SPEED (m/s),
 ## and what calms per second.
@@ -177,7 +185,7 @@ func apply_layout() -> void:
 	# number of physical pixels.
 	UiScale.apply_layer(output_layer,get_viewport())
 	var screen := Vector2(UiScale.render_size(get_viewport()))
-	pixel_scale = UiScale.hud_scale(Vector2i(screen))
+	pixel_scale = roundi(UiScale.hud_scale(Vector2i(screen))*SIZE_FACTOR)
 	var p := float(pixel_scale)
 	var right := corner == Corner.TOP_RIGHT or corner == Corner.BOTTOM_RIGHT
 	var top := corner == Corner.TOP_LEFT or corner == Corner.TOP_RIGHT
@@ -337,7 +345,8 @@ func _show_portrait_frame() -> void:
 		source = (texture as AtlasTexture).atlas
 	var extent := Vector2(source.get_size())
 	face.texture = source
-	face_material.set_shader_parameter("portrait_crop",Vector4(corner_at.x/extent.x,corner_at.y/extent.y,HudVitalsArt.FACE/extent.x,HudVitalsArt.FACE/extent.y))
+	face_material.set_shader_parameter("portrait_crop",Vector4(corner_at.x/extent.x,corner_at.y/extent.y,FACE_TEXELS/extent.x,FACE_TEXELS/extent.y))
+	face_material.set_shader_parameter("grid",FACE_TEXELS)
 	face.visible = true
 
 func sync_portrait_effects(force: bool = false) -> void:

@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 // The player's portrait in the HUD medallion (user 2026-10-11): the face of
-// the figure's current frame, one texel per HUD unit, cut to a disc on a dark
+// the figure's current frame (head and shoulders, `grid` texels across), cut to a disc on a dark
 // ground. The rift lines take the player's glow as in the world.
 
 uniform vec4 glow_colour : source_color = vec4(0.92, 0.97, 1.0, 1.0);
@@ -14,11 +14,11 @@ uniform float body_tint : hint_range(0.0, 1.0, 0.01) = 0.0;
 // The shown part of the frame, in its UV: corner and size.
 uniform vec4 portrait_crop = vec4(0.0, 0.0, 1.0, 1.0);
 
-// Texels across the disc.
-const float GRID = 48.0;
+// Texels of the frame shown across the disc.
+uniform float grid = 72.0;
 
 void fragment() {
-	vec2 cell = (floor(UV * GRID) + 0.5) / GRID;
+	vec2 cell = (floor(UV * grid) + 0.5) / grid;
 	vec2 from_centre = cell - 0.5;
 	if (dot(from_centre, from_centre) > 0.25) {
 		discard;
