@@ -19,6 +19,7 @@ const SECONDS := 45.0
 const GRID := 4.0
 ## The slowest frames that are printed with their parts.
 const WORST := 8
+const BEFORE_WORST := 8
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -110,9 +111,15 @@ func run() -> void:
 	for index: int in order.slice(0,WORST):
 		var row: Array = parts[index]
 		var phase: Dictionary = row[1]
-		print("MEASURE worst %.1f ms: physics scripts %.1f (chunks becoming resident %.1f, their listeners %.1f), physics server %.1f, process scripts %.1f (world step %.1f, slowest job %s), flush %.1f, render %.1f (viewport cpu %.1f), idle %.1f; %d arrived, bodies %+d, jobs queued %d" % [
-			row[0],phase[FramePhases.PHYSICS_SCRIPTS],row[4],row[5],phase[FramePhases.PHYSICS_SERVER],phase[FramePhases.PROCESS_SCRIPTS],row[2],str(row[3]),
+		print("MEASURE worst frame %d of %d, %.1f ms: physics scripts %.1f (chunks becoming resident %.1f, their listeners %.1f), physics server %.1f, process scripts %.1f (world step %.1f, slowest job %s), flush %.1f, render %.1f (viewport cpu %.1f), idle %.1f; %d arrived, bodies %+d, jobs queued %d" % [
+			index,parts.size(),row[0],phase[FramePhases.PHYSICS_SCRIPTS],row[4],row[5],phase[FramePhases.PHYSICS_SERVER],phase[FramePhases.PROCESS_SCRIPTS],row[2],str(row[3]),
 			phase[FramePhases.FLUSH],phase[FramePhases.RENDER],row[6],phase[FramePhases.IDLE],row[7],row[8],row[9]])
+	# What ran in the frames before the worst one (a draw spike follows what
+	# was queued earlier): [frame ms, world step ms, slowest job, arrived, bodies].
+	var before: Array[String] = []
+	for index in range(maxi(0,order[0]-BEFORE_WORST),order[0]):
+		before.append("[%.1f, %.1f, %s, %d, %d]" % [parts[index][0],parts[index][2],str(parts[index][3]),parts[index][7],parts[index][8]])
+	print("MEASURE before the worst: "+", ".join(before))
 	# The phases' medians, for the steady cost.
 	var steady := PackedStringArray()
 	for name: String in FramePhases.PHASES:

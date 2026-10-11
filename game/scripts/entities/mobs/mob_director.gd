@@ -75,6 +75,9 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	fragments.configure(self)
 	add_child(fragments)
 	frame_loader.name = "FrameLoader"
+	frame_loader.builders[Moosling.DATA_ROOT] = [Moosling.build_library,Moosling.adopt_library]
+	for fox_root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
+		frame_loader.builders[fox_root] = [Fadenfuchs.build_sprite_set,Fadenfuchs.adopt_sprite_set]
 	add_child(frame_loader)
 	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
 	var space := world.get_world_3d()
