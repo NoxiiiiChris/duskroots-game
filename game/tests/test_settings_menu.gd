@@ -40,9 +40,13 @@ func left(node_name: String) -> Node:
 func right(node_name: String) -> Node:
 	return page(CodexBook.Side.RIGHT).find_child(node_name,true,false)
 
+## A page fits its sheet, or scrolls inside it: then its column stays in the
+## sheet's width and its scroller in the sheet.
 func fits(side: int) -> bool:
 	var sheet := page(side)
-	return sheet.column.get_combined_minimum_size().y<=menu.book.page_size.y-CodexPage.MARGIN_TOP-CodexPage.MARGIN_BOTTOM
+	var room := menu.book.page_size.y-CodexPage.MARGIN_TOP-CodexPage.MARGIN_BOTTOM
+	if sheet.scroll==null: return sheet.column.get_combined_minimum_size().y<=room
+	return sheet.scroll.size.y<=room and sheet.column.get_combined_minimum_size().x<=sheet.page_width-2*CodexPage.MARGIN_SIDE
 
 func key(code: Key, pressed: bool = true) -> InputEventKey:
 	var event := InputEventKey.new()
@@ -197,6 +201,21 @@ func run() -> void:
 	menu.defaults()
 	menu.apply()
 	check(TerrainShadowMesh.mode==TerrainShadowMesh.FULL and app.settings.value(TerrainShadowMesh.SETTING)==TerrainShadowMesh.FULL,"Defaults restores today's picture")
+	# The Display page scrolls inside its sheet: the last row comes into view
+	# with the key focus, and the mark shows only while there is room.
+	menu.show_group(SettingsPages.GROUP_DISPLAY)
+	await process_frame
+	await process_frame
+	var display := page(CodexBook.Side.RIGHT)
+	var last := right("ShowFps") as Control
+	check(display.scroll!=null and last!=null,"the Display page scrolls and holds the frame rate row")
+	if display.scroll_room()>0.0:
+		last.grab_focus()
+		await process_frame
+		await process_frame
+		var view := display.scroll.get_global_rect()
+		var row := last.get_global_rect()
+		check(display.scroll.scroll_vertical>0 and row.position.y>=view.position.y-0.5 and row.end.y<=view.end.y+0.5,"the focused last row is scrolled into the sheet")
 	# The frame rate display: off by default, the row reaches the HUD's label.
 	check(not app.display_adapter.show_fps and (app.diagnostics==null or not app.diagnostics.visible),"the frame rate is hidden by default")
 	(right("ShowFps") as InkControls.Option).step(1)
