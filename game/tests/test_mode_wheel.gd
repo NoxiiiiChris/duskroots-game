@@ -27,7 +27,7 @@ const STOCK := {"earth":40,"stone":12,"wood":7}
 ## The ability icons (tools/ability_icons): texels along a disc, the icons of
 ## version 1 and the colours an icon is painted in.
 const ICON_SIDE := 48
-const ICON_COUNT := 23
+const ICON_COUNT := 96
 const ICON_COLOURS: Array[String] = ["rift","nature","earth","water","flame","frost","sun","moon","star"]
 const OLD_COMBAT_SYMBOLS := "res://assets/runtime/ui/combat_symbols/v1/combat_symbols.png"
 ## Drawing the wheel: frames per state and where the test's rune disc stands.
@@ -444,12 +444,14 @@ func _check_reach() -> void:
 			var title := RiftToolWheel.entry_name(list,id)
 			check(not title.is_empty() and title!=title.to_upper(),"%s %s has a name (%s)" % [list,id,title])
 			var icon := ModeWheelHud.entry_icon(list,id)
-			var drawn := AbilityIcons.texture(id)!=null if list==ModeWheel.FORM else (RiftUiArt.tex(icon+"_hd")!=null or RiftUiArt.tex(icon)!=null)
-			check(drawn,"%s %s has an icon (%s)" % [list,id,icon])
+			# A disc of its own; a material that is an element keeps its element symbol.
+			var drawn := AbilityIcons.texture(ModeWheelHud.entry_disc(list,id))!=null or RiftUiArt.tex(icon+"_hd")!=null or RiftUiArt.tex(icon)!=null
+			check(drawn,"%s %s has an icon (%s)" % [list,id,ModeWheelHud.entry_disc(list,id)])
+			if list!=ModeWheel.MATERIAL: check(AbilityIcons.has(ModeWheelHud.entry_disc(list,id)),"%s %s has a disc" % [list,id])
 	# The ability icons: every fight icon in the rift colour and in every element's.
 	var sheet := AbilityIcons.atlas()
 	check(sheet!=null and AbilityIcons.side()==ICON_SIDE and AbilityIcons.icons().size()==ICON_COUNT and AbilityIcons.icons().slice(0,ModeWheel.FORMS.size())==ModeWheel.FORMS,
-		"the ability atlas holds the five fight icons and the eighteen spells (%s)" % str(AbilityIcons.icons()))
+		"the ability atlas holds the fight icons first and every icon of version 2 with the padlock (%d)" % AbilityIcons.icons().size())
 	check(AbilityIcons.colours()==ICON_COLOURS,"an ability icon has the rift colour and every element's (%s)" % str(AbilityIcons.colours()))
 	check(float(AbilityIcons.side())==AbilityDisc.SIZE*RiftUiArt.SCREEN_PER_UNIT,"a disc shows one texel per screen pixel at HUD scale 2")
 	for colour: String in ICON_COLOURS:
@@ -465,7 +467,9 @@ func _check_reach() -> void:
 		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"b\":\"rift\"}}").is_empty()
 		and not AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"]}").is_empty(),"a missing icon and a malformed index fail closed")
 	for list: String in ModeWheelHud.LAYER_ICONS: check(RiftUiArt.tex(str(ModeWheelHud.LAYER_ICONS[list])+"_sm")!=null,"layer %s has an icon" % list)
-	for mode: String in ModeWheelHud.MODE_ICONS: check(RiftUiArt.tex(str(ModeWheelHud.MODE_ICONS[mode])+"_hd")!=null,"mode %s has an icon" % mode)
+	for mode: String in ModeWheel.MODES: check(AbilityIcons.texture(ModeWheelHud.MODE_DISC+mode)!=null,"mode %s has a disc" % mode)
+	check(AbilityIcons.texture(AbilityDisc.LOCK_ICON)!=null,"the padlock is in the atlas")
+	check(AbilityIcons.bound("mat_stone")==AbilityIcons.RIFT and AbilityIcons.texture("mat_stone","flame")==AbilityIcons.texture("mat_stone"),"a material keeps its own colours")
 	for element: String in ["nature","earth","water","flame","frost"]: check(ElementSymbols.has(element),"Magie has the element symbol of %s for its hub" % element)
 	_drop(tool)
 
@@ -496,20 +500,20 @@ func _check_hud() -> void:
 	# The fight discs: the attack is ready, a form to come is locked, an empty
 	# pool starves the attack and a slash's cooldown veils it in steps.
 	var vitals: PlayerVitalsState = tool.app.session.world.vitals
-	check(hud.disc_state(ModeWheel.STRIKE)==AbilityDisc.State.READY and hud.disc_state("blade")==AbilityDisc.State.LOCKED,"the attack's disc is ready, a form to come is locked")
+	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY and hud.disc_state(ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"the attack's disc is ready, a form to come is locked")
 	vitals.rift_energy = 0.0
-	check(hud.disc_state(ModeWheel.STRIKE)==AbilityDisc.State.STARVED and hud.disc_state("blade")==AbilityDisc.State.LOCKED,"an empty pool starves the attack; a locked form stays locked")
+	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.STARVED and hud.disc_state(ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"an empty pool starves the attack; a locked form stays locked")
 	vitals.rift_energy = RiftToolFight.slash_cost(vitals.rift_energy_max)
-	check(hud.disc_state(ModeWheel.STRIKE)==AbilityDisc.State.READY,"a pool that holds one slash is enough")
+	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY,"a pool that holds one slash is enough")
 	var veil: Array[int] = []
 	for left: float in [RiftToolFight.COOLDOWN,0.3,0.2,0.1,0.0]: veil.append(AbilityDisc.veil_steps(left,RiftToolFight.COOLDOWN))
 	check(veil==[8,7,5,3,0],"a slash's cooldown veil leaves in steps on the world's beat (%s)" % str(veil))
 	check(AbilityDisc.veil_steps(4.0,8.0)==4 and AbilityDisc.veil_steps(0.01,8.0)==1 and AbilityDisc.veil_steps(1.0,0.0)==0,"a long cooldown leaves in eighths; none has no veil")
-	check(hud.disc_veil(ModeWheel.STRIKE)==0 and hud.disc_veil("blade")==0,"a rested attack has no veil")
+	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==0 and hud.disc_veil(ModeWheel.FORM,"blade")==0,"a rested attack has no veil")
 	tool.fight._cooldown = 0.2
-	check(hud.disc_veil(ModeWheel.STRIKE)==5 and hud.disc_veil("blade")==0,"the veil follows the slash's cooldown; another form has none")
+	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==5 and hud.disc_veil(ModeWheel.FORM,"blade")==0,"the veil follows the slash's cooldown; another form has none")
 	tool.fight.tick(0.2)
-	check(hud.disc_veil(ModeWheel.STRIKE)==0,"the veil is gone when the cooldown is")
+	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==0,"the veil is gone when the cooldown is")
 	# Opening and collapsing move in steps of one animation frame.
 	tool.set_action("shape")
 	wheel.touch()

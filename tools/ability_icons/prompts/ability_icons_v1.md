@@ -373,6 +373,31 @@ disc; they are generated again, smaller:
    hills, standing on a small easel, well inside the circle.
 ```
 
+The rug is the half rolled one and the picture the hanging mountain (user).
+The wall, the rift shelf and the gable roof fill their square too and are
+generated again, smaller:
+
+**W5 wall, rift shelf, gable roof again (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Wall [teal]: a short free-standing piece of wall of large bricks, three
+   rows high, with an uneven top edge, seen from the front, well inside the
+   central circle with dark ground all around it.
+2. Wall, a second take [teal]: a short piece of brick wall seen at an angle,
+   so that its thickness shows, well inside the circle.
+3. Rift shelf [teal]: a small wall shelf of two boards on brackets, a jagged
+   crack of bright light running down its middle, well inside the central
+   circle with dark ground all around it.
+4. Rift shelf, a second take [teal]: a small standing shelf with two boards
+   and side posts, a bright jagged crack glowing between the boards, well
+   inside the circle.
+5. Gable roof [teal]: a small roof with two slopes seen at an angle, tiles on
+   the near slope and a ridge, the triangle of the gable facing left, well
+   inside the central circle with dark ground all around it.
+6. Gable roof, a second take [teal]: a small roof seen from the front as an
+   upturned V of tiles on a short beam, well inside the circle.
+```
+
 W1 to W3 and M1 to M4 are approved (user 2026-10-11): Free is the lasso, Swap
 the two blocks with arrows, Essence the flask. Crystal grass and glow dust are
 generated again:

@@ -14,7 +14,8 @@
   "M3": {"file": "2026-10-11_codex_M3_r1_g48_c1_snap48.png", "grid": "3x3"},
   "M4": {"file": "2026-10-11_codex_M4_r1_g48_c1_snap48.png", "grid": "3x2"},
   "M5": {"file": "2026-10-11_codex_M5_r1_g48_c1_snap48.png", "grid": "3x2"},
-  "W4": {"file": "2026-10-11_codex_W4_r1_g48_c1_snap48.png", "grid": "3x2"}
+  "W4": {"file": "2026-10-11_codex_W4_r1_g48_c1_snap48.png", "grid": "3x2"},
+  "W5": {"file": "2026-10-11_codex_W5_r1_g48_c1_snap48.png", "grid": "3x2"}
  },
  "icons": [
   {"id": "strike", "name": "Rissschlag", "layer": "fight", "sheet": "S0", "picture": 1, "colour": "player"},
@@ -56,7 +57,7 @@
   {"id": "tpl_stairs", "name": "Treppe", "layer": "template", "sheet": "W1", "picture": 2, "colour": "player"},
   {"id": "tpl_ramp", "name": "Rampe", "layer": "template", "sheet": "W1", "picture": 3, "colour": "player"},
   {"id": "tpl_level", "name": "Ebnen", "layer": "template", "sheet": "W1", "picture": 4, "colour": "player"},
-  {"id": "tpl_wall", "name": "Wand", "layer": "template", "sheet": "W1", "picture": 5, "colour": "player"},
+  {"id": "tpl_wall", "name": "Wand", "layer": "template", "sheet": "W5", "picture": 1, "colour": "player"},
   {"id": "tpl_pillar", "name": "Säule", "layer": "template", "sheet": "W1", "picture": 6, "colour": "player"},
   {"id": "tpl_swap", "name": "Tausch", "layer": "template", "sheet": "W1", "picture": 7, "colour": "player"},
   {"id": "bld_core", "name": "Kern", "layer": "build", "sheet": "W1", "picture": 8, "colour": "player"},
@@ -65,7 +66,7 @@
   {"id": "bld_fence", "name": "Zaun", "layer": "build", "sheet": "W1", "picture": 11, "colour": "player"},
   {"id": "bld_chest", "name": "Truhe", "layer": "build", "sheet": "W1", "picture": 12, "colour": "player"},
   {"id": "bld_plate", "name": "Platte", "layer": "build", "sheet": "W2", "picture": 1, "colour": "player"},
-  {"id": "bld_roof_gable", "name": "Giebeldach", "layer": "build", "sheet": "W2", "picture": 2, "colour": "player"},
+  {"id": "bld_roof_gable", "name": "Giebeldach", "layer": "build", "sheet": "W5", "picture": 5, "colour": "player"},
   {"id": "bld_roof_hip", "name": "Walmdach", "layer": "build", "sheet": "W2", "picture": 3, "colour": "player"},
   {"id": "bld_stairs", "name": "Treppe (Bau)", "layer": "build", "sheet": "W2", "picture": 4, "colour": "player"},
   {"id": "bld_ladder", "name": "Leiter", "layer": "build", "sheet": "W2", "picture": 5, "colour": "player"},
@@ -79,7 +80,7 @@
   {"id": "furn_lamp", "name": "Lampe", "layer": "furniture", "sheet": "W3", "picture": 4, "colour": "player"},
   {"id": "furn_lantern", "name": "Laterne", "layer": "furniture", "sheet": "W3", "picture": 5, "colour": "player"},
   {"id": "furn_crystal_lamp", "name": "Kristalllampe", "layer": "furniture", "sheet": "W3", "picture": 6, "colour": "player"},
-  {"id": "furn_rift_shelf", "name": "Rissregal", "layer": "furniture", "sheet": "W3", "picture": 7, "colour": "player"},
+  {"id": "furn_rift_shelf", "name": "Rissregal", "layer": "furniture", "sheet": "W5", "picture": 3, "colour": "player"},
   {"id": "mat_earth", "name": "Erde", "layer": "material", "sheet": "M1", "picture": 1, "colour": "own"},
   {"id": "mat_stone", "name": "Stein", "layer": "material", "sheet": "M1", "picture": 2, "colour": "own"},
   {"id": "mat_sand", "name": "Sand", "layer": "material", "sheet": "M1", "picture": 3, "colour": "own"},

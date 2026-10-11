@@ -3,7 +3,7 @@
 
 The runtime folder game/assets/runtime/ui/ability_icons/VERSION holds one
 atlas and its index: a column per icon, a row per element's colour (rift
-first). An icon that follows the player's element is painted in every row, an
+first), in bands of 32 icons so that the texture stays small. An icon that follows the player's element is painted in every row, an
 element-bound one only in its own. The 48 px disc is baked into the alpha, so
 the HUD draws a plain texture (Documentation/plan/ability-icons.md §2, §7).
 The index names the sha256 of the atlas and of every source it was built
@@ -30,13 +30,20 @@ from pathlib import Path
 from PIL import Image
 
 from repair import APPROVED, REPAIRS
-from tone_slots import ELEMENTS, ICONS, MASTERS, PLAYER, RAMPS, family, load_icons, load_master, load_ramps, paint
+from tone_slots import ELEMENTS, ICONS, MASTERS, OWN, PLAYER, RAMPS, family, load_icons, load_master, load_ramps, shown
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 RUNTIME = ROOT / "game/assets/runtime/ui/ability_icons"
 ATLAS, INDEX = "ability_icons.png", "index.json"
-SHIPPED = "v1"              # the version AbilityIcons loads (game/scripts/presentation/ability_icons.gd)
+SHIPPED = "v2"              # the version AbilityIcons loads (game/scripts/presentation/ability_icons.gd)
+COLUMNS = 32                # icons across the atlas; further icons start a new band of colour rows below
+# The padlock of a locked disc (mockup approved by the user 2026-10-11): '#' its dark line, 'o' its pale body.
+PADLOCK_ID = "padlock"
+PADLOCK = ("..#####..", ".#ooooo#.", "#oo###oo#", "#o#...#o#", "#o#...#o#", "#########", "#ooooooo#", "#ooo#ooo#", "#ooo#ooo#",
+           "#ooooooo#", "#########")
+PADLOCK_TONES = {"#": (16, 20, 30), "o": (206, 200, 178)}
+OWN_ROW = ELEMENTS[0]     # the atlas row of an icon that keeps its own colours; the index binds it there
 ARCHIVE = Path.home() / "Desktop/Duskroot_Archive"
 
 
@@ -71,13 +78,23 @@ def build(version: str) -> dict:
     if not version[1:].isdigit() or version[0] != "v": fail(f"a version is named v1, v2 ..., not {version!r}")
     icons, ramps = load_icons(), load_ramps()
     art = icons["art"]
-    atlas = Image.new("RGBA", (art * len(icons["icons"]), art * len(ELEMENTS)), (0, 0, 0, 0))
-    for column, icon in enumerate(icons["icons"]):
+    bands = -(-(len(icons["icons"]) + 1) // COLUMNS)
+    atlas = Image.new("RGBA", (art * COLUMNS, art * len(ELEMENTS) * bands), (0, 0, 0, 0))
+    for place, icon in enumerate(icons["icons"]):
         master = load_master(MASTERS / version / f"{icon['id']}.png", art)
         for row, element in enumerate(ELEMENTS):
-            if icon["colour"] in (PLAYER, element): atlas.paste(disc(paint(master, ramps[element])), (column * art, row * art))
-    index = {"version": int(version[1:]), "size": art, "icons": [icon["id"] for icon in icons["icons"]], "colours": list(ELEMENTS),
-             "bound": {icon["id"]: family(icon) for icon in icons["icons"] if icon["colour"] != PLAYER},
+            if icon["colour"] in (PLAYER, element) or (icon["colour"] == OWN and element == OWN_ROW):
+                atlas.paste(disc(shown(icon, master, ramps, element)), (place % COLUMNS * art, (place // COLUMNS * len(ELEMENTS) + row) * art))
+    # The padlock of a locked disc takes the cell after the last icon: small, centred, in its own two tones.
+    place = len(icons["icons"])
+    left, top = (art - len(PADLOCK[0])) // 2, (art - len(PADLOCK)) // 2
+    for y, line in enumerate(PADLOCK):
+        for x, sign in enumerate(line):
+            if sign in PADLOCK_TONES:
+                atlas.putpixel((place % COLUMNS * art + left + x, place // COLUMNS * len(ELEMENTS) * art + top + y), PADLOCK_TONES[sign] + (255,))
+    bound = {icon["id"]: OWN_ROW if icon["colour"] == OWN else family(icon) for icon in icons["icons"] if icon["colour"] != PLAYER}
+    index = {"version": int(version[1:]), "size": art, "columns": COLUMNS, "icons": [icon["id"] for icon in icons["icons"]] + [PADLOCK_ID],
+             "colours": list(ELEMENTS), "bound": dict(bound, **{PADLOCK_ID: OWN_ROW}),
              "sources": {str(path.relative_to(HERE)): digest(path) for path in sources(version, icons)}}
     return {"atlas": atlas, "index": index}
 

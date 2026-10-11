@@ -62,8 +62,6 @@ const FAR_ALPHA := 0.35
 ## Layer icons that are not active: usable, and without effect right now.
 const LAYER_ALPHA := 0.5
 const LAYER_IDLE_ALPHA := 0.2
-## The padlock on an entry that cannot be picked: inset from its icon's corner.
-const LOCK_INSET := 4.0
 ## Position dots along the band for lists of this many entries or more.
 const DOTS_FROM := 6
 const DOT := 0.75
@@ -79,19 +77,20 @@ const GAUGE_STEP_DEG := 6.0
 const GAUGE_INSET := 6.0
 const GAUGE_INSET_CURRENT := 3.0
 const GAUGE_WIDTH := 2.0
-## Hub: the mode icon sits a little above the centre, the padlock of a locked
-## mode beside it; one gem per mode in a row near the lower rim.
+## Hub: the mode's disc sits a little above the centre; one gem per mode in a
+## row near the lower rim.
 const HUB_ICON_RISE := 3.5
-const HUB_LOCK_OFFSET := Vector2(6,6)
 const GEM_DROP := 15.5
 const GEM_GAP := 5.5
 const GEM_SPAN := 31.0
 const GEM_ACTIVE := 2.25
 const GEM_REST := 1.25
 ## Stepped motion (one frame = FRAME seconds): entry scroll, hub pulse, opening.
+## The hub's disc is pixel art and keeps its size: after a switch it comes in
+## over these steps of its alpha.
+const PULSE_FRAMES := [0.72,0.86,0.96,1.0]
 const FRAME := 0.045
 const SCROLL_FRAMES := [0.66,0.33,0.12,0.0]
-const PULSE_FRAMES := [0.72,0.86,0.96,1.0]
 const OPEN_STEP := 0.25
 ## Text sizes (native px): entry name and title, status and messages, the
 ## second line, the name hint.
@@ -144,13 +143,13 @@ const LAYER_KEYS := {ModeWheel.WORK:"WHEEL_LAYER_WORK",ModeWheel.TEMPLATE:"WHEEL
 	ModeWheel.BUILDS:"WHEEL_LAYER_BUILDS",ModeWheel.FURNISH:"WHEEL_LAYER_FURNISH",ModeWheel.FORM:"WHEEL_LAYER_FORM"}
 const LAYER_ICONS := {ModeWheel.WORK:"mode_shape",ModeWheel.TEMPLATE:"tpl_free",ModeWheel.MATERIAL:"mat_stone",
 	ModeWheel.BUILDS:"ring_bauten",ModeWheel.FURNISH:"furn_chair",ModeWheel.FORM:"mode_fight"}
-const MODE_ICONS := {ModeWheel.BUILD:"mode_shape",ModeWheel.FIGHT:"mode_fight",ModeWheel.BIND:"mode_bind_locked"}
 const BUILD_ICONS := {"core":"bld_core","door":"bld_door","window":"bld_window","fence":"bld_fence","chest":"bld_chest",
 	"plate":"bld_plate","roof_gable":"roof_gable","roof_hip":"roof_hip",
 	# A4.5 placeholders until the GPT icons are reviewed.
 	"stairs":"tpl_stairs","ladder":"mat_fibre"}
-const UNKNOWN_ICON := "shape_unknown"
-const LOCK_ICON := AbilityDisc.LOCK_ICON
+## Ability icons: the prefix of a list's entries and of a mode's disc.
+const DISC_PREFIX := {ModeWheel.WORK:"work_",ModeWheel.TEMPLATE:"tpl_",ModeWheel.MATERIAL:"mat_",ModeWheel.BUILDS:"bld_",ModeWheel.FURNISH:"furn_"}
+const MODE_DISC := "mode_"
 
 var tool: RiftTool
 var _pixel: int = 2
@@ -327,13 +326,13 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 		var place := float(away)+offset
 		var seen := clampf((SPAN_DEG-absf(place)*STEP_DEG)/FADE_DEG,0.0,1.0)
 		var blocked := not tool.dial.blocked(list,id).is_empty()
-		# The attack and the focus forms are ability discs in the player's element colour.
-		var picture := AbilityIcons.texture(id,tool.element) if list==ModeWheel.FORM else null
+		# Every entry is a disc: in the player's element colour, a material in its own.
+		var picture := AbilityIcons.texture(entry_disc(list,id),tool.element)
 		# A disc that cannot be used is dimmed by its own state, not by its alpha.
 		var shade := (1.0 if index==chosen else seen*_open*maxf(FAR_ALPHA,NEAR_ALPHA-SLOT_FADE*absf(place)))*(BLOCKED_ALPHA if blocked and picture==null else 1.0)
 		if shade<=0.0: continue
 		var at := _at(c,POINTER_DEG+place*STEP_DEG,rest_radius if index==chosen else BAND_RADIUS)
-		if picture!=null: AbilityDisc.draw(self,picture,at,_pixel,alpha*shade,disc_state(id),index==chosen and _open>=1.0,disc_veil(id))
+		if picture!=null: AbilityDisc.draw(self,picture,at,_pixel,alpha*shade,disc_state(list,id),index==chosen and _open>=1.0,disc_veil(list,id))
 		else: _entry_icon(list,id,at,SELECTED_ICON if index==chosen else ENTRY_ICON,alpha*shade,index==chosen and not blocked,blocked)
 	if items.size()>=DOTS_FROM and _open>0.0:
 		var from := ARC_DEG.x+DOT_MARGIN_DEG
@@ -347,41 +346,42 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 	var side := Vector2(-out.y,out.x)
 	draw_colored_polygon(PackedVector2Array([tip,tip+out*MARKER_LENGTH+side*MARKER_HALF,tip+out*MARKER_LENGTH-side*MARKER_HALF]),Color(SELECT,alpha))
 
-## How the disc of fight entry `id` stands: locked while its form is still to
-## come, starved while the pool does not hold a slash.
-func disc_state(id: String) -> AbilityDisc.State:
-	if not tool.dial.blocked(ModeWheel.FORM,id).is_empty(): return AbilityDisc.State.LOCKED
-	if id==ModeWheel.STRIKE and not tool.fight.can_afford(): return AbilityDisc.State.STARVED
+## The ability icon (AbilityIcons) of entry `id` of list `list`.
+static func entry_disc(list: String, id: String) -> String:
+	return id if list==ModeWheel.FORM else str(DISC_PREFIX.get(list,""))+id
+
+## How the disc of entry `id` of list `list` stands: a rune disc for a shape
+## that is not discovered, locked for what cannot be picked, starved while
+## the pool does not hold a slash.
+func disc_state(list: String, id: String) -> AbilityDisc.State:
+	if not tool.dial.blocked(list,id).is_empty(): return AbilityDisc.State.UNKNOWN if list==ModeWheel.TEMPLATE else AbilityDisc.State.LOCKED
+	if list==ModeWheel.FORM and id==ModeWheel.STRIKE and not tool.fight.can_afford(): return AbilityDisc.State.STARVED
 	return AbilityDisc.State.READY
 
-## The steps of the cooldown veil still closed on the disc of fight entry `id`.
-func disc_veil(id: String) -> int:
-	return AbilityDisc.veil_steps(tool.fight.cooldown_left(),RiftToolFight.COOLDOWN) if id==ModeWheel.STRIKE else 0
+## The steps of the cooldown veil still closed on the disc of entry `id`.
+func disc_veil(list: String, id: String) -> int:
+	return AbilityDisc.veil_steps(tool.fight.cooldown_left(),RiftToolFight.COOLDOWN) if list==ModeWheel.FORM and id==ModeWheel.STRIKE else 0
 
-## One entry that is not an ability disc: its icon ("?" for an undiscovered
-## shape), a padlock on what cannot be picked. An entry without art yet shows
-## the padlock alone.
+## An entry without a disc (a material that is an element): its icon, the
+## padlock on what cannot be picked. An entry without any art shows the
+## padlock alone.
 func _entry_icon(list: String, id: String, at: Vector2, size: float, alpha: float, emphasis: bool, blocked: bool) -> void:
-	var unknown := list==ModeWheel.TEMPLATE and blocked
-	var icon := UNKNOWN_ICON if unknown else entry_icon(list,id)
-	if RiftUiArt.tex(icon+"_hd")==null and RiftUiArt.tex(icon)==null: icon = LOCK_ICON
+	var icon := entry_icon(list,id)
+	if RiftUiArt.tex(icon+"_hd")==null and RiftUiArt.tex(icon)==null:
+		AbilityDisc.lock(self,at,_pixel,alpha)
+		return
 	RiftUiArt.icon(self,icon,at,size,Color(1,1,1,alpha),emphasis)
-	if blocked and not unknown and icon!=LOCK_ICON:
-		RiftUiArt.icon(self,LOCK_ICON,at+Vector2(size,size)*0.5-Vector2(LOCK_INSET,LOCK_INSET),RiftUiArt.SMALL,Color(1,1,1,alpha))
+	if blocked: AbilityDisc.lock(self,at+AbilityDisc.LOCK_OFFSET,_pixel,alpha)
 
-## The hub: the mode's icon (pulsing in steps after a switch) and one gem
-## per mode.
+## The hub: the mode's disc (a locked mode dimmed with the padlock) and one
+## gem per mode.
 func _draw_hub(c: Vector2, wheel: ModeWheel, alpha: float) -> void:
 	draw_circle(c,HUB,Color(FILL,FILL.a*alpha))
 	draw_arc(c,HUB,0.0,TAU,ARC_POINTS*2,Color(BRONZE,alpha),HUB_RIM)
+	var mode := wheel.mode_id()
 	var pulse: float = PULSE_FRAMES[clampi(int(wheel.switch_age/FRAME),0,PULSE_FRAMES.size()-1)]
-	var at := c-Vector2(0,HUB_ICON_RISE)
-	if wheel.mode_id()==ModeWheel.MAGIC:
-		# Magic shows the player's element symbol (user 2026-10-09), locked until A6.
-		RiftUiArt.icon(self,RiftUiArt.ELEMENT_PREFIX+tool.element,at,ENTRY_ICON*pulse,Color(1,1,1,alpha*BLOCKED_ALPHA))
-		RiftUiArt.icon(self,LOCK_ICON,at+HUB_LOCK_OFFSET,RiftUiArt.SMALL,Color(1,1,1,alpha))
-	else:
-		RiftUiArt.icon(self,str(MODE_ICONS[wheel.mode_id()]),at,ENTRY_ICON*pulse,Color(1,1,1,alpha))
+	AbilityDisc.draw(self,AbilityIcons.texture(MODE_DISC+mode,tool.element),c-Vector2(0,HUB_ICON_RISE),_pixel,alpha*pulse,
+		AbilityDisc.State.LOCKED if ModeWheel.LOCKED_PHASE.has(mode) else AbilityDisc.State.READY)
 	var count := ModeWheel.MODES.size()
 	var gap := minf(GEM_GAP,GEM_SPAN/count)
 	for index in range(count):

@@ -1,14 +1,17 @@
 class_name AbilityIcons
 extends RefCounted
 ## The ability icons of the mode wheel and, later, the Rissgeflecht
-## (Documentation/plan/ability-icons.md, user review 2026-10-11): the five
-## fight icons and the eighteen spells as 48 px discs of pixel art, a column
-## per icon and a row per element's colour, from the approved atlas in
-## `assets/runtime/ui/ability_icons/v1` (built by tools/ability_icons/export.py).
-## An icon follows the player's element unless it is bound to an element of
-## its own. A missing index, atlas or icon fails closed: null.
+## (Documentation/plan/ability-icons.md, user review 2026-10-11): fight icons,
+## spells, the wheel's modes, layers, works, templates, building pieces and
+## furniture, and the materials, as 48 px discs of pixel art. The approved
+## atlas in `assets/runtime/ui/ability_icons/v2` (built by
+## tools/ability_icons/export.py) has a column per icon and a row per
+## element's colour, in bands. An icon follows the player's element unless it
+## is bound to one colour row: an element-bound spell to its element, a
+## material, which keeps its own colours, to the first. A missing index, atlas
+## or icon fails closed: null.
 
-const FOLDER := "res://assets/runtime/ui/ability_icons/v1/"
+const FOLDER := "res://assets/runtime/ui/ability_icons/v2/"
 const INDEX_FILE := "index.json"
 const ATLAS_FILE := "ability_icons.png"
 ## The colour of a player without an element, and of an unknown one.
@@ -60,6 +63,10 @@ static func parse_index(text: String) -> Dictionary:
 	if typeof(size)!=TYPE_FLOAT and typeof(size)!=TYPE_INT: return {}
 	if float(size)<1.0 or float(size)>MAX_SIZE or float(size)!=floorf(float(size)): return {}
 	var result := {"size":int(size)}
+	# Icons across the atlas; further icons start a new band of colour rows.
+	var columns: Variant = root.get("columns",MAX_SIZE)
+	if (typeof(columns)!=TYPE_FLOAT and typeof(columns)!=TYPE_INT) or float(columns)<1.0 or float(columns)!=floorf(float(columns)): return {}
+	result["columns"] = int(columns)
 	for list: String in ["icons","colours"]:
 		var names: Variant = root.get(list)
 		if typeof(names)!=TYPE_ARRAY or names.is_empty(): return {}
@@ -97,7 +104,9 @@ static func _make(id: String, colour: String) -> Texture2D:
 	var sheet := atlas()
 	if sheet==null or not has(id) or not colour in colours(): return null
 	var cell := side()
-	var region := Rect2i(icons().find(id)*cell,colours().find(colour)*cell,cell,cell)
+	var place := icons().find(id)
+	var columns := int(_data().get("columns",MAX_SIZE))
+	var region := Rect2i(place%columns*cell,(place/columns*colours().size()+colours().find(colour))*cell,cell,cell)
 	if not Rect2i(Vector2i.ZERO,Vector2i(sheet.get_size())).encloses(region):
 		push_warning("AbilityIcons: %s (%s) lies outside the atlas." % [id,colour])
 		return null

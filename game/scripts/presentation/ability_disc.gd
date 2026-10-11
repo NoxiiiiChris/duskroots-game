@@ -62,10 +62,18 @@ static func draw(canvas: CanvasItem, picture: Texture2D, at: Vector2, pixel: int
 			for step in range(VEIL_STEPS-clampi(veil,0,VEIL_STEPS),VEIL_STEPS):
 				canvas.draw_colored_polygon(_veil_step(centre,step),Color(VEIL,VEIL.a*alpha))
 		elif state==State.LOCKED:
-			RiftUiArt.icon(canvas,LOCK_ICON,centre+LOCK_OFFSET,RiftUiArt.SMALL,Color(1,1,1,alpha))
+			lock(canvas,centre+LOCK_OFFSET,pixel,alpha)
 	if state==State.STARVED or ring:
 		var rim := RiftToolHud.WARN if state==State.STARVED else RiftToolHud.SELECT
 		canvas.draw_arc(centre,(SIZE+RING)*0.5,0.0,TAU,ARC_POINTS,Color(rim,alpha),RING)
+
+## The small padlock of what cannot be picked, centred on `at`, on whole
+## screen pixels (the atlas holds it centred in a cell of its own).
+static func lock(canvas: CanvasItem, at: Vector2, pixel: int, alpha: float) -> void:
+	var picture := AbilityIcons.texture(LOCK_ICON)
+	if picture==null: return
+	var corner := ((at-Vector2(SIZE,SIZE)*0.5)*float(pixel)).round()/float(pixel)
+	canvas.draw_texture_rect(picture,Rect2(corner,Vector2(SIZE,SIZE)),false,Color(1,1,1,alpha))
 
 ## Step `step` of the veil (0 is the first after the top, clockwise): a piece
 ## of the disc's outer ring.
