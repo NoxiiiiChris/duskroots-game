@@ -237,7 +237,12 @@ Open:
   8 frames; the shaders are warmed already (`RenderWarmup`), so the
   suspects are the first draw of a kind's frames (1,400 to 1,900 textures
   loaded on threads) or a program variant the warm-up's quad does not
-  reach. Needs an uncovered window to settle.
+  reach. Read in a window on 2026-10-11 (log's last section): the spike
+  is not the walk's and not a spawn's; it comes at fixed moments after
+  the start, also standing, and two of its three moments vanish with the
+  creatures' node hidden. Next: which creature draws what first at those
+  moments (its clips' frames), and the creatures' texture memory (1.8 GB
+  at the reveal, growing).
 - **6. World start** (readings in the log's section "where a world
   start's time goes"; scope decided by the user on 2026-10-11, all of it
   built on this branch):
@@ -292,12 +297,12 @@ Open:
       each, before and after). Left in the mesher by the profile: the
       cliff relief's emission (about 68 ms a chunk), `_bands`' polygon
       building, the sampling (`natural_at`, about 55 ms).
-    - 6d in a window: the reveal's picture with the 3D world hidden until
-      the warm-up, and what that gains; the time from READY to the reveal
-      (cover builds and warm-up, about 0.5 s headless) is unchanged.
-    - One frame of 0.6 to 0.8 s while loading (headless): the first
-      Fadenfuchs's spawn job. Not looked into; whether it is there in a
-      window is open.
+    - Seen in a window (19:30, the machine free): the mesher alone
+      288 ms a chunk, four at once 421 to 466 ms each; the reveal's
+      picture is the same with the 3D world hidden, the reveal comes 0.5
+      to 0.9 s earlier in single runs; the Fadenfuchs job of 0.6 s was the
+      headless run's. The time from READY to the reveal (cover builds and
+      warm-up, about 0.5 s) is unchanged.
     - The world object's first creation (about 0.45 s inside
       `open_world`).
     - `generated_world.gd` is at about 690 lines (654 before): to split.
