@@ -19,7 +19,7 @@ const SECONDS := 45.0
 const GRID := 4.0
 ## The slowest frames that are printed with their parts.
 const WORST := 8
-const BEFORE_WORST := 8
+const BEFORE_WORST := 16
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -67,6 +67,9 @@ func run() -> void:
 	# tick, their listeners, viewport render cpu, arrived, bodies, jobs].
 	var parts: Array[Array] = []
 	var residents := world.runtime.residents.size()
+	# The creatures of the frame before, to name the ones a frame adds.
+	var known := {}
+	for node: Node in app.mobs.get_children(): known[node] = true
 	var bodies := world.terrain.size()
 	while Time.get_ticks_usec()-began<SECONDS*1000000.0:
 		await process_frame
@@ -76,7 +79,7 @@ func run() -> void:
 		frames.append(dt*1000.0)
 		parts.append([dt*1000.0,phases.frame(),world.last_step_ms,world.last_step_job,world.resident_ms,world.resident_listeners_ms,
 			RenderingServer.viewport_get_measured_render_time_cpu(viewport),
-			world.runtime.residents.size()-residents,world.terrain.size()-bodies,world._jobs.size()])
+			world.runtime.residents.size()-residents,world.terrain.size()-bodies,world._jobs.size(),_arrivals(app.mobs,known)])
 		residents = world.runtime.residents.size()
 		bodies = world.terrain.size()
 		world.resident_ms = 0.0
@@ -115,10 +118,11 @@ func run() -> void:
 			index,parts.size(),row[0],phase[FramePhases.PHYSICS_SCRIPTS],row[4],row[5],phase[FramePhases.PHYSICS_SERVER],phase[FramePhases.PROCESS_SCRIPTS],row[2],str(row[3]),
 			phase[FramePhases.FLUSH],phase[FramePhases.RENDER],row[6],phase[FramePhases.IDLE],row[7],row[8],row[9]])
 	# What ran in the frames before the worst one (a draw spike follows what
-	# was queued earlier): [frame ms, world step ms, slowest job, arrived, bodies].
+	# was queued earlier): [frame ms, world step ms, slowest job, arrived,
+	# bodies, new creatures].
 	var before: Array[String] = []
 	for index in range(maxi(0,order[0]-BEFORE_WORST),order[0]):
-		before.append("[%.1f, %.1f, %s, %d, %d]" % [parts[index][0],parts[index][2],str(parts[index][3]),parts[index][7],parts[index][8]])
+		before.append("[%.1f, %.1f, %s, %d, %d, %s]" % [parts[index][0],parts[index][2],str(parts[index][3]),parts[index][7],parts[index][8],str(parts[index][10])])
 	print("MEASURE before the worst: "+", ".join(before))
 	# The phases' medians, for the steady cost.
 	var steady := PackedStringArray()
@@ -135,3 +139,13 @@ func run() -> void:
 	print("MEASURE view: frames with unready chunk in view %.1f%% (worst %d points), with jobs pending in view %.1f%%, with cover pending in view %.1f%%" % [100.0*holes/n,worst_holes,100.0*prop_frames/n,100.0*cover_frames/n])
 	print("MEASURE world: step_peak %.1f ms parts %s; prop planning peak %.1f ms parts %s; live chunks %d" % [world.step_peak_ms,str(world.peak_parts),world.place_peak_ms,str(world.place_peak_parts),world.terrain.size()])
 	quit(0)
+
+## The creatures added to `mobs` since the call before, by their script.
+func _arrivals(mobs: Node, known: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	for node: Node in mobs.get_children():
+		if known.has(node): continue
+		known[node] = true
+		var script := node.get_script() as Script
+		result.append(script.resource_path.get_file().get_basename() if script!=null else node.get_class())
+	return result
