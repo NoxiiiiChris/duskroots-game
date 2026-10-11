@@ -321,6 +321,12 @@ commands = [
     # The authority's player tick without an app: clock, day change, sprint,
     # effects, the respawn wait and when a save is due.
     ('authority-tick-tests', ['--headless', '--script', 'res://tests/test_authority_tick.gd']),
+    # Status effects: stacks, elements, pair rules, records and the 8 -> 9 reader.
+    ('status-effect-tests', ['--headless', '--script', 'res://tests/test_status_effects.gd']),
+    # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
+    ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
+    # The hint over something to use: the interact input's icon, per device.
+    ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
