@@ -276,6 +276,33 @@ Glide's alone, so the Light cut is a chisel.
    arrow pointing down into it.
 ```
 
+The user's verdict on the snapped discs of N1 to N4 (2026-10-12): approved
+are N1.1 to N1.3, N1.5, N1.7 to N1.9, N2.1, N2.2 (the lungs are Calm breath),
+N2.5 (the cushion is Soft fall), N2.6 to N2.8, N3.3 to N3.9, N4.1, N4.2 (the
+cut cube is Light cut) and N4.5 (the chain links are Strong bond). Not taken:
+N1.6, N3.2, N4.4, N4.6, and both takes of Quick bind (N2.9, N4.3). Drawn
+again on N5: Framework (read as a gallows), Firm step (restless, ran out of
+the disc), Calm hand (too pale), Pull-up (the ledge was lost to the disc) and
+Quick bind as a rope loop with a lightning bolt.
+
+**N5 nodes again (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Framework [teal]: a thick flat slab carried by one sturdy triangular
+   bracket under its middle, everything well inside the centre of the picture.
+2. Firm step [teal]: one simple sturdy boot seen from the side, drawn in a
+   few large flat shapes with a thick sole and three studs under it, centred,
+   no ground and nothing else.
+3. Calm hand [teal]: one closed eye drawn large and bright: a thick bright
+   curved lid line with five thick lashes pointing down, centred.
+4. Pull-up [teal]: a forearm rising from the bottom of the picture, its hand
+   hooked over a thick horizontal bar that crosses the picture's centre.
+5. Quick bind [teal]: an open rope loop with one thick lightning bolt
+   striking through it.
+6. Framework, a second take [teal]: a T: one pillar carrying a wide beam
+   centred on its top, two short diagonal struts between them.
+```
+
 ### The wheel's other icons (user 2026-10-11)
 
 Modes, layers, works, templates, building pieces, furniture and materials get
