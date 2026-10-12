@@ -303,6 +303,27 @@ Quick bind as a rope loop with a lightning bolt.
    centred on its top, two short diagonal struts between them.
 ```
 
+The user's verdict on N5 (2026-10-12): approved are N5.2 (Firm step), N5.4
+(Pull-up), N5.5 (Quick bind) and N5.6 (the T is Framework). The closed eye
+of Calm hand was not taken a second time; N6 offers six different symbols for
+it and the user picks on the picture.
+
+**N6 Calm hand, six takes (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Calm hand [teal]: an upright index finger in front of closed lips, the
+   sign for silence.
+2. Calm hand [teal]: one open hand held flat and level, palm down, with a
+   short straight line under it.
+3. Calm hand [teal]: a cat's paw stepping softly, toes spread, with two small
+   curved lines of quiet beside it.
+4. Calm hand [teal]: an ear crossed by one thick diagonal bar.
+5. Calm hand [teal]: a sleeping crescent moon with a closed eye and one small
+   letterless sleep bubble above it.
+6. Calm hand [teal]: one large still drop hanging from a leaf tip, perfectly
+   round, with no ripple.
+```
+
 ### The wheel's other icons (user 2026-10-11)
 
 Modes, layers, works, templates, building pieces, furniture and materials get

@@ -19,7 +19,7 @@ sys.path.insert(0, str(TREE))
 
 import icon_kit  # noqa: E402
 
-UI = ROOT / "game/assets/runtime/ui/ability_icons/v3"
+UI = ROOT / "game/assets/runtime/ui/ability_icons/v4"
 INDEX = json.loads((UI / "index.json").read_text())
 ATLAS = Image.open(UI / "ability_icons.png").convert("RGBA")
 ELEMENT = "nature"

@@ -27,7 +27,7 @@ const STOCK := {"earth":40,"stone":12,"wood":7}
 ## The ability icons (tools/ability_icons): texels along a disc, the icons of
 ## version 1 and the colours an icon is painted in.
 const ICON_SIDE := 48
-const ICON_COUNT := 104
+const ICON_COUNT := 132
 const ICON_COLOURS: Array[String] = ["rift","nature","earth","water","flame","frost","sun","moon","star"]
 const OLD_COMBAT_SYMBOLS := "res://assets/runtime/ui/combat_symbols/v1/combat_symbols.png"
 ## Drawing the wheel: frames per state and where the test's rune disc stands.

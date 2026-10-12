@@ -104,7 +104,7 @@ the growth rules of §6.1 stay.
 | Life | The bed is **alive and animated** (stepped; what glows gets real light) |
 | Pixel art | **Everything is pixel art**: beds and roots at one texel per HUD unit, discs and sockets at one texel per screen pixel, nothing smoothed. **Text stays the crisp screen font**, as in the HUD |
 | Scrolling, as refined | Scrolling down, **the tree shrinks to a strip** that keeps the chosen strand in view, **with the figure in the world at its left**; the detail area stands under it. The panel's front and back (round 6) **fit as a direction** |
-| Node symbols | Of 36 nodes and 6 seams, 14 use discs that exist (six keystone spells, four focus forms, four seam spells). The other 28 get new symbols as proposed on the comparison sheet (one big thing that names itself; **readability comes before fitting the world**), drawn on sheets N1 to N4 (`tools/ability_icons/prompts/ability_icons_v1.md`) and judged per picture on the snapped disc |
+| Node symbols | Of 36 nodes and 6 seams, 14 use discs that exist (six keystone spells, four focus forms, four seam spells). The other 28 get new symbols as proposed on the comparison sheet (one big thing that names itself; **readability comes before fitting the world**), drawn on sheets N1 to N6 (`tools/ability_icons/prompts/ability_icons_v1.md`) and judged per picture on the snapped disc. **All 28 are approved and in atlas v4** (ability-icons.md §9) |
 | Detail area | Three fields as drafted (the node's medallion with name and button; the stages as plaques with diamond sockets; a rune tablet), **with more depth**. It always shows name, stages and the button, and also: the **element imprint as a seal** (the core's element symbol with the branch's imprint line), the **deed of the ring** (a clasp, closed or open), the **spell card** of a keystone or seam (disc, casting form, level, ingredient) and **knowledge with origin** (hint and knowledge line, the parent nodes as linked discs). The panel **can flip to a second side** for what matters less. Built from parts like the chest, because Codex draws about 250 art pixels per picture |
 | Rune nodes | A node no root reaches yet can be chosen: the detail area shows its **hint and the way there** (which node must be taken first); name and stages stay in rune script |
 | Gamepad | The focus **jumps from node to node** in the stick's direction, the **shoulder buttons change the strand**, one button jumps to the core; no free cursor |
@@ -119,8 +119,7 @@ the wheel's mode Magie).
 Open (ask the user): the detail area's content and its parts; the bed drawn
 to fit the root system, with its animation; the redraw of the root system for
 the game (separate veins where two roots meet at a keystone); what the ring's
-lenses look like at this size; the symbol of every node and seam on its
-sheet; how the screen opens from the Dämmerkodex and how the live world is
+lenses look like at this size; how the screen opens from the Dämmerkodex and how the live world is
 framed behind it; the sounds.
 
 Open from §6.1 (ask the user): what a lens's "amplified" does in numbers, the respec

@@ -3,7 +3,7 @@
 Shows each picture cut to the disc in a bronze socket at the real size and three
 times as large, so the user judges what the disc keeps. Review material only.
 
-Usage: node_sheet_review.py <worktree> <folder of the snapped sheets> <out png>
+Usage: node_sheet_review.py <worktree> <folder of the snapped sheets> <out png> [sheets, e.g. N5]
 """
 import sys
 from pathlib import Path
@@ -23,7 +23,12 @@ NAMES = {
            "Fusionssinn", "Langes Echo", "Splitterstoß"],
     "N4": ["Gleichschritt", "Leichter Schnitt (2)", "Schnelle Bindung (2)", "Ruhiger Atem (2)", "Starkes Band (2)",
            "Weicher Fall (2)"],
+    "N5": ["Tragwerk", "Fester Tritt", "Ruhige Hand", "Klimmzug", "Schnelle Bindung", "Tragwerk (2)"],
+    "N6": ["Finger vor Lippen", "Flache ruhige Hand", "Leise Katzenpfote", "Ohr durchgestrichen", "Schlafender Mond",
+           "Stiller Tropfen"],
 }
+ONLY = sys.argv[4].split(",") if len(sys.argv) > 4 else ["N1", "N2", "N3", "N4"]
+NAMES = {key: names for key, names in NAMES.items() if key in ONLY}
 NAVY, PALE, GREY = (16, 21, 32), (232, 222, 196), (130, 136, 150)
 
 
@@ -45,7 +50,8 @@ def main() -> None:
     rows = -(-count // columns)
     sheet = Image.new("RGBA", (cell_w * columns, 60 + rows * cell_h), NAVY + (255,))
     draw = ImageDraw.Draw(sheet)
-    draw.text((20, 16), "Knotensymbole N1 bis N4 auf der Scheibe: Echtgröße in der Fassung und dreifach", font=font(22), fill=PALE)
+    title = f"Knotensymbole {', '.join(NAMES)} auf der Scheibe: Echtgröße in der Fassung und dreifach"
+    draw.text((20, 16), title, font=font(22), fill=PALE)
     index = 0
     for key, names in NAMES.items():
         snapped = Image.open(next(SHEETS.glob(f"*_codex_{key}_r1_g48_c1_snap48.png"))).convert("RGBA")

@@ -229,7 +229,14 @@ icon is the skill `.claude/skills/duskroot-icons`.
 
 ## 9. Open (asked, not decided)
 
-- The symbol of every Rissgeflecht node, on its sheet (A6).
+- Done 2026-10-12: the Rissgeflecht's node symbols. Of 36 nodes and 6 seams,
+  14 use discs that existed (six keystone spells, four focus forms, four
+  seam spells); the other 28 were drawn on sheets N1 to N6, approved by the
+  user picture by picture on the snapped disc and again as masters, and are
+  in masters v4 and runtime atlas v4 (131 icons and the padlock; ids
+  `node_<branch>_<node>`, `seam_shard_burst`, `seam_in_step`; the 103 icons
+  of v3 byte-identical). Readability came before fitting the world (a
+  stopwatch was drawn, then replaced by a rope loop with a bolt).
 - Decided 2026-10-12 (progression.md §6.2): the Rissgeflecht shows a node's
   stages as small diamonds on the socket's rim; locked and unknown are
   `AbilityDisc`'s states; seams, keystones and sealed sockets get frames of

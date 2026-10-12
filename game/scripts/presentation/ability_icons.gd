@@ -3,15 +3,16 @@ extends RefCounted
 ## The ability icons of the mode wheel and, later, the Rissgeflecht
 ## (Documentation/plan/ability-icons.md, user review 2026-10-11): fight icons,
 ## spells, the wheel's modes, layers, works, templates, building pieces and
-## furniture, and the materials, as 48 px discs of pixel art. The approved
-## atlas in `assets/runtime/ui/ability_icons/v3` (built by
+## furniture, the materials and the Rissgeflecht's node symbols, as 48 px
+## discs of pixel art. The approved
+## atlas in `assets/runtime/ui/ability_icons/v4` (built by
 ## tools/ability_icons/export.py) has a column per icon and a row per
 ## element's colour, in bands. An icon follows the player's element unless it
 ## is bound to one colour row: an element-bound spell to its element, a
 ## material, which keeps its own colours, to the first. A missing index, atlas
 ## or icon fails closed: null.
 
-const FOLDER := "res://assets/runtime/ui/ability_icons/v3/"
+const FOLDER := "res://assets/runtime/ui/ability_icons/v4/"
 const INDEX_FILE := "index.json"
 const ATLAS_FILE := "ability_icons.png"
 ## The colour of a player without an element, and of an unknown one.

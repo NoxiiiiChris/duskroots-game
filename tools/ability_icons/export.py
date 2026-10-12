@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 RUNTIME = ROOT / "game/assets/runtime/ui/ability_icons"
 ATLAS, INDEX = "ability_icons.png", "index.json"
-SHIPPED = "v3"              # the version AbilityIcons loads (game/scripts/presentation/ability_icons.gd)
+SHIPPED = "v4"             # the version AbilityIcons loads (game/scripts/presentation/ability_icons.gd)
 COLUMNS = 32                # icons across the atlas; further icons start a new band of colour rows below
 # The padlock of a locked disc (mockup approved by the user 2026-10-11): '#' its dark line, 'o' its pale body.
 PADLOCK_ID = "padlock"
