@@ -625,3 +625,224 @@ adds a layout at one screen pixel a texel.
 frames), Hohlspinne 430 -> 124, Erzknacker 418 -> 94, Kiesel-Molch 205
 -> 63, Glutkäfer 188 -> 81, Fadenfuchs 120 -> 54 and its juvenile 120 ->
 29, Moosling 70 -> 35, the Slime's folders 46 -> 14 to 20 each.
+
+## Package 6e: the patched engine, built and read on 2026-10-12
+
+**The build.** Godot 4.6-stable (`89cea1439`) is cloned to `~/godot-build/godot`,
+outside the repository, and built with SCons through `uvx scons` and the
+Xcode command line tools (no full Xcode, no Vulkan SDK): `vulkan=no`,
+`metal=yes` on arm64, `debug_symbols=no`, no LTO. The macOS editor is
+arm64; the macOS export templates are universal (arm64 with Metal and
+OpenGL, x86_64 with OpenGL only: the engine builds Metal for arm64 alone;
+the export preset asks for `universal`); the Windows editor (x86_64, native
+OpenGL, `vulkan=no d3d12=no`) is cross-built with mingw-w64. From scratch
+on the M4: the editor about 15 minutes, a template 5 to 7.
+`tools/perf/build_patched_godot.py` repeats it (`--check` only verifies the
+source and the patches). Two patches, kept as `tools/perf/godot-4.6-*.patch`:
+
+1. **The timestamp queries** (`drivers/gles3/storage/utilities.cpp`, `.h`).
+   Every caller outside the driver already has a reader (`RENDER_TIMESTAMP`
+   is guarded by `capturing_timestamps`, `RendererViewport::_draw_viewport`
+   by `measure_render_time`), so only the two internal timestamps change:
+   they issue their GL query while `capturing_timestamps` is set, read once
+   a frame. Codex's read found two points, both built in: a timestamp
+   without a query reports the GPU time of the closest queried one (else
+   the frame profile's base is 0 in the frames around a switch), and the
+   flag is read once per frame (it can be set from another thread).
+2. **GDScript's exit cleanup** (`modules/gdscript/gdscript.cpp`), see "The
+   exit leak" below.
+
+**The probe** (`tools/perf/query_probe`, alternating, three each, median of
+a frame): official 4.6.stable 6.37 / 6.45 / 6.59 ms, patched 1.94 / 1.71 /
+1.62 ms (about 1,300 against 4,000 frames in 8 s). A `sample` of the
+patched build's main thread holds no `glQueryCounter`; what waits is the
+buffer swap.
+
+**GPU times are 0 on macOS in any build.**
+`viewport_get_measured_render_time_gpu` reads 0.000 ms with
+`viewport_set_measure_render_time` on, in the official build as in the
+patched one, with and without `--gpu-profile`
+(`tools/perf/query_probe/profile_check.gd`); godotengine/godot#102634 says
+the same ("Apple just chooses to ignore the timestamps"). So on macOS the
+queries cost 60 to 70 % of a frame for a value that is always 0, and
+whether the visual profiler's GPU times are unchanged while it is open can
+only be read on Windows or Linux.
+
+**The game** (seed 1, 1280x800, vsync off, the main state `23a7fb474` in a
+worktree of its own; official 4.6.stable against patched, alternating):
+
+| | Official 4.6 | Patched |
+|---|---|---|
+| Standing, median (ms) | 19.6 / 19.6 | 11.4 / 12.5 |
+| Standing, render phase (ms) | 16.5 / 16.6 | 9.2 / 10.2 |
+| Standing, frames over 20 ms | 875 / 861 of about 2,260 | 41 / 42 of about 3,700 |
+| Walk (`measure_streaming.gd`), median (ms) | 22.0 / 22.6 | 14.4 to 17.3 (five runs) |
+| Walk, render phase (ms) | 17.1 / 17.3 | 5.5 to 7.2 |
+| Walk, frames over 20 ms | 1,680 / 1,691 of about 1,930 | 218 to 540 of about 2,500 to 2,970 |
+
+The official build with the measuring shim walks at 14.5 and 17.8 ms: the
+patch does what the shim did. The first 4.6 import of the main state
+rewrote no tracked file.
+
+**The pictures.** A capture of the start from each build shows the same
+scene; they are not equal pixel by pixel, because the scene moves (cover,
+trees, the portrait, creatures) and 240 frames reach another moment in each
+build: 2.2 % of the pixels differ between two captures of the official
+build, 5.2 % between two of the patched one, 10.9 and 13.3 % across the
+builds. No difference in light, shadow or colour was seen.
+
+**Where the walk's main thread is, patched** (`sample`, 10 s at 1 ms): busy
+for 90.6 % of its time (in the official build it waited for 70 %):
+GDScript 62 % (the physics step 33.6 %, the process step 30.4 %), drawing
+34.7 %. The ten worker threads are busy for 5 to 27 % each; the whole game
+uses about 3.5 cores of ten. Of the script time 37 points are the script VM
+itself and 11 the system libraries under it (allocation, locks); engine
+calls are small: ray queries 2.2 %, `ConcavePolygonShape3D` updates 2.9 %,
+`AudioStreamPlayer3D.play` 1.2 %.
+
+**Which scripts** (the engine's local profiler, `-d --profiling`, one
+frame a second; it sums every thread, so the workers' generation is in it
+and the total exceeds a frame). Walking, by share of the script self time:
+`terrain_contour_field.gd` 17.2 % (`g`: 1,921 calls a frame),
+`terrain_contour_mesher.gd` 11.2 %, `world_generation_config.gd` 6.5 %
+(`valid`: 271 calls a frame), `terrain_contour_tops.gd` 4.8 %,
+`chunk_coord.gd` 4.3 %, `world_contract.gd` 3.9 %; about 60 % is terrain
+generation and meshing, creatures, HUD and cover hardly show. Standing:
+`measure_streaming.gd` itself 30 % (its scan of 169 points a frame creates
+as many `ChunkCoord`s: the tool's script phases are too high by that),
+`GroundCoverTrail.flush` 20 %.
+
+**Two changes in the game.**
+- `WorldGenerationConfig.valid()` ran every check on every `get_value`
+  (the generators read the config in their loops). The data is now checked
+  once and made read-only (`_sealed`): 10,000 reads take 4.5 ms instead of
+  66.1 ms. `tests/test_world_generation_config.gd` guards the contract
+  (what is refused stays refused) and the cost (a read against a full
+  check in the same run).
+- The collision shapes of a chunk were sent to the physics server twice:
+  `backface_collision` was set after `set_faces`, and the engine rebuilds
+  the shape on that assignment (`ConcavePolygonShape3D::
+  set_backface_collision_enabled`; both calls show in the sample, 88 and
+  47 samples). The flag is now set first, in the four places of
+  `TerrainPresenter` (floor, steps, walls, rails); the shape is the same.
+  The "floor" job read 3.0 to 4.3 ms a run before and 2.2 to 3.2 ms after
+  (peaks 6.6 to 9.2 against 3.7 to 5.0 ms), in runs whose machine state
+  was not recorded (see the traps): take the sample's shares as the size.
+
+**What a part of the picture costs, read again** (`measure_picture_cost.gd`,
+patched, 8 rounds, the spawn, standing; "before" is the table of
+2026-10-11 with the wait in place):
+
+| Variant | Before (ms) | Patched (ms) | Gain now |
+|---|---|---|---|
+| As it is | 20.5 | 14.0 | |
+| Sun shadow off | 11.0 | 5.2 | -8.8 |
+| Nothing casts (the shadow is only read) | 12.8 | 6.1 | -8.0 |
+| Terrain casts nothing | 15.1 | 6.2 | -7.9 |
+| Terrain casts from walls | 18.5 | 6.5 | -7.5 |
+| Terrain casts from a plain stand-in | 19.6 | 6.9 | -7.1 |
+| ... a stand-in with merged tops | 18.6 | 6.6 | -7.4 |
+| ... merged cell by cell | 19.8 | 6.9 | -7.1 |
+| ... a plain stand-in, indexed | 18.0 | 6.6 | -7.4 |
+| Ground meshes indexed | 20.0 | 13.4 | -0.7 |
+| Props cast nothing | 19.0 | 13.6 | -0.4 |
+| Shadow map 2048 | 20.1 | 9.5 | -4.5 |
+| Shadow map 1024 | 20.3 | 7.8 | -6.2 |
+| One shadow split | 20.5 | 8.8 | -5.2 |
+| Terrain hidden | 14.2 | 3.5 | -10.5 |
+| Props hidden | 18.9 | 13.7 | -0.3 |
+| Creatures hidden | 19.8 | 14.2 | +0.2 |
+| Ground cover hidden | 19.0 | 12.5 | -1.5 |
+| 3D world hidden | 4.8 | 1.6 | -12.4 |
+| 3D picture at half size | 21.2 | 12.0 | -2.1 |
+| Window at half size | 20.0 | 11.4 | -2.6 |
+
+With the wait gone the frame answers to the shadow map's size, its splits
+and the picture's size, which it did not before. Half the frame is the
+terrain in the shadow passes, and nearly all of that is the terrain's own
+shaders there, not its triangles (the same triangles with a plain material:
+6.9 ms). The stand-in does not cast what the shaders cast (the cutaway, the
+cliff's fringe; plan, section 7): what it may replace is package 7's
+question, with pictures.
+
+**The exit leak** (`test_chunk_plans`, `test_cover_fingerprint`,
+`test_elemental`: about 10,900 leaked instances at exit, their checks
+passing) is the engine's. `GDScriptLanguage::finish()` walks its list of
+scripts holding a reference to the current one, but drops that reference
+after it has stepped to the next entry: when the drop destroys the current
+script and that script held the last reference to the next one (here
+`local_load_job.gd` and its base `load_job.gd`, which sits right behind
+it), the loop reads a freed entry and ends; with prints in a throwaway
+build it visited 65 of 288 scripts, and the 223 left kept their static
+caches. Whether it happens depends on the order in which scripts were
+loaded: one unused `preload` of `rift_tool.gd` (or of
+`tests/capture_start.gd`, which names RiftTool) in the main loop script is
+enough, and probes holding other scripts instead narrowed it to that
+(nothing in the game is wrong: not the statics, not the tool's lambdas on
+the world's undo, each tried and ruled out). The patch holds every script
+until all are cleared; with it the three tests exit without an error line.
+Codex confirmed the reading and asked for the snapshot to be taken under
+the language's mutex (done). Draft for upstream:
+`Documentation/upstream/godot-gdscript-finish-cleanup.md`.
+
+**The suites under the patched 4.6** (headless): `test_stream_caches` 17,
+`test_terrain_shadow_mesh` 14, `test_terrain_v6` 53, `test_world_stats` 68,
+`test_world_delete` 13, `test_chunk_plans` 22, `test_cover_fingerprint` 21,
+`test_elemental` 94, `test_world_generation_config` 31, `test_cliff_drops`
+31, `test_player_motion` 59 checks (the last with `--fixed-fps 60`), no
+failure and, with both patches, no error line at exit. The cover's
+fingerprint is the one from before the game's two changes
+(`4d0d2a8c897abd6b`, 13,218 tufts), and the player's motion record holds.
+
+**Measuring traps found on the way.**
+- **A sleeping display makes every window reading worthless.** With the
+  display asleep macOS runs the game's main thread on the efficiency cores
+  for 100 % of its frames (logical CPUs 0 to 5 on this M4; a fixed GDScript
+  loop of 10,000 rounds takes 0.47 to 0.94 ms instead of 0.13, a stand
+  reads 24.0 ms instead of 11.4 to 12.8), while a plain shell process may
+  still run at full speed and the system's thermal pressure level
+  (`notifyutil -g com.apple.system.thermalpressurelevel`) stays 0. Before a
+  run: `system_profiler SPDisplaysDataType | grep "Display Asleep"`, and
+  `ioreg -c IOHIDSystem | grep HIDIdleTime` for how long the user has been
+  away. Several "slow" runs of this day (frames of 20 to 31 ms, script
+  phases twice as long, the main thread on efficiency cores for 30 to
+  70 %) were taken like that, some of them beside another session's Godot;
+  what was first read into them (the heat of a fanless machine, the other
+  Godot) is not established.
+- With the display awake the main thread stays on the performance cores
+  (0.0 to 0.5 % of its frames begin on an efficiency core), and a walk
+  without the streaming tool's scan reads 12.5 to 12.8 ms for a minute
+  (physics scripts 1.5 to 2.1 ms a tick, process scripts 0.8 to 1.6 ms,
+  render 8.7 to 9.5 ms, 1 to 5 % of the frames over 25 ms).
+- The main thread already has the highest QoS class (`0x21`, user
+  interactive) when started from a shell and when opened as an app bundle;
+  asking for it changes nothing (nine alternating runs). The worker pool's
+  threads ask for "user initiated" (`drivers/apple/thread_apple.cpp`).
+- "Vsync on" does not hold the frames to the refresh in a window (as on
+  2026-10-11: 78 frames a second with it on): in its default settings
+  (windowed, vsync on, `graphics/fps_cap` 0) the game renders flat out. A
+  walk capped at 60 against an uncapped one is owed: its runs fell into the
+  time the display slept.
+- `viewport_set_measure_render_time` issues two queries a frame in the
+  patched build too (2.4 % of the main thread in the walk's sample) and
+  reads 0 for the GPU here.
+- A shipped release template refuses `--path`; to run the project folder
+  with a release engine build the template with `disable_path_overrides=no`
+  (a measuring binary, not the one to ship).
+
+**Release against editor, relative only.** The same walk with a release
+engine (the template with path overrides allowed) and with the editor
+binary, alternating, both taken while the display slept (so both on the
+efficiency cores, no reading of what a player gets): the fixed GDScript
+loop 0.19 to 0.23 ms against 0.33 to 0.36 ms, the physics scripts of the
+first window 2.4 to 2.9 ms against 5.3 to 5.9 ms, the process scripts 4.7
+to 5.8 ms against 7.2 to 7.4 ms, the frame 21.3 and 23.4 ms against 25.7
+and 26.1 ms, the render phase the same. So scripts run 1.4 to 2 times
+faster in an exported game; the reading with the display awake is owed.
+
+**Open.** The Windows reading (the user, with the probe and the patched
+Windows editor: the official build alone, then both, and the visual
+profiler's GPU times); the walk capped at 60 against uncapped, the release
+build against the editor, and the full screen at the display's own
+resolution, all with the display awake; the two upstream issues (drafts,
+not sent).

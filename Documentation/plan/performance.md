@@ -347,6 +347,33 @@ Open:
   (the change touches no draw). Every earlier reading of what a part of
   the picture costs is taken again with the patched build before package
   7's settings are judged.
+  **Built on 2026-10-12** (the log's section "Package 6e"):
+  - The patched build is the repository's engine: `.tools/Godot.app`
+    (`4.6.stable.custom_build`; the official 4.5.2 stays beside it as
+    `.tools/Godot-4.5.2.app`), a second editor
+    `/Applications/Godot-Duskroots.app` beside the official one, and the
+    universal macOS export templates under `export_templates/4.6.stable/`.
+    The source and the build live in `~/godot-build`;
+    `tools/perf/build_patched_godot.py` rebuilds them from the two patches
+    beside it.
+  - Read: the probe 6.4 -> 1.7 ms, standing 19.6 -> 11.4 to 12.5 ms, the
+    walk 22 -> 14.4 to 17.3 ms; no `glQueryCounter` left in the sample;
+    the suites of the world and the streaming pass under it.
+  - A second patch joined (user 2026-10-12): GDScript's exit cleanup, which
+    stopped at a freed list entry, left scripts uncleared and made three
+    tests print leaks at exit.
+  - The user's decisions of 2026-10-12: OpenGL and Metal, no Vulkan; the
+    editor arm64, the templates universal (the export preset asks for it);
+    the Windows editor cross-built for their reading; both patches in every
+    target; a draft for upstream for each finding
+    (`Documentation/upstream/`), sent by the user.
+  - Two small changes in the game came with it: the generation config is
+    checked once and sealed (its reads ran every check), and a chunk's
+    collision shapes are sent to the physics server once instead of twice.
+  - Open: the Windows reading (the user); the readings owed with the
+    display awake (the walk capped at 60 against uncapped, the release
+    build against the editor, the full screen at the display's own
+    resolution); the two upstream issues.
 - **6s. Sprite sheets, a pilot with the Slime** (user 2026-10-11, before
   package 7). The creatures are 24,824 single PNGs (239 MB; 112 to 128 px
   a frame, uncompressed, no mipmaps), each a texture of its own: texture
@@ -412,6 +439,17 @@ Open:
 - **7. Further settings** (section 5): streaming reach, render resolution,
   shadow resolution, each built switchable with pictures and frame times;
   the preset rule by device.
+  Read again with the patched engine (2026-10-12, the log's table): the
+  frame now answers to them. Of 14.0 ms standing at the spawn the sun's
+  shadow is 8.8 ms and the terrain's casting 7.9 ms (its own shaders in the
+  shadow passes: the same triangles with a plain material leave 6.9 ms in
+  all, but do not cast what the shaders cast); a 2048 map saves 4.5 ms, a
+  1024 map 6.2 ms, one split 5.2 ms, the 3D picture at half size 2.1 ms.
+  Also to settle there: the frame cap. In a window vsync does not hold the
+  frames, so the game renders flat out in its default settings;
+  `graphics/fps_cap` exists and is 0. Capped at 60 against uncapped is to
+  be read with the display awake, and the user's aim is a constant 60
+  frames a second as the minimum (2026-10-12).
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -439,6 +477,16 @@ touches movement and input and needs the user's explicit release.
 - Measure only windowed, vsync off, interleaved rounds; a covered or
   minimised window idles and reads too fast. Look at the processes first:
   other sessions start suites and renders at any time.
+- Measure only while the display is awake and the user's session is
+  unlocked: with the display asleep macOS runs the game's main thread on
+  the efficiency cores (frames twice as long, script phases two to seven
+  times; 2026-10-12, the log's traps). Record the display's state and the
+  user's idle time with each run, and throw away runs taken otherwise.
+- `measure_streaming.gd`'s scan of the view (169 points a frame) is itself
+  about a third of the standing script time: for what the scripts cost,
+  walk without it.
+- The engine is the patched 4.6 since 2026-10-12: a reading taken with the
+  official 4.5.2 or 4.6 does not compare with one taken since.
 - The engine's `Performance.TIME_PROCESS` and `TIME_PHYSICS_PROCESS` are the
   slowest step of the last second, set once a second: for one frame use
   `tests/frame_phases.gd`.
