@@ -41,6 +41,10 @@ Layered builds (the Ancients: body look + FX layer per ground set from creature_
 
 writes game/assets/runtime/ancients/<creature>/<version>/ as strips of cropped frames (schema 3, see
 export_layers); the frames are exported exactly as posted (the reviewed pixel frames).
+
+A figure with render layers of its own (character.json "layers": the elementals' free hands) exports the
+same way; its folder is runtime/<character.json "runtime_group">/ and each layer comes as strips of its
+own with the data the game leads a layer by (see _layer_data).
 """
 from __future__ import annotations
 
@@ -273,7 +277,11 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
 
 
 # ---------------------------------------------------------------- layered builds (Ancients)
-LAYERED_GROUP = "ancients"   # runtime folder of the layered (creature_layers) exports
+LAYERED_GROUP = "ancients"   # runtime folder of the layered (creature_layers) exports (character.json "runtime_group" names another)
+LAYER_FOLDER = "layers"      # a figure's own render layers: layers/<layer>/<clip>/<direction>.png
+# what a clip's spec tells the game about a figure with layers: library key -> character.json animation key
+LAYER_CLIP_DATA = {"hands_m": "hands_m", "free_hand": "free_hand", "phases": "phases", "clip_phase": "phase",
+                   "turn_deg": "turn_deg", "only_layer": "only_layer"}
 LAYERED_SCHEMA = 3
 # Transparent texels kept round every cropped frame: the glow halo (radius up to 2 texels) draws there.
 CROP_MARGIN = 3
@@ -353,6 +361,19 @@ def _digest(paths: list[Path]) -> str:
     return hashlib.sha256("".join(sha256(p) for p in paths).encode()).hexdigest()
 
 
+def _layer_data(library: dict, clip: str, spec: dict) -> None:
+    """What the game leads a figure's own layers by, per clip: each hand's spot per pose in real metres
+    [to its left, forward, up] ("hands_m"), the hand a clip hands over to the game or takes back
+    ("free_hand"), the clip's phases (pose ranges), which stance it shows ("clip_phase"), a turn clip's
+    angle ("turn_deg"), a clip that shows one layer alone ("only_layer") and the clips that show an
+    effect alone ("only_fx")."""
+    for key, source in LAYER_CLIP_DATA.items():
+        if source in spec:
+            library.setdefault(key, {})[clip] = spec[source]
+    if spec.get("only_fx"):
+        library.setdefault("only_fx", []).append(clip)
+
+
 def export_layers(creature: str, version: str) -> dict:
     """Export a layered build (creature_layers.post_character: body look "main" + FX layer per ground set,
     build/sprites/<creature>/pixel/) to game/assets/runtime/ancients/<creature>/<version>/ (schema 3):
@@ -360,14 +381,19 @@ def export_layers(creature: str, version: str) -> dict:
       fx/<clip>/<ground|own>/<direction>.png FX strip on the FX canvas (per ground set when it has ground parts)
       library.json                           timing, semantics, crop entries, cues, blows, feet and travel per pose, glow
       provenance.json                        sha256 per strip and of its source frames, source blend, commit
-    Every clip but the rig gate is exported; frame counts must match frame_durations_ms (10 fps grid)."""
+      layers/<layer>/<clip>/<direction>.png  a render layer of its own (character.json "layers"), framed as the body
+    Every clip but the rig gate (and a clip marked "game": false) is exported; frame counts must match
+    frame_durations_ms (10 fps grid). A clip marked "only_layer" or "only_fx" has no body strips."""
     from creature_layers import MAIN_LOOK
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
     pixel = REPO / "build" / "sprites" / creature / "pixel"
-    motion = _motion(creature, char)
+    own_layers = list(char.get("layers", {}))
+    # a floating figure plans no strides: nothing to measure on its master
+    measured = not own_layers or any(spec.get("travel") for spec in char["animations"].values())
+    motion = _motion(creature, char) if measured else None
     game_per_master = creature_gait.game_per_master(char, prof)
-    rel_root = f"assets/runtime/{LAYERED_GROUP}/{creature}/{version}"
+    rel_root = f"assets/runtime/{char.get('runtime_group', LAYERED_GROUP)}/{creature}/{version}"
     dst_root = GAME / rel_root
     existing = set(dst_root.rglob("*.png")) if dst_root.exists() else set()
     written: set[Path] = set()
@@ -379,7 +405,7 @@ def export_layers(creature: str, version: str) -> dict:
     default_ground = char.get("fx_ground", {}).get("default")
     pivot = prof.get("game_pivot", prof["frame_anchor"])
     tokens = {DIR_NAMES[d]: prof["direction_file_tokens"][d] for d in GAME_DIRECTION_ORDER}
-    clips = [a for a in char["animations"] if a != "rig_stress"]
+    clips = [a for a, spec in char["animations"].items() if a != "rig_stress" and spec.get("game") is not False]
     library = {"schema_version": LAYERED_SCHEMA, "layout": "layered_strips", "character": creature,
                "version": version, "source": "duskroot_blender_pixel_pipeline", "profile": prof["profile"],
                "frame_size": list(size), "pivot": pivot, "pixel_size": char["source_model"]["game_pixel_size"],
@@ -413,7 +439,10 @@ def export_layers(creature: str, version: str) -> dict:
         library["loop"][clip] = bool(spec["loop"])
         library["timing_ms"][clip] = durations
         library["frame_semantics"][clip] = semantics
-        _motion_data(library, clip, spec, motion, n, game_per_master)
+        if motion is not None:
+            _motion_data(library, clip, spec, motion, n, game_per_master)
+        if own_layers:
+            _layer_data(library, clip, spec)
         if spec.get("cues"):
             unknown = [s for s in spec["cues"] if s not in semantics]
             if unknown:
@@ -433,13 +462,21 @@ def export_layers(creature: str, version: str) -> dict:
                 raise SystemExit(f"{clip}: the dent at {blow['pose']} needs a positive radius_m and whole steps")
             library["abilities"].setdefault(clip, {}).setdefault(str(semantics.index(blow["pose"])), []).append(
                 {k: v for k, v in blow.items() if k != "pose"})
+        alone = spec.get("only_layer") or spec.get("only_fx")
         body, visible = {}, {}
-        for direction, tok in tokens.items():
+        for direction, tok in ({} if alone else tokens).items():
             paths = _frame_paths(pixel / MAIN_LOOK / clip / tok, n, f"{clip}/{direction}")
             body[direction], tops = strip(paths, f"{clip}/{direction}.png", size)
             visible[direction] = [pivot[1] - t if t is not None else 0 for t in tops]
-        library["body"][clip] = body
-        library["visible_px"][clip] = visible
+        if not alone:
+            library["body"][clip] = body
+            library["visible_px"][clip] = visible
+        for layer in ([] if spec.get("only_fx") else [spec["only_layer"]] if spec.get("only_layer") else own_layers):
+            cells = {}
+            for direction, tok in tokens.items():
+                paths = _frame_paths(pixel / MAIN_LOOK / f"{clip}_{layer}" / tok, n, f"{clip} {layer}/{direction}")
+                cells[direction], _ = strip(paths, f"{LAYER_FOLDER}/{layer}/{clip}/{direction}.png", size)
+            library.setdefault("layers", {"names": own_layers, "frames": {}})["frames"].setdefault(clip, {})[layer] = cells
         if not spec.get("fx"):
             continue
         sets = {g: f"{clip}_ground_{g}" if g != default_ground else clip for g in grounds} \
@@ -457,7 +494,7 @@ def export_layers(creature: str, version: str) -> dict:
         "version": version,
         "layout": "layered_strips",
         **_source_provenance(char, prof),
-        "build": f"python3 tools/blender_pixel/ancients_preview.py --render --only {creature}; "
+        "build": f"{char.get('build_command', f'python3 tools/blender_pixel/ancients_preview.py --render --only {creature}')}; "
                  f"python3 tools/blender_pixel/creature_export.py {creature} --version {version} --layers",
         "files": files,
         "source_frames_sha256": sources,

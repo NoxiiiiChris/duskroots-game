@@ -8,8 +8,12 @@ decisions and specifications are in `Documentation/plan/`, the current state in
 
 ## Commands
 
-- Full suite: `python3 tools/check.py` (headless import + `game/tests/`). It
-  imports first: never run it while the Godot editor is open on the checkout.
+- Full suite: `python3 tools/check.py` (headless import + `game/tests/`), only on
+  the user's instruction and once before the closed Playtest. It imports
+  first: never run it while the Godot editor is open on the checkout.
+- One test: `.tools/Godot.app/Contents/MacOS/Godot --path game --headless
+  --script res://tests/<test>.gd` (after `--headless --editor --import --quit`
+  when a class was added).
 - Engine: `.tools/Godot.app` is Godot 4.6-stable built from source with the
   patches in `tools/perf/` (`python3 tools/perf/build_patched_godot.py`; the
   build lives in `~/godot-build`, the official 4.5.2 stays as
@@ -96,6 +100,10 @@ security-critical code itself. Roles (`.claude/agents/`):
 - **implementer** (middle model): a clearly specified change in named files,
   with the affected tests.
 - **reviewer** (middle model): a focused diff review against the briefing.
+- **godot_auditor** (cheapest model): a read-only audit of one code area
+  against the GodotPrompter skills the briefing names.
+- **godot_verifier** (middle model): tries to refute each audit finding in the
+  code; a finding counts only after this pass.
 
 Rules:
 
@@ -120,8 +128,10 @@ instead of whole files or chains of documents. What was read in this session
 is not loaded again.
 
 **Tests.** While working, run the tests of the affected modules and a parse
-check of the changed files. The full suite runs once before a commit or PR, or
-on instruction. A bug fix gets a regression test. A test that fails because it
+check of the changed files; that is also all that runs before a commit, a PR
+and a merge (user 2026-10-10: the full suite takes far too long). The full
+suite runs only on the user's instruction and once before the closed Playtest
+(A9). A bug fix gets a regression test. A test that fails because it
 is outdated is deleted, not repaired. No runs or captures after sub-steps.
 
 **Documentation.** Nothing is documented after sub-steps; interim state stays

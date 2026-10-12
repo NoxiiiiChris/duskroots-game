@@ -63,7 +63,8 @@ walls, hunts in the dark and backs off from light; its crescent wears the rift's
 with cave spawns. On the same day the user added **elementals**: floating figures after the user's image for
 all eight elements, each with its lower body in a whirl of its element. They are the caves' **mini bosses**:
 one per element for now (the mage is dropped for the time being), 1.90 m, resting as a heap that puts itself
-together when the player enters its chamber. They are built in their own sessions (branch `feature/elementals`).
+together when the player enters its chamber. They are built in their own sessions; look, clip list, the
+fist's behaviour, values, names, drops and the chamber rule were decided on 2026-10-10 (the brief's third table).
 
 None of them has a Meshy model: they are **self-modelled in Blender** through the pixel pipeline, with no
 triangle limit and at the highest quality. Every decision (looks, sizes, behaviour, clip lists, paces, the
@@ -71,8 +72,9 @@ model gate with the rebuilt Glimmfalter) is in
 [domains/entities/cave-creatures-brief.md](../domains/entities/cave-creatures-brief.md); how the models are
 built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-09: the three models, their
 rigs and all clips are approved and exported as runtime v1 (with the web lump and the rock splinters as small
-figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is open. The cave space
-and the spawn sites belong to the cave package.
+figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is built (2026-10-10:
+actors, minds, the key-ramp swap, cave spawns; brief, "The game package as built"; the user's play test is open).
+The cave space and the spawn sites belong to the cave package.
 
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
 

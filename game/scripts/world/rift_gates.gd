@@ -42,7 +42,7 @@ const PROMPT_LIFT := 1.6
 var world: GeneratedWorld
 ## The one gate of a cave (the way back); empty: the generator's rifts.
 var fixed: Array[Dictionary] = []
-var prompt: Label3D
+var prompt: InteractPrompt
 ## id -> {rift, material, light, chips (or null)}
 var _shown := {}
 var _scan := 0.0
@@ -99,15 +99,8 @@ static func material(rift: Dictionary) -> ShaderMaterial:
 	return result
 
 func _ready() -> void:
-	prompt = Label3D.new()
+	prompt = InteractPrompt.new()
 	prompt.name = "RiftPrompt"
-	prompt.font = Typography.LORE_BOLD
-	prompt.font_size = 64
-	prompt.pixel_size = 0.008
-	prompt.outline_size = 12
-	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	prompt.no_depth_test = true
-	prompt.text = "[E]"
 	prompt.visible = false
 	add_child(prompt)
 

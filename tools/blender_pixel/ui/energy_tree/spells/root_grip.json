@@ -1,0 +1,16 @@
+{
+ "name": {
+  "de": "Wurzelgriff",
+  "en": "Root Grip"
+ },
+ "form": "drawing",
+ "role": "control",
+ "source": {
+  "element": "nature"
+ },
+ "icon": "spell.root_grip",
+ "text": {
+  "de": "Lässt entlang einer Linie Wurzeln wachsen: als Steg über Lücken oder als Ranken, die Wesen festhalten.",
+  "en": "Lets roots grow along a line: as a walkway over gaps or as vines that hold beings."
+ }
+}

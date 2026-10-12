@@ -159,7 +159,9 @@ func watch(impacts: WorldImpacts) -> void:
 func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 	var at: Vector3 = blow.at
 	var shake := float(blow.get("shake",0.0))
-	if shake>0.0: _shake_props(at,shake)
+	var under_roof := app.world_root is GeneratedWorld and (app.world_root as GeneratedWorld).ground.roofed(at)
+	# A blow in a tunnel does not rock what stands on the land above it.
+	if shake>0.0 and not under_roof: _shake_props(at,shake)
 	if not bool(blow.get("ground",false)): return
 	var world: WorldRoot = app.world_root
 	var weight := float(blow.get("weight",1.0))
@@ -200,10 +202,14 @@ func ground_colours(at: Vector3) -> Array:
 	if not world is GeneratedWorld: return BIOME_COLOURS.grass
 	var generated: GeneratedWorld = world
 	if GroundSurface.is_water(generated,at): return WATER_COLOURS
-	if WorldGait.on_paving(generated,at): return PAVING_COLOURS
-	var top := generated.edits.top_material(TerrainEdits.column_at(at.x,at.z))
-	if top>0:
-		var colour: Color = MaterialRegistry.COLOURS.get(MaterialRegistry.id_of(top),Color.GRAY)
+	# In a tunnel: the material its floor is cut into.
+	var hollow := generated.ground.hollow_at(at)
+	if WorldGait.on_paving(generated,at) and hollow.is_empty(): return PAVING_COLOURS
+	var column := TerrainEdits.column_at(at.x,at.z)
+	var top := generated.edits.top_material(column)
+	if top>0 or not hollow.is_empty():
+		var id := MaterialRegistry.id_of(top) if hollow.is_empty() else generated.authority.material_at(column,hollow[0])
+		var colour: Color = MaterialRegistry.COLOURS.get(id,Color.GRAY)
 		return [colour,colour.darkened(MATERIAL_SHADE)]
 	var biome := str(generated.cell_at(at.x,at.z).get("biome","grass"))
 	return BIOME_COLOURS.get(biome,BIOME_COLOURS.grass)

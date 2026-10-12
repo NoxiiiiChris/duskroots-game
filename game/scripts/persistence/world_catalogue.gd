@@ -18,7 +18,7 @@ const EDITS_FOLDER := "edits"
 const CAVES_FOLDER := "caves"
 ## What a world writes into its edits folder: terrain regions (TerrainEdits),
 ## structure regions (StructureLayer) and their interrupted temp files.
-const EDITS_SUFFIXES: Array[String] = [".dked",".dked.tmp",".dkst",".dkst.tmp"]
+const EDITS_SUFFIXES: Array[String] = [".dked",".dked.tmp",".dkst",".dkst.tmp",".dkhl",".dkhl.tmp",".dkcommit",".dkcommit.tmp"]
 const MAX_DESCRIPTOR_BYTES := 16384
 const MAX_WORLDS := 200
 

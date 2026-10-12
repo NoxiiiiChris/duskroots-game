@@ -1,0 +1,16 @@
+{
+ "name": {
+  "de": "Materiesog",
+  "en": "Matter Pull"
+ },
+ "form": "aura",
+ "role": "build",
+ "source": {
+  "find": true
+ },
+ "icon": "spell.matter_pull",
+ "text": {
+  "de": "Zieht lose Materie, Beute und Echo-Würfel in 8 m zu dir.",
+  "en": "Pulls loose matter, loot and echo cubes within 8 m to you."
+ }
+}

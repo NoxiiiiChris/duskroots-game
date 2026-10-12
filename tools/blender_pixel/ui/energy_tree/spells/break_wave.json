@@ -1,0 +1,76 @@
+{
+ "name": {
+  "de": "Bruchwelle",
+  "en": "Break Wave"
+ },
+ "form": "burst",
+ "role": "area",
+ "source": {
+  "node": "dissolve.wave"
+ },
+ "icon": "dissolve.burst",
+ "text": {
+  "de": "Ein Ring von 3 m um den Zielpunkt löst eine Stufe auf, gibt die Materie und lässt Wesen taumeln.",
+  "en": "A ring of 3 m around the target dissolves one step, yields the matter and makes beings stagger."
+ },
+ "levels": [
+  {
+   "de": "Der Ring misst 4 m.",
+   "en": "The ring measures 4 m."
+  },
+  {
+   "de": "Die Welle löst zwei Stufen tief auf.",
+   "en": "The wave dissolves two steps deep."
+  },
+  {
+   "de": "Der Ring misst 5 m.",
+   "en": "The ring measures 5 m."
+  },
+  {
+   "de": "Nimmt Bäume und Felsen im Ring mit.",
+   "en": "Takes trees and rocks in the ring along."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Bewuchs wächst im Ring nach.",
+   "en": "Vegetation regrows in the ring."
+  },
+  "earth": {
+   "de": "Der Ring ist ein Feld breiter.",
+   "en": "The ring is one square wider."
+  },
+  "water": {
+   "de": "Spült Gegner aus dem Ring.",
+   "en": "Washes enemies out of the ring."
+  },
+  "flame": {
+   "de": "Verbrennt Bewuchs und setzt Wesen in Brand.",
+   "en": "Burns vegetation and sets beings on fire."
+  },
+  "frost": {
+   "de": "Schnee und Eis geben 50 % mehr.",
+   "en": "Snow and ice give 50 percent more."
+  }
+ },
+ "socket": {
+  "de": "Sedimentkern: Taumeln dauert doppelt so lang · Glimmender Splitter: Brand springt auf Nachbarn über.",
+  "en": "Sediment Core: staggering lasts twice as long · Glimmering Shard: burning jumps to neighbors."
+ },
+ "fusion": {
+  "de": "Mit Rissblick: Echolot, die Welle zeigt Hohlräume darunter.",
+  "en": "With Rift Sight: echo sounding, the wave shows hollows below."
+ },
+ "companion": {
+  "de": "Kiesel-Molch: rollt mit der Welle und rammt.",
+  "en": "Pebble Newt: rolls with the wave and rams."
+ },
+ "combo": {
+  "de": "Aus dem Gleiten gewirkt: Landestoß mit doppeltem Radius.",
+  "en": "Cast from a glide: landing burst with double radius."
+ },
+ "chain": {
+  "de": "Wucht-Kette: der dritte Wuchtschlag löst die Welle ohne Energiekosten aus.",
+  "en": "Force chain: the third Force strike triggers the wave at no energy cost."
+ }
+}

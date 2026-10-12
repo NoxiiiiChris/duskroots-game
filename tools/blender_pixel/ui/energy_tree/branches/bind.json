@@ -1,0 +1,331 @@
+{
+ "order": 4,
+ "name": {
+  "de": "Binden",
+  "en": "Bind"
+ },
+ "glyph": [
+  ".XXXXX.",
+  "X.....X",
+  "X.XXX.X",
+  "X.X.X.X",
+  "X.XXX.X",
+  "X.....X",
+  ".XXXXX."
+ ],
+ "deeds": [
+  {
+   "de": "Das erste Wesen gebunden.",
+   "en": "The first being bound."
+  },
+  {
+   "de": "Drei verschiedene Arten gebunden.",
+   "en": "Three different species bound."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Naturwesen lassen sich leichter binden.",
+   "en": "Nature beings bind more easily."
+  },
+  "earth": {
+   "de": "Erdwesen lassen sich leichter binden.",
+   "en": "Earth beings bind more easily."
+  },
+  "water": {
+   "de": "Wasserwesen lassen sich leichter binden.",
+   "en": "Water beings bind more easily."
+  },
+  "flame": {
+   "de": "Flammenwesen lassen sich leichter binden.",
+   "en": "Flame beings bind more easily."
+  },
+  "frost": {
+   "de": "Frostwesen lassen sich leichter binden.",
+   "en": "Frost beings bind more easily."
+  }
+ },
+ "nodes": [
+  {
+   "id": "loop",
+   "ring": 1,
+   "angle": 0,
+   "from": [
+    "core"
+   ],
+   "icon": "bind.circle",
+   "name": {
+    "de": "Feste Schlinge",
+    "en": "Sturdy Loop"
+   },
+   "hint": {
+    "de": "Eine Linie, die nicht beim ersten Stoß reißt.",
+    "en": "A line that does not snap at the first knock."
+   },
+   "lore": {
+    "de": "Wesen greifen die Linie an. Berührt sie etwas, reißt sie.",
+    "en": "Beings attack the line. If it touches something, it snaps."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zäh",
+      "en": "Tough"
+     },
+     "text": {
+      "de": "Die Linie übersteht eine Berührung.",
+      "en": "The line survives one touch."
+     }
+    },
+    {
+     "name": {
+      "de": "Zäher",
+      "en": "Tougher"
+     },
+     "text": {
+      "de": "Die Linie übersteht zwei Berührungen.",
+      "en": "The line survives two touches."
+     }
+    },
+    {
+     "name": {
+      "de": "Reißfest",
+      "en": "Tear-proof"
+     },
+     "text": {
+      "de": "Sie reißt nur noch durch Angriffe, nicht durch Berührung.",
+      "en": "It now only snaps from attacks, not from touch."
+     }
+    }
+   ]
+  },
+  {
+   "id": "quick",
+   "ring": 2,
+   "angle": -14,
+   "from": [
+    "loop"
+   ],
+   "icon": "bind.quick",
+   "name": {
+    "de": "Schnelle Bindung",
+    "en": "Quick Binding"
+   },
+   "hint": {
+    "de": "Weniger Schlaufen, wenn die Hand sicher ist.",
+    "en": "Fewer loops when the hand is steady."
+   },
+   "lore": {
+    "de": "Genug Schlaufen binden ein Wesen. Starke Wesen brauchen mehr davon.",
+    "en": "Enough loops bind a being. Strong beings need more of them."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Geübt",
+      "en": "Practiced"
+     },
+     "text": {
+      "de": "Eine Schlaufe weniger nötig.",
+      "en": "One loop fewer needed."
+     }
+    },
+    {
+     "name": {
+      "de": "Flink",
+      "en": "Nimble"
+     },
+     "text": {
+      "de": "Zwei Schlaufen weniger nötig.",
+      "en": "Two loops fewer needed."
+     }
+    },
+    {
+     "name": {
+      "de": "Meisterlich",
+      "en": "Masterly"
+     },
+     "text": {
+      "de": "Schlaufen dürfen 25 % größer sein.",
+      "en": "Loops may be 25 percent bigger."
+     }
+    }
+   ]
+  },
+  {
+   "id": "calm",
+   "ring": 2,
+   "angle": 14,
+   "from": [
+    "loop"
+   ],
+   "icon": "bind.calm",
+   "name": {
+    "de": "Ruhige Hand",
+    "en": "Steady Hand"
+   },
+   "hint": {
+    "de": "Wesen spüren Unruhe.",
+    "en": "Beings sense unrest."
+   },
+   "lore": {
+    "de": "Jede Art hat ihr eigenes Wesen: Manche fliehen, manche lauern, manche wehren sich.",
+    "en": "Every species has its own nature: some flee, some lurk, some fight back."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Leise",
+      "en": "Quiet"
+     },
+     "text": {
+      "de": "Wesen bemerken dich 20 % später.",
+      "en": "Beings notice you 20 percent later."
+     }
+    },
+    {
+     "name": {
+      "de": "Vertraut",
+      "en": "Familiar"
+     },
+     "text": {
+      "de": "Arten, die du schon gebunden hast, fliehen nicht mehr.",
+      "en": "Species you have already bound no longer flee."
+     }
+    },
+    {
+     "name": {
+      "de": "Sanft",
+      "en": "Gentle"
+     },
+     "text": {
+      "de": "Feindliche Wesen greifen die Linie langsamer an.",
+      "en": "Hostile beings attack the line more slowly."
+     }
+    }
+   ]
+  },
+  {
+   "id": "bond",
+   "ring": 3,
+   "angle": -19,
+   "from": [
+    "quick"
+   ],
+   "icon": "bind.bond",
+   "name": {
+    "de": "Starkes Band",
+    "en": "Strong Bond"
+   },
+   "hint": {
+    "de": "Ein Band wird mit der Zeit stärker.",
+    "en": "A bond grows stronger over time."
+   },
+   "lore": {
+    "de": "Ein neues Wesen löst den Gefährten ab. Der alte wird nicht freigelassen, er wartet.",
+    "en": "A new being replaces the companion. The old one is not released, it waits."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Treu",
+      "en": "Loyal"
+     },
+     "text": {
+      "de": "Der Gefährte hat 25 % mehr Leben.",
+      "en": "The companion has 25 percent more health."
+     }
+    },
+    {
+     "name": {
+      "de": "Wehrhaft",
+      "en": "Stalwart"
+     },
+     "text": {
+      "de": "Der Gefährte richtet 25 % mehr Schaden an.",
+      "en": "The companion deals 25 percent more damage."
+     }
+    }
+   ]
+  },
+  {
+   "id": "gift",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "calm"
+   ],
+   "icon": "bind.gift",
+   "name": {
+    "de": "Feldgabe",
+    "en": "Field Gift"
+   },
+   "hint": {
+    "de": "Jeder Gefährte kann etwas, das du nicht kannst.",
+    "en": "Every companion can do something you cannot."
+   },
+   "lore": {
+    "de": "Jeder Gefährte bringt eine Gabe mit, die beim Bauen oder Erkunden hilft.",
+    "en": "Every companion brings a gift that helps with building or exploring."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Öfter",
+      "en": "More Often"
+     },
+     "text": {
+      "de": "Die Gabe des Gefährten ist 25 % schneller wieder bereit.",
+      "en": "The companion's gift is ready again 25 percent faster."
+     }
+    },
+    {
+     "name": {
+      "de": "Stärker",
+      "en": "Stronger"
+     },
+     "text": {
+      "de": "Die Gabe des Gefährten wirkt 50 % länger.",
+      "en": "The companion's gift lasts 50 percent longer."
+     }
+    }
+   ]
+  },
+  {
+   "id": "lure",
+   "ring": 3,
+   "angle": 0,
+   "from": [
+    "quick",
+    "calm"
+   ],
+   "icon": "bind.lure",
+   "name": {
+    "de": "Lockruf",
+    "en": "Lure"
+   },
+   "hint": {
+    "de": "Manche Wesen kommen, wenn man sie richtig ruft.",
+    "en": "Some beings come when called the right way."
+   },
+   "lore": {
+    "de": "Wesen hören den Riss. Ein Ruf im richtigen Ton zieht sie an, statt sie zu vertreiben.",
+    "en": "Beings hear the rift. A call in the right tone draws them in instead of driving them away."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Lockruf frei (Ruf).",
+      "en": "Unlocks the spell Lure (Call)."
+     }
+    }
+   ],
+   "kind": "keystone",
+   "spell": "lure"
+  }
+ ]
+}

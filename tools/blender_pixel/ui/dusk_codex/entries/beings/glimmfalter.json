@@ -1,0 +1,88 @@
+{
+  "layout": "being",
+  "order": 9,
+  "name": {
+    "de": "Glimmfalter",
+    "en": "Glimmer Moth"
+  },
+  "kind": {
+    "de": "Schwarmfalter · Höhlenwesen",
+    "en": "Swarm moth · Cave being"
+  },
+  "level": 2,
+  "element": "moon",
+  "elements": "all",
+  "sprite": "glimmfalter/v1",
+  "hearts": 1,
+  "stats": [
+    1,
+    1,
+    3
+  ],
+  "variants": [
+    {
+      "sprite": "glimmfalter/v1",
+      "element": "nature",
+      "hidden": false
+    },
+    {
+      "sprite": "glimmfalter/v1",
+      "element": "earth",
+      "hidden": false
+    },
+    {
+      "sprite": "glimmfalter/v1",
+      "element": "water",
+      "hidden": false
+    },
+    {
+      "sprite": "glimmfalter/v1",
+      "element": "flame",
+      "hidden": false
+    },
+    {
+      "sprite": "glimmfalter/v1",
+      "element": "frost",
+      "hidden": false
+    },
+    {
+      "sprite": "glimmfalter/v1",
+      "element": "sun",
+      "hidden": false
+    },
+    {
+      "sprite": "glimmfalter/v1",
+      "element": "moon",
+      "hidden": false
+    },
+    {
+      "sprite": "glimmfalter/v1",
+      "element": "star",
+      "hidden": false
+    }
+  ],
+  "home": {
+    "de": "Höhlen, bei Kristallen, Pilzen und Erz",
+    "en": "Caves, by crystals, fungi and ore"
+  },
+  "size": {
+    "de": "0,45 m Spannweite",
+    "en": "0.45 m wingspan"
+  },
+  "nature": {
+    "de": "Scheu, im Schwarm",
+    "en": "Shy, in a swarm"
+  },
+  "rule": {
+    "de": "Nach dem Element des Risses",
+    "en": "By the rift's element"
+  },
+  "lore": {
+    "de": "Der Schwarm zieht von Fund zu Fund und ruht bei jedem eine Weile. Wer langsam geht, dem zeigt er den Weg zum nächsten Kristall. Wer rennt, sieht nur noch Lichter auseinanderstieben.",
+    "en": "The swarm drifts from find to find and rests a while at each. To those who walk slowly it shows the way to the next crystal. Those who run see only lights scattering."
+  },
+  "hint": {
+    "de": "Kleine Lichter wandern durch das Dunkel, immer zum nächsten Schimmer.",
+    "en": "Small lights wander through the dark, always toward the next glimmer."
+  }
+}

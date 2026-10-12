@@ -1,0 +1,16 @@
+{
+ "name": {
+  "de": "Schöpfen",
+  "en": "Scoop"
+ },
+ "form": "drawing",
+ "role": "build",
+ "source": {
+  "element": "water"
+ },
+ "icon": "spell.scoop",
+ "text": {
+  "de": "Bewegt Wasser entlang einer Linie, weicht Boden auf, löscht.",
+  "en": "Moves water along a line, softens ground, extinguishes."
+ }
+}

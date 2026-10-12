@@ -1,0 +1,331 @@
+{
+ "order": 1,
+ "name": {
+  "de": "Auflösen",
+  "en": "Dissolve"
+ },
+ "glyph": [
+  "XXXXXXX",
+  "XX.X.XX",
+  "...X...",
+  ".XXXXX.",
+  "..XXX..",
+  "...X...",
+  "......."
+ ],
+ "deeds": [
+  {
+   "de": "500 Stufen aufgelöst.",
+   "en": "500 steps dissolved."
+  },
+  {
+   "de": "Acht Meter unter die Oberfläche gegraben.",
+   "en": "Dug eight meters below the surface."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Aufgelöstes wächst als Bewuchs nach.",
+   "en": "Dissolved ground grows back as cover."
+  },
+  "earth": {
+   "de": "Fels löst sich so leicht wie Erde.",
+   "en": "Rock dissolves as easily as soil."
+  },
+  "water": {
+   "de": "Spült lockeren Grund mit fort.",
+   "en": "Washes loose ground away too."
+  },
+  "flame": {
+   "de": "Brennt Bewuchs gleich mit weg.",
+   "en": "Burns the cover away with it."
+  },
+  "frost": {
+   "de": "Gefrorenes springt in großen Stücken.",
+   "en": "Frozen ground breaks off in large pieces."
+  }
+ },
+ "nodes": [
+  {
+   "id": "cut",
+   "ring": 1,
+   "angle": 0,
+   "from": [
+    "core"
+   ],
+   "icon": "dissolve.cut",
+   "name": {
+    "de": "Leichter Schnitt",
+    "en": "Light Cut"
+   },
+   "hint": {
+    "de": "Wer oft schneidet, schneidet leichter.",
+    "en": "Whoever cuts often, cuts more easily."
+   },
+   "lore": {
+    "de": "Auflösen kostet Rissenergie. Bauen kostet nur Materie.",
+    "en": "Dissolving costs rift energy. Building only costs matter."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Geübt",
+      "en": "Practiced"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 750 statt 600 Stufen.",
+      "en": "A full energy supply lasts for 750 instead of 600 steps."
+     }
+    },
+    {
+     "name": {
+      "de": "Fließend",
+      "en": "Flowing"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 900 Stufen.",
+      "en": "A full energy supply lasts for 900 steps."
+     }
+    },
+    {
+     "name": {
+      "de": "Mühelos",
+      "en": "Effortless"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 1100 Stufen.",
+      "en": "A full energy supply lasts for 1100 steps."
+     }
+    }
+   ]
+  },
+  {
+   "id": "harvest",
+   "ring": 2,
+   "angle": -14,
+   "from": [
+    "cut"
+   ],
+   "icon": "dissolve.harvest",
+   "name": {
+    "de": "Reiche Ernte",
+    "en": "Rich Harvest"
+   },
+   "hint": {
+    "de": "In Baum und Fels steckt mehr, als du herausholst.",
+    "en": "Trees and rock hold more than you take out."
+   },
+   "lore": {
+    "de": "Aufgelöste Bäume und Felsen wachsen nie nach. Nimm, was du brauchst.",
+    "en": "Dissolved trees and rocks never grow back. Take what you need."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Späne",
+      "en": "Shavings"
+     },
+     "text": {
+      "de": "Bäume und Büsche geben 25 % mehr Holz.",
+      "en": "Trees and bushes give 25 percent more wood."
+     }
+    },
+    {
+     "name": {
+      "de": "Bruch",
+      "en": "Rubble"
+     },
+     "text": {
+      "de": "Felsen geben 25 % mehr Stein.",
+      "en": "Rocks give 25 percent more stone."
+     }
+    },
+    {
+     "name": {
+      "de": "Fülle",
+      "en": "Plenty"
+     },
+     "text": {
+      "de": "Bäume, Büsche und Felsen geben 50 % mehr.",
+      "en": "Trees, bushes and rocks give 50 percent more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sieve",
+   "ring": 2,
+   "angle": 14,
+   "from": [
+    "cut"
+   ],
+   "icon": "dissolve.sieve",
+   "name": {
+    "de": "Feines Sieb",
+    "en": "Fine Sieve"
+   },
+   "hint": {
+    "de": "Im magischen Boden bleibt etwas zurück.",
+    "en": "Something stays behind in magic ground."
+   },
+   "lore": {
+    "de": "In magischem Boden bleibt beim Auflösen Rift-Essenz zurück. Aus ihr wachsen Zauber.",
+    "en": "When dissolving in magic ground, rift essence stays behind. Spells grow from it."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Körnchen",
+      "en": "Grain"
+     },
+     "text": {
+      "de": "Rift-Essenz im magischen Boden alle 18 statt 20 Stufen.",
+      "en": "Rift essence in magic ground every 18 instead of 20 steps."
+     }
+    },
+    {
+     "name": {
+      "de": "Ader",
+      "en": "Vein"
+     },
+     "text": {
+      "de": "Rift-Essenz im magischen Boden alle 16 Stufen.",
+      "en": "Rift essence in magic ground every 16 steps."
+     }
+    },
+    {
+     "name": {
+      "de": "Quelle",
+      "en": "Source"
+     },
+     "text": {
+      "de": "Rift-Essenz im magischen Boden alle 14 Stufen.",
+      "en": "Rift essence in magic ground every 14 steps."
+     }
+    }
+   ]
+  },
+  {
+   "id": "depth",
+   "ring": 3,
+   "angle": -19,
+   "from": [
+    "harvest"
+   ],
+   "icon": "dissolve.tunnel",
+   "name": {
+    "de": "Tiefensinn",
+    "en": "Depth Sense"
+   },
+   "hint": {
+    "de": "Unter dem Boden liegt mehr als Stein.",
+    "en": "Under the ground lies more than stone."
+   },
+   "lore": {
+    "de": "Ab einem Meter Tiefe ist überall Stein. Darunter liegen Höhlen.",
+    "en": "From one meter down there is stone everywhere. Caves lie below."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Erste Schicht",
+      "en": "First Layer"
+     },
+     "text": {
+      "de": "Die Vorschau zeigt das Material bis 1 m Tiefe.",
+      "en": "The preview shows the material down to 1 m depth."
+     }
+    },
+    {
+     "name": {
+      "de": "Aderblick",
+      "en": "Vein Sight"
+     },
+     "text": {
+      "de": "Zeigt Hohlräume und seltene Einschlüsse bis 4 m Tiefe.",
+      "en": "Shows hollows and rare deposits down to 4 m depth."
+     }
+    }
+   ]
+  },
+  {
+   "id": "part",
+   "ring": 3,
+   "angle": 19,
+   "from": [
+    "sieve"
+   ],
+   "icon": "dissolve.fine",
+   "name": {
+    "de": "Scheidekunst",
+    "en": "Art of Separation"
+   },
+   "hint": {
+    "de": "Was verbunden wurde, lässt sich trennen.",
+    "en": "What was joined can be parted."
+   },
+   "lore": {
+    "de": "Fusion verbindet zwei Stoffe zu einem. Scheiden kehrt sie um.",
+    "en": "Fusion joins two substances into one. Separating reverses it."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Scheiden",
+      "en": "Separate"
+     },
+     "text": {
+      "de": "Verfeinerte Stoffe lösen sich in eine ihrer Zutaten zurück (Ziegel → Stein).",
+      "en": "Refined substances revert to one of their ingredients (brick to stone)."
+     }
+    },
+    {
+     "name": {
+      "de": "Trennen",
+      "en": "Part"
+     },
+     "text": {
+      "de": "Sie geben alle Zutaten der Fusion zurück.",
+      "en": "They return all ingredients of the fusion."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wave",
+   "ring": 3,
+   "angle": 0,
+   "from": [
+    "harvest",
+    "sieve"
+   ],
+   "icon": "dissolve.burst",
+   "name": {
+    "de": "Bruchwelle",
+    "en": "Break Wave"
+   },
+   "hint": {
+    "de": "Ein Riss läuft in Ringen.",
+    "en": "A rift runs in rings."
+   },
+   "lore": {
+    "de": "Ein Riss breitet sich in Ringen aus. Wer das weiß, löst eine ganze Fläche mit einem Schlag.",
+    "en": "A rift spreads in rings. Whoever knows this dissolves a whole area with one blow."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Bruchwelle frei (Stoß).",
+      "en": "Unlocks the spell Break Wave (Burst)."
+     }
+    }
+   ],
+   "kind": "keystone",
+   "spell": "break_wave"
+  }
+ ]
+}

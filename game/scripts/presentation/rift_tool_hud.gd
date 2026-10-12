@@ -17,7 +17,10 @@ const RADIAL_FILL := Color(0.06,0.08,0.13,0.72)
 const TEAL := Color("1f8c8c")
 const GOLD := Color("e8b45a")
 const BRONZE := Color("c88a4a")
+const BRONZE_DARK := Color("825a30")
 const WARN := Color("ffb49a")
+## Core of a gem that is not lit.
+const GEM_OFF := Color("1a2030")
 ## Stroke dimensions: offset (native px) from the focus crystal.
 const EXTENT_OFFSET := Vector2(12,-16)
 

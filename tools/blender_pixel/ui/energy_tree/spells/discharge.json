@@ -1,0 +1,76 @@
+{
+ "name": {
+  "de": "Rissentladung",
+  "en": "Rift Discharge"
+ },
+ "form": "burst",
+ "role": "form",
+ "source": {
+  "node": "fight.discharge"
+ },
+ "icon": "fight.blade",
+ "text": {
+  "de": "Geladener Angriff (1 Sekunde halten). Klinge: Durchstoß 5 m durch alle Gegner. Wucht: Schockring 3 m. Faden: Wirbel, der alles in 4 m fesselt. Splitter: Speer 14 m weit.",
+  "en": "Charged attack (hold 1 second). Blade: pierce 5 m through all enemies. Force: shock ring 3 m. Thread: whirl that binds everything within 4 m. Shard: spear 14 m long."
+ },
+ "levels": [
+  {
+   "de": "Lädt in 0,8 Sekunden.",
+   "en": "Charges in 0.8 seconds."
+  },
+  {
+   "de": "Die Entladung richtet 25 % mehr Schaden an.",
+   "en": "The discharge deals 25 percent more damage."
+  },
+  {
+   "de": "Kostet die Energie von 6 statt 8 Hieben.",
+   "en": "Costs the energy of 6 instead of 8 slashes."
+  },
+  {
+   "de": "Hält eine zweite Ladung.",
+   "en": "Holds a second charge."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Wurzeln halten Getroffene 2 Sekunden.",
+   "en": "Roots hold targets for 2 seconds."
+  },
+  "earth": {
+   "de": "Wirft Getroffene um.",
+   "en": "Knocks targets over."
+  },
+  "water": {
+   "de": "Löscht und stößt weit zurück.",
+   "en": "Extinguishes and pushes far back."
+  },
+  "flame": {
+   "de": "Setzt in Brand.",
+   "en": "Sets on fire."
+  },
+  "frost": {
+   "de": "Verlangsamt.",
+   "en": "Slows."
+  }
+ },
+ "socket": {
+  "de": "Frostdaune: friert 1 Sekunde ein statt zu verlangsamen · Glimmender Splitter: Brand hält doppelt so lang.",
+  "en": "Frost Down: freezes for 1 second instead of slowing · Glimmering Shard: burning lasts twice as long."
+ },
+ "fusion": {
+  "de": "Mit Rissschild: Konter, ein abgefangener Treffer lädt die Entladung sofort.",
+  "en": "With Rift Shield: counter, a caught hit charges the discharge at once."
+ },
+ "companion": {
+  "de": "Fadenfuchs: greift das getroffene Ziel mit an.",
+  "en": "Threadfox: joins in attacking the target hit."
+ },
+ "combo": {
+  "de": "Faden-Zug, dann Rissentladung: herangezogene Wesen nehmen doppelten Schaden.",
+  "en": "Thread Pull, then Rift Discharge: beings pulled in take double damage."
+ },
+ "chain": {
+  "de": "Abschluss jeder Kette: nach dem dritten Treffer in Folge ist sie sofort geladen.",
+  "en": "Finish of every chain: after the third hit in a row it is charged at once."
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "name": {
+  "de": "Umformen",
+  "en": "Reshape"
+ },
+ "form": "drawing",
+ "role": "build",
+ "source": {
+  "node": "seam.shape|dissolve"
+ },
+ "icon": "seam.shape|dissolve",
+ "text": {
+  "de": "Was die Schlinge umschließt, wandert in einem Zug an den Zielort.",
+  "en": "What the loop encloses moves to the target in one stroke."
+ },
+ "levels": [
+  {
+   "de": "Die Schlinge darf doppelt so groß sein.",
+   "en": "The loop may be twice as large."
+  },
+  {
+   "de": "Versetzt die Materie doppelt so weit.",
+   "en": "Moves the matter twice as far."
+  },
+  {
+   "de": "Kostet ein Viertel weniger Energie.",
+   "en": "Costs a quarter less energy."
+  },
+  {
+   "de": "Kostet nur die halbe Energie.",
+   "en": "Costs only half the energy."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Versetzt Bewuchs mit.",
+   "en": "Moves vegetation along."
+  },
+  "earth": {
+   "de": "Verdichtet beim Absetzen: härter.",
+   "en": "Compacts when set down: harder."
+  },
+  "water": {
+   "de": "Nimmt Wasser mit.",
+   "en": "Takes water along."
+  },
+  "flame": {
+   "de": "Brennt die Kanten glatt.",
+   "en": "Burns the edges smooth."
+  },
+  "frost": {
+   "de": "Versetzt Eis, ohne dass es bricht.",
+   "en": "Moves ice without it breaking."
+  }
+ },
+ "socket": {
+  "de": "Lehm: formt weicher (Rundungen) · Obsidian: scharfe Kanten.",
+  "en": "Clay: shapes softer (curves) · Obsidian: sharp edges."
+ },
+ "fusion": {
+  "de": "Mit Abdruck: Umzug, die Form wird am Ziel aus dem Abdruck ergänzt.",
+  "en": "With Imprint Seal: move, the imprint completes the shape at the target."
+ },
+ "companion": {
+  "de": "Kiesel-Molch: schiebt mit, weitere Strecke.",
+  "en": "Pebble Newt: pushes along, longer distance."
+ },
+ "combo": {
+  "de": "Bruchwelle, dann Umformen: die gelöste Materie wird sofort wieder gesetzt.",
+  "en": "Break Wave, then Reshape: the dissolved matter is placed again at once."
+ }
+}

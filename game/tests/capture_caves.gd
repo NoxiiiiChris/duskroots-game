@@ -15,7 +15,10 @@ extends SceneTree
 ## (shares of CaveMemory.GLOW): the player has walked from the arrival toward
 ## the next hall and looks back at what the light has left.
 ##   memory_<n>
-## Usage: Godot --path game --script res://tests/capture_caves.gd -- [--tier=0|1|2] [--mount=ground|wall] [--biome=<biome>] [--tag=<name>] [--memory=1,2,4]
+## With --finds only the cave's finds are shot (CaveFinds): the player
+## stands beside one find of each ore and kind the cave holds.
+##   find_<ore or kind>
+## Usage: Godot --path game --script res://tests/capture_caves.gd -- [--tier=0|1|2] [--mount=ground|wall] [--biome=<biome>] [--tag=<name>] [--memory=1,2,4] [--finds]
 ## Writes artifacts/caves/<tag>_<shot>.png (1280x800).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
@@ -37,6 +40,11 @@ const VISIT_LIFT := 0.2
 const VISIT_SECONDS := 60
 ## The discovery shots: the player stands this far (m) from the arrival.
 const MEMORY_WALK := 13.0
+## The find shots: the player stands this far (m) from the find, and the zoom.
+const FIND_STAND := 1.6
+const FIND_ZOOM := 9.0
+## Looks at a find's place until its ground is there.
+const FIND_VISITS := 20
 
 var app: Node
 var directory := ""
@@ -50,11 +58,13 @@ func run() -> void:
 	var mount := ""
 	var memory := PackedFloat64Array()
 	var biome := "grass"
+	var finds := false
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--tier="): tier = int(argument.trim_prefix("--tier="))
 		elif argument.begins_with("--mount="): mount = argument.trim_prefix("--mount=")
 		elif argument.begins_with("--biome="): biome = argument.trim_prefix("--biome=")
 		elif argument.begins_with("--tag="): tag = argument.trim_prefix("--tag=")
+		elif argument=="--finds": finds = true
 		elif argument.begins_with("--memory="): memory = argument.trim_prefix("--memory=").split_floats(",")
 	root.size = VIEWPORT
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
@@ -88,7 +98,8 @@ func run() -> void:
 	# where the rift lies low.
 	await _visit({"centre":Vector2(origin.x+side.x,origin.z+side.z),"level":foot/CaveLayout.STEP})
 	app.focus = app.player.position
-	if memory.is_empty():
+	var passage := memory.is_empty() and not finds
+	if passage:
 		await _shoot("rift_day")
 		app.session.world.state.minute = NIGHT
 		await _shoot("rift_night")
@@ -99,17 +110,21 @@ func run() -> void:
 		push_error("The rift did not open")
 		quit(1)
 		return
-	if memory.is_empty():
+	if passage:
 		await _poses("pull",WorldSpaces.PULLING)
 		await _sog("sog_out",WorldSpaces.CLOSING)
 	while spaces._state!=WorldSpaces.OPENING: await process_frame
-	if memory.is_empty():
+	if passage:
 		await _sog("sog_in",WorldSpaces.OPENING)
 		await _poses("throw",WorldSpaces.THROWING)
 	while spaces.busy(): await process_frame
 	app.player.controls_enabled = false
 	if not memory.is_empty():
 		await _remember(memory)
+		quit(0)
+		return
+	if finds:
+		await _finds()
 		quit(0)
 		return
 	await _shoot("cave_arrival")
@@ -170,6 +185,37 @@ func _remember(strengths: PackedFloat64Array) -> void:
 	for index in range(strengths.size()):
 		CaveMemory.show(spaces.memory,strengths[index])
 		await _shoot("memory_%d" % (index+1))
+
+## One find of each ore and kind the cave holds, the player beside it.
+func _finds() -> void:
+	var world: GeneratedWorld = app.world_root
+	var shot := {}
+	app.zoom_target = FIND_ZOOM
+	for node: Variant in [app.hud,app.tool_hud,app.wheel_hud,app.tool]:
+		if node!=null: node.hide()
+	for find: Dictionary in world.finds.finds:
+		var label := str(find.ore) if str(find.kind)==CaveFinds.ORE else str(find.kind)
+		if shot.has(label): continue
+		shot[label] = true
+		# Beside it on the screen where the floor allows, so the figure hides nothing.
+		var out: Vector2 = find.normal
+		for side: Vector2 in [Vector2.LEFT,Vector2.RIGHT]:
+			var way := CardinalFacing.screen_to_world(side)
+			var beside := Vector2(find.x,find.z)+Vector2(way.x,way.z).normalized()*FIND_STAND
+			var cell := Vector2i(floori(beside.x/CaveLayout.CELL),floori(beside.y/CaveLayout.CELL))
+			if world.cave.level(cell.x,cell.y)!=int(find.level): continue
+			out = Vector2(way.x,way.z).normalized()
+			break
+		var stand := {"centre":Vector2(find.x,find.z)+out*FIND_STAND,"level":int(find.level)}
+		await _visit(stand)
+		# A far room's ground may only start to stream in after the first look.
+		for attempt in range(FIND_VISITS):
+			if not world.cell_at(app.player.position.x,app.player.position.z).is_empty(): break
+			for frame in range(SETTLE_FRAMES): await physics_frame
+			await _visit(stand)
+		app.focus = Vector3(find.x,float(int(find.level))*CaveLayout.STEP,find.z)
+		print("find ",find.key," units ",find.units," light ",find.light," storey ",find.storey)
+		await _shoot("find_"+label)
 
 ## Sets the player onto a room's floor (no hops: a cave's rooms lie far
 ## below each other) and waits for the ground to stream in round them.

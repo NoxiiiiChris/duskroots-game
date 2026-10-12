@@ -1,0 +1,72 @@
+{
+ "name": {
+  "de": "Gleiten",
+  "en": "Glide"
+ },
+ "form": "aura",
+ "role": "movement",
+ "source": {
+  "node": "body.glide"
+ },
+ "icon": "body.glide",
+ "text": {
+  "de": "Sanftes Sinken: bremst den Fall (kein Fallschaden), kommt wenig voran, lässt sich etwas steuern und zieht Rissenergie, solange es dauert. Ist die Energie leer, fällst du normal.",
+  "en": "Gentle sinking: slows the fall (no fall damage), makes little headway, can be steered a bit and drains rift energy while it lasts. When the energy is empty, you fall normally."
+ },
+ "levels": [
+  {
+   "de": "Gleiten zieht 20 % weniger Energie.",
+   "en": "Gliding draws 20 percent less energy."
+  },
+  {
+   "de": "Gleiten lässt sich besser steuern.",
+   "en": "Gliding steers better."
+  },
+  {
+   "de": "Du sinkst langsamer.",
+   "en": "You sink more slowly."
+  },
+  {
+   "de": "Ein Aufwind je Gleiten, zwei Meter hinauf.",
+   "en": "One updraft per glide, two meters up."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Über Bäumen und Wiesen halbe Energiekosten.",
+   "en": "Over trees and meadows half the energy cost."
+  },
+  "earth": {
+   "de": "Die Landung staubt, Gegner ringsum taumeln.",
+   "en": "The landing raises dust, enemies around you stagger."
+  },
+  "water": {
+   "de": "Über Wasser trägt die Gischt: zwei Sekunden ohne Sinken.",
+   "en": "Over water the spray carries you: two seconds without sinking."
+  },
+  "flame": {
+   "de": "Über Lava und Feuer hebt dich die Hitze.",
+   "en": "Over lava and fire the heat lifts you."
+  },
+  "frost": {
+   "de": "Lautlos: Wesen bemerken dich nicht.",
+   "en": "Silent: beings do not notice you."
+  }
+ },
+ "socket": {
+  "de": "Frostdaune: sinkt noch langsamer · Rift-Essenz: der erste Meter kostet keine Energie.",
+  "en": "Frost Down: sinks even more slowly · Rift essence: the first meter costs no energy."
+ },
+ "fusion": {
+  "de": "Mit Rissblick: Falkenblick, im Gleiten siehst du Rissreste weithin.",
+  "en": "With Rift Sight: hawk sight, while gliding you see rift remnants far away."
+ },
+ "companion": {
+  "de": "Eisschnepfe: trägt dich einmal je Gleiten ein Stück hinauf.",
+  "en": "Frost Snipe: carries you up a bit once per glide."
+ },
+ "combo": {
+  "de": "Gleiten, dann Bruchwelle im Landen: Landestoß.",
+  "en": "Glide, then Break Wave on landing: landing burst."
+ }
+}

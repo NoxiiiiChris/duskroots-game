@@ -30,3 +30,104 @@ open details are asked, not decided.
   Astravae's avatar passive (§17) stays the real floating with height and
   distance. Open (A6): the tiers' heights and costs, the glide's sink speed,
   steering and drain.
+
+### 6.1 Energy tree design (user 2026-10-01, design session; built in A6)
+
+The tree lives in the Dämmerkodex (§15.2). Decided on questions with options;
+mockups first, look and details still open (below).
+
+| Topic | Decision |
+|---|---|
+| Structure | **Root wheel**: the element core in the middle, the six verb branches grow outward as rift / root strands (one sector each), rings are tiers, the eight (sealed) resonance nodes of the Ancients (§17.3) sit on the outer ring. Updates add rings or nodes per sector |
+| In the book | **An overview spread** (the whole wheel: core, branches, progress) **plus one spread per branch** with large icon nodes, reached by turning pages |
+| Root growth | points let glowing rifts grow outward from the core; a node can only be taken where a root reaches it, so every player's tree looks grown differently |
+| Element imprint | every node has a base effect plus an addition by the element in the core; raising the core strengthens all imprints |
+| Seam nodes | fusion nodes on the border between two neighbouring branches that need points in both |
+| Turning ring | a ring round the core that the player turns to point its amplification at branches of their choice |
+| Look (user 2026-10-01, on mockups) | overview: **the rift** (the wheel as a dark rift torn across the spread, the core on the spine, the Ancients' seals on the rift's rim, branch names in ink round it); branch spreads: **navy cards** like the beings (left the tiers, right the selected node); node icons: **painted pixel icons** (not plain glyphs), drawn once as tone maps and coloured by the core's element and the node's state |
+| Deliverables | static mockups first (done, superseded), then a **clickable prototype**: `tools/blender_pixel/ui/energy_tree/prototype.py` builds `build/energy_tree/review.html` (launch config `energy-tree-review`, port 8771): spend and take back points, roots grow, the ring turns, pages turn with the book's own clips, element and language switch. Pipeline notes: [docs/pipeline/README.md](../../docs/pipeline/README.md) "Energy tree" |
+
+| Name and place (user 2026-10-02) | the tree is the **Rissgeflecht** (EN "Riftweave"); it takes the place of the chapter "Zauber" in the Dämmerkodex (same tab), and the spells get their own pages inside this chapter |
+| Turning ring (user 2026-10-02) | **rigidly coupled**: the lenses sit fixed on the ring, which only turns as a whole; higher core ranks unlock further lenses |
+| Depth and growth (user 2026-10-02) | the tree must have **proper depth, read clearly and build up progressively**; the player grows with it, in knowledge too. All four ways: **step-by-step reveal** (a node no root reaches yet stays in rune script with a hint), a **knowledge line per node** (an explaining or lore sentence that stays in the book), **rings open by deeds** (not by points alone) and **named stages instead of uniform ranks** (each stage its own text and value) |
+| Spells (user 2026-10-02) | magic spells live **in the book**, each with its own pages. Sources, **a mix**: basic spells from keystone and seam nodes, rare ones from world finds and the Ancients, the element abilities of the rift tool's Element mode; the element imprint applies to all of them. **Levelling: by use plus an ingredient per level** (use fills the bar, the step up needs an ingredient or a find). **Combining**: with the element in the core, with materials, with other spells, with companions, **and combos on top** |
+| Spell categories (user 2026-10-02) | cut **by the form of casting**: burst (instant), drawing (drawn with the tool), aura (round the player), call (onto beings), seal (placed at a spot). Working names DE: Stoß, Zeichnung, Aura, Ruf, Siegel |
+| Fight categories (user 2026-10-02) | **a clean mix of all three ideas**: roles of an attack (melee, ranged, area, control, defence), fight styles and forms of the floating focus; the concrete cut is proposed to the user first |
+| What categories do (user 2026-10-02) | all four: **order in the book** (sections, colours, marks, filter), **slots per category**, **mastery** (using and levelling spells of a category raises its own mastery level with small bonuses and new knowledge lines) and **rules for combining** (what fuses, which materials and companions fit which socket, which combos exist) |
+| Spell slots (user 2026-10-02) | **four, growing**: two at the start, up to four through the core rank; changed in the book at any time |
+| Points (user 2026-10-02) | the tree **forces choices**: fewer points than stages (first value: a point every second player level plus points from special deeds, about two thirds of the tree at level 100); stages can be taken back at the own rift core for rift essence |
+| Fight system (user 2026-10-02, on the proposal) | **focus form = fight style**: in fight mode the floating focus takes one of four forms, each a style with a main role: **Klinge** (blade, melee, from the start), **Wucht** (force, area), **Faden** (thread, control), **Splitter** (shard, ranged); defence is no form but the spell Rissschild, usable in every form. Every fight spell carries a role, beings have weaknesses against roles. **All four forms come into the Alpha** (new clips and effects per form) |
+| Combos (user 2026-10-02) | **both kinds**: spell sequences (a spell shortly after another spell or an action gets an addition) and attack chains (strikes in a set order or rhythm end in a finisher a spell can be built into) |
+| Proposal (user 2026-10-02) | the node and spell proposal (36 nodes with named stages in six branches, six seams, 18 spells in five casting forms, deeds per ring, core ranks, mastery, levelling ingredients; review page `artifacts/energy-tree/vorschlag.html`) **goes into the prototype** as its data and is corrected there. Its values are start values, not balance decisions |
+| Spell look reference (user 2026-10-02) | a pixel-art sheet of spell projectiles the user supplied in chat: a round core with the element's motif and a trail of pixel clumps behind it (flame, frost with flakes, leaves, embers in rock, a wind spiral, bubbles, rock chunks, a dark orb, a crescent blade slash). Reference for the burst and shard spells and for the later effects in the game; the file lies in the user's inspiration folder, `art/references/inspo/vfx/d6340b5f38f9d0e857a9152c9ebaeac8.jpg` (third-party image: reference only, never shipped) |
+| Branch order (user 2026-10-02, on the prototype) | **as built**: Shape, Dissolve, Fight, Body, Bind, Resonance round the wheel; the six seams follow from these neighbours |
+| Turning the ring (user 2026-10-02) | **in the book, outside a fight**, free of cost |
+| Point sources (user 2026-10-02) | **levels + deeds + finds**: a point every second player level, a point for every deed that opens a ring, and a point per trace of an Ancient and per spell shard found (about 70 of the 90 stages, depending on the world) |
+| Casting (user 2026-10-02) | the equipped spells are cast from a **radial menu in the fight mode** of the rift tool |
+| Room to grow (user 2026-10-02) | never rigid or closed: rings, nodes per sector, branches and spell pages stay pure data, no rule may assume a fixed count |
+
+The prototype carries the proposal's nodes, stages, spells and icons; their
+values are start values, none is a balance decision. Its rules as built, to
+confirm or change: a node opens when any parent is taken and its ring's deed
+is done, a seam when both parents are taken and ring II is open in both
+branches; every stage costs one point; a stage can be taken back while every
+other taken node keeps its roots; the core's rank follows the stages set
+(12 / 30 / 55 / 80) and gives lenses (0, 1, 2, 2, 3) and spell slots
+(2, 2, 3, 4, 4); the ring turns as a whole in branch steps; a spell is known
+through its node, as the core element's own spell (it takes no slot) or as
+a find; use fills its bar (25 / 75 / 150 / 300), a level-up empties it (the
+ingredient is named, not yet charged); at most one equipped spell per
+casting form; when a refund lowers the core's rank, the last equipped
+spells leave their slots; a spell keeps its level when its node is taken
+back and set again; mastery of a form is a level per three spell levels.
+
+### 6.2 The Riftweave screen (user 2026-10-12, look rework)
+
+The look of §6.1 (a wheel in the book, tone-map tiles) predates the disc
+icons, the mode wheel and the HUD of 2026-10-11. The user reworked it on five
+rounds of mockups at the real size (tools and how they were made:
+`tools/ui_concepts/riftweave/`; pictures in the user's inspiration folder,
+outside the repository). Everything was open, the structure too. Where this
+section and §6.1 differ, this section wins; the mechanics, the content and
+the growth rules of §6.1 stay.
+
+| Topic | Decision |
+|---|---|
+| Place | **Its own game screen in the HUD's family look, entered through the Dämmerkodex.** No longer a book spread; the Dämmerkodex keeps the chapter as the way in |
+| Shape | **Hanging roots, no wheel** (chosen over a chain wheel, a root disc and a rift stone): the player's figure stands on the ground, the element core sits under its feet, six strands hang down side by side through layers of soil, and **the layers are the rings**. The Ancients' eight sealed sockets rest in the deep below ring III |
+| World and figure | The figure stands **at its own size** and the background above the ground is **the real, live game world**. The world passes into the soil by a **stepped darkening** below the figure's feet (no broken edge, no straight cut). The same page shape is meant to serve an equipment menu later |
+| Scrolling | The page **scrolls down** to a detail area that uses the full width; the first screen shows the focused node in one line |
+| Turning ring | A **small real ring round the core** carries the lenses and turns as a whole (the rule of §6.1 stays) |
+| Seams | Five seams sit between neighbouring strands; **the sixth (Resonance and Shape) stands at both screen edges** |
+| Nodes | The 48 px disc in a bronze socket (`AbilityDisc` states: locked, unknown as the rune disc). **Stages are small diamonds on the socket's rim**, filled in the player's element. Seam, keystone and sealed sockets have frames of their own (parts sheet T1, fits as a base) |
+| Roots | **One root system drawn by Codex as a layer**; the game fills every root's vein by a mask, and **a root grows with an animation** when its node is taken. New nodes later need a redraw of the layer (accepted) |
+| Life | The bed is **alive and animated** (stepped; what glows gets real light) |
+| Pixel art | **Everything is pixel art**: beds and roots at one texel per HUD unit, discs and sockets at one texel per screen pixel, nothing smoothed. **Text stays the crisp screen font**, as in the HUD |
+| Scrolling, as refined | Scrolling down, **the tree shrinks to a strip** that keeps the chosen strand in view, **with the figure in the world at its left**; the detail area stands under it. The panel's front and back (round 6) **fit as a direction** |
+| Node symbols | Of 36 nodes and 6 seams, 14 use discs that exist (six keystone spells, four focus forms, four seam spells). The other 28 get new symbols as proposed on the comparison sheet (one big thing that names itself; **readability comes before fitting the world**), drawn on sheets N1 to N6 (`tools/ability_icons/prompts/ability_icons_v1.md`) and judged per picture on the snapped disc. **All 28 are approved and in atlas v4** (ability-icons.md §9) |
+| Detail area | Three fields as drafted (the node's medallion with name and button; the stages as plaques with diamond sockets; a rune tablet), **with more depth**. It always shows name, stages and the button, and also: the **element imprint as a seal** (the core's element symbol with the branch's imprint line), the **deed of the ring** (a clasp, closed or open), the **spell card** of a keystone or seam (disc, casting form, level, ingredient) and **knowledge with origin** (hint and knowledge line, the parent nodes as linked discs). The panel **can flip to a second side** for what matters less. Built from parts like the chest, because Codex draws about 250 art pixels per picture |
+| Rune nodes | A node no root reaches yet can be chosen: the detail area shows its **hint and the way there** (which node must be taken first); name and stages stay in rune script |
+| Gamepad | The focus **jumps from node to node** in the stick's direction, the **shoulder buttons change the strand**, one button jumps to the core; no free cursor |
+| Sounds | **Yes, planned with the game screen**; their character is asked then |
+| Old icons | The 50 tone-map icons of the prototype are compared before they go: the old motif beside a newly devised symbol per node, and the old tile beside the new disc |
+
+Superseded in §6.1 by this section and by the mode wheel (rift-tool.md §4.2):
+the root wheel, the overview and branch spreads, the look row, and casting
+from a fight-mode radial (equipped spells are entries of the layer Zauber in
+the wheel's mode Magie).
+
+Open (ask the user): the detail area's content and its parts; the bed drawn
+to fit the root system, with its animation; the redraw of the root system for
+the game (separate veins where two roots meet at a keystone); what the ring's
+lenses look like at this size; how the screen opens from the Dämmerkodex and how the live world is
+framed behind it; the sounds.
+
+Open from §6.1 (ask the user): what a lens's "amplified" does in numbers, the respec
+price, the deed per ring and the values of every stage, the fight-mode
+radial in detail (how the four focus forms and the four spell slots share
+it, and whether building spells such as the Rift Bridge are cast from it
+too), the attack chains per focus form, and the confirmation of each node
+and spell on the prototype (A6). Note for A6: "stairs, ramp, wall, pillar"
+are **discovered** shapes (§5.1), not tree unlocks; the tree's Shape branch
+carries reach, lasso size, new templates, plate span and layered strokes
+instead.

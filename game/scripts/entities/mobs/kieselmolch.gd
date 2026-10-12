@@ -92,6 +92,7 @@ var wander_to := Vector3.ZERO
 var dwell := 0.0
 
 func _init() -> void:
+	fight_states = ["fight","stomp","windup","ram","ram_out","curl","curled","uncurl"]
 	data_root = DATA_ROOT
 	pixel_size = PIXEL_SIZE
 	body_radius = BODY_RADIUS

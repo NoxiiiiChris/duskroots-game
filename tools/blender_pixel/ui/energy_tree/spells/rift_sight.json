@@ -1,0 +1,72 @@
+{
+ "name": {
+  "de": "Rissblick",
+  "en": "Rift Sight"
+ },
+ "form": "aura",
+ "role": "sense",
+ "source": {
+  "node": "resonance.sight"
+ },
+ "icon": "resonance.sense",
+ "text": {
+  "de": "Ein Puls, der zehn Sekunden lang das Verborgene in 20 m zeigt: Rissreste, Spuren, Hohlräume und Wesen hinter Wänden.",
+  "en": "A pulse that shows the hidden within 20 m for ten seconds: rift remnants, traces, hollows and beings behind walls."
+ },
+ "levels": [
+  {
+   "de": "Der Puls reicht 30 m weit.",
+   "en": "The pulse reaches 30 m."
+  },
+  {
+   "de": "Der Puls hält 15 Sekunden.",
+   "en": "The pulse lasts 15 seconds."
+  },
+  {
+   "de": "Zeigt auch die Art eines Wesens und sein Element.",
+   "en": "Also shows a being's kind and element."
+  },
+  {
+   "de": "Markiert Gefundenes auf der Karte.",
+   "en": "Marks finds on the map."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Zeigt Wesen und ihre Fährten.",
+   "en": "Shows beings and their trails."
+  },
+  "earth": {
+   "de": "Zeigt Hohlräume und Einschlüsse im Fels.",
+   "en": "Shows hollows and deposits in the rock."
+  },
+  "water": {
+   "de": "Zeigt Wasseradern und was unter Wasser liegt.",
+   "en": "Shows water veins and what lies under water."
+  },
+  "flame": {
+   "de": "Zeigt Wärme: Wesen, Lava, Glut.",
+   "en": "Shows warmth: beings, lava, embers."
+  },
+  "frost": {
+   "de": "Zeigt Konserviertes: alte Spuren im Eis und Schnee.",
+   "en": "Shows preserved things: old traces in ice and snow."
+  }
+ },
+ "socket": {
+  "de": "Kristallstein: doppelte Reichweite · Rift-Essenz: der Puls hält doppelt so lang.",
+  "en": "Crystal stone: double range · Rift essence: the pulse lasts twice as long."
+ },
+ "fusion": {
+  "de": "Mit Bruchwelle: Echolot · mit Gleiten: Falkenblick.",
+  "en": "With Break Wave: echo sounding · with Glide: hawk sight."
+ },
+ "companion": {
+  "de": "Fadenfuchs: wittert mit, zeigt das nächste Wesen als Randpfeil.",
+  "en": "Threadfox: sniffs along, shows the nearest being as an edge arrow."
+ },
+ "combo": {
+  "de": "Rissblick, dann Auflösen: markierte Einschlüsse geben einen Bonus.",
+  "en": "Rift Sight, then dissolving: marked deposits give a bonus."
+ }
+}

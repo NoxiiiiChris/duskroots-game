@@ -27,6 +27,8 @@ var generator: TerracedWorldGenerator
 ## none.
 var edits: TerrainEdits
 var water: TerrainWater
+## The hollows under the ground (A4.8 tunnels); null means none.
+var hollows: TerrainHollows
 var center: ChunkCoord
 var residents: Dictionary = {}   # key -> ChunkCoord, collision verified
 var pending: Dictionary = {}     # key -> {coord, token}, attached, awaiting collision
@@ -98,10 +100,16 @@ func update(new_center: ChunkCoord) -> Array[String]:
 
 ## The windows a chunk's mesher reads, fresh dictionaries for a worker:
 ## {edits: TerrainEdits.window with the water model's pools merged in as
-## flood water, water: TerrainWater.window}.
+## flood water, water: TerrainWater.window}. Where the chunk has hollows the
+## water window also carries them (TerrainContourMesher.HOLLOWS:
+## TerrainHollows.window), so they travel and compare with it.
 func windows(coord: ChunkCoord) -> Dictionary:
 	var at := Vector2i(coord.x,coord.y)
 	var flows := water.window(at,EDIT_MARGIN) if water!=null else {"columns":{},"dry":{},"meets":{}}
+	var hollow := hollows.window(at,EDIT_MARGIN) if hollows!=null else {}
+	if not hollow.is_empty():
+		flows[TerrainContourMesher.HOLLOWS] = hollow
+		if generator.cave!=null: flows[TerrainContourMesher.UNDERGROUND] = true
 	var window := edits.window(at,EDIT_MARGIN) if edits!=null else {}
 	return {"edits":TerrainWater.merge_pools(window,flows),"water":flows}
 

@@ -27,6 +27,14 @@ uniform vec2 texel_size = vec2(0.01);   // 1 / strip size, set per frame
 uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
 uniform float crack_white : hint_range(0.0, 1.0) = 0.35;  // core lightened toward white
 uniform float crack_glow : hint_range(0.0, 4.0) = 1.4;    // emission strength of the core
+// Key ramp (KeyRamp; self-modelled creatures, user 2026-10-09): pixels in the exact
+// colours of swap_from show the colour of swap_to at the same step (sRGB 0..255; the
+// Erzknacker's ore per vein, the Hohlspinne's mark by the rift's element, the rock
+// splinters' stone by the ground). swap_glow lets the swapped tones shine (Daemmererz).
+uniform int swap_count : hint_range(0, 9) = 0;
+uniform vec3 swap_from[9];
+uniform vec3 swap_to[9];
+uniform float swap_glow : hint_range(0.0, 4.0) = 0.0;
 
 float linear_to_srgb(float c) {
 	return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055;
@@ -45,8 +53,23 @@ void fragment() {
 	vec3 s = vec3(linear_to_srgb(c.r), linear_to_srgb(c.g), linear_to_srgb(c.b)) * 255.0;
 	float crack = max(step(distance(s, crack_colour), 2.5), step(distance(c.rgb * 255.0, crack_colour), 2.5)) * step(0.5, c.a);
 	vec3 core = mix(element_tint.rgb, vec3(1.0), crack_white);
-	ALBEDO = mix(c.rgb, srgb_to_linear(core) * 0.25, crack);
-	EMISSION = srgb_to_linear(core) * crack_glow * crack;
+	// The key ramp's tone, matched like the crack colour, in the space the sampler returned.
+	vec3 body = c.rgb;
+	float swapped = 0.0;
+	for (int i = 0; i < swap_count; i++) {
+		if (distance(c.rgb * 255.0, swap_from[i]) < 2.5) {
+			body = swap_to[i] / 255.0;
+			swapped = 1.0;
+			break;
+		}
+		if (distance(s, swap_from[i]) < 2.5) {
+			body = srgb_to_linear(swap_to[i] / 255.0);
+			swapped = 1.0;
+			break;
+		}
+	}
+	ALBEDO = mix(body, srgb_to_linear(core) * 0.25, crack);
+	EMISSION = srgb_to_linear(core) * crack_glow * crack + body * swap_glow * swapped * (1.0 - crack);
 	DR_SPRITE_WORLD_NORMAL
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

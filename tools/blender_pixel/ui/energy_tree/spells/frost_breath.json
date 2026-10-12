@@ -1,0 +1,16 @@
+{
+ "name": {
+  "de": "Eishauch",
+  "en": "Frost Breath"
+ },
+ "form": "aura",
+ "role": "control",
+ "source": {
+  "element": "frost"
+ },
+ "icon": "spell.frost_breath",
+ "text": {
+  "de": "Friert Wasser um dich zu begehbarem Eis, verlangsamt Wesen.",
+  "en": "Freezes water around you into walkable ice, slows beings."
+ }
+}

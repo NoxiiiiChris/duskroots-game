@@ -1,7 +1,6 @@
-# Duskroots state — 2026-10-10
+# Duskroots state — 2026-10-12
 
-At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
-detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
+At most 60 lines. Order and status: `Documentation/alpha-plan.md`; older pages: `Project_Knowledge/project-state/history/2026-10-06/`.
 
 ## Release path
 
@@ -26,8 +25,8 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: caves, discovery and the figure's way through a rift built (world.md §3.2), three cave creatures
-  exported (v1; game side open), elementals piloted with earth; next tunnel mode, finds, water, spawns.
+- A4.8: caves with discovery, the way through a rift, finds (placeholders), light islands, wall spots and own mobs
+  built (world.md §3.2), earth elemental on its test stage (v1), three cave creatures in the game (play test open); tunnels: hollow layer, bodies, view and light built (2 of 3); next the tool Graben.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
@@ -35,26 +34,27 @@ test, then the alpha release (Steam Playtest app, date open).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 - Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
+- Ability icons, player HUD, status effects (schema 9), creature bars, world cold: done and in `main`
+  (2026-10-11, played by the user); `Documentation/plan/ability-icons.md`. Later: effect sounds, effects on mobs.
+- Rissgeflecht look (branch `feature/energy-tree-design`): hanging roots under the figure, own screen (mockups); 28 node symbols in icon atlas v4; `plan/progression.md` §6.2.
+- Performance clean-up: packages 1 to 6 in `main` (2026-10-11). On `feature/perf-streaming` (its `Documentation/plan/performance.md`): 6s, the Slime's sprite sheets, off until
+  seen in a window; 6e, built 2026-10-12: the engine in `.tools/Godot.app` is Godot 4.6 built from source with two patches (no per-frame GL timestamp queries: standing 19.6 -> 11.4 ms
+  on macOS; GDScript's exit cleanup), 4.5.2 kept beside it. Open: the Windows reading, 5b (draw spikes), 7 (settings, frame cap, terrain shadows); the aim is a constant 60 FPS.
 
 ## Next
 
-A4.9 (rest of the magic and ash biomes, mockups first), the movement package
-(swim, pull-up, glide) after A4.8, then A5 co-op core, A5.5 map and compass,
-A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
+A4.9 (rest of the magic and ash biomes, mockups first), the movement package (swim, pull-up, glide) after A4.8,
+then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Open points
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
-- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt.
-- Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due:
-  `ancient_actor.gd` (590 lines, with Nerevyth), `fragment_mob.gd` (600 lines).
-- World contact, known limits: ponds slow a body but do not count as water; a
-  45 degree facing snap at a walk's start.
-- Promo clip 03 waits for the capture release.
+- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt. Promo clip 03 awaits its capture release.
+- Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due: `ancient_actor.gd` (590 lines, with Nerevyth), `fragment_mob.gd` (600 lines).
+- World contact, known limits: ponds slow a body but do not count as water; a 45 degree facing snap at a walk's start.
 
 ## Validation
 
-`python3 tools/check.py` runs the Godot import, the file audits, the roadmap check and
-`game/tests/` (old suites deleted 2026-09-29; each phase adds the tests that guard it).
-Performance is not checked during development; findings: `Documentation/progress/performance.md`.
+`python3 tools/check.py`: Godot import, file audits, roadmap check and `game/tests/` (each phase adds
+the tests that guard it). Performance is not checked during development (`Documentation/progress/performance.md`).

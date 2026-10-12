@@ -125,6 +125,9 @@ var step_gap_m := 0.0
 ## _enter_<state>(); `state_time` counts seconds in the current state.
 var state := ""
 var state_time := 0.0
+## The states in which this creature has the player as its aim (set by the
+## subclass; MobBars shows its health bar meanwhile).
+var fight_states: Array[String] = []
 ## Clip clock (ms since the current clip started, speed scaled) for events.
 var clip_ms := 0.0
 var _clip_ms_before := 0.0
@@ -296,6 +299,11 @@ func grounded() -> bool:
 
 # --- state machine ---------------------------------------------------------------
 
+## Whether it has the player as its aim right now: in one of its fight
+## states, or flinching from the player's blow.
+func fights_player() -> bool:
+	return state=="recoil" or state in fight_states
+
 func set_state(next: String) -> void:
 	state = next
 	state_time = 0.0
@@ -465,6 +473,12 @@ func roll() -> float:
 func to_player() -> Vector3:
 	if not is_instance_valid(player): return Vector3.ZERO
 	var to := player.global_position-global_position
+	to.y = 0.0
+	return to
+
+## The way from the body to `point` on the ground plane.
+func way_to(point: Vector3) -> Vector3:
+	var to := point-global_position
 	to.y = 0.0
 	return to
 

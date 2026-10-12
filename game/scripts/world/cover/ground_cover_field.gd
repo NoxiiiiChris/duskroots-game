@@ -330,7 +330,7 @@ func cover_set(position: Vector3) -> String:
 ## (GroundCoverProps.PAVED_GROUP).
 func ground_sets(position: Vector3) -> PackedStringArray:
 	var cover: Variant = GroundCover.cover_of(world.cell_at(position.x,position.z))
-	if cover==null or _on_structure(position,str(cover[0])) or GroundCoverProps.on_paving(get_tree(),position): return PackedStringArray(["",""])
+	if cover==null or world.ground.roofed(position) or _on_structure(position,str(cover[0])) or GroundCoverProps.on_paving(get_tree(),position): return PackedStringArray(["",""])
 	var ground := str(cover[0])
 	var in_water := not world.pool_at(position.x,position.z,GroundCover.POOL_MARGIN).is_empty() or world.ground.liquid_at(TerrainEdits.column_at(position.x,position.z))!=null
 	return PackedStringArray([ground,"" if in_water else ground])

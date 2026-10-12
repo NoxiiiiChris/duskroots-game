@@ -17,6 +17,7 @@ const FX := {
 	"burn": {"preset":"embers","every":0.18,"height":0.8,"colours":[Color8(255,140,50),Color8(255,214,120),Color8(200,70,30)]},
 	"chilled": {"preset":"rime","every":0.22,"height":1.3,"colours":[Color8(200,236,255),Color8(150,220,255),Color8(255,255,255)]},
 	"slag": {"preset":"footstep","every":0.3,"height":0.05,"colours":[Color8(34,26,24),Color8(90,40,26)]},
+	"webbed": {"preset":"footstep","every":0.25,"height":0.6,"colours":[Color8(232,222,196),Color8(178,170,150)]},
 	"knockback": {"preset":"dust","every":0.08,"height":0.05,"colours":[Color8(150,132,104),Color8(118,100,78)]},
 }
 ## Stars circling a stunned head: stepped orbit positions over the feet (the

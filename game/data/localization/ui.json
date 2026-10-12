@@ -1632,8 +1632,8 @@
   "de": "Fokusform"
  },
  "WHEEL_FORM_STRIKE": {
-  "en": "Rift slash",
-  "de": "Rissschnitt"
+  "en": "Rift strike",
+  "de": "Rissschlag"
  },
  "WHEEL_FORM_BLADE": {
   "en": "Blade",
@@ -1678,5 +1678,73 @@
  "WHEEL_DEPTH": {
   "en": "Depth",
   "de": "Tiefe"
+ },
+ "MAT_COPPER": {
+  "en": "Copper",
+  "de": "Kupfer"
+ },
+ "MAT_IRON": {
+  "en": "Iron",
+  "de": "Eisen"
+ },
+ "MAT_SILVER": {
+  "en": "Silver",
+  "de": "Silber"
+ },
+ "MAT_DUSK_ORE": {
+  "en": "Dusk Ore",
+  "de": "Dämmererz"
+ },
+ "MAT_GLOW_DUST": {
+  "en": "Glow Dust",
+  "de": "Glühstaub"
+ },
+ "MAT_SPIDER_SILK": {
+  "en": "Spider Silk",
+  "de": "Spinnseide"
+ },
+ "FIND_CRYSTAL": {
+  "en": "Crystal",
+  "de": "Kristall"
+ },
+ "FIND_FUNGUS": {
+  "en": "Glow Fungus",
+  "de": "Leuchtpilz"
+ },
+ "FIND_PLANT": {
+  "en": "Glow Plant",
+  "de": "Leuchtpflanze"
+ },
+ "CREATURE_GLUTKAEFER": {
+  "en": "Ember Beetle",
+  "de": "Glutkäfer"
+ },
+ "CREATURE_EISSCHNEPFE": {
+  "en": "Ice Snipe",
+  "de": "Eisschnepfe"
+ },
+ "CREATURE_KIESELMOLCH": {
+  "en": "Pebble Newt",
+  "de": "Kiesel-Molch"
+ },
+ "CREATURE_ERZKNACKER": {
+  "en": "Ore Cracker",
+  "de": "Erzknacker"
+ },
+ "CREATURE_HOHLSPINNE": {
+  "en": "Hollow Spider",
+  "de": "Hohlspinne"
+ },
+ "CREATURE_GLIMMFALTER": {
+  "en": "Glimmer Moth",
+  "de": "Glimmfalter"
+ },
+ "CREATURE_SLIME": {
+  "en": "Slime",
+  "de": "Schleim"
+ },
+ "CREATURE_ELEMENTAL_EARTH": {
+  "en": "Rubble Warden",
+  "de": "Geröllwächter"
  }
 }

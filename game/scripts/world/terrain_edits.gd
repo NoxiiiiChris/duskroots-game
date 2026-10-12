@@ -208,8 +208,11 @@ func load_folder(folder: String) -> Dictionary:
 			revision = maxi(revision,int(decoded.chunks[owner].revision))
 	return {"ok":true,"message":""}
 
-## Writes every changed region atomically. Returns {ok, message}.
-func flush(folder: String) -> Dictionary:
+## Writes every changed region atomically. Returns {ok, message}. With a
+## `plan` (RegionCommit: {moves, removes}) the temp files are written and
+## checked, their moves and the removals only listed: the commit carries
+## them out and calls flushed().
+func flush(folder: String, plan: Variant = null) -> Dictionary:
 	if _dirty_regions.is_empty(): return {"ok":true,"message":""}
 	var error := DirAccess.make_dir_recursive_absolute(folder)
 	if error!=OK: return {"ok":false,"message":"Edit folder: "+error_string(error)}
@@ -219,6 +222,9 @@ func flush(folder: String) -> Dictionary:
 		for owner: Vector2i in chunks:
 			if region_of(owner)==region and not (chunks[owner].columns.is_empty() and removed(owner).is_empty()): owned[owner] = chunks[owner]
 		if owned.is_empty():
+			if plan is Dictionary:
+				if FileAccess.file_exists(path): (plan.removes as Array).append(path)
+				continue
 			if FileAccess.file_exists(path) and DirAccess.remove_absolute(path)!=OK: return {"ok":false,"message":"Cannot remove "+path}
 			_dirty_regions.erase(region)
 			continue
@@ -231,10 +237,17 @@ func flush(folder: String) -> Dictionary:
 		if FileAccess.get_file_as_bytes(temp)!=bytes:
 			DirAccess.remove_absolute(temp)
 			return {"ok":false,"message":"Edit file verification failed"}
+		if plan is Dictionary:
+			(plan.moves as Array).append([temp,path])
+			continue
 		error = DirAccess.rename_absolute(temp,path)
 		if error!=OK: return {"ok":false,"message":"Edit file rename: "+error_string(error)}
 		_dirty_regions.erase(region)
 	return {"ok":true,"message":""}
+
+## A commit carried this store's planned moves out (RegionCommit).
+func flushed() -> void:
+	_dirty_regions.clear()
 
 static func region_name(region: Vector2i) -> String:
 	return "r.%d.%d.dked" % [region.x,region.y]

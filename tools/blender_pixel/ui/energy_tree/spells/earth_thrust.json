@@ -1,0 +1,16 @@
+{
+ "name": {
+  "de": "Erdstoß",
+  "en": "Earth Thrust"
+ },
+ "form": "burst",
+ "role": "area",
+ "source": {
+  "element": "earth"
+ },
+ "icon": "spell.earth_thrust",
+ "text": {
+  "de": "Hebt den Boden zu einem Wall oder verdichtet ihn; wirft Wesen um.",
+  "en": "Raises the ground into a wall or compacts it. Knocks beings over."
+ }
+}

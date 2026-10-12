@@ -19,7 +19,22 @@ const BIOME_CLEAR_STEPS := 1
 ## Pools within this margin (m) of a spot keep it from being open ground.
 const OPEN_POOL_MARGIN := 0.4
 
+## Feet this far (steps) under a hollow's floor still stand in it (a body
+## settles a little into its floor's collision).
+const HOLLOW_SUNK := 1
+
 var world: GeneratedWorld
+
+## The hollow [floor, ceiling] (steps) a body with its feet at `position`
+## stands in (A4.8 tunnels); empty on open ground and on the land above one.
+func hollow_at(position: Vector3) -> PackedInt32Array:
+	if world.authority==null or world.authority.hollows.is_empty(): return PackedInt32Array()
+	return world.authority.hollows.span_at(TerrainEdits.column_at(position.x,position.z),roundi(position.y/TerrainEdits.STEP_METRES),HOLLOW_SUNK)
+
+## Under a tunnel's roof: what lies on the surface above (water, snow,
+## cover, props, lava) is not where this body stands.
+func roofed(position: Vector3) -> bool:
+	return not hollow_at(position).is_empty()
 
 static func create(owner: GeneratedWorld) -> WorldGround:
 	var result := WorldGround.new()
@@ -75,6 +90,42 @@ func is_open_ground(x: float, z: float) -> bool:
 		if other.is_empty() or other.kind!="ground" or other.level!=cell.level: return false
 	return true
 
+## The first wall a level line from `from` meets within `reach` (m) along
+## `direction` (its y is ignored): ground, dug or built, that stands at
+## least CaveLayout.WALL_STEPS over the height of `from`. {point (on the
+## wall's face, at the height of `from`), normal (away from the wall),
+## distance (m)}, or {} for none. Read from the columns as they stand (also
+## where no chunk is resident), so a wall the player dug away is gone.
+func wall_toward(from: Vector3, direction: Vector3, reach: float) -> Dictionary:
+	var way := Vector2(direction.x,direction.z)
+	if world.authority==null or way.is_zero_approx() or reach<=0.0: return {}
+	way = way.normalized()
+	var metres := TerrainEdits.COLUMN_METRES
+	var start := Vector2(from.x,from.z)
+	var column := TerrainEdits.column_at(start.x,start.y)
+	var limit := floori(from.y/TerrainEdits.STEP_METRES)+CaveLayout.WALL_STEPS
+	var step := Vector2i(int(signf(way.x)),int(signf(way.y)))
+	# Distance along the way to the next column border on each axis.
+	var next := Vector2(INF,INF)
+	var span := Vector2(INF,INF)
+	for axis in range(2):
+		if step[axis]==0: continue
+		var border := float(column[axis]+(1 if step[axis]>0 else 0))*metres
+		next[axis] = (border-start[axis])/way[axis]
+		span[axis] = metres/absf(way[axis])
+	while true:
+		var axis := 0 if next.x<=next.y else 1
+		var distance: float = next[axis]
+		if distance>reach: return {}
+		column[axis] += step[axis]
+		next[axis] += span[axis]
+		if world.authority.height(column)<limit: continue
+		var normal := Vector3.ZERO
+		normal[0 if axis==0 else 2] = -float(step[axis])
+		var at := start+way*distance
+		return {"point":Vector3(at.x,from.y,at.y),"normal":normal,"distance":distance}
+	return {}
+
 ## Nearest open cell centre to (x, z) within `rings` cells, in the same
 ## resident chunk data; empty when none (deterministic ring order).
 func open_spot_near(x: float, z: float, rings: int = 3) -> Dictionary:
@@ -102,6 +153,7 @@ func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 ## Inside lava: a generated lava stream or lake that still carries it, or a
 ## course of lava (TerrainWater), within TerrainAsh.HEAT_HEIGHT above it.
 func lava_at(position: Vector3) -> bool:
+	if roofed(position): return false
 	var value: Variant = liquid_at(TerrainEdits.column_at(position.x,position.z))
 	if value!=null and (value as Vector4i).z&TerrainWater.FLAG_LAVA:
 		return position.y<=TerrainContourStream.surface((value as Vector4i).x)+TerrainAsh.HEAT_HEIGHT

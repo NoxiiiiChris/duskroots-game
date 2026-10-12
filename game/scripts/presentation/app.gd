@@ -27,6 +27,7 @@ var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
 var wheel_hud: ModeWheelHud
+var mob_bars: MobBars
 ## The Ancient trace in E range (A3 teaser), else null.
 var near_trace: Node3D
 var fusion: FusionPanel
@@ -88,6 +89,8 @@ var developer_stage := ""
 ## it before open_world(null); empty: AncientStage's default).
 var developer_ancient := ""
 var ancient_stage: AncientStage
+## The elementals' test stage (`--stage=elemental`, ElementalStage).
+var elemental_stage: ElementalStage
 var world_menu: WorldMenu
 var backdrop: SpaceBackdrop
 ## Observable application state (single owner: this script):
@@ -243,9 +246,12 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		world_root.seed_text = developer_seed
 	if world_root is GeneratedWorld: world_root.spawn_biome = developer_spawn_biome
 	var stage := world_root is GeneratedWorld and target==null and developer_stage==AncientStage.ID
+	var chamber := world_root is GeneratedWorld and target==null and developer_stage==ElementalStage.ID
 	if stage: AncientStage.configure(world_root)
+	if chamber: ElementalStage.configure(world_root)
 	add_child(world_root)
 	if stage: AncientStage.prepare(world_root,self)
+	if chamber: ElementalStage.prepare(world_root,self)
 	if world_root.has_signal("fallback_activated"):
 		world_root.fallback_activated.connect(_on_world_fallback)
 	if world_root.has_signal("spawn_anchor_found"):
@@ -276,6 +282,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		mobs.configure(world_root,player,session.world)
 		_configure_edit_authority()
 	if stage: ancient_stage = AncientStage.attach(self)
+	if chamber: elemental_stage = ElementalStage.attach(self)
 	spaces.open()
 	if target!=null:
 		menu_open = true
@@ -291,8 +298,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 ## (co-op, A5) the world keeps running.
 func set_world_paused(paused: bool) -> void:
 	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
-	# The stage keeps its mobs off (AncientStage.attach).
-	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null else null,base,tool_layer]:
+	# A stage keeps its mobs off (AncientStage.attach, ElementalStage.attach).
+	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null and elemental_stage==null else null,base,tool_layer]:
 		if node!=null and is_instance_valid(node):
 			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
 
@@ -318,12 +325,13 @@ func close_world(save: bool) -> bool:
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
 	spaces.close()
-	for node: Node in [base,mobs,player,world_root,ancient_stage]:
+	for node: Node in [base,mobs,player,world_root,ancient_stage,elemental_stage]:
 		if node!=null and is_instance_valid(node):
 			remove_child(node)
 			node.queue_free()
 	mobs = null
 	ancient_stage = null
+	elemental_stage = null
 	base = null
 	player = null
 	player_input = null
@@ -623,6 +631,9 @@ func apply_atmosphere(night_factor: float) -> void:
 	# Underground the cave's dark takes the sky's place (WorldSpaces.darkness:
 	# it comes and goes with the Riss-Sog).
 	var dark := spaces.darkness() if spaces!=null else 0.0
+	# Deep in a tunnel on the surface the same dark closes in (TunnelDepth).
+	var generated := world_root as GeneratedWorld
+	if generated!=null and generated.structure_view!=null: dark = maxf(dark,generated.structure_view.depth_view.tunnel_dark)
 	var daylight := 1.0-clampf(night_factor,0.0,1.0)
 	# Night follows the Codex moonlit mood (visuals v2 C): slate-blue, readable
 	# surfaces, never black; the rift glow and lanterns stay the warm accents.
@@ -696,6 +707,11 @@ func build_ui() -> void:
 	wheel_hud = ModeWheelHud.new()
 	wheel_hud.name = "ModeWheelHud"
 	tool_layer.add_child(wheel_hud)
+	mob_bars = MobBars.new()
+	mob_bars.name = "MobBars"
+	mob_bars.app = self
+	tool_layer.add_child(mob_bars)
+	tool_layer.move_child(mob_bars,0)
 	fusion = FusionPanel.new()
 	fusion.name = "FusionPanel"
 	tool_layer.add_child(fusion)

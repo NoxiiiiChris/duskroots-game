@@ -43,11 +43,6 @@ var _starter_world: GeneratedWorld
 var _starter_anchor: Vector3
 var _starter: Vector3
 var player: CharacterBody3D
-
-## Who a defeated mob's drop goes to: the one player's actor ("" without a
-## player). Attribution to the fighter comes with co-op (A5).
-func credited_actor() -> String:
-	return str(player.actor_id) if is_instance_valid(player) else ""
 var authority: DuskrootWorld
 var brains: Dictionary = {}      # spawn_id -> SlimeBrain
 ## Resident chunks of a celestial element's slimes (SlimeHabitat.TIMES):
@@ -59,6 +54,13 @@ var fallen: Dictionary = {}
 var _celestial_look := 0.0
 var chunk_spawns: Dictionary = {} # chunk key -> Array[spawn_id]
 var defeated_until: Dictionary = {} # spawn_id -> game minute (mirrors authority)
+## A cave's director (A4.8, user 2026-10-10): its planned spawns
+## (CaveSpawns.plan; empty in the overworld), how long a defeated spawn stays
+## away (game minutes) and who fell on this visit (spawn_id -> true: gone
+## until the cave is left, whatever the clock says).
+var cave_plan: Array[Dictionary] = []
+var respawn_minutes := RESPAWN_MINUTES
+var visit_defeated: Dictionary = {}
 var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respawn)
 var mooslings: Dictionary = {}   # spawn_id -> Moosling (wild)
 var companion: Moosling
@@ -70,11 +72,19 @@ var frame_loader := CreatureFrameLoader.new()
 ## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
 var ground: Callable
 
+## Who a defeated mob's drop goes to: the one player's actor ("" without a
+## player). Attribution to the fighter comes with co-op (A5).
+func credited_actor() -> String:
+	return str(player.actor_id) if is_instance_valid(player) else ""
+
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
+	if world.cave!=null:
+		cave_plan = CaveSpawns.plan(world.runtime.seed,world.finds)
+		respawn_minutes = CaveSpawns.RESPAWN_MINUTES
 	# A world still searching its anchor searches the starter's spot on the
 	# same worker; its clearing follows before the first chunk is planned.
-	if world.anchor_pending() and world.spawn_search.also(STARTER_SEARCH,_starter_near):
+	elif world.anchor_pending() and world.spawn_search.also(STARTER_SEARCH,_starter_near):
 		world.spawn_anchor_found.connect(_on_spawn_anchor,CONNECT_ONE_SHOT)
 	else: _clear_starter()
 	player = local_player
@@ -94,7 +104,8 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	world.chunk_resident.connect(_on_chunk_resident)
 	world.chunk_evicted.connect(_on_chunk_evicted)
 	world.fallback_activated.connect(clear)
-	world.chunk_resident.connect(func(_key: String, _coord: ChunkCoord) -> void: restore_companion(),CONNECT_ONE_SHOT)
+	# The companion stays with the parked overworld while its player is in a cave.
+	if world.cave==null: world.chunk_resident.connect(func(_key: String, _coord: ChunkCoord) -> void: restore_companion(),CONNECT_ONE_SHOT)
 	sync_from_authority()
 
 ## Rebuilds cooldown mirrors after a new or loaded session.
@@ -194,6 +205,10 @@ static func fadenfuchs_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 ## kind, inside the world's frame budget (evicting the chunk drops the
 ## waiting ones), each once its creature's frames are loaded (frame_loader).
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
+	# A cave holds what its plan names, nothing of the overworld's.
+	if world.cave!=null:
+		fragments.on_cave_resident(key,coord)
+		return
 	var seed := world.runtime.seed
 	if not moosling_for(seed,coord,starter_position()).is_empty():
 		_spawn_loaded(key,[Moosling.DATA_ROOT],_spawn_moosling.bind(key,coord))
@@ -346,6 +361,7 @@ func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> Slim
 	brain.defeated.connect(_on_defeated.bind(id))
 	brain.faded.connect(_on_faded.bind(id))
 	entity.damaged.connect(DamageNumbers.on_creature.bind(slime,SlimeMotion.BODY_HEIGHT*slime.body_scale))
+	MobBars.track(self,entity,slime,SlimeMotion.BODY_HEIGHT*slime.body_scale,brain.fights_player)
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
 	slime.spat.connect(_on_slime_spat.bind(brain))
 	slime.marker_reached.connect(_on_slime_marker.bind(brain))
@@ -388,11 +404,12 @@ func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
 		# is the only one who fights until co-op attribution (A5).
 		authority.credit_matter(credited_actor(),{"essence":MaterialRegistry.ESSENCE_SLIME})
 
-## Every defeated spawn (slimes, fragments) waits RESPAWN_MINUTES and comes
+## Every defeated spawn (slimes, fragments) waits `respawn_minutes` and comes
 ## back as a new entity (generation); the authority keeps both. Returns the
 ## new generation.
 func record_defeat(spawn_id: String) -> int:
-	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+RESPAWN_MINUTES
+	if world!=null and world.cave!=null: visit_defeated[spawn_id] = true
+	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+respawn_minutes
 	spawn_generation[spawn_id] = int(spawn_generation.get(spawn_id,0))+1
 	if authority!=null:
 		authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])
@@ -414,7 +431,7 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> void:
 	if brain.state==SlimeBrain.State.DEAD or not is_instance_valid(player): return
 	var at := player.global_position
-	var hit := world.terrain_ray(at.x,at.z)
+	var hit := world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
 	var lump := GelLump.new()
 	lump.tint = brain.motion.element_tint
 	lump.element = brain.entity.primary_element
@@ -426,7 +443,7 @@ func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> vo
 func _on_slime_marker(label: String, brain: SlimeBrain) -> void:
 	if label!=SLIME_LANDING or brain.state==SlimeBrain.State.DEAD or not brain.leaves_embers(): return
 	var slime := brain.motion
-	var hit := world.terrain_ray(slime.global_position.x,slime.global_position.z)
+	var hit := world.terrain_ray(slime.global_position.x,slime.global_position.z,RID(),slime.global_position.y+MobFooting.HEADROOM)
 	var embers := SlagPuddle.new()
 	embers.configure(player,authority,SlimeBrain.EMBER_REACH*slime.body_scale,SlimeBrain.EMBER_SECONDS,SlimeBrain.EMBER_BURN_SHARE)
 	add_child(embers)

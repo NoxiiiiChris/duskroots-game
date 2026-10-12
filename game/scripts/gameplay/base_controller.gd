@@ -2,7 +2,7 @@ class_name BaseController
 extends Node
 ## A4 base gameplay of the local host (alpha-plan §7.1): feeds the structure
 ## authority the player's matter memory, level and the game clock; E at a
-## door, rift core or chest (an "[E]" prompt over the nearest one); a fallen
+## door, rift core or chest (the interact input's icon over the nearest one); a fallen
 ## player leaves a matter echo and respawns at their core (else a core they
 ## are trusted on, else the world spawn); expired echoes decay; the room
 ## the player stands in is recognised as a home (HP and rift regeneration,
@@ -49,7 +49,7 @@ var room := {}
 var at_home := false
 var toast := ""
 var toast_time := 0.0
-var prompt: Label3D
+var prompt: InteractPrompt
 var _room_key := ""
 var _prune := 0.0
 var _respawn_at: Variant = null
@@ -92,15 +92,8 @@ func configure(owner_app: Node) -> void:
 		if vitals==null: return false
 		var cost := float(steps)*vitals.rift_energy_max/MaterialRegistry.DISSOLVE_STEPS_PER_POOL
 		return cost<=0.0 or app.session.world.spend_rift_energy(actor,cost)
-	prompt = Label3D.new()
+	prompt = InteractPrompt.new()
 	prompt.name = "BasePrompt"
-	prompt.font = Typography.LORE_BOLD
-	prompt.font_size = 64
-	prompt.pixel_size = 0.008
-	prompt.outline_size = 12
-	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	prompt.no_depth_test = true
-	prompt.text = "[E]"
 	prompt.visible = false
 	world.add_child(prompt)
 	var layer := CanvasLayer.new()
@@ -268,7 +261,7 @@ func defeated() -> void:
 func _wait_for_respawn_ground() -> void:
 	if _respawn_at==null: return
 	var spot: Vector3 = _respawn_at
-	var hit := world.terrain_ray(spot.x,spot.z,app.player.get_rid())
+	var hit := world.terrain_ray(spot.x,spot.z,app.player.get_rid(),spot.y+MobFooting.HEADROOM)
 	if hit.is_empty() or not world.has_ground(spot): return
 	app.player.position = spot if _respawn_on_floor else (hit.position as Vector3)+Vector3.UP*0.1
 	_respawn_on_floor = false
@@ -302,7 +295,7 @@ func _update_home(delta: float) -> void:
 	if world.structure_view!=null:
 		var water := world.water_level_at(feet)
 		var view_floor := floor if is_nan(water) else maxi(floor,floori(water/TerrainEdits.STEP_METRES))
-		world.structure_view.depth_view.follow(column,view_floor,not room.is_empty())
+		world.structure_view.depth_view.follow(column,view_floor,not room.is_empty(),feet,delta)
 	if at_home: app.session.world.home_regen(app.player.actor_id,delta,int(room.get("comfort",0)))
 
 ## Comfort step of a room (user 2026-09-28): the number of different

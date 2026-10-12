@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rissgeflecht Prototyp</title>
+<style>
+:root{--bg:#0d1020;--panel:#161a2c;--line:#2a3150;--text:#e1dccb;--dim:#9a96a8;--accent:#e1c682;--teal:#3fc9b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:18px;margin:0;color:var(--accent)}header span{color:var(--dim)}
+main{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 50px)}
+aside{border-right:1px solid var(--line);padding:12px;background:var(--panel)}
+aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:14px 0 6px}
+aside p,aside li{color:var(--dim);font-size:13px;margin:4px 0}aside ul{padding-left:16px;margin:4px 0}aside b{color:var(--text);font-weight:500}
+button{background:#20263e;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 9px;cursor:pointer;font:inherit}
+button.on{border-color:var(--accent);color:var(--accent)}button:hover{border-color:var(--teal)}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#status{color:var(--accent);font-size:13px}
+#stage{display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 16px;position:relative;
+  background:radial-gradient(ellipse at 50% 40%,#1c2344 0,#0b0e1c 70%)}
+#wrap{position:relative;line-height:0}canvas{image-rendering:pixelated;display:block}
+#glow{position:absolute;left:0;top:0;mix-blend-mode:screen;filter:blur(3px) brightness(1.4);opacity:0;pointer-events:none}
+#wrap.glow #glow{opacity:.6}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+@media (max-width:820px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body>
+<header><h1>Rissgeflecht · Prototyp</h1><span>Wurzelrad und Zauber im Dämmerkodex · Vorschlag vom 2. Oktober, Startwerte · im Spiel 2×</span></header>
+<main><aside>
+<div id="status"></div>
+<h2>Seiten</h2><div class="row" id="pages"></div>
+<h2>Element im Kern</h2><div class="row" id="elements"></div>
+<h2>Taten (öffnen den nächsten Ring)</h2><div class="row" id="deeds"></div>
+<h2>Werkzeug</h2><div class="row" id="tools" data-points="Punkte" data-find="Zauberfund" data-reset="Zurücksetzen" data-glow="Leuchten"></div>
+<h2>Sprache</h2><div class="row" id="langs"></div>
+<h2>Zoom</h2><div class="row" id="zoom"></div>
+<h2>Bedienung</h2>
+<ul>
+<li><b>Übersicht:</b> Klick auf einen Knoten setzt eine Stufe, Rechtsklick (oder Shift+Klick) nimmt sie zurück.</li>
+<li><b>Blättern:</b> Astname oder Astzeichen, <b>←/→</b>, <b>0–7</b>; <b>Esc</b> oder Klick auf den Kern führt zur Übersicht.</li>
+<li><b>Drehring:</b> Klick auf die linke oder rechte Ringhälfte, oder <b>Q/E</b>. Linsen kommen mit der Kernstufe.</li>
+<li><b>Ast-Seite:</b> Klick wählt einen Knoten, zweiter Klick oder der Knopf setzt eine Stufe. Reiter <b>Stufen</b> und <b>Wissen</b>; eine lesbare Stufe anklicken zeigt ihren Text.</li>
+<li><b>Zauber:</b> Zeile im Zauberbuch oder Platz anklicken. <b>Wirken</b> zählt zehn Einsätze, <b>Aufstieg</b> hebt die Stufe (die Zutat ist nur genannt), <b>Ausrüsten</b> belegt einen Platz. Klick auf das große Icon führt zum Knoten.</li>
+</ul>
+<h2>Regeln</h2>
+<ul>
+<li><b>Wurzelwachstum:</b> wählbar ist nur, was ein Riss vom Kern aus erreicht. Was noch kein Riss erreicht, steht in Runen.</li>
+<li><b>Ringe durch Taten:</b> ein Knoten auf einem ungeöffneten Ring ist bronzen versiegelt und nennt seine Tat.</li>
+<li><b>Nahtknoten</b> (Rauten) brauchen beide Nachbar-Äste.</li>
+<li><b>Kern:</b> steigt mit den gesetzten Stufen und bringt Linsen und Zauberplätze.</li>
+<li><b>Zauber:</b> je Form des Wirkens nur einer ausgerüstet; der Elementzauber braucht keinen Platz.</li>
+</ul>
+</aside>
+<section id="stage"><div id="load" data-missing="Fehlt: ">Lade Frames …</div><div id="wrap"><canvas id="view"></canvas><canvas id="glow"></canvas></div></section>
+</main>
+<script>
+const D = __DATA__;
+__SCRIPT__
+</script></body></html>

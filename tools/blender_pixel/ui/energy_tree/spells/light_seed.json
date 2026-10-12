@@ -1,0 +1,16 @@
+{
+ "name": {
+  "de": "Lichtkeim",
+  "en": "Light Seed"
+ },
+ "form": "seal",
+ "role": "defence",
+ "source": {
+  "find": true
+ },
+ "icon": "spell.light_seed",
+ "text": {
+  "de": "Pflanzt ein Licht, das eine Nacht lang leuchtet und feindliche Wesen fernhält wie eine Lampe.",
+  "en": "Plants a light that shines for one night and keeps hostile beings away like a lamp."
+ }
+}

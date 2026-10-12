@@ -123,6 +123,10 @@ static func _links(builds: StructureAuthority, cells: Array[Vector2i], floor: in
 ## The floor a player standing at `feet` is on (terrain or a plate top).
 static func floor_at(builds: StructureAuthority, feet: Vector3) -> int:
 	var column := TerrainEdits.column_at(feet.x,feet.z)
+	# In a tunnel its floor (A4.8: a hollow lies under intact ground, so the
+	# column's solid runs do not know it).
+	var hollow := builds.terrain.hollows.span_at(column,roundi(feet.y/TerrainEdits.STEP_METRES),WorldGround.HOLLOW_SUNK)
+	if not hollow.is_empty(): return hollow[0]
 	return int(builds.surface(column,roundi(feet.y/TerrainEdits.STEP_METRES)+1).top)
 
 ## Every home on a core's plot, one per floor (for the core panel).
