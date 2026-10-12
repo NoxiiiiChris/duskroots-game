@@ -24,23 +24,23 @@ CELL = 48
 ELEMENT = "nature"
 BRANCH_ORDER = ["shape", "dissolve", "fight", "body", "bind", "resonance"]
 
-# Stand-ins: the tree's own node discs do not exist yet. Keystones, the fight
-# forms and two seams use their real approved discs.
+# Every node's approved disc (atlas v4): the keystones are their spells' discs, the fight
+# forms their own, the others the node symbols of sheets N1 to N6. The name is historic.
 STAND_INS = {
-    "shape.reach": "work_shape", "shape.lasso": "tpl_free", "shape.forms": "layer_form",
-    "shape.span": "bld_plate", "shape.layers": "tpl_level", "shape.bridge": "rift_bridge",
-    "dissolve.cut": "work_dissolve", "dissolve.harvest": "layer_material", "dissolve.sieve": "matter_pull",
-    "dissolve.depth": "tpl_swap", "dissolve.part": "imprint", "dissolve.wave": "break_wave",
+    "shape.reach": "node_shape_reach", "shape.lasso": "node_shape_lasso", "shape.forms": "node_shape_forms",
+    "shape.span": "node_shape_span", "shape.layers": "node_shape_layers", "shape.bridge": "rift_bridge",
+    "dissolve.cut": "node_dissolve_cut", "dissolve.harvest": "node_dissolve_harvest", "dissolve.sieve": "node_dissolve_sieve",
+    "dissolve.depth": "node_dissolve_depth", "dissolve.part": "node_dissolve_part", "dissolve.wave": "break_wave",
     "fight.blade": "blade", "fight.wedge": "force", "fight.thread": "thread",
-    "fight.shard": "shard", "fight.breath": "light_seed", "fight.discharge": "discharge",
-    "body.pullup": "bld_ladder", "body.step": "bld_stairs", "body.fall": "strike",
-    "body.tough": "bld_core", "body.reserve": "mode_magic", "body.glide": "glide",
-    "bind.loop": "mode_bind", "bind.quick": "home_call", "bind.calm": "soul_call",
-    "bind.bond": "furn_plant", "bind.gift": "bld_chest", "bind.lure": "lure",
-    "resonance.sense": "furn_lantern", "resonance.view": "bld_window", "resonance.eager": "furn_shelf",
-    "resonance.fusion": "furn_crystal_lamp", "resonance.echo": "furn_lamp", "resonance.sight": "rift_sight",
+    "fight.shard": "shard", "fight.breath": "node_fight_breath", "fight.discharge": "discharge",
+    "body.pullup": "node_body_pullup", "body.step": "node_body_step", "body.fall": "node_body_fall",
+    "body.tough": "node_body_tough", "body.reserve": "node_body_reserve", "body.glide": "glide",
+    "bind.loop": "node_bind_loop", "bind.quick": "node_bind_quick", "bind.calm": "node_bind_calm",
+    "bind.bond": "node_bind_bond", "bind.gift": "node_bind_gift", "bind.lure": "lure",
+    "resonance.sense": "node_resonance_sense", "resonance.view": "node_resonance_view", "resonance.eager": "node_resonance_eager",
+    "resonance.fusion": "node_resonance_fusion", "resonance.echo": "node_resonance_echo", "resonance.sight": "rift_sight",
 }
-SEAM_ICONS = ["reshape", "tpl_ramp", "rift_shield", "tpl_pillar", "tpl_wall", "furn_rug"]
+SEAM_ICONS = ["reshape", "seam_shard_burst", "rift_shield", "seam_in_step", "soul_call", "imprint"]
 
 # The sample player: stages set per node (a missing node has none).
 TAKEN = {
