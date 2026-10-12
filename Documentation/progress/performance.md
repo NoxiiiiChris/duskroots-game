@@ -846,3 +846,125 @@ profiler's GPU times); the walk capped at 60 against uncapped, the release
 build against the editor, and the full screen at the display's own
 resolution, all with the display awake; the two upstream issues (drafts,
 not sent).
+
+## Closeout of the session of 2026-10-12: what is verified and what is not
+
+**Outcome.** The user's aim, set during this session, is a constant 60
+frames a second as the minimum in representative play, the world streaming
+in included. It is not reached and not verified: the session's overall
+outcome is `FAILED_TO_MEET_FINAL_PERFORMANCE_TARGET`. That names the
+target, not the work: the engine build, its two patches, the two changes
+in the game and the readings below stand and are kept. No further
+implementation follows in this session; the next one starts fresh from
+this section, the plan and the handover chip.
+
+**What the session was to do.** Package 6e: one patched Godot 4.6 build
+for the editor, the repository's engine and the export templates; proof
+by the probe, a sample, the game and a picture; the picture's costs read
+again; a Windows build and an upstream draft prepared. Added by the user
+on the way: the exit leak of three tests, `STATE.md`, the checks in the
+hot path, what the main thread holds while walking, "use the hardware
+better", and the 60 frames as the minimum.
+
+**Built and kept.** The engine with both patches, installed (`.tools`,
+`/Applications/Godot-Duskroots.app`, the macOS templates) and repeatable
+(`tools/perf/build_patched_godot.py`); `f98e030a4` the generation config
+sealed after one check; `7f8b5bc2a` a chunk's collision shapes sent to the
+physics server once; `69aa62087` the patches, drafts, plan and log; in
+`main` `a4cc1723d` (`STATE.md`). The Windows editor with the probe is
+packed in `~/godot-build/out/`.
+
+**Verified readings and their conditions.** The scenarios differ and do
+not compare with each other; nor does a reading of the official 4.5.2
+(every section above this day's) or of the official 4.6 compare with one
+of the patched build as if the engine were the same. All: M4 MacBook Air,
+macOS 27, 1280x800 windowed, vsync off (it does not bind in a window
+anyway), seed 1, noon with the clock frozen, the editor binary, no other
+Godot running.
+
+| Scenario | Engine | Reading | Display |
+|---|---|---|---|
+| The probe project (no game), median of 8 s | official 4.6 / patched | 6.37 to 6.59 / 1.62 to 1.94 ms | not recorded, user at the machine |
+| Standing at the spawn, `measure_streaming.gd -- --stand`, 45 s | official 4.6 / patched | 19.6 / 11.4 and 12.5 ms | not recorded, user at the machine |
+| Walk, `measure_streaming.gd` (with its own scan), 45 s | official 4.6 / patched | 22.0 and 22.6 / 14.4 to 17.3 ms | not recorded |
+| Walk without the scan (scratch tool), 32 to 60 s, four runs | patched | 12.3 to 12.8 ms; physics scripts 1.5 to 2.1, process scripts 0.8 to 1.6, render 8.7 to 9.5 ms; 1 to 5 % of the frames over 25 ms | awake (0.0 to 0.5 % of the frames on efficiency cores) |
+| The picture's costs, standing, 8 rounds of 2 s a variant | patched | the table above (14.0 ms as it is) | not recorded, user at the machine |
+
+The first two rows ran on the main state `23a7fb474`, the walk without
+the scan on this branch with the game's two changes. "Patched" was the
+first patch alone until 20:20; the second patch changes the exit only.
+
+**Contaminated runs, thrown away as readings.** With the display asleep
+macOS runs the game's main thread on the efficiency cores (measured
+directly: 100 % of the frames, the fixed loop 0.47 to 0.94 ms instead of
+0.13, a stand 24.0 ms). The runs it spoiled: the walk capped at 60
+against uncapped (18:52 to 19:01, with another session's Godot beside
+them as well), the release build against the editor (19:21 to 19:27), and,
+with the display's state unrecorded and two regimes showing, parts of the
+QoS series and of the first splits of the main thread (18:10 to 18:40).
+What they are still good for: they led to the display finding, and the
+release build's script speed relative to the editor's holds, both sides
+having been throttled alike.
+
+**Refuted on the way** (each by a measurement or by Codex's read of the
+source): the main thread needing a higher QoS class (it has the highest,
+`0x21`; nine runs showed no change); the main thread on efficiency cores
+while the display is awake (0.0 to 0.5 %); the heat of the fanless machine
+(the thermal pressure level stayed 0; not shown either way for long
+sessions); a second Godot as the cause of the slow runs (never separated
+from the sleeping display); for the exit leak: uncleared static caches, a
+cycle between RiftTool and RiftToolAim, the tool's Callables on the
+world's undo.
+
+**Reverted.** Every throwaway change to the engine (prints in the exit
+cleanup, a QoS switch, a sampler of the main thread's cores): the source
+holds the two patches and nothing else. No change to the game was
+reverted. Of the scratch binaries `~/godot-build/godot.exp` (the sampler)
+and `godot.release_paths` (a release engine that takes `--path`) are kept
+for the owed readings.
+
+**Interpretations, not verified.** That a cap at 60 evens the pacing and
+spares the machine; that the release build halves the script spikes in
+play; that the terrain's shadow can be cast for much less with the same
+picture; that a walk slows down after a minute and its physics scripts
+grow (one run, 18:49, the display's state at its end unknown).
+
+**Not tested at all.** The full screen at the display's own resolution;
+Windows; sessions longer than two minutes; play started from the editor
+with its debugger attached; the exported app; any play that is not the
+scripted straight walk; night, weather, fights, caves, building.
+
+**Unresolved.** Single frames of 100 to 390 ms in every walk and 1 to 5 %
+of the frames over 25 ms in the clean runs; the walk's main thread busy
+for 91 %, 62 points of it GDScript; physics script frames of up to 34 ms
+of unknown cause; "floor" and "cover" jobs of 4 to 9 ms against a budget
+of 3; the draw spike of package 5b; the game rendering flat out in a
+window by default.
+
+**Conclusions that stand against each other.** The walk reads 14.4 to
+17.3 ms with the streaming tool and 12.3 to 12.8 ms without its scan: two
+tools, and the display's state unknown for the first. Before this day the
+frame did not answer to the shadow map's size or the picture's size; with
+the patched engine it does. The older note of "bimodal" readings from
+"GPU clock states" may have been the sleeping display in part. The gain
+of the collision change was read in runs of unequal state.
+
+**Risks in the architecture.** The share of GDScript on the main thread
+grows with what the world holds; the main-thread jobs have a budget but no
+limit for one job; the terrain's shaders run in every shadow pass; the
+engine is now built by us (a rebuild with every Godot release until the
+two reports are taken upstream; only macOS templates exist for 4.6);
+there is no check of the frame during development, by the user's rule.
+
+**Package 7.** Nothing of it is built. Done for it: the picture's costs
+read again with the patched engine, and the findings that the frame now
+answers to its settings and that the game is not held to the refresh.
+Open: the three readings (capped at 60 against uncapped, release against
+editor, full screen), the terrain's shadow cost with pictures, then the
+settings.
+
+**Why the aim stays unverified.** The clean readings cover a scripted
+straight walk of at most a minute in a small window with the editor
+binary; they show late frames and spikes; nothing was read capped, in full
+screen, in a release build with the display awake, over a long session or
+on Windows. A median of 12.5 ms is not a minimum of 60 frames a second.

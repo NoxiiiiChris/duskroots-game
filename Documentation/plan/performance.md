@@ -1,9 +1,12 @@
 # Performance clean-up plan
 
-State of 2026-10-11. Branch `feature/perf-streaming` (worktree
+State of 2026-10-12. Branch `feature/perf-streaming` (worktree
 `.claude/worktrees/perf-streaming`), not merged. This plan continues the
-code audit of 2026-10-09; the older measuring log is
-`Documentation/progress/performance.md`.
+code audit of 2026-10-09; the measuring log is
+`Documentation/progress/performance.md`, whose last section is the
+closeout of 2026-10-12 (what is verified and what is not). The user's
+directive for the work from here on is
+`Documentation/plan/performance-directive.md`.
 
 ## 1. The user's requirements
 
@@ -26,6 +29,22 @@ code audit of 2026-10-09; the older measuring log is
   commit; other sessions run suites and renders on the same machine.
 - Questions on look, naming, defaults and scope go to the user through
   AskUserQuestion, never decided here.
+- **The aim is a sustained minimum of 60 frames a second** in
+  representative real play (user 2026-10-12): moving and exploring, chunks
+  generated, streamed in and activated, physics, creatures and the usual
+  effects, over a long session on the MacBook Air M4. A median is no proof;
+  the measures and the conditions of success are in the directive.
+- **Technical redesigns are released** (user 2026-10-12, "volle
+  Freigabe"): where a measurement shows that a system cannot meet the aim
+  (rendering and shaders, world generation, chunk streaming, the physics
+  infrastructure), it may be redesigned or replaced without asking first,
+  and is reported afterwards. What stays the user's: product, visual
+  quality and every default; the picture is never lowered silently; saves,
+  world data and the art gates of `CLAUDE.md` hold, and movement, input and
+  collision results stay what they are (their tests and records prove it).
+- **Codex reads only risky changes** before they count as done (user
+  2026-10-12): engine patches, code on threads, save and world data, a
+  larger redesign. No standing second opinion and no debates beyond that.
 
 ## 2. What is built (commits on the branch)
 
@@ -450,6 +469,14 @@ Open:
   `graphics/fps_cap` exists and is 0. Capped at 60 against uncapped is to
   be read with the display awake, and the user's aim is a constant 60
   frames a second as the minimum (2026-10-12).
+  **Order for the next session** (the closeout of 2026-10-12 and the
+  directive): first the three readings owed, with the display awake
+  (capped at 60 against uncapped; the release build against the editor
+  binary; the full screen at 2560x1664 against the 1280x800 window), then
+  the terrain's shadow cost with pictures, then the user's decisions in
+  one batch (the cap's default, graphics defaults, the terrain shadow's
+  implementation or mode), and only then broader changes, chunk streaming
+  among them. Nothing of package 7 is built yet.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
