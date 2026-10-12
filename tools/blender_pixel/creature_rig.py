@@ -92,6 +92,77 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
     return rig
 
 
+PLAN_EPS = 1.5e-3      # m the built rig may differ from rig_setup.plan (the plan is rounded to 0.1 mm)
+REACH_EPS = 1.5e-3     # m a leg's tip may stay away from its foot control in a planned pose
+
+
+def plan_faults(rig, setup: dict) -> list[str]:
+    """The rig points a creature's planned locomotion works with (character.json rig_setup.plan: per limb in
+    the order of `legs` its foot control, the root of its chain, the chain's stretched length, its pole and
+    the girdle bone it hangs on; the girdles' pivot, the COG's foot, the tail bones' lengths) against the rig
+    as built. Returns what differs: a plan measured on another rig would put the feet where no leg reaches."""
+    plan, bones = setup["plan"], rig.data.bones
+    faults = []
+
+    def differs(what: str, built, planned) -> None:
+        if (Vector(built) - Vector(planned)).length > PLAN_EPS:
+            faults.append(f"{what}: built {[round(v, 4) for v in built]}, plan {[round(v, 4) for v in planned]}")
+
+    for limb, leg in zip(plan["limbs"], setup["legs"], strict=True):
+        differs(f"{limb['name']} paw", bones[leg["ik"]].head_local, limb["paw"])
+        differs(f"{limb['name']} root", bones[leg["chain"][0]].head_local, limb["root"])
+        differs(f"{limb['name']} pole", bones[leg["pole"]].head_local, limb["pole"])
+        differs(f"{limb['name']} girdle", bones[limb["girdle"]].head_local, plan["pivot"])
+        if bones[leg["chain"][0]].parent.name != limb["girdle"]:
+            faults.append(f"{limb['name']}: hangs on {bones[leg['chain'][0]].parent.name}, plan {limb['girdle']}")
+        length = sum(bones[b].length for b in leg["chain"])
+        if abs(length - limb["length"]) > PLAN_EPS:
+            faults.append(f"{limb['name']} length: built {length:.4f}, plan {limb['length']:.4f}")
+    differs("cog", bones["COG"].head_local, plan["cog"])
+    tail = sorted(b.name for b in bones if b.name.startswith("TAIL."))
+    if len(tail) != len(plan["tail"]) or any(abs(bones[n].length - l) > PLAN_EPS for n, l in zip(tail, plan["tail"])):
+        faults.append(f"tail: built {[round(bones[n].length, 4) for n in tail]}, plan {plan['tail']}")
+    return faults
+
+
+def show_action(rig: bpy.types.Object, action: bpy.types.Action) -> None:
+    """The rig reset to its rest pose and playing `action`: an action that does not key every bone must not
+    inherit the clip shown before (a turned or lying root)."""
+    for bone in rig.pose.bones:
+        bone.location, bone.rotation_euler, bone.scale = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
+    rig.animation_data_create()
+    rig.animation_data.action = action
+    if hasattr(rig.animation_data, "action_slot") and action.slots:
+        rig.animation_data.action_slot = action.slots[0]
+
+
+def ik_misses(rig, legs: list[dict], frames: dict[str, list[int]], tolerance: float) -> list[str]:
+    """Key poses in which a leg does not reach its paw: per action (name -> key frames) and leg, how far the
+    chain's tip stays from its IK control (m, beyond `tolerance`). A planned gait puts the paws where the
+    ground has them; a leg too short for it would show the paw sliding."""
+    scene = bpy.context.scene
+    frame_before = scene.frame_current
+    misses = []
+    rig.animation_data_create()
+    for name, keys in frames.items():
+        action = bpy.data.actions[name]
+        rig.animation_data.action = action
+        if hasattr(rig.animation_data, "action_slot") and action.slots:
+            rig.animation_data.action_slot = action.slots[0]
+        for frame in keys:
+            scene.frame_set(frame)
+            for leg in legs:
+                off = (rig.pose.bones[leg["chain"][-1]].tail - rig.pose.bones[leg["ik"]].head).length
+                if off > tolerance:
+                    misses.append(f"{name} frame {frame}: {leg['ik']} is {off * 1000:.1f} mm out of its leg's reach")
+    # leave the rig as it was found: no action, the rest pose, the frame
+    rig.animation_data.action = None
+    for bone in rig.pose.bones:
+        bone.location, bone.rotation_euler, bone.scale = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
+    scene.frame_set(frame_before)
+    return misses
+
+
 # ---------------------------------------------------------------- weights
 def _smooth_box(co: np.ndarray, box: list[float], falloff: float) -> np.ndarray:
     """1 inside the box, smoothstep to 0 within `falloff` outside it."""
@@ -107,9 +178,9 @@ def bind(char: dict, body, rig) -> dict:
     match our body split, and a smooth function of position keeps the Meshy mesh's loose shells together.
     "weight_regions" [{bone, box [x0,y0,z0,x1,y1,z1] master m, falloff m}] then hand the vertices inside a
     box to one bone (e.g. wing cases without a UniRig bone), or with "bones" [...] instead of "bone" share them
-    among those bones by inverse distance (a chain such as an antler; needs "idw_power"). Weights below
-    WEIGHT_EPS are dropped and the
-    rest renormalised per vertex."""
+    among those bones by inverse distance (a chain such as an antler; needs "idw_power"); "from" [...] takes
+    only those bones' weights inside the box (a body bone split in two: the legs and shells there keep
+    theirs). Weights below WEIGHT_EPS are dropped and the rest renormalised per vertex."""
     cfg = char["rig_setup"]
     wmap, default = cfg["weight_map"], cfg["weight_default"]
     deform = {b.name for b in rig.data.bones if b.use_deform}
@@ -118,7 +189,7 @@ def bind(char: dict, body, rig) -> dict:
         if ("bone" in region) == ("bones" in region):
             raise ValueError(f"weight region {region.get('box')}: give exactly one of 'bone' / 'bones'")
     named = {*wmap.values(), default, *cfg.get("idw_bones", []),
-             *(b for r in regions for b in r.get("bones", [r.get("bone")]))}
+             *(b for r in regions for b in [*r.get("bones", [r.get("bone")]), *r.get("from", [])])}
     unknown = sorted(named - deform - {IDW})
     if unknown:
         raise ValueError(f"rig_setup names no deform bone: {unknown}")
@@ -146,8 +217,9 @@ def bind(char: dict, body, rig) -> dict:
         idw_split(out.pop(IDW), cfg["idw_bones"])
     for region in regions:
         k = _smooth_box(co, region["box"], region["falloff"])
-        total = sum(out.values())
-        for name in out:
+        sources = [name for name in region.get("from", out) if name in out]
+        total = sum(out[name] for name in sources)
+        for name in sources:
             out[name] *= 1.0 - k
         if "bones" in region:
             idw_split(k * total, region["bones"])

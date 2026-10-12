@@ -7,12 +7,13 @@ const FIELDS := ["schema","seed","revision","day","minute","weather","season","p
 ## Only the current schema is read; older formats were retired together
 ## with the single save slot (user decision 2026-09-24). Schema 6 (before the
 ## matter memory, A3) gains an empty memory per player, schema 7 (before the
-## status effects) an empty effect list; retired element ids are rewritten in
+## status effects) an empty effect list, schema 8 (before stacking effects)
+## one stack per running effect; retired element ids are rewritten in
 ## place (element palette v2). `migrated` is true when any step changed
 ## something.
 static func migrate(value: Variant) -> Dictionary:
 	if not value is Dictionary:
-		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","detail":World.STATE_SCHEMA}
 	var state: Dictionary = value.duplicate(true)
 	var migrated := false
 	if state.get("schema")==6 and state.get("players") is Dictionary:
@@ -25,8 +26,13 @@ static func migrate(value: Variant) -> Dictionary:
 		for actor: Variant in state.players.values():
 			if actor is Dictionary and not actor.has("effects"): actor["effects"] = []
 		migrated = true
+	if state.get("schema")==8 and state.get("players") is Dictionary:
+		state.schema = 9
+		for actor: Variant in state.players.values():
+			if actor is Dictionary: StatusEffects.with_stacks(actor.get("effects"))
+		migrated = true
 	if state.get("schema")!=World.STATE_SCHEMA:
-		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","message":DuskrootLocale.t("MSG_SAVE_SCHEMA") % World.STATE_SCHEMA}
+		return {"ok":false,"code":"INCOMPATIBLE_SCHEMA","detail":World.STATE_SCHEMA}
 	if migrate_elements(state): migrated = true
 	return {"ok":true,"state":state,"migrated":migrated}
 

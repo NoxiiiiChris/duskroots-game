@@ -3,6 +3,8 @@ shader_type canvas_item;
 // parallax star layers drift slowly and twinkle; now and then a calm
 // shooting star crosses. Everything is drawn on a coarse pixel grid
 // (`grid` = screen / pixel scale) and derived from TIME only.
+// Nebula (menu codex mockup v3, user 2026-10-07): purple fbm clouds behind
+// the stars, with a checker dither on their thin outer edge.
 
 uniform vec2 grid = vec2(480.0, 300.0);
 uniform vec4 sky_top : source_color = vec4(0.020, 0.024, 0.060, 1.0);
@@ -11,6 +13,19 @@ uniform vec4 nebula_color : source_color = vec4(0.28, 0.16, 0.42, 1.0);
 uniform vec4 star_warm : source_color = vec4(1.00, 0.93, 0.80, 1.0);
 uniform vec4 star_cool : source_color = vec4(0.72, 0.84, 1.00, 1.0);
 uniform float drift = 1.6;
+// Cloud size in grid pixels (wider than tall) and its drift in noise units
+// per second: slower than the farthest star layer.
+uniform vec2 nebula_scale = vec2(70.0, 50.0);
+uniform float nebula_drift = 0.004;
+
+const int NEBULA_OCTAVES = 4;
+const float NEBULA_OCTAVE_OFFSET = 31.0;
+// Clouds start at the noise mean; the gain sets how fast they thicken and
+// the cap how much of the sky colour always shows through.
+const float NEBULA_LEVEL = 0.5;
+const float NEBULA_GAIN = 2.2;
+const float NEBULA_CAP = 0.55;
+const vec2 NEBULA_DITHER_BAND = vec2(0.02, 0.05);
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -21,6 +36,20 @@ float noise(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Value-noise fbm, normalised to 0..1.
+float fbm(vec2 p) {
+	float value = 0.0;
+	float amplitude = 0.5;
+	float total = 0.0;
+	for (int octave = 0; octave < NEBULA_OCTAVES; octave++) {
+		value += amplitude * noise(p + float(octave) * NEBULA_OCTAVE_OFFSET);
+		total += amplitude;
+		amplitude *= 0.5;
+		p *= 2.0;
+	}
+	return value / total;
 }
 
 // One star layer: at most one star per `cell`, some with a small cross.
@@ -65,10 +94,10 @@ void fragment() {
 	float t = TIME;
 	vec2 uv = px / grid;
 	vec3 col = mix(sky_top.rgb, sky_bottom.rgb, uv.y);
-	// Faint drifting nebula, posterised to keep the pixel look.
-	float cloud = noise(px * 0.012 + vec2(t * 0.004, 0.0)) * 0.6 + noise(px * 0.03 - vec2(0.0, t * 0.003)) * 0.4;
-	cloud = floor(smoothstep(0.55, 0.95, cloud) * 4.0) / 4.0;
-	col = mix(col, nebula_color.rgb, cloud * 0.22);
+	// Drifting nebula; every second pixel of its thin edge stays sky.
+	float cloud = max(0.0, fbm(px / nebula_scale + vec2(t * nebula_drift, 0.0)) - NEBULA_LEVEL) * NEBULA_GAIN;
+	bool edge_gap = mod(px.x + px.y, 2.0) > 0.5 && cloud > NEBULA_DITHER_BAND.x && cloud < NEBULA_DITHER_BAND.y;
+	if (!edge_gap) col = mix(col, nebula_color.rgb, min(NEBULA_CAP, cloud));
 	for (float layer = 0.0; layer < 3.0; layer += 1.0) {
 		vec4 s = stars(px, 5.0 + layer * 4.0, 0.34 - layer * 0.08, drift * (0.35 + layer * 0.45), layer, t);
 		col = mix(col, s.rgb, s.a);

@@ -54,6 +54,28 @@ lava as a second liquid of the A4.7 stream system, approved by the user) and
 merged into `main` on 2026-09-30 (`8ae9bd6d`). Build state, verification and
 open points: [progress/fragment-mobs.md](../progress/fragment-mobs.md).
 
+### 8.1a Cave creatures and elementals (user 2026-10-09)
+
+For the caves of A4.8 the user picked four creatures: the **Hohlspinne** (lurks on a thread from above and on
+walls, hunts in the dark and backs off from light; its crescent wears the rift's element), the
+**Glimmfalter** (a peaceful glowing swarm that wanders from find to find; single moths are vulnerable), the
+**Erzknacker** (an armoured beetle that carries its vein's ore and defends the vein) and the **Kiesel-Molch**
+with cave spawns. On the same day the user added **elementals**: floating figures after the user's image for
+all eight elements, each with its lower body in a whirl of its element. They are the caves' **mini bosses**:
+one per element for now (the mage is dropped for the time being), 1.90 m, resting as a heap that puts itself
+together when the player enters its chamber. They are built in their own sessions; look, clip list, the
+fist's behaviour, values, names, drops and the chamber rule were decided on 2026-10-10 (the brief's third table).
+
+None of them has a Meshy model: they are **self-modelled in Blender** through the pixel pipeline, with no
+triangle limit and at the highest quality. Every decision (looks, sizes, behaviour, clip lists, paces, the
+model gate with the rebuilt Glimmfalter) is in
+[domains/entities/cave-creatures-brief.md](../domains/entities/cave-creatures-brief.md); how the models are
+built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-09: the three models, their
+rigs and all clips are approved and exported as runtime v1 (with the web lump and the rock splinters as small
+figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is built (2026-10-10:
+actors, minds, the key-ramp swap, cave spawns; brief, "The game package as built"; the user's play test is open).
+The cave space and the spawn sites belong to the cave package.
+
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
 
 The Sylvaroth locomotion review (gaits with start and stop transitions, the
@@ -70,6 +92,12 @@ Moosling, Fadenfuchs, Glutkäfer, Eisschnepfe, Kiesel-Molch) did not meet it;
 the package that brings them to it is worked figure by figure, each figure in
 its own session with its own questions, review and approval (user 2026-10-02;
 state and decisions in "Locomotion rework package" at the end of this section).
+Done and approved: Moosling, Rifthollow, Fadenfuchs, Kiesel-Molch and, since
+2026-10-08, the Glutkäfer (tripod walk and scuttle, quick step turns instead
+of a hop, a natural stance, an extended rig, four idle variants; details in
+`docs/pipeline/README.md` "Glutkäfer (runtime v2)"), the Eisschnepfe
+(2026-10-09) and, as the last figure, the Slime (2026-10-09): the package is
+complete.
 
 **One world-contact rule for all actors** (player, every mob, Ancients, future
 ones):
@@ -125,8 +153,8 @@ WP2 as built:
   walk through the gait's stop and emits `blocked(at)` before `arrived`).
 - **Lava:** fragment mobs as before (burn by their flame factor, stop at the
   edge unless immune); the Slime now burns (`DuskrootWorld.LAVA_DPS`) and keeps
-  out of lava (a flame slime burns at half, `DuskrootWorld.FLAME_LAVA_FACTOR`,
-  and is not immune); Moosling and Fadenfuchs keep out of lava but take no
+  out of lava (a flame slime is at home in it since 2026-10-09: it neither
+  burns nor stops); Moosling and Fadenfuchs keep out of lava but take no
   damage (they have no hurt or death path).
 - **Companion** (tamed Moosling): jumps to the player only beyond 30 m (was
   22 m, and also whenever it was stuck for 1.2 s or the player stood on
@@ -233,8 +261,11 @@ implementation and numbers in
   occupancy.
 - **Terrain dents and plots:** the world actor touches no column on any
   rift-core plot, the player's own included (`StructureAuthority.terrain_locked`);
-  props and structures stay protected, and water a dent lets in stops at a
-  plot's edge. `TerrainEditAuthority.WORLD_ACTOR`
+  props and structures stay protected. Water a dent lets in follows the
+  water model of A4.8 (`TerrainWater`: it runs where the ground leads it,
+  onto a plot too where the plot's own ground lies lower; user 2026-10-04:
+  the water follows the terrain, a plot's edge does not hold it).
+  `TerrainEditAuthority.WORLD_ACTOR`
   ("world"): `TerrainEditAuthority.submit` refuses the actor name "world"
   (reason `unknown_actor`); only host code edits as the world, through
   `submit_as_world` (only op "set" with fit "cut", no props), reached by
@@ -314,7 +345,7 @@ implementation and numbers in
   only); `CameraTremor` has no settings entry; the locomotion rework package
   for the Rifthollow and the existing mobs is in progress, figure by figure
   (see "Locomotion rework package" below; shared foundation and Moosling done,
-  user 2026-10-02; Rifthollow done, approved 2026-10-03); the new sounds of the blows come later with the audio
+  user 2026-10-02; Rifthollow done, approved 2026-10-03; Fadenfuchs done, approved 2026-10-04; Kiesel-Molch done, approved 2026-10-06; Glutkäfer done, approved 2026-10-08; Eisschnepfe done, approved 2026-10-09); the new sounds of the blows come later with the audio
   package (user 2026-10-02).
 
 #### Locomotion rework package (user 2026-10-02)
@@ -324,10 +355,89 @@ Glutkäfer, Eisschnepfe, Kiesel-Molch brought to the locomotion quality rule) is
 worked figure by figure, each figure in its own session with its own questions,
 review and approval (user 2026-10-02). Order: the shared foundation plus the
 Moosling (done, approved 2026-10-02), the Rifthollow (done, approved
-2026-10-03), then Fadenfuchs, Kiesel-Molch, Glutkäfer, Eisschnepfe and Slime
-(open; next the Fadenfuchs, in a fresh session). Per figure the user is
+2026-10-03), the Fadenfuchs (done, approved 2026-10-04, branch
+`claude/great-mclaren-a7a115`, in main since 2026-10-06), the Kiesel-Molch
+(done, approved 2026-10-06, branch `claude/relaxed-wright-e276c2`: walk 8
+poses, the ram sprint a planned bound run along the eight directions, a heavy
+hop turn in a fight, pace by size, one pivot; `FragmentStride` leads a fragment
+mob whose export brings gaits), the Glutkäfer (done, approved 2026-10-08,
+branch `claude/peaceful-stonebraker-60b8a2`: a tripod walk of 6 poses and a
+scuttle of 4 for the chase, quick step turns in a fight instead of a hop, a
+natural stance for every clip, an extended rig, a reworked idle with four
+variants and their sounds, the bite standing, pace by size, one pivot), the
+Eisschnepfe (done, approved 2026-10-09, branch `claude/bold-greider-c32efc`:
+the rule read for a bird: a planned hop of 6 poses and hop turns on the
+ground; in the air its body flies on smoothly and its wing poses change at the
+100 ms beat (`FragmentFlight`: flap, glide, hover, climb, sink, banked curves,
+an octant per clip), the takeoff and landing clips carry the height at the
+ground, an attack starts on a beat facing its prey; wings of 10 bones, stance
+B, four perch variants, three versions of the wing beat and two of the dive, a
+third attack (the Eissplitter-Salve with `IceShard`, the first flying object,
+test values), pace by size also in the air, one pivot, 13 new sounds), and
+last the Slime (done, approved 2026-10-09, branch
+`feature/slime-locomotion-variety`: the rule read for a body without feet: the
+way lies in the air alone, the base stands on the ground and the body steps
+on with each pose of a flight; a calm hop of 8 poses as before and a chain of
+6 poses for the chase (0.95 and 1.27 m/s), starts, stops, curves at the
+takeoff, changes, a small hop per octant on the spot and one high hop to its
+foe in a fight; the lunge keeps its poses, timing and events, its way lies in
+its flight and its length follows the size class's reach; a class's hops
+follow its body; two more looks of the lunge, four idle variants, two kinds
+of swing-after bones, a second attack (the gel spit with `GelLump`, test
+values; `MobProjectile` is the shared base with `IceShard`), sounds pitched by
+the size). **The package is complete (2026-10-09).** Per figure the user was
 asked how the rule reads for it (Slime hops, Eisschnepfe flies and hops,
 Fadenfuchs runs and jumps, Kiesel-Molch rams).
+
+**Slime forms (user 2026-10-09, with the Slime's rework):** a Slime wears a
+form by its element, so the element reads from the silhouette. One table
+(`tools/blender_pixel/characters/slime/character.json` `forms`, exported with
+the plain Slime and read by `SlimeForm`) says how a form is built and what the
+game shows of it. Built: the leaf sprout (nature), the magma cracks (flame; the
+glow runs through the cracks by a shader and lights the ground), the puddle
+body (water), the halo (sun; a ring of light and a real light). Element effects
+as test values: frost chills by touch and spit, a flame Slime's lunge leaves
+embers, the puddle form runs flat under some of the player's blows. Built in
+the second batch (user 2026-10-09, picked on a test sheet): ice spikes (frost,
+picked over a crown), a stone cap (earth), a glowing core (star; it glows
+through the gel from every side, with a real light) and a crystal shell
+(moon). Every element has its form. Put back: the drop shape (its build plan
+stays in `character.json` `forms_later`); later the animal ears with a tail,
+the antennae with wings and the propeller; event slimes (the pumpkin face, the
+layered one) later still. Details:
+`docs/pipeline/README.md` "Slime (runtime v4, approved 2026-10-09)".
+
+**Slime spawn behaviour and habitat (user 2026-10-09, built the same day;
+rules in `SlimeHabitat`, lived by `SlimeBrain`, spawned by `MobDirector`).**
+Each point was asked with options:
+- **Habitat by biome, weighted:** a chunk holds slimes with 30 % as before.
+  At the planned spot the surface biome decides: 60 % carry the home element
+  (grass, grove and forest nature; stone and desert earth; swamp water; ash
+  flame; snow frost; a lake and its bank water, its ice frost), the other
+  four base elements 10 % each.
+- **Small groups:** one slime in 40 %, two in 40 %, three in 20 % of the
+  spawns, one element and one level, sizes mixed, at most one large. The
+  group answers together: what one sees or feels, all of them chase.
+- **The celestial elements by the time of day:** 0.9 % as before, always
+  alone; sun 07:00 to 17:00, star 05:00 to 07:00 and 17:00 to 19:00, moon
+  19:00 to 05:00 (test values). Out of its time and out of a fight a slime
+  melts away (no defeat, no essence) and rises again in its time.
+- **Home ground:** a slime keeps to the biome it was born in, whatever its
+  element (shores, lakes and ice are everybody's): it wanders there alone,
+  follows its foe about 5 m beyond the border, then comes home and gives no
+  chase by itself for 6 s. The 14 m leash stays.
+- **A life of their own:** water does not slow a water slime and it likes to
+  wander to a shore; lava neither burns nor slows nor stops a flame slime;
+  snow does not slow a frost slime and it does not sink into it; the leaf
+  slime sleeps at night (clips `sleep_start`, `sleep`, `sleep_stop`, eyes
+  shut) and is woken by a blow, its foe within 2.5 m, a rift-tool noise
+  within 12 m, a waking mate or the morning.
+- **Caves and dungeons (user 2026-10-09):** once the caves and the dungeons
+  exist (A4.8 and after), slimes get spawns of their own there, so the forms
+  can be used underground too; rules and forms for it are asked then.
+Note for the build: wild slimes come from the seed, so new spawn rules change
+which slime stands where in existing worlds; saves are not touched (defeats
+are kept by spawn id).
 
 Binding decisions for every figure (user 2026-10-02): every gait gets a start
 out of the stance, a stop after the left and the right strike, gait-change
@@ -366,7 +476,7 @@ limits: a gait pair without its own change clip goes through stop and start
 not curve (octant hysteresis); the mobs not reworked yet keep their
 per-direction pivot until their turn.
 
-Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v4/`; approved
+Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v5/` since 2026-10-10, which adds the two rift clips to v4; approved
 2026-10-03/04, merged into main 2026-10-04): paces stay (walk 1.9, run 3.9 m/s; physics, movement and input
 untouched). The legs are short, so every planned gait strikes at most 0.125
 master m ahead of the rest spot and the hips drop until each leg reaches its
@@ -389,3 +499,24 @@ player); `PlayerStride` advances the poses by the body's way (the player is
 physics-driven, no `GaitWalker`). Known limits: trudging on snow and the swim
 gait's rest were not seen deliberately in the game. Details:
 [docs/pipeline/README.md](../../docs/pipeline/README.md) "Rifthollow (runtime v4".
+
+Fadenfuchs (runtime `game/assets/runtime/creatures/fadenfuchs/v2/` and
+`v2_juvenile/`, approved by the user 2026-10-04, branch
+`claude/great-mclaren-a7a115`, in main since 2026-10-06): walk 0.3 m/s (8
+poses; the curious approach walks at it too, before 0.24), a new trot of 1.0
+m/s (4 poses; wander legs of 3 m or more, later the companion's follow) and the
+gallop of the flight at 2.6 m/s (6 poses); 40 planned clips, 173 poses, all
+at 100 ms (starts, stops after either exit strike, curves, gait changes,
+45 degree step turns, a hop turn in a hurry); one pivot for every direction;
+its own step sound every 0.3 m of the way, a print, dust or splash with every
+paw (`GaitWalker`, `ActorContact`, `ActorFeet`); the juvenile walks the same
+clips at 70 % of the pace (before 85 %); the pounce clip stays and the game
+moves the body pose by pose in its three air poses (0.9 m), never toward lava.
+The tail runs a wave from root to tip (5 bones; 8 showed no difference) in
+every gait and in the nine keyed clips, which were re-rendered and approved
+again. No Godot window in this package (user 2026-10-04); open for the user's
+play test: the walk in the generated world, the trot on wander legs, the
+pounce's stepped leap, the hop turn out of a rest, landings on steps, the one
+pivot against the old standing position. Open question (audio, asked, not
+decided): own sounds for the hop turn and the gallop. Details:
+[docs/pipeline/README.md](../../docs/pipeline/README.md) "Fadenfuchs (runtime v2".

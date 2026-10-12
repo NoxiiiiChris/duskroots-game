@@ -37,6 +37,8 @@ var hovering: Array[Node3D] = []
 var plate_look := PlateLook.new()
 var piece_view := StructurePieces.new()
 var cutaway: StructureCutaway
+## The A4.8 depth view (gorges, craters, sinkholes, dug pits).
+var depth_view := DepthCutaway.new()
 var _lines_shown := false
 var _time := 0.0
 
@@ -51,6 +53,8 @@ func configure(owner_world: GeneratedWorld) -> void:
 	cutaway.name = "Cutaway"
 	cutaway.view = self
 	add_child(cutaway)
+	depth_view.authority = world.authority
+	depth_view.cave = world.cave!=null
 	_preview_line = MeshInstance3D.new()
 	_preview_line.name = "PlotPreview"
 	_preview_line.material_override = StructureLooks.line_material()

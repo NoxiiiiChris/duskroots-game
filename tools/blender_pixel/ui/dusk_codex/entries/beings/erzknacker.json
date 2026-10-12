@@ -1,0 +1,55 @@
+{
+  "layout": "being",
+  "order": 7,
+  "name": {
+    "de": "Erzknacker",
+    "en": "Ore Cracker"
+  },
+  "kind": {
+    "de": "Panzerkäfer · Höhlenwesen",
+    "en": "Armoured beetle · Cave being"
+  },
+  "level": 7,
+  "element": "earth",
+  "elements": [
+    "earth"
+  ],
+  "sprite": "erzknacker/v1",
+  "hearts": 4,
+  "stats": [
+    4,
+    4,
+    2
+  ],
+  "variants": [
+    {
+      "sprite": "erzknacker/v1",
+      "element": "earth",
+      "hidden": false
+    }
+  ],
+  "home": {
+    "de": "Höhlen, an Erzadern",
+    "en": "Caves, at ore veins"
+  },
+  "size": {
+    "de": "1,1 m lang",
+    "en": "1.1 m long"
+  },
+  "nature": {
+    "de": "Friedlich, bis man an sein Erz geht",
+    "en": "Peaceful until its ore is touched"
+  },
+  "rule": {
+    "de": "Trägt das Erz seiner Ader",
+    "en": "Carries the ore of its vein"
+  },
+  "lore": {
+    "de": "Er frisst sich an seiner Ader satt, bis ihm das Erz als Kristall aus dem Rücken wächst. Wer nur vorbeigeht, den beachtet er nicht. Wer an seine Ader geht, hört erst die Zangen klacken.",
+    "en": "It feeds on its vein until the ore grows from its back as crystal. Whoever only passes is nothing to it. Whoever touches its vein first hears the mandibles clack."
+  },
+  "hint": {
+    "de": "In der Tiefe sprühen Funken, wo niemand schürft.",
+    "en": "Deep down, sparks fly where nobody is mining."
+  }
+}

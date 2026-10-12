@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://scripts/world/wind_gusts.gdshaderinc"
 // Upright (Y-billboard) pixel-art prop with wind sway. Geometry never bends:
 // each texel row is shifted by a whole number of texels, more towards the
 // top (trunks stay planted), on stepped time, so the sprite keeps crisp
@@ -56,17 +58,31 @@ uniform float debug_ground = -1.0;
 uniform float tex_width = 32.0;
 uniform float tex_height = 32.0;
 uniform float pad = 4.0;
-// Global gust strength (set by the wind system; 1.0 = normal breeze).
-uniform float wind_strength = 1.0;
+// The wind (wind_gusts.gdshaderinc: its strength follows the weather, and a
+// gust band bends the prop a step further with it, as it bends the cover).
 uniform float max_sway_px = 3.0;
 uniform float step_fps = 8.0;
 uniform float sway = 1.0;
+// A gust adds this share of the prop's sway.
+uniform float gust_share = 0.5;
+// Water plants (user 2026-10-08: props answer the water): a plant under
+// water (swell 1) wiggles slowly with the water instead of the wind, along
+// its whole height; a plant standing in running water (flow 1: a brook, a
+// river's current) sways twice as fast.
+uniform float swell = 0.0;
+uniform float swell_rate = 0.9;
+uniform float flow = 0.0;
 // Shakes (WorldPropScatter.shake: a blow struck the ground nearby): x, z,
-// start time (s, the clock of shake_now) and radius (m; 0 = unused). A prop
-// inside one rocks for shake_seconds, harder the nearer it stands, in whole
-// texels like the wind; stiff props (rocks) tremble by stiff_share of it.
-uniform vec4 shakes[4];
-uniform float shake_now = 0.0;
+// start time (s, the clock of prop_shake_now) and radius (m; 0 = unused). A
+// prop inside one rocks for shake_seconds, harder the nearer it stands, in
+// whole texels like the wind; stiff props (rocks) tremble by stiff_share of
+// it. A touch (WorldPropScatter.touch: a body brushed the prop or ran into
+// it) is a shake of the prop's own spot with a kick: the prop swings out
+// that way first (positive: towards the screen's right) by the kick's
+// share, then back and forth.
+uniform vec4 shakes[16];
+uniform float shake_kicks[16];
+global uniform float prop_shake_now;
 uniform float shake_seconds = 1.2;
 uniform float shake_hz = 5.0;
 uniform float shake_px = 4.0;
@@ -123,27 +139,35 @@ void vertex() {
 	facing_axis = facing;
 	phase = dot(NODE_POSITION_WORLD.xz, vec2(0.37, 0.23));
 	shake = 0.0;
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < 16; i++) {
 		vec4 s = shakes[i];
 		if (s.w <= 0.0) continue;
-		float age = floor((shake_now - s.z) * step_fps) / step_fps;
+		float age = floor((prop_shake_now - s.z) * step_fps) / step_fps;
 		if (age < 0.0 || age >= shake_seconds) continue;
 		float dist = distance(NODE_POSITION_WORLD.xz, s.xy);
 		if (dist >= s.w) continue;
-		shake += (1.0 - dist / s.w) * (1.0 - age / shake_seconds) * sin(age * shake_hz * 6.2831853 + phase);
+		float kick = shake_kicks[i];
+		float swing = kick == 0.0 ? sin(age * shake_hz * 6.2831853 + phase) : kick * cos(age * shake_hz * 6.2831853);
+		shake += (1.0 - dist / s.w) * (1.0 - age / shake_seconds) * swing;
 	}
 }
 
 void fragment() {
+	// A prop standing in the depth view's dithered ground dithers whole.
+	if (cutaway_view_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	float padded = tex_width + 2.0 * pad;
 	float tx = floor(UV.x * padded) - pad;
 	float ty = floor(UV.y * tex_height);
 	float t = floor(TIME * step_fps) / step_fps;
-	float wave = 0.65 * sin(t * 1.3 + phase) + 0.35 * sin(t * 2.9 + phase * 1.7);
+	float rate = 1.0 + flow;
+	float wave = 0.65 * sin(t * 1.3 * rate + phase) + 0.35 * sin(t * 2.9 * rate + phase * 1.7);
 	// 0 at the bottom row, 1 at the top row.
 	float up = 1.0 - (ty + 0.5) / tex_height;
+	// In the air the weather's wind and its gusts move the prop, under water the swell.
+	float gust = wind_gust(NODE_POSITION_WORLD.xz, t, 0.0) * wind_side(right_axis.xz);
+	float moved = mix((wave + gust * gust_share) * world_wind * pow(up, 1.8), sin(t * swell_rate + phase) * pow(up, 1.1), swell);
 	// Never beyond the quad's spare texels (wind and a shake together).
-	float shift = clamp(floor(wave * sway * wind_strength * max_sway_px * pow(up, 1.8) + shake * shake_px * max(sway, stiff_share) * pow(up, 1.2) + 0.5), -pad, pad);
+	float shift = clamp(floor(moved * sway * max_sway_px + shake * shake_px * max(sway, stiff_share) * pow(up, 1.2) + 0.5), -pad, pad);
 	float sx = tx - shift;
 	if (mirrored) sx = tex_width - 1.0 - sx;
 	if (sx < 0.0 || sx >= tex_width) discard;

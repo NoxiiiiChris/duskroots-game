@@ -36,8 +36,6 @@ signal landed(blow: Dictionary, report: Dictionary)
 
 const GROUP := "world_impacts"
 const Player := preload("res://scripts/gameplay/player.gd")
-## The local player's id at the world authority (co-op attribution comes with A5).
-const LOCAL := "local"
 ## A push of this speed or more (m/s) throws a player back (StatusEffects
 ## "knockback": the knockback clip, over ActorContact.PUSH_SECONDS like a
 ## creature); a lighter blow only nudges (StatusEffects "nudge": a small
@@ -141,12 +139,12 @@ func _hit_player(blow: Dictionary, report: Dictionary) -> void:
 	report.player = true
 	if authority==null: return
 	var damage := float(blow.get("damage",0.0))
-	if damage>0.0 and authority.damage_player(LOCAL,damage) and player.has_method("show_hurt"): player.show_hurt(blow.at)
+	if damage>0.0 and authority.damage_player(player.actor_id,damage,str(blow.get("element",""))) and player.has_method("show_hurt"): player.show_hurt(blow.at)
 	var source := str(blow.get("name",""))
 	var shoved := false
 	for effect: Dictionary in blow.get("effects",[]):
 		var dir: Array = effect.get("dir",[0.0,0.0])
-		authority.apply_effect(LOCAL,str(effect.id),float(effect.duration),float(effect.magnitude),source,Vector2(float(dir[0]),float(dir[1])))
+		authority.apply_effect(player.actor_id,str(effect.id),float(effect.duration),float(effect.magnitude),source,Vector2(float(dir[0]),float(dir[1])),true)
 		shoved = shoved or StatusEffects.kind(str(effect.id))=="push"
 	# A blow with a push moves the player, unless its own effects do: a hard
 	# one throws, a light one nudges.
@@ -154,8 +152,8 @@ func _hit_player(blow: Dictionary, report: Dictionary) -> void:
 	if push<=0.0 or shoved: return
 	var away := _away(blow,player.global_position)
 	var dir := Vector2(away.x,away.z)
-	if push>=THROW_MIN_PUSH: authority.apply_effect(LOCAL,"knockback",ActorContact.PUSH_SECONDS,push,source,dir)
-	else: authority.apply_effect(LOCAL,"nudge",NUDGE_SECONDS,push,source,dir)
+	if push>=THROW_MIN_PUSH: authority.apply_effect(player.actor_id,"knockback",ActorContact.PUSH_SECONDS,push,source,dir)
+	else: authority.apply_effect(player.actor_id,"nudge",NUDGE_SECONDS,push,source,dir)
 
 ## A creature in the blow: one that fights takes the hit by its own rule
 ## (take_hit(damage, from, element, push, attacker): damage by its
@@ -174,6 +172,8 @@ func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary) -> void:
 func _dent(at: Vector3, dent: Dictionary) -> void:
 	var generated := world as GeneratedWorld
 	if generated==null or generated.authority==null: return
+	# A blow in a tunnel leaves the land above it alone.
+	if generated.ground.roofed(at): return
 	var radius := minf(float(dent.radius),DENT_MAX_RADIUS)
 	var centre := TerrainEdits.column_at(at.x,at.z)
 	var span := ceili(radius/TerrainEdits.COLUMN_METRES)

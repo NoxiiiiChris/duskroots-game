@@ -12,8 +12,13 @@ extends RefCounted
 const DEFAULT_ROOT := "user://duskroot/worlds"
 const DESCRIPTOR_FILE := "world.json"
 const SAVE_FILE := "save.json"
-## Terrain edit region files (TerrainEdits), the only allowed subfolder.
+## Terrain edit and structure region files, the only allowed subfolder.
 const EDITS_FOLDER := "edits"
+## A world's caves (A4.8): one folder per rift id beside the edits.
+const CAVES_FOLDER := "caves"
+## What a world writes into its edits folder: terrain regions (TerrainEdits),
+## structure regions (StructureLayer) and their interrupted temp files.
+const EDITS_SUFFIXES: Array[String] = [".dked",".dked.tmp",".dkst",".dkst.tmp",".dkhl",".dkhl.tmp",".dkcommit",".dkcommit.tmp"]
 const MAX_DESCRIPTOR_BYTES := 16384
 const MAX_WORLDS := 200
 
@@ -29,6 +34,13 @@ func folder_for(world_id: String) -> String:
 
 func save_path(descriptor: WorldDescriptor) -> String:
 	return folder_for(descriptor.world_id)+"/"+SAVE_FILE
+
+func stats_path(descriptor: WorldDescriptor) -> String:
+	return WorldStats.path_in(folder_for(descriptor.world_id))
+
+## The world's local play statistics (never null; read only).
+func stats(descriptor: WorldDescriptor) -> WorldStats:
+	return WorldStats.read(stats_path(descriptor))
 
 ## Valid worlds, most recently created first. Unreadable folders are listed
 ## in `broken` and never touched.
@@ -111,17 +123,36 @@ func delete(world_id: String) -> Dictionary:
 	if inside.get_base_dir()!=parent or not DirAccess.dir_exists_absolute(folder): return _failure(DuskrootLocale.t("MSG_WORLD_NOT_FOUND"))
 	if find(world_id)==null: return _failure(DuskrootLocale.t("MSG_WORLD_UNREADABLE"))
 	for sub: String in DirAccess.get_directories_at(folder):
+		if sub==CAVES_FOLDER and _only_caves(folder+"/"+sub): continue
 		if sub!=EDITS_FOLDER or not DirAccess.get_directories_at(folder+"/"+sub).is_empty(): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
-	var error := OK
+	# Everything is checked before anything is removed.
 	if DirAccess.dir_exists_absolute(folder+"/"+EDITS_FOLDER):
-		# Only the world's own edit files (regions and interrupted temp files).
 		for file: String in DirAccess.get_files_at(folder+"/"+EDITS_FOLDER):
-			if not (file.ends_with(".dked") or file.ends_with(".dked.tmp")): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
+			if not _own_edits_file(file): return _failure(DuskrootLocale.t("MSG_WORLD_CONTENT"))
+	var error := OK
+	if DirAccess.dir_exists_absolute(folder+"/"+CAVES_FOLDER):
+		for cave: String in DirAccess.get_directories_at(folder+"/"+CAVES_FOLDER):
+			error = _remove_folder(folder+"/"+CAVES_FOLDER+"/"+cave)
+			if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
+		error = _remove_folder(folder+"/"+CAVES_FOLDER)
+		if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
+	if DirAccess.dir_exists_absolute(folder+"/"+EDITS_FOLDER):
 		error = _remove_folder(folder+"/"+EDITS_FOLDER)
 		if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
 	error = _remove_folder(folder)
 	if error!=OK: return _failure(DuskrootLocale.t("MSG_WORLD_DELETE_PARTIAL") % error_string(error))
 	return {"ok":true,"message":DuskrootLocale.t("MSG_WORLD_DELETED")}
+
+## Whether `folder` holds nothing but the world's own caves: one flat folder
+## per rift id with region files of edits and structures and the cave's
+## memory (and interrupted temp files) only.
+static func _only_caves(folder: String) -> bool:
+	if not DirAccess.get_files_at(folder).is_empty(): return false
+	for cave: String in DirAccess.get_directories_at(folder):
+		if TerrainRifts.region_from_id(cave)==null or not DirAccess.get_directories_at(folder+"/"+cave).is_empty(): return false
+		for file: String in DirAccess.get_files_at(folder+"/"+cave):
+			if not _own_edits_file(file) and not CaveMemory.own_file(file): return false
+	return true
 
 ## Removes the files of one flat folder, the descriptor last so an
 ## interrupted delete stays listable, then the folder itself.
@@ -134,6 +165,11 @@ func _remove_folder(folder: String) -> Error:
 		var error := DirAccess.remove_absolute(folder+"/"+file)
 		if error!=OK: return error
 	return DirAccess.remove_absolute(folder)
+
+static func _own_edits_file(file: String) -> bool:
+	for suffix: String in EDITS_SUFFIXES:
+		if file.ends_with(suffix): return true
+	return false
 
 static func _failure(message: String) -> Dictionary:
 	return {"ok":false,"message":message}

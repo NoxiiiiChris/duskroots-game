@@ -1,0 +1,415 @@
+# Performance clean-up plan
+
+State of 2026-10-11. Branch `feature/perf-streaming` (worktree
+`.claude/worktrees/perf-streaming`), not merged. This plan continues the
+code audit of 2026-10-09; the older measuring log is
+`Documentation/progress/performance.md`.
+
+## 1. The user's requirements
+
+- Fix the lag when a world is created and while walking; the world loading
+  in must not be noticeable.
+- **No visual loss.** A change that can alter the picture is shown as
+  before/after pictures with frame times and is taken only when the user
+  releases it. The default of every graphics setting keeps today's picture.
+- Graphics choices are **settings**, so stronger devices keep the choice,
+  and they are **integrated cleanly into the menu** (section 5).
+- Efficient and good-looking: no setting may exist only to hide a defect.
+- **Everything built here must work in multiplayer** (user 2026-10-10):
+  graphics settings and their statics are this device's presentation only,
+  never world state; nothing a worker or a skipped rebuild decides may
+  change what the simulation or another player sees (the cover, the shadow
+  walls and the streaming order are derived from seed, edits and props, the
+  same on every device); headless servers run the same paths.
+- Test cadence (2026-10-09): per package only the affected suites. The full
+  suite runs **once at the very end** of this plan, never before each
+  commit; other sessions run suites and renders on the same machine.
+- Questions on look, naming, defaults and scope go to the user through
+  AskUserQuestion, never decided here.
+
+## 2. What is built (commits on the branch)
+
+| Commit | Content |
+|---|---|
+| `6001f1805` | Scatter memo of neighbour chunks, one starter search per world, spawns as chunk jobs |
+| `5858c594f` | `CreatureFrameLoader`: a kind's frames load on threads before its first spawn |
+| `db4e82adb` | One shared `WorldPropCatalog` per run, parsed on the title |
+| `c9651333d` | Setting `graphics/terrain_shadows` (full, efficient, fast; default full), `TerrainShadowMesh`, `TerrainShadowField`, graphics page groups Display and Quality |
+| `5a1634c85` | Package 2: `GraphicsQualitySettingsAdapter` owns the quality ids, preset row, steps named High, Medium, Low |
+| `816f8cde0` | `test_cover_fingerprint.gd`: the tufts of the nine chunks round the spawn of seed 1, tuft for tuft |
+| `6424a8841` | Package 4: a neighbour's arrival rebuilds a border quadrant only when its `GroundCoverInputs.signature` changed |
+| `04a14e878` | Package 4: `GroundCoverBuild` plan (main), grow (worker), finish (main); one quadrant grows at a time |
+| `7737c5ee2` | Package 5: a released chunk's mesher task is reaped, never waited for; the job loop checks its budget before a job; the cover's tone masks are built on a worker from the title on |
+| `2548a7001` | Package 5: a chunk's water plants are planned on a worker (`WorldPropField._plan_water`) |
+| `5edf84cf4` | `main` (`e8f03572d`) merged into the branch |
+| `76c28794a` | Package 5: the scatter is planned on the chunk's generation task (`WorldPropPlan`), the live tests follow when the chunk is resident; the catalogue's kind pools are read-only; two fixes from the Codex review (cover signature: pools and bare bands; `TerrainShadowField.admitted`) |
+| `f0afacac6` | Package 5: the ruins are planned on the generation task too (`RuinSites` caches locked); `place()` records its parts |
+| `996afe704` | `tests/frame_phases.gd`: a frame's phases stamped by the tool; `measure_streaming.gd` prints the worst frames split by them |
+
+Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
+`test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`,
+`test_chunk_plans.gd`. Tools: `tests/measure_streaming.gd` (the walk),
+`tests/measure_terrain_shadows.gd` (the shadow steps and their pictures),
+`tests/measure_picture_cost.gd` (what each part of the picture costs),
+`tests/frame_phases.gd` (their shared phase stamps).
+
+Package states: 1 done (readings in the log; the before and after only by
+its order), 2 done, 3 closed (seam walls struck by the user 2026-10-10; the
+separate render thread tried on 2026-10-11: no gain), 4 done, 5 done, 5b
+half done, 8 struck (2026-10-11), 6 built (2026-10-11, its open ends in
+section 6), 7 and 9 open (section 6).
+
+## 3. What the readings say (seed 1, noon, 1280x800, M4 MacBook Air)
+
+All readings with their dates and conditions are in
+`Documentation/progress/performance.md`; this is what they add up to.
+
+**The walk** (45 s at 3.9 m/s, `996afe704`): median 22.8 ms, p95 32, p99
+38, worst 100; 72 of 1890 frames over 33 ms; no unready chunk in view. The
+planning of a chunk's props in its physics tick fell from 27 to 30 ms to
+0.4 ms; a cover build no longer leads the streaming step. The step's
+slowest job is the first spawn of a creature kind (9 to 14 ms: the kind's
+library is built on the main thread, `FragmentMob._library` and its like;
+later spawns of the kind take about 1 ms).
+
+**A frame's phases** (medians of the walk): render 17.2 ms, process scripts
+2.2, physics scripts 2.0, flush 0.4, physics server 0.2. The game is bound
+by drawing, not by scripts. The worst frames are render spikes (one of
+81 ms in 45 s, with nothing arriving) and frames of about 40 ms in which a
+spawn or a cover job meets a slow draw. What makes a draw spike is not
+known yet.
+
+**What the picture costs** (standing at the spawn, 20.5 ms a frame, 422
+draw calls, 878,000 triangles; `measure_picture_cost.gd`):
+
+| Taken away | Frame | Note |
+|---|---|---|
+| The sun's shadow | -9.4 ms | 205 of the draw calls, 666,000 of the triangles: the shadow passes draw three times the triangles of the picture itself |
+| Every caster (the shadow is only read) | -7.6 ms | reading the shadow costs about 1.8 ms |
+| The terrain's casting | -5.4 ms | 1.28 million ground vertices, two thirds of them in flat tops |
+| The terrain casting from walls (medium step) | -1.9 ms | the walls still cost about 3.5 ms |
+| The props' casting | -1.5 ms | 94 props, 77 draw calls |
+| The terrain altogether | -6.3 ms | so drawing it in the picture costs about 1 ms |
+| The props / the ground cover / the creatures | -1.5 / -1.4 / -0.7 ms | |
+| The 3D world | -15.6 ms | 4.8 ms are left (the HUD, the player, the creatures) |
+| Shadow map 2048 / 1024 | -0.3 / -0.2 ms | within the noise (about 1 ms) |
+| One shadow split | 0.0 ms | within the noise |
+| The 3D picture at half size / the window at half size | +0.7 / -0.5 ms | within the noise: the picture is not bound by its pixels |
+
+So on this machine the frame is bound by geometry, most of all by the
+terrain's triangles in the shadow passes. A smaller picture or a smaller
+shadow map gains nothing here (unmeasured: a 4K or fullscreen window, other
+GPUs). The low shadow step is not faster than the medium one because the
+step's cost is not its vertex count alone: the question of 2026-10-10 is
+answered so far, and the steps are to be measured again once the tops are
+coarser (package 8).
+
+**A chunk's generation task** (single thread, six chunks of a walk): 495 ms
+a chunk, of it `generate()` 190 ms (64 cells: objects, addresses and their
+validation, not the terrain field, whose 196 ring cells take 8 ms) and the
+contour mesher 271 ms. Up to four run at once; the world's start of 9 to
+12 s is mostly them.
+
+## 4. Open points
+
+- **The first spawn of a creature kind** builds the kind's library on the
+  main thread (9 to 14 ms, once per kind and run). The frames are loaded on
+  threads already (`CreatureFrameLoader`); the library's tables and sprite
+  frames could be built there too. Creature code: only where the library is
+  built changes, nothing about a creature.
+- **Draw spikes** (40 to 80 ms in the render phase with a small streaming
+  step): cause unknown. Candidates: the first use of a material or shader
+  variant, a new chunk's or cover's first draw, the shadow map's update.
+  Next: note per frame which jobs ran in the frames before a spike.
+- **`generate()`** takes 190 ms a chunk on its worker for 64 cells. Its
+  output is world data: any change must leave `base_hash` and the snapshot
+  equal.
+- **Thin bright lines** along chunk and cell borders with vsync off, on
+  `main` already (`7350812f7`): not this plan's; handed on as its own task
+  (started 2026-10-10).
+- `test_load_job` failed once on "the test world is removed" and passed on
+  the repeat (2026-10-09); green in every run since.
+- The measuring tool's cliff spot (`CoverSpot.go`) returned the player to
+  the spawn: no reading in front of a cliff yet.
+- After an edit a chunk casts from its ground mesh until its new walls
+  arrive from the worker (wall steps only).
+- The shadow walls' material has no housing cutaway (`cutaway.gdshaderinc`):
+  in a cellar, a cave or the depth view the medium and low steps may cast
+  where the full step, whose terrain shaders discard there, casts nothing.
+  Not looked at on a picture yet.
+- `main` was merged into the branch on 2026-10-10 (`5edf84cf4`); merge again
+  before the full suite at the plan's end. The player's physics and input
+  are held through `PlayerStillness`, never `set_physics_process` or
+  `controls_enabled`.
+
+## 5. Graphics settings, integrated cleanly
+
+Built (package 2): `GraphicsQualitySettingsAdapter` owns every quality id
+(`IDS`, in the order of the page's rows) and hands each to its consumer;
+`DisplaySettingsAdapter` owns the window's ids only. The Quality page shows a
+preset row above the single rows. A preset is never stored: it is the set of
+rows it writes (`PRESETS`), and the row reads itself back from the draft,
+with "Own" as a last step for a mix. A new setting is added to `IDS`, to
+every preset, to the schema and to `SettingsPages._quality`.
+
+The user's decisions of 2026-10-10:
+
+- Presets above the single rows, and the **first start picks a preset by
+  device** (this replaces "always today's picture" for the first start only;
+  the schema's defaults and the High preset stay today's picture). The rule
+  that maps a device to a preset is open: it needs the quiet readings and is
+  asked in package 7.
+- Steps are named alike in every row: High, Medium, Low (Hoch, Mittel,
+  Niedrig); numbers only where the value is a number.
+- Wanted: render resolution, shadow resolution, streaming reach, and
+  whatever else matters for Duskroots (candidates are proposed with readings
+  in package 7). Prop and creature shadows were not chosen.
+
+The rules for every further setting:
+
+1. **One owner per id.** `DisplaySettingsAdapter.ids()` returns every id of
+   the category `graphics` and so also validates the quality ids. Give the
+   display adapter its own id list and move the quality settings to one
+   `GraphicsQualitySettingsAdapter` (replacing the single-setting adapter)
+   that owns all quality ids and hands them to their consumers.
+2. **Schema.** Each quality setting is an enum with named steps, a default
+   that keeps today's picture, a label key and option keys in
+   `data/localization/ui.json` (en and de; insert keys, never re-sort the
+   file). No `confirm` flag: only window changes need the timed confirmation.
+3. **Page.** Rows on the Quality page in a fixed order, strongest effect
+   first; one short note per row only where the effect is not obvious. The
+   page must fit its sheet in both languages (`test_settings_menu` checks
+   it); if the rows outgrow the sheet, page them like the binding rows
+   instead of shrinking gaps.
+4. **Behaviour.** A change applies at once to the open world, without a
+   restart and without a hitch: work goes to workers or the job queue
+   (`TerrainShadowField` is the pattern). Defaults restores today's picture.
+5. **Tests.** Per setting: schema validation, the adapter reaching its
+   consumer, and the page fit. Headless runs have no display: skip, never fake.
+
+Candidate settings (each with before/after pictures and frame times):
+
+| Setting | Steps | Effect | Note |
+|---|---|---|---|
+| Terrain shadows | high, medium, low (ids full, efficient, fast) | built | default high |
+| Render resolution | native, fixed internal sizes with nearest upscale | none at 1280x800 on the M4 (half the 3D size: +0.7 ms, within the noise); a 4K or fullscreen window and other GPUs unmeasured | the pixel look must stay crisp: integer or nearest scaling only |
+| Shadow resolution | 4096, 2048 | none measurable (2048: -0.3 ms, 1024: -0.2 ms); 8192 cost +12 ms earlier | coarser edges: a look step for weak devices |
+| Streaming reach | 5x5, 7x7 | hides pop-in on strong devices | wanted as a setting (2026-10-10); more live chunks and casters; the start still waits for the inner 5x5 only |
+| Prop and creature shadows | on, off | about 1 ms | not chosen (2026-10-10) |
+
+## 6. Work packages
+
+Each package: its own commit, its affected suites, and a reading with the
+measuring tools where it claims a gain. Done: 1 (quiet baseline), 2
+(settings groundwork), 4 (cover off the main thread), 5 (prop planning,
+eviction, job budget, masks). Closed: 3 (seam walls struck; the render
+thread untried).
+
+**The user's decisions of 2026-10-11 (evening)**, after the readings in the
+log's last section:
+
+- **Package 8 (coarser tops) is struck.** Merged tops gain at most about
+  1 ms in the shadow passes and nothing measurable in a form without
+  T-junctions; shared vertices and the renderer on its own thread gain
+  nothing.
+- **The median frame is cleared up** (2026-10-11, the log's section "The
+  median frame"): on macOS the engine's GLES3 driver issues two GL
+  timestamp queries every frame, and Apple's OpenGL layer answers them by
+  flushing and waiting for the GPU; the main thread stands in that wait
+  for about 70 % of a frame. Without the queries (a measuring shim,
+  `tools/perf/gl_noquery_shim.c`) the standing frame is 11 ms instead of
+  19.6 ms and the walk's 12.5 ms instead of 22.2 ms. No project setting
+  switches them off and ANGLE is slower (45.7 ms). The way out is the
+  engine: a build from source with the query issued only while
+  timestamps are captured, or an upstream fix. The user (2026-10-11): an
+  engine build of our own sounds right, on Godot 4.6 (the editor in use;
+  the repository's `.tools` engine and its export templates are still
+  4.5.2), and is Windows hit as well? 4.6 is measured the same
+  (`tools/perf/query_probe`: 6.8 ms against 1.4 ms a frame); Windows is
+  not measured and not expected to wait (the wait is Apple's OpenGL
+  layer), to be read with the probe there. The build is a package of
+  its own (section 6, package 6e). The earlier text of this point:
+- **The median frame was to be cleared up thoroughly** (about 50 FPS
+  standing, 44 walking; it hardly answers to less work for the GPU, and
+  what bounds it is not known). This needs a window nobody covers: the
+  user gives the machine free for it; until then the other packages run.
+  Tried so far: see the log. Not possible: the GL renderer gives no GPU
+  time on macOS (`viewport_get_measured_render_time_gpu` reads 0), and the
+  frame profile is not exposed to scripts. Next: an Instruments reading
+  (Metal System Trace, Time Profiler) of a slow frame, readings on a
+  matched GPU clock state, an exported release build.
+- **Order of the rest: 5b, 6, 7.** Package 7 builds all three settings
+  (streaming reach, render resolution, shadow resolution); the preset rule
+  by device is still to be asked.
+
+Open:
+
+- **5b. Leftovers of the hitches.** Done: a creature kind's library is
+  built on a worker (`CreatureFrameLoader`, `69ed75cf3`); the walk's
+  streaming step peaks at 5.5 ms (15.8 before), 19 to 41 frames of about
+  1930 over 33 ms. Open: one draw spike of 76 to 111 ms a walk, always near
+  frame 600, in the render phase with a viewport CPU time of 2 ms. It is
+  not the freeing of evicted chunks (freed one a frame, the spike stayed;
+  the trial is not kept). It follows the first slimes of the walk by 5 to
+  8 frames; the shaders are warmed already (`RenderWarmup`), so the
+  suspects are the first draw of a kind's frames (1,400 to 1,900 textures
+  loaded on threads) or a program variant the warm-up's quad does not
+  reach. Read in a window on 2026-10-11 (log's last section): the spike
+  is not the walk's and not a spawn's; it comes at fixed moments after
+  the start, also standing, and two of its three moments vanish with the
+  creatures' node hidden. Next: which creature draws what first at those
+  moments (its clips' frames), and the creatures' texture memory (1.8 GB
+  at the reveal, growing).
+- **6. World start** (readings in the log's section "where a world
+  start's time goes"; scope decided by the user on 2026-10-11, all of it
+  built on this branch):
+  - **6a. The contour mesher made faster** (the largest lever, for the
+    start and for chunks arriving in play): a task is 480 ms, 437 ms of it
+    the mesher (sampling the fine grid 53 ms, building from cached samples
+    259 ms for about 14,000 triangles), and it scales badly over threads
+    (four tasks at once take 640 ms each). What stops scaling in GDScript:
+    dictionaries read by string keys, object fields, new dictionaries and
+    arrays, `str()`; int keys, packed arrays and vectors scale. So: the
+    samples and the per-triangle work on packed or int-keyed data, fewer
+    allocations a triangle (`TerrainContourWater.lake` twice and
+    `_lava_flood` run for every triangle), measured function by function
+    first. `bench_terrain_mesher.gd` prints the fingerprints every change
+    must keep (seed 1: chunks `843cc2a1885c6eca`, pits `8fccb436733eda11`
+    and `d5452d05b79a8978`).
+  - **6b. A start without the freeze:** the call that opens a world blocks
+    the main thread for about 2 s before the loading screen moves (the
+    world object 0.5 s; `GeneratedWorld._ready` 1.2 s, nearly all of it
+    the spawn search `TerrainSpots.near`). Search on a worker, the world
+    waiting for its anchor; the anchor must stay the same (a test).
+  - **6c. The stream network's shared caches computed once:** the first
+    chunk's cells cost about 1 s (114 traces, each on a fresh field), the
+    others 6 to 19 ms, and the four first tasks each compute the same
+    traces. World data: the traces and regions must stay equal, with a
+    Codex review.
+  - **6d. The loading screen's points:** about 1 s passes between READY
+    and the reveal; prop jobs counted before the reveal; the hidden 3D
+    world not rendered while loading. Built here (user 2026-10-11); expect
+    conflicts with A4.95's branch at the merge.
+  - Open for a free, cool machine: how many generation tasks run while
+    loading and at which priority (low priority holds them to three of the
+    pool's ten threads; single trials read 5.8 to 11 s and settle nothing).
+  - **Built on 2026-10-11** (`81a8b8a52` to `f635aa67f`; readings in the
+    log's last section):
+    - 6a: a field sample is an array read by `TerrainSample` slots; a
+      wall's cliff check reads levels only and is bounded by the cells'
+      levels; dry cells skip the lake passes; tops emit without arrays; a
+      sample's own top is memoised. The 25 start chunks mesh in about
+      300 ms a chunk alone (459 before); every fingerprint is equal. Pure
+      moves: `TerrainContourTops`, `TerrainContourEdits`.
+    - 6c: `TerrainStreams._claim` / `_publish`: a trace or region is
+      computed once, other askers wait (`test_stream_caches.gd`).
+    - 6b: `SpawnSearch`: the anchor and the starter's spot on one pool
+      task; `open_world` holds the main thread about 0.45 s instead of
+      1.5 s (`test_spawn_search.gd`).
+    - 6d: the start area's waiting jobs count before the reveal; the
+      covered 3D world is not drawn before the warm-up phase.
+  - **The open ends of package 6 are closed** (2026-10-11 evening, the
+    log's section of that name): the stream caches keep only a finished
+    result (a real script error was tried in both builds); the particles'
+    removal is seen in a window and held by `test_local_emitters.gd`;
+    "the world object's first creation" was the title's preload not yet
+    done when a script opens a world within 1.5 s of the launch (29 to
+    35 ms once the title has idled); READY to the reveal fell from about
+    730 to 380 ms (four cover quadrants grow at once behind the loading
+    screen, `GroundCoverQueue`); the mesher's rest brought the start
+    chunks to about 260 ms a chunk alone and 400 ms each with four at
+    once; the world's job queue is `WorldJobs`.
+  - **Left on purpose:** `generated_world.gd` is at 644 lines; the edit
+    rebuilds' machinery is the next part to move out, in the architecture
+    step after the merges (other unmerged branches change it). The task
+    count and priority while loading is still to be read on a free
+    machine.
+- **6e. An engine build without the per-frame timestamp queries.** The
+  user's decisions of 2026-10-11:
+  - **One patched 4.6 build for everything:** the editor, the
+    repository's `.tools` engine (the tests, `tools/check.py`, every
+    reading) and the export templates come from the same patched 4.6
+    source; the affected suites run once against it.
+  - **Its own session, after the Slime pilot has its readings** (the
+    compile loads the machine for 20 to 40 minutes).
+  - **Windows is read by the user** on their own PC with
+    `tools/perf/query_probe`: first the official 4.6 build alone (its
+    median and its "OpenGL API" line), then the official against the
+    patched Windows build.
+  - **Upstream:** the issue's draft is
+    `Documentation/upstream/godot-gles3-timestamp-queries.md`; the patch
+    joins it once the build has checked it. The user sends it, or
+    releases it to be sent.
+  The change: `GLES3::Utilities::capture_timestamp` issues its GL query
+  only while a reader exists (`capturing_timestamps`, a viewport
+  measuring its render time) and reads back only issued queries. Before
+  and after with the probe and the walk; the pictures must be the same
+  (the change touches no draw). Every earlier reading of what a part of
+  the picture costs is taken again with the patched build before package
+  7's settings are judged.
+- **6s. Sprite sheets, a pilot with the Slime** (user 2026-10-11, before
+  package 7). The creatures are 24,824 single PNGs (239 MB; 112 to 128 px
+  a frame, uncompressed, no mipmaps), each a texture of its own: texture
+  memory stands at 1.8 GB at the reveal and grows while frames trickle in
+  (16 a frame), and the draw spike follows the creatures. The Slime alone
+  is 10,560 frames in eight forms (84 MB). The pilot: the Slime's clips
+  as sheets with the frames cropped to their figure and packed (offsets
+  in the table), built by the Blender pipeline's sheet builder
+  (`docs/pipeline/README.md`), read by the creature's library in place of
+  single frames; a test that every frame is pixel for pixel today's;
+  readings in a window of texture memory, load time and the spike, shown
+  to the user before any other kind follows. No visual loss, no VRAM
+  compression. Art integration fails closed
+  (`.claude/rules/art-and-creatures.md`): the sheets are a new reviewed
+  version beside the frames, nothing approved is overwritten, no
+  duplicate imports or UIDs. Afterwards, as steps of their own: indexed
+  textures (a palette in the shader), kinds unloaded when none is near.
+  Cheap first check: does the spike go when a kind's frames are drawn
+  once behind the loading screen?
+- **7. Further settings** (section 5): streaming reach, render resolution,
+  shadow resolution, each built switchable with pictures and frame times;
+  the preset rule by device.
+- **9. End of the plan:** `main` merged again, the full suite once,
+  `STATE.md`, the roadmap if a phase changes, then the user decides on the
+  merge into `main`.
+
+Also built on 2026-10-11: the setting `graphics/show_fps` (a row on the
+Quality page, off by default) shows the HUD's frame rate label
+(`3a5664d05`).
+
+After performance, from the audit (`Claude outputs/audit-2026-10-09.md` in
+the main checkout): data loss first (layer runs beyond the reader's limit,
+destructive reload, saving across files, the silent schema 6 to 7 rewrite),
+then the missing tests (SaveSystem, world catalogue, structure authority),
+then architecture (player.gd, simulation inside the presentation), which
+touches movement and input and needs the user's explicit release.
+
+## 7. Traps
+
+- The worktree has no `.tools` engine: start the main checkout's
+  `.tools/Godot.app/Contents/MacOS/Godot`. In a session isolated to this
+  worktree a guard refuses a command whose name is a quoted path: start it
+  as `env "<path>/Godot" ...`, keep shell commands plain (no heredocs, no
+  `cd ..`), and let scripts do the edits of several places.
+- A guard hook refuses any command that names the check script while a
+  Godot process runs anywhere; edit that file with the Edit tool.
+- Measure only windowed, vsync off, interleaved rounds; a covered or
+  minimised window idles and reads too fast. Look at the processes first:
+  other sessions start suites and renders at any time.
+- The engine's `Performance.TIME_PROCESS` and `TIME_PHYSICS_PROCESS` are the
+  slowest step of the last second, set once a second: for one frame use
+  `tests/frame_phases.gd`.
+- Measure a peak where it happens before moving code: the prop planning's
+  peak was taken for the water plants and for the scatter in turn, from
+  timings on chunks that were not resident; it was the scatter's cold memo
+  and then the ruins' search (`place_peak_parts` shows the parts).
+- A shadows-only mesh is the walls' form; do not move them to a render
+  layer the camera skips (a reading with that looked like no terrain shadow
+  at all).
+- The terrain shaders discard fragments (the housing cutaway, the cliff's
+  fringe), in the shadow passes too: a shadow-only stand-in with a plain
+  material does not cast what they cast.
+- Codex is asked for a second reading through its CLI from the main
+  session, read-only (`codex exec --sandbox read-only -C <worktree> -o
+  <out> - < <prompt>`): it found the cover signature's missing inputs and
+  the shadow step lost by a chunk in generation.

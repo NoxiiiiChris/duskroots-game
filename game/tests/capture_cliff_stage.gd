@@ -138,7 +138,7 @@ func run() -> void:
 	player.set_physics_process(false)
 	player.controls_enabled = false
 	app.apply_atmosphere(night)
-	player.set_night_glow_factor(night)
+	player.glow.set_night_factor(night)
 	var directory := ProjectSettings.globalize_path("res://../artifacts/cliff-stage")
 	DirAccess.make_dir_recursive_absolute(directory)
 	for name: String in shots:
@@ -193,7 +193,7 @@ func _apply_digs(cells: Dictionary, edits: TerrainEdits) -> Array:
 			"style":stroke.style,"base_revision":edits.revision,"targets":targets,"fit":stroke.fit}
 		if stroke.fit!="cut": intent["material"] = DIG_MATERIAL
 		var result := authority.submit(intent)
-		print("Dig %s: %s, %d columns (%d flooded)" % [stroke.name,"ok" if result.ok else str(result.reason),(result.changed as Array).size(),int(result.flooded)])
+		print("Dig %s: %s, %d columns" % [stroke.name,"ok" if result.ok else str(result.reason),(result.changed as Array).size()])
 		changed.append_array(result.changed)
 	return changed
 
@@ -234,6 +234,7 @@ func _build_terrain(stage: Node3D, cells: Dictionary, edits: TerrainEdits, colli
 			if collision:
 				stage.add_child(_overlay(data.steps,STEP_COLOUR))
 				stage.add_child(_overlay(data.walls,WALL_COLOUR))
+				for rails: PackedVector3Array in data.rails: stage.add_child(_overlay(rails,WALL_COLOUR))
 	return built
 
 func _overlay(faces: PackedVector3Array, colour: Color) -> MeshInstance3D:
@@ -275,6 +276,8 @@ func _verify(cells: Dictionary, edits: TerrainEdits, changed: Array, built: Dict
 static func _same_piece(a: Dictionary, b: Dictionary) -> bool:
 	for faces: String in ["floor","steps","walls"]:
 		if not _same_points(a[faces],b[faces]): return false
+	for held in range(CliffRails.SETS):
+		if not _same_points(a.rails[held],b.rails[held]): return false
 	if a.surfaces.keys().size()!=b.surfaces.keys().size(): return false
 	for key: String in a.surfaces:
 		if not b.surfaces.has(key) or not _same_points(a.surfaces[key].vertices,b.surfaces[key].vertices): return false

@@ -48,6 +48,18 @@ const PRESETS := {
 	"flora_desert": ["prop:flora_cactus_barrel_r0_sand","prop:flora_cactus_column_r1_sand","prop:flora_agave_r2_sand",
 		"prop:flora_thorn_bush_r3_sand","prop:flora_desert_flower_r0_sand"],
 	"flora_ash": ["prop:flora_ember_bloom_r0_ash","prop:flora_fireweed_r1_ash","prop:flora_ember_mushrooms_r2_ash","prop:flora_ash_rose_r3_ash"],
+	# The water plants (aquatic_props.py) by habitat, and the land plants that came with them.
+	"aqua_bank": ["prop:aqua_cattail_r0","prop:aqua_reed_r1","prop:aqua_rush_r2","prop:aqua_loosestrife_r3","prop:aqua_water_iris_r0",
+		"prop:aqua_arrowhead_r1","prop:aqua_cattail_r0_snow","prop:aqua_reed_r1_snow","prop:aqua_rush_r2_snow"],
+	"aqua_afloat": ["prop:aqua_lily_pads_a_r0","prop:aqua_lily_pads_b_r1","prop:aqua_lotus_r2","prop:aqua_duckweed_r3"],
+	"aqua_bed": ["prop:aqua_seagrass_a_r0","prop:aqua_seagrass_b_r1","prop:aqua_pondweed_r2","prop:aqua_kelp_a_r3","prop:aqua_kelp_b_r0",
+		"prop:aqua_finger_coral_r1","prop:aqua_antler_coral_r2","prop:aqua_cap_coral_r3","prop:aqua_bell_anemone_r0"],
+	# The magic biome's water plants (not generated yet: reviewed here).
+	"aqua_magic": ["prop:aqua_cattail_r0_magic","prop:aqua_reed_r1_magic","prop:aqua_rush_r2_magic","prop:aqua_loosestrife_r3_magic",
+		"prop:aqua_water_iris_r0_magic","prop:aqua_arrowhead_r1_magic","prop:aqua_lily_pads_a_r0_magic","prop:aqua_lily_pads_b_r1_magic",
+		"prop:aqua_lotus_r2_magic","prop:aqua_seagrass_a_r0_magic","prop:aqua_seagrass_b_r1_magic"],
+	"aqua_magic_special": ["prop:aqua_finger_coral_r1","prop:aqua_antler_coral_r2","prop:aqua_cap_coral_r3","prop:aqua_bell_anemone_r0","prop:flora_bell_shrub_r2"],
+	"flora_new": ["prop:flora_yarrow_r0","prop:flora_wild_grain_r1","prop:flora_bell_shrub_r2","prop:flora_ember_shrub_r3_ash"],
 	"ruins_turns": ["prop:ruin_arch_r0_moss","prop:ruin_arch_r1_moss","prop:ruin_arch_r2_moss","prop:ruin_arch_r3_moss",
 		"prop:ruin_wall_window_r0_bare","prop:ruin_wall_window_r1_bare","prop:ruin_wall_window_r2_bare","prop:ruin_wall_window_r3_bare"],
 }
@@ -55,7 +67,8 @@ const DEFAULT_PRESET := "furniture"
 ## Floor look per preset (StructureLooks keys: top, side); planks otherwise.
 const GRASS_FLOOR := ["ntop:grass","nside:grass"]
 const FLOORS := {"world":GRASS_FLOOR,"creatures":GRASS_FLOOR,"fragments":GRASS_FLOOR,"ancients":GRASS_FLOOR,
-	"ruins":GRASS_FLOOR,"ruins_gate":GRASS_FLOOR,"ruins_walls":GRASS_FLOOR,"ruins_turns":GRASS_FLOOR,"flora":GRASS_FLOOR}
+	"ruins":GRASS_FLOOR,"ruins_gate":GRASS_FLOOR,"ruins_walls":GRASS_FLOOR,"ruins_turns":GRASS_FLOOR,"flora":GRASS_FLOOR,
+	"aqua_bank":GRASS_FLOOR,"aqua_afloat":GRASS_FLOOR,"aqua_bed":GRASS_FLOOR,"flora_new":GRASS_FLOOR}
 ## Presets shown on a biome's own ground (TerrainPresenter.SURFACES: set and tone).
 const FLOOR_BIOMES := {"flora_stone":"stone","flora_snow":"snow","flora_desert":"desert","flora_ash":"ash"}
 const FLOOR_LOOK := ["top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD]
@@ -81,13 +94,14 @@ const TOLERANCE := 0.15
 const PROP_PX_PER_M := 24.0
 ## Model heights of the catalogue props, per prop set (world_props.py, prop_sets.py).
 const PROVENANCES := ["res://assets/runtime/world/props/blender/provenance.json",
-	"res://assets/runtime/world/props/ruins/provenance.json","res://assets/runtime/world/props/flora/provenance.json"]
+	"res://assets/runtime/world/props/ruins/provenance.json","res://assets/runtime/world/props/flora/provenance.json",
+	"res://assets/runtime/world/props/aquatic/provenance.json"]
 ## Creature render profiles (camera elevation, ortho scale) of the pipeline.
 const PROFILES := "res://../tools/blender_pixel/profiles/"
 ## A creature's still frame: the first of these clips it has.
 const IDLE_CLIPS := ["idle_south","idle_loop_south","perch_south"]
-const CREATURES := {"slime":"res://assets/runtime/creatures/slime/v3/",
-	"moosling":Moosling.DATA_ROOT,"fadenfuchs":"res://assets/runtime/creatures/fadenfuchs/v1/",
+const CREATURES := {"slime":"res://assets/runtime/creatures/slime/v4/",
+	"moosling":Moosling.DATA_ROOT,"fadenfuchs":Fadenfuchs.DATA_ROOT,
 	"glutkaefer":Glutkaefer.DATA_ROOT,"eisschnepfe":Eisschnepfe.DATA_ROOT,"kieselmolch":Kieselmolch.DATA_ROOT}
 const VIEWPORT := Vector2i(1280,800)
 const GAP_M := 0.8
@@ -496,7 +510,7 @@ func _shot(name: String, night: float) -> void:
 
 func _atmosphere(night: float) -> void:
 	app.apply_atmosphere(night)
-	for entry: Dictionary in players: entry.node.set_night_glow_factor(night)
+	for entry: Dictionary in players: entry.node.glow.set_night_factor(night)
 
 func _frame_image() -> Image:
 	for i in range(SETTLE_FRAMES): await process_frame

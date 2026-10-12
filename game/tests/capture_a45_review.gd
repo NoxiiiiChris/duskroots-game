@@ -177,7 +177,7 @@ func _build_base() -> void:
 # --- Shots -----------------------------------------------------------------------------
 
 func _outside_shots() -> void:
-	tool.set_mode(0)
+	tool.set_action("shape")
 	await _stand(home+Vector2i(8,13))
 	await _shot("02_house_outside")
 	await _stand(home+Vector2i(18,8))
@@ -208,7 +208,7 @@ func _inside_shots() -> void:
 	if not up.is_empty():
 		app.base._grab_ladder(str(up.id),false)
 		app.player.position.y = float(floor)*TerrainEdits.STEP_METRES+1.2
-		app.player.play_scripted("climb",1.0)
+		app.player.moves.play("climb",1.0)
 		for i in range(8): await process_frame
 		await _shot("08_climb",false)
 		app.base._let_go()
@@ -232,13 +232,9 @@ func _inside_shots() -> void:
 
 func _tool_shots() -> void:
 	await _stand(home+Vector2i(8,13))
-	tool.set_mode(0)
-	# The swap template on the radial.
+	tool.set_action("shape")
 	tool.set_template(RiftTool.TEMPLATES.find("swap"))
-	tool.radial_open = true
 	_point_at(app.player.global_position+Vector3(1.5,0,0))
-	await _shot("10_radial_swap")
-	tool.radial_open = false
 	# Swap preview over the lawn in front of the house (stroke held).
 	tool.set_material("sandstone")
 	tool.steps = 2
@@ -393,6 +389,7 @@ func _point_at(point: Vector3) -> void:
 	var ground := world.terrain_ray(point.x,point.z,app.player.get_rid())
 	var at: Vector3 = ground.position if not ground.is_empty() else point
 	var screen: Vector2 = app.camera.unproject_position(at)
+	app.tool.aimer.pointer = RiftToolAim.Pointer.HELD
 	Input.warp_mouse(screen)
 	var motion := InputEventMouseMotion.new()
 	motion.position = screen

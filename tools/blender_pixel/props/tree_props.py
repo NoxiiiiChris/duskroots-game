@@ -148,7 +148,8 @@ PROPS = {
     "palm_a": _prop(TREE, "palm", "bark_palm", ("desert",)),
     "bare_a": _prop(TREE, "bare", "bark", ("stone", "desert", "swamp"), wind=STIFF_WIND),
     "bare_b": _prop(TREE, "bare", "bark", ("stone", "desert", "swamp"), wind=STIFF_WIND),
-    **{name: _prop(TREE, "bare", "bark_char", ("ash",), ASH_WEIGHT, wind=0.0)
+    # Stumps stay still when a body runs into them (user 2026-10-08).
+    **{name: _prop(TREE, "bare", "bark_char", ("ash",), ASH_WEIGHT, wind=0.0, rigid=True)
        for name in ("charred_a", "charred_b", "charred_c")},
     "berry_bush_a": _prop(BUSH, "bush", None, ("grass", "forest", "swamp")),
     "berry_bush_b": _prop(BUSH, "bush", None, ("grass", "forest", "swamp")),

@@ -5,6 +5,7 @@ render_mode cull_disabled;
 // housing cutaway (cutaway.gdshaderinc); the cut surfaces are real geometry
 // (StructurePresenter cut caps).
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 
 uniform sampler2D albedo_texture : source_color, filter_nearest, repeat_enable;
 uniform vec4 albedo : source_color = vec4(1.0);
@@ -20,6 +21,7 @@ void fragment() {
 	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec4 tex = texture(albedo_texture, UV);
 	ALBEDO = tex.rgb * albedo.rgb * COLOR.rgb;
+	EMISSION = cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;

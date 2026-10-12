@@ -230,186 +230,12 @@ static func heights(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, 
 
 ## Builds the cover for one quadrant of a chunk (a child of the chunk body,
 ## freed with it): one MultiMesh per covered set growing there, null when
-## nothing grows. What does not change per tuft is looked up once: the 2 m
-## ground cells (covered set, tint), the chunk's edited columns, and the
-## props near the quadrant sorted into 1 m buckets, so each tuft tests only
-## the few props reaching its bucket (a dense forest quadrant stays well
-## inside a frame).
-static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float) -> Node3D:
-	# The height grid reaches GRID_PAD metres past the quadrant, so samples
-	# near its edge (a layer's taper and normals) read real ground
-	# and both neighbours compute the same shared edge.
-	var grid := heights(world,body,origin-Vector2.ONE*GRID_PAD,size+2.0*GRID_PAD)
-	var n := int(size+2.0*GRID_PAD)+1
-	var from := origin-Vector2.ONE*GRID_PAD
-	var offset := body.global_position
-	var near := GroundCoverProps.props_near(world,origin,size)
-	var stands := GroundCoverProps.stand_zones(near,body,world.props)
-	# Paving keeps tufts, rims and layers off its whole footprint; a layer
-	# ends one grid step outside it, so its stepped edge lies on the ground
-	# (GRID_PAD covers the layer's padded grid plus that step).
-	var paving := GroundCoverProps.paving(world.get_tree(),body,from,size+2.0*GRID_PAD)
-	var buckets := GroundCoverProps.buckets(origin-Vector2(offset.x,offset.z),size,GroundCoverProps.solids(near,body,world.props)+paving,stands,GroundCoverProps.contacts(near,body))
-	var cells := _ground_cells(world,origin,size)
-	var chunk := TerrainEdits.chunk_of(TerrainEdits.column_at(origin.x,origin.y))
-	var edited: Dictionary = (world.edits.chunks.get(chunk,{}) as Dictionary).get("columns",{})
-	var edited_base := chunk*TerrainEdits.CHUNK_COLUMNS
-	# Structures are looked up only on the columns they stand on in the
-	# padded area (both neighbours see the same edge).
-	var structures := world.structures
-	var built := _structure_columns(structures,from,size+2.0*GRID_PAD)
-	var patches := {}
-	var spots := {}   # texture set -> [[local, variant, mirror, depth bias, colour]]
-	var present := {}
-	var view := 0.0
-	for cell: Variant in cells:
-		if cell==null: continue
-		present[cell[0]] = true
-		view = maxf(view,cover_height(cell[0])*GroundCoverClear.POOL_VIEW)
-	var pools := GroundCoverClear.pools_near(world,origin,size,view)
-	var bare_cells := GroundCoverClear.bare_cells(world,origin,size)
-	var node := Node3D.new()
-	node.name = NAME
-	var layers := {}   # texture set -> GroundCoverLayer surface
-	for texture_set: String in present:
-		var style := style_of(texture_set)
-		var reach := cover_height(texture_set)
-		if has_layer(texture_set):
-			# A continuous layer (snow, sand) under or instead of the tufts.
-			var blocked := Callable() if built.is_empty() and paving.is_empty() else func(x: float, z: float, y: float) -> bool: return _blocks(structures,built,x,z,y,reach) or GroundCoverProps.inside_solid(paving,Vector3(x-offset.x,0.0,z-offset.z),GroundCoverLayer.STEP)
-			var ground := {"grid":grid,"n":n,"from":from}
-			var covered := _layer_columns(world,texture_set,origin,size)
-			var surface: Variant = GroundCoverLayer.surface(style,origin,size,ground,covered,blocked)
-			if surface!=null:
-				layers[texture_set] = surface
-				var layer := GroundCoverLayer.build(texture_set,surface,size,offset,buckets)
-				if layer!=null:
-					layer.material_override = layer_material(texture_set)
-					node.add_child(layer)
-		if not has_tufts(texture_set): continue
-		var spacing: float = style.spacing
-		var tall_share: float = style.tall_share
-		var clearing := float(style.get("clearing",0.0))
-		var density := float(style.get("density",1.0))
-		var free_mask := GroundCoverMasks.tone_mask(texture_set,GroundCoverMasks.FREE,style.get("free_tones",[]),FREE_MARGIN)
-		var short_on := GroundCoverMasks.tone_mask(texture_set,GroundCoverMasks.SHORT,style.short.get("on_tones",[]),0)
-		var tall_on := GroundCoverMasks.tone_mask(texture_set,GroundCoverMasks.TALL,style.tall.get("on_tones",[]),0)
-		var tall_moss := bool(style.tall.get("on_moss",false))
-		var short_patch: Array = style.short.get("patch",[])
-		var short_patches := {}
-		var tall_bound := not tall_on.is_empty() or tall_moss
-		var bound := not short_on.is_empty() or tall_bound
-		var texels := bound or not free_mask.is_empty()
-		var stray := float(style.get("stray",0.0))
-		var low_tall := _low_tall(style)
-		var clearings := {}
-		var hidden := GroundCoverClear.hidden(reach)
-		# The last row and column may start inside and jitter out: kept only
-		# while the tuft stays in the quadrant (no sparse seam at its edge).
-		var steps := ceili(size/spacing)
-		var seed_x := floori(origin.x/spacing)
-		var seed_z := floori(origin.y/spacing)
-		for j in range(steps):
-			for i in range(steps):
-				# One hash per tuft: jitter x, jitter z, variant pick, mirror.
-				var bits := _hash_bits(seed_x+i,seed_z+j)
-				var x := origin.x+(i+float(bits & 0xFF)/256.0)*spacing
-				var z := origin.y+(j+float((bits >> 8) & 0xFF)/256.0)*spacing
-				if x>=origin.x+size or z>=origin.y+size: continue
-				var cell: Variant = _cell_at(cells,origin,size,x,z)
-				if cell==null or cell[0]!=texture_set: continue
-				if GroundCoverClear.in_pool(pools,x,z): continue
-				if not edited.is_empty() and edited.has(TerrainEdits.column_at(x,z)-edited_base): continue
-				var y := height_at(grid,n,x-from.x,z-from.y)
-				if is_nan(y): continue
-				if _blocks(structures,built,x,z,y,reach): continue
-				# Rooted on a layer's surface (sand), not under it (the prop
-				# tests below use x and z only).
-				if layers.has(texture_set): y += GroundCoverLayer.depth_at(layers[texture_set],x,z)
-				var local := Vector3(x-offset.x,y-offset.y,z-offset.z)
-				var bucket: Array = buckets[GroundCoverProps.bucket_of(origin,size,x,z)]
-				if GroundCoverProps.inside_solid(bucket[0],local): continue
-				# The tops' texel under the tuft (tile masks, the world moss).
-				var px := TerrainTexel.texel(x,z) if texels else Vector2.ZERO
-				# Free ground, the tops' bare ground, clearings and the ground in
-				# front of a pool stay bare, except in a prop's tussock.
-				var bare := GroundCoverMasks.at(free_mask,px) or (clearing>0.0 and _noise(x,z,CLEARING_METRES,CLEARING_SALT,clearings)<clearing+CLEARING_FADE*_hash(seed_x+i,seed_z+j,CLEARING_JITTER_SALT)) \
-					or (density<1.0 and _hash(seed_x+i,seed_z+j,DENSITY_SALT)>=density) or GroundCoverClear.shows_bare(world,_cell_at(bare_cells,origin,size,x,z),x,z) \
-					or GroundCoverClear.hides_pool(pools,x,z,hidden)
-				var tussock := GroundCoverProps.in_tussock(bucket[1],local)
-				if bare and not tussock: continue
-				var tall := tall_share>0.0 and _noise(x,z,PATCH_METRES,PATCH_SALT,patches)>1.0-tall_share
-				var pick := float((bits >> 16) & 0x7F)/128.0
-				var stray_pebble := false
-				var low := GroundCoverProps.in_low_stand(bucket[1],local)
-				var tall_count := TALL_VARIANTS
-				if bound:
-					# Kinds bound to the ground (stone: moss cushions on the
-					# world moss, gravel in the joints of its scree patches);
-					# elsewhere only the odd stray pebble and the tussock.
-					if tall_bound and ((tall_moss and TerrainMoss.at(px)) or GroundCoverMasks.at(tall_on,px)):
-						# Moss in a low stand: only the low cushions (never
-						# gravel on the moss).
-						if low: tall_count = low_tall
-						if tall_count==0: continue
-						tall = true
-					# An unbound tall kind grows in its patches (ash: charred scrub).
-					elif tall and not tall_bound and not low: pass
-					elif tussock or (GroundCoverMasks.at(short_on,px) and (short_patch.is_empty() or _noise(x,z,float(short_patch[0]),SHORT_PATCH_SALT,short_patches)<float(short_patch[1]))): tall = false
-					elif _hash(seed_x+i,seed_z+j,STRAY_SALT)<stray:
-						stray_pebble = true
-						tall = false
-					else: continue
-				elif low: tall = false
-				var variant := SHORT_VARIANTS+int(pick*tall_count) if tall else (STRAY_VARIANT if stray_pebble else int(pick*SHORT_VARIANTS))
-				# Field tufts stand where they grow; only the rim (below) grows
-				# over a prop's base.
-				_add(spots,texture_set,[local,variant,float((bits >> 23) & 1),0.0,(cell[1] as Color)*GroundCoverProps.contact_shade(bucket[2],local)])
-	# Rim tufts along every stand's bottom contour inside this quadrant.
-	var area := Rect2(origin,Vector2(size,size))
-	for zone: Array in stands:
-		var stand: Dictionary = zone[1]
-		for index in range((stand.rim as Array).size()):
-			var rim: Vector2 = stand.rim[index]
-			var local: Vector3 = zone[0]+Vector3(rim.x,0.0,rim.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
-			var world_at := local+offset
-			if not area.has_point(Vector2(world_at.x,world_at.z)): continue
-			var cell: Variant = _cell_at(cells,origin,size,world_at.x,world_at.z)
-			# The rim is part of the prop's tussock: it grows on free ground too.
-			if cell==null or not has_tufts(cell[0]) or GroundCoverClear.in_pool(pools,world_at.x,world_at.z): continue
-			if not edited.is_empty() and edited.has(TerrainEdits.column_at(world_at.x,world_at.z)-edited_base): continue
-			var y := height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
-			if is_nan(y): continue
-			if _blocks(structures,built,world_at.x,world_at.z,y,cover_height(cell[0])) or GroundCoverProps.inside_solid(paving,local): continue
-			if layers.has(cell[0]): y += GroundCoverLayer.depth_at(layers[cell[0]],world_at.x,world_at.z)
-			local.y = y-offset.y
-			var pick := _hash(index,roundi(world_at.x*8.0),roundi(world_at.z*8.0))
-			var variant := int(pick*SHORT_VARIANTS) if bool(stand.low) else SHORT_VARIANTS/2+int(pick*SHORT_VARIANTS)
-			var bucket: Array = buckets[GroundCoverProps.bucket_of(origin,size,world_at.x,world_at.z)]
-			_add(spots,cell[0],[local,variant,1.0 if pick<0.5 else 0.0,GroundCoverProps.RIM_BIAS,(cell[1] as Color)*GroundCoverProps.contact_shade(bucket[2],local)])
-	if spots.is_empty() and node.get_child_count()==0:
-		node.free()
-		return null
-	var basis := Basis(Vector3.UP,CardinalFacing.SCREEN_YAW)
-	for texture_set: String in spots:
-		var list: Array = spots[texture_set]
-		var multimesh := MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.use_colors = true
-		multimesh.use_custom_data = true
-		multimesh.mesh = mesh(texture_set)
-		multimesh.instance_count = list.size()
-		for index in range(list.size()):
-			var spot: Array = list[index]
-			multimesh.set_instance_transform(index,Transform3D(basis,spot[0]))
-			multimesh.set_instance_color(index,spot[4])
-			multimesh.set_instance_custom_data(index,Color(float(spot[1]),float(spot[2]),float(spot[3]),_stiffness(texture_set,int(spot[1]))))
-		var instance := MultiMeshInstance3D.new()
-		instance.name = texture_set
-		instance.multimesh = multimesh
-		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.add_child(instance)
-	return node
+## nothing grows. In one go on the calling thread; GroundCoverField grows the
+## tufts on a worker with the same steps (GroundCoverBuild). `given`: the
+## quadrant's GroundCoverInputs.read when the caller has it.
+static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float, given: Dictionary = {}) -> Node3D:
+	var plan := GroundCoverBuild.plan(world,body,origin,size,given)
+	return GroundCoverBuild.finish(plan,GroundCoverBuild.grow(plan))
 
 ## Tall variants a low prop's stand keeps: the leading ones no taller than
 ## the tallest short one (stone's small moss cushions; none for grass).
@@ -471,9 +297,14 @@ static func _cell_at(cells: Array, origin: Vector2, size: float, x: float, z: fl
 
 ## The columns of set `texture_set` round a quadrant (the layer's padded
 ## grid, GroundCoverLayer.REACH) that carry its layer: covered ground, not
-## edited. One lookup per column instead of per layer vertex.
+## edited, not under the water model's water (a course, a filled pit) and
+## not in a pond or puddle (an oasis in the sand, a frozen pond in the snow,
+## A4.8):
+## the layer tapers to them. One lookup per column instead of per layer
+## vertex.
 static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: Vector2, size: float) -> Dictionary:
 	var reach := GroundCoverLayer.REACH
+	var pools := GroundCoverClear.pools_near(world,origin,size,reach)
 	var first := TerrainEdits.column_at(origin.x-reach,origin.y-reach)
 	var last := TerrainEdits.column_at(origin.x+size+reach,origin.y+size+reach)
 	var cell_sets := {}   # 2 m cell -> covered set ("" none)
@@ -489,25 +320,27 @@ static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: V
 			if not cell_sets.has(key):
 				var cover: Variant = cover_of(world.cell_at(x,z))
 				cell_sets[key] = "" if cover==null else str(cover[0])
-			if cell_sets[key]!=texture_set or world.edits.has_column(column): continue
+			if cell_sets[key]!=texture_set or world.edits.has_column(column) or world.ground.liquid_at(column)!=null: continue
+			if GroundCoverClear.in_pool(pools,x,z): continue
 			if lava_clear>0.0 and _near_lava(world,x,z,lava_clear,lava_cells): continue
 			result[column] = true
 	return result
 
-## Whether a lava cell lies within `reach` metres of a ground point (the 3x3
-## cells round it, so `reach` is at most a cell; `cells` caches cell ->
-## lava).
+## Whether lava lies within `reach` metres of a ground point: a generator
+## lava cell that still carries it (TerrainAsh.live_lava; the 3x3 cells round
+## the point, so `reach` is at most a cell; `cells` caches cell -> lava), or
+## the water model's lava on the columns round it (WorldGround.lava_near).
 static func _near_lava(world: GeneratedWorld, x: float, z: float, reach: float, cells: Dictionary) -> bool:
 	var metres := TerrainPresenter.CELL_METRES
 	var own := Vector2i(floori(x/metres),floori(z/metres))
 	for dz in range(-1,2):
 		for dx in range(-1,2):
 			var key := own+Vector2i(dx,dz)
-			if not cells.has(key): cells[key] = world.cell_at((key.x+0.5)*metres,(key.y+0.5)*metres).has(TerrainContourStream.LAVA_KEY)
+			if not cells.has(key): cells[key] = TerrainAsh.live_lava(world,world.cell_at((key.x+0.5)*metres,(key.y+0.5)*metres))
 			if not cells[key]: continue
 			var nearest := Vector2(clampf(x,key.x*metres,(key.x+1)*metres),clampf(z,key.y*metres,(key.y+1)*metres))
 			if nearest.distance_to(Vector2(x,z))<=reach: return true
-	return false
+	return world.ground.lava_near(x,z,reach)
 
 ## Bilinear height inside the grid; NAN on steep or unhit spots.
 static func height_at(grid: PackedFloat32Array, n: int, lx: float, lz: float) -> float:

@@ -10,7 +10,8 @@ extends Node
 ## actors with known feet (ActorFeet), every creature's strides
 ## (CreatureVoice) and its landings and first step into water (follow) come
 ## through here, and so does what a blow does to the ground (watch:
-## WorldImpacts). Presentation only: it follows events, it drives nothing.
+## WorldImpacts); what a passing body does to the props is its child
+## PropTouches. Presentation only: it follows events, it drives nothing.
 
 const GROUP := "footfalls"
 ## Weight 1 is the Rifthollow. From HEAVY up a foot throws earth and shakes
@@ -24,16 +25,17 @@ const MAX_SCALE := 4.0
 const LIFT_M := 0.02
 const BACK_DRIFT := 0.4
 ## Wading and trudging (user 2026-09-30): stronger splashes and a water ring
-## per step in water, snow or mud kicked up per trudging step, flying back
-## with TRUDGE_KICK_BACK of the stride's direction.
-const WATER_GAITS := ["wade","stream","pond","swim"]
+## per step in water (a brook's too, A4.8), snow or mud kicked up per
+## trudging step, flying back with TRUDGE_KICK_BACK of the stride's
+## direction.
+const WATER_GAITS := WorldGait.WATER
 const WADE_SPLASH_SCALE := 1.8
 const WADE_RIPPLE_SCALE := 1.0
 const TRUDGE_KICK_SCALE := 0.5
 const TRUDGE_KICK_BACK := 0.3
 ## Gaits with their own step sound instead of the surface's (wading at a lake
-## shore, a swimming stroke).
-const GAIT_STEP_SOUNDS := {"wade":&"sfx_step_wade","swim":&"sfx_step_swim"}
+## shore, a step in a brook's shallow water, a swimming stroke).
+const GAIT_STEP_SOUNDS := {"wade":&"sfx_step_wade","brook":&"sfx_step_water","swim":&"sfx_step_swim"}
 ## Stepping into water, and a landing: its weight grows by this per metre
 ## fallen (over at most DROP_MAX_M) and its step sound is this much louder
 ## (dB). A creature's stride plays the step sound CREATURE_STEP_DB under its
@@ -59,12 +61,10 @@ const PAVING_COLOURS: Array = BIOME_COLOURS["stone"]
 ## A blow that strikes the ground (WorldImpacts): a light one flattens the
 ## cover it sweeps for a moment; from HEAVY up it leaves a scar in the cover
 ## and throws up BLOW_RING puffs round it, at BLOW_RING_SHARE of its radius,
-## each BLOW_RING_WEIGHT of its weight. Trees within its shake radius shed
-## leaves, the nearest MAX_LEAF_BURSTS of them.
+## each BLOW_RING_WEIGHT of its weight.
 const BLOW_RING := 6
 const BLOW_RING_SHARE := 0.7
 const BLOW_RING_WEIGHT := 0.5
-const MAX_LEAF_BURSTS := 6
 ## An arc's blow sweeps the ground ahead of its origin: a circle of this
 ## share of its reach, as far ahead.
 const ARC_SWEEP_SHARE := 0.5
@@ -79,6 +79,7 @@ func configure(owner_app: Node, pool: PixelParticles) -> void:
 	particles = pool
 	name = "Footfalls"
 	add_to_group(GROUP)
+	add_child(PropTouches.create(owner_app))
 
 ## The footfalls of the scene tree `node` lives in, or null (tests, tools).
 static func of(node: Node) -> Footfalls:
@@ -140,8 +141,10 @@ func splash(at: Vector3, weight: float) -> void:
 	particles.emit("splash",at+Vector3.UP*LIFT_M,WATER_COLOURS,clampf(weight,MIN_SCALE,MAX_SCALE))
 
 ## Shows and sounds what a creature's world contact reports: its landings
-## (heavier the farther it fell) and its first step into water.
+## (heavier the farther it fell) and its first step into water; its trail
+## through liquid is LiquidWake's.
 static func follow(body: Node3D, contact: ActorContact, weight: float) -> void:
+	LiquidWake.track(body,weight)
 	contact.touched_down.connect(func(drop: float, _hopped: bool) -> void:
 		var falls := Footfalls.of(body)
 		if falls!=null: falls.land(body.global_position,weight*(1.0+clampf(drop,0.0,DROP_MAX_M)*DROP_WEIGHT_PER_M),0.0,Vector3.ZERO,LAND_DB))
@@ -156,7 +159,9 @@ func watch(impacts: WorldImpacts) -> void:
 func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 	var at: Vector3 = blow.at
 	var shake := float(blow.get("shake",0.0))
-	if shake>0.0: _shake_props(at,shake)
+	var under_roof := app.world_root is GeneratedWorld and (app.world_root as GeneratedWorld).ground.roofed(at)
+	# A blow in a tunnel does not rock what stands on the land above it.
+	if shake>0.0 and not under_roof: _shake_props(at,shake)
 	if not bool(blow.get("ground",false)): return
 	var world: WorldRoot = app.world_root
 	var weight := float(blow.get("weight",1.0))
@@ -178,21 +183,13 @@ func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 		var point := centre+out*radius*BLOW_RING_SHARE
 		_puff(point,weight*BLOW_RING_WEIGHT,-out,1.0,world.gait_at(point) if world!=null else "")
 
-## Props within `radius` m of `at` rock and the trees among them shed leaves.
+## Props within `radius` m of `at` rock.
 func _shake_props(at: Vector3, radius: float) -> void:
-	WorldPropScatter.shake(at,radius,_shake_clock())
+	WorldPropScatter.shake(at,radius,WorldPropScatter.shake_clock())
 	_shaking = true
-	var crowns: Array = get_tree().get_nodes_in_group(TreeLeafEmitter.GROUP).filter(func(node: Node) -> bool:
-		var crown := node as Node3D
-		return crown!=null and Vector2(crown.global_position.x-at.x,crown.global_position.z-at.z).length()<=radius)
-	crowns.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(at)<b.global_position.distance_squared_to(at))
-	for crown: TreeLeafEmitter in crowns.slice(0,MAX_LEAF_BURSTS): crown.burst()
-
-func _shake_clock() -> float:
-	return Time.get_ticks_msec()/1000.0
 
 func _process(_delta: float) -> void:
-	if _shaking: _shaking = WorldPropScatter.shake_tick(_shake_clock())
+	if _shaking: _shaking = WorldPropScatter.shake_tick(WorldPropScatter.shake_clock())
 
 ## The world closes: no shake outlives it in the props' shared materials.
 func _exit_tree() -> void:
@@ -205,10 +202,14 @@ func ground_colours(at: Vector3) -> Array:
 	if not world is GeneratedWorld: return BIOME_COLOURS.grass
 	var generated: GeneratedWorld = world
 	if GroundSurface.is_water(generated,at): return WATER_COLOURS
-	if WorldGait.on_paving(generated,at): return PAVING_COLOURS
-	var top := generated.edits.top_material(TerrainEdits.column_at(at.x,at.z))
-	if top>0:
-		var colour: Color = MaterialRegistry.COLOURS.get(MaterialRegistry.id_of(top),Color.GRAY)
+	# In a tunnel: the material its floor is cut into.
+	var hollow := generated.ground.hollow_at(at)
+	if WorldGait.on_paving(generated,at) and hollow.is_empty(): return PAVING_COLOURS
+	var column := TerrainEdits.column_at(at.x,at.z)
+	var top := generated.edits.top_material(column)
+	if top>0 or not hollow.is_empty():
+		var id := MaterialRegistry.id_of(top) if hollow.is_empty() else generated.authority.material_at(column,hollow[0])
+		var colour: Color = MaterialRegistry.COLOURS.get(id,Color.GRAY)
 		return [colour,colour.darkened(MATERIAL_SHADE)]
 	var biome := str(generated.cell_at(at.x,at.z).get("biome","grass"))
 	return BIOME_COLOURS.get(biome,BIOME_COLOURS.grass)

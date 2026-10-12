@@ -1,0 +1,59 @@
+{
+  "notes": "One exact colour table per style for the pack's shared palette (20 colours in the sheets used). A colour missing from a table fails the build. 'focus' overrides the table for the focus variant; 'locked' blends every table colour towards 'toward' by 'amount' (rounded), so the locked variant stays an exact table too. Styles decided by the user on 2026-10-08: rune stone (blue-grey cap, teal glyph) for floating menus, hint lines and later the HUD; ink on parchment for codex pages, with lightened controller buttons; platform colours kept, muted into Duskroot tones.",
+  "styles": {
+    "rune_stone": {
+      "ground": "#0b0d1c",
+      "table": {
+        "#14182e": "#0c1022",
+        "#2b2b45": "#27304a",
+        "#3a3f5e": "#3a4767",
+        "#4c6885": "#4b7f8c",
+        "#f5ffe8": "#6ff2e0",
+        "#dfe0e8": "#bfeee6",
+        "#a3a7c2": "#8fb0c0",
+        "#686f99": "#5d7896",
+        "#404973": "#3d5174",
+        "#ff8933": "#e1c682",
+        "#ffee83": "#f0dfa8",
+        "#f0b541": "#d9b86a",
+        "#e64539": "#c8664e",
+        "#ad2f45": "#9a4a48",
+        "#ff5277": "#d07a9a",
+        "#63ab3f": "#7fb06a",
+        "#3b7d4f": "#4f7f58",
+        "#2ce8f5": "#6fb4e8",
+        "#4fa4b8": "#5a93c4",
+        "#0095e9": "#4a7fc0"
+      },
+      "focus": {"#f5ffe8": "#e9fffb"},
+      "locked": {"toward": "#161b30", "amount": 0.6}
+    },
+    "ink": {
+      "ground": "#e3cf9f",
+      "table": {
+        "#14182e": "#4e2f18",
+        "#2b2b45": "#b8996a",
+        "#3a3f5e": "#efdfb6",
+        "#4c6885": "#dcc594",
+        "#f5ffe8": "#5a3319",
+        "#dfe0e8": "#f6ecd0",
+        "#a3a7c2": "#cdb587",
+        "#686f99": "#a88a64",
+        "#404973": "#7a4b27",
+        "#ff8933": "#c9772f",
+        "#ffee83": "#e8c867",
+        "#f0b541": "#a8791f",
+        "#e64539": "#9b3434",
+        "#ad2f45": "#7d2a2a",
+        "#ff5277": "#b35a72",
+        "#63ab3f": "#6f8f3f",
+        "#3b7d4f": "#4f6a34",
+        "#2ce8f5": "#4f8fa8",
+        "#4fa4b8": "#3f7a94",
+        "#0095e9": "#35648a"
+      },
+      "focus": {"#f5ffe8": "#9b3434"},
+      "locked": {"toward": "#e3cf9f", "amount": 0.6}
+    }
+  }
+}

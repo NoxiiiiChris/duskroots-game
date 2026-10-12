@@ -1,6 +1,7 @@
 class_name LocaleSettingsAdapter
 extends RefCounted
-## General -> menu language through the TranslationServer.
+## General -> menu language through the TranslationServer. (The other general
+## setting, the damage numbers, has its own adapter.)
 
 signal language_applied
 
@@ -8,7 +9,7 @@ func label() -> String:
 	return "General"
 
 func ids() -> PackedStringArray:
-	return SettingsSchema.ids("general")
+	return PackedStringArray(["general/language"])
 
 func apply(values: Dictionary) -> Error:
 	var language: Variant = SettingsSchema.validate("general/language",values.get("general/language"))

@@ -1,0 +1,25 @@
+; Engine probe (Documentation/progress/performance.md, "The median frame"):
+; a plain 3D scene, nothing of the game. Does this engine build hold the
+; main thread for the GPU every frame? Run windowed:
+;   <Godot> --path tools/perf/query_probe --script res://probe.gd
+; and compare the median it prints between two builds (the official one and
+; one whose GLES3 driver issues no per-frame timestamp queries), or on macOS
+; without and with tools/perf/gl_noquery_shim.c loaded.
+
+config_version=5
+
+[application]
+
+config/name="QueryProbe"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/vsync/vsync_mode=0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

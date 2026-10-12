@@ -106,6 +106,14 @@ var element_of := func(_actor: String) -> String: return "nature"
 ## () -> game minutes (echo lifetime).
 var minutes := func() -> int: return 0
 var gate := IntentGate.new()
+## A cave's structures (A4.8, user 2026-10-09): everything but a home, so no
+## rift core stands here.
+var underground := false
+## () -> [{centre, radius, source}]: the light islands the world itself
+## holds (a cave's finds and gate, CaveFinds.lights).
+var natural_lights := func() -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	return none
 ## Plate intents and the matter held by structures (split in A4.5).
 var plate_ops := StructurePlateOps.new()
 var supply := StructureSupply.new()
@@ -118,6 +126,13 @@ static func create(source: StructureLayer, terrain_authority: TerrainEditAuthori
 	authority.plate_ops.auth = authority
 	authority.supply.auth = authority
 	return authority
+
+## Breaks the links back from the helpers when the world closes: they and the
+## authority hold each other, so without this neither they nor the terrain
+## authority, the edits and the generator behind them would ever be freed.
+func release() -> void:
+	plate_ops.auth = null
+	supply.auth = null
 
 func revision() -> int:
 	return maxi(terrain.edits.revision,layer.revision)
@@ -214,7 +229,8 @@ func top_material(column: Vector2i, top: int) -> String:
 
 ## Validates and applies one intent. Returns {ok, reason, revision, placed,
 ## removed (ids), plates (changed plate keys), chunks (changed chunks),
-## costs, refund, piece (the placed/changed piece, if any)}.
+## costs, refund, piece (the placed/changed piece, if any), flowed (columns
+## whose water changed: solid pieces are high ground for it, A4.8)}.
 func submit(intent: Variant) -> Dictionary:
 	var reason := StructureIntentSchema.check(intent)
 	if not reason.is_empty(): return reject(reason)
@@ -357,6 +373,7 @@ func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
 		placed.append({"anchor":anchor,"level":level})
 	if placed.is_empty(): return reject(skipped if not skipped.is_empty() else "bounds")
 	if kind=="core":
+		if underground: return reject("underground")
 		if not layer.core_of(actor).is_empty(): return reject("one_core")
 		if not plot_free(placed[0].anchor,STAGE_HALF[0]): return reject("plot_overlap")
 	var costs := _scaled(piece_cost(kind),placed.size())
@@ -392,14 +409,33 @@ func _furnish_rule(actor: String, kind: String, columns: Array[Vector2i]) -> Str
 	if kind in MaterialRegistry.SPECIAL_PIECES and not knows_piece.call(actor,kind): return "unknown_piece"
 	return ""
 
-## True when a light stands within LIGHT_RADIUS of a point (hostile mobs
-## keep out, also beyond the plot's boundary).
-func near_light(point: Vector3) -> bool:
+## The light islands of this world: [{centre (m), radius (m), source}], the
+## built lights (source: the piece's id, LIGHT_RADIUS) and the world's own
+## (`natural_lights`: a cave's crystals, fungi, glowing ore and its gate).
+func light_islands() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	for light: Dictionary in layer.lights():
 		var column: Vector2i = light.column
-		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
-		if middle.distance_to(Vector2(point.x,point.z))<=LIGHT_RADIUS: return true
-	return false
+		result.append({"centre":(Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES,"radius":LIGHT_RADIUS,"source":str(light.get("id",""))})
+	result.append_array(natural_lights.call())
+	return result
+
+## The light island `point` stands in ({}: it stands in none), the one it
+## lies deepest inside.
+func light_at(point: Vector3) -> Dictionary:
+	var found := {}
+	var share := 1.0
+	for island: Dictionary in light_islands():
+		var own := (island.centre as Vector2).distance_to(Vector2(point.x,point.z))/float(island.radius)
+		if own>share: continue
+		share = own
+		found = island
+	return found
+
+## True when `point` stands in a light island (hostile mobs keep out, also
+## beyond the plot's boundary).
+func near_light(point: Vector3) -> bool:
+	return not light_at(point).is_empty()
 
 ## E at a bed by day (A4.5): the actor respawns there from now on (only one
 ## bed per actor; anyone may use any bed on a plot they are trusted on).
@@ -586,7 +622,7 @@ func in_reach(feet: Vector3, column: Vector2i) -> bool:
 
 func stale(intent: Dictionary, column: Vector2i) -> bool:
 	var chunk := TerrainEdits.chunk_of(column)
-	return layer.chunk_revision(chunk)>int(intent.base_revision) or terrain.edits.chunk_revision(chunk)>int(intent.base_revision)
+	return layer.chunk_revision(chunk)>int(intent.base_revision) or terrain.chunk_revision(chunk)>int(intent.base_revision)
 
 ## True when a solid volume on `columns` from step `low` to `high` would
 ## enclose a player or creature (also WorldUndo).
@@ -614,7 +650,8 @@ static func _merge(into: Dictionary, add: Dictionary) -> void:
 func accept(at_revision: int, fields: Dictionary) -> Dictionary:
 	var result := {"ok":true,"reason":"","revision":at_revision,"placed":[],"removed":[],"plates":[],"costs":{},"refund":{},"piece":{}}
 	result.merge(fields,true)
+	result["flowed"] = terrain.flow(layer.touched_columns(result,false))
 	return result
 
 static func reject(reason: String) -> Dictionary:
-	return {"ok":false,"reason":reason,"revision":-1,"placed":[],"removed":[],"plates":[],"costs":{},"refund":{},"piece":{}}
+	return {"ok":false,"reason":reason,"revision":-1,"placed":[],"removed":[],"plates":[],"costs":{},"refund":{},"piece":{},"flowed":[]}

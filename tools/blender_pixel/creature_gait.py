@@ -15,7 +15,7 @@ above (a turn to the left). A clip's frame is where the body stands and faces at
     start(REST, pattern, seconds=0.2)             # out of the stance, ends on the loop's first pose
     stop(REST, pattern, strike=0.5, brake=0.2, seconds=0.2)   # after that strike, ends in the stance
     change(REST, walk_pattern, run_pattern, strike=0.0, seconds=0.2, cycles=0.5)
-    curve(REST, pattern, strike=0.0, angle=45.0)  # one cycle that ends facing `angle` further left
+    curve(REST, pattern, strike=0.0, angle=45.0)  # one cycle that ends facing `angle` further left (cycles=, slow=)
     veer(REST, pattern, phase=0.0, angle=45.0, seconds=0.2)   # the way turns at once, the body follows
     step_turn(REST, angle=45.0, seconds=0.4, lift=0.04, order=(0, 1))   # ((0, 3), (1, 2)): in pairs
 
@@ -185,10 +185,25 @@ def _ramped(v0: float, v1: float, seconds: float, travel: float | None = None) -
     return _Pace(speed, way)
 
 
+def _dipped(v: float, seconds: float, slow: float) -> _Pace:
+    """The speed dips from v to slow * v in the middle of `seconds` and is back at v from their end on."""
+    depth = v * (1.0 - slow)
+
+    def speed(t: float) -> float:
+        u = min(max(t / seconds, 0.0), 1.0)
+        return v - depth * math.sin(math.pi * u) ** 2
+
+    def way(t: float) -> float:
+        u = min(max(t / seconds, 0.0), 1.0)
+        return v * t - depth * seconds * (u / 2.0 - math.sin(2.0 * math.pi * u) / (4.0 * math.pi))
+
+    return _Pace(speed, way)
+
+
 def _plan(rest: tuple[Vec, ...], before: Pattern | None, after: Pattern | None, duration: float, phase0: float,
           pace: _Pace, heading: Callable[[float], float], stand: Callable[[float], float],
           mix: Callable[[float], float], cycles: float | None = None, join: bool = False,
-          course: Callable[[float], float] | None = None) -> Motion:
+          course: Callable[[float], float] | None = None, lead_phase: float | None = None) -> Motion:
     """Simulates the feet. `before` is the gait the clip starts in (None: out of the stance), `after` the gait
     it ends in (None: into the stance); phase0 is the cycle phase at t = 0 in the gait that schedules the
     clip's steps (`after`, or `before` for a stop). pace and heading (degrees the body and its way have
@@ -196,7 +211,9 @@ def _plan(rest: tuple[Vec, ...], before: Pattern | None, after: Pattern | None, 
     on its own, the heading then only turns the body (a foot lands along the way, under the turned body);
     `cycles` is how far the cycle clock runs during the clip (None: at the scheduling gait's own rate);
     `join`: a foot that lands in the clip and stands through its end is set down where the gait after the
-    clip has it then (it will lift that gait's reach behind its rest spot), not centred on its own stance."""
+    clip has it then (it will lift that gait's reach behind its rest spot), not centred on its own stance;
+    `lead_phase`: the cycle phase at t = 0 in the gait the clip starts in, where the scheduling gait's phase
+    does not name it (two limbs strike together in one gait and apart in the other)."""
     gait = after or before
     lead = before or after
     pre = PRE_ROLL_CYCLES * before.period if before else 0.0
@@ -216,7 +233,7 @@ def _plan(rest: tuple[Vec, ...], before: Pattern | None, after: Pattern | None, 
     phase[count_before] = phase0
     for i in range(count_before + 1, count):
         phase[i] = phase[i - 1] + (in_clip if i <= end_i else DT / gait.period)
-    back = phase0 if lead is gait else _same_strike(gait, lead, phase0)
+    back = lead_phase if lead_phase is not None else phase0 if lead is gait else same_strike(gait, lead, phase0)
     for i in range(count_before - 1, -1, -1):
         phase[i] = back - (count_before - i) * DT / lead.period
     path: list[Vec] = [(0.0, 0.0)] * count
@@ -312,7 +329,7 @@ def _stance(before: Pattern | None, after: Pattern | None, mix: float) -> float:
     return (after or before).stance
 
 
-def _same_strike(gait: Pattern, other: Pattern, phase: float) -> float:
+def same_strike(gait: Pattern, other: Pattern, phase: float) -> float:
     """The phase in `other` at which the foot strikes that strikes at `phase` in `gait`."""
     foot = min(range(len(gait.strikes)), key=lambda k: abs((gait.strikes[k] - phase + 0.5) % 1.0 - 0.5))
     return other.strikes[foot]
@@ -344,11 +361,14 @@ def stop(rest: tuple[Vec, ...], gait: Pattern, strike: float, brake: float, seco
 
 
 def change(rest: tuple[Vec, ...], a: Pattern, b: Pattern, strike: float, seconds: float, cycles: float,
-           travel: float | None = None) -> Motion:
+           travel: float | None = None, join: bool = False) -> Motion:
     """From gait a into gait b after a's strike at phase `strike`: within `seconds` the cycle runs on by
-    `cycles` (to a strike of b's loop) while the speed changes (the body covering `travel`)."""
-    return _plan(rest, a, b, seconds, _same_strike(a, b, strike), _ramped(a.speed, b.speed, seconds, travel),
-                 lambda t: 0.0, lambda t: 0.0, lambda t: smooth(t / seconds), cycles=cycles)
+    `cycles` (to a strike of b's loop) while the speed changes (the body covering `travel`). `join` (a
+    many-legged change): every limb that lands in the clip is set down where b's loop has it at the clip's
+    end."""
+    return _plan(rest, a, b, seconds, same_strike(a, b, strike), _ramped(a.speed, b.speed, seconds, travel),
+                 lambda t: 0.0, lambda t: 0.0, lambda t: smooth(t / seconds), cycles=cycles, join=join,
+                 lead_phase=strike)
 
 
 def change_fits(a: Pattern, b: Pattern, seconds: float, travel: float) -> bool:
@@ -356,13 +376,22 @@ def change_fits(a: Pattern, b: Pattern, seconds: float, travel: float) -> bool:
     return min(a.speed, b.speed) * seconds <= travel <= max(a.speed, b.speed) * seconds
 
 
-def curve(rest: tuple[Vec, ...], gait: Pattern, strike: float, angle: float) -> Motion:
+def curve(rest: tuple[Vec, ...], gait: Pattern, strike: float, angle: float, cycles: float = 1.0,
+          slow: float = 1.0) -> Motion:
     """One cycle of the gait that ends facing `angle` further left: the body and its way turn over the foot
     that stands in the first half, the foot in the air lands along the new way, then the other follows; a
-    foot only turns in the air."""
-    turned = lambda t: angle * smooth(2.0 * t / gait.period)
-    return _plan(rest, gait, gait, gait.period, strike, _ramped(gait.speed, gait.speed, gait.period), turned,
-                 lambda t: 0.0, lambda t: 0.0)
+    foot only turns in the air. `cycles` (a whole number of half cycles above one): the turn is spread over
+    that many cycles, each foot landing along the way as it is then, and is complete half a cycle before
+    the end (a long body whose legs cannot follow an octant within one stance). `slow` (below 1): the pace
+    dips to that share while the body turns and is back when the turn is complete, so the steps shorten
+    meanwhile (a wide body on short legs: the outer legs' roots sweep further than they reach at the full
+    pace)."""
+    seconds = cycles * gait.period
+    turned = ((lambda t: angle * smooth(2.0 * t / gait.period)) if cycles == 1.0 else
+              (lambda t: angle * smooth(t / (seconds - gait.period / 2.0))))
+    turning = gait.period / 2.0 if cycles == 1.0 else seconds - gait.period / 2.0
+    pace = _ramped(gait.speed, gait.speed, seconds) if slow == 1.0 else _dipped(gait.speed, turning, slow)
+    return _plan(rest, gait, gait, seconds, strike, pace, turned, lambda t: 0.0, lambda t: 0.0)
 
 
 def settle(rest: tuple[Vec, ...], gait: Pattern, phase: float, travel: float, brake: float, land: float,

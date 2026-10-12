@@ -3,3 +3,7 @@ art/blender/props/*/source/*.glb filter=lfs diff=lfs merge=lfs -text
 art/blender/creatures/glutkaefer/source/*.glb filter=lfs diff=lfs merge=lfs -text
 art/blender/creatures/eisschnepfe/source/*.glb filter=lfs diff=lfs merge=lfs -text
 art/blender/creatures/kieselmolch/source/*.glb filter=lfs diff=lfs merge=lfs -text
+art/blender/creatures/erzknacker/source/*.glb filter=lfs diff=lfs merge=lfs -text
+art/blender/creatures/hohlspinne/source/*.glb filter=lfs diff=lfs merge=lfs -text
+art/blender/creatures/glimmfalter/source/*.glb filter=lfs diff=lfs merge=lfs -text
+art/blender/creatures/elemental_earth/source/*.glb filter=lfs diff=lfs merge=lfs -text

@@ -34,7 +34,7 @@ import codex_data  # noqa: E402
 import codex_pages  # noqa: E402
 from page_kit import (ALL, BACKDROPS, BARS, BIG, BORDER, CARD, DIM, ELEMENTS, HEART, HEART_LIGHT, HEART_OFF,  # noqa: E402
                       HEART_ON, HEART_STEP, ICON, ICON_PITCH, INSET, LABEL_W, LINE, MAX_STAT, OUTLINE, PANEL,
-                      PORTRAIT_H, REPO, ROW, SPEC, TEXT, THUMB, THUMB_GAP, THUMBS, TRACK, backdrop, icon, label, new_page,
+                      PORTRAIT_H, REPO, ROW, SPEC, TEXT, THUMB, THUMB_GAP, THUMBS, THUMB_ROWS, TRACK, backdrop, icon, label, new_page,
                       sprite, thumbnail, title, wrap)
 import pixelfont  # noqa: E402
 from codes import BASE_TONE, TONE_INDEX  # noqa: E402
@@ -51,8 +51,8 @@ def being_view(entry: dict, found: dict) -> dict:
             "hint": t(entry.get("hint", ""))}
     if view["unknown"]:
         return view
-    if len(entry["variants"]) > THUMBS:
-        raise ValueError(f"{entry['chapter']}/{entry['id']}: {len(entry['variants'])} variants, the card shows {THUMBS}")
+    if len(entry["variants"]) > THUMBS * THUMB_ROWS:
+        raise ValueError(f"{entry['chapter']}/{entry['id']}: {len(entry['variants'])} variants, the card shows {THUMBS * THUMB_ROWS}")
     view.update({k: t(entry[k]) for k in ("kind", "home", "size", "nature", "rule", "lore")},
                 level=entry["level"], sprite=entry["sprite"], hearts=entry["hearts"], stats=entry["stats"],
                 elements=ALL if entry["elements"] == "all" else entry["elements"],
@@ -113,12 +113,16 @@ def profile_card(entry: dict) -> Image.Image:
 
 
 def variants(page, d, items: list, y: int) -> int:
-    """One row of variant boxes (framed in the variant's element); returns the next free row."""
+    """The variant boxes (framed in the variant's element), THUMBS in a row and THUMB_ROWS rows at most;
+    returns the next free row."""
     x0 = CARD[0]
     label(d, (x0 + INSET + 2, y), codex_data.ui("VARIANTS"), DIM)
     y += LINE
-    for k, (path, element, hidden) in enumerate(items[:THUMBS]):
-        bx = x0 + INSET + k * (THUMB[0] + THUMB_GAP) + 1
+    rows = (len(items[:THUMBS * THUMB_ROWS]) + THUMBS - 1) // THUMBS
+    top = y
+    for k, (path, element, hidden) in enumerate(items[:THUMBS * THUMB_ROWS]):
+        bx = x0 + INSET + (k % THUMBS) * (THUMB[0] + THUMB_GAP) + 1
+        y = top + (k // THUMBS) * (THUMB[1] + THUMB_GAP)
         edge = ELEMENTS[element] if element and not hidden else BORDER
         d.rectangle((bx, y, bx + THUMB[0] - 1, y + THUMB[1] - 1), fill=edge)
         d.rectangle((bx + 1, y + 1, bx + THUMB[0] - 2, y + THUMB[1] - 2), fill=PANEL)
@@ -127,7 +131,7 @@ def variants(page, d, items: list, y: int) -> int:
             page.alpha_composite(art, (bx + (THUMB[0] - art.width) // 2, y + THUMB[1] - 2 - art.height))
         if hidden:
             label(d, (bx + THUMB[0] // 2 - 2, y + 2), "?", DIM)
-    return y + THUMB[1] + THUMB_GAP + 2
+    return top + rows * (THUMB[1] + THUMB_GAP) + 2
 
 
 def detail_card(entry: dict) -> Image.Image:

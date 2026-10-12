@@ -15,6 +15,8 @@ import json
 import math
 from pathlib import Path
 
+import variant
+
 HERE = Path(__file__).resolve().parent
 SPEC = json.loads((HERE / "codex.json").read_text())
 PROFILE = json.loads((HERE.parents[1] / "profiles" / f"{SPEC['profile']}.json").read_text())
@@ -532,6 +534,9 @@ def pose(frame: dict, shapes: dict, direction: int) -> list[tuple]:
         r = m.parts[f"sheet_{name}"]
         for i, p in zip(r, sheet_rows(shape, direction, ZT + L["sheet_gap"] * level)):
             verts[i] = p
+    for part in variant.HIDDEN_PARTS:
+        for i in m.parts[part]:
+            verts[i] = HIDE
     dx = root_x(degrees)
     return [(x + dx, y, z) for x, y, z in verts]
 

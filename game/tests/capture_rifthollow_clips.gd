@@ -34,7 +34,7 @@ var tag := "clips"
 var probe := false
 ## "body": only the second batch's scenarios (status, gaits, death).
 var only_body := false
-## The generated world is up (a start past the deadline falls back to a flat surface).
+## The generated world is up (a failed start falls back to a flat surface).
 var world_ok := false
 var serial := 0
 
@@ -53,8 +53,7 @@ func run() -> void:
 	app.begin()
 	var waiting := Time.get_ticks_msec()
 	while not app.world_ready and Time.get_ticks_msec()-waiting<START_WAIT_MSEC:
-		# A capture waits for the world (a busy machine): the start deadline is the game's.
-		(app.world_root as GeneratedWorld).started_usec = Time.get_ticks_usec()
+		# A capture waits for the world (a busy machine).
 		await process_frame
 	world_ok = (app.world_root as GeneratedWorld).status=="READY"
 	if not world_ok: print("world not ready (",(app.world_root as GeneratedWorld).status,"): terrain scenarios are skipped")
@@ -95,7 +94,7 @@ func _locomotion() -> void:
 
 func _strikes() -> void:
 	await _reset("south-east")
-	app.tool.set_mode(RiftTool.MODES.find("fight"))
+	app.tool.set_action("fight")
 	var slashes_before := _count_slashes()
 	var started := Time.get_ticks_msec()
 	var first_slash := -1
@@ -110,7 +109,7 @@ func _strikes() -> void:
 			if frame==int(STRIKE_SHOT_SECONDS*Engine.physics_ticks_per_second): await _shot("strike_%d" % index,false)
 	print("[strike combo x3] ",_compress(log))
 	print("  first slash after ",first_slash," ms; attack_active now ",player.attack_active)
-	app.tool.set_mode(RiftTool.MODES.find("shape"))
+	app.tool.set_action("shape")
 
 func _gestures() -> void:
 	await _reset("south")
@@ -198,7 +197,7 @@ func _body_states() -> void:
 	# Travel to the nearest snow / swamp first (the generator's biome search).
 	for entry: Array in ([] if not world_ok else [["trudge","snow",["trudge"]],["wade","water",["wade","pond","stream"]]]):
 		var gait: String = entry[0]
-		var area: Variant = _shallow_water(player.global_position) if entry[1]=="water" else world.biome_point(str(entry[1]),player.global_position)
+		var area: Variant = _shallow_water(player.global_position) if entry[1]=="water" else world.ground.biome_point(str(entry[1]),player.global_position)
 		if area==null:
 			print("  no ",entry[1]," biome found")
 			continue

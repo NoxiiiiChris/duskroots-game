@@ -1,0 +1,267 @@
+class_name SettingsPages
+extends RefCounted
+## The codex pages of the settings (A4.95). Left: the categories as plain
+## text, below Controls its groups with their counts, then the state of the
+## draft and Apply, Defaults, Back. Right: the rows of the category; binding
+## rows are paged. Builders only: the SettingsMenu owns the draft, the flow
+## and the key capture, and is called back by name.
+
+const TAB_KEYS := {"general":"SET_TAB_GENERAL","controls":"SET_TAB_CONTROLS","graphics":"SET_TAB_GRAPHICS","audio":"SET_TAB_AUDIO"}
+const WINDOW_MODE_KEYS := ["SET_MODE_WINDOWED","SET_MODE_FULLSCREEN","SET_MODE_EXCLUSIVE"]
+## The steps of every quality row and of the presets, strongest first.
+const QUALITY_KEYS := ["SET_QUALITY_HIGH","SET_QUALITY_MEDIUM","SET_QUALITY_LOW"]
+const LANGUAGE_KEYS := ["SET_LANGUAGE_SYSTEM","SET_LANGUAGE_EN","SET_LANGUAGE_DE"]
+## Groups of the Controls category: the bindings, and the controller's page.
+const GROUP_KEYS := "keys"
+const GROUP_CONTROLLER := "controller"
+const GROUPS := [GROUP_KEYS,GROUP_CONTROLLER]
+## Groups of the Graphics category: the window, and the picture's quality.
+const GROUP_DISPLAY := "display"
+const GROUP_QUALITY := "quality"
+const GRAPHICS_GROUPS := [GROUP_DISPLAY,GROUP_QUALITY]
+const GROUP_LABELS := {GROUP_KEYS:"SET_GROUP_KEYS",GROUP_CONTROLLER:"SET_GROUP_CONTROLLER",GROUP_DISPLAY:"SET_GROUP_DISPLAY",GROUP_QUALITY:"SET_GROUP_QUALITY"}
+const GROUP_INDENT := 8
+## Binding rows on one page: a name of up to two lines and two slots each.
+const BINDING_ROWS := 7
+const BINDING_ROW_HEIGHT := 18
+const BINDING_GAP := 2
+const SLOT_GAP := 3
+const TURNER_GAP := 8
+const NO_MARK := Color(0,0,0,0)
+const PERCENT := 100.0
+
+static func _t(key: String) -> String:
+	return DuskrootLocale.t(key)
+
+## The groups a category is split into (none: one page).
+static func groups_of(category: String) -> Array:
+	match category:
+		"controls": return GROUPS
+		"graphics": return GRAPHICS_GROUPS
+	return []
+
+## The actions a group binds (none for the controller's page).
+static func actions(group: String) -> Array:
+	return SettingsSchema.REBINDABLE if group==GROUP_KEYS else []
+
+static func binding_pages(group: String) -> int:
+	return maxi(1,ceili(float(actions(group).size())/BINDING_ROWS))
+
+static func percent(value: float) -> String:
+	return "%d%%" % roundi(value*PERCENT)
+
+# --- left -------------------------------------------------------------------
+
+static func left(menu: SettingsMenu) -> CodexPage:
+	var page := CodexPage.new()
+	page.heading(_t("SET_HEADING"))
+	for which: String in SettingsSchema.CATEGORIES:
+		var tab := page.choice(_t(TAB_KEYS[which]),NO_MARK,menu.show_category.bind(which))
+		tab.name = "Tab_"+which
+		tab.marked = which==menu.category
+		if which!=menu.category: continue
+		for group: String in groups_of(which):
+			var entry := page.choice(_t(GROUP_LABELS[group]),NO_MARK,menu.show_group.bind(group))
+			entry.name = "Group_"+group
+			entry.indent = GROUP_INDENT
+			entry.marked = group==menu.group
+			if not actions(group).is_empty(): entry.tail = str(actions(group).size())
+	for notice: String in menu.settings.notices: page.note(notice).add_theme_color_override("font_color",CodexPage.INK_RED)
+	page.spacer()
+	if menu.status_text!="":
+		var status := page.note(menu.status_text)
+		status.name = "SettingsStatus"
+		status.add_theme_color_override("font_color",CodexPage.INK_RED if menu.status_is_error else CodexPage.INK)
+	elif menu.settings.dirty():
+		page.note(_t("SET_DIRTY")).name = "DirtyNotice"
+	var apply := page.button(_t("SET_APPLY"),menu.apply)
+	apply.name = "Apply"
+	apply.set_usable(menu.settings.dirty())
+	page.button(_t("SET_DEFAULTS"),menu.defaults,true).name = "Defaults"
+	page.button(_t("COMMON_BACK"),menu.back,true).name = "Back"
+	page.remember_focus(page.find_child("Tab_"+menu.category,true,false) as Control)
+	return page
+
+## The left page while a display change waits for its confirmation.
+static func confirmation_left() -> CodexPage:
+	var page := CodexPage.new()
+	page.heading(_t("SET_HEADING"))
+	page.line(_t("SET_CONFIRM_NOTE") % int(DuskrootSettings.CONFIRM_SECONDS),CodexPage.INK_DIM)
+	return page
+
+# --- right ------------------------------------------------------------------
+
+static func right(menu: SettingsMenu) -> CodexPage:
+	var page := CodexPage.new()
+	# A page's rows may outgrow its sheet (a new setting, a longer language).
+	page.make_scrollable()
+	match menu.category:
+		"general": _general(page,menu)
+		"graphics":
+			if menu.group==GROUP_QUALITY: _quality(page,menu)
+			else: _graphics(page,menu)
+		"audio": _audio(page,menu)
+		"controls":
+			if menu.group==GROUP_CONTROLLER: _controller(page,menu)
+			else: _bindings(page,menu)
+	_even(page)
+	return page
+
+## Rows of one kind look alike on a page: when one of them needs a second
+## line for its value, all of that kind take one.
+static func _even(page: CodexPage) -> void:
+	var width := float(page.page_width-2*CodexPage.MARGIN_SIDE)
+	for kind: Script in [InkControls.Option,InkControls.Bar]:
+		var rows: Array = page.column.get_children().filter(func(child: Node) -> bool: return child.get_script()==kind)
+		if rows.any(func(row: InkControls.Row) -> bool: return row.needs_two_lines(width)):
+			for row: InkControls.Row in rows: row.tall = true
+
+static func confirmation_right(menu: SettingsMenu) -> CodexPage:
+	var page := CodexPage.new()
+	page.heading(_t(TAB_KEYS["graphics"]))
+	page.line(_t("SET_KEEP_HEADING"),CodexPage.INK_DARK)
+	page.line("",CodexPage.INK_RED).name = "Countdown"
+	page.spacer()
+	var keep := page.button(_t("SET_KEEP"),menu.confirm)
+	keep.name = "Keep"
+	page.button(_t("SET_REVERT"),menu.settings.revert_pending,true).name = "Revert"
+	page.remember_focus(keep)
+	return page
+
+static func _general(page: CodexPage, menu: SettingsMenu) -> void:
+	page.heading(_t(TAB_KEYS["general"]))
+	_option(page,menu,"general/language",LANGUAGE_KEYS.map(_t)).name = "Language"
+	page.note(_t("SET_LANGUAGE_NOTE"))
+	_toggle(page,menu,"general/damage_numbers").name = "DamageNumbers"
+
+static func _graphics(page: CodexPage, menu: SettingsMenu) -> void:
+	page.heading(_t(TAB_KEYS["graphics"]))
+	if not DisplaySettingsAdapter.has_display(): page.note(_t("SET_NO_DISPLAY"))
+	_option(page,menu,"graphics/window_mode",WINDOW_MODE_KEYS.map(_t)).name = "WindowMode"
+	var window_size := _option(page,menu,"graphics/window_size",SettingsSchema.WINDOW_SIZES)
+	window_size.name = "WindowSize"
+	window_size.disabled = menu.settings.draft_value("graphics/window_mode")!="windowed"
+	var screens := DisplaySettingsAdapter.screen_count()
+	var monitors := []
+	for index in range(screens): monitors.append(_t("SET_MONITOR_N") % (index+1))
+	var monitor := InkControls.Option.new(_t("SET_MONITOR"),monitors,clampi(int(menu.settings.draft_value("graphics/monitor")),0,screens-1))
+	monitor.name = "Monitor"
+	monitor.disabled = screens<2
+	monitor.value_changed.connect(func(index: int) -> void: menu.edit("graphics/monitor",index,"Monitor"))
+	page.add(monitor)
+	_toggle(page,menu,"graphics/vsync").name = "VSync"
+	var caps := []
+	for cap: int in SettingsSchema.FPS_CAPS: caps.append(_t("SET_FPS_UNLIMITED") if cap==0 else _t("SET_FPS_N") % cap)
+	_option(page,menu,"graphics/fps_cap",caps).name = "FpsCap"
+	_toggle(page,menu,DisplaySettingsAdapter.SHOW_FPS).name = "ShowFps"
+
+static func _quality(page: CodexPage, menu: SettingsMenu) -> void:
+	page.heading(_t(GROUP_LABELS[GROUP_QUALITY]))
+	_preset(page,menu)
+	_option(page,menu,TerrainShadowMesh.SETTING,QUALITY_KEYS.map(_t)).name = "TerrainShadows"
+	page.note(_t("SET_TERRAIN_SHADOWS_NOTE"))
+
+static func _audio(page: CodexPage, menu: SettingsMenu) -> void:
+	page.heading(_t(TAB_KEYS["audio"]))
+	for id: String in AudioSettingsAdapter.VOLUME_BUSES: _bar(page,menu,id,0.0,1.0,0.01)
+	_toggle(page,menu,"audio/master_mute").name = "Mute"
+
+static func _controller(page: CodexPage, menu: SettingsMenu) -> void:
+	page.heading(_t(GROUP_LABELS[GROUP_CONTROLLER]))
+	var entry := SettingsSchema.definition("controls/stick_deadzone")
+	_bar(page,menu,"controls/stick_deadzone",float(entry.min),float(entry.max),0.01)
+	page.note(_t("SET_CONTROLLER_NOTE"))
+
+## One page of binding rows, and the page turner below when there are more.
+static func _bindings(page: CodexPage, menu: SettingsMenu) -> void:
+	page.heading(_t(GROUP_LABELS[menu.group]))
+	var all := actions(menu.group)
+	var pages := binding_pages(menu.group)
+	var shown := all.slice(menu.binding_page*BINDING_ROWS,(menu.binding_page+1)*BINDING_ROWS)
+	var rows := VBoxContainer.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_theme_constant_override("separation",BINDING_GAP)
+	page.add(rows)
+	for action: String in shown:
+		var id := "controls/"+action
+		var row := HBoxContainer.new()
+		row.name = "Bind_"+action
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.custom_minimum_size.y = BINDING_ROW_HEIGHT
+		row.add_theme_constant_override("separation",SLOT_GAP)
+		rows.add_child(row)
+		var label := CodexPage.ink(_t(SettingsSchema.ACTION_LABELS[action]))
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var bound: Array = menu.settings.draft_value(id)
+		for slot in range(SettingsSchema.SLOTS):
+			var cell := InkControls.Slot.new(bound[slot],menu.capturing.get("id","")==id and menu.capturing.get("slot",-1)==slot,_t("SET_PRESS"))
+			cell.name = slot_name(action,slot)
+			cell.pressed.connect(menu.start_capture.bind(id,slot))
+			cell.reset_requested.connect(menu.reset_action.bind(id,cell.name))
+			row.add_child(cell)
+	if pages<2: return
+	page.spacer()
+	var turner := HBoxContainer.new()
+	turner.name = "PageTurner"
+	turner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Close together in the middle: the sheet's corners carry ornaments.
+	turner.alignment = BoxContainer.ALIGNMENT_CENTER
+	turner.add_theme_constant_override("separation",TURNER_GAP)
+	page.add(turner)
+	var earlier := InkControls.Turn.new(-1)
+	earlier.name = "PagePrev"
+	earlier.set_usable(menu.binding_page>0)
+	earlier.pressed.connect(menu.turn_page.bind(-1))
+	turner.add_child(earlier)
+	var count := CodexPage.ink(_t("SET_PAGE") % [menu.binding_page+1,pages],CodexPage.INK_DIM,HORIZONTAL_ALIGNMENT_CENTER)
+	count.name = "PageCount"
+	turner.add_child(count)
+	var later := InkControls.Turn.new(1)
+	later.name = "PageNext"
+	later.set_usable(menu.binding_page<pages-1)
+	later.pressed.connect(menu.turn_page.bind(1))
+	turner.add_child(later)
+
+static func slot_name(action: String, slot: int) -> String:
+	return "Slot%d_%s" % [slot,action]
+
+# --- rows -------------------------------------------------------------------
+
+static func _option(page: CodexPage, menu: SettingsMenu, id: String, labels: Array) -> InkControls.Option:
+	var entry := SettingsSchema.definition(id)
+	var option := InkControls.Option.new(_t(entry.label),labels,maxi(0,entry.options.find(menu.settings.draft_value(id))))
+	option.value_changed.connect(func(index: int) -> void: menu.edit(id,entry.options[index],option.name))
+	page.add(option)
+	return option
+
+## The preset row writes every quality row at once and reads itself back from
+## them; a mix of the player's own shows as one more, last step.
+static func _preset(page: CodexPage, menu: SettingsMenu) -> InkControls.Option:
+	var order := GraphicsQualitySettingsAdapter.PRESET_ORDER
+	var labels := QUALITY_KEYS.map(_t)
+	var current := order.find(GraphicsQualitySettingsAdapter.preset_of(menu.settings.draft))
+	if current<0:
+		current = labels.size()
+		labels.append(_t("SET_QUALITY_OWN"))
+	var preset := InkControls.Option.new(_t("SET_QUALITY_PRESET"),labels,current)
+	preset.name = "QualityPreset"
+	preset.value_changed.connect(func(index: int) -> void:
+		if index<order.size(): menu.edit_many(GraphicsQualitySettingsAdapter.PRESETS[order[index]],preset.name))
+	page.add(preset)
+	return preset
+
+static func _toggle(page: CodexPage, menu: SettingsMenu, id: String) -> InkControls.Option:
+	var toggle := InkControls.Option.new(_t(SettingsSchema.definition(id).label),[_t("SET_OFF"),_t("SET_ON")],1 if bool(menu.settings.draft_value(id)) else 0)
+	toggle.value_changed.connect(func(index: int) -> void: menu.edit(id,index==1,toggle.name))
+	page.add(toggle)
+	return toggle
+
+static func _bar(page: CodexPage, menu: SettingsMenu, id: String, low: float, high: float, step: float) -> InkControls.Bar:
+	var bar := InkControls.Bar.new(_t(SettingsSchema.definition(id).label),float(menu.settings.draft_value(id)),low,high,step,percent)
+	bar.name = id.get_file().to_pascal_case()
+	bar.value_changed.connect(func(value: float) -> void: menu.slide(id,value))
+	page.add(bar)
+	return bar

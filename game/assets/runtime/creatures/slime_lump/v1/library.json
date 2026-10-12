@@ -1,0 +1,74 @@
+{
+ "schema_version": 2,
+ "character": "slime_lump",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_96",
+ "frame_size": [
+  96,
+  96
+ ],
+ "pivot": [
+  48,
+  72
+ ],
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "fly": true
+ },
+ "timing_ms": {
+  "fly": [
+   100,
+   100,
+   100,
+   100
+  ]
+ },
+ "height_px": {
+  "fly": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "fly": [
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "events": {},
+ "frame_semantics": {
+  "fly": [
+   "long",
+   "round",
+   "long_low",
+   "round_wide"
+  ]
+ },
+ "pose_style": {
+  "fly": "neutral"
+ },
+ "palette_ramp": {
+  "lo": 36,
+  "hi": 216,
+  "dark": 0.28,
+  "mid": 0.5,
+  "white": 0.75,
+  "outline_max": 8,
+  "eye_min": 240,
+  "note": "User 2026-09-25 (palette-ramp shader, proposal accepted): grey g -> t=(g-lo)/(hi-lo); t<mid: tint*(dark..1); t>=mid: tint towards white by up to `white`; g<outline_max stays black, g>=eye_min stays white and glows. Single source for the compare page and the game (library.json)."
+ }
+}

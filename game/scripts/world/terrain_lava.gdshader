@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
+#include "res://scripts/world/terrain_water_fill.gdshaderinc"
 // Pixel-art lava of the ash fields (fragment mobs, user 2026-09-29/30), the
 // stream system's second liquid (TerrainContourStream surface "lava", the
 // vertex data of terrain_stream.gdshader): it fills the sunk beds of lava
@@ -8,11 +10,15 @@ render_mode cull_disabled, specular_disabled;
 // as a curtain. Liquid look ("more liquid", then "darker and calmer"):
 // slowly flowing molten bands with hot veins and dark crust plates carried
 // downstream (in a still lake along a slowly turning drift); toward the bank
-// (UV.x: distance to its foot) an incandescent seam, then a cooling crust
-// band. Below a fall the lava churns bright (COLOR.b, the water's foam).
+// (UV.x: distance to its foot) a cooling crust band (user 2026-10-07: no
+// bright seam at the rock). Below a fall the lava churns bright (COLOR.b,
+// the water's foam).
 // Falling sheets run down in molten lanes, each at its own pace, under a hot
 // lip and over a bright foot. World texel grid, stepped time; molten parts
-// emit, so the lava lights up the night.
+// emit, so the lava lights up the night. Where the lava meets water (meets,
+// TerrainWater) it has cooled to a dark crust with glowing cracks, ragged
+// and dithered toward the melt. The fresh lava of an edit runs in
+// (terrain_water_fill.gdshaderinc).
 
 uniform float px_per_metre = 24.0;
 uniform vec3 deep_color : source_color = vec3(0.620, 0.160, 0.050);
@@ -55,10 +61,7 @@ uniform float plate_drift = 0.6;
 uniform float plate_jitter = 0.8;
 uniform float plate_wobble = 0.12;
 uniform float plate_wobble_scale = 3.0;
-// Bank (m from its foot): a bright seam with a thin hot core (hot_share of
-// it), then cooling crust with dithered embers.
-uniform float seam_metres = 0.1;
-uniform float hot_share = 0.4;
+// Bank (m from its foot): cooling crust with dithered embers.
 uniform float cooling_metres = 0.42;
 uniform float ember_share = 0.15;
 // Churn below a fall: foam values under churn_reach glow, dithered out.
@@ -79,6 +82,20 @@ uniform float lip_metres = 0.08;
 uniform float foot_metres = 0.18;
 uniform float spark_share = 0.25;
 uniform float sheet_glow = 2.0;
+// Meeting points with water (ground x, z; the first meet_count hold one;
+// the array's size is TerrainPresenter.MAX_MEETS, keep them in step):
+// the crust reaches meet_metres from each, its edge ragged by value noise
+// (meet_ragged of the reach, scale 1/m) and dithered over the outer
+// meet_fade of it; cracks follow a fixed cellular pattern (cell size m,
+// width in cell units) and glow.
+uniform vec2 meets[8];
+uniform int meet_count = 0;
+uniform float meet_metres = 1.7;
+uniform float meet_ragged = 0.35;
+uniform float meet_ragged_scale = 1.8;
+uniform float meet_fade = 0.3;
+uniform float meet_crack_metres = 0.45;
+uniform float meet_crack = 0.05;
 
 varying vec3 world_pos;
 varying vec2 flow;
@@ -124,9 +141,26 @@ void vertex() {
 	bank = UV.x;
 	sheet = UV2.x;
 	height = UV2.y;
+	if (sheet <= 0.5) {
+		float sink = water_fill_sink(world_pos.xz);
+		VERTEX.y -= sink;
+		world_pos.y -= sink;
+	}
+}
+
+// How far the lava at ground point p has cooled beside water (0 molten .. 1
+// at a meeting point), its edge ragged.
+float cooled(vec2 p) {
+	float reach = 0.0;
+	for (int i = 0; i < meet_count; i++) reach = max(reach, 1.0 - length(p - meets[i]) / meet_metres);
+	if (reach <= 0.0) return 0.0;
+	return reach + (terrain_value_noise(p * meet_ragged_scale) - 0.5) * meet_ragged;
 }
 
 void fragment() {
+	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
+	vec2 texel = floor(world_pos.xz * px_per_metre);
+	if (water_fill_hidden(texel, px_per_metre)) discard;
 	float steps = floor(TIME * step_fps);
 	vec3 color;
 	float emit;
@@ -151,7 +185,7 @@ void fragment() {
 		if (edge && terrain_hash(vec2(u, v + 3.0)) < spark_share) { color = hot_color; emit = hot_emit; }
 		emit *= sheet_glow;
 	} else {
-		vec2 px = floor(world_pos.xz * px_per_metre);
+		vec2 px = texel;
 		vec2 p = (px + 0.5) / px_per_metre;
 		// Downstream along the flow; a still pool drifts along a slowly
 		// turning direction.
@@ -173,14 +207,19 @@ void fragment() {
 		}
 		// Below a fall the lava churns bright, thinning out downstream.
 		if (churn < churn_reach && bayer4(px) > churn / churn_reach) { color = bright_color; emit = bright_emit; }
-		// Bank: the incandescent seam at the rock, then cooling crust with
-		// dithered embers fading into the melt.
-		if (bank < seam_metres * hot_share) { color = hot_color; emit = hot_emit; }
-		else if (bank < seam_metres) { color = bright_color; emit = bright_emit; }
-		else if (bank < cooling_metres) {
-			float cool = (bank - seam_metres) / (cooling_metres - seam_metres);
+		// Bank: cooling crust with dithered embers fading into the melt.
+		if (bank < cooling_metres) {
+			float cool = bank / cooling_metres;
 			if (bayer4(px) > cool) { color = crust_color; emit = 0.0; }
 			else if (terrain_hash(px) < ember_share) { color = crust_warm_color; emit = warm_emit; }
+		}
+		// Beside water the lava has set: a still crust with glowing cracks.
+		float crust = cooled(p);
+		if (crust > 0.0 && crust / meet_fade > bayer4(px)) {
+			vec2 plate;
+			bool crack = plate_edge(p / meet_crack_metres, plate) < meet_crack;
+			color = crack ? crust_warm_color : crust_color;
+			emit = crack ? warm_emit : 0.0;
 		}
 	}
 	ALBEDO = color;

@@ -50,7 +50,10 @@ build_render_rig = blender_render_rig.build_render_rig
 load_profile = blender_render_rig.load_profile
 set_direction = blender_render_rig.set_direction
 
-CHAR = json.loads((HERE / "character.json").read_text())
+CHAR = actions.poses.CHAR
+PLAN_EPS = 1.5e-3              # m the built rig may differ from rig_setup.plan (the plan is rounded to 0.1 mm)
+GLIDE_EPS = 0.02               # ... and a gliding shoulder's direction (unit vector)
+REACH_EPS = 1.5e-3             # m a leg's tip may stay away from its paw control in a planned pose
 BLEND_PATH = REPO / CHAR["blend"]
 TEX_DIR = BLEND_PATH.parent / "textures"
 
@@ -329,6 +332,38 @@ def rig_weights(body, rig) -> dict[str, np.ndarray]:
     return out
 
 
+def check_plan(rig, scale: float) -> None:
+    """The rig points the planned locomotion works with (character.json rig_setup.plan, measured on the adult)
+    against the rig as built (`scale` times the adult's size)."""
+    plan, bones = CHAR["rig_setup"]["plan"], rig.data.bones
+    faults = []
+
+    def differs(what: str, built, planned, eps: float = PLAN_EPS) -> None:
+        if (Vector(built) - Vector(planned)).length > eps:
+            faults.append(f"{what}: built {[round(v, 4) for v in built]}, plan {[round(v, 4) for v in planned]}")
+
+    for limb, leg in zip(plan["limbs"], CHAR["rig_setup"]["legs"]):
+        differs(f"{limb['name']} paw", bones[leg["ik"]].head_local, Vector(limb["paw"]) * scale)
+        differs(f"{limb['name']} root", bones[leg["chain"][0]].head_local, Vector(limb["root"]) * scale)
+        # a pole stands its (unscaled) offset beside the leg's middle joint
+        offset = Vector(leg["pole_offset"])
+        differs(f"{limb['name']} pole", bones[leg["pole"]].head_local, (Vector(limb["pole"]) - offset) * scale + offset)
+        length = sum(bones[b].length for b in leg["chain"])
+        if abs(length - limb["length"] * scale) > PLAN_EPS:
+            faults.append(f"{limb['name']} length: built {length:.4f}, plan {limb['length'] * scale:.4f}")
+        if "glide" in limb:
+            differs(f"{limb['name']} glide", bones[limb["root_bone"]].matrix_local.to_3x3().col[2], limb["glide"],
+                    GLIDE_EPS)
+    differs("pivot", bones["SPINE"].head_local, Vector(plan["pivot"]) * scale)
+    differs("cog", bones["COG"].head_local, Vector(plan["cog"]) * scale)
+    tail = [b.name for b in bones if b.name.startswith("TAIL.")]
+    if len(tail) != len(plan["tail"]) or any(abs(bones[n].length - l * scale) > PLAN_EPS
+                                             for n, l in zip(sorted(tail), plan["tail"])):
+        faults.append(f"tail: built {[round(bones[n].length, 4) for n in sorted(tail)]}, plan {plan['tail']}")
+    if faults:
+        raise ValueError("rig_setup.plan does not match the built rig:\n" + "\n".join(faults))
+
+
 # ---------------------------------------------------------------- main
 def build(save: bool = False, save_copy: Path | None = None, target: str | dict | None = None,
           threads: bool = True, reshape: str | None = None, pose_style: dict | None = None) -> dict:
@@ -367,7 +402,12 @@ def build(save: bool = False, save_copy: Path | None = None, target: str | dict 
     # the UniRig groups were only the leg-weight source
     body_info["weights"] = assign_weights(body, rig, rig_weights(body, rig))
     body_info["bones"] = [b.name for b in rig.data.bones]
-    info_actions = actions.build_all(rig, pose_style)
+    scale = target["height_px"] / src["target"]["height_px"]
+    check_plan(rig, scale)
+    info_actions = actions.build_all(rig, pose_style, scale)
+    misses = creature_rig.ik_misses(rig, CHAR["rig_setup"]["legs"], actions.planned_frames(), REACH_EPS * scale)
+    if misses:
+        raise ValueError("planned poses out of a leg's reach:\n" + "\n".join(misses[:20]))
 
     info = {"objects": sorted(o.name for o in bpy.data.objects), "body": body_info, "actions": info_actions}
     if save_copy is not None:

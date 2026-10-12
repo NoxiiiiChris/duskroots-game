@@ -46,6 +46,11 @@ const DRY_S := 1.0
 const PUSH_SECONDS := 0.3
 const LAUNCH_MIN_SPEED := 3.0
 const LAUNCH_UP_SHARE := 0.4
+## Grounds a creature can be at home in (at_ease): open water (the gaits
+## WorldGait.WATER), lava, a snow layer.
+const WATER := "water"
+const LAVA := "lava"
+const SNOW := "snow"
 
 var body: CharacterBody3D
 var radius: float
@@ -54,6 +59,10 @@ var ground: Callable
 ## A flier off the ground: it follows the ground below without hops, falls
 ## or eased steps, and does not wade.
 var aloft := false
+## The grounds that do not slow this body (WATER, LAVA, SNOW): a creature at
+## home in them (user 2026-10-09: a water slime in the shallows, a flame slime
+## in lava, a frost slime on snow). Nobody's by default: the player's rule.
+var at_ease: Array[String] = []
 var air := Air.NONE
 ## The sprite's feet in the air (world y), its fall speed (m/s), the time in
 ## the phase (s) and where it left the ground.
@@ -67,6 +76,8 @@ var _wet := false
 var _dry_s := 0.0
 var _push := Vector3.ZERO
 var _push_left := 0.0
+## A shove has taken the cliff rails out of the body's way.
+var _rails_open := false
 
 func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callable) -> void:
 	body = owner_body
@@ -129,6 +140,7 @@ func knock(from: Vector3, push: float) -> void:
 func launch(velocity: Vector3) -> void:
 	_push = Vector3(velocity.x,0.0,velocity.z)
 	_push_left = PUSH_SECONDS
+	_open_rails(not aloft)
 	if aloft or _push.length()<LAUNCH_MIN_SPEED: return
 	if not airborne():
 		air_y = body.global_position.y
@@ -151,6 +163,7 @@ func steer(wanted: Vector2) -> Vector2:
 ## off); a drop makes it fall; smaller steps the sprite eases.
 func settle(delta: float, move: Vector3 = Vector3.ZERO, may_hop: bool = true) -> void:
 	if _push_left>0.0: _shove(delta)
+	elif not airborne(): _open_rails(false)
 	var previous := body.global_position.y
 	var here := ground_y(body.global_position.x,body.global_position.z)
 	body.global_position.y = here
@@ -190,6 +203,22 @@ func _shove(delta: float) -> void:
 	guard(before)
 	_push_left -= delta
 
+## What a walking body of this contact collides with: a mob that sets its
+## mask as it goes (a flier that lands) takes it from here, so the rails
+## stay open while a shove carries it.
+func walk_mask() -> int:
+	return PhysicsLayers.MOB_MASK&~PhysicsLayers.CLIFF_RAILS if _rails_open else PhysicsLayers.MOB_MASK
+
+## A mob never walks off a cliff by itself, but a shove knocks it over the
+## edge (user 2026-10-01): the rails that hold it stand open while a shove
+## carries it and until it has come down.
+func _open_rails(open: bool) -> void:
+	if open==_rails_open: return
+	_rails_open = open
+	if open: body.collision_mask &= ~PhysicsLayers.CLIFF_RAILS
+	# Only a body that still walks gets them back (a flier took off meanwhile).
+	elif body.collision_mask&PhysicsLayers.CLIFFS: body.collision_mask |= PhysicsLayers.CLIFF_RAILS
+
 ## Begins a hop when the ground ahead rises by a step the body can climb; it
 ## flies on at the pace it had, at least HOP_MIN_SPEED.
 func _gather(here: float, move: Vector3) -> bool:
@@ -223,7 +252,15 @@ func lift() -> float:
 func pace() -> float:
 	var in_world := _world()
 	if in_world==null or aloft or air!=Air.NONE: return 1.0
-	return float(WorldGait.SPEED.get(in_world.gait_at(body.global_position),1.0))
+	var gait := in_world.gait_at(body.global_position)
+	return 1.0 if not at_ease.is_empty() and _ground_of(gait) in at_ease else float(WorldGait.SPEED.get(gait,1.0))
+
+## The ground a gait is walked on, of those a creature can be at home in
+## ("": none of them).
+func _ground_of(gait: String) -> String:
+	if gait in WorldGait.WATER: return LAVA if in_lava() else WATER
+	var generated := _world() as GeneratedWorld
+	return SNOW if gait=="trudge" and generated!=null and WorldGait.in_snow(generated,body.global_position) else ""
 
 ## Standing in lava (the player's rule, WorldRoot.lava_at).
 func in_lava() -> bool:

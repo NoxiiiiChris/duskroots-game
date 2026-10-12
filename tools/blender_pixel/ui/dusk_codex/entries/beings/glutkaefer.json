@@ -14,7 +14,7 @@
   "elements": [
     "flame"
   ],
-  "sprite": "glutkaefer/v1",
+  "sprite": "glutkaefer/v2",
   "hearts": 3,
   "stats": [
     4,
@@ -23,12 +23,12 @@
   ],
   "variants": [
     {
-      "sprite": "glutkaefer/v1",
+      "sprite": "glutkaefer/v2",
       "element": "flame",
       "hidden": false
     },
     {
-      "sprite": "glutkaefer/v1",
+      "sprite": "glutkaefer/v2",
       "element": null,
       "hidden": true
     }

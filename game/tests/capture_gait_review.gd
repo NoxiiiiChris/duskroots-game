@@ -134,7 +134,6 @@ func run() -> void:
 	app.open_world(null)
 	var waiting := Time.get_ticks_msec()
 	while not app.world_ready and Time.get_ticks_msec()-waiting<START_WAIT_MSEC:
-		app.world_root.started_usec = Time.get_ticks_usec()
 		await process_frame
 	if not app.world_ready:
 		push_error("Stage did not start: "+str(app.world_root.failure))
@@ -145,7 +144,7 @@ func run() -> void:
 	app.session.world.state.minute = NOON
 	app.player.controls_enabled = false
 	app.ui_layer.hide()
-	for node: Variant in [app.hud,app.tool_hud,app.flashlight,app.tool]:
+	for node: Variant in [app.hud,app.tool_hud,app.tool]:
 		if node!=null:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			node.visible = false
@@ -192,6 +191,13 @@ func _spawn(at: Vector3) -> CharacterBody3D:
 			moosling.configure(Entity.create("review@moosling","moosling",1,AncientRegistry.fragment_element("moosling"),"wild",40.0),app.player,app.mobs.ground,1)
 			moosling.walker.lead(Vector3.ZERO,"")
 			return moosling
+		"fadenfuchs":
+			var fox := Fadenfuchs.new()
+			fox.configure(Entity.create("review@fadenfuchs","fadenfuchs",1,"frost","wild",40.0),app.player,app.mobs.ground,1)
+			app.world_root.add_child(fox)
+			fox.global_position = spot
+			fox.walker.lead(Vector3.ZERO,"")
+			return fox
 	return null
 
 func _frames(count: int) -> void:

@@ -29,13 +29,27 @@ func tick(delta: float) -> void:
 func rearm() -> void:
 	_cooldown = 0.0
 
+## Seconds until the next slash may follow (the wheel shows them).
+func cooldown_left() -> float:
+	return _cooldown
+
+## Rift energy one slash costs out of a pool of `energy_max`.
+static func slash_cost(energy_max: float) -> float:
+	return energy_max/SLASHES_PER_POOL
+
+## True while the player's pool holds a slash (the wheel dims the attack
+## otherwise); a player without vitals cannot strike.
+func can_afford() -> bool:
+	var vitals: PlayerVitalsState = tool.app.session.world.player_vitals(tool.actor())
+	return vitals!=null and vitals.rift_energy>=slash_cost(vitals.rift_energy_max)
+
 func slash() -> void:
 	var app: Node = tool.app
 	# A staggered player cannot strike (user 2026-09-29); a strike still in its
 	# wind-up/contact holds the next one (no double slash).
 	if _cooldown>0.0 or app.player.status.staggered or app.player.strike.locked(): return
-	var vitals: PlayerVitalsState = app.session.world.player_vitals(WorldImpacts.LOCAL)
-	if vitals==null or not app.session.world.spend_rift_energy(WorldImpacts.LOCAL,vitals.rift_energy_max/SLASHES_PER_POOL):
+	var vitals: PlayerVitalsState = app.session.world.player_vitals(tool.actor())
+	if vitals==null or not app.session.world.spend_rift_energy(tool.actor(),slash_cost(vitals.rift_energy_max)):
 		tool.say(DuskrootLocale.t("TOOL_NO_ENERGY"))
 		if app.audio!=null: app.audio.play(&"sfx_rift_energy_empty")
 		return
@@ -58,7 +72,7 @@ func _release(hand: String, toward: Vector3) -> void:
 	tool.world.add_child(slash)
 	# It hits what fights (wild animals are spared) with the player's element.
 	var impacts := WorldImpacts.dealing(tool)
-	var record: Entity = app.session.world.player_entity(WorldImpacts.LOCAL)
+	var record: Entity = app.session.world.player_entity(tool.actor())
 	var hits := 0
 	if impacts!=null:
 		hits = (impacts.strike({"at":feet,"reach":REACH,"forward":toward,"arc_cos":ARC_COS,"near":NEAR,

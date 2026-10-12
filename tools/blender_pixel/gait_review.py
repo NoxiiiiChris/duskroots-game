@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -34,6 +35,7 @@ OUT = REPO / "build" / "gait_review"
 DIRECTIONS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
 ANGLES = {"east": 0, "south-east": 45, "south": 90, "south-west": 135, "west": 180, "north-west": -135,
           "north": -90, "north-east": -45}
+ENTITY = REPO / "game" / "scripts" / "entities" / "entity.gd"
 REST_MS = 300  # the stance held before and after a sequence
 LOOP_MIN_M = 0.6  # a loop row walks at least this far ...
 LOOP_MIN_CYCLES = 2  # ... and this many cycles
@@ -106,6 +108,51 @@ def _travel(library: dict) -> dict:
             for clip, metres in library["travel_m"].items()}
 
 
+def element_tints() -> dict[str, str]:
+    """Entity.ELEMENT_TINTS (the single source of the element colours)."""
+    block = re.search(r"const ELEMENT_TINTS := \{(.*?)\}", ENTITY.read_text(), re.S)
+    if block is None:
+        raise SystemExit("Entity.ELEMENT_TINTS not found")
+    return dict(re.findall(r'"(\w+)":Color\("([0-9a-fA-F]{6})"\)', block.group(1)))
+
+
+def _srgb_encode(c: float) -> float:
+    return c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1.0 / 2.4) - 0.055
+
+
+def _srgb_decode(c: float) -> float:
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def ramp_colour(grey: int, tint: tuple[float, float, float], ramp: dict, glow: tuple | None = None) -> tuple[int, int, int]:
+    """A frame's stored grey as the game shows it in `tint`, unlit: exactly what
+    dr_creature_palette_ramp.gdshader does in the project's renderer (docs/pipeline/README.md "Frame colours
+    in creature shaders"): the sampled grey is sRGB-encoded once more before the ramp and the ramp's colour is
+    decoded before it is shown, so the constants of character.json palette_ramp count for the encoded grey.
+    The glow band (glow_lo..glow_hi) shows a form's own `glow` colour as it is."""
+    g = math.floor(_srgb_encode(grey / 255.0) * 255.0 + 0.5)
+    if g < ramp["outline_max"]:
+        return (0, 0, 0)
+    if g >= ramp["eye_min"]:
+        return (255, 255, 255)
+    if glow is not None and ramp.get("glow_lo", 256) <= g <= ramp.get("glow_hi", -1):
+        return tuple(glow)
+    t = min(1.0, max(0.0, (g - ramp["lo"]) / (ramp["hi"] - ramp["lo"])))
+    if t < ramp["mid"]:
+        col = [v * (ramp["dark"] + (1.0 - ramp["dark"]) * t / ramp["mid"]) for v in tint]
+    else:
+        col = [v + (1.0 - v) * ramp["white"] * (t - ramp["mid"]) / (1.0 - ramp["mid"]) for v in tint]
+    return tuple(round(_srgb_decode(v) * 255) for v in col)
+
+
+def tinted(sheet: Image.Image, hex_colour: str, ramp: dict, glow: tuple | None = None) -> Image.Image:
+    """A grey sheet as the game shows it in an element colour."""
+    tint = tuple(int(hex_colour[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    table = [ramp_colour(g, tint, ramp, glow) for g in range(256)]
+    red, _green, _blue, alpha = sheet.convert("RGBA").split()
+    return Image.merge("RGBA", (*(red.point([c[k] for c in table]) for k in range(3)), alpha))
+
+
 def _sheet(root: Path, clip: str, poses: int, size: list[int], out: Path) -> None:
     """One sheet per clip: a row per direction (DIRECTIONS order), a column per pose."""
     sheet = Image.new("RGBA", (size[0] * poses, size[1] * len(DIRECTIONS)))
@@ -116,7 +163,21 @@ def _sheet(root: Path, clip: str, poses: int, size: list[int], out: Path) -> Non
     sheet.save(out)
 
 
-def _sections(library: dict, old: dict) -> list[dict]:
+def _old_row(spec: dict, speed: float, loop_ms: int, old_library: dict | None) -> dict:
+    """The row of the look before: the old clip gliding at the gait's pace, or, for a figure the game moved
+    by its clip's movement weights and lifted by its height_px ("weights_mps": the old Slime), played so."""
+    row = {"kind": "old", "label": spec["label"], "clip": spec["clip"], "speed": speed, "rate": spec["rate"], "ms": loop_ms}
+    if "weights_mps" in spec and old_library is not None:
+        timing = old_library["timing_ms"][spec["clip"]]
+        weights = old_library["movement_weights"][spec["clip"]]
+        cycle_ms = sum(timing)
+        row.update({"hop": {"weights": weights, "height": old_library["height_px"][spec["clip"]], "mps": spec["weights_mps"]},
+                    "speed": spec["weights_mps"] * sum(w * ms for w, ms in zip(weights, timing)) / cycle_ms,
+                    "ms": math.ceil(loop_ms / cycle_ms) * cycle_ms})
+    return row
+
+
+def _sections(library: dict, old: dict, old_library: dict | None = None) -> list[dict]:
     runtime = library["runtime"]
     travel = library["travel_m"]
     sections = []
@@ -131,17 +192,18 @@ def _sections(library: dict, old: dict) -> list[dict]:
         loop_ms = sum(frame[3] for frame in looped.frames[first:])
         rows = []
         if gait in old:
-            rows.append({"kind": "old", "label": old[gait]["label"], "clip": old[gait]["clip"],
-                         "speed": speed, "rate": old[gait]["rate"], "ms": loop_ms})
+            rows.append(_old_row(old[gait], speed, loop_ms, old_library))
         rows.append({"kind": "new", "label": f"Neu · Schleife ({count} Posen, {count * 100} ms)", "frames": looped.frames[first:]})
-        for strike, side in (("l", "linken"), ("r", "rechten")):
+        # a figure whose loop can be left on one pose alone (a hopper without feet) has one stop and one curve row
+        one_exit = len(entry["exits"]) == 1
+        for strike, side in ((("l", ""),) if one_exit else (("l", " nach dem linken Schritt"), ("r", " nach dem rechten Schritt"))):
             walk = Sequence(library).rest().start(gait).loop(count, strike).leave("stop").rest(2 * REST_MS)
-            rows.append({"kind": "new", "label": f"Neu · Start, Schleife, Stopp nach dem {side} Schritt", "frames": walk.frames})
+            rows.append({"kind": "new", "label": f"Neu · Start, Schleife, Stopp{side}", "frames": walk.frames})
         for kind, name in (("left", "links"), ("right", "rechts")):
             walk = Sequence(library).rest().start(gait).loop(count, "l").leave(kind).loop(count, "r").leave(kind)
             walk.loop(count, "l").leave("stop").rest(2 * REST_MS)
-            rows.append({"kind": "new", "label": f"Neu · Kurve nach {name} (je 45°, erst auf dem linken, dann auf dem rechten Schritt)",
-                         "frames": walk.frames})
+            where = "zwei Hüpfer mit je 45°" if one_exit else "je 45°, erst auf dem linken, dann auf dem rechten Schritt"
+            rows.append({"kind": "new", "label": f"Neu · Kurve nach {name} ({where})", "frames": walk.frames})
         sections.append({"id": gait, "title": f"{gait} · {speed:g} m/s".replace(".", ","), "rows": rows})
     rows = []
     done = set()
@@ -165,150 +227,17 @@ def _sections(library: dict, old: dict) -> list[dict]:
             for _ in DIRECTIONS:
                 turn.clip(turns[kind]).rest(REST_MS // 3)
             rows.append({"kind": "new", "label": f"Drehen im Stand nach {name} (8 × 45°)", "frames": turn.frames})
-    if "hop" in turns:
-        for octants in HOP_TURNS:
-            turn = Sequence(library).rest().clip(turns["hop"], octants).rest().clip(turns["hop"], -octants).rest()
-            rows.append({"kind": "new", "label": f"Hüpf-Drehung {octants * 45}° und zurück", "frames": turn.frames})
-    if rows:
-        sections.append({"id": "turns", "title": "Drehen im Stand", "rows": rows})
-    return sections
-
-
-class Stride:
-    """A walk as PlayerStride plays it, written down pose by pose: [clip, pose, octants turned, ms, travel]
-    (travel only where it differs from the pose's own: the pose a one-shot comes out of is shown until the
-    body has covered the one-shot's lead)."""
-
-    def __init__(self, motion: dict):
-        self.motion = motion
-        self.timing = motion["timing_ms"]
-        self.runtime = motion["runtime"]
-        self.frames: list[list] = []
-        self.octants = 0
-        self.gait = ""
-        self.pose = 0
-
-    def rest(self, ms: int = REST_MS) -> "Stride":
-        self.frames.append([self.runtime["rest_clip"], 0, self.octants, ms, [0.0, 0.0]])
-        return self
-
-    def _lead(self, name: str) -> list[float]:
-        return self.motion["lead_m"].get(name, [0.0, 0.0])
-
-    def _own(self, name: str, pose: int) -> list[float]:
-        side = self.motion.get("travel_side_m", {}).get(name)
-        return [self.motion["travel_m"].get(name, [0.0] * (pose + 1))[pose], side[pose] if side else 0.0]
-
-    def clip(self, name: str, hop: int = 0, with_lead: bool = False) -> "Stride":
-        for pose, ms in enumerate(self.timing[name]):
-            if hop and pose == self.runtime["stand_turns"]["hop_pose"]:
-                self.octants += hop
-            frame = [name, pose, self.octants, ms]
-            if with_lead and pose == 0:
-                frame.append([a + b for a, b in zip(self._own(name, 0), self._lead(name))])
-            self.frames.append(frame)
-        self.octants += self.runtime["turns"].get(name, 0)
-        enters = self.runtime["enters"].get(name)
-        self.gait, self.pose = (enters[0], enters[1]) if enters else ("", 0)
-        return self
-
-    def start(self, gait: str) -> "Stride":
-        """Out of the stance: the start's first pose shows the body its lead ahead of where it stood (the
-        figure answers the key at once; PlayerStride sets it there)."""
-        name = self.runtime["gaits"][gait]["start"]
-        if self.frames:
-            self.frames[-1][4] = self._lead(name)
-        return self.clip(name, with_lead=not self.frames)
-
-    def _loop_frame(self, travel: list[float] | None = None) -> None:
-        loop = self.runtime["gaits"][self.gait]["loop"]
-        frame = [loop, self.pose, self.octants, self.timing[loop][self.pose]]
-        self.frames.append(frame + [travel] if travel else frame)
-        self.pose = (self.pose + 1) % len(self.timing[loop])
-
-    def loop(self, poses: int, until: int | None = None) -> "Stride":
-        """Walks on for at least `poses` poses, up to (not showing) the loop pose `until`."""
-        shown = 0
-        while shown < poses or (until is not None and self.pose != until):
-            self._loop_frame()
-            shown += 1
-        return self
-
-    def leave(self, kind: str, to: str = "") -> "Sequence":
-        """Leaves the loop on the strike reached: "stop", "left", "right" or "to" another gait."""
-        exits = self.runtime["gaits"][self.gait]["exits"][str(self.pose)]
-        return self.clip(exits["to"][to] if kind == "to" else exits[kind])
-
-    def cycle(self) -> int:
-        return len(self.timing[self.runtime["gaits"][self.gait]["loop"]])
-
-
-def _travel(library: dict) -> dict:
-    """Per clip and pose the body's (forward, right) metres."""
-    side = library.get("travel_side_m", {})
-    return {clip: [[forward, side.get(clip, [0.0] * len(metres))[pose]] for pose, forward in enumerate(metres)]
-            for clip, metres in library["travel_m"].items()}
-
-
-def _sheet(root: Path, clip: str, poses: int, size: list[int], out: Path) -> None:
-    """One sheet per clip: a row per direction (DIRECTIONS order), a column per pose."""
-    sheet = Image.new("RGBA", (size[0] * poses, size[1] * len(DIRECTIONS)))
-    for row, direction in enumerate(DIRECTIONS):
-        for pose in range(poses):
-            sheet.paste(Image.open(root / clip / direction / f"frame_{pose:02d}.png"), (pose * size[0], row * size[1]))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(out)
-
-
-def _sections(library: dict, old: dict) -> list[dict]:
-    runtime = library["runtime"]
-    travel = library["travel_m"]
-    sections = []
-    for gait, entry in runtime["gaits"].items():
-        speed = entry["speed_mps"]
-        count = len(library["timing_ms"][entry["loop"]])
-        cycle_m = sum(travel[entry["loop"]])
-        cycles = max(LOOP_MIN_CYCLES, math.ceil(LOOP_MIN_M / cycle_m))
-        looped = Sequence(library).start(gait)
-        first = len(looped.frames)
-        looped.loop(cycles * count)
-        loop_ms = sum(frame[3] for frame in looped.frames[first:])
-        rows = []
-        if gait in old:
-            rows.append({"kind": "old", "label": old[gait]["label"], "clip": old[gait]["clip"],
-                         "speed": speed, "rate": old[gait]["rate"], "ms": loop_ms})
-        rows.append({"kind": "new", "label": f"Neu · Schleife ({count} Posen, {count * 100} ms)", "frames": looped.frames[first:]})
-        for strike, side in (("l", "linken"), ("r", "rechten")):
-            walk = Sequence(library).rest().start(gait).loop(count, strike).leave("stop").rest(2 * REST_MS)
-            rows.append({"kind": "new", "label": f"Neu · Start, Schleife, Stopp nach dem {side} Schritt", "frames": walk.frames})
-        for kind, name in (("left", "links"), ("right", "rechts")):
-            walk = Sequence(library).rest().start(gait).loop(count, "l").leave(kind).loop(count, "r").leave(kind)
-            walk.loop(count, "l").leave("stop").rest(2 * REST_MS)
-            rows.append({"kind": "new", "label": f"Neu · Kurve nach {name} (je 45°, erst auf dem linken, dann auf dem rechten Schritt)",
-                         "frames": walk.frames})
-        sections.append({"id": gait, "title": f"{gait} · {speed:g} m/s".replace(".", ","), "rows": rows})
-    rows = []
-    done = set()
-    for gait, entry in runtime["gaits"].items():
-        for other in next(iter(entry["exits"].values()))["to"]:
-            if (other, gait) in done or gait not in next(iter(runtime["gaits"][other]["exits"].values()))["to"]:
-                continue
-            done.add((gait, other))
-            walk = Sequence(library).rest().start(gait)
-            walk.loop(walk.cycle(), "l").leave("to", other)
-            walk.loop(walk.cycle(), "r").leave("to", gait)
-            walk.loop(walk.cycle(), "l").leave("stop").rest(2 * REST_MS)
-            rows.append({"kind": "new", "label": f"{gait} → {other} → {gait}", "frames": walk.frames})
-    if rows:
-        sections.append({"id": "changes", "title": "Gangwechsel", "rows": rows})
-    turns = runtime.get("stand_turns", {})
-    rows = []
-    for kind, name in (("left", "links"), ("right", "rechts")):
+    # a creature without a hop turns a wide turn in quick steps (stand_turns.fast_left / fast_right), played
+    # through without a rest between the octants
+    for kind, name in (("fast_left", "links"), ("fast_right", "rechts")):
         if kind in turns:
             turn = Sequence(library).rest()
-            for _ in DIRECTIONS:
-                turn.clip(turns[kind]).rest(REST_MS // 3)
-            rows.append({"kind": "new", "label": f"Drehen im Stand nach {name} (8 × 45°)", "frames": turn.frames})
+            for octants in (2, 4, 2):
+                for _ in range(octants):
+                    turn.clip(turns[kind])
+                turn.rest()
+            rows.append({"kind": "new", "label": f"Schnelle Schrittdrehung nach {name} (in Eile: 90°, 180°, 90°)",
+                         "frames": turn.frames})
     if "hop" in turns:
         for octants in HOP_TURNS:
             turn = Sequence(library).rest().clip(turns["hop"], octants).rest().clip(turns["hop"], -octants).rest()
@@ -540,7 +469,9 @@ def build(character: str, version: str | None) -> Path:
         return build_character(character, version, characters)
     char = json.loads((TOOLS / "characters" / character / "character.json").read_text())
     creatures = REPO / "game" / "assets" / "runtime" / "creatures" / character
-    version = version or max((p.name for p in creatures.iterdir() if (p / "library.json").exists()),
+    # the newest version (a size variant's folder, e.g. v2_juvenile, is asked for by name)
+    version = version or max((p.name for p in creatures.iterdir()
+                              if (p / "library.json").exists() and p.name.lstrip("v").isdigit()),
                              key=lambda name: int(name.lstrip("v")))
     library = json.loads((creatures / version / "library.json").read_text())
     if "feet_m" not in library or "gaits" not in library.get("runtime", {}):
@@ -549,18 +480,27 @@ def build(character: str, version: str | None) -> Path:
     review = char.get("gait_review", {})
     old_root = creatures / review.get("old_version", "")
     old_rows = review.get("old", {}) if review.get("old_version") and old_root.exists() else {}
-    sections = _sections(library, old_rows)
+    old_library = json.loads((old_root / "library.json").read_text()) if old_rows else None
+    sections = _sections(library, old_rows, old_library)
     size = library["frame_size"]
     clips = {frame[0] for section in sections for row in section["rows"] for frame in row.get("frames", [])}
+    # a figure the game colours through a palette ramp (the Slime) is shown in one element's colour
+    # (character.json gait_review.tint, an element of Entity.ELEMENT_TINTS)
+    colour = element_tints()[review["tint"]] if review.get("tint") else ""
+
+    def sheet(root: Path, source: dict, clip: str, target: Path) -> None:
+        _sheet(root, clip, len(source["timing_ms"][clip]), source["frame_size"], target)
+        if colour and source.get("palette_ramp"):
+            tinted(Image.open(target), colour, source["palette_ramp"]).save(target)
+
     for clip in sorted(clips):
-        _sheet(creatures / version, clip, len(library["timing_ms"][clip]), size, out / "new" / f"{clip}.png")
+        sheet(creatures / version, library, clip, out / "new" / f"{clip}.png")
     old = {}
     if old_rows:
-        old_library = json.loads((old_root / "library.json").read_text())
         old_pivots = old_library.get("pivot_by_direction", {d: old_library["pivot"] for d in DIRECTIONS})
         old = {"version": review["old_version"], "pivot": old_pivots, "timing": old_library["timing_ms"]}
         for clip in sorted({row["clip"] for row in old_rows.values()}):
-            _sheet(old_root, clip, len(old_library["timing_ms"][clip]), old_library["frame_size"], out / "old" / f"{clip}.png")
+            sheet(old_root, old_library, clip, out / "old" / f"{clip}.png")
     data = {"title": f"{char.get('compare', {}).get('title', character.capitalize())} · Fortbewegung", "version": version,
             "frame": size, "pixel_size": library["pixel_size"], "elevation": library["camera_elevation_deg"],
             "directions": DIRECTIONS, "angles": [ANGLES[d] for d in DIRECTIONS],
@@ -569,7 +509,7 @@ def build(character: str, version: str | None) -> Path:
             "travel": {clip: metres for clip, metres in _travel(library).items() if clip in clips},
             "feet": {clip: feet for clip, feet in library["feet_m"].items() if clip in clips},
             "height": {clip: px for clip, px in library.get("height_px", {}).items() if clip in clips},
-            "old": old, "sections": sections}
+            "old": old, "sections": sections, "note": review.get("note", "")}
     page = out / "index.html"
     page.write_text(PAGE.replace("__DATA__", json.dumps(data)).replace("__TITLE__", data["title"]))
     return page
@@ -603,11 +543,12 @@ canvas{display:block;image-rendering:pixelated;border-radius:6px}
  <span class="grp"><button id="prints" class="on" title="Wo ein Fuß laut Bewegungsdaten auf dem Boden steht">Fußpunkte</button>
   <button id="place" title="Ohne Weg: die Pose auf der Stelle">auf der Stelle</button></span>
 </header>
-<p class="note">Jede Zeile spielt denselben Ablauf in allen acht Richtungen, im 100-ms-Takt wie im Spiel. Der Körper rückt mit jeder Pose um ihren exportierten Weg vor; die hellen Punkte markieren, wo ein Fuß laut Bewegungsdaten steht. Bleibt der Fuß im Bild auf seinem Punkt, rutscht er nicht. Das helle Raster liegt alle 25 cm fest auf dem Boden.</p>
+<p class="note" id="note">Jede Zeile spielt denselben Ablauf in allen acht Richtungen, im 100-ms-Takt wie im Spiel. Der Körper rückt mit jeder Pose um ihren exportierten Weg vor; die hellen Punkte markieren, wo ein Fuß laut Bewegungsdaten steht. Bleibt der Fuß im Bild auf seinem Punkt, rutscht er nicht. Das helle Raster liegt alle 25 cm fest auf dem Boden.</p>
 <div id="rows"></div>
 <script>
 const D=__DATA__;
 const $=id=>document.getElementById(id);
+if(D.note)$("note").textContent=D.note;
 const SIN=Math.sin(D.elevation*Math.PI/180),PX=D.pixel_size,[FW,FH]=D.frame;
 const GRID_M=0.25,MARGIN=8,RETRY_MS=400,RETRIES=20;
 // The sprite's ground line in a cell: the lowest pivot row shown (the old look has one per direction).
@@ -662,6 +603,13 @@ function state(k){
  const row=k.row,t=clock%k.p.ms;
  if(row.kind==="old"){const n=D.old.timing[row.clip].length,cycle=D.old.timing[row.clip].reduce((a,b)=>a+b,0)/row.rate;
   const pose=Math.floor(mod(clock,cycle)/cycle*n),g=ground(k.b,0,row.speed*t/1000);
+  if(row.hop){
+   // The game moved it by the clip's movement weights and lifted it by its height, gliding between two poses.
+   const ms=D.old.timing[row.clip],h=row.hop;let left=mod(t,cycle),i=0,way=0;
+   while(left>=ms[i]){way+=h.mps*h.weights[i]*ms[i]/1000;left-=ms[i];i++}
+   const share=left/ms[i],made=Math.floor(t/cycle)*row.speed*cycle/1000+way+h.mps*h.weights[i]*left/1000;
+   const up=h.height[i]+(h.height[Math.min(i+1,n-1)]-h.height[i])*share;
+   return{src:"old/"+row.clip+".png",pose:i,face:k.b,at:ground(k.b,0,made),pivot:D.old.pivot[D.directions[k.b]],up}}
   return{src:"old/"+row.clip+".png",pose,face:k.b,at:g,pivot:D.old.pivot[D.directions[k.b]],up:0}}
  let i=0,left=t;while(left>=row.frames[i][3]){left-=row.frames[i][3];i++}
  const [clip,pose]=row.frames[i];
@@ -669,12 +617,12 @@ function state(k){
 function draw(force){
  const z=+$("zoom").value;
  for(const k of cells){const s=state(k),at=inPlace?[0,0]:[Math.round(s.at[0]),Math.round(s.at[1])];
-  const key=[s.src,s.pose,s.face,at,z,prints].join("|");if(!force&&key===k.key)continue;k.key=key;
+  const key=[s.src,s.pose,s.face,at,Math.round(s.up),z,prints].join("|");if(!force&&key===k.key)continue;k.key=key;
   const c=k.c,[w,h]=k.size,[ox,oy]=k.origin;c.width=w*z;c.height=h*z;
   const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.fillStyle="#586c58";x.fillRect(0,0,c.width,c.height);
   if(!inPlace){x.fillStyle="rgba(255,255,255,.16)";const gx=GRID_M/PX,gy=GRID_M*SIN/PX;
    for(let yy=mod(oy,gy)-gy;yy<h;yy+=gy)for(let xx=mod(ox,gx)-gx;xx<w;xx+=gx)x.fillRect(Math.round(xx)*z,Math.round(yy)*z,z,z)}
-  const i=img(s.src);if(i.complete&&i.naturalWidth)x.drawImage(i,s.pose*FW,s.face*FH,FW,FH,(ox+at[0]-s.pivot[0])*z,(oy+at[1]-s.pivot[1]-s.up)*z,FW*z,FH*z);
+  const i=img(s.src);if(i.complete&&i.naturalWidth)x.drawImage(i,s.pose*FW,s.face*FH,FW,FH,(ox+at[0]-s.pivot[0])*z,(oy+at[1]-s.pivot[1]-Math.round(s.up))*z,FW*z,FH*z);
   // over the sprite: a foot standing on its print must still show it
   if(prints&&!inPlace){x.fillStyle="rgba(255,236,150,.9)";for(const q of k.p.prints)x.fillRect((ox+q[0])*z,(oy+q[1])*z,z,z)}}}
 function tick(t){const dt=t-last;last=t;if(playing){clock+=dt*(+$("speed").value);draw()}requestAnimationFrame(tick)}

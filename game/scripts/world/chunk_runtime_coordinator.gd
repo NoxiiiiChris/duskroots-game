@@ -23,8 +23,12 @@ var config: WorldGenerationConfig
 var manager: ChunkManager
 var seed: WorldSeed
 var generator: TerracedWorldGenerator
-## Player terrain edits (owned by the world); null means none.
+## Player terrain edits and their water (owned by the world); null means
+## none.
 var edits: TerrainEdits
+var water: TerrainWater
+## The hollows under the ground (A4.8 tunnels); null means none.
+var hollows: TerrainHollows
 var center: ChunkCoord
 var residents: Dictionary = {}   # key -> ChunkCoord, collision verified
 var pending: Dictionary = {}     # key -> {coord, token}, attached, awaiting collision
@@ -33,6 +37,11 @@ var generated := 0
 var failed := ""
 var peak_ms := 0.0
 var _backlog := true
+## Plans each chunk's scatter props and ruins on its generation task (set by the world
+## that scatters props; null: the rows carry no plan).
+var prop_plan: WorldPropPlan
+## Tasks of chunks released before their mesh arrived, until they end.
+var _dropped: Array[int] = []
 
 func _init(owner_manager: ChunkManager, seed_text: String = "1") -> void:
 	manager = owner_manager
@@ -84,16 +93,34 @@ func update(new_center: ChunkCoord) -> Array[String]:
 			abort("Manager capacity or token exhausted")
 			return evicted
 		var out := {}
-		var window := edits.window(Vector2i(coord.x,coord.y),EDIT_MARGIN) if edits!=null else {}
-		var task := WorkerThreadPool.add_task(_generate.bind(generator,generation_config,coord,out,window,config))
-		jobs[key] = {"coord":coord,"token":token,"task":task,"out":out,"edits":window}
+		var window := windows(coord)
+		var task := WorkerThreadPool.add_task(_generate.bind(generator,generation_config,coord,out,window,config,TerrainShadowMesh.tolerance(),prop_plan))
+		jobs[key] = {"coord":coord,"token":token,"task":task,"out":out,"edits":window.edits,"flows":window.water}
 	return evicted
+
+## The windows a chunk's mesher reads, fresh dictionaries for a worker:
+## {edits: TerrainEdits.window with the water model's pools merged in as
+## flood water, water: TerrainWater.window}. Where the chunk has hollows the
+## water window also carries them (TerrainContourMesher.HOLLOWS:
+## TerrainHollows.window), so they travel and compare with it.
+func windows(coord: ChunkCoord) -> Dictionary:
+	var at := Vector2i(coord.x,coord.y)
+	var flows := water.window(at,EDIT_MARGIN) if water!=null else {"columns":{},"dry":{},"meets":{}}
+	var hollow := hollows.window(at,EDIT_MARGIN) if hollows!=null else {}
+	if not hollow.is_empty():
+		flows[TerrainContourMesher.HOLLOWS] = hollow
+		if generator.cave!=null: flows[TerrainContourMesher.UNDERGROUND] = true
+	var window := edits.window(at,EDIT_MARGIN) if edits!=null else {}
+	return {"edits":TerrainWater.merge_pools(window,flows),"water":flows}
 
 func _distance(key: String) -> int:
 	var coord := ChunkStreamingPlan._coord_from_key(key,WORLD)
 	return maxi(absi(coord.x-center.x),absi(coord.y-center.y))
 
-static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary, window: Dictionary = {}, accept: WorldGenerationConfig = null) -> void:
+## `windows`: see windows() (empty: no edits). `slack`: the terrain shadow
+## step's (TerrainShadowMesh.tolerance, read when the task is made; negative:
+## no walls). `planner`: plans the chunk's scatter props here (null: none).
+static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary, windows: Dictionary = {}, accept: WorldGenerationConfig = null, slack: float = -1.0, planner: WorldPropPlan = null) -> void:
 	var started := Time.get_ticks_usec()
 	var chunk := source.generate(coord)
 	var borders := {}
@@ -103,12 +130,21 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 	out["borders"] = borders
 	out["water"] = TerrainShore.distances(source,coord)
 	out["pools"] = TerrainPools.of(source,coord)
+	# Nothing grows or stands on a rift's tear (a cave's rock has no rifts).
+	out["rifts"] = source.rift_sites().clearings(source,coord) if source.cave==null and source.rift_sites()!=null else []
 	# Contoured terrace/shore geometry is pure data: build it off the main thread.
 	var size := 8
 	var ring := source.cells_around(coord,3)
-	out["mesh"] = TerrainContourMesher.mesh(ring,coord.x*size,coord.y*size,source.edge_seed(),window)
+	out["mesh"] = TerrainContourMesher.mesh(ring,coord.x*size,coord.y*size,source.edge_seed(),windows.get("edits",{}),[],windows.get("water",{}))
 	# Kept with the chunk: edit rebuilds re-mesh cells from it on many workers.
 	out["mesh"]["ring"] = ring
+	# A setting changed meanwhile is caught by TerrainShadowField.admitted.
+	if slack>=0.0:
+		out["mesh"]["shadow"] = TerrainShadowMesh.walls(out["mesh"].surfaces,slack)
+		out["mesh"]["shadow_slack"] = slack
+	# The scatter's plan reads the seed, the catalogue and the natural terrain
+	# alone; the live tests follow when the chunk is resident (WorldPropPlan).
+	if planner!=null: out["props"] = planner.plan(coord,ring)
 	# Snapshot and hash are pure and expensive; keep them off the main thread.
 	out["snapshot"] = WorldGenerationResultBatch.snapshot(chunk,settings) if chunk!=null else {}
 	out["hash"] = chunk.base_hash(settings) if chunk!=null else ""
@@ -122,6 +158,7 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 func collect() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	if not failed.is_empty(): return rows
+	_reap()
 	# Strictly nearest first: a farther chunk that finished early waits for the
 	# ground nearer the player (a few ms at most).
 	var order: Array = jobs.keys()
@@ -142,24 +179,24 @@ func collect() -> Array[Dictionary]:
 		peak_ms = maxf(peak_ms,float(job.out.ms))
 		pending[key] = {"coord":job.coord,"token":job.token}
 		rows.append({"request":{"chunk_key":key},"token":job.token,
-			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash,"edits":job.edits})
+			"chunk":job.out.snapshot,"borders":job.out.borders,"water":job.out.get("water",PackedFloat32Array()),"pools":job.out.get("pools",[]),"rifts":job.out.get("rifts",[]),"props":job.out.get("props"),"mesh":job.out.get("mesh",{}),"chunk_hash":job.out.hash,"edits":job.edits,"flows":job.flows})
 	return rows
 
 ## Worker (one call per cell, run as a group task over all cores): meshes
 ## one 2 m cell with the chunk's generator ring and `window` edits.
 ## Group-task worker: `index` comes first because the pool passes it before
 ## the bound arguments.
-static func rebuild_cell(index: int, ring: Dictionary, coord: ChunkCoord, seed: int, window: Dictionary, cells: Array, into: Array) -> void:
-	var fresh := TerrainContourMesher.mesh(ring,coord.x*8,coord.y*8,seed,window,[cells[index]])
+static func rebuild_cell(index: int, ring: Dictionary, coord: ChunkCoord, seed: int, window: Dictionary, flows: Dictionary, cells: Array, into: Array) -> void:
+	var fresh := TerrainContourMesher.mesh(ring,coord.x*8,coord.y*8,seed,window,[cells[index]],flows)
 	# Each job fills only its own pre-made dictionary (thread safe).
 	(into[index] as Dictionary).merge(fresh.pieces.get(cells[index],{}))
 
 ## Worker: re-meshes the `only` cells of a chunk with `window` edits and
 ## merges them into the chunk's previous per-cell pieces.
-static func rebuild(source: TerracedWorldGenerator, coord: ChunkCoord, window: Dictionary, only: Array, previous: Dictionary, out: Dictionary) -> void:
+static func rebuild(source: TerracedWorldGenerator, coord: ChunkCoord, window: Dictionary, flows: Dictionary, only: Array, previous: Dictionary, out: Dictionary) -> void:
 	var started := Time.get_ticks_usec()
 	var ring := source.cells_around(coord,3)
-	var fresh := TerrainContourMesher.mesh(ring,coord.x*8,coord.y*8,source.edge_seed(),window,only)
+	var fresh := TerrainContourMesher.mesh(ring,coord.x*8,coord.y*8,source.edge_seed(),window,only,flows)
 	var pieces := previous.duplicate()
 	for at: Vector2i in fresh.pieces: pieces[at] = fresh.pieces[at]
 	var merged := TerrainContourMesher.merge(pieces)
@@ -205,16 +242,26 @@ func release(key: String) -> void:
 		pending.erase(key)
 	elif jobs.has(key):
 		token = jobs[key].token
-		# The worker only writes its own dictionary; finish it before dropping.
-		WorkerThreadPool.wait_for_task_completion(jobs[key].task)
+		# The worker only writes its own dictionary: its result is dropped
+		# when it arrives (_reap), never waited for in a frame.
+		_dropped.append(jobs[key].task)
 		jobs.erase(key)
 	if token!=0: manager.cancel(key,token)
+
+## Ends the released tasks that are done (every started task is waited for).
+func _reap() -> void:
+	for index in range(_dropped.size()-1,-1,-1):
+		if not WorkerThreadPool.is_task_completed(_dropped[index]): continue
+		WorkerThreadPool.wait_for_task_completion(_dropped[index])
+		_dropped.remove_at(index)
 
 func manager_token(key: String) -> int:
 	return manager.token_for(key)
 
 func abort(reason: String) -> void:
 	failed = reason
+	for task: int in _dropped: WorkerThreadPool.wait_for_task_completion(task)
+	_dropped.clear()
 	for key: String in jobs:
 		WorkerThreadPool.wait_for_task_completion(jobs[key].task)
 	for key: String in residents.keys()+pending.keys()+jobs.keys():

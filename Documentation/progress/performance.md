@@ -6,8 +6,9 @@ world-start measurements. The targets (stable 60 fps and an edit visible in
 ≤150 ms, alpha-plan §3.1; the world start inside 10 s, §7.2) are measured and
 met in a final test between the closed Playtest of A9 (a private setting,
 target Spring 2027) and the alpha release (alpha-plan §11), so it includes the
-effects of the visual finish of §16. The 10 s start fail-safe in the code
-(`START_DEADLINE_USEC`) stays active. The performance session planned after
+effects of the visual finish of §16. The 10 s start fail-safe of that time
+(`START_DEADLINE_USEC`) is gone from the code: a world start has no deadline
+(user 2026-10-09). The performance session planned after
 the A4.7 merge was stopped after its first measurements; this log keeps them
 so the final test starts from them. Nothing was changed in the game.
 
@@ -103,6 +104,27 @@ Measure first; every look change goes to the user with before/after shots.
    49 ms; in the game the mesher speed-up read 50-80 ms, the first stroke of
    a session ~200 ms).
 
+## Added since, to look at in the final test
+
+- Props' answers (2026-10-08): `PropTouches` walks the cover's actor group
+  every physics frame (a dictionary lookup of 3 x 3 touch cells per moving
+  actor); a new touch hands the shake arrays to every prop material once per
+  frame (`WorldPropScatter._hand_shakes`: two array uniforms on each shared
+  material); the shake clock is one global uniform. The prop shader loops
+  over 16 shake slots per vertex and evaluates a gust band per fragment.
+- Water plants (2026-10-08): a wet chunk reads up to 256 natural columns
+  (`WorldWaterPlants.candidates`, plus the shore search of bank plants) when
+  its props are placed; dry chunks return after about 100 field lookups.
+  Looked through on 2026-10-09 (nothing measured): a wet chunk without a
+  pond no longer hashes its dry cells (the seed hash of a 1 m cell came
+  before the wet test: up to 256 SHA-256 per chunk, now only the wet
+  cells'); the rest is cached column reads (`TerrainNaturalField`), the
+  shore search runs only for bank plants that passed their roll.
+  `PropTouches` allocates the actor group's array every physics frame and
+  reads 3 x 3 touch cells per moving actor: left as is (small, and no cheaper
+  form keeps every actor's touch); a touch sound adds one `AudioDirector`
+  call per actor at most every 0.28 s.
+
 ## Seen while measuring
 
 - Fast hops across the world: a queued floor job of a chunk that was evicted
@@ -112,3 +134,438 @@ Measure first; every look change goes to the user with before/after shots.
   (`terrain_presenter.gd:340`). Not fixed in this session; fixed on
   2026-09-30 on `fix/terrain-job-eviction` (evicting a chunk now drops its
   waiting jobs; see the development log).
+
+## Performance clean-up, readings of 2026-10-10 (evening)
+
+Branch `feature/perf-streaming` at `f283dfb3e` (packages 2, 4 and the first
+part of 5), seed 1, noon, 1280x800 windowed, vsync off, M4 MacBook Air. No
+Godot and no Blender ran beside it; Spotlight was indexing (about one and a
+half cores). Plan: `Documentation/plan/performance.md`.
+
+- Walk of 45 s at 3.9 m/s (`measure_streaming.gd`): median 22.8 ms, p95
+  31.9, p99 44.0, worst frame 94.6; 75 of 1875 frames over 33 ms. No unready
+  chunk in view, jobs pending in view 0.4 % of the frames, cover pending
+  4.9 %. World start 9.8 s (the world itself 7.7 s).
+- The streaming step's peak 16.3 ms, all of it one job: a creature `spawn`.
+  Cover jobs no longer lead it (before the split a cover build led with
+  19.6 ms).
+- **Prop planning (`WorldPropField.place`) peaks at 29.7 ms** in one physics
+  tick, outside the job budget: the largest single hitch left.
+- Terrain shadow steps at the spawn (`measure_terrain_shadows.gd`, four
+  interleaved rounds): high (full) 20.4 ms, medium (efficient) 16.5, low
+  (fast) 17.9; wall vertices 461,886 and 127,794. **Low is not faster than
+  medium** in any round (13.2, 17.4, 18.4, 18.7 against 11.6, 16.4, 16.6,
+  17.2), with under a third of the vertices: the walls' vertex count is not
+  what the shadow pass costs.
+- `test_cave_travel`: 44 checks, 0 failures (it had failed twice beside
+  renders).
+- A baseline walk on `1a3e69ce4` was started for a before and after, but a
+  Blender render and a Godot import of other sessions began during it
+  (median 40.0 ms, start 21.5 s): not usable. The comparison is still owed.
+
+The thin bright lines along chunk and cell borders: they are in the shadow
+tool's picture taken before any step is switched, and in a plain capture as
+soon as vsync is off; with vsync on the same view shows none. They are also
+there on the branch's base on `main` (`7350812f7`, vsync off). So they are
+older than this branch, are not caused by the shadow setting, and a player
+who turns VSync off sees them. Cause not found.
+
+## Before and after, night of 2026-10-11
+
+Same tool and view, two walks three minutes apart. No Godot or Blender ran
+when each began, but another session started test suites during the second
+(the baseline), and the load average stayed near 5 to 7 throughout: the
+order of the two holds, the size of the gap does not.
+
+| Walk of 45 s | `1a3e69ce4` (before packages 2 to 5) | `e94c2600d` (after, `main` merged) |
+|---|---|---|
+| Median / p95 / p99 (ms) | 34.4 / 55.5 / 81.5 | 24.7 / 38.0 / 49.5 |
+| Worst frame (ms) | 165.1 | 131.5 |
+| Frames over 33 ms | 677 of 1259 | 169 of 1713 |
+| Jobs pending in view | 4.7 % | 0.5 % |
+| Cover pending in view | 16.9 % | 8.6 % |
+| Slowest job of the streaming step | cover, 27.2 ms | spawn, 19.9 ms |
+| World start | 11.7 s | 11.9 s |
+
+What holds whatever the load: a cover build no longer leads the streaming
+step. What did not work: **the prop planning still peaks at 26.7 ms** with
+the water plants on their worker (29.7 ms before). The parts were timed on
+chunks that were not resident, where the scatter's own layers find no open
+ground and return early; on resident chunks the scatter is the long part.
+The head's walk read 22.8 ms median, 94.6 ms worst the evening before
+(`f283dfb3e`, quieter machine): tonight's 24.7 and 131.5 are within what the
+load does, so the merge of `main` shows no cost of its own here.
+
+
+
+## Readings of 2026-10-11, after the prop plan (`996afe704`)
+
+No Godot or Blender ran beside these; a system daemon (`dasd`) held one core
+for part of the time, the load average was 4 to 9.
+
+**The walk** (`measure_streaming.gd`, three runs after the scatter and the
+ruins moved to the generation task): median 22.8 to 24.1 ms, p95 29.7 to
+32.4, p99 34.8 to 38.2, worst frame 83 to 100 ms, 30 to 72 frames over
+33 ms of about 1850. The planning of a chunk's props in its physics tick:
+0.4 to 0.5 ms at worst (scatter 0.37 ms, ruins 0.01 ms), from 26.7 to
+29.7 ms. Between the two moves the peak read 17.7 ms, 17.4 ms of it the
+ruins' search for a site's ground. The streaming step's slowest job: a
+creature spawn, 9.4 to 14.4 ms.
+
+**A frame's phases** (`frame_phases.gd`, medians of one walk): physics
+scripts 2.0 ms, physics server 0.2, process scripts 2.2, flush 0.4, render
+17.2, idle 0.0. The eight worst frames of that walk: render 81.5 ms of
+100.5 with nothing arriving and a streaming step of 1.0 ms; then frames of
+40 to 44 ms with a render of 19 to 39 ms and a spawn job (9.4 and 14.3 ms)
+or a cover job (1.7 to 3.2 ms) in the process step. Chunks becoming
+resident took 0.6 ms of a tick at most, their listeners 0.2 ms.
+
+**What the picture costs** (`measure_picture_cost.gd`, the spawn, three
+interleaved rounds, medians; 25 chunks with 1,278,000 ground vertices, 94
+props, 5 creatures, shadow map 4096, four splits):
+
+| Variant | Frame (ms) | Draw calls | Triangles |
+|---|---|---|---|
+| As it is | 20.5 | 422 | 877,658 |
+| Sun shadow off | 11.0 | 217 | 211,721 |
+| Nothing casts (the shadow is only read) | 12.8 | 219 | 211,721 |
+| Terrain casts nothing | 15.1 | 305 | 211,897 |
+| Terrain casts from walls (medium step) | 18.5 | 341 | 447,675 |
+| Props cast nothing | 19.0 | 345 | 877,500 |
+| Shadow map 2048 | 20.1 | 421 | 877,654 |
+| Shadow map 1024 | 20.3 | 421 | 877,648 |
+| One shadow split | 20.5 | 312 | 551,611 |
+| Terrain hidden | 14.2 | 270 | 29,207 |
+| Props hidden | 18.9 | 263 | 877,122 |
+| Creatures hidden | 19.8 | 414 | 877,630 |
+| Ground cover hidden | 19.0 | 389 | 849,742 |
+| 3D world hidden | 4.8 | 68 | 849 |
+| 3D picture at half size | 21.2 | 421 | 877,666 |
+| Window at half size | 20.0 | 424 | 877,520 |
+
+A round varies by about 1.5 ms, so differences under 1 ms say nothing. The
+render phase is the frame less about 3 ms in every variant.
+
+**A chunk's generation task** (single thread, headless, six chunks along
+the walk; ms a chunk): `generate` 189.9, the four borders 3.0, shore 4.3,
+pools 0.5, rifts 6.5, `cells_around(3)` 8.2, mesh 271.2, snapshot and hash
+11.4; together 494.9. The ring's 196 cells on one fresh field: 8.1 ms. The
+slowest task of a world start: 1683 ms. The scatter's spacing layers of
+nine chunks on a fresh field cost 48 ms (a far, cold region), so the plan
+adds little to a task.
+
+**The scatter on resident chunks** (25 chunks, 94 candidates): 18.9 ms a
+chunk with a cold memo (81 ms the first call of a run), 2.6 ms with a warm
+one; the chunk's own layers: main 0.3, cover 1.3, grove 2.5 ms.
+
+## Readings of 2026-10-11 (evening): what cheaper terrain casting gains
+
+Branch at `3b5c3341b` plus the tool's new variants; seed 1, the spawn, noon,
+1280x800, vsync off unless said, M4 MacBook Air shortly after a restart. No
+other Godot and no Blender ran; the load average was 2 to 3.5.
+`measure_picture_cost.gd` with `--rounds=12` and `--only` (fewer variants
+over more rounds); the tool now also takes `--vsync`.
+
+**The ground of the 25 chunks:** 1,278,000 vertices in 426,000 un-indexed
+triangles, 422,239 of them in surfaces that cast. Its flat 0.25 m squares
+merged freely into rectangles (T-junctions, no regard for what the shaders
+read): 262,579 triangles. Merged as a mesh could carry them (only squares
+whose corners the top shaders read as far from every edge, inside one 2 m
+cell and one surface, each rectangle a fan that keeps its rim's points):
+350,102. So the squares that can merge are 38 % of the triangles at best
+and 17 % in a form without T-junctions, not two thirds: most top triangles
+near an edge are band polygons. With vertices equal in every attribute
+shared by an index the ground has 497,702 vertices; with equal positions
+shared, 268,733.
+
+| Variant (what the terrain casts from) | Run 1 (ms) | Run 2 (ms) | Primitives |
+|---|---|---|---|
+| As it is | 20.5 | 20.0 | 877,660 |
+| Nothing | 16.8 | 17.4 | 211,900 |
+| Its shadow walls (the medium step) | 18.0 | | 447,670 |
+| A plain stand-in of its triangles | 19.6 | 19.2 | 872,590 |
+| A stand-in, tops merged freely | 18.6 | 19.0 | 653,260 |
+| A stand-in, tops merged cell by cell | 19.8 | 19.4 | 780,700 |
+| A plain stand-in, indexed | | 18.0 | 872,580 |
+| A stand-in merged freely, indexed | | 18.6 | 653,260 |
+| The ground meshes themselves indexed | | 20.0 | 877,530 |
+
+Medians of 12 interleaved rounds; a round of the stand-ins varies by about
+1 ms, the rounds of "nothing" and of the walls are bimodal (about 12 to 13
+and 17 to 19 ms), and one stretch of 13 s read 7.2 ms in every variant (the
+window was covered).
+
+- **Coarser tops gain at most about 1 ms** in the shadow passes (merged
+  freely against the plain stand-in: -1.0 and -0.2 ms), and nothing that
+  can be measured in the form a mesh without T-junctions could carry (+0.2
+  and +0.2 ms). Package 8's premise (about 5 ms) does not hold.
+- The terrain's own shaders cost about 0.9 ms in the shadow passes (the
+  plain stand-in against "as it is": -0.9 and -0.8 ms).
+- Indexing the ground meshes gains nothing (-0.1 ms). A stand-in of bare
+  positions gains about 1 ms from its index.
+- The terrain's casting altogether: 2.6 to 3.7 ms in these runs (5.4 ms in
+  the reading of three rounds).
+- **The renderer on its own thread** (`--render-thread separate`, two
+  alternating runs of 8 rounds each): 20.3 and 20.7 ms against 20.5 and
+  20.4 ms on the main thread. No gain; the lever left untried in package 3
+  is tried.
+- **With vsync on** (set by the tool, 60 Hz screen, 6 rounds): as it is
+  20.2 ms, the sun's shadow off 12.6 ms, the terrain casting nothing
+  18.0 ms, from walls 18.8 ms. The frames are not held to the screen's
+  refresh in this window (12.6 ms), so the readings with vsync off stand
+  for what a player gets here.
+- The walk with vsync off (45 s): median 22.6 ms, p95 30.4, p99 36.2, worst
+  82.1 (its render phase 68.5 ms with a viewport CPU time of 2.2 ms and
+  nothing arriving); 44 of 1919 frames over 33 ms. A walk with vsync on was
+  taken while the window was covered: no reading.
+
+The frame hardly answers to less work for the GPU (fewer triangles in the
+shadow passes, shared vertices, a smaller map, fewer splits, a smaller
+picture); it answers to whole casters taken away. What bounds it is not
+settled by these readings.
+
+## Readings of 2026-10-11 (night): where a world start's time goes
+
+Seed 1, M4 MacBook Air (warm from the evening's runs, in use beside them),
+scratch scripts, nothing kept in the code.
+
+**The timeline of one start** (10.2 s to the reveal): the call that opens
+the world blocks the main thread for 1.7 to 2.6 s (headless: creating the
+world object 0.5 s, its `_ready` 1.2 s, nearly all of it the spawn search
+`TerrainSpots.near`, which fills the stream network's shared caches on the
+main thread); then 6.5 s in which the 25 chunks are generated, four tasks
+at a time, the main thread nearly idle (no job waiting, a world step of 5
+to 60 ms a quarter second); then about 1 s from READY to the reveal.
+
+**A chunk's cells** on one thread, the 25 start chunks nearest first: the
+first chunk 1011 ms (the shared region caches: 6 stream regions, 42 water,
+42 lava and 30 torrent traces, each trace on a fresh field), every further
+chunk 6 to 19 ms. Four workers starting together each compute the same
+traces.
+
+**A generation task alone** (warm caches): 480 ms, of it the contour mesher
+437 ms. **Tasks at once** (high priority): 2 take 575 ms, 4 take 748 ms
+(a task 640 ms), 8 take 2656 ms (a task 2050 ms: the six efficiency cores
+and contention). With the release export template: alone 388 ms, 4 at once
+509 ms, 8 at once 1143 ms. The generation tasks are added at low priority,
+which the pool holds to three of its ten threads. The mesher bench reads
+all 25 chunks in parallel at 1.5 times the serial speed.
+
+**What stops scaling** (400,000 operations, alone against each of four
+tasks, editor and release build alike): a dictionary read by a string key
+x10, a typed object's field x10 to x12, a new dictionary x9 to x10, a new
+array x6.5, `str()` with a string compare x17 to x20; a dictionary read by
+an int key, a packed array read and a new Vector3 scale (x1.2).
+
+**Trials of the task count in the game** (one start each, so only their
+order of size): eight low-priority tasks while loading 5.8 s of generation
+(6.5 s with four), eight at high priority 11 s, four at high priority
+7.9 s. Not kept: single runs on a warm machine do not settle it.
+
+
+## Package 6 built, readings of 2026-10-11 (late)
+
+Seed 1, M4 MacBook Air, headless scratch scripts; another session's game
+ran beside every reading (load average 5 to 11), so only best passes and
+shares are given and no reading of the thread scaling is clean.
+
+**The mesher's profile before** (25 start chunks, overriding subclasses,
+so with overhead: 508 ms a chunk against 408 plain): `_bands` 309 ms for
+1,010 triangles (the walls: their look 92 ms, their collision 78 ms, 63 of
+it `cliff_across`, which built two full samples a wall), the flat path
+75 ms for 6,782 triangles, sampling 73 ms, the two lake passes 36 ms. Not
+the lakes but the walls were the largest part.
+
+| Step | Start chunks alone (ms a chunk, best pass) |
+|---|---|
+| Before | 459 |
+| Samples as arrays (`81a8b8a52`) | 370 |
+| Cliff levels, dry cells, tops (`80f2de708`) | 294 |
+| Level bound, own top (`eb1faba6a`) | about 300 (within the noise) |
+
+The profile after: 318 ms plain; left are the cliff relief 68 ms, the
+flat path 56 ms, sampling 56 ms, the walls' collision 52 ms (its level
+reads 38 ms before the bound), the band tops 29 ms. Four tasks at once
+took 1.8 to 2.4 times as long each in every reading, function by function
+alike, before and after: that looks like the cores (another game running),
+not like one contended function. The bench's fingerprints (`843cc2a1885c6eca`,
+`8fccb436733eda11`, `d5452d05b79a8978`) and those of the start chunks of
+seeds 1 and 7 held after every step.
+
+**The stream caches** (`84f3a35f0`): 223 and 225 traces and regions for
+the 25 regions round the spawn of seeds 1 and 7, the same asked in order,
+backwards and from eight threads; the test's run fell from 23 to 10 s.
+
+**A start** (headless, two runs each): `open_world` held the main thread
+1438 and 1545 ms before, 437 to 680 ms after (`530bed995`); the anchor
+arrives about 1.5 s after the request, READY at 7.3 to 9.5 s, the reveal
+0.5 s later. The call was held by two searches, not one: the world's
+anchor and, in `MobDirector.configure`, the starter's spot (about 1 s
+while the caches were cold). One frame of 0.6 to 0.8 s stands in every
+start: the first Fadenfuchs's spawn job.
+
+## Readings in a window, 2026-10-11 (19:30, the machine free)
+
+Seed 1, 1280x800, vsync off, no other Godot.
+
+**The mesher, clean:** the 25 start chunks of seeds 1 and 7 take 289 and
+286 ms a chunk alone and 466 and 421 ms each with four at once (x1.5 to
+x1.6; the bare mesher was 437 ms before the package).
+
+**A start** (`f635aa67f`, one run each): with the covered world hidden,
+READY after 6.7 s and the reveal after 7.2 and 7.5 s, the longest frame
+while loading 34 and 252 ms (the first draw before the reveal); with the
+world drawn all along, READY after 7.0 s, the reveal after 8.1 s, the
+longest frame 365 ms. The first revealed frames are the same picture
+(props and cover stand). `open_world` holds 230 to 410 ms. No Fadenfuchs
+job of 0.6 s: that was the headless run's. One run stalled 35 s after the
+reveal with 7.4 ms frames before it: its window was covered.
+
+**The walk** (45 s): median 22.3 ms, p95 28.1, p99 31.0, worst 77.9; 11
+of 1963 frames over 33 ms (19 to 41 before, 72 at the plan's start); the
+streaming step peaks at 6.4 ms.
+
+**The draw spike is not the walk's and not a spawn's.** It stands with
+`--no-spawns` (72.5 ms at frame 459) and with `--stand` (58.1 ms at frame
+502): about ten seconds after the tool's begin whatever the player does.
+A probe standing for 25 s from the reveal on (the engine's monitors a
+frame) reads frames of 57 to 113 ms at the same moments in every run
+(about 0.1 s, 3.4 s and 15.1 s after the begin), in the render phase,
+with one more draw call in that frame and no node added. With the
+creatures' node hidden the frames at 3.4 s and 15.1 s are gone (others
+remain at 0.7 s, 14.3 s and 21 s); with the player or the ambient
+particles hidden they stay. So the suspects are a creature's first draw
+of something (an animation's frames) at a fixed moment of its behaviour;
+not settled. Beside it: texture memory stands at 1.8 GB at the reveal
+and grows by about 1 MB a frame for many seconds (16 new resources a
+frame: the creatures' frames arriving).
+
+## The median frame, 2026-10-11 (20:00): the engine's timestamp queries
+
+Seed 1, 1280x800, vsync off, the player standing (`measure_streaming.gd
+-- --stand`) unless said; another session's Godot ran now and then, the
+readings below were repeated and interleaved.
+
+**Where the main thread is** (macOS `sample`, 10 s at 1 ms, the official
+4.5.2 editor binary, driver "OpenGL API 4.1 Metal"): 68 to 71 % of its
+time in `GLES3::Utilities::capture_timestamps_end` ->
+`capture_timestamp` -> `glQueryCounter` -> `gldGetQueryInfo` ->
+`GLDContextRec::flushContext` -> a semaphore wait
+(AppleMetalOpenGLRenderer). No other thread is busy meanwhile: the main
+thread waits for the GPU to finish the frame. Drawing itself
+(`draw_viewports`) is 12 %, the physics step 8 %, the process step 7 %.
+The GLES3 driver issues two timestamp queries a frame ("Internal Begin",
+"Internal End") whether or not a profiler listens (the same in the 4.5
+branch and in master, `drivers/gles3/storage/utilities.cpp`); Apple's
+OpenGL layer over Metal answers the query by flushing the context and
+waiting. So a frame is the CPU's work plus the GPU's, one after the
+other, and the GPU idles while the scripts run: that is why the frame
+answered to whole passes taken away and hardly to fewer triangles,
+pixels or a smaller shadow map, and why its readings were bimodal.
+
+**Without the queries** (`tools/perf/gl_noquery_shim.c`, a measuring aid
+loaded with `DYLD_INSERT_LIBRARIES`; nothing else changes, the picture
+is the engine's own):
+
+| | With the queries (ms) | Without (ms) |
+|---|---|---|
+| Standing, median | 19.5, 19.6, 19.8 | 11.1, 10.9 |
+| Standing, render phase | 16.5 | 8.8 |
+| Walk, median / p95 / p99 | 22.2 / 28.0 / 31.0 | 12.5 / 16.3 / 26.0 |
+| Walk, frames over 20 ms / 33 ms | 1810 / 13 of 1965 | 49 / 2 of 3554 |
+
+About 51 -> 90 frames a second standing and 45 -> 80 walking. Without
+the queries the main thread is busy half its time: 41 % waits in the
+buffer swap (the GPU's pace), 24 % draws, 22 % is the process step's
+scripts, 8 % the physics step. The worst frame of a walk (72 ms) stays:
+the draw spike is its own matter.
+
+**What does not help:** the project setting
+`debug/settings/profiler/max_timestamp_query_elements` (set to 0 in a
+linked scratch project: the queries are issued all the same, the
+driver's limit is its own constant); ANGLE (`--rendering-driver
+opengl3_angle`, which issues no such query): median 45.7 ms, the main
+thread waits in ANGLE's Metal buffer pool in the shadow passes.
+
+**So:** on macOS the frame's bound is not this game's but the engine's
+driver. It goes with an engine built from source with the query issued
+only while timestamps are captured (a change of a few lines), or with an
+upstream fix; nothing in the project can switch it off. Every earlier
+reading of what a part of the picture costs was taken with the wait in
+place and is to be read again without it before package 7's settings
+are judged.
+
+## The open ends of package 6, closed on 2026-10-11 (evening)
+
+Seed 1, M4 MacBook Air; another session worked in the same worktree and
+ran its own Godot now and then, so the readings are repeated ones.
+
+**The stream caches' failure path.** A real script error raised inside a
+claimed region (by hand, the debug and the release build) showed that a
+debug build's broken-off function hands back its typed default, an empty
+dictionary, which the single flight kept as the region. `_publish` now
+keeps only a read-only dictionary (`fa0886ecf`); with it the waiting
+thread got through and computed the region's 16 cells in both builds.
+
+**The particles' removal, seen in a window.** A started world holds 19
+spray emitters under its chunks and the player's own particle node and
+nothing else, at dawn, at night (minute 1380) and in rain; the spray by
+the player emits. `test_local_emitters.gd` holds the switching.
+
+**"The world object's first creation" was the title's unfinished
+preload.** `open_world` holds the main thread 29 and 35 ms once the
+title has idled for 3.5 s, and 406 to 579 ms when a script opens a world
+0.8 to 1.5 s after the launch: the shared prop catalogue then loads its
+textures in the call instead of finding them preloaded. A player cannot
+reach "Play" that fast; nothing is changed.
+
+**From READY to the reveal.** It was 730 ms: 536 and 555 ms for the 49
+cover quadrants of the visible ring, built one a frame (a quadrant's
+main-thread share is 1.3 to 2.8 ms of a 12 ms loading budget; the frame
+waited for its one worker), then two warm-up frames, one of 150 ms (the
+world's first draw). With four quadrants growing at once behind the
+loading screen (`13322facb`, `GroundCoverQueue`) the surroundings phase
+takes 177 ms (twice) and READY to the reveal about 380 ms; the cover's
+fingerprint is unchanged.
+
+**The mesher's rest** (`emit_corners` for the rock's triangles, a weight
+table's total kept with it, a plain sample's level search ended at its
+first field below zero): the 25 start chunks of seeds 1 and 7 take 266
+and 253 ms a chunk alone (289 and 286 before) and 422 and 394 ms each
+with four at once; the bench's chunks 317 and 325 ms (474 to 604 at the
+package's start). Every fingerprint is equal.
+
+**`generated_world.gd`** is at 644 lines (693): its job queue is
+`WorldJobs` (`5bde55a91`). What is left above 600 is the edit rebuilds'
+machinery, which other unmerged branches change.
+
+## The timestamp queries in Godot 4.6, and on Windows (2026-10-11, late)
+
+**Which engine runs what.** `game/project.godot` names 4.6 as its
+feature version and the editor in `/Applications` is 4.6.stable
+(`89cea1439`); the repository's own engine, `.tools/Godot.app`, which
+every test, `tools/check.py` and every reading of this log use, is
+4.5.2.stable, and only 4.5.2's export templates are installed.
+
+**4.6 is the same.** The 4.6 branch's
+`drivers/gles3/storage/utilities.cpp` issues the two queries a frame
+without a condition, like 4.5 and master. Measured with the probe
+project `tools/perf/query_probe` (a plain scene, 400 boxes, a shadowed
+sun, 1,091 draw calls) under 4.6.stable: median 6.85 and 6.72 ms a
+frame as it is, 1.38 and 1.41 ms with the measuring shim (alternating
+runs); the sample shows the main thread 59.7 % of its time in
+`capture_timestamps_end` -> `glQueryCounter` -> `flushContext` -> a
+semaphore wait. So the wait is the engine's on macOS, whatever the game.
+
+**Windows is not measured.** What can be said from the code and the
+sample: the engine issues the same queries wherever its GLES3 driver
+runs on desktop OpenGL (`is_gles_over_gl()`), which on Windows is the
+native driver of the graphics card; where it falls back to ANGLE it
+issues none. The wait itself sits in Apple's OpenGL layer over Metal
+(`gldGetQueryInfo` flushing the context in AppleMetalOpenGLRenderer),
+which Windows does not have; a desktop driver is expected to record a
+timestamp query without waiting, and the engine reads the answers two
+frames later. Whether a given Windows driver holds the frame is to be
+read there: the probe project under the official build and under one
+without the queries, median against median.
+

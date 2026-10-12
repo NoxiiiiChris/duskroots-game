@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
 #include "res://scripts/world/terrain_ash_cracks.gdshaderinc"
@@ -98,6 +99,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec2 p = world_pos.xz;
 	float dent = dent_at(p);
 	float left = depth - dent - capped;

@@ -1,0 +1,90 @@
+{
+  "notes": "Source cells of the input icons in the pack 'Controllers and Keyboard' by Vryell (16 px cells). 'columns' list one icon per row from 'row' downwards (null skips a cell); 'icons' list icons made of one or more cells side by side. A layout gives, per variant, the cell offset [columns, rows] from the icon's first cell. Ids are readable names; the build turns them into the game's binding strings (key:<physical keycode>, mouse:<button>, <pad>/joy_button:<index>, ...).",
+  "cell": 16,
+  "sheets": {
+    "kb": "kb_dark_all.png",
+    "mouse": "mouse.png",
+    "sticks": "sticks.png",
+    "xbox": "controller_xbox.png",
+    "ps": "controller_ps.png",
+    "switch": "controller_switch.png"
+  },
+  "layouts": {
+    "kb": {"normal": [0, 0], "focus": [1, 0], "pressed": [2, 0]},
+    "pad": {"normal": [0, 0], "focus": [3, 0], "pressed": [1, 0]},
+    "mouse": {"normal": [0, 0], "focus": [0, 1], "pressed": [0, 0]},
+    "single": {"normal": [0, 0], "focus": [0, 0], "pressed": [0, 0]}
+  },
+  "columns": [
+    {"sheet": "kb", "layout": "kb", "col": 0, "row": 0, "ids": [
+      "key:A", "key:B", "key:C", "key:D", "key:E", "key:F", "key:G", "key:H", "key:I", "key:J", "key:K", "key:L", "key:M",
+      "key:N", "key:O", "key:P", "key:Q", "key:R", "key:S", "key:T", "key:U", "key:V", "key:W", "key:X", "key:Y", "key:Z"]},
+    {"sheet": "kb", "layout": "kb", "col": 4, "row": 0, "ids": [
+      "key:F1", "key:F2", "key:F3", "key:F4", "key:F5", "key:F6", "key:F7", "key:F8", "key:F9", "key:F10", "key:F11", "key:F12",
+      "key:1", "key:2", "key:3", "key:4", "key:5", "key:6", "key:7", "key:8", "key:9", "key:0"]},
+    {"sheet": "kb", "layout": "kb", "col": 8, "row": 0, "ids": [
+      "key:Escape", null, "key:Tab", null, "key:CapsLock", "key:Shift", "key:Ctrl", "key:Alt", "key:Space",
+      "key:BracketRight", "key:BracketLeft", null, null, null, null, null, "key:Greater", "key:Less",
+      "key:Apostrophe", "key:Comma", "key:Question", "key:Period", "key:Colon", "key:Backspace", null, "key:Enter"]},
+    {"sheet": "kb", "layout": "kb", "col": 12, "row": 0, "ids": [
+      "key:Minus", "key:Equal", "key:Plus", "key:Asterisk", null, "key:Slash", "key:Insert", "key:Delete", "key:Home", "key:End",
+      "key:PageUp", "key:PageDown", "key:Up", "key:Left", "key:Down", "key:Right"]}
+  ],
+  "icons": [
+    {"id": "mouse:Left", "cells": [["mouse", 1, 0, "mouse"]]},
+    {"id": "mouse:Right", "cells": [["mouse", 2, 0, "mouse"]]},
+    {"id": "mouse:Middle", "cells": [["mouse", 3, 0, "mouse"]]},
+    {"id": "mouse:WheelUp", "cells": [["mouse", 3, 0, "mouse"], ["sticks", 0, 11, "single"]]},
+    {"id": "mouse:WheelDown", "cells": [["mouse", 3, 0, "mouse"], ["sticks", 2, 11, "single"]]},
+
+    {"id": "xbox/joy_button:A", "cells": [["xbox", 0, 4, "pad"]]},
+    {"id": "xbox/joy_button:B", "cells": [["xbox", 0, 6, "pad"]]},
+    {"id": "xbox/joy_button:X", "cells": [["xbox", 0, 2, "pad"]]},
+    {"id": "xbox/joy_button:Y", "cells": [["xbox", 0, 0, "pad"]]},
+    {"id": "xbox/joy_button:Back", "cells": [["xbox", 0, 13, "pad"]]},
+    {"id": "xbox/joy_button:Start", "cells": [["xbox", 0, 11, "pad"]]},
+    {"id": "xbox/joy_button:LeftShoulder", "cells": [["xbox", 0, 16, "pad"]]},
+    {"id": "xbox/joy_button:RightShoulder", "cells": [["xbox", 0, 22, "pad"]]},
+    {"id": "xbox/joy_axis:TriggerLeft", "cells": [["xbox", 0, 19, "pad"]]},
+    {"id": "xbox/joy_axis:TriggerRight", "cells": [["xbox", 0, 25, "pad"]]},
+    {"id": "xbox/joy_button:DpadUp", "cells": [["xbox", 1, 9, "single"]]},
+    {"id": "xbox/joy_button:DpadLeft", "cells": [["xbox", 2, 9, "single"]]},
+    {"id": "xbox/joy_button:DpadDown", "cells": [["xbox", 3, 9, "single"]]},
+    {"id": "xbox/joy_button:DpadRight", "cells": [["xbox", 4, 9, "single"]]},
+
+    {"id": "ps/joy_button:A", "cells": [["ps", 0, 4, "pad"]]},
+    {"id": "ps/joy_button:B", "cells": [["ps", 0, 6, "pad"]]},
+    {"id": "ps/joy_button:X", "cells": [["ps", 0, 2, "pad"]]},
+    {"id": "ps/joy_button:Y", "cells": [["ps", 0, 0, "pad"]]},
+    {"id": "ps/joy_button:Back", "cells": [["ps", 0, 19, "pad"]]},
+    {"id": "ps/joy_button:Start", "cells": [["ps", 0, 19, "pad"]]},
+    {"id": "ps/joy_button:LeftShoulder", "cells": [["ps", 0, 24, "pad"]]},
+    {"id": "ps/joy_button:RightShoulder", "cells": [["ps", 0, 30, "pad"]]},
+    {"id": "ps/joy_axis:TriggerLeft", "cells": [["ps", 0, 27, "pad"]]},
+    {"id": "ps/joy_axis:TriggerRight", "cells": [["ps", 0, 33, "pad"]]},
+    {"id": "ps/joy_button:DpadUp", "cells": [["ps", 1, 9, "single"]]},
+    {"id": "ps/joy_button:DpadLeft", "cells": [["ps", 2, 9, "single"]]},
+    {"id": "ps/joy_button:DpadDown", "cells": [["ps", 3, 9, "single"]]},
+    {"id": "ps/joy_button:DpadRight", "cells": [["ps", 4, 9, "single"]]},
+
+    {"id": "switch/joy_button:A", "cells": [["switch", 0, 4, "pad"]]},
+    {"id": "switch/joy_button:B", "cells": [["switch", 0, 6, "pad"]]},
+    {"id": "switch/joy_button:X", "cells": [["switch", 0, 2, "pad"]]},
+    {"id": "switch/joy_button:Y", "cells": [["switch", 0, 0, "pad"]]},
+    {"id": "switch/joy_button:Back", "cells": [["switch", 0, 21, "pad"]]},
+    {"id": "switch/joy_button:Start", "cells": [["switch", 0, 19, "pad"]]},
+    {"id": "switch/joy_button:LeftShoulder", "cells": [["switch", 0, 26, "pad"]]},
+    {"id": "switch/joy_button:RightShoulder", "cells": [["switch", 0, 32, "pad"]]},
+    {"id": "switch/joy_axis:TriggerLeft", "cells": [["switch", 0, 29, "pad"]]},
+    {"id": "switch/joy_axis:TriggerRight", "cells": [["switch", 0, 35, "pad"]]},
+    {"id": "switch/joy_button:DpadUp", "cells": [["switch", 1, 9, "single"]]},
+    {"id": "switch/joy_button:DpadLeft", "cells": [["switch", 2, 9, "single"]]},
+    {"id": "switch/joy_button:DpadDown", "cells": [["switch", 3, 9, "single"]]},
+    {"id": "switch/joy_button:DpadRight", "cells": [["switch", 4, 9, "single"]]},
+
+    {"id": "pad/joy_stick:Left", "cells": [["sticks", 0, 3, "single"]]},
+    {"id": "pad/joy_stick:Right", "cells": [["sticks", 0, 7, "single"]]},
+    {"id": "pad/joy_button:LeftStick", "cells": [["sticks", 3, 10, "single"]]},
+    {"id": "pad/joy_button:RightStick", "cells": [["sticks", 2, 10, "single"]]}
+  ]
+}

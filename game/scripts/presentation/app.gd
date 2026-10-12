@@ -6,7 +6,6 @@ const DuskrootSession = preload("res://scripts/presentation/duskroot_session.gd"
 const DuskrootHud = preload("res://scripts/presentation/duskroot_hud.gd")
 const UiScale = preload("res://scripts/presentation/duskroot_ui_scale.gd")
 const AnimationShowcase = preload("res://scripts/presentation/animation_showcase.gd")
-const Flashlight = preload("res://scripts/presentation/flashlight.gd")
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 const DUSKROOT_LOGO := preload("res://art/references/game_style/main_logo.png")
 # Equal XYZ components give true orthographic isometry (35.264° elevation).
@@ -20,12 +19,15 @@ const CAMERA_ZOOM_STEP := 1.2
 const CAMERA_ZOOM_SMOOTHING := 10.0
 var world_root: WorldRoot
 var player: CharacterBody3D
+## This machine's movement input, a child of `player` (LocalPlayerInput).
+var player_input: LocalPlayerInput
 var camera: Camera3D
-var flashlight: Node3D
 var environment_settings: Environment
 var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
+var wheel_hud: ModeWheelHud
+var mob_bars: MobBars
 ## The Ancient trace in E range (A3 teaser), else null.
 var near_trace: Node3D
 var fusion: FusionPanel
@@ -43,6 +45,7 @@ var menu_items: Control
 ## Column the current screen adds its entries to (menu_button).
 var menu_target: Control
 var diagnostics: Label
+var display_adapter: DisplaySettingsAdapter
 var ui_layer: CanvasLayer
 ## The rift tool HUD and its artefact panels (paused with the world).
 var tool_layer: CanvasLayer
@@ -51,11 +54,14 @@ var menu_open := true
 var diagnostic_time := 0.0
 var focus := Vector3.ZERO
 var session: DuskrootSession
+## The overworld and the caves behind its rifts (A4.8).
+var spaces: WorldSpaces
 var music: MusicDirector
 var audio: AudioDirector
 var ambience: AmbienceDirector
 var sun: DirectionalLight3D
 var zoom_target := CAMERA_DEFAULT_SIZE
+var quality_adapter: GraphicsQualitySettingsAdapter
 var animation_showcase
 var ui_layout_updates := 0
 var _ui_layout_queued := false
@@ -83,6 +89,8 @@ var developer_stage := ""
 ## it before open_world(null); empty: AncientStage's default).
 var developer_ancient := ""
 var ancient_stage: AncientStage
+## The elementals' test stage (`--stage=elemental`, ElementalStage).
+var elemental_stage: ElementalStage
 var world_menu: WorldMenu
 var backdrop: SpaceBackdrop
 ## Observable application state (single owner: this script):
@@ -92,6 +100,15 @@ var app_state := "startup"
 ## never activate gameplay.
 var load_epoch := 0
 var load_error := ""
+## The open load request (A4.95): four phases with real counters. Play starts
+## only when it has finished; the loading screen reads nothing else.
+var load_job: LoadJob
+## The player stands on verified spawn ground while the job still runs.
+var _spawn_placed := false
+## Running from the title on: the world's shaders drawn once, and the prop
+## textures loaded on threads (LocalLoadJob waits for both before a reveal).
+var warmup: RenderWarmup
+var shared_preload: SharedPreload
 
 func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
@@ -107,7 +124,10 @@ func _ready() -> void:
 	# Test runners assert English texts on any machine.
 	if get_tree().get_script()!=null: DuskrootLocale.forced = "en"
 	DuskrootLocale.install()
-	settings.start(settings_path,[LocaleSettingsAdapter.new(),InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window())])
+	var numbers_adapter := DamageNumbersSettingsAdapter.new()
+	quality_adapter = GraphicsQualitySettingsAdapter.new()
+	display_adapter = DisplaySettingsAdapter.new(get_window())
+	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),display_adapter,quality_adapter])
 	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
 		catalogue_root = "user://duskroot_test_runs/worlds"
 	catalogue = WorldCatalogue.new(catalogue_root)
@@ -162,6 +182,8 @@ func _ready() -> void:
 	session = DuskrootSession.new()
 	add_child(session)
 	session.configure(self)
+	spaces = WorldSpaces.create(self)
+	add_child(spaces)
 	animation_showcase = AnimationShowcase.new()
 	add_child(animation_showcase)
 	animation_showcase.configure(self)
@@ -173,10 +195,18 @@ func _ready() -> void:
 	add_child(tremor)
 	audio = AudioDirector.new()
 	add_child(audio)
+	# Found by DamageNumbers.of(); the settings' value reaches it through the adapter.
+	var damage_numbers := DamageNumbers.new()
+	add_child(damage_numbers)
+	numbers_adapter.bind(damage_numbers)
 	ambience = AmbienceDirector.new()
 	add_child(ambience)
 	ambience.configure(audio)
 	app_state = "title"
+	shared_preload = SharedPreload.new()
+	add_child(shared_preload)
+	warmup = RenderWarmup.new()
+	add_child(warmup)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
@@ -205,6 +235,10 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	descriptor = target
 	app_state = "loading"
 	world_root = create_world()
+	# The request counts from here: this is the player's confirmation.
+	load_job = LocalLoadJob.create(world_root,load_epoch,target!=null,warm_sources())
+	if world_root is GeneratedWorld: world_root.behind_loading_screen = true
+	quality_adapter.bind(world_root as GeneratedWorld)
 	if world_root is GeneratedWorld and target!=null:
 		world_root.seed_text = target.seed
 		world_root.edits_folder = catalogue.folder_for(target.world_id)+"/"+WorldCatalogue.EDITS_FOLDER
@@ -212,26 +246,30 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		world_root.seed_text = developer_seed
 	if world_root is GeneratedWorld: world_root.spawn_biome = developer_spawn_biome
 	var stage := world_root is GeneratedWorld and target==null and developer_stage==AncientStage.ID
+	var chamber := world_root is GeneratedWorld and target==null and developer_stage==ElementalStage.ID
 	if stage: AncientStage.configure(world_root)
+	if chamber: ElementalStage.configure(world_root)
 	add_child(world_root)
 	if stage: AncientStage.prepare(world_root,self)
+	if chamber: ElementalStage.prepare(world_root,self)
 	if world_root.has_signal("fallback_activated"):
 		world_root.fallback_activated.connect(_on_world_fallback)
+	if world_root.has_signal("spawn_anchor_found"):
+		world_root.spawn_anchor_found.connect(_on_spawn_anchor)
 	player = Player.new()
 	player.name = "LocalRifthollow"
 	add_child(player)
+	player.actor_id = session.actor_id
+	player_input = LocalPlayerInput.attach(player)
 	# Physics waits for verified spawn ground; see _physics_process.
-	player.set_physics_process(false)
-	player.controls_enabled = false
+	player.stillness.hold_physics(PlayerStillness.LOADING)
 	reset_position()
 	world_root.set_focus(player.position)
-	player.read_ground(world_root)
+	# A world still searching its anchor is read once it has it
+	# (_on_spawn_anchor): a read here would wait for the search's worker.
+	if not (world_root is GeneratedWorld and world_root.anchor_pending()): player.read_ground(world_root)
 	focus = player.position+Vector3(0,0,-1)
 	place_camera()
-	flashlight = Flashlight.new()
-	flashlight.name = "DuskrootFlashlight"
-	add_child(flashlight)
-	flashlight.configure(self,player,camera)
 	hud.player = player
 	var opened: Dictionary = session.open(target,catalogue,element)
 	if not opened.ok:
@@ -244,6 +282,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		mobs.configure(world_root,player,session.world)
 		_configure_edit_authority()
 	if stage: ancient_stage = AncientStage.attach(self)
+	if chamber: elemental_stage = ElementalStage.attach(self)
+	spaces.open()
 	if target!=null:
 		menu_open = true
 		menu_scrim.show()
@@ -258,8 +298,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 ## (co-op, A5) the world keeps running.
 func set_world_paused(paused: bool) -> void:
 	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
-	# The stage keeps its mobs off (AncientStage.attach).
-	for node: Variant in [session,world_root,player,flashlight,mobs if ancient_stage==null else null,base,tool_layer]:
+	# A stage keeps its mobs off (AncientStage.attach, ElementalStage.attach).
+	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null and elemental_stage==null else null,base,tool_layer]:
 		if node!=null and is_instance_valid(node):
 			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
 
@@ -275,21 +315,26 @@ func close_world(save: bool) -> bool:
 	if save and started and session.save_enabled and not session.save_session():
 		return false
 	load_epoch += 1
+	if load_job!=null: load_job.cancel()
+	load_job = null
+	_spawn_placed = false
 	set_world_paused(false)
 	started = false
 	world_ready = false
 	if animation_showcase!=null and animation_showcase.is_open(): animation_showcase.close()
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
-	for node: Node in [base,mobs,flashlight,player,world_root,ancient_stage]:
+	spaces.close()
+	for node: Node in [base,mobs,player,world_root,ancient_stage,elemental_stage]:
 		if node!=null and is_instance_valid(node):
 			remove_child(node)
 			node.queue_free()
 	mobs = null
 	ancient_stage = null
+	elemental_stage = null
 	base = null
-	flashlight = null
 	player = null
+	player_input = null
 	world_root = null
 	hud.player = null
 	hud.forget_progress()
@@ -309,7 +354,7 @@ func _configure_edit_authority() -> void:
 	var authority: TerrainEditAuthority = world_root.authority
 	if authority==null: return
 	authority.actor_position = func(actor: String) -> Variant:
-		return player.global_position if actor=="local" and player!=null and is_instance_valid(player) else null
+		return player.global_position if player!=null and is_instance_valid(player) and actor==player.actor_id else null
 	authority.occupants = func() -> Array: return ActorContact.occupants(get_tree(),player)
 	# The rift tool (A2) replaces the punch and the A1 developer brush.
 	tool = RiftTool.new()
@@ -326,6 +371,7 @@ func _configure_edit_authority() -> void:
 	world_root.add_child(impacts)
 	footfalls.watch(impacts)
 	world_root.add_child(FootstepDust.create(self,footfalls))
+	world_root.add_child(LiquidWake.create(self,particles))
 	world_root.add_child(PlayerBodyFx.create(self,particles))
 	if world_root is GeneratedWorld:
 		var world_sounds := WorldSounds.new()
@@ -340,6 +386,7 @@ func _configure_edit_authority() -> void:
 		world_root.add_child(ruin_sounds)
 	tool.configure(self)
 	tool_hud.configure(tool)
+	wheel_hud.configure(tool)
 	base = BaseController.new()
 	base.name = "Base"
 	add_child(base)
@@ -386,6 +433,16 @@ func reset_position() -> void:
 	player.velocity = Vector3.ZERO
 	last_safe_position = player.position
 
+## The world found its spawn anchor (on a worker, SpawnSearch): the waiting
+## player is parked over it, as open_world parks them.
+func _on_spawn_anchor() -> void:
+	if world_ready or _spawn_placed or player==null: return
+	reset_position()
+	world_root.set_focus(player.position)
+	player.read_ground(world_root)
+	focus = player.position+Vector3(0,0,-1)
+	place_camera()
+
 func _on_world_fallback() -> void:
 	if world_ready: reset_position()
 
@@ -393,20 +450,10 @@ func _physics_process(_delta: float) -> void:
 	if world_root==null or player==null:
 		return
 	if not world_ready:
-		# A catalogue world never falls back to the bootstrap floor: the
-		# request fails visibly with retry/back instead.
-		if descriptor!=null and world_root is GeneratedWorld and world_root.status=="FAILED_FALLBACK":
-			_fail_load(DuskrootLocale.t("MSG_WORLD_PREPARE")+str(world_root.failure))
-			return
-		world_root.prepare_spawn_for(player)
-		if world_root.is_ready_for_play():
-			world_ready = true
-			reset_position()
-			focus = player.position+Vector3(0,0,-1)
-			place_camera()
-			player.set_physics_process(true)
-			_world_ready_reached(load_epoch)
+		_advance_load()
 		return
+	# Between two spaces the player is held (WorldSpaces).
+	if spaces.busy(): return
 	world_root.set_focus(player.position)
 	player.read_ground(world_root)
 	# Streaming can lag a sprinting player; never let them walk off loaded ground.
@@ -414,13 +461,52 @@ func _physics_process(_delta: float) -> void:
 		last_safe_position = player.position
 	else:
 		player.position = last_safe_position
+		player.fall_watch.forget()
 		player.velocity = Vector3.ZERO
+
+## One step of the open load request: the player is placed as soon as the
+## spawn ground is verified; play starts when the job has finished every
+## phase, so nothing loads in after the reveal.
+func _advance_load() -> void:
+	# A catalogue world never falls back to the bootstrap floor: the request
+	# fails visibly with retry/back instead (LocalLoadJob.fail_on_fallback).
+	if load_job!=null and load_job.state==LoadJob.State.FAILED:
+		_fail_load(DuskrootLocale.t("MSG_WORLD_PREPARE")+load_job.error)
+		return
+	if not _spawn_placed:
+		world_root.prepare_spawn_for(player)
+		if not world_root.is_ready_for_play(): return
+		_spawn_placed = true
+		reset_position()
+		focus = player.position+Vector3(0,0,-1)
+		place_camera()
+		player.stillness.release_physics(PlayerStillness.LOADING)
+	if load_job!=null and not load_job.done(): return
+	world_ready = true
+	if world_root is GeneratedWorld: world_root.behind_loading_screen = false
+	_world_ready_reached(load_epoch)
+
+## The 3D world behind the loading screen is not drawn while it is still
+## put together (2026-10-11): the backdrop covers it, and its draws took the
+## frame's time from the load. From the warm-up phase on it is drawn again,
+## so its shaders compile and its meshes are on the GPU before the reveal.
+func _hide_loading_world() -> void:
+	var hidden := app_state=="loading" and backdrop.visible and load_job!=null and load_job.running() \
+		and not load_job.phase_done(LoadJob.SURROUNDINGS)
+	var view := get_viewport()
+	if view.disable_3d!=hidden: view.disable_3d = hidden
+
+## What must be loaded and drawn before a world is revealed (LocalLoadJob).
+func warm_sources() -> Array:
+	return [shared_preload,warmup]
 
 func place_camera() -> void:
 	camera.position = focus + CAMERA_OFFSET
 	camera.look_at(focus,Vector3.UP)
 
 func _process(delta: float) -> void:
+	if load_job!=null: load_job.poll()
+	_hide_loading_world()
 	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
@@ -458,7 +544,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if started and not menu_open:
 		if event.is_action_pressed("jump"):
-			player.start_jump()
+			player_input.press(PlayerIntent.JUMP)
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact") and base!=null and base.interact():
@@ -467,25 +553,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact") and mobs!=null and mobs.interact():
 			get_viewport().set_input_as_handled()
 			return
+		if event.is_action_pressed("interact") and spaces.interact():
+			get_viewport().set_input_as_handled()
+			return
 		if event.is_action_pressed("interact") and near_trace!=null and is_instance_valid(near_trace) and tool!=null \
-				and tool.read_trace("local",str(near_trace.get_meta("ancient",""))):
+				and tool.read_trace(player.actor_id,str(near_trace.get_meta("ancient",""))):
 			player.clips.play_gesture("interact")
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("sit"):
-			player.toggle_sit()
+			player_input.press(PlayerIntent.SIT)
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("emote_wave"):
 			player.clips.play_gesture("wave")
 			get_viewport().set_input_as_handled()
 			return
-		if event.is_action_pressed("zoom_in"):
-			set_zoom_target(-CAMERA_ZOOM_STEP)
-			get_viewport().set_input_as_handled()
-			return
-		if event.is_action_pressed("zoom_out"):
-			set_zoom_target(CAMERA_ZOOM_STEP)
+		var zoom := InputBindings.zoom_step(event)
+		if zoom!=0:
+			set_zoom_target(CAMERA_ZOOM_STEP*zoom)
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed("menu") and started:
@@ -533,17 +619,33 @@ const NIGHT_AMBIENT := Color("4a62a8")
 const NIGHT_AMBIENT_ENERGY := 0.72
 const MOON_COLOR := Color("9fb4e6")
 const MOON_ENERGY := 0.42
+## A cave (A4.8, user 2026-10-09, light "mittel"): near black, lit by the
+## figure's glow and what else shines.
+const CAVE_BACKGROUND := Color("050608")
+const CAVE_AMBIENT := Color("0d1018")
+const CAVE_AMBIENT_ENERGY := 0.06
 
 func apply_atmosphere(night_factor: float) -> void:
 	if environment_settings == null or sun == null:
 		return
+	# Underground the cave's dark takes the sky's place (WorldSpaces.darkness:
+	# it comes and goes with the Riss-Sog).
+	var dark := spaces.darkness() if spaces!=null else 0.0
+	# Deep in a tunnel on the surface the same dark closes in (TunnelDepth).
+	var generated := world_root as GeneratedWorld
+	if generated!=null and generated.structure_view!=null: dark = maxf(dark,generated.structure_view.depth_view.tunnel_dark)
 	var daylight := 1.0-clampf(night_factor,0.0,1.0)
 	# Night follows the Codex moonlit mood (visuals v2 C): slate-blue, readable
 	# surfaces, never black; the rift glow and lanterns stay the warm accents.
 	environment_settings.background_color = Color("0a1026").lerp(Color("687b78"),daylight)
 	environment_settings.ambient_light_color = NIGHT_AMBIENT.lerp(Color("87959b"),daylight)
 	environment_settings.ambient_light_energy = lerpf(NIGHT_AMBIENT_ENERGY,0.5,daylight)
-	sun.light_energy = lerpf(MOON_ENERGY,0.58,daylight)
+	sun.light_energy = lerpf(MOON_ENERGY,0.58,daylight)*(1.0-dark)
+	if dark>0.0:
+		environment_settings.background_color = environment_settings.background_color.lerp(CAVE_BACKGROUND,dark)
+		environment_settings.ambient_light_color = environment_settings.ambient_light_color.lerp(CAVE_AMBIENT,dark)
+		environment_settings.ambient_light_energy = lerpf(environment_settings.ambient_light_energy,CAVE_AMBIENT_ENERGY,dark)
+		night_factor = maxf(night_factor,dark)
 	sun.light_color = MOON_COLOR.lerp(Color("ffd8ad"),daylight)
 	sun.rotation_degrees.x = -lerpf(LIGHT_MIN_ELEVATION,LIGHT_MAX_ELEVATION,daylight)
 	SpriteSunShadow.light_travel = -sun.basis.z
@@ -553,9 +655,8 @@ func apply_atmosphere(night_factor: float) -> void:
 	RenderingServer.global_shader_parameter_set("night_factor",clampf(night_factor,0.0,1.0))
 	WaterfallSpray.set_night(night_factor)
 	if player != null:
-		player.set_night_glow_factor(night_factor)
-	if flashlight != null:
-		flashlight.set_night_factor(night_factor)
+		player.glow.set_night_factor(night_factor)
+		player.glow.set_depth(dark)
 	if world_root != null:
 		world_root.set_night_factor(night_factor)
 
@@ -603,6 +704,14 @@ func build_ui() -> void:
 	tool_hud = RiftToolHud.new()
 	tool_hud.name = "RiftToolHud"
 	tool_layer.add_child(tool_hud)
+	wheel_hud = ModeWheelHud.new()
+	wheel_hud.name = "ModeWheelHud"
+	tool_layer.add_child(wheel_hud)
+	mob_bars = MobBars.new()
+	mob_bars.name = "MobBars"
+	mob_bars.app = self
+	tool_layer.add_child(mob_bars)
+	tool_layer.move_child(mob_bars,0)
 	fusion = FusionPanel.new()
 	fusion.name = "FusionPanel"
 	tool_layer.add_child(fusion)
@@ -633,7 +742,11 @@ func build_ui() -> void:
 	menu_scrim.hide()
 	# Developer diagnostics remain separate from the player HUD.
 	diagnostics = label("",13,Color("c9ceb5"))
-	diagnostics.visible = "--debug-ui" in OS.get_cmdline_user_args()
+	# Shown by the setting (DisplaySettingsAdapter.SHOW_FPS) or the flag.
+	var forced := "--debug-ui" in OS.get_cmdline_user_args()
+	diagnostics.visible = forced or display_adapter.show_fps
+	diagnostics.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	display_adapter.fps_shown = func(shown: bool) -> void: diagnostics.visible = forced or shown
 	diagnostics.position = Vector2(28,28)
 	hud.add_child(diagnostics)
 	# Floating menus (redesign 2026-09-24): a full-canvas root without any
@@ -692,13 +805,6 @@ func menu_button(text: String, callback: Callable) -> MenuEntry:
 	entry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return entry
 
-func _centered_note(parent: Control, text: String, size: int = MenuStyle.SMALL_SIZE, colour: Color = MenuStyle.IDLE) -> Label:
-	var line := MenuStyle.note(text,size,colour)
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	parent.add_child(line)
-	return line
-
 func show_menu() -> void:
 	if settings_menu!=null and settings_menu.is_open():
 		settings.revert_pending()
@@ -708,57 +814,14 @@ func show_menu() -> void:
 		world_menu.close()
 	menu_open = true
 	set_world_paused(started)
-	if player!=null: player.controls_enabled = false
+	if player!=null: player.stillness.block_input(PlayerStillness.MENU)
 	hud.hide()
 	# Title and world screens float in space; in-game menus darken the world.
 	menu_scrim.visible = started
 	menu.show()
-	if not started:
-		var column := menu_screen(MenuLayout.COLUMN_WIDTH)
-		var logo := TextureRect.new()
-		logo.name = "TitleLogo"
-		logo.texture = DUSKROOT_LOGO
-		logo.custom_minimum_size = Vector2(380,190)
-		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		column.add_child(logo)
-		var gap := Control.new()
-		gap.custom_minimum_size.y = 18
-		column.add_child(gap)
-		var play := menu_button(tr("MENU_PLAY"),show_worlds)
-		play.name = "PlayButton"
-		menu_button(tr("MENU_SETTINGS"),show_settings).name = "SettingsButton"
-		menu_button(tr("MENU_CREDITS"),show_credits).name = "CreditsButton"
-		menu_button(tr("MENU_QUIT"),quit_game).name = "QuitButton"
-		MenuLayout.hints(menu_items,tr("HINT_MENU"))
-		play.grab_focus()
-	else:
-		var column := menu_screen()
-		column.add_child(_heading_centered(tr("PAUSE_HEADING")))
-		if descriptor!=null: _centered_note(column,descriptor.display_name,MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
-		var first := menu_button(tr("PAUSE_CONTINUE"),resume)
-		first.name = "ContinueButton"
-		menu_button(tr("PAUSE_RESPAWN"),restart).name = "RespawnButton"
-		if session.save_enabled:
-			menu_button(tr("PAUSE_SAVE"),_save_from_menu).name = "SaveButton"
-			if session.saver!=null and session.saver.has_save():
-				menu_button(tr("PAUSE_RELOAD"),confirm_load).name = "ReloadButton"
-		menu_button(tr("MENU_SETTINGS"),show_settings).name = "SettingsButton"
-		if session.save_failed:
-			menu_button(tr("PAUSE_QUIT_UNSAVED"),confirm_unsaved_quit).name = "QuitUnsaved"
-		menu_button(tr("PAUSE_EXIT_SAVE") if session.save_enabled else tr("PAUSE_EXIT"),exit_to_title).name = "ExitToTitle"
-		menu_button(tr("PAUSE_QUIT_SAVE") if session.save_enabled else tr("MENU_QUIT"),quit_game).name = "QuitButton"
-		if session.save_status!="": _centered_note(column,session.save_status,MenuStyle.NOTE_SIZE,MenuStyle.DIM).name = "SaveStatus"
-		MenuLayout.hints(menu_items,tr("HINT_PAUSE"))
-		first.grab_focus()
+	if not started: TitleScreen.show(self)
+	else: PauseScreen.show(self)
 	request_pixel_ui_layout()
-
-func _heading_centered(text: String) -> Label:
-	var heading := MenuStyle.heading(text)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return heading
 
 func _save_from_menu() -> void:
 	audio.play(&"sfx_ui_save" if session.save_session() else &"sfx_ui_error")
@@ -771,16 +834,7 @@ func show_settings() -> void:
 	settings_menu.show_settings()
 
 func show_credits() -> void:
-	var column := menu_screen()
-	column.add_child(_heading_centered(tr("MENU_CREDITS")))
-	_centered_note(column,"DUSKROOT",MenuStyle.TITLE_SIZE,MenuStyle.ACCENT)
-	_centered_note(column,tr("CREDITS_BODY"),MenuStyle.SMALL_SIZE,MenuStyle.IDLE)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 12
-	column.add_child(gap)
-	menu_button(tr("COMMON_BACK"),show_menu).grab_focus()
-	MenuLayout.hints(menu_items,tr("HINT_BACK"))
-	request_pixel_ui_layout()
+	TitleScreen.show_credits(self)
 
 ## Starts play in the open world. Without one (developer --play, tests) it
 ## opens an unsaved test world first; play starts when it is ready.
@@ -801,17 +855,12 @@ func resume() -> void:
 	menu_open = false
 	menu_scrim.hide()
 	menu.hide()
-	player.controls_enabled = true
+	player.stillness.unblock_input(PlayerStillness.MENU)
+	player.stillness.unblock_input(PlayerStillness.NOT_STARTED)
 	hud.show()
 
 func confirm_load() -> void:
-	var column := menu_screen()
-	column.add_child(_heading_centered(tr("RELOAD_HEADING")))
-	_centered_note(column,tr("RELOAD_BODY"))
-	menu_button(tr("RELOAD_CONFIRM"),session.load_session).name = "ConfirmReload"
-	menu_button(tr("COMMON_CANCEL"),show_menu).grab_focus()
-	MenuLayout.hints(menu_items,tr("HINT_MENU"))
-	request_pixel_ui_layout()
+	PauseScreen.confirm_reload(self)
 
 func quit_game() -> void:
 	if started and session.save_enabled and not session.save_session():
@@ -820,13 +869,7 @@ func quit_game() -> void:
 	get_tree().quit()
 
 func confirm_unsaved_quit() -> void:
-	var column := menu_screen()
-	column.add_child(_heading_centered(tr("QUIT_UNSAVED_HEADING")))
-	_centered_note(column,tr("QUIT_UNSAVED_BODY"))
-	menu_button(tr("QUIT_UNSAVED_CONFIRM"),func(): get_tree().quit()).name = "ConfirmQuitUnsaved"
-	menu_button(tr("QUIT_UNSAVED_KEEP"),show_menu).grab_focus()
-	MenuLayout.hints(menu_items,tr("HINT_MENU"))
-	request_pixel_ui_layout()
+	PauseScreen.confirm_unsaved_quit(self)
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and session!=null:

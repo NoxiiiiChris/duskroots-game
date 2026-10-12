@@ -41,14 +41,15 @@ import creature_fx  # noqa: E402
 import creature_gait  # noqa: E402
 import creature_limbs  # noqa: E402
 import creature_material  # noqa: E402
+import creature_reach  # noqa: E402
 import creature_rig  # noqa: E402
 import fx_materials  # noqa: E402
 import fx_meshes  # noqa: E402
 import master_common  # noqa: E402
 
 # live MCP sessions keep modules cached between runs (dependencies first: the later ones import from them)
-for _module in (blender_render_rig, master_common, creature_material, creature_rig, creature_gait, clip_motion,
-                creature_actions, creature_limbs, fx_meshes, fx_materials, creature_fx):
+for _module in (blender_render_rig, master_common, creature_material, creature_rig, creature_gait, creature_reach,
+                clip_motion, creature_actions, creature_limbs, fx_meshes, fx_materials, creature_fx):
     importlib.reload(_module)
 from creature_material import build_material, glow_mask  # noqa: E402
 from creature_rig import bind, build_rig  # noqa: E402
@@ -171,7 +172,18 @@ def build(char_dir: Path, save: bool = False, pose_style: dict | None = None, sa
         sys.path.insert(0, str(char_dir))
         actions = importlib.import_module("actions")
         importlib.reload(actions)
+        # planned locomotion (gaits.py): the plan's rig points must be the built rig's, and every leg must
+        # reach its foot in every planned pose
+        if "plan" in char["rig_setup"]:
+            faults = creature_rig.plan_faults(rig, char["rig_setup"])
+            if faults:
+                raise ValueError("rig_setup.plan does not match the built rig:\n" + "\n".join(faults))
         info["actions"] = actions.build_all(rig, pose_style)
+        if hasattr(actions, "planned_frames"):
+            misses = creature_rig.ik_misses(rig, char["rig_setup"]["legs"], actions.planned_frames(),
+                                            creature_rig.REACH_EPS)
+            if misses:
+                raise ValueError("planned poses out of a leg's reach:\n" + "\n".join(misses[:20]))
     else:
         info["joints"] = {k: [round(c, 4) for c in v] for k, v in sorted(joints.items())}
 

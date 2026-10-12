@@ -37,7 +37,8 @@ TITLE_H = 15
 PORTRAIT_H = 110
 THUMB = (32, 40)
 THUMB_GAP = 3
-THUMBS = 4                 # one row of variants
+THUMBS = 4                 # variants in a row
+THUMB_ROWS = 2             # rows a card holds at most (a being with more than THUMBS variants: the Slime's forms)
 NUMBER_W = 23             # number box in the title bar
 LABEL_W = 52               # label column on the detail card
 MAX_STAT = 5
@@ -120,7 +121,7 @@ def wrap(text: str, width: int, runes: bool = False) -> list[str]:
 
 ## The portrait: the first frame of the first of these clips (south) a creature has (the Eisschnepfe
 ## rests in "perch"). Before a creature's runtime export the review falls back to its pipeline build.
-PORTRAIT_CLIPS = ("idle", "perch")
+PORTRAIT_CLIPS = ("idle", "perch", "sit")
 
 
 def _portrait(path: str) -> Path:

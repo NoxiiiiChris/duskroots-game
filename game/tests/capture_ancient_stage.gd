@@ -107,7 +107,6 @@ func run() -> void:
 	app.open_world(null)
 	var waiting := Time.get_ticks_msec()
 	while not app.world_ready and Time.get_ticks_msec()-waiting<START_WAIT_MSEC:
-		app.world_root.started_usec = Time.get_ticks_usec()
 		await process_frame
 	if not app.world_ready:
 		push_error("Stage did not start: "+str(app.world_root.failure))
@@ -118,7 +117,7 @@ func run() -> void:
 	app.session.time_frozen = true
 	app.player.controls_enabled = false
 	app.ui_layer.hide()
-	for node: Variant in [app.hud,app.tool_hud,app.flashlight,app.tool]:
+	for node: Variant in [app.hud,app.tool_hud,app.tool]:
 		if node!=null:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			node.visible = false

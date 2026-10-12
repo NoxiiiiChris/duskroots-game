@@ -20,11 +20,10 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const ACCELERATION := 10.0
 ## Ground clips play at the rate that keeps the feet planted (library.json
 ## ground_cycle_m), from MIN_ANIMATION_RATE up to their cap: walks at most
-## 12 fps on the 10 fps grid (like the player's walk), sprints coupled to the
-## speed (like the player's run, user 2026-09-29).
+## 12 fps on the 10 fps grid (user 2026-09-29). A creature that walks by
+## planned gaits (FragmentStride) has no ground clips.
 const MIN_ANIMATION_RATE := 0.5
 const WALK_MAX_RATE := 1.2
-const RUN_MAX_RATE := 4.0
 ## Seconds a corpse stays before the spawner removes it.
 const CORPSE_SECONDS := 2.4
 ## Its blows throw whoever they hit back at this speed per point of damage
@@ -114,11 +113,21 @@ var death_sound := &""
 var flinch_resume: Dictionary = {}
 ## Its blows wait while another creature stands in them (BlowHold).
 var hold := BlowHold.new()
+## Its walk by planned gaits, when its export brings them (FragmentStride;
+## null: it moves by drive and the ground-coupled clips), the walker that
+## leads it (GaitWalker.GROUP reads `walker`) and, set by the subclass in
+## _init, the way between two of its own step sounds (m at size 1).
+var stride: FragmentStride
+var walker: GaitWalker
+var step_gap_m := 0.0
 
 ## State machine: the subclass implements _tick_<state>(delta) and optionally
 ## _enter_<state>(); `state_time` counts seconds in the current state.
 var state := ""
 var state_time := 0.0
+## The states in which this creature has the player as its aim (set by the
+## subclass; MobBars shows its health bar meanwhile).
+var fight_states: Array[String] = []
 ## Clip clock (ms since the current clip started, speed scaled) for events.
 var clip_ms := 0.0
 var _clip_ms_before := 0.0
@@ -197,8 +206,12 @@ func _ready() -> void:
 	set_meta(GroundCoverField.PUSH_RADIUS_META,push_radius)
 	contact = ActorContact.new(self,body_radius,ground_probe)
 	Footfalls.follow(self,contact,footfall_weight*size_factor)
+	contact.touched_down.connect(_on_touched_down)
 	if voice!=null: voice.weight = footfall_weight*size_factor
 	_apply_pivot()
+	if FragmentStride.planned(data):
+		stride = FragmentStride.new(self,step_gap_m)
+		walker = stride.walker
 	set_state(_first_state())
 
 ## Whether the runtime export of a creature exists (the spawner fails closed).
@@ -206,23 +219,31 @@ static func library_exists(root: String) -> bool:
 	return FileAccess.file_exists(root+"library.json")
 
 static func _library(root: String) -> Dictionary:
-	if not _libraries.has(root):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
-		var loaded: Dictionary = parsed if parsed is Dictionary else {}
-		var entry := {"data":loaded,"frames":null,"cycle_seconds":{}}
-		if not loaded.is_empty():
-			var clips := {}
-			var paths := {}
-			for clip: String in loaded.timing_ms:
-				var durations: Array = loaded.timing_ms[clip]
-				entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
-				for direction: String in loaded.directions:
-					var key := clip+"_"+direction
-					clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
-					paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
-			entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(loaded.frame_size[0],loaded.frame_size[1]))
-		_libraries[root] = entry
+	if not _libraries.has(root): _libraries[root] = build_library(root)
 	return _libraries[root]
+
+## The library of `root` from its files: touches no shared state, so
+## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
+static func build_library(root: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
+	var loaded: Dictionary = parsed if parsed is Dictionary else {}
+	var entry := {"data":loaded,"frames":null,"cycle_seconds":{}}
+	if not loaded.is_empty():
+		var clips := {}
+		var paths := {}
+		for clip: String in loaded.timing_ms:
+			var durations: Array = loaded.timing_ms[clip]
+			entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
+			for direction: String in loaded.directions:
+				var key := clip+"_"+direction
+				clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
+				paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
+		entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(loaded.frame_size[0],loaded.frame_size[1]))
+	return entry
+
+## Main thread: takes a library built ahead, unless one is held already.
+static func adopt_library(root: String, entry: Variant) -> void:
+	if entry is Dictionary and not _libraries.has(root): _libraries[root] = entry
 
 # --- to override -----------------------------------------------------------------
 
@@ -269,6 +290,11 @@ func grounded() -> bool:
 
 # --- state machine ---------------------------------------------------------------
 
+## Whether it has the player as its aim right now: in one of its fight
+## states, or flinching from the player's blow.
+func fights_player() -> bool:
+	return state=="recoil" or state in fight_states
+
 func set_state(next: String) -> void:
 	state = next
 	state_time = 0.0
@@ -283,9 +309,13 @@ func _physics_process(delta: float) -> void:
 	state_time += delta
 	_clip_ms_before = clip_ms
 	clip_ms += delta*1000.0*visual.speed_scale
-	if _tick.is_valid(): _tick.call(delta)
-	# In the air of a hop or a fall no step falls.
-	if voice!=null: voice.update(self,state,Vector2(velocity.x,velocity.z).length() if state in step_states and contact.air==ActorContact.Air.NONE else 0.0,delta)
+	# Led (a stage, the Animation Lab: GaitWalker.lead), its own mind waits.
+	if walker!=null and walker.led and alive(): walk(Vector3.ZERO,"",delta)
+	elif _tick.is_valid(): _tick.call(delta)
+	if stride!=null: stride.place_feet()
+	# In the air of a hop or a fall no step falls; a creature that walks by
+	# its gaits steps by its feet (FragmentStride).
+	if voice!=null: voice.update(self,state,Vector2(velocity.x,velocity.z).length() if stride==null and state in step_states and contact.air==ActorContact.Air.NONE else 0.0,delta)
 	if impact_sounds.has(state) and event_now("impact_ms"): _sound(impact_sounds[state])
 
 func alive() -> bool:
@@ -313,7 +343,7 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	if amount>0.0 and dealt<=0.0: return 0.0
 	contact.knock(from,push)
 	if dealt<=0.0: return 0.0
-	if entity.damage(dealt):
+	if entity.damage(dealt,element):
 		_die()
 		return dealt
 	_sound(hurt_sound)
@@ -326,10 +356,16 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 func _lava(delta: float) -> void:
 	if not alive() or altitude>=FLIGHT_CLEARANCE: return
 	var factor := damage_factor("flame")
-	if factor>0.0 and contact.in_lava() and entity.damage(DuskrootWorld.LAVA_DPS*factor*delta): _die()
+	if factor>0.0 and contact.in_lava() and entity.damage(DuskrootWorld.LAVA_DPS*factor*delta,"flame",true): _die()
+
+## A fall hurts a mob like the player (FallDamage; user 2026-10-01: a shove
+## knocks it over a cliff's edge): a hit by nobody, it flinches and goes on.
+func _on_touched_down(drop: float, hopped: bool) -> void:
+	if not hopped: take_hit(FallDamage.points(WorldRoot.of(self),global_position,drop,entity.health_max),global_position,"",0.0,self)
 
 func _die() -> void:
 	_sound(death_sound)
+	if stride!=null: stride.halt()
 	contact.leave()
 	set_state("dead")
 	velocity = Vector3.ZERO
@@ -390,6 +426,11 @@ func circle_player(speed: float, delta: float, clip: String) -> bool:
 	var to := to_player()
 	var step := hold.sidestep(to)
 	if step.is_zero_approx(): return false
+	# By its gaits it walks round along its way (`clip` names the gait) and
+	# turns back to the player when it is there.
+	if stride!=null:
+		walk(step,clip,delta)
+		return true
 	play_loop(clip,drive(step,speed,delta))
 	face(to)
 	return true
@@ -426,6 +467,12 @@ func to_player() -> Vector3:
 	to.y = 0.0
 	return to
 
+## The way from the body to `point` on the ground plane.
+func way_to(point: Vector3) -> Vector3:
+	var to := point-global_position
+	to.y = 0.0
+	return to
+
 func player_distance() -> float:
 	return to_player().length() if is_instance_valid(player) else INF
 
@@ -435,8 +482,11 @@ func player_distance() -> float:
 ## (ActorContact). Returns the ground speed actually travelled (m/s). A flier
 ## off the ground neither hops nor wades; from FLIGHT_CLEARANCE up it also
 ## passes over cliffs and plate edges (no collision, no footing guard) and
-## the lava below; the body follows the ground under it.
-func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELERATION, may_hop: bool = true) -> float:
+## the lava below (`turn` off: it keeps its facing, FragmentFlight turns it).
+func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELERATION, may_hop: bool = true, turn: bool = true) -> float:
+	# A creature that walks by its gaits stands here (a rest clip, an attack,
+	# a recoil): a walk still under way is broken off.
+	if stride!=null: stride.halt()
 	contact.aloft = altitude>0.0
 	var flying := altitude>=FLIGHT_CLEARANCE
 	var target := Vector2(direction.x,direction.z).normalized()*speed*contact.pace() if direction.length_squared()>0.0 else Vector2.ZERO
@@ -445,29 +495,55 @@ func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELE
 	if not flying and damage_factor("flame")>0.0 and contact.lava_ahead(Vector3(eased.x,0.0,eased.y)): eased = Vector2.ZERO
 	velocity = Vector3(eased.x,0.0,eased.y)
 	var before := global_position
-	collision_mask = 0 if flying else PhysicsLayers.MOB_MASK
+	collision_mask = 0 if flying else contact.walk_mask()
 	move_and_slide()
 	global_position.y = before.y
 	var travel := (global_position-before) if flying else contact.guard(before)
 	travel /= maxf(delta,MIN_DELTA)
 	contact.settle(delta,direction,may_hop)
-	if direction.length_squared()>0.0: face(direction)
+	if turn and direction.length_squared()>0.0: face(direction)
 	return Vector2(travel.x,travel.z).length()
 
 func face(direction: Vector3) -> void:
-	var before := facing
-	facing = OctantFacing.from_world(direction,facing)
-	if facing!=before:
-		_apply_pivot()
-		if not _clip.is_empty() and visual.animation!=_clip+"_"+facing:
-			# Same clip, same frame, new direction; a finished clip stays finished.
-			var frame := visual.frame
-			var playing := visual.is_playing()
-			visual.animation = _clip+"_"+facing
-			visual.frame = frame
-			if playing:
-				if _backwards: visual.play_backwards()
-				else: visual.play()
+	turn_to(OctantFacing.from_world(direction,facing))
+	if walker!=null: walker.facing = facing
+
+## Shows the creature facing `direction` (an OctantFacing name).
+func turn_to(direction: String) -> void:
+	if direction==facing: return
+	facing = direction
+	_apply_pivot()
+	if not _clip.is_empty() and visual.animation!=_clip+"_"+facing:
+		# Same clip, same frame, new direction; a finished clip stays finished.
+		var frame := visual.frame
+		var playing := visual.is_playing()
+		visual.animation = _clip+"_"+facing
+		visual.frame = frame
+		if playing:
+			if _backwards: visual.play_backwards()
+			else: visual.play()
+
+## Its walk by its gaits (FragmentStride; only with an export that brings
+## them): one physics step along `way` in `gait`, or, with no way, standing
+## and turning to look along `look` (`hurried`: a wide turn is the hop or quick steps).
+## True while the walk shows its own clips (starts, loops, stops, turns);
+## false: it rests, the creature shows its own clip.
+func walk(way: Vector3, gait: String, delta: float, look: Vector3 = Vector3.ZERO, hurried: bool = false, may_hop: bool = true) -> bool:
+	return stride!=null and stride.step(delta,way,gait,look,hurried,may_hop)
+
+## Holds `pose` of a locomotion clip (the walker's beat, not the sprite's clock).
+func show_pose(clip: String, pose: int) -> void:
+	_clip = clip
+	_backwards = false
+	visual.speed_scale = 1.0
+	var animation := clip+"_"+facing
+	if visual.animation!=animation: visual.animation = animation
+	visual.pause()
+	visual.frame = pose
+
+## The clip shown (without its direction).
+func shown_clip() -> String:
+	return _clip
 
 ## The feet stand on the ground in every direction (library.json pivot_by_direction).
 func _apply_pivot() -> void:

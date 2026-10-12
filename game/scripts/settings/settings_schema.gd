@@ -14,11 +14,13 @@ const LANGUAGES := ["system","en","de"]
 const WINDOW_MODES := ["windowed","fullscreen","exclusive_fullscreen"]
 const WINDOW_SIZES := ["1280x800","1440x900","1600x900","1600x1000","1920x1080","1920x1200","2560x1440"]
 const FPS_CAPS := [0,30,60,90,120,144,165,240]
+## How the terrain casts its sun shadow (TerrainShadowMesh).
+const TERRAIN_SHADOWS := TerrainShadowMesh.MODES
 
 ## Gameplay actions the player may rebind (keyboard and mouse buttons).
 ## "menu" stays on Escape so a bad binding can never lock the player out;
-## the rift tool keeps its cursor-aimed mouse buttons (left use, right
-## radial); the animation lab is a developer context.
+## the rift tool keeps its cursor-aimed mouse buttons (left use, right for
+## the wheel's layer); the animation lab is a developer context.
 const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","interact","sit","emote_wave","zoom_in","zoom_out","save_session"]
 ## Translation keys (data/localization/ui.json) of the rebindable actions.
 const ACTION_LABELS := {"move_up":"ACTION_MOVE_UP","move_down":"ACTION_MOVE_DOWN","move_left":"ACTION_MOVE_LEFT","move_right":"ACTION_MOVE_RIGHT",
@@ -34,6 +36,7 @@ static func definitions() -> Array[Dictionary]:
 	if not _definitions.is_empty(): return _definitions
 	var result: Array[Dictionary] = []
 	result.append({"id":"general/language","category":"general","type":"enum","default":"system","options":LANGUAGES,"label":"SET_LANGUAGE"})
+	result.append({"id":"general/damage_numbers","category":"general","type":"bool","default":true,"label":"SET_DAMAGE_NUMBERS"})
 	for action: String in REBINDABLE:
 		result.append({"id":"controls/"+action,"category":"controls","type":"binding","default":default_binding(action),"label":ACTION_LABELS[action]})
 	result.append({"id":"controls/stick_deadzone","category":"controls","type":"float","default":0.25,"min":0.05,"max":0.6,"label":"SET_DEADZONE"})
@@ -42,6 +45,8 @@ static func definitions() -> Array[Dictionary]:
 	result.append({"id":"graphics/monitor","category":"graphics","type":"int","default":0,"min":0,"max":7,"confirm":true,"label":"SET_MONITOR"})
 	result.append({"id":"graphics/vsync","category":"graphics","type":"bool","default":true,"label":"SET_VSYNC"})
 	result.append({"id":"graphics/fps_cap","category":"graphics","type":"enum","default":0,"options":FPS_CAPS,"label":"SET_FPS_CAP"})
+	result.append({"id":DisplaySettingsAdapter.SHOW_FPS,"category":"graphics","type":"bool","default":false,"label":"SET_SHOW_FPS"})
+	result.append({"id":TerrainShadowMesh.SETTING,"category":"graphics","type":"enum","default":TerrainShadowMesh.FULL,"options":TERRAIN_SHADOWS,"label":"SET_TERRAIN_SHADOWS"})
 	result.append({"id":"audio/master_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_VOLUME"})
 	result.append({"id":"audio/music_volume","category":"audio","type":"float","default":0.7,"min":0.0,"max":1.0,"label":"SET_MUSIC_VOLUME"})
 	result.append({"id":"audio/ambience_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_AMBIENCE_VOLUME"})

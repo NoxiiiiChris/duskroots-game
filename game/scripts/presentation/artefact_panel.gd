@@ -42,6 +42,11 @@ const RECESS_EDGE := Color8(58,32,14)
 ## Dark wood: the floor of a groove cut into planks.
 const RECESS_WOOD := Color8(40,22,11)
 const RECESS_LIGHT := Color8(214,150,74)
+## The name of a hovered target: text size, the width it is centred in and
+## its gap to the target.
+const TIP_SIZE := 7.0
+const TIP_WIDTH := 160.0
+const TIP_GAP := 3.0
 const CLOSE_DISTANCE := 3.2
 const MOTES := ["mote_spark","mote_diamond","mote_glint"]
 
@@ -95,7 +100,7 @@ func open_at(point: Variant) -> void:
 	_motes.clear()
 	_counts.clear()
 	show()
-	if app.player!=null and is_instance_valid(app.player): app.player.controls_enabled = false
+	if app.player!=null and is_instance_valid(app.player): app.player.stillness.block_input(PlayerStillness.PANEL)
 	if not _sound_prefix().is_empty(): sfx(StringName(_sound_prefix()+"_open"))
 	_opened()
 
@@ -105,8 +110,9 @@ func close() -> void:
 	if not _sound_prefix().is_empty(): sfx(StringName(_sound_prefix()+"_close"))
 	_frame = OPEN_SCALE.size()-1
 	_frame_time = 0.0
-	# The controls return at once; the fold-away frames play on their own.
-	if app!=null and not app.menu_open and app.player!=null and is_instance_valid(app.player): app.player.controls_enabled = true
+	# The panel hands the controls back at once (the fold-away frames play
+	# on their own); a pause menu over it keeps its own hold.
+	if app!=null and app.player!=null and is_instance_valid(app.player): app.player.stillness.unblock_input(PlayerStillness.PANEL)
 
 func _finish_close() -> void:
 	_closing = false
@@ -294,12 +300,31 @@ func _draw() -> void:
 	_hover = focus if focus>=0 else _target_at(mouse)
 	if _hover>=0 and _hover<_targets.size():
 		rounded_outline((_targets[_hover].rect as Rect2).grow(1.0),HOVER)
+		_draw_tip(_targets[_hover].rect as Rect2,_tip(_targets[_hover]))
 	for mote: Dictionary in _motes:
 		var fade := clampf(float(mote.life)*2.0,0.0,1.0)
 		var colour: Color = MOTE_COLOURS.get(str(mote.name),Color.WHITE)
 		# Fresh burst motes are 2 x 2, then single pixels.
 		var dot := 2.0 if not mote.get("idle",false) and float(mote.life)>0.2 else 1.0
 		draw_rect(Rect2((mote.pos as Vector2).floor(),Vector2(dot,dot)),Color(colour,colour.a*fade))
+
+## The name shown beside the hovered target `entry` ("" for none): the matter
+## a target carries as `id`. A panel names its other targets itself.
+func _tip(entry: Dictionary) -> String:
+	return matter_name(str(entry.id)) if entry.has("id") else ""
+
+## The player-facing name of material or element `id`.
+static func matter_name(id: String) -> String:
+	if MaterialRegistry.is_element(id): return DuskrootLocale.t("ELEMENT_"+MaterialRegistry.element_of(id).to_upper())
+	return DuskrootLocale.t("MAT_"+id.to_upper())
+
+## The name of a hovered target: outlined text alone, centred above `rect`
+## (below it when it would leave the screen's top), no plate (user 2026-10-11).
+func _draw_tip(rect: Rect2, value: String) -> void:
+	if value.is_empty(): return
+	var baseline := rect.position.y-TIP_GAP
+	if _offset.y+(baseline-TIP_SIZE)*float(_pixel)*_scale()<0.0: baseline = rect.end.y+TIP_GAP+TIP_SIZE
+	text(Vector2(rect.get_center().x-TIP_WIDTH*0.5,baseline),value,HORIZONTAL_ALIGNMENT_CENTER,TIP_WIDTH,TIP_SIZE,ACCENT,true)
 
 ## A 1-unit outline with the corner pixels left out (rounded like the art).
 func rounded_outline(rect: Rect2, colour: Color) -> void:
@@ -327,7 +352,12 @@ func _rounded_fill(r: Rect2, radius: float, colour: Color) -> void:
 
 ## Small icon with the glow outline (emphasised when hovered) in panel units.
 func icon(name: String, centre: Vector2, extent: float, emphasis: bool = false, tint: Color = Color.WHITE) -> void:
-	RiftUiArt.icon(self,name,centre,extent,tint,emphasis)
+	# A material is its 48 px disc wherever it shows (user 2026-10-11); a disc keeps its size.
+	var disc := AbilityIcons.texture(name) if AbilityIcons.has(name) else null
+	if disc!=null:
+		if emphasis: AbilityDisc.glow(self,centre,_pixel,tint.a)
+		AbilityDisc.draw(self,disc,centre,_pixel,tint.a)
+	else: RiftUiArt.icon(self,name,centre,extent,tint,emphasis)
 
 ## A small pixel arrow (the screen fonts lack the arrow glyphs): `direction`
 ## one of Vector2.UP/DOWN/LEFT/RIGHT, `centre` in panel units; it steps

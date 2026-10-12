@@ -117,11 +117,11 @@ branch's edits of the former single-file plan.
 | Presentation | **Half-transparent over the running world, variant T3**: the world is darkened ≈ 70 %, the map is opaque, a teal rim marks the edge of the explored area |
 | HUD | **Hidden** while the map is open (only the map, its markers and key hints) |
 | Pause | **The world keeps running**, also in single player (the map is not a pause screen); the **player stands still** while it is open (controls off, as with the panels) |
-| Opening | **M**; pad **Back tap** opens the map, **Back hold** opens the fusion altar (A3 binding changes to tap/hold) |
+| Opening | **M** (kept free by the mode wheel, whose matter list is on G; user 2026-10-09); pad **Back tap** opens the map, **Back hold** opens the fusion altar (A3 binding changes to tap/hold) |
 | Navigation | **Three fixed pixel zoom steps** (wheel / LB RB), pan by dragging / stick, one key centres on the player (Space / Y) |
 | Exploration | **40 m radius** around the player, revealed permanently while walking, soft stepped pixel edge; available **from the start** (no unlock) |
 | Co-op exploration | **Personal** (like level and matter); a **map table** merges maps |
-| Map table | A **furnishing piece** (furnishing ring G / L3, own plot only, C+ look through the Blender pipeline); **E merges both ways**: the player's explored area goes onto the table and the table's onto the player's map (shared pins do not need the table, see Pins) |
+| Map table | A **furnishing piece** (the mode wheel's layer Einrichten, own plot only, C+ look through the Blender pipeline); **E merges both ways**: the player's explored area goes onto the table and the table's onto the player's map (shared pins do not need the table, see Pins) |
 | Map content | Terrain, water, vegetation; **own and seen buildings and plots** (built columns in their material colour, pieces, plot boundaries); **rift remnants and Ancient traces once seen**; **terrain edits as last seen** (a place updates when the player is there again); **foreign cores (and later villages) once discovered**; co-op players live |
 | Pins | **8 symbols** (star, house, cave, question mark, crystal, tree, danger, heart) + an optional **short name** (pad: Steam on-screen keyboard); **private or shared per pin** (chosen when placing; a shared pin appears **live** for every player); **100 pins per player** (start value); one pin can be the **waypoint** |
 | Compass | **K1 edge arrows**: arrow + icon + distance at the screen edge while a target is off screen, hidden when it is on screen. Targets: **own core, own echo (with its time left), waypoint pin, co-op players (name + distance), last bed** |

@@ -3,7 +3,7 @@
   "look": "C+ (user 2026-09-27)",
   "px_per_metre": 24,
   "source": "art/blender/props/flora/source/flora_split.glb",
-  "source_sha256": "8d4947c7c22464d4de431cc307e47a353e787898a457b9a661397de9bc922926",
+  "source_sha256": "80968c1e672a0c95f2baa534b26771cfd36c030a706635ac92bbbe3de111dc98",
   "assets": {
     "flora_bush_round_a_r0": {
       "object": "flora_bush_round_a",
@@ -1604,6 +1604,166 @@
       ],
       "sha256": "9623010347a9fb8c1fb63fbc459625ab47c687022b63dfaa7f4d3c83ada1bbc2",
       "height_m": 0.288
+    },
+    "flora_ember_shrub_r0_ash": {
+      "object": "flora_ember_shrub",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        22
+      ],
+      "sha256": "a688fe4a6b79f7c1b8b0cb7a4d1203759f19aa1c52987b3c9b34ffa11a6b4c1c",
+      "height_m": 0.761
+    },
+    "flora_ember_shrub_r1_ash": {
+      "object": "flora_ember_shrub",
+      "yaw_deg": 45.0,
+      "size": [
+        21,
+        24
+      ],
+      "sha256": "9b7876e158f85ceeff8306a291d31c8de7186c803a43024ff808c1d736d31f4d",
+      "height_m": 0.761
+    },
+    "flora_ember_shrub_r2_ash": {
+      "object": "flora_ember_shrub",
+      "yaw_deg": 90.0,
+      "size": [
+        16,
+        24
+      ],
+      "sha256": "9aedf32751577005f99d99385185d64e6298a7ed7c3648c4fbb0cf6bf87b9813",
+      "height_m": 0.761
+    },
+    "flora_ember_shrub_r3_ash": {
+      "object": "flora_ember_shrub",
+      "yaw_deg": 135.0,
+      "size": [
+        20,
+        21
+      ],
+      "sha256": "e3fe1a2ac6f391d53b66050eabbf7538446c8ed6bab6776d462ea3ca5dc399cd",
+      "height_m": 0.761
+    },
+    "flora_bell_shrub_r0": {
+      "object": "flora_bell_shrub",
+      "yaw_deg": 0.0,
+      "size": [
+        35,
+        32
+      ],
+      "sha256": "43b3d83fe93e39d6445130b872bc814ec3b68156384a805fb4b910ff0086dc21",
+      "height_m": 1.428
+    },
+    "flora_bell_shrub_r1": {
+      "object": "flora_bell_shrub",
+      "yaw_deg": 45.0,
+      "size": [
+        29,
+        34
+      ],
+      "sha256": "183e5632ed8d68b3dd199cdf321bba888a35644e6c37eeb2c187ee278bd4c74a",
+      "height_m": 1.428
+    },
+    "flora_bell_shrub_r2": {
+      "object": "flora_bell_shrub",
+      "yaw_deg": 90.0,
+      "size": [
+        23,
+        35
+      ],
+      "sha256": "6f538b8013cbebc2f5af7800e1e4d65b36555a37454cd43470743f8ea3c693c9",
+      "height_m": 1.428
+    },
+    "flora_bell_shrub_r3": {
+      "object": "flora_bell_shrub",
+      "yaw_deg": 135.0,
+      "size": [
+        27,
+        36
+      ],
+      "sha256": "f0a55a33c144410072826c7f984da4f060275da9c48dedbf8d0dfac5f5cc977f",
+      "height_m": 1.428
+    },
+    "flora_yarrow_r0": {
+      "object": "flora_yarrow",
+      "yaw_deg": 0.0,
+      "size": [
+        17,
+        18
+      ],
+      "sha256": "8e8b074c79f4475f4ab17fb8d1145c1a748995dbf32205d5699c5e3e84275715",
+      "height_m": 0.742
+    },
+    "flora_yarrow_r1": {
+      "object": "flora_yarrow",
+      "yaw_deg": 45.0,
+      "size": [
+        14,
+        19
+      ],
+      "sha256": "0ba62df1afb099a56ba232086f5cc87e5f4d34e21734ca2f3b77b0b1997a5e57",
+      "height_m": 0.742
+    },
+    "flora_yarrow_r2": {
+      "object": "flora_yarrow",
+      "yaw_deg": 90.0,
+      "size": [
+        14,
+        20
+      ],
+      "sha256": "d5d4be1f4bc6a3bac3b2909b865bb34aba1190aedac0da6b46d21dfae221977d",
+      "height_m": 0.742
+    },
+    "flora_yarrow_r3": {
+      "object": "flora_yarrow",
+      "yaw_deg": 135.0,
+      "size": [
+        14,
+        20
+      ],
+      "sha256": "c991eb0248993aaa3023002e8c98de04fd4930119ff099aefb2ca418d0c2cc4a",
+      "height_m": 0.742
+    },
+    "flora_wild_grain_r0": {
+      "object": "flora_wild_grain",
+      "yaw_deg": 0.0,
+      "size": [
+        26,
+        31
+      ],
+      "sha256": "a9c4a0b06f4bf7b83786a687988b8c4ae11d2c458fb20c6abf31e11a058fb9e8",
+      "height_m": 1.229
+    },
+    "flora_wild_grain_r1": {
+      "object": "flora_wild_grain",
+      "yaw_deg": 45.0,
+      "size": [
+        27,
+        31
+      ],
+      "sha256": "dc33e9223bca235a7bb02690f8a2195ef89828df2b53cba9ded25b186d8b7727",
+      "height_m": 1.229
+    },
+    "flora_wild_grain_r2": {
+      "object": "flora_wild_grain",
+      "yaw_deg": 90.0,
+      "size": [
+        22,
+        32
+      ],
+      "sha256": "1fcde783d454adcb689347c67a39e830723b09b4def25c19c81aa21e5c83bdf9",
+      "height_m": 1.229
+    },
+    "flora_wild_grain_r3": {
+      "object": "flora_wild_grain",
+      "yaw_deg": 135.0,
+      "size": [
+        25,
+        34
+      ],
+      "sha256": "90297153ec0b4b48a132fbab931e3b92a30a62280074713fdbfee63cff1121fb",
+      "height_m": 1.229
     }
   }
 }

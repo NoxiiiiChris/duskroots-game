@@ -9,9 +9,10 @@ extends SceneTree
 ## the A4.7 connected water and seed 1); rifthollow (clip 05 trailer, one
 ## shot per run: shot=<name>, see promo_rifthollow.gd SHOTS); sylvaroth (clip
 ## 06, the Ancient on its test stage, one camera per run: shot=<name>, see
-## promo_sylvaroth.gd CAMERAS); scout.
+## promo_sylvaroth.gd CAMERAS); elemental (the earth elemental's
+## whole test fight against the player dummy on its test stage); scout.
 ## Binding for every clip (user 2026-09-29): no HUD, no world UI labels, the
-## flashlight off, the rift tool away; mobs off unless the clip is about one.
+## rift tool away; mobs off unless the clip is about one.
 ## Clips 01, 02 and 04 (terraform, Dämmerkodex, Moosling) are archived
 ## outside the project.
 ## Writes artifacts/promo/<clip>/f_00000.png ... and events.json (frame of each
@@ -33,6 +34,9 @@ const CLIPS := {
 	# Clip 06: the Ancient's performance on its test stage ("stage": the world
 	# is that stage instead of a seed), one camera per run (promo_sylvaroth.gd).
 	"sylvaroth":{"script":preload("res://tests/promo/promo_sylvaroth.gd"),"minute":1380,"zoom":19.2,"stage":AncientStage.ID},
+	# Test fight of the earth elemental against the player dummy on the
+	# elementals' test stage (promo_elemental.gd).
+	"elemental":{"script":preload("res://tests/promo/promo_elemental.gd"),"minute":1185,"zoom":15.168,"stage":ElementalStage.ID},
 }
 ## World UI (Label3D prompts, tags) moves to this render layer, which the
 ## portrait camera does not draw; swept every UI_SWEEP_FRAMES frames.
@@ -121,7 +125,6 @@ func run() -> void:
 	app.open_world(null)
 	var waiting := Time.get_ticks_msec()
 	while not app.world_ready and Time.get_ticks_msec()-waiting<START_WAIT_MSEC:
-		app.world_root.started_usec = Time.get_ticks_usec()
 		await step()
 	if not app.world_ready or app.world_root.status=="FAILED_FALLBACK":
 		push_error("World did not start: "+str(app.world_root.failure))
@@ -146,8 +149,8 @@ func run() -> void:
 		app.mobs.process_mode = Node.PROCESS_MODE_DISABLED
 		app.mobs.visible = false
 	# Binding for the promo clips (user 2026-09-29, until revoked): no HUD and
-	# the flashlight off.
-	for node: Variant in [app.hud,app.tool_hud,app.flashlight]:
+	# no tool HUD.
+	for node: Variant in [app.hud,app.tool_hud]:
 		if node!=null:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			node.visible = false

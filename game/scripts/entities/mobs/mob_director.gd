@@ -8,8 +8,9 @@ extends Node3D
 
 const Clock = preload("res://scripts/gameplay/time_system.gd")
 
-const SLIME_CHANCE := 0.3
 const START_CLEARING := 14.0
+## The name of a chunk's spawn jobs in the world's job queue.
+const SPAWN_JOB := "spawn"
 ## Two real minutes, whatever the day length.
 const RESPAWN_REAL_SECONDS := 120.0
 const RESPAWN_MINUTES := int(RESPAWN_REAL_SECONDS*Clock.MINUTES_PER_SECOND)
@@ -17,36 +18,85 @@ const MOOSLING_CHANCE := 0.12
 ## A calm Moosling always lives close to the start so the first loop has one.
 const STARTER_MOOSLING := Vector3(7.0,0.0,-3.0)
 const STARTER_SPACING := 4.0
+## Metres round the starter kept free of props; its search's name in the
+## world's spawn search (SpawnSearch.also).
+const STARTER_CLEARING := 3.5
+const STARTER_SEARCH := "starter"
 ## Rings (2 m cells) the starter search looks through.
 const STARTER_RING := 12
 ## Fadenfuchs (user decision 2026-09-26): rare, element per individual like the
 ## Slime, 30 % juveniles. Wild only until the taming mechanic arrives.
 const FADENFUCHS_CHANCE := 0.08
 const FADENFUCHS_JUVENILE_CHANCE := 0.3
+## The marker of a slime's lunge on which it lands (its hit window's end).
+const SLIME_LANDING := "active_end"
+## Two slimes of a group that were shifted onto one open cell stand this far
+## apart in it (m).
+const SLIME_APART := 0.8
+## Resident chunks whose slimes come and go with the time of day are looked
+## at every so many seconds.
+const CELESTIAL_LOOK_S := 2.0
 
 var world: GeneratedWorld
+## The starter Moosling's spot (starter_position) and the world and spawn it was found for.
+var _starter_world: GeneratedWorld
+var _starter_anchor: Vector3
+var _starter: Vector3
 var player: CharacterBody3D
 var authority: DuskrootWorld
 var brains: Dictionary = {}      # spawn_id -> SlimeBrain
+## Resident chunks of a celestial element's slimes (SlimeHabitat.TIMES):
+## chunk key -> ChunkCoord; and the slimes defeated while their chunk has
+## been resident (spawn_id -> true: they come back with the chunk alone, as
+## every other slime does).
+var celestial_chunks: Dictionary = {}
+var fallen: Dictionary = {}
+var _celestial_look := 0.0
 var chunk_spawns: Dictionary = {} # chunk key -> Array[spawn_id]
 var defeated_until: Dictionary = {} # spawn_id -> game minute (mirrors authority)
+## A cave's director (A4.8, user 2026-10-10): its planned spawns
+## (CaveSpawns.plan; empty in the overworld), how long a defeated spawn stays
+## away (game minutes) and who fell on this visit (spawn_id -> true: gone
+## until the cave is left, whatever the clock says).
+var cave_plan: Array[Dictionary] = []
+var respawn_minutes := RESPAWN_MINUTES
+var visit_defeated: Dictionary = {}
 var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respawn)
 var mooslings: Dictionary = {}   # spawn_id -> Moosling (wild)
 var companion: Moosling
 var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
 ## Glutkaefer, Eisschnepfe, Kiesel-Molch (fragment mobs, 2026-09-29).
 var fragments := FragmentSpawner.new()
+## Loads a creature's frames on threads before its first spawn.
+var frame_loader := CreatureFrameLoader.new()
 ## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
 var ground: Callable
 
+## Who a defeated mob's drop goes to: the one player's actor ("" without a
+## player). Attribution to the fighter comes with co-op (A5).
+func credited_actor() -> String:
+	return str(player.actor_id) if is_instance_valid(player) else ""
+
 func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_authority: DuskrootWorld) -> void:
 	world = generated
-	world.prop_field.clearings.append([starter_position(),3.5])
+	if world.cave!=null:
+		cave_plan = CaveSpawns.plan(world.runtime.seed,world.finds)
+		respawn_minutes = CaveSpawns.RESPAWN_MINUTES
+	# A world still searching its anchor searches the starter's spot on the
+	# same worker; its clearing follows before the first chunk is planned.
+	elif world.anchor_pending() and world.spawn_search.also(STARTER_SEARCH,_starter_near):
+		world.spawn_anchor_found.connect(_on_spawn_anchor,CONNECT_ONE_SHOT)
+	else: _clear_starter()
 	player = local_player
 	authority = world_authority
 	fragments.name = "Fragments"
 	fragments.configure(self)
 	add_child(fragments)
+	frame_loader.name = "FrameLoader"
+	frame_loader.builders[Moosling.DATA_ROOT] = [Moosling.build_library,Moosling.adopt_library]
+	for fox_root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
+		frame_loader.builders[fox_root] = [Fadenfuchs.build_sprite_set,Fadenfuchs.adopt_sprite_set]
+	add_child(frame_loader)
 	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
 	var space := world.get_world_3d()
 	ground = func(x: float, z: float, from_y: float) -> Dictionary:
@@ -54,7 +104,8 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	world.chunk_resident.connect(_on_chunk_resident)
 	world.chunk_evicted.connect(_on_chunk_evicted)
 	world.fallback_activated.connect(clear)
-	world.chunk_resident.connect(func(_key: String, _coord: ChunkCoord) -> void: restore_companion(),CONNECT_ONE_SHOT)
+	# The companion stays with the parked overworld while its player is in a cave.
+	if world.cave==null: world.chunk_resident.connect(func(_key: String, _coord: ChunkCoord) -> void: restore_companion(),CONNECT_ONE_SHOT)
 	sync_from_authority()
 
 ## Rebuilds cooldown mirrors after a new or loaded session.
@@ -94,33 +145,38 @@ func reload_from_authority() -> void:
 	sync_from_authority()
 	restore_companion()
 
-static func spawn_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
-	var digest := seed.domain_hash("mobs",coord.key())
-	if digest.substr(0,7).hex_to_int()/float(0x10000000)>=SLIME_CHANCE: return {}
-	var x := coord.x*16.0+2.0+digest.substr(7,7).hex_to_int()/float(0x10000000)*12.0
-	var z := coord.y*16.0+2.0+digest.substr(14,7).hex_to_int()/float(0x10000000)*12.0
-	var element_roll := digest.substr(21,4).hex_to_int()%1000
-	# The celestial elements are extremely rare (0.9 %, user decision
-	# 2026-09-26); the five terrestrial base elements share the rest.
-	var element: String = Entity.SPECIAL_ELEMENTS[element_roll%3] if element_roll<9 else Entity.BASE_ELEMENTS[element_roll%Entity.BASE_ELEMENTS.size()]
-	var size_roll := digest.substr(25,2).hex_to_int()%10
-	var size := "small" if size_roll<3 else ("large" if size_roll>=8 else "normal")
-	var distance_band := int(Vector2(x,z).length()/64.0)
-	var level := 1+distance_band+digest.substr(27,1).hex_to_int()%3
-	return {"spawn_id":"slime@"+coord.key(),"x":x,"z":z,"element":element,"size":size,"level":level,
-		"rng":digest.substr(28,8).hex_to_int()|1}
+## The starter's spot as the world's spawn search found it.
+func _on_spawn_anchor() -> void:
+	if world.spawn_found.has(STARTER_SEARCH):
+		_starter_world = world
+		_starter_anchor = world.spawn_anchor
+		_starter = world.spawn_found[STARTER_SEARCH]
+	_clear_starter()
+
+## Keeps the props off the starter's spot.
+func _clear_starter() -> void:
+	world.prop_field.clearings.append([starter_position(),STARTER_CLEARING])
 
 ## Starter Moosling stands on open ground near the (terrain-aware) spawn.
 func starter_position() -> Vector3:
 	if world==null or world.runtime==null or world.runtime.generator==null: return STARTER_MOOSLING
+	# The search reads the generator and the spawn alone: once per world.
+	if _starter_world!=world or _starter_anchor!=world.spawn_anchor:
+		_starter_world = world
+		_starter_anchor = world.spawn_anchor
+		_starter = _starter_near(world.runtime.generator,world.spawn_anchor)
+	return _starter
+
+## The starter's spot for a spawn anchor: a pure function of the generator
+## (also asked on the spawn search's worker).
+static func _starter_near(generator: TerracedWorldGenerator, anchor: Vector3) -> Vector3:
 	# Never on the player's spawn (v5 has fewer wide flat meadows, so the
 	# nearest open point was often the spawn itself), and on the spawn's own
 	# terrace where one is near (v6 cliffs: user 2026-09-29), else anywhere.
-	var generator: TerracedWorldGenerator = world.runtime.generator
-	var near: Vector3 = world.spawn_anchor+STARTER_MOOSLING-WorldRoot.SPAWN
-	var level := roundi(world.spawn_anchor.y/TerracedWorldGenerator.STEP_METRES)
-	var found := TerrainSpots.near(generator,near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING,level)
-	return found if found!=near else TerrainSpots.near(generator,near,STARTER_RING,1,world.spawn_anchor,STARTER_SPACING)
+	var near: Vector3 = anchor+STARTER_MOOSLING-WorldRoot.SPAWN
+	var level := roundi(anchor.y/TerracedWorldGenerator.STEP_METRES)
+	var found := TerrainSpots.near(generator,near,STARTER_RING,1,anchor,STARTER_SPACING,level)
+	return found if found!=near else TerrainSpots.near(generator,near,STARTER_RING,1,anchor,STARTER_SPACING)
 
 static func moosling_for(seed: WorldSeed, coord: ChunkCoord, starter_at: Vector3 = STARTER_MOOSLING) -> Dictionary:
 	var starter_coord := ChunkRuntimeCoordinator.coord_for_position(starter_at)
@@ -145,11 +201,38 @@ static func fadenfuchs_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	return {"spawn_id":"fadenfuchs@"+coord.key(),"x":x,"z":z,"element":element,"juvenile":juvenile,
 		"rng":digest.substr(28,8).hex_to_int()|1}
 
+## The spawns of a resident chunk run as jobs of the chunk, one per planned
+## kind, inside the world's frame budget (evicting the chunk drops the
+## waiting ones), each once its creature's frames are loaded (frame_loader).
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
-	_spawn_moosling(key,coord)
-	_spawn_fadenfuchs(key,coord)
-	_spawn_slime(key,coord)
-	fragments.on_resident(key,coord)
+	# A cave holds what its plan names, nothing of the overworld's.
+	if world.cave!=null:
+		fragments.on_cave_resident(key,coord)
+		return
+	var seed := world.runtime.seed
+	if not moosling_for(seed,coord,starter_position()).is_empty():
+		_spawn_loaded(key,[Moosling.DATA_ROOT],_spawn_moosling.bind(key,coord))
+	var fox := fadenfuchs_for(seed,coord)
+	if not fox.is_empty():
+		_spawn_loaded(key,[Fadenfuchs.JUVENILE_DATA_ROOT if fox.juvenile else Fadenfuchs.DATA_ROOT],_spawn_fadenfuchs.bind(key,coord))
+	var site := SlimeHabitat.site(seed,coord)
+	if not site.is_empty():
+		# A form's library is named by the plain one's data: the plain one
+		# first, then the forms of the group that lives round the site.
+		frame_loader.request([SlimeMotion.DATA_ROOT],func() -> void:
+			var roots: Array[String] = []
+			for slime: Dictionary in SlimeHabitat.group(site,biome_at(Vector3(site.x,0.0,site.z))):
+				var root := SlimeForm.root(SlimeMotion.DATA_ROOT,str(slime.element))
+				if not roots.has(root): roots.append(root)
+			_spawn_loaded(key,roots,_spawn_slimes.bind(key,coord)))
+	for kind: String in FragmentSpawner.KINDS:
+		if fragments.plans(coord,kind): _spawn_loaded(key,[str(FragmentSpawner.KINDS[kind].root)],fragments.spawn_kind.bind(key,coord,kind))
+
+## Queues `spawn` as a job of the chunk `key` once the libraries `roots` are
+## loaded, if the chunk is still resident then.
+func _spawn_loaded(key: String, roots: Array[String], spawn: Callable) -> void:
+	frame_loader.request(roots,func() -> void:
+		if world!=null and world.terrain.has(key): world.queue_job(SPAWN_JOB,key,spawn))
 
 ## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
 func on_plot(point: Vector3) -> bool:
@@ -203,24 +286,64 @@ func interact() -> bool:
 		if is_instance_valid(moosling) and moosling.tame(): return true
 	return false
 
-func _spawn_slime(key: String, coord: ChunkCoord) -> void:
-	var spawn := spawn_for(world.runtime.seed,coord)
-	if spawn.is_empty(): return
-	if Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<START_CLEARING: return
+## The minute of the day (below 0: no clock).
+func minute_of_day() -> int:
+	return int(authority.state.minute) if authority!=null and not authority.state.is_empty() else -1
+
+## The surface biome at `point` ("": no resident ground).
+func biome_at(point: Vector3) -> String:
+	return str(world.cell_at(point.x,point.z).get("biome",""))
+
+## A celestial element's slimes rise where their time of day begins.
+func _physics_process(delta: float) -> void:
+	_celestial_look -= delta
+	if _celestial_look>0.0 or world==null or celestial_chunks.is_empty(): return
+	_celestial_look = CELESTIAL_LOOK_S
+	for key: String in celestial_chunks.keys(): _spawn_slimes(key,celestial_chunks[key])
+
+## The slimes of a chunk (SlimeHabitat: a group of one element, by the biome
+## at their planned spot). A celestial element's are there in their time of
+## day alone: their chunk is looked at again while it is resident.
+func _spawn_slimes(key: String, coord: ChunkCoord) -> void:
+	var spot := SlimeHabitat.site(world.runtime.seed,coord)
+	if spot.is_empty(): return
+	if Vector2(spot.x-world.spawn_anchor.x,spot.z-world.spawn_anchor.z).length()<START_CLEARING: return
+	var group := SlimeHabitat.group(spot,biome_at(Vector3(spot.x,0.0,spot.z)))
+	var of_element: String = group[0].element
+	if SlimeHabitat.TIMES.has(of_element): celestial_chunks[key] = coord
+	if not SlimeHabitat.present(of_element,minute_of_day()): return
+	var pack: Array[SlimeBrain] = []
+	var stood: Array[Vector2] = []
+	for spawn: Dictionary in group:
+		var brain: SlimeBrain = brains.get(spawn.spawn_id)
+		if brain==null: brain = _spawn_slime(key,spawn,stood)
+		if brain==null: continue
+		pack.append(brain)
+		stood.append(Vector2(brain.home.x,brain.home.z))
+	for brain: SlimeBrain in pack:
+		brain.mates.assign(pack.filter(func(other: SlimeBrain) -> bool: return other!=brain))
+
+## One slime of a group on the open ground nearest its planned place (null:
+## none: no ground, a plot, its cooldown); `stood`: where its group stands.
+func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> SlimeBrain:
+	var id: String = spawn.spawn_id
+	if fallen.has(id) or (authority!=null and authority.total_minutes()<int(defeated_until.get(id,0))): return null
 	# Terraces: shift onto the nearest open cell instead of dropping the spawn.
 	var spot := world.open_spot_near(spawn.x,spawn.z)
-	if spot.is_empty() or on_plot(Vector3(spot.x,0,spot.z)): return
-	spawn.x = spot.x
-	spawn.z = spot.z
-	if brains.has(spawn.spawn_id): return
-	if authority!=null and authority.total_minutes()<int(defeated_until.get(spawn.spawn_id,0)): return
-	var hit := world.terrain_ray(spawn.x,spawn.z)
-	if hit.is_empty(): return
-	var generation: int = spawn_generation.get(spawn.spawn_id,0)
-	var entity := Entity.create(spawn.spawn_id+"#"+str(generation),"slime",spawn.level,spawn.element,"hostile",
+	if spot.is_empty(): return null
+	var at := Vector2(spot.x,spot.z)
+	for other: Vector2 in stood:
+		if at.distance_to(other)>=SLIME_APART: continue
+		var away := Vector2(spawn.x,spawn.z)-other
+		at = other+(away.normalized() if not away.is_zero_approx() else Vector2.RIGHT)*SLIME_APART
+	if on_plot(Vector3(at.x,0,at.y)) or not world.ground.is_open_ground(at.x,at.y): return null
+	var hit := world.terrain_ray(at.x,at.y)
+	if hit.is_empty(): return null
+	var generation: int = spawn_generation.get(id,0)
+	var entity := Entity.create(id+"#"+str(generation),"slime",spawn.level,spawn.element,"hostile",
 		SlimeBrain.BASE_HEALTH*float(SlimeBrain.SIZES[spawn.size].health)*(1.0+0.1*(spawn.level-1)))
 	var slime := SlimeMotion.new()
-	slime.name = "Slime_"+coord.key().replace(",","_").replace("-","n")
+	slime.name = "Slime_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
 	slime.collision_layer = PhysicsLayers.MOBS
 	slime.collision_mask = PhysicsLayers.MOB_MASK
 	add_child(slime)
@@ -229,12 +352,22 @@ func _spawn_slime(key: String, coord: ChunkCoord) -> void:
 	brain.name = "Brain"
 	slime.add_child(brain)
 	brain.configure(slime,entity,spawn.size,player,ground,spawn.rng)
+	# It keeps to the biome it was born in and lives by the day's clock.
+	brain.home_biome = biome_at(hit.position)
+	brain.biome_at = biome_at
+	brain.clock = minute_of_day
 	# Hostile mobs keep out of plots and 4 m around lights (A4.5).
 	brain.avoid = func(point: Vector3) -> bool: return on_plot(point) or world.builds.near_light(point)
-	brain.defeated.connect(_on_defeated.bind(spawn.spawn_id))
+	brain.defeated.connect(_on_defeated.bind(id))
+	brain.faded.connect(_on_faded.bind(id))
+	entity.damaged.connect(DamageNumbers.on_creature.bind(slime,SlimeMotion.BODY_HEIGHT*slime.body_scale))
+	MobBars.track(self,entity,slime,SlimeMotion.BODY_HEIGHT*slime.body_scale,brain.fights_player)
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
-	brains[spawn.spawn_id] = brain
-	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
+	slime.spat.connect(_on_slime_spat.bind(brain))
+	slime.marker_reached.connect(_on_slime_marker.bind(brain))
+	brains[id] = brain
+	if not id in chunk_spawns.get(key,[]): chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
+	return brain
 
 func _on_chunk_evicted(key: String) -> void:
 	for spawn_id: String in chunk_spawns.get(key,[]):
@@ -251,22 +384,32 @@ func _on_chunk_evicted(key: String) -> void:
 		if fox!=null:
 			fox.queue_free()
 			foxes.erase(spawn_id)
+		fallen.erase(spawn_id)
 	chunk_spawns.erase(key)
+	celestial_chunks.erase(key)
 	fragments.on_evicted(key)
+
+## A slime's time of day is over and it has melted away: no defeat, no
+## essence; its chunk's next look raises it again in its time.
+func _on_faded(_brain: SlimeBrain, spawn_id: String) -> void:
+	brains.erase(spawn_id)
 
 func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
 	brains.erase(spawn_id)
+	# Only while its chunk is looked at again (a celestial slime's, still resident).
+	if celestial_chunks.has(spawn_id.get_slice("@",1).get_slice(":",0)): fallen[spawn_id] = true
 	record_defeat(spawn_id)
 	if authority!=null:
 		# A defeated Slime leaves a little rift essence (A4); the local player
 		# is the only one who fights until co-op attribution (A5).
-		authority.credit_matter("local",{"essence":MaterialRegistry.ESSENCE_SLIME})
+		authority.credit_matter(credited_actor(),{"essence":MaterialRegistry.ESSENCE_SLIME})
 
-## Every defeated spawn (slimes, fragments) waits RESPAWN_MINUTES and comes
+## Every defeated spawn (slimes, fragments) waits `respawn_minutes` and comes
 ## back as a new entity (generation); the authority keeps both. Returns the
 ## new generation.
 func record_defeat(spawn_id: String) -> int:
-	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+RESPAWN_MINUTES
+	if world!=null and world.cave!=null: visit_defeated[spawn_id] = true
+	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+respawn_minutes
 	spawn_generation[spawn_id] = int(spawn_generation.get(spawn_id,0))+1
 	if authority!=null:
 		authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])
@@ -280,17 +423,45 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 	var slime := brain.motion
 	impacts.strike({"at":slime.global_position,"reach":slime.body_radius+SlimeMotion.CONTACT_MARGIN,"sure":[player],
 		"damage":SlimeBrain.CONTACT_DAMAGE*brain.reach(),"push":SlimeBrain.CONTACT_PUSH*brain.reach(),"element":brain.entity.primary_element,
+		"effects":brain.touch_effects(),
 		"source":slime,"name":"slime","weight":SlimeMotion.WEIGHT*slime.body_scale,"ground":false})
+
+## A slime's spit left it: the lump flies to the spot its foe stands on
+## (GelLump; it hits only the player).
+func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> void:
+	if brain.state==SlimeBrain.State.DEAD or not is_instance_valid(player): return
+	var at := player.global_position
+	var hit := world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
+	var lump := GelLump.new()
+	lump.tint = brain.motion.element_tint
+	lump.element = brain.entity.primary_element
+	add_child(lump)
+	lump.launch(brain.motion,from,hit.position if not hit.is_empty() else at,SlimeBrain.SPIT_DAMAGE*brain.reach(),brain.touch_effects(),"slime",brain.motion.body_scale)
+
+## A flame slime's lunge landed (the marker its hit window ends on): it
+## leaves embers there for a moment (a small SlagPuddle).
+func _on_slime_marker(label: String, brain: SlimeBrain) -> void:
+	if label!=SLIME_LANDING or brain.state==SlimeBrain.State.DEAD or not brain.leaves_embers(): return
+	var slime := brain.motion
+	var hit := world.terrain_ray(slime.global_position.x,slime.global_position.z,RID(),slime.global_position.y+MobFooting.HEADROOM)
+	var embers := SlagPuddle.new()
+	embers.configure(player,authority,SlimeBrain.EMBER_REACH*slime.body_scale,SlimeBrain.EMBER_SECONDS,SlimeBrain.EMBER_BURN_SHARE)
+	add_child(embers)
+	embers.global_position = hit.position if not hit.is_empty() else slime.global_position
 
 ## Mining noise (the rift tool dissolved `materials` at `at`).
 func noise(at: Vector3, materials: Array) -> void:
 	fragments.noise(at,materials)
+	for brain: SlimeBrain in brains.values():
+		if is_instance_valid(brain): brain.hear(at)
 
 func clear() -> void:
 	fragments.clear()
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.motion.queue_free()
 	brains.clear()
+	for child: Node in get_children():
+		if child is GelLump or child is SlagPuddle: child.queue_free()
 	for moosling: Moosling in mooslings.values():
 		if is_instance_valid(moosling): moosling.queue_free()
 	mooslings.clear()
@@ -298,3 +469,5 @@ func clear() -> void:
 		if is_instance_valid(fox): fox.queue_free()
 	foxes.clear()
 	chunk_spawns.clear()
+	celestial_chunks.clear()
+	fallen.clear()

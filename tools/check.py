@@ -12,12 +12,18 @@ import re
 def check_typography() -> None:
     font_dir = root / 'game/art/fonts'
     provenance = json.loads((font_dir / 'provenance.json').read_text())
-    expected_roles = {'Pixelify Sans': 'lore, dialogue, Label3D world text', 'Rubik': 'all screen UI'}
+    open_font = 'SIL Open Font License 1.1'
+    # The codex pixel font (A4.95, user 2026-10-08) is the project's own: the
+    # glyphs of the codex cards, exported as a bitmap font.
+    own_font = "Project-owned (generated from the project's own glyphs)"
+    expected_roles = {'Pixelify Sans': ('lore, dialogue, Label3D world text', open_font),
+                      'Rubik': ('all screen UI', open_font),
+                      'Duskroot Codex': ('codex pages', own_font)}
     if set(provenance.get('families', {})) != set(expected_roles):
-        raise SystemExit('Typography provenance must declare Pixelify Sans and Rubik')
-    for family, role in expected_roles.items():
+        raise SystemExit('Typography provenance must declare Pixelify Sans, Rubik and Duskroot Codex')
+    for family, (role, license_name) in expected_roles.items():
         record = provenance['families'][family]
-        if record.get('role') != role or record.get('license') != 'SIL Open Font License 1.1':
+        if record.get('role') != role or record.get('license') != license_name:
             raise SystemExit(f'Font provenance role/license mismatch: {family}')
         for name, expected in record.get('files', {}).items():
             if hashlib.sha256((font_dir / name).read_bytes()).hexdigest() != expected:
@@ -36,6 +42,11 @@ def check_typography() -> None:
                      'oversampling=1.0'):
         if required not in rubik_settings:
             raise SystemExit(f'Rubik import policy missing: {required}')
+    # The codex font's files are the glyphs of pixelfont.py, nothing else.
+    result = subprocess.run([sys.executable, str(root / 'tools/blender_pixel/ui/dusk_codex/export_font.py'), '--check'],
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit(result.stderr.strip() or 'Codex font check failed')
     if 'theme/custom="res://art/fonts/theme.tres"' not in (root / 'game/project.godot').read_text():
         raise SystemExit('Global typography theme missing')
     for path in (root / 'game/scripts').rglob('*.gd'):
@@ -61,7 +72,7 @@ def check_typography() -> None:
         content = path.read_text()
         if 'Rubik' not in content or 'Pixelify Sans' not in content or 'typography.md' not in content:
             raise SystemExit(f'Binding typography contract missing: {path}')
-    print('TYPOGRAPHY: verified Rubik/Pixelify provenance, license, renderer policy and instruction contract')
+    print('TYPOGRAPHY: verified Rubik/Pixelify/codex font provenance, license, renderer policy and instruction contract')
 
 
 def check_hud_assets() -> None:
@@ -75,7 +86,7 @@ def check_hud_assets() -> None:
         width, height, depth, color_type = struct.unpack('>IIBB', data[16:26])
         if [width, height] != record['native_size'] or depth != 8 or color_type != 6:
             raise SystemExit(f'HUD dimensions/RGBA contract failed: {name}')
-    print('HUD ASSETS: 14 reviewed RGBA slices and native dimensions verified')
+    print(f"HUD ASSETS: {len(manifest['assets'])} reviewed RGBA slices and native dimensions verified")
 
 
 def check_surface_textures() -> None:
@@ -116,6 +127,22 @@ LEGACY_BRANDING = (
     ''.join(chr(code) for code in (72, 76)) + '_',
 )
 TEXT_SUFFIXES = {'.gd', '.godot', '.json', '.md', '.py', '.tscn', '.cfg', '.log', '.txt'}
+# A token is only a finding where it is not a legitimate name: the retired
+# two-letter prefix doubles as the hind-left leg in creature gait labels
+# (HL_FL, HL_FR_HR, ...), so it does not count before another leg label.
+LEGACY_ALLOWED_AFTER = {LEGACY_BRANDING[-1]: re.compile(r'(?:FL|FR|HL|HR)(?![A-Za-z])')}
+
+
+def _contains_legacy(text: str, token: str) -> bool:
+    allowed = LEGACY_ALLOWED_AFTER.get(token)
+    if allowed is None:
+        return token in text
+    start = text.find(token)
+    while start >= 0:
+        if not allowed.match(text, start + len(token)):
+            return True
+        start = text.find(token, start + 1)
+    return False
 
 
 def check_duskroot_naming() -> None:
@@ -146,7 +173,7 @@ def check_duskroot_naming() -> None:
         except (OSError, UnicodeDecodeError):
             continue
         for token in LEGACY_BRANDING + forbidden_active:
-            if token in text:
+            if _contains_legacy(text, token):
                 findings.append(f'{path.relative_to(root)} contains {token!r}')
     if findings:
         raise SystemExit('DUSKROOT NAMING AUDIT FAILED:\n' + '\n'.join(findings))
@@ -162,26 +189,180 @@ def check_roadmap() -> None:
         raise SystemExit(result.stderr.strip() or 'Roadmap check failed')
 
 
+def check_key_ramps() -> None:
+    """The game's copy of the creatures' key ramps (KeyRamp) matches their character.json."""
+    result = subprocess.run([sys.executable, str(root / 'tools/blender_pixel/key_ramps_export.py'), '--check'],
+                            capture_output=True, text=True)
+    print(result.stdout.strip())
+    if result.returncode:
+        raise SystemExit(result.stderr.strip() or 'Key ramp check failed')
+
+
+def check_menu_assets() -> None:
+    """A4.95: the input icons and the menu codex frames match their provenance
+    (hashes, nothing unlisted); the icons are also rebuilt from the archived
+    pack and compared pixel for pixel where the archive is on this machine."""
+    for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py',
+                   'tools/element_symbols/build_element_symbols.py', 'tools/ability_icons/export.py'):
+        result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
+        print(result.stdout.strip())
+        if result.returncode:
+            raise SystemExit(result.stderr.strip() or f'Menu asset check failed: {script}')
+
+
 root = Path(__file__).resolve().parent.parent
+# Ceiling per Godot run, wall time: it only catches a run that hangs. The
+# water fit suite meshes 243 chunks and the edit scenes (about four minutes
+# of CPU); other sessions' renders stretched that to 24 minutes.
+SUITE_SECONDS = 1800
 engine = os.environ.get('GODOT_BIN', str(root / '.tools/Godot.app/Contents/MacOS/Godot'))
 commands = [
     ('import', ['--headless', '--editor', '--import', '--quit']),
     # Rebuilt lean at the A4.7 phase end (user 2026-09-30): the old suites
     # were deleted on 2026-09-29; each phase adds the tests that guard it.
     ('terrain-v6-tests', ['--headless', '--script', 'res://tests/test_terrain_v6.gd']),
+    # A4.8: the water model of edited terrain (determinism, undo, no damming,
+    # lake gates, joins, save/load).
+    ('water-model-tests', ['--headless', '--script', 'res://tests/test_water_model.gd']),
+    # A4.8: no liquid standing past its ground (every surface edge and every
+    # falling sheet of the generated chunk meshes, three seeds).
+    ('water-fit-tests', ['--headless', '--script', 'res://tests/test_water_fit.gd']),
+    # A4.8: the depth forms (frequency per climate, depth at most 16 m, the
+    # spawn clear, gorges, craters and spiral sinkholes walked in and out).
+    ('depth-form-tests', ['--headless', '--script', 'res://tests/test_depth_forms.gd']),
+    # A4.8: the depth view (opens only in depressions, the dithered band).
+    ('depth-view-tests', ['--headless', '--script', 'res://tests/test_depth_view.gd']),
+    # A4.8: cliff drops (walls and one-way rails, dug steps judged alone, the
+    # closed rail over deep water, a shoved mob) and the fall damage rules.
+    ('cliff-drop-tests', ['--headless', '--script', 'res://tests/test_cliff_drops.gd']),
+    # A4.8: caves (layouts per rift and tier walked to everywhere, rift sites).
+    ('cave-tests', ['--headless', '--script', 'res://tests/test_caves.gd']),
+    # A4.8: what a cave holds (finds, ores by depth, light islands, wall and
+    # thread spots, the spawn plan per tier, the four ores as materials).
+    ('cave-find-tests', ['--headless', '--script', 'res://tests/test_cave_finds.gd']),
+    # A4.8: stepping through a rift in the real app (the cave as the app's
+    # world, the parked overworld, the cave's own saved edits, world deletion).
+    ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
+    # A4.8 tunnels, the hollow layer: spans under intact ground, crossing and
+    # joining, the break-through rule, validation, the mesh with its collision
+    # and the open mouth, save/load exact and failing closed, undo and redo.
+    ('hollow-tests', ['--headless', '--script', 'res://tests/test_hollows.gd']),
+    # A4.8 tunnels, bodies, view and light: the ground under a body in a
+    # tunnel and above it, footing and ground rays on the mesher's collision,
+    # the way to the open air and its dark, the local tunnel view.
+    ('tunnel-body-tests', ['--headless', '--script', 'res://tests/test_tunnel_bodies.gd']),
+    # The damage numbers (text, colours, bundles of steady damage, the switch).
+    ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
+    # Water plants (2026-10-08): the scatter's water layer on the natural
+    # terrain (determinism, habitats, depth ranges, special and frozen water).
+    ('water-plant-tests', ['--headless', '--script', 'res://tests/test_water_plants.gd']),
+    # Props answer passing bodies (2026-10-08): who is touched and how, soft
+    # bushes, the touched props round a body, the shader's shake slots.
+    ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),
+    # Performance package 1: the scatter's memo of neighbour chunks places
+    # the same props in any walking order.
+    ('scatter-memo-tests', ['--headless', '--script', 'res://tests/test_scatter_memo.gd']),
+    # Performance package 2: the creature frame loader names the frames the
+    # libraries build from.
+    ('creature-frame-loader-tests', ['--headless', '--script', 'res://tests/test_creature_frame_loader.gd']),
+    # The terrain's shadow walls: one under each rim of the flat tops, and
+    # the thinned rims of the fast step within their slack.
+    ('terrain-shadow-mesh-tests', ['--headless', '--script', 'res://tests/test_terrain_shadow_mesh.gd']),
+    # The ground cover round the spawn of seed 1 stays tuft for tuft what it
+    # was, however its build is moved (rays, workers, queueing).
+    ('cover-fingerprint-tests', ['--headless', '--script', 'res://tests/test_cover_fingerprint.gd']),
+    # What a chunk brings from its generation task: the scatter's plan places
+    # the props the live scatter places, and a chunk admitted with another
+    # shadow step's walls gets its own.
+    ('chunk-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_plans.gd']),
+    ('stream-cache-tests', ['--headless', '--script', 'res://tests/test_stream_caches.gd']),
+    ('spawn-search-tests', ['--headless', '--script', 'res://tests/test_spawn_search.gd']),
+    ('local-emitter-tests', ['--headless', '--script', 'res://tests/test_local_emitters.gd']),
+    # A4.95: world statistics (stats.json beside an untouched descriptor, a
+    # missing file shows a dash, an unreadable one is never overwritten).
+    ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),
+    # Deleting a built world (2026-10-09): structure regions in edits/ go with
+    # the world, a foreign file there still blocks the deletion.
+    ('world-delete-tests', ['--headless', '--script', 'res://tests/test_world_delete.gd']),
+    # A4.95: loading (LoadJob phases and progress; the app's load of a real
+    # world: every phase at its counter, no play before all are done, cancel,
+    # a stale request, a failed world; warm-up and threaded preload).
+    ('load-tests', ['--headless', '--script', 'res://tests/test_load_job.gd']),
+    # A4.95: the code-drawn menu parts (medallion orbit, load bar).
+    ('menu-parts-tests', ['--headless', '--script', 'res://tests/test_menu_parts.gd']),
+    # A4.95: the floating screens on the app (title, world list with orbit
+    # and statistics, delete confirmation).
+    ('menu-screen-tests', ['--headless', '--script', 'res://tests/test_menu_screens.gd']),
+    # A4.95: input icons (every default binding has an icon in both styles
+    # and all variants, pad families, the text cap, hint lines per device).
+    ('input-icon-tests', ['--headless', '--script', 'res://tests/test_input_icons.gd']),
+    # A4.95: the codex book (clips on their frame times, pages handed over by
+    # a turn, rest rectangles from the uv map, input only on the still book).
+    ('codex-book-tests', ['--headless', '--script', 'res://tests/test_codex_book.gd']),
+    # A4.95: the settings in the open codex (pages fit in both languages,
+    # draft and Apply, paged bindings, modal capture, display confirmation).
+    ('settings-menu-tests', ['--headless', '--script', 'res://tests/test_settings_menu.gd']),
+    # Element symbols (user review 2026-10-09): all eight elements in both
+    # styles and sizes, inside their atlases; the index validation.
+    ('element-symbol-tests', ['--headless', '--script', 'res://tests/test_element_symbols.gd']),
+    # A4.8 part 6: the mode wheel (modes, layers and skipped layers by key
+    # and pad, wheel turns, Ctrl/Cmd + wheel zoom, matter list, collapse by
+    # frames, every old entry reachable, nothing left of the old selection UI).
+    ('mode-wheel-tests', ['--headless', '--script', 'res://tests/test_mode_wheel.gd']),
+    # Locomotion rework (complete 2026-10-09): each mob led through its gaits
+    # outside a world (paces against its gait table, only planned clips, turns,
+    # changes, its fight); the Slime's also guards its forms and both shaders.
+    ('fadenfuchs-gait-tests', ['--headless', '--script', 'res://tests/test_fadenfuchs_gaits.gd']),
+    ('kieselmolch-gait-tests', ['--headless', '--script', 'res://tests/test_kieselmolch_gaits.gd']),
+    ('glutkaefer-gait-tests', ['--headless', '--script', 'res://tests/test_glutkaefer_gaits.gd']),
+    ('eisschnepfe-gait-tests', ['--headless', '--script', 'res://tests/test_eisschnepfe_gaits.gd']),
+    ('slime-gait-tests', ['--headless', '--script', 'res://tests/test_slime_gaits.gd']),
+    # The Slime's habitat (2026-10-09): groups by the biome, home ground,
+    # the day's parts, the leaf slime's rest, each element's own ground.
+    ('slime-habitat-tests', ['--headless', '--script', 'res://tests/test_slime_habitat.gd']),
+    # Elementals (2026-10-10): the earth elemental led through its states on
+    # its test stage (the export with hand layers, waking, the attack choice,
+    # every attack's blow, the free fist, the second phase, leaving, death).
+    ('elemental-tests', ['--headless', '--script', 'res://tests/test_elemental.gd']),
+    # Cave creatures (2026-10-10): Erzknacker, Hohlspinne and the Glimmfalter
+    # swarm led outside a world (paces against their gait tables, only planned
+    # clips, their minds, attacks, the thread, the swarm), the key ramps.
+    ('cave-creature-tests', ['--headless', '--script', 'res://tests/test_cave_creatures.gd']),
+    # The player's trajectory (player simulation plan, P1): scripted input on
+    # a fixed stage against the golden record; one tick per frame.
+    ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
+    # The scripted moves the base drives (a ladder's climb and its release),
+    # on a test world: what the trajectory test's stage cannot show.
+    ('scripted-move-tests', ['--headless', '--script', 'res://tests/test_scripted_moves.gd']),
+    # What a save holds, byte for byte: the same play of the authority
+    # writes the golden save, and the golden save survives load and write.
+    ('save-identity-tests', ['--headless', '--script', 'res://tests/test_save_identity.gd']),
+    # The authority's player tick without an app: clock, day change, sprint,
+    # effects, the respawn wait and when a save is due.
+    ('authority-tick-tests', ['--headless', '--script', 'res://tests/test_authority_tick.gd']),
+    # Status effects: stacks, elements, pair rules, records and the 8 -> 9 reader.
+    ('status-effect-tests', ['--headless', '--script', 'res://tests/test_status_effects.gd']),
+    # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
+    ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
+    # The hint over something to use: the interact input's icon, per device.
+    ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
+    # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
+    ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
+check_key_ramps()
 check_typography()
 check_hud_assets()
 check_surface_textures()
+check_menu_assets()
 (root / 'artifacts').mkdir(exist_ok=True)
 godot_counts = {}
 for name, args in commands:
     command = [engine, '--path', str(root / 'game'), *args]
     print('RUN:', repr(command), flush=True)
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=240)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=SUITE_SECONDS)
     except (OSError, subprocess.TimeoutExpired) as error:
         print(f'FAILED: {error}', file=sys.stderr)
         sys.exit(1)

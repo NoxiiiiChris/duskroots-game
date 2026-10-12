@@ -17,7 +17,8 @@ on the ground in every direction) and "phases" per clip (character.json animatio
 whose clips carry "travel": true (planned locomotion, creature_gait.py) also gets its motion data: "feet_m"
 (each foot per pose), "travel_m" / "travel_side_m" (the body's way per pose), "pixel_size",
 "ground_anchor" (the frame pixel of the figure's ground centre, which the feet are measured from),
-"camera_elevation_deg" and the character.json "runtime" block (the gait table), see _motion_data.
+"camera_elevation_deg" and the character.json "runtime" block (the gait table), see _motion_data; its
+rig_setup.markers (spots the game needs per pose: a thread's end, a jaw's tip) come as "markers_m".
 
 Size variants (e.g. the Fadenfuchs juvenile, a uniformly smaller render of the same master):
 
@@ -27,12 +28,23 @@ reads build/sprites/<creature>_<variant>/exports and writes <version>_<variant>/
 and ground_cycle_m scale by source_model.targets.<variant>.height_px / source_model.target.height_px.
 Nothing outside the version folder is touched.
 
+Forms (the Slime's looks by its element: another body, material or attachment on the same rig and clips, at
+the same size; character.json "forms"):
+
+    python3 tools/blender_pixel/creature_export.py slime --version v4 --variant sprout
+
+reads build/sprites/<creature>_<form>/exports and writes <version>_<form>/ unscaled.
+
 Layered builds (the Ancients: body look + FX layer per ground set from creature_layers.py):
 
     python3 tools/blender_pixel/creature_export.py sylvaroth --version v2 --layers
 
 writes game/assets/runtime/ancients/<creature>/<version>/ as strips of cropped frames (schema 3, see
 export_layers); the frames are exported exactly as posted (the reviewed pixel frames).
+
+A figure with render layers of its own (character.json "layers": the elementals' free hands) exports the
+same way; its folder is runtime/<character.json "runtime_group">/ and each layer comes as strips of its
+own with the data the game leads a layer by (see _layer_data).
 """
 from __future__ import annotations
 
@@ -98,9 +110,13 @@ def _motion_data(library: dict, clip: str, spec: dict, motion: dict, count: int,
     """A clip's motion in game metres (creature_motion.py measures master metres): each foot per pose
     [left, forward, up] ("feet_m") and, for clips with "travel", the body's way at each pose change that
     keeps the planted foot in place: forward ("travel_m") and, where a clip curves, to its right
-    ("travel_side_m")."""
+    ("travel_side_m"). A clip a marker names (rig_setup.markers) carries that spot per pose [left, forward,
+    above the ground] ("markers_m": {marker: {clip: [...]}})."""
     library["feet_m"][clip] = [[[round(v * scale, 4) for v in foot[i]] for foot in motion[clip]["feet"].values()]
                                for i in range(count)]
+    for name, spots in motion[clip].get("markers", {}).items():
+        library.setdefault("markers_m", {}).setdefault(name, {})[clip] = [[round(v * scale, 4) for v in spot]
+                                                                         for spot in spots[:count]]
     if not spec.get("travel"):
         return
     steps = [step if isinstance(step, list) else [step, 0.0] for step in motion[clip]["travel"]]
@@ -109,13 +125,45 @@ def _motion_data(library: dict, clip: str, spec: dict, motion: dict, count: int,
         library.setdefault("travel_side_m", {})[clip] = [round(side * scale, 4) for _, side in steps]
 
 
+def _scaled_runtime(runtime: dict, scale: float) -> dict:
+    """The runtime block of a size variant: the same clips rendered `scale` times the size walk that share of
+    the way per pose, so the gaits' paces and the feet's radius shrink with it."""
+    if scale == 1.0:
+        return runtime
+    out = json.loads(json.dumps(runtime))
+    for gait in out.get("gaits", {}).values():
+        gait["speed_mps"] = round(gait["speed_mps"] * scale, 4)
+    if "foot_radius_m" in out:
+        out["foot_radius_m"] = round(out["foot_radius_m"] * scale, 4)
+    return out
+
+
+def _forms(char: dict) -> dict:
+    """The table of a creature's forms for the game (library.json "forms" of its plain export): per form its
+    element, whether it wears the plain frames, its body's width against the plain body's (from its render
+    width) and what the game dresses it with (character.json forms.<id>.game: glow, halo, light)."""
+    plain_width = char["source_model"]["target_width_px"]
+    table = {}
+    for form_id, form in char["forms"].items():
+        if not isinstance(form, dict):
+            continue
+        row = {"element": form["element"], **form.get("game", {})}
+        if form.get("plain"):
+            row["plain"] = True
+        if "target_width_px" in form:
+            row["radius"] = round(form["target_width_px"] / plain_width, 4)
+        table[form_id] = row
+    return table
+
+
 def export(creature: str, version: str, variant: str | None = None) -> dict:
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
     src = REPO / "build" / "sprites" / (f"{creature}_{variant}" if variant else creature) / "exports"
     folder = f"{version}_{variant}" if variant else version
     scale = 1.0
-    if variant:
+    is_form = bool(variant) and variant in char.get("forms", {})
+    if variant and not is_form:
         sm = char["source_model"]
         scale = sm["targets"][variant]["height_px"] / sm["target"]["height_px"]
     rel_root = f"assets/runtime/creatures/{creature}/{folder}"
@@ -137,6 +185,8 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
         library["variant_scale"] = round(scale, 4)
     if "palette_ramp" in char:
         library["palette_ramp"] = char["palette_ramp"]
+    if "forms" in char and not variant:
+        library["forms"] = _forms(char)
     if char.get("game_pivot_by_direction") == "static":
         from PIL import Image
         px = library["pivot"][0]
@@ -154,8 +204,16 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
     motion = _motion(creature, char) if any(char["animations"][a].get("travel") for a in clips) else None
     if motion is not None:
         library.update({"pixel_size": char["source_model"]["game_pixel_size"], "ground_anchor": prof["frame_anchor"],
-                        "camera_elevation_deg": prof["camera_elevation_deg"], "runtime": char.get("runtime", {}),
-                        "feet_m": {}, "travel_m": {}})
+                        "camera_elevation_deg": prof["camera_elevation_deg"],
+                        "runtime": _scaled_runtime(char.get("runtime", {}), scale), "feet_m": {}, "travel_m": {}})
+    elif char.get("rig_setup", {}).get("markers"):
+        raise SystemExit(f"{creature}: rig_setup.markers are measured with the motion data, which needs a clip "
+                         "with \"travel\"; a figure without one cannot export markers yet")
+    elif "runtime" in char:
+        # a flier that never walks (the Glimmfalter): no feet to measure, but its flight table and pixel size
+        library.update({"pixel_size": char["source_model"]["game_pixel_size"], "ground_anchor": prof["frame_anchor"],
+                        "camera_elevation_deg": prof["camera_elevation_deg"],
+                        "runtime": _scaled_runtime(char["runtime"], scale)})
     files = {}
     for clip in clips:
         spec = char["animations"][clip]
@@ -201,6 +259,10 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
         "canonical_reference_sha256": char["canonical_reference_sha256"],
         "build": (f"python3 tools/blender_pixel/build.py {creature} {' '.join(clips)}" if not variant else
                   f"blender --background --factory-startup --python tools/blender_pixel/characters/{creature}/build_master.py"
+                  f" -- --form={variant} --save-copy=build/variants/{creature}_{variant}.blend; python3 tools/blender_pixel/build.py"
+                  f" {creature} static {' '.join(clips)} --blend build/variants/{creature}_{variant}.blend --out build/sprites/{creature}_{variant}"
+                  if is_form else
+                  f"blender --background --factory-startup --python tools/blender_pixel/characters/{creature}/build_master.py"
                   f" -- --save-copy=build/variants/{creature}_{variant}.blend --target={variant}; python3 tools/blender_pixel/build.py"
                   f" {creature} static {' '.join(clips)} --blend build/variants/{creature}_{variant}.blend --out build/sprites/{creature}_{variant}"),
         "files": files,
@@ -210,7 +272,11 @@ def export(creature: str, version: str, variant: str | None = None) -> dict:
 
 
 # ---------------------------------------------------------------- layered builds (Ancients)
-LAYERED_GROUP = "ancients"   # runtime folder of the layered (creature_layers) exports
+LAYERED_GROUP = "ancients"   # runtime folder of the layered (creature_layers) exports (character.json "runtime_group" names another)
+LAYER_FOLDER = "layers"      # a figure's own render layers: layers/<layer>/<clip>/<direction>.png
+# what a clip's spec tells the game about a figure with layers: library key -> character.json animation key
+LAYER_CLIP_DATA = {"hands_m": "hands_m", "free_hand": "free_hand", "phases": "phases", "clip_phase": "phase",
+                   "turn_deg": "turn_deg", "only_layer": "only_layer"}
 LAYERED_SCHEMA = 3
 # Transparent texels kept round every cropped frame: the glow halo (radius up to 2 texels) draws there.
 CROP_MARGIN = 3
@@ -290,6 +356,19 @@ def _digest(paths: list[Path]) -> str:
     return hashlib.sha256("".join(sha256(p) for p in paths).encode()).hexdigest()
 
 
+def _layer_data(library: dict, clip: str, spec: dict) -> None:
+    """What the game leads a figure's own layers by, per clip: each hand's spot per pose in real metres
+    [to its left, forward, up] ("hands_m"), the hand a clip hands over to the game or takes back
+    ("free_hand"), the clip's phases (pose ranges), which stance it shows ("clip_phase"), a turn clip's
+    angle ("turn_deg"), a clip that shows one layer alone ("only_layer") and the clips that show an
+    effect alone ("only_fx")."""
+    for key, source in LAYER_CLIP_DATA.items():
+        if source in spec:
+            library.setdefault(key, {})[clip] = spec[source]
+    if spec.get("only_fx"):
+        library.setdefault("only_fx", []).append(clip)
+
+
 def export_layers(creature: str, version: str) -> dict:
     """Export a layered build (creature_layers.post_character: body look "main" + FX layer per ground set,
     build/sprites/<creature>/pixel/) to game/assets/runtime/ancients/<creature>/<version>/ (schema 3):
@@ -297,14 +376,19 @@ def export_layers(creature: str, version: str) -> dict:
       fx/<clip>/<ground|own>/<direction>.png FX strip on the FX canvas (per ground set when it has ground parts)
       library.json                           timing, semantics, crop entries, cues, blows, feet and travel per pose, glow
       provenance.json                        sha256 per strip and of its source frames, source blend, commit
-    Every clip but the rig gate is exported; frame counts must match frame_durations_ms (10 fps grid)."""
+      layers/<layer>/<clip>/<direction>.png  a render layer of its own (character.json "layers"), framed as the body
+    Every clip but the rig gate (and a clip marked "game": false) is exported; frame counts must match
+    frame_durations_ms (10 fps grid). A clip marked "only_layer" or "only_fx" has no body strips."""
     from creature_layers import MAIN_LOOK
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
     pixel = REPO / "build" / "sprites" / creature / "pixel"
-    motion = _motion(creature, char)
+    own_layers = list(char.get("layers", {}))
+    # a floating figure plans no strides: nothing to measure on its master
+    measured = not own_layers or any(spec.get("travel") for spec in char["animations"].values())
+    motion = _motion(creature, char) if measured else None
     game_per_master = creature_gait.game_per_master(char, prof)
-    rel_root = f"assets/runtime/{LAYERED_GROUP}/{creature}/{version}"
+    rel_root = f"assets/runtime/{char.get('runtime_group', LAYERED_GROUP)}/{creature}/{version}"
     dst_root = GAME / rel_root
     existing = set(dst_root.rglob("*.png")) if dst_root.exists() else set()
     written: set[Path] = set()
@@ -316,7 +400,7 @@ def export_layers(creature: str, version: str) -> dict:
     default_ground = char.get("fx_ground", {}).get("default")
     pivot = prof.get("game_pivot", prof["frame_anchor"])
     tokens = {DIR_NAMES[d]: prof["direction_file_tokens"][d] for d in GAME_DIRECTION_ORDER}
-    clips = [a for a in char["animations"] if a != "rig_stress"]
+    clips = [a for a, spec in char["animations"].items() if a != "rig_stress" and spec.get("game") is not False]
     library = {"schema_version": LAYERED_SCHEMA, "layout": "layered_strips", "character": creature,
                "version": version, "source": "duskroot_blender_pixel_pipeline", "profile": prof["profile"],
                "frame_size": list(size), "pivot": pivot, "pixel_size": char["source_model"]["game_pixel_size"],
@@ -350,7 +434,10 @@ def export_layers(creature: str, version: str) -> dict:
         library["loop"][clip] = bool(spec["loop"])
         library["timing_ms"][clip] = durations
         library["frame_semantics"][clip] = semantics
-        _motion_data(library, clip, spec, motion, n, game_per_master)
+        if motion is not None:
+            _motion_data(library, clip, spec, motion, n, game_per_master)
+        if own_layers:
+            _layer_data(library, clip, spec)
         if spec.get("cues"):
             unknown = [s for s in spec["cues"] if s not in semantics]
             if unknown:
@@ -370,13 +457,21 @@ def export_layers(creature: str, version: str) -> dict:
                 raise SystemExit(f"{clip}: the dent at {blow['pose']} needs a positive radius_m and whole steps")
             library["abilities"].setdefault(clip, {}).setdefault(str(semantics.index(blow["pose"])), []).append(
                 {k: v for k, v in blow.items() if k != "pose"})
+        alone = spec.get("only_layer") or spec.get("only_fx")
         body, visible = {}, {}
-        for direction, tok in tokens.items():
+        for direction, tok in ({} if alone else tokens).items():
             paths = _frame_paths(pixel / MAIN_LOOK / clip / tok, n, f"{clip}/{direction}")
             body[direction], tops = strip(paths, f"{clip}/{direction}.png", size)
             visible[direction] = [pivot[1] - t if t is not None else 0 for t in tops]
-        library["body"][clip] = body
-        library["visible_px"][clip] = visible
+        if not alone:
+            library["body"][clip] = body
+            library["visible_px"][clip] = visible
+        for layer in ([] if spec.get("only_fx") else [spec["only_layer"]] if spec.get("only_layer") else own_layers):
+            cells = {}
+            for direction, tok in tokens.items():
+                paths = _frame_paths(pixel / MAIN_LOOK / f"{clip}_{layer}" / tok, n, f"{clip} {layer}/{direction}")
+                cells[direction], _ = strip(paths, f"{LAYER_FOLDER}/{layer}/{clip}/{direction}.png", size)
+            library.setdefault("layers", {"names": own_layers, "frames": {}})["frames"].setdefault(clip, {})[layer] = cells
         if not spec.get("fx"):
             continue
         sets = {g: f"{clip}_ground_{g}" if g != default_ground else clip for g in grounds} \
@@ -394,7 +489,7 @@ def export_layers(creature: str, version: str) -> dict:
         "version": version,
         "layout": "layered_strips",
         **_source_provenance(char, prof),
-        "build": f"python3 tools/blender_pixel/ancients_preview.py --render --only {creature}; "
+        "build": f"{char.get('build_command', f'python3 tools/blender_pixel/ancients_preview.py --render --only {creature}')}; "
                  f"python3 tools/blender_pixel/creature_export.py {creature} --version {version} --layers",
         "files": files,
         "source_frames_sha256": sources,

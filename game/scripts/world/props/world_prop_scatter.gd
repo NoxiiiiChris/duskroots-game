@@ -4,7 +4,8 @@ extends RefCounted
 ## cell, decided only by world seed + chunk + cell. Load order never matters.
 ## `biome_at(x, z) -> String` picks each candidate's biome (density and prop
 ## weights); an empty biome skips the candidate. Props render as wind-swayed
-## Y-billboard quads (world_prop_wind.gdshader).
+## Y-billboard quads (world_prop_wind.gdshader). The water plants are a layer
+## of their own (WorldWaterPlants); `build` makes their nodes too.
 ## Spacing (2026-09-23, no more piles): a main prop yields to any stronger
 ## main candidate (higher digest priority) of this or a neighbouring chunk
 ## within MAIN_SPACING, and ground cover keeps COVER_CLEARANCE from main props.
@@ -20,6 +21,8 @@ const CELLS_PER_AXIS := {"main":4,"cover":8,"grove":6}
 ## so two trees of neighbouring cells never stand closer than 2x that.
 const GROVE_JITTER := 0.2
 const CHUNK_METRES := 16.0
+## The memo key of the grove field (candidates); chunk keys hold the rest.
+const MEMO_GROVES := "groves"
 ## A candidate's rolls are slices of its cell's digest: ROLL_DIGITS hex
 ## characters from these offsets, a unit roll divided by ROLL_SCALE ("mix"
 ## is the grove layer's leading-model roll, "flip" one character).
@@ -44,6 +47,8 @@ const COLLIDER_CONTACT := 1.5
 const COLLIDER_HEIGHT := 2.0
 const FOOTPRINT := GroundCoverProps.FOOTPRINT_PREFIX
 const WIND_SHADER := "res://scripts/world/props/world_prop_wind.gdshader"
+## Floating leaves ride the water on a shader of their own.
+const AFLOAT_SHADER := "res://scripts/world/props/world_prop_afloat.gdshader"
 ## Spare texels left and right of each sprite for swayed rows.
 const WIND_PAD := 4
 ## Largest sway (texels at the top row) per category at wind 1.0.
@@ -53,21 +58,58 @@ const SWAY_PX := {"tree":3.0,"bush":1.5,"plant":1.0,"rock":0.0,"prop":0.0,"ruin"
 ## bushes, traces) take it at every height.
 const TREE_TRUE_DEPTH := 1.0
 const COMPACT_TRUE_DEPTH := 1000.0
-## Running shakes (world_prop_wind.gdshader shakes: x, z, start s, radius m),
-## the newest MAX_SHAKES (the size of the shader's array); the clock they run
-## on and when the last one ends.
-const MAX_SHAKES := 4
+## Running shakes (world_prop_wind.gdshader shakes: x, z, start s, radius m)
+## and their kicks (0: a blow's tremble; else a touch's first swing), the
+## newest MAX_SHAKES (the size of the shader's arrays); the clock they run
+## on (the global shader uniform SHAKE_CLOCK) and when the last one ends.
+const MAX_SHAKES := 16
 const SHAKE_SECONDS := 1.2
+const SHAKE_CLOCK := &"prop_shake_now"
+## Touches (user 2026-10-08: every prop it makes sense for is walked through
+## and answers a passing body; solid ones answer a body running into them).
+## A touch shakes the props within TOUCH_RADIUS of the touched one's origin.
+## Rigid categories and props the catalogue calls rigid (stumps) never
+## answer; a walk-through prop is touched within
+## TOUCH_WIDTH of its sprite's width (inside TOUCH_REACH, m), a solid one
+## within BUMP_MARGIN of its foot. Bushes are walked through: they keep
+## their footprint shapes (the cover and their nest read them) and collide
+## with nothing.
+const TOUCH_RADIUS := 0.3
+const RIGID := ["rock","ruin"]
+const SOFT := ["bush"]
+const TOUCH_WIDTH := 0.3
+const TOUCH_REACH := Vector2(0.2,0.75)
+const BUMP_MARGIN := 0.2
+## The sounds of a touch (sfx-master-plan 4.12) and the props that take the
+## cactus's and the dry plants' (by id).
+const RUSTLE_REED := &"sfx_prop_rustle_reed"
+const RUSTLE_BUSH := &"sfx_prop_rustle_bush"
+const RUSTLE_LEAFY := &"sfx_prop_rustle_leafy"
+const RUSTLE_DRY := &"sfx_prop_rustle_dry"
+const BUMP_TREE := &"sfx_prop_bump_tree"
+const BUMP_CACTUS := &"sfx_prop_bump_cactus"
+const LEAF_PLOP := &"sfx_prop_leaf_plop"
+const CACTUS := "cactus"
+const DRY_PLANTS := ["thorn_bush","seed_stalks"]
 static var _materials: Dictionary = {}
 static var _shakes := PackedVector4Array()
+static var _kicks := PackedFloat32Array()
 static var _next_shake := 0
 static var _shake_end := -1.0
+## The shakes changed since the materials last took them.
+static var _shakes_stale := false
 
-static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable(), groves: bool = WorldGroves.enabled()) -> Array[Dictionary]:
+## `memo` keeps what the spacing rule reads of each chunk (its main and grove
+## candidates before the local filters, and the grove field) between calls:
+## they depend on the seed, the catalogue and `spacing_biome` alone, and
+## every chunk is asked for again by its eight neighbours. A caller that
+## passes one keeps it to one world and bounds its size.
+static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkCoord, clearing: Vector3, clearing_radius: float, biome_at: Callable = Callable(), spacing_biome: Callable = Callable(), groves: bool = WorldGroves.enabled(), memo: Dictionary = {}) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if seed==null or catalog==null or catalog.is_empty() or coord==null: return result
 	var judge := spacing_biome if spacing_biome.is_valid() else biome_at
-	var field := WorldGroves.create(seed,catalog) if groves else null
+	if groves and not memo.has(MEMO_GROVES): memo[MEMO_GROVES] = WorldGroves.create(seed,catalog)
+	var field: WorldGroves = memo[MEMO_GROVES] if groves else null
 	# Main (and grove) candidates of the 3x3 chunk neighbourhood (before local filters).
 	var nearby: Array[Dictionary] = []
 	var stands: Array[Dictionary] = []
@@ -75,8 +117,16 @@ static func candidates(seed: WorldSeed, catalog: WorldPropCatalog, coord: ChunkC
 		for dx in range(-1,2):
 			var other := ChunkCoord.create(coord.x+dx,coord.y+dy)
 			if other==null: continue
-			_layer(nearby,seed,catalog,other,Vector3.ZERO,0.0,"main",judge)
-			if field!=null: _grove_layer(stands,seed,catalog,field,other,Vector3.ZERO,0.0,judge)
+			var known: Dictionary = memo.get(other.key(),{})
+			if known.is_empty():
+				var mains: Array[Dictionary] = []
+				var groved: Array[Dictionary] = []
+				_layer(mains,seed,catalog,other,Vector3.ZERO,0.0,"main",judge)
+				if field!=null: _grove_layer(groved,seed,catalog,field,other,Vector3.ZERO,0.0,judge)
+				known = {"main":mains,"stands":groved}
+				memo[other.key()] = known
+			nearby.append_array(known.main)
+			stands.append_array(known.stands)
 	var main: Array[Dictionary] = []
 	_layer(main,seed,catalog,coord,clearing,clearing_radius,"main",biome_at)
 	if field!=null:
@@ -172,42 +222,106 @@ static func roll_unit(digest: String, slot: String) -> float:
 	return roll(digest,slot)/float(ROLL_SCALE)
 
 ## Every prop within `radius` m of `at` rocks for SHAKE_SECONDS (a blow struck
-## the ground there); `now` is the shake clock (s), fed on by shake_tick.
-static func shake(at: Vector3, radius: float, now: float) -> void:
+## the ground there; with a `kick` a touch, see TOUCH_RADIUS); `now` is the
+## shake clock (shake_clock), moved on by shake_tick, which also hands the
+## new shake to the materials.
+static func shake(at: Vector3, radius: float, now: float, kick: float = 0.0) -> void:
 	if _shakes.is_empty():
 		_shakes.resize(MAX_SHAKES)
 		_shakes.fill(Vector4.ZERO)
+		_kicks.resize(MAX_SHAKES)
+		_kicks.fill(0.0)
 	_shakes[_next_shake] = Vector4(at.x,at.z,now,radius)
+	_kicks[_next_shake] = kick
 	_next_shake = (_next_shake+1)%MAX_SHAKES
 	_shake_end = now+SHAKE_SECONDS
-	for material: ShaderMaterial in _materials.values():
-		material.set_shader_parameter("shakes",_shakes)
-		material.set_shader_parameter("shake_seconds",SHAKE_SECONDS)
-	shake_tick(now)
+	_shakes_stale = true
 
-## Moves the shake clock on while a shake runs; false once none does (the
-## clock then stands past every shake's end).
+## A body touched the prop standing at `at`: it swings out by `kick`
+## (positive: towards the screen's right; its size the share of the full
+## swing) and back.
+static func touch(at: Vector3, kick: float, now: float) -> void:
+	shake(at,TOUCH_RADIUS,now,kick)
+
+## The shakes' clock (s).
+static func shake_clock() -> float:
+	return Time.get_ticks_msec()/1000.0
+
+## Moves the shake clock on while a shake runs and hands new shakes to the
+## materials (once per frame, however many began); false once none runs
+## (the clock then stands past every shake's end).
 static func shake_tick(now: float) -> bool:
 	if _shake_end<0.0: return false
-	for material: ShaderMaterial in _materials.values(): material.set_shader_parameter("shake_now",now)
+	if _shakes_stale: _hand_shakes()
+	RenderingServer.global_shader_parameter_set(SHAKE_CLOCK,now)
 	if now<_shake_end: return true
 	_shake_end = -1.0
 	return false
+
+static func _hand_shakes() -> void:
+	_shakes_stale = false
+	# The shared materials also hold paving's plain ground materials and the
+	# floating leaves' own.
+	for entry: Variant in _materials.values():
+		var material := entry as ShaderMaterial
+		if material==null or material.shader==null or material.shader.resource_path!=WIND_SHADER: continue
+		material.set_shader_parameter("shakes",_shakes)
+		material.set_shader_parameter("shake_kicks",_kicks)
+		material.set_shader_parameter("shake_seconds",SHAKE_SECONDS)
 
 ## Ends every shake at once (the world closes; the materials are shared with
 ## the next one).
 static func shake_clear() -> void:
 	if _shakes.is_empty(): return
 	_shakes.fill(Vector4.ZERO)
+	_kicks.fill(0.0)
 	_next_shake = 0
 	_shake_end = -1.0
-	for material: ShaderMaterial in _materials.values(): material.set_shader_parameter("shakes",_shakes)
+	_hand_shakes()
 
-## One shared wind material per prop texture, orientation and crystal element.
-static func wind_material(prop: Dictionary, mirrored: bool, element: String = "") -> ShaderMaterial:
+## How a passing body touches a prop: {} for the rigid ones and paving, else
+## {reach (m round its origin), bump (a solid prop: a body only runs into
+## it), bush (walked through, slowly: WorldGait), lying (floating leaves:
+## they drift, PropTouches), sound (the event it answers with, &"" for
+## none)}.
+static func touch_of(prop: Dictionary) -> Dictionary:
+	var category := str(prop.get("category",""))
+	if category in RIGID or prop.get("rigid",false) or prop.get("flat",false): return {}
+	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
+	var foot := maxf(float(prop.get("collision_radius",0.0)),maxf(footprint.x,footprint.y)*0.5)
+	if foot>0.0 and not category in SOFT: return {"reach":foot+BUMP_MARGIN,"bump":true,"bush":false,"lying":false,"sound":_bump_sound(prop)}
+	var width: float = (prop.texture as Texture2D).get_width()*float(prop.pixel_size)
+	var touch := {"reach":clampf(maxf(foot,width*TOUCH_WIDTH),TOUCH_REACH.x,TOUCH_REACH.y),"bump":false,"bush":category in SOFT,
+		"lying":bool(prop.get("lying",false))}
+	touch.sound = _brush_sound(prop,touch)
+	return touch
+
+## The sound of a body running into a solid prop: trees and cacti answer
+## (user 2026-10-09), other solid props stay silent.
+static func _bump_sound(prop: Dictionary) -> StringName:
+	if str(prop.get("category",""))=="tree": return BUMP_TREE
+	return BUMP_CACTUS if str(prop.id).contains(CACTUS) else &""
+
+## The sound of a body passing through a prop: a plop for floating leaves, a
+## full rustle for a bush, the reeds' for water plants standing in the air
+## (plants on the bed are under water: silent), a brittle one for the dry
+## plants, a leafy one for the rest.
+static func _brush_sound(prop: Dictionary, touch: Dictionary) -> StringName:
+	if touch.lying: return LEAF_PLOP
+	if touch.bush: return RUSTLE_BUSH
+	if str(prop.get("layer",""))==WorldPropCatalog.WATER_LAYER:
+		return &"" if str(prop.get("habitat",""))==WorldPropCatalog.BED else RUSTLE_REED
+	for dry: String in DRY_PLANTS:
+		if str(prop.id).contains(dry): return RUSTLE_DRY
+	return RUSTLE_LEAFY
+
+## One shared wind material per prop texture, orientation, crystal element
+## and water motion (WorldWaterPlants.motion_of: "" in the air, "swell" under
+## water, "flow" in running water).
+static func wind_material(prop: Dictionary, mirrored: bool, element: String = "", motion: String = "") -> ShaderMaterial:
 	var crystal: Texture2D = prop.get("crystal_mask")
 	if crystal==null or not Entity.ELEMENT_TINTS.has(element): element = ""
-	var key: String = prop.id+("/m" if mirrored else "")+("/"+element if element!="" else "")
+	var key: String = prop.id+("/m" if mirrored else "")+("/"+element if element!="" else "")+("/"+motion if motion!="" else "")
 	if _materials.has(key): return _materials[key]
 	var texture: Texture2D = prop.texture
 	var material := ShaderMaterial.new()
@@ -219,9 +333,12 @@ static func wind_material(prop: Dictionary, mirrored: bool, element: String = ""
 	material.set_shader_parameter("max_sway_px",float(SWAY_PX.get(prop.category,0.0)))
 	material.set_shader_parameter("sway",float(prop.get("wind",0.0)))
 	material.set_shader_parameter("mirrored",mirrored)
+	if motion!="": material.set_shader_parameter(motion,1.0)
 	material.set_shader_parameter("view_yaw",CardinalFacing.SCREEN_YAW)
 	material.set_shader_parameter("camera_back",CardinalFacing.CAMERA_BACK)
-	if not _shakes.is_empty(): material.set_shader_parameter("shakes",_shakes)
+	if not _shakes.is_empty():
+		material.set_shader_parameter("shakes",_shakes)
+		material.set_shader_parameter("shake_kicks",_kicks)
 	var glow: Texture2D = prop.get("glow_mask")
 	if glow!=null:
 		material.set_shader_parameter("glow_tex",glow)
@@ -257,7 +374,8 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 	var footprint: Vector2 = prop.get("footprint",Vector2.ZERO)
 	var flat: bool = prop.get("flat",false)
 	var solid := not flat and (footprint!=Vector2.ZERO or float(prop.collision_radius)>0.0)
-	body.collision_layer = 2 if solid else 0
+	# A soft prop (a bush) has a foot, but bodies walk through it.
+	body.collision_layer = 2 if solid and not str(prop.category) in SOFT else 0
 	body.set_meta("prop_id",prop.id)
 	body.set_meta("flip",bool(candidate.flip))
 	if flat:
@@ -269,8 +387,15 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 		body.add_child(_cylinder(footprint.x/2.0))
 		body.add_to_group(GroundCoverProps.PAVED_GROUP)
 		return body
+	if prop.get("lying",false):
+		# Floating leaves lie on the water: a quad on its surface that rides
+		# it, nothing to collide with.
+		var leaves := ground_quad(prop)
+		leaves.material_override = _afloat_material(prop)
+		body.add_child(leaves)
+		return body
 	var elements: Dictionary = prop.get("crystal_elements",{})
-	body.add_child(sprite(prop,candidate.flip,str(elements.get(candidate.get("biome",""),""))))
+	body.add_child(sprite(prop,candidate.flip,str(elements.get(candidate.get("biome",""),"")),WorldWaterPlants.motion_of(candidate)))
 	# Bodies stand in their ground; small cover plants only grow in it.
 	if prop.layer=="main" or solid:
 		var at := footprint_offset(prop,candidate.flip) if footprint!=Vector2.ZERO else Vector2.ZERO
@@ -289,21 +414,17 @@ static func build(candidate: Dictionary, y: float) -> StaticBody3D:
 		for shape: CollisionShape3D in collision_shapes(prop,candidate.flip): body.add_child(shape)
 	return body
 
-## A flat prop (paving) as a quad lying on the ground: its sprite is rendered
+## A flat prop (paving, floating leaves) as a quad lying on the ground: its sprite is rendered
 ## at the game camera's elevation, so one texel row covers pixel_size /
 ## sin(elevation) of ground depth and the paving shows at its rendered size
 ## with square texels, like the terrain's own screen-aligned texels. Lit and
 ## shadowed like the ground; the anchor texel lies on the node origin.
 static func ground_quad(prop: Dictionary) -> MeshInstance3D:
-	var texture: Texture2D = prop.texture
-	var size := Vector2(texture.get_size())
-	var anchor: Vector2 = prop.anchor
-	var pixel: float = prop.pixel_size
-	var row := pixel/CardinalFacing.VIEW_SIN
+	var rect := ground_rect(prop)
 	var quad := QuadMesh.new()
 	quad.orientation = PlaneMesh.FACE_Y
-	quad.size = Vector2(size.x*pixel,size.y*row)
-	quad.center_offset = Vector3((size.x/2.0-anchor.x)*pixel,0.0,(size.y/2.0-anchor.y)*row)
+	quad.size = rect.size
+	quad.center_offset = Vector3(rect.get_center().x,0.0,rect.get_center().y)
 	var visual := MeshInstance3D.new()
 	visual.name = "Ground"
 	visual.mesh = quad
@@ -312,6 +433,35 @@ static func ground_quad(prop: Dictionary) -> MeshInstance3D:
 	visual.material_override = _ground_material(prop)
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return visual
+
+## The ground a lying sprite covers, in its quad's own axes (x along the
+## screen's right, y towards the camera; m from the prop's origin).
+static func ground_rect(prop: Dictionary) -> Rect2:
+	var size := Vector2((prop.texture as Texture2D).get_size())
+	var anchor: Vector2 = prop.anchor
+	var pixel: float = prop.pixel_size
+	var row := pixel/CardinalFacing.VIEW_SIN
+	return Rect2(-anchor.x*pixel,-anchor.y*row,size.x*pixel,size.y*row)
+
+## The corners of that ground as world offsets (x, z) from the prop's origin.
+static func ground_corners(prop: Dictionary) -> PackedVector2Array:
+	var rect := ground_rect(prop)
+	var corners := PackedVector2Array()
+	for corner: Vector2 in [rect.position,Vector2(rect.end.x,rect.position.y),rect.end,Vector2(rect.position.x,rect.end.y)]:
+		var turned := Vector3(corner.x,0.0,corner.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
+		corners.append(Vector2(turned.x,turned.z))
+	return corners
+
+static func _afloat_material(prop: Dictionary) -> ShaderMaterial:
+	var key: String = prop.id+"/afloat"
+	if _materials.has(key): return _materials[key]
+	var material := ShaderMaterial.new()
+	material.shader = load(AFLOAT_SHADER)
+	material.set_shader_parameter("albedo_tex",prop.texture)
+	material.set_shader_parameter("texel_metres",Vector2(float(prop.pixel_size),float(prop.pixel_size)/CardinalFacing.VIEW_SIN))
+	material.set_shader_parameter("view_yaw",CardinalFacing.SCREEN_YAW)
+	_materials[key] = material
+	return material
 
 static func _ground_material(prop: Dictionary) -> StandardMaterial3D:
 	var key: String = prop.id+"/ground"
@@ -337,7 +487,7 @@ static func row_metres(prop: Dictionary) -> float:
 
 ## The sprite quad of a prop (also furniture, FurnitureSprites): its anchor
 ## texel (foot of the sprite) at the node origin, the wind material.
-static func sprite(prop: Dictionary, flip: bool, element: String = "") -> MeshInstance3D:
+static func sprite(prop: Dictionary, flip: bool, element: String = "", motion: String = "") -> MeshInstance3D:
 	var texture: Texture2D = prop.texture
 	var size := Vector2(texture.get_size())
 	var anchor: Vector2 = prop.anchor
@@ -350,7 +500,7 @@ static func sprite(prop: Dictionary, flip: bool, element: String = "") -> MeshIn
 	var visual := MeshInstance3D.new()
 	visual.name = "Sprite"
 	visual.mesh = quad
-	visual.material_override = wind_material(prop,flip,element)
+	visual.material_override = wind_material(prop,flip,element,motion)
 	# Every prop casts the real sun/moon shadow (same model as mobs, animals
 	# and the player); the shader keeps the caster off its own sprite.
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON

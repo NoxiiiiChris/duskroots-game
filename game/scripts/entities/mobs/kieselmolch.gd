@@ -7,8 +7,15 @@ extends FragmentMob
 ## scrapes and rams with its stone skull (Granit-Rammstoss: damage +
 ## knockback), stomps a player close by (Bodenerdbeben: stagger), and below
 ## 40 % health curls into a boulder for a while (Kiesel-Panzer: -80 % damage).
+## It walks by its gaits (locomotion quality rule, user 2026-10-01/02;
+## FragmentStride): the creep of its wander and the ram sprint, with starts,
+## stops, curves and turns on the spot (in steps when it is calm, with a
+## heavy hop in a fight), all at the world's 100 ms beat; its feet stay
+## planted and each has its own ground contact. The gaits' paces come with
+## the clips (library.json runtime.gaits) and follow the individual's size
+## (user 2026-10-06).
 
-const DATA_ROOT := "res://assets/runtime/creatures/kieselmolch/v1/"
+const DATA_ROOT := "res://assets/runtime/creatures/kieselmolch/v2/"
 const PIXEL_SIZE := 0.0079
 const BODY_RADIUS := 0.26
 const BODY_HEIGHT := 0.4
@@ -20,11 +27,13 @@ const GLOW_STRENGTH := 0.6
 ## A body of stone: its footfall weight (Footfalls: 1 is the Rifthollow).
 const FOOTFALL_WEIGHT := 0.8
 const MAX_HEALTH := 156.0
-const WALK_SPEED := 0.5
-## A creep sound per this many metres walked (A8).
+## Its gaits (library.json runtime.gaits): the creep of its wander and of its
+## circling in a fight (0.5 m/s at size 1), the ram sprint (2 m/s).
+const GAIT_WALK := "walk"
+const GAIT_RAM := "ram"
+## Its creep sound every this many metres of its way, on the foot set down
+## there (user 2026-10-06; print, dust and splash fall with every foot).
 const CREEP_STRIDE := 0.6
-## The ram sprint (user 2026-09-29: 2 m/s, feet planted, coupled playback).
-const RAM_SPEED := 2.0
 const WANDER_RADIUS := 5.0
 ## Calm spells (s, min..max) and the chance of the rock pose.
 const CALM_SECONDS := Vector2(4.0,10.0)
@@ -57,16 +66,21 @@ const STOMP_COOLDOWN := 2.5
 const CURL_HEALTH := 0.4
 const CURL_SECONDS := 5.0
 const CURLED_FACTOR := 0.2
-## A wander ends this close to its point (m), or when it has stalled (a rock,
-## the lava edge) below WANDER_STALL_SPEED after WANDER_STALL_SECONDS.
-const ARRIVE_DISTANCE := 0.3
-const WANDER_STALL_SPEED := 0.05
-const WANDER_STALL_SECONDS := 1.0
-## The ram hits inside this frontal arc (cosine) and gives up when it stalls
-## (below RAM_STALL_SPEED after RAM_STALL_SECONDS).
+## A wander ends this close to its point (m: wider than the curve it walks,
+## so it never circles a point it cannot step on), or when this much of its
+## way was blocked in a row (a rock; m at size 1), or when it could not set out for
+## WANDER_WAIT_SECONDS (the lava edge).
+const ARRIVE_DISTANCE := 0.4
+const WANDER_BLOCKED_M := 0.15
+const WANDER_WAIT_SECONDS := 1.0
+## The ram hits inside this frontal arc (cosine) and ends in a crash when
+## this much of its way was blocked in a row (m at size 1: most of one pose
+## of the sprint).
 const RAM_ARC_COS := 0.3
-const RAM_STALL_SECONDS := 0.3
-const RAM_STALL_SPEED := 0.5
+const RAM_BLOCKED_M := 0.15
+## The ram aims this far beyond where it may end (m), so its walk never
+## brakes before the ram is over.
+const RAM_AIM_BEYOND := 2.0
 
 var calm_timer := 0.0
 var ram_cooldown := 0.0
@@ -78,6 +92,7 @@ var wander_to := Vector3.ZERO
 var dwell := 0.0
 
 func _init() -> void:
+	fight_states = ["fight","stomp","windup","ram","ram_out","curl","curled","uncurl"]
 	data_root = DATA_ROOT
 	pixel_size = PIXEL_SIZE
 	body_radius = BODY_RADIUS
@@ -87,16 +102,23 @@ func _init() -> void:
 	glow_colour = GLOW_COLOUR
 	glow_strength = GLOW_STRENGTH
 	footfall_weight = FOOTFALL_WEIGHT
-	ground_clips = {"walk":WALK_MAX_RATE,"ram":RUN_MAX_RATE}
+	# Its creep sound falls with its feet (FragmentStride), not by the way of its body.
+	step_gap_m = CREEP_STRIDE
 	voice = CreatureVoice.new({"graze":&"sfx_cr_newt_graze","curl":&"sfx_cr_newt_curl","uncurl":&"sfx_cr_newt_uncurl",
-		"windup":&"sfx_cr_newt_charge"},&"sfx_cr_newt_creep",CREEP_STRIDE,&"",PackedStringArray(),0.0,0.0)
-	step_states = PackedStringArray(["calm"])
+		"windup":&"sfx_cr_newt_charge"},&"sfx_cr_newt_creep",0.0,&"",PackedStringArray(),0.0,0.0)
 	impact_sounds = {"stomp":&"sfx_cr_newt_stomp"}
 	strike_sounds = {"ram":&"sfx_cr_newt_ram"}
 	hurt_sound = &"sfx_cr_newt_hurt"
 	death_sound = &"sfx_cr_newt_death"
 	# Curled up it does not flinch (and only the player's blows make it curl).
-	flinch_resume = {"windup":"fight","ram":"fight","stomp":"fight","curl":"","curled":"","uncurl":""}
+	flinch_resume = {"windup":"fight","ram":"fight","ram_out":"fight","stomp":"fight","curl":"","curled":"","uncurl":""}
+
+## It walks only by its gaits: without them in its export it fails closed.
+func _ready() -> void:
+	super._ready()
+	if not data.is_empty() and stride==null:
+		push_warning("Kieselmolch: no gait table in %s" % data_root)
+		set_physics_process(false)
 
 func _first_state() -> String:
 	return "calm"
@@ -132,12 +154,16 @@ func _enter_calm() -> void:
 func _tick_calm(delta: float) -> void:
 	var to := wander_to-global_position
 	to.y = 0.0
-	if to.length()>ARRIVE_DISTANCE and state_time<dwell:
-		var speed := drive(to,WALK_SPEED,delta)
-		play_loop("walk",speed)
-		if speed<WANDER_STALL_SPEED and state_time>WANDER_STALL_SECONDS: wander_to = global_position
+	var going := to.length()>ARRIVE_DISTANCE and state_time<dwell
+	if walk(to if going else Vector3.ZERO,GAIT_WALK,delta):
+		# Something solid in its way: it gives the point up and stops.
+		if stride.blocked_m>=WANDER_BLOCKED_M: wander_to = global_position
 		return
-	drive(Vector3.ZERO,0.0,delta)
+	# At rest though it wants to go (the lava edge ahead): it gives up after a while.
+	if going:
+		if state_time>WANDER_WAIT_SECONDS: wander_to = global_position
+		play_loop("idle")
+		return
 	if state_time<dwell:
 		play_loop("idle")
 	elif roll()<STILL_CHANCE:
@@ -172,51 +198,60 @@ func _tick_fight(delta: float) -> void:
 	var stomping := player_near(STOMP_RADIUS) and stomp_cooldown<=0.0
 	var clear := stomping and strike_clear(STOMP_RADIUS,-1.0,delta)
 	# It holds its stomp while another creature stands in it, then circles.
-	if stomping and not clear and circle_player(WALK_SPEED,delta,"walk"): return
-	face(to_player())
-	drive(Vector3.ZERO,0.0,delta)
+	if stomping and not clear and circle_player(stride.speed_of(GAIT_WALK),delta,GAIT_WALK): return
+	# It turns to the player (in a fight a wide turn is the hop) and lets a
+	# walk run out; it strikes only standing and turned.
+	if walk(Vector3.ZERO,GAIT_WALK,delta,to_player(),true): return
 	play_loop("idle")
 	if clear:
 		set_state("stomp")
 	elif distance>STOMP_RADIUS*size_factor and distance<CALM_DISTANCE and ram_cooldown<=0.0:
 		set_state("windup")
 
+## It scrapes the ground where it stands, facing as it turned in the fight
+## (no foot turns on the ground: the ram is aimed when it sets out).
 func _enter_windup() -> void:
-	face(to_player())
 	play_once("ram_windup")
 
 func _tick_windup(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
-	face(to_player())
 	if clip_done("ram_windup"): set_state("ram")
 
 func _enter_ram() -> void:
 	var to := to_player()
 	ram_dir = to.normalized() if to.length_squared()>0.01 else CardinalFacing.screen_to_world(OctantFacing.screen_vector(facing)).normalized()
 	ram_target = global_position+to
-	play_loop("ram")
+	stride.blocked_m = 0.0
 
+## The sprint runs along its facing toward where the player stood and
+## corrects its way an octant at a time, on a foot's strike (user 2026-10-06).
 func _tick_ram(delta: float) -> void:
-	var speed := drive(ram_dir,RAM_SPEED,delta,ACCELERATION*2.0,false)
-	play_loop("ram",speed)
+	var aim := ram_target+ram_dir*(RAM_OVERSHOOT+RAM_AIM_BEYOND)-global_position
+	aim.y = 0.0
+	walk(aim,GAIT_RAM,delta,Vector3.ZERO,false,false)
 	if player_in_reach(RAM_REACH,RAM_ARC_COS):
 		var push := Vector2(ram_dir.x,ram_dir.z)
 		strike(RAM_DAMAGE,[{"id":"knockback","duration":KNOCKBACK_SECONDS,"magnitude":KNOCKBACK_SPEED,"dir":[push.x,push.y]}],RAM_REACH,RAM_ARC_COS,{"push":KNOCKBACK_SPEED})
 		_end_ram()
 		return
 	var past := (global_position-ram_target).dot(ram_dir)
-	var stalled := state_time>RAM_STALL_SECONDS and speed<RAM_STALL_SPEED
-	# Stopped by something solid: the skull crashes into it (a tree rocks).
-	if stalled: strike(0.0,[],RAM_CRASH_REACH,RAM_ARC_COS,{"spare_player":true,"ground":true,"weight":RAM_CRASH_WEIGHT,"shake":RAM_CRASH_SHAKE,"push":0.0})
-	if state_time>=RAM_SECONDS or past>=RAM_OVERSHOOT or stalled:
+	# Stopped by something solid: the skull crashes into it (a tree rocks) and it stands.
+	if stride.blocked_m>=RAM_BLOCKED_M:
+		strike(0.0,[],RAM_CRASH_REACH,RAM_ARC_COS,{"spare_player":true,"ground":true,"weight":RAM_CRASH_WEIGHT,"shake":RAM_CRASH_SHAKE,"push":0.0})
+		stride.halt()
+		_end_ram()
+	elif state_time>=RAM_SECONDS or past>=RAM_OVERSHOOT:
 		_end_ram()
 
 func _end_ram() -> void:
 	ram_cooldown = RAM_COOLDOWN
-	set_state("fight")
+	set_state("ram_out")
+
+## The sprint runs out into the stance (its stop clip), then it fights on.
+func _tick_ram_out(delta: float) -> void:
+	if not walk(Vector3.ZERO,GAIT_RAM,delta,Vector3.ZERO,false,false): set_state("fight")
 
 func _enter_stomp() -> void:
-	face(to_player())
 	play_once("stomp")
 
 func _tick_stomp(delta: float) -> void:

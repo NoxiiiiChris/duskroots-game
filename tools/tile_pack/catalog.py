@@ -31,22 +31,30 @@ OUT = ROOT / "game/assets/registry/biome_props.json"
 # - ruin_cap: the cap (world_props.CAPS) of the ruins standing there
 #   (ruin_props.py; RuinSites reads it); prop_sets.py refuses a biome
 #   without one.
+# - water_density: the water plants (aquatic_props.py, scatter layer
+#   "water"): the chance of a plant in a cell of a grown stretch of water or
+#   bank (WorldWaterPlants; first setting, the user tunes it on a map);
+#   0.0: none (the ash fields hold lava).
 BIOMES = {
-    "grass": {"density": 0.34, "cover_density": 0.14, "ruin_cap": "moss",
+    "grass": {"density": 0.34, "cover_density": 0.14, "water_density": 0.5, "ruin_cap": "moss",
               "particles": ["leaf_green", "seed"], "night_particles": ["firefly"]},
-    "grove": {"density": 0.4, "cover_density": 0.14, "ruin_cap": "moss",
+    "grove": {"density": 0.4, "cover_density": 0.14, "water_density": 0.5, "ruin_cap": "moss",
               "particles": ["leaf_orange", "leaf_red"], "night_particles": ["firefly"]},
-    "forest": {"density": 0.5, "cover_density": 0.12, "ruin_cap": "moss",
+    "forest": {"density": 0.5, "cover_density": 0.12, "water_density": 0.45, "ruin_cap": "moss",
                "particles": ["needle"], "night_particles": ["firefly"]},
-    "stone": {"density": 0.22, "cover_density": 0.12, "ruin_cap": "bare", "particles": ["dust"], "night_particles": []},
-    "snow": {"density": 0.26, "cover_density": 0.12, "ruin_cap": "snow", "particles": ["snow"], "night_particles": ["snow"]},
-    "desert": {"density": 0.1, "cover_density": 0.08, "ruin_cap": "sand", "particles": ["dust"], "night_particles": []},
-    "swamp": {"density": 0.34, "cover_density": 0.08, "ruin_cap": "swamp",
+    "stone": {"density": 0.22, "cover_density": 0.12, "water_density": 0.25, "ruin_cap": "bare",
+              "particles": ["dust"], "night_particles": []},
+    "snow": {"density": 0.26, "cover_density": 0.12, "water_density": 0.3, "ruin_cap": "snow",
+             "particles": ["snow"], "night_particles": ["snow"]},
+    "desert": {"density": 0.1, "cover_density": 0.08, "water_density": 0.4, "ruin_cap": "sand",
+               "particles": ["dust"], "night_particles": []},
+    "swamp": {"density": 0.34, "cover_density": 0.08, "water_density": 0.6, "ruin_cap": "swamp",
               "particles": ["leaf_green"], "night_particles": ["wisp"]},
-    "magic": {"density": 0.3, "cover_density": 0.14, "ruin_cap": "magic",
+    "magic": {"density": 0.3, "cover_density": 0.14, "water_density": 0.5, "ruin_cap": "magic",
               "particles": ["spark_blue", "spark_purple"], "night_particles": ["spark_purple"]},
     # Ash fields (fragment mobs 2026-09-29): sparse stone rocks (world_props.ROCKS_LIKE).
-    "ash": {"density": 0.08, "cover_density": 0.08, "ruin_cap": "ash", "particles": ["dust"], "night_particles": []},
+    "ash": {"density": 0.08, "cover_density": 0.08, "water_density": 0.0, "ruin_cap": "ash",
+            "particles": ["dust"], "night_particles": []},
 }
 
 # Groves (forest composition, user 2026-10-03, chosen on mockups): the main

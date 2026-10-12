@@ -274,34 +274,6 @@
     38
    ]
   },
-  "casket_closed": {
-   "sha256": "18ba2c3f95fbd88f152ef3638d72b43ae0c2ac94a2ed29752d0dba806fd4651b",
-   "size": [
-    63,
-    31
-   ]
-  },
-  "casket_closed_hd": {
-   "sha256": "749f47bb67d315bc518a02964479fcccb75d473366951e4da45ea9416edac538",
-   "size": [
-    126,
-    62
-   ]
-  },
-  "casket_open": {
-   "sha256": "0c64e6d9dd9046b25fe9f381e305bdb4710ccc03f259204e78bea6a5e103398e",
-   "size": [
-    68,
-    58
-   ]
-  },
-  "casket_open_hd": {
-   "sha256": "8154cdb260bf5067101e51945bbc2438af21838dd9a885ea9a45f62683fe0e2d",
-   "size": [
-    136,
-    116
-   ]
-  },
   "channel_left": {
    "sha256": "966593a129b2a9370938d06452225afc8c3f851243510ce8e4e4fafeed320542",
    "size": [

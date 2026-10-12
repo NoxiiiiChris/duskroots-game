@@ -59,7 +59,7 @@ func run() -> void:
 	await _block(layered,"earth",4)
 	await _block(layered,"stone",6)
 	world.spend_matter("local",{"stone":200})
-	tool.set_mode(0)
+	tool.set_action("shape")
 	tool.set_material("stone")
 	_point_at(feet+right*2.0)
 	await _shot("materials")
@@ -75,7 +75,7 @@ func run() -> void:
 	await _shot("ghost_preview",false)
 	tool._cancel()
 	# 1b') Dissolve ghost: the whole cut volume (stroke held).
-	tool.set_mode(1)
+	tool.set_action("dissolve")
 	tool.steps = 4
 	tool.target_column = origin-row*2
 	tool._begin()
@@ -85,7 +85,7 @@ func run() -> void:
 	await _shot("dissolve_preview",false)
 	tool._cancel()
 	# 1c) Dissolve burst (particles mid-flight).
-	tool.set_mode(1)
+	tool.set_action("dissolve")
 	tool.steps = 2
 	var pit := origin-row*2
 	tool.target_column = pit
@@ -95,11 +95,7 @@ func run() -> void:
 	for i in range(6): await process_frame
 	print("Dissolve result ",tool.last_result.get("ok",false)," ",tool.last_result.get("reason","")," particles ",app.particles.active)
 	await _shot("dissolve_particles",false)
-	tool.set_mode(0)
-	# 2) Radial with the material ring.
-	tool.radial_open = true
-	await _shot("radial")
-	tool.radial_open = false
+	tool.set_action("shape")
 	# 3) Fusion panel.
 	app.fusion.open()
 	world.learn_recipe("local","ice_frozen")
@@ -143,7 +139,7 @@ func run() -> void:
 
 ## Builds a 2x2 block of `id` up to `steps` above the ground at `at`.
 func _block(at: Vector2i, id: String, steps: int) -> void:
-	tool.set_mode(0)
+	tool.set_action("shape")
 	tool.set_template(0)
 	tool.set_material(id)
 	tool.steps = steps
@@ -166,6 +162,7 @@ func _rect(start: Vector2i, size: Vector2i) -> Array[Vector2i]:
 
 func _point_at(point: Vector3) -> void:
 	var screen: Vector2 = app.camera.unproject_position(point)
+	app.tool.aimer.pointer = RiftToolAim.Pointer.HELD
 	Input.warp_mouse(screen)
 	var motion := InputEventMouseMotion.new()
 	motion.position = screen

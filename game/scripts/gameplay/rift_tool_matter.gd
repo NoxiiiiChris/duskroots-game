@@ -85,7 +85,7 @@ func effects(result: Dictionary, fit: String) -> void:
 	if pool==null: return
 	var matter: Dictionary = result.get("matter",{})
 	var changed: Array = result.changed
-	var own := changed.size()-int(result.get("flooded",0))
+	var own := changed.size()
 	var removed: Array = []
 	for id: String in matter.get("dissolved",{}):
 		if id!="water": removed.append(MaterialRegistry.COLOURS.get(id,Color.GRAY))
@@ -151,7 +151,7 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 	if find.kind=="shape":
 		for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES:
 			if not memory.has_shape(shape) and authority.learn_shape(actor,shape):
-				return DuskrootLocale.t("TOOL_LEARNED_SHAPE") % DuskrootLocale.t(RiftToolHud.OPTION_KEYS[shape])
+				return DuskrootLocale.t("TOOL_LEARNED_SHAPE") % RiftToolWheel.entry_name(ModeWheel.TEMPLATE,shape)
 	elif find.kind=="recipe":
 		for recipe: String in MaterialRegistry.RECIPES:
 			if not memory.has_recipe(recipe) and authority.learn_recipe(actor,recipe):
@@ -192,8 +192,8 @@ func discover(cells: Array[Vector2i]) -> void:
 	if rises.size()+1>=RiftTool.RAMP_BUILDS and rises.all(func(r: int) -> bool: return r==1): found.append("ramp")
 	var notes: Array[String] = []
 	for shape: String in found:
-		if tool.app.session.world.learn_shape("local",shape):
-			notes.append(DuskrootLocale.t("TOOL_LEARNED_SHAPE") % DuskrootLocale.t(RiftToolHud.OPTION_KEYS[shape]))
+		if tool.app.session.world.learn_shape(tool.actor(),shape):
+			notes.append(DuskrootLocale.t("TOOL_LEARNED_SHAPE") % RiftToolWheel.entry_name(ModeWheel.TEMPLATE,shape))
 	if not notes.is_empty():
 		tool.say(" · ".join(notes))
 		tool.changed.emit()

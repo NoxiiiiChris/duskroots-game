@@ -1,0 +1,470 @@
+extends SceneTree
+## What the picture costs (a tool, not a test;
+## Documentation/plan/performance.md): seed 1 at the spawn, noon. One thing
+## at a time is taken away or made smaller, the variants interleaved over
+## ROUNDS, and each one's median frame and render phase (FramePhases) read,
+## with the renderer's counts of draw calls, objects and primitives:
+##   * the sun's shadow as a whole, its casters (terrain, props, all), its
+##     map's size and its splits;
+##   * the terrain casting from a stand-in of its own triangles with a plain
+##     material (what the terrain shaders' discards cost in the shadow
+##     passes), and from stand-ins whose flat tops are merged on the
+##     mesher's 0.25 m grid: freely (the upper bound of what coarser tops
+##     gain there) and cell by cell with every rim point kept (what a mesh
+##     without T-junctions could carry; trials of the tool, not the game's
+##     mesh); and each of them with its equal points shared by an index;
+##   * the ground's own meshes indexed (SurfaceTool.index: vertices equal in
+##     every attribute are shared, so the triangles and the picture stay the
+##     same, in the picture and in the shadow passes);
+##   * the terrain, the props, the creatures, the ground cover, the 3D world;
+##   * the picture's size (the 3D scale, the window).
+## It changes nothing for good and decides nothing: what it suggests goes to
+## the user as pictures.
+## Run on a quiet machine, windowed, never beside another Godot or a render.
+## The engine's `--render-thread separate` before `--path` reads the same
+## variants with the renderer on its own thread.
+## Usage: Godot --path game --script res://tests/measure_picture_cost.gd
+##   [-- --rounds=<n>] [--only=<part of a variant's name>,<another>] [--vsync]
+## `--vsync` turns the vertical sync on, as a player has it: the frames then
+## fall on the screen's refreshes, and the share of late ones (over LATE_MS)
+## says whether a variant holds the refresh rate.
+## `--profile` prints, for each variant's first round, the root viewport's
+## measured render times (CPU side and GPU).
+## `--only` keeps "as it is" and the variants whose name holds one of the
+## parts: fewer variants over more rounds settle a small difference.
+const CaptureStart := preload("res://tests/capture_start.gd")
+const FramePhases := preload("res://tests/frame_phases.gd")
+const SAMPLE_SECONDS := 2.0
+const SETTLE_FRAMES := 30
+const ROUNDS := 8
+const ROUNDS_ARGUMENT := "--rounds="
+const ONLY_ARGUMENT := "--only="
+const VSYNC_ARGUMENT := "--vsync"
+const PROFILE_ARGUMENT := "--profile"
+const PROFILE_SECONDS := 4.0
+## A frame that missed a 60 Hz refresh (16.7 ms).
+const LATE_MS := 20.0
+const WAIT_MSEC := 60000
+const WINDOW := Vector2i(1280,800)
+const MAP_SETTING := "rendering/lights_and_shadows/directional_shadow/size"
+const BITS_SETTING := "rendering/lights_and_shadows/directional_shadow/16_bits"
+const SMALLER_MAPS: Array[int] = [2048,1024]
+const HALF := 0.5
+const BASE := "as it is"
+const STAND_IN := "CostStandIn"
+## Parts of the names of the variants that need the trial meshes.
+const TRIAL_STAND_IN := "stand-in"
+const TRIAL_INDEXED := "indexed"
+## The mesher's fine grid (m) and a full square's area on it.
+const FINE := TerrainContourMesher.CELL/TerrainContourMesher.FINE
+const SQUARE := FINE*FINE
+const AREA_SLACK := 0.0005
+## What the top shaders read of a top's per-vertex distances (m): a corner at
+## or beyond these draws no bare band, outline, lip or foot shade
+## (terrain_top.gdshader, terrain_material_top.gdshader, TerrainBare).
+const REAL_FAR := TerrainBare.EDGE_LIMIT+TerrainBare.DITHER*0.5
+const RIM_FAR := 0.16
+const FOOT_FAR := 0.5
+## How a stand-in's flat tops are joined: not at all; freely over the chunk
+## (the upper bound: T-junctions, no regard for what the shaders read); or as
+## the game's mesh could carry them (CELLWISE): only squares whose corners the
+## top shaders read as far from every edge, inside one 2 m cell and one
+## surface, each rectangle a fan that keeps every 0.25 m point of its rim (no
+## T-junctions, and a cell an edit re-meshes stays its own).
+enum Join {NONE,FREE,CELLWISE}
+## Mesher surfaces that cast nothing (blended water).
+const NO_CAST: Array[String] = [TerrainContourStream.KEY,"water"]
+
+var app: Node
+var world: GeneratedWorld
+var phases: Node
+## What a variant changed, to put back: node -> its value before.
+var _kept := {}
+## The stand-ins' meshes, built once: "join|indexed" -> {body -> mesh}.
+var _stand_ins := {}
+## The grounds' meshes as they are and indexed: ground -> [mesh, indexed].
+var _indexed := {}
+
+func _initialize() -> void:
+	call_deferred("run")
+
+## The median frame and render phase (ms) over SAMPLE_SECONDS, and the share
+## of late frames (%).
+func _sample() -> Vector3:
+	for index in range(SETTLE_FRAMES): await process_frame
+	phases.frame()
+	var frames: Array[float] = []
+	var renders: Array[float] = []
+	var last := Time.get_ticks_usec()
+	var began := last
+	while Time.get_ticks_usec()-began<SAMPLE_SECONDS*1000000.0:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		frames.append((now-last)/1000.0)
+		renders.append(float(phases.frame()[FramePhases.RENDER]))
+		last = now
+	frames.sort()
+	renders.sort()
+	var late := frames.filter(func(frame: float) -> bool: return frame>LATE_MS).size()
+	return Vector3(frames[frames.size()/2],renders[renders.size()/2],100.0*late/frames.size())
+
+## Prints the root viewport's measured render times of the view as it
+## stands: what the renderer's CPU side and the GPU spend on it.
+func _profile(name: String) -> void:
+	var cpu: Array[float] = []
+	var gpu: Array[float] = []
+	var began := Time.get_ticks_usec()
+	while Time.get_ticks_usec()-began<PROFILE_SECONDS*1000000.0:
+		await process_frame
+		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()))
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
+	cpu.sort()
+	gpu.sort()
+	print("PROFILE %s: viewport cpu %.2f ms (p10 %.2f, p90 %.2f), gpu %.2f ms (p10 %.2f, p90 %.2f)" % [name,cpu[cpu.size()/2],cpu[cpu.size()/10],cpu[cpu.size()*9/10],
+		gpu[gpu.size()/2],gpu[gpu.size()/10],gpu[gpu.size()*9/10]])
+
+func _counts() -> String:
+	return "%d draw calls, %d objects, %d primitives" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
+
+func _step(mode: String) -> void:
+	TerrainShadowMesh.mode = mode
+	world.shadows.refresh_all()
+	var waited := Time.get_ticks_msec()
+	while not world.shadows._tasks.is_empty() and Time.get_ticks_msec()-waited<WAIT_MSEC: await process_frame
+
+func _bodies() -> Array:
+	return world.terrain.values()
+
+## The chunks' props (their nodes carry the scatter's prop id).
+func _props() -> Array:
+	var result := []
+	for body: Node in _bodies():
+		for child: Node in body.get_children():
+			if child.has_meta("prop_id") and child is Node3D: result.append(child)
+	return result
+
+func _grounds() -> Array:
+	return _bodies().map(func(body: Node) -> Node: return body.get_node_or_null("GroundMesh")).filter(func(node: Node) -> bool: return node!=null)
+
+## Every mesh below `roots` that casts a shadow.
+func _casters(roots: Array) -> Array:
+	var result := []
+	for origin: Node in roots:
+		for node: Node in origin.find_children("*","GeometryInstance3D",true,false)+[origin]:
+			if node is GeometryInstance3D and (node as GeometryInstance3D).cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: result.append(node)
+	return result
+
+## Sets `property` of every node to `value` and remembers what it was.
+func _set_all(nodes: Array, property: StringName, value: Variant) -> void:
+	_kept = {}
+	for node: Node in nodes:
+		_kept[node] = node.get(property)
+		node.set(property,value)
+
+func _put_back(property: StringName) -> void:
+	for node: Variant in _kept:
+		if is_instance_valid(node): (node as Node).set(property,_kept[node])
+	_kept = {}
+
+## The triangles a chunk's ground casts from (every opaque surface of the
+## mesher's `data`), its flat tops joined as `join` says: full squares of the
+## fine grid on one level join, the rest stays.
+func _cast_faces(data: Dictionary, join: Join) -> PackedVector3Array:
+	var result := PackedVector3Array()
+	var squares := {}   # group -> {fine square -> [area, first triangle indices in `tops`, far]}
+	var levels := {}    # group -> level
+	var tops := PackedVector3Array()
+	for key: String in data.surfaces:
+		if key in NO_CAST: continue
+		var surface: Dictionary = data.surfaces[key]
+		var points: PackedVector3Array = surface.vertices
+		var built := key.begins_with("mtop")
+		if join==Join.NONE or not (key.begins_with("top") or built):
+			result.append_array(points)
+			continue
+		var uvs: PackedVector2Array = surface.uvs
+		var uv2s: PackedVector2Array = surface.uv2s
+		var colors: PackedColorArray = surface.colors
+		for index in range(0,points.size()-2,3):
+			var a := points[index]
+			var b := points[index+1]
+			var c := points[index+2]
+			var low := Vector2(minf(a.x,minf(b.x,c.x)),minf(a.z,minf(b.z,c.z)))
+			var high := Vector2(maxf(a.x,maxf(b.x,c.x)),maxf(a.z,maxf(b.z,c.z)))
+			# Sloped faces and the whole-cell quads stay as they are.
+			if not is_equal_approx(a.y,b.y) or not is_equal_approx(a.y,c.y) or high.x-low.x>FINE+AREA_SLACK or high.y-low.y>FINE+AREA_SLACK:
+				result.append_array(PackedVector3Array([a,b,c]))
+				continue
+			var level := roundi(a.y*TerrainShadowMesh.SNAP)
+			var group := "%d|%s" % [level,key] if join==Join.CELLWISE else str(level)
+			levels[group] = level
+			var far := true
+			for corner in range(index,index+3):
+				far = far and colors[corner].a>=FOOT_FAR and (uv2s[corner].y>=RIM_FAR if built else uvs[corner].x>=REAL_FAR)
+			var centre := (Vector2(a.x,a.z)+Vector2(b.x,b.z)+Vector2(c.x,c.z))/3.0
+			var square := Vector2i(floori(centre.x/FINE),floori(centre.y/FINE))
+			if not squares.has(group): squares[group] = {}
+			var held: Array = (squares[group] as Dictionary).get(square,[0.0,[],true])
+			held[0] = float(held[0])+absf((b.x-a.x)*(c.z-a.z)-(c.x-a.x)*(b.z-a.z))*0.5
+			(held[1] as Array).append(tops.size())
+			held[2] = bool(held[2]) and far
+			squares[group][square] = held
+			tops.append_array(PackedVector3Array([a,b,c]))
+	for group: String in squares:
+		var of_group: Dictionary = squares[group]
+		var full := {}
+		for square: Vector2i in of_group:
+			var held: Array = of_group[square]
+			if absf(float(held[0])-SQUARE)<=AREA_SLACK and (join==Join.FREE or bool(held[2])): full[square] = true
+			else:
+				for first: int in held[1]: result.append_array(tops.slice(first,first+3))
+		var y := float(levels[group])/TerrainShadowMesh.SNAP
+		var order := full.keys()
+		order.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y<b.y or (a.y==b.y and a.x<b.x))
+		var taken := {}
+		for square: Vector2i in order:
+			if taken.has(square): continue
+			var wide := 1
+			while _joins(full,taken,join,square,square+Vector2i(wide,0)): wide += 1
+			var deep := 1
+			var grows := true
+			while grows:
+				for step in range(wide): grows = grows and _joins(full,taken,join,square,square+Vector2i(step,deep))
+				if grows: deep += 1
+			for dz in range(deep):
+				for dx in range(wide): taken[square+Vector2i(dx,dz)] = true
+			if join==Join.FREE:
+				var from := Vector2(square)*FINE
+				var to := Vector2(square+Vector2i(wide,deep))*FINE
+				var corners := [Vector3(from.x,y,from.y),Vector3(to.x,y,from.y),Vector3(to.x,y,to.y),Vector3(from.x,y,to.y)]
+				result.append_array(PackedVector3Array([corners[0],corners[1],corners[2],corners[0],corners[2],corners[3]]))
+			elif wide*deep>wide+deep: _fan(result,square,wide,deep,y)
+			else:
+				for dz in range(deep):
+					for dx in range(wide):
+						for first: int in of_group[square+Vector2i(dx,dz)][1]: result.append_array(tops.slice(first,first+3))
+	return result
+
+## Whether the full square `next` may join the rectangle begun at `square`.
+func _joins(full: Dictionary, taken: Dictionary, join: Join, square: Vector2i, next: Vector2i) -> bool:
+	if not full.has(next) or taken.has(next): return false
+	return join==Join.FREE or _cell(next)==_cell(square)
+
+## The 2 m cell of a fine square.
+func _cell(square: Vector2i) -> Vector2i:
+	return Vector2i(floori(square.x/float(TerrainContourMesher.FINE)),floori(square.y/float(TerrainContourMesher.FINE)))
+
+## A rectangle of fine squares as a fan round its centre that keeps every
+## fine point of its rim (two triangles a rim step).
+func _fan(result: PackedVector3Array, square: Vector2i, wide: int, deep: int, y: float) -> void:
+	var rim: Array[Vector2] = []
+	for step in range(wide): rim.append(Vector2(square.x+step,square.y))
+	for step in range(deep): rim.append(Vector2(square.x+wide,square.y+step))
+	for step in range(wide): rim.append(Vector2(square.x+wide-step,square.y+deep))
+	for step in range(deep): rim.append(Vector2(square.x,square.y+deep-step))
+	var centre := (Vector2(square)+Vector2(wide,deep)*0.5)*FINE
+	for index in range(rim.size()):
+		var from := rim[index]*FINE
+		var to := rim[(index+1)%rim.size()]*FINE
+		result.append_array(PackedVector3Array([Vector3(centre.x,y,centre.y),Vector3(from.x,y,from.y),Vector3(to.x,y,to.y)]))
+
+## Every chunk casts from a stand-in of its ground's triangles with a plain
+## material instead of its ground mesh, its equal points shared by an index
+## when `indexed` (returns the stand-ins' triangles).
+func _stand_in(join: Join, indexed: bool = false) -> int:
+	var triangles := 0
+	var kind := "%d|%s" % [join,indexed]
+	if not _stand_ins.has(kind): _stand_ins[kind] = {}
+	var built: Dictionary = _stand_ins[kind]
+	for body: StaticBody3D in _bodies():
+		if not built.has(body):
+			var arrays := []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = _cast_faces(body.get_meta("mesh_data",{}),join)
+			var made := ArrayMesh.new()
+			made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+			built[body] = _shared(made) if indexed else made
+		var mesh: ArrayMesh = built[body]
+		triangles += _triangles(mesh)
+		var node := MeshInstance3D.new()
+		node.name = STAND_IN
+		node.mesh = mesh
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		node.material_override = TerrainShadowMesh._wall_material()
+		body.add_child(node)
+		(body.get_node("GroundMesh") as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return triangles
+
+## `mesh` with the vertices that are equal in every attribute shared by an
+## index: the same triangles, surface for surface, with their materials.
+func _shared(mesh: ArrayMesh) -> ArrayMesh:
+	var result := ArrayMesh.new()
+	for surface in range(mesh.get_surface_count()):
+		var tool := SurfaceTool.new()
+		tool.create_from(mesh,surface)
+		tool.index()
+		tool.commit(result)
+		result.surface_set_material(surface,mesh.surface_get_material(surface))
+	return result
+
+func _triangles(mesh: ArrayMesh) -> int:
+	var result := 0
+	for surface in range(mesh.get_surface_count()):
+		var indices := mesh.surface_get_array_index_len(surface)
+		result += (indices if indices>0 else mesh.surface_get_array_len(surface))/3
+	return result
+
+func _vertices(mesh: ArrayMesh) -> int:
+	var result := 0
+	for surface in range(mesh.get_surface_count()): result += mesh.surface_get_array_len(surface)
+	return result
+
+## Builds the grounds' indexed meshes; returns their vertices.
+func _index_grounds() -> int:
+	var result := 0
+	for ground: MeshInstance3D in _grounds():
+		var shared := _shared(ground.mesh as ArrayMesh)
+		_indexed[ground] = [ground.mesh,shared]
+		result += _vertices(shared)
+	return result
+
+## Every ground draws and casts from its indexed mesh (`on`) or its own.
+func _use_indexed(on: bool) -> void:
+	for ground: Variant in _indexed:
+		if is_instance_valid(ground): (ground as MeshInstance3D).mesh = _indexed[ground][1 if on else 0]
+
+func _stand_down() -> void:
+	for body: StaticBody3D in _bodies():
+		var node := body.get_node_or_null(STAND_IN)
+		if node!=null:
+			body.remove_child(node)
+			node.free()
+		TerrainShadowMesh.attach(body)
+
+func _cover() -> Array:
+	var result := []
+	for body: Node in _bodies():
+		for quadrant in range(4):
+			var cover := body.get_node_or_null(GroundCover.NAME+str(quadrant))
+			if cover!=null: result.append(cover)
+	return result
+
+func run() -> void:
+	var rounds := ROUNDS
+	var only := PackedStringArray()
+	var vsync := false
+	var profile := false
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with(ROUNDS_ARGUMENT): rounds = maxi(1,int(argument.trim_prefix(ROUNDS_ARGUMENT)))
+		elif argument.begins_with(ONLY_ARGUMENT): only = argument.trim_prefix(ONLY_ARGUMENT).split(",",false)
+		elif argument==VSYNC_ARGUMENT: vsync = true
+		elif argument==PROFILE_ARGUMENT: profile = true
+	root.size = WINDOW
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
+	app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	app.developer_seed = "1"
+	app.open_world(null)
+	if not await CaptureStart.wait_ready(self,app):
+		print("COST: world fell back"); quit(1); return
+	app.begin()
+	app.session.time_frozen = true
+	app.session.world.state.minute = 720
+	world = app.world_root
+	var waited := Time.get_ticks_msec()
+	while not world.jobs_idle() and Time.get_ticks_msec()-waited<WAIT_MSEC: await process_frame
+	for index in range(240): await process_frame
+	# Set either way: the stored settings may hold it off.
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	phases = FramePhases.new()
+	root.add_child(phases)
+	var sun: DirectionalLight3D = app.sun
+	var map := int(ProjectSettings.get_setting(MAP_SETTING))
+	var bits := bool(ProjectSettings.get_setting(BITS_SETTING))
+	var splits := sun.directional_shadow_mode
+	var step := TerrainShadowMesh.mode
+	var creatures: Array = app.mobs.get_children().filter(func(node: Node) -> bool: return node is Node3D) if app.mobs!=null else []
+	var vertices := 0
+	for ground: MeshInstance3D in _grounds(): vertices += _vertices(ground.mesh as ArrayMesh)
+	print("COST view: %d chunks with %d ground vertices, %d props, %d creatures, shadow map %d, splits mode %d, terrain shadow step %s, window %s" % [
+		world.terrain.size(),vertices,_props().size(),creatures.size(),map,splits,step,str(root.size)])
+	var cast := &"cast_shadow"
+	var shown := &"visible"
+	var off := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# name -> [apply, restore]
+	var variants := {}
+	variants[BASE] = [func() -> void: pass,func() -> void: pass]
+	variants["sun shadow off"] = [func() -> void: sun.shadow_enabled = false,func() -> void: sun.shadow_enabled = true]
+	variants["nothing casts (the shadow is only read)"] = [func() -> void: _set_all(_casters([world,app.player]+creatures),cast,off),func() -> void: _put_back(cast)]
+	variants["terrain casts nothing"] = [func() -> void: _set_all(_casters(_grounds()),cast,off),func() -> void: _put_back(cast)]
+	variants["terrain casts from walls"] = [func() -> void: await _step(TerrainShadowMesh.EFFICIENT),func() -> void: await _step(step)]
+	variants["terrain casts from a plain stand-in"] = [func() -> void: _stand_in(Join.NONE),func() -> void: _stand_down()]
+	variants["terrain casts from a stand-in with merged tops"] = [func() -> void: _stand_in(Join.FREE),func() -> void: _stand_down()]
+	variants["terrain casts from a stand-in with tops merged cell by cell"] = [func() -> void: _stand_in(Join.CELLWISE),func() -> void: _stand_down()]
+	variants["terrain casts from an indexed plain stand-in"] = [func() -> void: _stand_in(Join.NONE,true),func() -> void: _stand_down()]
+	variants["terrain casts from an indexed stand-in with merged tops"] = [func() -> void: _stand_in(Join.FREE,true),func() -> void: _stand_down()]
+	variants["ground meshes indexed"] = [func() -> void: _use_indexed(true),func() -> void: _use_indexed(false)]
+	variants["props cast nothing"] = [func() -> void: _set_all(_casters(_props()),cast,off),func() -> void: _put_back(cast)]
+	for smaller: int in SMALLER_MAPS:
+		variants["shadow map %d" % smaller] = [func() -> void: RenderingServer.directional_shadow_atlas_set_size(smaller,bits),
+			func() -> void: RenderingServer.directional_shadow_atlas_set_size(map,bits)]
+	variants["one shadow split"] = [func() -> void: sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL,
+		func() -> void: sun.directional_shadow_mode = splits]
+	variants["terrain hidden"] = [func() -> void: _set_all(_grounds(),shown,false),func() -> void: _put_back(shown)]
+	variants["props hidden"] = [func() -> void: _set_all(_props(),shown,false),func() -> void: _put_back(shown)]
+	variants["creatures hidden"] = [func() -> void: _set_all(creatures,shown,false),func() -> void: _put_back(shown)]
+	variants["ground cover hidden"] = [func() -> void: _set_all(_cover(),shown,false),func() -> void: _put_back(shown)]
+	variants["3D world hidden"] = [func() -> void: world.visible = false,func() -> void: world.visible = true]
+	variants["3D picture at half size"] = [func() -> void: root.scaling_3d_scale = HALF,func() -> void: root.scaling_3d_scale = 1.0]
+	variants["window at half size"] = [func() -> void: root.size = WINDOW/2,func() -> void: root.size = WINDOW]
+	if not only.is_empty():
+		for name: String in variants.keys():
+			var wanted := name==BASE
+			for part: String in only: wanted = wanted or name.contains(part)
+			if not wanted: variants.erase(name)
+	# The trial meshes are built only for a run that samples them.
+	if variants.keys().any(func(name: String) -> bool: return name.contains(TRIAL_STAND_IN) or name.contains(TRIAL_INDEXED)):
+		var plain := _stand_in(Join.NONE)
+		_stand_down()
+		var joined := _stand_in(Join.FREE)
+		_stand_down()
+		var cellwise := _stand_in(Join.CELLWISE)
+		_stand_down()
+		print("COST stand-ins: %d triangles as the ground has them, %d with the flat tops merged freely, %d merged cell by cell with their rims kept" % [plain,joined,cellwise])
+		var stand_in_points := 0
+		_stand_in(Join.NONE,true)
+		for mesh: ArrayMesh in (_stand_ins["%d|%s" % [Join.NONE,true]] as Dictionary).values(): stand_in_points += _vertices(mesh)
+		_stand_down()
+		print("COST indexed: the ground's %d vertices are %d when equal ones are shared; its plain stand-in has %d points" % [vertices,_index_grounds(),stand_in_points])
+	print("COST rounds: %d over %d variants, the renderer on %s, vsync %s, screen %.0f Hz" % [rounds,variants.size(),
+		"the main thread" if RenderingServer.is_on_render_thread() else "its own thread","on" if vsync else "off",DisplayServer.screen_get_refresh_rate()])
+	if profile:
+		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(),true)
+	var readings := {}
+	var counts := {}
+	for name: String in variants: readings[name] = []
+	for round in range(rounds):
+		var order: Array = variants.keys()
+		if round%2==1: order.reverse()
+		for name: String in order:
+			await (variants[name][0] as Callable).call()
+			(readings[name] as Array).append(await _sample())
+			if profile and round==0: await _profile(name)
+			counts[name] = _counts()
+			await (variants[name][1] as Callable).call()
+	var base := 0.0
+	for name: String in variants:
+		var rows: Array = readings[name]
+		var frames: Array = rows.map(func(row: Vector3) -> float: return row.x)
+		var renders: Array = rows.map(func(row: Vector3) -> float: return row.y)
+		var lates: Array = rows.map(func(row: Vector3) -> float: return row.z)
+		frames.sort()
+		renders.sort()
+		lates.sort()
+		var frame: float = frames[frames.size()/2]
+		if name==BASE: base = frame
+		print("COST %s: frame %.1f ms (%+.1f), render %.1f ms, late frames %.0f %%; rounds %s; %s" % [name,frame,frame-base,renders[renders.size()/2],
+			lates[lates.size()/2],str(rows.map(func(row: Vector3) -> float: return snappedf(row.x,0.1))),counts[name]])
+	quit(0)

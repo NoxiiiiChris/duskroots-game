@@ -36,15 +36,18 @@ const CHUNK_COLUMNS := TerrainEdits.CHUNK_COLUMNS
 const REGION_CHUNKS := TerrainEdits.REGION_CHUNKS
 ## Solid height (steps), footprint radius (columns) and width along the
 ## wall (columns, default 1) per piece kind. Doors are two columns (1 m)
-## wide so players and mobs fit through (user decision 2026-09-28).
+## wide so players and mobs fit through (user decision 2026-09-28). "dams":
+## the piece holds water back like a wall (user 2026-10-02: walls and
+## plates only; doors and windows count as wall, the home core and stairs
+## too; fences, chests and furniture stand in the water).
 const KINDS := {
-	"core":{"height":3,"radius":1,"solid":true},
-	"door":{"height":8,"radius":0,"width":2,"solid":true},
-	"window":{"height":3,"radius":0,"solid":true},
+	"core":{"height":3,"radius":1,"solid":true,"dams":true},
+	"door":{"height":8,"radius":0,"width":2,"solid":true,"dams":true},
+	"window":{"height":3,"radius":0,"solid":true,"dams":true},
 	"fence":{"height":3,"radius":0,"solid":true},
 	"chest":{"height":2,"radius":0,"solid":true},
 	"echo":{"height":0,"radius":0,"solid":false,"flat":true},
-	"stairs":{"height":2,"radius":0,"solid":true},
+	"stairs":{"height":2,"radius":0,"solid":true,"dams":true},
 	"ladder":{"height":0,"radius":0,"solid":false},
 	# A4.5 furniture: size = Vector2i(across, along DIRS[rot]).
 	"bed":{"height":2,"radius":0,"solid":true,"size":Vector2i(2,3)},
@@ -271,16 +274,25 @@ func core_of(owner: String) -> Dictionary:
 
 ## True when steps [low, high) on `column` overlap a solid piece or a plate.
 func occupied(column: Vector2i, low: int, high: int, ignore: String = "") -> bool:
+	return _overlaps(column,low,high,"solid",ignore)
+
+## True when steps [low, high) on `column` overlap a plate, or a piece whose
+## kind carries `flag` (KINDS: "solid", "dams").
+func _overlaps(column: Vector2i, low: int, high: int, flag: String, ignore: String = "") -> bool:
 	for id: String in _column_pieces.get(column,[]):
 		if id==ignore: continue
 		var other := piece(id)
-		if not KINDS[other.kind].solid: continue
+		if not _is(other,flag): continue
 		var span := piece_span(other,column)
 		if low<span.y and high>span.x: return true
 	for bottom: int in plate_levels(column):
 		var slab := plate(column,bottom)
 		if low<bottom+slab.y and high>bottom: return true
 	return false
+
+## Whether a piece's kind carries `flag` (KINDS).
+static func _is(value: Dictionary, flag: String) -> bool:
+	return bool(KINDS[value.kind].get(flag,false))
 
 ## True when steps [low, high) on `column` hold anything ground cover may
 ## not grow through (user 2026-09-29, binding for all cover): a solid piece
@@ -291,7 +303,7 @@ func covers_ground(column: Vector2i, low: int, high: int) -> bool:
 	if occupied(column,low,high): return true
 	for id: String in _column_pieces.get(column,[]):
 		var other := piece(id)
-		if not bool(KINDS[other.kind].get("flat",false)): continue
+		if not _is(other,"flat"): continue
 		var level := int(other.level)
 		if low<=level and level<high: return true
 	return false
@@ -325,13 +337,32 @@ func touched_chunks(result: Dictionary) -> Array[Vector2i]:
 	chunks_touched.assign(touched.keys())
 	return chunks_touched
 
+## Whether a plate or a damming piece (KINDS "dams") stands on a column's
+## ground (TerrainWater `blocked`: the water flows round it; a plate with a
+## gap beneath lets it pass, and so does every other piece).
+func blocks_ground(column: Vector2i, ground: int) -> bool:
+	return _overlaps(column,ground,ground+TerrainWater.BLOCK_STEPS,"dams")
+
+## Every column a plate or a damming piece stands on (TerrainWater
+## `blockers`: the water near them is solved at a load).
+func dam_columns() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for column: Vector2i in _column_plates: result.append(column)
+	for column: Vector2i in _column_pieces:
+		if _column_plates.has(column): continue
+		for id: String in _column_pieces[column]:
+			if _is(piece(id),"dams"):
+				result.append(column)
+				break
+	return result
+
 ## Lowest structure step standing on a column above `from` (terrain may not
 ## rise into it), or MAX: TerrainEdits.MAX_HEIGHT+1 when nothing is there.
 func lowest_above(column: Vector2i, from: int) -> int:
 	var result := TerrainEdits.MAX_HEIGHT+1
 	for id: String in _column_pieces.get(column,[]):
 		var other := piece(id)
-		if KINDS[other.kind].solid and int(other.level)>=from: result = mini(result,int(other.level))
+		if _is(other,"solid") and int(other.level)>=from: result = mini(result,int(other.level))
 	for bottom: int in plate_levels(column):
 		if bottom>=from: result = mini(result,bottom)
 	return result
@@ -339,7 +370,7 @@ func lowest_above(column: Vector2i, from: int) -> int:
 ## True when a solid piece stands on the column (terrain under it is fixed).
 func anchors(column: Vector2i) -> bool:
 	for id: String in _column_pieces.get(column,[]):
-		if KINDS[piece(id).kind].solid: return true
+		if _is(piece(id),"solid"): return true
 	return false
 
 # --- Mutation (StructureAuthority only) ---------------------------------------
@@ -468,7 +499,9 @@ func _fail(message: String) -> Dictionary:
 
 ## Writes every changed region atomically (temp file, verified read-back,
 ## rename). Returns {ok, message}.
-func flush(folder: String) -> Dictionary:
+## With a `plan` (RegionCommit) the moves and removals are only listed, see
+## TerrainEdits.flush.
+func flush(folder: String, plan: Variant = null) -> Dictionary:
 	if _dirty_regions.is_empty(): return {"ok":true,"message":""}
 	var error := DirAccess.make_dir_recursive_absolute(folder)
 	if error!=OK: return {"ok":false,"message":"Structure folder: "+error_string(error)}
@@ -481,6 +514,9 @@ func flush(folder: String) -> Dictionary:
 			# Never-changed chunks hold only generated natural plates: not stored.
 			if region_of(owner)==region and (int(chunks[owner].revision)>0 or bool(chunks[owner].get("natural",false))): owned[owner] = chunks[owner]
 		if owned.is_empty():
+			if plan is Dictionary:
+				if FileAccess.file_exists(path): (plan.removes as Array).append(path)
+				continue
 			if FileAccess.file_exists(path) and DirAccess.remove_absolute(path)!=OK: return {"ok":false,"message":"Cannot remove "+path}
 			_dirty_regions.erase(region)
 			continue
@@ -493,7 +529,14 @@ func flush(folder: String) -> Dictionary:
 		if FileAccess.get_file_as_bytes(temp)!=bytes:
 			DirAccess.remove_absolute(temp)
 			return {"ok":false,"message":"Structure file verification failed"}
+		if plan is Dictionary:
+			(plan.moves as Array).append([temp,path])
+			continue
 		error = DirAccess.rename_absolute(temp,path)
 		if error!=OK: return {"ok":false,"message":"Structure file rename: "+error_string(error)}
 		_dirty_regions.erase(region)
 	return {"ok":true,"message":""}
+
+## A commit carried this store's planned moves out (RegionCommit).
+func flushed() -> void:
+	_dirty_regions.clear()

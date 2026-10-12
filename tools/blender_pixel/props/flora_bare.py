@@ -5,7 +5,9 @@ all equally frequent, one faintly glowing detail per biome).
 Stone: alpine flower clump, houseleek rosettes, mountain grass tussock, dwarf
 heath. Snow: snowdrop clump, frost fern, winterberry twigs, frosted seed
 stalks. Desert: barrel and column cacti, agave, dry thorn bush, desert
-flower. Ash: ember bloom, fireweed, ember mushrooms, ash rose.
+flower. Ash: ember bloom, fireweed, ember mushrooms, ash rose and (user
+2026-10-08, after a reference of red coral-like shrubs) the ember shrub,
+whose shape is the water plants' finger coral (`aquatic_models.py`).
 
 The flower clumps and rosettes among them are rows in flora_props' own
 layouts (FLOWERS, ROSETTES: its builders model them); `models` builds the
@@ -37,6 +39,7 @@ FLAT = {
     "char": (84, 60, 58), "ember": (240, 110, 40), "ember_heart": (252, 196, 80), "fire_stem": (78, 100, 72),
     "fireweed": (206, 72, 150), "fireweed_light": (232, 120, 180), "shroom_stem": (168, 160, 160),
     "shroom_cap": (62, 50, 58), "ash_rose": (156, 136, 176), "ash_rose_dark": (112, 96, 134),
+    "ember_stem": (172, 38, 44), "ember_stem_dark": (120, 30, 44),
 }
 # Kinds per biome, each a list of its models (the cacti are one kind in two
 # models). User 2026-10-02: all kinds of a biome equally frequent, so a
@@ -45,7 +48,7 @@ KINDS = {
     "stone": [["alpine_flower"], ["houseleek"], ["mountain_grass"], ["dwarf_heath"]],
     "snow": [["snowdrop"], ["frost_fern"], ["winterberry"], ["seed_stalks"]],
     "desert": [["cactus_barrel", "cactus_column"], ["agave"], ["thorn_bush"], ["desert_flower"]],
-    "ash": [["ember_bloom"], ["fireweed"], ["ember_mushrooms"], ["ash_rose"]],
+    "ash": [["ember_bloom"], ["fireweed"], ["ember_mushrooms"], ["ash_rose"], ["ember_shrub"]],
 }
 KIND_WEIGHT = 2
 # The glowing detail per biome (user 2026-10-02): the plant's faces in these
@@ -56,7 +59,8 @@ GLOW_SOFT = 0.25
 GLOW_EMBER = 0.5
 GLOW = {"alpine_flower": (["edelweiss"], GLOW_FAINT), "frost_fern": (["rime"], GLOW_SOFT),
         "desert_flower": (["desert_bloom", "desert_heart"], GLOW_FAINT),
-        "ember_bloom": (["ember", "ember_heart"], GLOW_EMBER), "ember_mushrooms": (["ember"], GLOW_EMBER)}
+        "ember_bloom": (["ember", "ember_heart"], GLOW_EMBER), "ember_mushrooms": (["ember"], GLOW_EMBER),
+        "ember_shrub": (["ember"], GLOW_EMBER)}
 # What a biome lays on its plants (user 2026-10-02 on mockups, "Alle mit
 # Auflage": the ruins' caps, snow, sand dust and ash dust; stone has none)
 # and the share of their up faces it takes.
@@ -165,22 +169,13 @@ def props(base: dict) -> dict:
 def models(kit, objects: list, fold: float) -> None:
     """Blender side: the plants no builder of flora_props covers; `fold` is
     its leaves' midrib fold."""
-    from model_kit import Piece, blade, blob, lathe, limb, rng
+    import functools
 
-    def stick(p, mat: str, start, end, radius: float, end_radius: float | None = None, sides: int = 4) -> None:
-        """A straight twig or stalk: model_kit's limb through two points,
-        smooth; its ring's spin comes from the piece's name, so the plant's
-        own random sequence stays as it is."""
-        ends = [radius, radius if end_radius is None else end_radius]
-        p.add(limb([start, end], ends, rng(p.name, "limb"), sides, 0.0), mat)
+    import aquatic_models
+    import model_kit
+    from model_kit import Piece, blade, blob, lathe, rng, stick
 
-    def whorl(p, rnd, at, count: int, length: float, width: float, rise: float, droop: float, mat: str,
-              turn: float = 0.0) -> None:
-        """A ring of blades round `at`."""
-        for i in range(count):
-            yaw = turn + math.tau * i / count + rnd.uniform(-0.2, 0.2)
-            p.add(blade(at, yaw, length * rnd.uniform(0.85, 1.1), width, rise + rnd.uniform(-0.2, 0.2), droop, 4,
-                        fold=fold), mat)
+    whorl = functools.partial(model_kit.whorl, fold=fold)
 
     def twigs(p, rnd, start, yaw: float, height: float, lean: float, radius: float, mat: str, forks: int) -> list:
         """A limb from `start` and, `forks` deep, the twigs off it; returns
@@ -315,9 +310,14 @@ def models(kit, objects: list, fold: float) -> None:
             whorl(p, rnd, (0.0, 0.0, 0.02 + 0.015 * ring), count, length, width, rise, droop, mat, 0.4 * ring)
         p.add(blob((0.0, 0.0, 0.14), 0.06, rnd, 0.0, (1.0, 1.0, 0.8), 1), "ash_rose_dark")
 
+    def ember_shrub(p, rnd) -> None:
+        # Red tubes with glowing tips.
+        aquatic_models.finger_coral(p, rnd, ("ember_stem", "ember_stem_dark", "ember"))
+
     builders = {"houseleek": houseleek, "dwarf_heath": dwarf_heath, "snowdrop": snowdrop, "winterberry": winterberry,
                 "seed_stalks": seed_stalks, "thorn_bush": thorn_bush, "desert_flower": desert_flower,
                 "fireweed": fireweed, "ember_mushrooms": ember_mushrooms, "ash_rose": ash_rose,
+                "ember_shrub": ember_shrub,
                 **{name: (lambda p, rnd, name=name: cacti(p, rnd, CACTI[name], name == "cactus_column"))
                    for name in CACTI}}
     for name, builder in builders.items():

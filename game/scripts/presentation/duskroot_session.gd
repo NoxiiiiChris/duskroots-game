@@ -7,44 +7,39 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 ## The open world's authority state; null while no world is open.
 var world: World = null
 var saver: RefCounted = null
+## Local play statistics of the open catalogue world (A4.95); null for an
+## unsaved test world. Written with every verified save.
+var stats: WorldStats = null
+var _stats_path := ""
 var app: Node3D
 var save_enabled := false
 var request_id := 0
-var day_seen := 1
+## The authority's work over time (clock, day change, stamina, effects,
+## the respawn wait, when a save is due); the session feeds it.
+var tick: AuthorityPlayerTick
 var time_frozen := false
 var save_status := "Local Duskroot session · no autosave"
 var save_failed := false
-## Autosave (alpha-plan §3.1): every AUTOSAVE_SECONDS of play, plus on leaving.
-const AUTOSAVE_SECONDS := 300.0
-## Seconds between the death and the respawn; the death clip and the dissolve
-## play in it (the planned respawn screen will own this wait).
-const RESPAWN_DELAY_SECONDS := 1.8
-## Countdown to the respawn while the local player is dead; negative while alive.
-var _respawn_wait := -1.0
-var autosave_elapsed := 0.0
-var weather_particles: CPUParticles3D
+## The top of the local figure's head above its feet (m): its damage
+## numbers rise from there.
+const HEAD_METRES := 2.3
+## The actor of this machine at the world authority. A single player's is
+## SOLO_ACTOR; A5 sets it from the authenticated session binding.
+const SOLO_ACTOR := "local"
+var actor_id := SOLO_ACTOR
+## The wind's strength per weather (1: a clear day's breeze) and the seconds
+## a change takes; the eased values.
+const WIND_BY_WEATHER := {"clear":1.0,"cloudy":1.5,"rain":1.8}
+const WIND_EASE := 4.0
+## The climate whose water and open air chill (TerracedWorldGenerator.BIOMES).
+const COLD_CLIMATE := "snow"
+var _wind := 1.0
+var _rain := 0.0
 ## Burn embers, rime and slag flecks on the player figure (fragment mobs).
 var status_feedback := StatusFeedback.new()
 
 func configure(owner_app: Node3D) -> void:
 	app = owner_app
-	weather_particles = CPUParticles3D.new()
-	weather_particles.amount = 70
-	weather_particles.lifetime = 0.8
-	weather_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	weather_particles.emission_box_extents = Vector3(10,0.1,10)
-	weather_particles.direction = Vector3(0,-1,0)
-	weather_particles.initial_velocity_min = 7
-	weather_particles.initial_velocity_max = 10
-	weather_particles.gravity = Vector3(0,-3,0)
-	var drop := BoxMesh.new()
-	drop.size = Vector3(0.02,0.24,0.02)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("b8d3d4")
-	drop.material = mat
-	weather_particles.mesh = drop
-	weather_particles.emitting = false
-	app.add_child(weather_particles)
 
 ## Opens the authority state for `target` (null: an unsaved developer/test
 ## world). A catalogue world loads its own save; a new one takes `element`
@@ -54,13 +49,13 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 	if target==null:
 		world = World.new()
 		save_status = DuskrootLocale.t("MSG_TEST_WORLD")
-		day_seen = int(world.state.day)
+		tick = AuthorityPlayerTick.new(world)
 		return {"ok":true,"message":save_status}
 	var candidate := World.new(target.gameplay_seed())
 	var candidate_saver := Saves.new(catalogue.save_path(target))
 	if candidate_saver.has_save():
 		var response: Dictionary = candidate_saver.load_game()
-		if not response.ok: return {"ok":false,"message":response.message}
+		if not response.ok: return {"ok":false,"message":SaveMessages.text(response)}
 		# Local ownership is explicit. Future co-op snapshots require identity design.
 		if response.state.players.size()!=1 or not response.state.players.has("local"):
 			return {"ok":false,"message":DuskrootLocale.t("MSG_COOP_SAVE")}
@@ -68,50 +63,54 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 			return {"ok":false,"message":DuskrootLocale.t("MSG_FOREIGN_SAVE")}
 		candidate.state = response.state
 		candidate.reset_runtime()
-		save_status = response.message
+		save_status = SaveMessages.text(response)
 	else:
-		if element!="" and not candidate.choose_player_element("local",element):
+		if element!="" and not candidate.choose_player_element(actor_id,element):
 			return {"ok":false,"message":DuskrootLocale.t("MSG_ELEMENT_UNAVAILABLE")}
 		var first: Dictionary = candidate_saver.save_game(candidate.state)
-		if not first.ok: return {"ok":false,"message":DuskrootLocale.t("MSG_NEW_WORLD_UNSAVED")+str(first.message)}
+		if not first.ok: return {"ok":false,"message":DuskrootLocale.t("MSG_NEW_WORLD_UNSAVED")+SaveMessages.text(first)}
 		save_status = DuskrootLocale.t("MSG_NEW_WORLD_SAVED")
 	world = candidate
 	saver = candidate_saver
+	_stats_path = catalogue.stats_path(target)
+	stats = WorldStats.read(_stats_path)
 	save_enabled = true
 	save_failed = false
 	request_id = 0
-	day_seen = int(world.state.day)
+	tick = AuthorityPlayerTick.new(world)
 	return {"ok":true,"message":save_status}
 
 func close() -> void:
 	world = null
+	tick = null
 	status_feedback.reset()
 	saver = null
+	stats = null
+	_stats_path = ""
 	save_enabled = false
 	save_failed = false
 	time_frozen = false
-	if weather_particles!=null: weather_particles.emitting = false
 
 func _process(delta: float) -> void:
 	if app==null or world==null or app.player==null:
 		return
 	var showcase_open: bool = app.animation_showcase!=null and app.animation_showcase.is_open()
 	if app.started and not showcase_open:
-		world.set_position("local",app.player.position)
-		# The development panel can hold the authority clock still without
-		# freezing movement or presentation.
-		if not time_frozen:
-			world.tick(delta)
+		# Play time counts only while the world runs: this node stands still
+		# in the single-player pause and nothing has started while loading.
+		if stats!=null: stats.add_play(delta)
+		# The authority's frame: the position, the clock, a new day. The
+		# development panel can hold the clock still without freezing
+		# movement or presentation.
+		if tick.advance_clock(delta,{actor_id:app.player.position},not time_frozen)==AuthorityPlayerTick.DAY_CHANGED:
 			day_transition()
-		if save_enabled and not app.menu_open:
-			autosave_elapsed += delta
-			if autosave_elapsed>=AUTOSAVE_SECONDS: save_session()
+		if save_enabled and not app.menu_open and tick.autosave_due(delta): save_session()
 	# The PlayerEntity owns the element; presentation follows it.
-	var record: Entity = world.player_entity("local")
+	var record: Entity = world.player_entity(actor_id)
 	if record!=null and app.player!=null: app.player.apply_element(record.primary_element)
 	if app.hud != null:
 		app.hud.refresh(world,self)
-	status_feedback.update(world.player_effects("local"),app.player,app.particles,delta)
+	status_feedback.update(world.player_effects(actor_id),app.player,app.particles,delta)
 	# Authority clock drives presentation. Neither lighting nor UI owns time.
 	var minute := int(world.state.minute)
 	app.apply_atmosphere(Clock.night_factor(minute))
@@ -124,14 +123,22 @@ func _process(delta: float) -> void:
 	# Idle variants and the rest follow the weather, biome and time (user 2026-09-30).
 	app.player.clips.set_surroundings(biome,night,str(world.state.weather),sheltered)
 	app.player.seat.night = night
-	weather_particles.position = app.player.position+Vector3(0,7,0)
-	# No rain inside a home (A4).
-	weather_particles.emitting = app.started and world.state.weather=="rain" and not (app.base!=null and app.base.at_home)
+	_blow(str(world.state.weather),delta)
+
+## The weather moves the wind (user 2026-10-08: props answer the weather):
+## the global shader uniforms world_wind and world_rain
+## (wind_gusts.gdshaderinc: cover, props and floating leaves sway by them)
+## ease to the day's weather over WIND_EASE seconds.
+func _blow(weather: String, delta: float) -> void:
+	_wind = move_toward(_wind,float(WIND_BY_WEATHER.get(weather,1.0)),delta/WIND_EASE)
+	_rain = move_toward(_rain,1.0 if weather=="rain" else 0.0,delta/WIND_EASE)
+	RenderingServer.global_shader_parameter_set(&"world_wind",_wind)
+	RenderingServer.global_shader_parameter_set(&"world_rain",_rain)
 
 ## Heartbeat loop while health is low (the HUD bar pulses from the same line).
 func _watch_health() -> void:
-	var vitals: PlayerVitalsState = world.player_vitals("local")
-	var low := vitals!=null and vitals.alive() and vitals.health<=vitals.health_max*DuskrootHudBar.LOW_FRACTION
+	var vitals: PlayerVitalsState = world.player_vitals(actor_id)
+	var low := vitals!=null and vitals.alive() and vitals.health<=vitals.health_max*DuskrootHud.LOW_FRACTION
 	if low and not app.audio.is_looping(&"low_health"): app.audio.start_loop(&"low_health",&"sfx_ply_low_hp_loop")
 	elif not low and app.audio.is_looping(&"low_health"): app.audio.stop_loop(&"low_health")
 
@@ -141,39 +148,89 @@ func _biome_here() -> String:
 	var feet: Vector3 = app.player.global_position
 	return str(app.world_root.cell_at(feet.x,feet.z).get("biome",""))
 
+## Whether the local player stands in the snow climate (its ground, or its
+## open water, whose cells name their climate beside the biome "water").
+func _snow_here() -> bool:
+	if not app.world_root is GeneratedWorld: return false
+	var feet: Vector3 = app.player.global_position
+	var cell: Dictionary = app.world_root.cell_at(feet.x,feet.z)
+	return str(cell.get("climate",cell.get("biome","")))==COLD_CLIMATE
+
+## Whether the cold air cannot reach the local player: inside a home, under
+## a tunnel's roof, or beside a lamp or a cave's light (StructureAuthority).
+func _sheltered_here() -> bool:
+	if app.base!=null and app.base.at_home: return true
+	var world_here := app.world_root as GeneratedWorld
+	if world_here==null: return true
+	var feet: Vector3 = app.player.global_position
+	return world_here.ground.roofed(feet) or (world_here.builds!=null and world_here.builds.near_light(feet))
+
 func _physics_process(delta: float) -> void:
 	if app==null or app.player==null or world==null:
 		return
 	if app.player.stamina_spender.is_null():
-		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina("local",cost)
+		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina(actor_id,cost)
+	if not app.player.fell.is_connected(_on_player_fell): app.player.fell.connect(_on_player_fell)
+	if not world.player_hurt.is_connected(_on_player_hurt):
+		world.player_hurt.connect(_on_player_hurt)
+		world.player_healed.connect(_on_player_healed)
 	var wants: bool = app.started and app.world_ready and not app.menu_open and app.player.wants_sprint()
-	app.player.sprint_allowed = world.exert("local",delta,wants)
-	# Status effects (fragment mobs): the authority ticks them (damage over
-	# time), the player body reads movement factor, stagger and shove.
-	if app.started:
-		world.tick_effects("local",delta)
-		if app.world_root!=null and app.player.grounded() and app.world_root.lava_at(app.player.global_position): world.lava_tick("local",delta)
-	app.player.status.read(world.player_effects("local"))
-	var vitals: PlayerVitalsState = world.player_vitals("local")
-	if vitals==null or vitals.alive():
-		_respawn_wait = -1.0
-	elif _respawn_wait<0.0:
-		app.audio.play(&"sfx_ply_death")
-		app.audio.play(&"sfx_vox_death")
-		app.player.fate.die()
-		_respawn_wait = RESPAWN_DELAY_SECONDS
-	else:
-		_respawn_wait -= delta
-		if _respawn_wait<=0.0:
+	# The authority's tick for this actor, before its body moves: the sprint
+	# charge, then the status effects (fragment mobs; damage over time) and
+	# the lava. The body reads movement factor, stagger and shove from them.
+	var in_lava: bool = app.started and app.world_root!=null and app.player.grounded() and app.world_root.lava_at(app.player.global_position)
+	# Lava walks like a pond (WorldGait) but never wets.
+	var in_water: bool = app.started and app.world_root!=null and str(app.player.gait) in WorldGait.WATER and not app.world_root.lava_at(app.player.global_position)
+	# Cold (user 2026-10-11): the snow climate's water, and its open air away
+	# from every shelter; the authority adds the weather and the hour.
+	var snow: bool = app.started and _snow_here()
+	app.player.sprint_allowed = tick.advance_actor(actor_id,delta,wants,app.started,in_lava,in_water,snow and in_water,snow and not in_water and not _sheltered_here())
+	app.player.status.read(world.player_effects(actor_id))
+	match tick.fate_step(actor_id,delta):
+		AuthorityPlayerTick.Fate.FELL:
+			app.audio.play(&"sfx_ply_death")
+			app.audio.play(&"sfx_vox_death")
+			app.player.fate.die()
+		AuthorityPlayerTick.Fate.RESPAWN:
 			_respawn()
 			app.player.fate.arrive()
+
+## The local player came down after `height` m of falling (FallDamage): the
+## landing jolts the camera, the authority takes the health and the figure
+## shows what it cost: the hurt gesture, from STAGGER_SHARE of its health a
+## stagger, from TUMBLE_SHARE it goes down and gets up again. A fall that
+## kills is taken over by the death above.
+func _on_player_fell(height: float) -> void:
+	if not app.started or not app.world_ready: return
+	var vitals: PlayerVitalsState = world.player_vitals(actor_id)
+	if vitals==null or not vitals.alive(): return
+	var feet: Vector3 = app.player.global_position
+	var ground := FallDamage.ground_at(app.world_root,feet)
+	if ground!=FallDamage.Ground.WATER: app.tremor.kick(feet,FallDamage.kick(height))
+	var share := FallDamage.share(height,ground)
+	if share<=0.0 or not world.damage_player(actor_id,share*vitals.health_max): return
+	app.player.show_hurt(feet)
+	if not vitals.alive(): return
+	if share>=FallDamage.TUMBLE_SHARE: app.player.tumble.begin()
+	elif share>=FallDamage.STAGGER_SHARE: world.apply_effect(actor_id,"stagger",FallDamage.STAGGER_SECONDS,1.0,"fall")
+	# The landing pose owns the sprite: the hurt gesture follows it.
+	else: app.player.clips.play_gesture_after("hurt")
+
+## What the local player loses and gains rises over the figure's head.
+func _on_player_hurt(player_id: String, amount: float, element: String, steady: bool) -> void:
+	var numbers := DamageNumbers.of(app)
+	if player_id==actor_id and numbers!=null: numbers.hurt(app.player,HEAD_METRES,amount,element,true,steady)
+
+func _on_player_healed(player_id: String, amount: float) -> void:
+	var numbers := DamageNumbers.of(app)
+	if player_id==actor_id and numbers!=null: numbers.heal(app.player,HEAD_METRES,amount)
 
 ## A4: an echo stays behind, the player respawns at their core.
 func _respawn() -> void:
 	if app.base!=null:
 		app.base.defeated()
 	else:
-		world.rest("local")
+		world.rest(actor_id)
 		app.reset_position()
 		app.audio.play(&"sfx_ply_respawn")
 	save_status = DuskrootLocale.t("MSG_COLLAPSED")
@@ -186,11 +243,9 @@ func handle_input(event: InputEvent) -> bool:
 		return true
 	return false
 
+## A new day began (the authority has rested its actors): the body's place
+## and the day's save.
 func day_transition() -> void:
-	if day_seen==world.state.day:
-		return
-	day_seen = int(world.state.day)
-	world.rest("local")
 	# A4.5: a morning slept through in a bed keeps the player there.
 	if app.base!=null and app.base.woke_in_bed: app.base.woke_in_bed = false
 	else: app.reset_position()
@@ -203,10 +258,10 @@ func save_session() -> bool:
 		# instead of a transient line nobody would see.
 		save_status = DuskrootLocale.t("MSG_TEST_WORLD_UNSAVED")
 		return false
-	autosave_elapsed = 0.0
+	tick.note_save()
 	# Terrain edits first: a failed edit write keeps the previous save intact.
 	if app.world_root is GeneratedWorld:
-		var flushed: Dictionary = app.world_root.flush_edits()
+		var flushed: Dictionary = app.spaces.flush_all()
 		if not flushed.ok:
 			save_failed = true
 			save_status = flushed.message
@@ -214,8 +269,18 @@ func save_session() -> bool:
 	world.sync_effects()
 	var response: Dictionary = saver.save_game(world.state)
 	save_failed = not response.ok
-	save_status = response.message
+	save_status = SaveMessages.text(response)
+	if response.ok: _store_stats()
 	return response.ok
+
+## The play statistics follow every verified save. They are presentation
+## data: a failed write never fails the save, and a stats file this version
+## cannot read stays as it is.
+func _store_stats() -> void:
+	if stats==null or _stats_path=="": return
+	var error := stats.store(_stats_path)
+	if error!=OK and error!=ERR_FILE_UNRECOGNIZED:
+		push_warning("World statistics not written: "+error_string(error))
 
 ## Reloads the open world's last verified save (menu, after confirmation).
 func load_session() -> void:
@@ -223,14 +288,14 @@ func load_session() -> void:
 		return
 	var response: Dictionary = saver.load_game()
 	if not response.ok:
-		save_status = response.message
+		save_status = SaveMessages.text(response)
 		return
 	# Local Duskroot ownership is explicit. Future co-op snapshots require identity design.
 	if response.state.players.size()!=1 or not response.state.players.has("local"):
 		save_status = DuskrootLocale.t("MSG_COOP_SAVE")
 		return
 	if app.world_root is GeneratedWorld:
-		var reloaded: Dictionary = app.world_root.reload_edits()
+		var reloaded: Dictionary = app.spaces.reload_all()
 		if not reloaded.ok:
 			save_status = reloaded.message
 			return
@@ -238,8 +303,8 @@ func load_session() -> void:
 	world.reset_runtime()
 	if app.mobs!=null: app.mobs.reload_from_authority()
 	request_id = 0
-	day_seen = int(world.state.day)
+	tick.note_loaded()
 	save_enabled = true
-	save_status = response.message
+	save_status = SaveMessages.text(response)
 	app.reset_position()
 	app.begin()

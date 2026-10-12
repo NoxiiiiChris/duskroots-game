@@ -88,7 +88,47 @@ cutaway_near_col={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+cutaway_view_band={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cutaway_view_floor={
+"type": "float",
+"value": 0.0
+}
+cave_cut={
+"type": "float",
+"value": 100000.0
+}
+rift_sog={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cave_memory={
+"type": "sampler2D",
+"value": ""
+}
+cave_memory_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cave_memory_glow={
+"type": "float",
+"value": 0.0
+}
 sun_direction={
 "type": "vec3",
 "value": Vector3(-0.574, 0.819, 0)
+}
+prop_shake_now={
+"type": "float",
+"value": 0.0
+}
+world_wind={
+"type": "float",
+"value": 1.0
+}
+world_rain={
+"type": "float",
+"value": 0.0
 }

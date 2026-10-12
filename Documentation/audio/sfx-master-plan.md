@@ -75,7 +75,8 @@ generated with the **ElevenLabs Sound Effects API** (user decision
 `step`, `amb`, `wx` (weather/water), `act` (actions/tools), `rift`, `fus`
 (fusion), `bld` (building/furniture), `cft` (planned crafting), `ui`,
 `codex`, `map`, `note` (notifications), `ply` (player feedback/status),
-`vox` (Rifthollow voice), `cr` (creatures), `mys` (mystery), `cave`.
+`vox` (Rifthollow voice), `cr` (creatures), `mys` (mystery), `cave`,
+`prop` (props a body passes).
 
 ## 4. Catalogue
 
@@ -231,8 +232,6 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_ui_menu_open` | menu opens | 2 | 0.8 | no | 0.5 | UI | P | Heavy book-like stone tablet opening, soft low slide with a warm muffled wooden thump at the end, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_menu_close` | menu closes | 2 | 0.7 | no | 0.5 | UI | P | Soft low slide of a stone tablet closing with a gentle muffled thump on felt, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_tab` | tab switch | 3 | 0.5 | no | 0.6 | UI | P | Quick soft page-like shuffle of thick paper and a tiny wooden tap, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
-| `sfx_ui_radial_open` | radial menu opens | 2 | 0.6 | no | 0.5 | UI | P | Soft airy low whoosh of cloth swept in a circle, gentle and round, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
-| `sfx_ui_radial_select` | radial entry selected | 3 | 0.5 | no | 0.6 | UI | P | Single low wooden knock on a thick oak table top, short and soft, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_slider` | slider step | 2 | 0.5 | no | 0.6 | UI | P | Deep soft tick of a wooden peg pressed into a padded board, very short low tock, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_error` | error / not possible | 2 | 0.5 | no | 0.6 | UI | P | Two soft low dull knocks on a wooden table, gentle negative feedback, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_pause` | pause in / out | 2 | 1 | no | 0.4 | UI | P | Soft low warm breath of air settling into stillness with a deep muffled wooden tone, calm, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
@@ -248,6 +247,10 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_ui_fusion_open` | fusion altar opens | 2 | 1 | no | 0.4 | UI | P | Ancient stone altar awakening, two stone bowls grinding softly into place and a warm low hum rising, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_fusion_close` | fusion altar closes | 2 | 0.8 | no | 0.4 | UI | P | Stone altar going dormant, bowls settling softly and a warm low hum fading, muffled, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_ui_count_tick` | numbers count up | 2 | 0.5 | no | 0.6 | UI | P | Tiny soft muffled wooden tick, very short, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_wheel_tick` | mode wheel: an entry turned | 4 | 0.5 | no | 0.6 | UI | P | One deep soft detent of a thick wooden dial turning one notch against a padded leather stop, very short low dull tock like a knuckle on a felt-covered block, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_wheel_mode` | mode wheel: mode switched | 2 | 0.6 | no | 0.6 | UI | P | A heavy wooden dial thrown over to its next position, a short leather creak and a full muffled wooden clack, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_wheel_layer` | mode wheel: layer switched | 2 | 0.5 | no | 0.6 | UI | P | A small wooden slide pushed one step along a leather track, short soft brush and a light muffled tap, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
+| `sfx_ui_wheel_refuse` | mode wheel: a locked mode or entry | 2 | 0.5 | no | 0.6 | UI | P | A wooden dial held back by its catch, one short dull blocked knock that does not turn, clearly audible, warm and rounded, low-mid tone, no glass, no metal, no crystal, no high frequencies, dry |
 | `sfx_codex_open` | Dämmerkodex opens | 2 | 1.5 | no | 0.5 | UI | P | Heavy old leather-bound book opening, thick cover creak and pages fanning, close-mic, dry |
 | `sfx_codex_close` | Dämmerkodex closes | 2 | 1 | no | 0.5 | UI | P | Heavy old book closing with a soft leather thump, close-mic, dry |
 | `sfx_codex_page` | page turn | 6 | 0.7 | no | 0.6 | UI | P | Single thick parchment page turning in an old book, crisp paper flip, close-mic, dry |
@@ -354,6 +357,13 @@ base pitch; the player uses the neutral set.
 | `sfx_cr_slime_idle` | slime idle wobble | 3 | 1 | no | 0.5 | SFX | P | Small jelly slime wobbling in place, gentle gloopy jiggle with a tiny glassy shimmer, cute, dry, isolated |
 | `sfx_cr_slime_hurt` | slime hit | 3 | 0.5 | no | 0.6 | SFX | P | Small jelly slime hit, squishy splat with a tiny high squeak, close-mic, dry, isolated |
 | `sfx_cr_slime_death` | slime dies | 2 | 1 | no | 0.6 | SFX | P | Small jelly slime bursting into droplets, wet pop and a fading glassy ring, close-mic, dry, isolated |
+| `sfx_cr_slime_spit_swell` | slime swells before it spits | 3 | 1 | no | 0.6 | SFX | P | Small jelly slime swelling up with air, rising wet gurgle and a stretching rubbery creak that builds for one second, a dewy glassy ring inside the goo, close-mic, dry, isolated |
+| `sfx_cr_slime_spit` | slime flings its lump of gel | 4 | 0.5 | no | 0.6 | SFX | P | Small jelly slime spitting out a lump of goo, sharp wet pop and a short gooey whoosh, tiny glassy ring, close-mic, dry, isolated |
+| `sfx_cr_slime_lump_hit` | gel lump bursts where it lands | 4 | 0.5 | no | 0.6 | SFX | P | Lump of thick jelly splatting on the ground, short wet smack with flying droplets, tiny glassy ring, close-mic, dry, isolated |
+| `sfx_cr_slime_bubble` | idle variant: a bubble pops at the tip | 3 | 0.5 | no | 0.5 | SFX | P | Single thick bubble rising through jelly and popping at the top, round gloopy blip and a tiny glassy plink, cute, close-mic, dry, isolated |
+| `sfx_cr_slime_leaf` | sprout form lands (its leaves shake) | 3 | 0.5 | no | 0.5 | SFX | P | Small tuft of fresh leaves shaking once as a jelly body lands, short soft leafy rustle with a little wet wobble, close-mic, dry, isolated |
+| `sfx_cr_slime_sizzle` | magma form lands | 3 | 0.5 | no | 0.5 | SFX | P | Hot crusted lump of magma touching the ground, short sharp sizzle with a dull stony thud and a few ember crackles, close-mic, dry, isolated |
+| `sfx_cr_slime_duck` | puddle form runs flat under a blow | 3 | 0.5 | no | 0.5 | SFX | P | Jelly blob suddenly flattening into a puddle, quick wet slurp and a flat watery splat, tiny glassy ring, close-mic, dry, isolated |
 | `sfx_cr_moos_idle` | Moosling idle murmur | 4 | 1.2 | no | 0.5 | SFX | P | Tiny friendly moss creature murmuring softly, warm little coo with a hollow wooden flute breath and leaf rustle, cute, close-mic, dry |
 | `sfx_cr_moos_happy` | Moosling happy | 3 | 1 | no | 0.5 | SFX | P | Tiny friendly moss creature chirping happily, soft bright trill with a hollow wooden flute tone, cute, close-mic, dry |
 | `sfx_cr_moos_walk` | Moosling steps | 4 | 0.5 | no | 0.6 | SFX | P | Tiny soft mossy footsteps pattering on the ground with leafy rustle, close-mic, dry, isolated |
@@ -374,6 +384,11 @@ base pitch; the player uses the neutral set.
 | `sfx_cr_glut_puddle_loop` | burning slag puddle (4 s) | 1 | 4 | yes | 0.5 | SFX | P | Small puddle of burning slag, steady low sizzle and ember crackle, dry, no music |
 | `sfx_cr_glut_hurt` | Glutkäfer hit | 3 | 0.5 | no | 0.6 | SFX | P | Armored beetle struck, hard shell crack with a shrill chitter and ember burst, close-mic, dry |
 | `sfx_cr_glut_death` | Glutkäfer dies | 2 | 1.5 | no | 0.5 | SFX | P | Armored fire beetle collapsing, shell plates crumbling into cooling slag with a dying hiss, close-mic, dry |
+| `sfx_cr_glut_vent` | Glutkäfer airs its wing cases (idle variant) | 3 | 1.1 | no | 0.6 | SFX | P | Armored beetle opening its hard wing cases, two short dry rattling flutters of chitin plates, then the plates clacking shut, a small ember crackle underneath, close-mic, dry |
+| `sfx_cr_glut_groom` | Glutkäfer cleans a fore claw (idle variant) | 3 | 1.5 | no | 0.6 | SFX | P | Armored beetle nibbling its claw with hard mandibles, two short runs of dry chitin clicks and scrapes, a small ember crackle underneath, close-mic, dry |
+| `sfx_cr_glut_sense` | Glutkäfer scents the air (idle variant) | 3 | 1.2 | no | 0.6 | SFX | P | Armored beetle probing the air, a short dry chittering trill and a few separate mandible taps, hard chitin, a small ember crackle underneath, close-mic, dry |
+| `sfx_cr_glut_fidget` | Glutkäfer shifts its feet on the spot (idle variant) | 3 | 0.6 | no | 0.6 | SFX | P | Armored beetle shifting on the spot, four quick hard leg clicks on slag and a short shell creak, close-mic, dry |
+| `sfx_cr_glut_turn` | Glutkäfer turns in quick steps (fight) | 3 | 0.5 | no | 0.6 | SFX | P | Armored beetle spinning round fast on six legs, a hasty burst of hard clicking legs scrabbling over ash and slag, close-mic, dry |
 | `sfx_cr_snipe_glide` | Eisschnepfe glides | 3 | 2 | no | 0.4 | SFX | P | Bird of prey gliding silently overhead, soft air rush with faint tinkling ice crystals, dry |
 | `sfx_cr_snipe_perch` | Eisschnepfe on a ledge (idle) | 2 | 1 | no | 0.5 | SFX | P | Crystal-feathered bird shifting on an icy ledge, faint crackle of frost and tiny glassy chimes, close-mic, dry |
 | `sfx_cr_snipe_shriek` | Eisschnepfe dive cry | 3 | 1 | no | 0.5 | SFX | P | Sharp piercing cry of a hunting raptor, cold and glassy with an icy hiss, close-mic, dry |
@@ -381,6 +396,19 @@ base pitch; the player uses the neutral set.
 | `sfx_cr_snipe_wing` | Frostfieder-Hieb | 3 | 0.8 | no | 0.5 | SFX | P | Powerful wing beat scattering sharp ice shards, whoosh and tinkling crystal spray, close-mic, dry |
 | `sfx_cr_snipe_hurt` | Eisschnepfe hit | 3 | 0.5 | no | 0.5 | SFX | P | Crystal bird struck, short glassy squawk and cracking ice feathers, close-mic, dry |
 | `sfx_cr_snipe_death` | Eisschnepfe dies | 2 | 1.5 | no | 0.5 | SFX | P | Crystal-feathered bird shattering into ice fragments that tinkle to the ground, close-mic, dry |
+| `sfx_cr_snipe_flap` | Eisschnepfe wing beat (flap, climb, hover) | 4 | 0.5 | no | 0.5 | SFX | P | Single strong wing beat of a large bird of prey with crystal feathers, one deep whoosh of air with a light glassy rustle of ice feathers, close-mic, dry |
+| `sfx_cr_snipe_takeoff` | Eisschnepfe takes off | 3 | 0.8 | no | 0.5 | SFX | P | Crystal-feathered raptor launching off an icy ledge, a scrape of claws on ice, then two heavy wing beats with tinkling ice feathers, close-mic, dry |
+| `sfx_cr_snipe_land` | Eisschnepfe lands | 3 | 0.8 | no | 0.5 | SFX | P | Crystal-feathered raptor braking with spread wings and touching down, a flutter of air, claws clicking on frozen stone, feathers folding with a glassy rustle, close-mic, dry |
+| `sfx_cr_snipe_call` | Eisschnepfe calls in flight (variant) | 3 | 1.2 | no | 0.5 | SFX | P | Long cold call of a raptor circling overhead, clear glassy tone falling in pitch with an icy shimmer, dry |
+| `sfx_cr_snipe_shiver` | Eisschnepfe shivers its feathers in flight (variant) | 2 | 0.8 | no | 0.5 | SFX | P | A shiver running through crystal feathers in flight, quick rattling cascade of small ice crystals chiming against each other, close-mic, dry |
+| `sfx_cr_snipe_preen` | Eisschnepfe preens (perch variant) | 2 | 1.2 | no | 0.5 | SFX | P | Bird drawing its beak through crystal feathers, scraping strokes with small glassy clicks, close-mic, dry |
+| `sfx_cr_snipe_shake` | Eisschnepfe shakes the rime off (perch variant) | 2 | 0.8 | no | 0.5 | SFX | P | Bird shaking frost off its body, brisk rattling flutter of ice feathers and a sprinkle of tiny ice grains falling, close-mic, dry |
+| `sfx_cr_snipe_stretch` | Eisschnepfe stretches a wing (perch variant) | 2 | 1.2 | no | 0.5 | SFX | P | Bird stretching one wing wide, slow creak of ice and feathers fanning open with glassy ticks, then folding back, close-mic, dry |
+| `sfx_cr_snipe_listen` | Eisschnepfe listens (perch variant) | 2 | 0.8 | no | 0.5 | SFX | P | Alert bird raising its head, two short curious glassy chirps with a tiny frost crackle, close-mic, dry |
+| `sfx_cr_snipe_turn` | Eisschnepfe turns with a hop (startled) | 2 | 0.5 | no | 0.5 | SFX | P | Startled bird hopping round on the spot, a quick burst of fluttering wings and claws scrabbling on ice, close-mic, dry |
+| `sfx_cr_snipe_salvo_charge` | Eissplitter-Salve telegraph | 3 | 0.8 | no | 0.5 | SFX | P | Crystal feathers fanning out and charging with frost, rising glassy ringing and crackling ice building in tension, close-mic, dry |
+| `sfx_cr_snipe_salvo` | Eissplitter-Salve fling | 3 | 0.6 | no | 0.5 | SFX | P | Wings whipping forward and flinging sharp ice shards, hard whoosh with a volley of thin whistling crystal darts, close-mic, dry |
+| `sfx_cr_snipe_shard_hit` | Eissplitter shard shatters | 4 | 0.5 | no | 0.5 | SFX | P | Small ice shard shattering on impact, sharp brittle crack and a short sprinkle of tinkling fragments, close-mic, dry |
 | `sfx_cr_newt_creep` | Kiesel-Molch creeps | 4 | 1 | no | 0.6 | SFX | P | Heavy stone-armored newt creeping over rocks, slow scraping claws and pebbles rattling on its back, close-mic, dry |
 | `sfx_cr_newt_graze` | Kiesel-Molch grazes moss | 3 | 1.2 | no | 0.6 | SFX | P | Lizard nibbling moss off a rock, soft tearing and slow chewing, close-mic, dry |
 | `sfx_cr_newt_curl` | curls into a boulder | 2 | 1 | no | 0.5 | SFX | P | Stone-armored creature curling into a ball, grinding stone plates locking together with a deep thunk, close-mic, dry |
@@ -433,6 +461,31 @@ base pitch; the player uses the neutral set.
 | `sfx_cr_gaia_hurt` | Gaiathyr hit (hit react, stagger) | 5 | 1 | no | 0.5 | SFX | L | Giant stone creature struck hard, sharp crack of rock chipping and a short deep throaty grunt of pain, stone chips scattering, close-mic, dry |
 | `sfx_cr_gaia_calm` | Gaiathyr calmed: sinks down and bows (end of the fight) | 5 | 4 | no | 0.3 | SFX | L | Ancient stone giant letting out a long deep throaty sigh and settling down onto the ground, rock joints grinding to rest, a low mineral hum slowly dying away |
 
+Earth elemental, the Geröllwächter (user 2026-10-10: grinding stone and rubble, a deep growl as its voice, a bright
+resinous ring for its amber; no animal sound). Cued by `ElementalActor.sound` (`sfx_cr_elem_<element>_<event>`):
+
+| ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
+|---|---|---|---|---|---|---|---|---|
+| `sfx_cr_elem_earth_assemble` | the heap puts itself together (assemble, 2.1 s) | 3 | 2.5 | no | 0.6 | SFX | L | A heap of heavy rocks grinding and rising off the ground one after another, stones clacking into place, a swirling rush of dust and gravel building up, ending in a low rocky growl, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_fall_apart` | it falls back into a heap (fall_apart, 1.6 s) | 3 | 2.0 | no | 0.6 | SFX | L | A whirl of dust dying down while heavy rocks drop one by one onto a pile, stones thudding and clattering on stone, gravel trickling out, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_whirl_loop` | its whirl turns while it is up (loop at the figure) | 1 | 15 | yes | 0.4 | SFX | L | Clearly audible steady whirl of dust and gravel grinding round and round, pebbles rattling and sand hissing in a circling rush with a low stony rumble, full and present, no music, no voices |
+| `sfx_cr_elem_earth_hurt` | a hit lands on it | 4 | 0.8 | no | 0.6 | SFX | L | A hard blow cracking against a boulder, stone chips flying off, a short low rocky grunt, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_phase_change` | below half health it rears up (phase_change, 1.6 s) | 3 | 2.5 | no | 0.6 | SFX | L | A rock creature sagging with a slow stony groan, then rearing up with a deep grinding roar of rocks, its dust whirl surging wider, amber crystals ringing with a bright resinous chime, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_death` | its stones burst apart and rain down (death, 1.7 s) | 3 | 2.5 | no | 0.6 | SFX | L | A boulder creature bursting apart with a sharp rocky crack, stones raining down and thudding onto the ground in a wide heap, a last bright resinous crystal ring fading, gravel settling, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_blow_throw` | the fist is thrown (blow, launch pose) | 4 | 0.8 | no | 0.6 | SFX | L | A heavy stone fist hurled through the air, a short deep whoosh with a gritty rattle of pebbles, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_blow_hit` | the thrown fist strikes the ground | 4 | 1.2 | no | 0.6 | SFX | L | A heavy stone fist smashing into rocky ground, deep compact thud, stone cracking and chips scattering, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_fist_pull` | the stuck fist works itself loose | 3 | 1.0 | no | 0.6 | SFX | L | A stone fist wrenched out of cracked rock, grinding twist, a pop of loosened stones and gravel falling back, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_blow_catch` | the hand comes back to the body | 3 | 0.7 | no | 0.6 | SFX | L | A heavy rock caught and locked back into place, short solid stone clack with a dull thump, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_slam_hit` | both fists come down (ground slam) | 4 | 1.8 | no | 0.6 | SFX | L | Two massive stone fists slamming the ground together, earth-shaking boom, rock splitting, a ring of rubble and dust bursting outward, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_rush_start` | it gathers itself for the whirl rush | 3 | 1.6 | no | 0.6 | SFX | L | A dust whirl winding up fast and tearing forward, gravel roaring and rocks grinding as a heavy mass rams ahead, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_rush_hit` | the rush rams somebody | 3 | 0.8 | no | 0.6 | SFX | L | A heavy mass of rock ramming into a body, blunt hard thud with a spray of gravel, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_throw` | the splinters leave its hand (splinter throw) | 3 | 0.8 | no | 0.6 | SFX | L | Three sharp crystal shards flung through the air, quick triple whoosh with a bright resinous glassy ring, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_splinter_hit` | a splinter hits | 4 | 0.6 | no | 0.6 | SFX | L | A sharp amber crystal shard striking and shattering, bright brittle crack with tiny fragments tinkling on stone, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_columns_start` | it digs into the ground and heaves (rock columns) | 3 | 1.4 | no | 0.6 | SFX | L | A stone hand digging into rock and heaving upward, deep grinding scrape, the ground groaning and cracking open, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_column_hit` | one rock column breaks out of the ground | 4 | 1.0 | no | 0.6 | SFX | L | A rock column bursting up out of stone ground, sharp crack and a deep upward thrust of grinding rock, rubble scattering at its foot, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_shell_start` | it pulls its stones tight (stone shell) | 3 | 1.4 | no | 0.6 | SFX | L | Slabs of rock torn up from the ground and pulled tight round a body, grinding stone closing in and locking with heavy clacks, close-mic, dry, isolated |
+| `sfx_cr_elem_earth_shell_hit` | the shell bursts outward as a ring | 3 | 1.6 | no | 0.6 | SFX | L | A shell of rock slabs bursting outward in all directions, explosive stony crack, slabs flying and crashing down in a ring, a bright resinous crystal ring on top, close-mic, dry, isolated |
+
 ### 4.11 Mystery, Ancients, night and caves
 
 | ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
@@ -458,6 +511,20 @@ base pitch; the player uses the neutral set.
 | `sfx_cave_trickle` | stones trickle down | 3 | 1.5 | no | 0.5 | Ambience | P | Small stones and grit trickling down a rock wall in a cave, dry, isolated |
 | `sfx_cave_rumble` | deep cave rumble | 2 | 4 | no | 0.3 | Ambience | P | Deep distant rumble moving through rock underground, ominous and slow |
 | `sfx_cave_breath` | cave "breathes" (unease) | 2 | 4 | no | 0.3 | Ambience | P | Low slow airflow through a dark cave passage like a giant breathing, hollow and eerie |
+
+### 4.12 Props a body passes (user 2026-10-09: natural, dry, close)
+
+Played by `PropTouches` when a moving body touches a prop.
+
+| ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
+|---|---|---|---|---|---|---|---|---|
+| `sfx_prop_rustle_reed` | a body walks or swims through reeds and water plants | 4 | 0.6 | no | 0.6 | SFX | P | A person brushing past tall dry reeds and cattail stalks at a lake shore, stiff stalks swishing and clacking lightly against each other, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_rustle_bush` | a body pushes through a bush | 4 | 0.7 | no | 0.6 | SFX | P | A person pushing through a dense leafy bush, full rustle of many leaves and thin twigs bending and springing back, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_rustle_leafy` | a body walks through a leafy cover plant (flowers, ferns) | 4 | 0.5 | no | 0.6 | SFX | P | A leg brushing through a small fern and soft flower stems, short gentle swish of fresh green leaves, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_rustle_dry` | a body walks through a dry cover plant (thorn bush, seed stalks) | 4 | 0.5 | no | 0.6 | SFX | P | A leg brushing through brittle dry stalks and withered twigs, short crisp papery crackle and scrape, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_bump_tree` | a body runs into a tree | 3 | 0.7 | no | 0.6 | SFX | P | A small person bumping a shoulder into a tree trunk, dull soft wooden thud followed by a short shiver of leaves above, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_bump_cactus` | a body runs into a cactus | 3 | 0.6 | no | 0.6 | SFX | P | A small person bumping into a thick fleshy cactus, dull hollow watery thump with a light scratch of spines on leather, close-mic, dry, no reverb, isolated game foley |
+| `sfx_prop_leaf_plop` | floating leaves are pushed aside | 3 | 0.5 | no | 0.6 | SFX | P | A floating lily pad pushed aside on calm pond water, single small soft plop and a tiny lapping ripple, close-mic, dry, no reverb, isolated game foley |
 
 ## 5. Generation workflow
 
@@ -503,7 +570,7 @@ resource system).
 | `SpotLoops` | Positional loops at the nearest spots around the local player (budget per kind, spacing, gliding anchors, muffled at home); base of `LiquidSounds` (streams, lake shores, waterfalls, lava) and `RuinSounds` (the hum at the nearest glowing ruin piece, `sfx_mys_ruin_hum`) |
 
 Hooks: footsteps, landing and wading (`FootstepDust`), rift tool (lasso
-loop, confirm/refusal, energy, slash and hits, undo/redo, radial,
+loop, confirm/refusal, energy, slash and hits, undo/redo,
 discoveries, lore), artefact panels (open/close per artefact, store/take/
 quick-store, core upgrade), fusion (crucibles, ready breath, hold loop,
 results, discovery, wrong pair), bed/sleep/wake, respawn, ladder rungs,

@@ -61,6 +61,7 @@ func clear() -> void:
 ## anything else changes the world).
 func begin(actor: String) -> void:
 	builds.terrain.edits.journal = {"columns":{},"props":[]}
+	builds.terrain.hollows.journal = {"columns":{}}
 	builds.layer.journal = {"plates":{},"pieces":{}}
 	_open = {"actor":actor,"matter":(matter_of.call(actor) as Dictionary).duplicate(),"energy":float(energy_of.call(actor))}
 
@@ -73,11 +74,17 @@ func end() -> bool:
 	var props: Array = edits.journal.props if edits.journal is Dictionary else []
 	var plates: Dictionary = layer.journal.plates if layer.journal is Dictionary else {}
 	var pieces: Dictionary = layer.journal.pieces if layer.journal is Dictionary else {}
+	var hollows := builds.terrain.hollows
+	var hollowed: Dictionary = hollows.journal.columns if hollows.journal is Dictionary else {}
+	hollows.journal = null
 	edits.journal = null
 	layer.journal = null
 	if _open.is_empty(): return false
 	var actor: String = _open.actor
-	var step := {"columns":{},"plates":{},"pieces":{},"props":props.duplicate(),"final":false}
+	var step := {"columns":{},"hollows":{},"plates":{},"pieces":{},"props":props.duplicate(),"final":false}
+	for column: Vector2i in hollowed:
+		var after := hollows.snapshot(column)
+		if after!=hollowed[column]: step.hollows[column] = [hollowed[column],after]
 	for column: Vector2i in columns:
 		var after := edits.snapshot(column)
 		if after!=columns[column]: step.columns[column] = [columns[column],after]
@@ -93,7 +100,7 @@ func end() -> bool:
 	step["matter"] = _change(_open.matter,matter_of.call(actor))
 	step["energy"] = maxf(0.0,float(_open.energy)-float(energy_of.call(actor)))
 	_open = {}
-	if (step.columns as Dictionary).is_empty() and (step.plates as Dictionary).is_empty() \
+	if (step.columns as Dictionary).is_empty() and (step.hollows as Dictionary).is_empty() and (step.plates as Dictionary).is_empty() \
 			and (step.pieces as Dictionary).is_empty() and props.is_empty(): return false
 	var stack: Array = _undo.get(actor,[])
 	stack.append(step)
@@ -113,6 +120,8 @@ static func _change(before: Dictionary, after: Dictionary) -> Dictionary:
 
 ## Validates and applies an {intent_id, actor, op: "undo" / "redo"} intent.
 ## {ok, reason, revision, op, changed: Array[Vector2i] terrain columns,
+##  hollowed: Array[Vector2i] columns whose hollows changed,
+##  flowed: Array[Vector2i] columns whose water changed,
 ##  chunks: Array[Vector2i] structure chunks, regrow: [[chunk, key]] props
 ##  back in the world, removed_props: [key] props gone again}
 func submit(intent: Variant) -> Dictionary:
@@ -151,6 +160,11 @@ func _check(actor: String, step: Dictionary, back: bool) -> String:
 	var layer := builds.layer
 	for column: Vector2i in step.columns:
 		if edits.snapshot(column)!=step.columns[column][from]: return "changed"
+	for column: Vector2i in step.hollows:
+		if builds.terrain.hollows.snapshot(column)!=step.hollows[column][from]: return "changed"
+		if not builds.may_build(actor,column): return "protected"
+		# The hollows that come back still need their roof (A4.8 tunnels).
+		if not TerrainHollows.valid(step.hollows[column][to],_ground(step,column,to)): return "changed"
 	for key: Vector3i in step.plates:
 		if not _same(layer.plates_in(StructureLayer.chunk_of(Vector2i(key.x,key.z))).get(key),step.plates[key][from]): return "changed"
 	for id: String in step.pieces:
@@ -159,6 +173,9 @@ func _check(actor: String, step: Dictionary, back: bool) -> String:
 		if not builds.may_build(actor,column): return "protected"
 		var now := _height(column,step.columns[column][from])
 		var goal := _height(column,step.columns[column][to])
+		# Ground that sinks again must leave every hollow under it its roof.
+		var held: PackedInt32Array = step.hollows[column][to] if step.hollows.has(column) else builds.terrain.hollows.spans(column)
+		if not TerrainHollows.valid(held,goal): return "changed"
 		if goal>now:
 			if _clashes(step,column,now,goal): return "changed"
 			if builds.buries([column],now,goal): return "occupied"
@@ -222,20 +239,30 @@ func _apply(step: Dictionary, back: bool) -> Dictionary:
 	for column: Vector2i in step.columns:
 		edits.restore(column,step.columns[column][to],next)
 		changed.append(column)
+	var hollowed: Array[Vector2i] = []
+	for column: Vector2i in step.hollows:
+		builds.terrain.hollows.set_spans(column,step.hollows[column][to],next)
+		hollowed.append(column)
 	var chunks := {}
+	# Columns whose ground or solid pieces changed: the water follows.
+	var ground: Array = changed.duplicate()
 	for key: Vector3i in step.plates:
 		var column := Vector2i(key.x,key.z)
 		var goal: Variant = step.plates[key][to]
 		if goal is Vector4i: layer.put_plate(column,key.y,goal,next)
 		else: layer.remove_plate(column,key.y,next)
 		chunks[StructureLayer.chunk_of(column)] = true
+		ground.append(column)
 	for id: String in step.pieces:
 		var goal: Dictionary = step.pieces[id][to]
 		var now := layer.remove_piece(id,next)
-		if not now.is_empty(): chunks[StructureLayer.chunk_of(now.column)] = true
+		if not now.is_empty():
+			chunks[StructureLayer.chunk_of(now.column)] = true
+			ground.append_array(StructureLayer.piece_footprint(now))
 		if goal.is_empty(): continue
 		layer.put_piece(goal.duplicate(true),next)
 		chunks[StructureLayer.chunk_of(goal.column)] = true
+		ground.append_array(StructureLayer.piece_footprint(goal))
 	var regrow := []
 	var gone: Array[String] = []
 	for entry: Array in step.props:
@@ -246,7 +273,7 @@ func _apply(step: Dictionary, back: bool) -> Dictionary:
 			edits.remove(entry[0],entry[1],next)
 			gone.append(entry[1])
 	edits.revision = maxi(edits.revision,next)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"chunks":chunks.keys(),"regrow":regrow,"removed_props":gone}
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":builds.terrain.flow(ground),"chunks":chunks.keys(),"regrow":regrow,"removed_props":gone}
 
 ## Same value of the same type (plates: Vector4i or null).
 static func _same(a: Variant, b: Variant) -> bool:
@@ -270,4 +297,4 @@ func _schema(intent: Variant) -> String:
 	return "" if intent.op in OPS else "invalid"
 
 static func reject(reason: String) -> Dictionary:
-	return {"ok":false,"reason":reason,"revision":-1,"changed":[],"chunks":[],"regrow":[],"removed_props":[]}
+	return {"ok":false,"reason":reason,"revision":-1,"changed":[],"hollowed":[],"flowed":[],"chunks":[],"regrow":[],"removed_props":[]}

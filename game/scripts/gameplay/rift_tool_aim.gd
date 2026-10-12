@@ -5,7 +5,16 @@ extends RefCounted
 ## cutaway hides; on the locked plane while the level lock is on), setting
 ## the tool's target column, level, structure and pipette target.
 
+## Where the mouse aim comes from. LIVE: the real pointer while it lies in
+## the focused game window (user 2026-10-10: a pointer outside the window or
+## over another application aims at nothing, so no reach ring or cell outline
+## appears for it). HELD: the pointer wherever it is (review captures that
+## steer it in a window without focus). PARKED: never (captures of the world
+## itself).
+enum Pointer {LIVE, HELD, PARKED}
+
 var tool: RiftTool
+var pointer := Pointer.LIVE
 
 ## Target under the mouse, or the controller reticle around the player.
 ## Stable across levels (user feedback 2026-09-26: the selection flickered
@@ -54,6 +63,9 @@ func update() -> void:
 		_aim_hit(seen if not seen.is_empty() else drop)
 		return
 	var mouse := tool.get_viewport().get_mouse_position()
+	if not _pointer_aims(mouse):
+		_aim_none()
+		return
 	var from: Vector3 = tool.app.camera.project_ray_origin(mouse)
 	var along: Vector3 = tool.app.camera.project_ray_normal(mouse)
 	if (locked or drawing) and absf(along.y)>0.01:
@@ -63,7 +75,18 @@ func update() -> void:
 			return
 	_aim_hit(_ray(from,along*200.0,mask))
 
-## A physics ray that passes through geometry the housing cutaway hides.
+## True while the pointer at `mouse` (viewport coordinates) aims the tool.
+## Without a real display (headless runs) there is no pointer to lose.
+func _pointer_aims(mouse: Vector2) -> bool:
+	if pointer!=Pointer.LIVE or not DisplaySettingsAdapter.has_display(): return pointer!=Pointer.PARKED
+	return pointer_in_window(tool.get_window().has_focus(),mouse,tool.get_viewport().get_visible_rect())
+
+## The LIVE rule: the window has the focus and the pointer lies in its view.
+static func pointer_in_window(focused: bool, mouse: Vector2, view: Rect2) -> bool:
+	return focused and view.has_point(mouse)
+
+## A physics ray that passes through geometry the housing cutaway hides or
+## the depth view dithers.
 func _ray(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
 	var view: StructurePresenter = tool.world.structure_view
 	var space := tool.get_world_3d().direct_space_state
@@ -74,7 +97,7 @@ func _ray(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(start,end,mask))
 		if hit.is_empty() or view==null: return hit
 		var structure := (hit.collider as Node).has_meta("structure_chunk")
-		if not view.cutaway.hides(hit.position,structure): return hit
+		if not view.cutaway.hides(hit.position,structure) and not view.depth_view.hides(hit.position): return hit
 		start = (hit.position as Vector3)+direction*0.02
 	return {}
 
@@ -102,6 +125,12 @@ func _aim_hit(hit: Dictionary) -> void:
 		return
 	var point: Vector3 = hit.position
 	var inside := point-(hit.normal as Vector3)*RiftTool.AIM_INSET
+	# A tunnel's floor, wall or ceiling is no target of the works on the
+	# land's top (they would change the ground above it, unseen); the work
+	# Graben aims there (tunnel package 3).
+	if tool.world.ground.roofed(point+(hit.normal as Vector3)*RiftTool.AIM_INSET):
+		_aim_none()
+		return
 	tool.target_point = point
 	tool.target_column = TerrainEdits.column_at(inside.x,inside.z)
 	tool.target_level = tool.world.authority.height(tool.target_column)

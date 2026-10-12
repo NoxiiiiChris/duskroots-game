@@ -1,26 +1,45 @@
 class_name WorldGait
 extends RefCounted
-## How the ground of a GeneratedWorld is crossed: "wade" (shallow water,
-## flooded edits), "stream" (water at lake level that wades visibly but never
-## slowed, Field.holds_lake), "pond" (ponds, lava), "swim" (deep water),
-## "trudge" (snow and swamp ground, built snow; never a plate, a floor or a
-## world prop's paving) or "" (plain ground). The gait sets the player's
-## speed factor and gait clip.
+## How the ground of a GeneratedWorld is crossed: "wade" (shallow water, the
+## lake's water over edited ground, pools of the water model), "stream"
+## (a stream's water at lake level, Field.holds_lake: it wades visibly),
+## "brook" (flowing stream water, a generated stream's or a course of the
+## water model: the plain clips, with splashes), "pond" (ponds, lava, also
+## the water model's), "swim" (deep water), "trudge" (snow and swamp ground,
+## built snow; never a plate, a floor or a world prop's paving), "bush" (a
+## bush walked through, user 2026-10-08: the plain clips, slower) or ""
+## (plain ground). The gait sets the player's speed factor and gait clip.
 
 ## Wading speed factor on shallow water cells; ponds and lava slow a little less.
 const SHALLOW_SPEED := 0.55
 const POND_SPEED := 0.7
-## Snow and swamp slow the stride.
+## Snow and swamp slow the stride, and so does stream water (user
+## 2026-10-01: everywhere, also at lake level).
 const TRUDGE_SPEED := 0.85
+const STREAM_SPEED := 0.85
+## A bush is walked through like stream water (user 2026-10-08).
+const BUSH_SPEED := 0.85
 ## Speed factor per gait. Deep water is closed off; swimming keeps the full
 ## speed until its mechanic is decided.
-const SPEED := {"":1.0,"wade":SHALLOW_SPEED,"pond":POND_SPEED,"stream":1.0,"trudge":TRUDGE_SPEED,"swim":1.0}
+const SPEED := {"":1.0,"wade":SHALLOW_SPEED,"pond":POND_SPEED,"stream":STREAM_SPEED,"brook":STREAM_SPEED,"trudge":TRUDGE_SPEED,"bush":BUSH_SPEED,"swim":1.0}
+## The gaits of open water (lava too is a "pond").
+const WATER := ["wade","stream","brook","pond","swim"]
 ## Biomes and built materials whose ground is trudged through.
 const TRUDGE_BIOMES := ["snow","swamp"]
 const TRUDGE_MATERIALS := ["snow"]
 
 static func at(world: GeneratedWorld, position: Vector3) -> String:
+	# A tunnel's floor is plain dry ground whatever lies on the land above it.
+	if world.ground.roofed(position): return ""
 	var column := TerrainEdits.column_at(position.x,position.z)
+	# The water model's water (TerrainWater, A4.8): a filled pit wades like a
+	# shore, lava like a pond, a course's flowing water like any stream.
+	var liquid: Variant = world.ground.liquid_at(column)
+	if liquid!=null:
+		var flags := (liquid as Vector4i).z
+		if flags&TerrainWater.FLAG_LAVA: return "pond"
+		if flags&TerrainWater.FLAG_POOL: return "wade"
+		return "brook" if _in_stream(position,(liquid as Vector4i).x) else ""
 	if world.edits.has_column(column):
 		# Edited ground: flooded columns wade like a shallow shore.
 		var value := world.edits.column(column)
@@ -32,8 +51,41 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if kind=="water_deep": return "swim"
 	if kind=="water_shallow":
 		return "stream" if cell.has("stream") and str(cell.get("biome",""))!="water" else "wade"
-	if TerrainAsh.live_lava(world,cell) or world.pool_at(position.x,position.z).get("kind","")=="pond": return "pond"
-	return "trudge" if str(cell.get("biome","")) in TRUDGE_BIOMES and _on_terrain(world,position) else ""
+	if TerrainAsh.live_lava(world,cell) or TerrainPools.open_water(world.pool_at(position.x,position.z)): return "pond"
+	var bed := _bed(world,position,cell)
+	if not bed.is_empty() and _in_stream(position,int(bed.level)): return "brook"
+	if str(cell.get("biome","")) in TRUDGE_BIOMES and _on_terrain(world,position): return "trudge"
+	return "bush" if world.prop_field.in_bush(position) else ""
+
+## Whether a snow layer lies where a body at `position` stands: the ground
+## it trudges through is snow (the biome's, or built snow), not swamp.
+static func in_snow(world: GeneratedWorld, position: Vector3) -> bool:
+	if at(world,position)!="trudge": return false
+	# Edited ground is trudged through only as built snow.
+	return world.edits.has_column(TerrainEdits.column_at(position.x,position.z)) or str(world.cell_at(position.x,position.z).get("biome",""))=="snow"
+
+## Whether a resident cell is a generated stream's that still carries open
+## water (not lava, not frozen: a snow stream or a bed in a frozen lake, not
+## dried by the water model).
+static func _brook(world: GeneratedWorld, cell: Dictionary) -> bool:
+	if not cell.has("stream") or cell.has("lava") or str(cell.get("kind",""))=="ice" or TerrainContourStream.frozen(cell): return false
+	return world.water==null or not world.water.dry.has(Vector2i(int(cell.x),int(cell.y)))
+
+## The generated stream cell carrying open water whose bed the ground under
+## `position` lies on ({} without one): where a higher bed bows into the next
+## cell with its round step, the higher cell (TerrainNaturalField.bed_cell),
+## else the cell the position lies in (`cell`).
+static func _bed(world: GeneratedWorld, position: Vector3, cell: Dictionary) -> Dictionary:
+	var owner := world.authority.natural.bed_cell(Vector2(position.x,position.z)) if world.authority!=null and world.authority.natural!=null else TerrainNaturalField.NO_BED
+	if owner!=TerrainNaturalField.NO_BED and owner!=Vector2i(int(cell.get("x",0)),int(cell.get("y",0))):
+		var other := world.cell_at((float(owner.x)+0.5)*TerrainPresenter.CELL_METRES,(float(owner.y)+0.5)*TerrainPresenter.CELL_METRES)
+		if not other.is_empty(): cell = other
+	return cell if _brook(world,cell) else {}
+
+## Whether a body at `position` stands in the water of a stream bed at
+## `level` (its banks inside the cell, and a plate over it, lie higher).
+static func _in_stream(position: Vector3, level: int) -> bool:
+	return position.y<=TerrainContourStream.surface(level)
 
 ## Standing on the terrain itself: not on a built plate or floor above it
 ## and not on paving (user 2026-10-02: no snow or mud lies on it).
@@ -47,7 +99,31 @@ static func _on_terrain(world: GeneratedWorld, position: Vector3) -> bool:
 static func on_paving(world: GeneratedWorld, position: Vector3) -> bool:
 	return world.is_inside_tree() and GroundCoverProps.on_paving(world.get_tree(),position)
 
-## Water surface height over `position` (NAN without water).
+## Water surface height over `position` (NAN without water): a lake's or a
+## pool's, and a brook's over its bed (TerrainContourStream.surface).
 static func water_level(world: GeneratedWorld, position: Vector3) -> float:
-	var water: int = world.authority.water(TerrainEdits.column_at(position.x,position.z))
+	if world.ground.roofed(position): return NAN
+	var column := TerrainEdits.column_at(position.x,position.z)
+	var liquid: Variant = world.ground.liquid_at(column)
+	var water: int = world.authority.water(column)
+	if liquid!=null:
+		var value: Vector4i = liquid
+		# A pool of the water model stands at its own surface, a course's
+		# water over its ground.
+		if value.z&TerrainWater.FLAG_POOL: water = value.x
+		elif water==TerrainEdits.NO_WATER and value.z&TerrainWater.FLAG_LAVA==0: return TerrainContourStream.surface(value.x)
+	elif water==TerrainEdits.NO_WATER:
+		var bed := _bed(world,position,world.cell_at(position.x,position.z))
+		if not bed.is_empty(): return TerrainContourStream.surface(int(bed.level))
 	return NAN if water==TerrainEdits.NO_WATER else float(water)*TerrainEdits.STEP_METRES
+
+## Surface height of the lava over `position` (NAN without lava): a lava
+## pool's or course's of the water model, a lava stream's over its bed.
+static func lava_level(world: GeneratedWorld, position: Vector3) -> float:
+	if world.ground.roofed(position): return NAN
+	var liquid: Variant = world.ground.liquid_at(TerrainEdits.column_at(position.x,position.z))
+	if liquid!=null:
+		var value: Vector4i = liquid
+		return TerrainContourStream.surface(value.x) if value.z&TerrainWater.FLAG_LAVA else NAN
+	var cell := world.cell_at(position.x,position.z)
+	return TerrainContourStream.surface(int(cell.level)) if TerrainAsh.live_lava(world,cell) else NAN

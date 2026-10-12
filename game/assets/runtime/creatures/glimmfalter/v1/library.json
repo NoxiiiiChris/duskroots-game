@@ -1,0 +1,303 @@
+{
+ "schema_version": 2,
+ "character": "glimmfalter",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_128",
+ "frame_size": [
+  128,
+  128
+ ],
+ "pivot": [
+  64,
+  112
+ ],
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "flutter": true,
+  "glide": true,
+  "scatter": true,
+  "sit": true,
+  "takeoff": false,
+  "land": false,
+  "hurt": false,
+  "death": false
+ },
+ "timing_ms": {
+  "flutter": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "glide": [
+   200,
+   200,
+   200
+  ],
+  "scatter": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "sit": [
+   400,
+   300,
+   400,
+   300
+  ],
+  "takeoff": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "land": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "hurt": [
+   100,
+   100,
+   100
+  ],
+  "death": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   200,
+   200,
+   400
+  ]
+ },
+ "height_px": {
+  "flutter": [
+   -24,
+   -24,
+   -24,
+   -24,
+   -24,
+   -24
+  ],
+  "glide": [
+   -24,
+   -24,
+   -24
+  ],
+  "scatter": [
+   -24,
+   -24,
+   -24,
+   -24
+  ],
+  "sit": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "takeoff": [
+   0,
+   -3,
+   -12,
+   -24
+  ],
+  "land": [
+   -24,
+   -9,
+   0,
+   0
+  ],
+  "hurt": [
+   -24,
+   -24,
+   -24
+  ],
+  "death": [
+   -24,
+   -24,
+   -24,
+   -24,
+   -24,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "flutter": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "glide": [
+   0,
+   0,
+   0
+  ],
+  "scatter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sit": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "takeoff": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "land": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "hurt": [
+   0,
+   0,
+   0
+  ],
+  "death": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "events": {
+  "land": {
+   "touch_ms": 200
+  },
+  "death": {
+   "fall_ms": [
+    100,
+    500
+   ],
+   "land_ms": 500,
+   "dust_ms": 500
+  }
+ },
+ "frame_semantics": {
+  "flutter": [
+   "top",
+   "through",
+   "bottom",
+   "top.2",
+   "through.2",
+   "bottom.2"
+  ],
+  "glide": [
+   "hold",
+   "tremble",
+   "tremble.2"
+  ],
+  "scatter": [
+   "up",
+   "down",
+   "up.2",
+   "down.2"
+  ],
+  "sit": [
+   "roof",
+   "opening",
+   "half_open",
+   "closing"
+  ],
+  "takeoff": [
+   "open",
+   "wings_up",
+   "first_beat",
+   "flying"
+  ],
+  "land": [
+   "brake",
+   "sink",
+   "touch",
+   "fold"
+  ],
+  "hurt": [
+   "knocked",
+   "crumple",
+   "recover"
+  ],
+  "death": [
+   "knocked",
+   "crumple",
+   "tumble",
+   "tumble.2",
+   "tumble.3",
+   "on_ground",
+   "twitch",
+   "still"
+  ]
+ },
+ "pose_style": {
+  "flutter": "neutral",
+  "glide": "neutral",
+  "scatter": "neutral",
+  "sit": "neutral",
+  "takeoff": "neutral",
+  "land": "neutral",
+  "hurt": "neutral",
+  "death": "neutral"
+ },
+ "pixel_size": 0.0079,
+ "ground_anchor": [
+  64,
+  112
+ ],
+ "camera_elevation_deg": 25.0,
+ "runtime": {
+  "note": "game presentation of the Glimmfalter (exported into library.json runtime): the clip it rests in and its flight table as FragmentFlight reads it (flight: per way of flying its loop; no curve clips, so it turns an octant on the beat; no change clips, a way of flying follows the other on the beat). pace_mps are the user's paces of 2026-10-09 (the swarm wanders, it scatters); the glide has none of its own",
+  "rest_clip": "sit",
+  "flight": {
+   "modes": {
+    "flutter": {
+     "loop": "flutter"
+    },
+    "glide": {
+     "loop": "glide"
+    },
+    "scatter": {
+     "loop": "scatter"
+    }
+   },
+   "changes": {},
+   "variants": {}
+  },
+  "pace_mps": {
+   "flutter": 0.7,
+   "scatter": 3.0
+  }
+ }
+}

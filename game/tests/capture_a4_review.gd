@@ -87,13 +87,9 @@ func run() -> void:
 	print("fence ",_structure("place",{"kind":"fence","cells":fence,"rot":0}).ok)
 	await _settle()
 	# 1) Outside, Shape mode: pylons and the boundary line.
-	tool.set_mode(0)
+	tool.set_action("shape")
 	await _stand(home+Vector2i(6,13))
 	await _shot("1_base_outside")
-	# 2) Radial with the Bauten ring.
-	tool.radial_open = true
-	await _shot("2_radial_bauten")
-	tool.radial_open = false
 	# 3) Placing: a door ghost at the cursor.
 	tool.set_build("door")
 	tool.target_column = home+Vector2i(12,9)

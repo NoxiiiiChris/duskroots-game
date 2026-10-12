@@ -107,6 +107,9 @@ const UNIT := float(0x10000000)
 const MEMO_SIZE := 256
 static var _memo := {}
 static var _offsets := {}
+## Both caches are read from the chunks' generation tasks too
+## (WorldPropPlan): one reader or writer at a time.
+static var _lock := Mutex.new()
 
 ## The ruin pieces standing in a chunk, and within `reach` round it, as
 ## scatter candidates ({prop, x, z, flip false, biome, key, own: inside the
@@ -209,11 +212,19 @@ static func _slot(digest: String, index: int) -> int:
 ## disc. Null without one. Cached by generator and `digest`.
 static func _spot(field: TerracedWorldGenerator.Field, catalog: WorldPropCatalog, digest: String, centre: Vector2, site: Dictionary, turn: int, share: float, within: Rect2) -> Variant:
 	var memo := field.owner.identity()+"/"+digest
-	if not _memo.has(memo):
-		if _memo.size()>=MEMO_SIZE: _memo.clear()
+	_lock.lock()
+	var known: Variant = _memo.get(memo)
+	_lock.unlock()
+	if known==null:
+		# Searched outside the lock: two tasks may search one spot at once,
+		# and find the same.
 		var found: Variant = _search(field,catalog,centre,site,turn,share,within)
-		_memo[memo] = {} if found==null else {"at":found}
-	return _memo[memo].get("at")
+		known = {} if found==null else {"at":found}
+		_lock.lock()
+		if _memo.size()>=MEMO_SIZE: _memo.clear()
+		_memo[memo] = known
+		_lock.unlock()
+	return (known as Dictionary).get("at")
 
 static func _search(field: TerracedWorldGenerator.Field, catalog: WorldPropCatalog, centre: Vector2, site: Dictionary, turn: int, share: float, within: Rect2) -> Variant:
 	var layout: Array = site.pieces
@@ -236,16 +247,21 @@ static func _search(field: TerracedWorldGenerator.Field, catalog: WorldPropCatal
 
 ## The cell offsets within SHIFT, nearest first (ties by row, then column).
 static func _nearest_first(metres: float) -> Array:
-	if not _offsets.has(metres):
-		var offsets: Array[Vector2i] = []
-		var cells := ceili(SHIFT/metres)
-		for y in range(-cells,cells+1):
-			for x in range(-cells,cells+1):
-				if Vector2(x,y).length()*metres<=SHIFT: offsets.append(Vector2i(x,y))
-		offsets.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-			return a.length_squared()<b.length_squared() or (a.length_squared()==b.length_squared() and (a.y<b.y or (a.y==b.y and a.x<b.x))))
-		_offsets[metres] = offsets
-	return _offsets[metres]
+	_lock.lock()
+	var known: Variant = _offsets.get(metres)
+	_lock.unlock()
+	if known!=null: return known
+	var offsets: Array[Vector2i] = []
+	var cells := ceili(SHIFT/metres)
+	for y in range(-cells,cells+1):
+		for x in range(-cells,cells+1):
+			if Vector2(x,y).length()*metres<=SHIFT: offsets.append(Vector2i(x,y))
+	offsets.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.length_squared()<b.length_squared() or (a.length_squared()==b.length_squared() and (a.y<b.y or (a.y==b.y and a.x<b.x))))
+	_lock.lock()
+	_offsets[metres] = offsets
+	_lock.unlock()
+	return offsets
 
 ## A piece's offset from its site's centre (world, m), the layout turned by
 ## `turn` steps of 45 degrees.

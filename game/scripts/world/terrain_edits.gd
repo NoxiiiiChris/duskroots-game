@@ -22,14 +22,16 @@ extends RefCounted
 const CHUNK_COLUMNS := 32
 const COLUMN_METRES := 0.5
 const STEP_METRES := 0.25
-## Absolute limits (user decisions): -8 m .. +48 m (raised from 32 m with
-## the taller mountains, 2026-09-29).
-const MIN_HEIGHT := -32
+## Absolute limits (user decisions): -16 m (A4.8, 2026-09-30, from -8 m:
+## the depth forms reach 16 m) .. +48 m (raised from 32 m with the taller
+## mountains, 2026-09-29).
+const MIN_HEIGHT := -64
 const MAX_HEIGHT := 192
 const NO_WATER := TerrainContourMesher.NO_WATER
 const SOFT := TerrainContourMesher.SOFT
 const HARD := TerrainContourMesher.HARD
-## A natural-height column that only holds flood water (no shape change).
+## A natural-height column that only holds a pool of the water model (no
+## shape change). Window-only (TerrainWater.merge_pools): never stored.
 const WATER_ONLY := 2
 const REGION_CHUNKS := 8
 const MAGIC := "DKED"
@@ -206,8 +208,11 @@ func load_folder(folder: String) -> Dictionary:
 			revision = maxi(revision,int(decoded.chunks[owner].revision))
 	return {"ok":true,"message":""}
 
-## Writes every changed region atomically. Returns {ok, message}.
-func flush(folder: String) -> Dictionary:
+## Writes every changed region atomically. Returns {ok, message}. With a
+## `plan` (RegionCommit: {moves, removes}) the temp files are written and
+## checked, their moves and the removals only listed: the commit carries
+## them out and calls flushed().
+func flush(folder: String, plan: Variant = null) -> Dictionary:
 	if _dirty_regions.is_empty(): return {"ok":true,"message":""}
 	var error := DirAccess.make_dir_recursive_absolute(folder)
 	if error!=OK: return {"ok":false,"message":"Edit folder: "+error_string(error)}
@@ -217,6 +222,9 @@ func flush(folder: String) -> Dictionary:
 		for owner: Vector2i in chunks:
 			if region_of(owner)==region and not (chunks[owner].columns.is_empty() and removed(owner).is_empty()): owned[owner] = chunks[owner]
 		if owned.is_empty():
+			if plan is Dictionary:
+				if FileAccess.file_exists(path): (plan.removes as Array).append(path)
+				continue
 			if FileAccess.file_exists(path) and DirAccess.remove_absolute(path)!=OK: return {"ok":false,"message":"Cannot remove "+path}
 			_dirty_regions.erase(region)
 			continue
@@ -229,10 +237,17 @@ func flush(folder: String) -> Dictionary:
 		if FileAccess.get_file_as_bytes(temp)!=bytes:
 			DirAccess.remove_absolute(temp)
 			return {"ok":false,"message":"Edit file verification failed"}
+		if plan is Dictionary:
+			(plan.moves as Array).append([temp,path])
+			continue
 		error = DirAccess.rename_absolute(temp,path)
 		if error!=OK: return {"ok":false,"message":"Edit file rename: "+error_string(error)}
 		_dirty_regions.erase(region)
 	return {"ok":true,"message":""}
+
+## A commit carried this store's planned moves out (RegionCommit).
+func flushed() -> void:
+	_dirty_regions.clear()
 
 static func region_name(region: Vector2i) -> String:
 	return "r.%d.%d.dked" % [region.x,region.y]
@@ -310,7 +325,7 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 		for k in range(count):
 			var index := buffer.get_u16()
 			var value := Vector3i(buffer.get_16(),buffer.get_u8(),buffer.get_16())
-			if index>=CHUNK_COLUMNS*CHUNK_COLUMNS or value.x<MIN_HEIGHT or value.x>MAX_HEIGHT or value.y>WATER_ONLY: return {}
+			if index>=CHUNK_COLUMNS*CHUNK_COLUMNS or value.x<MIN_HEIGHT or value.x>MAX_HEIGHT or value.y>HARD: return {}
 			var local := Vector2i(index%CHUNK_COLUMNS,index/CHUNK_COLUMNS)
 			if chunk.columns.has(local): return {}
 			chunk.columns[local] = value

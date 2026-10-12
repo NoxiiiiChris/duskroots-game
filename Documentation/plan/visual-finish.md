@@ -51,6 +51,14 @@ glow is an additive shader effect (nothing blooms); night fireflies/wisps in
 three unlinked wind concepts, and `wind_strength` in
 `world_prop_wind.gdshader` is never set.
 
+Removed on 2026-10-11 (user, during the performance clean-up): the ambient
+drifting particles (leaves, petals, seeds, dust, snow, fireflies, wisps,
+sparks, embers), the leaves falling from tree crowns (`TreeLeafEmitter`)
+and the rain's drops. They return reworked with this plan's
+post-processing. `WindParticles` only switches waterfall spray and steam
+on near the focus now; the weather state `rain` and what reads it stay.
+The particle textures and the registry's particle entries are kept.
+
 ### 16.2 Tier 1: biggest mood gain, cheap
 
 1. **Dusk as the signature.** Time-of-day keyframes (dawn, day, golden hour,
@@ -173,7 +181,7 @@ classic pixel art:
   nearest filter), only if R1 + R2 are not enough and only after measuring.
   The user decides once R1 + R2 run in the game ("depends", 2026-09-29).
 - **R4 Wet reflections.** Puddles and wet ground mirror lamps, rift glow and
-  lightning as short stepped streaks (extends `terrain_puddle.gdshader`);
+  lightning as short stepped streaks (extends the one water surface, `terrain_water_surface.gdshaderinc`);
   ice mirrors dimmer and dithered.
 - **R5 Glints.** Crystals, ice, wet stone and the rift core catch the sun or
   moon with a stepped pixel glint that moves with the light.

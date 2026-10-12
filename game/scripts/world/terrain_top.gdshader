@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_moss.gdshaderinc"
 #include "res://scripts/world/terrain_stone_moss.gdshaderinc"
@@ -55,7 +56,7 @@ uniform int lake_bed_of[12];
 uniform float bed_wobble = 0.6;
 uniform float bed_wobble_metres = 1.3;
 // This chunk's cells plus the border ring (10x10): R = biome index / 255,
-// G = terrace level (0.25 m steps) + 48 (/ 255); TerrainPresenter.LEVEL_BIAS;
+// G = terrace level (0.25 m steps) + 64 (/ 255, a float map); TerrainPresenter.LEVEL_BIAS;
 // B = 0.5 on stream cells with their own water, 0.625 on lava cells, 1 on
 // stream cells whose water is the lake's (TerrainPresenter.STREAM_OWN /
 // STREAM_LAVA / STREAM_LAKE; read against STREAM_FLAG / LAKE_FLAG and
@@ -80,7 +81,9 @@ uniform float blend_metres = 0.9;
 uniform float jitter = 0.32;
 // Edge readability (2026-09-24): a dark outline where the terrace drops
 // away, a light lip just inside it, and a stepped contact shade at the foot
-// of the next wall up. Distances come from the contour mesher (metres).
+// of the next wall up. Only real edges (a drop of 0.5 m or more) draw them
+// (user 2026-10-07: the single 0.25 m steps of a slope drew a line each).
+// Distances come from the contour mesher (metres).
 uniform float outline_metres = 0.07;
 uniform float lip_metres = 0.14;
 uniform float outline_dark = 0.5;
@@ -115,8 +118,7 @@ uniform vec3 crack_ember_color : source_color = vec3(0.35, 0.09, 0.04);
 uniform float crack_glow = 1.3;
 uniform float crack_pulse_speed = 0.6;
 uniform float crack_pulse_steps = 3.0;
-// Distance to this terrace's own drop edge, and to the next wall's foot.
-varying float edge_metres;
+// Distance to the foot of the next wall up that rises 0.5 m or more.
 varying float foot_metres_left;
 // Distance to the nearest real edge (a drop of 0.5 m or more).
 varying float real_edge_metres;
@@ -132,7 +134,6 @@ vec4 overlay_color(int set, vec2 uv) {
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	surface_level = UV2.x;
-	edge_metres = UV2.y;
 	foot_metres_left = COLOR.a;
 	real_edge_metres = UV.x;
 }
@@ -151,7 +152,7 @@ void fragment() {
 	// Negative UV2.x: flooded ground (player edits) draws the lake bed.
 	bool bed = surface_level < -0.5;
 	float surface = abs(surface_level);
-	// UV2.x = level + 48 + 1 (TerrainPresenter.LEVEL_BIAS), map G = level + 48.
+	// UV2.x = level + 64 + 1 (TerrainPresenter.LEVEL_BIAS), map G = level + 64.
 	float own_level = surface > 0.5 ? (surface - 1.0) / 255.0 : own.g;
 	// Score each biome of the same-level 3x3 neighbourhood; on the way, the
 	// lava heat of the ash cracks: 1 on lava cells (any level), falling off
@@ -253,7 +254,7 @@ void fragment() {
 	}
 	float macro = terrain_macro(p);
 	// Edges on whole texels: the outline and lip read as pixel lines.
-	float edge = floor(edge_metres * TERRAIN_TEXELS + 0.5) / TERRAIN_TEXELS;
+	float edge = floor(real_edge_metres * TERRAIN_TEXELS + 0.5) / TERRAIN_TEXELS;
 	float shade = 1.0;
 	// Flooded ground keeps no outline/lip: it would shine through the water.
 	// Neither does the lake's own bed, nor a stream's where the lake holds
@@ -281,6 +282,7 @@ void fragment() {
 		}
 	}
 	ALBEDO = albedo;
+	EMISSION += cave_memory_emission(albedo, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

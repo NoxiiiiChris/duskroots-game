@@ -63,7 +63,7 @@ func run() -> void:
 
 ## One lasso stroke over a filled rectangle from the ground at `start`.
 func _stroke(mode: int, style: String, material: String, start: Vector2i, size: Vector2i, steps: int) -> void:
-	tool.set_mode(mode)
+	tool.set_action(["shape","dissolve","fight"][mode])
 	tool.set_template(0)
 	tool.style = style
 	if not material.is_empty(): tool.set_material(material)
@@ -82,6 +82,7 @@ func _stroke(mode: int, style: String, material: String, start: Vector2i, size: 
 
 func _point_at(point: Vector3) -> void:
 	var screen: Vector2 = app.camera.unproject_position(point)
+	app.tool.aimer.pointer = RiftToolAim.Pointer.HELD
 	Input.warp_mouse(screen)
 	var motion := InputEventMouseMotion.new()
 	motion.position = screen

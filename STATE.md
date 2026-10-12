@@ -1,4 +1,4 @@
-# Duskroots state — 2026-10-06
+# Duskroots state — 2026-10-11
 
 At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
 detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
@@ -12,26 +12,31 @@ test, then the alpha release (Steam Playtest app, date open).
 
 - Phases A1 to A4.5 and A4.7 (terrain v6, closed 2026-09-30).
 - Rifthollow: 31 clips plus the movement batch (wade, trudge, stagger,
-  knockback, death, respawn, swim); planned locomotion, runtime v4.
-- World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`,
-  `BlowHold`.
-- Locomotion rework: shared foundation, Moosling (runtime v4) and Rifthollow.
+  knockback, death, respawn, swim, the way through a rift); planned locomotion, runtime v5.
+- World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`, `BlowHold`.
+- Locomotion rework, complete (2026-10-09): foundation, Moosling, Rifthollow, Fadenfuchs,
+  Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (hops by a gait table, gel spit, v4;
+  forms by element: sprout, magma, puddle, halo with a glow shader and real light).
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
-- World props batch 1, plants for the bare biomes, volcanic set, basalt rock
-  set, rock recolour; code graph; mode wheel concept (`tools/ui_concepts/`).
-- Setup (2026-10-06): lean `CLAUDE.md`, role agents in `.claude/agents/`, the
-  `workflow-core` mod (`~/mods/`) for model routing and the usage line.
+- World props batch 1, bare-biome plants, volcanic and basalt sets, rock recolour,
+  water plants; props answer bodies, wind, weather, with touch sounds (`sfx_prop_*`).
+- Code graph; mode wheel concept (`tools/ui_concepts/`); setup of 2026-10-06 (lean
+  `CLAUDE.md`, role agents, the `workflow-core` mod for model routing and usage).
 
 ## In progress
 
-- A4.8 depth, water and caves, branch `claude/kind-meitner-c1d093`: organic
-  depth forms, mountain shape rework, visibility, cliff drops, caves; part 6 is
-  the mode wheel in the game.
-- Locomotion rework: Fadenfuchs approved on branch
-  `claude/great-mclaren-a7a115`; open are Kiesel-Molch, Glutkäfer, Eisschnepfe
-  and Slime, one session each.
+- A4.8: caves with discovery, the way through a rift, finds (placeholders), light islands, wall spots and own mobs
+  built (world.md §3.2), earth elemental on its test stage (v1), three cave creatures in the game (play test open); tunnels: hollow layer, bodies, view and light built (2 of 3); next the tool Graben.
+- A4.95 menu codex: menus, settings, loading, element symbols in `main`
+  (2026-10-09); open: controls (after the wheel), world prewarm, final check.
+- Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
+  the play test. `test_eisschnepfe_gaits` wobbles (touch pose height, 3 of 6 runs red).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
+- Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
+  split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
+- Ability icons, player HUD, status effects (schema 9), creature bars, world cold: done and in `main`
+  (2026-10-11, played by the user); `Documentation/plan/ability-icons.md`. Later: effect sounds, effects on mobs.
 
 ## Next
 
@@ -43,18 +48,13 @@ A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
-- Sounds in the backlog: plant rustle, ember crackle, blows of the Ancients.
-- Ancients: Gaiathyr's fight (test values), the 127 MB export in git, the
-  `ancient_actor.gd` split (590 lines) together with Nerevyth.
+- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt. Promo clip 03 awaits its capture release.
+- Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due:
+  `ancient_actor.gd` (590 lines, with Nerevyth), `fragment_mob.gd` (600 lines).
 - World contact, known limits: ponds slow a body but do not count as water; a
   45 degree facing snap at a walk's start.
-- Carried over from A4.7, not decided: material warm-up at world start.
-- Promo clip 03 waits for the capture release; mode wheel: keys and gamepad.
 
 ## Validation
 
-`python3 tools/check.py` runs the Godot import, the file audits, the roadmap
-check and `game/tests/`. The old suites were deleted on 2026-09-29 by the
-user's decision; each phase adds the tests that guard it. Performance is not
-checked during development; findings for the final test are collected in
-`Documentation/progress/performance.md`.
+`python3 tools/check.py`: Godot import, file audits, roadmap check and `game/tests/` (each phase adds
+the tests that guard it). Performance is not checked during development (`Documentation/progress/performance.md`).
