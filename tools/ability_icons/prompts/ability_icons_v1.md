@@ -188,7 +188,93 @@ the game.
    square block that shows the same pattern as the stamp's face.
 ```
 
-The Rissgeflecht nodes follow with the tree (A6) as sheets T1 to T4.
+### The Rissgeflecht's nodes (user 2026-10-12)
+
+Of the tree's 36 nodes and 6 seams, 14 are carried by discs that exist (the
+six keystone spells, the four focus forms, four seam spells). The other 28 get
+a symbol of their own on sheets N1 to N4; the user sent the proposals to the
+sheets as listed ("Vorschläge so zeichnen lassen", readability before fitting
+the world) and judges every picture on its snapped disc. N4's spare cells hold
+second takes of the symbols that were least certain. The feather stays
+Glide's alone, so the Light cut is a chisel.
+
+**N1 nodes: shape and dissolve (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Wide reach [teal]: one open hand reaching to the right, fingers spread,
+   two short straight motion lines behind the wrist.
+2. Great loop [teal]: a lasso: one large open rope loop lying wide, its rope
+   end trailing to the lower left.
+3. Bold shapes [teal]: a stone arch: two short pillars joined by a round arch
+   of wedge stones, open in the middle.
+4. Framework [teal]: a thick horizontal beam resting on one post at its left
+   end and jutting far to the right, one diagonal strut under it.
+5. Layer lore [teal]: three flat slabs stacked with small gaps between them,
+   seen slightly from above, each slab a different tone.
+6. Light cut [teal]: a chisel pointing to the lower right, one small bright
+   spark at its tip.
+7. Rich harvest [teal]: a sickle with a curved blade, one ear of grain lying
+   across it.
+8. Fine sieve [teal]: a round sieve seen at an angle with a visible mesh,
+   four grains falling below it.
+9. Depth sense [teal]: a plumb line: a cord hanging straight from the top
+   with a pointed weight at its end.
+```
+
+**N2 nodes: dissolve, fight, body, bind (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Parting art [teal]: a wedge driven from above into a square block that
+   splits into two halves.
+2. Calm breath [teal]: a pair of lungs, simple and symmetrical, with a short
+   windpipe.
+3. Pull-up [teal]: one hand gripping the edge of a stone ledge from below.
+4. Firm step [teal]: one sturdy boot seen from the side, standing on a short
+   ground line.
+5. Soft fall [teal]: a plump square cushion with one thick arrow pointing
+   down onto it.
+6. Toughness [teal]: a heart covered by a riveted armour plate.
+7. Deep reserve [teal]: a round-bellied vial with a stopper, a lightning bolt
+   inside it.
+8. Firm loop [teal]: a rope tied into one tight knot, both ends sticking out.
+9. Quick bind [teal]: a stopwatch seen from the front with one hand and a
+   button on top.
+```
+
+**N3 nodes: bind, resonance, seam (3 x 3, key colour flat magenta #ff00ff)**
+
+```
+1. Calm hand [teal]: one closed eye: a curved lid line with lashes pointing
+   down.
+2. Strong bond [teal]: a heart with a paw print in its middle.
+3. Field gift [teal]: a paw print with one bright four-point star above it.
+4. Keen sense [teal]: three pulse rings around one bright dot, the rings open
+   at the bottom.
+5. Wide view [teal]: a spyglass of three tubes pointing to the upper right.
+6. Eagerness [teal]: an open book seen from the front with one bright
+   four-point star above its pages.
+7. Fusion sense [teal]: two drops leaning towards each other and merging into
+   one where they touch.
+8. Long echo [teal]: an hourglass with sand in both halves.
+9. Shard burst [teal]: a stone bursting apart, three pointed shards flying to
+   the right.
+```
+
+**N4 nodes: seam and second takes (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. In step [teal]: one boot print and one paw print side by side.
+2. Light cut, a second take [teal]: a cube whose upper corner is sliced
+   cleanly off by one thin curved cut line.
+3. Quick bind, a second take [teal]: a rope loop with one small wing on its
+   side.
+4. Calm breath, a second take [teal]: a curling cloud of breath, three soft
+   round swirls drifting to the right.
+5. Strong bond, a second take [teal]: two thick chain links locked into each
+   other.
+6. Soft fall, a second take [teal]: a round puff of cloud with one thick
+   arrow pointing down into it.
+```
 
 ### The wheel's other icons (user 2026-10-11)
 
