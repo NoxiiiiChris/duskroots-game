@@ -37,22 +37,22 @@ test, then the alpha release (Steam Playtest app, date open).
 - Ability icons, player HUD, status effects (schema 9), creature bars, world cold: done and in `main`
   (2026-10-11, played by the user); `Documentation/plan/ability-icons.md`. Later: effect sounds, effects on mobs.
 - Rissgeflecht look (branch `feature/energy-tree-design`): hanging roots under the figure, own screen (mockups); 28 node symbols in icon atlas v4; `plan/progression.md` §6.2.
+- Performance clean-up: packages 1 to 6 in `main` (2026-10-11). On `feature/perf-streaming` (its `Documentation/plan/performance.md`): 6s, the Slime's sprite sheets, off until
+  seen in a window; 6e, built 2026-10-12: the engine in `.tools/Godot.app` is Godot 4.6 built from source with two patches (no per-frame GL timestamp queries: standing 19.6 -> 11.4 ms
+  on macOS; GDScript's exit cleanup), 4.5.2 kept beside it. Open: the Windows reading, 5b (draw spikes), 7 (settings, frame cap, terrain shadows); the aim is a constant 60 FPS.
 
 ## Next
 
-A4.9 (rest of the magic and ash biomes, mockups first), the movement package
-(swim, pull-up, glide) after A4.8, then A5 co-op core, A5.5 map and compass,
-A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
+A4.9 (rest of the magic and ash biomes, mockups first), the movement package (swim, pull-up, glide) after A4.8,
+then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Open points
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
 - Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt. Promo clip 03 awaits its capture release.
-- Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due:
-  `ancient_actor.gd` (590 lines, with Nerevyth), `fragment_mob.gd` (600 lines).
-- World contact, known limits: ponds slow a body but do not count as water; a
-  45 degree facing snap at a walk's start.
+- Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due: `ancient_actor.gd` (590 lines, with Nerevyth), `fragment_mob.gd` (600 lines).
+- World contact, known limits: ponds slow a body but do not count as water; a 45 degree facing snap at a walk's start.
 
 ## Validation
 
