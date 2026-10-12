@@ -968,3 +968,162 @@ straight walk of at most a minute in a small window with the editor
 binary; they show late frames and spikes; nothing was read capped, in full
 screen, in a release build with the display awake, over a long session or
 on Windows. A median of 12.5 ms is not a minimum of 60 frames a second.
+
+## Package 7's readings in a window, 2026-10-12 (evening): the full screen, the cap, the release build, the heat
+
+**State read.** The user's word that evening: the readings are taken on the
+real, current game. `main` (`a4cc1723d`) was merged into the branch
+(`fe278663b`; one conflict, `CLAUDE.md`'s command list, both sides kept);
+after an import the suites of the modules both sides touched pass:
+`test_world_generation_config` 31, `test_terrain_shadow_mesh` 14,
+`test_hollows` 66, `test_tunnel_bodies` 35, `test_player_motion` 59
+(`--fixed-fps 60`), `test_stream_caches` 17, `test_chunk_plans` 22,
+`test_cover_fingerprint` 21 checks (the fingerprint unchanged).
+
+**Tools.** `tests/measure_play.gd` replaces the scratch tool of the closeout:
+a walk or a stand in the window state a player has (window mode, monitor,
+cap, vsync and shadow step applied through the game's own settings
+adapters), one row a frame, and at the end frames a second (mean, 1 % low,
+minimum), the frame's median, p95, p99 and maximum, the shares over one and
+two 60 Hz refreshes, the phases, the streaming step with its slowest job,
+memory and the yardstick. `tools/perf/play/run_play.sh` runs one reading
+(the display's and the session's state checked first, the thermal pressure
+level awaited at 0, samples every 5 s), `reduce_log.py` prints its windows,
+`account.py` the frame's accounting from the rows. The logs and rows of this
+evening are kept in `~/godot-build/readings/2026-10-12-evening/`.
+
+**Conditions of every row below.** M4 MacBook Air, 16 GB, macOS 27, on AC
+power; two screens: an external 1920x1080 monitor at 60 Hz (the main screen,
+1x) and the built-in display in a scaled mode ("looks like 1470x956", 2x);
+seed 1, noon with the clock frozen, the scripted walk (the body slid at
+3.9 m/s along one line, its physics held), vsync off (read back 0); the
+display awake, the session unlocked, the user away from the machine (idle
+time in each log), no other Godot; each run started at thermal pressure
+level 0 plus 40 s. Level 0 is not a cold machine: the runs followed one
+another for an hour, so later runs started warmer. "Editor" is the
+repository's `.tools` build (`4.6.stable.custom_build.89cea1439`), "sampler"
+`~/godot-build/godot.exp` (the same source printing the main thread's
+cores), "release" `~/godot-build/godot.release_paths`.
+
+**How the user plays** (their `settings.cfg`, read only): exclusive full
+screen on monitor 0, vsync off, no cap, terrain shadows "efficient". Every
+reading before this evening was a 1280x800 window with the step "full".
+
+**The picture's size.** On macOS the engine draws every window at the
+largest backing scale of all attached screens
+(`platform/macos/display_server_macos.mm`: `layer.contentsScale =
+screen_get_max_scale()`). With the built-in display attached the external
+1x monitor counts as 3840x2160, and the full screen there is drawn at
+3456x2160 (16:10 inside it): 7.5 megapixels for a panel of 2.1. The built-in
+display's full screen is 2940x1837, 5.4 megapixels for a panel of 4.3.
+
+**Walks of 60 s, uncapped, editor** (in this order; each from level 0):
+
+| Case | Picture | Shadows | Frames/s | Median (ms) | Over 16.67 ms | Over 33.33 ms | 1 % low | Render phase (ms) |
+|---|---|---|---|---|---|---|---|---|
+| Window | 1280x800 | full | 76.7 | 13.01 | 3.6 % | 0.17 % | 31.2 | 9.57 |
+| Full screen, external | 3456x2160 | full | 37.3 | 27.04 | 96.2 % | 2.72 % | 16.2 | 21.24 |
+| Full screen, built-in | 2940x1837 | full | 43.5 | 22.78 | 94.1 % | 2.84 % | 15.4 | 17.42 |
+| Full screen, external (the user's) | 3456x2160 | efficient | 52.7 | 18.77 | 84.4 % | 1.52 % | 23.6 | 13.59 |
+| ... 3D picture at half size | 1728x1080 in 3456x2160 | full | 54.2 | 18.04 | 86.0 % | 1.81 % | 14.4 | 14.07 |
+| ... 3D picture at half size | 1728x1080 in 3456x2160 | efficient | 94.5 | 10.44 | 2.8 % | 0.21 % | 30.3 | 6.63 |
+| Full screen, built-in, 3D at half size | 1470x919 in 2940x1837 | full | 60.8 | 16.30 | 34.8 % | 0.96 % | 22.3 | 12.58 |
+
+The window on the merged state reads as the branch did before it (13.0 ms
+against 12.3 to 12.8): what `main` brought costs nothing measurable there.
+The half size is a trial for the cost only (`scaling_3d_scale`; the engine
+scales up with a linear filter): on the external monitor it is the panel's
+own pixels.
+
+**Walks of 180 s, in the order taken:**
+
+| Run | Case | Frames/s, first / last 30 s | Whole run: frames/s, 1 % low | Busy part over 16.67 / 33.33 ms | Thermal level 1 from, 2 from |
+|---|---|---|---|---|---|
+| L1 | window, uncapped, sampler | 77.1 / 48.2 | 63.5, 21.5 | 30.3 % / 0.94 % | 57 s, 72 s |
+| L2 | window, cap 60, sampler | 60.0 / 49.7 | 57.1, 24.1 | 19.7 % / 0.77 % | 77 s, 97 s |
+| L5 | full screen external, efficient, uncapped, editor (the user's settings) | 53.4 / 37.3 | 42.6, 14.4 | 89.6 % / 8.51 % | 42 s, 52 s |
+| L6 | the same with the 3D picture at half size and cap 60, editor | 59.5 / 57.6 | 59.2, 25.3 | 5.2 % / 0.25 % | 86 s, 121 s |
+| L3 | window, uncapped, release | 76.9 / 52.9 | 67.6, 22.6 | 18.8 % / 0.94 % | 59 s, 74 s |
+| L4 | window, cap 60, release | 59.8 / 54.7 | 58.5, 25.4 | 10.8 % / 0.52 % | 80 s, 100 s |
+
+"Busy part" is the frame without its idle end, where a cap sleeps: under a
+cap the frame itself is 16.67 ms by construction, so half the frames are
+"over" it by the cap's own jitter (p99 of 18.6 to 20.8 ms while it holds).
+A run of the old branch state taken before the merge with the user at the
+machine (A1, window, uncapped, editor) fell the same way, 76.8 to 50.7
+frames a second; it is not a row here.
+
+**The frame's accounting** (L1, means of 30 s; the phases follow one another
+and add up to the mean frame, which medians do not):
+
+| Window | Frame (ms) | Physics scripts | Process scripts | Flush | Render phase | Ticks a frame | Yardstick (factor) | Physics scripts a tick at first speed |
+|---|---|---|---|---|---|---|---|---|
+| 0-30 s | 12.97 | 1.64 | 1.87 | 0.36 | 8.96 | 0.78 | 0.146 (1.00) | 2.10 |
+| 90-120 s | 17.11 | 5.81 | 3.08 | 0.62 | 7.37 | 1.03 | 0.270 (1.85) | 3.06 |
+| 150-180 s | 20.73 | 7.73 | 6.38 | 0.89 | 5.44 | 1.24 | 0.343 (2.35) | 2.64 |
+
+The physics scripts' growth by 4.7 is three factors that multiply out: the
+core 2.35 times slower, 1.59 times the physics ticks a frame (the frame rate
+fell), and 1.26 times the work a tick. Under the cap, with the core hardly
+slower yet, a tick's scripts went from 2.15 to 3.7 ms within 120 s (L2):
+the work grows along the walk on its own. The render phase is the main
+thread's time from the draw's begin to its end with the buffer swap:
+submitting, and waiting when the GPU is behind (9.6 ms uncapped, 2.5 ms for
+the same scene under the cap); it is not the GPU's time.
+
+**Verified.**
+- In both full screens the game is under 60 frames a second from the first
+  cold minute, with the step "full" (37 and 44) and with the user's own
+  settings (53).
+- The picture's size and the terrain's shadow are the two largest parts
+  there: on the external monitor the half-size 3D picture saves 9.0 ms (full)
+  and 8.3 ms (efficient), the step efficient 8.3 ms at full size and 7.6 ms
+  at half size; both together 27.0 to 10.4 ms.
+- No walk of 180 s holds its frame rate. The thermal pressure level reaches
+  2 within 52 to 121 s in every one, the yardstick then reads 1.5 to 3.2
+  times its first value, and the frame rate falls: uncapped in the window
+  to 48 (editor) and 53 (release), capped to 50 and 55, with the user's
+  settings in the full screen to 33 to 40.
+- While the yardstick doubled in L1 the main thread's frames began on
+  performance cores (0 to 2 % on efficiency cores for 120 s, 5 to 16 %
+  after): the performance cores themselves ran slower.
+- A cap at 60 holds 60 for 90 to 105 s in the window (the frame's work 6 to
+  7 ms, 9 to 10.5 ms idle a frame) and delays level 2 by about 25 s; it does
+  not prevent it, and the last 30 s read like the uncapped run's. The
+  physics scripts a tick are the same with and without it (2.15 against
+  2.10 ms); the yardstick reads 8 to 20 % slower under it.
+- Release against editor, both from the first window: the yardstick 0.102
+  against 0.146 ms, the physics scripts a tick 1.70 against 2.10 ms, the
+  process scripts 1.52 against 1.87 ms a frame; the frame the same while
+  the GPU bounds it (13.0 ms).
+- In the last 30 s of the uncapped window run the scripts are 14.1 of
+  20.7 ms (editor) and 10.6 of 18.9 ms (release) of the mean frame.
+
+**Likely, not proven.** That heat is what slows the cores: the level and
+the yardstick move together, and nothing else was varied. Which part heats
+the machine is open: the drawing, the main thread, or the generation tasks
+on the worker pool. One sample during L4 read the GPU 87 % utilised and the
+process on 1.5 cores.
+
+**Corrected.** The closeout's "the heat of the fanless machine: refuted"
+holds only for its runs of a minute; the readings of 12.3 to 12.8 ms were
+the first, cool minute of a small window.
+
+**Not read yet** (the user paused the window at 22:20; tomorrow): a stand of
+180 s (the drawing alone), the walk over ground already generated
+(`--pace=8`), the walk with nothing drawn (`--no-3d`: the camera's cull
+mask and the sun's shadow, no node hidden), each with the GPU's utilisation
+and the threads' CPU time sampled; `sudo powermetrics` beside them, started
+by the user (watts and core frequencies); whether vsync binds in a window
+and in each full screen; the walk by real input (`--input`: these walks hold
+the player's physics); the shadow trials below.
+
+**Prepared for the terrain's shadow** (`measure_picture_cost.gd`, unrun):
+every terrain shader discards through the housing cutaway as its first
+statement, so the engine cannot use its shared shadow material for the
+ground and runs the shaders' fragment stage in all four splits of the sun's
+shadow. Two trials leave the discard out of the shadow passes alone
+(`IN_SHADOW_PASS`, a compile-time constant in the GL renderer): the cutaway's,
+and the cutaway's with the cliff fringe's; `--pictures=<folder>` saves every
+variant with the clocks stopped and counts the pixels that differ from "as
+it is".

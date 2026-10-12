@@ -13,6 +13,9 @@ extends SceneTree
 ##     gain there) and cell by cell with every rim point kept (what a mesh
 ##     without T-junctions could carry; trials of the tool, not the game's
 ##     mesh); and each of them with its equal points shared by an index;
+##   * the terrain casting with its own shaders, the housing cutaway's discard
+##     left out of the shadow passes (IN_SHADOW_PASS), and the cliff fringe's
+##     too: what the discards themselves cost there, everything else equal;
 ##   * the ground's own meshes indexed (SurfaceTool.index: vertices equal in
 ##     every attribute are shared, so the triangles and the picture stay the
 ##     same, in the picture and in the shadow passes);
@@ -32,6 +35,11 @@ extends SceneTree
 ## measured render times (CPU side and GPU).
 ## `--only` keeps "as it is" and the variants whose name holds one of the
 ## parts: fewer variants over more rounds settle a small difference.
+## `--pictures=<folder>` saves, after the rounds, a picture of every variant
+## with the clocks stopped and the HUD hidden, counts the pixels in which it
+## differs from "as it is" and marks them in a second picture; "as it is" is
+## taken once more at the end (a count above 0 there is the scene's own
+## unrest, not a variant's).
 const CaptureStart := preload("res://tests/capture_start.gd")
 const FramePhases := preload("res://tests/frame_phases.gd")
 const SAMPLE_SECONDS := 2.0
@@ -41,6 +49,11 @@ const ROUNDS_ARGUMENT := "--rounds="
 const ONLY_ARGUMENT := "--only="
 const VSYNC_ARGUMENT := "--vsync"
 const PROFILE_ARGUMENT := "--profile"
+const PICTURES_ARGUMENT := "--pictures="
+## Frames a variant settles before its picture, and the mark of a differing pixel.
+const PICTURE_SETTLE_FRAMES := 20
+const DIFFERENCE_MARK := Color(1.0,0.0,0.25)
+const DIFFERENCE_DIM := 0.35
 const PROFILE_SECONDS := 4.0
 ## A frame that missed a 60 Hz refresh (16.7 ms).
 const LATE_MS := 20.0
@@ -74,6 +87,12 @@ const FOOT_FAR := 0.5
 enum Join {NONE,FREE,CELLWISE}
 ## Mesher surfaces that cast nothing (blended water).
 const NO_CAST: Array[String] = [TerrainContourStream.KEY,"water"]
+## The terrain shaders' discards and the same lines kept out of the shadow
+## passes (the trial "... without the cutaway in the shadow passes").
+const CUT_LINE := "if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;"
+const CUT_GUARDED := "if (!IN_SHADOW_PASS && cutaway_discards(world_pos, FRAGCOORD.xy)) discard;"
+const FRINGE_LINE := "if (below >= reach) discard;"
+const FRINGE_GUARDED := "if (!IN_SHADOW_PASS && below >= reach) discard;"
 
 var app: Node
 var world: GeneratedWorld
@@ -84,6 +103,8 @@ var _kept := {}
 var _stand_ins := {}
 ## The grounds' meshes as they are and indexed: ground -> [mesh, indexed].
 var _indexed := {}
+## The trial shaders and materials of _guard, built once: "<id>|<fringe>" -> copy.
+var _guarded := {}
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -342,6 +363,77 @@ func _stand_down() -> void:
 			node.free()
 		TerrainShadowMesh.attach(body)
 
+## Every ground draws and casts with copies of its materials whose shaders
+## leave the cutaway's discard (and with `fringe` the cliff fringe's) out of
+## the shadow passes; returns the surfaces changed. The picture stays the same.
+func _guard(fringe: bool) -> int:
+	var changed := 0
+	for ground: MeshInstance3D in _grounds():
+		for surface in range(ground.mesh.get_surface_count()):
+			var material := ground.mesh.surface_get_material(surface) as ShaderMaterial
+			if material==null or material.shader==null or not material.shader.code.contains(CUT_LINE): continue
+			var shader_key := "%d|%s" % [material.shader.get_instance_id(),fringe]
+			if not _guarded.has(shader_key):
+				var shader := Shader.new()
+				var code := material.shader.code.replace(CUT_LINE,CUT_GUARDED)
+				shader.code = code.replace(FRINGE_LINE,FRINGE_GUARDED) if fringe else code
+				_guarded[shader_key] = shader
+			var material_key := "%d|%s" % [material.get_instance_id(),fringe]
+			if not _guarded.has(material_key):
+				var copy := material.duplicate() as ShaderMaterial
+				copy.shader = _guarded[shader_key]
+				_guarded[material_key] = copy
+			ground.set_surface_override_material(surface,_guarded[material_key])
+			changed += 1
+	return changed
+
+func _unguard() -> void:
+	for ground: MeshInstance3D in _grounds():
+		for surface in range(ground.mesh.get_surface_count()): ground.set_surface_override_material(surface,null)
+
+## The pixels in which `image` differs from `base` (-1: another size); with
+## `marked` given, that picture becomes the dimmed base with them marked.
+func _differing(base: Image, image: Image, marked: Image = null) -> int:
+	if base.get_size()!=image.get_size(): return -1
+	if marked==null and base.get_data()==image.get_data(): return 0
+	var count := 0
+	for y in range(base.get_height()):
+		for x in range(base.get_width()):
+			var differs := base.get_pixel(x,y)!=image.get_pixel(x,y)
+			if differs: count += 1
+			if marked!=null: marked.set_pixel(x,y,DIFFERENCE_MARK if differs else base.get_pixel(x,y)*DIFFERENCE_DIM)
+	return count
+
+## A picture of every variant with the clocks stopped, and how far it is from
+## the first one's ("as it is"), which is taken again at the end.
+func _pictures(variants: Dictionary, folder: String) -> void:
+	app.hud.visible = false
+	app.tool_layer.visible = false
+	Engine.time_scale = 0.0
+	var base: Image
+	var names: Array = variants.keys()
+	names.append(BASE)
+	for index in range(names.size()):
+		var name: String = names[index]
+		await (variants[name][0] as Callable).call()
+		for frame in range(PICTURE_SETTLE_FRAMES): await process_frame
+		await RenderingServer.frame_post_draw
+		var image := root.get_texture().get_image()
+		var again := index==names.size()-1
+		var file := name.replace(" ","_")+("_again" if again else "")
+		image.save_png("%s/%s.png" % [folder,file])
+		if base==null: base = image
+		var count := _differing(base,image)
+		if count>0:
+			var marked := Image.create(base.get_width(),base.get_height(),false,Image.FORMAT_RGBA8)
+			_differing(base,image,marked)
+			marked.save_png("%s/%s_differs.png" % [folder,file])
+		print("PICTURE %s%s: %d of %d pixels differ from \"%s\"" % [name," (again)" if again else "",count,image.get_width()*image.get_height(),BASE])
+		await (variants[name][1] as Callable).call()
+	Engine.time_scale = 1.0
+	app.hud.visible = true
+	app.tool_layer.visible = true
+
 func _cover() -> Array:
 	var result := []
 	for body: Node in _bodies():
@@ -355,11 +447,13 @@ func run() -> void:
 	var only := PackedStringArray()
 	var vsync := false
 	var profile := false
+	var pictures := ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with(ROUNDS_ARGUMENT): rounds = maxi(1,int(argument.trim_prefix(ROUNDS_ARGUMENT)))
 		elif argument.begins_with(ONLY_ARGUMENT): only = argument.trim_prefix(ONLY_ARGUMENT).split(",",false)
 		elif argument==VSYNC_ARGUMENT: vsync = true
 		elif argument==PROFILE_ARGUMENT: profile = true
+		elif argument.begins_with(PICTURES_ARGUMENT): pictures = argument.trim_prefix(PICTURES_ARGUMENT)
 	root.size = WINDOW
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	app = load("res://scenes/main.tscn").instantiate()
@@ -405,6 +499,8 @@ func run() -> void:
 	variants["terrain casts from a stand-in with tops merged cell by cell"] = [func() -> void: _stand_in(Join.CELLWISE),func() -> void: _stand_down()]
 	variants["terrain casts from an indexed plain stand-in"] = [func() -> void: _stand_in(Join.NONE,true),func() -> void: _stand_down()]
 	variants["terrain casts from an indexed stand-in with merged tops"] = [func() -> void: _stand_in(Join.FREE,true),func() -> void: _stand_down()]
+	variants["terrain shaders without the cutaway in the shadow passes"] = [func() -> void: _guard(false),func() -> void: _unguard()]
+	variants["terrain shaders without the cutaway and the fringe in the shadow passes"] = [func() -> void: _guard(true),func() -> void: _unguard()]
 	variants["ground meshes indexed"] = [func() -> void: _use_indexed(true),func() -> void: _use_indexed(false)]
 	variants["props cast nothing"] = [func() -> void: _set_all(_casters(_props()),cast,off),func() -> void: _put_back(cast)]
 	for smaller: int in SMALLER_MAPS:
@@ -467,4 +563,5 @@ func run() -> void:
 		if name==BASE: base = frame
 		print("COST %s: frame %.1f ms (%+.1f), render %.1f ms, late frames %.0f %%; rounds %s; %s" % [name,frame,frame-base,renders[renders.size()/2],
 			lates[lates.size()/2],str(rows.map(func(row: Vector3) -> float: return snappedf(row.x,0.1))),counts[name]])
+	if not pictures.is_empty(): await _pictures(variants,pictures)
 	quit(0)
