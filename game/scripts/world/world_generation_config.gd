@@ -7,6 +7,9 @@ const DEFAULTS := {"version":1,"chunk_cells":32,"cell_metres":1.0,
 	"max_surfaces":4,"active_radius":2,"unload_radius":3,
 	"max_live_chunks":64,"jobs_per_frame":2,"local_cell_limit":4096}
 var _data: Dictionary = DEFAULTS.duplicate()
+## Set once the data has passed the checks: it is read-only from then on, so
+## no read has to check it again (the generators read it in their loops).
+var _sealed: bool = false
 
 static func from_data(value: Variant) -> WorldGenerationConfig:
 	if typeof(value)!=TYPE_DICTIONARY: return null
@@ -17,6 +20,13 @@ static func from_data(value: Variant) -> WorldGenerationConfig:
 	return config if config.valid() else null
 
 func valid() -> bool:
+	if _sealed: return true
+	if not _checked(): return false
+	_data.make_read_only()
+	_sealed = true
+	return true
+
+func _checked() -> bool:
 	if not WorldContract.exact_keys(_data,DEFAULTS.keys()): return false
 	if not WorldContract.integer(_data.version,VERSION,VERSION): return false
 	if not WorldContract.integer(_data.chunk_cells,8,64): return false

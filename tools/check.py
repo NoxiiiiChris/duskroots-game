@@ -259,6 +259,7 @@ commands = [
     # shadow step's walls gets its own.
     ('chunk-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_plans.gd']),
     ('stream-cache-tests', ['--headless', '--script', 'res://tests/test_stream_caches.gd']),
+    ('world-generation-config-tests', ['--headless', '--script', 'res://tests/test_world_generation_config.gd']),
     ('spawn-search-tests', ['--headless', '--script', 'res://tests/test_spawn_search.gd']),
     ('local-emitter-tests', ['--headless', '--script', 'res://tests/test_local_emitters.gd']),
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
