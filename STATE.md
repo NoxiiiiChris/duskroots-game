@@ -36,7 +36,7 @@ test, then the alpha release (Steam Playtest app, date open).
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
 - Ability icons, player HUD, status effects (schema 9), creature bars, world cold: done and in `main`
   (2026-10-11, played by the user); `Documentation/plan/ability-icons.md`. Later: effect sounds, effects on mobs.
-- Rissgeflecht look (branch `feature/energy-tree-design`, mockups only): hanging roots under the figure, own screen; `plan/progression.md` §6.2.
+- Rissgeflecht look (branch `feature/energy-tree-design`): hanging roots under the figure, own screen (mockups); 28 node symbols in icon atlas v4; `plan/progression.md` §6.2.
 
 ## Next
 
