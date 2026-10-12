@@ -81,7 +81,46 @@ casting form; when a refund lowers the core's rank, the last equipped
 spells leave their slots; a spell keeps its level when its node is taken
 back and set again; mastery of a form is a level per three spell levels.
 
-Open (ask the user): what a lens's "amplified" does in numbers, the respec
+### 6.2 The Riftweave screen (user 2026-10-12, look rework)
+
+The look of §6.1 (a wheel in the book, tone-map tiles) predates the disc
+icons, the mode wheel and the HUD of 2026-10-11. The user reworked it on five
+rounds of mockups at the real size (tools and how they were made:
+`tools/ui_concepts/riftweave/`; pictures in the user's inspiration folder,
+outside the repository). Everything was open, the structure too. Where this
+section and §6.1 differ, this section wins; the mechanics, the content and
+the growth rules of §6.1 stay.
+
+| Topic | Decision |
+|---|---|
+| Place | **Its own game screen in the HUD's family look, entered through the Dämmerkodex.** No longer a book spread; the Dämmerkodex keeps the chapter as the way in |
+| Shape | **Hanging roots, no wheel** (chosen over a chain wheel, a root disc and a rift stone): the player's figure stands on the ground, the element core sits under its feet, six strands hang down side by side through layers of soil, and **the layers are the rings**. The Ancients' eight sealed sockets rest in the deep below ring III |
+| World and figure | The figure stands **at its own size** and the background above the ground is **the real, live game world**. The world passes into the soil by a **stepped darkening** below the figure's feet (no broken edge, no straight cut). The same page shape is meant to serve an equipment menu later |
+| Scrolling | The page **scrolls down** to a detail area that uses the full width; the first screen shows the focused node in one line |
+| Turning ring | A **small real ring round the core** carries the lenses and turns as a whole (the rule of §6.1 stays) |
+| Seams | Five seams sit between neighbouring strands; **the sixth (Resonance and Shape) stands at both screen edges** |
+| Nodes | The 48 px disc in a bronze socket (`AbilityDisc` states: locked, unknown as the rune disc). **Stages are small diamonds on the socket's rim**, filled in the player's element. Seam, keystone and sealed sockets have frames of their own (parts sheet T1, fits as a base) |
+| Roots | **One root system drawn by Codex as a layer**; the game fills every root's vein by a mask, and **a root grows with an animation** when its node is taken. New nodes later need a redraw of the layer (accepted) |
+| Life | The bed is **alive and animated** (stepped; what glows gets real light) |
+| Pixel art | **Everything is pixel art**: beds and roots at one texel per HUD unit, discs and sockets at one texel per screen pixel, nothing smoothed. **Text stays the crisp screen font**, as in the HUD |
+| Detail area | Three fields as drafted (the node's medallion with name and button; the stages as plaques with diamond sockets; a rune tablet for the knowledge line and linked discs), **with more depth**: its content is proposed to the user first. Built from parts like the chest, because Codex draws about 250 art pixels per picture |
+| Gamepad | The focus **jumps from node to node** in the stick's direction, the **shoulder buttons change the strand**, one button jumps to the core; no free cursor |
+| Sounds | **Yes, planned with the game screen**; their character is asked then |
+| Old icons | The 50 tone-map icons of the prototype are compared before they go: the old motif beside a newly devised symbol per node, and the old tile beside the new disc |
+
+Superseded in §6.1 by this section and by the mode wheel (rift-tool.md §4.2):
+the root wheel, the overview and branch spreads, the look row, and casting
+from a fight-mode radial (equipped spells are entries of the layer Zauber in
+the wheel's mode Magie).
+
+Open (ask the user): the detail area's content and its parts; the bed drawn
+to fit the root system, with its animation; the redraw of the root system for
+the game (separate veins where two roots meet at a keystone); what the ring's
+lenses look like at this size; the symbol of every node and seam on its
+sheet; how the screen opens from the Dämmerkodex and how the live world is
+framed behind it; the sounds.
+
+Open from §6.1 (ask the user): what a lens's "amplified" does in numbers, the respec
 price, the deed per ring and the values of every stage, the fight-mode
 radial in detail (how the four focus forms and the four spell slots share
 it, and whether building spells such as the Rift Bridge are cast from it

@@ -1,7 +1,6 @@
-# Duskroots state — 2026-10-11
+# Duskroots state — 2026-10-12
 
-At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
-detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
+At most 60 lines. Order and status: `Documentation/alpha-plan.md`; older pages: `Project_Knowledge/project-state/history/2026-10-06/`.
 
 ## Release path
 
@@ -37,6 +36,7 @@ test, then the alpha release (Steam Playtest app, date open).
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
 - Ability icons, player HUD, status effects (schema 9), creature bars, world cold: done and in `main`
   (2026-10-11, played by the user); `Documentation/plan/ability-icons.md`. Later: effect sounds, effects on mobs.
+- Rissgeflecht look (branch `feature/energy-tree-design`, mockups only): hanging roots under the figure, own screen; `plan/progression.md` §6.2.
 
 ## Next
 

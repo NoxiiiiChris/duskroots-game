@@ -230,8 +230,10 @@ icon is the skill `.claude/skills/duskroot-icons`.
 ## 9. Open (asked, not decided)
 
 - The symbol of every Rissgeflecht node, on its sheet (A6).
-- How the Rissgeflecht shows a node's stages and its locked and rune states
-  around the disc (with the tree, A6).
+- Decided 2026-10-12 (progression.md §6.2): the Rissgeflecht shows a node's
+  stages as small diamonds on the socket's rim; locked and unknown are
+  `AbilityDisc`'s states; seams, keystones and sealed sockets get frames of
+  their own.
 - The sounds and the figure's feedback of the new effects; effects on
   creatures and their place on the creature bars; other players' bars; a
   boss bar for the Ancients; the wheel's backing. The user leaves the
