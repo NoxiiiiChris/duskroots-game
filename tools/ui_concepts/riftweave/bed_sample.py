@@ -3,16 +3,16 @@
 # ///
 """Animation sample of the Riftweave's lively bed, at the real size, as GIFs (review material).
 
-Usage: uv run bed_sample.py <worktree> <out dir> <parts T1 dir> <world capture> <roots dir> <bed dir>
+Usage: uv run bed_sample.py <worktree> <out dir> <parts T1 dir> <world capture> <roots dir> <bed dir> <life L1 dir>
+(the part folders are cuts of tools/riftweave/parts_cut.py)
 
 Everything moves in steps at the world's 100 ms beat. What is shown, and how the game would do it:
 - the pulse in grown veins and the glow beside them: in the one vein shader;
-- the roots' sway (two takes: side rootlets only, or the main roots too): a shift of a texel
-  in the same shader;
-- breathing stones, twinkling crystals, drifting spores, a beetle: small sprites from one
-  texture, switched by script (stand-ins drawn by code here);
-- the sealed sockets' glimmer: frames of the socket's part (a brightened stand-in here);
-- with `halo`: drawn, stepped light discs laid additively over bed and roots.
+- the side rootlets' sway: a shift of a texel in the same shader (the main roots stand still);
+- breathing stones, twinkling crystals, drifting spores, a beetle, a worm: small sprites from
+  one texture, switched by script (sheet L1);
+- the sealed sockets' glimmer: frames of the socket's part;
+- drawn, stepped light discs laid additively over bed and roots.
 The world above the ground is an old capture standing in for the live world.
 """
 import json
@@ -40,16 +40,19 @@ PULSE_GAP, PULSE_LEN, PULSE_SPEED = 46, 3, 2     # texels between pulses, their 
 GLOW_SHARE = 0.6
 ROOTLET_FROM = 8                # wood this many texels from a vein is a side rootlet's moving part
 ROOTLET_SWAY = [0] * 12 + [1] * 8 + [0] * 12 + [-1] * 8
-MAIN_STILL = 24                 # texels round a socket in which a main root does not move
-MAIN_WAVE = (0, 1, 1, 0, 0, -1, -1, 0)
-MAIN_BAND, MAIN_BEATS = 12, 5   # rows that move together, beats a step holds
 STONES, STONE_BEATS, STONE_GAIN = 16, 12, 1.22
-CRYSTAL_GAIN = (2.6, 1.7)
+LIFE = {path.stem: np.array(Image.open(path).convert("RGBA")).astype(np.float32) for path in Path(sys.argv[7]).glob("*.png")
+        if path.stem != "preview"}      # the cut soil sprites of sheet L1
+GLINT_FRAMES = ("glint_1", "glint_2", "glint_1")
+SEAL_FRAMES = ("sealed_glimmer_1", "sealed_glimmer_2", "sealed_glimmer_2", "sealed_glimmer_1")
+SEAL_FRAME_BEATS = 2
 SPORES = 14
 HALO_STEPS = ((26, 0.07), (18, 0.07), (11, 0.08))   # radius in texels, share of the light's colour added
-SEAL_GLIMMER = (1.0, 1.0, 1.0, 1.0, 1.0, 1.25, 1.55, 1.25)
 SEAL_LIGHT = (70, 110, 190)
-DEEP_SCROLL = 310               # screen pixels the view moves down for the stop at the deep
+SEAL_LIGHT_SHARE = {"sealed_glimmer_1": 0.08, "sealed_glimmer_2": 0.2}
+BEETLE_AT, WORM_AT = (218, 96), (252, 72)        # texels, in open topsoil between two strands
+LIFE_CROP, LIFE_ZOOM = (380, 350, 620, 470), 6   # screen pixels round beetle and worm
+DEEP_SCROLL = 310              # screen pixels the view moves down for the stop at the deep
 
 
 def labels(mask: np.ndarray, least: int, most: int) -> list:
@@ -128,15 +131,9 @@ class Sample:
             frontier = following
         rootlet = wood & (distance >= ROOTLET_FROM)
         self.rootlet = rootlet | np.roll(rootlet, 1, axis=1) | np.roll(rootlet, -1, axis=1)
-        ys, xs = np.mgrid[0:self.height, 0:self.width]
-        near = np.zeros(wood.shape, dtype=bool)
-        for x, y in self.sockets.values():
-            near |= (xs - x) ** 2 + (ys - y) ** 2 < MAIN_STILL ** 2
-        main = wood & ~near & (distance < ROOTLET_FROM)
-        self.main = main | np.roll(main, 1, axis=1) | np.roll(main, -1, axis=1)
-        self.columns, self.rows = xs, ys
+        self.rows, self.columns = np.mgrid[0:self.height, 0:self.width]
 
-    def roots(self, beat: int, main_sway: bool) -> tuple:
+    def roots(self, beat: int) -> tuple:
         rgb = self.art[..., :3].astype(np.float32).copy()
         alpha = self.art[..., 3] > 0
         glow = np.array(m.ELEMENT_RAMP[2], dtype=np.float32)
@@ -146,9 +143,6 @@ class Sample:
         rgb[pulse] = (244, 250, 226)
         phase = (self.columns // 48 * 7 + beat) % LOOP
         shift = np.where(self.rootlet, np.array(ROOTLET_SWAY)[phase], 0)
-        if main_sway:
-            wave = np.array(MAIN_WAVE)[(self.rows // MAIN_BAND + beat // MAIN_BEATS) % len(MAIN_WAVE)]
-            shift = np.where(self.main, wave, shift)
         source = np.clip(self.columns - shift, 0, self.width - 1)
         return rgb[self.rows, source], alpha[self.rows, source]
 
@@ -178,20 +172,26 @@ class Sample:
                 bed[ys, xs] *= STONE_GAIN
         for i, cells in enumerate(self.crystals):
             step = (beat + i * 11) % LOOP
-            if step < 2 * len(CRYSTAL_GAIN):
+            if step < 2 * len(GLINT_FRAMES):
                 ys, xs = zip(*cells)
-                bed[ys, xs] *= CRYSTAL_GAIN[step // 2]
+                self.stamp(bed, GLINT_FRAMES[step // 2], sum(xs) // len(xs), sum(ys) // len(ys))
         for x, y, phase in self.spores:
             step = (beat + phase) % LOOP
-            sx, sy = x + (step // 8) % 2, y - step // 3
-            if step < LOOP - 6:      # a spore fades out before it starts again
-                bed[sy, sx] = bed[sy, sx] * 1.2 + (46, 44, 34)
-        bx, by = 190 + beat // 2, self.lines[0] - 5      # the beetle walks the first layer line
-        bed[by:by + 2, bx:bx + 3] = (22, 14, 12)
-        bed[by, bx + 2] = (70, 48, 30)
-        bed[by + 2, bx + (beat // 2) % 2] = (22, 14, 12)
-        bed[by + 2, bx + 2 - (beat // 2) % 2] = (22, 14, 12)
+            if step < LOOP - 6:      # a spore is gone for a moment before it starts again
+                self.stamp(bed, f"spore_{1 + (step // 8) % 2}", x, y - step // 3)
+        walk = f"beetle_{1 + (beat // 2) % 2}"
+        self.stamp(bed, walk, BEETLE_AT[0] + beat // 2, BEETLE_AT[1])
+        self.stamp(bed, f"worm_{1 + (beat // 5) % 2}", WORM_AT[0] - beat // 8, WORM_AT[1])
         return bed
+
+    @staticmethod
+    def stamp(bed: np.ndarray, name: str, x: int, y: int) -> None:
+        """A soil sprite centred on texel (x, y)."""
+        sprite = LIFE[name]
+        top, left = y - sprite.shape[0] // 2, x - sprite.shape[1] // 2
+        area = bed[top:top + sprite.shape[0], left:left + sprite.shape[1]]
+        solid = sprite[..., 3] > 0
+        area[solid] = sprite[..., :3][solid]
 
     def halo_map(self) -> np.ndarray:
         light = np.zeros((self.height, self.width, 3), dtype=np.float32)
@@ -242,31 +242,30 @@ class Sample:
         m.text(draw, (24, 20), "Rissgeflecht", 30)
         return layer
 
-    def frame(self, beat: int, main_sway: bool, halo: bool) -> Image.Image:
+    def frame(self, beat: int, halo: bool = True) -> Image.Image:
         soil = self.soil(beat)
-        seals = [(key, SEAL_GLIMMER[(beat + i * 9) % LOOP % len(SEAL_GLIMMER)] if (beat + i * 9) % LOOP < len(SEAL_GLIMMER) else 1.0)
-                 for i, key in enumerate(k for k in self.sockets if k.startswith("ancient."))]
+        seals = []                   # (socket, glimmer frame or "sealed"); one seal after the other
+        for i, key in enumerate(k for k in self.sockets if k.startswith("ancient.")):
+            step = (beat + i * 9) % LOOP // SEAL_FRAME_BEATS
+            seals.append((key, SEAL_FRAMES[step] if step < len(SEAL_FRAMES) else "sealed"))
         light = self.halo.copy() if halo else np.zeros_like(self.halo)
         if halo:
-            for key, gain in seals:
-                if gain > 1.0:
+            for key, part in seals:
+                if part != "sealed":
                     x, y = self.sockets[key]
-                    light[(self.columns - x) ** 2 + (self.rows - y) ** 2 < 22 ** 2] += np.array(SEAL_LIGHT) * (gain - 1.0) * 0.35
+                    light[(self.columns - x) ** 2 + (self.rows - y) ** 2 < 22 ** 2] += np.array(SEAL_LIGHT) * SEAL_LIGHT_SHARE[part]
         page = self.static.copy()
         fade = t.FADE // 2
         below = np.repeat(np.repeat(soil[fade:], 2, axis=0), 2, axis=1)
         page[TOP + t.FADE:] = below
-        rgb, alpha = self.roots(beat, main_sway)
+        rgb, alpha = self.roots(beat)
         rgb, alpha = (np.repeat(np.repeat(part, 2, axis=0), 2, axis=1) for part in (rgb, alpha))
         page[TOP:][alpha] = rgb[alpha]
         page[TOP:] += np.repeat(np.repeat(light, 2, axis=0), 2, axis=1)
         picture = Image.fromarray(np.clip(page, 0, 255).astype(np.uint8)).convert("RGBA")
         picture.alpha_composite(self.nodes)
-        for key, gain in seals:
-            part = q.PART["sealed"]
-            if gain > 1.0:
-                part = Image.merge("RGBA", [band.point(lambda v, g=gain: min(255, int(v * g))) for band in part.split()[:3]] + [part.getchannel("A")])
-            m.paste(picture, part, *self.screen(key))
+        for key, part in seals:
+            m.paste(picture, q.PART[part], *self.screen(key))
         return picture.convert("RGB")
 
 
@@ -278,15 +277,12 @@ def gif(frames: list, path: Path) -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     sample = Sample()
-    for main_sway, sway_name in ((False, "wuerzelchen"), (True, "hauptwurzeln")):
-        for halo, halo_name in ((False, "ohne_lichthof"), (True, "mit_lichthof")):
-            pages = [sample.frame(beat, main_sway, halo) for beat in range(LOOP)]
-            name = f"{sway_name}_{halo_name}"
-            gif([page.crop((0, 0, m.W, m.H)) for page in pages], OUT / f"bett_schirm1_{name}.gif")
-            pages[6].crop((0, 0, m.W, m.H)).save(OUT / f"bett_schirm1_{name}.png")
-            if not main_sway and halo:
-                gif([page.crop((0, DEEP_SCROLL, m.W, DEEP_SCROLL + m.H)) for page in pages], OUT / f"bett_tiefe_{name}.gif")
-                pages[6].crop((0, DEEP_SCROLL, m.W, DEEP_SCROLL + m.H)).save(OUT / f"bett_tiefe_{name}.png")
+    pages = [sample.frame(beat) for beat in range(LOOP)]
+    for name, top in (("schirm1", 0), ("tiefe", DEEP_SCROLL)):
+        gif([page.crop((0, top, m.W, top + m.H)) for page in pages], OUT / f"bett_{name}.gif")
+        pages[6].crop((0, top, m.W, top + m.H)).save(OUT / f"bett_{name}.png")
+    life = pages[6].crop(LIFE_CROP)
+    life.resize((life.width * LIFE_ZOOM, life.height * LIFE_ZOOM), Image.NEAREST).save(OUT / "bett_leben_zoom.png")
 
 
 if __name__ == "__main__":
