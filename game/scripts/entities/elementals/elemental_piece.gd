@@ -35,17 +35,16 @@ func configure(data_root: String, entry: Dictionary) -> void:
 	wear_ground("")
 	light.light_energy = 0.0
 
-## Every clip that shows `part_layer`, one animation per clip and direction.
+## Every clip that shows `part_layer`, one animation per clip and
+## direction: from the library where it was built ahead with its layers
+## (AncientLook.build_library), else built here on first use.
 static func _frames_of(data_root: String, library_data: Dictionary, part_layer: String) -> SpriteFrames:
+	var held: Dictionary = (_libraries.get(data_root,{}) as Dictionary).get("layers",{})
+	if held.has(part_layer): return held[part_layer]
 	var key := data_root+part_layer
 	if not _layer_frames.has(key):
-		var frames := SpriteFrames.new()
-		frames.remove_animation("default")
-		for clip_key: String in library_data.layers.frames:
-			var cells: Dictionary = library_data.layers.frames[clip_key].get(part_layer,{})
-			for direction: String in cells:
-				_add_strip(frames,clip_key+"_"+direction,data_root+"layers/"+part_layer+"/"+clip_key+"/"+direction+".png",cells[direction],library_data.frame_size,library_data.timing_ms[clip_key])
-		_layer_frames[key] = frames
+		CreatureFrameLoader.built_on_use(data_root)
+		_layer_frames[key] = layer_frames_of(data_root,library_data,part_layer)
 	return _layer_frames[key]
 
 ## Whether the part's layer has frames for a clip.

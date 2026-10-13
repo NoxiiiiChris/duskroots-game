@@ -55,6 +55,19 @@ global uniform vec4 rift_sog;
 const float CUTAWAY_VIEW_RISE = 0.70710678;
 const vec2 CUTAWAY_VIEW_TOWARD = vec2(0.70710678, 0.70710678);
 
+// The ground's shaders cut through CUTAWAY_APPLIES && cutaway_discards(..)
+// (2026-10-13): a discard in the program of the sun's shadow passes cost
+// the ground half the frame, whether a fragment reached it or not. So the
+// shader files leave the cutaway out of those passes, and each has a twin
+// with CUT_IN_SHADOWS defined (TerrainCastShaders) that the ground's
+// materials take while a cut, a view or the raster is on (CutawayGlobals),
+// so that what is cut away casts nothing.
+#ifdef CUT_IN_SHADOWS
+#define CUTAWAY_APPLIES true
+#else
+#define CUTAWAY_APPLIES (!IN_SHADOW_PASS)
+#endif
+
 bool cutaway_in(vec4 rect, vec3 p) {
 	return rect.z > rect.x && p.x >= rect.x && p.x < rect.z && p.z >= rect.y && p.z < rect.w;
 }

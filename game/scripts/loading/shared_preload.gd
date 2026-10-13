@@ -18,6 +18,7 @@ extends Node
 const IN_FLIGHT := 16
 ## Texture fields of a prop registry entry.
 const PROP_FIELDS: Array[String] = ["texture","normal_texture","crystal_mask","glow_mask"]
+const SOUND_ROOT := "res://assets/runtime/audio/"
 
 var paths := PackedStringArray()
 ## Finished requests, failed ones included (a failed one is reported once).
@@ -47,23 +48,46 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if paths.is_empty(): paths = collect()
 
-## Every texture the prop registry names, once, in registry order. A path
-## outside the runtime world folder is ignored (the catalogue rejects it too).
+## Every texture the prop registry names, once, in registry order, then
+## every sound's files (`sounds`). A path outside the runtime world folder
+## is ignored (the catalogue rejects it too).
 static func collect() -> PackedStringArray:
 	var found := PackedStringArray()
 	var seen := {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(WorldPropCatalog.MANIFEST_PATH))
-	if not parsed is Dictionary: return found
 	var candidates: Array = []
-	for entry: Variant in parsed.get("props",[]):
-		if not entry is Dictionary: continue
-		for field: String in PROP_FIELDS: candidates.append(entry.get(field,""))
+	if parsed is Dictionary:
+		for entry: Variant in parsed.get("props",[]):
+			if not entry is Dictionary: continue
+			for field: String in PROP_FIELDS: candidates.append(entry.get(field,""))
 	for candidate: Variant in candidates:
 		if not candidate is String or candidate=="" or seen.has(candidate): continue
 		if not candidate.begins_with(WorldPropCatalog.RUNTIME_ROOT) or candidate.contains(".."): continue
 		if not ResourceLoader.exists(candidate): continue
 		seen[candidate] = true
 		found.append(candidate)
+	found.append_array(sounds())
+	return found
+
+## The files of every sound event (SfxCatalogue), once. An event's files
+## were read when it was first played, on the main thread, in play: up to
+## 4.7 ms an event, 162 of the 352 events over 1 ms (headless,
+## tests/measure_sound_loads.gd, 2026-10-13); loaded here and kept, its
+## first play finds them in the cache. A path outside the runtime audio
+## folder is ignored.
+static func sounds() -> PackedStringArray:
+	var found := PackedStringArray()
+	var seen := {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SfxCatalogue.PATH))
+	if not parsed is Dictionary: return found
+	for id: String in parsed:
+		var entry: Variant = parsed[id]
+		if not entry is Dictionary or not entry.get("files") is Array: continue
+		for file: Variant in entry.files:
+			if not file is String or seen.has(file): continue
+			if not file.begins_with(SOUND_ROOT) or file.contains("..") or not ResourceLoader.exists(file): continue
+			seen[file] = true
+			found.append(file)
 	return found
 
 func _process(_delta: float) -> void:

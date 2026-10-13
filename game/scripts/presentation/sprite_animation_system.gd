@@ -56,6 +56,72 @@ static func build_image_sequences(clips: Dictionary, paths_by_animation: Diction
 			frames.add_frame(animation_name,load(frame_paths[index]) as Texture2D,duration)
 	return frames
 
+## A frame cropped to its figure: `region` of `sheet` shown at `at` inside a
+## canvas of `canvas` texels. The margin restores the canvas, so the frame's
+## size, pivot and offset are the uncropped frame's.
+static func cropped_frame(sheet: Texture2D, region: Rect2, at: Vector2, canvas: Vector2) -> AtlasTexture:
+	var frame := AtlasTexture.new()
+	frame.atlas = sheet
+	frame.region = region
+	frame.margin = Rect2(at,canvas-region.size)
+	return frame
+
+## The texel grid a shader reads a shown frame by: `size` is the sampled
+## texture's (a sheet page's, or the frame's own) and `position` the texel of
+## it the frame's own first texel lies on (zero for a frame of its own).
+static func frame_grid(texture: Texture2D) -> Rect2:
+	var cropped := texture as AtlasTexture
+	if cropped==null or cropped.atlas==null: return Rect2(Vector2.ZERO,texture.get_size() if texture!=null else Vector2.ONE)
+	return Rect2(cropped.region.position-cropped.margin.position,cropped.atlas.get_size())
+
+## As build_image_sequences, from sheets of cropped frames (performance
+## package 6s): per animation one cell a frame, [page, x, y, w, h, frame_x,
+## frame_y]: the region of `pages[page]` and where it lies in the frame.
+## Null when the cells do not fit the clips, the pages or the frame.
+static func build_sheet_sequences(clips: Dictionary, cells_by_animation: Dictionary, pages: Array[Texture2D], frame_size: Vector2) -> SpriteFrames:
+	if not sheet_validation_errors(clips,cells_by_animation,pages,frame_size).is_empty(): return null
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	for animation_name: String in clips:
+		var clip: Dictionary = clips[animation_name]
+		frames.add_animation(animation_name)
+		frames.set_animation_loop(animation_name,bool(clip.get("loop",true)))
+		frames.set_animation_speed(animation_name,float(clip.get("speed",clip.get("fps",8.0))))
+		var durations: Array = clip.frame_durations_ms
+		var cells: Array = cells_by_animation[animation_name]
+		for index in range(cells.size()):
+			var cell: Array = cells[index]
+			frames.add_frame(animation_name,cropped_frame(pages[int(cell[0])],Rect2(cell[1],cell[2],cell[3],cell[4]),Vector2(cell[5],cell[6]),frame_size),
+				float(durations[index])*frames.get_animation_speed(animation_name)/1000.0)
+	return frames
+
+static func sheet_validation_errors(clips: Dictionary, cells_by_animation: Dictionary, pages: Array[Texture2D], frame_size: Vector2) -> PackedStringArray:
+	if not frame_size.is_finite() or frame_size.x<=0 or frame_size.y<=0 or pages.is_empty() or pages.has(null):
+		return PackedStringArray(["Invalid sheet pages or frame dimensions."])
+	if clips.is_empty() or clips.size()>MAX_SEQUENCE_CLIPS:
+		return PackedStringArray(["Missing or excessive sheet clips."])
+	var canvas := Rect2(Vector2.ZERO,frame_size)
+	for animation_name: String in clips:
+		var clip: Dictionary = clips[animation_name]
+		var fps = clip.get("speed",clip.get("fps",8.0))
+		if not number(fps) or fps<=0 or fps>120 or not clip.get("loop",true) is bool:
+			return PackedStringArray(["Invalid sheet playback metadata: "+animation_name])
+		var durations = clip.get("frame_durations_ms",[])
+		var cells = cells_by_animation.get(animation_name)
+		if not durations is Array or not cells is Array or cells.is_empty() or cells.size()>256 or cells.size()!=durations.size():
+			return PackedStringArray(["Sheet cells do not match the clip's frames: "+animation_name])
+		for index in range(cells.size()):
+			var cell = cells[index]
+			if not number(durations[index]) or durations[index]<=0 or durations[index]>10000:
+				return PackedStringArray(["Invalid frame duration: "+animation_name])
+			if not cell is Array or cell.size()!=7 or not cell.all(func(value: Variant) -> bool: return number(value) and value==floor(value)):
+				return PackedStringArray(["Invalid sheet cell: "+animation_name])
+			if cell[0]<0 or cell[0]>=pages.size() or cell[3]<=0 or cell[4]<=0:
+				return PackedStringArray(["Invalid sheet cell: "+animation_name])
+			if not Rect2(Vector2.ZERO,pages[int(cell[0])].get_size()).encloses(Rect2(cell[1],cell[2],cell[3],cell[4])) or not canvas.encloses(Rect2(cell[5],cell[6],cell[3],cell[4])):
+				return PackedStringArray(["Sheet cell lies outside its page or its frame: "+animation_name])
+	return PackedStringArray()
+
 static func validation_errors(texture: Texture2D, frame_size: Vector2, clips: Dictionary, atlas_scale: float = 1.0) -> PackedStringArray:
 	if texture==null or not frame_size.is_finite() or frame_size.x<=0 or frame_size.y<=0 or not is_finite(atlas_scale) or atlas_scale<=0:
 		return PackedStringArray(["Invalid texture or frame dimensions."])

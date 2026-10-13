@@ -18,15 +18,35 @@ extends Node
 ## A headless run loads nothing ahead (its dummy renderer cannot take
 ## textures from loader threads, SharedPreload): a request runs at once and
 ## the library builds on the main thread as before.
+##
+## Every creature, and what it flings or leaves, comes into the world through
+## a request (the user's word, 2026-10-13: a fix holds for every existing and
+## future mob, Ancient and Elemental). A class that builds its library on the
+## main thread at first use says so (`built_on_use`). A root no request had
+## named is kept in `unannounced`: a spawn path that passes the loader by. A
+## root that was named and built on the main thread all the same, in a run
+## with loader threads, is kept in `late`: a frame failed to load, or the
+## spawn did not wait. A request is no proof that a library was ready; these
+## two lists are. test_creature_frame_loader and measure_play.gd read them,
+## and the test refuses a library builder in a file that is not known here.
 
 ## Requests running at the same time, over all libraries.
 const IN_FLIGHT := 16
 const NO_TASK := -1
+const SHARED_NAME := "FigureLoader"
 
-var threaded := DisplayServer.get_name()!="headless"
-## Library root -> [build, adopt] for the libraries that are not a
-## FragmentMob's: build(root) runs on a worker, adopt(root, built) on the
-## main thread.
+## The roots a request has named in this run; those a class built on the
+## main thread with no request before it; and those it built there although
+## a request had named them (runs with loader threads only).
+static var asked := {}
+static var unannounced: PackedStringArray = []
+static var late: PackedStringArray = []
+
+var threaded := threads()
+## Library root -> [build, adopt] or [build, adopt, paths] for the libraries
+## that are not a FragmentMob's: build(root) runs on a worker, adopt(root,
+## built) on the main thread, paths(root) names the textures the library is
+## built from where `frame_paths` does not (an Ancient's strips).
 var builders := {}
 ## Library root -> {paths, next, kept, open, failed, task, built, ready}: its
 ## frame paths, the next one to request, the loaded frames, the requests
@@ -41,12 +61,16 @@ var _waiting: Array[Dictionary] = []
 func _ready() -> void:
 	set_process(false)
 
-## Every frame a library's json names: its clips in each direction.
+## The textures a library builds from: the pages of its sheets
+## (CreatureSheets), or every frame its json names, its clips in each
+## direction.
 static func frame_paths(root: String) -> PackedStringArray:
 	var paths := PackedStringArray()
 	if not FragmentMob.library_exists(root): return paths
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json"))
 	if not parsed is Dictionary or not parsed.get("timing_ms") is Dictionary or not parsed.get("directions") is Array: return paths
+	var pages := CreatureSheets.page_paths(root,CreatureSheets.table(root,parsed))
+	if not pages.is_empty(): return pages
 	for clip: String in parsed.timing_ms:
 		var durations: Variant = parsed.timing_ms[clip]
 		if not durations is Array: continue
@@ -88,11 +112,34 @@ func _advance_build(root: String, library: Dictionary) -> void:
 	library.built = [null]
 	library.ready = true
 
+## Whether this run loads on threads (a headless one cannot).
+static func threads() -> bool:
+	return DisplayServer.get_name()!="headless"
+
+## The loader of the figures that spawn past a MobDirector (Ancients,
+## Elementals): one below `owner`, made on first use.
+static func of(owner: Node) -> CreatureFrameLoader:
+	var found := owner.get_node_or_null(SHARED_NAME) as CreatureFrameLoader
+	if found==null:
+		found = CreatureFrameLoader.new()
+		found.name = SHARED_NAME
+		owner.add_child(found)
+	return found
+
+## A creature's class built the library of `root` itself, on the main thread.
+static func built_on_use(root: String) -> void:
+	if not asked.has(root):
+		if not unannounced.has(root): unannounced.append(root)
+	elif threads() and not late.has(root): late.append(root)
+
 ## Calls `then` once every library of `roots` is loaded (at once when they are).
 func request(roots: Array[String], then: Callable) -> void:
 	for root: String in roots:
+		asked[root] = true
 		if threaded and not _libraries.has(root):
-			_libraries[root] = {"paths":frame_paths(root),"next":0,"kept":[],"open":0,"failed":false,"task":NO_TASK,"built":[null],"ready":false}
+			var builder: Array = builders.get(root,[])
+			var paths: PackedStringArray = (builder[2] as Callable).call(root) if builder.size()>2 else frame_paths(root)
+			_libraries[root] = {"paths":paths,"next":0,"kept":[],"open":0,"failed":false,"task":NO_TASK,"built":[null],"ready":false}
 	if roots.all(loaded):
 		then.call()
 		return

@@ -265,9 +265,15 @@ commands = [
     # Performance package 2: the creature frame loader names the frames the
     # libraries build from.
     ('creature-frame-loader-tests', ['--headless', '--script', 'res://tests/test_creature_frame_loader.gd']),
+    # Performance package 6s: every Slime frame read from its sheet is the
+    # single frame pixel for pixel, on the same canvas.
+    ('creature-sheet-tests', ['--headless', '--script', 'res://tests/test_creature_sheets.gd']),
     # The terrain's shadow walls: one under each rim of the flat tops, and
     # the thinned rims of the fast step within their slack.
     ('terrain-shadow-mesh-tests', ['--headless', '--script', 'res://tests/test_terrain_shadow_mesh.gd']),
+    # The ground's shaders leave the cutaway out of the sun's shadow passes
+    # and take their twins while a cut, a view or the raster is on.
+    ('terrain-cast-shader-tests', ['--headless', '--script', 'res://tests/test_terrain_cast_shaders.gd']),
     # The ground cover round the spawn of seed 1 stays tuft for tuft what it
     # was, however its build is moved (rays, workers, queueing).
     ('cover-fingerprint-tests', ['--headless', '--script', 'res://tests/test_cover_fingerprint.gd']),
@@ -276,6 +282,7 @@ commands = [
     # shadow step's walls gets its own.
     ('chunk-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_plans.gd']),
     ('stream-cache-tests', ['--headless', '--script', 'res://tests/test_stream_caches.gd']),
+    ('world-generation-config-tests', ['--headless', '--script', 'res://tests/test_world_generation_config.gd']),
     ('spawn-search-tests', ['--headless', '--script', 'res://tests/test_spawn_search.gd']),
     ('local-emitter-tests', ['--headless', '--script', 'res://tests/test_local_emitters.gd']),
     # A4.95: world statistics (stats.json beside an untouched descriptor, a

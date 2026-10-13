@@ -7,7 +7,8 @@ extends LoadJob
 ##   surroundings  cover, edit rebuilds and their water in the visible ring
 ##   warm-up       what the warm sources still load or draw, then the
 ##                 finished world drawn REVEAL_FRAMES times behind the
-##                 loading screen
+##                 loading screen, and REVEAL_TWIN_FRAMES times more with
+##                 the ground's other shaders (its twins, as a rule)
 ## Props, structures and mobs of a chunk are placed when its collision is
 ## verified, so they stand with the terrain phase.
 
@@ -17,6 +18,12 @@ const VISIBLE_RING_METRES := 32.0
 ## GL Compatibility compiles a shader on its first draw: the finished world
 ## is drawn for this many frames before the screen opens.
 const REVEAL_FRAMES := 2
+## And for this many more with the ground's twins (TerrainCastShaders: what
+## the ground draws with while something is cut away), on the world's own
+## meshes: the first cutaway of a session compiled four shaders in one frame
+## of 0.8 s (2026-10-13). A world that opens with a cut on draws the files'
+## shaders in these frames instead: the form it has not drawn yet.
+const REVEAL_TWIN_FRAMES := 2
 
 var world: WorldRoot
 ## A catalogue world fails when its start falls back to the bootstrap floor;
@@ -25,11 +32,14 @@ var fail_on_fallback := true
 ## Loaders and warm-ups that must finish before the reveal; each answers
 ## counters() -> Vector2i (done, total).
 var warm_sources: Array = []
-## Frames so far; every process frame ends with a draw (a headless run
-## draws nothing, so the drawn-frame counter would stand still there).
-var frame_source: Callable = Engine.get_process_frames
+## The reveal's frames are drawn ones; a window that draws nothing does not
+## hold the load (DrawnFrames), and what it then first shows compiles on sight.
+var frames := DrawnFrames.new()
 var _ring_peak := 0
 var _reveal_from := -1
+## What the cutaway asked for when the reveal began: a cut that comes on or
+## goes off in it starts it again, so both forms are drawn behind the screen.
+var _revealed_cut := false
 
 static func create(target: WorldRoot, request_epoch: int, catalogue_world: bool, sources: Array = []) -> LocalLoadJob:
 	var job := LocalLoadJob.new(request_epoch)
@@ -72,13 +82,21 @@ func _warm() -> Vector2i:
 		var read: Vector2i = source.counters()
 		done += clampi(read.x,0,read.y)
 		total += read.y
+	var reveal := REVEAL_FRAMES+REVEAL_TWIN_FRAMES
 	if done<total:
 		_reveal_from = -1
-		return Vector2i(done,total+REVEAL_FRAMES)
-	var now: int = frame_source.call()
-	if _reveal_from<0: _reveal_from = now
-	return Vector2i(total+mini(REVEAL_FRAMES,now-_reveal_from),total+REVEAL_FRAMES)
+		TerrainCastShaders.show_other(false)
+		return Vector2i(done,total+reveal)
+	var now := frames.count()
+	if _reveal_from<0 or CutawayGlobals.active!=_revealed_cut:
+		_reveal_from = now
+		_revealed_cut = CutawayGlobals.active
+	var shown := now-_reveal_from
+	# The last frames show the form the cutaway does not ask for now.
+	TerrainCastShaders.show_other(shown>=REVEAL_FRAMES and shown<reveal)
+	return Vector2i(total+mini(reveal,shown),total+reveal)
 
 func _release() -> void:
+	TerrainCastShaders.show_other(false)
 	world = null
 	warm_sources = []

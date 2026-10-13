@@ -64,6 +64,7 @@ build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (m
 | `characters/rifthollow/actions.py` | Key poses for `RIFTHOLLOW_IDLE`; the planned gaits come from `gaits.py` |
 | `characters/rifthollow/poses.py` | Rig stress poses (arms raised, crouch, leg lift, twist, jump/attack anticipation) |
 | `pixelpost.py`, `sheets.py`, `qa.py`, `contact.py`, `preview.py` | Post-processing, sheet builder, validation, QA images, HTML preview |
+| `creature_sheets.py` | Packs a creature export's runtime frames into sheets of cropped frames beside them (see "Runtime sheets of cropped frames") |
 | `compare.py` | `build/sprites/compare.html`: resolution variants (128/160/192/256) × face offsets side by side with the reference; synchronised playback, directions, zoom, backgrounds. Glow = the game shader `dr_character_white_glow.gdshader` translated to WebGL2 at page-build time (defaults from `player.gd`, element palettes from `element_matrix.gd`). Serve `build/sprites/` (launch config `sprite-compare`, port 8765) |
 | `dev_iterate.py`, `preview_static.py` | MCP authoring loop (rebuild, then static turnaround and clay) |
 
@@ -245,6 +246,23 @@ Community techniques adopted: native low-res render with AA off (KitagawaGameDev
 | `preview.html` | Player: animation and direction selection, play/pause, 1×/2×/4×, cycle directions |
 
 Frame counts: Idle has 6 frames at 4 fps (1.5 s breathing loop). Walk has 8 frames at 12 fps (contact, down, passing and up for each leg). The rationale is recorded in `character.json`.
+
+## Runtime sheets of cropped frames (performance package 6s, 2026-10-11; pilot: the Slime)
+
+In the game every frame of a creature export is a texture of its own (24,824 PNGs; 2.6 GB of RGBA8 when every kind is loaded). `tools/blender_pixel/creature_sheets.py` packs an export's frames into a few pages beside them, and the game reads the pages where they exist. The frames, `library.json` and `provenance.json` stay as exported: the sheets are derived from them and hold the same pixels.
+
+| Topic | State |
+|---|---|
+| Layout | `<export>/sheets/page_N.png` and `<export>/sheets.json` (schema 1): `margin`, `pages` (file, size, sha256), `frames` (clip -> direction -> a cell a pose `[page, x, y, w, h, frame_x, frame_y]`: the region of the page and where it lies in the frame) and `source` (the frame count, a digest over the frames' sha256, the commit) |
+| Cell | the figure's opaque box grown by `MARGIN` = 4 transparent texels and cut to the frame: the halo pass (`dr_creature_crack_halo`, `halo_radius` up to 4) draws and reads that far beside a texel, so with this margin on every cell no halo is clipped and none reads the next cell (no extra gap is needed). Cells with the same pixels are stored once (a Slime form: about 1,040 of 1,320). Shelves, tallest first, in pages of at most `PAGE` = 2048 px (what every GLES3 / WebGL2 device takes); a paletted PNG where the colours fit |
+| Checks | after packing and with `--check`: every frame rebuilt from its cell equals its source, nothing opaque but a cell's own figure lies within the margin of its region, and the frames are the ones the sheets were packed from (the digest). A frame whose figure touches its edge, an empty frame or an alpha other than 0 or 255 is refused |
+| Import | Godot's defaults for a new PNG (lossless, no mipmaps). After the first import `--pin-import` sets `detect_3d/compress_to=0` in the pages' `.import` files: the editor would reimport a texture it sees in a 3D material with VRAM compression and mipmaps |
+| Game | `CreatureSheets` reads the table of its own export only (character, version, variant, frame size); `SpriteAnimationSystem.build_sheet_sequences` builds the kind's shared SpriteFrames from `AtlasTexture` regions whose margin restores the frame's canvas (`cropped_frame`, also behind the Ancients' strips): size, pivot and offset are the uncropped frame's. `CreatureFrameLoader` loads the pages in place of the frames. A missing table or page, another export's table or a cell that does not fit ends in the single frames. A shader that reads the shown frame by texels takes its grid from `SpriteAnimationSystem.frame_grid` (the page's size and the texel the frame's own first texel lies on): `frame_px` and `frame_origin` of `dr_creature_palette_ramp` (the glow's waves run by the frame's own texels), `texel_size` of the halo pass |
+| Which kinds | only a kind whose game code reads its frames by that grid (`SHEET_READERS` in the tool: the Slime). Another kind joins with its display code, its test and the user's word, never by packing alone |
+| Re-export | `creature_export.py` removes an export's sheets with the frames it replaces: pack again, import, pin, check and run the test |
+| Test | `game/tests/test_creature_sheets.gd` (in `tools/check.py`): every frame of every clip and direction of the Slime's eight folders, read from its page and laid on the frame's canvas, is the single frame pixel for pixel (the colour under alpha 0 aside: the import's alpha border rewrites it and no shader reads it); the pages' import; the margin against the halo's widest reach; the grid a Slime hands its shaders with and without the sheets |
+| Slime | 9 pages for the 10,560 frames of `v4` and its seven form folders, 30 to 43 % of the frames' texels (389 MB of RGBA8 -> 130 MB). Backup of the folders before: `~/Desktop/Duskroot_Archive/2026-10-11_slime_v4_runtime_before_sheets.zip` (sha256 `8bc1dd6806bcea8b5af7534e791a22ffe5703067e93e113df38892e107178f17`, 23,305 files) |
+| Commands | `python3 tools/blender_pixel/creature_sheets.py slime --version v4 --forms`; Godot's import (`--headless --editor --import --quit`, the editor closed); `... --forms --pin-import`; `... --forms --check`; `Godot --headless --path game --script res://tests/test_creature_sheets.gd` |
 
 ## Slime v3 (Phase 2, integrated 2026-09-26)
 

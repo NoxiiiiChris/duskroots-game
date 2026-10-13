@@ -72,7 +72,8 @@ static func show_as(root: Node, own_set: String, texture_set: String) -> void:
 		if mesh==null: continue
 		for index in range(mesh.get_surface_count()):
 			var material := mesh.surface_get_material(index) as ShaderMaterial
-			if material==null or material.shader==null or material.shader.resource_path!=TerrainPresenter.TOP_SHADER: continue
+			var held := TerrainCastShaders.source_of(material)
+			if held==null or held.resource_path!=TerrainPresenter.TOP_SHADER: continue
 			var sets: PackedInt32Array = material.get_shader_parameter("set_of")
 			var tints: PackedVector3Array = material.get_shader_parameter("tint_of")
 			for i in range(sets.size()):

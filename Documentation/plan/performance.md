@@ -1,9 +1,14 @@
 # Performance clean-up plan
 
-State of 2026-10-11. Branch `feature/perf-streaming` (worktree
+State of 2026-10-13. Branch `feature/perf-streaming` (worktree
 `.claude/worktrees/perf-streaming`), not merged. This plan continues the
-code audit of 2026-10-09; the older measuring log is
-`Documentation/progress/performance.md`.
+code audit of 2026-10-09; the measuring log is
+`Documentation/progress/performance.md`, whose last sections are the
+closeout of 2026-10-12 (what is verified and what is not), package 7's
+readings of that evening, the readings of 2026-10-13 (the watts, the
+shadow passes' discard, the scripts by function) and the ground's shadow
+rebuild of that day. The user's directive for the work from here on is
+`Documentation/plan/performance-directive.md`.
 
 ## 1. The user's requirements
 
@@ -26,6 +31,58 @@ code audit of 2026-10-09; the older measuring log is
   commit; other sessions run suites and renders on the same machine.
 - Questions on look, naming, defaults and scope go to the user through
   AskUserQuestion, never decided here.
+- **The aim is a sustained minimum of 60 frames a second** in
+  representative real play (user 2026-10-12): moving and exploring, chunks
+  generated, streamed in and activated, physics, creatures and the usual
+  effects, over a long session on the MacBook Air M4. A median is no proof;
+  the measures and the conditions of success are in the directive.
+- **Technical redesigns are released** (user 2026-10-12, "volle
+  Freigabe"): where a measurement shows that a system cannot meet the aim
+  (rendering and shaders, world generation, chunk streaming, the physics
+  infrastructure), it may be redesigned or replaced without asking first,
+  and is reported afterwards. What stays the user's: product, visual
+  quality and every default; the picture is never lowered silently; saves,
+  world data and the art gates of `CLAUDE.md` hold, and movement, input and
+  collision results stay what they are (their tests and records prove it).
+- **Codex reads only risky changes** before they count as done (user
+  2026-10-12): engine patches, code on threads, save and world data, a
+  larger redesign. No standing second opinion and no debates beyond that.
+- **Readings are taken on the real, current game** (user 2026-10-12,
+  evening): `main` is merged into the branch before a reading that is to
+  say what a player gets (`fe278663b`). The reference is the user's own
+  play: the exclusive full screen, on the external 1080p monitor and on the
+  built-in display alike.
+- **The ground cover of each biome is to be checked too** (user 2026-10-12,
+  evening): its builds may be part of the hitches of world generation and
+  streaming.
+- **The look may be changed where the aim needs it** (user 2026-10-13, in
+  the measuring window: "du hast die komplette Freigabe jedes System wie
+  bspw. Shader etc. soweit umzubauen, damit es effizienter, besser und
+  stabiler läuft. Auch darfst du an der Optik schrauben, wenn es nötig
+  ist."). Read here as: the smallest change a measurement calls for, built
+  without asking first and reported afterwards with pictures before and
+  after and their frame times. Defaults, product and scope outside
+  performance stay questions for the user; saves, world data and the art
+  gates hold.
+- **Codex may read whenever a second opinion helps** (user 2026-10-13:
+  "Lass Codex dann noch mit drüber schauen, wenn du eine zweite Meinung
+  brauchst"), beyond the risky changes it reads in any case. A solution
+  path is cross-checked with it through its CLI before it is built (user
+  2026-10-13, afternoon).
+- **No estimates** (user 2026-10-13, afternoon: "Wir brauchen
+  evidenzbasierte Aussagen und daraus resultierende Lösungswege."): a
+  statement rests on something read or measured and says which; a number
+  that would be a calculation or a guess is not given.
+- **A complete rebuild is released** (user 2026-10-13, afternoon) for the
+  systems that still cause trouble, together with Codex's strongest model,
+  "wenn es nötig ist und ihr beide feststellt, dass die bisherige Version
+  nicht 'fixbar' ist und deutlich leichtgewichteter zu bauen geht". Both
+  readers found the warm-up fixable; nothing was rebuilt.
+- **A fix holds for every creature** (user 2026-10-13, afternoon: "Die
+  Patches sollen für alle bestehenden Mobs/Ancients etc. und für künftige
+  gelten. (Auch bspw. für die gebauten Elementals)"): what is found on one
+  mob is fixed in the shared mechanism for every existing and future mob,
+  Ancient and Elemental, with a guard a new one cannot pass by.
 
 ## 2. What is built (commits on the branch)
 
@@ -45,10 +102,24 @@ code audit of 2026-10-09; the older measuring log is
 | `76c28794a` | Package 5: the scatter is planned on the chunk's generation task (`WorldPropPlan`), the live tests follow when the chunk is resident; the catalogue's kind pools are read-only; two fixes from the Codex review (cover signature: pools and bare bands; `TerrainShadowField.admitted`) |
 | `f0afacac6` | Package 5: the ruins are planned on the generation task too (`RuinSites` caches locked); `place()` records its parts |
 | `996afe704` | `tests/frame_phases.gd`: a frame's phases stamped by the tool; `measure_streaming.gd` prints the worst frames split by them |
+| `d99c9245d` | Reading tools (2026-10-13): `tools/perf/play/power.py` (the power log beside a run), `sample_tree.py`, `profile.py` with `measure_play.gd --profile` |
+| `ac22d8650` | The ground's shadow passes without the cutaway's discard: `TerrainCastShaders` (each ground shader and its twin), `CutawayGlobals` (the cutaway's globals in one place); the step full 11.8 to 5.7 ms standing, the picture the same |
+| `4746c701e` | `graphics/render_resolution` (`RenderResolution`: High the screen's own pixels, Medium and Low a half and a third of them; the third engine patch scales a whole fraction up texel by texel); `graphics/fps_cap` step Automatic (the screen's refresh rate), the default |
+| `88f6348be` | The ground cover's tufts give their depth bias to the vertex; `tools/perf/play/sample_callers.py` |
+| `7ba694926` | The render warm-up draws as the world's window does and counts drawn frames; the load job's reveal draws the ground's twins (headless tests only, its proof on the renderer owed) |
+| `aa0756f88`, `12ade92da` | `DrawnFrames` (drawn frames counted for the warm-up and the reveal, a covered window waited for once); `TerrainCastShaders.show_other` (the reveal's hold beside the cutaway's ask), the reveal begins again when a cut comes on in it |
+| `c92c4f51f` | A creature kind's request to the frame loader names the library of what it flings (`FragmentSpawner.roots`, `MobDirector.slime_roots`) |
+| `3b270618f`, `ace669fb7` | `GeneratedLooks`: the catalogue of the looks the engine generates a shader for, drawn by the warm-up and kept; its checker (`unknown_in`, `unknown_of`) and `test_generated_looks` |
+| the fourth engine patch | `tools/perf/godot-4.6-gles3-lazy-variants.patch`: no default program of every variant where the GL has no program binaries; installed 2026-10-13 |
+| `d7d8a5a2b` | `measure_play.gd` notes when the ground's twins come on and the first creature of each kind |
+| `c1b6664c2`, `42d8cd300` | Every creature's, projectile's, cave's and figure's library through `CreatureFrameLoader`, the guard's lists and the source scan; `tests/look_watch.gd` in the creature tests (Codex's read of the change owed) |
+| `787511463` | `SharedPreload` loads every sound event's files on threads before a reveal |
+| `f5e6d36fe`, `5d5706ebf`, `0398fd98a` | `measure_play.gd`: `--minute`, the settle's longest frame, the guard's lists, the input walk's detours, per frame texture and buffer memory and what was drawn |
+| `bac6b751c` | The SessionStart hook's graph build ends at once while a play reading runs |
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 `test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`,
-`test_chunk_plans.gd`. Tools: `tests/measure_streaming.gd` (the walk),
+`test_chunk_plans.gd`, `test_terrain_cast_shaders.gd`. Tools: `tests/measure_streaming.gd` (the walk),
 `tests/measure_terrain_shadows.gd` (the shadow steps and their pictures),
 `tests/measure_picture_cost.gd` (what each part of the picture costs),
 `tests/frame_phases.gd` (their shared phase stamps).
@@ -112,18 +183,28 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
 
 ## 4. Open points
 
-- **The first spawn of a creature kind** builds the kind's library on the
-  main thread (9 to 14 ms, once per kind and run). The frames are loaded on
-  threads already (`CreatureFrameLoader`); the library's tables and sprite
-  frames could be built there too. Creature code: only where the library is
-  built changes, nothing about a creature.
+- **Every creature's library comes through `CreatureFrameLoader`** (built
+  2026-10-13, headless only): loaded on threads and built on a worker
+  before the creature spawns, for the overworld's kinds and what they
+  fling, a cave's whole plan (asked for at the mounting, the passage stays
+  dark until it is there), an Ancient's and an Elemental's strips with
+  every ground set and layer. A class that builds on the main thread
+  reports it; `unannounced` and `late` name such a library after a reading,
+  and the loader's test refuses a new builder outside the known ones. NOT
+  read on the renderer: a cave's passage, a stage's spawn, the lists after
+  a walk, the memory of an Ancient's every ground set loaded ahead. A
+  sound's files were read at its first play (up to 4.7 ms an event,
+  headless); `SharedPreload` loads them on threads before a reveal now.
 - **Draw spikes** (40 to 80 ms in the render phase with a small streaming
   step): cause unknown. Candidates: the first use of a material or shader
   variant, a new chunk's or cover's first draw, the shadow map's update.
   Next: note per frame which jobs ran in the frames before a spike.
-- **`generate()`** takes 190 ms a chunk on its worker for 64 cells. Its
-  output is world data: any change must leave `base_hash` and the snapshot
-  equal.
+- **A chunk's generation task** is about 240 ms of GDScript on its worker
+  (profile of 2026-10-13: the contour field 67 ms, its `g` alone 34 ms in
+  54,700 calls; the mesher 43; the tops 18; the generator 15; the walls 13;
+  the relief 11; `ChunkCoord` and `WorldContract.token` 15), 100 chunks a
+  minute in a run. Its output is world data: any change must leave
+  `base_hash`, the snapshot and the mesh equal.
 - **Thin bright lines** along chunk and cell borders with vsync off, on
   `main` already (`7350812f7`): not this plan's; handed on as its own task
   (started 2026-10-10).
@@ -137,8 +218,56 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
   in a cellar, a cave or the depth view the medium and low steps may cast
   where the full step, whose terrain shaders discard there, casts nothing.
   Not looked at on a picture yet.
-- `main` was merged into the branch on 2026-10-10 (`5edf84cf4`); merge again
-  before the full suite at the plan's end. The player's physics and input
+- **The ground cover's builds** (user 2026-10-12): "cover" is the slowest job
+  of the streaming step in more frames than any other (in about 2,000 of
+  11,400 frames of a 180 s walk, up to 13 ms against the step's budget of
+  3 ms). To read apart: a build's plan, its growth on the worker and its
+  finish, by biome set (`GroundCoverBuild`, `GroundCoverQueue`).
+- **The work of a physics tick goes with the creatures alive** (read on
+  2026-10-13): 0.12 to 0.13 ms a creature and tick, 10 creatures standing
+  and up to 29 in a walk. A creature's tick is many small world queries
+  (for 12 creatures a frame: 61 physics rays, 157 `WorldGround.liquid_at`,
+  61 `hollow_at`, 39 `WorldGait._bed`). Candidate: one snapshot of the
+  ground a creature and tick, shared by its queries; nothing a creature
+  does may change by it (the creature rules).
+- **The picture's size in the full screen is the GPU's heat** (2026-10-13):
+  13.4 W for 3456x2160 on the 1080p monitor, 4.0 to 5.4 W with the 3D
+  picture at half size, 0.5 W for the surface and the HUD alone. Next:
+  the render resolution as a setting (section 5) with an upscale that
+  copies texels.
+- **The 3D picture's cost a pixel** is what is left then (4.8 W standing at
+  half size). Unmeasured candidates: the top shader's neighbourhood scan
+  (nine fetches of the biome map, a nested search and up to nine value
+  noises a fragment), the cover's discards, culling disabled on every
+  ground shader.
+- **Shader programs compiled in play** (the draw spikes above; the frames
+  of 70 ms to 0.9 s): gone from the scripted walk since the afternoon of
+  2026-10-13 (run e7: no compile after the reveal, no frame over 26.0 ms).
+  Three things did it: the warm-up draws as the world's window does and
+  the reveal draws the ground's twins; `GeneratedLooks` holds every look
+  the engine generates a shader for; the engine's fourth patch compiles no
+  default program of every variant. The disk cache cannot work with
+  Apple's OpenGL (no program binary format): a dead end. NOT proven: what
+  the walk does not meet (caves, the depth view, night and dusk, fog, a
+  lamp's first light, ice and lava, Ancients, Elementals, structures, the
+  built-in display's unscaled path). The proof of each is a run with the
+  engine's compile print.
+- **The frames over 16.67 ms that are left are the scripts'** (e7: 107 of
+  10,802, the longest 26.0 ms, physics scripts 7 to 14 ms and process
+  scripts 3 to 6 ms in the same frame): the creatures' ticks and the
+  streaming step, which is over its budget of 3 ms in 12 to 13 % of a
+  walk's frames (the cover's job its slowest in about 1,900 of them).
+- **What the machine carries over ten minutes and more is not read**: no
+  run was longer than 180 s.
+- **Ice and lava surfaces** follow the cutaway through
+  `TerrainCastShaders` like the ground; water and streams are blended and
+  cast nothing. The props' and the cover's shaders still discard in the
+  shadow passes (the props' casting costs about 0.3 ms).
+- **Texture memory** goes from 1.9 to 2.8 GB within a walk of 180 s (the
+  creatures' frames); package 6s's sheets are still switched off.
+- `main` was merged into the branch on 2026-10-10 (`5edf84cf4`) and again on
+  2026-10-12 (`fe278663b`); merge again before the full suite at the plan's
+  end. The player's physics and input
   are held through `PlayerStillness`, never `set_physics_process` or
   `controls_enabled`.
 
@@ -191,8 +320,9 @@ Candidate settings (each with before/after pictures and frame times):
 
 | Setting | Steps | Effect | Note |
 |---|---|---|---|
-| Terrain shadows | high, medium, low (ids full, efficient, fast) | built | default high |
-| Render resolution | native, fixed internal sizes with nearest upscale | none at 1280x800 on the M4 (half the 3D size: +0.7 ms, within the noise); a 4K or fullscreen window and other GPUs unmeasured | the pixel look must stay crisp: integer or nearest scaling only |
+| Terrain shadows | high, medium, low (ids full, efficient, fast) | built; since 2026-10-13 high costs 1.0 ms more than no terrain shadow (standing, 1280x800) and medium 0.3 ms | default high |
+| Render resolution | high, medium, low: the screen's own pixels, a half, a third of them | built (2026-10-13), default high: on the 1080p monitor beside the 2x display the 3D picture is 1728x1080 instead of 3456x2160 (12.9 W of GPU and 55 frames a second standing against 3.8 W and 60); on the built-in display high is the surface's 2940x1837 | the 3D picture is scaled up texel by texel (the third engine patch); the HUD keeps the surface's size; the user's decisions: this default, these three steps, no smoothed step above |
+| Frame cap | Automatic (the screen's refresh rate), none, 30 to 240 | built (2026-10-13), default Automatic (the user's decision): vsync does not hold the frames to the refresh in a window | owned by the display adapter; a run without a display stays uncapped |
 | Shadow resolution | 4096, 2048 | none measurable (2048: -0.3 ms, 1024: -0.2 ms); 8192 cost +12 ms earlier | coarser edges: a look step for weak devices |
 | Streaming reach | 5x5, 7x7 | hides pop-in on strong devices | wanted as a setting (2026-10-10); more live chunks and casters; the start still waits for the inner 5x5 only |
 | Prop and creature shadows | on, off | about 1 ms | not chosen (2026-10-10) |
@@ -347,6 +477,33 @@ Open:
   (the change touches no draw). Every earlier reading of what a part of
   the picture costs is taken again with the patched build before package
   7's settings are judged.
+  **Built on 2026-10-12** (the log's section "Package 6e"):
+  - The patched build is the repository's engine: `.tools/Godot.app`
+    (`4.6.stable.custom_build`; the official 4.5.2 stays beside it as
+    `.tools/Godot-4.5.2.app`), a second editor
+    `/Applications/Godot-Duskroots.app` beside the official one, and the
+    universal macOS export templates under `export_templates/4.6.stable/`.
+    The source and the build live in `~/godot-build`;
+    `tools/perf/build_patched_godot.py` rebuilds them from the two patches
+    beside it.
+  - Read: the probe 6.4 -> 1.7 ms, standing 19.6 -> 11.4 to 12.5 ms, the
+    walk 22 -> 14.4 to 17.3 ms; no `glQueryCounter` left in the sample;
+    the suites of the world and the streaming pass under it.
+  - A second patch joined (user 2026-10-12): GDScript's exit cleanup, which
+    stopped at a freed list entry, left scripts uncleared and made three
+    tests print leaks at exit.
+  - The user's decisions of 2026-10-12: OpenGL and Metal, no Vulkan; the
+    editor arm64, the templates universal (the export preset asks for it);
+    the Windows editor cross-built for their reading; both patches in every
+    target; a draft for upstream for each finding
+    (`Documentation/upstream/`), sent by the user.
+  - Two small changes in the game came with it: the generation config is
+    checked once and sealed (its reads ran every check), and a chunk's
+    collision shapes are sent to the physics server once instead of twice.
+  - Open: the Windows reading (the user); the readings owed with the
+    display awake (the walk capped at 60 against uncapped, the release
+    build against the editor, the full screen at the display's own
+    resolution); the two upstream issues.
 - **6s. Sprite sheets, a pilot with the Slime** (user 2026-10-11, before
   package 7). The creatures are 24,824 single PNGs (239 MB; 112 to 128 px
   a frame, uncompressed, no mipmaps), each a texture of its own: texture
@@ -366,9 +523,185 @@ Open:
   textures (a palette in the shader), kinds unloaded when none is near.
   Cheap first check: does the spike go when a kind's frames are drawn
   once behind the loading screen?
+  - **Built on 2026-10-11** (`638933710`; readings in the log's section
+    "Package 6s"): `tools/blender_pixel/creature_sheets.py` packs an
+    export's frames beside them, the Slime's eight folders are 9 pages
+    (30 to 43 % of the frames' texels, 389 MB of RGBA8 down to 130 MB);
+    `CreatureSheets`, `SpriteAnimationSystem.build_sheet_sequences` and
+    `frame_grid`, the loader and the Slime's shaders read them
+    (`docs/pipeline/README.md`, "Runtime sheets of cropped frames");
+    `test_creature_sheets.gd` proves every frame equal. The user's
+    decisions that day: the window readings in one block at the end; the
+    sheets inside the `v4` folders beside the frames, no new version; the
+    art gate for a repack of approved pixels is the automatic evidence
+    (the equality test, the packer's check, hashes, a dated backup, the
+    A/B picture in a window), and the sheets are then active on the
+    unmerged branch.
+  - **Open, in this order** (the user moved the window block to
+    2026-10-12):
+    1. The A/B picture: `tests/capture_sheet_compare.gd` (sheets, single
+       frames, sheets again, the clocks stopped). A first run, with the
+       clocks not yet held between the passes, showed the same picture to
+       the eye (halo, glow, shadow) and scattered single pixels that
+       differ by about as much as two sheet passes differ: not a proof
+       yet.
+    2. With it clean: `CreatureSheets.enabled` on, in a commit of its own.
+    3. The cheap first check and the spike: `tests/measure_creature_draws.gd`
+       with `--no-sheets`, `--no-sheets --predraw`, the sheets, and
+       `--no-lights` / `--no-halo` if a spike names a light or a second
+       pass (beside the first draw of a texture a shader variant or a
+       form's light becoming visible is a suspect: one more draw call,
+       no node added).
+    4. The walk with and without the sheets in turn
+       (`measure_streaming.gd`, `-- --no-sheets`): texture memory, each
+       library's load time, median and frames over 33 ms; once more with
+       the timestamp-query shim.
+    5. The readings to the user with a recommendation on the other kinds.
+       Packed as they are (an offline estimate with the packer's own
+       cells), all 24,824 frames go from 2,613 MB of RGBA8 to 710 MB in
+       56 pages; the large ones are the Eisschnepfe (320 px frames, 666
+       to 104 MB), the Hohlspinne (430 to 124) and the Erzknacker (418 to
+       94). A kind joins only with its display code reading
+       `frame_grid` (`SHEET_READERS`), its test and the user's word.
+    6. Left as it is: `fragment_mob.gd` stands at about 617 lines (608
+       before); its library (`_library`, `build_library`,
+       `adopt_library`) is the part to move out when other kinds join.
 - **7. Further settings** (section 5): streaming reach, render resolution,
   shadow resolution, each built switchable with pictures and frame times;
   the preset rule by device.
+  Read again with the patched engine (2026-10-12, the log's table): the
+  frame now answers to them. Of 14.0 ms standing at the spawn the sun's
+  shadow is 8.8 ms and the terrain's casting 7.9 ms (its own shaders in the
+  shadow passes: the same triangles with a plain material leave 6.9 ms in
+  all, but do not cast what the shaders cast); a 2048 map saves 4.5 ms, a
+  1024 map 6.2 ms, one split 5.2 ms, the 3D picture at half size 2.1 ms.
+  Also to settle there: the frame cap. In a window vsync does not hold the
+  frames, so the game renders flat out in its default settings;
+  `graphics/fps_cap` exists and is 0. Capped at 60 against uncapped is to
+  be read with the display awake, and the user's aim is a constant 60
+  frames a second as the minimum (2026-10-12).
+  **The three readings owed are taken** (2026-10-12, evening; the log's
+  last section, on the merged state `fe278663b`):
+  - The full screen, as the user plays, is under 60 frames a second from
+    the first minute: 37 on the external monitor and 44 on the built-in
+    display with the step full, 53 with the user's own step (efficient).
+    The picture's size is the largest part (the engine draws a 1080p
+    monitor at 3456x2160 while the built-in display is attached), the
+    terrain's shadow the second; both taken together read 10.4 ms instead
+    of 27.0 ms.
+  - No walk of three minutes holds its frame rate: the thermal pressure
+    level reaches 2 within one to two minutes, the cores run 1.5 to 3.2
+    times slower and the scripts then fill the frame. A cap at 60 holds 60
+    for about 100 s in the window and delays this by half a minute; the
+    release build's scripts are 1.2 to 1.4 times faster. The full screen
+    with the 3D picture at half size, the step efficient and the cap held
+    57 to 60 for 180 s (5 % of its frames' work over 16.67 ms): the nearest
+    reading to the aim so far, not the aim.
+  - Vsync is not read yet.
+  **Read and built on 2026-10-13** (the log's two sections of that day):
+  - The readings owed are taken beside the user's power log: series T
+    (the stand, the paced walk, the walk, the walk with nothing drawn, the
+    walk with the step efficient), vsync, the shadow trials, the scripts by
+    function, the walk by real input, the release build in the user's full
+    screen with and without the half-size picture.
+  - **The terrain's shadow is rebuilt** (`TerrainCastShaders`,
+    `CutawayGlobals`): the cutaway's discard is out of the ground's shadow
+    program while nothing is cut away. The step full reads 5.7 ms instead
+    of 11.8 ms standing in the window, the picture pixel for pixel the
+    same; the switch costs 0.1 ms. The step efficient is still 0.7 ms
+    cheaper and stays a step.
+  - **The render resolution is a setting** (`RenderResolution`, the third
+    engine patch, installed): its default draws the 3D world in the
+    screen's own pixels. With it, the rebuilt shadow and the frame cap's
+    new default the user's own play reads 59.6 frames a second over 15
+    minutes by real input in the release build (58.6 to 60.0 in every
+    minute; 40.7 over 3 minutes before), at 3.6 W of GPU and 2.4 W of CPU.
+  - **The ground cover's tufts** give their depth bias to the vertex: half
+    the cover's cost, the cover as dense as it was.
+  - **Not reached: a minimum of 60.** That reading has 60 frames over
+    33 ms, seven of them of 75 to 120 ms and three of 0.2 to 0.9 s; the
+    render phase leads in 24 of the 60, the scripts in the others.
+  **Read and built on the afternoon of 2026-10-13** (the log's section of
+  that name; runs e1 to e7 in a window the user opened):
+  - The warm-up's proof on the renderer: no project shader file compiles
+    in the walk, the first cutaway is no slow frame (1021 ms before).
+  - `DrawnFrames` (a covered window is waited for once and its looks are
+    drawn again), the reveal's two forms kept apart from the cutaway's
+    ask, a kind's projectile library loaded with its own, the catalogue of
+    generated looks with its checker, the engine's fourth patch
+    (installed on the user's word). With all of it the walk compiles
+    nothing after the reveal and has no frame over 26.0 ms.
+  - Not reached: a minimum of 60 (the scripts' frames, section 4).
+  **Order from here, superseded by the list after it** (the user asked on
+  2026-10-13, 12:50, for no game start for now: what needs a run waits for
+  their word):
+  1. **The shader compiles in play** (the frames of 70 ms to 0.9 s; the
+     log's section on them). Built and unproven: the warm-up draws as the
+     world's window does and counts drawn frames, the reveal draws the
+     ground's twins. Owed: the proof run (the walk and a first cutaway
+     with the engine's compile print: no compile in play); then the looks
+     the warm-up cannot draw on a quad, drawn behind the loading screen as
+     the world draws them (one of every creature kind, the sprites' and
+     particles' generated materials, the liquids); and why the 4.6 build
+     keeps no shader cache on disk (a run that prints the GL's program
+     binary formats).
+  2. **The 3D picture's cost a pixel** at the built-in display's size (a
+     surface of 5.4 megapixels there): the top shader's scan of the cells
+     round a pixel is at most 0.9 to 1.8 ms; culling back faces is
+     disproven; the cover is done.
+  3. **The streaming step's jobs over budget** (the cover's builds first,
+     by biome), and the Slime's sprite sheets (package 6s) for the
+     creatures' first draws and their texture memory.
+  4. **The generation tasks** (about 240 ms of GDScript a chunk, 0.5 to 1.1
+     cores of the worker pool): first the script itself (`g` and its
+     callers in `TerrainContourField`, the `ChunkCoord` and
+     `WorldContract.token` calls on the generation path, the threshold
+     sums a sample), with `base_hash`, the snapshot and the mesh equal;
+     native code or a lower thread priority only if that is not enough,
+     each as its own measured trial.
+  5. **A creature's tick**: one snapshot of the ground a creature and tick.
+  6. **The long reading again** once the compiles are out of play: 10 to
+     20 minutes by real input in the release build (the first one, z1, is
+     in the log: the held directions kept the figure within 257 m; a walk
+     that keeps generating chunks is still to be read), then the
+     acceptance reading, defined with the user (the exported game, the
+     user's full screen, real play, the directive's measures). Until it is
+     taken the aim counts as not reached.
+  **Order from here, as of the afternoon of 2026-10-13** (the user took
+  the second screen away and asked for no game start until further word:
+  what needs one waits):
+  1. **Every creature** (the user's word): built headless on the evening
+     of 2026-10-13 (`c1b6664c2`; section 4 and the log's section of that
+     name): each kind's, each projectile's, a cave's and each figure's
+     library through the loader, the guard, the catalogue's checker in the
+     creature tests. Its reads on the renderer are among the owed runs.
+  2. **Owed runs, once a window is given**: a cool machine with the final
+     state (e6 and e7 ended at thermal levels 1 and 2); the walk by real
+     input for 10 to 20 minutes; a cave, the depth view, night and dusk,
+     an ice and an ash biome, a structure, an Ancient and an Elemental,
+     each with the compile print; the built-in display; the Quality page's
+     row and the frame cap's Automatic in a plain game start.
+  3. **The scripts' frames**: the streaming step's jobs over budget (the
+     cover's builds by biome), a creature's tick (one snapshot of the
+     ground a creature and tick), the first spawn of a kind.
+  4. The 3D picture's cost a pixel on the built-in display, the generation
+     tasks, the long reading, the acceptance reading: as in the list above.
+  **Taken on the evening of 2026-10-13** (the second screen back; the
+  log's section "The final state on the renderer"): the final state on a
+  cool machine (f2: no frame over 23.4 ms in the 180 s walk), 15 minutes
+  by real input and 15 minutes of generating in the release build at
+  thermal level 0 (z2, z3: mean 60.0, 1 % low 54.2 and 52.1). **Open from
+  them:** two frames of z3 with a long render phase (64.9 and 35.0 ms)
+  that were no shader compile and did not repeat at their place (e9);
+  next z3 again with the tool's new per-frame columns, then the runs
+  still owed from item 2 (night, snow, ash, the stages, a cave, the
+  built-in display).
+  Still the user's: the preset rule (which preset a first start picks),
+  the acceptance reading's terms. The merge of the evening's state into
+  `main`: the user's word on 2026-10-13 (a fast-forward; the user runs it,
+  a session isolated to a worktree cannot).
+  Decided on 2026-10-13: the render resolution's default and steps, the
+  frame cap's default (section 5); the fourth engine patch's install.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -396,6 +729,16 @@ touches movement and input and needs the user's explicit release.
 - Measure only windowed, vsync off, interleaved rounds; a covered or
   minimised window idles and reads too fast. Look at the processes first:
   other sessions start suites and renders at any time.
+- Measure only while the display is awake and the user's session is
+  unlocked: with the display asleep macOS runs the game's main thread on
+  the efficiency cores (frames twice as long, script phases two to seven
+  times; 2026-10-12, the log's traps). Record the display's state and the
+  user's idle time with each run, and throw away runs taken otherwise.
+- `measure_streaming.gd`'s scan of the view (169 points a frame) is itself
+  about a third of the standing script time: for what the scripts cost,
+  walk without it.
+- The engine is the patched 4.6 since 2026-10-12: a reading taken with the
+  official 4.5.2 or 4.6 does not compare with one taken since.
 - The engine's `Performance.TIME_PROCESS` and `TIME_PHYSICS_PROCESS` are the
   slowest step of the last second, set once a second: for one frame use
   `tests/frame_phases.gd`.
@@ -409,7 +752,163 @@ touches movement and input and needs the user's explicit release.
 - The terrain shaders discard fragments (the housing cutaway, the cliff's
   fringe), in the shadow passes too: a shadow-only stand-in with a plain
   material does not cast what they cast.
+- A reading of a minute says nothing about play: the fanless machine's
+  thermal pressure level (`notifyutil -g
+  com.apple.system.thermalpressurelevel`) reaches 2 within one to two
+  minutes of a walk and the cores then run up to three times slower. Read
+  three minutes at least, start each run at level 0 after a rest, alternate
+  what is compared, and keep the level beside every window
+  (`tools/perf/play/run_play.sh` does all of it). Level 0 is not a cold
+  machine.
+- The phases' medians do not add up to the frame; their means do
+  (`tools/perf/play/account.py`). The render phase is the main thread's
+  time with the buffer swap, not the GPU's.
+- A reading in a 1280x800 window is not the full screen: the engine draws a
+  1x monitor at the largest scale of all screens (3456x2160 on a 1080p
+  monitor beside the built-in display). Name the picture's size with every
+  reading (`measure_play.gd` reads it back from the viewport's image).
+- A measuring tool must not hide nodes to spare the drawing: creature and
+  contact scripts ask `is_visible_in_tree()`. Take the camera's cull mask
+  and the sun's shadow instead (`measure_play.gd --no-3d`).
 - Codex is asked for a second reading through its CLI from the main
   session, read-only (`codex exec --sandbox read-only -C <worktree> -o
   <out> - < <prompt>`): it found the cover signature's missing inputs and
   the shadow step lost by a chunk in generation.
+- A series of readings starts the game from this worktree for every run:
+  do not edit a script, a shader or `run_play.sh` while one runs (a later
+  run would read the changed file). New, unreferenced files and the
+  documents are safe.
+- `ioreg`'s GPU "Device Utilization %" is the busy share at whatever
+  frequency the GPU runs (82 to 91 % at 1.5 W and at 6 W alike): read the
+  GPU from the power log (`tools/perf/play/power.py`), which needs the
+  user's `sudo powermetrics`.
+- Under a frame cap the yardstick reads the frequency the system chose for
+  a lightly used cluster (0.20 ms at 3.0 to 3.5 GHz with no thermal
+  pressure), not heat alone: keep the cluster's frequency beside it.
+- The engine's script profiler (`measure_play.gd --profile`, the engine
+  started with `-d`) reads nonsense for a function that ran on a worker
+  when a window closed, and a profiled run is slower: take shares from its
+  first clean window, never frame times.
+- `Engine.time_scale = 0` (the picture tools' stopped clocks) makes a frame
+  of the game take seconds and floods the log with non-finite transforms:
+  a picture takes about two minutes, and the window looks hung. The cause
+  is not looked at.
+- A shader program belongs to the conditions it is drawn under: a file
+  "drawn once" on a quad in another viewport is not compiled for the
+  world's window (a scaled 3D picture tonemaps in the engine's post step:
+  other programs; so do other light set-ups and the depth variants). And a
+  switch's cost read after the things were drawn once says nothing about
+  their first use: read a first use in a fresh start.
+- The engine's source at `~/godot-build/godot` is its own repository: this
+  session's guard refuses version control there. Change it by a script and
+  let `tools/perf/build_patched_godot.py --check` say what is applied; a
+  throwaway diagnostic is taken out again the same way, and the binary in
+  `bin/` is rebuilt (seconds).
+- The window a measuring tool opens goes to the test settings' monitor; the
+  screens' numbers follow which one is the primary screen that day
+  (`measure_play.gd` prints them): pass `--screen`.
+- A sampler line of `run_play.sh` can cut into a printed record: count a
+  record by its head alone, and set the count beside `grep -c` (a reader
+  that asked for the whole line missed one compile of 41).
+- A hash of a shader version's code sections does not tell two shaders
+  apart; its defines belong to its identity. A cleared version does not say
+  why it was cleared (freed, or its code set again).
+- Two starts of the game do not give the same picture (141,183 of
+  1,024,000 pixels differ between two pictures of the spawn by one
+  engine): compare pictures within one process, or compare what was
+  compiled.
+- Runs one after another heat the fanless machine although each begins at
+  pressure level 0: the sixth and seventh run of an afternoon reached
+  levels 1 and 2 in their last minute. Give a reading of frame times a
+  long rest, and read the level of every window, not of the start alone.
+- Another session's work shows in a reading (three git processes in one
+  second of e5, a frame of 44.8 ms): keep `hid_log.sh` beside every run
+  and look at its second before a slow frame is taken for the game's.
+- The engine's default materials: a new StandardMaterial3D repeats its
+  texture (`texture_repeat` is on), a sprite's inner material does not;
+  `GeneratedLooks.describe` prints what differs from a new material.
+- The isolation guard reads a command's text: a script that only prints
+  the word for the version control tool in a string is refused when it is
+  given inline. Put such text in a file with the Write or Edit tool.
+- Codex's usage limit can end a read without an answer (twice on
+  2026-10-13); its last lines name the time it is back. Keep the prompt
+  file and run it again then; mark the read as owed in the commit.
+- A headless run has no loader threads: a request runs at once and every
+  library builds on the main thread. A headless test proves the paths and
+  the guard's lists, never that a spawn waited or that a frame was short.
+- A spawn that is made to wait for a load changes what a creature does
+  when the world goes on meanwhile (a cave's find mined, a blow landed):
+  load ahead behind a covered moment and keep the spawn where it is.
+- A compaction or a new session starts the SessionStart hook, whose graph
+  build keeps one to two cores busy for minutes: it took reading e9 from
+  thermal level 0 to 2 (2026-10-13). The hook now ends while
+  `tests/measure_play.gd` runs, once that script is in the checkout the
+  session started in; read `hid.log` beside every run all the same.
+- The uninstalled editor target with the prints is for counting only: it
+  needs about half as much CPU again as the release template for the same
+  walk (1.38 against 0.90 cores) and does not hold thermal level 0.
+
+## 8. What new work must keep (the hand-over to other sessions, 2026-10-13)
+
+What the performance work built holds only while new content comes in
+through it. Each rule names its mechanism and what tells when it is passed
+by. Measured, not assumed: a look's first draw in play cost frames of up to
+1,021 ms; an Ancient's or an Elemental's library built at its first spawn
+read its strips on the main thread for 133 to 1,078 ms (headless).
+
+1. **A look's first draw compiles its shader, so every look is drawn
+   before a world's reveal.** `RenderWarmup` draws every *spatial* shader
+   file below `res://scripts/world` and `res://art/shaders`
+   (`SHADER_FOLDERS`; a shader the world draws through a MultiMesh also
+   belongs in `INSTANCED`), under the sun alone and with an unshadowed
+   OmniLight3D beside it: the two light set-ups the world has. A shader
+   file elsewhere, or a new kind of light (a spot, a lamp with shadows),
+   is a program nothing draws ahead.
+2. **A material the engine writes the shader for is a look too.** Every
+   new combination of a StandardMaterial3D's modes, features and flags,
+   and every new combination of a Sprite3D's, AnimatedSprite3D's or
+   Label3D's flags, needs an entry in `GeneratedLooks.LOOKS`
+   (`game/scripts/loading/generated_looks.gd`); textures, colours and
+   numbers make no new look; a material drawn by particles or a MultiMesh
+   is its own (`"instanced":true`). `GeneratedLooks.unknown_in(root)` names
+   what is missing; `tests/look_watch.gd` reads every node a test brings
+   into the tree (see `test_elemental.gd`): a new creature's or prop's test
+   uses it.
+3. **Canvas shaders (the UI's) are not drawn ahead.** A new screen's
+   shader compiles at that screen's first draw; what that costs is not
+   measured. The full screen leaves the graphics chip little room (busy
+   at a median 86 and 88 %, at most 91 %, at 60 FPS in the two long
+   readings of the evening): a new full-screen layer is read on the
+   renderer before it counts as done.
+4. **Every creature's library comes through `CreatureFrameLoader`**
+   before its first spawn: a mob's, what it flings or leaves, an Ancient's,
+   an Elemental's (`request(roots, then)`; for figures
+   `AncientLook.announce`, `AncientActor.when_loaded`,
+   `ElementalActor.when_loaded`; a cave's kinds and their `flings` in
+   `FragmentSpawner.KINDS`, loaded at the mounting). A class that builds
+   SpriteFrames itself calls `CreatureFrameLoader.built_on_use(root)` there
+   and is named in `BUILDERS` of `test_creature_frame_loader.gd`, whose
+   source scan refuses any other. A spawn is never made to wait in play
+   (it changes what a creature does): the load comes first, behind a
+   covered moment.
+5. **No file is read on the main thread in play.** Prop textures (the
+   registry's texture fields) and sound files (events of the catalogue
+   under `res://assets/runtime/audio/`) are loaded by `SharedPreload`;
+   what else loads at first use gets a threaded load ahead.
+6. **The ground's shadows and the cutaway.** The ground casts its shadows
+   with twin shaders that have no discard. Whoever opens the ground asks
+   `TerrainCastShaders.cut_in_shadows(on)`; a new ground or cover shader
+   that discards for the cutaway gets its twin through
+   `TerrainCastShaders.give`. A cut that comes on restarts a load's reveal.
+7. **A chunk's work goes through the world's jobs** (`WorldJobs`, 3 ms a
+   frame), never whole in the frame the chunk arrives.
+8. **The 3D picture's size and the frame cap are settings**
+   (`graphics/render_resolution`, the cap's Automatic); the warm-up draws
+   as the window does, so code that sets the 3D scale itself leaves it
+   behind.
+9. **Engine and readings.** `.tools/Godot.app` in the main checkout is
+   Godot 4.6 from source with four patches. `tools/perf/play/run_play.sh`
+   refuses while another Godot runs, and no Godot is started (not headless
+   either) while a reading runs: ask the performance session first. The
+   proof that a change compiles and loads nothing in play is a run with
+   the compile print (section 7's traps), not a headless test.

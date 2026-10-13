@@ -10,6 +10,8 @@ extends SceneTree
 ## test_slime_habitat.gd). Headless:
 ## Godot --headless --path game --script res://tests/test_slime_gaits.gd
 
+const LookWatch := preload("res://tests/look_watch.gd")
+
 const PACE_TOLERANCE := 0.03
 ## Whole cycles of both gaits (0.8 s and 0.6 s), so a stepped way measures true.
 const PACE_SECONDS := 4.8
@@ -73,6 +75,7 @@ func _slime(size: String, foe: Node3D) -> SlimeMotion:
 	return slime
 
 func run() -> void:
+	var looks := LookWatch.new(self)
 	var calm := SlimeMotion.GAIT_CALM
 	var chase := SlimeMotion.GAIT_CHASE
 	for size: String in SlimeBrain.SIZES:
@@ -244,6 +247,7 @@ func run() -> void:
 		await physics_frame
 	await _forms()
 	_sounds()
+	_check(looks.missing.is_empty(),"every look the Slimes and their lumps showed is in the catalogue of generated looks (%s)" % looks.named())
 	print("SLIME GAITS: %d checks, %d failures" % [checks,failures.size()])
 	print("SLIME_GAITS %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)

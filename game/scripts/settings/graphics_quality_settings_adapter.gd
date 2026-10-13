@@ -10,15 +10,15 @@ extends RefCounted
 ## a preset is the set of rows it writes, and the page reads it back from them.
 
 ## Every quality id, in the order of the page's rows (strongest effect first).
-const IDS: Array[String] = [TerrainShadowMesh.SETTING]
+const IDS: Array[String] = [RenderResolution.SETTING,TerrainShadowMesh.SETTING]
 const PRESET_HIGH := "high"
 const PRESET_MEDIUM := "medium"
 const PRESET_LOW := "low"
 ## Preset -> the value of every quality id. High is the schema's defaults.
 const PRESETS := {
-	PRESET_HIGH:{TerrainShadowMesh.SETTING:TerrainShadowMesh.FULL},
-	PRESET_MEDIUM:{TerrainShadowMesh.SETTING:TerrainShadowMesh.EFFICIENT},
-	PRESET_LOW:{TerrainShadowMesh.SETTING:TerrainShadowMesh.FAST},
+	PRESET_HIGH:{RenderResolution.SETTING:RenderResolution.HIGH,TerrainShadowMesh.SETTING:TerrainShadowMesh.FULL},
+	PRESET_MEDIUM:{RenderResolution.SETTING:RenderResolution.MEDIUM,TerrainShadowMesh.SETTING:TerrainShadowMesh.EFFICIENT},
+	PRESET_LOW:{RenderResolution.SETTING:RenderResolution.LOW,TerrainShadowMesh.SETTING:TerrainShadowMesh.FAST},
 }
 const PRESET_ORDER: Array[String] = [PRESET_HIGH,PRESET_MEDIUM,PRESET_LOW]
 
@@ -47,8 +47,24 @@ func apply(values: Dictionary) -> Error:
 		var checked: Variant = SettingsSchema.validate(id,values.get(id))
 		if checked==null: return ERR_INVALID_DATA
 		clean[id] = checked
+	_render_resolution(str(clean[RenderResolution.SETTING]))
 	_terrain_shadows(str(clean[TerrainShadowMesh.SETTING]))
 	return OK
+
+## The 3D picture's size on the game's window; it follows the window when
+## that changes its size or its screen (another screen has another scale).
+func _render_resolution(step: String) -> void:
+	RenderResolution.step = step
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree==null: return
+	var window := tree.root
+	RenderResolution.apply(window)
+	if not window.size_changed.is_connected(_follow_window): window.size_changed.connect(_follow_window)
+	if not window.dpi_changed.is_connected(_follow_window): window.dpi_changed.connect(_follow_window)
+
+func _follow_window() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree!=null: RenderResolution.apply(tree.root)
 
 func _terrain_shadows(mode: String) -> void:
 	if mode==TerrainShadowMesh.mode: return

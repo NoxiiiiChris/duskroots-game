@@ -145,7 +145,7 @@ static func attach(body: StaticBody3D, origin: Vector2i, plan: Dictionary, runni
 	fill._duration = float(mask.last)+RISE_SECONDS
 	for index in range(visual.mesh.get_surface_count()):
 		var material := visual.mesh.surface_get_material(index) as ShaderMaterial
-		if material==null or not _fills(material.shader): continue
+		if material==null or not _fills(material): continue
 		var copy := _copy(material,mask.texture,origin,started,false)
 		visual.set_surface_override_material(index,copy)
 		fill._surfaces.append(index)
@@ -169,7 +169,7 @@ static func drain(body: StaticBody3D, origin: Vector2i, plan: Dictionary) -> voi
 	fill._duration = float(mask.last)+RISE_SECONDS
 	for index in range(old.get_surface_count()):
 		var material := old.surface_get_material(index) as ShaderMaterial
-		if material==null or not _fills(material.shader): continue
+		if material==null or not _fills(material): continue
 		mesh.add_surface_from_arrays(old.surface_get_primitive_type(index),old.surface_get_arrays(index))
 		var copy := _copy(material,mask.texture,origin,0.0,true)
 		mesh.surface_set_material(mesh.get_surface_count()-1,copy)
@@ -201,6 +201,9 @@ static func _mask(origin: Vector2i, plan: Dictionary) -> Dictionary:
 ## A liquid material's copy that fills in (or drains away) the mask's columns.
 static func _copy(material: ShaderMaterial, mask: Texture2D, origin: Vector2i, started: float, drains: bool) -> ShaderMaterial:
 	var copy := material.duplicate() as ShaderMaterial
+	# A ground material's copy follows the cutaway like the one it was made of.
+	var held := TerrainCastShaders.source_of(material)
+	if held!=null: TerrainCastShaders.give(copy,held)
 	copy.set_shader_parameter("fill_active",true)
 	copy.set_shader_parameter("fill_drain",drains)
 	copy.set_shader_parameter("fill_mask",mask)
@@ -224,7 +227,10 @@ static func stop(body: StaticBody3D) -> Dictionary:
 	fill.queue_free()
 	return running
 
-static func _fills(shader: Shader) -> bool:
+static func _fills(material: ShaderMaterial) -> bool:
+	# A ground material may hold its shader's twin (TerrainCastShaders).
+	var held := TerrainCastShaders.source_of(material)
+	var shader := held if held!=null else material.shader
 	for kind: String in KINDS:
 		if shader==TerrainPresenter.shader(kind): return true
 	return false

@@ -14,6 +14,11 @@ decisions and specifications are in `Documentation/plan/`, the current state in
 - One test: `.tools/Godot.app/Contents/MacOS/Godot --path game --headless
   --script res://tests/<test>.gd` (after `--headless --editor --import --quit`
   when a class was added).
+- Engine: `.tools/Godot.app` is Godot 4.6-stable built from source with the
+  patches in `tools/perf/` (`python3 tools/perf/build_patched_godot.py`; the
+  build lives in `~/godot-build`, the official 4.5.2 stays as
+  `.tools/Godot-4.5.2.app`; `Documentation/plan/performance.md`, package 6e).
+  Frame readings in a window only while the display is awake.
 - Roadmap: `python3 tools/roadmap/build_roadmap.py` (`--check`, `--notes`,
   `--desktop` for the user's page `~/Desktop/Duskroot-Roadmap.html`).
 - Code graph: `uv run tools/code_graph/build.py`.

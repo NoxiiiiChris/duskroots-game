@@ -251,7 +251,9 @@ func _physics_process(_delta: float) -> void:
 	if world.status=="FAILED_FALLBACK":
 		# The cave did not load: back to where the player came from.
 		_swap_out()
-	elif world.status=="READY":
+	# The cave's creatures spawn with their chunks: their libraries are
+	# loaded while the passage is dark (MobDirector.creatures_loaded).
+	elif world.status=="READY" and (app.mobs==null or app.mobs.creatures_loaded()):
 		_arrive(world.ready_spawn)
 
 func _process(delta: float) -> void:
@@ -319,10 +321,10 @@ func _land() -> void:
 
 ## The raster's reach from its centre (m; at -SOG_BAND nothing is left).
 func _set_sog(reach: float) -> void:
-	RenderingServer.global_shader_parameter_set("rift_sog",Vector4(_sog_centre.x,_sog_centre.y,reach,SOG_BAND))
+	CutawayGlobals.put(CutawayGlobals.RIFT_SOG,Vector4(_sog_centre.x,_sog_centre.y,reach,SOG_BAND))
 
 func _sog_off() -> void:
-	RenderingServer.global_shader_parameter_set("rift_sog",Vector4.ZERO)
+	CutawayGlobals.put(CutawayGlobals.RIFT_SOG,Vector4.ZERO)
 
 ## `world` is about to leave the screen: its views let go of the shaders.
 func _leave_screen(world: GeneratedWorld) -> void:
