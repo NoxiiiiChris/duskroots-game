@@ -23,8 +23,8 @@ extends SceneTree
 ##     everything again when the window draws again;
 ##   * the reveal shows the ground's other shaders in its last frames (the
 ##     twins, or the files' shaders in a world that opens with a cut on),
-##     gives them back when the load is cancelled there, and does not hang
-##     in a window that draws nothing.
+##     gives them back when the load is cancelled there, begins again when
+##     a cut comes on in it, and does not hang in a window that draws nothing.
 
 const SEED := "4821937"
 const WAIT_FRAMES := 20000
@@ -150,8 +150,9 @@ func warmup_in_an_idle_window() -> void:
 	warm.free()
 
 ## The ground's shader on `material` in each frame of a bare world's reveal:
-## true where it is the twin. `cancel_at` cancels the load after that poll.
-func _reveal(clock: Clock, material: ShaderMaterial, twin: Shader, draws: bool, cancel_at: int = -1) -> Array[bool]:
+## true where it is the twin. `cancel_at` cancels the load after that poll;
+## a cut comes on after the poll `cut_at`.
+func _reveal(clock: Clock, material: ShaderMaterial, twin: Shader, draws: bool, cancel_at: int = -1, cut_at: int = -1) -> Array[bool]:
 	var world := WorldRoot.new()
 	var job := LocalLoadJob.create(world,1,false)
 	job.frames = clock.frames()
@@ -159,6 +160,9 @@ func _reveal(clock: Clock, material: ShaderMaterial, twin: Shader, draws: bool, 
 	while job.running() and forms.size()<DrawnFrames.IDLE_LIMIT*2:
 		job.poll()
 		if forms.size()==cancel_at: job.cancel()
+		if forms.size()==cut_at:
+			CutawayGlobals.put(CutawayGlobals.CAVE_CUT,0.0)
+			CutawayGlobals.settle()
 		forms.append(material.shader==twin)
 		clock.frame(draws)
 	world.free()
@@ -179,6 +183,14 @@ func reveal_forms() -> void:
 	for form: bool in plain: cut.append(not form)
 	check(material.shader==twin and _reveal(Clock.new(),material,twin,true)==cut,"a world that opens with a cut on draws the files' shaders in the reveal's last frames")
 	check(material.shader==twin and TerrainCastShaders.cut,"and keeps the twins the cut asks for")
+	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)
+	CutawayGlobals.settle()
+	# A cut that comes on in the twins' frames: the reveal begins again and draws both forms.
+	var late := _reveal(Clock.new(),material,twin,true,-1,LocalLoadJob.REVEAL_FRAMES)
+	var again: Array[bool] = [false,false,false]
+	again.append_array(cut)
+	check(late==again,"a cut that comes on in the reveal starts it again: the twins and then the files' shaders are drawn (%s)" % str(late))
+	check(material.shader==twin and TerrainCastShaders.cut,"and the ground keeps what that cut asks for")
 	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)
 	CutawayGlobals.settle()
 	var hidden := _reveal(Clock.new(),material,twin,false)

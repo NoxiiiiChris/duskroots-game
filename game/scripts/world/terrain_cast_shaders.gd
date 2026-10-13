@@ -39,6 +39,10 @@ static var _held: Array[Array] = []
 static var _prune_at := PRUNE_FLOOR
 ## Whether the ground's materials hold the twins now.
 static var cut := false
+## What the cutaway asks for, and whether a load shows the other form for
+## the moment (the two never write over each other: `cut` is their sum).
+static var _asked := false
+static var _other := false
 
 ## Gives `material` the shader `source` (as its file holds it): a ground
 ## shader in the form the cutaway asks for now, kept in step from here on;
@@ -69,8 +73,20 @@ static func source_of(material: ShaderMaterial) -> Shader:
 
 ## A cut, a view or the raster came on (the twins) or all went off.
 static func cut_in_shadows(on: bool) -> void:
-	if on==cut: return
-	cut = on
+	_asked = on
+	_settle()
+
+## A load draws the ground in the form the cutaway does not ask for (its
+## twins, as a rule), so that form's programs exist before a cut first
+## switches to it in play; `false` gives the asked form back.
+static func show_other(on: bool) -> void:
+	_other = on
+	_settle()
+
+static func _settle() -> void:
+	var wanted := _asked!=_other
+	if wanted==cut: return
+	cut = wanted
 	_refresh()
 
 ## Every live material in the form `cut` asks for; the freed ones dropped.

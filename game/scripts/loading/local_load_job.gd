@@ -37,8 +37,9 @@ var warm_sources: Array = []
 var frames := DrawnFrames.new()
 var _ring_peak := 0
 var _reveal_from := -1
-## Whether the reveal has given the ground its other shaders for the moment.
-var _twins_shown := false
+## What the cutaway asked for when the reveal began: a cut that comes on or
+## goes off in it starts it again, so both forms are drawn behind the screen.
+var _revealed_cut := false
 
 static func create(target: WorldRoot, request_epoch: int, catalogue_world: bool, sources: Array = []) -> LocalLoadJob:
 	var job := LocalLoadJob.new(request_epoch)
@@ -84,23 +85,18 @@ func _warm() -> Vector2i:
 	var reveal := REVEAL_FRAMES+REVEAL_TWIN_FRAMES
 	if done<total:
 		_reveal_from = -1
-		_show_twins(false)
+		TerrainCastShaders.show_other(false)
 		return Vector2i(done,total+reveal)
 	var now := frames.count()
-	if _reveal_from<0: _reveal_from = now
+	if _reveal_from<0 or CutawayGlobals.active!=_revealed_cut:
+		_reveal_from = now
+		_revealed_cut = CutawayGlobals.active
 	var shown := now-_reveal_from
-	_show_twins(shown>=REVEAL_FRAMES and shown<reveal)
+	# The last frames show the form the cutaway does not ask for now.
+	TerrainCastShaders.show_other(shown>=REVEAL_FRAMES and shown<reveal)
 	return Vector2i(total+mini(reveal,shown),total+reveal)
 
-## The ground's materials take the form the cutaway does not ask for now
-## (their twins while nothing is cut away) for the reveal's last frames, and
-## what it asks for again after them.
-func _show_twins(on: bool) -> void:
-	if on==_twins_shown: return
-	_twins_shown = on
-	TerrainCastShaders.cut_in_shadows(CutawayGlobals.active!=on)
-
 func _release() -> void:
-	_show_twins(false)
+	TerrainCastShaders.show_other(false)
 	world = null
 	warm_sources = []
