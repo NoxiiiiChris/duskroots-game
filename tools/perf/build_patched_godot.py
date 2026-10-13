@@ -9,7 +9,11 @@ with `godot-4.6-*.patch` (Documentation/plan/performance.md, package 6e):
   each one made the main thread wait for the GPU);
 * `godot-4.6-gdscript-finish-cleanup.patch`: GDScript's exit cleanup holds
   every script until all are cleared (it stopped at a freed list entry and
-  left scripts with their static caches to be reported as leaks).
+  left scripts with their static caches to be reported as leaks);
+* `godot-4.6-gles3-whole-number-upscale.patch`: a 3D picture drawn at a
+  whole fraction of its target (`scaling_3d_scale` 0.5) is scaled up by
+  copying texels instead of the linear filter (the render resolution
+  setting: pixel art stays crisp; any other ratio is filtered as before).
 
 The source is cloned outside the repository (default `~/godot-build`) and
 nothing is installed: the script ends with the packed results under
@@ -35,7 +39,7 @@ TAG = "4.6-stable"
 COMMIT = "89cea143987d564363e15d207438530651d943ac"
 SOURCE_URL = "https://github.com/godotengine/godot.git"
 TEMPLATE_VERSION = "4.6.stable"
-PATCHES = ("godot-4.6-gles3-timestamp-queries.patch", "godot-4.6-gdscript-finish-cleanup.patch")
+PATCHES = ("godot-4.6-gles3-timestamp-queries.patch", "godot-4.6-gdscript-finish-cleanup.patch", "godot-4.6-gles3-whole-number-upscale.patch")
 JOBS = 10
 # The game is GL Compatibility only: no Vulkan SDK is needed. Metal is built
 # for arm64 alone (the engine's rule), so the x86_64 slices are OpenGL only.

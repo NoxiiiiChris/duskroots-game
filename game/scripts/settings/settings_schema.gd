@@ -13,9 +13,12 @@ const LANGUAGES := ["system","en","de"]
 
 const WINDOW_MODES := ["windowed","fullscreen","exclusive_fullscreen"]
 const WINDOW_SIZES := ["1280x800","1440x900","1600x900","1600x1000","1920x1080","1920x1200","2560x1440"]
-const FPS_CAPS := [0,30,60,90,120,144,165,240]
+## The frame cap's steps: the screen's own refresh rate, none, or a number.
+const FPS_CAPS := [DisplaySettingsAdapter.FPS_CAP_SCREEN,0,30,60,90,120,144,165,240]
 ## How the terrain casts its sun shadow (TerrainShadowMesh).
 const TERRAIN_SHADOWS := TerrainShadowMesh.MODES
+## The size the 3D world is drawn at (RenderResolution).
+const RENDER_RESOLUTIONS := RenderResolution.STEPS
 
 ## Gameplay actions the player may rebind (keyboard and mouse buttons).
 ## "menu" stays on Escape so a bad binding can never lock the player out;
@@ -44,8 +47,9 @@ static func definitions() -> Array[Dictionary]:
 	result.append({"id":"graphics/window_size","category":"graphics","type":"enum","default":"1280x800","options":WINDOW_SIZES,"confirm":true,"label":"SET_WINDOW_SIZE"})
 	result.append({"id":"graphics/monitor","category":"graphics","type":"int","default":0,"min":0,"max":7,"confirm":true,"label":"SET_MONITOR"})
 	result.append({"id":"graphics/vsync","category":"graphics","type":"bool","default":true,"label":"SET_VSYNC"})
-	result.append({"id":"graphics/fps_cap","category":"graphics","type":"enum","default":0,"options":FPS_CAPS,"label":"SET_FPS_CAP"})
+	result.append({"id":"graphics/fps_cap","category":"graphics","type":"enum","default":DisplaySettingsAdapter.FPS_CAP_SCREEN,"options":FPS_CAPS,"label":"SET_FPS_CAP"})
 	result.append({"id":DisplaySettingsAdapter.SHOW_FPS,"category":"graphics","type":"bool","default":false,"label":"SET_SHOW_FPS"})
+	result.append({"id":RenderResolution.SETTING,"category":"graphics","type":"enum","default":RenderResolution.HIGH,"options":RENDER_RESOLUTIONS,"label":"SET_RENDER_RESOLUTION"})
 	result.append({"id":TerrainShadowMesh.SETTING,"category":"graphics","type":"enum","default":TerrainShadowMesh.FULL,"options":TERRAIN_SHADOWS,"label":"SET_TERRAIN_SHADOWS"})
 	result.append({"id":"audio/master_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_VOLUME"})
 	result.append({"id":"audio/music_volume","category":"audio","type":"float","default":0.7,"min":0.0,"max":1.0,"label":"SET_MUSIC_VOLUME"})

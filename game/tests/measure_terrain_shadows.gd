@@ -71,6 +71,8 @@ func run() -> void:
 		while not world.jobs_idle() and Time.get_ticks_msec()-waited<60000: await process_frame
 		for i in range(240): await process_frame
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		# The settings' frame cap (the screen's refresh rate by default) would bound the reading.
+		Engine.max_fps = 0
 		print("MODE %s: player at %s, chunks %d" % [spot,app.player.global_position,world.terrain.size()])
 		# Before any step was switched: do the thin bright border lines of the
 		# later pictures come with the switching?

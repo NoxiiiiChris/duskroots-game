@@ -90,6 +90,8 @@ func run() -> void:
 	app.session.time_frozen = true
 	app.session.world.state.minute = 720
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# The settings' frame cap (the screen's refresh rate by default) would bound the reading.
+	Engine.max_fps = 0
 	app.player.stillness.hold_physics(PlayerStillness.SCRIPTED)
 	var phases: Node = FramePhases.new()
 	root.add_child(phases)

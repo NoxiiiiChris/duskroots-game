@@ -88,6 +88,8 @@ func run() -> void:
 	# `-- --stand`: the player stands (is a spike the walk's or the clock's?).
 	var stand := OS.get_cmdline_user_args().has("--stand")
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	# The settings' frame cap (the screen's refresh rate by default) would bound the reading.
+	Engine.max_fps = 0
 	print("MEASURE vsync %s, screen %.0f Hz" % ["on" if vsync else "off",DisplayServer.screen_get_refresh_rate()])
 	var world: GeneratedWorld = app.world_root
 	var player: CharacterBody3D = app.player

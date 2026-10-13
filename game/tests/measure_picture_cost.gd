@@ -36,6 +36,8 @@ extends SceneTree
 ## measured render times (CPU side and GPU).
 ## `--only` keeps "as it is" and the variants whose name holds one of the
 ## parts: fewer variants over more rounds settle a small difference.
+## `--full-screen=<n>` reads in the exclusive full screen of monitor n (as
+## Godot numbers them that day) instead of the 1280x800 window.
 ## `--pictures=<folder>` saves, after the rounds, a picture of every variant
 ## with the clocks stopped and the HUD hidden, counts the pixels in which it
 ## differs from "as it is" and marks them in a second picture; "as it is" is
@@ -53,6 +55,11 @@ const PROFILE_ARGUMENT := "--profile"
 const PICTURES_ARGUMENT := "--pictures="
 ## Frames a variant settles before its picture, and the mark of a differing pixel.
 const PICTURE_SETTLE_FRAMES := 20
+## The clocks' speed while the pictures are taken: all but stopped. At 0 the
+## game's frame takes seconds (non-finite transforms from a delta of zero),
+## and a picture two minutes; at this, ten minutes of pictures are 0.6 ms of
+## the game's time.
+const PICTURE_TIME_SCALE := 0.000001
 const DIFFERENCE_MARK := Color(1.0,0.0,0.25)
 const DIFFERENCE_DIM := 0.35
 const PROFILE_SECONDS := 4.0
@@ -92,6 +99,18 @@ const NO_CAST: Array[String] = [TerrainContourStream.KEY,"water"]
 ## (the trial "... without the cliff fringe in the shadow passes").
 const FRINGE_LINE := "if (below >= reach) discard;"
 const FRINGE_GUARDED := "if (!IN_SHADOW_PASS && below >= reach) discard;"
+## The ground shaders' render mode and the same with back faces culled (the
+## trial "ground with back faces culled").
+const CULL_OFF := "render_mode cull_disabled"
+const CULL_BACK := "render_mode cull_back"
+## The top shader's scan of the 3x3 cells round a pixel: from its first line
+## to the line after it, and what stands there in the trial without it.
+const SCAN_FROM := "\tint ids[9];"
+const SCAN_TO := "\tif (bed) biome = bed_biome;"
+const SCAN_INSTEAD := "\tfloat heat = 0.0;\n\tint biome = own_biome;\n\tfloat dither = bayer4(px) - 0.5;\n"
+const SIZE_ARGUMENT := "--size="
+const FULL_SCREEN_ARGUMENT := "--full-screen="
+const NO_SCREEN := -1
 ## The switch's cost is read over this many turns (on, off, ...), each with
 ## this many frames before and after it.
 const SWITCH_TURNS := 6
@@ -106,7 +125,8 @@ var _kept := {}
 var _stand_ins := {}
 ## The grounds' meshes as they are and indexed: ground -> [mesh, indexed].
 var _indexed := {}
-## The trial shaders and materials of _guard_fringe, built once: instance id -> copy.
+## The trial shaders and materials of _with_changed_shaders, built once:
+## "<trial>|<instance id>" -> the copy (null: the trial leaves that shader as it is).
 var _guarded := {}
 
 func _initialize() -> void:
@@ -366,21 +386,28 @@ func _stand_down() -> void:
 			node.free()
 		TerrainShadowMesh.attach(body)
 
-## Every ground surface whose shader holds the cliff fringe's discard draws
-## and casts with a copy of its material whose shader leaves it out of the
-## shadow passes; returns the surfaces changed. The picture stays the same.
-func _guard_fringe() -> int:
+## Every ground surface whose shader `change` (code -> code) alters draws
+## and casts with a copy of its material that holds the changed shader (a
+## trial; the copies are built once per `trial`); returns the surfaces changed.
+func _with_changed_shaders(trial: String, change: Callable) -> int:
 	var changed := 0
 	for ground: MeshInstance3D in _grounds():
 		for surface in range(ground.mesh.get_surface_count()):
 			var material := ground.mesh.surface_get_material(surface) as ShaderMaterial
-			if material==null or material.shader==null or not material.shader.code.contains(FRINGE_LINE): continue
-			var shader_key := material.shader.get_instance_id()
+			if material==null or material.shader==null: continue
+			# A ground material may hold its shader's twin: the file's form is changed.
+			var held := TerrainCastShaders.source_of(material)
+			var source := held if held!=null else material.shader
+			var shader_key := "%s|%d" % [trial,source.get_instance_id()]
 			if not _guarded.has(shader_key):
-				var shader := Shader.new()
-				shader.code = material.shader.code.replace(FRINGE_LINE,FRINGE_GUARDED)
+				var code: String = change.call(source.code)
+				var shader: Shader = null
+				if code!=source.code:
+					shader = Shader.new()
+					shader.code = code
 				_guarded[shader_key] = shader
-			var material_key := material.get_instance_id()
+			if _guarded[shader_key]==null: continue
+			var material_key := "%s|%d" % [trial,material.get_instance_id()]
 			if not _guarded.has(material_key):
 				var copy := material.duplicate() as ShaderMaterial
 				copy.shader = _guarded[shader_key]
@@ -388,6 +415,16 @@ func _guard_fringe() -> int:
 			ground.set_surface_override_material(surface,_guarded[material_key])
 			changed += 1
 	return changed
+
+## The top shader's code without its scan of the 3x3 cells round a pixel
+## (the biome borders' blend and the lava's heat): every pixel takes its own
+## cell's biome. An upper bound of what a cheaper scan can gain; the borders
+## turn into the cells' staircase.
+func _without_scan(code: String) -> String:
+	var from := code.find(SCAN_FROM)
+	var to := code.find(SCAN_TO)
+	if from<0 or to<from: return code
+	return code.substr(0,from)+SCAN_INSTEAD+code.substr(to)
 
 ## What it costs when a cut comes on or goes off (TerrainCastShaders): the
 ## call that gives every ground material its other shader, and the frames
@@ -433,7 +470,7 @@ func _differing(base: Image, image: Image, marked: Image = null) -> int:
 func _pictures(variants: Dictionary, folder: String) -> void:
 	app.hud.visible = false
 	app.tool_layer.visible = false
-	Engine.time_scale = 0.0
+	Engine.time_scale = PICTURE_TIME_SCALE
 	var base: Image
 	var names: Array = variants.keys()
 	names.append(BASE)
@@ -472,17 +509,27 @@ func run() -> void:
 	var vsync := false
 	var profile := false
 	var pictures := ""
+	## The monitor whose exclusive full screen is read (NO_SCREEN: the window).
+	var full_screen := NO_SCREEN
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with(ROUNDS_ARGUMENT): rounds = maxi(1,int(argument.trim_prefix(ROUNDS_ARGUMENT)))
 		elif argument.begins_with(ONLY_ARGUMENT): only = argument.trim_prefix(ONLY_ARGUMENT).split(",",false)
 		elif argument==VSYNC_ARGUMENT: vsync = true
 		elif argument==PROFILE_ARGUMENT: profile = true
 		elif argument.begins_with(PICTURES_ARGUMENT): pictures = argument.trim_prefix(PICTURES_ARGUMENT)
+		elif argument.begins_with(FULL_SCREEN_ARGUMENT): full_screen = int(argument.trim_prefix(FULL_SCREEN_ARGUMENT))
 	root.size = WINDOW
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
+	if full_screen!=NO_SCREEN:
+		# The window as the game's own settings apply it (measure_play.gd).
+		var values: Dictionary = app.settings.applied.duplicate(true)
+		values["graphics/window_mode"] = "exclusive_fullscreen"
+		values["graphics/monitor"] = full_screen
+		if app.display_adapter.apply(values)!=OK:
+			print("COST: no full screen on monitor %d" % full_screen); quit(1); return
 	app.developer_seed = "1"
 	app.open_world(null)
 	if not await CaptureStart.wait_ready(self,app):
@@ -496,6 +543,8 @@ func run() -> void:
 	for index in range(240): await process_frame
 	# Set either way: the stored settings may hold it off.
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	# The settings' frame cap (the screen's refresh rate by default) would bound the reading.
+	Engine.max_fps = 0
 	phases = FramePhases.new()
 	root.add_child(phases)
 	var sun: DirectionalLight3D = app.sun
@@ -506,8 +555,9 @@ func run() -> void:
 	var creatures: Array = app.mobs.get_children().filter(func(node: Node) -> bool: return node is Node3D) if app.mobs!=null else []
 	var vertices := 0
 	for ground: MeshInstance3D in _grounds(): vertices += _vertices(ground.mesh as ArrayMesh)
-	print("COST view: %d chunks with %d ground vertices, %d props, %d creatures, shadow map %d, splits mode %d, terrain shadow step %s, window %s" % [
-		world.terrain.size(),vertices,_props().size(),creatures.size(),map,splits,step,str(root.size)])
+	var drawn := root.get_texture().get_image()
+	print("COST view: %d chunks with %d ground vertices, %d props, %d creatures, shadow map %d, splits mode %d, terrain shadow step %s, window %s on screen %d, picture %s" % [
+		world.terrain.size(),vertices,_props().size(),creatures.size(),map,splits,step,str(root.size),root.current_screen,str(drawn.get_size()) if drawn!=null else "none"])
 	var cast := &"cast_shadow"
 	var shown := &"visible"
 	var off := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -525,7 +575,11 @@ func run() -> void:
 	variants["terrain casts from an indexed stand-in with merged tops"] = [func() -> void: _stand_in(Join.FREE,true),func() -> void: _stand_down()]
 	variants["terrain shaders with the cutaway kept in the shadow passes (as until 2026-10-13)"] = [func() -> void: TerrainCastShaders.cut_in_shadows(true),
 		func() -> void: TerrainCastShaders.cut_in_shadows(CutawayGlobals.active)]
-	variants["terrain shaders without the cliff fringe in the shadow passes"] = [func() -> void: _guard_fringe(),func() -> void: _unguard()]
+	variants["terrain shaders without the cliff fringe in the shadow passes"] = [func() -> void: _with_changed_shaders("fringe",func(code: String) -> String: return code.replace(FRINGE_LINE,FRINGE_GUARDED)),
+		func() -> void: _unguard()]
+	variants["ground with back faces culled"] = [func() -> void: _with_changed_shaders("cull",func(code: String) -> String: return code.replace(CULL_OFF,CULL_BACK)),func() -> void: _unguard()]
+	variants["terrain top without its scan of the cells round a pixel"] = [func() -> void: _with_changed_shaders("scan",_without_scan),func() -> void: _unguard()]
+	variants["ground with copies of its own materials (the trials' own difference)"] = [func() -> void: _with_changed_shaders("copy",func(code: String) -> String: return code+"\n"),func() -> void: _unguard()]
 	variants["ground meshes indexed"] = [func() -> void: _use_indexed(true),func() -> void: _use_indexed(false)]
 	variants["props cast nothing"] = [func() -> void: _set_all(_casters(_props()),cast,off),func() -> void: _put_back(cast)]
 	for smaller: int in SMALLER_MAPS:
@@ -538,7 +592,8 @@ func run() -> void:
 	variants["creatures hidden"] = [func() -> void: _set_all(creatures,shown,false),func() -> void: _put_back(shown)]
 	variants["ground cover hidden"] = [func() -> void: _set_all(_cover(),shown,false),func() -> void: _put_back(shown)]
 	variants["3D world hidden"] = [func() -> void: world.visible = false,func() -> void: world.visible = true]
-	variants["3D picture at half size"] = [func() -> void: root.scaling_3d_scale = HALF,func() -> void: root.scaling_3d_scale = 1.0]
+	var scale_3d := root.scaling_3d_scale
+	variants["3D picture at half size"] = [func() -> void: root.scaling_3d_scale = scale_3d*HALF,func() -> void: root.scaling_3d_scale = scale_3d]
 	variants["window at half size"] = [func() -> void: root.size = WINDOW/2,func() -> void: root.size = WINDOW]
 	if not only.is_empty():
 		for name: String in variants.keys():

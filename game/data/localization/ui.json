@@ -663,6 +663,10 @@
   "en": "%d FPS",
   "de": "%d FPS"
  },
+ "SET_FPS_SCREEN": {
+  "en": "Automatic",
+  "de": "Automatisch"
+ },
  "SET_FPS_UNLIMITED": {
   "en": "Unlimited",
   "de": "Unbegrenzt"
@@ -798,6 +802,14 @@
  "SET_QUALITY_OWN": {
   "en": "Own",
   "de": "Eigene"
+ },
+ "SET_RENDER_RESOLUTION": {
+  "en": "Render resolution",
+  "de": "Render-Auflösung"
+ },
+ "SET_RENDER_RESOLUTION_NOTE": {
+  "en": "High draws the world in your screen's own pixels. Medium and Low draw it in a half and a third of them, with larger pixels, and run faster.",
+  "de": "Hoch zeichnet die Welt in den Pixeln deines Bildschirms. Mittel und Niedrig zeichnen sie mit der Hälfte und einem Drittel davon, mit größeren Pixeln, und laufen schneller."
  },
  "SET_TERRAIN_SHADOWS": {
   "en": "Terrain shadows",

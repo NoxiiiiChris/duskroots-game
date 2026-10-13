@@ -151,13 +151,17 @@ static func _graphics(page: CodexPage, menu: SettingsMenu) -> void:
 	page.add(monitor)
 	_toggle(page,menu,"graphics/vsync").name = "VSync"
 	var caps := []
-	for cap: int in SettingsSchema.FPS_CAPS: caps.append(_t("SET_FPS_UNLIMITED") if cap==0 else _t("SET_FPS_N") % cap)
+	for cap: int in SettingsSchema.FPS_CAPS:
+		if cap==DisplaySettingsAdapter.FPS_CAP_SCREEN: caps.append(_t("SET_FPS_SCREEN"))
+		else: caps.append(_t("SET_FPS_UNLIMITED") if cap==DisplaySettingsAdapter.FPS_UNCAPPED else _t("SET_FPS_N") % cap)
 	_option(page,menu,"graphics/fps_cap",caps).name = "FpsCap"
 	_toggle(page,menu,DisplaySettingsAdapter.SHOW_FPS).name = "ShowFps"
 
 static func _quality(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(GROUP_LABELS[GROUP_QUALITY]))
 	_preset(page,menu)
+	_option(page,menu,RenderResolution.SETTING,QUALITY_KEYS.map(_t)).name = "RenderResolution"
+	page.note(_t("SET_RENDER_RESOLUTION_NOTE"))
 	_option(page,menu,TerrainShadowMesh.SETTING,QUALITY_KEYS.map(_t)).name = "TerrainShadows"
 	page.note(_t("SET_TERRAIN_SHADOWS_NOTE"))
 

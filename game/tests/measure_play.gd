@@ -21,8 +21,11 @@ extends SceneTree
 ##   --size=<w>x<h>  graphics/window_size (1280x800)
 ##   --screen=<n>    graphics/monitor (without it: the test settings' one)
 ##   --shadows=<s>   graphics/terrain_shadows: full, efficient, fast
-##   --scale=<f>     the 3D picture's size against the window's (a trial: the
-##                   engine scales it up with a linear filter; 1 without it)
+##   --resolution=<s> graphics/render_resolution: high, medium, low (without
+##                   it: high, the screen's own pixels)
+##   --scale=<f>     the 3D picture's size against the surface's, past the
+##                   setting (1: every pixel of the surface, as before
+##                   2026-10-13; a whole fraction is scaled up texel by texel)
 ##   --no-3d         the camera draws no 3D layer and the sun casts no shadow (a
 ##                   trial: what the scripts, the streaming and the generation
 ##                   load the machine with; no node is hidden, the simulation
@@ -42,6 +45,7 @@ extends SceneTree
 ##                   with -d (its local debugger owns the profiler). A profiled
 ##                   run is slower: read shares and growth from it, not the frame
 ##   --out=<path>    a CSV row per frame
+##   --picture=<f>   the reading's last frame as a PNG (the surface as drawn)
 const CaptureStart := preload("res://tests/capture_start.gd")
 const FramePhases := preload("res://tests/frame_phases.gd")
 
@@ -244,9 +248,11 @@ func run() -> void:
 	values["graphics/vsync"] = false
 	values["graphics/fps_cap"] = 0
 	values[TerrainShadowMesh.SETTING] = _option("shadows",TerrainShadowMesh.FULL)
+	values[RenderResolution.SETTING] = _option("resolution",RenderResolution.HIGH)
 	if app.quality_adapter.apply(values)!=OK or app.display_adapter.apply(values)!=OK:
 		print("PLAY: an option is no valid setting"); quit(1); return
-	root.scaling_3d_scale = float(_option("scale","1"))
+	# The 3D picture's size is the game's own (RenderResolution) unless a scale is given.
+	if not _option("scale","").is_empty(): root.scaling_3d_scale = float(_option("scale","1"))
 	var drawn := not _flag("no-3d")
 	# A covered window stops drawing; a full screen has its own space.
 	if root.mode==Window.MODE_WINDOWED: DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
@@ -375,6 +381,11 @@ func run() -> void:
 	_worst()
 	var out := _option("out","")
 	if not out.is_empty(): _write_rows(out)
+	var shot := _option("picture","")
+	if not shot.is_empty():
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(shot)
+		print("PLAY picture: %s" % shot)
 	quit(0)
 
 func _slice(values: PackedFloat32Array, from: int, to: int) -> PackedFloat32Array:
