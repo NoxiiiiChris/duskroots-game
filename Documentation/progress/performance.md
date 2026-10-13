@@ -2059,3 +2059,70 @@ run). Built: `SharedPreload` names every sound's files after the prop
 textures and loads them on threads, kept for the app's life; a world's
 reveal waits for it as before. `test_load_job` 80 checks. UNREAD on the
 renderer: the reveal's wait with the sounds in it, and memory.
+
+## The final state on the renderer, 2026-10-13 (evening): a clean walk, real input, a long generating walk
+
+The second screen was back from about 19:30. All runs: the external
+3840x2160 display at 60 Hz as the primary screen, exclusive full screen,
+picture 3456x2160, 3D scale 0.50, vsync off, cap 60, terrain shadows
+efficient, noon, on the charger. Files: `~/godot-build/readings/2026-10-13-evening/`
+(the process list and the idle time beside every run in `hid.log`).
+
+| Run | Build | Walk | Chunks a minute | FPS mean / 1 % low / 0.1 % low / minimum | Longest frame | Frames over 33.33 ms | Frames with work over 16.67 ms | Thermal level |
+|---|---|---|---|---|---|---|---|---|
+| f1, 180 s | installed (editor target) | scripted | 96.0 (288) | 60.0 / 46.0 / 28.4 / 18.0 | 55.4 ms | 4 | 65 of 10,798 | not counted: input at the Mac, backupd, mobileassetd and UVFSService busy |
+| f2, 180 s | installed (editor target) | scripted | 100.0 (300) | 60.0 / 51.1 / 45.8 / 42.7 | 23.4 ms | 0 | 15 of 10,802 | 0 |
+| z2, 900 s | release template | real input, 33 detours, 623 m | 20.4 (306) | 60.0 / 54.2 / 51.3 / 44.1 | 22.7 ms | 0 | 1 of 54,004 | 0; CPU 2.0 W, GPU 2.9 W |
+| z3, 900 s | release template | scripted, 3,509 m | 100.3 (1,505) | 60.0 / 52.1 / 45.2 / 13.2 | 75.6 ms | 2 | 6 of 54,001 | 0 in all 180 samples; CPU 3.7 W, GPU 3.1 W |
+| e9, 900 s | uninstalled editor target with the compile print | scripted, as z3 | 100.1 (1,505) | a count run, throttled: its frame times do not count | | | | 1 to 2 from 90 s on |
+
+What they say:
+
+- **The final state holds over 15 minutes of generating at thermal level
+  0** (z3): the fanless machine carries 100 chunks a minute at 3.7 W CPU
+  and 3.1 W GPU without a step in the level. z2 (real input) generated a
+  fifth of that; the input walk's detours (`5d5706ebf`) took it 623 m.
+- **Texture memory does not grow with the distance**: 1,906 -> 2,871 MB
+  after 180 s (f2), 1,894 -> 2,871 MB after 900 s and 3.5 km (z3).
+- **No creature library was built on the main thread** in any run (the
+  guard's two lists empty before and in every reading), and the settle's
+  longest frame was 24.6 to 29.0 ms.
+- **Two frames of z3 are open.** Row 46619 at 777.0 s: 75.6 ms, of it
+  render 64.9 (physics scripts 5.5, process scripts 4.6; the chunk count
+  went 1323 -> 1324 and four jobs came into the waiting list in it). Row
+  47102 at 785.1 s: 39.1 ms, of it render 35.0, with no job, no chunk and
+  no creature change beside it. The rows around both have render 2.5 to
+  4.4 ms; the third longest render phase of the whole run is 9.4 ms. No
+  foreign process was busy in the samples of those seconds.
+- **They were not a shader program's compile, and the place does not
+  repeat them.** e9, the same walk with the compile print: 71 first binds
+  before the walk, none in it, no compile in the whole walk; its largest
+  render phase within 40 rows of 777 s and 785 s is 6.5 ms and 5.4 ms.
+  What they were is not known. Left to tell apart: an upload in the draw
+  (a texture's first use, a chunk's buffers), a shadow redraw, a state the
+  driver builds for a known program, the buffer swap (the render phase
+  holds it), an event outside the game. `measure_play.gd` writes texture
+  memory, buffer memory, draw calls, drawn objects and primitives per frame
+  since `0398fd98a` (parse-checked, not yet run); the next step is z3 once
+  more on a cool, idle machine. Codex was asked for its read of the
+  engine's draw (scheduled for when its usage limit ends).
+
+**What disturbed e9** (a trap, and its fix). The user compacted this
+session at about 20:30. A compaction starts the SessionStart hook, which
+rebuilds the code graph: one to two Python processes at about 98 % of a
+core each from 20:30:27 to 20:32:45 (`graph.json` written 20:32:49), the
+Spotlight indexer beside them. The thermal level went 0 -> 1 at 20:30:58
+and -> 2 at 20:31:18 and stayed at 1 to 2 to the run's end, twelve
+minutes after that load was gone. The editor target itself needs more
+CPU than the release template for the same walk (1.38 against 0.90 cores
+in the first full minute, both at level 0). Which of the three (the graph
+build, the editor target, the Claude window in use on the other screen:
+WindowServer at a mean 27 % against 14 % in z3, input in 32 of 69 samples
+against 1 of 180) tipped the level is not separated. Fix: the hook's
+script ends at once while `tests/measure_play.gd` runs (`bac6b751c`).
+
+**Still unread on the renderer:** z3 again with the new columns; night
+(`--minute=0`), a snow and an ash biome, an Ancient's and the Elemental's
+stage, a cave's passage (no tool yet), the built-in display, each with
+the compile print; the guard's lists and texture memory on a stage.
+

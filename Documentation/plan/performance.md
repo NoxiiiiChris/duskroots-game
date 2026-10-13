@@ -112,6 +112,10 @@ rebuild of that day. The user's directive for the work from here on is
 | `3b270618f`, `ace669fb7` | `GeneratedLooks`: the catalogue of the looks the engine generates a shader for, drawn by the warm-up and kept; its checker (`unknown_in`, `unknown_of`) and `test_generated_looks` |
 | the fourth engine patch | `tools/perf/godot-4.6-gles3-lazy-variants.patch`: no default program of every variant where the GL has no program binaries; installed 2026-10-13 |
 | `d7d8a5a2b` | `measure_play.gd` notes when the ground's twins come on and the first creature of each kind |
+| `c1b6664c2`, `42d8cd300` | Every creature's, projectile's, cave's and figure's library through `CreatureFrameLoader`, the guard's lists and the source scan; `tests/look_watch.gd` in the creature tests (Codex's read of the change owed) |
+| `787511463` | `SharedPreload` loads every sound event's files on threads before a reveal |
+| `f5e6d36fe`, `5d5706ebf`, `0398fd98a` | `measure_play.gd`: `--minute`, the settle's longest frame, the guard's lists, the input walk's detours, per frame texture and buffer memory and what was drawn |
+| `bac6b751c` | The SessionStart hook's graph build ends at once while a play reading runs |
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 `test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`,
@@ -682,8 +686,20 @@ Open:
      ground a creature and tick), the first spawn of a kind.
   4. The 3D picture's cost a pixel on the built-in display, the generation
      tasks, the long reading, the acceptance reading: as in the list above.
+  **Taken on the evening of 2026-10-13** (the second screen back; the
+  log's section "The final state on the renderer"): the final state on a
+  cool machine (f2: no frame over 23.4 ms in the 180 s walk), 15 minutes
+  by real input and 15 minutes of generating in the release build at
+  thermal level 0 (z2, z3: mean 60.0, 1 % low 54.2 and 52.1). **Open from
+  them:** two frames of z3 with a long render phase (64.9 and 35.0 ms)
+  that were no shader compile and did not repeat at their place (e9);
+  next z3 again with the tool's new per-frame columns, then the runs
+  still owed from item 2 (night, snow, ash, the stages, a cave, the
+  built-in display).
   Still the user's: the preset rule (which preset a first start picks),
-  the acceptance reading's terms, the merge.
+  the acceptance reading's terms. The merge of the evening's state into
+  `main`: the user's word on 2026-10-13 (a fast-forward; the user runs it,
+  a session isolated to a worktree cannot).
   Decided on 2026-10-13: the render resolution's default and steps, the
   frame cap's default (section 5); the fourth engine patch's install.
 - **9. End of the plan:** `main` merged again, the full suite once,
@@ -823,3 +839,76 @@ touches movement and input and needs the user's explicit release.
 - A spawn that is made to wait for a load changes what a creature does
   when the world goes on meanwhile (a cave's find mined, a blow landed):
   load ahead behind a covered moment and keep the spawn where it is.
+- A compaction or a new session starts the SessionStart hook, whose graph
+  build keeps one to two cores busy for minutes: it took reading e9 from
+  thermal level 0 to 2 (2026-10-13). The hook now ends while
+  `tests/measure_play.gd` runs, once that script is in the checkout the
+  session started in; read `hid.log` beside every run all the same.
+- The uninstalled editor target with the prints is for counting only: it
+  needs about half as much CPU again as the release template for the same
+  walk (1.38 against 0.90 cores) and does not hold thermal level 0.
+
+## 8. What new work must keep (the hand-over to other sessions, 2026-10-13)
+
+What the performance work built holds only while new content comes in
+through it. Each rule names its mechanism and what tells when it is passed
+by. Measured, not assumed: a look's first draw in play cost frames of up to
+1,021 ms; an Ancient's or an Elemental's library built at its first spawn
+read its strips on the main thread for 133 to 1,078 ms (headless).
+
+1. **A look's first draw compiles its shader, so every look is drawn
+   before a world's reveal.** `RenderWarmup` draws every *spatial* shader
+   file below `res://scripts/world` and `res://art/shaders`
+   (`SHADER_FOLDERS`; a shader the world draws through a MultiMesh also
+   belongs in `INSTANCED`), under the sun alone and with an unshadowed
+   OmniLight3D beside it: the two light set-ups the world has. A shader
+   file elsewhere, or a new kind of light (a spot, a lamp with shadows),
+   is a program nothing draws ahead.
+2. **A material the engine writes the shader for is a look too.** Every
+   new combination of a StandardMaterial3D's modes, features and flags,
+   and every new combination of a Sprite3D's, AnimatedSprite3D's or
+   Label3D's flags, needs an entry in `GeneratedLooks.LOOKS`
+   (`game/scripts/loading/generated_looks.gd`); textures, colours and
+   numbers make no new look; a material drawn by particles or a MultiMesh
+   is its own (`"instanced":true`). `GeneratedLooks.unknown_in(root)` names
+   what is missing; `tests/look_watch.gd` reads every node a test brings
+   into the tree (see `test_elemental.gd`): a new creature's or prop's test
+   uses it.
+3. **Canvas shaders (the UI's) are not drawn ahead.** A new screen's
+   shader compiles at that screen's first draw; what that costs is not
+   measured. The full screen leaves the graphics chip little room (busy
+   at a median 86 and 88 %, at most 91 %, at 60 FPS in the two long
+   readings of the evening): a new full-screen layer is read on the
+   renderer before it counts as done.
+4. **Every creature's library comes through `CreatureFrameLoader`**
+   before its first spawn: a mob's, what it flings or leaves, an Ancient's,
+   an Elemental's (`request(roots, then)`; for figures
+   `AncientLook.announce`, `AncientActor.when_loaded`,
+   `ElementalActor.when_loaded`; a cave's kinds and their `flings` in
+   `FragmentSpawner.KINDS`, loaded at the mounting). A class that builds
+   SpriteFrames itself calls `CreatureFrameLoader.built_on_use(root)` there
+   and is named in `BUILDERS` of `test_creature_frame_loader.gd`, whose
+   source scan refuses any other. A spawn is never made to wait in play
+   (it changes what a creature does): the load comes first, behind a
+   covered moment.
+5. **No file is read on the main thread in play.** Prop textures (the
+   registry's texture fields) and sound files (events of the catalogue
+   under `res://assets/runtime/audio/`) are loaded by `SharedPreload`;
+   what else loads at first use gets a threaded load ahead.
+6. **The ground's shadows and the cutaway.** The ground casts its shadows
+   with twin shaders that have no discard. Whoever opens the ground asks
+   `TerrainCastShaders.cut_in_shadows(on)`; a new ground or cover shader
+   that discards for the cutaway gets its twin through
+   `TerrainCastShaders.give`. A cut that comes on restarts a load's reveal.
+7. **A chunk's work goes through the world's jobs** (`WorldJobs`, 3 ms a
+   frame), never whole in the frame the chunk arrives.
+8. **The 3D picture's size and the frame cap are settings**
+   (`graphics/render_resolution`, the cap's Automatic); the warm-up draws
+   as the window does, so code that sets the 3D scale itself leaves it
+   behind.
+9. **Engine and readings.** `.tools/Godot.app` in the main checkout is
+   Godot 4.6 from source with four patches. `tools/perf/play/run_play.sh`
+   refuses while another Godot runs, and no Godot is started (not headless
+   either) while a reading runs: ask the performance session first. The
+   proof that a change compiles and loads nothing in play is a run with
+   the compile print (section 7's traps), not a headless test.
