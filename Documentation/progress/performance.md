@@ -1795,3 +1795,167 @@ first cutaway with the compile print: no compile in play, no frame of
 0.2 s and more. Not built yet: the creatures', sprites' and particles'
 looks and the liquids' shaders drawn behind the loading screen as the
 world draws them (their first uses are the frames of 70 to 120 ms).
+
+## The proof of the warm-up, the generated looks and the default programs, 2026-10-13 (afternoon)
+
+**The user's words of this session.** A measuring window ("Ab jetzt frei",
+"Offen, bis ich stoppe"; headless runs allowed). No estimates any more:
+"Wir brauchen evidenzbasierte Aussagen und daraus resultierende
+Lösungswege." A complete rebuild of the systems that still cause trouble is
+released, together with Codex, "wenn es nötig ist und ihr beide feststellt,
+dass die bisherige Version nicht 'fixbar' ist und deutlich leichtgewichteter
+zu bauen geht" (not needed so far: both readers found the warm-up fixable).
+The solution path was cross-checked with Codex through its CLI. What is
+fixed on one creature holds for every existing and future mob, Ancient and
+Elemental. The engine's fourth patch may be installed.
+
+**Conditions of every run below.** The scripted walk (the body slid, its
+physics held), seed 1, noon with the clock frozen, 180 s; the exclusive full
+screen on the external 1080p monitor (screen 1: the built-in display is the
+primary one), the surface 3840x2160, the 3D picture 1728x1080 (the render
+resolution's step high), capped at 60, terrain shadows efficient; the
+uninstalled editor target with throwaway prints: every shader compile
+(`shader_log.py`), from e2 on every shader version's first bind and
+clearing with its defines, a hash of its code and its uniforms
+(`version_probe.py`), in e1 the shader cache's state (`cache_probe.py`).
+Logs, rows, the probes and their readers:
+`~/godot-build/readings/2026-10-13-pm/`. Each run began at thermal pressure
+level 0 plus 40 s (e7: 150 s). The runs followed each other with engine
+builds between them: e1 to e3 stayed at level 0, e4 and e5 ended at 1, e6
+was at 1 from 120 s and at 2 from 150 s, e7 at 1 from about 130 s and at 2
+from about 160 s. `hid.log`: input at the machine for seconds at a time in
+e1 and e2; three git processes of another session at 16:42:19, where e5's
+frame of 44.8 ms falls. d2 is the morning's run before `7ba694926` (150 s).
+
+| Run | State | Compiles: all / in the walk | Longest frame (ms) | Frames over 33.33 ms | 1 % low / 0.1 % low |
+|---|---|---|---|---|---|
+| d2 | before `7ba694926` | 252 / 78 | 1021.2 | 38 | 19.9 / 4.6 |
+| e1 | `aa0756f88` | 316 / 41 | 93.3 | 8 | 40.1 / 14.9 |
+| e2 | the same, with the version print | 316 / 41 | 107.0 | 9 | 39.8 / 14.4 |
+| e3 | a trial: no default program a variant | 119 / 13 | 35.8 | 1 | 47.2 / 34.4 |
+| e4 | the trial again | 119 / 12 | 37.0 | 1 | 47.6 / 36.3 |
+| e5 | `c92c4f51f`, the trial on | 119 / not read | 44.8 (beside another load) | 2 | 47.2 / 34.1 |
+| e6 | `3b270618f`, no trial | 428 / 0 | 45.7 (at level 2) | 6 | 42.3 / 26.5 |
+| e7 | `3b270618f` and the fourth patch | 167 / 0 | 26.0 | 0 | 49.0 / 42.5 |
+
+- VERIFIED (e1, e2). The warm-up of `7ba694926` and `aa0756f88` works on
+  the renderer: no project shader file compiles in the walk. The ground's
+  twins come on at 145.7 s (the tool notes it since e2), and no frame near
+  it is among the ten slowest (the tenth is 28.3 ms); in d2 that was the
+  frame of 1021 ms.
+- VERIFIED (e2). What still compiled were engine-generated material
+  shaders alone: seven first binds of shader versions in the walk, 36
+  compiles on their frames (five or six each: a default program for each of
+  the four variants and what the draw asked for) and five single
+  specializations later. Each of the seven slowest render-led frames (67 to
+  107 ms) is the frame right after one of the seven first binds, by its
+  drawn-frame number. One generated version lost its programs in play
+  (first bound at drawn frame 6522, cleared at 7839); the engine clears
+  them when the shader is freed or its code is set again, and which it was
+  is not read.
+- VERIFIED (the probe in e1, the engine's source). The shader cache on disk
+  cannot work with Apple's OpenGL: `GL_NUM_PROGRAM_BINARY_FORMATS` is 0, the
+  extension is not listed, `glGetProgramBinary` and `glProgramBinary` are not
+  loaded, a linked program's binary length is 0 (GL version "4.1 Metal -
+  91.7"). The game's cache folder holds scene shader files of two moments
+  only (2026-09-30 and 2026-10-11, the ANGLE trials); the folders of the
+  other engine builds are empty. A dead end, and it stays one.
+- VERIFIED (e2, the engine's source). 188 of e2's 316 compiles have the
+  default specialization (`500110`): `ShaderGLES3::_initialize_version`
+  compiles one for every variant at a version's first bind, to fill the
+  cache that cannot exist here. Nothing in `drivers/gles3` reads a default
+  program afterwards (the fallback is behind `if (false)`, `build_queued`
+  is never set); a draw asks for the default once, at the renderer's start.
+- VERIFIED (e3, e4 against e1, e2: two runs each way, one binary, the trial
+  switched by an environment variable). Without the default programs a run
+  compiles 119 programs instead of 316, and a first bind in play costs 18
+  to 28 ms of render instead of 67 to 107. No shader error, no "unable to
+  bind".
+- VERIFIED (e4, e5). The longest frame left in e3 and e4 was a tick of
+  physics scripts at 48.9 s (22.6 to 24.1 ms in e1 to e4): the first
+  `GelLump` came into the world in it and built its sprite library there
+  (`MobProjectile.launch`). With the library asked for ahead with the
+  Slime's (`c92c4f51f`) that tick is 6.5 ms.
+- VERIFIED (e6, e7). With the catalogue of generated looks (`3b270618f`)
+  no program compiles after the walk begins, with and without the fourth
+  patch; with the patch no frame is over 26.0 ms. Every program e7 compiled
+  e6 compiled too (99 distinct); what e6 compiled besides are 121 default
+  programs. That is the evidence that the patch leaves the picture alone:
+  two starts of the game do not give the same picture (the installed
+  engine's two pictures of the spawn differ in 141,183 of 1,024,000
+  pixels, the patched build's from the installed one's in 136,603), so a
+  comparison of pixels between two starts proves nothing here.
+- NOT reached: a minimum of 60. In e7 the frame's work is over 16.67 ms in
+  107 of its 10,802 frames (0.99 %; 39 to 56 frames in e1 to e5, which
+  stayed cooler), the longest 26.0 ms. Its six slowest frames are led by
+  the scripts (physics scripts 7 to 14 ms, process scripts 3 to 6 ms in
+  the same frame, the render phase at most 4.6 ms); the world's streaming
+  step is over its budget of 3 ms in 12 to 13 % of a walk's frames (e1,
+  e2), the cover's job its slowest in about 1,900 of them.
+- UNVERIFIED: every look and shader the walk does not meet (caves, the
+  depth view, night and dusk, fog, a lamp's first light, ice and lava
+  biomes, Ancients, Elementals, structures, the built-in display's
+  unscaled path); the frame times of a cool machine with the final state
+  (e6 and e7 ran at levels 1 and 2 in their last minute); a walk by real
+  input; Windows.
+
+**Built** (each with its tests; the commits' messages hold the detail):
+- `aa0756f88`, `12ade92da`: `DrawnFrames` counts drawn frames for the
+  warm-up and the reveal (macOS draws nothing in a covered window:
+  `godot_window_delegate.mm`, `main.cpp`); a window that draws nothing is
+  waited for once (the limit applied to every pass of every material
+  before) and what counted then is drawn again when it draws;
+  `TerrainCastShaders` keeps the cutaway's ask and the reveal's hold apart
+  (`show_other`), and a cut that comes on in the reveal starts it again.
+  `test_load_job` 79 checks.
+- `c92c4f51f`: a kind's request to the frame loader names the library of
+  what it flings (`FragmentSpawner.roots`, `MobDirector.slime_roots`).
+  `test_creature_frame_loader` 43 checks.
+- `3b270618f`: `GeneratedLooks`, a catalogue of the looks the engine
+  generates a shader for (29 keys as data: every StandardMaterial3D the
+  world uses and the inner materials of its sprites and labels, which are
+  StandardMaterial3D set up from the node's flags), drawn by the warm-up
+  before a reveal and kept for the app's life; `unknown_in` reads a tree
+  and names a look that is missing with the entry to add.
+  `test_generated_looks` 14 checks. No creator was touched.
+- The fourth engine patch (`godot-4.6-gles3-lazy-variants.patch`): no
+  default program of every variant where the GL has no program binaries.
+- `d7d8a5a2b`: `measure_play.gd` notes when the ground's twins come on and
+  the first creature of each kind.
+
+**Codex's reads** (CLI, read-only, its strongest model, three reads; its
+first try ended on its usage limit). Taken: e2 had 41 compiles in its walk,
+not 40 (a sampler line cut into a record), and the proof is "no compile
+after the reveal", not "no first bind"; a hash of the code sections alone
+does not tell two shaders apart (the defines belong to it); a clearing does
+not say why; a cut in the reveal's last frames let `settle` write over the
+reveal's form (closed in `12ade92da`, read again: closed); a scan of the
+sources for creation statements is not fail-closed, a catalogue of keys is
+the simpler form; the checker missed next passes (taken) and cannot see
+what is drawn past the scene tree; the cave's spawns do not go through the
+frame loader. Confirmed by its reading: the catalogue's key holds every
+field of the engine's, `for_2d` matches the engine statement for statement,
+particles draw through the same MultiMesh layout as the warm-up's stage,
+the patch's condition is the cache's own. Not taken: a `class_name` for the
+new test (one of the 103 test scripts has one).
+
+**The engine, installed on the user's word of that afternoon.** Built with the four
+patches by `tools/perf/build_patched_godot.py --windows` (the editor
+incremental, the release template in full: 5.1 minutes) and installed where
+the three-patch build was: the main checkout's `.tools/Godot.app`,
+`/Applications/Godot-Duskroots.app`, the export templates `4.6.stable`.
+The version string is unchanged (`4.6.stable.custom_build.89cea1439`); the
+binary's sum begins `66e7f834aefb` (`.tools/SHA512-SUMS.txt`), the same at
+all three places. What it replaced and the pack (a duplicate once
+installed) are in the user's Trash under dated names;
+`~/godot-build/godot.release_paths` is rebuilt with the four patches, and
+the source tree's `bin/godot.macos.template_release.arm64` is that variant
+again until the build script runs. The source holds no diagnostic. The
+affected tests ran headless with the installed engine: load job 79, cast
+shaders 58, frame loader 43, generated looks 15, settings menu 68, no
+failure.
+
+**The second screen is gone since the install** (the user disconnected
+the external monitor and asked for no game start until further word): every
+reading above is of the external full screen; nothing is read on the
+built-in display's unscaled path.
