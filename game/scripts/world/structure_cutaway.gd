@@ -174,7 +174,7 @@ func set_room(room: Dictionary) -> void:
 				for dx in range(-1,2): touched[chunk+Vector2i(dx,dy)] = true
 	cut = next
 	if next.is_empty():
-		for name: String in ["cutaway_rect","cutaway_outer","cutaway_fade","cutaway_near_row","cutaway_near_col"]: RenderingServer.global_shader_parameter_set(name,Vector4.ZERO)
+		for name: String in ["cutaway_rect","cutaway_outer","cutaway_fade","cutaway_near_row","cutaway_near_col"]: CutawayGlobals.put(name,Vector4.ZERO)
 		_drop_caps()
 	else:
 		# The camera looks from +x/+z: the walls at the high sides face it.
@@ -184,24 +184,24 @@ func set_room(room: Dictionary) -> void:
 		# room (the far walls' inner faces stay) and ends just beyond the
 		# near walls' outer faces (they are cut).
 		var near := Vector4(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE,(high.x+2)*COLUMN+EDGE,(high.y+2)*COLUMN+EDGE)
-		RenderingServer.global_shader_parameter_set("cutaway_rect",Vector4.ZERO if next.cellar else near)
+		CutawayGlobals.put("cutaway_rect",Vector4.ZERO if next.cellar else near)
 		# The camera-side wall strips out to the far corners (_in_cut): the
 		# row along x at z = high.y+1, the column along z at x = high.x+1.
 		var row := Vector4((low.x-1)*COLUMN,(high.y+1)*COLUMN+EDGE,near.z,near.w)
 		var col := Vector4((high.x+1)*COLUMN+EDGE,(low.y-1)*COLUMN,near.z,near.w)
-		RenderingServer.global_shader_parameter_set("cutaway_near_row",Vector4.ZERO if next.cellar else row)
-		RenderingServer.global_shader_parameter_set("cutaway_near_col",Vector4.ZERO if next.cellar else col)
-		RenderingServer.global_shader_parameter_set("cutaway_floor",float(next.floor)*STEP)
-		RenderingServer.global_shader_parameter_set("cutaway_outer",Vector4((low.x-1)*COLUMN,(low.y-1)*COLUMN,(high.x+2)*COLUMN,(high.y+2)*COLUMN))
-		RenderingServer.global_shader_parameter_set("cutaway_ceiling",float(next.ceiling)*STEP-0.001)
+		CutawayGlobals.put("cutaway_near_row",Vector4.ZERO if next.cellar else row)
+		CutawayGlobals.put("cutaway_near_col",Vector4.ZERO if next.cellar else col)
+		CutawayGlobals.put("cutaway_floor",float(next.floor)*STEP)
+		CutawayGlobals.put("cutaway_outer",Vector4((low.x-1)*COLUMN,(low.y-1)*COLUMN,(high.x+2)*COLUMN,(high.y+2)*COLUMN))
+		CutawayGlobals.put("cutaway_ceiling",float(next.ceiling)*STEP-0.001)
 		if next.cellar:
 			# The terrain in front of the cellar out to where the view ray from
 			# its floor meets the ground (depth x 1.4 toward the camera).
 			var reach := ceili(float(next.depth)*STEP*1.4/COLUMN)
-			RenderingServer.global_shader_parameter_set("cutaway_fade",Vector4(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE,(high.x+2+reach)*COLUMN,(high.y+2+reach)*COLUMN))
+			CutawayGlobals.put("cutaway_fade",Vector4(low.x*COLUMN+EDGE,low.y*COLUMN+EDGE,(high.x+2+reach)*COLUMN,(high.y+2+reach)*COLUMN))
 			_drop_caps()
 		else:
-			RenderingServer.global_shader_parameter_set("cutaway_fade",Vector4.ZERO)
+			CutawayGlobals.put("cutaway_fade",Vector4.ZERO)
 			_build_caps(low,high,int(next.floor))
 	for chunk: Vector2i in touched: view.rebuild_if_resident(chunk)
 

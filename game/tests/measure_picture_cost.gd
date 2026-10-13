@@ -13,9 +13,10 @@ extends SceneTree
 ##     gain there) and cell by cell with every rim point kept (what a mesh
 ##     without T-junctions could carry; trials of the tool, not the game's
 ##     mesh); and each of them with its equal points shared by an index;
-##   * the terrain casting with its own shaders, the housing cutaway's discard
-##     left out of the shadow passes (IN_SHADOW_PASS), and the cliff fringe's
-##     too: what the discards themselves cost there, everything else equal;
+##   * the terrain casting with the cutaway's discard kept in the shadow
+##     passes, as it was until 2026-10-13 (the ground's shaders' twins,
+##     TerrainCastShaders), and with the cliff fringe's discard left out of
+##     them too: what a discard costs there, everything else equal;
 ##   * the ground's own meshes indexed (SurfaceTool.index: vertices equal in
 ##     every attribute are shared, so the triangles and the picture stay the
 ##     same, in the picture and in the shadow passes);
@@ -87,12 +88,14 @@ const FOOT_FAR := 0.5
 enum Join {NONE,FREE,CELLWISE}
 ## Mesher surfaces that cast nothing (blended water).
 const NO_CAST: Array[String] = [TerrainContourStream.KEY,"water"]
-## The terrain shaders' discards and the same lines kept out of the shadow
-## passes (the trial "... without the cutaway in the shadow passes").
-const CUT_LINE := "if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;"
-const CUT_GUARDED := "if (!IN_SHADOW_PASS && cutaway_discards(world_pos, FRAGCOORD.xy)) discard;"
+## The cliff fringe's discard and the same line kept out of the shadow passes
+## (the trial "... without the cliff fringe in the shadow passes").
 const FRINGE_LINE := "if (below >= reach) discard;"
 const FRINGE_GUARDED := "if (!IN_SHADOW_PASS && below >= reach) discard;"
+## The switch's cost is read over this many turns (on, off, ...), each with
+## this many frames before and after it.
+const SWITCH_TURNS := 6
+const SWITCH_FRAMES := 5
 
 var app: Node
 var world: GeneratedWorld
@@ -103,7 +106,7 @@ var _kept := {}
 var _stand_ins := {}
 ## The grounds' meshes as they are and indexed: ground -> [mesh, indexed].
 var _indexed := {}
-## The trial shaders and materials of _guard, built once: "<id>|<fringe>" -> copy.
+## The trial shaders and materials of _guard_fringe, built once: instance id -> copy.
 var _guarded := {}
 
 func _initialize() -> void:
@@ -363,22 +366,21 @@ func _stand_down() -> void:
 			node.free()
 		TerrainShadowMesh.attach(body)
 
-## Every ground draws and casts with copies of its materials whose shaders
-## leave the cutaway's discard (and with `fringe` the cliff fringe's) out of
-## the shadow passes; returns the surfaces changed. The picture stays the same.
-func _guard(fringe: bool) -> int:
+## Every ground surface whose shader holds the cliff fringe's discard draws
+## and casts with a copy of its material whose shader leaves it out of the
+## shadow passes; returns the surfaces changed. The picture stays the same.
+func _guard_fringe() -> int:
 	var changed := 0
 	for ground: MeshInstance3D in _grounds():
 		for surface in range(ground.mesh.get_surface_count()):
 			var material := ground.mesh.surface_get_material(surface) as ShaderMaterial
-			if material==null or material.shader==null or not material.shader.code.contains(CUT_LINE): continue
-			var shader_key := "%d|%s" % [material.shader.get_instance_id(),fringe]
+			if material==null or material.shader==null or not material.shader.code.contains(FRINGE_LINE): continue
+			var shader_key := material.shader.get_instance_id()
 			if not _guarded.has(shader_key):
 				var shader := Shader.new()
-				var code := material.shader.code.replace(CUT_LINE,CUT_GUARDED)
-				shader.code = code.replace(FRINGE_LINE,FRINGE_GUARDED) if fringe else code
+				shader.code = material.shader.code.replace(FRINGE_LINE,FRINGE_GUARDED)
 				_guarded[shader_key] = shader
-			var material_key := "%d|%s" % [material.get_instance_id(),fringe]
+			var material_key := material.get_instance_id()
 			if not _guarded.has(material_key):
 				var copy := material.duplicate() as ShaderMaterial
 				copy.shader = _guarded[shader_key]
@@ -386,6 +388,28 @@ func _guard(fringe: bool) -> int:
 			ground.set_surface_override_material(surface,_guarded[material_key])
 			changed += 1
 	return changed
+
+## What it costs when a cut comes on or goes off (TerrainCastShaders): the
+## call that gives every ground material its other shader, and the frames
+## after it, beside the frames of a moment before.
+func _switch_cost() -> void:
+	for turn in range(SWITCH_TURNS):
+		var before := 0.0
+		for frame in range(SWITCH_FRAMES):
+			var began := Time.get_ticks_usec()
+			await process_frame
+			before = maxf(before,(Time.get_ticks_usec()-began)/1000.0)
+		var started := Time.get_ticks_usec()
+		TerrainCastShaders.cut_in_shadows(turn%2==0)
+		var call_ms := (Time.get_ticks_usec()-started)/1000.0
+		var after := PackedStringArray()
+		for frame in range(SWITCH_FRAMES):
+			var began := Time.get_ticks_usec()
+			await process_frame
+			after.append("%.1f" % ((Time.get_ticks_usec()-began)/1000.0))
+		print("COST switch %d (%s, %d materials held): the call %.2f ms, the frames after it %s ms, the slowest of the %d frames before %.1f ms" % [
+			turn,"the twins" if turn%2==0 else "the files' form",TerrainCastShaders._held.size(),call_ms,", ".join(after),SWITCH_FRAMES,before])
+	TerrainCastShaders.cut_in_shadows(CutawayGlobals.active)
 
 func _unguard() -> void:
 	for ground: MeshInstance3D in _grounds():
@@ -499,8 +523,9 @@ func run() -> void:
 	variants["terrain casts from a stand-in with tops merged cell by cell"] = [func() -> void: _stand_in(Join.CELLWISE),func() -> void: _stand_down()]
 	variants["terrain casts from an indexed plain stand-in"] = [func() -> void: _stand_in(Join.NONE,true),func() -> void: _stand_down()]
 	variants["terrain casts from an indexed stand-in with merged tops"] = [func() -> void: _stand_in(Join.FREE,true),func() -> void: _stand_down()]
-	variants["terrain shaders without the cutaway in the shadow passes"] = [func() -> void: _guard(false),func() -> void: _unguard()]
-	variants["terrain shaders without the cutaway and the fringe in the shadow passes"] = [func() -> void: _guard(true),func() -> void: _unguard()]
+	variants["terrain shaders with the cutaway kept in the shadow passes (as until 2026-10-13)"] = [func() -> void: TerrainCastShaders.cut_in_shadows(true),
+		func() -> void: TerrainCastShaders.cut_in_shadows(CutawayGlobals.active)]
+	variants["terrain shaders without the cliff fringe in the shadow passes"] = [func() -> void: _guard_fringe(),func() -> void: _unguard()]
 	variants["ground meshes indexed"] = [func() -> void: _use_indexed(true),func() -> void: _use_indexed(false)]
 	variants["props cast nothing"] = [func() -> void: _set_all(_casters(_props()),cast,off),func() -> void: _put_back(cast)]
 	for smaller: int in SMALLER_MAPS:
@@ -563,5 +588,6 @@ func run() -> void:
 		if name==BASE: base = frame
 		print("COST %s: frame %.1f ms (%+.1f), render %.1f ms, late frames %.0f %%; rounds %s; %s" % [name,frame,frame-base,renders[renders.size()/2],
 			lates[lates.size()/2],str(rows.map(func(row: Vector3) -> float: return snappedf(row.x,0.1))),counts[name]])
+	await _switch_cost()
 	if not pictures.is_empty(): await _pictures(variants,pictures)
 	quit(0)

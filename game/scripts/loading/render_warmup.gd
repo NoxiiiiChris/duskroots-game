@@ -62,6 +62,11 @@ static func collect() -> Array[Dictionary]:
 			var material := ShaderMaterial.new()
 			material.shader = shader
 			list.append({"name":path,"material":material,"instanced":path in INSTANCED})
+			if path in TerrainCastShaders.SOURCES:
+				# The form the ground takes while something is cut away.
+				var cut := ShaderMaterial.new()
+				cut.shader = TerrainCastShaders.twin(shader)
+				list.append({"name":path+" (cut in the shadow passes)","material":cut,"instanced":false})
 	for key: String in STRUCTURE_KEYS:
 		var full := key % TerrainPresenter.TOP_SETS[0] if key.contains("%s") else key
 		list.append({"name":"structure:"+full,"material":StructureLooks.material(full),"instanced":false})

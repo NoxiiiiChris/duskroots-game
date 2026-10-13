@@ -159,7 +159,7 @@ static func scale_of(biome: String) -> float:
 static func material() -> ShaderMaterial:
 	if _material!=null: return _material
 	var result := ShaderMaterial.new()
-	result.shader = load(SHADER)
+	TerrainCastShaders.give(result,load(SHADER))
 	var rock := PackedVector3Array()
 	for tones: Array in ROCK_TONES:
 		for hex: String in tones:

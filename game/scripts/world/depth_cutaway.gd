@@ -94,9 +94,9 @@ func follow(column: Vector2i, floor_steps: int, at_home: bool, feet: Vector3 = V
 	if cave: next = {"floor":float(floor_steps)*STEP,"band":Vector4.ZERO,"cut":float(floor_steps)*STEP+CAVE_CUT_METRES}
 	if next==view: return
 	view = next
-	RenderingServer.global_shader_parameter_set("cave_cut",float(view.get("cut",CAVE_OFF)))
-	RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO if view.is_empty() else view.band)
-	RenderingServer.global_shader_parameter_set("cutaway_view_floor",0.0 if view.is_empty() else view.floor)
+	CutawayGlobals.put("cave_cut",float(view.get("cut",CAVE_OFF)))
+	CutawayGlobals.put("cutaway_view_band",Vector4.ZERO if view.is_empty() else view.band)
+	CutawayGlobals.put("cutaway_view_floor",0.0 if view.is_empty() else view.floor)
 
 ## The tunnel view round a figure with its `feet` in a hollow of `column`;
 ## it closes where it last stood once the figure is out. True while it is
@@ -115,13 +115,13 @@ func _follow_tunnel(column: Vector2i, feet: Vector3, delta: float) -> bool:
 	_tunnel = clampf(_tunnel+(delta if not span.is_empty() else -delta)/TUNNEL_SECONDS,0.0,1.0)
 	if _tunnel<=0.0:
 		view = {}
-		RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO)
+		CutawayGlobals.put("cutaway_view_band",Vector4.ZERO)
 		return false
 	_key = ""
 	view = {"floor":_tunnel_floor,"band":Vector4(_tunnel_feet.x,_tunnel_feet.y,TUNNEL_METRES*_tunnel,-(TUNNEL_RIM+1.0))}
-	RenderingServer.global_shader_parameter_set("cave_cut",CAVE_OFF)
-	RenderingServer.global_shader_parameter_set("cutaway_view_band",view.band)
-	RenderingServer.global_shader_parameter_set("cutaway_view_floor",_tunnel_floor)
+	CutawayGlobals.put("cave_cut",CAVE_OFF)
+	CutawayGlobals.put("cutaway_view_band",view.band)
+	CutawayGlobals.put("cutaway_view_floor",_tunnel_floor)
 	return true
 
 ## Closes the view and forgets what it followed (its world leaves the
@@ -133,9 +133,9 @@ func forget() -> void:
 	tunnel_dark = 0.0
 	_dark_key = ""
 	_dark_goal = 0.0
-	RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO)
-	RenderingServer.global_shader_parameter_set("cutaway_view_floor",0.0)
-	RenderingServer.global_shader_parameter_set("cave_cut",CAVE_OFF)
+	CutawayGlobals.put("cutaway_view_band",Vector4.ZERO)
+	CutawayGlobals.put("cutaway_view_floor",0.0)
+	CutawayGlobals.put("cave_cut",CAVE_OFF)
 
 ## The view for a player on `column` at `floor_steps`, {} unless ground on
 ## the camera side hides them (along the view line through the feet,

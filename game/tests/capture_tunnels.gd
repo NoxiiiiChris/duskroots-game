@@ -121,7 +121,7 @@ func run() -> void:
 	quit(0)
 
 func _apply_cut() -> void:
-	if cut!=INF: RenderingServer.global_shader_parameter_set("cave_cut",cut)
+	if cut!=INF: CutawayGlobals.put(CutawayGlobals.CAVE_CUT,cut)
 
 ## A corridor into the wall of the cave's first hall, then one across it.
 func _cave(rift: Dictionary) -> void:
@@ -237,7 +237,7 @@ func _surface_shots(wall: Vector2i, dir: Vector2i, level: int) -> void:
 	await _shoot("surface_cut_lit")
 	lamp.hide()
 	cut = INF
-	RenderingServer.global_shader_parameter_set("cave_cut",DepthCutaway.CAVE_OFF)
+	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)
 	var shaft := []
 	for column: Vector2i in _cells(wall+dir*SHAFT_AT,dir,WIDTH,WIDTH,level): shaft.append([column.x,column.y,level+TerrainHollows.HEIGHT])
 	serial += 1
@@ -252,7 +252,7 @@ func _surface_shots(wall: Vector2i, dir: Vector2i, level: int) -> void:
 	await _shoot("surface_shaft_cut_lit")
 	lamp.hide()
 	cut = INF
-	RenderingServer.global_shader_parameter_set("cave_cut",DepthCutaway.CAVE_OFF)
+	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)
 	# A plain dug pit before the cliff: its freed walls follow the same rule.
 	var pit := []
 	var corner := wall-dir*(STAND+PIT_AWAY)-across*(PIT_COLUMNS/2)
@@ -267,7 +267,7 @@ func _surface_shots(wall: Vector2i, dir: Vector2i, level: int) -> void:
 	await _settle()
 	await _shoot("surface_pit")
 	cut = INF
-	RenderingServer.global_shader_parameter_set("cave_cut",DepthCutaway.CAVE_OFF)
+	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)
 
 ## Hides the standing props round `centre` (trees before the mouth).
 func _clear(centre: Vector2) -> void:

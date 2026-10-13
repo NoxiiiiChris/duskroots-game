@@ -88,7 +88,7 @@ static func material(key: String) -> Material:
 	# Walls use the side shader (the former StandardMaterial3D look plus the
 	# A4 housing cutaway).
 	var result := ShaderMaterial.new()
-	result.shader = load(SIDE_SHADER)
+	TerrainCastShaders.give(result,load(SIDE_SHADER))
 	if ResourceLoader.exists(path):
 		result.set_shader_parameter("albedo_texture",load(path))
 	else:
@@ -118,7 +118,7 @@ static func ice_material(depths: PackedFloat32Array, origin: Vector2) -> ShaderM
 	var samples := int(round(sqrt(depths.size())))
 	var image := Image.create_from_data(samples,samples,false,Image.FORMAT_RF,depths.to_byte_array())
 	var result := ShaderMaterial.new()
-	result.shader = shader("ice")
+	TerrainCastShaders.give(result,shader("ice"))
 	result.set_shader_parameter("shore_field",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",origin)
 	return result
@@ -129,6 +129,8 @@ static func ice_material(depths: PackedFloat32Array, origin: Vector2) -> ShaderM
 ## is a cooled crust (terrain_lava.gdshader).
 static func lava_material(meets: Dictionary, centre: Vector2) -> ShaderMaterial:
 	var result := pool_material(TerrainContourStream.LAVA_KEY).duplicate() as ShaderMaterial
+	# A copy is not held yet: it follows the cutaway like the one it was made of.
+	TerrainCastShaders.give(result,shader(TerrainContourStream.LAVA_KEY))
 	var near: Array[Vector2] = []
 	for at: Vector3 in MeetSteam.points(meets): near.append(Vector2(at.x,at.z))
 	near.sort_custom(func(a: Vector2, b: Vector2) -> bool:
@@ -146,7 +148,7 @@ static func lava_material(meets: Dictionary, centre: Vector2) -> ShaderMaterial:
 ## 10x10 biome/level map (with the border ring, so borders blend across seams).
 static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMaterial:
 	var result := ShaderMaterial.new()
-	result.shader = load(TOP_SHADER)
+	TerrainCastShaders.give(result,load(TOP_SHADER))
 	result.set_shader_parameter("base_atlas",_atlas("top"))
 	result.set_shader_parameter("over_atlas",_atlas("overlay"))
 	result.set_shader_parameter("atlas_slots",float(TOP_SETS.size()))
@@ -248,7 +250,7 @@ static func pool_material(kind: String, look: String = "") -> ShaderMaterial:
 	var key := "pool:"+kind+":"+look
 	if not _materials.has(key):
 		var result := ShaderMaterial.new()
-		result.shader = shader("ice" if look=="frozen" else kind)
+		TerrainCastShaders.give(result,shader("ice" if look=="frozen" else kind))
 		if look=="murky":
 			for parameter: String in MURKY_POND: result.set_shader_parameter(parameter,MURKY_POND[parameter])
 		_materials[key] = result

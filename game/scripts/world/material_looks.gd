@@ -54,7 +54,8 @@ static func material(key: String) -> Material:
 
 static func _top(id: String) -> ShaderMaterial:
 	var result := ShaderMaterial.new()
-	result.shader = load(TOP_SHADER) if not OPACITY.has(id) else _translucent_top(float(OPACITY[id]))
+	# A translucent top is blended and casts nothing: only the opaque one follows the cutaway.
+	TerrainCastShaders.give(result,load(TOP_SHADER) if not OPACITY.has(id) else _translucent_top(float(OPACITY[id])))
 	if PACK_TOPS.has(id):
 		result.set_shader_parameter("tile",load(TerrainPresenter.PACK_DIR+PACK_TOPS[id]+"_top.png"))
 		result.set_shader_parameter("tile_metres",TerrainPresenter.TOP_TILE_METRES)
@@ -79,7 +80,7 @@ static func _translucent_top(opacity: float) -> Shader:
 static func _side(id: String) -> ShaderMaterial:
 	# The side shader (A4): the StandardMaterial3D look plus the housing cutaway.
 	var result := ShaderMaterial.new()
-	result.shader = load(TerrainPresenter.SIDE_SHADER) if not OPACITY.has(id) else _translucent_side(float(OPACITY[id]))
+	TerrainCastShaders.give(result,load(TerrainPresenter.SIDE_SHADER) if not OPACITY.has(id) else _translucent_side(float(OPACITY[id])))
 	if PACK_SIDES.has(id):
 		result.set_shader_parameter("albedo_texture",load(TerrainPresenter.PACK_DIR+PACK_SIDES[id]+"_side.png"))
 	else:
@@ -94,7 +95,7 @@ static func _side(id: String) -> ShaderMaterial:
 static func _wall(id: String) -> ShaderMaterial:
 	if not PACK_TOPS.has(id): return _side(id)
 	var result := ShaderMaterial.new()
-	result.shader = load(TerrainPresenter.SIDE_SHADER)
+	TerrainCastShaders.give(result,load(TerrainPresenter.SIDE_SHADER))
 	var tile: Texture2D = load(TerrainPresenter.PACK_DIR+PACK_TOPS[id]+"_top.png")
 	result.set_shader_parameter("albedo_texture",tile)
 	if RECOLOUR.has(id): result.set_shader_parameter("albedo",_tint(tile,RECOLOUR[id]))
