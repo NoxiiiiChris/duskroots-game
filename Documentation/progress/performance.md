@@ -1561,3 +1561,228 @@ render modes does not exist in the engine. Two points are taken as trials
 with pictures for the next window: the ground's shaders have culling
 disabled without a recorded reason, and the top shader's neighbourhood
 scan.
+
+## The render resolution and the frame cap, built on 2026-10-13
+
+**The user's decisions** (asked with the pictures below): the render
+resolution's default is the screen's own pixels, drawn pixel for pixel;
+its steps are High, Medium, Low, with no step above (the smoothed
+picture of twice the panel's size goes); the frame cap's default is a new
+step "Automatic", the refresh rate of the window's screen. The user also
+allowed, on that day: the patched engine installed, the builds it replaced
+removed, their own settings file changed (the cap set to Automatic; a copy
+of the file as it was is beside the day's readings), and a thinner ground
+cover "nur wenn wirklich sinnvoll und optisch passend".
+
+**Built** (`4746c701e`). `graphics/render_resolution` (`RenderResolution`):
+the root window's 3D picture is drawn at a whole fraction of its surface.
+High divides by the surface pixels that lie on one of the screen's (2 on
+the 1080p monitor beside the 2x display, 1 on the built-in display),
+Medium and Low by twice and three times that. A third engine patch
+(`tools/perf/godot-4.6-gles3-whole-number-upscale.patch`: the GL
+renderer's post copy samples the nearest texel when the target is a whole
+multiple of the 3D picture, rounded down) scales it up texel by texel; the
+HUD and every 2D layer keep the surface's size. The quality adapter owns
+the id and follows the window's size; the presets write it; the Quality
+page has its row. `graphics/fps_cap` has the step Automatic
+(`DisplaySettingsAdapter.FPS_CAP_SCREEN`), its default; a run without a
+display stays uncapped, and the measuring tools set their own cap.
+`test_settings_menu.gd` (68 checks). Codex read the engine patch: the
+filter does not stay on the texture (the post copy sets it back), the post
+shader reads the colour once, no engine switch does the same; it noted
+that a target that does not divide evenly counts as whole by design
+(2940x1837 to 1470x918) and that `FRAGCOORD`, `VIEWPORT_SIZE` and the
+depth texture are the 3D picture's size, so the shaders' 2x2 dithers are
+twice as large on the surface (on a 1x monitor: as a picture drawn at the
+panel's size has them).
+
+**The engine.** Built with the three patches by
+`tools/perf/build_patched_godot.py --windows` (incremental: seconds a
+target) and installed on the user's word: the main checkout's
+`.tools/Godot.app`, `/Applications/Godot-Duskroots.app`, the export
+templates `4.6.stable`; the version string is unchanged
+(`4.6.stable.custom_build.89cea1439`), `.tools/SHA512-SUMS.txt` holds the
+new binary's sum. The replaced builds, the pack of 2026-10-12, the sampler
+build and the new pack (a duplicate once installed) are in the user's
+Trash. `~/godot-build/godot.release_paths` is rebuilt with the patch (a
+full build of the release template with `disable_path_overrides=no`,
+4.7 minutes); the source tree's `bin/godot.macos.template_release.arm64`
+is that variant until the build script runs again.
+
+**Read** (series Y: the external full screen, standing, capped at 60, the
+step efficient, the editor build, 20 s each; `y1` to `y3` with a picture
+of the last frame):
+
+| Variant | 3D picture | Frames/s | GPU (W; active at) | CPU (W) |
+|---|---|---|---|---|
+| As it was | 3456x2160 | 55.0 (bound by the GPU) | 12.9; 99 % at 1469 MHz | 2.8 |
+| Half size, the engine's linear upscale | 1728x1080 | 59.9 | 4.3; 90 % at 1139 MHz | 2.6 |
+| Half size, texels copied (the patch; the new default there) | 1728x1080 | 59.9 | 3.8; 92 % at 1135 MHz | 1.7 |
+
+`compare_resolution_a.png` beside the logs shows the three as the 1080p
+panel shows them: the patched picture is the pixel art's own texels, the
+old one a smoothed picture of twice the size.
+
+**What the ground costs a pixel** (`c5`, the 1280x800 window, and `c6`,
+the external full screen at 3456x2160; standing, uncapped, shadows full,
+medians of 8 and of 4 interleaved rounds; pictures in the window):
+
+| Variant | Window (ms) | Full screen (ms) | Pixels that differ, of 1,024,000 |
+|---|---|---|---|
+| As it is | 5.6 | 18.5 | 0 |
+| Ground with back faces culled | 5.7 | 18.3 | 2,771 |
+| Terrain top without its scan of the cells round a pixel | 4.8 | 16.7 | 4,639 |
+| Ground with copies of its own materials (the trials' own difference) | 5.6 | 18.4 | 0 |
+| Ground cover hidden | | 14.0 | |
+| Terrain casts from walls | | 17.6 | |
+| 3D picture at half size | | 10.7 | |
+
+- DISPROVEN. Culling the ground's back faces gains nothing and changes
+  the picture.
+- VERIFIED for that view. The ground cover is the largest single part of
+  the 3D picture's cost a pixel: 4.4 of 18.5 ms at 7.5 megapixels. Its
+  shader discards and writes the fragment's depth itself (a bias that is
+  zero for most tufts), and a tuft's quad is a third empty pad.
+- The top shader's scan is at most 0.8 ms in the window and 1.8 ms in the
+  full screen (the trial removes the biome borders' blend: an upper bound).
+- The picture tool's clocks are all but stopped now instead of stopped: a
+  picture takes seconds instead of two minutes, and the picture taken a
+  second time still differs in 0 pixels.
+
+## The long reading, the ground cover and the single slow frames, 2026-10-13 (midday)
+
+**The long reading** (`z1_long_input_full_external_release`: 15 minutes by
+real input with the player's own physics, the release build with the three
+patches, the exclusive full screen on the external monitor, the new
+defaults: the 3D picture in the screen's pixels (1728x1080 in a surface of
+3456x2160), the cap at 60, the step efficient as the user has it; the user
+away; it began four minutes after a full engine build, at pressure level 0
+plus 40 s):
+
+| | r1, the state before (180 s) | z1 (900 s) |
+|---|---|---|
+| Frames a second, whole run | 40.7 (31 to 35 in the last minute) | 59.6; every single minute 58.6 to 60.0 |
+| 1 % low / 0.1 % low | 12.4 / 5.1 | 32.4 / 12.9 |
+| Frames over 33.33 ms | 9.66 % | 0.11 % (60 frames) |
+| The frame's work: median, p99 | 22.4, 55.9 ms | 7.7, 22.5 ms |
+| GPU, CPU (W) | 13.4 then 4 to 6 under pressure, 3.3 then 1.0 | 3.6, 2.4 |
+| Pressure level | Heavy after 45 s | Heavy after about 100 s, then between Moderate and Heavy |
+
+- VERIFIED for this run. In the user's own play the mean frame rate now
+  holds 59 to 60 for 15 minutes. The machine is still at "Heavy" most of
+  the time at 6 W in all, and the performance cluster is slowed at times
+  (2.3 to 3.8 GHz, the yardstick 1.0 to 1.6 times its fastest), but the
+  frame's work (7 to 11 ms a minute's mean) leaves the room.
+- NOT reached: a minimum of 60. About ten frames of 75 to 120 ms and three
+  of 225, 629 and 902 ms, all in the render phase with no streaming job in
+  the frame.
+- The reading's limit: the held directions took the figure only 257 m from
+  its start (it stood against something for minutes at a time): 557 chunks,
+  37 a minute, not the 100 of a straight run, and six minutes with none.
+  While chunks were generated the pressure went to Heavy; in the minutes
+  without it fell to Moderate.
+- Memory was no part of it afterwards: no swap in use, 76 % free with the
+  game closed. The disk had 3.5 GB free during the run.
+
+**The ground cover** (`c7_cover_trials` in the 1280x800 window with
+pictures, `c8_cover_trials_full_screen` in the external full screen at the
+new default; standing, uncapped, shadows full; then `c9_cover_built` on the
+built shader):
+
+| Variant | Window (ms) | Full screen (ms) | Pixels that differ, of 1,024,000 |
+|---|---|---|---|
+| As it was | 5.5 | 10.3 | 0 |
+| The tufts without their depth write | 4.8 | 9.3 | 1,935 |
+| The tufts' depth bias given to the vertex | 4.8 | 9.2 | 54 |
+| The cover hidden | 4.1 | 8.6 | 260,910 |
+| The top shader without its scan | | 9.4 | |
+| Terrain casts from walls | | 9.6 | |
+
+- Built (`ground_cover.gdshader`): a tuft's depth bias (zero for most
+  tufts) is on its vertex's clip position instead of written by every
+  fragment, which had kept the GPU from rejecting a hidden tuft early. It
+  halves the cover's cost; the 54 pixels are five spots of 1 to 20 pixels
+  where overlapping tufts tie in depth. On the built shader the window
+  reads 4.9 ms, no shader error.
+- DISPROVEN as worth it: a thinner cover (the user allowed one "nur wenn
+  wirklich sinnvoll und optisch passend"). What is left of the whole cover
+  is 0.6 to 0.8 ms; the cover stays as dense as it is.
+- At the new default the external full screen stands at 9.2 ms uncapped
+  with the step full (18.5 ms at the surface's full size in the morning's
+  state with the rebuilt shadow, about 27 ms the evening before).
+
+**The single slow frames** (`s1_walk_full_external_sampled`: the walk in
+the external full screen, the editor build, with a `sample` of the process
+over 165 s; the sampled run itself is slowed by the sampling and no frame
+reading). The user's own observation: the hitches come when they walk into
+ground where new chunks are generated, and once on a teleport back to the
+spawn. On the main thread under the draw (23,249 of 80,072 samples;
+`sample_callers.py`):
+- 1,257 samples in `ShaderGLES3::_compile_specialization`: 754 in the
+  colour pass through `_initialize_version` (a shader version bound for the
+  first time), 435 in the colour pass for a further specialization of a
+  known version, 68 in the shadow passes; `glLinkProgram` is 338 of them.
+- 531 samples in Apple's `buildPipelineState` (a Metal pipeline built at a
+  draw), 114 and 32 in `glBufferData` for material parameters and mesh
+  uploads, about 130 in `glTexImage2D`.
+- VERIFIED: shaders are compiled in play, in the draw, although the title's
+  warm-up draws every world shader file once. LIKELY: these are the frames
+  of 70 to 250 ms. UNVERIFIED: which shaders they are (the stack names
+  none), and what the three stalls of 0.2 to 0.9 s were.
+- Codex's read of the sample (on the user's word): a first bind compiles a
+  version's default for every variant, and a missing pair of variant and
+  specialization compiles on the spot; the warm-up's quad under one sun and
+  one shadowless lamp cannot produce the other light set-ups, the looks of
+  sprites, particles and further standard materials, or the real meshes'
+  vertex layouts, for which a Metal pipeline can be built anew without a
+  new shader key; the game's shader cache on disk holds program binaries,
+  so not every run compiles everything. Its fix to build first: the
+  warm-up extended by the versions and specializations that are seen to
+  compile late, proven by the same walk's count falling toward zero.
+
+**Which shaders compile in play** (`d1_shader_log`, `d2_shader_log`: the
+same walk of 150 s in the external full screen twice, the editor binary
+built with a throwaway print in `ShaderGLES3::_compile_specialization` and
+after a version's load from the disk cache; the print is out of the source
+again, never installed, and the source holds the three patches only):
+- VERIFIED. 173 compiles before the walk and 77 in it, in both runs; no
+  version came from the disk cache in either. The game's GL cache folder
+  was last written on 2026-10-11 by the 4.5.2 engine (ANGLE program
+  binaries, as Codex read from a file); with the 4.6 build nothing is
+  written or read. UNVERIFIED why (Apple's GL may offer no program binary
+  format; it needs a run that prints the formats and the cache's state).
+- VERIFIED. In the walk: single new specializations of large versions in
+  the first seconds; a creature shader's whole first initialization at
+  6.5 s; generated standard-material shaders (sprites, particles) at 9 s,
+  37 s and 99 to 102 s, 30 compiles; two more versions' first
+  initializations at 12.6 s and 18.1 s; and at 143.9 s four versions
+  initialized in one frame, 23 compiles: the frame of 811 ms. Their sizes
+  are the top, side, cliff and ice shaders', which had been initialized
+  once before, at the world's first drawn frames.
+- LIKELY (both readers): those four are the ground's twins at their first
+  use, a cut coming on in a hollow (`DepthCutaway.open`). Before the
+  shadow rebuild no walk had a frame over 103 ms (t1 to t5); every run
+  after it has frames of 0.2 to 0.9 s (z1: 225, 629, 902 ms; s1: 923 ms;
+  d1: 811 ms). The switch's own reading that morning could not show it:
+  its twins had been drawn before.
+- LIKELY (Codex, from the engine: `rasterizer_scene_gles3.cpp`, "if we're
+  scaling, we apply tonemapping etc. in post"): with the render resolution
+  the world's window draws a scaled 3D picture, whose shaders take other
+  specializations than the warm-up's unscaled stage built; and the warm-up
+  counted process frames, which can pass without a draw. The masks, decoded
+  by Codex from `scene.glsl`: `10003b` and `10003f` the base pass with and
+  without omni lights, `34003b` and `34003f` the same with additive
+  lighting and four shadow splits, `202f` the shadow pass, `500110` the
+  default every variant gets at its first initialization.
+
+**Built, its proof owed** (headless tests only: the user asked for no game
+start after these runs): the warm-up's stage is scaled where the world's
+window is and draws every material once more when the window changes
+between a full and a scaled picture; a material counts as drawn only when
+a frame was drawn since it was shown; the load job's reveal draws the
+finished world two frames more with the ground's twins, on the world's own
+meshes. `test_load_job.gd` 58 checks. The proof is the same walk and a
+first cutaway with the compile print: no compile in play, no frame of
+0.2 s and more. Not built yet: the creatures', sprites' and particles'
+looks and the liquids' shaders drawn behind the loading screen as the
+world draws them (their first uses are the frames of 70 to 120 ms).

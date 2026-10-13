@@ -88,6 +88,9 @@ rebuild of that day. The user's directive for the work from here on is
 | `996afe704` | `tests/frame_phases.gd`: a frame's phases stamped by the tool; `measure_streaming.gd` prints the worst frames split by them |
 | `d99c9245d` | Reading tools (2026-10-13): `tools/perf/play/power.py` (the power log beside a run), `sample_tree.py`, `profile.py` with `measure_play.gd --profile` |
 | `ac22d8650` | The ground's shadow passes without the cutaway's discard: `TerrainCastShaders` (each ground shader and its twin), `CutawayGlobals` (the cutaway's globals in one place); the step full 11.8 to 5.7 ms standing, the picture the same |
+| `4746c701e` | `graphics/render_resolution` (`RenderResolution`: High the screen's own pixels, Medium and Low a half and a third of them; the third engine patch scales a whole fraction up texel by texel); `graphics/fps_cap` step Automatic (the screen's refresh rate), the default |
+| `88f6348be` | The ground cover's tufts give their depth bias to the vertex; `tools/perf/play/sample_callers.py` |
+| `7ba694926` | The render warm-up draws as the world's window does and counts drawn frames; the load job's reveal draws the ground's twins (headless tests only, its proof on the renderer owed) |
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 `test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`,
@@ -205,9 +208,13 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
   (nine fetches of the biome map, a nested search and up to nine value
   noises a fragment), the cover's discards, culling disabled on every
   ground shader.
-- **Single frames of 80 to 92 ms** about every 30 to 45 s of a walk (the
-  draw spikes above), and the streaming step over its budget in 10 to 16 %
-  of a walk's frames: a run that reads 60.0 has a 1 % low of 33 to 50.
+- **Single frames of 70 ms to 0.9 s are shader programs compiled in play**
+  (2026-10-13; the draw spikes above): a creature kind's, a sprite's or a
+  particle's look at its first draw, a liquid's shader in a new biome, and
+  the ground's twins at a session's first cutaway. The disk cache does not
+  serve on this machine with the 4.6 build (nothing written since
+  2026-10-11). The streaming step is over its budget in 10 to 16 % of a
+  walk's frames besides.
 - **What the machine carries over ten minutes and more is not read**: no
   run was longer than 180 s.
 - **Ice and lava surfaces** follow the cutaway through
@@ -272,7 +279,8 @@ Candidate settings (each with before/after pictures and frame times):
 | Setting | Steps | Effect | Note |
 |---|---|---|---|
 | Terrain shadows | high, medium, low (ids full, efficient, fast) | built; since 2026-10-13 high costs 1.0 ms more than no terrain shadow (standing, 1280x800) and medium 0.3 ms | default high |
-| Render resolution | native, fixed internal sizes with nearest upscale | the largest part in the full screen (2026-10-12): the engine draws 3456x2160 on the external 1080p monitor and 2940x1837 on the built-in display; the 3D picture at half size saves 8.3 to 9.0 ms of 18.8 to 27.0 ms there (2.1 ms in the 1280x800 window) | the pixel look must stay crisp: integer or nearest scaling only; the engine's own 3D scaling filters linearly, so a nearest step needs the 3D world in a viewport of its own or a small engine patch (`drivers/gles3/effects/post_effects.cpp`) |
+| Render resolution | high, medium, low: the screen's own pixels, a half, a third of them | built (2026-10-13), default high: on the 1080p monitor beside the 2x display the 3D picture is 1728x1080 instead of 3456x2160 (12.9 W of GPU and 55 frames a second standing against 3.8 W and 60); on the built-in display high is the surface's 2940x1837 | the 3D picture is scaled up texel by texel (the third engine patch); the HUD keeps the surface's size; the user's decisions: this default, these three steps, no smoothed step above |
+| Frame cap | Automatic (the screen's refresh rate), none, 30 to 240 | built (2026-10-13), default Automatic (the user's decision): vsync does not hold the frames to the refresh in a window | owned by the display adapter; a run without a display stays uncapped |
 | Shadow resolution | 4096, 2048 | none measurable (2048: -0.3 ms, 1024: -0.2 ms); 8192 cost +12 ms earlier | coarser edges: a look step for weak devices |
 | Streaming reach | 5x5, 7x7 | hides pop-in on strong devices | wanted as a setting (2026-10-10); more live chunks and casters; the start still waits for the inner 5x5 only |
 | Prop and creature shadows | on, off | about 1 ms | not chosen (2026-10-10) |
@@ -560,25 +568,35 @@ Open:
     of 11.8 ms standing in the window, the picture pixel for pixel the
     same; the switch costs 0.1 ms. The step efficient is still 0.7 ms
     cheaper and stays a step.
-  **Order from here**, by measured weight in the user's own play (the
-  external full screen, the release build: 13.4 W of GPU, 3.3 W of CPU,
-  level 2 after 45 s):
-  1. **The render resolution** (section 5): the 3D picture at a whole
-     fraction of the surface, upscaled by copying texels. It needs the
-     engine's post copy to sample the nearest texel for a whole-number
-     ratio (a third engine patch, read by Codex, and a rebuild of the
-     editor and the templates). Its default on a 1x monitor beside a 2x
-     display is the panel's own pixels (the look's release of 2026-10-13
-     covers it; the pictures go to the user with the result). 13.4 W reads
-     4.0 to 5.4 W there with the engine's linear upscale.
-  2. **The 3D picture's cost a pixel**: trials with pictures of the top
-     shader without its neighbourhood scan (an upper bound), of the ground
-     with back faces culled, of the cover hidden, in the full screen; then
-     the cheapest form that keeps the picture.
-  3. **The frames of 80 to 92 ms** and the streaming step's jobs over
-     budget (the cover's builds first, by biome): which jobs and which
-     first draws they fall on; the Slime's sprite sheets (package 6s) are
-     part of this if a creature kind's first draw is among them.
+  - **The render resolution is a setting** (`RenderResolution`, the third
+    engine patch, installed): its default draws the 3D world in the
+    screen's own pixels. With it, the rebuilt shadow and the frame cap's
+    new default the user's own play reads 59.6 frames a second over 15
+    minutes by real input in the release build (58.6 to 60.0 in every
+    minute; 40.7 over 3 minutes before), at 3.6 W of GPU and 2.4 W of CPU.
+  - **The ground cover's tufts** give their depth bias to the vertex: half
+    the cover's cost, the cover as dense as it was.
+  - **Not reached: a minimum of 60.** That reading has 60 frames over
+    33 ms, about ten of 75 to 120 ms and three of 0.2 to 0.9 s.
+  **Order from here** (the user asked on 2026-10-13, 12:50, for no game
+  start for now: what needs a run waits for their word):
+  1. **The shader compiles in play** (the frames of 70 ms to 0.9 s; the
+     log's section on them). Built and unproven: the warm-up draws as the
+     world's window does and counts drawn frames, the reveal draws the
+     ground's twins. Owed: the proof run (the walk and a first cutaway
+     with the engine's compile print: no compile in play); then the looks
+     the warm-up cannot draw on a quad, drawn behind the loading screen as
+     the world draws them (one of every creature kind, the sprites' and
+     particles' generated materials, the liquids); and why the 4.6 build
+     keeps no shader cache on disk (a run that prints the GL's program
+     binary formats).
+  2. **The 3D picture's cost a pixel** at the built-in display's size (a
+     surface of 5.4 megapixels there): the top shader's scan of the cells
+     round a pixel is at most 0.9 to 1.8 ms; culling back faces is
+     disproven; the cover is done.
+  3. **The streaming step's jobs over budget** (the cover's builds first,
+     by biome), and the Slime's sprite sheets (package 6s) for the
+     creatures' first draws and their texture memory.
   4. **The generation tasks** (about 240 ms of GDScript a chunk, 0.5 to 1.1
      cores of the worker pool): first the script itself (`g` and its
      callers in `TerrainContourField`, the `ChunkCoord` and
@@ -587,13 +605,16 @@ Open:
      native code or a lower thread priority only if that is not enough,
      each as its own measured trial.
   5. **A creature's tick**: one snapshot of the ground a creature and tick.
-  6. **A long reading**: walks of 10 to 20 minutes by real input in the
-     release build, to learn what the machine carries; then the acceptance
-     reading, defined with the user (the exported game, the user's full
-     screen, real play, the directive's measures). Until it is taken the
-     aim counts as not reached.
-  Still the user's, in one batch with pictures: the frame cap's default,
-  the preset rule, the names and steps of the render resolution.
+  6. **The long reading again** once the compiles are out of play: 10 to
+     20 minutes by real input in the release build (the first one, z1, is
+     in the log: the held directions kept the figure within 257 m; a walk
+     that keeps generating chunks is still to be read), then the
+     acceptance reading, defined with the user (the exported game, the
+     user's full screen, real play, the directive's measures). Until it is
+     taken the aim counts as not reached.
+  Still the user's: the preset rule (which preset a first start picks).
+  Decided on 2026-10-13: the render resolution's default and steps, the
+  frame cap's default (section 5).
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -685,6 +706,17 @@ touches movement and input and needs the user's explicit release.
   of the game take seconds and floods the log with non-finite transforms:
   a picture takes about two minutes, and the window looks hung. The cause
   is not looked at.
+- A shader program belongs to the conditions it is drawn under: a file
+  "drawn once" on a quad in another viewport is not compiled for the
+  world's window (a scaled 3D picture tonemaps in the engine's post step:
+  other programs; so do other light set-ups and the depth variants). And a
+  switch's cost read after the things were drawn once says nothing about
+  their first use: read a first use in a fresh start.
+- The engine's source at `~/godot-build/godot` is its own repository: this
+  session's guard refuses version control there. Change it by a script and
+  let `tools/perf/build_patched_godot.py --check` say what is applied; a
+  throwaway diagnostic is taken out again the same way, and the binary in
+  `bin/` is rebuilt (seconds).
 - The window a measuring tool opens goes to the test settings' monitor; the
   screens' numbers follow which one is the primary screen that day
   (`measure_play.gd` prints them): pass `--screen`.
