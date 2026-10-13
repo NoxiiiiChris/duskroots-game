@@ -696,10 +696,23 @@ Open:
   next z3 again with the tool's new per-frame columns, then the runs
   still owed from item 2 (night, snow, ash, the stages, a cave, the
   built-in display).
+  **Added that evening, from the other sessions' hand-overs** (section
+  8): the first opening of a screen with its own canvas shader, with the
+  compile print (what a canvas program's first draw costs; after it the
+  user decides on a shared canvas warm-up, whose first user would be the
+  Rissgeflecht screen); the flame elemental's stage once its branch holds
+  the new main (built on 4.5.2, never run on the 4.6 build); the frame of
+  a dig's rebuild with the session of tunnel package 3. Those sessions
+  and the one of package 6s (the Slime's sprite sheets) start no Godot
+  without asking the performance session, which tells them when its runs
+  are taken.
+  Owed too: Codex's read of `c1b6664c2` and its read of the two frames
+  (both prompts in `~/godot-build/readings/tools/`, beside the run
+  scripts and the readers).
   Still the user's: the preset rule (which preset a first start picks),
-  the acceptance reading's terms. The merge of the evening's state into
-  `main`: the user's word on 2026-10-13 (a fast-forward; the user runs it,
-  a session isolated to a worktree cannot).
+  the acceptance reading's terms. In `main` since the evening of
+  2026-10-13 (`51b12fd11`, the user's fast-forward; a session isolated to
+  a worktree cannot run it); the work goes on on `feature/perf-streaming`.
   Decided on 2026-10-13: the render resolution's default and steps, the
   frame cap's default (section 5); the fourth engine patch's install.
 - **9. End of the plan:** `main` merged again, the full suite once,
