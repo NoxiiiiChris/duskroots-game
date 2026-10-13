@@ -327,6 +327,12 @@ func real_load() -> void:
 	check(RenderWarmup.INSTANCED.all(func(path: String) -> bool: return path in instanced),"the instanced cover shader is drawn through a MultiMesh")
 	check(app.shared_preload.finished() and app.shared_preload.counters().y>2000 and app.shared_preload.failed.is_empty(),"the prop textures were preloaded (%d, %d failed)" % [app.shared_preload.counters().y,app.shared_preload.failed.size()])
 	check(job.counters(LoadJob.WARMUP).y==app.warmup.counters().y+app.shared_preload.counters().y+LocalLoadJob.REVEAL_FRAMES+LocalLoadJob.REVEAL_TWIN_FRAMES,"the warm-up phase counts both sources and the reveal frames")
+	# A sound's files were read at its first play, in play: they are preloaded with the textures.
+	var sounds := SharedPreload.sounds()
+	var catalogue := SfxCatalogue.new()
+	var named := 0
+	for id: String in catalogue.ids(): named += (catalogue._entries[id].get("files",[]) as Array).size()
+	check(sounds.size()==named and named>0 and Array(sounds).all(func(path: String) -> bool: return app.shared_preload.paths.has(path)),"every sound's files are preloaded before a world is revealed (%d of %d)" % [sounds.size(),named])
 	# Pause: the mockup's order, the ornament, no book.
 	app.show_menu()
 	var entries := app.menu_items.find_child("Entries",true,false) as VBoxContainer
