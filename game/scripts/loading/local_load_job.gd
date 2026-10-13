@@ -8,7 +8,7 @@ extends LoadJob
 ##   warm-up       what the warm sources still load or draw, then the
 ##                 finished world drawn REVEAL_FRAMES times behind the
 ##                 loading screen, and REVEAL_TWIN_FRAMES times more with
-##                 the ground's twin shaders
+##                 the ground's other shaders (its twins, as a rule)
 ## Props, structures and mobs of a chunk are placed when its collision is
 ## verified, so they stand with the terrain phase.
 
@@ -21,7 +21,8 @@ const REVEAL_FRAMES := 2
 ## And for this many more with the ground's twins (TerrainCastShaders: what
 ## the ground draws with while something is cut away), on the world's own
 ## meshes: the first cutaway of a session compiled four shaders in one frame
-## of 0.8 s (2026-10-13).
+## of 0.8 s (2026-10-13). A world that opens with a cut on draws the files'
+## shaders in these frames instead: the form it has not drawn yet.
 const REVEAL_TWIN_FRAMES := 2
 
 var world: WorldRoot
@@ -31,12 +32,12 @@ var fail_on_fallback := true
 ## Loaders and warm-ups that must finish before the reveal; each answers
 ## counters() -> Vector2i (done, total).
 var warm_sources: Array = []
-## Frames so far; every process frame ends with a draw (a headless run
-## draws nothing, so the drawn-frame counter would stand still there).
-var frame_source: Callable = Engine.get_process_frames
+## The reveal's frames are drawn ones; a window that draws nothing does not
+## hold the load (DrawnFrames), and what it then first shows compiles on sight.
+var frames := DrawnFrames.new()
 var _ring_peak := 0
 var _reveal_from := -1
-## Whether the reveal has given the ground its twins for the moment.
+## Whether the reveal has given the ground its other shaders for the moment.
 var _twins_shown := false
 
 static func create(target: WorldRoot, request_epoch: int, catalogue_world: bool, sources: Array = []) -> LocalLoadJob:
@@ -85,18 +86,19 @@ func _warm() -> Vector2i:
 		_reveal_from = -1
 		_show_twins(false)
 		return Vector2i(done,total+reveal)
-	var now: int = frame_source.call()
+	var now := frames.count()
 	if _reveal_from<0: _reveal_from = now
 	var shown := now-_reveal_from
 	_show_twins(shown>=REVEAL_FRAMES and shown<reveal)
 	return Vector2i(total+mini(reveal,shown),total+reveal)
 
-## The ground's materials take their twins for the reveal's last frames, and
-## what the cutaway asks for again after them.
+## The ground's materials take the form the cutaway does not ask for now
+## (their twins while nothing is cut away) for the reveal's last frames, and
+## what it asks for again after them.
 func _show_twins(on: bool) -> void:
 	if on==_twins_shown: return
 	_twins_shown = on
-	TerrainCastShaders.cut_in_shadows(on or CutawayGlobals.active)
+	TerrainCastShaders.cut_in_shadows(CutawayGlobals.active!=on)
 
 func _release() -> void:
 	_show_twins(false)

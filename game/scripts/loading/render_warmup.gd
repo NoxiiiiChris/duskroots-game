@@ -20,7 +20,9 @@ extends Node
 ## changes between the two, every material is drawn once more. And a
 ## material counts as drawn only when a frame has really been drawn since
 ## it was shown: a process frame can pass without a draw (a window that is
-## changing its mode or screen, a hidden one).
+## changing its mode or screen, a hidden one). A window that draws nothing
+## does not hold a load (DrawnFrames): what counted then is drawn once more
+## as soon as the window draws again.
 
 ## Every spatial shader below these folders is a world shader.
 const SHADER_FOLDERS: Array[String] = ["res://scripts/world","res://art/shaders"]
@@ -41,9 +43,6 @@ const LAMP_OFFSET := Vector3(0.6,0.4,0.8)
 ## (any scale below 1 takes the engine's scaled path).
 const SCALED_STAGE := 0.5
 const NOT_ASKED := -1
-## A window that draws nothing for this many process frames (minimised,
-## covered) does not hold the load up: the subject then counts undrawn.
-const UNDRAWN_LIMIT := 240
 
 ## {name, material, instanced} in drawing order.
 var entries: Array[Dictionary] = []
@@ -53,9 +52,12 @@ var _lamp: OmniLight3D
 var _subject: Node3D
 var _pass := 0
 var _kept: Array[Resource] = []
-## The frames counted (_frames) when the subject's draw was asked for.
+## The frames that count as draws; a test gives its own sources.
+var frames := DrawnFrames.new()
+## The drawn frames counted when the subject's draw was asked for.
 var _asked_at := NOT_ASKED
-var _asked_process := 0
+## Whether a material counted while the window drew nothing.
+var _missed := false
 ## Whether the stage draws a scaled 3D picture, as the world's window does.
 var _scaled := false
 
@@ -133,6 +135,10 @@ func _process(_delta: float) -> void:
 		_scaled = not _scaled
 		_viewport.scaling_3d_scale = SCALED_STAGE if _scaled else 1.0
 		drawn = 0
+	elif _subject==null and _missed and not frames.idle():
+		# The window draws again: what counted while it drew nothing is drawn now.
+		_missed = false
+		drawn = 0
 	if finished():
 		_drop_subject()
 		return
@@ -140,7 +146,8 @@ func _process(_delta: float) -> void:
 		_show(entries[drawn])
 		return
 	# The subject is drawn once a frame has been drawn since it was asked for.
-	if _frames()<=_asked_at and Engine.get_process_frames()-_asked_process<UNDRAWN_LIMIT: return
+	if frames.count()<=_asked_at: return
+	if frames.idle(): _missed = true
 	_pass += 1
 	if _pass<PASSES:
 		_lamp.visible = true
@@ -153,16 +160,10 @@ func _process(_delta: float) -> void:
 func _world_scaled() -> bool:
 	return not is_equal_approx(get_tree().root.scaling_3d_scale,1.0)
 
-## The frames that count as draws: the drawn ones, and the process frames in
-## a run that draws nothing (a headless run, where nothing compiles either).
-func _frames() -> int:
-	return Engine.get_frames_drawn() if DisplaySettingsAdapter.has_display() else Engine.get_process_frames()
-
 ## Asks for the stage's next draw.
 func _ask() -> void:
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	_asked_at = _frames()
-	_asked_process = Engine.get_process_frames()
+	_asked_at = frames.count()
 
 func _show(entry: Dictionary) -> void:
 	var quad := QuadMesh.new()
