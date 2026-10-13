@@ -31,6 +31,11 @@ extends SceneTree
 ##                   load the machine with; no node is hidden, the simulation
 ##                   runs as it does)
 ##   --stand         no walk
+##   --minute=<n>    the frozen clock's minute of the day (720: noon; 0:
+##                   midnight), for the light set-ups of other hours
+## The app's own developer options pass through (`--spawn-biome=<id>`,
+## `--stage=<id>` with `--ancient=<id>`): a start in another biome, or a
+## stage whose figure spawns in the settle frames before the reading.
 ##   --pace=<m>      the walk turns round every <m> metres from its start: the
 ##                   same ground again and again, no new chunk after the first
 ##                   leg while <m> stays under half a chunk
@@ -267,8 +272,20 @@ func run() -> void:
 		print("PLAY: world fell back"); quit(1); return
 	app.begin()
 	app.session.time_frozen = true
-	app.session.world.state.minute = NOON_MINUTE
-	for frame in range(SETTLE_FRAMES): await process_frame
+	app.session.world.state.minute = int(_option("minute",str(NOON_MINUTE)))
+	# The frames before the reading: a stage's figure spawns in them.
+	var settle_longest := 0.0
+	var settle_at := 0
+	var settle_last := Time.get_ticks_usec()
+	for frame in range(SETTLE_FRAMES):
+		await process_frame
+		var settle_now := Time.get_ticks_usec()
+		if settle_now-settle_last>settle_longest*1000.0:
+			settle_longest = (settle_now-settle_last)/1000.0
+			settle_at = frame
+		settle_last = settle_now
+	print("PLAY settle: the longest of its %d frames %.1f ms (frame %d), minute %d; creature libraries built on the main thread before the reading: with no request before %s, after a request %s" % [
+		SETTLE_FRAMES,settle_longest,settle_at,int(app.session.world.state.minute),str(CreatureFrameLoader.unannounced),str(CreatureFrameLoader.late)])
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = cap
 	if not drawn:
