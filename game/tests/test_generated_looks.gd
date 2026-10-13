@@ -18,6 +18,8 @@ const SEED := "1"
 const WORLD_FRAMES := 600
 ## The tree is read this often while the world runs.
 const READ_EVERY := 60
+## Frames the audio server gets to release stopped streams before the exit.
+const QUIET_FRAMES := 30
 
 var checks := 0
 var failures := 0
@@ -151,3 +153,9 @@ func world() -> void:
 		for entry: String in GeneratedLooks.unknown_in(root): missing[entry.get_slice(": ",1)] = entry
 	check(missing.is_empty(),"nothing an open world shows is missing from the catalogue (%d missing)" % missing.size())
 	for entry: String in missing.values(): print("NOT HELD: "+entry)
+	# A stream still playing when the process ends is held by the audio
+	# server, which the engine reports as an error (test_load_job).
+	for player: Node in app.find_children("*","AudioStreamPlayer",true,false)+app.find_children("*","AudioStreamPlayer3D",true,false):
+		player.call("stop")
+	app.queue_free()
+	for frame in range(QUIET_FRAMES): await process_frame
