@@ -33,6 +33,9 @@ GLIMMER_FRAMES = (("sealed_glimmer_1", (44, 74, 110), None), ("sealed_glimmer_2"
 SHEETS = {
     "T1": (3, 2, ((("seam",), 64, 8), (("keystone",), 64, 8), (("sealed",), 64, 8), (("core_ring",), 64, 8),
                   (("gem_empty", "gem_full", "lens"), 64, 8), (("root", "root_vein"), 64, 8))),
+    # 0 tones: a mostly blue slab with small gold studs keeps its accents (parts_export.snapped)
+    "P3": (3, 2, ((("slab",), 64, 0), (("plaque",), 64, 0), (("tablet",), 64, 0), (("seal",), 64, 8),
+                  (("clasp_closed", "clasp_open"), 64, 8), (("card",), 64, 0))),
     # Codex drew every sprite of L1 with art pixels of its own size: the sides are read from the sheet.
     "L1": (4, 2, ((("beetle_1",), 22, 4), (("beetle_2",), 22, 4), (("worm_1",), 15, 3), (("worm_2",), 15, 3),
                   (("glint_1",), 13, 3), (("glint_2",), 11, 3), (("spore_1",), 11, 3), (("spore_2",), 11, 3))),

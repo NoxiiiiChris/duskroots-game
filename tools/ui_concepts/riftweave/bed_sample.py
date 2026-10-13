@@ -38,7 +38,6 @@ LOOP = 40                       # beats
 BEAT_MS = 100
 PULSE_GAP, PULSE_LEN, PULSE_SPEED = 46, 3, 2     # texels between pulses, their length, texels a beat
 GLOW_SHARE = 0.6
-ROOTLET_FROM = 8                # wood this many texels from a vein is a side rootlet's moving part
 ROOTLET_SWAY = [0] * 12 + [1] * 8 + [0] * 12 + [-1] * 8
 STONES, STONE_BEATS, STONE_GAIN = 16, 12, 1.22
 LIFE = {path.stem: np.array(Image.open(path).convert("RGBA")).astype(np.float32) for path in Path(sys.argv[7]).glob("*.png")
@@ -112,24 +111,11 @@ class Sample:
         self.lit_vein = lit & (mask[..., 2] == 255)
         self.lit_rim = lit & (mask[..., 2] == 128)
         self.along = offset[ids] + progress * length[ids]
-        self.vein = (mask[..., 3] > 0) & (mask[..., 2] == 255)
+        self.sway = (mask[..., 3] > 0) & (mask[..., 2] == 64)
 
     def sway_maps(self) -> None:
-        """Which texels move: a side rootlet's far part, and the main roots away from sockets."""
-        wood = self.art[..., 3] > 0
-        distance = np.full(wood.shape, 999, dtype=np.int32)
-        frontier = list(zip(*np.nonzero(self.vein)))
-        for y, x in frontier:
-            distance[y, x] = 0
-        while frontier:
-            following = []
-            for y, x in frontier:
-                for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
-                    if 0 <= ny < self.height and 0 <= nx < self.width and wood[ny, nx] and distance[ny, nx] > distance[y, x] + 1:
-                        distance[ny, nx] = distance[y, x] + 1
-                        following.append((ny, nx))
-            frontier = following
-        rootlet = wood & (distance >= ROOTLET_FROM)
+        """Which texels move: a side rootlet's far part, as the mask marks it, and where it moves to."""
+        rootlet = self.sway
         self.rootlet = rootlet | np.roll(rootlet, 1, axis=1) | np.roll(rootlet, -1, axis=1)
         self.rows, self.columns = np.mgrid[0:self.height, 0:self.width]
 

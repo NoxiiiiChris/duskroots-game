@@ -21,7 +21,8 @@ Writes into <out dir>:
   roots.png        the art; vein texels carry the unlit groove tone
   roots_mask.png   R = segment id (1..), G = progress along the segment (0 at its start),
                    B = 255 on a vein texel and 128 on the wood beside it (it glows with the
-                   vein), A = 255 on both; all else zero
+                   vein), A = 255 on both; B = 64 with A = 255 on a side rootlet's part that
+                   sways (wood far from every vein; R and G zero); all else zero
   roots.json       sockets (texels), segments, and per root its segments in growing order
   preview.png      x2, every segment in its own colour;  zoom_*.png  x8 crops
 """
@@ -43,6 +44,10 @@ VEIN_COST, WOOD_COST = 1.0, 9.0
 DIAGONAL = math.sqrt(2.0)
 PROGRESS_MAX = 255
 VEIN, RIM = 255, 128            # the mask's B: the vein itself, the wood beside it that glows with it
+SWAY = 64                       # the mask's B on a side rootlet's part that sways
+THIN_REACH, THIN_MOST = 3, 24  # a rootlet has at most this much wood in the 7 x 7 texels round a texel
+ROOTLET_LEAST = 6               # texels a swaying piece has at least
+ROOTLET_FROM = 8              # texels of wood between a vein and where a rootlet starts to sway
 PREVIEW_HUES = (110, 190, 290, 150, 220, 320, 80, 250)   # none of them near the wood's browns
 ZOOM = 8
 ZOOM_SIZE = (150, 100)          # texels of a zoom crop
@@ -232,6 +237,33 @@ def main() -> None:
             if 0 <= nx < width and 0 <= ny < height and opaque[ny * width + nx] and not mask_px[nx, ny][3]:
                 mask_px[nx, ny] = (segment, progress, RIM, 255)
 
+    # A side rootlet's far part sways: wood at least ROOTLET_FROM texels of wood away from any vein.
+    away = {cell: 0 for cell in users}
+    frontier = list(users)
+    while frontier:
+        following = []
+        for cell in frontier:
+            x, y = cell % width, cell // width
+            for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                other = ny * width + nx
+                if 0 <= nx < width and 0 <= ny < height and opaque[other] and other not in away:
+                    away[other] = away[cell] + 1
+                    following.append(other)
+        frontier = following
+    thin = [False] * (width * height)
+    for i, keep in enumerate(opaque):
+        if keep and away.get(i, ROOTLET_FROM) >= ROOTLET_FROM:
+            x, y = i % width, i // width
+            wood_near = sum(opaque[ny * width + nx] for ny in range(max(0, y - THIN_REACH), min(height, y + THIN_REACH + 1))
+                            for nx in range(max(0, x - THIN_REACH), min(width, x + THIN_REACH + 1)))
+            thin[i] = wood_near <= THIN_MOST    # a thin rootlet, not the far edge of a thick root
+    swaying = 0
+    for cells in components(thin, width, height):
+        if len(cells) >= ROOTLET_LEAST:         # a stray texel on a main root's edge would make it flicker
+            swaying += len(cells)
+            for x, y in cells:
+                mask_px[x, y] = (0, 0, SWAY, 255)
+
     art = Image.new("RGBA", TEXELS, (0, 0, 0, 0))
     art_px = art.load()
     wood = [c for c in tones[:-1]]
@@ -253,7 +285,7 @@ def main() -> None:
         "sockets": {key: socket["at"] for key, socket in sockets.items()},
         "segments": segments, "roots": roots}, indent=1))
     previews(art, mask, sockets, out)
-    print("sockets", len(sockets), "roots", len(roots), "segments", len(segments), "vein texels", len(users))
+    print("sockets", len(sockets), "roots", len(roots), "segments", len(segments), "vein texels", len(users), "swaying texels", swaying)
     if merged:
         print("MERGED veins of roots from different sockets:")
         for line in merged:

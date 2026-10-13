@@ -32,8 +32,8 @@ The mask is made for ONE canvas shader over the whole layer:
 |---|---|
 | R | segment id, 1 and up (0: no vein) |
 | G | progress along the segment, 0 at its start |
-| B | 255 the vein, 128 the wood beside it that glows with the vein |
-| A | 255 on both |
+| B | 255 the vein, 128 the wood beside it that glows with the vein, 64 a side rootlet's part that sways (R and G zero there) |
+| A | 255 on all three |
 
 A segment is a piece of vein with one set of roots running over it: a root's
 own piece, or a piece several roots share (the trunk at the core, the stem
@@ -71,8 +71,7 @@ of its own when scrolling (ring III and the seals in view, the world gone),
 before the tree shrinks to its strip.
 
 What each costs in the game: pulse, glow and the rootlets' sway live in the
-one vein shader (the sway needs which texels move: a further map, not yet in
-the mask); stones, crystals, spores, beetle, seals and light discs are small
+one vein shader (the mask marks the texels that sway); stones, crystals, spores, beetle, seals and light discs are small
 sprites from one texture switched by script, with no shader of their own.
 The sample's beetle, spores, twinkles and glimmer are stand-ins drawn by
 code: the real ones come with the parts export.
