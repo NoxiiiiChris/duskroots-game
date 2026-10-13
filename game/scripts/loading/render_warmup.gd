@@ -9,8 +9,9 @@ extends Node
 ## lamp beside it, the two light set-ups a world has), on a quad or, for the
 ## shaders the world draws instanced, on a MultiMesh. The shaders stay
 ## referenced here for the app's life: a freed shader loses its programs.
-## What only shows in play (a first lamp, a rare particle) still compiles in
-## the frames LocalLoadJob draws behind the loading screen, or on sight.
+## The world's materials are its shader files and the looks the engine
+## generates a shader for (GeneratedLooks: every StandardMaterial3D, sprite
+## and label). A look that is in neither still compiles on sight.
 ##
 ## A program belongs to the conditions it is drawn under (2026-10-13: a
 ## walk compiled 77 programs although every file had been "drawn" here). So
@@ -29,9 +30,6 @@ const SHADER_FOLDERS: Array[String] = ["res://scripts/world","res://art/shaders"
 const SHADER_EXTENSION := "gdshader"
 ## Shaders the world draws through a MultiMesh (their own program variant).
 const INSTANCED: Array[String] = ["res://scripts/world/cover/ground_cover.gdshader"]
-## One key per StandardMaterial3D variant of the structure looks: unshaded,
-## alpha, flat lit and textured.
-const STRUCTURE_KEYS: Array[String] = ["outline","glass","flat:808080","ntop:%s"]
 const VIEW_PIXELS := 64
 ## Draws per material: without and with the lamp.
 const PASSES := 2
@@ -76,7 +74,7 @@ func _ready() -> void:
 	_build_stage()
 
 ## The world's materials: a ShaderMaterial per spatial shader file and the
-## structure looks' StandardMaterial3D variants.
+## catalogue of the looks the engine generates a shader for.
 static func collect() -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
 	for folder: String in SHADER_FOLDERS:
@@ -91,9 +89,7 @@ static func collect() -> Array[Dictionary]:
 				var cut := ShaderMaterial.new()
 				cut.shader = TerrainCastShaders.twin(shader)
 				list.append({"name":path+" (cut in the shadow passes)","material":cut,"instanced":false})
-	for key: String in STRUCTURE_KEYS:
-		var full := key % TerrainPresenter.TOP_SETS[0] if key.contains("%s") else key
-		list.append({"name":"structure:"+full,"material":StructureLooks.material(full),"instanced":false})
+	list.append_array(GeneratedLooks.entries())
 	return list
 
 static func _shader_files(folder: String) -> PackedStringArray:

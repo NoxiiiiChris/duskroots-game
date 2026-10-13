@@ -322,8 +322,9 @@ func real_load() -> void:
 	check(app.warmup.finished() and app.warmup.counters().y>=20,"the render warm-up drew every world material (%d)" % app.warmup.counters().y)
 	check("res://scripts/world/terrain_top.gdshader" in shaders and "res://art/shaders/character/dr_character_sprite.gdshader" in shaders,"terrain and character shaders are warmed")
 	check(shaders.all(func(name: String) -> bool: return not name.contains("/ui/")),"menu shaders are not part of the world warm-up")
-	var instanced: Array = app.warmup.entries.filter(func(entry: Dictionary) -> bool: return entry.instanced)
-	check(instanced.size()==RenderWarmup.INSTANCED.size(),"the instanced cover shader is drawn through a MultiMesh")
+	# The catalogue's particle looks are drawn instanced too (GeneratedLooks).
+	var instanced: Array = app.warmup.entries.filter(func(entry: Dictionary) -> bool: return entry.instanced).map(func(entry: Dictionary) -> String: return entry.name)
+	check(RenderWarmup.INSTANCED.all(func(path: String) -> bool: return path in instanced),"the instanced cover shader is drawn through a MultiMesh")
 	check(app.shared_preload.finished() and app.shared_preload.counters().y>2000 and app.shared_preload.failed.is_empty(),"the prop textures were preloaded (%d, %d failed)" % [app.shared_preload.counters().y,app.shared_preload.failed.size()])
 	check(job.counters(LoadJob.WARMUP).y==app.warmup.counters().y+app.shared_preload.counters().y+LocalLoadJob.REVEAL_FRAMES+LocalLoadJob.REVEAL_TWIN_FRAMES,"the warm-up phase counts both sources and the reveal frames")
 	# Pause: the mockup's order, the ornament, no book.
