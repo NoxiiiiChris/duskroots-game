@@ -4,7 +4,7 @@ extends RefCounted
 ## group (Documentation/plan/player-simulation.md, P5). The three groups are
 ## separate on purpose: a jump started in a fall's landing or on a step
 ## holds two of them until the same tick's fall update clears the fall.
-## Conditions that combine (sitting, scripted, the showcase, the action
+## Conditions that combine (sitting, scripted, the action
 ## lock, a strike, wedged, stagger and shove, fate, tumble) stay flags with
 ## their owners and are no phase.
 

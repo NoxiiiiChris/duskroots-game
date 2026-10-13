@@ -27,7 +27,7 @@ const STAGE := "res://tests/fixtures/motion_stage.gd"
 const ASSET_CATALOG := "res://scripts/assets/asset_loader.gd"
 const FIXTURE := "res://tests/fixtures/player_motion_golden.json"
 ## Who released the golden record and why (kept in the fixture's head).
-const RELEASED := "2026-10-10: first record of the unchanged code (player simulation plan, P1); head rewritten the same day for Rifthollow runtime v5 (user release; every row and transition unchanged)"
+const RELEASED := "2026-10-10: first record of the unchanged code (player simulation plan, P1); head rewritten the same day for Rifthollow runtime v5 (user release; every row and transition unchanged); 2026-10-13: the flag showcase_active left the head with the animation lab (user: removed completely; every row and transition unchanged)"
 const TICK_RATE := 60
 const FIXED_FPS_FLAG := "--fixed-fps"
 const RECORD_FLAG := "--record"
@@ -61,7 +61,7 @@ const DIRECTION_KEYS := {
 ## The body's condition, one bit each in a row's mask (in this order).
 const FLAGS: Array[String] = ["on_floor","wedged","move_input","jump_active","jump_windup","jump_landing",
 	"fall_active","fall_landing","fall_heavy","step_hop_active","step_land_active","sitting",
-	"action_locked","strike_active","scripted","showcase_active"]
+	"action_locked","strike_active","scripted"]
 
 var checks := 0
 var failures := 0

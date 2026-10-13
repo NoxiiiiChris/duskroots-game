@@ -458,8 +458,8 @@ commit `76d1353b`): a step planner (`tools/blender_pixel/creature_gait.py`:
 gaits as functions of time, planted feet by construction, with self-checks), the
 gait specs and the schema 2 export of motion data for creatures with travel
 clips, and in the game `GaitMotion`, `GaitWalker` (the gait table at the 100 ms
-beat) and `ActorFeet` extended for small mobs, plus a browser review page and
-an Animation Lab tab "Gangarten". Details:
+beat) and `ActorFeet` extended for small mobs, plus a browser review page (the
+Animation Lab and its tab "Gangarten" were removed on 2026-10-13, user). Details:
 [docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned locomotion".
 
 Moosling (runtime `game/assets/runtime/creatures/moosling/v4/`, approved

@@ -1,5 +1,14 @@
 # Player simulation plan: ready for co-op without a change in feel
 
+**Removed on 2026-10-13** (user: "Dieses Animation lab, welches über f6 zu
+erreichen ist, wird restlos entfernt. Ebenfalls dieses komplette debug
+menu."): the Animation Lab and with it the body's showcase state
+(`showcase_active`, `showcase_clip`, `PlayerScriptedMoves.open_showcase` /
+`close_showcase`) and its check in `test_scripted_moves`. The golden record
+was compared unchanged first (every row and transition equal); its head
+then lost the flag's name. What this page says of the showcase below is the
+state of 2026-10-10.
+
 State of 2026-10-10. Branch `feature/player-simulation` (worktree
 `.claude/worktrees/player-simulation`), from `main` at `4f246f70f`.
 **Built on that branch on 2026-10-10: P0 to P6 and P8; of P7 only the

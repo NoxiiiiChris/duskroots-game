@@ -5,7 +5,7 @@ const BINDINGS := {
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 	"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
 	"interact": [KEY_E], "sprint": [KEY_SHIFT], "menu": [KEY_ESCAPE],
-	"jump": [KEY_SPACE], "sit": [KEY_C], "emote_wave": [KEY_V], "animation_showcase": [KEY_F6],
+	"jump": [KEY_SPACE], "sit": [KEY_C], "emote_wave": [KEY_V],
 	"save_session":[KEY_F5],
 	"zoom_in":[KEY_EQUAL], "zoom_out":[KEY_MINUS],
 	# Mode wheel (A4.8 part 6, user 2026-10-09): Tab switches to the next mode,

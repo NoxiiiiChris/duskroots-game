@@ -5,7 +5,7 @@ extends Node
 ## grass biome everywhere (trees, bushes, cover, day and night), streaming stays
 ## on the stage centre and the player inside it; no mobs, only the Ancient and
 ## the Rifthollow. Never part of a saved world (alpha-plan §14.3). Opened by
-## `--stage=ancient` (the Ancient stands there, the Animation Lab steers it) or
+## `--stage=ancient` (the Ancient stands there) or
 ## by a script that sets `app.developer_stage = AncientStage.ID` before
 ## `app.open_world(null)` and spawns the Ancient itself (AncientActor.spawn).
 
@@ -26,7 +26,7 @@ const CLEARING_M := 6.5
 const CLEARINGS_M := {"gaiathyr":11.0}
 
 var app: Node
-## The Ancient an interactive start spawned (the Animation Lab steers it).
+## The Ancient an interactive start spawned.
 var actor: AncientActor
 var _spawn_id := ""
 
