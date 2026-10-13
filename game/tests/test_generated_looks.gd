@@ -9,8 +9,9 @@ extends SceneTree
 ##     catalogue does not hold is named with the entry to add;
 ##   * the warm-up draws every entry;
 ##   * the looks of the structure factory, of the particle builders and of
-##     the prompt are held, and nothing an open world shows after
-##     WORLD_FRAMES frames is missing.
+##     the prompt are held, a material's next pass is read, and nothing an
+##     open world shows in WORLD_FRAMES frames is missing: every node that
+##     comes into the tree is read a frame later, the whole tree now and then.
 
 const CaptureStart := preload("res://tests/capture_start.gd")
 const SEED := "1"
@@ -83,8 +84,14 @@ func sprites() -> void:
 	sprite.fixed_size = true
 	var named := GeneratedLooks.unknown_in(sprite)
 	check(named.size()==1 and named[0].contains("\"fixed_size\":true"),"a sprite the catalogue does not hold is named with its entry (%s)" % str(named))
-	sprite.material_override = ShaderMaterial.new()
+	var own := ShaderMaterial.new()
+	sprite.material_override = own
 	check(GeneratedLooks.unknown_in(sprite).is_empty(),"a sprite with a material of its own generates none")
+	var second := StandardMaterial3D.new()
+	second.grow = true
+	own.next_pass = second
+	named = GeneratedLooks.unknown_of(sprite)
+	check(named.size()==1 and named[0].contains("\"grow\":true"),"a material's next pass is read (%s)" % str(named))
 	sprite.free()
 
 ## A bare node that draws `material`, through a MultiMesh when `instanced`.
@@ -132,8 +139,14 @@ func world() -> void:
 	check(await CaptureStart.wait_ready(self,app),"the world opens")
 	app.begin()
 	var missing := {}
+	var added: Array[Node] = []
+	node_added.connect(func(node: Node) -> void: added.append(node))
 	for frame in range(WORLD_FRAMES):
 		await process_frame
+		for node: Node in added:
+			if not is_instance_valid(node): continue
+			for entry: String in GeneratedLooks.unknown_of(node): missing[entry.get_slice(": ",1)] = entry
+		added.clear()
 		if frame%READ_EVERY!=0: continue
 		for entry: String in GeneratedLooks.unknown_in(root): missing[entry.get_slice(": ",1)] = entry
 	check(missing.is_empty(),"nothing an open world shows is missing from the catalogue (%d missing)" % missing.size())

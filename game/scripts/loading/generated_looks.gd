@@ -17,7 +17,11 @@ extends RefCounted
 ## here in `for_2d`.
 ##
 ## A look that is not in LOOKS compiles on sight. `unknown_in` names it with
-## the entry to add; test_generated_looks runs it over an open world.
+## the entry to add; test_generated_looks runs it over an open world. It
+## reads what a node holds when it is asked: a material given later, a
+## native material of a node kind it does not know (CSG) and geometry drawn
+## past the scene tree are not seen, so the proof stays a run with the
+## engine's compile print.
 ## This device's presentation only. Main thread only.
 
 ## What a generated shader is keyed by beside its feature and flag bits
@@ -26,6 +30,9 @@ const KEY_PROPERTIES: Array[StringName] = [&"transparency",&"alpha_antialiasing_
 	&"depth_test",&"shading_mode",&"diffuse_mode",&"specular_mode",&"roughness_texture_channel",&"emission_operator",&"detail_blend_mode",
 	&"detail_uv_layer",&"texture_filter",&"billboard_mode",&"heightmap_deep_parallax",&"grow",&"proximity_fade_enabled",&"distance_fade_mode",
 	&"stencil_mode",&"stencil_flags",&"stencil_compare",&"stencil_reference"]
+
+## A chain of next passes is followed this far (a chain can close a ring).
+const PASS_LIMIT := 8
 
 const UNSHADED := BaseMaterial3D.SHADING_MODE_UNSHADED
 const BLEND := BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -175,10 +182,17 @@ static func _cut(mode: int) -> BaseMaterial3D.Transparency:
 static func unknown_in(root: Node) -> PackedStringArray:
 	entries()
 	var found := {}
-	_walk(root,found)
+	_walk(root,found,true)
 	return PackedStringArray(found.values())
 
-static func _walk(node: Node, found: Dictionary) -> void:
+## The same for `node` alone, without what is below it.
+static func unknown_of(node: Node) -> PackedStringArray:
+	entries()
+	var found := {}
+	_walk(node,found,false)
+	return PackedStringArray(found.values())
+
+static func _walk(node: Node, found: Dictionary, deep: bool) -> void:
 	for use: Array in _uses(node):
 		var material := use[0] as BaseMaterial3D
 		var instanced := bool(use[1])
@@ -186,7 +200,8 @@ static func _walk(node: Node, found: Dictionary) -> void:
 		if _known.has(key) or found.has(key): continue
 		found[key] = "%s (%s): \"set\":%s%s" % [node.get_path() if node.is_inside_tree() else NodePath(node.name),node.get_class(),describe(material),
 			",\"instanced\":true" if instanced else ""]
-	for child: Node in node.get_children(): _walk(child,found)
+	if not deep: return
+	for child: Node in node.get_children(): _walk(child,found,true)
 
 ## The generated materials a node draws with: [[material, instanced], ...].
 static func _uses(node: Node) -> Array[Array]:
@@ -194,9 +209,9 @@ static func _uses(node: Node) -> Array[Array]:
 	var drawn := node as GeometryInstance3D
 	if drawn==null: return uses
 	var instanced := node is MultiMeshInstance3D or node is CPUParticles3D or node is GPUParticles3D
-	if drawn.material_overlay is BaseMaterial3D: uses.append([drawn.material_overlay,instanced])
+	_passes(drawn.material_overlay,instanced,uses)
 	if drawn.material_override!=null:
-		if drawn.material_override is BaseMaterial3D: uses.append([drawn.material_override,instanced])
+		_passes(drawn.material_override,instanced,uses)
 		return uses
 	if node is SpriteBase3D: uses.append([of_sprite(node as SpriteBase3D),false])
 	elif node is Label3D: uses.append([of_label(node as Label3D),false])
@@ -205,7 +220,7 @@ static func _uses(node: Node) -> Array[Array]:
 		for surface in range(shown.mesh.get_surface_count() if shown.mesh!=null else 0):
 			var material := shown.get_surface_override_material(surface)
 			if material==null: material = shown.mesh.surface_get_material(surface)
-			if material is BaseMaterial3D: uses.append([material,false])
+			_passes(material,false,uses)
 	else:
 		var meshes: Array[Mesh] = []
 		if node is MultiMeshInstance3D and (node as MultiMeshInstance3D).multimesh!=null: meshes.append((node as MultiMeshInstance3D).multimesh.mesh)
@@ -214,5 +229,13 @@ static func _uses(node: Node) -> Array[Array]:
 			for index in range((node as GPUParticles3D).draw_passes): meshes.append((node as GPUParticles3D).get_draw_pass_mesh(index))
 		for mesh: Mesh in meshes:
 			for surface in range(mesh.get_surface_count() if mesh!=null else 0):
-				if mesh.surface_get_material(surface) is BaseMaterial3D: uses.append([mesh.surface_get_material(surface),true])
+				_passes(mesh.surface_get_material(surface),true,uses)
 	return uses
+
+## A material and its next passes: the generated ones among them.
+static func _passes(material: Material, instanced: bool, uses: Array[Array]) -> void:
+	var seen := 0
+	while material!=null and seen<PASS_LIMIT:
+		if material is BaseMaterial3D: uses.append([material,instanced])
+		material = material.next_pass
+		seen += 1
