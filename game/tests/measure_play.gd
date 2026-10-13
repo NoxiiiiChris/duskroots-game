@@ -191,6 +191,11 @@ func _follow_chunks(runtime: ChunkRuntimeCoordinator, now: int) -> void:
 
 ## The nodes whose script is called every physics tick and every frame, by
 ## script: "<script> <count>" from the most frequent on.
+## A node's kind: its script's file name.
+static func _kind(node: Node) -> String:
+	var script := node.get_script() as Script
+	return node.get_class() if script==null else script.resource_path.get_file().get_basename()
+
 func _census() -> String:
 	var physics := {}
 	var process := {}
@@ -306,6 +311,15 @@ func run() -> void:
 	var began := Time.get_ticks_usec()
 	var last := began
 	var profile_from := began
+	# When the ground took its twins (a cut, a view or the raster came on) and gave them back.
+	var cut := TerrainCastShaders.cut
+	var cuts: PackedStringArray = ["on at the start" if cut else "off at the start"]
+	# The first creature of each kind that comes into the world in the reading, by its script.
+	var kinds := {}
+	for node: Node in app.mobs.get_children(): kinds[_kind(node)] = "there at the start"
+	app.mobs.child_entered_tree.connect(func(node: Node) -> void:
+		var kind := _kind(node)
+		if not kinds.has(kind): kinds[kind] = "at %.1f s (row %d)" % [(Time.get_ticks_usec()-began)/1000000.0,_frame_ms.size()])
 	while last-began<seconds*1000000.0:
 		await process_frame
 		var now := Time.get_ticks_usec()
@@ -329,6 +343,9 @@ func run() -> void:
 		last_tick = tick
 		_in_flight.append(world.runtime.jobs.size())
 		_generated.append(world.runtime.generated)
+		if TerrainCastShaders.cut!=cut:
+			cut = not cut
+			cuts.append("%s at %.1f s (row %d, drawn frame %d)" % ["on" if cut else "off",(now-began)/1000000.0,_frame_ms.size()-1,Engine.get_frames_drawn()])
 		_follow_chunks(world.runtime,now)
 		if by_input:
 			if not stand: _steer(player)
@@ -373,6 +390,10 @@ func run() -> void:
 			window_from = index+1
 			window_began = _at_ms[index]
 	print("PLAY total: "+_line(0,_frame_ms.size()))
+	print("PLAY cutaway (the ground's twins): "+", ".join(cuts))
+	var firsts: PackedStringArray = []
+	for kind: String in kinds: firsts.append("%s %s" % [kind,kinds[kind]])
+	print("PLAY first creature of a kind: "+", ".join(firsts))
 	_totals()
 	var memory_after := _memory()
 	print("PLAY memory MB: static %.0f -> %.0f, textures %.0f -> %.0f, video %.0f -> %.0f; objects %d -> %d, nodes %d -> %d; live chunks %d -> %d; %.0f m from the start" % [
