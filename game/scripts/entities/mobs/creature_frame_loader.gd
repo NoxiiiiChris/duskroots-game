@@ -175,7 +175,8 @@ func _process(_delta: float) -> void:
 	for wait: Dictionary in _waiting.duplicate():
 		if not wait.roots.all(loaded): continue
 		_waiting.erase(wait)
-		wait.then.call()
+		# Whoever asked may be gone by now (a stage whose world closed while its figure loaded).
+		if (wait.then as Callable).is_valid(): wait.then.call()
 	if _waiting.is_empty() and _flying.is_empty() and not building: set_process(false)
 
 ## A build still running holds this node's dictionaries: wait for it.

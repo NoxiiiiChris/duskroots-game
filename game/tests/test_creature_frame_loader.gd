@@ -16,12 +16,20 @@ const ROOTS: Array[String] = [Moosling.DATA_ROOT,Fadenfuchs.DATA_ROOT,Fadenfuchs
 	GelLump.DATA_ROOT,IceShard.DATA_ROOT,RockSplinter.DATA_ROOT,WebLump.DATA_ROOT]
 ## The scripts that build a library's SpriteFrames: `true` where a creature's
 ## class builds on first use and so must say it to the loader. A new builder
-## belongs in one of these, or here with its request path.
+## belongs in one of these, or here with its request path. The loader and the
+## director only hand a class's builder on (`false`, like the shared makers).
 const BUILDERS := {"res://scripts/entities/mobs/fragment_mob.gd":true,"res://scripts/entities/mobs/moosling.gd":true,
 	"res://scripts/entities/mobs/fadenfuchs.gd":true,"res://scripts/entities/ancients/ancient_look.gd":true,
 	"res://scripts/entities/elementals/elemental_piece.gd":true,"res://scripts/presentation/sprite_animation_system.gd":false,
-	"res://scripts/assets/asset_loader.gd":false}
-const BUILDER_CALLS: Array[String] = ["SpriteFrames.new(","build_image_sequences(","build_sheet_sequences(","_add_strip(","layer_frames_of(","fx_frames_of("]
+	"res://scripts/assets/asset_loader.gd":false,"res://scripts/entities/mobs/creature_frame_loader.gd":false,
+	"res://scripts/entities/mobs/mob_director.gd":false}
+## What makes sprite frames: the shared makers, a class's own builder called,
+## and one named to be called elsewhere.
+const BUILDER_CALLS: Array[String] = ["SpriteFrames.new(","build_image_sequences(","build_sheet_sequences(","build_atlas(","_add_strip(","layer_frames_of(","fx_frames_of(",
+	"build_library(","build_sprite_set(",".build_library",".build_sprite_set"]
+## The functions that are a library's build itself: a maker called in one of
+## them is that build; called in any other function it is a build on use.
+const BUILD_FUNCTIONS: Array[String] = ["build_library","build_sprite_set","fx_frames_of","layer_frames_of","_add_strip","build_atlas","build_image_sequences","build_sheet_sequences"]
 const BUILT_ON_USE := "CreatureFrameLoader.built_on_use("
 const SCRIPTS := "res://scripts"
 ## The kind that flings each projectile (FragmentSpawner.KINDS).
@@ -82,19 +90,67 @@ func figures() -> void:
 		var shown := true
 		for layer: String in layers: shown = shown and ElementalPiece._frames_of(root,data,layer)==built.layers[layer]
 		check(held==built and shown and not CreatureFrameLoader.unannounced.has(root),root+": a figure takes the adopted library and builds nothing itself")
+		# A figure that spawned past the loader holds the body alone and builds
+		# each ground set where it first stands: both are noted, and a library
+		# built ahead completes the one held.
+		AncientLook._libraries.erase(root)
+		var partial := AncientLook.library(root,int(roots[root]))
+		var first_use := _noted(root)
+		var look := AncientLook.new()
+		look.root = root
+		look.data = partial.data
+		look._fx_frames(str(grounds[0]) if not grounds.is_empty() else str(data.fx.default_ground))
+		for part: Node in [look.visual,look.fx_visual,look.light,look]: part.free()
+		check(first_use and partial.fx.size()==1 and _noted(root),root+": a library built on first use and a ground set built after it are both noted")
+		AncientLook.adopt_library(root,built)
+		check(AncientLook.library(root,int(roots[root]))==partial and partial.fx.size()==built.fx.size() and partial.layers.size()==built.layers.size(),
+			root+": a library built ahead completes the one a figure holds (%d, %d)" % [partial.fx.size(),partial.layers.size()])
+
+## Whether `root` is on the list of builds with no request before them; taken off it.
+func _noted(root: String) -> bool:
+	var at := CreatureFrameLoader.unannounced.find(root)
+	if at>=0: CreatureFrameLoader.unannounced.remove_at(at)
+	return at>=0
 
 ## No script but the known builders makes a library's sprite frames, and a
-## creature's class that builds on first use says so to the loader.
+## creature's class says so to the loader in every function that builds on
+## first use (a marker somewhere in its file is not enough: AncientLook built
+## a ground set in play unnoted, 2026-10-13).
 func sources() -> void:
 	var strangers := PackedStringArray()
 	var silent := PackedStringArray()
 	for path: String in _scripts(SCRIPTS):
-		var code := FileAccess.get_file_as_string(path)
-		var builds := BUILDER_CALLS.any(func(call: String) -> bool: return code.contains(call))
+		var functions := _functions(FileAccess.get_file_as_string(path))
+		var builds := functions.values().any(_builds)
 		if builds and not BUILDERS.has(path): strangers.append(path)
-		if BUILDERS.get(path,false) and not code.contains(BUILT_ON_USE): silent.append(path)
+		if not BUILDERS.get(path,false): continue
+		for function: String in functions:
+			if not BUILD_FUNCTIONS.has(function) and _builds(functions[function]) and not str(functions[function]).contains(BUILT_ON_USE):
+				silent.append("%s: %s" % [path.get_file(),function])
 	check(strangers.is_empty(),"no script outside the known builders builds sprite frames (%s): a creature's library goes through CreatureFrameLoader" % ", ".join(strangers))
-	check(silent.is_empty(),"a class that builds its library on first use says so to the loader (%s)" % ", ".join(silent))
+	check(silent.is_empty(),"a class says so to the loader wherever it builds its library on first use (%s)" % ", ".join(silent))
+	# The scan tells a build on use from the build itself.
+	var probe := _functions("static func build_library(root: String) -> void:\n\tSpriteFrames.new()\nfunc show() -> void:\n\t# fx_frames_of(a,b,c)\n\tpass\nfunc late() -> void:\n\tfx_frames_of(a,b,c)\n")
+	check(_builds(probe["build_library"]) and not _builds(probe["show"]) and _builds(probe["late"]) and probe.size()==3,"the scan reads a file function by function, comments left out")
+
+func _builds(code: String) -> bool:
+	return BUILDER_CALLS.any(func(call: String) -> bool: return code.contains(call))
+
+## A script's code by function (what stands before the first one under ""),
+## without its comment lines.
+static func _functions(code: String) -> Dictionary:
+	var found := {"":""}
+	var current := ""
+	for line: String in code.split("\n"):
+		var text := line.strip_edges()
+		if text.begins_with("#"): continue
+		var head := line.trim_prefix("static ")
+		if head.begins_with("func "):
+			current = head.trim_prefix("func ").get_slice("(",0)
+			found[current] = ""
+		found[current] += line+"\n"
+	if str(found[""]).is_empty(): found.erase("")
+	return found
 
 static func _scripts(folder: String) -> PackedStringArray:
 	var found := PackedStringArray()

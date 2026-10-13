@@ -116,9 +116,18 @@ static func build_library(data_root: String, schema: int, whole: bool) -> Dictio
 				if not entry.layers.has(layer): entry.layers[layer] = layer_frames_of(data_root,loaded,layer)
 	return entry
 
-## Main thread: takes a library built ahead, unless one is held already.
+## Main thread: takes a library built ahead. One held already keeps what it
+## has (a figure may show its frames) and takes the ground sets and layers
+## it lacks, so a figure that spawned past the loader builds no more in play.
 static func adopt_library(data_root: String, built: Variant) -> void:
-	if built is Dictionary and not _libraries.has(data_root): _libraries[data_root] = built
+	if not built is Dictionary: return
+	if not _libraries.has(data_root):
+		_libraries[data_root] = built
+		return
+	var held: Dictionary = _libraries[data_root]
+	for part: String in ["fx","layers"]:
+		for key: String in (built[part] as Dictionary):
+			if not held[part].has(key): held[part][key] = built[part][key]
 
 ## The FX frames of every clip in one ground set, from the files.
 static func fx_frames_of(data_root: String, loaded: Dictionary, ground: String) -> SpriteFrames:
@@ -194,7 +203,10 @@ func _glow_materials(sprite: AnimatedSprite3D, band: Color, ground_depth: bool) 
 ## ground-torn parts).
 func _fx_frames(ground: String) -> SpriteFrames:
 	var entry: Dictionary = _libraries[root]
-	if not entry.fx.has(ground): entry.fx[ground] = fx_frames_of(root,data,ground)
+	if not entry.fx.has(ground):
+		# A library built on first use holds the body alone: this set is built in play.
+		CreatureFrameLoader.built_on_use(root)
+		entry.fx[ground] = fx_frames_of(root,data,ground)
 	return entry.fx[ground]
 
 ## One animation from a strip of cropped frames: each frame an AtlasTexture
