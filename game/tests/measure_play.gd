@@ -118,6 +118,9 @@ var _generated := PackedInt32Array()
 ## What the renderer held and drew in the frame (RENDER_MONITORS in their order), so a long render
 ## phase can be laid beside an upload or a fuller picture.
 var _render := PackedInt32Array()
+## The engine's count of drawn frames when the row was taken: the row holds the draw one before it
+## (a probe build's line for that draw names this count less one).
+var _drawn := PackedInt32Array()
 ## Chunks asked for and not resident yet: key -> usec they were first seen as
 ## a generation task (and the ones whose task has ended). The tasks' own times
 ## on their workers and every finished way from the request to resident
@@ -396,6 +399,7 @@ func run() -> void:
 		_in_flight.append(world.runtime.jobs.size())
 		_generated.append(world.runtime.generated)
 		for monitor: Array in RENDER_MONITORS: _render.append(int(Performance.get_monitor(monitor[1])/float(monitor[2])))
+		_drawn.append(Engine.get_frames_drawn())
 		if TerrainCastShaders.cut!=cut:
 			cut = not cut
 			cuts.append("%s at %.1f s (row %d, drawn frame %d)" % ["on" if cut else "off",(now-began)/1000000.0,_frame_ms.size()-1,Engine.get_frames_drawn()])
@@ -561,11 +565,13 @@ func _write_rows(path: String) -> void:
 	for name: String in FramePhases.PHASES: head.append(name.replace(" ","_"))
 	head.append_array(PackedStringArray(["step_ms","job","job_ms","waiting","residents","creatures","yard_ms","ticks","in_flight","generated"]))
 	for monitor: Array in RENDER_MONITORS: head.append(str(monitor[0]))
+	head.append("drawn")
 	file.store_line(",".join(head))
 	for index in range(_frame_ms.size()):
 		var row := PackedStringArray([str(index),"%.3f" % _at_ms[index],"%.3f" % _frame_ms[index]])
 		for column in range(_phase_count): row.append("%.3f" % _phase_ms[index*_phase_count+column])
 		row.append_array(PackedStringArray(["%.3f" % _step_ms[index],_job_names[index],"%.3f" % _job_ms[index],str(_waiting[index]),str(_residents[index]),str(_creatures[index]),"%.3f" % _yard_ms[index],str(_ticks[index]),str(_in_flight[index]),str(_generated[index])]))
 		for column in range(RENDER_MONITORS.size()): row.append(str(_render[index*RENDER_MONITORS.size()+column]))
+		row.append(str(_drawn[index]))
 		file.store_line(",".join(row))
 	print("PLAY rows: %s" % path)
