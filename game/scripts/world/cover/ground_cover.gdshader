@@ -62,7 +62,6 @@ uniform vec3 tip_glow : source_color = vec3(0.17, 0.72, 0.93);
 
 varying float shift_px;
 varying float shade;
-varying float depth_bias;
 varying float squash;
 varying float variant;
 varying float mirrored;
@@ -123,7 +122,7 @@ void vertex() {
 	squash = floor(clamp(flat_amount, 0.0, 1.0) * flatten_most * 4.0 + 0.5) / 4.0 * sway;
 	variant = INSTANCE_CUSTOM.x;
 	mirrored = INSTANCE_CUSTOM.y;
-	depth_bias = max(INSTANCE_CUSTOM.z, actor_depth_bias(origin, view_yaw));
+	float depth_bias = max(INSTANCE_CUSTOM.z, actor_depth_bias(origin, view_yaw));
 	// The ground's patches plus this tuft's own value/hue step.
 	float macro = terrain_macro(origin.xz);
 	float own = terrain_hash(floor(origin.xz * 97.0));
@@ -135,6 +134,13 @@ void vertex() {
 	// flat shadow under them is hidden by the tufts). Props' are baked into
 	// the instance colour (GroundCover).
 	shade = actor_shade(origin.xz, view_yaw);
+	// Rim tufts on a prop's bottom contour and tufts at an actor's feet: nearer
+	// by depth_bias along the view ray (view space z), in front of the base row
+	// they root on (world_prop_wind.gdshader base_clearance). Depth only: the
+	// tuft is lit at its root, so sun shadows fall on it where it grows. Given
+	// to the vertex (2026-10-13): written per fragment, the depth kept the GPU
+	// from rejecting hidden tufts early and was half of the cover's cost.
+	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) + vec4(0.0, 0.0, depth_bias, 0.0));
 }
 
 void fragment() {
@@ -173,14 +179,6 @@ void fragment() {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(1.0, 0.0, 1.0);
 	}
-	// Rim tufts on a prop's bottom contour: nearer by depth_bias along the
-	// view ray (view space z), in front of the base row they root on
-	// (world_prop_wind.gdshader base_clearance). Depth only: the tuft stays
-	// at its root, so sun shadows fall on it where it grows.
-	vec3 view_position = VERTEX + vec3(0.0, 0.0, depth_bias);
-	vec4 clip_position = PROJECTION_MATRIX * vec4(view_position, 1.0);
-	float projected_depth = clip_position.z / clip_position.w;
-	DEPTH = CLIP_SPACE_FAR < 0.0 ? projected_depth * 0.5 + 0.5 : projected_depth;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
