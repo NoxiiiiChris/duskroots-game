@@ -188,8 +188,9 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
   reports it; `unannounced` and `late` name such a library after a reading,
   and the loader's test refuses a new builder outside the known ones. NOT
   read on the renderer: a cave's passage, a stage's spawn, the lists after
-  a walk, the memory of an Ancient's every ground set loaded ahead. Sounds
-  still load their files at their first play (`SfxCatalogue`).
+  a walk, the memory of an Ancient's every ground set loaded ahead. A
+  sound's files were read at its first play (up to 4.7 ms an event,
+  headless); `SharedPreload` loads them on threads before a reveal now.
 - **Draw spikes** (40 to 80 ms in the render phase with a small streaming
   step): cause unknown. Candidates: the first use of a material or shader
   variant, a new chunk's or cover's first draw, the shadow map's update.

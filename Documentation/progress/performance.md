@@ -1979,8 +1979,8 @@ companion Moosling (`restore_companion`); an Ancient and the earth
 Elemental (`AncientLook.library` loads every body strip with `load`, each
 new ground set's FX again in play, `ElementalPiece` its layers), which
 spawn from the developer stages only today. Every sound's files load at
-its first play (`SfxCatalogue`): not part of this package, and no guard
-covers it.
+its first play (`SfxCatalogue`): built the same evening, see the end of
+this section.
 
 **Measured** (`tests/measure_figure_library.gd`, headless, the installed
 engine, one process each way; the disk's cache state not controlled):
@@ -2049,3 +2049,13 @@ change itself ended on its usage limit and is scheduled.
 a stage with an Ancient and with the Elemental (the spawn's frame, the
 lists, texture memory with every ground set loaded), the lists after a
 walk.
+
+**Sounds** (the same evening, headless). Measured with
+`tests/measure_sound_loads.gd`, one process each way: 352 events, 1,051
+files (all Ogg Vorbis); a first ask read its files on the main thread, up
+to 4.73 ms an event, 162 events over 1 ms, 403.9 ms in all; with the files
+loaded before, 0.03 ms at most (loading them all took 160.7 ms in that
+run). Built: `SharedPreload` names every sound's files after the prop
+textures and loads them on threads, kept for the app's life; a world's
+reveal waits for it as before. `test_load_job` 80 checks. UNREAD on the
+renderer: the reveal's wait with the sounds in it, and memory.
