@@ -14,6 +14,7 @@ extends SceneTree
 ##     comes into the tree is read a frame later, the whole tree now and then.
 
 const CaptureStart := preload("res://tests/capture_start.gd")
+const LookWatch := preload("res://tests/look_watch.gd")
 const SEED := "1"
 const WORLD_FRAMES := 600
 ## The tree is read this often while the world runs.
@@ -140,15 +141,10 @@ func world() -> void:
 	app.open_world(null)
 	check(await CaptureStart.wait_ready(self,app),"the world opens")
 	app.begin()
-	var missing := {}
-	var added: Array[Node] = []
-	node_added.connect(func(node: Node) -> void: added.append(node))
+	var watch := LookWatch.new(self)
+	var missing := watch.missing
 	for frame in range(WORLD_FRAMES):
 		await process_frame
-		for node: Node in added:
-			if not is_instance_valid(node): continue
-			for entry: String in GeneratedLooks.unknown_of(node): missing[entry.get_slice(": ",1)] = entry
-		added.clear()
 		if frame%READ_EVERY!=0: continue
 		for entry: String in GeneratedLooks.unknown_in(root): missing[entry.get_slice(": ",1)] = entry
 	check(missing.is_empty(),"nothing an open world shows is missing from the catalogue (%d missing)" % missing.size())

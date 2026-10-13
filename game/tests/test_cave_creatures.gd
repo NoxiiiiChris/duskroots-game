@@ -9,6 +9,8 @@ extends SceneTree
 ## struck moth falls. The key ramps swap. Headless:
 ## Godot --headless --path game --script res://tests/test_cave_creatures.gd
 
+const LookWatch := preload("res://tests/look_watch.gd")
+
 const PACE_TOLERANCE := 0.12
 const SIZES := [1.0,1.25]
 
@@ -440,10 +442,12 @@ func _key_ramps() -> void:
 	splinter.free()
 
 func run() -> void:
+	var looks := LookWatch.new(self)
 	await _key_ramps()
 	await _erzknacker()
 	await _hohlspinne()
 	await _glimmfalter()
+	_check(looks.missing.is_empty(),"every look the cave's creatures and what they fling showed is in the catalogue of generated looks (%s)" % looks.named())
 	print("CAVE CREATURES: %d checks, %d failures" % [checks,failures.size()])
 	print("CAVE_CREATURES %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)

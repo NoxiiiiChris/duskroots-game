@@ -16,6 +16,8 @@ extends SceneTree
 ##   * the player leaves: it glides home, falls apart and is whole again; slain, its heap
 ##     stays, it leaves its drops and takes no more hits.
 
+const LookWatch := preload("res://tests/look_watch.gd")
+
 const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
@@ -42,6 +44,7 @@ func check(ok: bool, message: String) -> void:
 		push_error("FAIL: "+message)
 
 func run() -> void:
+	var looks := LookWatch.new(self)
 	_library()
 	await _open()
 	if actor!=null:
@@ -52,6 +55,7 @@ func run() -> void:
 		await _second_phase()
 		await _leaves()
 		await _dies()
+	check(looks.missing.is_empty(),"every look the elemental, its pieces and its blows showed is in the catalogue of generated looks (%s)" % looks.named())
 	await _end()
 
 func _library() -> void:
