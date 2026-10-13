@@ -219,7 +219,9 @@ static func library_exists(root: String) -> bool:
 	return FileAccess.file_exists(root+"library.json")
 
 static func _library(root: String) -> Dictionary:
-	if not _libraries.has(root): _libraries[root] = build_library(root)
+	if not _libraries.has(root):
+		CreatureFrameLoader.built_on_use(root)
+		_libraries[root] = build_library(root)
 	return _libraries[root]
 
 ## The library of `root` from its files: touches no shared state, so

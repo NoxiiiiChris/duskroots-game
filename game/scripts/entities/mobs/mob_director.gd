@@ -59,6 +59,8 @@ var defeated_until: Dictionary = {} # spawn_id -> game minute (mirrors authority
 ## away (game minutes) and who fell on this visit (spawn_id -> true: gone
 ## until the cave is left, whatever the clock says).
 var cave_plan: Array[Dictionary] = []
+## The libraries asked for when the world was mounted (configure).
+var _ahead: Array[String] = []
 var respawn_minutes := RESPAWN_MINUTES
 var visit_defeated: Dictionary = {}
 var spawn_generation: Dictionary = {} # spawn_id -> int (new entity id per respawn)
@@ -97,6 +99,12 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	for fox_root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
 		frame_loader.builders[fox_root] = [Fadenfuchs.build_sprite_set,Fadenfuchs.adopt_sprite_set]
 	add_child(frame_loader)
+	# What spawns in the tick it is called for is loaded from the mounting
+	# on: a cave's whole plan (WorldSpaces waits for it before the player is
+	# let in) and a saved companion's Moosling.
+	if world.cave!=null: _ahead = FragmentSpawner.plan_roots(cave_plan)
+	elif authority!=null and not authority.state.is_empty() and not authority.companion().is_empty(): _ahead = [Moosling.DATA_ROOT]
+	if not _ahead.is_empty(): frame_loader.request(_ahead,func() -> void: pass)
 	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
 	var space := world.get_world_3d()
 	ground = func(x: float, z: float, from_y: float) -> Dictionary:
@@ -118,7 +126,10 @@ func sync_from_authority() -> void:
 		defeated_until[spawn_id] = int(entry.respawn_at)
 		spawn_generation[spawn_id] = int(entry.generation)
 
-## A saved companion rejoins beside the player once ground is resident.
+## A saved companion rejoins beside the player once ground is resident. Its
+## library is asked for when the world is mounted (`_ahead`); the rejoining
+## itself stays in this call, behind the loading screen or the menu's reload
+## (one that came later could be tamed over: Codex's read, 2026-10-13).
 func restore_companion() -> void:
 	if authority==null: return
 	var saved := authority.companion()
@@ -236,6 +247,10 @@ static func slime_roots(elements: Array[String]) -> Array[String]:
 		if not roots.has(root): roots.append(root)
 	roots.append(GelLump.DATA_ROOT)
 	return roots
+
+## Whether the libraries asked for at the mounting are loaded.
+func creatures_loaded() -> bool:
+	return _ahead.all(frame_loader.loaded)
 
 ## Queues `spawn` as a job of the chunk `key` once the libraries `roots` are
 ## loaded, if the chunk is still resident then.

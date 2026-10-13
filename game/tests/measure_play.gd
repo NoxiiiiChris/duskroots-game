@@ -314,6 +314,9 @@ func run() -> void:
 	# When the ground took its twins (a cut, a view or the raster came on) and gave them back.
 	var cut := TerrainCastShaders.cut
 	var cuts: PackedStringArray = ["on at the start" if cut else "off at the start"]
+	# A creature library a class builds on the main thread from here on is in the reading.
+	CreatureFrameLoader.unannounced.clear()
+	CreatureFrameLoader.late.clear()
 	# The first creature of each kind that comes into the world in the reading, by its script.
 	var kinds := {}
 	for node: Node in app.mobs.get_children(): kinds[_kind(node)] = "there at the start"
@@ -394,6 +397,8 @@ func run() -> void:
 	var firsts: PackedStringArray = []
 	for kind: String in kinds: firsts.append("%s %s" % [kind,kinds[kind]])
 	print("PLAY first creature of a kind: "+", ".join(firsts))
+	print("PLAY creature libraries built on the main thread in the reading: with no request before %s, after a request %s" % [
+		str(CreatureFrameLoader.unannounced),str(CreatureFrameLoader.late)])
 	_totals()
 	var memory_after := _memory()
 	print("PLAY memory MB: static %.0f -> %.0f, textures %.0f -> %.0f, video %.0f -> %.0f; objects %d -> %d, nodes %d -> %d; live chunks %d -> %d; %.0f m from the start" % [

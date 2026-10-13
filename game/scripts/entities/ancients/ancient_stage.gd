@@ -80,6 +80,9 @@ static func attach(owner_app: Node) -> AncientStage:
 
 func _process(_delta: float) -> void:
 	if _spawn_id.is_empty() or app==null or not app.world_ready or not app.started: return
-	actor = AncientActor.spawn(app,_spawn_id,spot(app),"south")
-	if actor==null: push_warning("AncientStage: no runtime export for "+_spawn_id)
+	var id := _spawn_id
 	_spawn_id = ""
+	# Its library is loaded and built ahead; the figure comes when it is there.
+	AncientActor.when_loaded(app,id,func() -> void:
+		actor = AncientActor.spawn(app,id,spot(app),"south")
+		if actor==null: push_warning("AncientStage: no runtime export for "+id))

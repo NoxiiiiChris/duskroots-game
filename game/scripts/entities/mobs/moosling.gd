@@ -160,7 +160,9 @@ func _ready() -> void:
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
-	if _library.is_empty(): adopt_library(DATA_ROOT,build_library(DATA_ROOT))
+	if _library.is_empty():
+		CreatureFrameLoader.built_on_use(DATA_ROOT)
+		adopt_library(DATA_ROOT,build_library(DATA_ROOT))
 	data = _library
 	visual.sprite_frames = _frames
 	visual.pixel_size = float(data.pixel_size)

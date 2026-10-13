@@ -44,22 +44,103 @@ var _materials: Array[ShaderMaterial] = []
 var _fx_materials: Array[ShaderMaterial] = []
 var _textures := {}
 
-## The library of a data root: its JSON, the body frames and the FX frames
-## per ground set (built on first use); empty data for a missing or foreign one.
+## Every strip a figure of `data_root` can show: its body's, its FX in every
+## ground set and its parts' layers. CreatureFrameLoader loads them on
+## threads before the figure spawns, so no build reads a file in play (the
+## FX of a ground set are built when the figure first stands on it).
+static func strip_paths(data_root: String) -> PackedStringArray:
+	var paths := PackedStringArray()
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json")) if FileAccess.file_exists(data_root+"library.json") else null
+	if not parsed is Dictionary or not parsed.get("directions") is Array: return paths
+	var loaded: Dictionary = parsed
+	if loaded.get("body") is Dictionary:
+		for clip_key: String in loaded.body:
+			for direction: String in loaded.directions: paths.append(data_root+clip_key+"/"+direction+".png")
+	var clips: Variant = loaded.get("fx",{}).get("clips") if loaded.get("fx") is Dictionary else null
+	if clips is Dictionary:
+		for clip_key: String in clips:
+			for ground: String in clips[clip_key].frames:
+				for direction: String in loaded.directions: paths.append(data_root+"fx/"+clip_key+"/"+ground+"/"+direction+".png")
+	var layers: Variant = loaded.get("layers",{}).get("frames") if loaded.get("layers") is Dictionary else null
+	if layers is Dictionary:
+		for clip_key: String in layers:
+			for layer: String in layers[clip_key]:
+				for direction: String in layers[clip_key][layer]: paths.append(data_root+"layers/"+layer+"/"+clip_key+"/"+direction+".png")
+	var existing := PackedStringArray()
+	for path: String in paths:
+		if ResourceLoader.exists(path): existing.append(path)
+	return existing
+
+## The library of a data root: its JSON, the body frames, the FX frames per
+## ground set and the parts' layers; empty data for a missing or foreign
+## one. Built here on first use it holds the body alone and the rest
+## follows when it is first shown: a spawn in play asks the loader first
+## (`announce`), which builds all of it on a worker.
 static func library(data_root: String, schema: int) -> Dictionary:
 	if not _libraries.has(data_root):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json")) if FileAccess.file_exists(data_root+"library.json") else null
-		var loaded: Dictionary = parsed if parsed is Dictionary and int(parsed.get("schema_version",0))==schema else {}
-		var entry := {"data":loaded,"body":null,"fx":{}}
-		if not loaded.is_empty():
-			var frames := SpriteFrames.new()
-			frames.remove_animation("default")
-			for clip_key: String in loaded.body:
-				for direction: String in loaded.directions:
-					_add_strip(frames,clip_key+"_"+direction,data_root+clip_key+"/"+direction+".png",loaded.body[clip_key][direction],loaded.frame_size,loaded.timing_ms[clip_key])
-			entry.body = frames
-		_libraries[data_root] = entry
+		CreatureFrameLoader.built_on_use(data_root)
+		_libraries[data_root] = build_library(data_root,schema,false)
 	return _libraries[data_root]
+
+## Tells `loader` how the library of `data_root` is loaded and built ahead:
+## its strips on threads, then all of it on a worker (measured 2026-10-13,
+## headless: a first spawn read its strips in 0.2 to 0.9 s on the main
+## thread, each new ground set again; with the strips loaded the assembly
+## alone was still 6 to 21 ms).
+static func announce(loader: CreatureFrameLoader, data_root: String, schema: int) -> void:
+	loader.builders[data_root] = [build_library.bind(schema,true),adopt_library,strip_paths]
+
+## The library of `data_root` from its files: touches no shared state, so
+## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
+## `whole`: with the FX frames of every ground set and every part's layer.
+static func build_library(data_root: String, schema: int, whole: bool) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json")) if FileAccess.file_exists(data_root+"library.json") else null
+	var loaded: Dictionary = parsed if parsed is Dictionary and int(parsed.get("schema_version",0))==schema else {}
+	var entry := {"data":loaded,"body":null,"fx":{},"layers":{}}
+	if loaded.is_empty(): return entry
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	for clip_key: String in loaded.body:
+		for direction: String in loaded.directions:
+			_add_strip(frames,clip_key+"_"+direction,data_root+clip_key+"/"+direction+".png",loaded.body[clip_key][direction],loaded.frame_size,loaded.timing_ms[clip_key])
+	entry.body = frames
+	if not whole: return entry
+	if loaded.get("fx") is Dictionary:
+		var grounds: Array = (loaded.fx.get("grounds",[]) as Array).duplicate()
+		if not grounds.has(loaded.fx.get("default_ground")): grounds.append(loaded.fx.get("default_ground"))
+		for ground: Variant in grounds:
+			if ground!=null: entry.fx[str(ground)] = fx_frames_of(data_root,loaded,str(ground))
+	if loaded.get("layers") is Dictionary:
+		for clip_key: String in loaded.layers.frames:
+			for layer: String in loaded.layers.frames[clip_key]:
+				if not entry.layers.has(layer): entry.layers[layer] = layer_frames_of(data_root,loaded,layer)
+	return entry
+
+## Main thread: takes a library built ahead, unless one is held already.
+static func adopt_library(data_root: String, built: Variant) -> void:
+	if built is Dictionary and not _libraries.has(data_root): _libraries[data_root] = built
+
+## The FX frames of every clip in one ground set, from the files.
+static func fx_frames_of(data_root: String, loaded: Dictionary, ground: String) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	for clip_key: String in loaded.fx.clips:
+		var layers: Dictionary = loaded.fx.clips[clip_key].frames
+		var key: String = ground if layers.has(ground) else layers.keys()[0]
+		for direction: String in loaded.directions:
+			_add_strip(frames,clip_key+"_"+direction,data_root+"fx/"+clip_key+"/"+key+"/"+direction+".png",layers[key][direction],loaded.fx.canvas_size,loaded.timing_ms[clip_key])
+	return frames
+
+## Every clip that shows the part `part_layer`, one animation per clip and
+## direction, from the files.
+static func layer_frames_of(data_root: String, loaded: Dictionary, part_layer: String) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	for clip_key: String in loaded.layers.frames:
+		var cells: Dictionary = loaded.layers.frames[clip_key].get(part_layer,{})
+		for direction: String in cells:
+			_add_strip(frames,clip_key+"_"+direction,data_root+"layers/"+part_layer+"/"+clip_key+"/"+direction+".png",cells[direction],loaded.frame_size,loaded.timing_ms[clip_key])
+	return frames
 
 func configure(data_root: String, entry: Dictionary) -> void:
 	name = "Look"
@@ -113,15 +194,7 @@ func _glow_materials(sprite: AnimatedSprite3D, band: Color, ground_depth: bool) 
 ## ground-torn parts).
 func _fx_frames(ground: String) -> SpriteFrames:
 	var entry: Dictionary = _libraries[root]
-	if not entry.fx.has(ground):
-		var frames := SpriteFrames.new()
-		frames.remove_animation("default")
-		for clip_key: String in data.fx.clips:
-			var layers: Dictionary = data.fx.clips[clip_key].frames
-			var key: String = ground if layers.has(ground) else layers.keys()[0]
-			for direction: String in data.directions:
-				_add_strip(frames,clip_key+"_"+direction,root+"fx/"+clip_key+"/"+key+"/"+direction+".png",layers[key][direction],data.fx.canvas_size,data.timing_ms[clip_key])
-		entry.fx[ground] = frames
+	if not entry.fx.has(ground): entry.fx[ground] = fx_frames_of(root,data,ground)
 	return entry.fx[ground]
 
 ## One animation from a strip of cropped frames: each frame an AtlasTexture

@@ -140,7 +140,9 @@ func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, 
 	juvenile = is_juvenile
 
 static func sprite_set(root: String) -> SpriteSet:
-	if not _sets.has(root): _sets[root] = build_sprite_set(root)
+	if not _sets.has(root):
+		CreatureFrameLoader.built_on_use(root)
+		_sets[root] = build_sprite_set(root)
 	return _sets[root]
 
 ## Main thread: takes a sprite set built ahead, unless one is held already.

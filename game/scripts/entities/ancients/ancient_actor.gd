@@ -116,6 +116,19 @@ var _limbs: Array = []
 static func data_root(id: String) -> String:
 	return DATA_ROOT % [id,VERSIONS[id]] if VERSIONS.has(id) else ""
 
+## Calls `then` once the library of the Ancient `id` is loaded and built ahead
+## (CreatureFrameLoader below `app`): a spawn after it reads no file and
+## builds nothing. Every spawn in play goes through this; `spawn` alone
+## builds the library on the main thread (tests, captures).
+static func when_loaded(app: Node, id: String, then: Callable) -> void:
+	var library_root := data_root(id)
+	if library_root.is_empty():
+		then.call()
+		return
+	var loader := CreatureFrameLoader.of(app)
+	AncientLook.announce(loader,library_root,SCHEMA)
+	loader.request([library_root] as Array[String],then)
+
 ## Adds the Ancient to the world at `at` (ground snapped) facing `face`
 ## (OctantFacing name); `hidden` keeps the figure out of sight until play().
 ## Null when its runtime export is missing (fails closed).

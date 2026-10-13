@@ -4,10 +4,26 @@ extends SceneTree
 ## (its frames, or the pages of its sheets), every one of them exists, and a
 ## headless run answers a request at once. What a creature flings is loaded
 ## with it: a projectile's library was built in the tick of its first launch.
+## The rule for every creature (user 2026-10-13): a library comes through a
+## request. A class's own build on the main thread is noted, a root no
+## request named is kept as unannounced; a cave's plan names every kind's
+## library and its fling's; an Ancient's and an Elemental's library is
+## built whole by the loader's builder (every ground set, every layer); and
+## no script outside the known builders makes sprite frames of its own.
 
 const ROOTS: Array[String] = [Moosling.DATA_ROOT,Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT,SlimeMotion.DATA_ROOT,
 	Glutkaefer.DATA_ROOT,Eisschnepfe.DATA_ROOT,Kieselmolch.DATA_ROOT,
 	GelLump.DATA_ROOT,IceShard.DATA_ROOT,RockSplinter.DATA_ROOT,WebLump.DATA_ROOT]
+## The scripts that build a library's SpriteFrames: `true` where a creature's
+## class builds on first use and so must say it to the loader. A new builder
+## belongs in one of these, or here with its request path.
+const BUILDERS := {"res://scripts/entities/mobs/fragment_mob.gd":true,"res://scripts/entities/mobs/moosling.gd":true,
+	"res://scripts/entities/mobs/fadenfuchs.gd":true,"res://scripts/entities/ancients/ancient_look.gd":true,
+	"res://scripts/entities/elementals/elemental_piece.gd":true,"res://scripts/presentation/sprite_animation_system.gd":false,
+	"res://scripts/assets/asset_loader.gd":false}
+const BUILDER_CALLS: Array[String] = ["SpriteFrames.new(","build_image_sequences(","build_sheet_sequences(","_add_strip(","layer_frames_of(","fx_frames_of("]
+const BUILT_ON_USE := "CreatureFrameLoader.built_on_use("
+const SCRIPTS := "res://scripts"
 ## The kind that flings each projectile (FragmentSpawner.KINDS).
 const FLUNG := {"eisschnepfe":IceShard.DATA_ROOT,Erzknacker.KIND:RockSplinter.DATA_ROOT,Hohlspinne.KIND:WebLump.DATA_ROOT}
 
@@ -22,6 +38,70 @@ func check(ok: bool, message: String) -> void:
 	if not ok:
 		failures += 1
 		push_error("FAIL: "+message)
+
+## A build with no request before it is kept; one after a request is not.
+func guard(loader: CreatureFrameLoader) -> void:
+	if FragmentMob.library_exists(IceShard.DATA_ROOT):
+		check(not CreatureFrameLoader.unannounced.has(IceShard.DATA_ROOT),"a library nobody built is not noted")
+		FragmentMob._library(IceShard.DATA_ROOT)
+		check(CreatureFrameLoader.unannounced.has(IceShard.DATA_ROOT),"a library a class builds with no request before it is kept as unannounced")
+	if FragmentMob.library_exists(WebLump.DATA_ROOT):
+		loader.request([WebLump.DATA_ROOT] as Array[String],func() -> void: pass)
+		FragmentMob._library(WebLump.DATA_ROOT)
+		check(not CreatureFrameLoader.unannounced.has(WebLump.DATA_ROOT) and not CreatureFrameLoader.late.has(WebLump.DATA_ROOT),"a library built after its request is not (a run without threads builds it there)")
+	var plan: Array[Dictionary] = []
+	for kind: String in FragmentSpawner.KINDS: plan.append({"kind":kind})
+	plan.append({"kind":"none"})
+	var needed := FragmentSpawner.plan_roots(plan)
+	var named := true
+	for kind: String in FragmentSpawner.KINDS:
+		for root: String in FragmentSpawner.roots(kind): named = named and needed.count(root)==1
+	check(named and needed.has(RockSplinter.DATA_ROOT) and needed.has(WebLump.DATA_ROOT),"a cave's plan names each kind's library and its fling's once (%d)" % needed.size())
+
+## An Ancient's and an Elemental's library: its strips exist, the loader's
+## builder makes all of it, and a figure then builds nothing.
+func figures() -> void:
+	var roots := {}
+	for id: String in AncientActor.VERSIONS: roots[AncientActor.data_root(id)] = AncientActor.SCHEMA
+	for element: String in ElementalActor.VERSIONS: roots[ElementalActor.data_root(element)] = ElementalActor.SCHEMA
+	for root: String in roots:
+		if not FileAccess.file_exists(root+"library.json"): continue
+		var paths := AncientLook.strip_paths(root)
+		check(not paths.is_empty() and Array(paths).all(func(path: String) -> bool: return ResourceLoader.exists(path)),root+": its strips are named and exist (%d)" % paths.size())
+		var built := AncientLook.build_library(root,int(roots[root]),true)
+		var data: Dictionary = built.data
+		var grounds: Array = data.fx.grounds
+		var layers := {}
+		if data.has("layers"):
+			for clip_key: String in data.layers.frames:
+				for layer: String in data.layers.frames[clip_key]: layers[layer] = true
+		check(built.body!=null and grounds.all(func(ground: Variant) -> bool: return built.fx.has(str(ground))) and built.layers.size()==layers.size(),
+			root+": the loader's builder makes the body, every ground set and every layer (%d, %d)" % [built.fx.size(),built.layers.size()])
+		AncientLook.adopt_library(root,built)
+		var held := AncientLook.library(root,int(roots[root]))
+		var shown := true
+		for layer: String in layers: shown = shown and ElementalPiece._frames_of(root,data,layer)==built.layers[layer]
+		check(held==built and shown and not CreatureFrameLoader.unannounced.has(root),root+": a figure takes the adopted library and builds nothing itself")
+
+## No script but the known builders makes a library's sprite frames, and a
+## creature's class that builds on first use says so to the loader.
+func sources() -> void:
+	var strangers := PackedStringArray()
+	var silent := PackedStringArray()
+	for path: String in _scripts(SCRIPTS):
+		var code := FileAccess.get_file_as_string(path)
+		var builds := BUILDER_CALLS.any(func(call: String) -> bool: return code.contains(call))
+		if builds and not BUILDERS.has(path): strangers.append(path)
+		if BUILDERS.get(path,false) and not code.contains(BUILT_ON_USE): silent.append(path)
+	check(strangers.is_empty(),"no script outside the known builders builds sprite frames (%s): a creature's library goes through CreatureFrameLoader" % ", ".join(strangers))
+	check(silent.is_empty(),"a class that builds its library on first use says so to the loader (%s)" % ", ".join(silent))
+
+static func _scripts(folder: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension()=="gd": found.append(folder+"/"+file)
+	for sub: String in DirAccess.get_directories_at(folder): found.append_array(_scripts(folder+"/"+sub))
+	return found
 
 func run() -> void:
 	for root: String in ROOTS:
@@ -110,6 +190,9 @@ func run() -> void:
 	var fox := Fadenfuchs.build_sprite_set(Fadenfuchs.DATA_ROOT)
 	Fadenfuchs.adopt_sprite_set(Fadenfuchs.DATA_ROOT,fox)
 	check(Fadenfuchs.sprite_set(Fadenfuchs.DATA_ROOT)==fox and fox.frames.get_animation_names().size()>0,"the fox's class holds an adopted sprite set")
+	guard(loader)
+	figures()
+	sources()
 	loader.queue_free()
 	print("CREATURE FRAME LOADER: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)

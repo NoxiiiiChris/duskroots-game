@@ -251,7 +251,9 @@ func _physics_process(_delta: float) -> void:
 	if world.status=="FAILED_FALLBACK":
 		# The cave did not load: back to where the player came from.
 		_swap_out()
-	elif world.status=="READY":
+	# The cave's creatures spawn with their chunks: their libraries are
+	# loaded while the passage is dark (MobDirector.creatures_loaded).
+	elif world.status=="READY" and (app.mobs==null or app.mobs.creatures_loaded()):
 		_arrive(world.ready_spawn)
 
 func _process(delta: float) -> void:

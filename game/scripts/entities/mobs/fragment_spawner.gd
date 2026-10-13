@@ -92,6 +92,20 @@ func spawn_kind(key: String, coord: ChunkCoord, kind: String) -> void:
 	for spawn: Dictionary in plan(director.world.runtime.seed,coord,kind):
 		_spawn(key,kind,spawn)
 
+## The libraries a cave's plan needs: each kind's and that of what it
+## flings. A cave's creatures spawn in the tick their chunk is resident (one
+## that came later would miss what happens to its find or its place
+## meanwhile), so MobDirector asks for these when the cave is mounted and
+## WorldSpaces lets the player in once they are loaded.
+static func plan_roots(plan: Array[Dictionary]) -> Array[String]:
+	var needed: Array[String] = []
+	for spawn: Dictionary in plan:
+		var kind := str(spawn.kind)
+		if not KINDS.has(kind): continue
+		for root: String in roots(kind):
+			if not needed.has(root): needed.append(root)
+	return needed
+
 ## A cave chunk's planned creatures (CaveSpawns).
 func on_cave_resident(key: String, coord: ChunkCoord) -> void:
 	var world := director.world
