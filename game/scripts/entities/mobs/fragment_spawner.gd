@@ -16,18 +16,19 @@ extends Node3D
 
 ## kind -> spawn rule: the chunk biome at the spawn point, chance per chunk,
 ## group size range, the Entity faction and health, what it leaves and where
-## its runtime export lives.
+## its runtime export lives; `flings`: the export of what it flings
+## (MobProjectile), loaded with its own.
 const KINDS := {
 	"glutkaefer": {"biome":"ash","chance":0.6,"group":[2,3],"faction":"hostile","health":Glutkaefer.MAX_HEALTH,
 		"matter":"basalt","ingredient":"glimmer_shard","root":Glutkaefer.DATA_ROOT},
 	"eisschnepfe": {"biome":"snow","chance":0.1,"group":[1,2],"faction":"hostile","health":Eisschnepfe.MAX_HEALTH,
-		"matter":"ice","ingredient":"frost_down","root":Eisschnepfe.DATA_ROOT},
+		"matter":"ice","ingredient":"frost_down","root":Eisschnepfe.DATA_ROOT,"flings":IceShard.DATA_ROOT},
 	"kieselmolch": {"biome":"stone","chance":0.15,"group":[1,1],"faction":"wild","health":Kieselmolch.MAX_HEALTH,
 		"matter":"stone","ingredient":"sediment_core","root":Kieselmolch.DATA_ROOT},
 	# Cave only (no biome, no chance). The Erzknacker leaves the ore on its back
 	# (its spawn's `ore`), a moth one glow dust.
-	Erzknacker.KIND: {"biome":"","faction":"wild","health":Erzknacker.MAX_HEALTH,"matter":"","ingredient":"","root":Erzknacker.DATA_ROOT},
-	Hohlspinne.KIND: {"biome":"","faction":"hostile","health":Hohlspinne.MAX_HEALTH,"matter":"fibre","ingredient":"spider_silk","root":Hohlspinne.DATA_ROOT},
+	Erzknacker.KIND: {"biome":"","faction":"wild","health":Erzknacker.MAX_HEALTH,"matter":"","ingredient":"","root":Erzknacker.DATA_ROOT,"flings":RockSplinter.DATA_ROOT},
+	Hohlspinne.KIND: {"biome":"","faction":"hostile","health":Hohlspinne.MAX_HEALTH,"matter":"fibre","ingredient":"spider_silk","root":Hohlspinne.DATA_ROOT,"flings":WebLump.DATA_ROOT},
 	Glimmfalter.KIND: {"biome":"","faction":"wild","health":Glimmfalter.MAX_HEALTH,"matter":"glow_dust","amount":[1,1],"ingredient":"","root":Glimmfalter.DATA_ROOT},
 }
 ## A moth of a swarm: its spawn id is its swarm's with its number.
@@ -73,6 +74,14 @@ static func plan(seed: WorldSeed, coord: ChunkCoord, kind: String) -> Array:
 
 ## True when the chunk plans creatures of `kind` and their export exists. A
 ## cave's kinds have no biome: they come from its plan (on_cave_resident).
+## The libraries a creature of `kind` needs before it spawns: its own and
+## that of what it flings. A projectile's library was built in the tick of
+## its first launch (22 to 24 ms of one frame, read on 2026-10-13).
+static func roots(kind: String) -> Array[String]:
+	var needed: Array[String] = [str(KINDS[kind].root)]
+	if KINDS[kind].has("flings"): needed.append(str(KINDS[kind].flings))
+	return needed
+
 func plans(coord: ChunkCoord, kind: String) -> bool:
 	if str(KINDS[kind].biome).is_empty(): return false
 	return FragmentMob.library_exists(str(KINDS[kind].root)) and not plan(director.world.runtime.seed,coord,kind).is_empty()

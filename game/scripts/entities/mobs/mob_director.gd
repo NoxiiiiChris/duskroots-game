@@ -220,13 +220,22 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 		# A form's library is named by the plain one's data: the plain one
 		# first, then the forms of the group that lives round the site.
 		frame_loader.request([SlimeMotion.DATA_ROOT],func() -> void:
-			var roots: Array[String] = []
-			for slime: Dictionary in SlimeHabitat.group(site,biome_at(Vector3(site.x,0.0,site.z))):
-				var root := SlimeForm.root(SlimeMotion.DATA_ROOT,str(slime.element))
-				if not roots.has(root): roots.append(root)
-			_spawn_loaded(key,roots,_spawn_slimes.bind(key,coord)))
+			var elements: Array[String] = []
+			for slime: Dictionary in SlimeHabitat.group(site,biome_at(Vector3(site.x,0.0,site.z))): elements.append(str(slime.element))
+			_spawn_loaded(key,slime_roots(elements),_spawn_slimes.bind(key,coord)))
 	for kind: String in FragmentSpawner.KINDS:
-		if fragments.plans(coord,kind): _spawn_loaded(key,[str(FragmentSpawner.KINDS[kind].root)],fragments.spawn_kind.bind(key,coord,kind))
+		if fragments.plans(coord,kind): _spawn_loaded(key,FragmentSpawner.roots(kind),fragments.spawn_kind.bind(key,coord,kind))
+
+## The libraries a group of Slimes of these elements needs before it spawns
+## (the plain Slime's is loaded): each form's, and that of the lump a Slime
+## spits (FragmentSpawner.roots has the why).
+static func slime_roots(elements: Array[String]) -> Array[String]:
+	var roots: Array[String] = []
+	for element: String in elements:
+		var root := SlimeForm.root(SlimeMotion.DATA_ROOT,element)
+		if not roots.has(root): roots.append(root)
+	roots.append(GelLump.DATA_ROOT)
+	return roots
 
 ## Queues `spawn` as a job of the chunk `key` once the libraries `roots` are
 ## loaded, if the chunk is still resident then.

@@ -2,10 +2,14 @@ extends SceneTree
 ## The creature frame loader (performance package 2, 2026-10-09), on data
 ## only: it names exactly the textures each creature's library builds from
 ## (its frames, or the pages of its sheets), every one of them exists, and a
-## headless run answers a request at once.
+## headless run answers a request at once. What a creature flings is loaded
+## with it: a projectile's library was built in the tick of its first launch.
 
 const ROOTS: Array[String] = [Moosling.DATA_ROOT,Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT,SlimeMotion.DATA_ROOT,
-	Glutkaefer.DATA_ROOT,Eisschnepfe.DATA_ROOT,Kieselmolch.DATA_ROOT]
+	Glutkaefer.DATA_ROOT,Eisschnepfe.DATA_ROOT,Kieselmolch.DATA_ROOT,
+	GelLump.DATA_ROOT,IceShard.DATA_ROOT,RockSplinter.DATA_ROOT,WebLump.DATA_ROOT]
+## The kind that flings each projectile (FragmentSpawner.KINDS).
+const FLUNG := {"eisschnepfe":IceShard.DATA_ROOT,Erzknacker.KIND:RockSplinter.DATA_ROOT,Hohlspinne.KIND:WebLump.DATA_ROOT}
 
 var checks := 0
 var failures := 0
@@ -47,6 +51,13 @@ func run() -> void:
 		check((named.size()<built)==sheets,"the loader names %s" % ("pages, fewer than the frames" if sheets else "a file a frame"))
 	CreatureSheets.enabled = default_enabled
 	check(CreatureFrameLoader.frame_paths("res://assets/runtime/creatures/none/").is_empty(),"a missing library names no frames")
+	for kind: String in FragmentSpawner.KINDS:
+		var needed := FragmentSpawner.roots(kind)
+		check(needed[0]==str(FragmentSpawner.KINDS[kind].root) and needed.size()==(2 if FLUNG.has(kind) else 1) and (not FLUNG.has(kind) or needed[1]==FLUNG[kind]),
+			kind+": its library is asked for with that of what it flings (%s)" % str(needed))
+	var slime: Array[String] = ["",""]
+	var slimes := MobDirector.slime_roots(slime)
+	check(slimes==([SlimeMotion.DATA_ROOT,GelLump.DATA_ROOT] as Array[String]),"a Slime group's libraries are each form's once and the lump it spits (%s)" % str(slimes))
 	var loader := CreatureFrameLoader.new()
 	root.add_child(loader)
 	var called := [0]
