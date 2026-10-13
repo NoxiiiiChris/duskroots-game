@@ -1959,3 +1959,93 @@ failure.
 the external monitor and asked for no game start until further word): every
 reading above is of the external full screen; nothing is read on the
 built-in display's unscaled path.
+
+## Every creature's library through the loader, 2026-10-13 (evening, no game start)
+
+**The user's word.** "Die Patches sollen für alle bestehenden Mobs/Ancients
+etc. und für künftige gelten. (Auch bspw. für die gebauten Elementals)".
+The external monitor was gone and no game start was to be made: everything
+below is read, built and tested headless (a headless run has no loader
+threads: a request runs at once, so the threaded paths are UNREAD on the
+renderer).
+
+**Read** (an inventory by an explorer agent, re-read where it was acted on;
+the first plan was refuted by Codex in three points, see below). With
+nothing asking `CreatureFrameLoader`, these built their library on the main
+thread at first use: a cave's creatures (Erzknacker, Hohlspinne, the
+Glimmfalter swarm: `FragmentSpawner.on_cave_resident` spawns in the tick
+the chunk is resident) and what they fling (RockSplinter, WebLump); the
+companion Moosling (`restore_companion`); an Ancient and the earth
+Elemental (`AncientLook.library` loads every body strip with `load`, each
+new ground set's FX again in play, `ElementalPiece` its layers), which
+spawn from the developer stages only today. Every sound's files load at
+its first play (`SfxCatalogue`): not part of this package, and no guard
+covers it.
+
+**Measured** (`tests/measure_figure_library.gd`, headless, the installed
+engine, one process each way; the disk's cache state not controlled):
+
+| Figure | Strips | First build as it was: body / FX of its ground sets / layers (ms) | With every strip loaded before: the assembly alone (ms) |
+|---|---|---|---|
+| Sylvaroth | 504 | 221.7 / 133.2 / none | 6.1 / 5.9 / none |
+| Gaiathyr | 968 | 946.4 / 1078.1 / none | 16.7 / 23.3 / none |
+| Earth Elemental | 1,272 | 524.7 / 205.3 / 182.3 | 8.7 / 2.6 / 9.9 |
+
+- VERIFIED headless: a first spawn read its strips on the main thread, 0.2
+  to 0.9 s for the body alone. Loaded ahead, the assembly is still 6 to
+  21 ms a spawn: it goes to a worker too.
+- Codex counted the files (read-only): Gaiathyr 968 strips, 129,219,396
+  bytes on disk (656 of them FX, in five ground sets), Sylvaroth 504 and
+  45,488,469, the earth Elemental 1,272 and 33,223,250. What all of a
+  figure's strips cost in memory when they are loaded ahead is UNVERIFIED
+  (it needs a run with the renderer).
+
+**Built** (`c1b6664c2`, and `42d8cd300` for the look watcher):
+- The guard, in one place: `CreatureFrameLoader.asked`, `unannounced` (a
+  class built a library on the main thread with no request before it) and
+  `late` (it built it there although a request had named it, in a run with
+  loader threads: a frame failed to load or the spawn did not wait).
+  FragmentMob, Moosling, Fadenfuchs, AncientLook and ElementalPiece report
+  where they build (`built_on_use`). `measure_play.gd` prints both lists
+  after a reading. `test_creature_frame_loader` refuses a script outside
+  the known builders that makes sprite frames, and a known class builder
+  that does not report: a future creature's own builder fails the suite.
+- Caves: the spawn stays in the tick its chunk is resident. The cave's
+  director asks for the libraries of its whole plan and of what those
+  kinds fling when it is mounted, and `WorldSpaces` keeps the passage dark
+  until they are loaded (`MobDirector.creatures_loaded`).
+- The companion rejoins in the call as before; its Moosling's library is
+  asked for at the mounting.
+- Ancients and Elementals: `AncientLook.strip_paths` names every strip,
+  the loader loads them on threads and builds the whole library on a
+  worker (`build_library` with the FX of every ground set and every part's
+  layer, `adopt_library`); `AncientActor.when_loaded` and
+  `ElementalActor.when_loaded` are the spawn's way in play (both stages
+  use them); `spawn` alone still builds on the main thread (tests,
+  captures).
+- Looks: `tests/look_watch.gd` reads every node that comes into the tree
+  against the catalogue of generated looks; the elemental, cave creature
+  and Slime tests and the looks test use it. None of them showed a look
+  the catalogue does not hold.
+- Headless tests of the package: creature frame loader 58 checks,
+  elemental 95, cave creatures 118, cave travel 111, Slime habitat 31,
+  Slime gaits 172, mob bars 13, generated looks 15, load job 79, no
+  failure.
+
+**Codex's read of the first plan** (taken): a spawn that comes frames after
+its chunk changes what a cave's creature does (an Erzknacker whose vein is
+mined meanwhile comes without its threat, a Hohlspinne misses a blow, a
+swarm's route takes the finds that are left), so the libraries must be
+there before the cave is let in, not the spawn made to wait; a companion
+that joins later leaves a window in which it can be tamed over; "asked for"
+is no proof of "ready" (a failed frame leaves the build to the class); a
+root-wide hook does not tell ground sets apart, so the whole library is
+built ahead; the path provider must skip the Elemental's sixteen layer
+strips that have no file by design (it lists existing files only); a
+static check on the sources is needed beside spawn tests. Its read of the
+change itself ended on its usage limit and is scheduled.
+
+**Owed on the renderer:** a cave's passage (its wait, the lists after it),
+a stage with an Ancient and with the Elemental (the spawn's frame, the
+lists, texture memory with every ground set loaded), the lists after a
+walk.

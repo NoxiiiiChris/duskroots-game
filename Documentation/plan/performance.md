@@ -179,11 +179,17 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
 
 ## 4. Open points
 
-- **The first spawn of a creature kind** builds the kind's library on the
-  main thread (9 to 14 ms, once per kind and run). The frames are loaded on
-  threads already (`CreatureFrameLoader`); the library's tables and sprite
-  frames could be built there too. Creature code: only where the library is
-  built changes, nothing about a creature.
+- **Every creature's library comes through `CreatureFrameLoader`** (built
+  2026-10-13, headless only): loaded on threads and built on a worker
+  before the creature spawns, for the overworld's kinds and what they
+  fling, a cave's whole plan (asked for at the mounting, the passage stays
+  dark until it is there), an Ancient's and an Elemental's strips with
+  every ground set and layer. A class that builds on the main thread
+  reports it; `unannounced` and `late` name such a library after a reading,
+  and the loader's test refuses a new builder outside the known ones. NOT
+  read on the renderer: a cave's passage, a stage's spawn, the lists after
+  a walk, the memory of an Ancient's every ground set loaded ahead. Sounds
+  still load their files at their first play (`SfxCatalogue`).
 - **Draw spikes** (40 to 80 ms in the render phase with a small streaming
   step): cause unknown. Candidates: the first use of a material or shader
   variant, a new chunk's or cover's first draw, the shadow map's update.
@@ -659,11 +665,11 @@ Open:
   **Order from here, as of the afternoon of 2026-10-13** (the user took
   the second screen away and asked for no game start until further word:
   what needs one waits):
-  1. **Every creature** (the user's word): each kind's and each
-     projectile's library asked for ahead on every spawn path (the cave's
-     and the stages' too), with a guard that names a library built in play
-     without a request; the catalogue's checker run over every creature
-     kind and what it leaves or flings.
+  1. **Every creature** (the user's word): built headless on the evening
+     of 2026-10-13 (`c1b6664c2`; section 4 and the log's section of that
+     name): each kind's, each projectile's, a cave's and each figure's
+     library through the loader, the guard, the catalogue's checker in the
+     creature tests. Its reads on the renderer are among the owed runs.
   2. **Owed runs, once a window is given**: a cool machine with the final
      state (e6 and e7 ended at thermal levels 1 and 2); the walk by real
      input for 10 to 20 minutes; a cave, the depth view, night and dusk,
@@ -807,3 +813,12 @@ touches movement and input and needs the user's explicit release.
 - The isolation guard reads a command's text: a script that only prints
   the word for the version control tool in a string is refused when it is
   given inline. Put such text in a file with the Write or Edit tool.
+- Codex's usage limit can end a read without an answer (twice on
+  2026-10-13); its last lines name the time it is back. Keep the prompt
+  file and run it again then; mark the read as owed in the commit.
+- A headless run has no loader threads: a request runs at once and every
+  library builds on the main thread. A headless test proves the paths and
+  the guard's lists, never that a spawn waited or that a frame was short.
+- A spawn that is made to wait for a load changes what a creature does
+  when the world goes on meanwhile (a cave's find mined, a blow landed):
+  load ahead behind a covered moment and keep the spawn where it is.
