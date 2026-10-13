@@ -453,15 +453,20 @@ static func square_of(point: Vector2) -> Vector2i:
 ## (bed_owner).
 func g(sample: Array, t: int) -> float:
 	var cache: Dictionary = sample[S_G]
-	if cache.has(t): return cache[t]
+	# One lookup: this is the mesher's most called function (some 55,000
+	# calls a chunk, most of them for a field already known).
+	var known: Variant = cache.get(t)
+	if known!=null: return known
 	var above := 0.0
 	var levels: PackedFloat32Array = sample[S_LEVELS]
 	var weights: PackedFloat32Array = sample[S_WEIGHTS]
 	var total := float(sample[S_TOTAL])
-	var owner := bed_owner(sample)
+	# Without a stream cell near there is no bed to own the sample.
+	var owner := NO_OWNER if sample[S_FLAGS]==null else bed_owner(sample)
 	if owner==NO_OWNER:
+		var limit := float(t)-EPSILON
 		for i in range(levels.size()):
-			if levels[i]>=float(t)-EPSILON: above += weights[i]
+			if levels[i]>=limit: above += weights[i]
 	else:
 		# Summed apart, so the thresholds between two beds get exactly the
 		# same field (one wall, no hair-thin band from rounding).
