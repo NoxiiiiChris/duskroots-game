@@ -33,6 +33,18 @@ extends SceneTree
 ##   --stand         no walk
 ##   --minute=<n>    the frozen clock's minute of the day (720: noon; 0:
 ##                   midnight), for the light set-ups of other hours
+##   --start=<x>,<z> the reading begins at this place of the world (m): the body
+##                   is put there before the settle frames, and the tool waits
+##                   until the ground stands there and the world's jobs are done
+##   --cave=<s>[,<s>] the body stands at the nearest rift, steps into its cave at
+##                   the first second of the reading and, with a second one, back
+##                   out at that (a stand: the passage moves the body); the
+##                   passage's states are printed with their seconds, rows and
+##                   drawn frames, and when the cave and its creatures' libraries
+##                   were ready
+##   --menu=<s>[,<s>] the pause menu is opened at the first second of the reading
+##                   and, with a second one, closed at that: the first draw of
+##                   a screen with its own canvas shader in play
 ## The app's own developer options pass through (`--spawn-biome=<id>`,
 ## `--stage=<id>` with `--ancient=<id>`): a start in another biome, or a
 ## stage whose figure spawns in the settle frames before the reading.
@@ -97,6 +109,21 @@ const PROFILER := &"scripts"
 const CENSUS_NAMES := 14
 const STUCK_TICKS := 90
 const STUCK_METRES := 1.0
+## The settings the app starts with here: the test runs' own with the
+## reading's window. A full screen moved to another screen after the start
+## stayed where it was (c4 of 2026-10-13), so the window opens where it reads.
+const TEST_SETTINGS := "user://duskroot_test_runs/settings.cfg"
+const START_SETTINGS := "user://duskroot_test_runs/measure_play.cfg"
+## --start and --cave: how long the tool waits for the ground at the place
+## (s) and how many quiet frames end the wait; how far from its rift the body
+## stands (m, toward the camera) and how far away a rift is looked for (m).
+const PLACE_WAIT_SECONDS := 90.0
+const PLACE_QUIET_FRAMES := 60
+const RIFT_STAND_M := 2.0
+const RIFT_REACH_M := 700.0
+## WorldSpaces' states in their order, and the one in which a cave loads.
+const PASSAGE_STATES: Array[String] = ["idle","pulling","closing","loading","returning","opening","throwing"]
+const PASSAGE_LOADING := 3
 
 var _frame_ms := PackedFloat32Array()
 var _at_ms := PackedFloat64Array()
@@ -216,6 +243,37 @@ func _follow_chunks(runtime: ChunkRuntimeCoordinator, now: int) -> void:
 ## The nodes whose script is called every physics tick and every frame, by
 ## script: "<script> <count>" from the most frequent on.
 ## A node's kind: its script's file name.
+## The rift nearest to the player within RIFT_REACH_M ({} without one).
+func _nearest_rift(app: Node) -> Dictionary:
+	var generator: TerracedWorldGenerator = (app.world_root as GeneratedWorld).runtime.generator
+	var from := Vector2(app.player.global_position.x,app.player.global_position.z)
+	var nearest := {}
+	for site: Dictionary in generator.rift_sites().within(generator,from,RIFT_REACH_M):
+		if nearest.is_empty() or from.distance_to(site.centre)<from.distance_to(nearest.centre): nearest = site
+	return nearest
+
+## Puts the body at `place` on the ground there and waits until that ground
+## stands and the world's jobs are done; false when it did not within
+## PLACE_WAIT_SECONDS.
+func _stand_at(app: Node, place: Vector3) -> bool:
+	var world: GeneratedWorld = app.world_root
+	var player: CharacterBody3D = app.player
+	player.stillness.hold_physics(PlayerStillness.SCRIPTED)
+	var began := Time.get_ticks_msec()
+	var quiet := 0
+	while quiet<PLACE_QUIET_FRAMES:
+		if Time.get_ticks_msec()-began>PLACE_WAIT_SECONDS*1000.0: return false
+		var hit := world.terrain_ray(place.x,place.z)
+		player.global_position = Vector3(place.x,float(hit.position.y) if not hit.is_empty() else player.global_position.y,place.z)
+		quiet = quiet+1 if not hit.is_empty() and world.jobs_idle() and world.runtime.jobs.is_empty() else 0
+		await process_frame
+	player.safe_spawn = player.global_position
+	player.fall_watch.forget()
+	app.last_safe_position = player.global_position
+	if _flag("input"): player.stillness.release_physics(PlayerStillness.SCRIPTED)
+	print("PLAY place: the body stands at %s after %.1f s" % [str(player.global_position),(Time.get_ticks_msec()-began)/1000.0])
+	return true
+
 static func _kind(node: Node) -> String:
 	var script := node.get_script() as Script
 	return node.get_class() if script==null else script.resource_path.get_file().get_basename()
@@ -279,14 +337,14 @@ func run() -> void:
 	var seconds := float(_option("seconds",DEFAULT_SECONDS))
 	var cap := int(_option("cap","0"))
 	var vsync := _flag("vsync")
-	var stand := _flag("stand")
+	var cave_at := _option("cave","").split_floats(",",false)
+	var stand := _flag("stand") or not cave_at.is_empty()
 	var by_input := _flag("input")
 	var app: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(app)
-	await process_frame
-	# The window as the game's own settings apply it; the cap and the sync
-	# follow after the start, so every reading loads its world alike.
-	var values: Dictionary = app.settings.applied.duplicate(true)
+	# The window as the game's own settings apply it, from the app's first
+	# frame; the cap and the sync follow after the start, so every reading
+	# loads its world alike.
+	var values: Dictionary = SettingsStore.new(TEST_SETTINGS).load_values()
 	values["graphics/window_mode"] = _option("mode","windowed")
 	values["graphics/window_size"] = _option("size","1280x800")
 	values["graphics/monitor"] = int(_option("screen",str(values["graphics/monitor"])))
@@ -294,6 +352,11 @@ func run() -> void:
 	values["graphics/fps_cap"] = 0
 	values[TerrainShadowMesh.SETTING] = _option("shadows",TerrainShadowMesh.FULL)
 	values[RenderResolution.SETTING] = _option("resolution",RenderResolution.HIGH)
+	if SettingsStore.new(START_SETTINGS).save_values(values)!=OK:
+		print("PLAY: an option is no valid setting"); quit(1); return
+	app.settings_path = START_SETTINGS
+	root.add_child(app)
+	await process_frame
 	if app.quality_adapter.apply(values)!=OK or app.display_adapter.apply(values)!=OK:
 		print("PLAY: an option is no valid setting"); quit(1); return
 	# The 3D picture's size is the game's own (RenderResolution) unless a scale is given.
@@ -308,6 +371,21 @@ func run() -> void:
 	app.begin()
 	app.session.time_frozen = true
 	app.session.world.state.minute = int(_option("minute",str(NOON_MINUTE)))
+	# Where the reading starts: a named place, or the nearest rift for a passage.
+	var rift := {}
+	var place: Variant = null
+	if not cave_at.is_empty():
+		rift = _nearest_rift(app)
+		if rift.is_empty():
+			print("PLAY: no rift within %.0f m" % RIFT_REACH_M); quit(1); return
+		place = (rift.origin as Vector3)+CardinalFacing.screen_to_world(Vector2(0.0,RIFT_STAND_M))
+	elif not _option("start","").is_empty():
+		var parts := _option("start","").split_floats(",",false)
+		place = Vector3(parts[0],0.0,parts[1])
+	if place!=null:
+		var stands: bool = await _stand_at(app,place)
+		if not stands:
+			print("PLAY: no ground at %s" % str(place)); quit(1); return
 	# The frames before the reading: a stage's figure spawns in them.
 	var settle_longest := 0.0
 	var settle_at := 0
@@ -372,12 +450,27 @@ func run() -> void:
 	# The first creature of each kind that comes into the world in the reading, by its script.
 	var kinds := {}
 	for node: Node in app.mobs.get_children(): kinds[_kind(node)] = "there at the start"
-	app.mobs.child_entered_tree.connect(func(node: Node) -> void:
+	var first_seen := func(node: Node) -> void:
 		var kind := _kind(node)
-		if not kinds.has(kind): kinds[kind] = "at %.1f s (row %d)" % [(Time.get_ticks_usec()-began)/1000000.0,_frame_ms.size()])
+		if not kinds.has(kind): kinds[kind] = "at %.1f s (row %d)" % [(Time.get_ticks_usec()-began)/1000000.0,_frame_ms.size()]
+	app.mobs.child_entered_tree.connect(first_seen)
+	# A passage (--cave): what was asked, WorldSpaces' states and when the cave and its creatures were ready.
+	var passage: PackedStringArray = []
+	var passage_state := 0
+	var asked := 0
+	var cave_ready := false
+	var cave_loaded := false
+	var stamp := func(what: String) -> String:
+		return "%s at %.2f s (row %d, drawn frame %d)" % [what,(Time.get_ticks_usec()-began)/1000000.0,_frame_ms.size()-1,Engine.get_frames_drawn()]
+	# The pause menu (--menu): when it was opened and closed.
+	var menu_at := _option("menu","").split_floats(",",false)
+	var menus: PackedStringArray = []
 	while last-began<seconds*1000000.0:
 		await process_frame
 		var now := Time.get_ticks_usec()
+		# A passage swaps the app's world and its creatures' director.
+		world = app.world_root
+		if app.mobs!=null and not app.mobs.child_entered_tree.is_connected(first_seen): app.mobs.child_entered_tree.connect(first_seen)
 		var dt := (now-last)/1000000.0
 		var phase: Dictionary = phases.frame()
 		_frame_ms.append(dt*1000.0)
@@ -404,9 +497,36 @@ func run() -> void:
 			cut = not cut
 			cuts.append("%s at %.1f s (row %d, drawn frame %d)" % ["on" if cut else "off",(now-began)/1000000.0,_frame_ms.size()-1,Engine.get_frames_drawn()])
 		_follow_chunks(world.runtime,now)
+		if menus.size()<menu_at.size() and now-began>=menu_at[menus.size()]*1000000.0:
+			if menus.is_empty(): app.show_menu()
+			else: app.resume()
+			menus.append(stamp.call("opened" if menus.is_empty() else "closed"))
+		if not cave_at.is_empty():
+			var spaces: Node = app.spaces
+			if asked==0 and now-began>=cave_at[0]*1000000.0:
+				asked = 1
+				passage.append(stamp.call("the way in %s" % ("asked" if spaces.enter(rift) else "REFUSED")))
+			elif asked==1 and cave_at.size()>1 and now-began>=cave_at[1]*1000000.0:
+				asked = 2
+				passage.append(stamp.call("the way out %s" % ("asked" if spaces.leave() else "REFUSED")))
+			var state := int(spaces.get("_state"))
+			if state!=passage_state:
+				# No frame saw the cave ready before the arrival: the libraries held nothing back.
+				if passage_state==PASSAGE_LOADING and not cave_ready: passage.append("the cave ready in the frame of its arrival")
+				passage_state = state
+				cave_ready = false
+				cave_loaded = false
+				passage.append(stamp.call(PASSAGE_STATES[state]))
+			if state==PASSAGE_LOADING:
+				if not cave_ready and world.status=="READY":
+					cave_ready = true
+					passage.append(stamp.call("the cave ready"))
+				if not cave_loaded and app.mobs!=null and app.mobs.creatures_loaded():
+					cave_loaded = true
+					passage.append(stamp.call("its creatures' libraries loaded"))
 		if by_input:
 			if not stand: _steer(player)
-		else:
+		elif cave_at.is_empty():
 			var step := (0.0 if stand else SPEED)*dt
 			if pace>0.0:
 				paced += step
@@ -448,6 +568,9 @@ func run() -> void:
 			window_began = _at_ms[index]
 	print("PLAY total: "+_line(0,_frame_ms.size()))
 	print("PLAY cutaway (the ground's twins): "+", ".join(cuts))
+	if not cave_at.is_empty():
+		print("PLAY cave: the rift %s (tier %s, %s), the body %.1f m from it; %s" % [str(rift.id),str(rift.tier),str(rift.get("element","")),RIFT_STAND_M,", ".join(passage)])
+	if not menus.is_empty(): print("PLAY menu: "+", ".join(menus))
 	if by_input: print("PLAY input walk: %d detours round what stopped every leg" % _detours)
 	var firsts: PackedStringArray = []
 	for kind: String in kinds: firsts.append("%s %s" % [kind,kinds[kind]])
