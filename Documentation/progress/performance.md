@@ -1254,3 +1254,310 @@ of the heat or of the frame.
 No release run and no run by real input exists in a full screen: the
 acceptance reading of the aim (the exported game, the user's full screen,
 real play, over minutes) is still to be defined with the user and taken.
+
+## Readings in a window, 2026-10-13: where the heat comes from, the shadow passes' discard, the scripts by function
+
+**State read.** Branch `feature/perf-streaming` at `58cd8b247`, the engine
+`4.6.stable.custom_build.89cea1439`, nothing built since the pause. The user
+gave a window of 60 to 75 minutes and started
+`sudo powermetrics --samplers cpu_power,gpu_power,thermal -i 5000` beside it
+(`~/godot-build/readings/powermetrics.log`: the watts of the CPU and of the
+GPU, every core's frequency and residency, the thermal pressure, every 5 s,
+for the whole machine). Logs, rows and the series scripts as they ran:
+`~/godot-build/readings/2026-10-13/`.
+
+**Conditions of every row below.** M4 MacBook Air, 16 GB, macOS 27, booted
+at 09:59, on AC power; the two screens of 2026-10-12, but the built-in
+display is the primary one today: Godot numbers it 0 and the external 1080p
+monitor 1 (the other way round the day before), so every run names its
+screen and the window runs are put on the external monitor (`--screen=1`)
+as the day before's were. Seed 1, noon with the clock frozen, the scripted
+walk unless said, vsync off unless said, the display awake, the session
+unlocked, no other Godot; each run started at thermal pressure level 0 plus
+40 s. Level 0 is not a cold machine: the input walk and the two release
+runs each began within two minutes of a run that had ended at level 2. The
+user's last input was logged every 5 s (`hid.log`): nobody touched the
+machine during t3, t4, p2 and v3; in the other runs there was input for some
+seconds (t2 for a minute, t5 in its first minute, r2 for most of it, t1's
+last 30 s with another load beside the game: 7.9 W of CPU against 1.1 to
+3.6 W before). The frame's values are the game's own either way; the watts
+are the machine's.
+
+**Tools added.** `tools/perf/play/power.py` (the powermetrics log beside a
+reading: watts, busy cores and their frequency per cluster, the GPU, per
+window), `sample_tree.py` (a `sample` file reduced to one thread's tree or
+its functions by own time), `profile.py` and `measure_play.gd --profile=<n>`
+with `DUSK_ENGINE_ARGS=-d` in `run_play.sh` (the engine's own script
+profiler in windows of n seconds: every GDScript function's own and total
+time and its calls, with a count of the nodes processed by script), a third
+shadow trial in `measure_picture_cost.gd` (the cutaway's discard kept in the
+shadow passes behind a uniform that is off).
+
+**The run script's thread sampling is validated** (probe `p1_probe`, a
+`sample` of 5 s beside two `ps -M`): `sample` lists the main thread first
+and ten threads named "WorkerThread 0" to "9"; `ps -M` lists the main thread
+first (priority 47T, by far the most CPU time) and exactly ten threads at 37T
+that use CPU time (two more at 37T used none; the audio thread reads 97R).
+So `cpu_main` and `cpu_workers` are what they say. The pool's threads also
+grow cover and build shadow walls: their time is not generation alone.
+`ioreg`'s "Device Utilization %" is the GPU's busy share at whatever
+frequency it runs: it read 82 to 91 % in every drawn run, at 656 MHz and
+1.5 W as at 1434 MHz and 6.0 W. It says nothing without the frequency; use
+the power log.
+
+**Series T: which part heats the machine** (the 1280x800 window on the
+external monitor, capped at 60, the editor build, terrain shadows full
+unless said, 180 s each):
+
+| Run | The game's cores: main / workers | CPU (W) | GPU (W; active at) | P cluster: busy cores at | Level 1 / 2 from | Frames/s, first / last 30 s |
+|---|---|---|---|---|---|---|
+| t1, a stand | 0.32 / 0.02 | 3.1 | 4.5; 97 % at 1281 MHz | 1.04 at 3510 MHz | never | 60.0 / 60.0 |
+| t2, the walk over ground already generated (`--pace=8`) | 0.35 / 0.02 | 1.8 | 4.6; 97 % at 1272 MHz | 0.75 at 3232 MHz | never | 60.0 / 60.0 |
+| t3, the walk | 0.54 / 0.93 (first 90 s: 0.46 / 0.69) | 4.5 | 6.0; 96 % at 1434 MHz | 1.36 at 3733 MHz falling to 2.47 at 2192 MHz | 118 s / 138 s | 60.0 / 58.2 |
+| t4, the walk with nothing drawn (`--no-3d`) | 0.36 / 0.66 | 4.4 | 0.1 | 1.15 at 3889 MHz | never | 60.0 / 60.0 |
+| t5, the walk with the step "efficient" | 0.45 / 0.73 | 5.6 | 1.5; 91 % at 656 MHz | 1.47 at 3823 MHz | 159 s / never | 59.9 / 59.9 |
+
+- VERIFIED. What the earlier log called "the cores run slower" is the
+  machine lowering the performance cluster's frequency under thermal
+  pressure: in t3 from 3.7 to 2.2 GHz while the busy cores went from 1.4 to
+  2.5 (the same work needs more core time), and in the input walk and the
+  release runs below down to 1.2 to 1.6 GHz.
+- VERIFIED for these runs. Within 180 s the pressure level stays 0 while
+  the game stands or walks over ground it already has (t1, t2: the whole
+  game without generation, 6.4 W for the machine) and while it walks with
+  nothing drawn (t4: 4.5 W); the walk that is drawn reaches level 2 after
+  138 s (t3: 10.5 W). With the terrain's shadow at the step efficient the
+  same walk reads 59.8 to 60.0 frames a second in every window of 15 s and
+  reaches level 1 after 159 s (t5: 7.1 W). Those are means: t5's slowest
+  1 % of frames are 39.0 frames a second (9 frames over 33 ms, the slowest
+  92 ms), so it is not a held minimum of 60.
+- The walk reads 2.7 W of CPU and 1.4 W of GPU more than the stand and
+  the paced walk (the machine's watts, other processes in them; the scenes
+  differ, so this is how the runs compare, not a split by part). In the
+  walk the worker pool is busy with 0.5 to 1.1 cores at 3.7 to 3.9 GHz
+  and the main thread with 0.1 to 0.25 of a core more than standing.
+- VERIFIED. The GPU is busy 96 to 97 % of the time at a cap of 60 in the
+  small window with full shadows, at 87 to 98 % of its top frequency
+  (1470 MHz): the picture leaves it no room there.
+- VERIFIED as a relation across the runs, LIKELY as its cause. The physics
+  scripts of a tick go with the creatures alive, at 0.116 to 0.133 ms a
+  creature and tick while the cores run at full speed: 10 creatures and
+  1.2 to 1.5 ms in the stand, 13 and 1.6 to 1.8 ms in the paced walk, 15.5
+  rising to 29.3 creatures and 1.8 to 3.9 ms in the walk (the same numbers
+  of creatures as in L2 the day before: the world is the same). The
+  profile below carries it: the creatures' own callbacks are 2.0 of the
+  physics scripts' milliseconds in its first window. This is the "work of
+  a tick that grows along a walk on its own".
+- The yardstick under a cap reads the frequency the system chose for a
+  lightly used cluster, not heat alone: 0.20 ms in t1 and t2 at level 0
+  with the cluster at 3.0 to 3.5 GHz, 0.15 ms at 3.8 GHz. Use the cluster's
+  frequency from the power log beside it.
+
+**The terrain's shadow** (`c1_shadow_trials`: `measure_picture_cost.gd`, the
+1280x800 window, a stand at the spawn, uncapped, shadows full, medians of 8
+interleaved rounds; then a picture of each variant with the clocks stopped,
+compared with "as it is", which taken a second time at the end differs in 0
+pixels):
+
+| Variant | Frame (ms) | Against as it is | Pixels that differ, of 1,024,000 |
+|---|---|---|---|
+| As it is | 11.8 | | 0 |
+| Terrain casts nothing | 4.5 | -7.2 | 65,828 |
+| Terrain casts from walls (the step efficient) | 4.8 | -7.0 | 18,012 |
+| Terrain casts from a plain stand-in | 5.3 | -6.5 | 2,667 |
+| Terrain shaders, the cutaway's discard left out of the shadow passes | 5.5 | -6.3 | 22 |
+| ... and the cliff fringe's discard too | 5.3 | -6.4 | 189 |
+| ... the cutaway's discard kept there behind a uniform that is off | 10.9 | -0.9 | 22 |
+
+- VERIFIED. The cutaway's `discard` in the terrain shaders' shadow program
+  costs 6.3 of 11.8 ms of the frame. It is the discard being in the program
+  that costs, not its test: behind a uniform that is off, where no fragment
+  reaches it, it still costs 5.4 ms.
+- The 22 pixels are one spot of 8 by 9 pixels of grass beside a tree trunk
+  (537 to 544, 777 to 785), the same in the variant behind the switch, which
+  cannot change a shadow: LIKELY the trial's override materials (another
+  drawing order at a tie of depth), not the shadow. Without the fringe's
+  discard 189 pixels differ, along cliff edges, for 0.2 ms: the fringe
+  stays.
+
+**The scripts by function** (`p2_walk_cap60_profile`, the walk capped at 60
+with the engine's script profiler in windows of 30 s; a profiled run is
+slower and reached level 2 after 133 s, so shares are read from its first
+window, and a function that ran on a worker when a window closed can read
+nonsense: `profile.py` drops what lies beyond the window, and the second
+window's mesher values are unusable):
+- The generation side (the contour field and mesher, the generator, relief,
+  streams, the prop plan, the cover's growth) is 6.4 ms of own time a frame
+  in the first 30 s, 0.39 of a core; everything else 3.1 ms.
+- A chunk's generation is about 240 ms of GDScript own time, spread wide:
+  `TerrainContourField` 67 ms (its `g` alone 34 ms in 54,700 calls a chunk),
+  `TerrainContourMesher` 43, `TerrainContourTops` 18, the generator 15, the
+  walls 13, the relief 11, `ChunkCoord` 10 (6,500 `create` and 10,000 `key`
+  calls a chunk) with `WorldContract.token` 5, the lake 9. No single
+  function is more than 14 %.
+- The entry points, total time a frame in the first window:
+  `SlimeBrain._physics_process` 0.95 ms and `SlimeMotion._physics_process`
+  0.42 (up to 14 slimes), `Moosling._physics_process` 0.56 (4),
+  `GeneratedWorld._process` 0.80 (the streaming step),
+  `GroundCoverField._process` 0.29, `ModeWheelHud._draw` 0.23 (drawn again
+  every frame), `BaseController._process` 0.17.
+- A creature's tick is many small world queries: in that window, a frame,
+  61 `MobFooting._ray` (physics rays), 157 `WorldGround.liquid_at`, 61
+  `hollow_at`, 39 `WorldGait._bed`, 30 `ActorContact.ground_y`, for 12
+  creatures.
+- A `sample` of the main thread in the probe (5 s of a capped walk): 34 %
+  asleep in the cap, 26 % in the draw (4 % of it the buffer swap), 21 % in
+  the physics callbacks, 18 % in the frame callbacks; under the callbacks no
+  engine function stands out (the script VM's own call, variants, small
+  allocations).
+
+**The walk by real input** (`i1_input_cap60`, the player's own physics and
+held directions, window, cap 60, shadows full; 186 chunks in 180 s, 357 m):
+level 1 after about 55 s and level 2 after 70 s (it began on a hot machine),
+60 frames a second until then, 47 to 55 from 105 s on, the performance
+cluster at 1.6 GHz by the end. Under the pressure level "Heavy" the machine
+allowed the game 1.7 W of CPU and 4.1 W of GPU.
+
+**The release build in the user's full screen** (external monitor, drawn at
+3456x2160, the step efficient, capped at 60, 180 s each):
+
+| Run | Frames/s, first / last 30 s | Whole run: frames/s, 1 % low | GPU (W), first / last 30 s | CPU (W), first / last 30 s | Level 1 / 2 from |
+|---|---|---|---|---|---|
+| r1, as the user plays | 51.7 / 32.3 | 40.7, 12.4 | 13.4 at 1469 MHz / 4.0 | 3.3 / 1.0 | 40 s / 45 s |
+| r2, the 3D picture at half size (1728x1080) | 58.5 / 52.0 | 56.6, 17.8 | 4.0 at 1212 MHz / 2.8 | 4.0 / 1.7 | 55 s / 80 s |
+
+- VERIFIED. In the user's own full screen the GPU is the heat: 13.4 W, flat
+  out, for a picture of 7.5 megapixels on a panel of 2.1, and the frame is
+  bound by it from the first second (render phase 13.8 to 16.7 ms, 48 to 55
+  frames a second cold). Level 2 comes after 45 s; then the system holds the
+  GPU at 4 to 6 W and the CPU at 1.0 to 1.4 W, and in the last 30 s it ran
+  the work on the efficiency cores (5.2 of them busy, 0.25 of a performance
+  core).
+- With the 3D picture at half size the GPU needs 4.0 to 5.4 W and the run
+  reads 58 to 60 for 90 s (means of 15 s; its slowest 1 % of frames are
+  17.8 frames a second over the whole run); it began 85 s after r1 had
+  ended at level 2 and reached level 2 after 80 s.
+- Stands of 40 s in that full screen, capped at 60, the editor build, the
+  step efficient (series X): with nothing of the 3D world drawn the GPU
+  draws 0.5 W (55 % active at 338 MHz), with the 3D picture at half size
+  4.8 W (95 % at 1110 MHz), as it is 13.5 W (flat out at 1468 MHz, 55
+  frames a second). The surface of 7.5 megapixels and the HUD are not the
+  cost; the 3D picture is, by its pixels.
+
+**Vsync** (stands of 25 s, uncapped, vsync on and read back as on): the
+window 85.8 frames a second, so it does not bind there (VERIFIED again);
+the external full screen 40.6 (a median of 24.5 ms) and the built-in one
+48.2 (20.4 ms): slower than a refresh, and not held to two refreshes.
+
+**What the machine carries is not read yet.** What the runs show: 6.4 W
+for 180 s without a pressure level (t1, t2), 7.1 W to level 1 after 159 s
+(t5), 10.5 W to level 2 after 138 s (t3), 16.7 W to level 2 after 45 s
+(r1); and at "Heavy" the machine drew 5 to 6 W in all (i1, r1, r2), which
+is what the game still got after it had been slowed, not what the machine
+carries for good. UNVERIFIED: the power at which a session of ten minutes
+and more stays at 60; no run was longer than 180 s. It needs walks of 10
+to 20 minutes by real input in the release build, at fixed screen and
+picture size, at several loads, with the frame's lows, the chunks' way to
+resident ground, the watts, the frequencies and the pressure level beside
+them.
+
+**The frames that fall out of the mean.** Every drawn run holds single
+frames of 80 to 92 ms, one or two in the first 30 s of a stand (t1, t2)
+and one about every 30 to 45 s of a walk (t5: in five of its twelve
+windows), in the render phase (its slowest frame 78 to 83 ms in t1 to t3);
+the streaming step is over its budget of 3 ms in 10 to 16 % of a walk's
+frames (the cover's job is its slowest in about 2,000 of 10,800). They are
+why a run at "60.0" has a 1 % low of 33 to 50. Not looked at on this day;
+the draw spikes are the plan's open point of the same name.
+
+**Inventory, added to the pause's table.** Taken and usable: t1 (its last
+30 s with another load), t2, t3, t4, t5, v1 to v3, x1 to x3, the power log
+beside all of them, c1 (the picture cost trials), p2 (the profile; shares
+only), i1 (the input walk), r1 and r2 (the release build in the external
+full screen). Not taken: any run longer than 180 s, a release run on the
+built-in display, the acceptance reading.
+
+## The ground's shadow passes without the cutaway's discard, built on 2026-10-13
+
+**Built.** The ground's shader files (`terrain_top`, `terrain_material_top`,
+`terrain_side`, `terrain_cliff`, `terrain_ice`, `terrain_lava`) cut through
+`CUTAWAY_APPLIES && cutaway_discards(..)`; the include makes that
+`(!IN_SHADOW_PASS)`, so the sun's shadow program of a ground shader holds no
+cutaway discard (the cliff fringe's stays: without it 189 pixels differed
+for 0.2 ms). Each of the six has a twin, its code with `CUT_IN_SHADOWS`
+defined, that keeps the cutaway in the shadow passes
+(`TerrainCastShaders`). The cutaway's eleven shader globals are set in one
+place (`CutawayGlobals.put`: the housing cutaway, the depth, cave and tunnel
+views, the Riss-Sog, and three capture tools), which knows from their
+values whether anything can be discarded at all; once a frame, before it
+draws, the ground's materials (held by weak reference) take the files'
+form or the twins. So while nothing is cut away the shadow is today's, and
+while something is, the cut ground casts nothing, as before. The render
+warm-up draws the twins too. `test_terrain_cast_shaders.gd` (58 checks:
+every file's twin, each global on its own as the shader reads it, two cuts
+at once, off and on between two frames, freed materials). Pattern picked:
+two shaders and a swap of the materials' shader; rejected: a uniform in
+front of the discard (measured: 10.9 ms, the discard's presence is the
+cost) and a shadows-only stand-in with a plain material (2,667 pixels
+differ: it does not cast what the cliff fringe leaves out).
+
+**Read on the built state** (`c2_shadow_after`, `c3_switch_cost`,
+`c4_switch_first_use`; the 1280x800 window, a stand at the spawn, uncapped,
+shadows full, the user away, no shader error in any log):
+
+| Variant | Frame (ms) | Pixels that differ from the built state, of 1,024,000 |
+|---|---|---|
+| As it is now | 5.7 | 0 (and 0 taken a second time) |
+| The twins on every ground material (the state until this day) | 11.8 | 0 |
+| Terrain casts from walls (the step efficient) | 5.0 | 17,994 |
+| Terrain casts nothing | 4.7 | 65,841 |
+
+- VERIFIED. With the step full a frame of that view is 5.7 ms instead of
+  11.8 ms, and the picture is the same pixel for pixel (the 22 pixels of
+  the trial were its override materials). The step full now costs 1.0 ms
+  more than a terrain that casts nothing, the step efficient 0.3 ms.
+- VERIFIED for that view (25 chunks, 31 materials held). The switch is a
+  call of 0.08 to 0.12 ms, and no frame after it is slower than the state
+  it leads to (4 to 6 ms and 11 to 13 ms), also the first time after a
+  start. UNVERIFIED: the first use with an empty shader cache, and the
+  switch with 49 chunks and structures in view.
+- Not read: a walk with the built state and its watts (t5, the step
+  efficient, is its nearest reading: 1.5 W of GPU against 6.0 W), and a
+  picture with a cut on (a house, a cave, the depth view): there the twins
+  are the old shaders word for word.
+
+**Codex's read of the day's findings and of this change** (CLI, read-only,
+on the user's word; what it found and what was done):
+- Three capture tools set cutaway globals past `CutawayGlobals`
+  (`capture_tunnels`, `capture_depth_view`, `capture_depths`): they go
+  through it now.
+- One view's update sets several globals in a row (the cave's cut off, the
+  tunnel's band on), which would have swapped every material twice in a
+  frame: the swap now follows once, before the draw (`settle`).
+- A shader assignment rebuilds the material's data in the GL renderer, so
+  the switch's cost was to be measured before it counts: read above.
+- "About 5 W" was the power after throttling, not a budget; the watts
+  between runs compare whole runs, not parts; the creature relation is a
+  relation; the means hide the 1 % lows. The section above is worded
+  accordingly.
+- It confirmed by reading: `_any()` matches `cutaway_discards` term by
+  term, no ground material is made past `TerrainCastShaders.give` or off
+  the main thread, the preprocessor carries the define into the include,
+  and the GL renderer keeps the ground on its own shadow material (the
+  colour pass still discards), so the same triangles cast.
+- For what comes next it named: in `terrain_top.gdshader` nine fetches of
+  the biome map with a nested search and up to nine value noises a
+  fragment; for the generation three places in the GDScript before any
+  native code or thread priority; for a creature's tick one snapshot of the
+  ground a tick. None of it is measured yet.
+
+**A search result the user passed on** (general shader advice, checked
+against the code): moving work to the vertex stage is done where the look
+allows (position, level and edge distances are varyings; the texel grid,
+the dither and the biome borders are per pixel by design); mipmaps,
+`unshaded`, `vertex_lighting` and replacing branches by `mix` would change
+the picture or cost more here (the branches skip texture reads); one of its
+render modes does not exist in the engine. Two points are taken as trials
+with pictures for the next window: the ground's shaders have culling
+disabled without a recorded reason, and the top shader's neighbourhood
+scan.

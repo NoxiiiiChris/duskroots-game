@@ -1,11 +1,13 @@
 # Performance clean-up plan
 
-State of 2026-10-12. Branch `feature/perf-streaming` (worktree
+State of 2026-10-13. Branch `feature/perf-streaming` (worktree
 `.claude/worktrees/perf-streaming`), not merged. This plan continues the
 code audit of 2026-10-09; the measuring log is
 `Documentation/progress/performance.md`, whose last sections are the
-closeout of 2026-10-12 (what is verified and what is not) and package 7's
-readings of that evening. The user's directive for the work from here on is
+closeout of 2026-10-12 (what is verified and what is not), package 7's
+readings of that evening, the readings of 2026-10-13 (the watts, the
+shadow passes' discard, the scripts by function) and the ground's shadow
+rebuild of that day. The user's directive for the work from here on is
 `Documentation/plan/performance-directive.md`.
 
 ## 1. The user's requirements
@@ -53,6 +55,18 @@ readings of that evening. The user's directive for the work from here on is
 - **The ground cover of each biome is to be checked too** (user 2026-10-12,
   evening): its builds may be part of the hitches of world generation and
   streaming.
+- **The look may be changed where the aim needs it** (user 2026-10-13, in
+  the measuring window: "du hast die komplette Freigabe jedes System wie
+  bspw. Shader etc. soweit umzubauen, damit es effizienter, besser und
+  stabiler läuft. Auch darfst du an der Optik schrauben, wenn es nötig
+  ist."). Read here as: the smallest change a measurement calls for, built
+  without asking first and reported afterwards with pictures before and
+  after and their frame times. Defaults, product and scope outside
+  performance stay questions for the user; saves, world data and the art
+  gates hold.
+- **Codex may read whenever a second opinion helps** (user 2026-10-13:
+  "Lass Codex dann noch mit drüber schauen, wenn du eine zweite Meinung
+  brauchst"), beyond the risky changes it reads in any case.
 
 ## 2. What is built (commits on the branch)
 
@@ -72,10 +86,12 @@ readings of that evening. The user's directive for the work from here on is
 | `76c28794a` | Package 5: the scatter is planned on the chunk's generation task (`WorldPropPlan`), the live tests follow when the chunk is resident; the catalogue's kind pools are read-only; two fixes from the Codex review (cover signature: pools and bare bands; `TerrainShadowField.admitted`) |
 | `f0afacac6` | Package 5: the ruins are planned on the generation task too (`RuinSites` caches locked); `place()` records its parts |
 | `996afe704` | `tests/frame_phases.gd`: a frame's phases stamped by the tool; `measure_streaming.gd` prints the worst frames split by them |
+| `d99c9245d` | Reading tools (2026-10-13): `tools/perf/play/power.py` (the power log beside a run), `sample_tree.py`, `profile.py` with `measure_play.gd --profile` |
+| `ac22d8650` | The ground's shadow passes without the cutaway's discard: `TerrainCastShaders` (each ground shader and its twin), `CutawayGlobals` (the cutaway's globals in one place); the step full 11.8 to 5.7 ms standing, the picture the same |
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 `test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`,
-`test_chunk_plans.gd`. Tools: `tests/measure_streaming.gd` (the walk),
+`test_chunk_plans.gd`, `test_terrain_cast_shaders.gd`. Tools: `tests/measure_streaming.gd` (the walk),
 `tests/measure_terrain_shadows.gd` (the shadow steps and their pictures),
 `tests/measure_picture_cost.gd` (what each part of the picture costs),
 `tests/frame_phases.gd` (their shared phase stamps).
@@ -148,9 +164,12 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
   step): cause unknown. Candidates: the first use of a material or shader
   variant, a new chunk's or cover's first draw, the shadow map's update.
   Next: note per frame which jobs ran in the frames before a spike.
-- **`generate()`** takes 190 ms a chunk on its worker for 64 cells. Its
-  output is world data: any change must leave `base_hash` and the snapshot
-  equal.
+- **A chunk's generation task** is about 240 ms of GDScript on its worker
+  (profile of 2026-10-13: the contour field 67 ms, its `g` alone 34 ms in
+  54,700 calls; the mesher 43; the tops 18; the generator 15; the walls 13;
+  the relief 11; `ChunkCoord` and `WorldContract.token` 15), 100 chunks a
+  minute in a run. Its output is world data: any change must leave
+  `base_hash`, the snapshot and the mesh equal.
 - **Thin bright lines** along chunk and cell borders with vsync off, on
   `main` already (`7350812f7`): not this plan's; handed on as its own task
   (started 2026-10-10).
@@ -169,10 +188,32 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
   11,400 frames of a 180 s walk, up to 13 ms against the step's budget of
   3 ms). To read apart: a build's plan, its growth on the worker and its
   finish, by biome set (`GroundCoverBuild`, `GroundCoverQueue`).
-- **The work of a physics tick grows along a walk** on its own, beside the
-  slower cores (2.1 to 3.7 ms a tick within 120 s under a cap): whose
-  scripts, and whether it follows the creatures, the live chunks or a queue,
-  is not read.
+- **The work of a physics tick goes with the creatures alive** (read on
+  2026-10-13): 0.12 to 0.13 ms a creature and tick, 10 creatures standing
+  and up to 29 in a walk. A creature's tick is many small world queries
+  (for 12 creatures a frame: 61 physics rays, 157 `WorldGround.liquid_at`,
+  61 `hollow_at`, 39 `WorldGait._bed`). Candidate: one snapshot of the
+  ground a creature and tick, shared by its queries; nothing a creature
+  does may change by it (the creature rules).
+- **The picture's size in the full screen is the GPU's heat** (2026-10-13):
+  13.4 W for 3456x2160 on the 1080p monitor, 4.0 to 5.4 W with the 3D
+  picture at half size, 0.5 W for the surface and the HUD alone. Next:
+  the render resolution as a setting (section 5) with an upscale that
+  copies texels.
+- **The 3D picture's cost a pixel** is what is left then (4.8 W standing at
+  half size). Unmeasured candidates: the top shader's neighbourhood scan
+  (nine fetches of the biome map, a nested search and up to nine value
+  noises a fragment), the cover's discards, culling disabled on every
+  ground shader.
+- **Single frames of 80 to 92 ms** about every 30 to 45 s of a walk (the
+  draw spikes above), and the streaming step over its budget in 10 to 16 %
+  of a walk's frames: a run that reads 60.0 has a 1 % low of 33 to 50.
+- **What the machine carries over ten minutes and more is not read**: no
+  run was longer than 180 s.
+- **Ice and lava surfaces** follow the cutaway through
+  `TerrainCastShaders` like the ground; water and streams are blended and
+  cast nothing. The props' and the cover's shaders still discard in the
+  shadow passes (the props' casting costs about 0.3 ms).
 - **Texture memory** goes from 1.9 to 2.8 GB within a walk of 180 s (the
   creatures' frames); package 6s's sheets are still switched off.
 - `main` was merged into the branch on 2026-10-10 (`5edf84cf4`) and again on
@@ -230,7 +271,7 @@ Candidate settings (each with before/after pictures and frame times):
 
 | Setting | Steps | Effect | Note |
 |---|---|---|---|
-| Terrain shadows | high, medium, low (ids full, efficient, fast) | built | default high |
+| Terrain shadows | high, medium, low (ids full, efficient, fast) | built; since 2026-10-13 high costs 1.0 ms more than no terrain shadow (standing, 1280x800) and medium 0.3 ms | default high |
 | Render resolution | native, fixed internal sizes with nearest upscale | the largest part in the full screen (2026-10-12): the engine draws 3456x2160 on the external 1080p monitor and 2940x1837 on the built-in display; the 3D picture at half size saves 8.3 to 9.0 ms of 18.8 to 27.0 ms there (2.1 ms in the 1280x800 window) | the pixel look must stay crisp: integer or nearest scaling only; the engine's own 3D scaling filters linearly, so a nearest step needs the 3D world in a viewport of its own or a small engine patch (`drivers/gles3/effects/post_effects.cpp`) |
 | Shadow resolution | 4096, 2048 | none measurable (2048: -0.3 ms, 1024: -0.2 ms); 8192 cost +12 ms earlier | coarser edges: a look step for weak devices |
 | Streaming reach | 5x5, 7x7 | hides pop-in on strong devices | wanted as a setting (2026-10-10); more live chunks and casters; the start still waits for the inner 5x5 only |
@@ -507,37 +548,52 @@ Open:
     57 to 60 for 180 s (5 % of its frames' work over 16.67 ms): the nearest
     reading to the aim so far, not the aim.
   - Vsync is not read yet.
-  **Order from here** (the user paused the window on 2026-10-12 at 22:20):
-  1. In the next window: the stand of 180 s, the walk over ground already
-     generated (`--pace=8`), the walk with nothing drawn (`--no-3d`), each
-     with the GPU's utilisation and the threads' CPU time, and
-     `sudo powermetrics` started by the user: which part heats the machine
-     (the drawing, the main thread, the generation tasks). Then vsync in a
-     window and in each full screen, and one walk by real input.
-  2. The terrain's shadow: the two trials in `measure_picture_cost.gd`
-     (the cutaway's discard, and the cliff fringe's, left out of the shadow
-     passes), with `--pictures`; if the discard is the cost, the candidate
-     is a ground that casts without it wherever no cutaway is active, the
-     same shadow as today.
-  3. The user's decisions in one batch, each with pictures and frame
-     times: the render resolution (what the full screen draws, and its
-     default on a 1x monitor beside a 2x display), the terrain shadow's
-     implementation, the frame cap's default, the preset rule.
-  4. Then by measured weight: the work of the main thread's scripts (what
-     grows along a walk: nodes, creatures, collision objects, callbacks,
-     queues, work outside the played area; the ground cover's builds; the
-     streaming step's jobs over their budget; the single slow functions and
-     frames, not the means alone), and the generation tasks (their CPU time
-     beside their wall time, how many run at once, the queue's depth and the
-     way to resident ground, work done twice; a bound on the tasks at once
-     and less work a chunk before any change of thread priority; native
-     code only where a profile names a part worth it), the hitches.
-  5. The acceptance reading, defined with the user: the exported game in
-     the user's full screen, real play over minutes, with the directive's
-     measures. Until it is taken the aim counts as not reached.
-  Nothing of package 7's settings is built yet. The log's subsection "The
-  pause of 2026-10-12" holds the accounting model, the tools' state and the
-  inventory of every reading taken and owed.
+  **Read and built on 2026-10-13** (the log's two sections of that day):
+  - The readings owed are taken beside the user's power log: series T
+    (the stand, the paced walk, the walk, the walk with nothing drawn, the
+    walk with the step efficient), vsync, the shadow trials, the scripts by
+    function, the walk by real input, the release build in the user's full
+    screen with and without the half-size picture.
+  - **The terrain's shadow is rebuilt** (`TerrainCastShaders`,
+    `CutawayGlobals`): the cutaway's discard is out of the ground's shadow
+    program while nothing is cut away. The step full reads 5.7 ms instead
+    of 11.8 ms standing in the window, the picture pixel for pixel the
+    same; the switch costs 0.1 ms. The step efficient is still 0.7 ms
+    cheaper and stays a step.
+  **Order from here**, by measured weight in the user's own play (the
+  external full screen, the release build: 13.4 W of GPU, 3.3 W of CPU,
+  level 2 after 45 s):
+  1. **The render resolution** (section 5): the 3D picture at a whole
+     fraction of the surface, upscaled by copying texels. It needs the
+     engine's post copy to sample the nearest texel for a whole-number
+     ratio (a third engine patch, read by Codex, and a rebuild of the
+     editor and the templates). Its default on a 1x monitor beside a 2x
+     display is the panel's own pixels (the look's release of 2026-10-13
+     covers it; the pictures go to the user with the result). 13.4 W reads
+     4.0 to 5.4 W there with the engine's linear upscale.
+  2. **The 3D picture's cost a pixel**: trials with pictures of the top
+     shader without its neighbourhood scan (an upper bound), of the ground
+     with back faces culled, of the cover hidden, in the full screen; then
+     the cheapest form that keeps the picture.
+  3. **The frames of 80 to 92 ms** and the streaming step's jobs over
+     budget (the cover's builds first, by biome): which jobs and which
+     first draws they fall on; the Slime's sprite sheets (package 6s) are
+     part of this if a creature kind's first draw is among them.
+  4. **The generation tasks** (about 240 ms of GDScript a chunk, 0.5 to 1.1
+     cores of the worker pool): first the script itself (`g` and its
+     callers in `TerrainContourField`, the `ChunkCoord` and
+     `WorldContract.token` calls on the generation path, the threshold
+     sums a sample), with `base_hash`, the snapshot and the mesh equal;
+     native code or a lower thread priority only if that is not enough,
+     each as its own measured trial.
+  5. **A creature's tick**: one snapshot of the ground a creature and tick.
+  6. **A long reading**: walks of 10 to 20 minutes by real input in the
+     release build, to learn what the machine carries; then the acceptance
+     reading, defined with the user (the exported game, the user's full
+     screen, real play, the directive's measures). Until it is taken the
+     aim counts as not reached.
+  Still the user's, in one batch with pictures: the frame cap's default,
+  the preset rule, the names and steps of the render resolution.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -610,3 +666,25 @@ touches movement and input and needs the user's explicit release.
   session, read-only (`codex exec --sandbox read-only -C <worktree> -o
   <out> - < <prompt>`): it found the cover signature's missing inputs and
   the shadow step lost by a chunk in generation.
+- A series of readings starts the game from this worktree for every run:
+  do not edit a script, a shader or `run_play.sh` while one runs (a later
+  run would read the changed file). New, unreferenced files and the
+  documents are safe.
+- `ioreg`'s GPU "Device Utilization %" is the busy share at whatever
+  frequency the GPU runs (82 to 91 % at 1.5 W and at 6 W alike): read the
+  GPU from the power log (`tools/perf/play/power.py`), which needs the
+  user's `sudo powermetrics`.
+- Under a frame cap the yardstick reads the frequency the system chose for
+  a lightly used cluster (0.20 ms at 3.0 to 3.5 GHz with no thermal
+  pressure), not heat alone: keep the cluster's frequency beside it.
+- The engine's script profiler (`measure_play.gd --profile`, the engine
+  started with `-d`) reads nonsense for a function that ran on a worker
+  when a window closed, and a profiled run is slower: take shares from its
+  first clean window, never frame times.
+- `Engine.time_scale = 0` (the picture tools' stopped clocks) makes a frame
+  of the game take seconds and floods the log with non-finite transforms:
+  a picture takes about two minutes, and the window looks hung. The cause
+  is not looked at.
+- The window a measuring tool opens goes to the test settings' monitor; the
+  screens' numbers follow which one is the primary screen that day
+  (`measure_play.gd` prints them): pass `--screen`.
