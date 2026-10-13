@@ -523,12 +523,21 @@ Open:
      times: the render resolution (what the full screen draws, and its
      default on a 1x monitor beside a 2x display), the terrain shadow's
      implementation, the frame cap's default, the preset rule.
-  4. Then by measured weight: the work of the main thread's scripts (the
-     growth along a walk, the ground cover's builds, the streaming step's
-     jobs over their budget), the generation tasks (their CPU time, how
-     many run at once, and whether the same chunk's work is done less
-     often, before any change of thread priority), the hitches.
-  Nothing of package 7's settings is built yet.
+  4. Then by measured weight: the work of the main thread's scripts (what
+     grows along a walk: nodes, creatures, collision objects, callbacks,
+     queues, work outside the played area; the ground cover's builds; the
+     streaming step's jobs over their budget; the single slow functions and
+     frames, not the means alone), and the generation tasks (their CPU time
+     beside their wall time, how many run at once, the queue's depth and the
+     way to resident ground, work done twice; a bound on the tasks at once
+     and less work a chunk before any change of thread priority; native
+     code only where a profile names a part worth it), the hitches.
+  5. The acceptance reading, defined with the user: the exported game in
+     the user's full screen, real play over minutes, with the directive's
+     measures. Until it is taken the aim counts as not reached.
+  Nothing of package 7's settings is built yet. The log's subsection "The
+  pause of 2026-10-12" holds the accounting model, the tools' state and the
+  inventory of every reading taken and owed.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.

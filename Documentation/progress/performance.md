@@ -1127,3 +1127,130 @@ shadow. Two trials leave the discard out of the shadow passes alone
 and the cutaway's with the cliff fringe's; `--pictures=<folder>` saves every
 variant with the clocks stopped and counts the pixels that differ from "as
 it is".
+
+### The pause of 2026-10-12 (22:20): what the next reading starts from
+
+The user paused the measuring window; nothing ran after L4, no process of
+this work was left running, the worktree is clean, and neither settings
+file was written (the tool applies its options through the adapters and
+stores nothing; the player's `settings.cfg` and the test runs' are as they
+were on 2026-10-11). An outside technical review the user passed on that
+evening is taken in below as hypotheses to check, not as findings.
+
+**The frame's accounting model, final** (it replaces every sum of phase
+medians; one such sum in the session's chat, "6.5 + 5.9 + 4.8 = 18.4 ms" for
+the last window of an uncapped run, was wrong twice: the medians add up to
+17.2, and they are not the frame, whose mean there was 20.73 ms):
+- `FramePhases` stamps six spans on the main thread that follow one another
+  and cover the time between two `process_frame` signals: physics scripts,
+  physics server, process scripts, flush, render, idle. Their means over a
+  window add up to the mean frame (`account.py` prints the sum beside it).
+- All six are main-thread wall time: work or waiting. None is the GPU's
+  time, which is not measured (the GL renderer reports none on macOS). The
+  render phase holds the draw calls' submission and the buffer swap, where
+  the main thread waits when the GPU is behind.
+- The physics spans are summed over the ticks of the frame. A tick is
+  1/60 s of game time, so a frame of 20 ms carries 1.2 ticks on average and
+  a frame of 13 ms 0.78: the physics scripts a frame grow when the frame
+  rate falls, at the same work a tick. The rows of 2026-10-12 hold no tick
+  count; their ticks are taken as 60 a second. From now on the tool writes
+  the count (`ticks`).
+- "At first speed" divides a script time by the yardstick's factor against
+  the run's first window. It assumes that the game's scripts slow down as
+  the yardstick's integer loop does, which is not checked.
+- So "work a tick x slower core x ticks a frame" is a model that reproduces
+  the measured means (2.64 x 2.35 x 1.24 = 7.7 ms for L1's last window); its
+  factors are estimates under the two assumptions above.
+
+**The yardstick's factors and their source.** By windows of 15 s, L1 read
+0.137 ms at 0 to 15 s, 0.283 at 105 to 120 s (2.07 times) and 0.340 to
+0.399 from 120 s on (2.5 to 2.9 times). The accounting table's factors are
+medians of 30 s against the first 30 s (0.146): 1.85 at 90 to 120 s, 2.70
+at 120 to 150 s, 2.35 at 150 to 180 s. No frequency of a core and no watt is
+measured: any power budget of the machine is an assumption until
+`powermetrics` is read.
+
+**Medians beside the means** (L1, windows of 15 s: 0 to 15 s / 105 to 120 s /
+165 to 180 s): the frame 13.07 / 16.77 / 19.21 ms; physics scripts 1.56 /
+5.11 / 6.19; process scripts 0.85 / 3.05 / 5.88; render 9.98 / 6.21 / 4.91.
+The process scripts carry spikes the medians hide: over the whole run their
+median is 2.31 ms, their p99 12.78 ms, their slowest frame 29.1 ms (physics
+scripts 3.91 / 17.55 / 37.9).
+
+**Release against editor, exactly.** Compared: L3 with L1 (uncapped) and L4
+with L2 (capped), all in the 1280x800 window, full shadows, valid
+conditions. First 30 s: the yardstick 1.43 times faster (0.102 against
+0.146 ms), the physics scripts a tick 1.24 times (1.70 against 2.10 ms), the
+process scripts a frame 1.23 times (1.52 against 1.87 ms); in the last 30 s
+both scripts together 1.34 times (10.6 against 14.1 ms a frame). The frame
+is the same while the GPU bounds it. No release run exists in a full
+screen or with the half-size picture.
+
+**The GPU.** One sample during L4 read 87 % "Device Utilization"
+(`ioreg`, the whole device, not this process) and the process on 1.5 cores.
+It says the GPU was busy under the cap in that second; it is not its share
+of the heat or of the frame.
+
+**The tools and what is not validated.**
+- In the repository: `game/tests/measure_play.gd`,
+  `tools/perf/play/run_play.sh`, `reduce_log.py`, `account.py`
+  (`eff5e7fd7`). Outside it: `~/godot-build/godot.exp` (the sampler build),
+  `~/godot-build/godot.release_paths` (the release template that takes
+  `--path`), `~/godot-build/readings/2026-10-12-evening/` (40 files: every
+  log and row of the evening, the series scripts as they ran),
+  `~/godot-build/readings/series_t.sh` (the next series, unrun),
+  `~/godot-build/probes/measure_windows.gd` (the closeout's scratch tool,
+  superseded, kept).
+- The evening's runs were taken with an earlier form of the run script
+  (thermal level only, every 5 s). The repository's form also samples the
+  GPU's utilisation and the threads' CPU time; **it has not run in a window
+  yet.** Its thread reading rests on two things seen once and not proven:
+  that the first thread `ps -M` lists is the main thread, and that the
+  worker pool's threads show priority `37T` (seen in one windowed release
+  run; in a headless run every thread showed `31T` and the workers' sum read
+  0). The pool's threads also grow the ground cover and build shadow walls
+  and creature libraries, so their time is not chunk generation alone. It
+  uses differences of cumulative CPU time, never the instantaneous share.
+  Check both against a `sample` of the process in the first run before any
+  number of it is used.
+- Added to `measure_play.gd` after the last reading and run headless only:
+  `--pace`, `--no-3d` (the camera's cull mask and the sun's shadow; no node
+  hidden, since creature and contact scripts ask `is_visible_in_tree()`),
+  the tick count, and the chunk tracking (tasks in flight, a task's own
+  time, the way from a request to resident ground). A generation task's
+  time (`out.ms`, the earlier "260 to 500 ms a chunk") is wall time on its
+  worker, not CPU time.
+
+**Inventory of the readings** (logs and rows in
+`~/godot-build/readings/2026-10-12-evening/` under the label):
+
+| ID | Configuration | State | Usable | Question | Again? |
+|---|---|---|---|---|---|
+| p0_probe | window, uncapped, editor, 12 s | complete | as a check of the tool only | does the tool run | no |
+| a1_uncapped_editor | window, uncapped, editor, 180 s, the branch before the merge, the user at the machine | complete | no (old state, user active); it shows the same fall | the sustained walk | no (L1) |
+| b1_uncapped_release | window, uncapped, release, the branch before the merge | interrupted at its start | no | release against editor | no (L3) |
+| q1_window | window, uncapped, editor, 60 s | complete | yes | the merged state against before | no |
+| q2_full_external | full screen external, full shadows | complete | yes | what the full screen costs | no |
+| q3_full_builtin | full screen built-in, full shadows | complete | yes | the same on the built-in display | no |
+| q4_full_external_efficient | full screen external, efficient | complete | yes | the user's own settings, cold | no |
+| s1_full_external_half | q2 with the 3D picture at half size | complete | yes, for the cost | what the picture's size costs | no |
+| s2_full_external_half_efficient | q4 with the 3D picture at half size | complete | yes, for the cost | both parts together | no |
+| s3_full_builtin_half | q3 with the 3D picture at half size | complete | yes, for the cost | the same on the built-in display | no |
+| l1_window_uncapped_exp | window, uncapped, sampler, 180 s | complete | yes | does a walk hold; where the main thread runs | no |
+| l2_window_cap60_exp | window, cap 60, sampler, 180 s | complete | yes | what the cap changes | as T3, with the samples |
+| l5_full_external_user | full screen external, efficient, uncapped, editor, 180 s | complete | yes | what the user gets over minutes | no |
+| l6_full_external_half_cap60 | l5 with the half-size picture and cap 60 | complete | yes | the candidate, sustained | after each change |
+| l3_window_uncapped_release | window, uncapped, release, 180 s | complete | yes | release against editor | no |
+| l4_window_cap60_release | window, cap 60, release, 180 s | complete | yes | the capped release build | after each change (the acceptance run of the window) |
+| t1_stand_cap60 | window, cap 60, a stand, 180 s | not taken | | the drawing's load alone | take |
+| t2_pace_cap60 | window, cap 60, `--pace=8` | not taken | | a walk without new chunks | take |
+| t3_walk_cap60 | window, cap 60, the walk | not taken (L2 without the samples) | | the walk with generation, beside T2 | take |
+| t4_walk_cap60_no3d | window, cap 60, `--no-3d` | not taken | | scripts, streaming and generation alone | take |
+| v1 to v3 | stands of 25 s with vsync on: window, each full screen | not taken | | does vsync bind | take |
+| powermetrics | beside T1 to T4, started by the user | not taken | | watts and core frequencies | take |
+| picture cost trials | `measure_picture_cost.gd -- --only=cutaway --pictures=<folder>` | not taken | | is the discard the shadow passes' cost; is the picture the same | take |
+| input walk | `measure_play.gd -- --input` | not taken | | the player's own physics and input in the frame | take |
+
+No release run and no run by real input exists in a full screen: the
+acceptance reading of the aim (the exported game, the user's full screen,
+real play, over minutes) is still to be defined with the user and taken.

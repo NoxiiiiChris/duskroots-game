@@ -42,8 +42,11 @@ others() { ps -Ao pid=,comm= | grep -i -E "godot" | grep -v grep | tr '\n' ';'; 
 thermal() { notifyutil -g com.apple.system.thermalpressurelevel | sed 's/.* //'; }
 gpu() { ioreg -r -d 1 -w 0 -c AGXAccelerator | grep -o '"Device Utilization %"=[0-9]*' | head -1 | sed 's/.*=//'; }
 
-# The CPU seconds used so far by the game's first thread (the main thread), by its threads of
-# the worker pool's priority (37T: "user initiated") and by all its threads.
+# The CPU seconds used so far by the game's first thread (taken as the main thread), by its
+# threads of the worker pool's priority (37T: "user initiated") and by all its threads.
+# Not validated yet (2026-10-12): the priority was seen in one windowed run and reads 31T for
+# every thread in a headless one, and the pool's threads do more than generate chunks. Check
+# both against `sample <pid>` before using the split; "all" needs neither.
 threads() {
   pid="$(ps -Ao pid=,comm= | grep -i -E "godot" | grep -v grep | head -1 | awk '{print $1}')"
   if [ -z "$pid" ]; then
