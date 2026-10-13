@@ -110,6 +110,10 @@ the growth rules of §6.1 stay.
 | Gamepad | The focus **jumps from node to node** in the stick's direction, the **shoulder buttons change the strand**, one button jumps to the core; no free cursor |
 | Sounds | **Yes, planned with the game screen**; their character is asked then |
 | Performance (hand-over of the performance session, 2026-10-13) | The screen comes in through the performance mechanisms: `Documentation/plan/performance.md` §8 binds its build. What touches it: **canvas shaders are not drawn ahead**, so the screen's first opening is read on the renderer with the build that prints every compile, and a visible first frame is fixed in the shared warm-up, never by a second warm-up inside the screen (raise it); **a SubViewport that shows the figure or anything 3D** draws under the world's conditions (the window's 3D scale, sun alone or sun plus an unshadowed OmniLight3D) and its materials are looks in `GeneratedLooks.LOOKS`; **no file is read on the main thread at the first opening** (atlas and screen art are loaded ahead); **a full-screen layer** with a costly fragment shader, a read of the screen texture or a blur is read on the renderer before it counts as done (the graphics chip was busy at a median 86 to 88 % at 60 FPS); **nothing of the screen draws or processes while it is closed**. No Godot is started, not headless either, while the performance session takes readings: ask it first |
+| Root layer and bed for the game (user 2026-10-13) | Drawing **R2** is the root layer: a keystone's two roots reach its socket **separately from two sides** (a node opens when any parent is taken, so only the taken parent's root fills), the trunk at the core stays **shared** (one vein that forks; a shared piece is lit as far as any of its roots). The vein is **one texel wide with a texel of glowing wood beside it**. Bed **D2** is drawn to the root layer's rows: a line between two layers runs midway between two rows of sockets. Tools, the mask's format and the approved pictures' names: `tools/riftweave/README.md` |
+| Motion and light (user 2026-10-13, on the animation sample) | All stepped at the world's 100 ms beat: a **pulse** along grown veins, single **stones breathing** between two tones, **crystals twinkling** in the deep, **spores**, a **beetle** and a **worm**, the eight seals' **glimmer**, and **only the side rootlets sway** (the main roots stand still); the amount of the sample fits. Light is **drawn**: stepped discs laid additively round the core, the taken nodes and a glimmering seal; no 2D lights. Pulse, glow and sway live in the one vein shader; everything else is small sprites from one texture switched by script |
+| The deep (user 2026-10-13) | The eight sealed sockets lie below the first screen. Scrolling down has **a stop of its own at the deep** (ring III and the seals in view, the world gone) before the tree shrinks to its strip |
+| Parts (user 2026-10-13) | Seam socket and core ring **stay as on sheet T1** (a diamond, a split ring and a larger ring with lens seats were drawn and not taken; the lenses sit outside on the ring). The soil sprites of sheet L1 are approved, the beetle with a lighter back; the seals' glimmer frames are derived from the sealed socket by the cut tool. The versioned export into `game/` comes **after the detail area is settled**, as one v1 |
 | Old icons | The 50 tone-map icons of the prototype are compared before they go: the old motif beside a newly devised symbol per node, and the old tile beside the new disc |
 
 Superseded in §6.1 by this section and by the mode wheel (rift-tool.md §4.2):
@@ -117,11 +121,16 @@ the root wheel, the overview and branch spreads, the look row, and casting
 from a fight-mode radial (equipped spells are entries of the layer Zauber in
 the wheel's mode Magie).
 
-Open (ask the user): the detail area's content and its parts; the bed drawn
-to fit the root system, with its animation; the redraw of the root system for
-the game (separate veins where two roots meet at a keystone); what the ring's
-lenses look like at this size; how the screen opens from the Dämmerkodex and how the live world is
-framed behind it; the sounds.
+Open (ask the user): the detail area worked out (a node with one stage left
+its lower third empty; the rune-node case; the flip; the strip) and its
+parts' corner studs, which come out of the cut small and uneven; then the
+export; how the screen opens and how the live world is framed behind it
+(found 2026-10-13: the game has no Dämmerkodex yet, only the menu book
+`CodexBook`; `App.set_world_paused` holds the world only without a network
+peer; the camera follows the player every frame and has no offset for a
+menu); where the game reads the tree's data; the save's schema (the player
+record has exactly five keys and stores no points or nodes: ask before any
+change); the sounds.
 
 Open from §6.1 (ask the user): what a lens's "amplified" does in numbers, the respec
 price, the deed per ring and the values of every stage, the fight-mode
