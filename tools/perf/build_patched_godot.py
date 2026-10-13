@@ -13,7 +13,12 @@ with `godot-4.6-*.patch` (Documentation/plan/performance.md, package 6e):
 * `godot-4.6-gles3-whole-number-upscale.patch`: a 3D picture drawn at a
   whole fraction of its target (`scaling_3d_scale` 0.5) is scaled up by
   copying texels instead of the linear filter (the render resolution
-  setting: pixel art stays crisp; any other ratio is filtered as before).
+  setting: pixel art stays crisp; any other ratio is filtered as before);
+* `godot-4.6-gles3-lazy-variants.patch`: where the GL offers no program
+  binaries (Apple's OpenGL: no shader cache on disk), a shader's first bind
+  compiles the program it asks for and no default program of every variant
+  (188 of a start and walk's 316 compiles, and a first bind in play 18 to
+  28 ms of a frame instead of 67 to 107: read on 2026-10-13).
 
 The source is cloned outside the repository (default `~/godot-build`) and
 nothing is installed: the script ends with the packed results under
@@ -39,7 +44,8 @@ TAG = "4.6-stable"
 COMMIT = "89cea143987d564363e15d207438530651d943ac"
 SOURCE_URL = "https://github.com/godotengine/godot.git"
 TEMPLATE_VERSION = "4.6.stable"
-PATCHES = ("godot-4.6-gles3-timestamp-queries.patch", "godot-4.6-gdscript-finish-cleanup.patch", "godot-4.6-gles3-whole-number-upscale.patch")
+PATCHES = ("godot-4.6-gles3-timestamp-queries.patch", "godot-4.6-gdscript-finish-cleanup.patch", "godot-4.6-gles3-whole-number-upscale.patch",
+           "godot-4.6-gles3-lazy-variants.patch")
 JOBS = 10
 # The game is GL Compatibility only: no Vulkan SDK is needed. Metal is built
 # for arm64 alone (the engine's rule), so the x86_64 slices are OpenGL only.
