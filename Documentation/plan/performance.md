@@ -577,7 +577,8 @@ Open:
   - **The ground cover's tufts** give their depth bias to the vertex: half
     the cover's cost, the cover as dense as it was.
   - **Not reached: a minimum of 60.** That reading has 60 frames over
-    33 ms, about ten of 75 to 120 ms and three of 0.2 to 0.9 s.
+    33 ms, seven of them of 75 to 120 ms and three of 0.2 to 0.9 s; the
+    render phase leads in 24 of the 60, the scripts in the others.
   **Order from here** (the user asked on 2026-10-13, 12:50, for no game
   start for now: what needs a run waits for their word):
   1. **The shader compiles in play** (the frames of 70 ms to 0.9 s; the

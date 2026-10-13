@@ -1673,9 +1673,15 @@ plus 40 s):
   the time at 6 W in all, and the performance cluster is slowed at times
   (2.3 to 3.8 GHz, the yardstick 1.0 to 1.6 times its fastest), but the
   frame's work (7 to 11 ms a minute's mean) leaves the room.
-- NOT reached: a minimum of 60. About ten frames of 75 to 120 ms and three
-  of 225, 629 and 902 ms, all in the render phase with no streaming job in
-  the frame.
+- NOT reached: a minimum of 60. Of its 53,651 frames 60 are over 33.33 ms:
+  50 between that and 75 ms, seven of 75 to 120 ms and three of 225, 629
+  and 902 ms. The render phase is more than half of the frame in 24 of the
+  60 (the ten longest among them, with no streaming job in the frame); the
+  others are the scripts' (corrected after Codex's read of the handover:
+  an earlier wording had "about ten" and "all in the render phase").
+- r1 is no controlled "before" for it: r1 slid the body along a line, z1
+  held input with the player's own physics, and r1's 13.4 W is its first
+  30 s (8.2 W over its whole run, the machine throttling it).
 - The reading's limit: the held directions took the figure only 257 m from
   its start (it stood against something for minutes at a time): 557 chunks,
   37 a minute, not the 100 of a straight run, and six minutes with none.
@@ -1761,10 +1767,13 @@ again, never installed, and the source holds the three patches only):
   once before, at the world's first drawn frames.
 - LIKELY (both readers): those four are the ground's twins at their first
   use, a cut coming on in a hollow (`DepthCutaway.open`). Before the
-  shadow rebuild no walk had a frame over 103 ms (t1 to t5); every run
-  after it has frames of 0.2 to 0.9 s (z1: 225, 629, 902 ms; s1: 923 ms;
-  d1: 811 ms). The switch's own reading that morning could not show it:
-  its twins had been drawn before.
+  shadow rebuild the capped walks in the window had no frame over 103 ms
+  (t1 to t5; r1, throttled at the surface's full size, had three of 210
+  to 267 ms); every run after it has frames of 0.2 to 1.0 s (z1: 225,
+  629, 902 ms; s1: 923 ms; d1: 811 ms; d2: 1,021 ms). The switch's own
+  reading that morning could not show it: its twins had been drawn before.
+  The two logs hold one compile record more each than the reader counts
+  (174 and 78 in d2: a sampler line cuts into a record).
 - LIKELY (Codex, from the engine: `rasterizer_scene_gles3.cpp`, "if we're
   scaling, we apply tonemapping etc. in post"): with the render resolution
   the world's window draws a scaled 3D picture, whose shaders take other
