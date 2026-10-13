@@ -166,7 +166,8 @@ func real_load() -> void:
 	check(phase_rules,"terrain and spawn end at the world's real state")
 	check(seen.pending==0,"the surroundings end with nothing pending in the visible ring (%d)" % seen.pending)
 	check(not early_play and app.started and app.app_state=="playing","play starts only after all four phases")
-	check(seen.ring_frame>=0 and seen.done_frame-seen.ring_frame>=LocalLoadJob.REVEAL_FRAMES,"the finished world is drawn before the reveal (%d frames)" % (seen.done_frame-seen.ring_frame))
+	check(seen.ring_frame>=0 and seen.done_frame-seen.ring_frame>=LocalLoadJob.REVEAL_FRAMES+LocalLoadJob.REVEAL_TWIN_FRAMES,"the finished world is drawn before the reveal, also with the ground's twins (%d frames)" % (seen.done_frame-seen.ring_frame))
+	check(not TerrainCastShaders.cut and not CutawayGlobals.active,"after the reveal the ground holds its files' shaders again")
 	check(not world.behind_loading_screen and world.status=="READY","the revealed world runs on its play budget")
 	check(job.counters(LoadJob.TERRAIN).y==25,"the terrain phase counts the 25 chunks of the start area")
 	# The warm sources ran from the title and are part of the last phase.
@@ -177,7 +178,7 @@ func real_load() -> void:
 	var instanced: Array = app.warmup.entries.filter(func(entry: Dictionary) -> bool: return entry.instanced)
 	check(instanced.size()==RenderWarmup.INSTANCED.size(),"the instanced cover shader is drawn through a MultiMesh")
 	check(app.shared_preload.finished() and app.shared_preload.counters().y>2000 and app.shared_preload.failed.is_empty(),"the prop textures were preloaded (%d, %d failed)" % [app.shared_preload.counters().y,app.shared_preload.failed.size()])
-	check(job.counters(LoadJob.WARMUP).y==app.warmup.counters().y+app.shared_preload.counters().y+LocalLoadJob.REVEAL_FRAMES,"the warm-up phase counts both sources and the reveal frames")
+	check(job.counters(LoadJob.WARMUP).y==app.warmup.counters().y+app.shared_preload.counters().y+LocalLoadJob.REVEAL_FRAMES+LocalLoadJob.REVEAL_TWIN_FRAMES,"the warm-up phase counts both sources and the reveal frames")
 	# Pause: the mockup's order, the ornament, no book.
 	app.show_menu()
 	var entries := app.menu_items.find_child("Entries",true,false) as VBoxContainer

@@ -7,7 +7,8 @@ extends LoadJob
 ##   surroundings  cover, edit rebuilds and their water in the visible ring
 ##   warm-up       what the warm sources still load or draw, then the
 ##                 finished world drawn REVEAL_FRAMES times behind the
-##                 loading screen
+##                 loading screen, and REVEAL_TWIN_FRAMES times more with
+##                 the ground's twin shaders
 ## Props, structures and mobs of a chunk are placed when its collision is
 ## verified, so they stand with the terrain phase.
 
@@ -17,6 +18,11 @@ const VISIBLE_RING_METRES := 32.0
 ## GL Compatibility compiles a shader on its first draw: the finished world
 ## is drawn for this many frames before the screen opens.
 const REVEAL_FRAMES := 2
+## And for this many more with the ground's twins (TerrainCastShaders: what
+## the ground draws with while something is cut away), on the world's own
+## meshes: the first cutaway of a session compiled four shaders in one frame
+## of 0.8 s (2026-10-13).
+const REVEAL_TWIN_FRAMES := 2
 
 var world: WorldRoot
 ## A catalogue world fails when its start falls back to the bootstrap floor;
@@ -30,6 +36,8 @@ var warm_sources: Array = []
 var frame_source: Callable = Engine.get_process_frames
 var _ring_peak := 0
 var _reveal_from := -1
+## Whether the reveal has given the ground its twins for the moment.
+var _twins_shown := false
 
 static func create(target: WorldRoot, request_epoch: int, catalogue_world: bool, sources: Array = []) -> LocalLoadJob:
 	var job := LocalLoadJob.new(request_epoch)
@@ -72,13 +80,25 @@ func _warm() -> Vector2i:
 		var read: Vector2i = source.counters()
 		done += clampi(read.x,0,read.y)
 		total += read.y
+	var reveal := REVEAL_FRAMES+REVEAL_TWIN_FRAMES
 	if done<total:
 		_reveal_from = -1
-		return Vector2i(done,total+REVEAL_FRAMES)
+		_show_twins(false)
+		return Vector2i(done,total+reveal)
 	var now: int = frame_source.call()
 	if _reveal_from<0: _reveal_from = now
-	return Vector2i(total+mini(REVEAL_FRAMES,now-_reveal_from),total+REVEAL_FRAMES)
+	var shown := now-_reveal_from
+	_show_twins(shown>=REVEAL_FRAMES and shown<reveal)
+	return Vector2i(total+mini(reveal,shown),total+reveal)
+
+## The ground's materials take their twins for the reveal's last frames, and
+## what the cutaway asks for again after them.
+func _show_twins(on: bool) -> void:
+	if on==_twins_shown: return
+	_twins_shown = on
+	TerrainCastShaders.cut_in_shadows(on or CutawayGlobals.active)
 
 func _release() -> void:
+	_show_twins(false)
 	world = null
 	warm_sources = []
