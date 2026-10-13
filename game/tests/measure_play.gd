@@ -74,6 +74,14 @@ const WORST := 10
 const LOW_SHARE := 0.01
 const LOWEST_SHARE := 0.001
 const MEGABYTE := 1048576.0
+const KILOBYTE := 1024.0
+## The renderer's figures of every frame: the column's name, the monitor and what it is divided by.
+const RENDER_MONITORS: Array[Array] = [
+	["textures_kb",Performance.RENDER_TEXTURE_MEM_USED,KILOBYTE],
+	["buffers_kb",Performance.RENDER_BUFFER_MEM_USED,KILOBYTE],
+	["draws",Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME,1.0],
+	["drawn_objects",Performance.RENDER_TOTAL_OBJECTS_IN_FRAME,1.0],
+	["primitives",Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME,1.0]]
 ## The input walk: held directions in turn, each for LEG_TICKS physics ticks;
 ## a leg that makes less than STUCK_METRES in STUCK_TICKS is left early.
 const INPUT_LEGS: Array[Array] = [["move_right"],["move_right","move_up"],["move_up"],["move_right","move_down"]]
@@ -107,6 +115,9 @@ var _yard_ms := PackedFloat32Array()
 var _ticks := PackedInt32Array()
 var _in_flight := PackedInt32Array()
 var _generated := PackedInt32Array()
+## What the renderer held and drew in the frame (RENDER_MONITORS in their order), so a long render
+## phase can be laid beside an upload or a fuller picture.
+var _render := PackedInt32Array()
 ## Chunks asked for and not resident yet: key -> usec they were first seen as
 ## a generation task (and the ones whose task has ended). The tasks' own times
 ## on their workers and every finished way from the request to resident
@@ -384,6 +395,7 @@ func run() -> void:
 		last_tick = tick
 		_in_flight.append(world.runtime.jobs.size())
 		_generated.append(world.runtime.generated)
+		for monitor: Array in RENDER_MONITORS: _render.append(int(Performance.get_monitor(monitor[1])/float(monitor[2])))
 		if TerrainCastShaders.cut!=cut:
 			cut = not cut
 			cuts.append("%s at %.1f s (row %d, drawn frame %d)" % ["on" if cut else "off",(now-began)/1000000.0,_frame_ms.size()-1,Engine.get_frames_drawn()])
@@ -533,8 +545,13 @@ func _worst() -> void:
 	for index: int in order.slice(0,WORST):
 		var parts := PackedStringArray()
 		for column in range(_phase_count): parts.append("%s %.1f" % [FramePhases.PHASES[column],_phase_ms[index*_phase_count+column]])
-		print("PLAY slow frame %d at %.1f s, %.1f ms: %s; world step %.1f (slowest job %s %.1f), %d jobs waiting, chunks %+d, creatures %+d" % [index,_at_ms[index]/1000.0,_frame_ms[index],", ".join(parts),
-			_step_ms[index],_job_names[index],_job_ms[index],_waiting[index],_residents[index]-_residents[maxi(0,index-1)],_creatures[index]-_creatures[maxi(0,index-1)]])
+		var before := maxi(0,index-1)
+		var drawn := PackedStringArray()
+		for column in range(RENDER_MONITORS.size()):
+			var here := _render[index*RENDER_MONITORS.size()+column]
+			drawn.append("%s %d (%+d)" % [RENDER_MONITORS[column][0],here,here-_render[before*RENDER_MONITORS.size()+column]])
+		print("PLAY slow frame %d at %.1f s, %.1f ms: %s; world step %.1f (slowest job %s %.1f), %d jobs waiting, chunks %+d, creatures %+d; %s" % [index,_at_ms[index]/1000.0,_frame_ms[index],", ".join(parts),
+			_step_ms[index],_job_names[index],_job_ms[index],_waiting[index],_residents[index]-_residents[before],_creatures[index]-_creatures[before],", ".join(drawn)])
 
 func _write_rows(path: String) -> void:
 	var file := FileAccess.open(path,FileAccess.WRITE)
@@ -543,10 +560,12 @@ func _write_rows(path: String) -> void:
 	var head := PackedStringArray(["frame","at_ms","frame_ms"])
 	for name: String in FramePhases.PHASES: head.append(name.replace(" ","_"))
 	head.append_array(PackedStringArray(["step_ms","job","job_ms","waiting","residents","creatures","yard_ms","ticks","in_flight","generated"]))
+	for monitor: Array in RENDER_MONITORS: head.append(str(monitor[0]))
 	file.store_line(",".join(head))
 	for index in range(_frame_ms.size()):
 		var row := PackedStringArray([str(index),"%.3f" % _at_ms[index],"%.3f" % _frame_ms[index]])
 		for column in range(_phase_count): row.append("%.3f" % _phase_ms[index*_phase_count+column])
 		row.append_array(PackedStringArray(["%.3f" % _step_ms[index],_job_names[index],"%.3f" % _job_ms[index],str(_waiting[index]),str(_residents[index]),str(_creatures[index]),"%.3f" % _yard_ms[index],str(_ticks[index]),str(_in_flight[index]),str(_generated[index])]))
+		for column in range(RENDER_MONITORS.size()): row.append(str(_render[index*RENDER_MONITORS.size()+column]))
 		file.store_line(",".join(row))
 	print("PLAY rows: %s" % path)
