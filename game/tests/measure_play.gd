@@ -34,6 +34,13 @@ extends SceneTree
 ##   --input         the player walks by held input with its own physics; without
 ##                   it the body is slid along a line with its physics held (the
 ##                   walk of measure_streaming.gd)
+##   --profile=<n>   every <n> seconds a window of the engine's own script
+##                   profiler is closed and printed (every GDScript function's
+##                   total and own time and its calls: tools/perf/play/
+##                   profile.py reads them), with the nodes that are processed
+##                   by script counted beside it. The engine must be started
+##                   with -d (its local debugger owns the profiler). A profiled
+##                   run is slower: read shares and growth from it, not the frame
 ##   --out=<path>    a CSV row per frame
 const CaptureStart := preload("res://tests/capture_start.gd")
 const FramePhases := preload("res://tests/frame_phases.gd")
@@ -63,6 +70,9 @@ const MEGABYTE := 1048576.0
 const INPUT_LEGS: Array[Array] = [["move_right"],["move_right","move_up"],["move_up"],["move_right","move_down"]]
 const HELD_ACTIONS: Array[String] = ["move_left","move_right","move_up","move_down","sprint"]
 const LEG_TICKS := 480
+## The engine's script profiler (--profile) and the scripts a census line names.
+const PROFILER := &"scripts"
+const CENSUS_NAMES := 14
 const STUCK_TICKS := 90
 const STUCK_METRES := 1.0
 
@@ -175,6 +185,31 @@ func _follow_chunks(runtime: ChunkRuntimeCoordinator, now: int) -> void:
 		_awaited.erase(key)
 		_timed.erase(key)
 
+## The nodes whose script is called every physics tick and every frame, by
+## script: "<script> <count>" from the most frequent on.
+func _census() -> String:
+	var physics := {}
+	var process := {}
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		pending.append_array(node.get_children())
+		var script := node.get_script() as Script
+		if script==null: continue
+		var name := script.resource_path.get_file()
+		if node.is_physics_processing(): physics[name] = int(physics.get(name,0))+1
+		if node.is_processing(): process[name] = int(process.get(name,0))+1
+	return "every tick: %s; every frame: %s" % [_counted(physics),_counted(process)]
+
+func _counted(counts: Dictionary) -> String:
+	var names: Array = counts.keys()
+	names.sort_custom(func(a: String, b: String) -> bool: return int(counts[a])>int(counts[b]))
+	var total := 0
+	for name: String in names: total += int(counts[name])
+	var rows := PackedStringArray()
+	for name: String in names.slice(0,CENSUS_NAMES): rows.append("%s %d" % [name,counts[name]])
+	return "%d nodes (%s)" % [total,", ".join(rows)]
+
 ## Holds the next leg's directions when the leg is over or makes no way.
 func _steer(player: CharacterBody3D) -> void:
 	var tick := Engine.get_physics_frames()
@@ -252,10 +287,19 @@ func run() -> void:
 	var memory_before := _memory()
 	var chunks_before := world.terrain.size()
 	var yard_pending := 0.0
+	var profile_every := float(_option("profile","0"))
+	var profiled := profile_every>0.0 and EngineDebugger.has_profiler(PROFILER)
+	if profile_every>0.0 and not profiled: print("PLAY: no script profiler (start the engine with -d)")
+	var profile_frames := 0
+	var profile_ticks := 0
 	await process_frame
 	phases.frame()
+	if profiled:
+		print("PLAY census at the start: "+_census())
+		EngineDebugger.profiler_enable(PROFILER,true)
 	var began := Time.get_ticks_usec()
 	var last := began
+	var profile_from := began
 	while last-began<seconds*1000000.0:
 		await process_frame
 		var now := Time.get_ticks_usec()
@@ -274,6 +318,8 @@ func run() -> void:
 		_creatures.append(app.mobs.get_child_count())
 		var tick := Engine.get_physics_frames()
 		_ticks.append(tick-last_tick)
+		profile_frames += 1
+		profile_ticks += tick-last_tick
 		last_tick = tick
 		_in_flight.append(world.runtime.jobs.size())
 		_generated.append(world.runtime.generated)
@@ -292,6 +338,17 @@ func run() -> void:
 			player.global_position = Vector3(at.x,hit.position.y if not hit.is_empty() else player.global_position.y,at.y)
 		var vitals: PlayerVitalsState = app.session.world.player_vitals(app.session.actor_id)
 		vitals.health = vitals.health_max
+		if profiled and now-profile_from>=profile_every*1000000.0:
+			# Closing the profiler prints its window; opening it again clears it.
+			print("PLAY profile to %.0f s over %d frames and %d ticks" % [(now-began)/1000000.0,profile_frames,profile_ticks])
+			EngineDebugger.profiler_enable(PROFILER,false)
+			EngineDebugger.profiler_enable(PROFILER,true)
+			print("PLAY census to %.0f s: %s" % [(now-began)/1000000.0,_census()])
+			profile_frames = 0
+			profile_ticks = 0
+			# The printing is not the game's: the next frame begins after it.
+			now = Time.get_ticks_usec()
+			profile_from = now
 		yard_pending = 0.0
 		if _frame_ms.size()%YARDSTICK_EVERY==0:
 			yard_pending = _yardstick()
@@ -300,6 +357,7 @@ func run() -> void:
 		_yard_ms.append(yard_pending)
 		last = now
 	for action: String in HELD_ACTIONS: Input.action_release(action)
+	if profiled: EngineDebugger.profiler_enable(PROFILER,false)
 	var here := Vector2(player.global_position.x,player.global_position.z)
 	var window_from := 0
 	var window_began := 0.0

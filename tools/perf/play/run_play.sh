@@ -17,6 +17,7 @@
 #   DUSK_GODOT_EXP      the sampler build that prints "DUSKCPU e=<n> p=<n>" once a second
 #   DUSK_GODOT_RELEASE  a release template built with disable_path_overrides=no
 #   DUSK_READINGS       the folder of the logs (default: ~/godot-build/readings/<date>)
+#   DUSK_ENGINE_ARGS    engine arguments before --path (-d for measure_play.gd's --profile)
 #   COOL_LIMIT, COOL_REST  seconds, see above (420, 40)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -92,7 +93,8 @@ sleep "$COOL_REST"
   state before
   sampler &
   SAMPLER=$!
-  "$BIN" --path "$ROOT/game" --script res://tests/measure_play.gd -- "--out=$OUT/$LABEL.csv" "$@" 2>&1 | grep -v -E '^$'
+  # The arguments are split on purpose; a local debugger must find no terminal to wait on.
+  "$BIN" $DUSK_ENGINE_ARGS --path "$ROOT/game" --script res://tests/measure_play.gd -- "--out=$OUT/$LABEL.csv" "$@" 2>&1 < /dev/null | grep -v -E '^$'
   kill "$SAMPLER" 2>/dev/null
   state after
 } > "$LOG" 2>&1
