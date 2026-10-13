@@ -78,6 +78,11 @@ const MEGABYTE := 1048576.0
 ## a leg that makes less than STUCK_METRES in STUCK_TICKS is left early.
 const INPUT_LEGS: Array[Array] = [["move_right"],["move_right","move_up"],["move_up"],["move_right","move_down"]]
 const HELD_ACTIONS: Array[String] = ["move_left","move_right","move_up","move_down","sprint"]
+## When every leg in turn was stuck the figure backs off one of these ways
+## for DETOUR_TICKS and tries its legs again (the first long reading stood
+## against a massif for minutes and generated a third of a walk's chunks).
+const DETOURS: Array[Array] = [["move_left","move_up"],["move_left","move_down"]]
+const DETOUR_TICKS := 240
 const LEG_TICKS := 480
 ## The engine's script profiler (--profile) and the scripts a census line names.
 const PROFILER := &"scripts"
@@ -225,6 +230,12 @@ func _counted(counts: Dictionary) -> String:
 	return "%d nodes (%s)" % [total,", ".join(rows)]
 
 ## Holds the next leg's directions when the leg is over or makes no way.
+## The ticks the leg held now lasts, the legs in a row that were stuck and
+## the detours taken.
+var _leg_ticks := LEG_TICKS
+var _stuck_legs := 0
+var _detours := 0
+
 func _steer(player: CharacterBody3D) -> void:
 	var tick := Engine.get_physics_frames()
 	var here := Vector2(player.global_position.x,player.global_position.z)
@@ -233,11 +244,21 @@ func _steer(player: CharacterBody3D) -> void:
 		stuck = here.distance_to(_checked_at)<STUCK_METRES
 		_checked = tick
 		_checked_at = here
-	if _leg>=0 and not stuck and tick-_leg_began<LEG_TICKS: return
+	if _leg>=0 and not stuck and tick-_leg_began<_leg_ticks: return
 	for action: String in HELD_ACTIONS: Input.action_release(action)
-	_leg = (_leg+1)%INPUT_LEGS.size()
+	_stuck_legs = _stuck_legs+1 if stuck else 0
+	var held: Array = []
+	if _stuck_legs>=INPUT_LEGS.size():
+		held = DETOURS[_detours%DETOURS.size()]
+		_detours += 1
+		_stuck_legs = 0
+		_leg_ticks = DETOUR_TICKS
+	else:
+		_leg = (_leg+1)%INPUT_LEGS.size()
+		held = INPUT_LEGS[_leg]
+		_leg_ticks = LEG_TICKS
 	_leg_began = tick
-	for action: String in INPUT_LEGS[_leg]: Input.action_press(action)
+	for action: String in held: Input.action_press(action)
 	Input.action_press("sprint")
 
 func run() -> void:
@@ -411,6 +432,7 @@ func run() -> void:
 			window_began = _at_ms[index]
 	print("PLAY total: "+_line(0,_frame_ms.size()))
 	print("PLAY cutaway (the ground's twins): "+", ".join(cuts))
+	if by_input: print("PLAY input walk: %d detours round what stopped every leg" % _detours)
 	var firsts: PackedStringArray = []
 	for kind: String in kinds: firsts.append("%s %s" % [kind,kinds[kind]])
 	print("PLAY first creature of a kind: "+", ".join(firsts))
