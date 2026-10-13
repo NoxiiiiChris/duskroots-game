@@ -2126,3 +2126,154 @@ script ends at once while `tests/measure_play.gd` runs (`bac6b751c`).
 stage, a cave's passage (no tool yet), the built-in display, each with
 the compile print; the guard's lists and texture memory on a stage.
 
+## The night of 2026-10-13: Codex's reads, four count runs, the frame probe, the repeat of z3
+
+Files: `~/godot-build/readings/2026-10-13-night/` (runs, `hid.log`,
+`mem.log`, Codex's answers `codex_g2_out.md`), Codex's first two answers in
+`2026-10-13-evening/` (`codex_f_out.md`, `codex_g_out.md`), the tools and
+prompts in `~/godot-build/readings/tools/`.
+
+**Codex's read of `c1b6664c2`** (every creature's library through the
+loader), each point checked in the code:
+
+- VERIFIED and fixed (`7ce70401f`): the guard was blind where
+  `AncientLook._fx_frames` builds a ground set's FX in play (a figure that
+  spawned past the loader holds the body alone), and the source scan was
+  content with a marker anywhere in a builder's file. The build is noted
+  now, `adopt_library` completes a library held already, and the test reads
+  every builder file function by function and knows a class's builder that
+  is called or handed on outside the known files (65 checks).
+- VERIFIED and fixed: a waiting call whose owner is gone (a stage whose
+  world closed while its figure loaded) is dropped, not called.
+- Open, to be measured: the cave's wait is not neutral in principle (only
+  the player is held; creatures that spawned with their chunk go on while
+  the libraries load). Whether any frame passes between "the cave is ready"
+  and "its libraries are loaded" is not read yet: `measure_play.gd --cave`
+  prints both.
+- Not followed: a `class_name` for a script in `game/tests` (none there
+  carries one). Its point on the Animation Lab's list fell away: the user
+  had the Lab removed (below).
+
+**Four count runs** (the probe build, counting only; the full screen as
+before):
+
+| Run | What | Compiles in the walk | First binds before / in the walk | Creature libraries on the main thread | Texture memory MB |
+|---|---|---|---|---|---|
+| c1 | night (`--minute=0`), 180 s | 0 | 71 / 0 | none | 1,909 -> 2,871 |
+| c2 | snow (`--spawn-biome=snow`), 180 s | 0 | 70 / 0 | none | 1,154 -> 2,871 |
+| c3 | meant as ash | does not count: `--spawn-biome=ash` found no open ash ground within the developer start's reach in seed 1 and fell back to the normal spawn (the walk's creature times and cutaway switches are those of the noon walk) | | | |
+| c4 | meant as the built-in display | does not count: with `--screen=1` the window stayed on screen 0 (the app starts in the test settings' full screen and a full screen moved to another screen in the same frame stays where it was) | | | |
+
+Both are closed in the tool (`626928d42`): the app starts with the
+reading's window through a settings file of the tool's own, and
+`--start=<x>,<z>` begins a reading at a named place. UNREAD on the
+renderer; where seed 1 holds open ash ground is still being searched.
+
+**The two frames of z3, Codex's read and what was checked.**
+
+- VERIFIED (Codex was right): row 47102 is the row the ground gave its
+  twins back (the tool's cutaway line names it). "Nothing from the game
+  beside it" was wrong.
+- MEASURED against the switch as a sufficient cause: 162 switches in z2 and
+  z3, the render phase at the switch's row at a median 3.2 to 3.3 ms
+  (all rows 2.85), 161 of them at most 4.95 ms, one 35.0 ms.
+- READ: `CutawayGlobals.settle` runs inside the measured render phase (it
+  is connected to `frame_pre_draw` after the tool's stamp), and with it the
+  loop that gives every ground material the other shader.
+- READ: row 46619's long draw is the first draw after the step in which a
+  chunk's visual job ran (the row's job, waiting list and chunk count are
+  sampled at the next `process_frame`).
+- So both draws follow a burst of new or replaced render objects made by
+  the game in that frame. INFERRED, not shown: that the time was a wait for
+  the graphics chip. Codex named the engine's candidates; the one with a
+  wait written in the source is the canvas buffers' fence
+  (`rasterizer_canvas_gles3.cpp`: up to 100 ms when a buffer older than two
+  frames is not signalled).
+
+**The frame probe** (`~/godot-build/readings/tools/frame_probe.py`, a
+throwaway change to the engine source, never installed): the stages of a
+frame's draw are timed on the main thread (the `frame_pre_draw` callbacks,
+the scene's update, the viewports with the 3D scene, its shadows and its
+post step, the canvas with the fence wait, the blit, the buffer swap, the
+`frame_post_draw` callbacks) and a draw of at least `DUSK_FRAME_PROBE` ms
+prints them; every 3600 frames their sums. The release template built with
+it also carries the compile prints (`~/godot-build/godot.release_probe`;
+`probe_run.sh` runs it with the idle-time and memory logs and keeps the
+display awake while it waits for thermal level 0). `measure_play.gd` writes
+each row's count of drawn frames beside it (`7ed5f0537`).
+
+**z4: z3 again with the probe build** (900 s, the same walk, the user away:
+no input in 178 samples).
+
+- It is NOT a clean repeat: from 22:04 on other load ran beside it
+  (`UVFSService` and `fskitd`: an exFAT disk at `/Volumes/SSD` read through
+  the system's file system service, with Spotlight; `mobileassetd`; from
+  22:08 to 22:11 `python3` and the version control tool of another
+  session). Thermal level 1 from 22:05, 2 from 22:09. Its first six
+  minutes are clean.
+- VERIFIED for z4: no shader compile in the walk by its own history (71
+  first binds before it, none in it), no creature library on the main
+  thread.
+- MEASURED: no draw of z3's kind. The longest render phase of 53,970 frames
+  is 13.7 ms (at level 2); at the places of z3's two frames the row after
+  chunk 1324's visual job has 6.4 ms and the cutaway's off switch 5.6 ms.
+  In the clean six minutes no frame is over 33.33 ms and the longest render
+  phase is 9.6 ms.
+- MEASURED: the canvas fence's wait was never entered (`waits=0` in every
+  3600-frame sum) and after the load no fence was found open when its
+  buffer came round again. For z4 that wait is ruled out; for z3 it stays
+  UNVERIFIED.
+- MEASURED, where the render phase goes (main thread, clean windows): the
+  3D scene 1.9 to 2.0 ms a frame (of it the shadow passes 0.34 to 0.6, the
+  post step 0.43 to 0.46), the canvas 0.45, the buffer swap 0.25, the
+  scene's update 0.1. Single draws of 8.5 to 9.6 ms sat once in the swap
+  (6.7 ms) and otherwise in the 3D scene outside shadows and post (6.7 ms).
+- State of the question: two frames of one run (z3), none in z2, f2, e9,
+  z4. No cause is named. A clean repeat is still owed.
+
+**The scripts' frames, from the rows already taken** (`busy_frames.py`,
+`spawn_ticks.py`; z3 and the clean part of z4, release build, level 0):
+
+- z3 has six frames with work over 16.67 ms in 54,000: the two render-led
+  ones above, three led by the physics scripts of ONE tick (17.1, 12.8 and
+  8.4 ms) and one by the process scripts (13.7 ms, of it the world's step
+  4.7). z2 (real input) has one, led by the flush (10.0 ms in the frame
+  five chunks and four creatures left).
+- **A creature's first ticks are the peak, and the place repeats it.** All
+  twelve ticks with the most physics scripts are the tick creatures arrive
+  in or the one after; away from an arrival one tick's physics scripts stay
+  under 6.7 ms (median 2.18, 51,688 ticks). The same rows lead in z4: row
+  12325 at 205.4 s (two creatures arrive: 20.4 ms; z3 17.1 ms), row 11370
+  at 189.5 s (the tick after four arrive: 12.9 and 12.8 ms), rows 9032,
+  10898, 21323, 5614 likewise. A cause inside the game, by the kind that
+  arrives there; which kind and which call is not read yet.
+- The tick grows with the creatures in the world: a median 0.30 ms with 0
+  to 4 of them, 3.55 ms with 40 to 44 (z3).
+- The world's step passes its 3 ms budget in 99.4 % of the frames a
+  `visual` job leads, 91.5 % for `floor`, 89.5 % for `sides`, 9.7 % for
+  `cover`; its longest was 5.69 ms. READ (`world_jobs.gd`): the budget is
+  checked before a job starts, so a step with work left always ends past
+  it by the last job's length. No frame over a refresh was led by the step
+  alone.
+
+**The Animation Lab is gone** (`4c21b2f85`; the user in this session: the
+Lab reached with F6 and the whole debug menu are removed completely; asked:
+the F6 panel with all its tabs, and the body's showcase state too). The
+golden record of the player's motion was compared unchanged first (59
+checks, every row and transition equal), then the flag's name left its
+head.
+
+**Traps met that night.**
+- An option that silently falls back gives a run that looks right:
+  `--spawn-biome` without open ground of the biome in reach starts at the
+  normal spawn. Compare the first creatures' times and the cutaway switches
+  with the noon walk's before a run counts as another biome's.
+- A disk that the system indexes or reads through its file system service
+  spoils a reading as a build does; `hid_read.py` sums what ran beside a
+  run by process and by minute.
+- Codex's usage limit ended a third read (`codex_h_prompt.md`: the two fix
+  commits, z4, the scripts' frames); it is asked again by `codex_when.sh`.
+- A scan of the generator's climate cell by cell is far too slow for a
+  search over kilometres (no result in 50 minutes): read the cheap noise
+  layer first.
+

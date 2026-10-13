@@ -715,6 +715,38 @@ Open:
   a worktree cannot run it); the work goes on on `feature/perf-streaming`.
   Decided on 2026-10-13: the render resolution's default and steps, the
   frame cap's default (section 5); the fourth engine patch's install.
+  **Taken on the night of 2026-10-13** (the log's section of that name):
+  Codex's two reads and a follow-up; the guard's gap they found closed
+  (`7ce70401f`); count runs at night and in snow (no compile in the walk,
+  no library on the main thread); the frame probe and z4 (not a clean
+  repeat: other load from its seventh minute; no compile in the walk by
+  its own history, no draw of z3's kind, the canvas fence's wait never
+  entered); the scripts' frames read from the rows taken (a creature's
+  first ticks lead, and the place repeats them). The Animation Lab was
+  removed on the user's word (`4c21b2f85`).
+  **Order from here, as of 2026-10-14:**
+  1. **A creature's first ticks.** The ticks with the most physics scripts
+     repeat at the same places of the walk (189.5 s and 205.4 s: 12.8 to
+     20.4 ms in one tick, in z3 and z4): find the kind and the call (a
+     profile window there, or the kinds' first ticks timed headless), fix
+     it in the shared mechanism, prove it with the walk.
+  2. **The owed runs** (a window): z3 once more, clean (`probe_run.sh`;
+     the disk at `/Volumes/SSD` idle or out). The count runs still owed:
+     the built-in display (`--screen=1`), ash (`--start=` at open ash
+     ground), the stages, a cave's passage (`--cave=`: its wait, the
+     guard's lists, the compiles), the pause menu's first draw
+     (`--menu=`: what a canvas program's first draw costs; after it the
+     user decides on a shared canvas warm-up), the flame elemental's stage
+     once its branch holds the new main.
+  3. Codex's read `codex_h_prompt.md` (the two fix commits, z4, the
+     scripts' frames), asked again after its usage limit.
+  4. The scripts' other frames: the process-led one of z3, the flush of
+     chunks leaving (z2), the tick's growth with the creatures; the
+     generation tasks' CPU load.
+  5. Then the user's: the preset rule, the acceptance reading's terms. And
+     the throwaway diagnostics out of the engine source, the editor and
+     release targets rebuilt (`frame_probe.py off`, then the two older
+     prints `off`).
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -860,6 +892,32 @@ touches movement and input and needs the user's explicit release.
 - The uninstalled editor target with the prints is for counting only: it
   needs about half as much CPU again as the release template for the same
   walk (1.38 against 0.90 cores) and does not hold thermal level 0.
+- The tool's render phase is not the engine's draw alone: what is connected
+  to `frame_pre_draw` after the tool's stamp runs inside it (the cutaway's
+  `settle`, which gives every ground material its other shader). The frame
+  probe's `pre_draw` shows that part.
+- A developer option that finds nothing falls back without a word:
+  `--spawn-biome` with no open ground of the biome in reach starts at the
+  normal spawn (seed 1 and ash). Check the first creatures' times and the
+  cutaway switches against the noon walk's before a run counts as another
+  biome's; `--start=<x>,<z>` names the place.
+- A full screen is not moved to another screen after the start (macOS):
+  `measure_play.gd` starts the app with the reading's window through its
+  own settings file; read the tool's "PLAY window" line all the same.
+- A disk the system indexes or reads through its file system service
+  (`UVFSService`, `fskitd`: an exFAT disk) loads the machine like a build
+  and took z4 from thermal level 0 to 2. `hid_read.py` sums what ran
+  beside a run by process and minute; `mem_log.sh` keeps the memory
+  pressure beside it.
+- The engine source holds three throwaway diagnostics since the night of
+  2026-10-13 (the compile print, the version probe, the frame probe), and
+  the source's `bin/godot.macos.template_release.arm64` is the probe
+  variant: `~/godot-build/godot.release_paths` is the copy with the four
+  patches alone, `~/godot-build/godot.release_probe` the one for
+  `probe_run.sh`. Take all three out before a build is installed.
+- A search through the generator's climate cell by cell is too slow for
+  kilometres: read the cheap noise layer first, the climate only where
+  that passes.
 
 ## 8. What new work must keep (the hand-over to other sessions, 2026-10-13)
 
