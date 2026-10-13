@@ -42,3 +42,37 @@ when its progress is not beyond its segment's fill. `roots.json` lists per
 root its segments in growing order with their lengths, so a root grows at one
 speed, and a shared segment takes the largest fill any of its roots gives it.
 `root_preview.py` fills by the same rule on the CPU for review pictures.
+
+## The bed
+
+```
+python3 tools/riftweave/bed_guide.py <roots.json> <bed guide.png>
+python3 tools/ui_concepts/riftweave/codex_image.py codex_tree_bed_D2_r1 3:2 \
+    tools/ui_concepts/riftweave/prompts/bed_D2.md <bed guide.png> <the earlier bed>
+python3 tools/riftweave/bed_fit.py <bed drawing> <bed guide.json> <out dir>
+uv run tools/ui_concepts/riftweave/bed_sample.py . <out> <parts T1 dir> <world capture> <roots dir> <bed dir>
+```
+
+The soil layers are the rings, so a line between two layers runs midway
+between two rows of sockets (`bed_guide.py` reads the rows from the root
+layer). Codex keeps the layers and moves their lines; `bed_fit.py` reads the
+drawn lines, stretches every layer to its height and reduces the picture to
+the grid with a palette per layer. The approved drawing is
+`2026-10-13_codex_tree_bed_D2_r1.png` (user 2026-10-13: "passt so").
+
+Decided on the animation sample (`bed_sample.py`, user 2026-10-13), all
+stepped at the world's 100 ms beat: a pulse runs along grown veins, single
+stones breathe between two tones, crystals twinkle in the deep, spores drift,
+a beetle walks, the eight sealed sockets glimmer, and only the side rootlets
+sway by a texel (the main roots stand still). Light is drawn: stepped discs
+laid additively round the core, the taken nodes and a glimmering seal; no
+2D lights. The amount shown fits. The deep with the sealed sockets has a stop
+of its own when scrolling (ring III and the seals in view, the world gone),
+before the tree shrinks to its strip.
+
+What each costs in the game: pulse, glow and the rootlets' sway live in the
+one vein shader (the sway needs which texels move: a further map, not yet in
+the mask); stones, crystals, spores, beetle, seals and light discs are small
+sprites from one texture switched by script, with no shader of their own.
+The sample's beetle, spores, twinkles and glimmer are stand-ins drawn by
+code: the real ones come with the parts export.
