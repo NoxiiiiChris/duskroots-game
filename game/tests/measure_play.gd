@@ -152,6 +152,10 @@ var _drawn := PackedInt32Array()
 ## them): a creature's first ticks are the scripts' peak, by kind.
 var _arrived := PackedStringArray()
 var _arriving: PackedStringArray = []
+## The world's own part of the physics ticks since the row before (ms): the chunks that became
+## resident in them (their props placed, the cover queued, their listeners), and the listeners alone.
+var _resident_ms := PackedFloat32Array()
+var _listeners_ms := PackedFloat32Array()
 ## Chunks asked for and not resident yet: key -> usec they were first seen as
 ## a generation task (and the ones whose task has ended). The tasks' own times
 ## on their workers and every finished way from the request to resident
@@ -491,6 +495,10 @@ func run() -> void:
 		_creatures.append(app.mobs.get_child_count())
 		_arrived.append("+".join(_arriving))
 		_arriving.clear()
+		_resident_ms.append(world.resident_ms)
+		_listeners_ms.append(world.resident_listeners_ms)
+		world.resident_ms = 0.0
+		world.resident_listeners_ms = 0.0
 		var tick := Engine.get_physics_frames()
 		_ticks.append(tick-last_tick)
 		profile_frames += 1
@@ -578,6 +586,7 @@ func run() -> void:
 	if not cave_at.is_empty():
 		print("PLAY cave: the rift %s (tier %s, %s), the body %.1f m from it; %s" % [str(rift.id),str(rift.tier),str(rift.get("element","")),RIFT_STAND_M,", ".join(passage)])
 	if not menus.is_empty(): print("PLAY menu: "+", ".join(menus))
+	print("PLAY chunks becoming resident: the longest placing of a chunk's props %.1f ms, its parts %s" % [world.place_peak_ms,str(world.place_peak_parts)])
 	if by_input: print("PLAY input walk: %d detours round what stopped every leg" % _detours)
 	var firsts: PackedStringArray = []
 	for kind: String in kinds: firsts.append("%s %s" % [kind,kinds[kind]])
@@ -695,13 +704,13 @@ func _write_rows(path: String) -> void:
 	for name: String in FramePhases.PHASES: head.append(name.replace(" ","_"))
 	head.append_array(PackedStringArray(["step_ms","job","job_ms","waiting","residents","creatures","yard_ms","ticks","in_flight","generated"]))
 	for monitor: Array in RENDER_MONITORS: head.append(str(monitor[0]))
-	head.append_array(PackedStringArray(["drawn","arrived"]))
+	head.append_array(PackedStringArray(["drawn","arrived","resident_ms","listeners_ms"]))
 	file.store_line(",".join(head))
 	for index in range(_frame_ms.size()):
 		var row := PackedStringArray([str(index),"%.3f" % _at_ms[index],"%.3f" % _frame_ms[index]])
 		for column in range(_phase_count): row.append("%.3f" % _phase_ms[index*_phase_count+column])
 		row.append_array(PackedStringArray(["%.3f" % _step_ms[index],_job_names[index],"%.3f" % _job_ms[index],str(_waiting[index]),str(_residents[index]),str(_creatures[index]),"%.3f" % _yard_ms[index],str(_ticks[index]),str(_in_flight[index]),str(_generated[index])]))
 		for column in range(RENDER_MONITORS.size()): row.append(str(_render[index*RENDER_MONITORS.size()+column]))
-		row.append_array(PackedStringArray([str(_drawn[index]),_arrived[index]]))
+		row.append_array(PackedStringArray([str(_drawn[index]),_arrived[index],"%.3f" % _resident_ms[index],"%.3f" % _listeners_ms[index]]))
 		file.store_line(",".join(row))
 	print("PLAY rows: %s" % path)

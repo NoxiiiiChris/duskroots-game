@@ -2256,6 +2256,51 @@ no input in 178 samples).
   it by the last job's length. No frame over a refresh was led by the step
   alone.
 
+**The first ticks, narrowed without a window** (2026-10-14, three headless
+walks of the first 215 s with the installed editor build; a headless run
+keeps everything on the main thread and its times are not a release
+build's, so only what leads and what does not is taken from them;
+`h1_headless_walk`, `h2_headless_profile`, `h3_headless_walk`):
+
+- MEASURED (h1; the tool names what arrived in each row since
+  `3026bb79b`): the heavy ticks hold arrivals of every kind, not of one:
+  Slimes (79 of 150 arrivals; the arrival's tick at a median 11.0 ms
+  against 4.8 ms for a tick away from one), Fadenfuchs (13.0), Moosling
+  (11.9), and the lump a Slime spits (7.8, up to 24.4). So the shared
+  mechanism, as the user's rule asks.
+- DISPROVEN (h3; the tool's columns `resident_ms` and `listeners_ms`): the
+  chunk that becomes resident beside an arrival. The world's own part of
+  such a tick is a median 0.42 ms (p90 0.61; placing a chunk's props at
+  most 1.6 ms); in the tick of 20.7 ms with two Slimes arriving it is
+  0.4 ms.
+- MEASURED (h2, the engine's script profiler in windows of one second,
+  `profile_peaks.py --actors`): no single function carries it. A window
+  that holds two heavy ticks has 20 ms more own time in the bodies'
+  scripts than the median window, spread over many functions; the largest
+  single ones are under 2.5 ms. The profiler also counts the generation
+  workers' functions into a window, so a window's whole sum says nothing
+  about the main thread.
+- READ: the lump is made in the tick of the Slime that spits
+  (`MobDirector._on_slime_spat`: the node, its sprite and its material in
+  the physics tick); every other kind comes through a job of the world's
+  step and its first physics tick follows. An inventory of what a
+  creature's first ticks run (an explorer agent's read, the lines not yet
+  re-read): a Slime is dressed twice at its arrival (`_ready` with no
+  element, then its real form with its halo material and light), the
+  feet's first landings each repeat world reads, and
+  `GroundCoverProps.on_paving` asks the scene tree for a group on every
+  call.
+- Next, without a window: time one body's first tick piece by piece (a
+  headless harness that spawns a Slime, a fox, a Moosling and a lump
+  through the real spawn functions and stamps its own first three ticks),
+  then fix what leads in the shared mechanism and prove it with the walk.
+- READ beside it, not a matter of speed: a Glutkäfer's first patrol leg
+  and a Kieselmolch's first wander goal are computed before the spawner
+  has set the body's place and home, so they aim at the world's origin
+  (`FragmentMob._ready` enters the first state; the spawner sets
+  `global_position` and `home` after `add_child`). Handed to the user as
+  its own task; nothing of it was changed here.
+
 **The Animation Lab is gone** (`4c21b2f85`; the user in this session: the
 Lab reached with F6 and the whole debug menu are removed completely; asked:
 the F6 panel with all its tabs, and the body's showcase state too). The
