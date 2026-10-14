@@ -780,14 +780,20 @@ Open:
   the list above; item 1 found and fixed (the log's section "2026-10-14,
   evening": a new creature's second motion test swept from the world's
   origin; w2 has no physics step of 8 ms in its nodes' ticks).
-  0. Codex's reads owed, scheduled by the handing session in its background
-     (they die with it): k (`~/godot-build/readings/tools/codex_k_prompt.md`:
-     the commits `a5f8d7e2a`, `f4b213c89`, `e13b10dba`, `ec1fb4a44` and the
-     stall thesis) from 22:14, then l (`codex_l_prompt.md`: the Ancients'
-     ground-set design). Answers at `~/godot-build/readings/2026-10-14/
-     codex_k_out.md` and `codex_l_out.md`; a missing one is asked again
-     (`codex_when.sh`, `codex_after.sh`). Every finding is checked in the
-     code before anything is changed.
+  0. Codex's reads owed, handed over on the user's word (the handing
+     session's schedule was stopped, nothing of it runs): the next session
+     schedules them in its own background as its first step: k
+     (`~/godot-build/readings/tools/codex_k_prompt.md`: the commits
+     `a5f8d7e2a`, `f4b213c89`, `e13b10dba`, `ec1fb4a44` and the stall
+     thesis) with `codex_when.sh 202610142214 ...` (Codex's usage limit ends
+     at 22:13 that day; a later start needs no wait), then l
+     (`codex_l_prompt.md`: the Ancients' ground-set design) with
+     `codex_after.sh` on k's answer. Answers at
+     `~/godot-build/readings/2026-10-14/codex_k_out.md` and
+     `codex_l_out.md`; `codex_k_log.txt` holds the first try that hit the
+     limit. A read that ends on the limit again is scheduled again. Every
+     finding is checked in the code before anything is changed. The
+     fragment fix session's short read comes after l.
   1. The fragment and cave mobs' spawner (`fragment_spawner.gd`) belongs to
      the session "Fix fragment mobs' first state computed at the world
      origin" (told 2026-10-14): once it places them before `add_child`
