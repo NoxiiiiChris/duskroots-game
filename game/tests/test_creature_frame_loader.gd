@@ -129,15 +129,19 @@ func sources() -> void:
 				silent.append("%s: %s" % [path.get_file(),function])
 	check(strangers.is_empty(),"no script outside the known builders builds sprite frames (%s): a creature's library goes through CreatureFrameLoader" % ", ".join(strangers))
 	check(silent.is_empty(),"a class says so to the loader wherever it builds its library on first use (%s)" % ", ".join(silent))
-	# The scan tells a build on use from the build itself.
-	var probe := _functions("static func build_library(root: String) -> void:\n\tSpriteFrames.new()\nfunc show() -> void:\n\t# fx_frames_of(a,b,c)\n\tpass\nfunc late() -> void:\n\tfx_frames_of(a,b,c)\n")
-	check(_builds(probe["build_library"]) and not _builds(probe["show"]) and _builds(probe["late"]) and probe.size()==3,"the scan reads a file function by function, comments left out")
+	# The scan tells a build on use from the build itself; a marker in a
+	# line's comment does not count (Codex, read j of 2026-10-14), a # in a
+	# string does not end the code.
+	var probe := _functions("static func build_library(root: String) -> void:\n\tSpriteFrames.new()\nfunc show() -> void:\n\t# fx_frames_of(a,b,c)\n\tpass\nfunc late() -> void:\n\tfx_frames_of(a,b,c)\n"
+		+"func noted() -> void:\n\tfx_frames_of(a,b,c) # CreatureFrameLoader.built_on_use(root)\nfunc tinted() -> void:\n\tvar tint := \"#fff\"; fx_frames_of(a,b,c)\n")
+	check(_builds(probe["build_library"]) and not _builds(probe["show"]) and _builds(probe["late"]) and _builds(probe["noted"]) and not str(probe["noted"]).contains(BUILT_ON_USE)
+		and _builds(probe["tinted"]) and probe.size()==5,"the scan reads a file function by function, comment lines and a line's comment left out")
 
 func _builds(code: String) -> bool:
 	return BUILDER_CALLS.any(func(call: String) -> bool: return code.contains(call))
 
 ## A script's code by function (what stands before the first one under ""),
-## without its comment lines.
+## without its comment lines and without the comment that ends a line.
 static func _functions(code: String) -> Dictionary:
 	var found := {"":""}
 	var current := ""
@@ -148,9 +152,24 @@ static func _functions(code: String) -> Dictionary:
 		if head.begins_with("func "):
 			current = head.trim_prefix("func ").get_slice("(",0)
 			found[current] = ""
-		found[current] += line+"\n"
+		found[current] += _code_of(line)+"\n"
 	if str(found[""]).is_empty(): found.erase("")
 	return found
+
+## A line without its comment: the text before the first # that stands
+## outside a string.
+static func _code_of(line: String) -> String:
+	var quote := ""
+	var index := 0
+	while index<line.length():
+		var character := line[index]
+		if not quote.is_empty():
+			if character=="\\": index += 1
+			elif character==quote: quote = ""
+		elif character=="\"" or character=="'": quote = character
+		elif character=="#": return line.substr(0,index)
+		index += 1
+	return line
 
 static func _scripts(folder: String) -> PackedStringArray:
 	var found := PackedStringArray()
