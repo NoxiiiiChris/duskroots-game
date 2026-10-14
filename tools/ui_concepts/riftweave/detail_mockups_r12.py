@@ -43,7 +43,8 @@ PANEL_X, PANEL_W = 20, m.W - 40
 PANEL_H = m.H - PANEL_TOP - 16
 LEFT_X, MID_X, RIGHT_X = 60, 410, 930
 MID_W, RIGHT_W = 480, 450
-WAY_DX = 126                     # screen pixels between the discs of a root's way
+LEVEL_H, LEVEL_GAP = 46, 6       # screen pixels of a spell level's plaque and the gap below it
+WAY_DX = 126                    # screen pixels between the discs of a root's way
 RUNE_BODY = 2                   # screen pixels per rune texel in running text
 RUNE_TITLE = 4
 FLIP = (1.0, 1.0, 0.62, 0.28, 0.04, 0.28, 0.62, 1.0, 1.0)   # the panel's width share per beat; the face changes at the edge
@@ -305,11 +306,11 @@ def spell_front(key: str) -> Image.Image:
     y += 34
     for i, level in enumerate(spell["levels"]):
         reached = i + 2 <= progress["level"]
-        canvas.alpha_composite(nine("plaque", MID_W, 50), (x, y))
-        m.paste(canvas, (q.GEM_FULL if reached else q.PART["gem_empty"]).resize((26, 28), Image.NEAREST), x + 26, y + 25)
-        m.text(draw, (x + 50, y + 25), f"{i + 2}", 16, m.ELEMENT_RAMP[4] if reached else m.GREY, anchor="lm")
-        m.text(draw, (x + 74, y + 25), level["de"], 16, m.PALE if reached else m.GREY, anchor="lm", bold=False)
-        y += 56
+        canvas.alpha_composite(nine("plaque", MID_W, LEVEL_H), (x, y))
+        m.paste(canvas, (q.GEM_FULL if reached else q.PART["gem_empty"]).resize((26, 28), Image.NEAREST), x + 26, y + LEVEL_H // 2)
+        m.text(draw, (x + 50, y + LEVEL_H // 2), f"{i + 2}", 16, m.ELEMENT_RAMP[4] if reached else m.GREY, anchor="lm")
+        m.text(draw, (x + 74, y + LEVEL_H // 2), level["de"], 16, m.PALE if reached else m.GREY, anchor="lm", bold=False)
+        y += LEVEL_H + LEVEL_GAP
     cost = m.DATA["tree"]["spell_levels"][progress["level"] - 1]["cost"]["de"]
     wrapped(draw, (x, y + 6), f"{STRINGS['COST']['de']} für Stufe {progress['level'] + 1}:  {cost}", 16, MID_W, m.GREY)
     imprint_and_deeds(canvas, key, spell["imprint"][m.ELEMENT]["de"])

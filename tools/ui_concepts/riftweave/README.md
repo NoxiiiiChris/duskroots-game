@@ -21,6 +21,7 @@ screen gets its own export tools when it is built.
 | `tree_mockups_r5.py` | Round 5: the drawn root system (node places read from the drawing, veins lit per root), the stepped darkening into the soil |
 | `tree_mockups_r6.py` | Round 6: the detail screen after scrolling (the tree as a strip with the chosen strand; the panel's front and back from the cut parts of sheet P3, texts from the tree's data) |
 | `detail_mockups_r12.py` | Round 12: the detail area worked out (a keystone's front and back, a node with stages, a rune node, the panel turning, the strip with the world at its left), from the evened P3 frames of `tools/riftweave/parts_cut.py`. Usage in its docstring; the world stand-in is `Claude outputs/shadow-compare/noon_zoom21__1_split.png` in the main checkout |
+| `panel_face_r13.py` | Round 13: the detail panel's face less smooth (slate, pulsing veins in the gutters, spores, light disc, let-in fields, the strand's relief), each alone and together on round 12's keystone front; without a slate picture it cuts a stand-in from the bed's deep stone |
 | `detail_parts_cut.py`, `tree_parts_cut_lib.py` | Review cut of the detail panel's parts sheet P3 (prompt `prompts/detail_parts_P3.md`) |
 | `codex_image.py` | Runs `codex exec` with a prompt file and attachments for one picture |
 | `concept_images.py`, `bed_images.py`, `tree_parts_sheet.py` | The prompts of the concept pictures, the beds and parts sheet T1 |
