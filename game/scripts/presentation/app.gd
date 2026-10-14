@@ -201,6 +201,8 @@ func _ready() -> void:
 	shared_preload = SharedPreload.new()
 	add_child(shared_preload)
 	warmup = RenderWarmup.new()
+	# The screens' canvas shaders are drawn behind the backdrop only.
+	warmup.covered = func() -> bool: return backdrop.visible
 	add_child(warmup)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))

@@ -21,6 +21,11 @@ extends SceneTree
 ##     after the limit, once, and process frames count from then on;
 ##   * the warm-up waits for that limit once, not once a material, and draws
 ##     everything again when the window draws again;
+##   * its canvas stage lies below the backdrop and draws only while the
+##     backdrop covers it, a subject is taken away uncounted when the cover
+##     goes, and a change of the 3D scale does not draw it again; every
+##     shader file of the game is drawn ahead (spatial or canvas_item), and
+##     the engine's own canvas program too;
 ##   * the reveal shows the ground's other shaders in its last frames (the
 ##     twins, or the files' shaders in a world that opens with a cut on),
 ##     gives them back when the load is cancelled there, begins again when
@@ -78,6 +83,8 @@ func run() -> void:
 	scripted()
 	drawn_frames()
 	warmup_in_an_idle_window()
+	warmup_canvas_covered()
+	warmup_reach()
 	reveal_forms()
 	await real_load()
 	print("LOAD TESTS: %d checks, %d failures" % [checks,failures])
@@ -106,12 +113,15 @@ func drawn_frames() -> void:
 	for step in range(DrawnFrames.IDLE_LIMIT+2): bare.frame(false)
 	check(headless.count()==start+DrawnFrames.IDLE_LIMIT+2 and not headless.idle(),"a run without a display counts its process frames and is never idle")
 
-## A warm-up of two plain materials on scripted counters, stepped by hand.
+## A warm-up of two plain materials and the engine's own canvas program on
+## scripted counters, stepped by hand.
 func _stage(clock: Clock) -> RenderWarmup:
 	var warm := RenderWarmup.new()
 	var list: Array[Dictionary] = []
 	for name: String in ["a","b"]: list.append({"name":name,"material":StandardMaterial3D.new(),"instanced":false})
 	warm.entries = list
+	var canvas: Array[Dictionary] = [{"name":RenderWarmup.DEFAULT_CANVAS,"material":null}]
+	warm.canvas_entries = canvas
 	warm.frames = clock.frames()
 	root.add_child(warm)
 	warm.set_process(false)
@@ -140,7 +150,7 @@ func warmup_in_an_idle_window() -> void:
 	check(warm.finished(),"and holds no load while it draws nothing")
 	clock.frame(true)
 	warm._process(0.0)
-	check(not warm.finished() and warm.drawn==0,"when it draws again, what was never drawn is drawn now")
+	check(not warm.finished() and warm.drawn==0 and warm.canvas_drawn==0,"when it draws again, what was never drawn is drawn now")
 	clock.frame(true)
 	steps = _step(warm,clock,true,limit)
 	check(warm.finished() and steps<DrawnFrames.IDLE_LIMIT,"and that finishes on drawn frames (%d)" % steps)
@@ -148,6 +158,67 @@ func warmup_in_an_idle_window() -> void:
 	warm._process(0.0)
 	check(warm.finished(),"what was drawn is not drawn a third time")
 	warm.free()
+
+## The canvas stage (2026-10-14): it draws only while the backdrop covers it,
+## below the backdrop's layer; a subject is taken away, uncounted, when the
+## cover goes; a change of the 3D picture's scale does not draw it again.
+func warmup_canvas_covered() -> void:
+	var limit := DrawnFrames.IDLE_LIMIT
+	var clock := Clock.new()
+	var warm := _stage(clock)
+	var cover := [false]
+	warm.covered = func() -> bool: return cover[0]
+	check(warm._canvas_layer.layer<SpaceBackdrop.LAYER,"the canvas stage lies below the backdrop")
+	var steps := _step(warm,clock,true,limit/4)
+	check(warm.drawn==warm.entries.size() and warm.canvas_drawn==0 and warm._canvas_subject==null and not warm.finished(),
+		"uncovered, nothing is drawn on the canvas and the load waits for it")
+	cover[0] = true
+	steps = _step(warm,clock,true,limit)
+	check(warm.finished() and warm.canvas_drawn==warm.canvas_entries.size() and steps<limit,"covered, it draws on drawn frames (%d)" % steps)
+	warm.free()
+	clock = Clock.new()
+	warm = _stage(clock)
+	cover[0] = true
+	warm.covered = func() -> bool: return cover[0]
+	warm._process(0.0)
+	var shown := warm._canvas_subject!=null
+	cover[0] = false
+	warm._process(0.0)
+	clock.frame(true)
+	warm._process(0.0)
+	check(shown and warm._canvas_subject==null and warm.canvas_drawn==0,"a subject shown when the cover goes is taken away and not counted")
+	cover[0] = true
+	_step(warm,clock,true,limit)
+	var counted := warm.canvas_drawn
+	root.scaling_3d_scale = RenderWarmup.SCALED_STAGE
+	warm._process(0.0)
+	check(warm.drawn==0 and warm.canvas_drawn==counted,"a change of the 3D scale draws the world's materials again, not the canvas")
+	root.scaling_3d_scale = 1.0
+	warm.free()
+
+## Every shader file of the game is drawn ahead: a spatial one in the hidden
+## stage, a canvas_item one on the UI's canvas; and the engine's own canvas
+## program too (a shader elsewhere would compile at its first draw in play).
+func warmup_reach() -> void:
+	var spatial: Array = RenderWarmup.collect().map(func(entry: Dictionary) -> String: return entry.name)
+	var canvas: Array = RenderWarmup.collect_canvas().map(func(entry: Dictionary) -> String: return entry.name)
+	var missing := PackedStringArray()
+	var files := _shader_files("res://")
+	for path: String in files:
+		var shader := load(path) as Shader
+		var drawn := spatial if shader!=null and shader.get_mode()==Shader.MODE_SPATIAL else canvas if shader!=null and shader.get_mode()==Shader.MODE_CANVAS_ITEM else []
+		if not drawn.has(path): missing.append(path)
+	check(not files.is_empty() and missing.is_empty(),"every shader file of the game is drawn ahead (%d files; not: %s)" % [files.size(),", ".join(missing)])
+	check(canvas.has(RenderWarmup.DEFAULT_CANVAS),"the engine's own canvas program is drawn ahead")
+
+## Every shader file below `folder`, the addons left out.
+static func _shader_files(folder: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension()==RenderWarmup.SHADER_EXTENSION: found.append(folder.path_join(file))
+	for sub: String in DirAccess.get_directories_at(folder):
+		if folder.path_join(sub)!="res://addons": found.append_array(_shader_files(folder.path_join(sub)))
+	return found
 
 ## The ground's shader on `material` in each frame of a bare world's reveal:
 ## true where it is the twin. `cancel_at` cancels the load after that poll;
