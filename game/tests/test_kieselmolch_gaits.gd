@@ -35,7 +35,7 @@ func _steps(seconds: float, newt: Kieselmolch, seen: Dictionary, states: Diction
 func run() -> void:
 	for size: float in SIZES:
 		var newt := Kieselmolch.new()
-		newt.configure(Entity.create("test@newt","kieselmolch",1,"earth","wild",Kieselmolch.MAX_HEALTH),null,_ground,7,size)
+		newt.configure(Entity.create("test@newt","kieselmolch",1,"earth","wild",Kieselmolch.MAX_HEALTH),null,_ground,7,Vector3.ZERO,size)
 		root.add_child(newt)
 		var label := "size %.2f" % size
 		_check(newt.stride!=null and newt.walker!=null,"%s: its export brings planned gaits" % label)

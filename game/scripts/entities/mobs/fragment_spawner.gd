@@ -212,12 +212,15 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	var record := Entity.create(entity_id,kind,1,_element(kind),str(rule.faction),
 		float(rule.health)*pow(size,FragmentMob.HEALTH_EXPONENT))
 	mob.name = kind.capitalize()+"_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
-	mob.configure(record,director.player,director.ground,int(spawn.rng),size)
+	mob.configure(record,director.player,director.ground,int(spawn.rng),hit.position,size)
 	if str(rule.faction)=="hostile":
 		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.builds.near_light(point)
+	# Placed before it comes into the world: its first state reads its place,
+	# and its body's first transform in the physics server is its spawn point
+	# (a kinematic body takes only its first one at once; a later one is swept
+	# from the world origin to the spawn point in the next step).
+	mob.position = to_local(hit.position)
 	add_child(mob)
-	mob.global_position = hit.position
-	mob.home = hit.position
 	mob.defeated.connect(_on_defeated.bind(id,kind))
 	record.damaged.connect(DamageNumbers.on_creature.bind(mob,mob.body_height))
 	MobBars.track(self,record,mob,mob.body_height,mob.fights_player)
