@@ -793,7 +793,15 @@ Open:
      origin" (told 2026-10-14): once it places them before `add_child`
      (best through `ActorContact.enter`), a walk's `placed_late` is empty;
      until then they are held and noted. Then `test_cave_creatures` can
-     refuse `placed_late` too.
+     refuse `placed_late` too. Agreed with it by message (2026-10-14,
+     evening): it keeps `fragment_spawner.gd`, `fragment_mob.gd` and
+     `fadenfuchs.gd` (its worktree `fragment-first-state`, a test
+     `test_spawn_place` that compares each kind's server transform with its
+     node's); it does not touch `_spawn_fadenfuchs` and
+     `ElementalActor.spawn`, which `ec1fb4a44` changed here; after this
+     branch's merge it moves its spawner onto `ActorContact.enter`. It asks
+     the performance contact before every Godot start and wants one short
+     Codex read after k and l.
   2. An Ancient's ground sets (the user's decision of 2026-10-14, design in
      `codex_l_prompt.md`): with Codex's answer, the design and its open
      choices go to the user (AskUserQuestion: the horizon, the release
