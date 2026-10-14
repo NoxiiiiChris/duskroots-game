@@ -1,0 +1,87 @@
+# Git workflow across machines
+
+How Duskroots is developed on several machines through one private GitHub
+repository. Decided by the user on 2026-10-14; the rules in
+[CLAUDE.md](../../CLAUDE.md) stay binding and win on conflict. Setting up a
+machine: [new-machine-setup.md](new-machine-setup.md).
+
+## Machines and remote
+
+| Machine | Role |
+|---|---|
+| macOS (main machine) | Godot editor, art, Blender pipeline, scenes, client work, most Claude sessions |
+| Linux home server (Debian VM on Proxmox/Unraid) | Claude Code under the same rules as on the Mac, headless builds and tests, later the dedicated server and long runs |
+| Windows (later) | client compatibility and tests; documented, not set up yet |
+
+- Remote: the private GitHub repository `duskroots-game`, reached over SSH,
+  default branch `main`.
+- On GitHub: `main` and every branch with work not yet in `main`. Branches
+  already merged stay local.
+- Git LFS holds every `.blend` and `.glb` (`.gitattributes`). Earlier versions
+  stay plain blobs; the history is never rewritten.
+
+## Conventions
+
+- Branches: `feature/<name>` for a phase or package, `research/<name>` for
+  experiments. One branch per phase or package, one commit per work package.
+- Worktrees live in `.claude/worktrees/<name>` (ignored).
+- Commit messages: `Area: what changed` (for example
+  `Performance: the evening's readings ...`), plus the co-author line of the
+  tool that wrote the commit.
+- Merges into `main` happen only after the user says so. No direct work on
+  `main` beyond that.
+- Never: force-push, `git reset --hard`, `git clean`, `git checkout -- .`,
+  `git restore .`, history rewrites, tags or releases without an explicit
+  order of the user.
+
+## Start of work
+
+1. `git status`: what is uncommitted, and whose is it? Uncommitted changes of
+   someone else are never committed, stashed or discarded.
+2. `git fetch --prune`.
+3. Compare the branch with its remote: `git status -sb` shows ahead and
+   behind.
+4. Update only from a clean tree: `git pull --ff-only` on `main`,
+   `git pull --rebase` on your own branch while its commits are not on the
+   remote yet. A divergence that neither resolves is reported, not forced.
+5. New work gets a new branch (or worktree) from the updated `main`.
+
+## End of work
+
+1. Run the tests of the affected modules and a parse check of the changed
+   files (CLAUDE.md, "Working lean"); the full suite only on the user's word.
+2. Read `git diff` yourself against CLAUDE.md.
+3. Stage only the files of the task, by name.
+4. No secrets, builds, saves or caches in the diff.
+5. Commit, then push the branch: `git push -u origin <branch>`.
+6. Check: `git status -sb` shows no ahead or behind.
+
+## Changing machines
+
+- Machine A commits and pushes everything before machine B starts on the same
+  branch. Machine B fetches and pulls first.
+- A branch is worked on by one machine and one session at a time. Parallel
+  sessions use parallel branches.
+- The same uncommitted state is never edited on two machines.
+- Conflicts are explained from their cause and resolved with the user, never
+  by overwriting one side. A conflict in an LFS file (`.blend`, `.glb`) is a
+  choice of one version, asked of the user.
+
+## What stays outside Git
+
+Ignored by `.gitignore`: Godot caches (`.godot/`), `build/` and other export
+output, logs, local saves, editor files, `.env`, keys, the production
+`server.toml` (only `server.example.toml` is committed), `.mcp.json` and
+Claude Code's machine-local state (`.claude/worktrees/`,
+`.claude/settings.local.json`).
+
+Not in the repository at all, so each machine needs its own copy or setup:
+
+- secrets (the ElevenLabs key in `~/.config`, SSH keys, later the Steam Web
+  API key);
+- the engine build `.tools/Godot.app` (built by
+  `tools/perf/build_patched_godot.py`);
+- Claude Code's user-level setup: the project memory under
+  `~/.claude/projects/`, the mods in `~/mods/` (`duskroot-guard`,
+  `workflow-core` with the model map and the limit of two parallel
+  subagents), the GodotPrompter and Codex plugins and the Codex CLI.

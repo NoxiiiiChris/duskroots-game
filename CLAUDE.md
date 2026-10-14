@@ -36,7 +36,11 @@ decisions and specifications are in `Documentation/plan/`, the current state in
 ## Hard rules
 
 - **Git:** one branch or worktree per phase, a commit per work package. Merge
-  into `main` only after the user says so.
+  into `main` only after the user says so. Several machines share the private
+  GitHub remote `origin`: fetch and read the status before work, push the
+  branch when a package is committed, one machine per branch at a time; never
+  force-push, hard-reset, clean, rewrite history or tag without an explicit
+  order (`Documentation/development/git-workflow.md`).
 - **Preserve physics, movement and input** unless the user asked for the change.
 - **Saves:** never overwrite, delete or silently migrate a player's saves;
   worlds the game can no longer load are listed and left untouched.
@@ -167,5 +171,6 @@ Never read `graph.json` or `GRAPH_REPORT.md` into the context and never run
 |---|---|
 | Creature and art rules (loaded with matching files) | `.claude/rules/art-and-creatures.md` |
 | Pipeline state and decisions | `docs/pipeline/README.md` |
+| Git across machines, setting up a machine | `Documentation/development/` |
 | Code graph details and the document layer | `tools/code_graph/README.md` |
 | Retired setup (Codex era) | `.claude/archive/codex-legacy/` |
