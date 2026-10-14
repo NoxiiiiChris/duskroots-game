@@ -1,8 +1,8 @@
 # Setting up a new machine
 
 Steps to bring a machine to a working clone of `duskroots-game`. The daily
-rules are in [git-workflow.md](git-workflow.md). `<owner>` is the GitHub
-account that owns the repository.
+rules are in [git-workflow.md](git-workflow.md). The repository is
+`git@github.com:NoxiiiiChris/duskroots-game.git` (private).
 
 Rules for every machine:
 
@@ -23,12 +23,12 @@ ssh-keygen -t ed25519 -C "duskroots-mac"
 ssh-add --apple-use-keychain ~/.ssh/id_ed25519
 gh auth login                     # interactive, by the user
 gh ssh-key add ~/.ssh/id_ed25519.pub --title "duskroots-mac"
-ssh -T git@github.com             # "Hi <owner>! You've successfully authenticated"
-git clone git@github.com:<owner>/duskroots-game.git Farming
+ssh -T git@github.com             # "Hi NoxiiiiChris! You've successfully authenticated"
+git clone git@github.com:NoxiiiiChris/duskroots-game.git Farming
 ```
 
 The main Mac already holds the repository; it only gets `origin`
-(`git remote add origin git@github.com:<owner>/duskroots-game.git`).
+(`git remote add origin git@github.com:NoxiiiiChris/duskroots-game.git`).
 
 Engine: `python3 tools/perf/build_patched_godot.py` builds the patched Godot
 4.6 into `.tools/Godot.app` (source in `~/godot-build`, see
@@ -44,7 +44,7 @@ git lfs install
 ssh-keygen -t ed25519 -C "duskroots-homeserver"
 cat ~/.ssh/id_ed25519.pub         # add on github.com: Settings > SSH and GPG keys
 ssh -T git@github.com
-git clone git@github.com:<owner>/duskroots-game.git Farming
+git clone git@github.com:NoxiiiiChris/duskroots-game.git Farming
 ```
 
 Engine: **open.** The decision is the patched Godot 4.6 on every machine
@@ -63,7 +63,7 @@ git lfs install
 ssh-keygen -t ed25519 -C "duskroots-windows"
 cat ~/.ssh/id_ed25519.pub                 # add on github.com: Settings > SSH and GPG keys
 ssh -T git@github.com
-git clone git@github.com:<owner>/duskroots-game.git Farming
+git clone git@github.com:NoxiiiiChris/duskroots-game.git Farming
 ```
 
 - Symlinks: three are tracked (`promo/tiktok/public/game_audio`, and

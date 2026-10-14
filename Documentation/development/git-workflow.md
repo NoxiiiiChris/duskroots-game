@@ -13,8 +13,9 @@ machine: [new-machine-setup.md](new-machine-setup.md).
 | Linux home server (Debian VM on Proxmox/Unraid) | Claude Code under the same rules as on the Mac, headless builds and tests, later the dedicated server and long runs |
 | Windows (later) | client compatibility and tests; documented, not set up yet |
 
-- Remote: the private GitHub repository `duskroots-game`, reached over SSH,
-  default branch `main`.
+- Remote `origin`: the private GitHub repository
+  `git@github.com:NoxiiiiChris/duskroots-game.git`, reached over SSH, default
+  branch `main`. First push 2026-10-14.
 - On GitHub: `main` and every branch with work not yet in `main`. Branches
   already merged stay local.
 - Git LFS holds every `.blend` and `.glb` (`.gitattributes`). Earlier versions
