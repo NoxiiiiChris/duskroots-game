@@ -9,8 +9,11 @@ beat:
 - spores: a few motes of sheet L1 drift over the face (sprites switched by script, no particles);
 - light: a stepped additive light disc in the element's colour behind the medallion, the three
   columns as darker fields let into the stone, the strand's glyph pressed in as a faint relief
-  (all static).
-Everything lies between the frame and the text; the text stays on top.
+  (all static);
+- rough: the card's and plaques' plain faces become the same slate, lighter by as much as
+  their faces were (user 2026-10-14, after seeing the four together).
+Everything lies between the frame and the text; the text stays on top. The approved slate is
+the user's ChatGPT picture `2026-10-14_chatgpt_tree_panel_face_S1_r1.png`.
 
 Usage: panel_face_r13.py <worktree> <out dir> <parts T1 dir> <world capture> <roots dir> <bed dir>
        <parts P3 dir> <life L1 dir> [slate picture]
@@ -29,6 +32,8 @@ import tree_mockups as m
 sys.path.insert(0, str(m.ROOT / "tools/ability_icons"))
 import parts_export  # noqa: E402
 
+NINE = d.nine                     # round 12's frame helper, kept apart from the stand-in page() puts in its place
+ROUGH_PARTS = ("plaque", "card")  # the parts whose plain face becomes slate with the trick "rough"
 LIFE = {path.stem: Image.open(path).convert("RGBA") for path in Path(sys.argv[8]).glob("*.png") if path.stem != "preview"}
 SLATE = Path(sys.argv[9]) if len(sys.argv) > 9 else None
 DATE = "2026-10-14"
@@ -75,19 +80,44 @@ def slate_texture() -> Image.Image:
     return parts_export.snapped(Image.open(SLATE).convert("RGB"), SLATE_ART, SLATE_TONES)
 
 
+def face_tones(name: str) -> set:
+    source, corner = d.PART[f"{name}_nine"], d.FRAMES[name]["corner"]
+    return {source.getpixel((x, y)) for x in range(corner, source.width - corner) for y in range(corner, source.height - corner)}
+
+
+def brightness(tones: set) -> float:
+    return sum(sum(tone[:3]) for tone in tones) / (3 * len(tones))
+
+
+def hollow(name: str, width: int, height: int) -> Image.Image:
+    """Frame `name` with its face cut out (the face tones of its compact source made clear)."""
+    if f"{name}_hollow_nine" not in d.PART:
+        face = face_tones(name)
+        clear = d.PART[f"{name}_nine"].copy()
+        for y in range(clear.height):
+            for x in range(clear.width):
+                if clear.getpixel((x, y)) in face:
+                    clear.putpixel((x, y), (0, 0, 0, 0))
+        d.PART[f"{name}_hollow_nine"] = clear
+        d.FRAMES[f"{name}_hollow"] = d.FRAMES[name]
+    return NINE(f"{name}_hollow", width, height)
+
+
 def hollow_slab(width: int, height: int) -> Image.Image:
-    """The panel's frame with its face cut out (the face tones of the compact source made clear)."""
-    source = d.PART["slab_nine"]
-    corner = d.FRAMES["slab"]["corner"]
-    face = {source.getpixel((x, y)) for x in range(corner, source.width - corner) for y in range(corner, source.height - corner)}
-    clear = source.copy()
-    for y in range(source.height):
-        for x in range(source.width):
-            if clear.getpixel((x, y)) in face:
-                clear.putpixel((x, y), (0, 0, 0, 0))
-    d.PART["slab_hollow_nine"] = clear
-    d.FRAMES["slab_hollow"] = d.FRAMES["slab"]
-    return d.nine("slab_hollow", width, height)
+    return hollow("slab", width, height)
+
+
+def rough(name: str, width: int, height: int, slate: Image.Image) -> Image.Image:
+    """A plaque or card whose plain face became slate, as much lighter than the panel's as its face was
+    (user 2026-10-14: the plaques get a rough face too)."""
+    lift = brightness(face_tones(name)) / brightness(face_tones("slab"))
+    face = tiled(slate, width, height).convert("RGB").point(lambda value: min(255, round(value * lift))).convert("RGBA")
+    frame = hollow(name, width, height)
+    out = Image.new("RGBA", frame.size, (0, 0, 0, 0))
+    inside = NINE(name, width, height).getchannel("A")  # the part's own outline: the face fills only inside it
+    out.paste(face.crop((0, 0) + frame.size), (0, 0), inside)
+    out.alpha_composite(frame)
+    return out
 
 
 def tiled(texture: Image.Image, width: int, height: int) -> Image.Image:
@@ -126,7 +156,8 @@ class Face:
     def __init__(self, tricks: set) -> None:
         self.tricks = tricks
         self.frame = hollow_slab(d.PANEL_W, d.PANEL_H)
-        base = tiled(slate_texture(), d.PANEL_W, d.PANEL_H) if "slate" in tricks else d.nine("slab", d.PANEL_W, d.PANEL_H)
+        self.slate = slate_texture()
+        base = tiled(self.slate, d.PANEL_W, d.PANEL_H) if "slate" in tricks else NINE("slab", d.PANEL_W, d.PANEL_H)
         if "light" in tricks:
             base = self.fields_and_relief(base)
             base = self.lit(base)
@@ -220,6 +251,8 @@ def page(face: Face, beat: int) -> Image.Image:
     def nine(name: str, width: int, height: int) -> Image.Image:
         if name == "slab" and (width, height) == (d.PANEL_W, d.PANEL_H):
             return face.picture(beat)
+        if "rough" in face.tricks and name in ROUGH_PARTS:
+            return rough(name, width, height, face.slate)
         return original(name, width, height)
 
     d.nine = nine
@@ -250,7 +283,8 @@ def main() -> None:
     m.OUT.mkdir(parents=True, exist_ok=True)
     tag = "schiefer" if SLATE else "schiefer_platzhalter"
     variants = {"vorher": set(), tag: {"slate"}, "adern": {"veins"}, "sporen": {"spores"},
-                "licht_felder": {"light"}, "alle": {"slate", "veins", "spores", "light"}}
+                "licht_felder": {"light"}, "alle": {"slate", "veins", "spores", "light"},
+                "alle_raue_plaketten": {"slate", "veins", "spores", "light", "rough"}}
     for name, tricks in variants.items():
         face = Face(tricks)
         still = page(face, 3)
