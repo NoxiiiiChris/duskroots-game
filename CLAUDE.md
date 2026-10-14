@@ -38,7 +38,8 @@ decisions and specifications are in `Documentation/plan/`, the current state in
 - **Git:** one branch or worktree per phase, a commit per work package. Merge
   into `main` only after the user says so. Several machines share the private
   GitHub remote `origin`: fetch and read the status before work, push the
-  branch when a package is committed, one machine per branch at a time; never
+  branch after every commit and `main` after every merge into it (no commit
+  stays local only), one machine per branch at a time; never
   force-push, hard-reset, clean, rewrite history or tag without an explicit
   order (`Documentation/development/git-workflow.md`).
 - **Preserve physics, movement and input** unless the user asked for the change.

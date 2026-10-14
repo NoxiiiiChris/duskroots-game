@@ -54,7 +54,9 @@ machine: [new-machine-setup.md](new-machine-setup.md).
 2. Read `git diff` yourself against CLAUDE.md.
 3. Stage only the files of the task, by name.
 4. No secrets, builds, saves or caches in the diff.
-5. Commit, then push the branch: `git push -u origin <branch>`.
+5. Commit, then push the branch: `git push -u origin <branch>`. After a
+   merge into `main` (on the user's word), push `main` too. No commit stays
+   on one machine only.
 6. Check: `git status -sb` shows no ahead or behind.
 
 ## Changing machines
