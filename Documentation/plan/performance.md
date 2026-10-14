@@ -724,7 +724,28 @@ Open:
   entered); the scripts' frames read from the rows taken (a creature's
   first ticks lead, and the place repeats them). The Animation Lab was
   removed on the user's word (`4c21b2f85`).
-  **Order from here, as of 2026-10-14:**
+  **Order from here, as of 2026-10-14 (afternoon, handed to a fresh
+  session):**
+  0. In the worktree, uncommitted: the cave's libraries asked for at the
+     way in (`world_spaces.gd`, `mob_director.gd`,
+     `creature_frame_loader.gd` `held`, a check in
+     `test_creature_frame_loader.gd`) and a fix of `--first-ticks`
+     (`measure_play.gd`: the stamps kept in plain Arrays). Run
+     `test_creature_frame_loader`, `test_cave_travel`,
+     `test_cave_creatures` and a parse check, commit, let Codex read it,
+     then prove it with `count_run.sh ... --cave=20,60` (no wait between
+     "the cave ready" and "opening", the guard's `late` list empty).
+  0b. Codex's read `codex_j_prompt.md` (both theses on the first ticks,
+     the probe, the two fix commits) was scheduled for 17:13 with its
+     answer at `~/godot-build/readings/2026-10-14/codex_j_out.md`; the
+     fragment fix session waits to start its own Codex read until this one
+     is in (tell it "Codex frei").
+  0c. Built next on the user's word: the shared canvas warm-up
+     (`RenderWarmup` draws every canvas_item shader once on the UI's own
+     canvas behind the loading screen; the Rissgeflecht sessions are its
+     first users); an Ancient's ground sets near the figure only, loaded on
+     threads ahead, packed where sensible, never a main-thread read or an
+     empty frame (design with Codex first; memory read on the stages).
   1. **A creature's first ticks.** The ticks with the most physics scripts
      repeat at the same places of the walk (189.5 s and 205.4 s: 12.8 to
      20.4 ms in one tick, in z3 and z4): find the kind and the call (a

@@ -2301,6 +2301,58 @@ build's, so only what leads and what does not is taken from them;
   `global_position` and `home` after `add_child`). Handed to the user as
   its own task; nothing of it was changed here.
 
+**2026-10-14, afternoon: the first ticks stamped, the owed count runs**
+(files in `~/godot-build/readings/2026-10-14/` and `2026-10-13-night/`):
+
+- MEASURED (`h4_first_ticks`, headless; `measure_play.gd --first-ticks=3`
+  calls every arrival's nodes' first three physics ticks itself and stamps
+  them): a creature's own first tick costs many times its later ones:
+  SlimeBrain tick 1 median 1.18 / max 4.74 ms (later 0.06), Moosling 2.10 /
+  15.37 (later 0.14 to 0.39), Fadenfuchs 2.00 / 6.52 (later 0.16 to 0.36);
+  SlimeMotion and the lump stay small. But at the heaviest places most of
+  the tick lies outside the arriving creatures' own nodes: 205.6 s, two
+  Slimes: 21.80 ms = own 3.41 + the rest 18.39; 106.9 s: 22.85 = 7.88 +
+  14.97. Elsewhere the own part leads (a Moosling alone: 11.88 = 8.80 +
+  3.08). What "the rest" is, is open. READ, a thesis for it: adding a node
+  that physics-processes marks the engine's list of them dirty, and the next
+  physics step sorts all of them (`SceneTree::_process_group`,
+  `Node::is_greater_than`); our census counts only 20 to 59 scripted ones,
+  not the engine's own (an AudioStreamPlayer3D while it plays, ...). The
+  probe for it (`--probe-adds`, an empty physics node added every few
+  seconds, and the census with the engine's own ticked nodes) is written as
+  an edit script, not applied yet.
+- Count runs (the probe editor build, counting only), all with 0 compiles
+  in play and the guard's lists empty unless named:
+
+  | Run | Texture memory MB | Remark |
+  |---|---|---|
+  | c5, the built-in display (screen 1, picture 2940x1837, 3D scale 1.00) | 1,882 -> 2,854 | the window opened where it reads now |
+  | c6, ash (`--start=1,-19`) | 2,413 -> 2,871 | the creature times and cutaway switches differ from the noon walk's |
+  | c7, Gaiathyr's stage | **5,465** | every ground set loaded ahead since `c1b6664c2` |
+  | c8, Sylvaroth's stage | 1,311 | |
+  | c9, the earth Elemental's stage | 2,285 | |
+  | c10, a cave's passage (`--cave=20,60`, rift r.0.0) | 2,341 -> 2,772 | the cave was ready at 22.68 s, the player arrived at 23.58 s: **0.90 s waited for the creatures' libraries**; and the Glimmfalter's library was built on the main thread all the same (`late`), the run's longest frame 258.6 ms behind the dark raster |
+  | c11, the pause menu opened in play (`--menu=20,40`) | 1,904 -> 2,462 | its canvas program was compiled before the reading |
+
+- MEASURED (z4's compile history with its frame lines,
+  `compile_costs.py`): a draw with two canvas programs compiled took
+  12.7 ms, of it the canvas 10.7 ms (one reading); a draw with one spatial
+  program compiled took 11.7 to 17.7 ms, with two 21.9 to 28.2 ms (the
+  warm-up's own, before the reveal).
+- The user's decisions that afternoon (AskUserQuestion): a shared canvas
+  warm-up is built; an Ancient's ground sets are loaded as a hybrid of "only
+  the biomes near the figure, on threads ahead" and "cropped, packed sheets
+  where sensible", "bruchsicher" above all (a set that is not there yet must
+  never make a main-thread read or an empty picture); the clean z3 waits for
+  the user's word.
+- Built, not yet tested or committed (the fragment fix session held Godot):
+  the cave's libraries are asked for when the way in begins
+  (`MobDirector.ask_cave_libraries` from `WorldSpaces.enter`, through the
+  app's loader), and a loader neither loads nor builds again a library a
+  creature class holds already (`CreatureFrameLoader.held`), so the cave's
+  director finds them and lets the player in when the cave is ready; with a
+  check in `test_creature_frame_loader`.
+
 **The Animation Lab is gone** (`4c21b2f85`; the user in this session: the
 Lab reached with F6 and the whole debug menu are removed completely; asked:
 the F6 panel with all its tabs, and the body's showcase state too). The
