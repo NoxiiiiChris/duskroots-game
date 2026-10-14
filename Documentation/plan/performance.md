@@ -1,6 +1,6 @@
 # Performance clean-up plan
 
-State of 2026-10-13. Branch `feature/perf-streaming` (worktree
+State of 2026-10-14 (evening). Branch `feature/perf-streaming` (worktree
 `.claude/worktrees/perf-streaming`), not merged. This plan continues the
 code audit of 2026-10-09; the measuring log is
 `Documentation/progress/performance.md`, whose last sections are the
@@ -116,10 +116,16 @@ rebuild of that day. The user's directive for the work from here on is
 | `787511463` | `SharedPreload` loads every sound event's files on threads before a reveal |
 | `f5e6d36fe`, `5d5706ebf`, `0398fd98a` | `measure_play.gd`: `--minute`, the settle's longest frame, the guard's lists, the input walk's detours, per frame texture and buffer memory and what was drawn |
 | `bac6b751c` | The SessionStart hook's graph build ends at once while a play reading runs |
+| `a5f8d7e2a` | A cave's creature libraries asked for at the way in (`MobDirector.ask_cave_libraries`; a loader takes a library a class holds already as loaded: `CreatureFrameLoader.held`); `--first-ticks` keeps its stamps and gives a turn back in the next step |
+| `f4b213c89` | The loader guard's source scan reads a line's code without its trailing comment |
+| `f8ab88810` | `measure_play.gd`: `pre_ms` (the time before a step's first physics tick), `--probe-adds`, the census of the engine's physics list, the fragment mobs' arrivals |
+| `e13b10dba` | The shared canvas warm-up: `RenderWarmup` draws every canvas_item shader and the engine's own canvas program behind the space backdrop, in every command kind the screens use |
+| `ec1fb4a44` | Every creature enters the world at its place (`ActorContact.enter`), `ActorContact.hold_body` holds a physics body where its node stands (contact made, first settle, reset), `PlayerPlacement` for the player, `ActorContact.placed_late` with `test_actor_placement` and checks in `test_load_job`, `test_elemental` |
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 `test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`,
-`test_chunk_plans.gd`, `test_terrain_cast_shaders.gd`. Tools: `tests/measure_streaming.gd` (the walk),
+`test_chunk_plans.gd`, `test_terrain_cast_shaders.gd`,
+`test_actor_placement.gd`. Tools: `tests/measure_streaming.gd` (the walk),
 `tests/measure_terrain_shadows.gd` (the shadow steps and their pictures),
 `tests/measure_picture_cost.gd` (what each part of the picture costs),
 `tests/frame_phases.gd` (their shared phase stamps).
@@ -768,6 +774,59 @@ Open:
      the throwaway diagnostics out of the engine source, the editor and
      release targets rebuilt (`frame_probe.py off`, then the two older
      prints `off`).
+
+  **Order from here, as of 2026-10-14 (evening, handed to a fresh
+  session).** Done that evening: items 0, 0b and the canvas half of 0c of
+  the list above; item 1 found and fixed (the log's section "2026-10-14,
+  evening": a new creature's second motion test swept from the world's
+  origin; w2 has no physics step of 8 ms in its nodes' ticks).
+  0. Codex's reads owed, scheduled by the handing session in its background
+     (they die with it): k (`~/godot-build/readings/tools/codex_k_prompt.md`:
+     the commits `a5f8d7e2a`, `f4b213c89`, `e13b10dba`, `ec1fb4a44` and the
+     stall thesis) from 22:14, then l (`codex_l_prompt.md`: the Ancients'
+     ground-set design). Answers at `~/godot-build/readings/2026-10-14/
+     codex_k_out.md` and `codex_l_out.md`; a missing one is asked again
+     (`codex_when.sh`, `codex_after.sh`). Every finding is checked in the
+     code before anything is changed.
+  1. The fragment and cave mobs' spawner (`fragment_spawner.gd`) belongs to
+     the session "Fix fragment mobs' first state computed at the world
+     origin" (told 2026-10-14): once it places them before `add_child`
+     (best through `ActorContact.enter`), a walk's `placed_late` is empty;
+     until then they are held and noted. Then `test_cave_creatures` can
+     refuse `placed_late` too.
+  2. An Ancient's ground sets (the user's decision of 2026-10-14, design in
+     `codex_l_prompt.md`): with Codex's answer, the design and its open
+     choices go to the user (AskUserQuestion: the horizon, the release
+     rule, packing at export or at load); built "bruchsicher" (no
+     main-thread read, no empty frame), then a count run on Gaiathyr's stage.
+  3. The canvas warm-up's proof on the renderer: a count run with `--menu`
+     (no `CanvasShaderGLES3` compile in the reading) and `compile_costs.py`
+     on the frames where the canvas programs now compile.
+  4. Generation integer-deterministic (the user's decision relayed by the
+     session "Duskroot Multiplayer Anforderungen analysieren" [cff415] on
+     2026-10-14; split by messages with it): no new float quantization or
+     float comparison that decides topology in generation code; the integer
+     generator as its own package with golden records and the user's look
+     approval, its place in this order the user's; measure integer noise in
+     GDScript against FastNoiseLite built with `-ffp-contract=off`;
+     collision building kept separable from render meshing. cff415 writes
+     the spec (`coop-and-servers.md` §10.2) and a determinism test, asks
+     before every Godot start, builds nothing from `~/godot-build` without
+     word, and asks before a GitHub push (pack-objects load).
+  5. The clean z3 on the user's word; the owed z-runs then read the new
+     placement against z3 and z4.
+  6. The scripts' other frames (the process-led one of z3, the flush of
+     chunks leaving, the tick's growth with the creatures); a creature's
+     first tick is still 2 to 4 ms of real work (headless, editor build).
+  7. Five throwaway diagnostics in the engine source (`frame_probe.py`,
+     `shader_log.py`, `version_probe.py`, `tick_probe.py`,
+     `motion_probe.py`, each `off`) before anything is installed; the
+     editor and release targets rebuilt. The uninstalled builds with them:
+     `~/godot-build/godot/bin/godot.macos.editor.arm64`,
+     `~/godot-build/godot.release_tickprobe` (tick and motion probe),
+     `~/godot-build/godot.release_probe` (frame probe).
+  8. The merge into `main` on the user's word (the main checkout's one-line
+     change in `player.gd` blocks a fast-forward that touches it).
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -939,6 +998,22 @@ touches movement and input and needs the user's explicit release.
 - A search through the generator's climate cell by cell is too slow for
   kilometres: read the cheap noise layer first, the climate only where
   that passes.
+- A headless run with the editor build is no picture of play's spikes: its
+  main thread stalls off the CPU for 7 to 170 ms inside ordinary GDScript
+  (ObjectDB's spin lock in a debug build), the release template does not
+  (h9 against h12, 2026-10-14). Read the main thread's CPU beside the wall
+  (`tick_probe.py`), and take a spike's cause from a release run.
+- GDScript's profiler names its functions only with the debugger active
+  (`-d`); its frame data holds the workers' functions too, and it files
+  native calls under the wrong script.
+- The uninstalled builds' process name is lower case
+  (`godot.macos.editor.arm64`): `pgrep -fl Godot` misses them; use
+  `ps -Ao comm= | grep -i godot` as `run_play.sh` does.
+- `run_play.sh` refuses a locked session; macOS `sample` slows the sampled
+  main thread itself; `test_player_motion` runs with `--fixed-fps 60`.
+- A kinematic body (every CharacterBody3D) placed after it entered the tree
+  is swept by its next physics step from where it entered (GodotPhysics3D):
+  section 8, rule 10.
 
 ## 8. What new work must keep (the hand-over to other sessions, 2026-10-13)
 
@@ -966,12 +1041,18 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    what is missing; `tests/look_watch.gd` reads every node a test brings
    into the tree (see `test_elemental.gd`): a new creature's or prop's test
    uses it.
-3. **Canvas shaders (the UI's) are not drawn ahead.** A new screen's
-   shader compiles at that screen's first draw; what that costs is not
-   measured. The full screen leaves the graphics chip little room (busy
-   at a median 86 and 88 %, at most 91 %, at 60 FPS in the two long
-   readings of the evening): a new full-screen layer is read on the
-   renderer before it counts as done.
+3. **Canvas shaders (the UI's) are drawn ahead too** (since `e13b10dba`):
+   `RenderWarmup` draws every canvas_item shader file below
+   `CANVAS_FOLDERS` (`res://art/shaders`, `res://art/vendor`) and the
+   engine's own canvas program behind the space backdrop, as a rect, a
+   nine-patch, a polygon and a primitive; `test_load_job` refuses a shader
+   file anywhere else. A screen that draws 2D particles, a mesh or a
+   MultiMesh adds that command kind to `RenderWarmup.CanvasSubject`. A
+   shader written in code at run time is a program nothing draws ahead. The
+   full screen leaves the graphics chip little room (busy at a median 86
+   and 88 %, at most 91 %, at 60 FPS in the two long readings of
+   2026-10-13): a new full-screen layer is read on the renderer before it
+   counts as done.
 4. **Every creature's library comes through `CreatureFrameLoader`**
    before its first spawn: a mob's, what it flings or leaves, an Ancient's,
    an Elemental's (`request(roots, then)`; for figures
@@ -1004,3 +1085,14 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    either) while a reading runs: ask the performance session first. The
    proof that a change compiles and loads nothing in play is a run with
    the compile print (section 7's traps), not a headless test.
+10. **Every body that walks enters the world at its place** (the user,
+   2026-10-14: "bruchsicher" for every mob, NPC, Ancient and Elemental, and
+   the player). A spawn goes through `ActorContact.enter(parent, body, at)`
+   (placed, then added); a creature's teleport is followed by
+   `contact.reset()`; `ActorContact` holds the physics body where its node
+   stands when the contact is made, at the first settle and at every reset
+   (`hold_body`), the player's `PlayerPlacement` after every step. A body
+   placed after it entered lands in `ActorContact.placed_late`: it must
+   stay empty (`test_load_job`, `test_elemental`; `measure_play.gd` prints
+   it). A new kind of walking body (an NPC) gets an `ActorContact` like
+   every creature.

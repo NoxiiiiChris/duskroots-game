@@ -2374,3 +2374,119 @@ head.
   search over kilometres (no result in 50 minutes): read the cheap noise
   layer first.
 
+## 2026-10-14, evening: the cave's wait gone, the canvas warm-up, the heavy ticks found and fixed
+
+Files: `~/godot-build/readings/2026-10-14/` (c12, h5 to h16, w1 refused, w2,
+Codex's answer j, `h10_sampled.sample.txt`); the readers and probes in
+`~/godot-build/readings/tools/` (`probe_read.py`, `tick_context.py`,
+`tick_kinds.py`, `tick_funcs.py`, `tick_cpu.py`, `early_read.py`,
+`sample_paths.py`, `ancient_pixels.py`; the throwaway engine diagnostics
+`tick_probe.py` and `motion_probe.py`, both `on` in the engine source now).
+
+**The cave's libraries at the way in** (`a5f8d7e2a`). MEASURED (c12, the
+probe editor build, full screen, `--cave=20,60`): the creatures' libraries
+loaded at 21.52 s, the moment the cave began to load; "the cave ready in the
+frame of its arrival", opening at 22.43 s; the guard's lists empty; no
+compile in the reading. Before (c10): 0.90 s waited, the Glimmfalter's
+library built on the main thread.
+
+**Codex's read j, each point checked in the code.**
+- VERIFIED and fixed (`a5f8d7e2a`): `--first-ticks` gave an arrival's turn
+  back in the same step's `physics_frame`, so the tree's pass ticked it twice
+  (`physics_frame` is emitted before `_process(true)`).
+- VERIFIED and fixed (`f4b213c89`): the loader guard's scan kept a line's
+  trailing comment, so a marker written only there would have passed.
+- VERIFIED and taken into the tool (`f8ab88810`): the probe's marker could
+  fall on a row without a tick; the census missed internal children; the
+  fragment mobs' arrivals were not seen at all (they come in below the
+  FragmentSpawner, not below the director).
+- Thesis A (the engine re-sorts its physics list after a new physics node)
+  DISPROVEN as the cost: MEASURED (h5, column `pre_ms`: from the last
+  `physics_frame` handler to the first node's tick, which holds the sort): a
+  median 0.007 ms in quiet ticks, at most 0.073 ms in the 20 heaviest rows of
+  14 to 38 ms; the three stimuli (a ticked node added, a plain one, a tick off
+  and on) alike; the engine's physics list held 26 nodes.
+
+**The heavy ticks, node by node** (`tick_probe.py`: every node's physics
+tick timed in `SceneTree::_process_group`, with the main thread's CPU time
+and, with `-d`, GDScript's frame data; `motion_probe.py`: every motion test
+of `GodotSpace3D::test_body_motion`).
+- MEASURED (h6, h9; headless, the editor build): most heavy steps are carried
+  by ONE node whose tick takes 4 to 105 ms against its usual 0.03 to 0.3 ms,
+  and its CPU time is a small part of that (a Moosling 104.53 ms wall, 0.36
+  ms CPU). MEASURED (h12, the release template with the probe, headless):
+  2,056 steps of at least 4 ms, the main thread's CPU 98 % of their wall
+  time. So the off-CPU stalls are the editor build's (h10, macOS `sample`:
+  waits on ObjectDB's spin lock under `Variant::get_validated_object`, 249
+  samples; the workers idle in 92 % of their samples), not the game's.
+- MEASURED (h13, every node's first six ticks cut out of the profiler's frame
+  data): a new creature's early ticks are mostly `move_and_slide` (a Moosling
+  22.16 ms over 9 calls, a Fadenfuchs 18.66 over 8, a Glutkäfer 17.26 over 7,
+  a Kiesel-Molch 13.30 over 6).
+- MEASURED (h14 to h16, the motion probe): of a new creature's motion tests
+  the SECOND takes 3.7 to 8.3 ms, its box holding 48 to 143 shapes (44 to 107
+  trimeshes), every other one 0 to 4 and under 0.05 ms; the box of test 2
+  spans from the world's origin to the creature (a Moosling at (-24.9, 1.25,
+  88.9): its shape's box `P (-25.07, 0, -0.16) S (25.23, 1.83, 89.17)`), and
+  in test 1 the server still holds the body at (0, 0, 0).
+- READ (the cause): GodotPhysics3D takes a kinematic body's first transform
+  at once and every later one as the motion of its next step, whose shapes'
+  boxes it sweeps from the old place to the new (`godot_body_3d.cpp:354-363`,
+  `:668`; `godot_collision_object_3d.cpp:185-200`). The spawners added a
+  creature first (registered at the origin) and placed it after. Nothing in
+  the game reacts to a body entering an area (no `body_entered` anywhere), so
+  the sweep cost time and nothing else.
+- Built (`ec1fb4a44`, the user's word "bruchsicher" for every mob, NPC,
+  Ancient and Elemental, and on their word the player): `ActorContact.enter`
+  places a body before it enters (MobDirector's Moosling, companion,
+  Fadenfuchs and Slime, the Ancients', the Elementals'); `ActorContact.hold_body`
+  puts a physics body farther than 1 m from its node in place at once (the
+  mode turned static and back, so the server takes the next transform as it
+  is) when the contact is made, at the first settle and at every reset;
+  `PlayerPlacement` does it for the player after every node's tick; a late
+  placement is noted in `ActorContact.placed_late` (a debug build warns,
+  `measure_play.gd` prints it, `test_load_job` and `test_elemental` refuse it:
+  both were red with the old order). The player's golden record is unchanged
+  (`test_player_motion`, 59 checks). The fragment and cave mobs' spawner is
+  the fragment fix session's: until it uses `enter`, they are held and noted.
+- MEASURED (w2, the release template with both probes, full screen 3456x2160,
+  thermal level 0, the scripted walk of 215 s): 12,902 frames, a mean 60.0
+  FPS, p99 18.2 ms, the longest frame 22.3 ms, none over 33.33 ms; NO physics
+  step of 8 ms or more in the nodes' ticks (the same binary printed 2,056 at
+  4 ms headless) and no motion test of 1 ms or more; z3 and z4 had 12.8 to
+  20.4 ms in one tick at 189.5 s and 205.4 s of the same walk. `placed_late`:
+  glutkaefer.gd, eisschnepfe.gd, kieselmolch.gd (held).
+
+**The shared canvas warm-up** (`e13b10dba`, the user's decision of the
+afternoon): `RenderWarmup` draws every canvas_item shader file
+(`CANVAS_FOLDERS`) and the engine's own canvas program, one a drawn frame, on
+a CanvasLayer of the window's root just below the space backdrop (its shader
+writes alpha 1), as a rect, a nine-patch, a polygon and a primitive (the GLES3
+canvas shader's specializations), only while the backdrop covers it. READ:
+the Shader Baker bakes for Metal, D3D12 and Vulkan only. `test_load_job`
+refuses a shader file the warm-up does not draw (40 today). Its proof on the
+renderer (a count run with `--menu` and `compile_costs.py`) is owed.
+
+**An Ancient's ground sets** (the user's decision of the afternoon). MEASURED
+(the PNG headers; the strips import Lossless without mipmaps, 4 bytes a
+pixel): Gaiathyr's body 1,137.8 MB, each of five FX ground sets 489.3 MB, all
+3,598.8 MB; Sylvaroth's body 261.5 MB, each set 40.9 MB; the earth
+Elemental's body 733.4 MB, one set 380.6 MB. The FX strips are 70 to 76 %
+filled. A design (the base part with the default set, the other sets as
+loader parts asked for as their biomes become resident, a set worn only when
+held, dropped when its biome left; packing a later step) is with Codex
+(`codex_l_prompt.md`); it goes to the user before it is built.
+
+**Traps met.**
+- A headless editor build's spikes are no picture of play: its main thread
+  stalls off the CPU inside ordinary GDScript (a debug build's ObjectDB
+  waits); the release template does not.
+- GDScript's profiler names its functions only with the debugger active
+  (`-d`, `gdscript_compiler.cpp:2466`), counts the workers' functions into a
+  frame and files native calls under the wrong script (`GDScript.new` under
+  `local_player_input.gd`).
+- `pgrep -fl Godot` misses the uninstalled builds (`godot.macos.editor.arm64`
+  is lower case): `ps -Ao comm= | grep -i godot`.
+- `run_play.sh` refuses a locked session (w1); macOS `sample` slows the
+  sampled main thread; `test_player_motion` needs `--fixed-fps 60`.
+
