@@ -807,7 +807,7 @@ Open:
      2026-10-14; split by messages with it): no new float quantization or
      float comparison that decides topology in generation code; the integer
      generator as its own package with golden records and the user's look
-     approval, its place in this order the user's; measure integer noise in
+     approval, after items 2 and 3 (the user, 2026-10-14); measure integer noise in
      GDScript against FastNoiseLite built with `-ffp-contract=off`;
      collision building kept separable from render meshing. cff415 writes
      the spec (`coop-and-servers.md` §10.2) and a determinism test, asks
@@ -825,8 +825,13 @@ Open:
      `~/godot-build/godot/bin/godot.macos.editor.arm64`,
      `~/godot-build/godot.release_tickprobe` (tick and motion probe),
      `~/godot-build/godot.release_probe` (frame probe).
-  8. The merge into `main` on the user's word (the main checkout's one-line
-     change in `player.gd` blocks a fast-forward that touches it).
+  8. The merge into `main` once Codex's read k is in and its findings are
+     dealt with (the user, 2026-10-14: other sessions then build their
+     creatures on `ActorContact.enter`); the main checkout's one-line change
+     in `player.gd` blocks a fast-forward that touches it: hand the user the
+     command. The repository has the remote `origin`
+     (`git@github.com:NoxiiiiChris/duskroots-game.git`, private, set up by
+     the session cff415).
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
