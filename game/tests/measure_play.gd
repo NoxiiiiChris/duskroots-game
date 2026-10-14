@@ -44,7 +44,8 @@ extends SceneTree
 ##                   were ready
 ##   --menu=<s>[,<s>] the pause menu is opened at the first second of the reading
 ##                   and, with a second one, closed at that: the first draw of
-##                   a screen with its own canvas shader in play
+##                   a screen with its own canvas shader in play (the walk
+##                   holds while the game is paused)
 ##   --first-ticks=<n> the first <n> physics ticks of every creature that arrives
 ##                   are called by the tool, node by node, and stamped (the node's
 ##                   own turn in the tree rests meanwhile, so it ticks at the
@@ -682,7 +683,10 @@ func run() -> void:
 		if by_input:
 			if not stand: _steer(player)
 		elif cave_at.is_empty():
-			var step := (0.0 if stand else SPEED)*dt
+			# The walk holds while the game is paused (--menu): moved on meanwhile, the body would
+			# land far ahead at the resume and every chunk and creature behind it would leave in
+			# one frame (c13: 32 chunks, 21 creatures, a frame of 61 ms that no player can make).
+			var step := (0.0 if stand or paused else SPEED)*dt
 			if pace>0.0:
 				paced += step
 				if paced>=pace:
