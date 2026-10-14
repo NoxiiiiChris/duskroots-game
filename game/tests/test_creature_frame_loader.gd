@@ -229,6 +229,16 @@ func run() -> void:
 	check(same,"the worker's library equals one built on the main thread, frame for frame")
 	FragmentMob.adopt_library(Kieselmolch.DATA_ROOT,direct)
 	check(FragmentMob._library(Kieselmolch.DATA_ROOT)==worker_built,"a library held already is not replaced")
+	# A library a class holds already is neither loaded nor built again: a
+	# cave's director finds what the app's loader brought in during the
+	# passage, and lets the player in at once (2026-10-14).
+	var second := CreatureFrameLoader.new()
+	root.add_child(second)
+	second.threaded = true
+	var at_once := [false]
+	second.request([Kieselmolch.DATA_ROOT],func() -> void: at_once[0] = true)
+	check(at_once[0] and second.loaded(Kieselmolch.DATA_ROOT) and not second._libraries.has(Kieselmolch.DATA_ROOT),"a library a class holds already is not loaded again")
+	second.queue_free()
 	# A library with a failed frame is not built on a worker: its class
 	# builds it on the main thread, failing closed as before.
 	var ember := CreatureFrameLoader.frame_paths(Glutkaefer.DATA_ROOT)

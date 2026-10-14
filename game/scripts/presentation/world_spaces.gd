@@ -136,8 +136,12 @@ func enter(through: Dictionary) -> bool:
 	if busy() or in_cave() or overworld==null or overworld.status!="READY" or overworld.is_stage(): return false
 	var id := str(through.get("id",""))
 	if TerrainRifts.region_from_id(id)==null: return false
-	var layout := CaveLayout.create(WorldSeed.create(overworld.seed_text),id,int(through.tier),str(through.get("element","")))
+	var seed := WorldSeed.create(overworld.seed_text)
+	var layout := CaveLayout.create(seed,id,int(through.tier),str(through.get("element","")))
 	if layout==null: return false
+	# The cave's creatures load from the pull on: asked for at the mounting,
+	# the arrival waited 0.9 s for them after the cave was ready (2026-10-14).
+	MobDirector.ask_cave_libraries(app,seed,layout)
 	_return_position = app.player.position
 	_hold_player()
 	_depart(through.origin,_swap_in.bind(through,layout))

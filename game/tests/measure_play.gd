@@ -45,6 +45,12 @@ extends SceneTree
 ##   --menu=<s>[,<s>] the pause menu is opened at the first second of the reading
 ##                   and, with a second one, closed at that: the first draw of
 ##                   a screen with its own canvas shader in play
+##   --first-ticks=<n> the first <n> physics ticks of every creature that arrives
+##                   are called by the tool, node by node, and stamped (the node's
+##                   own turn in the tree rests meanwhile, so it ticks at the
+##                   step's start, before the others): what a creature's first
+##                   ticks cost by kind, script and tick, and how much of a
+##                   row's physics scripts they are (column first_ticks_ms)
 ## The app's own developer options pass through (`--spawn-biome=<id>`,
 ## `--stage=<id>` with `--ancient=<id>`): a start in another biome, or a
 ## stage whose figure spawns in the settle frames before the reading.
@@ -156,6 +162,12 @@ var _arriving: PackedStringArray = []
 ## resident in them (their props placed, the cover queued, their listeners), and the listeners alone.
 var _resident_ms := PackedFloat32Array()
 var _listeners_ms := PackedFloat32Array()
+## --first-ticks: the arrivals whose first ticks the tool calls ({kind, node, tick, nodes}), every
+## stamped call by "<kind>/<script> tick <n>" (ms), and the stamped time since the row before.
+var _watched: Array[Dictionary] = []
+var _first_ticks := {}
+var _stamped_ms := 0.0
+var _stamped := PackedFloat32Array()
 ## Chunks asked for and not resident yet: key -> usec they were first seen as
 ## a generation task (and the ones whose task has ended). The tasks' own times
 ## on their workers and every finished way from the request to resident
@@ -251,6 +263,41 @@ func _follow_chunks(runtime: ChunkRuntimeCoordinator, now: int) -> void:
 ## The nodes whose script is called every physics tick and every frame, by
 ## script: "<script> <count>" from the most frequent on.
 ## A node's kind: its script's file name.
+## --first-ticks: calls the next physics tick of every watched arrival's nodes and stamps each call.
+func _tick_arrivals(count: int) -> void:
+	var delta := 1.0/Engine.physics_ticks_per_second
+	for entry: Dictionary in _watched.duplicate():
+		var body: Node = entry.node
+		if not is_instance_valid(body) or not body.is_inside_tree():
+			_watched.erase(entry)
+			continue
+		# Its own turn comes back in the step after its last stamped tick: given back
+		# in the same step's physics_frame, the tree's pass would tick it twice (Codex, read j).
+		if int(entry.tick)>=count:
+			for node: Variant in entry.nodes:
+				if is_instance_valid(node): (node as Node).set_physics_process(true)
+			_watched.erase(entry)
+			continue
+		if int(entry.tick)==0:
+			# Its own tick and its children's leave the tree's turn while they are stamped.
+			var nodes: Array[Node] = [body]
+			nodes.append_array(body.find_children("*","",true,false))
+			for node: Node in nodes:
+				if node.has_method("_physics_process") and node.is_physics_processing():
+					node.set_physics_process(false)
+					entry.nodes.append(node)
+		entry.tick = int(entry.tick)+1
+		for node: Variant in entry.nodes:
+			if not is_instance_valid(node): continue
+			var began := Time.get_ticks_usec()
+			(node as Node).call("_physics_process",delta)
+			var ms := (Time.get_ticks_usec()-began)/1000.0
+			_stamped_ms += ms
+			var stamp_key := "%s/%s tick %d" % [str(entry.kind),_kind(node as Node) if is_instance_valid(node) else "gone",int(entry.tick)]
+			# A plain Array: a packed one taken out of the dictionary is a copy.
+			if not _first_ticks.has(stamp_key): _first_ticks[stamp_key] = []
+			(_first_ticks[stamp_key] as Array).append(ms)
+
 ## The rift nearest to the player within RIFT_REACH_M ({} without one).
 func _nearest_rift(app: Node) -> Dictionary:
 	var generator: TerracedWorldGenerator = (app.world_root as GeneratedWorld).runtime.generator
@@ -346,6 +393,7 @@ func run() -> void:
 	var cap := int(_option("cap","0"))
 	var vsync := _flag("vsync")
 	var cave_at := _option("cave","").split_floats(",",false)
+	var first_ticks := int(_option("first-ticks","0"))
 	var stand := _flag("stand") or not cave_at.is_empty()
 	var by_input := _flag("input")
 	var app: Node = load("res://scenes/main.tscn").instantiate()
@@ -461,6 +509,7 @@ func run() -> void:
 	var first_seen := func(node: Node) -> void:
 		var kind := _kind(node)
 		_arriving.append(kind)
+		if first_ticks>0: _watched.append({"kind":kind,"node":node,"tick":0,"nodes":[]})
 		if not kinds.has(kind): kinds[kind] = "at %.1f s (row %d)" % [(Time.get_ticks_usec()-began)/1000000.0,_frame_ms.size()]
 	app.mobs.child_entered_tree.connect(first_seen)
 	# A passage (--cave): what was asked, WorldSpaces' states and when the cave and its creatures were ready.
@@ -473,6 +522,7 @@ func run() -> void:
 		return "%s at %.2f s (row %d, drawn frame %d)" % [what,(Time.get_ticks_usec()-began)/1000000.0,_frame_ms.size()-1,Engine.get_frames_drawn()]
 	# The pause menu (--menu): when it was opened and closed.
 	var menu_at := _option("menu","").split_floats(",",false)
+	if first_ticks>0: physics_frame.connect(_tick_arrivals.bind(first_ticks))
 	var menus: PackedStringArray = []
 	while last-began<seconds*1000000.0:
 		await process_frame
@@ -499,6 +549,8 @@ func run() -> void:
 		_listeners_ms.append(world.resident_listeners_ms)
 		world.resident_ms = 0.0
 		world.resident_listeners_ms = 0.0
+		_stamped.append(_stamped_ms)
+		_stamped_ms = 0.0
 		var tick := Engine.get_physics_frames()
 		_ticks.append(tick-last_tick)
 		profile_frames += 1
@@ -587,6 +639,13 @@ func run() -> void:
 		print("PLAY cave: the rift %s (tier %s, %s), the body %.1f m from it; %s" % [str(rift.id),str(rift.tier),str(rift.get("element","")),RIFT_STAND_M,", ".join(passage)])
 	if not menus.is_empty(): print("PLAY menu: "+", ".join(menus))
 	print("PLAY chunks becoming resident: the longest placing of a chunk's props %.1f ms, its parts %s" % [world.place_peak_ms,str(world.place_peak_parts)])
+	if first_ticks>0:
+		var stamps: Array = _first_ticks.keys()
+		stamps.sort()
+		for stamp_key: String in stamps:
+			var taken := _sorted(PackedFloat32Array(_first_ticks[stamp_key]))
+			if taken.is_empty(): continue
+			print("PLAY first ticks: %s: n %d, median %.2f ms, max %.2f ms" % [stamp_key,taken.size(),taken[taken.size()/2],taken[taken.size()-1]])
 	if by_input: print("PLAY input walk: %d detours round what stopped every leg" % _detours)
 	var firsts: PackedStringArray = []
 	for kind: String in kinds: firsts.append("%s %s" % [kind,kinds[kind]])
@@ -704,13 +763,13 @@ func _write_rows(path: String) -> void:
 	for name: String in FramePhases.PHASES: head.append(name.replace(" ","_"))
 	head.append_array(PackedStringArray(["step_ms","job","job_ms","waiting","residents","creatures","yard_ms","ticks","in_flight","generated"]))
 	for monitor: Array in RENDER_MONITORS: head.append(str(monitor[0]))
-	head.append_array(PackedStringArray(["drawn","arrived","resident_ms","listeners_ms"]))
+	head.append_array(PackedStringArray(["drawn","arrived","resident_ms","listeners_ms","first_ticks_ms"]))
 	file.store_line(",".join(head))
 	for index in range(_frame_ms.size()):
 		var row := PackedStringArray([str(index),"%.3f" % _at_ms[index],"%.3f" % _frame_ms[index]])
 		for column in range(_phase_count): row.append("%.3f" % _phase_ms[index*_phase_count+column])
 		row.append_array(PackedStringArray(["%.3f" % _step_ms[index],_job_names[index],"%.3f" % _job_ms[index],str(_waiting[index]),str(_residents[index]),str(_creatures[index]),"%.3f" % _yard_ms[index],str(_ticks[index]),str(_in_flight[index]),str(_generated[index])]))
 		for column in range(RENDER_MONITORS.size()): row.append(str(_render[index*RENDER_MONITORS.size()+column]))
-		row.append_array(PackedStringArray([str(_drawn[index]),_arrived[index],"%.3f" % _resident_ms[index],"%.3f" % _listeners_ms[index]]))
+		row.append_array(PackedStringArray([str(_drawn[index]),_arrived[index],"%.3f" % _resident_ms[index],"%.3f" % _listeners_ms[index],"%.3f" % _stamped[index]]))
 		file.store_line(",".join(row))
 	print("PLAY rows: %s" % path)

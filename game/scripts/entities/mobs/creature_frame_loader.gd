@@ -80,9 +80,15 @@ static func frame_paths(root: String) -> PackedStringArray:
 	return paths
 
 func loaded(root: String) -> bool:
-	if not threaded: return true
+	if not threaded or held(root): return true
 	var library: Dictionary = _libraries.get(root,{})
 	return not library.is_empty() and bool(library.ready)
+
+## Whether a creature class holds the library of `root` already (another
+## loader built it, or the class itself): then it is not loaded again. The
+## libraries with their own builder (`builders`) keep their own way.
+func held(root: String) -> bool:
+	return not builders.has(root) and FragmentMob._libraries.has(root)
 
 func _frames_loaded(library: Dictionary) -> bool:
 	return int(library.next)>=library.paths.size() and int(library.open)==0
@@ -136,7 +142,7 @@ static func built_on_use(root: String) -> void:
 func request(roots: Array[String], then: Callable) -> void:
 	for root: String in roots:
 		asked[root] = true
-		if threaded and not _libraries.has(root):
+		if threaded and not _libraries.has(root) and not held(root):
 			var builder: Array = builders.get(root,[])
 			var paths: PackedStringArray = (builder[2] as Callable).call(root) if builder.size()>2 else frame_paths(root)
 			_libraries[root] = {"paths":paths,"next":0,"kept":[],"open":0,"failed":false,"task":NO_TASK,"built":[null],"ready":false}

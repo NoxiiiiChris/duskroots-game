@@ -237,6 +237,13 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	for kind: String in FragmentSpawner.KINDS:
 		if fragments.plans(coord,kind): _spawn_loaded(key,FragmentSpawner.roots(kind),fragments.spawn_kind.bind(key,coord,kind))
 
+## Asks the app's loader for the libraries of a cave's whole plan before the
+## cave is mounted (WorldSpaces.enter), so its director finds them held and
+## lets the player in as soon as the cave is ready.
+static func ask_cave_libraries(owner_app: Node, seed: WorldSeed, layout: CaveLayout) -> void:
+	var roots := FragmentSpawner.plan_roots(CaveSpawns.plan(seed,CaveFinds.create(seed,layout)))
+	if not roots.is_empty(): CreatureFrameLoader.of(owner_app).request(roots,func() -> void: pass)
+
 ## The libraries a group of Slimes of these elements needs before it spawns
 ## (the plain Slime's is loaded): each form's, and that of the lump a Slime
 ## spits (FragmentSpawner.roots has the why).
