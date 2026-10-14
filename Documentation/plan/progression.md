@@ -114,6 +114,7 @@ the growth rules of §6.1 stay.
 | Motion and light (user 2026-10-13, on the animation sample) | All stepped at the world's 100 ms beat: a **pulse** along grown veins, single **stones breathing** between two tones, **crystals twinkling** in the deep, **spores**, a **beetle** and a **worm**, the eight seals' **glimmer**, and **only the side rootlets sway** (the main roots stand still); the amount of the sample fits. Light is **drawn**: stepped discs laid additively round the core, the taken nodes and a glimmering seal; no 2D lights. Pulse, glow and sway live in the one vein shader; everything else is small sprites from one texture switched by script |
 | The deep (user 2026-10-13) | The eight sealed sockets lie below the first screen. Scrolling down has **a stop of its own at the deep** (ring III and the seals in view, the world gone) before the tree shrinks to its strip |
 | Parts (user 2026-10-13) | Seam socket and core ring **stay as on sheet T1** (a diamond, a split ring and a larger ring with lens seats were drawn and not taken; the lenses sit outside on the ring). The soil sprites of sheet L1 are approved, the beetle with a lighter back; the seals' glimmer frames are derived from the sealed socket by the cut tool. The versioned export into `game/` comes **after the detail area is settled**, as one v1 |
+| Detail area (user 2026-10-14, round 12) | **Content is ordered, not padded.** A keystone or seam (one stage, always a spell) shows on its front the stage **inside the spell card** (with the card's crest), the spell's **levels 2 to 5** and the ingredient of the next level; its back holds knowledge (hint and lore), the parents it grows from, socket material, fusion, companion and sequence. A node with stages shows its stages and a **"Wurzelweg" row** (parents › node › children) on the front. A **rune node** has one side and no button: its name, stages and lore stand in the codex's **pixel runes** (`pixelfont.RUNES`, two screen pixels per rune texel), readable are only the **hint** and **the way there** (the parent to take first, the ring's deed while it is closed). The panel **turns like a card about its upright axis**, in steps of the world's beat, its content squashed with it; the face changes at the edge. The **strip**: the live world with the figure at the left, the core under its feet, the world darkening in steps into the bed's soil where the strand runs as a root, lit as far as the last grown node. The frames of sheet P3 are **evened by the cut tool** (one gold stud on every corner, the card's crest a part of its own, compact nine-slice sources; `tools/riftweave/README.md`). Mockup tool `tools/ui_concepts/riftweave/detail_mockups_r12.py` |
 | Old icons | The 50 tone-map icons of the prototype are compared before they go: the old motif beside a newly devised symbol per node, and the old tile beside the new disc |
 
 Superseded in §6.1 by this section and by the mode wheel (rift-tool.md §4.2):
@@ -121,10 +122,8 @@ the root wheel, the overview and branch spreads, the look row, and casting
 from a fight-mode radial (equipped spells are entries of the layer Zauber in
 the wheel's mode Magie).
 
-Open (ask the user): the detail area worked out (a node with one stage left
-its lower third empty; the rune-node case; the flip; the strip) and its
-parts' corner studs, which come out of the cut small and uneven; then the
-export; how the screen opens and how the live world is framed behind it
+Open (ask the user): the export (one v1 of root art, mask, bed, parts and
+frames); how the screen opens and how the live world is framed behind it
 (found 2026-10-13: the game has no Dämmerkodex yet, only the menu book
 `CodexBook`; `App.set_world_paused` holds the world only without a network
 peer; the camera follows the player every frame and has no offset for a

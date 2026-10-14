@@ -75,3 +75,20 @@ one vein shader (the mask marks the texels that sway); stones, crystals, spores,
 sprites from one texture switched by script, with no shader of their own.
 The sample's beetle, spores, twinkles and glimmer are stand-ins drawn by
 code: the real ones come with the parts export.
+
+## The detail panel's frames
+
+```
+python3 tools/riftweave/parts_cut.py P3 <sheet P3> <parts dir>
+```
+
+The cut of sheet P3 (`2026-10-12_codex_tree_detail_parts_P3_r1.png`) lost the
+blue frames' gold studs and drew every corner differently. The tool evens the
+four frames (user 2026-10-14, "Nieten/Rahmen passen"): one stud (`STUD`, lit
+from the top left, not mirrored) on all four corners of every frame, the
+card's crest on its top edge cut out as `card_crest` so a nine-slice never
+repeats it, and per frame a compact nine-slice source `<frame>_nine.png`
+(its corners, edges evened to their most common texel per row or column, a
+piece of face from the middle; the tablet keeps its patterned edges whole).
+`frames.json` gives each frame's corner and the crest's place on the card
+(offset from the card's middle and above its top edge, in texels).
