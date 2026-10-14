@@ -136,6 +136,8 @@ func _wakes() -> void:
 	check(_flat(app.player.global_position-actor.home).length()>actor.chamber_m,"the player starts outside the chamber")
 	for frame in range(30): await physics_frame
 	check(actor.state=="rest","the heap stays while the player is outside")
+	# Its body entered the world at its place (ActorContact.PLACEMENT_SLACK_M).
+	check(ActorContact.placed_late.is_empty(),"its body entered the world at its place (placed after: %s)" % ", ".join(ActorContact.placed_late))
 	check(actor.take_hit(50.0,actor.global_position)==0.0,"a heap takes no hit")
 	_put(3.0)
 	check(await _state("assemble"),"the player enters: it puts itself together")

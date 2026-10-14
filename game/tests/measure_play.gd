@@ -559,6 +559,7 @@ func run() -> void:
 	# A creature library a class builds on the main thread from here on is in the reading.
 	CreatureFrameLoader.unannounced.clear()
 	CreatureFrameLoader.late.clear()
+	ActorContact.placed_late.clear()
 	# The first creature of each kind that comes into the world in the reading, by its script.
 	var kinds := {}
 	for node: Node in app.mobs.get_children(): kinds[_kind(node)] = "there at the start"
@@ -740,6 +741,7 @@ func run() -> void:
 	print("PLAY first creature of a kind: "+", ".join(firsts))
 	print("PLAY creature libraries built on the main thread in the reading: with no request before %s, after a request %s" % [
 		str(CreatureFrameLoader.unannounced),str(CreatureFrameLoader.late)])
+	print("PLAY creature bodies placed after they entered the tree (ActorContact.enter): %s" % str(ActorContact.placed_late))
 	_totals()
 	var memory_after := _memory()
 	print("PLAY memory MB: static %.0f -> %.0f, textures %.0f -> %.0f, video %.0f -> %.0f; objects %d -> %d, nodes %d -> %d; live chunks %d -> %d; %.0f m from the start" % [

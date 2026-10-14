@@ -258,6 +258,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	add_child(player)
 	player.actor_id = session.actor_id
 	player_input = LocalPlayerInput.attach(player)
+	# Its physics body follows every placement at once (the world's start just below too).
+	PlayerPlacement.attach(player)
 	# Physics waits for verified spawn ground; see _physics_process.
 	player.stillness.hold_physics(PlayerStillness.LOADING)
 	reset_position()

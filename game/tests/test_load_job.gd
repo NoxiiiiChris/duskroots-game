@@ -12,6 +12,8 @@ extends SceneTree
 ##     after the finished world was drawn REVEAL_FRAMES times;
 ##   * play never starts before all four phases are done, nor before the
 ##     shader warm-up and the threaded preload have finished;
+##   * every creature of the start area entered the world at its place (its
+##     physics body registered there, not swept from the world's origin);
 ##   * cancel frees the world and the job; readiness of an older request is
 ##     ignored; the load counts from the confirmation and a world that
 ##     fails is shown with retry and back. A start has no deadline (user
@@ -36,6 +38,8 @@ const WAIT_FRAMES := 20000
 const WAIT_MSEC := 240000
 ## Frames the audio server gets to release stopped streams before the exit.
 const QUIET_FRAMES := 30
+## Physics ticks after the reveal before the creatures' placement is read.
+const PLACED_TICKS := 10
 ## A bare world's reveal, frame by frame: whether the ground holds its twins
 ## (REVEAL_FRAMES as it is, REVEAL_TWIN_FRAMES with them, then as it was).
 const REVEAL_PLAIN: Array[bool] = [false,false,true,true,false]
@@ -388,6 +392,12 @@ func real_load() -> void:
 	check(not TerrainCastShaders.cut and not CutawayGlobals.active,"after the reveal the ground holds its files' shaders again")
 	check(not world.behind_loading_screen and world.status=="READY","the revealed world runs on its play budget")
 	check(job.counters(LoadJob.TERRAIN).y==25,"the terrain phase counts the 25 chunks of the start area")
+	# Every creature of the start area entered the world at its place: added
+	# first and placed after, its physics body swept its shapes from the world's
+	# origin for a step (ActorContact.PLACEMENT_SLACK_M, 2026-10-14).
+	for step in range(PLACED_TICKS): await physics_frame
+	var creatures := app.get_tree().get_nodes_in_group(ActorContact.GROUP).size()
+	check(creatures>0 and ActorContact.placed_late.is_empty(),"every creature's body entered the world at its place (%d creatures; placed after: %s)" % [creatures,", ".join(ActorContact.placed_late)])
 	# The warm sources ran from the title and are part of the last phase.
 	var shaders: Array = app.warmup.entries.map(func(entry: Dictionary) -> String: return entry.name)
 	check(app.warmup.finished() and app.warmup.counters().y>=20,"the render warm-up drew every world material (%d)" % app.warmup.counters().y)

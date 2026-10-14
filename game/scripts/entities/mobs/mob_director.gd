@@ -141,8 +141,7 @@ func restore_companion() -> void:
 		wild.queue_free()
 	var moosling := Moosling.new()
 	moosling.name = "Companion"
-	add_child(moosling)
-	moosling.global_position = player.global_position+Vector3(-1.2,0,0.6)
+	ActorContact.enter(self,moosling,player.global_position+Vector3(-1.2,0,0.6))
 	var entity := Entity.create(saved.spawn_id,"moosling",1,saved.element,"player_companion",40.0)
 	moosling.configure(entity,player,ground,saved.spawn_id.hash()|1)
 	moosling.follow()
@@ -281,8 +280,7 @@ func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
 	if hit.is_empty(): return
 	var moosling := Moosling.new()
 	moosling.name = "Moosling_"+coord.key().replace(",","_").replace("-","n")
-	add_child(moosling)
-	moosling.global_position = hit.position
+	ActorContact.enter(self,moosling,hit.position)
 	moosling.configure(Entity.create(spawn.spawn_id,"moosling",1,spawn.element,"wild",40.0),player,ground,spawn.rng)
 	moosling.tamed.connect(_on_moosling_tamed.bind(spawn.spawn_id))
 	mooslings[spawn.spawn_id] = moosling
@@ -299,8 +297,7 @@ func _spawn_fadenfuchs(key: String, coord: ChunkCoord) -> void:
 	var fox := Fadenfuchs.new()
 	fox.name = "Fadenfuchs_"+coord.key().replace(",","_").replace("-","n")
 	fox.configure(Entity.create(spawn.spawn_id,"fadenfuchs",1,spawn.element,"wild",40.0),player,ground,spawn.rng,spawn.juvenile)
-	add_child(fox)
-	fox.global_position = hit.position
+	ActorContact.enter(self,fox,hit.position)
 	fox.home = hit.position
 	foxes[spawn.spawn_id] = fox
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
@@ -377,8 +374,7 @@ func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> Slim
 	slime.name = "Slime_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
 	slime.collision_layer = PhysicsLayers.MOBS
 	slime.collision_mask = PhysicsLayers.MOB_MASK
-	add_child(slime)
-	slime.global_position = hit.position
+	ActorContact.enter(self,slime,hit.position)
 	var brain := SlimeBrain.new()
 	brain.name = "Brain"
 	slime.add_child(brain)

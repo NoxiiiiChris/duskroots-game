@@ -151,7 +151,8 @@ static func spawn(app: Node, of_element: String, at: Vector3, face: String = "so
 	actor.player = app.player
 	actor.facing = face if face in OctantFacing.DIRECTIONS else "south"
 	actor.name = "Elemental_"+of_element
-	app.world_root.add_child(actor)
+	# Its body enters at the spawn point; the snap to the ground below moves it up or down only.
+	ActorContact.enter(app.world_root,actor,Vector3(at.x,maxf(at.y,0.0),at.z))
 	if actor.data.is_empty():
 		actor.queue_free()
 		return null
