@@ -335,6 +335,11 @@ commands = [
     # swarm led outside a world (paces against their gait tables, only planned
     # clips, their minds, attacks, the thread, the swarm), the key ramps.
     ('cave-creature-tests', ['--headless', '--script', 'res://tests/test_cave_creatures.gd']),
+    # Spawn place (regression 2026-10-14): every kind the fragment spawner
+    # knows, spawned away from the world origin, stands at its spawn point
+    # and home when its first state is entered; its first goals are taken
+    # from there.
+    ('spawn-place-tests', ['--headless', '--script', 'res://tests/test_spawn_place.gd']),
     # The player's trajectory (player simulation plan, P1): scripted input on
     # a fixed stage against the golden record; one tick per frame.
     ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
