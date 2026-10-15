@@ -1,7 +1,7 @@
 # Performance clean-up plan
 
-State of 2026-10-14 (evening). Branch `feature/perf-streaming` (worktree
-`.claude/worktrees/perf-streaming`), not merged. This plan continues the
+State of 2026-10-15. Branch `feature/perf-streaming` (worktree
+`.claude/worktrees/perf-streaming`), main merged in, not merged into main. This plan continues the
 code audit of 2026-10-09; the measuring log is
 `Documentation/progress/performance.md`, whose last sections are the
 closeout of 2026-10-12 (what is verified and what is not), package 7's
@@ -121,6 +121,11 @@ rebuild of that day. The user's directive for the work from here on is
 | `f8ab88810` | `measure_play.gd`: `pre_ms` (the time before a step's first physics tick), `--probe-adds`, the census of the engine's physics list, the fragment mobs' arrivals |
 | `e13b10dba` | The shared canvas warm-up: `RenderWarmup` draws every canvas_item shader and the engine's own canvas program behind the space backdrop, in every command kind the screens use |
 | `ec1fb4a44` | Every creature enters the world at its place (`ActorContact.enter`), `ActorContact.hold_body` holds a physics body where its node stands (contact made, first settle, reset), `PlayerPlacement` for the player, `ActorContact.placed_late` with `test_actor_placement` and checks in `test_load_job`, `test_elemental` |
+| `3f83cfb5e` | `measure_play.gd`: the scripted walk holds while the game is paused |
+| `7e4de2e53` | `PlacementWatch` (replaces `PlayerPlacement`): every walking body held once a physics tick after all nodes; a creature it puts in place, or one the step swept after its tick, noted in `placed_late` (Codex k1) |
+| `71e1514c5` | The loader guard's scan reads a script whole: a string over lines hides nothing, neither a build nor the marker counts inside a string (Codex k1) |
+| `cb61fc252` | The canvas warm-up's subject leaves with the cover at once (`check_cover`); `RenderWarmup.CANVAS_UNDRAWN` refused in the game's scripts and scenes (Codex k1) |
+| `a3c45117d` | main merged in: the Git setup, the fragment spawn fix `046bab7c9`, the multiplayer plan review |
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 `test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`,
@@ -846,6 +851,47 @@ Open:
      command. The repository has the remote `origin`
      (`git@github.com:NoxiiiiChris/duskroots-game.git`, private, set up by
      the session cff415).
+  **Order from here, as of 2026-10-15 (the performance contact is the
+  session local_a6e14de4).** Done: item 0's read k1 (the four commits) and
+  its findings (`7e4de2e53`, `71e1514c5`, `cb61fc252`; the log's section of
+  2026-10-14 night and 2026-10-15); item 1 (the fragment fix `046bab7c9` in
+  main and merged into the branch, `a3c45117d`); item 3 (c13: no compile in
+  play). Codex runs with `-m gpt-6.1-sol` (the user, 2026-10-15).
+  0. The merge into `main` (the user's decision of 2026-10-14: after read k
+     and its findings): the user fast-forwards `main` in the main checkout;
+     its uncommitted blank line in `player.gd` is the import's and is
+     reverted first. Then the roadmap page (`--desktop`), and the fragment
+     fix session moves its spawner onto `ActorContact.enter` and adds
+     `placed_late` to its test.
+  1. Package 6s goes on after the merge, in a fresh session on its own
+     branch from `main` (the user, 2026-10-14 night), started by chip from
+     the performance contact; windows through the performance contact. Its
+     hand-over: `Documentation/handover/package-6s-sprite-sheets.md`.
+  2. An Ancient's ground sets: Codex's read l is in
+     (`~/godot-build/readings/2026-10-14/codex_l_out.md`); the design and its
+     open choices (horizon, release, packing) go to the user. Its demands
+     for "bruchsicher": separate states for loaded, failed and waiting, a
+     set counted loaded only when every clip, direction and frame is there;
+     no `library.json` read on the main thread; one asynchronous spawn
+     entry (a direct `spawn` uses only a prepared library); the switch of a
+     set made inside `present` (`set_sprite_frames` stops the sprite);
+     owner counts and generations for release, every holder unwound; biomes
+     mapped to sets before they are counted. Counter-tests: a missing strip,
+     a late set mid-clip, two figures on different grounds, a drop during a
+     request, a world change before the callback, a capture's direct spawn.
+     Then a count run on Gaiathyr's stage (c7 read 5,465 MB).
+  3. Generation integer-deterministic (item 4 above): after the ground sets.
+  4. Chunks leaving: `GeneratedWorld._detach` frees every leaving chunk's
+     body in one frame (4 to 6 chunks: a median 3.5 to 5.3 ms of flush, at
+     most 11.4 ms; w2's only frame with a busy part over 16.67 ms); spread
+     the frees over frames without changing when creatures leave.
+  5. The clean z3 on the user's word.
+  6. The scripts' other frames (item 6 above): the physics steps of 40 to 89
+     creatures' usual ticks (h17).
+  7. Codex's read k2 (`codex_k2_prompt.md`: the off-CPU steps, which the
+     release template shows too, headless).
+  8. The throwaway diagnostics out of the engine source before anything is
+     installed (item 7 above).
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -1032,7 +1078,18 @@ touches movement and input and needs the user's explicit release.
   main thread itself; `test_player_motion` runs with `--fixed-fps 60`.
 - A kinematic body (every CharacterBody3D) placed after it entered the tree
   is swept by its next physics step from where it entered (GodotPhysics3D):
-  section 8, rule 10.
+  section 8, rule 10. With Jolt the mode toggle is no at-once placement.
+- Codex's weekly usage limit cut read k after 148,712 tokens (2026-10-14,
+  22:57): split a read so the merge's gate comes first (k1), and call
+  `-m gpt-6.1-sol` (the user, 2026-10-15).
+- The isolation guard refuses a command that names git twice; a branch
+  name with "git" in it counts (`feature/git-setup`): use its hash.
+  `git merge-tree --write-tree --name-only <ours> <theirs>` previews a merge
+  without touching a file.
+- After ten messages to other sessions since the user's last input, the
+  app pauses further ones until the user writes again.
+- A SceneTree test that awaits `physics_frame` resumes inside that signal:
+  await `process_frame` before freeing nodes.
 
 ## 8. What new work must keep (the hand-over to other sessions, 2026-10-13)
 
@@ -1066,7 +1123,10 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    engine's own canvas program behind the space backdrop, as a rect, a
    nine-patch, a polygon and a primitive; `test_load_job` refuses a shader
    file anywhere else. A screen that draws 2D particles, a mesh or a
-   MultiMesh adds that command kind to `RenderWarmup.CanvasSubject`. A
+   MultiMesh, uses clip_children, a CanvasGroup, a BackBufferCopy or a 2D
+   light adds that to `RenderWarmup.CanvasSubject` first: `test_load_job`
+   refuses each in the game's scripts and scenes
+   (`RenderWarmup.CANVAS_UNDRAWN`, since `cb61fc252`). A
    shader written in code at run time is a program nothing draws ahead. The
    full screen leaves the graphics chip little room (busy at a median 86
    and 88 %, at most 91 %, at 60 FPS in the two long readings of
@@ -1110,8 +1170,12 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    (placed, then added); a creature's teleport is followed by
    `contact.reset()`; `ActorContact` holds the physics body where its node
    stands when the contact is made, at the first settle and at every reset
-   (`hold_body`), the player's `PlayerPlacement` after every step. A body
-   placed after it entered lands in `ActorContact.placed_late`: it must
-   stay empty (`test_load_job`, `test_elemental`; `measure_play.gd` prints
-   it). A new kind of walking body (an NPC) gets an `ActorContact` like
-   every creature.
+   (`hold_body`), and `PlacementWatch` (under the app, since `7e4de2e53`)
+   holds every creature and the player once a physics tick after all
+   nodes. A creature placed or moved without enter or reset, or moved after
+   the watcher's tick (a deferred call, a timer, a tween), lands in
+   `ActorContact.placed_late`: it must stay empty (`test_load_job`,
+   `test_elemental`; `measure_play.gd` prints it). A new kind of walking
+   body (an NPC) gets an `ActorContact` like every creature (it follows the
+   watcher through it); a body without one is followed with
+   `PlacementWatch.follow`.

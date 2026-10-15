@@ -2490,3 +2490,109 @@ held, dropped when its biome left; packing a later step) is with Codex
 - `run_play.sh` refuses a locked session (w1); macOS `sample` slows the
   sampled main thread; `test_player_motion` needs `--fixed-fps 60`.
 
+
+## 2026-10-14 night and 2026-10-15: the canvas warm-up proven, Codex's reads k1 and l, the watcher for every body
+
+Files: `~/godot-build/readings/2026-10-14/` (c13, h17, `codex_k_log2.txt`, `codex_l_out.md`,
+`session_a6e14de4_*.md`) and `~/godot-build/readings/2026-10-15/` (`codex_k1_out.md`). Session
+local_a6e14de4, the performance contact since 2026-10-14 20:30. Readers added to the tools
+folder: `flush_departures.py`, `long_frames_split.py`.
+
+**The canvas warm-up on the renderer** (plan item 3). MEASURED (c13, the probe editor build with
+the compile print and `DUSK_FRAME_PROBE=20`, full screen 3840x2160 on screen 0, picture 3456x2160
+at 3D scale 0.50, the scripted walk of 90 s, the pause menu opened at 20 s and closed at 40 s,
+thermal level 0 before and after; the repository's first GitHub push ran beside it, which a count
+does not mind): all 221 compiles fall in drawn frames 0 to 180; the reading spans drawn frames of
+about 889 to 6290. So nothing compiled in play: not at the HUD's first draw, not at the menu's
+open or close, not in the walk. 60 CanvasShaderGLES3 compiles in frames 0 to 28: the engine's own
+program and the 14 canvas_item files (10 below `art/shaders/ui`, 4 below `art/vendor/pixelplanets`),
+each in four specializations, one file a drawn frame. Before (c11), the HUD face's and the vial's
+programs compiled at drawn frame 1016, after the reveal. `compile_costs.py`: a drawn frame with
+four canvas compiles alone took 19.2 to 24.7 ms of canvas, behind the backdrop.
+
+**A tool artifact** (fixed, `3f83cfb5e`): c13's frame 2402 (61.1 ms: flush 38.3, process scripts
+19.5) came right after the menu closed. The scripted walk had moved the body on through the pause;
+at the resume 32 chunks and 21 creatures left in one frame. The walk holds while paused now.
+
+**What the release walks' long frames are** (READ from the rows of w2, z2, z3; release builds, cap
+60, vsync off). 7.2 to 8.9 % of the frames are over 17.5 ms, and 87 to 96 % of those have a busy
+part (the measured phases) under 10 ms and an idle end of a median 9.3 to 10.6 ms; a frame over
+17.5 ms is followed by one of a median 15.75 ms (w2). That is the cap's own pacing (the section of
+2026-10-12, evening, has it), not work. Frames whose busy part passes 12 ms: w2 85 of 12,902 (14
+ms: 13; 16.67 ms: 1), z3 323 of 54,001 (38; 6), z2 80 of 54,004 (14; 1).
+
+**Chunks leaving** (READ from the same rows): a row in which 4 to 6 chunks leave at once (the
+ring's trailing row as the walk crosses a chunk border) flushes a median 3.5 to 5.3 ms (w2: 70
+rows, at most 11.37 ms; z3: 299 rows, at most 8.46 ms) against 0.27 to 0.28 ms in quiet rows; a
+creature leaving alone 0.30 to 0.35 ms. `GeneratedWorld._detach` frees every leaving chunk's body
+in the frame its eviction is found. w2's only frame with a busy part over 16.67 ms was such a row
+(6 chunks, flush 11.4 ms).
+
+**The physics steps after `ec1fb4a44`** (h17: the release template with the tick probe at 4 ms,
+headless, the session unlocked, uncapped at 140 frames a second, the 215-s walk): 383 steps of at
+least 4 ms wall, 339 with at least 4 ms of CPU, mostly 40 to 89 ticked nodes at their usual times
+(a median 4.3 ms of CPU): the tick's growth with the creatures (plan item 6). 16 steps had less CPU
+than half their wall: an AudioStreamPlayer3D's tick 13.5 ms wall against 0.02 ms CPU (usual 0.003
+ms), slime brains 41.3 / 0.33 and 20.9 / 0.27. Not comparable with h12 by counts: h12 ran with the
+session locked and a yardstick of 0.310 ms against 0.088 ms.
+
+**Creature libraries are never released** (READ): `AncientLook._libraries` and
+`FragmentMob._libraries` are static and `CreatureFrameLoader._libraries[root].kept` keeps every
+loaded texture for the loader's life (the app's loader for the Ancients and Elementals); nothing
+clears them. An Ancient's library stays resident until the app quits (Gaiathyr's 3,598.8 MB).
+
+**Codex's read k** (the four commits of 2026-10-14 and the stall thesis) ran from 22:14 to 22:57
+and was cut by the usage limit (148,712 tokens, no answer; the CLI named 2026-10-20 for its
+return); the next morning the user reported the limit reset. Split for it: **k1** (the four commits, the merge's gate) and k2
+(the stall thesis, owed). From 2026-10-15 every Codex call takes `-m gpt-6.1-sol` (the user: astra
+uses too much of the shared usage).
+
+**Codex's read k1, each point checked in the code, and what was built from it:**
+- VERIFIED and fixed (`71e1514c5`): the loader guard's scan read each line alone, so a string over
+  lines could hide a build, and a string's text stayed in the code, so the marker written in a
+  string counted. The scan reads a script whole now (one RegEx for strings and comments), proved
+  red first on the counterexample.
+- VERIFIED and fixed (`7e4de2e53`): the holds at the contact, the first settle and reset left a
+  creature moved without reset, or placed inside another node's tick, to the step's sweep, and a
+  move after the player's watcher (a deferred call, a timer, a tween) went unseen. PlacementWatch
+  (replacing PlayerPlacement) holds every watched body once a tick after all nodes, notes a
+  creature it had to put in place, and at the next tick's start notes a creature the step took
+  farther than the slack. MEASURED (a throwaway benchmark, 80 bodies, 2,000 rounds, headless):
+  0.009 ms a round in the release template, 0.012 ms in the editor build.
+- READ, now in the comments: the mode toggle also zeroes the server's velocities and makes the
+  broadphase pairs anew (no Area3D in the game); Jolt keeps a kinematic transform as a target, so
+  the at-once placement is GodotPhysics3D's.
+- VERIFIED and fixed (`cb61fc252`): clip_children and a CanvasGroup take an internal shader of
+  their own, 2D lights, particles and meshes other specializations, none drawn by the canvas stage
+  and none in the game (searched); `test_load_job` refuses them now (`CANVAS_UNDRAWN`, proved red
+  with a throwaway script). A hide of the backdrop later in a frame could show a subject for that
+  frame: the backdrop's visibility_changed now drops it at once. A single line is a primitive,
+  thin or wide (the comment was wrong, the coverage right).
+- READ, no change: no regression of movement or the authority tick by the watcher; the cave plan
+  at the way in is the director's in every case (edits do not enter `CaveSpawns.plan`); `held`
+  means present, not complete, and two loaders can build the same library twice (no overwrite).
+
+**Codex's read l** (the Ancients' ground-set design): the hybrid holds, the design is not yet
+"bruchsicher". READ by it: a library counts as ready after a failed or empty load and is then built
+on the main thread; `request` reads `library.json` on the main thread; `spawn` without
+`when_loaded` builds in `_ready`; `AnimatedSprite3D.set_sprite_frames` stops the sprite (frame 0);
+releasing needs owners, generations and every holder unwound (the loader's `kept`, the look's
+textures and shader parameters, `ElementalActor.entry`, `ElementalPiece._layer_frames`);
+`GeneratedWorld.terrain` holds staging chunks too and follows the player. Its smaller design: the
+base held per active owner, further sets as validated resources with owner counts, availability
+published by callbacks and the switch made inside `present`, the current set as the fallback;
+packing later and through the art gates. It goes to the user with its open choices.
+
+**main merged into the branch** (`a3c45117d`): the Git setup (addons, `.gitattributes`, LFS
+pointers), the fragment spawn fix (`046bab7c9`: fragment and cave mobs placed before add_child)
+and the multiplayer plan review. Tests after the merge: test_spawn_place 45, test_elemental 96
+(it refused kieselmolch.gd before, through the watcher), test_actor_placement 14,
+test_cave_creatures 118, test_load_job 90, test_cave_travel 111, test_creature_frame_loader.
+
+**Traps met.**
+- A worktree session's isolation guard refuses a command that names git twice, and a branch name
+  with "git" in it counts (`feature/git-setup`): use its hash.
+- After ten messages to other sessions since the user's last input, the app pauses further ones
+  until the user writes again.
+- A SceneTree test that awaits `physics_frame` resumes inside that signal: await `process_frame`
+  before freeing nodes.
