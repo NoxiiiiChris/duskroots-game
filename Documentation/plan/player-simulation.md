@@ -45,10 +45,10 @@ Binding limits:
 - **Saves.** The save format keys the player as `"local"`
   (`duskroot_session.gd:75-81` accepts exactly one player with that key).
   This plan changes no save key, writes no converted save back and migrates
-  nothing. Two things it only reports to the user, never settles:
-  `save_schema.gd:13-31` already converts schemas 6 and 7 on load, and
-  `coop-and-servers.md` plans automatic world migration after a backup,
-  while `CLAUDE.md` forbids silent migration.
+  nothing. One thing it only reports to the user, never settles:
+  `save_schema.gd:13-31` already converts schemas 6 and 7 on load. The
+  world migration is settled (`coop-and-servers.md` §10.2, user
+  2026-10-14): only on command, after a verified backup, never silently.
 - Not in scope: transport, Steam, replication protocol and timing, the
   remote body's contacts, chat, the respawn screen, the rift tool's own
   input (a local tool whose effects already go through authority intents;

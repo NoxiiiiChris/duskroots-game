@@ -868,8 +868,17 @@ Open:
      the performance contact; windows through the performance contact. Its
      hand-over: `Documentation/handover/package-6s-sprite-sheets.md`.
   2. An Ancient's ground sets: Codex's read l is in
-     (`~/godot-build/readings/2026-10-14/codex_l_out.md`); the design and its
-     open choices (horizon, release, packing) go to the user. Its demands
+     (`~/godot-build/readings/2026-10-14/codex_l_out.md`). The user's
+     decisions (2026-10-15, AskUserQuestion): the sets of the biomes within
+     a radius around the figure, loaded ahead on threads (the radius is
+     proposed when it is built); release by owner counting, "nicht nur von
+     Gaiathyr, sondern für alle bisherigen und künftigen Ancients und Mobs,
+     welche sowas brauchen" (one lifetime in the loader for every creature
+     library); the FX strips packed later, at export, through the art gates.
+     A spawn must not wait for a reload in play (section 8, rule 4): a mob
+     kind's library is owned by every resident chunk that plans it, not by
+     its live creatures alone. The technical design goes to Codex
+     (`-m gpt-6.1-sol`) before it is built. Codex's demands
      for "bruchsicher": separate states for loaded, failed and waiting, a
      set counted loaded only when every clip, direction and frame is there;
      no `library.json` read on the main thread; one asynchronous spawn
@@ -881,6 +890,20 @@ Open:
      request, a world change before the callback, a capture's direct spawn.
      Then a count run on Gaiathyr's stage (c7 read 5,465 MB).
   3. Generation integer-deterministic (item 4 above): after the ground sets.
+     Its scope (the session cff415's Codex read of main `fb836a2d3`, each
+     point checked by it in the code, relayed 2026-10-15): every
+     authoritative generation decision, not only the height noise
+     (`terraced_world_generator.gd:276-283`): the cave layout's curves and
+     levels (`cave_layout.gd:219-246`), the rivers' slopes and thresholds
+     (`terrain_rivers.gd:58-74`), the landmarks' rims
+     (`terrain_landmarks.gd:157-177`), ruin sites
+     (`ruin_sites.gd:249-271,341-350`), groves and collidable props
+     (`world_groves.gd:55-75,95-109`, `world_prop_scatter.gd:181-204`); the
+     ground cover is cosmetic. `WorldChunkState.base_hash` covers surfaces,
+     connectors, tiles and identity, not props or collision: its
+     determinism test hashes those too. Collision without render meshes
+     needs the first build and the edit rebuilds alike
+     (`terrain_presenter.gd:321-359,386-415,458-484`).
   4. Chunks leaving: `GeneratedWorld._detach` frees every leaving chunk's
      body in one frame (4 to 6 chunks: a median 3.5 to 5.3 ms of flush, at
      most 11.4 ms; w2's only frame with a busy part over 16.67 ms); spread
