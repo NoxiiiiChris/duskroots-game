@@ -12,7 +12,8 @@ extends RefCounted
 enum State {TAKEN, OPEN, SEALED, DORMANT}
 
 const FIELDS := ["free_points","ring_turn","bonds_open","taken","deeds","spells","equipped"]
-const MAX_POINTS := 1000000
+## Largest whole number a record may carry (beyond it a JSON float loses whole steps).
+const LARGEST := 1<<30
 
 var tree: RiftweaveTree
 var element := ""
@@ -28,43 +29,57 @@ var spells: Dictionary = {}
 var equipped: Array = []
 
 ## A player's state from a record, or null when the record breaks a rule
-## (external input fails closed: unknown ids, stages beyond a node's, a ring
-## outside the tree, spells equipped against the slots).
+## (external input fails closed: a field of the wrong type, unknown ids,
+## stages beyond a node's, more points than the tree has stages, a ring outside
+## the tree, spells equipped against the slots or twice in one form).
 static func from_data(source: RiftweaveTree, value: Variant, player_element: String) -> RiftweaveProgress:
-	if source==null or not source.valid or not value is Dictionary: return null
+	if source==null or not source.valid or not value is Dictionary or value.size()!=FIELDS.size(): return null
 	for field: String in FIELDS:
 		if not value.has(field): return null
-	var out := RiftweaveProgress.new()
-	out.tree = source
-	out.element = player_element
 	if not value.taken is Dictionary or not value.deeds is Dictionary or not value.spells is Dictionary \
 			or not value.equipped is Array or not value.bonds_open is Array:
 		return null
-	out.free = int(value.free_points)
-	out.ring_turn = int(value.ring_turn)
-	if out.free<0 or out.free>MAX_POINTS or out.ring_turn<0 or out.ring_turn>=source.branches.size(): return null
+	var out := RiftweaveProgress.new()
+	out.tree = source
+	out.element = player_element
+	out.free = _count(value.free_points)
+	out.ring_turn = _count(value.ring_turn)
+	if out.free<0 or out.ring_turn<0 or out.ring_turn>=source.branches.size(): return null
 	for id: Variant in value.taken:
-		var rank := int(value.taken[id])
-		if not source.has_node_id(String(id)) or rank<1 or rank>source.stages(String(id)): return null
-		out.taken[String(id)] = rank
+		var rank := _count(value.taken[id])
+		if not id is String or not source.has_node_id(id) or rank<1 or rank>source.stages(id): return null
+		out.taken[id] = rank
+	if out.free+out.spent()>source.total_stages(): return null
+	if value.deeds.size()!=source.branches.size(): return null
 	for index in source.branches.size():
-		var ring := int(value.deeds.get(source.branch_id(index),0))
+		var ring := _count(value.deeds.get(source.branch_id(index)))
 		if ring<1 or ring>source.rings: return null
 		out.deeds[source.branch_id(index)] = ring
 	for id: Variant in value.spells:
 		var entry: Variant = value.spells[id]
-		if not source.spells.has(id) or not entry is Dictionary: return null
-		var level := int(entry.get("level",0))
-		if level<1 or level>out.max_level() or int(entry.get("uses",-1))<0: return null
-		out.spells[String(id)] = {"level":level,"uses":int(entry.uses)}
-	out.bonds_open = value.bonds_open.duplicate()
-	out.equipped = value.equipped.map(func(id: Variant) -> String: return String(id))
+		if not id is String or not source.spells.has(id) or not entry is Dictionary or entry.size()!=2: return null
+		var level := _count(entry.get("level"))
+		var uses := _count(entry.get("uses"))
+		if level<1 or level>out.max_level() or uses<0: return null
+		out.spells[id] = {"level":level,"uses":uses}
+	for bond: Variant in value.bonds_open:
+		if not bond is String or bond in out.bonds_open: return null
+		out.bonds_open.append(bond)
+	for id: Variant in value.equipped:
+		if not id is String: return null
+		out.equipped.append(id)
 	if not out.rooted(out.taken): return null
 	var kept := out.equipped.duplicate()
 	out.enforce_slots()
 	var forms := kept.map(func(id: String) -> String: return String(source.spells[id].form) if source.spells.has(id) else "")
 	if out.equipped!=kept or forms.size()!=_distinct(forms): return null   # one spell per casting form
 	return out
+
+## A whole number from a record (JSON gives floats), or -1 for anything else.
+static func _count(value: Variant) -> int:
+	if value is int: return value
+	if value is float and value==roundf(value) and absf(value)<float(LARGEST): return int(value)
+	return -1
 
 static func _distinct(values: Array) -> int:
 	var seen := {}
@@ -93,7 +108,9 @@ func reached(id: String) -> bool:
 	return hits.size()==parents.size() if tree.node(id).get("kind")==RiftweaveTree.SEAM else not hits.is_empty()
 
 ## The deeds a node still waits for: [{"branch": index, "ring": n}] per branch
-## whose ring is not open yet.
+## whose ring is not open yet. A branch without a deed entry has only its first
+## ring open (the safe side; rules.js would open every ring, but a record from
+## from_data always carries every branch).
 func closed_rings(id: String) -> Array:
 	var ring := tree.ring_of(id)
 	var out: Array = []

@@ -37,7 +37,11 @@ func _data(tree: RiftweaveTree) -> void:
 	check(tree.valid,"the game's copy of the tree loads (%s)" % tree.problem)
 	check(tree.art=="v1" and tree.branches.size()==6 and tree.nodes.size()==42,"six branches and 42 nodes for art v1")
 	check(tree.node("seam.resonance|shape").kind==RiftweaveTree.SEAM,"the sixth seam is a node")
-	check(RiftweaveTree.text(tree.node("shape.bridge").name,"en")=="Rift Bridge","texts in every language")
+	check(RiftweaveTree.text(tree.node("shape.bridge").name,"en")=="Rift Bridge" and RiftweaveTree.text(tree.node("shape.bridge").name,"de")=="Rissbrücke",
+		"texts in every language")
+	check(tree.total_stages()==84+6,"the tree's stages: 84 of the nodes and one per seam")
+	var flame := RiftweaveProgress.from_data(tree,tree.sample_progress,"flame")
+	check(flame!=null and flame.in_element_mode("ember_breath") and flame.known("ember_breath"),"the element's own spell is known and lies in the Element mode")
 	check(not RiftweaveTree.from_data(null).valid,"no data: invalid")
 	var broken: Dictionary = tree_copy(tree)
 	broken.nodes["shape.lasso"].from = ["shape.nowhere"]
@@ -45,6 +49,15 @@ func _data(tree: RiftweaveTree) -> void:
 	var no_branch: Dictionary = tree_copy(tree)
 	no_branch.nodes["shape.lasso"].branch = 9
 	check(not RiftweaveTree.from_data(no_branch).valid,"a branch that does not exist: invalid")
+	var broken_core: Dictionary = tree_copy(tree)
+	broken_core.core[1].erase("slots")
+	check(not RiftweaveTree.from_data(broken_core).valid,"a core rank without slots: invalid")
+	var broken_spell: Dictionary = tree_copy(tree)
+	broken_spell.spells["rift_bridge"].source = "shape.bridge"
+	check(not RiftweaveTree.from_data(broken_spell).valid,"a spell whose source is no object: invalid")
+	var broken_ring: Dictionary = tree_copy(tree)
+	broken_ring.nodes["shape.lasso"].ring = {"x":1}
+	check(not RiftweaveTree.from_data(broken_ring).valid,"a ring that is no number: invalid")
 
 func tree_copy(tree: RiftweaveTree) -> Dictionary:
 	var resource: JSON = load(RiftweaveTree.PATH)
@@ -105,6 +118,17 @@ func _records(tree: RiftweaveTree) -> void:
 		"negative points": func(record: Dictionary) -> void: record.free_points = -1,
 		"an equipped spell nobody knows": func(record: Dictionary) -> void: record.equipped = ["glide"],
 		"a missing field": func(record: Dictionary) -> void: record.erase("deeds"),
+		"a field too many": func(record: Dictionary) -> void: record["cheat"] = true,
+		"a turning ring beyond the branches": func(record: Dictionary) -> void: record.ring_turn = 6,
+		"two spells of one casting form": func(record: Dictionary) -> void: record.equipped = ["rift_bridge","reshape"],
+		"a spell level above the last": func(record: Dictionary) -> void: record.spells["rift_bridge"] = {"level":9,"uses":0},
+		"negative uses": func(record: Dictionary) -> void: record.spells["rift_bridge"] = {"level":1,"uses":-1},
+		"points as text": func(record: Dictionary) -> void: record.free_points = "5",
+		"half a stage": func(record: Dictionary) -> void: record.taken["shape.reach"] = 1.5,
+		"a stage as an object": func(record: Dictionary) -> void: record.taken["shape.reach"] = {"x":1},
+		"more points than the tree has stages": func(record: Dictionary) -> void: record.free_points = 999,
+		"a deed for an unknown branch": func(record: Dictionary) -> void: record.deeds["nowhere"] = 1,
+		"a bond twice": func(record: Dictionary) -> void: record.bonds_open = ["nature","nature"],
 	}
 	for name: String in cases:
 		var record: Dictionary = good.duplicate(true)

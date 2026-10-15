@@ -30,6 +30,7 @@ var strings: Dictionary = {}
 ## The sample state shown until the A6 balancing (user 2026-10-15): nothing is
 ## saved yet, so a world opens the screen with this.
 var sample_progress: Dictionary = {}
+var _total_stages := 0
 
 static func load_default() -> RiftweaveTree:
 	var resource: Variant = load(PATH) if ResourceLoader.exists(PATH) else null
@@ -47,6 +48,10 @@ func node(id: String) -> Dictionary:
 
 func has_node_id(id: String) -> bool:
 	return nodes.has(id)
+
+## Every stage of every node: no player holds more points than this.
+func total_stages() -> int:
+	return _total_stages
 
 func stages(id: String) -> int:
 	return node(id).get("stages",[]).size()
@@ -77,6 +82,7 @@ func _read(value: Variant) -> String:
 	if not value is Dictionary: return "%s is missing or not an object" % PATH
 	for field: String in FIELDS:
 		if not value.has(field): return "the data has no '%s'" % field
+	if not (value.rings is int or value.rings is float): return "rings is a number"
 	if not value.branches is Array or not value.nodes is Dictionary or not value.spells is Dictionary \
 			or not value.core is Array or not value.lenses is Array or not value.spellLevels is Array:
 		return "branches, core, lenses and spell levels are lists, nodes and spells objects"
@@ -89,17 +95,38 @@ func _read(value: Variant) -> String:
 	spell_levels = value.spellLevels
 	strings = value.strings if value.strings is Dictionary else {}
 	sample_progress = value.progress if value.progress is Dictionary else {}
+	if rings<1 or branches.is_empty(): return "the tree needs a ring and a branch"
+	for branch: Variant in branches:
+		if not branch is Dictionary or not branch.get("id") is String or not branch.get("deeds") is Array or branch.deeds.size()!=rings-1:
+			return "every branch needs an id and a deed per ring after the first"
+	for id: String in spells:
+		var spell: Variant = spells[id]
+		if not spell is Dictionary or not spell.get("source") is Dictionary or not spell.get("form") is String:
+			return "spell %s needs a source and a casting form" % id
+	if core_ranks.is_empty() or not _rows(core_ranks,["at","lenses","slots"]) or int(core_ranks[0].at)!=0:
+		return "every core rank needs at, lenses and slots, the first at 0 stages"
+	if spell_levels.is_empty() or not _rows(spell_levels,["uses"]): return "every spell level needs its uses"
+	for seat: Variant in lenses:
+		if not (seat is int or seat is float) or int(seat)<0 or int(seat)>=branches.size(): return "a lens seat names no branch"
 	for id: String in value.nodes:
 		var entry: Variant = value.nodes[id]
 		var wrong := _node_problem(id,entry)
 		if not wrong.is_empty(): return wrong
 		nodes[id] = entry
+		_total_stages += entry.stages.size()
 	for id: String in nodes:
 		for parent: Variant in nodes[id].from:
 			if parent!=CORE and not nodes.has(parent): return "%s grows from unknown %s" % [id,parent]
 		if nodes[id].has("spell") and not spells.has(nodes[id].spell): return "%s unlocks unknown spell %s" % [id,nodes[id].spell]
-	if core_ranks.is_empty() or int(core_ranks[0].get("at",-1))!=0: return "the core's first rank starts at 0 stages"
 	return ""
+
+## Every row an object whose `keys` are numbers.
+static func _rows(rows: Array, keys: Array) -> bool:
+	for row: Variant in rows:
+		if not row is Dictionary: return false
+		for key: String in keys:
+			if not (row.get(key) is int or row.get(key) is float): return false
+	return true
 
 func _node_problem(id: String, entry: Variant) -> String:
 	if not entry is Dictionary: return "%s is not an object" % id
@@ -110,9 +137,10 @@ func _node_problem(id: String, entry: Variant) -> String:
 	if entry.kind==SEAM:
 		if not entry.get("branches") is Array or entry.branches.size()!=2: return "%s needs its two branches" % id
 		for index: Variant in entry.branches:
-			if int(index)<0 or int(index)>=count: return "%s names an unknown branch" % id
-	elif int(entry.get("branch",-1))<0 or int(entry.get("branch",-1))>=count:
+			if not (index is int or index is float) or int(index)<0 or int(index)>=count: return "%s names an unknown branch" % id
+	elif not (entry.get("branch") is int or entry.get("branch") is float) or int(entry.branch)<0 or int(entry.branch)>=count:
 		return "%s names an unknown branch" % id
-	var ring := float(entry.get("ring",0))
+	if not (entry.get("ring") is int or entry.get("ring") is float): return "%s has no ring" % id
+	var ring := float(entry.ring)
 	if ring<1.0 or ring>float(rings): return "%s lies outside rings 1..%d" % [id,rings]
 	return ""

@@ -142,6 +142,8 @@ var lock_level := 0
 ## short Back opens the fusion panel), the cursor is out of reach.
 var grid_on := false
 const GRID_HOLD := 0.5
+## Pad Back held this long opens the Rissgeflecht (user 2026-10-15).
+const RIFTWEAVE_HOLD := 1.2
 var _back_time := -1.0
 var _back_fired := false
 var _far := false
@@ -566,6 +568,10 @@ func _process(delta: float) -> void:
 		if _back_time>=GRID_HOLD and not _back_fired:
 			_back_fired = true
 			toggle_grid()
+		var riftweave: Variant = app.get("riftweave")   # the app wires its screen in with the world
+		if _back_time>=RIFTWEAVE_HOLD and _back_fired and riftweave is RiftweaveScreen and not riftweave.is_open():
+			_back_time = -1.0
+			if riftweave.open(): toggle_grid()   # the grid of the first stage goes back
 	fight.tick(delta)
 	dial.tick(delta)
 	_message_time = maxf(0.0,_message_time-delta)
