@@ -11,6 +11,9 @@ extends "res://tests/capture_prop_stage.gd"
 ## Layouts: "mixed" (the three size classes, at the largest fitting integer
 ## scale of the props and at the game's zoom) and "texel" (every slime at
 ## size 1 with one sprite texel a screen pixel).
+## Every pass first builds each form's library on the main thread, as a
+## slime's first dress does without the loader, and prints what each took,
+## the textures it is drawn from and the texture memory before and after.
 ## Usage: Godot --path game --script res://tests/capture_sheet_compare.gd
 ## Writes artifacts/sheet-compare/<layout>_<framing>_<light>_<pass>.png and a
 ## difference picture where two passes differ, and prints the counts.
@@ -24,6 +27,9 @@ const PASSES := [["sheets",true],["frames",false],["sheets_again",true]]
 const CELL_M := 1.6
 ## A colour step (of 255) above which a differing pixel is counted as strong.
 const STRONG_STEP := 40
+## Frames between dropping a pass's libraries and reading the texture memory.
+const FREE_FRAMES := 2
+const MEGABYTE := 1048576.0
 
 var slimes: Array[SlimeMotion] = []
 
@@ -54,6 +60,13 @@ func run() -> void:
 			var pass_name: String = PASSES[index][0]
 			CreatureSheets.enabled = bool(PASSES[index][1])
 			FragmentMob._libraries.clear()
+			for i in range(FREE_FRAMES): await process_frame
+			var textures_before := _texture_megabytes()
+			# Read at once: a library nobody owns may be released at any sweep
+			# (CreatureLibraries.GRACE_S).
+			var built := _build_forms()
+			print("SHEET COMPARE %s, pass %s: the forms' libraries built on the main thread: %s; texture memory %.1f -> %.1f MB" % [
+				layout,pass_name,built,textures_before,_texture_megabytes()])
 			_slime_grid(layout=="mixed")
 			if floor_node==null: _add_floor()
 			var cells := 0
@@ -84,6 +97,35 @@ func run() -> void:
 	FragmentMob._libraries.clear()
 	Engine.time_scale = 1.0
 	quit(0)
+
+static func _texture_megabytes() -> float:
+	return Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)/MEGABYTE
+
+## Builds the plain library and every form's (FragmentMob._library, on the
+## main thread): "<folder> <ms> ms, <n> textures" each.
+func _build_forms() -> String:
+	# The plain one first: a form's folder is read from its data.
+	var rows: PackedStringArray = [_build_timed(SlimeMotion.DATA_ROOT)]
+	for element: String in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
+		var form_root := SlimeForm.root(SlimeMotion.DATA_ROOT,element)
+		if not FragmentMob._libraries.has(form_root): rows.append(_build_timed(form_root))
+	return ", ".join(rows)
+
+func _build_timed(library_root: String) -> String:
+	var began := Time.get_ticks_usec()
+	var library: Dictionary = FragmentMob._library(library_root)
+	var took := (Time.get_ticks_usec()-began)/1000.0
+	return "%s %.0f ms, %d textures" % [library_root.trim_suffix("/").get_file(),took,_textures(library.frames)]
+
+## The distinct textures a library's frames are drawn from: a sheet's pages,
+## or every single frame.
+static func _textures(frames: SpriteFrames) -> int:
+	var drawn_from := {}
+	for clip: String in frames.get_animation_names():
+		for index in range(frames.get_frame_count(clip)):
+			var texture := frames.get_frame_texture(clip,index)
+			drawn_from[(texture as AtlasTexture).atlas if texture is AtlasTexture else texture] = true
+	return drawn_from.size()
 
 ## The slimes of a pass on the grid; `items` names them for the camera.
 func _slime_grid(size_classes: bool) -> void:

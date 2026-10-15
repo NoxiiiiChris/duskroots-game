@@ -17,6 +17,7 @@ extends SceneTree
 ## frames (CreatureSheets off: the state before package 6s).
 const CaptureStart := preload("res://tests/capture_start.gd")
 const FramePhases := preload("res://tests/frame_phases.gd")
+const LibraryClock := preload("res://tests/library_clock.gd")
 const VIEW := 26.0
 const SPEED := 3.9
 const SECONDS := 45.0
@@ -26,30 +27,6 @@ const WORST := 8
 const BEFORE_WORST := 16
 
 const MEGABYTE := 1048576.0
-
-## Times every creature library from the frame its request is seen to the
-## frame it is adopted (the loader's own state, read each frame).
-class LibraryClock extends Node:
-	var app: Node
-	## Library root -> [asked msec, ready msec (-1: not yet), textures].
-	var seen := {}
-
-	func _process(_delta: float) -> void:
-		var loader: CreatureFrameLoader = app.mobs.frame_loader if app.get("mobs")!=null and app.mobs!=null else null
-		if loader==null: return
-		for library_root: String in loader._libraries:
-			var library: Dictionary = loader._libraries[library_root]
-			if not seen.has(library_root): seen[library_root] = [Time.get_ticks_msec(),-1,library.paths.size()]
-			if int(seen[library_root][1])<0 and bool(library.ready): seen[library_root][1] = Time.get_ticks_msec()
-
-	func report() -> String:
-		var rows := PackedStringArray()
-		var total := 0
-		for library_root: String in seen:
-			var row: Array = seen[library_root]
-			total += int(row[2])
-			rows.append("%s %s ms (%d textures)" % [library_root.trim_prefix("res://assets/runtime/creatures/"),str(int(row[1])-int(row[0])) if int(row[1])>=0 else "unfinished",row[2]])
-		return "%d libraries, %d textures: %s" % [seen.size(),total,", ".join(rows)]
 
 func _initialize() -> void:
 	call_deferred("run")

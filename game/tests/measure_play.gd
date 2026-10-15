@@ -81,8 +81,14 @@ extends SceneTree
 ##                   run is slower: read shares and growth from it, not the frame
 ##   --out=<path>    a CSV row per frame
 ##   --picture=<f>   the reading's last frame as a PNG (the surface as drawn)
+##   --sheets=<s>    the creatures' frames: on, from their sprite sheets where an
+##                   export has them; off, from their single frames
+##                   (CreatureSheets, package 6s; without it the game's default)
+## Every creature library's load is timed from its request on, the world's
+## start included (LibraryClock), and printed with its textures at the end.
 const CaptureStart := preload("res://tests/capture_start.gd")
 const FramePhases := preload("res://tests/frame_phases.gd")
+const LibraryClock := preload("res://tests/library_clock.gd")
 
 const DEFAULT_SECONDS := "120"
 const NOON_MINUTE := 720
@@ -439,6 +445,11 @@ func run() -> void:
 	var probe_every := float(_option("probe-adds","0"))
 	var stand := _flag("stand") or not cave_at.is_empty()
 	var by_input := _flag("input")
+	var sheets := _option("sheets","")
+	if not sheets in ["","on","off"]:
+		print("PLAY: --sheets is on or off"); quit(1); return
+	# Before any creature library is built.
+	if not sheets.is_empty(): CreatureSheets.enabled = sheets=="on"
 	var app: Node = load("res://scenes/main.tscn").instantiate()
 	# The window as the game's own settings apply it, from the app's first
 	# frame; the cap and the sync follow after the start, so every reading
@@ -455,6 +466,9 @@ func run() -> void:
 		print("PLAY: an option is no valid setting"); quit(1); return
 	app.settings_path = START_SETTINGS
 	root.add_child(app)
+	var clock := LibraryClock.new()
+	clock.app = app
+	root.add_child(clock)
 	await process_frame
 	if app.quality_adapter.apply(values)!=OK or app.display_adapter.apply(values)!=OK:
 		print("PLAY: an option is no valid setting"); quit(1); return
@@ -507,6 +521,7 @@ func run() -> void:
 	print("PLAY engine: %s (%s), %s, %s; %s; %s" % [version["string"],str(version["hash"]).left(9),"editor build" if OS.has_feature("editor") else "export template",
 		"debug" if OS.is_debug_build() else "release",RenderingServer.get_video_adapter_name(),OS.get_executable_path()])
 	print("PLAY screens: "+_screens())
+	print("PLAY creature frames: %s" % ("from their sprite sheets where an export has them" if CreatureSheets.enabled else "from their single frames"))
 	# The picture's own pixels (a headless run has none).
 	var picture := root.get_texture().get_image()
 	print("PLAY window: mode %d on screen %d, size %s, picture %s, 3D scale %.2f, vsync mode %d, cap %d, terrain shadows %s" % [root.mode,root.current_screen,str(root.size),
@@ -747,6 +762,7 @@ func run() -> void:
 		str(CreatureFrameLoader.unannounced),str(CreatureFrameLoader.late)])
 	print("PLAY creature bodies placed or moved after they entered the tree without ActorContact.enter or reset: %s" % str(ActorContact.placed_late))
 	print("PLAY creature libraries released (CreatureLibraries): %s; failed to load: %s" % [str(CreatureLibraries.released),str(CreatureFrameLoader.failed_roots)])
+	print("PLAY creature library loads, from the request seen to ready: "+clock.report())
 	_totals()
 	var memory_after := _memory()
 	print("PLAY memory MB: static %.0f -> %.0f, textures %.0f -> %.0f, video %.0f -> %.0f; objects %d -> %d, nodes %d -> %d; live chunks %d -> %d; %.0f m from the start" % [
