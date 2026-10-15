@@ -24,6 +24,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "riftweave"))
+import bed_life  # noqa: E402
 import root_preview as fill  # noqa: E402
 import tree_mockups as m  # noqa: E402
 import tree_mockups_r2 as r  # noqa: E402
@@ -39,7 +40,8 @@ BEAT_MS = 100
 PULSE_GAP, PULSE_LEN, PULSE_SPEED = 46, 3, 2     # texels between pulses, their length, texels a beat
 GLOW_SHARE = 0.6
 ROOTLET_SWAY = [0] * 12 + [1] * 8 + [0] * 12 + [-1] * 8
-STONES, STONE_BEATS, STONE_GAIN = 16, 12, 1.22
+STONE_BEATS = 12
+STONE_GAIN = bed_life.STONE_GAIN
 LIFE = {path.stem: np.array(Image.open(path).convert("RGBA")).astype(np.float32) for path in Path(sys.argv[7]).glob("*.png")
         if path.stem != "preview"}      # the cut soil sprites of sheet L1
 GLINT_FRAMES = ("glint_1", "glint_2", "glint_1")
@@ -49,30 +51,9 @@ SPORES = 14
 HALO_STEPS = ((26, 0.07), (18, 0.07), (11, 0.08))   # radius in texels, share of the light's colour added
 SEAL_LIGHT = (70, 110, 190)
 SEAL_LIGHT_SHARE = {"sealed_glimmer_1": 0.08, "sealed_glimmer_2": 0.2}
-BEETLE_AT, WORM_AT = (218, 96), (252, 72)        # texels, in open topsoil between two strands
+BEETLE_AT, WORM_AT = bed_life.BEETLE_AT, bed_life.WORM_AT
 LIFE_CROP, LIFE_ZOOM = (380, 350, 620, 470), 6   # screen pixels round beetle and worm
 DEEP_SCROLL = 310              # screen pixels the view moves down for the stop at the deep
-
-
-def labels(mask: np.ndarray, least: int, most: int) -> list:
-    """Connected clusters of a boolean map as lists of (y, x), within a size range."""
-    seen = np.zeros_like(mask)
-    found = []
-    for y, x in zip(*np.nonzero(mask)):
-        if seen[y, x]:
-            continue
-        seen[y, x] = True
-        stack, cells = [(y, x)], []
-        while stack:
-            cy, cx = stack.pop()
-            cells.append((cy, cx))
-            for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
-                if 0 <= ny < mask.shape[0] and 0 <= nx < mask.shape[1] and mask[ny, nx] and not seen[ny, nx]:
-                    seen[ny, nx] = True
-                    stack.append((ny, nx))
-        if least <= len(cells) <= most:
-            found.append(cells)
-    return found
 
 
 class Sample:
@@ -134,20 +115,9 @@ class Sample:
 
     # --- bed -------------------------------------------------------------------------
     def soil_life(self) -> None:
-        grey = self.bed.mean(axis=2)
-        edges = [0] + self.lines + [self.height]
-        self.stones, self.crystals = [], []
-        for layer, (top, bottom) in enumerate(zip(edges, edges[1:])):
-            band = np.zeros(grey.shape, dtype=bool)
-            band[top + 4:bottom - 4] = grey[top + 4:bottom - 4] > np.percentile(grey[top + 4:bottom - 4], 86)
-            if layer == 3:
-                band[top:bottom] = grey[top:bottom] > np.percentile(grey[top:bottom], 97.5)
-                self.crystals += labels(band, 5, 80)
-            else:
-                self.stones += labels(band, 30, 700)
-        self.rng.shuffle(self.stones)
-        self.stones = self.stones[:STONES]
-        self.spores = [(self.rng.randrange(20, self.width - 20), self.rng.randrange(40, self.lines[1]), self.rng.randrange(LOOP))
+        self.stones, self.crystals = bed_life.stones_and_crystals(self.bed, self.lines, self.rng)
+        self.spores = [(self.rng.randrange(bed_life.SPORE_MARGIN, self.width - bed_life.SPORE_MARGIN),
+                        self.rng.randrange(bed_life.SPORE_TOP, self.lines[1]), self.rng.randrange(LOOP))
                        for _ in range(SPORES)]
 
     def soil(self, beat: int) -> np.ndarray:
@@ -175,6 +145,9 @@ class Sample:
         """A soil sprite centred on texel (x, y)."""
         sprite = LIFE[name]
         top, left = y - sprite.shape[0] // 2, x - sprite.shape[1] // 2
+        cut_top, cut_left = max(0, -top), max(0, -left)          # a sprite at the bed's edge is cut off there
+        sprite = sprite[cut_top:bed.shape[0] - top, cut_left:bed.shape[1] - left]
+        top, left = top + cut_top, left + cut_left
         area = bed[top:top + sprite.shape[0], left:left + sprite.shape[1]]
         solid = sprite[..., 3] > 0
         area[solid] = sprite[..., :3][solid]

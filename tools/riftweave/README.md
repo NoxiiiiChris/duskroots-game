@@ -92,3 +92,30 @@ repeats it, and per frame a compact nine-slice source `<frame>_nine.png`
 piece of face from the middle; the tablet keeps its patterned edges whole).
 `frames.json` gives each frame's corner and the crest's place on the card
 (offset from the card's middle and above its top edge, in texels).
+
+## The export (package 3b)
+
+```
+uv run tools/riftweave/export.py stage <dir>   # everything for review, nothing in game/
+uv run tools/riftweave/export.py write         # game/assets/runtime/ui/riftweave/v1 + dated backup zip
+uv run tools/riftweave/export.py check         # rebuild and compare with v1
+uv run tools/riftweave/test_bed_life.py        # regression test of the crystal search
+```
+
+`export.py` rebuilds every piece from the approved pictures in the
+inspiration folder (its `SOURCES`) with the tools above, so a rebuild gives
+the same bytes; its docstring lists the six textures and their JSON. Written
+as v1 on 2026-10-15 (user: "Ja, schreiben"); a changed piece is the next
+version. The breathing stones and crystals are found in the bed by
+`bed_life.py`, the panel's veins drawn by `panel_veins.py`; the mockups
+import both, so mockups and export agree. The deep's crystals were never
+found before 2026-10-15 (the deep is snapped to a few tones and its brightest
+is the percentile itself), so the approved sample had none; with the fix the
+user chose to keep them ("Mit Kristallen").
+
+Everything but the text is pixel art (user 2026-10-15): the textures are flat
+tones with hard alpha; only the three light discs carry their three stepped
+light shares as alpha. The game draws them with nearest filtering, no
+mipmaps, lossless import, integer scales and positions on the two-pixel
+texel grid; the stage gems in the spell level plaques are drawn at 2x like
+everywhere, and the panel's turn uses whole-texel widths.

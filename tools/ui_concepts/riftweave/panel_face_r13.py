@@ -32,6 +32,9 @@ import tree_mockups as m
 sys.path.insert(0, str(m.ROOT / "tools/ability_icons"))
 import parts_export  # noqa: E402
 
+sys.path.insert(0, str(m.ROOT / "tools/riftweave"))
+import panel_veins  # noqa: E402
+
 NINE = d.nine                     # round 12's frame helper, kept apart from the stand-in page() puts in its place
 ROUGH_PARTS = ("plaque", "card")  # the parts whose plain face becomes slate with the trick "rough"
 LIFE = {path.stem: Image.open(path).convert("RGBA") for path in Path(sys.argv[8]).glob("*.png") if path.stem != "preview"}
@@ -44,15 +47,9 @@ SLATE_ART = (240, 160)            # the drawn slate's art pixels
 SLATE_TONES = 8
 STAND_IN_DARK = 0.42              # how much of the bed's deep stone's brightness the stand-in keeps
 STAND_IN_TINT = (14, 22, 40)      # added to the darkened stand-in so it leans to the panel's navy
-FRAME_INSET = 8                   # texels of frame before the face begins
+FRAME_INSET = panel_veins.FRAME_INSET
 FIELD_DARK = 0.72                 # brightness kept inside a let-in field
-FIELD_MARGIN = 10                 # screen pixels between a field and its column's content
 FIELDS = ((d.LEFT_X - 20, 330), (d.MID_X - 14, d.MID_W + 28), (d.RIGHT_X - 14, d.RIGHT_W + 28))  # x, width
-GUTTERS = (382, 902)              # screen x of the veins between the columns
-VEIN_WANDER = 0.18                # chance per texel that a vein steps aside
-VEIN_REACH = 3                    # texels a vein may wander from its line
-ROOTLETS = 5                      # side rootlets per vein
-ROOTLET_LEN = (5, 12)
 VEIN_TONE, VEIN_WOOD_TONE = 2, 1   # steps of the element's ramp for a resting vein and the wood beside it
 PULSE_LEN = 6                    # texels of the travelling pulse
 PULSE_STEP = 9                    # texels the pulse moves per beat
@@ -130,24 +127,8 @@ def tiled(texture: Image.Image, width: int, height: int) -> Image.Image:
 
 
 def vein_paths(height: int) -> list:
-    """Per gutter a vein down the face and its side rootlets, as texel paths (seeded)."""
-    rng = random.Random(13)
-    paths = []
-    for gutter in GUTTERS:
-        line = (gutter - d.PANEL_X) // TX
-        x, trunk = line, []
-        for y in range(height // TX - FRAME_INSET):
-            if rng.random() < VEIN_WANDER:
-                x = max(line - VEIN_REACH, min(line + VEIN_REACH, x + rng.choice((-1, 1))))
-            trunk.append((x, y))
-        paths.append(trunk)
-        for _ in range(ROOTLETS):
-            start = rng.randrange(len(trunk) // 6, len(trunk) - 4)
-            side = rng.choice((-1, 1))
-            sx, sy = trunk[start]
-            rootlet = [(sx + side * (i + 1), sy + (i + 1) // 2) for i in range(rng.randint(*ROOTLET_LEN))]
-            paths.append(rootlet)
-    return paths
+    """The panel's veins as the export draws them (`tools/riftweave/panel_veins.py`)."""
+    return panel_veins.vein_paths(height)
 
 
 class Face:
