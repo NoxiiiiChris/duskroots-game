@@ -1732,7 +1732,7 @@
   "de": "Glutkäfer"
  },
  "CREATURE_EISSCHNEPFE": {
-  "en": "Ice Snipe",
+  "en": "Frost Snipe",
   "de": "Eisschnepfe"
  },
  "CREATURE_KIESELMOLCH": {
@@ -1764,7 +1764,7 @@
   "de": "Moosling"
  },
  "CREATURE_FADENFUCHS": {
-  "en": "Fadenfuchs",
+  "en": "Threadfox",
   "de": "Fadenfuchs"
  },
  "CHEST_STORED_ONE": {

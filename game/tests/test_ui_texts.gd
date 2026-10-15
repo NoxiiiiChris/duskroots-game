@@ -68,7 +68,8 @@ func _check_used_keys() -> void:
 	check(unknown.is_empty(),"every text key in the scripts is in the table: %s" % ", ".join(unknown))
 	for archetype: String in ["moosling","fadenfuchs"]:
 		check(table.has("CREATURE_"+archetype.to_upper()),"%s has a creature name" % archetype)
-	check(MobBars.name_of("fadenfuchs")=="FADENFUCHS","the fox's bar shows its name")
+	# English names as in qol.md and the Dämmerkodex (user 2026-09-30, confirmed 2026-10-15).
+	check(MobBars.name_of("fadenfuchs")=="THREADFOX" and MobBars.name_of("eisschnepfe")=="FROST SNIPE","the bars show the creatures' English names")
 
 func _check_words() -> void:
 	var rift := RegEx.create_from_string("\\bRift\\w*")

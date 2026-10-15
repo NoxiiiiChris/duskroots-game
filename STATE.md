@@ -34,8 +34,8 @@ test, then the alpha release (Steam Playtest app, date open).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 - Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
-- Ability icons, player HUD, status effects (schema 9), creature bars, world cold: in `main` (2026-10-11); `plan/ability-icons.md`; later effect sounds, effects on mobs. UI polish on
-  `feature/ui-polish` (2026-10-14/15, P1–P6 done, merge open): animals hurt but never die, bars after the first blow, vials B, HUD in whole pixels, prompt, title scene + menu codex v2, texts (Riss, Stufe, Title Case), XP and loading bars with a liquid fill.
+- Ability icons, player HUD, status effects (schema 9), creature bars, world cold: in `main` (2026-10-11); `plan/ability-icons.md`; later effect sounds, effects on mobs. UI polish in
+  `main` (2026-10-15): animals hurt but never die, bars after the first blow, vials B, HUD in whole pixels, prompt, title scene + menu codex v2, texts (Riss, Stufe, Title Case), XP and loading bars with a liquid fill.
 - Rissgeflecht look (branch `feature/energy-tree-design`): hanging roots under the figure, own screen (mockups); 28 node symbols in icon atlas v4; `plan/progression.md` §6.2.
 - Performance clean-up (`Documentation/plan/performance.md`; its section 8 binds new work, section 9 is the résumé): in `main` since 2026-10-15 (`47e1509ae`); the next performance session starts by the order and start conditions of section 6. The engine in `.tools/Godot.app` is Godot 4.6 built from
   source with four patches (no per-frame GL timestamp queries; GDScript's exit cleanup; a whole-number upscale of the 3D picture copies texels; no default shader program of every variant on Apple's OpenGL), 4.5.2 kept beside it. Built 2026-10-13: the ground's shadow passes

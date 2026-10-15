@@ -346,8 +346,9 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   steps and wider after a blow. A large enemy has its bar at the top of the
   screen (today the earth elemental, which lives on its test stage only; the
   Ancients have no health yet). Status effects of creatures and the bars of
-  other players come later on the same bar. English creature names are a
-  first proposal. Since the UI polish (user 2026-10-14): a creature shows no
+  other players come later on the same bar. English creature names follow
+  `qol.md` and the Dämmerkodex (Threadfox, Frost Snipe; user 2026-09-30,
+  confirmed 2026-10-15). Since the UI polish (user 2026-10-14): a creature shows no
   bar before the first blow that is not steady (or while its health is below
   its maximum); then the bar stands while it fights or was hit within 4 s
   and fades 4 s after the fight; bosses keep the top bar; the Glimmfalter
