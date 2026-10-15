@@ -1,0 +1,68 @@
+{
+  "date": "2026-10-10",
+  "sources": {
+    "main": "/Users/christiandreger/Downloads/Inspo/logo_concepts/2026-10-10_codex_E_c1.png",
+    "wide": "/Users/christiandreger/Downloads/Inspo/logo_concepts/2026-10-10_codex_F_c1.png",
+    "square": "/Users/christiandreger/Downloads/Inspo/logo_concepts/2026-10-10_codex_G_c1.png",
+    "word": "/Users/christiandreger/Downloads/Inspo/logo_concepts/2026-10-10_codex_I_c1.png"
+  },
+  "main": {
+    "grid_px": [
+      390,
+      250
+    ],
+    "painterly_px": [
+      1560,
+      1001
+    ]
+  },
+  "wide": {
+    "grid_px": [
+      549,
+      183
+    ],
+    "painterly_px": [
+      2196,
+      732
+    ]
+  },
+  "square": {
+    "grid_px": [
+      319,
+      307
+    ],
+    "painterly_px": [
+      1278,
+      1228
+    ]
+  },
+  "word": {
+    "grid_px": [
+      549,
+      159
+    ],
+    "painterly_px": [
+      2196,
+      639
+    ]
+  },
+  "formats": [
+    "tiktok_endcard_1080x1920",
+    "tiktok_profile_200x200",
+    "instagram_post_1080x1080",
+    "instagram_portrait_1080x1350",
+    "social_landscape_og_1200x630",
+    "x_profile_400x400",
+    "youtube_banner_2560x1440",
+    "x_header_1500x500",
+    "discord_icon_512x512",
+    "discord_banner_960x540",
+    "steam_header_capsule_920x430",
+    "steam_small_capsule_462x174",
+    "steam_main_capsule_1232x706",
+    "steam_vertical_capsule_748x896",
+    "steam_library_capsule_600x900",
+    "steam_library_hero_3840x1240",
+    "steam_library_logo_1280x720"
+  ]
+}

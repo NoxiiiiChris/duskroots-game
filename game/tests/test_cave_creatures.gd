@@ -86,14 +86,14 @@ func _paces(mob: FragmentMob, gaits: Array, feet: int, label: String) -> void:
 func _beetle(size: float, ore: String) -> Erzknacker:
 	var beetle := Erzknacker.new()
 	beetle.ore = ore
-	beetle.configure(Entity.create("test@knacker","erzknacker",1,Erzknacker.ELEMENT,"wild",Erzknacker.MAX_HEALTH),null,_ground,7,size)
+	beetle.configure(Entity.create("test@knacker","erzknacker",1,Erzknacker.ELEMENT,"wild",Erzknacker.MAX_HEALTH),null,_ground,7,Vector3.ZERO,size)
 	root.add_child(beetle)
 	return beetle
 
 func _spider(size: float, lurk: String, element: String = "moon") -> Hohlspinne:
 	var spider := Hohlspinne.new()
 	spider.lurk = lurk
-	spider.configure(Entity.create("test@spinne","hohlspinne",1,element,"hostile",Hohlspinne.MAX_HEALTH),null,_ground,11,size)
+	spider.configure(Entity.create("test@spinne","hohlspinne",1,element,"hostile",Hohlspinne.MAX_HEALTH),null,_ground,11,Vector3.ZERO,size)
 	return spider
 
 func _erzknacker() -> void:
@@ -342,9 +342,8 @@ func _glimmfalter() -> void:
 		var moth := Glimmfalter.new()
 		moth.swarm = swarm
 		moth.index = index
-		moth.configure(Entity.create("test@falter%d" % index,"glimmfalter",1,"moon","wild",Glimmfalter.MAX_HEALTH),null,_ground,13+index*7919,1.0)
+		moth.configure(Entity.create("test@falter%d" % index,"glimmfalter",1,"moon","wild",Glimmfalter.MAX_HEALTH),null,_ground,13+index*7919,swarm.place(index,count),1.0)
 		root.add_child(moth)
-		moth.global_position = swarm.place(index,count)
 		moth.defeated.connect(func(mob: FragmentMob) -> void: fallen.append(mob))
 		swarm.join(moth)
 		moths.append(moth)

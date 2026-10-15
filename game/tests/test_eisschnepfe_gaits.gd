@@ -66,7 +66,7 @@ func _any(seen: Dictionary, prefix: String) -> bool:
 func run() -> void:
 	for size: float in SIZES:
 		var bird := Eisschnepfe.new()
-		bird.configure(Entity.create("test@snipe","eisschnepfe",1,"frost","hostile",Eisschnepfe.MAX_HEALTH),null,_ground,7,size)
+		bird.configure(Entity.create("test@snipe","eisschnepfe",1,"frost","hostile",Eisschnepfe.MAX_HEALTH),null,_ground,7,Vector3.ZERO,size)
 		root.add_child(bird)
 		var label := "size %.2f" % size
 		_check(bird.stride!=null and bird.walker!=null and bird.flight!=null,"%s: its export brings planned hops and a flight table" % label)

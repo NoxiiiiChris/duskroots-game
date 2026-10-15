@@ -141,11 +141,15 @@ var _reported := false
 var _shown_texture: Texture2D
 var _shown_tint := Color.TRANSPARENT
 
-func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, size: float = 1.0) -> void:
+## `at`: where it stands in the world, its home. A spawner places it there
+## before add_child (FragmentSpawner._spawn); _ready places it there before
+## its first state for any other caller.
+func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, at: Vector3, size: float = 1.0) -> void:
 	entity = record
 	player = local_player
 	ground_probe = ground
 	rng_state = seed_value|1
+	home = at
 	size_factor = size
 
 ## The size of the individual with this entity id (deterministic).
@@ -156,6 +160,9 @@ static func individual_size(entity_id: String) -> float:
 	return SIZE_MIN+(SIZE_MAX-SIZE_MIN)*(random.randf()+random.randf())*0.5
 
 func _ready() -> void:
+	# At its home before its first state reads where it stands (the
+	# Glutkaefer's first leg, the Kiesel-Molch's first wander point).
+	if not global_position.is_equal_approx(home): global_position = home
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK

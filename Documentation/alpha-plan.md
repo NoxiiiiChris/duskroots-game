@@ -246,6 +246,7 @@ Decisions:
 - Movement modes (user 2026-10-01): the movement package of the creatures track (swimming, ledge pull-up, glide) is done before this phase starts, so the server's movement plausibility and the player replication know every mode from the start.
 - Respawn (user 2026-10-01): the host owns the respawn wait and the timing of defeat, echo and respawn (today the local session's RESPAWN_DELAY_SECONDS). The respawn screen with a timer is built here in the HUD style; its transition look comes with U3 in A8.5.
 - Also here (user 2026-10-01): the wave emote on the gamepad with an emote wheel, and the sleep clip with the co-op sleep rule.
+- Server order and rules (user 2026-10-14, plan/coop-and-servers.md §10.2): in the one server core the dedicated server with ENet comes first, the Steam-invite listen server follows; movement stays client-side with server plausibility; Steam is the only identity (a development login only in development builds); old worlds migrate only on an admin command after a verified backup; the server builds collision shapes without graphics; the terrain generator becomes integer-deterministic (owned by the performance work); a reconnect never creates a second player state; clients are Windows and macOS only.
 
 Exit criteria:
 
@@ -254,10 +255,14 @@ Exit criteria:
 
 Open questions (ask the user):
 
+- Handshake and security contract (Codex review 2026-10-15): handshake states, authentication deadline, structured rejection codes, game and build compatibility, session replacement order, reliable and unreliable channels, size and frequency limits per message.
+- Tick, snapshot and interest rules: tick rate against snapshot rate, bounded catch-up, interpolation of remote players, sequence handling, how a client enters and leaves a region's relevance.
+- Server operation contract: precedence of command line and server.toml, the READY line, exit codes, non-blocking console input, invalid configuration and an occupied port, separate data folders.
+- A5 acceptance: negative tests (wrong version or authentication, reconnect races, oversized or malformed messages, occupied port, shutdown with save and reload) and a run of the Linux server with two clients.
 - Respawn screen: how long the timer runs, whether the player picks bed or core, what it shows (echo, cause of death), what co-op adds (the world keeps running; watching others, being revived).
 - Emote wheel: which emotes, and its gamepad button together with the open pad question of A5.5.
 
-See: [Co-op and server decisions (§10.1)](plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28).
+See: [Co-op and server decisions (§10.1)](plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28); [Decisions from the multiplayer prompt review (§10.2)](plan/coop-and-servers.md#102-decisions-from-the-multiplayer-prompt-review-user-2026-10-14).
 
 ### A5.5 Map and compass (planned)
 
@@ -356,7 +361,7 @@ See: [Visual finish (§16)](plan/visual-finish.md#16-visual-finish-user-decision
 
 ### A9 Closed Playtest (planned)
 
-The private build for invited players. Server package and co-op hardening: Docker image, native binary and systemd, PufferPanel template, RCON, web panel, backups and restore, scheduled restarts, metrics, world upload and download, server list with favourites, reconnect, the full adversarial suite. Windows and macOS exports with signing and notarization, crash logs, the tutorial, licences (the tile pack is replaced by own art before, see the props and world-art track). QOL: bug-report key, UI scale and text size, colour-independent element cues, toggle instead of hold, screen shake and flash off, controller rebinding, separate volume sliders. The Steam Playtest app, store assets, the AI disclosure and the Valve review moved to the alpha release.
+The private build for invited players. Server package and co-op hardening: Docker image, native binary and systemd, PufferPanel template, RCON, web panel, backups and restore, scheduled restarts, the metrics view (the metrics come with A5), world upload and download, server list with favourites, reconnect, the full adversarial suite. Windows and macOS exports with signing and notarization, crash logs, the tutorial, licences (the tile pack is replaced by own art before, see the props and world-art track). QOL: bug-report key, UI scale and text size, colour-independent element cues, toggle instead of hold, screen shake and flash off, controller rebinding, separate volume sliders. The Steam Playtest app, store assets, the AI disclosure and the Valve review moved to the alpha release.
 
 Exit criteria:
 

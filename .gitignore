@@ -17,3 +17,43 @@ audio_review/
 
 # Code graph (generated per checkout by tools/code_graph/build.py, tools/code_graph/README.md)
 graphify-out/
+
+# Godot cache outside game/ (an editor opened on another folder)
+.godot/
+
+# Export output, logs and local worlds at the root (game/art/3d/export/ is tracked)
+/builds/
+/export/
+/logs/
+/saves/
+*.log
+
+# Editors and operating systems (Windows, Linux)
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# Claude Code: machine-local state (Documentation/development/git-workflow.md)
+.claude/worktrees/
+.claude/settings.local.json
+.mcp.json
+
+# Server: the production configuration stays on the server, only the example is committed
+server.toml
+!server.example.toml
+
+# Keys and certificates never enter the repository
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Local working material, not part of the repository (user 2026-10-14)
+Claude outputs/
+visuals_v2_review/A_imagegen_candidates/
+tools/icon_concepts/
