@@ -153,11 +153,21 @@ static func fill_colour(element: String, on_player: bool = false) -> Color:
 	return tint
 
 ## Metres per texel on a screen that shows a metre as `pixels_per_metre`
-## pixels: the nearest whole number of pixels to TEXEL_METRES, at least one
-## (TEXEL_METRES itself without a screen: tests, tools).
-static func texel_metres(pixels_per_metre: float) -> float:
-	if not is_finite(pixels_per_metre) or pixels_per_metre<=0.0: return TEXEL_METRES
-	return maxf(1.0,roundf(TEXEL_METRES*pixels_per_metre))/pixels_per_metre
+## pixels: the nearest whole number of pixels to `wanted` (TEXEL_METRES for
+## a digit), at least one (`wanted` itself without a screen: tests, tools).
+## The interact prompt's icon snaps the same way.
+static func texel_metres(pixels_per_metre: float, wanted: float = TEXEL_METRES) -> float:
+	if not is_finite(pixels_per_metre) or pixels_per_metre<=0.0: return wanted
+	return maxf(1.0,roundf(wanted*pixels_per_metre))/pixels_per_metre
+
+## Screen pixels per world metre under `viewport`'s orthographic camera (the
+## pixels the world is drawn in over the side the camera's size spans), 0
+## without one.
+static func pixels_per_metre(viewport: Viewport) -> float:
+	var camera: Camera3D = viewport.get_camera_3d() if viewport!=null else null
+	if camera==null or camera.projection!=Camera3D.PROJECTION_ORTHOGONAL or camera.size<=0.0: return 0.0
+	var drawn: Vector2 = viewport.get_texture().get_size()
+	return (drawn.x if camera.keep_aspect==Camera3D.KEEP_WIDTH else drawn.y)/camera.size
 
 ## Metres a number of `texel` metres per texel has risen `age` seconds after
 ## it appeared (whole steps).
@@ -261,12 +271,7 @@ func _show(at: Vector3, text: String, fill: Color) -> void:
 ## The digit texel on this screen: whole pixels under the game's
 ## orthographic camera, the plain size without one.
 func _texel() -> float:
-	var viewport: Viewport = get_viewport() if is_inside_tree() else null
-	var camera: Camera3D = viewport.get_camera_3d() if viewport!=null else null
-	if camera==null or camera.projection!=Camera3D.PROJECTION_ORTHOGONAL or camera.size<=0.0: return TEXEL_METRES
-	# The pixels the world is drawn in (the camera's size spans one side).
-	var drawn: Vector2 = viewport.get_texture().get_size()
-	return texel_metres((drawn.x if camera.keep_aspect==Camera3D.KEEP_WIDTH else drawn.y)/camera.size)
+	return texel_metres(pixels_per_metre(get_viewport() if is_inside_tree() else null))
 
 func _place(slot: Slot, texel: float) -> void:
 	slot.sprite.pixel_size = texel
