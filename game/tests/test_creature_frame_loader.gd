@@ -131,45 +131,67 @@ func sources() -> void:
 	check(silent.is_empty(),"a class says so to the loader wherever it builds its library on first use (%s)" % ", ".join(silent))
 	# The scan tells a build on use from the build itself; a marker in a
 	# line's comment does not count (Codex, read j of 2026-10-14), a # in a
-	# string does not end the code.
+	# string does not end the code. It reads the whole file, not line by line:
+	# a string may run over lines and hide nothing, and neither a build nor
+	# the marker counts inside a string (Codex, read k1 of 2026-10-15).
 	var probe := _functions("static func build_library(root: String) -> void:\n\tSpriteFrames.new()\nfunc show() -> void:\n\t# fx_frames_of(a,b,c)\n\tpass\nfunc late() -> void:\n\tfx_frames_of(a,b,c)\n"
-		+"func noted() -> void:\n\tfx_frames_of(a,b,c) # CreatureFrameLoader.built_on_use(root)\nfunc tinted() -> void:\n\tvar tint := \"#fff\"; fx_frames_of(a,b,c)\n")
+		+"func noted() -> void:\n\tfx_frames_of(a,b,c) # CreatureFrameLoader.built_on_use(root)\nfunc tinted() -> void:\n\tvar tint := \"#fff\"; fx_frames_of(a,b,c)\n"
+		+"func hidden() -> void:\n\tvar text := \"\"\"\n#\"\"\"; SpriteFrames.new()\n"
+		+"func quoted() -> void:\n\tfx_frames_of(a,b,c); push_warning(\"CreatureFrameLoader.built_on_use(root)\")\n"
+		+"func named() -> void:\n\tprint('SpriteFrames.new() and fx_frames_of(a,b,c)')\n"
+		+"func multi() -> void:\n\tvar t := \"\"\"\n# no comment\nfunc fake() -> void:\n\"\"\"\n\tfx_frames_of(a,b,c)\n")
 	check(_builds(probe["build_library"]) and not _builds(probe["show"]) and _builds(probe["late"]) and _builds(probe["noted"]) and not str(probe["noted"]).contains(BUILT_ON_USE)
-		and _builds(probe["tinted"]) and probe.size()==5,"the scan reads a file function by function, comment lines and a line's comment left out")
+		and _builds(probe["tinted"]),"the scan reads a file function by function, comment lines and a line's comment left out")
+	check(_builds(probe.get("hidden","")) and _builds(probe.get("quoted","")) and not str(probe.get("quoted","")).contains(BUILT_ON_USE) and not _builds(probe.get("named",""))
+		and _builds(probe.get("multi","")) and not probe.has("fake") and probe.size()==9,
+		"a string over lines hides no build, and neither a build nor the marker counts inside a string (%s)" % ", ".join(PackedStringArray(probe.keys())))
 
 func _builds(code: String) -> bool:
 	return BUILDER_CALLS.any(func(call: String) -> bool: return code.contains(call))
 
 ## A script's code by function (what stands before the first one under ""),
-## without its comment lines and without the comment that ends a line.
+## without its comments and with its strings' text blanked (_code_of).
 static func _functions(code: String) -> Dictionary:
 	var found := {"":""}
 	var current := ""
-	for line: String in code.split("\n"):
-		var text := line.strip_edges()
-		if text.begins_with("#"): continue
+	for line: String in _code_of(code).split("\n"):
+		if line.strip_edges().is_empty(): continue
 		var head := line.trim_prefix("static ")
 		if head.begins_with("func "):
 			current = head.trim_prefix("func ").get_slice("(",0)
 			found[current] = ""
-		found[current] += _code_of(line)+"\n"
+		found[current] += line+"\n"
 	if str(found[""]).is_empty(): found.erase("")
 	return found
 
-## A line without its comment: the text before the first # that stands
-## outside a string.
-static func _code_of(line: String) -> String:
-	var quote := ""
-	var index := 0
-	while index<line.length():
-		var character := line[index]
-		if not quote.is_empty():
-			if character=="\\": index += 1
-			elif character==quote: quote = ""
-		elif character=="\"" or character=="'": quote = character
-		elif character=="#": return line.substr(0,index)
-		index += 1
-	return line
+## The tokens of a script that are not code, in the order a reader meets
+## them: a string over lines ("""...""" or '''...'''), a string on one line
+## (its escapes read), a comment.
+static var _not_code: RegEx
+
+## A script's code without its comments and with every string's text
+## blanked (its quotes and line breaks kept), read over the whole file: a
+## string may run over lines, a # inside one ends nothing, and neither a
+## build nor the marker counts inside a string.
+static func _code_of(code: String) -> String:
+	if _not_code==null:
+		_not_code = RegEx.new()
+		var tokens: Array[String] = [r'"""[\s\S]*?"""',r"'''[\s\S]*?'''",r'"(?:\\[\s\S]|[^"\\\n])*"',r"'(?:\\[\s\S]|[^'\\\n])*'",r"#[^\n]*"]
+		_not_code.compile("|".join(tokens))
+	var parts := PackedStringArray()
+	var last := 0
+	for found: RegExMatch in _not_code.search_all(code):
+		parts.append(code.substr(last,found.get_start()-last))
+		var token := found.get_string()
+		if not token.begins_with("#"):
+			var quote := token.substr(0,3) if token.begins_with("\"\"\"") or token.begins_with("'''") else token.substr(0,1)
+			var text := token.substr(quote.length(),token.length()-2*quote.length())
+			var blank := PackedStringArray()
+			for piece: String in text.split("\n"): blank.append(" ".repeat(piece.length()))
+			parts.append(quote+"\n".join(blank)+quote)
+		last = found.get_end()
+	parts.append(code.substr(last))
+	return "".join(parts)
 
 static func _scripts(folder: String) -> PackedStringArray:
 	var found := PackedStringArray()
