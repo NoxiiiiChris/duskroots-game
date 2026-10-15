@@ -5,9 +5,22 @@ const HUD_DESIGN := Vector2i(212,114)
 const MARGIN := 16
 const PANEL_WIDTH := 560
 const CONTROL_HEIGHT := 44
+## The player HUD grows by VITALS_STEP pixels per HUD unit for every
+## VITALS_ROWS rows of the screen (user 2026-10-14): its art's texels are half
+## a unit, so a step of two keeps each texel a whole number of pixels.
+const VITALS_ROWS := 540
+const VITALS_STEP := 2
 
 static func hud_scale(screen: Vector2i) -> int:
 	return 2 if screen.x >= 640 and screen.y >= 400 else 1
+
+## Pixels per HUD unit of the player's vitals panel and plaque: 1080p 4, a
+## screen 1664 rows high 6, 2160p 8. A panel `width` units wide steps down
+## until it fits between the side margins (never below one step).
+static func vitals_scale(screen: Vector2i, width: float, margin: int = MARGIN) -> int:
+	var scale := VITALS_STEP*maxi(1,floori(float(screen.y)/VITALS_ROWS))
+	while scale>VITALS_STEP and width*scale+margin*2>screen.x: scale -= VITALS_STEP
+	return scale
 
 static func gui_scale(screen: Vector2i) -> int:
 	# Full HD uses 2x, UHD 4x. Keep at least a 960x540 logical GUI canvas.

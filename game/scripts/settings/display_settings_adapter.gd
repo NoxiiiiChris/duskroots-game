@@ -32,7 +32,7 @@ func _init(target: Window = null) -> void:
 	window = target
 
 func label() -> String:
-	return "Graphics"
+	return DuskrootLocale.t("SET_TAB_GRAPHICS")
 
 func ids() -> PackedStringArray:
 	return PackedStringArray(IDS)

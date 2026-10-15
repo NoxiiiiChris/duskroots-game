@@ -55,9 +55,9 @@ func list() -> Array[WorldDescriptor]:
 		if result.size()>=MAX_WORLDS: break
 		var descriptor := read_descriptor(root+"/"+folder+"/"+DESCRIPTOR_FILE)
 		if descriptor==null:
-			broken.append({"folder":folder,"reason":"Unreadable or unsupported world data."})
+			broken.append({"folder":folder,"reason":DuskrootLocale.t("WORLD_BROKEN_UNREADABLE")})
 		elif descriptor.world_id!=folder or seen.has(descriptor.world_id):
-			broken.append({"folder":folder,"reason":"World identity does not match its folder."})
+			broken.append({"folder":folder,"reason":DuskrootLocale.t("WORLD_BROKEN_IDENTITY")})
 		else:
 			seen[descriptor.world_id] = true
 			result.append(descriptor)

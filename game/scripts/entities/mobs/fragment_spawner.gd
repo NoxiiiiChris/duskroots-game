@@ -17,7 +17,8 @@ extends Node3D
 ## kind -> spawn rule: the chunk biome at the spawn point, chance per chunk,
 ## group size range, the Entity faction and health, what it leaves and where
 ## its runtime export lives; `flings`: the export of what it flings
-## (MobProjectile), loaded with its own.
+## (MobProjectile), loaded with its own; `bar`: false shows no health bar,
+## only its damage numbers (the Glimmfalter, user 2026-10-14).
 const KINDS := {
 	"glutkaefer": {"biome":"ash","chance":0.6,"group":[2,3],"faction":"hostile","health":Glutkaefer.MAX_HEALTH,
 		"matter":"basalt","ingredient":"glimmer_shard","root":Glutkaefer.DATA_ROOT},
@@ -29,7 +30,7 @@ const KINDS := {
 	# (its spawn's `ore`), a moth one glow dust.
 	Erzknacker.KIND: {"biome":"","faction":"wild","health":Erzknacker.MAX_HEALTH,"matter":"","ingredient":"","root":Erzknacker.DATA_ROOT,"flings":RockSplinter.DATA_ROOT},
 	Hohlspinne.KIND: {"biome":"","faction":"hostile","health":Hohlspinne.MAX_HEALTH,"matter":"fibre","ingredient":"spider_silk","root":Hohlspinne.DATA_ROOT,"flings":WebLump.DATA_ROOT},
-	Glimmfalter.KIND: {"biome":"","faction":"wild","health":Glimmfalter.MAX_HEALTH,"matter":"glow_dust","amount":[1,1],"ingredient":"","root":Glimmfalter.DATA_ROOT},
+	Glimmfalter.KIND: {"biome":"","faction":"wild","health":Glimmfalter.MAX_HEALTH,"matter":"glow_dust","amount":[1,1],"ingredient":"","root":Glimmfalter.DATA_ROOT,"bar":false},
 }
 ## A moth of a swarm: its spawn id is its swarm's with its number.
 const MOTH_ID := "%s/%d"
@@ -224,15 +225,11 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	mob.configure(record,director.player,director.ground,int(spawn.rng),hit.position,size)
 	if str(rule.faction)=="hostile":
 		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.builds.near_light(point)
-	# Placed before it comes into the world: its first state reads its place,
-	# and its body's first transform in the physics server is its spawn point
-	# (a kinematic body takes only its first one at once; a later one is swept
-	# from the world origin to the spawn point in the next step).
-	mob.position = to_local(hit.position)
-	add_child(mob)
+	# Placed before it comes into the world (ActorContact.enter): its first
+	# state reads its place, and its physics body is registered there.
+	ActorContact.enter(self,mob,hit.position)
 	mob.defeated.connect(_on_defeated.bind(id,kind))
-	record.damaged.connect(DamageNumbers.on_creature.bind(mob,mob.body_height))
-	MobBars.track(self,record,mob,mob.body_height,mob.fights_player)
+	MobBars.show_creature(record,mob,mob.body_height,mob.fights_player,false,bool(rule.get("bar",true)))
 	mobs[id] = mob
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
 	return mob

@@ -31,19 +31,19 @@ func load_values() -> Dictionary:
 		return SettingsSchema.defaults()
 	var file := FileAccess.open(path,FileAccess.READ)
 	if file==null or file.get_length()>MAX_BYTES:
-		return _unreadable("Settings file could not be read; defaults are active and the file is kept.")
+		return _unreadable(DuskrootLocale.t("SET_NOTE_FILE_UNREADABLE"))
 	var text := file.get_as_text()
 	file.close()
 	var config := ConfigFile.new()
 	if config.parse(text)!=OK:
-		return _unreadable("Settings file is damaged; defaults are active and the file is kept.")
+		return _unreadable(DuskrootLocale.t("SET_NOTE_FILE_DAMAGED"))
 	var version: Variant = config.get_value("meta","version",null)
 	if typeof(version)!=TYPE_INT or version<1:
-		return _unreadable("Settings file has no valid version; defaults are active and the file is kept.")
+		return _unreadable(DuskrootLocale.t("SET_NOTE_FILE_VERSION"))
 	if version>SettingsSchema.VERSION:
 		status = "future_version"
 		_preserve_before_write = true
-		issues.append("Settings come from a newer version (%d); defaults are active and the file is kept." % version)
+		issues.append(DuskrootLocale.t("SET_NOTE_FILE_NEWER") % version)
 		return SettingsSchema.defaults()
 	var raw := {}
 	for section: String in config.get_sections():

@@ -8,7 +8,9 @@ extends SceneTree
 ##     within its time and ends once with a pulse; the pulse fades; the rest
 ##     state (not breathing) stands still and skips the birth.
 ##   * LoadBar: marks at the cumulative phase borders, passed marks, a fill
-##     that never moves backwards, reset and clamping.
+##     that never moves backwards, reset and clamping; its Codex art (bars/v1)
+##     is there, the liquid's level follows the value and the crystal rides
+##     at the head of the fill (user 2026-10-15).
 
 const SCALE := 2
 const GRID_CENTRE := Vector2(MedallionOrbit.CENTRE,MedallionOrbit.CENTRE)
@@ -317,15 +319,21 @@ func _test_orbit_pulse_and_rest() -> void:
 # --- load bar ----------------------------------------------------------------
 
 func _test_load_bar() -> void:
+	var missing: Array[String] = []
+	for name: String in BarParts.PARTS:
+		if BarParts.part(name)==null: missing.append(name)
+	check(missing.is_empty(),"every bar part is there %s" % [missing])
+	var track := BarParts.track(BarParts.LOAD)
+	check(track.size==Vector2i(BarParts.part(BarParts.LOAD_FILL).get_size()) and BarParts.track(BarParts.XP)!=Rect2i(),"each fill has its track in its frame")
 	var bar := LoadBar.new()
-	check(bar.custom_minimum_size==Vector2(LoadBar.GRID_WIDTH,LoadBar.GRID_HEIGHT)*bar.pixel_scale,"the bar is its grid times the scale")
+	check(LoadBar.box().size.x==BarParts.part(BarParts.LOAD_FRAME).get_width() and bar.custom_minimum_size==Vector2(LoadBar.box().size)*bar.pixel_scale,"the bar is its art's box times the scale")
 	check(bar.passed_marks()==0 and bar.mark_borders().is_empty(),"a bar without phases has no marks")
 	bar.configure(PackedFloat32Array([0.55,0.1,0.2,0.15]))
 	var borders := bar.mark_borders()
 	check(borders.size()==3,"marks stand between the phases, not after the last")
 	check(absf(borders[0]-0.55)<0.0001 and absf(borders[1]-0.65)<0.0001 and absf(borders[2]-0.85)<0.0001,"the marks stand at the cumulative borders")
 	var columns := bar.mark_columns()
-	check(columns.size()==3 and columns[0]==109 and columns[1]==128 and columns[2]==165,"the marks stand at the border columns of the track")
+	check(columns.size()==3 and columns[0]==track.position.x+roundi(track.size.x*0.55) and columns[2]==track.position.x+roundi(track.size.x*0.85),"the marks stand at the border columns of the track")
 
 	var loads: Array[float] = [0.0,0.5,0.54,0.55,0.64,0.65,0.84,0.85,1.0]
 	var passed: Array[int] = [0,0,0,1,1,2,2,3,3]
@@ -354,7 +362,11 @@ func _test_load_bar() -> void:
 	bar.set_value(NAN)
 	check(bar.value==0.0,"a value that is no number is ignored")
 	bar.set_value(0.5)
-	check(bar.filled_columns()==roundi(LoadBar.INNER_WIDTH*0.5),"the fill covers its share of the track")
+	check(bar.filled_columns()==roundi(LoadBar.inner_width()*0.5),"the fill covers its share of the track")
+	check(is_equal_approx(float(bar.liquid().get_shader_parameter("level")),0.5) and bar.liquid().shader==BarParts.LIQUID_SHADER,"the liquid stands at the value")
+	@warning_ignore("integer_division")
+	var head := (track.position.x+bar.filled_columns()-BarParts.part(BarParts.LOAD_CRYSTAL).get_width()/2)*bar.pixel_scale
+	check(is_equal_approx(bar.crystal_at().x,float(head)),"the crystal rides at the head of the fill")
 
 	bar.configure(PackedFloat32Array([1.0]))
 	check(bar.mark_borders().is_empty() and bar.passed_marks()==0,"a single phase has no marks")
@@ -363,12 +375,4 @@ func _test_load_bar() -> void:
 	bar.configure(PackedFloat32Array([0.0,0.0]))
 	check(bar.mark_borders().is_empty(),"weights without a sum give no marks")
 
-	var clock := LoadBar.new()
-	check(clock.highlight_shift()==0,"the highlight starts at rest")
-	for _beat: int in 10: clock.advance(LoadBar.BEAT_SECONDS)
-	check(clock.highlight_shift()==roundi(10.0*LoadBar.BEAT_SECONDS*LoadBar.HIGHLIGHT_SPEED),"the highlight crawls one step per beat")
-	var before := clock.highlight_shift()
-	clock.advance(LoadBar.BEAT_SECONDS*0.4)
-	check(clock.highlight_shift()==before,"less than a beat does not move the highlight")
-	clock.free()
 	bar.free()

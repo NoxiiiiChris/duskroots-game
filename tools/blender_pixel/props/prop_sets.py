@@ -25,6 +25,8 @@ Prop table, id -> spec:
   objects    {cap: object}: another model under some caps (overgrown variants)
   stylise    C+ category of `world_props.stylise` ("rock": stone, "bush": plants,
              "tree": a tree with a `look`)
+  clusters   material colours the C+ look keeps apart (default: the
+             category's, `world_props.CLUSTERS`); for props of many materials
   look       tree look values (`tree_look.stylise` instead of the C+ post: a
              crown lit from the upper left, no caps, no glow faces)
   category   catalogue category (`WorldPropCatalog.CATEGORIES`); a "tree"
@@ -314,6 +316,8 @@ def look_of(spec: dict, cap) -> dict | None:
         look = dict(GREY_LOOK if cap in spec.get("grey_caps", ()) else HEWN_LOOK)
     if cap == MAGIC:
         look["ramp_of"] = magic_ramp
+    if "clusters" in spec:
+        look["clusters"] = spec["clusters"]
     return look or None
 
 

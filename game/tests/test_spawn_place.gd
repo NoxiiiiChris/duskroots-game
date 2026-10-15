@@ -7,9 +7,10 @@ extends SceneTree
 ## patrol leg, the Kiesel-Molch's first wander point), not from the world
 ## origin; its body came into the physics server at its spawn point (a
 ## kinematic body placed later is swept from the world origin in the next
-## step); inside FragmentMob._ready, which every kind shares, a creature
-## placed by any other caller is placed before its first state is entered.
-## Headless:
+## step), and none of them is noted as placed after it entered
+## (ActorContact.placed_late); inside FragmentMob._ready, which every kind
+## shares, a creature placed by any other caller is placed before its first
+## state is entered, and its late placement is noted. Headless:
 ## Godot --headless --path game --script res://tests/test_spawn_place.gd
 
 ## The spawn point: far from the world origin and the start clearing, on
@@ -133,12 +134,15 @@ func run() -> void:
 			"kieselmolch":
 				var goal := (mob as Kieselmolch).wander_to
 				_check(_flat(goal,SPOT)<=Kieselmolch.WANDER_RADIUS+TOLERANCE,"Kiesel-Molch: its first wander point lies round its spawn point (%.2f m from it, %.2f m from the world origin)" % [_flat(goal,SPOT),_flat(goal,Vector3.ZERO)])
+	_check(ActorContact.placed_late.is_empty(),"no kind the spawner spawned was placed after it entered (placed after: %s)" % ", ".join(ActorContact.placed_late))
 	# The order inside FragmentMob._ready, which every kind shares, for a
 	# caller that adds it before placing it.
 	var newt := WatchedNewt.new()
 	newt.configure(Entity.create("test@watched","kieselmolch",1,"earth","wild",Kieselmolch.MAX_HEALTH),null,_ground,7,SPOT)
+	var noted := ActorContact.placed_late.size()
 	spawner.add_child(newt)
 	_check(newt.watched and newt.first_at.distance_to(SPOT)<TOLERANCE and newt.first_home.distance_to(SPOT)<TOLERANCE,"a fragment creature is placed before its first state is entered (%s)" % newt.first_at)
+	_check(ActorContact.placed_late.size()==noted+1,"its late placement is noted (placed after: %s)" % ", ".join(ActorContact.placed_late))
 	spawner.free()
 	director.fragments.free()
 	director.frame_loader.free()

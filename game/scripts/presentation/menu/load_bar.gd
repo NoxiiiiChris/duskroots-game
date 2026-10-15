@@ -1,67 +1,24 @@
 class_name LoadBar
 extends Control
-## Loading bar of the Dämmerkodex loading screen (menu codex upgrade, user-
-## approved mockup): a bronze frame round a dark track, a fill that runs from
-## blue to teal with a moving highlight, phase marks above and below the frame
-## at the borders between the loading phases and the rift crystal at the head
-## of the fill. Drawn in code as filled rects of one logical pixel (pixel_scale
-## screen units): no textures, no anti-aliasing.
+## Loading bar of the Dämmerkodex loading screen (user 2026-10-15: Codex art,
+## variant A, `BarParts`): a bronze frame with diamond caps, rift energy from
+## blue to teal standing as a liquid in its track (the shared bar liquid
+## shader: it moves on the world's beat on the graphics chip, nothing is
+## redrawn for it), the rift crystal riding at the head of the fill, and phase
+## marks standing on the frame at the borders between the loading phases, lit
+## once passed. Drawn at pixel_scale screen units per texel, no
+## anti-aliasing. Missing art fails closed: nothing is drawn.
 ##
-## The bar never moves backwards. It animates on the world's 100 ms beat: the
-## highlight moves and the control redraws once per beat (_process feeds
-## advance(); tests step time through advance() without a scene tree).
-## Presentation only: the loader reports its progress, this shows it.
+## The bar never moves backwards. Presentation only: the loader reports its
+## progress, this shows it.
 
-const BEAT_SECONDS := MedallionOrbit.BEAT_SECONDS
-
-## Logical pixel grid.
-const GRID_WIDTH := 200
-const GRID_HEIGHT := 16
 const DEFAULT_PIXEL_SCALE := 2
-## Frame: it spans X_LEFT..X_RIGHT with edge lines EDGE pixels thick; the track
-## lies between them, Y_TOP..Y_BOTTOM is its height.
-const FRAME_MARGIN := 6
-const X_LEFT := FRAME_MARGIN
-const X_RIGHT := GRID_WIDTH-FRAME_MARGIN
-const Y_TOP := 5
-const Y_BOTTOM := 11
-const EDGE := 1
-## The backing reaches beyond the frame by these pixels.
-const BACKING_SIDE := 1
-const BACKING_HEIGHT := 2
-## Fill columns at full value.
-const INNER_WIDTH := X_RIGHT-X_LEFT-2*EDGE
-const TRACK_LEFT := X_LEFT+EDGE
-
-const BACKING_COLOUR := Color("1a0f08")
-const TRACK_COLOUR := Color("0b0e1e")
-const FILL_START := Color("587fff")
-const FILL_END := Color("6ff2e0")
-const SHADE_COLOUR := Color(0.0,0.0,20.0/255.0,0.28)
-const HIGHLIGHT_BRIGHT := 0.55
-const HIGHLIGHT_DIM := 0.22
-## The highlight crawls this many columns per second; every HIGHLIGHT_PERIOD-th
-## column is bright.
-const HIGHLIGHT_SPEED := 14.0
-const HIGHLIGHT_PERIOD := 9
-const MARK_OPEN := MedallionOrbit.BRONZE_MID
-const MARK_PASSED := MedallionOrbit.RIFT
-## Marks: a one pixel stub with a three pixel bar, above and below the frame.
-const MARK_STUB_HEIGHT := 2
-const MARK_STUB_REACH := 4
-const MARK_BAR_REACH := 3
-const MARK_STUB_TOP := Y_TOP-MARK_STUB_REACH
-const MARK_BAR_TOP := Y_TOP-MARK_BAR_REACH
-const MARK_GAP_BELOW := 2
-const MARK_STUB_BOTTOM := Y_BOTTOM+MARK_GAP_BELOW
-const MARK_BAR_WIDTH := 3
 ## A float32 weight sum is not exact: a border counts as passed this close.
 const MARK_EPSILON := 0.00001
-const HEAD_SHAPE: Array[String] = ["..X..",".XXX.","XXLXX",".XXX.","..X.."]
-const HEAD_CENTRE_Y := 8
-const HEAD_OFFSET := Vector2i(-2,-2)
+## The bar's liquid rocks apart from the HUD's.
+const LIQUID_PHASE := 0.7
 
-## Whole-number multiple of the logical pixel (screen units per grid pixel).
+## Whole-number multiple of the texel (screen units per texel).
 var pixel_scale: int = DEFAULT_PIXEL_SCALE: set = set_pixel_scale
 ## Fill, 0..1; it only grows until reset().
 var value: float:
@@ -73,23 +30,53 @@ var value: float:
 var _value := 0.0
 var _borders := PackedFloat64Array()
 var _mark_columns := PackedInt32Array()
-var _beats := 0
-var _beat_clock := 0.0
+var _passed := 0
+var _fill: TextureRect
+var _crystal: TextureRect
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# The loading screen reads every bar part, so the HUD reads none in play.
+	BarParts.load_all()
+	_fill = _part_node("Fill",BarParts.LOAD_FILL)
+	_fill.material = BarParts.liquid(Color.WHITE,true,LIQUID_PHASE)
+	_crystal = _part_node("Crystal",BarParts.LOAD_CRYSTAL)
 	_apply_scale()
 
-func _process(delta: float) -> void:
-	advance(delta)
+## The bar's box in texels: the frame, the marks above it and the crystal
+## over it; the frame's top left is at (0, -position.y). Empty without art.
+static func box() -> Rect2i:
+	var frame := BarParts.part(BarParts.LOAD_FRAME)
+	var track := BarParts.track(BarParts.LOAD)
+	if frame==null or track==Rect2i(): return Rect2i()
+	var top := 0
+	var bottom := frame.get_height()
+	var mark := BarParts.part(BarParts.LOAD_MARK_DULL)
+	if mark!=null: top = mini(top,track.position.y-mark.get_height())
+	var crystal := BarParts.part(BarParts.LOAD_CRYSTAL)
+	if crystal!=null:
+		top = mini(top,_crystal_top(track,crystal.get_height()))
+		bottom = maxi(bottom,_crystal_top(track,crystal.get_height())+crystal.get_height())
+	return Rect2i(0,top,frame.get_width(),bottom-top)
+
+## The track's width in texels: the fill's columns at full value.
+static func inner_width() -> int:
+	return BarParts.track(BarParts.LOAD).size.x
+
+## The crystal stands on the track's middle row.
+static func _crystal_top(track: Rect2i, height: int) -> int:
+	@warning_ignore("integer_division")
+	return track.position.y+track.size.y/2-height/2
 
 ## The phase shares of the whole load (they should sum to 1; a different sum is
 ## scaled to 1). The marks stand at the cumulative borders, not after the last.
 func configure(weights: PackedFloat32Array) -> void:
 	_borders = PackedFloat64Array()
 	_mark_columns = PackedInt32Array()
+	var track := BarParts.track(BarParts.LOAD)
 	var total := 0.0
 	for weight: float in weights: total += maxf(0.0,weight)
 	if total>0.0:
@@ -97,7 +84,8 @@ func configure(weights: PackedFloat32Array) -> void:
 		for index: int in weights.size()-1:
 			border += maxf(0.0,weights[index])/total
 			_borders.append(border)
-			_mark_columns.append(roundi(TRACK_LEFT+INNER_WIDTH*border))
+			_mark_columns.append(track.position.x+roundi(track.size.x*border))
+	_passed = passed_marks()
 	queue_redraw()
 
 ## Sets the fill, clamped to 0..1. A value below the current one is ignored
@@ -105,11 +93,12 @@ func configure(weights: PackedFloat32Array) -> void:
 func set_value(new_value: float) -> void:
 	if is_nan(new_value): return
 	_value = maxf(_value,clampf(new_value,0.0,1.0))
+	_show_value()
 
 ## Back to an empty bar (a new load).
 func reset() -> void:
 	_value = 0.0
-	queue_redraw()
+	_show_value()
 
 ## How many phase borders the fill has reached.
 func passed_marks() -> int:
@@ -122,70 +111,80 @@ func passed_marks() -> int:
 func mark_borders() -> PackedFloat64Array:
 	return _borders
 
-## Grid column of each mark.
+## Column of each mark in the frame (texels).
 func mark_columns() -> PackedInt32Array:
 	return _mark_columns
 
-## Fill columns drawn at the current value.
+## Fill columns at the current value.
 func filled_columns() -> int:
-	return roundi(INNER_WIDTH*_value)
+	return roundi(inner_width()*_value)
 
-## How far the highlight has crawled (columns).
-func highlight_shift() -> int:
-	return floori(_beats*BEAT_SECONDS*HIGHLIGHT_SPEED)
+## The liquid's material (its level follows the value).
+func liquid() -> ShaderMaterial:
+	return _fill.material as ShaderMaterial
 
-## Steps time by whole beats (a rest remainder is kept) and redraws once when a
-## beat passed.
-func advance(seconds: float) -> void:
-	if seconds<=0.0: return
-	_beat_clock += seconds
-	var beats := MedallionOrbit.beats_in(_beat_clock)
-	if beats==0: return
-	_beat_clock = maxf(0.0,_beat_clock-beats*BEAT_SECONDS)
-	_beats += beats
-	queue_redraw()
+## The crystal's position in the control (screen units), for tests.
+func crystal_at() -> Vector2:
+	return _crystal.position
 
 func set_pixel_scale(new_scale: int) -> void:
 	pixel_scale = maxi(1,new_scale)
 	_apply_scale()
 
 func _apply_scale() -> void:
-	custom_minimum_size = Vector2(GRID_WIDTH,GRID_HEIGHT)*pixel_scale
-	queue_redraw()
+	custom_minimum_size = Vector2(box().size)*pixel_scale
+	var track := BarParts.track(BarParts.LOAD)
+	_fill.position = Vector2(track.position+_frame_at())*pixel_scale
+	_fill.size = Vector2(track.size)*pixel_scale
+	if _crystal.texture!=null: _crystal.size = _crystal.texture.get_size()*pixel_scale
+	_show_value()
+
+## Liquid level and crystal follow the value; the frame redraws only when a
+## mark lights up or goes out.
+func _show_value() -> void:
+	liquid().set_shader_parameter("level",_value)
+	var track := BarParts.track(BarParts.LOAD)
+	_crystal.visible = _crystal.texture!=null and _value>0.0 and track!=Rect2i()
+	if _crystal.visible:
+		var head := track.position.x+filled_columns()
+		var top := _crystal_top(track,_crystal.texture.get_height())
+		@warning_ignore("integer_division")
+		var left := head-_crystal.texture.get_width()/2
+		_crystal.position = Vector2(Vector2i(left,top)+_frame_at())*pixel_scale
+	var passed := passed_marks()
+	if passed!=_passed:
+		_passed = passed
+		queue_redraw()
+
+## The frame's top left in the control (texels).
+func _frame_at() -> Vector2i:
+	return Vector2i(0,-box().position.y)
 
 func _is_passed(index: int) -> bool:
 	return _value+MARK_EPSILON>=_borders[index]
 
+func _part_node(node_name: String, part: String) -> TextureRect:
+	var node := TextureRect.new()
+	node.name = node_name
+	node.texture = BarParts.part(part)
+	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	node.stretch_mode = TextureRect.STRETCH_SCALE
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(node)
+	return node
+
 # --- drawing ----------------------------------------------------------------
 
 func _draw() -> void:
-	var span := X_RIGHT-X_LEFT
-	var height := Y_BOTTOM-Y_TOP
-	_fill(X_LEFT-BACKING_SIDE,Y_TOP-BACKING_HEIGHT,span+2*BACKING_SIDE,height+2*BACKING_HEIGHT,BACKING_COLOUR)
-	_fill(X_LEFT,Y_TOP-EDGE,span,EDGE,MedallionOrbit.BRONZE_MID)
-	_fill(X_LEFT,Y_BOTTOM,span,EDGE,MedallionOrbit.BRONZE_DARK)
-	_fill(X_LEFT,Y_TOP-EDGE,EDGE,height+2*EDGE,MedallionOrbit.BRONZE_LIGHT)
-	_fill(X_RIGHT-EDGE,Y_TOP-EDGE,EDGE,height+2*EDGE,MedallionOrbit.BRONZE_DARK)
-	_fill(TRACK_LEFT,Y_TOP,INNER_WIDTH,height,TRACK_COLOUR)
-	var fill := filled_columns()
-	var shift := highlight_shift()
-	for column: int in fill:
-		var x := TRACK_LEFT+column
-		_fill(x,Y_TOP,1,height,FILL_START.lerp(FILL_END,float(column)/INNER_WIDTH))
-		var bright := (column+shift)%HIGHLIGHT_PERIOD==0
-		_fill(x,Y_TOP,1,1,Color(Color.WHITE,HIGHLIGHT_BRIGHT if bright else HIGHLIGHT_DIM))
-		_fill(x,Y_BOTTOM-EDGE,1,1,SHADE_COLOUR)
+	var frame := BarParts.part(BarParts.LOAD_FRAME)
+	var track := BarParts.track(BarParts.LOAD)
+	if frame==null or track==Rect2i(): return
+	var at := _frame_at()
+	var p := float(pixel_scale)
+	draw_texture_rect(frame,Rect2(Vector2(at)*p,frame.get_size()*p),false)
 	for index: int in _mark_columns.size():
-		_draw_mark(_mark_columns[index],MARK_PASSED if _is_passed(index) else MARK_OPEN)
-	if _value>0.0:
-		MedallionOrbit.draw_crystal(self,HEAD_SHAPE,Vector2i(TRACK_LEFT+fill,HEAD_CENTRE_Y)+HEAD_OFFSET,pixel_scale)
-
-## A phase mark above and below the frame.
-func _draw_mark(x: int, colour: Color) -> void:
-	_fill(x,MARK_STUB_TOP,1,MARK_STUB_HEIGHT,colour)
-	_fill(x-1,MARK_BAR_TOP,MARK_BAR_WIDTH,1,colour)
-	_fill(x,MARK_STUB_BOTTOM,1,MARK_STUB_HEIGHT,colour)
-	_fill(x-1,MARK_STUB_BOTTOM,MARK_BAR_WIDTH,1,colour)
-
-func _fill(x: int, y: int, width: int, height: int, colour: Color) -> void:
-	MedallionOrbit.fill_cell(self,Vector2i(x,y),Vector2i(width,height),pixel_scale,colour)
+		var mark := BarParts.part(BarParts.LOAD_MARK_LIT if _is_passed(index) else BarParts.LOAD_MARK_DULL)
+		if mark==null: continue
+		@warning_ignore("integer_division")
+		var corner := Vector2i(_mark_columns[index]-mark.get_width()/2,track.position.y-mark.get_height())+at
+		draw_texture_rect(mark,Rect2(Vector2(corner)*p,mark.get_size()*p),false)

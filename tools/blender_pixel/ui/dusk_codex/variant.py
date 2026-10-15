@@ -23,9 +23,11 @@ ENTRY = VARIANTS.get(NAME, {})
 
 TABS: bool = ENTRY.get("tabs", True)
 RIBBON: bool = ENTRY.get("ribbon", True)
+BEAD: bool = ENTRY.get("bead", True)
 OUT = REPO / ENTRY.get("out", "build/codex")
 BLEND = OUT / "master.blend" if NAME else REPO / SPEC["blend"]
 CLIPS: list[str] = ENTRY.get("clips", list(SPEC["clips"]))
 # Mesh parts a variant leaves out: they stay in the mesh (the poses and the
 # uv slots keep their layout) and collapse inside the page block.
-HIDDEN_PARTS = (() if TABS else ("tabs_r", "tabs_l")) + (() if RIBBON else ("ribbon", "bead"))
+HIDDEN_PARTS = ((() if TABS else ("tabs_r", "tabs_l")) + (() if RIBBON else ("ribbon",))
+                + (() if RIBBON and BEAD else ("bead",)))

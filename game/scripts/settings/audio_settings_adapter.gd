@@ -21,7 +21,7 @@ const VOLUME_BUSES := {
 }
 
 func label() -> String:
-	return "Audio"
+	return DuskrootLocale.t("SET_TAB_AUDIO")
 
 func ids() -> PackedStringArray:
 	return SettingsSchema.ids("audio")

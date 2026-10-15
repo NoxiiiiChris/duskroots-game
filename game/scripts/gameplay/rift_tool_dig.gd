@@ -61,7 +61,7 @@ func slope_steps() -> int:
 ## Size keys before the drag: the next or previous width.
 func adjust_width(amount: int) -> void:
 	width = clampi(width+amount,0,WIDTHS.size()-1)
-	tool.say(DuskrootLocale.t("TOOL_DIG_WIDTH") % (columns()*TerrainEdits.COLUMN_METRES))
+	tool.say(width_text())
 	tool.changed.emit()
 
 ## The mouse wheel while dragging: the next slope up or down.
@@ -73,7 +73,11 @@ func adjust_slope(amount: int) -> void:
 ## The slope as a shown text ("level", or the rise per 0.5 m).
 func slope_text() -> String:
 	if slope_steps()==0: return DuskrootLocale.t("TOOL_DIG_LEVEL")
-	return DuskrootLocale.t("TOOL_DIG_UP" if slope_steps()>0 else "TOOL_DIG_DOWN") % (absi(slope_steps())*TerrainEdits.STEP_METRES)
+	return DuskrootLocale.t("TOOL_DIG_UP" if slope_steps()>0 else "TOOL_DIG_DOWN") % DuskrootLocale.decimal(absi(slope_steps())*TerrainEdits.STEP_METRES,2)
+
+## The width as a shown text.
+func width_text() -> String:
+	return DuskrootLocale.t("TOOL_DIG_WIDTH") % DuskrootLocale.decimal(columns()*TerrainEdits.COLUMN_METRES,1)
 
 ## The aim on a ray hit of the ground layer (RiftToolAim._aim_hit): the
 ## column to dig first and the floor it starts on.

@@ -2,7 +2,8 @@ class_name Moosling
 extends CharacterBody3D
 ## Friendly M4 reference Entity: curious, cautious, tameable companion.
 ## Trust grows from calm proximity; E (interact) tames it once it trusts
-## the player; a tamed Moosling follows. No attack, no damage.
+## the player; a tamed Moosling follows. No attack; a blow hurts it, but it
+## is never defeated (EnduringVitals: exhausted, it flees at the trot).
 
 signal tamed(moosling: Moosling)
 
@@ -29,6 +30,8 @@ const GAIT_WANDER := "walk"
 const GAIT_FLEE := "flee"
 const GAIT_FOLLOW := "trot"
 const GAIT_CATCH_UP := "sprint"
+## Exhausted, it flees slower (user 2026-10-14): at the trot.
+const GAIT_WEARY := "trot"
 ## A wander leg gives up after this distance at the waddle's pace (a timeout).
 const WANDER_LEG_METRES := 5.5
 ## A wander leg ends this close to its goal (m): wider than the curve it
@@ -82,6 +85,8 @@ const PROMPT_HEIGHT := 1.3
 static var _library: Dictionary = {}
 static var _frames: SpriteFrames
 var entity: Entity
+## Its health: hurt by blows, never defeated, recovering (simulation).
+var vitals: EnduringVitals
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
 var prompt: InteractPrompt
@@ -89,6 +94,8 @@ var state := State.IDLE
 ## A8 sounds: startle, curiosity and joy on state changes, soft steps, murmurs.
 var _voice := CreatureVoice.new({"WARY": &"sfx_cr_moos_startle", "CURIOUS": &"sfx_cr_moos_idle", "FOLLOW": &"sfx_cr_moos_happy"},
 	&"sfx_cr_moos_walk",0.0,&"sfx_cr_moos_idle",PackedStringArray(["IDLE","WANDER"]),8.0,18.0)
+## Its whimper when a blow takes health (user 2026-10-15).
+const HURT_SOUND := &"sfx_cr_moos_hurt"
 var facing := "south"
 ## Its walk by the gaits and its feet on the ground.
 var walker: GaitWalker
@@ -124,11 +131,19 @@ var tame_playing := false
 
 func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int) -> void:
 	entity = record
+	vitals = EnduringVitals.new(record)
+	_voice.hurt_id = HURT_SOUND
 	player = local_player
 	contact = ActorContact.new(self,BODY_RADIUS,ground)
 	Footfalls.follow(self,contact,WEIGHT)
 	rng_state = seed_value|1
 	home = global_position
+	if is_node_ready(): _show_health()
+
+## Its health on the HUD (MobBars: numbers, and a bar after the first blow);
+## once, whether it is configured before or after it comes into the world.
+func _show_health() -> void:
+	MobBars.show_creature(entity,self,BODY_HEIGHT,Callable())
 
 ## The library and its SpriteFrames from the files, as [data, frames]:
 ## touches no shared state, so CreatureFrameLoader builds it on a worker and
@@ -218,6 +233,7 @@ func _ready() -> void:
 	prompt.position.y = PROMPT_HEIGHT
 	prompt.visible = false
 	add_child(prompt)
+	if entity!=null: _show_health()
 
 func is_tamed() -> bool:
 	return state==State.FOLLOW
@@ -239,11 +255,20 @@ func follow() -> void:
 	state = State.FOLLOW
 	entity.faction_id = "player_companion"
 
-## A blow threw it back (WorldImpacts): it is no fighter and takes no
-## damage, but a wild one is startled and flees.
-func knocked(from: Vector3, push: float) -> void:
+## A blow met it (WorldImpacts): it is no fighter, but the blow takes real
+## health (EnduringVitals) and throws it back, and a wild one is startled and
+## flees. Its player's blow leaves a companion alone. Returns the damage dealt.
+func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
+	if vitals==null or contact==null or spared_by(attacker): return 0.0
 	contact.knock(from,push)
 	if state!=State.FOLLOW: state = State.WARY
+	var taken := vitals.take(amount,element)
+	if taken>0.0: _voice.hurt(self)
+	return taken
+
+## Whether a blow of `source` passes it by (WorldImpacts): a companion's player's.
+func spared_by(source: Node) -> bool:
+	return vitals!=null and vitals.spares(source,player)
 
 func _roll() -> float:
 	rng_state ^= rng_state<<13
@@ -260,6 +285,7 @@ func _player_hectic() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if entity==null: return
+	vitals.step(delta)
 	var distance := _player_distance()
 	if walker.led:
 		_way = walker.led_way
@@ -318,7 +344,7 @@ func _think(delta: float, distance: float) -> void:
 				timer = 1.5
 			else:
 				way = -to_player
-				gait = GAIT_FLEE
+				gait = GAIT_WEARY if vitals.exhausted() else GAIT_FLEE
 		State.FOLLOW:
 			wait_time = maxf(0.0,wait_time-delta)
 			var following := walker.gait in [GAIT_FOLLOW,GAIT_CATCH_UP]

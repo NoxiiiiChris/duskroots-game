@@ -9,9 +9,13 @@ extends SceneTree
 ##   * the portrait shows the figure's idle and flinches when health drops;
 ##   * the status row shows the running effects with their veil and stacks,
 ##     an unknown id as the rune stone;
-##   * the plaque keeps the top right corner and steps aside for the panel.
+##   * the plaque keeps the top right corner and steps aside for the panel;
+##   * the panel grows with the screen in whole pixels per texel (user
+##     2026-10-14: 1080p 4, 1664 rows 6, 2160p 8) and steps down to fit;
+##   * each vial's liquid (B, user 2026-10-14) knows its kind and etches its
+##     symbol in the glass; the art draws no symbol over it.
 ## `-- --capture PATH` (run with a window, not headless) also saves what is
-## drawn, for the eye.
+## drawn, for the eye; `--screen WxH` sets the window's size for it.
 
 const WORLD := "res://scripts/gameplay/duskroot_world.gd"
 const ACTOR := "local"
@@ -19,8 +23,14 @@ const FIGURE := "rifthollow"
 const ASSETS := "res://scripts/assets/asset_loader.gd"
 const SEED := 11
 const CAPTURE_FLAG := "--capture"
+const SCREEN_FLAG := "--screen"
 const SCREEN := Vector2i(1280,720)
 const SETTLE_FRAMES := 12
+## Screen sizes and the HUD's pixels per unit they get.
+const SCALES := {Vector2i(1280,720):2,Vector2i(1920,1080):4,Vector2i(2880,1664):6,Vector2i(3840,2160):8,Vector2i(800,1080):2}
+const VIAL_UNIFORMS := ["liquid","level","agitation","phase","low","kind","symbol","has_symbol"]
+## Shares of health, rift energy and stamina the capture takes away.
+const CAPTURE_LOSS := Vector3(0.35,0.55,0.75)
 ## Frames before the picture is taken: the portrait's flinch has passed.
 const CAPTURE_FRAMES := 90
 const HURT := 30.0
@@ -54,8 +64,17 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 		push_error("FAIL: "+message)
 
+## The window's size: SCREEN, or the one `--screen WxH` asks for.
+func _screen() -> Vector2i:
+	var args := OS.get_cmdline_user_args()
+	var at := args.find(SCREEN_FLAG)
+	if at<0 or at+1>=args.size(): return SCREEN
+	var parts := args[at+1].split("x")
+	if parts.size()!=2 or not parts[0].is_valid_int() or not parts[1].is_valid_int(): return SCREEN
+	return Vector2i(parts[0].to_int(),parts[1].to_int()).clamp(SCREEN/4,SCREEN*4)
+
 func run() -> void:
-	root.size = SCREEN
+	root.size = _screen()
 	var world: DuskrootWorld = load(WORLD).new(SEED)
 	world.add_player(ACTOR)
 	var app := StandInApp.new()
@@ -72,6 +91,7 @@ func run() -> void:
 	app.add_child(hud)
 	for frame in range(SETTLE_FRAMES): await process_frame
 	_parts()
+	_scale(hud)
 	hud.refresh(world,app)
 	for frame in range(SETTLE_FRAMES): await process_frame
 	await _vitals(hud,world,app)
@@ -81,6 +101,11 @@ func run() -> void:
 	if args.has(CAPTURE_FLAG) and args.find(CAPTURE_FLAG)+1<args.size():
 		world.apply_effect(ACTOR,"chilled",BURN_SECONDS,0.3,"capture")
 		world.apply_effect(ACTOR,"fire_ward",60.0,0.5,"capture")
+		# Part-filled vials show the surface, the swirls and the bubbles.
+		var vitals: PlayerVitalsState = world.player_vitals(ACTOR)
+		vitals.take_damage(vitals.health_max*CAPTURE_LOSS.x)
+		vitals.try_spend_rift(vitals.rift_energy_max*CAPTURE_LOSS.y)
+		vitals.try_spend_stamina(vitals.stamina_max*CAPTURE_LOSS.z)
 		hud.refresh(world,app)
 		for frame in range(CAPTURE_FRAMES): await process_frame
 		await RenderingServer.frame_post_draw
@@ -101,6 +126,25 @@ func _parts() -> void:
 		if StatusEffects.kind(id)!="push" and not HudParts.STATUS.has(id): without.append(id)
 	check(without.is_empty(),"every effect that shows has its icon %s" % [without])
 	check(HudParts.status_region("no_such_effect")==HudParts.status_region(HudParts.UNKNOWN),"an effect without an icon shows the rune stone")
+
+func _scale(hud: DuskrootHud) -> void:
+	var wrong: Array[String] = []
+	for screen: Vector2i in SCALES:
+		var scale := DuskrootUiScale.vitals_scale(screen,HudVitalsArt.SIZE.x,DuskrootHud.MARGIN)
+		if scale!=int(SCALES[screen]): wrong.append("%s:%d" % [screen,scale])
+	check(wrong.is_empty(),"the panel's scale follows the screen's height and fits its width %s" % [wrong])
+	var texel := hud.pixel_scale*WheelChain.TEXEL
+	check(is_equal_approx(texel,roundf(texel)) and texel>=1.0,"a texel of the art is a whole number of pixels (%.2f)" % texel)
+	var uniforms := DuskrootHud.VIAL_SHADER.get_shader_uniform_list().map(func(entry: Dictionary) -> String: return str(entry.name))
+	var lacking := VIAL_UNIFORMS.filter(func(name: String) -> bool: return not name in uniforms)
+	check(lacking.is_empty(),"the vial shader compiles with its uniforms %s" % [lacking])
+	var etched := true
+	for index in hud.vials.size():
+		var liquid := hud.vials[index].material as ShaderMaterial
+		var symbol := HudParts.part(HudParts.VITALS[index])
+		etched = etched and int(liquid.get_shader_parameter("kind"))==index and liquid.get_shader_parameter("symbol")==symbol and bool(liquid.get_shader_parameter("has_symbol"))
+		etched = etched and symbol.get_width()<=HudVitalsArt.VIAL/WheelChain.TEXEL and symbol.get_height()<=HudVitalsArt.VIAL/WheelChain.TEXEL
+	check(etched,"each vial knows its kind and etches its symbol, which fits its glass")
 
 func _vitals(hud: DuskrootHud, world: DuskrootWorld, app: Node) -> void:
 	var vitals: PlayerVitalsState = world.player_vitals(ACTOR)
@@ -152,3 +196,20 @@ func _layout(hud: DuskrootHud) -> void:
 	check(is_equal_approx(hud.plaque.position.x,DuskrootHud.MARGIN),"the plaque steps to the left when the panel takes its corner")
 	hud.set_corner(DuskrootHud.Corner.BOTTOM_LEFT)
 	hud.apply_layout()
+	_experience(hud)
+
+## The experience bar (bars/v1, user 2026-10-15): its liquid stands in the
+## frame's track on whole pixels, follows the share and takes the element's colour.
+func _experience(hud: DuskrootHud) -> void:
+	var rect := HudVitalsArt.xp_fill_rect()
+	var p := float(hud.pixel_scale)
+	check(rect.has_area() and hud.xp_fill.visible and hud.xp_fill.position.is_equal_approx(rect.position*p) and hud.xp_fill.size.is_equal_approx(rect.size*p),"the experience liquid stands in its frame's track")
+	check(is_equal_approx(fmod(rect.position.x*p,1.0),0.0) and is_equal_approx(fmod(rect.size.x*p,1.0),0.0),"on whole screen pixels")
+	check(rect.end.x<=HudVitalsArt.STATUS_AT.x and rect.end.y<=HudVitalsArt.SIZE.y,"the bar stays clear of the status icons, inside the panel")
+	var accent := Color("6ece5c")
+	hud.apply_entity_projection({"level":3,"xp":30,"xp_next":120,"palette":{"hud":accent}})
+	var liquid := hud.xp_fill.material as ShaderMaterial
+	check(is_equal_approx(hud.xp_share(),0.25) and is_equal_approx(float(liquid.get_shader_parameter("level")),0.25),"the liquid stands at the share of the next level")
+	check((liquid.get_shader_parameter("tint") as Color).is_equal_approx(accent) and liquid.shader==BarParts.LIQUID_SHADER,"tinted by the element, the shared bar liquid")
+	hud.apply_entity_projection({"level":3,"xp":60,"xp_next":120,"palette":{"hud":accent}})
+	check(is_equal_approx(hud.xp_share(),0.5),"experience gained raises it")

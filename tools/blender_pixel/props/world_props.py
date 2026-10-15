@@ -790,7 +790,7 @@ def stylise(px: dict, size: int, depth_m: float, cap: str | None, salt: str, cat
     stone = category in ("rock", "trace")
     strip = Image.new("RGB", (len(pixels), 1))
     strip.putdata([normalised(px[p]["albedo"]) for p in pixels])
-    clusters = {"tree": TREE_CLUSTERS, "furniture": FURNITURE_CLUSTERS}.get(category, CLUSTERS)
+    clusters = look.get("clusters") or {"tree": TREE_CLUSTERS, "furniture": FURNITURE_CLUSTERS}.get(category, CLUSTERS)
     quant = strip.quantize(colors=clusters, method=Image.MEDIANCUT)
     index = list(quant.get_flattened_data() if hasattr(quant, "get_flattened_data") else quant.getdata())
     bases = {}

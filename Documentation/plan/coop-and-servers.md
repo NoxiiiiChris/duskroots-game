@@ -68,3 +68,12 @@ not named here stands.
 | Placing bodies | Server and clients place every body the same way, through the shared entry the performance work built (`ActorContact.enter` before `add_child`, `ActorContact.hold_body`, `PlayerPlacement`; `Documentation/plan/performance.md` §8, on `feature/perf-streaming` as of 2026-10-14) |
 | Client platforms | **Windows and macOS only**; Linux is the server platform (no Linux client, no Steam Deck target) |
 | Claude Code on the home server | The user-level mods (`~/mods`) go into a second private GitHub repository cloned on every machine; the project memory stays per machine (the home server gets one copy, then works from briefings per package) |
+
+### 10.3 Player names (user, 2026-10-15)
+
+| Topic | Decision |
+|---|---|
+| Where a name lives | **Per character**, given when a character is made for a world or a server (like Terraria); no global "player name" setting |
+| Protection | The server keeps a name for the player who holds it, so nobody else can play under it on that server; names are validated (length, allowed characters) and anything unclear is refused |
+| Until A5 | The HUD's name line shows the fixed placeholder `HUD_PLAYER_PLACEHOLDER` ("Wanderer"); `HudVitalsArt.player_name` is the hook the character fills later. No OS user name (it would show in clips and screenshots) |
+| Open for A5 | Which characters and lengths are allowed, how look-alike names count, whether a name is reserved per server or per world, renaming, and what single player and listen co-op show |

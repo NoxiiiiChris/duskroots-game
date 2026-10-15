@@ -109,8 +109,9 @@ resident chunks:
   (user 2026-10-02: a push of 5 m/s or more, `WorldImpacts.THROW_MIN_PUSH`, is
   the status effect "knockback" with the knockback clip; a lighter blow is the
   quiet effect "nudge", a step of about 0.2 m with the hurt gesture, no clip,
-  cue or dust), the creatures' own `take_hit` (fighters) or `knocked` (Moosling
-  and Fadenfuchs: thrown back and startled, no damage), a terrain dent for
+  cue or dust), the creatures' own `take_hit` (since 2026-10-15 the Moosling
+  and Fadenfuchs too: hurt and startled, never defeated, `EnduringVitals`; a
+  tamed companion stays out of its player's blows, `spared_by`), a terrain dent for
   heavy blows, then `landed(blow, report)` with the report `{hit, player}`.
   The dent is made by the world actor (`TerrainEditAuthority.WORLD_ACTOR`:
   `submit` refuses the name, only host code edits as the world through

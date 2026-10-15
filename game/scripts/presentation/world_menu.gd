@@ -157,6 +157,7 @@ func _floating_planet(parent: Control, descriptor: WorldDescriptor) -> void:
 	_planet_holder.add_child(orbit)
 	orbit.hold(preview)
 	preview.show_world(descriptor)
+	@warning_ignore("return_value_discarded")
 	MenuLayout.float_gently(orbit,ORBIT_FLOAT_PIXELS,ORBIT_FLOAT_SECONDS)
 
 func show_list(select_id: String = "") -> void:

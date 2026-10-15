@@ -7,7 +7,7 @@ extends RefCounted
 const MOVE_ACTIONS := ["move_left","move_right","move_up","move_down"]
 
 func label() -> String:
-	return "Controls"
+	return DuskrootLocale.t("SET_TAB_CONTROLS")
 
 func ids() -> PackedStringArray:
 	return SettingsSchema.ids("controls")
