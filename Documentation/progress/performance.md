@@ -2596,3 +2596,100 @@ test_cave_creatures 118, test_load_job 90, test_cave_travel 111, test_creature_f
   until the user writes again.
 - A SceneTree test that awaits `physics_frame` resumes inside that signal: await `process_frame`
   before freeing nodes.
+
+## 2026-10-15, afternoon: one lifetime for every creature library, an Ancient's ground sets round the figure
+
+Files: `~/godot-build/readings/2026-10-15/` (d1, c14, p3, Codex's reads m, n, o). The user's
+decisions of the day (AskUserQuestion): the ground sets within a radius around the figure (16 m,
+hysteresis 8 m); release by owner counting for every existing and future creature library that
+needs it; the FX strips packed later, at export; build now and commit after Codex's read; a draft
+for one base entity and one base brain class for every mob first (kinds like Minecraft's,
+capabilities such as interactable, attackable, stats), then the user decides; this session keeps
+coordinating until the merge and hands over to a fresh session that loads the coordination mod
+`duskroot-coord`.
+
+**Measured before the build.**
+- MEASURED (release template, headless): `ResourceLoader.load_threaded_request` of Gaiathyr's
+  library.json (1.88 MB) returns in 0.012 ms on the main thread and is done after 5 frames; the same
+  file read and parsed on the main thread takes 7.9 ms. A creature's request read its library.json
+  on the main thread before (mob files 4 to 111 KB, the earth Elemental's 0.89 MB).
+- MEASURED (release template, a window of 640x360, thermal level 0, one warm run): Gaiathyr's stone
+  set, 128 strips, loaded on loader threads (16 in flight) in 178 ms, its SpriteFrames built on a
+  worker in 17 ms; the body, 312 strips, 500 ms. READ (its library.json): the gaits 0.45, 0.9, 1.8
+  and 4.2 m/s (the charge).
+- READ: the earth Elemental names 16 layer strips that have no file; every one of them has only
+  empty cells (the hand hidden behind the body). `strip_paths` filtered missing files with a file
+  check on the main thread.
+- READ (the PNG headers, width x height x 4 bytes): the creature libraries hold 4,139.8 MB of
+  textures together; the overworld's mob kinds about 2 GB (Eisschnepfe 698.0 MB, the eight Slime
+  forms 518.7, the fox and its juvenile 251.6, Kieselmolch 214.7, Glutkaefer 197.4, Moosling 73.5),
+  the cave kinds 0.9 GB (Hohlspinne 450.9, Erzknacker 438.3, Glimmfalter 18.9), the earth Elemental
+  1,270.6 MB. A kind loads 1,300 to 1,900 single frames.
+
+**Built** (`cdcf4855c`, one commit, the two parts touch the same files): `CreatureLibraries`
+(owners held weakly under roles, a sweep under the app, release after a grace of 20 s,
+generations), ownership at the loader's request (chunks, caves, stages, the companion, the figure),
+library.json on a loader thread, FAILED libraries built nowhere and their spawns skipped, strips
+named only where a cell shows a frame; an Ancient's base (body, layers, default set) and every
+further ground set as a part of its own, `AncientGround` (the sets of the biomes within 16 m owned,
+those beyond 24 m let go), the change of set made inside `present`, the spawn's set loaded before
+the spawn.
+
+**Codex's read m** (gpt-6.1-sol, 16:39 to 16:43, the built diff), each finding checked in the code:
+- VERIFIED, fixed: a loader taken out of the tree (a cave parks the overworld's director with its
+  loader) took its running loads in `_exit_tree` without counting them and kept the ids of the
+  builds it had waited for; such a library never finished. The settling moved to
+  `NOTIFICATION_PREDELETE`.
+- VERIFIED, fixed: a threaded load that failed was never taken (READ `resource_loader.cpp`: a
+  request's token goes only with `load_threaded_get`).
+- VERIFIED, fixed: a failure outlived its generation in `failed_roots`; it goes with the release and
+  a later successful adoption.
+- VERIFIED, fixed: a Glimmfalter swarm read its library before the failure check; a saved
+  companion rejoined and built a failed library on the main thread (it stays away this session, its
+  save untouched).
+- VERIFIED, fixed: a ground set held already got no further owner; the radius read a 4 m grid over
+  2 m cells and missed chunk arrivals.
+- DISPROVEN: a slime's form change building in play (its element is set only at its spawn,
+  `slime_brain.gd:147`, after the group's request). Kept by design: a class accessor builds on use
+  as the last resort and notes it.
+- Decided by the user: a kind released after its last chunk left loads again when the player comes
+  back, as at its first encounter (which waited before the change too); loading a kind ahead of
+  residency is a package of its own.
+
+**Measured after.** MEASURED (c14, the probe editor build with the compile print, full screen,
+Gaiathyr's stage, 90 s standing; the same options as c7, taken before read m's fixes, which touch
+no draw): texture memory 2,858 MB against 5,465 MB in c7 (video 2,994 against 5,591 MB); 221
+compiles, all in drawn frames 0 to 180; no library built on the main thread; no warning; the same
+draw calls at the end as c7 (278).
+
+**The script profile now** (p3: the installed editor engine under `-d`, headless, the walk of 120 s,
+`--profile=10`; a profiled run is slower than a plain one, read the shares): with 21 slimes (a body
+and a brain node each) `SlimeBrain._physics_process` takes 0.5 to 2.7 ms a frame with what it calls,
+`SlimeMotion` 0.17 to 0.5, the Mooslings 0.1 to 1.6, the foxes 0.03 to 1.1; `PlacementWatch` 0.014 to
+0.07 ms.
+
+**Codex's read n** (the chunks leaving spread over frames, a design not built): hiding a leaving
+chunk does not take its props out of the group queries (READ `ground_cover_props.gd:148-152` checks
+the prop's own `visible`; the paving still feeds the gait, `world_gait.gd:92-100`,
+`actor_contact.gd:332-336`; `ancient_trace.gd:25-38` and `ruin_sounds.gd:24-28` neither); the world's
+fallback leaves a queue behind (`generated_world.gd:246,548-553`); a disabled body leaves the
+physics space at once (`DISABLE_MODE_REMOVE`). One free a frame bounds the count, not the frame's
+time (MEASURED d1: one free at most 5.709 ms). The package keeps these as its checks.
+
+**Codex's read o** (the creature architecture draft): not to be released as drafted; a universal
+`take_hit` changes the hit route, tick orders differ by kind, a clip's progress is simulation,
+construction and wiring orders differ, random draws depend on seed, count, order and (the
+Elementals) an instance id, a golden trace proves its scenarios only. Its points and the user's
+decisions (a thin base with composed parts, separate traits, every kind in turn) are in
+`Documentation/plan/creature-architecture.md`.
+
+**Coordination.** The tunnel session (package 3, the tool Graben) and the flame elemental's
+session have the rules of the plan's section 8 and wait for the merge; each owes a count run with the
+compile print before its own merge (the tunnel's: the frame that applies a dig).
+
+**Traps met.**
+- Godot runs from different worktrees share one `user://` (the project's name): a test that creates
+  and deletes worlds (test_cave_travel) failed once beside another worktree's run and passed alone.
+- A session started before the coordination mod was installed has neither its hooks nor its tools.
+- `/coord-allow` takes its argument literally: a trailing full stop is part of the glob.
+- A MobDirector that never enters the tree never takes its loader and spawner in: a test frees them.

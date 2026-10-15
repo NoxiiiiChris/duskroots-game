@@ -126,11 +126,14 @@ rebuild of that day. The user's directive for the work from here on is
 | `71e1514c5` | The loader guard's scan reads a script whole: a string over lines hides nothing, neither a build nor the marker counts inside a string (Codex k1) |
 | `cb61fc252` | The canvas warm-up's subject leaves with the cover at once (`check_cover`); `RenderWarmup.CANVAS_UNDRAWN` refused in the game's scripts and scenes (Codex k1) |
 | `a3c45117d` | main merged in: the Git setup, the fragment spawn fix `046bab7c9`, the multiplayer plan review |
+| `58e6118d3`, `68c3dce81` | The log and plan of 2026-10-14 night and 2026-10-15 morning; the user's ground-set decisions, the integer generator's scope, the world migration settled |
+| `cdcf4855c` | `CreatureLibraries`: one lifetime by owner counting for every creature library (owners and roles named at the request, a sweep under the app, release after 20 s without owners, generations); `library.json` on a loader thread; FAILED libraries built nowhere and their spawns skipped; an Ancient's strips named only where a cell shows a frame; an Ancient's further ground sets as parts round the figure (`AncientGround`: 16 m, hysteresis 8 m), changed inside `present`; Codex read m's findings (a parked loader finishes its loads, failed loads taken, failures forgotten at the release, failed spawn paths closed, held sets owned, every cell read) |
+| `640dcc129` | main merged in: the coordination rules (`duskroot-coord`), the Linux path of the engine build, the spawn place test reading the server at entry (`ec2ff3856`), the icon snap |
 
 Tests added: `test_scatter_memo.gd`, `test_creature_frame_loader.gd`,
 `test_terrain_shadow_mesh.gd`, `test_cover_fingerprint.gd`,
 `test_chunk_plans.gd`, `test_terrain_cast_shaders.gd`,
-`test_actor_placement.gd`. Tools: `tests/measure_streaming.gd` (the walk),
+`test_actor_placement.gd`, `test_ancient_ground.gd`. Tools: `tests/measure_streaming.gd` (the walk),
 `tests/measure_terrain_shadows.gd` (the shadow steps and their pictures),
 `tests/measure_picture_cost.gd` (what each part of the picture costs),
 `tests/frame_phases.gd` (their shared phase stamps).
@@ -915,6 +918,47 @@ Open:
      release template shows too, headless).
   8. The throwaway diagnostics out of the engine source before anything is
      installed (item 7 above).
+
+  **Order from here, as of 2026-10-15 (afternoon; the user: this session
+  coordinates until the merge, then a fresh performance session that loads
+  the coordination mod takes over).** Done: item 2 of the list above, the
+  ground sets and one lifetime for every creature library (`cdcf4855c`,
+  Codex's read m and its findings; c14: Gaiathyr's stage 2,858 MB of
+  textures against 5,465 MB in c7, no compile in play, no library built on
+  the main thread); main merged in (`640dcc129`).
+  0. The merge into `main`: the user fast-forwards `main` in the main
+     checkout (its uncommitted blank line in `player.gd` is the import's and
+     is reverted first). Then the roadmap page (`--desktop`), and the
+     sessions waiting for it are told: the fragment fix session (spawner onto
+     `ActorContact.enter`, `placed_late` in its test), the Rissgeflecht
+     screen (the canvas warm-up), package 6s, the tunnel session (package 3,
+     the tool Graben) and the flame elemental (both: section 8 sent; each
+     owes a count run with the compile print through its new content before
+     its merge, the tunnel's on the frame that applies a dig).
+  1. The creature architecture (`Documentation/plan/creature-architecture.md`;
+     the user's decisions of 2026-10-15 after Codex's read o: a thin
+     `Creature` base with composed parts, kinds told apart by separate
+     traits, every kind in turn, each with an extended trace and its own
+     commit). It carries the splits due (`ancient_actor.gd` 623 lines,
+     `fragment_mob.gd` 647, `elemental_actor.gd` 604) and the scripts'
+     frames (p3: with 21 slimes `SlimeBrain._physics_process` 0.5 to 2.7 ms
+     a frame with what it calls).
+  2. A kind loads ahead of residency (the user, 2026-10-15, Codex read m's
+     finding 5): its library is asked for when a chunk in the ring beyond
+     the resident one plans it, so neither a first encounter nor a return
+     waits for its load; measured with the package.
+  3. Generation integer-deterministic (the scope in item 3 of the list
+     above).
+  4. Chunks leaving spread over frames, with Codex's read n as its checks
+     (`~/godot-build/readings/2026-10-15/codex_n_out.md`): a hidden chunk's
+     props leave the group queries at once (the paving feeds the gait, the
+     traces and the ruin sounds read the groups), the world's fallback
+     drains its queue, one free a frame bounds no frame's time (d1: one free
+     up to 5.709 ms); read on the renderer.
+  5. The clean z3 on the user's word.
+  6. Codex's read k2 (the off-CPU steps).
+  7. The throwaway diagnostics out of the engine source before anything is
+     installed.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -1113,6 +1157,17 @@ touches movement and input and needs the user's explicit release.
   app pauses further ones until the user writes again.
 - A SceneTree test that awaits `physics_frame` resumes inside that signal:
   await `process_frame` before freeing nodes.
+- Godot runs from different worktrees share one `user://` (the project's
+  name): a test that creates and deletes worlds (`test_cave_travel`) failed
+  once beside another worktree's run and passed alone.
+- A session started before the coordination mod was installed has neither
+  its hooks nor its tools; a measuring window is the lock `measuring`, not a
+  message. `/coord-allow` takes its argument literally (a trailing full stop
+  is part of the glob).
+- A node that leaves the tree is not at its end: a cave parks the
+  overworld's director with its loader. What a node must settle before it
+  goes (threads, threaded loads) is settled at `NOTIFICATION_PREDELETE`, not
+  in `_exit_tree`.
 
 ## 8. What new work must keep (the hand-over to other sessions, 2026-10-13)
 
@@ -1157,7 +1212,7 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    counts as done.
 4. **Every creature's library comes through `CreatureFrameLoader`**
    before its first spawn: a mob's, what it flings or leaves, an Ancient's,
-   an Elemental's (`request(roots, then)`; for figures
+   an Elemental's (`request(roots, then, owner, role)`; for figures
    `AncientLook.announce`, `AncientActor.when_loaded`,
    `ElementalActor.when_loaded`; a cave's kinds and their `flings` in
    `FragmentSpawner.KINDS`, loaded at the mounting). A class that builds
@@ -1165,7 +1220,22 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    and is named in `BUILDERS` of `test_creature_frame_loader.gd`, whose
    source scan refuses any other. A spawn is never made to wait in play
    (it changes what a creature does): the load comes first, behind a
-   covered moment.
+   covered moment. A library lives by its owners (`CreatureLibraries`,
+   since `cdcf4855c`, the user's decision of 2026-10-15): the request names
+   an owner object and a role; the owner keeps it until it drops the role
+   (`disown_role`) or is freed, and a key without owners for 20 s is
+   released (the class caches' release callables, the loaders' `forget`, a
+   new generation). Whoever keeps a library past its request owns it (a
+   chunk's planned kinds: the director under `chunk:<key>`; a cave's: the
+   passage; a stage's figure: the stage; the companion: itself; a figure:
+   its base and the ground sets round it); a class that caches a library
+   registers `CreatureLibraries.on_release` where it adopts or builds it. A
+   library with a missing frame or a broken `library.json` is FAILED: built
+   nowhere, listed in `CreatureFrameLoader.failed_roots` until its release,
+   its spawns skipped, checked before any code reads it (a swarm, a
+   companion). An Ancient's further ground sets are parts of their own
+   (`<root>#set:<ground>`), owned within 16 m of the figure (`AncientGround`)
+   and changed inside `AncientLook.present`.
 5. **No file is read on the main thread in play.** Prop textures (the
    registry's texture fields) and sound files (events of the catalogue
    under `res://assets/runtime/audio/`) are loaded by `SharedPreload`;
@@ -1184,7 +1254,8 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
 9. **Engine and readings.** `.tools/Godot.app` in the main checkout is
    Godot 4.6 from source with four patches. `tools/perf/play/run_play.sh`
    refuses while another Godot runs, and no Godot is started (not headless
-   either) while a reading runs: ask the performance session first. The
+   either) while a session holds the lock `measuring` of the coordination
+   mod (`duskroot-coord`, since 2026-10-15; a reading takes it first). The
    proof that a change compiles and loads nothing in play is a run with
    the compile print (section 7's traps), not a headless test.
 10. **Every body that walks enters the world at its place** (the user,
