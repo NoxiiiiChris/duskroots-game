@@ -787,7 +787,7 @@ func layout_pixel_ui() -> void:
 	menu.size = screen
 	var logo := menu_items.find_child("TitleLogo",true,false) as TextureRect
 	if logo != null:
-		logo.custom_minimum_size = Vector2(380,120 if canvas.y < 600 else 190)
+		logo.custom_minimum_size = TitleScreen.logo_size(screen)
 	menu_scrim.size = screen
 	ui_layout_updates += 1
 

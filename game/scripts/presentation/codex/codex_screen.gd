@@ -59,19 +59,19 @@ static func room(canvas: Vector2) -> Rect2:
 
 ## Physical pixels per book pixel on a canvas shown at `gui` physical pixels
 ## per unit: the largest whole number at which the book fits (see the class
-## notes), with `beside` canvas units next to the closed book (the title's
-## column and gap). At least one.
-static func physical_scale(book: CodexBook, canvas: Vector2, gui: int, beside: float = 0.0) -> int:
+## notes), with `stacked` canvas units above and below the closed book (the
+## title's logo and entries). At least one.
+static func physical_scale(book: CodexBook, canvas: Vector2, gui: int, stacked: float = 0.0) -> int:
 	var scale := 1
-	while _fits(book,scale+1,canvas,gui,beside): scale += 1
+	while _fits(book,scale+1,canvas,gui,stacked): scale += 1
 	return scale
 
-static func _fits(book: CodexBook, scale: int, canvas: Vector2, gui: int, beside: float) -> bool:
+static func _fits(book: CodexBook, scale: int, canvas: Vector2, gui: int, stacked: float) -> bool:
 	var unit := float(scale)/maxi(1,gui)
 	var free := room(canvas).size
 	var closed := Vector2(book.closed_box.size)*unit
 	var moving := Vector2(book.motion_box.size)*unit
-	return closed.y<=canvas.y*CLOSED_SHARE and closed.x+beside<=free.x and moving.x<=free.x and moving.y<=free.y
+	return closed.y<=canvas.y*CLOSED_SHARE and closed.y+stacked<=free.y and closed.x<=free.x and moving.x<=free.x and moving.y<=free.y
 
 ## The book's top left (canvas units, whole physical pixels) at its current
 ## scale: its motion centred in the room.

@@ -4,7 +4,9 @@ extends SceneTree
 ##     credits and back; Play opens the codex and fades to the worlds;
 ##   * the codex is sized by the book one sees (user 2026-10-14): whole
 ##     physical pixels per book pixel, 1080p 3, 720p 2, 1664 rows 4, 2160p
-##     6; on Play the column fades and the book glides to the middle;
+##     6; the title stands on one axis (user 2026-10-15: logo, book, a row
+##     of entries) and its book takes what they leave; on Play the logo and
+##     the entries fade and the book glides to the middle;
 ##   * world list: the planet in its medallion orbit, created / last played /
 ##     play time of the selected world, a row per world with its own line, a
 ##     dash where a world has no statistics, the veins pulse on a world change;
@@ -25,6 +27,10 @@ const FADE_WAIT_FRAMES := 600
 ## this many canvas units of the middle.
 const GLIDE_SHARE := 0.97
 const GLIDE_SLACK := 2.0
+## What the title's logo and entries take beside the book on small and large
+## canvases (canvas units), for the scale table.
+const STACK_SMALL := 160.0
+const STACK_LARGE := 204.0
 ## The refit check: the book is set this far away first, and frames pass
 ## before and after the refit.
 const REFIT_AWAY := 300.0
@@ -55,7 +61,7 @@ func run() -> void:
 	for old: WorldDescriptor in app.catalogue.list(): app.catalogue.delete(old.world_id)
 	# Title.
 	check(app.app_state=="title" and find("TitleLogo")!=null,"the title shows the logo")
-	check(_ornaments()==1,"the title carries the codex ornament")
+	check(_ornaments()==0,"the title stands without an ornament (layout Stapel, user 2026-10-15)")
 	var names: Array = ["PlayButton","SettingsButton","CreditsButton","QuitButton"]
 	check(names.all(func(entry: String) -> bool: return find(entry) is MenuEntry),"the title has its four entries")
 	check(find("PlayButton").has_focus(),"Play has the focus")
@@ -67,11 +73,21 @@ func run() -> void:
 	var book := find("TitleBook") as CodexBook
 	check(book!=null and book.ready_to_show and book.current_clip()==CodexBook.CLOSED,"the closed codex floats on the title")
 	check(book.motion_box.encloses(book.closed_box) and book.motion_box.position.y<book.closed_box.position.y,"the book's motion reaches above the closed book")
-	var beside := TitleScreen.BOOK_GAP+TitleScreen.LOGO_SIZE.x
-	var scales := [CodexScreen.physical_scale(book,Vector2(960,540),2,beside),CodexScreen.physical_scale(book,Vector2(1280,720),1,beside),
-		CodexScreen.physical_scale(book,Vector2(960,1664.0/3.0),3,beside),CodexScreen.physical_scale(book,Vector2(960,540),4,beside),
-		CodexScreen.physical_scale(book,Vector2(960,540),2)]
-	check(scales==[3,2,4,6,3],"the codex takes the largest whole pixels that fit %s" % [scales])
+	var scales := [CodexScreen.physical_scale(book,Vector2(960,540),2,STACK_SMALL),CodexScreen.physical_scale(book,Vector2(1152,720),3,STACK_LARGE),
+		CodexScreen.physical_scale(book,Vector2(960,1664.0/3.0),3,STACK_SMALL),CodexScreen.physical_scale(book,Vector2(960,540),4,STACK_SMALL),
+		CodexScreen.physical_scale(book,Vector2(960,540),2),CodexScreen.physical_scale(book,Vector2(1280,720),1),
+		CodexScreen.physical_scale(book,Vector2(960,1664.0/3.0),3),CodexScreen.physical_scale(book,Vector2(960,540),4)]
+	check(scales==[2,5,3,4,3,2,4,6],"the title book and the codex take the largest whole pixels that fit %s" % [scales])
+	for frame in range(QUIET_FRAMES): await process_frame
+	var logo_rect := (find("TitleLogo") as Control).get_global_rect()
+	var slot_rect := (find("BookSlot") as Control).get_global_rect()
+	var row_rect := (find("TitleEntries") as Control).get_global_rect()
+	var centres := [logo_rect.get_center().x,slot_rect.get_center().x,row_rect.get_center().x]
+	check(logo_rect.end.y<=slot_rect.position.y and slot_rect.end.y<=row_rect.position.y and absf(centres.max()-centres.min())<=1.0,
+		"logo, book and entries stand on one axis, one under the other %s" % [centres])
+	var stacked := TitleScreen.stacked(app)
+	var title_gui := CodexScreen.gui_scale(app)
+	check(is_equal_approx(book.pixel_scale,float(CodexScreen.physical_scale(book,app.menu.size,title_gui,stacked))/title_gui),"the title book takes what the logo and the entries leave (%.0f units)" % stacked)
 	var gui := CodexScreen.gui_scale(app)
 	check(is_equal_approx(book.pixel_scale*gui,roundf(book.pixel_scale*gui)) and book.pixel_scale*gui>=1.0,"a book pixel is a whole number of physical pixels (%.2f)" % (book.pixel_scale*gui))
 	# A refit (a changed window) places the book anew; the drift of its old
@@ -97,7 +113,8 @@ func run() -> void:
 	var column: Control = app.menu_target
 	await create_timer(book.clip_seconds(CodexBook.OPEN)*GLIDE_SHARE).timeout
 	var glided: Vector2 = book.global_position-app.menu.global_position
-	check(glided.distance_to(middle)<=GLIDE_SLACK and is_zero_approx(column.modulate.a),"the column fades and the book glides to the middle (%s, %s)" % [glided,middle])
+	check(glided.distance_to(middle)<=GLIDE_SLACK and is_zero_approx(column.modulate.a) and is_zero_approx((find("TitleLogo") as Control).modulate.a),
+		"the logo and the entries fade and the book glides to the middle (%s, %s)" % [glided,middle])
 	for frame in range(FADE_WAIT_FRAMES):
 		await process_frame
 		if app.world_menu.view=="list": break
