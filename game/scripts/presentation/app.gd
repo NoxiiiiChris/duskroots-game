@@ -204,6 +204,8 @@ func _ready() -> void:
 	# The screens' canvas shaders are drawn behind the backdrop only.
 	warmup.covered = func() -> bool: return backdrop.visible
 	add_child(warmup)
+	# Every walking body's physics body follows its placements at once.
+	PlacementWatch.of(self)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
@@ -259,7 +261,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	player.actor_id = session.actor_id
 	player_input = LocalPlayerInput.attach(player)
 	# Its physics body follows every placement at once (the world's start just below too).
-	PlayerPlacement.attach(player)
+	PlacementWatch.follow(player,false)
 	# Physics waits for verified spawn ground; see _physics_process.
 	player.stillness.hold_physics(PlayerStillness.LOADING)
 	reset_position()

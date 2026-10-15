@@ -58,11 +58,12 @@ const SNOW := "snow"
 ## swept them over the whole way, and its second motion test found 48 to 143
 ## shapes and took 4 to 8 ms (2026-10-14). Fail-safe for every creature to
 ## come (the user's word, 2026-10-14: "bruchsicher"): when the contact is
-## made, at the first settle and at every reset (a teleport), a physics body
-## farther than PLACEMENT_SLACK_M (m) from the body is put in place at once
-## (hold_place), and a body placed after it entered (along the ground) has
-## its script kept in `placed_late` (measure_play.gd prints it, test_load_job
-## and test_elemental refuse it, a debug build warns).
+## made, at the first settle, at every reset (a teleport) and once every
+## physics tick after all nodes (PlacementWatch), a physics body farther than
+## PLACEMENT_SLACK_M (m) from the body is put in place at once (hold_place),
+## and a body placed or moved along the ground after it entered without enter
+## or reset has its script kept in `placed_late` (measure_play.gd prints it,
+## test_load_job and test_elemental refuse it, a debug build warns).
 const PLACEMENT_SLACK_M := 1.0
 static var placed_late: PackedStringArray = []
 
@@ -111,6 +112,7 @@ func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callab
 	ground = ground_probe
 	body.add_to_group(GROUP)
 	body.set_meta(RADIUS_META,radius)
+	PlacementWatch.follow(body,true)
 	if body.is_inside_tree():
 		_entered = true
 		_entered_at = body.global_position
@@ -164,8 +166,11 @@ func hold_place() -> bool:
 ## than PLACEMENT_SLACK_M is put there at once, not swept there by the next
 ## step (GodotPhysics3D takes the first transform of a body that turns
 ## kinematic as it is: the mode is turned and turned back). What the body
-## does is not changed: it stands where it stood. True when it was put there
-## along the ground. For the player too (PlayerPlacement).
+## does is not changed: it stands where it stood. On the server the turn
+## also zeroes the body's velocities and makes its broadphase pairs anew
+## (no Area3D in the game reads them; a CharacterBody3D keeps its own floor
+## and velocity); Jolt keeps the transform as a target instead. True when it
+## was put there along the ground. For the player too (PlacementWatch).
 static func hold_body(kinematic: CharacterBody3D) -> bool:
 	var rid := kinematic.get_rid()
 	var server: Transform3D = PhysicsServer3D.body_get_state(rid,PhysicsServer3D.BODY_STATE_TRANSFORM)
@@ -186,11 +191,16 @@ func _check_placement() -> void:
 	if moved or (_entered and Vector2(_entered_at.x-body.global_position.x,_entered_at.z-body.global_position.z).length()>PLACEMENT_SLACK_M): _note_placed_late()
 
 func _note_placed_late() -> void:
-	var script := body.get_script() as Script
-	var kind := script.resource_path.get_file() if script!=null else body.get_class()
+	note_placed_late(body)
+
+## A body was placed or moved along the ground after it entered the world,
+## without enter or reset: its script is kept in `placed_late` (once).
+static func note_placed_late(placed: Node) -> void:
+	var script := placed.get_script() as Script
+	var kind := script.resource_path.get_file() if script!=null else placed.get_class()
 	if placed_late.has(kind): return
 	placed_late.append(kind)
-	if OS.is_debug_build(): push_warning("ActorContact: %s was placed after it entered the world; use ActorContact.enter" % kind)
+	if OS.is_debug_build(): push_warning("ActorContact: %s was placed after it entered the world; use ActorContact.enter, and reset after a teleport" % kind)
 
 ## The body died: blows pass over it and terrain edits ignore it (it still
 ## comes down where it fell: settle).

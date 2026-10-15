@@ -12,8 +12,11 @@ extends SceneTree
 ##     by: the settle is every creature's);
 ##   * a teleport followed by reset() brings the physics body along at once;
 ##   * a body moved by less than PLACEMENT_SLACK_M is left to its step;
-##   * the player's watcher (PlayerPlacement) ticks after every other node and
-##     brings the player's physics body along any placement.
+##   * the watcher (PlacementWatch, 2026-10-15 after Codex's read k1) ticks
+##     after every other node: it brings the player's physics body along any
+##     placement, unnoted, and a creature's moved without reset, noted;
+##   * a creature moved after the watcher's tick (a deferred set) is swept by
+##     the step, and the next tick's look back notes it.
 
 ## Far from the world's origin, as a spawn in play is (m).
 const FAR := Vector3(140.0,3.0,-90.0)
@@ -85,15 +88,51 @@ func run() -> void:
 	entered.global_position = FAR+NUDGE
 	contact.reset()
 	check(_server(entered).is_equal_approx(before),"a move under the slack is left to the next step")
-	# The player's watcher: after every other node's tick, its physics body follows any placement.
+	# The watcher: after every other node's tick, a watched body's physics body follows any placement.
+	var watch := PlacementWatch.of(stage)
+	check(watch.process_physics_priority==PlacementWatch.TICK_PRIORITY and PlacementWatch.TICK_PRIORITY>0,"the watcher ticks after every other node")
 	var player := _body()
 	stage.add_child(player)
-	var watch := PlayerPlacement.attach(player)
-	check(watch.process_physics_priority==PlayerPlacement.TICK_PRIORITY and PlayerPlacement.TICK_PRIORITY>0,"the player's watcher ticks after every other node")
+	PlacementWatch.follow(player,false)
+	ActorContact.placed_late.clear()
 	player.global_position = FAR
 	watch._physics_process(TICK)
 	check(_server(player).is_equal_approx(FAR),"the player's physics body follows a placement before the server's step (%s)" % str(_server(player)))
-	for node: Node in [entered,late,player]: node.free()
+	check(ActorContact.placed_late.is_empty(),"and the player's placements are not noted (%s)" % ", ".join(ActorContact.placed_late))
+	# A creature moved far without reset, after its first settle: held by the watcher and noted.
+	var away := FAR+Vector3(80.0,0.0,-30.0)
+	entered.global_position = away
+	watch._physics_process(TICK)
+	check(_server(entered).is_equal_approx(away),"a creature moved without reset has its physics body put in place by the watcher (%s)" % str(_server(entered)))
+	check(ActorContact.placed_late.size()==1,"and it is noted (%s)" % ", ".join(ActorContact.placed_late))
+	# A creature moved after the watcher's tick: the step sweeps it, the next tick's look back notes it.
+	ActorContact.placed_late.clear()
+	await physics_frame
+	await physics_frame
+	var after := away+Vector3(-50.0,0.0,70.0)
+	var mover := Mover.new()
+	mover.body = late
+	mover.to = after
+	stage.add_child(mover)
+	await physics_frame
+	await physics_frame
+	await physics_frame
+	check(_server(late).is_equal_approx(after),"a body moved after the watcher's tick reaches its place by the step (%s)" % str(_server(late)))
+	check(ActorContact.placed_late.size()==1,"and the next tick's look back notes it (%s)" % ", ".join(ActorContact.placed_late))
+	# Out of the physics tick's signal before anything is freed.
+	await process_frame
+	for node: Node in [entered,late,player,mover,watch]: node.free()
 	stage.free()
 	print("ACTOR PLACEMENT: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
+
+## Moves a body after every node's physics tick of its first step, as a
+## deferred call, a timer or a tween can.
+class Mover extends Node:
+	var body: Node3D
+	var to := Vector3.ZERO
+
+	func _physics_process(_delta: float) -> void:
+		if body==null: return
+		body.set_deferred("global_position",to)
+		body = null
