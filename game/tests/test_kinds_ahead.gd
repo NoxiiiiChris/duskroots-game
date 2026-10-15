@@ -1,0 +1,245 @@
+extends SceneTree
+## A kind loads ahead of residency (KindsAhead, 2026-10-15): the director
+## owns what the chunks within a ring beyond the resident area plan before
+## any of them is resident. Seed 1's plan, walked out and back by the
+## streaming centre: every library a resident chunk asks for, a Slime site's
+## forms too, was owned by the ring before (nothing noted as unplanned), on
+## the way out (a first encounter) and back after the kinds left behind were
+## released (a return); the ring owns exactly what its chunks plan; a Slime
+## site's biome before its chunk is resident is the one its resident cell
+## carries; without the ring every residency request is noted (the guard is
+## red); a request that waits for its load in a run with loader threads is
+## noted with its wait, one that finds its library held is not; a cave and a
+## fallen-back world lay no ring. Headless:
+## Godot --headless --path game --script res://tests/test_kinds_ahead.gd
+
+const SEED := "1"
+## The streaming centre's walk (chunks along x from the start) and back.
+const OUT_CHUNKS := 8
+const BACK_CHUNKS := 16
+## A start inside the world, away from its edge.
+const START := Vector2i(0,0)
+## The kinds left behind are released while the walk turns (s past the grace).
+const RELEASE_AFTER_S := CreatureLibraries.GRACE_S*2.0
+## A library whose library.json names no frames: its threaded load ends FAILED,
+## after a wait (the wait's note).
+const PROBE_FOLDER := "user://kinds_ahead_probe_%d/"
+
+var failures: Array[String] = []
+## Checks made (the full suite reads the summary line, tools/check.py).
+var checks := 0
+
+## Seed 1's world without its tree: the generator, the natural field and the
+## streaming centre a test sets; a resident chunk's cells are the
+## generator's own (TerrainPresenter: a surface's biome is its cell's).
+class PlanWorld extends GeneratedWorld:
+	func cell_at(x: float, z: float) -> Dictionary:
+		return runtime.generator.cell(floori(x/TerrainPresenter.CELL_METRES),floori(z/TerrainPresenter.CELL_METRES))
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func _check(ok: bool, what: String) -> void:
+	checks += 1
+	if not ok: failures.append(what)
+	print(("ok   " if ok else "FAIL ")+what)
+
+func _world() -> PlanWorld:
+	var world := PlanWorld.new()
+	world.configure_substrate(ChunkRuntimeCoordinator.STREAMING)
+	world.runtime = ChunkRuntimeCoordinator.new(world.chunk_manager,SEED)
+	world.authority = TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(world.runtime.generator))
+	return world
+
+func _director(world: PlanWorld) -> MobDirector:
+	var director := MobDirector.new()
+	director.world = world
+	director.fragments.configure(director)
+	return director
+
+func _free(director: MobDirector) -> void:
+	director.ahead.clear()
+	# A director that never entered the tree never took its parts in.
+	for part: Node in [director.frame_loader,director.fragments]:
+		if part.get_parent()==null: part.free()
+	director.free()
+
+## The roots the chunks within `reach` of `centre` plan (the director's own plan; a site's forms by
+## its resident cell's biome).
+func _planned(director: MobDirector, centre: Vector2i, reach: int) -> Dictionary:
+	var roots := {}
+	for x in range(centre.x-reach,centre.x+reach+1):
+		for y in range(centre.y-reach,centre.y+reach+1):
+			var coord := ChunkCoord.create(x,y)
+			for entry: Dictionary in director.chunk_plan(ChunkRuntimeCoordinator.key_for(coord),coord):
+				for root: String in entry.roots: roots[root] = true
+				if not entry.has("site"): continue
+				var site: Dictionary = entry.site
+				for root: String in MobDirector.group_roots(site,director.biome_at(Vector3(site.x,0.0,site.z))): roots[root] = true
+	return roots
+
+## One step of the streaming centre: the ring follows, the chunks within the
+## active radius become resident (in the world's order: after the ring had a
+## frame), those past the unload radius leave.
+func _step(director: MobDirector, world: PlanWorld, centre: Vector2i, resident: Dictionary) -> void:
+	world.runtime.center = ChunkCoord.create(centre.x,centre.y)
+	director._process(0.0)
+	var active := int(world.runtime.config.get_value("active_radius"))
+	var unload := int(world.runtime.config.get_value("unload_radius"))
+	for key: String in resident.keys():
+		var at: ChunkCoord = resident[key]
+		if maxi(absi(at.x-centre.x),absi(at.y-centre.y))<=unload: continue
+		resident.erase(key)
+		(world.terrain[key] as Node).free()
+		world.terrain.erase(key)
+		director._on_chunk_evicted(key)
+	for x in range(centre.x-active,centre.x+active+1):
+		for y in range(centre.y-active,centre.y+active+1):
+			var coord := ChunkCoord.create(x,y)
+			var key := ChunkRuntimeCoordinator.key_for(coord)
+			if resident.has(key): continue
+			resident[key] = coord
+			world.terrain[key] = Node.new()
+			director._on_chunk_resident(key,coord)
+
+## Seed 1 walked out and back: nothing a resident chunk asked for was missing from the ring.
+func walk() -> void:
+	CreatureLibraries.clear()
+	KindsAhead.forget_notes()
+	var world := _world()
+	var director := _director(world)
+	var resident := {}
+	var reach := int(world.runtime.config.get_value("active_radius"))+KindsAhead.RINGS
+	var centre := START
+	_step(director,world,centre,resident)
+	var first := _planned(director,centre,reach)
+	var owned := true
+	for root: String in first: owned = owned and CreatureLibraries.owned_by(root,director,KindsAhead.ROLE)
+	_check(owned and director.ahead.planned.size()==(2*reach+1)*(2*reach+1),"the ring owns what the %d chunks round the centre plan (%d libraries)" % [director.ahead.planned.size(),first.size()])
+	for step in range(OUT_CHUNKS):
+		centre.x += 1
+		_step(director,world,centre,resident)
+	_check(KindsAhead.unplanned.is_empty(),"on the way out every library a resident chunk asked for was owned ahead (a first encounter; unplanned: %s)" % ", ".join(KindsAhead.unplanned))
+	# The ring owns exactly what its chunks plan: the kinds of the start that nothing near plans now
+	# are let go, and released after the grace.
+	var now_planned := _planned(director,centre,reach)
+	var exact := true
+	var left: Array[String] = []
+	for root: String in first.keys()+now_planned.keys():
+		exact = exact and CreatureLibraries.owned_by(root,director,KindsAhead.ROLE)==now_planned.has(root)
+		if not now_planned.has(root) and not left.has(root): left.append(root)
+	_check(exact,"the ring owns exactly what its chunks plan now (%d libraries, %d left behind)" % [now_planned.size(),left.size()])
+	CreatureLibraries.sweep(1000.0,true)
+	CreatureLibraries.sweep(1000.0+RELEASE_AFTER_S,true)
+	var released := left.all(func(root: String) -> bool: return CreatureLibraries.released.has(root))
+	_check(not left.is_empty() and released,"what only the start planned is released after the grace (%s)" % ", ".join(left))
+	for step in range(BACK_CHUNKS):
+		centre.x -= 1
+		_step(director,world,centre,resident)
+	_check(KindsAhead.unplanned.is_empty(),"on the way back every released kind was owned again before its chunk was resident (a return; unplanned: %s)" % ", ".join(KindsAhead.unplanned))
+	_check(KindsAhead.waits.is_empty(),"a headless run never waits for a load (waits: %s)" % ", ".join(KindsAhead.waits))
+	# A Slime site's biome before its chunk is resident is the one its resident
+	# cell carries: the generated chunk's surface there (TerrainPresenter._cells).
+	var sites := 0
+	var same := 0
+	for x in range(START.x-BACK_CHUNKS,START.x+OUT_CHUNKS+1):
+		for y in range(START.y-reach,START.y+reach+1):
+			var coord := ChunkCoord.create(x,y)
+			var site := SlimeHabitat.site(world.runtime.seed,coord)
+			if site.is_empty(): continue
+			sites += 1
+			var cell := Vector2i(floori(float(site.x)/TerrainPresenter.CELL_METRES),floori(float(site.z)/TerrainPresenter.CELL_METRES))
+			var surface := ""
+			for generated: Surface in world.runtime.generator.generate(coord).surfaces:
+				if Vector2i(coord.x*8+int(generated.address.cell_x),coord.y*8+int(generated.address.cell_y))==cell: surface = generated.material_id
+			if director.planned_biome(Vector3(site.x,0.0,site.z))==surface and not surface.is_empty(): same += 1
+	_check(sites>0 and same==sites,"a Slime site's biome before its chunk is resident is the one its cell carries (%d of %d sites)" % [same,sites])
+	director.clear()
+	_check(director.ahead.planned.is_empty() and not first.keys().any(func(root: String) -> bool: return CreatureLibraries.owned_by(root,director,KindsAhead.ROLE)),
+		"a cleared director lets go of its ring")
+	for key: String in world.terrain: (world.terrain[key] as Node).free()
+	world.terrain.clear()
+	_free(director)
+	world.free()
+
+## Without the ring every residency request is noted: the guard is red on the code before it.
+func guard() -> void:
+	CreatureLibraries.clear()
+	KindsAhead.forget_notes()
+	var world := _world()
+	var director := _director(world)
+	var resident := {}
+	KindsAhead.enabled = false
+	_step(director,world,START,resident)
+	KindsAhead.enabled = true
+	_check(not KindsAhead.unplanned.is_empty(),"without the ring a resident chunk's requests are noted (%d)" % KindsAhead.unplanned.size())
+	for key: String in world.terrain: (world.terrain[key] as Node).free()
+	world.terrain.clear()
+	_free(director)
+	world.free()
+	KindsAhead.forget_notes()
+
+## A cave's director has its plan from the mounting, a fallen-back world streams nothing: no ring.
+## A stage streams round its centre alone: its resident area is planned, nothing beyond.
+func idle() -> void:
+	CreatureLibraries.clear()
+	var world := _world()
+	var director := _director(world)
+	world.runtime.center = ChunkCoord.create(START.x,START.y)
+	world.cave = CaveLayout.new()
+	director.ahead.follow()
+	_check(director.ahead.planned.is_empty(),"a cave lays no ring")
+	world.cave = null
+	world.status = "FAILED_FALLBACK"
+	director.ahead.follow()
+	_check(director.ahead.planned.is_empty(),"a fallen-back world lays no ring")
+	world.status = "LOADING"
+	world.stage_biome = "grass"
+	director.ahead.follow()
+	var active := int(world.runtime.config.get_value("active_radius"))
+	_check(director.ahead.planned.size()==(2*active+1)*(2*active+1),"a stage plans its resident area alone (%d chunks)" % director.ahead.planned.size())
+	_free(director)
+	world.free()
+
+## A request that waits for its load in a run with loader threads is noted with its wait; one whose
+## library is held already is not.
+func waits() -> void:
+	KindsAhead.forget_notes()
+	var world := _world()
+	var director := _director(world)
+	root.add_child(director.frame_loader)
+	var folder := PROBE_FOLDER % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(folder+CreatureFrameLoader.LIBRARY_FILE,FileAccess.WRITE)
+	file.store_string("{}")
+	file.close()
+	var held := [false]
+	director._ask("probe/0,0",[Moosling.DATA_ROOT] as Array[String],func() -> void: held[0] = true)
+	_check(held[0] and KindsAhead.waits.is_empty(),"a request whose library is loaded runs at once and is not noted")
+	director.frame_loader.threaded = true
+	var answered := [false]
+	director._ask("probe/0,0",[folder] as Array[String],func() -> void: answered[0] = true)
+	_check(not answered[0] and KindsAhead.open.size()==1 and KindsAhead.report().contains("still waiting 1"),"a request still waiting is reported as such")
+	var waited := Time.get_ticks_msec()
+	while not answered[0] and Time.get_ticks_msec()-waited<20000: await process_frame
+	_check(answered[0] and KindsAhead.waits.size()==1 and KindsAhead.waits[0].begins_with(folder+"@probe/0,0: ") and KindsAhead.open.is_empty(),"a request that waited for its load is noted with its wait (%s)" % ", ".join(KindsAhead.waits))
+	_check(KindsAhead.unplanned.has(folder+"@probe/0,0"),"and a root the ring did not hold is noted as unplanned")
+	CreatureLibraries.release(folder)
+	DirAccess.remove_absolute(folder+CreatureFrameLoader.LIBRARY_FILE)
+	DirAccess.remove_absolute(folder)
+	director.frame_loader.queue_free()
+	await process_frame
+	director.fragments.free()
+	director.free()
+	world.free()
+	KindsAhead.forget_notes()
+
+func run() -> void:
+	walk()
+	guard()
+	idle()
+	await waits()
+	CreatureLibraries.clear()
+	print("KINDS AHEAD: %d checks, %d failures" % [checks,failures.size()])
+	print("KINDS_AHEAD %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
+	quit(0 if failures.is_empty() else 1)

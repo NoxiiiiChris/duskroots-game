@@ -78,6 +78,9 @@ var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
 var fragments := FragmentSpawner.new()
 ## Loads a creature's frames on threads before its first spawn.
 var frame_loader := CreatureFrameLoader.new()
+## The kinds the chunks round the streaming centre plan, owned ahead of
+## their residency (KindsAhead).
+var ahead := KindsAhead.create(self)
 ## (x, z, from_y) -> Dictionary: MobFooting ground on terrain and plates.
 var ground: Callable
 
@@ -225,31 +228,47 @@ static func fadenfuchs_for(seed: WorldSeed, coord: ChunkCoord) -> Dictionary:
 	return {"spawn_id":"fadenfuchs@"+coord.key(),"x":x,"z":z,"element":element,"juvenile":juvenile,
 		"rng":digest.substr(28,8).hex_to_int()|1}
 
+## What a chunk of the overworld plans, one entry a kind: the libraries its
+## creatures wait for (`roots`) and their spawn. A Slime site names the plain
+## Slime's library and the `site`: its group's forms follow from that
+## library's data and the biome the site lies in (group_roots). Its
+## residency spawns by this plan and the ring ahead loads by it
+## (KindsAhead), so a kind added here is loaded ahead too.
+func chunk_plan(key: String, coord: ChunkCoord) -> Array[Dictionary]:
+	var plan: Array[Dictionary] = []
+	var seed := world.runtime.seed
+	if not moosling_for(seed,coord,starter_position()).is_empty():
+		plan.append({"roots":[Moosling.DATA_ROOT] as Array[String],"spawn":_spawn_moosling.bind(key,coord)})
+	var fox := fadenfuchs_for(seed,coord)
+	if not fox.is_empty():
+		plan.append({"roots":[Fadenfuchs.JUVENILE_DATA_ROOT if fox.juvenile else Fadenfuchs.DATA_ROOT] as Array[String],"spawn":_spawn_fadenfuchs.bind(key,coord)})
+	var site := SlimeHabitat.site(seed,coord)
+	if not site.is_empty():
+		plan.append({"roots":[SlimeMotion.DATA_ROOT] as Array[String],"site":site,"spawn":_spawn_slimes.bind(key,coord)})
+	for kind: String in FragmentSpawner.KINDS:
+		if fragments.plans(coord,kind): plan.append({"roots":FragmentSpawner.roots(kind),"spawn":fragments.spawn_kind.bind(key,coord,kind)})
+	return plan
+
 ## The spawns of a resident chunk run as jobs of the chunk, one per planned
 ## kind, inside the world's frame budget (evicting the chunk drops the
-## waiting ones), each once its creature's frames are loaded (frame_loader).
+## waiting ones), each once its creature's frames are loaded (frame_loader;
+## asked for a ring ahead, KindsAhead).
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	# A cave holds what its plan names, nothing of the overworld's.
 	if world.cave!=null:
 		fragments.on_cave_resident(key,coord)
 		return
-	var seed := world.runtime.seed
-	if not moosling_for(seed,coord,starter_position()).is_empty():
-		_spawn_loaded(key,[Moosling.DATA_ROOT],_spawn_moosling.bind(key,coord))
-	var fox := fadenfuchs_for(seed,coord)
-	if not fox.is_empty():
-		_spawn_loaded(key,[Fadenfuchs.JUVENILE_DATA_ROOT if fox.juvenile else Fadenfuchs.DATA_ROOT],_spawn_fadenfuchs.bind(key,coord))
-	var site := SlimeHabitat.site(seed,coord)
-	if not site.is_empty():
+	for entry: Dictionary in chunk_plan(key,coord):
+		var spawn: Callable = entry.spawn
+		if not entry.has("site"):
+			_spawn_loaded(key,entry.roots,spawn)
+			continue
 		# A form's library is named by the plain one's data: the plain one
 		# first, then the forms of the group that lives round the site.
-		frame_loader.request([SlimeMotion.DATA_ROOT],func() -> void:
+		var site: Dictionary = entry.site
+		_ask(key,entry.roots,func() -> void:
 			if CreatureFrameLoader.failed_roots.has(SlimeMotion.DATA_ROOT) or world==null or not world.terrain.has(key): return
-			var elements: Array[String] = []
-			for slime: Dictionary in SlimeHabitat.group(site,biome_at(Vector3(site.x,0.0,site.z))): elements.append(str(slime.element))
-			_spawn_loaded(key,slime_roots(elements),_spawn_slimes.bind(key,coord)),self,CHUNK_ROLE+key)
-	for kind: String in FragmentSpawner.KINDS:
-		if fragments.plans(coord,kind): _spawn_loaded(key,FragmentSpawner.roots(kind),fragments.spawn_kind.bind(key,coord,kind))
+			_spawn_loaded(key,group_roots(site,biome_at(Vector3(site.x,0.0,site.z))),spawn))
 
 ## Asks the app's loader for the libraries of a cave's whole plan before the
 ## cave is mounted (WorldSpaces.enter), so its director finds them held and
@@ -270,6 +289,12 @@ static func slime_roots(elements: Array[String]) -> Array[String]:
 	roots.append(GelLump.DATA_ROOT)
 	return roots
 
+## slime_roots of the group of a Slime `site` whose spot lies in `biome`.
+static func group_roots(site: Dictionary, biome: String) -> Array[String]:
+	var elements: Array[String] = []
+	for slime: Dictionary in SlimeHabitat.group(site,biome): elements.append(str(slime.element))
+	return slime_roots(elements)
+
 ## Whether the libraries asked for at the mounting are loaded.
 func creatures_loaded() -> bool:
 	return _ahead.all(frame_loader.loaded)
@@ -279,9 +304,30 @@ func creatures_loaded() -> bool:
 ## is resident (CHUNK_ROLE, dropped at its eviction): a kind stays loaded
 ## while the player is near it. A library that failed to load spawns nothing.
 func _spawn_loaded(key: String, roots: Array[String], spawn: Callable) -> void:
-	frame_loader.request(roots,func() -> void:
+	_ask(key,roots,func() -> void:
 		if roots.any(func(root: String) -> bool: return CreatureFrameLoader.failed_roots.has(root)): return
-		if world!=null and world.terrain.has(key): world.queue_job(SPAWN_JOB,key,spawn),self,CHUNK_ROLE+key)
+		if world!=null and world.terrain.has(key): world.queue_job(SPAWN_JOB,key,spawn))
+
+## Asks for the libraries of a resident chunk's creatures under the chunk's
+## role. Notes a root the ring ahead did not hold, and, in a run with loader
+## threads, a request that had to wait for its libraries (KindsAhead).
+func _ask(key: String, roots: Array[String], then: Callable) -> void:
+	for root: String in roots:
+		if not CreatureLibraries.owned_by(root,self,KindsAhead.ROLE): KindsAhead.unplanned.append(root+"@"+key)
+	if roots.all(frame_loader.loaded):
+		frame_loader.request(roots,then,self,CHUNK_ROLE+key)
+		return
+	var number := KindsAhead.waiting(",".join(roots)+"@"+key,Time.get_ticks_usec())
+	frame_loader.request(roots,func() -> void:
+		KindsAhead.answered(number)
+		then.call(),self,CHUNK_ROLE+key)
+
+## The surface biome at `point` before its chunk is resident: the
+## generator's own (TerrainNaturalField), the one its resident cell carries
+## too (biome_at).
+func planned_biome(point: Vector3) -> String:
+	if world==null or world.authority==null or world.authority.natural==null: return ""
+	return world.authority.natural.biome(TerrainEdits.column_at(point.x,point.z))
 
 ## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
 func on_plot(point: Vector3) -> bool:
@@ -341,6 +387,10 @@ func minute_of_day() -> int:
 ## The surface biome at `point` ("": no resident ground).
 func biome_at(point: Vector3) -> String:
 	return str(world.cell_at(point.x,point.z).get("biome",""))
+
+## The ring ahead follows the world's streaming centre (KindsAhead).
+func _process(_delta: float) -> void:
+	ahead.follow()
 
 ## A celestial element's slimes rise where their time of day begins.
 func _physics_process(delta: float) -> void:
@@ -504,6 +554,7 @@ func noise(at: Vector3, materials: Array) -> void:
 		if is_instance_valid(brain): brain.hear(at)
 
 func clear() -> void:
+	ahead.clear()
 	fragments.clear()
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.motion.queue_free()

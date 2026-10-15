@@ -267,6 +267,9 @@ commands = [
     # Performance package 2: the creature frame loader names the frames the
     # libraries build from.
     ('creature-frame-loader-tests', ['--headless', '--script', 'res://tests/test_creature_frame_loader.gd']),
+    # A kind loads ahead of residency (2026-10-15): what a resident chunk asks
+    # for was owned by the ring of chunks beyond the resident area before.
+    ('kinds-ahead-tests', ['--headless', '--script', 'res://tests/test_kinds_ahead.gd']),
     # Performance package 6s: every Slime frame read from its sheet is the
     # single frame pixel for pixel, on the same canvas.
     ('creature-sheet-tests', ['--headless', '--script', 'res://tests/test_creature_sheets.gd']),

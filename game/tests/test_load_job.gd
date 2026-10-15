@@ -429,6 +429,9 @@ func real_load() -> void:
 	for step in range(PLACED_TICKS): await physics_frame
 	var creatures := app.get_tree().get_nodes_in_group(ActorContact.GROUP).size()
 	check(creatures>0 and ActorContact.placed_late.is_empty(),"every creature's body entered the world at its place (%d creatures; placed after: %s)" % [creatures,", ".join(ActorContact.placed_late)])
+	# Every library a chunk of the start asked for when it became resident was
+	# owned by the ring ahead before (KindsAhead, 2026-10-15).
+	check(KindsAhead.unplanned.is_empty(),"the start area's kinds were asked for ahead of its residency (unplanned: %s)" % ", ".join(KindsAhead.unplanned))
 	# The warm sources ran from the title and are part of the last phase.
 	var shaders: Array = app.warmup.entries.map(func(entry: Dictionary) -> String: return entry.name)
 	check(app.warmup.finished() and app.warmup.counters().y>=20,"the render warm-up drew every world material (%d)" % app.warmup.counters().y)
