@@ -25,7 +25,7 @@ const PRESET_ORDER: Array[String] = [PRESET_HIGH,PRESET_MEDIUM,PRESET_LOW]
 var _world: GeneratedWorld
 
 func label() -> String:
-	return "Quality"
+	return DuskrootLocale.t("SET_GROUP_QUALITY")
 
 func ids() -> PackedStringArray:
 	return PackedStringArray(IDS)

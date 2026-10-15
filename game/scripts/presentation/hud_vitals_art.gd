@@ -39,7 +39,9 @@ const VEIL := Color(0.3,0.3,0.4)
 const STACK_SIZE := 8.0
 
 var pixel := 2
-var player_name := "PLAYER NAME"
+## The character's name; empty shows the placeholder until characters carry
+## their own names (multiplayer package A5, user 2026-10-15).
+var player_name := ""
 var level := 1
 var xp_share := 0.0
 var accent := PAPER
@@ -87,8 +89,8 @@ func _draw() -> void:
 		WheelChain.draw(self,WheelChain.SOCKET,centre,pixel,1.0)
 		RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,Vector2(centre.x-AMOUNT_WIDTH*0.5,AMOUNT_BASELINE),amounts[index],
 			HORIZONTAL_ALIGNMENT_CENTER,AMOUNT_WIDTH,AMOUNT_SIZE,PAPER,p)
-	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,NAME_AT,player_name,HORIZONTAL_ALIGNMENT_LEFT,-1.0,TEXT_SIZE,PAPER,p)
-	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,Vector2(0,LEVEL_BASELINE),"LV %d" % level,HORIZONTAL_ALIGNMENT_CENTER,HUB_CENTRE.x*2.0,TEXT_SIZE,accent,p)
+	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,NAME_AT,player_name if player_name!="" else DuskrootLocale.t("HUD_PLAYER_PLACEHOLDER"),HORIZONTAL_ALIGNMENT_LEFT,-1.0,TEXT_SIZE,PAPER,p)
+	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,Vector2(0,LEVEL_BASELINE),DuskrootLocale.t("HUD_LEVEL") % level,HORIZONTAL_ALIGNMENT_CENTER,HUB_CENTRE.x*2.0,TEXT_SIZE,accent,p)
 	draw_rect(XP_TRACK,XP_BACK)
 	draw_rect(Rect2(XP_TRACK.position,Vector2(roundf(XP_TRACK.size.x*clampf(xp_share,0.0,1.0)),XP_TRACK.size.y)),accent)
 	_draw_effects(p)

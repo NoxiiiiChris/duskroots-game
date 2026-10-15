@@ -238,7 +238,7 @@ func _draw_strip(ids: Array[String], amount: Callable) -> void:
 	if _scroll_strip>0: arrow(Vector2(float(STRIP_FIRST[0])-edge,front+STRIP_Y),Vector2.LEFT)
 
 static func _short(value: int) -> String:
-	return str(value) if value<1000 else "%dk" % (value/1000)
+	return DuskrootLocale.short_count(value)
 
 # --- Moving matter --------------------------------------------------------------------
 
@@ -262,7 +262,8 @@ func _stash(entry: Dictionary) -> void:
 	else:
 		var total := 0
 		for id: String in result.moved: total += int(result.moved[id])
-		_note = DuskrootLocale.t("CHEST_STORED") % [total,(result.chests as Array).size()]
+		var chests := (result.chests as Array).size()
+		_note = DuskrootLocale.t("CHEST_STORED_ONE") % total if chests==1 else DuskrootLocale.t("CHEST_STORED") % [total,chests]
 		burst((entry.rect as Rect2).get_center(),12,["mote_spark","mote_bronze"])
 	_note_time = NOTE_SECONDS
 

@@ -314,6 +314,9 @@ commands = [
     # A4.95: the settings in the open codex (pages fit in both languages,
     # draft and Apply, paged bindings, modal capture, display confirmation).
     ('settings-menu-tests', ['--headless', '--script', 'res://tests/test_settings_menu.gd']),
+    # UI texts (user 2026-10-14/15): both languages, every literal key in the
+    # table, Riss and Stufe in German, Title Case names, decimals per language.
+    ('ui-text-tests', ['--headless', '--script', 'res://tests/test_ui_texts.gd']),
     # Element symbols (user review 2026-10-09): all eight elements in both
     # styles and sizes, inside their atlases; the index validation.
     ('element-symbol-tests', ['--headless', '--script', 'res://tests/test_element_symbols.gd']),

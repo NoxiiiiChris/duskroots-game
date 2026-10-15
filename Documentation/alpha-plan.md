@@ -247,6 +247,7 @@ Decisions:
 - Respawn (user 2026-10-01): the host owns the respawn wait and the timing of defeat, echo and respawn (today the local session's RESPAWN_DELAY_SECONDS). The respawn screen with a timer is built here in the HUD style; its transition look comes with U3 in A8.5.
 - Also here (user 2026-10-01): the wave emote on the gamepad with an emote wheel, and the sleep clip with the co-op sleep rule.
 - Server order and rules (user 2026-10-14, plan/coop-and-servers.md §10.2): in the one server core the dedicated server with ENet comes first, the Steam-invite listen server follows; movement stays client-side with server plausibility; Steam is the only identity (a development login only in development builds); old worlds migrate only on an admin command after a verified backup; the server builds collision shapes without graphics; the terrain generator becomes integer-deterministic (owned by the performance work); a reconnect never creates a second player state; clients are Windows and macOS only.
+- Player names (user 2026-10-15, plan/coop-and-servers.md §10.3): every character gets its own name for a world or a server, like Terraria, and the server protects it so nobody plays under another player's name; until then the HUD shows a fixed placeholder.
 
 Exit criteria:
 
@@ -258,7 +259,7 @@ Open questions (ask the user):
 - Respawn screen: how long the timer runs, whether the player picks bed or core, what it shows (echo, cause of death), what co-op adds (the world keeps running; watching others, being revived).
 - Emote wheel: which emotes, and its gamepad button together with the open pad question of A5.5.
 
-See: [Co-op and server decisions (§10.1)](plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28); [Decisions from the multiplayer prompt review (§10.2)](plan/coop-and-servers.md#102-decisions-from-the-multiplayer-prompt-review-user-2026-10-14).
+See: [Co-op and server decisions (§10.1)](plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28); [Decisions from the multiplayer prompt review (§10.2)](plan/coop-and-servers.md#102-decisions-from-the-multiplayer-prompt-review-user-2026-10-14); [Player names (§10.3)](plan/coop-and-servers.md#103-player-names-user-2026-10-15).
 
 ### A5.5 Map and compass (planned)
 

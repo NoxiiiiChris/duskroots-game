@@ -223,7 +223,7 @@ func run() -> void:
 	name_field.text = "   "
 	name_field.text_changed.emit("   ")
 	(choice_page.find_child("ElementConfirm",true,false) as Button).pressed.emit()
-	check(menu.view=="new" and app.catalogue.list().size()==before and hint.text=="Please enter a name.","a missing name is told on the page and nothing is written")
+	check(menu.view=="new" and app.catalogue.list().size()==before and hint.text==DuskrootLocale.t("NEW_WORLD_NAME_MISSING"),"a missing name is told on the page and nothing is written")
 	name_field.text = "Frostquell"
 	name_field.text_changed.emit("Frostquell")
 	seed_field.text = "77"

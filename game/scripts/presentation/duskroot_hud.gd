@@ -18,8 +18,8 @@ const MARGIN := 16
 ## A vital at or below this fraction flashes (and low health plays a heartbeat).
 const LOW_FRACTION := 0.25
 const FACING_LABELS := {
-	"north":"N", "north-east":"NE", "east":"E", "south-east":"SE",
-	"south":"S", "south-west":"SW", "west":"W", "north-west":"NW"
+	"north":"HUD_FACING_N", "north-east":"HUD_FACING_NE", "east":"HUD_FACING_E", "south-east":"HUD_FACING_SE",
+	"south":"HUD_FACING_S", "south-west":"HUD_FACING_SW", "west":"HUD_FACING_W", "north-west":"HUD_FACING_NW"
 }
 ## Health, rift energy, stamina (also the colour of damage on the player).
 const BAR_COLOURS := [Color("d93b55"),Color("26c7a3"),Color("587fff")]
@@ -225,8 +225,8 @@ func refresh(world: RefCounted, session: Node) -> void:
 	var at: Vector3 = player.position
 	visible = bool(owner_app.started) and not bool(owner_app.menu_open)
 	active_night_factor = Clock.night_factor(int(world.state.minute))
-	plaque.show_texts("DAY %02d · %s" % [int(world.state.day),Clock.time_label(int(world.state.minute))],
-		str(FACING_LABELS.get(str(player.facing),"S")),_place_text(at))
+	plaque.show_texts("%s · %s" % [DuskrootLocale.t("HUD_DAY") % int(world.state.day),Clock.time_label(int(world.state.minute))],
+		DuskrootLocale.t(str(FACING_LABELS.get(str(player.facing),"HUD_FACING_S"))),_place_text(at))
 	var vitals: PlayerVitalsState = world.player_vitals(player.actor_id) if world.has_method("player_vitals") else null
 	if vitals!=null and last_state.get("vitals_revision",-1)!=vitals.revision:
 		_show_vital(0,vitals.health,vitals.health_max)
@@ -245,7 +245,8 @@ func refresh(world: RefCounted, session: Node) -> void:
 ## The coordinates for the plaque: with a decimal while they fit, whole
 ## numbers far from the origin.
 func _place_text(at: Vector3) -> String:
-	if maxf(absf(at.x),maxf(absf(at.y),absf(at.z)))<PLACE_DECIMAL_LIMIT: return "%.1f · %.1f · %.1f" % [at.x,at.y,at.z]
+	if maxf(absf(at.x),maxf(absf(at.y),absf(at.z)))<PLACE_DECIMAL_LIMIT:
+		return "%s · %s · %s" % [DuskrootLocale.decimal(at.x,1),DuskrootLocale.decimal(at.y,1),DuskrootLocale.decimal(at.z,1)]
 	return "%d · %d · %d" % [roundi(at.x),roundi(at.y),roundi(at.z)]
 
 ## One vial: its level, its amount, a stir by how much it changed; a drop of

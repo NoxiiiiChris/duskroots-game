@@ -69,7 +69,8 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 			return {"ok":false,"message":DuskrootLocale.t("MSG_ELEMENT_UNAVAILABLE")}
 		var first: Dictionary = candidate_saver.save_game(candidate.state)
 		if not first.ok: return {"ok":false,"message":DuskrootLocale.t("MSG_NEW_WORLD_UNSAVED")+SaveMessages.text(first)}
-		save_status = DuskrootLocale.t("MSG_NEW_WORLD_SAVED")
+		var keys := InputIcons.action_inputs("save_session",false)
+		save_status = DuskrootLocale.t("MSG_NEW_WORLD_SAVED") % SettingsSchema.input_label(keys[0] if not keys.is_empty() else "")
 	world = candidate
 	saver = candidate_saver
 	_stats_path = catalogue.stats_path(target)

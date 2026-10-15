@@ -112,7 +112,7 @@ var shared_preload: SharedPreload
 
 func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
-	get_window().title = "Duskroots"
+	get_window().title = "Duskroot"
 	Bindings.install()
 	# Settings first: controls, audio and display are applied before the
 	# world, the player, audio playback or the menu exist.
