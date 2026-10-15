@@ -8,12 +8,10 @@ extends RefCounted
 ## in one row. On Play the logo and the entries fade and the book glides to
 ## the middle while it opens.
 
-## The logo's room (canvas units): its height on canvases lower than
-## LOGO_SMALL_BELOW, and on taller ones.
-const LOGO_WIDTH := 380
-const LOGO_SMALL := 96
-const LOGO_LARGE := 140
-const LOGO_SMALL_BELOW := 600
+## The logo stands this share of the canvas's height (the mockup of
+## 2026-10-15), at least LOGO_LEAST canvas units, in the texture's aspect.
+const LOGO_SHARE := 0.18
+const LOGO_LEAST := 80.0
 ## Gaps of the stack (logo, book, entries) and between the entries of the row.
 const STACK_GAP := 12
 const ROW_GAP := 40
@@ -32,6 +30,9 @@ static func show(app: Node) -> void:
 	var holder := CenterContainer.new()
 	holder.name = "TitleHolder"
 	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# The stack stands in the codex's room: above the hint line.
+	holder.offset_top = CodexScreen.CANVAS_MARGIN.y
+	holder.offset_bottom = -CodexScreen.HINT_ROOM
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	app.menu_items.add_child(holder)
 	var stack := VBoxContainer.new()
@@ -42,7 +43,7 @@ static func show(app: Node) -> void:
 	var logo := TextureRect.new()
 	logo.name = "TitleLogo"
 	logo.texture = app.DUSKROOT_LOGO
-	logo.custom_minimum_size = logo_size(app.menu.size)
+	logo.custom_minimum_size = logo_size(app.menu.size,app.DUSKROOT_LOGO)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -84,16 +85,19 @@ static func show(app: Node) -> void:
 			if is_instance_valid(book) and book.current_clip()==CodexBook.CLOSED: fit_book(book,app))
 	play.grab_focus()
 
-## The logo's room on `canvas` (it keeps its aspect inside).
-static func logo_size(canvas: Vector2) -> Vector2:
-	return Vector2(LOGO_WIDTH,LOGO_SMALL if canvas.y<LOGO_SMALL_BELOW else LOGO_LARGE)
+## The logo's room on `canvas`: LOGO_SHARE of its height in the
+## texture's aspect.
+static func logo_size(canvas: Vector2, texture: Texture2D) -> Vector2:
+	var height := roundf(maxf(LOGO_LEAST,canvas.y*LOGO_SHARE))
+	var aspect := texture.get_width()/float(texture.get_height()) if texture!=null and texture.get_height()>0 else 1.0
+	return Vector2(roundf(height*aspect),height)
 
 ## Canvas units the logo, the row of entries and the stack's gaps take
 ## beside the book's own height.
 static func stacked(app: Node) -> float:
 	var row := app.menu_items.find_child("TitleEntries",true,false) as Control
 	var entries := row.get_combined_minimum_size().y if row!=null else 0.0
-	return logo_size(app.menu.size).y+entries+2.0*STACK_GAP+BOOK_FLOAT_PIXELS
+	return logo_size(app.menu.size,app.DUSKROOT_LOGO).y+entries+2.0*STACK_GAP+BOOK_FLOAT_PIXELS
 
 ## Sizes the closed book between the logo and the entries and lets its slot
 ## hold the book one sees; the frame's empty edge hangs over the slot. Its
@@ -102,7 +106,7 @@ static func stacked(app: Node) -> float:
 static func fit_book(book: CodexBook, app: Node) -> void:
 	_stop_drift(book)
 	var logo := app.menu_items.find_child("TitleLogo",true,false) as Control
-	if logo!=null: logo.custom_minimum_size = logo_size(app.menu.size)
+	if logo!=null: logo.custom_minimum_size = logo_size(app.menu.size,app.DUSKROOT_LOGO)
 	var gui := CodexScreen.gui_scale(app)
 	book.pixel_scale = float(CodexScreen.physical_scale(book,app.menu.size,gui,stacked(app)))/gui
 	var slot := book.get_parent() as Control

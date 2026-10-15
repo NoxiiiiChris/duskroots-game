@@ -787,7 +787,7 @@ func layout_pixel_ui() -> void:
 	menu.size = screen
 	var logo := menu_items.find_child("TitleLogo",true,false) as TextureRect
 	if logo != null:
-		logo.custom_minimum_size = TitleScreen.logo_size(screen)
+		logo.custom_minimum_size = TitleScreen.logo_size(screen,DUSKROOT_LOGO)
 	menu_scrim.size = screen
 	ui_layout_updates += 1
 
