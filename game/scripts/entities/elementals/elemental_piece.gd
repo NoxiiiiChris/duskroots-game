@@ -45,7 +45,14 @@ static func _frames_of(data_root: String, library_data: Dictionary, part_layer: 
 	if not _layer_frames.has(key):
 		CreatureFrameLoader.built_on_use(data_root)
 		_layer_frames[key] = layer_frames_of(data_root,library_data,part_layer)
+		CreatureLibraries.on_release(data_root,Callable(AncientLook,"_drop"))
 	return _layer_frames[key]
+
+## The library of `data_root` is no longer owned (CreatureLibraries, through
+## AncientLook._drop): the layers built here for it go too.
+static func _drop(data_root: String) -> void:
+	for key: String in _layer_frames.keys():
+		if key.begins_with(data_root): _layer_frames.erase(key)
 
 ## Whether the part's layer has frames for a clip.
 func has_clip(clip: String) -> bool:
@@ -62,6 +69,7 @@ static func rise(library_data: Dictionary, up: float) -> float:
 ## effect of `fx_clip` ("" or a clip without one: none). `light_gain` lights
 ## a glowing part (0: no light).
 func show_part(at: Vector3, lift: float, part_clip: String, fx_clip: String, facing: String, pose: int, glow: float, light_gain: float = 0.0) -> void:
+	_show_ground()
 	global_position = at+Vector3.UP*lift
 	var animation := part_clip+"_"+facing
 	var has_part := has_clip(part_clip)

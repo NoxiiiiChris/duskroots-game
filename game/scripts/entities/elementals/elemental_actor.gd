@@ -131,15 +131,16 @@ static func data_root(of_element: String) -> String:
 ## Calls `then` once the library of the elemental of `of_element` is loaded and built ahead
 ## (CreatureFrameLoader below `app`): a spawn after it reads no file and
 ## builds nothing. Every spawn in play goes through this; `spawn` alone
-## builds the library on the main thread (tests, captures).
-static func when_loaded(app: Node, of_element: String, then: Callable) -> void:
+## builds the library on the main thread (tests, captures). `owner` keeps the
+## library under `role` (CreatureLibraries) until it drops it or is freed.
+static func when_loaded(app: Node, of_element: String, then: Callable, owner: Object, role: String = "") -> void:
 	var library_root := data_root(of_element)
 	if library_root.is_empty():
 		then.call()
 		return
 	var loader := CreatureFrameLoader.of(app)
 	AncientLook.announce(loader,library_root,SCHEMA)
-	loader.request([library_root] as Array[String],then)
+	loader.request([library_root] as Array[String],then,owner,role)
 
 ## Adds the elemental to the world as a heap at `at` (ground snapped), its
 ## home; null when its runtime export is missing (fails closed).

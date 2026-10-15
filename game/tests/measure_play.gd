@@ -746,6 +746,7 @@ func run() -> void:
 	print("PLAY creature libraries built on the main thread in the reading: with no request before %s, after a request %s" % [
 		str(CreatureFrameLoader.unannounced),str(CreatureFrameLoader.late)])
 	print("PLAY creature bodies placed or moved after they entered the tree without ActorContact.enter or reset: %s" % str(ActorContact.placed_late))
+	print("PLAY creature libraries released (CreatureLibraries): %s; failed to load: %s" % [str(CreatureLibraries.released),str(CreatureFrameLoader.failed_roots)])
 	_totals()
 	var memory_after := _memory()
 	print("PLAY memory MB: static %.0f -> %.0f, textures %.0f -> %.0f, video %.0f -> %.0f; objects %d -> %d, nodes %d -> %d; live chunks %d -> %d; %.0f m from the start" % [

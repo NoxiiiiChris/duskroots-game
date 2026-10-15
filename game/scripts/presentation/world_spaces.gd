@@ -34,6 +34,9 @@ signal arrived(space: String)
 ## Physics frames a re-entered overworld's colliders take to register before
 ## the player stands on them again.
 const SETTLE_FRAMES := 3
+## The role under which a passage keeps its cave's creature libraries
+## (CreatureLibraries), from the way in until the cave is left.
+const CAVE_ROLE := "cave"
 ## The Riss-Sog: how far it reaches when the world is whole (m, past the
 ## screen's corners), its raster band (m), and how long it closes and opens.
 const SOG_REACH := 34.0
@@ -94,6 +97,8 @@ func close() -> void:
 	_kept.clear()
 	rift = {}
 	gates = null
+	# A cave closed with its world keeps no creature library either.
+	CreatureLibraries.disown_role(self,CAVE_ROLE)
 	_forget()
 	_passage.release(app.player,app.player.position if app.player!=null else Vector3.ZERO)
 	_state = IDLE
@@ -141,7 +146,8 @@ func enter(through: Dictionary) -> bool:
 	if layout==null: return false
 	# The cave's creatures load from the pull on: asked for at the mounting,
 	# the arrival waited 0.9 s for them after the cave was ready (2026-10-14).
-	MobDirector.ask_cave_libraries(app,seed,layout)
+	# The passage keeps them until the cave is left (CreatureLibraries).
+	MobDirector.ask_cave_libraries(app,seed,layout,self,CAVE_ROLE)
 	_return_position = app.player.position
 	_hold_player()
 	_depart(through.origin,_swap_in.bind(through,layout))
@@ -390,6 +396,8 @@ func _drop_cave() -> void:
 		if node!=null and is_instance_valid(node):
 			app.remove_child(node)
 			(node as Node).queue_free()
+	# The cave's creature libraries are no longer kept for the passage.
+	CreatureLibraries.disown_role(self,CAVE_ROLE)
 
 ## The open cave's memory leaves the screen.
 func _forget() -> void:

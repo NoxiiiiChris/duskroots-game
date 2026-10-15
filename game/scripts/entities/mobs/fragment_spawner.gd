@@ -82,6 +82,11 @@ static func roots(kind: String) -> Array[String]:
 	if KINDS[kind].has("flings"): needed.append(str(KINDS[kind].flings))
 	return needed
 
+## Whether a library a creature of `kind` needs failed to load: it stays away,
+## checked before anything reads its library (CreatureFrameLoader.failed_roots).
+static func failed(kind: String) -> bool:
+	return roots(kind).any(func(root: String) -> bool: return CreatureFrameLoader.failed_roots.has(root))
+
 func plans(coord: ChunkCoord, kind: String) -> bool:
 	if str(KINDS[kind].biome).is_empty(): return false
 	return FragmentMob.library_exists(str(KINDS[kind].root)) and not plan(director.world.runtime.seed,coord,kind).is_empty()
@@ -115,13 +120,15 @@ func on_cave_resident(key: String, coord: ChunkCoord) -> void:
 	for spawn: Dictionary in director.cave_plan:
 		var kind := str(spawn.kind)
 		if not KINDS.has(kind) or CaveSpawns.chunk_of(spawn)!=Vector2i(coord.x,coord.y): continue
-		if not FragmentMob.library_exists(str(KINDS[kind].root)): continue
+		if not FragmentMob.library_exists(str(KINDS[kind].root)) or failed(kind): continue
 		if kind==Glimmfalter.KIND: _spawn_swarm(key,spawn)
 		else: _spawn(key,kind,spawn)
 
 ## A swarm's moths, each a figure of its own with its own spawn id; a fallen
 ## moth stays away like any defeated creature, the others still fly.
 func _spawn_swarm(key: String, spawn: Dictionary) -> void:
+	# Its library is read below: a failed one stays unread (no build on the main thread).
+	if failed(Glimmfalter.KIND): return
 	var id: String = spawn.spawn_id
 	var library: Dictionary = FragmentMob._library(Glimmfalter.DATA_ROOT).data
 	var swarm: GlimmfalterSwarm = swarms.get(id)
@@ -159,6 +166,8 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	var world := director.world
 	var id: String = spawn.spawn_id
 	if mobs.has(id) or director.visit_defeated.has(id): return null
+	# A kind whose library failed to load stays away (no build on the main thread).
+	if failed(kind): return null
 	# A cave's plan keeps its arrival hall free itself and knows no biomes.
 	var planned := world.cave!=null
 	if not planned and Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<MobDirector.START_CLEARING: return null

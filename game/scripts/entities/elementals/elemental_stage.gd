@@ -66,9 +66,13 @@ func _process(_delta: float) -> void:
 	if not _pending or app==null or not app.world_ready or not app.started: return
 	_pending = false
 	# Its library is loaded and built ahead; the chamber comes when it is there.
+	# The stage keeps it while it stands (CreatureLibraries).
 	ElementalActor.when_loaded(app,ELEMENT,func() -> void:
+		if CreatureFrameLoader.failed_roots.has(ElementalActor.data_root(ELEMENT)):
+			push_warning("ElementalStage: the library of %s failed to load; no chamber" % ELEMENT)
+			return
 		actor = build(app)
-		if actor==null: push_warning("ElementalStage: no runtime export for "+ELEMENT))
+		if actor==null: push_warning("ElementalStage: no runtime export for "+ELEMENT),self)
 
 ## The chamber on the ready stage world: the pillars and the heap at its centre.
 static func build(owner_app: Node, element: String = ELEMENT) -> ElementalActor:

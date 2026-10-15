@@ -143,11 +143,18 @@ static func sprite_set(root: String) -> SpriteSet:
 	if not _sets.has(root):
 		CreatureFrameLoader.built_on_use(root)
 		_sets[root] = build_sprite_set(root)
+		CreatureLibraries.on_release(root,Callable(Fadenfuchs,"_drop"))
 	return _sets[root]
 
 ## Main thread: takes a sprite set built ahead, unless one is held already.
 static func adopt_sprite_set(root: String, built: Variant) -> void:
-	if built is SpriteSet and not _sets.has(root): _sets[root] = built
+	if built is SpriteSet and not _sets.has(root):
+		_sets[root] = built
+		CreatureLibraries.on_release(root,Callable(Fadenfuchs,"_drop"))
+
+## The sprite set of `root` is no longer owned (CreatureLibraries): dropped.
+static func _drop(root: String) -> void:
+	_sets.erase(root)
 
 ## The sprite set of `root` from its files: touches no shared state, so
 ## CreatureFrameLoader builds it on a worker and hands it to adopt_sprite_set.

@@ -229,7 +229,12 @@ static func _library(root: String) -> Dictionary:
 	if not _libraries.has(root):
 		CreatureFrameLoader.built_on_use(root)
 		_libraries[root] = build_library(root)
+		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
 	return _libraries[root]
+
+## The library of `root` is no longer owned (CreatureLibraries): dropped.
+static func _drop(root: String) -> void:
+	_libraries.erase(root)
 
 ## The library of `root` from its files: touches no shared state, so
 ## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
@@ -261,7 +266,9 @@ static func build_library(root: String) -> Dictionary:
 
 ## Main thread: takes a library built ahead, unless one is held already.
 static func adopt_library(root: String, entry: Variant) -> void:
-	if entry is Dictionary and not _libraries.has(root): _libraries[root] = entry
+	if entry is Dictionary and not _libraries.has(root):
+		_libraries[root] = entry
+		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
 
 # --- to override -----------------------------------------------------------------
 

@@ -83,6 +83,10 @@ func _process(_delta: float) -> void:
 	var id := _spawn_id
 	_spawn_id = ""
 	# Its library is loaded and built ahead; the figure comes when it is there.
+	# The stage keeps it while it stands (CreatureLibraries).
 	AncientActor.when_loaded(app,id,func() -> void:
+		if CreatureFrameLoader.failed_roots.has(AncientActor.data_root(id)):
+			push_warning("AncientStage: the library of %s failed to load; no figure" % id)
+			return
 		actor = AncientActor.spawn(app,id,spot(app),"south")
-		if actor==null: push_warning("AncientStage: no runtime export for "+id))
+		if actor==null: push_warning("AncientStage: no runtime export for "+id),self,"",spot(app))

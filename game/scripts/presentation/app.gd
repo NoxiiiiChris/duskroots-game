@@ -208,6 +208,8 @@ func _ready() -> void:
 	add_child(warmup)
 	# Every walking body's physics body follows its placements at once.
 	PlacementWatch.of(self)
+	# Creature libraries nobody owns any more are released (CreatureLibraries).
+	CreatureLibraries.start(self)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
