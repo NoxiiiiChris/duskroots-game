@@ -1476,6 +1476,19 @@ look; without the key nothing changes.
 python3 tools/blender_pixel/props/title_props.py build --review-only
 ```
 
+### Title scene and menu codex v2 (2026-10-15, in the game)
+
+The title is the user's ChatGPT mockup as real pixel art: a stone altar
+with a rune circle under the closed codex, floating rune stones, floating
+islands with ruins left and right (user 2026-10-15, "Passt so").
+
+| Part | State |
+|---|---|
+| Scene parts | `tools/title_scene/title_scene_parts.py` (sources in `tools/title_scene/sources/`, `--export` / `--check`; `tools/check.py` runs the check) → `game/assets/runtime/ui/title_scene/v1`: the parts and a `_mask` per part (R runes, G water, B windows); backup zip in `~/Desktop/Duskroot_Archive/`. One shared palette for all parts (weighted k-means in Lab: 26 body tones, a fixed cyan for the book's rune levels, warm windows, violet water ramps, one outline colour (5,9,24)); cells by the median of their middle, the magenta fringe dropped, low-contrast specks cleaned |
+| Game | `TitleScene`: layers with stepped motion on the beat (stones bob, runes pulse with the book's glow, islands drift, waterfalls flow in `dr_ui_title_part.gdshader`); the entries' row may overlap the altar's front rim (`ALTAR_UNDER_ROW`), so the title keeps 2 px per book pixel at 1080p |
+| Cover | `cover_wreath.py`: the eight Ancients' element symbols in a bronze wreath round the refined crystal (engraved ring, rune circle), stone cracks from the crystal to each element and on to the border; dark slate `art/blender/ui/dusk_codex/slate/slate_dark_240x160.png` (variant B, chosen by the user); `codex.json` "2026-10-15 grade" puts slate, bronze and gilt in the scene's indigo. Sources before the rebuild: `~/Desktop/Duskroot_Archive/2026-10-15_dusk_codex_v1_sources/` |
+| Menu codex export v2 | `game/assets/runtime/ui/dusk_codex_menu/v2`: the graded cover, the clips `rest_oblique` (the idle closed book in a 3/4 view) and `face` (turning it to the front before it opens); the menu variant's ribbon hangs short without its bead (`variants.menu.ribbon_hang` 2, `bead` false), so the open codex keeps 3 px per book pixel at 1080p. `CodexBook` v2: `show_rest()`, `resting()`, `open()` plays FACE first, `opening_seconds()`, `rest_box`, the altar's `underglow` |
+
 ### Prop sizes against the player (binding, 2026-09-29)
 
 Prop quads stand `pixel_size / cos(elevation)` per texel row
