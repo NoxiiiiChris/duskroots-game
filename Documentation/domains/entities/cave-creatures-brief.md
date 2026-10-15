@@ -141,7 +141,9 @@ README, "The game side"):
 | Drops | Wirbelkern, **ember stone and basalt mixed** (10-14 together), ore by tier |
 | Sounds | **A howling firestorm** (high, windy, tearing); 19 events |
 
-Gates: model ("Passt so"), clips ("Passt so"), effects and its two attacks ("Passt so").
+| Impact and trail (2026-10-15) | After the play test ("der Impact Punkt ... viel zu generisch und billig ... Flammen sind teilweise transparent"): **all four impact parts and the trail as shader-drawn fire** replacing the rendered clips (a tightening smouldering mark, a falling teardrop, dome, column and sparks, a slag puddle of drifting crust on melt that cools heat by heat; the trail a closed wall of tongues); **transparency "Mittel"** (rim 35 %, 60 %, 85 %, heart opaque), **the body's rims too**; the ring's lights **shared** (one in three stretches) |
+
+Gates: model ("Passt so"), clips ("Passt so"), effects and its two attacks ("Passt so"); the play test of 2026-10-15: impact, trail, transparency, fight and sounds ("Passt so").
 
 ## Model gate (user, 2026-10-09, on the pixel renders of the self-modelled sources)
 
