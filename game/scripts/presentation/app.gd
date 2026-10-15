@@ -201,8 +201,10 @@ func _ready() -> void:
 	shared_preload = SharedPreload.new()
 	add_child(shared_preload)
 	warmup = RenderWarmup.new()
-	# The screens' canvas shaders are drawn behind the backdrop only.
+	# The screens' canvas shaders are drawn behind the backdrop only, and a
+	# subject leaves the moment the backdrop does.
 	warmup.covered = func() -> bool: return backdrop.visible
+	backdrop.visibility_changed.connect(warmup.check_cover)
 	add_child(warmup)
 	# Every walking body's physics body follows its placements at once.
 	PlacementWatch.of(self)

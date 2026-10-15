@@ -48,6 +48,13 @@ const PATCH_PIXELS := 4
 const PATCH_MARGIN := 1
 ## The entry of the engine's own canvas program (no material).
 const DEFAULT_CANVAS := "the engine's own canvas program"
+## What makes the canvas renderer take a program the canvas stage does not
+## draw: clip_children and CanvasGroup an internal shader of their own, 2D
+## lights, particles and meshes other specializations (Codex, read k1 of
+## 2026-10-15; none of them in the game today). test_load_job refuses each in
+## the game's scripts and scenes until CanvasSubject draws it.
+const CANVAS_UNDRAWN: Array[String] = ["clip_children","CanvasGroup","BackBufferCopy","PointLight2D","DirectionalLight2D","LightOccluder2D",
+	"GPUParticles2D","CPUParticles2D","MeshInstance2D","MultiMeshInstance2D","draw_mesh(","draw_multimesh("]
 ## Shaders the world draws through a MultiMesh (their own program variant).
 const INSTANCED: Array[String] = ["res://scripts/world/cover/ground_cover.gdshader"]
 const VIEW_PIXELS := 64
@@ -278,17 +285,24 @@ func _warm_canvas() -> void:
 	_drop_canvas_subject()
 	canvas_drawn += 1
 
+## The backdrop's visibility changed (the app connects it): a subject leaves
+## the moment the cover goes, not at the next process step, so no frame ever
+## shows it over the world.
+func check_cover() -> void:
+	if covered.is_valid() and not bool(covered.call()): _drop_canvas_subject()
+
 func _drop_canvas_subject() -> void:
 	if _canvas_subject==null: return
+	_canvas_subject.visible = false
 	_canvas_subject.queue_free()
 	_canvas_subject = null
 
 ## Draws its material in every kind of command the screens use, each of
 ## which takes its own program in the GL Compatibility renderer: a rect
 ## (also a text's glyphs and a texture), a nine-patch (StyleBoxTexture), a
-## polygon (StyleBoxFlat, circles, arcs, wide lines) and a primitive (thin
-## lines). Particles, meshes and MultiMeshes in 2D are no screen's yet: a
-## screen that brings one adds its kind here.
+## polygon (StyleBoxFlat, circles, arcs, Line2D) and a primitive (a single
+## line, thin or wide). Particles, meshes and MultiMeshes in 2D are no
+## screen's yet (CANVAS_UNDRAWN): a screen that brings one adds its kind here.
 class CanvasSubject extends Node2D:
 	var patch: StyleBoxTexture
 

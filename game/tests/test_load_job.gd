@@ -25,9 +25,11 @@ extends SceneTree
 ##     everything again when the window draws again;
 ##   * its canvas stage lies below the backdrop and draws only while the
 ##     backdrop covers it, a subject is taken away uncounted when the cover
-##     goes, and a change of the 3D scale does not draw it again; every
-##     shader file of the game is drawn ahead (spatial or canvas_item), and
-##     the engine's own canvas program too;
+##     goes (at once, through check_cover), and a change of the 3D scale does
+##     not draw it again; every shader file of the game is drawn ahead
+##     (spatial or canvas_item), and the engine's own canvas program too; no
+##     script or scene uses a canvas feature the stage does not draw
+##     (RenderWarmup.CANVAS_UNDRAWN);
 ##   * the reveal shows the ground's other shaders in its last frames (the
 ##     twins, or the files' shaders in a world that opens with a cut on),
 ##     gives them back when the load is cancelled there, begins again when
@@ -191,6 +193,13 @@ func warmup_canvas_covered() -> void:
 	clock.frame(true)
 	warm._process(0.0)
 	check(shown and warm._canvas_subject==null and warm.canvas_drawn==0,"a subject shown when the cover goes is taken away and not counted")
+	# The app hands the backdrop's visibility_changed to check_cover: the subject leaves at once.
+	cover[0] = true
+	warm._process(0.0)
+	var waiting := warm._canvas_subject
+	cover[0] = false
+	warm.check_cover()
+	check(waiting!=null and warm._canvas_subject==null and not waiting.visible,"a subject leaves the moment the cover goes, before the next process step")
 	cover[0] = true
 	_step(warm,clock,true,limit)
 	var counted := warm.canvas_drawn
@@ -214,6 +223,17 @@ func warmup_reach() -> void:
 		if not drawn.has(path): missing.append(path)
 	check(not files.is_empty() and missing.is_empty(),"every shader file of the game is drawn ahead (%d files; not: %s)" % [files.size(),", ".join(missing)])
 	check(canvas.has(RenderWarmup.DEFAULT_CANVAS),"the engine's own canvas program is drawn ahead")
+	# A canvas feature that takes a program the stage does not draw (clip_children, a CanvasGroup, 2D lights, particles, meshes).
+	var undrawn := PackedStringArray()
+	var sources := _files("res://",["gd","tscn"])
+	# The warm-up names them itself.
+	var warmup_script: Script = RenderWarmup
+	sources.erase(warmup_script.resource_path)
+	for path: String in sources:
+		var text := FileAccess.get_file_as_string(path)
+		for feature: String in RenderWarmup.CANVAS_UNDRAWN:
+			if text.contains(feature): undrawn.append("%s in %s" % [feature,path])
+	check(not sources.is_empty() and undrawn.is_empty(),"no script or scene uses a canvas feature the warm-up does not draw (%d files; %s): draw it in RenderWarmup.CanvasSubject first" % [sources.size(),", ".join(undrawn)])
 
 ## Every shader file below `folder`, the addons left out.
 static func _shader_files(folder: String) -> PackedStringArray:
@@ -222,6 +242,17 @@ static func _shader_files(folder: String) -> PackedStringArray:
 		if file.get_extension()==RenderWarmup.SHADER_EXTENSION: found.append(folder.path_join(file))
 	for sub: String in DirAccess.get_directories_at(folder):
 		if folder.path_join(sub)!="res://addons": found.append_array(_shader_files(folder.path_join(sub)))
+	return found
+
+## Every file with one of `extensions` below `folder`, the addons and the
+## tests left out (the game's own scripts and scenes).
+static func _files(folder: String, extensions: Array[String]) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension() in extensions: found.append(folder.path_join(file))
+	for sub: String in DirAccess.get_directories_at(folder):
+		var path := folder.path_join(sub)
+		if path!="res://addons" and path!="res://tests" and not sub.begins_with("."): found.append_array(_files(path,extensions))
 	return found
 
 ## The ground's shader on `material` in each frame of a bare world's reveal:
