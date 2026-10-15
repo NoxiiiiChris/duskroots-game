@@ -959,6 +959,44 @@ Open:
   6. Codex's read k2 (the off-CPU steps).
   7. The throwaway diagnostics out of the engine source before anything is
      installed.
+
+  **Order and start conditions, as of 2026-10-15 (evening; binding for the
+  next performance session; the user: it starts only when its work can
+  begin, and works in this order).** `main` holds everything above
+  (`47e1509ae`). The session is started when the first of these happens,
+  and the session that causes it tells the user: a session asks for a count
+  run (the tunnel's package 3 once its tool runs; the flame elemental after
+  the user's light decision and its merge of `main`), or the fragment
+  follow-up (`fix/spawner-actor-enter`) is in `main`. Its first step checks
+  every start condition below against `origin/main` and the board; an item
+  whose condition does not hold waits, and with nothing to do the session
+  reports what each item waits for and ends without a change.
+  1. On call, before any build package: the count runs other sessions ask
+     for: the tunnel's apply frame (a 10 m corridor over a chunk border, a
+     lasso chamber at `TerrainEditAuthority.MAX_AREA` over two chunks, a
+     break-through); the flame fight (about 38 lights against the engine's
+     32 a frame and 8 an object, after the user's look decision); a screen's
+     new full-screen layer. When idle between them: Codex's read k2; the
+     clean z3 only on the user's word; the throwaway diagnostics out of the
+     engine before anything is installed.
+  2. A kind loaded ahead of residency. Start: `fix/spawner-actor-enter` in
+     `main`.
+  3. The terrain edit's apply frame and chunks leaving. The tunnel session
+     READ the shared swap: one `WorldJobs` job a chunk, not split by the
+     3 ms budget, in which `set_faces` builds GodotPhysics3D's BVH on the
+     main thread and `attach_sides` re-creates every step, cliff and rail
+     shape of the chunk; chunks leaving with Codex's read n as its checks.
+     Start: tunnel package 3 in `main`, its apply reading taken.
+  4. The creature architecture, kind by kind (`creature-architecture.md`,
+     section 5). Start: the flame elemental and the fragment follow-up in
+     `main`, package 6s's Slime readings taken and the user's word on sheets
+     for the other kinds, item 2 in `main`, no other session claiming
+     creature files.
+  5. Generation integer-deterministic (the scope in item 3 of the list of
+     2026-10-15). Start: item 3 in `main`. When items 4 and 5 may both
+     start, 4 goes first (the user, 2026-10-15).
+  6. Then the final performance test between the closed Playtest (A9) and
+     the alpha release.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -1273,3 +1311,56 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    body (an NPC) gets an `ActorContact` like every creature (it follows the
    watcher through it); a body without one is followed with
    `PlacementWatch.follow`.
+
+## 9. What the clean-up taught (the résumé of 2026-10-15)
+
+The user asked for it at the hand-over of 2026-10-15: what this work showed
+for every later performance and optimisation step. The rules that bind new
+work are section 8; the traps are section 7.
+
+**What counted** (each MEASURED, details in the log):
+
+| Cause | What was built | Effect |
+|---|---|---|
+| A look's first draw compiled its shader in play | `RenderWarmup` draws every look ahead behind a covered moment: spatial shaders, generated materials (`GeneratedLooks`), canvas shaders | Frames of up to 1,021 ms gone; no compile in play (count runs c13, c14) |
+| Creature libraries read and built on the main thread at a first spawn | `CreatureFrameLoader`: loads on threads, builds on workers, `library.json` on a thread | Spawn frames of 133 to 1,078 ms gone; `library.json` 7.9 ms to 0.012 ms |
+| The ground's shadow passes ran the cutaway's discard | Twin shaders without it (`TerrainCastShaders`) | The shadow step 11.8 to 5.7 ms |
+| The 3D picture at the screen's full size, no cap | `graphics/render_resolution`, the cap's Automatic | Full screen 40.7 to 59.6 FPS over 15 minutes; the release build a mean 60.0 FPS |
+| New creatures swept from the world's origin (motion tests of 4 to 8 ms) | Placed before they enter (`ActorContact.enter`), `PlacementWatch` | No physics step of 8 ms in the walk |
+| Texture memory | Ground sets round the figure, release by owner counting (`CreatureLibraries`) | Gaiathyr's stage 5,465 to 2,858 MB |
+
+**What to keep doing:**
+
+1. Measure in the build that shows the truth. Spikes are read on the
+   release template: the editor build stalls off the CPU for 7 to 170 ms in
+   ordinary GDScript (headless). A frame reading needs the display awake,
+   the session unlocked, the thermal level beside it and the picture's size
+   named. A headless test proves logic, not frames.
+2. "Nothing compiles or loads in play" is proven by a count run with the
+   compile print on the renderer, never by a headless test.
+3. Whatever is drawn for the first time compiles. Every new shader, look and
+   kind of light goes into the warm-up's lists; the tests refuse what is
+   missing.
+4. Nothing is read or built on the main thread in play: loads ahead on
+   threads, builds on workers, adoption on the main thread.
+5. A budget splits only what comes in pieces: the 3 ms of `WorldJobs` do
+   not split one job (the terrain edit's swap is one job a chunk).
+6. The graphics chip is busy at a median 86 to 88 % at 60 FPS in full screen:
+   a new full-screen layer is read on the renderer before it counts as done.
+7. Light is a budget. No shadowed omni or spot light: each draws every object
+   it touches once more (READ, GLES3). The engine draws at most 32 lights a
+   frame and 8 an object (defaults, not raised in `project.godot`).
+8. Memory is the next lever: the creature libraries hold about 4.1 GB of
+   textures (READ from the PNG headers; the overworld's mobs about 2 GB).
+   Sheets (package 6s) and the owner-counted release work on it.
+9. A fix goes into the shared mechanism with a guard (prevent, self-heal,
+   note, test): what is found on one creature holds for all.
+10. Codex as a second reader found real defects in every read of threads,
+    lifetimes and engine patches (read m: six); each finding is checked in
+    the code (read m: one disproven).
+11. Parallel sessions: one lock `measuring`, one shared `user://`, and a
+    node that leaves the tree is not at its end (a parked director comes
+    back: settle at deletion).
+12. Order by dependency: a package starts when what it builds on is in
+    `main` (section 6, "Order and start conditions"), so no session waits on
+    or merges against work in progress.
