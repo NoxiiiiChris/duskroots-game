@@ -119,3 +119,19 @@ light shares as alpha. The game draws them with nearest filtering, no
 mipmaps, lossless import, integer scales and positions on the two-pixel
 texel grid; the stage gems in the spell level plaques are drawn at 2x like
 everywhere, and the panel's turn uses whole-texel widths.
+
+## The tree's data for the game
+
+```
+python3 tools/riftweave/tree_data.py write   # game/data/riftweave/riftweave.json + index.json
+python3 tools/riftweave/tree_data.py check   # fails when the copy differs from the source
+python3 tools/riftweave/test_tree_data.py    # the art check refuses a missing socket or a stray root
+```
+
+The JSON under `tools/blender_pixel/ui/energy_tree/` stays the one source
+(user 2026-10-15); the prototype reads it as before. `tree_data.py` runs its
+loader (`tree_model.export`) and checks the art version's `roots.json`
+against the tree: every node has a socket (the sixth seam one per screen
+edge), every parent link is a drawn root and the other way round. After a
+change to the tree's source, run `write` again; a new node also needs a
+redrawn root layer (accepted on 2026-10-12).

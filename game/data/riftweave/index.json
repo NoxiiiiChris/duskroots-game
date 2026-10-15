@@ -1,0 +1,35 @@
+{
+ "data": "riftweave.json",
+ "sha256": "7093f55c49804d2814cee10f611076d73ff7de3881c9552d72b0825cfae951b8",
+ "art": {
+  "file": "game/assets/runtime/ui/riftweave/v1/roots.json",
+  "sha256": "aac9fe7f827586df6257251820282a851b97df0f364b26235aa0f1611c7695e0"
+ },
+ "sources": {
+  "tools/blender_pixel/ui/energy_tree/tree.json": "db3d648bf34b3324dcdf5b8411a236bc8e410396f52064fdfdfddc17473b1c5c",
+  "tools/blender_pixel/ui/energy_tree/branches/bind.json": "287fea809f53130a2cfde9848002f7cd2df9442c20526b5961b48aa38cfd4123",
+  "tools/blender_pixel/ui/energy_tree/branches/body.json": "53583506f4853c7e13ea65573545fba8766b78eff5e22d73d6d628a33e43340d",
+  "tools/blender_pixel/ui/energy_tree/branches/dissolve.json": "6a5289dcd1c14b6ec0708f6b036eb845fe0928eacbaf34803806d1311e391974",
+  "tools/blender_pixel/ui/energy_tree/branches/fight.json": "1fc7ad482ad9019c1c7f706bfba29835a7fe108e9be00c56fa9c718c411bca4f",
+  "tools/blender_pixel/ui/energy_tree/branches/resonance.json": "11ae57ceaae55623119f02e97d55e1b82feb13c240b84565a756ea3673f9a546",
+  "tools/blender_pixel/ui/energy_tree/branches/shape.json": "9416cee5c16e9744702530c123d085b11f35548a8d8b6cd1988a92e451bb560c",
+  "tools/blender_pixel/ui/energy_tree/spells/break_wave.json": "423fc29fbf766463f4fb0326d3c0e0c38d9b2fcd92892e5e2dfaeec20cae1d6e",
+  "tools/blender_pixel/ui/energy_tree/spells/discharge.json": "0a3436467988c55bb7c098127d9d4bef788bcbe84b1d3d456b36878c2c62a166",
+  "tools/blender_pixel/ui/energy_tree/spells/earth_thrust.json": "87145153305813e1809f30cf686ddb22e5135849b072063047ecc7ba41d8a227",
+  "tools/blender_pixel/ui/energy_tree/spells/ember_breath.json": "7565ffd83d135c0b4910cd2d90290120f38c4d6e4d956d60e7db351f429257d1",
+  "tools/blender_pixel/ui/energy_tree/spells/frost_breath.json": "abb7859af4c5566710c8f759e6d4689c9d343f99e97a2ee66cc1388703fa1104",
+  "tools/blender_pixel/ui/energy_tree/spells/glide.json": "550eb6831898e834944af01bf32241a03b7d453efdc37c9a52a6478a0dfe1885",
+  "tools/blender_pixel/ui/energy_tree/spells/home_call.json": "58f349654654a027e15a89a0a9b8f639005ee44b361a438887dbcb1741709acd",
+  "tools/blender_pixel/ui/energy_tree/spells/imprint.json": "eb923853a6b3e0bc1d3a1852286581f4d46c71c1f4b970f82de89749f52a5c05",
+  "tools/blender_pixel/ui/energy_tree/spells/light_seed.json": "f3c41c5bc5973bf6226434c093f662f01d79aeeeb4a319356b74e03f874f7551",
+  "tools/blender_pixel/ui/energy_tree/spells/lure.json": "c221514f3e88e77dd893184c0e1d85770df298b13ae8f6a58177bfaa008b3d93",
+  "tools/blender_pixel/ui/energy_tree/spells/matter_pull.json": "d7558bd6435150100c82d6b3c1ee76d1851742ea7c0dac5664f949fcf4e8df94",
+  "tools/blender_pixel/ui/energy_tree/spells/reshape.json": "80ba92093a0ee13941289915b14bf81f27c5348afd848c09139ab1d316dfddfc",
+  "tools/blender_pixel/ui/energy_tree/spells/rift_bridge.json": "6bcf61ff41d36d697791afcbac69e5f74c4e81727be1f0e06ce64cbcc60b4d89",
+  "tools/blender_pixel/ui/energy_tree/spells/rift_shield.json": "ca1757ecdc6e48384fd98d95ded9debca6bed6352ace94d9c36b788efbbb8643",
+  "tools/blender_pixel/ui/energy_tree/spells/rift_sight.json": "82ce46ad86df9b62d2d70fe3600df7a5df68e217f12cc348e1fc9db8c38c0832",
+  "tools/blender_pixel/ui/energy_tree/spells/root_grip.json": "00766ec45a629eaeb03a67a0dfa4aa92d772d7c4c10ba72ce894d43aba4ebaca",
+  "tools/blender_pixel/ui/energy_tree/spells/scoop.json": "1b66813539ba582c89369513653ee8cc937dd85acf08afcc1724c23b8ca5884f",
+  "tools/blender_pixel/ui/energy_tree/spells/soul_call.json": "d44bfaea66ceb668d2314da55cdb86fcca659622378c18f068e558231dd33936"
+ }
+}

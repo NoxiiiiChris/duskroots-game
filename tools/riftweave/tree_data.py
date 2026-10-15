@@ -1,0 +1,106 @@
+"""The Riftweave's data for the game: checked and copied from the prototype's one source (user 2026-10-15).
+
+Usage:
+  python3 tools/riftweave/tree_data.py write   write game/data/riftweave/riftweave.json and its index
+  python3 tools/riftweave/tree_data.py check   fail when the game's copy differs from the source
+
+The JSON under tools/blender_pixel/ui/energy_tree/ (tree.json, branches/, spells/) stays the one
+source; its own loader (`tree_model.export`) checks texts in every language, references, ids,
+spell sources and the sample state. This tool adds what the game screen needs on top: every node
+has a socket in the art version's roots.json (the sixth seam one per screen edge, `<id>:east` and
+`<id>:west`), the other sockets are the core and the eight sealed ones, and every parent link of the
+tree is a drawn root and every drawn root a parent link. The game loads the copy at the world's
+start (plan progression.md section 6.2, "Opening, world and data").
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "tools/blender_pixel/ui/energy_tree"
+sys.path.insert(0, str(SOURCE))
+import tree_model  # noqa: E402
+
+ART_VERSION = "v1"
+ART = ROOT / "game/assets/runtime/ui/riftweave" / ART_VERSION / "roots.json"
+TARGET = ROOT / "game/data/riftweave"
+DATA = "riftweave.json"
+INDEX = "index.json"
+SIDES = ("east", "west")          # a seam at both screen edges has one socket per side
+SEALED = "ancient."               # the eight sealed sockets of the Ancients
+SEALED_COUNT = 8
+
+
+def fail(message: str) -> None:
+    print(f"riftweave data: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sources() -> list[Path]:
+    return [SOURCE / "tree.json"] + sorted((SOURCE / "branches").glob("*.json")) + sorted((SOURCE / "spells").glob("*.json"))
+
+
+def base(socket: str) -> str:
+    return socket.split(":")[0]
+
+
+def check_art(tree: dict, art: dict) -> None:
+    """Every node is drawn, nothing else is, and the roots are the tree's parent links."""
+    sockets = set(art["sockets"])
+    for node in tree["nodes"]:
+        sided = {f"{node}:{side}" for side in SIDES}
+        if node not in sockets and not sided <= sockets:
+            fail(f"{node} has no socket in {ART.relative_to(ROOT)}")
+    extra = {s for s in sockets if base(s) not in tree["nodes"] and s != tree_model.CORE and not s.startswith(SEALED)}
+    if extra:
+        fail(f"sockets that are no node: {sorted(extra)}")
+    if sum(1 for s in sockets if s.startswith(SEALED)) != SEALED_COUNT:
+        fail(f"the art needs {SEALED_COUNT} sealed sockets")
+    drawn = {(base(root["from"]), base(root["to"])) for root in art["roots"]}
+    links = {(parent, node_id) for node_id, node in tree["nodes"].items() for parent in node["from"]}
+    if drawn != links:
+        fail(f"roots and parent links differ: not drawn {sorted(links - drawn)}, not in the tree {sorted(drawn - links)}")
+
+
+def build() -> tuple[bytes, bytes]:
+    """The game's data file and its index, as bytes."""
+    try:
+        tree = tree_model.export()
+    except (ValueError, KeyError) as error:
+        fail(f"the source does not hold: {error}")
+    if not ART.exists():
+        fail(f"{ART} is missing")
+    art_bytes = ART.read_bytes()
+    check_art(tree, json.loads(art_bytes))
+    data = json.dumps({"art": ART_VERSION, **tree}, indent=1, ensure_ascii=False).encode() + b"\n"
+    index = {"data": DATA, "sha256": digest(data), "art": {"file": str(ART.relative_to(ROOT)), "sha256": digest(art_bytes)},
+             "sources": {str(path.relative_to(ROOT)): digest(path.read_bytes()) for path in sources()}}
+    return data, json.dumps(index, indent=1).encode() + b"\n"
+
+
+def main() -> None:
+    if len(sys.argv) != 2 or sys.argv[1] not in ("write", "check"):
+        fail(__doc__.split("\n\n")[1])
+    data, index = build()
+    if sys.argv[1] == "write":
+        TARGET.mkdir(parents=True, exist_ok=True)
+        (TARGET / DATA).write_bytes(data)
+        (TARGET / INDEX).write_bytes(index)
+        print(f"riftweave data: wrote {TARGET.relative_to(ROOT)} ({len(data)} bytes)")
+        return
+    for name, expected in ((DATA, data), (INDEX, index)):
+        path = TARGET / name
+        if not path.exists() or path.read_bytes() != expected:
+            fail(f"{path.relative_to(ROOT)} differs from the source: run tree_data.py write")
+    print(f"riftweave data: {TARGET.relative_to(ROOT)} matches the source")
+
+
+if __name__ == "__main__":
+    main()

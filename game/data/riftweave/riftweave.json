@@ -1,0 +1,3693 @@
+{
+ "art": "v1",
+ "title": {
+  "de": "Rissgeflecht",
+  "en": "Riftweave"
+ },
+ "rings": 3,
+ "branches": [
+  {
+   "id": "shape",
+   "name": {
+    "de": "Formen",
+    "en": "Shape"
+   },
+   "glyph": [
+    "...X...",
+    "..XXX..",
+    ".XXXXX.",
+    "...X...",
+    "XXXXXXX",
+    "XXXXXXX",
+    "......."
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Geformtes treibt Wurzeln und hält fester.",
+     "en": "Shaped ground roots itself and holds firmer."
+    },
+    "earth": {
+     "de": "Verdichtet: Geformtes trägt mehr Last.",
+     "en": "Compacted: shapes carry more load."
+    },
+    "water": {
+     "de": "Weicher Grund: Formen kostet weniger.",
+     "en": "Soft ground: shaping costs less."
+    },
+    "flame": {
+     "de": "Gebrannter Stein: hält doppelt so viel.",
+     "en": "Fired stone: takes twice as much."
+    },
+    "frost": {
+     "de": "Formt begehbares Eis auf Wasser.",
+     "en": "Shapes walkable ice on water."
+    }
+   },
+   "deeds": [
+    {
+     "de": "Zwei Bauformen durch Zeichnen entdeckt.",
+     "en": "Two shapes discovered by drawing."
+    },
+    {
+     "de": "Ein Zuhause gebaut (erkannter Raum auf dem eigenen Grundstück).",
+     "en": "Built a home (recognized room on your own plot)."
+    }
+   ]
+  },
+  {
+   "id": "dissolve",
+   "name": {
+    "de": "Auflösen",
+    "en": "Dissolve"
+   },
+   "glyph": [
+    "XXXXXXX",
+    "XX.X.XX",
+    "...X...",
+    ".XXXXX.",
+    "..XXX..",
+    "...X...",
+    "......."
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Aufgelöstes wächst als Bewuchs nach.",
+     "en": "Dissolved ground grows back as cover."
+    },
+    "earth": {
+     "de": "Fels löst sich so leicht wie Erde.",
+     "en": "Rock dissolves as easily as soil."
+    },
+    "water": {
+     "de": "Spült lockeren Grund mit fort.",
+     "en": "Washes loose ground away too."
+    },
+    "flame": {
+     "de": "Brennt Bewuchs gleich mit weg.",
+     "en": "Burns the cover away with it."
+    },
+    "frost": {
+     "de": "Gefrorenes springt in großen Stücken.",
+     "en": "Frozen ground breaks off in large pieces."
+    }
+   },
+   "deeds": [
+    {
+     "de": "500 Stufen aufgelöst.",
+     "en": "500 steps dissolved."
+    },
+    {
+     "de": "Acht Meter unter die Oberfläche gegraben.",
+     "en": "Dug eight meters below the surface."
+    }
+   ]
+  },
+  {
+   "id": "fight",
+   "name": {
+    "de": "Kampf",
+    "en": "Fight"
+   },
+   "glyph": [
+    "......X",
+    ".....X.",
+    "X...X..",
+    ".X.X...",
+    "..X....",
+    ".X.X...",
+    "X...X.."
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Hiebe schlagen Wurzeln: Gegner hängen fest.",
+     "en": "Slashes root enemies in place."
+    },
+    "earth": {
+     "de": "Treffer werfen Gegner um.",
+     "en": "Hits knock enemies down."
+    },
+    "water": {
+     "de": "Hiebe löschen und stoßen weit zurück.",
+     "en": "Slashes douse and push far back."
+    },
+    "flame": {
+     "de": "Treffer setzen in Brand.",
+     "en": "Hits set on fire."
+    },
+    "frost": {
+     "de": "Treffer verlangsamen.",
+     "en": "Hits slow down."
+    }
+   },
+   "deeds": [
+    {
+     "de": "Zehn Wesen besiegt.",
+     "en": "Ten beings defeated."
+    },
+    {
+     "de": "Ein Fragment-Wesen besiegt (Glutkäfer, Eisschnepfe oder Kiesel-Molch).",
+     "en": "Defeated a fragment being (Ember Beetle, Frost Snipe or Pebble Newt)."
+    }
+   ]
+  },
+  {
+   "id": "body",
+   "name": {
+    "de": "Körper",
+    "en": "Body"
+   },
+   "glyph": [
+    "..XXX..",
+    "..XXX..",
+    "...X...",
+    ".XXXXX.",
+    "...X...",
+    "..X.X..",
+    ".X...X."
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Erholt Leben, solange du stillstehst.",
+     "en": "Restores health while you stand still."
+    },
+    "earth": {
+     "de": "Rückstoß trifft dich schwächer.",
+     "en": "Knockback hits you less."
+    },
+    "water": {
+     "de": "Im Wasser kostet nichts Energie.",
+     "en": "In water nothing costs energy."
+    },
+    "flame": {
+     "de": "Aus dem Sprint springst du weiter.",
+     "en": "You jump further out of a sprint."
+    },
+    "frost": {
+     "de": "Leise Schritte auf Schnee und Eis.",
+     "en": "Silent steps on snow and ice."
+    }
+   },
+   "deeds": [
+    {
+     "de": "Einen Sturz aus mehr als vier Metern überlebt.",
+     "en": "Survived a fall from more than four meters."
+    },
+    {
+     "de": "Einen Berggipfel erreicht.",
+     "en": "Reached a mountain summit."
+    }
+   ]
+  },
+  {
+   "id": "bind",
+   "name": {
+    "de": "Binden",
+    "en": "Bind"
+   },
+   "glyph": [
+    ".XXXXX.",
+    "X.....X",
+    "X.XXX.X",
+    "X.X.X.X",
+    "X.XXX.X",
+    "X.....X",
+    ".XXXXX."
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Naturwesen lassen sich leichter binden.",
+     "en": "Nature beings bind more easily."
+    },
+    "earth": {
+     "de": "Erdwesen lassen sich leichter binden.",
+     "en": "Earth beings bind more easily."
+    },
+    "water": {
+     "de": "Wasserwesen lassen sich leichter binden.",
+     "en": "Water beings bind more easily."
+    },
+    "flame": {
+     "de": "Flammenwesen lassen sich leichter binden.",
+     "en": "Flame beings bind more easily."
+    },
+    "frost": {
+     "de": "Frostwesen lassen sich leichter binden.",
+     "en": "Frost beings bind more easily."
+    }
+   },
+   "deeds": [
+    {
+     "de": "Das erste Wesen gebunden.",
+     "en": "The first being bound."
+    },
+    {
+     "de": "Drei verschiedene Arten gebunden.",
+     "en": "Three different species bound."
+    }
+   ]
+  },
+  {
+   "id": "resonance",
+   "name": {
+    "de": "Resonanz",
+    "en": "Resonance"
+   },
+   "glyph": [
+    "...X...",
+    ".X.X.X.",
+    "X..X..X",
+    "X.XXX.X",
+    "X..X..X",
+    ".X.X.X.",
+    "...X..."
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Sylvaroths Spuren antworten dir.",
+     "en": "Sylvaroth's traces answer you."
+    },
+    "earth": {
+     "de": "Gaiathyrs Spuren antworten dir.",
+     "en": "Gaiathyr's traces answer you."
+    },
+    "water": {
+     "de": "Nerevyths Spuren antworten dir.",
+     "en": "Nerevyth's traces answer you."
+    },
+    "flame": {
+     "de": "Pyrathos' Spuren antworten dir.",
+     "en": "Pyrathos' traces answer you."
+    },
+    "frost": {
+     "de": "Iskariels Spuren antworten dir.",
+     "en": "Iskariel's traces answer you."
+    }
+   },
+   "deeds": [
+    {
+     "de": "Einen Rissrest genommen.",
+     "en": "Took a rift remnant."
+    },
+    {
+     "de": "Die erste Spur eines Uralten gefunden.",
+     "en": "Found the first trace of an Ancient."
+    }
+   ]
+  }
+ ],
+ "nodes": {
+  "shape.reach": {
+   "id": "shape.reach",
+   "branch": 0,
+   "kind": "node",
+   "ring": 1,
+   "icon": "shape.reach",
+   "angle": 0.0,
+   "local": 0,
+   "from": [
+    "core"
+   ],
+   "name": {
+    "de": "Weiter Griff",
+    "en": "Wide Grasp"
+   },
+   "hint": {
+    "de": "Der Fokus könnte weiter greifen.",
+    "en": "The focus could reach farther."
+   },
+   "lore": {
+    "de": "Der Fokus formt nur, was dein Riss erreicht. Wer ihn übt, greift weiter.",
+    "en": "The focus shapes only what your rift reaches. Whoever trains it reaches farther."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Armlänge",
+      "en": "Arm's Length"
+     },
+     "text": {
+      "de": "Reichweite des Werkzeugs 7 → 9 m.",
+      "en": "Tool range 7 to 9 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Wurfweite",
+      "en": "Throw Range"
+     },
+     "text": {
+      "de": "Reichweite des Werkzeugs 11 m.",
+      "en": "Tool range 11 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Fernform",
+      "en": "Far Shape"
+     },
+     "text": {
+      "de": "Reichweite des Werkzeugs 14 m.",
+      "en": "Tool range 14 m."
+     }
+    }
+   ]
+  },
+  "shape.lasso": {
+   "id": "shape.lasso",
+   "branch": 0,
+   "kind": "node",
+   "ring": 2,
+   "icon": "shape.lasso",
+   "angle": -14.0,
+   "local": -14,
+   "from": [
+    "shape.reach"
+   ],
+   "name": {
+    "de": "Große Schlinge",
+    "en": "Large Loop"
+   },
+   "hint": {
+    "de": "Eine Schlinge kennt keine feste Größe.",
+    "en": "A loop has no fixed size."
+   },
+   "lore": {
+    "de": "Eine geschlossene Schlinge füllt ihr Inneres. Je ruhiger die Hand, desto größer darf sie sein.",
+    "en": "A closed loop fills its inside. The steadier the hand, the bigger it may be."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Feld",
+      "en": "Field"
+     },
+     "text": {
+      "de": "Größte Fläche je Zug 50 % größer.",
+      "en": "Largest area per stroke 50 percent larger."
+     }
+    },
+    {
+     "name": {
+      "de": "Acker",
+      "en": "Farmland"
+     },
+     "text": {
+      "de": "Größte Fläche je Zug doppelt so groß.",
+      "en": "Largest area per stroke twice as large."
+     }
+    },
+    {
+     "name": {
+      "de": "Platz",
+      "en": "Plaza"
+     },
+     "text": {
+      "de": "Größte Fläche je Zug dreimal so groß.",
+      "en": "Largest area per stroke three times as large."
+     }
+    }
+   ]
+  },
+  "shape.forms": {
+   "id": "shape.forms",
+   "branch": 0,
+   "kind": "node",
+   "ring": 2,
+   "icon": "shape.arch",
+   "angle": 14.0,
+   "local": 14,
+   "from": [
+    "shape.reach"
+   ],
+   "name": {
+    "de": "Kühne Formen",
+    "en": "Bold Shapes"
+   },
+   "hint": {
+    "de": "Nicht jede Form entsteht aus einer Linie.",
+    "en": "Not every shape comes from a line."
+   },
+   "lore": {
+    "de": "Manche Formen entdeckst du durch Zeichnen. Andere muss der Riss erst tragen lernen.",
+    "en": "You discover some shapes by drawing. Others the rift must first learn to carry."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Bogen",
+      "en": "Arch"
+     },
+     "text": {
+      "de": "Neue Vorlage: Bogen als Öffnung in einer Mauer.",
+      "en": "New template: arch as an opening in a wall."
+     }
+    },
+    {
+     "name": {
+      "de": "Rund",
+      "en": "Round"
+     },
+     "text": {
+      "de": "Vorlagen Kreis und Rundturm.",
+      "en": "Templates circle and round tower."
+     }
+    },
+    {
+     "name": {
+      "de": "Kuppel",
+      "en": "Dome"
+     },
+     "text": {
+      "de": "Vorlage Kuppel über einem Raum.",
+      "en": "Template dome over a room."
+     }
+    }
+   ]
+  },
+  "shape.span": {
+   "id": "shape.span",
+   "branch": 0,
+   "kind": "node",
+   "ring": 3,
+   "icon": "shape.span",
+   "angle": -19.0,
+   "local": -19,
+   "from": [
+    "shape.lasso"
+   ],
+   "name": {
+    "de": "Tragwerk",
+    "en": "Framework"
+   },
+   "hint": {
+    "de": "Was hält eine Platte, die nichts berührt?",
+    "en": "What holds a plate that touches nothing?"
+   },
+   "lore": {
+    "de": "Eine Platte braucht Halt an Wand, Säule oder Boden. Tragwerk dehnt diesen Halt.",
+    "en": "A plate needs support from a wall, pillar or ground. Framework extends this support."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Sims",
+      "en": "Cornice"
+     },
+     "text": {
+      "de": "Platten ragen ein Feld weiter ohne Stütze.",
+      "en": "Plates reach one square farther without support."
+     }
+    },
+    {
+     "name": {
+      "de": "Ausleger",
+      "en": "Cantilever"
+     },
+     "text": {
+      "de": "Platten ragen zwei Felder weiter ohne Stütze.",
+      "en": "Plates reach two squares farther without support."
+     }
+    }
+   ]
+  },
+  "shape.layers": {
+   "id": "shape.layers",
+   "branch": 0,
+   "kind": "node",
+   "ring": 3,
+   "icon": "shape.layers",
+   "angle": 19.0,
+   "local": 19,
+   "from": [
+    "shape.forms"
+   ],
+   "name": {
+    "de": "Schichtkunde",
+    "en": "Layer Lore"
+   },
+   "hint": {
+    "de": "Eine Säule muss nicht aus einem Stoff sein.",
+    "en": "A pillar need not be made of one material."
+   },
+   "lore": {
+    "de": "Jede Säule merkt sich ihre Schichten. Was du löst, kommt genau so zurück.",
+    "en": "Every pillar remembers its layers. What you dissolve comes back exactly so."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Mischzug",
+      "en": "Mixed Stroke"
+     },
+     "text": {
+      "de": "Ein Zug baut zwei Materialien in Schichten (unten und oben).",
+      "en": "One stroke builds two materials in layers (bottom and top)."
+     }
+    },
+    {
+     "name": {
+      "de": "Musterzug",
+      "en": "Pattern Stroke"
+     },
+     "text": {
+      "de": "Zwei Materialien im Wechsel: Streifen oder Schachbrett.",
+      "en": "Two materials alternating: stripes or checkerboard."
+     }
+    }
+   ]
+  },
+  "shape.bridge": {
+   "id": "shape.bridge",
+   "branch": 0,
+   "kind": "keystone",
+   "ring": 3,
+   "icon": "shape.bridge",
+   "angle": 0.0,
+   "local": 0,
+   "from": [
+    "shape.lasso",
+    "shape.forms"
+   ],
+   "name": {
+    "de": "Rissbrücke",
+    "en": "Rift Bridge"
+   },
+   "hint": {
+    "de": "Auch Energie kann tragen, für eine Weile.",
+    "en": "Even energy can carry, for a while."
+   },
+   "lore": {
+    "de": "Was aus Rissenergie geformt ist, trägt, solange du es hältst. Materie bleibt, Energie vergeht.",
+    "en": "What is shaped from rift energy carries as long as you hold it. Matter stays, energy fades."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Rissbrücke frei (Zeichnung).",
+      "en": "Unlocks the spell Rift Bridge (Drawing)."
+     }
+    }
+   ],
+   "spell": "rift_bridge"
+  },
+  "dissolve.cut": {
+   "id": "dissolve.cut",
+   "branch": 1,
+   "kind": "node",
+   "ring": 1,
+   "icon": "dissolve.cut",
+   "angle": 60.0,
+   "local": 0,
+   "from": [
+    "core"
+   ],
+   "name": {
+    "de": "Leichter Schnitt",
+    "en": "Light Cut"
+   },
+   "hint": {
+    "de": "Wer oft schneidet, schneidet leichter.",
+    "en": "Whoever cuts often, cuts more easily."
+   },
+   "lore": {
+    "de": "Auflösen kostet Rissenergie. Bauen kostet nur Materie.",
+    "en": "Dissolving costs rift energy. Building only costs matter."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Geübt",
+      "en": "Practiced"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 750 statt 600 Stufen.",
+      "en": "A full energy supply lasts for 750 instead of 600 steps."
+     }
+    },
+    {
+     "name": {
+      "de": "Fließend",
+      "en": "Flowing"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 900 Stufen.",
+      "en": "A full energy supply lasts for 900 steps."
+     }
+    },
+    {
+     "name": {
+      "de": "Mühelos",
+      "en": "Effortless"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 1100 Stufen.",
+      "en": "A full energy supply lasts for 1100 steps."
+     }
+    }
+   ]
+  },
+  "dissolve.harvest": {
+   "id": "dissolve.harvest",
+   "branch": 1,
+   "kind": "node",
+   "ring": 2,
+   "icon": "dissolve.harvest",
+   "angle": 46.0,
+   "local": -14,
+   "from": [
+    "dissolve.cut"
+   ],
+   "name": {
+    "de": "Reiche Ernte",
+    "en": "Rich Harvest"
+   },
+   "hint": {
+    "de": "In Baum und Fels steckt mehr, als du herausholst.",
+    "en": "Trees and rock hold more than you take out."
+   },
+   "lore": {
+    "de": "Aufgelöste Bäume und Felsen wachsen nie nach. Nimm, was du brauchst.",
+    "en": "Dissolved trees and rocks never grow back. Take what you need."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Späne",
+      "en": "Shavings"
+     },
+     "text": {
+      "de": "Bäume und Büsche geben 25 % mehr Holz.",
+      "en": "Trees and bushes give 25 percent more wood."
+     }
+    },
+    {
+     "name": {
+      "de": "Bruch",
+      "en": "Rubble"
+     },
+     "text": {
+      "de": "Felsen geben 25 % mehr Stein.",
+      "en": "Rocks give 25 percent more stone."
+     }
+    },
+    {
+     "name": {
+      "de": "Fülle",
+      "en": "Plenty"
+     },
+     "text": {
+      "de": "Bäume, Büsche und Felsen geben 50 % mehr.",
+      "en": "Trees, bushes and rocks give 50 percent more."
+     }
+    }
+   ]
+  },
+  "dissolve.sieve": {
+   "id": "dissolve.sieve",
+   "branch": 1,
+   "kind": "node",
+   "ring": 2,
+   "icon": "dissolve.sieve",
+   "angle": 74.0,
+   "local": 14,
+   "from": [
+    "dissolve.cut"
+   ],
+   "name": {
+    "de": "Feines Sieb",
+    "en": "Fine Sieve"
+   },
+   "hint": {
+    "de": "Im magischen Boden bleibt etwas zurück.",
+    "en": "Something stays behind in magic ground."
+   },
+   "lore": {
+    "de": "In magischem Boden bleibt beim Auflösen Rift-Essenz zurück. Aus ihr wachsen Zauber.",
+    "en": "When dissolving in magic ground, rift essence stays behind. Spells grow from it."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Körnchen",
+      "en": "Grain"
+     },
+     "text": {
+      "de": "Rift-Essenz im magischen Boden alle 18 statt 20 Stufen.",
+      "en": "Rift essence in magic ground every 18 instead of 20 steps."
+     }
+    },
+    {
+     "name": {
+      "de": "Ader",
+      "en": "Vein"
+     },
+     "text": {
+      "de": "Rift-Essenz im magischen Boden alle 16 Stufen.",
+      "en": "Rift essence in magic ground every 16 steps."
+     }
+    },
+    {
+     "name": {
+      "de": "Quelle",
+      "en": "Source"
+     },
+     "text": {
+      "de": "Rift-Essenz im magischen Boden alle 14 Stufen.",
+      "en": "Rift essence in magic ground every 14 steps."
+     }
+    }
+   ]
+  },
+  "dissolve.depth": {
+   "id": "dissolve.depth",
+   "branch": 1,
+   "kind": "node",
+   "ring": 3,
+   "icon": "dissolve.tunnel",
+   "angle": 41.0,
+   "local": -19,
+   "from": [
+    "dissolve.harvest"
+   ],
+   "name": {
+    "de": "Tiefensinn",
+    "en": "Depth Sense"
+   },
+   "hint": {
+    "de": "Unter dem Boden liegt mehr als Stein.",
+    "en": "Under the ground lies more than stone."
+   },
+   "lore": {
+    "de": "Ab einem Meter Tiefe ist überall Stein. Darunter liegen Höhlen.",
+    "en": "From one meter down there is stone everywhere. Caves lie below."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Erste Schicht",
+      "en": "First Layer"
+     },
+     "text": {
+      "de": "Die Vorschau zeigt das Material bis 1 m Tiefe.",
+      "en": "The preview shows the material down to 1 m depth."
+     }
+    },
+    {
+     "name": {
+      "de": "Aderblick",
+      "en": "Vein Sight"
+     },
+     "text": {
+      "de": "Zeigt Hohlräume und seltene Einschlüsse bis 4 m Tiefe.",
+      "en": "Shows hollows and rare deposits down to 4 m depth."
+     }
+    }
+   ]
+  },
+  "dissolve.part": {
+   "id": "dissolve.part",
+   "branch": 1,
+   "kind": "node",
+   "ring": 3,
+   "icon": "dissolve.fine",
+   "angle": 79.0,
+   "local": 19,
+   "from": [
+    "dissolve.sieve"
+   ],
+   "name": {
+    "de": "Scheidekunst",
+    "en": "Art of Separation"
+   },
+   "hint": {
+    "de": "Was verbunden wurde, lässt sich trennen.",
+    "en": "What was joined can be parted."
+   },
+   "lore": {
+    "de": "Fusion verbindet zwei Stoffe zu einem. Scheiden kehrt sie um.",
+    "en": "Fusion joins two substances into one. Separating reverses it."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Scheiden",
+      "en": "Separate"
+     },
+     "text": {
+      "de": "Verfeinerte Stoffe lösen sich in eine ihrer Zutaten zurück (Ziegel → Stein).",
+      "en": "Refined substances revert to one of their ingredients (brick to stone)."
+     }
+    },
+    {
+     "name": {
+      "de": "Trennen",
+      "en": "Part"
+     },
+     "text": {
+      "de": "Sie geben alle Zutaten der Fusion zurück.",
+      "en": "They return all ingredients of the fusion."
+     }
+    }
+   ]
+  },
+  "dissolve.wave": {
+   "id": "dissolve.wave",
+   "branch": 1,
+   "kind": "keystone",
+   "ring": 3,
+   "icon": "dissolve.burst",
+   "angle": 60.0,
+   "local": 0,
+   "from": [
+    "dissolve.harvest",
+    "dissolve.sieve"
+   ],
+   "name": {
+    "de": "Bruchwelle",
+    "en": "Break Wave"
+   },
+   "hint": {
+    "de": "Ein Riss läuft in Ringen.",
+    "en": "A rift runs in rings."
+   },
+   "lore": {
+    "de": "Ein Riss breitet sich in Ringen aus. Wer das weiß, löst eine ganze Fläche mit einem Schlag.",
+    "en": "A rift spreads in rings. Whoever knows this dissolves a whole area with one blow."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Bruchwelle frei (Stoß).",
+      "en": "Unlocks the spell Break Wave (Burst)."
+     }
+    }
+   ],
+   "spell": "break_wave"
+  },
+  "fight.blade": {
+   "id": "fight.blade",
+   "branch": 2,
+   "kind": "node",
+   "ring": 1,
+   "icon": "fight.strike",
+   "angle": 120.0,
+   "local": 0,
+   "from": [
+    "core"
+   ],
+   "name": {
+    "de": "Klinge",
+    "en": "Blade"
+   },
+   "hint": {
+    "de": "Der Fokus kann schneiden.",
+    "en": "The focus can cut."
+   },
+   "lore": {
+    "de": "Die Klinge ist die erste Form des Fokus: schnell, nah, für einzelne Gegner.",
+    "en": "The blade is the first form of the focus: fast, close, for single enemies."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Geschärft",
+      "en": "Sharpened"
+     },
+     "text": {
+      "de": "Der Hieb der Klinge trifft mit 26 statt 22 Schaden.",
+      "en": "The Blade's slash hits for 26 instead of 22 damage."
+     }
+    },
+    {
+     "name": {
+      "de": "Dritter Hieb",
+      "en": "Third Slash"
+     },
+     "text": {
+      "de": "Die Zweierkombo bekommt einen dritten Schlag.",
+      "en": "The two-slash combo gets a third strike."
+     }
+    },
+    {
+     "name": {
+      "de": "Gleißend",
+      "en": "Gleaming"
+     },
+     "text": {
+      "de": "Schaden 30, Reichweite 1,9 → 2,3 m.",
+      "en": "Damage 30, range 1.9 to 2.3 m."
+     }
+    }
+   ],
+   "tag": {
+    "de": "Fokusform · Nahkampf",
+    "en": "Focus Form · Melee"
+   }
+  },
+  "fight.wedge": {
+   "id": "fight.wedge",
+   "branch": 2,
+   "kind": "node",
+   "ring": 2,
+   "icon": "fight.force",
+   "angle": 106.0,
+   "local": -14,
+   "from": [
+    "fight.blade"
+   ],
+   "name": {
+    "de": "Wucht",
+    "en": "Force"
+   },
+   "hint": {
+    "de": "Manches bricht nur unter Gewicht.",
+    "en": "Some things only break under weight."
+   },
+   "lore": {
+    "de": "Was sich einrollt oder verschanzt, gibt einer Klinge nicht nach. Wucht schon.",
+    "en": "What curls up or digs in does not yield to a blade. Force does."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Wuchtform",
+      "en": "Force Form"
+     },
+     "text": {
+      "de": "Der Fokus wird zum Keil: langsam, schwer, trifft im Halbkreis.",
+      "en": "The focus becomes a wedge: slow, heavy, hits in a half circle."
+     }
+    },
+    {
+     "name": {
+      "de": "Erschütterung",
+      "en": "Concussion"
+     },
+     "text": {
+      "de": "Treffer der Wucht lassen taumeln.",
+      "en": "Hits of the Force make targets stagger."
+     }
+    },
+    {
+     "name": {
+      "de": "Brecher",
+      "en": "Breaker"
+     },
+     "text": {
+      "de": "Bricht Deckung, etwa den eingerollten Kiesel-Molch.",
+      "en": "Breaks guard, such as the curled-up Pebble Newt."
+     }
+    }
+   ],
+   "tag": {
+    "de": "Fokusform · Fläche",
+    "en": "Focus Form · Area"
+   }
+  },
+  "fight.thread": {
+   "id": "fight.thread",
+   "branch": 2,
+   "kind": "node",
+   "ring": 2,
+   "icon": "fight.thread",
+   "angle": 134.0,
+   "local": 14,
+   "from": [
+    "fight.blade"
+   ],
+   "name": {
+    "de": "Faden",
+    "en": "Thread"
+   },
+   "hint": {
+    "de": "Die Linie, die bindet, kann auch halten.",
+    "en": "The line that binds can also hold."
+   },
+   "lore": {
+    "de": "Der Faden ist dieselbe Linie, mit der du Wesen bindest. Im Kampf hält er sie auf Abstand.",
+    "en": "The thread is the same line you bind beings with. In combat it holds them at a distance."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Fadenform",
+      "en": "Thread Form"
+     },
+     "text": {
+      "de": "Der Fokus wird zur Peitsche mit 4 m Reichweite.",
+      "en": "The focus becomes a whip with 4 m range."
+     }
+    },
+    {
+     "name": {
+      "de": "Fessel",
+      "en": "Shackle"
+     },
+     "text": {
+      "de": "Vom Faden Getroffene sind 2 s verlangsamt.",
+      "en": "Targets hit by the Thread are slowed for 2 s."
+     }
+    },
+    {
+     "name": {
+      "de": "Zug",
+      "en": "Pull"
+     },
+     "text": {
+      "de": "Der Faden zieht kleine Wesen heran.",
+      "en": "The Thread pulls small beings in."
+     }
+    }
+   ],
+   "tag": {
+    "de": "Fokusform · Kontrolle",
+    "en": "Focus Form · Control"
+   }
+  },
+  "fight.shard": {
+   "id": "fight.shard",
+   "branch": 2,
+   "kind": "node",
+   "ring": 3,
+   "icon": "fight.shard",
+   "angle": 101.0,
+   "local": -19,
+   "from": [
+    "fight.wedge"
+   ],
+   "name": {
+    "de": "Splitter",
+    "en": "Shard"
+   },
+   "hint": {
+    "de": "Nicht jeder Gegner kommt zu dir.",
+    "en": "Not every enemy comes to you."
+   },
+   "lore": {
+    "de": "Was fliegt oder flieht, holt nur ein Wurf ein.",
+    "en": "What flies or flees is only caught by a throw."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Splitterform",
+      "en": "Shard Form"
+     },
+     "text": {
+      "de": "Der Fokus wirft Risssplitter bis 8 m weit.",
+      "en": "The focus throws rift shards up to 8 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Salve",
+      "en": "Volley"
+     },
+     "text": {
+      "de": "Der Fokus wirft drei Splitter im Fächer.",
+      "en": "The focus throws three shards in a fan."
+     }
+    }
+   ],
+   "tag": {
+    "de": "Fokusform · Fernkampf",
+    "en": "Focus Form · Ranged"
+   }
+  },
+  "fight.breath": {
+   "id": "fight.breath",
+   "branch": 2,
+   "kind": "node",
+   "ring": 3,
+   "icon": "fight.breath",
+   "angle": 139.0,
+   "local": 19,
+   "from": [
+    "fight.thread"
+   ],
+   "name": {
+    "de": "Ruhiger Atem",
+    "en": "Steady Breath"
+   },
+   "hint": {
+    "de": "Ein ruhiger Fokus schlägt länger.",
+    "en": "A calm focus strikes longer."
+   },
+   "lore": {
+    "de": "Jeder Hieb kostet Rissenergie. Ist sie leer, schweigt der Fokus.",
+    "en": "Every slash costs rift energy. When it is empty, the focus falls silent."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Atem",
+      "en": "Breath"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 100 statt 80 Hiebe.",
+      "en": "A full energy supply lasts for 100 instead of 80 slashes."
+     }
+    },
+    {
+     "name": {
+      "de": "Gleichmut",
+      "en": "Composure"
+     },
+     "text": {
+      "de": "Ein voller Energievorrat reicht für 125 Hiebe.",
+      "en": "A full energy supply lasts for 125 slashes."
+     }
+    }
+   ]
+  },
+  "fight.discharge": {
+   "id": "fight.discharge",
+   "branch": 2,
+   "kind": "keystone",
+   "ring": 3,
+   "icon": "fight.blade",
+   "angle": 120.0,
+   "local": 0,
+   "from": [
+    "fight.wedge",
+    "fight.thread"
+   ],
+   "name": {
+    "de": "Rissentladung",
+    "en": "Rift Discharge"
+   },
+   "hint": {
+    "de": "Gehaltene Kraft will irgendwohin.",
+    "en": "Held power wants to go somewhere."
+   },
+   "lore": {
+    "de": "Energie, die du hältst statt sie zu schlagen, entlädt sich in der Form, die der Fokus gerade trägt.",
+    "en": "Energy you hold instead of striking with discharges in the form the focus currently carries."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Rissentladung frei (Stoß), der sich nach der aktiven Fokusform richtet.",
+      "en": "Unlocks the spell Rift Discharge (Burst), which follows the active focus form."
+     }
+    }
+   ],
+   "spell": "discharge"
+  },
+  "body.pullup": {
+   "id": "body.pullup",
+   "branch": 3,
+   "kind": "node",
+   "ring": 1,
+   "icon": "body.pullup",
+   "angle": 180.0,
+   "local": 0,
+   "from": [
+    "core"
+   ],
+   "name": {
+    "de": "Klimmzug",
+    "en": "Pull-up"
+   },
+   "hint": {
+    "de": "Manche Kante ist nur einen Griff entfernt.",
+    "en": "Some ledges are only one grip away."
+   },
+   "lore": {
+    "de": "Jeder Klimmzug kostet Rissenergie. Treppen und Wege bleiben der sichere Weg.",
+    "en": "Every pull-up costs rift energy. Stairs and paths remain the safe way."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Niedrige Kante",
+      "en": "Low Ledge"
+     },
+     "text": {
+      "de": "Zieht dich an Kanten bis 1,5 m hoch.",
+      "en": "Pulls you up onto ledges up to 1.5 m high."
+     }
+    },
+    {
+     "name": {
+      "de": "Hohe Kante",
+      "en": "High Ledge"
+     },
+     "text": {
+      "de": "Zieht dich an Kanten bis 2,5 m hoch.",
+      "en": "Pulls you up onto ledges up to 2.5 m high."
+     }
+    },
+    {
+     "name": {
+      "de": "Überhang",
+      "en": "Overhang"
+     },
+     "text": {
+      "de": "Bis 3,5 m, auch an Simsen und Platten.",
+      "en": "Up to 3.5 m, also on cornices and plates."
+     }
+    }
+   ]
+  },
+  "body.step": {
+   "id": "body.step",
+   "branch": 3,
+   "kind": "node",
+   "ring": 2,
+   "icon": "body.foot",
+   "angle": 166.0,
+   "local": -14,
+   "from": [
+    "body.pullup"
+   ],
+   "name": {
+    "de": "Fester Tritt",
+    "en": "Firm Footing"
+   },
+   "hint": {
+    "de": "Wasser, Schnee und Sumpf lassen sich lernen.",
+    "en": "Water, snow and swamp can be learned."
+   },
+   "lore": {
+    "de": "Wasser, Schnee und Sumpf bremsen jeden Schritt. Der Körper lernt, damit zu gehen.",
+    "en": "Water, snow and swamp slow every step. The body learns to walk through them."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Furt",
+      "en": "Ford"
+     },
+     "text": {
+      "de": "Im flachen Wasser 70 statt 55 % Tempo.",
+      "en": "In shallow water 70 instead of 55 percent speed."
+     }
+    },
+    {
+     "name": {
+      "de": "Schneeschuh",
+      "en": "Snowshoe"
+     },
+     "text": {
+      "de": "Schnee und Sumpf bremsen nur halb so stark.",
+      "en": "Snow and swamp slow you only half as much."
+     }
+    },
+    {
+     "name": {
+      "de": "Schwimmer",
+      "en": "Swimmer"
+     },
+     "text": {
+      "de": "20 % schneller schwimmen.",
+      "en": "Swim 20 percent faster."
+     }
+    }
+   ]
+  },
+  "body.fall": {
+   "id": "body.fall",
+   "branch": 3,
+   "kind": "node",
+   "ring": 2,
+   "icon": "body.leap",
+   "angle": 194.0,
+   "local": 14,
+   "from": [
+    "body.pullup"
+   ],
+   "name": {
+    "de": "Weicher Fall",
+    "en": "Soft Fall"
+   },
+   "hint": {
+    "de": "Fallen ist eine Frage der Landung.",
+    "en": "Falling is a matter of landing."
+   },
+   "lore": {
+    "de": "Ab vier Metern schmerzt der Fall, ab zwölf tötet er. Wasser fängt dich immer auf.",
+    "en": "From four meters the fall hurts, from twelve it kills. Water always catches you."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Abrollen",
+      "en": "Roll Out"
+     },
+     "text": {
+      "de": "Kein Fallschaden bis 5 statt 4 m.",
+      "en": "No fall damage up to 5 instead of 4 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Federn",
+      "en": "Spring"
+     },
+     "text": {
+      "de": "Kein Fallschaden bis 6 m.",
+      "en": "No fall damage up to 6 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Katzenfall",
+      "en": "Cat Fall"
+     },
+     "text": {
+      "de": "Bis 7 m; tödlich erst ab 15 statt 12 m.",
+      "en": "Up to 7 m. Deadly only from 15 instead of 12 m."
+     }
+    }
+   ]
+  },
+  "body.tough": {
+   "id": "body.tough",
+   "branch": 3,
+   "kind": "node",
+   "ring": 3,
+   "icon": "body.tough",
+   "angle": 161.0,
+   "local": -19,
+   "from": [
+    "body.step"
+   ],
+   "name": {
+    "de": "Zähigkeit",
+    "en": "Toughness"
+   },
+   "hint": {
+    "de": "Ein Körper gewöhnt sich an den Riss.",
+    "en": "A body gets used to the rift."
+   },
+   "lore": {
+    "de": "Leben kehrt zu Hause am schnellsten zurück: in einem Raum mit Tür und Dach.",
+    "en": "Health returns fastest at home: in a room with a door and a roof."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zäh",
+      "en": "Tough"
+     },
+     "text": {
+      "de": "115 statt 100 Leben.",
+      "en": "115 instead of 100 health."
+     }
+    },
+    {
+     "name": {
+      "de": "Unbeugsam",
+      "en": "Unbowed"
+     },
+     "text": {
+      "de": "130 statt 100 Leben.",
+      "en": "130 instead of 100 health."
+     }
+    }
+   ]
+  },
+  "body.reserve": {
+   "id": "body.reserve",
+   "branch": 3,
+   "kind": "node",
+   "ring": 3,
+   "icon": "body.reserve",
+   "angle": 199.0,
+   "local": 19,
+   "from": [
+    "body.fall"
+   ],
+   "name": {
+    "de": "Tiefe Reserve",
+    "en": "Deep Reserve"
+   },
+   "hint": {
+    "de": "Der Riss in dir ist tiefer, als er scheint.",
+    "en": "The rift within you is deeper than it seems."
+   },
+   "lore": {
+    "de": "Rissenergie füllt sich von selbst. Zu Hause doppelt so schnell.",
+    "en": "Rift energy refills by itself. Twice as fast at home."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Reserve",
+      "en": "Reserve"
+     },
+     "text": {
+      "de": "115 statt 100 Rissenergie.",
+      "en": "115 instead of 100 rift energy."
+     }
+    },
+    {
+     "name": {
+      "de": "Quell",
+      "en": "Wellspring"
+     },
+     "text": {
+      "de": "Sie füllt sich in 50 statt 60 Sekunden.",
+      "en": "It refills in 50 instead of 60 seconds."
+     }
+    }
+   ]
+  },
+  "body.glide": {
+   "id": "body.glide",
+   "branch": 3,
+   "kind": "keystone",
+   "ring": 3,
+   "icon": "body.glide",
+   "angle": 180.0,
+   "local": 0,
+   "from": [
+    "body.step",
+    "body.fall"
+   ],
+   "name": {
+    "de": "Gleiten",
+    "en": "Glide"
+   },
+   "hint": {
+    "de": "Zwischen Fallen und Fliegen liegt das Sinken.",
+    "en": "Between falling and flying lies sinking."
+   },
+   "lore": {
+    "de": "Der Riss kann dich nicht tragen, aber bremsen. Solange Energie fließt, sinkst du statt zu fallen.",
+    "en": "The rift cannot carry you, but it can slow you. As long as energy flows, you sink instead of falling."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Gleiten frei (Aura): sanftes Sinken ohne Fallschaden.",
+      "en": "Unlocks the spell Glide (Aura): gentle sinking without fall damage."
+     }
+    }
+   ],
+   "spell": "glide"
+  },
+  "bind.loop": {
+   "id": "bind.loop",
+   "branch": 4,
+   "kind": "node",
+   "ring": 1,
+   "icon": "bind.circle",
+   "angle": 240.0,
+   "local": 0,
+   "from": [
+    "core"
+   ],
+   "name": {
+    "de": "Feste Schlinge",
+    "en": "Sturdy Loop"
+   },
+   "hint": {
+    "de": "Eine Linie, die nicht beim ersten Stoß reißt.",
+    "en": "A line that does not snap at the first knock."
+   },
+   "lore": {
+    "de": "Wesen greifen die Linie an. Berührt sie etwas, reißt sie.",
+    "en": "Beings attack the line. If it touches something, it snaps."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zäh",
+      "en": "Tough"
+     },
+     "text": {
+      "de": "Die Linie übersteht eine Berührung.",
+      "en": "The line survives one touch."
+     }
+    },
+    {
+     "name": {
+      "de": "Zäher",
+      "en": "Tougher"
+     },
+     "text": {
+      "de": "Die Linie übersteht zwei Berührungen.",
+      "en": "The line survives two touches."
+     }
+    },
+    {
+     "name": {
+      "de": "Reißfest",
+      "en": "Tear-proof"
+     },
+     "text": {
+      "de": "Sie reißt nur noch durch Angriffe, nicht durch Berührung.",
+      "en": "It now only snaps from attacks, not from touch."
+     }
+    }
+   ]
+  },
+  "bind.quick": {
+   "id": "bind.quick",
+   "branch": 4,
+   "kind": "node",
+   "ring": 2,
+   "icon": "bind.quick",
+   "angle": 226.0,
+   "local": -14,
+   "from": [
+    "bind.loop"
+   ],
+   "name": {
+    "de": "Schnelle Bindung",
+    "en": "Quick Binding"
+   },
+   "hint": {
+    "de": "Weniger Schlaufen, wenn die Hand sicher ist.",
+    "en": "Fewer loops when the hand is steady."
+   },
+   "lore": {
+    "de": "Genug Schlaufen binden ein Wesen. Starke Wesen brauchen mehr davon.",
+    "en": "Enough loops bind a being. Strong beings need more of them."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Geübt",
+      "en": "Practiced"
+     },
+     "text": {
+      "de": "Eine Schlaufe weniger nötig.",
+      "en": "One loop fewer needed."
+     }
+    },
+    {
+     "name": {
+      "de": "Flink",
+      "en": "Nimble"
+     },
+     "text": {
+      "de": "Zwei Schlaufen weniger nötig.",
+      "en": "Two loops fewer needed."
+     }
+    },
+    {
+     "name": {
+      "de": "Meisterlich",
+      "en": "Masterly"
+     },
+     "text": {
+      "de": "Schlaufen dürfen 25 % größer sein.",
+      "en": "Loops may be 25 percent bigger."
+     }
+    }
+   ]
+  },
+  "bind.calm": {
+   "id": "bind.calm",
+   "branch": 4,
+   "kind": "node",
+   "ring": 2,
+   "icon": "bind.calm",
+   "angle": 254.0,
+   "local": 14,
+   "from": [
+    "bind.loop"
+   ],
+   "name": {
+    "de": "Ruhige Hand",
+    "en": "Steady Hand"
+   },
+   "hint": {
+    "de": "Wesen spüren Unruhe.",
+    "en": "Beings sense unrest."
+   },
+   "lore": {
+    "de": "Jede Art hat ihr eigenes Wesen: Manche fliehen, manche lauern, manche wehren sich.",
+    "en": "Every species has its own nature: some flee, some lurk, some fight back."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Leise",
+      "en": "Quiet"
+     },
+     "text": {
+      "de": "Wesen bemerken dich 20 % später.",
+      "en": "Beings notice you 20 percent later."
+     }
+    },
+    {
+     "name": {
+      "de": "Vertraut",
+      "en": "Familiar"
+     },
+     "text": {
+      "de": "Arten, die du schon gebunden hast, fliehen nicht mehr.",
+      "en": "Species you have already bound no longer flee."
+     }
+    },
+    {
+     "name": {
+      "de": "Sanft",
+      "en": "Gentle"
+     },
+     "text": {
+      "de": "Feindliche Wesen greifen die Linie langsamer an.",
+      "en": "Hostile beings attack the line more slowly."
+     }
+    }
+   ]
+  },
+  "bind.bond": {
+   "id": "bind.bond",
+   "branch": 4,
+   "kind": "node",
+   "ring": 3,
+   "icon": "bind.bond",
+   "angle": 221.0,
+   "local": -19,
+   "from": [
+    "bind.quick"
+   ],
+   "name": {
+    "de": "Starkes Band",
+    "en": "Strong Bond"
+   },
+   "hint": {
+    "de": "Ein Band wird mit der Zeit stärker.",
+    "en": "A bond grows stronger over time."
+   },
+   "lore": {
+    "de": "Ein neues Wesen löst den Gefährten ab. Der alte wird nicht freigelassen, er wartet.",
+    "en": "A new being replaces the companion. The old one is not released, it waits."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Treu",
+      "en": "Loyal"
+     },
+     "text": {
+      "de": "Der Gefährte hat 25 % mehr Leben.",
+      "en": "The companion has 25 percent more health."
+     }
+    },
+    {
+     "name": {
+      "de": "Wehrhaft",
+      "en": "Stalwart"
+     },
+     "text": {
+      "de": "Der Gefährte richtet 25 % mehr Schaden an.",
+      "en": "The companion deals 25 percent more damage."
+     }
+    }
+   ]
+  },
+  "bind.gift": {
+   "id": "bind.gift",
+   "branch": 4,
+   "kind": "node",
+   "ring": 3,
+   "icon": "bind.gift",
+   "angle": 259.0,
+   "local": 19,
+   "from": [
+    "bind.calm"
+   ],
+   "name": {
+    "de": "Feldgabe",
+    "en": "Field Gift"
+   },
+   "hint": {
+    "de": "Jeder Gefährte kann etwas, das du nicht kannst.",
+    "en": "Every companion can do something you cannot."
+   },
+   "lore": {
+    "de": "Jeder Gefährte bringt eine Gabe mit, die beim Bauen oder Erkunden hilft.",
+    "en": "Every companion brings a gift that helps with building or exploring."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Öfter",
+      "en": "More Often"
+     },
+     "text": {
+      "de": "Die Gabe des Gefährten ist 25 % schneller wieder bereit.",
+      "en": "The companion's gift is ready again 25 percent faster."
+     }
+    },
+    {
+     "name": {
+      "de": "Stärker",
+      "en": "Stronger"
+     },
+     "text": {
+      "de": "Die Gabe des Gefährten wirkt 50 % länger.",
+      "en": "The companion's gift lasts 50 percent longer."
+     }
+    }
+   ]
+  },
+  "bind.lure": {
+   "id": "bind.lure",
+   "branch": 4,
+   "kind": "keystone",
+   "ring": 3,
+   "icon": "bind.lure",
+   "angle": 240.0,
+   "local": 0,
+   "from": [
+    "bind.quick",
+    "bind.calm"
+   ],
+   "name": {
+    "de": "Lockruf",
+    "en": "Lure"
+   },
+   "hint": {
+    "de": "Manche Wesen kommen, wenn man sie richtig ruft.",
+    "en": "Some beings come when called the right way."
+   },
+   "lore": {
+    "de": "Wesen hören den Riss. Ein Ruf im richtigen Ton zieht sie an, statt sie zu vertreiben.",
+    "en": "Beings hear the rift. A call in the right tone draws them in instead of driving them away."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Lockruf frei (Ruf).",
+      "en": "Unlocks the spell Lure (Call)."
+     }
+    }
+   ],
+   "spell": "lure"
+  },
+  "resonance.sense": {
+   "id": "resonance.sense",
+   "branch": 5,
+   "kind": "node",
+   "ring": 1,
+   "icon": "resonance.luck",
+   "angle": 300.0,
+   "local": 0,
+   "from": [
+    "core"
+   ],
+   "name": {
+    "de": "Spürsinn",
+    "en": "Tracking Sense"
+   },
+   "hint": {
+    "de": "Etwas pulsiert, das du noch nicht hörst.",
+    "en": "Something pulses that you cannot hear yet."
+   },
+   "lore": {
+    "de": "Rissreste sind selten: etwa einer auf hundert Meter im Quadrat. Einmal genommen, sind sie fort.",
+    "en": "Rift remnants are rare: about one per 100 meters squared. Once taken, they are gone."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Ahnung",
+      "en": "Hunch"
+     },
+     "text": {
+      "de": "Rissreste pulsieren ab 30 m Entfernung.",
+      "en": "Rift remnants pulse from 30 m away."
+     }
+    },
+    {
+     "name": {
+      "de": "Fährte",
+      "en": "Trail"
+     },
+     "text": {
+      "de": "Ein Randpfeil zeigt sie ab 60 m.",
+      "en": "An edge arrow shows them from 60 m."
+     }
+    },
+    {
+     "name": {
+      "de": "Fernsinn",
+      "en": "Far Sense"
+     },
+     "text": {
+      "de": "Ab 120 m, und der Pfeil zeigt die Art des Rests.",
+      "en": "From 120 m, and the arrow shows the kind of remnant."
+     }
+    }
+   ]
+  },
+  "resonance.view": {
+   "id": "resonance.view",
+   "branch": 5,
+   "kind": "node",
+   "ring": 2,
+   "icon": "resonance.map",
+   "angle": 286.0,
+   "local": -14,
+   "from": [
+    "resonance.sense"
+   ],
+   "name": {
+    "de": "Weiter Blick",
+    "en": "Wide View"
+   },
+   "hint": {
+    "de": "Die Karte zeigt nur, was du siehst.",
+    "en": "The map shows only what you see."
+   },
+   "lore": {
+    "de": "Die Karte merkt sich, was du gesehen hast. Ein Kartentisch teilt sie mit anderen.",
+    "en": "The map remembers what you have seen. A map table shares it with others."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Ausblick",
+      "en": "Outlook"
+     },
+     "text": {
+      "de": "Die Karte deckt 50 statt 40 m um dich auf.",
+      "en": "The map reveals 50 instead of 40 m around you."
+     }
+    },
+    {
+     "name": {
+      "de": "Weitblick",
+      "en": "Far View"
+     },
+     "text": {
+      "de": "Die Karte deckt 60 m um dich auf.",
+      "en": "The map reveals 60 m around you."
+     }
+    },
+    {
+     "name": {
+      "de": "Fernblick",
+      "en": "Distant View"
+     },
+     "text": {
+      "de": "Die Karte deckt 75 m um dich auf.",
+      "en": "The map reveals 75 m around you."
+     }
+    }
+   ]
+  },
+  "resonance.eager": {
+   "id": "resonance.eager",
+   "branch": 5,
+   "kind": "node",
+   "ring": 2,
+   "icon": "resonance.eager",
+   "angle": 314.0,
+   "local": 14,
+   "from": [
+    "resonance.sense"
+   ],
+   "name": {
+    "de": "Lerneifer",
+    "en": "Eager Learner"
+   },
+   "hint": {
+    "de": "Wer hinsieht, lernt schneller.",
+    "en": "Whoever looks closely learns faster."
+   },
+   "lore": {
+    "de": "Erfahrung kommt vom Entdecken, Kämpfen und Erkunden. Nicht vom Bauen.",
+    "en": "Experience comes from discovering, fighting and exploring. Not from building."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Neugier",
+      "en": "Curiosity"
+     },
+     "text": {
+      "de": "Entdeckungen geben 10 % mehr Erfahrung.",
+      "en": "Discoveries give 10 percent more experience."
+     }
+    },
+    {
+     "name": {
+      "de": "Wissbegier",
+      "en": "Inquisitive"
+     },
+     "text": {
+      "de": "Entdeckungen geben 20 % mehr Erfahrung.",
+      "en": "Discoveries give 20 percent more experience."
+     }
+    },
+    {
+     "name": {
+      "de": "Forschergeist",
+      "en": "Researcher's Spirit"
+     },
+     "text": {
+      "de": "Entdeckungen geben 30 % mehr Erfahrung.",
+      "en": "Discoveries give 30 percent more experience."
+     }
+    }
+   ]
+  },
+  "resonance.fusion": {
+   "id": "resonance.fusion",
+   "branch": 5,
+   "kind": "node",
+   "ring": 3,
+   "icon": "resonance.fusion",
+   "angle": 281.0,
+   "local": -19,
+   "from": [
+    "resonance.view"
+   ],
+   "name": {
+    "de": "Fusionssinn",
+    "en": "Fusion Sense"
+   },
+   "hint": {
+    "de": "Zutaten verraten, wozu sie passen.",
+    "en": "Ingredients reveal what they fit with."
+   },
+   "lore": {
+    "de": "Ein falsches Paar kostet nichts. Ein richtiges bleibt für immer im Buch.",
+    "en": "A wrong pair costs nothing. A right one stays in the book forever."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Ahnung",
+      "en": "Hunch"
+     },
+     "text": {
+      "de": "Am Altar glimmt eine Zutat, wenn sie zu einem unentdeckten Rezept gehört.",
+      "en": "At the altar an ingredient glimmers if it belongs to an undiscovered recipe."
+     }
+    },
+    {
+     "name": {
+      "de": "Gespür",
+      "en": "Instinct"
+     },
+     "text": {
+      "de": "Je Zutat steht die Zahl der noch offenen Rezepte dabei.",
+      "en": "Each ingredient shows the number of recipes still open."
+     }
+    }
+   ]
+  },
+  "resonance.echo": {
+   "id": "resonance.echo",
+   "branch": 5,
+   "kind": "node",
+   "ring": 3,
+   "icon": "resonance.echo",
+   "angle": 319.0,
+   "local": 19,
+   "from": [
+    "resonance.eager"
+   ],
+   "name": {
+    "de": "Langes Echo",
+    "en": "Long Echo"
+   },
+   "hint": {
+    "de": "Was du verlierst, verblasst langsamer, wenn du es kennst.",
+    "en": "What you lose fades more slowly if you know it."
+   },
+   "lore": {
+    "de": "Stirbst du, bleibt ein Zehntel deiner Materie als Echo zurück. Es verblasst mit der Zeit.",
+    "en": "If you die, a tenth of your matter stays behind as an echo. It fades over time."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Nachhall",
+      "en": "Reverb"
+     },
+     "text": {
+      "de": "Das Materie-Echo hält zwei Tage statt einem.",
+      "en": "The matter echo lasts two days instead of one."
+     }
+    },
+    {
+     "name": {
+      "de": "Treues Echo",
+      "en": "True Echo"
+     },
+     "text": {
+      "de": "Drei Tage, und sein Randpfeil zeigt aus jeder Entfernung.",
+      "en": "Three days, and its edge arrow points from any distance."
+     }
+    }
+   ]
+  },
+  "resonance.sight": {
+   "id": "resonance.sight",
+   "branch": 5,
+   "kind": "keystone",
+   "ring": 3,
+   "icon": "resonance.sense",
+   "angle": 300.0,
+   "local": 0,
+   "from": [
+    "resonance.view",
+    "resonance.eager"
+   ],
+   "name": {
+    "de": "Rissblick",
+    "en": "Rift Sight"
+   },
+   "hint": {
+    "de": "Der Riss sieht mehr als du.",
+    "en": "The rift sees more than you."
+   },
+   "lore": {
+    "de": "Wer lange genug hinsieht, sieht, was der Riss sieht: das Verborgene unter und hinter den Dingen.",
+    "en": "Whoever looks long enough sees what the rift sees: the hidden beneath and behind things."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Zauber",
+      "en": "Spell"
+     },
+     "text": {
+      "de": "Schaltet den Zauber Rissblick frei (Aura).",
+      "en": "Unlocks the spell Rift Sight (Aura)."
+     }
+    }
+   ],
+   "spell": "rift_sight"
+  },
+  "seam.shape|dissolve": {
+   "id": "seam.shape|dissolve",
+   "branches": [
+    0,
+    1
+   ],
+   "kind": "seam",
+   "ring": 2.5,
+   "icon": "seam.shape|dissolve",
+   "angle": 30.0,
+   "from": [
+    "shape.forms",
+    "dissolve.harvest"
+   ],
+   "name": {
+    "de": "Umformen",
+    "en": "Reshape"
+   },
+   "hint": {
+    "de": "Formen und Auflösen in einer Bewegung.",
+    "en": "Shaping and dissolving in one motion."
+   },
+   "lore": {
+    "de": "Formen und Auflösen sind dieselbe Bewegung in zwei Richtungen.",
+    "en": "Shaping and dissolving are the same motion in two directions."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Umformen",
+      "en": "Reshape"
+     },
+     "text": {
+      "de": "Was die Schlinge umschließt, wandert in einem Zug an den Zielort. Kostet Energie wie Auflösen.",
+      "en": "What the loop encloses moves to the target in one stroke. Costs energy like dissolving."
+     }
+    }
+   ],
+   "spell": "reshape"
+  },
+  "seam.dissolve|fight": {
+   "id": "seam.dissolve|fight",
+   "branches": [
+    1,
+    2
+   ],
+   "kind": "seam",
+   "ring": 2.5,
+   "icon": "seam.dissolve|fight",
+   "angle": 90.0,
+   "from": [
+    "dissolve.sieve",
+    "fight.wedge"
+   ],
+   "name": {
+    "de": "Splitterstoß",
+    "en": "Shard Burst"
+   },
+   "hint": {
+    "de": "Gelöste Materie hat Wucht.",
+    "en": "Dissolved matter has force."
+   },
+   "lore": {
+    "de": "Gelöste Materie hat Wucht, bevor sie im Gedächtnis ankommt.",
+    "en": "Dissolved matter has force before it reaches memory."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Splitterstoß",
+      "en": "Shard Burst"
+     },
+     "text": {
+      "de": "Auflösen direkt neben Gegnern schleudert Splitter: Schaden je gelöster Stufe.",
+      "en": "Dissolving right next to enemies hurls shards: damage per dissolved step."
+     }
+    }
+   ]
+  },
+  "seam.fight|body": {
+   "id": "seam.fight|body",
+   "branches": [
+    2,
+    3
+   ],
+   "kind": "seam",
+   "ring": 2.5,
+   "icon": "seam.fight|body",
+   "angle": 150.0,
+   "from": [
+    "fight.thread",
+    "body.step"
+   ],
+   "name": {
+    "de": "Rissschild",
+    "en": "Rift Shield"
+   },
+   "hint": {
+    "de": "Den Riss vor sich halten.",
+    "en": "Hold the rift in front of you."
+   },
+   "lore": {
+    "de": "Abwehr ist keine Fokusform. Sie ist der Körper, der den Riss vor sich hält.",
+    "en": "Defense is not a focus form. It is the body holding the rift before it."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Rissschild",
+      "en": "Rift Shield"
+     },
+     "text": {
+      "de": "Gehalten fängt er einen Treffer ab. Im letzten Moment gehoben wirft er den Angreifer zurück.",
+      "en": "Held, it catches a hit. Raised at the last moment, it throws the attacker back."
+     }
+    }
+   ],
+   "spell": "rift_shield"
+  },
+  "seam.body|bind": {
+   "id": "seam.body|bind",
+   "branches": [
+    3,
+    4
+   ],
+   "kind": "seam",
+   "ring": 2.5,
+   "icon": "seam.body|bind",
+   "angle": 210.0,
+   "from": [
+    "body.fall",
+    "bind.quick"
+   ],
+   "name": {
+    "de": "Gleichschritt",
+    "en": "In Step"
+   },
+   "hint": {
+    "de": "Ein Band wirkt in beide Richtungen.",
+    "en": "A bond works both ways."
+   },
+   "lore": {
+    "de": "Ein Band wirkt in beide Richtungen: Der Gefährte folgt dir, und du gehst leichter.",
+    "en": "A bond works both ways: the companion follows you, and you move more easily."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Gleichschritt",
+      "en": "In Step"
+     },
+     "text": {
+      "de": "Der Gefährte hält bei Sprint, Schwimmen und Gleiten mit. Neben ihm kostet ein Klimmzug die Hälfte.",
+      "en": "The companion keeps up when you sprint, swim and glide. Beside it a pull-up costs half."
+     }
+    }
+   ]
+  },
+  "seam.bind|resonance": {
+   "id": "seam.bind|resonance",
+   "branches": [
+    4,
+    5
+   ],
+   "kind": "seam",
+   "ring": 2.5,
+   "icon": "seam.bind|resonance",
+   "angle": 270.0,
+   "from": [
+    "bind.calm",
+    "resonance.view"
+   ],
+   "name": {
+    "de": "Seelenruf",
+    "en": "Soul Call"
+   },
+   "hint": {
+    "de": "Dein Gefährte spürt mehr als du.",
+    "en": "Your companion senses more than you."
+   },
+   "lore": {
+    "de": "Fragment-Wesen tragen einen Splitter eines Uralten in sich. Sie spüren, was ihm gehört.",
+    "en": "Fragment beings carry a shard of an Ancient. They sense what belongs to it."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Seelenruf",
+      "en": "Soul Call"
+     },
+     "text": {
+      "de": "Schickt den Gefährten los. Er spürt den nächsten Rissrest oder die nächste Spur auf.",
+      "en": "Sends the companion off. It tracks down the nearest rift remnant or trace."
+     }
+    }
+   ],
+   "spell": "soul_call"
+  },
+  "seam.resonance|shape": {
+   "id": "seam.resonance|shape",
+   "branches": [
+    5,
+    0
+   ],
+   "kind": "seam",
+   "ring": 2.5,
+   "icon": "seam.resonance|shape",
+   "angle": 330.0,
+   "from": [
+    "resonance.eager",
+    "shape.lasso"
+   ],
+   "name": {
+    "de": "Abdruck",
+    "en": "Imprint Seal"
+   },
+   "hint": {
+    "de": "Das Werkzeug erinnert sich.",
+    "en": "The tool remembers."
+   },
+   "lore": {
+    "de": "Das Werkzeug erinnert sich an Materie. Mit Übung erinnert es sich auch an Formen.",
+    "en": "The tool remembers matter. With practice it also remembers shapes."
+   },
+   "stages": [
+    {
+     "name": {
+      "de": "Abdruck",
+      "en": "Imprint Seal"
+     },
+     "text": {
+      "de": "Merkt sich eine gebaute Form (bis 4 × 4 Felder) und setzt sie an anderer Stelle aus Materie erneut.",
+      "en": "Remembers a built shape (up to 4 by 4 squares) and places it again elsewhere from matter."
+     }
+    }
+   ],
+   "spell": "imprint"
+  }
+ },
+ "spells": {
+  "break_wave": {
+   "id": "break_wave",
+   "form": "burst",
+   "role": "area",
+   "source": {
+    "node": "dissolve.wave"
+   },
+   "icon": "dissolve.burst",
+   "name": {
+    "de": "Bruchwelle",
+    "en": "Break Wave"
+   },
+   "text": {
+    "de": "Ein Ring von 3 m um den Zielpunkt löst eine Stufe auf, gibt die Materie und lässt Wesen taumeln.",
+    "en": "A ring of 3 m around the target dissolves one step, yields the matter and makes beings stagger."
+   },
+   "levels": [
+    {
+     "de": "Der Ring misst 4 m.",
+     "en": "The ring measures 4 m."
+    },
+    {
+     "de": "Die Welle löst zwei Stufen tief auf.",
+     "en": "The wave dissolves two steps deep."
+    },
+    {
+     "de": "Der Ring misst 5 m.",
+     "en": "The ring measures 5 m."
+    },
+    {
+     "de": "Nimmt Bäume und Felsen im Ring mit.",
+     "en": "Takes trees and rocks in the ring along."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Bewuchs wächst im Ring nach.",
+     "en": "Vegetation regrows in the ring."
+    },
+    "earth": {
+     "de": "Der Ring ist ein Feld breiter.",
+     "en": "The ring is one square wider."
+    },
+    "water": {
+     "de": "Spült Gegner aus dem Ring.",
+     "en": "Washes enemies out of the ring."
+    },
+    "flame": {
+     "de": "Verbrennt Bewuchs und setzt Wesen in Brand.",
+     "en": "Burns vegetation and sets beings on fire."
+    },
+    "frost": {
+     "de": "Schnee und Eis geben 50 % mehr.",
+     "en": "Snow and ice give 50 percent more."
+    }
+   },
+   "socket": {
+    "de": "Sedimentkern: Taumeln dauert doppelt so lang · Glimmender Splitter: Brand springt auf Nachbarn über.",
+    "en": "Sediment Core: staggering lasts twice as long · Glimmering Shard: burning jumps to neighbors."
+   },
+   "fusion": {
+    "de": "Mit Rissblick: Echolot, die Welle zeigt Hohlräume darunter.",
+    "en": "With Rift Sight: echo sounding, the wave shows hollows below."
+   },
+   "companion": {
+    "de": "Kiesel-Molch: rollt mit der Welle und rammt.",
+    "en": "Pebble Newt: rolls with the wave and rams."
+   },
+   "combo": {
+    "de": "Aus dem Gleiten gewirkt: Landestoß mit doppeltem Radius.",
+    "en": "Cast from a glide: landing burst with double radius."
+   },
+   "chain": {
+    "de": "Wucht-Kette: der dritte Wuchtschlag löst die Welle ohne Energiekosten aus.",
+    "en": "Force chain: the third Force strike triggers the wave at no energy cost."
+   }
+  },
+  "discharge": {
+   "id": "discharge",
+   "form": "burst",
+   "role": "form",
+   "source": {
+    "node": "fight.discharge"
+   },
+   "icon": "fight.blade",
+   "name": {
+    "de": "Rissentladung",
+    "en": "Rift Discharge"
+   },
+   "text": {
+    "de": "Geladener Angriff (1 Sekunde halten). Klinge: Durchstoß 5 m durch alle Gegner. Wucht: Schockring 3 m. Faden: Wirbel, der alles in 4 m fesselt. Splitter: Speer 14 m weit.",
+    "en": "Charged attack (hold 1 second). Blade: pierce 5 m through all enemies. Force: shock ring 3 m. Thread: whirl that binds everything within 4 m. Shard: spear 14 m long."
+   },
+   "levels": [
+    {
+     "de": "Lädt in 0,8 Sekunden.",
+     "en": "Charges in 0.8 seconds."
+    },
+    {
+     "de": "Die Entladung richtet 25 % mehr Schaden an.",
+     "en": "The discharge deals 25 percent more damage."
+    },
+    {
+     "de": "Kostet die Energie von 6 statt 8 Hieben.",
+     "en": "Costs the energy of 6 instead of 8 slashes."
+    },
+    {
+     "de": "Hält eine zweite Ladung.",
+     "en": "Holds a second charge."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Wurzeln halten Getroffene 2 Sekunden.",
+     "en": "Roots hold targets for 2 seconds."
+    },
+    "earth": {
+     "de": "Wirft Getroffene um.",
+     "en": "Knocks targets over."
+    },
+    "water": {
+     "de": "Löscht und stößt weit zurück.",
+     "en": "Extinguishes and pushes far back."
+    },
+    "flame": {
+     "de": "Setzt in Brand.",
+     "en": "Sets on fire."
+    },
+    "frost": {
+     "de": "Verlangsamt.",
+     "en": "Slows."
+    }
+   },
+   "socket": {
+    "de": "Frostdaune: friert 1 Sekunde ein statt zu verlangsamen · Glimmender Splitter: Brand hält doppelt so lang.",
+    "en": "Frost Down: freezes for 1 second instead of slowing · Glimmering Shard: burning lasts twice as long."
+   },
+   "fusion": {
+    "de": "Mit Rissschild: Konter, ein abgefangener Treffer lädt die Entladung sofort.",
+    "en": "With Rift Shield: counter, a caught hit charges the discharge at once."
+   },
+   "companion": {
+    "de": "Fadenfuchs: greift das getroffene Ziel mit an.",
+    "en": "Threadfox: joins in attacking the target hit."
+   },
+   "combo": {
+    "de": "Faden-Zug, dann Rissentladung: herangezogene Wesen nehmen doppelten Schaden.",
+    "en": "Thread Pull, then Rift Discharge: beings pulled in take double damage."
+   },
+   "chain": {
+    "de": "Abschluss jeder Kette: nach dem dritten Treffer in Folge ist sie sofort geladen.",
+    "en": "Finish of every chain: after the third hit in a row it is charged at once."
+   }
+  },
+  "earth_thrust": {
+   "id": "earth_thrust",
+   "form": "burst",
+   "role": "area",
+   "source": {
+    "element": "earth"
+   },
+   "icon": "spell.earth_thrust",
+   "name": {
+    "de": "Erdstoß",
+    "en": "Earth Thrust"
+   },
+   "text": {
+    "de": "Hebt den Boden zu einem Wall oder verdichtet ihn; wirft Wesen um.",
+    "en": "Raises the ground into a wall or compacts it. Knocks beings over."
+   }
+  },
+  "ember_breath": {
+   "id": "ember_breath",
+   "form": "burst",
+   "role": "area",
+   "source": {
+    "element": "flame"
+   },
+   "icon": "spell.ember_breath",
+   "name": {
+    "de": "Glutatem",
+    "en": "Ember Breath"
+   },
+   "text": {
+    "de": "Brennt Bewuchs weg, härtet Lehm zu Ziegel, setzt in Brand.",
+    "en": "Burns away vegetation, hardens clay into brick, sets on fire."
+   }
+  },
+  "reshape": {
+   "id": "reshape",
+   "form": "drawing",
+   "role": "build",
+   "source": {
+    "node": "seam.shape|dissolve"
+   },
+   "icon": "seam.shape|dissolve",
+   "name": {
+    "de": "Umformen",
+    "en": "Reshape"
+   },
+   "text": {
+    "de": "Was die Schlinge umschließt, wandert in einem Zug an den Zielort.",
+    "en": "What the loop encloses moves to the target in one stroke."
+   },
+   "levels": [
+    {
+     "de": "Die Schlinge darf doppelt so groß sein.",
+     "en": "The loop may be twice as large."
+    },
+    {
+     "de": "Versetzt die Materie doppelt so weit.",
+     "en": "Moves the matter twice as far."
+    },
+    {
+     "de": "Kostet ein Viertel weniger Energie.",
+     "en": "Costs a quarter less energy."
+    },
+    {
+     "de": "Kostet nur die halbe Energie.",
+     "en": "Costs only half the energy."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Versetzt Bewuchs mit.",
+     "en": "Moves vegetation along."
+    },
+    "earth": {
+     "de": "Verdichtet beim Absetzen: härter.",
+     "en": "Compacts when set down: harder."
+    },
+    "water": {
+     "de": "Nimmt Wasser mit.",
+     "en": "Takes water along."
+    },
+    "flame": {
+     "de": "Brennt die Kanten glatt.",
+     "en": "Burns the edges smooth."
+    },
+    "frost": {
+     "de": "Versetzt Eis, ohne dass es bricht.",
+     "en": "Moves ice without it breaking."
+    }
+   },
+   "socket": {
+    "de": "Lehm: formt weicher (Rundungen) · Obsidian: scharfe Kanten.",
+    "en": "Clay: shapes softer (curves) · Obsidian: sharp edges."
+   },
+   "fusion": {
+    "de": "Mit Abdruck: Umzug, die Form wird am Ziel aus dem Abdruck ergänzt.",
+    "en": "With Imprint Seal: move, the imprint completes the shape at the target."
+   },
+   "companion": {
+    "de": "Kiesel-Molch: schiebt mit, weitere Strecke.",
+    "en": "Pebble Newt: pushes along, longer distance."
+   },
+   "combo": {
+    "de": "Bruchwelle, dann Umformen: die gelöste Materie wird sofort wieder gesetzt.",
+    "en": "Break Wave, then Reshape: the dissolved matter is placed again at once."
+   }
+  },
+  "rift_bridge": {
+   "id": "rift_bridge",
+   "form": "drawing",
+   "role": "movement",
+   "source": {
+    "node": "shape.bridge"
+   },
+   "icon": "shape.bridge",
+   "name": {
+    "de": "Rissbrücke",
+    "en": "Rift Bridge"
+   },
+   "text": {
+    "de": "Eine gezogene Linie wird zu einer begehbaren Bahn aus Rissenergie: 12 m lang, 20 Sekunden.",
+    "en": "A drawn line becomes a walkable path of rift energy: 12 m long, 20 seconds."
+   },
+   "levels": [
+    {
+     "de": "Die Bahn wird 16 m lang.",
+     "en": "The path becomes 16 m long."
+    },
+    {
+     "de": "Die Bahn hält 30 Sekunden.",
+     "en": "The path lasts 30 seconds."
+    },
+    {
+     "de": "Die Bahn trägt auch Wesen und Gefährten.",
+     "en": "The path also carries beings and companions."
+    },
+    {
+     "de": "Die Bahn bleibt, solange du darauf stehst.",
+     "en": "The path stays as long as you stand on it."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Wurzelsteg, hält doppelt so lang.",
+     "en": "Root walkway, lasts twice as long."
+    },
+    "earth": {
+     "de": "Bricht nicht unter Treffern, trägt schwere Wesen.",
+     "en": "Does not break under hits, carries heavy beings."
+    },
+    "water": {
+     "de": "Löscht Feuer, über Wasser schwimmt sie.",
+     "en": "Puts out fire, floats on water."
+    },
+    "flame": {
+     "de": "Glutbahn: verbrennt Gegner, die sie betreten.",
+     "en": "Ember path: burns enemies who step on it."
+    },
+    "frost": {
+     "de": "Über Wasser gezogen friert sie es zu begehbarem Eis, das bis zum Morgen bleibt.",
+     "en": "Drawn over water it freezes it into walkable ice that stays until morning."
+    }
+   },
+   "socket": {
+    "de": "Glas: doppelt so lang, halb so haltbar · Stein: bekommt ein Geländer · Holz: halbe Energiekosten.",
+    "en": "Glass: twice as long, half as durable · Stone: gets a railing · Wood: half the energy cost."
+   },
+   "fusion": {
+    "de": "Mit Abdruck: Stehende Brücke, die Bahn wird aus Materie fest gebaut.",
+    "en": "With Imprint Seal: standing bridge, the path is built firmly from matter."
+   },
+   "companion": {
+    "de": "Fadenfuchs: läuft voraus und verlängert die Bahn um 4 m.",
+    "en": "Threadfox: runs ahead and extends the path by 4 m."
+   },
+   "combo": {
+    "de": "Rissbrücke, dann Rissentladung: die Entladung läuft die ganze Bahn entlang.",
+    "en": "Rift Bridge, then Rift Discharge: the discharge runs along the whole path."
+   }
+  },
+  "root_grip": {
+   "id": "root_grip",
+   "form": "drawing",
+   "role": "control",
+   "source": {
+    "element": "nature"
+   },
+   "icon": "spell.root_grip",
+   "name": {
+    "de": "Wurzelgriff",
+    "en": "Root Grip"
+   },
+   "text": {
+    "de": "Lässt entlang einer Linie Wurzeln wachsen: als Steg über Lücken oder als Ranken, die Wesen festhalten.",
+    "en": "Lets roots grow along a line: as a walkway over gaps or as vines that hold beings."
+   }
+  },
+  "scoop": {
+   "id": "scoop",
+   "form": "drawing",
+   "role": "build",
+   "source": {
+    "element": "water"
+   },
+   "icon": "spell.scoop",
+   "name": {
+    "de": "Schöpfen",
+    "en": "Scoop"
+   },
+   "text": {
+    "de": "Bewegt Wasser entlang einer Linie, weicht Boden auf, löscht.",
+    "en": "Moves water along a line, softens ground, extinguishes."
+   }
+  },
+  "frost_breath": {
+   "id": "frost_breath",
+   "form": "aura",
+   "role": "control",
+   "source": {
+    "element": "frost"
+   },
+   "icon": "spell.frost_breath",
+   "name": {
+    "de": "Eishauch",
+    "en": "Frost Breath"
+   },
+   "text": {
+    "de": "Friert Wasser um dich zu begehbarem Eis, verlangsamt Wesen.",
+    "en": "Freezes water around you into walkable ice, slows beings."
+   }
+  },
+  "glide": {
+   "id": "glide",
+   "form": "aura",
+   "role": "movement",
+   "source": {
+    "node": "body.glide"
+   },
+   "icon": "body.glide",
+   "name": {
+    "de": "Gleiten",
+    "en": "Glide"
+   },
+   "text": {
+    "de": "Sanftes Sinken: bremst den Fall (kein Fallschaden), kommt wenig voran, lässt sich etwas steuern und zieht Rissenergie, solange es dauert. Ist die Energie leer, fällst du normal.",
+    "en": "Gentle sinking: slows the fall (no fall damage), makes little headway, can be steered a bit and drains rift energy while it lasts. When the energy is empty, you fall normally."
+   },
+   "levels": [
+    {
+     "de": "Gleiten zieht 20 % weniger Energie.",
+     "en": "Gliding draws 20 percent less energy."
+    },
+    {
+     "de": "Gleiten lässt sich besser steuern.",
+     "en": "Gliding steers better."
+    },
+    {
+     "de": "Du sinkst langsamer.",
+     "en": "You sink more slowly."
+    },
+    {
+     "de": "Ein Aufwind je Gleiten, zwei Meter hinauf.",
+     "en": "One updraft per glide, two meters up."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Über Bäumen und Wiesen halbe Energiekosten.",
+     "en": "Over trees and meadows half the energy cost."
+    },
+    "earth": {
+     "de": "Die Landung staubt, Gegner ringsum taumeln.",
+     "en": "The landing raises dust, enemies around you stagger."
+    },
+    "water": {
+     "de": "Über Wasser trägt die Gischt: zwei Sekunden ohne Sinken.",
+     "en": "Over water the spray carries you: two seconds without sinking."
+    },
+    "flame": {
+     "de": "Über Lava und Feuer hebt dich die Hitze.",
+     "en": "Over lava and fire the heat lifts you."
+    },
+    "frost": {
+     "de": "Lautlos: Wesen bemerken dich nicht.",
+     "en": "Silent: beings do not notice you."
+    }
+   },
+   "socket": {
+    "de": "Frostdaune: sinkt noch langsamer · Rift-Essenz: der erste Meter kostet keine Energie.",
+    "en": "Frost Down: sinks even more slowly · Rift essence: the first meter costs no energy."
+   },
+   "fusion": {
+    "de": "Mit Rissblick: Falkenblick, im Gleiten siehst du Rissreste weithin.",
+    "en": "With Rift Sight: hawk sight, while gliding you see rift remnants far away."
+   },
+   "companion": {
+    "de": "Eisschnepfe: trägt dich einmal je Gleiten ein Stück hinauf.",
+    "en": "Frost Snipe: carries you up a bit once per glide."
+   },
+   "combo": {
+    "de": "Gleiten, dann Bruchwelle im Landen: Landestoß.",
+    "en": "Glide, then Break Wave on landing: landing burst."
+   }
+  },
+  "matter_pull": {
+   "id": "matter_pull",
+   "form": "aura",
+   "role": "build",
+   "source": {
+    "find": true
+   },
+   "icon": "spell.matter_pull",
+   "name": {
+    "de": "Materiesog",
+    "en": "Matter Pull"
+   },
+   "text": {
+    "de": "Zieht lose Materie, Beute und Echo-Würfel in 8 m zu dir.",
+    "en": "Pulls loose matter, loot and echo cubes within 8 m to you."
+   }
+  },
+  "rift_shield": {
+   "id": "rift_shield",
+   "form": "aura",
+   "role": "defence",
+   "source": {
+    "node": "seam.fight|body"
+   },
+   "icon": "seam.fight|body",
+   "name": {
+    "de": "Rissschild",
+    "en": "Rift Shield"
+   },
+   "text": {
+    "de": "Gehalten fängt er einen Treffer ab; im letzten Moment gehoben wirft er den Angreifer zurück.",
+    "en": "Held, it catches a hit. Raised at the last moment, it throws the attacker back."
+   },
+   "levels": [
+    {
+     "de": "Fängt zwei Treffer ab.",
+     "en": "Catches two hits."
+    },
+    {
+     "de": "Das Zeitfenster für den Rückwurf ist doppelt so lang.",
+     "en": "The time window for the throw back is twice as long."
+    },
+    {
+     "de": "Kostet ein Viertel weniger Energie.",
+     "en": "Costs a quarter less energy."
+    },
+    {
+     "de": "Schützt auch den Gefährten.",
+     "en": "Also protects the companion."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Dornen: Angreifer nehmen Schaden.",
+     "en": "Thorns: attackers take damage."
+    },
+    "earth": {
+     "de": "Kein Rückstoß für dich.",
+     "en": "No recoil for you."
+    },
+    "water": {
+     "de": "Löscht Brand auf dir.",
+     "en": "Puts out fire on you."
+    },
+    "flame": {
+     "de": "Angreifer brennen.",
+     "en": "Attackers burn."
+    },
+    "frost": {
+     "de": "Angreifer werden langsam.",
+     "en": "Attackers slow down."
+    }
+   },
+   "socket": {
+    "de": "Obsidian: hält einen Treffer mehr · Glas: spiegelt Geschosse zurück.",
+    "en": "Obsidian: holds one more hit · Glass: reflects projectiles back."
+   },
+   "fusion": {
+    "de": "Mit Rissentladung: Konter.",
+    "en": "With Rift Discharge: counter."
+   },
+   "companion": {
+    "de": "Kiesel-Molch: rollt sich vor dir ein und fängt mit ab.",
+    "en": "Pebble Newt: curls up in front of you and blocks too."
+   },
+   "combo": {
+    "de": "Schild im letzten Moment, dann Hieb: der Hieb trifft kritisch.",
+    "en": "Shield at the last moment, then slash: the slash hits critically."
+   },
+   "chain": {
+    "de": "Schild im Takt: nach einem abgefangenen Treffer zählt dein nächster Hieb als dritter der Kette.",
+    "en": "Shield in time: after a caught hit your next slash counts as the third of the chain."
+   }
+  },
+  "rift_sight": {
+   "id": "rift_sight",
+   "form": "aura",
+   "role": "sense",
+   "source": {
+    "node": "resonance.sight"
+   },
+   "icon": "resonance.sense",
+   "name": {
+    "de": "Rissblick",
+    "en": "Rift Sight"
+   },
+   "text": {
+    "de": "Ein Puls, der zehn Sekunden lang das Verborgene in 20 m zeigt: Rissreste, Spuren, Hohlräume und Wesen hinter Wänden.",
+    "en": "A pulse that shows the hidden within 20 m for ten seconds: rift remnants, traces, hollows and beings behind walls."
+   },
+   "levels": [
+    {
+     "de": "Der Puls reicht 30 m weit.",
+     "en": "The pulse reaches 30 m."
+    },
+    {
+     "de": "Der Puls hält 15 Sekunden.",
+     "en": "The pulse lasts 15 seconds."
+    },
+    {
+     "de": "Zeigt auch die Art eines Wesens und sein Element.",
+     "en": "Also shows a being's kind and element."
+    },
+    {
+     "de": "Markiert Gefundenes auf der Karte.",
+     "en": "Marks finds on the map."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Zeigt Wesen und ihre Fährten.",
+     "en": "Shows beings and their trails."
+    },
+    "earth": {
+     "de": "Zeigt Hohlräume und Einschlüsse im Fels.",
+     "en": "Shows hollows and deposits in the rock."
+    },
+    "water": {
+     "de": "Zeigt Wasseradern und was unter Wasser liegt.",
+     "en": "Shows water veins and what lies under water."
+    },
+    "flame": {
+     "de": "Zeigt Wärme: Wesen, Lava, Glut.",
+     "en": "Shows warmth: beings, lava, embers."
+    },
+    "frost": {
+     "de": "Zeigt Konserviertes: alte Spuren im Eis und Schnee.",
+     "en": "Shows preserved things: old traces in ice and snow."
+    }
+   },
+   "socket": {
+    "de": "Kristallstein: doppelte Reichweite · Rift-Essenz: der Puls hält doppelt so lang.",
+    "en": "Crystal stone: double range · Rift essence: the pulse lasts twice as long."
+   },
+   "fusion": {
+    "de": "Mit Bruchwelle: Echolot · mit Gleiten: Falkenblick.",
+    "en": "With Break Wave: echo sounding · with Glide: hawk sight."
+   },
+   "companion": {
+    "de": "Fadenfuchs: wittert mit, zeigt das nächste Wesen als Randpfeil.",
+    "en": "Threadfox: sniffs along, shows the nearest being as an edge arrow."
+   },
+   "combo": {
+    "de": "Rissblick, dann Auflösen: markierte Einschlüsse geben einen Bonus.",
+    "en": "Rift Sight, then dissolving: marked deposits give a bonus."
+   }
+  },
+  "lure": {
+   "id": "lure",
+   "form": "call",
+   "role": "control",
+   "source": {
+    "node": "bind.lure"
+   },
+   "icon": "bind.lure",
+   "name": {
+    "de": "Lockruf",
+    "en": "Lure"
+   },
+   "text": {
+    "de": "Ein Ruf, der wilde Wesen in 12 m heranlockt und feindliche drei Sekunden beruhigt.",
+    "en": "A call that lures wild beings within 12 m and calms hostile ones for three seconds."
+   },
+   "levels": [
+    {
+     "de": "Der Ruf reicht 16 m weit.",
+     "en": "The call reaches 16 m."
+    },
+    {
+     "de": "Der Ruf beruhigt fünf Sekunden lang.",
+     "en": "The call calms for five seconds."
+    },
+    {
+     "de": "Der Ruf lockt zwei Wesen.",
+     "en": "The call lures two beings."
+    },
+    {
+     "de": "Beruhigte Wesen greifen die Schlinge nicht an.",
+     "en": "Calmed beings do not attack the loop."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Naturwesen folgen dir danach eine Weile.",
+     "en": "Nature beings follow you for a while afterward."
+    },
+    "earth": {
+     "de": "Erdwesen rollen sich aus.",
+     "en": "Earth beings uncurl."
+    },
+    "water": {
+     "de": "Wasserwesen kommen aus dem Wasser.",
+     "en": "Water beings come out of the water."
+    },
+    "flame": {
+     "de": "Flammenwesen lassen von ihrer Beute ab.",
+     "en": "Flame beings let go of their prey."
+    },
+    "frost": {
+     "de": "Frostwesen verlassen ihren Lauerplatz.",
+     "en": "Frost beings leave their lurking place."
+    }
+   },
+   "socket": {
+    "de": "Kein Material-Sockel: Rufe tragen einen Gefährten-Sockel.",
+    "en": "No material socket: Calls carry a companion socket."
+   },
+   "fusion": {
+    "de": "Mit Lichtkeim: Leuchtfeuer, der Keim ruft von selbst alle paar Sekunden.",
+    "en": "With Light Seed: beacon, the seed calls by itself every few seconds."
+   },
+   "companion": {
+    "de": "Moosling: sein Ruf klingt mit, die Reichweite verdoppelt sich.",
+    "en": "Moosling: its call joins in, the range doubles."
+   },
+   "combo": {
+    "de": "Lockruf, dann Schlinge: die erste Schlaufe zählt doppelt.",
+    "en": "Lure, then loop: the first loop counts double."
+   },
+   "chain": {
+    "de": "Faden-Kette: zwei Fadentreffer, dann Lockruf: das Wesen kommt bis vor deine Füße.",
+    "en": "Thread chain: two thread hits, then Lure: the being comes right up to your feet."
+   }
+  },
+  "soul_call": {
+   "id": "soul_call",
+   "form": "call",
+   "role": "sense",
+   "source": {
+    "node": "seam.bind|resonance"
+   },
+   "icon": "seam.bind|resonance",
+   "name": {
+    "de": "Seelenruf",
+    "en": "Soul Call"
+   },
+   "text": {
+    "de": "Schickt den Gefährten los; er spürt den nächsten Rissrest oder die nächste Spur auf und zeigt die Richtung.",
+    "en": "Sends the companion out. It tracks down the nearest rift remnant or trace and shows the direction."
+   },
+   "levels": [
+    {
+     "de": "Der Gefährte sucht doppelt so weit.",
+     "en": "The companion searches twice as far."
+    },
+    {
+     "de": "Findet auch Wesen einer gewählten Art.",
+     "en": "Also finds beings of a chosen species."
+    },
+    {
+     "de": "Der Gefährte sucht dreimal so weit.",
+     "en": "The companion searches three times as far."
+    },
+    {
+     "de": "Der Gefährte bringt kleine Funde mit.",
+     "en": "The companion brings back small finds."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Findet seltene Pflanzen.",
+     "en": "Finds rare plants."
+    },
+    "earth": {
+     "de": "Findet Einschlüsse im Fels.",
+     "en": "Finds deposits in the rock."
+    },
+    "water": {
+     "de": "Findet Quellen.",
+     "en": "Finds springs."
+    },
+    "flame": {
+     "de": "Findet Glutnester.",
+     "en": "Finds ember nests."
+    },
+    "frost": {
+     "de": "Findet Konserviertes im Eis.",
+     "en": "Finds preserved things in ice."
+    }
+   },
+   "socket": {
+    "de": "Kein Material-Sockel.",
+    "en": "No material socket."
+   },
+   "fusion": {
+    "de": "Mit Rissblick: der Gefährte trägt den Blick mit sich.",
+    "en": "With Rift Sight: the companion carries the sight along."
+   },
+   "companion": {
+    "de": "Jeder Gefährte sucht nach seiner Art: der Moosling Spuren Sylvaroths.",
+    "en": "Every companion searches for its kind: the Moosling traces of Sylvaroth."
+   },
+   "combo": {
+    "de": "Seelenruf, dann Heimruf: der Gefährte bringt dich zu seinem Fund.",
+    "en": "Soul Call, then Home Call: the companion brings you to its find."
+   }
+  },
+  "home_call": {
+   "id": "home_call",
+   "form": "seal",
+   "role": "movement",
+   "source": {
+    "find": true
+   },
+   "icon": "spell.home_call",
+   "name": {
+    "de": "Heimruf",
+    "en": "Home Call"
+   },
+   "text": {
+    "de": "Bringt dich zum eigenen Risskern zurück. Kostet die gesamte Rissenergie.",
+    "en": "Brings you back to your own rift core. Costs all your rift energy."
+   }
+  },
+  "imprint": {
+   "id": "imprint",
+   "form": "seal",
+   "role": "build",
+   "source": {
+    "node": "seam.resonance|shape"
+   },
+   "icon": "seam.resonance|shape",
+   "name": {
+    "de": "Abdruck",
+    "en": "Imprint Seal"
+   },
+   "text": {
+    "de": "Merkt sich eine gebaute Form bis 4 × 4 Felder und setzt sie aus Materie erneut.",
+    "en": "Remembers a built shape up to 4 by 4 squares and places it again from matter."
+   },
+   "levels": [
+    {
+     "de": "Merkt sich Formen bis 6 × 6 Felder.",
+     "en": "Remembers shapes up to 6 by 6 squares."
+    },
+    {
+     "de": "Merkt sich Formen bis 8 × 8 Felder.",
+     "en": "Remembers shapes up to 8 by 8 squares."
+    },
+    {
+     "de": "Merkt sich auch Bauteile wie Türen und Fenster.",
+     "en": "Also remembers pieces such as doors and windows."
+    },
+    {
+     "de": "Hält drei gemerkte Formen zugleich.",
+     "en": "Holds three remembered shapes at once."
+    }
+   ],
+   "imprint": {
+    "nature": {
+     "de": "Abdrücke aus Holz kosten weniger.",
+     "en": "Imprints made of wood cost less."
+    },
+    "earth": {
+     "de": "Abdrücke aus Stein kosten weniger.",
+     "en": "Imprints made of stone cost less."
+    },
+    "water": {
+     "de": "Merkt sich auch Wasserläufe.",
+     "en": "Also remembers watercourses."
+    },
+    "flame": {
+     "de": "Merkt sich gebrannte Stoffe.",
+     "en": "Remembers fired materials."
+    },
+    "frost": {
+     "de": "Merkt sich Eis.",
+     "en": "Remembers ice."
+    }
+   },
+   "socket": {
+    "de": "Das Material im Sockel ersetzt beim Setzen das gemerkte Material.",
+    "en": "The material in the socket replaces the remembered material when placing."
+   },
+   "fusion": {
+    "de": "Mit Rissbrücke: Stehende Brücke · mit Umformen: Umzug.",
+    "en": "With Rift Bridge: standing bridge · with Reshape: move."
+   },
+   "companion": {
+    "de": "Moosling: bepflanzt den gesetzten Abdruck.",
+    "en": "Moosling: plants the placed imprint."
+   },
+   "combo": {
+    "de": "Rissblick, dann Abdruck: merkt sich auch Formen in Ruinen.",
+    "en": "Rift Sight, then Imprint Seal: also remembers shapes in ruins."
+   }
+  },
+  "light_seed": {
+   "id": "light_seed",
+   "form": "seal",
+   "role": "defence",
+   "source": {
+    "find": true
+   },
+   "icon": "spell.light_seed",
+   "name": {
+    "de": "Lichtkeim",
+    "en": "Light Seed"
+   },
+   "text": {
+    "de": "Pflanzt ein Licht, das eine Nacht lang leuchtet und feindliche Wesen fernhält wie eine Lampe.",
+    "en": "Plants a light that shines for one night and keeps hostile beings away like a lamp."
+   }
+  }
+ },
+ "lenses": [
+  0,
+  3,
+  5
+ ],
+ "core": [
+  {
+   "at": 0,
+   "lenses": 0,
+   "slots": 2
+  },
+  {
+   "at": 12,
+   "lenses": 1,
+   "slots": 2
+  },
+  {
+   "at": 30,
+   "lenses": 2,
+   "slots": 3
+  },
+  {
+   "at": 55,
+   "lenses": 2,
+   "slots": 4
+  },
+  {
+   "at": 80,
+   "lenses": 3,
+   "slots": 4
+  }
+ ],
+ "forms": [
+  {
+   "id": "burst",
+   "glyph": [
+    "...X...",
+    "X..X..X",
+    ".X.X.X.",
+    "..XXX..",
+    ".X.X.X.",
+    "X..X..X",
+    "...X..."
+   ],
+   "name": {
+    "de": "Stoß",
+    "en": "Burst"
+   },
+   "how": {
+    "de": "Sofort, vom Fokus aus.",
+    "en": "Instant, from the focus."
+   },
+   "mastery": {
+    "de": "10 % weniger Energie je Meisterschaftsstufe.",
+    "en": "10 percent less energy per mastery stage."
+   }
+  },
+  {
+   "id": "drawing",
+   "glyph": [
+    "......X",
+    ".....X.",
+    "..XX.X.",
+    ".X..X..",
+    ".X..X..",
+    "..XX...",
+    "......."
+   ],
+   "name": {
+    "de": "Zeichnung",
+    "en": "Drawing"
+   },
+   "how": {
+    "de": "Mit dem Werkzeug gezogen, wie eine Schlinge oder Linie.",
+    "en": "Drawn with the tool, like a loop or line."
+   },
+   "mastery": {
+    "de": "10 % längere Linie je Stufe.",
+    "en": "10 percent longer line per stage."
+   }
+  },
+  {
+   "id": "aura",
+   "glyph": [
+    "..XXX..",
+    ".X...X.",
+    "X..X..X",
+    "X.XXX.X",
+    "X..X..X",
+    ".X...X.",
+    "..XXX.."
+   ],
+   "name": {
+    "de": "Aura",
+    "en": "Aura"
+   },
+   "how": {
+    "de": "Um dich herum, solange du sie hältst.",
+    "en": "Around you, as long as you hold it."
+   },
+   "mastery": {
+    "de": "10 % längere Dauer je Stufe.",
+    "en": "10 percent longer duration per stage."
+   }
+  },
+  {
+   "id": "call",
+   "glyph": [
+    "X......",
+    "XX..X..",
+    "XXX..X.",
+    "XXX..X.",
+    "XXX..X.",
+    "XX..X..",
+    "X......"
+   ],
+   "name": {
+    "de": "Ruf",
+    "en": "Call"
+   },
+   "how": {
+    "de": "Auf Wesen und Gefährten gerichtet.",
+    "en": "Aimed at beings and companions."
+   },
+   "mastery": {
+    "de": "10 % größere Reichweite je Stufe.",
+    "en": "10 percent greater range per stage."
+   }
+  },
+  {
+   "id": "seal",
+   "glyph": [
+    "..XXX..",
+    ".X.X.X.",
+    "X..X..X",
+    "XXXXXXX",
+    "X..X..X",
+    ".X.X.X.",
+    "..XXX.."
+   ],
+   "name": {
+    "de": "Siegel",
+    "en": "Seal"
+   },
+   "how": {
+    "de": "An einem Ort platziert, bleibt dort.",
+    "en": "Placed at a spot, it stays there."
+   },
+   "mastery": {
+    "de": "Ein zweites Siegel gleichzeitig ab Stufe III, ein drittes ab V.",
+    "en": "A second seal at the same time from stage III, a third from V."
+   }
+  }
+ ],
+ "roles": {
+  "movement": {
+   "de": "Bewegung",
+   "en": "Movement"
+  },
+  "area": {
+   "de": "Fläche",
+   "en": "Area"
+  },
+  "form": {
+   "de": "Je Form",
+   "en": "By form"
+  },
+  "control": {
+   "de": "Kontrolle",
+   "en": "Control"
+  },
+  "sense": {
+   "de": "Wahrnehmung",
+   "en": "Perception"
+  },
+  "build": {
+   "de": "Bau",
+   "en": "Building"
+  },
+  "defence": {
+   "de": "Abwehr",
+   "en": "Defense"
+  }
+ },
+ "spellLevels": [
+  {
+   "uses": 25,
+   "cost": {
+    "de": "3 Rift-Essenz.",
+    "en": "3 rift essence."
+   }
+  },
+  {
+   "uses": 75,
+   "cost": {
+    "de": "6 Rift-Essenz und eine Fragment-Zutat (Glimmender Splitter, Frostdaune oder Sedimentkern).",
+    "en": "6 rift essence and a fragment ingredient (Glimmering Shard, Frost Down or Sediment Core)."
+   }
+  },
+  {
+   "uses": 150,
+   "cost": {
+    "de": "10 Rift-Essenz und 20 Einheiten eines verfeinerten Materials, das zum Zauber passt.",
+    "en": "10 rift essence and 20 units of a refined material that fits the spell."
+   }
+  },
+  {
+   "uses": 300,
+   "cost": {
+    "de": "15 Rift-Essenz und ein Zaubersplitter (Weltfund).",
+    "en": "15 rift essence and a spell shard (world find)."
+   }
+  }
+ ],
+ "strings": {
+  "FREE": {
+   "de": "{free} frei",
+   "en": "{free} free"
+  },
+  "CORE_RANK": {
+   "de": "{element} · {rank}",
+   "en": "{element} · {rank}"
+  },
+  "KNOWLEDGE": {
+   "de": "Wissen {have} / {all}",
+   "en": "Lore {have} / {all}"
+  },
+  "KIND_node": {
+   "de": "Knoten",
+   "en": "Node"
+  },
+  "KIND_keystone": {
+   "de": "Schlüssel",
+   "en": "Keystone"
+  },
+  "KIND_seam": {
+   "de": "Naht",
+   "en": "Seam"
+  },
+  "RING": {
+   "de": "Drehring",
+   "en": "Turning ring"
+  },
+  "RING_N": {
+   "de": "Ring {ring}",
+   "en": "Ring {ring}"
+  },
+  "STAGE": {
+   "de": "Stufe {rank} / {stages}",
+   "en": "Stage {rank} / {stages}"
+  },
+  "TAB_STAGES": {
+   "de": "Stufen",
+   "en": "Stages"
+  },
+  "TAB_LORE": {
+   "de": "Wissen",
+   "en": "Lore"
+  },
+  "HINT": {
+   "de": "Hinweis",
+   "en": "Hint"
+  },
+  "LORE": {
+   "de": "Wissen",
+   "en": "Lore"
+  },
+  "DEED": {
+   "de": "Ring {ring} öffnet sich durch:",
+   "en": "Ring {ring} opens by:"
+  },
+  "IMPRINT": {
+   "de": "Prägung · {element}",
+   "en": "Imprint · {element}"
+  },
+  "IMPRINT_SEALED": {
+   "de": "Diese Kraft schweigt noch.",
+   "en": "This force is still silent."
+  },
+  "SEALED": {
+   "de": "Versiegelt",
+   "en": "Sealed"
+  },
+  "BOND_OPEN": {
+   "de": "Bund offen",
+   "en": "Bond open"
+  },
+  "SEAL": {
+   "de": "Siegel",
+   "en": "Seal"
+  },
+  "TAKE": {
+   "de": "Setzen",
+   "en": "Spend"
+  },
+  "TO_SPELL": {
+   "de": "Zum Zauber",
+   "en": "To the spell"
+  },
+  "SPELLS": {
+   "de": "Zauber",
+   "en": "Spells"
+  },
+  "SPELL_BOOK": {
+   "de": "Zauberbuch",
+   "en": "Spell book"
+  },
+  "SLOTS": {
+   "de": "Plätze",
+   "en": "Slots"
+  },
+  "MASTERY": {
+   "de": "Meisterschaft",
+   "en": "Mastery"
+  },
+  "LEVEL": {
+   "de": "Stufe {level} / {max}",
+   "en": "Level {level} / {max}"
+  },
+  "USES": {
+   "de": "Einsätze {uses} / {needed}",
+   "en": "Uses {uses} / {needed}"
+  },
+  "NEXT_LEVEL": {
+   "de": "Nächste Stufe",
+   "en": "Next level"
+  },
+  "COST": {
+   "de": "Zutat",
+   "en": "Ingredient"
+  },
+  "MAX_LEVEL": {
+   "de": "Höchste Stufe erreicht.",
+   "en": "Highest level reached."
+  },
+  "CAST": {
+   "de": "Wirken",
+   "en": "Cast"
+  },
+  "LEVEL_UP": {
+   "de": "Aufstieg",
+   "en": "Level up"
+  },
+  "EQUIP": {
+   "de": "Ausrüsten",
+   "en": "Equip"
+  },
+  "UNEQUIP": {
+   "de": "Ablegen",
+   "en": "Unequip"
+  },
+  "IN_ELEMENT_MODE": {
+   "de": "Liegt im Element-Modus des Werkzeugs.",
+   "en": "Lies in the tool's Element mode."
+  },
+  "TAB_LEVEL": {
+   "de": "Stufe",
+   "en": "Level"
+  },
+  "TAB_SOCKET": {
+   "de": "Sockel",
+   "en": "Socket"
+  },
+  "TAB_BOND": {
+   "de": "Bund",
+   "en": "Bond"
+  },
+  "TAB_COMBO": {
+   "de": "Kombo",
+   "en": "Combo"
+  },
+  "SOCKET": {
+   "de": "Sockel",
+   "en": "Socket"
+  },
+  "FUSION": {
+   "de": "Verschmelzung",
+   "en": "Fusion"
+  },
+  "COMPANION": {
+   "de": "Gefährte",
+   "en": "Companion"
+  },
+  "COMBO": {
+   "de": "Abfolge",
+   "en": "Sequence"
+  },
+  "CHAIN": {
+   "de": "Kette",
+   "en": "Chain"
+  },
+  "SOURCE_node": {
+   "de": "Aus dem Geflecht",
+   "en": "From the weave"
+  },
+  "SOURCE_element": {
+   "de": "Aus dem Kern",
+   "en": "From the core"
+  },
+  "SOURCE_find": {
+   "de": "Weltfund",
+   "en": "World find"
+  },
+  "UNKNOWN_node": {
+   "de": "Ein Knoten im Geflecht schaltet diesen Zauber frei.",
+   "en": "A node in the weave unlocks this spell."
+  },
+  "UNKNOWN_element": {
+   "de": "Dieser Zauber gehört einem anderen Element.",
+   "en": "This spell belongs to another element."
+  },
+  "UNKNOWN_find": {
+   "de": "Irgendwo in der Welt liegt ein Zaubersplitter.",
+   "en": "Somewhere in the world lies a spell shard."
+  }
+ },
+ "progress": {
+  "free_points": 6,
+  "ring_turn": 0,
+  "bonds_open": [
+   "nature"
+  ],
+  "taken": {
+   "shape.reach": 2,
+   "shape.lasso": 1,
+   "shape.forms": 2,
+   "shape.bridge": 1,
+   "dissolve.cut": 1,
+   "dissolve.harvest": 2,
+   "fight.blade": 2,
+   "body.pullup": 1,
+   "body.fall": 1,
+   "resonance.sense": 1,
+   "resonance.view": 1,
+   "seam.shape|dissolve": 1
+  },
+  "deeds": {
+   "shape": 3,
+   "dissolve": 2,
+   "fight": 2,
+   "body": 2,
+   "bind": 1,
+   "resonance": 2
+  },
+  "spells": {
+   "rift_bridge": {
+    "level": 2,
+    "uses": 40
+   },
+   "reshape": {
+    "level": 1,
+    "uses": 5
+   },
+   "ember_breath": {
+    "level": 1,
+    "uses": 10
+   },
+   "light_seed": {
+    "level": 1,
+    "uses": 0
+   }
+  },
+  "equipped": [
+   "rift_bridge",
+   "light_seed"
+  ]
+ }
+}
