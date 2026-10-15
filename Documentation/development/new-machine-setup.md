@@ -31,9 +31,12 @@ The main Mac already holds the repository; it only gets `origin`
 (`git remote add origin git@github.com:NoxiiiiChris/duskroots-game.git`).
 
 Engine: `python3 tools/perf/build_patched_godot.py` builds the patched Godot
-4.6 into `.tools/Godot.app` (source in `~/godot-build`, see
-`Documentation/plan/performance.md`, package 6e). Export templates for macOS
-come from the same build.
+4.6 from source in `~/godot-build` (needs the Xcode command line tools and
+`uvx`) and installs nothing: the results land in `~/godot-build/out_new`, and
+the script prints where each goes by hand (`Godot.app` to `.tools/Godot.app`,
+the macOS templates to Godot's `export_templates/4.6.stable/`), with no Godot
+running on the repository. See `Documentation/plan/performance.md`,
+package 6e.
 
 ## Linux home server (Debian VM on Proxmox/Unraid)
 
@@ -57,7 +60,7 @@ headless import and no tests.
 Install Git for Windows (it brings Git LFS and OpenSSH), then in Git Bash:
 
 ```bash
-git config --global core.autocrlf false   # .gitattributes sets the line endings
+git config --global core.autocrlf false   # optional: .gitattributes sets the line endings anyway
 git config --global core.longpaths true
 git lfs install
 ssh-keygen -t ed25519 -C "duskroots-windows"
@@ -70,8 +73,10 @@ git clone git@github.com:NoxiiiiChris/duskroots-game.git Farming
   `game/.agents` and `game/scripts/.agents`, which point at a missing
   `.agents`). Without Windows developer mode and `core.symlinks true` they
   arrive as small text files; the game does not need them.
-- Engine: `build_patched_godot.py --windows` builds a Windows editor with the
-  same patches; Windows export templates are part of the open engine package.
+- Engine: `build_patched_godot.py --windows` is a cross-build on the Mac
+  (with mingw-w64): it builds the macOS targets and additionally a Windows
+  editor with the same patches, which is copied to the Windows machine.
+  Windows export templates are part of the open engine package.
 
 ## After the clone (every machine with the engine)
 
