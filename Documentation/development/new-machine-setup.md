@@ -50,10 +50,22 @@ ssh -T git@github.com
 git clone git@github.com:NoxiiiiChris/duskroots-game.git Farming
 ```
 
-Engine: **open.** The decision is the patched Godot 4.6 on every machine
-(user 2026-10-14); `tools/perf/build_patched_godot.py` has no Linux target
-yet. Until that package is done, the home server runs no Godot, so no
-headless import and no tests.
+Engine: the patched Godot 4.6 (user 2026-10-14), built on the machine itself
+(first built on the home-server VM on 2026-10-15: editor about 24 minutes,
+each template about 16 on 4 cores; big build files go to `/data`):
+
+```bash
+sudo apt install -y build-essential pkg-config libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev libwayland-dev libfontconfig1
+python3 tools/perf/build_patched_godot.py --build-dir /data/godot-build
+```
+
+It needs `uv` (SCons runs through `uvx`) and installs nothing. Install by
+hand: `out_new/linux/godot.linuxbsd.editor.x86_64` to
+`.tools/godot-linux/` (set `GODOT_BIN` to it in `~/.profile`; `tools/check.py`
+reads it) and `out_new/templates/*` to
+`~/.local/share/godot/export_templates/4.6.stable/`. The first headless
+import (`--path game --headless --editor --import --quit`) reports
+`Rubik.ttf` load errors from the import order; a second import is clean.
 
 ## Windows (documented, not tested yet)
 
@@ -96,8 +108,8 @@ in the repository root. The repository brings `CLAUDE.md`, the agents, rules
 and skills in `.claude/` and the session-start hook of the code graph (needs
 `uv`, see `tools/code_graph/README.md`). It does **not** bring the
 user-level setup listed in [git-workflow.md](git-workflow.md#what-stays-outside-git):
-the project memory, the `~/mods` (guard hook, model map), the GodotPrompter
-and Codex plugins. The mods are their own private repository,
+the project memory, the `~/mods` (guard hook, model map, the coordination mod
+`duskroot-coord`), the GodotPrompter and Codex plugins. The mods are their own private repository,
 `git@github.com:NoxiiiiChris/duskroots-claude-mods.git`, cloned to `~/mods`;
 its README lists the marketplaces and plugins to enable. The memory stays
 per machine. A machine without the mods works without those guards.
