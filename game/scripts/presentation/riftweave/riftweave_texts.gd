@@ -21,6 +21,9 @@ const LINE_SIZE := 18
 const NAME_OFFSET := Vector2(42.0,-30.0)
 const NAME_SIZE := 18
 const OUTLINE := 4
+## The rune script's spacing in glyph pixels (the codex pixel font's).
+const RUNE_GAP := 1.0
+const RUNE_SPACE := 3.0
 const INK := RiftweaveArt.INK
 const PALE := RiftweaveArt.PALE
 const ROMAN := ["","I","II","III","IV","V","VI"]
@@ -50,17 +53,17 @@ func set_focus(id: String) -> void:
 func _draw() -> void:
 	if art==null or progress==null: return
 	var language := TranslationServer.get_locale()
-	_text(TITLE_AT,RiftweaveTree.text(tree.title,language),TITLE_SIZE,PALE,true)
+	write(self,TITLE_AT,RiftweaveTree.text(tree.title,language),TITLE_SIZE,PALE,true)
 	var core := art.socket(RiftweaveTree.CORE)*RiftweaveArt.TEXEL
 	var element := DuskrootLocale.t("ELEMENT_"+progress.element.to_upper()) if not progress.element.is_empty() else ""
 	var rank: String = ROMAN[clampi(progress.core_rank(),0,ROMAN.size()-1)]
-	_text(core+BLOCK,_fill(tree.strings.get("CORE_RANK"),{"element":element,"rank":rank}),HEAD_SIZE,PALE,true)
-	_text(core+BLOCK+Vector2(0,LINE),_fill(tree.strings.get("FREE"),{"free":progress.free}),LINE_SIZE,_accent,false)
-	_text(core+BLOCK+Vector2(0,LINE*2),focus_line(language),LINE_SIZE,PALE,false)
+	write(self,core+BLOCK,_fill(tree.strings.get("CORE_RANK"),{"element":element,"rank":rank}),HEAD_SIZE,PALE,true)
+	write(self,core+BLOCK+Vector2(0,LINE),_fill(tree.strings.get("FREE"),{"free":progress.free}),LINE_SIZE,_accent,false)
+	write(self,core+BLOCK+Vector2(0,LINE*2),focus_line(language),LINE_SIZE,PALE,false)
 	for index in tree.branches.size():
 		var first := _first_node(index)
 		if first.is_empty(): continue
-		_text(art.socket(first)*RiftweaveArt.TEXEL+NAME_OFFSET,RiftweaveTree.text(tree.branches[index].name,language),NAME_SIZE,PALE,true)
+		write(self,art.socket(first)*RiftweaveArt.TEXEL+NAME_OFFSET,RiftweaveTree.text(tree.branches[index].name,language),NAME_SIZE,PALE,true)
 
 ## The one line for the focused node (user 2026-10-15): name · stage · what can be done.
 func focus_line(language: String) -> String:
@@ -86,9 +89,33 @@ func _first_node(index: int) -> String:
 		if node.kind!=RiftweaveTree.SEAM and int(node.branch)==index and tree.ring_of(id)==1: return id
 	return ""
 
-func _text(at: Vector2, value: String, size: int, colour: Color, bold: bool) -> void:
+## `value` in the screen font on `canvas`, its line's middle on `at`; `anchor`
+## 0 starts it at `at`, 0.5 centres it, 1 ends it there.
+static func write(canvas: CanvasItem, at: Vector2, value: String, size: int, colour: Color, bold: bool, anchor := 0.0) -> void:
 	if value.is_empty(): return
 	var font: Font = Typography.SCREEN_BOLD if bold else Typography.SCREEN_REGULAR
-	var base := at+Vector2(0,font.get_ascent(size)*0.5)   # the line's middle on `at`
-	draw_string_outline(font,base,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,OUTLINE,INK)
-	draw_string(font,base,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,colour)
+	var width := font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x if anchor!=0.0 else 0.0
+	var base := (at+Vector2(-width*anchor,font.get_ascent(size)*0.5)).round()   # whole pixels keep the glyphs crisp
+	canvas.draw_string_outline(font,base,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,OUTLINE,INK)
+	canvas.draw_string(font,base,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,colour)
+
+## `value` in the codex's pixel runes on `canvas`, its middle on `at` (the
+## prototype's rule: upper case, ß as SS, a letter or digit takes rune code %
+## count; a space or a mark leaves a narrow gap), `zoom` canvas units per glyph pixel.
+static func runes(canvas: CanvasItem, art: RiftweaveArt, at: Vector2, value: String, zoom: int, colour: Color) -> void:
+	var text := value.to_upper().replace("ß","SS")
+	var count := int(art.parts.get("rune_count",0))
+	if count<=0: return
+	var glyph := art.region("rune_0").size
+	var width := 0.0
+	for letter: String in text:
+		width += (glyph.x if _is_rune(letter) else RUNE_SPACE)+RUNE_GAP
+	var pen := (at-Vector2(width-RUNE_GAP,glyph.y)*zoom*0.5).round()
+	for letter: String in text:
+		if _is_rune(letter):
+			var source := art.region("rune_%d" % (letter.unicode_at(0)%count))
+			canvas.draw_texture_rect_region(art.textures.parts,Rect2(pen,source.size*zoom),source,colour)
+		pen.x += ((glyph.x if _is_rune(letter) else RUNE_SPACE)+RUNE_GAP)*zoom
+
+static func _is_rune(letter: String) -> bool:
+	return letter.to_lower()!=letter.to_upper() or letter.is_valid_int()

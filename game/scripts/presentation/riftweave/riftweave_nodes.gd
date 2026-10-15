@@ -74,67 +74,72 @@ func set_focus(id: String) -> void:
 
 func _draw() -> void:
 	if art==null or progress==null: return
-	_core()
+	draw_core(self,art.socket(RiftweaveTree.CORE)*RiftweaveArt.TEXEL,true,focus==RiftweaveTree.CORE)
 	for id: String in tree.nodes:
 		var at := art.socket(id)
 		if at.x>=0.0:
-			_node(id,at*RiftweaveArt.TEXEL)
+			draw_socket(self,id,at*RiftweaveArt.TEXEL,id==focus)
 		else:
 			for side: String in SIDES:
 				var edge := art.socket(id+side)
-				if edge.x>=0.0: _node(id,edge*RiftweaveArt.TEXEL)
+				if edge.x>=0.0: draw_socket(self,id,edge*RiftweaveArt.TEXEL,id==focus)
 
-func _core() -> void:
-	var at := art.socket(RiftweaveTree.CORE)*RiftweaveArt.TEXEL
-	_picture(_discs.get(RiftweaveTree.CORE),at,1.0)
-	_part("core_ring",at)
-	var active := int(progress.core().lenses)   # the core's rank sets the first seats' lenses
-	var seats := tree.branches.size()
-	for i in tree.lenses.size():
-		var step := (int(tree.lenses[i])+progress.ring_turn)%seats
-		var angle := deg_to_rad(-90.0+step*360.0/seats)
-		var place := (at+Vector2(cos(angle),sin(angle))*LENS_RADIUS).round()
-		if i<active: _picture(art.tinted("lens",_style.core),place,1.0)
-		else: _part("lens",place,LENS_DIM)
-	if focus==RiftweaveTree.CORE: _brackets(at)
+## The core on `canvas` at `at`: its element's disc, its ring, the lenses when `lenses`.
+func draw_core(canvas: CanvasItem, at: Vector2, lenses: bool, chosen: bool) -> void:
+	_picture(canvas,_discs.get(RiftweaveTree.CORE),at,1.0)
+	_part(canvas,"core_ring",at)
+	if lenses:
+		var active := int(progress.core().lenses)   # the core's rank sets the first seats' lenses
+		var seats := tree.branches.size()
+		for i in tree.lenses.size():
+			var step := (int(tree.lenses[i])+progress.ring_turn)%seats
+			var angle := deg_to_rad(-90.0+step*360.0/seats)
+			var place := (at+Vector2(cos(angle),sin(angle))*LENS_RADIUS).round()
+			if i<active: _picture(canvas,art.tinted("lens",_style.core),place,1.0)
+			else: _part(canvas,"lens",place,LENS_DIM)
+	if chosen: _brackets(canvas,at)
 
-func _node(id: String, at: Vector2) -> void:
+## Node `id`'s socket on `canvas` at `at`, with its stage gems below.
+func draw_socket(canvas: CanvasItem, id: String, at: Vector2, chosen: bool) -> void:
 	var kind := String(tree.node(id).get("kind","node"))
 	var state := progress.node_state(id)
 	var rank := progress.rank(id)
-	var chosen := id==focus
 	var dormant := state==RiftweaveProgress.State.DORMANT
 	var open_empty := state==RiftweaveProgress.State.OPEN and rank==0
-	if open_empty and kind=="node": _picture(art.open_ring(_style.core),at,1.0)
+	if open_empty and kind=="node": _picture(canvas,art.open_ring(_style.core),at,1.0)
 	if dormant:
-		_picture(art.rune_disc(),at,1.0)
+		_picture(canvas,art.rune_disc(),at,1.0)
 	else:
 		var light := LOCKED_DIM if state==RiftweaveProgress.State.SEALED else (OPEN_DIM if open_empty else 1.0)
-		_picture(_discs.get(id),at,light)
-	_picture(_chosen if chosen else _socket,at,1.0 if chosen or not dormant else RUNE_DIM)
-	if kind in ["keystone",RiftweaveTree.SEAM] and not chosen: _part(kind,at,RUNE_DIM if dormant else 1.0)
-	if state==RiftweaveProgress.State.SEALED: _picture(_lock,at+LOCK_OFFSET,1.0)
-	if not dormant:
-		var total := tree.stages(id)
-		for i in total:
-			var offset := i-(total-1)/2.0
-			var place := Vector2(roundf(at.x+offset*GEM_SPACING),at.y+GEM_DROP-roundf(absf(offset)*GEM_RISE))
-			if i<rank: _picture(art.tinted("gem_full",_style.core),place,1.0)
-			else: _part("gem_empty",place)
-	if chosen: _brackets(at)
+		_picture(canvas,_discs.get(id),at,light)
+	_picture(canvas,_chosen if chosen else _socket,at,1.0 if chosen or not dormant else RUNE_DIM)
+	if kind in ["keystone",RiftweaveTree.SEAM] and not chosen: _part(canvas,kind,at,RUNE_DIM if dormant else 1.0)
+	if state==RiftweaveProgress.State.SEALED: _picture(canvas,_lock,at+LOCK_OFFSET,1.0)
+	if not dormant: _gems(canvas,id,at+Vector2(0,GEM_DROP))
+	if chosen: _brackets(canvas,at)
+
+## Node `id`'s stage gems on `canvas`, in an arc whose middle lies at `at`.
+func _gems(canvas: CanvasItem, id: String, at: Vector2) -> void:
+	var total := tree.stages(id)
+	var rank := progress.rank(id)
+	for i in total:
+		var offset := i-(total-1)/2.0
+		var place := Vector2(roundf(at.x+offset*GEM_SPACING),at.y-roundf(absf(offset)*GEM_RISE))
+		if i<rank: _picture(canvas,art.tinted("gem_full",_style.core),place,1.0)
+		else: _part(canvas,"gem_empty",place)
 
 ## `picture` centred on `at` at its own size, darkened to `light`.
-func _picture(picture: Texture2D, at: Vector2, light: float) -> void:
-	if picture!=null: draw_texture(picture,(at-(picture.get_size()/2.0).floor()).round(),Color(light,light,light))
+func _picture(canvas: CanvasItem, picture: Texture2D, at: Vector2, light: float) -> void:
+	if picture!=null: canvas.draw_texture(picture,(at-(picture.get_size()/2.0).floor()).round(),Color(light,light,light))
 
 ## Atlas sprite `id` centred on `at`, one canvas unit per art pixel, darkened to `light`.
-func _part(id: String, at: Vector2, light := 1.0) -> void:
+func _part(canvas: CanvasItem, id: String, at: Vector2, light := 1.0) -> void:
 	var source := art.region(id)
 	if source.size==Vector2.ZERO: return
-	draw_texture_rect_region(art.textures.parts,Rect2((at-(source.size/2.0).floor()).round(),source.size),source,Color(light,light,light))
+	canvas.draw_texture_rect_region(art.textures.parts,Rect2((at-(source.size/2.0).floor()).round(),source.size),source,Color(light,light,light))
 
-func _brackets(at: Vector2) -> void:
+func _brackets(canvas: CanvasItem, at: Vector2) -> void:
 	for corner: Vector2 in [Vector2(-1,-1),Vector2(1,-1),Vector2(-1,1),Vector2(1,1)]:
 		var tip := at+corner*BRACKET
-		draw_rect(Rect2(Vector2(minf(tip.x,tip.x-corner.x*BRACKET_ARM),tip.y-BRACKET_WIDTH*0.5),Vector2(BRACKET_ARM,BRACKET_WIDTH)),RiftweaveArt.PALE)
-		draw_rect(Rect2(Vector2(tip.x-BRACKET_WIDTH*0.5,minf(tip.y,tip.y-corner.y*BRACKET_ARM)),Vector2(BRACKET_WIDTH,BRACKET_ARM)),RiftweaveArt.PALE)
+		canvas.draw_rect(Rect2(Vector2(minf(tip.x,tip.x-corner.x*BRACKET_ARM),tip.y-BRACKET_WIDTH*0.5),Vector2(BRACKET_ARM,BRACKET_WIDTH)),RiftweaveArt.PALE)
+		canvas.draw_rect(Rect2(Vector2(tip.x-BRACKET_WIDTH*0.5,minf(tip.y,tip.y-corner.y*BRACKET_ARM)),Vector2(BRACKET_WIDTH,BRACKET_ARM)),RiftweaveArt.PALE)

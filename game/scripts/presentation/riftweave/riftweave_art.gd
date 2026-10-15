@@ -71,6 +71,24 @@ func tinted(id: String, colour: Color) -> Texture2D:
 	_tinted[key] = ImageTexture.create_from_image(image)
 	return _tinted[key]
 
+## Sprite `id` turned a quarter counterclockwise like the mockups' (the strip's root runs across), its
+## pale texels in `colour` when one is given (a lit vein); made once each.
+func turned(id: String, colour: Variant = null) -> Texture2D:
+	var key: String = "turned|"+id+"|"+((colour as Color).to_html() if colour is Color else "")
+	if _tinted.has(key): return _tinted[key]
+	var source: Texture2D = tinted(id,colour) if colour is Color else null
+	var image: Image
+	if source!=null:
+		image = source.get_image()
+	else:
+		var rect := region(id)
+		if rect.size==Vector2.ZERO: return null
+		if _parts_image==null: _parts_image = (textures.parts as Texture2D).get_image()
+		image = _parts_image.get_region(Rect2i(rect))
+	image.rotate_90(COUNTERCLOCKWISE)
+	_tinted[key] = ImageTexture.create_from_image(image)
+	return _tinted[key]
+
 ## The rune disc of a node no root reaches, in whole pixels (made once).
 func rune_disc() -> Texture2D:
 	if _tinted.has("rune_disc"): return _tinted["rune_disc"]

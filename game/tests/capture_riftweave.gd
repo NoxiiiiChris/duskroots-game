@@ -1,5 +1,5 @@
 extends SceneTree
-## Review captures of the Rissgeflecht's page in the game (6c), in a window
+## Review captures of the Rissgeflecht's pages in the game (6c, 6e), in a window
 ## (run only with the user's release; it compiles the screen's two canvas
 ## shaders on the real renderer):
 ##     Godot --path game --script res://tests/capture_riftweave.gd -- <out dir> [world picture]
@@ -8,7 +8,10 @@ extends SceneTree
 ## layout's 1440 x 900, with the sample state, and writes one picture per beat
 ## for a loop at the first screen and at the deep: <out dir>/schirm1_NN.png,
 ## <out dir>/tiefe_NN.png, then a first stage set and its root growing:
-## <out dir>/wachsen_NN.png. The approved animation sample is the reference.
+## <out dir>/wachsen_NN.png; the detail page with the strip over the world at
+## the strip's feet, <out dir>/streifen.png, and a stage set there growing its
+## root: <out dir>/streifen_wachsen_NN.png. The approved animation sample and
+## the detail mockups (round 12) are the reference.
 
 const LAYOUT := Vector2i(1440,900)
 const LOOP := 40
@@ -21,6 +24,8 @@ const ELEMENT := "nature"
 ## The focused node of the loops, and the one whose first stage is set at the end.
 const FOCUS := "shape.lasso"
 const GROW := "shape.span"
+## The strip's node whose first stage is set on the detail page.
+const STRIP_GROW := "shape.layers"
 
 var directory := ""
 
@@ -77,6 +82,20 @@ func run() -> void:
 		page.show_state(progress,{GROW:float(step)/RiftweaveScreen.GROW_STEPS})
 		page.step(step)
 		await _shot("wachsen_%02d" % step)
+	# The detail page: the strip with the world at its left, then a root growing on it.
+	page.visible = false
+	var detail := RiftweaveDetail.new()
+	holder.add_child(detail)
+	detail.configure(art,tree,page.nodes)
+	world.position = Vector2(world.position.x,world.get_meta("top",0.0))+RiftweaveScreen.STRIP_FEET-feet
+	page.show_state(progress)
+	detail.show_state(progress,FOCUS)
+	await _shot("streifen")
+	progress.take(STRIP_GROW)
+	page.show_state(progress)
+	for step in range(RiftweaveScreen.GROW_STEPS+1):
+		detail.show_state(progress,STRIP_GROW,{STRIP_GROW:float(step)/RiftweaveScreen.GROW_STEPS})
+		await _shot("streifen_wachsen_%02d" % step)
 	quit(0)
 
 ## The stand-in world, drawn as wide as in the mockups with its feet on `feet`.

@@ -664,6 +664,78 @@
   "UNKNOWN_find": {
    "de": "Irgendwo in der Welt liegt ein Zaubersplitter.",
    "en": "Somewhere in the world lies a spell shard."
+  },
+  "STRIP_HINT": {
+   "de": "LB / RB  Strang      nach oben: zurück zum Baum",
+   "en": "LB / RB  Strand      up: back to the tree"
+  },
+  "STAGES_SPELL": {
+   "de": "Stufen · Zauber",
+   "en": "Stages · Spell"
+  },
+  "SPELL_LEVELS": {
+   "de": "Zauberstufen",
+   "en": "Spell levels"
+  },
+  "SPELL_FORM": {
+   "de": "Zauberform: {form}",
+   "en": "Casting form: {form}"
+  },
+  "COST_FOR": {
+   "de": "Zutat für Stufe {level}:",
+   "en": "Ingredient for level {level}:"
+  },
+  "IMPRINT_HEAD": {
+   "de": "Prägung deines Elements",
+   "en": "Your element's imprint"
+  },
+  "BRANCH_IMPRINT": {
+   "de": "Zweig: {text}",
+   "en": "Branch: {text}"
+  },
+  "DEED_OF": {
+   "de": "Tat des Rings {ring}",
+   "en": "Deed of ring {ring}"
+  },
+  "DONE": {
+   "de": "erfüllt",
+   "en": "done"
+  },
+  "ROOT_WAY": {
+   "de": "Wurzelweg",
+   "en": "Root way"
+  },
+  "GROWS_FROM": {
+   "de": "Wächst aus",
+   "en": "Grows from"
+  },
+  "WAY_THERE": {
+   "de": "Weg dorthin",
+   "en": "The way there"
+  },
+  "SET_FIRST": {
+   "de": "zuerst eine Stufe setzen",
+   "en": "set a stage here first"
+  },
+  "IS_SET": {
+   "de": "gesetzt",
+   "en": "set"
+  },
+  "NO_ROOT": {
+   "de": "Noch reicht keine Wurzel hin",
+   "en": "No root reaches it yet"
+  },
+  "TAKE_BACK": {
+   "de": "Stufe zurücknehmen",
+   "en": "Take a stage back"
+  },
+  "TO_BACK": {
+   "de": "Rückseite: Wissen und Herkunft",
+   "en": "Back: lore and origin"
+  },
+  "TO_FRONT": {
+   "de": "Vorderseite: Stufen und Prägung",
+   "en": "Front: stages and imprint"
   }
  }
 }
