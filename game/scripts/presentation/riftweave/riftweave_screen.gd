@@ -21,18 +21,19 @@ const BEAT := RiftweaveFraming.BEAT
 const SCROLL_STEPS := 3
 ## Canvas units the page moves down for the stop at the deep (the sample's).
 const DEEP_SCROLL := 310.0
-## Where the feet stand on the page: on the ground above the core (the
-## mockups' surface), and at the strip's left on the detail page.
-const GROUND_Y := 252.0
+## Where the feet stand on the page: on the ground just below the root
+## layer's top (the mockups' surface), and at the strip's left on the detail page.
+const GROUND_Y := RiftweavePage.GROUND+2.0
 const STRIP_FEET := Vector2(168.0,150.0)
-const ART := "res://assets/runtime/ui/riftweave/v1/"
-## Canvas units per texel of the root layer when roots.json does not say.
-const PIXELS_PER_TEXEL := 2.0
 
 var app: Node
 var tree: RiftweaveTree
+var art: RiftweaveArt
+var page: RiftweavePage
 var progress: RiftweaveProgress
 var framing := RiftweaveFraming.new()
+## The world's 100 ms beats since the screen opened.
+var beat := 0
 var stop: int = Stop.TREE
 ## The page's scroll in canvas units, stepped toward the stop's.
 var scroll := 0.0
@@ -57,7 +58,14 @@ func configure(owner_app: Node, source: RiftweaveTree, zoom: float) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_core_x = _core_screen_x()
+	if art==null:   # the art and the page are built once, with the app's UI
+		art = RiftweaveArt.load_default()
+		if art.valid:
+			page = RiftweavePage.new()
+			page.name = "Page"
+			add_child(page)
+			page.configure(art)
+	_core_x = art.socket(RiftweaveTree.CORE).x*RiftweaveArt.TEXEL if art.valid else RiftweaveFraming.LAYOUT.x*0.5
 	_rest()
 
 func is_open() -> bool:
@@ -70,7 +78,7 @@ func toggle() -> void:
 ## Opens on the first screen. Refused (false) while the tree's data or the
 ## player's state does not hold (fail closed).
 func open() -> bool:
-	if _open or tree==null or not tree.valid or app==null or app.player==null or not is_instance_valid(app.player): return false
+	if _open or tree==null or not tree.valid or page==null or app==null or app.player==null or not is_instance_valid(app.player): return false
 	var element := str(app.player.element)
 	if progress==null:
 		progress = RiftweaveProgress.from_data(tree,tree.sample_progress,element)
@@ -86,12 +94,15 @@ func open() -> bool:
 	scroll = 0.0
 	_step = SCROLL_STEPS
 	_time = 0.0
+	beat = 0
+	page.position.y = -scroll
+	page.show_state(progress)
+	page.step(beat)
 	framing.target = feet_target()
 	framing.open()
 	app.player.stillness.block_input(PlayerStillness.RIFTWEAVE)
 	set_process(true)
 	set_process_unhandled_input(true)
-	queue_redraw()
 	opened.emit()
 	return true
 
@@ -122,19 +133,25 @@ func go_to(next: int) -> void:
 	_step = 0
 	_time = 0.0
 
+## One beat drives everything open: the scroll's steps and the page's life.
 func _process(delta: float) -> void:
-	var moved := framing.advance(delta)
-	if _open and _step<SCROLL_STEPS:
+	framing.advance(delta)
+	if _open:
 		_time += delta
 		if _time>=BEAT:
 			_time -= BEAT
-			_step += 1
-			scroll = lerpf(_scroll_from,_stop_scroll(stop),float(_step)/float(SCROLL_STEPS))
-			moved = true
-	if moved:
+			_beat()
+	elif not framing.active():
+		_rest()
+
+func _beat() -> void:
+	beat += 1
+	if _step<SCROLL_STEPS:
+		_step += 1
+		scroll = lerpf(_scroll_from,_stop_scroll(stop),float(_step)/float(SCROLL_STEPS))
+		page.position.y = -scroll
 		framing.target = feet_target()
-		queue_redraw()
-	if not _open and not framing.active(): _rest()
+	page.step(beat)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _open: return
@@ -158,10 +175,3 @@ func _rest() -> void:
 	visible = false
 	set_process(false)
 	set_process_unhandled_input(false)
-
-func _core_screen_x() -> float:
-	var roots: Variant = load(ART+"roots.json") if ResourceLoader.exists(ART+"roots.json") else null
-	if not roots is JSON or not roots.data is Dictionary: return RiftweaveFraming.LAYOUT.x*0.5
-	var core: Variant = roots.data.get("sockets",{}).get(RiftweaveTree.CORE)
-	var per_texel := float(roots.data.get("screen_pixels_per_texel",PIXELS_PER_TEXEL))
-	return float(core[0])*per_texel if core is Array and core.size()==2 else RiftweaveFraming.LAYOUT.x*0.5

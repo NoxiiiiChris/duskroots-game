@@ -107,6 +107,11 @@ func _screen() -> void:
 	check(screen.is_open() and screen.visible and screen.is_processing() and app.player.stillness.input_reasons()==[PlayerStillness.RIFTWEAVE],
 		"open: shown, processing, the figure held by its own reason")
 	check(screen.progress!=null and screen.progress.free==int(tree.sample_progress.free_points),"open: the sample state")
+	check(screen.beat==0 and screen.page!=null and screen.page.bed.beat==0,"open: the page starts at the first beat")
+	screen._process(BEAT)
+	check(screen.beat==1 and screen.page.bed.beat==1 and screen.page.seals.beat==1,"a beat reaches the page")
+	screen._process(BEAT*0.5)
+	check(screen.beat==1,"between two beats the page holds still")
 	check(is_equal_approx(screen.feet_target().y,RiftweaveScreen.GROUND_Y),"the first screen: feet on the ground")
 	_press(screen,"move_down")
 	for beat in range(RiftweaveScreen.SCROLL_STEPS): screen._process(BEAT)
@@ -130,6 +135,7 @@ func _screen() -> void:
 	screen._process(BEAT)
 	app.player.element = "flame"
 	check(screen.open() and screen.progress.element=="flame" and screen.progress.known("ember_breath"),"reopened while stepping back: the player's element is read again")
+	check(screen.beat==0 and screen.scroll==0.0 and screen.page.position.y==0.0,"reopened: first beat, first screen")
 	_press(screen,"riftweave")
 	for beat in range(RiftweaveFraming.STEPS+1): screen._process(BEAT)
 	check(not screen.is_processing() and not screen.framing.active() and _closed==2,"framing back: the screen rests")
