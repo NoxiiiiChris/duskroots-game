@@ -5,6 +5,8 @@ extends Control
 ## below it, a stop at the deep and a detail page with the tree as a strip.
 ## Opened by K or the pad's Back held (user 2026-10-15); the world runs on and
 ## the figure stands still and can be hit, which does not close the screen.
+## The focus jumps from node to node; a stage is set or taken back on the
+## focused node, and a node's roots grow in steps when its first stage is set.
 ##
 ## Light by rule (performance.md §8, user 2026-10-15): closed, the screen is
 ## hidden and processes nothing, takes no input and draws nothing; open, it
@@ -16,9 +18,11 @@ signal closed
 
 enum Stop {TREE, DEEP, DETAIL}
 
-const BEAT := RiftweaveFraming.BEAT
+const BEAT := PlayerStride.BEAT_S
 ## Beats a move between two stops takes (stepped like the framing).
 const SCROLL_STEPS := 3
+## Beats a node's roots take to grow when its first stage is set (user 2026-10-15).
+const GROW_STEPS := 6
 ## Canvas units the page moves down for the stop at the deep (the sample's).
 const DEEP_SCROLL := 310.0
 ## Where the feet stand on the page: on the ground just below the root
@@ -32,11 +36,15 @@ var art: RiftweaveArt
 var page: RiftweavePage
 var progress: RiftweaveProgress
 var framing := RiftweaveFraming.new()
+var focus := RiftweaveFocus.new()
+var reader := RiftweaveInput.new()
 ## The world's 100 ms beats since the screen opened.
 var beat := 0
 var stop: int = Stop.TREE
 ## The page's scroll in canvas units, stepped toward the stop's.
 var scroll := 0.0
+## Nodes whose roots grow -> beats grown of GROW_STEPS.
+var growing: Dictionary = {}
 var _open := false
 var _core_x := RiftweaveFraming.LAYOUT.x*0.5
 var _scroll_from := 0.0
@@ -51,6 +59,7 @@ func configure(owner_app: Node, source: RiftweaveTree, zoom: float) -> void:
 	framing = RiftweaveFraming.new()
 	framing.fixed_size = zoom
 	progress = null
+	growing = {}
 	_open = false
 	stop = Stop.TREE
 	scroll = 0.0
@@ -64,8 +73,10 @@ func configure(owner_app: Node, source: RiftweaveTree, zoom: float) -> void:
 			page = RiftweavePage.new()
 			page.name = "Page"
 			add_child(page)
-			page.configure(art)
-	_core_x = art.socket(RiftweaveTree.CORE).x*RiftweaveArt.TEXEL if art.valid else RiftweaveFraming.LAYOUT.x*0.5
+			page.configure(art,tree)
+	if art.valid:
+		_core_x = art.socket(RiftweaveTree.CORE).x*RiftweaveArt.TEXEL
+		focus.configure(tree,art)
 	_rest()
 
 func is_open() -> bool:
@@ -75,8 +86,8 @@ func toggle() -> void:
 	if _open: close()
 	else: open()
 
-## Opens on the first screen. Refused (false) while the tree's data or the
-## player's state does not hold (fail closed).
+## Opens on the first screen with the focus on the core. Refused (false) while
+## the tree's data or the player's state does not hold (fail closed).
 func open() -> bool:
 	if _open or tree==null or not tree.valid or page==null or app==null or app.player==null or not is_instance_valid(app.player): return false
 	var element := str(app.player.element)
@@ -95,8 +106,11 @@ func open() -> bool:
 	_step = SCROLL_STEPS
 	_time = 0.0
 	beat = 0
+	growing = {}
+	reader = RiftweaveInput.new()   # a stick held when it closed counts from now on
 	page.position.y = -scroll
 	page.show_state(progress)
+	page.set_focus(focus.core())
 	page.step(beat)
 	framing.target = feet_target()
 	framing.open()
@@ -133,7 +147,29 @@ func go_to(next: int) -> void:
 	_step = 0
 	_time = 0.0
 
-## One beat drives everything open: the scroll's steps and the page's life.
+## Moves the focus to `id` (a node or the core), on its place nearest to
+## `near` (where the focus stands when not given).
+func focus_on(id: String, near: Variant = null) -> void:
+	page.set_focus(focus.select(id,near if near is Vector2 else focus.at))
+
+## Sets a stage on the focused node; its roots grow when it is the first.
+func take() -> bool:
+	var id := focus.current
+	var first := progress.rank(id)==0
+	if not progress.take(id): return false
+	if first: growing[id] = 0
+	page.show_state(progress,_shares())
+	return true
+
+## Takes a stage back from the focused node; a root stops growing once its node has no stage.
+func refund() -> bool:
+	var id := focus.current
+	if not progress.refund(id): return false
+	if progress.rank(id)==0: growing.erase(id)
+	page.show_state(progress,_shares())
+	return true
+
+## One beat drives everything open: the scroll's steps, a growing root and the page's life.
 func _process(delta: float) -> void:
 	framing.advance(delta)
 	if _open:
@@ -151,21 +187,48 @@ func _beat() -> void:
 		scroll = lerpf(_scroll_from,_stop_scroll(stop),float(_step)/float(SCROLL_STEPS))
 		page.position.y = -scroll
 		framing.target = feet_target()
+	if not growing.is_empty():
+		for id: String in growing.keys(): growing[id] = int(growing[id])+1
+		page.show_growth(progress,_shares())
+		for id: String in growing.keys():
+			if int(growing[id])>=GROW_STEPS: growing.erase(id)
 	page.step(beat)
+
+## Each growing node's share of its roots.
+func _shares() -> Dictionary:
+	var out := {}
+	for id: String in growing: out[id] = float(growing[id])/float(GROW_STEPS)
+	return out
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _open: return
-	if event.is_action_pressed("riftweave") or event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel"):
-		close()
-	elif event is InputEventJoypadMotion:
-		return   # a held stick repeats its press: the stops step on keys and the pad's cross only
-	elif event.is_action_pressed("move_down") or event.is_action_pressed("wheel_layer_next"):
-		go_to(stop+1)
-	elif event.is_action_pressed("move_up") or event.is_action_pressed("wheel_layer_prev"):
-		go_to(stop-1)
-	else:
-		return
+	var answer := reader.read(event)
+	match answer[0]:
+		RiftweaveInput.Act.CLOSE: close()
+		RiftweaveInput.Act.SCROLL:
+			if _step>=SCROLL_STEPS: go_to(stop+int(answer[1]))   # one move at a time: a swipe's many notches go nowhere
+		RiftweaveInput.Act.MOVE: page.set_focus(focus.step(answer[1]))
+		RiftweaveInput.Act.STRAND: page.set_focus(focus.strand(int(answer[1])))
+		RiftweaveInput.Act.CORE: page.set_focus(focus.core())
+		RiftweaveInput.Act.POINT: _point(answer[1])
+		RiftweaveInput.Act.TAKE:
+			if answer[1]!=null and not _point(answer[1]): return
+			take()
+		RiftweaveInput.Act.REFUND:
+			if answer[1]!=null and not _point(answer[1]): return
+			refund()
+		_: return
 	get_viewport().set_input_as_handled()
+
+## Focuses the node under the pointer at `pointer` (the event's position, in
+## the viewport); false when there is none.
+func _point(pointer: Vector2) -> bool:
+	if stop==Stop.DETAIL: return false
+	var local := page.get_global_transform_with_canvas().affine_inverse()*pointer-Vector2(0,RiftweavePage.GROUND)
+	var under := focus.under(local)
+	if under.is_empty(): return false
+	focus_on(under,local)
+	return true
 
 func _stop_scroll(at: int) -> float:
 	return DEEP_SCROLL if at==Stop.DEEP else 0.0

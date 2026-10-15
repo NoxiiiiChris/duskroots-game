@@ -8,7 +8,8 @@ extends RefCounted
 ## opening and go back the same way on closing. Pure arithmetic: the app asks
 ## for the shift and the size every frame; nothing here draws.
 
-const BEAT := 0.1
+## The world's beat.
+const BEAT := PlayerStride.BEAT_S
 const STEPS := 3
 ## The layout's size and middle in canvas units (project viewport size).
 const LAYOUT := Vector2(1440.0,900.0)

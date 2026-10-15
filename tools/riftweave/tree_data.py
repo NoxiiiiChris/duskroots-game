@@ -26,6 +26,8 @@ import tree_model  # noqa: E402
 
 ART_VERSION = "v1"
 ART = ROOT / "game/assets/runtime/ui/riftweave" / ART_VERSION / "roots.json"
+## The node discs: ids of the game's ability icon atlas (AbilityIcons.FOLDER).
+ICONS = ROOT / "game/assets/runtime/ui/ability_icons/v4/index.json"
 TARGET = ROOT / "game/data/riftweave"
 DATA = "riftweave.json"
 INDEX = "index.json"
@@ -69,6 +71,13 @@ def check_art(tree: dict, art: dict) -> None:
         fail(f"roots and parent links differ: not drawn {sorted(links - drawn)}, not in the tree {sorted(drawn - links)}")
 
 
+def check_discs(tree: dict, icons: set) -> None:
+    """Every node's disc is an icon of the game's ability icon atlas."""
+    unknown = sorted(f"{node_id}: {node['disc']}" for node_id, node in tree["nodes"].items() if node["disc"] not in icons)
+    if unknown:
+        fail(f"discs missing from {ICONS.relative_to(ROOT)}: {unknown}")
+
+
 def build() -> tuple[bytes, bytes]:
     """The game's data file and its index, as bytes."""
     try:
@@ -79,6 +88,7 @@ def build() -> tuple[bytes, bytes]:
         fail(f"{ART} is missing")
     art_bytes = ART.read_bytes()
     check_art(tree, json.loads(art_bytes))
+    check_discs(tree, set(json.loads(ICONS.read_text())["icons"]))
     data = json.dumps({"art": ART_VERSION, **tree}, indent=1, ensure_ascii=False).encode() + b"\n"
     index = {"data": DATA, "sha256": digest(data), "art": {"file": str(ART.relative_to(ROOT)), "sha256": digest(art_bytes)},
              "sources": {str(path.relative_to(ROOT)): digest(path.read_bytes()) for path in sources()}}

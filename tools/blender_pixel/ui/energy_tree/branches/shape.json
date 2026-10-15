@@ -54,6 +54,7 @@
     "core"
    ],
    "icon": "shape.reach",
+   "disc": "node_shape_reach",
    "name": {
     "de": "Weiter Griff",
     "en": "Wide Grasp"
@@ -107,6 +108,7 @@
     "reach"
    ],
    "icon": "shape.lasso",
+   "disc": "node_shape_lasso",
    "name": {
     "de": "Große Schlinge",
     "en": "Large Loop"
@@ -160,6 +162,7 @@
     "reach"
    ],
    "icon": "shape.arch",
+   "disc": "node_shape_forms",
    "name": {
     "de": "Kühne Formen",
     "en": "Bold Shapes"
@@ -213,6 +216,7 @@
     "lasso"
    ],
    "icon": "shape.span",
+   "disc": "node_shape_span",
    "name": {
     "de": "Tragwerk",
     "en": "Framework"
@@ -256,6 +260,7 @@
     "forms"
    ],
    "icon": "shape.layers",
+   "disc": "node_shape_layers",
    "name": {
     "de": "Schichtkunde",
     "en": "Layer Lore"
@@ -300,6 +305,7 @@
     "forms"
    ],
    "icon": "shape.bridge",
+   "disc": "rift_bridge",
    "name": {
     "de": "Rissbrücke",
     "en": "Rift Bridge"

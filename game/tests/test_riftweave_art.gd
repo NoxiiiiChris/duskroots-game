@@ -38,6 +38,15 @@ func _loading(art: RiftweaveArt) -> void:
 	check(missing.is_empty(),"every sprite the layers draw is in the atlas (missing %s)" % [missing])
 	check(art.socket(RiftweaveTree.CORE).x>0.0 and art.socket("ancient.7").y>art.socket("shape.bridge").y,"the sockets: the core above, the seals in the deep")
 	check(art.life.get("crystals",[]).size()>0,"the deep has crystals to twinkle")
+	var tint := art.tinted("gem_full",Color.RED).get_image()
+	var reds := 0
+	for y in tint.get_height():
+		for x in tint.get_width():
+			if tint.get_pixel(x,y).is_equal_approx(Color.RED): reds += 1
+	check(reds>0 and art.tinted("gem_full",Color.RED)==art.tinted("gem_full",Color.RED),"a lit gem takes the colour on its pale texels, made once")
+	var rune := art.rune_disc().get_image()
+	check(rune.get_size()==Vector2i(RiftweaveArt.DISC,RiftweaveArt.DISC) and rune.get_pixel(0,0).a==0.0 and rune.get_pixel(24,24).a==1.0,
+		"the rune disc is a whole-pixel disc of the disc's size")
 	var bed := Rect2(Vector2.ZERO,art.textures.bed.get_size())
 	var stones_inside: bool = art.life.stones.all(func(stone: Dictionary) -> bool:
 		return bed.encloses(Rect2(Vector2(stone.at[0],stone.at[1]),art.region(String(stone.sprite)).size)))
@@ -60,10 +69,10 @@ func _fills(art: RiftweaveArt, tree: RiftweaveTree, progress: RiftweaveProgress)
 		"a root between two set sockets is full")
 	var own: Array = _roots_to(art,"shape.span")[0].segments
 	check(is_equal_approx(fills.get(int(own[own.size()-1]),0.0),0.0),"a root toward an unset node stays dark at its end")
-	var growing := art.fills(progress,"shape.span",0.5)
+	var growing := art.fills(progress,{"shape.span":0.5})
 	var parts := own.map(func(segment: Variant) -> float: return growing.get(int(segment),0.0))
 	check(parts[0]>0.0 and parts[parts.size()-1]<1.0,"the growing node's root fills partly (%s)" % [parts])
-	var dormant := art.fills(progress,"body.tough",1.0)
+	var dormant := art.fills(progress,{"body.tough":1.0})
 	check(_roots_to(art,"body.tough").all(func(root: Dictionary) -> bool: return is_equal_approx(dormant.get(int(root.segments[root.segments.size()-1]),0.0),0.0)),
 		"a root from an unset parent never fills")
 
@@ -76,7 +85,7 @@ func _seals() -> void:
 
 func _page(art: RiftweaveArt, progress: RiftweaveProgress) -> void:
 	var page := RiftweavePage.new()
-	page.configure(art)
+	page.configure(art,progress.tree)
 	page.show_state(progress)
 	var shader := page.roots.material as ShaderMaterial
 	var fill: PackedFloat32Array = shader.get_shader_parameter("fill")
@@ -84,7 +93,7 @@ func _page(art: RiftweaveArt, progress: RiftweaveProgress) -> void:
 	check(shader.get_shader_parameter("vein_colour")==RiftFx.STYLES.nature.core,"the veins take the element's pale core")
 	check(page.size.y==RiftweavePage.GROUND+960.0 and page.bed.position.y==RiftweavePage.GROUND,"the root layer begins %d units below the page's top" % RiftweavePage.GROUND)
 	# Regression 2026-10-15: a layer of no size was culled once its corner left the screen (the seals at the deep).
-	check([page.bed,page.roots,page.light,page.seals].all(func(layer: Control) -> bool: return layer.size==page.roots.size and layer.size.y>0.0),
+	check([page.bed,page.roots,page.light,page.nodes,page.seals,page.texts].all(func(layer: Control) -> bool: return layer.size==page.roots.size and layer.size.y>0.0),
 		"every layer spans the root layer (its rect is its visibility rect)")
 	page.step(7)
 	check(shader.get_shader_parameter("beat")==7 and page.bed.beat==7 and page.seals.beat==7 and page.light.beat==7,"a beat reaches every layer")

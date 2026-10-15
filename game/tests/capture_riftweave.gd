@@ -7,7 +7,8 @@ extends SceneTree
 ## started) over an old world capture standing in for the live world, at the
 ## layout's 1440 x 900, with the sample state, and writes one picture per beat
 ## for a loop at the first screen and at the deep: <out dir>/schirm1_NN.png,
-## <out dir>/tiefe_NN.png. The approved animation sample is the reference.
+## <out dir>/tiefe_NN.png, then a first stage set and its root growing:
+## <out dir>/wachsen_NN.png. The approved animation sample is the reference.
 
 const LAYOUT := Vector2i(1440,900)
 const LOOP := 40
@@ -17,6 +18,9 @@ const SETTLE_FRAMES := 4
 const WORLD_FEET := Vector2(0.478,0.519)
 const WORLD_WIDTH := 1500.0
 const ELEMENT := "nature"
+## The focused node of the loops, and the one whose first stage is set at the end.
+const FOCUS := "shape.lasso"
+const GROW := "shape.span"
 
 var directory := ""
 
@@ -52,10 +56,11 @@ func run() -> void:
 	holder.add_child(world)
 	var page := RiftweavePage.new()
 	holder.add_child(page)
-	page.configure(art)
+	page.configure(art,tree)
 	page.show_state(progress)
 	var feet := Vector2(art.socket(RiftweaveTree.CORE).x*RiftweaveArt.TEXEL,RiftweaveScreen.GROUND_Y)
 	if arguments.size()>1: _world(world,arguments[1],feet)
+	page.set_focus(FOCUS)
 	for scene: String in ["schirm1","tiefe"]:
 		var scroll := 0.0 if scene=="schirm1" else RiftweaveScreen.DEEP_SCROLL
 		page.position.y = -scroll
@@ -63,6 +68,15 @@ func run() -> void:
 		for beat in range(LOOP):
 			page.step(beat)
 			await _shot("%s_%02d" % [scene,beat])
+	# A first stage set on the focused node: its roots grow beat by beat.
+	page.position.y = 0.0
+	world.position.y = world.get_meta("top",0.0)
+	page.set_focus(GROW)
+	progress.take(GROW)
+	for step in range(RiftweaveScreen.GROW_STEPS+1):
+		page.show_state(progress,{GROW:float(step)/RiftweaveScreen.GROW_STEPS})
+		page.step(step)
+		await _shot("wachsen_%02d" % step)
 	quit(0)
 
 ## The stand-in world, drawn as wide as in the mockups with its feet on `feet`.

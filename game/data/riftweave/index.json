@@ -1,18 +1,18 @@
 {
  "data": "riftweave.json",
- "sha256": "7093f55c49804d2814cee10f611076d73ff7de3881c9552d72b0825cfae951b8",
+ "sha256": "8bb579bf9ff7ea6714f0f8b5484b213579a0aaa175718ce4fab165d528eb99bb",
  "art": {
   "file": "game/assets/runtime/ui/riftweave/v1/roots.json",
   "sha256": "aac9fe7f827586df6257251820282a851b97df0f364b26235aa0f1611c7695e0"
  },
  "sources": {
-  "tools/blender_pixel/ui/energy_tree/tree.json": "db3d648bf34b3324dcdf5b8411a236bc8e410396f52064fdfdfddc17473b1c5c",
-  "tools/blender_pixel/ui/energy_tree/branches/bind.json": "287fea809f53130a2cfde9848002f7cd2df9442c20526b5961b48aa38cfd4123",
-  "tools/blender_pixel/ui/energy_tree/branches/body.json": "53583506f4853c7e13ea65573545fba8766b78eff5e22d73d6d628a33e43340d",
-  "tools/blender_pixel/ui/energy_tree/branches/dissolve.json": "6a5289dcd1c14b6ec0708f6b036eb845fe0928eacbaf34803806d1311e391974",
-  "tools/blender_pixel/ui/energy_tree/branches/fight.json": "1fc7ad482ad9019c1c7f706bfba29835a7fe108e9be00c56fa9c718c411bca4f",
-  "tools/blender_pixel/ui/energy_tree/branches/resonance.json": "11ae57ceaae55623119f02e97d55e1b82feb13c240b84565a756ea3673f9a546",
-  "tools/blender_pixel/ui/energy_tree/branches/shape.json": "9416cee5c16e9744702530c123d085b11f35548a8d8b6cd1988a92e451bb560c",
+  "tools/blender_pixel/ui/energy_tree/tree.json": "54d58436f5be3fadc21b1bd8e5dedaff2041e74809b5da849dad850d63c27759",
+  "tools/blender_pixel/ui/energy_tree/branches/bind.json": "15219f9789c81254fa03bb73088b87bddf67dc3bc0508fd49c08b4125408fa3f",
+  "tools/blender_pixel/ui/energy_tree/branches/body.json": "95ce1ab37b26a9d40d36a428b6be38aede08bb941d1be10d9abf940c78986042",
+  "tools/blender_pixel/ui/energy_tree/branches/dissolve.json": "b06dbd306c450a946aa49dab7af9c274ecf71d4ea3e7abab6be1b3ba147a44cc",
+  "tools/blender_pixel/ui/energy_tree/branches/fight.json": "dbb2cf532b3d306a0c3ea5d2e7fec239a8b742ca524c6d26b631c590984b3e3e",
+  "tools/blender_pixel/ui/energy_tree/branches/resonance.json": "6a64d2ebc7f7e2dc77e50ee404baaf3037f27776c40b7c0db6a6ecb20bc39236",
+  "tools/blender_pixel/ui/energy_tree/branches/shape.json": "4d4845eb014e6d4b41fe995a39cabfc2250fafe80bcc5998f50996ef49d9815d",
   "tools/blender_pixel/ui/energy_tree/spells/break_wave.json": "423fc29fbf766463f4fb0326d3c0e0c38d9b2fcd92892e5e2dfaeec20cae1d6e",
   "tools/blender_pixel/ui/energy_tree/spells/discharge.json": "0a3436467988c55bb7c098127d9d4bef788bcbe84b1d3d456b36878c2c62a166",
   "tools/blender_pixel/ui/energy_tree/spells/earth_thrust.json": "87145153305813e1809f30cf686ddb22e5135849b072063047ecc7ba41d8a227",

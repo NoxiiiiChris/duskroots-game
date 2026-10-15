@@ -34,6 +34,17 @@ def main() -> None:
     del one_side["sockets"]["seam.resonance|shape:east"]
     cases["the edge seam on one side only"] = (one_side, True)
     wrong = [name for name, (art, expected) in cases.items() if refused(art) != expected]
+    icons = set(json.loads(tree_data.ICONS.read_text())["icons"])
+    stray_disc = copy.deepcopy(TREE)
+    stray_disc["nodes"]["shape.reach"]["disc"] = "no_such_icon"
+    for name, (tree, expected) in {"the approved discs": (TREE, False), "a disc the atlas lacks": (stray_disc, True)}.items():
+        try:
+            tree_data.check_discs(tree, icons)
+            got = False
+        except SystemExit:
+            got = True
+        if got != expected:
+            wrong.append(name)
     if wrong:
         print(f"FAIL: {wrong}")
         sys.exit(1)

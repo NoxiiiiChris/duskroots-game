@@ -12,6 +12,7 @@
     "shape",
     "dissolve"
    ],
+   "disc": "reshape",
    "name": {
     "de": "Umformen",
     "en": "Reshape"
@@ -43,6 +44,7 @@
     "dissolve",
     "fight"
    ],
+   "disc": "seam_shard_burst",
    "name": {
     "de": "Splitterstoß",
     "en": "Shard Burst"
@@ -73,6 +75,7 @@
     "fight",
     "body"
    ],
+   "disc": "rift_shield",
    "name": {
     "de": "Rissschild",
     "en": "Rift Shield"
@@ -104,6 +107,7 @@
     "body",
     "bind"
    ],
+   "disc": "seam_in_step",
    "name": {
     "de": "Gleichschritt",
     "en": "In Step"
@@ -134,6 +138,7 @@
     "bind",
     "resonance"
    ],
+   "disc": "soul_call",
    "name": {
     "de": "Seelenruf",
     "en": "Soul Call"
@@ -165,6 +170,7 @@
     "resonance",
     "shape"
    ],
+   "disc": "imprint",
    "name": {
     "de": "Abdruck",
     "en": "Imprint Seal"

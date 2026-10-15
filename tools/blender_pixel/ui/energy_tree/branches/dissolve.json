@@ -54,6 +54,7 @@
     "core"
    ],
    "icon": "dissolve.cut",
+   "disc": "node_dissolve_cut",
    "name": {
     "de": "Leichter Schnitt",
     "en": "Light Cut"
@@ -107,6 +108,7 @@
     "cut"
    ],
    "icon": "dissolve.harvest",
+   "disc": "node_dissolve_harvest",
    "name": {
     "de": "Reiche Ernte",
     "en": "Rich Harvest"
@@ -160,6 +162,7 @@
     "cut"
    ],
    "icon": "dissolve.sieve",
+   "disc": "node_dissolve_sieve",
    "name": {
     "de": "Feines Sieb",
     "en": "Fine Sieve"
@@ -213,6 +216,7 @@
     "harvest"
    ],
    "icon": "dissolve.tunnel",
+   "disc": "node_dissolve_depth",
    "name": {
     "de": "Tiefensinn",
     "en": "Depth Sense"
@@ -256,6 +260,7 @@
     "sieve"
    ],
    "icon": "dissolve.fine",
+   "disc": "node_dissolve_part",
    "name": {
     "de": "Scheidekunst",
     "en": "Art of Separation"
@@ -300,6 +305,7 @@
     "sieve"
    ],
    "icon": "dissolve.burst",
+   "disc": "break_wave",
    "name": {
     "de": "Bruchwelle",
     "en": "Break Wave"

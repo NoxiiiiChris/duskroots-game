@@ -19,6 +19,8 @@ const FIELDS := ["art","rings","branches","nodes","spells","lenses","core","spel
 var valid := false
 var problem := ""
 var art := ""
+## The tree's name in every language.
+var title: Dictionary = {}
 var rings := 0
 var branches: Array = []
 var nodes: Dictionary = {}
@@ -94,6 +96,7 @@ func _read(value: Variant) -> String:
 	core_ranks = value.core
 	spell_levels = value.spellLevels
 	strings = value.strings if value.strings is Dictionary else {}
+	title = value.get("title") if value.get("title") is Dictionary else {}
 	sample_progress = value.progress if value.progress is Dictionary else {}
 	if rings<1 or branches.is_empty(): return "the tree needs a ring and a branch"
 	for branch: Variant in branches:

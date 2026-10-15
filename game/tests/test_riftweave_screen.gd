@@ -114,14 +114,19 @@ func _screen() -> void:
 	check(screen.beat==1,"between two beats the page holds still")
 	check(is_equal_approx(screen.feet_target().y,RiftweaveScreen.GROUND_Y),"the first screen: feet on the ground")
 	_press(screen,"move_down")
+	check(screen.stop==RiftweaveScreen.Stop.TREE and screen.focus.current!=RiftweaveTree.CORE,"down moves the focus, not the page")
+	var page_down := InputEventKey.new()
+	page_down.keycode = KEY_PAGEDOWN
+	page_down.pressed = true
+	screen._unhandled_input(page_down)
 	for beat in range(RiftweaveScreen.SCROLL_STEPS): screen._process(BEAT)
-	check(screen.stop==RiftweaveScreen.Stop.DEEP and is_equal_approx(screen.scroll,RiftweaveScreen.DEEP_SCROLL),"down: the deep, in %d steps" % RiftweaveScreen.SCROLL_STEPS)
+	check(screen.stop==RiftweaveScreen.Stop.DEEP and is_equal_approx(screen.scroll,RiftweaveScreen.DEEP_SCROLL),"Page Down: the deep, in %d steps" % RiftweaveScreen.SCROLL_STEPS)
 	check(is_equal_approx(screen.feet_target().y,RiftweaveScreen.GROUND_Y-RiftweaveScreen.DEEP_SCROLL),"at the deep the world moves up with the page")
 	var stick := InputEventJoypadMotion.new()
 	stick.axis = JOY_AXIS_LEFT_Y
 	stick.axis_value = 1.0
 	screen._unhandled_input(stick)
-	check(screen.stop==RiftweaveScreen.Stop.DEEP,"a held stick does not step")
+	check(screen.stop==RiftweaveScreen.Stop.DEEP,"the left stick never scrolls")
 	screen.go_to(RiftweaveScreen.Stop.DETAIL)
 	screen._process(BEAT)
 	var halfway := screen.feet_target()
