@@ -5,7 +5,6 @@ const Bindings = preload("res://scripts/gameplay/input_bindings.gd")
 const DuskrootSession = preload("res://scripts/presentation/duskroot_session.gd")
 const DuskrootHud = preload("res://scripts/presentation/duskroot_hud.gd")
 const UiScale = preload("res://scripts/presentation/duskroot_ui_scale.gd")
-const AnimationShowcase = preload("res://scripts/presentation/animation_showcase.gd")
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 const DUSKROOT_LOGO := preload("res://art/references/game_style/main_logo.png")
 # Equal XYZ components give true orthographic isometry (35.264° elevation).
@@ -62,7 +61,6 @@ var ambience: AmbienceDirector
 var sun: DirectionalLight3D
 var zoom_target := CAMERA_DEFAULT_SIZE
 var quality_adapter: GraphicsQualitySettingsAdapter
-var animation_showcase
 var ui_layout_updates := 0
 var _ui_layout_queued := false
 var world_ready := false
@@ -184,9 +182,6 @@ func _ready() -> void:
 	session.configure(self)
 	spaces = WorldSpaces.create(self)
 	add_child(spaces)
-	animation_showcase = AnimationShowcase.new()
-	add_child(animation_showcase)
-	animation_showcase.configure(self)
 	get_tree().auto_accept_quit = false
 	music = MusicDirector.new()
 	add_child(music)
@@ -206,7 +201,15 @@ func _ready() -> void:
 	shared_preload = SharedPreload.new()
 	add_child(shared_preload)
 	warmup = RenderWarmup.new()
+	# The screens' canvas shaders are drawn behind the backdrop only, and a
+	# subject leaves the moment the backdrop does.
+	warmup.covered = func() -> bool: return backdrop.visible
+	backdrop.visibility_changed.connect(warmup.check_cover)
 	add_child(warmup)
+	# Every walking body's physics body follows its placements at once.
+	PlacementWatch.of(self)
+	# Creature libraries nobody owns any more are released (CreatureLibraries).
+	CreatureLibraries.start(self)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
@@ -261,6 +264,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	add_child(player)
 	player.actor_id = session.actor_id
 	player_input = LocalPlayerInput.attach(player)
+	# Its physics body follows every placement at once (the world's start just below too).
+	PlacementWatch.follow(player,false)
 	# Physics waits for verified spawn ground; see _physics_process.
 	player.stillness.hold_physics(PlayerStillness.LOADING)
 	reset_position()
@@ -321,7 +326,6 @@ func close_world(save: bool) -> bool:
 	set_world_paused(false)
 	started = false
 	world_ready = false
-	if animation_showcase!=null and animation_showcase.is_open(): animation_showcase.close()
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
 	spaces.close()
@@ -424,8 +428,6 @@ func exit_to_title() -> void:
 	show_menu()
 
 func reset_position() -> void:
-	if animation_showcase!=null and animation_showcase.is_open():
-		animation_showcase.close()
 	player.reset_local_animation_state()
 	player.position = world_root.spawn_point()
 	player.bounds = world_root.play_bounds()
@@ -521,14 +523,6 @@ func _process(delta: float) -> void:
 		diagnostics.text = "DUSKROOT   •   %d FPS" % Engine.get_frames_per_second()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if animation_showcase!=null and animation_showcase.is_open():
-		animation_showcase.handle_input(event)
-		get_viewport().set_input_as_handled()
-		return
-	if started and not menu_open and event.is_action_pressed("animation_showcase"):
-		animation_showcase.open()
-		get_viewport().set_input_as_handled()
-		return
 	if settings_menu!=null and settings_menu.is_open():
 		if event.is_action_pressed("menu"):
 			settings_menu.back()

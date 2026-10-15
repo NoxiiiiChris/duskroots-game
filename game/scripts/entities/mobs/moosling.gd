@@ -166,6 +166,12 @@ static func adopt_library(_root: String, built: Variant) -> void:
 	if not _library.is_empty() or not built is Array: return
 	_library = built[0]
 	_frames = built[1]
+	CreatureLibraries.on_release(DATA_ROOT,Callable(Moosling,"_drop"))
+
+## The library is no longer owned (CreatureLibraries): dropped.
+static func _drop(_root: String) -> void:
+	_library = {}
+	_frames = null
 
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).

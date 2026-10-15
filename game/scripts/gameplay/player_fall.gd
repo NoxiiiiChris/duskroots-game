@@ -30,7 +30,7 @@ func forget() -> void:
 
 ## Called every physics frame after the body has moved.
 func watch() -> void:
-	if player.fate.active() or player.showcase_active:
+	if player.fate.active():
 		_top = NAN
 	elif not player.grounded():
 		_top = player.position.y if is_nan(_top) else maxf(_top,player.position.y)
@@ -42,7 +42,7 @@ func watch() -> void:
 # Walking off an edge: after a short airborne delay the fall clip takes over;
 # the landing strength follows the drop height. Jumps never enter this path.
 func update(delta: float) -> void:
-	if player.showcase_active or player.jump_active or player.jump_landing or player.step_hop_active or not player.has_directional_clip("fall"):
+	if player.jump_active or player.jump_landing or player.step_hop_active or not player.has_directional_clip("fall"):
 		if player.fall_active or player.fall_landing: player.reset_fall_state()
 		return
 	var phases := AssetCatalog.clip_phases("characters",player.CHARACTER_ID,"fall")

@@ -257,6 +257,10 @@ Exit criteria:
 
 Open questions (ask the user):
 
+- Handshake and security contract (Codex review 2026-10-15): handshake states, authentication deadline, structured rejection codes, game and build compatibility, session replacement order, reliable and unreliable channels, size and frequency limits per message.
+- Tick, snapshot and interest rules: tick rate against snapshot rate, bounded catch-up, interpolation of remote players, sequence handling, how a client enters and leaves a region's relevance.
+- Server operation contract: precedence of command line and server.toml, the READY line, exit codes, non-blocking console input, invalid configuration and an occupied port, separate data folders.
+- A5 acceptance: negative tests (wrong version or authentication, reconnect races, oversized or malformed messages, occupied port, shutdown with save and reload) and a run of the Linux server with two clients.
 - Respawn screen: how long the timer runs, whether the player picks bed or core, what it shows (echo, cause of death), what co-op adds (the world keeps running; watching others, being revived).
 - Emote wheel: which emotes, and its gamepad button together with the open pad question of A5.5.
 
@@ -359,7 +363,7 @@ See: [Visual finish (§16)](plan/visual-finish.md#16-visual-finish-user-decision
 
 ### A9 Closed Playtest (planned)
 
-The private build for invited players. Server package and co-op hardening: Docker image, native binary and systemd, PufferPanel template, RCON, web panel, backups and restore, scheduled restarts, metrics, world upload and download, server list with favourites, reconnect, the full adversarial suite. Windows and macOS exports with signing and notarization, crash logs, the tutorial, licences (the tile pack is replaced by own art before, see the props and world-art track). QOL: bug-report key, UI scale and text size, colour-independent element cues, toggle instead of hold, screen shake and flash off, controller rebinding, separate volume sliders. The Steam Playtest app, store assets, the AI disclosure and the Valve review moved to the alpha release.
+The private build for invited players. Server package and co-op hardening: Docker image, native binary and systemd, PufferPanel template, RCON, web panel, backups and restore, scheduled restarts, the metrics view (the metrics come with A5), world upload and download, server list with favourites, reconnect, the full adversarial suite. Windows and macOS exports with signing and notarization, crash logs, the tutorial, licences (the tile pack is replaced by own art before, see the props and world-art track). QOL: bug-report key, UI scale and text size, colour-independent element cues, toggle instead of hold, screen shake and flash off, controller rebinding, separate volume sliders. The Steam Playtest app, store assets, the AI disclosure and the Valve review moved to the alpha release.
 
 Exit criteria:
 

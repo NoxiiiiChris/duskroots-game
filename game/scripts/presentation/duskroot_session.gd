@@ -95,8 +95,7 @@ func close() -> void:
 func _process(delta: float) -> void:
 	if app==null or world==null or app.player==null:
 		return
-	var showcase_open: bool = app.animation_showcase!=null and app.animation_showcase.is_open()
-	if app.started and not showcase_open:
+	if app.started:
 		# Play time counts only while the world runs: this node stands still
 		# in the single-player pause and nothing has started while loading.
 		if stats!=null: stats.add_play(delta)

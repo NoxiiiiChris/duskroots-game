@@ -22,12 +22,19 @@ with `godot-4.6-*.patch` (Documentation/plan/performance.md, package 6e):
 
 The source is cloned outside the repository (default `~/godot-build`) and
 nothing is installed: the script ends with the packed results under
-`<build dir>/out_new` and prints where they go. Needs git, the Xcode command
-line tools, `uvx` (SCons runs through it) and, for `--windows`, mingw-w64.
+`<build dir>/out_new` and prints where they go. Needs git, `uvx` (SCons runs
+through it) and the platform's compiler: on macOS the Xcode command line
+tools (and, for `--windows`, mingw-w64); on Linux (x86_64, the home server,
+user decision 2026-10-14: the patched 4.6 on every machine) the packages
+listed in `LINUX_PACKAGES`.
 
     python3 tools/perf/build_patched_godot.py --check    # source and patches only
-    python3 tools/perf/build_patched_godot.py            # macOS editor and templates
-    python3 tools/perf/build_patched_godot.py --windows  # and the Windows editor
+    python3 tools/perf/build_patched_godot.py            # this host's editor and templates
+    python3 tools/perf/build_patched_godot.py --windows  # macOS only: and the Windows editor
+
+The host decides what is built: macOS builds the editor and the universal
+macOS templates, Linux the editor (headless import, tests, the dedicated
+server's work) and the Linux templates the dedicated server is exported with.
 
 Assembled from the commands run on 2026-10-12 (M4, about 15 minutes for the
 editor and 5 to 7 for each template from scratch).
@@ -35,6 +42,7 @@ editor and 5 to 7 for each template from scratch).
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import shutil
 import subprocess
@@ -46,7 +54,7 @@ SOURCE_URL = "https://github.com/godotengine/godot.git"
 TEMPLATE_VERSION = "4.6.stable"
 PATCHES = ("godot-4.6-gles3-timestamp-queries.patch", "godot-4.6-gdscript-finish-cleanup.patch", "godot-4.6-gles3-whole-number-upscale.patch",
            "godot-4.6-gles3-lazy-variants.patch")
-JOBS = 10
+JOBS = 10  # macOS (M4); Linux uses every core of its host
 # The game is GL Compatibility only: no Vulkan SDK is needed. Metal is built
 # for arm64 alone (the engine's rule), so the x86_64 slices are OpenGL only.
 MAC_COMMON = ("platform=macos", "vulkan=no", "debug_symbols=no")
@@ -58,6 +66,17 @@ MAC_TARGETS = (
     ("x86_64", "template_debug", ()),
 )
 WINDOWS_ARGS = ("platform=windows", "arch=x86_64", "target=editor", "use_mingw=yes", "vulkan=no", "d3d12=no", "debug_symbols=no")
+# Linux x86_64, also GL Compatibility only. Clients are Windows and macOS
+# (user 2026-10-14): the Linux templates serve the headless dedicated server.
+LINUX_COMMON = ("platform=linuxbsd", "arch=x86_64", "vulkan=no", "debug_symbols=no")
+LINUX_TARGETS = ("editor", "template_release", "template_debug")
+# Debian/Ubuntu build dependencies of the linuxbsd platform (Godot's "Compiling
+# for Linux" page), printed when the compiler or a library is missing.
+LINUX_PACKAGES = ("build-essential", "pkg-config", "libx11-dev", "libxcursor-dev", "libxinerama-dev", "libgl1-mesa-dev",
+                  "libglu1-mesa-dev", "libasound2-dev", "libpulse-dev", "libudev-dev", "libxi-dev", "libxrandr-dev",
+                  "libwayland-dev")
+# Export template names Godot 4 looks for in export_templates/<version>/.
+LINUX_TEMPLATE_NAMES = {"template_release": "linux_release.x86_64", "template_debug": "linux_debug.x86_64"}
 
 
 def run(command: list[str], cwd: pathlib.Path | None = None, quiet: bool = False) -> subprocess.CompletedProcess[str]:
@@ -92,11 +111,40 @@ def apply_patches(source: pathlib.Path, patches: pathlib.Path) -> None:
     print("changed files:", ", ".join(line[3:] for line in changed if line))
 
 
-def scons(source: pathlib.Path, arguments: tuple[str, ...]) -> None:
-    must(["uvx", "scons", *arguments, f"-j{JOBS}"], source)
+def scons(source: pathlib.Path, arguments: tuple[str, ...], jobs: int) -> None:
+    must(["uvx", "scons", *arguments, f"-j{jobs}"], source)
 
 
-def pack(source: pathlib.Path, out: pathlib.Path, windows: bool) -> None:
+def check_linux_tools() -> None:
+    missing = [tool for tool in ("g++", "pkg-config", "uvx") if shutil.which(tool) is None]
+    if missing:
+        sys.exit(f"missing on this host: {', '.join(missing)}\n"
+                 f"  sudo apt-get install -y {' '.join(LINUX_PACKAGES)}\n"
+                 "  and uv from its official installer (uvx runs SCons)")
+
+
+def pack_linux(source: pathlib.Path, out: pathlib.Path) -> None:
+    if out.exists():
+        sys.exit(f"{out} exists: move it away first (nothing is overwritten)")
+    binaries = source / "bin"
+    (out / "linux").mkdir(parents=True)
+    editor = out / "linux" / "godot.linuxbsd.editor.x86_64"
+    shutil.copy2(binaries / "godot.linuxbsd.editor.x86_64", editor)
+    (out / "templates").mkdir()
+    for target, name in LINUX_TEMPLATE_NAMES.items():
+        shutil.copy2(binaries / f"godot.linuxbsd.{target}.x86_64", out / "templates" / name)
+    (out / "templates" / "version.txt").write_text(TEMPLATE_VERSION + "\n")
+    print(f"""
+packed under {out}. To install (by hand, with no Godot running on the repository):
+  linux/{editor.name} -> <checkout>/.tools/godot-linux/{editor.name}
+                           (the engine of tests and tools here: export GODOT_BIN=<that path>)
+  templates/*             -> ~/.local/share/godot/export_templates/{TEMPLATE_VERSION}/ on this host, and
+                           ~/Library/Application Support/Godot/export_templates/{TEMPLATE_VERSION}/ on the Mac
+                           to export the dedicated server from there
+Keep what is replaced under another name.""")
+
+
+def pack_macos(source: pathlib.Path, out: pathlib.Path, windows: bool) -> None:
     if out.exists():
         sys.exit(f"{out} exists: move it away first (nothing is overwritten)")
     binaries = source / "bin"
@@ -133,8 +181,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--build-dir", type=pathlib.Path, default=pathlib.Path.home() / "godot-build")
     parser.add_argument("--check", action="store_true", help="check the source and the patches, build nothing")
-    parser.add_argument("--windows", action="store_true", help="also cross-build the Windows editor (mingw-w64)")
+    parser.add_argument("--windows", action="store_true", help="macOS only: also cross-build the Windows editor (mingw-w64)")
+    parser.add_argument("--jobs", type=int, default=0, help="parallel compile jobs (default: 10 on macOS, every core on Linux)")
     arguments = parser.parse_args()
+    host = {"darwin": "macos", "linux": "linux"}.get(sys.platform)
+    if host is None:
+        sys.exit(f"no build path for this host ({sys.platform}): macOS and Linux only")
+    if host == "linux" and arguments.windows:
+        sys.exit("--windows is a macOS cross-build; Windows from Linux comes in its own package")
+    jobs = arguments.jobs or (JOBS if host == "macos" else os.cpu_count() or 1)
     patches = pathlib.Path(__file__).resolve().parent
     build: pathlib.Path = arguments.build_dir.expanduser().resolve()
     if patches.is_relative_to(build) or build.is_relative_to(patches.parents[1]):
@@ -144,11 +199,17 @@ def main() -> None:
     apply_patches(source, patches)
     if arguments.check:
         return
+    if host == "linux":
+        check_linux_tools()
+        for target in LINUX_TARGETS:
+            scons(source, (*LINUX_COMMON, f"target={target}"), jobs)
+        pack_linux(source, build / "out_new")
+        return
     for arch, target, extra in MAC_TARGETS:
-        scons(source, (*MAC_COMMON, f"arch={arch}", f"target={target}", *extra))
+        scons(source, (*MAC_COMMON, f"arch={arch}", f"target={target}", *extra), jobs)
     if arguments.windows:
-        scons(source, WINDOWS_ARGS)
-    pack(source, build / "out_new", arguments.windows)
+        scons(source, WINDOWS_ARGS, jobs)
+    pack_macos(source, build / "out_new", arguments.windows)
 
 
 if __name__ == "__main__":

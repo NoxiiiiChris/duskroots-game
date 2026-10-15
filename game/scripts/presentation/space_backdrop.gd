@@ -5,12 +5,15 @@ extends CanvasLayer
 
 const SHADER := preload("res://art/shaders/ui/dr_ui_space_backdrop.gdshader")
 const PIXEL_SCALE := 3
+## Above the world, below the tool's and the UI's layers; RenderWarmup's
+## canvas stage lies just below it, covered.
+const LAYER := 100
 
 var rect: ColorRect
 
 func _init() -> void:
 	name = "SpaceBackdrop"
-	layer = 100
+	layer = LAYER
 	rect = ColorRect.new()
 	rect.name = "Space"
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE

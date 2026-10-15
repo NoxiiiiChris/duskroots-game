@@ -33,7 +33,7 @@ func _init(owner: CharacterBody3D, character: String) -> void:
 	_character = character
 
 func start() -> bool:
-	if not player.controls_enabled or player.action_locked or player.sitting or player.showcase_active or player.status.staggered or player.jump_active or player.jump_landing or player.jump_cooldown>0.0 or not player.grounded() or not player.has_directional_clip("jump"):
+	if not player.controls_enabled or player.action_locked or player.sitting or player.status.staggered or player.jump_active or player.jump_landing or player.jump_cooldown>0.0 or not player.grounded() or not player.has_directional_clip("jump"):
 		return false
 	player.jump_phase = PlayerPhases.Jump.AIR
 	player.jump_pose_elapsed = 0.0

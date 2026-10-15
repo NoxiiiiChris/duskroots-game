@@ -11,6 +11,13 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 const START_CLEARING := 14.0
 ## The name of a chunk's spawn jobs in the world's job queue.
 const SPAWN_JOB := "spawn"
+## The roles under which the director owns creature libraries
+## (CreatureLibraries): a resident chunk's planned kinds (CHUNK_ROLE + its
+## key, dropped at its eviction), and what the mounting asks for ahead.
+const CHUNK_ROLE := "chunk:"
+const AHEAD_ROLE := "ahead"
+## The companion keeps its library itself, wherever it walks.
+const COMPANION_ROLE := "companion"
 ## Two real minutes, whatever the day length.
 const RESPAWN_REAL_SECONDS := 120.0
 const RESPAWN_MINUTES := int(RESPAWN_REAL_SECONDS*Clock.MINUTES_PER_SECOND)
@@ -104,7 +111,7 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	# let in) and a saved companion's Moosling.
 	if world.cave!=null: _ahead = FragmentSpawner.plan_roots(cave_plan)
 	elif authority!=null and not authority.state.is_empty() and not authority.companion().is_empty(): _ahead = [Moosling.DATA_ROOT]
-	if not _ahead.is_empty(): frame_loader.request(_ahead,func() -> void: pass)
+	if not _ahead.is_empty(): frame_loader.request(_ahead,func() -> void: pass,self,AHEAD_ROLE)
 	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
 	var space := world.get_world_3d()
 	ground = func(x: float, z: float, from_y: float) -> Dictionary:
@@ -134,6 +141,11 @@ func restore_companion() -> void:
 	if authority==null: return
 	var saved := authority.companion()
 	if saved.is_empty() or (companion!=null and is_instance_valid(companion) and companion.entity.entity_id==saved.spawn_id): return
+	# A companion whose library failed to load stays away this session (no
+	# build on the main thread, Codex read m); its save is left as it is.
+	if CreatureFrameLoader.failed_roots.has(Moosling.DATA_ROOT):
+		push_warning("MobDirector: the companion's library failed to load; it does not rejoin")
+		return
 	if companion!=null and is_instance_valid(companion): companion.queue_free()
 	var wild: Moosling = mooslings.get(saved.spawn_id)
 	if wild!=null:
@@ -141,12 +153,13 @@ func restore_companion() -> void:
 		wild.queue_free()
 	var moosling := Moosling.new()
 	moosling.name = "Companion"
-	add_child(moosling)
-	moosling.global_position = player.global_position+Vector3(-1.2,0,0.6)
+	ActorContact.enter(self,moosling,player.global_position+Vector3(-1.2,0,0.6))
 	var entity := Entity.create(saved.spawn_id,"moosling",1,saved.element,"player_companion",40.0)
 	moosling.configure(entity,player,ground,saved.spawn_id.hash()|1)
 	moosling.follow()
 	companion = moosling
+	# It travels with the player: it keeps its library while it exists.
+	CreatureLibraries.own(Moosling.DATA_ROOT,moosling,COMPANION_ROLE)
 
 ## Called after a session load replaced the authority state.
 func reload_from_authority() -> void:
@@ -231,11 +244,20 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 		# A form's library is named by the plain one's data: the plain one
 		# first, then the forms of the group that lives round the site.
 		frame_loader.request([SlimeMotion.DATA_ROOT],func() -> void:
+			if CreatureFrameLoader.failed_roots.has(SlimeMotion.DATA_ROOT) or world==null or not world.terrain.has(key): return
 			var elements: Array[String] = []
 			for slime: Dictionary in SlimeHabitat.group(site,biome_at(Vector3(site.x,0.0,site.z))): elements.append(str(slime.element))
-			_spawn_loaded(key,slime_roots(elements),_spawn_slimes.bind(key,coord)))
+			_spawn_loaded(key,slime_roots(elements),_spawn_slimes.bind(key,coord)),self,CHUNK_ROLE+key)
 	for kind: String in FragmentSpawner.KINDS:
 		if fragments.plans(coord,kind): _spawn_loaded(key,FragmentSpawner.roots(kind),fragments.spawn_kind.bind(key,coord,kind))
+
+## Asks the app's loader for the libraries of a cave's whole plan before the
+## cave is mounted (WorldSpaces.enter), so its director finds them held and
+## lets the player in as soon as the cave is ready. `owner` keeps them under
+## `role` until it drops it (the cave is left) or is freed.
+static func ask_cave_libraries(owner_app: Node, seed: WorldSeed, layout: CaveLayout, owner: Object, role: String) -> void:
+	var roots := FragmentSpawner.plan_roots(CaveSpawns.plan(seed,CaveFinds.create(seed,layout)))
+	if not roots.is_empty(): CreatureFrameLoader.of(owner_app).request(roots,func() -> void: pass,owner,role)
 
 ## The libraries a group of Slimes of these elements needs before it spawns
 ## (the plain Slime's is loaded): each form's, and that of the lump a Slime
@@ -253,10 +275,13 @@ func creatures_loaded() -> bool:
 	return _ahead.all(frame_loader.loaded)
 
 ## Queues `spawn` as a job of the chunk `key` once the libraries `roots` are
-## loaded, if the chunk is still resident then.
+## loaded, if the chunk is still resident then. The chunk owns them while it
+## is resident (CHUNK_ROLE, dropped at its eviction): a kind stays loaded
+## while the player is near it. A library that failed to load spawns nothing.
 func _spawn_loaded(key: String, roots: Array[String], spawn: Callable) -> void:
 	frame_loader.request(roots,func() -> void:
-		if world!=null and world.terrain.has(key): world.queue_job(SPAWN_JOB,key,spawn))
+		if roots.any(func(root: String) -> bool: return CreatureFrameLoader.failed_roots.has(root)): return
+		if world!=null and world.terrain.has(key): world.queue_job(SPAWN_JOB,key,spawn),self,CHUNK_ROLE+key)
 
 ## A4: no wild mob spawns on a rift-core plot, hostile ones keep out of it.
 func on_plot(point: Vector3) -> bool:
@@ -274,8 +299,7 @@ func _spawn_moosling(key: String, coord: ChunkCoord) -> void:
 	if hit.is_empty(): return
 	var moosling := Moosling.new()
 	moosling.name = "Moosling_"+coord.key().replace(",","_").replace("-","n")
-	add_child(moosling)
-	moosling.global_position = hit.position
+	ActorContact.enter(self,moosling,hit.position)
 	moosling.configure(Entity.create(spawn.spawn_id,"moosling",1,spawn.element,"wild",40.0),player,ground,spawn.rng)
 	moosling.tamed.connect(_on_moosling_tamed.bind(spawn.spawn_id))
 	mooslings[spawn.spawn_id] = moosling
@@ -292,8 +316,7 @@ func _spawn_fadenfuchs(key: String, coord: ChunkCoord) -> void:
 	var fox := Fadenfuchs.new()
 	fox.name = "Fadenfuchs_"+coord.key().replace(",","_").replace("-","n")
 	fox.configure(Entity.create(spawn.spawn_id,"fadenfuchs",1,spawn.element,"wild",40.0),player,ground,spawn.rng,spawn.juvenile)
-	add_child(fox)
-	fox.global_position = hit.position
+	ActorContact.enter(self,fox,hit.position)
 	fox.home = hit.position
 	foxes[spawn.spawn_id] = fox
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[spawn.spawn_id]
@@ -302,6 +325,7 @@ func _on_moosling_tamed(moosling: Moosling, spawn_id: String) -> void:
 	# The active companion leaves chunk ownership and travels with the player.
 	mooslings.erase(spawn_id)
 	companion = moosling
+	CreatureLibraries.own(Moosling.DATA_ROOT,moosling,COMPANION_ROLE)
 	if authority!=null: authority.set_companion(spawn_id,moosling.entity.primary_element)
 
 func interact() -> bool:
@@ -370,8 +394,7 @@ func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> Slim
 	slime.name = "Slime_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
 	slime.collision_layer = PhysicsLayers.MOBS
 	slime.collision_mask = PhysicsLayers.MOB_MASK
-	add_child(slime)
-	slime.global_position = hit.position
+	ActorContact.enter(self,slime,hit.position)
 	var brain := SlimeBrain.new()
 	brain.name = "Brain"
 	slime.add_child(brain)
@@ -411,6 +434,8 @@ func _on_chunk_evicted(key: String) -> void:
 	chunk_spawns.erase(key)
 	celestial_chunks.erase(key)
 	fragments.on_evicted(key)
+	# Its kinds are no longer kept for it; a kind no other chunk plans goes after the grace.
+	CreatureLibraries.disown_role(self,CHUNK_ROLE+key)
 
 ## A slime's time of day is over and it has melted away: no defeat, no
 ## essence; its chunk's next look raises it again in its time.
