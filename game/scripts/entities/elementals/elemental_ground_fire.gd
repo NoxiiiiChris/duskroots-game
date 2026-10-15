@@ -17,12 +17,22 @@ const DAMAGE := 18.0
 const SPARE_S := 1.0
 const LIGHT_HEIGHT := 0.4
 const LIGHT_GAINS := [0.45,0.6,0.5,0.65]
+## The ring's stretches share their lights (user 2026-10-15, "Geteilte
+## Lichter"): one of every LIGHT_EVERY stretches lights (the one at
+## LIGHT_SLOT, the middle), reaching LIGHT_REACH times as far, so a whole
+## ring stays within the engine's lights drawn at once (32) and per object (8).
+const LIGHT_EVERY := 3
+const LIGHT_SLOT := 1
+const LIGHT_REACH := 1.5
 
 var actor: ElementalActor
 var piece: ElementalPiece
 var facing := "south"
 var age := 0.0
-## The ring it belongs to, shared by its stretches: {"until": the fight's clock from which it may burn again}.
+## Whether this stretch carries its share of the ring's light.
+var lit := false
+## The ring it belongs to, shared by its stretches: {"until": the fight's clock
+## from which it may burn again, "laid": its stretches so far}.
 var ring: Dictionary = {}
 
 static func light(owner_actor: ElementalActor, at: Vector3, along: Vector3, of_ring: Dictionary) -> ElementalGroundFire:
@@ -32,10 +42,14 @@ static func light(owner_actor: ElementalActor, at: Vector3, along: Vector3, of_r
 	# Its picture runs across the way it faces: a stretch lies along the trail.
 	fire.facing = OctantFacing.from_world(Vector3.UP.cross(along),owner_actor.facing)
 	fire.name = "ElementalGroundFire"
-	owner_actor.get_parent().add_child(fire)
-	fire.global_position = at
+	# Placed before it enters, like every spawn (ActorContact.enter).
+	ActorContact.enter(owner_actor.get_parent() as Node3D,fire,at)
 	fire.piece = ElementalPiece.create(owner_actor.root,owner_actor.entry)
 	fire.piece.light_height = LIGHT_HEIGHT
+	var laid := int(of_ring.get("laid",0))
+	of_ring["laid"] = laid+1
+	fire.lit = laid%LIGHT_EVERY==LIGHT_SLOT
+	fire.piece.light.omni_range *= LIGHT_REACH
 	fire.add_child(fire.piece)
 	fire._show()
 	return fire
@@ -58,4 +72,4 @@ func _show() -> void:
 	var beat := int((age-SECONDS if ending else age)*1000.0/BEAT_MS)
 	var count := int(actor.data.timing_ms[clip].size())
 	piece.show_part(global_position,0.0,"",clip,facing,mini(beat,count-1) if ending else beat%count,1.0,
-		0.0 if ending else float(LIGHT_GAINS[beat%LIGHT_GAINS.size()]))
+		0.0 if ending or not lit else float(LIGHT_GAINS[beat%LIGHT_GAINS.size()]))

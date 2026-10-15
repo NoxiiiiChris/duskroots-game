@@ -33,6 +33,8 @@ const DATA_ROOT := "res://assets/runtime/creatures/elemental_%s/%s/"
 ## The runtime export each element is shown from (one without is not in the game yet).
 const VERSIONS := {"earth":"v1","flame":"v1"}
 const SCHEMA := 3
+## The role under which a figure keeps its own library while it exists (CreatureLibraries).
+const BASE_ROLE := "figure"
 const PHASE_TWO := "p2_"
 const BEAT_MS := 100.0
 ## Values (user 2026-10-10, "Mittel"): health, the share below which the
@@ -169,6 +171,9 @@ func _ready() -> void:
 	collision_mask = PhysicsLayers.MOB_MASK
 	root = data_root(element)
 	entry = AncientLook.library(root,SCHEMA)
+	# The figure keeps its library while it exists, whoever asked for it: the
+	# pieces it shows (hands, embers, burning ground) are built from it.
+	CreatureLibraries.own(root,self,BASE_ROLE)
 	data = entry.data
 	if data.is_empty() or not data.has("layers"):
 		push_warning("ElementalActor: no layered library for "+element)

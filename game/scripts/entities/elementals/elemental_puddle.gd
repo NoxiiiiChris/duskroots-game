@@ -24,8 +24,8 @@ static func leave(owner_actor: ElementalActor, at: Vector3, reach: float, lastin
 	puddle.piece.light_height = LIGHT_HEIGHT
 	puddle._timing = owner_actor.data.timing_ms
 	puddle.add_child(puddle.piece)
-	owner_actor.get_parent().add_child(puddle)
-	puddle.global_position = at
+	# Placed before it enters, like every spawn (ActorContact.enter).
+	ActorContact.enter(owner_actor.get_parent() as Node3D,puddle,at)
 	return puddle
 
 func _ready() -> void:

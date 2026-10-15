@@ -9,7 +9,10 @@ extends SceneTree
 ##   * fire trail: it circles the player once at about 3 m and lays a ring of burning
 ##     ground; a crossing costs 18 once, the ring burns 5 s;
 ##   * every blow of its own sets the player alight (3 s, 4 a second);
-##   * slain it leaves ember stone and basalt, 10 to 14 together.
+##   * slain it leaves ember stone and basalt, 10 to 14 together;
+##   * it comes in through the performance work: its library through the
+##     loader with an owner, every body and effect placed before it enters,
+##     every look it shows known ahead, a ring's lights shared.
 
 const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
@@ -17,6 +20,9 @@ const QUIET_FRAMES := 30
 const LIMIT := 1500
 const NEAR := 0.05
 const ELEMENT := "flame"
+const LookWatch := preload("res://tests/look_watch.gd")
+## Who keeps the library in this test (CreatureLibraries).
+const ROLE := "test"
 
 var checks := 0
 var failures := 0
@@ -36,7 +42,7 @@ func check(ok: bool, message: String) -> void:
 		push_error("FAIL: "+message)
 
 func run() -> void:
-	_library()
+	var looks := LookWatch.new(self)
 	await _open()
 	if actor!=null:
 		await _wakes()
@@ -45,7 +51,19 @@ func run() -> void:
 		await _fire_trail()
 		await _sets_alight()
 		await _dies()
+	var library_root := ElementalActor.data_root(ELEMENT)
+	check(not CreatureFrameLoader.unannounced.has(library_root) and not CreatureFrameLoader.late.has(library_root),
+		"its library and every effect's frames came through the loader (unannounced: %s; late: %s)" % [", ".join(CreatureFrameLoader.unannounced),", ".join(CreatureFrameLoader.late)])
+	check(ActorContact.placed_late.is_empty(),"nothing was placed after it entered (placed after: %s)" % ", ".join(ActorContact.placed_late))
+	check(looks.missing.is_empty(),"every look the elemental, its effects and its blows showed is in the catalogue of generated looks (%s)" % looks.named())
 	await _end()
+
+## Its library, loaded ahead through the loader like the stage's (the test keeps it).
+func _load() -> void:
+	var loaded := [false]
+	ElementalActor.when_loaded(app,ELEMENT,func() -> void: loaded[0] = true,self,ROLE)
+	await _until(func() -> bool: return bool(loaded[0]),WAIT_FRAMES)
+	check(bool(loaded[0]) and not CreatureFrameLoader.failed_roots.has(ElementalActor.data_root(ELEMENT)),"its library loads through the loader")
 
 func _library() -> void:
 	var data: Dictionary = AncientLook.library(ElementalActor.data_root(ELEMENT),ElementalActor.SCHEMA).data
@@ -74,6 +92,8 @@ func _open() -> void:
 	app.begin()
 	app.session.time_frozen = true
 	app.player.controls_enabled = false
+	await _load()
+	_library()
 	actor = ElementalStage.build(app,ELEMENT)
 	check(actor!=null,"the flame elemental stands on its stage")
 	if actor==null: return
@@ -169,6 +189,10 @@ func _fire_trail() -> void:
 	var fires: Array = app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalGroundFire)
 	check(fires.size()>=int(TAU*ElementalArtsFlame.TRAIL_RADIUS_M/ElementalArtsFlame.TRAIL_GAP_M)-6,"a ring of burning ground lies round the player (%d stretches)" % fires.size())
 	check(_hits(_dealt("trail",from))==0,"inside the ring nothing burns the player")
+	var lit := fires.filter(func(fire: ElementalGroundFire) -> bool: return fire.lit).size()
+	var shining := fires.filter(func(fire: ElementalGroundFire) -> bool: return fire.piece.light.visible).size()
+	check(lit==int(ceil((fires.size()-ElementalGroundFire.LIGHT_SLOT)/float(ElementalGroundFire.LIGHT_EVERY))) and shining<=lit,
+		"its stretches share their lights: one in three (%d of %d lit, %d shining)" % [lit,fires.size(),shining])
 	if not fires.is_empty():
 		var fire: ElementalGroundFire = fires[fires.size()/2]
 		app.player.global_position = fire.global_position

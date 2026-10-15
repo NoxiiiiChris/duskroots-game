@@ -34,8 +34,8 @@ static func mark(owner_actor: ElementalActor, at: Vector3) -> ElementalEmber:
 	var ember := ElementalEmber.new()
 	ember.actor = owner_actor
 	ember.name = "ElementalEmber"
-	owner_actor.get_parent().add_child(ember)
-	ember.global_position = at
+	# Placed before it enters, like every spawn (ActorContact.enter).
+	ActorContact.enter(owner_actor.get_parent() as Node3D,ember,at)
 	ember.piece = ElementalPiece.create(owner_actor.root,owner_actor.entry)
 	ember.piece.light_height = LIGHT_HEIGHT
 	ember.add_child(ember.piece)

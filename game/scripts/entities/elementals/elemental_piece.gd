@@ -34,6 +34,7 @@ func configure(data_root: String, entry: Dictionary) -> void:
 	else: visual.sprite_frames = _frames_of(data_root,data,layer)
 	wear_ground("")
 	light.light_energy = 0.0
+	light.visible = false
 
 ## Every clip that shows `part_layer`, one animation per clip and
 ## direction: from the library where it was built ahead with its layers
@@ -91,8 +92,11 @@ func show_part(at: Vector3, lift: float, part_clip: String, fx_clip: String, fac
 		material.set_shader_parameter("halo_strength",float(runtime.halo_strength)*glow)
 	light.position = Vector3(0.0,light_height,0.0)
 	light.light_energy = float(runtime.light_energy)*light_gain
+	# A dark light is hidden: it takes no place among the lights drawn.
+	light.visible = light_gain>0.0
 
 func hide_part() -> void:
 	visual.visible = false
 	fx_visual.visible = false
 	light.light_energy = 0.0
+	light.visible = false
