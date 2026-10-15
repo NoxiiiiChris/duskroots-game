@@ -360,6 +360,8 @@ commands = [
     ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
+    # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.
+    ('enduring-vitals-tests', ['--headless', '--script', 'res://tests/test_enduring_vitals.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

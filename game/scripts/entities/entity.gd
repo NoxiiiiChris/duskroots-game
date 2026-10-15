@@ -48,6 +48,9 @@ var enabled_components: Array[String] = []
 ## Transient combat state (vitals component of mobs); not part of the record.
 var health := 1.0
 var health_max := 1.0
+## Transient: a creature that is never defeated (EnduringVitals): with no
+## health left it is exhausted, not defeated, and takes no more damage.
+var enduring := false
 ## The entity lost `amount` health to `element` (`steady`: damage over time,
 ## as in lava), for whoever shows it (DamageNumbers).
 signal damaged(amount: float, element: String, steady: bool)
@@ -85,19 +88,32 @@ func has_component(component: String) -> bool:
 	return component in enabled_components
 
 func alive() -> bool:
-	return health>0.0 and lifecycle_state!="defeated" and lifecycle_state!="removed"
+	return (health>0.0 or enduring) and lifecycle_state!="defeated" and lifecycle_state!="removed"
+
+## An enduring creature with no health left (it recovers, EnduringVitals).
+func exhausted() -> bool:
+	return enduring and health<=0.0 and alive()
 
 func _touch() -> void:
 	if entity_revision<MAX_COUNTER: entity_revision += 1
 
-## Returns true when this hit defeated the entity.
+## Returns true when this hit defeated the entity (never an enduring one).
 func damage(amount: float, element: String = "", steady: bool = false) -> bool:
-	if not alive() or not is_finite(amount) or amount<=0.0: return false
+	if not alive() or exhausted() or not is_finite(amount) or amount<=0.0: return false
 	health = maxf(0.0,health-amount)
 	_touch()
-	if health<=0.0: lifecycle_state = "defeated"
+	if health<=0.0 and not enduring: lifecycle_state = "defeated"
 	damaged.emit(amount,element,steady)
 	return not alive()
+
+## Gives back up to `amount` health, never above the maximum; returns what
+## it gave. Health is transient, so the record's revision stays.
+func heal(amount: float) -> float:
+	if not alive() or not is_finite(amount) or amount<=0.0: return 0.0
+	var given := minf(amount,health_max-health)
+	if given<=0.0: return 0.0
+	health += given
+	return given
 
 # --- Progression -------------------------------------------------------
 

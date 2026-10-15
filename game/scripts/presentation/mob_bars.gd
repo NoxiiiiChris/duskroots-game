@@ -4,8 +4,10 @@ extends Control
 ## creature that has the player as its aim or took a blow, while it stands
 ## within NEAR metres, a bar of five segments in its element's colour with
 ## the pale rest of the last blow, its element's symbol, its level and its
-## name; it fades LINGER seconds after the fight. A large enemy (`boss`) has
-## its bar at the top of the screen instead, as long as its fight lasts.
+## name; it fades LINGER seconds after the fight. A creature shows no bar
+## until its first blow or until its health falls below full (user
+## 2026-10-14). A large enemy (`boss`) has its bar at the top of the screen
+## instead, as long as its fight lasts, struck or not.
 ## Drawn in HUD units scaled by the HUD factor like the mode wheel, over the
 ## creature's projected head. Presentation only: it reads each creature's
 ## Entity and asks the creature whether it fights (a Callable of its own).
@@ -75,12 +77,24 @@ static func track(from: Node, record: Entity, body: Node3D, head: float, fights:
 	var bars := of(from)
 	if bars!=null and record!=null and body!=null: bars.add(record,body,head,fights,boss)
 
+## Shows a creature's health on the HUD: damage numbers over its head and,
+## unless `bar` is false, its bar (track). A body not yet in the world (one
+## placed before add_child) is shown once it enters, so every spawn order
+## works. The one entry point for creatures.
+static func show_creature(record: Entity, body: Node3D, head: float, fights: Callable, boss: bool = false, bar: bool = true) -> void:
+	if record==null or body==null: return
+	if not body.is_inside_tree():
+		body.tree_entered.connect(func() -> void: show_creature(record,body,head,fights,boss,bar),CONNECT_ONE_SHOT)
+		return
+	record.damaged.connect(DamageNumbers.on_creature.bind(body,head))
+	if bar: track(body,record,body,head,fights,boss)
+
 func add(record: Entity, body: Node3D, head: float, fights: Callable, boss: bool = false) -> void:
 	_serial += 1
 	# The signal carries the entry's number, never the entry: no cycle holds a record.
 	var link := _on_damaged.bind(_serial)
 	_entries.append({"id":_serial,"link":link,"entity":record,"body":body,"head":head,"fights":fights,"boss":boss,"until":-1.0,
-		"hit":-HIT_SECONDS,"alpha":0.0,"trail":share_of(record),"trail_at":0.0,"seen":share_of(record),"stir":0.0})
+		"hit":-HIT_SECONDS,"struck":false,"alpha":0.0,"trail":share_of(record),"trail_at":0.0,"seen":share_of(record),"stir":0.0})
 	record.damaged.connect(link)
 
 ## Lets a creature's entry go: its record no longer reaches the bars.
@@ -113,6 +127,7 @@ func _on_damaged(_amount: float, _element: String, steady: bool, id: int) -> voi
 	if steady: return
 	for entry: Dictionary in _entries:
 		if int(entry.id)!=id: continue
+		entry.struck = true
 		entry.hit = _now
 		# The pale rest is what this blow took: the health seen before it.
 		entry.trail = entry.seen
@@ -138,7 +153,9 @@ func step(delta: float, player_at: Vector3) -> void:
 		var near := bool(entry.boss) or (entry.body as Node3D).global_position.distance_to(player_at)<=NEAR
 		var fights: Callable = entry.fights
 		var engaged := _now-float(entry.hit)<HIT_SECONDS or (fights.is_valid() and bool(fights.call()))
-		if engaged and near: entry.until = _now+LINGER
+		# Health below its maximum counts as struck (a burn, a fall, lost before it was tracked).
+		if share_of(record)<1.0: entry.struck = true
+		if engaged and near and (bool(entry.struck) or bool(entry.boss)): entry.until = _now+LINGER
 		var target := 1.0 if near and _now<float(entry.until) else 0.0
 		var alpha := move_toward(float(entry.alpha),target,delta/FADE_SECONDS)
 		if alpha!=float(entry.alpha) or alpha>0.0: drawn = true
