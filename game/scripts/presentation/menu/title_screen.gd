@@ -12,9 +12,8 @@ extends RefCounted
 ## 2026-10-15), at least LOGO_LEAST canvas units, in the texture's aspect.
 const LOGO_SHARE := 0.18
 const LOGO_LEAST := 80.0
-## Gaps of the stack (logo, book, entries) and between the entries of the row.
+## The gap between the stack's parts (logo, book, entries).
 const STACK_GAP := 12
-const ROW_GAP := 40
 ## The closed codex drifts slowly, as if it hangs in space; Play stops the
 ## drift (kept on the book under FLOAT_META) before the book glides.
 const BOOK_FLOAT_PIXELS := 4.0
@@ -66,10 +65,9 @@ static func show(app: Node) -> void:
 		slot.free()
 		book.free()
 		book = null
-	var row := HBoxContainer.new()
+	# The row's diamonds and lines follow the ChatGPT mockup (user 2026-10-15).
+	var row := MenuRow.new()
 	row.name = "TitleEntries"
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation",ROW_GAP)
 	stack.add_child(row)
 	app.menu_target = row
 	var play: MenuEntry = app.menu_button(DuskrootLocale.t("MENU_PLAY"),func() -> void: play_pressed(app,book))
@@ -77,6 +75,7 @@ static func show(app: Node) -> void:
 	app.menu_button(DuskrootLocale.t("MENU_SETTINGS"),app.show_settings).name = "SettingsButton"
 	app.menu_button(DuskrootLocale.t("MENU_CREDITS"),app.show_credits).name = "CreditsButton"
 	app.menu_button(DuskrootLocale.t("MENU_QUIT"),app.quit_game).name = "QuitButton"
+	row.reserve_underline()
 	MenuLayout.hints(app.menu_items,HintLine.menu())
 	if book!=null:
 		fit_book(book,app)

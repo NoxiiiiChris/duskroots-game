@@ -65,6 +65,10 @@ func run() -> void:
 	var names: Array = ["PlayButton","SettingsButton","CreditsButton","QuitButton"]
 	check(names.all(func(entry: String) -> bool: return find(entry) is MenuEntry),"the title has its four entries")
 	check(find("PlayButton").has_focus(),"Play has the focus")
+	var row := find("TitleEntries") as MenuRow
+	check(row!=null and row.focused()==find("PlayButton") and row.entries().size()==4
+		and row.custom_minimum_size.y>=(find("PlayButton") as Control).get_combined_minimum_size().y+MenuRow.UNDERLINE_ROOM,
+		"the entries stand in a row with room for their lines, the focused one lit")
 	app.show_credits()
 	check(_ornaments()==1 and find("TitleLogo")==null,"the credits replace the title")
 	app.show_menu()
