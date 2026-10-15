@@ -24,10 +24,11 @@ const RENDER_RESOLUTIONS := RenderResolution.STEPS
 ## "menu" stays on Escape so a bad binding can never lock the player out;
 ## the rift tool keeps its cursor-aimed mouse buttons (left use, right for
 ## the wheel's layer); the animation lab is a developer context.
-const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","interact","sit","emote_wave","zoom_in","zoom_out","save_session"]
+const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","interact","sit","emote_wave","zoom_in","zoom_out","save_session","riftweave"]
 ## Translation keys (data/localization/ui.json) of the rebindable actions.
 const ACTION_LABELS := {"move_up":"ACTION_MOVE_UP","move_down":"ACTION_MOVE_DOWN","move_left":"ACTION_MOVE_LEFT","move_right":"ACTION_MOVE_RIGHT",
-	"sprint":"ACTION_SPRINT","jump":"ACTION_JUMP","interact":"ACTION_INTERACT","sit":"ACTION_SIT","emote_wave":"ACTION_WAVE","zoom_in":"ACTION_ZOOM_IN","zoom_out":"ACTION_ZOOM_OUT","save_session":"ACTION_QUICK_SAVE"}
+	"sprint":"ACTION_SPRINT","jump":"ACTION_JUMP","interact":"ACTION_INTERACT","sit":"ACTION_SIT","emote_wave":"ACTION_WAVE","zoom_in":"ACTION_ZOOM_IN","zoom_out":"ACTION_ZOOM_OUT","save_session":"ACTION_QUICK_SAVE",
+	"riftweave":"ACTION_RIFTWEAVE"}
 ## Inputs that can never be bound: Escape opens the menu and cancels capture;
 ## the left mouse button is the attack.
 const RESERVED := ["key:%d" % KEY_ESCAPE,"mouse:%d" % MOUSE_BUTTON_LEFT]

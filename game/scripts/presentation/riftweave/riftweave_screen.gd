@@ -11,6 +11,7 @@ extends Control
 ## only moves at the world's 100 ms beat. The camera frames the figure through
 ## RiftweaveFraming, never a second view.
 
+signal opened
 signal closed
 
 enum Stop {TREE, DEEP, DETAIL}
@@ -91,6 +92,7 @@ func open() -> bool:
 	set_process(true)
 	set_process_unhandled_input(true)
 	queue_redraw()
+	opened.emit()
 	return true
 
 func close() -> void:

@@ -42,6 +42,9 @@ func _data(tree: RiftweaveTree) -> void:
 	check(tree.total_stages()==84+6,"the tree's stages: 84 of the nodes and one per seam")
 	var flame := RiftweaveProgress.from_data(tree,tree.sample_progress,"flame")
 	check(flame!=null and flame.in_element_mode("ember_breath") and flame.known("ember_breath"),"the element's own spell is known and lies in the Element mode")
+	# Regression 2026-10-15: with no element yet, every spell without one counted as the element's own.
+	var bare := RiftweaveProgress.from_data(tree,tree.sample_progress,"")
+	check(bare!=null and not bare.in_element_mode("rift_bridge") and "rift_bridge" in bare.equipped,"a player without an element keeps the node's spells in the slots")
 	check(not RiftweaveTree.from_data(null).valid,"no data: invalid")
 	var broken: Dictionary = tree_copy(tree)
 	broken.nodes["shape.lasso"].from = ["shape.nowhere"]

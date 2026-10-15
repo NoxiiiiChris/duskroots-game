@@ -28,11 +28,11 @@ var _closed := 0
 func _initialize() -> void:
 	InputBindings.install()
 	_steps()
-	_screen()
 
-## The real camera needs the tree, which is there from the first frame on.
+## The real camera and the screen's input need the tree, there from the first frame on.
 func _process(_delta: float) -> bool:
 	_shift()
+	_screen()
 	print("RIFTWEAVE SCREEN TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 	return true

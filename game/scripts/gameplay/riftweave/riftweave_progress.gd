@@ -221,7 +221,9 @@ func uses_needed(id: String) -> int:
 
 ## The element's own spell lies in the tool's Element mode and takes no slot.
 func in_element_mode(id: String) -> bool:
-	return tree.spells.has(id) and String(tree.spells[id].source.get("element",""))==element
+	if not tree.spells.has(id): return false
+	var source: Dictionary = tree.spells[id].source
+	return source.has("element") and String(source.element)==element
 
 func slots() -> int:
 	return int(core().slots)

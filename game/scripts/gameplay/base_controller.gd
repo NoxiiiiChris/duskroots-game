@@ -166,7 +166,7 @@ func _focus_nearest() -> void:
 		prompt.global_position = (focus.position as Vector3)+Vector3.UP*lift
 
 func _panel_open() -> bool:
-	for panel: Variant in [app.get("core_panel"),app.get("chest_panel")]:
+	for panel: Variant in [app.get("core_panel"),app.get("chest_panel"),app.get("riftweave")]:
 		if panel!=null and is_instance_valid(panel) and panel.is_open(): return true
 	return false
 
