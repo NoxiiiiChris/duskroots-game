@@ -24,8 +24,10 @@ const CAVE_ELEMENT := "moon"
 var failures: Array[String] = []
 ## Checks made (the full suite reads the summary line, tools/check.py).
 var checks := 0
-## The creature last spawned: its home as it came into the world, and where it
-## stood once its _ready, which ends in its first state, was done.
+## The creature last spawned: its home and its body's transform in the physics
+## server as it came into the world (before its _ready, so before anything
+## could put a body placed too late right), and where it stood once its
+## _ready, which ends in its first state, was done.
 var entered: Dictionary = {}
 var first_state: Dictionary = {}
 
@@ -74,7 +76,8 @@ func _flat(a: Vector3, b: Vector3) -> float:
 func _on_child_entered(node: Node) -> void:
 	var mob := node as FragmentMob
 	if mob==null: return
-	entered = {"home":mob.home}
+	var server: Transform3D = PhysicsServer3D.body_get_state(mob.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
+	entered = {"home":mob.home,"server":server.origin}
 	var note := func() -> void: first_state = {"at":mob.global_position,"home":mob.home,"state":mob.state}
 	mob.ready.connect(note,CONNECT_ONE_SHOT)
 
@@ -121,8 +124,8 @@ func run() -> void:
 		_check(at.distance_to(SPOT)<TOLERANCE,"%s: it stood at its spawn point when its first state was entered (%s)" % [kind,at])
 		_check(home.distance_to(SPOT)<TOLERANCE,"%s: its home was its spawn point when its first state was entered (%s)" % [kind,home])
 		_check(mob.global_position.distance_to(SPOT)<TOLERANCE and mob.home.distance_to(SPOT)<TOLERANCE,"%s: it stands at its home after the spawn" % kind)
-		var server: Transform3D = PhysicsServer3D.body_get_state(mob.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
-		_check(server.origin.distance_to(SPOT)<TOLERANCE,"%s: its body came into the physics server at its spawn point (%s)" % [kind,server.origin])
+		var server: Vector3 = entered.get("server",Vector3.INF)
+		_check(server.distance_to(SPOT)<TOLERANCE,"%s: its body came into the physics server at its spawn point (%s)" % [kind,server])
 		match kind:
 			"glutkaefer":
 				var leg := (mob as Glutkaefer).patrol_to
