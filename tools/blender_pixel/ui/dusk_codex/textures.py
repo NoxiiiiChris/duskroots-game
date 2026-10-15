@@ -15,6 +15,7 @@ import json
 from PIL import Image
 
 import cover_art
+import cover_wreath
 from texkit import COVER_H, COVER_W, L, PAGE_H, PAGE_W, PAL, REPO, SPEC, BLOCK_W, canvas, noise, put, stamp
 
 # Parchment shading bands (texels): gutter valley from the spine outward,
@@ -46,23 +47,23 @@ CORNER_KEYS = {"X": "ink_soft", "o": "ink", "t": "ink_teal"}
 NUMBER_ROW = PAGE_H - 12
 NUMBER_GAP = 9
 NUMBER_RULE = 18
-# Leather: grain clumps, rune line and tooled groove insets from the free edges.
-GRAIN_SHARE = 0.10
-LIGHT_SHARE = 0.025
+# The boards (dark slate since 2026-10-15, cover_wreath): rune line and
+# tooled groove insets from the free edges.
 RUNE_INSET = 3
 GROOVE_INSET = 5
 COVER_RUNE_INSET = 8
 COVER_GROOVE_INSET = 11
 HINGE_GROOVE = (8, 9)
-RUNE_CIRCLE_R = 32
-GLYPH_SPACING = 22
-# 3x5 rune glyphs (X = rune), placed along the bottom margin and the cover circle.
-GLYPHS = [
-    ["X.X", "XXX", ".X.", ".X.", ".X."],
-    [".X.", "XX.", ".XX", "XX.", ".X."],
-    ["X..", "XX.", "X.X", "XX.", "X.."],
-    ["XXX", ".X.", "X.X", ".X.", "XXX"],
-]
+# The front margin's eight element symbols: their spacing and the margin row they stand on.
+SYMBOL_SPACING = 22
+SYMBOL_ROW = COVER_H - 11          # the band's first row that shows below the closed cover
+# The spine and the boards' edges: slate this many texels round the spine's arc.
+SPINE_W = 24
+# The corner caps' face: a bronze square whose upper right half is the cap,
+# an engraved line CAP_ENGRAVE texels inside its edges.
+CAP_ENGRAVE = 3
+# The clasp's lens (texels): its radius and its highlight.
+LENS_R = 3.5
 
 
 def page_right() -> Image.Image:
@@ -106,16 +107,6 @@ def page_right() -> Image.Image:
     return img
 
 
-def leather_grain(img: Image.Image, salt: str) -> None:
-    for y in range(0, img.height, 2):
-        for x in range(0, img.width, 2):
-            n = noise(x, y, salt)
-            name = "leather_grain" if n < GRAIN_SHARE else "leather_light" if n > 1 - LIGHT_SHARE else None
-            if name:
-                for dx, dy in ((0, 0), (1, 0), (0, 1)) if n < GRAIN_SHARE / 2 else ((0, 0),):
-                    put(img, x + dx, y + dy, name)
-
-
 def free_edges(img: Image.Image, inset: int, name: str, spine_inset: int | None = None) -> None:
     """A 1-px line `inset` texels in from the free edges (back row 0, front
     row h-1, fore-edge column w-1); runs to the spine unless spine_inset."""
@@ -131,41 +122,57 @@ def free_edges(img: Image.Image, inset: int, name: str, spine_inset: int | None 
 
 
 def leather_in(marks: dict) -> Image.Image:
-    """Board top (the turn-in margin around the open pages): spine at x = 0."""
-    img = canvas(COVER_W, COVER_H, "leather")
-    leather_grain(img, "in")
-    free_edges(img, 0, "leather_light")
-    free_edges(img, GROOVE_INSET, "leather_groove")
+    """Board top (the turn-in margin around the open pages): spine at x = 0;
+    slate, the free edges' lines, short stone cracks in from the edges and the
+    eight element symbols in the front margin."""
+    img = canvas(COVER_W, COVER_H, "slate_3")
+    cover_wreath.slate(img)
+    free_edges(img, 0, "slate_5")
+    free_edges(img, GROOVE_INSET, "slate_0")
     free_edges(img, RUNE_INSET, "rune")
-    marks.update(cover_art.margin(img))
-    # Rune glyphs in the front margin, between the groove and the page block.
-    y0 = COVER_H - 1 - GROOVE_INSET - 1 - 5
-    for i, x in enumerate(range(GLYPH_SPACING // 2 + 6, COVER_W - 14, GLYPH_SPACING)):
-        stamp(img, GLYPHS[i % len(GLYPHS)], x, y0, {"X": "rune"})
+    cover_art.stitches(img)
+    marks.update(cover_wreath.margin(img, cover_art.MARGIN_CRACKS))
+    xs = list(range(SYMBOL_SPACING // 2 + 6, COVER_W - 14, SYMBOL_SPACING))
+    cover_wreath.front_margin_symbols(img, xs, SYMBOL_ROW)
     return img
 
 
 def leather_out(marks: dict) -> Image.Image:
-    """Front cover outside (seen when closed): hinge groove at the spine,
-    tooled border with a rune line, rune circle round the medallion."""
-    img = canvas(COVER_W, COVER_H, "leather")
-    leather_grain(img, "out")
-    free_edges(img, 0, "leather_light")
+    """Front cover outside (seen when closed): slate, the hinge groove at the
+    spine, the tooled border with its rune line, and the wreath of the
+    Ancients with its cracks and diamonds (cover_wreath)."""
+    img = canvas(COVER_W, COVER_H, "slate_3")
+    cover_wreath.slate(img)
+    free_edges(img, 0, "slate_5")
     for x in HINGE_GROOVE:
         for y in range(COVER_H):
-            put(img, x, y, "leather_groove")
-    free_edges(img, COVER_GROOVE_INSET, "leather_groove", spine_inset=HINGE_GROOVE[1] + COVER_GROOVE_INSET - 5)
+            put(img, x, y, "slate_0")
+    free_edges(img, COVER_GROOVE_INSET, "slate_0", spine_inset=HINGE_GROOVE[1] + COVER_GROOVE_INSET - 5)
     free_edges(img, COVER_RUNE_INSET, "rune", spine_inset=HINGE_GROOVE[1] + COVER_RUNE_INSET - 5)
-    cx, cy = COVER_W // 2, COVER_H // 2
-    r2_in, r2_out = (RUNE_CIRCLE_R - 0.5) ** 2, (RUNE_CIRCLE_R + 0.5) ** 2
-    for y in range(cy - RUNE_CIRCLE_R - 1, cy + RUNE_CIRCLE_R + 2):
-        for x in range(cx - RUNE_CIRCLE_R - 1, cx + RUNE_CIRCLE_R + 2):
-            if r2_in <= (x - cx + 0.5) ** 2 + (y - cy + 0.5) ** 2 < r2_out:
-                put(img, x, y, "rune")
-    marks.update(cover_art.front_cover(img))
-    reach = RUNE_CIRCLE_R + 5
-    for i, (dx, dy) in enumerate(((0, -reach), (reach, 0), (0, reach), (-reach, 0))):
-        stamp(img, GLYPHS[i], cx + dx - 1, cy + dy - 2, {"X": "rune_bright"})
+    cover_art.stitches(img)
+    marks.update(cover_wreath.front(img))
+    return img
+
+
+def spine() -> Image.Image:
+    """The spine's arc and the boards' edges: slate."""
+    img = canvas(SPINE_W, COVER_H, "slate_3")
+    cover_wreath.slate(img)
+    return img
+
+
+def cap() -> Image.Image:
+    """The corner caps' face: bronze, its upper right half the cap (the corner
+    at the top right), an engraved line inside its edges."""
+    n = L["corner_cap"]
+    img = canvas(n, n, "bronze")
+    for i in range(n):
+        for j in range(n):
+            # inside the triangle above the diagonal, CAP_ENGRAVE texels from each edge
+            if i - j == CAP_ENGRAVE or (j == CAP_ENGRAVE and i > j + CAP_ENGRAVE) or (i == n - 1 - CAP_ENGRAVE and j < i - CAP_ENGRAVE):
+                put(img, i, j, "gilt_dark")
+            elif i - j == CAP_ENGRAVE + 1 and j > CAP_ENGRAVE:
+                put(img, i, j, "gilt_light")
     return img
 
 
@@ -211,10 +218,19 @@ def band(w: int, h: int, fill: str, edge: str | None = None, axis: str = "y") ->
 
 
 def clasp() -> Image.Image:
+    """The clasp: a bronze band with a lens like the wreath's sockets."""
     img = band(L["clasp_len"], L["strap_w"], "bronze", "bronze_light")
-    for y in range(L["strap_w"] // 2 - 2, L["strap_w"] // 2 + 2):
-        for x in range(3, 6):
-            put(img, x, y, "bronze_dark")
+    cx, cy = (L["clasp_len"] - 1) / 2, (L["strap_w"] - 1) / 2
+    for y in range(L["strap_w"]):
+        for x in range(L["clasp_len"]):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d <= LENS_R - 1:
+                put(img, x, y, "slate_0")
+            elif d <= LENS_R:
+                put(img, x, y, "bronze_dark")
+            elif d <= LENS_R + 1:
+                put(img, x, y, "tab_seam")
+    put(img, round(cx - 1), round(cy - 1), "tab_mark")
     return img
 
 
@@ -229,8 +245,9 @@ def textures() -> tuple[dict[str, Image.Image], dict]:
         "page_edge_fore": page_edge_fore(),
         "leather_in": leather_in(marks),
         "leather_out": leather_out(marks),
-        "leather_edge": canvas(COVER_W, 2, "leather_edge"),
+        "leather_edge": spine(),
         "bronze": canvas(4, 4, "bronze"),
+        "cap": cap(),
         "crystal": canvas(4, 4, "crystal"),
         "strap": band(L["strap_len"] * 4, L["strap_w"], "strap", "strap_edge"),
         "clasp": clasp(),

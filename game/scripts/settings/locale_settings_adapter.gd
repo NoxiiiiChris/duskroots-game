@@ -6,7 +6,7 @@ extends RefCounted
 signal language_applied
 
 func label() -> String:
-	return "General"
+	return DuskrootLocale.t("SET_TAB_GENERAL")
 
 func ids() -> PackedStringArray:
 	return PackedStringArray(["general/language"])

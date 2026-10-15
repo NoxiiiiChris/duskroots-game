@@ -2,10 +2,11 @@ class_name HudVitalsArt
 extends Control
 ## The drawn part of the player's vitals panel (user 2026-10-11, layout C):
 ## the portrait's hub frame, the chain to three vial sockets with their
-## symbols and amounts, the name, level and experience, and the row of
-## status effect icons. Drawn in HUD units scaled by the HUD factor, like the
-## mode wheel; the portrait and the vials' liquid are shader surfaces under
-## it (DuskrootHud). Presentation only: DuskrootHud hands it what to show.
+## amounts, the name, level and experience, and the row of status effect
+## icons. Drawn in HUD units at the panel's own whole-pixel scale
+## (DuskrootUiScale.vitals_scale); the portrait and the vials' liquid, with the symbols etched in
+## their glass, are shader surfaces under it (DuskrootHud). Presentation only:
+## DuskrootHud hands it what to show.
 
 ## The panel in HUD units.
 const SIZE := Vector2(212,102)
@@ -24,8 +25,11 @@ const AMOUNT_SIZE := 8.0
 const NAME_AT := Vector2(2,10)
 const TEXT_SIZE := 9.0
 const LEVEL_BASELINE := 86.0
-const XP_TRACK := Rect2(8,90,46,2)
-const XP_BACK := Color(0.05,0.05,0.07,0.85)
+## The experience bar (bars/v1, variant A, user 2026-10-15): its frame under
+## the level at the sockets' texel (half a HUD unit); its liquid fill is a
+## shader surface over the art (DuskrootHud, xp_fill_rect).
+const XP_AT := Vector2(0,88)
+const XP_TEXEL := WheelChain.TEXEL
 const PAPER := Color("f3ead2")
 ## Status effects: free icons at one texel per HUD unit; the share of time
 ## gone darkens an icon from its top (user 2026-10-11).
@@ -38,9 +42,10 @@ const VEIL := Color(0.3,0.3,0.4)
 const STACK_SIZE := 8.0
 
 var pixel := 2
-var player_name := "PLAYER NAME"
+## The character's name; empty shows the placeholder until characters carry
+## their own names (multiplayer package A5, user 2026-10-15).
+var player_name := ""
 var level := 1
-var xp_share := 0.0
 var accent := PAPER
 var amounts: Array[String] = ["","",""]
 var _effects: Array[Dictionary] = []
@@ -83,18 +88,21 @@ func _draw() -> void:
 	WheelChain.draw(self,WheelChain.HUB,HUB_CENTRE,pixel,1.0,HUB_SCALE)
 	for index in VIAL_CENTRES.size():
 		var centre: Vector2 = VIAL_CENTRES[index]
-		var symbol := HudParts.part(HudParts.VITALS[index])
-		if symbol!=null:
-			var extent := Vector2(symbol.get_size())*WheelChain.TEXEL
-			draw_texture_rect(symbol,Rect2(((centre-extent*0.5)*p).round()/p,extent),false)
 		WheelChain.draw(self,WheelChain.SOCKET,centre,pixel,1.0)
 		RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,Vector2(centre.x-AMOUNT_WIDTH*0.5,AMOUNT_BASELINE),amounts[index],
 			HORIZONTAL_ALIGNMENT_CENTER,AMOUNT_WIDTH,AMOUNT_SIZE,PAPER,p)
-	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,NAME_AT,player_name,HORIZONTAL_ALIGNMENT_LEFT,-1.0,TEXT_SIZE,PAPER,p)
-	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,Vector2(0,LEVEL_BASELINE),"LV %d" % level,HORIZONTAL_ALIGNMENT_CENTER,HUB_CENTRE.x*2.0,TEXT_SIZE,accent,p)
-	draw_rect(XP_TRACK,XP_BACK)
-	draw_rect(Rect2(XP_TRACK.position,Vector2(roundf(XP_TRACK.size.x*clampf(xp_share,0.0,1.0)),XP_TRACK.size.y)),accent)
+	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,NAME_AT,player_name if player_name!="" else DuskrootLocale.t("HUD_PLAYER_PLACEHOLDER"),HORIZONTAL_ALIGNMENT_LEFT,-1.0,TEXT_SIZE,PAPER,p)
+	RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,Vector2(0,LEVEL_BASELINE),DuskrootLocale.t("HUD_LEVEL") % level,HORIZONTAL_ALIGNMENT_CENTER,HUB_CENTRE.x*2.0,TEXT_SIZE,accent,p)
+	var xp_frame := BarParts.part(BarParts.XP_FRAME)
+	if xp_frame!=null: draw_texture_rect(xp_frame,Rect2(XP_AT,xp_frame.get_size()*XP_TEXEL),false)
 	_draw_effects(p)
+
+## Where the experience bar's liquid stands (HUD units), or an empty Rect2
+## when its art is missing.
+static func xp_fill_rect() -> Rect2:
+	var track := BarParts.track(BarParts.XP)
+	if track==Rect2i(): return Rect2()
+	return Rect2(XP_AT+Vector2(track.position)*XP_TEXEL,Vector2(track.size)*XP_TEXEL)
 
 func _draw_effects(p: float) -> void:
 	var atlas := HudParts.part(HudParts.STATUS_ATLAS)

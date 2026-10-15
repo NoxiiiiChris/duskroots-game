@@ -167,7 +167,10 @@ Sources and tools live in `tools/ability_icons/`; the briefing for Codex is
    references, the layout template and the wheel mockup.
 4. **Rework per icon:** `snap.py` measures the sheet's grid, reduces every
    picture to a few flat colours without dither and gives each cell of the
-   art grid the colour most of its area has. `tone_slots.py` gives each of
+   art grid the colour most of its area has. The art grid splits a picture
+   evenly; on request (`--mesh ppa`, user 2026-10-15) it follows the pixel
+   borders proper-pixel-art finds, fitted to the art size by merging the
+   narrowest and splitting the widest cells. `tone_slots.py` gives each of
    those colours the slot of the nearest tone of its family's ramp and writes
    an indexed master per icon (`masters/v0`, listed in `icons.json`).
    `repair.py` writes the next master version: it clears single stray pixels,
@@ -248,9 +251,16 @@ icon is the skill `.claude/skills/duskroot-icons`.
 
 Done (2026-10-11): §10 and §11 were played by the user from `main` and
 accepted ("Passt alles"). After the play test the vitals panel and the
-plaque stand 1.5 times larger (`DuskrootHud.SIZE_FACTOR`; the wheel keeps
-its size) and the portrait shows head and shoulders (72 texels across)
-instead of the face alone.
+plaque stood 1.5 times larger (the wheel keeps its size) and the portrait
+shows head and shoulders (72 texels across) instead of the face alone.
+Since the UI polish (user 2026-10-14/15) they grow with the screen in whole
+pixels instead (`DuskrootUiScale.vitals_scale`: 2 screen pixels per HUD unit
+for every 540 rows, 4 at 1080p, 6 on a 1664-row Retina window, stepping down
+to fit the width; 2 below 1080 rows), the vials' liquid is variant B with the
+symbol etched into the glass (`dr_ui_vial`, `kind`), and the HUD's words
+come from the text table (day, compass, level LV / ST, decimals per
+language; the name line shows a placeholder until A5 gives every character
+its own name).
 
 Decided 2026-10-11: the HUD's text stays the screen font drawn crisp, as on
 the wheel; the unused parts of the old HUD art (`art/2d/ui/hq_v3`) are
@@ -285,6 +295,20 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   colour), with hand repairs as data. Game side: `DuskrootHud`,
   `HudVitalsArt`, `HudClockPlaque`, `HudParts`; drawn in HUD units scaled by
   the HUD factor like the wheel, without the old low-resolution viewport.
+- **Bars** (user 2026-10-14/15): the experience bar under the level and the
+  loading screen's bar are Codex art, `game/assets/runtime/ui/bars/v1`
+  (variant A of both: bronze frames with diamond caps; the loading bar's
+  rift crystal at the head of the fill and phase marks on the frame, lit once
+  passed). Sheets L1 and X1 by `tools/ability_icons/panel_sheet.py` from
+  `prompts/hud_bars_v1.md`, cut by `bar_parts.py` at each sheet's own pitch
+  with magenta as the only key (backup
+  `~/Desktop/Duskroot_Archive/2026-10-15_hud_bars_v1.zip`). The fills are a
+  liquid like the vials' (`dr_ui_bar_liquid`: the front rocks row by row,
+  swirls, rising bubbles, sparkles on the loading bar, on the 8-steps beat on
+  the GPU; the experience bar's silver takes the element's colour and is
+  stirred by experience gained and by moving). Game side: `BarParts`,
+  `LoadBar`, `HudVitalsArt.xp_fill_rect`, `DuskrootHud.xp_fill`; the loading
+  screen loads every bar part, so the HUD reads none in play.
 - **Effects and rules** (`StatusEffects`, save schema 9):
 
   | Effect | Does | Source | Repeat |
@@ -323,11 +347,22 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   screen (today the earth elemental, which lives on its test stage only; the
   Ancients have no health yet). Status effects of creatures and the bars of
   other players come later on the same bar. English creature names are a
-  first proposal.
+  first proposal. Since the UI polish (user 2026-10-14): a creature shows no
+  bar before the first blow that is not steady (or while its health is below
+  its maximum); then the bar stands while it fights or was hit within 4 s
+  and fades 4 s after the fight; bosses keep the top bar; the Glimmfalter
+  get no bar (damage numbers stay). Moosling and Fadenfuchs take damage and
+  show their bar, but never die: at 0 health they are exhausted (they flee
+  slower and take no more damage) and recover 5 s after the last hit at
+  1 health per second (`EnduringVitals`, shared by every enduring
+  creature); a tamed companion takes no damage from the player.
 - **Interact prompts** (`InteractPrompt`): over a Moosling to tame, a door,
   core or chest, a rift gate and an Ancient's trace stands the icon of the
   input bound to `interact`, the one the settings show, for the device used
-  last, with nothing written beside it.
+  last, with nothing written beside it. Since the UI polish (user
+  2026-10-14) it is about 1.4 times larger on whole screen pixels per texel,
+  bobs one texel on the 100 ms beat, is pressed (one texel down, darker)
+  every 1.6 s and pops in when it appears.
 - **Cold:** water of the snow climate chills at once; its open air chills
   an actor who stayed in it for 20 s while it snows (the day's rain) or is
   night. Shelter: a home, a tunnel's roof, a lamp or a cave's light within

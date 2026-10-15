@@ -17,7 +17,8 @@ extends Node3D
 ## kind -> spawn rule: the chunk biome at the spawn point, chance per chunk,
 ## group size range, the Entity faction and health, what it leaves and where
 ## its runtime export lives; `flings`: the export of what it flings
-## (MobProjectile), loaded with its own.
+## (MobProjectile), loaded with its own; `bar`: false shows no health bar,
+## only its damage numbers (the Glimmfalter, user 2026-10-14).
 const KINDS := {
 	"glutkaefer": {"biome":"ash","chance":0.6,"group":[2,3],"faction":"hostile","health":Glutkaefer.MAX_HEALTH,
 		"matter":"basalt","ingredient":"glimmer_shard","root":Glutkaefer.DATA_ROOT},
@@ -29,7 +30,7 @@ const KINDS := {
 	# (its spawn's `ore`), a moth one glow dust.
 	Erzknacker.KIND: {"biome":"","faction":"wild","health":Erzknacker.MAX_HEALTH,"matter":"","ingredient":"","root":Erzknacker.DATA_ROOT,"flings":RockSplinter.DATA_ROOT},
 	Hohlspinne.KIND: {"biome":"","faction":"hostile","health":Hohlspinne.MAX_HEALTH,"matter":"fibre","ingredient":"spider_silk","root":Hohlspinne.DATA_ROOT,"flings":WebLump.DATA_ROOT},
-	Glimmfalter.KIND: {"biome":"","faction":"wild","health":Glimmfalter.MAX_HEALTH,"matter":"glow_dust","amount":[1,1],"ingredient":"","root":Glimmfalter.DATA_ROOT},
+	Glimmfalter.KIND: {"biome":"","faction":"wild","health":Glimmfalter.MAX_HEALTH,"matter":"glow_dust","amount":[1,1],"ingredient":"","root":Glimmfalter.DATA_ROOT,"bar":false},
 }
 ## A moth of a swarm: its spawn id is its swarm's with its number.
 const MOTH_ID := "%s/%d"
@@ -82,6 +83,11 @@ static func roots(kind: String) -> Array[String]:
 	if KINDS[kind].has("flings"): needed.append(str(KINDS[kind].flings))
 	return needed
 
+## Whether a library a creature of `kind` needs failed to load: it stays away,
+## checked before anything reads its library (CreatureFrameLoader.failed_roots).
+static func failed(kind: String) -> bool:
+	return roots(kind).any(func(root: String) -> bool: return CreatureFrameLoader.failed_roots.has(root))
+
 func plans(coord: ChunkCoord, kind: String) -> bool:
 	if str(KINDS[kind].biome).is_empty(): return false
 	return FragmentMob.library_exists(str(KINDS[kind].root)) and not plan(director.world.runtime.seed,coord,kind).is_empty()
@@ -115,13 +121,15 @@ func on_cave_resident(key: String, coord: ChunkCoord) -> void:
 	for spawn: Dictionary in director.cave_plan:
 		var kind := str(spawn.kind)
 		if not KINDS.has(kind) or CaveSpawns.chunk_of(spawn)!=Vector2i(coord.x,coord.y): continue
-		if not FragmentMob.library_exists(str(KINDS[kind].root)): continue
+		if not FragmentMob.library_exists(str(KINDS[kind].root)) or failed(kind): continue
 		if kind==Glimmfalter.KIND: _spawn_swarm(key,spawn)
 		else: _spawn(key,kind,spawn)
 
 ## A swarm's moths, each a figure of its own with its own spawn id; a fallen
 ## moth stays away like any defeated creature, the others still fly.
 func _spawn_swarm(key: String, spawn: Dictionary) -> void:
+	# Its library is read below: a failed one stays unread (no build on the main thread).
+	if failed(Glimmfalter.KIND): return
 	var id: String = spawn.spawn_id
 	var library: Dictionary = FragmentMob._library(Glimmfalter.DATA_ROOT).data
 	var swarm: GlimmfalterSwarm = swarms.get(id)
@@ -159,6 +167,8 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	var world := director.world
 	var id: String = spawn.spawn_id
 	if mobs.has(id) or director.visit_defeated.has(id): return null
+	# A kind whose library failed to load stays away (no build on the main thread).
+	if failed(kind): return null
 	# A cave's plan keeps its arrival hall free itself and knows no biomes.
 	var planned := world.cave!=null
 	if not planned and Vector2(spawn.x-world.spawn_anchor.x,spawn.z-world.spawn_anchor.z).length()<MobDirector.START_CLEARING: return null
@@ -212,15 +222,14 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	var record := Entity.create(entity_id,kind,1,_element(kind),str(rule.faction),
 		float(rule.health)*pow(size,FragmentMob.HEALTH_EXPONENT))
 	mob.name = kind.capitalize()+"_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
-	mob.configure(record,director.player,director.ground,int(spawn.rng),size)
+	mob.configure(record,director.player,director.ground,int(spawn.rng),hit.position,size)
 	if str(rule.faction)=="hostile":
 		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.builds.near_light(point)
-	add_child(mob)
-	mob.global_position = hit.position
-	mob.home = hit.position
+	# Placed before it comes into the world (ActorContact.enter): its first
+	# state reads its place, and its physics body is registered there.
+	ActorContact.enter(self,mob,hit.position)
 	mob.defeated.connect(_on_defeated.bind(id,kind))
-	record.damaged.connect(DamageNumbers.on_creature.bind(mob,mob.body_height))
-	MobBars.track(self,record,mob,mob.body_height,mob.fights_player)
+	MobBars.show_creature(record,mob,mob.body_height,mob.fights_player,false,bool(rule.get("bar",true)))
 	mobs[id] = mob
 	chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
 	return mob

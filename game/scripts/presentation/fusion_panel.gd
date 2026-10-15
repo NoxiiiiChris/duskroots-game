@@ -296,4 +296,4 @@ func _draw_recipes(known: MatterMemory) -> void:
 		icon("mat_"+MaterialRegistry.result_of(id),at+Vector2(RECIPE_DISCS[2],DISC_Y),12.0,hot)
 
 static func _short(amount: int) -> String:
-	return str(amount) if amount<1000 else ("%dk" % (amount/1000))
+	return DuskrootLocale.short_count(amount)

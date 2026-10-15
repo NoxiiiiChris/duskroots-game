@@ -60,11 +60,11 @@
   "de": "Abbrechen"
  },
  "CREDITS_BODY": {
-  "en": "An original Duskroot world in progress.\nBuilt with Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanet previews: PixelPlanets by Deep-Fold (MIT).\nFonts: Rubik and Pixelify Sans (SIL OFL 1.1).\nConcept art: AI-generated pitch references.\nInput icons: Controllers and Keyboard by Vryell, recoloured (palette Rosy 42 by PineTreePizza with three edg32 blues).",
-  "de": "Eine eigene Duskroot-Welt im Entstehen.\nErstellt mit der Godot Engine 4.5.2 (MIT) · godotengine.org/license\nPlanetenvorschau: PixelPlanets von Deep-Fold (MIT).\nSchriften: Rubik und Pixelify Sans (SIL OFL 1.1).\nKonzeptkunst: KI-generierte Pitch-Referenzen.\nEingabe-Icons: Controllers and Keyboard von Vryell, umgefärbt (Palette Rosy 42 von PineTreePizza mit drei edg32-Blautönen)."
+  "en": "An original Duskroot world in progress.\nBuilt with Godot Engine 4.6 (MIT) · godotengine.org/license\nPlanet previews: PixelPlanets by Deep-Fold (MIT).\nFonts: Rubik and Pixelify Sans (SIL OFL 1.1).\nConcept art: AI-generated pitch references.\nInput icons: Controllers and Keyboard by Vryell, recoloured (palette Rosy 42 by PineTreePizza with three edg32 blues).",
+  "de": "Eine eigene Duskroot-Welt im Entstehen.\nErstellt mit der Godot Engine 4.6 (MIT) · godotengine.org/license\nPlanetenvorschau: PixelPlanets von Deep-Fold (MIT).\nSchriften: Rubik und Pixelify Sans (SIL OFL 1.1).\nKonzeptkunst: KI-generierte Pitch-Referenzen.\nEingabe-Icons: Controllers and Keyboard von Vryell, umgefärbt (Palette Rosy 42 von PineTreePizza mit drei edg32-Blautönen)."
  },
  "DELETE_BODY": {
-  "en": "\"%s\" will be deleted permanently. This cannot be undone.",
+  "en": "“%s” will be deleted permanently. This cannot be undone.",
   "de": "„%s“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen."
  },
  "DELETE_CONFIRM": {
@@ -72,8 +72,8 @@
   "de": "Endgültig löschen"
  },
  "DELETE_DONE": {
-  "en": "World deleted.",
-  "de": "Welt gelöscht."
+  "en": "World deleted",
+  "de": "Welt gelöscht"
  },
  "DELETE_HEADING": {
   "en": "Delete world?",
@@ -124,15 +124,15 @@
   "de": "Fließend, wandelbar und anpassungsfähig."
  },
  "INPUT_MOUSE_BACK": {
-  "en": "Mouse back",
+  "en": "Mouse Back",
   "de": "Maus zurück"
  },
  "INPUT_MOUSE_FORWARD": {
-  "en": "Mouse forward",
+  "en": "Mouse Forward",
   "de": "Maus vor"
  },
  "INPUT_MOUSE_MIDDLE": {
-  "en": "Middle mouse",
+  "en": "Middle Mouse",
   "de": "Mittlere Maustaste"
  },
  "INPUT_MOUSE_N": {
@@ -140,23 +140,23 @@
   "de": "Maustaste %d"
  },
  "INPUT_MOUSE_RIGHT": {
-  "en": "Right mouse",
+  "en": "Right Mouse",
   "de": "Rechte Maustaste"
  },
  "INPUT_WHEEL_DOWN": {
-  "en": "Wheel down",
+  "en": "Wheel Down",
   "de": "Mausrad runter"
  },
  "INPUT_WHEEL_LEFT": {
-  "en": "Wheel left",
+  "en": "Wheel Left",
   "de": "Mausrad links"
  },
  "INPUT_WHEEL_RIGHT": {
-  "en": "Wheel right",
+  "en": "Wheel Right",
   "de": "Mausrad rechts"
  },
  "INPUT_WHEEL_UP": {
-  "en": "Wheel up",
+  "en": "Wheel Up",
   "de": "Mausrad hoch"
  },
  "KEYNAME_ALT": {
@@ -168,7 +168,7 @@
   "de": "Apostroph"
  },
  "KEYNAME_BACKSLASH": {
-  "en": "BackSlash",
+  "en": "Backslash",
   "de": "Rückstrich"
  },
  "KEYNAME_BACKSPACE": {
@@ -176,15 +176,15 @@
   "de": "Rücktaste"
  },
  "KEYNAME_BRACKETLEFT": {
-  "en": "BracketLeft",
+  "en": "Left Bracket",
   "de": "Eckige Klammer auf"
  },
  "KEYNAME_BRACKETRIGHT": {
-  "en": "BracketRight",
+  "en": "Right Bracket",
   "de": "Eckige Klammer zu"
  },
  "KEYNAME_CAPSLOCK": {
-  "en": "CapsLock",
+  "en": "Caps Lock",
   "de": "Feststell"
  },
  "KEYNAME_COMMA": {
@@ -217,7 +217,7 @@
  },
  "KEYNAME_ESCAPE": {
   "en": "Escape",
-  "de": "Escape"
+  "de": "Esc"
  },
  "KEYNAME_HOME": {
   "en": "Home",
@@ -228,8 +228,8 @@
   "de": "Einfg"
  },
  "KEYNAME_KP_ENTER": {
-  "en": "Kp Enter",
-  "de": "Ziffernblock Eingabe"
+  "en": "Numpad Enter",
+  "de": "Ziffernblock-Enter"
  },
  "KEYNAME_LEFT": {
   "en": "Left",
@@ -240,11 +240,11 @@
   "de": "Minus"
  },
  "KEYNAME_PAGEDOWN": {
-  "en": "PageDown",
+  "en": "Page Down",
   "de": "Bild runter"
  },
  "KEYNAME_PAGEUP": {
-  "en": "PageUp",
+  "en": "Page Up",
   "de": "Bild hoch"
  },
  "KEYNAME_PERIOD": {
@@ -252,7 +252,7 @@
   "de": "Punkt"
  },
  "KEYNAME_QUOTELEFT": {
-  "en": "QuoteLeft",
+  "en": "Backtick",
   "de": "Akzent"
  },
  "KEYNAME_RIGHT": {
@@ -328,36 +328,36 @@
   "de": "Einstellungen"
  },
  "MSG_COLLAPSED": {
-  "en": "You collapsed and woke at the start.",
-  "de": "Du bist zusammengebrochen und am Start erwacht."
+  "en": "You collapsed and woke at the start",
+  "de": "Du bist zusammengebrochen und am Startplatz erwacht"
  },
  "MSG_COOP_SAVE": {
-  "en": "This save requires a co-op session; local loading is refused.",
-  "de": "Dieser Spielstand braucht eine Koop-Sitzung; lokales Laden ist nicht möglich."
+  "en": "This save requires a co-op session; local loading is refused",
+  "de": "Dieser Spielstand braucht eine Koop-Sitzung; lokales Laden ist nicht möglich"
  },
  "MSG_ELEMENT_UNAVAILABLE": {
-  "en": "The chosen element is not available.",
-  "de": "Das gewählte Element ist nicht verfügbar."
+  "en": "The chosen element is not available",
+  "de": "Das gewählte Element ist nicht verfügbar"
  },
  "MSG_FOREIGN_SAVE": {
-  "en": "This save does not belong to the selected world; nothing was loaded.",
-  "de": "Dieser Spielstand gehört nicht zur gewählten Welt; es wurde nichts geladen."
+  "en": "This save does not belong to the selected world; nothing was loaded",
+  "de": "Dieser Spielstand gehört nicht zur gewählten Welt; es wurde nichts geladen"
  },
  "MSG_NEW_WORLD_SAVED": {
-  "en": "New world saved · F5 to save",
-  "de": "Neue Welt gespeichert · F5 zum Speichern"
+  "en": "New world saved · %s to save",
+  "de": "Neue Welt gespeichert · %s zum Speichern"
  },
  "MSG_NEW_WORLD_UNSAVED": {
   "en": "The new world could not be saved: ",
   "de": "Die neue Welt konnte nicht gespeichert werden: "
  },
  "MSG_SAVE_BACKUP": {
-  "en": "Backup creation failed; previous save retained.",
-  "de": "Sicherung fehlgeschlagen; der vorige Spielstand bleibt erhalten."
+  "en": "Backup creation failed; previous save retained",
+  "de": "Sicherung fehlgeschlagen; der vorige Spielstand bleibt erhalten"
  },
  "MSG_SAVE_CHECKSUM": {
-  "en": "Save checksum mismatch.",
-  "de": "Die Prüfsumme des Spielstands stimmt nicht."
+  "en": "Save checksum mismatch",
+  "de": "Die Prüfsumme des Spielstands stimmt nicht"
  },
  "MSG_SAVE_COMMIT": {
   "en": "Save commit failed; previous save retained: ",
@@ -372,132 +372,132 @@
   "de": "Gespeichert · %d ms"
  },
  "MSG_SAVE_ENVELOPE": {
-  "en": "Save envelope is invalid.",
-  "de": "Die Hülle des Spielstands ist ungültig."
+  "en": "Save envelope is invalid",
+  "de": "Die Hülle des Spielstands ist ungültig"
  },
  "MSG_SAVE_INCOMPATIBLE_EXISTING": {
-  "en": "Refused to replace an incompatible existing save.",
-  "de": "Ein inkompatibler vorhandener Spielstand wird nicht ersetzt."
+  "en": "Refused to replace an incompatible existing save",
+  "de": "Ein inkompatibler vorhandener Spielstand wird nicht ersetzt"
  },
  "MSG_SAVE_INVALID_STATE": {
-  "en": "Refused to save invalid world state.",
-  "de": "Ein ungültiger Weltzustand wird nicht gespeichert."
+  "en": "Refused to save invalid world state",
+  "de": "Ein ungültiger Weltzustand wird nicht gespeichert"
  },
  "MSG_SAVE_LOADED": {
-  "en": "Duskroot session loaded.",
-  "de": "Spielstand geladen."
+  "en": "Duskroot session loaded",
+  "de": "Spielstand geladen"
  },
  "MSG_SAVE_MALFORMED": {
-  "en": "Save is incomplete or malformed.",
-  "de": "Der Spielstand ist unvollständig oder fehlerhaft."
+  "en": "Save is incomplete or malformed",
+  "de": "Der Spielstand ist unvollständig oder fehlerhaft"
  },
  "MSG_SAVE_NONE": {
   "en": "No valid save or backup found for this world. Existing files were preserved.",
   "de": "Für diese Welt gibt es keinen gültigen Spielstand oder Sicherung. Vorhandene Dateien bleiben erhalten."
  },
  "MSG_SAVE_OPEN": {
-  "en": "Save file could not be opened.",
-  "de": "Der Spielstand konnte nicht geöffnet werden."
+  "en": "Save file could not be opened",
+  "de": "Der Spielstand konnte nicht geöffnet werden"
  },
  "MSG_SAVE_PAYLOAD": {
-  "en": "Save payload is malformed.",
-  "de": "Der Inhalt des Spielstands ist fehlerhaft."
+  "en": "Save payload is malformed",
+  "de": "Der Inhalt des Spielstands ist fehlerhaft"
  },
  "MSG_SAVE_RECOVERED": {
   "en": "Recovered a verified Duskroot backup. The latest unsaved changes may be missing.",
   "de": "Eine geprüfte Sicherung wurde geladen. Die letzten ungespeicherten Änderungen fehlen eventuell."
  },
  "MSG_SAVE_ROTATE": {
-  "en": "Backup rotation failed; previous save retained.",
-  "de": "Sicherungen konnten nicht rotiert werden; der vorige Spielstand bleibt erhalten."
+  "en": "Backup rotation failed; previous save retained",
+  "de": "Sicherungen konnten nicht rotiert werden; der vorige Spielstand bleibt erhalten"
  },
  "MSG_SAVE_SCHEMA": {
   "en": "Incompatible save schema. Duskroot reads schema %d; other saves are preserved, not migrated.",
   "de": "Inkompatibles Spielstandformat. Duskroot liest Format %d; andere Spielstände bleiben unverändert erhalten."
  },
  "MSG_SAVE_SIZE": {
-  "en": "Save file exceeds the size limit.",
-  "de": "Der Spielstand überschreitet die Größengrenze."
+  "en": "Save file exceeds the size limit",
+  "de": "Der Spielstand überschreitet die Größengrenze"
  },
  "MSG_SAVE_TEMP": {
-  "en": "Cannot write temporary save; previous save retained.",
-  "de": "Temporärer Spielstand nicht schreibbar; der vorige bleibt erhalten."
+  "en": "Cannot write temporary save; previous save retained",
+  "de": "Temporärer Spielstand nicht schreibbar; der vorige bleibt erhalten"
  },
  "MSG_SAVE_VALUES": {
-  "en": "Save values failed validation.",
-  "de": "Die Werte des Spielstands sind ungültig."
+  "en": "Save values failed validation",
+  "de": "Die Werte des Spielstands sind ungültig"
  },
  "MSG_SAVE_VERIFY": {
-  "en": "Temporary save verification failed; previous save retained.",
-  "de": "Prüfung des temporären Spielstands fehlgeschlagen; der vorige bleibt erhalten."
+  "en": "Temporary save verification failed; previous save retained",
+  "de": "Prüfung des temporären Spielstands fehlgeschlagen; der vorige bleibt erhalten"
  },
  "MSG_TEST_WORLD": {
   "en": "Local test world · not saved",
   "de": "Testwelt · wird nicht gespeichert"
  },
  "MSG_TEST_WORLD_UNSAVED": {
-  "en": "This test world is not saved.",
-  "de": "Diese Testwelt wird nicht gespeichert."
+  "en": "This test world is not saved",
+  "de": "Diese Testwelt wird nicht gespeichert"
  },
  "MSG_WORLD_CONTENT": {
-  "en": "World folder has unexpected content; it was not deleted.",
-  "de": "Der Weltordner enthält Unerwartetes; die Welt wurde nicht gelöscht."
+  "en": "World folder has unexpected content; it was not deleted",
+  "de": "Der Weltordner enthält Unerwartetes; die Welt wurde nicht gelöscht"
  },
  "MSG_WORLD_CREATED": {
-  "en": "World created.",
-  "de": "Welt erstellt."
+  "en": "World created",
+  "de": "Welt erstellt"
  },
  "MSG_WORLD_DELETED": {
-  "en": "World deleted.",
-  "de": "Welt gelöscht."
+  "en": "World deleted",
+  "de": "Welt gelöscht"
  },
  "MSG_WORLD_DELETE_PARTIAL": {
-  "en": "World could not be deleted completely (%s).",
-  "de": "Die Welt konnte nicht vollständig gelöscht werden (%s)."
+  "en": "World could not be deleted completely (%s)",
+  "de": "Die Welt konnte nicht vollständig gelöscht werden (%s)"
  },
  "MSG_WORLD_EXISTS": {
-  "en": "World identity already exists.",
-  "de": "Diese Weltidentität existiert bereits."
+  "en": "World identity already exists",
+  "de": "Diese Weltidentität existiert bereits"
  },
  "MSG_WORLD_FINISH": {
-  "en": "Cannot finish creating the world (%s).",
-  "de": "Die Welt konnte nicht fertig erstellt werden (%s)."
+  "en": "Cannot finish creating the world (%s)",
+  "de": "Die Welt konnte nicht fertig erstellt werden (%s)"
  },
  "MSG_WORLD_FOLDER": {
-  "en": "Cannot create the world folder (%s).",
-  "de": "Der Weltordner kann nicht angelegt werden (%s)."
+  "en": "Cannot create the world folder (%s)",
+  "de": "Der Weltordner kann nicht angelegt werden (%s)"
  },
  "MSG_WORLD_FULL": {
-  "en": "The world list is full.",
-  "de": "Die Weltenliste ist voll."
+  "en": "The world list is full",
+  "de": "Die Weltenliste ist voll"
  },
  "MSG_WORLD_ID": {
-  "en": "Invalid world identity.",
-  "de": "Ungültige Weltidentität."
+  "en": "Invalid world identity",
+  "de": "Ungültige Weltidentität"
  },
  "MSG_WORLD_INPUT": {
-  "en": "Name or seed is invalid.",
-  "de": "Name oder Seed ist ungültig."
+  "en": "Name or seed is invalid",
+  "de": "Name oder Seed ist ungültig"
  },
  "MSG_WORLD_NOT_FOUND": {
-  "en": "World not found.",
-  "de": "Welt nicht gefunden."
+  "en": "World not found",
+  "de": "Welt nicht gefunden"
  },
  "MSG_WORLD_PREPARE": {
   "en": "The world could not be prepared: ",
   "de": "Die Welt konnte nicht vorbereitet werden: "
  },
  "MSG_WORLD_UNREADABLE": {
-  "en": "World data is unreadable; it was not deleted.",
-  "de": "Die Weltdaten sind unlesbar; die Welt wurde nicht gelöscht."
+  "en": "World data is unreadable; it was not deleted",
+  "de": "Die Weltdaten sind unlesbar; die Welt wurde nicht gelöscht"
  },
  "MSG_WORLD_VERIFY": {
-  "en": "World data did not verify; nothing was created.",
-  "de": "Die Weltdaten waren fehlerhaft; es wurde nichts erstellt."
+  "en": "World data did not verify; nothing was created",
+  "de": "Die Weltdaten waren fehlerhaft; es wurde nichts erstellt"
  },
  "MSG_WORLD_WRITE": {
-  "en": "Cannot write the world data.",
-  "de": "Die Weltdaten können nicht geschrieben werden."
+  "en": "Cannot write the world data",
+  "de": "Die Weltdaten können nicht geschrieben werden"
  },
  "NEW_WORLD_HEADING": {
   "en": "New world",
@@ -508,16 +508,16 @@
   "de": "Name"
  },
  "NEW_WORLD_NAME_MISSING": {
-  "en": "Please enter a name.",
-  "de": "Bitte gib einen Namen ein."
+  "en": "Please enter a name",
+  "de": "Bitte gib einen Namen ein"
  },
  "NEW_WORLD_NAME_PLACEHOLDER": {
   "en": "World name",
   "de": "Weltname"
  },
  "NEW_WORLD_SEED_INVALID": {
-  "en": "That seed is not valid.",
-  "de": "Dieser Seed ist ungültig."
+  "en": "That seed is not valid",
+  "de": "Dieser Seed ist ungültig"
  },
  "NEW_WORLD_SEED_PLACEHOLDER": {
   "en": "Random",
@@ -552,8 +552,8 @@
   "de": "Letzten Spielstand laden"
  },
  "PAUSE_RESPAWN": {
-  "en": "Return to spawn",
-  "de": "Zurück zum Startpunkt"
+  "en": "Return to start",
+  "de": "Zurück zum Startplatz"
  },
  "PAUSE_SAVE": {
   "en": "Save",
@@ -616,16 +616,16 @@
   "de": "Seite %d / %d"
  },
  "SET_ACTION_RESET": {
-  "en": "%s: back to its default.",
-  "de": "%s: wieder Standard."
+  "en": "%s: back to its default",
+  "de": "%s: wieder Standard"
  },
  "SET_APPLY": {
   "en": "Apply",
   "de": "Übernehmen"
  },
  "SET_BIND_REFUSED": {
-  "en": "Cannot bind that: another action would have no input left.",
-  "de": "Nicht möglich: Eine andere Aktion hätte dann keine Eingabe mehr."
+  "en": "Cannot bind that: another action would have no input left",
+  "de": "Nicht möglich: Eine andere Aktion hätte dann keine Eingabe mehr"
  },
  "SET_CAPTURE_HINT": {
   "en": "Press a key or mouse button. Escape cancels.",
@@ -721,11 +721,11 @@
  },
  "SET_MONITOR": {
   "en": "Monitor",
-  "de": "Monitor"
+  "de": "Bildschirm"
  },
  "SET_MONITOR_N": {
   "en": "Monitor %d",
-  "de": "Monitor %d"
+  "de": "Bildschirm %d"
  },
  "SET_MUTE": {
   "en": "Mute",
@@ -748,8 +748,8 @@
   "de": "Taste …"
  },
  "SET_RESERVED": {
-  "en": "That input is reserved and cannot be bound.",
-  "de": "Diese Eingabe ist reserviert und kann nicht belegt werden."
+  "en": "That input is reserved and cannot be bound",
+  "de": "Diese Eingabe ist reserviert und kann nicht belegt werden"
  },
  "SET_REVERT": {
   "en": "Revert",
@@ -760,12 +760,12 @@
   "de": "Wird in %d Sekunden zurückgesetzt."
  },
  "SET_SAVED": {
-  "en": "Settings applied and saved.",
-  "de": "Einstellungen übernommen und gespeichert."
+  "en": "Settings applied and saved",
+  "de": "Einstellungen übernommen und gespeichert"
  },
  "SET_SWAPPED": {
-  "en": "Swapped with %s.",
-  "de": "Getauscht mit %s."
+  "en": "Swapped with %s",
+  "de": "Getauscht mit %s"
  },
  "SET_TAB_AUDIO": {
   "en": "Audio",
@@ -877,7 +877,7 @@
  },
  "TOOL_NO_ENERGY": {
   "en": "Not enough rift energy",
-  "de": "Zu wenig Rift-Energie"
+  "de": "Zu wenig Riss-Energie"
  },
  "TOOL_OCCUPIED": {
   "en": "Someone stands there",
@@ -969,7 +969,7 @@
  },
  "TOOL_FOUND_CACHE": {
   "en": "Rift remnant: +%d %s",
-  "de": "Rift-Rest: +%d %s"
+  "de": "Riss-Rest: +%d %s"
  },
  "MAT_EARTH": {
   "en": "Earth",
@@ -1128,11 +1128,11 @@
   "de": "Bretter"
  },
  "MAT_BIRCH_PLANKS": {
-  "en": "Birch planks",
+  "en": "Birch Planks",
   "de": "Birkenbretter"
  },
  "MAT_DARK_PLANKS": {
-  "en": "Dark planks",
+  "en": "Dark Planks",
   "de": "Dunkle Bretter"
  },
  "MAT_COBBLESTONE": {
@@ -1140,7 +1140,7 @@
   "de": "Kopfstein"
  },
  "MAT_STONE_BRICK": {
-  "en": "Stone brick",
+  "en": "Stone Brick",
   "de": "Steinziegel"
  },
  "MAT_SANDSTONE": {
@@ -1148,15 +1148,15 @@
   "de": "Sandstein"
  },
  "MAT_CRYSTAL_GRASS": {
-  "en": "Crystal grass",
+  "en": "Crystal Grass",
   "de": "Kristallgras"
  },
  "MAT_CRYSTAL_STONE": {
-  "en": "Crystal stone",
+  "en": "Crystal Stone",
   "de": "Kristallstein"
  },
  "MAT_EMBER_STONE": {
-  "en": "Ember stone",
+  "en": "Ember Stone",
   "de": "Glutgestein"
  },
  "MAT_OBSIDIAN": {
@@ -1164,8 +1164,8 @@
   "de": "Obsidian"
  },
  "MAT_ESSENCE": {
-  "en": "Rift essence",
-  "de": "Rift-Essenz"
+  "en": "Rift Essence",
+  "de": "Riss-Essenz"
  },
  "TOOL_PROTECTED": {
   "en": "Protected plot",
@@ -1181,11 +1181,11 @@
  },
  "TOOL_ONE_CORE": {
   "en": "You already have a rift core",
-  "de": "Du hast schon einen Riftkern"
+  "de": "Du hast schon einen Risskern"
  },
  "TOOL_UNDERGROUND": {
   "en": "No rift core underground",
-  "de": "Unter Tage steht kein Riftkern"
+  "de": "Unter Tage steht kein Risskern"
  },
  "TOOL_NO_ROOF_UNDERGROUND": {
   "en": "No roofs underground",
@@ -1201,7 +1201,7 @@
  },
  "TOOL_LEVEL": {
   "en": "Your level is too low",
-  "de": "Dein Level reicht noch nicht"
+  "de": "Deine Stufe reicht noch nicht"
  },
  "TOOL_TREE": {
   "en": "Needs an energy-tree node",
@@ -1216,8 +1216,8 @@
   "de": "Die Welt hat sich geändert, nochmal"
  },
  "BUILD_CORE": {
-  "en": "Rift core",
-  "de": "Riftkern"
+  "en": "Rift Core",
+  "de": "Risskern"
  },
  "BUILD_DOOR": {
   "en": "Door",
@@ -1240,11 +1240,11 @@
   "de": "Platte"
  },
  "BUILD_ROOF_GABLE": {
-  "en": "Gable roof",
+  "en": "Gable Roof",
   "de": "Satteldach"
  },
  "BUILD_ROOF_HIP": {
-  "en": "Hip roof",
+  "en": "Hip Roof",
   "de": "Walmdach"
  },
  "BASE_HOME": {
@@ -1252,20 +1252,20 @@
   "de": "Zuhause"
  },
  "BASE_RESPAWN_ECHO": {
-  "en": "You fell — an echo of your matter stays behind",
+  "en": "You fell – an echo of your matter stays behind",
   "de": "Gefallen – ein Echo deiner Materie bleibt zurück"
  },
  "TOOL_LEVEL_LOCKED": {
-  "en": "Level locked · %+.2f m",
-  "de": "Ebene gesperrt · %+.2f m"
+  "en": "Level locked · %s m",
+  "de": "Ebene gesperrt · %s m"
  },
  "TOOL_LEVEL_FREE": {
   "en": "Level free",
   "de": "Ebene frei"
  },
  "TOOL_LEVEL_TAG": {
-  "en": "Level %+.2f m locked",
-  "de": "Ebene %+.2f m gesperrt"
+  "en": "Level %s m locked",
+  "de": "Ebene %s m gesperrt"
  },
  "MAT_FIBRE": {
   "en": "Fibre",
@@ -1292,7 +1292,7 @@
   "de": "Treppe"
  },
  "BUILD_LADDER": {
-  "en": "Rope ladder",
+  "en": "Rope Ladder",
   "de": "Strickleiter"
  },
  "TOOL_LADDER_WAITS": {
@@ -1356,11 +1356,11 @@
   "de": "Laterne"
  },
  "FURN_CRYSTAL_LAMP": {
-  "en": "Crystal lamp",
+  "en": "Crystal Lamp",
   "de": "Kristall-Lampe"
  },
  "FURN_RIFT_SHELF": {
-  "en": "Rift shelf",
+  "en": "Rift Shelf",
   "de": "Riss-Regal"
  },
  "BASE_BED_SET": {
@@ -1456,8 +1456,8 @@
   "de": "Nichts über %d zum Einlagern"
  },
  "CHEST_STORED": {
-  "en": "Stored %d into %d chest(s)",
-  "de": "%d eingelagert in %d Truhe(n)"
+  "en": "Stored %d into %d chests",
+  "de": "%d in %d Truhen eingelagert"
  },
  "SET_MUSIC_VOLUME": {
   "en": "Music volume",
@@ -1648,7 +1648,7 @@
   "de": "Fokusform"
  },
  "WHEEL_FORM_STRIKE": {
-  "en": "Rift strike",
+  "en": "Rift Strike",
   "de": "Rissschlag"
  },
  "WHEEL_FORM_BLADE": {
@@ -1762,5 +1762,133 @@
  "CREATURE_ELEMENTAL_EARTH": {
   "en": "Rubble Warden",
   "de": "Geröllwächter"
+ },
+ "CREATURE_MOOSLING": {
+  "en": "Moosling",
+  "de": "Moosling"
+ },
+ "CREATURE_FADENFUCHS": {
+  "en": "Fadenfuchs",
+  "de": "Fadenfuchs"
+ },
+ "CHEST_STORED_ONE": {
+  "en": "Stored %d into one chest",
+  "de": "%d in eine Truhe eingelagert"
+ },
+ "COMMON_DECIMAL_POINT": {
+  "en": ".",
+  "de": ","
+ },
+ "HUD_DAY": {
+  "en": "DAY %02d",
+  "de": "TAG %02d"
+ },
+ "HUD_LEVEL": {
+  "en": "LV %d",
+  "de": "ST %d"
+ },
+ "HUD_PLAYER_PLACEHOLDER": {
+  "en": "Wanderer",
+  "de": "Wanderer"
+ },
+ "HUD_FACING_N": {
+  "en": "N",
+  "de": "N"
+ },
+ "HUD_FACING_NE": {
+  "en": "NE",
+  "de": "NO"
+ },
+ "HUD_FACING_E": {
+  "en": "E",
+  "de": "O"
+ },
+ "HUD_FACING_SE": {
+  "en": "SE",
+  "de": "SO"
+ },
+ "HUD_FACING_S": {
+  "en": "S",
+  "de": "S"
+ },
+ "HUD_FACING_SW": {
+  "en": "SW",
+  "de": "SW"
+ },
+ "HUD_FACING_W": {
+  "en": "W",
+  "de": "W"
+ },
+ "HUD_FACING_NW": {
+  "en": "NW",
+  "de": "NW"
+ },
+ "SET_ERR_CONFIRM_FIRST": {
+  "en": "Confirm or revert the display change first",
+  "de": "Bestätige oder verwirf zuerst die Anzeige-Änderung"
+ },
+ "SET_ERR_INVALID": {
+  "en": "Some values are invalid: %s",
+  "de": "Einige Werte sind ungültig: %s"
+ },
+ "SET_ERR_NOTHING_TO_CONFIRM": {
+  "en": "Nothing to confirm",
+  "de": "Nichts zu bestätigen"
+ },
+ "SET_ERR_NOT_SAVED": {
+  "en": "Settings are active but could not be saved (%s)",
+  "de": "Die Einstellungen gelten, konnten aber nicht gespeichert werden (%s)"
+ },
+ "SET_ERR_APPLY": {
+  "en": "%s settings could not be applied (%s); nothing was changed",
+  "de": "%s: Einstellungen konnten nicht übernommen werden (%s); nichts wurde geändert"
+ },
+ "SET_NOTE_ADAPTER_DEFAULTS": {
+  "en": "Some %s settings could not be applied; defaults are active.",
+  "de": "%s: Einige Einstellungen konnten nicht übernommen werden; es gelten die Standardwerte."
+ },
+ "SET_NOTE_DISPLAY_RESTORE": {
+  "en": "The previous display could not be restored; safe defaults are active.",
+  "de": "Die vorige Anzeige ließ sich nicht wiederherstellen; sichere Standardwerte sind aktiv."
+ },
+ "SET_NOTE_FILE_UNREADABLE": {
+  "en": "Settings file could not be read; defaults are active and the file is kept.",
+  "de": "Die Einstellungsdatei ist nicht lesbar; es gelten die Standardwerte, die Datei bleibt erhalten."
+ },
+ "SET_NOTE_FILE_DAMAGED": {
+  "en": "Settings file is damaged; defaults are active and the file is kept.",
+  "de": "Die Einstellungsdatei ist beschädigt; es gelten die Standardwerte, die Datei bleibt erhalten."
+ },
+ "SET_NOTE_FILE_VERSION": {
+  "en": "Settings file has no valid version; defaults are active and the file is kept.",
+  "de": "Die Einstellungsdatei hat keine gültige Version; es gelten die Standardwerte, die Datei bleibt erhalten."
+ },
+ "SET_NOTE_FILE_NEWER": {
+  "en": "Settings come from a newer version (%d); defaults are active and the file is kept.",
+  "de": "Die Einstellungen stammen aus einer neueren Version (%d); es gelten die Standardwerte, die Datei bleibt erhalten."
+ },
+ "SET_NOTE_UNKNOWN": {
+  "en": "Unknown setting ignored: %s",
+  "de": "Unbekannte Einstellung übergangen: %s"
+ },
+ "SET_NOTE_INVALID_VALUE": {
+  "en": "Invalid value for %s; using the default.",
+  "de": "Ungültiger Wert für %s; es gilt der Standard."
+ },
+ "SET_NOTE_BINDING_COLLIDED": {
+  "en": "Binding for %s collided; using the default.",
+  "de": "Die Belegung für %s war doppelt; es gilt der Standard."
+ },
+ "SET_NOTE_BINDINGS_RESET": {
+  "en": "Bindings collided with defaults; all bindings reset.",
+  "de": "Belegungen kollidierten mit den Standards; alle Belegungen wurden zurückgesetzt."
+ },
+ "WORLD_BROKEN_UNREADABLE": {
+  "en": "Unreadable or unsupported world data.",
+  "de": "Die Weltdaten sind unlesbar oder werden nicht unterstützt."
+ },
+ "WORLD_BROKEN_IDENTITY": {
+  "en": "World identity does not match its folder.",
+  "de": "Die Weltidentität passt nicht zu ihrem Ordner."
  }
 }

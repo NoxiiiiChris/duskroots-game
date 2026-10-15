@@ -12,6 +12,8 @@ extends SceneTree
 ##     after the finished world was drawn REVEAL_FRAMES times;
 ##   * play never starts before all four phases are done, nor before the
 ##     shader warm-up and the threaded preload have finished;
+##   * every creature of the start area entered the world at its place (its
+##     physics body registered there, not swept from the world's origin);
 ##   * cancel frees the world and the job; readiness of an older request is
 ##     ignored; the load counts from the confirmation and a world that
 ##     fails is shown with retry and back. A start has no deadline (user
@@ -21,6 +23,13 @@ extends SceneTree
 ##     after the limit, once, and process frames count from then on;
 ##   * the warm-up waits for that limit once, not once a material, and draws
 ##     everything again when the window draws again;
+##   * its canvas stage lies below the backdrop and draws only while the
+##     backdrop covers it, a subject is taken away uncounted when the cover
+##     goes (at once, through check_cover), and a change of the 3D scale does
+##     not draw it again; every shader file of the game is drawn ahead
+##     (spatial or canvas_item), and the engine's own canvas program too; no
+##     script or scene uses a canvas feature the stage does not draw
+##     (RenderWarmup.CANVAS_UNDRAWN);
 ##   * the reveal shows the ground's other shaders in its last frames (the
 ##     twins, or the files' shaders in a world that opens with a cut on),
 ##     gives them back when the load is cancelled there, begins again when
@@ -31,6 +40,8 @@ const WAIT_FRAMES := 20000
 const WAIT_MSEC := 240000
 ## Frames the audio server gets to release stopped streams before the exit.
 const QUIET_FRAMES := 30
+## Physics ticks after the reveal before the creatures' placement is read.
+const PLACED_TICKS := 10
 ## A bare world's reveal, frame by frame: whether the ground holds its twins
 ## (REVEAL_FRAMES as it is, REVEAL_TWIN_FRAMES with them, then as it was).
 const REVEAL_PLAIN: Array[bool] = [false,false,true,true,false]
@@ -78,6 +89,8 @@ func run() -> void:
 	scripted()
 	drawn_frames()
 	warmup_in_an_idle_window()
+	warmup_canvas_covered()
+	warmup_reach()
 	reveal_forms()
 	await real_load()
 	print("LOAD TESTS: %d checks, %d failures" % [checks,failures])
@@ -106,12 +119,15 @@ func drawn_frames() -> void:
 	for step in range(DrawnFrames.IDLE_LIMIT+2): bare.frame(false)
 	check(headless.count()==start+DrawnFrames.IDLE_LIMIT+2 and not headless.idle(),"a run without a display counts its process frames and is never idle")
 
-## A warm-up of two plain materials on scripted counters, stepped by hand.
+## A warm-up of two plain materials and the engine's own canvas program on
+## scripted counters, stepped by hand.
 func _stage(clock: Clock) -> RenderWarmup:
 	var warm := RenderWarmup.new()
 	var list: Array[Dictionary] = []
 	for name: String in ["a","b"]: list.append({"name":name,"material":StandardMaterial3D.new(),"instanced":false})
 	warm.entries = list
+	var canvas: Array[Dictionary] = [{"name":RenderWarmup.DEFAULT_CANVAS,"material":null}]
+	warm.canvas_entries = canvas
 	warm.frames = clock.frames()
 	root.add_child(warm)
 	warm.set_process(false)
@@ -140,7 +156,7 @@ func warmup_in_an_idle_window() -> void:
 	check(warm.finished(),"and holds no load while it draws nothing")
 	clock.frame(true)
 	warm._process(0.0)
-	check(not warm.finished() and warm.drawn==0,"when it draws again, what was never drawn is drawn now")
+	check(not warm.finished() and warm.drawn==0 and warm.canvas_drawn==0,"when it draws again, what was never drawn is drawn now")
 	clock.frame(true)
 	steps = _step(warm,clock,true,limit)
 	check(warm.finished() and steps<DrawnFrames.IDLE_LIMIT,"and that finishes on drawn frames (%d)" % steps)
@@ -148,6 +164,96 @@ func warmup_in_an_idle_window() -> void:
 	warm._process(0.0)
 	check(warm.finished(),"what was drawn is not drawn a third time")
 	warm.free()
+
+## The canvas stage (2026-10-14): it draws only while the backdrop covers it,
+## below the backdrop's layer; a subject is taken away, uncounted, when the
+## cover goes; a change of the 3D picture's scale does not draw it again.
+func warmup_canvas_covered() -> void:
+	var limit := DrawnFrames.IDLE_LIMIT
+	var clock := Clock.new()
+	var warm := _stage(clock)
+	var cover := [false]
+	warm.covered = func() -> bool: return cover[0]
+	check(warm._canvas_layer.layer<SpaceBackdrop.LAYER,"the canvas stage lies below the backdrop")
+	var steps := _step(warm,clock,true,limit/4)
+	check(warm.drawn==warm.entries.size() and warm.canvas_drawn==0 and warm._canvas_subject==null and not warm.finished(),
+		"uncovered, nothing is drawn on the canvas and the load waits for it")
+	cover[0] = true
+	steps = _step(warm,clock,true,limit)
+	check(warm.finished() and warm.canvas_drawn==warm.canvas_entries.size() and steps<limit,"covered, it draws on drawn frames (%d)" % steps)
+	warm.free()
+	clock = Clock.new()
+	warm = _stage(clock)
+	cover[0] = true
+	warm.covered = func() -> bool: return cover[0]
+	warm._process(0.0)
+	var shown := warm._canvas_subject!=null
+	cover[0] = false
+	warm._process(0.0)
+	clock.frame(true)
+	warm._process(0.0)
+	check(shown and warm._canvas_subject==null and warm.canvas_drawn==0,"a subject shown when the cover goes is taken away and not counted")
+	# The app hands the backdrop's visibility_changed to check_cover: the subject leaves at once.
+	cover[0] = true
+	warm._process(0.0)
+	var waiting := warm._canvas_subject
+	cover[0] = false
+	warm.check_cover()
+	check(waiting!=null and warm._canvas_subject==null and not waiting.visible,"a subject leaves the moment the cover goes, before the next process step")
+	cover[0] = true
+	_step(warm,clock,true,limit)
+	var counted := warm.canvas_drawn
+	root.scaling_3d_scale = RenderWarmup.SCALED_STAGE
+	warm._process(0.0)
+	check(warm.drawn==0 and warm.canvas_drawn==counted,"a change of the 3D scale draws the world's materials again, not the canvas")
+	root.scaling_3d_scale = 1.0
+	warm.free()
+
+## Every shader file of the game is drawn ahead: a spatial one in the hidden
+## stage, a canvas_item one on the UI's canvas; and the engine's own canvas
+## program too (a shader elsewhere would compile at its first draw in play).
+func warmup_reach() -> void:
+	var spatial: Array = RenderWarmup.collect().map(func(entry: Dictionary) -> String: return entry.name)
+	var canvas: Array = RenderWarmup.collect_canvas().map(func(entry: Dictionary) -> String: return entry.name)
+	var missing := PackedStringArray()
+	var files := _shader_files("res://")
+	for path: String in files:
+		var shader := load(path) as Shader
+		var drawn := spatial if shader!=null and shader.get_mode()==Shader.MODE_SPATIAL else canvas if shader!=null and shader.get_mode()==Shader.MODE_CANVAS_ITEM else []
+		if not drawn.has(path): missing.append(path)
+	check(not files.is_empty() and missing.is_empty(),"every shader file of the game is drawn ahead (%d files; not: %s)" % [files.size(),", ".join(missing)])
+	check(canvas.has(RenderWarmup.DEFAULT_CANVAS),"the engine's own canvas program is drawn ahead")
+	# A canvas feature that takes a program the stage does not draw (clip_children, a CanvasGroup, 2D lights, particles, meshes).
+	var undrawn := PackedStringArray()
+	var sources := _files("res://",["gd","tscn"])
+	# The warm-up names them itself.
+	var warmup_script: Script = RenderWarmup
+	sources.erase(warmup_script.resource_path)
+	for path: String in sources:
+		var text := FileAccess.get_file_as_string(path)
+		for feature: String in RenderWarmup.CANVAS_UNDRAWN:
+			if text.contains(feature): undrawn.append("%s in %s" % [feature,path])
+	check(not sources.is_empty() and undrawn.is_empty(),"no script or scene uses a canvas feature the warm-up does not draw (%d files; %s): draw it in RenderWarmup.CanvasSubject first" % [sources.size(),", ".join(undrawn)])
+
+## Every shader file below `folder`, the addons left out.
+static func _shader_files(folder: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension()==RenderWarmup.SHADER_EXTENSION: found.append(folder.path_join(file))
+	for sub: String in DirAccess.get_directories_at(folder):
+		if folder.path_join(sub)!="res://addons": found.append_array(_shader_files(folder.path_join(sub)))
+	return found
+
+## Every file with one of `extensions` below `folder`, the addons and the
+## tests left out (the game's own scripts and scenes).
+static func _files(folder: String, extensions: Array[String]) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension() in extensions: found.append(folder.path_join(file))
+	for sub: String in DirAccess.get_directories_at(folder):
+		var path := folder.path_join(sub)
+		if path!="res://addons" and path!="res://tests" and not sub.begins_with("."): found.append_array(_files(path,extensions))
+	return found
 
 ## The ground's shader on `material` in each frame of a bare world's reveal:
 ## true where it is the twin. `cancel_at` cancels the load after that poll;
@@ -317,6 +423,12 @@ func real_load() -> void:
 	check(not TerrainCastShaders.cut and not CutawayGlobals.active,"after the reveal the ground holds its files' shaders again")
 	check(not world.behind_loading_screen and world.status=="READY","the revealed world runs on its play budget")
 	check(job.counters(LoadJob.TERRAIN).y==25,"the terrain phase counts the 25 chunks of the start area")
+	# Every creature of the start area entered the world at its place: added
+	# first and placed after, its physics body swept its shapes from the world's
+	# origin for a step (ActorContact.PLACEMENT_SLACK_M, 2026-10-14).
+	for step in range(PLACED_TICKS): await physics_frame
+	var creatures := app.get_tree().get_nodes_in_group(ActorContact.GROUP).size()
+	check(creatures>0 and ActorContact.placed_late.is_empty(),"every creature's body entered the world at its place (%d creatures; placed after: %s)" % [creatures,", ".join(ActorContact.placed_late)])
 	# The warm sources ran from the title and are part of the last phase.
 	var shaders: Array = app.warmup.entries.map(func(entry: Dictionary) -> String: return entry.name)
 	check(app.warmup.finished() and app.warmup.counters().y>=20,"the render warm-up drew every world material (%d)" % app.warmup.counters().y)

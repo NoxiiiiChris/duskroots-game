@@ -665,11 +665,11 @@
    "de": "Irgendwo in der Welt liegt ein Zaubersplitter.",
    "en": "Somewhere in the world lies a spell shard."
   },
-  "HINT_STRAND": {
+  "STRIP_STRAND": {
    "de": "Strang",
    "en": "Strand"
   },
-  "HINT_TREE": {
+  "STRIP_TREE": {
    "de": "zurück zum Baum",
    "en": "back to the tree"
   },
@@ -717,7 +717,7 @@
    "de": "Weg dorthin",
    "en": "The way there"
   },
-  "SET_FIRST": {
+  "TAKE_FIRST": {
    "de": "zuerst eine Stufe setzen",
    "en": "set a stage here first"
   },

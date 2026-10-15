@@ -23,7 +23,7 @@ const RENDER_RESOLUTIONS := RenderResolution.STEPS
 ## Gameplay actions the player may rebind (keyboard and mouse buttons).
 ## "menu" stays on Escape so a bad binding can never lock the player out;
 ## the rift tool keeps its cursor-aimed mouse buttons (left use, right for
-## the wheel's layer); the animation lab is a developer context.
+## the wheel's layer).
 const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","interact","sit","emote_wave","zoom_in","zoom_out","save_session","riftweave"]
 ## Translation keys (data/localization/ui.json) of the rebindable actions.
 const ACTION_LABELS := {"move_up":"ACTION_MOVE_UP","move_down":"ACTION_MOVE_DOWN","move_left":"ACTION_MOVE_LEFT","move_right":"ACTION_MOVE_RIGHT",
@@ -200,11 +200,11 @@ static func sanitize(raw: Dictionary) -> Array:
 	var issues := PackedStringArray()
 	for id: String in raw:
 		if definition(id).is_empty():
-			issues.append("Unknown setting ignored: "+id)
+			issues.append(DuskrootLocale.t("SET_NOTE_UNKNOWN") % id)
 			continue
 		var clean: Variant = validate(id,raw[id])
 		if clean==null:
-			issues.append("Invalid value for %s; using the default." % id)
+			issues.append(DuskrootLocale.t("SET_NOTE_INVALID_VALUE") % id)
 		else:
 			values[id] = clean
 	var used := {}
@@ -215,14 +215,14 @@ static func sanitize(raw: Dictionary) -> Array:
 		for slot: String in values[id]:
 			if slot!="" and used.has(slot): taken = true
 		if taken:
-			issues.append("Binding for %s collided; using the default." % action)
+			issues.append(DuskrootLocale.t("SET_NOTE_BINDING_COLLIDED") % action)
 			values[id] = default_binding(action)
 		for slot: String in values[id]:
 			if slot=="": continue
 			if used.has(slot): collided = true
 			used[slot] = true
 	if collided:
-		issues.append("Bindings collided with defaults; all bindings reset.")
+		issues.append(DuskrootLocale.t("SET_NOTE_BINDINGS_RESET"))
 		for action: String in REBINDABLE: values["controls/"+action] = default_binding(action)
 	return [values,issues]
 

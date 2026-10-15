@@ -11,7 +11,7 @@ var _target: Object
 var _enabled := true
 
 func label() -> String:
-	return "Damage numbers"
+	return DuskrootLocale.t("SET_DAMAGE_NUMBERS")
 
 func ids() -> PackedStringArray:
 	return PackedStringArray([SETTING])

@@ -1,0 +1,215 @@
+{
+ "asset": "D\u00e4mmerkodex, menu variant (no chapter tabs; slate cover graded to the title scene, ribbon, oblique rest and its turn to the front; user 2026-10-15)",
+ "inputs": {
+  "build_master.py": "ce432ec41a3c4750b61560f6b4c6e1b2b43da9fccf974a06a9e289aaaef34ebd",
+  "codex.json": "798065e041f98d2428991fe6aaca42fb8b9ee295456d5528b5421de8405d35be",
+  "export_menu.py": "12964c767fef16376fbffecebca95d80256f383e3ef993e58b7313244536cc0d",
+  "geometry.py": "3876fe09da32f0c9a57a84211b35ca878734b360f97edfd331366e27ee8ec85d",
+  "post.py": "b5ff26fab4ab8b717677fa0f5aa1c9f30dd1682876340244664090471e585a31",
+  "render.py": "e74eae0c4310bdd18ca7f2beb63dfdf5b56b4eb7375f1fe705c150ba03991c22",
+  "variant.py": "d59d7a09d889fc026ef1e6b74d2b2f550ab6d80034b6f4e94b0c491ee286c4bc"
+ },
+ "outputs": {
+  "close_frame.png": {
+   "pixels_sha256": "64d967b36a5c53c1338a2c16a2d62d57b85622dd829ea25d3d0130e168df5fd1",
+   "sha256": "5bf1b67d965630f1a9ed0c9488cbd73071052e09d181593340544e1dda0e250d",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "close_glow.png": {
+   "pixels_sha256": "baa40ef5077f92814b578f5708d34b39148b807fe76b7976d7c9e95705939671",
+   "sha256": "09ca659b30afdc70a39502f3c0736eb494958b15858d25a988a6e6fcdc5c17c4",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "close_uv.png": {
+   "pixels_sha256": "5f17bea87d7a87a0292ff070dd04fa065cea19eb1e3625d064ed45dd72ceceeb",
+   "sha256": "18ac019c57e9b44d87e905ae0a0250a46a88452671cd7d8b7997d0f2857a1ec0",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "face_frame.png": {
+   "pixels_sha256": "a0f2ad62ce1b929f309422dd0989ee2c39d11beae1dbfdc50b86996666fb103d",
+   "sha256": "dc71ff5474ff42d9406df1f160c970a123a9098ad28012663c08677ea8664bc9",
+   "size": [
+    1728,
+    360
+   ]
+  },
+  "face_glow.png": {
+   "pixels_sha256": "1de1bf0d99660adb28127ba2473b424fbbd5318cb78f55c570f68448486f0ff3",
+   "sha256": "97b73a077397b826a4670e4e8864bce280489b2179e2d6d4b300ef5bb0d9ecb4",
+   "size": [
+    1728,
+    360
+   ]
+  },
+  "face_uv.png": {
+   "pixels_sha256": "ebce4ceb53f0a8338cc94e8bdb285645f2090082b2e5bfbe39fea4e9219f288b",
+   "sha256": "e1712feb52105845dc87cf31054105976b7cb90ff343c3f5045ceee92169f478",
+   "size": [
+    1728,
+    360
+   ]
+  },
+  "idle_frame.png": {
+   "pixels_sha256": "e6849ac7bf2e0bec85ec7f7478bfeb10db898a374fee4022d3bc9f8b20a56e27",
+   "sha256": "577444e054ce20289dbe285b27465dafde9cd96f320eb98fc72b6f5261ab7ae6",
+   "size": [
+    2592,
+    360
+   ]
+  },
+  "idle_glow.png": {
+   "pixels_sha256": "498f5ed000d911ec59bad925aa9ad7257f0398c686c528339d13484b7ab7b079",
+   "sha256": "378b5be0d8ce76573849feb7f86011527fed92e8ec06e8aa6e3ac5792939260b",
+   "size": [
+    2592,
+    360
+   ]
+  },
+  "idle_uv.png": {
+   "pixels_sha256": "4ca3855b0c3aaa5760e86b6326d87c9852b476ae4a26488a8f06bd7f64dc4311",
+   "sha256": "f7e7a0012c94c1dd836a94595db29b753d641b4bf1383d7033da53bc849cca40",
+   "size": [
+    2592,
+    360
+   ]
+  },
+  "manifest.json": {
+   "sha256": "b34784a48922fe514374a7cbc617b45fc8945f7bff7a3bc9723bf06095a5ef6a"
+  },
+  "open_frame.png": {
+   "pixels_sha256": "c10cab72a5e129f96f2313e6a3c127bf0c48ca18e48ebb9694c8bab66b99ba0c",
+   "sha256": "cd18c73e33e381cecb31eb247613282b5e49d6d65734dcdcb74346b1555e1949",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "open_glow.png": {
+   "pixels_sha256": "48070c4a6adcac4375f76368e46cc65f9250495f3592e8f3aea3fcd75ddbdc6f",
+   "sha256": "21f3d7bf949404b2f775009c5293f5cd957528838461558042d55808fcc39d89",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "open_uv.png": {
+   "pixels_sha256": "714648bcd9891d65e9eac64a0b0f03e1649e450b81e363fb9c88e46d628b9863",
+   "sha256": "b64e4fe1d16719840790cd68fbcb83d6ae8e3d5a07a3867a43901ac042a0bc6a",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "rest_oblique_frame.png": {
+   "pixels_sha256": "ccb999679b95c96f727997d8ce5e9c49fd73bee373427d4d57bd8ed769b50927",
+   "sha256": "654f9c202eec4661b8fd5f7171737ed3dc448669c885c00d58e21857ec3e9dcd",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "rest_oblique_glow.png": {
+   "pixels_sha256": "d531c1e4fe526d078ff0a7685a9ccb580fd864f39bf3980d686489942a38f50c",
+   "sha256": "f1b2dfeada82564ab175000a8618d16dad0b41cb17e9d283ee7b43fb62181f19",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "rest_oblique_uv.png": {
+   "pixels_sha256": "011cca66bbce7a480da428d191be60f36a46d69fc7d5732aa2445d8411eb1eed",
+   "sha256": "84aa66e301861ad1cc15a5d1e8ba83cabb84d11cf5e59d8c79842fb3ea28196a",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "static_closed_frame.png": {
+   "pixels_sha256": "49b41b21a4ad5bba1187ab714a0986896363ef61ed58e2356f240da29f3c8f01",
+   "sha256": "5917576c55c92f663a69c3e099d8de46d60cb78b35bf30060556a9d24cdbcc62",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "static_closed_glow.png": {
+   "pixels_sha256": "ef44bf42fce09dde1d8a16cfae6e31833bb2520dabcf5df244f18fd84ff804ea",
+   "sha256": "80293e9baec241cacd5a90f303a807cae49e3dbca703d434bec70ea23227ba7f",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "static_closed_uv.png": {
+   "pixels_sha256": "011cca66bbce7a480da428d191be60f36a46d69fc7d5732aa2445d8411eb1eed",
+   "sha256": "84aa66e301861ad1cc15a5d1e8ba83cabb84d11cf5e59d8c79842fb3ea28196a",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "turn_back_frame.png": {
+   "pixels_sha256": "b8a0e1572cacffd65f519888a59936ace7b43056e5e891871156afca4dc142d8",
+   "sha256": "347a849df321d972fc8768cacabc22e6d27d203e0e16e042087d4a48c0a8ff3a",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_back_glow.png": {
+   "pixels_sha256": "364173ee7832a1d966d97d3a6b267fc429abea95743c86650d48f4cdd81268af",
+   "sha256": "978cbbd839feb9d76dab87277ed6211018c12121a20653c2998af33703021991",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_back_uv.png": {
+   "pixels_sha256": "30d287d350a3ab1c78c8dcd393213236e6ff0dd115f48415dc51275b1078717d",
+   "sha256": "53ce2d9f160e5a0886ebae821989e4f301ec506931b79e184f042b9d7bb5f20f",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_fwd_frame.png": {
+   "pixels_sha256": "a226c101660928b41f54efb3c32e26bdf50b029598a353c0cf10541b7b1f3d5f",
+   "sha256": "a049ddbd9c54db6a3123b767958d89e1446cc34bcb1328207c7606f8d30418fc",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_fwd_glow.png": {
+   "pixels_sha256": "1c1c413860145ec2fdcc861fbc45210df541ea903cb7435463b66484b406d224",
+   "sha256": "210592b581fd6188047951942bd058b910e23f2c654c1f14de5b1619d1a69b23",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_fwd_uv.png": {
+   "pixels_sha256": "4f10d3c8761c18584ce2ed7cb2f255336e87da0f19f73281b78297622f5ece6d",
+   "sha256": "c9a40ce6337502af0eec62c49fd64db17b1725be69895ba59227cca674aa4842",
+   "size": [
+    3024,
+    360
+   ]
+  }
+ },
+ "source": {
+  "build": "tools/blender_pixel/ui/dusk_codex/build.py --variant menu",
+  "tool": "tools/blender_pixel/ui/dusk_codex/export_menu.py",
+  "variant": "menu"
+ },
+ "version": 2
+}

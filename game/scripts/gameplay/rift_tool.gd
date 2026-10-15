@@ -427,7 +427,7 @@ func toggle_lock() -> void:
 	elif target_column!=null:
 		level_lock = true
 		lock_level = target_level
-		say(DuskrootLocale.t("TOOL_LEVEL_LOCKED") % (float(lock_level)*TerrainEdits.STEP_METRES))
+		say(DuskrootLocale.t("TOOL_LEVEL_LOCKED") % DuskrootLocale.decimal(float(lock_level)*TerrainEdits.STEP_METRES,2,true))
 	changed.emit()
 
 func toggle_style() -> void:

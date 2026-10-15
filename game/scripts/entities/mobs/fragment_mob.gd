@@ -141,11 +141,15 @@ var _reported := false
 var _shown_texture: Texture2D
 var _shown_tint := Color.TRANSPARENT
 
-func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, size: float = 1.0) -> void:
+## `at`: where it stands in the world, its home. A spawner places it there
+## before add_child (FragmentSpawner._spawn); _ready places it there before
+## its first state for any other caller.
+func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, at: Vector3, size: float = 1.0) -> void:
 	entity = record
 	player = local_player
 	ground_probe = ground
 	rng_state = seed_value|1
+	home = at
 	size_factor = size
 
 ## The size of the individual with this entity id (deterministic).
@@ -156,6 +160,9 @@ static func individual_size(entity_id: String) -> float:
 	return SIZE_MIN+(SIZE_MAX-SIZE_MIN)*(random.randf()+random.randf())*0.5
 
 func _ready() -> void:
+	# At its home before its first state reads where it stands (the
+	# Glutkaefer's first leg, the Kiesel-Molch's first wander point).
+	if not global_position.is_equal_approx(home): global_position = home
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
@@ -222,7 +229,12 @@ static func _library(root: String) -> Dictionary:
 	if not _libraries.has(root):
 		CreatureFrameLoader.built_on_use(root)
 		_libraries[root] = build_library(root)
+		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
 	return _libraries[root]
+
+## The library of `root` is no longer owned (CreatureLibraries): dropped.
+static func _drop(root: String) -> void:
+	_libraries.erase(root)
 
 ## The library of `root` from its files: touches no shared state, so
 ## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
@@ -254,7 +266,9 @@ static func build_library(root: String) -> Dictionary:
 
 ## Main thread: takes a library built ahead, unless one is held already.
 static func adopt_library(root: String, entry: Variant) -> void:
-	if entry is Dictionary and not _libraries.has(root): _libraries[root] = entry
+	if entry is Dictionary and not _libraries.has(root):
+		_libraries[root] = entry
+		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
 
 # --- to override -----------------------------------------------------------------
 
@@ -320,7 +334,7 @@ func _physics_process(delta: float) -> void:
 	state_time += delta
 	_clip_ms_before = clip_ms
 	clip_ms += delta*1000.0*visual.speed_scale
-	# Led (a stage, the Animation Lab: GaitWalker.lead), its own mind waits.
+	# Led (a stage, a capture: GaitWalker.lead), its own mind waits.
 	if walker!=null and walker.led and alive(): walk(Vector3.ZERO,"",delta)
 	elif _tick.is_valid(): _tick.call(delta)
 	if stride!=null: stride.place_feet()

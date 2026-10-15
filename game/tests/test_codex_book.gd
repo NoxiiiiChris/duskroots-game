@@ -5,6 +5,9 @@ extends SceneTree
 ##     into the breathing open book, close ends shut, a turn hands the next
 ##     pages over; callbacks run once, at the clip's end;
 ##   * the pages' rest rectangles come from the idle frame's uv map;
+##   * export v2 (user 2026-10-15): the title's oblique rest and its turn to
+##     the front before the book opens; the altar's light from below is
+##     clamped, breathes with the glow and goes with release;
 ##   * only the still open book passes input on: a click inside a page
 ##     reaches the widget under it, keys go to the active page;
 ##   * the codex pixel font: one glyph pixel per texel at its size, lower case
@@ -131,9 +134,47 @@ func run() -> void:
 	book.show_open()
 	check(book.at_rest(),"the open book can be shown at once")
 	book.queue_free()
+	title_rest()
 	await process_frame
 	print("CODEX BOOK TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
+
+func title_rest() -> void:
+	var book := CodexBook.new()
+	root.add_child(book)
+	check(book.configure() and book.clips.has(CodexBook.REST) and book.clips.has(CodexBook.FACE),"export v2 has the oblique rest and the turn to the front")
+	check(book.rest_box.has_area() and book.rest_box!=book.closed_box,"the oblique rest has its own box (%s)" % book.rest_box)
+	var menus := book.motion_box
+	check(menus.encloses(book.closed_box) and menus.end.y==book.closed_box.end.y,
+		"the menus' motion box leaves the title's rest and turn out (%s)" % menus)
+	book.show_rest()
+	check(book.current_clip()==CodexBook.REST and book.resting() and not book.at_rest(),"the book rests oblique")
+	book.advance(5.0)
+	check(book.current_clip()==CodexBook.REST and book.current_frame()==0,"the oblique rest holds")
+	var opening := book.opening_seconds()
+	check(is_equal_approx(opening,seconds_of(book,CodexBook.FACE)+seconds_of(book,CodexBook.OPEN)),"opening from the rest takes the turn and the open clip")
+	var opened := [0]
+	book.open(func() -> void: opened[0] += 1)
+	check(book.current_clip()==CodexBook.FACE and not book.resting(),"from the rest the book first turns to the front")
+	book.advance(seconds_of(book,CodexBook.FACE)+EPSILON)
+	check(book.current_clip()==CodexBook.OPEN and opened[0]==0,"then it opens")
+	book.advance(seconds_of(book,CodexBook.OPEN)+EPSILON)
+	check(book.at_rest() and opened[0]==1,"and lies open; the callback runs once")
+	book.show_closed()
+	check(is_equal_approx(book.opening_seconds(),seconds_of(book,CodexBook.OPEN)),"the closed book opens without the turn")
+	var shading := book.get_child(0).material as ShaderMaterial
+	book.underglow = 3.0
+	check(is_equal_approx(book.underglow,1.0) and float(shading.get_shader_parameter("underglow"))>0.0,"the light from below is clamped to 1 and reaches the shader")
+	var first := float(shading.get_shader_parameter("underglow"))
+	var seen := {}
+	for beat in range(40):
+		book.advance(MedallionOrbit.BEAT_SECONDS)
+		seen[snappedf(float(shading.get_shader_parameter("underglow")),0.001)] = true
+	check(seen.size()>2 and seen.keys().all(func(value: float) -> bool: return value>=CodexBook.UNDERGLOW_LOW-0.001 and value<=1.001),
+		"it breathes with the glow on the beat, never below its low (%s, first %.3f)" % [seen.keys().size(),first])
+	book.underglow = 0.0
+	check(is_zero_approx(float(shading.get_shader_parameter("underglow"))),"without it the book is lit as before")
+	book.queue_free()
 
 func _button(presses: Dictionary, key: String) -> Button:
 	var button := Button.new()

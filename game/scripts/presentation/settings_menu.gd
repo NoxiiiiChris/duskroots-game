@@ -10,7 +10,8 @@ extends Node
 var app: Node
 var settings: DuskrootSettings
 var category := "general"
-## Group of the Controls category and the page of its bindings.
+## Group of the Controls category and the spread of its bindings shown
+## (SettingsPages.sheet: 0 is the index beside the first rows).
 var group := SettingsPages.GROUP_KEYS
 var binding_page := 0
 var open := false
@@ -65,7 +66,7 @@ func show_group(which: String) -> void:
 	status_text = ""
 	_refresh(CodexBook.Side.LEFT,"Group_"+which)
 
-## Turns to the next or the previous page of bindings.
+## Turns `direction` spreads of bindings on (back when negative).
 func turn_page(direction: int) -> void:
 	var target := clampi(binding_page+direction,0,SettingsPages.binding_pages(group)-1)
 	if target==binding_page or not _usable() or not book.at_rest(): return
@@ -78,13 +79,17 @@ func turn_page(direction: int) -> void:
 	app.audio.play(&"sfx_ui_click")
 	book.turn(direction>0,func() -> void: book.activate(CodexBook.Side.RIGHT))
 
-## Escape / Back: leave capture first, then discard Draft edits and return.
+## Escape / Back: leave capture first; on a later spread of bindings turn
+## back to the index; then discard Draft edits and return.
 func back() -> void:
 	if is_capturing():
 		_stop_capture()
 		return
 	if settings.confirming:
 		settings.revert_pending()
+		return
+	if binding_page>0:
+		turn_page(-binding_page)
 		return
 	settings.cancel_draft()
 	CodexScreen.leave(app,book,func() -> void:

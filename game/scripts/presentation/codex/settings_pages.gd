@@ -44,8 +44,25 @@ static func groups_of(category: String) -> Array:
 static func actions(group: String) -> Array:
 	return SettingsSchema.REBINDABLE if group==GROUP_KEYS else []
 
+## Binding rows run over the spreads like a book (user 2026-10-15): the
+## first spread's right page holds the first BINDING_ROWS beside the index;
+## every later spread holds the next rows on both pages, the last one shared
+## out evenly. No spread repeats the index. The number of spreads:
 static func binding_pages(group: String) -> int:
-	return maxi(1,ceili(float(actions(group).size())/BINDING_ROWS))
+	var rest := maxi(0,actions(group).size()-BINDING_ROWS)
+	return 1+ceili(float(rest)/(2*BINDING_ROWS))
+
+## The actions on the page `side` of the spread `spread`.
+static func sheet(group: String, spread: int, side: int) -> Array:
+	var all := actions(group)
+	if spread<=0: return all.slice(0,BINDING_ROWS) if side==CodexBook.Side.RIGHT else []
+	var chunk := all.slice(BINDING_ROWS+(spread-1)*2*BINDING_ROWS,BINDING_ROWS+spread*2*BINDING_ROWS)
+	var half := ceili(chunk.size()/2.0)
+	return chunk.slice(0,half) if side==CodexBook.Side.LEFT else chunk.slice(half)
+
+## Whether the left page holds binding rows: a later spread of a binding group.
+static func bindings_left(menu: SettingsMenu) -> bool:
+	return menu.category=="controls" and menu.group!=GROUP_CONTROLLER and menu.binding_page>0
 
 static func percent(value: float) -> String:
 	return "%d%%" % roundi(value*PERCENT)
@@ -54,6 +71,11 @@ static func percent(value: float) -> String:
 
 static func left(menu: SettingsMenu) -> CodexPage:
 	var page := CodexPage.new()
+	if bindings_left(menu):
+		page.make_scrollable()
+		page.heading(_t(GROUP_LABELS[menu.group]))
+		_binding_rows(page,menu,sheet(menu.group,menu.binding_page,CodexBook.Side.LEFT))
+		return page
 	page.heading(_t("SET_HEADING"))
 	for which: String in SettingsSchema.CATEGORIES:
 		var tab := page.choice(_t(TAB_KEYS[which]),NO_MARK,menu.show_category.bind(which))
@@ -176,12 +198,17 @@ static func _controller(page: CodexPage, menu: SettingsMenu) -> void:
 	_bar(page,menu,"controls/stick_deadzone",float(entry.min),float(entry.max),0.01)
 	page.note(_t("SET_CONTROLLER_NOTE"))
 
-## One page of binding rows, and the page turner below when there are more.
+## The right page of a spread of binding rows, and the page turner below
+## when there are more spreads.
 static func _bindings(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(GROUP_LABELS[menu.group]))
-	var all := actions(menu.group)
 	var pages := binding_pages(menu.group)
-	var shown := all.slice(menu.binding_page*BINDING_ROWS,(menu.binding_page+1)*BINDING_ROWS)
+	_binding_rows(page,menu,sheet(menu.group,menu.binding_page,CodexBook.Side.RIGHT))
+	if pages<2: return
+	_turner(page,menu,pages)
+
+## A row per action: its name and its slots.
+static func _binding_rows(page: CodexPage, menu: SettingsMenu, shown: Array) -> void:
 	var rows := VBoxContainer.new()
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_theme_constant_override("separation",BINDING_GAP)
@@ -206,7 +233,9 @@ static func _bindings(page: CodexPage, menu: SettingsMenu) -> void:
 			cell.pressed.connect(menu.start_capture.bind(id,slot))
 			cell.reset_requested.connect(menu.reset_action.bind(id,cell.name))
 			row.add_child(cell)
-	if pages<2: return
+
+## The page turner at the foot of the right page: back, the spread, on.
+static func _turner(page: CodexPage, menu: SettingsMenu, pages: int) -> void:
 	page.spacer()
 	var turner := HBoxContainer.new()
 	turner.name = "PageTurner"

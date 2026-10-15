@@ -51,6 +51,21 @@ const LAUNCH_UP_SHARE := 0.4
 const WATER := "water"
 const LAVA := "lava"
 const SNOW := "snow"
+## A body enters the world at its place (enter): the physics server takes a
+## kinematic body's first transform at once and every later one as the motion
+## of its next step, sweeping the body's shapes from the old place to the new
+## (GodotPhysics3D). A creature added at the world's origin and placed after
+## swept them over the whole way, and its second motion test found 48 to 143
+## shapes and took 4 to 8 ms (2026-10-14). Fail-safe for every creature to
+## come (the user's word, 2026-10-14: "bruchsicher"): when the contact is
+## made, at the first settle, at every reset (a teleport) and once every
+## physics tick after all nodes (PlacementWatch), a physics body farther than
+## PLACEMENT_SLACK_M (m) from the body is put in place at once (hold_place),
+## and a body placed or moved along the ground after it entered without enter
+## or reset has its script kept in `placed_late` (measure_play.gd prints it,
+## test_load_job and test_elemental refuse it, a debug build warns).
+const PLACEMENT_SLACK_M := 1.0
+static var placed_late: PackedStringArray = []
 
 var body: CharacterBody3D
 var radius: float
@@ -78,6 +93,18 @@ var _push := Vector3.ZERO
 var _push_left := 0.0
 ## A shove has taken the cliff rails out of the body's way.
 var _rails_open := false
+## The first settle has looked where the body's physics body was registered;
+## where the body stood when its contact was made (it entered the world).
+var _placed := false
+var _entered := false
+var _entered_at := Vector3.ZERO
+
+## Puts `body` at `at` (world) and only then under `parent`, so its physics
+## body is registered where it stands (PLACEMENT_SLACK_M has the why). Every
+## creature comes into the world through here.
+static func enter(parent: Node3D, body: Node3D, at: Vector3) -> void:
+	body.position = parent.to_local(at)
+	parent.add_child(body)
 
 func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callable) -> void:
 	body = owner_body
@@ -85,6 +112,11 @@ func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callab
 	ground = ground_probe
 	body.add_to_group(GROUP)
 	body.set_meta(RADIUS_META,radius)
+	PlacementWatch.follow(body,true)
+	if body.is_inside_tree():
+		_entered = true
+		_entered_at = body.global_position
+		if hold_place(): _note_placed_late()
 
 ## Whoever stands in the world of `tree` blocks terrain edits under it by its
 ## body radius ([{position, radius}]): the player and every creature on the
@@ -122,6 +154,53 @@ func reset() -> void:
 	_ease = 0.0
 	_dry_s = 0.0
 	_push_left = 0.0
+	# A reset follows a teleport: its physics body comes along at once.
+	if body.is_inside_tree(): hold_place()
+
+## Keeps the body's physics body where the body stands (hold_body); true
+## when it had to be put there along the ground.
+func hold_place() -> bool:
+	return hold_body(body)
+
+## Keeps a kinematic body's physics body where the body stands: one farther
+## than PLACEMENT_SLACK_M is put there at once, not swept there by the next
+## step (GodotPhysics3D takes the first transform of a body that turns
+## kinematic as it is: the mode is turned and turned back). What the body
+## does is not changed: it stands where it stood. On the server the turn
+## also zeroes the body's velocities and makes its broadphase pairs anew
+## (no Area3D in the game reads them; a CharacterBody3D keeps its own floor
+## and velocity); Jolt keeps the transform as a target instead. True when it
+## was put there along the ground. For the player too (PlacementWatch).
+static func hold_body(kinematic: CharacterBody3D) -> bool:
+	var rid := kinematic.get_rid()
+	var server: Transform3D = PhysicsServer3D.body_get_state(rid,PhysicsServer3D.BODY_STATE_TRANSFORM)
+	var away := server.origin-kinematic.global_position
+	if away.length()<=PLACEMENT_SLACK_M: return false
+	PhysicsServer3D.body_set_mode(rid,PhysicsServer3D.BODY_MODE_STATIC)
+	PhysicsServer3D.body_set_mode(rid,PhysicsServer3D.BODY_MODE_KINEMATIC)
+	PhysicsServer3D.body_set_state(rid,PhysicsServer3D.BODY_STATE_TRANSFORM,kinematic.global_transform)
+	return Vector2(away.x,away.z).length()>PLACEMENT_SLACK_M
+
+## The body's first settle: its physics body is held in place; a body put
+## there along the ground, or standing elsewhere along the ground than where
+## it entered (its physics body swept already: a spawn inside another body's
+## physics tick), was placed after it entered.
+func _check_placement() -> void:
+	_placed = true
+	var moved := hold_place()
+	if moved or (_entered and Vector2(_entered_at.x-body.global_position.x,_entered_at.z-body.global_position.z).length()>PLACEMENT_SLACK_M): _note_placed_late()
+
+func _note_placed_late() -> void:
+	note_placed_late(body)
+
+## A body was placed or moved along the ground after it entered the world,
+## without enter or reset: its script is kept in `placed_late` (once).
+static func note_placed_late(placed: Node) -> void:
+	var script := placed.get_script() as Script
+	var kind := script.resource_path.get_file() if script!=null else placed.get_class()
+	if placed_late.has(kind): return
+	placed_late.append(kind)
+	if OS.is_debug_build(): push_warning("ActorContact: %s was placed after it entered the world; use ActorContact.enter, and reset after a teleport" % kind)
 
 ## The body died: blows pass over it and terrain edits ignore it (it still
 ## comes down where it fell: settle).
@@ -162,6 +241,7 @@ func steer(wanted: Vector2) -> Vector2:
 ## a creature that hops by its own clips, an attack that must not break
 ## off); a drop makes it fall; smaller steps the sprite eases.
 func settle(delta: float, move: Vector3 = Vector3.ZERO, may_hop: bool = true) -> void:
+	if not _placed: _check_placement()
 	if _push_left>0.0: _shove(delta)
 	elif not airborne(): _open_rails(false)
 	var previous := body.global_position.y

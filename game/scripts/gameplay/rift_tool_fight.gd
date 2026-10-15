@@ -70,14 +70,15 @@ func _release(hand: String, toward: Vector3) -> void:
 	var slash := RiftFx.make_slash(tool.element,feet+Vector3.UP*HAND_M,toward,-1.0 if hand=="right" else 1.0)
 	slash.top_level = true
 	tool.world.add_child(slash)
-	# It hits what fights (wild animals are spared) with the player's element.
+	# It hits every creature in reach with the player's element (an animal is
+	# hurt but never defeated, a tamed companion is spared: EnduringVitals).
 	var impacts := WorldImpacts.dealing(tool)
 	var record: Entity = app.session.world.player_entity(tool.actor())
 	var hits := 0
 	if impacts!=null:
 		hits = (impacts.strike({"at":feet,"reach":REACH,"forward":toward,"arc_cos":ARC_COS,"near":NEAR,
 			"damage":DAMAGE,"element":record.primary_element if record!=null else "","push":PUSH,
-			"source":app.player,"player":false,"fighters_only":true,"weight":WEIGHT,"ground":true}).hit as Array).size()
+			"source":app.player,"player":false,"weight":WEIGHT,"ground":true}).hit as Array).size()
 	if app.audio!=null:
 		app.audio.play(&"sfx_act_punch_swing",feet)
 		if hits>0: app.audio.play(&"sfx_act_punch_hit_body",feet+toward.normalized()*REACH*0.5)

@@ -31,6 +31,9 @@ documents the current work needs.
 - [audio/](audio/sfx-master-plan.md): the sound plan, the
   [backlog](audio/sfx-backlog.md) and the provenance of every take.
 - [progress/](progress/README.md): the phase logs and the development log.
+- [development/](development/git-workflow.md): Git across machines (GitHub
+  remote, branches, changing machines) and
+  [setting up a machine](development/new-machine-setup.md).
 - [issues/](issues/README.md): the issue register.
 - [../docs/pipeline/](../docs/pipeline/README.md): the Blender pixel pipeline
   for characters, creatures and props.

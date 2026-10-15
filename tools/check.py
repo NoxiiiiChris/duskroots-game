@@ -201,9 +201,11 @@ def check_key_ramps() -> None:
 def check_menu_assets() -> None:
     """A4.95: the input icons and the menu codex frames match their provenance
     (hashes, nothing unlisted); the icons are also rebuilt from the archived
-    pack and compared pixel for pixel where the archive is on this machine."""
+    pack and compared pixel for pixel where the archive is on this machine.
+    The title scene's parts are cut again from their pictures and compared."""
     for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py',
-                   'tools/element_symbols/build_element_symbols.py', 'tools/ability_icons/export.py'):
+                   'tools/element_symbols/build_element_symbols.py', 'tools/ability_icons/export.py',
+                   'tools/title_scene/title_scene_parts.py'):
         result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
         print(result.stdout.strip())
         if result.returncode:
@@ -306,9 +308,15 @@ commands = [
     # A4.95: the codex book (clips on their frame times, pages handed over by
     # a turn, rest rectangles from the uv map, input only on the still book).
     ('codex-book-tests', ['--headless', '--script', 'res://tests/test_codex_book.gd']),
+    # The title's scene round the codex (user 2026-10-15): parts at the book's
+    # scale on whole pixels, the altar under the book, motion on the beat.
+    ('title-scene-tests', ['--headless', '--script', 'res://tests/test_title_scene.gd']),
     # A4.95: the settings in the open codex (pages fit in both languages,
     # draft and Apply, paged bindings, modal capture, display confirmation).
     ('settings-menu-tests', ['--headless', '--script', 'res://tests/test_settings_menu.gd']),
+    # UI texts (user 2026-10-14/15): both languages, every literal key in the
+    # table, Riss and Stufe in German, Title Case names, decimals per language.
+    ('ui-text-tests', ['--headless', '--script', 'res://tests/test_ui_texts.gd']),
     # Element symbols (user review 2026-10-09): all eight elements in both
     # styles and sizes, inside their atlases; the index validation.
     ('element-symbol-tests', ['--headless', '--script', 'res://tests/test_element_symbols.gd']),
@@ -335,6 +343,11 @@ commands = [
     # swarm led outside a world (paces against their gait tables, only planned
     # clips, their minds, attacks, the thread, the swarm), the key ramps.
     ('cave-creature-tests', ['--headless', '--script', 'res://tests/test_cave_creatures.gd']),
+    # Spawn place (regression 2026-10-14): every kind the fragment spawner
+    # knows, spawned away from the world origin, stands at its spawn point
+    # and home when its first state is entered; its first goals are taken
+    # from there.
+    ('spawn-place-tests', ['--headless', '--script', 'res://tests/test_spawn_place.gd']),
     # The player's trajectory (player simulation plan, P1): scripted input on
     # a fixed stage against the golden record; one tick per frame.
     ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
@@ -355,6 +368,8 @@ commands = [
     ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
+    # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.
+    ('enduring-vitals-tests', ['--headless', '--script', 'res://tests/test_enduring_vitals.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

@@ -29,11 +29,24 @@ extends Node
 ## spawn did not wait. A request is no proof that a library was ready; these
 ## two lists are. test_creature_frame_loader and measure_play.gd read them,
 ## and the test refuses a library builder in a file that is not known here.
+##
+## Every request names its owner (2026-10-15, CreatureLibraries): a chunk
+## that plans a kind, a cave from its way in, a stage, a companion. A library
+## nobody owns any more is released after a grace, and this loader drops the
+## textures it kept for it (`forget`). A key's generation is read at the
+## request: a load or a build of a released generation is drained, never
+## adopted. `library.json` itself is loaded on a thread first: nothing is read
+## from a file on the main thread at a request. A library with a frame that
+## failed to load is FAILED: no class builds it on the main thread in play,
+## the spawns that wait for it are skipped (`failed`) and it is noted in
+## `failed_roots`.
 
 ## Requests running at the same time, over all libraries.
 const IN_FLIGHT := 16
 const NO_TASK := -1
 const SHARED_NAME := "FigureLoader"
+## The file every library's paths are named from.
+const LIBRARY_FILE := "library.json"
 
 ## The roots a request has named in this run; those a class built on the
 ## main thread with no request before it; and those it built there although
@@ -41,51 +54,75 @@ const SHARED_NAME := "FigureLoader"
 static var asked := {}
 static var unannounced: PackedStringArray = []
 static var late: PackedStringArray = []
+## The libraries that failed to load (a frame or their library.json).
+static var failed_roots: PackedStringArray = []
 
 var threaded := threads()
 ## Library root -> [build, adopt] or [build, adopt, paths] for the libraries
 ## that are not a FragmentMob's: build(root) runs on a worker, adopt(root,
-## built) on the main thread, paths(root) names the textures the library is
-## built from where `frame_paths` does not (an Ancient's strips).
+## built) on the main thread, paths(root, data) names the textures the library
+## is built from where `frame_paths_of` does not (an Ancient's strips).
 var builders := {}
-## Library root -> {paths, next, kept, open, failed, task, built, ready}: its
-## frame paths, the next one to request, the loaded frames, the requests
-## still running, whether a frame failed, the build's task (NO_TASK before),
-## the holder its worker alone writes its result to (read after the wait),
-## and whether the library is settled (adopted, or left to the class).
+## Library root -> {generation, data, paths, next, kept, open, failed, task,
+## built, ready}: the key's generation at the request, its library.json's data
+## (null before it is loaded), its frame paths, the next one to request, the
+## loaded frames, the requests still running, whether a frame failed, the
+## build's task (NO_TASK before), the holder its worker alone writes its
+## result to (read after the wait), and whether the library is settled
+## (adopted, or failed).
 var _libraries := {}
+## Threaded loads running: {root, path, generation, json}.
 var _flying: Array[Dictionary] = []
+## Builds of released generations still running: waited for, then dropped.
+var _draining: Array[int] = []
 ## Calls waiting for their libraries: {roots, then}.
 var _waiting: Array[Dictionary] = []
 
 func _ready() -> void:
+	CreatureLibraries.listen(self)
 	set_process(false)
 
 ## The textures a library builds from: the pages of its sheets
 ## (CreatureSheets), or every frame its json names, its clips in each
-## direction.
+## direction. Reads its library.json on the calling thread (tests, tools):
+## a request names them from the data its thread loaded (`frame_paths_of`).
 static func frame_paths(root: String) -> PackedStringArray:
+	if not FragmentMob.library_exists(root): return PackedStringArray()
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+LIBRARY_FILE))
+	return frame_paths_of(root,parsed if parsed is Dictionary else {})
+
+## `frame_paths` from the parsed library.json `data`.
+static func frame_paths_of(root: String, data: Dictionary) -> PackedStringArray:
 	var paths := PackedStringArray()
-	if not FragmentMob.library_exists(root): return paths
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json"))
-	if not parsed is Dictionary or not parsed.get("timing_ms") is Dictionary or not parsed.get("directions") is Array: return paths
-	var pages := CreatureSheets.page_paths(root,CreatureSheets.table(root,parsed))
+	if not data.get("timing_ms") is Dictionary or not data.get("directions") is Array: return paths
+	var pages := CreatureSheets.page_paths(root,CreatureSheets.table(root,data))
 	if not pages.is_empty(): return pages
-	for clip: String in parsed.timing_ms:
-		var durations: Variant = parsed.timing_ms[clip]
+	for clip: String in data.timing_ms:
+		var durations: Variant = data.timing_ms[clip]
 		if not durations is Array: continue
-		for direction: Variant in parsed.directions:
+		for direction: Variant in data.directions:
 			for index in range(durations.size()):
 				paths.append(root+clip+"/"+str(direction)+"/frame_%02d.png" % index)
 	return paths
 
 func loaded(root: String) -> bool:
-	if not threaded: return true
+	if not threaded or held(root): return true
 	var library: Dictionary = _libraries.get(root,{})
 	return not library.is_empty() and bool(library.ready)
 
+## Whether the library of `root` failed to load in this loader: a spawn that
+## waited for it is skipped (fails closed), never built on the main thread.
+func failed(root: String) -> bool:
+	var library: Dictionary = _libraries.get(root,{})
+	return not library.is_empty() and bool(library.ready) and bool(library.failed)
+
+## Whether a creature class holds the library of `root` already (this or
+## another loader built it, or the class itself): then it is not loaded again.
+func held(root: String) -> bool:
+	return CreatureLibraries.held(root)
+
 func _frames_loaded(library: Dictionary) -> bool:
-	return int(library.next)>=library.paths.size() and int(library.open)==0
+	return library.data!=null and int(library.next)>=library.paths.size() and int(library.open)==0
 
 ## Builds a library (worker) into `holder`, which nothing else touches
 ## until the task is waited for.
@@ -96,10 +133,13 @@ static func _build(root: String, build: Callable, holder: Array) -> void:
 ## finished one.
 func _advance_build(root: String, library: Dictionary) -> void:
 	if bool(library.ready) or not _frames_loaded(library): return
-	# A library without frames or with a failed one is left to its class's
-	# own build on the main thread, which fails closed as before.
+	# A library without frames or with a failed one is FAILED: no build, and
+	# the spawns that waited for it are skipped.
 	if library.paths.is_empty() or bool(library.failed):
+		library.failed = true
 		library.ready = true
+		if not failed_roots.has(root): failed_roots.append(root)
+		push_warning("CreatureFrameLoader: the library of %s failed to load; its spawns are skipped" % root)
 		return
 	if int(library.task)==NO_TASK:
 		var build: Callable = builders[root][0] if builders.has(root) else FragmentMob.build_library
@@ -107,8 +147,12 @@ func _advance_build(root: String, library: Dictionary) -> void:
 		return
 	if not WorkerThreadPool.is_task_completed(int(library.task)): return
 	WorkerThreadPool.wait_for_task_completion(int(library.task))
-	if builders.has(root): (builders[root][1] as Callable).call(root,library.built[0])
-	else: FragmentMob.adopt_library(root,library.built[0])
+	library.task = NO_TASK
+	if int(library.generation)==CreatureLibraries.generation(root):
+		if builders.has(root): (builders[root][1] as Callable).call(root,library.built[0])
+		else: FragmentMob.adopt_library(root,library.built[0])
+		# A library that loads after an earlier failure spawns again (Codex, read m).
+		failed_roots.erase(root)
 	library.built = [null]
 	library.ready = true
 
@@ -132,53 +176,124 @@ static func built_on_use(root: String) -> void:
 		if not unannounced.has(root): unannounced.append(root)
 	elif threads() and not late.has(root): late.append(root)
 
-## Calls `then` once every library of `roots` is loaded (at once when they are).
-func request(roots: Array[String], then: Callable) -> void:
+## Calls `then` once every library of `roots` is loaded (at once when they
+## are). `owner` owns them from now on under `role` (CreatureLibraries), until
+## it drops the role or is freed: a request names who keeps the libraries.
+func request(roots: Array[String], then: Callable, owner: Object, role: String = "") -> void:
 	for root: String in roots:
 		asked[root] = true
-		if threaded and not _libraries.has(root):
-			var builder: Array = builders.get(root,[])
-			var paths: PackedStringArray = (builder[2] as Callable).call(root) if builder.size()>2 else frame_paths(root)
-			_libraries[root] = {"paths":paths,"next":0,"kept":[],"open":0,"failed":false,"task":NO_TASK,"built":[null],"ready":false}
+		CreatureLibraries.own(root,owner,role)
+		if threaded and not _libraries.has(root) and not held(root):
+			_libraries[root] = {"generation":CreatureLibraries.generation(root),"data":null,"paths":PackedStringArray(),"next":0,"kept":[],"open":0,
+				"failed":false,"task":NO_TASK,"built":[null],"ready":false,"json":false}
 	if roots.all(loaded):
 		then.call()
 		return
 	_waiting.append({"roots":roots,"then":then})
 	set_process(true)
 
+## The key was released (CreatureLibraries): the textures kept for it go, a
+## build still running is drained, a load still running is dropped when done.
+func forget(key: String) -> void:
+	# Whoever still waited for it owned it no more (it was released without owners).
+	_waiting = _waiting.filter(func(wait: Dictionary) -> bool: return not (wait.roots as Array).has(key))
+	# A failure belongs to the released generation: the next request tries again.
+	failed_roots.erase(key)
+	var library: Dictionary = _libraries.get(key,{})
+	if library.is_empty(): return
+	if int(library.task)!=NO_TASK: _draining.append(int(library.task))
+	_libraries.erase(key)
+
+## The data of a library.json another library of this loader loaded already
+## (a root and its parts share it), or null.
+func _json_of(file: String) -> Variant:
+	for key: String in _libraries:
+		var library: Dictionary = _libraries[key]
+		if library.data is Dictionary and not (library.data as Dictionary).is_empty() and CreatureLibraries.root_of(key)+LIBRARY_FILE==file: return library.data
+	return null
+
+## The paths a library builds from, named from its loaded library.json.
+func _paths_of(root: String, data: Dictionary) -> PackedStringArray:
+	var builder: Array = builders.get(root,[])
+	return (builder[2] as Callable).call(root,data) if builder.size()>2 else frame_paths_of(root,data)
+
 func _process(_delta: float) -> void:
 	for flight: Dictionary in _flying.duplicate():
 		var status := ResourceLoader.load_threaded_get_status(flight.path)
 		if status==ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
-		var library: Dictionary = _libraries[flight.root]
-		# A frame that fails is left to the library's own build, which fails closed.
-		if status==ResourceLoader.THREAD_LOAD_LOADED: library.kept.append(ResourceLoader.load_threaded_get(flight.path))
+		_flying.erase(flight)
+		# Taken in every case, a failed load too: a request's token goes only
+		# with its get (READ: resource_loader.cpp, load_threaded_get; Codex, read m).
+		var taken: Resource = ResourceLoader.load_threaded_get(flight.path)
+		var result: Variant = taken if status==ResourceLoader.THREAD_LOAD_LOADED else null
+		var library: Dictionary = _libraries.get(flight.root,{})
+		# A load of a released generation is dropped.
+		if library.is_empty() or int(library.generation)!=int(flight.generation): continue
+		library.open = int(library.open)-1
+		if bool(flight.json):
+			var data: Variant = (result as JSON).data if result is JSON else null
+			if data is Dictionary:
+				library.data = data
+				library.paths = _paths_of(flight.root,data)
+			else:
+				library.data = {}
+				library.failed = true
+		elif result!=null: library.kept.append(result)
 		else:
 			library.failed = true
 			push_warning("Creature frame failed to load: "+str(flight.path))
-		library.open = int(library.open)-1
-		_flying.erase(flight)
 	for root: String in _libraries:
 		var library: Dictionary = _libraries[root]
-		while _flying.size()<IN_FLIGHT and int(library.next)<library.paths.size():
+		if not bool(library.json) and _flying.size()<IN_FLIGHT:
+			# Its library.json first, on a thread: the paths are named from it.
+			# A part of a library (an Ancient's ground set) shares its root's file.
+			var file := CreatureLibraries.root_of(root)+LIBRARY_FILE
+			var known: Variant = _json_of(file)
+			if known!=null:
+				library.json = true
+				library.data = known
+				library.paths = _paths_of(root,known)
+			elif not _flying.any(func(flight: Dictionary) -> bool: return flight.path==file):
+				library.json = true
+				if ResourceLoader.load_threaded_request(file)==OK:
+					library.open = int(library.open)+1
+					_flying.append({"root":root,"path":file,"generation":library.generation,"json":true})
+				else:
+					library.data = {}
+					library.failed = true
+		while library.data!=null and _flying.size()<IN_FLIGHT and int(library.next)<library.paths.size():
 			var path: String = library.paths[int(library.next)]
 			library.next = int(library.next)+1
 			if ResourceLoader.load_threaded_request(path)!=OK:
 				library.failed = true
 				continue
 			library.open = int(library.open)+1
-			_flying.append({"root":root,"path":path})
+			_flying.append({"root":root,"path":path,"generation":library.generation,"json":false})
 	var building := false
 	for root: String in _libraries:
 		_advance_build(root,_libraries[root])
 		building = building or not bool(_libraries[root].ready)
+	for index in range(_draining.size()-1,-1,-1):
+		if not WorkerThreadPool.is_task_completed(_draining[index]): continue
+		WorkerThreadPool.wait_for_task_completion(_draining[index])
+		_draining.remove_at(index)
 	for wait: Dictionary in _waiting.duplicate():
 		if not wait.roots.all(loaded): continue
 		_waiting.erase(wait)
-		wait.then.call()
-	if _waiting.is_empty() and _flying.is_empty() and not building: set_process(false)
+		# Whoever asked may be gone by now (a stage whose world closed while its figure loaded).
+		if (wait.then as Callable).is_valid(): wait.then.call()
+	if _waiting.is_empty() and _flying.is_empty() and _draining.is_empty() and not building: set_process(false)
 
-## A build still running holds this node's dictionaries: wait for it.
-func _exit_tree() -> void:
+## A build still running holds this node's dictionaries and a threaded load
+## its token: both are settled before the loader is freed. Leaving the tree
+## ends nothing (a cave parks the overworld's director with its loader, Codex
+## read m): what runs goes on and is taken when the loader is back.
+func _notification(what: int) -> void:
+	if what!=NOTIFICATION_PREDELETE: return
 	for library: Dictionary in _libraries.values():
-		if int(library.task)!=NO_TASK and not bool(library.ready): WorkerThreadPool.wait_for_task_completion(int(library.task))
+		if int(library.task)!=NO_TASK: WorkerThreadPool.wait_for_task_completion(int(library.task))
+	for task: int in _draining: WorkerThreadPool.wait_for_task_completion(task)
+	_draining.clear()
+	# Threaded loads still running are taken, so their tokens go.
+	for flight: Dictionary in _flying: ResourceLoader.load_threaded_get(flight.path)
+	_flying.clear()

@@ -13,6 +13,8 @@ extends CharacterBody3D
 ## (ActorFeet). The gaits' paces come with the clips (library.json
 ## runtime.gaits); the juvenile walks the same clips rendered smaller, so at
 ## 70 % of the pace (user 2026-10-04).
+## A blow hurts it, but it is never defeated (EnduringVitals: exhausted, it
+## flees at the trot; user 2026-10-14).
 ## Taming comes later as its own mechanic (user decision 2026-09-26); with it
 ## the companion behaviour (follow, attack against slimes, the tame clip). The
 ## clips are exported already and stay unused until then.
@@ -33,6 +35,8 @@ const GAIT_WALK := "walk"
 const GAIT_TROT := "trot"
 const GAIT_FLEE := "flee"
 const WANDER_TROT_M := 3.0
+## Exhausted, it flees slower (user 2026-10-14): at the trot.
+const GAIT_WEARY := GAIT_TROT
 ## A wander leg gives up after this distance at its gait's pace (a timeout).
 const WANDER_LEG_METRES := 4.5
 ## A wander leg ends this close to its goal (m): wider than the curve it
@@ -80,6 +84,8 @@ class SpriteSet extends RefCounted:
 
 static var _sets: Dictionary = {}
 var entity: Entity
+## Its health: hurt by blows, never defeated, recovering (simulation).
+var vitals: EnduringVitals
 var juvenile := false
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
@@ -88,6 +94,8 @@ var state := State.IDLE
 ## steps (by its feet), an occasional call.
 var _voice := CreatureVoice.new({"WARY": &"sfx_cr_fox_flee", "CURIOUS": &"sfx_cr_fox_sniff", "POUNCE": &"sfx_cr_fox_idle"},
 	&"sfx_cr_fox_step",0.0,&"sfx_cr_fox_idle",PackedStringArray(["IDLE","WANDER"]),14.0,30.0)
+## Its yelp when a blow takes health (user 2026-10-15).
+const HURT_SOUND := &"sfx_cr_fox_hurt"
 var facing := "south"
 ## Its walk by the gaits and its paws on the ground.
 var walker: GaitWalker
@@ -134,20 +142,36 @@ var _gait := GAIT_WALK
 ## the spawner sets `home` once the fox stands in the world.
 func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, is_juvenile: bool = false) -> void:
 	entity = record
+	vitals = EnduringVitals.new(record)
+	_voice.hurt_id = HURT_SOUND
 	player = local_player
 	ground_probe = ground
 	rng_state = seed_value|1
 	juvenile = is_juvenile
+	if is_node_ready(): _show_health()
+
+## Its health on the HUD (MobBars: numbers, and a bar after the first blow)
+## over its scaled body; once, whether it is configured before or after it
+## comes into the world.
+func _show_health() -> void:
+	MobBars.show_creature(entity,self,BODY_HEIGHT*size,Callable())
 
 static func sprite_set(root: String) -> SpriteSet:
 	if not _sets.has(root):
 		CreatureFrameLoader.built_on_use(root)
 		_sets[root] = build_sprite_set(root)
+		CreatureLibraries.on_release(root,Callable(Fadenfuchs,"_drop"))
 	return _sets[root]
 
 ## Main thread: takes a sprite set built ahead, unless one is held already.
 static func adopt_sprite_set(root: String, built: Variant) -> void:
-	if built is SpriteSet and not _sets.has(root): _sets[root] = built
+	if built is SpriteSet and not _sets.has(root):
+		_sets[root] = built
+		CreatureLibraries.on_release(root,Callable(Fadenfuchs,"_drop"))
+
+## The sprite set of `root` is no longer owned (CreatureLibraries): dropped.
+static func _drop(root: String) -> void:
+	_sets.erase(root)
 
 ## The sprite set of `root` from its files: touches no shared state, so
 ## CreatureFrameLoader builds it on a worker and hands it to adopt_sprite_set.
@@ -240,13 +264,23 @@ func _ready() -> void:
 	feet.planted_m = float(data.runtime.foot_planted_m)
 	feet.landed.connect(func(_index: int, at: Vector3, sounded: bool) -> void:
 		if sounded: _voice.step(self,at))
+	if entity!=null: _show_health()
 
-## A blow threw it back (WorldImpacts): it is no fighter and takes no
-## damage, but it is startled and bolts (out of a rest at once).
-func knocked(from: Vector3, push: float) -> void:
+## A blow met it (WorldImpacts): it is no fighter, but the blow takes real
+## health (EnduringVitals) and throws it back; it is startled and bolts (out
+## of a rest at once). Returns the damage dealt.
+func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
+	if vitals==null or contact==null or spared_by(attacker): return 0.0
 	contact.knock(from,push)
 	rest_phase = ""
 	state = State.WARY
+	var taken := vitals.take(amount,element)
+	if taken>0.0: _voice.hurt(self)
+	return taken
+
+## Whether a blow of `source` passes it by (WorldImpacts): a companion's player's.
+func spared_by(source: Node) -> bool:
+	return vitals!=null and vitals.spares(source,player)
 
 func _roll() -> float:
 	rng_state ^= rng_state<<13
@@ -263,6 +297,7 @@ func _player_hectic() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if entity==null: return
+	vitals.step(delta)
 	if walker.led:
 		_way = walker.led_way
 		_gait = walker.led_gait
@@ -324,7 +359,7 @@ func _think(delta: float) -> void:
 				timer = 1.5
 			else:
 				way = -to_player
-				gait = GAIT_FLEE
+				gait = GAIT_WEARY if vitals.exhausted() else GAIT_FLEE
 	_way = way
 	_gait = gait
 	_look = look

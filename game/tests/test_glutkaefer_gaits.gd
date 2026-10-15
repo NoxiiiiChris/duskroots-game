@@ -42,7 +42,7 @@ func run() -> void:
 	var scuttle := Glutkaefer.GAIT_SCUTTLE
 	for size: float in SIZES:
 		var beetle := Glutkaefer.new()
-		beetle.configure(Entity.create("test@beetle","glutkaefer",1,"flame","hostile",Glutkaefer.MAX_HEALTH),null,_ground,7,size)
+		beetle.configure(Entity.create("test@beetle","glutkaefer",1,"flame","hostile",Glutkaefer.MAX_HEALTH),null,_ground,7,Vector3.ZERO,size)
 		root.add_child(beetle)
 		var label := "size %.2f" % size
 		_check(beetle.stride!=null and beetle.walker!=null,"%s: its export brings planned gaits" % label)

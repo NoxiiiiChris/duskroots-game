@@ -16,7 +16,7 @@ extends RefCounted
 
 enum Phase {REST, CLIP, LOOP}
 ## Group of the creatures that walk by a GaitWalker (their `walker`): a
-## stage, a capture or the Animation Lab finds and leads them there.
+## stage or a capture finds and leads them there.
 const GROUP := "gait_walkers"
 ## A way this many octants off the facing is no curve: the creature stops
 ## and turns on the spot.
@@ -39,7 +39,7 @@ var clip := ""
 var pose := 0
 ## The gait walked ("" at rest and while turning on the spot).
 var gait := ""
-## Led (lead()): a stage, a capture or the Animation Lab says where it
+## Led (lead()): a stage or a capture says where it
 ## walks instead of its owner's mind, along `led_way` in `led_gait` (zero:
 ## it stands and looks along `led_look`).
 var led := false

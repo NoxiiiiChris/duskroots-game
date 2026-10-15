@@ -306,7 +306,7 @@ static func _rune_front(panel: RiftweavePanel, node: Dictionary) -> void:
 		var id := String(parent)
 		panel.medallion(id,Vector2(x,y)+WAY_THERE_DISC,1,RiftweaveNodes.FRAME_SOCKET)
 		panel.line(Vector2(x,y)+WAY_THERE_NAME,panel.t(panel.tree.node(id).get("name")),RiftweavePanel.LINE_SIZE,RiftweaveArt.PALE)
-		panel.line(Vector2(x,y)+WAY_THERE_STATE,panel.s("IS_SET" if panel.progress.rank(id)>0 else "SET_FIRST"),RiftweavePanel.SMALL_SIZE,RiftweavePanel.GREY,false)
+		panel.line(Vector2(x,y)+WAY_THERE_STATE,panel.s("IS_SET" if panel.progress.rank(id)>0 else "TAKE_FIRST"),RiftweavePanel.SMALL_SIZE,RiftweavePanel.GREY,false)
 		y += WAY_THERE_PITCH
 	for closed: Dictionary in panel.progress.closed_rings(panel.focus):   # a ring still closed by its deed
 		panel.part("clasp_closed",Vector2(x,y)+WAY_THERE_CLASP,RiftweavePanel.ZOOM)

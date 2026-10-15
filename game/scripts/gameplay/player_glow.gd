@@ -9,8 +9,7 @@ extends RefCounted
 ## its physics tick; the sprite's frame changes call `sync_sprite`.
 
 const WHITE_GLOW_SHADER := preload("res://art/shaders/character/dr_character_white_glow.gdshader")
-# Live-tunable presentation of the night glow. The animation lab writes these;
-# nothing else does, and they never leave memory.
+# The night glow's presentation values.
 const DEFAULTS := {
 	"radius": 3.0,
 	# Aura reach around the rift cracks only (texels); the outline keeps "radius".
@@ -62,9 +61,6 @@ var tuning := DEFAULTS.duplicate(true)
 var light: OmniLight3D
 var elapsed := 0.0
 var pulse := 1.0
-# Development override so the animation lab can inspect the night glow at any
-# hour. Negative means "off"; the atmosphere keeps full authority.
-var night_preview := -1.0
 
 func _init(owner: CharacterBody3D) -> void:
 	player = owner
@@ -184,16 +180,6 @@ func _build_element_particles(element_id: String) -> void:
 	element_particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	player.add_child(element_particles)
 
-func set_tuning(key: String, value: Variant) -> void:
-	if not tuning.has(key):
-		return
-	tuning[key] = value
-	apply_tuning()
-
-func reset_tuning() -> void:
-	tuning = DEFAULTS.duplicate(true)
-	apply_tuning()
-
 # A breath, not a blink: flattened troughs and rounded crests.
 func pulse_value(at: float) -> float:
 	var wave := sin(at*TAU*PULSE_PRIMARY_HZ)*0.68+sin(at*TAU*PULSE_SECONDARY_HZ+1.7)*0.32
@@ -264,21 +250,11 @@ func set_depth(value: float) -> void:
 
 func set_night_factor(value: float) -> void:
 	night_factor = clampf(value,0.0,1.0)
-	# The atmosphere keeps calling this every frame, so the lab cannot simply set
-	# the factor once. It parks an override here instead, disabled by default.
-	if night_preview>=0.0:
-		night_factor = clampf(night_preview,0.0,1.0)
 	if material!=null:
 		material.set_shader_parameter("night_factor",night_factor)
 	if overlay!=null:
 		overlay.visible = overlay_wanted()
 	update_light()
-
-# Pass a negative value to hand authority back to the atmosphere, which
-# reasserts the real night factor on its next frame.
-func set_night_preview(value: float) -> void:
-	night_preview = value
-	set_night_factor(night_factor)
 
 ## The overlay shows or hides with the night, the tints and the dissolve.
 func refresh_visibility() -> void:

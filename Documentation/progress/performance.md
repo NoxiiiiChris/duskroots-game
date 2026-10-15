@@ -2126,3 +2126,570 @@ script ends at once while `tests/measure_play.gd` runs (`bac6b751c`).
 stage, a cave's passage (no tool yet), the built-in display, each with
 the compile print; the guard's lists and texture memory on a stage.
 
+## The night of 2026-10-13: Codex's reads, four count runs, the frame probe, the repeat of z3
+
+Files: `~/godot-build/readings/2026-10-13-night/` (runs, `hid.log`,
+`mem.log`, Codex's answers `codex_g2_out.md`), Codex's first two answers in
+`2026-10-13-evening/` (`codex_f_out.md`, `codex_g_out.md`), the tools and
+prompts in `~/godot-build/readings/tools/`.
+
+**Codex's read of `c1b6664c2`** (every creature's library through the
+loader), each point checked in the code:
+
+- VERIFIED and fixed (`7ce70401f`): the guard was blind where
+  `AncientLook._fx_frames` builds a ground set's FX in play (a figure that
+  spawned past the loader holds the body alone), and the source scan was
+  content with a marker anywhere in a builder's file. The build is noted
+  now, `adopt_library` completes a library held already, and the test reads
+  every builder file function by function and knows a class's builder that
+  is called or handed on outside the known files (65 checks).
+- VERIFIED and fixed: a waiting call whose owner is gone (a stage whose
+  world closed while its figure loaded) is dropped, not called.
+- Open, to be measured: the cave's wait is not neutral in principle (only
+  the player is held; creatures that spawned with their chunk go on while
+  the libraries load). Whether any frame passes between "the cave is ready"
+  and "its libraries are loaded" is not read yet: `measure_play.gd --cave`
+  prints both.
+- Not followed: a `class_name` for a script in `game/tests` (none there
+  carries one). Its point on the Animation Lab's list fell away: the user
+  had the Lab removed (below).
+
+**Four count runs** (the probe build, counting only; the full screen as
+before):
+
+| Run | What | Compiles in the walk | First binds before / in the walk | Creature libraries on the main thread | Texture memory MB |
+|---|---|---|---|---|---|
+| c1 | night (`--minute=0`), 180 s | 0 | 71 / 0 | none | 1,909 -> 2,871 |
+| c2 | snow (`--spawn-biome=snow`), 180 s | 0 | 70 / 0 | none | 1,154 -> 2,871 |
+| c3 | meant as ash | does not count: `--spawn-biome=ash` found no open ash ground within the developer start's reach in seed 1 and fell back to the normal spawn (the walk's creature times and cutaway switches are those of the noon walk) | | | |
+| c4 | meant as the built-in display | does not count: with `--screen=1` the window stayed on screen 0 (the app starts in the test settings' full screen and a full screen moved to another screen in the same frame stays where it was) | | | |
+
+Both are closed in the tool (`626928d42`): the app starts with the
+reading's window through a settings file of the tool's own, and
+`--start=<x>,<z>` begins a reading at a named place. UNREAD on the
+renderer; where seed 1 holds open ash ground is still being searched.
+
+**The two frames of z3, Codex's read and what was checked.**
+
+- VERIFIED (Codex was right): row 47102 is the row the ground gave its
+  twins back (the tool's cutaway line names it). "Nothing from the game
+  beside it" was wrong.
+- MEASURED against the switch as a sufficient cause: 162 switches in z2 and
+  z3, the render phase at the switch's row at a median 3.2 to 3.3 ms
+  (all rows 2.85), 161 of them at most 4.95 ms, one 35.0 ms.
+- READ: `CutawayGlobals.settle` runs inside the measured render phase (it
+  is connected to `frame_pre_draw` after the tool's stamp), and with it the
+  loop that gives every ground material the other shader.
+- READ: row 46619's long draw is the first draw after the step in which a
+  chunk's visual job ran (the row's job, waiting list and chunk count are
+  sampled at the next `process_frame`).
+- So both draws follow a burst of new or replaced render objects made by
+  the game in that frame. INFERRED, not shown: that the time was a wait for
+  the graphics chip. Codex named the engine's candidates; the one with a
+  wait written in the source is the canvas buffers' fence
+  (`rasterizer_canvas_gles3.cpp`: up to 100 ms when a buffer older than two
+  frames is not signalled).
+
+**The frame probe** (`~/godot-build/readings/tools/frame_probe.py`, a
+throwaway change to the engine source, never installed): the stages of a
+frame's draw are timed on the main thread (the `frame_pre_draw` callbacks,
+the scene's update, the viewports with the 3D scene, its shadows and its
+post step, the canvas with the fence wait, the blit, the buffer swap, the
+`frame_post_draw` callbacks) and a draw of at least `DUSK_FRAME_PROBE` ms
+prints them; every 3600 frames their sums. The release template built with
+it also carries the compile prints (`~/godot-build/godot.release_probe`;
+`probe_run.sh` runs it with the idle-time and memory logs and keeps the
+display awake while it waits for thermal level 0). `measure_play.gd` writes
+each row's count of drawn frames beside it (`7ed5f0537`).
+
+**z4: z3 again with the probe build** (900 s, the same walk, the user away:
+no input in 178 samples).
+
+- It is NOT a clean repeat: from 22:04 on other load ran beside it
+  (`UVFSService` and `fskitd`: an exFAT disk at `/Volumes/SSD` read through
+  the system's file system service, with Spotlight; `mobileassetd`; from
+  22:08 to 22:11 `python3` and the version control tool of another
+  session). Thermal level 1 from 22:05, 2 from 22:09. Its first six
+  minutes are clean.
+- VERIFIED for z4: no shader compile in the walk by its own history (71
+  first binds before it, none in it), no creature library on the main
+  thread.
+- MEASURED: no draw of z3's kind. The longest render phase of 53,970 frames
+  is 13.7 ms (at level 2); at the places of z3's two frames the row after
+  chunk 1324's visual job has 6.4 ms and the cutaway's off switch 5.6 ms.
+  In the clean six minutes no frame is over 33.33 ms and the longest render
+  phase is 9.6 ms.
+- MEASURED: the canvas fence's wait was never entered (`waits=0` in every
+  3600-frame sum) and after the load no fence was found open when its
+  buffer came round again. For z4 that wait is ruled out; for z3 it stays
+  UNVERIFIED.
+- MEASURED, where the render phase goes (main thread, clean windows): the
+  3D scene 1.9 to 2.0 ms a frame (of it the shadow passes 0.34 to 0.6, the
+  post step 0.43 to 0.46), the canvas 0.45, the buffer swap 0.25, the
+  scene's update 0.1. Single draws of 8.5 to 9.6 ms sat once in the swap
+  (6.7 ms) and otherwise in the 3D scene outside shadows and post (6.7 ms).
+- State of the question: two frames of one run (z3), none in z2, f2, e9,
+  z4. No cause is named. A clean repeat is still owed.
+
+**The scripts' frames, from the rows already taken** (`busy_frames.py`,
+`spawn_ticks.py`; z3 and the clean part of z4, release build, level 0):
+
+- z3 has six frames with work over 16.67 ms in 54,000: the two render-led
+  ones above, three led by the physics scripts of ONE tick (17.1, 12.8 and
+  8.4 ms) and one by the process scripts (13.7 ms, of it the world's step
+  4.7). z2 (real input) has one, led by the flush (10.0 ms in the frame
+  five chunks and four creatures left).
+- **A creature's first ticks are the peak, and the place repeats it.** All
+  twelve ticks with the most physics scripts are the tick creatures arrive
+  in or the one after; away from an arrival one tick's physics scripts stay
+  under 6.7 ms (median 2.18, 51,688 ticks). The same rows lead in z4: row
+  12325 at 205.4 s (two creatures arrive: 20.4 ms; z3 17.1 ms), row 11370
+  at 189.5 s (the tick after four arrive: 12.9 and 12.8 ms), rows 9032,
+  10898, 21323, 5614 likewise. A cause inside the game, by the kind that
+  arrives there; which kind and which call is not read yet.
+- The tick grows with the creatures in the world: a median 0.30 ms with 0
+  to 4 of them, 3.55 ms with 40 to 44 (z3).
+- The world's step passes its 3 ms budget in 99.4 % of the frames a
+  `visual` job leads, 91.5 % for `floor`, 89.5 % for `sides`, 9.7 % for
+  `cover`; its longest was 5.69 ms. READ (`world_jobs.gd`): the budget is
+  checked before a job starts, so a step with work left always ends past
+  it by the last job's length. No frame over a refresh was led by the step
+  alone.
+
+**The first ticks, narrowed without a window** (2026-10-14, three headless
+walks of the first 215 s with the installed editor build; a headless run
+keeps everything on the main thread and its times are not a release
+build's, so only what leads and what does not is taken from them;
+`h1_headless_walk`, `h2_headless_profile`, `h3_headless_walk`):
+
+- MEASURED (h1; the tool names what arrived in each row since
+  `3026bb79b`): the heavy ticks hold arrivals of every kind, not of one:
+  Slimes (79 of 150 arrivals; the arrival's tick at a median 11.0 ms
+  against 4.8 ms for a tick away from one), Fadenfuchs (13.0), Moosling
+  (11.9), and the lump a Slime spits (7.8, up to 24.4). So the shared
+  mechanism, as the user's rule asks.
+- DISPROVEN (h3; the tool's columns `resident_ms` and `listeners_ms`): the
+  chunk that becomes resident beside an arrival. The world's own part of
+  such a tick is a median 0.42 ms (p90 0.61; placing a chunk's props at
+  most 1.6 ms); in the tick of 20.7 ms with two Slimes arriving it is
+  0.4 ms.
+- MEASURED (h2, the engine's script profiler in windows of one second,
+  `profile_peaks.py --actors`): no single function carries it. A window
+  that holds two heavy ticks has 20 ms more own time in the bodies'
+  scripts than the median window, spread over many functions; the largest
+  single ones are under 2.5 ms. The profiler also counts the generation
+  workers' functions into a window, so a window's whole sum says nothing
+  about the main thread.
+- READ: the lump is made in the tick of the Slime that spits
+  (`MobDirector._on_slime_spat`: the node, its sprite and its material in
+  the physics tick); every other kind comes through a job of the world's
+  step and its first physics tick follows. An inventory of what a
+  creature's first ticks run (an explorer agent's read, the lines not yet
+  re-read): a Slime is dressed twice at its arrival (`_ready` with no
+  element, then its real form with its halo material and light), the
+  feet's first landings each repeat world reads, and
+  `GroundCoverProps.on_paving` asks the scene tree for a group on every
+  call.
+- Next, without a window: time one body's first tick piece by piece (a
+  headless harness that spawns a Slime, a fox, a Moosling and a lump
+  through the real spawn functions and stamps its own first three ticks),
+  then fix what leads in the shared mechanism and prove it with the walk.
+- READ beside it, not a matter of speed: a Glutkäfer's first patrol leg
+  and a Kieselmolch's first wander goal are computed before the spawner
+  has set the body's place and home, so they aim at the world's origin
+  (`FragmentMob._ready` enters the first state; the spawner sets
+  `global_position` and `home` after `add_child`). Handed to the user as
+  its own task; nothing of it was changed here.
+
+**2026-10-14, afternoon: the first ticks stamped, the owed count runs**
+(files in `~/godot-build/readings/2026-10-14/` and `2026-10-13-night/`):
+
+- MEASURED (`h4_first_ticks`, headless; `measure_play.gd --first-ticks=3`
+  calls every arrival's nodes' first three physics ticks itself and stamps
+  them): a creature's own first tick costs many times its later ones:
+  SlimeBrain tick 1 median 1.18 / max 4.74 ms (later 0.06), Moosling 2.10 /
+  15.37 (later 0.14 to 0.39), Fadenfuchs 2.00 / 6.52 (later 0.16 to 0.36);
+  SlimeMotion and the lump stay small. But at the heaviest places most of
+  the tick lies outside the arriving creatures' own nodes: 205.6 s, two
+  Slimes: 21.80 ms = own 3.41 + the rest 18.39; 106.9 s: 22.85 = 7.88 +
+  14.97. Elsewhere the own part leads (a Moosling alone: 11.88 = 8.80 +
+  3.08). What "the rest" is, is open. READ, a thesis for it: adding a node
+  that physics-processes marks the engine's list of them dirty, and the next
+  physics step sorts all of them (`SceneTree::_process_group`,
+  `Node::is_greater_than`); our census counts only 20 to 59 scripted ones,
+  not the engine's own (an AudioStreamPlayer3D while it plays, ...). The
+  probe for it (`--probe-adds`, an empty physics node added every few
+  seconds, and the census with the engine's own ticked nodes) is written as
+  an edit script, not applied yet.
+- Count runs (the probe editor build, counting only), all with 0 compiles
+  in play and the guard's lists empty unless named:
+
+  | Run | Texture memory MB | Remark |
+  |---|---|---|
+  | c5, the built-in display (screen 1, picture 2940x1837, 3D scale 1.00) | 1,882 -> 2,854 | the window opened where it reads now |
+  | c6, ash (`--start=1,-19`) | 2,413 -> 2,871 | the creature times and cutaway switches differ from the noon walk's |
+  | c7, Gaiathyr's stage | **5,465** | every ground set loaded ahead since `c1b6664c2` |
+  | c8, Sylvaroth's stage | 1,311 | |
+  | c9, the earth Elemental's stage | 2,285 | |
+  | c10, a cave's passage (`--cave=20,60`, rift r.0.0) | 2,341 -> 2,772 | the cave was ready at 22.68 s, the player arrived at 23.58 s: **0.90 s waited for the creatures' libraries**; and the Glimmfalter's library was built on the main thread all the same (`late`), the run's longest frame 258.6 ms behind the dark raster |
+  | c11, the pause menu opened in play (`--menu=20,40`) | 1,904 -> 2,462 | its canvas program was compiled before the reading |
+
+- MEASURED (z4's compile history with its frame lines,
+  `compile_costs.py`): a draw with two canvas programs compiled took
+  12.7 ms, of it the canvas 10.7 ms (one reading); a draw with one spatial
+  program compiled took 11.7 to 17.7 ms, with two 21.9 to 28.2 ms (the
+  warm-up's own, before the reveal).
+- The user's decisions that afternoon (AskUserQuestion): a shared canvas
+  warm-up is built; an Ancient's ground sets are loaded as a hybrid of "only
+  the biomes near the figure, on threads ahead" and "cropped, packed sheets
+  where sensible", "bruchsicher" above all (a set that is not there yet must
+  never make a main-thread read or an empty picture); the clean z3 waits for
+  the user's word.
+- Built, not yet tested or committed (the fragment fix session held Godot):
+  the cave's libraries are asked for when the way in begins
+  (`MobDirector.ask_cave_libraries` from `WorldSpaces.enter`, through the
+  app's loader), and a loader neither loads nor builds again a library a
+  creature class holds already (`CreatureFrameLoader.held`), so the cave's
+  director finds them and lets the player in when the cave is ready; with a
+  check in `test_creature_frame_loader`.
+
+**The Animation Lab is gone** (`4c21b2f85`; the user in this session: the
+Lab reached with F6 and the whole debug menu are removed completely; asked:
+the F6 panel with all its tabs, and the body's showcase state too). The
+golden record of the player's motion was compared unchanged first (59
+checks, every row and transition equal), then the flag's name left its
+head.
+
+**Traps met that night.**
+- An option that silently falls back gives a run that looks right:
+  `--spawn-biome` without open ground of the biome in reach starts at the
+  normal spawn. Compare the first creatures' times and the cutaway switches
+  with the noon walk's before a run counts as another biome's.
+- A disk that the system indexes or reads through its file system service
+  spoils a reading as a build does; `hid_read.py` sums what ran beside a
+  run by process and by minute.
+- Codex's usage limit ended a third read (`codex_h_prompt.md`: the two fix
+  commits, z4, the scripts' frames); it is asked again by `codex_when.sh`.
+- A scan of the generator's climate cell by cell is far too slow for a
+  search over kilometres (no result in 50 minutes): read the cheap noise
+  layer first.
+
+## 2026-10-14, evening: the cave's wait gone, the canvas warm-up, the heavy ticks found and fixed
+
+Files: `~/godot-build/readings/2026-10-14/` (c12, h5 to h16, w1 refused, w2,
+Codex's answer j, `h10_sampled.sample.txt`); the readers and probes in
+`~/godot-build/readings/tools/` (`probe_read.py`, `tick_context.py`,
+`tick_kinds.py`, `tick_funcs.py`, `tick_cpu.py`, `early_read.py`,
+`sample_paths.py`, `ancient_pixels.py`; the throwaway engine diagnostics
+`tick_probe.py` and `motion_probe.py`, both `on` in the engine source now).
+
+**The cave's libraries at the way in** (`a5f8d7e2a`). MEASURED (c12, the
+probe editor build, full screen, `--cave=20,60`): the creatures' libraries
+loaded at 21.52 s, the moment the cave began to load; "the cave ready in the
+frame of its arrival", opening at 22.43 s; the guard's lists empty; no
+compile in the reading. Before (c10): 0.90 s waited, the Glimmfalter's
+library built on the main thread.
+
+**Codex's read j, each point checked in the code.**
+- VERIFIED and fixed (`a5f8d7e2a`): `--first-ticks` gave an arrival's turn
+  back in the same step's `physics_frame`, so the tree's pass ticked it twice
+  (`physics_frame` is emitted before `_process(true)`).
+- VERIFIED and fixed (`f4b213c89`): the loader guard's scan kept a line's
+  trailing comment, so a marker written only there would have passed.
+- VERIFIED and taken into the tool (`f8ab88810`): the probe's marker could
+  fall on a row without a tick; the census missed internal children; the
+  fragment mobs' arrivals were not seen at all (they come in below the
+  FragmentSpawner, not below the director).
+- Thesis A (the engine re-sorts its physics list after a new physics node)
+  DISPROVEN as the cost: MEASURED (h5, column `pre_ms`: from the last
+  `physics_frame` handler to the first node's tick, which holds the sort): a
+  median 0.007 ms in quiet ticks, at most 0.073 ms in the 20 heaviest rows of
+  14 to 38 ms; the three stimuli (a ticked node added, a plain one, a tick off
+  and on) alike; the engine's physics list held 26 nodes.
+
+**The heavy ticks, node by node** (`tick_probe.py`: every node's physics
+tick timed in `SceneTree::_process_group`, with the main thread's CPU time
+and, with `-d`, GDScript's frame data; `motion_probe.py`: every motion test
+of `GodotSpace3D::test_body_motion`).
+- MEASURED (h6, h9; headless, the editor build): most heavy steps are carried
+  by ONE node whose tick takes 4 to 105 ms against its usual 0.03 to 0.3 ms,
+  and its CPU time is a small part of that (a Moosling 104.53 ms wall, 0.36
+  ms CPU). MEASURED (h12, the release template with the probe, headless):
+  2,056 steps of at least 4 ms, the main thread's CPU 98 % of their wall
+  time. So the off-CPU stalls are the editor build's (h10, macOS `sample`:
+  waits on ObjectDB's spin lock under `Variant::get_validated_object`, 249
+  samples; the workers idle in 92 % of their samples), not the game's.
+- MEASURED (h13, every node's first six ticks cut out of the profiler's frame
+  data): a new creature's early ticks are mostly `move_and_slide` (a Moosling
+  22.16 ms over 9 calls, a Fadenfuchs 18.66 over 8, a Glutkäfer 17.26 over 7,
+  a Kiesel-Molch 13.30 over 6).
+- MEASURED (h14 to h16, the motion probe): of a new creature's motion tests
+  the SECOND takes 3.7 to 8.3 ms, its box holding 48 to 143 shapes (44 to 107
+  trimeshes), every other one 0 to 4 and under 0.05 ms; the box of test 2
+  spans from the world's origin to the creature (a Moosling at (-24.9, 1.25,
+  88.9): its shape's box `P (-25.07, 0, -0.16) S (25.23, 1.83, 89.17)`), and
+  in test 1 the server still holds the body at (0, 0, 0).
+- READ (the cause): GodotPhysics3D takes a kinematic body's first transform
+  at once and every later one as the motion of its next step, whose shapes'
+  boxes it sweeps from the old place to the new (`godot_body_3d.cpp:354-363`,
+  `:668`; `godot_collision_object_3d.cpp:185-200`). The spawners added a
+  creature first (registered at the origin) and placed it after. Nothing in
+  the game reacts to a body entering an area (no `body_entered` anywhere), so
+  the sweep cost time and nothing else.
+- Built (`ec1fb4a44`, the user's word "bruchsicher" for every mob, NPC,
+  Ancient and Elemental, and on their word the player): `ActorContact.enter`
+  places a body before it enters (MobDirector's Moosling, companion,
+  Fadenfuchs and Slime, the Ancients', the Elementals'); `ActorContact.hold_body`
+  puts a physics body farther than 1 m from its node in place at once (the
+  mode turned static and back, so the server takes the next transform as it
+  is) when the contact is made, at the first settle and at every reset;
+  `PlayerPlacement` does it for the player after every node's tick; a late
+  placement is noted in `ActorContact.placed_late` (a debug build warns,
+  `measure_play.gd` prints it, `test_load_job` and `test_elemental` refuse it:
+  both were red with the old order). The player's golden record is unchanged
+  (`test_player_motion`, 59 checks). The fragment and cave mobs' spawner is
+  the fragment fix session's: until it uses `enter`, they are held and noted.
+- MEASURED (w2, the release template with both probes, full screen 3456x2160,
+  thermal level 0, the scripted walk of 215 s): 12,902 frames, a mean 60.0
+  FPS, p99 18.2 ms, the longest frame 22.3 ms, none over 33.33 ms; NO physics
+  step of 8 ms or more in the nodes' ticks (the same binary printed 2,056 at
+  4 ms headless) and no motion test of 1 ms or more; z3 and z4 had 12.8 to
+  20.4 ms in one tick at 189.5 s and 205.4 s of the same walk. `placed_late`:
+  glutkaefer.gd, eisschnepfe.gd, kieselmolch.gd (held).
+
+**The shared canvas warm-up** (`e13b10dba`, the user's decision of the
+afternoon): `RenderWarmup` draws every canvas_item shader file
+(`CANVAS_FOLDERS`) and the engine's own canvas program, one a drawn frame, on
+a CanvasLayer of the window's root just below the space backdrop (its shader
+writes alpha 1), as a rect, a nine-patch, a polygon and a primitive (the GLES3
+canvas shader's specializations), only while the backdrop covers it. READ:
+the Shader Baker bakes for Metal, D3D12 and Vulkan only. `test_load_job`
+refuses a shader file the warm-up does not draw (40 today). Its proof on the
+renderer (a count run with `--menu` and `compile_costs.py`) is owed.
+
+**An Ancient's ground sets** (the user's decision of the afternoon). MEASURED
+(the PNG headers; the strips import Lossless without mipmaps, 4 bytes a
+pixel): Gaiathyr's body 1,137.8 MB, each of five FX ground sets 489.3 MB, all
+3,598.8 MB; Sylvaroth's body 261.5 MB, each set 40.9 MB; the earth
+Elemental's body 733.4 MB, one set 380.6 MB. The FX strips are 70 to 76 %
+filled. A design (the base part with the default set, the other sets as
+loader parts asked for as their biomes become resident, a set worn only when
+held, dropped when its biome left; packing a later step) is with Codex
+(`codex_l_prompt.md`); it goes to the user before it is built.
+
+**Traps met.**
+- A headless editor build's spikes are no picture of play: its main thread
+  stalls off the CPU inside ordinary GDScript (a debug build's ObjectDB
+  waits); the release template does not.
+- GDScript's profiler names its functions only with the debugger active
+  (`-d`, `gdscript_compiler.cpp:2466`), counts the workers' functions into a
+  frame and files native calls under the wrong script (`GDScript.new` under
+  `local_player_input.gd`).
+- `pgrep -fl Godot` misses the uninstalled builds (`godot.macos.editor.arm64`
+  is lower case): `ps -Ao comm= | grep -i godot`.
+- `run_play.sh` refuses a locked session (w1); macOS `sample` slows the
+  sampled main thread; `test_player_motion` needs `--fixed-fps 60`.
+
+
+## 2026-10-14 night and 2026-10-15: the canvas warm-up proven, Codex's reads k1 and l, the watcher for every body
+
+Files: `~/godot-build/readings/2026-10-14/` (c13, h17, `codex_k_log2.txt`, `codex_l_out.md`,
+`session_a6e14de4_*.md`) and `~/godot-build/readings/2026-10-15/` (`codex_k1_out.md`). Session
+local_a6e14de4, the performance contact since 2026-10-14 20:30. Readers added to the tools
+folder: `flush_departures.py`, `long_frames_split.py`.
+
+**The canvas warm-up on the renderer** (plan item 3). MEASURED (c13, the probe editor build with
+the compile print and `DUSK_FRAME_PROBE=20`, full screen 3840x2160 on screen 0, picture 3456x2160
+at 3D scale 0.50, the scripted walk of 90 s, the pause menu opened at 20 s and closed at 40 s,
+thermal level 0 before and after; the repository's first GitHub push ran beside it, which a count
+does not mind): all 221 compiles fall in drawn frames 0 to 180; the reading spans drawn frames of
+about 889 to 6290. So nothing compiled in play: not at the HUD's first draw, not at the menu's
+open or close, not in the walk. 60 CanvasShaderGLES3 compiles in frames 0 to 28: the engine's own
+program and the 14 canvas_item files (10 below `art/shaders/ui`, 4 below `art/vendor/pixelplanets`),
+each in four specializations, one file a drawn frame. Before (c11), the HUD face's and the vial's
+programs compiled at drawn frame 1016, after the reveal. `compile_costs.py`: a drawn frame with
+four canvas compiles alone took 19.2 to 24.7 ms of canvas, behind the backdrop.
+
+**A tool artifact** (fixed, `3f83cfb5e`): c13's frame 2402 (61.1 ms: flush 38.3, process scripts
+19.5) came right after the menu closed. The scripted walk had moved the body on through the pause;
+at the resume 32 chunks and 21 creatures left in one frame. The walk holds while paused now.
+
+**What the release walks' long frames are** (READ from the rows of w2, z2, z3; release builds, cap
+60, vsync off). 7.2 to 8.9 % of the frames are over 17.5 ms, and 87 to 96 % of those have a busy
+part (the measured phases) under 10 ms and an idle end of a median 9.3 to 10.6 ms; a frame over
+17.5 ms is followed by one of a median 15.75 ms (w2). That is the cap's own pacing (the section of
+2026-10-12, evening, has it), not work. Frames whose busy part passes 12 ms: w2 85 of 12,902 (14
+ms: 13; 16.67 ms: 1), z3 323 of 54,001 (38; 6), z2 80 of 54,004 (14; 1).
+
+**Chunks leaving** (READ from the same rows): a row in which 4 to 6 chunks leave at once (the
+ring's trailing row as the walk crosses a chunk border) flushes a median 3.5 to 5.3 ms (w2: 70
+rows, at most 11.37 ms; z3: 299 rows, at most 8.46 ms) against 0.27 to 0.28 ms in quiet rows; a
+creature leaving alone 0.30 to 0.35 ms. `GeneratedWorld._detach` frees every leaving chunk's body
+in the frame its eviction is found. w2's only frame with a busy part over 16.67 ms was such a row
+(6 chunks, flush 11.4 ms).
+
+**The physics steps after `ec1fb4a44`** (h17: the release template with the tick probe at 4 ms,
+headless, the session unlocked, uncapped at 140 frames a second, the 215-s walk): 383 steps of at
+least 4 ms wall, 339 with at least 4 ms of CPU, mostly 40 to 89 ticked nodes at their usual times
+(a median 4.3 ms of CPU): the tick's growth with the creatures (plan item 6). 16 steps had less CPU
+than half their wall: an AudioStreamPlayer3D's tick 13.5 ms wall against 0.02 ms CPU (usual 0.003
+ms), slime brains 41.3 / 0.33 and 20.9 / 0.27. Not comparable with h12 by counts: h12 ran with the
+session locked and a yardstick of 0.310 ms against 0.088 ms.
+
+**Creature libraries are never released** (READ): `AncientLook._libraries` and
+`FragmentMob._libraries` are static and `CreatureFrameLoader._libraries[root].kept` keeps every
+loaded texture for the loader's life (the app's loader for the Ancients and Elementals); nothing
+clears them. An Ancient's library stays resident until the app quits (Gaiathyr's 3,598.8 MB).
+
+**Codex's read k** (the four commits of 2026-10-14 and the stall thesis) ran from 22:14 to 22:57
+and was cut by the usage limit (148,712 tokens, no answer; the CLI named 2026-10-20 for its
+return); the next morning the user reported the limit reset. Split for it: **k1** (the four commits, the merge's gate) and k2
+(the stall thesis, owed). From 2026-10-15 every Codex call takes `-m gpt-6.1-sol` (the user: astra
+uses too much of the shared usage).
+
+**Codex's read k1, each point checked in the code, and what was built from it:**
+- VERIFIED and fixed (`71e1514c5`): the loader guard's scan read each line alone, so a string over
+  lines could hide a build, and a string's text stayed in the code, so the marker written in a
+  string counted. The scan reads a script whole now (one RegEx for strings and comments), proved
+  red first on the counterexample.
+- VERIFIED and fixed (`7e4de2e53`): the holds at the contact, the first settle and reset left a
+  creature moved without reset, or placed inside another node's tick, to the step's sweep, and a
+  move after the player's watcher (a deferred call, a timer, a tween) went unseen. PlacementWatch
+  (replacing PlayerPlacement) holds every watched body once a tick after all nodes, notes a
+  creature it had to put in place, and at the next tick's start notes a creature the step took
+  farther than the slack. MEASURED (a throwaway benchmark, 80 bodies, 2,000 rounds, headless):
+  0.009 ms a round in the release template, 0.012 ms in the editor build.
+- READ, now in the comments: the mode toggle also zeroes the server's velocities and makes the
+  broadphase pairs anew (no Area3D in the game); Jolt keeps a kinematic transform as a target, so
+  the at-once placement is GodotPhysics3D's.
+- VERIFIED and fixed (`cb61fc252`): clip_children and a CanvasGroup take an internal shader of
+  their own, 2D lights, particles and meshes other specializations, none drawn by the canvas stage
+  and none in the game (searched); `test_load_job` refuses them now (`CANVAS_UNDRAWN`, proved red
+  with a throwaway script). A hide of the backdrop later in a frame could show a subject for that
+  frame: the backdrop's visibility_changed now drops it at once. A single line is a primitive,
+  thin or wide (the comment was wrong, the coverage right).
+- READ, no change: no regression of movement or the authority tick by the watcher; the cave plan
+  at the way in is the director's in every case (edits do not enter `CaveSpawns.plan`); `held`
+  means present, not complete, and two loaders can build the same library twice (no overwrite).
+
+**Codex's read l** (the Ancients' ground-set design): the hybrid holds, the design is not yet
+"bruchsicher". READ by it: a library counts as ready after a failed or empty load and is then built
+on the main thread; `request` reads `library.json` on the main thread; `spawn` without
+`when_loaded` builds in `_ready`; `AnimatedSprite3D.set_sprite_frames` stops the sprite (frame 0);
+releasing needs owners, generations and every holder unwound (the loader's `kept`, the look's
+textures and shader parameters, `ElementalActor.entry`, `ElementalPiece._layer_frames`);
+`GeneratedWorld.terrain` holds staging chunks too and follows the player. Its smaller design: the
+base held per active owner, further sets as validated resources with owner counts, availability
+published by callbacks and the switch made inside `present`, the current set as the fallback;
+packing later and through the art gates. It goes to the user with its open choices.
+
+**main merged into the branch** (`a3c45117d`): the Git setup (addons, `.gitattributes`, LFS
+pointers), the fragment spawn fix (`046bab7c9`: fragment and cave mobs placed before add_child)
+and the multiplayer plan review. Tests after the merge: test_spawn_place 45, test_elemental 96
+(it refused kieselmolch.gd before, through the watcher), test_actor_placement 14,
+test_cave_creatures 118, test_load_job 90, test_cave_travel 111, test_creature_frame_loader.
+
+**Traps met.**
+- A worktree session's isolation guard refuses a command that names git twice, and a branch name
+  with "git" in it counts (`feature/git-setup`): use its hash.
+- After ten messages to other sessions since the user's last input, the app pauses further ones
+  until the user writes again.
+- A SceneTree test that awaits `physics_frame` resumes inside that signal: await `process_frame`
+  before freeing nodes.
+
+## 2026-10-15, afternoon: one lifetime for every creature library, an Ancient's ground sets round the figure
+
+Files: `~/godot-build/readings/2026-10-15/` (d1, c14, p3, Codex's reads m, n, o). The user's
+decisions of the day (AskUserQuestion): the ground sets within a radius around the figure (16 m,
+hysteresis 8 m); release by owner counting for every existing and future creature library that
+needs it; the FX strips packed later, at export; build now and commit after Codex's read; a draft
+for one base entity and one base brain class for every mob first (kinds like Minecraft's,
+capabilities such as interactable, attackable, stats), then the user decides; this session keeps
+coordinating until the merge and hands over to a fresh session that loads the coordination mod
+`duskroot-coord`.
+
+**Measured before the build.**
+- MEASURED (release template, headless): `ResourceLoader.load_threaded_request` of Gaiathyr's
+  library.json (1.88 MB) returns in 0.012 ms on the main thread and is done after 5 frames; the same
+  file read and parsed on the main thread takes 7.9 ms. A creature's request read its library.json
+  on the main thread before (mob files 4 to 111 KB, the earth Elemental's 0.89 MB).
+- MEASURED (release template, a window of 640x360, thermal level 0, one warm run): Gaiathyr's stone
+  set, 128 strips, loaded on loader threads (16 in flight) in 178 ms, its SpriteFrames built on a
+  worker in 17 ms; the body, 312 strips, 500 ms. READ (its library.json): the gaits 0.45, 0.9, 1.8
+  and 4.2 m/s (the charge).
+- READ: the earth Elemental names 16 layer strips that have no file; every one of them has only
+  empty cells (the hand hidden behind the body). `strip_paths` filtered missing files with a file
+  check on the main thread.
+- READ (the PNG headers, width x height x 4 bytes): the creature libraries hold 4,139.8 MB of
+  textures together; the overworld's mob kinds about 2 GB (Eisschnepfe 698.0 MB, the eight Slime
+  forms 518.7, the fox and its juvenile 251.6, Kieselmolch 214.7, Glutkaefer 197.4, Moosling 73.5),
+  the cave kinds 0.9 GB (Hohlspinne 450.9, Erzknacker 438.3, Glimmfalter 18.9), the earth Elemental
+  1,270.6 MB. A kind loads 1,300 to 1,900 single frames.
+
+**Built** (`cdcf4855c`, one commit, the two parts touch the same files): `CreatureLibraries`
+(owners held weakly under roles, a sweep under the app, release after a grace of 20 s,
+generations), ownership at the loader's request (chunks, caves, stages, the companion, the figure),
+library.json on a loader thread, FAILED libraries built nowhere and their spawns skipped, strips
+named only where a cell shows a frame; an Ancient's base (body, layers, default set) and every
+further ground set as a part of its own, `AncientGround` (the sets of the biomes within 16 m owned,
+those beyond 24 m let go), the change of set made inside `present`, the spawn's set loaded before
+the spawn.
+
+**Codex's read m** (gpt-6.1-sol, 16:39 to 16:43, the built diff), each finding checked in the code:
+- VERIFIED, fixed: a loader taken out of the tree (a cave parks the overworld's director with its
+  loader) took its running loads in `_exit_tree` without counting them and kept the ids of the
+  builds it had waited for; such a library never finished. The settling moved to
+  `NOTIFICATION_PREDELETE`.
+- VERIFIED, fixed: a threaded load that failed was never taken (READ `resource_loader.cpp`: a
+  request's token goes only with `load_threaded_get`).
+- VERIFIED, fixed: a failure outlived its generation in `failed_roots`; it goes with the release and
+  a later successful adoption.
+- VERIFIED, fixed: a Glimmfalter swarm read its library before the failure check; a saved
+  companion rejoined and built a failed library on the main thread (it stays away this session, its
+  save untouched).
+- VERIFIED, fixed: a ground set held already got no further owner; the radius read a 4 m grid over
+  2 m cells and missed chunk arrivals.
+- DISPROVEN: a slime's form change building in play (its element is set only at its spawn,
+  `slime_brain.gd:147`, after the group's request). Kept by design: a class accessor builds on use
+  as the last resort and notes it.
+- Decided by the user: a kind released after its last chunk left loads again when the player comes
+  back, as at its first encounter (which waited before the change too); loading a kind ahead of
+  residency is a package of its own.
+
+**Measured after.** MEASURED (c14, the probe editor build with the compile print, full screen,
+Gaiathyr's stage, 90 s standing; the same options as c7, taken before read m's fixes, which touch
+no draw): texture memory 2,858 MB against 5,465 MB in c7 (video 2,994 against 5,591 MB); 221
+compiles, all in drawn frames 0 to 180; no library built on the main thread; no warning; the same
+draw calls at the end as c7 (278).
+
+**The script profile now** (p3: the installed editor engine under `-d`, headless, the walk of 120 s,
+`--profile=10`; a profiled run is slower than a plain one, read the shares): with 21 slimes (a body
+and a brain node each) `SlimeBrain._physics_process` takes 0.5 to 2.7 ms a frame with what it calls,
+`SlimeMotion` 0.17 to 0.5, the Mooslings 0.1 to 1.6, the foxes 0.03 to 1.1; `PlacementWatch` 0.014 to
+0.07 ms.
+
+**Codex's read n** (the chunks leaving spread over frames, a design not built): hiding a leaving
+chunk does not take its props out of the group queries (READ `ground_cover_props.gd:148-152` checks
+the prop's own `visible`; the paving still feeds the gait, `world_gait.gd:92-100`,
+`actor_contact.gd:332-336`; `ancient_trace.gd:25-38` and `ruin_sounds.gd:24-28` neither); the world's
+fallback leaves a queue behind (`generated_world.gd:246,548-553`); a disabled body leaves the
+physics space at once (`DISABLE_MODE_REMOVE`). One free a frame bounds the count, not the frame's
+time (MEASURED d1: one free at most 5.709 ms). The package keeps these as its checks.
+
+**Codex's read o** (the creature architecture draft): not to be released as drafted; a universal
+`take_hit` changes the hit route, tick orders differ by kind, a clip's progress is simulation,
+construction and wiring orders differ, random draws depend on seed, count, order and (the
+Elementals) an instance id, a golden trace proves its scenarios only. Its points and the user's
+decisions (a thin base with composed parts, separate traits, every kind in turn) are in
+`Documentation/plan/creature-architecture.md`.
+
+**Coordination.** The tunnel session (package 3, the tool Graben) and the flame elemental's
+session have the rules of the plan's section 8 and wait for the merge; each owes a count run with the
+compile print before its own merge (the tunnel's: the frame that applies a dig).
+
+**Traps met.**
+- Godot runs from different worktrees share one `user://` (the project's name): a test that creates
+  and deletes worlds (test_cave_travel) failed once beside another worktree's run and passed alone.
+- A session started before the coordination mod was installed has neither its hooks nor its tools.
+- `/coord-allow` takes its argument literally: a trailing full stop is part of the glob.
+- A MobDirector that never enters the tree never takes its loader and spawner in: a test frees them.

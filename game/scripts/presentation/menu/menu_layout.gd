@@ -104,8 +104,10 @@ static func fade_through(host: Control, then: Callable) -> void:
 	tween.tween_property(veil,"color:a",0.0,FADE_HALF_SECONDS).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(veil.queue_free)
 
-## Floating planet: a slow vertical drift, as if it hangs in space.
-static func float_gently(node: Control, amplitude: float = 5.0, seconds: float = 3.2) -> void:
+## Floating planet: a slow vertical drift, as if it hangs in space. The
+## drift is returned, so a move of the node's own can stop it first.
+static func float_gently(node: Control, amplitude: float = 5.0, seconds: float = 3.2) -> Tween:
 	var tween := node.create_tween().set_loops()
 	tween.tween_property(node,"position:y",amplitude,seconds).as_relative().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(node,"position:y",-amplitude,seconds).as_relative().set_trans(Tween.TRANS_SINE)
+	return tween

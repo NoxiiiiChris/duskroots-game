@@ -1,5 +1,14 @@
 # Player simulation plan: ready for co-op without a change in feel
 
+**Removed on 2026-10-13** (user: "Dieses Animation lab, welches über f6 zu
+erreichen ist, wird restlos entfernt. Ebenfalls dieses komplette debug
+menu."): the Animation Lab and with it the body's showcase state
+(`showcase_active`, `showcase_clip`, `PlayerScriptedMoves.open_showcase` /
+`close_showcase`) and its check in `test_scripted_moves`. The golden record
+was compared unchanged first (every row and transition equal); its head
+then lost the flag's name. What this page says of the showcase below is the
+state of 2026-10-10.
+
 State of 2026-10-10. Branch `feature/player-simulation` (worktree
 `.claude/worktrees/player-simulation`), from `main` at `4f246f70f`.
 **Built on that branch on 2026-10-10: P0 to P6 and P8; of P7 only the
@@ -36,10 +45,10 @@ Binding limits:
 - **Saves.** The save format keys the player as `"local"`
   (`duskroot_session.gd:75-81` accepts exactly one player with that key).
   This plan changes no save key, writes no converted save back and migrates
-  nothing. Two things it only reports to the user, never settles:
-  `save_schema.gd:13-31` already converts schemas 6 and 7 on load, and
-  `coop-and-servers.md` plans automatic world migration after a backup,
-  while `CLAUDE.md` forbids silent migration.
+  nothing. One thing it only reports to the user, never settles:
+  `save_schema.gd:13-31` already converts schemas 6 and 7 on load. The
+  world migration is settled (`coop-and-servers.md` §10.2, user
+  2026-10-14): only on command, after a verified backup, never silently.
 - Not in scope: transport, Steam, replication protocol and timing, the
   remote body's contacts, chat, the respawn screen, the rift tool's own
   input (a local tool whose effects already go through authority intents;

@@ -19,6 +19,8 @@ var idle_min_s: float
 var idle_max_s: float
 ## The creature's footfall weight (Footfalls: 1 is the Rifthollow).
 var weight := 0.5
+## Its cry when a blow takes health (empty: none; user 2026-10-15).
+var hurt_id := &""
 
 var _state := ""
 var _travel := 0.0
@@ -39,6 +41,12 @@ func _init(sounds: Dictionary, step: StringName, stride: float, idle: StringName
 func step(body: Node3D, at: Vector3) -> void:
 	var audio := AudioDirector.of(body)
 	if audio!=null and not step_id.is_empty(): audio.play(step_id,at)
+
+## The cry of a blow that took health, where the creature stands (its
+## take_hit calls it; a blow that took nothing stays silent).
+func hurt(body: Node3D) -> void:
+	var audio := AudioDirector.of(body)
+	if audio!=null and not hurt_id.is_empty(): audio.play(hurt_id,body.global_position)
 
 func update(body: Node3D, state: String, ground_speed: float, delta: float) -> void:
 	var audio := AudioDirector.of(body)

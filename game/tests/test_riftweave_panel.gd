@@ -181,7 +181,7 @@ func _sides(tree: RiftweaveTree, art: RiftweaveArt) -> void:
 	lay.call(RUNE,false)
 	var rune_name := panel.t(tree.node(RUNE).name)
 	check(panel.texts.has("runes:"+rune_name) and not panel.texts.has(rune_name),"a rune node's name stands in runes")
-	check(panel.texts.has(panel.s("WAY_THERE")) and panel.texts.has(RiftweaveSides.QUOTE % panel.t(tree.node(RUNE).hint)) and panel.texts.has(panel.s("SET_FIRST")),"its hint and the way there are readable")
+	check(panel.texts.has(panel.s("WAY_THERE")) and panel.texts.has(RiftweaveSides.QUOTE % panel.t(tree.node(RUNE).hint)) and panel.texts.has(panel.s("TAKE_FIRST")),"its hint and the way there are readable")
 	check(panel.one_sided() and not panel.turn() and not panel.texts.has(panel.s("TO_BACK")) and inside.call(),"it has one side and does not turn")
 	# A seam.
 	lay.call(SEAM,false)

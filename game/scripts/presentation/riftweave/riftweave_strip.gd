@@ -201,10 +201,10 @@ func _laid_bands() -> Array:
 ## "[Q][E] Strang  ·  [↑] zurück zum Baum", ending at HINT_AT: the icons on
 ## `pixels`, the words on `words` (one pass gives one of them).
 func _hints(pixels: CanvasItem, words: CanvasItem, language: String) -> void:
-	var back := RiftweaveKeys.hint(pixels,words,HINT_AT,"up",RiftweaveTree.text(tree.strings.get("HINT_TREE"),language),HINT_SIZE,GREY,1.0)
+	var back := RiftweaveKeys.hint(pixels,words,HINT_AT,"up",RiftweaveTree.text(tree.strings.get("STRIP_TREE"),language),HINT_SIZE,GREY,1.0)
 	var dot := DuskrootTypography.SCREEN_REGULAR.get_string_size(DOT,HORIZONTAL_ALIGNMENT_LEFT,-1,HINT_SIZE).x
 	if words!=null: RiftweaveTexts.write(words,HINT_AT-Vector2(back+dot,0),DOT,HINT_SIZE,GREY,false)
-	RiftweaveKeys.hint(pixels,words,HINT_AT-Vector2(back+dot,0),"strand",RiftweaveTree.text(tree.strings.get("HINT_STRAND"),language),HINT_SIZE,GREY,1.0)
+	RiftweaveKeys.hint(pixels,words,HINT_AT-Vector2(back+dot,0),"strand",RiftweaveTree.text(tree.strings.get("STRIP_STRAND"),language),HINT_SIZE,GREY,1.0)
 
 ## The bed's texel row at the strip's top: ring III's layer's middle meets the strand.
 func soil_top() -> float:
