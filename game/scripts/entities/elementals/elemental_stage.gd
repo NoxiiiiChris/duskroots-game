@@ -88,7 +88,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	_fire_alive = not _fire_alive
 	for sprite: Node in app.world_root.find_children("*","AnimatedSprite3D",true,false):
 		var material := (sprite as AnimatedSprite3D).material_override as ShaderMaterial
-		if material!=null and material.shader==AncientLook.FIRE_SHADER: material.set_shader_parameter("fire_alive",_fire_alive)
+		if material==null or material.shader!=AncientLook.FIRE_SHADER: continue
+		# Every pass of a figure of fire reads the living noise (lit and see-through).
+		while material!=null:
+			material.set_shader_parameter("fire_alive",_fire_alive)
+			material = material.next_pass as ShaderMaterial
 
 ## The chamber on the ready stage world: the pillars and the heap at its centre.
 static func build(owner_app: Node, element: String = ELEMENT) -> ElementalActor:

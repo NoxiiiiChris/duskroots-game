@@ -2,28 +2,34 @@ class_name ElementalPuddle
 extends SlagPuddle
 ## The slag puddle an ember of the flame elemental leaves (user 2026-10-10:
 ## 6 s, it burns and slows by the Glutkaefer's rule). The rule, the sizzle and
-## the lifetime are SlagPuddle's; its picture is the elemental's own effect
-## (library.json only_fx clips "puddle" and "puddle_end") with a real light.
+## the lifetime are SlagPuddle's; its picture is shader fire (ElementalFireCard,
+## user 2026-10-15): crust plates drifting on glowing melt, small flames
+## licking up, cooling heat by heat in its last FADE_SECONDS, with a real light
+## that dims as it cools.
 
-const CLIP := "puddle"
-const END_CLIP := "puddle_end"
 const BEAT_MS := 100.0
 const LIGHT_HEIGHT := 0.3
 const LIGHT_GAINS := [0.5,0.6,0.5,0.4]
-const FACING := "south"
+## The card's reach past the puddle's radius, and the room its flames take above it (m).
+const CARD_MARGIN := 1.1
+const FLAME_ROOM_M := 0.4
 
-var piece: ElementalPiece
-var _timing: Dictionary
+var card: ElementalFireCard
+## Beats it cools in at its end (dr_fire_fx: the melt one heat cooler each beat).
+var _cooling_beats := 1
 
 static func leave(owner_actor: ElementalActor, at: Vector3, reach: float, lasting: float) -> ElementalPuddle:
 	var impacts := WorldImpacts.of(owner_actor)
 	var puddle := ElementalPuddle.new()
 	puddle.name = "ElementalPuddle"
 	puddle.configure(owner_actor.player,impacts.authority if impacts!=null else null,reach,lasting)
-	puddle.piece = ElementalPiece.create(owner_actor.root,owner_actor.entry)
-	puddle.piece.light_height = LIGHT_HEIGHT
-	puddle._timing = owner_actor.data.timing_ms
-	puddle.add_child(puddle.piece)
+	var ground := reach*CARD_MARGIN*CardinalFacing.VIEW_SIN/CardinalFacing.VIEW_COS
+	puddle.card = ElementalFireCard.create(owner_actor,ElementalFireCard.PUDDLE,
+		Rect2(-reach*CARD_MARGIN,-ground,reach*CARD_MARGIN*2.0,ground*2.0+FLAME_ROOM_M/CardinalFacing.VIEW_COS),LIGHT_HEIGHT)
+	puddle.card.set_fire(&"reach",reach/float(owner_actor.data.pixel_size))
+	puddle.card.set_fire(&"seed",fposmod(at.x*13.1+at.z*7.7,100.0))
+	puddle._cooling_beats = maxi(1,roundi(FADE_SECONDS*1000.0/BEAT_MS))
+	puddle.add_child(puddle.card)
 	# Placed before it enters, like every spawn (ActorContact.enter).
 	ActorContact.enter(owner_actor.get_parent() as Node3D,puddle,at)
 	return puddle
@@ -33,9 +39,10 @@ func _ready() -> void:
 	sprite.visible = false
 
 func _process(_delta: float) -> void:
+	var beat := int(age*1000.0/BEAT_MS)
 	var ending := age>=seconds-FADE_SECONDS
-	var clip := END_CLIP if ending else CLIP
-	var beat := int((age-(seconds-FADE_SECONDS) if ending else age)*1000.0/BEAT_MS)
-	var count := int(_timing[clip].size())
-	var pose := mini(beat,count-1) if ending else beat%count
-	piece.show_part(global_position,0.0,"",clip,FACING,pose,1.0,0.0 if ending else float(LIGHT_GAINS[beat%LIGHT_GAINS.size()]))
+	# Its first cooling beat is already one heat cooler.
+	var cooling := mini(int((age-(seconds-FADE_SECONDS))*1000.0/BEAT_MS)+1,_cooling_beats) if ending else 0
+	card.set_fire(&"stage",beat)
+	card.set_fire(&"cooling",cooling)
+	card.shine(float(LIGHT_GAINS[beat%LIGHT_GAINS.size()])*(1.0-float(cooling)/float(_cooling_beats)))

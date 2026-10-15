@@ -125,6 +125,9 @@ func _player(ahead: float) -> void:
 	var at := actor.home+GaitMotion.ground_offset("south",0.0,ahead,1.0)
 	app.player.global_position = Vector3(at.x,actor.contact.ground_y(at.x,at.z),at.z)
 	app.player.velocity = Vector3.ZERO
+	_heal()
+
+func _heal() -> void:
 	var vitals: PlayerVitalsState = app.session.world.vitals.get(app.player.actor_id)
 	vitals.health = vitals.health_max
 
@@ -148,6 +151,9 @@ func _shoot(scene: String, shown: bool, begin: Callable, done: Callable) -> void
 	var saved := 0
 	for frame in range(MAX_FRAMES):
 		await _frame()
+		# The player stays alive through every scene (a figure of fire's burns and
+		# puddles would kill it in the scenes before the one shown).
+		_heal()
 		if shown and frame%BEAT_FRAMES==0:
 			root.get_texture().get_image().save_png("%s/%s/f_%03d.png" % [directory,_folder(scene),saved])
 			saved += 1

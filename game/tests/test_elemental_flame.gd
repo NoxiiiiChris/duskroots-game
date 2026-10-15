@@ -127,6 +127,11 @@ func _wakes() -> void:
 	check(await _state("assemble"),"the player enters: it flares up")
 	check(await _state("ready"),"then it hovers ready")
 	check(float(actor.entity.health_max)==640.0,"640 health")
+	var lit := actor.visual.material_override as ShaderMaterial
+	var last := lit
+	while last.next_pass!=null: last = last.next_pass as ShaderMaterial
+	check(lit.shader==AncientLook.FIRE_SHADER and last.shader==AncientLook.FIRE_FRINGE_SHADER and bool(last.get_shader_parameter("fire_fringe")),
+		"its body's rim heats are see-through, in a last pass of their own")
 
 func _choice() -> void:
 	for band: Array in [[1.5,"trail",["slam","blow"]],[4.0,"ember_rain",["blow","rush"]],[8.0,"ember_rain",["throw","rush"]]]:
@@ -150,6 +155,7 @@ func _ember_rain() -> void:
 	await _until(func() -> bool: return _count(ElementalEmber)==int(ElementalArtsFlame.EMBERS[1]))
 	var marks: Array = app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalEmber)
 	check(marks.size()==5,"five spots are marked")
+	check(marks.all(func(mark: ElementalEmber) -> bool: return mark.card.heart.shader==ElementalFireCard.SHADER),"each mark is shader fire")
 	check(marks.any(func(mark: Node3D) -> bool: return _flat(mark.global_position-stood).length()<=NEAR),"one where the player stood")
 	check(marks.all(func(mark: Node3D) -> bool: return _flat(mark.global_position-stood).length()<=ElementalArtsFlame.EMBER_SCATTER_M+NEAR),"the others within 3 m of the player")
 	await _until(func() -> bool: return arts.embers_left==0 and _count(ElementalEmber)==0)
@@ -190,9 +196,17 @@ func _fire_trail() -> void:
 	check(fires.size()>=int(TAU*ElementalArtsFlame.TRAIL_RADIUS_M/ElementalArtsFlame.TRAIL_GAP_M)-6,"a ring of burning ground lies round the player (%d stretches)" % fires.size())
 	check(_hits(_dealt("trail",from))==0,"inside the ring nothing burns the player")
 	var lit := fires.filter(func(fire: ElementalGroundFire) -> bool: return fire.lit).size()
-	var shining := fires.filter(func(fire: ElementalGroundFire) -> bool: return fire.piece.light.visible).size()
+	var shining := fires.filter(func(fire: ElementalGroundFire) -> bool: return fire.card.light.visible).size()
 	check(lit==int(ceil((fires.size()-ElementalGroundFire.LIGHT_SLOT)/float(ElementalGroundFire.LIGHT_EVERY))) and shining<=lit,
 		"its stretches share their lights: one in three (%d of %d lit, %d shining)" % [lit,fires.size(),shining])
+	check(fires.all(func(fire: ElementalGroundFire) -> bool: return fire.card.heart.shader==ElementalFireCard.SHADER and fire.card.heart.next_pass==fire.card.fringe),
+		"the ring is shader fire: an opaque pass and a see-through one")
+	var joined := 0
+	for index in range(1,fires.size()):
+		var before: ElementalGroundFire = fires[index-1]
+		var after: ElementalGroundFire = fires[index]
+		if (after.card.heart.get_shader_parameter("seg_a") as Vector3).is_equal_approx(before.global_position) and is_equal_approx(float(after.card.heart.get_shader_parameter("arc_a")),float(before.card.heart.get_shader_parameter("arc_b"))): joined += 1
+	check(joined==fires.size()-1,"each stretch takes up the ring where the one before ends (%d of %d joined)" % [joined,fires.size()-1])
 	if not fires.is_empty():
 		var fire: ElementalGroundFire = fires[fires.size()/2]
 		app.player.global_position = fire.global_position
