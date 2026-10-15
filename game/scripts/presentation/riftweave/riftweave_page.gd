@@ -25,6 +25,9 @@ func configure(source: RiftweaveArt) -> void:
 	light.configure(art,seals)
 	for layer: Control in [bed,roots,light,seals]:
 		layer.position = Vector2(0,GROUND)
+		# A Control's own rect is its visibility rect: a layer of no size whose
+		# corner leaves the screen (the deep scrolls it up) would draw nothing.
+		layer.size = roots.size
 		add_child(layer)
 	size = Vector2(roots.size.x,GROUND+roots.size.y)
 

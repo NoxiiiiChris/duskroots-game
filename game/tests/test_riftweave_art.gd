@@ -83,6 +83,9 @@ func _page(art: RiftweaveArt, progress: RiftweaveProgress) -> void:
 	check(fill.size()==RiftweaveRoots.SEGMENTS and fill.count(1.0)>0,"the page hands the fills to the shader")
 	check(shader.get_shader_parameter("vein_colour")==RiftFx.STYLES.nature.core,"the veins take the element's pale core")
 	check(page.size.y==RiftweavePage.GROUND+960.0 and page.bed.position.y==RiftweavePage.GROUND,"the root layer begins %d units below the page's top" % RiftweavePage.GROUND)
+	# Regression 2026-10-15: a layer of no size was culled once its corner left the screen (the seals at the deep).
+	check([page.bed,page.roots,page.light,page.seals].all(func(layer: Control) -> bool: return layer.size==page.roots.size and layer.size.y>0.0),
+		"every layer spans the root layer (its rect is its visibility rect)")
 	page.step(7)
 	check(shader.get_shader_parameter("beat")==7 and page.bed.beat==7 and page.seals.beat==7 and page.light.beat==7,"a beat reaches every layer")
 	page.free()
