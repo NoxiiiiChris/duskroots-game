@@ -7,7 +7,10 @@ extends SceneTree
 ## earth: <element>_<scene>; tools/blender_pixel/elementals/stage_gifs.py
 ## turns each scene into a GIF). Scenes: wake, blow, slam, throw, columns
 ## (its element's far attack), shell (its near one), rush, phase, blow2,
-## columns2, leave, death; none named: all of them.
+## columns2, leave, death; none named: all of them. With --measure it saves
+## no frame and plays the whole fight in order for a reading on the renderer
+## (the player kept alive, its library loaded ahead through the loader); at
+## its end it prints what came past the loader and what was placed late.
 
 const VIEWPORT := Vector2i(1280,800)
 ## Ortho heights: one sprite texel is one screen pixel, and the wide view of
@@ -28,6 +31,9 @@ const FAR_AWAY_M := 30.0
 const SCENES := ["wake","blow","slam","throw","columns","shell","rush","phase","blow2","columns2","leave","death"]
 const NIGHT_SCENES := ["throw","columns","shell","columns2"]
 const CLOSE_SCENES := ["wake","slam","shell","phase","death"]
+const MEASURE_ARGUMENT := "--measure"
+## Who keeps the elemental's library in a capture (CreatureLibraries).
+const ROLE := "capture"
 
 var app: Node
 var actor: ElementalActor
@@ -44,7 +50,8 @@ func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument in SCENES: wanted.append(argument)
 		if argument.begins_with(ElementalStage.ELEMENT_ARGUMENT): element = argument.trim_prefix(ElementalStage.ELEMENT_ARGUMENT)
-	if wanted.is_empty(): wanted = SCENES.duplicate()
+	var measuring := MEASURE_ARGUMENT in OS.get_cmdline_user_args()
+	if wanted.is_empty() and not measuring: wanted = SCENES.duplicate()
 	root.size = VIEWPORT
 	# A background window stops drawing on macOS: keep this one on top.
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
@@ -69,6 +76,14 @@ func run() -> void:
 		if node!=null:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			node.visible = false
+	# Its library is loaded ahead through the loader, as the stage does.
+	var loaded := [false]
+	ElementalActor.when_loaded(app,element,func() -> void: loaded[0] = true,self,ROLE)
+	while not bool(loaded[0]): await process_frame
+	if CreatureFrameLoader.failed_roots.has(ElementalActor.data_root(element)):
+		push_error("The elemental's library failed to load")
+		quit(1)
+		return
 	actor = ElementalStage.build(app,element)
 	if actor==null:
 		push_error("No runtime export for the elemental")
@@ -101,6 +116,8 @@ func run() -> void:
 				_player(3.0)
 				actor.set_state("ready")
 				actor.take_hit(actor.entity.health_max,app.player.global_position),func() -> bool: return actor.state=="dead")
+	print("CAPTURE LOADER unannounced=[%s] late=[%s] placed_late=[%s]" % [", ".join(CreatureFrameLoader.unannounced),
+		", ".join(CreatureFrameLoader.late),", ".join(ActorContact.placed_late)])
 	quit(0)
 
 var _seen: Array[String] = []
