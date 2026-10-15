@@ -15,10 +15,6 @@ const Fade = preload("res://scripts/presentation/duskroot_ui_fade_controller.gd"
 const VIAL_SHADER = preload("res://art/shaders/ui/dr_ui_vial.gdshader")
 const FACE_SHADER = preload("res://art/shaders/ui/dr_ui_hud_face.gdshader")
 const MARGIN := 16
-## The vitals panel and the plaque stand this much larger than the HUD's
-## unit (user 2026-10-11 after the play test: 1.5; the mode wheel keeps its
-## size). At HUD factor 2 a unit is three screen pixels.
-const SIZE_FACTOR := 1.5
 ## A vital at or below this fraction flashes (and low health plays a heartbeat).
 const LOW_FRACTION := 0.25
 const FACING_LABELS := {
@@ -122,6 +118,12 @@ func build() -> void:
 		liquid.shader = VIAL_SHADER
 		liquid.set_shader_parameter("liquid",BAR_COLOURS[index])
 		liquid.set_shader_parameter("phase",float(index)*VIAL_PHASE)
+		# Its temper (health, rift energy, stamina) and its symbol, etched in
+		# the glass (user 2026-10-14); a missing symbol leaves the glass clear.
+		liquid.set_shader_parameter("kind",index)
+		var symbol := HudParts.part(HudParts.VITALS[index])
+		liquid.set_shader_parameter("symbol",symbol)
+		liquid.set_shader_parameter("has_symbol",symbol!=null)
 		vial.material = liquid
 		output.add_child(vial)
 		vials.append(vial)
@@ -185,7 +187,9 @@ func apply_layout() -> void:
 	# number of physical pixels.
 	UiScale.apply_layer(output_layer,get_viewport())
 	var screen := Vector2(UiScale.render_size(get_viewport()))
-	pixel_scale = roundi(UiScale.hud_scale(Vector2i(screen))*SIZE_FACTOR)
+	# The panel and the plaque grow with the screen in whole pixels per texel
+	# (user 2026-10-14; the mode wheel keeps its size).
+	pixel_scale = UiScale.vitals_scale(Vector2i(screen),HudVitalsArt.SIZE.x,MARGIN)
 	var p := float(pixel_scale)
 	var right := corner == Corner.TOP_RIGHT or corner == Corner.BOTTOM_RIGHT
 	var top := corner == Corner.TOP_LEFT or corner == Corner.TOP_RIGHT

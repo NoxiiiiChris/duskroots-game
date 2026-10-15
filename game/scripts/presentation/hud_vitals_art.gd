@@ -2,10 +2,11 @@ class_name HudVitalsArt
 extends Control
 ## The drawn part of the player's vitals panel (user 2026-10-11, layout C):
 ## the portrait's hub frame, the chain to three vial sockets with their
-## symbols and amounts, the name, level and experience, and the row of
-## status effect icons. Drawn in HUD units scaled by the HUD factor, like the
-## mode wheel; the portrait and the vials' liquid are shader surfaces under
-## it (DuskrootHud). Presentation only: DuskrootHud hands it what to show.
+## amounts, the name, level and experience, and the row of status effect
+## icons. Drawn in HUD units at the panel's own whole-pixel scale
+## (DuskrootUiScale.vitals_scale); the portrait and the vials' liquid, with the symbols etched in
+## their glass, are shader surfaces under it (DuskrootHud). Presentation only:
+## DuskrootHud hands it what to show.
 
 ## The panel in HUD units.
 const SIZE := Vector2(212,102)
@@ -83,10 +84,6 @@ func _draw() -> void:
 	WheelChain.draw(self,WheelChain.HUB,HUB_CENTRE,pixel,1.0,HUB_SCALE)
 	for index in VIAL_CENTRES.size():
 		var centre: Vector2 = VIAL_CENTRES[index]
-		var symbol := HudParts.part(HudParts.VITALS[index])
-		if symbol!=null:
-			var extent := Vector2(symbol.get_size())*WheelChain.TEXEL
-			draw_texture_rect(symbol,Rect2(((centre-extent*0.5)*p).round()/p,extent),false)
 		WheelChain.draw(self,WheelChain.SOCKET,centre,pixel,1.0)
 		RiftUiArt.text(self,DuskrootTypography.SCREEN_BOLD,Vector2(centre.x-AMOUNT_WIDTH*0.5,AMOUNT_BASELINE),amounts[index],
 			HORIZONTAL_ALIGNMENT_CENTER,AMOUNT_WIDTH,AMOUNT_SIZE,PAPER,p)
