@@ -70,6 +70,34 @@ machine: [new-machine-setup.md](new-machine-setup.md).
   by overwriting one side. A conflict in an LFS file (`.blend`, `.glb`) is a
   choice of one version, asked of the user.
 
+## Coordinating parallel sessions
+
+Every session on every machine runs the mod `duskroot-coord`
+(`~/mods/duskroot-coord`, user decisions of 2026-10-15). It keeps a shared
+board on the branch `coord` of the remote: which session holds which branch,
+files and areas, the locks on shared resources, and messages between
+sessions. Before an edit, a commit, a merge into `main`, a push or a Godot or
+heavy run it checks the board and refuses a conflict with the other
+session's key, machine and reason.
+
+- At the start of a work package: read the board
+  (`mcp__duskroot-coord__board`) and claim the areas the package will change
+  (`mcp__duskroot-coord__claim`). The first edit of a file claims it as well.
+- A refusal is never worked around: ask the other session
+  (`mcp__duskroot-coord__send`) or the user. Only the user allows an
+  exception (`/coord-allow <glob or branch>`) or breaks a lock (`/coord-break`).
+- A measuring window takes the lock `measuring` (`mcp__duskroot-coord__lock`);
+  while it is held, other sessions' Godot and heavy runs on that machine are
+  refused. A merge into `main` takes `merge-main` by itself; the push of `main`
+  frees it.
+- `STATE.md`, `Documentation/roadmap/roadmap.json` and
+  `Documentation/alpha-plan.md` are shared documents: never blocked, an edit
+  only names the other sessions that edit them too.
+- When the store cannot be reached, new claims are refused (fails closed);
+  `/coord-offline` is the user's way to work on with the last known board.
+- A session that stops renewing (closed, crashed, asleep) blocks nothing after
+  6 minutes; a branch merged into `main` releases its files by itself.
+
 ## What stays outside Git
 
 Ignored by `.gitignore`: Godot caches (`.godot/`), `build/` and other export
