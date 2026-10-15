@@ -96,8 +96,8 @@ in the repository root. The repository brings `CLAUDE.md`, the agents, rules
 and skills in `.claude/` and the session-start hook of the code graph (needs
 `uv`, see `tools/code_graph/README.md`). It does **not** bring the
 user-level setup listed in [git-workflow.md](git-workflow.md#what-stays-outside-git):
-the project memory, the `~/mods` (guard hook, model map), the GodotPrompter
-and Codex plugins. The mods are their own private repository,
+the project memory, the `~/mods` (guard hook, model map, the coordination mod
+`duskroot-coord`), the GodotPrompter and Codex plugins. The mods are their own private repository,
 `git@github.com:NoxiiiiChris/duskroots-claude-mods.git`, cloned to `~/mods`;
 its README lists the marketplaces and plugins to enable. The memory stays
 per machine. A machine without the mods works without those guards.

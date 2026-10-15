@@ -125,6 +125,11 @@ Rules:
 - Models are set in one place, the model map of the `workflow-core` mod
   (`~/mods/workflow-core/README.md`); it also limits parallel subagents to
   two and shows the usage per turn (`/workflow-usage` for the days).
+- Parallel sessions on every machine coordinate through the mod
+  `duskroot-coord`: read its board and claim the package's areas at the start,
+  take the lock `measuring` for a measuring window, and never work around a
+  refusal; ask that session or the user
+  (`Documentation/development/git-workflow.md`, "Coordinating parallel sessions").
 
 ## Working lean
 
