@@ -70,6 +70,9 @@ func run() -> void:
 	check(app.settings_path.begins_with("user://duskroot_test_runs/"),"test runs use their own settings file")
 	app.settings.reset_draft()
 	app.settings.apply_draft()
+	# The defaults may change the display (headless: the window mode), which
+	# waits for its confirmation; the test starts from them confirmed.
+	if app.settings.confirming: app.settings.confirm_pending()
 	app.show_settings()
 	check(menu.is_open() and menu.book!=null and menu.book.current_clip()==CodexBook.OPEN,"the settings open the codex")
 	await rest()
@@ -120,10 +123,20 @@ func run() -> void:
 	(right("PageNext") as Button).pressed.emit()
 	check(menu.book.current_clip()==CodexBook.TURN_FORWARD,"the next page turns the sheet")
 	await rest()
-	check(menu.binding_page==1 and right("Bind_"+later_action)!=null and right("Bind_"+first_action)==null,"the turned page shows the later rows")
+	var last_action: String = SettingsSchema.REBINDABLE[SettingsSchema.REBINDABLE.size()-1]
+	check(menu.binding_page==1 and left("Bind_"+later_action)!=null and right("Bind_"+last_action)!=null and left("Tab_general")==null
+		and right("Bind_"+first_action)==null and left("Bind_"+first_action)==null,"the turned spread shows the later rows on both pages, the index is not repeated")
+	var spread := SettingsPages.sheet("keys",1,CodexBook.Side.LEFT)+SettingsPages.sheet("keys",1,CodexBook.Side.RIGHT)
+	check(spread==SettingsSchema.REBINDABLE.slice(SettingsPages.BINDING_ROWS) and absi(SettingsPages.sheet("keys",1,CodexBook.Side.LEFT).size()-SettingsPages.sheet("keys",1,CodexBook.Side.RIGHT).size())<=1,
+		"the last spread shares its rows out evenly")
 	(right("PagePrev") as Button).pressed.emit()
 	await rest()
-	check(menu.binding_page==0 and right("Bind_"+first_action)!=null,"and back")
+	check(menu.binding_page==0 and right("Bind_"+first_action)!=null and left("Tab_controls")!=null,"and back to the index")
+	(right("PageNext") as Button).pressed.emit()
+	await rest()
+	menu.back()
+	await rest()
+	check(menu.is_open() and menu.binding_page==0 and left("Tab_controls")!=null,"Back on a later spread turns to the index first")
 	# Modal capture.
 	var id := "controls/"+first_action
 	(right(SettingsPages.slot_name(first_action,1)) as InkControls.Slot).pressed.emit()

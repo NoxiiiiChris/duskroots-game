@@ -15,6 +15,7 @@ import json
 import sys
 import zipfile
 from pathlib import Path
+from typing import Callable
 
 from PIL import Image
 
@@ -43,6 +44,12 @@ def keyed(colour: tuple[int, ...]) -> bool:
     return (g > KEY_HIGH and b > KEY_HIGH and r < KEY_LOW) or (r > KEY_HIGH and b > KEY_HIGH and g < KEY_LOW)
 
 
+def magenta(colour: tuple[int, ...]) -> bool:
+    """Magenta gutter only: for art whose own colours include cyan and teal."""
+    r, g, b = colour[:3]
+    return r > KEY_HIGH and b > KEY_HIGH and g < KEY_LOW
+
+
 def merged(palette: list[tuple[int, int, int]], counts: list[int]) -> dict[tuple[int, int, int], tuple[int, int, int]]:
     """Each tone of `palette` -> the most used tone within MERGE of it (most used first)."""
     kept: list[tuple[int, int, int]] = []
@@ -55,13 +62,14 @@ def merged(palette: list[tuple[int, int, int]], counts: list[int]) -> dict[tuple
     return result
 
 
-def snapped(picture: Image.Image, art: tuple[int, int], tones: int = 0) -> Image.Image:
+def snapped(picture: Image.Image, art: tuple[int, int], tones: int = 0, key: Callable[[tuple[int, ...]], bool] = keyed) -> Image.Image:
     """`picture` as art pixels, the key colours transparent.
 
     With `tones` the picture is cut to that many flat tones of its own; without, to
     FIRST_TONES of which near ones are merged (a large picture with small accents).
+    `key` decides what is cut out (magenta for art with cyan in it).
     """
-    body = [colour for colour in picture.get_flattened_data() if not keyed(colour)]
+    body = [colour for colour in picture.get_flattened_data() if not key(colour)]
     strip = Image.new("RGB", (len(body), 1))
     strip.putdata(body)
     palette = strip.quantize(colors=tones or FIRST_TONES, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
@@ -76,8 +84,8 @@ def snapped(picture: Image.Image, art: tuple[int, int], tones: int = 0) -> Image
         for x in range(art[0]):
             box = (round(x * step_x), round(y * step_y), round((x + 1) * step_x), round((y + 1) * step_y))
             raw = list(picture.crop(box).get_flattened_data())
-            if sum(keyed(colour) for colour in raw) * 2 >= len(raw): continue
-            found = [same.get(tone, tone) for tone, colour in zip(mapped.crop(box).get_flattened_data(), raw) if not keyed(colour)]
+            if sum(key(colour) for colour in raw) * 2 >= len(raw): continue
+            found = [same.get(tone, tone) for tone, colour in zip(mapped.crop(box).get_flattened_data(), raw) if not key(colour)]
             flat.putpixel((x, y), max(set(found), key=found.count) + (255,))
     return flat
 
@@ -97,15 +105,16 @@ def check(folder: Path, sheet: Path, built: dict[str, Image.Image], more: tuple[
     print(f"hud parts: {folder} matches the sheet")
 
 
-def write(folder: Path, sheet: Path, built: dict[str, Image.Image], archive: Path, label: str, more: tuple[Path, ...] = ()) -> None:
-    """The parts as version folder `folder`, with their index and a dated backup `label` in `archive`."""
+def write(folder: Path, sheet: Path, built: dict[str, Image.Image], archive: Path, label: str, more: tuple[Path, ...] = (),
+          extra: dict | None = None) -> None:
+    """The parts as version folder `folder`, with their index (plus `extra` fields) and a dated backup `label` in `archive`."""
     if folder.exists(): fail(f"{folder} exists; a changed part is the next version")
     if ROOT / "game" in archive.resolve().parents: fail("the backup belongs outside game/")
     folder.mkdir(parents=True)
     for name, part in built.items(): part.save(folder / f"{name}.png")
     index = {"version": int(folder.name[1:]), "parts": {name: list(part.size) for name, part in built.items()},
              "source": {"file": sheet.name, "sha256": digest(sheet)}, **({"more_sources": sources_of(more)} if more else {}),
-             "sha256": {f"{name}.png": digest(folder / f"{name}.png") for name in built}}
+             "sha256": {f"{name}.png": digest(folder / f"{name}.png") for name in built}, **(extra or {})}
     (folder / INDEX).write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
     files = [folder / INDEX] + [folder / f"{name}.png" for name in built]
     target = archive / f"{datetime.date.today().isoformat()}_{label}_{folder.name}.zip"

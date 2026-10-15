@@ -221,6 +221,7 @@ Parts:
 - Multiplayer-ready: menus are presentation over services (WorldCatalogue now, the A5/A9 server directory later), the loading screen only knows LoadJob (A5 adds join), the element page is a reusable page validated on the authority side, terrain prewarm only for host and local worlds, no hidden global state.
 - Shared parts for later phases: CodexBook (frames, glow, clips, pages through the frames' UV maps) is reused by the Dämmerkodex in A7; the Rissgeflecht core widget is shared with A6; the 5x7 codex pixel font is exported as a bitmap font.
 - Keyboard, mouse and controller icons (user 2026-10-08): the purchased pack 'Controllers and Keyboard' by Vryell (itch.io; commercial use confirmed by the user, kept, credits for Vryell and the palette Rosy 42 by PineTreePizza with three edg32 blues), originals archived with provenance outside game/; a deterministic recolour tool over the pack's one shared palette (an unknown colour fails): 'rune stone' (blue-grey cap, teal glyph) for floating menus, hint lines and later the HUD, 'ink on parchment' for the codex pages (controller buttons lightened); platform colours of the controller buttons kept, muted into Duskroot tones. InputIcons resolves any binding to an icon (normal, focus, pressed, locked), Xbox/PlayStation/Switch by the connected pad (default Xbox), a styled text cap where an icon is missing; used in the binding slots and every hint line.
+- UI polish (user 2026-10-14/15, branch feature/ui-polish): animals take damage but never die (exhausted, they recover), creature bars only after the first blow and back after a cave visit; vials with liquid B and etched symbols, the HUD in whole pixels growing with the screen; a larger, bobbing interact prompt; the menu book sized by the visible book, the title as a pixel scene round the codex (altar, rune stones, islands) with the graded slate cover (menu codex export v2); texts: Riss and Stufe in German, Title Case names, Duskroot, the HUD's words and decimals from the table, a placeholder name until A5; Codex art for the loading bar and the XP bar (bars/v1) with a liquid fill on the GPU (dr_ui_bar_liquid).
 
 Exit criteria:
 
@@ -247,6 +248,7 @@ Decisions:
 - Respawn (user 2026-10-01): the host owns the respawn wait and the timing of defeat, echo and respawn (today the local session's RESPAWN_DELAY_SECONDS). The respawn screen with a timer is built here in the HUD style; its transition look comes with U3 in A8.5.
 - Also here (user 2026-10-01): the wave emote on the gamepad with an emote wheel, and the sleep clip with the co-op sleep rule.
 - Server order and rules (user 2026-10-14, plan/coop-and-servers.md §10.2): in the one server core the dedicated server with ENet comes first, the Steam-invite listen server follows; movement stays client-side with server plausibility; Steam is the only identity (a development login only in development builds); old worlds migrate only on an admin command after a verified backup; the server builds collision shapes without graphics; the terrain generator becomes integer-deterministic (owned by the performance work); a reconnect never creates a second player state; clients are Windows and macOS only.
+- Player names (user 2026-10-15, plan/coop-and-servers.md §10.3): every character gets its own name for a world or a server, like Terraria, and the server protects it so nobody plays under another player's name; until then the HUD shows a fixed placeholder.
 
 Exit criteria:
 
@@ -262,7 +264,7 @@ Open questions (ask the user):
 - Respawn screen: how long the timer runs, whether the player picks bed or core, what it shows (echo, cause of death), what co-op adds (the world keeps running; watching others, being revived).
 - Emote wheel: which emotes, and its gamepad button together with the open pad question of A5.5.
 
-See: [Co-op and server decisions (§10.1)](plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28); [Decisions from the multiplayer prompt review (§10.2)](plan/coop-and-servers.md#102-decisions-from-the-multiplayer-prompt-review-user-2026-10-14).
+See: [Co-op and server decisions (§10.1)](plan/coop-and-servers.md#101-co-op-and-dedicated-server-decisions-user-2026-09-28); [Decisions from the multiplayer prompt review (§10.2)](plan/coop-and-servers.md#102-decisions-from-the-multiplayer-prompt-review-user-2026-10-14); [Player names (§10.3)](plan/coop-and-servers.md#103-player-names-user-2026-10-15).
 
 ### A5.5 Map and compass (planned)
 

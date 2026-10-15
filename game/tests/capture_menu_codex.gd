@@ -1,7 +1,9 @@
 extends SceneTree
 ## Review captures of the menus with the codex look (A4.95), in a window
 ## (run only with the user's release):
-##     Godot --path game --script res://tests/capture_menu_codex.gd [-- WIDTHxHEIGHT]
+##     Godot --path game --script res://tests/capture_menu_codex.gd [-- WIDTHxHEIGHT] [--menus-only]
+## `--menus-only` stops before the worlds are made and loaded (title, Play,
+## credits, settings).
 ## Writes artifacts/a495-menus/<size>_<screen>.png: title, credits, the
 ## settings in the codex, world
 ## list (two worlds, one with statistics), delete confirmation, the loading
@@ -10,6 +12,7 @@ extends SceneTree
 ## two worlds again.
 
 const DEFAULT_SIZE := Vector2i(1920,1080)
+const MENUS_ONLY_FLAG := "--menus-only"
 const SETTLE_FRAMES := 20
 ## A loading shot every this many frames while the load runs.
 const LOAD_SHOT_FRAMES := 12
@@ -106,6 +109,9 @@ func run() -> void:
 	await shot("credits")
 	await settings_shots()
 	app.show_menu()
+	if OS.get_cmdline_user_args().has(MENUS_ONLY_FLAG):
+		await _quit_quietly()
+		return
 	var first: WorldDescriptor = app.catalogue.create("Erdenruh","4821937").descriptor
 	var second: WorldDescriptor = app.catalogue.create("Nebelhain","77120458").descriptor
 	var stats := WorldStats.new()
@@ -179,6 +185,10 @@ func run() -> void:
 	app.show_menu()
 	app.catalogue.delete(first.world_id)
 	app.catalogue.delete(second.world_id)
+	await _quit_quietly()
+
+## Stops the app's sounds, frees it and quits.
+func _quit_quietly() -> void:
 	for player: Node in app.find_children("*","AudioStreamPlayer",true,false)+app.find_children("*","AudioStreamPlayer3D",true,false):
 		player.call("stop")
 	app.queue_free()

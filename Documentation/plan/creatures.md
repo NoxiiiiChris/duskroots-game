@@ -248,9 +248,11 @@ implementation and numbers in
   player, knockback, weight, whether it strikes the ground, how far props
   rock, a terrain dent). `strike(blow)` runs on the host: damage, status
   effects and the push (knockback or nudge, decision 1) for the player through
-  the `DuskrootWorld` authority; the creatures' own `take_hit` (fighters) or
-  `knocked` (peaceful ones, Moosling and Fadenfuchs: thrown back and startled,
-  no damage); a dent submitted to the terrain authority; then
+  the `DuskrootWorld` authority; the creatures' own `take_hit` (since
+  2026-10-15 the peaceful Moosling and Fadenfuchs too: hurt, thrown back and
+  startled, never defeated, `EnduringVitals`; a body whose `spared_by(source)`
+  is true stays out, a tamed companion and its player); a dent submitted to
+  the terrain authority; then
   `landed(blow, report)` with the report `{hit, player}`. `area(source, reach,
   forward, arc_cos, near)` builds a blow's area; `dealing(node)` is `of(node)`
   with a one-time warning when the scene has no `WorldImpacts`. Dead creatures
@@ -291,8 +293,8 @@ implementation and numbers in
 - **The rift tool's slash** is a blow too, in `RiftToolFight`
   (`game/scripts/gameplay/rift_tool_fight.gd`, new, split out of `RiftTool`,
   reached as `RiftTool.fight`): reach 1.94 m, arc cosine 0.34, near 0.4 m,
-  damage 22, push 4.5 m/s, weight 1.0, fighters only (wild animals spared),
-  the cover in the arc swept. It hits only bodies on the player's level
+  damage 22, push 4.5 m/s, weight 1.0, every creature in reach (animals
+  hurt but never defeated, a tamed companion spared; 2026-10-15), the cover in the arc swept. It hits only bodies on the player's level
   (within `MobFooting.CLIMB`), slimes included; `MobDirector.hit_arc` no
   longer exists.
 - **Mobs avoid each other, without blocking for good:** decision 2 above;
