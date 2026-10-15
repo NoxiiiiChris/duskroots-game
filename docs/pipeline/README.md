@@ -1454,6 +1454,28 @@ Checked without a game start: the catalogue loads headless (1107 props), the
 seat check above. Not yet done (no game start released): the prop stage size
 check, the cover check, the in-game look, the night glow.
 
+### Title scene models (2026-10-15, built, unused)
+
+The scene of the user's ChatGPT title mockup was rebuilt in Blender for more
+depth (user 2026-10-15). The user set the models aside the same day, and the
+title uses the snapped ChatGPT pictures instead. The models stay as assets
+and nothing in the game loads them.
+
+| File | Role |
+|---|---|
+| `tools/blender_pixel/props/title_props.py` | Set tool. It always builds `--review-only`: the models are no world props and get no catalogue entries. Holds the stone tones, the grass and roof patterns and the prop table; sprites go to `build/props/title/review/` |
+| `title_models.py` | The altar (a rugged rim of hewn blocks with gaps, paving rings, a rune inlay in the key colour), five floating rune stones with glyphs, and two rock pillar clusters with rubble |
+| `title_islands.py` | Two floating islands. Each has a grass slab over hanging basalt spikes (deepest under the middle, with runes on front spikes), conifers (`tree_models.conifer`, scaled down), cottages with lit windows, gates or a tower, and a streaked waterfall. The right island carries an aqueduct on piers that hang on rock clumps. Windows and water use unlit glow colours (`_glow.png`) |
+| `art/blender/props/title/source/` | `title_split.glb` + `.json` (no triangle limit) and the pattern textures |
+
+For these models `prop_sets.py` gained the spec key `clusters`: how many
+colour ramps the C+ look keeps apart. `world_props.stylise` reads it from the
+look; without the key nothing changes.
+
+```text
+python3 tools/blender_pixel/props/title_props.py build --review-only
+```
+
 ### Prop sizes against the player (binding, 2026-09-29)
 
 Prop quads stand `pixel_size / cos(elevation)` per texel row

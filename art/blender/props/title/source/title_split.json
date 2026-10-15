@@ -1,0 +1,104 @@
+{
+  "objects": [
+    {
+      "id": "title_altar",
+      "size": [
+        13.269,
+        13.279,
+        1.893
+      ],
+      "height": 1.723,
+      "triangles": 7678
+    },
+    {
+      "id": "title_stone_0",
+      "size": [
+        0.939,
+        0.687,
+        1.406
+      ],
+      "height": 1.389,
+      "triangles": 250
+    },
+    {
+      "id": "title_stone_1",
+      "size": [
+        1.509,
+        0.753,
+        2.027
+      ],
+      "height": 1.957,
+      "triangles": 238
+    },
+    {
+      "id": "title_stone_2",
+      "size": [
+        1.07,
+        0.665,
+        2.094
+      ],
+      "height": 2.014,
+      "triangles": 234
+    },
+    {
+      "id": "title_stone_3",
+      "size": [
+        1.344,
+        0.721,
+        1.806
+      ],
+      "height": 1.755,
+      "triangles": 248
+    },
+    {
+      "id": "title_stone_4",
+      "size": [
+        1.003,
+        0.598,
+        1.289
+      ],
+      "height": 1.263,
+      "triangles": 266
+    },
+    {
+      "id": "title_pillars_left",
+      "size": [
+        7.476,
+        1.679,
+        6.489
+      ],
+      "height": 6.328,
+      "triangles": 2462
+    },
+    {
+      "id": "title_pillars_right",
+      "size": [
+        5.977,
+        1.798,
+        7.086
+      ],
+      "height": 6.907,
+      "triangles": 2756
+    },
+    {
+      "id": "title_island_left",
+      "size": [
+        7.673,
+        4.048,
+        9.826
+      ],
+      "height": 3.09,
+      "triangles": 57373
+    },
+    {
+      "id": "title_island_right",
+      "size": [
+        10.075,
+        3.81,
+        10.187
+      ],
+      "height": 3.888,
+      "triangles": 49134
+    }
+  ]
+}
