@@ -43,10 +43,15 @@ const BREATH_HIGH := 0.95
 const BREATH_SECONDS := 4.0
 const BEAT_SECONDS := MedallionOrbit.BEAT_SECONDS
 
-## Whole screen units per frame pixel.
-var pixel_scale: int = 1: set = set_pixel_scale
+## Screen units per frame pixel: canvas units that make a whole number of
+## physical pixels (CodexScreen.physical_scale; 1.5 at a GUI scale of 2 is 3).
+var pixel_scale: float = 1.0: set = set_pixel_scale
 var frame_size := Vector2i.ZERO
 var page_size := Vector2i.ZERO
+## In frame pixels: the closed book, and everything any clip shows of the
+## book (the open cover rises highest), measured from the export's frames.
+var closed_box := Rect2i()
+var motion_box := Rect2i()
 ## clip -> {frames, durations (s), loop, roles {slot: Side}, frame/glow/uv textures}
 var clips := {}
 ## False until configure() found a complete export (the book then stays empty).
@@ -89,6 +94,8 @@ func configure(folder: String = MENU_FOLDER) -> bool:
 	page_size = export.page_size
 	clips = export.clips
 	_rest = export.rest
+	closed_box = export.closed
+	motion_box = export.motion
 	_build_pages()
 	_material.set_shader_parameter("page_size",Vector2(page_size))
 	_material.set_shader_parameter("glow_tint",GLOW_TINT)
@@ -126,8 +133,24 @@ func _load_export(folder: String) -> bool:
 	for needed: String in [CLOSED,OPEN,IDLE,CLOSE]:
 		if not clips.has(needed): return false
 	_measure_rest()
-	_exports[folder] = {"frame_size":frame_size,"page_size":page_size,"clips":clips,"rest":_rest}
+	closed_box = _shown_box([CLOSED])
+	motion_box = _shown_box(clips.keys())
+	if not closed_box.has_area() or not motion_box.has_area(): return false
+	_exports[folder] = {"frame_size":frame_size,"page_size":page_size,"clips":clips,"rest":_rest,"closed":closed_box,"motion":motion_box}
 	return true
+
+## The union of what the frames of `names` show (alpha above zero), in
+## frame pixels; empty when nothing can be read.
+func _shown_box(names: Array) -> Rect2i:
+	var box := Rect2i()
+	for clip: Variant in names:
+		var record: Dictionary = clips[clip]
+		var image := (record.frame as Texture2D).get_image()
+		if image==null: return Rect2i()
+		for index in range(int(record.frames)):
+			var used := image.get_region(Rect2i(index*frame_size.x,0,frame_size.x,frame_size.y)).get_used_rect()
+			if used.has_area(): box = box.merge(used) if box.has_area() else used
+	return box
 
 func _build_pages() -> void:
 	for view: SubViewport in _views: view.queue_free()
@@ -168,13 +191,20 @@ func _measure_rest() -> void:
 		var box: Rect2i = boxes[side]
 		_rest[side] = Rect2i(box.position,box.size+Vector2i.ONE)
 
-func set_pixel_scale(value: int) -> void:
-	pixel_scale = maxi(1,value)
+func set_pixel_scale(value: float) -> void:
+	pixel_scale = value if is_finite(value) and value>0.0 else 1.0
 	_apply_scale()
 
 func _apply_scale() -> void:
-	custom_minimum_size = Vector2(frame_size*pixel_scale)
+	custom_minimum_size = Vector2(frame_size)*pixel_scale
 	size = custom_minimum_size
+
+## Seconds a clip plays (its frames' durations).
+func clip_seconds(clip: String) -> float:
+	var total := 0.0
+	if clips.has(clip):
+		for duration: float in clips[clip].durations: total += duration
+	return total
 
 # --- pages --------------------------------------------------------------------
 
@@ -347,7 +377,7 @@ func _send_mouse_away(view: SubViewport) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if not at_rest(): return
 	if event is InputEventMouse:
-		var at: Vector2 = event.position/float(pixel_scale)
+		var at: Vector2 = event.position/pixel_scale
 		for side: int in [Side.LEFT,Side.RIGHT]:
 			var rect := Rect2(rest_rect(side))
 			var view := page(side)

@@ -1,17 +1,22 @@
 class_name TitleScreen
 extends RefCounted
 ## The title and the credits as floating screens (split out of App in A4.95).
-## Presentation only: every entry calls back into the app.
+## Presentation only: every entry calls back into the app. The closed codex
+## beside the title is sized by the book one sees (CodexScreen.physical_scale,
+## user 2026-10-14); on Play the title column fades and the book glides to
+## the middle while it opens.
 
 const LOGO_SIZE := Vector2(380,190)
 const COLUMN_SEPARATION := 12
-## Gap between the book and the title column, and the free edge round both.
+## Gap between the book and the title column.
 const BOOK_GAP := 48
-const CANVAS_MARGIN := Vector2(24,40)
-const BOOK_SCALE_LARGE := 2
-## The closed codex drifts slowly, as if it hangs in space.
+## The closed codex drifts slowly, as if it hangs in space; Play stops the
+## drift (kept on the book under FLOAT_META) before the book glides.
 const BOOK_FLOAT_PIXELS := 4.0
 const BOOK_FLOAT_SECONDS := 3.0
+const FLOAT_META := &"title_float"
+## On Play the title column fades out this fast.
+const COLUMN_FADE_SECONDS := 0.3
 const LOGO_GAP := 10
 const ENTRY_GAP := 8
 const ORNAMENT_WIDTH := 300
@@ -31,16 +36,17 @@ static func show(app: Node) -> void:
 	var book := CodexBook.new()
 	book.name = "TitleBook"
 	if book.configure():
-		book.pixel_scale = book_scale(app.menu.size,book.frame_size)
 		book.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var slot := Control.new()
 		slot.name = "BookSlot"
-		slot.custom_minimum_size = book.custom_minimum_size+Vector2(0,BOOK_FLOAT_PIXELS)
 		slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(slot)
 		slot.add_child(book)
-		MenuLayout.float_gently(book,BOOK_FLOAT_PIXELS,BOOK_FLOAT_SECONDS)
+		fit_book(book,app)
+		# A changed window sizes the still book anew.
+		holder.resized.connect(func() -> void:
+			if is_instance_valid(book) and book.current_clip()==CodexBook.CLOSED: fit_book(book,app))
 	else:
 		book.free()
 		book = null
@@ -72,14 +78,28 @@ static func show(app: Node) -> void:
 	MenuLayout.hints(app.menu_items,HintLine.menu())
 	play.grab_focus()
 
-## Whole screen units per book pixel: the large book where it fits beside
-## the title column.
-static func book_scale(canvas: Vector2, frame: Vector2i) -> int:
-	var large := Vector2(frame*BOOK_SCALE_LARGE)+Vector2(BOOK_GAP+LOGO_SIZE.x+2.0*CANVAS_MARGIN.x,2.0*CANVAS_MARGIN.y)
-	return BOOK_SCALE_LARGE if canvas.x>=large.x and canvas.y>=large.y else 1
+## Sizes the closed book beside the title column (the column and the gap
+## stand next to it) and lets its slot hold the book one sees; the frame's
+## empty edge hangs over the slot. Its drift starts anew from there (a drift
+## of the old place would carry it back there).
+static func fit_book(book: CodexBook, app: Node) -> void:
+	_stop_drift(book)
+	var gui := CodexScreen.gui_scale(app)
+	book.pixel_scale = float(CodexScreen.physical_scale(book,app.menu.size,gui,BOOK_GAP+LOGO_SIZE.x))/gui
+	var slot := book.get_parent() as Control
+	slot.custom_minimum_size = (Vector2(book.closed_box.size)*book.pixel_scale).ceil()+Vector2(0,BOOK_FLOAT_PIXELS)
+	book.position = -Vector2(book.closed_box.position)*book.pixel_scale
+	book.set_meta(FLOAT_META,MenuLayout.float_gently(book,BOOK_FLOAT_PIXELS,BOOK_FLOAT_SECONDS))
 
-## Play: the codex opens, then the calm fade leads to the worlds. The entries
-## rest while the book moves, so nothing is chosen twice.
+## Stops the book's drift, if it has one.
+static func _stop_drift(book: CodexBook) -> void:
+	var drift: Variant = book.get_meta(FLOAT_META) if book.has_meta(FLOAT_META) else null
+	if drift is Tween: (drift as Tween).kill()
+
+## Play: the title column fades and the codex glides to the middle of the
+## screen while it opens (its drift stopped first), then the calm fade leads
+## to the worlds. The entries rest while the book moves, so nothing is
+## chosen twice.
 static func play_pressed(app: Node, book: CodexBook) -> void:
 	if book==null or not is_instance_valid(book) or not book.ready_to_show:
 		app.show_worlds()
@@ -87,6 +107,13 @@ static func play_pressed(app: Node, book: CodexBook) -> void:
 	if book.current_clip()!=CodexBook.CLOSED: return
 	for entry: Node in app.menu_target.get_children():
 		if entry is MenuEntry: entry.disabled = true
+	_stop_drift(book)
+	var middle := CodexScreen.centred(book,app.menu.size,CodexScreen.gui_scale(app))
+	# Out of the title's row, where it stands: the row's layout must not move it while it glides.
+	book.reparent(app.menu_items)
+	var glide := book.create_tween().set_parallel()
+	glide.tween_property(book,"position",middle-(app.menu_items.global_position-app.menu.global_position),book.clip_seconds(CodexBook.OPEN)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	glide.tween_property(app.menu_target,"modulate:a",0.0,COLUMN_FADE_SECONDS)
 	book.open(func() -> void: MenuLayout.fade_through(app.menu,app.show_worlds))
 
 static func show_credits(app: Node) -> void:
