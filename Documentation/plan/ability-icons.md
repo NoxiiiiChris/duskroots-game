@@ -167,7 +167,10 @@ Sources and tools live in `tools/ability_icons/`; the briefing for Codex is
    references, the layout template and the wheel mockup.
 4. **Rework per icon:** `snap.py` measures the sheet's grid, reduces every
    picture to a few flat colours without dither and gives each cell of the
-   art grid the colour most of its area has. `tone_slots.py` gives each of
+   art grid the colour most of its area has. The art grid splits a picture
+   evenly; on request (`--mesh ppa`, user 2026-10-15) it follows the pixel
+   borders proper-pixel-art finds, fitted to the art size by merging the
+   narrowest and splitting the widest cells. `tone_slots.py` gives each of
    those colours the slot of the nearest tone of its family's ramp and writes
    an indexed master per icon (`masters/v0`, listed in `icons.json`).
    `repair.py` writes the next master version: it clears single stray pixels,
