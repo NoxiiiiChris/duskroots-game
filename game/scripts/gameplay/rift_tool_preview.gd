@@ -17,6 +17,12 @@ const GRID_INSET := 0.012
 ## Reach ring colour and lift.
 const RING_COLOUR := Color(0.82,0.86,0.92,0.7)
 const RING_LIFT := 0.04
+## Graben's track colour, its lift over the floor (m), the frames' alpha and
+## their bars' thickness (m).
+const DIG_TINT := Color(0.55,0.85,0.95)
+const DIG_LIFT := 0.03
+const DIG_FRAME_ALPHA := 0.7
+const DIG_BAR := 0.05
 
 var tool: RiftTool
 ## The stroke / piece ghost, the lock plane, the grid and the reach ring.
@@ -84,6 +90,9 @@ func _update_body() -> void:
 	if _structure_preview(): return
 	tool.cost_preview = {}
 	if view!=null: view.preview_plot = {}
+	if tool.digging():
+		_dig_body()
+		return
 	if not tool.terrain_mode() or tool.target_column==null:
 		body.hide()
 		_preview_key = ""
@@ -155,10 +164,66 @@ func _update_body() -> void:
 	body.material_override = ghost_through if not fills else ghost
 	body.show()
 
+## Graben's preview (user 2026-10-10, look C): the floor's track of the
+## corridor or chamber with a gold rim, and a frame of standing height every
+## metre (a corridor: across it; a chamber: posts on its rim and its
+## ceiling's outline), drawn through the ground in the ghost material. Without
+## a stroke it shows the cross-section a click digs at the aim.
+func _dig_body() -> void:
+	var targets := tool.digger.plan()
+	if targets.is_empty():
+		body.hide()
+		_preview_key = ""
+		return
+	var key := "dig|%d|%s|%s|%d|%d" % [targets.size(),str(targets[0]),str(targets[-1]),targets.hash(),tool.world.authority.revision()]
+	if key==_preview_key and body.visible: return
+	_preview_key = key
+	var floors := {}
+	for entry: Array in targets: floors[Vector2i(entry[0],entry[1])] = int(entry[2])
+	var gold := Color(0.88,0.78,0.51,0.95)
+	var frame := Color(gold,DIG_FRAME_ALPHA)
+	var size := TerrainEdits.COLUMN_METRES
+	var step := TerrainEdits.STEP_METRES
+	var height := TerrainHollows.HEIGHT*step
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for column: Vector2i in floors:
+		var y := float(floors[column])*step+DIG_LIFT
+		var low := Vector2(column)*size
+		quad(mesh,low,low+Vector2(size,size),y,Color(DIG_TINT,0.36))
+		for side: Array in SIDES:
+			if floors.has(column+(side[0] as Vector2i)): continue
+			edge(mesh,low,side,size,0.05,y+0.005,gold)
+			if not tool.digger.chamber(): continue
+			# A chamber: its ceiling's outline and a post every metre on its rim.
+			edge(mesh,low,side,size,0.05,y+height,frame)
+			var corner: Vector2 = low+(side[1] as Vector2)*size
+			if posmod(roundi(corner.x/size)+roundi(corner.y/size),RiftToolDig.FRAME_COLUMNS)==0:
+				# The post lies in the rim's own plane (seen from the side).
+				var along: Vector2 = ((side[2] as Vector2)-(side[1] as Vector2)).normalized()*DIG_BAR
+				_bar(mesh,Vector3(corner.x,y,corner.y),Vector3(corner.x,y+height,corner.y),Vector3(along.x,0.0,along.y),frame)
+	for pair: Array in tool.digger.frames():
+		var left: Vector3 = pair[0]
+		var right: Vector3 = pair[1]
+		var across := (right-left).normalized()*DIG_BAR
+		_bar(mesh,left,left+Vector3.UP*height,across,frame)
+		_bar(mesh,right,right+Vector3.UP*height,-across,frame)
+		_bar(mesh,left+Vector3.UP*height,right+Vector3.UP*height,Vector3.DOWN*DIG_BAR,frame)
+	mesh.surface_end()
+	body.mesh = mesh
+	body.material_override = ghost_through
+	body.show()
+
+## A flat strip from `a` to `b`, `thickness` wide.
+static func _bar(mesh: ImmediateMesh, a: Vector3, b: Vector3, thickness: Vector3, colour: Color) -> void:
+	for point: Vector3 in [a,b,b+thickness,a,b+thickness,a+thickness]:
+		mesh.surface_set_color(colour)
+		mesh.surface_add_vertex(point)
+
 ## A4.5: the locked level as a translucent gold-rimmed plane of squares
 ## around the cursor (drawn through the ground, like cut previews).
 func _update_lock() -> void:
-	if not tool.level_lock or not tool.terrain_mode() or tool.target_column==null:
+	if not tool.level_lock or not tool.terrain_mode() or tool.digging() or tool.target_column==null:
 		lock_plane.hide()
 		_lock_key = ""
 		return

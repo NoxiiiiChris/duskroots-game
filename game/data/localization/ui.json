@@ -863,6 +863,10 @@
   "en": "Dissolve",
   "de": "Auflösen"
  },
+ "TOOL_MODE_DIG": {
+  "en": "Dig",
+  "de": "Graben"
+ },
  "TOOL_MODE_FIGHT": {
   "en": "Fight",
   "de": "Kampf"
@@ -1758,5 +1762,37 @@
  "CREATURE_ELEMENTAL_EARTH": {
   "en": "Rubble Warden",
   "de": "Geröllwächter"
+ },
+ "WHEEL_SUB_DIG": {
+  "en": "Dig a tunnel into a wall or the ground",
+  "de": "Gräbt einen Tunnel in Wand oder Boden"
+ },
+ "TOOL_DIG_WIDTH": {
+  "en": "Width %.1f m",
+  "de": "Breite %.1f m"
+ },
+ "TOOL_DIG_LEVEL": {
+  "en": "Level",
+  "de": "Eben"
+ },
+ "TOOL_DIG_UP": {
+  "en": "Up %.2f m per 0.5 m",
+  "de": "Aufwärts %.2f m je 0,5 m"
+ },
+ "TOOL_DIG_DOWN": {
+  "en": "Down %.2f m per 0.5 m",
+  "de": "Abwärts %.2f m je 0,5 m"
+ },
+ "TOOL_DIG_WATER": {
+  "en": "Water stands there: the tunnel stays dry",
+  "de": "Dort steht Wasser: der Tunnel bleibt trocken"
+ },
+ "TOOL_DIG_SLOPE": {
+  "en": "Slope",
+  "de": "Gefälle"
+ },
+ "TOOL_DIG_NOTHING": {
+  "en": "Nothing to dig there: the floor lies in the air",
+  "de": "Dort ist nichts zu graben: der Boden liegt in der Luft"
  }
 }

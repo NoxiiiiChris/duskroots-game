@@ -25,21 +25,34 @@ func closed() -> bool:
 	return maxi(absi(gap.x),absi(gap.y))<=1
 
 ## Cells the stroke covers: the line, plus its inside when it is closed.
+## A column whose stroke level lies inside a tunnel (the level lock) is left
+## out: Shape and Dissolve would change the ground above it unseen (A4.8
+## tunnels; every template, swap and the props the stroke takes).
 func stroke_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if tool.path.is_empty(): return result
-	if tool.build in RiftTool.PIECES or tool.build in RiftTool.FURNISH:
-		result.append(tool.path[-1])
-		return result
-	if tool.build=="" and tool.current_template()=="pillar":
-		result.append(tool.path[0])
-		return result
+	if tool.build in RiftTool.PIECES or tool.build in RiftTool.FURNISH: result.append(tool.path[-1])
+	elif tool.build=="" and tool.current_template()=="pillar": result.append(tool.path[0])
+	else: result = lasso_cells(tool.build=="fence" or (tool.build=="" and tool.current_template()=="wall"))
+	if tool.world==null or tool.world.authority==null: return result
+	return open_cells(result,tool.world.authority.hollows,tool.base_level)
+
+## `cells` without the columns whose `level` lies inside one of their hollows.
+static func open_cells(cells: Array[Vector2i], hollows: TerrainHollows, level: int) -> Array[Vector2i]:
+	if hollows.is_empty(): return cells
+	return cells.filter(func(cell: Vector2i) -> bool: return hollows.span_at(cell,level).is_empty())
+
+## The drawn line's cells, plus the inside of a closed loop unless
+## `line_only` (Graben's chamber takes it whatever the other layers hold).
+func lasso_cells(line_only: bool = false) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if tool.path.is_empty(): return result
 	var seen := {}
 	for cell: Vector2i in tool.path:
 		if not seen.has(cell):
 			seen[cell] = true
 			result.append(cell)
-	if tool.build=="fence" or (tool.build=="" and tool.current_template()=="wall") or not closed(): return result
+	if line_only or not closed(): return result
 	var low := tool.path[0]
 	var high := tool.path[0]
 	for cell: Vector2i in tool.path:

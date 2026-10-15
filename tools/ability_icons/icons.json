@@ -22,7 +22,8 @@
   "N3": {"file": "2026-10-12_codex_N3_r1_g48_c1_snap48.png", "grid": "3x3"},
   "N4": {"file": "2026-10-12_codex_N4_r1_g48_c1_snap48.png", "grid": "3x2"},
   "N5": {"file": "2026-10-12_codex_N5_r1_g48_c1_snap48.png", "grid": "3x2"},
-  "N6": {"file": "2026-10-12_codex_N6_r1_g48_c1_snap48.png", "grid": "3x2"}
+  "N6": {"file": "2026-10-12_codex_N6_r1_g48_c1_snap48.png", "grid": "3x2"},
+  "W6": {"file": "2026-10-15_codex_W6_r1_g48_c1_snap48.png", "grid": "3x2"}
  },
  "icons": [
   {"id": "strike", "name": "Rissschlag", "layer": "fight", "sheet": "S0", "picture": 1, "colour": "player"},
@@ -60,6 +61,7 @@
   {"id": "layer_form", "name": "Kampfformen", "layer": "layer", "sheet": "W0", "picture": 10, "colour": "player"},
   {"id": "work_shape", "name": "Formen", "layer": "work", "sheet": "W0", "picture": 11, "colour": "player"},
   {"id": "work_dissolve", "name": "Auflösen", "layer": "work", "sheet": "W0", "picture": 12, "colour": "player"},
+  {"id": "work_dig", "name": "Graben", "layer": "work", "sheet": "W6", "picture": 1, "colour": "player"},
   {"id": "tpl_free", "name": "Frei", "layer": "template", "sheet": "W1", "picture": 1, "colour": "player"},
   {"id": "tpl_stairs", "name": "Treppe", "layer": "template", "sheet": "W1", "picture": 2, "colour": "player"},
   {"id": "tpl_ramp", "name": "Rampe", "layer": "template", "sheet": "W1", "picture": 3, "colour": "player"},

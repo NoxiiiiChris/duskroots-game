@@ -248,9 +248,10 @@ func _draw() -> void:
 	_draw_flashes(Vector2(screen.x-EDGE,c.y-FLASH_RISE))
 	if tool.dial.matter_held: _draw_matter(Vector2(screen.x-EDGE,c.y-LIST_RISE))
 
-## True while a terrain stroke is drawn (the band is its height gauge).
+## True while a terrain stroke is drawn (the band is its height gauge;
+## Graben has no height, its slope shows in the label).
 func _drawing() -> bool:
-	return tool.using and tool.terrain_mode()
+	return tool.using and tool.terrain_mode() and not tool.digging()
 
 func _at(c: Vector2, degrees: float, radius: float) -> Vector2:
 	return c+Vector2.from_angle(deg_to_rad(degrees))*radius
@@ -411,6 +412,10 @@ func _draw_hub(c: Vector2, wheel: ModeWheel, alpha: float) -> void:
 func _draw_label(c: Vector2, wheel: ModeWheel, list: String, items: Array, chosen: int, rest_radius: float, alpha: float) -> void:
 	var at := _at(c,POINTER_DEG,rest_radius+LABEL_GAP+WheelChain.SOCKET_RADIUS*(_grown(CHOSEN_GROW)-1.0))
 	var bold := DuskrootTypography.SCREEN_BOLD
+	if tool.using and tool.digging():
+		_right(at,tool.digger.slope_text(),NAME_SIZE,Color(ACCENT,alpha),bold)
+		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_DIG_SLOPE")],["wheel_layer_next",DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
+		return
 	if _drawing():
 		_right(at,_height_text(),NAME_SIZE,Color(ACCENT,alpha),bold)
 		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_HEIGHT")],["wheel_layer_next",DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
@@ -486,7 +491,11 @@ func status_line() -> String:
 	var wheel := tool.wheel
 	if not wheel.locked().is_empty(): return DuskrootLocale.t("TOOL_LOCKED") % wheel.locked()
 	if not tool.terrain_mode(): return ""
-	var template := RiftToolWheel.entry_name(ModeWheel.TEMPLATE,tool.current_template())
+	if tool.digging():
+		# Graben: its width and slope (rift-tool.md §4.2 row "Graben").
+		return "%s · %s · %s" % [DuskrootLocale.t("TOOL_MODE_DIG"),DuskrootLocale.t("TOOL_DIG_WIDTH") % (tool.digger.columns()*TerrainEdits.COLUMN_METRES),
+			tool.digger.slope_text()]
+	var template :=RiftToolWheel.entry_name(ModeWheel.TEMPLATE,tool.current_template())
 	if not tool.dial.blocked(ModeWheel.TEMPLATE,tool.current_template()).is_empty(): template = DuskrootLocale.t("WHEEL_UNKNOWN_SHAPE")
 	var status := ""
 	if tool.current_mode()==ModeWheel.DISSOLVE:

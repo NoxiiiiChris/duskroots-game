@@ -45,6 +45,9 @@ extends Node3D
 ## Pipette: middle click / pad LB held + Y takes over what the cursor shows.
 ## N / pad Back held shows a 0.5 m grid around the cursor; out of reach the
 ## focus crystal turns grey and a ring shows the reach (RiftToolPreview).
+## A4.8 tunnels: the third work Graben digs corridors and chambers into the
+## ground (RiftToolDig); the size keys set its width, the mouse wheel its
+## slope while dragging.
 
 signal changed
 
@@ -116,6 +119,8 @@ var strokes := RiftToolStroke.new()
 var aimer := RiftToolAim.new()
 var ledger := RiftToolMatter.new()
 var fight := RiftToolFight.new()
+var digger := RiftToolDig.new()
+var pipette := RiftToolPick.new()
 ## The mode wheel: its input and facts (`dial`) and its selection (`wheel`).
 var dial := RiftToolWheel.new()
 var wheel: ModeWheel = dial.state
@@ -160,6 +165,8 @@ func configure(owner_app: Node) -> void:
 	aimer.tool = self
 	ledger.tool = self
 	fight.tool = self
+	digger.tool = self
+	pipette.tool = self
 	dial.tool = self
 	world = app.world_root
 	top_level = true
@@ -208,7 +215,11 @@ func swapping() -> bool:
 	return current_mode()=="shape" and build=="" and current_template()=="swap"
 
 func terrain_mode() -> bool:
-	return current_mode()=="shape" or current_mode()=="dissolve"
+	return current_mode() in [ModeWheel.SHAPE,ModeWheel.DISSOLVE,ModeWheel.DIG]
+
+## True while the work Graben is chosen (RiftToolDig).
+func digging() -> bool:
+	return current_mode()==ModeWheel.DIG
 
 func _active() -> bool:
 	return app!=null and app.started and not app.menu_open and app.player!=null and is_instance_valid(app.player) \
@@ -252,10 +263,10 @@ func handle(event: InputEvent) -> bool:
 		_back_time = -1.0
 	elif event.is_action_pressed("tool_size_up") or (_chord(event) and event.is_action_pressed("wheel_layer_prev")):
 		_chorded = _chorded or _chord(event)
-		adjust_steps(1)
+		_size(1)
 	elif event.is_action_pressed("tool_size_down") or (_chord(event) and event.is_action_pressed("wheel_layer_next")):
 		_chorded = _chorded or _chord(event)
-		adjust_steps(-1)
+		_size(-1)
 	elif event.is_action_pressed("tool_style"):
 		toggle_style()
 	elif event.is_action_pressed("tool_level_lock"):
@@ -269,11 +280,21 @@ func handle(event: InputEvent) -> bool:
 	elif event.is_action_pressed("tool_rotate") and not event is InputEventJoypadButton:
 		rotate_build()
 	elif using and InputBindings.is_wheel(event) and event.pressed and not InputBindings.is_wheel_zoom(event):
-		# While a stroke is drawn the wheel picks its height instead of an entry.
-		adjust_steps(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)
+		# While a stroke is drawn the wheel picks its height (Graben: its
+		# slope) instead of an entry.
+		var dir := 1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1
+		if digging(): digger.adjust_slope(dir)
+		else: adjust_steps(dir)
 	else:
 		handled = dial.handle(event)
 	return handled
+
+## The size keys: the height, or Graben's width before the drag and its
+## slope while it is dragged (the pad's chord sends them too).
+func _size(dir: int) -> void:
+	if not digging(): adjust_steps(dir)
+	elif using: digger.adjust_slope(dir)
+	else: digger.adjust_width(dir)
 
 func _right_click(event: InputEvent) -> bool:
 	return event is InputEventMouseButton and event.is_action_pressed("wheel_layer_next")
@@ -324,53 +345,9 @@ func step_back(back: bool) -> void:
 static func build_name(id: String) -> String:
 	return DuskrootLocale.t(("FURN_" if id in FURNISH else "BUILD_")+id.to_upper())
 
-## Pipette (A4.5 QOL, user 2026-09-28): a piece gives the piece and its
-## rotation; a plate its material, thickness (height) and soft/hard; a
-## terrain column the material of its top step, soft/hard and its built
-## height above the natural ground (unbuilt or dug ground keeps the height).
-## Plates and columns switch to the Shape stroke with the current template.
+## Pipette (A4.5 QOL): takes over what the cursor shows (RiftToolPick).
 func pick() -> void:
-	if using or target_column==null: return
-	if pointed.has("piece"):
-		var value := world.structures.piece(str(pointed.piece))
-		var kind := str(value.get("kind",""))
-		if not kind in BUILDS and not kind in FURNISH:
-			say(DuskrootLocale.t("TOOL_PICK_NONE"))
-			return
-		set_build(kind)
-		if build!=kind: return
-		build_rot = int(value.get("rot",0))
-		say(DuskrootLocale.t("TOOL_PICKED") % build_name(kind))
-		changed.emit()
-		return
-	var id := ""
-	var look := style
-	var height := steps
-	if pointed.has("plate"):
-		var key: Vector3i = pointed.plate
-		var slab := world.structures.plate(Vector2i(key.x,key.z),key.y)
-		id = MaterialRegistry.id_of(slab.x)
-		look = "soft" if StructureLayer.is_soft(slab) else "hard"
-		height = slab.y
-	else:
-		var column: Vector2i = target_column
-		var top := world.authority.height(column)
-		id = world.authority.material_at(column,top)
-		if world.edits.has_column(column):
-			look = "soft" if world.edits.column(column).y==TerrainEdits.SOFT else "hard"
-			var built := top-world.authority.natural.column(column).x
-			if built>0: height = built
-	var memory := matter()
-	if not MaterialRegistry.buildable(id) or (memory!=null and not memory.knows(id)):
-		say(DuskrootLocale.t("TOOL_PICK_UNKNOWN"))
-		return
-	dial.choose(ModeWheel.WORK,ModeWheel.SHAPE)
-	set_material(id)
-	dial.choose(ModeWheel.TEMPLATE,current_template())
-	style = look
-	steps = clampi(height,MIN_STEPS,MAX_STEPS)
-	say(DuskrootLocale.t("TOOL_PICKED") % DuskrootLocale.t("MAT_"+id.to_upper()))
-	changed.emit()
+	pipette.pick()
 
 ## Puts the wheel on `action`: "shape", "dissolve" or a mode id (captures, tests).
 func set_action(action: String) -> void:
@@ -450,7 +427,7 @@ func _begin() -> void:
 	match current_mode():
 		"fight":
 			fight.slash()
-		"shape","dissolve":
+		"shape","dissolve","dig":
 			if target_column==null: return
 			using = true
 			# Standing, the body turns to the focus and channels (user 2026-09-30).
@@ -460,6 +437,7 @@ func _begin() -> void:
 			# The stroke starts on the aimed surface (terrain, a plate top or
 			# the locked level, A4.5).
 			base_level = target_level
+			if digging(): digger.begin()
 			if current_mode()=="dissolve" and not target_structure.is_empty(): removing = target_structure.duplicate()
 			if app.audio!=null: app.audio.start_loop(&"rift_lasso",&"sfx_rift_lasso_loop")
 
@@ -482,6 +460,9 @@ func _result_sound() -> void:
 
 ## Submits the drawn stroke, placement or removal (one undo step).
 func _finish() -> void:
+	if digging():
+		digger.submit()
+		return
 	if current_mode()=="shape" and build!="" and not path.is_empty():
 		strokes.submit_build()
 		return
@@ -512,6 +493,8 @@ func take_over(other: RiftTool) -> void:
 	style = other.style
 	build_rot = other.build_rot
 	grid_on = other.grid_on
+	digger.width = other.digger.width
+	digger.slope = other.digger.slope
 	dial.sync()
 
 ## Extends the stroke to `column` along a grid line (no gaps between cells).
@@ -530,7 +513,7 @@ static func reason_text(reason: String) -> String:
 		"occupied_structure":"TOOL_OCCUPIED_STRUCTURE","unsupported":"TOOL_UNSUPPORTED","one_core":"TOOL_ONE_CORE","underground":"TOOL_UNDERGROUND",
 		"plot_overlap":"TOOL_PLOT_OVERLAP","uneven":"TOOL_UNEVEN","level":"TOOL_LEVEL","tree":"TOOL_TREE","max_stage":"TOOL_MAX_STAGE",
 		"stale":"TOOL_STALE","no_landing":"TOOL_NO_LANDING",
-		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL"}.get(reason,"")
+		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL","water":"TOOL_DIG_WATER",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
 ## E at an Ancient trace (user 2026-09-26): the next tier-1 line of its
@@ -587,14 +570,19 @@ func _process(delta: float) -> void:
 	_clock += delta
 	var time := _clock
 	var hand := feet+right*0.75+Vector3.UP*(1.05+0.06*sin(time*2.2))
-	if terrain_mode() and target_column!=null:
+	if digging() and target_column!=null:
+		# Graben: the crystal sits on the aimed wall, turned to it (RiftToolDig).
+		digger.place_focus(focus,0.04*sin(time*2.2))
+	elif terrain_mode() and target_column!=null:
 		# The crystal floats centred over the selected cell (user 2026-09-28:
 		# not on the pointer, which may be hidden later), on its surface.
+		focus.basis = Basis.from_scale(Vector3.ONE*RiftFx.FOCUS_SCALE)
 		var cell: Vector2i = target_column
 		var lift := FOCUS_HOVER+0.04*sin(time*2.2)
 		focus.global_position = Vector3((cell.x+0.5)*TerrainEdits.COLUMN_METRES,float(target_level)*TerrainEdits.STEP_METRES+lift,
 			(cell.y+0.5)*TerrainEdits.COLUMN_METRES)
 	else:
+		focus.basis = Basis.from_scale(Vector3.ONE*RiftFx.FOCUS_SCALE)
 		focus.global_position = hand
 	(focus.get_node("Orbit") as Node3D).rotation.y = time*1.6
 	(focus.get_node("Crystal") as Node3D).rotation.y = time*0.7

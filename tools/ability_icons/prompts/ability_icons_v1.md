@@ -554,6 +554,30 @@ generated again:
    fine glowing dust, a thin trail of grains falling into it.
 ```
 
+**W6 the work Graben, six takes (3 x 2, key colour flat magenta #ff00ff)**
+
+The third work on the layer Werk (A4.8 tunnels, package 3, 2026-10-15): it
+digs a roofed tunnel into a wall or the ground. It stands beside Shape (a
+cube rising) and Dissolve (a cube breaking apart), so it must not show a
+cube; the user picks one take.
+
+```
+1. Dig, tunnel mouth [teal]: a rock face seen from the front with a dark,
+   square-cornered tunnel opening in its middle, well inside the circle.
+2. Dig, a second take [teal]: a pickaxe striking into a block of rock, a
+   dark square hole opening where it strikes, well inside the circle.
+3. Dig, a third take [teal]: a cross-section of ground (a grass line on top,
+   soil below) with a dark horizontal tunnel running under the grass line,
+   well inside the circle.
+4. Dig, a fourth take [teal]: a shovel blade pushing into a hillside, a dark
+   tunnel opening behind it, well inside the circle.
+5. Dig, a fifth take [teal]: a tunnel entrance framed by two wooden posts
+   and a beam across the top, darkness inside, well inside the circle.
+6. Dig, a sixth take [teal]: a thick arrow pointing right that bores into a
+   rock block, leaving a dark round tunnel behind its tip, well inside the
+   circle.
+```
+
 ## A sheet is generated again, not repaired, when
 
 - the pictures are not equal squares on the template's grid, or the pixel
