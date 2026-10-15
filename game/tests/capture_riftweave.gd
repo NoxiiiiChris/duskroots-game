@@ -10,8 +10,10 @@ extends SceneTree
 ## <out dir>/tiefe_NN.png, then a first stage set and its root growing:
 ## <out dir>/wachsen_NN.png; the detail page with the strip over the world at
 ## the strip's feet, <out dir>/streifen.png, and a stage set there growing its
-## root: <out dir>/streifen_wachsen_NN.png. The approved animation sample and
-## the detail mockups (round 12) are the reference.
+## root: <out dir>/streifen_wachsen_NN.png; the panel of every kind of node,
+## <out dir>/tafel_<kind>.png, and a keystone's panel turning:
+## <out dir>/umdrehen_NN.png. The approved animation sample and the detail
+## mockups (round 12) are the reference.
 
 const LAYOUT := Vector2i(1440,900)
 const LOOP := 40
@@ -26,6 +28,10 @@ const FOCUS := "shape.lasso"
 const GROW := "shape.span"
 ## The strip's node whose first stage is set on the detail page.
 const STRIP_GROW := "shape.layers"
+## The panels shown: name -> [node, back side]; "versiegelt" takes the first sealed node.
+const PANELS := {"schluessel_vorne":["shape.bridge",false],"schluessel_hinten":["shape.bridge",true],
+	"knoten_vorne":["shape.lasso",false],"knoten_hinten":["shape.lasso",true],"versiegelt":["",false],
+	"rune":["body.tough",false],"naht_vorne":["seam.shape|dissolve",false],"naht_hinten":["seam.shape|dissolve",true]}
 
 var directory := ""
 
@@ -96,6 +102,22 @@ func run() -> void:
 	for step in range(RiftweaveScreen.GROW_STEPS+1):
 		detail.show_state(progress,STRIP_GROW,{STRIP_GROW:float(step)/RiftweaveScreen.GROW_STEPS})
 		await _shot("streifen_wachsen_%02d" % step)
+	# The panel of every kind of node, then a keystone's turning at the beat.
+	for picture: String in PANELS:
+		var id: String = PANELS[picture][0]
+		if id.is_empty():
+			for other: String in tree.nodes:
+				if id.is_empty() and progress.node_state(other)==RiftweaveProgress.State.SEALED and tree.node(other).kind=="node": id = other
+		detail.show_state(progress,id)
+		detail.panel.back = PANELS[picture][1]
+		detail.panel.redraw()
+		await _shot("tafel_"+picture)
+	detail.show_state(progress,"shape.bridge")
+	detail.front()
+	detail.turn()
+	for step in range(RiftweavePanel.TURN.size()+1):
+		await _shot("umdrehen_%02d" % step)
+		detail.step()
 	quit(0)
 
 ## The stand-in world, drawn as wide as in the mockups with its feet on `feet`.

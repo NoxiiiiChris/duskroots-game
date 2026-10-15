@@ -665,9 +665,13 @@
    "de": "Irgendwo in der Welt liegt ein Zaubersplitter.",
    "en": "Somewhere in the world lies a spell shard."
   },
-  "STRIP_HINT": {
-   "de": "LB / RB  Strang      nach oben: zurück zum Baum",
-   "en": "LB / RB  Strand      up: back to the tree"
+  "HINT_STRAND": {
+   "de": "Strang",
+   "en": "Strand"
+  },
+  "HINT_TREE": {
+   "de": "zurück zum Baum",
+   "en": "back to the tree"
   },
   "STAGES_SPELL": {
    "de": "Stufen · Zauber",
@@ -736,6 +740,18 @@
   "TO_FRONT": {
    "de": "Vorderseite: Stufen und Prägung",
    "en": "Front: stages and imprint"
+  },
+  "RING_CLOSED": {
+   "de": "Ring verschlossen",
+   "en": "Ring closed"
+  },
+  "NOT_DONE": {
+   "de": "noch offen",
+   "en": "still open"
+  },
+  "CORE_RANK_LONG": {
+   "de": "{element} · Kernrang {rank}",
+   "en": "{element} · core rank {rank}"
   }
  }
 }

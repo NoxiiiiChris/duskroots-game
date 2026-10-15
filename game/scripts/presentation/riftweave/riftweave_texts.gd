@@ -42,7 +42,7 @@ func configure(source: RiftweaveArt, nodes: RiftweaveTree) -> void:
 
 func show_state(state: RiftweaveProgress) -> void:
 	progress = state
-	_accent = RiftFx.STYLES.get(state.element,RiftFx.STYLES[""]).core
+	_accent = RiftweaveArt.accent(state.element)
 	queue_redraw()
 
 func set_focus(id: String) -> void:
@@ -99,23 +99,31 @@ static func write(canvas: CanvasItem, at: Vector2, value: String, size: int, col
 	canvas.draw_string_outline(font,base,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,OUTLINE,INK)
 	canvas.draw_string(font,base,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,colour)
 
-## `value` in the codex's pixel runes on `canvas`, its middle on `at` (the
-## prototype's rule: upper case, ß as SS, a letter or digit takes rune code %
-## count; a space or a mark leaves a narrow gap), `zoom` canvas units per glyph pixel.
-static func runes(canvas: CanvasItem, art: RiftweaveArt, at: Vector2, value: String, zoom: int, colour: Color) -> void:
+## `value` in the codex's pixel runes on `canvas` (the prototype's rule: upper
+## case, ß as SS, a letter or digit takes rune code % count; a space or a mark
+## leaves a narrow gap), `zoom` canvas units per glyph pixel, its middle on
+## `at` when `centred`, else its top left.
+static func runes(canvas: CanvasItem, art: RiftweaveArt, at: Vector2, value: String, zoom: int, colour: Color, centred := true) -> void:
 	var text := value.to_upper().replace("ß","SS")
 	var count := int(art.parts.get("rune_count",0))
 	if count<=0: return
 	var glyph := art.region("rune_0").size
-	var width := 0.0
-	for letter: String in text:
-		width += (glyph.x if _is_rune(letter) else RUNE_SPACE)+RUNE_GAP
-	var pen := (at-Vector2(width-RUNE_GAP,glyph.y)*zoom*0.5).round()
+	var pen := at
+	if centred: pen -= Vector2(rune_width(art,value,1),glyph.y)*zoom*0.5
+	pen = pen.round()
 	for letter: String in text:
 		if _is_rune(letter):
 			var source := art.region("rune_%d" % (letter.unicode_at(0)%count))
 			canvas.draw_texture_rect_region(art.textures.parts,Rect2(pen,source.size*zoom),source,colour)
 		pen.x += ((glyph.x if _is_rune(letter) else RUNE_SPACE)+RUNE_GAP)*zoom
+
+## How wide `value` runs in runes at one canvas unit per glyph pixel.
+static func rune_width(art: RiftweaveArt, value: String, zoom: int) -> float:
+	var glyph := art.region("rune_0").size
+	var width := 0.0
+	for letter: String in value.to_upper().replace("ß","SS"):
+		width += (glyph.x if _is_rune(letter) else RUNE_SPACE)+RUNE_GAP
+	return maxf(width-RUNE_GAP,0.0)*zoom
 
 static func _is_rune(letter: String) -> bool:
 	return letter.to_lower()!=letter.to_upper() or letter.is_valid_int()

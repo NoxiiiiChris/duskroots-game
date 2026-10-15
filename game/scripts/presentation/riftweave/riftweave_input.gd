@@ -2,14 +2,15 @@ class_name RiftweaveInput
 extends RefCounted
 ## What an input event means on the open Rissgeflecht (user 2026-10-12 and
 ## 2026-10-15): the stick, the pad's cross, the arrows and the movement keys
-## move the focus from node to node; the shoulder buttons change the strand;
-## the left stick's press jumps to the core; A, Enter or a left click set a
-## stage, X, Backspace or a right click take one back; the right stick, the
-## mouse wheel and Page Up / Down scroll between the stops; K, Esc or B close.
+## move the focus from node to node; the shoulder buttons or Q / E change the
+## strand; the left stick's press jumps to the core; A, Enter or a left click
+## set a stage, X, Backspace or a right click take one back; Y or Space turn
+## the detail page's panel; the right stick, the mouse wheel and Page Up / Down
+## scroll between the stops; K, Esc or B close.
 ## A held stick acts once until it is let go (an axis repeats its press).
 ## Pure translation: the screen acts on the answer.
 
-enum Act {NONE, CLOSE, MOVE, STRAND, CORE, TAKE, REFUND, SCROLL, POINT}
+enum Act {NONE, CLOSE, MOVE, STRAND, CORE, TAKE, REFUND, SCROLL, POINT, TURN}
 
 ## A stick counts as pushed beyond PUSH and as let go below RELEASE.
 const PUSH := 0.6
@@ -37,6 +38,7 @@ func read(event: InputEvent) -> Array:
 			JOY_BUTTON_LEFT_STICK: return [Act.CORE,null]
 			JOY_BUTTON_A: return [Act.TAKE,null]
 			JOY_BUTTON_X: return [Act.REFUND,null]
+			JOY_BUTTON_Y: return [Act.TURN,null]
 		return [Act.NONE,null]
 	if event is InputEventMouseButton and event.pressed:
 		var mouse := event as InputEventMouseButton
@@ -49,11 +51,16 @@ func read(event: InputEvent) -> Array:
 	if event is InputEventMouseMotion:
 		return [Act.POINT,(event as InputEventMouseMotion).position]
 	if event is InputEventKey and event.pressed and not event.echo:
-		match (event as InputEventKey).keycode:
+		var key := event as InputEventKey
+		match key.keycode:
 			KEY_ENTER,KEY_KP_ENTER: return [Act.TAKE,null]
 			KEY_BACKSPACE: return [Act.REFUND,null]
 			KEY_PAGEUP: return [Act.SCROLL,-1]
 			KEY_PAGEDOWN: return [Act.SCROLL,1]
+		match key.physical_keycode:   # by place, like the input icons
+			KEY_Q: return [Act.STRAND,-1]
+			KEY_E: return [Act.STRAND,1]
+			KEY_SPACE: return [Act.TURN,null]
 	for action: String in MOVES:
 		if event.is_action_pressed(action): return [Act.MOVE,MOVES[action]]
 	return [Act.NONE,null]

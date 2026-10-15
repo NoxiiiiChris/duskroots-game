@@ -32,12 +32,17 @@ const BRACKET := 38.0
 const BRACKET_ARM := 10.0
 const BRACKET_WIDTH := 2.0
 const SIDES := [":west",":east"]
+## A medallion's frame: the node kind's own, always the socket, the lit socket.
+const FRAME_OWN := "own"
+const FRAME_SOCKET := "socket"
+const FRAME_CHOSEN := "chosen"
 
 var art: RiftweaveArt
 var tree: RiftweaveTree
 var progress: RiftweaveProgress
 var focus := RiftweaveTree.CORE
 var _style: Dictionary = {}
+var _accent := RiftweaveArt.PALE
 var _discs: Dictionary = {}
 ## element -> {node id or "core" -> its disc}, made with the app's UI
 var _by_element: Dictionary = {}
@@ -55,7 +60,8 @@ func configure(source: RiftweaveArt, nodes: RiftweaveTree) -> void:
 	art.rune_disc()
 	for element: String in RiftFx.STYLES:   # every picture an opening may need, before any opening
 		var core: Color = RiftFx.STYLES[element].core
-		for id: String in ["gem_full","lens"]: art.tinted(id,core)
+		art.tinted("lens",core)
+		art.tinted("gem_full",RiftweaveArt.accent(element))
 		art.open_ring(core)
 		var discs := {RiftweaveTree.CORE:AbilityIcons.texture("element_"+element,element)}
 		for id: String in tree.nodes: discs[id] = AbilityIcons.texture(String(tree.node(id).get("disc","")),element)
@@ -64,8 +70,13 @@ func configure(source: RiftweaveArt, nodes: RiftweaveTree) -> void:
 func show_state(state: RiftweaveProgress) -> void:
 	progress = state
 	_style = RiftFx.STYLES.get(state.element,RiftFx.STYLES[""])
+	_accent = RiftweaveArt.accent(state.element)
 	_discs = _by_element.get(state.element,_by_element.get("",{}))
 	queue_redraw()
+
+## Node `id`'s disc (or the core's) in the player's element.
+func disc(id: String) -> Texture2D:
+	return _discs.get(id)
 
 func set_focus(id: String) -> void:
 	if id==focus: return
@@ -118,6 +129,22 @@ func draw_socket(canvas: CanvasItem, id: String, at: Vector2, chosen: bool) -> v
 	if not dormant: _gems(canvas,id,at+Vector2(0,GEM_DROP))
 	if chosen: _brackets(canvas,at)
 
+## Node `id`'s medallion on `canvas` at `at`, `zoom` canvas units per art pixel
+## (the detail panel's at 2, its rows of linked nodes at 1): the disc in its
+## `frame` (FRAME_OWN: a keystone's or a seam's own, a node's socket; or always
+## the socket, or the lit one), a node no root reaches as the rune disc in a
+## dimmed frame, a sealed one darkened with the padlock. No gems: the panel lays its own.
+func draw_medallion(canvas: CanvasItem, id: String, at: Vector2, zoom: int, frame := FRAME_OWN) -> void:
+	var kind := String(tree.node(id).get("kind","node"))
+	var state := progress.node_state(id)
+	var dormant := state==RiftweaveProgress.State.DORMANT
+	var sealed := state==RiftweaveProgress.State.SEALED
+	_picture(canvas,art.rune_disc() if dormant else _discs.get(id),at,LOCKED_DIM if sealed else 1.0,zoom)
+	var light := RUNE_DIM if dormant else 1.0
+	if frame==FRAME_OWN and kind!="node": _part(canvas,kind,at,light,zoom)
+	else: _picture(canvas,_chosen if frame==FRAME_CHOSEN else _socket,at,light,zoom)
+	if sealed: _picture(canvas,_lock,at+LOCK_OFFSET*zoom,1.0,zoom)
+
 ## Node `id`'s stage gems on `canvas`, in an arc whose middle lies at `at`.
 func _gems(canvas: CanvasItem, id: String, at: Vector2) -> void:
 	var total := tree.stages(id)
@@ -125,18 +152,21 @@ func _gems(canvas: CanvasItem, id: String, at: Vector2) -> void:
 	for i in total:
 		var offset := i-(total-1)/2.0
 		var place := Vector2(roundf(at.x+offset*GEM_SPACING),at.y-roundf(absf(offset)*GEM_RISE))
-		if i<rank: _picture(canvas,art.tinted("gem_full",_style.core),place,1.0)
+		if i<rank: _picture(canvas,art.tinted("gem_full",_accent),place,1.0)
 		else: _part(canvas,"gem_empty",place)
 
-## `picture` centred on `at` at its own size, darkened to `light`.
-func _picture(canvas: CanvasItem, picture: Texture2D, at: Vector2, light: float) -> void:
-	if picture!=null: canvas.draw_texture(picture,(at-(picture.get_size()/2.0).floor()).round(),Color(light,light,light))
+## `picture` centred on `at`, `zoom` times its own size, darkened to `light`.
+func _picture(canvas: CanvasItem, picture: Texture2D, at: Vector2, light: float, zoom := 1) -> void:
+	if picture==null: return
+	var extent := picture.get_size()*zoom
+	canvas.draw_texture_rect(picture,Rect2((at-(extent/2.0).floor()).round(),extent),false,Color(light,light,light))
 
-## Atlas sprite `id` centred on `at`, one canvas unit per art pixel, darkened to `light`.
-func _part(canvas: CanvasItem, id: String, at: Vector2, light := 1.0) -> void:
+## Atlas sprite `id` centred on `at`, `zoom` canvas units per art pixel, darkened to `light`.
+func _part(canvas: CanvasItem, id: String, at: Vector2, light := 1.0, zoom := 1) -> void:
 	var source := art.region(id)
 	if source.size==Vector2.ZERO: return
-	canvas.draw_texture_rect_region(art.textures.parts,Rect2((at-(source.size/2.0).floor()).round(),source.size),source,Color(light,light,light))
+	var extent := source.size*zoom
+	canvas.draw_texture_rect_region(art.textures.parts,Rect2((at-(extent/2.0).floor()).round(),extent),source,Color(light,light,light))
 
 func _brackets(canvas: CanvasItem, at: Vector2) -> void:
 	for corner: Vector2 in [Vector2(-1,-1),Vector2(1,-1),Vector2(-1,1),Vector2(1,1)]:

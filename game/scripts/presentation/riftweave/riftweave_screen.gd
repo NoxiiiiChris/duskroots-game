@@ -3,7 +3,8 @@ extends Control
 ## The Rissgeflecht as its own game screen (plan progression.md §6.2): the
 ## live world above with the figure standing on the ground, the tree hanging
 ## below it, a stop at the deep and a detail page with the tree as a strip,
-## where left and right walk the focused strand.
+## where left and right walk the focused strand, and the node's panel, which
+## Y, Space or a click turns.
 ## Opened by K or the pad's Back held (user 2026-10-15); the world runs on and
 ## the figure stands still and can be hit, which does not close the screen.
 ## The focus jumps from node to node; a stage is set or taken back on the
@@ -196,6 +197,7 @@ func _beat() -> void:
 		scroll = lerpf(_scroll_from,_stop_scroll(stop),float(_step)/float(SCROLL_STEPS))
 		page.position.y = -scroll
 		framing.target = feet_target()
+	if stop==Stop.DETAIL: detail.step()   # a running turn of the panel
 	if not growing.is_empty():
 		for id: String in growing.keys(): growing[id] = int(growing[id])+1
 		var shares := _shares()
@@ -213,6 +215,8 @@ func _shares() -> Dictionary:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _open: return
+	HintLine.note_event(get_tree(),event)
+	if stop==Stop.DETAIL: detail.follow_inputs()   # the icons follow the device
 	var answer := reader.read(event)
 	match answer[0]:
 		RiftweaveInput.Act.CLOSE: close()
@@ -223,12 +227,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		RiftweaveInput.Act.CORE:
 			if stop!=Stop.DETAIL: _show_focus(focus.core())   # the strip's core has no panel
 		RiftweaveInput.Act.POINT: _point(answer[1])
-		RiftweaveInput.Act.TAKE:
-			if answer[1]!=null and not _point(answer[1]): return
-			take()
-		RiftweaveInput.Act.REFUND:
-			if answer[1]!=null and not _point(answer[1]): return
-			refund()
+		RiftweaveInput.Act.TURN:
+			if stop==Stop.DETAIL: detail.turn()
+		RiftweaveInput.Act.TAKE,RiftweaveInput.Act.REFUND:
+			var act: int = answer[0]
+			if answer[1]!=null:
+				act = _click(act,answer[1])
+				if act==RiftweaveInput.Act.NONE: return
+			if act==RiftweaveInput.Act.TAKE: take()
+			elif act==RiftweaveInput.Act.REFUND: refund()
 		_: return
 	get_viewport().set_input_as_handled()
 
@@ -241,6 +248,19 @@ func _move(direction: Vector2) -> void:
 		focus_on(detail.beside(focus.current,1 if direction.x>0.0 else -1))
 	elif direction.y<0.0 and _step>=SCROLL_STEPS:
 		go_to(Stop.DEEP)
+
+## What a click of `act` (TAKE left, REFUND right) at `pointer` does: on a node
+## it focuses it and keeps its act; on the panel the left button turns it or
+## works its button (setting, or taking back on a full node). NONE: nothing there.
+func _click(act: int, pointer: Vector2) -> int:
+	if _point(pointer): return act
+	if stop!=Stop.DETAIL: return RiftweaveInput.Act.NONE
+	var on_panel := detail.panel.act_at(pointer)
+	if on_panel==RiftweaveInput.Act.TURN:
+		if act==RiftweaveInput.Act.TAKE: detail.turn()
+		return RiftweaveInput.Act.TURN
+	if on_panel==RiftweaveInput.Act.NONE: return RiftweaveInput.Act.NONE
+	return on_panel if act==RiftweaveInput.Act.TAKE else act
 
 ## Focuses the node under the pointer at `pointer` (the event's position, in
 ## the viewport); false when there is none.
@@ -261,7 +281,9 @@ func _show_stop() -> void:
 	var on_detail := stop==Stop.DETAIL
 	page.visible = not on_detail
 	detail.visible = on_detail
-	if on_detail: detail.show_state(progress,focus.current,_shares())
+	if on_detail:
+		detail.front()
+		detail.show_state(progress,focus.current,_shares())
 	page.set_focus(focus.current)
 
 func _show_focus(id: String) -> void:

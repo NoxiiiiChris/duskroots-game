@@ -29,6 +29,9 @@ const RUNE_GEM := 7.0                     # the gem's reach from the middle (a d
 const RUNE_GEM_RIM := 5.5
 ## An open node's ring round its socket: outer ink, element, inner ink (radii).
 const OPEN_RING := [33.0,32.0,30.0]
+## The pages' accent (stage and level lines, a lit stage gem; user 2026-10-15):
+## this far from the element's light tone toward its middle one, the mockups' green for nature.
+const ACCENT_MIX := 0.5
 
 var valid := false
 var textures: Dictionary = {}
@@ -89,6 +92,38 @@ func turned(id: String, colour: Variant = null) -> Texture2D:
 	_tinted[key] = ImageTexture.create_from_image(image)
 	return _tinted[key]
 
+## Frame `name` (slab, plaque, tablet, card: their compact nine-slice sources
+## and corners in parts.json) at `texels` size: corners kept, edges and face
+## tiled in whole runs, never stretched (the mockups' nine()). Made once per
+## frame and size, ahead of any opening; drawn at two canvas units per texel.
+func nine(name: String, texels: Vector2i) -> Texture2D:
+	var key := "nine|%s|%s" % [name,texels]
+	if _tinted.has(key): return _tinted[key]
+	var layout: Dictionary = parts.get("frames",{}).get(name,{})
+	var source := region(name+"_nine")
+	if source.size==Vector2.ZERO or layout.is_empty(): return null
+	if _parts_image==null: _parts_image = (textures.parts as Texture2D).get_image()
+	var whole := _parts_image.get_region(Rect2i(source))
+	var corner := int(layout.get("corner",0))
+	var size := Vector2i(maxi(texels.x,corner*2+1),maxi(texels.y,corner*2+1))
+	var out := Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+	var spans := [[0,corner,0],[corner,whole.get_width()-corner*2,1],[whole.get_width()-corner,corner,2]]
+	var rows := [[0,corner,0],[corner,whole.get_height()-corner*2,1],[whole.get_height()-corner,corner,2]]
+	for column: Array in spans:
+		for row: Array in rows:
+			var piece := Rect2i(column[0],row[0],column[1],row[1])
+			var from := Vector2i(_nine_start(column[2],corner,size.x),_nine_start(row[2],corner,size.y))
+			var to := Vector2i(_nine_start(column[2]+1,corner,size.x),_nine_start(row[2]+1,corner,size.y))
+			for y in range(from.y,to.y,piece.size.y):
+				for x in range(from.x,to.x,piece.size.x):
+					out.blit_rect(whole,Rect2i(piece.position,Vector2i(mini(piece.size.x,to.x-x),mini(piece.size.y,to.y-y))),Vector2i(x,y))
+	_tinted[key] = ImageTexture.create_from_image(out)
+	return _tinted[key]
+
+## Where part `part` of a nine-slice (0 corner, 1 run, 2 corner, 3 the end) starts along `length`.
+static func _nine_start(part: int, corner: int, length: int) -> int:
+	return [0,corner,length-corner,length][part]
+
 ## The rune disc of a node no root reaches, in whole pixels (made once).
 func rune_disc() -> Texture2D:
 	if _tinted.has("rune_disc"): return _tinted["rune_disc"]
@@ -107,6 +142,19 @@ func rune_disc() -> Texture2D:
 	_tinted["rune_disc"] = ImageTexture.create_from_image(image)
 	return _tinted["rune_disc"]
 
+## A disc of the page's ink `diameter` texels across, in whole texels (made
+## once per size): the ground of the imprint's seal.
+func ink_disc(diameter: int) -> Texture2D:
+	var key := "ink_disc|%d" % diameter
+	if _tinted.has(key): return _tinted[key]
+	var image := Image.create(diameter,diameter,false,Image.FORMAT_RGBA8)
+	var middle := Vector2(diameter,diameter)*0.5
+	for y in diameter:
+		for x in diameter:
+			if (Vector2(x+0.5,y+0.5)-middle).length()<=diameter*0.5: image.set_pixel(x,y,INK)
+	_tinted[key] = ImageTexture.create_from_image(image)
+	return _tinted[key]
+
 ## The ring round an open node's socket in `colour`, in whole pixels (made once per colour).
 func open_ring(colour: Color) -> Texture2D:
 	var key := "open_ring|"+colour.to_html()
@@ -121,6 +169,11 @@ func open_ring(colour: Color) -> Texture2D:
 			elif reach<=OPEN_RING[1]: image.set_pixel(x,y,colour)
 	_tinted[key] = ImageTexture.create_from_image(image)
 	return _tinted[key]
+
+## The accent of `element` (RiftFx.STYLES; no element: the neutral style's).
+static func accent(element: String) -> Color:
+	var style: Dictionary = RiftFx.STYLES.get(element,RiftFx.STYLES[""])
+	return (style.core as Color).lerp(style.mid,ACCENT_MIX)
 
 ## Where socket `id` sits on the root layer, in texels.
 func socket(id: String) -> Vector2:

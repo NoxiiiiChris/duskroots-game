@@ -6,8 +6,9 @@ extends Control
 ## the core under its feet, the world darkening in steps into the bed's soil,
 ## where the focused node's strand runs as a root, lit as far as its last
 ## grown node and growing there texel by texel, with its nodes, their names
-## (runes where no root reaches) and the focus. Redrawn when the state or the
-## focus changes, and on the beat while a root grows.
+## (runes where no root reaches), the focus, and the hints for changing the
+## strand and going back up (the device's input icons). Redrawn when the
+## state, the focus or the input device changes, and on the beat while a root grows.
 
 const HEIGHT := 256.0
 ## The live world shows at the left as far as this, and the figure's feet stand here.
@@ -27,6 +28,7 @@ const RUNE_ZOOM := 2
 const RUNE_LETTERS := 9
 const TITLE_AT := Vector2(24.0,30.0)
 const TITLE_SIZE := 24
+## The hints end here, the strand's left of the way back.
 const HINT_AT := Vector2(1416.0,32.0)
 const HINT_SIZE := 16
 const GREY := Color8(120,126,140)
@@ -74,12 +76,15 @@ func show_state(state: RiftweaveProgress, id: String, shares := {}) -> void:
 	growing = shares
 	branch = int(tree.branches_of(id)[0]) if tree.has_node_id(id) else 0
 	_lit = art.turned("root_vein",RiftFx.STYLES.get(state.element,RiftFx.STYLES[""]).core)
-	queue_redraw()
-	_words.queue_redraw()
+	redraw()
 
 func set_focus(id: String) -> void:
 	if id==focus or progress==null: return
 	show_state(progress,id,growing)
+
+func redraw() -> void:
+	queue_redraw()
+	_words.queue_redraw()
 
 ## Only the roots' growth (beat by beat); the words stay.
 func show_growth(shares: Dictionary) -> void:
@@ -161,6 +166,7 @@ func _draw() -> void:
 		if progress.node_state(ids[i])==RiftweaveProgress.State.DORMANT:   # runes are pixel art: drawn here, not with the words
 			var label := RiftweaveTree.text(tree.node(ids[i]).name,TranslationServer.get_locale())
 			RiftweaveTexts.runes(self,art,node_at(i)+Vector2(0,NAME_DROP),label.substr(0,RUNE_LETTERS),RUNE_ZOOM,GREY)
+	_hints(self,null,TranslationServer.get_locale())
 
 ## The part of root `piece` from `from` to `to` (canvas units along it), its start at `x`.
 func _piece(piece: Texture2D, x: float, from: float, to: float) -> void:
@@ -192,6 +198,14 @@ func _laid_bands() -> Array:
 		if inside.size.x>0.0 and inside.size.y>0.0: out.append([inside,band[1]])
 	return out
 
+## "[Q][E] Strang  ·  [↑] zurück zum Baum", ending at HINT_AT: the icons on
+## `pixels`, the words on `words` (one pass gives one of them).
+func _hints(pixels: CanvasItem, words: CanvasItem, language: String) -> void:
+	var back := RiftweaveKeys.hint(pixels,words,HINT_AT,"up",RiftweaveTree.text(tree.strings.get("HINT_TREE"),language),HINT_SIZE,GREY,1.0)
+	var dot := DuskrootTypography.SCREEN_REGULAR.get_string_size(DOT,HORIZONTAL_ALIGNMENT_LEFT,-1,HINT_SIZE).x
+	if words!=null: RiftweaveTexts.write(words,HINT_AT-Vector2(back+dot,0),DOT,HINT_SIZE,GREY,false)
+	RiftweaveKeys.hint(pixels,words,HINT_AT-Vector2(back+dot,0),"strand",RiftweaveTree.text(tree.strings.get("HINT_STRAND"),language),HINT_SIZE,GREY,1.0)
+
 ## The bed's texel row at the strip's top: ring III's layer's middle meets the strand.
 func soil_top() -> float:
 	var lines: Array = art.bed.get("lines",[0,0,0])
@@ -202,7 +216,7 @@ func _draw_words() -> void:
 	var language := TranslationServer.get_locale()
 	var title := RiftweaveTree.text(tree.title,language)+DOT+RiftweaveTree.text(tree.branches[branch].name,language)
 	RiftweaveTexts.write(_words,TITLE_AT,title,TITLE_SIZE,RiftweaveArt.PALE,true)
-	RiftweaveTexts.write(_words,HINT_AT,RiftweaveTree.text(tree.strings.get("STRIP_HINT"),language),HINT_SIZE,GREY,false,1.0)
+	_hints(null,_words,language)
 	var ids := strand()
 	for i in ids.size():
 		if progress.node_state(ids[i])==RiftweaveProgress.State.DORMANT: continue   # in runes, on the strip itself

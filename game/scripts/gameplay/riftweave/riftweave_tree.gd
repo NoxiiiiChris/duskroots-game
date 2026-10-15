@@ -1,8 +1,9 @@
 class_name RiftweaveTree
 extends RefCounted
 ## The Rissgeflecht's static data (plan progression.md §6.1 and §6.2): branches,
-## nodes with their stages, seams, spells, the core's ranks, the turning ring's
-## lens seats, the spell levels and the texts in every language. Read once from
+## nodes with their stages, seams, spells and their casting forms, the core's
+## ranks, the turning ring's lens seats, the spell levels and the texts in
+## every language. Read once from
 ## res://data/riftweave/riftweave.json, which tools/riftweave/tree_data.py
 ## writes from the prototype's one source and checks against the art version.
 ## Read-only and shared; a player's state is a RiftweaveProgress. Loaded through
@@ -25,6 +26,8 @@ var rings := 0
 var branches: Array = []
 var nodes: Dictionary = {}
 var spells: Dictionary = {}
+## casting form id -> its entry (name, how, mastery)
+var forms: Dictionary = {}
 var lenses: Array = []
 var core_ranks: Array = []
 var spell_levels: Array = []
@@ -50,6 +53,12 @@ func node(id: String) -> Dictionary:
 
 func has_node_id(id: String) -> bool:
 	return nodes.has(id)
+
+func spell(id: String) -> Dictionary:
+	return spells.get(id,{})
+
+func form(id: String) -> Dictionary:
+	return forms.get(id,{})
 
 ## Every stage of every node: no player holds more points than this.
 func total_stages() -> int:
@@ -103,9 +112,13 @@ func _read(value: Variant) -> String:
 		if not branch is Dictionary or not branch.get("id") is String or not branch.get("deeds") is Array or branch.deeds.size()!=rings-1:
 			return "every branch needs an id and a deed per ring after the first"
 	for id: String in spells:
-		var spell: Variant = spells[id]
-		if not spell is Dictionary or not spell.get("source") is Dictionary or not spell.get("form") is String:
+		var record: Variant = spells[id]
+		if not record is Dictionary or not record.get("source") is Dictionary or not record.get("form") is String:
 			return "spell %s needs a source and a casting form" % id
+	if not value.get("forms",[]) is Array: return "the casting forms are a list"
+	for entry: Variant in value.get("forms",[]):
+		if not entry is Dictionary or not entry.get("id") is String: return "every casting form needs an id"
+		forms[entry.id] = entry
 	if core_ranks.is_empty() or not _rows(core_ranks,["at","lenses","slots"]) or int(core_ranks[0].at)!=0:
 		return "every core rank needs at, lenses and slots, the first at 0 stages"
 	if spell_levels.is_empty() or not _rows(spell_levels,["uses"]): return "every spell level needs its uses"
