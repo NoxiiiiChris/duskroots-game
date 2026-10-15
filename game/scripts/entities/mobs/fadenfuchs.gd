@@ -94,6 +94,8 @@ var state := State.IDLE
 ## steps (by its feet), an occasional call.
 var _voice := CreatureVoice.new({"WARY": &"sfx_cr_fox_flee", "CURIOUS": &"sfx_cr_fox_sniff", "POUNCE": &"sfx_cr_fox_idle"},
 	&"sfx_cr_fox_step",0.0,&"sfx_cr_fox_idle",PackedStringArray(["IDLE","WANDER"]),14.0,30.0)
+## Its yelp when a blow takes health (user 2026-10-15).
+const HURT_SOUND := &"sfx_cr_fox_hurt"
 var facing := "south"
 ## Its walk by the gaits and its paws on the ground.
 var walker: GaitWalker
@@ -141,6 +143,7 @@ var _gait := GAIT_WALK
 func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, is_juvenile: bool = false) -> void:
 	entity = record
 	vitals = EnduringVitals.new(record)
+	_voice.hurt_id = HURT_SOUND
 	player = local_player
 	ground_probe = ground
 	rng_state = seed_value|1
@@ -264,7 +267,9 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	contact.knock(from,push)
 	rest_phase = ""
 	state = State.WARY
-	return vitals.take(amount,element)
+	var taken := vitals.take(amount,element)
+	if taken>0.0: _voice.hurt(self)
+	return taken
 
 ## Whether a blow of `source` passes it by (WorldImpacts): a companion's player's.
 func spared_by(source: Node) -> bool:

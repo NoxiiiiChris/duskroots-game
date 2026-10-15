@@ -16,6 +16,7 @@ const DELTA := 0.1
 const TOLERANCE := 0.001
 ## A blow lands on one body only: right on it, this wide (m).
 const BLOW_REACH := 0.3
+const SFX_CATALOGUE := "res://data/audio/sfx_catalogue.json"
 
 var failures: Array[String] = []
 var checks := 0
@@ -114,6 +115,9 @@ func _animals() -> void:
 		var label: String = kind.label
 		var record: Entity = animal.entity
 		_check(record.damaged.get_connections().size()==2,"%s: its numbers and its bar are registered" % label)
+		var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(SFX_CATALOGUE))
+		var cry: StringName = animal._voice.hurt_id
+		_check(not cry.is_empty() and catalogue is Dictionary and (catalogue as Dictionary).has(str(cry)),"%s: a blow that hurts it cries %s, a sound of the catalogue" % [label,cry])
 		bars.step(DELTA,animal.global_position)
 		_check(not _shows(bars,record),"%s: no bar before its first blow" % label)
 		var blow := {"at":animal.global_position,"reach":BLOW_REACH,"damage":12.0,"push":1.0,"element":"nature","source":hero,"player":false}

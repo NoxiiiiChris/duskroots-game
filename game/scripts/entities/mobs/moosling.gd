@@ -94,6 +94,8 @@ var state := State.IDLE
 ## A8 sounds: startle, curiosity and joy on state changes, soft steps, murmurs.
 var _voice := CreatureVoice.new({"WARY": &"sfx_cr_moos_startle", "CURIOUS": &"sfx_cr_moos_idle", "FOLLOW": &"sfx_cr_moos_happy"},
 	&"sfx_cr_moos_walk",0.0,&"sfx_cr_moos_idle",PackedStringArray(["IDLE","WANDER"]),8.0,18.0)
+## Its whimper when a blow takes health (user 2026-10-15).
+const HURT_SOUND := &"sfx_cr_moos_hurt"
 var facing := "south"
 ## Its walk by the gaits and its feet on the ground.
 var walker: GaitWalker
@@ -130,6 +132,7 @@ var tame_playing := false
 func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int) -> void:
 	entity = record
 	vitals = EnduringVitals.new(record)
+	_voice.hurt_id = HURT_SOUND
 	player = local_player
 	contact = ActorContact.new(self,BODY_RADIUS,ground)
 	Footfalls.follow(self,contact,WEIGHT)
@@ -253,7 +256,9 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	if vitals==null or contact==null or spared_by(attacker): return 0.0
 	contact.knock(from,push)
 	if state!=State.FOLLOW: state = State.WARY
-	return vitals.take(amount,element)
+	var taken := vitals.take(amount,element)
+	if taken>0.0: _voice.hurt(self)
+	return taken
 
 ## Whether a blow of `source` passes it by (WorldImpacts): a companion's player's.
 func spared_by(source: Node) -> bool:
