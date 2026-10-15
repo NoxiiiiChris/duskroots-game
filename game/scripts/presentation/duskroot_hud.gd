@@ -43,8 +43,9 @@ const MOVE_SPEED := 0.5
 const AGITATION_CALM := 0.9
 ## The liquid's shader takes an agitation in these steps.
 const AGITATION_STEPS := 16.0
-## The vials rock out of step with each other.
+## The vials rock out of step with each other, and the experience bar with them.
 const VIAL_PHASE := 1.3
+const XP_PHASE := 4.1
 ## From this distance to the origin (m) the plaque shows whole coordinates.
 const PLACE_DECIMAL_LIMIT := 1000.0
 
@@ -59,6 +60,8 @@ var plaque: HudClockPlaque
 var face: TextureRect
 var face_material: ShaderMaterial
 var vials: Array[ColorRect] = []
+## The experience bar's liquid (user 2026-10-15), over the art's frame.
+var xp_fill: TextureRect
 var pixel_scale := 2
 var last_state: Dictionary = {}
 var active_night_factor := 0.0
@@ -72,6 +75,9 @@ var _seen_xp := -1
 var _shares: Array[float] = [-1.0,-1.0,-1.0]
 var _agitation: Array[float] = [0.0,0.0,0.0]
 var _agitation_sent: Array[float] = [-1.0,-1.0,-1.0]
+var _xp_share := -1.0
+var _xp_agitation := 0.0
+var _xp_agitation_sent := -1.0
 var _portrait_frames: SpriteFrames
 var _clip := ""
 var _frame := 0
@@ -130,6 +136,16 @@ func build() -> void:
 	art = HudVitalsArt.new()
 	art.name = "Art"
 	output.add_child(art)
+	# The experience bar's liquid stands over the art's frame, tinted by the
+	# element (apply_entity_projection); missing art leaves it hidden.
+	xp_fill = TextureRect.new()
+	xp_fill.name = "Experience"
+	xp_fill.texture = BarParts.part(BarParts.XP_FILL)
+	xp_fill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	xp_fill.stretch_mode = TextureRect.STRETCH_SCALE
+	xp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	xp_fill.material = BarParts.liquid(HudVitalsArt.PAPER,false,XP_PHASE)
+	art.add_child(xp_fill)
 	plaque = HudClockPlaque.new()
 	plaque.name = "ClockPlaque"
 	output_layer.add_child(plaque)
@@ -204,6 +220,10 @@ func apply_layout() -> void:
 	for index in vials.size():
 		vials[index].size = Vector2.ONE*HudVitalsArt.VIAL*p
 		vials[index].position = ((HudVitalsArt.VIAL_CENTRES[index] as Vector2)-Vector2.ONE*HudVitalsArt.VIAL*0.5)*p
+	var xp := HudVitalsArt.xp_fill_rect()
+	xp_fill.visible = xp.has_area() and xp_fill.texture!=null
+	xp_fill.position = xp.position*p
+	xp_fill.size = xp.size*p
 	# The plaque keeps the top right corner; it steps to the left one when
 	# the player moved the vitals there.
 	plaque.pixel = pixel_scale
@@ -272,6 +292,12 @@ func _step_liquid(delta: float) -> void:
 		if is_equal_approx(stepped,_agitation_sent[index]): continue
 		_agitation_sent[index] = stepped
 		(vials[index].material as ShaderMaterial).set_shader_parameter("agitation",stepped)
+	if xp_fill==null: return
+	_xp_agitation = maxf(MOVE_AGITATION if moving else 0.0,_xp_agitation-AGITATION_CALM*delta)
+	var xp_stepped := roundf(_xp_agitation*AGITATION_STEPS)/AGITATION_STEPS
+	if not is_equal_approx(xp_stepped,_xp_agitation_sent):
+		_xp_agitation_sent = xp_stepped
+		(xp_fill.material as ShaderMaterial).set_shader_parameter("agitation",xp_stepped)
 
 ## Level, XP and the element accent (level text, XP bar).
 func apply_entity_projection(view: Dictionary) -> void:
@@ -280,14 +306,26 @@ func apply_entity_projection(view: Dictionary) -> void:
 	art.accent = view.palette.get("hud",HudVitalsArt.PAPER)
 	art.level = int(view.level)
 	var next := int(view.xp_next)
-	art.xp_share = 1.0 if next<=0 else float(view.xp)/float(next)
+	var share := 1.0 if next<=0 else clampf(float(view.xp)/float(next),0.0,1.0)
+	# Experience gained stirs the bar's liquid like a vial's.
+	if _xp_share>=0.0 and not is_equal_approx(share,_xp_share):
+		_xp_agitation = minf(1.0,_xp_agitation+AGITATION_KICK+absf(share-_xp_share)*AGITATION_PER_SHARE)
+	_xp_share = share
+	var liquid := xp_fill.material as ShaderMaterial
+	liquid.set_shader_parameter("level",share)
+	liquid.set_shader_parameter("tint",art.accent)
 	art.queue_redraw()
+
+## The experience bar's share as its liquid shows it (-1 before the first projection).
+func xp_share() -> float:
+	return _xp_share
 
 ## A closed world forgets its progress, so the next one starts silent.
 func forget_progress() -> void:
 	_seen_level = -1
 	_seen_xp = -1
 	_shares = [-1.0,-1.0,-1.0]
+	_xp_share = -1.0
 	# Another world may stand at the same revisions with other values.
 	last_state.clear()
 	entity_revision_seen = -1

@@ -196,3 +196,20 @@ func _layout(hud: DuskrootHud) -> void:
 	check(is_equal_approx(hud.plaque.position.x,DuskrootHud.MARGIN),"the plaque steps to the left when the panel takes its corner")
 	hud.set_corner(DuskrootHud.Corner.BOTTOM_LEFT)
 	hud.apply_layout()
+	_experience(hud)
+
+## The experience bar (bars/v1, user 2026-10-15): its liquid stands in the
+## frame's track on whole pixels, follows the share and takes the element's colour.
+func _experience(hud: DuskrootHud) -> void:
+	var rect := HudVitalsArt.xp_fill_rect()
+	var p := float(hud.pixel_scale)
+	check(rect.has_area() and hud.xp_fill.visible and hud.xp_fill.position.is_equal_approx(rect.position*p) and hud.xp_fill.size.is_equal_approx(rect.size*p),"the experience liquid stands in its frame's track")
+	check(is_equal_approx(fmod(rect.position.x*p,1.0),0.0) and is_equal_approx(fmod(rect.size.x*p,1.0),0.0),"on whole screen pixels")
+	check(rect.end.x<=HudVitalsArt.STATUS_AT.x and rect.end.y<=HudVitalsArt.SIZE.y,"the bar stays clear of the status icons, inside the panel")
+	var accent := Color("6ece5c")
+	hud.apply_entity_projection({"level":3,"xp":30,"xp_next":120,"palette":{"hud":accent}})
+	var liquid := hud.xp_fill.material as ShaderMaterial
+	check(is_equal_approx(hud.xp_share(),0.25) and is_equal_approx(float(liquid.get_shader_parameter("level")),0.25),"the liquid stands at the share of the next level")
+	check((liquid.get_shader_parameter("tint") as Color).is_equal_approx(accent) and liquid.shader==BarParts.LIQUID_SHADER,"tinted by the element, the shared bar liquid")
+	hud.apply_entity_projection({"level":3,"xp":60,"xp_next":120,"palette":{"hud":accent}})
+	check(is_equal_approx(hud.xp_share(),0.5),"experience gained raises it")

@@ -1,0 +1,70 @@
+{
+ "version": 1,
+ "parts": {
+  "load_frame": [
+   206,
+   13
+  ],
+  "load_fill": [
+   178,
+   4
+  ],
+  "load_crystal": [
+   14,
+   27
+  ],
+  "load_mark_dull": [
+   8,
+   13
+  ],
+  "load_mark_lit": [
+   8,
+   13
+  ],
+  "xp_frame": [
+   125,
+   14
+  ],
+  "xp_fill": [
+   103,
+   6
+  ]
+ },
+ "source": {
+  "file": "2026-10-15_codex_L1_r1.png",
+  "sha256": "4dd095038bb3b57e0d3d21439a365dbd953058fe56c6e566b90908ae03dddaaf"
+ },
+ "more_sources": [
+  {
+   "file": "2026-10-15_codex_X1_r1.png",
+   "sha256": "e2e9fb45de6aa0e321f049f9fdabbad068e85f5804281cc2babd5acd7a57bf72"
+  }
+ ],
+ "sha256": {
+  "load_frame.png": "2b64c96a51f477d0344d83c425be0fc8bb943f77f71cb7fc0c39fcfef893a103",
+  "load_fill.png": "1ce4d97aae9955b6f4737c8e7cb3a4b631efc51a4e60891020a75245da2eba40",
+  "load_crystal.png": "c381411213bc300268f3ed416c30796148036b23a5b85cc11f9a4f74d03c12b3",
+  "load_mark_dull.png": "7104d2f03e6224b31a354e7a680eda0a7120cd84eba635439c0bcc179ddfa936",
+  "load_mark_lit.png": "2eab18d02ad1d146da4f99594563dc71f4054946d209482ce6448ad9d7f7e762",
+  "xp_frame.png": "29f9ed73c8b7342061a5e3871a2737a861a9dd6df977cb6413b117ae5317701d",
+  "xp_fill.png": "3132ac337fc954caa47ffc29fdae0495715b9a1f28903326d3ca43ed9c6e55ae"
+ },
+ "tracks": {
+  "load": [
+   14,
+   5,
+   178,
+   4
+  ],
+  "xp": [
+   11,
+   4,
+   103,
+   6
+  ]
+ },
+ "variants": {
+  "load": "A",
+  "xp": "A"
+ }
+}
