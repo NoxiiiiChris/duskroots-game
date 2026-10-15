@@ -39,6 +39,8 @@ const PALETTES := {
 ## Glass lets a little of the world through (user: "not overdone").
 const OPACITY := {"glass":0.8}
 const PATTERN_PX := 16
+## A tile's mean channel counts at least this much for a tint (_tint).
+const MEAN_FLOOR := 0.02
 const PATTERN_METRES := 0.5
 static var _cache := {}
 
@@ -46,13 +48,14 @@ static func material(key: String) -> Material:
 	if _cache.has(key): return _cache[key]
 	var parts := key.split(":")
 	var id := parts[1]
-	var result: Material = _top(id) if parts[0]=="mtop" else _side(id)
+	var result: Material = _top(id) if parts[0]=="mtop" else (_wall(id) if parts[0]=="mwall" else _side(id))
 	_cache[key] = result
 	return result
 
 static func _top(id: String) -> ShaderMaterial:
 	var result := ShaderMaterial.new()
-	result.shader = load(TOP_SHADER) if not OPACITY.has(id) else _translucent_top(float(OPACITY[id]))
+	# A translucent top is blended and casts nothing: only the opaque one follows the cutaway.
+	TerrainCastShaders.give(result,load(TOP_SHADER) if not OPACITY.has(id) else _translucent_top(float(OPACITY[id])))
 	if PACK_TOPS.has(id):
 		result.set_shader_parameter("tile",load(TerrainPresenter.PACK_DIR+PACK_TOPS[id]+"_top.png"))
 		result.set_shader_parameter("tile_metres",TerrainPresenter.TOP_TILE_METRES)
@@ -77,7 +80,7 @@ static func _translucent_top(opacity: float) -> Shader:
 static func _side(id: String) -> ShaderMaterial:
 	# The side shader (A4): the StandardMaterial3D look plus the housing cutaway.
 	var result := ShaderMaterial.new()
-	result.shader = load(TerrainPresenter.SIDE_SHADER) if not OPACITY.has(id) else _translucent_side(float(OPACITY[id]))
+	TerrainCastShaders.give(result,load(TerrainPresenter.SIDE_SHADER) if not OPACITY.has(id) else _translucent_side(float(OPACITY[id])))
 	if PACK_SIDES.has(id):
 		result.set_shader_parameter("albedo_texture",load(TerrainPresenter.PACK_DIR+PACK_SIDES[id]+"_side.png"))
 	else:
@@ -85,6 +88,33 @@ static func _side(id: String) -> ShaderMaterial:
 		# Wall UVs run 1 per 2 m (TerrainContourMesher): 16 px per 0.5 m.
 		result.set_shader_parameter("uv1_scale",Vector3(4,4,1))
 	return result
+
+## "mwall:<id>" (A4.8 tunnels, TerrainHollowMesh): the material's ground
+## texture on a hollow's walls and ceiling, UVs in TOP_TILE_METRES like the
+## floor it meets; materials without a pack tile keep their wall pattern.
+static func _wall(id: String) -> ShaderMaterial:
+	if not PACK_TOPS.has(id): return _side(id)
+	var result := ShaderMaterial.new()
+	TerrainCastShaders.give(result,load(TerrainPresenter.SIDE_SHADER))
+	var tile: Texture2D = load(TerrainPresenter.PACK_DIR+PACK_TOPS[id]+"_top.png")
+	result.set_shader_parameter("albedo_texture",tile)
+	if RECOLOUR.has(id): result.set_shader_parameter("albedo",_tint(tile,RECOLOUR[id]))
+	return result
+
+## The tint that brings a tile's mean colour to `colour` (the side shader
+## multiplies; the top shader's recolour blends toward its colour instead).
+static func _tint(tile: Texture2D, colour: Color) -> Color:
+	var image := tile.get_image()
+	if image==null or image.is_empty(): return colour
+	if image.is_compressed(): image.decompress()
+	var sum := Vector3.ZERO
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			var texel := image.get_pixel(x,y).srgb_to_linear()
+			sum += Vector3(texel.r,texel.g,texel.b)
+	var mean := sum/float(image.get_width()*image.get_height())
+	var goal := colour.srgb_to_linear()
+	return Color(minf(goal.r/maxf(mean.x,MEAN_FLOOR),1.0),minf(goal.g/maxf(mean.y,MEAN_FLOOR),1.0),minf(goal.b/maxf(mean.z,MEAN_FLOOR),1.0)).linear_to_srgb()
 
 ## Translucent variant of the side shader (glass walls).
 static func _translucent_side(opacity: float) -> Shader:

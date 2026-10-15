@@ -13,6 +13,8 @@ const FALLBACK := "grass"
 const DRY_MARGIN := 0.01
 ## Surface of a world prop's paving (WorldGait.on_paving).
 const PAVING_SURFACE := "stone"
+## A tunnel's floor in a material without a surface of its own.
+const HOLLOW_SURFACE := "stone"
 const MATERIAL_SURFACE := {
 	"earth": "earth", "clay": "earth", "fibre": "earth",
 	"stone": "stone", "cobblestone": "stone", "stone_brick": "stone", "brick": "stone",
@@ -32,6 +34,9 @@ static func at(world: GeneratedWorld, position: Vector3) -> String:
 	if world==null or world.authority==null: return FALLBACK
 	if is_water(world,position): return "water"
 	var column := TerrainEdits.column_at(position.x,position.z)
+	# In a tunnel: the material its floor is cut into.
+	var hollow := world.ground.hollow_at(position)
+	if not hollow.is_empty(): return MATERIAL_SURFACE.get(world.authority.material_at(column,hollow[0]),HOLLOW_SURFACE)
 	var terrain_top: int = world.authority.height(column)
 	if world.builds!=null:
 		var floor := HousingRooms.floor_at(world.builds,position)

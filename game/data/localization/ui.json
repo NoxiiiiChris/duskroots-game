@@ -591,6 +591,14 @@
   "en": "World seed: %s",
   "de": "Welt-Seed: %s"
  },
+ "SET_GROUP_DISPLAY": {
+  "en": "Display",
+  "de": "Anzeige"
+ },
+ "SET_GROUP_QUALITY": {
+  "en": "Quality",
+  "de": "Qualität"
+ },
  "SET_GROUP_KEYS": {
   "en": "Keyboard and mouse",
   "de": "Tastatur und Maus"
@@ -654,6 +662,10 @@
  "SET_FPS_N": {
   "en": "%d FPS",
   "de": "%d FPS"
+ },
+ "SET_FPS_SCREEN": {
+  "en": "Automatic",
+  "de": "Automatisch"
  },
  "SET_FPS_UNLIMITED": {
   "en": "Unlimited",
@@ -770,6 +782,46 @@
  "SET_VOLUME": {
   "en": "Master volume",
   "de": "Gesamtlautstärke"
+ },
+ "SET_QUALITY_PRESET": {
+  "en": "Preset",
+  "de": "Voreinstellung"
+ },
+ "SET_QUALITY_HIGH": {
+  "en": "High",
+  "de": "Hoch"
+ },
+ "SET_QUALITY_MEDIUM": {
+  "en": "Medium",
+  "de": "Mittel"
+ },
+ "SET_QUALITY_LOW": {
+  "en": "Low",
+  "de": "Niedrig"
+ },
+ "SET_QUALITY_OWN": {
+  "en": "Own",
+  "de": "Eigene"
+ },
+ "SET_RENDER_RESOLUTION": {
+  "en": "Render resolution",
+  "de": "Render-Auflösung"
+ },
+ "SET_RENDER_RESOLUTION_NOTE": {
+  "en": "High draws the world in your screen's own pixels. Medium and Low draw it in a half and a third of them, with larger pixels, and run faster.",
+  "de": "Hoch zeichnet die Welt in den Pixeln deines Bildschirms. Mittel und Niedrig zeichnen sie mit der Hälfte und einem Drittel davon, mit größeren Pixeln, und laufen schneller."
+ },
+ "SET_TERRAIN_SHADOWS": {
+  "en": "Terrain shadows",
+  "de": "Geländeschatten"
+ },
+ "SET_TERRAIN_SHADOWS_NOTE": {
+  "en": "High casts the terrain's shadow from every stone. Medium and Low cast it from simpler walls and run faster.",
+  "de": "Hoch wirft den Geländeschatten aus jedem Stein. Mittel und Niedrig werfen ihn aus einfacheren Wänden und laufen schneller."
+ },
+ "SET_SHOW_FPS": {
+  "en": "Show frame rate",
+  "de": "Bildrate anzeigen"
  },
  "SET_VSYNC": {
   "en": "VSync",
@@ -1592,8 +1644,8 @@
   "de": "Fokusform"
  },
  "WHEEL_FORM_STRIKE": {
-  "en": "Rift slash",
-  "de": "Rissschnitt"
+  "en": "Rift strike",
+  "de": "Rissschlag"
  },
  "WHEEL_FORM_BLADE": {
   "en": "Blade",
@@ -1638,5 +1690,73 @@
  "WHEEL_DEPTH": {
   "en": "Depth",
   "de": "Tiefe"
+ },
+ "MAT_COPPER": {
+  "en": "Copper",
+  "de": "Kupfer"
+ },
+ "MAT_IRON": {
+  "en": "Iron",
+  "de": "Eisen"
+ },
+ "MAT_SILVER": {
+  "en": "Silver",
+  "de": "Silber"
+ },
+ "MAT_DUSK_ORE": {
+  "en": "Dusk Ore",
+  "de": "Dämmererz"
+ },
+ "MAT_GLOW_DUST": {
+  "en": "Glow Dust",
+  "de": "Glühstaub"
+ },
+ "MAT_SPIDER_SILK": {
+  "en": "Spider Silk",
+  "de": "Spinnseide"
+ },
+ "FIND_CRYSTAL": {
+  "en": "Crystal",
+  "de": "Kristall"
+ },
+ "FIND_FUNGUS": {
+  "en": "Glow Fungus",
+  "de": "Leuchtpilz"
+ },
+ "FIND_PLANT": {
+  "en": "Glow Plant",
+  "de": "Leuchtpflanze"
+ },
+ "CREATURE_GLUTKAEFER": {
+  "en": "Ember Beetle",
+  "de": "Glutkäfer"
+ },
+ "CREATURE_EISSCHNEPFE": {
+  "en": "Ice Snipe",
+  "de": "Eisschnepfe"
+ },
+ "CREATURE_KIESELMOLCH": {
+  "en": "Pebble Newt",
+  "de": "Kiesel-Molch"
+ },
+ "CREATURE_ERZKNACKER": {
+  "en": "Ore Cracker",
+  "de": "Erzknacker"
+ },
+ "CREATURE_HOHLSPINNE": {
+  "en": "Hollow Spider",
+  "de": "Hohlspinne"
+ },
+ "CREATURE_GLIMMFALTER": {
+  "en": "Glimmer Moth",
+  "de": "Glimmfalter"
+ },
+ "CREATURE_SLIME": {
+  "en": "Slime",
+  "de": "Schleim"
+ },
+ "CREATURE_ELEMENTAL_EARTH": {
+  "en": "Rubble Warden",
+  "de": "Geröllwächter"
  }
 }

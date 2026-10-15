@@ -88,7 +88,7 @@ func run() -> void:
 	await CoverSpot.go(self,app,Vector3(floor.x,float(world.authority.height(centre))*TerrainEdits.STEP_METRES,floor.y))
 	await _shoot("pit")
 	print("pit view: %s" % world.structure_view.depth_view.view)
-	RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO)
+	CutawayGlobals.put(CutawayGlobals.VIEW_BAND,Vector4.ZERO)
 	await _shoot("pit_off",8)
 	quit(0)
 

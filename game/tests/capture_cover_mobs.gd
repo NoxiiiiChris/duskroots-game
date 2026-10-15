@@ -121,7 +121,7 @@ func _creature(kind: String) -> Node3D:
 		_:
 			var mob: FragmentMob = {"glutkaefer":Glutkaefer,"eisschnepfe":Eisschnepfe,"kieselmolch":Kieselmolch}[kind].new()
 			entity.primary_element = AncientRegistry.fragment_element(kind)
-			mob.configure(entity,app.player,ground,1)
+			mob.configure(entity,app.player,ground,1,Vector3.ZERO)
 			world.add_child(mob)
 			node = mob
 	node.set_physics_process(false)

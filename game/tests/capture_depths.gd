@@ -114,7 +114,7 @@ func run() -> void:
 				print("Captured ",path," at ",spot[0]," (player at ",app.player.position,")")
 			_show({})
 			if pairs:
-				RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO)
+				CutawayGlobals.put(CutawayGlobals.VIEW_BAND,Vector4.ZERO)
 				for i in range(LOOK_FRAMES): await process_frame
 				await RenderingServer.frame_post_draw
 				var off := "%s/seed_%s_%s_view_off.png" % [directory,seed_text,name.replace(":","_")]

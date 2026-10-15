@@ -7,6 +7,10 @@ extends RefCounted
 ## low edges as flat faces), coincident walls merged, rock flattened next to
 ## edits. Static helpers on a mesher; pure data.
 
+## The sample slots read here (TerrainSample).
+const S_POINT := TerrainSample.POINT
+const S_EDITED := TerrainSample.EDITED
+const S_LEVEL := TerrainSample.LEVEL
 const CELL := TerrainContourMesher.CELL
 const STEP := TerrainContourMesher.STEP
 const FINE := TerrainContourMesher.FINE
@@ -50,6 +54,8 @@ const DEEP_PROBES: Array[float] = [0.5,1.5]
 ## where an edit meets a cliff or nested levels share an edge) show as one
 ## wall on the lowest line, so the rock runs from the real foot to the real
 ## rim with one fringe instead of stacked walls.
+## The mouths of hollows behind a wall are cut out of both
+## (TerrainHollowMesh.cut, A4.8 tunnels).
 ## `ground`: lowest level in this triangle (see collision).
 ## `corners`: the triangle's samples (the field normals of natural rock).
 static func build(m: TerrainContourMesher, polygon: Array, walls: Array, ground: float, corners: Array) -> void:
@@ -57,16 +63,20 @@ static func build(m: TerrainContourMesher, polygon: Array, walls: Array, ground:
 	for wall: Array in walls:
 		var line := crossing(polygon,int(wall[0]))
 		if line.is_empty(): continue
-		collision(m,line,float(wall[1]),float(wall[2]),ground)
+		for part: Array in TerrainHollowMesh.cut(m,line,float(wall[1]),float(wall[2])): collision(m,line,part[0],part[1],ground)
 		# A fall hangs from its own wall's top, also where the walls above it
 		# show as one (a bank standing right on the lip).
 		if m.stream_zone.has(Vector2i(floori(line.mid.x/CELL),floori(line.mid.y/CELL))): TerrainContourStream.fall(m,line,int(wall[2]))
 		if not run.is_empty() and coincide(run.line,line):
 			run.top = float(wall[2])
 			continue
-		if not run.is_empty(): look(m,run.line,run.bottom,run.top,run.level,corners)
+		if not run.is_empty(): _looks(m,run,corners)
 		run = {"line":line,"bottom":float(wall[1]),"top":float(wall[2]),"level":int(wall[2])}
-	if not run.is_empty(): look(m,run.line,run.bottom,run.top,run.level,corners)
+	if not run.is_empty(): _looks(m,run,corners)
+
+## The look of a run of coincident walls, mouths left open.
+static func _looks(m: TerrainContourMesher, run: Dictionary, corners: Array) -> void:
+	for part: Array in TerrainHollowMesh.cut(m,run.line,run.bottom,run.top): look(m,run.line,part[0],part[1],run.level,corners)
 
 ## Where field `index` crosses the triangle: {p0, p1 (x, z), edges ([i, t]
 ## per end: from corner i toward the next), normal (toward the low side),
@@ -175,8 +185,8 @@ static func look(m: TerrainContourMesher, line: Dictionary, bottom: float, top: 
 	var surface := TerrainPresenter._surface(biome)
 	var key := "side:"+TerrainPresenter._side_set(str(surface[0]))
 	var edited := false
-	for corner: Dictionary in corners:
-		if corner.edited: edited = true
+	for corner: Array in corners:
+		if corner[S_EDITED]: edited = true
 	# Every natural run from 0.5 m is rock; the rest stays flat.
 	var flat := []
 	var normals := []
@@ -186,7 +196,7 @@ static func look(m: TerrainContourMesher, line: Dictionary, bottom: float, top: 
 			continue
 		if normals.is_empty():
 			var gradients := []
-			for corner: Dictionary in corners: gradients.append(gradient(m,corner,level))
+			for corner: Array in corners: gradients.append(gradient(m,corner,level))
 			var edges: Array = line.edges
 			normals = [edge_normal(gradients,edges[0],normal),edge_normal(gradients,edges[1],normal)]
 		var rim := int(segment[1])
@@ -205,12 +215,14 @@ static func look(m: TerrainContourMesher, line: Dictionary, bottom: float, top: 
 		var s0 := float(segment[0])*STEP
 		var s1 := float(segment[1])*STEP
 		var part := [Vector3(p0.x,s1,p0.y),Vector3(p1.x,s1,p1.y),Vector3(p1.x,s0,p1.y),Vector3(p0.x,s0,p0.y)]
-		var built: bool = str(segment[2]).begins_with("mside:")
+		var soil: bool = str(segment[2]).begins_with(TerrainHollowMesh.GROUND_KEY)
+		var built: bool = soil or str(segment[2]).begins_with("mside:")
 		for tri: Array in [[part[0],part[1],part[2]],[part[0],part[2],part[3]]]:
 			var uvs := []
 			var colors := []
 			for point: Vector3 in tri:
-				uvs.append(Vector2((point.x if by_x else point.z)/CELL,(y1-point.y)/CELL))
+				var across := point.x if by_x else point.z
+				uvs.append(Vector2(across,-point.y)/TerrainPresenter.TOP_TILE_METRES if soil else Vector2(across/CELL,(y1-point.y)/CELL))
 				# Same foot-to-top gradient as one whole quad would get.
 				var t := clampf((point.y-y0)/maxf(height,0.001),0.0,1.0)
 				colors.append(built_foot.lerp(built_tone,t) if built else foot_tone.lerp(tone,t))
@@ -274,10 +286,11 @@ static func _fall_clearance(m: TerrainContourMesher, p: Vector2, n: Vector2, lev
 ## at `mid`, bottom up: the built column on either side that reaches the
 ## wall's top gives its layers ("mside:<id>"). Near edits (`edited`), steps
 ## outside the natural wall at this place were dug (or raised without a
-## material): they show what digging there yields (user 2026-09-29, "soil"):
-## the biome's earth, sand or snow near the surface ("mside:<id>",
-## MaterialRegistry.natural), and rock (`natural`) where that is stone.
-## Every other step is `natural`.
+## material): they show the material that lies there (user 2026-09-29 and
+## 2026-10-10): the biome's earth, sand or snow near the surface in that
+## material's ground texture, which runs on without a seam
+## (TerrainHollowMesh.GROUND_KEY, as a tunnel's walls), and the mountains'
+## rock (`natural`) where that is stone. Every other step is `natural`.
 static func segments(m: TerrainContourMesher, mid: Vector2, normal: Vector2, bottom: int, top: int, natural: String, edited: bool) -> Array:
 	var edit: Variant = null
 	for side: float in [-0.25,0.25]:
@@ -285,15 +298,15 @@ static func segments(m: TerrainContourMesher, mid: Vector2, normal: Vector2, bot
 		var candidate: Variant = m.fields.columns.get(Vector2i(floori(probe.x/COLUMN),floori(probe.y/COLUMN)))
 		if candidate!=null and (candidate as Vector3i).x>=top and ((candidate as Vector3i).y>>LAYER_SHIFT)!=0: edit = candidate
 	if edit==null and not edited: return [[bottom,top,natural]]
-	var low := int(m.fields.natural_at(mid+normal*NATURAL_PROBE).level)
-	var high := int(m.fields.natural_at(mid-normal*NATURAL_PROBE).level)
+	var low := int(m.fields.natural_at(mid+normal*NATURAL_PROBE)[S_LEVEL])
+	var high := int(m.fields.natural_at(mid-normal*NATURAL_PROBE)[S_LEVEL])
 	var biome := terrace_biome(m,mid-normal*TERRACE_PROBE,high)
 	var result := []
 	for step in range(bottom+1,top+1):
 		var key := natural if edit==null else step_key(edit,step,natural)
 		if key==natural and edited and (step<=low or step>high):
 			var material := MaterialRegistry.natural(biome,high,step)
-			if material!="stone": key = "mside:"+material
+			if material!="stone": key = TerrainHollowMesh.GROUND_KEY+material
 		if not result.is_empty() and result[-1][2]==key: result[-1][1] = step
 		else: result.append([step-1,step,key])
 	return result
@@ -308,8 +321,8 @@ static func edge_normal(gradients: Array, edge: Array, fallback: Vector2) -> Vec
 	return -slope.normalized() if slope.length_squared()>EPSILON*EPSILON else fallback
 
 ## Gradient of threshold field `level` at a sample (central differences).
-static func gradient(m: TerrainContourMesher, sample: Dictionary, level: int) -> Vector2:
-	var point: Vector2 = sample.point
+static func gradient(m: TerrainContourMesher, sample: Array, level: int) -> Vector2:
+	var point: Vector2 = sample[S_POINT]
 	var index := Vector2i(roundi(point.x*FINE/CELL),roundi(point.y*FINE/CELL))
 	return Vector2(m.fields.g(m.fields.sample_at(index+Vector2i(1,0)),level)-m.fields.g(m.fields.sample_at(index-Vector2i(1,0)),level),
 		m.fields.g(m.fields.sample_at(index+Vector2i(0,1)),level)-m.fields.g(m.fields.sample_at(index-Vector2i(0,1)),level))
@@ -331,6 +344,8 @@ static func step_key(edit: Vector3i, step: int, natural: String) -> String:
 ## ground a little way out on both sides: a total drop of CLIFF_LEVELS across
 ## that span makes every wall in it a railed cliff wall.
 static func cliff_across(m: TerrainContourMesher, mid: Vector2, normal: Vector2) -> bool:
-	var low := int(m.fields.evaluate(mid+normal*LEDGE_PROBE).level)
-	var high := int(m.fields.evaluate(mid-normal*LEDGE_PROBE).level)
-	return high-low>=CLIFF_LEVELS
+	var high := mid-normal*LEDGE_PROBE
+	var low := mid+normal*LEDGE_PROBE
+	# Most walls stand in ground whose cells span less than a cliff.
+	if m.fields.level_span(high,low)<CLIFF_LEVELS: return false
+	return m.fields.level_of(high)-m.fields.level_of(low)>=CLIFF_LEVELS

@@ -96,6 +96,7 @@ var waiting := false
 var _walk_clip := ""
 
 func _init() -> void:
+	fight_states = ["alert","hiss","chase","spit","bite"]
 	data_root = DATA_ROOT
 	pixel_size = PIXEL_SIZE
 	body_radius = BODY_RADIUS

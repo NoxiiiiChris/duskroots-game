@@ -139,7 +139,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
+	if (CUTAWAY_APPLIES && cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	// Screen-aligned texel grid (terrain_texel.gdshaderinc); drawn motifs
 	// (grass blades) stand upright on screen.
 	vec2 sp;

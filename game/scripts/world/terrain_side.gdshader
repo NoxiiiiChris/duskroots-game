@@ -18,7 +18,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
+	if (CUTAWAY_APPLIES && cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec4 tex = texture(albedo_texture, UV);
 	ALBEDO = tex.rgb * albedo.rgb * COLOR.rgb;
 	EMISSION = cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);

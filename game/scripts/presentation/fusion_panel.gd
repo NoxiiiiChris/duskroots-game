@@ -24,10 +24,17 @@ const SPARK := Color(0.86,1.0,0.96)
 const SOCKET := Vector2(134,41)
 const PLAQUE := Rect2(112,63,46,15)
 const TRAY_TOP := 96.0
-const CELL := Vector2(24,26)
-const COLUMNS := 10
-const RECIPE := Vector2(74,18)
+## Tray and recipes hold whole 48 px discs (user 2026-10-11): a tray cell with
+## the disc and its amount below, a recipe row with three discs and the signs
+## between them.
+const CELL := Vector2(26,34)
+const COLUMNS := 9
+const DISC_Y := 13.0
+const RECIPE := Vector2(82,26)
 const RECIPE_COLUMNS := 3
+const RECIPE_DISCS := [13.0,41.0,69.0]
+const RECIPE_SIGNS := [21.0,49.0]
+const RECIPE_SIGN_Y := 16.0
 const FUSE_RATE := 5.0
 const MESSAGE_SECONDS := 1.8
 const STREAM_SECONDS := 0.4
@@ -101,7 +108,7 @@ func fuse_once() -> Dictionary:
 		_stream = STREAM_SECONDS
 		sfx(&"sfx_fus_discovery" if result.discovered else &"sfx_fus_result")
 		if result.discovered: burst(SOCKET,8,MOTES,15.0)
-		if result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % _name(MaterialRegistry.result_of(result.recipe)))
+		if result.discovered: _say(DuskrootLocale.t("FUSION_NEW") % matter_name(MaterialRegistry.result_of(result.recipe)))
 	else:
 		sfx({"nothing":&"sfx_fus_wrong_pair","energy":&"sfx_rift_energy_empty"}.get(result.reason,&"sfx_ui_error"))
 		_say(DuskrootLocale.t({"nothing":"FUSION_NOTHING","energy":"TOOL_NO_ENERGY"}.get(result.reason,"FUSION_MATTER")))
@@ -111,9 +118,12 @@ func _say(value: String) -> void:
 	message = value
 	_message_time = MESSAGE_SECONDS
 
-static func _name(id: String) -> String:
-	if MaterialRegistry.is_element(id): return DuskrootLocale.t("ELEMENT_"+MaterialRegistry.element_of(id).to_upper())
-	return DuskrootLocale.t("MAT_"+id.to_upper())
+## A crucible names what lies in it, a recipe what it yields.
+func _tip(entry: Dictionary) -> String:
+	match str(entry.kind):
+		"slot": return matter_name(slots[int(entry.index)]) if not slots[int(entry.index)].is_empty() else ""
+		"recipe": return matter_name(MaterialRegistry.result_of(str(entry.id)))
+	return super._tip(entry)
 
 # --- Input -----------------------------------------------------------------------
 
@@ -255,9 +265,9 @@ func _draw_tray(items: Array[String], known: MatterMemory) -> void:
 		var rect := Rect2(at,CELL)
 		var entry := target("ingredient",rect,{"id":id})
 		var chosen := id in slots
-		icon(RiftUiArt.ingredient(id),at+Vector2(CELL.x*0.5,9),14.0,hovered(entry) or chosen,Color.WHITE if not chosen else Color(1,1,1,0.55))
+		icon(RiftUiArt.ingredient(id),at+Vector2(CELL.x*0.5,DISC_Y),14.0,hovered(entry) or chosen,Color.WHITE if not chosen else Color(1,1,1,0.55))
 		if not MaterialRegistry.is_element(id) and known!=null:
-			text(at+Vector2(0,CELL.y-2),_short(amount(known,id,chests)),HORIZONTAL_ALIGNMENT_CENTER,CELL.x,7,ACCENT if hovered(entry) else IDLE)
+			text(at+Vector2(0,CELL.y-1),_short(amount(known,id,chests)),HORIZONTAL_ALIGNMENT_CENTER,CELL.x,7,ACCENT if hovered(entry) else IDLE)
 
 ## Known recipes as icon equations: A + B = result.
 func _draw_recipes(known: MatterMemory) -> void:
@@ -277,11 +287,11 @@ func _draw_recipes(known: MatterMemory) -> void:
 		var hot := hovered(entry)
 		var pair: Array = MaterialRegistry.RECIPES[id].pair
 		var colour := ACCENT if hot else DIM
-		icon(RiftUiArt.ingredient(pair[0]),at+Vector2(9,9),11.0,hot)
-		text(at+Vector2(16,12),"+",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
-		icon(RiftUiArt.ingredient(pair[1]),at+Vector2(35,9),11.0,hot)
-		text(at+Vector2(42,12),"=",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
-		icon("mat_"+MaterialRegistry.result_of(id),at+Vector2(62,9),12.0,hot)
+		icon(RiftUiArt.ingredient(pair[0]),at+Vector2(RECIPE_DISCS[0],DISC_Y),11.0,hot)
+		text(at+Vector2(RECIPE_SIGNS[0],RECIPE_SIGN_Y),"+",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
+		icon(RiftUiArt.ingredient(pair[1]),at+Vector2(RECIPE_DISCS[1],DISC_Y),11.0,hot)
+		text(at+Vector2(RECIPE_SIGNS[1],RECIPE_SIGN_Y),"=",HORIZONTAL_ALIGNMENT_CENTER,12,7,colour,true)
+		icon("mat_"+MaterialRegistry.result_of(id),at+Vector2(RECIPE_DISCS[2],DISC_Y),12.0,hot)
 
 static func _short(amount: int) -> String:
 	return str(amount) if amount<1000 else ("%dk" % (amount/1000))

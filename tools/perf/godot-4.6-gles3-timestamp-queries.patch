@@ -1,0 +1,99 @@
+diff --git a/drivers/gles3/storage/utilities.cpp b/drivers/gles3/storage/utilities.cpp
+index b096a8a..b0cdedc 100644
+--- a/drivers/gles3/storage/utilities.cpp
++++ b/drivers/gles3/storage/utilities.cpp
+@@ -322,14 +322,25 @@ void Utilities::capture_timestamps_begin() {
+ }
+ 
+ void Utilities::capture_timestamp(const String &p_name) {
++	// Callers outside the driver only capture while something reads the result
++	// (`capturing_timestamps` or a viewport measuring its render time).
++	_capture_timestamp(p_name, true);
++}
++
++void Utilities::_capture_timestamp(const String &p_name, bool p_query_gpu) {
+ 	ERR_FAIL_COND(frames[frame].timestamp_count >= max_timestamp_query_elements);
+ 
++	// A GPU timestamp query can be expensive (Apple's OpenGL over Metal flushes
++	// the context and waits for the GPU), so it is only issued for a reader.
++	bool gpu_queried = false;
+ #ifdef GL_API_ENABLED
+-	if (RasterizerGLES3::is_gles_over_gl()) {
++	if (p_query_gpu && RasterizerGLES3::is_gles_over_gl()) {
+ 		glQueryCounter(frames[frame].queries[frames[frame].timestamp_count], GL_TIMESTAMP);
++		gpu_queried = true;
+ 	}
+ #endif // GL_API_ENABLED
+ 
++	frames[frame].timestamp_gpu_queried[frames[frame].timestamp_count] = gpu_queried;
+ 	frames[frame].timestamp_names[frames[frame].timestamp_count] = p_name;
+ 	frames[frame].timestamp_cpu_values[frames[frame].timestamp_count] = OS::get_singleton()->get_ticks_usec();
+ 	frames[frame].timestamp_count++;
+@@ -340,10 +351,20 @@ void Utilities::_capture_timestamps_begin() {
+ 	if (frames[frame].timestamp_count) {
+ #ifdef GL_API_ENABLED
+ 		if (RasterizerGLES3::is_gles_over_gl()) {
++			// A timestamp without a query reports the GPU time of the closest queried one
++			// (the next one for those leading the frame), so that differences stay valid.
++			uint64_t gpu_time = 0;
++			for (uint32_t i = 0; i < frames[frame].timestamp_count; i++) {
++				if (frames[frame].timestamp_gpu_queried[i]) {
++					glGetQueryObjectui64v(frames[frame].queries[i], GL_QUERY_RESULT, &gpu_time);
++					break;
++				}
++			}
+ 			for (uint32_t i = 0; i < frames[frame].timestamp_count; i++) {
+-				uint64_t temp = 0;
+-				glGetQueryObjectui64v(frames[frame].queries[i], GL_QUERY_RESULT, &temp);
+-				frames[frame].timestamp_result_values[i] = temp;
++				if (frames[frame].timestamp_gpu_queried[i]) {
++					glGetQueryObjectui64v(frames[frame].queries[i], GL_QUERY_RESULT, &gpu_time);
++				}
++				frames[frame].timestamp_result_values[i] = gpu_time;
+ 			}
+ 		}
+ #endif // GL_API_ENABLED
+@@ -354,11 +375,13 @@ void Utilities::_capture_timestamps_begin() {
+ 	frames[frame].timestamp_result_count = frames[frame].timestamp_count;
+ 	frames[frame].timestamp_count = 0;
+ 	frames[frame].index = Engine::get_singleton()->get_frames_drawn();
+-	capture_timestamp("Internal Begin");
++	// Read once per frame: the flag can be set from another thread.
++	frame_internal_gpu_queries = capturing_timestamps;
++	_capture_timestamp("Internal Begin", frame_internal_gpu_queries);
+ }
+ 
+ void Utilities::capture_timestamps_end() {
+-	capture_timestamp("Internal End");
++	_capture_timestamp("Internal End", frame_internal_gpu_queries);
+ 	frame = (frame + 1) % FRAME_COUNT;
+ }
+ 
+diff --git a/drivers/gles3/storage/utilities.h b/drivers/gles3/storage/utilities.h
+index 9e40d59..e75e355 100644
+--- a/drivers/gles3/storage/utilities.h
++++ b/drivers/gles3/storage/utilities.h
+@@ -186,6 +186,7 @@ public:
+ 		GLuint queries[MAX_QUERIES];
+ 		TightLocalVector<String> timestamp_names;
+ 		TightLocalVector<uint64_t> timestamp_cpu_values;
++		bool timestamp_gpu_queried[MAX_QUERIES] = {}; // Whether a GL query was issued for the timestamp.
+ 		uint32_t timestamp_count = 0;
+ 		TightLocalVector<String> timestamp_result_names;
+ 		TightLocalVector<uint64_t> timestamp_cpu_result_values;
+@@ -198,6 +199,7 @@ public:
+ 
+ 	Frame frames[FRAME_COUNT]; // Frames for capturing timestamps. We use 3 so we don't need to wait for commands to complete
+ 	uint32_t frame = 0;
++	bool frame_internal_gpu_queries = false; // `capturing_timestamps` as it was when the frame began.
+ 
+ 	virtual void capture_timestamps_begin() override;
+ 	virtual void capture_timestamp(const String &p_name) override;
+@@ -206,6 +208,7 @@ public:
+ 	virtual uint64_t get_captured_timestamp_gpu_time(uint32_t p_index) const override;
+ 	virtual uint64_t get_captured_timestamp_cpu_time(uint32_t p_index) const override;
+ 	virtual String get_captured_timestamp_name(uint32_t p_index) const override;
++	void _capture_timestamp(const String &p_name, bool p_query_gpu);
+ 	void _capture_timestamps_begin();
+ 	void capture_timestamps_end();
+ 

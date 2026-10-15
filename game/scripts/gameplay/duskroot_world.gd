@@ -8,7 +8,7 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 ## Schema 7 (2026-09-26, A3): every player carries its MatterMemory.
 ## Schema 8 (2026-09-29, fragment mobs): every player carries its running
 ## StatusEffects (user decision: effects are saved).
-const STATE_SCHEMA := 8
+const STATE_SCHEMA := 9
 ## Persistent mob memory: tamed companion and defeated-spawn cooldowns.
 const MAX_DEFEATED := 256
 const MAX_COUNTER := 2147483647
@@ -295,28 +295,57 @@ func _store_effects(player_id: String) -> void:
 	state.players[player_id].effects = effects[player_id].as_data()
 
 ## Authority-side: starts or refreshes a buff/debuff (StatusEffects.apply).
-func apply_effect(player_id: String, id: String, duration: float, magnitude: float, source: String = "", dir: Vector2 = Vector2.ZERO) -> bool:
+## `hit` is a single blow (it may add a stack); lasting sources leave it off.
+func apply_effect(player_id: String, id: String, duration: float, magnitude: float, source: String = "", dir: Vector2 = Vector2.ZERO, hit: bool = false) -> bool:
 	var running: StatusEffects = effects.get(player_id)
 	var owner: PlayerVitalsState = vitals.get(player_id)
-	if running==null or owner==null or not owner.alive() or not running.apply(id,duration,magnitude,source,dir): return false
+	if running==null or owner==null or not owner.alive() or not running.apply(id,duration,magnitude,source,dir,hit): return false
 	_store_effects(player_id)
 	return true
 
 ## One authority step of a player's effects: damage over time hits the
-## vitals. The saved copy follows when an effect ends (and in sync_effects).
+## vitals, each in its effect's element. The saved copy follows when an
+## effect ends (and in sync_effects).
 func tick_effects(player_id: String, delta: float) -> void:
 	var running: StatusEffects = effects.get(player_id)
 	if running==null or running.effects.is_empty(): return
-	var damage := running.tick(delta)
-	# The only damage over time is the burn.
-	if damage>0.0: damage_player(player_id,damage,"flame",true)
-	if running.ended_last_tick: _store_effects(player_id)
+	running.tick(delta)
+	var ended := running.ended_last_tick
+	var dealt := running.dealt_last_tick
+	for element: String in dealt: damage_player(player_id,float(dealt[element]),element,true)
+	if ended: _store_effects(player_id)
+
+## One authority step of a player standing in water (the host decides that
+## from the trusted body): the body is wet, and stays so for a while after.
+func water_tick(player_id: String) -> void:
+	apply_effect(player_id,"wet",StatusEffects.WET_SECONDS,1.0,"water")
 
 ## Brings the saved copies up to the running remaining times (before a save
 ## or a snapshot).
 func sync_effects() -> void:
 	for player_id: String in effects:
 		if state.players.has(player_id): _store_effects(player_id)
+
+# --- Cold (user 2026-10-11) ----------------------------------------------------------
+
+## The world's cold slows by this share and lingers this long after its
+## source (test values). The open air of the snow climate is cold while it
+## snows (the day's rain) or from this share of the night on.
+const COLD_SLOW := 0.25
+const COLD_SECONDS := 4.0
+const COLD_NIGHT := 0.5
+
+## Whether the snow climate's open air chills right now.
+func cold_out() -> bool:
+	return str(state.weather)=="rain" or Clock.night_factor(int(state.minute))>=COLD_NIGHT
+
+## One authority step of a player in the world's cold (its water, or its
+## open air after the exposure time; the host decides both from the trusted
+## body). A flame-element player is not chilled.
+func cold_tick(player_id: String) -> void:
+	var record: Entity = entities.get(player_id)
+	if record!=null and record.primary_element=="flame": return
+	apply_effect(player_id,"chilled",COLD_SECONDS,COLD_SLOW,"cold")
 
 # --- Lava (ash fields, user 2026-09-29) ---------------------------------------------
 

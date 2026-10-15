@@ -41,6 +41,10 @@ extends RefCounted
 ## cost and yield nothing and reach from their own centre. Props and
 ## structures stay protected from them, and so does every plot
 ## (StructureAuthority.terrain_locked).
+## A4.8 tunnels: `hollows` holds the roofed hollows under the ground; the op
+## "hollow" digs them and every edit that leaves less than
+## TerrainHollows.ROOF of ground over one breaks through (TerrainHollowOps).
+## A result's `hollowed` lists the columns whose hollows changed.
 
 const KEYS := ["intent_id","actor","op","center","size","style","base_revision"]
 const OPTIONAL := ["shape","to","steps","targets","fit","material","props"]
@@ -62,6 +66,7 @@ const NEIGHBOURS := [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
 const WORLD_ACTOR := "world"
 
 var edits: TerrainEdits
+var hollows := TerrainHollows.new()
 var natural: TerrainNaturalField
 ## The water model of this world (TerrainWater), or null (tests of the
 ## terrain alone).
@@ -103,6 +108,10 @@ static func create(source_edits: TerrainEdits, source_natural: TerrainNaturalFie
 
 func revision() -> int:
 	return edits.revision
+
+## The world revision of a chunk's last change, ground or hollows.
+func chunk_revision(chunk: Vector2i) -> int:
+	return maxi(edits.chunk_revision(chunk),hollows.chunk_revision(chunk))
 
 ## Current height (0.25 m steps) of a column, edits included.
 func height(column: Vector2i) -> int:
@@ -174,6 +183,7 @@ func _submit(intent: Variant, by_world: bool) -> Dictionary:
 	if not feet is Vector3: return _reject("unknown_actor")
 	if Vector2((feet as Vector3).x,(feet as Vector3).z).distance_to(middle)>REACH_METRES: return _reject("range")
 	if intent.op=="set": return _submit_targets(intent,feet as Vector3)
+	if intent.op==TerrainHollowOps.OP: return TerrainHollowOps.submit(self,intent,feet as Vector3)
 	if intent.op=="swap": return _submit_swap(intent,feet as Vector3)
 	var shape: String = intent.get("shape","disc")
 	var footprint := brush(center,int(intent.size))
@@ -184,7 +194,7 @@ func _submit(intent: Variant, by_world: bool) -> Dictionary:
 		footprint = area(center,corner,shape=="ellipse")
 		if footprint.is_empty(): return _reject("area")
 	for column: Vector2i in footprint:
-		if edits.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
+		if chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
 	var delta: int = int(intent.get("steps",1))*(1 if intent.op=="raise" else -1)
 	var planned := {}
 	for column: Vector2i in footprint:
@@ -210,7 +220,7 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 		if info.is_empty() or freeing.has(info.key): continue
 		var at: Vector3 = info.position
 		if Vector2(feet.x,feet.z).distance_to(Vector2(at.x,at.z))>REACH_METRES: return _reject("range")
-		if edits.chunk_revision(info.chunk)>int(intent.base_revision): return _reject("stale")
+		if chunk_revision(info.chunk)>int(intent.base_revision): return _reject("stale")
 		if (info.columns as Array).any(func(column: Vector2i) -> bool: return locked.call(intent.actor,column)): continue
 		freeing[info.key] = true
 		props.append(info)
@@ -220,7 +230,7 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 		var column := Vector2i(int(entry[0]),int(entry[1]))
 		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 		if Vector2(feet.x,feet.z).distance_to(middle)>REACH_METRES: return _reject("range")
-		if edits.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
+		if chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
 		if locked.call(intent.actor,column):
 			skipped_protected = true
 			continue
@@ -252,7 +262,7 @@ func _submit_swap(intent: Dictionary, feet: Vector3) -> Dictionary:
 		if planned.has(column): continue
 		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 		if Vector2(feet.x,feet.z).distance_to(middle)>REACH_METRES: return _reject("range")
-		if edits.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
+		if chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
 		if locked.call(intent.actor,column):
 			skipped = "protected"
 			continue
@@ -278,7 +288,7 @@ func _submit_swap(intent: Dictionary, feet: Vector3) -> Dictionary:
 		edits.set_column(column,Vector3i(now,style,water(column)),next)
 		edits.set_layers(column,runs,next)
 		changed.append(column)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"flowed":[],"matter":matter,"removed_props":[],"actor":intent.actor}
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":[],"flowed":[],"matter":matter,"removed_props":[],"actor":intent.actor}
 
 func _blocked(column: Vector2i, freeing: Dictionary) -> bool:
 	if not blocked.call(column): return false
@@ -304,7 +314,7 @@ func matter_of(intent: Dictionary, planned: Dictionary, props: Array = [], water
 			raised += target-now
 			if not material.is_empty(): built[material] = int(built.get(material,0))+target-now
 		elif target<now:
-			removed += now-target
+			removed += now-target-TerrainHollowOps.air(hollows.spans(column),target,now)
 			for id: String in _cut_materials(column,now,target):
 				dissolved[id] = int(dissolved.get(id,0))+1
 	for info: Dictionary in props:
@@ -344,20 +354,22 @@ func material_at(column: Vector2i, step: int) -> String:
 	if index>=0: return MaterialRegistry.id_of(runs[index])
 	return MaterialRegistry.natural(natural.biome(column),natural.column(column).x,step)
 
-func _cut_materials(column: Vector2i, now: int, target: int) -> Array[String]:
+## Hollow air yields nothing; only the levels at or below `below` count.
+func _cut_materials(column: Vector2i, now: int, target: int, below: int = TerrainEdits.MAX_HEIGHT) -> Array[String]:
 	var result: Array[String] = []
 	var runs := edits.layers(column)
 	var index := runs.size()-2
 	var left := int(runs[index+1]) if index>=0 else 0
 	var step := now
 	while step>target:
+		var solid := step<=below and not hollows.inside(column,step)
 		if index>=0:
-			result.append(MaterialRegistry.id_of(runs[index]))
+			if solid: result.append(MaterialRegistry.id_of(runs[index]))
 			left -= 1
 			if left<=0:
 				index -= 2
 				if index>=0: left = int(runs[index+1])
-		else:
+		elif solid:
 			var biome := natural.biome(column)
 			result.append(MaterialRegistry.natural(biome,natural.column(column).x,step))
 			# Magic ground now and then holds rift essence (A4).
@@ -398,6 +410,7 @@ static func _stack(runs: PackedByteArray, material: String, add: int) -> PackedB
 	return runs
 
 func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = [], water_scooped: int = 0) -> Dictionary:
+	var opened := TerrainHollowOps.settle(self,planned)
 	var matter := matter_of(intent,planned,props,water_scooped)
 	var reason: String = "" if intent.actor==WORLD_ACTOR else cost_check.call(intent,planned,matter)
 	if not reason.is_empty(): return _reject(reason)
@@ -407,6 +420,7 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 	matter = matter_of(intent,planned,props,water_scooped)
 	var next := edits.revision+1
 	var changed: Array[Vector2i] = []
+	var hollowed: Array[Vector2i] = []
 	var material: String = str(intent.get("material",""))
 	for column: Vector2i in planned:
 		var top: int = planned[column]
@@ -414,9 +428,13 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 		# Ground raised to or above the water line is dry.
 		if surface!=TerrainEdits.NO_WATER and top>=surface: surface = TerrainEdits.NO_WATER
 		var runs := _next_layers(column,height(column),top,material)
-		edits.set_column(column,Vector3i(top,style,surface),next)
+		# A break-through is an open cut: a hard edit (TerrainHollowOps).
+		edits.set_column(column,Vector3i(top,TerrainEdits.HARD if opened.has(column) else style,surface),next)
 		edits.set_layers(column,runs,next)
 		changed.append(column)
+		if opened.has(column):
+			hollows.set_spans(column,opened[column],next)
+			hollowed.append(column)
 	var removed_props: Array[String] = []
 	for info: Dictionary in props:
 		edits.remove(info.chunk,info.key,next)
@@ -432,7 +450,8 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 			edits.set_layers(column,PackedByteArray([MaterialRegistry.index_of(bare),1]),next)
 			changed.append(column)
 	if changed.is_empty() and removed_props.is_empty(): edits.revision = maxi(edits.revision,next)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
+	TerrainHollowOps.square(self,str(intent.actor),changed,hollowed,next)
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
 
 func _schema(intent: Variant) -> String:
 	if typeof(intent)!=TYPE_DICTIONARY: return "invalid"
@@ -454,9 +473,12 @@ func _schema(intent: Variant) -> String:
 	if intent.has("steps") and (typeof(intent.steps)!=TYPE_INT or int(intent.steps)<1 or int(intent.steps)>MAX_STEPS): return "invalid"
 	if typeof(intent.intent_id)!=TYPE_STRING or (intent.intent_id as String).is_empty() or (intent.intent_id as String).length()>96: return "invalid"
 	if typeof(intent.actor)!=TYPE_STRING or (intent.actor as String).is_empty() or (intent.actor as String).length()>64: return "invalid"
-	if intent.op not in ["raise","lower","set","swap"] or not STYLES.has(intent.style): return "invalid"
+	if intent.op not in ["raise","lower","set","swap",TerrainHollowOps.OP] or not STYLES.has(intent.style): return "invalid"
+	if intent.op==TerrainHollowOps.OP:
+		for key: String in OPTIONAL:
+			if key!="targets" and intent.has(key): return "invalid"
 	if intent.op=="swap" and (not intent.has("material") or not intent.has("steps")): return "invalid"
-	if intent.op in ["set","swap"]:
+	if intent.op in ["set","swap",TerrainHollowOps.OP]:
 		if (intent.op=="set" and intent.get("fit","") not in FITS) or typeof(intent.get("targets"))!=TYPE_ARRAY: return "invalid"
 		var targets: Array = intent.targets
 		if targets.is_empty() or targets.size()>MAX_AREA: return "invalid"
@@ -485,4 +507,4 @@ func _buries(planned: Dictionary) -> bool:
 	return false
 
 static func _reject(reason: String) -> Dictionary:
-	return {"ok":false,"reason":reason,"revision":-1,"changed":[],"flowed":[]}
+	return {"ok":false,"reason":reason,"revision":-1,"changed":[],"hollowed":[],"flowed":[]}

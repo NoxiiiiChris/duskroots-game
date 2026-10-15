@@ -278,7 +278,7 @@ func _creature(kind: String, variant: String) -> Dictionary:
 			var mob: FragmentMob = {"glutkaefer":Glutkaefer,"eisschnepfe":Eisschnepfe,"kieselmolch":Kieselmolch}[kind].new()
 			# Glows in its Ancient's force, as spawned in the game.
 			entity.primary_element = AncientRegistry.fragment_element(kind)
-			mob.configure(entity,reference,ground,1)
+			mob.configure(entity,reference,ground,1,Vector3.ZERO)
 			stage.add_child(mob)
 			node = mob
 	node.set_physics_process(false)

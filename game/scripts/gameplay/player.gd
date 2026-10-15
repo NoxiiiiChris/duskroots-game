@@ -132,8 +132,6 @@ var step_hop_elapsed := 0.0
 # Movement input this physics frame (landings brake only without input).
 var move_input := false
 var sitting := false
-var showcase_active := false
-var showcase_clip := ""
 var facing := "south"
 var contact_shadow: ContactShadow
 ## Target ground velocity from input this tick (before easing).
@@ -218,7 +216,7 @@ static func shared_sprite_frames() -> SpriteFrames:
 	return _frames
 
 func play_tool_action(verb: String = "hoe") -> void:
-	if showcase_active or jump_active or jump_landing or attack_active:
+	if jump_active or jump_landing or attack_active:
 		return
 	if sitting:
 		stop_sitting()
@@ -270,7 +268,7 @@ func start_strike(world_direction: Vector3, release: Callable) -> bool:
 
 ## Raw player intent, before the stamina authority decides.
 func wants_sprint() -> bool:
-	return controls_enabled and intent.sprint and not (action_locked or sitting or showcase_active) \
+	return controls_enabled and intent.sprint and not (action_locked or sitting) \
 		and intent.move.length_squared()>0.0001
 
 ## This tick's intent, at the tick's start: its presses act at once, in
@@ -312,7 +310,7 @@ func grounded() -> bool:
 
 ## Sit key: sits down (ground, rest or edge, PlayerSeat) or stands up again.
 func toggle_sit() -> bool:
-	if not controls_enabled or action_locked or showcase_active:
+	if not controls_enabled or action_locked:
 		return false
 	if sitting:
 		seat.stand()
@@ -339,7 +337,7 @@ var scripted := false
 var jump: PlayerJump
 ## Climbing a terrain step: the lift or the hop onto it (PlayerStep).
 var steps: PlayerStep
-## The scripted moves and the animation showcase (PlayerScriptedMoves).
+## The scripted moves (PlayerScriptedMoves).
 var moves: PlayerScriptedMoves
 
 func reset_local_animation_state() -> void:
@@ -359,8 +357,6 @@ func reset_local_animation_state() -> void:
 	if scripted: stillness.release_physics(PlayerStillness.SCRIPTED)
 	scripted = false
 	figure.set_depth_radius(SPRITE_DEPTH_RADIUS)
-	showcase_active = false
-	showcase_clip = ""
 	facing = "south"
 	velocity = Vector3.ZERO
 	if visual!=null:
@@ -422,7 +418,7 @@ func _physics_process(delta: float) -> void:
 	if not visual_assets_ready:
 		return
 	_show(delta)
-	figure.breathe(delta,not action_locked and not _moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting and not showcase_active)
+	figure.breathe(delta,not action_locked and not _moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting)
 	# The edge sit moves the figure onto the lip; swimming floats it at the
 	# surface.
 	figure.place(seat.offset if sitting else clips.update_float())
@@ -449,7 +445,7 @@ func _read_held_input(delta: float) -> Vector2:
 
 ## Step 2: the ground speed toward the wanted motion.
 func _steer(direction: Vector2, delta: float) -> void:
-	var movement_blocked := action_locked or sitting or showcase_active or status.staggered
+	var movement_blocked := action_locked or sitting or status.staggered
 	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())*terrain_speed_scale*status.speed_scale
 	# The arc is committed at take-off: input during the jump steers neither the
 	# sprite nor the body, so a jump cannot be turned mid-air.
@@ -481,9 +477,7 @@ func _steer(direction: Vector2, delta: float) -> void:
 
 ## Step 3 (after the jump's crouch): the vertical speed.
 func _apply_gravity(delta: float) -> void:
-	if showcase_active:
-		velocity.y = 0.0
-	elif is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
+	if is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		velocity.y = 0.0
 	elif wedged and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		# Keep pressing onto the rims (contacts stay) without building up speed.
@@ -512,19 +506,15 @@ func _move(delta: float) -> void:
 
 ## Step 6: who owns the sprite this tick.
 func _show(delta: float) -> void:
-	# Jumps, falls, hops, sleep, sitting and the lab own the sprite: the clip
+	# Jumps, falls, hops, sleep and sitting own the sprite: the clip
 	# layer starts fresh when locomotion returns.
-	if showcase_active or jump_active or jump_landing or fall_active or fall_landing or step_hop_active \
+	if jump_active or jump_landing or fall_active or fall_landing or step_hop_active \
 			or step_land_active or sitting or action_locked or status.staggered:
 		clips.interrupt()
 	if fate.active():
 		fate.update(delta)
 	elif tumble.active():
 		tumble.update(delta)
-	elif showcase_active:
-		if visual.animation!=showcase_clip or not visual.is_playing():
-			visual.play(showcase_clip)
-		visual.speed_scale = 1.0
 	elif jump_active or jump_landing:
 		air_poses.jump(delta)
 	elif fall_active or fall_landing:

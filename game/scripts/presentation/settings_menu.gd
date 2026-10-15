@@ -52,6 +52,9 @@ func show_settings(which: String = "") -> void:
 
 func show_category(which: String) -> void:
 	category = which
+	# A category opens on its first group.
+	var groups := SettingsPages.groups_of(which)
+	if not groups.is_empty() and not group in groups: group = groups[0]
 	binding_page = 0
 	status_text = ""
 	_refresh(CodexBook.Side.LEFT,"Tab_"+which)
@@ -131,6 +134,15 @@ func edit(id: String, new_value: Variant, keep_focus: String = "") -> void:
 	status_text = ""
 	settings.last_error = ""
 	if settings.set_draft(id,new_value): _refresh(CodexBook.Side.RIGHT,keep_focus)
+
+## Several values in one step (a preset): all of them or none.
+func edit_many(values: Dictionary, keep_focus: String = "") -> void:
+	status_text = ""
+	settings.last_error = ""
+	for id: String in values:
+		if SettingsSchema.validate(id,values[id])==null: return
+	for id: String in values: settings.set_draft(id,values[id])
+	_refresh(CodexBook.Side.RIGHT,keep_focus)
 
 func slide(id: String, new_value: float) -> void:
 	status_text = ""

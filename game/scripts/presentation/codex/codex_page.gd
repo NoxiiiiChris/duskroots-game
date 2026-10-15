@@ -28,8 +28,17 @@ const CAPTION_GAP := 1
 const BESIDE_GAP := 4
 const TITLE_SCALE := 2
 const DEFAULT_WIDTH := 172
+## A scrolling page's mark in the side margin: a thin ink bar showing which
+## part of the column the sheet holds (texels: its width, its gap to the
+## column, its shortest length).
+const SCROLL_MARK_WIDTH := 1
+const SCROLL_MARK_GAP := 5
+const SCROLL_MARK_MIN := 6
 
 var column: VBoxContainer
+## The column's scroller on a page made scrollable (null otherwise).
+var scroll: ScrollContainer
+var _margin: MarginContainer
 ## Texels across (the book's page width).
 var page_width := DEFAULT_WIDTH
 var _focus: Control
@@ -46,9 +55,42 @@ func _init(width: int = DEFAULT_WIDTH) -> void:
 	margin.add_theme_constant_override("margin_top",MARGIN_TOP)
 	margin.add_theme_constant_override("margin_bottom",MARGIN_BOTTOM)
 	add_child(margin)
+	_margin = margin
 	column = VBoxContainer.new()
 	column.add_theme_constant_override("separation",ROW_GAP)
 	margin.add_child(column)
+
+## Lets the column scroll inside the sheet when its rows outgrow it (the
+## settings' pages): by the wheel, and by the key focus, which the view
+## follows. No scroll bar: a thin ink mark in the side margin shows where the
+## sheet stands, and only while there is something to scroll.
+func make_scrollable() -> void:
+	if scroll!=null: return
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	scroll.follow_focus = true
+	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_margin.remove_child(column)
+	_margin.add_child(scroll)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(column)
+	var bar := scroll.get_v_scroll_bar()
+	bar.value_changed.connect(func(_value: float) -> void: queue_redraw())
+	bar.changed.connect(queue_redraw)
+
+## How far the column can still be scrolled (texels; 0 on a page that fits).
+func scroll_room() -> float:
+	if scroll==null: return 0.0
+	return maxf(0.0,column.get_combined_minimum_size().y-scroll.size.y)
+
+func _draw() -> void:
+	var room := scroll_room()
+	if room<=0.0: return
+	var view := scroll.size.y
+	var length := maxf(SCROLL_MARK_MIN,floorf(view*view/(view+room)))
+	var top := MARGIN_TOP+floorf((view-length)*clampf(scroll.scroll_vertical/room,0.0,1.0))
+	draw_rect(Rect2(page_width-MARGIN_SIDE+SCROLL_MARK_GAP,top,SCROLL_MARK_WIDTH,length),INK_DIM)
 
 # --- texts ------------------------------------------------------------------
 

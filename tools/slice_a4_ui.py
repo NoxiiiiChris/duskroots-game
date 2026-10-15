@@ -54,9 +54,8 @@ ARTEFACTS = {
     'core_ring_1': [(498, 218, 634, 322)],
     'core_crystal_dim': [(808, 122, 934, 304)],
     'core_crystal_lit': [(956, 120, 1092, 310)],
-    'casket_open': [(1116, 42, 1508, 376)],
+    # The sheet's casket is no longer cut: the chest menu's is ui/chest (tools/ability_icons/chest_parts.py).
     'fusion_altar': [(344, 378, 1120, 632)],
-    'casket_closed': [(1142, 424, 1508, 602)],
     'channel_left': [(410, 658, 630, 764)],
     'channel_right': [(672, 658, 890, 764)],
     'button_normal': [(980, 646, 1104, 770)],

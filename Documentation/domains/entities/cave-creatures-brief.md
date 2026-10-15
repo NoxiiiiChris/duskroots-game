@@ -187,9 +187,84 @@ the spider's leap is two poses on the wall, three in the air while the game carr
 ground; it dies on its back; the moth sits standing on its legs so that its folded wings rest on
 the ground.
 
-## Open points of the cave creatures (asked before the matching step)
+## Game package: decisions and order (user, 2026-10-10)
 
-Values (health, damage), the element variants' colours on the spider and the
-moths, the glow dust (a matter or an ingredient), spawn numbers per difficulty
-tier (with the cave session), the grounds' tones for the rock splinters, sounds
-(the phase's audio check). All of them belong to the game package.
+| Topic | Decision |
+|---|---|
+| Order | **The cave's finds first.** The game package (actors, minds, swap shader, spawns) waits until the cave session has built ore veins, finds and light; it is not built against a stand-in interface and gets no provisional spawn. **Built 2026-10-10** (below): the game package is free to start |
+| Hohlspinne's colours | The eight `mark` variants of character.json `variants` as shown on the variant sheet (the element's tint, matt, 55 % toward white) |
+| Glimmfalter's glow | As shown on the variant sheet: the existing creature glow shader tints the glow band by the rift's element |
+| Rock splinters | The `stone` ramp is **computed from the ground's dust colour at the spot** (the source of the footfall dust, `Footfalls.ground_colours`), as the exact light series of that top tone; no table per biome |
+
+What the creatures need from the cave, **built on 2026-10-10** (cave session, user decisions of that
+day; plan/world.md §3.2 row "Caves: finds, light, walls and mobs"). The cave's world is
+`app.world_root` (`GeneratedWorld`, `cave!=null`); everything below is deterministic from the world
+seed, the rift's id and the tier, and never rolled again.
+
+| Need | What exists and how it is called |
+|---|---|
+| Ore veins | `CaveFinds` (`world.finds`): a find `{key, kind: "ore", ore, x, z, cell, level, room, storey, units, light, normal, seed}`; ores `CaveFinds.COPPER / IRON / SILVER / DUSK_ORE`, the same ids in `MaterialRegistry` (appended, ingredients). A vein is a dissolvable prop of its chunk (`WorldPropField`, key = `find.key`) and yields `units` (4 to 16) of its ore; mined, it is gone for good (the cave's removed set). **Event**: `GeneratedWorld.find_mined(find, actor)`. Still standing: `world.finds_left()`. One vein by key: `world.finds.by_key(key)` |
+| The finds as a list | `world.finds.finds` (all, in build order) and `world.finds_left()` (without the mined ones); kinds `CaveFinds.ORE / CRYSTAL / FUNGUS / PLANT`; `world.finds.in_chunk(chunk)` for one chunk. Crystals, fungi and plants do not dissolve (what they yield is open) |
+| Light islands | `world.builds.light_islands()` → `[{centre: Vector2, radius, source}]`: built lights (4 m), crystals (4 m), fungi and plants (3 m), Dämmererz veins (2 m) and the way back's gate (4 m, source `CaveFinds.GATE`). `world.builds.light_at(point)` → the island a point stands in (or `{}`), `world.builds.near_light(point)` → bool (the query `mob.avoid` already uses). The player's own glow and a blow's flash (`WorldImpacts.landed`) are no islands |
+| Wall spots | `world.finds.walls` → `[{x, z (on the wall's face), normal: Vector2 (into the cave), cell (the floor cell before it), level, room, storey}]`, every wall of a hall or side chamber without a find. Live walls, also dug or built ones: `world.ground.wall_toward(from: Vector3, direction: Vector3, reach)` → `{point, normal: Vector3, distance}` or `{}`; a cell's own walls: `world.cave.wall_sides(x, y)` |
+| Where a thread may hang | `world.finds.threads` → `[{x, z, cell, level, room, storey}]`: open floor with floor on all eight sides, two per hall and one per side chamber |
+| The rift's element | `world.cave.element` (and `world.cave.id`, the rift's id); every find carries it as `find.element` |
+| Mobs in a cave | A `MobDirector` of its own per cave (`app.mobs`, node `CaveMobs`), freed on leaving. Its plan: `mobs.cave_plan` = `CaveSpawns.plan(seed, finds)` → `[{spawn_id, kind, x, z, room, storey, rng, count, find, ore, wall, thread}]`; ids `<kind>@<rift id>:<index>`, so they never meet an overworld id in `defeated_until`. A defeated spawn: `mobs.record_defeat(spawn_id)` (gone for the visit, `mobs.visit_defeated`, and back after a game day at the earliest, `CaveSpawns.RESPAWN_MINUTES`). The Kiesel-Molch spawns from the plan (`FragmentSpawner.on_cave_resident`); the plan also holds the sites of Erzknacker, Hohlspinne and Glimmfalter, spawned by the same spawner since the game package (below) |
+
+Counts per cave (user 2026-10-10; easy / medium / hard; `CaveSpawns.COUNTS`), nothing in the arrival
+hall (room 0):
+
+| Creature | Count | Site in the plan |
+|---|---|---|
+| Kiesel-Molch | 1-2 / 2-3 / 3-4 | near the middle of a hall or side chamber, one per room |
+| Erzknacker | 0-1 / 1-2 / 2-4 | 1.2 m before an ore vein: `find` is the vein's key, `ore` its variant |
+| Hohlspinne | 0 / 2-3 / 4-6 | in turn a wall spot (`wall`) and a thread spot (`thread`), only outside every light island |
+| Glimmfalter | 1 / 1-2 / 2-3 swarms | at a find (`find`), `count` = 5 to 8 moths |
+
+What the game package added for its actors (built 2026-10-10): `FragmentSpawner` spawns the three kinds
+from `mobs.cave_plan` beside the Kiesel-Molch (they have no biome, so the overworld never plans them),
+hooks the Erzknacker on `find_mined` and on `MobDirector.noise`, the Hohlspinne on `WorldImpacts.landed`
+(the flash of the player's blows) and leads the swarm over `world.finds_left()` of its storey.
+
+Finds per cave (user 2026-10-10, "mittel"): ore veins 2-3 / 4-6 / 8-12; copper everywhere, iron from
+the second storey on, silver rare and in the lower half, Dämmererz (1-2 veins) only on a hard cave's
+last storey. A light island in about every second hall and every third side chamber, descents dark.
+All finds are placeholders with a sign (`CaveFindLook`) until their props come through the pipeline.
+
+Test values (user 2026-10-10: **taken as proposed**, to be tuned after the play test; for comparison:
+Glutkäfer 104 health and bite 18, Kiesel-Molch 156 and ram 26, the player's slash 22). They are the
+named constants of `erzknacker.gd`, `hohlspinne.gd`, `glimmfalter.gd`, `glimmfalter_swarm.gd`,
+`rock_splinter.gd` and `web_lump.gd`:
+
+| Creature | Values |
+|---|---|
+| Erzknacker | health 180; strike 20, reach 0.5 m; ram 28 with a hard push of 12 m/s from 3 to 9 m, cooldown 5 s; slam 14 within 2.2 m with 0.6 s stagger and 5 splinters of 6 each landing 2.5 to 4 m away, cooldown 7 s; shell: 35 % after a hit, at most every 6 s, 1.6 s at a quarter of the damage; threatens when its vein is mined within 6 m; calm after 6 s beyond 10 m |
+| Hohlspinne | health 90; bite 16 in the rift's element, reach 0.5 m, cooldown 1.6 s; wall leap 22 from 5 m, descent from 3.5 m; web lump 5 and 60 % slower for 3 s (user 2026-10-11) from 3 to 8 m, cooldown 6 s; sight 9 m, leash 16 m; keeps out of every light island and 5 m off a player who stands in one; an attack's flash within 5 m makes it flinch (its clip, 0.9 s) and scuttle away for 1.6 s, at most every 3 s (built so because it has no backward gait: it turns in quick steps and runs) |
+| Glimmfalter | health 8 each (one slash); a swarm of 5 to 8; scatters when the player is faster than 3 m/s within 4 m or strikes; gathers after 6 s; rests 8 to 15 s at a find; 1 glow dust per moth |
+
+Drops (user 2026-10-10): the **glow dust is an ingredient of its own** (`glow_dust`, one per moth; picked
+over the rift's element ingredient and over a buildable matter); the **Hohlspinne leaves 2 to 5 fibre
+and, with the mobs' 8 %, the new ingredient spider silk** (`spider_silk`; picked over fibre alone and
+over the rift's element ingredient). The Erzknacker leaves 2 to 5 of the ore on its back. Both new
+ingredients have placeholder icons (`tools/cave_ui_icons.py`) and no recipe yet.
+
+## The game package as built (2026-10-10, not seen in the game)
+
+| Part | How |
+|---|---|
+| Key ramps | `KeyRamp` (`game/scripts/presentation/key_ramp.gd`) and the creature shader `dr_creature_crack_glow` (`swap_from`, `swap_to`, `swap_count`, `swap_glow`): pixels in a key ramp's exact colours show the variant's colour of the same step. The ramps and variants are copied from each character.json by `tools/blender_pixel/key_ramps_export.py` into `game/data/creatures/key_ramps.json` (the full suite checks the copy; the tool refuses a key tone another palette colour could be taken for). An unknown variant swaps nothing |
+| Erzknacker | `erzknacker.gd` on `FragmentMob` / `FragmentStride`: calm it turns to its vein and feeds (sparks from the particle engine at `markers_m.jaws` on `spark_ms`), rests with `idle_scent` / `idle_whet`, strolls within 2.5 m and comes back. Mining within 6 m of its vein, its vein mined or the player's blow: `threaten`, then the fight: strike standing, the ram (`ram_windup`, the planned `charge`, and on the player the loop's own exit `charge_hit_*` through `GaitWalker.exit_by`, else `charge_stop_*`; a ram stopped by something solid crashes), the slam (stagger round it, five splinters flung), the shell (`shell_in` / `shell_hold` / `shell_out`). Its element is earth (the amber eyes glow in that tint; the session's choice). Dämmererz shines through `swap_glow` |
+| Rock splinters | `RockSplinter` (`MobProjectile`, three forms): thrown in an arc, the `stone` ramp computed round the ground's dust colour as its lit face (`KeyRamp.around`, tone 7 of 9), its dust in the ground's colours |
+| Hohlspinne | `hohlspinne.gd`: lurking above it is hidden 5 m up with only its contact shadow and out of every blow; the player within 3.5 m in the dark brings it down (`descend`, `land`; the thread is a texel-wide silk-pale line from `markers_m.spinnerets` upward, gone 100 ms into the landing). On a wall it faces along the wall's normal and plays `wall_lurk`; the player within 5 m and not in the light: `wall_leap`, carried during `air_ms` to 0.5 m before the player. The hunt: scuttle, bite standing, the lump from 3 to 8 m (`WebLump`, status effect `webbed`: 60 % slower for 3 s, with a HUD icon and strands on the figure). It leaves a light island it stands in, keeps off a player who stands in one and never bites there; the player's own glow is no island. Having lost the player (beyond its 16 m leash, or 3 s on another level) it creeps home and rests with `idle_clean` / `idle_feel`: it has no clip to climb back up, so it lurks only once |
+| Glimmfalter | `glimmfalter.gd` (one moth, `FragmentFlight`) and `GlimmfalterSwarm` (the swarm's mind, plain data stepped once per physics frame): rest (8 to 15 s, every moth sits), wander to the next find of its storey (the nearest not yet visited, 1 m before it on the open floor) at 0.5 m/s so every moth keeps up at its 0.7 (the smallest at 0.6), scatter (3.0 m/s for 2 s, then milling) and gather after 6 s. A moth flies 0.7 m high, so a blow reaches it; struck it falls, its swarm scatters, and it leaves glow dust (particles in the rift's tint, one `glow_dust`). Each moth has its own spawn id (`<swarm id>/<n>`): a fallen one stays away like any defeated creature |
+| Checked | headless `game/tests/test_cave_creatures.gd` (117 checks: paces against both gait tables at sizes 1.0 and 1.25, only planned clips, the minds above with every shell phase, the sparks' moments, the thread, a blow on the thread, the way home, a player on another level, the web's slow, the swarm incl. a light blow, a freed moth and a swarm without a route, the key ramps) and in `test_cave_travel.gd` (111 checks) the spawner's wiring in a real cave: the planned creatures at their sites in the rift's element with every moth's own id, an Erzknacker and a Hohlspinne put at a vein, the mined vein angering the beetle, splinters in the ground's colour, the lump with its web, the flash of the player's blow, a defeat's ore in the matter memory. Reviewed twice: by the reviewer agent (fixed: freed moths after a chunk's eviction, a blow on the thread left the spider hanging, a stale hit exit after a ram, no calming for a player on another level, unchecked export keys, the spider's unset glow band, the swarm's pace for small moths) and, for the regression tests, by Codex through its CLI (fixed: the spider hunted a player on another level for good, a swarm without a route faulted after a scare; added: the wiring checks above). Not seen in the game: everything (no Godot window); the swap's colours on screen, the thread's look (unshaded), the wall facing against a real wall, all values. The full suite was not run on this state (a Godot window was open; the user's wish of 2026-10-10 not to rerun it for every part) |
+
+## Open points of the cave creatures
+
+The play test of all three (values, the looks named under "Checked"), recipes for glow dust and spider
+silk, the user's own icons for both. The spawn numbers per difficulty tier are decided (table above).
+
+Sounds (user 2026-10-10): the sounds of all cave mobs and of the elementals are
+generated together **at the end of the cave work**, not package by package;
+until then each package only lists what it needs in
+`Documentation/audio/sfx-backlog.md`.

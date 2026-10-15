@@ -121,7 +121,7 @@ def wrap(text: str, width: int, runes: bool = False) -> list[str]:
 
 ## The portrait: the first frame of the first of these clips (south) a creature has (the Eisschnepfe
 ## rests in "perch"). Before a creature's runtime export the review falls back to its pipeline build.
-PORTRAIT_CLIPS = ("idle", "perch")
+PORTRAIT_CLIPS = ("idle", "perch", "sit")
 
 
 def _portrait(path: str) -> Path:

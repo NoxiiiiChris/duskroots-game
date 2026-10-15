@@ -1,7 +1,6 @@
-# Duskroots state — 2026-10-10
+# Duskroots state — 2026-10-15
 
-At most 60 lines. Phase order and status: `Documentation/alpha-plan.md`. Older
-detailed pages: `Project_Knowledge/project-state/history/2026-10-06/`.
+At most 60 lines. Order and status: `Documentation/alpha-plan.md`; older pages: `Project_Knowledge/project-state/history/2026-10-06/`.
 
 ## Release path
 
@@ -26,9 +25,8 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## In progress
 
-- A4.8: caves, discovery and the figure's way through a rift built (world.md §3.2), three cave creatures
-  exported (v1; game side open), the earth and the flame elemental in the game on their test stage (runtime v1 each; chamber,
-  drops as matter and six elements open); next tunnel mode, finds, water, spawns.
+- A4.8: caves with discovery, the way through a rift, finds (placeholders), light islands, wall spots and own mobs
+  built (world.md §3.2), the earth and the flame elemental on their test stage (v1 each), three cave creatures in the game (play test open); tunnels: hollow layer, bodies, view and light built (2 of 3); next the tool Graben.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
@@ -36,26 +34,27 @@ test, then the alpha release (Steam Playtest app, date open).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 - Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
+- Ability icons, player HUD, status effects (schema 9), creature bars, world cold: done and in `main`
+  (2026-10-11, played by the user); `Documentation/plan/ability-icons.md`. Later: effect sounds, effects on mobs.
+- Rissgeflecht look (branch `feature/energy-tree-design`): hanging roots under the figure, own screen (mockups); 28 node symbols in icon atlas v4; `plan/progression.md` §6.2.
+- Performance clean-up (`Documentation/plan/performance.md`; its section 8 binds new work): in `main` up to the evening of 2026-10-13, going on on `feature/perf-streaming`. The engine in `.tools/Godot.app` is Godot 4.6 built from
+  source with four patches (no per-frame GL timestamp queries; GDScript's exit cleanup; a whole-number upscale of the 3D picture copies texels; no default shader program of every variant on Apple's OpenGL), 4.5.2 kept beside it. Built 2026-10-13: the ground's shadow passes
+  without the cutaway's discard, `graphics/render_resolution` (default: the screen's own pixels), the frame cap's default Automatic: the user's full screen reads 59.6 FPS over 15 minutes (40.7 before). Since the afternoon of 2026-10-13 the scripted walk compiles no shader after the reveal and has no frame over 26.0 ms (the warm-up proven, `GeneratedLooks`, the fourth patch). Every creature's library comes through the frame loader with a guard (caves, Ancients and Elementals too), sounds are preloaded. Evening readings in the release build at thermal level 0: 15 minutes by real input and 15 minutes of generating at a mean 60.0 FPS (1 % low 54.2 and 52.1), two frames of the second with a long render phase unexplained (no repeat showed them; a clean one is owed). Night of 2026-10-13: night and snow compile nothing in play, a frame probe for the engine's draw stages (uninstalled), and the scripts' peak found: a creature's first ticks, 12.8 to 20.4 ms in one tick at the same places of the walk. 2026-10-14: the owed count runs taken (no compile in play); a cave's creature libraries load from the way in (no wait); the canvas warm-up built; the heavy physics ticks found (a new creature's second motion test, swept from the world's origin) and fixed for every creature and the player, fail-safe (`ActorContact.enter`, `hold_body`; plan section 8, rule 10): the windowed walk has no physics step of 8 ms, its longest frame 22.3 ms. 2026-10-15: the canvas warm-up proven on the renderer (no compile in play); from Codex's read k1 a watcher holds every walking body once a tick (`PlacementWatch`), the loader guard reads scripts whole, and screens are refused canvas features the warm-up cannot draw; one lifetime for every creature library (owner counting, released 20 s after its last owner) and an Ancient's ground sets loaded round the figure: Gaiathyr's stage holds 2.9 GB of textures instead of 5.5 GB; main merged in. Open: the merge into `main`, then 6s in its own session; the creature architecture (a thin base with parts, traits, every kind in turn: `plan/creature-architecture.md`); a kind loaded ahead of residency; generation integer-deterministic for A5 (decided); chunks leaving spread over frames; a clean long walk; the Windows reading. On the same branch: the Animation Lab (F6) and the player's showcase state removed on the user's word (2026-10-13).
 
 ## Next
 
-A4.9 (rest of the magic and ash biomes, mockups first), the movement package
-(swim, pull-up, glide) after A4.8, then A5 co-op core, A5.5 map and compass,
-A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
+A4.9 (rest of the magic and ash biomes, mockups first), the movement package (swim, pull-up, glide) after A4.8,
+then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Open points
 
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic
   cover check, a single re-run for `bp_bush_44`; the props queue is paused.
-- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt.
-- Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due:
-  `ancient_actor.gd` (590 lines, with Nerevyth), `fragment_mob.gd` (600 lines).
-- World contact, known limits: ponds slow a body but do not count as water; a
-  45 degree facing snap at a walk's start.
-- Promo clip 03 waits for the capture release.
+- Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt. Promo clip 03 awaits its capture release.
+- Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due with the creature architecture: `ancient_actor.gd` (623 lines), `fragment_mob.gd` (647), `elemental_actor.gd` (604).
+- World contact, known limits: ponds slow a body but do not count as water; a 45 degree facing snap at a walk's start.
 
 ## Validation
 
-`python3 tools/check.py` runs the Godot import, the file audits, the roadmap check and
-`game/tests/` (old suites deleted 2026-09-29; each phase adds the tests that guard it).
-Performance is not checked during development; findings: `Documentation/progress/performance.md`.
+`python3 tools/check.py`: Godot import, file audits, roadmap check and `game/tests/` (each phase adds
+the tests that guard it). Performance is not checked during development (`Documentation/progress/performance.md`).

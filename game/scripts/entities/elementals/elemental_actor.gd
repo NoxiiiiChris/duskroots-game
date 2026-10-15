@@ -53,6 +53,8 @@ const FIST_SHARE := 1.5
 ## It flinches at most this often (s), and only while it is not attacking.
 const FLINCH_GAP_S := 2.5
 const FLINCH_STATES := ["ready","glide","turn"]
+## Asleep or gone it has nobody as its aim (MobBars shows its bar otherwise).
+const PEACE_STATES := ["rest","fall_apart","death","dead"]
 const UNHURT_STATES := ["rest","assemble","fall_apart","death","dead"]
 ## The shared attacks; the two of its element are its fight's arts (ElementalArts).
 const ATTACKS := ["blow","slam","rush","throw"]
@@ -127,6 +129,20 @@ var _whirl_way := 0.0
 static func data_root(of_element: String) -> String:
 	return DATA_ROOT % [of_element,VERSIONS[of_element]] if VERSIONS.has(of_element) else ""
 
+## Calls `then` once the library of the elemental of `of_element` is loaded and built ahead
+## (CreatureFrameLoader below `app`): a spawn after it reads no file and
+## builds nothing. Every spawn in play goes through this; `spawn` alone
+## builds the library on the main thread (tests, captures). `owner` keeps the
+## library under `role` (CreatureLibraries) until it drops it or is freed.
+static func when_loaded(app: Node, of_element: String, then: Callable, owner: Object, role: String = "") -> void:
+	var library_root := data_root(of_element)
+	if library_root.is_empty():
+		then.call()
+		return
+	var loader := CreatureFrameLoader.of(app)
+	AncientLook.announce(loader,library_root,SCHEMA)
+	loader.request([library_root] as Array[String],then,owner,role)
+
 ## Adds the elemental to the world as a heap at `at` (ground snapped), its
 ## home; null when its runtime export is missing (fails closed).
 static func spawn(app: Node, of_element: String, at: Vector3, face: String = "south", rift_tier: String = "medium") -> ElementalActor:
@@ -137,7 +153,8 @@ static func spawn(app: Node, of_element: String, at: Vector3, face: String = "so
 	actor.player = app.player
 	actor.facing = face if face in OctantFacing.DIRECTIONS else "south"
 	actor.name = "Elemental_"+of_element
-	app.world_root.add_child(actor)
+	# Its body enters at the spawn point; the snap to the ground below moves it up or down only.
+	ActorContact.enter(app.world_root,actor,Vector3(at.x,maxf(at.y,0.0),at.z))
 	if actor.data.is_empty():
 		actor.queue_free()
 		return null
@@ -183,6 +200,7 @@ func _ready() -> void:
 	hands = ElementalHands.new(self)
 	entity = Entity.create("elemental_%s_%d" % [element,get_instance_id()],"elemental_"+element,1,element,"wild",float(MAX_HEALTH[element]))
 	entity.damaged.connect(DamageNumbers.on_creature.bind(self,capsule.height))
+	MobBars.track(self,entity,self,capsule.height,fights_player,true)
 	fight = ElementalFight.new(self,hash(entity.entity_id))
 	set_state("rest")
 
@@ -589,3 +607,8 @@ func restore(saved: Dictionary) -> void:
 	clip = phased("death")
 	pose = data.timing_ms[clip].size()-1
 	_done = true
+
+## Whether it has the player as its aim right now (awake, whole and not on
+## its way home).
+func fights_player() -> bool:
+	return not _leaving and not state in PEACE_STATES

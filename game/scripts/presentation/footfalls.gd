@@ -61,12 +61,10 @@ const PAVING_COLOURS: Array = BIOME_COLOURS["stone"]
 ## A blow that strikes the ground (WorldImpacts): a light one flattens the
 ## cover it sweeps for a moment; from HEAVY up it leaves a scar in the cover
 ## and throws up BLOW_RING puffs round it, at BLOW_RING_SHARE of its radius,
-## each BLOW_RING_WEIGHT of its weight. Trees within its shake radius shed
-## leaves, the nearest MAX_LEAF_BURSTS of them.
+## each BLOW_RING_WEIGHT of its weight.
 const BLOW_RING := 6
 const BLOW_RING_SHARE := 0.7
 const BLOW_RING_WEIGHT := 0.5
-const MAX_LEAF_BURSTS := 6
 ## An arc's blow sweeps the ground ahead of its origin: a circle of this
 ## share of its reach, as far ahead.
 const ARC_SWEEP_SHARE := 0.5
@@ -161,7 +159,9 @@ func watch(impacts: WorldImpacts) -> void:
 func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 	var at: Vector3 = blow.at
 	var shake := float(blow.get("shake",0.0))
-	if shake>0.0: _shake_props(at,shake)
+	var under_roof := app.world_root is GeneratedWorld and (app.world_root as GeneratedWorld).ground.roofed(at)
+	# A blow in a tunnel does not rock what stands on the land above it.
+	if shake>0.0 and not under_roof: _shake_props(at,shake)
 	if not bool(blow.get("ground",false)): return
 	var world: WorldRoot = app.world_root
 	var weight := float(blow.get("weight",1.0))
@@ -183,15 +183,10 @@ func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 		var point := centre+out*radius*BLOW_RING_SHARE
 		_puff(point,weight*BLOW_RING_WEIGHT,-out,1.0,world.gait_at(point) if world!=null else "")
 
-## Props within `radius` m of `at` rock and the trees among them shed leaves.
+## Props within `radius` m of `at` rock.
 func _shake_props(at: Vector3, radius: float) -> void:
 	WorldPropScatter.shake(at,radius,WorldPropScatter.shake_clock())
 	_shaking = true
-	var crowns: Array = get_tree().get_nodes_in_group(TreeLeafEmitter.GROUP).filter(func(node: Node) -> bool:
-		var crown := node as Node3D
-		return crown!=null and Vector2(crown.global_position.x-at.x,crown.global_position.z-at.z).length()<=radius)
-	crowns.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(at)<b.global_position.distance_squared_to(at))
-	for crown: TreeLeafEmitter in crowns.slice(0,MAX_LEAF_BURSTS): crown.burst()
 
 func _process(_delta: float) -> void:
 	if _shaking: _shaking = WorldPropScatter.shake_tick(WorldPropScatter.shake_clock())
@@ -207,10 +202,14 @@ func ground_colours(at: Vector3) -> Array:
 	if not world is GeneratedWorld: return BIOME_COLOURS.grass
 	var generated: GeneratedWorld = world
 	if GroundSurface.is_water(generated,at): return WATER_COLOURS
-	if WorldGait.on_paving(generated,at): return PAVING_COLOURS
-	var top := generated.edits.top_material(TerrainEdits.column_at(at.x,at.z))
-	if top>0:
-		var colour: Color = MaterialRegistry.COLOURS.get(MaterialRegistry.id_of(top),Color.GRAY)
+	# In a tunnel: the material its floor is cut into.
+	var hollow := generated.ground.hollow_at(at)
+	if WorldGait.on_paving(generated,at) and hollow.is_empty(): return PAVING_COLOURS
+	var column := TerrainEdits.column_at(at.x,at.z)
+	var top := generated.edits.top_material(column)
+	if top>0 or not hollow.is_empty():
+		var id := MaterialRegistry.id_of(top) if hollow.is_empty() else generated.authority.material_at(column,hollow[0])
+		var colour: Color = MaterialRegistry.COLOURS.get(id,Color.GRAY)
 		return [colour,colour.darkened(MATERIAL_SHADE)]
 	var biome := str(generated.cell_at(at.x,at.z).get("biome","grass"))
 	return BIOME_COLOURS.get(biome,BIOME_COLOURS.grass)

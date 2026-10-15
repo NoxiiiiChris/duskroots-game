@@ -6,9 +6,7 @@ extends SceneTree
 ##     climbs it, and a jump pressed on it lets go (P2);
 ##   * who holds the body still (PlayerStillness, P4): the loading start,
 ##     the pause menu, a panel opened while moving and the menu over it, a
-##     bed, and a death on a ladder, each with its own reason;
-##   * the animation showcase takes the standing body and hands it back
-##     (P6).
+##     bed, and a death on a ladder, each with its own reason.
 ## The ladder and the bed are put into the structure layer directly: what
 ## is checked is the move, not the rules of placing a piece.
 
@@ -52,7 +50,6 @@ func run() -> void:
 	if failures==0: await _menu_and_panel()
 	if failures==0: await _bed()
 	if failures==0: await _death_on_ladder()
-	if failures==0: await _showcase()
 	await _end()
 
 func _start() -> void:
@@ -205,18 +202,3 @@ func _death_on_ladder() -> void:
 	world.structures.remove_piece(LADDER_ID,int(world.builds.revision())+1)
 	world.structures.remove_piece(BED_ID,int(world.builds.revision())+1)
 
-func _showcase() -> void:
-	var player: CharacterBody3D = app.player
-	await _ticks(WALK_TICKS)
-	app.animation_showcase.open()
-	for frame in range(4): await process_frame
-	check(app.animation_showcase.is_open() and player.showcase_active and str(player.visual.animation)==str(player.showcase_clip),
-		"the showcase shows its clip on the body (%s)" % str(player.visual.animation))
-	Input.action_press("move_right")
-	await _ticks(WALK_TICKS)
-	Input.action_release("move_right")
-	check(_speed()<STILL_MAX and player.is_physics_processing(),"the body stands in the showcase, its physics runs")
-	app.animation_showcase.close()
-	await _ticks(WALK_TICKS)
-	check(not player.showcase_active and _free() and str(player.visual.animation).begins_with("idle"),
-		"closing it hands the body back to its idle (%s)" % str(player.visual.animation))

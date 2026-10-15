@@ -40,9 +40,13 @@ func left(node_name: String) -> Node:
 func right(node_name: String) -> Node:
 	return page(CodexBook.Side.RIGHT).find_child(node_name,true,false)
 
+## A page fits its sheet, or scrolls inside it: then its column stays in the
+## sheet's width and its scroller in the sheet.
 func fits(side: int) -> bool:
 	var sheet := page(side)
-	return sheet.column.get_combined_minimum_size().y<=menu.book.page_size.y-CodexPage.MARGIN_TOP-CodexPage.MARGIN_BOTTOM
+	var room := menu.book.page_size.y-CodexPage.MARGIN_TOP-CodexPage.MARGIN_BOTTOM
+	if sheet.scroll==null: return sheet.column.get_combined_minimum_size().y<=room
+	return sheet.scroll.size.y<=room and sheet.column.get_combined_minimum_size().x<=sheet.page_width-2*CodexPage.MARGIN_SIDE
 
 func key(code: Key, pressed: bool = true) -> InputEventKey:
 	var event := InputEventKey.new()
@@ -76,7 +80,7 @@ func run() -> void:
 		DuskrootLocale.forced = language
 		DuskrootLocale.apply(language)
 		for which: String in SettingsSchema.CATEGORIES:
-			for group: String in (SettingsPages.GROUPS if which=="controls" else [SettingsPages.GROUP_KEYS]):
+			for group: String in (SettingsPages.groups_of(which) if not SettingsPages.groups_of(which).is_empty() else [SettingsPages.GROUP_KEYS]):
 				menu.show_category(which)
 				menu.show_group(group)
 				await process_frame
@@ -173,6 +177,77 @@ func run() -> void:
 	else:
 		check(right("WindowSize")!=null,"without a display the change applies without a confirmation")
 	check(app.settings.value("graphics/vsync")==vsync_before,"other settings stay as they were")
+	# The frame cap: the screen's refresh rate by default, no cap without a display.
+	var cap := SettingsSchema.definition("graphics/fps_cap")
+	check(cap.default==DisplaySettingsAdapter.FPS_CAP_SCREEN and SettingsSchema.validate("graphics/fps_cap",DisplaySettingsAdapter.FPS_CAP_SCREEN)!=null and SettingsSchema.validate("graphics/fps_cap",17)==null,"the frame cap defaults to the screen's refresh rate and takes its steps only")
+	var display_adapter := DisplaySettingsAdapter.new(root)
+	display_adapter.fps_cap = 90
+	check(display_adapter.frame_cap()==90,"a number caps as it is")
+	display_adapter.fps_cap = DisplaySettingsAdapter.FPS_CAP_SCREEN
+	var expected := DisplaySettingsAdapter.FPS_UNCAPPED
+	if DisplaySettingsAdapter.has_display():
+		var rate := DisplayServer.screen_get_refresh_rate(root.current_screen)
+		expected = roundi(rate) if rate>0.0 else DisplaySettingsAdapter.FPS_CAP_FALLBACK
+	check(display_adapter.frame_cap()==expected,"the screen's step is its refresh rate, and no cap without a display")
+	# Quality: one owner per id, the preset row, the adapter's consumer.
+	var owners := {}
+	for adapter: Object in app.settings.adapters:
+		for owned: String in adapter.ids(): owners[owned] = int(owners.get(owned,0))+1
+	var single := true
+	for known: String in SettingsSchema.ids(): single = single and int(owners.get(known,0))==1
+	check(single,"every setting has exactly one adapter")
+	for quality: String in GraphicsQualitySettingsAdapter.IDS:
+		var entry := SettingsSchema.definition(quality)
+		check(entry.get("type","")=="enum" and not SettingsSchema.requires_confirmation(quality) and SettingsSchema.validate(quality,"no such step")==null,"%s is an enum of named steps without a confirmation" % quality)
+		check(GraphicsQualitySettingsAdapter.PRESETS[GraphicsQualitySettingsAdapter.PRESET_HIGH][quality]==entry.default,"%s: the default is the High preset" % quality)
+	menu.show_group(SettingsPages.GROUP_QUALITY)
+	await process_frame
+	var preset := right("QualityPreset") as InkControls.Option
+	check(preset!=null and preset.index==0 and preset.labels.size()==GraphicsQualitySettingsAdapter.PRESET_ORDER.size(),"the preset row shows High on the defaults")
+	preset.step(1)
+	check(app.settings.draft_value(TerrainShadowMesh.SETTING)==TerrainShadowMesh.EFFICIENT and (right("TerrainShadows") as InkControls.Option).index==1 and (right("QualityPreset") as Control).has_focus(),"a preset writes its rows and keeps the focus")
+	check(app.settings.draft_value(RenderResolution.SETTING)==RenderResolution.MEDIUM and (right("RenderResolution") as InkControls.Option).index==1,"the preset writes the render resolution's row too")
+	(right("TerrainShadows") as InkControls.Option).step(1)
+	check((right("QualityPreset") as InkControls.Option).index==GraphicsQualitySettingsAdapter.PRESET_ORDER.size(),"a mix of the rows shows as the player's own")
+	(right("RenderResolution") as InkControls.Option).step(1)
+	check((right("QualityPreset") as InkControls.Option).index==2,"the preset row follows its rows")
+	menu.apply()
+	check(TerrainShadowMesh.mode==TerrainShadowMesh.FAST,"an applied step reaches the terrain's shadow at once")
+	# The 3D picture's size: the step's divisor on a screen of the surface's own scale.
+	var surplus := RenderResolution.divisor(RenderResolution.HIGH,DisplayServer.screen_get_max_scale(),DisplayServer.screen_get_scale(root.current_screen))
+	check(RenderResolution.step==RenderResolution.LOW and is_equal_approx(root.scaling_3d_scale,1.0/float(surplus*int(RenderResolution.DIVISOR[RenderResolution.LOW]))),"an applied step reaches the window's 3D picture at once")
+	menu.defaults()
+	menu.apply()
+	check(TerrainShadowMesh.mode==TerrainShadowMesh.FULL and app.settings.value(TerrainShadowMesh.SETTING)==TerrainShadowMesh.FULL,"Defaults restores today's picture")
+	check(RenderResolution.step==RenderResolution.HIGH and is_equal_approx(root.scaling_3d_scale,1.0/float(surplus)),"Defaults draws the screen's own pixels again")
+	# The divisor: the step's, times the surface pixels on one of the screen's.
+	check(RenderResolution.divisor(RenderResolution.HIGH,2.0,2.0)==1 and RenderResolution.divisor(RenderResolution.HIGH,1.0,1.0)==1,"High on a screen of the surface's scale is every pixel")
+	check(RenderResolution.divisor(RenderResolution.HIGH,2.0,1.0)==2,"High on a 1x monitor beside a 2x display is half the surface: the panel's pixels")
+	check(RenderResolution.divisor(RenderResolution.MEDIUM,2.0,2.0)==2 and RenderResolution.divisor(RenderResolution.LOW,2.0,2.0)==3,"Medium is a half, Low a third")
+	check(RenderResolution.divisor(RenderResolution.MEDIUM,2.0,1.0)==4 and RenderResolution.divisor("no such step",1.0,1.0)==1,"the steps multiply with the screen's surplus; an unknown step is High")
+	# The Display page scrolls inside its sheet: the last row comes into view
+	# with the key focus, and the mark shows only while there is room.
+	menu.show_group(SettingsPages.GROUP_DISPLAY)
+	await process_frame
+	await process_frame
+	var display := page(CodexBook.Side.RIGHT)
+	var last := right("ShowFps") as Control
+	check(display.scroll!=null and last!=null,"the Display page scrolls and holds the frame rate row")
+	if display.scroll_room()>0.0:
+		last.grab_focus()
+		await process_frame
+		await process_frame
+		var view := display.scroll.get_global_rect()
+		var row := last.get_global_rect()
+		check(display.scroll.scroll_vertical>0 and row.position.y>=view.position.y-0.5 and row.end.y<=view.end.y+0.5,"the focused last row is scrolled into the sheet")
+	# The frame rate display: off by default, the row reaches the HUD's label.
+	check(not app.display_adapter.show_fps and (app.diagnostics==null or not app.diagnostics.visible),"the frame rate is hidden by default")
+	(right("ShowFps") as InkControls.Option).step(1)
+	menu.apply()
+	check(app.display_adapter.show_fps and (app.diagnostics==null or app.diagnostics.visible),"the frame rate row shows the HUD's frame rate")
+	(right("ShowFps") as InkControls.Option).step(-1)
+	menu.apply()
+	check(not app.display_adapter.show_fps,"and hides it again")
 	# Back discards the draft, closes the book and returns to the title.
 	menu.show_category("general")
 	await process_frame

@@ -159,7 +159,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
+	if (CUTAWAY_APPLIES && cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	float code_f = floor(UV.x / CODE);
 	float edge = UV.x - code_f * CODE - 0.5;
 	float row = floor(edge);

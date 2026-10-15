@@ -1,0 +1,72 @@
+{
+ "name": {
+  "de": "Abdruck",
+  "en": "Imprint Seal"
+ },
+ "form": "seal",
+ "role": "build",
+ "source": {
+  "node": "seam.resonance|shape"
+ },
+ "icon": "seam.resonance|shape",
+ "text": {
+  "de": "Merkt sich eine gebaute Form bis 4 × 4 Felder und setzt sie aus Materie erneut.",
+  "en": "Remembers a built shape up to 4 by 4 squares and places it again from matter."
+ },
+ "levels": [
+  {
+   "de": "Merkt sich Formen bis 6 × 6 Felder.",
+   "en": "Remembers shapes up to 6 by 6 squares."
+  },
+  {
+   "de": "Merkt sich Formen bis 8 × 8 Felder.",
+   "en": "Remembers shapes up to 8 by 8 squares."
+  },
+  {
+   "de": "Merkt sich auch Bauteile wie Türen und Fenster.",
+   "en": "Also remembers pieces such as doors and windows."
+  },
+  {
+   "de": "Hält drei gemerkte Formen zugleich.",
+   "en": "Holds three remembered shapes at once."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Abdrücke aus Holz kosten weniger.",
+   "en": "Imprints made of wood cost less."
+  },
+  "earth": {
+   "de": "Abdrücke aus Stein kosten weniger.",
+   "en": "Imprints made of stone cost less."
+  },
+  "water": {
+   "de": "Merkt sich auch Wasserläufe.",
+   "en": "Also remembers watercourses."
+  },
+  "flame": {
+   "de": "Merkt sich gebrannte Stoffe.",
+   "en": "Remembers fired materials."
+  },
+  "frost": {
+   "de": "Merkt sich Eis.",
+   "en": "Remembers ice."
+  }
+ },
+ "socket": {
+  "de": "Das Material im Sockel ersetzt beim Setzen das gemerkte Material.",
+  "en": "The material in the socket replaces the remembered material when placing."
+ },
+ "fusion": {
+  "de": "Mit Rissbrücke: Stehende Brücke · mit Umformen: Umzug.",
+  "en": "With Rift Bridge: standing bridge · with Reshape: move."
+ },
+ "companion": {
+  "de": "Moosling: bepflanzt den gesetzten Abdruck.",
+  "en": "Moosling: plants the placed imprint."
+ },
+ "combo": {
+  "de": "Rissblick, dann Abdruck: merkt sich auch Formen in Ruinen.",
+  "en": "Rift Sight, then Imprint Seal: also remembers shapes in ruins."
+ }
+}

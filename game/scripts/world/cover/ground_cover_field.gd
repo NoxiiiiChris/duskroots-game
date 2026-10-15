@@ -110,6 +110,8 @@ const PARTICLES := {
 const BURST_SPREAD := 75.0
 ## Cover is built per chunk quadrant.
 const QUADRANT_METRES := 8.0
+## Chunk body meta (+ quadrant): GroundCoverInputs.signature of its built cover.
+const SIGNATURE_META := "cover_signature"
 
 var world: GeneratedWorld
 var _trail: Array[Vector4] = []
@@ -122,12 +124,13 @@ var _airborne: Dictionary = {}       # instance id -> fastest fall (m/s) while i
 var _lifts: Dictionary = {}          # instance id -> sprite lift last frame (m)
 var _print_side: Dictionary = {}     # instance id -> 0 left foot next, 1 right
 var _emitters: Dictionary = {}       # instance id -> {PARTICLES kind -> CPUParticles3D}
-var _queued: Dictionary = {}         # "chunk key|quadrant" -> [body, origin, quadrant]
-var _centres: Dictionary = {}        # "chunk key|quadrant" -> quadrant centre (x, z)
+## The quadrants waiting for their cover and those growing on workers.
+var _builds := GroundCoverQueue.new()
 static var _particle_meshes: Dictionary = {}   # "set|kind" -> QuadMesh
 
 func configure(owner_world: GeneratedWorld) -> void:
 	world = owner_world
+	_builds.world = owner_world
 	world.structures_changed.connect(_on_structures_changed)
 	GroundCover.tuft_materials()
 	GroundCover.layer_materials()
@@ -269,24 +272,13 @@ func _resident_body(coord: ChunkCoord) -> StaticBody3D:
 	var body: StaticBody3D = world.terrain[key]
 	return null if body.get_meta("staging",true) else body
 
-## Queues the cover of a chunk's quadrants (all four by default).
-func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3]) -> void:
-	var key: String = body.get_meta("chunk_key")
-	for quadrant: int in quadrants:
-		var origin := Vector2((coord.x*2+quadrant%2)*QUADRANT_METRES,(coord.y*2+quadrant/2)*QUADRANT_METRES)
-		var id := _id(key,quadrant)
-		_queued[id] = [body,origin,quadrant]
-		_centres[id] = origin+Vector2.ONE*QUADRANT_METRES*0.5
+## Queues the cover of a chunk's quadrants (GroundCoverQueue.queue).
+func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3], when_changed: bool = false) -> void:
+	_builds.queue(body,coord,quadrants,when_changed)
 
-## Drops the queued builds of an evicted chunk (its body is freed, so a
-## queued job could no longer be called).
+## Drops the queued builds of an evicted chunk.
 func forget(key: String) -> void:
-	for quadrant in range(4):
-		_queued.erase(_id(key,quadrant))
-		_centres.erase(_id(key,quadrant))
-
-static func _id(key: String, quadrant: int) -> String:
-	return "%s|%d" % [key,quadrant]
+	_builds.forget(key)
 
 ## A chunk's new props shape the cover next door too (stands cross chunk
 ## borders): the resident neighbours' quadrants along the shared border are
@@ -305,47 +297,26 @@ func queue_neighbours(coord: ChunkCoord) -> void:
 				var qx := quadrant%2
 				var qy := quadrant/2
 				if (dx==0 or qx==(0 if dx>0 else 1)) and (dy==0 or qy==(0 if dy>0 else 1)): quadrants.append(quadrant)
-			queue(body,neighbour,quadrants)
+			queue(body,neighbour,quadrants,true)
 
+## Whether cover is still to come: queued, or growing on a worker.
 func has_queued() -> bool:
-	return not _queued.is_empty()
+	return _builds.has_queued()
 
-## Queued builds whose quadrant centre lies within `metres` of `centre`.
+## Whether next_build has work for this frame.
+func has_work() -> bool:
+	return _builds.has_work()
+
+## Unbuilt quadrants whose centre lies within `metres` of `centre`.
 func queued_within(centre: Vector2, metres: float) -> int:
-	var count := 0
-	for id: String in _centres:
-		if (_centres[id] as Vector2).distance_squared_to(centre)<=metres*metres: count += 1
-	return count
+	return _builds.queued_within(centre,metres)
 
-## The queued build nearest to the world focus as a job (removed from the queue).
+## The next step of the cover as a job (GroundCoverQueue.next_build).
 func next_build() -> Callable:
-	var focus := Vector2(world.focus.x,world.focus.z)
-	var id: String = _queued.keys()[0]
-	var best := INF
-	for key: String in _queued:
-		var distance := (_centres[key] as Vector2).distance_squared_to(focus)
-		if distance<best:
-			best = distance
-			id = key
-	var job := _build.bindv(_queued[id])
-	_queued.erase(id)
-	_centres.erase(id)
-	return job
+	return _builds.next_build()
 
 func clear_queue() -> void:
-	_queued.clear()
-	_centres.clear()
-
-func _build(body: StaticBody3D, origin: Vector2, quadrant: int) -> void:
-	if not is_instance_valid(body) or world.terrain.get(str(body.get_meta("chunk_key")))!=body: return
-	var node := GroundCover.build(world,body,origin,QUADRANT_METRES)
-	var old := body.get_node_or_null(GroundCover.NAME+str(quadrant))
-	if old!=null:
-		body.remove_child(old)
-		old.queue_free()
-	if node!=null:
-		node.name = GroundCover.NAME+str(quadrant)
-		body.add_child(node)
+	_builds.clear_queue()
 
 ## The covered texture set under a position, "" without standing cover
 ## (a pond or puddle carries none: GroundCover.POOL_MARGIN).
@@ -359,7 +330,7 @@ func cover_set(position: Vector3) -> String:
 ## (GroundCoverProps.PAVED_GROUP).
 func ground_sets(position: Vector3) -> PackedStringArray:
 	var cover: Variant = GroundCover.cover_of(world.cell_at(position.x,position.z))
-	if cover==null or _on_structure(position,str(cover[0])) or GroundCoverProps.on_paving(get_tree(),position): return PackedStringArray(["",""])
+	if cover==null or world.ground.roofed(position) or _on_structure(position,str(cover[0])) or GroundCoverProps.on_paving(get_tree(),position): return PackedStringArray(["",""])
 	var ground := str(cover[0])
 	var in_water := not world.pool_at(position.x,position.z,GroundCover.POOL_MARGIN).is_empty() or world.ground.liquid_at(TerrainEdits.column_at(position.x,position.z))!=null
 	return PackedStringArray([ground,"" if in_water else ground])

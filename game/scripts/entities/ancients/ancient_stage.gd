@@ -5,7 +5,7 @@ extends Node
 ## grass biome everywhere (trees, bushes, cover, day and night), streaming stays
 ## on the stage centre and the player inside it; no mobs, only the Ancient and
 ## the Rifthollow. Never part of a saved world (alpha-plan §14.3). Opened by
-## `--stage=ancient` (the Ancient stands there, the Animation Lab steers it) or
+## `--stage=ancient` (the Ancient stands there) or
 ## by a script that sets `app.developer_stage = AncientStage.ID` before
 ## `app.open_world(null)` and spawns the Ancient itself (AncientActor.spawn).
 
@@ -26,7 +26,7 @@ const CLEARING_M := 6.5
 const CLEARINGS_M := {"gaiathyr":11.0}
 
 var app: Node
-## The Ancient an interactive start spawned (the Animation Lab steers it).
+## The Ancient an interactive start spawned.
 var actor: AncientActor
 var _spawn_id := ""
 
@@ -80,6 +80,13 @@ static func attach(owner_app: Node) -> AncientStage:
 
 func _process(_delta: float) -> void:
 	if _spawn_id.is_empty() or app==null or not app.world_ready or not app.started: return
-	actor = AncientActor.spawn(app,_spawn_id,spot(app),"south")
-	if actor==null: push_warning("AncientStage: no runtime export for "+_spawn_id)
+	var id := _spawn_id
 	_spawn_id = ""
+	# Its library is loaded and built ahead; the figure comes when it is there.
+	# The stage keeps it while it stands (CreatureLibraries).
+	AncientActor.when_loaded(app,id,func() -> void:
+		if CreatureFrameLoader.failed_roots.has(AncientActor.data_root(id)):
+			push_warning("AncientStage: the library of %s failed to load; no figure" % id)
+			return
+		actor = AncientActor.spawn(app,id,spot(app),"south")
+		if actor==null: push_warning("AncientStage: no runtime export for "+id),self,"",spot(app))

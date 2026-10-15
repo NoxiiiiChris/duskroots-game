@@ -1,0 +1,19 @@
+diff --git a/drivers/gles3/effects/post_effects.cpp b/drivers/gles3/effects/post_effects.cpp
+--- a/drivers/gles3/effects/post_effects.cpp
++++ b/drivers/gles3/effects/post_effects.cpp
+@@ -132,7 +132,14 @@ void PostEffects::post_copy(
+ 	GLenum texture_target = p_use_multiview ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
+ 	glActiveTexture(GL_TEXTURE0);
+ 	glBindTexture(texture_target, p_source_color);
+-	glTexParameteri(texture_target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
++	// A 3D picture that is scaled up by a whole number keeps its texels: pixel
++	// art drawn at half or a third of the target's size stays crisp. Any other
++	// ratio is filtered as before. The 3D picture's size is the target's times
++	// the scale, rounded down, so a target that does not divide evenly counts
++	// too (2940x1837 at half size is 1470x918).
++	const int upscale = p_source_size.x > 0 ? p_dest_size.x / p_source_size.x : 0;
++	const bool whole_upscale = upscale >= 2 && p_source_size.x == p_dest_size.x / upscale && p_source_size.y == p_dest_size.y / upscale;
++	glTexParameteri(texture_target, GL_TEXTURE_MAG_FILTER, whole_upscale ? GL_NEAREST : GL_LINEAR);
+ 	glTexParameteri(texture_target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+ 
+ 	if (p_ssao_enabled) {

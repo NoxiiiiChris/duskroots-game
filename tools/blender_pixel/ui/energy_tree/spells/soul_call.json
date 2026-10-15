@@ -1,0 +1,72 @@
+{
+ "name": {
+  "de": "Seelenruf",
+  "en": "Soul Call"
+ },
+ "form": "call",
+ "role": "sense",
+ "source": {
+  "node": "seam.bind|resonance"
+ },
+ "icon": "seam.bind|resonance",
+ "text": {
+  "de": "Schickt den Gefährten los; er spürt den nächsten Rissrest oder die nächste Spur auf und zeigt die Richtung.",
+  "en": "Sends the companion out. It tracks down the nearest rift remnant or trace and shows the direction."
+ },
+ "levels": [
+  {
+   "de": "Der Gefährte sucht doppelt so weit.",
+   "en": "The companion searches twice as far."
+  },
+  {
+   "de": "Findet auch Wesen einer gewählten Art.",
+   "en": "Also finds beings of a chosen species."
+  },
+  {
+   "de": "Der Gefährte sucht dreimal so weit.",
+   "en": "The companion searches three times as far."
+  },
+  {
+   "de": "Der Gefährte bringt kleine Funde mit.",
+   "en": "The companion brings back small finds."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Findet seltene Pflanzen.",
+   "en": "Finds rare plants."
+  },
+  "earth": {
+   "de": "Findet Einschlüsse im Fels.",
+   "en": "Finds deposits in the rock."
+  },
+  "water": {
+   "de": "Findet Quellen.",
+   "en": "Finds springs."
+  },
+  "flame": {
+   "de": "Findet Glutnester.",
+   "en": "Finds ember nests."
+  },
+  "frost": {
+   "de": "Findet Konserviertes im Eis.",
+   "en": "Finds preserved things in ice."
+  }
+ },
+ "socket": {
+  "de": "Kein Material-Sockel.",
+  "en": "No material socket."
+ },
+ "fusion": {
+  "de": "Mit Rissblick: der Gefährte trägt den Blick mit sich.",
+  "en": "With Rift Sight: the companion carries the sight along."
+ },
+ "companion": {
+  "de": "Jeder Gefährte sucht nach seiner Art: der Moosling Spuren Sylvaroths.",
+  "en": "Every companion searches for its kind: the Moosling traces of Sylvaroth."
+ },
+ "combo": {
+  "de": "Seelenruf, dann Heimruf: der Gefährte bringt dich zu seinem Fund.",
+  "en": "Soul Call, then Home Call: the companion brings you to its find."
+ }
+}

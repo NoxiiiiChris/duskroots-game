@@ -101,15 +101,27 @@ func step(delta: float, way: Vector3, gait: String, look: Vector3, hurried: bool
 	if not grounded: _set_down = true
 	return not walker.resting()
 
+## Where a marker of its export is in the pose shown (library.json markers_m:
+## spots the game needs and cannot read from a sprite, [left, forward, up] in
+## metres from the ground centre); the body's place for a clip without it.
+func marker(name: String) -> Vector3:
+	var poses: Array = mob.data.get("markers_m",{}).get(name,{}).get(mob.shown_clip(),[])
+	if poses.is_empty(): return mob.global_position
+	var spot: Array = poses[clampi(mob.visual.frame,0,poses.size()-1)]
+	var size := mob.size_factor
+	return _centre()+GaitMotion.ground_offset(mob.facing,float(spot[0])*size,float(spot[1])*size,depth_share)+Vector3.UP*(float(spot[2])*size+mob.visual.position.y)
+
+## The ground centre lies behind the pivot by the sprite's rows, which grow with the size.
+func _centre() -> Vector3:
+	return mob.global_position+(GaitMotion.ground_centre(mob.data,mob.global_position)-mob.global_position)*mob.size_factor
+
 ## Its feet where the pose shown has them: each sets down by itself.
 func place_feet() -> void:
 	var data := mob.data
 	var poses: Array = data.feet_m.get(mob.shown_clip(),data.feet_m[str(data.runtime.rest_clip)])
 	var pose: Array = poses[clampi(mob.visual.frame,0,poses.size()-1)]
 	var sized: Array = pose.map(func(foot: Array) -> Array: return [float(foot[0])*mob.size_factor,float(foot[1])*mob.size_factor,float(foot[2])*mob.size_factor])
-	# The ground centre lies behind the pivot by the sprite's rows, which grow with the size.
-	var centre := mob.global_position+(GaitMotion.ground_centre(data,mob.global_position)-mob.global_position)*mob.size_factor
-	var spots := GaitMotion.foot_spots(sized,mob.facing,centre,depth_share)
+	var spots := GaitMotion.foot_spots(sized,mob.facing,_centre(),depth_share)
 	var lift := mob.visual.position.y
 	feet.place(spots,mob.contact.ground_y,walker.heading(),mob.is_visible_in_tree() and mob.alive(),_set_down,lift)
 	if mob.contact.air==ActorContact.Air.NONE and lift<=ActorFeet.PLANTED_M: _set_down = false

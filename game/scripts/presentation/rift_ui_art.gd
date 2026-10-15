@@ -27,6 +27,8 @@ const A45 := "res://art/2d/ui/a45/"
 ## Fragment-mob matter (basalt + the three ingredients), code placeholders
 ## (tools/fragment_ui_icons.py) until the user's icons are reviewed.
 const FRAGMENT := "res://art/2d/ui/fragment/"
+## The cave ores, code placeholders as well (tools/cave_ui_icons.py).
+const CAVE := "res://art/2d/ui/cave/"
 const LIBRARY_ICONS := {"mat_brick":"block_clay_brick","mat_planks":"block_planks","mat_birch_planks":"block_birch_planks",
 	"mat_dark_planks":"block_dark_planks","mat_cobblestone":"block_cobblestone","mat_stone_brick":"block_stone_brick",
 	"mat_sandstone":"block_sandstone","mat_crystal_grass":"block_crystal_grass","mat_crystal_stone":"block_crystal_stone",
@@ -44,6 +46,7 @@ static func tex(name: String) -> Texture2D:
 		# A4.5 furnishing and comfort icons (placeholders until reviewed).
 		elif not ResourceLoader.exists(path) and ResourceLoader.exists(A45+name+".png"): path = A45+name+".png"
 		elif not ResourceLoader.exists(path) and ResourceLoader.exists(FRAGMENT+name+".png"): path = FRAGMENT+name+".png"
+		elif not ResourceLoader.exists(path) and ResourceLoader.exists(CAVE+name+".png"): path = CAVE+name+".png"
 		_textures[name] = load(path) if ResourceLoader.exists(path) else null
 	return _textures[name]
 
@@ -69,6 +72,12 @@ static func frame(canvas: CanvasItem, name: String, rect: Rect2, fill: Color = F
 	var inset := Vector2(minf(margin.x,2.0),minf(margin.y,2.0))
 	if name!="separator": canvas.draw_rect(Rect2(rect.position+inset,rect.size-inset*2.0),fill)
 	canvas.draw_style_box(box(name),rect)
+
+## A diamond gem as the mode wheel shows them: a rim and a core half its size.
+static func gem(canvas: CanvasItem, at: Vector2, radius: float, rim: Color, core: Color) -> void:
+	for part: Array in [[radius,rim],[radius*0.5,core]]:
+		var r: float = part[0]
+		canvas.draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r),at+Vector2(r,0),at+Vector2(0,r),at+Vector2(-r,0)]),part[1] as Color)
 
 ## Detail icons are drawn one texel per screen pixel: 40 px ("_hd") at
 ## ICON native units, 24 px ("_sm") at SMALL native units (HUD scale 2).

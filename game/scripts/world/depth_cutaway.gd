@@ -51,6 +51,17 @@ const ACROSS := [Vector2i(1,-1),Vector2i(-1,1)]
 const CAVE_CUT_METRES := 1.5
 const CAVE_OFF := 100000.0
 
+## The tunnel view (A4.8 tunnels, user 2026-10-10: on the surface the cave
+## view locally round a figure in a tunnel): a round window of TUNNEL_METRES
+## round the feet, seen along the view line, in which everything more than
+## CAVE_CUT_METRES over the tunnel's floor is hidden; it thins out over
+## TUNNEL_RIM (m) and opens and closes in TUNNEL_SECONDS. The shader reads it
+## from the depth view's globals with a negative reach (cutaway.gdshaderinc).
+const TUNNEL_METRES := 6.0
+const TUNNEL_RIM := 1.0
+const TUNNEL_SECONDS := 0.4
+const TUNNEL_LIGHT_SECONDS := 0.6
+
 var authority: TerrainEditAuthority
 ## In a cave's world: the cave view instead of the depth view.
 var cave := false
@@ -58,12 +69,24 @@ var cave := false
 ## {} while off.
 var view := {}
 var _key := ""
+## The tunnel view: how far it is open (0 .. 1), the feet (x, z) and the
+## floor (m) it was last opened round.
+var _tunnel := 0.0
+var _tunnel_feet := Vector2.ZERO
+var _tunnel_floor := 0.0
+## How dark the tunnel round the figure is (0 daylight .. 1 the cave's dark,
+## TunnelDepth): the atmosphere follows it (App.apply_atmosphere). It moves
+## to the place's own value within TUNNEL_LIGHT_SECONDS.
+var tunnel_dark := 0.0
+var _dark_goal := 0.0
+var _dark_key := ""
 
 ## Follows the player standing on `column` with their floor at
 ## `floor_steps` (0.25 m steps), `at_home` in a home room: recomputed when
 ## any of them or the terrain changes.
-func follow(column: Vector2i, floor_steps: int, at_home: bool) -> void:
+func follow(column: Vector2i, floor_steps: int, at_home: bool, feet: Vector3 = Vector3.ZERO, delta: float = 0.0) -> void:
 	if authority==null: return
+	if not cave and _follow_tunnel(column,feet,delta): return
 	var key := "%s|%d|%s|%d" % [column,floor_steps,at_home,authority.revision()]
 	if key==_key: return
 	_key = key
@@ -71,18 +94,48 @@ func follow(column: Vector2i, floor_steps: int, at_home: bool) -> void:
 	if cave: next = {"floor":float(floor_steps)*STEP,"band":Vector4.ZERO,"cut":float(floor_steps)*STEP+CAVE_CUT_METRES}
 	if next==view: return
 	view = next
-	RenderingServer.global_shader_parameter_set("cave_cut",float(view.get("cut",CAVE_OFF)))
-	RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO if view.is_empty() else view.band)
-	RenderingServer.global_shader_parameter_set("cutaway_view_floor",0.0 if view.is_empty() else view.floor)
+	CutawayGlobals.put("cave_cut",float(view.get("cut",CAVE_OFF)))
+	CutawayGlobals.put("cutaway_view_band",Vector4.ZERO if view.is_empty() else view.band)
+	CutawayGlobals.put("cutaway_view_floor",0.0 if view.is_empty() else view.floor)
+
+## The tunnel view round a figure with its `feet` in a hollow of `column`;
+## it closes where it last stood once the figure is out. True while it is
+## open (the depth view waits).
+func _follow_tunnel(column: Vector2i, feet: Vector3, delta: float) -> bool:
+	var span := authority.hollows.span_at(column,roundi(feet.y/STEP),WorldGround.HOLLOW_SUNK)
+	var dark_key := "" if span.is_empty() else "%s|%d|%d" % [column,span[0],authority.revision()]
+	if dark_key!=_dark_key:
+		_dark_key = dark_key
+		_dark_goal = 0.0 if span.is_empty() else TunnelDepth.darkness(TunnelDepth.to_open_air(authority,column,span))
+	tunnel_dark = move_toward(tunnel_dark,_dark_goal,delta/TUNNEL_LIGHT_SECONDS)
+	if span.is_empty() and _tunnel<=0.0: return false
+	if not span.is_empty():
+		_tunnel_feet = Vector2(feet.x,feet.z)
+		_tunnel_floor = float(span[0])*STEP
+	_tunnel = clampf(_tunnel+(delta if not span.is_empty() else -delta)/TUNNEL_SECONDS,0.0,1.0)
+	if _tunnel<=0.0:
+		view = {}
+		CutawayGlobals.put("cutaway_view_band",Vector4.ZERO)
+		return false
+	_key = ""
+	view = {"floor":_tunnel_floor,"band":Vector4(_tunnel_feet.x,_tunnel_feet.y,TUNNEL_METRES*_tunnel,-(TUNNEL_RIM+1.0))}
+	CutawayGlobals.put("cave_cut",CAVE_OFF)
+	CutawayGlobals.put("cutaway_view_band",view.band)
+	CutawayGlobals.put("cutaway_view_floor",_tunnel_floor)
+	return true
 
 ## Closes the view and forgets what it followed (its world leaves the
 ## screen or comes back to it: WorldSpaces).
 func forget() -> void:
 	_key = ""
 	view = {}
-	RenderingServer.global_shader_parameter_set("cutaway_view_band",Vector4.ZERO)
-	RenderingServer.global_shader_parameter_set("cutaway_view_floor",0.0)
-	RenderingServer.global_shader_parameter_set("cave_cut",CAVE_OFF)
+	_tunnel = 0.0
+	tunnel_dark = 0.0
+	_dark_key = ""
+	_dark_goal = 0.0
+	CutawayGlobals.put("cutaway_view_band",Vector4.ZERO)
+	CutawayGlobals.put("cutaway_view_floor",0.0)
+	CutawayGlobals.put("cave_cut",CAVE_OFF)
 
 ## The view for a player on `column` at `floor_steps`, {} unless ground on
 ## the camera side hides them (along the view line through the feet,
@@ -125,6 +178,11 @@ func hides(point: Vector3) -> bool:
 	if view.is_empty(): return false
 	if view.has("cut"): return point.y>float(view.cut)
 	var band: Vector4 = view.band
+	if band.w<0.0:
+		var cut := float(view.floor)+CAVE_CUT_METRES
+		if point.y<=cut: return false
+		var at_cut := Vector2(point.x,point.z)-Vector2(TOWARD).normalized()*(point.y-cut)/VIEW_RISE
+		return at_cut.distance_to(Vector2(band.x,band.y))<band.z
 	var from_feet := Vector2(point.x-band.x,point.z-band.y)
 	var toward := Vector2(TOWARD).normalized()
 	var along := from_feet.dot(toward)

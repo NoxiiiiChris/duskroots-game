@@ -1,0 +1,76 @@
+{
+ "name": {
+  "de": "Rissschild",
+  "en": "Rift Shield"
+ },
+ "form": "aura",
+ "role": "defence",
+ "source": {
+  "node": "seam.fight|body"
+ },
+ "icon": "seam.fight|body",
+ "text": {
+  "de": "Gehalten fängt er einen Treffer ab; im letzten Moment gehoben wirft er den Angreifer zurück.",
+  "en": "Held, it catches a hit. Raised at the last moment, it throws the attacker back."
+ },
+ "levels": [
+  {
+   "de": "Fängt zwei Treffer ab.",
+   "en": "Catches two hits."
+  },
+  {
+   "de": "Das Zeitfenster für den Rückwurf ist doppelt so lang.",
+   "en": "The time window for the throw back is twice as long."
+  },
+  {
+   "de": "Kostet ein Viertel weniger Energie.",
+   "en": "Costs a quarter less energy."
+  },
+  {
+   "de": "Schützt auch den Gefährten.",
+   "en": "Also protects the companion."
+  }
+ ],
+ "imprint": {
+  "nature": {
+   "de": "Dornen: Angreifer nehmen Schaden.",
+   "en": "Thorns: attackers take damage."
+  },
+  "earth": {
+   "de": "Kein Rückstoß für dich.",
+   "en": "No recoil for you."
+  },
+  "water": {
+   "de": "Löscht Brand auf dir.",
+   "en": "Puts out fire on you."
+  },
+  "flame": {
+   "de": "Angreifer brennen.",
+   "en": "Attackers burn."
+  },
+  "frost": {
+   "de": "Angreifer werden langsam.",
+   "en": "Attackers slow down."
+  }
+ },
+ "socket": {
+  "de": "Obsidian: hält einen Treffer mehr · Glas: spiegelt Geschosse zurück.",
+  "en": "Obsidian: holds one more hit · Glass: reflects projectiles back."
+ },
+ "fusion": {
+  "de": "Mit Rissentladung: Konter.",
+  "en": "With Rift Discharge: counter."
+ },
+ "companion": {
+  "de": "Kiesel-Molch: rollt sich vor dir ein und fängt mit ab.",
+  "en": "Pebble Newt: curls up in front of you and blocks too."
+ },
+ "combo": {
+  "de": "Schild im letzten Moment, dann Hieb: der Hieb trifft kritisch.",
+  "en": "Shield at the last moment, then slash: the slash hits critically."
+ },
+ "chain": {
+  "de": "Schild im Takt: nach einem abgefangenen Treffer zählt dein nächster Hieb als dritter der Kette.",
+  "en": "Shield in time: after a caught hit your next slash counts as the third of the chain."
+ }
+}

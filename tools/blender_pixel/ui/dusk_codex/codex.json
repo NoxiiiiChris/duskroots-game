@@ -1082,9 +1082,9 @@
       "layout": "elements"
     },
     {
-      "id": "spells",
-      "de": "Zauber",
-      "en": "Spells",
+      "id": "weave",
+      "de": "Rissgeflecht",
+      "en": "Riftweave",
       "rgb": [
         120,
         80,

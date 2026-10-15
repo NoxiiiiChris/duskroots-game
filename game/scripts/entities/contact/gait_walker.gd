@@ -16,7 +16,7 @@ extends RefCounted
 
 enum Phase {REST, CLIP, LOOP}
 ## Group of the creatures that walk by a GaitWalker (their `walker`): a
-## stage, a capture or the Animation Lab finds and leads them there.
+## stage or a capture finds and leads them there.
 const GROUP := "gait_walkers"
 ## A way this many octants off the facing is no curve: the creature stops
 ## and turns on the spot.
@@ -39,13 +39,18 @@ var clip := ""
 var pose := 0
 ## The gait walked ("" at rest and while turning on the spot).
 var gait := ""
-## Led (lead()): a stage, a capture or the Animation Lab says where it
+## Led (lead()): a stage or a capture says where it
 ## walks instead of its owner's mind, along `led_way` in `led_gait` (zero:
 ## it stands and looks along `led_look`).
 var led := false
 var led_way := Vector3.ZERO
 var led_gait := ""
 var led_look := Vector3.ZERO
+## An exit of its own the owner asks the loop for (runtime.gaits.<gait>.exits
+## .<pose>.<name>, e.g. the Erzknacker's "hit": the charge's stop with the
+## ram's blow laid over it): taken on the next strike that has it, then the
+## creature rests. Cleared when taken and by halt().
+var exit_by := ""
 var _pose_ms := 0.0
 var _share := 1.0
 var _way := Vector3.ZERO
@@ -98,6 +103,7 @@ func halt() -> void:
 	_pose_ms = 0.0
 	_hop_to = ""
 	_quick = false
+	exit_by = ""
 
 ## The way the body still makes at most when it is told to stop in `gait_name`
 ## (m): on to the next strike, then the stop; out of the rest its start and
@@ -219,6 +225,10 @@ func _arrive(gait_name: String, index: int) -> void:
 
 ## The clip that leaves the loop on this strike ("": walk on).
 func _exit(exits: Dictionary) -> String:
+	if not exit_by.is_empty() and exits.has(exit_by):
+		var own := str(exits[exit_by])
+		exit_by = ""
+		return own
 	if _way.is_zero_approx(): return str(exits.stop)
 	var off := _octants_to(_way)
 	if absi(off)>=REVERSE_OCTANTS: return str(exits.stop)

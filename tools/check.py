@@ -86,7 +86,7 @@ def check_hud_assets() -> None:
         width, height, depth, color_type = struct.unpack('>IIBB', data[16:26])
         if [width, height] != record['native_size'] or depth != 8 or color_type != 6:
             raise SystemExit(f'HUD dimensions/RGBA contract failed: {name}')
-    print('HUD ASSETS: 14 reviewed RGBA slices and native dimensions verified')
+    print(f"HUD ASSETS: {len(manifest['assets'])} reviewed RGBA slices and native dimensions verified")
 
 
 def check_surface_textures() -> None:
@@ -189,12 +189,21 @@ def check_roadmap() -> None:
         raise SystemExit(result.stderr.strip() or 'Roadmap check failed')
 
 
+def check_key_ramps() -> None:
+    """The game's copy of the creatures' key ramps (KeyRamp) matches their character.json."""
+    result = subprocess.run([sys.executable, str(root / 'tools/blender_pixel/key_ramps_export.py'), '--check'],
+                            capture_output=True, text=True)
+    print(result.stdout.strip())
+    if result.returncode:
+        raise SystemExit(result.stderr.strip() or 'Key ramp check failed')
+
+
 def check_menu_assets() -> None:
     """A4.95: the input icons and the menu codex frames match their provenance
     (hashes, nothing unlisted); the icons are also rebuilt from the archived
     pack and compared pixel for pixel where the archive is on this machine."""
     for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py',
-                   'tools/element_symbols/build_element_symbols.py', 'tools/combat_symbols/build_combat_symbols.py'):
+                   'tools/element_symbols/build_element_symbols.py', 'tools/ability_icons/export.py'):
         result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
         print(result.stdout.strip())
         if result.returncode:
@@ -228,9 +237,20 @@ commands = [
     ('cliff-drop-tests', ['--headless', '--script', 'res://tests/test_cliff_drops.gd']),
     # A4.8: caves (layouts per rift and tier walked to everywhere, rift sites).
     ('cave-tests', ['--headless', '--script', 'res://tests/test_caves.gd']),
+    # A4.8: what a cave holds (finds, ores by depth, light islands, wall and
+    # thread spots, the spawn plan per tier, the four ores as materials).
+    ('cave-find-tests', ['--headless', '--script', 'res://tests/test_cave_finds.gd']),
     # A4.8: stepping through a rift in the real app (the cave as the app's
     # world, the parked overworld, the cave's own saved edits, world deletion).
     ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
+    # A4.8 tunnels, the hollow layer: spans under intact ground, crossing and
+    # joining, the break-through rule, validation, the mesh with its collision
+    # and the open mouth, save/load exact and failing closed, undo and redo.
+    ('hollow-tests', ['--headless', '--script', 'res://tests/test_hollows.gd']),
+    # A4.8 tunnels, bodies, view and light: the ground under a body in a
+    # tunnel and above it, footing and ground rays on the mesher's collision,
+    # the way to the open air and its dark, the local tunnel view.
+    ('tunnel-body-tests', ['--headless', '--script', 'res://tests/test_tunnel_bodies.gd']),
     # The damage numbers (text, colours, bundles of steady damage, the switch).
     ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
     # Water plants (2026-10-08): the scatter's water layer on the natural
@@ -239,6 +259,32 @@ commands = [
     # Props answer passing bodies (2026-10-08): who is touched and how, soft
     # bushes, the touched props round a body, the shader's shake slots.
     ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),
+    # Performance package 1: the scatter's memo of neighbour chunks places
+    # the same props in any walking order.
+    ('scatter-memo-tests', ['--headless', '--script', 'res://tests/test_scatter_memo.gd']),
+    # Performance package 2: the creature frame loader names the frames the
+    # libraries build from.
+    ('creature-frame-loader-tests', ['--headless', '--script', 'res://tests/test_creature_frame_loader.gd']),
+    # Performance package 6s: every Slime frame read from its sheet is the
+    # single frame pixel for pixel, on the same canvas.
+    ('creature-sheet-tests', ['--headless', '--script', 'res://tests/test_creature_sheets.gd']),
+    # The terrain's shadow walls: one under each rim of the flat tops, and
+    # the thinned rims of the fast step within their slack.
+    ('terrain-shadow-mesh-tests', ['--headless', '--script', 'res://tests/test_terrain_shadow_mesh.gd']),
+    # The ground's shaders leave the cutaway out of the sun's shadow passes
+    # and take their twins while a cut, a view or the raster is on.
+    ('terrain-cast-shader-tests', ['--headless', '--script', 'res://tests/test_terrain_cast_shaders.gd']),
+    # The ground cover round the spawn of seed 1 stays tuft for tuft what it
+    # was, however its build is moved (rays, workers, queueing).
+    ('cover-fingerprint-tests', ['--headless', '--script', 'res://tests/test_cover_fingerprint.gd']),
+    # What a chunk brings from its generation task: the scatter's plan places
+    # the props the live scatter places, and a chunk admitted with another
+    # shadow step's walls gets its own.
+    ('chunk-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_plans.gd']),
+    ('stream-cache-tests', ['--headless', '--script', 'res://tests/test_stream_caches.gd']),
+    ('world-generation-config-tests', ['--headless', '--script', 'res://tests/test_world_generation_config.gd']),
+    ('spawn-search-tests', ['--headless', '--script', 'res://tests/test_spawn_search.gd']),
+    ('local-emitter-tests', ['--headless', '--script', 'res://tests/test_local_emitters.gd']),
     # A4.95: world statistics (stats.json beside an untouched descriptor, a
     # missing file shows a dash, an unreadable one is never overwritten).
     ('world-stats-tests', ['--headless', '--script', 'res://tests/test_world_stats.gd']),
@@ -285,6 +331,15 @@ commands = [
     # its test stage (the export with hand layers, waking, the attack choice,
     # every attack's blow, the free fist, the second phase, leaving, death).
     ('elemental-tests', ['--headless', '--script', 'res://tests/test_elemental.gd']),
+    # Cave creatures (2026-10-10): Erzknacker, Hohlspinne and the Glimmfalter
+    # swarm led outside a world (paces against their gait tables, only planned
+    # clips, their minds, attacks, the thread, the swarm), the key ramps.
+    ('cave-creature-tests', ['--headless', '--script', 'res://tests/test_cave_creatures.gd']),
+    # Spawn place (regression 2026-10-14): every kind the fragment spawner
+    # knows, spawned away from the world origin, stands at its spawn point
+    # and home when its first state is entered; its first goals are taken
+    # from there.
+    ('spawn-place-tests', ['--headless', '--script', 'res://tests/test_spawn_place.gd']),
     # The player's trajectory (player simulation plan, P1): scripted input on
     # a fixed stage against the golden record; one tick per frame.
     ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
@@ -297,9 +352,18 @@ commands = [
     # The authority's player tick without an app: clock, day change, sprint,
     # effects, the respawn wait and when a save is due.
     ('authority-tick-tests', ['--headless', '--script', 'res://tests/test_authority_tick.gd']),
+    # Status effects: stacks, elements, pair rules, records and the 8 -> 9 reader.
+    ('status-effect-tests', ['--headless', '--script', 'res://tests/test_status_effects.gd']),
+    # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
+    ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
+    # The hint over something to use: the interact input's icon, per device.
+    ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
+    # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
+    ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()
+check_key_ramps()
 check_typography()
 check_hud_assets()
 check_surface_textures()

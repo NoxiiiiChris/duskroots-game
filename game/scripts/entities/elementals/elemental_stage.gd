@@ -72,8 +72,14 @@ func _process(_delta: float) -> void:
 	var element := ELEMENT
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with(ELEMENT_ARGUMENT): element = argument.trim_prefix(ELEMENT_ARGUMENT)
-	actor = build(app,element)
-	if actor==null: push_warning("ElementalStage: no runtime export for "+element)
+	# Its library is loaded and built ahead; the chamber comes when it is there.
+	# The stage keeps it while it stands (CreatureLibraries).
+	ElementalActor.when_loaded(app,element,func() -> void:
+		if CreatureFrameLoader.failed_roots.has(ElementalActor.data_root(element)):
+			push_warning("ElementalStage: the library of %s failed to load; no chamber" % element)
+			return
+		actor = build(app,element)
+		if actor==null: push_warning("ElementalStage: no runtime export for "+element),self)
 
 ## FIRE_KEY switches the living fire of a figure of fire on and off (the
 ## shader's rising noise; user 2026-10-10: to be judged on the stage).

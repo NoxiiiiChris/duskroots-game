@@ -64,6 +64,7 @@ build.py (Pillow)       raw (2× supersampled) → alpha {0,255} → pixelize (m
 | `characters/rifthollow/actions.py` | Key poses for `RIFTHOLLOW_IDLE`; the planned gaits come from `gaits.py` |
 | `characters/rifthollow/poses.py` | Rig stress poses (arms raised, crouch, leg lift, twist, jump/attack anticipation) |
 | `pixelpost.py`, `sheets.py`, `qa.py`, `contact.py`, `preview.py` | Post-processing, sheet builder, validation, QA images, HTML preview |
+| `creature_sheets.py` | Packs a creature export's runtime frames into sheets of cropped frames beside them (see "Runtime sheets of cropped frames") |
 | `compare.py` | `build/sprites/compare.html`: resolution variants (128/160/192/256) × face offsets side by side with the reference; synchronised playback, directions, zoom, backgrounds. Glow = the game shader `dr_character_white_glow.gdshader` translated to WebGL2 at page-build time (defaults from `player.gd`, element palettes from `element_matrix.gd`). Serve `build/sprites/` (launch config `sprite-compare`, port 8765) |
 | `dev_iterate.py`, `preview_static.py` | MCP authoring loop (rebuild, then static turnaround and clay) |
 
@@ -245,6 +246,23 @@ Community techniques adopted: native low-res render with AA off (KitagawaGameDev
 | `preview.html` | Player: animation and direction selection, play/pause, 1×/2×/4×, cycle directions |
 
 Frame counts: Idle has 6 frames at 4 fps (1.5 s breathing loop). Walk has 8 frames at 12 fps (contact, down, passing and up for each leg). The rationale is recorded in `character.json`.
+
+## Runtime sheets of cropped frames (performance package 6s, 2026-10-11; pilot: the Slime)
+
+In the game every frame of a creature export is a texture of its own (24,824 PNGs; 2.6 GB of RGBA8 when every kind is loaded). `tools/blender_pixel/creature_sheets.py` packs an export's frames into a few pages beside them, and the game reads the pages where they exist. The frames, `library.json` and `provenance.json` stay as exported: the sheets are derived from them and hold the same pixels.
+
+| Topic | State |
+|---|---|
+| Layout | `<export>/sheets/page_N.png` and `<export>/sheets.json` (schema 1): `margin`, `pages` (file, size, sha256), `frames` (clip -> direction -> a cell a pose `[page, x, y, w, h, frame_x, frame_y]`: the region of the page and where it lies in the frame) and `source` (the frame count, a digest over the frames' sha256, the commit) |
+| Cell | the figure's opaque box grown by `MARGIN` = 4 transparent texels and cut to the frame: the halo pass (`dr_creature_crack_halo`, `halo_radius` up to 4) draws and reads that far beside a texel, so with this margin on every cell no halo is clipped and none reads the next cell (no extra gap is needed). Cells with the same pixels are stored once (a Slime form: about 1,040 of 1,320). Shelves, tallest first, in pages of at most `PAGE` = 2048 px (what every GLES3 / WebGL2 device takes); a paletted PNG where the colours fit |
+| Checks | after packing and with `--check`: every frame rebuilt from its cell equals its source, nothing opaque but a cell's own figure lies within the margin of its region, and the frames are the ones the sheets were packed from (the digest). A frame whose figure touches its edge, an empty frame or an alpha other than 0 or 255 is refused |
+| Import | Godot's defaults for a new PNG (lossless, no mipmaps). After the first import `--pin-import` sets `detect_3d/compress_to=0` in the pages' `.import` files: the editor would reimport a texture it sees in a 3D material with VRAM compression and mipmaps |
+| Game | `CreatureSheets` reads the table of its own export only (character, version, variant, frame size); `SpriteAnimationSystem.build_sheet_sequences` builds the kind's shared SpriteFrames from `AtlasTexture` regions whose margin restores the frame's canvas (`cropped_frame`, also behind the Ancients' strips): size, pivot and offset are the uncropped frame's. `CreatureFrameLoader` loads the pages in place of the frames. A missing table or page, another export's table or a cell that does not fit ends in the single frames. A shader that reads the shown frame by texels takes its grid from `SpriteAnimationSystem.frame_grid` (the page's size and the texel the frame's own first texel lies on): `frame_px` and `frame_origin` of `dr_creature_palette_ramp` (the glow's waves run by the frame's own texels), `texel_size` of the halo pass |
+| Which kinds | only a kind whose game code reads its frames by that grid (`SHEET_READERS` in the tool: the Slime). Another kind joins with its display code, its test and the user's word, never by packing alone |
+| Re-export | `creature_export.py` removes an export's sheets with the frames it replaces: pack again, import, pin, check and run the test |
+| Test | `game/tests/test_creature_sheets.gd` (in `tools/check.py`): every frame of every clip and direction of the Slime's eight folders, read from its page and laid on the frame's canvas, is the single frame pixel for pixel (the colour under alpha 0 aside: the import's alpha border rewrites it and no shader reads it); the pages' import; the margin against the halo's widest reach; the grid a Slime hands its shaders with and without the sheets |
+| Slime | 9 pages for the 10,560 frames of `v4` and its seven form folders, 30 to 43 % of the frames' texels (389 MB of RGBA8 -> 130 MB). Backup of the folders before: `~/Desktop/Duskroot_Archive/2026-10-11_slime_v4_runtime_before_sheets.zip` (sha256 `8bc1dd6806bcea8b5af7534e791a22ffe5703067e93e113df38892e107178f17`, 23,305 files) |
+| Commands | `python3 tools/blender_pixel/creature_sheets.py slime --version v4 --forms`; Godot's import (`--headless --editor --import --quit`, the editor closed); `... --forms --pin-import`; `... --forms --check`; `Godot --headless --path game --script res://tests/test_creature_sheets.gd` |
 
 ## Slime v3 (Phase 2, integrated 2026-09-26)
 
@@ -464,7 +482,9 @@ rift's element). What glows is baked in the glow band's colour and found by the 
 creature glow shader already tints that band by element (the Glimmfalter). character.json `variants` lists
 them (`ramps`: key ramp -> colours, `bands`: band -> colour, `glow`), and
 `ramp_variants.py <id> [--clip C --frame N --views s,se,e --columns N --scale N]` shows them on a mid and a
-dark ground. The swap shader on the game side is not built yet.
+dark ground. In the game `KeyRamp` swaps them through the creature shader (`swap_from` / `swap_to`); the game reads
+the ramps from `game/data/creatures/key_ramps.json`, written by `python3 tools/blender_pixel/key_ramps_export.py`
+(run it after any change to a key ramp or its variants; `--check` is part of the full suite).
 
 **Drawn parts.** Where a small figure needs pixel-level control, a flat part is drawn as a table of characters,
 one per pixel of the game's texel size, and built by `pixel_plates` as thin squares in flat tones: seen face on
@@ -477,7 +497,7 @@ reference row.
 
 State (2026-10-09): all three models, their rigs and all their clips approved by the user; runtime v1 of the
 three creatures and their two thrown objects is exported (see "Cave creatures: rigs, gaits and clips" below).
-The game side (actors, minds, the key-ramp swap shader, spawn sites) is the next package.
+The game side is built (2026-10-10, not seen in the game): see "Cave creatures in the game" below.
 
 | Creature | Frame, size | Model | Open |
 |---|---|---|---|
@@ -536,7 +556,17 @@ that could not fail, one row list shared by a standing clip's travel, a marker e
 dropped silently, dead names, three copies of "show an action on a reset rig" now `creature_rig.show_action`),
 after which the planned clips are fingerprint-identical and 800 sample frames of the three creatures and all
 128 frames of the thrown objects render pixel-identical from the rebuilt masters; full suite green (11535 checks).
-Not seen in the game (no game code yet): everything; the game package builds the actors.
+Not seen in the game: everything (the game package of 2026-10-10 built the actors without a Godot window).
+
+**Cave creatures in the game (2026-10-10).** Decisions, values and the full description are in the brief
+(`Documentation/domains/entities/cave-creatures-brief.md`, "The game package as built"). On the shared foundation,
+nothing private: `erzknacker.gd` and `hohlspinne.gd` walk by `FragmentStride`, `glimmfalter.gd` flies by
+`FragmentFlight` with `GlimmfalterSwarm` as the swarm's mind; `RockSplinter` and `WebLump` are `MobProjectile`s;
+`FragmentSpawner` spawns all of them from the cave's plan. Added to the foundation for them:
+`GaitWalker.exit_by` (a loop's own exit by name, the Erzknacker's `hit`), `FragmentStride.marker(name)` (a
+`markers_m` spot of the pose shown, in the world), `MobProjectile.clip` (which clip of its export a thrown object
+shows), `FragmentSpawner.drops(..., matter)` and a kind's own `amount`, the particle preset `sparks`, the status
+effect `webbed`. Test: `Godot --headless --path game --script res://tests/test_cave_creatures.gd`.
 
 Commands:
 
@@ -1692,7 +1722,7 @@ decisions 2026-09-29, each asked with options:
 | View / size | orthographic from the South at **70°**; open book ~380×256 native px at **2×** as its own full menu (everything else hidden) |
 | Clips | open, close, turn forward/back (variant **sanft**, 7 × 100 ms), fast flip both ways, idle (livelier: rift cracks and runes breathe, energy pixels rise, ribbon sways, page corner lifts) |
 | Look | rift artefact: navy leather, bronze corner caps (rivets) and clasp, teal rift crystal in a bevelled bronze medallion with prongs, **glowing energy-charged rift cracks** out of the medallion ending in crystal shards, short cracks on the open book's margins, tooled roots from the corners, stitched seam, glowing rune lines; parchment pages, gilt edges, navy outline |
-| Chapters | table of contents over ten chapters with **coloured tabs** on both page blocks (the game shows each on the side its chapter lies on): Chronik, Wesen, Gefährten, Materialien & Fusionen, Bauformen, Elemente, Zauber, Orte & Spuren, Uralte & Lore, Avatare (last, user). Tabs travel **in perspective** with the page a turn or flip carries across and with the cover while the book opens or closes; the closed book shows all tabs. Spells and avatars (bonds with the Ancients) and their abilities come later |
+| Chapters | table of contents over ten chapters with **coloured tabs** on both page blocks (the game shows each on the side its chapter lies on): Chronik, Wesen, Gefährten, Materialien & Fusionen, Bauformen, Elemente, Rissgeflecht (the energy tree and the spells; "Zauber" until 2026-10-02), Orte & Spuren, Uralte & Lore, Avatare (last, user). Tabs travel **in perspective** with the page a turn or flip carries across and with the cover while the book opens or closes; the closed book shows all tabs. Spells and avatars (bonds with the Ancients) and their abilities come later |
 | Scaling | data-driven (user): a new being, Ancient or chapter plugs in without code; entries are JSON files, the Ancients come from the game's `AncientRegistry`, findings live apart (the save) |
 | Pages | a spread per being ("Pokédex": profile + details); important beings (Ancients) take several spreads of long text; undiscovered things in a rune script, everything else in an own 5×7 pixel font; the element matrix after the user's circle reference, subtly animated |
 
@@ -1731,3 +1761,48 @@ entry of any layout lacks a language. `DUSK_CODEX_PROGRESS` points a build
 at other findings than `entries/_progress.json` (a promo clip's state).
 Undiscovered Ancients are concealed: runes and question marks only, no
 portrait; a fragment the player already knows stays readable.
+
+## Riftweave: the energy tree and its spells (UI prototype in the Dämmerkodex, started 2026-10-01, review, not integrated)
+
+The A6 energy tree (plan/progression.md §6.1), named **Rissgeflecht** (EN
+"Riftweave") by the user, as pages of the Dämmerkodex in the chapter that was
+"Zauber", on branch `feature/energy-tree-design`. User decisions 2026-10-01/02:
+a root wheel (element core, six verb branches as sectors, rings as tiers,
+seam nodes on the borders, the Ancients' eight sealed sockets), an overview
+spread plus one spread per branch, root growth, element imprint, seam nodes
+and a rigidly coupled turning ring; named stages instead of ranks, rune
+script for what no root reaches yet, a knowledge line per node, rings opened
+by deeds; spells with their own pages (five casting forms, levelled by use
+plus an ingredient, combined with element, material, other spells and
+companions, plus combos); look: the overview as a rift across the spread,
+all other spreads as navy cards, painted pixel icons. Nodes, stages and
+spells follow the proposal the user sent into the prototype on 2026-10-02;
+their values are start values.
+
+| Part | What |
+|---|---|
+| `tools/blender_pixel/ui/energy_tree/tree.json`, `branches/<id>.json`, `spells/<id>.json` | The data: rings, seams, the ring's lens seats, the core's ranks (stages set → lenses and spell slots), casting forms, roles, the spell level steps (uses and ingredient), UI strings and the starting progress; one file per branch (order on the wheel, glyph, an imprint line per terrestrial element, a deed per ring after the first, nodes with ring, angle, parents, icon, hint, knowledge line, named stages and an optional spell) and one per spell (form, role, source, icon, effect, level texts, imprints, socket, fusion, companion, combo, chain). A new node, branch or spell is one entry or file |
+| `tree_model.py` | Loads, checks (ids, parents, neighbours of a seam, spell sources, the starting progress, every text in every book language and printable in the codex pixel font) and flattens the data for the view |
+| `icon_kit.py`, `icons/<module>.py` | Icons as 21x21 **tone maps** (element ramp 1-6 for rift energy, neutral ramp a-e for matter), one drawing function per icon, referenced from the data as `<module>.<name>`; the page colours them by the core's element and the state. `icon_kit.py [modules]` writes the contact sheet `build/energy_tree/icons*.png`. An icon nothing uses, or a missing one, stops the build |
+| `view/raster.js`, `rules.js`, `pages.js`, `overview.js`, `branch.js`, `spells.js`, `spreads.js`, `app.js` | The runtime side, a model for the game's page renderer: a hard-edged pixel surface with the codex font (rune script included) and the C+ ramp (a port of `world_props.ramp`, checked against it by the snapshot run), the rules apart from all drawing (plain serialisable state, checked intents by id: stages, rings by deeds, the core's rank, the ring, spells with use, level-up, slots and mastery), the page kinds (overview, branch with a stages tab and a knowledge tab, spell index, spell with level / socket / bond / combo tabs), which spread shows what, and the book: every book pixel takes its page texel through the frame's UV map and tone, as the codex review does; idle and page-turn clips of the book; pointer input through the same UV map |
+| `prototype.py` | Builds `build/energy_tree/review.html` (launch config `energy-tree-review`, port 8771) with the data, the page kit's sizes, colours and font, the icons and the book frames |
+| `snapshot.py`, `view/snapshot.js` | Still images of every spread in the open book (`build/energy_tree/snapshots/`), drawn headless by the view's own code in node; `--element`, `--lang`, `--tab`, `--spell-tab` |
+
+The codex kit gained the glyphs `; % + × →` (`pixelfont.G`) and the chapter
+`weave` (was `spells`) in `codex.json`.
+
+```text
+python3 tools/blender_pixel/ui/dusk_codex/build.py --clips static_open idle turn_fwd turn_back   # once: the book (rewrites the tracked master .blend: restore it with git checkout)
+python3 tools/blender_pixel/ui/energy_tree/prototype.py
+python3 tools/blender_pixel/ui/energy_tree/snapshot.py --element frost --lang en --tab lore --spell-tab combo
+```
+
+Checked 2026-10-02: all 26 spreads render in German and English and with
+another element; in the browser, through the UV hit test: a stage is spent
+and taken back, a sealed node (ring not opened) and a dormant one refuse a
+point, a deed opens the ring, a seam with one branch refuses, a node with
+grown children refuses the refund, the ring turns, tabs switch, a keystone
+makes its spell known, cast fills the bar, level-up raises it, a full slot
+row or a second spell of one form refuses to equip, the spell's icon leads
+back to its node.
+

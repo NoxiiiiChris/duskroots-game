@@ -14,6 +14,11 @@ const RINGS := Vector2(49,70)
 const RING_RADII := [10.5,19.5,29.0]
 const LIST := Rect2(18,105,62,40)
 const ROW := 13.0
+## The needs of the next stage: a row per material with its 48 px disc.
+const NEED_ROW := 26.0
+const NEED_WIDTH := 70.0
+const NEED_DISC_X := 18.0
+const NEED_TEXT_X := 34.0
 const UPGRADE := Vector2(28,164)
 const DISSOLVE := Vector2(68,163)
 const BUTTON := 8.0
@@ -101,15 +106,15 @@ func _draw_needs(stage: int) -> void:
 	var record: Entity = app.session.world.player_entity(app.session.actor_id)
 	var builds: StructureAuthority = app.world_root.builds
 	var costs: Dictionary = StructureAuthority.STAGE_COSTS[stage]
-	var height := 16+costs.size()*14+(12 if StructureAuthority.STAGE_TREE[stage] else 0)
-	RiftUiArt.frame(self,"panel",Rect2(at,Vector2(62,height)))
+	var height := 16+costs.size()*NEED_ROW+(12 if StructureAuthority.STAGE_TREE[stage] else 0)
+	RiftUiArt.frame(self,"panel",Rect2(at,Vector2(NEED_WIDTH,height)))
 	text(at+Vector2(8,12),"Lv %d" % level,HORIZONTAL_ALIGNMENT_LEFT,0,8,ACCENT if record!=null and record.level>=level else WARN,true)
 	var y := at.y+20
 	for id: String in costs:
-		icon("mat_"+id,Vector2(at.x+12,y+4),12.0)
+		icon("mat_"+id,Vector2(at.x+NEED_DISC_X,y+NEED_ROW*0.5-2.0),12.0)
 		var short := builds.supply.available(app.session.actor_id,id)<int(costs[id])
-		text(Vector2(at.x+22,y+8),str(costs[id]),HORIZONTAL_ALIGNMENT_LEFT,0,7.5,WARN if short else IDLE,true)
-		y += 14
+		text(Vector2(at.x+NEED_TEXT_X,y+NEED_ROW*0.5+1.0),str(costs[id]),HORIZONTAL_ALIGNMENT_LEFT,0,7.5,WARN if short else IDLE,true)
+		y += NEED_ROW
 	if StructureAuthority.STAGE_TREE[stage]:
 		star(Vector2(at.x+12,y+5),TEAL)
 		text(Vector2(at.x+20,y+8),"A6",HORIZONTAL_ALIGNMENT_LEFT,0,7,DIM)

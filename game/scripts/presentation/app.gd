@@ -5,7 +5,6 @@ const Bindings = preload("res://scripts/gameplay/input_bindings.gd")
 const DuskrootSession = preload("res://scripts/presentation/duskroot_session.gd")
 const DuskrootHud = preload("res://scripts/presentation/duskroot_hud.gd")
 const UiScale = preload("res://scripts/presentation/duskroot_ui_scale.gd")
-const AnimationShowcase = preload("res://scripts/presentation/animation_showcase.gd")
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 const DUSKROOT_LOGO := preload("res://art/references/game_style/main_logo.png")
 # Equal XYZ components give true orthographic isometry (35.264° elevation).
@@ -27,6 +26,7 @@ var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
 var wheel_hud: ModeWheelHud
+var mob_bars: MobBars
 ## The Ancient trace in E range (A3 teaser), else null.
 var near_trace: Node3D
 var fusion: FusionPanel
@@ -44,6 +44,7 @@ var menu_items: Control
 ## Column the current screen adds its entries to (menu_button).
 var menu_target: Control
 var diagnostics: Label
+var display_adapter: DisplaySettingsAdapter
 var ui_layer: CanvasLayer
 ## The rift tool HUD and its artefact panels (paused with the world).
 var tool_layer: CanvasLayer
@@ -59,7 +60,7 @@ var audio: AudioDirector
 var ambience: AmbienceDirector
 var sun: DirectionalLight3D
 var zoom_target := CAMERA_DEFAULT_SIZE
-var animation_showcase
+var quality_adapter: GraphicsQualitySettingsAdapter
 var ui_layout_updates := 0
 var _ui_layout_queued := false
 var world_ready := false
@@ -122,7 +123,9 @@ func _ready() -> void:
 	if get_tree().get_script()!=null: DuskrootLocale.forced = "en"
 	DuskrootLocale.install()
 	var numbers_adapter := DamageNumbersSettingsAdapter.new()
-	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),DisplaySettingsAdapter.new(get_window())])
+	quality_adapter = GraphicsQualitySettingsAdapter.new()
+	display_adapter = DisplaySettingsAdapter.new(get_window())
+	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),display_adapter,quality_adapter])
 	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
 		catalogue_root = "user://duskroot_test_runs/worlds"
 	catalogue = WorldCatalogue.new(catalogue_root)
@@ -179,9 +182,6 @@ func _ready() -> void:
 	session.configure(self)
 	spaces = WorldSpaces.create(self)
 	add_child(spaces)
-	animation_showcase = AnimationShowcase.new()
-	add_child(animation_showcase)
-	animation_showcase.configure(self)
 	get_tree().auto_accept_quit = false
 	music = MusicDirector.new()
 	add_child(music)
@@ -201,7 +201,15 @@ func _ready() -> void:
 	shared_preload = SharedPreload.new()
 	add_child(shared_preload)
 	warmup = RenderWarmup.new()
+	# The screens' canvas shaders are drawn behind the backdrop only, and a
+	# subject leaves the moment the backdrop does.
+	warmup.covered = func() -> bool: return backdrop.visible
+	backdrop.visibility_changed.connect(warmup.check_cover)
 	add_child(warmup)
+	# Every walking body's physics body follows its placements at once.
+	PlacementWatch.of(self)
+	# Creature libraries nobody owns any more are released (CreatureLibraries).
+	CreatureLibraries.start(self)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): developer_seed = WorldDescriptor.seed_from_input(argument.trim_prefix("--seed="))
 		if argument.begins_with("--spawn-biome="): developer_spawn_biome = argument.trim_prefix("--spawn-biome=")
@@ -233,6 +241,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	# The request counts from here: this is the player's confirmation.
 	load_job = LocalLoadJob.create(world_root,load_epoch,target!=null,warm_sources())
 	if world_root is GeneratedWorld: world_root.behind_loading_screen = true
+	quality_adapter.bind(world_root as GeneratedWorld)
 	if world_root is GeneratedWorld and target!=null:
 		world_root.seed_text = target.seed
 		world_root.edits_folder = catalogue.folder_for(target.world_id)+"/"+WorldCatalogue.EDITS_FOLDER
@@ -248,16 +257,22 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	if chamber: ElementalStage.prepare(world_root,self)
 	if world_root.has_signal("fallback_activated"):
 		world_root.fallback_activated.connect(_on_world_fallback)
+	if world_root.has_signal("spawn_anchor_found"):
+		world_root.spawn_anchor_found.connect(_on_spawn_anchor)
 	player = Player.new()
 	player.name = "LocalRifthollow"
 	add_child(player)
 	player.actor_id = session.actor_id
 	player_input = LocalPlayerInput.attach(player)
+	# Its physics body follows every placement at once (the world's start just below too).
+	PlacementWatch.follow(player,false)
 	# Physics waits for verified spawn ground; see _physics_process.
 	player.stillness.hold_physics(PlayerStillness.LOADING)
 	reset_position()
 	world_root.set_focus(player.position)
-	player.read_ground(world_root)
+	# A world still searching its anchor is read once it has it
+	# (_on_spawn_anchor): a read here would wait for the search's worker.
+	if not (world_root is GeneratedWorld and world_root.anchor_pending()): player.read_ground(world_root)
 	focus = player.position+Vector3(0,0,-1)
 	place_camera()
 	hud.player = player
@@ -311,7 +326,6 @@ func close_world(save: bool) -> bool:
 	set_world_paused(false)
 	started = false
 	world_ready = false
-	if animation_showcase!=null and animation_showcase.is_open(): animation_showcase.close()
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
 	spaces.close()
@@ -414,14 +428,22 @@ func exit_to_title() -> void:
 	show_menu()
 
 func reset_position() -> void:
-	if animation_showcase!=null and animation_showcase.is_open():
-		animation_showcase.close()
 	player.reset_local_animation_state()
 	player.position = world_root.spawn_point()
 	player.bounds = world_root.play_bounds()
 	player.safe_spawn = player.position
 	player.velocity = Vector3.ZERO
 	last_safe_position = player.position
+
+## The world found its spawn anchor (on a worker, SpawnSearch): the waiting
+## player is parked over it, as open_world parks them.
+func _on_spawn_anchor() -> void:
+	if world_ready or _spawn_placed or player==null: return
+	reset_position()
+	world_root.set_focus(player.position)
+	player.read_ground(world_root)
+	focus = player.position+Vector3(0,0,-1)
+	place_camera()
 
 func _on_world_fallback() -> void:
 	if world_ready: reset_position()
@@ -466,6 +488,16 @@ func _advance_load() -> void:
 	if world_root is GeneratedWorld: world_root.behind_loading_screen = false
 	_world_ready_reached(load_epoch)
 
+## The 3D world behind the loading screen is not drawn while it is still
+## put together (2026-10-11): the backdrop covers it, and its draws took the
+## frame's time from the load. From the warm-up phase on it is drawn again,
+## so its shaders compile and its meshes are on the GPU before the reveal.
+func _hide_loading_world() -> void:
+	var hidden := app_state=="loading" and backdrop.visible and load_job!=null and load_job.running() \
+		and not load_job.phase_done(LoadJob.SURROUNDINGS)
+	var view := get_viewport()
+	if view.disable_3d!=hidden: view.disable_3d = hidden
+
 ## What must be loaded and drawn before a world is revealed (LocalLoadJob).
 func warm_sources() -> Array:
 	return [shared_preload,warmup]
@@ -476,6 +508,7 @@ func place_camera() -> void:
 
 func _process(delta: float) -> void:
 	if load_job!=null: load_job.poll()
+	_hide_loading_world()
 	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
@@ -490,14 +523,6 @@ func _process(delta: float) -> void:
 		diagnostics.text = "DUSKROOT   •   %d FPS" % Engine.get_frames_per_second()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if animation_showcase!=null and animation_showcase.is_open():
-		animation_showcase.handle_input(event)
-		get_viewport().set_input_as_handled()
-		return
-	if started and not menu_open and event.is_action_pressed("animation_showcase"):
-		animation_showcase.open()
-		get_viewport().set_input_as_handled()
-		return
 	if settings_menu!=null and settings_menu.is_open():
 		if event.is_action_pressed("menu"):
 			settings_menu.back()
@@ -600,6 +625,9 @@ func apply_atmosphere(night_factor: float) -> void:
 	# Underground the cave's dark takes the sky's place (WorldSpaces.darkness:
 	# it comes and goes with the Riss-Sog).
 	var dark := spaces.darkness() if spaces!=null else 0.0
+	# Deep in a tunnel on the surface the same dark closes in (TunnelDepth).
+	var generated := world_root as GeneratedWorld
+	if generated!=null and generated.structure_view!=null: dark = maxf(dark,generated.structure_view.depth_view.tunnel_dark)
 	var daylight := 1.0-clampf(night_factor,0.0,1.0)
 	# Night follows the Codex moonlit mood (visuals v2 C): slate-blue, readable
 	# surfaces, never black; the rift glow and lanterns stay the warm accents.
@@ -673,6 +701,11 @@ func build_ui() -> void:
 	wheel_hud = ModeWheelHud.new()
 	wheel_hud.name = "ModeWheelHud"
 	tool_layer.add_child(wheel_hud)
+	mob_bars = MobBars.new()
+	mob_bars.name = "MobBars"
+	mob_bars.app = self
+	tool_layer.add_child(mob_bars)
+	tool_layer.move_child(mob_bars,0)
 	fusion = FusionPanel.new()
 	fusion.name = "FusionPanel"
 	tool_layer.add_child(fusion)
@@ -703,7 +736,11 @@ func build_ui() -> void:
 	menu_scrim.hide()
 	# Developer diagnostics remain separate from the player HUD.
 	diagnostics = label("",13,Color("c9ceb5"))
-	diagnostics.visible = "--debug-ui" in OS.get_cmdline_user_args()
+	# Shown by the setting (DisplaySettingsAdapter.SHOW_FPS) or the flag.
+	var forced := "--debug-ui" in OS.get_cmdline_user_args()
+	diagnostics.visible = forced or display_adapter.show_fps
+	diagnostics.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	display_adapter.fps_shown = func(shown: bool) -> void: diagnostics.visible = forced or shown
 	diagnostics.position = Vector2(28,28)
 	hud.add_child(diagnostics)
 	# Floating menus (redesign 2026-09-24): a full-canvas root without any

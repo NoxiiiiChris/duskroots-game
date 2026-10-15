@@ -41,6 +41,8 @@ const DATA_ROOT := "res://assets/runtime/ancients/%s/%s/"
 ## not in the game yet).
 const VERSIONS := {"sylvaroth":"v2","gaiathyr":"v1"}
 const SCHEMA := 3
+## The role under which a figure owns its base while it exists (CreatureLibraries).
+const BASE_ROLE := "figure"
 ## A frame showing less of the figure than this share of its stance (emerge,
 ## submerge) has no ground contact: no foot shadows, no cover pushed.
 const CONTACT_MIN_SHARE := 0.35
@@ -69,6 +71,9 @@ var ancient_id := ""
 var data: Dictionary
 var runtime: Dictionary
 var look: AncientLook
+## The ground sets it wears and keeps; the app's loader that loads them (spawn).
+var ground: AncientGround
+var loader: CreatureFrameLoader
 var feet: ActorFeet
 ## Its ground, steps and falls (the rule of every mob).
 var contact: ActorContact
@@ -116,6 +121,29 @@ var _limbs: Array = []
 static func data_root(id: String) -> String:
 	return DATA_ROOT % [id,VERSIONS[id]] if VERSIONS.has(id) else ""
 
+## Calls `then` once the library of the Ancient `id` is loaded and built ahead
+## (CreatureFrameLoader below `app`): a spawn after it reads no file and
+## builds nothing. Every spawn in play goes through this; `spawn` alone
+## builds the library on the main thread (tests, captures). `owner` keeps the
+## library under `role` (CreatureLibraries) until it drops it or is freed.
+static func when_loaded(app: Node, id: String, then: Callable, owner: Object, role: String = "", at: Vector3 = Vector3.INF) -> void:
+	var library_root := data_root(id)
+	if library_root.is_empty():
+		then.call()
+		return
+	var loader := CreatureFrameLoader.of(app)
+	AncientLook.announce(loader,library_root,SCHEMA)
+	# Its base first; then the ground set it stands on at `at`, so it comes
+	# out of the ground in the right soil (none asked for at a default one).
+	loader.request([library_root] as Array[String],func() -> void:
+		var ground := AncientGround.spawn_set(app.world_root,library_root,at)
+		if ground.is_empty():
+			if then.is_valid(): then.call()
+			return
+		AncientLook.announce_set(loader,library_root,SCHEMA,ground)
+		loader.request([AncientLook.set_key(library_root,ground)] as Array[String],func() -> void:
+			if then.is_valid(): then.call(),owner,role),owner,role)
+
 ## Adds the Ancient to the world at `at` (ground snapped) facing `face`
 ## (OctantFacing name); `hidden` keeps the figure out of sight until play().
 ## Null when its runtime export is missing (fails closed).
@@ -126,7 +154,9 @@ static func spawn(app: Node, id: String, at: Vector3, face: String = "south", hi
 	actor.world = app.world_root
 	actor.facing = face if face in OctantFacing.DIRECTIONS else "south"
 	actor.name = id.capitalize()
-	app.world_root.add_child(actor)
+	actor.loader = CreatureFrameLoader.of(app)
+	# Its body enters at the spawn point; the snap to the ground below moves it up or down only.
+	ActorContact.enter(app.world_root,actor,Vector3(at.x,maxf(at.y,0.0),at.z))
 	if actor.data.is_empty():
 		actor.queue_free()
 		return null
@@ -141,6 +171,8 @@ func _ready() -> void:
 	# but not the player: the player has to step aside.
 	collision_mask = PhysicsLayers.MOB_MASK&~PhysicsLayers.PLAYER
 	var entry := AncientLook.library(data_root(ancient_id),SCHEMA)
+	# The figure keeps its base while it exists, whoever asked for it.
+	CreatureLibraries.own(data_root(ancient_id),self,BASE_ROLE)
 	data = entry.data
 	if data.is_empty():
 		push_warning("AncientActor: no layered library for "+ancient_id)
@@ -152,6 +184,7 @@ func _ready() -> void:
 	look = AncientLook.new()
 	add_child(look)
 	look.configure(data_root(ancient_id),entry)
+	ground = AncientGround.new(self,look,loader,SCHEMA)
 	visual = look.visual
 	feet = ActorFeet.new()
 	add_child(feet)
@@ -279,6 +312,7 @@ func pulse_crystal(count: int, interval_s: float) -> void:
 ## _process only shows the result.
 func _physics_process(delta: float) -> void:
 	if data.is_empty() or clip.is_empty(): return
+	ground.look_round(world)
 	_step_pulse(delta)
 	_step_clip(delta)
 	# He strides over steps (no hop); a drop he falls, a small step he eases.
@@ -574,10 +608,9 @@ func ground_offset(left: float, forward: float) -> Vector3:
 func _probe(x: float, z: float, from_y: float) -> Dictionary:
 	return MobFooting.probe(get_world_3d().direct_space_state,x,z,from_y,[get_rid()]) if is_inside_tree() else {}
 
-## The baked ground set of the terrain under the Ancient.
+## The baked ground set of the terrain under the Ancient (AncientGround).
 func _pick_ground() -> void:
-	var cell: Dictionary = world.cell_at(global_position.x,global_position.z) if world!=null and world.has_method("cell_at") else {}
-	look.wear_ground(str(cell.get("biome","")))
+	ground.pick(world)
 
 # --- ground contact --------------------------------------------------------------
 

@@ -35,18 +35,24 @@ func configure(data_root: String, entry: Dictionary) -> void:
 	wear_ground("")
 	light.light_energy = 0.0
 
-## Every clip that shows `part_layer`, one animation per clip and direction.
+## Every clip that shows `part_layer`, one animation per clip and
+## direction: from the library where it was built ahead with its layers
+## (AncientLook.build_library), else built here on first use.
 static func _frames_of(data_root: String, library_data: Dictionary, part_layer: String) -> SpriteFrames:
+	var held: Dictionary = (_libraries.get(data_root,{}) as Dictionary).get("layers",{})
+	if held.has(part_layer): return held[part_layer]
 	var key := data_root+part_layer
 	if not _layer_frames.has(key):
-		var frames := SpriteFrames.new()
-		frames.remove_animation("default")
-		for clip_key: String in library_data.layers.frames:
-			var cells: Dictionary = library_data.layers.frames[clip_key].get(part_layer,{})
-			for direction: String in cells:
-				_add_strip(frames,clip_key+"_"+direction,data_root+"layers/"+part_layer+"/"+clip_key+"/"+direction+".png",cells[direction],library_data.frame_size,library_data.timing_ms[clip_key])
-		_layer_frames[key] = frames
+		CreatureFrameLoader.built_on_use(data_root)
+		_layer_frames[key] = layer_frames_of(data_root,library_data,part_layer)
+		CreatureLibraries.on_release(data_root,Callable(AncientLook,"_drop"))
 	return _layer_frames[key]
+
+## The library of `data_root` is no longer owned (CreatureLibraries, through
+## AncientLook._drop): the layers built here for it go too.
+static func _drop(data_root: String) -> void:
+	for key: String in _layer_frames.keys():
+		if key.begins_with(data_root): _layer_frames.erase(key)
 
 ## Whether the part's layer has frames for a clip.
 func has_clip(clip: String) -> bool:
@@ -63,6 +69,7 @@ static func rise(library_data: Dictionary, up: float) -> float:
 ## effect of `fx_clip` ("" or a clip without one: none). `light_gain` lights
 ## a glowing part (0: no light).
 func show_part(at: Vector3, lift: float, part_clip: String, fx_clip: String, facing: String, pose: int, glow: float, light_gain: float = 0.0) -> void:
+	_show_ground()
 	global_position = at+Vector3.UP*lift
 	var animation := part_clip+"_"+facing
 	var has_part := has_clip(part_clip)

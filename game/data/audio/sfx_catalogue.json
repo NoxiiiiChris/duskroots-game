@@ -3395,6 +3395,44 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_ui_wheel_layer": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_layer/sfx_ui_wheel_layer_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_layer/sfx_ui_wheel_layer_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ui_wheel_mode": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_mode/sfx_ui_wheel_mode_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_mode/sfx_ui_wheel_mode_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ui_wheel_refuse": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_refuse/sfx_ui_wheel_refuse_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_refuse/sfx_ui_wheel_refuse_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ui_wheel_tick": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_tick/sfx_ui_wheel_tick_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_tick/sfx_ui_wheel_tick_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_tick/sfx_ui_wheel_tick_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_wheel_tick/sfx_ui_wheel_tick_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_vox_death": {
   "bus": "SFX",
   "files": [

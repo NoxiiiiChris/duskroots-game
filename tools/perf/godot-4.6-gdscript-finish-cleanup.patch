@@ -1,0 +1,64 @@
+diff --git a/modules/gdscript/gdscript.cpp b/modules/gdscript/gdscript.cpp
+index 8b13396..54ecac3 100644
+--- a/modules/gdscript/gdscript.cpp
++++ b/modules/gdscript/gdscript.cpp
+@@ -2185,32 +2185,37 @@ void GDScriptLanguage::finish() {
+ 
+ 	// Clear dependencies between scripts, to ensure cyclic references are broken
+ 	// (to avoid leaks at exit).
+-	SelfList<GDScript> *s = script_list.first();
+-	while (s) {
+-		// This ensures the current script is not released before we can check
+-		// what's the next one in the list (we can't get the next upfront because we
+-		// don't know if the reference breaking will cause it -or any other after
+-		// it, for that matter- to be released so the next one is not the same as
+-		// before).
+-		Ref<GDScript> scr = s->self();
+-		if (scr.is_valid()) {
+-			for (KeyValue<StringName, GDScriptFunction *> &E : scr->member_functions) {
+-				GDScriptFunction *func = E.value;
+-				for (int i = 0; i < func->argument_types.size(); i++) {
+-					func->argument_types.write[i].script_type_ref = Ref<Script>();
+-				}
+-				func->return_type.script_type_ref = Ref<Script>();
++	// Every script is held until all of them are cleared: breaking the references
++	// of one script can release others, and releasing the script itself can
++	// release the one that follows it in the list (a base class loaded while its
++	// subclass was compiled), so the list cannot be walked while scripts are freed.
++	LocalVector<Ref<GDScript>> scripts;
++	{
++		MutexLock lock(mutex);
++		for (SelfList<GDScript> *s = script_list.first(); s; s = s->next()) {
++			Ref<GDScript> scr = s->self();
++			if (scr.is_valid()) {
++				scripts.push_back(scr);
+ 			}
+-			for (KeyValue<StringName, GDScript::MemberInfo> &E : scr->member_indices) {
+-				E.value.data_type.script_type_ref = Ref<Script>();
++		}
++	}
++	for (Ref<GDScript> &scr : scripts) {
++		for (KeyValue<StringName, GDScriptFunction *> &E : scr->member_functions) {
++			GDScriptFunction *func = E.value;
++			for (int i = 0; i < func->argument_types.size(); i++) {
++				func->argument_types.write[i].script_type_ref = Ref<Script>();
+ 			}
+-
+-			// Clear backup for scripts that could slip out of the cyclic reference
+-			// check
+-			scr->clear();
++			func->return_type.script_type_ref = Ref<Script>();
+ 		}
+-		s = s->next();
++		for (KeyValue<StringName, GDScript::MemberInfo> &E : scr->member_indices) {
++			E.value.data_type.script_type_ref = Ref<Script>();
++		}
++
++		// Clear backup for scripts that could slip out of the cyclic reference
++		// check
++		scr->clear();
+ 	}
++	scripts.clear();
+ 	script_list.clear();
+ 	function_list.clear();
+ 

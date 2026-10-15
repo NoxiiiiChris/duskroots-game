@@ -72,8 +72,9 @@ model gate with the rebuilt Glimmfalter) is in
 [domains/entities/cave-creatures-brief.md](../domains/entities/cave-creatures-brief.md); how the models are
 built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-09: the three models, their
 rigs and all clips are approved and exported as runtime v1 (with the web lump and the rock splinters as small
-figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is open. The cave space
-and the spawn sites belong to the cave package.
+figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is built (2026-10-10:
+actors, minds, the key-ramp swap, cave spawns; brief, "The game package as built"; the user's play test is open).
+The cave space and the spawn sites belong to the cave package.
 
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
 
@@ -457,8 +458,8 @@ commit `76d1353b`): a step planner (`tools/blender_pixel/creature_gait.py`:
 gaits as functions of time, planted feet by construction, with self-checks), the
 gait specs and the schema 2 export of motion data for creatures with travel
 clips, and in the game `GaitMotion`, `GaitWalker` (the gait table at the 100 ms
-beat) and `ActorFeet` extended for small mobs, plus a browser review page and
-an Animation Lab tab "Gangarten". Details:
+beat) and `ActorFeet` extended for small mobs, plus a browser review page (the
+Animation Lab and its tab "Gangarten" were removed on 2026-10-13, user). Details:
 [docs/pipeline/README.md](../../docs/pipeline/README.md) "Planned locomotion".
 
 Moosling (runtime `game/assets/runtime/creatures/moosling/v4/`, approved

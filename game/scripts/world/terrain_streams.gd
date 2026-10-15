@@ -122,7 +122,50 @@ var _site_traces := {}
 ## torrent region -> {cells, hollow, ...}: the torrents' traces.
 var _torrent_traces := {}
 var _regions := {}
+## Guards the five memos above. A key being computed holds its flight (a
+## Mutex its computing thread keeps locked) in place of its value (_claim).
 var _lock := Mutex.new()
+## How many traces and regions were computed (tests: none of them twice).
+var computed := 0
+
+## A memo's value under `key`, or null when the caller has claimed the key:
+## it computes the value and hands it to _publish, and every other thread
+## that asks meanwhile waits here for it instead of computing the same
+## (2026-10-11: four chunk tasks starting together each ran the same 114
+## traces). No thread waits in a circle: a region reads traces only, and a
+## trace reads the terrain alone.
+func _claim(memo: Dictionary, key: Variant) -> Variant:
+	while true:
+		_lock.lock()
+		var cached: Variant = memo.get(key)
+		if cached==null:
+			var flight := Mutex.new()
+			flight.lock()
+			memo[key] = flight
+			computed += 1
+			_lock.unlock()
+			return null
+		_lock.unlock()
+		if not cached is Mutex: return cached
+		# Another thread computes it: wait until it has published, read again.
+		(cached as Mutex).lock()
+		(cached as Mutex).unlock()
+	return null
+
+## Stores a claimed key's value and lets the waiting threads go on. Every
+## computation makes its result read-only as its last step (_region, _run):
+## one that broke off on a script error hands back an empty dictionary that
+## is not (a debug build's typed default), or nothing. Such a value is not
+## kept; the key is free again and the next asker computes it, as before
+## the single flight. Nothing may fail between _claim and _publish: the
+## computation is a function of its own, called from the claiming one.
+func _publish(memo: Dictionary, key: Variant, value: Variant) -> void:
+	_lock.lock()
+	var flight: Mutex = memo[key]
+	if value is Dictionary and (value as Dictionary).is_read_only(): memo[key] = value
+	else: memo.erase(key)
+	_lock.unlock()
+	flight.unlock()
 
 ## The generator is passed per call (no reference back to it, so the two
 ## never hold each other).
@@ -147,10 +190,14 @@ static func create(salt: int) -> TerrainStreams:
 ## worker.
 func region_cells(generator: TerracedWorldGenerator, at: Vector2i) -> Dictionary:
 	var region := region_of(at)
-	_lock.lock()
-	var cached: Variant = _regions.get(region)
-	_lock.unlock()
+	var cached: Variant = _claim(_regions,region)
 	if cached!=null: return cached
+	var result: Variant = _region(generator,region)
+	_publish(_regions,region,result)
+	return result if result is Dictionary else {}
+
+## A region's stream cells (region_cells), computed.
+func _region(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
 	var result := {}
 	var area := Rect2i(region*REGION_CELLS,Vector2i(REGION_CELLS,REGION_CELLS))
 	var wide := area.grow(RIM)
@@ -188,9 +235,6 @@ func region_cells(generator: TerracedWorldGenerator, at: Vector2i) -> Dictionary
 		if info.has("centres"): (info.centres as Array).make_read_only()
 		info.make_read_only()
 	result.make_read_only()
-	_lock.lock()
-	_regions[region] = result
-	_lock.unlock()
 	return result
 
 ## The traces that can reach a region: of the springs within REACH regions
@@ -301,30 +345,28 @@ func trace(generator: TerracedWorldGenerator, region: Vector2i, lava: bool = fal
 
 func _trace(generator: TerracedWorldGenerator, region: Vector2i, lava: bool = false) -> Dictionary:
 	var memo := _lava_traces if lava else _traces
-	_lock.lock()
-	var cached: Variant = memo.get(region)
-	_lock.unlock()
+	var cached: Variant = _claim(memo,region)
 	if cached!=null: return cached
+	var record: Variant = _spring_run(generator,region,lava)
+	_publish(memo,region,record)
+	return record
+
+func _spring_run(generator: TerracedWorldGenerator, region: Vector2i, lava: bool) -> Dictionary:
 	# Own field: traces read terrain levels only, never the carved bed.
 	var field := TerracedWorldGenerator.Field.new(generator)
-	var record := _run(field,_spring(field,region,lava),lava,{},"%s%d,%d" % ["l" if lava else "w",region.x,region.y])
-	_lock.lock()
-	memo[region] = record
-	_lock.unlock()
-	return record
+	return _run(field,_spring(field,region,lava),lava,{},"%s%d,%d" % ["l" if lava else "w",region.x,region.y])
 
 ## The trace of a torrent region's spring (empty without one).
 func _torrent_trace(generator: TerracedWorldGenerator, torrent_region: Vector2i) -> Dictionary:
-	_lock.lock()
-	var cached: Variant = _torrent_traces.get(torrent_region)
-	_lock.unlock()
+	var cached: Variant = _claim(_torrent_traces,torrent_region)
 	if cached!=null: return cached
-	var field := TerracedWorldGenerator.Field.new(generator)
-	var record := _run(field,_torrent_spring(field,torrent_region),false,{},"t%d,%d" % [torrent_region.x,torrent_region.y],true)
-	_lock.lock()
-	_torrent_traces[torrent_region] = record
-	_lock.unlock()
+	var record: Variant = _torrent_run(generator,torrent_region)
+	_publish(_torrent_traces,torrent_region,record)
 	return record
+
+func _torrent_run(generator: TerracedWorldGenerator, torrent_region: Vector2i) -> Dictionary:
+	var field := TerracedWorldGenerator.Field.new(generator)
+	return _run(field,_torrent_spring(field,torrent_region),false,{},"t%d,%d" % [torrent_region.x,torrent_region.y],true)
 
 ## The traces springing in a region: its water and lava springs' and those
 ## of the depth forms there (TerrainDepths.springs; one per spring cell, the
@@ -344,10 +386,14 @@ func _records(generator: TerracedWorldGenerator, region: Vector2i) -> Array:
 ## out of, so it runs away from it.
 func _site_trace(generator: TerracedWorldGenerator, spring: Array) -> Dictionary:
 	var start: Vector2i = spring[0]
-	_lock.lock()
-	var cached: Variant = _site_traces.get(start)
-	_lock.unlock()
+	var cached: Variant = _claim(_site_traces,start)
 	if cached!=null: return cached
+	var record: Variant = _site_run(generator,spring)
+	_publish(_site_traces,start,record)
+	return record
+
+func _site_run(generator: TerracedWorldGenerator, spring: Array) -> Dictionary:
+	var start: Vector2i = spring[0]
 	var field := TerracedWorldGenerator.Field.new(generator)
 	var blocked := {}
 	var avoid := float(spring[2])
@@ -358,11 +404,7 @@ func _site_trace(generator: TerracedWorldGenerator, spring: Array) -> Dictionary
 		for dy in range(-reach,reach+1):
 			for dx in range(-reach,reach+1):
 				if field.is_water(middle.x+dx,middle.y+dy): blocked[middle+Vector2i(dx,dy)] = true
-	var record := _run(field,start,false,blocked,"s%d,%d" % [start.x,start.y])
-	_lock.lock()
-	_site_traces[start] = record
-	_lock.unlock()
-	return record
+	return _run(field,start,false,blocked,"s%d,%d" % [start.x,start.y])
 
 ## A trace from `spring` (NONE: empty) the way the terrain leads it
 ## (TerrainStreamRoute.next), cells in `blocked` kept out of: {key (stable

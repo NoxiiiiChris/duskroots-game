@@ -1,9 +1,49 @@
-art/blender/ancients/*/source/*.glb filter=lfs diff=lfs merge=lfs -text
-art/blender/props/*/source/*.glb filter=lfs diff=lfs merge=lfs -text
-art/blender/creatures/glutkaefer/source/*.glb filter=lfs diff=lfs merge=lfs -text
-art/blender/creatures/eisschnepfe/source/*.glb filter=lfs diff=lfs merge=lfs -text
-art/blender/creatures/kieselmolch/source/*.glb filter=lfs diff=lfs merge=lfs -text
-art/blender/creatures/erzknacker/source/*.glb filter=lfs diff=lfs merge=lfs -text
-art/blender/creatures/hohlspinne/source/*.glb filter=lfs diff=lfs merge=lfs -text
-art/blender/creatures/glimmfalter/source/*.glb filter=lfs diff=lfs merge=lfs -text
-art/blender/creatures/elemental_earth/source/*.glb filter=lfs diff=lfs merge=lfs -text
+# Line endings: every text file is stored and checked out with LF on every
+# machine (macOS, Windows, Linux home server), whatever core.autocrlf says.
+# Documentation/development/git-workflow.md
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Godot and tool sources, named so detection never guesses.
+*.gd text
+*.gdshader text
+*.gdshaderinc text
+*.tscn text
+*.tres text
+*.godot text
+*.import text
+*.uid text
+*.cfg text
+*.json text
+*.md text
+*.py text
+*.sh text
+
+# Binary files: never normalised, never diffed as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.aseprite binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.exr binary
+*.res binary
+*.scn binary
+*.blend1 binary
+# Golden save fixture: compared byte for byte (tests/test_save_identity.gd).
+*.save binary
+
+# Git LFS: every Blender and glTF source (user 2026-10-14). Earlier versions
+# stay plain blobs in the history; the history is never rewritten.
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.glb filter=lfs diff=lfs merge=lfs -text

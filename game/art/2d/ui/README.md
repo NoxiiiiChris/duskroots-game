@@ -1,10 +1,20 @@
 # Duskroot HUD art
 
-## Active HQ-v3 art
+## Player HUD (2026-10-11)
 
-Runtime uses `hq_v3/`: 14 reviewed generated RGBA slices, nine-patch bar
-frames, a 64px portrait and 16px icons. `manifest.json` records exact regions,
-dimensions and hashes. Full prompts, immutable generated sources, alpha-repair
+The player HUD draws the art of `game/assets/runtime/ui/hud/v2` (status
+effect icons, vial symbols, clock plaque) and the wheel's sockets
+(`assets/runtime/ui/mode_wheel/v1`); see `Documentation/plan/ability-icons.md`
+§10. Everything below is history.
+
+## HQ-v3 art (menus only)
+
+Of `hq_v3/` the menus still use the bar frame and the two gems
+(`menu_style.gd`); the portrait ring, the corners, the 16px icons and the bar
+mask left with the old HUD (backup
+`~/Desktop/Duskroot_Archive/2026-10-11_old_hud_art_hq_v3.zip`).
+`manifest.json` records the regions, dimensions and hashes of what is left.
+Full prompts, immutable generated sources, alpha-repair
 candidate and reference composition are in `artifacts/ui-quality-v3/`.
 The old `sliced/` material below is retained for explicit rollback/reference.
 See [quality-v3](../../../../Documentation/domains/ui-and-input/quality-v3.md).

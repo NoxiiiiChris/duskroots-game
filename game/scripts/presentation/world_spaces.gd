@@ -34,6 +34,9 @@ signal arrived(space: String)
 ## Physics frames a re-entered overworld's colliders take to register before
 ## the player stands on them again.
 const SETTLE_FRAMES := 3
+## The role under which a passage keeps its cave's creature libraries
+## (CreatureLibraries), from the way in until the cave is left.
+const CAVE_ROLE := "cave"
 ## The Riss-Sog: how far it reaches when the world is whole (m, past the
 ## screen's corners), its raster band (m), and how long it closes and opens.
 const SOG_REACH := 34.0
@@ -94,6 +97,8 @@ func close() -> void:
 	_kept.clear()
 	rift = {}
 	gates = null
+	# A cave closed with its world keeps no creature library either.
+	CreatureLibraries.disown_role(self,CAVE_ROLE)
 	_forget()
 	_passage.release(app.player,app.player.position if app.player!=null else Vector3.ZERO)
 	_state = IDLE
@@ -136,8 +141,13 @@ func enter(through: Dictionary) -> bool:
 	if busy() or in_cave() or overworld==null or overworld.status!="READY" or overworld.is_stage(): return false
 	var id := str(through.get("id",""))
 	if TerrainRifts.region_from_id(id)==null: return false
-	var layout := CaveLayout.create(WorldSeed.create(overworld.seed_text),id,int(through.tier))
+	var seed := WorldSeed.create(overworld.seed_text)
+	var layout := CaveLayout.create(seed,id,int(through.tier),str(through.get("element","")))
 	if layout==null: return false
+	# The cave's creatures load from the pull on: asked for at the mounting,
+	# the arrival waited 0.9 s for them after the cave was ready (2026-10-14).
+	# The passage keeps them until the cave is left (CreatureLibraries).
+	MobDirector.ask_cave_libraries(app,seed,layout,self,CAVE_ROLE)
 	_return_position = app.player.position
 	_hold_player()
 	_depart(through.origin,_swap_in.bind(through,layout))
@@ -161,12 +171,13 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 	if _kept.has(id):
 		cave.edits = _kept[id].edits
 		cave.structures = _kept[id].structures
+		cave.hollows = _kept[id].hollows
 		cave.keeps_edits = true
 		memory = _kept[id].memory
 		_kept.erase(id)
 	CaveMemory.show(memory)
 	rift = through
-	_mount(cave,null,[RiftGates.exit_gate(layout,through)])
+	_mount(cave,[RiftGates.exit_gate(layout,through)])
 	_gate = gates.fixed[0].origin
 	app.tool.take_over(_overworld.tool)
 	_state = LOADING
@@ -216,8 +227,7 @@ func flush_all() -> Dictionary:
 	for id: String in _kept:
 		var entry: Dictionary = _kept[id]
 		if str(entry.folder).is_empty(): continue
-		var flushed: Dictionary = (entry.edits as TerrainEdits).flush(entry.folder)
-		if flushed.ok: flushed = (entry.structures as StructureLayer).flush(entry.folder)
+		var flushed := RegionCommit.save(entry.folder,[entry.edits,entry.structures,entry.hollows])
 		if flushed.ok: flushed = (entry.memory as CaveMemory).flush(entry.folder)
 		if not flushed.ok: return flushed
 	return {"ok":true,"message":""}
@@ -251,7 +261,9 @@ func _physics_process(_delta: float) -> void:
 	if world.status=="FAILED_FALLBACK":
 		# The cave did not load: back to where the player came from.
 		_swap_out()
-	elif world.status=="READY":
+	# The cave's creatures spawn with their chunks: their libraries are
+	# loaded while the passage is dark (MobDirector.creatures_loaded).
+	elif world.status=="READY" and (app.mobs==null or app.mobs.creatures_loaded()):
 		_arrive(world.ready_spawn)
 
 func _process(delta: float) -> void:
@@ -319,10 +331,10 @@ func _land() -> void:
 
 ## The raster's reach from its centre (m; at -SOG_BAND nothing is left).
 func _set_sog(reach: float) -> void:
-	RenderingServer.global_shader_parameter_set("rift_sog",Vector4(_sog_centre.x,_sog_centre.y,reach,SOG_BAND))
+	CutawayGlobals.put(CutawayGlobals.RIFT_SOG,Vector4(_sog_centre.x,_sog_centre.y,reach,SOG_BAND))
 
 func _sog_off() -> void:
-	RenderingServer.global_shader_parameter_set("rift_sog",Vector4.ZERO)
+	CutawayGlobals.put(CutawayGlobals.RIFT_SOG,Vector4.ZERO)
 
 ## `world` is about to leave the screen: its views let go of the shaders.
 func _leave_screen(world: GeneratedWorld) -> void:
@@ -354,12 +366,16 @@ func _arrive(position: Vector3) -> void:
 	_state = OPENING
 	_set_sog(-SOG_BAND)
 
-## Makes `world` the app's world with everything bound to it.
-func _mount(world: GeneratedWorld, mobs: MobDirector, fixed_gates: Array[Dictionary]) -> void:
+## Makes the cave `world` the app's world with everything bound to it: its
+## own mobs (CaveSpawns), its gates and glows.
+func _mount(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> void:
 	app.world_root = world
-	app.mobs = mobs
 	app.near_trace = null
 	app.add_child(world)
+	app.mobs = MobDirector.new()
+	app.mobs.name = "CaveMobs"
+	app.add_child(app.mobs)
+	app.mobs.configure(world,app.player,app.session.world)
 	app.player.position = world.spawn_point()
 	app._configure_edit_authority()
 	gates = _furnish(world,fixed_gates)
@@ -374,12 +390,14 @@ func _furnish(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> RiftGate
 ## Frees the open cave's world; what it holds unsaved is kept.
 func _drop_cave() -> void:
 	var cave := app.world_root as GeneratedWorld
-	_kept[cave.space] = {"edits":cave.edits,"structures":cave.structures,"folder":cave.edits_folder,"memory":memory}
+	_kept[cave.space] = {"edits":cave.edits,"structures":cave.structures,"hollows":cave.hollows,"folder":cave.edits_folder,"memory":memory}
 	_forget()
 	for node: Variant in [app.base,app.mobs,cave]:
 		if node!=null and is_instance_valid(node):
 			app.remove_child(node)
 			(node as Node).queue_free()
+	# The cave's creature libraries are no longer kept for the passage.
+	CreatureLibraries.disown_role(self,CAVE_ROLE)
 
 ## The open cave's memory leaves the screen.
 func _forget() -> void:

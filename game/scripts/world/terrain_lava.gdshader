@@ -158,7 +158,7 @@ float cooled(vec2 p) {
 }
 
 void fragment() {
-	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
+	if (CUTAWAY_APPLIES && cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec2 texel = floor(world_pos.xz * px_per_metre);
 	if (water_fill_hidden(texel, px_per_metre)) discard;
 	float steps = floor(TIME * step_fps);

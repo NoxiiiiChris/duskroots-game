@@ -80,7 +80,7 @@ const LEVEL_BIAS := -TerrainEdits.MIN_HEIGHT
 
 ## Shared material for "side:<set>" pack textures (tops use blend_material).
 static func material(key: String) -> Material:
-	if key.begins_with("mtop:") or key.begins_with("mside:"): return MaterialLooks.material(key)
+	if key.begins_with("mtop:") or key.begins_with("mside:") or key.begins_with("mwall:"): return MaterialLooks.material(key)
 	if key==TerrainCliffRelief.KEY: return TerrainCliffRelief.material()
 	if _materials.has(key): return _materials[key]
 	var parts := key.split(":")
@@ -88,7 +88,7 @@ static func material(key: String) -> Material:
 	# Walls use the side shader (the former StandardMaterial3D look plus the
 	# A4 housing cutaway).
 	var result := ShaderMaterial.new()
-	result.shader = load(SIDE_SHADER)
+	TerrainCastShaders.give(result,load(SIDE_SHADER))
 	if ResourceLoader.exists(path):
 		result.set_shader_parameter("albedo_texture",load(path))
 	else:
@@ -118,7 +118,7 @@ static func ice_material(depths: PackedFloat32Array, origin: Vector2) -> ShaderM
 	var samples := int(round(sqrt(depths.size())))
 	var image := Image.create_from_data(samples,samples,false,Image.FORMAT_RF,depths.to_byte_array())
 	var result := ShaderMaterial.new()
-	result.shader = shader("ice")
+	TerrainCastShaders.give(result,shader("ice"))
 	result.set_shader_parameter("shore_field",ImageTexture.create_from_image(image))
 	result.set_shader_parameter("chunk_origin",origin)
 	return result
@@ -129,6 +129,8 @@ static func ice_material(depths: PackedFloat32Array, origin: Vector2) -> ShaderM
 ## is a cooled crust (terrain_lava.gdshader).
 static func lava_material(meets: Dictionary, centre: Vector2) -> ShaderMaterial:
 	var result := pool_material(TerrainContourStream.LAVA_KEY).duplicate() as ShaderMaterial
+	# A copy is not held yet: it follows the cutaway like the one it was made of.
+	TerrainCastShaders.give(result,shader(TerrainContourStream.LAVA_KEY))
 	var near: Array[Vector2] = []
 	for at: Vector3 in MeetSteam.points(meets): near.append(Vector2(at.x,at.z))
 	near.sort_custom(func(a: Vector2, b: Vector2) -> bool:
@@ -146,7 +148,7 @@ static func lava_material(meets: Dictionary, centre: Vector2) -> ShaderMaterial:
 ## 10x10 biome/level map (with the border ring, so borders blend across seams).
 static func blend_material(cells: Dictionary, cx: int, cy: int) -> ShaderMaterial:
 	var result := ShaderMaterial.new()
-	result.shader = load(TOP_SHADER)
+	TerrainCastShaders.give(result,load(TOP_SHADER))
 	result.set_shader_parameter("base_atlas",_atlas("top"))
 	result.set_shader_parameter("over_atlas",_atlas("overlay"))
 	result.set_shader_parameter("atlas_slots",float(TOP_SETS.size()))
@@ -248,7 +250,7 @@ static func pool_material(kind: String, look: String = "") -> ShaderMaterial:
 	var key := "pool:"+kind+":"+look
 	if not _materials.has(key):
 		var result := ShaderMaterial.new()
-		result.shader = shader("ice" if look=="frozen" else kind)
+		TerrainCastShaders.give(result,shader("ice" if look=="frozen" else kind))
 		if look=="murky":
 			for parameter: String in MURKY_POND: result.set_shader_parameter(parameter,MURKY_POND[parameter])
 		_materials[key] = result
@@ -339,6 +341,8 @@ static func build_visual(row: Dictionary) -> StaticBody3D:
 	visual.name = "GroundMesh"
 	visual.mesh = array_mesh(data,cells,depths,cx,cy,meets)
 	body.add_child(visual)
+	body.set_meta("mesh_data",data)
+	TerrainShadowMesh.attach(body)
 	var pools: Array = row.get("pools",[])
 	for index in range(pools.size()):
 		body.add_child(_pool(pools[index],index))
@@ -383,8 +387,10 @@ static func _attach_steam(body: StaticBody3D, meets: Dictionary, origin: Vector2
 static func attach_floor(body: StaticBody3D, part: int) -> void:
 	var data: Dictionary = body.get_meta("mesh_data")
 	var shape := ConcavePolygonShape3D.new()
-	shape.set_faces(floor_part(data,part))
+	# The flag before the faces: set after them it sends the shape to the
+	# physics server a second time (here and in attach_sides).
 	shape.backface_collision = true
+	shape.set_faces(floor_part(data,part))
 	var collision := CollisionShape3D.new()
 	collision.name = floor_part_name(part)
 	collision.shape = shape
@@ -405,8 +411,8 @@ static func attach_sides(body: StaticBody3D) -> void:
 	if not step_faces.is_empty():
 		# Climbable step faces: the player steps/jumps up, mobs ray-snap over them.
 		var step_shape := ConcavePolygonShape3D.new()
-		step_shape.set_faces(step_faces)
 		step_shape.backface_collision = true
+		step_shape.set_faces(step_faces)
 		var step_collision := CollisionShape3D.new()
 		step_collision.name = "StepCollision"
 		step_collision.shape = step_shape
@@ -418,8 +424,8 @@ static func attach_sides(body: StaticBody3D) -> void:
 		walls.collision_layer = PhysicsLayers.CLIFFS
 		walls.collision_mask = 0
 		var wall_shape := ConcavePolygonShape3D.new()
-		wall_shape.set_faces(wall_faces)
 		wall_shape.backface_collision = true
+		wall_shape.set_faces(wall_faces)
 		var wall_collision := CollisionShape3D.new()
 		wall_collision.name = "CliffCollision"
 		wall_collision.shape = wall_shape
@@ -436,8 +442,8 @@ static func attach_sides(body: StaticBody3D) -> void:
 		rail.collision_mask = 0
 		rail.set_meta(CliffRails.SIDE_META,CliffRails.SIDES[side])
 		var rail_shape := ConcavePolygonShape3D.new()
-		rail_shape.set_faces(rail_faces)
 		rail_shape.backface_collision = true
+		rail_shape.set_faces(rail_faces)
 		var rail_collision := CollisionShape3D.new()
 		rail_collision.name = "RailCollision"
 		rail_collision.shape = rail_shape

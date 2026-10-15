@@ -125,6 +125,9 @@ var step_gap_m := 0.0
 ## _enter_<state>(); `state_time` counts seconds in the current state.
 var state := ""
 var state_time := 0.0
+## The states in which this creature has the player as its aim (set by the
+## subclass; MobBars shows its health bar meanwhile).
+var fight_states: Array[String] = []
 ## Clip clock (ms since the current clip started, speed scaled) for events.
 var clip_ms := 0.0
 var _clip_ms_before := 0.0
@@ -138,11 +141,15 @@ var _reported := false
 var _shown_texture: Texture2D
 var _shown_tint := Color.TRANSPARENT
 
-func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, size: float = 1.0) -> void:
+## `at`: where it stands in the world, its home. A spawner places it there
+## before add_child (FragmentSpawner._spawn); _ready places it there before
+## its first state for any other caller.
+func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, seed_value: int, at: Vector3, size: float = 1.0) -> void:
 	entity = record
 	player = local_player
 	ground_probe = ground
 	rng_state = seed_value|1
+	home = at
 	size_factor = size
 
 ## The size of the individual with this entity id (deterministic).
@@ -153,6 +160,9 @@ static func individual_size(entity_id: String) -> float:
 	return SIZE_MIN+(SIZE_MAX-SIZE_MIN)*(random.randf()+random.randf())*0.5
 
 func _ready() -> void:
+	# At its home before its first state reads where it stands (the
+	# Glutkaefer's first leg, the Kiesel-Molch's first wander point).
+	if not global_position.is_equal_approx(home): global_position = home
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
@@ -217,22 +227,48 @@ static func library_exists(root: String) -> bool:
 
 static func _library(root: String) -> Dictionary:
 	if not _libraries.has(root):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
-		var loaded: Dictionary = parsed if parsed is Dictionary else {}
-		var entry := {"data":loaded,"frames":null,"cycle_seconds":{}}
-		if not loaded.is_empty():
-			var clips := {}
-			var paths := {}
-			for clip: String in loaded.timing_ms:
-				var durations: Array = loaded.timing_ms[clip]
-				entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
-				for direction: String in loaded.directions:
-					var key := clip+"_"+direction
-					clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
-					paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
-			entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(loaded.frame_size[0],loaded.frame_size[1]))
-		_libraries[root] = entry
+		CreatureFrameLoader.built_on_use(root)
+		_libraries[root] = build_library(root)
+		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
 	return _libraries[root]
+
+## The library of `root` is no longer owned (CreatureLibraries): dropped.
+static func _drop(root: String) -> void:
+	_libraries.erase(root)
+
+## The library of `root` from its files: touches no shared state, so
+## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
+## Its frames are read from the export's sheets where it has them
+## (CreatureSheets), else from its single frames.
+static func build_library(root: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
+	var loaded: Dictionary = parsed if parsed is Dictionary else {}
+	var entry := {"data":loaded,"frames":null,"cycle_seconds":{}}
+	if not loaded.is_empty():
+		var clips := {}
+		var paths := {}
+		var sheet := CreatureSheets.table(root,loaded)
+		var cells := {}
+		for clip: String in loaded.timing_ms:
+			var durations: Array = loaded.timing_ms[clip]
+			entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
+			for direction: String in loaded.directions:
+				var key := clip+"_"+direction
+				clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
+				paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
+				cells[key] = CreatureSheets.cells(sheet,clip,direction)
+		var frame_size := Vector2(loaded.frame_size[0],loaded.frame_size[1])
+		if not sheet.is_empty():
+			entry.frames = SpriteAnimationSystem.build_sheet_sequences(clips,cells,CreatureSheets.pages(root,sheet),frame_size)
+			if entry.frames==null: push_warning("FragmentMob: the sheets of %s do not fit its library; its single frames are read" % root)
+		if entry.frames==null: entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,frame_size)
+	return entry
+
+## Main thread: takes a library built ahead, unless one is held already.
+static func adopt_library(root: String, entry: Variant) -> void:
+	if entry is Dictionary and not _libraries.has(root):
+		_libraries[root] = entry
+		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
 
 # --- to override -----------------------------------------------------------------
 
@@ -279,6 +315,11 @@ func grounded() -> bool:
 
 # --- state machine ---------------------------------------------------------------
 
+## Whether it has the player as its aim right now: in one of its fight
+## states, or flinching from the player's blow.
+func fights_player() -> bool:
+	return state=="recoil" or state in fight_states
+
 func set_state(next: String) -> void:
 	state = next
 	state_time = 0.0
@@ -293,7 +334,7 @@ func _physics_process(delta: float) -> void:
 	state_time += delta
 	_clip_ms_before = clip_ms
 	clip_ms += delta*1000.0*visual.speed_scale
-	# Led (a stage, the Animation Lab: GaitWalker.lead), its own mind waits.
+	# Led (a stage, a capture: GaitWalker.lead), its own mind waits.
 	if walker!=null and walker.led and alive(): walk(Vector3.ZERO,"",delta)
 	elif _tick.is_valid(): _tick.call(delta)
 	if stride!=null: stride.place_feet()
@@ -448,6 +489,12 @@ func roll() -> float:
 func to_player() -> Vector3:
 	if not is_instance_valid(player): return Vector3.ZERO
 	var to := player.global_position-global_position
+	to.y = 0.0
+	return to
+
+## The way from the body to `point` on the ground plane.
+func way_to(point: Vector3) -> Vector3:
+	var to := point-global_position
 	to.y = 0.0
 	return to
 

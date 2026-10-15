@@ -1,0 +1,16 @@
+{
+ "name": {
+  "de": "Heimruf",
+  "en": "Home Call"
+ },
+ "form": "seal",
+ "role": "movement",
+ "source": {
+  "find": true
+ },
+ "icon": "spell.home_call",
+ "text": {
+  "de": "Bringt dich zum eigenen Risskern zurück. Kostet die gesamte Rissenergie.",
+  "en": "Brings you back to your own rift core. Costs all your rift energy."
+ }
+}
