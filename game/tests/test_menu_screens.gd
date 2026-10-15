@@ -1,7 +1,9 @@
 extends SceneTree
 ## Floating menu screens with the codex look (A4.95), headless on the app:
-##   * title: the closed codex beside the logo, ornament, the four entries,
-##     credits and back; Play opens the codex and fades to the worlds;
+##   * title: the codex rests oblique in its scene (user 2026-10-15) between
+##     the logo and the four entries, credits and back; Play hands the book
+##     out of the scene, turns it to the front, opens it and fades to the
+##     worlds;
 ##   * the codex is sized by the book one sees (user 2026-10-14): whole
 ##     physical pixels per book pixel, 1080p 3, 720p 2, 1664 rows 4, 2160p
 ##     6; the title stands on one axis (user 2026-10-15: logo, book, a row
@@ -73,9 +75,11 @@ func run() -> void:
 	check(_ornaments()==1 and find("TitleLogo")==null,"the credits replace the title")
 	app.show_menu()
 	check(find("TitleLogo")!=null,"back from the credits")
-	# The closed codex floats beside the title; Play opens it, then the fade.
+	# The codex rests oblique in the title's scene; Play turns it to the front and opens it, then the fade.
 	var book := find("TitleBook") as CodexBook
-	check(book!=null and book.ready_to_show and book.current_clip()==CodexBook.CLOSED,"the closed codex floats on the title")
+	var scene := TitleScreen.scene_of(app)
+	check(book!=null and book.ready_to_show and book.current_clip()==CodexBook.REST and book.resting(),"the codex rests oblique on the title")
+	check(scene!=null and scene.holds_book() and is_equal_approx(book.underglow,1.0),"the title's scene holds the book and lights it from below")
 	check(book.motion_box.encloses(book.closed_box) and book.motion_box.position.y<book.closed_box.position.y,"the book's motion reaches above the closed book")
 	var scales := [CodexScreen.physical_scale(book,Vector2(960,540),2,STACK_SMALL),CodexScreen.physical_scale(book,Vector2(1152,720),3,STACK_LARGE),
 		CodexScreen.physical_scale(book,Vector2(960,1664.0/3.0),3,STACK_SMALL),CodexScreen.physical_scale(book,Vector2(960,540),4,STACK_SMALL),
@@ -91,31 +95,36 @@ func run() -> void:
 		"logo, book and entries stand on one axis, one under the other %s" % [centres])
 	var stacked := TitleScreen.stacked(app)
 	var title_gui := CodexScreen.gui_scale(app)
-	check(is_equal_approx(book.pixel_scale,float(CodexScreen.physical_scale(book,app.menu.size,title_gui,stacked))/title_gui),"the title book takes what the logo and the entries leave (%.0f units)" % stacked)
+	var resting := TitleScreen.resting_size(book,scene)
+	check(resting.y>book.rest_box.size.y,"the resting book's room holds the altar below it")
+	var title_scales := [CodexScreen.physical_scale(book,Vector2(960,540),2,STACK_SMALL,resting),CodexScreen.physical_scale(book,Vector2(960,540),4,STACK_SMALL,resting)]
+	check(title_scales==[2,4],"the title's book over its altar keeps the mockup's size: 2 px per book pixel at 1080p, 4 at 2160 rows %s" % [title_scales])
+	check(is_equal_approx(book.pixel_scale,float(CodexScreen.physical_scale(book,app.menu.size,title_gui,stacked,resting))/title_gui),"the title book and its altar take what the logo and the entries leave (%.0f units)" % stacked)
 	var gui := CodexScreen.gui_scale(app)
 	check(is_equal_approx(book.pixel_scale*gui,roundf(book.pixel_scale*gui)) and book.pixel_scale*gui>=1.0,"a book pixel is a whole number of physical pixels (%.2f)" % (book.pixel_scale*gui))
-	# A refit (a changed window) places the book anew; the drift of its old
-	# place must not carry it back (regression of 2026-10-15).
+	# A refit (a changed window) places the book anew and its bob goes on
+	# from there (regression of 2026-10-15: an old drift carried it back).
 	book.position = Vector2(0,REFIT_AWAY)
-	book.set_meta(TitleScreen.FLOAT_META,MenuLayout.float_gently(book,TitleScreen.BOOK_FLOAT_PIXELS,TitleScreen.BOOK_FLOAT_SECONDS))
 	for frame in range(REFIT_FRAMES): await process_frame
 	TitleScreen.fit_book(book,app)
-	var placed := -Vector2(book.closed_box.position)*book.pixel_scale
+	var placed := -Vector2(book.rest_box.position)*book.pixel_scale
 	for frame in range(REFIT_FRAMES): await process_frame
-	check(absf(book.position.y-placed.y)<=TitleScreen.BOOK_FLOAT_PIXELS and is_equal_approx(book.position.x,placed.x),"a refit places the book anew and its drift starts there (%s, %s)" % [book.position,placed])
+	check(absf(book.position.y-placed.y)<=TitleScene.BOOK_BOB*book.pixel_scale+0.001 and is_equal_approx(book.position.x,placed.x),"a refit places the book anew and its bob goes on there (%s, %s)" % [book.position,placed])
 	var first: WorldDescriptor = app.catalogue.create("Erdenruh","4821937").descriptor
 	var second: WorldDescriptor = app.catalogue.create("Nebelhain","77120458").descriptor
 	var stats := WorldStats.new()
 	stats.add_play(14.0*3600.0+32.0*60.0)
 	check(stats.store(app.catalogue.stats_path(first),NOW)==OK,"the first world gets statistics")
+	var opening := book.opening_seconds()
+	check(opening>book.clip_seconds(CodexBook.OPEN),"from its oblique rest the book first turns to the front")
 	(find("PlayButton") as MenuEntry).pressed.emit()
-	check(book.current_clip()==CodexBook.OPEN and (find("PlayButton") as MenuEntry).disabled and app.world_menu.view=="","Play opens the codex first; the entries rest")
+	check(book.current_clip()==CodexBook.FACE and (find("PlayButton") as MenuEntry).disabled and app.world_menu.view=="","Play turns the codex to the front first; the entries rest")
 	(find("PlayButton") as MenuEntry).pressed.emit()
-	check(book.current_clip()==CodexBook.OPEN and book.current_frame()==0,"a second press changes nothing")
-	check(not (book.get_meta(TitleScreen.FLOAT_META) as Tween).is_valid(),"the book stops drifting")
+	check(book.current_clip()==CodexBook.FACE and book.current_frame()==0,"a second press changes nothing")
+	check(not scene.holds_book() and is_zero_approx(book.underglow),"the scene lets the book go: no bob, no light from below")
 	var middle := CodexScreen.centred(book,app.menu.size,gui)
 	var column: Control = app.menu_target
-	await create_timer(book.clip_seconds(CodexBook.OPEN)*GLIDE_SHARE).timeout
+	await create_timer(opening*GLIDE_SHARE).timeout
 	var glided: Vector2 = book.global_position-app.menu.global_position
 	check(glided.distance_to(middle)<=GLIDE_SLACK and is_zero_approx(column.modulate.a) and is_zero_approx((find("TitleLogo") as Control).modulate.a),
 		"the logo and the entries fade and the book glides to the middle (%s, %s)" % [glided,middle])

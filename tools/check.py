@@ -201,9 +201,11 @@ def check_key_ramps() -> None:
 def check_menu_assets() -> None:
     """A4.95: the input icons and the menu codex frames match their provenance
     (hashes, nothing unlisted); the icons are also rebuilt from the archived
-    pack and compared pixel for pixel where the archive is on this machine."""
+    pack and compared pixel for pixel where the archive is on this machine.
+    The title scene's parts are cut again from their pictures and compared."""
     for script in ('tools/input_icons/build_input_icons.py', 'tools/blender_pixel/ui/dusk_codex/export_menu.py',
-                   'tools/element_symbols/build_element_symbols.py', 'tools/ability_icons/export.py'):
+                   'tools/element_symbols/build_element_symbols.py', 'tools/ability_icons/export.py',
+                   'tools/title_scene/title_scene_parts.py'):
         result = subprocess.run([sys.executable, str(root / script), '--check'], capture_output=True, text=True)
         print(result.stdout.strip())
         if result.returncode:
@@ -306,6 +308,9 @@ commands = [
     # A4.95: the codex book (clips on their frame times, pages handed over by
     # a turn, rest rectangles from the uv map, input only on the still book).
     ('codex-book-tests', ['--headless', '--script', 'res://tests/test_codex_book.gd']),
+    # The title's scene round the codex (user 2026-10-15): parts at the book's
+    # scale on whole pixels, the altar under the book, motion on the beat.
+    ('title-scene-tests', ['--headless', '--script', 'res://tests/test_title_scene.gd']),
     # A4.95: the settings in the open codex (pages fit in both languages,
     # draft and Apply, paged bindings, modal capture, display confirmation).
     ('settings-menu-tests', ['--headless', '--script', 'res://tests/test_settings_menu.gd']),

@@ -7,6 +7,10 @@ extends RefCounted
 ## in what the logo and the row of entries below it leave, and the entries
 ## in one row. On Play the logo and the entries fade and the book glides to
 ## the middle while it opens.
+##
+## Round the book stands the title's scene (TitleScene, user 2026-10-15): the
+## book rests oblique over an altar, among rune stones, islands and pillars;
+## the scene bobs the book on the beat and lights it from below until Play.
 
 ## The logo stands this share of the canvas's height (the mockup of
 ## 2026-10-15), at least LOGO_LEAST canvas units, in the texture's aspect.
@@ -14,11 +18,6 @@ const LOGO_SHARE := 0.18
 const LOGO_LEAST := 80.0
 ## The gap between the stack's parts (logo, book, entries).
 const STACK_GAP := 12
-## The closed codex drifts slowly, as if it hangs in space; Play stops the
-## drift (kept on the book under FLOAT_META) before the book glides.
-const BOOK_FLOAT_PIXELS := 4.0
-const BOOK_FLOAT_SECONDS := 3.0
-const FLOAT_META := &"title_float"
 ## On Play the logo and the entries fade out this fast.
 const COLUMN_FADE_SECONDS := 0.3
 const ENTRY_GAP := 8
@@ -26,6 +25,15 @@ const ORNAMENT_WIDTH := 300
 
 static func show(app: Node) -> void:
 	MenuLayout.clear(app.menu_items)
+	# The scene stands behind the stack; without its export the title stands without it.
+	var scene := TitleScene.new()
+	scene.name = "TitleScene"
+	scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if scene.configure():
+		app.menu_items.add_child(scene)
+	else:
+		scene.free()
+		scene = null
 	var holder := CenterContainer.new()
 	holder.name = "TitleHolder"
 	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -55,6 +63,7 @@ static func show(app: Node) -> void:
 	book.name = "TitleBook"
 	var slot := Control.new()
 	if book.configure():
+		book.show_rest()
 		book.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.name = "BookSlot"
 		slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -78,10 +87,11 @@ static func show(app: Node) -> void:
 	row.reserve_underline()
 	MenuLayout.hints(app.menu_items,HintLine.menu())
 	if book!=null:
+		if scene!=null: scene.follow(book,slot)
 		fit_book(book,app)
 		# A changed window sizes the still book anew.
 		holder.resized.connect(func() -> void:
-			if is_instance_valid(book) and book.current_clip()==CodexBook.CLOSED: fit_book(book,app))
+			if is_instance_valid(book) and book.resting(): fit_book(book,app))
 	play.grab_focus()
 
 ## The logo's room on `canvas`: LOGO_SHARE of its height in the
@@ -96,45 +106,51 @@ static func logo_size(canvas: Vector2, texture: Texture2D) -> Vector2:
 static func stacked(app: Node) -> float:
 	var row := app.menu_items.find_child("TitleEntries",true,false) as Control
 	var entries := row.get_combined_minimum_size().y if row!=null else 0.0
-	return logo_size(app.menu.size,app.DUSKROOT_LOGO).y+entries+2.0*STACK_GAP+BOOK_FLOAT_PIXELS
+	return logo_size(app.menu.size,app.DUSKROOT_LOGO).y+entries+2.0*STACK_GAP
 
-## Sizes the closed book between the logo and the entries and lets its slot
-## hold the book one sees; the frame's empty edge hangs over the slot. Its
-## drift starts anew from there (a drift of the old place would carry it
-## back there).
+## The title's scene, or null when it stands without one.
+static func scene_of(app: Node) -> TitleScene:
+	return app.menu_items.find_child("TitleScene",false,false) as TitleScene
+
+## Book pixels the resting book takes on the screen: its oblique rest and,
+## with the scene, the altar below it.
+static func resting_size(book: CodexBook, scene: TitleScene) -> Vector2i:
+	return book.rest_box.size+Vector2i(0,scene.room_below() if scene!=null else 0)
+
+## Sizes the resting book (and the altar below it) between the logo and the
+## entries and lets its slot hold what one sees; the frame's empty edge
+## hangs over the slot. The scene takes the same scale.
 static func fit_book(book: CodexBook, app: Node) -> void:
-	_stop_drift(book)
 	var logo := app.menu_items.find_child("TitleLogo",true,false) as Control
 	if logo!=null: logo.custom_minimum_size = logo_size(app.menu.size,app.DUSKROOT_LOGO)
 	var gui := CodexScreen.gui_scale(app)
-	book.pixel_scale = float(CodexScreen.physical_scale(book,app.menu.size,gui,stacked(app)))/gui
+	var scene := scene_of(app)
+	var resting := resting_size(book,scene)
+	book.pixel_scale = float(CodexScreen.physical_scale(book,app.menu.size,gui,stacked(app),resting))/gui
 	var slot := book.get_parent() as Control
-	slot.custom_minimum_size = (Vector2(book.closed_box.size)*book.pixel_scale).ceil()+Vector2(0,BOOK_FLOAT_PIXELS)
-	book.position = -Vector2(book.closed_box.position)*book.pixel_scale
-	book.set_meta(FLOAT_META,MenuLayout.float_gently(book,BOOK_FLOAT_PIXELS,BOOK_FLOAT_SECONDS))
+	slot.custom_minimum_size = (Vector2(resting)*book.pixel_scale).ceil()
+	book.position = -Vector2(book.rest_box.position)*book.pixel_scale
+	if scene!=null: scene.set_art_scale(book.pixel_scale,gui)
 
-## Stops the book's drift, if it has one.
-static func _stop_drift(book: CodexBook) -> void:
-	var drift: Variant = book.get_meta(FLOAT_META) if book.has_meta(FLOAT_META) else null
-	if drift is Tween: (drift as Tween).kill()
-
-## Play: the logo and the entries fade and the codex glides to the middle
-## of the screen while it opens (its drift stopped first), then the calm fade
-## leads to the worlds. The entries rest while the book moves, so nothing is
-## chosen twice.
+## Play: the logo and the entries fade and the codex leaves the scene (no
+## more bob, no light from below), turns to the front and glides to the
+## middle of the screen while it opens, then the calm fade leads to the
+## worlds. The entries rest while the book moves, so nothing is chosen twice.
 static func play_pressed(app: Node, book: CodexBook) -> void:
 	if book==null or not is_instance_valid(book) or not book.ready_to_show:
 		app.show_worlds()
 		return
-	if book.current_clip()!=CodexBook.CLOSED: return
+	if not book.resting(): return
 	for entry: Node in app.menu_target.get_children():
 		if entry is MenuEntry: entry.disabled = true
-	_stop_drift(book)
+	var scene := scene_of(app)
+	if scene!=null: scene.release()
 	var middle := CodexScreen.centred(book,app.menu.size,CodexScreen.gui_scale(app))
+	var seconds := book.opening_seconds()
 	# Out of the title's row, where it stands: the row's layout must not move it while it glides.
 	book.reparent(app.menu_items)
 	var glide := book.create_tween().set_parallel()
-	glide.tween_property(book,"position",middle-(app.menu_items.global_position-app.menu.global_position),book.clip_seconds(CodexBook.OPEN)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	glide.tween_property(book,"position",middle-(app.menu_items.global_position-app.menu.global_position),seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	glide.tween_property(app.menu_target,"modulate:a",0.0,COLUMN_FADE_SECONDS)
 	var logo := app.menu_items.find_child("TitleLogo",true,false) as Control
 	if logo!=null: glide.tween_property(logo,"modulate:a",0.0,COLUMN_FADE_SECONDS)
