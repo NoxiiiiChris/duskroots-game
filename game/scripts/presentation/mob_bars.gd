@@ -145,10 +145,18 @@ func step(delta: float, player_at: Vector3) -> void:
 	for index in range(_entries.size()-1,-1,-1):
 		var entry: Dictionary = _entries[index]
 		var record: Entity = entry.entity
-		if not is_instance_valid(entry.body) or not (entry.body as Node).is_inside_tree() or record==null or not record.alive():
+		if not is_instance_valid(entry.body) or record==null or not record.alive():
 			_forget(entry)
 			_entries.remove_at(index)
 			drawn = true
+			continue
+		# A body taken out of the world for a while (the overworld's mobs
+		# while the player is in a cave) keeps its entry, hidden, so its bar
+		# comes back when the body returns (Codex review 2026-10-15).
+		if not (entry.body as Node).is_inside_tree():
+			if float(entry.alpha)>0.0: drawn = true
+			entry.alpha = 0.0
+			entry.until = -1.0
 			continue
 		var near := bool(entry.boss) or (entry.body as Node3D).global_position.distance_to(player_at)<=NEAR
 		var fights: Callable = entry.fights

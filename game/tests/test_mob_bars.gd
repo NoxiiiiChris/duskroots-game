@@ -11,7 +11,8 @@ extends SceneTree
 ##   * a fallen creature leaves the bars; a boss shows at any distance,
 ##     struck or not;
 ##   * a kind without a bar (the Glimmfalter) keeps its damage numbers, and
-##     a body registered before it enters the world is shown once it does;
+##     a body registered before it enters the world is shown once it does,
+##     and one taken out of the world for a while shows again on its return;
 ##   * every creature kind that can be fought has its name in both languages.
 ## `-- --capture PATH` (run with a window) also saves what is drawn.
 
@@ -146,5 +147,17 @@ func run() -> void:
 	late.damage(3.0)
 	_wait(bars,0.5)
 	check(_shows(bars,late) and late.damaged.get_connections().size()==2,"once it enters, it shows its numbers and its bar")
+	# A body taken out of the world for a while (the overworld while the player
+	# is in a cave) keeps its entry hidden; back in the world, a blow shows it.
+	root.remove_child(late_body)
+	_wait(bars,0.5)
+	check(not _shows(bars,late) and late.damaged.get_connections().size()==2,"a body out of the world is hidden but still known")
+	root.add_child(late_body)
+	late.damage(3.0)
+	_wait(bars,0.5)
+	check(_shows(bars,late),"back in the world, a blow shows its bar again (Codex review 2026-10-15)")
+	late_body.free()
+	_wait(bars,0.1)
+	check(late.damaged.get_connections().size()==1,"a freed body leaves the bars; its numbers' link goes with the record")
 	print("MOB BAR TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
