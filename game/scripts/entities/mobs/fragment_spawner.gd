@@ -225,12 +225,9 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	mob.configure(record,director.player,director.ground,int(spawn.rng),hit.position,size)
 	if str(rule.faction)=="hostile":
 		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.builds.near_light(point)
-	# Placed before it comes into the world: its first state reads its place,
-	# and its body's first transform in the physics server is its spawn point
-	# (a kinematic body takes only its first one at once; a later one is swept
-	# from the world origin to the spawn point in the next step).
-	mob.position = to_local(hit.position)
-	add_child(mob)
+	# Placed before it comes into the world (ActorContact.enter): its first
+	# state reads its place, and its physics body is registered there.
+	ActorContact.enter(self,mob,hit.position)
 	mob.defeated.connect(_on_defeated.bind(id,kind))
 	MobBars.show_creature(record,mob,mob.body_height,mob.fights_player,false,bool(rule.get("bar",true)))
 	mobs[id] = mob

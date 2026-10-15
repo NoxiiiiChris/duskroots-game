@@ -6,13 +6,18 @@ extends SceneTree
 ## pulls its head in; the Hohlspinne comes down its thread, leaps from its
 ## wall, bites, throws its lump, keeps out of the light and flinches from a
 ## flash; the Glimmfalter swarm rests, wanders, scatters and gathers, and a
-## struck moth falls. The key ramps swap. Headless:
+## struck moth falls. The key ramps swap. Every creature's body enters the
+## world at its place (ActorContact.placed_late stays empty). Headless:
 ## Godot --headless --path game --script res://tests/test_cave_creatures.gd
 
 const LookWatch := preload("res://tests/look_watch.gd")
 
 const PACE_TOLERANCE := 0.12
 const SIZES := [1.0,1.25]
+## Where the Hohlspinne hangs that is struck as it comes down (m).
+const HANGING_AT := Vector3(20.0,0.0,20.0)
+## Where the Hohlspinne lurks on its wall (m).
+const LURKER_AT := Vector3(40.0,0.0,0.0)
 
 var failures: Array[String] = []
 ## Checks made (the full suite reads the summary line).
@@ -295,9 +300,9 @@ func _hohlspinne() -> void:
 	spider.queue_free()
 	# A blow as it comes down hurts it but does not leave it hanging.
 	var hanging := _spider(1.0,Hohlspinne.LURK_THREAD)
+	hanging.home = HANGING_AT
+	hanging.position = HANGING_AT
 	root.add_child(hanging)
-	hanging.global_position = Vector3(20.0,0.0,20.0)
-	hanging.home = hanging.global_position
 	foe.global_position = hanging.global_position+east*2.5
 	hanging.player = foe
 	var struck := false
@@ -313,8 +318,9 @@ func _hohlspinne() -> void:
 	# On a wall: head down, it leaps at a player who comes near.
 	var lurker := _spider(1.0,Hohlspinne.LURK_WALL)
 	lurker.wall_normal = east
+	lurker.home = LURKER_AT
+	lurker.position = LURKER_AT
 	root.add_child(lurker)
-	lurker.global_position = Vector3(40.0,0.0,0.0)
 	foe.global_position = lurker.global_position+east*12.0
 	lurker.player = foe
 	var shown := {}
@@ -343,6 +349,8 @@ func _glimmfalter() -> void:
 		moth.swarm = swarm
 		moth.index = index
 		moth.configure(Entity.create("test@falter%d" % index,"glimmfalter",1,"moon","wild",Glimmfalter.MAX_HEALTH),null,_ground,13+index*7919,swarm.place(index,count),1.0)
+		# Placed before it comes into the world (the root is no Node3D: its position is its place).
+		moth.position = moth.home
 		root.add_child(moth)
 		moth.defeated.connect(func(mob: FragmentMob) -> void: fallen.append(mob))
 		swarm.join(moth)
@@ -447,6 +455,7 @@ func run() -> void:
 	await _hohlspinne()
 	await _glimmfalter()
 	_check(looks.missing.is_empty(),"every look the cave's creatures and what they fling showed is in the catalogue of generated looks (%s)" % looks.named())
+	_check(ActorContact.placed_late.is_empty(),"every cave creature's body entered the world at its place (placed after: %s)" % ", ".join(ActorContact.placed_late))
 	print("CAVE CREATURES: %d checks, %d failures" % [checks,failures.size()])
 	print("CAVE_CREATURES %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)
