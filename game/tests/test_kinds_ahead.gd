@@ -10,7 +10,8 @@ extends SceneTree
 ## carries; without the ring every residency request is noted (the guard is
 ## red); a request that waits for its load in a run with loader threads is
 ## noted with its wait, one that finds its library held is not; a cave and a
-## fallen-back world lay no ring. Headless:
+## fallen-back world lay no ring; the world's reveal waits for the start's
+## libraries (the director as a source of the load's warm-up). Headless:
 ## Godot --headless --path game --script res://tests/test_kinds_ahead.gd
 
 const SEED := "1"
@@ -234,11 +235,78 @@ func waits() -> void:
 	world.free()
 	KindsAhead.forget_notes()
 
+## The world's reveal waits for the start's creature libraries (2026-10-16): the director reads as a
+## source of the load's warm-up phase; a ring not laid, a library loading or Slime sites whose forms are
+## not named yet hold it, a library that failed does not (the reveal never hangs on it), and nothing
+## holds it where no ring can be laid or the director is kept off (a stage). The App gives the load its
+## director.
+func start_gate() -> void:
+	CreatureLibraries.clear()
+	KindsAhead.forget_notes()
+	var world := _world()
+	var director := _director(world)
+	_check(director.counters()==Vector2i.ZERO,"with no streaming centre nothing holds the reveal")
+	world.runtime.center = ChunkCoord.create(START.x,START.y)
+	var laid := director.counters()
+	_check(director.ahead.centre!="","the reading lays the ring itself when the director's frame has not come yet")
+	_check(laid.y>0 and laid.x==laid.y,"once its libraries are loaded the ring holds nothing (%s)" % str(laid))
+	director.process_mode = Node.PROCESS_MODE_DISABLED
+	_check(director.counters()==Vector2i.ZERO,"a director kept off (a stage) holds nothing")
+	director.process_mode = Node.PROCESS_MODE_INHERIT
+	var resident := {}
+	_step(director,world,START,resident)
+	director.ahead._sites["probe"] = {}
+	_check(director.counters().y==laid.y+1,"Slime sites whose forms are not named yet hold the reveal")
+	CreatureFrameLoader.failed_roots.append(SlimeMotion.DATA_ROOT)
+	_check(director.counters()==laid,"unless the plain Slime failed: then they never will be")
+	CreatureFrameLoader.failed_roots.erase(SlimeMotion.DATA_ROOT)
+	director.ahead._sites.clear()
+	root.add_child(director.frame_loader)
+	director.frame_loader.threaded = true
+	var folder := PROBE_FOLDER % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(folder+CreatureFrameLoader.LIBRARY_FILE,FileAccess.WRITE)
+	file.store_string("{}")
+	file.close()
+	# A run with loader threads from here: the probe alone is planned (what the headless loader built is no
+	# library of this loader's).
+	director.ahead.planned = {"probe":[folder] as Array[String]}
+	director.ahead._own()
+	var loading := director.counters()
+	_check(loading.x<loading.y,"a library still loading holds the reveal (%s)" % str(loading))
+	var waited := Time.get_ticks_msec()
+	while not director.frame_loader.loaded(folder) and Time.get_ticks_msec()-waited<20000: await process_frame
+	_check(director.frame_loader.failed(folder) and director.counters().x==director.counters().y,"a library that failed counts as done: the reveal does not hang on it (%s)" % str(director.counters()))
+	CreatureFrameLoader.failed_roots.erase(folder)
+	KindsAhead.enabled = false
+	_check(director.counters()==Vector2i.ZERO,"without the ring nothing holds the reveal")
+	KindsAhead.enabled = true
+	world.cave = CaveLayout.new()
+	_check(director.counters()==Vector2i.ZERO,"a cave's ring holds nothing (its passage waits for its own libraries)")
+	world.cave = null
+	var app_source := FileAccess.get_file_as_string("res://scripts/presentation/app.gd")
+	_check(app_source.contains("load_job.warm_sources.append(mobs)"),"the App gives the load its director as a source of the warm-up phase")
+	director.ahead.planned.clear()
+	director.ahead._own()
+	CreatureLibraries.release(folder)
+	DirAccess.remove_absolute(folder+CreatureFrameLoader.LIBRARY_FILE)
+	DirAccess.remove_absolute(folder)
+	for key: String in world.terrain: (world.terrain[key] as Node).free()
+	world.terrain.clear()
+	director.ahead.clear()
+	director.frame_loader.queue_free()
+	await process_frame
+	director.fragments.free()
+	director.free()
+	world.free()
+	KindsAhead.forget_notes()
+
 func run() -> void:
 	walk()
 	guard()
 	idle()
 	await waits()
+	await start_gate()
 	CreatureLibraries.clear()
 	print("KINDS AHEAD: %d checks, %d failures" % [checks,failures.size()])
 	print("KINDS_AHEAD %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))

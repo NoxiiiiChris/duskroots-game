@@ -441,7 +441,9 @@ func real_load() -> void:
 	var instanced: Array = app.warmup.entries.filter(func(entry: Dictionary) -> bool: return entry.instanced).map(func(entry: Dictionary) -> String: return entry.name)
 	check(RenderWarmup.INSTANCED.all(func(path: String) -> bool: return path in instanced),"the instanced cover shader is drawn through a MultiMesh")
 	check(app.shared_preload.finished() and app.shared_preload.counters().y>2000 and app.shared_preload.failed.is_empty(),"the prop textures were preloaded (%d, %d failed)" % [app.shared_preload.counters().y,app.shared_preload.failed.size()])
-	check(job.counters(LoadJob.WARMUP).y==app.warmup.counters().y+app.shared_preload.counters().y+LocalLoadJob.REVEAL_FRAMES+LocalLoadJob.REVEAL_TWIN_FRAMES,"the warm-up phase counts both sources and the reveal frames")
+	# The start's creature libraries are the third source (MobDirector.counters, 2026-10-16): the reveal waits for them.
+	var creature_libraries: int = job.counters(LoadJob.WARMUP).y-(app.warmup.counters().y+app.shared_preload.counters().y+LocalLoadJob.REVEAL_FRAMES+LocalLoadJob.REVEAL_TWIN_FRAMES)
+	check(creature_libraries>0 and app.mobs.counters().x==app.mobs.counters().y,"the warm-up phase counts the render warm-up, the preload, the start's creature libraries (%d) and the reveal frames" % creature_libraries)
 	# A sound's files were read at its first play, in play: they are preloaded with the textures.
 	var sounds := SharedPreload.sounds()
 	var catalogue := SfxCatalogue.new()

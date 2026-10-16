@@ -299,6 +299,21 @@ static func group_roots(site: Dictionary, biome: String) -> Array[String]:
 func creatures_loaded() -> bool:
 	return _ahead.all(frame_loader.loaded)
 
+## The world start's creature libraries as (done, total): a source of the
+## load's warm-up phase (App adds the director), so the world is revealed
+## only once the start area's and the ring's kinds (KindsAhead) and the
+## mounting's (`_ahead`) are loaded. A world start has no deadline (the
+## user, 2026-10-09); a library that failed counts as done. A director kept
+## off (a stage: AncientStage, ElementalStage) spawns nothing and holds
+## nothing.
+func counters() -> Vector2i:
+	if process_mode==Node.PROCESS_MODE_DISABLED: return Vector2i.ZERO
+	var read := ahead.counters()
+	for root: String in _ahead:
+		read.y += 1
+		if frame_loader.loaded(root): read.x += 1
+	return read
+
 ## Queues `spawn` as a job of the chunk `key` once the libraries `roots` are
 ## loaded, if the chunk is still resident then. The chunk owns them while it
 ## is resident (CHUNK_ROLE, dropped at its eviction): a kind stays loaded

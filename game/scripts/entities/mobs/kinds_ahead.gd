@@ -144,6 +144,31 @@ func _name_forms() -> void:
 	_sites.clear()
 	_own()
 
+## The world start's reading (MobDirector.counters, the load's warm-up
+## phase): the ring's libraries as (done, total), so the reveal waits for
+## the kinds of the start area and the ring (the user, 2026-10-16: 28 kinds
+## were still loading when play began). The ring holds the resident area's
+## kinds too, from the same plan. A library that failed counts as done (its
+## spawns are skipped); Slime sites whose forms are not named yet while the
+## plain Slime may still load are one more not done. Fail-safe: the reading
+## lays the ring itself (the director's frame may not have come yet), and
+## where no ring can be laid (the switch, a cave, a world that fell back, no
+## streaming centre) nothing holds the reveal, so it never waits for good.
+func counters() -> Vector2i:
+	var world := director.world
+	if not enabled or world==null or world.cave!=null or world.status=="FAILED_FALLBACK": return Vector2i.ZERO
+	follow()
+	if centre=="": return Vector2i.ZERO
+	var roots := {}
+	for planned_roots: Array[String] in planned.values():
+		for root: String in planned_roots: roots[root] = true
+	var done := 0
+	for root: String in roots:
+		if director.frame_loader.loaded(root): done += 1
+	var total := roots.size()
+	if not _sites.is_empty() and not CreatureFrameLoader.failed_roots.has(SlimeMotion.DATA_ROOT): total += 1
+	return Vector2i(done,total)
+
 ## Lets go of everything (a world that fell back, a reload); the next
 ## follow lays the ring anew.
 func clear() -> void:

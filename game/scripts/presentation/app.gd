@@ -285,6 +285,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		mobs.name = "Mobs"
 		add_child(mobs)
 		mobs.configure(world_root,player,session.world)
+		# The reveal waits for the start's creature libraries too (MobDirector.counters).
+		load_job.warm_sources.append(mobs)
 		_configure_edit_authority()
 	if stage: ancient_stage = AncientStage.attach(self)
 	if chamber: elemental_stage = ElementalStage.attach(self)
