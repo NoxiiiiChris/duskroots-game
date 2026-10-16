@@ -599,6 +599,38 @@
   "en": "Quality",
   "de": "Qualität"
  },
+ "SET_GROUP_HUD": {
+  "en": "HUD",
+  "de": "HUD"
+ },
+ "SET_HUD_VITALS": {
+  "en": "Vitals panel",
+  "de": "Lebenswerte"
+ },
+ "SET_HUD_CLOCK": {
+  "en": "Clock and compass",
+  "de": "Uhr und Kompass"
+ },
+ "SET_HUD_WHEEL": {
+  "en": "Mode wheel",
+  "de": "Moduswheel"
+ },
+ "SET_HUD_BARS": {
+  "en": "Creature bars",
+  "de": "Kreaturleisten"
+ },
+ "SET_HUD_TOOL": {
+  "en": "Rift tool notes",
+  "de": "Riss-Werkzeug"
+ },
+ "SET_HUD_PANELS": {
+  "en": "Chest, core and fusion",
+  "de": "Truhe, Kern und Fusion"
+ },
+ "SET_HUD_NOTE": {
+  "en": "The wheel and the panels never go below one screen pixel per icon pixel.",
+  "de": "Wheel und Fenster werden nie kleiner als ein Bildschirmpixel pro Iconpixel."
+ },
  "SET_GROUP_KEYS": {
   "en": "Keyboard and mouse",
   "de": "Tastatur und Maus"

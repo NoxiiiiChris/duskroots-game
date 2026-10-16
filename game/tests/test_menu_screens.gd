@@ -1,9 +1,9 @@
 extends SceneTree
 ## Floating menu screens with the codex look (A4.95), headless on the app:
-##   * title: the codex rests oblique in its scene (user 2026-10-15) between
-##     the logo and the four entries, credits and back; Play hands the book
-##     out of the scene, turns it to the front, opens it and fades to the
-##     worlds;
+##   * title: the codex hovers and rocks in its scene (user 2026-10-16)
+##     between the logo and the four entries, credits and back; Play hands
+##     the book out of the scene, swings it to the front, opens it and fades
+##     to the worlds;
 ##   * the codex is sized by the book one sees (user 2026-10-14): whole
 ##     physical pixels per book pixel, 1080p 3, 720p 2, 1664 rows 4, 2160p
 ##     6; the title stands on one axis (user 2026-10-15: logo, book, a row
@@ -31,8 +31,8 @@ const GLIDE_SHARE := 0.97
 const GLIDE_SLACK := 2.0
 ## What the title's logo and entries take beside the book on small and large
 ## canvases (canvas units), for the scale table.
-const STACK_SMALL := 160.0
-const STACK_LARGE := 204.0
+const STACK_SMALL := 187.0
+const STACK_LARGE := 240.0
 ## The refit check: the book is set this far away first, and frames pass
 ## before and after the refit.
 const REFIT_AWAY := 300.0
@@ -75,17 +75,17 @@ func run() -> void:
 	check(_ornaments()==1 and find("TitleLogo")==null,"the credits replace the title")
 	app.show_menu()
 	check(find("TitleLogo")!=null,"back from the credits")
-	# The codex rests oblique in the title's scene; Play turns it to the front and opens it, then the fade.
+	# The codex hovers and rocks in the title's scene; Play swings it to the front and opens it, then the fade.
 	var book := find("TitleBook") as CodexBook
 	var scene := TitleScreen.scene_of(app)
-	check(book!=null and book.ready_to_show and book.current_clip()==CodexBook.REST and book.resting(),"the codex rests oblique on the title")
-	check(scene!=null and scene.holds_book() and is_equal_approx(book.underglow,1.0),"the title's scene holds the book and lights it from below")
+	check(book!=null and book.ready_to_show and book.current_clip()==CodexBook.HOVER and book.resting(),"the codex hovers on the title")
+	check(scene!=null and scene.holds_book(),"the title's scene holds the book")
 	check(book.motion_box.encloses(book.closed_box) and book.motion_box.position.y<book.closed_box.position.y,"the book's motion reaches above the closed book")
 	var scales := [CodexScreen.physical_scale(book,Vector2(960,540),2,STACK_SMALL),CodexScreen.physical_scale(book,Vector2(1152,720),3,STACK_LARGE),
 		CodexScreen.physical_scale(book,Vector2(960,1664.0/3.0),3,STACK_SMALL),CodexScreen.physical_scale(book,Vector2(960,540),4,STACK_SMALL),
 		CodexScreen.physical_scale(book,Vector2(960,540),2),CodexScreen.physical_scale(book,Vector2(1280,720),1),
 		CodexScreen.physical_scale(book,Vector2(960,1664.0/3.0),3),CodexScreen.physical_scale(book,Vector2(960,540),4)]
-	check(scales==[2,5,3,4,3,2,4,6],"the title book and the codex take the largest whole pixels that fit %s" % [scales])
+	check(scales==[2,4,3,4,3,2,4,6],"the title book and the codex take the largest whole pixels that fit %s" % [scales])
 	for frame in range(QUIET_FRAMES): await process_frame
 	var logo_rect := (find("TitleLogo") as Control).get_global_rect()
 	var slot_rect := (find("BookSlot") as Control).get_global_rect()
@@ -95,11 +95,11 @@ func run() -> void:
 		"logo, book and entries stand on one axis, one under the other %s" % [centres])
 	var stacked := TitleScreen.stacked(app)
 	var title_gui := CodexScreen.gui_scale(app)
-	var resting := TitleScreen.resting_size(book,scene)
-	check(resting.y>book.rest_box.size.y,"the resting book's room holds the altar below it")
+	var resting := book.rest_box.size
+	check(resting.y>=book.closed_box.size.y,"the resting book's room holds all its hover poses")
 	var title_scales := [CodexScreen.physical_scale(book,Vector2(960,540),2,STACK_SMALL,resting),CodexScreen.physical_scale(book,Vector2(960,540),4,STACK_SMALL,resting)]
-	check(title_scales==[2,4],"the title's book over its altar keeps the mockup's size: 2 px per book pixel at 1080p, 4 at 2160 rows %s" % [title_scales])
-	check(is_equal_approx(book.pixel_scale,float(CodexScreen.physical_scale(book,app.menu.size,title_gui,stacked,resting))/title_gui),"the title book and its altar take what the logo and the entries leave (%.0f units)" % stacked)
+	check(title_scales==[2,4],"the title's hovering book keeps the mockup's size: 2 px per book pixel at 1080p, 4 at 2160 rows %s" % [title_scales])
+	check(is_equal_approx(book.pixel_scale,float(CodexScreen.physical_scale(book,app.menu.size,title_gui,stacked,resting))/title_gui),"the title book takes what the logo and the entries leave (%.0f units)" % stacked)
 	var gui := CodexScreen.gui_scale(app)
 	check(is_equal_approx(book.pixel_scale*gui,roundf(book.pixel_scale*gui)) and book.pixel_scale*gui>=1.0,"a book pixel is a whole number of physical pixels (%.2f)" % (book.pixel_scale*gui))
 	# A refit (a changed window) places the book anew and its bob goes on
@@ -116,12 +116,13 @@ func run() -> void:
 	stats.add_play(14.0*3600.0+32.0*60.0)
 	check(stats.store(app.catalogue.stats_path(first),NOW)==OK,"the first world gets statistics")
 	var opening := book.opening_seconds()
-	check(opening>book.clip_seconds(CodexBook.OPEN),"from its oblique rest the book first turns to the front")
+	check(is_equal_approx(opening,book.clip_seconds(CodexBook.OPEN)+book.steps_to_front()*CodexBook.BEAT_SECONDS),"the hovering book swings to its front pose before it opens")
 	(find("PlayButton") as MenuEntry).pressed.emit()
-	check(book.current_clip()==CodexBook.FACE and (find("PlayButton") as MenuEntry).disabled and app.world_menu.view=="","Play turns the codex to the front first; the entries rest")
+	check(not book.resting() and (find("PlayButton") as MenuEntry).disabled and app.world_menu.view=="","Play swings the codex to the front and opens it; the entries rest")
+	var pressed_at := [book.current_clip(),book.current_frame()]
 	(find("PlayButton") as MenuEntry).pressed.emit()
-	check(book.current_clip()==CodexBook.FACE and book.current_frame()==0,"a second press changes nothing")
-	check(not scene.holds_book() and is_zero_approx(book.underglow),"the scene lets the book go: no bob, no light from below")
+	check([book.current_clip(),book.current_frame()]==pressed_at,"a second press changes nothing")
+	check(not scene.holds_book(),"the scene lets the book go: no more bob")
 	var middle := CodexScreen.centred(book,app.menu.size,gui)
 	var column: Control = app.menu_target
 	await create_timer(opening*GLIDE_SHARE).timeout

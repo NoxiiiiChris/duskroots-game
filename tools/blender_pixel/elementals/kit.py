@@ -9,7 +9,7 @@ the rig all of them share are in `layout.py` (every part on a bone of its own); 
 own is in its module beside this one (`earth.py`); here are the tools they build with:
 
 - `bones` (the layout's guide bones) and `raised` (the body to its hover height);
-- parts: `hewn` (a broken boulder), `shard` and `bipyramid` (crystals whose faces wear their own
+- parts: `hewn` (a broken boulder), `claw` (a curled claw), `marks` (a mirrored pair of flat marks), `shard` and `bipyramid` (crystals whose faces wear their own
   tones), `gem` (a cut gem set in a surface), `slab` (a flat mark set on a surface), `posed` (turn and
   place a part);
 - looks: `stone` (layered rock: plates, joints with a lit edge, strata, pores, glowing veins),
@@ -42,6 +42,7 @@ FACET_STEPS = (0.35, -0.3)      # cosine to that light above which a face is lig
 MARK_LIFT = 0.004               # a flat mark (eye, crack) stands this far before its surface
 EDGE_LIFT = 0.002               # a crystal's lit edge strip stands this far outside its corner
 CUT_TRIES = 8                   # random directions tried for one cut of a boulder
+CLAW_FLAT = 0.75                # a claw's depth as a share of its width
 
 
 # ---------------------------------------------------------------- rig
@@ -201,6 +202,24 @@ def slab(outline: list[tuple[float, float]], y: float, thickness: float = 0.006)
         part.faces.new((front[j], front[i], back[i], back[j]))
     bmesh.ops.recalc_face_normals(part, faces=part.faces[:])
     return part
+
+
+def claw(root: Vector, length: float, radii: list, rnd, lean: tuple, curl: float, up: bool = False):
+    """A claw from `root`: it runs `length` down (or `up`), its middle curls `curl` metres forward and
+    `lean` (across, forward) moves its tip; flattened front to back."""
+    way = 1.0 if up else -1.0
+    path = [root, root + Vector((lean[0] * 0.4, curl + lean[1] * 0.4, way * length * 0.5)),
+            root + Vector((lean[0], curl * 0.5 + lean[1], way * length))]
+    part = mk.limb([tuple(p) for p in path], radii, rnd, 6, 0.0)
+    return cs.facet(cs.shape(part, lambda p: Vector((p.x, root.y + (p.y - root.y) * CLAW_FLAT, p.z))))
+
+
+def marks(src: cs.Source, outline: list, y: float, depth: int, look: str, bone: str) -> None:
+    """A flat mark on a face's front and its mirror image (eye sockets, eyes): `outline` is the left
+    one's x and z corners, `depth` how many mark layers it stands before the front at `y`."""
+    for side in (1.0, -1.0):
+        corners = [(side * x, z) for x, z in (outline if side > 0 else reversed(outline))]
+        src.add(slab(corners, y - MARK_LIFT * depth), look, bone)
 
 
 # ---------------------------------------------------------------- looks

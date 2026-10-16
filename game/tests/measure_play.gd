@@ -66,6 +66,9 @@ extends SceneTree
 ## The app's own developer options pass through (`--spawn-biome=<id>`,
 ## `--stage=<id>` with `--ancient=<id>`): a start in another biome, or a
 ## stage whose figure spawns in the settle frames before the reading.
+##   --speed=<m/s>   the slid walk's speed (SPEED: the player's run); a reading
+##                   of how far a kind loads ahead (KindsAhead) at a faster
+##                   walk, as a status effect makes it
 ##   --pace=<m>      the walk turns round every <m> metres from its start: the
 ##                   same ground again and again, no new chunk after the first
 ##                   leg while <m> stays under half a chunk
@@ -513,11 +516,15 @@ func run() -> void:
 		str(picture.get_size()) if picture!=null else "none",root.scaling_3d_scale,DisplayServer.window_get_vsync_mode(),Engine.max_fps,TerrainShadowMesh.mode])
 	var walk := "stand" if stand else "walk"
 	print("PLAY run: %s%s, %s, %.0f s from %s, yardstick %.3f ms" % [walk,"" if drawn else " (the 3D world not drawn)","the player's own physics and input" if by_input else "the body slid, its physics held",seconds,Time.get_time_string_from_system(),_yardstick()])
+	# The kinds the world start waited for (KindsAhead), then the reading's own from here.
+	print("PLAY kinds ahead%s at the start: %s" % ["" if KindsAhead.enabled else " (OFF)",KindsAhead.report()])
+	KindsAhead.forget_notes()
 	var world: GeneratedWorld = app.world_root
 	var player: CharacterBody3D = app.player
 	if not by_input: player.stillness.hold_physics(PlayerStillness.SCRIPTED)
 	var direction := DIRECTION.normalized()
 	var pace := float(_option("pace","0"))
+	var speed := float(_option("speed",str(SPEED)))
 	var paced := 0.0
 	var last_tick := Engine.get_physics_frames()
 	var at := Vector2(player.global_position.x,player.global_position.z)
@@ -686,7 +693,7 @@ func run() -> void:
 			# The walk holds while the game is paused (--menu): moved on meanwhile, the body would
 			# land far ahead at the resume and every chunk and creature behind it would leave in
 			# one frame (c13: 32 chunks, 21 creatures, a frame of 61 ms that no player can make).
-			var step := (0.0 if stand or paused else SPEED)*dt
+			var step := (0.0 if stand or paused else speed)*dt
 			if pace>0.0:
 				paced += step
 				if paced>=pace:
@@ -790,6 +797,7 @@ func _line(from: int, to: int) -> String:
 
 ## The whole reading: frame rates, the busy part of the frame, the phases, the jobs.
 func _totals() -> void:
+	print("PLAY kinds ahead%s in the reading: %s" % ["" if KindsAhead.enabled else " (OFF)",KindsAhead.report()])
 	var count := _frame_ms.size()
 	var frames := _sorted(_frame_ms)
 	print("PLAY fps: mean %.1f, 1 %% low %.1f, 0.1 %% low %.1f, minimum %.1f" % [1000.0*count/maxf(_at_ms[count-1],0.001),_low_fps(frames,LOW_SHARE),_low_fps(frames,LOWEST_SHARE),1000.0/maxf(_at(frames,1.0),0.001)])

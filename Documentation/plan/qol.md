@@ -28,7 +28,7 @@ Details are asked when an item is built (§13.15).
 | Compass | Edge arrows to the own core and the own matter echo (it decays after a day), plus waypoint, co-op players, last bed (§15.3) | A5.5 |
 | Discovery book | Found materials, recipes, shapes and lore cards with hints towards the undiscovered; **combined with the bestiary** (user). Named **Dämmerkodex** (EN "Dusk Codex", user 2026-09-29): an animated book as its own menu with contents and coloured chapter tabs; decisions, review state and the A7 integration in §15.2 | A7 |
 | Bug-report key | Screenshot + log + save + short text for the closed Playtest | A9 |
-| Accessibility | UI scale and text size as settings; elements readable without colour (symbols/patterns, colour-blind mode); toggle instead of hold (radial, fusion); screen shake/flash off; controller rebinding; separate volume sliders (with the A8 buses) | A9 (volume sliders with A8) |
+| Accessibility | UI scale (done 2026-10-16: a size per HUD segment, ability-icons.md) and text size as settings; elements readable without colour (symbols/patterns, colour-blind mode); toggle instead of hold (radial, fusion); screen shake/flash off; controller rebinding; separate volume sliders (with the A8 buses) | A9 (volume sliders with A8) |
 
 Declined: photo mode. Not chosen for now: blueprints (copy/paste building),
 co-op ping, recall to the core.

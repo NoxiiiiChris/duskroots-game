@@ -3,8 +3,9 @@ extends Node
 ## Loads a creature library's frames on threads before its first creature
 ## spawns (performance package 2, 2026-10-09): built on first sight, a library
 ## of 1200 to 1900 frames stalled the frame of its first spawn. A library
-## stays lazy, as SharedPreload leaves it: it loads when a chunk first plans
-## a creature of it, and the spawn waits for it.
+## stays lazy, as SharedPreload leaves it: it loads when a chunk a ring beyond
+## the resident area first plans a creature of it (KindsAhead, 2026-10-15),
+## so the spawn finds it loaded; one that still has to wait is noted.
 ##
 ## The loaded frames stay referenced here until the creature's own library
 ## holds them, so its build finds every frame cached.

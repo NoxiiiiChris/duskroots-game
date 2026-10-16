@@ -152,7 +152,12 @@ const MODE_DISC := "mode_"
 const LAYER_DISC := "layer_"
 
 var tool: RiftTool
-var _pixel: int = 2
+## Physical pixels per HUD unit (the tool layer cancels the engine's
+## stretch): never below AbilityDisc.LEAST_PIXEL, a disc texel a pixel.
+var _pixel: float = 2.0
+## The player's size for this segment (1.0 = 100 %; user 2026-10-16,
+## through HudScaleSettingsAdapter).
+var hud_size := 1.0
 var _open: float = 1.0
 var _open_age: float = 0.0
 var _seen_amounts: Dictionary = {}
@@ -183,7 +188,7 @@ func openness() -> float:
 func _process(delta: float) -> void:
 	visible = tool!=null and is_instance_valid(tool) and tool.visible
 	if not visible: return
-	_pixel = DuskrootUiScale.hud_scale(Vector2i(get_viewport_rect().size))
+	_pixel = DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size,AbilityDisc.LEAST_PIXEL)
 	step(delta)
 	queue_redraw()
 
@@ -221,16 +226,15 @@ func centre(screen: Vector2) -> Vector2:
 	var at := screen-Vector2(MARGIN,MARGIN)
 	var hud: Control = tool.app.get("hud") if tool.app!=null else null
 	if hud!=null and hud.get("output")!=null and int(hud.get("corner"))==DuskrootHud.Corner.BOTTOM_RIGHT:
+		# Both layers draw in physical pixels.
 		var frame: Rect2 = (hud.get("output") as Control).get_global_rect()
-		var layer: CanvasLayer = hud.get("output_layer")
-		if layer!=null: frame = Rect2(frame.position*layer.scale,frame.size*layer.scale)
 		at.y = frame.position.y/_pixel-MARGIN
 	return at
 
 func _draw() -> void:
 	if tool==null: return
 	var p := float(_pixel)
-	var screen := get_viewport_rect().size/p
+	var screen := Vector2(DuskrootUiScale.render_size(get_viewport()))/p
 	draw_set_transform(Vector2.ZERO,0.0,Vector2(p,p))
 	var wheel := tool.wheel
 	var c := centre(screen)
@@ -448,8 +452,7 @@ func _height_text() -> String:
 ## in use (InputIcons), followed by its word.
 func _hint_keys(at: Vector2, hints: Array, alpha: float) -> void:
 	var x := at.x
-	@warning_ignore("integer_division")
-	var texel := float(maxi(1,_pixel/2))/float(_pixel)
+	var texel := maxf(1.0,floorf(_pixel*0.5))/_pixel
 	for index in range(hints.size()-1,-1,-1):
 		var word := str(hints[index][1])
 		if not word.is_empty():

@@ -189,11 +189,7 @@ def splinter(t: float, phase: int) -> dict:
     return {SHARD: {"loc": (0.0, SHARD_LENGTH / 2.0, SPLINTER_HEIGHT), "rot": (90.0, 900.0 * t, 0.0)}}
 
 
-def nothing(t: float, phase: int = 1) -> dict:
-    """No figure: the pose of a clip that shows an effect alone."""
-    pose: dict = {}
-    ps.gone(pose, "BODY", "WHIRL", "HAND.L", "HAND.R", *(f"CHIP_{index + 1}" for index in range(8)))
-    return pose
+nothing = ps.nothing
 
 
 # clip -> (motion of (seconds, phase), the objects it may show, it reaches below the ground)

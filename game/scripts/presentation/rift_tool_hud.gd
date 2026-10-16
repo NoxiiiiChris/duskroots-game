@@ -25,7 +25,11 @@ const GEM_OFF := Color("1a2030")
 const EXTENT_OFFSET := Vector2(12,-16)
 
 var tool: RiftTool
-var _pixel := 2
+## Physical pixels per HUD unit (the tool layer cancels the engine's stretch).
+var _pixel := 2.0
+## The player's size for this segment (1.0 = 100 %; user 2026-10-16,
+## through HudScaleSettingsAdapter).
+var hud_size := 1.0
 
 func configure(owner_tool: RiftTool) -> void:
 	tool = owner_tool
@@ -36,7 +40,7 @@ func configure(owner_tool: RiftTool) -> void:
 func _process(_delta: float) -> void:
 	visible = tool!=null and is_instance_valid(tool) and (tool.visible or not tool.lore_card.is_empty())
 	if not visible: return
-	_pixel = DuskrootUiScale.hud_scale(Vector2i(get_viewport_rect().size))
+	_pixel = DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size)
 	queue_redraw()
 
 func _text(at: Vector2, value: String, align: int, width: float, size: float, colour: Color, font: Font = DuskrootTypography.SCREEN_REGULAR) -> void:
@@ -45,7 +49,7 @@ func _text(at: Vector2, value: String, align: int, width: float, size: float, co
 func _draw() -> void:
 	if tool==null: return
 	var p := float(_pixel)
-	var screen := get_viewport_rect().size/p
+	var screen := Vector2(DuskrootUiScale.render_size(get_viewport()))/p
 	draw_set_transform(Vector2.ZERO,0.0,Vector2(p,p))
 	var font := DuskrootTypography.SCREEN_REGULAR
 	if not tool.visible:
@@ -71,7 +75,7 @@ func _draw_extent() -> void:
 		var sign := "+" if tool.current_mode()=="shape" and not tool.swapping() else "−"
 		var steps := tool.steps-(RiftTool.MIN_STEPS if tool.build in RiftTool.LIDS else 0)
 		text += " · %s%s m" % [sign,DuskrootLocale.decimal(steps*TerrainEdits.STEP_METRES,2)]
-	var at := camera.unproject_position(anchor)/float(_pixel)+EXTENT_OFFSET
+	var at := camera.unproject_position(anchor)*DuskrootUiScale.stretch_of(get_viewport())/_pixel+EXTENT_OFFSET
 	_text(at,text,HORIZONTAL_ALIGNMENT_LEFT,0,9,ACCENT,DuskrootTypography.SCREEN_BOLD)
 
 ## A4: a short base note (home, respawn) at the top, fading out.
