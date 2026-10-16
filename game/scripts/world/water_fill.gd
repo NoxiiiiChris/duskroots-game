@@ -11,7 +11,9 @@ extends Node
 ##   * a pool rises as one surface from the bottom of its pit (its lowest
 ##     ground, or the level it stood at before), and the dry columns round
 ##     it sink with it, so its outline's corners go along;
-##   * a stream bed that gets its generated water back fills at once.
+##   * a stream bed that gets its generated water back fills at once;
+##   * a tunnel's liquid (TerrainWater.below) runs in and rises the same way
+##     on its column, where the open top's water there did not change.
 ## Water already there (a lake, a generated stream the course follows) does
 ## not fill again, but a pit dug into it does. A chunk whose new mesh shows
 ## fresh columns gets a
@@ -48,39 +50,39 @@ var _temporary: MeshInstance3D
 static func plan(water: TerrainWater) -> Dictionary:
 	var result := {}
 	if water==null: return result
-	var fresh: Array[Vector2i] = []
-	# Vector3i(level, distance, lava flag) -> {base: lowest level it rises
-	# from, columns}.
+	# column -> its fresh liquid (Vector4i).
+	var fresh := {}
+	# Pools (keys: _fresh) -> {base: lowest level it rises from, columns}.
 	var pools := {}
 	for column: Vector2i in water.before:
 		var now: Variant = water.columns.get(column)
 		if now==null: continue
 		var value: Vector4i = now
-		var pool := value.z&TerrainWater.FLAG_POOL!=0
 		var old: Variant = water.before[column]
 		if old!=null:
 			if (old as Vector4i).x>=value.x: continue
-		elif _natural(water,column,true) and not (pool and water.dug(column)): continue
-		fresh.append(column)
-		if not pool: continue
-		var key := Vector3i(value.x,value.w,value.z&TerrainWater.FLAG_LAVA)
-		var base: int = (old as Vector4i).x if old!=null else value.y
-		if not pools.has(key): pools[key] = {"base":base,"columns":[]}
-		pools[key].base = mini(int(pools[key].base),base)
-		(pools[key].columns as Array).append(column)
+		elif _natural(water,column,true) and not (value.z&TerrainWater.FLAG_POOL!=0 and water.dug(column)): continue
+		_fresh(fresh,pools,column,value,old,true)
+	for place: Vector3i in water.below_before:
+		var now: Variant = water.below.get(place)
+		var column := Vector2i(place.x,place.y)
+		var old: Variant = water.below_before[place]
+		if now==null or fresh.has(column) or water.before.has(column) or (old!=null and (old as Vector4i).x>=(now as Vector4i).x): continue
+		_fresh(fresh,pools,column,now,old,false)
 	if not fresh.is_empty():
 		var low := TerrainWater.HIGH
 		var high := -TerrainWater.HIGH
 		for column: Vector2i in fresh:
-			low = mini(low,(water.columns[column] as Vector4i).w)
-			high = maxi(high,(water.columns[column] as Vector4i).w)
+			low = mini(low,(fresh[column] as Vector4i).w)
+			high = maxi(high,(fresh[column] as Vector4i).w)
 		var speed := maxf(FRONT_SPEED,float(high-low)/FRONT_SECONDS)
-		for column: Vector2i in fresh: result[column] = Vector2(float((water.columns[column] as Vector4i).w-low)/speed,0.0)
-	for key: Vector3i in pools:
+		for column: Vector2i in fresh: result[column] = Vector2(float((fresh[column] as Vector4i).w-low)/speed,0.0)
+	for key: Vector4i in pools:
 		var rise := float(key.x-int(pools[key].base))*TerrainEdits.STEP_METRES
 		for column: Vector2i in pools[key].columns:
 			var delay: float = (result[column] as Vector2).x
 			result[column] = Vector2(delay,rise)
+			if key.w==0: continue
 			for dy in range(-1,2):
 				for dx in range(-1,2):
 					var shore := column+Vector2i(dx,dy)
@@ -94,6 +96,18 @@ static func plan(water: TerrainWater) -> Dictionary:
 				if not result.has(column): result[column] = Vector2.ZERO
 	return result
 
+## Notes a fresh column's liquid in `fresh` and, for a pool, in `pools`
+## (keyed Vector4i(level, distance, lava flag, 1 on an open top: its dry
+## shore sinks with it; a tunnel's walls do not)).
+static func _fresh(fresh: Dictionary, pools: Dictionary, column: Vector2i, value: Vector4i, old: Variant, top: bool) -> void:
+	fresh[column] = value
+	if value.z&TerrainWater.FLAG_POOL==0: return
+	var key := Vector4i(value.x,value.w,value.z&TerrainWater.FLAG_LAVA,1 if top else 0)
+	var base: int = (old as Vector4i).x if old!=null else value.y
+	if not pools.has(key): pools[key] = {"base":base,"columns":[]}
+	pools[key].base = mini(int(pools[key].base),base)
+	(pools[key].columns as Array).append(column)
+
 ## The columns whose water the last update took away or lowered, column ->
 ## Vector2(0, the height (m) it sinks by): the model's water that is gone
 ## or stands lower, and the stream beds that lost their generated water.
@@ -105,6 +119,14 @@ static func drained(water: TerrainWater) -> Dictionary:
 		if old==null: continue
 		var was: Vector4i = old
 		var now: Variant = water.columns.get(column)
+		if now!=null and (now as Vector4i).x>=was.x: continue
+		result[column] = Vector2(0.0,float(was.x-((now as Vector4i).x if now!=null else was.y))*TerrainEdits.STEP_METRES)
+	for place: Vector3i in water.below_before:
+		var old: Variant = water.below_before[place]
+		var column := Vector2i(place.x,place.y)
+		if old==null or result.has(column) or water.before.has(column): continue
+		var was: Vector4i = old
+		var now: Variant = water.below.get(place)
 		if now!=null and (now as Vector4i).x>=was.x: continue
 		result[column] = Vector2(0.0,float(was.x-((now as Vector4i).x if now!=null else was.y))*TerrainEdits.STEP_METRES)
 	for cell: Vector2i in water.dry_before:
