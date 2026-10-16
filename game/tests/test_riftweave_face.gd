@@ -9,7 +9,12 @@ extends SceneTree
 ##   * the veins: every texel of the panel's mask names a segment of its
 ##     table, every segment always grown with its own pulse gap, drawn by the
 ##     root layer's one shader at the panel's size; the beat reaches it;
-##   * a dozen spores inside the face; the element's tones reach the veins and the light.
+##   * a dozen spores inside the face; the element's tones reach the veins and the light;
+##     a resting vein is muted toward round 13's olive (user 2026-10-16).
+
+## Round 13's resting vein (the approved mockup) and how far in luminance the game's may lie from it.
+const ROUND_13_VEIN := Color8(51,76,41)
+const ROUND_13_SPAN := 0.03
 
 var checks := 0
 var failures := 0
@@ -120,7 +125,14 @@ func _face(art: RiftweaveArt, tree: RiftweaveTree) -> void:
 	check(face._spore_places.size()==RiftweaveFace.SPORES and face._spore_places.all(func(place: Vector3i) -> bool: return face_texels.has_point(Vector2i(place.x,place.y))),"a dozen spores inside the face")
 	face.show_strand("flame",0)
 	var flame: Dictionary = RiftFx.STYLES.flame
-	check(material.get_shader_parameter("vein_colour")==flame.edge and material.get_shader_parameter("pulse_colour")==RiftweaveArt.accent("flame") \
-		and material.get_shader_parameter("glow_colour")==Color(flame.edge*RiftweaveFace.WOOD_LIGHT,1.0) and face._light_colour==(flame.edge as Color).lerp(flame.mid,RiftweaveFace.LIGHT_MIX),
+	var vein := RiftweaveFace.resting_vein(flame.edge)
+	check(material.get_shader_parameter("vein_colour")==vein and material.get_shader_parameter("pulse_colour")==RiftweaveArt.accent("flame") \
+		and material.get_shader_parameter("glow_colour")==Color(vein*RiftweaveFace.WOOD_LIGHT,1.0) and face._light_colour==(flame.edge as Color).lerp(flame.mid,RiftweaveFace.LIGHT_MIX),
 		"the element's tones reach the veins and the light")
+	# User 2026-10-16: the resting veins as muted as round 13's olive (#334c29), not the edge's full green.
+	var nature: Color = RiftFx.STYLES.nature.edge
+	var muted := RiftweaveFace.resting_vein(nature)
+	check(is_equal_approx(muted.s,nature.s*RiftweaveFace.VEIN_SATURATION) and is_equal_approx(muted.v,nature.v*RiftweaveFace.VEIN_VALUE) \
+		and absf(muted.get_luminance()-ROUND_13_VEIN.get_luminance())<ROUND_13_SPAN,
+		"a resting vein is muted: nature's as light as round 13's (%s)" % muted.to_html(false))
 	face.free()

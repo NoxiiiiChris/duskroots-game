@@ -36,9 +36,13 @@ const PULSE_LENGTH := 6.0
 const PULSE_SPEED := 9.0
 const PULSE_TAIL := 24.0
 ## The mockups' darker tones of the element (its icon's ramp), from RiftFx's:
-## a resting vein its edge tone, the wood beside it that much of it, the light
-## behind the medallion between edge and middle tone, the pulse the accent.
-const WOOD_LIGHT := 0.4
+## a resting vein its edge tone muted, with VEIN_SATURATION of its saturation
+## and VEIN_VALUE of its value (for nature as light as round 13's olive, user 2026-10-16),
+## the wood beside it WOOD_LIGHT of the vein, the light behind the medallion
+## between edge and middle tone, the pulse the accent.
+const VEIN_SATURATION := 0.5
+const VEIN_VALUE := 0.72
+const WOOD_LIGHT := 0.3
 const LIGHT_MIX := 0.5
 ## The spores (the bed's sprites, seed and rise): how many, the spread of their
 ## phases in beats, beats per frame and per sway and the sway's texels, texels
@@ -118,12 +122,17 @@ func show_strand(element_id: String, index: int) -> void:
 	branch = index
 	var style: Dictionary = RiftFx.STYLES.get(element,RiftFx.STYLES[""])
 	var edge: Color = style.edge
+	var vein := resting_vein(edge)
 	_light_colour = edge.lerp(style.mid,LIGHT_MIX)
-	_veins_material.set_shader_parameter("vein_colour",edge)
-	_veins_material.set_shader_parameter("glow_colour",Color(edge*WOOD_LIGHT,1.0))
+	_veins_material.set_shader_parameter("vein_colour",vein)
+	_veins_material.set_shader_parameter("glow_colour",Color(vein*WOOD_LIGHT,1.0))
 	_veins_material.set_shader_parameter("pulse_colour",RiftweaveArt.accent(element))
 	queue_redraw()
 	_light.queue_redraw()
+
+## A resting vein's tone: the element's edge tone muted toward round 13's olive.
+static func resting_vein(edge: Color) -> Color:
+	return Color.from_hsv(edge.h,edge.s*VEIN_SATURATION,edge.v*VEIN_VALUE)
 
 ## One beat: the veins' pulse moves on, the spores rise.
 func step(next: int) -> void:
