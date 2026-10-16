@@ -542,7 +542,10 @@ Open:
     export's frames beside them, the Slime's eight folders are 9 pages
     (30 to 43 % of the frames' texels, 389 MB of RGBA8 down to 130 MB);
     `CreatureSheets`, `SpriteAnimationSystem.build_sheet_sequences` and
-    `frame_grid`, the loader and the Slime's shaders read them
+    the loader and the Slime's shaders read them (since `22a89d1d6` on
+    `feature/sheets-6s`, not in `main`: a `SheetFrame` drawn on the full
+    canvas and one integer texel reader, `dr_frame_texel.gdshaderinc`, for
+    body, halo and shadow twin; `frame_grid` is gone)
     (`docs/pipeline/README.md`, "Runtime sheets of cropped frames");
     `test_creature_sheets.gd` proves every frame equal. The user's
     decisions that day: the window readings in one block at the end; the
@@ -575,8 +578,15 @@ Open:
        cells), all 24,824 frames go from 2,613 MB of RGBA8 to 710 MB in
        56 pages; the large ones are the Eisschnepfe (320 px frames, 666
        to 104 MB), the Hohlspinne (430 to 124) and the Erzknacker (418 to
-       94). A kind joins only with its display code reading
-       `frame_grid` (`SHEET_READERS`), its test and the user's word.
+       94). A kind joins only with its display code reading the sheets
+       through the integer texel reader (`CreatureSheets.READERS`), its
+       test and the user's word. **2026-10-16 (6s):** the A/B's cause
+       measured and fixed on `feature/sheets-6s` (`22a89d1d6`): cropped
+       AtlasTexture quads made the shadow twin rasterise differently and
+       float UVs picked the neighbouring texel below 1 px a texel; with the
+       full-canvas frame and the integer reader the art gate's window run
+       showed sheets equal to frames in all six shots. The sheets stay off
+       until the user's word.
     6. Left as it is: `fragment_mob.gd` stands at about 617 lines (608
        before); its library (`_library`, `build_library`,
        `adopt_library`) is the part to move out when other kinds join.
@@ -984,11 +994,14 @@ Open:
      log "a kind loaded ahead of residency"):** with the ring no residency
      waited after the world start's tail in 240 s of walking; without it
      kinds waited in play and loaded again after their release. The user's
-     follow-ups of 2026-10-16, each a package of its own after item 2 is in
-     `main`: (a) the world's reveal waits for the libraries of the start
-     area and the ring too (28 kinds were still loading when play began);
-     (b) the ring's lead read at a walk of x2 the run (status effects), with
-     a `--speed` option in `measure_play.gd` agreed with package 6s.
+     follow-ups of 2026-10-16: (a) the world's reveal waits for the
+     libraries of the start area and the ring too (28 kinds were still
+     loading when play began): **built and measured** on
+     `perf/start-creatures` (`MobDirector.counters` as a source of the
+     load's warm-up; no wait after the reveal in 120 s); (b) the ring's
+     lead at x2 the run (7.8 m/s, `measure_play.gd --speed`): one wait in
+     240 s, a Slime form (1.3 s), since a site's forms are named only once
+     the plain Slime is loaded.
      The count runs of item 1 were taken on 2026-10-16: the flame fight (no
      compile, the light budget `EffectLights` on the user's word, in `main`)
      and Graben's apply frame (no compile; the chamber's click frame 68.1 ms

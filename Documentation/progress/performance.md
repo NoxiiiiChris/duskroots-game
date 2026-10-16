@@ -2617,9 +2617,10 @@ coordinating until the merge and hands over to a fresh session that loads the co
   set, 128 strips, loaded on loader threads (16 in flight) in 178 ms, its SpriteFrames built on a
   worker in 17 ms; the body, 312 strips, 500 ms. READ (its library.json): the gaits 0.45, 0.9, 1.8
   and 4.2 m/s (the charge).
-- READ: the earth Elemental names 16 layer strips that have no file; every one of them has only
-  empty cells (the hand hidden behind the body). `strip_paths` filtered missing files with a file
-  check on the main thread.
+- READ: the earth Elemental's library names 16 layer strips whose cells are all empty (the hand
+  hidden behind the body). Corrected 2026-10-16 (the earth elemental check, session cc6741ea):
+  `AncientLook.strip_paths_of` skips such strips by their data (`drawn()`, `ancient_look.gd:96`),
+  with no file check; all 1,272 named strips exist.
 - READ (the PNG headers, width x height x 4 bytes): the creature libraries hold 4,139.8 MB of
   textures together; the overworld's mob kinds about 2 GB (Eisschnepfe 698.0 MB, the eight Slime
   forms 518.7, the fox and its juvenile 251.6, Kieselmolch 214.7, Glutkaefer 197.4, Moosling 73.5),
@@ -2788,3 +2789,51 @@ per announcement (`a8a751e49`, the user's choice). After `main` was merged in (`
   `run_play.sh` refused the reading, nothing was spoiled.
 - Someone at the machine covering the window ends drawing (render 0, GPU 0 %): the frames of such
   a reading do not count from that moment.
+
+## 2026-10-16, evening: the reveal waits for the start's creature libraries; count runs for Riftweave and the earth Elemental
+
+**Built (branch `perf/start-creatures`, on `perf/kinds-ahead`).** The App gives the load its
+`MobDirector` as a third source of the warm-up phase (`MobDirector.counters`: the ring's libraries,
+`KindsAhead.counters`, which hold the resident area's kinds from the same plan, and the mounting's).
+A library that failed counts as done; Slime sites whose forms are not named yet count one more.
+Fail-safe: the reading lays the ring itself; where no ring can be laid or the director is kept off
+(a stage) nothing holds the reveal (a first version held the elemental stage's load for good:
+`test_elemental` showed it); a library released while the load waits is asked anew with the centre
+standing (Codex's read q, CONFIRMED red in `test_kinds_ahead` without it: the load held at (0, 1)).
+`measure_play.gd` reads `--speed=<m/s>` and prints `KindsAhead.report()` at the reading's start and
+end (agreed with 6s).
+
+**Measured.** MEASURED, release template, windowed 1280x800 (3D scale 0.50), cap 60, the slid walk,
+`--pace=160`, mains power, thermal level 0:
+
+| Run | world start: waits / still waiting at the reveal | the reading: waits | laid / peak | textures at the reading's start |
+|---|---|---|---|---|
+| k1 (before, 3.9 m/s, 240 s) | 8 / 28 | 14 (first ~10 s) | 79 / 2.42 ms | 1,846 MB |
+| k5 (the gate, 3.9 m/s, 120 s) | 38 / 0 | 0 | 41 / 2.15 ms | 2,467 MB |
+| k6 (the gate, 7.8 m/s = x2, 240 s) | 38 / 0 | 1 (a Slime form, 1.3 s) | 158 / 2.31 ms | 2,467 MB |
+
+- With the gate no creature waits after the reveal at the run's speed; every start wait lies behind
+  the loading screen. How much longer the loading screen stands is not measured.
+- At twice the run one wait in 240 s: the Slime's magma form at chunk 5,5 (1,285 ms). A site's forms
+  are named only once the plain Slime is loaded, and the ring lies one 16 m chunk ahead, which the
+  walk crosses in about 2 s at 7.8 m/s (a calculation from the speed and the chunk size).
+- Frames: k5 max 19.8 ms, busy p99 10.18 ms; k6 max 26.8 ms, busy p99 12.19 ms; none over 33.3 ms.
+
+**The Rissgeflecht screen** (count run asked for by its session, plan section 8 rule 3: a new
+full-screen layer; `feature/riftweave-screen` `8abbf0bd5`). A throwaway driver
+(`riftweave_count.gd`, measure_play.gd standing) drove the session's list twice (open, a stage taken,
+moves, the deep, the detail page, turns, strand changes, the other panel kinds, back, refunds,
+closed). MEASURED, exclusive full screen, picture 3456x2160 at 3D scale 0.50: 0 compiles and 0 first
+binds in the reading, at the first opening too; no library on the main thread. Release: mean 60.0
+FPS, max 22.3 ms, none over 33.3 ms. Two first-time frames: the first detail page 22.3 ms (scripts
+18.1 ms, textures +2 MB; its session reads it as the font's glyph cache), and one of 19.0 ms render
+that its session showed to be the world start's creature loads (textures rising in the first 6 s of
+play on `main`, which the gate above ends). GPU busy 86 to 90 % open and closed alike (5 s samples).
+
+**The earth Elemental's stage** (asked for by its check session; `main` `804e03b76`, the fight
+driver with the arts columns and shell). MEASURED, the same full screen: 0 compiles in the reading,
+the guard lists empty, textures 2,310 MB constant, `EffectLights.shown()` at most 6 (56 frames), a
+terrain mesh reached by more than 8 omni lights in 129 of 9,002 frames (1.4 %, at most 10). The
+stage's settle frames (after `app.begin()`, where the figure spawns): the longest 42.1 ms on the
+release template (47.7 ms on the probe build), against 25.6 ms on the flame stage; cause not read,
+handed to the earth session.
