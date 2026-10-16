@@ -28,7 +28,6 @@ TILTS = {"a": (0.14, 0.05, 1.0), "b": (-0.1, 0.08, 1.0), "c": (0.32, -0.06, 1.0)
 CRYSTAL_TONES = (3, 4, 5, 1)
 CRYSTAL_FOOT, CRYSTAL_POINT, CRYSTAL_ROOT, CRYSTAL_EDGE = 0.7, 0.4, 0.3, 0.014
 GLINTS = (24.0, 0.016, 0.14)
-CLAW_FLAT = 0.75                          # a claw's depth as a share of its width
 CORE_SETTING = 1.3                        # the dark setting behind a core gem, as a share of the gem's size
 # Whirl: a band's lit rim and the dark line under it (m), the tones of its sides counted from its own
 # (the inner side shows on the far half), a stone's depth and height as shares of its width, and the
@@ -135,16 +134,6 @@ def crystal(src: cs.Source, rnd, bone: str, foot, tip, radius: float) -> None:
         src.add(part, look, bone)
 
 
-def claw(root: Vector, length: float, radii: list, rnd, lean: tuple, curl: float, up: bool = False):
-    """A claw from `root`: it runs `length` down (or `up`), its middle curls `curl` metres forward and
-    `lean` (across, forward) moves its tip; flattened front to back."""
-    way = 1.0 if up else -1.0
-    path = [root, root + Vector((lean[0] * 0.4, curl + lean[1] * 0.4, way * length * 0.5)),
-            root + Vector((lean[0], curl * 0.5 + lean[1], way * length))]
-    part = mk.limb([tuple(p) for p in path], radii, rnd, 6, 0.0)
-    return cs.facet(cs.shape(part, lambda p: Vector((p.x, root.y + (p.y - root.y) * CLAW_FLAT, p.z))))
-
-
 def core(src: cs.Source, at, outline: list, depth: float, glint: tuple, bone: str = "core") -> None:
     """The gem in the chest: its facets in the glow band, the facets `glint` pale, a dark setting behind it."""
     at = Vector(at)
@@ -156,11 +145,3 @@ def core(src: cs.Source, at, outline: list, depth: float, glint: tuple, bone: st
         src.add(part, "glint" if index in glint else "glow", bone)
     for part in back:
         src.add(part, "hollow", bone)
-
-
-def marks(src: cs.Source, outline: list, y: float, depth: int, look: str, bone: str) -> None:
-    """A flat mark on a face's front and its mirror image (eye sockets, eyes): `outline` is the left
-    one's x and z corners, `depth` how many mark layers it stands before the front at `y`."""
-    for side in (1.0, -1.0):
-        corners = [(side * x, z) for x, z in (outline if side > 0 else reversed(outline))]
-        src.add(ek.slab(corners, y - ek.MARK_LIFT * depth), look, bone)

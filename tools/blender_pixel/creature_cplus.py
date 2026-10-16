@@ -231,8 +231,36 @@ class Look:
         out = art.load()
         for p, info in px.items():
             out[p] = (self.band if info["glow"] else self.ramp(base[p])[folded[p]]) + (255,)
+        if cfg.get("fire"):
+            self._burn(out, px, depth, cfg["line_jump_px"] * m_px)
         self._outline(out, px, size, m_px, ground, soft, body)
         return art
+
+    def _burn(self, out, px: dict, depth: dict, line: float) -> None:
+        """Fire (character.json cplus "fire": the albedo `key` that marks it, how far a colour may lie
+        from it, and `heats`: [colour, width in px] from a flame's rim inward, the last one its heart):
+        every flame is layered by how deep a pixel lies inside it, whatever the light. A flame's rim is
+        where the fire ends and where a nearer flame stands in front of it."""
+        cfg = self.cfg["fire"]
+        key = tuple(cfg["key"])
+        fire = {p for p, info in px.items() if not info["glow"] and _dist(info["albedo"], key) <= cfg["tolerance"]}
+        deep, front = {}, []
+        for (x, y) in fire:
+            near = ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+            if any(q not in fire or depth[x, y] - depth[q] > line for q in near):
+                deep[x, y] = 0
+                front.append((x, y))
+        while front:
+            reached = []
+            for (x, y) in front:
+                for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if q in fire and q not in deep:
+                        deep[q] = deep[x, y] + 1
+                        reached.append(q)
+            front = reached
+        steps = [tuple(colour) for colour, width in cfg["heats"] for _ in range(width)]
+        for p, d in deep.items():
+            out[p] = steps[min(d, len(steps) - 1)] + (255,)
 
     def _outline(self, out, px: dict, size: tuple[int, int], m_px: float, ground: set, soft: set,
                  body: dict | None) -> None:

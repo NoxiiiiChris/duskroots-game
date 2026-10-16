@@ -26,7 +26,7 @@ test, then the alpha release (Steam Playtest app, date open).
 ## In progress
 
 - A4.8: caves with discovery, the way through a rift, finds (placeholders), light islands, wall spots and own mobs
-  built (world.md §3.2), earth elemental on its test stage (v1), three cave creatures in the game (play test open); tunnels: hollow layer, bodies, view and light built (2 of 3); next the tool Graben.
+  built (world.md §3.2), the earth and the flame elemental on their test stage (v1 each; flame with shader fire, play test passed 2026-10-15), three cave creatures in the game (play test open); tunnels: hollow layer, bodies, view and light built (2 of 3); next the tool Graben.
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
