@@ -311,3 +311,70 @@ section 0).
   pages; the GPU's page size limit (2048) stays.
 - The guard of 6s (`SpriteSunShadow._guard`) stays until the source test of
   6.2.4 holds every kind.
+
+### 6.5 Codex's read p (2026-10-16, `~/godot-build/readings/2026-10-16-look/codex_look_out.md`)
+
+The direction holds; 6.2 is not yet a contract that keeps behaviour. Checked
+by this session in the code (READ): the fire's noise counts texels of the
+strip (`dr_creature_fire.gdshaderinc:62`, `texel_size` = the strip's), so a
+repack moves the flicker pattern with identical RGBA; IceShard and WebLump
+draw with the sprite's built-in material (`mob_projectile.gd:83`), which
+cannot show a `SheetFrame`; `capture_sheet_compare.gd` quits with 0 also
+when shots differ (`:104`). Codex's further points, not all re-read here:
+
+- **Playback is simulation:** event time by `speed_scale`, clip end by
+  `is_playing()`, movement weights by `visual.frame`, `animation_finished`
+  with random draws (fox, Moosling). The look observes the sprite a kind
+  plays; it takes over no playback, signal or speed.
+- **Call sites stay:** no look tick of its own; each kind calls its look
+  where it presents today (Slime in `advance`, Ancients in `_process`,
+  Elemental columns and splinters in their physics ticks), keeping lift ->
+  sprite -> twin -> contact shadow.
+- **New nodes can shift later Elementals' draws** (`get_instance_id()` in
+  the entity id): compare more than one actor.
+- **`EffectLights` order:** no blanket re-registering of wishes each frame.
+- **Instance looks** (`KeyRamp` after the base dress, RockSplinter's ramp
+  from the ground, `KeyRamp.clear`): the look holds mutable instance values
+  and resets them fully on a change; materials are never shared between
+  individuals.
+- **Ground sets** are swapped at `present()` only; loading, building and
+  holding stay separate (`CreatureFrameLoader`, `CreatureLibraries`, the
+  Ancients' separate keys); pages are packed per ownership unit.
+- **The pilot's fallback gap:** a missing page fails in the loader, a cell
+  that does not fit falls back to single frames loaded synchronously on the
+  main thread; the choice of backend must be fixed before loading, for the
+  whole job.
+- **Interface:** `show(clip, pose)` is too small; the look needs (1) bind
+  (library + look profile, take over a playing sprite or build channels),
+  (2) `present(state)` per channel (frame, visibility, transform, instance
+  style, light and glow, wanted ground set; no time, no events), (3) release
+  and rebind (readers, lights, ownership). Fire cards (procedural quads)
+  are a channel without frames.
+- **Shaders:** the halo's `texel_size` is always 1/canvas; `dr_column_rows`
+  must count canvas rows through the bounded reader (FX canvas 640/768), in
+  a frame-bound scan of its own, not in the include the player and the
+  procedural FX share; all three fire passes get the same frame and the same
+  effect coordinates; old cropped strips need an adapter or stay on the old
+  path until their repack.
+- **Format additions:** named channels (body, layers, FX; ground/`own`),
+  canvas, pivot and role per channel, explicit empty poses and missing
+  channels, source clip and pose per played pose (the fox), ownership units
+  and page dependencies, a versioned contract with content identity, and
+  where needed the old effect coordinates. Events, cues and `visible_px`
+  stay in `library.json`. The Ancients' single frames come from
+  `build/sprites/...` at export: the repack names its exact sources.
+- **Bruchsicher:** a release state per kind and verified output (off by
+  default) replaces `READERS`; the whole material chain is validated before
+  a `SheetFrame` is bound; a shader that cannot read needs a known loaded
+  fallback, not only a warning; diagnosis once per export and generation;
+  gates find new exports by themselves and fail on a picture difference;
+  separate comparisons old look -> new look and frames -> pages; streaming
+  cases (cold start, failure, release while loading, re-entry, several
+  owners).
+- **Smallest first package (Codex):** the contract (channels, style,
+  material chain, load result) with small fixtures for the hard cases;
+  `CreatureLook` for the body path with sheets off; the shared builder on
+  the existing single frames; the six fragment kinds one by one (trace, A/B,
+  commit) and the projectiles with their makers; packing and release per
+  kind only after that. Fire, strips and Ancients in their later packages,
+  expressible by the contract from the start.
