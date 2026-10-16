@@ -513,7 +513,7 @@ static func reason_text(reason: String) -> String:
 		"occupied_structure":"TOOL_OCCUPIED_STRUCTURE","unsupported":"TOOL_UNSUPPORTED","one_core":"TOOL_ONE_CORE","underground":"TOOL_UNDERGROUND",
 		"plot_overlap":"TOOL_PLOT_OVERLAP","uneven":"TOOL_UNEVEN","level":"TOOL_LEVEL","tree":"TOOL_TREE","max_stage":"TOOL_MAX_STAGE",
 		"stale":"TOOL_STALE","no_landing":"TOOL_NO_LANDING",
-		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL","water":"TOOL_DIG_WATER",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING"}.get(reason,"")
+		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
 ## E at an Ancient trace (user 2026-09-26): the next tier-1 line of its

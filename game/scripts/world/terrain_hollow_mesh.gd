@@ -13,6 +13,10 @@ extends RefCounted
 ## the terrain's own wall stands on that column edge (the authority cuts
 ## mouths square: TerrainHollowOps.square), and `cut` takes the hollow's
 ## height out of that wall's collision and look.
+## A span's liquid (TerrainWater.below, A4.8 underground water) is drawn with
+## the surfaces of the land's liquids, no look of its own: a pool as still
+## water ("water") or lava, a course's water over the floor as a stream with
+## its flow; a full hollow's surface stands just under its ceiling.
 
 const STEP := TerrainContourMesher.STEP
 const COLUMN := TerrainContourMesher.COLUMN
@@ -21,6 +25,8 @@ const CELL_COLUMNS := TerrainContourMesher.CELL_COLUMNS
 const NEIGHBOURS := TerrainEditAuthority.NEIGHBOURS
 ## How far (m) behind a wall its high column is read.
 const BEHIND := 0.25
+## A full hollow's liquid surface stands this far (m) under its ceiling.
+const FULL_GAP := 0.04
 ## Walls darken toward their foot as the terrain's do; a ceiling is as dark
 ## as a wall's foot.
 const WALL_TONE := 0.08
@@ -100,6 +106,8 @@ static func _span(m: TerrainContourMesher, column: Vector2i, floor: int, ceiling
 		var far := Vector2(u,TerrainContourMesher.FAR)
 		m.emit_full(floor_key,tri,Vector3.UP,floor_tone,uvs,[far,far,far],tile,true)
 		m.piece.floor.append_array(PackedVector3Array(tri))
+	var liquid: Variant = m.below.get(Vector3i(column.x,column.y,floor)) if not m.below.is_empty() else null
+	if liquid!=null: _liquid(m,low,high,ceiling,liquid)
 	var tone := Color.WHITE.darkened(WALL_TONE)
 	var foot := tone.darkened(TerrainContourMesher.WALL_FOOT_SHADE)
 	# The ceiling, seen and hit from below.
@@ -151,3 +159,24 @@ static func _runs(biome: String, surface: int, low: int, high: int) -> Array:
 		if not result.is_empty() and result[-1][2]==key: result[-1][1] = step
 		else: result.append([step-1,step,key])
 	return result
+
+## The liquid of a span over the column [low, high]: a pool's surface at its
+## level (under the ceiling), a course's over the floor with its flow.
+static func _liquid(m: TerrainContourMesher, low: Vector2, high: Vector2, ceiling: int, value: Vector4i) -> void:
+	var lava := value.z&TerrainWater.FLAG_LAVA!=0
+	var pool := value.z&TerrainWater.FLAG_POOL!=0
+	var y := TerrainContourStream.surface(value.x)
+	if pool: y = float(value.x)*STEP+TerrainContourMesher.WATER_SURFACE
+	y = minf(y,float(ceiling)*STEP-FULL_GAP)
+	var ring := [Vector3(low.x,y,low.y),Vector3(high.x,y,low.y),Vector3(high.x,y,high.y),Vector3(low.x,y,high.y)]
+	if pool and not lava:
+		var still := Color(TerrainContourStream.FLOW_CENTRE,TerrainContourStream.FLOW_CENTRE,1.0,0.0)
+		var open := Vector2(0.0,CELL)
+		for tri: Array in [[ring[0],ring[1],ring[2]],[ring[0],ring[2],ring[3]]]:
+			m.emit_full("water",tri,Vector3.UP,Color.WHITE,[],[open,open,open],TerrainPresenter.TOP_TILE_METRES,false,[still,still,still])
+		return
+	var key := TerrainContourStream.LAVA_KEY if lava else TerrainContourStream.KEY
+	var colour := TerrainContourStream._colour(TerrainWater.direction(value),TerrainContourStream.NO_FOAM,false)
+	var bank := Vector2(CELL,0.0)
+	for tri: Array in [[ring[0],ring[1],ring[2]],[ring[0],ring[2],ring[3]]]:
+		m.emit_full(key,tri,Vector3.UP,Color.WHITE,[bank,bank,bank],[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO],1.0,false,[colour,colour,colour])

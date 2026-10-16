@@ -37,6 +37,11 @@ extends RefCounted
 ## Water runs downhill, so these dependencies never circle and the state is
 ## the same whatever the order of the edits, and the same after a reload
 ## (solve_all).
+## Tunnels (A4.8 underground water): the courses walk places
+## (TerrainWaterPlaces), a column's open top and its hollows; a hollow fills
+## as a dug pit does, a lake beside a hollow's mouth is a gate, and water
+## that reaches a lower mouth runs out on the land. The open tops' water is
+## `columns` as before, the hollows' is `below`.
 ## Main-thread owned (TerrainNaturalField); pure data, headless.
 
 ## A trace cell counts as touched when a changed column lies within this
@@ -59,6 +64,8 @@ const STILL := 0.0001
 const DIRS4 := StructureLayer.DIRS
 const NONE := Vector2i(2147483647,2147483647)
 const HIGH := 2147483647
+## The window's key of the tunnels' liquid (`window`).
+const BELOW := "below"
 ## Source keys of lake gates (TerrainStreams keys the traces).
 const GATE_PREFIX := "g"
 ## A plate or a wall-like piece within this many steps above a column's
@@ -72,6 +79,8 @@ const RESOLVE_ROUNDS := 4
 var generator: TerracedWorldGenerator
 var natural: TerrainNaturalField
 var edits: TerrainEdits
+## The tunnels (the edit authority's; null: none).
+var hollows: TerrainHollows
 ## (column: Vector2i, ground: int) -> bool: a wall or plate stands on the
 ## column's ground (StructureLayer.blocks_ground); () -> Array of the columns
 ## that may hold one (every source near them is solved at a load).
@@ -82,6 +91,10 @@ var blockers := func() -> Array: return []
 ## stream included).
 var columns := {}
 var dry := {}
+## The liquid in tunnels: hollow place (Vector3i column x, column z, the
+## span's floor; TerrainWaterPlaces) -> Vector4i as in `columns`. A pool's
+## level may lie above the hollow's ceiling: the hollow is full.
+var below := {}
 ## Where the two liquids meet: the columns of the other liquid a course
 ## ended on (TerrainWaterCourse END_MEET, column -> true); the lava there
 ## cools to a crust and steam rises (presentation, at meet_level).
@@ -91,6 +104,8 @@ var meets := {}
 ## before. Empty after a load (solve_all): nothing fills then.
 var before := {}
 var dry_before := {}
+## The same for the tunnels' places: place -> its liquid before (null: none).
+var below_before := {}
 ## How many of `columns` hold lava (the cover's ash layer asks before it
 ## looks round a point, WorldGround.lava_near).
 var lava_columns := 0
@@ -129,9 +144,13 @@ func solve_all() -> Array[Vector2i]:
 	var changed: Array = blockers.call()
 	for owner: Vector2i in edits.chunks:
 		for local: Vector2i in edits.chunks[owner].columns: changed.append(owner*TerrainEdits.CHUNK_COLUMNS+local)
+	if hollows!=null:
+		for owner: Vector2i in hollows.chunks:
+			for local: Vector2i in hollows.chunks[owner].columns: changed.append(owner*TerrainEdits.CHUNK_COLUMNS+local)
 	var result := update(changed)
 	before.clear()
 	dry_before.clear()
+	below_before.clear()
 	return result
 
 ## Re-solves the sources a change of `changed` columns (edits, pieces) can
@@ -142,6 +161,7 @@ func update(changed: Array) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	before.clear()
 	dry_before.clear()
+	below_before.clear()
 	if changed.is_empty(): return result
 	field = TerracedWorldGenerator.Field.new(generator)
 	var cells := {}
@@ -160,15 +180,15 @@ func update(changed: Array) -> Array[Vector2i]:
 		for key: String in _by_cell.get(cell,{}):
 			var source: Dictionary = _sources[key]
 			queue[key] = _definition(source)
-			# A gate is found again from its columns: the change may have
+			# A gate is found again from its places: the change may have
 			# joined, split or closed it.
 			if source.has("gate"):
 				queue[key] = {}
-				seeds.append_array(source.gate.columns)
+				for place: Vector3i in source.gate.columns: seeds.append(TerrainWaterPlaces.column_of(place))
 	for region: Vector2i in regions:
 		for record: Dictionary in generator.stream_network().traces_around(generator,regions[region]):
 			if not queue.has(record.key) and _passes(record,cells): queue[record.key] = {"trace":record}
-	var gates := _gates(seeds)
+	var gates := TerrainWaterGates.near(self,seeds)
 	for key: String in gates: queue[key] = {"gate":gates[key]}
 	for column: Vector2i in _resolve(queue): result.append(column)
 	return result
@@ -201,8 +221,8 @@ func _resolve(queue: Dictionary) -> Dictionary:
 		# Lava ends on water (TerrainWaterCourse._ends): where this source's
 		# water came or went, the lava sources that read the cell follow.
 		if not bool(solved.get("lava",old.get("lava",false))):
-			for column: Vector2i in _differing(old.get("columns",{}),solved.get("columns",{})):
-				for other: String in _by_cell.get(cell_of(column),{}):
+			for place: Vector3i in _differing(old.get("columns",{}),solved.get("columns",{})):
+				for other: String in _by_cell.get(cell_of(TerrainWaterPlaces.column_of(place)),{}):
 					if bool(_sources[other].lava): _enqueue(queue,rounds,other,key)
 		for cell: Vector2i in _dry_was:
 			if bool(_dry_was[cell])==dry.has(cell): continue
@@ -223,7 +243,7 @@ static func _definition(source: Dictionary) -> Dictionary:
 ## A source from its definition; empty when it holds and dries nothing.
 func _solve(definition: Dictionary) -> Dictionary:
 	var solved := {}
-	if definition.has("gate"): solved = _gate_source(definition.gate)
+	if definition.has("gate"): solved = TerrainWaterGates.source(self,definition.gate)
 	elif definition.has("trace"): solved = _trace_source(definition.trace)
 	if solved.is_empty() or ((solved.columns as Dictionary).is_empty() and (solved.dry as Dictionary).is_empty()): return {}
 	return solved
@@ -237,25 +257,29 @@ static func _differing(a: Dictionary, b: Dictionary) -> Array:
 		if not a.has(key): result.append(key)
 	return result
 
-## Notes a source's columns, its meeting columns and one column per dry cell
-## in `touched`.
+## Notes the columns of a source's places, its meeting places and one
+## column per dry cell in `touched`.
 static func _note(touched: Dictionary, solved: Dictionary) -> void:
 	if solved.is_empty(): return
-	for column: Vector2i in solved.columns: touched[column] = true
-	for column: Vector2i in solved.meets: touched[column] = true
+	for place: Vector3i in solved.columns: touched[Vector2i(place.x,place.y)] = true
+	for place: Vector3i in solved.meets: touched[Vector2i(place.x,place.y)] = true
 	for cell: Vector2i in solved.dry: touched[cell*CELL_COLUMNS] = true
 
 ## The window of the state around a chunk (chunk columns plus `margin`), a
 ## fresh dictionary for a worker: {columns: {column: Vector4i}, dry: {cell:
-## true}, meets: {column: meet_level}}; empty dictionaries without water
-## there.
+## true}, meets: {column: meet_level}} and, where tunnels hold liquid,
+## BELOW: {place: Vector4i}; empty dictionaries without water there.
 func window(chunk: Vector2i, margin: int) -> Dictionary:
 	var result := {"columns":{},"dry":{},"meets":{}}
-	if columns.is_empty() and dry.is_empty(): return result
+	if columns.is_empty() and dry.is_empty() and below.is_empty(): return result
 	var low := chunk*TerrainEdits.CHUNK_COLUMNS-Vector2i(margin,margin)
 	var high := chunk*TerrainEdits.CHUNK_COLUMNS+Vector2i(TerrainEdits.CHUNK_COLUMNS+margin-1,TerrainEdits.CHUNK_COLUMNS+margin-1)
 	for column: Vector2i in columns:
 		if column.x>=low.x and column.y>=low.y and column.x<=high.x and column.y<=high.y: result.columns[column] = columns[column]
+	var held := {}
+	for place: Vector3i in below:
+		if place.x>=low.x and place.y>=low.y and place.x<=high.x and place.y<=high.y: held[place] = below[place]
+	if not held.is_empty(): result[BELOW] = held
 	for column: Vector2i in meets:
 		if column.x>=low.x and column.y>=low.y and column.x<=high.x and column.y<=high.y: result.meets[column] = meet_level(column)
 	var cell_low := cell_of(low)
@@ -284,6 +308,11 @@ static func merge_pools(window: Dictionary, water: Dictionary) -> Dictionary:
 func at(column: Vector2i) -> Variant:
 	return columns.get(column)
 
+## The liquid in the column's hollow whose floor is `floor`: Vector4i, or
+## null for none.
+func below_at(column: Vector2i, floor: int) -> Variant:
+	return below.get(Vector3i(column.x,column.y,floor)) if not below.is_empty() else null
+
 ## How every source's courses ended (source key -> [TerrainWaterCourse.END_*,
 ## ...], each kind once; tests and review tools).
 func ends() -> Dictionary:
@@ -299,11 +328,11 @@ func meet_level(column: Vector2i) -> int:
 	var held: Variant = columns.get(column)
 	return (held as Vector4i).x if held!=null else height(column)
 
-## The columns that sources of both liquids hold (none in a solved state:
+## The places that sources of both liquids hold (none in a solved state:
 ## the lava ends on the water). For tests only.
-func contested() -> Array[Vector2i]:
-	var result: Array[Vector2i] = []
-	for column: Vector2i in _holders:
+func contested() -> Array[Vector3i]:
+	var result: Array[Vector3i] = []
+	for column: Vector3i in _holders:
 		var liquids := {}
 		for key: String in _holders[column]: liquids[bool(_sources[key].lava)] = true
 		if liquids.size()>1: result.append(column)
@@ -373,7 +402,7 @@ func _changed(column: Vector2i) -> bool:
 		var own := edits.column(column).x
 		if own!=ground: return true
 		ground = own
-	return blocked.call(column,ground)
+	return blocked.call(column,ground) or TerrainWaterPlaces.mouth(self,column)
 
 ## Whether a trace passes one of `cells`.
 static func _passes(trace: Dictionary, cells: Dictionary) -> bool:
@@ -424,8 +453,8 @@ func _joined(cell: Vector2i, key: String) -> bool:
 		if other!=key: return true
 	return false
 
-## The columns of a generator stream cell at its bed level (the water's
-## ground there), the lowest if none is.
+## The open tops (places) of a generator stream cell at its bed level (the
+## water's ground there), the lowest if none is.
 func _bed_columns(cell: Vector2i, bed: int) -> Array:
 	var result := []
 	var lowest := HIGH
@@ -433,62 +462,13 @@ func _bed_columns(cell: Vector2i, bed: int) -> Array:
 		for x in range(CELL_COLUMNS):
 			var column := cell*CELL_COLUMNS+Vector2i(x,y)
 			var own := height(column)
-			if own<=bed: result.append(column)
+			if own<=bed: result.append(TerrainWaterPlaces.top(column))
 			lowest = mini(lowest,own)
 	if result.is_empty() and lowest!=HIGH:
 		for y in range(CELL_COLUMNS):
 			for x in range(CELL_COLUMNS):
 				var column := cell*CELL_COLUMNS+Vector2i(x,y)
-				if height(column)==lowest: result.append(column)
-	return result
-
-## Lake gates near `seeds` (columns): the columns dug below a neighbouring
-## lake's level, joined into gates (key -> {columns, level}), each keyed by
-## its smallest column so the same terrain gives the same gates.
-func _gates(seeds: Array) -> Dictionary:
-	var levels := {}
-	for column: Vector2i in seeds:
-		for dy in range(-1,2):
-			for dx in range(-1,2):
-				var at := column+Vector2i(dx,dy)
-				var level := _gate_level(at)
-				if level!=TerrainEdits.NO_WATER: levels[at] = level
-	var result := {}
-	var seen := {}
-	var sorted := levels.keys()
-	sorted.sort()
-	for start: Vector2i in sorted:
-		if seen.has(start): continue
-		var level: int = levels[start]
-		var members := [start]
-		var queue := [start]
-		seen[start] = true
-		while not queue.is_empty():
-			var at: Vector2i = queue.pop_back()
-			for step: Vector2i in DIRS4:
-				var next: Vector2i = at+step
-				if seen.has(next) or _gate_level(next)!=level: continue
-				seen[next] = true
-				members.append(next)
-				queue.append(next)
-		members.sort()
-		result[GATE_PREFIX+"%d,%d" % [members[0].x,members[0].y]] = {"columns":members,"level":level}
-	return result
-
-## The level of the lake beside a column dug below it, else NO_WATER.
-func _gate_level(column: Vector2i) -> int:
-	if not _changed(column) or lake_level(column)!=TerrainEdits.NO_WATER: return TerrainEdits.NO_WATER
-	var own := height(column)
-	for step: Vector2i in DIRS4:
-		var level := lake_level(column+step)
-		if level!=TerrainEdits.NO_WATER and own<level: return level
-	return TerrainEdits.NO_WATER
-
-## A lake gate: the lake's water enters its columns at the lake's level.
-func _gate_source(gate: Dictionary) -> Dictionary:
-	var result := _blank(false)
-	result.gate = gate
-	TerrainWaterCourse.run(self,(gate.columns as Array).duplicate(),int(gate.level),{"lava":false,"lake":int(gate.level),"own":{},"upstream":{}},result)
+				if height(column)==lowest: result.append(TerrainWaterPlaces.top(column))
 	return result
 
 # --- composition ---------------------------------------------------------------
@@ -506,14 +486,14 @@ func _add(key: String, solved: Dictionary) -> void:
 	_sources[key] = solved
 	for cell: Vector2i in solved.cells: _mark(_by_cell,cell,key)
 	for cell: Vector2i in solved.joins: _mark(_join_marks,cell,key)
-	for column: Vector2i in solved.meets:
-		_mark(_meet_marks,column,key)
-		meets[column] = true
+	for place: Vector3i in solved.meets:
+		_mark(_meet_marks,place,key)
+		if TerrainWaterPlaces.is_top(place): meets[TerrainWaterPlaces.column_of(place)] = true
 	if solved.has("trace"):
 		for cell: Vector2i in solved.trace.cells: _mark(_trace_cells,cell,key)
-	for column: Vector2i in solved.columns:
-		_mark(_holders,column,key)
-		_compose(column)
+	for place: Vector3i in solved.columns:
+		_mark(_holders,place,key)
+		_compose(place)
 	for cell: Vector2i in solved.dry:
 		_mark(_dry_marks,cell,key)
 		_compose_dry(cell)
@@ -524,32 +504,39 @@ func _drop(key: String) -> void:
 	_sources.erase(key)
 	for cell: Vector2i in solved.cells: _unmark(_by_cell,cell,key)
 	for cell: Vector2i in solved.joins: _unmark(_join_marks,cell,key)
-	for column: Vector2i in solved.meets:
-		_unmark(_meet_marks,column,key)
-		if not _meet_marks.has(column): meets.erase(column)
+	for place: Vector3i in solved.meets:
+		_unmark(_meet_marks,place,key)
+		if TerrainWaterPlaces.is_top(place) and not _meet_marks.has(place): meets.erase(TerrainWaterPlaces.column_of(place))
 	if solved.has("trace"):
 		for cell: Vector2i in solved.trace.cells: _unmark(_trace_cells,cell,key)
-	for column: Vector2i in solved.columns:
-		_unmark(_holders,column,key)
-		_compose(column)
+	for place: Vector3i in solved.columns:
+		_unmark(_holders,place,key)
+		_compose(place)
 	for cell: Vector2i in solved.dry:
 		_unmark(_dry_marks,cell,key)
 		_compose_dry(cell)
 
-## A column's water from every source holding it (`wins`, in key order).
-func _compose(column: Vector2i) -> void:
+## A place's water from every source holding it (`wins`, in key order): an
+## open top's in `columns`, a hollow's in `below`.
+func _compose(place: Vector3i) -> void:
+	var keys: Array = _holders.get(place,{}).keys()
+	var best: Variant = null
+	keys.sort()
+	for key: String in keys:
+		var value: Vector4i = _sources[key].columns[place]
+		if best==null or wins(value,best): best = value
+	if not TerrainWaterPlaces.is_top(place):
+		if not below_before.has(place): below_before[place] = below.get(place)
+		if best==null: below.erase(place)
+		else: below[place] = best
+		return
+	var column := TerrainWaterPlaces.column_of(place)
 	var old: Variant = columns.get(column)
 	if not before.has(column): before[column] = old
 	if old!=null and (old as Vector4i).z&FLAG_LAVA: lava_columns -= 1
-	var keys: Array = _holders.get(column,{}).keys()
-	if keys.is_empty():
+	if best==null:
 		columns.erase(column)
 		return
-	keys.sort()
-	var best: Variant = null
-	for key: String in keys:
-		var value: Vector4i = _sources[key].columns[column]
-		if best==null or wins(value,best): best = value
 	columns[column] = best
 	if (best as Vector4i).z&FLAG_LAVA: lava_columns += 1
 

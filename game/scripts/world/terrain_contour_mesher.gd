@@ -101,6 +101,8 @@ var fields: TerrainContourField
 ## The hollows under the ground: column -> spans (TerrainHollows.window);
 ## TerrainHollowMesh draws them and cuts their mouths into the walls.
 var hollows := {}
+## The tunnels' liquid of the window (TerrainWater.BELOW: place -> Vector4i).
+var below := {}
 var underground := false
 ## The piece (one 2 m cell's output) being emitted, and all built pieces.
 var piece: Dictionary = {}
@@ -158,6 +160,7 @@ static func create(source: Dictionary, seed: int, edits: Dictionary = {}, water:
 	mesher.flows = water.get("columns",{})
 	mesher.dry = water.get("dry",{})
 	mesher.hollows = water.get(HOLLOWS,{})
+	mesher.below = water.get(TerrainWater.BELOW,{})
 	mesher.underground = bool(water.get(UNDERGROUND,false))
 	mesher.stream_zone = TerrainContourStream.zone(source)
 	mesher.flow_zone = TerrainContourStream.flow_zone(mesher.flows)
