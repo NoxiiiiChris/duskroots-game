@@ -184,8 +184,8 @@
       "name": "Depth, water and caves",
       "status": "active",
       "when": "in progress since 2026-09-30",
-      "session": "A4.8 tunnels 3 (the tool Graben) built and accepted on feature/a48-tunnel-graben (apply frame read 2026-10-16), the merge into main open; next: underground water and lava, creature spawn sites, the Riss-Sog leftovers, the build rework, the phase end",
-      "branch": "feature/a48-tunnel-graben",
+      "session": "A4.8: tunnels complete (packages 1-3 in main, Graben since 2026-10-16); next: underground water and lava, creature spawn sites, the Riss-Sog leftovers, the build rework, the phase end (audio check, final check)",
+      "branch": "main",
       "summary": "Water that reacts to editing, depth forms, visibility, the caves (the former A4.6, moved here by the user because they fit best) and a final check. A spike with captures per form and cave mockups come before the build.",
       "parts": [
         "1 Water model: digging diverts streams (the old bed dries), dug pits fill from a stream or fall up to the rim and the water flows on, channels dug from a lake carry water downhill, no damming (a filled bed sends the water the next way around); a deterministic settled state per edit (server-authoritative) plus a 1-2 s fill animation; unlimited sources, lakes stay full; reach like the generator's streams; always recomputed from the current terrain.",

@@ -94,7 +94,7 @@ See: [Terrain v6 decisions (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2
 
 Water that reacts to editing, depth forms, visibility, the caves (the former A4.6, moved here by the user because they fit best) and a final check. A spike with captures per form and cave mockups come before the build.
 
-Session: `A4.8 tunnels 3 (the tool Graben) built and accepted on feature/a48-tunnel-graben (apply frame read 2026-10-16), the merge into main open; next: underground water and lava, creature spawn sites, the Riss-Sog leftovers, the build rework, the phase end`; Branch: `feature/a48-tunnel-graben`.
+Session: `A4.8: tunnels complete (packages 1-3 in main, Graben since 2026-10-16); next: underground water and lava, creature spawn sites, the Riss-Sog leftovers, the build rework, the phase end (audio check, final check)`; Branch: `main`.
 
 Parts:
 
