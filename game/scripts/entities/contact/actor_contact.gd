@@ -21,6 +21,8 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 ## radius there (m).
 const GROUP := "world_actors"
 const RADIUS_META := "body_radius"
+## The contact a body stands through (ActorContact.of).
+const CONTACT_META := &"actor_contact"
 enum Air {NONE, WINDUP, JUMP, FALL}
 ## A rise ahead or a drop of at least STEP_MIN (m) is hopped or fallen (a
 ## rise as far as MobFooting lets the body climb). A smaller step is eased by
@@ -98,6 +100,17 @@ var _rails_open := false
 var _placed := false
 var _entered := false
 var _entered_at := Vector3.ZERO
+## Status effects the body took from blows meant for creatures (spells v1,
+## Documentation/plan/spells.md §7.1): one receiver for every creature that
+## stands through a contact, no copy per kind. A body takes them only when it
+## takes damage over time by its own rule (`take_steady`), and none of an
+## element it is immune to (`damage_factor`); an Ancient has neither and
+## takes none. Its pace follows their speed factor, a stagger holds it in
+## place; their damage over time goes through `take_steady`.
+var status := StatusEffects.new()
+## The physics frame the status last ticked in: a body that settles twice in
+## one tick (a stride and a drive) ticks it once.
+var _status_frame := -1
 
 ## Puts `body` at `at` (world) and only then under `parent`, so its physics
 ## body is registered where it stands (PLACEMENT_SLACK_M has the why). Every
@@ -112,11 +125,39 @@ func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callab
 	ground = ground_probe
 	body.add_to_group(GROUP)
 	body.set_meta(RADIUS_META,radius)
+	body.set_meta(CONTACT_META,self)
 	PlacementWatch.follow(body,true)
 	if body.is_inside_tree():
 		_entered = true
 		_entered_at = body.global_position
 		if hold_place(): _note_placed_late()
+
+## The contact `body` stands through, or null (the player, a prop).
+static func of(body: Node) -> ActorContact:
+	return body.get_meta(CONTACT_META) as ActorContact if body!=null and body.has_meta(CONTACT_META) else null
+
+## The status entries of a blow (StatusEffects: {id, duration, magnitude})
+## land on the body, by its rule (see `status`); `source` names the blow,
+## `from` is where it landed. Pushes are the blow's own (knock), not entries.
+func take_effects(effects: Array, source: String, from: Vector3) -> void:
+	if not body.has_method("take_steady"): return
+	var away := body.global_position-from
+	var dir := Vector2(away.x,away.z).normalized() if Vector2(away.x,away.z).length_squared()>0.0001 else Vector2.ZERO
+	for effect: Variant in effects:
+		if not effect is Dictionary or not StatusEffects.DEFS.has(str(effect.get("id",""))): continue
+		var id := str(effect.id)
+		if StatusEffects.kind(id)=="push": continue
+		var element := str(StatusEffects.DEFS[id].get("element",""))
+		if not element.is_empty() and body.has_method("damage_factor") and float(body.damage_factor(element))<=0.0: continue
+		status.apply(id,float(effect.get("duration",0.0)),float(effect.get("magnitude",0.0)),source,dir,true)
+
+## One step of the status: its damage over time by element, through the body.
+func _tick_status(delta: float) -> void:
+	if status.effects.is_empty() or Engine.get_physics_frames()==_status_frame: return
+	_status_frame = Engine.get_physics_frames()
+	status.tick(delta)
+	for element: String in status.dealt_last_tick:
+		body.take_steady(float(status.dealt_last_tick[element]),element)
 
 ## Whoever stands in the world of `tree` blocks terrain edits under it by its
 ## body radius ([{position, radius}]): the player and every creature on the
@@ -241,6 +282,7 @@ func steer(wanted: Vector2) -> Vector2:
 ## a creature that hops by its own clips, an attack that must not break
 ## off); a drop makes it fall; smaller steps the sprite eases.
 func settle(delta: float, move: Vector3 = Vector3.ZERO, may_hop: bool = true) -> void:
+	_tick_status(delta)
 	if not _placed: _check_placement()
 	if _push_left>0.0: _shove(delta)
 	elif not airborne(): _open_rails(false)
@@ -327,9 +369,18 @@ func _land(here: float) -> void:
 func lift() -> float:
 	return (maxf(0.0,air_y-body.global_position.y) if airborne() else 0.0)+_ease
 
-## Share of its speed the ground leaves the body: the player's rule
-## (WorldGait: wading, a pond or lava, trudging through snow and swamp).
+## Share of its speed the ground and its status leave the body: the
+## player's rule (WorldGait: wading, a pond or lava, trudging through snow
+## and swamp), times a slow it took; a stagger holds it.
 func pace() -> float:
+	return _ground_pace()*status_pace()
+
+## Share of its speed its status leaves the body (a body that does not walk
+## by the ground's rule, an Elemental, reads this alone).
+func status_pace() -> float:
+	return 0.0 if status.staggered() else status.speed_scale()
+
+func _ground_pace() -> float:
 	var in_world := _world()
 	if in_world==null or aloft or air!=Air.NONE: return 1.0
 	var gait := in_world.gait_at(body.global_position)

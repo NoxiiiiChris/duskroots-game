@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "note": "Spells v1 (Documentation/plan/spells.md §2-§3): start values, confirmed on the playtest. Costs are casts per full rift-energy pool (the slash: 80); a held spell drains `hold_per_pool_s` pools per second as casts per pool and second. move: root, slow or free per phase. Ids are the spell files of tools/blender_pixel/ui/energy_tree/spells/ except element_bolt (core spell, not in the tree yet).",
+ "spells": {
+  "element_bolt": {
+   "kind": "bolt", "form": "burst", "element": "own", "cast": "flick",
+   "move": {"release": "root"},
+   "casts_per_pool": 40, "cooldown_s": 0.3,
+   "damage": 14.0, "speed_mps": 14.0, "range_m": 9.0, "hit_reach_m": 0.3, "hit_height_m": 1.5, "push": 2.0,
+   "riders": {
+    "flame": [{"id": "burn", "duration": 3.0, "magnitude": 4.0}],
+    "frost": [{"id": "chilled", "duration": 2.0, "magnitude": 0.35}],
+    "water": [{"id": "wet", "duration": 20.0, "magnitude": 1.0}],
+    "nature": [{"id": "poisoned", "duration": 4.0, "magnitude": 1.5}]
+   },
+   "element_push": {"earth": 4.0}
+  },
+  "discharge": {
+   "kind": "line", "form": "burst", "element": "own", "cast": "charge",
+   "move": {"hold": "slow", "release": "root"}, "slow_scale": 0.45,
+   "casts_per_pool": 10, "cooldown_s": 2.0, "charge_s": 1.0,
+   "damage": 45.0, "length_m": 5.0, "width_m": 0.6, "push": 6.0
+  },
+  "rift_shield": {
+   "kind": "shield", "form": "aura", "element": "own", "cast": "charge",
+   "move": {"hold": "slow", "release": "root"}, "slow_scale": 0.45,
+   "hold_casts_per_pool_s": 8, "cooldown_s": 0.5, "parry_window_s": 0.2, "parry_push": 8.0
+  },
+  "ember_breath": {
+   "kind": "cone", "form": "burst", "element": "flame", "cast": "charge",
+   "move": {"hold": "slow"}, "slow_scale": 0.45,
+   "hold_casts_per_pool_s": 20, "cooldown_s": 1.0, "max_hold_s": 1.5,
+   "reach_m": 3.0, "arc_deg": 60.0, "tick_s": 0.25, "damage": 6.0,
+   "riders": {"*": [{"id": "burn", "duration": 3.0, "magnitude": 4.0}]}
+  },
+  "earth_thrust": {
+   "kind": "slam_area", "form": "burst", "element": "earth", "cast": "slam",
+   "move": {"release": "root"},
+   "casts_per_pool": 12, "cooldown_s": 3.0,
+   "damage": 30.0, "reach_m": 2.0, "ahead_m": 1.5, "push": 5.0, "dent_m": 0.25,
+   "riders": {"*": [{"id": "stagger", "duration": 0.8, "magnitude": 1.0}]}
+  },
+  "break_wave": {
+   "kind": "ring", "form": "burst", "element": "own", "cast": "slam",
+   "move": {"release": "root"},
+   "casts_per_pool": 12, "cooldown_s": 4.0,
+   "damage": 18.0, "radius_m": 3.0, "target_range_m": 8.0,
+   "riders": {"*": [{"id": "stagger", "duration": 0.6, "magnitude": 1.0}]}
+  }
+ }
+}

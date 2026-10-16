@@ -45,6 +45,14 @@ var break_strength := 3.0
 var break_sound := &""
 ## The element of its blow ("": none).
 var element := ""
+## Whom it can hit (spells v1, Documentation/plan/spells.md §7.1): the player
+## (every mob's projectile, unchanged) or creatures (a spell's bolt; a
+## parried projectile later). One side only: a creature's projectile never
+## strikes creatures, a spell never strikes its caster.
+enum Hits {PLAYER, CREATURES}
+var hits := Hits.PLAYER
+## The push of its blow on what it hits (m/s; 0: its blow carries none).
+var push := 0.0
 
 var source: Node3D
 var damage := 0.0
@@ -69,9 +77,14 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	target = to
 	global_position = from
 	velocity = (to-from).normalized()*speed
+	# A pooled one flies again from the start.
+	age = 0.0
+	trail_in = 0.0
 	var library: Dictionary = FragmentMob._library(data_root)
 	if library.frames==null: return
-	visual = AnimatedSprite3D.new()
+	if visual==null:
+		visual = AnimatedSprite3D.new()
+		add_child(visual)
 	visual.sprite_frames = library.frames
 	visual.pixel_size = pixel_size*size
 	visual.scale = CardinalFacing.UPRIGHT_SCALE
@@ -81,7 +94,6 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	visual.shaded = false
-	add_child(visual)
 	visual.play(clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south"))
 	_dress(library.data)
 
@@ -125,9 +137,57 @@ func _break(on_player: bool) -> void:
 			blow["damage"] = damage
 			blow["effects"] = effects
 		impacts.strike(blow)
+	_finish_break()
+
+## It breaks on the creature `body` (the creatures' side): the blow lands on
+## that body only, whatever stands beside it.
+func _break_on_body(body: Node3D) -> void:
+	var impacts := WorldImpacts.of(self)
+	if impacts!=null:
+		# It lands where the projectile is (the push leads away from there) and
+		# on that body only, not on whoever stands beside it.
+		var blow := {"at":global_position,"reach":hit_reach,"source":source if is_instance_valid(source) else null,"name":blow_name,
+			"mobs":true,"player":false,"sure":[body],"only":[body],"weight":break_weight,"ground":false,"damage":damage,"effects":effects,"status_mobs":true}
+		if push>0.0: blow["push"] = push
+		if not element.is_empty(): blow["element"] = element
+		impacts.strike(blow)
+	_finish_break()
+
+## The first creature its way from `from` to `to` meets (the creatures'
+## side), or null: the body whose edge comes within `hit_reach` of the
+## swept segment on the ground plane at a height it can strike, nearest to
+## `from`. A swept segment, so it cannot pass a body between two ticks.
+func _first_creature(from: Vector3, to: Vector3) -> Node3D:
+	var way := Vector2(to.x-from.x,to.z-from.z)
+	var length_sq := way.length_squared()
+	var best: Node3D = null
+	var best_share := INF
+	for node: Node in get_tree().get_nodes_in_group(ActorContact.GROUP):
+		var body := node as Node3D
+		if body==null or body==source or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
+		if body.has_method("spared_by") and body.spared_by(source): continue
+		var offset := Vector2(body.global_position.x-from.x,body.global_position.z-from.z)
+		var share := clampf(offset.dot(way)/length_sq,0.0,1.0) if length_sq>0.0 else 0.0
+		var reach := hit_reach+float(body.get_meta(ActorContact.RADIUS_META,0.0))
+		if (offset-way*share).length()>reach: continue
+		# A flier's body stands on the ground under its picture (FragmentMob.altitude).
+		var lifted: Variant = body.get("altitude")
+		var above := lerpf(from.y,to.y,share)-body.global_position.y-(float(lifted) if lifted is float else 0.0)
+		if above<-hit_reach or above>hit_height: continue
+		if share<best_share:
+			best_share = share
+			best = body
+	return best
+
+## What every break does after its blow: the particles, the sound, and it is gone.
+func _finish_break() -> void:
 	_shed(break_scale,break_strength)
 	var audio := AudioDirector.of(self)
 	if audio!=null and break_sound!=&"": audio.play(break_sound,global_position)
+	_retire()
+
+## It leaves the world (a pooled kind goes back to its pool instead).
+func _retire() -> void:
 	queue_free()
 
 func _shed(amount: float, strength: float) -> void:

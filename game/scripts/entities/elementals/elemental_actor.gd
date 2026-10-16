@@ -284,6 +284,13 @@ func take_hit(amount: float, _from: Vector3, hit_element: String = "", _push: fl
 	var share := fight.arts.hit_share(state,plain(),pose)
 	return _hurt(amount*share,hit_element,share>=1.0)
 
+## Damage over time from its status (ActorContact): not while its guard
+## holds, and it never flinches from it.
+func take_steady(amount: float, steady_element: String) -> void:
+	if state in UNHURT_STATES or amount<=0.0: return
+	# Its guard shares it like a blow (the stone shell takes the most).
+	_hurt(amount*fight.arts.hit_share(state,plain(),pose),steady_element,false)
+
 ## Its stuck fist was hit (ElementalFist).
 func fist_hit(amount: float, _from: Vector3, hit_element: String, _attacker: Node) -> float:
 	if state in UNHURT_STATES or amount<=0.0: return 0.0
@@ -566,6 +573,8 @@ func _player_inside(leashed: bool) -> bool:
 ## slides round what is solid first). Its whirl's foot
 ## is seen and heard along the way.
 func move(motion: Vector3, weight: float, slides: bool = true) -> bool:
+	# A slow or a stagger it took from a spell (ActorContact.status_pace).
+	motion *= contact.status_pace()
 	var before := global_position
 	var along := motion.normalized()
 	var probe := before+along*(body_radius()+STEP_LOOK_M)

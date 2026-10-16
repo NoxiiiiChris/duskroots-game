@@ -17,10 +17,15 @@ extends Node
 ##   source   the body that deals it (never hit) and its name (the effects'
 ##            source); sure: bodies hit whatever the area says (the
 ##            attacker's own, finer test); spare: bodies it passes over (one
-##            volley's earlier blows hit them already)
+##            volley's earlier blows hit them already); only: the creatures
+##            it may hit at all (a projectile's one body)
 ##   player   false spares the players, mobs: false spares the creatures;
 ##            a creature stays out of a source's blows by its own rule
 ##            (spared_by(source): a tamed companion and its player)
+##   status_mobs  true: its effects land on the creatures it hits too, each
+##            by its own rule (ActorContact.take_effects; spells and what a
+##            spell sends back, spells.md §7.1); without it they reach only
+##            a player
 ##   weight   how hard the world answers (Footfalls weights); ground: true
 ##            when it strikes the ground (cover, dust or splash, tremor);
 ##            shake: props within this radius rock (m)
@@ -108,9 +113,11 @@ func bystanders(blow: Dictionary) -> Array[Node3D]:
 		var body := node as Node3D
 		# A hidden body is not there (a stage keeps its fauna switched off).
 		if body==null or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
-		# A flier aloft is out of reach of what happens on the ground.
-		if body.has_method("grounded") and not body.grounded(): continue
+		# A flier aloft is out of reach of what happens on the ground, unless
+		# the blow was aimed at it (a bolt that met it in the air).
+		if body.has_method("grounded") and not body.grounded() and not body in blow.get("sure",[]): continue
 		if body.has_method("spared_by") and body.spared_by(blow.get("source")): continue
+		if blow.has("only") and not body in blow.only: continue
 		if _reaches(blow,body,float(body.get_meta(ActorContact.RADIUS_META,0.0))): result.append(body)
 	return result
 
@@ -164,7 +171,14 @@ func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary) -> void:
 	(report.hit as Array).append(body)
 	var damage := float(blow.get("damage",0.0))
 	var push := float(blow.get("push",0.0))
-	if body.has_method("take_hit") and (damage>0.0 or push>0.0): body.take_hit(damage,blow.at,str(blow.get("element","")),push,blow.get("source"))
+	var dealt := 0.0
+	if body.has_method("take_hit") and (damage>0.0 or push>0.0): dealt = float(body.take_hit(damage,blow.at,str(blow.get("element","")),push,blow.get("source")))
+	# Its effects only where the hit itself landed (not on the dead, the
+	# immune or a guarded shell).
+	var effects: Array = blow.get("effects",[])
+	if bool(blow.get("status_mobs",false)) and not effects.is_empty() and (dealt>0.0 or damage<=0.0):
+		var contact := ActorContact.of(body)
+		if contact!=null: contact.take_effects(effects,str(blow.get("name","")),blow.at)
 
 ## Lowers the terrain round `at` into a bowl (deepest in the middle), where
 ## the ground is not protected or blocked.

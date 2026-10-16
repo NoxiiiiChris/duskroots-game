@@ -81,9 +81,11 @@ var figure: PlayerFigure
 var action_locked := false
 ## The strike combo (rift tool fight mode, PlayerStrike).
 var strike: PlayerStrike
-## Read by the animals (a strike startles them).
+## Casting a spell (rift tool magic mode, PlayerCast).
+var cast: PlayerCast
+## Read by the animals (a strike or a cast startles them).
 var attack_active: bool:
-	get: return strike!=null and strike.active
+	get: return (strike!=null and strike.active) or (cast!=null and cast.active)
 ## Presentation layers: the planned gaits (walking, turning, starting and
 ## stopping) with each foot's own ground contact; idle variants and gestures;
 ## the sit variants; death and respawn.
@@ -186,6 +188,7 @@ func _ready() -> void:
 		feet.planted_m = float(stride.runtime.foot_planted_m)
 	clips = PlayerClips.new(self,CHARACTER_ID)
 	strike = PlayerStrike.new(self,CHARACTER_ID)
+	cast = PlayerCast.new(self,CHARACTER_ID)
 	fate = PlayerFate.new(self)
 	tumble = PlayerTumble.new(self)
 	fall_watch = PlayerFall.new(self)
@@ -232,6 +235,8 @@ func play_tool_action(verb: String = "hoe") -> void:
 func _on_animation_finished() -> void:
 	if strike.active and visual.animation==strike.clip():
 		strike.finish()
+	elif cast.active and visual.animation==cast.clip():
+		cast.finish()
 	elif visual.animation.begins_with("action") or visual.animation.begins_with("gather"):
 		action_locked = false
 
@@ -342,6 +347,7 @@ var moves: PlayerScriptedMoves
 
 func reset_local_animation_state() -> void:
 	if strike!=null: strike.reset()
+	if cast!=null: cast.reset()
 	if fate!=null: fate.end()
 	if tumble!=null: tumble.end()
 	if fall_watch!=null: fall_watch.forget()
@@ -441,6 +447,7 @@ func _read_held_input(delta: float) -> Vector2:
 	move_input = controls_enabled and direction.length_squared()>0.0001
 	seat.track_sprint(delta,sprinting())
 	strike.update(delta,move_input)
+	cast.update(delta,move_input)
 	return direction
 
 ## Step 2: the ground speed toward the wanted motion.
@@ -524,8 +531,8 @@ func _show(delta: float) -> void:
 	elif sitting:
 		if not seat.update(delta):
 			sitting = false
-	elif strike.active:
-		pass   # the strike clip plays out (PlayerStrike ends it)
+	elif strike.active or cast.active:
+		pass   # the strike or cast clip plays out (PlayerStrike, PlayerCast end it)
 	elif status.staggered and play_directional_state("stagger",1.0):
 		pass   # stunned: the stagger loop (StatusFeedback circles the stars)
 	elif not action_locked:

@@ -34,7 +34,7 @@ func clip() -> String:
 func start(world_direction: Vector3, release: Callable) -> bool:
 	if not player.controls_enabled or not player.is_on_floor() or player.jump_active or player.jump_landing \
 			or player.fall_active or player.fall_landing or player.step_hop_active or player.step_land_active \
-			or player.sitting or player.scripted or player.status.staggered:
+			or player.sitting or player.scripted or player.status.staggered or (player.cast!=null and player.cast.active):
 		return false
 	if player.action_locked and not (active and not locked()):
 		return false

@@ -20,6 +20,7 @@ func _init(owner: CharacterBody3D) -> void:
 func begin(at: Vector3, face: String) -> void:
 	# Before the lock: ending a strike or a sit releases action_locked.
 	player.strike.finish()
+	player.cast.finish()
 	player.stop_sitting()
 	player.clips.interrupt()
 	player.scripted = true

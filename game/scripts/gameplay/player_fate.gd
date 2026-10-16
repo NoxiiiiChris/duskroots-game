@@ -31,6 +31,7 @@ func die() -> void:
 	if active(): return
 	player.tumble.end()
 	player.strike.finish()
+	player.cast.finish()
 	player.stop_sitting()
 	player.clips.interrupt()
 	_hold()

@@ -50,7 +50,12 @@ func materials() -> Array[String]:
 func sync() -> void:
 	_sync_left = SYNC_SECONDS
 	state.lists = {ModeWheel.WORK:ModeWheel.WORKS,ModeWheel.TEMPLATE:RiftTool.TEMPLATES,ModeWheel.MATERIAL:materials(),
-		ModeWheel.BUILDS:RiftTool.BUILDS,ModeWheel.FURNISH:RiftTool.FURNISH,ModeWheel.FORM:ModeWheel.FORMS}
+		ModeWheel.BUILDS:RiftTool.BUILDS,ModeWheel.FURNISH:RiftTool.FURNISH,ModeWheel.FORM:ModeWheel.FORMS,
+		ModeWheel.SPELLS:spells(),ModeWheel.ELEMENT:elements()}
+	# Magie opens before A6 only with the developer switch (SpellAuthority.unlocked).
+	var opened: Array[String] = []
+	if tool.magic.unlocked(): opened.append(ModeWheel.MAGIC)
+	state.unlocked = opened
 	var idle: Array[String] = []
 	if not tool.on_own_plot(): idle.append(ModeWheel.FURNISH)
 	state.idle = idle
@@ -58,6 +63,21 @@ func sync() -> void:
 	state.fixed = {ModeWheel.FORM:ModeWheel.FORMS.filter(func(id: String) -> bool: return id!=ModeWheel.STRIKE)}
 	state.settle()
 	apply()
+
+## The spells on the layer Zauber: every spell of v1 while the developer
+## switch is on (spells.md §1), none before A6 without it.
+func spells() -> Array[String]:
+	var result: Array[String] = []
+	if tool.magic.unlocked(): result = SpellBook.ids()
+	return result
+
+## The elements on the layer Element: every one with the developer switch,
+## else the player's own.
+func elements() -> Array[String]:
+	var result: Array[String] = []
+	if tool.magic.unlocked(): result.assign(Entity.all_elements())
+	elif not str(tool.element).is_empty(): result.append(str(tool.element))
+	return result
 
 ## Why entry `id` of list `list` cannot be used, as a shown text ("" = it can).
 func blocked(list: String, id: String) -> String:
@@ -73,6 +93,8 @@ func blocked(list: String, id: String) -> String:
 			if id in MaterialRegistry.SPECIAL_PIECES and memory!=null and not memory.has_piece(id): return DuskrootLocale.t("TOOL_UNKNOWN_PIECE")
 		ModeWheel.FORM:
 			if id!=ModeWheel.STRIKE: return DuskrootLocale.t("WHEEL_COMING") % ModeWheel.FORMS_PHASE
+		ModeWheel.SPELLS:
+			return tool.magic.blocked(id)
 	return ""
 
 ## Why the use button does nothing with the current selection ("" = it works).
@@ -81,6 +103,7 @@ func refusal() -> String:
 	if not phase.is_empty(): return DuskrootLocale.t("TOOL_LOCKED") % phase
 	match state.action():
 		ModeWheel.FIGHT: return blocked(ModeWheel.FORM,state.selected(ModeWheel.FORM))
+		ModeWheel.MAGIC: return blocked(ModeWheel.SPELLS,state.selected(ModeWheel.SPELLS))
 		ModeWheel.SHAPE: return blocked(state.piece,state.selected(state.piece))
 		ModeWheel.DISSOLVE: return blocked(ModeWheel.TEMPLATE,state.selected(ModeWheel.TEMPLATE))
 	return ""
@@ -173,4 +196,6 @@ static func entry_name(list: String, id: String) -> String:
 		ModeWheel.MATERIAL: return DuskrootLocale.t("MAT_"+id.to_upper())
 		ModeWheel.BUILDS, ModeWheel.FURNISH: return RiftTool.build_name(id)
 		ModeWheel.FORM: return DuskrootLocale.t("WHEEL_FORM_"+id.to_upper())
+		ModeWheel.SPELLS: return DuskrootLocale.t("SPELL_"+id.to_upper())
+		ModeWheel.ELEMENT: return DuskrootLocale.t("ELEMENT_"+id.to_upper())
 	return ""
