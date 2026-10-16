@@ -1011,7 +1011,14 @@ Open:
      3 ms budget, in which `set_faces` builds GodotPhysics3D's BVH on the
      main thread and `attach_sides` re-creates every step, cliff and rail
      shape of the chunk; chunks leaving with Codex's read n as its checks.
-     Start: tunnel package 3 in `main`, its apply reading taken.
+     Start: tunnel package 3 in `main`, its apply reading taken. **Both
+     hold since 2026-10-16** (package 3 in `main` `6e6e3d0b1`; Graben's
+     click-cost fix re-read: the chamber's click frame 34.7 and 33.6 ms
+     against 68.1 ms).
+  3a. **Chunk cache in memory** (the user, 2026-10-16; decisions in the
+     table below). A chunk left behind keeps its generated data in memory,
+     so walking back does not generate it again. Start: item 3 in `main`
+     (the cache hands its chunks to the same swap).
   4. The creature architecture, kind by kind (`creature-architecture.md`,
      section 5). Start: the flame elemental and the fragment follow-up in
      `main`, package 6s's Slime readings taken and the user's word on sheets
@@ -1020,8 +1027,40 @@ Open:
   5. Generation integer-deterministic (the scope in item 3 of the list of
      2026-10-15). Start: item 3 in `main`. When items 4 and 5 may both
      start, 4 goes first (the user, 2026-10-15).
+  5a. **Chunk cache on disk** (the user, 2026-10-16; decisions in the table
+     below), like the region files of a Minecraft world folder: a world
+     restarted or continued reads its visited chunks instead of generating
+     them. Start: item 5 in `main` (only an integer generator makes a cached
+     chunk the same on every machine) and item 3a.
   6. Then the final performance test between the closed Playtest (A9) and
      the alpha release.
+
+  **Chunk caching — the user's decisions of 2026-10-16** (asked after the
+  inventory of that day: a chunk is generated anew at every visit, 250 to
+  420 ms on a worker, most of it the contour mesher; nothing is kept when
+  it leaves; nothing chunk-level is on disk but the player's edits; the
+  generator is deterministic but float-based; the world start's terrain
+  phase reads 4.6 to 7.4 s, release, windowed):
+
+  | Decision | Choice | Why | Revisit when |
+  |---|---|---|---|
+  | Scope | Both, in stages: memory first (3a), disk after (5a) | The user: like a Minecraft world folder; nothing loaded for good, memory not filled up; later gains for the server in multiplayer | the memory cache's readings are in |
+  | Order | Memory after item 3, disk after item 5 | A disk cache is identical across machines only with the integer generator | item 5 slips |
+  | Memory limit | A fixed budget in MB, the longest unvisited chunk leaves first; no player setting | The user: the memory is not filled up | the measured size of a cached chunk |
+  | Disk place and care | A cache folder of its own in the world's folder; the game discards and rebuilds a cache that no longer fits (another generator identity, a broken file) by itself; `save.json`, `edits/` and the descriptor are never touched | The cache is no save: it is regenerated from the seed and the edits at any time | never for saves (hard rule) |
+  | Disk size | Every visited chunk is kept, without a limit (as Minecraft does) | The user's choice | a world's cache grows beyond what players accept |
+  | Multiplayer | The server keeps both caches for its world; clients a memory cache for their session only, no world folder on a client | Host-authoritative worlds (`coop-and-servers.md`, which already names a chunk cache budget on the server) | A5's design |
+
+  Decided by me from these (facts, not the user's): the key is the
+  generator's `identity()` (contract, version, configuration, stage) with
+  the chunk's coordinate; whatever depends on the player's edits, the
+  water flows or hollows (the mesh's `windows()`) is cached only with
+  their revision in the key or not at all, measured first; a cached
+  chunk passes the same admission check as a generated one
+  (`generation_identity`), so a wrong cache fails closed into a fresh
+  generation. Open, measured in 3a: the size of a cached chunk in memory,
+  which parts pay (the generator's 190 ms, the mesher's share), and the
+  budget.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
