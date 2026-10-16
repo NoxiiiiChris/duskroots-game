@@ -38,7 +38,7 @@
       "name": "After the alpha release",
       "when": "later",
       "status": "planned",
-      "text": "The full resonance system of the Ancients (plan/ancients.md §14.4) and the avatars (plan/avatars.md §17), both moved after the alpha release (user 2026-09-30); farming on the player's plot. Open for the avatars at build time: duration, cooldown, key, shrines and barriers, balance, invisibility in co-op."
+      "text": "The full resonance system of the Ancients (plan/ancients.md §14.4) and the avatars (plan/avatars.md §17), both moved after the alpha release (user 2026-09-30); farming on the player's plot; the new wild creatures and mounts from the toy research: twelve creatures, the riding system with the Firnhauer, Altkeiler, Schlickschnapper, Schlackwühler and flying mounts, built self-modelled in Blender (domains/entities/new-creatures-brief.md, user 2026-10-16). Open for the avatars at build time: duration, cooldown, key, shrines and barriers, balance, invisibility in co-op."
     }
   ],
   "frame": [
