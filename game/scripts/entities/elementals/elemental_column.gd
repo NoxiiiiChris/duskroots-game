@@ -35,8 +35,8 @@ static func raise(owner_actor: ElementalActor, at: Vector3, row_volley: Array) -
 	column.actor = owner_actor
 	column.volley = row_volley
 	column.name = "ElementalColumn"
-	owner_actor.get_parent().add_child(column)
-	column.global_position = at
+	# Placed before it enters, like every spawn (ActorContact.enter).
+	ActorContact.enter(owner_actor.get_parent() as Node3D,column,at)
 	column.piece = ElementalPiece.create(owner_actor.root,owner_actor.entry)
 	column.piece.light_height = LIGHT_HEIGHT
 	column.add_child(column.piece)

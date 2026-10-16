@@ -4,7 +4,8 @@ extends RefCounted
 ## it picks when, and what each attack's poses do to the world. Simulation
 ## only, plain state; every attack is a blow through WorldImpacts
 ## (ElementalActor.strike) or an actor of its own (the free fist, the
-## columns, the splinters). The values are the user's "Mittel" set.
+## splinters). The values are the user's "Mittel" set. The two attacks of its
+## element are its ElementalArts.
 
 ## Attack choice by the distance to the player (m, edge of the bands): near
 ## the slam or the blow, in the middle the blow or the rush, far the splinter
@@ -12,13 +13,13 @@ extends RefCounted
 const NEAR_M := 2.5
 const FAR_M := 6.0
 const SHARED := {"near":["slam","blow"],"mid":["blow","rush"],"far":["throw","rush"]}
-## Every n-th attack is one of its element (phase -> n): near the shell,
-## otherwise the columns.
+## Every n-th attack is one of its element (phase -> n): its near one when
+## the player stands near, otherwise its far one (ElementalArts).
 const ELEMENT_EVERY := {1:4,2:2}
 ## Seconds between two attacks, by phase.
 const PAUSE_S := {1:1.6,2:1.0}
-## Attacks that need both hands at the body.
-const TWO_HANDED := ["slam","blow","throw","columns"]
+## Shared attacks that need both hands at the body.
+const TWO_HANDED := ["slam","blow","throw"]
 const LONE_ATTACK := "rush"
 
 ## The fist of the blow as it strikes the ground.
@@ -45,28 +46,10 @@ const RUSH_WEIGHT := 2.0
 ## Splinter throw: the chips thrown and the fan between them (degrees).
 const SPLINTERS := 3
 const SPLINTER_FAN_DEG := 12.0
-## Rock columns: how many by phase, the first this far ahead (m), their
-## spacing (m) and the delay between two (s). A row runs straight at where the
-## player stood, or follows the player (each column turns at most
-## COLUMN_BEND_DEG toward them): picked at random in both phases (user).
-const COLUMNS := {1:5,2:7}
-const COLUMN_FIRST_M := 1.5
-const COLUMN_GAP_M := 1.4
-const COLUMN_DELAY_S := 0.15
-const COLUMN_BEND_DEG := 25.0
-const COLUMN_FOLLOW_CHANCE := 0.5
-## Stone shell: while pulled tight it takes this share of a hit's damage
-## (user: 80 % less) and neither flinches nor is thrown; the burst's ring.
-const SHELL_SHARE := 0.2
-const SHELL_DAMAGE := 30.0
-const SHELL_REACH := 3.0
-const SHELL_PUSH := 8.0
-const SHELL_WEIGHT := 3.0
-const SHELL_SHAKE_M := 5.0
-const SHELL_GUARDED := ["pull","hold"]
-
 var actor: ElementalActor
 var random := RandomNumberGenerator.new()
+## Seconds it has fought (what lasts beyond one attack is timed by it).
+var clock := 0.0
 var pause_left := 0.0
 var attacks_done := 0
 var last_attack := ""
@@ -74,17 +57,13 @@ var last_attack := ""
 var rush_along := Vector3.ZERO
 var rush_left := 0.0
 var _rammed: Array = []
-## The columns still to break out: the row's next spot, direction and timer.
-var row_left := 0
-var row_at := Vector3.ZERO
-var row_along := Vector3.ZERO
-var row_follows := false
-var row_wait := 0.0
-var _row_volley: Array = []
+## What is its element's own: its two attacks and what guards it.
+var arts: ElementalArts
 
 func _init(owner_actor: ElementalActor, seed_value: int) -> void:
 	actor = owner_actor
 	random.seed = seed_value
+	arts = ElementalArts.of(actor.element,actor,self)
 
 ## The attack to start now ("" while it waits, or when none fits).
 func choose(distance: float) -> String:
@@ -92,7 +71,7 @@ func choose(distance: float) -> String:
 	var band := "near" if distance<=NEAR_M else ("mid" if distance<=FAR_M else "far")
 	var element_turn := (attacks_done+1)%int(ELEMENT_EVERY[actor.phase])==0
 	var options: Array = []
-	if element_turn: options = ["shell" if band=="near" else "columns"]
+	if element_turn: options = [arts.near() if band=="near" else arts.far()]
 	if options.is_empty() or not _fits(str(options[0])):
 		options = (SHARED[band] as Array).filter(func(attack: String) -> bool: return attack!=last_attack and _fits(attack))
 	# With a hand away only the rush is left to it.
@@ -100,7 +79,7 @@ func choose(distance: float) -> String:
 	return str(options[random.randi_range(0,options.size()-1)]) if not options.is_empty() else ""
 
 func _fits(attack: String) -> bool:
-	return actor.hands.home() or attack not in TWO_HANDED
+	return actor.hands.home() or (attack not in TWO_HANDED and attack not in arts.two_handed())
 
 func began(attack: String) -> void:
 	last_attack = attack
@@ -110,12 +89,9 @@ func ended() -> void:
 	pause_left = float(PAUSE_S[actor.phase])
 
 func step(delta: float) -> void:
+	clock += delta
 	pause_left = maxf(0.0,pause_left-delta)
-	if row_left<=0: return
-	row_wait -= delta
-	while row_left>0 and row_wait<=0.0:
-		row_wait += COLUMN_DELAY_S
-		_next_column()
+	arts.step(delta)
 
 ## What the pose just reached does: `attack` is the state, `plain` the clip
 ## without its phase prefix.
@@ -129,22 +105,10 @@ func on_pose(attack: String, plain: String, pose: int) -> void:
 			if pose==int(phases.slam[0]): _slam(pose)
 		"throw":
 			if pose==int(phases.throw[0]): _throw(pose)
-		"columns":
-			if pose==int(phases.heave[0]): _start_row()
-		"shell":
-			if pose==int(phases.burst[0]):
-				actor.strike({"at":actor.global_position,"reach":SHELL_REACH,"damage":SHELL_DAMAGE,"push":SHELL_PUSH,
-					"weight":SHELL_WEIGHT,"ground":true,"shake":SHELL_SHAKE_M},"shell")
 		"rush":
 			if plain=="rush": _ram()
-
-## Pulled tight inside its shell (the clip's pull and hold phases).
-func shelled(plain: String, pose: int) -> bool:
-	if plain!="shell": return false
-	var phases: Dictionary = actor.data.phases[plain]
-	for part: String in SHELL_GUARDED:
-		if pose>=int(phases[part][0]) and pose<=int(phases[part][1]): return true
-	return false
+		_:
+			arts.on_pose(attack,plain,pose)
 
 func _slam(pose: int) -> void:
 	# Between the two fists, where they meet the ground.
@@ -166,28 +130,6 @@ func _throw(pose: int) -> void:
 		ElementalSplinter.throw(actor,from,hand.y,aim.normalized().rotated(Vector3.UP,turn))
 	actor.sound("throw",from)
 
-func _start_row() -> void:
-	var aim := actor.target_point()-actor.global_position
-	aim.y = 0.0
-	row_along = aim.normalized() if aim.length_squared()>0.0001 else actor.ahead()
-	row_at = actor.global_position+row_along*COLUMN_FIRST_M
-	row_left = int(COLUMNS[actor.phase])
-	row_follows = random.randf()<COLUMN_FOLLOW_CHANCE
-	row_wait = 0.0
-	_row_volley = []
-
-func _next_column() -> void:
-	row_left -= 1
-	var at := Vector3(row_at.x,actor.contact.ground_y(row_at.x,row_at.z),row_at.z)
-	ElementalColumn.raise(actor,at,_row_volley)
-	if row_follows:
-		var wanted := actor.target_point()-row_at
-		wanted.y = 0.0
-		if wanted.length_squared()>0.0001:
-			var bend := deg_to_rad(COLUMN_BEND_DEG)
-			row_along = row_along.rotated(Vector3.UP,clampf(row_along.signed_angle_to(wanted.normalized(),Vector3.UP),-bend,bend)).normalized()
-	row_at += row_along*COLUMN_GAP_M
-
 ## The rush begins: straight at where the player stands now.
 func start_rush() -> void:
 	var aim := actor.target_point()-actor.global_position
@@ -205,5 +147,4 @@ func _ram() -> void:
 
 func as_data() -> Dictionary:
 	return {"seed":random.seed,"state":random.state,"pause_left":pause_left,"attacks_done":attacks_done,"last_attack":last_attack,
-		"rush_along":[rush_along.x,rush_along.z],"rush_left":rush_left,"row_left":row_left,"row_at":[row_at.x,row_at.y,row_at.z],
-		"row_along":[row_along.x,row_along.z],"row_follows":row_follows,"row_wait":row_wait}
+		"rush_along":[rush_along.x,rush_along.z],"rush_left":rush_left,"arts":arts.as_data()}

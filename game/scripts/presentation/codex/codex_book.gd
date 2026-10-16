@@ -8,17 +8,17 @@ extends Control
 ## key input goes on to the pages (their rest rectangles come from the idle
 ## frame's uv map); in every other clip the pages only show.
 ##
-## Export v2 (user 2026-10-15): on the title the closed book rests oblique
-## (REST) and turns to the front (FACE) before it opens; `underglow` lights
-## its lower edge from below in the rune teal (the title's altar), breathing
-## with the glow.
+## On the title the closed book hovers front-on and rocks a few degrees in
+## stepped poses, so one sees its page block (HOVER, user 2026-10-16; it
+## replaced v2's oblique rest); to open it first swings on to its next front
+## pose, a beat a pose, then opens. An export without HOVER rests closed.
 ##
 ## Presentation only. Time is stepped by advance() (fed from _process), so
 ## tests drive it without a scene tree clock.
 
 signal clip_finished(clip: String)
 
-const MENU_FOLDER := "res://assets/runtime/ui/dusk_codex_menu/v2/"
+const MENU_FOLDER := "res://assets/runtime/ui/dusk_codex_menu/v3/"
 const SHADER := preload("res://art/shaders/ui/dr_ui_codex_book.gdshader")
 const MANIFEST := "manifest.json"
 const CLOSED := "static_closed"
@@ -27,9 +27,11 @@ const IDLE := "idle"
 const CLOSE := "close"
 const TURN_FORWARD := "turn_fwd"
 const TURN_BACK := "turn_back"
-## Optional clips of the title: the oblique rest and the turn to the front.
-const REST := "rest_oblique"
-const FACE := "face"
+## Optional: the title's rocking hover (a loop; manifest "front_frames" names
+## its front poses, else frame 0).
+const HOVER := "hover"
+## The clips a book plays; others in a manifest are not loaded.
+const PLAYED: Array[String] = [CLOSED,OPEN,IDLE,CLOSE,TURN_FORWARD,TURN_BACK,HOVER]
 ## Page slots a frame's uv map may name (the shader's page samplers).
 const SLOTS := 4
 const SLOT_MASK := 15
@@ -49,8 +51,6 @@ const GLOW_OPACITY := 0.55
 const BREATH_LOW := 0.35
 const BREATH_HIGH := 0.95
 const BREATH_SECONDS := 4.0
-## The underglow's share of its full strength at the breath's low point.
-const UNDERGLOW_LOW := BREATH_LOW/BREATH_HIGH
 const BEAT_SECONDS := MedallionOrbit.BEAT_SECONDS
 
 ## Screen units per frame pixel: canvas units that make a whole number of
@@ -60,15 +60,13 @@ var frame_size := Vector2i.ZERO
 var page_size := Vector2i.ZERO
 ## In frame pixels: the closed book, and everything the menus' clips show of
 ## the book (the open cover rises highest), measured from the export's
-## frames; the title's oblique rest and its turn to the front stand apart
-## (rest_box, the title's own room).
+## frames; the title's hover stands apart (rest_box, the title's own room).
 var closed_box := Rect2i()
 var motion_box := Rect2i()
-## In frame pixels: the book at rest on the title (REST, else the closed book).
+## In frame pixels: the book at rest on the title (all HOVER poses, else the
+## closed book).
 var rest_box := Rect2i()
-## 0..1: how strongly the altar below lights the book's lower edge.
-var underglow: float = 0.0: set = set_underglow
-## clip -> {frames, durations (s), loop, roles {slot: Side}, frame/glow/uv textures}
+## clip -> {frames, durations (s), loop, front (frames), roles {slot: Side}, frame/glow/uv textures}
 var clips := {}
 ## False until configure() found a complete export (the book then stays empty).
 var ready_to_show := false
@@ -85,6 +83,8 @@ var _then := Callable()
 var _breath := 0.0
 var _beat_clock := 0.0
 var _active: int = Side.LEFT
+## True while the hover swings on to its front pose before the book opens.
+var _settling := false
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -115,7 +115,6 @@ func configure(folder: String = MENU_FOLDER) -> bool:
 	rest_box = export.rest_box
 	_build_pages()
 	_material.set_shader_parameter("page_size",Vector2(page_size))
-	_material.set_shader_parameter("frame_size",Vector2(frame_size))
 	_material.set_shader_parameter("glow_tint",GLOW_TINT)
 	_apply_scale()
 	ready_to_show = true
@@ -135,10 +134,18 @@ func _load_export(folder: String) -> bool:
 	frame_size = Vector2i(int(sizes[0][0]),int(sizes[0][1]))
 	page_size = Vector2i(int(sizes[1][0]),int(sizes[1][1]))
 	for clip: String in parsed.clips:
+		if not PLAYED.has(clip): continue
 		var entry: Variant = parsed.clips[clip]
 		if not entry is Dictionary or not entry.get("durations_ms") is Array or entry.durations_ms.is_empty(): return false
-		var record := {"frames":entry.durations_ms.size(),"durations":PackedFloat32Array(),"loop":bool(entry.get("loop",false)),"roles":{}}
+		var record := {"frames":entry.durations_ms.size(),"durations":PackedFloat32Array(),"loop":bool(entry.get("loop",false)),"roles":{},
+			"front":PackedInt32Array()}
 		for duration: Variant in entry.durations_ms: record.durations.append(maxf(BEAT_SECONDS,float(duration)*MILLISECOND))
+		var front: Variant = entry.get("front_frames",[0])
+		if not front is Array: return false
+		for index: Variant in front:
+			if not (index is float or index is int) or int(index)<0 or int(index)>=int(record.frames): return false
+			record.front.append(int(index))
+		if record.front.is_empty(): record.front.append(0)
 		var roles: Variant = entry.get("slot_roles",{})
 		if roles is Dictionary:
 			for slot: Variant in roles:
@@ -152,8 +159,8 @@ func _load_export(folder: String) -> bool:
 		if not clips.has(needed): return false
 	_measure_rest()
 	closed_box = _shown_box([CLOSED])
-	motion_box = _shown_box(clips.keys().filter(func(clip: String) -> bool: return clip!=REST and clip!=FACE))
-	rest_box = _shown_box([REST]) if clips.has(REST) else closed_box
+	motion_box = _shown_box(clips.keys().filter(func(clip: String) -> bool: return clip!=HOVER))
+	rest_box = _shown_box([HOVER]) if clips.has(HOVER) else closed_box
 	if not closed_box.has_area() or not motion_box.has_area() or not rest_box.has_area(): return false
 	_exports[folder] = {"frame_size":frame_size,"page_size":page_size,"clips":clips,"rest":_rest,"closed":closed_box,
 		"motion":motion_box,"rest_box":rest_box}
@@ -211,14 +218,6 @@ func _measure_rest() -> void:
 		var box: Rect2i = boxes[side]
 		_rest[side] = Rect2i(box.position,box.size+Vector2i.ONE)
 
-func set_underglow(value: float) -> void:
-	underglow = clampf(value,0.0,1.0) if is_finite(value) else 0.0
-	_show_underglow()
-
-func _show_underglow() -> void:
-	var breath := glow_strength()/(GLOW_OPACITY*BREATH_HIGH)
-	_material.set_shader_parameter("underglow",underglow*clampf(breath,UNDERGLOW_LOW,1.0))
-
 func set_pixel_scale(value: float) -> void:
 	pixel_scale = value if is_finite(value) and value>0.0 else 1.0
 	_apply_scale()
@@ -268,29 +267,47 @@ func rest_rect(side: int) -> Rect2i:
 func show_closed() -> void:
 	_start(CLOSED,Callable())
 
-## The closed book at rest on the title: oblique when the export has it.
+## The closed book at rest on the title: hovering when the export has it.
 func show_rest() -> void:
-	_start(REST if clips.has(REST) else CLOSED,Callable())
+	_start(HOVER if clips.has(HOVER) else CLOSED,Callable())
 
-## True while the book lies shut and still (closed or at its oblique rest).
+## True while the book lies shut and nothing is under way (closed or
+## hovering, not swinging to the front to open).
 func resting() -> bool:
-	return _clip==CLOSED or _clip==REST
+	return (_clip==CLOSED or _clip==HOVER) and not _settling
 
 ## Opens the book, then lies open and breathes; `then` runs when it is open.
-## From the oblique rest it first turns to the front.
+## A hovering book first swings on to its next front pose, a beat a pose.
 func open(then: Callable = Callable()) -> void:
 	var opened := func() -> void:
 		_start(IDLE,Callable())
 		if then.is_valid(): then.call()
-	if _clip==REST and clips.has(FACE):
-		_start(FACE,func() -> void: _start(OPEN,opened))
+	# Already swinging to open: the first call's callback stands.
+	if _settling: return
+	if _clip==HOVER and not _at_front():
+		_settling = true
+		_elapsed = 0.0
+		_then = func() -> void: _start(OPEN,opened)
 		return
 	_start(OPEN,opened)
 
-## Seconds open() takes from where the book is now (the turn to the front
-## included).
+## Seconds open() takes from where the book is now (the hover's swing to the
+## front included).
 func opening_seconds() -> float:
-	return clip_seconds(OPEN)+(clip_seconds(FACE) if _clip==REST and clips.has(FACE) else 0.0)
+	return clip_seconds(OPEN)+steps_to_front()*BEAT_SECONDS
+
+## Poses a hovering book steps through to its next front pose (0 at one, and
+## for every other clip).
+func steps_to_front() -> int:
+	if _clip!=HOVER or _at_front(): return 0
+	var record: Dictionary = clips[_clip]
+	var count := int(record.frames)
+	for step in range(1,count+1):
+		if record.front.has((_frame+step)%count): return step
+	return 0
+
+func _at_front() -> bool:
+	return not clips.has(_clip) or clips[_clip].front.has(_frame)
 
 ## Shows the open book at once (no clip).
 func show_open() -> void:
@@ -329,6 +346,7 @@ func _start(clip: String, then: Callable) -> void:
 	_frame = 0
 	_elapsed = 0.0
 	_then = then
+	_settling = false
 	_show_frame()
 
 func current_clip() -> String:
@@ -353,11 +371,10 @@ func advance(seconds: float) -> void:
 		_beat_clock -= beats*BEAT_SECONDS
 		_breath += beats*BEAT_SECONDS
 		_material.set_shader_parameter("glow_strength",glow_strength())
-		if underglow>0.0: _show_underglow()
 	_elapsed += seconds
 	var record: Dictionary = clips[_clip]
-	while _elapsed>=float(record.durations[_frame])-TIME_EPSILON:
-		_elapsed = maxf(0.0,_elapsed-float(record.durations[_frame]))
+	while _elapsed>=_duration(record)-TIME_EPSILON:
+		_elapsed = maxf(0.0,_elapsed-_duration(record))
 		if _frame+1<int(record.frames):
 			_frame += 1
 		elif record.loop:
@@ -372,6 +389,16 @@ func advance(seconds: float) -> void:
 			if then.is_valid(): then.call()
 			return
 		_show_frame()
+		if _settling and _at_front():
+			_settling = false
+			var swung := _then
+			_then = Callable()
+			if swung.is_valid(): swung.call()
+			return
+
+## Seconds the current frame holds: a beat while the hover swings to the front.
+func _duration(record: Dictionary) -> float:
+	return BEAT_SECONDS if _settling else float(record.durations[_frame])
 
 func glow_strength() -> float:
 	return GLOW_OPACITY*lerpf(BREATH_LOW,BREATH_HIGH,0.5-0.5*cos(_breath*TAU/BREATH_SECONDS))
