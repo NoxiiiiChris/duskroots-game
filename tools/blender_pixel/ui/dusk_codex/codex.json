@@ -16,7 +16,8 @@
     "2026-09-29 element matrix": "an element-matrix page after the user's circle reference, subtly animated",
     "2026-09-29 review 2": "a tab travels visibly with the turning page when a turn crosses its chapter; the closed book always shows all ten tabs; Avatare is the last chapter; the cover's shadow on the contents while opening stays; fast flips use the sanft curl",
     "2026-10-15 cover": "cover rebuilt (user, after mockup rounds and a ChatGPT title mockup): dark slate (the Rissgeflecht's slate, black-blue, large plates) instead of the leather grain; stone cracks (stepped breaks along the bedding, engraved, hot core) from the crystal's rune circle to the eight elements of the Ancients in a bronze wreath (radius 60) and on to the border; the refined crystal larger in an engraved ring; golden diamonds between wreath and border; larger bronze corners with a crystal rivet, a lens on the clasp, the eight small element symbols in the front margin instead of the glyphs; the menu books keep a ribbon; the closed book rests in an oblique view on the title and turns to the front to open",
-    "2026-10-15 grade": "cover graded to the title scene (user: the book's light and colours one with the scene, not the elephant in the room): slate in the scene's indigo, bronze and gilt page edges aged and darker, strap and burn marks indigo; paper, ink and runes unchanged"
+    "2026-10-15 grade": "cover graded to the title scene (user: the book's light and colours one with the scene, not the elephant in the room): slate in the scene's indigo, bronze and gilt page edges aged and darker, strap and burn marks indigo; paper, ink and runes unchanged",
+    "2026-10-16 hover": "title (user): the closed book no longer rests oblique (it looked tilted sideways); it hovers front-on and rocks 10 degrees about the upright with 6 forward at the turns (variant A of two), so the page block shows; the altar under it is gone"
   },
   "layout_notes": "All lengths in px units (1 unit = 1 output px across, 0.01 m in Blender). Flat parts are placed so every flat texel lands on one output pixel: depths are screen rows / sin(el), heights are screen rows / cos(el).",
   "layout": {
@@ -1265,53 +1266,43 @@
         "3": "left_old"
       }
     },
-    "rest_oblique": {
-      "rationale": "User 2026-10-15: the closed book rests oblique on the title (the title's ChatGPT mockup); one pose.",
+    "hover": {
+      "rationale": "User 2026-10-16: the closed book hovers front-on on the title and rocks gently in eight stepped poses (10 degrees about the upright, 6 forward at the turns), so its page block shows at the fore-edge and below; one loop is the title's 5 s bob. Frames 0 and 4 are front poses: the book opens from there. Replaces the oblique rest and its turn to the front (export v2).",
       "frames": [
         {
           "hinge": 180,
           "strap": "latched",
           "tilt": [
-            -20.0,
-            25.0,
-            -8.0
-          ]
-        }
-      ],
-      "durations_ms": [
-        100
-      ],
-      "loop": false,
-      "slot_roles": {}
-    },
-    "face": {
-      "rationale": "User 2026-10-15: from the oblique rest the book turns to the front in four poses before it opens.",
-      "frames": [
-        {
-          "hinge": 180,
-          "strap": "latched",
-          "tilt": [
-            -15.0,
-            18.75,
-            -6.0
+            -0.0,
+            0.0,
+            0.0
           ]
         },
         {
           "hinge": 180,
           "strap": "latched",
           "tilt": [
-            -10.0,
-            12.5,
-            -4.0
+            -4.24,
+            7.07,
+            0.0
           ]
         },
         {
           "hinge": 180,
           "strap": "latched",
           "tilt": [
-            -5.0,
-            6.25,
-            -2.0
+            -6.0,
+            10.0,
+            0.0
+          ]
+        },
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "tilt": [
+            -4.24,
+            7.07,
+            0.0
           ]
         },
         {
@@ -1320,17 +1311,48 @@
           "tilt": [
             -0.0,
             0.0,
-            -0.0
+            0.0
+          ]
+        },
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "tilt": [
+            -4.24,
+            -7.07,
+            0.0
+          ]
+        },
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "tilt": [
+            -6.0,
+            -10.0,
+            0.0
+          ]
+        },
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "tilt": [
+            -4.24,
+            -7.07,
+            0.0
           ]
         }
       ],
       "durations_ms": [
-        100,
-        100,
-        100,
-        100
+        500,
+        600,
+        800,
+        600,
+        500,
+        600,
+        800,
+        600
       ],
-      "loop": false,
+      "loop": true,
       "slot_roles": {}
     }
   },
@@ -1601,7 +1623,7 @@
   "variants": {
     "notes": "Build variants (build.py --variant <name>, read by variant.py). A variant only switches parts off; it saves its own master and frames below 'out' and never writes the tracked master or textures.",
     "menu": {
-      "notes": "Menu books (user 2026-10-07): no bookmark symbolism in menus, so no chapter tabs and no ribbon; the Dämmerkodex itself keeps both. Clips: the closed book on the title, open and close, the breathing open book, a page turn each way; static_open is the post's flat-light reference. User 2026-10-15: the menu books keep a ribbon after all (the title's ChatGPT mockup); still no chapter tabs. User 2026-10-15 (ribbon length): the menu books' ribbon hangs short and without its bead (ribbon_hang, bead), so the open codex keeps 3 physical px per book pixel at 1080p.",
+      "notes": "Menu books (user 2026-10-07): no bookmark symbolism in menus, so no chapter tabs and no ribbon; the Dämmerkodex itself keeps both. Clips: the closed book on the title, open and close, the breathing open book, a page turn each way; static_open is the post's flat-light reference. User 2026-10-15: the menu books keep a ribbon after all (the title's ChatGPT mockup); still no chapter tabs. User 2026-10-15 (ribbon length): the menu books' ribbon hangs short and without its bead (ribbon_hang, bead), so the open codex keeps 3 physical px per book pixel at 1080p. User 2026-10-16: the title's closed book hovers front-on and rocks (clip hover) instead of resting oblique; rest_oblique and face are gone (export v2 keeps them).",
       "tabs": false,
       "ribbon": true,
       "out": "build/codex_menu",
@@ -1613,13 +1635,13 @@
         "turn_fwd",
         "turn_back",
         "idle",
-        "rest_oblique",
-        "face"
+        "hover"
       ],
       "ribbon_hang": 2,
       "bead": false
     }
   },
   "language": "de",
-  "entries_notes": "Entries are data: entries/<chapter id>/<entry id>.json (codex_data.py documents the format); a chapter's 'layout' is the default page layout of its entries, 'source' takes entries from the game (ancient_registry). Player findings live apart (entries/_progress.json for the preview, the save later)."
+  "entries_notes": "Entries are data: entries/<chapter id>/<entry id>.json (codex_data.py documents the format); a chapter's 'layout' is the default page layout of its entries, 'source' takes entries from the game (ancient_registry). Player findings live apart (entries/_progress.json for the preview, the save later).",
+  "changes": null
 }
