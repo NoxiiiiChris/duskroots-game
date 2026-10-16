@@ -79,8 +79,7 @@ func set_fire(parameter: StringName, value: Variant) -> void:
 	heart.set_shader_parameter(parameter,value)
 	fringe.set_shader_parameter(parameter,value)
 
-## Lights the card at `gain` of the library's light (0: dark, hidden).
+## Lights the card at `gain` of the library's light (0: dark, hidden); the
+## creatures' effect lights share one budget (EffectLights).
 func shine(gain: float) -> void:
-	light.light_energy = _light_energy*gain
-	# A dark light is hidden: it takes no place among the lights drawn.
-	light.visible = gain>0.0
+	EffectLights.want(light,_light_energy*gain)

@@ -23,6 +23,10 @@ const int EFFECT_EMBER = 1;
 const int EFFECT_PUDDLE = 2;
 // Ground parts stand this far toward the camera (view m), so they never fight the ground.
 const float GROUND_LIFT_M = 0.004;
+// Ground parts sort as if they lay this high above their ground (m): over cover flattened under
+// them and the small bumps of contoured ground, yet behind a body standing in them (its sprite
+// sorts a radius in front of its feet; the play test of 2026-10-16: lava "verbuggt" on the ground).
+const float GROUND_RAISE_M = 0.15;
 // Cooled slag from dark to warm, and the trail's scorch (sRGB 0..255), with its see-through share.
 const vec3 CRUST_DARK = vec3(62.0, 40.0, 38.0);
 const vec3 CRUST_MID = vec3(88.0, 54.0, 44.0);
@@ -70,6 +74,8 @@ uniform int stage = 0;
 uniform int burst = 8;
 uniform int cooling = 0;
 uniform float reach = 114.0;
+// The ground parts' own layer (view m nearer): overlapping effects of one kind never fight.
+uniform float layer = 0.0;
 
 void vertex() {
 	// An upright billboard about world Y spanning card_rect, in view space.
@@ -301,5 +307,5 @@ DrFire dr_fire(vec3 vertex, vec3 node, mat4 view, mat4 inv_view, float time) {
 // The depth a texel sorts at: the ground it lies on, or upright where it stands.
 #define DR_FIRE_DEPTH(fire) \
 	DEPTH = fire.ground \
-		? dr_view_depth(fire.lie + vec3(0.0, 0.0, GROUND_LIFT_M), PROJECTION_MATRIX) \
+		? dr_view_depth(fire.lie + vec3(0.0, 0.0, GROUND_RAISE_M / max(normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz).z, 0.05) + GROUND_LIFT_M + layer), PROJECTION_MATRIX) \
 		: dr_sprite_depth(VERTEX, fire.foot, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.0);

@@ -91,12 +91,10 @@ func show_part(at: Vector3, lift: float, part_clip: String, fx_clip: String, fac
 	for material: ShaderMaterial in [_materials[1],_fx_materials[1]]:
 		material.set_shader_parameter("halo_strength",float(runtime.halo_strength)*glow)
 	light.position = Vector3(0.0,light_height,0.0)
-	light.light_energy = float(runtime.light_energy)*light_gain
-	# A dark light is hidden: it takes no place among the lights drawn.
-	light.visible = light_gain>0.0
+	# The creatures' effect lights share one budget (EffectLights); a dark one is hidden.
+	EffectLights.want(light,float(runtime.light_energy)*light_gain)
 
 func hide_part() -> void:
 	visual.visible = false
 	fx_visual.visible = false
-	light.light_energy = 0.0
-	light.visible = false
+	EffectLights.want(light,0.0)

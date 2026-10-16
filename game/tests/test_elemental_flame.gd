@@ -158,6 +158,12 @@ func _ember_rain() -> void:
 	check(marks.all(func(mark: ElementalEmber) -> bool: return mark.card.heart.shader==ElementalFireCard.SHADER),"each mark is shader fire")
 	check(marks.any(func(mark: Node3D) -> bool: return _flat(mark.global_position-stood).length()<=NEAR),"one where the player stood")
 	check(marks.all(func(mark: Node3D) -> bool: return _flat(mark.global_position-stood).length()<=ElementalArtsFlame.EMBER_SCATTER_M+NEAR),"the others within 3 m of the player")
+	# The bursts and their puddles: the effects' lights stay within one budget (EffectLights).
+	var most := [0]
+	await _until(func() -> bool:
+		most[0] = maxi(most[0],EffectLights.shown())
+		return _count(ElementalPuddle)>=5)
+	check(most[0]>0 and most[0]<=EffectLights.MAX_LIGHTS,"its effects light the ground, at most %d lights at once (%d)" % [EffectLights.MAX_LIGHTS,most[0]])
 	await _until(func() -> bool: return arts.embers_left==0 and _count(ElementalEmber)==0)
 	var bursts := _dealt("ember",from)
 	check(bursts.size()==5 and float(bursts[0].blow.damage)==24.0,"five bursts of 24")
