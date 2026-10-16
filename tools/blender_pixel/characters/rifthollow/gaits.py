@@ -49,6 +49,7 @@ TOOLS = HERE.parents[1]
 for _path in (str(TOOLS), str(HERE)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
+import actions_cast  # noqa: E402
 import creature_gait as cg  # noqa: E402
 import pose_kit  # noqa: E402
 from pose_kit import _arm, _feet  # noqa: E402
@@ -72,6 +73,12 @@ ACCELERATION = 14.0
 DECELERATION = 20.0
 SHALLOW_SHARE = 0.55
 TRUDGE_SHARE = 0.85
+# The hold walk (cast_hold_walk: charging, the shield held, the breath channel) is planned at about half the
+# walk's pace (user 2026-10-16): 0.98 rather than 0.95 m/s, so a foot stands in every pose without both
+# standing at a strike (double support, which the planner's starts, turns and changes do not join). A
+# spell's own slow factor still keeps the feet in step (PlayerStride advances a pose by the way covered),
+# only the beat shifts (0.95 m/s: 103 ms a pose).
+HOLD_SPEED = 0.98
 REST = ((-pose_kit.FOOT_OUT, 0.0), (pose_kit.FOOT_OUT, 0.0))   # the feet's rest spots (left, right)
 STRIKES = (0.0, 0.5)         # cycle phase of the left and the right foot's strike
 FOOT_NAMES = ("l", "r")
@@ -117,6 +124,7 @@ class Gait:
     drop: float = 0.0          # crouch
     toe: tuple = (12.0, -10.0, -18.0, 8.0)   # toe pitch: at the strike, at the lift, in the air after and before
     stops: bool = True         # planned stops out of every pose (False: the sprint's skid)
+    hold: bool = False         # the hands stay held forward (the cast's hold pose, HOLD_STANCE): no arm swing
 
     def pattern(self) -> cg.Pattern:
         period = self.poses * BEAT
@@ -130,7 +138,16 @@ _RUN = dict(arm=30.0, arm_out=4.0, fore=74.0, fore_fwd=4.0, fore_back=-4.0, lean
             twist=4.0, head_twist=3.0, hop=0.03, drop=0.01, toe=(10.0, -30.0, -32.0, 8.0), stops=False)
 _TRUDGE = dict(arm=45.0, arm_out=29.0, fore=69.0, lean=15.6, head=-10.4, twist=9.0, head_twist=5.2, roll=3.9,
                head_roll=2.6, sway=0.018, drop=0.016)
-# Each gait is named after the player state it shows (PlayerClips.gait_state).
+STANCE = pose_kit.stylize(pose_kit.IDLE_POSES[0], {**pose_kit.DEFAULT_STYLE, **CHAR["animations"]["idle"]["pose_style"]})
+# The stance of the hold walk: the first pose of the cast's hold loop (cast_charge_hold, in its own style), the
+# feet on their rest spots; its starts come out of it, its stops and step turns end in it.
+HOLD_STANCE = pose_kit.stylize(actions_cast.CHARGE_HOLD_POSES[0],
+                               {**pose_kit.DEFAULT_STYLE, **CHAR["animations"]["cast_charge_hold"]["pose_style"]})
+# The hold walk's careful steps; the upper body keeps the hold's lean and the arms its pose.
+_HOLD = dict(arm=0.0, arm_out=0.0, fore=0.0, lean=HOLD_STANCE["SPINE"]["rot"][0], chest=HOLD_STANCE["CHEST"]["rot"][0],
+             head=HOLD_STANCE["HEAD"]["rot"][0], roll=2.6, head_roll=1.3, sway=0.014,
+             drop=-HOLD_STANCE["COG"]["loc"][1], hold=True)
+# Each gait is named after the player state it shows (PlayerClips.gait_state; the hold walk after its clip).
 GAITS = {
     # springy steps: three poses a step (the strike, two in the air)
     "walk": Gait(WALK_SPEED, 6, 0.09, **_WALK),
@@ -141,8 +158,13 @@ GAITS = {
                  twist=6.5, head_twist=5.2, roll=3.9, head_roll=2.6, sway=0.018),
     # snow and swamp: heavy high-knee steps, leaning in
     "trudge": Gait(WALK_SPEED * TRUDGE_SHARE, 6, 0.19, **_TRUDGE),
+    # a slow walk with the hands held forward while a spell is charged, held or breathed
+    "cast_hold_walk": Gait(HOLD_SPEED, 6, 0.07, **_HOLD),
 }
-STANCE = pose_kit.stylize(pose_kit.IDLE_POSES[0], {**pose_kit.DEFAULT_STYLE, **CHAR["animations"]["idle"]["pose_style"]})
+# Gaits that change only into the ones named here (user 2026-10-16: the hold walk changes with the walk only;
+# out of the run, wading or trudging the game switches on a strike without a clip, PlayerStride).
+CHANGES_WITH = {"cast_hold_walk": ("walk",)}
+HELD_TURNS = {"left": "cast_hold_turn_left", "right": "cast_hold_turn_right"}   # step turns in the hold stance
 # turn_hop: a hop on the spot, keyed pose by pose; the game turns the facing from the "air" pose on
 HOP_POSES = [
     {"COG": {"loc": (0, 0.03, 0), "scale": (0.95, 1.07, 0.95)}, "HEAD": {"rot": (4, 0, 0)},
@@ -166,6 +188,7 @@ class Clip:
     strike: float = 0.0            # the cycle phase the clip starts on
     enters: tuple | None = None    # (gait, loop pose) the clip leads into
     why: str = ""
+    held: bool = False             # a step turn in the hold stance (HOLD_STANCE)
 
 
 def _beats(seconds: float) -> int:
@@ -226,7 +249,9 @@ def _clips() -> dict[str, Clip]:
                                                     "in the air sets down, the other closes up, a small settle" % pose)
         loop = clips[name].motion
         for pose in _veer_poses(loop, count):
-            ahead = next(k for k in range(1, count + 1) if _strike_of((pose + k) % count, count) is not None)
+            # the turn lasts to the next strike; one beat before a strike it lasts to the strike after it (a
+            # clip of one beat has no key pose of its own: the next pose would show the standing foot turned)
+            ahead = next(k for k in range(2, count + 2) if _strike_of((pose + k) % count, count) is not None)
             for side, angle in (("left", TURN_DEG), ("right", -TURN_DEG)):
                 motion = cg.veer(REST, pattern, pose / count, angle, ahead * BEAT)
                 clips[f"{name}_{side}_{pose}"] = Clip(motion, _after(motion.duration, False), False, "veer", name,
@@ -234,7 +259,7 @@ def _clips() -> dict[str, Clip]:
                                                       why="an octant out of this pose: the way turns at once, the "
                                                           "body after it until the next strike, the foot that "
                                                           "stands keeps its spot")
-    for a, b in ((a, b) for a in GAITS for b in GAITS if a != b):
+    for a, b in ((a, b) for a in GAITS for b in GAITS if a != b and _changes(a, b)):
         before, after = GAITS[a].pattern(), GAITS[b].pattern()
         # one step, as long as the quicker gait's (a long one out of a run would outstretch the leg that stands)
         seconds = min(before.period, after.period) / 2.0
@@ -249,9 +274,17 @@ def _clips() -> dict[str, Clip]:
     for side, angle, order in (("left", TURN_DEG, (0, 1)), ("right", -TURN_DEG, (1, 0))):
         clips[f"turn_{side}"] = Clip(cg.step_turn(REST, angle, TURN_SECONDS, TURN_LIFT, order), _centred(TURN_SECONDS),
                                      False, "turn", why="an octant on the spot in two steps, the inner foot first")
+        clips[HELD_TURNS[side]] = Clip(cg.step_turn(REST, angle, TURN_SECONDS, TURN_LIFT, order),
+                                       _centred(TURN_SECONDS), False, "turn", held=True,
+                                       why="an octant on the spot in two steps with the hands held forward")
     clips["turn_hop"] = Clip(None, tuple(BEAT * i for i in range(len(HOP_POSES))), False, "hop",
                              why="a hop on the spot: the game turns the facing while the feet are in the air")
     return clips
+
+
+def _changes(a: str, b: str) -> bool:
+    """Whether gait `a` changes into gait `b` through a clip of its own (CHANGES_WITH)."""
+    return all(other in CHANGES_WITH.get(one, (other,)) for one, other in ((a, b), (b, a)))
 
 
 def _strike_of(pose: int, count: int) -> int | None:
@@ -280,6 +313,10 @@ def body_pose(gait: Gait, phase: float) -> dict:
             "HEAD": {"rot": (gait.head, -gait.head_twist * swing, gait.head_roll * over)}}
     if gait.chest:
         pose["CHEST"] = {"rot": (gait.chest, 0.0, 0.0)}
+    if gait.hold:
+        pose.update({f"{bone}.{side}": {"rot": HOLD_STANCE[f"{bone}.{side}"]["rot"]}
+                     for bone in ("UPPERARM", "FOREARM") for side in pose_kit.SIDES})
+        return pose
     for side, forward, out in (("L", -swing, gait.arm_out), ("R", swing, -gait.arm_out)):
         bend = gait.fore + gait.fore_fwd * max(0.0, forward) + gait.fore_back * max(0.0, -forward)
         pose[f"UPPERARM.{side}"] = {"rot": (gait.arm * forward, 0.0, out)}
@@ -324,14 +361,15 @@ def pose_at(name: str, t: float) -> dict:
     feet = motion.feet(t)
     stand = motion.stand(t)
     toes = [0.0] * len(feet)
-    pose = cg.blend(STANCE, STANCE, 0.0)
+    stance = HOLD_STANCE if clip.held or (clip.gait and GAITS[clip.gait].hold) else STANCE
+    pose = cg.blend(stance, stance, 0.0)
     if clip.gait:
         gait = GAITS[clip.into if clip.into and motion.mix(t) >= 0.5 else clip.gait]
         phase = motion.phase(t)
         ride = body_pose(GAITS[clip.gait], phase)
         if clip.into:
             ride = cg.blend(ride, body_pose(GAITS[clip.into], phase), motion.mix(t))
-        pose = cg.blend(ride, STANCE, stand)
+        pose = cg.blend(ride, stance, stand)
         toes = [toe * (1.0 - stand) for toe in _toes(gait, gait.pattern(), feet, phase)]
     yaw = motion.body(t)[2]
     x, y, z = pose["COG"].get("loc", (0.0, 0.0, 0.0))
@@ -432,7 +470,7 @@ def runtime() -> dict:
                 leave.update({"left": f"{name}_left_{pose}", "right": f"{name}_right_{pose}"})
             foot = _strike_of(pose, gait.poses)
             if foot is not None:
-                leave["to"] = {b: f"{name}_to_{b}_{FOOT_NAMES[foot]}" for b in GAITS if b != name}
+                leave["to"] = {b: f"{name}_to_{b}_{FOOT_NAMES[foot]}" for b in GAITS if b != name and _changes(name, b)}
             if leave:
                 exits[str(pose)] = leave
         strikes = [_beats(strike * gait.poses * BEAT) for strike in STRIKES]
@@ -447,7 +485,8 @@ def runtime() -> dict:
             turns[name] = -1 if clip.motion.turn > 0 else 1      # OctantFacing.DIRECTIONS runs clockwise
     return {"gaits": gaits, "enters": enters, "turns": turns,
             "stand_turns": {"left": "turn_left", "right": "turn_right", "hop": "turn_hop",
-                            "hop_pose": HOP_SEMANTICS.index("air")}}
+                            "hop_pose": HOP_SEMANTICS.index("air")},
+            "held_turns": dict(HELD_TURNS)}
 
 
 def check() -> list[str]:
