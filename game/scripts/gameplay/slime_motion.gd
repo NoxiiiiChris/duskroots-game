@@ -132,11 +132,10 @@ var flash := 0.0
 var eye_material := ShaderMaterial.new()
 var marker_log: Array[String] = []
 var sun_shadow: SpriteSunShadow
-## The shadow twin's reader (SpriteSunShadow.read_frames): it casts the frame shown.
-var twin_material: ShaderMaterial
+## Hands its body and its form's halo the frame shown (FrameReader); the
+## shadow twin reads through its own (SpriteSunShadow.read_frames).
+var frame_reader: FrameReader
 var contact_shadow: ContactShadow
-## The frame its shaders were last handed (render_pose).
-var _shown_frame: Texture2D
 var body_scale := 1.0
 ## Set by its driver (SlimeBrain, from the slime's ActorContact): the share of
 ## its speed the ground leaves it (wading) and the sprite's lift over the body
@@ -165,8 +164,10 @@ func _ready() -> void:
 	# only the eyes keep a faint glow.
 	eye_material.shader = RAMP_SHADER
 	visual.material_override = eye_material
+	frame_reader = FrameReader.attach(visual)
+	frame_reader.add(eye_material)
 	sun_shadow = SpriteSunShadow.attach(visual)
-	twin_material = sun_shadow.read_frames()
+	sun_shadow.read_frames()
 	contact_shadow = ContactShadow.create(CONTACT_SHADOW_SIZE)
 	add_child(contact_shadow)
 	body_shape.shape = capsule
@@ -192,8 +193,8 @@ static func set_ramp(material: ShaderMaterial, library_data: Dictionary) -> void
 ## for every slime of a form: read-only, shared) and dresses it.
 func _dress() -> void:
 	if form.light!=null: form.light.queue_free()
+	if frame_reader!=null and form.halo_material!=null: frame_reader.remove(form.halo_material)
 	eye_material.next_pass = null
-	_shown_frame = null
 	element_tint = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
 	form = SlimeForm.new(element,FragmentMob._library(DATA_ROOT).data)
 	var library: Dictionary = FragmentMob._library(SlimeForm.root(DATA_ROOT,element))
@@ -554,15 +555,6 @@ func render_pose() -> void:
 	visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)+ground_lift
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
-	# Body, halo and shadow twin read the frame shown through the one texel
-	# reader (a frame of its own or a sheet's cell, on its whole canvas); the
-	# parameters change only with the frame.
-	var texture := visual.sprite_frames.get_frame_texture(animation,visual.frame)
-	if texture!=_shown_frame:
-		_shown_frame = texture
-		SpriteAnimationSystem.read_frame(eye_material,texture)
-		SpriteAnimationSystem.read_frame(twin_material,texture)
-		form.show_frame(texture)
 	eye_material.set_shader_parameter("element_tint",element_tint)
 	eye_material.set_shader_parameter("flash",flash)
 

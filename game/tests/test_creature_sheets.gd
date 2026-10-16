@@ -167,7 +167,7 @@ func _shown(sheets: bool) -> void:
 		slime.set_element(element)
 		var shown := slime.visual.sprite_frames.get_frame_texture(slime.visual.animation,slime.visual.frame)
 		if (shown is SheetFrame)==sheets: read += 1
-		var ok := _reads(slime.eye_material,shown) and _reads(slime.twin_material,shown) and slime.sun_shadow.material_override==slime.twin_material
+		var ok := _reads(slime.eye_material,shown) and slime.sun_shadow.reads_frames() and _reads(slime.sun_shadow.material_override as ShaderMaterial,shown)
 		if slime.form.halo_material!=null:
 			ok = ok and _reads(slime.form.halo_material,shown) and slime.form.halo_material.get_shader_parameter("texel_size")==Vector2.ONE/shown.get_size()
 		if not ok: wrong.append(element)
