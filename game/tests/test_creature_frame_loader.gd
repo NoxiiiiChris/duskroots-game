@@ -394,7 +394,7 @@ func run() -> void:
 			for index in range((library.frames as SpriteFrames).get_frame_count(animation)):
 				built += 1
 				var texture := (library.frames as SpriteFrames).get_frame_texture(animation,index)
-				read[(texture as AtlasTexture).atlas.resource_path if texture is AtlasTexture else texture.resource_path] = true
+				read[(texture as SheetFrame).page.resource_path if texture is SheetFrame else texture.resource_path] = true
 		var named := CreatureFrameLoader.frame_paths(SlimeMotion.DATA_ROOT)
 		check(built>0 and named.size()==read.size() and Array(named).all(func(path: String) -> bool: return read.has(path)),
 			"the slime's library builds from the named textures (%s)" % ("its sheets" if sheets else "its single frames"))

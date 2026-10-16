@@ -102,6 +102,8 @@ func dress(slime: SlimeMotion) -> void:
 		halo_material.set_shader_parameter("band_lo",float(ramp.get("glow_lo",NO_GLOW.x)))
 		halo_material.set_shader_parameter("band_hi",float(ramp.get("glow_hi",NO_GLOW.y)))
 		material.next_pass = halo_material
+		# Read as the body reads its frame (the slime's FrameReader).
+		if slime.frame_reader!=null: slime.frame_reader.add(halo_material)
 	if spec.has("light"):
 		light = OmniLight3D.new()
 		light.name = "FormLight"
@@ -124,12 +126,6 @@ func fit(slime: SlimeMotion) -> void:
 func darken() -> void:
 	if light!=null: light.visible = false
 
-## The frame shown, for the halo pass (it reads the frame as its own
-## texture, by the texels of `grid`: SpriteAnimationSystem.frame_grid).
-func show_frame(texture: Texture2D, grid: Rect2) -> void:
-	if halo_material==null: return
-	halo_material.set_shader_parameter("frame_texture",texture)
-	halo_material.set_shader_parameter("texel_size",Vector2.ONE/grid.size)
 
 ## One physics step: its light shines while it lives, near the camera.
 func look(slime: SlimeMotion, delta: float) -> void:

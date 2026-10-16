@@ -13,14 +13,20 @@ extends SceneTree
 ##    with the editor's 3D detection off, and none is larger than PAGE_MAX;
 ##  - a cell's margin is at least the widest halo the shader can draw and
 ##    every form's halo, so no halo is clipped or reads the next cell;
-##  - the loader names the pages, and a Slime hands its shaders the page's
-##    texel grid (the frame's own with the sheets off).
+##  - the loader names the pages, and a Slime hands its body, halo and shadow
+##    twin the frame it shows through the one texel reader
+##    (SpriteAnimationSystem.read_frame): a sheet's page and cell, or the frame
+##    itself with the sheets off;
+##  - only kinds whose code reads frames that way read sheets
+##    (CreatureSheets.READERS).
 ## What a headless run cannot show is the picture itself (the sprite's quad,
-## its UVs, the halo and the shadow): that is compared in a window.
+## the halo and the shadow): that is compared in a window
+## (tests/capture_sheet_compare.gd).
 ## Headless: Godot --headless --path game --script res://tests/test_creature_sheets.gd
 
 const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
+const READER_UNIFORMS: Array[String] = ["frame_texture","frame_reader","frame_canvas","frame_page_origin","frame_cell"]
 ## The size every GLES3 / WebGL2 device takes (tools/blender_pixel/creature_sheets.py PAGE).
 const PAGE_MAX := 2048
 const IMPORT_PARAMS := {"compress/mode":0,"mipmaps/generate":false,"detect_3d/compress_to":0}
@@ -111,21 +117,20 @@ func _compare(data_root: String) -> void:
 		for index in range(theirs.get_frame_count(animation)):
 			frames += 1
 			var frame := theirs.get_frame_texture(animation,index)
-			var cell := ours.get_frame_texture(animation,index) as AtlasTexture
+			var cell := ours.get_frame_texture(animation,index) as SheetFrame
 			var label := "%s/%d" % [animation,index]
-			if cell==null or cell.atlas==null or not is_equal_approx(ours.get_frame_duration(animation,index),theirs.get_frame_duration(animation,index)):
+			if cell==null or cell.page==null or not is_equal_approx(ours.get_frame_duration(animation,index),theirs.get_frame_duration(animation,index)):
 				unlike.append(label)
 				continue
 			cropped += 1
-			var at := Rect2i(Vector2i(cell.margin.position),Vector2i(cell.region.size))
-			var grid := SpriteAnimationSystem.frame_grid(cell)
+			var at := Rect2i(cell.at,cell.region.size)
 			if Vector2i(cell.get_size())!=canvas or Vector2i(frame.get_size())!=canvas or not Rect2i(Vector2i.ZERO,canvas).encloses(at) \
-					or grid.size!=cell.atlas.get_size() or grid.position+cell.margin.position!=cell.region.position:
+					or not Rect2i(Vector2i.ZERO,Vector2i(cell.page.get_size())).encloses(cell.region):
 				misplaced.append(label)
 				continue
-			if not pages.has(cell.atlas): pages[cell.atlas] = cell.atlas.get_image()
+			if not pages.has(cell.page): pages[cell.page] = cell.page.get_image()
 			var rebuilt := Image.create_empty(canvas.x,canvas.y,false,Image.FORMAT_RGBA8)
-			rebuilt.blit_rect(pages[cell.atlas],Rect2i(cell.region),at.position)
+			rebuilt.blit_rect(pages[cell.page],cell.region,at.position)
 			if _visible(rebuilt)!=_visible(frame.get_image()): unlike.append(label)
 	check(unlike.is_empty(),data_root+": every frame read from the sheets is the single frame, pixel for pixel (%d unlike: %s)" % [unlike.size(),str(unlike.slice(0,5))])
 	check(misplaced.is_empty(),data_root+": every frame keeps its canvas, so its pivot (%d off: %s)" % [misplaced.size(),str(misplaced.slice(0,5))])
@@ -138,7 +143,19 @@ func _compare(data_root: String) -> void:
 	CreatureSheets.enabled = true
 	print("%s: %d frames, %d pages" % [data_root,frames,pages.size()])
 
-## A Slime of every element hands its shaders the grid of the frame it shows.
+## Whether `material` reads `shown` through the reader as read_frame hands it:
+## a sheet's page and cell, or the frame itself on its own canvas.
+static func _reads(material: ShaderMaterial, shown: Texture2D) -> bool:
+	if material==null or shown==null or material.get_shader_parameter("frame_reader")!=true: return false
+	var sheet := shown as SheetFrame
+	var canvas := Vector2i(shown.get_size())
+	var texture: Texture2D = sheet.page if sheet!=null else shown
+	var origin := sheet.region.position-sheet.at if sheet!=null else Vector2i.ZERO
+	var cell := Vector4i(sheet.at.x,sheet.at.y,sheet.region.size.x,sheet.region.size.y) if sheet!=null else Vector4i(0,0,canvas.x,canvas.y)
+	return material.get_shader_parameter("frame_texture")==texture and material.get_shader_parameter("frame_canvas")==Vector2(canvas) \
+		and material.get_shader_parameter("frame_page_origin")==origin and material.get_shader_parameter("frame_cell")==cell
+
+## A Slime of every element hands its body, halo and shadow twin the frame it shows.
 func _shown(sheets: bool) -> void:
 	CreatureSheets.enabled = sheets
 	FragmentMob._libraries.clear()
@@ -149,16 +166,13 @@ func _shown(sheets: bool) -> void:
 	for element: String in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
 		slime.set_element(element)
 		var shown := slime.visual.sprite_frames.get_frame_texture(slime.visual.animation,slime.visual.frame)
-		var grid := SpriteAnimationSystem.frame_grid(shown)
-		if (shown is AtlasTexture)==sheets: read += 1
-		var material := slime.eye_material
-		var ok: bool = material.get_shader_parameter("frame_texture")==shown and material.get_shader_parameter("frame_px")==grid.size and material.get_shader_parameter("frame_origin")==grid.position
-		if not sheets: ok = ok and grid==Rect2(Vector2.ZERO,shown.get_size())
+		if (shown is SheetFrame)==sheets: read += 1
+		var ok := _reads(slime.eye_material,shown) and slime.sun_shadow.reads_frames() and _reads(slime.sun_shadow.material_override as ShaderMaterial,shown)
 		if slime.form.halo_material!=null:
-			ok = ok and slime.form.halo_material.get_shader_parameter("frame_texture")==shown and slime.form.halo_material.get_shader_parameter("texel_size")==Vector2.ONE/grid.size
+			ok = ok and _reads(slime.form.halo_material,shown) and slime.form.halo_material.get_shader_parameter("texel_size")==Vector2.ONE/shown.get_size()
 		if not ok: wrong.append(element)
 	var how := "with the sheets" if sheets else "without the sheets"
-	check(wrong.is_empty(),"a Slime's shaders read the shown frame's texel grid %s %s" % [how,str(wrong)])
+	check(wrong.is_empty(),"a Slime's body, halo and shadow twin read the shown frame through the reader %s %s" % [how,str(wrong)])
 	check(read==Entity.BASE_ELEMENTS.size()+Entity.SPECIAL_ELEMENTS.size(),"every element's Slime shows a %s %s" % ["cell of a sheet" if sheets else "frame of its own",how])
 	slime.queue_free()
 	FragmentMob._libraries.clear()
@@ -167,12 +181,27 @@ func _shown(sheets: bool) -> void:
 func run() -> void:
 	var default_enabled := CreatureSheets.enabled
 	CreatureSheets.enabled = true
-	check(_uniforms(RAMP_SHADER).has("frame_px") and _uniforms(RAMP_SHADER).has("frame_origin"),"the ramp shader takes the frame's texel grid")
+	for shader: Shader in [RAMP_SHADER,HALO_SHADER,SpriteSunShadow.READER_SHADER]:
+		check(READER_UNIFORMS.all(func(name: String) -> bool: return _uniforms(shader).has(name)),"%s reads its frame through the texel reader" % shader.resource_path.get_file())
 	check(_uniforms(HALO_SHADER).has("texel_size") and _hint_max(HALO_SHADER,"halo_radius")<INF,"the halo shader takes the texel size and bounds its radius")
-	var plain := Image.create_empty(8,6,false,Image.FORMAT_RGBA8)
-	check(SpriteAnimationSystem.frame_grid(ImageTexture.create_from_image(plain))==Rect2(0,0,8,6),"a frame of its own is its own grid")
-	var cell := SpriteAnimationSystem.cropped_frame(ImageTexture.create_from_image(plain),Rect2(3,2,4,3),Vector2(10,20),Vector2(32,32))
-	check(cell.get_size()==Vector2(32,32) and SpriteAnimationSystem.frame_grid(cell)==Rect2(-7,-18,8,6),"a cropped frame keeps its canvas and names its grid")
+	var page := ImageTexture.create_from_image(Image.create_empty(8,6,false,Image.FORMAT_RGBA8))
+	var probe := ShaderMaterial.new()
+	SpriteAnimationSystem.read_frame(probe,page)
+	check(_reads(probe,page) and probe.get_shader_parameter("frame_cell")==Vector4i(0,0,8,6),"a frame of its own is read whole, from itself")
+	var cell := SheetFrame.new(page,Rect2i(3,2,4,3),Vector2i(10,20),Vector2i(32,32))
+	SpriteAnimationSystem.read_frame(probe,cell)
+	check(cell.get_size()==Vector2(32,32) and probe.get_shader_parameter("frame_texture")==page and probe.get_shader_parameter("frame_page_origin")==Vector2i(-7,-18) \
+		and probe.get_shader_parameter("frame_cell")==Vector4i(10,20,4,3),"a sheet's frame keeps its canvas and is read from its page's cell")
+	# The packer packs only the kinds the game reads sheets of.
+	var packer := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../tools/blender_pixel/creature_sheets.py"))
+	var packed_kinds := RegEx.create_from_string("SHEET_READERS = \\{([^}]*)\\}").search(packer)
+	var kinds: Array[String] = []
+	if packed_kinds!=null:
+		for kind: String in packed_kinds.get_string(1).split(",",false): kinds.append(kind.strip_edges().trim_prefix("\"").trim_suffix("\""))
+	kinds.sort()
+	var readers := CreatureSheets.READERS.duplicate()
+	readers.sort()
+	check(not kinds.is_empty() and kinds==readers,"the packer packs the kinds the game reads sheets of (%s, %s)" % [str(kinds),str(readers)])
 	for root_path: String in _roots(): _compare(root_path)
 	_shown(true)
 	_shown(false)

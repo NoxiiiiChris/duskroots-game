@@ -66,17 +66,26 @@ static func cropped_frame(sheet: Texture2D, region: Rect2, at: Vector2, canvas: 
 	frame.margin = Rect2(at,canvas-region.size)
 	return frame
 
-## The texel grid a shader reads a shown frame by: `size` is the sampled
-## texture's (a sheet page's, or the frame's own) and `position` the texel of
-## it the frame's own first texel lies on (zero for a frame of its own).
-static func frame_grid(texture: Texture2D) -> Rect2:
-	var cropped := texture as AtlasTexture
-	if cropped==null or cropped.atlas==null: return Rect2(Vector2.ZERO,texture.get_size() if texture!=null else Vector2.ONE)
-	return Rect2(cropped.region.position-cropped.margin.position,cropped.atlas.get_size())
+## Hands `material` the frame `texture` through the one texel reader
+## (dr_frame_texel.gdshaderinc): a SheetFrame's page and cell, or a frame of its
+## own as its whole texture, on the frame's canvas either way. Every shader of a
+## creature that shows sheets (body, halo, shadow twin) is handed its frame
+## here (performance package 6s).
+static func read_frame(material: ShaderMaterial, texture: Texture2D) -> void:
+	if material==null or texture==null: return
+	var canvas := Vector2i(texture.get_size())
+	var sheet := texture as SheetFrame
+	material.set_shader_parameter("frame_reader",true)
+	material.set_shader_parameter("frame_texture",sheet.page if sheet!=null else texture)
+	material.set_shader_parameter("frame_canvas",Vector2(canvas))
+	material.set_shader_parameter("frame_page_origin",sheet.region.position-sheet.at if sheet!=null else Vector2i.ZERO)
+	material.set_shader_parameter("frame_cell",Vector4i(sheet.at.x,sheet.at.y,sheet.region.size.x,sheet.region.size.y) if sheet!=null else Vector4i(0,0,canvas.x,canvas.y))
 
 ## As build_image_sequences, from sheets of cropped frames (performance
 ## package 6s): per animation one cell a frame, [page, x, y, w, h, frame_x,
-## frame_y]: the region of `pages[page]` and where it lies in the frame.
+## frame_y]: the region of `pages[page]` and where it lies in the frame. Each
+## frame is a SheetFrame of the frame's canvas, read by read_frame (a cropped
+## AtlasTexture would draw a quad of its region only and pick other texels).
 ## Null when the cells do not fit the clips, the pages or the frame.
 static func build_sheet_sequences(clips: Dictionary, cells_by_animation: Dictionary, pages: Array[Texture2D], frame_size: Vector2) -> SpriteFrames:
 	if not sheet_validation_errors(clips,cells_by_animation,pages,frame_size).is_empty(): return null
@@ -91,7 +100,7 @@ static func build_sheet_sequences(clips: Dictionary, cells_by_animation: Diction
 		var cells: Array = cells_by_animation[animation_name]
 		for index in range(cells.size()):
 			var cell: Array = cells[index]
-			frames.add_frame(animation_name,cropped_frame(pages[int(cell[0])],Rect2(cell[1],cell[2],cell[3],cell[4]),Vector2(cell[5],cell[6]),frame_size),
+			frames.add_frame(animation_name,SheetFrame.new(pages[int(cell[0])],Rect2i(int(cell[1]),int(cell[2]),int(cell[3]),int(cell[4])),Vector2i(int(cell[5]),int(cell[6])),Vector2i(frame_size)),
 				float(durations[index])*frames.get_animation_speed(animation_name)/1000.0)
 	return frames
 

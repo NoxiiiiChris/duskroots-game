@@ -15,7 +15,17 @@ static var light_travel := Vector3(0.5,-0.7,0.5).normalized()
 ## the ray keeps their ground shadow, so the shadow stays attached at the feet
 ## while the twin no longer overlaps the visible sprite.
 const CASTER_SHEAR := 0.25
+## The twin read through the frame reader (read_frames).
+const READER_SHADER := preload("res://art/shaders/character/dr_sprite_shadow_twin.gdshader")
 var source: AnimatedSprite3D
+## The twin's own frame reader (read_frames).
+var _reader: FrameReader
+## The source's, when the guard had to hand its body the frames.
+var _healed: FrameReader
+## The source's frame the guard last looked at, and whether it noted a body
+## that cannot show a sheet's frame.
+var _guarded: Texture2D
+var _noted := false
 
 static func attach(sprite: AnimatedSprite3D) -> SpriteSunShadow:
 	var twin := SpriteSunShadow.new()
@@ -29,6 +39,49 @@ static func attach(sprite: AnimatedSprite3D) -> SpriteSunShadow:
 	sprite.get_parent().add_child(twin)
 	twin.sync()
 	return twin
+
+## The twin casts the frame its sprite's shaders read (dr_frame_texel.gdshaderinc,
+## its own FrameReader) instead of its own copy of the sprite's texture: a
+## creature that shows sheets (SheetFrame, no texture of its own) needs it.
+func read_frames() -> ShaderMaterial:
+	if _reader!=null: return material_override as ShaderMaterial
+	var material := ShaderMaterial.new()
+	material.shader = READER_SHADER
+	material_override = material
+	_reader = FrameReader.attach(self)
+	_reader.add(material)
+	return material
+
+func _source_name() -> String:
+	return str(source.get_path()) if source.is_inside_tree() else str(source.name)
+
+func reads_frames() -> bool:
+	return _reader!=null
+
+## Guard for every creature that casts this shadow (fail-safe, performance
+## package 6s): a sprite showing a sheet's frame must have it read, or its body
+## draws nothing and its twin a square. The twin then reads through the reader;
+## a body whose shaders can read but were not handed the frame are handed it
+## from here on (noted once); a body that cannot is an error, noted once.
+func _guard() -> void:
+	var shown := FrameReader.shown_by(source)
+	if shown==_guarded: return
+	_guarded = shown
+	if not shown is SheetFrame: return
+	if _reader==null:
+		push_warning("SpriteSunShadow: %s shows a sheet's frame; its shadow twin reads it through the frame reader from now on" % _source_name())
+		read_frames()
+	var body := source.material_override as ShaderMaterial
+	if body!=null and body.get_shader_parameter(FrameReader.READER_UNIFORM)==true: return
+	if _healed==null and body!=null and FrameReader.reads(body.shader):
+		push_warning("SpriteSunShadow: %s shows a sheet's frame its body was not handed; it is handed through a FrameReader from now on" % _source_name())
+		_healed = FrameReader.attach(source)
+		_healed.add(body)
+		if body.next_pass is ShaderMaterial and FrameReader.reads((body.next_pass as ShaderMaterial).shader): _healed.add(body.next_pass as ShaderMaterial)
+		return
+	if _healed==null and not _noted:
+		_noted = true
+		push_error("SpriteSunShadow: %s shows a sheet's frame but its body cannot read it (CreatureSheets.READERS lists a kind whose shaders do not read through dr_frame_texel)" % _source_name())
 
 func _process(_delta: float) -> void:
 	sync()
@@ -46,6 +99,7 @@ func sync() -> void:
 	if sprite_frames!=null and sprite_frames.has_animation(source.animation):
 		if animation!=source.animation: animation = source.animation
 		frame = source.frame
+	_guard()
 	var yaw := Basis(Vector3.UP,CardinalFacing.SCREEN_YAW)
 	var size := source.scale
 	transform = Transform3D(Basis(yaw.x*size.x,(Vector3.UP+light_travel*CASTER_SHEAR)*size.y,yaw.z*size.z),source.position)

@@ -7,6 +7,7 @@ render_mode blend_add, unshaded, cull_disabled, depth_draw_never, specular_disab
 
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
+#include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
 
 // Unset (before the first frame is handed over) it draws nothing, never a white quad.
 uniform sampler2D frame_texture : source_color, filter_nearest, hint_default_transparent;
@@ -38,8 +39,10 @@ vec3 srgb_to_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
 
+// The frame is read through dr_frame_texel (frame_reader on: a Slime's frame of its own or sheet cell; off:
+// the sampler, as every other kind reads it).
 float is_crack(vec2 uv) {
-	vec4 c = texture(frame_texture, uv);
+	vec4 c = dr_frame_read(frame_texture, uv);
 	if (halo_source == 1) {
 		return step(0.5, c.a);
 	}
@@ -72,7 +75,7 @@ void fragment() {
 	falloff = ceil(falloff * halo_steps) / halo_steps;
 	if (halo_source == 1) {
 		// a ring round the body, not a veil over it
-		falloff *= 1.0 - step(0.5, texture(frame_texture, uv).a);
+		falloff *= 1.0 - step(0.5, dr_frame_read(frame_texture, uv).a);
 	}
 	ALBEDO = srgb_to_linear(element_tint.rgb) * halo_strength * falloff;
 	ALPHA = 1.0;

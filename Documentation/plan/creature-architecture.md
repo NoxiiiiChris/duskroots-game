@@ -205,3 +205,189 @@ sameness is not shown. Each point checked in the code here:
    identity for the Elementals' draws is a step of its own.
 
 Still open, asked with the first package: each kind's trait values.
+
+## 6. The look part, `CreatureLook`, and one frame format for every kind (user 2026-10-16)
+
+The user's aim (2026-10-16): the sprite-sheet system scalable and the same for
+every creature, so a new mob is added cleanly, "not something of its own for
+each mob". It becomes the **look** part of section 5 (thin base, composed
+parts). Its pilot, the Slime's sheets and the one texel reader, is built on
+`feature/sheets-6s` (package 6s; `Documentation/handover/package-6s-sprite-sheets.md`
+section 0).
+
+### 6.1 Where the kinds stand (READ, explorer inventory 2026-10-16, HEAD 4cde31362)
+
+- **Frame builders, four:** `FragmentMob.build_library` (the six fragment
+  mobs, the Slime, the projectiles; the only one that reads sheets),
+  `Moosling.build_library`, `Fadenfuchs.build_sprite_set` (splits clips into
+  enter/loop by `frame_maps`), `AncientLook.build_library`/`_add_strip`,
+  `fx_frames_of`, `layer_frames_of` (Ancients and Elemental pieces: strips of
+  cropped `AtlasTexture`s, frame 320-384, FX canvas 640-768).
+- **Frame formats, three:** a PNG a frame (fragment mobs, Moosling, fox,
+  projectiles), cropped strips (Ancients, Elementals), `SheetFrame` cells
+  (the Slime, sheets switched off by default).
+- **Hand-over to the shaders, three timings:** on a frame change (fragment
+  mobs, RockSplinter, Ancients' `_show_texture`, the Slime's `FrameReader`),
+  every `_process` (Moosling, fox, GelLump), per tick from a leader
+  (Elemental pieces); none for the unshaded IceShard and WebLump.
+- **Shaders:** crack glow + halo (fragment mobs, Moosling, fox, Ancients,
+  earth Elemental, RockSplinter crack only), palette ramp + halo (Slime,
+  GelLump), fire glow + fringe (flame Elemental); texel arithmetic in the
+  halo, the ramp's waves, `dr_creature_fire.gdshaderinc` and `dr_column_rows`
+  (the Ancients' FX ground depth). Only the ramp and the halo read through
+  `dr_frame_texel` today.
+- **Shared already:** `SpriteSunShadow` on every body, `ContactShadow`
+  (Ancients through `ActorFeet`), `CreatureFrameLoader` builders and
+  `CreatureLibraries` ownership, `KeyRamp` swaps, `element_tint`.
+- **Must be kept:** the look is partly simulation (section 4): clip progress,
+  library events, `clip_weight`, `animation_finished` (Moosling, fox) and
+  `height_px` per frame stay with each kind; pose-driven kinds (Slime,
+  Ancients, Elementals) keep `render_pose`/`present`/`show_part`; the FX
+  layer's ground-depth sorting, the fire uniforms and the fringe pass, the
+  Elemental stage's walk over the pass chain.
+
+### 6.2 The design (draft, to be read by Codex before it is built)
+
+1. **One export format.** Every creature export ships `library.json` and its
+   pages (`sheets.json`, `sheets/page_N.png`) from one packer
+   (`tools/blender_pixel/creature_sheets.py`), body clips, layers, FX and
+   ground sets alike. The Ancients' and Elementals' strips are repacked into
+   it: a new reviewed version of approved assets, with a dated backup outside
+   `game/`, the packer's pixel check and a window A/B (user 2026-10-16: one
+   format for all). The single frames stay beside the pages as the source.
+2. **One library builder.** One builder turns an export into its
+   `SpriteFrames` of `SheetFrame`s (or of single frames where a kind has no
+   pages yet, or the global switch is off): body clips, layers, FX and
+   ground sets, owned through `CreatureLibraries`, loaded by
+   `CreatureFrameLoader`. A kind's clip maps (the fox's enter/loop split)
+   become data in its `library.json`, not code. The four builders above are
+   replaced kind by kind and deleted with the kind that last needs them.
+3. **One look part, `CreatureLook`.** A composed part of `Creature`
+   (section 5): it builds the sprite(s) (body; FX and layers where the data
+   names them), the materials from the kind's look data in its `CreatureSpec`
+   (shader set: crack/halo, ramp/halo, fire/fringe; colours, ramps, glow,
+   `KeyRamp`, depth mode), a `FrameReader` per sprite, the sun shadow with
+   `read_frames` and its guard, the contact shadow. It never owns a clock:
+   it is told which clip and pose to show (`show(clip, pose)`) or follows the
+   sprite a kind plays; events and clip progress stay where each kind reads
+   them today.
+4. **One shader contract.** Every creature shader reads its frame through
+   `dr_frame_texel.gdshaderinc` (crack glow, halo, ramp, fire glow, fringe,
+   `dr_column_rows`, the twin), always on (the sampler path goes with the
+   last kind). `CreatureSheets.READERS` and the packer's `SHEET_READERS` go
+   too: a kind reads sheets when its look is `CreatureLook`. A source test
+   (as the builders' guard in `test_creature_frame_loader.gd`) refuses
+   creature code that hands a frame to a shader outside `CreatureLook`.
+5. **One gate for every kind.** `test_creature_sheets.gd` over every export
+   with pages (each page cell equals its frame, imports, margins against the
+   widest halo and FX reach); `capture_sheet_compare.gd` for any kind
+   (`--kind`), sheets against frames in one run (passes of different runs
+   differ where the shaders' `TIME` moves).
+
+### 6.3 Order and gates (user 2026-10-16)
+
+- Kind by kind in the order of section 5: the six fragment mobs and the
+  projectiles, Moosling and fox, the Slime (already on the reader), the
+  Elementals, the Ancients last. The player stays outside (its own pipeline,
+  `sprite_texture`), the projectiles come with their libraries.
+- Each kind: (a) onto `CreatureLook` with its golden trace (section 4) and a
+  window A/B against its old look in one run; (b) its pages packed, the
+  pixel test, a window A/B sheets against frames; (c) its sheets switched on
+  **only on the user's word for that kind**; a global switch stays as an
+  emergency stop.
+- The first package builds `CreatureLook`, the one builder and the shader
+  contract with the six fragment mobs as its first users; the Slime moves
+  onto it when its turn comes.
+
+### 6.4 Open (for Codex's read and the first package)
+
+- Whether one `CreatureLook` can serve the Elemental's pieces (a leader shows
+  every piece per tick) without changing their order of draws and lights
+  (`EffectLights`).
+- The FX layer's ground depth reads columns of the strip today
+  (`dr_column_rows` with the strip's texel size); on pages it must read the
+  cell's columns only.
+- Frame sizes above 96 (Eisschnepfe 320, Ancients 384, FX 768) give more
+  pages; the GPU's page size limit (2048) stays.
+- The guard of 6s (`SpriteSunShadow._guard`) stays until the source test of
+  6.2.4 holds every kind.
+
+### 6.5 Codex's read p (2026-10-16, `~/godot-build/readings/2026-10-16-look/codex_look_out.md`)
+
+The direction holds; 6.2 is not yet a contract that keeps behaviour. Checked
+by this session in the code (READ): the fire's noise counts texels of the
+strip (`dr_creature_fire.gdshaderinc:62`, `texel_size` = the strip's), so a
+repack moves the flicker pattern with identical RGBA; IceShard and WebLump
+draw with the sprite's built-in material (`mob_projectile.gd:83`), which
+cannot show a `SheetFrame`; `capture_sheet_compare.gd` quits with 0 also
+when shots differ (`:104`). Codex's further points, not all re-read here:
+
+- **Playback is simulation:** event time by `speed_scale`, clip end by
+  `is_playing()`, movement weights by `visual.frame`, `animation_finished`
+  with random draws (fox, Moosling). The look observes the sprite a kind
+  plays; it takes over no playback, signal or speed.
+- **Call sites stay:** no look tick of its own; each kind calls its look
+  where it presents today (Slime in `advance`, Ancients in `_process`,
+  Elemental columns and splinters in their physics ticks), keeping lift ->
+  sprite -> twin -> contact shadow.
+- **New nodes can shift later Elementals' draws** (`get_instance_id()` in
+  the entity id): compare more than one actor.
+- **`EffectLights` order:** no blanket re-registering of wishes each frame.
+- **Instance looks** (`KeyRamp` after the base dress, RockSplinter's ramp
+  from the ground, `KeyRamp.clear`): the look holds mutable instance values
+  and resets them fully on a change; materials are never shared between
+  individuals.
+- **Ground sets** are swapped at `present()` only; loading, building and
+  holding stay separate (`CreatureFrameLoader`, `CreatureLibraries`, the
+  Ancients' separate keys); pages are packed per ownership unit.
+- **The pilot's fallback gap:** a missing page fails in the loader, a cell
+  that does not fit falls back to single frames loaded synchronously on the
+  main thread; the choice of backend must be fixed before loading, for the
+  whole job.
+- **Interface:** `show(clip, pose)` is too small; the look needs (1) bind
+  (library + look profile, take over a playing sprite or build channels),
+  (2) `present(state)` per channel (frame, visibility, transform, instance
+  style, light and glow, wanted ground set; no time, no events), (3) release
+  and rebind (readers, lights, ownership). Fire cards (procedural quads)
+  are a channel without frames.
+- **Shaders:** the halo's `texel_size` is always 1/canvas; `dr_column_rows`
+  must count canvas rows through the bounded reader (FX canvas 640/768), in
+  a frame-bound scan of its own, not in the include the player and the
+  procedural FX share; all three fire passes get the same frame and the same
+  effect coordinates; old cropped strips need an adapter or stay on the old
+  path until their repack.
+- **Format additions:** named channels (body, layers, FX; ground/`own`),
+  canvas, pivot and role per channel, explicit empty poses and missing
+  channels, source clip and pose per played pose (the fox), ownership units
+  and page dependencies, a versioned contract with content identity, and
+  where needed the old effect coordinates. Events, cues and `visible_px`
+  stay in `library.json`. The Ancients' single frames come from
+  `build/sprites/...` at export: the repack names its exact sources.
+- **Bruchsicher:** a release state per kind and verified output (off by
+  default) replaces `READERS`; the whole material chain is validated before
+  a `SheetFrame` is bound; a shader that cannot read needs a known loaded
+  fallback, not only a warning; diagnosis once per export and generation;
+  gates find new exports by themselves and fail on a picture difference;
+  separate comparisons old look -> new look and frames -> pages; streaming
+  cases (cold start, failure, release while loading, re-entry, several
+  owners).
+- **Smallest first package (Codex):** the contract (channels, style,
+  material chain, load result) with small fixtures for the hard cases;
+  `CreatureLook` for the body path with sheets off; the shared builder on
+  the existing single frames; the six fragment kinds one by one (trace, A/B,
+  commit) and the projectiles with their makers; packing and release per
+  kind only after that. Fire, strips and Ancients in their later packages,
+  expressible by the contract from the start.
+
+### 6.6 The user's decisions after read p (2026-10-16, AskUserQuestion)
+
+1. **Fire keeps its pattern exactly:** every frame carries its old effect
+   coordinates (the strip texel its canvas began on), so the flicker stays
+   bit-identical after the repack; no new review of the flame for this.
+2. **The emergency stop acts at the next load** of a kind's library (a
+   restart or streaming), not live.
+3. **The first package is Codex's cut (6.5, last point):** the contract
+   with fixtures; `CreatureLook` for the body path with sheets off; the
+   shared builder on today's single frames; the six fragment kinds one by
+   one (trace, window A/B, commit) and the projectiles with their makers;
+   packing and release per kind afterwards, each on the user's word.

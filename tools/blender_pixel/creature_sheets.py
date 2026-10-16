@@ -26,7 +26,7 @@ of new pages, `--pin-import` switches off the editor's 3D detection in their .im
 mipmaps. The game's test refuses a page imported otherwise.
 
 `--forms` packs the plain export and every form folder beside it (library.json "forms"). Only a kind whose
-game code reads its frames by the sheet's texel grid may be packed (SHEET_READERS).
+game code reads its frames through the one texel reader may be packed (SHEET_READERS).
 """
 from __future__ import annotations
 
@@ -46,8 +46,9 @@ SCHEMA = 1
 MARGIN = 4
 # The widest and tallest a page gets: the size every GLES3 / WebGL2 device takes.
 PAGE = 2048
-# Kinds whose game code reads a shown frame through SpriteAnimationSystem.frame_grid (the sheet's texel
-# grid in its shaders). A kind joins with that change, never before.
+# Kinds whose game code reads every shown frame through SpriteAnimationSystem.read_frame (body, halo and
+# shadow twin on the frame's whole canvas; the game's CreatureSheets.READERS). A kind joins with that change,
+# never before.
 SHEET_READERS = {"slime"}
 
 

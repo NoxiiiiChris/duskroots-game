@@ -5,7 +5,55 @@ Branch `feature/perf-streaming`, worktree `.claude/worktrees/perf-streaming`.
 Labels: VERIFIED (read or measured by this session, with where), LIKELY
 (reasoned, not measured), UNVERIFIED (not checked).
 
-## 1. Where it stands
+## 0. Update 2026-10-16: the A/B differences found and fixed
+
+Session `5b64321e` (branch `feature/sheets-6s`). Measured in three window runs
+on the user's word (readings `~/godot-build/readings/2026-10-15-sheets/`:
+`probes_run1.report.txt`, `probes_run2.report.txt`, `gate.log`,
+`gate.report.txt`):
+
+- Cause (VERIFIED, one-variable probes, since removed: `tests/sheet_probe.gd`
+  in `34e1cbe63`): a cropped AtlasTexture draws a quad of its region only.
+  (1) Its shadow twin rasterises differently into the shadow map: with the
+  twins casting nothing the differing pixels fell from 2,272 to 116 by day,
+  so about 95 %, all 1-2 colour steps. (2) Below one screen pixel a texel its
+  float UVs land on the other side of a texel boundary: unlit raw texels
+  differ in 28-96 pixels a shot, the texel id off by exactly one in one axis
+  (240 of 272, 160 of 164), none at one pixel a texel. The halo pass is a
+  minor amplifier, the glow wave nothing.
+- Fix (`22a89d1d6`): a sheet's frame is a `SheetFrame` of the frame's canvas,
+  and body, halo and shadow twin read it through one integer texel reader
+  (`dr_frame_texel.gdshaderinc`, `SpriteAnimationSystem.read_frame`,
+  `SpriteSunShadow.read_frames`); `frame_grid`, `frame_px` and
+  `frame_origin` are gone; `CreatureSheets.READERS` keeps every other kind on
+  its single frames.
+- Art gate (VERIFIED, window 2026-10-16): sheets, frames and sheets again
+  identical in all six shots. Against the frames of the run before the fix
+  only what moves with the shaders' clock differs (the magma and core glow
+  waves, the player's glow): each run stops `TIME` at another moment
+  (LIKELY, by where the pixels lie).
+- Cost: a Slime from sheets draws its whole canvas again, as a frame of its
+  own does (LIKELY no change against the frames; not measured); the twin has
+  a shader of its own; the pages and their memory are unchanged.
+- `CreatureSheets.enabled` is still `false`: switching it on is the user's
+  word (asked 2026-10-16: it stays off).
+- Shared for every kind (user 2026-10-16, "first the shared building
+  block"): `FrameReader` (`game/scripts/presentation/frame_reader.gd`) hands
+  a sprite's materials the frame it shows on the sprite's own signals (frame,
+  animation, frames changed), so a kind that plays its clips needs no hook;
+  it refuses a material whose shader does not read through
+  `dr_frame_texel`. `SpriteSunShadow` reads through its own FrameReader
+  (`read_frames`) and guards every creature it shadows: a sprite showing a
+  `SheetFrame` gets a reading twin, a body that can read but was not handed
+  the frame is healed (warning), one that cannot is an error, once. The
+  Slime uses both. Test: `game/tests/test_frame_reader.gd`.
+- Next (user 2026-10-16): one look part and one frame format for every
+  kind, `Documentation/plan/creature-architecture.md` section 6 (the look
+  part of the creature architecture; Ancients and Elementals repacked into
+  the sheet format; each kind's sheets on only on the user's word for it;
+  projectiles in, the player out).
+
+## 1. Where it stands (2026-10-13)
 
 - The sheets are built and committed, and **switched off**:
   `CreatureSheets.enabled` is `false`
@@ -189,14 +237,16 @@ waves, the shadow twin, texture uploads. That is the A/B capture's job.
 
 ## 8. What another kind needs
 
-- Its display code must read the shown frame through
-  `SpriteAnimationSystem.frame_grid` wherever a shader uses texels:
-  `FragmentMob._process` sets `frame_texture` on the crack glow and halo
-  materials and `texel_size` once from `frame_size` in `_ready`; with sheets
-  `texel_size` must follow the page. Also `MobProjectile`, `GelLump`,
-  `Moosling`, `Fadenfuchs`, the cave creatures, the Elementals
-  (`ElementalPiece._frames_of`). UNVERIFIED which of them use texel-space
-  shader maths; read each before packing.
+- (2026-10-16) Every shader that shows its frame must read it through
+  `dr_frame_texel.gdshaderinc` (`dr_frame_read`), and its display code must
+  hand the frames through a `FrameReader` (`attach(sprite)`, `add(material)`
+  for body and every pass) and `sun_shadow.read_frames()`, instead of
+  setting `frame_texture` itself. Places that set it today:
+  `FragmentMob._process` (crack glow and halo), `WorldSpriteLight.sync`
+  (Fadenfuchs, Moosling), `GelLump._show_frame`, `ElementalPiece`, the cave
+  creatures. UNVERIFIED which further shaders read texels; read each before
+  packing. Then add the kind to `CreatureSheets.READERS` and the packer's
+  `SHEET_READERS` (the test holds them equal).
 - **Trap:** `Moosling.build_library` and `Fadenfuchs.build_sprite_set` build
   their frames themselves and ignore `CreatureSheets`, while the loader's
   `frame_paths` follows the sheets. A `sheets.json` in their folders would
