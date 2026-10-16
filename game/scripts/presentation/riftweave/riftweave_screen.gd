@@ -96,6 +96,7 @@ func configure(owner_app: Node, source: RiftweaveTree, zoom: float) -> void:
 			detail.name = "Detail"
 			add_child(detail)
 			detail.configure(art,tree,page.nodes)
+			RiftweaveTexts.warm(tree)
 	if art.valid:
 		_core_x = art.socket(RiftweaveTree.CORE).x*RiftweaveArt.TEXEL
 		focus.configure(tree,art)

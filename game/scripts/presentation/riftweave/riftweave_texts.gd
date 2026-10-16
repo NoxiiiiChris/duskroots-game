@@ -21,6 +21,16 @@ const LINE_SIZE := 18
 const NAME_OFFSET := Vector2(42.0,-30.0)
 const NAME_SIZE := 18
 const OUTLINE := 4
+## Every size the screen's words are drawn at (page, strip, panel and its
+## sides, input lines), each with and without OUTLINE. Their glyphs are
+## rastered at the app's start (warm), never at a first opening (6f reading
+## 2026-10-16: the first detail page rastered 356 glyphs in a 22 ms frame).
+const SIZES := [15,16,17,18,19,20,21,22,24,28,30]
+## What the code fills into the tree's texts besides words: digits, decimal
+## marks and signs, and the brackets of an input shown by its label.
+const FILLED := "0123456789,.:/+-%[]"
+## The size the texts are shaped at to find their glyphs (a glyph's index is the same at every size).
+const SHAPE_SIZE := 16
 ## The rune script's spacing in glyph pixels (the codex pixel font's).
 const RUNE_GAP := 1.0
 const RUNE_SPACE := 3.0
@@ -28,11 +38,53 @@ const INK := RiftweaveArt.INK
 const PALE := RiftweaveArt.PALE
 const ROMAN := ["","I","II","III","IV","V","VI"]
 
+## Whether the screen font's glyphs are rastered (once per app; the font's cache is shared).
+static var _warm := false
+
 var art: RiftweaveArt
 var tree: RiftweaveTree
 var progress: RiftweaveProgress
 var focus := RiftweaveTree.CORE
 var _accent := PALE
+
+## Rasters the glyphs of every text the screen draws into the screen font's
+## cache, both weights, every size of SIZES with and without OUTLINE, once
+## per app, with the app's UI: a first draw of the words finds them. The texts
+## are `source`'s, the elements' names, the marks the pages put between words
+## and FILLED; shaping them finds the glyphs a character alone does not
+## (ligatures). A character the font lacks has no glyph to raster.
+static func warm(source: RiftweaveTree) -> void:
+	if _warm: return
+	_warm = true
+	var texts := PackedStringArray([FILLED,RiftweavePanel.DOT,RiftweaveStrip.DOT,RiftweaveSides.ARROW,RiftweaveSides.QUOTE])
+	texts.append_array(PackedStringArray(ROMAN))
+	for element: String in RiftFx.STYLES:
+		if not element.is_empty() and element!=RiftFx.OUT_OF_REACH: texts.append(DuskrootLocale.t("ELEMENT_"+element.to_upper()))
+	for value: Variant in [source.title,source.branches,source.nodes,source.spells,source.forms,source.lenses,source.core_ranks,source.spell_levels,source.strings]:
+		_collect(value,texts)
+	var text := " ".join(texts)
+	var server := TextServerManager.get_primary_interface()
+	for font: Font in [Typography.SCREEN_REGULAR,Typography.SCREEN_BOLD]:
+		var shaped := server.create_shaped_text()
+		server.shaped_text_add_string(shaped,text,font.get_rids(),SHAPE_SIZE)
+		var glyphs := {}   # font RID -> {glyph index: true}
+		for glyph: Dictionary in server.shaped_text_get_glyphs(shaped):
+			if int(glyph.index)>0 and (glyph.font_rid as RID).is_valid():   # a missing character keeps its code point and no font
+				(glyphs.get_or_add(glyph.font_rid,{}) as Dictionary)[int(glyph.index)] = true
+		server.free_rid(shaped)
+		for rid: RID in glyphs:
+			for size: int in SIZES:
+				for outline: int in [0,OUTLINE]:
+					for index: int in glyphs[rid]: server.font_render_glyph(rid,Vector2i(size,outline),index)
+
+## Every string inside `value` (the tree's nested texts) appended to `into`.
+static func _collect(value: Variant, into: PackedStringArray) -> void:
+	match typeof(value):
+		TYPE_STRING: into.append(value)
+		TYPE_DICTIONARY:
+			for key: Variant in value: _collect(value[key],into)
+		TYPE_ARRAY:
+			for item: Variant in value: _collect(item,into)
 
 func configure(source: RiftweaveArt, nodes: RiftweaveTree) -> void:
 	art = source

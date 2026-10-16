@@ -1,6 +1,6 @@
 {
  "data": "riftweave.json",
- "sha256": "f5e82989c486a5f1e5461049138c8e89a60bf5569e01f4a9d35e877b3926a586",
+ "sha256": "810237727b11cbcae154d745dade51409bf99723c7323f5d2ccfc93c8a898451",
  "art": {
   "file": "game/assets/runtime/ui/riftweave/v1/roots.json",
   "sha256": "aac9fe7f827586df6257251820282a851b97df0f364b26235aa0f1611c7695e0"
@@ -9,10 +9,10 @@
   "tools/blender_pixel/ui/energy_tree/tree.json": "ada21b87f45906862a7cf8ade89b6c9099e970ccf9567bac2ceec242bac9f0f6",
   "tools/blender_pixel/ui/energy_tree/branches/bind.json": "15219f9789c81254fa03bb73088b87bddf67dc3bc0508fd49c08b4125408fa3f",
   "tools/blender_pixel/ui/energy_tree/branches/body.json": "95ce1ab37b26a9d40d36a428b6be38aede08bb941d1be10d9abf940c78986042",
-  "tools/blender_pixel/ui/energy_tree/branches/dissolve.json": "b06dbd306c450a946aa49dab7af9c274ecf71d4ea3e7abab6be1b3ba147a44cc",
-  "tools/blender_pixel/ui/energy_tree/branches/fight.json": "dbb2cf532b3d306a0c3ea5d2e7fec239a8b742ca524c6d26b631c590984b3e3e",
+  "tools/blender_pixel/ui/energy_tree/branches/dissolve.json": "b078ca6c592351d6004cfee3e850e4eb344c0eb11ac5a7c4af50f66cb795f804",
+  "tools/blender_pixel/ui/energy_tree/branches/fight.json": "c50e8b5716879308f346d41e2753e19e7748d49d810efc695f17d415fc52247a",
   "tools/blender_pixel/ui/energy_tree/branches/resonance.json": "6a64d2ebc7f7e2dc77e50ee404baaf3037f27776c40b7c0db6a6ecb20bc39236",
-  "tools/blender_pixel/ui/energy_tree/branches/shape.json": "4d4845eb014e6d4b41fe995a39cabfc2250fafe80bcc5998f50996ef49d9815d",
+  "tools/blender_pixel/ui/energy_tree/branches/shape.json": "3dc332dd4c1dac2c3c615a2253f0cb2e3c7239c549f426dafa92506a817ec9a7",
   "tools/blender_pixel/ui/energy_tree/spells/break_wave.json": "423fc29fbf766463f4fb0326d3c0e0c38d9b2fcd92892e5e2dfaeec20cae1d6e",
   "tools/blender_pixel/ui/energy_tree/spells/discharge.json": "0a3436467988c55bb7c098127d9d4bef788bcbe84b1d3d456b36878c2c62a166",
   "tools/blender_pixel/ui/energy_tree/spells/earth_thrust.json": "87145153305813e1809f30cf686ddb22e5135849b072063047ecc7ba41d8a227",

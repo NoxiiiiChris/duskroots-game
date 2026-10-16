@@ -327,7 +327,7 @@
       "en": "Arm's Length"
      },
      "text": {
-      "de": "Reichweite des Werkzeugs 7 → 9 m.",
+      "de": "Reichweite des Werkzeugs von 7 auf 9 m.",
       "en": "Tool range 7 to 9 m."
      }
     },
@@ -849,7 +849,7 @@
       "en": "Separate"
      },
      "text": {
-      "de": "Verfeinerte Stoffe lösen sich in eine ihrer Zutaten zurück (Ziegel → Stein).",
+      "de": "Verfeinerte Stoffe lösen sich in eine ihrer Zutaten zurück (aus Ziegel wird Stein).",
       "en": "Refined substances revert to one of their ingredients (brick to stone)."
      }
     },
@@ -955,7 +955,7 @@
       "en": "Gleaming"
      },
      "text": {
-      "de": "Schaden 30, Reichweite 1,9 → 2,3 m.",
+      "de": "Schaden 30, Reichweite von 1,9 auf 2,3 m.",
       "en": "Damage 30, range 1.9 to 2.3 m."
      }
     }
