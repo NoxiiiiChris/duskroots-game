@@ -111,6 +111,18 @@
   "en": "Growing, fading and returning.",
   "de": "Wachsend, vergehend und wiederkehrend."
  },
+ "ELEMENT_SUN": {
+  "en": "Sun",
+  "de": "Sonne"
+ },
+ "ELEMENT_MOON": {
+  "en": "Moon",
+  "de": "Mond"
+ },
+ "ELEMENT_STAR": {
+  "en": "Star",
+  "de": "Stern"
+ },
  "ELEMENT_WATER": {
   "en": "Water",
   "de": "Wasser"
@@ -666,6 +678,62 @@
  "SET_CONTROLLER_NOTE": {
   "en": "Controller: stick / d-pad move · A jump · X interact · Y sit · RB run · Start menu. The attack stays on the mouse.",
   "de": "Controller: Stick / Steuerkreuz bewegen · A springen · X interagieren · Y sitzen · RB rennen · Start Menü. Angriff bleibt auf der Maus."
+ },
+ "SET_DEV_SPELLS": {
+  "en": "Test spells (developer)",
+  "de": "Zauber testen (Entwickler)"
+ },
+ "SET_DEV_SPELLS_NOTE": {
+  "en": "Opens the mode Magic before its phase: every spell of the first set and every element of the bolt.",
+  "de": "Öffnet den Modus Magie vor seiner Phase: alle Zauber des ersten Satzes und jedes Element des Bolzens."
+ },
+ "WHEEL_LAYER_SPELLS": {
+  "en": "Spells",
+  "de": "Zauber"
+ },
+ "WHEEL_LAYER_ELEMENT": {
+  "en": "Element",
+  "de": "Element"
+ },
+ "SPELL_ELEMENT_BOLT": {
+  "en": "Element Bolt",
+  "de": "Elementbolzen"
+ },
+ "SPELL_DISCHARGE": {
+  "en": "Rift Discharge",
+  "de": "Rissentladung"
+ },
+ "SPELL_RIFT_SHIELD": {
+  "en": "Rift Shield",
+  "de": "Rissschild"
+ },
+ "SPELL_EMBER_BREATH": {
+  "en": "Ember Breath",
+  "de": "Glutatem"
+ },
+ "SPELL_EARTH_THRUST": {
+  "en": "Earth Thrust",
+  "de": "Erdstoß"
+ },
+ "SPELL_BREAK_WAVE": {
+  "en": "Break Wave",
+  "de": "Bruchwelle"
+ },
+ "SPELL_COMING": {
+  "en": "Still being built",
+  "de": "Noch im Bau"
+ },
+ "SPELL_COOLDOWN": {
+  "en": "Not ready yet",
+  "de": "Noch nicht bereit"
+ },
+ "SPELL_ELEMENT_REFUSED": {
+  "en": "This element cannot be cast",
+  "de": "Dieses Element ist nicht wirkbar"
+ },
+ "SPELL_NO_ART": {
+  "en": "Its look is still missing",
+  "de": "Sein Aussehen fehlt noch"
  },
  "SET_DAMAGE_NUMBERS": {
   "en": "Damage numbers",

@@ -87,6 +87,7 @@ func advance_actor(actor: String, delta: float, wants_sprint: bool, playing: boo
 	var allowed := world.exert(actor,delta,wants_sprint)
 	if playing:
 		world.tick_effects(actor,delta)
+		world.spells.tick(actor,delta)
 		if in_water: world.water_tick(actor)
 		var exposed := float(_cold_exposure.get(actor,0.0))+delta if in_cold_air and world.cold_out() else 0.0
 		_cold_exposure[actor] = minf(exposed,COLD_EXPOSURE_SECONDS)

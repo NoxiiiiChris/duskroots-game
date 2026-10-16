@@ -150,6 +150,7 @@ func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D,
 	contact = ActorContact.new(motion,motion.body_radius,ground)
 	contact.at_ease.assign(homely)
 	motion.hit_handler = take_hit
+	motion.steady_handler = take_steady
 	Footfalls.follow(motion,contact,motion.footfall_weight())
 	contact.touched_down.connect(_on_touched_down)
 	motion.play_spawn()
@@ -202,6 +203,11 @@ func _lane(to_target: Vector3) -> Dictionary:
 
 ## It dies and melts where it stands; `away`: nobody killed it, its time of
 ## day is over (it melts quietly and tells `faded`).
+## Damage over time from its status (ActorContact): no hurt reaction.
+func take_steady(amount: float, element: String) -> void:
+	if state==State.DEAD: return
+	if entity.damage(amount,element,true): _die()
+
 func _die(away: bool = false) -> void:
 	fading = away
 	state = State.DEAD

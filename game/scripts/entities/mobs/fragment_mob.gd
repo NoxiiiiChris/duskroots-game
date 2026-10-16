@@ -376,6 +376,13 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	else: _flinch()
 	return dealt
 
+## Damage over time it took from a blow (a burn, a poison: ActorContact's
+## status), by its resistances; it never flinches or turns from it.
+func take_steady(amount: float, element: String) -> void:
+	if not alive(): return
+	var dealt := amount*damage_factor(element)
+	if dealt>0.0 and entity.damage(dealt,element,true): _die()
+
 ## Lava burns a mob on the ground like the player (DuskrootWorld.LAVA_DPS),
 ## scaled by its flame factor (the Glutkaefer is immune).
 func _lava(delta: float) -> void:

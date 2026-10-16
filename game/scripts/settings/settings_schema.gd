@@ -40,6 +40,7 @@ static func definitions() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	result.append({"id":"general/language","category":"general","type":"enum","default":"system","options":LANGUAGES,"label":"SET_LANGUAGE"})
 	result.append({"id":"general/damage_numbers","category":"general","type":"bool","default":true,"label":"SET_DAMAGE_NUMBERS"})
+	result.append({"id":SpellsDevSettingsAdapter.SETTING,"category":"general","type":"bool","default":false,"label":"SET_DEV_SPELLS"})
 	for action: String in REBINDABLE:
 		result.append({"id":"controls/"+action,"category":"controls","type":"binding","default":default_binding(action),"label":ACTION_LABELS[action]})
 	result.append({"id":"controls/stick_deadzone","category":"controls","type":"float","default":0.25,"min":0.05,"max":0.6,"label":"SET_DEADZONE"})

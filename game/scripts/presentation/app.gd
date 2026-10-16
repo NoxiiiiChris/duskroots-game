@@ -126,8 +126,9 @@ func _ready() -> void:
 	quality_adapter = GraphicsQualitySettingsAdapter.new()
 	display_adapter = DisplaySettingsAdapter.new(get_window())
 	var hud_sizes := HudScaleSettingsAdapter.new()
+	var spells_adapter := SpellsDevSettingsAdapter.new()
 	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),display_adapter,quality_adapter,
-		hud_sizes])
+		hud_sizes,spells_adapter])
 	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
 		catalogue_root = "user://duskroot_test_runs/worlds"
 	catalogue = WorldCatalogue.new(catalogue_root)
@@ -183,6 +184,7 @@ func _ready() -> void:
 	session = DuskrootSession.new()
 	add_child(session)
 	session.configure(self)
+	spells_adapter.bind(session)
 	spaces = WorldSpaces.create(self)
 	add_child(spaces)
 	get_tree().auto_accept_quit = false

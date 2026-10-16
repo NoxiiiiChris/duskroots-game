@@ -266,6 +266,11 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	if taken>0.0: _voice.hurt(self)
 	return taken
 
+## Damage over time from its status (ActorContact); never defeated by it
+## either (EnduringVitals).
+func take_steady(amount: float, element: String) -> void:
+	if vitals!=null: vitals.take(amount,element)
+
 ## Whether a blow of `source` passes it by (WorldImpacts): a companion's player's.
 func spared_by(source: Node) -> bool:
 	return vitals!=null and vitals.spares(source,player)

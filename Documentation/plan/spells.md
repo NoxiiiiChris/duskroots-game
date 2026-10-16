@@ -154,11 +154,19 @@ the spells already have a JSON source and behaviour inside resources breaks
 
 - **Data**: `game/data/spells/combat.json`, keyed by spell id: cost (casts per
   pool), cooldown, cast archetype, `move` per phase, damage, reach, speed,
-  status riders. A test checks every id against the Rissgeflecht source.
-  `SpellBook` loads it into typed `SpellSpec`s.
+  status riders, and per kind the values it cannot work without
+  (`SpellSpec.REQUIRED`). A test checks every id against the Rissgeflecht
+  source; the bolt is the one core spell beside them and gets its tree entry
+  with the Rissgeflecht's own work (the tree source is that session's).
+  `SpellBook` loads it into typed `SpellSpec`s; names are `SPELL_<ID>` texts.
+- **Developer switch**: the setting `general/dev_spells`
+  (`SpellsDevSettingsAdapter`) reaches the host's `DuskrootSession`, which
+  hands it to `SpellAuthority.unlocked` of every world it opens; the wheel
+  reads it there (one source).
 - **Body**: `PlayerCast`, built like `PlayerStrike`: phases in, hold, release,
   recover; contact and cancel from `clip_phases`; `root` through
-  `PlayerStillness`, `slow` through a speed factor; a missing clip fails
+  `action_locked` like the strike, `slow` through a speed factor (with the
+  charge spells); a missing clip fails
   closed.
 - **Simulation**: `SpellCaster` spends rift energy
   (`DuskrootWorld.spend_rift_energy`), keeps cooldowns and deals blows through
@@ -189,19 +197,26 @@ the spells already have a JSON source and behaviour inside resources breaks
 Codex read this spec against the code (read-only); the findings below were
 checked by the main session and bind the build.
 
-- **Authority**: a cast is {actor id, cast id, spell, element, origin, target,
-  tick}; the host checks unlock, cost, cooldown and target. Hold, release,
-  cancel, the shield's state and a projectile's state are authoritative
-  state, not presentation (`duskroot_world.gd:248-303` mutates without a
-  network check today).
+- **Authority**: a cast is {id, actor, spell, element, origin, target, at
+  (the world's elapsed time)}; the host checks unlock, cost, cooldown and
+  target (`SpellAuthority.begin`). The release at the contact frame is its
+  own authoritative step (`SpellAuthority.release`: once per cast, from near
+  where the actor stands, level heading); the spell follows that release,
+  never the body's live state. Hold, cancel, the shield's state and a
+  projectile's state are authoritative state, not presentation
+  (`duskroot_world.gd:248-303` mutates without a network check today).
 - **Spell blows** set `source` = the player and `player` = false like the
   slash (`rift_tool_fight.gd`); the blow's `player` flag says who may be hit,
   not who struck.
-- **Creatures take no status today**: `WorldImpacts._hit_body` passes damage,
-  origin, element, push and attacker only (`world_impacts.gd:163-167`). Riders
-  and staggers on creatures need an effect receiver per creature kind on the
-  `StatusEffects` data model, never a blanket base method that skips today's
-  immunities.
+- **Creature status (built in package 4)**: one receiver in `ActorContact`
+  (`status`, `take_effects`, `status_pace`): a body takes status only when it
+  has its own damage-over-time rule (`take_steady`; Ancients have none and
+  take none), none of an element it is immune to (`damage_factor`); its pace
+  follows the slow, a stagger holds it (Elementals read `status_pace` in
+  `move`), damage over time goes through `take_steady` (an Elemental's shell
+  shares it like a blow); the tick runs once per physics frame. Only blows
+  marked `status_mobs` (spells, what a spell sends back) set it, and only
+  where the hit itself landed: the mobs' own blows stay as they were.
 - **Shield, one decision**: in `_hit_player`, after the authority check and
   before damage, decide pass, block or parry once and use the shield up
   atomically; skip only the player's consequences, keep creatures, the dent
@@ -220,9 +235,12 @@ checked by the main session and bind the build.
   unhurt creatures, a harmless ground landing, and their riders (ice chill, gel
   element and effects, rock shape, web slow).
 - **Bolt collision**: `bystanders()` is no projectile collision (it drops
-  fliers, sorts by nothing); the bolt and a reflected projectile get a bounded
-  segment and height check with one first hit. Rissentladung's line of
-  constant width is a new blow shape beside circle and arc.
+  fliers, sorts by nothing); the bolt and a reflected projectile sweep their
+  segment (`MobProjectile._first_creature`: first along the way, a flier at
+  its `altitude`), what is solid shortens the segment first, and the blow
+  lands from where the projectile is on that body only (`only`, `sure`).
+  Rissentladung's line of constant width is a new blow shape beside circle
+  and arc.
 - **Root and slow**: root is a `CAST` input reason (`block_input`), never
   `hold_physics` (it stops the whole body tick, gravity and the cast's own
   progress). Slow is a cast speed factor (neutral 1) on the wanted motion
@@ -254,9 +272,11 @@ checked by the main session and bind the build.
   material on a quad; the flipbook and shield materials per element are added
   to the warm-up explicitly. "No compile in a fight" holds only after the
   count run.
-- **Pools**: a pool has a contract (prepared once, activated and reset fully,
-  deactivated), runs dry before paying, and stays apart from the mob
-  projectiles until their regressions stand. Trails respect the shared 1536
+- **Pools**: a pool has a contract (prepared once when Magie is first
+  prepared, activated and reset fully, deactivated), runs dry before paying,
+  and stays apart from the mob projectiles; their regressions stand in
+  `test_spell_bolt` (each of the four kinds). A death, a tumble or a scripted
+  move ends a running cast like the strike. Trails respect the shared 1536
   particles (rate and life bounded).
 - **Wheel**: `LAYERS` alone unlocks nothing (`mode_wheel.gd:16,72-73`;
   `RiftToolWheel.sync` replaces every list); the setting goes through the

@@ -141,7 +141,8 @@ const SCREEN_PAD := 4.0
 
 const MODE_KEYS := {ModeWheel.BUILD:"WHEEL_MODE_BUILD",ModeWheel.FIGHT:"TOOL_MODE_FIGHT",ModeWheel.MAGIC:"WHEEL_MODE_MAGIC",ModeWheel.BIND:"TOOL_MODE_BIND"}
 const LAYER_KEYS := {ModeWheel.WORK:"WHEEL_LAYER_WORK",ModeWheel.TEMPLATE:"WHEEL_LAYER_TEMPLATE",ModeWheel.MATERIAL:"WHEEL_LAYER_MATERIAL",
-	ModeWheel.BUILDS:"WHEEL_LAYER_BUILDS",ModeWheel.FURNISH:"WHEEL_LAYER_FURNISH",ModeWheel.FORM:"WHEEL_LAYER_FORM"}
+	ModeWheel.BUILDS:"WHEEL_LAYER_BUILDS",ModeWheel.FURNISH:"WHEEL_LAYER_FURNISH",ModeWheel.FORM:"WHEEL_LAYER_FORM",
+	ModeWheel.SPELLS:"WHEEL_LAYER_SPELLS",ModeWheel.ELEMENT:"WHEEL_LAYER_ELEMENT"}
 const BUILD_ICONS := {"core":"bld_core","door":"bld_door","window":"bld_window","fence":"bld_fence","chest":"bld_chest",
 	"plate":"bld_plate","roof_gable":"roof_gable","roof_hip":"roof_hip",
 	# A4.5 placeholders until the GPT icons are reviewed.
@@ -150,6 +151,11 @@ const BUILD_ICONS := {"core":"bld_core","door":"bld_door","window":"bld_window",
 const DISC_PREFIX := {ModeWheel.WORK:"work_",ModeWheel.TEMPLATE:"tpl_",ModeWheel.MATERIAL:"mat_",ModeWheel.BUILDS:"bld_",ModeWheel.FURNISH:"furn_"}
 const MODE_DISC := "mode_"
 const LAYER_DISC := "layer_"
+## The element discs (AbilityIcons): the Element layer's entries.
+const ELEMENT_DISC := "element_"
+## Stand-ins until the Magie layers and the bolt have discs of their own
+## (spells.md §7: the bolt's icon comes through the duskroot-icons skill).
+const LAYER_STAND_IN := {ModeWheel.SPELLS:"mode_magic"}
 
 var tool: RiftTool
 ## Physical pixels per HUD unit (the tool layer cancels the engine's
@@ -311,7 +317,7 @@ func _draw_layers(c: Vector2, wheel: ModeWheel, list: String, alpha: float) -> v
 		var id := str(layers[index])
 		var at := _at(c,POINTER_DEG+(index-(layers.size()-1)*0.5)*TAB_STEP_DEG,TAB_RADIUS)
 		var shade := shades[index]
-		WheelChain.draw_half(self,AbilityIcons.texture(LAYER_DISC+id,tool.element),at,_pixel,alpha*shade)
+		WheelChain.draw_half(self,AbilityIcons.texture(layer_disc(id,tool.element),tool.element),at,_pixel,alpha*shade)
 		WheelChain.draw(self,WheelChain.SMALL,at,_pixel,alpha*minf(1.0,shade+SOCKET_LIFT))
 		if id==list: draw_arc(at,TAB_RING,0.0,TAU,ARC_POINTS*2,Color(SELECT,alpha),RIM)
 
@@ -343,7 +349,7 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 		var place := float(_away(index,chosen,items.size()))+offset
 		var blocked := not tool.dial.blocked(list,id).is_empty()
 		# Every entry is a disc: in the player's element colour, a material in its own.
-		var picture := AbilityIcons.texture(entry_disc(list,id),tool.element)
+		var picture := AbilityIcons.texture(entry_disc(list,id,tool.magic.cast_element()),tool.element)
 		# A disc that cannot be used is dimmed by its own state, not by its alpha.
 		var shade := _slot_shade(place,index==chosen)*(BLOCKED_ALPHA if blocked and picture==null else 1.0)
 		if shade<=0.0: continue
@@ -365,10 +371,21 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 	var side := Vector2(-out.y,out.x)
 	draw_colored_polygon(PackedVector2Array([tip,tip+out*MARKER_LENGTH+side*MARKER_HALF,tip+out*MARKER_LENGTH-side*MARKER_HALF]),Color(SELECT,alpha))
 
-## The ability icon (AbilityIcons) of entry `id` of list `list`.
-static func entry_disc(list: String, id: String) -> String:
-	if list==ModeWheel.MATERIAL: return RiftUiArt.ingredient(id)
-	return id if list==ModeWheel.FORM else str(DISC_PREFIX.get(list,""))+id
+## The ability icon (AbilityIcons) of entry `id` of list `list`. A spell
+## without a disc of its own (the bolt) shows its element's disc meanwhile.
+static func entry_disc(list: String, id: String, element: String = "") -> String:
+	match list:
+		ModeWheel.MATERIAL: return RiftUiArt.ingredient(id)
+		ModeWheel.FORM: return id
+		ModeWheel.ELEMENT: return ELEMENT_DISC+id
+		ModeWheel.SPELLS: return id if AbilityIcons.has(id) else ELEMENT_DISC+element
+	return str(DISC_PREFIX.get(list,""))+id
+
+## The disc of layer `id`: its own, or a stand-in (the Element layer shows
+## the element of the player, `element`).
+static func layer_disc(id: String, element: String) -> String:
+	if id==ModeWheel.ELEMENT: return ELEMENT_DISC+element
+	return str(LAYER_STAND_IN.get(id,LAYER_DISC+id))
 
 ## How the disc of entry `id` of list `list` stands: a rune disc for a shape
 ## that is not discovered, locked for what cannot be picked, starved while
@@ -376,10 +393,12 @@ static func entry_disc(list: String, id: String) -> String:
 func disc_state(list: String, id: String) -> AbilityDisc.State:
 	if not tool.dial.blocked(list,id).is_empty(): return AbilityDisc.State.UNKNOWN if list==ModeWheel.TEMPLATE else AbilityDisc.State.LOCKED
 	if list==ModeWheel.FORM and id==ModeWheel.STRIKE and not tool.fight.can_afford(): return AbilityDisc.State.STARVED
+	if list==ModeWheel.SPELLS and not tool.magic.can_afford(id): return AbilityDisc.State.STARVED
 	return AbilityDisc.State.READY
 
 ## The steps of the cooldown veil still closed on the disc of entry `id`.
 func disc_veil(list: String, id: String) -> int:
+	if list==ModeWheel.SPELLS: return AbilityDisc.veil_steps(tool.magic.cooldown_left(id),tool.magic.cooldown_of(id))
 	return AbilityDisc.veil_steps(tool.fight.cooldown_left(),RiftToolFight.COOLDOWN) if list==ModeWheel.FORM and id==ModeWheel.STRIKE else 0
 
 ## An entry without a disc (a material that is an element): its icon, the
@@ -402,7 +421,7 @@ func _draw_hub(c: Vector2, wheel: ModeWheel, alpha: float) -> void:
 	var grown := _grown(HUB_GROW)
 	draw_circle(c,AbilityDisc.SIZE*0.5*grown,Color(FILL,FILL.a*alpha))
 	AbilityDisc.draw(self,AbilityIcons.texture(MODE_DISC+mode,tool.element),c,_pixel,alpha*pulse,
-		AbilityDisc.State.LOCKED if ModeWheel.LOCKED_PHASE.has(mode) else AbilityDisc.State.READY,false,0,grown)
+		AbilityDisc.State.LOCKED if not wheel.locked_phase(mode).is_empty() else AbilityDisc.State.READY,false,0,grown)
 	WheelChain.draw(self,WheelChain.HUB,c,_pixel,alpha,grown)
 	var count := ModeWheel.MODES.size()
 	@warning_ignore("integer_division")

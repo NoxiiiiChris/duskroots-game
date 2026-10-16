@@ -281,6 +281,7 @@ func _tool(own_plot: bool) -> PlotTool:
 	tool.app = app
 	tool.dial.tool = tool
 	tool.fight.tool = tool
+	tool.magic.tool = tool
 	app.add_child(tool)
 	tool.set_process(false)
 	tool.set_process_input(false)
@@ -474,7 +475,8 @@ func _check_reach() -> void:
 		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"a\":\"flame\"}}").is_empty()
 		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"b\":\"rift\"}}").is_empty()
 		and not AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"]}").is_empty(),"a missing icon and a malformed index fail closed")
-	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelHud.LAYER_DISC+list)!=null,"layer %s has a disc" % list)
+	# Magie's layers show a stand-in until their own discs come (spells.md §7).
+	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelHud.layer_disc(list,"flame"))!=null,"layer %s has a disc" % list)
 	for part: String in [WheelChain.SOCKET,WheelChain.CHOSEN,WheelChain.HUB,WheelChain.SMALL]: check(WheelChain.part(part)!=null,"the chain has its %s" % part)
 	check(WheelChain.part("no such")==null,"a missing chain part fails closed")
 	# The chest's casket is stacked from its segments, a row of compartments per row of the chest.

@@ -1,0 +1,157 @@
+class_name SpellSpec
+extends RefCounted
+## One spell's combat values (Documentation/plan/spells.md §2-§3), read from
+## game/data/spells/combat.json by SpellBook. Immutable once built: what
+## changes during a cast (cooldowns, the hold, the element chosen) lives in
+## SpellAuthority and PlayerCast, never here. Values the data lacks fail
+## closed: `from_data` returns null and the spell is not castable.
+
+## How a spell takes effect; v1 builds them package by package
+## (IMPLEMENTED lists the kinds the game can cast today).
+const KINDS: Array[String] = ["bolt","line","shield","cone","slam_area","ring"]
+const IMPLEMENTED: Array[String] = ["bolt"]
+## The body clip archetypes of the cast (spells.md §4).
+const CASTS: Array[String] = ["flick","charge","slam"]
+## How the body may move in a phase of the cast (spells.md §3).
+const ROOT := "root"
+const SLOW := "slow"
+const FREE := "free"
+const MOVES: Array[String] = [ROOT,SLOW,FREE]
+## The phases a `move` entry names: holding a charge, and the release.
+const PHASES: Array[String] = ["hold","release"]
+## The element entry of a spell that takes the caster's own element.
+const OWN_ELEMENT := "own"
+## A rider list that applies whatever the element.
+const ANY_ELEMENT := "*"
+## The values each kind cannot work without (present and above zero).
+const REQUIRED := {"bolt":["casts_per_pool","damage","speed_mps","range_m","hit_reach_m","hit_height_m"],
+	"line":["casts_per_pool","damage","charge_s","length_m","width_m"],
+	"shield":["hold_casts_per_pool_s","parry_window_s","parry_push"],
+	"cone":["hold_casts_per_pool_s","damage","max_hold_s","reach_m","arc_deg","tick_s"],
+	"slam_area":["casts_per_pool","damage","reach_m"],
+	"ring":["casts_per_pool","damage","radius_m","target_range_m"]}
+## Bounds a value of the data must keep (a typo must not make a spell free or deadly).
+const MAX_DAMAGE := 500.0
+const MAX_REACH_M := 30.0
+const MAX_SPEED_MPS := 60.0
+const MAX_SECONDS := 30.0
+const MAX_CASTS_PER_POOL := 1000.0
+
+var id := ""
+var kind := ""
+var form := ""
+## "own" (the caster's element) or a fixed element id.
+var element := ""
+var cast := ""
+## Phase -> move mode; a phase it does not name roots.
+var moves: Dictionary = {}
+var slow_scale := 1.0
+## Casts per full pool (0: the spell costs nothing at its start) and, for a
+## held spell, casts per pool and second of holding.
+var casts_per_pool := 0.0
+var hold_casts_per_pool_s := 0.0
+var cooldown_s := 0.0
+## Every number of the entry by its key (damage, speed_mps, range_m ...),
+## read by the kind that uses it.
+var values: Dictionary = {}
+## Element (or "*") -> StatusEffects entries {id, duration, magnitude}.
+var riders: Dictionary = {}
+## Element -> the push that element gives instead of `push`.
+var element_push: Dictionary = {}
+
+## The spell `spell_id` from its data entry, or null when the entry is not
+## complete or breaks a bound.
+static func from_data(spell_id: String, data: Variant) -> SpellSpec:
+	if not data is Dictionary: return null
+	var entry: Dictionary = data
+	var spec := SpellSpec.new()
+	spec.id = spell_id
+	spec.kind = str(entry.get("kind",""))
+	spec.form = str(entry.get("form",""))
+	spec.element = str(entry.get("element",""))
+	spec.cast = str(entry.get("cast",""))
+	if spell_id.is_empty() or not spec.kind in KINDS or not spec.cast in CASTS or spec.form.is_empty(): return null
+	if spec.element!=OWN_ELEMENT and not spec.element in Entity.all_elements(): return null
+	var stored_moves: Variant = entry.get("move",{})
+	if not stored_moves is Dictionary: return null
+	for phase: Variant in stored_moves:
+		if not str(phase) in PHASES or not str(stored_moves[phase]) in MOVES: return null
+		spec.moves[str(phase)] = str(stored_moves[phase])
+	for key: Variant in entry:
+		var value: Variant = entry[key]
+		if value is float or value is int:
+			if not is_finite(float(value)) or float(value)<0.0: return null
+			spec.values[str(key)] = float(value)
+	spec.slow_scale = float(spec.values.get("slow_scale",1.0))
+	spec.casts_per_pool = float(spec.values.get("casts_per_pool",0.0))
+	spec.hold_casts_per_pool_s = float(spec.values.get("hold_casts_per_pool_s",0.0))
+	spec.cooldown_s = float(spec.values.get("cooldown_s",0.0))
+	if spec.slow_scale<=0.0 or spec.slow_scale>1.0 or spec.cooldown_s>MAX_SECONDS: return null
+	if spec.casts_per_pool>MAX_CASTS_PER_POOL or spec.hold_casts_per_pool_s>MAX_CASTS_PER_POOL: return null
+	if float(spec.values.get("damage",0.0))>MAX_DAMAGE or float(spec.values.get("speed_mps",0.0))>MAX_SPEED_MPS: return null
+	for key: String in spec.values:
+		if key.ends_with("_m") and float(spec.values[key])>MAX_REACH_M: return null
+		if key.ends_with("_s") and key!="hold_casts_per_pool_s" and float(spec.values[key])>MAX_SECONDS: return null
+	# Each kind's own values must be there: a spell that costs nothing or
+	# flies nowhere is a typo, not a design.
+	for key: String in REQUIRED[spec.kind]:
+		if float(spec.values.get(key,0.0))<=0.0: return null
+	if not _read_riders(spec,entry.get("riders",{})): return null
+	var pushes: Variant = entry.get("element_push",{})
+	if not pushes is Dictionary: return null
+	for key: Variant in pushes:
+		if not str(key) in Entity.all_elements() or not (pushes[key] is float or pushes[key] is int): return null
+		spec.element_push[str(key)] = clampf(float(pushes[key]),0.0,float(StatusEffects.KIND_LIMITS.push.y))
+	return spec
+
+static func _read_riders(spec: SpellSpec, data: Variant) -> bool:
+	if not data is Dictionary: return false
+	for key: Variant in data:
+		var element_id := str(key)
+		if element_id!=ANY_ELEMENT and not element_id in Entity.all_elements(): return false
+		if not data[key] is Array: return false
+		var list: Array[Dictionary] = []
+		for rider: Variant in data[key]:
+			if not rider is Dictionary or not StatusEffects.DEFS.has(str(rider.get("id",""))): return false
+			var duration := float(rider.get("duration",0.0))
+			var magnitude := float(rider.get("magnitude",0.0))
+			if not is_finite(duration) or not is_finite(magnitude) or duration<=0.0 or duration>MAX_SECONDS or magnitude<0.0: return false
+			list.append({"id":str(rider.id),"duration":duration,"magnitude":magnitude})
+		spec.riders[element_id] = list
+	return true
+
+## True when the game can cast it today.
+func implemented() -> bool:
+	return kind in IMPLEMENTED
+
+## The element a cast by a caster of `own` element carries.
+func element_for(own: String) -> String:
+	return own if element==OWN_ELEMENT else element
+
+## How the body may move in `phase` ("hold" or "release").
+func move_in(phase: String) -> String:
+	return str(moves.get(phase,ROOT))
+
+## A number of the entry (0 when it has none).
+func value(key: String) -> float:
+	return float(values.get(key,0.0))
+
+## The status entries a hit of element `cast_element` carries (copies).
+func riders_for(cast_element: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for key: String in [ANY_ELEMENT,cast_element]:
+		for rider: Dictionary in riders.get(key,[]):
+			result.append(rider.duplicate())
+	return result
+
+## The push a hit of element `cast_element` gives.
+func push_for(cast_element: String) -> float:
+	return float(element_push.get(cast_element,value("push")))
+
+## Rift energy a cast takes at its start, for a pool of `pool_max`.
+func start_cost(pool_max: float) -> float:
+	return pool_max/casts_per_pool if casts_per_pool>0.0 else 0.0
+
+## Rift energy holding takes per second, for a pool of `pool_max`.
+func hold_cost_per_s(pool_max: float) -> float:
+	return pool_max/hold_casts_per_pool_s if hold_casts_per_pool_s>0.0 else 0.0

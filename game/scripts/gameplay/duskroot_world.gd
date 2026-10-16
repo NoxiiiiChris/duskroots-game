@@ -25,6 +25,8 @@ var recent: Dictionary = {}
 var last_action: Dictionary = {}
 var elapsed := 0.0
 var minute_fraction := 0.0
+## Casting: who may cast, the costs and the cooldowns (SpellAuthority).
+var spells := SpellAuthority.new(self)
 
 func _init(seed_value: int = 8157) -> void:
 	if seed_value<0 or seed_value>1000000:
@@ -42,6 +44,7 @@ func reset_runtime() -> void:
 	positions.clear()
 	elapsed = 0
 	minute_fraction = 0
+	spells.clear()
 	vitals.clear()
 	entities.clear()
 	matters.clear()

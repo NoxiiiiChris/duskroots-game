@@ -144,6 +144,8 @@ var ground_lift := 0.0
 ## (amount, from, element, push, attacker) -> float damage dealt: what a blow
 ## does to this slime (SlimeBrain.take_hit); unset: nothing.
 var hit_handler: Callable
+## Its brain's rule for damage over time (SlimeBrain.take_steady).
+var steady_handler: Callable
 var body_radius := BODY_RADIUS
 var capsule := CapsuleShape3D.new()
 var body_shape := CollisionShape3D.new()
@@ -226,6 +228,10 @@ func _apply_body() -> void:
 ## A blow met the body (WorldImpacts): its driver decides what it does.
 func take_hit(amount: float, from: Vector3, blow_element: String = "", push: float = 0.0, attacker: Node = null) -> float:
 	return float(hit_handler.call(amount,from,blow_element,push,attacker)) if hit_handler.is_valid() else 0.0
+
+## Damage over time from its status (ActorContact), handed to its brain.
+func take_steady(amount: float, steady_element: String) -> void:
+	if steady_handler.is_valid(): steady_handler.call(amount,steady_element)
 
 ## Its footfall weight (Footfalls), grown with its size class.
 func footfall_weight() -> float:

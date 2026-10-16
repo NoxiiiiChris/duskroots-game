@@ -37,6 +37,13 @@ var _wind := 1.0
 var _rain := 0.0
 ## Burn embers, rime and slag flecks on the player figure (fragment mobs).
 var status_feedback := StatusFeedback.new()
+## The developer switch for spells before A6 (SpellsDevSettingsAdapter): this
+## host hands it to the authority of the open world and of every world it
+## opens.
+var spells_unlocked := false:
+	set(value):
+		spells_unlocked = value
+		if world!=null: world.spells.unlocked = value
 
 func configure(owner_app: Node3D) -> void:
 	app = owner_app
@@ -48,6 +55,7 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 	close()
 	if target==null:
 		world = World.new()
+		world.spells.unlocked = spells_unlocked
 		save_status = DuskrootLocale.t("MSG_TEST_WORLD")
 		tick = AuthorityPlayerTick.new(world)
 		return {"ok":true,"message":save_status}
@@ -72,6 +80,7 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 		var keys := InputIcons.action_inputs("save_session",false)
 		save_status = DuskrootLocale.t("MSG_NEW_WORLD_SAVED") % SettingsSchema.input_label(keys[0] if not keys.is_empty() else "")
 	world = candidate
+	world.spells.unlocked = spells_unlocked
 	saver = candidate_saver
 	_stats_path = catalogue.stats_path(target)
 	stats = WorldStats.read(_stats_path)
