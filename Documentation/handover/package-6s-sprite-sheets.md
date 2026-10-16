@@ -47,6 +47,11 @@ on the user's word (readings `~/godot-build/readings/2026-10-15-sheets/`:
   `SheetFrame` gets a reading twin, a body that can read but was not handed
   the frame is healed (warning), one that cannot is an error, once. The
   Slime uses both. Test: `game/tests/test_frame_reader.gd`.
+- Next (user 2026-10-16): one look part and one frame format for every
+  kind, `Documentation/plan/creature-architecture.md` section 6 (the look
+  part of the creature architecture; Ancients and Elementals repacked into
+  the sheet format; each kind's sheets on only on the user's word for it;
+  projectiles in, the player out).
 
 ## 1. Where it stands (2026-10-13)
 

@@ -205,3 +205,109 @@ sameness is not shown. Each point checked in the code here:
    identity for the Elementals' draws is a step of its own.
 
 Still open, asked with the first package: each kind's trait values.
+
+## 6. The look part, `CreatureLook`, and one frame format for every kind (user 2026-10-16)
+
+The user's aim (2026-10-16): the sprite-sheet system scalable and the same for
+every creature, so a new mob is added cleanly, "not something of its own for
+each mob". It becomes the **look** part of section 5 (thin base, composed
+parts). Its pilot, the Slime's sheets and the one texel reader, is built on
+`feature/sheets-6s` (package 6s; `Documentation/handover/package-6s-sprite-sheets.md`
+section 0).
+
+### 6.1 Where the kinds stand (READ, explorer inventory 2026-10-16, HEAD 4cde31362)
+
+- **Frame builders, four:** `FragmentMob.build_library` (the six fragment
+  mobs, the Slime, the projectiles; the only one that reads sheets),
+  `Moosling.build_library`, `Fadenfuchs.build_sprite_set` (splits clips into
+  enter/loop by `frame_maps`), `AncientLook.build_library`/`_add_strip`,
+  `fx_frames_of`, `layer_frames_of` (Ancients and Elemental pieces: strips of
+  cropped `AtlasTexture`s, frame 320-384, FX canvas 640-768).
+- **Frame formats, three:** a PNG a frame (fragment mobs, Moosling, fox,
+  projectiles), cropped strips (Ancients, Elementals), `SheetFrame` cells
+  (the Slime, sheets switched off by default).
+- **Hand-over to the shaders, three timings:** on a frame change (fragment
+  mobs, RockSplinter, Ancients' `_show_texture`, the Slime's `FrameReader`),
+  every `_process` (Moosling, fox, GelLump), per tick from a leader
+  (Elemental pieces); none for the unshaded IceShard and WebLump.
+- **Shaders:** crack glow + halo (fragment mobs, Moosling, fox, Ancients,
+  earth Elemental, RockSplinter crack only), palette ramp + halo (Slime,
+  GelLump), fire glow + fringe (flame Elemental); texel arithmetic in the
+  halo, the ramp's waves, `dr_creature_fire.gdshaderinc` and `dr_column_rows`
+  (the Ancients' FX ground depth). Only the ramp and the halo read through
+  `dr_frame_texel` today.
+- **Shared already:** `SpriteSunShadow` on every body, `ContactShadow`
+  (Ancients through `ActorFeet`), `CreatureFrameLoader` builders and
+  `CreatureLibraries` ownership, `KeyRamp` swaps, `element_tint`.
+- **Must be kept:** the look is partly simulation (section 4): clip progress,
+  library events, `clip_weight`, `animation_finished` (Moosling, fox) and
+  `height_px` per frame stay with each kind; pose-driven kinds (Slime,
+  Ancients, Elementals) keep `render_pose`/`present`/`show_part`; the FX
+  layer's ground-depth sorting, the fire uniforms and the fringe pass, the
+  Elemental stage's walk over the pass chain.
+
+### 6.2 The design (draft, to be read by Codex before it is built)
+
+1. **One export format.** Every creature export ships `library.json` and its
+   pages (`sheets.json`, `sheets/page_N.png`) from one packer
+   (`tools/blender_pixel/creature_sheets.py`), body clips, layers, FX and
+   ground sets alike. The Ancients' and Elementals' strips are repacked into
+   it: a new reviewed version of approved assets, with a dated backup outside
+   `game/`, the packer's pixel check and a window A/B (user 2026-10-16: one
+   format for all). The single frames stay beside the pages as the source.
+2. **One library builder.** One builder turns an export into its
+   `SpriteFrames` of `SheetFrame`s (or of single frames where a kind has no
+   pages yet, or the global switch is off): body clips, layers, FX and
+   ground sets, owned through `CreatureLibraries`, loaded by
+   `CreatureFrameLoader`. A kind's clip maps (the fox's enter/loop split)
+   become data in its `library.json`, not code. The four builders above are
+   replaced kind by kind and deleted with the kind that last needs them.
+3. **One look part, `CreatureLook`.** A composed part of `Creature`
+   (section 5): it builds the sprite(s) (body; FX and layers where the data
+   names them), the materials from the kind's look data in its `CreatureSpec`
+   (shader set: crack/halo, ramp/halo, fire/fringe; colours, ramps, glow,
+   `KeyRamp`, depth mode), a `FrameReader` per sprite, the sun shadow with
+   `read_frames` and its guard, the contact shadow. It never owns a clock:
+   it is told which clip and pose to show (`show(clip, pose)`) or follows the
+   sprite a kind plays; events and clip progress stay where each kind reads
+   them today.
+4. **One shader contract.** Every creature shader reads its frame through
+   `dr_frame_texel.gdshaderinc` (crack glow, halo, ramp, fire glow, fringe,
+   `dr_column_rows`, the twin), always on (the sampler path goes with the
+   last kind). `CreatureSheets.READERS` and the packer's `SHEET_READERS` go
+   too: a kind reads sheets when its look is `CreatureLook`. A source test
+   (as the builders' guard in `test_creature_frame_loader.gd`) refuses
+   creature code that hands a frame to a shader outside `CreatureLook`.
+5. **One gate for every kind.** `test_creature_sheets.gd` over every export
+   with pages (each page cell equals its frame, imports, margins against the
+   widest halo and FX reach); `capture_sheet_compare.gd` for any kind
+   (`--kind`), sheets against frames in one run (passes of different runs
+   differ where the shaders' `TIME` moves).
+
+### 6.3 Order and gates (user 2026-10-16)
+
+- Kind by kind in the order of section 5: the six fragment mobs and the
+  projectiles, Moosling and fox, the Slime (already on the reader), the
+  Elementals, the Ancients last. The player stays outside (its own pipeline,
+  `sprite_texture`), the projectiles come with their libraries.
+- Each kind: (a) onto `CreatureLook` with its golden trace (section 4) and a
+  window A/B against its old look in one run; (b) its pages packed, the
+  pixel test, a window A/B sheets against frames; (c) its sheets switched on
+  **only on the user's word for that kind**; a global switch stays as an
+  emergency stop.
+- The first package builds `CreatureLook`, the one builder and the shader
+  contract with the six fragment mobs as its first users; the Slime moves
+  onto it when its turn comes.
+
+### 6.4 Open (for Codex's read and the first package)
+
+- Whether one `CreatureLook` can serve the Elemental's pieces (a leader shows
+  every piece per tick) without changing their order of draws and lights
+  (`EffectLights`).
+- The FX layer's ground depth reads columns of the strip today
+  (`dr_column_rows` with the strip's texel size); on pages it must read the
+  cell's columns only.
+- Frame sizes above 96 (Eisschnepfe 320, Ancients 384, FX 768) give more
+  pages; the GPU's page size limit (2048) stays.
+- The guard of 6s (`SpriteSunShadow._guard`) stays until the source test of
+  6.2.4 holds every kind.
