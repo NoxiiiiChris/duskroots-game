@@ -16,7 +16,8 @@ is built; values marked *proposal* are open and asked in the build session.
 | Catchable | **All except stationary ones**: the Rankenschlund is rooted and stays an enemy; the other eleven are catchable with the A7 loop mechanic |
 | Caught hostile creatures | **Normal companions**: they follow the player and fight for them with their own attacks (as planned for the Fadenfuchs against slimes) |
 | Firnhauer as companion | **Only the calf is catchable**; it grows up (like the Fadenfuchs juveniles) and is **planned as a mount** later. Others may become mounts as well (the user: "andere eventuell auch noch"); the mount system is new and its own package |
-| Firnhauer look | **Closer to the Schleich variant**: frost elements on the body, less shaggy fur. Two tusk variants as a mockup (ice-sheathed ivory vs. tusks entirely of ice); the user picks |
+| Firnhauer look | **Closer to the Schleich variant**: frost elements on the body, less shaggy fur. Two tusk variants were drawn (ice-sheathed ivory vs. tusks entirely of ice); see the next row |
+| Firnhauer tusks | **Variant B**: tusks entirely of clear glacier ice (sheet C), with the frost crystal clusters on the spine; the user chose it knowing it is the variant closest to the source figure. The **calf follows variant B** (ice tusk stubs, the same crystals starting on its back) |
 | Schlickschnapper look | **Less like a tree trunk**: it must read as a crocodile first; bark-brown scutes with moss are only a subtle camouflage |
 
 ## Distance from the source (binding for every model of this file)
@@ -71,13 +72,13 @@ user's picks above. "Origin" says whose idea it was (Claude, Codex or mixed).
 A huge grazer of the snow mountains in herds with calves. Per the user, less
 shaggy than a woolly mammoth and visibly frosty: plates of snow crust and
 frost crystals grown out of the fur on spine, shoulders and head; tusks
-either ivory with an ice sheath (variant A) or entirely of ice (variant B),
-picked on the mockup. Its trunk ends in a broad folding scoop (Codex's idea)
+entirely of clear glacier ice (variant B, the user's pick). Its trunk ends in a broad folding scoop (Codex's idea)
 that shovels paths through deep snow; nobody trudges on such a path. Its
 breath freezes puddles and stream edges to ice. Caught (calf only, grows up):
 Firnwolle against the world cold, clears snow from paths and beds, later a
-mount. Leaves out: the toy's look as a whole (variant A keeps its own
-signature in the ice-sheathed ivory).
+mount. Leaves out: the toy's look as a whole; its own signatures are the
+snow scoop, the herd with calves and the frost breath, and the model keeps
+its own silhouette, palette and proportions.
 
 ### Fächerluchs
 
@@ -191,7 +192,6 @@ for production.
 
 ## Open points (asked, not decided)
 
-- Firnhauer tusk variant (A or B) on sheet C.
 - Order and timing: which creatures first, and where they go on the roadmap
   (catching is A7).
 - Technique: self-modelled in Blender like the cave creatures, or source
