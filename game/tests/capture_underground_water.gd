@@ -8,6 +8,8 @@ extends "res://tests/capture_tunnels.gd"
 ##                    stream_ramp_cut (everything CUT_METRES over the ramp's
 ##                    foot hidden), stream_inside (the figure in the corridor,
 ##                    the game's own tunnel view and light), stream_lit
+##   --stage=stream_pit  the same footprint as an open pit (no tunnel), for
+##                    comparison: stream_pit_ramp
 ##   --stage=cave     MOCKUP, no model yet (caves have no source): a pit in
 ##                    the first hall and a corridor into its wall are dug,
 ##                    then the liquid the tool is told is laid into the
@@ -26,6 +28,11 @@ const RAMP_SINK := 2
 const STREAM_REGIONS := 2
 const TRACE_MARGIN := 4
 const OPEN_CELLS := 3
+## A real bank: reached within BED_REACH columns from the cell's middle,
+## BANK_COLUMNS columns of dry higher ground outside the stream.
+const BED_REACH := 6
+const BANK_COLUMNS := 3
+const NO_BANK := Vector2i(2147483647,2147483647)
 ## The figure stands this many columns beside the ramp on the bank.
 const BANK_STAND := 6
 ## The cave mockup: the pit's side and depth, the liquid's depth over the
@@ -60,6 +67,7 @@ func run() -> void:
 	world = app.world_root
 	_free_edits()
 	if stage=="cave": await _cave_mock()
+	elif stage=="stream_pit": await _stream(true)
 	else: await _stream()
 	quit(0)
 
@@ -70,6 +78,9 @@ func _stream_site() -> Dictionary:
 	var field := TerracedWorldGenerator.Field.new(generator)
 	var metres := generator.cell_metres()
 	var home := Vector2i(floori(app.player.position.x/metres),floori(app.player.position.z/metres))
+	# The corridor runs away from the camera: its mouth faces the view.
+	var up3 := CardinalFacing.screen_to_world(Vector2.UP)
+	var up := Vector2(up3.x,up3.z).normalized()
 	var region := TerrainStreams.region_of(home)
 	for ring in range(STREAM_REGIONS+1):
 		for dy in range(-ring,ring+1):
@@ -82,15 +93,39 @@ func _stream_site() -> Dictionary:
 					for k in range(TRACE_MARGIN,cells.size()-TRACE_MARGIN):
 						var cell: Vector2i = cells[k]
 						for dir: Vector2i in DIRS:
+							if Vector2(dir).dot(up)<0.2: continue
 							var open := true
 							for step in range(1,OPEN_CELLS+1):
 								var other: Vector2i = cell+dir*step
 								open = open and field.stream_info(other.x,other.y).is_empty() and not field.is_water(other.x,other.y)
-							if open: return {"cell":cell,"dir":dir,"bed":field.level(cell.x,cell.y)}
+							if not open: continue
+							var bed := field.level(cell.x,cell.y)
+							var bank := _bank(cell,dir,bed)
+							if bank!=NO_BANK: return {"cell":cell,"dir":dir,"bed":bed,"bank":bank}
 	return {}
 
-## The stream stage: a corridor from the bank down into the ground.
-func _stream() -> void:
+## The bank beside a stream cell toward `dir`: the first column past the
+## bed's water (from the cell's middle) when the ground there and the next
+## BANK_COLUMNS columns stand above the bed and outside any stream cell (a
+## real bank, not a rise in a wide bed), else NO_BANK.
+func _bank(cell: Vector2i, dir: Vector2i, bed: int) -> Vector2i:
+	var field := TerracedWorldGenerator.Field.new(world.runtime.generator)
+	var column := cell*TerrainContourMesher.CELL_COLUMNS+Vector2i(2,2)
+	var steps := 0
+	while world.authority.height(column)<=bed and steps<BED_REACH:
+		column += dir
+		steps += 1
+	if steps>=BED_REACH or steps==0: return NO_BANK
+	for k in range(BANK_COLUMNS):
+		var at := column+dir*k
+		var home := TerrainWater.cell_of(at)
+		if world.authority.height(at)<=bed or not field.stream_info(home.x,home.y).is_empty(): return NO_BANK
+	return column
+
+## The stream stage: a corridor from the bank down into the ground; `open`:
+## the same footprint dug as an open pit instead (stream_pit_*: what the
+## water model does there without a tunnel, for comparison).
+func _stream(open: bool = false) -> void:
 	var site := _stream_site()
 	if site.is_empty():
 		push_error("No stream with open ground beside it near the player")
@@ -98,9 +133,7 @@ func _stream() -> void:
 	var dir: Vector2i = site.dir
 	var bed: int = site.bed
 	var across := Vector2i(-dir.y,dir.x)
-	# The bank: the first column past the bed along `dir`.
-	var start: Vector2i = (site.cell as Vector2i)*TerrainContourMesher.CELL_COLUMNS+Vector2i(2,2)
-	while world.authority.height(start)<=bed: start += dir
+	var start: Vector2i = site.bank
 	var stand := start-across*BANK_STAND
 	await _stand(stand,world.authority.height(stand))
 	_clear((Vector2(stand)+Vector2(0.5,0.5))*COLUMN)
@@ -109,14 +142,28 @@ func _stream() -> void:
 	var cells := {}
 	for along in range(RAMP_LENGTH):
 		for side in range(-(RAMP_WIDTH/2),-(RAMP_WIDTH/2)+RAMP_WIDTH): cells[start+dir*along+across*side] = bed-RAMP_SINK*(along+1)
+	if open:
+		prefix = "stream_pit_"
+		var targets := []
+		for column: Vector2i in cells: targets.append([column.x,column.y,int(cells[column])])
+		serial += 1
+		var dug: Dictionary = world.submit_edit({"intent_id":"water:%d" % serial,"actor":ACTOR,"op":"set","center":[targets[0][0],targets[0][1]],"size":1,
+			"style":"hard","base_revision":world.authority.revision(),"targets":targets,"fit":"cut"})
+		print("open pit ",dug.ok," ",dug.reason)
+		await _settle()
+		_clear((Vector2(stand)+Vector2(0.5,0.5))*COLUMN)
+		await _shoot("ramp")
+		return
 	await _dig(cells)
+	_clear((Vector2(stand)+Vector2(0.5,0.5))*COLUMN)
 	var held := 0
 	for column: Vector2i in cells:
 		for i in range(0,world.authority.hollows.spans(column).size(),2): held += 1
 	print("hollow places ",held," holding liquid ",world.water.below.size())
 	await _shoot("stream_ramp")
+	# Everything CUT_METRES over the corridor's middle floor hidden.
 	var foot := start+dir*(RAMP_LENGTH/2)
-	cut = float(world.authority.height(start))*STEP+CUT_METRES
+	cut = float(int(cells[foot]))*STEP+CUT_METRES
 	await _shoot("stream_ramp_cut")
 	cut = INF
 	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)
