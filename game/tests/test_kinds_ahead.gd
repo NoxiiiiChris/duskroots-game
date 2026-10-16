@@ -274,6 +274,10 @@ func start_gate() -> void:
 	director.ahead._own()
 	var loading := director.counters()
 	_check(loading.x<loading.y,"a library still loading holds the reveal (%s)" % str(loading))
+	# Released while the load waits (its waiting calls dropped), with the centre standing: asked anew.
+	CreatureLibraries.release(folder)
+	director.counters()
+	_check(CreatureLibraries.owned_by(folder,director,KindsAhead.ROLE),"a library released while the reveal waits is asked anew, the centre standing (Codex read q)")
 	var waited := Time.get_ticks_msec()
 	while not director.frame_loader.loaded(folder) and Time.get_ticks_msec()-waited<20000: await process_frame
 	_check(director.frame_loader.failed(folder) and director.counters().x==director.counters().y,"a library that failed counts as done: the reveal does not hang on it (%s)" % str(director.counters()))

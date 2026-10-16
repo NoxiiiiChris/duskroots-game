@@ -162,6 +162,12 @@ func counters() -> Vector2i:
 	var roots := {}
 	for planned_roots: Array[String] in planned.values():
 		for root: String in planned_roots: roots[root] = true
+	# Self-healing (Codex's read q): a library released while the load waits, its waiting calls
+	# dropped, is asked anew even with the centre standing, the Slime sites' call with it; nothing
+	# is asked twice while it still loads for the ring.
+	var watched := roots.keys()
+	if not _sites.is_empty(): watched.append(SlimeMotion.DATA_ROOT)
+	if watched.any(func(root: String) -> bool: return not CreatureLibraries.owned_by(root,director,ROLE)): _own()
 	var done := 0
 	for root: String in roots:
 		if director.frame_loader.loaded(root): done += 1
