@@ -15,6 +15,8 @@ static var light_travel := Vector3(0.5,-0.7,0.5).normalized()
 ## the ray keeps their ground shadow, so the shadow stays attached at the feet
 ## while the twin no longer overlaps the visible sprite.
 const CASTER_SHEAR := 0.25
+## The twin read through the frame reader (read_frames).
+const READER_SHADER := preload("res://art/shaders/character/dr_sprite_shadow_twin.gdshader")
 var source: AnimatedSprite3D
 
 static func attach(sprite: AnimatedSprite3D) -> SpriteSunShadow:
@@ -29,6 +31,16 @@ static func attach(sprite: AnimatedSprite3D) -> SpriteSunShadow:
 	sprite.get_parent().add_child(twin)
 	twin.sync()
 	return twin
+
+## The twin casts the frame its sprite's shaders read (dr_frame_texel.gdshaderinc)
+## instead of its own copy of the sprite's texture: a creature that shows
+## sheets (SheetFrame, no texture of its own) needs it. The material returned is
+## handed every frame shown (SpriteAnimationSystem.read_frame).
+func read_frames() -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = READER_SHADER
+	material_override = material
+	return material
 
 func _process(_delta: float) -> void:
 	sync()

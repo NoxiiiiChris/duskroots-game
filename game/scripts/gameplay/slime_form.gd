@@ -124,12 +124,12 @@ func fit(slime: SlimeMotion) -> void:
 func darken() -> void:
 	if light!=null: light.visible = false
 
-## The frame shown, for the halo pass (it reads the frame as its own
-## texture, by the texels of `grid`: SpriteAnimationSystem.frame_grid).
-func show_frame(texture: Texture2D, grid: Rect2) -> void:
-	if halo_material==null: return
-	halo_material.set_shader_parameter("frame_texture",texture)
-	halo_material.set_shader_parameter("texel_size",Vector2.ONE/grid.size)
+## The frame shown, for the halo pass: read as the body reads it
+## (SpriteAnimationSystem.read_frame), a texel its canvas's.
+func show_frame(texture: Texture2D) -> void:
+	if halo_material==null or texture==null: return
+	SpriteAnimationSystem.read_frame(halo_material,texture)
+	halo_material.set_shader_parameter("texel_size",Vector2.ONE/texture.get_size())
 
 ## One physics step: its light shines while it lives, near the camera.
 func look(slime: SlimeMotion, delta: float) -> void:

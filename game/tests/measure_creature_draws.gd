@@ -161,7 +161,7 @@ func _firsts(mobs: Node, no_lights: bool, no_halo: bool) -> Array[String]:
 				seen_clips[clip] = true
 				events.append("first clip "+clip)
 			var texture := sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
-			var page: Texture2D = (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
+			var page: Texture2D = (texture as SheetFrame).page if texture is SheetFrame else (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
 			if page!=null and not seen_textures.has(page):
 				seen_textures[page] = true
 				events.append("first texture %s/%d" % [clip,sprite.frame])

@@ -14,14 +14,14 @@ extends "res://tests/capture_prop_stage.gd"
 ## Every pass first builds each form's library on the main thread, as a
 ## slime's first dress does without the loader, and prints what each took,
 ## the textures it is drawn from and the texture memory before and after.
-## Probes (sheet_probe.gd): every comparison runs once per probe, each
-## changing one thing on every slime of all three passes (halo, twins, wave,
-## unlit raw texels, the full-canvas reader), to find what the differences
-## come from.
+## The art gate of the sheets: every shot identical in all three passes
+## (2026-10-16, once both kinds are drawn on the frame's canvas and read
+## through one texel reader). The probes that found the cause of the earlier
+## differences (cropped quads: the shadow twin and nearest-sampling ties) are
+## in the history of feature/sheets-6s (tests/sheet_probe.gd, 34e1cbe63).
 ## Usage: Godot --path game --script res://tests/capture_sheet_compare.gd
-##   [-- --probes=base,halo_off,...] (all when not given)
-## Writes artifacts/sheet-compare/<probe>/<layout>_<framing>_<light>_<pass>.png
-## and a difference picture where two passes differ, and prints the counts.
+## Writes artifacts/sheet-compare/<layout>_<framing>_<light>_<pass>.png and a
+## difference picture where two passes differ, and prints the counts.
 ## Windowed, on a machine nobody uses meanwhile.
 
 ## [clip, pose, facing] shown for every element.
@@ -35,10 +35,8 @@ const STRONG_STEP := 40
 ## Frames between dropping a pass's libraries and reading the texture memory.
 const FREE_FRAMES := 2
 const MEGABYTE := 1048576.0
-const SheetProbe := preload("res://tests/sheet_probe.gd")
 
 var slimes: Array[SlimeMotion] = []
-var probe: SheetProbe
 
 func run() -> void:
 	root.size = VIEWPORT
@@ -53,27 +51,13 @@ func run() -> void:
 	app.add_child(stage)
 	_add_player(0)
 	(players[0].node as Node3D).position = -right*CELL_M
-	var probes := SheetProbe.asked()
-	if probes.is_empty():
-		quit(1)
-		return
+	directory = ProjectSettings.globalize_path("res://../artifacts/sheet-compare")
+	DirAccess.make_dir_recursive_absolute(directory)
 	var game_size: float = app.camera.size
 	var default_enabled := CreatureSheets.enabled
 	for i in range(SETTLE_FRAMES): await process_frame
 	# The clocks stand from here on: the shaders' TIME and every node's delta.
 	Engine.time_scale = 0.0
-	for probe_name: String in probes:
-		probe = SheetProbe.new(probe_name)
-		directory = ProjectSettings.globalize_path("res://../artifacts/sheet-compare/"+probe_name)
-		DirAccess.make_dir_recursive_absolute(directory)
-		await _compare_probe(game_size)
-	CreatureSheets.enabled = default_enabled
-	FragmentMob._libraries.clear()
-	Engine.time_scale = 1.0
-	quit(0)
-
-## The three passes of every layout under the probe, compared.
-func _compare_probe(game_size: float) -> void:
 	for layout: String in ["mixed","texel"]:
 		var framings := {"fit":0.0,"game":game_size} if layout=="mixed" else {"texel":VIEWPORT.y*SlimeMotion.PIXEL_SIZE}
 		var shots := {}
@@ -86,15 +70,14 @@ func _compare_probe(game_size: float) -> void:
 			# Read at once: a library nobody owns may be released at any sweep
 			# (CreatureLibraries.GRACE_S).
 			var built := _build_forms()
-			print("SHEET COMPARE %s %s, pass %s: the forms' libraries built on the main thread: %s; texture memory %.1f -> %.1f MB" % [
-				probe.probe,layout,pass_name,built,textures_before,_texture_megabytes()])
+			print("SHEET COMPARE %s, pass %s: the forms' libraries built on the main thread: %s; texture memory %.1f -> %.1f MB" % [
+				layout,pass_name,built,textures_before,_texture_megabytes()])
 			_slime_grid(layout=="mixed")
 			if floor_node==null: _add_floor()
 			var cells := 0
 			for slime: SlimeMotion in slimes:
-				if slime.visual.sprite_frames.get_frame_texture(slime.visual.animation,slime.visual.frame) is AtlasTexture: cells += 1
-			print("SHEET COMPARE %s %s, pass %s: %d slimes, %d show a cell of a sheet" % [probe.probe,layout,pass_name,slimes.size(),cells])
-			for slime: SlimeMotion in slimes: probe.apply(slime)
+				if slime.visual.sprite_frames.get_frame_texture(slime.visual.animation,slime.visual.frame) is SheetFrame: cells += 1
+			print("SHEET COMPARE %s, pass %s: %d slimes, %d show a cell of a sheet" % [layout,pass_name,slimes.size(),cells])
 			for framing: String in framings:
 				forced_size = float(framings[framing])
 				clipped = false
@@ -115,6 +98,10 @@ func _compare_probe(game_size: float) -> void:
 			slimes.clear()
 			for i in range(4): await process_frame
 		for key: String in shots: _compare(key,shots[key])
+	CreatureSheets.enabled = default_enabled
+	FragmentMob._libraries.clear()
+	Engine.time_scale = 1.0
+	quit(0)
 
 static func _texture_megabytes() -> float:
 	return Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)/MEGABYTE
@@ -142,7 +129,7 @@ static func _textures(frames: SpriteFrames) -> int:
 	for clip: String in frames.get_animation_names():
 		for index in range(frames.get_frame_count(clip)):
 			var texture := frames.get_frame_texture(clip,index)
-			drawn_from[(texture as AtlasTexture).atlas if texture is AtlasTexture else texture] = true
+			drawn_from[(texture as SheetFrame).page if texture is SheetFrame else texture] = true
 	return drawn_from.size()
 
 ## The slimes of a pass on the grid; `items` names them for the camera.
@@ -177,7 +164,7 @@ func _compare(key: String, passes: Dictionary) -> void:
 	var frames: Image = passes["frames"]
 	var again: Image = passes["sheets_again"]
 	if sheets.get_data()==frames.get_data() and sheets.get_data()==again.get_data():
-		print("SHEET COMPARE %s %s: the three passes are identical" % [probe.probe,key])
+		print("SHEET COMPARE %s: the three passes are identical" % key)
 		return
 	var unlike := 0
 	var noise := 0
@@ -199,5 +186,5 @@ func _compare(key: String, passes: Dictionary) -> void:
 			if step>STRONG_STEP: strong += 1
 			marks.set_pixel(x,y,Color(1,0,1,1) if step>STRONG_STEP else Color(0,1,1,1))
 	marks.save_png("%s/%s_difference.png" % [directory,key])
-	print("SHEET COMPARE %s %s: sheets against frames %d pixels of %d, sheets against sheets again %d; the sheets' own (both sheet passes agree, the frames differ) %d, of them over a step of %d: %d" % [
-		probe.probe,key,unlike,sheets.get_width()*sheets.get_height(),noise,own,STRONG_STEP,strong])
+	print("SHEET COMPARE %s: sheets against frames %d pixels of %d, sheets against sheets again %d; the sheets' own (both sheet passes agree, the frames differ) %d, of them over a step of %d: %d" % [
+		key,unlike,sheets.get_width()*sheets.get_height(),noise,own,STRONG_STEP,strong])

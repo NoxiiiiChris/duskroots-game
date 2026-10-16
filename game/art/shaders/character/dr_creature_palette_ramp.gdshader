@@ -11,6 +11,7 @@ render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
+#include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
 
 // Measured 2026-10-03: in the Compatibility renderer the sampler returns the
 // stored sRGB values (with and without source_color) and ALBEDO is read as sRGB.
@@ -40,12 +41,6 @@ uniform vec4 glow_ember = vec4(1.0);
 uniform float glow_flow = 0.0;          // waves a second (0: a steady glow)
 uniform float glow_wave_texels = 16.0;  // a wave's length down the body
 uniform float glow_steps = 3.0;
-// The texel grid of the texture sampled (SpriteAnimationSystem.frame_grid): its size and the texel of it the
-// frame's own first texel lies on. A frame of its own: library.json frame_size and zero; a frame cropped
-// into a sheet: the page's size and where the uncropped frame would begin on it. The waves run by the
-// frame's own texels either way.
-uniform vec2 frame_px = vec2(96.0);
-uniform vec2 frame_origin = vec2(0.0);
 const float FLOW_BEAT = 0.1;            // s: the world's beat
 const float FLOW_SWAY = 0.18;           // how far a wave's front leans from column to column (waves)
 const float FLOW_COLUMNS = 0.9;         // how fast that lean changes along the texel columns (rad per texel)
@@ -63,7 +58,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 c = texture(frame_texture, UV);
+	// The frame through the one texel reader (dr_frame_texel: a frame of its own or a sheet's cell).
+	vec4 c = dr_frame_read(frame_texture, UV);
 	float g = floor(linear_to_srgb(c.r) * 255.0 + 0.5);
 	vec3 tint = element_tint.rgb;
 	float t = clamp((g - ramp_lo) / (ramp_hi - ramp_lo), 0.0, 1.0);
@@ -73,9 +69,9 @@ void fragment() {
 	float eye = step(eye_min, g);
 	vec3 col = mix(body, vec3(1.0), eye) * (1.0 - step(g, outline_max - 0.5));
 	col = mix(col, vec3(1.0), flash * 0.7);
-	// The glow band: its waves run down the frame's texel rows, a step every beat.
+	// The glow band: its waves run down the frame's texel rows (on its canvas), a step every beat.
 	float glow = step(glow_lo, g) * step(g, glow_hi);
-	vec2 texel = floor(UV * frame_px) - frame_origin;
+	vec2 texel = floor(UV * frame_canvas);
 	float beat = floor(TIME / FLOW_BEAT) * FLOW_BEAT;
 	float wave = 0.5 + 0.5 * sin(6.2831853 * (texel.y / glow_wave_texels - beat * glow_flow + sin(texel.x * FLOW_COLUMNS) * FLOW_SWAY));
 	float level = glow_flow > 0.0 ? floor(wave * glow_steps + 0.5) / glow_steps : 1.0;

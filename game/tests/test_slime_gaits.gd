@@ -272,7 +272,7 @@ func _forms() -> void:
 	# Both shaders compile (a headless run checks the shader language) and bring what a form sets.
 	var ramp_uniforms := SlimeMotion.RAMP_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
 	var halo_uniforms := SlimeForm.HALO_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
-	_check(["glow_lo","glow_hi","glow_colour","glow_ember","glow_flow","frame_px"].all(func(name: String) -> bool: return ramp_uniforms.has(name)),"forms: the ramp shader compiles with its glow band")
+	_check(["glow_lo","glow_hi","glow_colour","glow_ember","glow_flow","frame_canvas"].all(func(name: String) -> bool: return ramp_uniforms.has(name)),"forms: the ramp shader compiles with its glow band")
 	_check(["halo_source","band_lo","band_hi","halo_radius","halo_strength"].all(func(name: String) -> bool: return halo_uniforms.has(name)),"forms: the halo shader compiles with its sources")
 	var table: Dictionary = plain.data.get("forms",{})
 	_check(table.size()>=FORM_ELEMENTS.size(),"forms: the plain Slime's export brings the table of forms (%d)" % table.size())
