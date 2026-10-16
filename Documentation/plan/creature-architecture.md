@@ -378,3 +378,16 @@ when shots differ (`:104`). Codex's further points, not all re-read here:
   commit) and the projectiles with their makers; packing and release per
   kind only after that. Fire, strips and Ancients in their later packages,
   expressible by the contract from the start.
+
+### 6.6 The user's decisions after read p (2026-10-16, AskUserQuestion)
+
+1. **Fire keeps its pattern exactly:** every frame carries its old effect
+   coordinates (the strip texel its canvas began on), so the flicker stays
+   bit-identical after the repack; no new review of the flame for this.
+2. **The emergency stop acts at the next load** of a kind's library (a
+   restart or streaming), not live.
+3. **The first package is Codex's cut (6.5, last point):** the contract
+   with fixtures; `CreatureLook` for the body path with sheets off; the
+   shared builder on today's single frames; the six fragment kinds one by
+   one (trace, window A/B, commit) and the projectiles with their makers;
+   packing and release per kind afterwards, each on the user's word.
