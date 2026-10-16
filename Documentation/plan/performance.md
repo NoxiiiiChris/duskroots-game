@@ -980,7 +980,19 @@ Open:
      clean z3 only on the user's word; the throwaway diagnostics out of the
      engine before anything is installed.
   2. A kind loaded ahead of residency. Start: `fix/spawner-actor-enter` in
-     `main`.
+     `main`. **Built and measured (2026-10-16, branch `perf/kinds-ahead`;
+     log "a kind loaded ahead of residency"):** with the ring no residency
+     waited after the world start's tail in 240 s of walking; without it
+     kinds waited in play and loaded again after their release. The user's
+     follow-ups of 2026-10-16, each a package of its own after item 2 is in
+     `main`: (a) the world's reveal waits for the libraries of the start
+     area and the ring too (28 kinds were still loading when play began);
+     (b) the ring's lead read at a walk of x2 the run (status effects), with
+     a `--speed` option in `measure_play.gd` agreed with package 6s.
+     The count runs of item 1 were taken on 2026-10-16: the flame fight (no
+     compile, the light budget `EffectLights` on the user's word, in `main`)
+     and Graben's apply frame (no compile; the chamber's click frame 68.1 ms
+     is the tunnel package's own; each swap one job of up to 5.6 ms, item 3).
   3. The terrain edit's apply frame and chunks leaving. The tunnel session
      READ the shared swap: one `WorldJobs` job a chunk, not split by the
      3 ms budget, in which `set_faces` builds GodotPhysics3D's BVH on the
@@ -1264,7 +1276,12 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    (`disown_role`) or is freed, and a key without owners for 20 s is
    released (the class caches' release callables, the loaders' `forget`, a
    new generation). Whoever keeps a library past its request owns it (a
-   chunk's planned kinds: the director under `chunk:<key>`; a cave's: the
+   chunk's planned kinds: the director under `chunk:<key>`, and the kinds
+   of the chunks one ring beyond the resident area under `ahead_ring`
+   (`KindsAhead`, since 2026-10-16), both from one plan,
+   `MobDirector.chunk_plan`: a kind a chunk spawns is named there, or its
+   residency asks for it unplanned (`KindsAhead.unplanned`, refused by
+   `test_kinds_ahead` and `test_load_job`); a cave's: the
    passage; a stage's figure: the stage; the companion: itself; a figure:
    its base and the ground sets round it); a class that caches a library
    registers `CreatureLibraries.on_release` where it adopts or builds it. A
