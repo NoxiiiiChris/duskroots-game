@@ -87,8 +87,10 @@ func effects(result: Dictionary, fit: String, below: Dictionary = {}) -> void:
 	if pool==null: return
 	var matter: Dictionary = result.get("matter",{})
 	var changed: Array = (result.changed as Array).duplicate()
+	var listed := {}
+	for column: Vector2i in changed: listed[column] = true
 	for column: Vector2i in below:
-		if not changed.has(column): changed.append(column)
+		if not listed.has(column): changed.append(column)
 	var own := changed.size()
 	var removed: Array = []
 	for id: String in matter.get("dissolved",{}):

@@ -124,6 +124,8 @@ static func settle(authority: TerrainEditAuthority, planned: Dictionary) -> Dict
 static func square(authority: TerrainEditAuthority, actor: String, changed: Array[Vector2i], hollowed: Array[Vector2i], at_revision: int) -> void:
 	if authority.hollows.is_empty(): return
 	var near := {}
+	var listed := {}
+	for column: Vector2i in changed: listed[column] = true
 	for columns: Array[Vector2i] in [changed.duplicate(),hollowed]:
 		for column: Vector2i in columns:
 			near[column] = true
@@ -138,7 +140,9 @@ static func square(authority: TerrainEditAuthority, actor: String, changed: Arra
 			for mouth: Vector2i in [column,other]:
 				if authority.edits.has_column(mouth) and authority.edits.column(mouth).y==TerrainEdits.HARD: continue
 				authority.edits.set_column(mouth,Vector3i(authority.height(mouth),TerrainEdits.HARD,authority.water(mouth)),at_revision)
-				if not changed.has(mouth): changed.append(mouth)
+				if listed.has(mouth): continue
+				listed[mouth] = true
+				changed.append(mouth)
 
 ## A hollow up to `ceiling` in this column would open to a neighbour's water.
 static func _opens_to_water(authority: TerrainEditAuthority, column: Vector2i, ceiling: int) -> bool:

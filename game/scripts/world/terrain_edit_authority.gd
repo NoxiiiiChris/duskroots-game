@@ -356,27 +356,68 @@ func material_at(column: Vector2i, step: int) -> String:
 	return MaterialRegistry.natural(natural.biome(column),natural.column(column).x,step)
 
 ## Hollow air yields nothing; only the levels at or below `below` count.
+## The levels above `below` are passed over in one go (with the layer runs
+## they lie in), and the column's hollows, biome and natural height are read
+## once: a 1024-column hollow walked every level of every column down from
+## the top before (2026-10-16, the bulk of its click frame).
 func _cut_materials(column: Vector2i, now: int, target: int, below: int = TerrainEdits.MAX_HEIGHT) -> Array[String]:
 	var result: Array[String] = []
 	var runs := edits.layers(column)
 	var index := runs.size()-2
 	var left := int(runs[index+1]) if index>=0 else 0
 	var step := now
+	var at := [index,left]
+	if below<now:
+		step -= _pass_runs(runs,at,now-maxi(below,target))
+	index = int(at[0])
+	left = int(at[1])
+	var held := hollows.spans(column)
+	var biome := ""
+	var base := 0
 	while step>target:
-		var solid := step<=below and not hollows.inside(column,step)
+		# A hollow's air is passed in one go, its layer runs with it.
+		var in_air := false
+		var air_floor := target
+		for i in range(0,held.size(),2):
+			if step>held[i] and step<=held[i+1]:
+				in_air = true
+				air_floor = maxi(held[i],target)
+				break
+		if in_air:
+			at = [index,left]
+			step -= _pass_runs(runs,at,step-air_floor)
+			index = int(at[0])
+			left = int(at[1])
+			continue
 		if index>=0:
-			if solid: result.append(MaterialRegistry.id_of(runs[index]))
+			result.append(MaterialRegistry.id_of(runs[index]))
 			left -= 1
 			if left<=0:
 				index -= 2
 				if index>=0: left = int(runs[index+1])
-		elif solid:
-			var biome := natural.biome(column)
-			result.append(MaterialRegistry.natural(biome,natural.column(column).x,step))
+		else:
+			if biome.is_empty():
+				biome = natural.biome(column)
+				base = natural.column(column).x
+			result.append(MaterialRegistry.natural(biome,base,step))
 			# Magic ground now and then holds rift essence (A4).
 			if MaterialRegistry.natural_essence(biome,column,step): result.append("essence")
 		step -= 1
 	return result
+
+## Passes `levels` levels down through the layer runs from `at` ([index of
+## the run, levels left in it], updated in place); returns `levels`.
+static func _pass_runs(runs: PackedByteArray, at: Array, levels: int) -> int:
+	var skip := levels
+	while skip>0 and int(at[0])>=0:
+		if int(at[1])>skip:
+			at[1] = int(at[1])-skip
+			skip = 0
+		else:
+			skip -= int(at[1])
+			at[0] = int(at[0])-2
+			if int(at[0])>=0: at[1] = int(runs[int(at[0])+1])
+	return levels
 
 ## One column's dissolved materials (top first) cut to `yield_cap` steps:
 ## the essence a kept step holds stays, nothing beyond the cap counts.

@@ -53,12 +53,14 @@ func run() -> void:
 	natural = TerrainNaturalField.create(generator)
 	_wheel()
 	_plans()
+	_fills()
 	var origin := _site()
 	check(origin!=Vector2i.MAX,"Seed %s: flat dry ground for the digging" % SEED)
 	if origin!=Vector2i.MAX:
 		_cost(origin)
 		_props(origin)
 		_aims(origin)
+		_cuts(origin)
 	print("TUNNEL DIG TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -292,3 +294,103 @@ func _aims(origin: Vector2i) -> void:
 	check(open.size()==1 and open[0]==outside,"A stroke level inside a tunnel leaves that column out")
 	check(RiftToolStroke.open_cells(cells,authority.hollows,level).size()==2,"A stroke on the land above takes both")
 	_release(world)
+
+## The lasso's fill row by row (RiftToolStroke.loop_fill, 2026-10-16) gives
+## the cells the old test of every cell against every edge gave, in the same
+## order and with the same cap.
+const FILL_LOOPS := 60
+const FILL_BOX := 40
+const FILL_SEED := 1016
+const FILL_FAR := 16777216+3
+
+func _fills() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = FILL_SEED
+	var same := true
+	for loop in range(FILL_LOOPS):
+		# Every third loop lies beyond 2^24, where a Vector2 rounds.
+		var shift := Vector2i(FILL_FAR,FILL_FAR) if loop%3==0 else Vector2i.ZERO
+		var path: Array[Vector2i] = []
+		for point in range(random.randi_range(3,48)): path.append(shift+Vector2i(random.randi_range(0,FILL_BOX),random.randi_range(0,FILL_BOX)))
+		var into: Array[Vector2i] = []
+		var new_cells := RiftToolStroke.loop_fill(path,{},into,FILL_BOX*FILL_BOX*2)
+		var old_cells := _old_fill(path,FILL_BOX*FILL_BOX*2)
+		if new_cells!=old_cells:
+			if same: print("Fill differs: loop %d shift %s new %d old %d path %s" % [loop,shift,new_cells.size(),old_cells.size(),path])
+			same = false
+	check(same,"The row fill matches the old even-odd test on %d random loops" % FILL_LOOPS)
+	var circle: Array[Vector2i] = []
+	for index in range(240):
+		var angle := TAU*index/240.0
+		var cell := Vector2i(roundi(cos(angle)*19.0),roundi(sin(angle)*19.0))
+		if circle.is_empty() or (circle[-1]!=cell and circle[0]!=cell): circle.append(cell)
+	var into: Array[Vector2i] = []
+	var capped := RiftToolStroke.loop_fill(circle,{},into,TerrainEditAuthority.MAX_AREA)
+	check(capped.size()==TerrainEditAuthority.MAX_AREA and capped==_old_fill(circle,TerrainEditAuthority.MAX_AREA),"A large lasso is cut at the same cell as before")
+
+## The fill as it was before 2026-10-16: every cell of the box against every edge.
+static func _old_fill(path: Array[Vector2i], limit: int) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	var low := path[0]
+	var high := path[0]
+	for cell: Vector2i in path:
+		low = Vector2i(mini(low.x,cell.x),mini(low.y,cell.y))
+		high = Vector2i(maxi(high.x,cell.x),maxi(high.y,cell.y))
+	for y in range(low.y,high.y+1):
+		for x in range(low.x,high.x+1):
+			var inside := false
+			var count := path.size()
+			for i in range(count):
+				var a := Vector2(path[i])
+				var b := Vector2(path[(i+1)%count])
+				var point := Vector2(x,y)
+				if (a.y>point.y)!=(b.y>point.y) and point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x: inside = not inside
+			if inside:
+				result.append(Vector2i(x,y))
+				if result.size()>=limit: return result
+	return result
+
+## The materials a cut removes (TerrainEditAuthority._cut_materials, made
+## faster 2026-10-16) are the old walk's, level by level: over built layers,
+## hollows and natural ground, with and without a level they stop above.
+func _cuts(origin: Vector2i) -> void:
+	var world := _world(origin)
+	var authority: TerrainEditAuthority = world.authority
+	var level := natural.column(origin).x
+	var built := origin+Vector2i(2,12)
+	# Two built materials on top, then a hollow under the built ground.
+	_ids += 1
+	check(authority.submit(_intent(authority,"set",[[built.x,built.y,level+6]],{"fit":"fill","material":"stone"})).ok,"Stone built on a column")
+	check(authority.submit(_intent(authority,"set",[[built.x,built.y,level+9]],{"fit":"fill","material":"wood"})).ok,"Wood built on it")
+	var deep := level-HEIGHT-ROOF-4
+	check(authority.submit(_intent(authority,TerrainHollowOps.OP,[[built.x,built.y,deep],[built.x+1,built.y,deep]])).ok,"A hollow under both")
+	var same := true
+	for column: Vector2i in [built,built+Vector2i(1,0),origin+Vector2i(9,9)]:
+		var top := authority.height(column)
+		for target: int in [top-1,top-5,deep,deep-6,TerrainEdits.MIN_HEIGHT]:
+			for below: int in [TerrainEdits.MAX_HEIGHT,top,top-3,deep+HEIGHT,deep+2,deep-2,target-1]:
+				if authority._cut_materials(column,top,target,below)!=_old_cut(authority,column,top,target,below): same = false
+	check(same,"The cut's materials match the old level by level walk")
+	_release(world)
+
+## _cut_materials as it was before 2026-10-16.
+static func _old_cut(authority: TerrainEditAuthority, column: Vector2i, now: int, target: int, below: int) -> Array[String]:
+	var result: Array[String] = []
+	var runs := authority.edits.layers(column)
+	var index := runs.size()-2
+	var left := int(runs[index+1]) if index>=0 else 0
+	var step := now
+	while step>target:
+		var solid := step<=below and not authority.hollows.inside(column,step)
+		if index>=0:
+			if solid: result.append(MaterialRegistry.id_of(runs[index]))
+			left -= 1
+			if left<=0:
+				index -= 2
+				if index>=0: left = int(runs[index+1])
+		elif solid:
+			var biome := authority.natural.biome(column)
+			result.append(MaterialRegistry.natural(biome,authority.natural.column(column).x,step))
+			if MaterialRegistry.natural_essence(biome,column,step): result.append("essence")
+		step -= 1
+	return result
