@@ -57,7 +57,11 @@ const NAME_PREFIX := "CREATURE_"
 var app: Node
 var _entries: Array[Dictionary] = []
 var _serial := 0
-var _pixel := 2
+## Physical pixels per HUD unit (the tool layer cancels the engine's stretch).
+var _pixel := 2.0
+## The player's size for this segment (1.0 = 100 %; user 2026-10-16,
+## through HudScaleSettingsAdapter).
+var hud_size := 1.0
 var _now := 0.0
 
 func _init() -> void:
@@ -136,7 +140,7 @@ func _on_damaged(_amount: float, _element: String, steady: bool, id: int) -> voi
 
 func _process(delta: float) -> void:
 	step(delta,app.player.global_position if app!=null and app.get("player")!=null else Vector3.ZERO)
-	_pixel = DuskrootUiScale.hud_scale(Vector2i(get_viewport_rect().size))
+	_pixel = DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size)
 
 ## One frame of every bar: who shows, how far it has faded, the pale rest.
 func step(delta: float, player_at: Vector3) -> void:
@@ -178,7 +182,8 @@ func _draw() -> void:
 	var camera := get_viewport().get_camera_3d()
 	var p := float(_pixel)
 	draw_set_transform(Vector2.ZERO,0.0,Vector2(p,p))
-	var screen := get_viewport_rect().size/p
+	var screen := Vector2(DuskrootUiScale.render_size(get_viewport()))/p
+	var stretch := DuskrootUiScale.stretch_of(get_viewport())
 	var bosses := 0
 	for entry: Dictionary in _entries:
 		var alpha := float(entry.alpha)
@@ -191,7 +196,7 @@ func _draw() -> void:
 		if camera==null: continue
 		var over: Vector3 = (entry.body as Node3D).global_position+Vector3.UP*(float(entry.head)+HEAD_GAP)
 		if camera.is_position_behind(over): continue
-		var at := (camera.unproject_position(over)/p).round()
+		var at := (camera.unproject_position(over)*stretch/p).round()
 		_bar(Vector2(at.x-roundf(BAR.x*0.5),at.y-BAR.y),BAR,SEGMENTS,entry,alpha,SYMBOL,TEXT_SIZE,p)
 
 ## Where the liquid ends in `row` of a bar `inner` units wide filled to
