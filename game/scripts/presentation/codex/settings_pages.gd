@@ -15,11 +15,14 @@ const LANGUAGE_KEYS := ["SET_LANGUAGE_SYSTEM","SET_LANGUAGE_EN","SET_LANGUAGE_DE
 const GROUP_KEYS := "keys"
 const GROUP_CONTROLLER := "controller"
 const GROUPS := [GROUP_KEYS,GROUP_CONTROLLER]
-## Groups of the Graphics category: the window, and the picture's quality.
+## Groups of the Graphics category: the window, the picture's quality, and
+## the HUD's sizes (user 2026-10-16).
 const GROUP_DISPLAY := "display"
 const GROUP_QUALITY := "quality"
-const GRAPHICS_GROUPS := [GROUP_DISPLAY,GROUP_QUALITY]
-const GROUP_LABELS := {GROUP_KEYS:"SET_GROUP_KEYS",GROUP_CONTROLLER:"SET_GROUP_CONTROLLER",GROUP_DISPLAY:"SET_GROUP_DISPLAY",GROUP_QUALITY:"SET_GROUP_QUALITY"}
+const GROUP_HUD := "hud"
+const GRAPHICS_GROUPS := [GROUP_DISPLAY,GROUP_QUALITY,GROUP_HUD]
+const GROUP_LABELS := {GROUP_KEYS:"SET_GROUP_KEYS",GROUP_CONTROLLER:"SET_GROUP_CONTROLLER",GROUP_DISPLAY:"SET_GROUP_DISPLAY",GROUP_QUALITY:"SET_GROUP_QUALITY",
+	GROUP_HUD:"SET_GROUP_HUD"}
 const GROUP_INDENT := 8
 ## Binding rows on one page: a name of up to two lines and two slots each.
 const BINDING_ROWS := 7
@@ -121,6 +124,7 @@ static func right(menu: SettingsMenu) -> CodexPage:
 		"general": _general(page,menu)
 		"graphics":
 			if menu.group==GROUP_QUALITY: _quality(page,menu)
+			elif menu.group==GROUP_HUD: _hud(page,menu)
 			else: _graphics(page,menu)
 		"audio": _audio(page,menu)
 		"controls":
@@ -186,6 +190,13 @@ static func _quality(page: CodexPage, menu: SettingsMenu) -> void:
 	page.note(_t("SET_RENDER_RESOLUTION_NOTE"))
 	_option(page,menu,TerrainShadowMesh.SETTING,QUALITY_KEYS.map(_t)).name = "TerrainShadows"
 	page.note(_t("SET_TERRAIN_SHADOWS_NOTE"))
+
+## A size per HUD segment; the row is named after its setting (HudVitals...).
+static func _hud(page: CodexPage, menu: SettingsMenu) -> void:
+	page.heading(_t(GROUP_LABELS[GROUP_HUD]))
+	var labels := HudScaleSettingsAdapter.SIZES.map(percent)
+	for id: String in HudScaleSettingsAdapter.SEGMENTS: _option(page,menu,id,labels).name = id.get_file().to_pascal_case()
+	page.note(_t("SET_HUD_NOTE"))
 
 static func _audio(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(TAB_KEYS["audio"]))

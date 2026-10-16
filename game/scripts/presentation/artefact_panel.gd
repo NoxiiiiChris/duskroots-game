@@ -54,7 +54,12 @@ var app: Node
 ## World point the panel unfolds beside (null: screen centre).
 var anchor: Variant = null
 var focus := -1
-var _pixel := 2
+## Physical pixels per native unit (the tool layer cancels the engine's
+## stretch): never below AbilityDisc.LEAST_PIXEL, a disc texel a pixel.
+var _pixel := 2.0
+## The player's size for this segment (1.0 = 100 %; user 2026-10-16,
+## through HudScaleSettingsAdapter).
+var hud_size := 1.0
 var _frame := 0
 var _frame_time := 0.0
 var _closing := false
@@ -207,7 +212,7 @@ func _process(delta: float) -> void:
 		var feet: Vector3 = app.player.global_position
 		if Vector2(feet.x-(anchor as Vector3).x,feet.z-(anchor as Vector3).z).length()>CLOSE_DISTANCE: close()
 	_time += delta
-	_pixel = DuskrootUiScale.hud_scale(Vector2i(get_viewport_rect().size))
+	_pixel = DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size,AbilityDisc.LEAST_PIXEL)
 	_frame_time += delta
 	while _frame_time>=FRAME_SECONDS:
 		_frame_time -= FRAME_SECONDS
@@ -271,18 +276,20 @@ func _scale() -> float:
 ## Panel origin (native units, before the transition scale): beside the
 ## anchor's screen position, kept on screen; screen centre without anchor.
 func _origin() -> Vector2:
-	var screen := get_viewport_rect().size/float(_pixel)
+	var screen := Vector2(DuskrootUiScale.render_size(get_viewport()))/_pixel
 	var area := _panel_size()
 	var at := (screen-area)*0.5
 	if anchor is Vector3 and app.camera!=null:
-		var point: Vector2 = app.camera.unproject_position(anchor)/float(_pixel)
+		var point: Vector2 = app.camera.unproject_position(anchor)*DuskrootUiScale.stretch_of(get_viewport())/_pixel
 		at = point+Vector2(28,-area.y*0.6)
 		if at.x+area.x>screen.x-8: at.x = point.x-28-area.x
 	return at.clamp(Vector2(8,8),(screen-area-Vector2(8,8)).max(Vector2(8,8))).floor()
 
-## Screen position -> panel-local native units (inverse of the draw transform).
+## Viewport position (logical, as events and the mouse give it) ->
+## panel-local native units (inverse of the draw transform on the tool
+## layer's physical pixels).
 func _to_panel(screen_point: Vector2) -> Vector2:
-	return (screen_point-_offset)/(float(_pixel)*_scale())
+	return (screen_point*DuskrootUiScale.stretch_of(get_viewport())-_offset)/(_pixel*_scale())
 
 func _draw() -> void:
 	var origin := _origin()

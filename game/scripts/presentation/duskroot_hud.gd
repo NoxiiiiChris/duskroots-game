@@ -63,6 +63,12 @@ var vials: Array[ColorRect] = []
 ## The experience bar's liquid (user 2026-10-15), over the art's frame.
 var xp_fill: TextureRect
 var pixel_scale := 2
+## The plaque's own pixels per HUD unit (its size is set apart).
+var plaque_scale := 2
+## The player's sizes of the panel and of the plaque (1.0 = 100 %; user
+## 2026-10-16, through HudScaleSettingsAdapter).
+var vitals_size: float = 1.0: set = set_vitals_size
+var clock_size: float = 1.0: set = set_clock_size
 var last_state: Dictionary = {}
 var active_night_factor := 0.0
 var fade_controller := Fade.new()
@@ -203,9 +209,10 @@ func apply_layout() -> void:
 	# number of physical pixels.
 	UiScale.apply_layer(output_layer,get_viewport())
 	var screen := Vector2(UiScale.render_size(get_viewport()))
-	# The panel and the plaque grow with the screen in whole pixels per texel
-	# (user 2026-10-14; the mode wheel keeps its size).
-	pixel_scale = UiScale.vitals_scale(Vector2i(screen),HudVitalsArt.SIZE.x,MARGIN)
+	# The panel and the plaque grow with the screen (user 2026-10-14), each
+	# at the player's size for it (user 2026-10-16).
+	pixel_scale = UiScale.vitals_scale(Vector2i(screen),HudVitalsArt.SIZE.x,MARGIN,vitals_size)
+	plaque_scale = UiScale.vitals_scale(Vector2i(screen),HudClockPlaque.SIZE.x,MARGIN,clock_size)
 	var p := float(pixel_scale)
 	var right := corner == Corner.TOP_RIGHT or corner == Corner.BOTTOM_RIGHT
 	var top := corner == Corner.TOP_LEFT or corner == Corner.TOP_RIGHT
@@ -226,14 +233,22 @@ func apply_layout() -> void:
 	xp_fill.size = xp.size*p
 	# The plaque keeps the top right corner; it steps to the left one when
 	# the player moved the vitals there.
-	plaque.pixel = pixel_scale
-	plaque.size = HudClockPlaque.SIZE*p
+	plaque.pixel = plaque_scale
+	plaque.size = HudClockPlaque.SIZE*float(plaque_scale)
 	plaque.position = Vector2(MARGIN if corner==Corner.TOP_RIGHT else screen.x-plaque.size.x-MARGIN,MARGIN).round()
 	# On a screen too narrow for both in one row it hangs under the panel.
 	if Rect2(plaque.position,plaque.size).intersects(hover_rect):
 		plaque.position = Vector2(output.position.x+(output.size.x-plaque.size.x if right else 0.0),output.position.y+output.size.y+MARGIN).round()
 	plaque.queue_redraw()
 	layout_updates += 1
+
+func set_vitals_size(value: float) -> void:
+	vitals_size = value
+	request_layout()
+
+func set_clock_size(value: float) -> void:
+	clock_size = value
+	request_layout()
 
 func set_corner(value: int) -> void:
 	corner = clampi(value,Corner.TOP_LEFT,Corner.BOTTOM_RIGHT)

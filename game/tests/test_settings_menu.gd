@@ -261,6 +261,26 @@ func run() -> void:
 	(right("ShowFps") as InkControls.Option).step(-1)
 	menu.apply()
 	check(not app.display_adapter.show_fps,"and hides it again")
+	# The HUD's sizes (user 2026-10-16): a row per segment, 50..150 %, applied to the segments.
+	menu.show_group(SettingsPages.GROUP_HUD)
+	await process_frame
+	var rows: Array[String] = []
+	for segment: String in HudScaleSettingsAdapter.SEGMENTS:
+		var row := right(segment.get_file().to_pascal_case()) as InkControls.Option
+		if row!=null and row.index==2 and row.labels.size()==HudScaleSettingsAdapter.SIZES.size(): rows.append(row.name)
+	check(rows.size()==HudScaleSettingsAdapter.SEGMENTS.size(),"the HUD group has a size row per segment at 100 %% (%s)" % [rows])
+	(right("HudVitals") as InkControls.Option).step(-1)
+	(right("HudWheel") as InkControls.Option).step(1)
+	(right("HudPanels") as InkControls.Option).step(-2)
+	menu.apply()
+	var panels_halved := true
+	for panel: ArtefactPanel in [app.fusion,app.core_panel,app.chest_panel]: panels_halved = panels_halved and is_equal_approx(panel.hud_size,0.5)
+	check(is_equal_approx(app.hud.vitals_size,0.75) and is_equal_approx(app.hud.clock_size,1.0) and is_equal_approx(app.wheel_hud.hud_size,1.25)
+		and panels_halved and is_equal_approx(app.mob_bars.hud_size,1.0) and is_equal_approx(app.tool_hud.hud_size,1.0),"an applied size reaches its segment, and only its own")
+	check(SettingsSchema.validate(HudScaleSettingsAdapter.VITALS,0.6)==null and SettingsSchema.validate(HudScaleSettingsAdapter.VITALS,1.25)==1.25,"a size is one of the 25 % steps")
+	menu.defaults()
+	menu.apply()
+	check(is_equal_approx(app.hud.vitals_size,1.0) and is_equal_approx(app.wheel_hud.hud_size,1.0),"Defaults brings every segment back to 100 %")
 	# Back discards the draft, closes the book and returns to the title.
 	menu.show_category("general")
 	await process_frame

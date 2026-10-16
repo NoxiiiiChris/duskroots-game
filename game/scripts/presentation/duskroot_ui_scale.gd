@@ -1,25 +1,41 @@
 class_name DuskrootUiScale
 extends RefCounted
 ## All sizes are physical pixels unless explicitly named native.
-const HUD_DESIGN := Vector2i(212,114)
 const MARGIN := 16
 const PANEL_WIDTH := 560
 const CONTROL_HEIGHT := 44
-## The player HUD grows by VITALS_STEP pixels per HUD unit for every
-## VITALS_ROWS rows of the screen (user 2026-10-14): its art's texels are half
-## a unit, so a step of two keeps each texel a whole number of pixels.
-const VITALS_ROWS := 540
+## Every HUD segment grows by one step for every ART_ROWS rows of the screen
+## (user 2026-10-14: 1080p 2, 1664 rows 3, 2160p 4), times the player's size
+## for the segment (user 2026-10-16, the HUD group of the graphics settings)
+## in half steps: a half step makes some art pixels a pixel wider than
+## others, the price of the 25 % steps. A segment never goes below `least`
+## (user 2026-10-16: no art pixel smaller than a screen pixel).
+const ART_ROWS := 540
+const HALF := 2.0
+## The vitals panel's art has two texels per HUD unit.
 const VITALS_STEP := 2
 
-static func hud_scale(screen: Vector2i) -> int:
-	return 2 if screen.x >= 640 and screen.y >= 400 else 1
+## The screen's steps at `size` (1.0 = 100 %), in half steps, at least
+## `least`. The vitals take it as pixels per texel, the tool layer's
+## segments as pixels per HUD unit.
+static func segment_scale(screen: Vector2i, size: float = 1.0, least: float = 1.0) -> float:
+	var base := maxi(1,floori(float(screen.y)/ART_ROWS))
+	var wanted := size if is_finite(size) and size>0.0 else 1.0
+	return maxf(least,roundf(HALF*base*wanted)/HALF)
 
-## Pixels per HUD unit of the player's vitals panel and plaque: 1080p 4, a
-## screen 1664 rows high 6, 2160p 8. A panel `width` units wide steps down
-## until it fits between the side margins (never below one step).
-static func vitals_scale(screen: Vector2i, width: float, margin: int = MARGIN) -> int:
-	var scale := VITALS_STEP*maxi(1,floori(float(screen.y)/VITALS_ROWS))
-	while scale>VITALS_STEP and width*scale+margin*2>screen.x: scale -= VITALS_STEP
+## Physical pixels per logical canvas unit: turns the viewport's positions
+## (unproject_position, the mouse) into those of a layer apply_layer() set.
+static func stretch_of(viewport: Viewport) -> float:
+	var stretch := viewport.get_stretch_transform().get_scale().x
+	return stretch if stretch>0.0 else 1.0
+
+## Pixels per HUD unit of the player's vitals panel and plaque at `size`:
+## 1080p 4 at 100 %, 3 at 75 %, a screen 1664 rows high 6, 2160p 8. A panel
+## `width` units wide steps down until it fits between the side margins
+## (never below a pixel per texel).
+static func vitals_scale(screen: Vector2i, width: float, margin: int = MARGIN, size: float = 1.0) -> int:
+	var scale := roundi(VITALS_STEP*segment_scale(screen,size))
+	while scale>VITALS_STEP and width*scale+margin*2>screen.x: scale = maxi(VITALS_STEP,scale-VITALS_STEP)
 	return scale
 
 static func gui_scale(screen: Vector2i) -> int:
