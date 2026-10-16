@@ -57,6 +57,12 @@ void fragment() {
 }
 """
 ## The twin's shadow through the reader (SpriteSunShadow casts with alpha discard).
+const NO_TWIN := """shader_type spatial;
+render_mode unshaded, cull_disabled;
+void fragment() {
+	discard;
+}
+"""
 const TWIN := """shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform sampler2D frame_texture : source_color, filter_nearest;
@@ -122,8 +128,12 @@ func apply(slime: SlimeMotion) -> void:
 			read.append(twin)
 			_on_canvas(slime,read)
 
-static func _twin_off(slime: SlimeMotion) -> void:
-	slime.sun_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+## The twin keeps casting only shadows but draws nothing into them: switching
+## its cast_shadow off would draw it as a visible sprite (run of 2026-10-16).
+func _twin_off(slime: SlimeMotion) -> void:
+	var nothing := ShaderMaterial.new()
+	nothing.shader = _shader("no_twin",NO_TWIN,false)
+	slime.sun_shadow.material_override = nothing
 
 ## A shader once per probe; `canvas`: its frame_texture reads go through READER.
 func _shader(key: String, code: String, canvas: bool) -> Shader:
