@@ -48,14 +48,17 @@ STRAP_Z = TC / 2
 CLOSED_TOP = 2 * ZT
 
 MATERIALS = ["leather_in", "leather_out", "leather_edge", "page_right", "page_left", "page_edge_front",
-             "page_edge_fore", "bronze", "crystal", "sheet", "strap", "clasp", "ribbon", "tabs"]
-FRONT_HALF = ("board_l", "block_l", "caps_l", "rivets_l", "tabs_l", "medallion", "crystal", "prongs", "shards", "stud")
+             "page_edge_fore", "bronze", "crystal", "sheet", "strap", "clasp", "ribbon", "tabs", "cap"]
+FRONT_HALF = ("board_l", "block_l", "caps_l", "rivets_l", "tabs_l", "medallion", "crystal", "prongs", "stud")
+# A corner cap's face in its texture (textures.py cap): the corner at the top right.
+CAP_UV = [(1.0, 1.0), (0.0, 1.0), (1.0, 0.0)]
+# The medallion's centre on the cover texture.
+CENTRE_UV = (0.5, 0.5)
 OPEN_ONLY = ("tabs_l",)                    # the front half's tabs exist only while the book lies open
 CHAPTERS = len(SPEC["chapters"])
 TAB_SLOT1 = 33                              # uv pass slot1 codes of tabs: 33 + tab (right 0.., left CHAPTERS..)
 TAB_CHAMFER = 2.0
 MARKS_PATH = HERE.parents[3] / SPEC["textures"] / "cover_marks.json"
-SHARD_STRETCH = 1.6                        # crystal shards stand taller than wide
 
 
 class Mesh:
@@ -193,13 +196,14 @@ def block(m: Mesh, side: int) -> None:
     m.end()
 
 
-def prism(m: Mesh, outline, z0, z1, mat: str) -> None:
-    """Vertical prism over a convex xy outline."""
+def prism(m: Mesh, outline, z0, z1, mat: str, face_mat: str | None = None, face_uvs: list | None = None) -> None:
+    """Vertical prism over a convex xy outline; its top and bottom may carry
+    their own textured material (face_mat with one uv per outline point)."""
     lo = [m.vert((x, y, z0)) for x, y in outline]
     hi = [m.vert((x, y, z1)) for x, y in outline]
     zero = [(0.0, 0.0)] * len(outline)
-    m.face(hi, zero, mat, (0, 0, 1))
-    m.face(lo, zero, mat, (0, 0, -1))
+    m.face(hi, face_uvs or zero, face_mat or mat, (0, 0, 1))
+    m.face(lo, face_uvs or zero, face_mat or mat, (0, 0, -1))
     cx, cy = sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline)
     for i in range(len(outline)):
         j = (i + 1) % len(outline)
@@ -208,24 +212,26 @@ def prism(m: Mesh, outline, z0, z1, mat: str) -> None:
 
 
 def caps(m: Mesh, side: int) -> None:
-    """Bronze corner caps on both fore-edge corners of a board."""
+    """Bronze corner caps on both fore-edge corners of a board, their faces
+    engraved (textures.py cap; user 2026-10-15: larger, engraved)."""
     e, leg = L["cap_proud"], L["corner_cap"]
     m.begin("caps_r" if side > 0 else "caps_l")
     for sy in (-1, 1):
         cx, cy = side * (COVER_W + e), sy * (DC / 2 + e / SIN)
-        prism(m, [(cx, cy), (cx - side * leg, cy), (cx, cy - sy * leg / SIN)], -e, TC + e, "bronze")
+        prism(m, [(cx, cy), (cx - side * leg, cy), (cx, cy - sy * leg / SIN)], -e, TC + e, "bronze", "cap", CAP_UV)
     m.end()
 
 
 def rivets(m: Mesh, side: int) -> None:
-    """A rivet on both faces of every corner cap (at the cap triangle's centroid)."""
+    """A crystal rivet on both faces of every corner cap (at the cap
+    triangle's centroid; user 2026-10-15: crystal instead of bronze)."""
     e, leg, r = L["cap_proud"], L["corner_cap"], L["rivet"] / 2
     m.begin("rivets_r" if side > 0 else "rivets_l")
     for sy in (-1, 1):
         cx = side * (COVER_W + e - leg / 3)
         cy = sy * (DC / 2 + e / SIN - leg / 3 / SIN)
         for z0, z1 in ((TC + e, TC + e + 0.8), (-e - 0.8, -e)):
-            box(m, cx - r, cx + r, cy - r / SIN, cy + r / SIN, z0, z1, {"default": "bronze"})
+            box(m, cx - r, cx + r, cy - r / SIN, cy + r / SIN, z0, z1, {"default": "crystal"})
     m.end()
 
 
@@ -286,16 +292,6 @@ def marks() -> dict:
     return json.loads(MARKS_PATH.read_text())
 
 
-def shards(m: Mesh) -> None:
-    """Crystal shards on the front cover's rift crack ends (textures.py cover_marks.json)."""
-    m.begin("shards")
-    r = L["shard_r"]
-    for x, row in marks()["front_shards"]:
-        u, v = x + 0.5, DC / 2 - (row + 0.5) * DC / COVER_ROWS
-        octahedron(m, outside(u, v, r * 0.3), r, r / SIN, -r * SHARD_STRETCH, "crystal")
-    m.end()
-
-
 def outside(u: float, v: float, w: float) -> tuple:
     """Front cover outside (u from the spine, w up from the leather when closed) in open-rest space."""
     return (-u, v, -w)
@@ -309,19 +305,29 @@ def medallion(m: Mesh) -> None:
     def ring(radius, w):
         return [m.vert(outside(cu + radius * math.cos(a), radius / SIN * math.sin(a), w))
                 for a in (2 * math.pi * k / DISC_SEGMENTS for k in range(DISC_SEGMENTS))]
+
+    def cover_uv(radius):
+        """Where the ring's top lies on the cover texture (u from the spine, v up)."""
+        return [((cu + radius * math.cos(a)) / COVER_W, 0.5 + radius * math.sin(a) / COVER_ROWS)
+                for a in (2 * math.pi * k / DISC_SEGMENTS for k in range(DISC_SEGMENTS))]
     bevel = L["medallion_bevel"]
     # sloped outer rim and a sunk inner edge, so the light pass draws the relief
     base, rim, inner, floor = ring(r, 0.0), ring(r - bevel, h), ring(ri + bevel / 2, h), ring(ri - bevel / 2, h - 0.8 - bevel / 2)
     centre = m.vert(outside(cu, 0.0, h - 0.8 - bevel / 2))
+    top_rim, top_inner, low = cover_uv(r - bevel), cover_uv(ri + bevel / 2), cover_uv(ri - bevel / 2)
     zero = [(0.0, 0.0)] * 4
     for k in range(DISC_SEGMENTS):
         n = (k + 1) % DISC_SEGMENTS
         a = 2 * math.pi * (k + 0.5) / DISC_SEGMENTS
         radial = (-math.cos(a), math.sin(a), 0.0)
         m.face([base[k], base[n], rim[n], rim[k]], zero, "bronze", radial)
-        m.face([rim[k], rim[n], inner[n], inner[k]], zero, "bronze", (0, 0, -1))
-        m.face([inner[k], inner[n], floor[n], floor[k]], zero, "bronze", (-radial[0], -radial[1], 0.0))
-        m.face([floor[k], floor[n], centre], [(0.0, 0.0)] * 3, "bronze", (0, 0, -1))
+        # The ring's top shows the cover texture: its bronze and engraving (cover_wreath).
+        m.face([rim[k], rim[n], inner[n], inner[k]], [top_rim[k], top_rim[n], top_inner[n], top_inner[k]], "leather_out",
+               (0, 0, -1))
+        # Inside the ring the crystal sits on the cover's dark ground (cover_wreath).
+        m.face([inner[k], inner[n], floor[n], floor[k]], [top_inner[k], top_inner[n], low[n], low[k]], "leather_out",
+               (-radial[0], -radial[1], 0.0))
+        m.face([floor[k], floor[n], centre], [low[k], low[n], (CENTRE_UV[0], CENTRE_UV[1])], "leather_out", (0, 0, -1))
     m.end()
     m.begin("crystal")
     hw, hd, top = L["crystal_half_w"], L["crystal_half_d"] / SIN, h - 0.8 + L["crystal_h"]
@@ -399,7 +405,6 @@ def build() -> Mesh:
         rivets(m, side)
         tabs(m, side)
     medallion(m)
-    shards(m)
     strip(m, "spine", SPINE_SEGMENTS, 1, "leather_edge")
     strip(m, "strap", STRAP_SEGMENTS, 1, "strap")
     strip(m, "clasp", 2, 1, "clasp")
@@ -469,7 +474,8 @@ def pose_strap(verts: list, m: Mesh, state: str) -> None:
 def pose_ribbon(verts: list, m: Mesh, sway: float) -> None:
     x0, x1 = L["ribbon_x"], L["ribbon_x"] + L["ribbon_w"]
     front, lip = -DP / 2 - 0.4, -DC / 2 - 0.4
-    hang = L["ribbon_hang"]
+    # A variant may let the ribbon hang shorter (the menu books, codex.json variants).
+    hang = variant.ENTRY.get("ribbon_hang", L["ribbon_hang"])
     path = [(front, ZT), (front, TC + 0.4), (lip, TC + 0.4), (lip, -0.4), (lip - 4, -hang)]
     pts = resample(path, RIBBON_SEGMENTS)
     r = m.parts["ribbon"]
@@ -538,7 +544,25 @@ def pose(frame: dict, shapes: dict, direction: int) -> list[tuple]:
         for i in m.parts[part]:
             verts[i] = HIDE
     dx = root_x(degrees)
-    return [(x + dx, y, z) for x, y, z in verts]
+    verts = [(x + dx, y, z) for x, y, z in verts]
+    return tilted(verts, frame["tilt"]) if "tilt" in frame else verts
+
+
+def tilted(verts: list, angles: list) -> list:
+    """The whole book turned about its centre (frame spec "tilt": pitch about x,
+    roll about y, yaw about z, degrees, in that order; user 2026-10-15: the
+    closed book rests oblique on the title and turns to the front to open)."""
+    xs, ys, zs = zip(*verts)
+    cx, cy, cz = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2
+    pitch, roll, yaw = (math.radians(a) for a in angles)
+    out = []
+    for x, y, z in verts:
+        x, y, z = x - cx, y - cy, z - cz
+        y, z = y * math.cos(pitch) - z * math.sin(pitch), y * math.sin(pitch) + z * math.cos(pitch)
+        x, z = x * math.cos(roll) + z * math.sin(roll), -x * math.sin(roll) + z * math.cos(roll)
+        x, y = x * math.cos(yaw) - y * math.sin(yaw), x * math.sin(yaw) + y * math.cos(yaw)
+        out.append((x + cx, y + cy, z + cz))
+    return out
 
 
 def clip_frames(name: str) -> list[list[tuple]]:

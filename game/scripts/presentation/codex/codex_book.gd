@@ -8,12 +8,17 @@ extends Control
 ## key input goes on to the pages (their rest rectangles come from the idle
 ## frame's uv map); in every other clip the pages only show.
 ##
+## Export v2 (user 2026-10-15): on the title the closed book rests oblique
+## (REST) and turns to the front (FACE) before it opens; `underglow` lights
+## its lower edge from below in the rune teal (the title's altar), breathing
+## with the glow.
+##
 ## Presentation only. Time is stepped by advance() (fed from _process), so
 ## tests drive it without a scene tree clock.
 
 signal clip_finished(clip: String)
 
-const MENU_FOLDER := "res://assets/runtime/ui/dusk_codex_menu/v1/"
+const MENU_FOLDER := "res://assets/runtime/ui/dusk_codex_menu/v2/"
 const SHADER := preload("res://art/shaders/ui/dr_ui_codex_book.gdshader")
 const MANIFEST := "manifest.json"
 const CLOSED := "static_closed"
@@ -22,6 +27,9 @@ const IDLE := "idle"
 const CLOSE := "close"
 const TURN_FORWARD := "turn_fwd"
 const TURN_BACK := "turn_back"
+## Optional clips of the title: the oblique rest and the turn to the front.
+const REST := "rest_oblique"
+const FACE := "face"
 ## Page slots a frame's uv map may name (the shader's page samplers).
 const SLOTS := 4
 const SLOT_MASK := 15
@@ -41,12 +49,25 @@ const GLOW_OPACITY := 0.55
 const BREATH_LOW := 0.35
 const BREATH_HIGH := 0.95
 const BREATH_SECONDS := 4.0
+## The underglow's share of its full strength at the breath's low point.
+const UNDERGLOW_LOW := BREATH_LOW/BREATH_HIGH
 const BEAT_SECONDS := MedallionOrbit.BEAT_SECONDS
 
-## Whole screen units per frame pixel.
-var pixel_scale: int = 1: set = set_pixel_scale
+## Screen units per frame pixel: canvas units that make a whole number of
+## physical pixels (CodexScreen.physical_scale; 1.5 at a GUI scale of 2 is 3).
+var pixel_scale: float = 1.0: set = set_pixel_scale
 var frame_size := Vector2i.ZERO
 var page_size := Vector2i.ZERO
+## In frame pixels: the closed book, and everything the menus' clips show of
+## the book (the open cover rises highest), measured from the export's
+## frames; the title's oblique rest and its turn to the front stand apart
+## (rest_box, the title's own room).
+var closed_box := Rect2i()
+var motion_box := Rect2i()
+## In frame pixels: the book at rest on the title (REST, else the closed book).
+var rest_box := Rect2i()
+## 0..1: how strongly the altar below lights the book's lower edge.
+var underglow: float = 0.0: set = set_underglow
 ## clip -> {frames, durations (s), loop, roles {slot: Side}, frame/glow/uv textures}
 var clips := {}
 ## False until configure() found a complete export (the book then stays empty).
@@ -89,8 +110,12 @@ func configure(folder: String = MENU_FOLDER) -> bool:
 	page_size = export.page_size
 	clips = export.clips
 	_rest = export.rest
+	closed_box = export.closed
+	motion_box = export.motion
+	rest_box = export.rest_box
 	_build_pages()
 	_material.set_shader_parameter("page_size",Vector2(page_size))
+	_material.set_shader_parameter("frame_size",Vector2(frame_size))
 	_material.set_shader_parameter("glow_tint",GLOW_TINT)
 	_apply_scale()
 	ready_to_show = true
@@ -126,8 +151,26 @@ func _load_export(folder: String) -> bool:
 	for needed: String in [CLOSED,OPEN,IDLE,CLOSE]:
 		if not clips.has(needed): return false
 	_measure_rest()
-	_exports[folder] = {"frame_size":frame_size,"page_size":page_size,"clips":clips,"rest":_rest}
+	closed_box = _shown_box([CLOSED])
+	motion_box = _shown_box(clips.keys().filter(func(clip: String) -> bool: return clip!=REST and clip!=FACE))
+	rest_box = _shown_box([REST]) if clips.has(REST) else closed_box
+	if not closed_box.has_area() or not motion_box.has_area() or not rest_box.has_area(): return false
+	_exports[folder] = {"frame_size":frame_size,"page_size":page_size,"clips":clips,"rest":_rest,"closed":closed_box,
+		"motion":motion_box,"rest_box":rest_box}
 	return true
+
+## The union of what the frames of `names` show (alpha above zero), in
+## frame pixels; empty when nothing can be read.
+func _shown_box(names: Array) -> Rect2i:
+	var box := Rect2i()
+	for clip: Variant in names:
+		var record: Dictionary = clips[clip]
+		var image := (record.frame as Texture2D).get_image()
+		if image==null: return Rect2i()
+		for index in range(int(record.frames)):
+			var used := image.get_region(Rect2i(index*frame_size.x,0,frame_size.x,frame_size.y)).get_used_rect()
+			if used.has_area(): box = box.merge(used) if box.has_area() else used
+	return box
 
 func _build_pages() -> void:
 	for view: SubViewport in _views: view.queue_free()
@@ -168,13 +211,28 @@ func _measure_rest() -> void:
 		var box: Rect2i = boxes[side]
 		_rest[side] = Rect2i(box.position,box.size+Vector2i.ONE)
 
-func set_pixel_scale(value: int) -> void:
-	pixel_scale = maxi(1,value)
+func set_underglow(value: float) -> void:
+	underglow = clampf(value,0.0,1.0) if is_finite(value) else 0.0
+	_show_underglow()
+
+func _show_underglow() -> void:
+	var breath := glow_strength()/(GLOW_OPACITY*BREATH_HIGH)
+	_material.set_shader_parameter("underglow",underglow*clampf(breath,UNDERGLOW_LOW,1.0))
+
+func set_pixel_scale(value: float) -> void:
+	pixel_scale = value if is_finite(value) and value>0.0 else 1.0
 	_apply_scale()
 
 func _apply_scale() -> void:
-	custom_minimum_size = Vector2(frame_size*pixel_scale)
+	custom_minimum_size = Vector2(frame_size)*pixel_scale
 	size = custom_minimum_size
+
+## Seconds a clip plays (its frames' durations).
+func clip_seconds(clip: String) -> float:
+	var total := 0.0
+	if clips.has(clip):
+		for duration: float in clips[clip].durations: total += duration
+	return total
 
 # --- pages --------------------------------------------------------------------
 
@@ -210,11 +268,29 @@ func rest_rect(side: int) -> Rect2i:
 func show_closed() -> void:
 	_start(CLOSED,Callable())
 
+## The closed book at rest on the title: oblique when the export has it.
+func show_rest() -> void:
+	_start(REST if clips.has(REST) else CLOSED,Callable())
+
+## True while the book lies shut and still (closed or at its oblique rest).
+func resting() -> bool:
+	return _clip==CLOSED or _clip==REST
+
 ## Opens the book, then lies open and breathes; `then` runs when it is open.
+## From the oblique rest it first turns to the front.
 func open(then: Callable = Callable()) -> void:
-	_start(OPEN,func() -> void:
+	var opened := func() -> void:
 		_start(IDLE,Callable())
-		if then.is_valid(): then.call())
+		if then.is_valid(): then.call()
+	if _clip==REST and clips.has(FACE):
+		_start(FACE,func() -> void: _start(OPEN,opened))
+		return
+	_start(OPEN,opened)
+
+## Seconds open() takes from where the book is now (the turn to the front
+## included).
+func opening_seconds() -> float:
+	return clip_seconds(OPEN)+(clip_seconds(FACE) if _clip==REST and clips.has(FACE) else 0.0)
 
 ## Shows the open book at once (no clip).
 func show_open() -> void:
@@ -277,6 +353,7 @@ func advance(seconds: float) -> void:
 		_beat_clock -= beats*BEAT_SECONDS
 		_breath += beats*BEAT_SECONDS
 		_material.set_shader_parameter("glow_strength",glow_strength())
+		if underglow>0.0: _show_underglow()
 	_elapsed += seconds
 	var record: Dictionary = clips[_clip]
 	while _elapsed>=float(record.durations[_frame])-TIME_EPSILON:
@@ -347,7 +424,7 @@ func _send_mouse_away(view: SubViewport) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if not at_rest(): return
 	if event is InputEventMouse:
-		var at: Vector2 = event.position/float(pixel_scale)
+		var at: Vector2 = event.position/pixel_scale
 		for side: int in [Side.LEFT,Side.RIGHT]:
 			var rect := Rect2(rest_rect(side))
 			var view := page(side)

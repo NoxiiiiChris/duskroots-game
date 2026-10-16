@@ -18,16 +18,17 @@ extends Node
 ##            source); sure: bodies hit whatever the area says (the
 ##            attacker's own, finer test); spare: bodies it passes over (one
 ##            volley's earlier blows hit them already)
-##   player   false spares the players, mobs: false spares the creatures,
-##            fighters_only: true spares the peaceful ones (no take_hit)
+##   player   false spares the players, mobs: false spares the creatures;
+##            a creature stays out of a source's blows by its own rule
+##            (spared_by(source): a tamed companion and its player)
 ##   weight   how hard the world answers (Footfalls weights); ground: true
 ##            when it strikes the ground (cover, dust or splash, tremor);
 ##            shake: props within this radius rock (m)
 ##   dent     {radius (m), steps (0.25 m each)}: a heavy blow's bowl in the
 ##            terrain, permanent like a rift edit
 ## Host side: strike() decides who is hit and applies damage, status effects
-## and knockback through the world authority and the bodies' own rules
-## (take_hit, knocked), and submits a dent to the terrain authority as the
+## and knockback through the world authority and the bodies' own rule
+## (take_hit), and submits a dent to the terrain authority as the
 ## world actor (never on a plot, under a prop or a structure). What is seen
 ## and heard follows `landed` (Footfalls).
 
@@ -109,7 +110,7 @@ func bystanders(blow: Dictionary) -> Array[Node3D]:
 		if body==null or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		# A flier aloft is out of reach of what happens on the ground.
 		if body.has_method("grounded") and not body.grounded(): continue
-		if bool(blow.get("fighters_only",false)) and not body.has_method("take_hit"): continue
+		if body.has_method("spared_by") and body.spared_by(blow.get("source")): continue
 		if _reaches(blow,body,float(body.get_meta(ActorContact.RADIUS_META,0.0))): result.append(body)
 	return result
 
@@ -155,17 +156,15 @@ func _hit_player(blow: Dictionary, report: Dictionary) -> void:
 	if push>=THROW_MIN_PUSH: authority.apply_effect(player.actor_id,"knockback",ActorContact.PUSH_SECONDS,push,source,dir)
 	else: authority.apply_effect(player.actor_id,"nudge",NUDGE_SECONDS,push,source,dir)
 
-## A creature in the blow: one that fights takes the hit by its own rule
-## (take_hit(damage, from, element, push, attacker): damage by its
-## resistances, its hurt reaction, its knockback); a peaceful one is only
-## thrown back and startled (knocked(from, push)).
+## A creature in the blow takes the hit by its own rule (take_hit(damage,
+## from, element, push, attacker): damage by its resistances, its hurt
+## reaction, its knockback; a peaceful animal is hurt and startled but never
+## defeated, EnduringVitals).
 func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary) -> void:
 	(report.hit as Array).append(body)
 	var damage := float(blow.get("damage",0.0))
 	var push := float(blow.get("push",0.0))
-	if body.has_method("take_hit"):
-		if damage>0.0 or push>0.0: body.take_hit(damage,blow.at,str(blow.get("element","")),push,blow.get("source"))
-	elif push>0.0 and body.has_method("knocked"): body.knocked(blow.at,push)
+	if body.has_method("take_hit") and (damage>0.0 or push>0.0): body.take_hit(damage,blow.at,str(blow.get("element","")),push,blow.get("source"))
 
 ## Lowers the terrain round `at` into a bowl (deepest in the middle), where
 ## the ground is not protected or blocked.

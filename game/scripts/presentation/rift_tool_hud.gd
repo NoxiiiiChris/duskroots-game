@@ -63,11 +63,11 @@ func _draw_extent() -> void:
 	var anchor: Vector3 = tool.focus.global_position
 	if camera==null or camera.is_position_behind(anchor): return
 	var size := Vector2(tool.strokes.stroke_extent())*TerrainEdits.COLUMN_METRES
-	var text := "%.1f × %.1f m" % [size.x,size.y]
+	var text := "%s × %s m" % [DuskrootLocale.decimal(size.x,1),DuskrootLocale.decimal(size.y,1)]
 	if tool.build!="fence":
 		var sign := "+" if tool.current_mode()=="shape" and not tool.swapping() else "−"
 		var steps := tool.steps-(RiftTool.MIN_STEPS if tool.build in RiftTool.LIDS else 0)
-		text += " · %s%.2f m" % [sign,steps*TerrainEdits.STEP_METRES]
+		text += " · %s%s m" % [sign,DuskrootLocale.decimal(steps*TerrainEdits.STEP_METRES,2)]
 	var at := camera.unproject_position(anchor)/float(_pixel)+EXTENT_OFFSET
 	_text(at,text,HORIZONTAL_ALIGNMENT_LEFT,0,9,ACCENT,DuskrootTypography.SCREEN_BOLD)
 

@@ -110,7 +110,7 @@ var shared_preload: SharedPreload
 
 func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
-	get_window().title = "Duskroots"
+	get_window().title = "Duskroot"
 	Bindings.install()
 	# Settings first: controls, audio and display are applied before the
 	# world, the player, audio playback or the menu exist.
@@ -781,7 +781,7 @@ func layout_pixel_ui() -> void:
 	menu.size = screen
 	var logo := menu_items.find_child("TitleLogo",true,false) as TextureRect
 	if logo != null:
-		logo.custom_minimum_size = Vector2(380,120 if canvas.y < 600 else 190)
+		logo.custom_minimum_size = TitleScreen.logo_size(screen,DUSKROOT_LOGO)
 	menu_scrim.size = screen
 	ui_layout_updates += 1
 

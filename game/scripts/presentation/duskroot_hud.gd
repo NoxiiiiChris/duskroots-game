@@ -15,15 +15,11 @@ const Fade = preload("res://scripts/presentation/duskroot_ui_fade_controller.gd"
 const VIAL_SHADER = preload("res://art/shaders/ui/dr_ui_vial.gdshader")
 const FACE_SHADER = preload("res://art/shaders/ui/dr_ui_hud_face.gdshader")
 const MARGIN := 16
-## The vitals panel and the plaque stand this much larger than the HUD's
-## unit (user 2026-10-11 after the play test: 1.5; the mode wheel keeps its
-## size). At HUD factor 2 a unit is three screen pixels.
-const SIZE_FACTOR := 1.5
 ## A vital at or below this fraction flashes (and low health plays a heartbeat).
 const LOW_FRACTION := 0.25
 const FACING_LABELS := {
-	"north":"N", "north-east":"NE", "east":"E", "south-east":"SE",
-	"south":"S", "south-west":"SW", "west":"W", "north-west":"NW"
+	"north":"HUD_FACING_N", "north-east":"HUD_FACING_NE", "east":"HUD_FACING_E", "south-east":"HUD_FACING_SE",
+	"south":"HUD_FACING_S", "south-west":"HUD_FACING_SW", "west":"HUD_FACING_W", "north-west":"HUD_FACING_NW"
 }
 ## Health, rift energy, stamina (also the colour of damage on the player).
 const BAR_COLOURS := [Color("d93b55"),Color("26c7a3"),Color("587fff")]
@@ -47,8 +43,9 @@ const MOVE_SPEED := 0.5
 const AGITATION_CALM := 0.9
 ## The liquid's shader takes an agitation in these steps.
 const AGITATION_STEPS := 16.0
-## The vials rock out of step with each other.
+## The vials rock out of step with each other, and the experience bar with them.
 const VIAL_PHASE := 1.3
+const XP_PHASE := 4.1
 ## From this distance to the origin (m) the plaque shows whole coordinates.
 const PLACE_DECIMAL_LIMIT := 1000.0
 
@@ -63,6 +60,8 @@ var plaque: HudClockPlaque
 var face: TextureRect
 var face_material: ShaderMaterial
 var vials: Array[ColorRect] = []
+## The experience bar's liquid (user 2026-10-15), over the art's frame.
+var xp_fill: TextureRect
 var pixel_scale := 2
 var last_state: Dictionary = {}
 var active_night_factor := 0.0
@@ -76,6 +75,9 @@ var _seen_xp := -1
 var _shares: Array[float] = [-1.0,-1.0,-1.0]
 var _agitation: Array[float] = [0.0,0.0,0.0]
 var _agitation_sent: Array[float] = [-1.0,-1.0,-1.0]
+var _xp_share := -1.0
+var _xp_agitation := 0.0
+var _xp_agitation_sent := -1.0
 var _portrait_frames: SpriteFrames
 var _clip := ""
 var _frame := 0
@@ -122,12 +124,28 @@ func build() -> void:
 		liquid.shader = VIAL_SHADER
 		liquid.set_shader_parameter("liquid",BAR_COLOURS[index])
 		liquid.set_shader_parameter("phase",float(index)*VIAL_PHASE)
+		# Its temper (health, rift energy, stamina) and its symbol, etched in
+		# the glass (user 2026-10-14); a missing symbol leaves the glass clear.
+		liquid.set_shader_parameter("kind",index)
+		var symbol := HudParts.part(HudParts.VITALS[index])
+		liquid.set_shader_parameter("symbol",symbol)
+		liquid.set_shader_parameter("has_symbol",symbol!=null)
 		vial.material = liquid
 		output.add_child(vial)
 		vials.append(vial)
 	art = HudVitalsArt.new()
 	art.name = "Art"
 	output.add_child(art)
+	# The experience bar's liquid stands over the art's frame, tinted by the
+	# element (apply_entity_projection); missing art leaves it hidden.
+	xp_fill = TextureRect.new()
+	xp_fill.name = "Experience"
+	xp_fill.texture = BarParts.part(BarParts.XP_FILL)
+	xp_fill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	xp_fill.stretch_mode = TextureRect.STRETCH_SCALE
+	xp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	xp_fill.material = BarParts.liquid(HudVitalsArt.PAPER,false,XP_PHASE)
+	art.add_child(xp_fill)
 	plaque = HudClockPlaque.new()
 	plaque.name = "ClockPlaque"
 	output_layer.add_child(plaque)
@@ -185,7 +203,9 @@ func apply_layout() -> void:
 	# number of physical pixels.
 	UiScale.apply_layer(output_layer,get_viewport())
 	var screen := Vector2(UiScale.render_size(get_viewport()))
-	pixel_scale = roundi(UiScale.hud_scale(Vector2i(screen))*SIZE_FACTOR)
+	# The panel and the plaque grow with the screen in whole pixels per texel
+	# (user 2026-10-14; the mode wheel keeps its size).
+	pixel_scale = UiScale.vitals_scale(Vector2i(screen),HudVitalsArt.SIZE.x,MARGIN)
 	var p := float(pixel_scale)
 	var right := corner == Corner.TOP_RIGHT or corner == Corner.BOTTOM_RIGHT
 	var top := corner == Corner.TOP_LEFT or corner == Corner.TOP_RIGHT
@@ -200,6 +220,10 @@ func apply_layout() -> void:
 	for index in vials.size():
 		vials[index].size = Vector2.ONE*HudVitalsArt.VIAL*p
 		vials[index].position = ((HudVitalsArt.VIAL_CENTRES[index] as Vector2)-Vector2.ONE*HudVitalsArt.VIAL*0.5)*p
+	var xp := HudVitalsArt.xp_fill_rect()
+	xp_fill.visible = xp.has_area() and xp_fill.texture!=null
+	xp_fill.position = xp.position*p
+	xp_fill.size = xp.size*p
 	# The plaque keeps the top right corner; it steps to the left one when
 	# the player moved the vitals there.
 	plaque.pixel = pixel_scale
@@ -221,8 +245,8 @@ func refresh(world: RefCounted, session: Node) -> void:
 	var at: Vector3 = player.position
 	visible = bool(owner_app.started) and not bool(owner_app.menu_open)
 	active_night_factor = Clock.night_factor(int(world.state.minute))
-	plaque.show_texts("DAY %02d · %s" % [int(world.state.day),Clock.time_label(int(world.state.minute))],
-		str(FACING_LABELS.get(str(player.facing),"S")),_place_text(at))
+	plaque.show_texts("%s · %s" % [DuskrootLocale.t("HUD_DAY") % int(world.state.day),Clock.time_label(int(world.state.minute))],
+		DuskrootLocale.t(str(FACING_LABELS.get(str(player.facing),"HUD_FACING_S"))),_place_text(at))
 	var vitals: PlayerVitalsState = world.player_vitals(player.actor_id) if world.has_method("player_vitals") else null
 	if vitals!=null and last_state.get("vitals_revision",-1)!=vitals.revision:
 		_show_vital(0,vitals.health,vitals.health_max)
@@ -241,7 +265,8 @@ func refresh(world: RefCounted, session: Node) -> void:
 ## The coordinates for the plaque: with a decimal while they fit, whole
 ## numbers far from the origin.
 func _place_text(at: Vector3) -> String:
-	if maxf(absf(at.x),maxf(absf(at.y),absf(at.z)))<PLACE_DECIMAL_LIMIT: return "%.1f · %.1f · %.1f" % [at.x,at.y,at.z]
+	if maxf(absf(at.x),maxf(absf(at.y),absf(at.z)))<PLACE_DECIMAL_LIMIT:
+		return "%s · %s · %s" % [DuskrootLocale.decimal(at.x,1),DuskrootLocale.decimal(at.y,1),DuskrootLocale.decimal(at.z,1)]
 	return "%d · %d · %d" % [roundi(at.x),roundi(at.y),roundi(at.z)]
 
 ## One vial: its level, its amount, a stir by how much it changed; a drop of
@@ -267,6 +292,12 @@ func _step_liquid(delta: float) -> void:
 		if is_equal_approx(stepped,_agitation_sent[index]): continue
 		_agitation_sent[index] = stepped
 		(vials[index].material as ShaderMaterial).set_shader_parameter("agitation",stepped)
+	if xp_fill==null: return
+	_xp_agitation = maxf(MOVE_AGITATION if moving else 0.0,_xp_agitation-AGITATION_CALM*delta)
+	var xp_stepped := roundf(_xp_agitation*AGITATION_STEPS)/AGITATION_STEPS
+	if not is_equal_approx(xp_stepped,_xp_agitation_sent):
+		_xp_agitation_sent = xp_stepped
+		(xp_fill.material as ShaderMaterial).set_shader_parameter("agitation",xp_stepped)
 
 ## Level, XP and the element accent (level text, XP bar).
 func apply_entity_projection(view: Dictionary) -> void:
@@ -275,14 +306,26 @@ func apply_entity_projection(view: Dictionary) -> void:
 	art.accent = view.palette.get("hud",HudVitalsArt.PAPER)
 	art.level = int(view.level)
 	var next := int(view.xp_next)
-	art.xp_share = 1.0 if next<=0 else float(view.xp)/float(next)
+	var share := 1.0 if next<=0 else clampf(float(view.xp)/float(next),0.0,1.0)
+	# Experience gained stirs the bar's liquid like a vial's.
+	if _xp_share>=0.0 and not is_equal_approx(share,_xp_share):
+		_xp_agitation = minf(1.0,_xp_agitation+AGITATION_KICK+absf(share-_xp_share)*AGITATION_PER_SHARE)
+	_xp_share = share
+	var liquid := xp_fill.material as ShaderMaterial
+	liquid.set_shader_parameter("level",share)
+	liquid.set_shader_parameter("tint",art.accent)
 	art.queue_redraw()
+
+## The experience bar's share as its liquid shows it (-1 before the first projection).
+func xp_share() -> float:
+	return _xp_share
 
 ## A closed world forgets its progress, so the next one starts silent.
 func forget_progress() -> void:
 	_seen_level = -1
 	_seen_xp = -1
 	_shares = [-1.0,-1.0,-1.0]
+	_xp_share = -1.0
 	# Another world may stand at the same revisions with other values.
 	last_state.clear()
 	entity_revision_seen = -1

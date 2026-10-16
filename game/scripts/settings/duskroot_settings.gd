@@ -48,7 +48,7 @@ func start(file_path: String = SettingsStore.DEFAULT_PATH, adapter_list: Array =
 		if adapter.apply(applied)!=OK:
 			for id: String in adapter.ids(): applied[id] = SettingsSchema._copy(default_values[id])
 			adapter.apply(applied)
-			notices.append("Some %s settings could not be applied; defaults are active." % adapter.label())
+			notices.append(DuskrootLocale.t("SET_NOTE_ADAPTER_DEFAULTS") % adapter.label())
 	draft = applied.duplicate(true)
 
 func value(id: String) -> Variant:
@@ -113,10 +113,10 @@ func cancel_draft() -> void:
 ## Applies Draft. Returns {ok, confirm, error}. With `confirm` the change
 ## waits for confirm_pending()/revert_pending() (or the timeout).
 func apply_draft() -> Dictionary:
-	if confirming: return {"ok":false,"confirm":true,"error":"Confirm or revert the display change first."}
+	if confirming: return {"ok":false,"confirm":true,"error":DuskrootLocale.t("SET_ERR_CONFIRM_FIRST")}
 	var sanitized: Array = SettingsSchema.sanitize(draft)
 	if not sanitized[1].is_empty():
-		last_error = "Some values are invalid: "+", ".join(sanitized[1])
+		last_error = DuskrootLocale.t("SET_ERR_INVALID") % ", ".join(sanitized[1])
 		return {"ok":false,"confirm":false,"error":last_error}
 	var changed := changed_ids()
 	if changed.is_empty(): return {"ok":true,"confirm":false,"error":""}
@@ -137,7 +137,7 @@ func apply_draft() -> Dictionary:
 	return _commit()
 
 func confirm_pending() -> Dictionary:
-	if not confirming: return {"ok":false,"confirm":false,"error":"Nothing to confirm."}
+	if not confirming: return {"ok":false,"confirm":false,"error":DuskrootLocale.t("SET_ERR_NOTHING_TO_CONFIRM")}
 	confirming = false
 	_before_confirm = {}
 	confirmation_changed.emit(-1.0)
@@ -157,7 +157,7 @@ func revert_pending() -> void:
 		# Last resort: the defaults for the affected adapters.
 		for id: String in changed: target[id] = SettingsSchema._copy(default_values[id])
 		_run_adapters(target,applied,changed)
-		notices.append("The previous display could not be restored; safe defaults are active.")
+		notices.append(DuskrootLocale.t("SET_NOTE_DISPLAY_RESTORE"))
 	applied = target.duplicate(true)
 	draft = applied.duplicate(true)
 	applied_changed.emit(changed)
@@ -176,7 +176,7 @@ func _process(_delta: float) -> void:
 func _commit() -> Dictionary:
 	var error := store.save_values(applied)
 	if error!=OK:
-		last_error = "Settings are active but could not be saved (%s)." % error_string(error)
+		last_error = DuskrootLocale.t("SET_ERR_NOT_SAVED") % error_string(error)
 		return {"ok":false,"confirm":false,"error":last_error,"applied":true}
 	saved = applied.duplicate(true)
 	last_error = ""
@@ -196,6 +196,6 @@ func _run_adapters(target: Dictionary, previous: Dictionary, changed: PackedStri
 			done.append(adapter)
 			done.reverse()
 			for undo: Object in done: undo.apply(previous)
-			return "%s settings could not be applied (%s); nothing was changed." % [adapter.label(),error_string(error)]
+			return DuskrootLocale.t("SET_ERR_APPLY") % [adapter.label(),error_string(error)]
 		done.append(adapter)
 	return ""

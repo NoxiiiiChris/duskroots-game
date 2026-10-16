@@ -204,8 +204,7 @@ func _ready() -> void:
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	hands = ElementalHands.new(self)
 	entity = Entity.create("elemental_%s_%d" % [element,get_instance_id()],"elemental_"+element,1,element,"wild",float(MAX_HEALTH[element]))
-	entity.damaged.connect(DamageNumbers.on_creature.bind(self,capsule.height))
-	MobBars.track(self,entity,self,capsule.height,fights_player,true)
+	MobBars.show_creature(entity,self,capsule.height,fights_player,true)
 	fight = ElementalFight.new(self,hash(entity.entity_id))
 	set_state("rest")
 

@@ -436,8 +436,8 @@ func _stock(id: String) -> int:
 
 func _height_text() -> String:
 	var metres := tool.steps*TerrainEdits.STEP_METRES
-	if tool.current_mode()==ModeWheel.SHAPE and not tool.swapping(): return "%s +%.2f m" % [DuskrootLocale.t("TOOL_HEIGHT"),metres]
-	return "%s −%.2f m" % [DuskrootLocale.t("WHEEL_DEPTH"),metres]
+	if tool.current_mode()==ModeWheel.SHAPE and not tool.swapping(): return "%s %s m" % [DuskrootLocale.t("TOOL_HEIGHT"),DuskrootLocale.decimal(metres,2,true)]
+	return "%s −%s m" % [DuskrootLocale.t("WHEEL_DEPTH"),DuskrootLocale.decimal(metres,2)]
 
 ## Key hints ending at `at`: the icon of each action's input on the device
 ## in use (InputIcons), followed by its word.
@@ -495,8 +495,8 @@ func status_line() -> String:
 		status = "%s · %s · %s" % [template,_height_text(),DuskrootLocale.t("TOOL_STYLE_"+tool.style.to_upper())]
 	else:
 		status = RiftTool.build_name(tool.build)
-		if tool.build in RiftTool.LIDS: status += " · +%.2f m" % ((tool.steps-RiftTool.MIN_STEPS)*TerrainEdits.STEP_METRES)
-	if tool.level_lock: status += " · "+DuskrootLocale.t("TOOL_LEVEL_TAG") % (float(tool.lock_level)*TerrainEdits.STEP_METRES)
+		if tool.build in RiftTool.LIDS: status += " · %s m" % DuskrootLocale.decimal((tool.steps-RiftTool.MIN_STEPS)*TerrainEdits.STEP_METRES,2,true)
+	if tool.level_lock: status += " · "+DuskrootLocale.t("TOOL_LEVEL_TAG") % DuskrootLocale.decimal(float(tool.lock_level)*TerrainEdits.STEP_METRES,2,true)
 	return status
 
 ## What the current action charges: [material, need, have] rows. A piece
@@ -571,5 +571,4 @@ func _material(id: String, at: Vector2, alpha: float) -> void:
 
 ## Amounts over 9999 as "12k" (the cells are narrow).
 static func _short(value: int) -> String:
-	@warning_ignore("integer_division")
-	return str(value) if value<10000 else "%dk" % (value/1000)
+	return DuskrootLocale.short_count(value,DuskrootLocale.SHORT_COUNT_WIDE)

@@ -1,0 +1,129 @@
+{
+ "version": 1,
+ "parts": {
+  "altar": [
+   300,
+   111
+  ],
+  "altar_mask": [
+   300,
+   111
+  ],
+  "island_left": [
+   200,
+   185
+  ],
+  "island_left_mask": [
+   200,
+   185
+  ],
+  "island_right": [
+   220,
+   193
+  ],
+  "island_right_mask": [
+   220,
+   193
+  ],
+  "stone_0": [
+   18,
+   32
+  ],
+  "stone_0_mask": [
+   18,
+   32
+  ],
+  "stone_1": [
+   37,
+   47
+  ],
+  "stone_1_mask": [
+   37,
+   47
+  ],
+  "stone_2": [
+   25,
+   48
+  ],
+  "stone_2_mask": [
+   25,
+   48
+  ],
+  "stone_3": [
+   33,
+   43
+  ],
+  "stone_3_mask": [
+   33,
+   43
+  ],
+  "stone_4": [
+   25,
+   30
+  ],
+  "stone_4_mask": [
+   25,
+   30
+  ],
+  "pillars_0": [
+   171,
+   155
+  ],
+  "pillars_0_mask": [
+   171,
+   155
+  ],
+  "pillars_1": [
+   170,
+   176
+  ],
+  "pillars_1_mask": [
+   170,
+   176
+  ]
+ },
+ "source": {
+  "file": "altar.png",
+  "sha256": "3b2e6cba22fc0a44aa67c23d3eecd18897df505e9b6a574b22ee29e70062956a"
+ },
+ "more_sources": [
+  {
+   "file": "island_waterfall.png",
+   "sha256": "ef98ba09a50ff3ede6a94b6d57fde369601c0ed244f86a6386bb42f54753c310"
+  },
+  {
+   "file": "island_aqueduct.png",
+   "sha256": "abf93db9413e58e49aca2420afd1a288ed64ad11dffd226506819297138e9e59"
+  },
+  {
+   "file": "rune_stones.png",
+   "sha256": "84fe13558bce7dff8584b18c8c60dd675009ac7ee1779a3807bb1301de426aeb"
+  },
+  {
+   "file": "rock_pillars.png",
+   "sha256": "d3b781ad336b4e0d5d8f93377f431a83803c847de4169d793f034ada895f35a7"
+  }
+ ],
+ "sha256": {
+  "altar.png": "41b1c9e0fbfad7aa844cf31a41e8023cd04e867ca3b7353163277a28d12180dc",
+  "altar_mask.png": "54fc095dffd41d8812682673cf6faab4ceb9ca1291318c1f957be3ca9f2bb418",
+  "island_left.png": "9163c706c13ddb0343a9083ab5b92e98a010ddaf345057d7c20f171153699d96",
+  "island_left_mask.png": "479ed8ac148be4a5f18aca193525c9c571d10cc66ee0d7bfbd28550837c8fbea",
+  "island_right.png": "53e3ef0d24d0cc5989fe0b59e563db24041d9bbd0801f1b382afaa0964eadcf3",
+  "island_right_mask.png": "b9f10fb623c10f12f407b60e39e9ea3614390cea90bc4f3aa86a25a18cefe881",
+  "stone_0.png": "7855ff75f609ac7755cc2bff2c5e51c6f00f0eff9ace4e63b929e314e68e6c8d",
+  "stone_0_mask.png": "6fe1c27a551b54dae25b22c8c8d0b21599ec4a3bc346c23b65a044620dcc8561",
+  "stone_1.png": "35bc90524e2ffcfac7c9536081fd222479e231720887a791da9ef05e064ba686",
+  "stone_1_mask.png": "d8e45896673800b1d73f22c734708dc15e8d1957e3a865f9f432a5b36820c221",
+  "stone_2.png": "36bfe9d0cccbce795f82ec69fb7c6ffa8cbac42caacac9e91f9683ccd4e94f77",
+  "stone_2_mask.png": "70100c3e3aa55f695a59d9f5fac7dd9f693d3e34fceb2763272713de8dbd8d09",
+  "stone_3.png": "884bc64abb1ed9e631de758d6058c31b91dc5325527725935df4a48ce55046cd",
+  "stone_3_mask.png": "e965af8fa884a32782f4e39cbd5f18b4da1bc568d37edf6ef11169c273c0bf5c",
+  "stone_4.png": "b4398a74fc8d33eec1e5c337b14ba016fb559fcddb29af590ea4f6d73b8af260",
+  "stone_4_mask.png": "40b1b96f88287550af89189993c8dd3c740793efe49af5a267c2209026d9352e",
+  "pillars_0.png": "6ad077d9573c6186a5ee123644488d556dc9c5fd627a0c4cb798f6223a59fe72",
+  "pillars_0_mask.png": "195cdde9627f81c40a9aa344b13db10bebe8006aefe338865c006dd5b6ea8cf9",
+  "pillars_1.png": "5f2dc03d0589d32744a38e895f0a7df155711039800924efdafdc0005df311fb",
+  "pillars_1_mask.png": "5f7f44fd0c701f2617c617014733a1d7031b2973cde182008a77fa327f9d3a05"
+ }
+}

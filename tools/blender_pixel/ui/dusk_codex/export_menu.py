@@ -5,11 +5,14 @@
     python3 tools/blender_pixel/ui/dusk_codex/export_menu.py --export   # after the user's review: runtime folder
     python3 tools/blender_pixel/ui/dusk_codex/export_menu.py --check    # verify the runtime folder (tools/check.py)
 
-The menu books (A4.95) are the Dämmerkodex without chapter tabs and ribbon.
+The menu books (A4.95) are the Dämmerkodex without chapter tabs (v1 also
+without the ribbon; v2, user 2026-10-15: the rebuilt slate cover graded to
+the title scene, the ribbon, the title's oblique rest and its turn to the
+front).
 Review: every frame at original size, the art alone and with its glow, the
 closed and the open book at 2x nearest, and one GIF per clip. The export
 writes one strip per clip and pass (frames, glow, uv), a manifest and the
-provenance hashes to game/assets/runtime/ui/dusk_codex_menu/v1/. It refuses
+provenance hashes to game/assets/runtime/ui/dusk_codex_menu/v<VERSION>/. It refuses
 to overwrite an exported version (a change is a new reviewed version).
 """
 from __future__ import annotations
@@ -28,10 +31,10 @@ SPEC = json.loads((HERE / "codex.json").read_text())
 VARIANT = "menu"
 FRAMES = REPO / SPEC["variants"][VARIANT]["out"] / "frames"
 REVIEW = REPO / SPEC["variants"][VARIANT]["out"] / "review"
-RUNTIME = REPO / "game/assets/runtime/ui/dusk_codex_menu/v1"
-VERSION = 1
+VERSION = 2
+RUNTIME = REPO / f"game/assets/runtime/ui/dusk_codex_menu/v{VERSION}"
 # Clips the menus play; static_open only serves the post as its flat-light reference.
-CLIPS = ("static_closed", "open", "idle", "close", "turn_fwd", "turn_back")
+CLIPS = ("static_closed", "open", "idle", "close", "turn_fwd", "turn_back", "rest_oblique", "face")
 PASSES = ("frame", "glow", "uv")
 FRAME_SIZE = (432, 360)
 PAGE_SIZE = (SPEC["layout"]["page_w"], SPEC["layout"]["page_h"])
@@ -175,7 +178,8 @@ def export(clips: list[dict]) -> None:
     path = RUNTIME / "manifest.json"
     path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
     outputs[path.name] = {"sha256": sha256(path)}
-    record = {"version": VERSION, "asset": "Dämmerkodex, menu variant (no chapter tabs, no ribbon; user 2026-10-07)",
+    record = {"version": VERSION, "asset": "Dämmerkodex, menu variant (no chapter tabs; slate cover graded to the title "
+                                         "scene, ribbon, oblique rest and its turn to the front; user 2026-10-15)",
               "source": {"variant": VARIANT, "build": "tools/blender_pixel/ui/dusk_codex/build.py --variant menu",
                          "tool": "tools/blender_pixel/ui/dusk_codex/export_menu.py"},
               "inputs": {name: sha256(HERE / name) for name in INPUTS}, "outputs": outputs}
@@ -220,7 +224,7 @@ def main() -> int:
         clips = [load_clip(name) for name in CLIPS]
         for clip in clips:
             check_clip(clip)
-        print(f"MENU CODEX PASS: {len(clips)} clips, {sum(c['meta']['frames'] for c in clips)} frames, no tabs, no ribbon parts")
+        print(f"MENU CODEX PASS: {len(clips)} clips, {sum(c['meta']['frames'] for c in clips)} frames, no tabs")
         if args.export:
             export(clips)
         else:

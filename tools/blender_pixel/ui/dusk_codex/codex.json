@@ -14,7 +14,9 @@
     "2026-09-29 review 1": "turns: variant sanft; timing ok; a spread per being, important beings (Ancients) may take several spreads of text; idle a bit livelier; cover more detailed in the Duskroot style (glowing, energy-charged rift cracks, ...); a table of contents; rebrand: Dämmerkodex (EN Dusk Codex); coloured chapter tabs",
     "2026-09-29 chapters": "plan: beings, materials & fusions, shapes, Ancients & lore; added: places & traces, elements, chronicle, companions; later (user): spells, avatars (bonds with the Ancients) and their abilities",
     "2026-09-29 element matrix": "an element-matrix page after the user's circle reference, subtly animated",
-    "2026-09-29 review 2": "a tab travels visibly with the turning page when a turn crosses its chapter; the closed book always shows all ten tabs; Avatare is the last chapter; the cover's shadow on the contents while opening stays; fast flips use the sanft curl"
+    "2026-09-29 review 2": "a tab travels visibly with the turning page when a turn crosses its chapter; the closed book always shows all ten tabs; Avatare is the last chapter; the cover's shadow on the contents while opening stays; fast flips use the sanft curl",
+    "2026-10-15 cover": "cover rebuilt (user, after mockup rounds and a ChatGPT title mockup): dark slate (the Rissgeflecht's slate, black-blue, large plates) instead of the leather grain; stone cracks (stepped breaks along the bedding, engraved, hot core) from the crystal's rune circle to the eight elements of the Ancients in a bronze wreath (radius 60) and on to the border; the refined crystal larger in an engraved ring; golden diamonds between wreath and border; larger bronze corners with a crystal rivet, a lens on the clasp, the eight small element symbols in the front margin instead of the glyphs; the menu books keep a ribbon; the closed book rests in an oblique view on the title and turns to the front to open",
+    "2026-10-15 grade": "cover graded to the title scene (user: the book's light and colours one with the scene, not the elephant in the room): slate in the scene's indigo, bronze and gilt page edges aged and darker, strap and burn marks indigo; paper, ink and runes unchanged"
   },
   "layout_notes": "All lengths in px units (1 unit = 1 output px across, 0.01 m in Blender). Flat parts are placed so every flat texel lands on one output pixel: depths are screen rows / sin(el), heights are screen rows / cos(el).",
   "layout": {
@@ -25,14 +27,14 @@
     "cover_over_y": 12,
     "cover_band": 2,
     "block_band": 6,
-    "corner_cap": 12,
+    "corner_cap": 18,
     "cap_proud": 1.0,
-    "medallion_r": 24,
-    "medallion_inner_r": 18,
+    "medallion_r": 28,
+    "medallion_inner_r": 22,
     "medallion_h": 2.5,
-    "crystal_half_w": 11,
-    "crystal_half_d": 14,
-    "crystal_h": 8,
+    "crystal_half_w": 10,
+    "crystal_half_d": 17,
+    "crystal_h": 10,
     "stud_inset": 12,
     "strap_w": 18,
     "strap_len": 10,
@@ -56,7 +58,9 @@
     "tab_split_gap": 20,
     "medallion_bevel": 2.0,
     "tab_root": 1,
-    "tab_thick": 3.4
+    "tab_thick": 3.4,
+    "wreath_r": 60,
+    "socket_r": 12
   },
   "light": {
     "notes": "Render rig key light, rotated steeper for the book (60 deg high, from the upper left front) so a lifted page throws a short shadow; the rim light is off; a white ambient keeps cast shadows at the shadow tone instead of deep. Tone step = light / flat-page light, cut at `cuts` into deep, shadow, base, light. Flat pages stay exactly the authored texture colours.",
@@ -199,65 +203,65 @@
     },
     "strap": {
       "rgb": [
-        33,
-        46,
-        82
+        34,
+        34,
+        80
       ],
       "kind": "diffuse"
     },
     "strap_edge": {
       "rgb": [
         24,
-        34,
-        64
+        24,
+        60
       ],
       "kind": "diffuse"
     },
     "bronze": {
       "rgb": [
-        200,
-        138,
-        74
+        176,
+        116,
+        66
       ],
       "kind": "diffuse"
     },
     "bronze_dark": {
       "rgb": [
-        142,
-        90,
-        46
+        120,
+        74,
+        44
       ],
       "kind": "diffuse"
     },
     "bronze_light": {
       "rgb": [
-        232,
-        180,
-        90
+        210,
+        160,
+        96
       ],
       "kind": "diffuse"
     },
     "gilt": {
       "rgb": [
-        206,
-        152,
-        82
+        164,
+        118,
+        78
       ],
       "kind": "diffuse"
     },
     "gilt_light": {
       "rgb": [
-        230,
-        188,
-        112
+        196,
+        152,
+        102
       ],
       "kind": "diffuse"
     },
     "gilt_dark": {
       "rgb": [
-        166,
-        114,
-        62
+        118,
+        82,
+        56
       ],
       "kind": "diffuse"
     },
@@ -415,9 +419,369 @@
     },
     "leather_burn": {
       "rgb": [
-        21,
-        30,
-        58
+        20,
+        18,
+        50
+      ],
+      "kind": "diffuse"
+    },
+    "slate_0": {
+      "rgb": [
+        14,
+        14,
+        36
+      ],
+      "kind": "diffuse"
+    },
+    "slate_1": {
+      "rgb": [
+        20,
+        20,
+        50
+      ],
+      "kind": "diffuse"
+    },
+    "slate_2": {
+      "rgb": [
+        26,
+        27,
+        62
+      ],
+      "kind": "diffuse"
+    },
+    "slate_3": {
+      "rgb": [
+        32,
+        34,
+        76
+      ],
+      "kind": "diffuse"
+    },
+    "slate_4": {
+      "rgb": [
+        40,
+        43,
+        92
+      ],
+      "kind": "diffuse"
+    },
+    "slate_5": {
+      "rgb": [
+        54,
+        58,
+        120
+      ],
+      "kind": "diffuse"
+    },
+    "sym_00": {
+      "rgb": [
+        10,
+        12,
+        24
+      ],
+      "kind": "diffuse"
+    },
+    "sym_01": {
+      "rgb": [
+        34,
+        63,
+        85
+      ],
+      "kind": "diffuse"
+    },
+    "sym_02": {
+      "rgb": [
+        51,
+        76,
+        41
+      ],
+      "kind": "diffuse"
+    },
+    "sym_03": {
+      "rgb": [
+        56,
+        103,
+        139
+      ],
+      "kind": "diffuse"
+    },
+    "sym_04": {
+      "rgb": [
+        74,
+        59,
+        37
+      ],
+      "kind": "diffuse"
+    },
+    "sym_05": {
+      "rgb": [
+        79,
+        79,
+        89
+      ],
+      "kind": "diffuse"
+    },
+    "sym_06": {
+      "rgb": [
+        83,
+        125,
+        67
+      ],
+      "kind": "diffuse"
+    },
+    "sym_07": {
+      "rgb": [
+        84,
+        76,
+        94
+      ],
+      "kind": "diffuse"
+    },
+    "sym_08": {
+      "rgb": [
+        90,
+        166,
+        224
+      ],
+      "kind": "diffuse"
+    },
+    "sym_09": {
+      "rgb": [
+        91,
+        73,
+        30
+      ],
+      "kind": "diffuse"
+    },
+    "sym_10": {
+      "rgb": [
+        95,
+        133,
+        146
+      ],
+      "kind": "diffuse"
+    },
+    "sym_11": {
+      "rgb": [
+        122,
+        95,
+        61
+      ],
+      "kind": "diffuse"
+    },
+    "sym_12": {
+      "rgb": [
+        128,
+        129,
+        145
+      ],
+      "kind": "diffuse"
+    },
+    "sym_13": {
+      "rgb": [
+        134,
+        201,
+        108
+      ],
+      "kind": "diffuse"
+    },
+    "sym_14": {
+      "rgb": [
+        136,
+        124,
+        154
+      ],
+      "kind": "diffuse"
+    },
+    "sym_15": {
+      "rgb": [
+        149,
+        86,
+        56
+      ],
+      "kind": "diffuse"
+    },
+    "sym_16": {
+      "rgb": [
+        149,
+        119,
+        50
+      ],
+      "kind": "diffuse"
+    },
+    "sym_17": {
+      "rgb": [
+        154,
+        214,
+        236
+      ],
+      "kind": "diffuse"
+    },
+    "sym_18": {
+      "rgb": [
+        156,
+        202,
+        236
+      ],
+      "kind": "diffuse"
+    },
+    "sym_19": {
+      "rgb": [
+        182,
+        223,
+        167
+      ],
+      "kind": "diffuse"
+    },
+    "sym_20": {
+      "rgb": [
+        194,
+        230,
+        244
+      ],
+      "kind": "diffuse"
+    },
+    "sym_21": {
+      "rgb": [
+        196,
+        154,
+        98
+      ],
+      "kind": "diffuse"
+    },
+    "sym_22": {
+      "rgb": [
+        207,
+        208,
+        234
+      ],
+      "kind": "diffuse"
+    },
+    "sym_23": {
+      "rgb": [
+        220,
+        194,
+        161
+      ],
+      "kind": "diffuse"
+    },
+    "sym_24": {
+      "rgb": [
+        220,
+        200,
+        248
+      ],
+      "kind": "diffuse"
+    },
+    "sym_25": {
+      "rgb": [
+        226,
+        227,
+        242
+      ],
+      "kind": "diffuse"
+    },
+    "sym_26": {
+      "rgb": [
+        230,
+        242,
+        250
+      ],
+      "kind": "diffuse"
+    },
+    "sym_27": {
+      "rgb": [
+        234,
+        222,
+        251
+      ],
+      "kind": "diffuse"
+    },
+    "sym_28": {
+      "rgb": [
+        237,
+        247,
+        233
+      ],
+      "kind": "diffuse"
+    },
+    "sym_29": {
+      "rgb": [
+        240,
+        138,
+        90
+      ],
+      "kind": "diffuse"
+    },
+    "sym_30": {
+      "rgb": [
+        240,
+        192,
+        80
+      ],
+      "kind": "diffuse"
+    },
+    "sym_31": {
+      "rgb": [
+        240,
+        249,
+        252
+      ],
+      "kind": "diffuse"
+    },
+    "sym_32": {
+      "rgb": [
+        246,
+        185,
+        156
+      ],
+      "kind": "diffuse"
+    },
+    "sym_33": {
+      "rgb": [
+        246,
+        217,
+        150
+      ],
+      "kind": "diffuse"
+    },
+    "sym_34": {
+      "rgb": [
+        246,
+        240,
+        231
+      ],
+      "kind": "diffuse"
+    },
+    "sym_35": {
+      "rgb": [
+        248,
+        248,
+        252
+      ],
+      "kind": "diffuse"
+    },
+    "sym_36": {
+      "rgb": [
+        250,
+        247,
+        254
+      ],
+      "kind": "diffuse"
+    },
+    "sym_37": {
+      "rgb": [
+        253,
+        237,
+        230
+      ],
+      "kind": "diffuse"
+    },
+    "sym_38": {
+      "rgb": [
+        253,
+        246,
+        229
       ],
       "kind": "diffuse"
     }
@@ -900,6 +1264,74 @@
         "2": "right_new",
         "3": "left_old"
       }
+    },
+    "rest_oblique": {
+      "rationale": "User 2026-10-15: the closed book rests oblique on the title (the title's ChatGPT mockup); one pose.",
+      "frames": [
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "tilt": [
+            -20.0,
+            25.0,
+            -8.0
+          ]
+        }
+      ],
+      "durations_ms": [
+        100
+      ],
+      "loop": false,
+      "slot_roles": {}
+    },
+    "face": {
+      "rationale": "User 2026-10-15: from the oblique rest the book turns to the front in four poses before it opens.",
+      "frames": [
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "tilt": [
+            -15.0,
+            18.75,
+            -6.0
+          ]
+        },
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "tilt": [
+            -10.0,
+            12.5,
+            -4.0
+          ]
+        },
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "tilt": [
+            -5.0,
+            6.25,
+            -2.0
+          ]
+        },
+        {
+          "hinge": 180,
+          "strap": "latched",
+          "tilt": [
+            -0.0,
+            0.0,
+            -0.0
+          ]
+        }
+      ],
+      "durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "loop": false,
+      "slot_roles": {}
     }
   },
   "shapes": {
@@ -1169,11 +1601,23 @@
   "variants": {
     "notes": "Build variants (build.py --variant <name>, read by variant.py). A variant only switches parts off; it saves its own master and frames below 'out' and never writes the tracked master or textures.",
     "menu": {
-      "notes": "Menu books (user 2026-10-07): no bookmark symbolism in menus, so no chapter tabs and no ribbon; the Dämmerkodex itself keeps both. Clips: the closed book on the title, open and close, the breathing open book, a page turn each way; static_open is the post's flat-light reference.",
+      "notes": "Menu books (user 2026-10-07): no bookmark symbolism in menus, so no chapter tabs and no ribbon; the Dämmerkodex itself keeps both. Clips: the closed book on the title, open and close, the breathing open book, a page turn each way; static_open is the post's flat-light reference. User 2026-10-15: the menu books keep a ribbon after all (the title's ChatGPT mockup); still no chapter tabs. User 2026-10-15 (ribbon length): the menu books' ribbon hangs short and without its bead (ribbon_hang, bead), so the open codex keeps 3 physical px per book pixel at 1080p.",
       "tabs": false,
-      "ribbon": false,
+      "ribbon": true,
       "out": "build/codex_menu",
-      "clips": ["static_open", "static_closed", "open", "close", "turn_fwd", "turn_back", "idle"]
+      "clips": [
+        "static_open",
+        "static_closed",
+        "open",
+        "close",
+        "turn_fwd",
+        "turn_back",
+        "idle",
+        "rest_oblique",
+        "face"
+      ],
+      "ribbon_hang": 2,
+      "bead": false
     }
   },
   "language": "de",
