@@ -24,7 +24,7 @@ extends RefCounted
 const EFFECT_UNIFORM := "effect_origin"
 ## The kinds (library.json character) moved onto this look so far, one per
 ## commit with its golden trace (tests/trace_creature_look.gd).
-const KINDS: Array[String] = ["glutkaefer"]
+const KINDS: Array[String] = ["glutkaefer","kieselmolch"]
 ## Temporary, for the window A/B of package 1 (old look against this one in
 ## one run, tests/capture_creature_look.gd): on, every kind shows its old
 ## look. Goes with the old look once the A/B has passed (user 2026-10-16).
