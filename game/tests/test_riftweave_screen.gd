@@ -7,7 +7,8 @@ extends SceneTree
 ##     holds the figure still; closing frees it and the framing steps back;
 ##   * the stops scroll in steps, the deep moves the feet up by its scroll; a
 ##     held stick does not skip stops; an invalid tree or no player refuses;
-##   * the player's element is read again at every opening.
+##   * the player's element is read again at every opening;
+##   * every sound the screen plays builds from the catalogue (2026-10-16).
 
 class FakePlayer extends Node:
 	var element := "nature"
@@ -33,6 +34,7 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	_shift()
 	_screen()
+	_sounds()
 	print("RIFTWEAVE SCREEN TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 	return true
@@ -147,3 +149,22 @@ func _screen() -> void:
 	app.player.free()
 	app.free()
 	body.free()
+
+## Every SOUND_ constant names an event all of whose takes load: a missing
+## import would leave the screen silent without an error.
+func _sounds() -> void:
+	var screen := RiftweaveScreen.new()
+	var constants: Dictionary = screen.get_script().get_script_constant_map()
+	screen.free()
+	var catalogue := SfxCatalogue.new()
+	var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string(SfxCatalogue.PATH))
+	var named: Array[String] = []
+	var silent: Array[String] = []
+	for key: String in constants:
+		if not key.begins_with("SOUND_"): continue
+		var id := str(constants[key])
+		named.append(id)
+		var takes: int = (entries as Dictionary).get(id,{}).get("files",[]).size() if entries is Dictionary else 0
+		var stream := catalogue.stream(constants[key]) as AudioStreamRandomizer
+		if takes==0 or stream==null or stream.streams_count!=takes: silent.append(id)
+	check(not named.is_empty() and silent.is_empty(),"sounds: every take of the %d sounds the screen plays loads (silent: %s)" % [named.size(),silent])

@@ -3201,6 +3201,71 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_ui_weave_close": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_close/sfx_ui_weave_close_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_close/sfx_ui_weave_close_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ui_weave_grow": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_grow/sfx_ui_weave_grow_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_grow/sfx_ui_weave_grow_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ui_weave_open": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_open/sfx_ui_weave_open_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_open/sfx_ui_weave_open_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ui_weave_refund": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_refund/sfx_ui_weave_refund_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_refund/sfx_ui_weave_refund_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_refund/sfx_ui_weave_refund_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ui_weave_scroll": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_scroll/sfx_ui_weave_scroll_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_scroll/sfx_ui_weave_scroll_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ui_weave_take": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_take/sfx_ui_weave_take_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_take/sfx_ui_weave_take_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_take/sfx_ui_weave_take_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ui_weave_turn": {
+  "bus": "UI",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_turn/sfx_ui_weave_turn_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ui_weave_turn/sfx_ui_weave_turn_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_ui_wheel_layer": {
   "bus": "UI",
   "files": [
