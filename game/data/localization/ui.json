@@ -1954,5 +1954,37 @@
  "TOOL_DIG_WATER": {
   "en": "Water stands there: the tunnel stays dry",
   "de": "Dort steht Wasser: der Tunnel bleibt trocken"
+ },
+ "MAT_WHIRL_CORE_NATURE": {
+  "en": "Whirl Core (Nature)",
+  "de": "Wirbelkern (Natur)"
+ },
+ "MAT_WHIRL_CORE_EARTH": {
+  "en": "Whirl Core (Earth)",
+  "de": "Wirbelkern (Erde)"
+ },
+ "MAT_WHIRL_CORE_WATER": {
+  "en": "Whirl Core (Water)",
+  "de": "Wirbelkern (Wasser)"
+ },
+ "MAT_WHIRL_CORE_FLAME": {
+  "en": "Whirl Core (Flame)",
+  "de": "Wirbelkern (Flamme)"
+ },
+ "MAT_WHIRL_CORE_FROST": {
+  "en": "Whirl Core (Frost)",
+  "de": "Wirbelkern (Frost)"
+ },
+ "MAT_WHIRL_CORE_SUN": {
+  "en": "Whirl Core (Sun)",
+  "de": "Wirbelkern (Sonne)"
+ },
+ "MAT_WHIRL_CORE_MOON": {
+  "en": "Whirl Core (Moon)",
+  "de": "Wirbelkern (Mond)"
+ },
+ "MAT_WHIRL_CORE_STAR": {
+  "en": "Whirl Core (Star)",
+  "de": "Wirbelkern (Stern)"
  }
 }
