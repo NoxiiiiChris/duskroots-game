@@ -217,6 +217,30 @@ root = Path(__file__).resolve().parent.parent
 # water fit suite meshes 243 chunks and the edit scenes (about four minutes
 # of CPU); other sessions' renders stretched that to 24 minutes.
 SUITE_SECONDS = 1800
+# A test that provokes an engine error on purpose (a missing or broken file
+# in a failure probe) announces it on a line of its own with this prefix and
+# the start of the error's text; each announcement allows exactly one
+# matching "ERROR: " line. stdout and stderr are captured apart, so the order
+# of the two lines does not matter.
+EXPECTED_ERROR = 'EXPECTED ERROR: '
+ENGINE_ERROR = 'ERROR: '
+
+
+def unexpected_errors(output: str) -> list[str]:
+    """Every error line no announcement allows, and every announcement no error matched."""
+    lines = output.splitlines()
+    announced = [line[len(EXPECTED_ERROR):] for line in lines if line.startswith(EXPECTED_ERROR)]
+    found = []
+    for line in lines:
+        if 'ERROR:' not in line or line.startswith(EXPECTED_ERROR):
+            continue
+        text = line[len(ENGINE_ERROR):] if line.startswith(ENGINE_ERROR) else None
+        match = next((index for index, start in enumerate(announced) if text is not None and text.startswith(start)), None)
+        if match is None:
+            found.append(f'unexpected: {line.strip()}')
+        else:
+            announced.pop(match)
+    return found + [f'announced but missing: {start}' for start in announced]
 engine = os.environ.get('GODOT_BIN', str(root / '.tools/Godot.app/Contents/MacOS/Godot'))
 commands = [
     ('import', ['--headless', '--editor', '--import', '--quit']),
@@ -394,8 +418,11 @@ for name, args in commands:
     output = result.stdout + result.stderr
     (root / f'artifacts/{name}.log').write_text(output)
     print(output)
-    if result.returncode or 'SCRIPT ERROR:' in output or 'ERROR:' in output:
+    if result.returncode or 'SCRIPT ERROR:' in output:
         sys.exit(1)
+    unexpected = unexpected_errors(output)
+    if unexpected:
+        sys.exit(f'{name}: ' + '; '.join(unexpected))
     if name != 'import':
         summaries = re.findall(r'^[A-Z][A-Z _0-9-]*: (\d+) checks[,;] (\d+) failures\s*$', output, re.MULTILINE)
         if len(summaries) != 1 or int(summaries[0][1]) != 0:
