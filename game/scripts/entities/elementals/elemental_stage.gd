@@ -6,7 +6,7 @@ extends Node
 ## free of props and a ring of placeholder pillars stands in it as cover
 ## against the fists. The elemental rests as a heap at its centre; the player
 ## starts outside its chamber. Never part of a saved world. Opened by
-## `--stage=elemental` or by a script that sets
+## `--stage=elemental` (with `--element=<element>` for another than earth) or by a script that sets
 ## `app.developer_stage = ElementalStage.ID` before `app.open_world(null)`
 ## and calls `ElementalStage.build(app)` itself.
 
@@ -14,6 +14,9 @@ const ID := "elemental"
 const SEED := "1"
 const BIOME := "stone"
 const ELEMENT := "earth"
+## `--element=flame` beside `--stage=elemental` starts another element.
+const ELEMENT_ARGUMENT := "--element="
+const FIRE_KEY := KEY_F9
 ## Half the stage's side (m) and the chamber's centre, this far screen-up of
 ## the stage centre (m): the player starts outside the chamber.
 const HALF_M := 26.0
@@ -34,6 +37,7 @@ const PROBE_M := 40.0
 var app: Node
 var actor: ElementalActor
 var _pending := false
+var _fire_alive := true
 
 static func configure(world: GeneratedWorld) -> void:
 	world.seed_text = SEED
@@ -65,14 +69,30 @@ static func attach(owner_app: Node) -> ElementalStage:
 func _process(_delta: float) -> void:
 	if not _pending or app==null or not app.world_ready or not app.started: return
 	_pending = false
+	var element := ELEMENT
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with(ELEMENT_ARGUMENT): element = argument.trim_prefix(ELEMENT_ARGUMENT)
 	# Its library is loaded and built ahead; the chamber comes when it is there.
 	# The stage keeps it while it stands (CreatureLibraries).
-	ElementalActor.when_loaded(app,ELEMENT,func() -> void:
-		if CreatureFrameLoader.failed_roots.has(ElementalActor.data_root(ELEMENT)):
-			push_warning("ElementalStage: the library of %s failed to load; no chamber" % ELEMENT)
+	ElementalActor.when_loaded(app,element,func() -> void:
+		if CreatureFrameLoader.failed_roots.has(ElementalActor.data_root(element)):
+			push_warning("ElementalStage: the library of %s failed to load; no chamber" % element)
 			return
-		actor = build(app)
-		if actor==null: push_warning("ElementalStage: no runtime export for "+ELEMENT),self)
+		actor = build(app,element)
+		if actor==null: push_warning("ElementalStage: no runtime export for "+element),self)
+
+## FIRE_KEY switches the living fire of a figure of fire on and off (the
+## shader's rising noise; user 2026-10-10: to be judged on the stage).
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode==FIRE_KEY): return
+	_fire_alive = not _fire_alive
+	for sprite: Node in app.world_root.find_children("*","AnimatedSprite3D",true,false):
+		var material := (sprite as AnimatedSprite3D).material_override as ShaderMaterial
+		if material==null or material.shader!=AncientLook.FIRE_SHADER: continue
+		# Every pass of a figure of fire reads the living noise (lit and see-through).
+		while material!=null:
+			material.set_shader_parameter("fire_alive",_fire_alive)
+			material = material.next_pass as ShaderMaterial
 
 ## The chamber on the ready stage world: the pillars and the heap at its centre.
 static func build(owner_app: Node, element: String = ELEMENT) -> ElementalActor:

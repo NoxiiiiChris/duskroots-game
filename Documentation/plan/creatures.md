@@ -76,6 +76,16 @@ figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the
 actors, minds, the key-ramp swap, cave spawns; brief, "The game package as built"; the user's play test is open).
 The cave space and the spawn sites belong to the cave package.
 
+### 8.1b Twelve new wild creatures (user 2026-10-16)
+
+From a research on elemental toy creatures (generic animal archetypes only, never a toy's design) the user picked
+twelve new creatures for water, sun, moon and the biomes without an animal of their own: Firnhauer, Fächerluchs,
+Felsunke, Furchenassel, Ruinenkrebs, Schlickschnapper, Knollenkeiler, Regenstelzer, Schlackwühler, Glasstachler,
+Dämmermaki and Rankenschlund. All except the rooted Rankenschlund are catchable; caught hostile creatures become
+normal companions; of the Firnhauer only the calf is catchable, grows up and is planned as a mount. Nothing is built
+yet; looks, distance rules, Codex mockups and the open points are in
+[domains/entities/new-creatures-brief.md](../domains/entities/new-creatures-brief.md).
+
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
 
 The Sylvaroth locomotion review (gaits with start and stop transitions, the

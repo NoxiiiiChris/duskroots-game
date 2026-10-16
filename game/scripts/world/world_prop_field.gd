@@ -425,9 +425,13 @@ func drop(key: String) -> void:
 ## Keys of dissolvable props/remnants standing on any of `columns` (A3).
 func props_on(columns: Array) -> Array[String]:
 	var result: Array[String] = []
+	# Membership by dictionary: a lasso of a thousand columns stays linear.
+	var seen := {}
 	for column: Variant in columns:
 		for key: String in _column_keys.get(column,[]):
-			if not key in result: result.append(key)
+			if seen.has(key): continue
+			seen[key] = true
+			result.append(key)
 	return result
 
 ## Authority view of a dissolvable prop or remnant (TerrainEditAuthority.prop_info).

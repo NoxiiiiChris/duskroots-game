@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -26,8 +27,10 @@ import tree_model  # noqa: E402
 
 ART_VERSION = "v1"
 ART = ROOT / "game/assets/runtime/ui/riftweave" / ART_VERSION / "roots.json"
-## The node discs: ids of the game's ability icon atlas (AbilityIcons.FOLDER).
-ICONS = ROOT / "game/assets/runtime/ui/ability_icons/v4/index.json"
+## The node discs: ids of the game's ability icon atlas, the folder AbilityIcons.FOLDER names
+## (read from its script, so a new atlas version needs no change here).
+ICONS_SCRIPT = ROOT / "game/scripts/presentation/ability_icons.gd"
+ICONS = ROOT / "game" / re.search(r'const FOLDER := "res://([^"]+)"', ICONS_SCRIPT.read_text(encoding="utf-8")).group(1) / "index.json"
 TARGET = ROOT / "game/data/riftweave"
 DATA = "riftweave.json"
 INDEX = "index.json"

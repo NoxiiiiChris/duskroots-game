@@ -152,7 +152,12 @@ const MODE_DISC := "mode_"
 const LAYER_DISC := "layer_"
 
 var tool: RiftTool
-var _pixel: int = 2
+## Physical pixels per HUD unit (the tool layer cancels the engine's
+## stretch): never below AbilityDisc.LEAST_PIXEL, a disc texel a pixel.
+var _pixel: float = 2.0
+## The player's size for this segment (1.0 = 100 %; user 2026-10-16,
+## through HudScaleSettingsAdapter).
+var hud_size := 1.0
 var _open: float = 1.0
 var _open_age: float = 0.0
 var _seen_amounts: Dictionary = {}
@@ -183,7 +188,7 @@ func openness() -> float:
 func _process(delta: float) -> void:
 	visible = tool!=null and is_instance_valid(tool) and tool.visible
 	if not visible: return
-	_pixel = DuskrootUiScale.hud_scale(Vector2i(get_viewport_rect().size))
+	_pixel = DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size,AbilityDisc.LEAST_PIXEL)
 	step(delta)
 	queue_redraw()
 
@@ -221,16 +226,15 @@ func centre(screen: Vector2) -> Vector2:
 	var at := screen-Vector2(MARGIN,MARGIN)
 	var hud: Control = tool.app.get("hud") if tool.app!=null else null
 	if hud!=null and hud.get("output")!=null and int(hud.get("corner"))==DuskrootHud.Corner.BOTTOM_RIGHT:
+		# Both layers draw in physical pixels.
 		var frame: Rect2 = (hud.get("output") as Control).get_global_rect()
-		var layer: CanvasLayer = hud.get("output_layer")
-		if layer!=null: frame = Rect2(frame.position*layer.scale,frame.size*layer.scale)
 		at.y = frame.position.y/_pixel-MARGIN
 	return at
 
 func _draw() -> void:
 	if tool==null: return
 	var p := float(_pixel)
-	var screen := get_viewport_rect().size/p
+	var screen := Vector2(DuskrootUiScale.render_size(get_viewport()))/p
 	draw_set_transform(Vector2.ZERO,0.0,Vector2(p,p))
 	var wheel := tool.wheel
 	var c := centre(screen)
@@ -248,9 +252,10 @@ func _draw() -> void:
 	_draw_flashes(Vector2(screen.x-EDGE,c.y-FLASH_RISE))
 	if tool.dial.matter_held: _draw_matter(Vector2(screen.x-EDGE,c.y-LIST_RISE))
 
-## True while a terrain stroke is drawn (the band is its height gauge).
+## True while a terrain stroke is drawn (the band is its height gauge;
+## Graben has no height, its slope shows in the label).
 func _drawing() -> bool:
-	return tool.using and tool.terrain_mode()
+	return tool.using and tool.terrain_mode() and not tool.digging()
 
 func _at(c: Vector2, degrees: float, radius: float) -> Vector2:
 	return c+Vector2.from_angle(deg_to_rad(degrees))*radius
@@ -411,6 +416,10 @@ func _draw_hub(c: Vector2, wheel: ModeWheel, alpha: float) -> void:
 func _draw_label(c: Vector2, wheel: ModeWheel, list: String, items: Array, chosen: int, rest_radius: float, alpha: float) -> void:
 	var at := _at(c,POINTER_DEG,rest_radius+LABEL_GAP+WheelChain.SOCKET_RADIUS*(_grown(CHOSEN_GROW)-1.0))
 	var bold := DuskrootTypography.SCREEN_BOLD
+	if tool.using and tool.digging():
+		_right(at,tool.digger.slope_text(),NAME_SIZE,Color(ACCENT,alpha),bold)
+		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_DIG_SLOPE")],["wheel_layer_next",DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
+		return
 	if _drawing():
 		_right(at,_height_text(),NAME_SIZE,Color(ACCENT,alpha),bold)
 		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_HEIGHT")],["wheel_layer_next",DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
@@ -443,8 +452,7 @@ func _height_text() -> String:
 ## in use (InputIcons), followed by its word.
 func _hint_keys(at: Vector2, hints: Array, alpha: float) -> void:
 	var x := at.x
-	@warning_ignore("integer_division")
-	var texel := float(maxi(1,_pixel/2))/float(_pixel)
+	var texel := maxf(1.0,floorf(_pixel*0.5))/_pixel
 	for index in range(hints.size()-1,-1,-1):
 		var word := str(hints[index][1])
 		if not word.is_empty():
@@ -486,7 +494,10 @@ func status_line() -> String:
 	var wheel := tool.wheel
 	if not wheel.locked().is_empty(): return DuskrootLocale.t("TOOL_LOCKED") % wheel.locked()
 	if not tool.terrain_mode(): return ""
-	var template := RiftToolWheel.entry_name(ModeWheel.TEMPLATE,tool.current_template())
+	if tool.digging():
+		# Graben: its width and slope (rift-tool.md §4.2 row "Graben").
+		return "%s · %s · %s" % [DuskrootLocale.t("TOOL_MODE_DIG"),tool.digger.width_text(),tool.digger.slope_text()]
+	var template :=RiftToolWheel.entry_name(ModeWheel.TEMPLATE,tool.current_template())
 	if not tool.dial.blocked(ModeWheel.TEMPLATE,tool.current_template()).is_empty(): template = DuskrootLocale.t("WHEEL_UNKNOWN_SHAPE")
 	var status := ""
 	if tool.current_mode()==ModeWheel.DISSOLVE:

@@ -5,9 +5,9 @@ extends SceneTree
 ##     into the breathing open book, close ends shut, a turn hands the next
 ##     pages over; callbacks run once, at the clip's end;
 ##   * the pages' rest rectangles come from the idle frame's uv map;
-##   * export v2 (user 2026-10-15): the title's oblique rest and its turn to
-##     the front before the book opens; the altar's light from below is
-##     clamped, breathes with the glow and goes with release;
+##   * export v3 (user 2026-10-16): the title's book hovers front-on and
+##     rocks in a loop; to open it swings on to its next front pose, a beat
+##     a pose, then opens; v2's oblique rest is not loaded;
 ##   * only the still open book passes input on: a click inside a page
 ##     reaches the widget under it, keys go to the active page;
 ##   * the codex pixel font: one glyph pixel per texel at its size, lower case
@@ -142,38 +142,39 @@ func run() -> void:
 func title_rest() -> void:
 	var book := CodexBook.new()
 	root.add_child(book)
-	check(book.configure() and book.clips.has(CodexBook.REST) and book.clips.has(CodexBook.FACE),"export v2 has the oblique rest and the turn to the front")
-	check(book.rest_box.has_area() and book.rest_box!=book.closed_box,"the oblique rest has its own box (%s)" % book.rest_box)
+	check(book.configure() and book.clips.has(CodexBook.HOVER) and not book.clips.has("rest_oblique") and not book.clips.has("face"),
+		"export v3 has the hover and no oblique rest")
+	var hover: Dictionary = book.clips[CodexBook.HOVER]
+	check(hover.loop and int(hover.frames)>2 and hover.front==PackedInt32Array([0,4]),"the hover loops and names its front poses (%s)" % hover.front)
+	check(book.rest_box.has_area() and book.rest_box.encloses(book.closed_box) and book.rest_box!=book.closed_box,"the hover's poses have their own box round the closed book (%s)" % book.rest_box)
 	var menus := book.motion_box
 	check(menus.encloses(book.closed_box) and menus.end.y==book.closed_box.end.y,
-		"the menus' motion box leaves the title's rest and turn out (%s)" % menus)
+		"the menus' motion box leaves the title's hover out (%s)" % menus)
 	book.show_rest()
-	check(book.current_clip()==CodexBook.REST and book.resting() and not book.at_rest(),"the book rests oblique")
-	book.advance(5.0)
-	check(book.current_clip()==CodexBook.REST and book.current_frame()==0,"the oblique rest holds")
+	check(book.current_clip()==CodexBook.HOVER and book.resting() and not book.at_rest(),"the book hovers at rest")
+	check(is_equal_approx(book.opening_seconds(),seconds_of(book,CodexBook.OPEN)),"from a front pose it opens at once")
+	var seen := {}
+	for step in range(roundi(seconds_of(book,CodexBook.HOVER)/STEP)):
+		book.advance(STEP)
+		seen[book.current_frame()] = true
+	check(seen.size()==int(hover.frames) and book.current_clip()==CodexBook.HOVER,"it rocks through every pose and goes on (%d)" % seen.size())
+	# Into the third pose: two beats to the next front pose (frame 4).
+	book.show_rest()
+	book.advance(float(hover.durations[0])+float(hover.durations[1])+EPSILON)
+	check(book.current_frame()==2 and book.steps_to_front()==2,"two poses from the front (%d, %d)" % [book.current_frame(),book.steps_to_front()])
 	var opening := book.opening_seconds()
-	check(is_equal_approx(opening,seconds_of(book,CodexBook.FACE)+seconds_of(book,CodexBook.OPEN)),"opening from the rest takes the turn and the open clip")
+	check(is_equal_approx(opening,2.0*CodexBook.BEAT_SECONDS+seconds_of(book,CodexBook.OPEN)),"opening takes the swing to the front and the open clip")
 	var opened := [0]
 	book.open(func() -> void: opened[0] += 1)
-	check(book.current_clip()==CodexBook.FACE and not book.resting(),"from the rest the book first turns to the front")
-	book.advance(seconds_of(book,CodexBook.FACE)+EPSILON)
-	check(book.current_clip()==CodexBook.OPEN and opened[0]==0,"then it opens")
+	check(book.current_clip()==CodexBook.HOVER and not book.resting(),"it first swings on, no longer at rest")
+	book.advance(CodexBook.BEAT_SECONDS+EPSILON)
+	check(book.current_clip()==CodexBook.HOVER and book.current_frame()==3,"a beat a pose")
+	book.advance(CodexBook.BEAT_SECONDS)
+	check(book.current_clip()==CodexBook.OPEN and opened[0]==0,"at the front pose it opens")
 	book.advance(seconds_of(book,CodexBook.OPEN)+EPSILON)
 	check(book.at_rest() and opened[0]==1,"and lies open; the callback runs once")
 	book.show_closed()
-	check(is_equal_approx(book.opening_seconds(),seconds_of(book,CodexBook.OPEN)),"the closed book opens without the turn")
-	var shading := book.get_child(0).material as ShaderMaterial
-	book.underglow = 3.0
-	check(is_equal_approx(book.underglow,1.0) and float(shading.get_shader_parameter("underglow"))>0.0,"the light from below is clamped to 1 and reaches the shader")
-	var first := float(shading.get_shader_parameter("underglow"))
-	var seen := {}
-	for beat in range(40):
-		book.advance(MedallionOrbit.BEAT_SECONDS)
-		seen[snappedf(float(shading.get_shader_parameter("underglow")),0.001)] = true
-	check(seen.size()>2 and seen.keys().all(func(value: float) -> bool: return value>=CodexBook.UNDERGLOW_LOW-0.001 and value<=1.001),
-		"it breathes with the glow on the beat, never below its low (%s, first %.3f)" % [seen.keys().size(),first])
-	book.underglow = 0.0
-	check(is_zero_approx(float(shading.get_shader_parameter("underglow"))),"without it the book is lit as before")
+	check(is_equal_approx(book.opening_seconds(),seconds_of(book,CodexBook.OPEN)),"the closed book opens without a swing")
 	book.queue_free()
 
 func _button(presses: Dictionary, key: String) -> Button:

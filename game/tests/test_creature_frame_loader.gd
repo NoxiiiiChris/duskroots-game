@@ -52,6 +52,11 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 		push_error("FAIL: "+message)
 
+## A failure probe provokes the engine error `start` on purpose: announced
+## for tools/check.py, which allows one matching error line per announcement.
+func expect_engine_error(start: String) -> void:
+	print("EXPECTED ERROR: "+start)
+
 ## A build with no request before it is kept; one after a request is not.
 func guard(loader: CreatureFrameLoader) -> void:
 	if FragmentMob.library_exists(IceShard.DATA_ROOT):
@@ -327,6 +332,8 @@ func failed_load() -> void:
 	loader.threaded = true
 	var asker := Node.new()
 	var answered := [false]
+	expect_engine_error("Error parsing JSON file at '%s%s'" % [folder,CreatureFrameLoader.LIBRARY_FILE])
+	expect_engine_error("Failed loading resource: %s%s." % [folder,CreatureFrameLoader.LIBRARY_FILE])
 	loader.request([folder] as Array[String],func() -> void: answered[0] = true,asker,"probe")
 	var waited := Time.get_ticks_msec()
 	while not answered[0] and Time.get_ticks_msec()-waited<20000: await process_frame
@@ -465,6 +472,7 @@ func run() -> void:
 	# answer (nothing is read from a file on the main thread at a request).
 	var nowhere := "res://assets/runtime/creatures/none/"
 	var gone := [false]
+	expect_engine_error("Failed loading resource: %s%s." % [nowhere,CreatureFrameLoader.LIBRARY_FILE])
 	loader.request([nowhere] as Array[String],func() -> void: gone[0] = true,self,"run")
 	waited = Time.get_ticks_msec()
 	while not gone[0] and Time.get_ticks_msec()-waited<20000: await process_frame

@@ -9,12 +9,13 @@ extends RefCounted
 ## the middle while it opens.
 ##
 ## Round the book stands the title's scene (TitleScene, user 2026-10-15): the
-## book rests oblique over an altar, among rune stones, islands and pillars;
-## the scene bobs the book on the beat and lights it from below until Play.
+## book hovers front-on and rocks (CodexBook.HOVER, user 2026-10-16) among
+## rune stones, islands and pillars; the scene bobs it on the beat until Play.
 
-## The logo stands this share of the canvas's height (the mockup of
-## 2026-10-15), at least LOGO_LEAST canvas units, in the texture's aspect.
-const LOGO_SHARE := 0.18
+## The logo stands this share of the canvas's height (user 2026-10-16; the
+## mockup of 2026-10-15 had 0.18), at least LOGO_LEAST canvas units, in the
+## texture's aspect.
+const LOGO_SHARE := 0.23
 const LOGO_LEAST := 80.0
 ## The gap between the stack's parts (logo, book, entries).
 const STACK_GAP := 12
@@ -112,12 +113,7 @@ static func stacked(app: Node) -> float:
 static func scene_of(app: Node) -> TitleScene:
 	return app.menu_items.find_child("TitleScene",false,false) as TitleScene
 
-## Book pixels the resting book takes on the screen: its oblique rest and,
-## with the scene, the altar below it.
-static func resting_size(book: CodexBook, scene: TitleScene) -> Vector2i:
-	return book.rest_box.size+Vector2i(0,scene.room_below() if scene!=null else 0)
-
-## Sizes the resting book (and the altar below it) between the logo and the
+## Sizes the resting book (all its hover poses) between the logo and the
 ## entries and lets its slot hold what one sees; the frame's empty edge
 ## hangs over the slot. The scene takes the same scale.
 static func fit_book(book: CodexBook, app: Node) -> void:
@@ -125,7 +121,7 @@ static func fit_book(book: CodexBook, app: Node) -> void:
 	if logo!=null: logo.custom_minimum_size = logo_size(app.menu.size,app.DUSKROOT_LOGO)
 	var gui := CodexScreen.gui_scale(app)
 	var scene := scene_of(app)
-	var resting := resting_size(book,scene)
+	var resting := book.rest_box.size
 	book.pixel_scale = float(CodexScreen.physical_scale(book,app.menu.size,gui,stacked(app),resting))/gui
 	var slot := book.get_parent() as Control
 	slot.custom_minimum_size = (Vector2(resting)*book.pixel_scale).ceil()
@@ -133,8 +129,8 @@ static func fit_book(book: CodexBook, app: Node) -> void:
 	if scene!=null: scene.set_art_scale(book.pixel_scale,gui)
 
 ## Play: the logo and the entries fade and the codex leaves the scene (no
-## more bob, no light from below), turns to the front and glides to the
-## middle of the screen while it opens, then the calm fade leads to the
+## more bob), swings to the front and glides to the middle of the screen
+## while it opens, then the calm fade leads to the
 ## worlds. The entries rest while the book moves, so nothing is chosen twice.
 static func play_pressed(app: Node, book: CodexBook) -> void:
 	if book==null or not is_instance_valid(book) or not book.ready_to_show:

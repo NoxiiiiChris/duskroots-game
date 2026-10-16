@@ -542,7 +542,10 @@ Open:
     export's frames beside them, the Slime's eight folders are 9 pages
     (30 to 43 % of the frames' texels, 389 MB of RGBA8 down to 130 MB);
     `CreatureSheets`, `SpriteAnimationSystem.build_sheet_sequences` and
-    `frame_grid`, the loader and the Slime's shaders read them
+    the loader and the Slime's shaders read them (since `22a89d1d6` on
+    `feature/sheets-6s`, not in `main`: a `SheetFrame` drawn on the full
+    canvas and one integer texel reader, `dr_frame_texel.gdshaderinc`, for
+    body, halo and shadow twin; `frame_grid` is gone)
     (`docs/pipeline/README.md`, "Runtime sheets of cropped frames");
     `test_creature_sheets.gd` proves every frame equal. The user's
     decisions that day: the window readings in one block at the end; the
@@ -575,8 +578,15 @@ Open:
        cells), all 24,824 frames go from 2,613 MB of RGBA8 to 710 MB in
        56 pages; the large ones are the Eisschnepfe (320 px frames, 666
        to 104 MB), the Hohlspinne (430 to 124) and the Erzknacker (418 to
-       94). A kind joins only with its display code reading
-       `frame_grid` (`SHEET_READERS`), its test and the user's word.
+       94). A kind joins only with its display code reading the sheets
+       through the integer texel reader (`CreatureSheets.READERS`), its
+       test and the user's word. **2026-10-16 (6s):** the A/B's cause
+       measured and fixed on `feature/sheets-6s` (`22a89d1d6`): cropped
+       AtlasTexture quads made the shadow twin rasterise differently and
+       float UVs picked the neighbouring texel below 1 px a texel; with the
+       full-canvas frame and the integer reader the art gate's window run
+       showed sheets equal to frames in all six shots. The sheets stay off
+       until the user's word.
     6. Left as it is: `fragment_mob.gd` stands at about 617 lines (608
        before); its library (`_library`, `build_library`,
        `adopt_library`) is the part to move out when other kinds join.
@@ -980,13 +990,35 @@ Open:
      clean z3 only on the user's word; the throwaway diagnostics out of the
      engine before anything is installed.
   2. A kind loaded ahead of residency. Start: `fix/spawner-actor-enter` in
-     `main`.
+     `main`. **Built and measured (2026-10-16, branch `perf/kinds-ahead`;
+     log "a kind loaded ahead of residency"):** with the ring no residency
+     waited after the world start's tail in 240 s of walking; without it
+     kinds waited in play and loaded again after their release. The user's
+     follow-ups of 2026-10-16: (a) the world's reveal waits for the
+     libraries of the start area and the ring too (28 kinds were still
+     loading when play began): **built and measured** on
+     `perf/start-creatures` (`MobDirector.counters` as a source of the
+     load's warm-up; no wait after the reveal in 120 s); (b) the ring's
+     lead at x2 the run (7.8 m/s, `measure_play.gd --speed`): one wait in
+     240 s, a Slime form (1.3 s), since a site's forms are named only once
+     the plain Slime is loaded.
+     The count runs of item 1 were taken on 2026-10-16: the flame fight (no
+     compile, the light budget `EffectLights` on the user's word, in `main`)
+     and Graben's apply frame (no compile; the chamber's click frame 68.1 ms
+     is the tunnel package's own; each swap one job of up to 5.6 ms, item 3).
   3. The terrain edit's apply frame and chunks leaving. The tunnel session
      READ the shared swap: one `WorldJobs` job a chunk, not split by the
      3 ms budget, in which `set_faces` builds GodotPhysics3D's BVH on the
      main thread and `attach_sides` re-creates every step, cliff and rail
      shape of the chunk; chunks leaving with Codex's read n as its checks.
-     Start: tunnel package 3 in `main`, its apply reading taken.
+     Start: tunnel package 3 in `main`, its apply reading taken. **Both
+     hold since 2026-10-16** (package 3 in `main` `6e6e3d0b1`; Graben's
+     click-cost fix re-read: the chamber's click frame 34.7 and 33.6 ms
+     against 68.1 ms).
+  3a. **Chunk cache in memory** (the user, 2026-10-16; decisions in the
+     table below). A chunk left behind keeps its generated data in memory,
+     so walking back does not generate it again. Start: item 3 in `main`
+     (the cache hands its chunks to the same swap).
   4. The creature architecture, kind by kind (`creature-architecture.md`,
      section 5). Start: the flame elemental and the fragment follow-up in
      `main`, package 6s's Slime readings taken and the user's word on sheets
@@ -995,8 +1027,40 @@ Open:
   5. Generation integer-deterministic (the scope in item 3 of the list of
      2026-10-15). Start: item 3 in `main`. When items 4 and 5 may both
      start, 4 goes first (the user, 2026-10-15).
+  5a. **Chunk cache on disk** (the user, 2026-10-16; decisions in the table
+     below), like the region files of a Minecraft world folder: a world
+     restarted or continued reads its visited chunks instead of generating
+     them. Start: item 5 in `main` (only an integer generator makes a cached
+     chunk the same on every machine) and item 3a.
   6. Then the final performance test between the closed Playtest (A9) and
      the alpha release.
+
+  **Chunk caching — the user's decisions of 2026-10-16** (asked after the
+  inventory of that day: a chunk is generated anew at every visit, 250 to
+  420 ms on a worker, most of it the contour mesher; nothing is kept when
+  it leaves; nothing chunk-level is on disk but the player's edits; the
+  generator is deterministic but float-based; the world start's terrain
+  phase reads 4.6 to 7.4 s, release, windowed):
+
+  | Decision | Choice | Why | Revisit when |
+  |---|---|---|---|
+  | Scope | Both, in stages: memory first (3a), disk after (5a) | The user: like a Minecraft world folder; nothing loaded for good, memory not filled up; later gains for the server in multiplayer | the memory cache's readings are in |
+  | Order | Memory after item 3, disk after item 5 | A disk cache is identical across machines only with the integer generator | item 5 slips |
+  | Memory limit | A fixed budget in MB, the longest unvisited chunk leaves first; no player setting | The user: the memory is not filled up | the measured size of a cached chunk |
+  | Disk place and care | A cache folder of its own in the world's folder; the game discards and rebuilds a cache that no longer fits (another generator identity, a broken file) by itself; `save.json`, `edits/` and the descriptor are never touched | The cache is no save: it is regenerated from the seed and the edits at any time | never for saves (hard rule) |
+  | Disk size | Every visited chunk is kept, without a limit (as Minecraft does) | The user's choice | a world's cache grows beyond what players accept |
+  | Multiplayer | The server keeps both caches for its world; clients a memory cache for their session only, no world folder on a client | Host-authoritative worlds (`coop-and-servers.md`, which already names a chunk cache budget on the server) | A5's design |
+
+  Decided by me from these (facts, not the user's): the key is the
+  generator's `identity()` (contract, version, configuration, stage) with
+  the chunk's coordinate; whatever depends on the player's edits, the
+  water flows or hollows (the mesh's `windows()`) is cached only with
+  their revision in the key or not at all, measured first; a cached
+  chunk passes the same admission check as a generated one
+  (`generation_identity`), so a wrong cache fails closed into a fresh
+  generation. Open, measured in 3a: the size of a cached chunk in memory,
+  which parts pay (the generator's 190 ms, the mesher's share), and the
+  budget.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -1264,7 +1328,12 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    (`disown_role`) or is freed, and a key without owners for 20 s is
    released (the class caches' release callables, the loaders' `forget`, a
    new generation). Whoever keeps a library past its request owns it (a
-   chunk's planned kinds: the director under `chunk:<key>`; a cave's: the
+   chunk's planned kinds: the director under `chunk:<key>`, and the kinds
+   of the chunks one ring beyond the resident area under `ahead_ring`
+   (`KindsAhead`, since 2026-10-16), both from one plan,
+   `MobDirector.chunk_plan`: a kind a chunk spawns is named there, or its
+   residency asks for it unplanned (`KindsAhead.unplanned`, refused by
+   `test_kinds_ahead` and `test_load_job`); a cave's: the
    passage; a stage's figure: the stage; the companion: itself; a figure:
    its base and the ground sets round it); a class that caches a library
    registers `CreatureLibraries.on_release` where it adopts or builds it. A

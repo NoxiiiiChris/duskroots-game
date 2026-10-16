@@ -1,37 +1,29 @@
 class_name TitleScene
 extends Control
 ## The title's scene round the codex (user 2026-10-15, after the title's
-## ChatGPT mockup): the altar the book floats over, rune stones round it, two
-## floating islands in the far sky and rock pillars in the bottom corners.
+## ChatGPT mockup): rune stones round the book, two floating islands in the
+## far sky and rock pillars in the bottom corners. The altar under the book
+## is gone (user 2026-10-16); its part stays unused in the export.
 ## Pixel art from tools/title_scene/title_scene_parts.py at the book's own
 ## pixel scale (one art pixel = one book pixel), so book and scene are one
 ## picture. Presentation only.
 ##
 ## Motion on the world's 100 ms beat, in whole art pixels: the resting book
 ## and the stones bob, the islands drift, the runes breathe with the book's
-## glow, the waterfalls flow, and the altar lights the book from below
-## (CodexBook.underglow). release() hands the book back (Play): the scene
+## glow, the waterfalls flow. release() hands the book back (Play): the scene
 ## goes on moving, the book leaves it.
 
 const FOLDER := "res://assets/runtime/ui/title_scene/v1/"
 const SHADER := preload("res://art/shaders/ui/dr_ui_title_part.gdshader")
 const INDEX := "index.json"
 const MASK_SUFFIX := "_mask"
-const ALTAR := "altar"
 const ISLAND_LEFT := "island_left"
 const ISLAND_RIGHT := "island_right"
 const PILLAR_LEFT := "pillars_0"
 const PILLAR_RIGHT := "pillars_1"
 ## Drawn back to front.
-const ORDER: Array[String] = ["island_left","island_right","pillars_0","pillars_1","altar",
+const ORDER: Array[String] = ["island_left","island_right","pillars_0","pillars_1",
 	"stone_0","stone_1","stone_2","stone_3","stone_4"]
-## The altar's middle stands this many art pixels below the resting book's
-## lower edge (the mockup: the book hovers over its rune circle).
-const ALTAR_BELOW := 22
-## The row of entries may stand over the altar's front rim (user 2026-10-15:
-## so the book keeps two physical pixels per book pixel at 1080p): this many
-## of the altar's lowest art pixels take no room of their own.
-const ALTAR_UNDER_ROW := 34
 ## The stones' middles from the resting book's middle, in art pixels (mockup).
 const STONE_SPOTS := {"stone_0":Vector2i(-102,63),"stone_1":Vector2i(-127,-67),"stone_2":Vector2i(116,53),
 	"stone_3":Vector2i(133,-87),"stone_4":Vector2i(-182,3)}
@@ -42,9 +34,10 @@ const ISLAND_HEIGHTS := {"island_left":0.38,"island_right":0.435}
 const ISLAND_GAP := 8
 ## The pillars stand this far past the side edge and below the bottom edge.
 const PILLAR_OVERHANG := Vector2i(10,6)
-## Motion: amplitudes in art pixels, periods in seconds.
-const BOOK_BOB := 2
-const BOOK_BOB_SECONDS := 6.0
+## Motion: amplitudes in art pixels, periods in seconds (the book's bob:
+## user 2026-10-16).
+const BOOK_BOB := 3
+const BOOK_BOB_SECONDS := 5.0
 const STONE_BOB := 2
 const STONE_BOB_SECONDS := {"stone_0":3.6,"stone_1":4.2,"stone_2":3.2,"stone_3":4.6,"stone_4":3.9}
 const ISLAND_DRIFT := Vector2i(1,3)
@@ -107,29 +100,21 @@ func _part(part_name: String, art: Texture2D, marks: Texture2D) -> TextureRect:
 	part.material = shading
 	return part
 
-## Art pixels the altar takes below the resting book's lower edge (its
-## front rim under the row of entries left out).
-func room_below() -> int:
-	var altar := art_size(ALTAR)
-	return maxi(0,ALTAR_BELOW+altar.y-altar.y/2-ALTAR_UNDER_ROW)
-
 func art_size(part_name: String) -> Vector2i:
 	var part := parts.get(part_name) as TextureRect
 	return Vector2i(part.texture.get_size()) if part!=null else Vector2i.ZERO
 
-## The scene stands round `book`, which rests in `slot`: it bobs the book and
-## lights it from below until release().
+## The scene stands round `book`, which rests in `slot`: it bobs the book
+## until release().
 func follow(book: CodexBook, slot: Control) -> void:
 	_book = book
 	_slot = slot
 	_holds_book = true
-	book.underglow = 1.0
 	set_art_scale(book.pixel_scale,gui)
 
-## Hands the book back (Play): no bob, no light from below; the scene stays.
+## Hands the book back (Play): no more bob; the scene stays.
 func release() -> void:
 	_holds_book = false
-	if is_instance_valid(_book): _book.underglow = 0.0
 
 func holds_book() -> bool:
 	return _holds_book
@@ -174,8 +159,6 @@ func layout() -> void:
 	var origin := _snap(_slot.global_position-global_position)
 	var middle := rest.size/2
 	if _holds_book: _book.position = -Vector2(rest.position)*unit+Vector2(0,swing(BOOK_BOB,BOOK_BOB_SECONDS))*unit
-	var altar := art_size(ALTAR)
-	_place(ALTAR,origin,Vector2i(middle.x-altar.x/2,rest.size.y+ALTAR_BELOW-altar.y/2))
 	var index := 0
 	for key: String in STONE_SPOTS:
 		var spot: Vector2i = middle+STONE_SPOTS[key]-art_size(key)/2

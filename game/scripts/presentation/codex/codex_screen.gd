@@ -61,8 +61,8 @@ static func room(canvas: Vector2) -> Rect2:
 ## per unit: the largest whole number at which the book fits (see the class
 ## notes), with `stacked` canvas units above and below the closed book (the
 ## title's logo and entries). `resting` (book pixels) replaces the closed
-## book's size where the screen shows more at rest (the title: the oblique
-## book over its altar). At least one.
+## book's size where the screen shows more at rest (the title: the hovering
+## book's poses). At least one.
 static func physical_scale(book: CodexBook, canvas: Vector2, gui: int, stacked: float = 0.0, resting: Vector2i = Vector2i.ZERO) -> int:
 	var scale := 1
 	while _fits(book,scale+1,canvas,gui,stacked,resting): scale += 1

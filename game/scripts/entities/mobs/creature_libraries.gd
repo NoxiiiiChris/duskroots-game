@@ -81,6 +81,12 @@ static func disown_role(owner: Object, role: String) -> void:
 	if owner==null: return
 	for key: String in _entries.keys(): disown(key,owner,role)
 
+## Whether `owner` holds `key` under `role` (and still exists).
+static func owned_by(key: String, owner: Object, role: String = "") -> bool:
+	if owner==null or not _entries.has(key): return false
+	var held: WeakRef = (_entries[key].owners as Dictionary).get(_owner_key(owner,role))
+	return held!=null and held.get_ref()!=null
+
 ## The owners of `key` that still exist.
 static func owners(key: String) -> int:
 	if not _entries.has(key): return 0

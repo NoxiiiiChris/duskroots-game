@@ -603,6 +603,38 @@
   "en": "Quality",
   "de": "Qualität"
  },
+ "SET_GROUP_HUD": {
+  "en": "HUD",
+  "de": "HUD"
+ },
+ "SET_HUD_VITALS": {
+  "en": "Vitals panel",
+  "de": "Lebenswerte"
+ },
+ "SET_HUD_CLOCK": {
+  "en": "Clock and compass",
+  "de": "Uhr und Kompass"
+ },
+ "SET_HUD_WHEEL": {
+  "en": "Mode wheel",
+  "de": "Moduswheel"
+ },
+ "SET_HUD_BARS": {
+  "en": "Creature bars",
+  "de": "Kreaturleisten"
+ },
+ "SET_HUD_TOOL": {
+  "en": "Rift tool notes",
+  "de": "Riss-Werkzeug"
+ },
+ "SET_HUD_PANELS": {
+  "en": "Chest, core and fusion",
+  "de": "Truhe, Kern und Fusion"
+ },
+ "SET_HUD_NOTE": {
+  "en": "The wheel and the panels never go below one screen pixel per icon pixel.",
+  "de": "Wheel und Fenster werden nie kleiner als ein Bildschirmpixel pro Iconpixel."
+ },
  "SET_GROUP_KEYS": {
   "en": "Keyboard and mouse",
   "de": "Tastatur und Maus"
@@ -1736,7 +1768,7 @@
   "de": "Glutkäfer"
  },
  "CREATURE_EISSCHNEPFE": {
-  "en": "Ice Snipe",
+  "en": "Frost Snipe",
   "de": "Eisschnepfe"
  },
  "CREATURE_KIESELMOLCH": {
@@ -1768,7 +1800,7 @@
   "de": "Moosling"
  },
  "CREATURE_FADENFUCHS": {
-  "en": "Fadenfuchs",
+  "en": "Threadfox",
   "de": "Fadenfuchs"
  },
  "CHEST_STORED_ONE": {
@@ -1890,5 +1922,41 @@
  "WORLD_BROKEN_IDENTITY": {
   "en": "World identity does not match its folder.",
   "de": "Die Weltidentität passt nicht zu ihrem Ordner."
+ },
+ "TOOL_MODE_DIG": {
+  "en": "Dig",
+  "de": "Graben"
+ },
+ "WHEEL_SUB_DIG": {
+  "en": "Dig a tunnel into a wall or the ground",
+  "de": "Gräbt einen Tunnel in Wand oder Boden"
+ },
+ "TOOL_DIG_WIDTH": {
+  "en": "Width %s m",
+  "de": "Breite %s m"
+ },
+ "TOOL_DIG_SLOPE": {
+  "en": "Slope",
+  "de": "Gefälle"
+ },
+ "TOOL_DIG_NOTHING": {
+  "en": "Nothing to dig there: the floor lies in the air",
+  "de": "Dort ist nichts zu graben: der Boden liegt in der Luft"
+ },
+ "TOOL_DIG_LEVEL": {
+  "en": "Level",
+  "de": "Eben"
+ },
+ "TOOL_DIG_UP": {
+  "en": "Up %s m per 0.5 m",
+  "de": "Aufwärts %s m je 0,5 m"
+ },
+ "TOOL_DIG_DOWN": {
+  "en": "Down %s m per 0.5 m",
+  "de": "Abwärts %s m je 0,5 m"
+ },
+ "TOOL_DIG_WATER": {
+  "en": "Water stands there: the tunnel stays dry",
+  "de": "Dort steht Wasser: der Tunnel bleibt trocken"
  }
 }

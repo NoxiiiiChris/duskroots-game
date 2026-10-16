@@ -8,7 +8,8 @@
 The menu books (A4.95) are the Dämmerkodex without chapter tabs (v1 also
 without the ribbon; v2, user 2026-10-15: the rebuilt slate cover graded to
 the title scene, the ribbon, the title's oblique rest and its turn to the
-front).
+front; v3, user 2026-10-16: the title's book hovers front-on and rocks instead,
+clip hover with its front poses in the manifest's "front_frames").
 Review: every frame at original size, the art alone and with its glow, the
 closed and the open book at 2x nearest, and one GIF per clip. The export
 writes one strip per clip and pass (frames, glow, uv), a manifest and the
@@ -31,10 +32,10 @@ SPEC = json.loads((HERE / "codex.json").read_text())
 VARIANT = "menu"
 FRAMES = REPO / SPEC["variants"][VARIANT]["out"] / "frames"
 REVIEW = REPO / SPEC["variants"][VARIANT]["out"] / "review"
-VERSION = 2
+VERSION = 3
 RUNTIME = REPO / f"game/assets/runtime/ui/dusk_codex_menu/v{VERSION}"
 # Clips the menus play; static_open only serves the post as its flat-light reference.
-CLIPS = ("static_closed", "open", "idle", "close", "turn_fwd", "turn_back", "rest_oblique", "face")
+CLIPS = ("static_closed", "open", "idle", "close", "turn_fwd", "turn_back", "hover")
 PASSES = ("frame", "glow", "uv")
 FRAME_SIZE = (432, 360)
 PAGE_SIZE = (SPEC["layout"]["page_w"], SPEC["layout"]["page_h"])
@@ -151,6 +152,18 @@ def review(clips: list[dict]) -> list[Path]:
     return written
 
 
+def front_frames(name: str) -> list[int] | None:
+    """The frames of a tilting clip that face front (no tilt): the book opens
+    from one of them. None for a clip that never tilts."""
+    frames = SPEC["clips"][name]["frames"]
+    if not any(any(frame.get("tilt", (0, 0, 0))) for frame in frames):
+        return None
+    front = [i for i, frame in enumerate(frames) if not any(frame.get("tilt", (0, 0, 0)))]
+    if not front:
+        raise ExportError(f"{name}: a tilting clip needs a front pose to open from")
+    return front
+
+
 def strip(images: list[Image.Image]) -> Image.Image:
     out = Image.new(images[0].mode, (FRAME_SIZE[0] * len(images), FRAME_SIZE[1]))
     for i, image in enumerate(images):
@@ -172,6 +185,9 @@ def export(clips: list[dict]) -> None:
         meta = clip["meta"]
         manifest_clips[clip["name"]] = {"frames": meta["frames"], "durations_ms": meta["durations_ms"], "loop": meta["loop"],
                                         "slot_roles": meta["slot_roles"]}
+        front = front_frames(clip["name"])
+        if front is not None:
+            manifest_clips[clip["name"]]["front_frames"] = front
     manifest = {"version": VERSION, "frame_size": list(FRAME_SIZE), "page_size": list(PAGE_SIZE), "slot_bits": SLOT_BITS,
                 "uv": "R page texel x, G page texel y, B = slot | (tone + 1) << 4 (tone 0 deep, 1 shadow, 2 base, 3 light), A 255 where a page shows",
                 "passes": list(PASSES), "clips": manifest_clips}
@@ -179,7 +195,8 @@ def export(clips: list[dict]) -> None:
     path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
     outputs[path.name] = {"sha256": sha256(path)}
     record = {"version": VERSION, "asset": "Dämmerkodex, menu variant (no chapter tabs; slate cover graded to the title "
-                                         "scene, ribbon, oblique rest and its turn to the front; user 2026-10-15)",
+                                         "scene, ribbon; user 2026-10-15; the title's front-on rocking hover, "
+                                         "user 2026-10-16)",
               "source": {"variant": VARIANT, "build": "tools/blender_pixel/ui/dusk_codex/build.py --variant menu",
                          "tool": "tools/blender_pixel/ui/dusk_codex/export_menu.py"},
               "inputs": {name: sha256(HERE / name) for name in INPUTS}, "outputs": outputs}
@@ -224,6 +241,7 @@ def main() -> int:
         clips = [load_clip(name) for name in CLIPS]
         for clip in clips:
             check_clip(clip)
+            front_frames(clip["name"])
         print(f"MENU CODEX PASS: {len(clips)} clips, {sum(c['meta']['frames'] for c in clips)} frames, no tabs")
         if args.export:
             export(clips)

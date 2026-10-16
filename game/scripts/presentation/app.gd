@@ -133,7 +133,9 @@ func _ready() -> void:
 	var numbers_adapter := DamageNumbersSettingsAdapter.new()
 	quality_adapter = GraphicsQualitySettingsAdapter.new()
 	display_adapter = DisplaySettingsAdapter.new(get_window())
-	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),display_adapter,quality_adapter])
+	var hud_sizes := HudScaleSettingsAdapter.new()
+	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),display_adapter,quality_adapter,
+		hud_sizes])
 	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
 		catalogue_root = "user://duskroot_test_runs/worlds"
 	catalogue = WorldCatalogue.new(catalogue_root)
@@ -177,6 +179,7 @@ func _ready() -> void:
 	backdrop = SpaceBackdrop.new()
 	add_child(backdrop)
 	build_ui()
+	bind_hud_sizes(hud_sizes)
 	settings_menu = SettingsMenu.new()
 	add_child(settings_menu)
 	settings_menu.configure(self,settings)
@@ -293,6 +296,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		mobs.name = "Mobs"
 		add_child(mobs)
 		mobs.configure(world_root,player,session.world)
+		# The reveal waits for the start's creature libraries too (MobDirector.counters).
+		load_job.warm_sources.append(mobs)
 		_configure_edit_authority()
 	if stage: ancient_stage = AncientStage.attach(self)
 	if chamber: elemental_stage = ElementalStage.attach(self)
@@ -708,6 +713,15 @@ func panel(parent: Node, at: Vector2, width: float) -> VBoxContainer:
 	container.add_child(column)
 	return column
 
+## Every HUD segment takes its size from the graphics settings (user 2026-10-16).
+func bind_hud_sizes(sizes: HudScaleSettingsAdapter) -> void:
+	sizes.bind(HudScaleSettingsAdapter.VITALS,hud,&"vitals_size")
+	sizes.bind(HudScaleSettingsAdapter.CLOCK,hud,&"clock_size")
+	sizes.bind(HudScaleSettingsAdapter.WHEEL,wheel_hud,&"hud_size")
+	sizes.bind(HudScaleSettingsAdapter.BARS,mob_bars,&"hud_size")
+	sizes.bind(HudScaleSettingsAdapter.TOOL,tool_hud,&"hud_size")
+	for panel: ArtefactPanel in [fusion,core_panel,chest_panel]: sizes.bind(HudScaleSettingsAdapter.PANELS,panel,&"hud_size")
+
 func build_ui() -> void:
 	var layer := CanvasLayer.new()
 	ui_layer = layer
@@ -814,6 +828,9 @@ func layout_pixel_ui() -> void:
 	var render_size := UiScale.render_size(get_viewport())
 	var canvas := UiScale.gui_canvas(render_size)
 	UiScale.apply_layer(ui_layer,get_viewport(),UiScale.gui_scale(render_size))
+	# The tool layer's segments draw in physical pixels at their own sizes
+	# (user 2026-10-16: whole pixels like the vitals panel).
+	if tool_layer!=null: UiScale.apply_layer(tool_layer,get_viewport())
 	var screen := Vector2(canvas)
 	menu.position = Vector2.ZERO
 	menu.size = screen

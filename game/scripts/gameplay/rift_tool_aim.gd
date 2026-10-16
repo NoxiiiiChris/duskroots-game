@@ -15,6 +15,9 @@ enum Pointer {LIVE, HELD, PARKED}
 
 var tool: RiftTool
 var pointer := Pointer.LIVE
+## A fixed screen point for the HELD pointer (review captures that steer the
+## tool in a window the real pointer may cross); null: the pointer's own.
+var held_at: Variant = null
 
 ## Target under the mouse, or the controller reticle around the player.
 ## Stable across levels (user feedback 2026-09-26: the selection flickered
@@ -27,10 +30,13 @@ var pointer := Pointer.LIVE
 ## pointer always lies on the locked plane.
 func update() -> void:
 	var feet: Vector3 = tool.app.player.global_position
-	var locked := tool.level_lock and tool.terrain_mode()
+	# Graben digs from the aimed spot's own floor: no locked plane.
+	var locked := tool.level_lock and tool.terrain_mode() and not tool.digging()
 	var drawing := tool.using and tool.terrain_mode()
 	var plane := float(tool.lock_level if locked and not drawing else tool.base_level)*TerrainEdits.STEP_METRES
 	var mask := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES
+	# Graben aims at cliff and cave walls too (their own layer, no rails).
+	if tool.digging(): mask |= PhysicsLayers.CLIFFS
 	if tool.pad:
 		var stick := Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y))
 		var right: Vector3 = tool.app.camera.global_transform.basis.x
@@ -62,7 +68,7 @@ func update() -> void:
 		var seen := _ray(eye,point-eye+(point-eye).normalized()*0.1,mask)
 		_aim_hit(seen if not seen.is_empty() else drop)
 		return
-	var mouse := tool.get_viewport().get_mouse_position()
+	var mouse: Vector2 = held_at if pointer==Pointer.HELD and held_at is Vector2 else tool.get_viewport().get_mouse_position()
 	if not _pointer_aims(mouse):
 		_aim_none()
 		return
@@ -102,6 +108,7 @@ func _ray(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
 	return {}
 
 func _aim_none() -> void:
+	tool.digger.clear()
 	tool.target_column = null
 	tool.target_structure = {}
 	tool.pointed = {}
@@ -112,22 +119,34 @@ func _aim_plane(point: Vector3) -> void:
 	tool.target_point = point
 	tool.target_column = TerrainEdits.column_at(point.x,point.z)
 	if tool.using: return
+	# The locked plane inside a tunnel is no target of the works on the
+	# land's top either (they would change the ground above it, unseen).
+	if tool.world.ground.roofed(point+Vector3.UP*RiftTool.AIM_INSET):
+		_aim_none()
+		return
 	tool.target_level = tool.lock_level
 	tool.target_structure = _echo_near(tool.target_column) if tool.current_mode()=="dissolve" else {}
 	tool.pointed = {}
 
 func _aim_hit(hit: Dictionary) -> void:
 	if not hit.is_empty() and (hit.collider as Node).has_meta("structure_chunk"):
-		_aim_structure(hit)
+		# Graben digs ground only (no building inside a tunnel yet).
+		if tool.digging(): _aim_none()
+		else: _aim_structure(hit)
 		return
-	if hit.is_empty() or not (hit.collider as Node).has_meta("chunk_key"):
+	if hit.is_empty() or not _ground(hit.collider as Node):
 		_aim_none()
 		return
 	var point: Vector3 = hit.position
 	var inside := point-(hit.normal as Vector3)*RiftTool.AIM_INSET
+	tool.target_structure = {}
+	tool.pointed = {}
+	# Graben aims into the ground: walls, tunnels, open ground (RiftToolDig).
+	if tool.digging():
+		tool.digger.aim_hit(point,hit.normal)
+		return
 	# A tunnel's floor, wall or ceiling is no target of the works on the
-	# land's top (they would change the ground above it, unseen); the work
-	# Graben aims there (tunnel package 3).
+	# land's top (they would change the ground above it, unseen).
 	if tool.world.ground.roofed(point+(hit.normal as Vector3)*RiftTool.AIM_INSET):
 		_aim_none()
 		return
@@ -136,6 +155,12 @@ func _aim_hit(hit: Dictionary) -> void:
 	tool.target_level = tool.world.authority.height(tool.target_column)
 	tool.target_structure = _echo_near(tool.target_column) if tool.current_mode()=="dissolve" else {}
 	tool.pointed = {}
+
+## True for a chunk's ground body or its cliff walls (a child body).
+static func _ground(collider: Node) -> bool:
+	if collider==null: return false
+	if collider.has_meta("chunk_key"): return true
+	return collider.get_collision_layer()&PhysicsLayers.CLIFFS!=0 and collider.get_parent()!=null and collider.get_parent().has_meta("chunk_key") if collider is CollisionObject3D else false
 
 ## True while Shift / pad LB is held: Dissolve takes a plate's whole group.
 func whole() -> bool:

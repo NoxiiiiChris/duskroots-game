@@ -153,7 +153,7 @@ func _dig(origin: Vector2i) -> void:
 	var bad := _intent(authority,TerrainHollowOps.OP,[[origin.x,origin.y,base]],{"fit":"cut"})
 	check(authority.submit(bad).reason=="invalid","A hollow intent with a fit is invalid")
 	check(_hollow(authority,[origin+Vector2i(60,0)],base).reason=="range","A hollow beyond reach is refused")
-	check(_hollow(authority,[origin],top).reason=="bounds","A hollow floor at the ground's top digs nothing")
+	check(_hollow(authority,[origin],top).reason==TerrainHollowOps.NOTHING,"A hollow floor at the ground's top digs nothing")
 	var stale := _intent(authority,TerrainHollowOps.OP,[[origin.x,origin.y,base]])
 	stale.base_revision = 0
 	check(authority.submit(stale).reason=="stale","A hollow intent on an older revision is stale")

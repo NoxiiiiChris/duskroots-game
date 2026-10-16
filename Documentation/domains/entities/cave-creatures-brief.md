@@ -80,7 +80,7 @@ The two attacks of each element (user 2026-10-09, as proposed):
 | Element | First | Second |
 |---|---|---|
 | Earth | a row of rock columns breaks out of the ground toward the player | stone shell: it pulls its stones tight (hardly vulnerable for a moment) and bursts them outward as a ring |
-| Flame | ember rain: lobbed embers land on marked spots and leave slag puddles | fire trail: its whirl draws a burning trail while it circles |
+| Flame | ember rain: lobbed embers land on marked spots and leave slag puddles | fire trail: its whirl draws a burning trail while it circles (built 2026-10-10: a ring round the player) |
 | Frost | frost breath: a cone that slows | a fan of icicles shoots out of the ground |
 | Water | a flood wave rolls forward and throws back | pull: its waterspout draws the player in, then bursts |
 | Nature | thorn roots break out under the player and hold for a moment | a spore cloud that stays as a poison field |
@@ -97,7 +97,7 @@ Decided by the user on 2026-10-10 (third round, on the look comparison and a dia
 | The blow's fist | **Phase one: it steers in flight** (up to 60 degrees/s, 4.5 m in 0.5 s; a sprint aside is enough). **Phase two: it hunts** for 1.5 s at 4.5 m/s (the player runs at 3.9 m/s: run, or let it hit a pillar) |
 | The fist's return | It strikes, **sticks in the ground for 0.8 s** (the player can hit it there and the elemental has one hand), then flies back to its place **in a bow within 0.5 s** |
 | Values (earth) | **640 health**, phase two from 320. Blow 28, ground slam 34, whirl rush 30, splinter 16 per hit, rock columns 26, the shell's ring 30. It glides at **1.6 m/s**, in phase two at **2.3 m/s**; the rush runs at 6 m/s over 7 m |
-| Names (Dämmerkodex) | The **Wächter names**, with matching English names: Geröllwächter / Rubble Warden (earth), Schlackenwächter / Slag Warden (flame), Firnwächter / Firn Warden (frost), Flutwächter / Flood Warden (water), Dornwächter / Thorn Warden (nature), Sandwächter / Sand Warden (sun), Sichelwächter / Crescent Warden (moon), Splitterwächter / Shard Warden (star) |
+| Names (Dämmerkodex) | The **Wächter names**, with matching English names: Geröllwächter / Rubble Warden (earth), **Flammenwächter / Flame Warden** (flame; renamed by the user on 2026-10-10 from Schlackenwächter / Slag Warden, when its body became pure fire), Firnwächter / Firn Warden (frost), Flutwächter / Flood Warden (water), Dornwächter / Thorn Warden (nature), Sandwächter / Sand Warden (sun), Sichelwächter / Crescent Warden (moon), Splitterwächter / Shard Warden (star) |
 | Drops | Always a **Wirbelkern** of its element (a new rare ingredient: its glowing core stays in the heap), **10-14 matter** of its element (earth: stone) and **4-8 ore by the rift's tier** (iron, silver, Dämmererz) |
 | Chamber | A round chamber of about 14 m at the deepest point of **medium and hard rifts**, its element the rift's, four to six rock pillars as cover against the fists. **It does not come back**: its heap stays for good (natural caves are unique). The chamber itself is built by the cave session |
 
@@ -122,6 +122,28 @@ README, "The game side"):
 | Retreat | As a heap it is **whole again**: full health, the first phase |
 | Where first | **A test stage first**; the chamber comes with the cave session |
 | Sounds | **Grinding stone and rubble, a deep growl as its voice, a bright resinous ring for the amber**; all 19 events generated after a dry run |
+
+### Flame: the Flammenwächter / Flame Warden (user, 2026-10-10, on pixel renders, an HTML preview and the stage)
+
+| Topic | Decision |
+|---|---|
+| Body | **Made of real flames throughout, nothing on it is solid.** Three bodies of slag plates (plates over a glowing mass, a molten body, a furnace chest) were all rejected ("Keins von denen. Der Körper soll komplett aus echten Flammen bestehen."); the first flame body was "zu klobig", the slim one (narrow waist, smaller shoulders and hands, longer tongues) approved |
+| Face | **Two slanted white-hot eyes, no mouth** (picked over eyes with a maw and over a dark face of cooler fire with glowing eyes) |
+| Growths, whirl | Flames on shoulders and back; the whirl is the **funnel of fire** (picked over a funnel of smoke and over fire below smoke) |
+| Name | **Flammenwächter / Flame Warden** |
+| At rest | An **ember bed**: low flames and embers round its core, **its eyes shut**; waking, the flames shoot up and put the body together |
+| Roar | **No ring of light**: the ring the earth elemental and Gaiathyr roar is theirs ("soll nicht jeder bekommen"). Its phase change and death are bursts of flame and sparks |
+| Flicker | Every flame stretches up to 16 % and leans up to 6 degrees, new with every 100 ms pose ("So lassen"); in the game a shader lets the fire rise through its heat colours on top |
+| Shared ranged attack | **Fireballs** (three, the splinters' fan and speed) |
+| Ember rain (far) | Five marked spots, seven in phase two: **one where the player stands, the others scattered within 3 m**; a mark shows 0.8 s, then the ember bursts (24) and leaves a **slag puddle for 6 s** that burns and slows by the Glutkäfer's rule (6.5 a second) |
+| Fire trail (near) | It **circles the player once at about 3 m** and closes a ring of burning ground that **burns 5 s; walking through costs 18 once and sets alight** |
+| Values | **As earth** (640 health, blow 28, slam 34, rush 30, fireball 16), and **every blow of its own sets the player alight** (3 s, 4 a second: the lava's afterburn). Nothing guards it |
+| Drops | Wirbelkern, **ember stone and basalt mixed** (10-14 together), ore by tier |
+| Sounds | **A howling firestorm** (high, windy, tearing); 19 events |
+
+| Impact and trail (2026-10-15) | After the play test ("der Impact Punkt ... viel zu generisch und billig ... Flammen sind teilweise transparent"): **all four impact parts and the trail as shader-drawn fire** replacing the rendered clips (a tightening smouldering mark, a falling teardrop, dome, column and sparks, a slag puddle of drifting crust on melt that cools heat by heat; the trail a closed wall of tongues); **transparency "Mittel"** (rim 35 %, 60 %, 85 %, heart opaque), **the body's rims too**; the ring's lights **shared** (one in three stretches) |
+
+Gates: model ("Passt so"), clips ("Passt so"), effects and its two attacks ("Passt so"); the play test of 2026-10-15: impact, trail, transparency, fight and sounds ("Passt so").
 
 ## Model gate (user, 2026-10-09, on the pixel renders of the self-modelled sources)
 

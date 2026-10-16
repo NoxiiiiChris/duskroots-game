@@ -2617,9 +2617,10 @@ coordinating until the merge and hands over to a fresh session that loads the co
   set, 128 strips, loaded on loader threads (16 in flight) in 178 ms, its SpriteFrames built on a
   worker in 17 ms; the body, 312 strips, 500 ms. READ (its library.json): the gaits 0.45, 0.9, 1.8
   and 4.2 m/s (the charge).
-- READ: the earth Elemental names 16 layer strips that have no file; every one of them has only
-  empty cells (the hand hidden behind the body). `strip_paths` filtered missing files with a file
-  check on the main thread.
+- READ: the earth Elemental's library names 16 layer strips whose cells are all empty (the hand
+  hidden behind the body). Corrected 2026-10-16 (the earth elemental check, session cc6741ea):
+  `AncientLook.strip_paths_of` skips such strips by their data (`drawn()`, `ancient_look.gd:96`),
+  with no file check; all 1,272 named strips exist.
 - READ (the PNG headers, width x height x 4 bytes): the creature libraries hold 4,139.8 MB of
   textures together; the overworld's mob kinds about 2 GB (Eisschnepfe 698.0 MB, the eight Slime
   forms 518.7, the fox and its juvenile 251.6, Kieselmolch 214.7, Glutkaefer 197.4, Moosling 73.5),
@@ -2693,3 +2694,166 @@ compile print before its own merge (the tunnel's: the frame that applies a dig).
 - A session started before the coordination mod was installed has neither its hooks nor its tools.
 - `/coord-allow` takes its argument literally: a trailing full stop is part of the glob.
 - A MobDirector that never enters the tree never takes its loader and spawner in: a test frees them.
+
+## 2026-10-15 evening and 2026-10-16: a kind loaded ahead of residency, the count runs of the flame fight and Graben
+
+**Built (item 2 of the order, `c633be950`).** `KindsAhead`: the director owns the kinds of the
+chunks within the active radius + 1 (role `ahead_ring`), laid ring by ring when the streaming
+centre moves; a stage plans its resident area alone, a cave and a fallen-back world nothing.
+Residency and the ring read one plan (`MobDirector.chunk_plan`); what a resident chunk asks for
+that the ring did not hold is noted (`KindsAhead.unplanned`, refused by `test_kinds_ahead` and
+`test_load_job`), a residency request that waits is noted with its wait (`waits`, `open`,
+`report()`). `--no-kinds-ahead` leaves the ring out for a comparison. Codex's read p checked.
+
+**Measured (the A/B, 2026-10-16).** MEASURED, release template, windowed 1280x800 (3D scale
+0.50), cap 60, the slid walk at 3.9 m/s (the player's run), `--pace=160`, 240 s; a throwaway
+subclass of `measure_play.gd` printed `KindsAhead.report()` at the reading's start (the world
+start, then forgotten) and at its end. Runs k1 and k2 with the ring, k3 without (k2 spoiled
+from 134 s for frames: the window was covered; its notes are whole; k3 had input beside it and
+reached thermal level 1 at its end).
+
+| | world start: waits / sum / longest | still waiting at the reading's start | the reading: waits / longest | last wait answered (process s) | unplanned |
+|---|---|---|---|---|---|
+| k1 ring | 8 / 20.6 s / 3.5 s | 28 | 14 / 3.9 s | 18.2 | 0 |
+| k2 ring | 8 / 19.5 s / 3.3 s | 28 | 14 / 4.0 s | 17.7 | 0 |
+| k3 none | 22 / 73.6 s / 5.3 s | 14 | 21 / 4.4 s | 194.1 | (nothing is planned) |
+
+- With the ring every wait of the reading was answered in its first ~10 s (the start's tail:
+  kinds east of the start and the Slime's stone and puddle forms); none in the 230 s after.
+- Without it the waits went on in play (25.1, 30.6, 31.9 s) and kinds released behind the walk
+  loaded again when it turned back (107.8 s: 2.1 s, 134.1 s: 1.4 s, 194.1 s: 1.4 s). With the
+  ring one form was released and nothing loaded again.
+- Texture memory: peak 2,812 MB with the ring (both runs), 2,750 MB without; 2,750 MB at the end
+  of all three. Laying the ring: 79 times, at most 3.12 ms. No library built on the main thread.
+- Frame times not separable (k1 busy median 6.15, p99 10.56 ms; k3 6.25 / 14.13 with input and
+  heat). Not measured: the lead at a walk faster than the run (status effects up to x2).
+- READ (`app.gd:502-503`): the world's reveal waits for `SharedPreload` and `RenderWarmup` only,
+  not for the creature libraries, so 28 kinds were still loading when play began. The user
+  (2026-10-16): the reveal waits for the start area's and the ring's libraries too (a package of
+  its own), and the lead is read at x2 speed.
+
+**The flame elemental's whole fight** (count run asked for by its session; branch head
+`a4f472cbb`, then `4f060e029`, now in `main`). MEASURED, exclusive full screen 3840x2160, picture
+3456x2160 at 3D scale 0.50, cap 60, terrain shadows efficient, thermal level 0; a throwaway
+driver (`fight_count.gd`, a subclass of `measure_play.gd`) forced wake, blow, slam, throw, ember
+rain, trail, rush, phase two, blow, ember rain, trail in a loop with the game's camera and HUD
+and counted every frame the visible omni lights and those whose range reaches each terrain mesh.
+- f1 (probe build, compile print, 150 s): 0 compiles and 0 first binds in the fight, no library
+  on the main thread, `placed_late` empty, textures 2,156 MB constant. Visible omni lights at
+  most 23 (never over the engine's 32); a terrain mesh reached by more than 8 in 4,697 of 9,002
+  frames (52 %), at most 23. READ (`drivers/gles3/rasterizer_scene_gles3.cpp:76-100`): an object
+  keeps the first 8 omni lights in the culler's pairing order and drops the rest, not the
+  nearest or the brightest; `project.godot` does not raise the limit.
+- f2 (release template, 150 s): mean 60.0 FPS, 1 % low 52.2, frame max 28.7 ms (an idle end),
+  busy median 4.87 / p99 7.10 / max 11.0 ms; GPU busy 86 to 92 %. The blended fringe passes' own
+  cost is not separable from 5 s GPU samples.
+- The user then chose one budget for every creature's effect lights (`EffectLights`, at most 6,
+  the newest win; the flame session built it). f3 (probe build, 150 s): 0 compiles in the fight,
+  visible omni lights at most 11, a terrain mesh reached by more than 8 in 1,314 of 9,001 frames
+  (14.6 %), at most 11 (the figure's own light, the player's, the blow flashes and the world's
+  are outside the budget). f4 (release, 150 s): mean 60.0, 1 % low 52.1, max 21.5 ms, busy
+  median 4.91 / p99 7.41 / max 15.9 ms, GPU 86 to 91 %.
+
+**Graben's apply frame** (tunnel package 3, head `352217ac1`; `measure_dig.gd`: a 60-column
+corridor over a chunk border, a 1,024-column chamber, an 18-column break-through). MEASURED,
+the same full screen. g1 (probe build, compile print): 0 compiles and 0 first binds in the
+reading, no library on the main thread, `placed_late` empty. g2 (release template):
+
+| Stroke | click frame | its process scripts | frames click to last swap | slowest swap | world step max |
+|---|---|---|---|---|---|
+| corridor | 15.8 ms | 5.7 ms | 5 | 4.57 ms | 4.93 ms |
+| chamber | 68.1 ms | 57.6 ms | 9 | 5.61 ms | 8.33 ms |
+| break-through | 18.1 ms | 8.3 ms | 5 | 4.07 ms | 6.81 ms |
+
+The chamber's click frame (the authority's submit of 1,024 columns) is the reading's one frame
+over 33.3 ms; the tunnel session works on it. Each swap is one `WorldJobs` job, not split by the
+3 ms budget (12 of 2,700 frames over it): item 3 of the order. The cutaway came on at the
+break-through (43 ground materials to their twins) without a long frame. The probe build showed
+one render phase of 74.4 ms at the corridor's swap with no compile; the release template did
+not repeat it (cause unverified; the editor build's stalls, section 9).
+
+**Tests.** `tools/check.py` failed on any line with `ERROR:`, and `test_creature_frame_loader`'s
+deliberate probes print three engine errors (since `cdcf4855c`): a test now announces each error
+it provokes (`EXPECTED ERROR: <start of its text>`) and the check allows one matching error line
+per announcement (`a8a751e49`, the user's choice). After `main` was merged in (`39ab1a569`):
+`test_kinds_ahead` 16/0, `test_load_job` 91/0, `test_creature_frame_loader` 102/0.
+
+**Traps met.**
+- A teleport made outside a physics tick (in `_process`) lands in `ActorContact.placed_late` even
+  with `contact.reset()`: `PlacementWatch` compares the server with where the body stood after its
+  own tick. A measuring driver moves bodies at a tick's start (`physics_frame`).
+- zsh does not split an unquoted variable into words (`set -- $pair`): an option went into a
+  run's label instead of its arguments. Pass options as separate words.
+- macOS has no `timeout`: `perl -e 'alarm shift; exec @ARGV' <s> <command>` caps a Godot run.
+- A session started Godot while the lock was held (it read the board before the lock was taken);
+  `run_play.sh` refused the reading, nothing was spoiled.
+- Someone at the machine covering the window ends drawing (render 0, GPU 0 %): the frames of such
+  a reading do not count from that moment.
+
+## 2026-10-16, evening: the reveal waits for the start's creature libraries; count runs for Riftweave and the earth Elemental
+
+**Built (branch `perf/start-creatures`, on `perf/kinds-ahead`).** The App gives the load its
+`MobDirector` as a third source of the warm-up phase (`MobDirector.counters`: the ring's libraries,
+`KindsAhead.counters`, which hold the resident area's kinds from the same plan, and the mounting's).
+A library that failed counts as done; Slime sites whose forms are not named yet count one more.
+Fail-safe: the reading lays the ring itself; where no ring can be laid or the director is kept off
+(a stage) nothing holds the reveal (a first version held the elemental stage's load for good:
+`test_elemental` showed it); a library released while the load waits is asked anew with the centre
+standing (Codex's read q, CONFIRMED red in `test_kinds_ahead` without it: the load held at (0, 1)).
+`measure_play.gd` reads `--speed=<m/s>` and prints `KindsAhead.report()` at the reading's start and
+end (agreed with 6s).
+
+**Measured.** MEASURED, release template, windowed 1280x800 (3D scale 0.50), cap 60, the slid walk,
+`--pace=160`, mains power, thermal level 0:
+
+| Run | world start: waits / still waiting at the reveal | the reading: waits | laid / peak | textures at the reading's start |
+|---|---|---|---|---|
+| k1 (before, 3.9 m/s, 240 s) | 8 / 28 | 14 (first ~10 s) | 79 / 2.42 ms | 1,846 MB |
+| k5 (the gate, 3.9 m/s, 120 s) | 38 / 0 | 0 | 41 / 2.15 ms | 2,467 MB |
+| k6 (the gate, 7.8 m/s = x2, 240 s) | 38 / 0 | 1 (a Slime form, 1.3 s) | 158 / 2.31 ms | 2,467 MB |
+
+- With the gate no creature waits after the reveal at the run's speed; every start wait lies behind
+  the loading screen. How much longer the loading screen stands is not measured.
+- At twice the run one wait in 240 s: the Slime's magma form at chunk 5,5 (1,285 ms). A site's forms
+  are named only once the plain Slime is loaded, and the ring lies one 16 m chunk ahead, which the
+  walk crosses in about 2 s at 7.8 m/s (a calculation from the speed and the chunk size).
+- Frames: k5 max 19.8 ms, busy p99 10.18 ms; k6 max 26.8 ms, busy p99 12.19 ms; none over 33.3 ms.
+
+**The Rissgeflecht screen** (count run asked for by its session, plan section 8 rule 3: a new
+full-screen layer; `feature/riftweave-screen` `8abbf0bd5`). A throwaway driver
+(`riftweave_count.gd`, measure_play.gd standing) drove the session's list twice (open, a stage taken,
+moves, the deep, the detail page, turns, strand changes, the other panel kinds, back, refunds,
+closed). MEASURED, exclusive full screen, picture 3456x2160 at 3D scale 0.50: 0 compiles and 0 first
+binds in the reading, at the first opening too; no library on the main thread. Release: mean 60.0
+FPS, max 22.3 ms, none over 33.3 ms. Two first-time frames: the first detail page 22.3 ms (scripts
+18.1 ms, textures +2 MB; its session reads it as the font's glyph cache), and one of 19.0 ms render
+that its session showed to be the world start's creature loads (textures rising in the first 6 s of
+play on `main`, which the gate above ends). GPU busy 86 to 90 % open and closed alike (5 s samples).
+
+**The earth Elemental's stage** (asked for by its check session; `main` `804e03b76`, the fight
+driver with the arts columns and shell). MEASURED, the same full screen: 0 compiles in the reading,
+the guard lists empty, textures 2,310 MB constant, `EffectLights.shown()` at most 6 (56 frames), a
+terrain mesh reached by more than 8 omni lights in 129 of 9,002 frames (1.4 %, at most 10). The
+stage's settle frames (after `app.begin()`, where the figure spawns): the longest 42.1 ms on the
+release template (47.7 ms on the probe build), against 25.6 ms on the flame stage; cause not read,
+handed to the earth session.
+
+**Graben's click-cost fix re-read** (tunnel session, `542ba1991`, now in `main`). MEASURED, release,
+the same full screen, mains power, two runs: the chamber's click frame 34.7 and 33.6 ms (process
+scripts 25.6 and 24.6 ms) against 68.1 ms (57.6) before; still the reading's one frame over 33.3 ms;
+corridor and break-through unchanged within these runs.
+
+**The world start's length with the reveal's wait** (`measure_play.gd` prints each load phase from
+the request, `b7007f535`). MEASURED, release, windowed 1280x800, standing, three alternating pairs,
+thermal level 0 (one start at 1), `--no-kinds-ahead` as the run without the wait (no ring, so
+nothing holds the reveal):
+
+| Run | terrain phase ends | warm-up phase (to the reveal) | ready after the request |
+|---|---|---|---|
+| l1 / l3 / l5, the wait | 7.38 / 5.99 / 5.39 s | 3.83 / 4.15 / 4.36 s | 11.47 / 10.39 / 10.14 s |
+| l2 / l4 / l6, no wait | 4.64 / 5.77 / 4.59 s | 0.30 / 0.37 / 0.42 s | 5.16 / 6.46 / 5.26 s |
+
+The wait for the start's creature libraries adds 3.5 to 4.0 s to the world start (the warm-up
+phases' difference); a world start has no deadline (the user, 2026-10-09). The terrain phase (4.6 to
+7.4 s) is what a chunk cache on disk would shorten (plan section 6, items 3a and 5a, the user's
+decisions of 2026-10-16).
