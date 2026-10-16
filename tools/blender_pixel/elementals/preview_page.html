@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root { --bg: #16141a; --panel: #211e26; --line: #35303c; --text: #ece8dc; --dim: #9a93a3; --accent: #ff9a3c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; display: grid;
+         grid-template-columns: 250px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 0; }
+  h1 { font-size: 15px; margin: 0 16px 12px; }
+  .clip { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 6px 16px;
+          font: inherit; cursor: pointer; }
+  .clip:hover { background: #2b2731; }
+  .clip.on { background: #3a2a1e; box-shadow: inset 3px 0 var(--accent); }
+  .clip small { color: var(--dim); margin-left: 6px; }
+  main { display: flex; flex-direction: column; min-width: 0; }
+  header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .group { display: flex; gap: 4px; align-items: center; }
+  .group span { color: var(--dim); margin-right: 4px; }
+  button.opt { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 4px 9px;
+               font: inherit; cursor: pointer; min-width: 32px; }
+  button.opt.on { border-color: var(--accent); color: var(--accent); }
+  #stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: auto; }
+  #stage.mid { background: #584c3a; } #stage.dark { background: #141422; } #stage.grey { background: #6e6e72; }
+  canvas { image-rendering: pixelated; }
+  footer { padding: 10px 16px; border-top: 1px solid var(--line); color: var(--dim); min-height: 62px; }
+  footer b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<aside><h1>__TITLE__</h1><div id="clips"></div></aside>
+<main>
+  <header>
+    <div class="group" id="views"><span>Richtung</span></div>
+    <div class="group" id="scales"><span>Größe</span></div>
+    <div class="group" id="grounds"><span>Grund</span></div>
+    <div class="group"><button class="opt" id="play">Pause</button><button class="opt" id="back">◀</button><button class="opt" id="next">▶</button></div>
+    <div class="group"><button class="opt" id="all">Alle 8 Richtungen</button></div>
+  </header>
+  <div id="stage" class="mid"><canvas id="view"></canvas></div>
+  <footer><b id="name"></b> <span id="count"></span><br><span id="note"></span></footer>
+</main>
+<script>
+const CLIPS = __DATA__, BAR = __BAR_PX__, BEAT = 100;
+const VIEWS = ["s", "se", "e", "ne", "n", "nw", "w", "sw"];
+const GROUNDS = { mid: "Mittel", dark: "Dunkel", grey: "Grau" };
+const state = { clip: 0, view: "s", scale: 3, pose: 0, playing: true, all: false };
+const images = {};
+const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
+
+function image(clip, view) {
+  const key = clip.name + "/" + view;
+  if (!images[key]) { images[key] = new Image(); images[key].onload = draw; images[key].src = clip.strips[view]; }
+  return images[key];
+}
+function draw() {
+  const clip = CLIPS[state.clip], views = state.all ? VIEWS.filter(v => clip.strips[v]) : [clip.strips[state.view] ? state.view : "s"];
+  const scale = state.all ? Math.max(1, state.scale - 1) : state.scale, bar = 40;
+  const top = Math.max(0, BAR + 8 - clip.ground), height = clip.h + top;
+  canvas.width = bar + clip.w * views.length; canvas.height = height;
+  canvas.style.width = canvas.width * scale + "px"; canvas.style.height = canvas.height * scale + "px";
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const foot = top + clip.ground;
+  ctx.fillStyle = "#ece8dc"; ctx.fillRect(18, foot - BAR, 1, BAR); ctx.fillRect(18, foot - BAR, 8, 1);
+  ctx.font = "7px system-ui"; ctx.fillText("1,75 m", 2, foot - BAR - 3);
+  views.forEach((view, column) => {
+    const img = image(clip, view);
+    if (img.complete) ctx.drawImage(img, state.pose * clip.w, 0, clip.w, clip.h, bar + column * clip.w, top, clip.w, clip.h);
+    if (state.all) ctx.fillText(view.toUpperCase(), bar + column * clip.w + 3, 9);
+  });
+  document.getElementById("name").textContent = clip.name;
+  document.getElementById("count").textContent = "· Pose " + (state.pose + 1) + " / " + clip.poses + (clip.loop ? " · Schleife" : "");
+  document.getElementById("note").textContent = clip.note;
+}
+function buttons(id, values, key, label) {
+  const box = document.getElementById(id);
+  values.forEach(value => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = label(value); b.dataset.value = value;
+    b.onclick = () => { state[key] = value; if (key === "view") state.all = false; refresh(); };
+    box.appendChild(b);
+  });
+}
+function refresh() {
+  document.querySelectorAll("#views .opt").forEach(b => b.classList.toggle("on", !state.all && b.dataset.value === state.view));
+  document.querySelectorAll("#scales .opt").forEach(b => b.classList.toggle("on", Number(b.dataset.value) === state.scale));
+  document.querySelectorAll("#clips .clip").forEach((b, i) => b.classList.toggle("on", i === state.clip));
+  document.getElementById("all").classList.toggle("on", state.all);
+  document.getElementById("play").textContent = state.playing ? "Pause" : "Abspielen";
+  draw();
+}
+CLIPS.forEach((clip, index) => {
+  const b = document.createElement("button");
+  const poses = document.createElement("small");
+  poses.textContent = clip.poses;
+  b.className = "clip"; b.textContent = clip.name; b.appendChild(poses);
+  b.onclick = () => { state.clip = index; state.pose = 0; refresh(); };
+  document.getElementById("clips").appendChild(b);
+});
+buttons("views", VIEWS, "view", v => v.toUpperCase());
+buttons("scales", [2, 3, 4], "scale", v => v + "×");
+Object.keys(GROUNDS).forEach(ground => {
+  const b = document.createElement("button");
+  b.className = "opt" + (ground === "mid" ? " on" : ""); b.textContent = GROUNDS[ground];
+  b.onclick = () => { document.getElementById("stage").className = ground;
+                      document.querySelectorAll("#grounds .opt").forEach(o => o.classList.toggle("on", o === b)); };
+  document.getElementById("grounds").appendChild(b);
+});
+function step(by) { const n = CLIPS[state.clip].poses; state.pose = (state.pose + by + n) % n; draw(); }
+document.getElementById("play").onclick = () => { state.playing = !state.playing; refresh(); };
+document.getElementById("back").onclick = () => { state.playing = false; step(-1); refresh(); };
+document.getElementById("next").onclick = () => { state.playing = false; step(1); refresh(); };
+document.getElementById("all").onclick = () => { state.all = !state.all; refresh(); };
+document.addEventListener("keydown", e => {
+  if (e.key === " ") { e.preventDefault(); document.getElementById("play").click(); }
+  if (e.key === "ArrowRight") document.getElementById("next").click();
+  if (e.key === "ArrowLeft") document.getElementById("back").click();
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    state.clip = (state.clip + (e.key === "ArrowDown" ? 1 : -1) + CLIPS.length) % CLIPS.length; state.pose = 0; refresh(); }
+});
+setInterval(() => { if (state.playing) step(1); }, BEAT);
+refresh();
+</script>
+</body>
+</html>

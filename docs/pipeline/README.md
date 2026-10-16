@@ -581,7 +581,7 @@ python3 tools/blender_pixel/gait_review.py <id>; python3 tools/blender_pixel/com
 Blender --background --factory-startup --python tools/blender_pixel/characters/<thrown id>/build_master.py
 ```
 
-## Elementals (2026-10-09/10, the earth pilot approved and in the game on its test stage)
+## Elementals (2026-10-09/10: earth and flame approved and in the game on the test stage)
 
 The caves' mini bosses (decisions: `Documentation/domains/entities/cave-creatures-brief.md`, "Elementals"): floating
 figures after the user's image, one per element, each self-modelled with its own shapes. What all of them share
@@ -672,10 +672,42 @@ ring for the amber, all generated after a dry run.
 | Checked | `game/tests/test_elemental.gd` (in `tools/check.py`, 94 checks): the export's data and strips, waking, the attack choice, every attack's blow and values, the fist's way, the second phase, the retreat, death and drops. Review: `game/tests/capture_elemental_stage.gd` (one scene per part of the fight, a frame per beat) and `tools/blender_pixel/elementals/stage_gifs.py` -> `artifacts/elemental-stage/<scene>.gif`; the whole fight against the player dummy: `capture_promo_clip.gd -- elemental` (`game/tests/promo/promo_elemental.gd`) |
 | Open | the drops name ids the matter memory does not know yet (`whirl_core_earth`, `ore:<tier>`): only the stone is credited until the cave finds' ores and the Wirbelkern exist as matter (appending material indices on this branch would collide with the cave finds branch); the chamber and the spawn (cave session; `as_data` / `restore` keep a slain heap); the Dämmerkodex entry; what the Wirbelkern is for; the slam and the shell only come when the player stands within 2.5 m (it closes in to 3.2 m); after a retreat it wakes in the first-phase `assemble` |
 
-Next: the other seven elements (a module beside `earth.py`, its two attacks and effects, a
-`characters/elemental_<element>/` folder, its entries in `ElementalActor.VERSIONS`, `MAX_HEALTH`, `DROP_MATTER` and
-its attacks in `ElementalFight`). A model change after a gate is shown as a still first; a full render runs once
-at the end.
+### Flame (the Flammenwächter / Flame Warden, 2026-10-10)
+
+The second element, and the pattern for an element whose matter is not solid (decisions: the brief's flame
+table). What it adds to the shared code:
+
+| Part | How |
+|---|---|
+| Fire in the post | `creature_cplus.Look._burn`, switched by character.json `cplus.fire` (`key`: the marker albedo, `tolerance`, `heats`: [colour, width in px] from a flame's rim inward, the last one the glow band): every pixel in the marker tone is layered by how deep it lies inside its flame, and a rim also runs where a nearer flame stands in front (the depth jump of the inner lines). Toon-lit or position-baked heats read as rubber or as crystals; this reads as fire from every side and under every pose. A character without the key posts as before (the earth elemental's frames are unchanged) |
+| The model | `elementals/flame.py`: a body part is a `blaze` (a bundle of smooth `tongue`s in the marker tone), the eyes are an `inlay` in the face's surface on the brows' bones (a clip slants and shuts them), the whirl's bands are fire and blaze, embers instead of chips. `kit.py` took `claw` and `marks` from earth |
+| Its own life | `clips.ALIVE[element]` = (pose, pose index, clip) -> pose, laid over every clip (`clips._alive`; a clip's first pose stays calm so clips hand over, and `clips.check` passes its goals through it). Flame: `clips_flame.alive` flickers every flame per pose and turns whatever lies in the heap into the **ember bed** (upright, low, eyes shut; the slain one's nearly out). `ELEMENTS[element]` may replace a shared clip (flame's `rest` is a flickering loop) |
+| Clips | 62 clips, 452 poses: the shared ones, `ember_rain` (phases scoop, fling, hold, release) and the fire trail as `trail_start` / `trail` / `trail_stop` (the rush's poses, banked into the circle); `clips.check` hands any `<x>_start` over to its loop `<x>` |
+| Effects | `fx_flame_motion.py` / `fx_flame.py`: flares, embers, scorch marks, no ring of light (the ring is the earth elemental's and Gaiathyr's, user). Actors of their own: `splinter` (the fireball), `ember` (mark, falling ember, burst; phases mark, burst, fade), `puddle` / `puddle_end`, `ground_fire` / `ground_fire_end`. Since 2026-10-15 the game draws ember, puddle and ground fire as shader fire (below); their v1 strips are no longer shown but still exported and loaded (their removal needs a new export version) |
+| Preview | `elementals/preview.py <id>` writes `artifacts/elementals/<id>_preview.html` (self-contained: every posted clip with hands and effects, eight directions, pause and steps); the user wants gates shown this way, opened in the browser (`open <file>`) |
+| The game | `ElementalArts` (`game/scripts/entities/elementals/elemental_arts.gd`): **an element's two attacks are a class of its own** (`near`, `far`, `plain`, `led`, `two_handed`, `hit_share`, `blow_effects`, `on_pose`, `step`, `enter` / `tick` / `end`, `stop`); `ElementalFight` and `ElementalActor` name no element's attack any more. `ElementalArtsEarth` holds columns and shell, `ElementalArtsFlame` the ember rain (`ElementalEmber`, `ElementalPuddle` extends the Glutkäfer's `SlagPuddle`: its rule, the elemental's picture) and the fire trail (`ElementalGroundFire`; a ring's stretches share one pause, so a crossing is one hit; it passes a pillar on the inside) |
+| Fire in the game | library runtime `fire_heats` (the post's heat colours) makes `AncientLook` wear `dr_creature_fire_glow.gdshader`: fire pixels are unlit and emit (never dark at night or in a cave) and a stepped noise rises through the heats at the 100 ms beat; F9 on the stage switches it (every pass). A stronger, wider light (`light_energy` 1.5, `light_range_m` 6) |
+| See-through fire (2026-10-15) | User, after the play test ("Flammen sind teilweise transparent"): the rim heats are see-through, "Mittel" (35 %, 60 %, 85 %, heart opaque; `dr_fire_heat.gdshaderinc`). **Opaque heats draw in the opaque pass and write the sprite depth; see-through ones draw in a blended `next_pass` that only tests it** (Codex's second opinion: one blended pass would lose the depth rule and the player's silhouette; dither was rejected as a look). The body: `dr_creature_fire_fringe.gdshader` after lit and halo (`dr_creature_fire.gdshaderinc` shared), only for figures with `fire_heats` |
+| Shader fire (2026-10-15) | Ember rain's impact and the fire trail are drawn by `dr_fire_fx.gdshader` + `dr_fire_fx_fringe.gdshader` on an `ElementalFireCard` (an upright card computed in view space on the screen's texel grid, anchored at its node; a rect per phase): the ember (a smouldering ring tightening round the spot, a falling teardrop, a dome, a column, a ring of flame, sparks), the puddle (crust plates drifting on melt, glowing seams and lip, licking flames, cooling a heat a beat over its last 0.6 s, its light dimming with it), the trail (each stretch owns the screen columns of its segment from the stretch before, its tongues follow the ring's arc length: one wall, never doubled transparency; scorched ground under it). The ring's lights are shared, one in three stretches at 1.5 times the reach (user: "Geteilte Lichter"). Approved in the play test (user 2026-10-15: impact, trail, transparency, fight and sounds "Passt so") |
+| Stage, tests | `--stage=elemental --element=flame` (through `ElementalActor.when_loaded`); `game/tests/test_elemental_flame.gd` (61 checks: what is flame's own, its library through the loader, placed_late, look_watch, shader fire, the joined ring, the body's fringe; the shared behaviour stays `test_elemental.gd`'s); `capture_elemental_stage.gd -- --element=flame <scenes>` (it keeps the player alive) |
+| Performance | An elemental owns its library while it exists (role `figure`, as `AncientActor`); its effects enter through `ActorContact.enter`; a dark piece light is hidden, not left at zero energy |
+
+```text
+python3 tools/blender_pixel/elementals/rig.py elemental_flame
+python3 tools/blender_pixel/source_build.py elemental_flame [--no-source]
+uv run --with pillow python tools/blender_pixel/elementals/build.py elemental_flame [clips] --jobs 6     # all: about 22 minutes
+uv run --with pillow python tools/blender_pixel/elementals/preview.py elemental_flame
+uv run --with pillow python tools/blender_pixel/creature_export.py elemental_flame --version v1 --layers
+```
+
+Lessons: show the user a body made of the element's own matter first (not a rock body in its colours); check
+the tallest poses of **both phases** of a new attack on a still before the full render (`p2_ember_rain`
+touched the frame's top with its embers and was rendered again alone).
+
+Next: the other six elements (frost, water, nature, sun, moon, star): a module beside `flame.py` / `earth.py`,
+its clips and effects modules, a `characters/elemental_<element>/` folder, its `ElementalArts` class, its
+entries in `ElementalActor.VERSIONS`, `MAX_HEALTH`, `DROP_MATTER` and `ElementalVoice.GAIN_DB`. A model change
+after a gate is shown as a still first; a full render runs once at the end.
 
 ## Ancients: order and production pattern (user 2026-09-30, 2026-10-02)
 

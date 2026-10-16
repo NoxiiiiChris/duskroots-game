@@ -232,6 +232,13 @@ def gone(pose: dict, *bones: str) -> None:
         pose[bone] = {"loc": (0.0, 0.0, -GONE), "scale": (HIDDEN,) * 3}
 
 
+def nothing(t: float, phase: int = 1) -> dict:
+    """No figure: the pose of a clip that shows an effect alone."""
+    pose: dict = {}
+    gone(pose, "BODY", "WHIRL", "HAND.L", "HAND.R", *(f"CHIP_{index + 1}" for index in range(len(layout.CHIPS))))
+    return pose
+
+
 def hand_spot(pose: dict, side: str) -> tuple[float, float, float]:
     """Where a hand's palm is in `pose`: (x, back, up) in source metres from the ground under the figure."""
     loc = pose.get(layout.rig_name("hand" + side), {}).get("loc", (0.0, 0.0, 0.0))

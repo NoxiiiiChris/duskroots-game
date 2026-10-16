@@ -10,6 +10,16 @@ extends Node3D
 
 const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
+## A figure of fire (library.json runtime "fire_heats": the heat colours of its
+## flames from the rim inward; the flame elemental) wears the fire variant of
+## the lit pass: its fire is unlit, emits its own colours and lives.
+const FIRE_SHADER := preload("res://art/shaders/character/dr_creature_fire_glow.gdshader")
+## Its rim heats are see-through (user 2026-10-15): the lit pass leaves them to
+## this last, blended pass (next_pass after the halo).
+const FIRE_FRINGE_SHADER := preload("res://art/shaders/character/dr_creature_fire_fringe.gdshader")
+const FIRE_HEATS_KEY := "fire_heats"
+## The shader's array size (MAX_HEATS).
+const FIRE_SHADER_HEATS := 6
 ## Nominal rate of the SpriteFrames (the actor's clock uses library.json timing_ms).
 const CLIP_FPS := 10.0
 ## Glow core: the band colour itself (user 2026-09-30: the mint of the review).
@@ -284,9 +294,26 @@ func configure(data_root: String, entry: Dictionary) -> void:
 func _glow_materials(sprite: AnimatedSprite3D, band: Color, ground_depth: bool) -> Array[ShaderMaterial]:
 	var lit := ShaderMaterial.new()
 	var halo := ShaderMaterial.new()
-	lit.shader = CRACK_SHADER
+	var passes: Array[ShaderMaterial] = [lit,halo]
+	var fire := runtime.has(FIRE_HEATS_KEY)
+	lit.shader = FIRE_SHADER if fire else CRACK_SHADER
+	if fire:
+		# Its see-through rim heats come last, blended (FIRE_FRINGE_SHADER).
+		var fringe := ShaderMaterial.new()
+		fringe.shader = FIRE_FRINGE_SHADER
+		passes.append(fringe)
+		var heats := PackedVector3Array()
+		for heat: Array in runtime[FIRE_HEATS_KEY]: heats.append(Vector3(heat[0],heat[1],heat[2]))
+		var count := heats.size()
+		heats.resize(FIRE_SHADER_HEATS)
+		for material: ShaderMaterial in [lit,fringe]:
+			material.set_shader_parameter("fire_count",count)
+			material.set_shader_parameter("fire_heats",heats)
+			material.set_shader_parameter("fire_glow",float(runtime.get("fire_glow",1.0)))
+			material.set_shader_parameter("fire_fringe",true)
+		halo.next_pass = fringe
 	halo.shader = HALO_SHADER
-	for material: ShaderMaterial in [lit,halo]:
+	for material: ShaderMaterial in passes:
 		material.set_shader_parameter("crack_colour",Vector3(data.glow_colour[0],data.glow_colour[1],data.glow_colour[2]))
 		material.set_shader_parameter("element_tint",band)
 		material.set_shader_parameter("depth_radius",float(runtime.body_radius_m))
@@ -298,7 +325,7 @@ func _glow_materials(sprite: AnimatedSprite3D, band: Color, ground_depth: bool) 
 	halo.set_shader_parameter("halo_radius",float(runtime.halo_radius_px))
 	lit.next_pass = halo
 	sprite.material_override = lit
-	return [lit,halo]
+	return passes
 
 ## The FX frames of every clip in one ground set ("own" for clips without
 ## ground-torn parts).
