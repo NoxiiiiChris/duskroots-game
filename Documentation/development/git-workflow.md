@@ -70,6 +70,24 @@ machine: [new-machine-setup.md](new-machine-setup.md).
   by overwriting one side. A conflict in an LFS file (`.blend`, `.glb`) is a
   choice of one version, asked of the user.
 
+## Successor sessions share the worktree
+
+A worktree costs 1.5 GB (checkout) to 2.3 GB (with the Godot cache), and new
+ones ran the disk full (user decision of 2026-10-16):
+
+- A successor session that continues the same package or phase on the same
+  branch works in its predecessor's worktree: start it with `start_session`
+  and `use_worktree: false` from inside that worktree.
+  `hand_off_to_session` always cuts a new worktree and is not used for this.
+- Before the start the predecessor commits and pushes; once the successor
+  runs, the predecessor writes nothing more (one session per branch and
+  folder at a time).
+- The predecessor is archived only after the whole chain is done: a
+  successor in its worktree is archived with it, and the shared worktree may
+  go with them. Such a successor cannot be detached in the sidebar either; the
+  chain moves as one.
+- A new package with its own branch still gets its own worktree.
+
 ## Coordinating parallel sessions
 
 Every session on every machine runs the mod `duskroot-coord`
