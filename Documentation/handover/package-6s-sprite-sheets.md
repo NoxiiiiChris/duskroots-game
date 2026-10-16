@@ -5,7 +5,40 @@ Branch `feature/perf-streaming`, worktree `.claude/worktrees/perf-streaming`.
 Labels: VERIFIED (read or measured by this session, with where), LIKELY
 (reasoned, not measured), UNVERIFIED (not checked).
 
-## 1. Where it stands
+## 0. Update 2026-10-16: the A/B differences found and fixed
+
+Session `5b64321e` (branch `feature/sheets-6s`). Measured in three window runs
+on the user's word (readings `~/godot-build/readings/2026-10-15-sheets/`:
+`probes_run1.report.txt`, `probes_run2.report.txt`, `gate.log`,
+`gate.report.txt`):
+
+- Cause (VERIFIED, one-variable probes, since removed: `tests/sheet_probe.gd`
+  in `34e1cbe63`): a cropped AtlasTexture draws a quad of its region only.
+  (1) Its shadow twin rasterises differently into the shadow map: with the
+  twins casting nothing the differing pixels fell from 2,272 to 116 by day,
+  so about 95 %, all 1-2 colour steps. (2) Below one screen pixel a texel its
+  float UVs land on the other side of a texel boundary: unlit raw texels
+  differ in 28-96 pixels a shot, the texel id off by exactly one in one axis
+  (240 of 272, 160 of 164), none at one pixel a texel. The halo pass is a
+  minor amplifier, the glow wave nothing.
+- Fix (`22a89d1d6`): a sheet's frame is a `SheetFrame` of the frame's canvas,
+  and body, halo and shadow twin read it through one integer texel reader
+  (`dr_frame_texel.gdshaderinc`, `SpriteAnimationSystem.read_frame`,
+  `SpriteSunShadow.read_frames`); `frame_grid`, `frame_px` and
+  `frame_origin` are gone; `CreatureSheets.READERS` keeps every other kind on
+  its single frames.
+- Art gate (VERIFIED, window 2026-10-16): sheets, frames and sheets again
+  identical in all six shots. Against the frames of the run before the fix
+  only what moves with the shaders' clock differs (the magma and core glow
+  waves, the player's glow): each run stops `TIME` at another moment
+  (LIKELY, by where the pixels lie).
+- Cost: a Slime from sheets draws its whole canvas again, as a frame of its
+  own does (LIKELY no change against the frames; not measured); the twin has
+  a shader of its own; the pages and their memory are unchanged.
+- `CreatureSheets.enabled` is still `false`: switching it on is the user's
+  word.
+
+## 1. Where it stands (2026-10-13)
 
 - The sheets are built and committed, and **switched off**:
   `CreatureSheets.enabled` is `false`
