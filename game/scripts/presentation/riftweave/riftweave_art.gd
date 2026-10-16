@@ -29,6 +29,12 @@ const RUNE_GEM := 7.0                     # the gem's reach from the middle (a d
 const RUNE_GEM_RIM := 5.5
 ## An open node's ring round its socket: outer ink, element, inner ink (radii).
 const OPEN_RING := [33.0,32.0,30.0]
+## A frame's face: as drawn, cut out, or the panel's slate (nine()); the
+## slate's lightness is measured against this frame's face.
+const FACE_OWN := "own"
+const FACE_CLEAR := "clear"
+const FACE_SLATE := "slate"
+const SLATE_GROUND := "slab"
 ## The pages' accent (stage and level lines, a lit stage gem; user 2026-10-15):
 ## this far from the element's light tone toward its middle one, the mockups' green for nature.
 const ACCENT_MIX := 0.5
@@ -45,6 +51,7 @@ var span: Dictionary = {}
 var start: Dictionary = {}
 var _regions: Dictionary = {}
 var _tinted: Dictionary = {}
+var _images: Dictionary = {}
 var _parts_image: Image
 
 static func load_default() -> RiftweaveArt:
@@ -82,7 +89,7 @@ func turned(id: String, colour: Variant = null) -> Texture2D:
 	var source: Texture2D = tinted(id,colour) if colour is Color else null
 	var image: Image
 	if source!=null:
-		image = source.get_image()
+		image = source.get_image().duplicate() as Image   # never turn the tinted picture's own image
 	else:
 		var rect := region(id)
 		if rect.size==Vector2.ZERO: return null
@@ -94,18 +101,97 @@ func turned(id: String, colour: Variant = null) -> Texture2D:
 
 ## Frame `name` (slab, plaque, tablet, card: their compact nine-slice sources
 ## and corners in parts.json) at `texels` size: corners kept, edges and face
-## tiled in whole runs, never stretched (the mockups' nine()). Made once per
-## frame and size, ahead of any opening; drawn at two canvas units per texel.
-func nine(name: String, texels: Vector2i) -> Texture2D:
-	var key := "nine|%s|%s" % [name,texels]
+## tiled in whole runs, never stretched (the mockups' nine()). Its `face`:
+## FACE_OWN as drawn, FACE_CLEAR cut out so the panel's face shows through,
+## FACE_SLATE the panel's slate, lighter by as much as the frame's own face
+## was (user 2026-10-14, rough faces). Made once per frame, size and face,
+## ahead of any opening; drawn at two canvas units per texel.
+func nine(name: String, texels: Vector2i, face := FACE_OWN) -> Texture2D:
+	var key := "nine|%s|%s|%s" % [name,texels,face]
 	if _tinted.has(key): return _tinted[key]
-	var layout: Dictionary = parts.get("frames",{}).get(name,{})
-	var source := region(name+"_nine")
-	if source.size==Vector2.ZERO or layout.is_empty(): return null
-	if _parts_image==null: _parts_image = (textures.parts as Texture2D).get_image()
-	var whole := _parts_image.get_region(Rect2i(source))
-	var corner := int(layout.get("corner",0))
+	var whole := _nine_source(name)
+	if whole==null: return null
+	var corner := int(parts.frames[name].get("corner",0))
 	var size := Vector2i(maxi(texels.x,corner*2+1),maxi(texels.y,corner*2+1))
+	var out: Image
+	match face:
+		FACE_CLEAR:
+			out = _tiled_nine(_cleared(name),corner,size)
+		FACE_SLATE:
+			var stone := slate_image(face_brightness(name)/maxf(face_brightness(SLATE_GROUND),1.0))
+			var outline := _tiled_nine(whole,corner,size)
+			out = Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+			out.blit_rect_mask(repeated(stone,size),outline,Rect2i(Vector2i.ZERO,size),Vector2i.ZERO)   # the slate only inside the frame's own outline
+			out.blend_rect(_tiled_nine(_cleared(name),corner,size),Rect2i(Vector2i.ZERO,size),Vector2i.ZERO)
+		_:
+			out = _tiled_nine(whole,corner,size)
+	_tinted[key] = ImageTexture.create_from_image(out)
+	return _tinted[key]
+
+## The mean brightness (0..255) of frame `name`'s face tones, the colours
+## inside its corners (the mockups' brightness()).
+func face_brightness(name: String) -> float:
+	var tones := _face_tones(name)
+	var total := 0.0
+	for tone: Color in tones: total += tone.r8+tone.g8+tone.b8
+	return total/(3.0*maxi(tones.size(),1))
+
+## `image` repeated from the top left to `size`.
+static func repeated(image: Image, size: Vector2i) -> Image:
+	var out := Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
+	for y in range(0,size.y,image.get_height()):
+		for x in range(0,size.x,image.get_width()):
+			out.blit_rect(image,Rect2i(0,0,mini(image.get_width(),size.x-x),mini(image.get_height(),size.y-y)),Vector2i(x,y))
+	return out
+
+## The slate as an image (its texture's texels), `lift` times as bright; made once per lift.
+func slate_image(lift := 1.0) -> Image:
+	var key := "slate|%s" % lift
+	if _images.has(key): return _images[key]
+	var out := (textures.slate as Texture2D).get_image().duplicate() as Image   # an editor build hands out its cached image itself
+	out.convert(Image.FORMAT_RGBA8)
+	if not is_equal_approx(lift,1.0):
+		for y in out.get_height():
+			for x in out.get_width():
+				var texel := out.get_pixel(x,y)
+				out.set_pixel(x,y,Color(minf(texel.r*lift,1.0),minf(texel.g*lift,1.0),minf(texel.b*lift,1.0),texel.a))
+	_images[key] = out
+	return out
+
+func _nine_source(name: String) -> Image:
+	var source := region(name+"_nine")
+	var layout: Variant = parts.get("frames",{}).get(name)
+	if source.size==Vector2.ZERO or not layout is Dictionary or (layout as Dictionary).is_empty(): return null
+	if _parts_image==null: _parts_image = (textures.parts as Texture2D).get_image()
+	return _parts_image.get_region(Rect2i(source))
+
+## Frame `name`'s distinct face tones (made once).
+func _face_tones(name: String) -> Dictionary:
+	var key := "tones|"+name
+	if _images.has(key): return _images[key]
+	var whole := _nine_source(name)
+	var tones := {}
+	if whole!=null:
+		var corner := int(parts.frames[name].get("corner",0))
+		for y in range(corner,whole.get_height()-corner):
+			for x in range(corner,whole.get_width()-corner): tones[whole.get_pixel(x,y)] = true
+	_images[key] = tones
+	return tones
+
+## Frame `name`'s source with its face tones made clear (made once).
+func _cleared(name: String) -> Image:
+	var key := "cleared|"+name
+	if _images.has(key): return _images[key]
+	var out := _nine_source(name)   # a region: already the frame's own copy
+	var tones := _face_tones(name)
+	for y in out.get_height():
+		for x in out.get_width():
+			if tones.has(out.get_pixel(x,y)): out.set_pixel(x,y,Color(0,0,0,0))
+	_images[key] = out
+	return out
+
+## A compact nine-slice source tiled to `size`: corners, edges and face repeated in whole runs.
+static func _tiled_nine(whole: Image, corner: int, size: Vector2i) -> Image:
 	var out := Image.create(size.x,size.y,false,Image.FORMAT_RGBA8)
 	var spans := [[0,corner,0],[corner,whole.get_width()-corner*2,1],[whole.get_width()-corner,corner,2]]
 	var rows := [[0,corner,0],[corner,whole.get_height()-corner*2,1],[whole.get_height()-corner,corner,2]]
@@ -117,8 +203,7 @@ func nine(name: String, texels: Vector2i) -> Texture2D:
 			for y in range(from.y,to.y,piece.size.y):
 				for x in range(from.x,to.x,piece.size.x):
 					out.blit_rect(whole,Rect2i(piece.position,Vector2i(mini(piece.size.x,to.x-x),mini(piece.size.y,to.y-y))),Vector2i(x,y))
-	_tinted[key] = ImageTexture.create_from_image(out)
-	return _tinted[key]
+	return out
 
 ## Where part `part` of a nine-slice (0 corner, 1 run, 2 corner, 3 the end) starts along `length`.
 static func _nine_start(part: int, corner: int, length: int) -> int:

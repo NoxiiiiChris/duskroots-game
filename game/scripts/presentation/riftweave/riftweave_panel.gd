@@ -7,10 +7,11 @@ extends Control
 ## columns (RiftweaveSides). A node with stages, a keystone and a seam turn to
 ## a back for what matters less; a node no root reaches has one side. The turn
 ## runs about the upright axis at the world's beat, its content squashed with
-## it, every width whole texels; the face changes at the edge. The pixels are
-## drawn here, the words on a linear child; both walk the same layout, and
-## only when the state, the focus, the side or the input device changes.
-## Local origin: the slab's top left.
+## it, every width whole texels; the face changes at the edge. Three layers:
+## the stone's face (RiftweaveFace: slate, fields, relief, light, veins,
+## spores), the pixels of frame and content, the words on a linear child; the
+## last two walk the same layout, only when the state, the focus, the side or
+## the input device changes. Local origin: the slab's top left.
 
 ## Where the panel lies on the detail page and how large it is (the mockups').
 const AT := Vector2(20.0,270.0)
@@ -23,18 +24,20 @@ const MID := 390.0
 const RIGHT := 910.0
 const MID_W := 480.0
 const RIGHT_W := 450.0
-## The frames every side may lay, made once: key -> [frame, size in canvas units].
+## The frames every side may lay, made once: key -> [frame, size in canvas
+## units, its face]. The slab is cut out over the stone's face; plaques and
+## cards take the slate as their face, the tablets keep theirs (user 2026-10-14).
 const FRAMES := {
-	"slab":["slab",SIZE],
-	"name":["plaque",Vector2(300.0,64.0)],
-	"button":["card",Vector2(300.0,56.0)],
-	"stage":["plaque",Vector2(MID_W,104.0)],
-	"level":["plaque",Vector2(MID_W,46.0)],
-	"spell":["card",Vector2(MID_W,200.0)],
-	"lore":["tablet",Vector2(MID_W,230.0)],
-	"lore_wide":["tablet",Vector2(RIGHT+RIGHT_W-MID,230.0)],
-	"hint":["tablet",Vector2(RIGHT_W,140.0)],
-	"rune_lore":["tablet",Vector2(MID_W,150.0)],
+	"slab":["slab",SIZE,RiftweaveArt.FACE_CLEAR],
+	"name":["plaque",Vector2(300.0,64.0),RiftweaveArt.FACE_SLATE],
+	"button":["card",Vector2(300.0,56.0),RiftweaveArt.FACE_SLATE],
+	"stage":["plaque",Vector2(MID_W,104.0),RiftweaveArt.FACE_SLATE],
+	"level":["plaque",Vector2(MID_W,46.0),RiftweaveArt.FACE_SLATE],
+	"spell":["card",Vector2(MID_W,200.0),RiftweaveArt.FACE_SLATE],
+	"lore":["tablet",Vector2(MID_W,230.0),RiftweaveArt.FACE_OWN],
+	"lore_wide":["tablet",Vector2(RIGHT+RIGHT_W-MID,230.0),RiftweaveArt.FACE_OWN],
+	"hint":["tablet",Vector2(RIGHT_W,140.0),RiftweaveArt.FACE_OWN],
+	"rune_lore":["tablet",Vector2(MID_W,150.0),RiftweaveArt.FACE_OWN],
 }
 ## The medallion column: its middle, the medallion, the name plaque and its
 ## line, the kind line, the gems, the stage line, the button card and its
@@ -93,6 +96,8 @@ var pixels: CanvasItem
 var words: CanvasItem
 var language := ""
 var _frames: Dictionary = {}
+var _face := RiftweaveFace.new()
+var _content := Control.new()
 var _words := Control.new()
 
 func configure(source: RiftweaveArt, data: RiftweaveTree, sockets: RiftweaveNodes) -> void:
@@ -104,13 +109,17 @@ func configure(source: RiftweaveArt, data: RiftweaveTree, sockets: RiftweaveNode
 	position = AT
 	size = SIZE
 	pivot_offset = SIZE*0.5
-	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face.configure(art,tree)
+	add_child(_face)
+	for layer: Control in [_content,_words]:   # every layer spans the panel: its rect is its visibility rect
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.size = SIZE
+		add_child(layer)
 	_words.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_words.size = SIZE
+	_content.draw.connect(_draw_content)
 	_words.draw.connect(_draw_words)
-	add_child(_words)
 	for key: String in FRAMES:   # every frame of every side, ahead of any opening
-		var made := art.nine(FRAMES[key][0],Vector2i((FRAMES[key][1] as Vector2)/RiftweaveArt.TEXEL))
+		var made := art.nine(FRAMES[key][0],Vector2i((FRAMES[key][1] as Vector2)/RiftweaveArt.TEXEL),FRAMES[key][2])
 		if made!=null: _frames[key] = made
 	for element: String in RiftFx.STYLES: art.tinted("gem_full",RiftweaveArt.accent(element))
 	art.ink_disc(RiftweaveSides.SEAL_INK)
@@ -124,11 +133,16 @@ func show_state(state: RiftweaveProgress, id: String) -> void:
 		focus = id
 		back = false
 		_rest()
+	if tree.has_node_id(id): _face.show_strand(state.element,int(tree.branches_of(id)[0]))
 	redraw()
 
 func redraw() -> void:
-	queue_redraw()
+	_content.queue_redraw()
 	_words.queue_redraw()
+
+## One beat of the stone's life: the veins' pulse, the spores.
+func live(beat: int) -> void:
+	_face.step(beat)
 
 ## The front, at rest.
 func front() -> void:
@@ -180,8 +194,8 @@ func _rest() -> void:
 	turn_step = -1
 	scale = Vector2.ONE
 
-func _draw() -> void:
-	pixels = self
+func _draw_content() -> void:
+	pixels = _content
 	words = null
 	_lay()
 

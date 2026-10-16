@@ -7,8 +7,11 @@ render_mode unshaded;
 // rootlet's part that sways). A texel of a grown vein is lit as far as its
 // segment's fill; a pulse runs along grown veins; the side rootlets sway by a
 // texel. Everything moves only with `beat`, the world's 100 ms step, set by
-// the screen: nothing here reads TIME. The mask is read only where its alpha
-// is set: the import fills transparent texels with their neighbours' colour.
+// the screen: nothing here reads TIME. A segment may have its own pulse gap
+// (`gaps`, the detail panel's short rootlets); 0 takes `pulse_gap`. The
+// mask is read only where its alpha is set: the import fills transparent
+// texels with their neighbours' colour. The detail panel draws its veins with
+// this shader too, the mask its own texture (nothing outside the mask).
 
 const int SEGMENTS = 96;
 const int LOOP = 40;
@@ -28,6 +31,7 @@ uniform sampler2D mask : filter_nearest;
 uniform float fill[SEGMENTS];
 uniform float start[SEGMENTS];
 uniform float span[SEGMENTS];
+uniform float gaps[SEGMENTS];
 uniform vec4 vein_colour : source_color = vec4(0.91, 1.0, 0.82, 1.0);
 uniform vec4 glow_colour : source_color = vec4(0.47, 0.77, 0.38, 1.0);
 uniform vec4 pulse_colour : source_color = vec4(0.96, 0.98, 0.89, 1.0);
@@ -74,7 +78,8 @@ void fragment() {
 				art.rgb = vein_colour.rgb;
 				float along = start[segment] + progress * span[segment];
 				bool tip = grown < 1.0 && (grown - progress) * span[segment] < tip_length;
-				if (tip || mod(along - float(beat) * pulse_speed, pulse_gap) < pulse_length) {
+				float gap = gaps[segment] > 0.0 ? gaps[segment] : pulse_gap;
+				if (tip || mod(along - float(beat) * pulse_speed, gap) < pulse_length) {
 					art.rgb = pulse_colour.rgb;
 				}
 			} else if (kind == WOOD) {

@@ -11,8 +11,9 @@ extends SceneTree
 ## <out dir>/wachsen_NN.png; the detail page with the strip over the world at
 ## the strip's feet, <out dir>/streifen.png, and a stage set there growing its
 ## root: <out dir>/streifen_wachsen_NN.png; the panel of every kind of node,
-## <out dir>/tafel_<kind>.png, and a keystone's panel turning:
-## <out dir>/umdrehen_NN.png. The approved animation sample and the detail
+## <out dir>/tafel_<kind>.png, a keystone's panel turning:
+## <out dir>/umdrehen_NN.png, and its stone's life (veins, spores) for
+## LIFE_BEATS beats: <out dir>/tafel_leben_NN.png. The approved animation sample and the detail
 ## mockups (round 12) are the reference.
 
 const LAYOUT := Vector2i(1440,900)
@@ -26,6 +27,8 @@ const ELEMENT := "nature"
 ## The focused node of the loops, and the one whose first stage is set at the end.
 const FOCUS := "shape.lasso"
 const GROW := "shape.span"
+## Beats of the panel's life captured: a trunk vein's pulse comes round once.
+const LIFE_BEATS := 36
 ## The strip's node whose first stage is set on the detail page.
 const STRIP_GROW := "shape.layers"
 ## The panels shown: name -> [node, back side]; "versiegelt" takes the first sealed node.
@@ -117,7 +120,11 @@ func run() -> void:
 	detail.turn()
 	for step in range(RiftweavePanel.TURN.size()+1):
 		await _shot("umdrehen_%02d" % step)
-		detail.step()
+		detail.step(step)
+	detail.front()
+	for beat in range(LIFE_BEATS):
+		detail.step(beat)
+		await _shot("tafel_leben_%02d" % beat)
 	quit(0)
 
 ## The stand-in world, drawn as wide as in the mockups with its feet on `feet`.

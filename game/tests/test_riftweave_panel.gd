@@ -106,10 +106,10 @@ func _frames(art: RiftweaveArt) -> void:
 	for key: String in RiftweavePanel.FRAMES:
 		var entry: Array = RiftweavePanel.FRAMES[key]
 		var texels := Vector2i((entry[1] as Vector2)/RiftweaveArt.TEXEL)
-		var made := art.nine(entry[0],texels)
+		var made := art.nine(entry[0],texels,entry[2])   # as the panel draws it
 		sized = sized and made!=null and made.get_size()==Vector2(texels)
 		if made==null: continue
-		var image := made.get_image()
+		var image := art.nine(entry[0],texels).get_image()   # its own face: the tiling alone
 		var source := whole.get_region(Rect2i(art.region(entry[0]+"_nine")))
 		var corner := int(art.parts.frames[entry[0]].corner)
 		var bottom_right := Vector2i(texels.x-corner,texels.y-corner)
@@ -141,7 +141,7 @@ func _sides(tree: RiftweaveTree, art: RiftweaveArt) -> void:
 		return panel.areas.all(func(area: Rect2) -> bool: return Rect2(Vector2.ZERO,RiftweavePanel.SIZE).encloses(area))
 	var made := RiftweavePanel.FRAMES.keys().all(func(key: String) -> bool:
 		var entry: Array = RiftweavePanel.FRAMES[key]
-		return panel._frames.has(key) and art.nine(entry[0],Vector2i((entry[1] as Vector2)/RiftweaveArt.TEXEL))==panel._frames[key])
+		return panel._frames.has(key) and art.nine(entry[0],Vector2i((entry[1] as Vector2)/RiftweaveArt.TEXEL),entry[2])==panel._frames[key])
 	check(made and RiftweavePanel.ZOOM==int(RiftweaveArt.TEXEL),"configure made every frame before any side asks for it")
 	var green := RiftweaveArt.accent("nature")
 	var mockup := Color("b6dfa7")   # the round 12 mockups' accent for nature (user 2026-10-15: the mix like the mockup)
@@ -156,6 +156,8 @@ func _sides(tree: RiftweaveTree, art: RiftweaveArt) -> void:
 	check(panel.texts.has(panel.s("IMPRINT_HEAD")) and panel.texts.count(panel.s("DONE"))==2 and panel.pictures.count("part:clasp_open")==2,"beside it the imprint and the deeds of rings III and II, done")
 	check(panel.texts.has(panel.s("TAKE_BACK")) and panel.texts.has(panel.s("TO_BACK")),"a full keystone's button takes back; the line names the back")
 	check(inside.call() and panel.accent==RiftweaveArt.accent("nature"),"a keystone's front lies inside the panel, in the element's accent")
+	panel.live(7)
+	check(panel._face.branch==0 and panel._face.element=="nature" and panel._face.beat==7,"the panel's face shows the strand and the element, and lives at the beat")
 	lay.call(KEYSTONE,true)
 	var fields := RiftweaveSides.FIELDS.all(func(field: Array) -> bool: return panel.texts.has(panel.s(field[0])))
 	check(fields and panel.texts.has(panel.s("GROWS_FROM")) and panel.pictures.has("medallion:shape.lasso") and panel.pictures.has("medallion:shape.forms"),"its back: socket, fusion, companion, sequence and both parents")

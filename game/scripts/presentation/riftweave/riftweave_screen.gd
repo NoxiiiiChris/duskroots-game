@@ -10,6 +10,9 @@ extends Control
 ## The focus jumps from node to node; a stage is set or taken back on the
 ## focused node, and a node's roots grow in steps when its first stage is set.
 ##
+## Its sounds (package 7, user 2026-10-15) are roots and earth; moving the
+## focus and the strand and a refusal borrow the UI's own.
+##
 ## Light by rule (performance.md §8, user 2026-10-15): closed, the screen is
 ## hidden and processes nothing, takes no input and draws nothing; open, it
 ## only moves at the world's 100 ms beat. The camera frames the figure through
@@ -31,6 +34,16 @@ const DEEP_SCROLL := 310.0
 ## layer's top (the mockups' surface), and at the strip's left on the detail page.
 const GROUND_Y := RiftweavePage.GROUND+2.0
 const STRIP_FEET := RiftweaveStrip.FEET
+const SOUND_OPEN := &"sfx_ui_weave_open"
+const SOUND_CLOSE := &"sfx_ui_weave_close"
+const SOUND_TAKE := &"sfx_ui_weave_take"
+const SOUND_REFUND := &"sfx_ui_weave_refund"
+const SOUND_GROW := &"sfx_ui_weave_grow"
+const SOUND_TURN := &"sfx_ui_weave_turn"
+const SOUND_SCROLL := &"sfx_ui_weave_scroll"
+const SOUND_FOCUS := &"sfx_ui_hover"
+const SOUND_STRAND := &"sfx_ui_tab"
+const SOUND_REFUSE := &"sfx_ui_wheel_refuse"
 
 var app: Node
 var tree: RiftweaveTree
@@ -54,6 +67,8 @@ var _scroll_from := 0.0
 var _target_from := Vector2.ZERO
 var _step := SCROLL_STEPS
 var _time := 0.0
+## The focus the last focus sound was for (the mouse resting on a node stays quiet).
+var _heard := ""
 
 ## `zoom` is the world camera's default size: the mockups' zoom.
 func configure(owner_app: Node, source: RiftweaveTree, zoom: float) -> void:
@@ -125,6 +140,8 @@ func open() -> bool:
 	app.player.stillness.block_input(PlayerStillness.RIFTWEAVE)
 	set_process(true)
 	set_process_unhandled_input(true)
+	_heard = focus.current
+	_sound(SOUND_OPEN)
 	opened.emit()
 	return true
 
@@ -135,6 +152,7 @@ func close() -> void:
 	framing.close()
 	set_process_unhandled_input(false)
 	if app!=null and app.player!=null and is_instance_valid(app.player): app.player.stillness.unblock_input(PlayerStillness.RIFTWEAVE)
+	_sound(SOUND_CLOSE)
 	closed.emit()
 
 ## Where the feet stand at a stop, at that stop's scroll.
@@ -155,7 +173,9 @@ func go_to(next: int) -> void:
 	_step = 0
 	_time = 0.0
 	if stop==Stop.DETAIL and focus.current==RiftweaveTree.CORE: focus.strand(1)   # the core has no panel: the first strand's first node
+	_heard = focus.current
 	_show_stop()
+	_sound(SOUND_SCROLL)
 
 ## Moves the focus to `id` (a node or the core), on its place nearest to
 ## `near` (where the focus stands when not given).
@@ -166,17 +186,23 @@ func focus_on(id: String, near: Variant = null) -> void:
 func take() -> bool:
 	var id := focus.current
 	var first := progress.rank(id)==0
-	if not progress.take(id): return false
+	if not progress.take(id):
+		_sound(SOUND_REFUSE)
+		return false
 	if first: growing[id] = 0
 	_show_state()
+	_sound(SOUND_TAKE)
 	return true
 
 ## Takes a stage back from the focused node; a root stops growing once its node has no stage.
 func refund() -> bool:
 	var id := focus.current
-	if not progress.refund(id): return false
+	if not progress.refund(id):
+		_sound(SOUND_REFUSE)
+		return false
 	if progress.rank(id)==0: growing.erase(id)
 	_show_state()
+	_sound(SOUND_REFUND)
 	return true
 
 ## One beat drives everything open: the scroll's steps, a growing root and the page's life.
@@ -197,9 +223,10 @@ func _beat() -> void:
 		scroll = lerpf(_scroll_from,_stop_scroll(stop),float(_step)/float(SCROLL_STEPS))
 		page.position.y = -scroll
 		framing.target = feet_target()
-	if stop==Stop.DETAIL: detail.step()   # a running turn of the panel
+	if stop==Stop.DETAIL: detail.step(beat)   # a running turn of the panel, its stone's life
 	if not growing.is_empty():
 		for id: String in growing.keys(): growing[id] = int(growing[id])+1
+		if growing.values().has(1): _sound(SOUND_GROW)   # a root sets out, once however many do
 		var shares := _shares()
 		page.show_growth(progress,shares)
 		if stop==Stop.DETAIL: detail.show_growth(shares)
@@ -223,12 +250,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		RiftweaveInput.Act.SCROLL:
 			if _step>=SCROLL_STEPS: go_to(stop+int(answer[1]))   # one move at a time: a swipe's many notches go nowhere
 		RiftweaveInput.Act.MOVE: _move(answer[1])
-		RiftweaveInput.Act.STRAND: _show_focus(focus.strand(int(answer[1])))
+		RiftweaveInput.Act.STRAND: _show_focus(focus.strand(int(answer[1])),SOUND_STRAND)
 		RiftweaveInput.Act.CORE:
 			if stop!=Stop.DETAIL: _show_focus(focus.core())   # the strip's core has no panel
 		RiftweaveInput.Act.POINT: _point(answer[1])
 		RiftweaveInput.Act.TURN:
-			if stop==Stop.DETAIL: detail.turn()
+			if stop==Stop.DETAIL: _turn()
 		RiftweaveInput.Act.TAKE,RiftweaveInput.Act.REFUND:
 			var act: int = answer[0]
 			if answer[1]!=null:
@@ -257,7 +284,7 @@ func _click(act: int, pointer: Vector2) -> int:
 	if stop!=Stop.DETAIL: return RiftweaveInput.Act.NONE
 	var on_panel := detail.panel.act_at(pointer)
 	if on_panel==RiftweaveInput.Act.TURN:
-		if act==RiftweaveInput.Act.TAKE: detail.turn()
+		if act==RiftweaveInput.Act.TAKE: _turn()
 		return RiftweaveInput.Act.TURN
 	if on_panel==RiftweaveInput.Act.NONE: return RiftweaveInput.Act.NONE
 	return on_panel if act==RiftweaveInput.Act.TAKE else act
@@ -286,9 +313,23 @@ func _show_stop() -> void:
 		detail.show_state(progress,focus.current,_shares())
 	page.set_focus(focus.current)
 
-func _show_focus(id: String) -> void:
+## The focus on `id`, sounding `sound` when it moved.
+func _show_focus(id: String, sound := SOUND_FOCUS) -> void:
 	page.set_focus(id)
 	if stop==Stop.DETAIL: detail.set_focus(id)
+	if id!=_heard:
+		_heard = id
+		_sound(sound)
+
+## Turns the detail page's panel; a node with one side refuses, a turn under way goes on.
+func _turn() -> void:
+	if detail.panel.turning(): return
+	_sound(SOUND_TURN if detail.turn() else SOUND_REFUSE)
+
+## Sound `id` on the UI, when the game's audio is there (tests have none).
+func _sound(id: StringName) -> void:
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.play(id)
 
 func _show_state() -> void:
 	var shares := _shares()

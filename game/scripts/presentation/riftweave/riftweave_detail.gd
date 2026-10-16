@@ -49,9 +49,10 @@ func front() -> void:
 func turn() -> bool:
 	return panel.turn()
 
-## One beat: a running turn steps on.
-func step() -> void:
+## One beat: a running turn steps on, the panel's stone lives.
+func step(beat: int) -> void:
 	panel.step()
+	panel.live(beat)
 
 ## The input icons follow the device used last (any reader may have noted it,
 ## a world prompt before this page): redrawn only when it changed.
