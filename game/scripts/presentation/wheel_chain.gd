@@ -39,7 +39,7 @@ static func part(name: String) -> Texture2D:
 
 ## Draws part `name` centred on `at` with `alpha`, on whole screen pixels,
 ## enlarged by `scale` with the disc it frames.
-static func draw(canvas: CanvasItem, name: String, at: Vector2, pixel: int, alpha: float, scale: float = 1.0) -> void:
+static func draw(canvas: CanvasItem, name: String, at: Vector2, pixel: float, alpha: float, scale: float = 1.0) -> void:
 	var texture := part(name)
 	if texture==null or alpha<=0.0: return
 	var extent := Vector2(texture.get_size())*TEXEL*scale
@@ -60,7 +60,7 @@ static func link(canvas: CanvasItem, at: Vector2, size: int, alpha: float) -> vo
 
 ## Draws disc `picture` (an icon of AbilityIcons) at half its size centred on
 ## `at`: averaged down once, so that no pixel row is dropped.
-static func draw_half(canvas: CanvasItem, picture: Texture2D, at: Vector2, pixel: int, alpha: float) -> void:
+static func draw_half(canvas: CanvasItem, picture: Texture2D, at: Vector2, pixel: float, alpha: float) -> void:
 	if picture==null or alpha<=0.0: return
 	var key := picture.get_instance_id()
 	if not _halves.has(key): _halves[key] = _half(picture)

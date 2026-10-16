@@ -14,6 +14,9 @@ enum State {READY, LOCKED, UNKNOWN, STARVED}
 
 ## Edge of the disc: one texel per screen pixel at HUD scale 2.
 const SIZE := 24.0
+## Pixels per HUD unit at which a disc's texel (half a unit) is one screen
+## pixel: no HUD that shows discs goes smaller (user 2026-10-16).
+const LEAST_PIXEL := 2.0
 ## Width of the ring around a chosen or a starved disc.
 const RING := 1.0
 ## Brightness of a picture that cannot be used right now.
@@ -48,7 +51,7 @@ static func veil_steps(left: float, total: float) -> int:
 ## the chosen entry when `ring` is set and `veil` steps of a cooldown still
 ## closed. A missing picture draws nothing but the rune disc of UNKNOWN.
 ## `scale` enlarges the whole disc (the wheel's hub and its chosen entry).
-static func draw(canvas: CanvasItem, picture: Texture2D, at: Vector2, pixel: int, alpha: float,
+static func draw(canvas: CanvasItem, picture: Texture2D, at: Vector2, pixel: float, alpha: float,
 		state: State = State.READY, ring: bool = false, veil: int = 0, scale: float = 1.0) -> void:
 	if alpha<=0.0 or (picture==null and state!=State.UNKNOWN): return
 	var size := SIZE*scale
@@ -73,7 +76,7 @@ static func draw(canvas: CanvasItem, picture: Texture2D, at: Vector2, pixel: int
 
 ## The glow around a hovered disc, centred on `at`: RiftUiArt's emphasised
 ## glow rings along the disc's outline (built once), drawn under the picture.
-static func glow(canvas: CanvasItem, at: Vector2, pixel: int, alpha: float) -> void:
+static func glow(canvas: CanvasItem, at: Vector2, pixel: float, alpha: float) -> void:
 	var side := AbilityIcons.side()
 	if side<=0 or alpha<=0.0: return
 	if _glow==null:
@@ -88,7 +91,7 @@ static func glow(canvas: CanvasItem, at: Vector2, pixel: int, alpha: float) -> v
 
 ## The small padlock of what cannot be picked, centred on `at`, on whole
 ## screen pixels (the atlas holds it centred in a cell of its own).
-static func lock(canvas: CanvasItem, at: Vector2, pixel: int, alpha: float) -> void:
+static func lock(canvas: CanvasItem, at: Vector2, pixel: float, alpha: float) -> void:
 	var picture := AbilityIcons.texture(LOCK_ICON)
 	if picture==null: return
 	var corner := ((at-Vector2(SIZE,SIZE)*0.5)*float(pixel)).round()/float(pixel)

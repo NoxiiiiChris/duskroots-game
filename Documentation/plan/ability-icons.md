@@ -262,6 +262,20 @@ come from the text table (day, compass, level LV / ST, decimals per
 language; the name line shows a placeholder until A5 gives every character
 its own name).
 
+HUD sizes (user 2026-10-16): every segment has its own size in the graphics
+settings' group HUD, 50 to 150 % in 25 % steps (`HudScaleSettingsAdapter`,
+settings `graphics/hud_vitals`, `hud_clock`, `hud_wheel`, `hud_bars`,
+`hud_tool`, `hud_panels`; the world's interact prompt and damage numbers
+have none). `DuskrootUiScale.segment_scale` takes half steps of the
+screen's step (one per 540 rows), so a 75 % or 125 % step makes some art
+pixels a pixel wider than others (the user's choice over coarser whole
+steps). The tool layer (wheel, creature and boss bars, rift tool notes,
+chest, core and fusion panels) now cancels the engine's stretch like the
+vitals panel and draws in physical pixels: 2 per HUD unit at 1080p at 100 %
+(before: the 1440x900 canvas stretched, 2.4 at 1080p). The wheel and the
+panels never go below 2 per unit (`AbilityDisc.LEAST_PIXEL`: a disc texel a
+screen pixel), so at 1080p their 50 and 75 % look like 100 %.
+
 Decided 2026-10-11: the HUD's text stays the screen font drawn crisp, as on
 the wheel; the unused parts of the old HUD art (`art/2d/ui/hq_v3`) are
 removed with a backup.

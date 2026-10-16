@@ -1,0 +1,191 @@
+{
+ "asset": "D\u00e4mmerkodex, menu variant (no chapter tabs; slate cover graded to the title scene, ribbon; user 2026-10-15; the title's front-on rocking hover, user 2026-10-16)",
+ "inputs": {
+  "build_master.py": "ce432ec41a3c4750b61560f6b4c6e1b2b43da9fccf974a06a9e289aaaef34ebd",
+  "codex.json": "1f4a14e65fe8070e59aa938b09c45079b5e9f19322d7bfcf399afd13cd9aa6c5",
+  "export_menu.py": "f277bb885f79cd5a150346820bb0c95646c6180869ae52cadcecffa48be0deea",
+  "geometry.py": "3876fe09da32f0c9a57a84211b35ca878734b360f97edfd331366e27ee8ec85d",
+  "post.py": "b5ff26fab4ab8b717677fa0f5aa1c9f30dd1682876340244664090471e585a31",
+  "render.py": "e74eae0c4310bdd18ca7f2beb63dfdf5b56b4eb7375f1fe705c150ba03991c22",
+  "variant.py": "d59d7a09d889fc026ef1e6b74d2b2f550ab6d80034b6f4e94b0c491ee286c4bc"
+ },
+ "outputs": {
+  "close_frame.png": {
+   "pixels_sha256": "64d967b36a5c53c1338a2c16a2d62d57b85622dd829ea25d3d0130e168df5fd1",
+   "sha256": "5bf1b67d965630f1a9ed0c9488cbd73071052e09d181593340544e1dda0e250d",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "close_glow.png": {
+   "pixels_sha256": "baa40ef5077f92814b578f5708d34b39148b807fe76b7976d7c9e95705939671",
+   "sha256": "09ca659b30afdc70a39502f3c0736eb494958b15858d25a988a6e6fcdc5c17c4",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "close_uv.png": {
+   "pixels_sha256": "5f17bea87d7a87a0292ff070dd04fa065cea19eb1e3625d064ed45dd72ceceeb",
+   "sha256": "18ac019c57e9b44d87e905ae0a0250a46a88452671cd7d8b7997d0f2857a1ec0",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "hover_frame.png": {
+   "pixels_sha256": "c40f9731e5930f34cdfab5c937471edcefa466b093af2961ec4c8b804d3e7351",
+   "sha256": "8812f82d6fdca183aa3d93a8b686e47cd022bfe533aba218a4e80f828ef9fa7a",
+   "size": [
+    3456,
+    360
+   ]
+  },
+  "hover_glow.png": {
+   "pixels_sha256": "d574e949f4ec76860ddc23332aa177451ac0a4e46f50411d451839ee2e5e09c6",
+   "sha256": "cf52e2012c80eafc9e7d5b4ef9f2ded90b65b4efa201a6dcac7b5c04bc5c9c75",
+   "size": [
+    3456,
+    360
+   ]
+  },
+  "hover_uv.png": {
+   "pixels_sha256": "287e7b6adc626fb91015675f3dbb7cff7cd101faaf43c005e9b38a9135964e56",
+   "sha256": "753b310c24fecfca2f2c640e7e625dc6e89e9abc331cc44e5a846c4144e62c33",
+   "size": [
+    3456,
+    360
+   ]
+  },
+  "idle_frame.png": {
+   "pixels_sha256": "e6849ac7bf2e0bec85ec7f7478bfeb10db898a374fee4022d3bc9f8b20a56e27",
+   "sha256": "577444e054ce20289dbe285b27465dafde9cd96f320eb98fc72b6f5261ab7ae6",
+   "size": [
+    2592,
+    360
+   ]
+  },
+  "idle_glow.png": {
+   "pixels_sha256": "498f5ed000d911ec59bad925aa9ad7257f0398c686c528339d13484b7ab7b079",
+   "sha256": "378b5be0d8ce76573849feb7f86011527fed92e8ec06e8aa6e3ac5792939260b",
+   "size": [
+    2592,
+    360
+   ]
+  },
+  "idle_uv.png": {
+   "pixels_sha256": "4ca3855b0c3aaa5760e86b6326d87c9852b476ae4a26488a8f06bd7f64dc4311",
+   "sha256": "f7e7a0012c94c1dd836a94595db29b753d641b4bf1383d7033da53bc849cca40",
+   "size": [
+    2592,
+    360
+   ]
+  },
+  "manifest.json": {
+   "sha256": "69fed68c1c5d2b12c684dc00dffc5479b5649938a7fb528d2bf9f65dcd77f60a"
+  },
+  "open_frame.png": {
+   "pixels_sha256": "c10cab72a5e129f96f2313e6a3c127bf0c48ca18e48ebb9694c8bab66b99ba0c",
+   "sha256": "cd18c73e33e381cecb31eb247613282b5e49d6d65734dcdcb74346b1555e1949",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "open_glow.png": {
+   "pixels_sha256": "48070c4a6adcac4375f76368e46cc65f9250495f3592e8f3aea3fcd75ddbdc6f",
+   "sha256": "21f3d7bf949404b2f775009c5293f5cd957528838461558042d55808fcc39d89",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "open_uv.png": {
+   "pixels_sha256": "714648bcd9891d65e9eac64a0b0f03e1649e450b81e363fb9c88e46d628b9863",
+   "sha256": "b64e4fe1d16719840790cd68fbcb83d6ae8e3d5a07a3867a43901ac042a0bc6a",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "static_closed_frame.png": {
+   "pixels_sha256": "49b41b21a4ad5bba1187ab714a0986896363ef61ed58e2356f240da29f3c8f01",
+   "sha256": "5917576c55c92f663a69c3e099d8de46d60cb78b35bf30060556a9d24cdbcc62",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "static_closed_glow.png": {
+   "pixels_sha256": "ef44bf42fce09dde1d8a16cfae6e31833bb2520dabcf5df244f18fd84ff804ea",
+   "sha256": "80293e9baec241cacd5a90f303a807cae49e3dbca703d434bec70ea23227ba7f",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "static_closed_uv.png": {
+   "pixels_sha256": "011cca66bbce7a480da428d191be60f36a46d69fc7d5732aa2445d8411eb1eed",
+   "sha256": "84aa66e301861ad1cc15a5d1e8ba83cabb84d11cf5e59d8c79842fb3ea28196a",
+   "size": [
+    432,
+    360
+   ]
+  },
+  "turn_back_frame.png": {
+   "pixels_sha256": "b8a0e1572cacffd65f519888a59936ace7b43056e5e891871156afca4dc142d8",
+   "sha256": "347a849df321d972fc8768cacabc22e6d27d203e0e16e042087d4a48c0a8ff3a",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_back_glow.png": {
+   "pixels_sha256": "364173ee7832a1d966d97d3a6b267fc429abea95743c86650d48f4cdd81268af",
+   "sha256": "978cbbd839feb9d76dab87277ed6211018c12121a20653c2998af33703021991",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_back_uv.png": {
+   "pixels_sha256": "30d287d350a3ab1c78c8dcd393213236e6ff0dd115f48415dc51275b1078717d",
+   "sha256": "53ce2d9f160e5a0886ebae821989e4f301ec506931b79e184f042b9d7bb5f20f",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_fwd_frame.png": {
+   "pixels_sha256": "a226c101660928b41f54efb3c32e26bdf50b029598a353c0cf10541b7b1f3d5f",
+   "sha256": "a049ddbd9c54db6a3123b767958d89e1446cc34bcb1328207c7606f8d30418fc",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_fwd_glow.png": {
+   "pixels_sha256": "1c1c413860145ec2fdcc861fbc45210df541ea903cb7435463b66484b406d224",
+   "sha256": "210592b581fd6188047951942bd058b910e23f2c654c1f14de5b1619d1a69b23",
+   "size": [
+    3024,
+    360
+   ]
+  },
+  "turn_fwd_uv.png": {
+   "pixels_sha256": "4f10d3c8761c18584ce2ed7cb2f255336e87da0f19f73281b78297622f5ece6d",
+   "sha256": "c9a40ce6337502af0eec62c49fd64db17b1725be69895ba59227cca674aa4842",
+   "size": [
+    3024,
+    360
+   ]
+  }
+ },
+ "source": {
+  "build": "tools/blender_pixel/ui/dusk_codex/build.py --variant menu",
+  "tool": "tools/blender_pixel/ui/dusk_codex/export_menu.py",
+  "variant": "menu"
+ },
+ "version": 3
+}

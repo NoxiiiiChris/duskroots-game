@@ -12,6 +12,8 @@ extends SceneTree
 ##   * the plaque keeps the top right corner and steps aside for the panel;
 ##   * the panel grows with the screen in whole pixels per texel (user
 ##     2026-10-14: 1080p 4, 1664 rows 6, 2160p 8) and steps down to fit;
+##     the player's sizes (user 2026-10-16) take half steps, the panel and
+##     the plaque each its own, never below a pixel per texel;
 ##   * each vial's liquid (B, user 2026-10-14) knows its kind and etches its
 ##     symbol in the glass; the art draws no symbol over it.
 ## `-- --capture PATH` (run with a window, not headless) also saves what is
@@ -28,6 +30,10 @@ const SCREEN := Vector2i(1280,720)
 const SETTLE_FRAMES := 12
 ## Screen sizes and the HUD's pixels per unit they get.
 const SCALES := {Vector2i(1280,720):2,Vector2i(1920,1080):4,Vector2i(2880,1664):6,Vector2i(3840,2160):8,Vector2i(800,1080):2}
+## The player's sizes at 1080p and the panel's pixels per unit they get.
+const SIZED := {0.5:2,0.75:3,1.0:4,1.25:5,1.5:6}
+## [screen rows, size, least] -> a segment's steps (half steps, a floor).
+const SEGMENT_STEPS := [[1080,0.5,1.0,1.0],[1080,0.75,1.0,1.5],[1080,1.25,1.0,2.5],[720,0.5,1.0,1.0],[1080,0.5,2.0,2.0],[2160,0.75,2.0,3.0]]
 const VIAL_UNIFORMS := ["liquid","level","agitation","phase","low","kind","symbol","has_symbol"]
 ## Shares of health, rift energy and stamina the capture takes away.
 const CAPTURE_LOSS := Vector3(0.35,0.55,0.75)
@@ -133,6 +139,23 @@ func _scale(hud: DuskrootHud) -> void:
 		var scale := DuskrootUiScale.vitals_scale(screen,HudVitalsArt.SIZE.x,DuskrootHud.MARGIN)
 		if scale!=int(SCALES[screen]): wrong.append("%s:%d" % [screen,scale])
 	check(wrong.is_empty(),"the panel's scale follows the screen's height and fits its width %s" % [wrong])
+	wrong.clear()
+	for size: float in SIZED:
+		var scale := DuskrootUiScale.vitals_scale(Vector2i(1920,1080),HudVitalsArt.SIZE.x,DuskrootHud.MARGIN,size)
+		if scale!=int(SIZED[size]): wrong.append("%.2f:%d" % [size,scale])
+	check(wrong.is_empty(),"the player's size takes the panel in half texels at 1080p %s" % [wrong])
+	wrong.clear()
+	for row: Array in SEGMENT_STEPS:
+		var steps := DuskrootUiScale.segment_scale(Vector2i(1920,int(row[0])),float(row[1]),float(row[2]))
+		if not is_equal_approx(steps,float(row[3])): wrong.append("%s:%.2f" % [row,steps])
+	check(wrong.is_empty(),"a segment's steps: half steps of the screen's, never below its floor %s" % [wrong])
+	hud.vitals_size = 1.5
+	hud.apply_layout()
+	check(hud.pixel_scale==DuskrootUiScale.vitals_scale(DuskrootUiScale.render_size(hud.get_viewport()),HudVitalsArt.SIZE.x,DuskrootHud.MARGIN,1.5)
+		and hud.plaque_scale==DuskrootUiScale.vitals_scale(DuskrootUiScale.render_size(hud.get_viewport()),HudClockPlaque.SIZE.x,DuskrootHud.MARGIN)
+		and hud.plaque.pixel==hud.plaque_scale,"the panel takes its size, the plaque keeps its own (%d, %d)" % [hud.pixel_scale,hud.plaque_scale])
+	hud.vitals_size = 1.0
+	hud.apply_layout()
 	var texel := hud.pixel_scale*WheelChain.TEXEL
 	check(is_equal_approx(texel,roundf(texel)) and texel>=1.0,"a texel of the art is a whole number of pixels (%.2f)" % texel)
 	var uniforms := DuskrootHud.VIAL_SHADER.get_shader_uniform_list().map(func(entry: Dictionary) -> String: return str(entry.name))

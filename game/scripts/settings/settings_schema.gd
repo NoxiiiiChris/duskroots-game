@@ -51,6 +51,9 @@ static func definitions() -> Array[Dictionary]:
 	result.append({"id":DisplaySettingsAdapter.SHOW_FPS,"category":"graphics","type":"bool","default":false,"label":"SET_SHOW_FPS"})
 	result.append({"id":RenderResolution.SETTING,"category":"graphics","type":"enum","default":RenderResolution.HIGH,"options":RENDER_RESOLUTIONS,"label":"SET_RENDER_RESOLUTION"})
 	result.append({"id":TerrainShadowMesh.SETTING,"category":"graphics","type":"enum","default":TerrainShadowMesh.FULL,"options":TERRAIN_SHADOWS,"label":"SET_TERRAIN_SHADOWS"})
+	for id: String in HudScaleSettingsAdapter.SEGMENTS:
+		result.append({"id":id,"category":"graphics","type":"enum","default":HudScaleSettingsAdapter.DEFAULT_SIZE,
+			"options":HudScaleSettingsAdapter.SIZES,"label":HudScaleSettingsAdapter.LABELS[id]})
 	result.append({"id":"audio/master_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_VOLUME"})
 	result.append({"id":"audio/music_volume","category":"audio","type":"float","default":0.7,"min":0.0,"max":1.0,"label":"SET_MUSIC_VOLUME"})
 	result.append({"id":"audio/ambience_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_AMBIENCE_VOLUME"})
