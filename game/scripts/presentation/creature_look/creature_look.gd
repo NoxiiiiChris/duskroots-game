@@ -1,0 +1,198 @@
+class_name CreatureLook
+extends RefCounted
+## The look part of a creature (Documentation/plan/creature-architecture.md
+## section 6; first package 2026-10-16: the body path, sheets off). A part
+## its owner holds and calls, never a node of its own with a tick:
+##
+## - `bind` takes over the sprite a kind plays (its frames, how it is drawn,
+##   its material chain from the kind's CreatureLookProfile, this
+##   individual's CreatureLookStyle), adds the sun shadow twin reading the
+##   frames (SpriteSunShadow.read_frames) and the contact shadow, and hands
+##   every pass the frame the sprite shows through one FrameReader;
+## - `present` is called where the kind presents today (its _process), with
+##   what the kind computed: lift -> sprite -> twin -> contact shadow, in that
+##   order; the tint and the ground set when they change;
+## - `release` lets go of the readers and the shadows, `rebind` shows another
+##   library on the same sprite.
+##
+## It owns no clock, no events and no playback: the kind plays its clips,
+## sets their speed and reads clip progress, events and `animation_finished`
+## as before. It registers no effect lights. Ownership of the library stays
+## with CreatureLibraries and the kind's key.
+
+## The uniform a pass takes its frame's old effect coordinates by (fire).
+const EFFECT_UNIFORM := "effect_origin"
+## The kinds (library.json character) moved onto this look so far, one per
+## commit with its golden trace (tests/trace_creature_look.gd).
+const KINDS: Array[String] = []
+## Temporary, for the window A/B of package 1 (old look against this one in
+## one run, tests/capture_creature_look.gd): on, every kind shows its old
+## look. Goes with the old look once the A/B has passed (user 2026-10-16).
+static var legacy := false
+
+## Whether a kind of `character` shows this look (at its next bind).
+static func serves(character: String) -> bool:
+	return not legacy and KINDS.has(character)
+
+var profile: CreatureLookProfile
+var style := CreatureLookStyle.new()
+var library: Dictionary = {}
+var sprite: AnimatedSprite3D
+## The body's material chain, head first (never shared with another individual).
+var passes: Array[ShaderMaterial] = []
+var reader: FrameReader
+var sun_shadow: SpriteSunShadow
+var contact_shadow: ContactShadow
+## The ground set shown and the sets the owner holds for it (name -> SpriteFrames).
+var ground := LookContract.OWN_GROUND
+var _ground_sets := {}
+var _own_frames: SpriteFrames
+var _noted := {}
+## Animation -> the effect coordinates of its poses (LookContract.effect_origin).
+var _effects := {}
+var _shown_tint: Variant = null
+
+func _init(with_profile: CreatureLookProfile) -> void:
+	profile = with_profile
+
+## Takes over `on_sprite` (added to `owner` if it is not in the tree) for the
+## library `with_library` (a load result); `pixel_size` and `depth_radius`
+## are this individual's, `shadow_size` its contact shadow (zero: none).
+## False, with the reason noted once, when the library cannot be shown.
+func bind(owner: Node3D, on_sprite: AnimatedSprite3D, with_library: Dictionary, pixel_size: float, depth_radius: float, shadow_size: Vector2 = Vector2.ZERO) -> bool:
+	sprite = on_sprite
+	library = with_library
+	if not LookContract.loaded(library):
+		_note("library","CreatureLook: the library of %s cannot be shown (%s)" % [_name(owner),", ".join(library.get("errors",PackedStringArray()))])
+		return false
+	_own_frames = library.frames
+	sprite.sprite_frames = _own_frames
+	sprite.pixel_size = pixel_size
+	sprite.scale = CardinalFacing.UPRIGHT_SCALE
+	sprite.centered = false
+	sprite.billboard = profile.billboard
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	if not profile.shaded: sprite.shaded = false
+	passes = profile.materials(library.data,depth_radius)
+	# A sheet's frame only on a chain whose every pass reads it (fails closed).
+	if int(library.get("backend",LookContract.Backend.FRAMES))==LookContract.Backend.SHEETS:
+		var errors := LookContract.chain_errors(passes[0])
+		if not errors.is_empty():
+			_note("chain","CreatureLook: %s cannot show its sheets (%s)" % [_name(owner),", ".join(errors)])
+			return false
+	style.apply(passes)
+	sprite.material_override = passes[0]
+	if profile.anchor!=null:
+		sprite.offset = Vector2(-float(profile.anchor.x),-(float(library.data.frame_size[1])-float(profile.anchor.y)))
+	if sprite.get_parent()==null: owner.add_child(sprite)
+	if profile.sun_shadow:
+		sun_shadow = SpriteSunShadow.attach(sprite)
+		sun_shadow.read_frames()
+	if shadow_size!=Vector2.ZERO:
+		contact_shadow = ContactShadow.create(shadow_size)
+		owner.add_child(contact_shadow)
+	reader = FrameReader.attach(sprite)
+	for material: ShaderMaterial in passes: reader.add(material)
+	_follow_effects()
+	return true
+
+## Shows `state` on its channel: the lift, then the twin and the contact
+## shadow follow; the tint and the ground set when they changed. A channel
+## the export does not have is missing: nothing happens.
+func present(state: CreatureLookState) -> void:
+	if sprite==null or state.channel!=LookContract.BODY: return
+	sprite.position.y = state.lift
+	if sun_shadow!=null: sun_shadow.sync()
+	if contact_shadow!=null: contact_shadow.follow(maxf(0.0,sprite.position.y))
+	if state.tint!=null and state.tint!=_shown_tint:
+		_shown_tint = state.tint
+		restyle_tint(state.tint)
+	if state.ground!=ground: _show_ground(state.ground)
+
+## Sets the tint and applies the whole style.
+func restyle_tint(tint: Color) -> void:
+	style.tint = tint
+	style.apply(passes)
+
+## Applies the whole style again after a change of it (a key ramp worn).
+func restyle() -> void:
+	style.apply(passes)
+
+## The sprite's offset for `facing`: the channel's pivot in that direction
+## (library.json pivot_by_direction, else pivot), its feet on the ground.
+func pivot(facing: String) -> void:
+	if sprite==null or profile.anchor!=null: return
+	var data: Dictionary = library.data
+	var point: Array = data.get("pivot_by_direction",{}).get(facing,data.pivot)
+	sprite.offset = Vector2(-float(point[0]),-(float(data.frame_size[1])-float(point[1])))
+
+## The owner holds the ground set `set_name` for this look (loaded and owned
+## by the owner); it is shown at a present that asks for it.
+func hold_ground(set_name: String, frames: SpriteFrames) -> void:
+	_ground_sets[set_name] = frames
+
+func drop_ground(set_name: String) -> void:
+	_ground_sets.erase(set_name)
+	if ground==set_name: _show_ground(LookContract.OWN_GROUND)
+
+func _show_ground(set_name: String) -> void:
+	var frames: SpriteFrames = _own_frames if set_name==LookContract.OWN_GROUND else _ground_sets.get(set_name)
+	if frames==null:
+		_note("ground "+set_name,"CreatureLook: ground set %s is not held; %s is shown" % [set_name,ground])
+		return
+	ground = set_name
+	if sprite.sprite_frames!=frames: sprite.sprite_frames = frames
+
+## Shows another library on the same sprite (the same kind's next load).
+func rebind(with_library: Dictionary) -> bool:
+	if sprite==null or not LookContract.loaded(with_library): return false
+	library = with_library
+	_own_frames = library.frames
+	ground = LookContract.OWN_GROUND
+	sprite.sprite_frames = _own_frames
+	_follow_effects()
+	return true
+
+## Lets go of the reader, the effect coordinates and the shadows; the sprite
+## and the library stay with the owner.
+func release() -> void:
+	if reader!=null: reader.detach()
+	reader = null
+	_unfollow_effects()
+	if is_instance_valid(sun_shadow): sun_shadow.queue_free()
+	if is_instance_valid(contact_shadow): contact_shadow.queue_free()
+	sun_shadow = null
+	contact_shadow = null
+	if is_instance_valid(sprite): sprite.material_override = null
+	passes.clear()
+	_ground_sets.clear()
+
+## Hands the frame's effect coordinates to the passes that take them.
+func _follow_effects() -> void:
+	_unfollow_effects()
+	_effects = library.get("effects",{}).get(LookContract.BODY,{})
+	if _effects.is_empty(): return
+	sprite.frame_changed.connect(_hand_effects)
+	sprite.animation_changed.connect(_hand_effects)
+	_hand_effects()
+
+func _unfollow_effects() -> void:
+	if not is_instance_valid(sprite): return
+	for changed: Signal in [sprite.frame_changed,sprite.animation_changed]:
+		if changed.is_connected(_hand_effects): changed.disconnect(_hand_effects)
+
+func _hand_effects() -> void:
+	var origins: Array = _effects.get(str(sprite.animation),[])
+	var origin: Variant = origins[sprite.frame] if sprite.frame<origins.size() else null
+	if origin==null: return
+	for material: ShaderMaterial in passes:
+		if FrameReader.takes(material.shader,EFFECT_UNIFORM): material.set_shader_parameter(EFFECT_UNIFORM,origin)
+
+func _note(key: String, message: String) -> void:
+	if _noted.has(key): return
+	_noted[key] = true
+	push_warning(message)
+
+func _name(owner: Node) -> String:
+	return str(owner.get_path()) if is_instance_valid(owner) and owner.is_inside_tree() else (str(owner.name) if is_instance_valid(owner) else "a creature")

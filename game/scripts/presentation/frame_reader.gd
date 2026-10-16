@@ -40,6 +40,10 @@ static func attach(on_sprite: AnimatedSprite3D) -> FrameReader:
 static func reads(shader: Shader) -> bool:
 	return _uniform_names(shader).has(READER_UNIFORM)
 
+## Whether `shader` declares the uniform `uniform_name`.
+static func takes(shader: Shader, uniform_name: String) -> bool:
+	return _uniform_names(shader).has(uniform_name)
+
 static func _uniform_names(shader: Shader) -> PackedStringArray:
 	if shader==null: return PackedStringArray()
 	if not _uniforms.has(shader):
@@ -61,6 +65,15 @@ func add(material: ShaderMaterial) -> bool:
 	_sized[material] = _uniform_names(material.shader).has(TEXEL_UNIFORM)
 	_hand(material,_shown)
 	return true
+
+## Stops following the sprite and hands nothing more (a look released).
+func detach() -> void:
+	if is_instance_valid(sprite):
+		for changed: Signal in [sprite.frame_changed,sprite.animation_changed,sprite.sprite_frames_changed]:
+			if changed.is_connected(refresh): changed.disconnect(refresh)
+	_materials.clear()
+	_sized.clear()
+	_shown = null
 
 func remove(material: ShaderMaterial) -> void:
 	_materials.erase(material)

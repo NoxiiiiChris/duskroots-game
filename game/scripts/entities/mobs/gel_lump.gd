@@ -51,8 +51,28 @@ func _init() -> void:
 static func available() -> bool:
 	return FragmentMob.library_exists(DATA_ROOT)
 
-func _dress(data: Dictionary) -> void:
+## Its look (CreatureLook): the Slime's palette ramp in its element's tint.
+func _look_profile() -> CreatureLookProfile:
+	var profile := CreatureLookProfile.flung(CreatureLookProfile.Shading.RAMP,ANCHOR)
+	profile.body_setup = Callable(SlimeMotion,"set_ramp")
+	return profile
+
+func _look_depth() -> float:
+	return DEPTH_RADIUS
+
+func _look_style(style: CreatureLookStyle) -> void:
+	style.tint = tint
+
+func _looked(_data: Dictionary) -> void:
+	material = creature_look.passes[0]
+	_drops()
+
+## Its drops in its tint's shades.
+func _drops() -> void:
 	particle_colours.assign(DROP_SHADES.map(func(shade: float) -> Color: return Color(tint.r*shade,tint.g*shade,tint.b*shade).clamp()))
+
+func _dress(data: Dictionary) -> void:
+	_drops()
 	material.shader = RAMP_SHADER
 	SlimeMotion.set_ramp(material,data)
 	material.set_shader_parameter("element_tint",tint)
@@ -61,7 +81,7 @@ func _dress(data: Dictionary) -> void:
 	_show_frame()
 
 func _process(_delta: float) -> void:
-	_show_frame()
+	if creature_look==null: _show_frame()
 
 ## The ramp shader reads the frame shown as its own texture.
 func _show_frame() -> void:

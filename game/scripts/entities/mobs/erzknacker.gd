@@ -147,7 +147,7 @@ func _ready() -> void:
 		return
 	# Its tread is heard by distance (library.json runtime.step_gap_m).
 	stride.feet.step_gap_m = float(data.runtime.get("step_gap_m",0.0))*size_factor
-	KeyRamp.dress(crack_material,KIND,str(ORE_VARIANTS.get(ore,"")),ORE_GLOW)
+	dress_key(KIND,str(ORE_VARIANTS.get(ore,"")),ORE_GLOW)
 
 func _first_state() -> String:
 	return "feed"

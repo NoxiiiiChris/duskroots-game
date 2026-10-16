@@ -94,6 +94,10 @@ var crack_material := ShaderMaterial.new()
 var halo_material := ShaderMaterial.new()
 var contact_shadow: ContactShadow
 var sun_shadow: SpriteSunShadow
+## Its look (CreatureLook, for a kind moved onto it: CreatureLook.KINDS) and
+## what it tells the look each frame; null: the old look (_old_look).
+var creature_look: CreatureLook
+var _look_state := CreatureLookState.new()
 var facing := "south"
 ## Sprite lift above the body (m), for fliers (the body stays on the ground).
 var altitude := 0.0
@@ -174,12 +178,47 @@ func _ready() -> void:
 		set_physics_process(false)
 		set_process(false)
 		return
-	visual.sprite_frames = library.frames
 	pixel_size *= size_factor
 	body_radius *= size_factor
 	body_height *= size_factor
 	contact_shadow_size *= size_factor
 	push_radius *= size_factor
+	if CreatureLook.serves(str(data.get("character",""))):
+		# Its look part: the sprite, crack glow + halo in its element tint,
+		# the shadow twin and the contact shadow (creature look package 1).
+		creature_look = CreatureLook.new(CreatureLookProfile.crack_halo(glow_colour,glow_strength,HALO_RADIUS))
+		if not creature_look.bind(self,visual,library,pixel_size,body_radius,contact_shadow_size):
+			set_physics_process(false)
+			set_process(false)
+			return
+		crack_material = creature_look.passes[0]
+		halo_material = creature_look.passes[1]
+		sun_shadow = creature_look.sun_shadow
+		contact_shadow = creature_look.contact_shadow
+	else: _old_look(library)
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = body_radius
+	capsule.height = maxf(body_radius*2.0,body_height)
+	shape.shape = capsule
+	shape.position.y = capsule.height*0.5
+	add_child(shape)
+	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
+	set_meta(GroundCoverField.PUSH_RADIUS_META,push_radius)
+	contact = ActorContact.new(self,body_radius,ground_probe)
+	Footfalls.follow(self,contact,footfall_weight*size_factor)
+	contact.touched_down.connect(_on_touched_down)
+	if voice!=null: voice.weight = footfall_weight*size_factor
+	_apply_pivot()
+	if FragmentStride.planned(data):
+		stride = FragmentStride.new(self,step_gap_m)
+		walker = stride.walker
+	set_state(_first_state())
+
+## The look before CreatureLook (temporary: the window A/B of package 1
+## draws it beside CreatureLook in one run; it goes once that has passed).
+func _old_look(library: Dictionary) -> void:
+	visual.sprite_frames = library.frames
 	visual.pixel_size = pixel_size
 	visual.scale = CardinalFacing.UPRIGHT_SCALE
 	visual.centered = false
@@ -202,24 +241,6 @@ func _ready() -> void:
 	sun_shadow = SpriteSunShadow.attach(visual)
 	contact_shadow = ContactShadow.create(contact_shadow_size)
 	add_child(contact_shadow)
-	var shape := CollisionShape3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = body_radius
-	capsule.height = maxf(body_radius*2.0,body_height)
-	shape.shape = capsule
-	shape.position.y = capsule.height*0.5
-	add_child(shape)
-	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
-	set_meta(GroundCoverField.PUSH_RADIUS_META,push_radius)
-	contact = ActorContact.new(self,body_radius,ground_probe)
-	Footfalls.follow(self,contact,footfall_weight*size_factor)
-	contact.touched_down.connect(_on_touched_down)
-	if voice!=null: voice.weight = footfall_weight*size_factor
-	_apply_pivot()
-	if FragmentStride.planned(data):
-		stride = FragmentStride.new(self,step_gap_m)
-		walker = stride.walker
-	set_state(_first_state())
 
 ## Whether the runtime export of a creature exists (the spawner fails closed).
 static func library_exists(root: String) -> bool:
@@ -238,37 +259,25 @@ static func _drop(root: String) -> void:
 
 ## The library of `root` from its files: touches no shared state, so
 ## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
-## Its frames are read from the export's sheets where it has them
-## (CreatureSheets), else from its single frames.
+## The one builder of the creature look part (CreatureLibraryBuilder): its
+## frames from the export's sheets where the job chose them (LookContract.
+## backend), else from its single frames; a library that fails has none.
 static func build_library(root: String) -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
-	var loaded: Dictionary = parsed if parsed is Dictionary else {}
-	var entry := {"data":loaded,"frames":null,"cycle_seconds":{}}
-	if not loaded.is_empty():
-		var clips := {}
-		var paths := {}
-		var sheet := CreatureSheets.table(root,loaded)
-		var cells := {}
-		for clip: String in loaded.timing_ms:
-			var durations: Array = loaded.timing_ms[clip]
-			entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
-			for direction: String in loaded.directions:
-				var key := clip+"_"+direction
-				clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
-				paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
-				cells[key] = CreatureSheets.cells(sheet,clip,direction)
-		var frame_size := Vector2(loaded.frame_size[0],loaded.frame_size[1])
-		if not sheet.is_empty():
-			entry.frames = SpriteAnimationSystem.build_sheet_sequences(clips,cells,CreatureSheets.pages(root,sheet),frame_size)
-			if entry.frames==null: push_warning("FragmentMob: the sheets of %s do not fit its library; its single frames are read" % root)
-		if entry.frames==null: entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,frame_size)
-	return entry
+	return CreatureLibraryBuilder.build_library(root)
 
 ## Main thread: takes a library built ahead, unless one is held already.
 static func adopt_library(root: String, entry: Variant) -> void:
 	if entry is Dictionary and not _libraries.has(root):
 		_libraries[root] = entry
 		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
+
+## Wears `creature`'s key ramp `variant` (KeyRamp; through its look's style
+## when it has one, applied whole).
+func dress_key(creature: String, variant: String, glow: float = 0.0) -> void:
+	if creature_look!=null:
+		creature_look.style.key_variant(creature,variant,glow)
+		creature_look.restyle()
+	else: KeyRamp.dress(crack_material,creature,variant,glow)
 
 # --- to override -----------------------------------------------------------------
 
@@ -579,6 +588,9 @@ func shown_clip() -> String:
 
 ## The feet stand on the ground in every direction (library.json pivot_by_direction).
 func _apply_pivot() -> void:
+	if creature_look!=null:
+		creature_look.pivot(facing)
+		return
 	var pivot: Array = data.get("pivot_by_direction",{}).get(facing,data.pivot)
 	visual.offset = Vector2(-float(pivot[0]),-(float(data.frame_size[1])-float(pivot[1])))
 
@@ -638,6 +650,13 @@ func _process(_delta: float) -> void:
 	var heights: Array = data.get("height_px",{}).get(_clip,[])
 	var frame := visual.frame
 	var lift := CardinalFacing.upright_metres(float(heights[frame]),visual.pixel_size) if frame<heights.size() else 0.0
+	if creature_look!=null:
+		# Lift -> sprite -> twin -> contact shadow, the tint when it changes; the
+		# frame reaches its shaders on the sprite's own signal (FrameReader).
+		_look_state.lift = lift+altitude+contact.lift()
+		_look_state.tint = Entity.ELEMENT_TINTS.get(entity.primary_element if entity!=null else "",Color.WHITE)
+		creature_look.present(_look_state)
+		return
 	visual.position.y = lift+altitude+contact.lift()
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(maxf(0.0,visual.position.y))

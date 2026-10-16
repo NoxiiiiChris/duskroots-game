@@ -1,7 +1,9 @@
 extends SceneTree
 ## A creature's sheets show what its single frames show (performance package
 ## 6s, 2026-10-11), on the imported textures as the game reads them. For the
-## plain Slime and every form with an export of its own:
+## plain Slime, every form with an export of its own and every other export
+## that holds a sheets table (found by itself; one of a kind that does not
+## read sheets fails):
 ##  - the library built from the sheets has the same animations, loops,
 ##    speeds, frame counts and durations as the one built from the frames;
 ##  - every frame of every clip and direction, read from its page and laid
@@ -26,6 +28,9 @@ extends SceneTree
 
 const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
+## Where the creature exports lie, and the folder a table keeps its pages in.
+const CREATURES := "res://assets/runtime/creatures/"
+const SHEETS_FOLDER := "sheets"
 const READER_UNIFORMS: Array[String] = ["frame_texture","frame_reader","frame_canvas","frame_page_origin","frame_cell"]
 ## The size every GLES3 / WebGL2 device takes (tools/blender_pixel/creature_sheets.py PAGE).
 const PAGE_MAX := 2048
@@ -44,13 +49,25 @@ func check(ok: bool, message: String) -> void:
 		push_error("FAIL: "+message)
 		print("FAIL: "+message)
 
-## The plain Slime's export and each form's own.
+## Every export to check, found by itself (creature look part, package 1):
+## each folder under CREATURES that holds a sheets table, and the plain
+## Slime's export and each form's own, which must have one.
 func _roots() -> Array[String]:
 	var roots: Array[String] = [SlimeMotion.DATA_ROOT]
 	for element: String in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
 		var root := SlimeForm.root(SlimeMotion.DATA_ROOT,element)
 		if not roots.has(root): roots.append(root)
+	for root: String in _tables(CREATURES):
+		if not roots.has(root): roots.append(root)
 	return roots
+
+## The folders under `folder` (and below) that hold a sheets table.
+static func _tables(folder: String) -> Array[String]:
+	var found: Array[String] = []
+	if FileAccess.file_exists(folder+CreatureSheets.TABLE): found.append(folder)
+	for child: String in DirAccess.get_directories_at(folder):
+		if child!=SHEETS_FOLDER: found.append_array(_tables(folder+child+"/"))
+	return found
 
 ## A uniform's upper bound by its range hint ("min,max,step").
 func _hint_max(shader: Shader, uniform: String) -> float:

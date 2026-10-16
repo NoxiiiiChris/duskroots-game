@@ -1,0 +1,135 @@
+class_name CreatureLibraryBuilder
+extends RefCounted
+## The one library builder of the creature look part (Documentation/plan/
+## creature-architecture.md section 6.2.2, first package): turns a creature
+## export into its load result (LookContract.load_result), the SpriteFrames of
+## each channel with the frames of the backend the job was given. Grown from
+## FragmentMob.build_library; the kinds move onto it one by one and their own
+## builders go with the kind that last needs them.
+##
+## It touches no shared state: CreatureFrameLoader runs it on a worker and
+## hands the result to its owner's adopt on the main thread; holding stays
+## with CreatureLibraries and the owner's keys.
+##
+## Fails closed (bruchsicher): a frame that is missing or of another size, a
+## pose that names nothing, a sheet cell that does not fit, all leave the
+## result without frames and with its errors; nothing falls back to another
+## backend or loads on the main thread in its place.
+
+## Nominal clip rate; library.json timing_ms holds the real frame durations.
+const CLIP_FPS := 10.0
+## A channel's frames per animation at most (SpriteAnimationSystem's limit).
+const MAX_POSES := 256
+
+## The load result of the export in `root`. `with_backend` is the backend the
+## load job chose before it loaded anything (LookContract.backend); -1 lets the
+## builder choose it here (a build on use, a tool). `load_frame` (path ->
+## Texture2D) is the frame source; fixtures hand their own.
+static func build_library(root: String, with_backend: int = -1, load_frame: Callable = Callable()) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+CreatureFrameLoader.LIBRARY_FILE)) if FileAccess.file_exists(root+CreatureFrameLoader.LIBRARY_FILE) else null
+	var data: Dictionary = parsed if parsed is Dictionary else {}
+	if data.is_empty():
+		var none: Array[Dictionary] = []
+		return LookContract.load_result(data,null,{},none,LookContract.Backend.FRAMES,PackedStringArray(["no library.json in "+root]))
+	var chosen: LookContract.Backend = LookContract.backend(root,data) if with_backend<0 else with_backend as LookContract.Backend
+	return build_library_from(root,data,chosen,load_frame)
+
+## As `build_library`, from a parsed library.json.
+static func build_library_from(root: String, data: Dictionary, with_backend: LookContract.Backend, load_frame: Callable = Callable()) -> Dictionary:
+	var channels := LookContract.channels_of(root,data)
+	var cycle_seconds := {}
+	for clip: String in data.get("timing_ms",{}):
+		var durations: Variant = data.timing_ms[clip]
+		if durations is Array: cycle_seconds[clip] = (durations as Array).reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
+	var errors := LookContract.channel_errors(channels)
+	if channels.is_empty(): errors.append("no channels in "+root)
+	if not errors.is_empty(): return LookContract.load_result(data,null,cycle_seconds,channels,with_backend,errors)
+	var by_channel := {}
+	var effects := {}
+	for channel: Dictionary in channels:
+		var built: Dictionary = _sheet_channel(root,data,channel) if with_backend==LookContract.Backend.SHEETS else _frame_channel(data,channel,load_frame)
+		if not built.errors.is_empty():
+			errors.append_array(built.errors)
+			continue
+		by_channel[str(channel.name)] = built.frames
+		if not built.effects.is_empty(): effects[str(channel.name)] = built.effects
+	var body: Variant = by_channel.get(LookContract.BODY)
+	if body==null and errors.is_empty(): errors.append("no body channel in "+root)
+	var result := LookContract.load_result(data,body if errors.is_empty() else null,cycle_seconds,channels,with_backend,errors)
+	result["channel_frames"] = by_channel
+	result["effects"] = effects
+	return result
+
+## A clip's playback as SpriteAnimationSystem reads it.
+static func _clip(data: Dictionary, clip: String) -> Dictionary:
+	return {"fps":CLIP_FPS,"loop":bool(data.get("loop",{}).get(clip,true)),"frame_durations_ms":data.get("timing_ms",{}).get(clip,[])}
+
+## A channel from frames of their own: each pose its frame, an empty pose
+## none, a source the frame of the pose it names (shared, not loaded twice).
+static func _frame_channel(data: Dictionary, channel: Dictionary, load_frame: Callable) -> Dictionary:
+	var loader := load_frame if load_frame.is_valid() else Callable(CreatureLibraryBuilder,"_load")
+	var canvas := Vector2(float(channel.canvas[0]),float(channel.canvas[1]))
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	var poses: Dictionary = channel.poses
+	var loaded := {}
+	var errors := PackedStringArray()
+	var effects := {}
+	for clip: String in poses:
+		var playback := _clip(data,clip)
+		var durations: Array = playback.frame_durations_ms
+		for direction: String in poses[clip]:
+			var row: Array = poses[clip][direction]
+			var animation := clip+"_"+direction
+			if row.size()>MAX_POSES or (not durations.is_empty() and durations.size()!=row.size()):
+				errors.append("%s: %d poses for %d durations" % [animation,row.size(),durations.size()])
+				continue
+			frames.add_animation(animation)
+			frames.set_animation_loop(animation,bool(playback.loop))
+			frames.set_animation_speed(animation,float(playback.fps))
+			var origins := []
+			for index in range(row.size()):
+				var texture: Texture2D = null
+				var entry: Variant = row[index]
+				var kind := LookContract.pose_kind(entry)
+				if kind==LookContract.Pose.FRAME: texture = _frame(LookContract.pose_path(entry),canvas,loader,loaded,errors)
+				elif kind==LookContract.Pose.SOURCE:
+					var source := LookContract.pose_source(entry,direction)
+					texture = _frame(LookContract.pose_path(poses[source[0]][source[1]][int(source[2])]),canvas,loader,loaded,errors)
+				var duration := 1.0 if durations.is_empty() else float(durations[index])*frames.get_animation_speed(animation)/1000.0
+				frames.add_frame(animation,texture,duration)
+				origins.append(LookContract.effect_origin(entry))
+			if origins.any(func(origin: Variant) -> bool: return origin!=null): effects[animation] = origins
+	return {"frames":frames,"errors":errors,"effects":effects}
+
+## The frame at `path`, loaded once per build; a missing one or one of
+## another size is an error.
+static func _frame(path: String, canvas: Vector2, loader: Callable, loaded: Dictionary, errors: PackedStringArray) -> Texture2D:
+	if loaded.has(path): return loaded[path]
+	var texture: Texture2D = loader.call(path)
+	if texture==null: errors.append("missing frame "+path)
+	elif texture.get_size()!=canvas: errors.append("frame %s is %s, not its canvas %s" % [path,str(texture.get_size()),str(canvas)])
+	loaded[path] = texture
+	return texture
+
+static func _load(path: String) -> Texture2D:
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+## The body channel from the export's sheets (CreatureSheets): a cell that
+## does not fit fails the build. Layers and effects on pages come with the
+## packages that repack them.
+static func _sheet_channel(root: String, data: Dictionary, channel: Dictionary) -> Dictionary:
+	var sheet := CreatureSheets.table(root,data)
+	if str(channel.role)!=LookContract.BODY or sheet.is_empty():
+		return {"frames":null,"errors":PackedStringArray(["%s: no sheets for channel %s" % [root,str(channel.name)]]),"effects":{}}
+	var clips := {}
+	var cells := {}
+	for clip: String in channel.poses:
+		for direction: String in channel.poses[clip]:
+			clips[clip+"_"+direction] = _clip(data,clip)
+			cells[clip+"_"+direction] = CreatureSheets.cells(sheet,clip,direction)
+	var canvas := Vector2(float(channel.canvas[0]),float(channel.canvas[1]))
+	var pages := CreatureSheets.pages(root,sheet)
+	var errors := SpriteAnimationSystem.sheet_validation_errors(clips,cells,pages,canvas)
+	if not errors.is_empty(): return {"frames":null,"errors":errors,"effects":{}}
+	return {"frames":SpriteAnimationSystem.build_sheet_sequences(clips,cells,pages,canvas),"errors":PackedStringArray(),"effects":{}}

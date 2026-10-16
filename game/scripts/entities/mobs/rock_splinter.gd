@@ -50,12 +50,21 @@ static func available() -> bool:
 func form(index: int) -> void:
 	clip = FORMS[posmod(index,FORMS.size())]
 
-## Lit like the ground it flies over, in the colour of the ground it left.
-func _dress(_data: Dictionary) -> void:
-	material.shader = FragmentMob.CRACK_SHADER
-	material.set_shader_parameter("crack_glow",0.0)
-	material.set_shader_parameter("depth_radius",hit_reach)
-	visual.material_override = material
+## Its look (CreatureLook): lit like the ground it flies over, no glow.
+func _look_profile() -> CreatureLookProfile:
+	var profile := CreatureLookProfile.flung(CreatureLookProfile.Shading.CRACK,ANCHOR)
+	profile.glow_strength = 0.0
+	return profile
+
+func _look_depth() -> float:
+	return hit_reach
+
+## In the colour of the ground it left.
+func _looked(_data: Dictionary) -> void:
+	material = creature_look.passes[0]
+	_ground_colours()
+
+func _ground_colours() -> void:
 	var footfalls := Footfalls.of(self)
 	if footfalls==null: return
 	var colours := footfalls.ground_colours(origin)
@@ -63,15 +72,27 @@ func _dress(_data: Dictionary) -> void:
 	particle_colours.assign(colours)
 	wear(colours[0])
 
+## Lit like the ground it flies over, in the colour of the ground it left.
+func _dress(_data: Dictionary) -> void:
+	material.shader = FragmentMob.CRACK_SHADER
+	material.set_shader_parameter("crack_glow",0.0)
+	material.set_shader_parameter("depth_radius",hit_reach)
+	visual.material_override = material
+	_ground_colours()
+
 ## Recolours its stone ramp round `ground` as its lit face.
 func wear(ground: Color) -> void:
 	var entry: Dictionary = KeyRamp.table().get(KIND,{})
 	if entry.is_empty(): return
 	var from: Array = entry.ramp
-	KeyRamp.swap(material,from,KeyRamp.around(ground,FACE_TONE,from.size(),float(entry.light_step)))
+	var to := KeyRamp.around(ground,FACE_TONE,from.size(),float(entry.light_step))
+	if creature_look!=null:
+		creature_look.style.key_swap(from,to)
+		creature_look.restyle()
+	else: KeyRamp.swap(material,from,to)
 
 func _process(_delta: float) -> void:
-	if visual==null or visual.sprite_frames==null: return
+	if creature_look!=null or visual==null or visual.sprite_frames==null: return
 	var texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
 	if texture!=_shown:
 		_shown = texture

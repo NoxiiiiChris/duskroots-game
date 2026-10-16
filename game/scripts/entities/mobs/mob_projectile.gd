@@ -64,6 +64,9 @@ var velocity := Vector3.ZERO
 var age := 0.0
 var trail_in := 0.0
 var visual: AnimatedSprite3D
+## Its look (CreatureLook, for a kind moved onto it: CreatureLook.KINDS);
+## null: the old look (_dress).
+var creature_look: CreatureLook
 
 ## Sets it flying from `from` to `to` (world points; add it to the tree
 ## first). `by` deals the blow of `amount` with `status` (StatusEffects
@@ -85,6 +88,9 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	if visual==null:
 		visual = AnimatedSprite3D.new()
 		add_child(visual)
+	if creature_look!=null or CreatureLook.serves(str(library.data.get("character",""))):
+		_look(library,size)
+		return
 	visual.sprite_frames = library.frames
 	visual.pixel_size = pixel_size*size
 	visual.scale = CardinalFacing.UPRIGHT_SCALE
@@ -97,7 +103,44 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	visual.play(clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south"))
 	_dress(library.data)
 
-## A kind's own look on the sprite (a material); `data` is its library.json.
+## Its look part (creature look package 1): bound once, a pooled relaunch
+## shows the library again on the same sprite in this individual's style.
+func _look(library: Dictionary, size: float) -> void:
+	if creature_look==null:
+		creature_look = CreatureLook.new(_look_profile())
+		_look_style(creature_look.style)
+		if not creature_look.bind(self,visual,library,pixel_size*size,_look_depth()):
+			visual.visible = false
+			return
+	else:
+		creature_look.rebind(library)
+		visual.pixel_size = pixel_size*size
+		_look_style(creature_look.style)
+		creature_look.restyle()
+	visual.visible = true
+	visual.play(clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south"))
+	_looked(library.data)
+
+## A kind's look profile (CreatureLook): unlit, the frame's own colours as
+## the sprite's built-in look showed them, at its anchor.
+func _look_profile() -> CreatureLookProfile:
+	return CreatureLookProfile.flung(CreatureLookProfile.Shading.UNLIT,ANCHOR)
+
+## The depth radius its look's shaders sort by (m).
+func _look_depth() -> float:
+	return 0.0
+
+## A kind's own values for its look, set before it is bound or shown again (a tint).
+func _look_style(_style: CreatureLookStyle) -> void:
+	pass
+
+## What a kind does once its look is shown (its particles' colours); `data`
+## is its library.json.
+func _looked(_data: Dictionary) -> void:
+	pass
+
+## A kind's own look on the sprite with the old look (a material); `data` is
+## its library.json. Temporary, with the old look.
 func _dress(_data: Dictionary) -> void:
 	pass
 

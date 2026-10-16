@@ -21,7 +21,8 @@ extends "res://tests/capture_prop_stage.gd"
 ## in the history of feature/sheets-6s (tests/sheet_probe.gd, 34e1cbe63).
 ## Usage: Godot --path game --script res://tests/capture_sheet_compare.gd
 ## Writes artifacts/sheet-compare/<layout>_<framing>_<light>_<pass>.png and a
-## difference picture where two passes differ, and prints the counts.
+## difference picture where two passes differ, and prints the counts. Exits 1
+## when any shot differs between its passes (a gate, creature look package 1).
 ## Windowed, on a machine nobody uses meanwhile.
 
 ## [clip, pose, facing] shown for every element.
@@ -37,6 +38,8 @@ const FREE_FRAMES := 2
 const MEGABYTE := 1048576.0
 
 var slimes: Array[SlimeMotion] = []
+## Shots whose passes differ.
+var differing: Array[String] = []
 
 func run() -> void:
 	root.size = VIEWPORT
@@ -101,7 +104,8 @@ func run() -> void:
 	CreatureSheets.enabled = default_enabled
 	FragmentMob._libraries.clear()
 	Engine.time_scale = 1.0
-	quit(0)
+	print("SHEET_COMPARE %s" % ("PASS" if differing.is_empty() else "FAIL: "+", ".join(differing)))
+	quit(0 if differing.is_empty() else 1)
 
 static func _texture_megabytes() -> float:
 	return Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)/MEGABYTE
@@ -166,6 +170,7 @@ func _compare(key: String, passes: Dictionary) -> void:
 	if sheets.get_data()==frames.get_data() and sheets.get_data()==again.get_data():
 		print("SHEET COMPARE %s: the three passes are identical" % key)
 		return
+	differing.append(key)
 	var unlike := 0
 	var noise := 0
 	var own := 0

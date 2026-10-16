@@ -1,0 +1,50 @@
+class_name CreatureLookStyle
+extends RefCounted
+## One individual's own look values (creature look part; Codex's read p,
+## 2026-10-16): its element tint, its key ramp swap (KeyRamp: the
+## Erzknacker's ore, the Hohlspinne's mark, a rock splinter's ground) and any
+## further uniform its kind sets per individual. Never shared between
+## individuals. A change is applied whole (`apply`): every value it holds is
+## set again, a key ramp it no longer wears is cleared, so no value of an
+## earlier dress stays behind.
+
+## The element tint (Entity.ELEMENT_TINTS); null: the shader's own.
+var tint: Variant = null
+## The key ramp swap: tones from, tones to, the glow of the swapped tones;
+## empty `swap_from`: none (cleared).
+var swap_from: Array = []
+var swap_to: Array = []
+var swap_glow := 0.0
+## Further uniforms of this individual: name -> value.
+var uniforms := {}
+
+## Wears `creature`'s key ramp variant (KeyRamp.dress); an unknown variant
+## wears none (fails closed: never a wrong swap). True when it swaps.
+func key_variant(creature: String, variant: String, glow: float = 0.0) -> bool:
+	var entry: Dictionary = KeyRamp.table().get(creature,{}).get("variants",{}).get(variant,{})
+	if entry.is_empty():
+		key_swap([],[])
+		return false
+	key_swap(KeyRamp.ramp(creature),entry.ramp,glow if bool(entry.glow) else 0.0)
+	return true
+
+## Swaps the tones `from` for `to` (KeyRamp.swap's rules: equal counts, at
+## most KeyRamp.MAX_TONES; anything else wears none).
+func key_swap(from: Array, to: Array, glow: float = 0.0) -> void:
+	var valid := from.size()==to.size() and not from.is_empty() and from.size()<=KeyRamp.MAX_TONES
+	swap_from = from.duplicate() if valid else []
+	swap_to = to.duplicate() if valid else []
+	swap_glow = glow if valid else 0.0
+
+## Sets every value on each pass whose shader takes it (KeyRamp's swap on the
+## body pass only, as KeyRamp dressed it).
+func apply(passes: Array[ShaderMaterial]) -> void:
+	for index in range(passes.size()):
+		var material := passes[index]
+		if tint!=null: material.set_shader_parameter("element_tint",tint)
+		for uniform_name: String in uniforms: material.set_shader_parameter(uniform_name,uniforms[uniform_name])
+		if index==0 and FrameReader.takes(material.shader,"swap_count"):
+			# Cleared where an earlier dress swapped; a pass never dressed keeps the shader's default.
+			if swap_from.is_empty():
+				if material.get_shader_parameter("swap_count")!=null: KeyRamp.clear(material)
+			else: KeyRamp.swap(material,swap_from,swap_to,swap_glow)

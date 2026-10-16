@@ -130,7 +130,7 @@ func _ready() -> void:
 		return
 	mesh.size = Vector3(pixel_size,THREAD_LENGTH,pixel_size)
 	stride.feet.step_gap_m = float(data.runtime.get("step_gap_m",0.0))*size_factor
-	KeyRamp.dress(crack_material,KIND,entity.primary_element)
+	dress_key(KIND,entity.primary_element)
 
 func _first_state() -> String:
 	match lurk:
