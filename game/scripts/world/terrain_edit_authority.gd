@@ -45,6 +45,9 @@ extends RefCounted
 ## "hollow" digs them and every edit that leaves less than
 ## TerrainHollows.ROOF of ground over one breaks through (TerrainHollowOps).
 ## A result's `hollowed` lists the columns whose hollows changed.
+## A4.8 tunnels, package 3 (user 2026-10-10): in a cave every dissolved
+## column costs and yields at most `yield_cap` steps (CAVE_YIELD_STEPS, 2 m;
+## 0 = the real volume, the overworld), for Dissolve and Graben alike.
 
 const KEYS := ["intent_id","actor","op","center","size","style","base_revision"]
 const OPTIONAL := ["shape","to","steps","targets","fit","material","props"]
@@ -64,8 +67,12 @@ const REACH_METRES := 10.0
 const OCCUPANT_CLEARANCE := 0.05
 const NEIGHBOURS := [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
 const WORLD_ACTOR := "world"
+## Steps a dissolved column of a cave costs and yields at most (2 m).
+const CAVE_YIELD_STEPS := 8
 
 var edits: TerrainEdits
+## Steps one column of an intent costs and yields at most; 0: no cap.
+var yield_cap := 0
 var hollows := TerrainHollows.new()
 var natural: TerrainNaturalField
 ## The water model of this world (TerrainWater), or null (tests of the
@@ -213,17 +220,11 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 	var planned := {}
 	var raised := {}
 	var skipped_prop := false
-	var props := []
+	var free: Variant = free_props(intent.get("props",[]),str(intent.actor),feet,int(intent.base_revision))
+	if free is String: return _reject(free)
+	var props: Array = free
 	var freeing := {}
-	for key: Variant in intent.get("props",[]):
-		var info: Dictionary = prop_info.call(str(key))
-		if info.is_empty() or freeing.has(info.key): continue
-		var at: Vector3 = info.position
-		if Vector2(feet.x,feet.z).distance_to(Vector2(at.x,at.z))>REACH_METRES: return _reject("range")
-		if chunk_revision(info.chunk)>int(intent.base_revision): return _reject("stale")
-		if (info.columns as Array).any(func(column: Vector2i) -> bool: return locked.call(intent.actor,column)): continue
-		freeing[info.key] = true
-		props.append(info)
+	for info: Dictionary in props: freeing[info.key] = true
 	var water_scooped := 0
 	var skipped_protected := false
 	for entry: Array in intent.targets:
@@ -314,9 +315,9 @@ func matter_of(intent: Dictionary, planned: Dictionary, props: Array = [], water
 			raised += target-now
 			if not material.is_empty(): built[material] = int(built.get(material,0))+target-now
 		elif target<now:
-			removed += now-target-TerrainHollowOps.air(hollows.spans(column),target,now)
-			for id: String in _cut_materials(column,now,target):
+			for id: String in capped(_cut_materials(column,now,target)):
 				dissolved[id] = int(dissolved.get(id,0))+1
+				if id!="essence": removed += 1
 	for info: Dictionary in props:
 		for id: String in info.get("yield",{}):
 			dissolved[id] = int(dissolved.get(id,0))+int(info.yield[id])
@@ -355,26 +356,80 @@ func material_at(column: Vector2i, step: int) -> String:
 	return MaterialRegistry.natural(natural.biome(column),natural.column(column).x,step)
 
 ## Hollow air yields nothing; only the levels at or below `below` count.
+## The levels above `below` are passed over in one go (with the layer runs
+## they lie in), and the column's hollows, biome and natural height are read
+## once: a 1024-column hollow walked every level of every column down from
+## the top before (2026-10-16, the bulk of its click frame).
 func _cut_materials(column: Vector2i, now: int, target: int, below: int = TerrainEdits.MAX_HEIGHT) -> Array[String]:
 	var result: Array[String] = []
 	var runs := edits.layers(column)
 	var index := runs.size()-2
 	var left := int(runs[index+1]) if index>=0 else 0
 	var step := now
+	var at := [index,left]
+	if below<now:
+		step -= _pass_runs(runs,at,now-maxi(below,target))
+	index = int(at[0])
+	left = int(at[1])
+	var held := hollows.spans(column)
+	var biome := ""
+	var base := 0
 	while step>target:
-		var solid := step<=below and not hollows.inside(column,step)
+		# A hollow's air is passed in one go, its layer runs with it.
+		var in_air := false
+		var air_floor := target
+		for i in range(0,held.size(),2):
+			if step>held[i] and step<=held[i+1]:
+				in_air = true
+				air_floor = maxi(held[i],target)
+				break
+		if in_air:
+			at = [index,left]
+			step -= _pass_runs(runs,at,step-air_floor)
+			index = int(at[0])
+			left = int(at[1])
+			continue
 		if index>=0:
-			if solid: result.append(MaterialRegistry.id_of(runs[index]))
+			result.append(MaterialRegistry.id_of(runs[index]))
 			left -= 1
 			if left<=0:
 				index -= 2
 				if index>=0: left = int(runs[index+1])
-		elif solid:
-			var biome := natural.biome(column)
-			result.append(MaterialRegistry.natural(biome,natural.column(column).x,step))
+		else:
+			if biome.is_empty():
+				biome = natural.biome(column)
+				base = natural.column(column).x
+			result.append(MaterialRegistry.natural(biome,base,step))
 			# Magic ground now and then holds rift essence (A4).
 			if MaterialRegistry.natural_essence(biome,column,step): result.append("essence")
 		step -= 1
+	return result
+
+## Passes `levels` levels down through the layer runs from `at` ([index of
+## the run, levels left in it], updated in place); returns `levels`.
+static func _pass_runs(runs: PackedByteArray, at: Array, levels: int) -> int:
+	var skip := levels
+	while skip>0 and int(at[0])>=0:
+		if int(at[1])>skip:
+			at[1] = int(at[1])-skip
+			skip = 0
+		else:
+			skip -= int(at[1])
+			at[0] = int(at[0])-2
+			if int(at[0])>=0: at[1] = int(runs[int(at[0])+1])
+	return levels
+
+## One column's dissolved materials (top first) cut to `yield_cap` steps:
+## the essence a kept step holds stays, nothing beyond the cap counts.
+func capped(gone: Array[String]) -> Array[String]:
+	if yield_cap<=0: return gone
+	var result: Array[String] = []
+	var steps := 0
+	for id: String in gone:
+		if id!="essence":
+			if steps>=yield_cap: break
+			steps += 1
+		result.append(id)
 	return result
 
 ## Layers after bringing a column from `now` to `target` (raise: `material`).
@@ -435,13 +490,21 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 		if opened.has(column):
 			hollows.set_spans(column,opened[column],next)
 			hollowed.append(column)
+	var removed_props := drop_props(props,planned,next,changed)
+	if changed.is_empty() and removed_props.is_empty(): edits.revision = maxi(edits.revision,next)
+	TerrainHollowOps.square(self,str(intent.actor),changed,hollowed,next)
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
+
+## Removes the dissolved `props` at revision `next` and returns their keys.
+## The ground a dissolved prop stood on lies bare (user 2026-09-28): its top
+## step shows the biome's own material there (earth under grass), stored like
+## a built step so it saves and dissolves the same way; those columns join
+## `changed`.
+func drop_props(props: Array, planned: Dictionary, next: int, changed: Array[Vector2i]) -> Array[String]:
 	var removed_props: Array[String] = []
 	for info: Dictionary in props:
 		edits.remove(info.chunk,info.key,next)
 		removed_props.append(info.key)
-		# The ground a dissolved prop stood on lies bare (user 2026-09-28): its
-		# top step shows the biome's own material there (earth under grass),
-		# stored like a built step so it saves and dissolves the same way.
 		for column: Vector2i in info.get("columns",[]):
 			if planned.has(column) or edits.has_column(column) or natural==null: continue
 			var top := height(column)
@@ -449,9 +512,24 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 			edits.set_column(column,Vector3i(top,TerrainEdits.SOFT,water(column)),next)
 			edits.set_layers(column,PackedByteArray([MaterialRegistry.index_of(bare),1]),next)
 			changed.append(column)
-	if changed.is_empty() and removed_props.is_empty(): edits.revision = maxi(edits.revision,next)
-	TerrainHollowOps.square(self,str(intent.actor),changed,hollowed,next)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
+	return removed_props
+
+## The props of `keys` an intent of `actor` with feet at `feet` may dissolve
+## (in reach, fresh, not on a column protected from the actor), each once:
+## [prop_info, ...], or a rejection reason ("range", "stale") as a String.
+func free_props(keys: Array, actor: String, feet: Vector3, base_revision: int) -> Variant:
+	var props := []
+	var freeing := {}
+	for key: Variant in keys:
+		var info: Dictionary = prop_info.call(str(key))
+		if info.is_empty() or freeing.has(info.key): continue
+		var at: Vector3 = info.position
+		if Vector2(feet.x,feet.z).distance_to(Vector2(at.x,at.z))>REACH_METRES: return "range"
+		if chunk_revision(info.chunk)>base_revision: return "stale"
+		if (info.columns as Array).any(func(column: Vector2i) -> bool: return locked.call(actor,column)): continue
+		freeing[info.key] = true
+		props.append(info)
+	return props
 
 func _schema(intent: Variant) -> String:
 	if typeof(intent)!=TYPE_DICTIONARY: return "invalid"
@@ -467,7 +545,7 @@ func _schema(intent: Variant) -> String:
 			if typeof(value)!=TYPE_INT or absi(int(value))>1000000000: return "invalid"
 	if intent.has("material") and (typeof(intent.material)!=TYPE_STRING or not MaterialRegistry.buildable(intent.material)): return "invalid"
 	if intent.has("props"):
-		if typeof(intent.props)!=TYPE_ARRAY or (intent.props as Array).size()>MAX_PROPS or intent.op!="set": return "invalid"
+		if typeof(intent.props)!=TYPE_ARRAY or (intent.props as Array).size()>MAX_PROPS or intent.op not in ["set",TerrainHollowOps.OP]: return "invalid"
 		for key: Variant in intent.props:
 			if typeof(key)!=TYPE_STRING or (key as String).is_empty() or (key as String).length()>TerrainEdits.MAX_KEY: return "invalid"
 	if intent.has("steps") and (typeof(intent.steps)!=TYPE_INT or int(intent.steps)<1 or int(intent.steps)>MAX_STEPS): return "invalid"
@@ -476,7 +554,7 @@ func _schema(intent: Variant) -> String:
 	if intent.op not in ["raise","lower","set","swap",TerrainHollowOps.OP] or not STYLES.has(intent.style): return "invalid"
 	if intent.op==TerrainHollowOps.OP:
 		for key: String in OPTIONAL:
-			if key!="targets" and intent.has(key): return "invalid"
+			if key not in ["targets","props"] and intent.has(key): return "invalid"
 	if intent.op=="swap" and (not intent.has("material") or not intent.has("steps")): return "invalid"
 	if intent.op in ["set","swap",TerrainHollowOps.OP]:
 		if (intent.op=="set" and intent.get("fit","") not in FITS) or typeof(intent.get("targets"))!=TYPE_ARRAY: return "invalid"

@@ -25,45 +25,85 @@ func closed() -> bool:
 	return maxi(absi(gap.x),absi(gap.y))<=1
 
 ## Cells the stroke covers: the line, plus its inside when it is closed.
+## A column whose stroke level lies inside a tunnel (the level lock) is left
+## out: Shape and Dissolve would change the ground above it unseen (A4.8
+## tunnels; every template, swap and the props the stroke takes).
 func stroke_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if tool.path.is_empty(): return result
-	if tool.build in RiftTool.PIECES or tool.build in RiftTool.FURNISH:
-		result.append(tool.path[-1])
-		return result
-	if tool.build=="" and tool.current_template()=="pillar":
-		result.append(tool.path[0])
-		return result
+	if tool.build in RiftTool.PIECES or tool.build in RiftTool.FURNISH: result.append(tool.path[-1])
+	elif tool.build=="" and tool.current_template()=="pillar": result.append(tool.path[0])
+	else: result = lasso_cells(tool.build=="fence" or (tool.build=="" and tool.current_template()=="wall"))
+	if tool.world==null or tool.world.authority==null: return result
+	return open_cells(result,tool.world.authority.hollows,tool.base_level)
+
+## `cells` without the columns whose `level` lies inside one of their hollows.
+static func open_cells(cells: Array[Vector2i], hollows: TerrainHollows, level: int) -> Array[Vector2i]:
+	if hollows.is_empty(): return cells
+	return cells.filter(func(cell: Vector2i) -> bool: return hollows.span_at(cell,level).is_empty())
+
+## The drawn line's cells, plus the inside of a closed loop unless
+## `line_only` (Graben's chamber takes it whatever the other layers hold).
+func lasso_cells(line_only: bool = false) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if tool.path.is_empty(): return result
 	var seen := {}
 	for cell: Vector2i in tool.path:
 		if not seen.has(cell):
 			seen[cell] = true
 			result.append(cell)
-	if tool.build=="fence" or (tool.build=="" and tool.current_template()=="wall") or not closed(): return result
-	var low := tool.path[0]
-	var high := tool.path[0]
-	for cell: Vector2i in tool.path:
+	if line_only or not closed(): return result
+	return loop_fill(tool.path,seen,result,RiftTool.MAX_CELLS)
+
+## Adds the cells inside the closed loop `path` to `result` (row by row, left
+## to right; cells in `seen` are skipped and marked) until `limit` cells are
+## held. A cell is inside by the even-odd rule: the loop's edges crossing its
+## row to its right are odd in number. Each edge is filed under the rows it
+## crosses and each row's crossings are sorted once (a lasso of 1024 cells
+## tested every cell against every edge before, 2026-10-16); the rule, the
+## order and the rounding (the query point as a Vector2) are the old ones.
+## Rows an edge is filed under beyond its ends (see loop_fill).
+const FILE_MARGIN := 2
+
+static func loop_fill(path: Array[Vector2i], seen: Dictionary, result: Array[Vector2i], limit: int) -> Array[Vector2i]:
+	var low := path[0]
+	var high := path[0]
+	for cell: Vector2i in path:
 		low = Vector2i(mini(low.x,cell.x),mini(low.y,cell.y))
 		high = Vector2i(maxi(high.x,cell.x),maxi(high.y,cell.y))
-	for y in range(low.y,high.y+1):
-		for x in range(low.x,high.x+1):
-			var cell := Vector2i(x,y)
-			if not seen.has(cell) and _inside(Vector2(x,y)):
-				seen[cell] = true
-				result.append(cell)
-				if result.size()>=RiftTool.MAX_CELLS: return result
-	return result
-
-## Even-odd test of a cell against the stroke polygon.
-func _inside(point: Vector2) -> bool:
-	var inside := false
-	var count := tool.path.size()
+	var count := path.size()
+	# An edge crosses the rows from its lower end up to, not with, its upper
+	# end. A Vector2 rounds far out (beyond 2^24 columns) by a column, the
+	# row as well as the ends, so it is filed FILE_MARGIN rows wider each way;
+	# the test below decides, in the old rounding.
+	var rows: Array[PackedInt32Array] = []
+	rows.resize(high.y-low.y+1)
 	for i in range(count):
-		var a := Vector2(tool.path[i])
-		var b := Vector2(tool.path[(i+1)%count])
-		if (a.y>point.y)!=(b.y>point.y) and point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x:
-			inside = not inside
-	return inside
+		var from := maxi(mini(path[i].y,path[(i+1)%count].y)-FILE_MARGIN,low.y)
+		var to := mini(maxi(path[i].y,path[(i+1)%count].y)+FILE_MARGIN,high.y)
+		for y in range(from,to+1): rows[y-low.y].append(i)
+	for y in range(low.y,high.y+1):
+		var edges: PackedInt32Array = rows[y-low.y]
+		if edges.is_empty(): continue
+		var row := Vector2(0,y).y
+		var crossings := PackedFloat64Array()
+		for i: int in edges:
+			var a := Vector2(path[i])
+			var b := Vector2(path[(i+1)%count])
+			if (a.y>row)!=(b.y>row): crossings.append((b.x-a.x)*(row-a.y)/(b.y-a.y)+a.x)
+		crossings.sort()
+		# Crossings at or left of x: the cell is inside while the rest is odd.
+		var passed := 0
+		for x in range(low.x,high.x+1):
+			var at := Vector2(x,0).x
+			while passed<crossings.size() and crossings[passed]<=at: passed += 1
+			if (crossings.size()-passed)%2==0: continue
+			var cell := Vector2i(x,y)
+			if seen.has(cell): continue
+			seen[cell] = true
+			result.append(cell)
+			if result.size()>=limit: return result
+	return result
 
 ## Target heights of the stroke: [[x, z, height], ...].
 func plan() -> Array:

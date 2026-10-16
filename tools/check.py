@@ -277,6 +277,9 @@ commands = [
     # tunnel and above it, footing and ground rays on the mesher's collision,
     # the way to the open air and its dark, the local tunnel view.
     ('tunnel-body-tests', ['--headless', '--script', 'res://tests/test_tunnel_bodies.gd']),
+    # A4.8 tunnels, the tool Graben: the work on the wheel, corridor and
+    # chamber cells, the aim's floor, the cave cap, props at a break-through.
+    ('tunnel-dig-tests', ['--headless', '--script', 'res://tests/test_tunnel_dig.gd']),
     # The damage numbers (text, colours, bundles of steady damage, the switch).
     ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
     # Water plants (2026-10-08): the scatter's water layer on the natural

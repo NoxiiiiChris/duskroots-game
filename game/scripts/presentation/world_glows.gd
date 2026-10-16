@@ -14,7 +14,7 @@ const CURSOR_RANGE := 3.2
 const CURSOR_ENERGY := 0.9
 const CURSOR_DAY_SHARE := 0.25
 ## Tool modes that build.
-const BUILD_MODES := ["shape","dissolve"]
+const BUILD_MODES := ["shape","dissolve","dig"]
 ## A blow's flash: lights kept ready, range (m) beyond the blow's reach,
 ## height over where it lands (m), energy per beat left, a beat (s).
 const FLASHES := 4

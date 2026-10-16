@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctm180rowqyn1"
-path="res://.godot/imported/ability_icons.png-9e56fd4df54d6820cbfe5d9e9b936856.ctex"
+uid="uid://dfk6d8qkd0ghp"
+path="res://.godot/imported/ability_icons.png-de475a9ad728b774eec17dc05d9a354e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/runtime/ui/ability_icons/v4/ability_icons.png"
-dest_files=["res://.godot/imported/ability_icons.png-9e56fd4df54d6820cbfe5d9e9b936856.ctex"]
+source_file="res://assets/runtime/ui/ability_icons/v5/ability_icons.png"
+dest_files=["res://.godot/imported/ability_icons.png-de475a9ad728b774eec17dc05d9a354e.ctex"]
 
 [params]
 
