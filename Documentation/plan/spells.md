@@ -41,7 +41,7 @@ per full pool like the slash (`RiftToolFight.SLASHES_PER_POOL` = 80).
 | Spell | Form | Combat effect in v1 | Start values (proposal) |
 |---|---|---|---|
 | Element bolt | Stoß | Fast single projectile toward the cursor, element hit | 40 casts per pool · cooldown 0.3 s · damage 14 · 14 m/s · range 9 m · hit reach 0.3 m · push 2 |
-| Rissentladung | Stoß | Hold 1 s, release: a line that pierces every creature over 5 m (the Klinge variant; the other focus forms come with A6) | 10 per pool · cooldown 2 s · damage 45 · line width 0.6 m · push 6 |
+| Rissentladung | Stoß | Hold 1 s, release: a line that pierces every creature over 8 m (user 2026-10-17, was 5 m) (the Klinge variant; the other focus forms come with A6) | 10 per pool · cooldown 2 s · damage 45 · line width 0.6 m · push 6 |
 | Rissschild | Aura | Held: catches one hit or projectile. Raised at the last moment (parry window): throws the attacker back, sends a projectile back | held: 8 per pool per second · parry window 0.2 s from raising · parry push 8 |
 | Glutatem | Stoß (area) | Channel up to 1.5 s: a cone in front of the figure, ticks damage and burn | 20 per pool per second · cone 3 m, 60° · tick 0.25 s, 6 damage + 1 `burn` stack |
 | Erdstoß | Stoß (area) | Slam: the ground rises in front, creatures are knocked over, the ground dents (`blow.dent`) | 12 per pool · cooldown 3 s · 2 m area 1.5 m ahead · damage 30 · `stagger` 0.8 s |

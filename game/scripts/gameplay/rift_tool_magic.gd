@@ -28,8 +28,8 @@ const BREATH_WEIGHT := 0.2
 ## Particles of a slam and of a breath (PixelParticles presets, scale, strength).
 const SLAM_PARTICLES := "chunks"
 const SLAM_SCALE := 3.0
-const BREATH_PARTICLES := "embers"
-const BREATH_SCALE := 2.0
+const BREATH_PARTICLES := "sparks"
+const BREATH_SCALE := 1.5
 ## The width of Bruchwelle's ring furrow, around its radius (m).
 const RING_BAND_M := TerrainEdits.COLUMN_METRES
 ## A rim column dissolves only where its ground lies this close to the
@@ -139,6 +139,7 @@ func let_go() -> void:
 		body.finish()
 		fx.end_shield(false)
 		fx.end_charge()
+		fx.end_breath()
 		return
 	# The charge stops growing now; the hold stays tracked until the release
 	# resolves at its contact frame (or is cut short: `drop`).
@@ -181,10 +182,12 @@ func tick(delta: float, in_magic: bool) -> void:
 			# Out of breath: the last pulses due still land.
 			for pulse in range(spells.take_pulses(tool.actor(),int(cast.id))): _breathe(spec,str(cast.element),body.heading)
 			body.finish()
+			fx.end_breath()
 		return
 	match spec.kind:
 		"line": fx.charge(body.hand_point(),spec.charge_share(spells.held(tool.actor())),str(cast.element))
-		"shield": fx.shield(app.player.global_position,str(cast.element))
+		"shield": fx.shield(app.player.global_position,str(cast.element),body.heading)
+		"cone": fx.breath(body.hand_point(),body.heading,spec.value("reach_m"),spec.value("arc_deg"),app.player.global_position.y)
 
 ## A held spell ends without its effect (the tool rests, the mode changed, the
 ## body was taken): a charge is cancelled, a shield lowered.
@@ -204,6 +207,7 @@ func drop() -> void:
 	if tool.app!=null and tool.app.player!=null and tool.app.player.cast.active: tool.app.player.cast.finish()
 	fx.end_charge()
 	fx.end_shield(false)
+	fx.end_breath()
 
 ## The spell leaves the hand (PlayerCast's contact frame): the authority
 ## settles where and toward where, and the spell follows that release.
@@ -233,7 +237,7 @@ func _discharge(spec: SpellSpec, release: Dictionary) -> void:
 	var from: Vector3 = release.from
 	var to: Vector3 = from+(release.heading as Vector3)*spec.value("length_m")*share
 	fx.end_charge()
-	fx.beam(from,to,element)
+	fx.lightning(from,to,element)
 	var impacts := WorldImpacts.dealing(tool)
 	if impacts==null: return
 	# The line lies on the ground the figure stands on (blows reach one level).
@@ -321,7 +325,8 @@ func _breathe(spec: SpellSpec, element: String, heading: Vector3) -> void:
 		impacts.strike({"at":player.global_position,"reach":spec.value("reach_m"),"forward":heading,"arc_cos":cos(deg_to_rad(spec.value("arc_deg")*0.5)),
 			"damage":spec.value("damage"),"element":element,"effects":spec.riders_for(element),"status_mobs":true,"source":player,"player":false,
 			"name":spec.id,"weight":BREATH_WEIGHT,"ground":false})
-	_burst(player.global_position+heading*spec.value("reach_m")*0.5+Vector3.UP*PlayerCast.HAND_M,element,BREATH_PARTICLES,BREATH_SCALE)
+	# The fire itself is the shader's (SpellFx.breath); a few sparks fly off its tip.
+	_burst(player.global_position+heading*spec.value("reach_m")+Vector3.UP*PlayerCast.HAND_M,element,BREATH_PARTICLES,BREATH_SCALE)
 
 ## A burst of `preset` particles in `element`'s colours at `at`.
 func _burst(at: Vector3, element: String, preset: String, scale: float) -> void:

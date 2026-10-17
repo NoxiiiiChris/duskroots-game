@@ -19,7 +19,7 @@
    "kind": "line", "form": "burst", "element": "own", "cast": "charge",
    "move": {"hold": "slow", "release": "root"}, "slow_scale": 0.53,
    "casts_per_pool": 10, "cooldown_s": 2.0, "charge_s": 1.0, "min_share": 0.2,
-   "damage": 45.0, "length_m": 5.0, "width_m": 0.6, "push": 6.0
+   "damage": 45.0, "length_m": 8.0, "width_m": 0.6, "push": 6.0
   },
   "rift_shield": {
    "kind": "shield", "form": "aura", "element": "own", "cast": "charge",
