@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-10-16",
+  "updated": "2026-10-17",
   "title": "Duskroots roadmap",
   "subtitle": "From today to the closed Playtest (Spring 2027) and the alpha release",
   "summary": "Binding product plan (restructured with the user on 2026-09-30). This roadmap holds the order, status, exit criteria and open questions; the decisions and specifications behind each area live in Documentation/plan/ (section numbers of the former single-file plan kept). Every open design, gameplay, art or scope point is asked, not decided.",
@@ -195,7 +195,7 @@
         "5 Final check: every mob in every ground cover (snow and sand layers, grass, reeds, gravel) renders and acts like the player; no ramps or stacked rock forms remain.",
         "6 Mode wheel (user 2026-10-04): the rift tool's selection UI is rebuilt because the radial is overloaded (up to 37 entries in three rings at once). One wheel in the lower right corner replaces the mode strip, the three-ring radial (RMB / LT), the furnishing ring (G / L3) and the permanent matter list: a key switches the mode, the mouse wheel turns the entries of the active layer. Decided on a clickable HTML concept (tools/ui_concepts/hud_wheel/, served from the repo root by any static file server). Built 2026-10-09 on feature/a48-mode-wheel: ModeWheel (selection and rules), RiftToolWheel (facts and input), ModeWheelHud (the dial), CombatSymbols (replaced by AbilityIcons on 2026-10-11); the mode strip, the radial, the furnishing ring, the permanent matter list, the number keys and the old gem icons are gone. In main only after the user's word.",
         "7 Natural streams (user 2026-10-06): curved courses instead of right angles, confluences, wider rivers; the stream generator, the stream water of the mesher and the water fit audit move with it.",
-        "8 Global build rework (user 2026-10-16: the last package of A4.8, before A4.9): building as a whole works the way the tool Graben does (decided 2026-10-09: aimed at the surface it starts on, dragged to its length, lassoed areas); building inside tunnels (plates and pieces learn the hollows: StructureAuthority.runs), structures remembered in caves, the recipes and building materials of the cave ores. Concept and mockups first, every open question to the user."
+        "8 Global build rework (user 2026-10-16: the last building package of A4.8, before A4.9; reshaped by the user on 2026-10-17, decision \"Global build rework\"): building made intuitive after Minecraft, Core Keeper, Terraria, Rust and Garry's Mod: left places, right breaks, holding and dragging paints a row, one band in the mode wheel like a hotbar, 0.5 m blocks and block shapes, breaking single blocks everywhere (niches and holes at any height, in tunnels and caves too), building inside tunnels, caves remembering built things and finds, the cave ores' blocks and recipes. Concepts tools/ui_concepts/build_rework/ (index.html, house.html). The house kit (modular houses, automatic roofs, upgrades, blueprints) is the phase A4.85 of its own. Builds after cave waters is in main."
       ],
       "decisions": [
         "Lava behaves like water everywhere: digging diverts it, dug pits fill with it and it flows on, channels from lava lakes carry it, no damming; a dug channel can lead lava out of the ash field.",
@@ -240,7 +240,8 @@
         "Tunnels, package 3 built (2026-10-15; details in world.md §3.2 and rift-tool.md §4.2): the work Graben is the third work on the layer Werk (symbol work_dig, approved by the user). It aims into the ground: a wall face (cliffs and cave walls), a tunnel's floor, wall or ceiling, or open ground; the crystal sits on the aimed wall, its tip turned into the face (user: fits). A straight drag is a corridor toward the cursor, 1.0, 1.5 or 2.0 m wide, with five slopes; a closed loop is a chamber on the start's floor. Width and slope are kept for the next stroke, and a stroke started on open ground starts with the steepest slope down (user 2026-10-15). Preview C: the floor's track with a gold rim and a frame of standing height every metre (user: fits). Cost (user 2026-10-15): the hollow's real volume on the surface (2.5 m a column); in a cave every dissolved column, by Graben or Dissolve, costs and yields at most 2 m. Props on a column that breaks through are dissolved with the stroke, the others stay on the intact roof. Shape and Dissolve leave out columns whose stroke level lies inside a tunnel. The frame a Graben result is applied in was read on the renderer (2026-10-16): no compile in play; a corridor's click 15.8 ms, a break-through's 18.1 ms, the largest lasso chamber's (1024 columns) 68.1 ms, after the cut's materials and the lasso fill lost their per-level and per-cell work (same results) 34.7 and 33.6 ms; the user accepted it.",
         "Caves, finds and mobs (user 2026-10-10; built the same day): finds are placeholders with a sign until their props come through the Blender pipeline; ore veins 2-3 / 4-6 / 8-12 per cave by tier, 4-16 units each, a mined vein never comes back; copper everywhere, iron never on the first storey, silver rare and deep, Dämmererz only at the bottom of hard caves; the four ores are ingredients for now (not buildable); light islands are crystals, fungi, plants, lamps, Dämmererz veins and the way back's gate; creatures per cave: Kiesel-Molch 1-2 / 2-3 / 3-4, Erzknacker 0-1 / 1-2 / 2-4, Hohlspinne 0 / 2-3 / 4-6, Glimmfalter swarms 1 / 1-2 / 2-3, none in the arrival hall; a defeated cave mob is gone for the visit and back after a game day at the earliest.",
         "Underground water and lava (user 2026-10-16, on in-engine captures artifacts/underground_water; details in world.md §3.2): water and lava enter tunnels by every rule of the water model (a break-through under water and a mouth dug into a bank are no longer refused; the liquid fills the tunnel up to the level of what feeds it, a lake as an unlimited source, and runs out of a lower mouth); a tunnel flooded to its ceiling is waded through like a deeply flooded pit on the surface (swimming comes with the movement package); a tunnel's liquid takes the land's own surfaces and fill animation (\"passt so\"). The model walks places (a column's open top and each hollow, TerrainWaterPlaces), joined where their air overlaps; a fill takes the source's own pools under its surface that stand as high into the pit (a dip and a bump fill through). Caves get their own waters (underground lakes, lava pools, springs) in a package of their own after this one; lava's light underground is decided and measured there.",
-        "A4.8 order (user 2026-10-16): cave waters (underground lakes, lava pools, springs, lava's light in caves; its own package since 2026-10-16) comes before the global build rework (part 8), which stays the phase's last building package, then the phase end. Both start their concept and mockups at once, while the creature spawn sites and the Riss-Sog leftovers still run; neither changes game code before those two are in main, cave waters builds first and the build rework after it."
+        "A4.8 order (user 2026-10-16): cave waters (underground lakes, lava pools, springs, lava's light in caves; its own package since 2026-10-16) comes before the global build rework (part 8), which stays the phase's last building package, then the phase end. Both start their concept and mockups at once, while the creature spawn sites and the Riss-Sog leftovers still run; neither changes game code before those two are in main, cave waters builds first and the build rework after it.",
+        "Global build rework (user 2026-10-17, on the clickable concepts tools/ui_concepts/build_rework/index.html and house.html; supersedes the gesture rows of 2026-10-09 (\"building as a whole is then reworked in that way\") and the wheel's build layers of 2026-10-04): building is made intuitive after Minecraft, Core Keeper, Terraria, Rust and Garry's Mod, with little text. Left places, right breaks; holding and dragging paints a row at the height the stroke started. One band in the mode wheel like a hotbar (blocks, block shapes, house pieces, furniture, tools); the layers Werk, Vorlage, Material, Bauten and Einrichten go and right click no longer switches a layer in Bauen. Blocks are 0.5 m cubes set on the face aimed at (on top or beside); the templates become block shapes (half block, stair step, slope; step and slope rise away from the figure); levelling and the lasso go. Breaking works everywhere like Minecraft: single blocks out of any face, niches and holes at any height, in tunnels and caves too; Graben stays as the quick tool for corridors and chambers. Support as today (checked when placed, at most 6 m overhang, nothing collapses). Houses come from a modular kit, its own phase A4.85 (user: two parts): drag a footprint for foundation, floor and walls round it, dragged over a house for the next storey; a wall clicked swaps to a door or window; single walls paint along the 2 m edges; roofs are automatic over a house (gable, hip, shed chosen first), any footprint of rectangles with roofs crossing in a valley where parts meet; a hammer upgrades pieces (walls planks, half-timbered, stone, then ore tiers; roofs thatch, shingle, tile, slate, then copper), the roof colour chosen freely with a brush entry in the band at no cost; a piece broken returns everything invested. The old house pieces (door, window, roof forms, plates as roofs) leave the band; what is built stays in the saves and keeps loading. Gable and hip roofs are refused under every rock roof (caves and tunnels), flat roofs and plates stay allowed. Surface tunnels count as surface: rift core and home are allowed on the own plot (a room of rock or kit walls, a ceiling and a door); caves keep neither. Water never dams: in a tunnel it flows on through built things. Caves remember built things and finds (blocks, pieces, ore veins, crystals, fungi) in the same cold grey; surface tunnels get a memory later. Ores give upgrade tiers and one block each: copper the copper roof (verdigris later), iron iron-bound walls and doors, silver window and ornament fittings, Dämmererz the Dämmerstein, the highest wall tier, whose violet veins cast real light (limited like the lamps, read before the merge). The six buildings of the old 3D library become blueprints for players (a whole house set as a ghost and built piece by piece with material) and for the villages of A7.5."
       ],
       "exit": [
         "Spike with captures per form and cave mockups approved by the user before the build.",
@@ -280,6 +281,10 @@
           "label": "A4.8 log (on its branch until merged)",
           "path": "Documentation/progress/alpha-a48-depth-water.md",
           "pending": true
+        },
+        {
+          "label": "Build rework decisions (§4.3)",
+          "path": "Documentation/plan/rift-tool.md#43-build-rework-user-2026-10-17"
         }
       ]
     },
@@ -291,10 +296,44 @@
       "summary": "No longer a phase of its own: the caves are part 4 of A4.8."
     },
     {
+      "id": "A4.85",
+      "name": "House kit",
+      "status": "planned",
+      "when": "after A4.8, before A4.9 (user 2026-10-17)",
+      "summary": "Houses drawn from modular pieces instead of blocks, upgraded with a hammer; the same kit and blueprints later generate the houses of villages and other sites (A7.5). Built on the forms, measures and rules of the Codex-era 3D library game/art/3d (unused in the game), rebuilt in Blender in the game's pixel look. Concept: tools/ui_concepts/build_rework/house.html.",
+      "parts": [
+        "1 Kit pieces in Blender (user 2026-10-17: take the library's forms and rules and add what is missing): the 2 m grid, 2.5 m storeys (the tunnel height), 0.2 m walls, 0.3 m foundation, door 1.0 x 2.1 m, window 0.9 x 1.0 m with a 1.1 m sill, roofs at 40 degrees with 0.35 m eaves; wall families planks, half-timbered and stone with door and window variants, foundations, corner posts, gables, ridge, chimney, deck, stairs, balcony, awning, shutters; new: an arched door, a jettied upper storey, ridge ends, ore tiers. Low-poly with pixel textures on the terrain's texel grid in the palette of the user's references (art/references/inspo/village_houses); a capped variant of every wall for the cutaway. A builder under tools/blender_pixel/ derived from game/art/3d/tools/dr; the old library stays untouched as the source.",
+        "2 Kit runtime: a catalogue of piece definitions (Resources, stable kind ids, sockets, tiers with mesh, cost and collision boxes), placements as integer records in the structure layer (base elevation, storey, canonical edges, stable ids) in a new region envelope version beside the old records (old saves keep loading, nothing converted silently), merged chunk meshes per material through WorldJobs, doors apart, merged box collision, rooms, cutaway, support, plot protection, undo and costs extended to the kit.",
+        "3 Drawing houses: footprint drag (foundation, floor, walls), storeys, wall swaps to door and window, single walls along the edges, automatic roofs (gable, hip, shed; footprints of rectangles with crossing roofs and valleys), the hammer (walls planks, half-timbered, stone, ore tiers; roofs thatch, shingle, tile, slate, copper), the roof colour brush, everything invested returned.",
+        "4 Blueprints: the six buildings of the library (farmhouse, barn, stable, storage, workshop, windmill) as versioned blueprints; a blueprint is set as a ghost and built piece by piece; the villages of A7.5 use the same records."
+      ],
+      "decisions": [
+        "House kit (user 2026-10-17, see A4.8 decision \"Global build rework\"): the library's forms and rules rebuilt in the pixel look and extended; 2 m grid; footprint drag plus details; automatic roofs with the form chosen first; tiers walls planks, half-timbered, stone, ore and roofs thatch, shingle, tile, slate, copper with a free roof colour; everything invested returned; the old house pieces leave the band, built ones keep loading; blueprints for players and villages; its own phase after A4.8, before A4.9."
+      ],
+      "exit": [
+        "Every kit piece approved by the user on captures in the game's camera and light, in every tier.",
+        "A house drawn, storeyed, roofed, upgraded and broken in the game; rooms, home, cutaway and undo hold; old saves load unchanged.",
+        "A blueprint built piece by piece; the apply frames read on the renderer."
+      ],
+      "open": [
+        "Costs per piece and tier (start values for balancing); the look of every tier on captures; which furniture and decoration snap to the kit (wall shelf, pictures on walls); the A7.5 footprint generator."
+      ],
+      "links": [
+        {
+          "label": "House kit decisions (§7.3)",
+          "path": "Documentation/plan/base-and-housing.md#73-house-kit-user-2026-10-17"
+        },
+        {
+          "label": "Build rework decisions (§4.3)",
+          "path": "Documentation/plan/rift-tool.md#43-build-rework-user-2026-10-17"
+        }
+      ]
+    },
+    {
       "id": "A4.9",
       "name": "Magic and ash biomes: the rest",
       "status": "next",
-      "when": "directly after A4.8 (user 2026-09-30)",
+      "when": "after A4.85 (house kit; user 2026-10-17), which follows A4.8",
       "summary": "Finish the two biomes of the package decided on 2026-09-30; mockups first. Much is done already (see below); the phase adds what is missing.",
       "parts": [
         "Already done, ash: ash fields in the stone mountains with uneven ground, lava streams, lakes and falls on the stream system, glowing cracks, the ash ground look, the Glutkäfer and Basalt as a material (fragment mobs, merged 2026-09-30), and the ash-field ground cover (a thin ash layer with prints, slag with embers, charred scrub; user 2026-10-01).",

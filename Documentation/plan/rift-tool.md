@@ -87,3 +87,32 @@ zoom on Ctrl / Cmd + wheel has actions of its own (`zoom_wheel_in`,
 `zoom_out`; a plain wheel never zooms, also with bindings saved before the
 wheel. Open: the wheel's own sounds (sound backlog) and the controls page of
 A4.95, which makes the wheel's actions rebindable.
+
+### 4.3 Build rework (user, 2026-10-17)
+
+Decided on the clickable concepts `tools/ui_concepts/build_rework/`
+(`index.html`: blocks and the band; `house.html`: the house kit with the real
+modules of `game/art/3d`; served from the repo root by any static file server)
+after the user's wish that building feels as intuitive as in Minecraft, Core
+Keeper, Terraria, Rust and Garry's Mod, with little text. For the mode Bauen it
+supersedes the layers and the right-click layer switch of §4.2, the templates
+and the lasso of §4.1, the row "building as a whole is reworked the way Graben
+works" of 2026-10-09 and the first concept's grammar of the same morning. Fight,
+magic and binding keep §4.2. Built in A4.8 part 8; the house kit is the phase
+A4.85 (base and housing §7.3).
+
+| Topic | Decision |
+|---|---|
+| Principle | **Mix**: terrain and free building in blocks (Minecraft, Core Keeper), houses from snapping kit pieces (Rust; §7.3) |
+| Mouse | **Left places, right breaks** |
+| Selection | **One band** in the wheel like a hotbar: blocks, block shapes, house pieces, furniture and tools (hammer, roof brush, Graben); the mouse wheel turns it; no layers in Bauen |
+| Block | A **0.5 m cube** (one column, two steps), set on the face aimed at: on a top it stands on it, on a side face beside it at that height |
+| Dragging | Holding and dragging **paints a row** at the height the stroke started (every cell passed); a right drag breaks a row the same way |
+| Templates | Become **block shapes**: half block, stair step, slope (step and slope rise away from the figure); levelling and the lasso go |
+| Breaking | **Everywhere like Minecraft**: single blocks out of any face, niches and holes at any height, in tunnels and caves too; Graben stays the quick tool for corridors and chambers (§4.2) |
+| Support | As today: checked when placed (at most 6 m overhang), nothing collapses later |
+| Under rock | Gable and hip roofs are refused under every rock roof (caves and tunnels); flat roofs and plates stay allowed |
+| Water | Never dams: in a tunnel the water flows on through built things |
+| Cave memory | Caves remember built things and finds (blocks, kit pieces, ore veins, crystals, fungi) in the same cold grey as the ground; surface tunnels get a memory later |
+| Ores | Each ore gives a block for free building and upgrade tiers of the house kit (§7.3) |
+| Technical direction (orchestrator, with Codex's review, 2026-10-17) | Placed blocks are **structure records** (plates two steps thick), never terrain columns: removing one keeps the ground and any tunnel below. Breaking natural ground lowers a column's top or opens a hollow span of 0.5 m (a niche) in the tunnel layer. `StructureAuthority.runs` subtracts hollows before it adds plates; water, cover, props, tunnels and undo learn the blocks. The press face, its normal and height are captured once and shared by preview and intent. The roof refusal moves from the wheel into the authority. `rift_tool.gd` (591 lines) is split before it grows |

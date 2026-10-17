@@ -26,7 +26,7 @@ test, then the alpha release (Steam Playtest app, date open).
 ## In progress
 
 - A4.8: caves with discovery, the way through a rift, finds (placeholders), light islands, wall spots and own mobs
-  built (world.md §3.2), the earth and the flame elemental on their test stage (v1 each; flame with shader fire, play test passed 2026-10-15), three cave creatures in the game (play test open); tunnels: hollow layer, bodies, view, light and the tool Graben built (3 of 3; Graben accepted with its apply frame read and in `main` since 2026-10-16); underground water and lava in tunnels in `main` since 2026-10-16 (`e9a17a122`: the water model walks the hollows, looks and rules approved on captures); running: creature spawn sites and the Riss-Sog leftovers; then cave waters, the global build rework (part 8) and the phase end (user 2026-10-16; cave waters and the build rework plan in parallel from 2026-10-16).
+  built (world.md §3.2), the earth and the flame elemental on their test stage (v1 each; flame with shader fire, play test passed 2026-10-15), three cave creatures in the game (play test open); tunnels: hollow layer, bodies, view, light and the tool Graben built (3 of 3; Graben accepted with its apply frame read and in `main` since 2026-10-16); underground water and lava in tunnels in `main` since 2026-10-16 (`e9a17a122`: the water model walks the hollows, looks and rules approved on captures); running: creature spawn sites and the Riss-Sog leftovers; then cave waters, the global build rework (part 8; decided 2026-10-17 on clickable concepts: Minecraft-like blocks, left places and right breaks, one band, breaking everywhere; rift-tool.md §4.3) and the phase end (user 2026-10-16; cave waters and the build rework plan in parallel from 2026-10-16).
 - A4.95 menu codex: menus, settings, loading, element symbols in `main`
   (2026-10-09); open: controls (after the wheel), world prewarm, final check.
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
@@ -43,7 +43,7 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## Next
 
-A4.9 (rest of the magic and ash biomes, mockups first), the movement package (swim, pull-up, glide) after A4.8,
+A4.85 the house kit (modular houses from the old 3D library rebuilt in the pixel look, automatic roofs, hammer upgrades, blueprints; base-and-housing.md §7.3), A4.9 (rest of the magic and ash biomes, mockups first), the movement package (swim, pull-up, glide) after A4.8,
 then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Open points

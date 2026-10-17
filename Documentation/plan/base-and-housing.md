@@ -123,3 +123,26 @@ approved the same day):
 | Chest look | The **A4 plot chest gets the look of the user's reference chest** (rounded lid, metal bands) in C+, four rotations, lid open/closed; its function stays (storage feeding building and fusion). Built with furniture batch 2 |
 | New furnishing and props (user picks) | In C+, real metric sizes, checked on the prop stage; costs, unlocks and comfort kinds asked per batch. **Batch 2**: shelf, rug, plant, picture, lantern, crystal lamp, rift shelf and the new chest look. **Batch 3 (inside)**: barrels and crates, round table and stool, candles and bottles (need a new function: decoration standing on furniture tops), signposts, hanging sign and notice board, fireplace/stove (warm light, embers, strong comfort), wardrobe and wall shelf, herb bundles and cauldron (rift shimmer), workbench and tool wall. **Batch 4 (plot outside)**: raised beds and flower boxes, wood pile, hay bales and wheelbarrow, well and trough, bench and scarecrow (rift-crystal eyes). **World props (queue 4 continued)**: fallen logs, stumps and mushroom clusters; flowers and ferns in the ground cover per biome; fireflies at night and butterflies by day (light particles); rift shard fields with a soft shimmer |
 | Villages and NPCs | **Own phase after A7** ("A7.5 Villages and NPCs", own question round): generated villages with NPCs, houses and market stalls after the user's references (`art/references/inspo/village_houses/`, `market_stalls/`); NPCs need AI, dialogue/trade and the A5 network. House and stall looks come earlier as C+ mockups |
+
+### 7.3 House kit (user, 2026-10-17)
+
+Houses are drawn from modular pieces instead of blocks and upgraded with a
+hammer; the same kit and its blueprints later generate the houses of villages
+and other sites (A7.5). Decided on the concept `tools/ui_concepts/build_rework/house.html`
+(the real modules of the old library, a pixel preview). Its own phase A4.85,
+after A4.8 and before A4.9 (user). The build controls are in rift-tool §4.3.
+
+| Topic | Decision |
+|---|---|
+| Basis | The Codex-era 3D library `game/art/3d` (unused in the game): 29 modules on a 2 m grid composing six buildings (`tools/dr/modules.py`, `buildings.py`, `spec.py`). **Its forms, measures and rules are kept and rebuilt in Blender in the game's pixel look** (pixel textures on the terrain's texel grid, the palette of `art/references/inspo/village_houses`); missing pieces are added (arched door, jettied upper storey, ridge ends, ore tiers). The library stays untouched as the source |
+| Measures | 2 m grid; storey 2.5 m (the tunnel height); wall 0.2 m; foundation 0.3 m; door 1.0 × 2.1 m; window 0.9 × 1.0 m with a 1.1 m sill; roof 40°, eaves 0.35 m; the library's corner rule (front and back walls own the corners, a corner post covers the seam) |
+| Drawing | **Drag a footprint**: foundation, floor and walls round it; dragged over a house: the next storey; a wall clicked with door or window swaps it; single walls paint along the 2 m edges |
+| Footprints | Any shape of rectangles (L, T, U); every rectangle gets its roof and crossing roofs meet in a valley (cross gables as in the references) |
+| Roofs | **Automatic** over a house: gable, hip or shed, chosen before; gables, ridge, eaves and corners derived |
+| Upgrades | **Hammer**, cost = the difference: walls planks → half-timbered → stone → ore tiers; roofs thatch → shingle → tile → slate → copper (verdigris later); the **roof colour** (red, blue, violet, green …) is chosen freely with a brush entry in the band, at no cost |
+| Refund | A piece broken returns everything invested (its base and every upgrade), as dissolving a piece does today |
+| Old pieces | Door, window, roof forms and plates as roofs leave the band; what is built stays in the saves and keeps loading |
+| Tunnels | Surface tunnels count as surface: rift core and home on the own plot (a room of rock or kit walls, a ceiling and a door); caves keep neither (§7.1) |
+| Ores | Copper: the copper roof; iron: iron-bound walls and doors; silver: window and ornament fittings; Dämmererz: **Dämmerstein**, the highest wall tier, with violet veins that cast real light (limited like the lamps, read before the merge); each ore also gives a block |
+| Blueprints | The library's six buildings (farmhouse, barn, stable, storage, workshop, windmill) become versioned blueprints for players and villages: set as a ghost, built piece by piece with material |
+| Technical direction (orchestrator, with Codex's review, 2026-10-17) | A catalogue of piece definitions as Resources (stable kind ids, sockets, tiers with mesh, cost and collision boxes). GridMap rejected: walls sit on cell edges, several pieces share a cell, and the state stays in the structure layer. Placements are integer records (base elevation, storey, canonical edge, stable id) in a new region envelope version beside the old records; nothing is converted silently. Rendering starts with merged chunk meshes per material through WorldJobs (MultiMesh per piece mesh weighed against it), doors apart, merged box collision keeping the floor and piece masks, capped wall variants for the cutaway. Rooms, support, cutaway, plot protection, undo and water read one shared spatial query over old and new records. The Blender builder lives under `tools/blender_pixel/`, derived from `game/art/3d/tools/dr` |
