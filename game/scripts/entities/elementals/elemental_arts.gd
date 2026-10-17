@@ -9,7 +9,12 @@ extends RefCounted
 ## Simulation only, plain state. One class per element beside this one.
 
 var actor: ElementalActor
-var fight: ElementalFight
+## Its fight, which owns it: held weakly, so the two never keep each other
+## (and their scripts) alive once the fight is let go.
+var fight: ElementalFight:
+	get: return _fight.get_ref() as ElementalFight if _fight!=null else null
+	set(value): _fight = weakref(value) if value!=null else null
+var _fight: WeakRef
 
 ## The arts of `element` (null: that element is not in the game yet).
 static func of(element: String, owner_actor: ElementalActor, owner_fight: ElementalFight) -> ElementalArts:

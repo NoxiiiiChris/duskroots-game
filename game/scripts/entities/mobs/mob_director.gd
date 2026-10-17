@@ -76,6 +76,8 @@ var companion: Moosling
 var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
 ## Glutkaefer, Eisschnepfe, Kiesel-Molch (fragment mobs, 2026-09-29).
 var fragments := FragmentSpawner.new()
+## A cave's slime groups and its chamber's warden (null in the overworld).
+var residents: CaveResidents
 ## Loads a creature's frames on threads before its first spawn.
 var frame_loader := CreatureFrameLoader.new()
 ## The kinds the chunks round the streaming centre plan, owned ahead of
@@ -104,6 +106,11 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	fragments.name = "Fragments"
 	fragments.configure(self)
 	add_child(fragments)
+	if world.cave!=null:
+		residents = CaveResidents.new()
+		residents.name = "Residents"
+		residents.configure(self)
+		add_child(residents)
 	frame_loader.name = "FrameLoader"
 	frame_loader.builders[Moosling.DATA_ROOT] = [Moosling.build_library,Moosling.adopt_library]
 	for fox_root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
@@ -112,9 +119,11 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	# What spawns in the tick it is called for is loaded from the mounting
 	# on: a cave's whole plan (WorldSpaces waits for it before the player is
 	# let in) and a saved companion's Moosling.
-	if world.cave!=null: _ahead = FragmentSpawner.plan_roots(cave_plan)
+	if world.cave!=null:
+		_ahead = CaveResidents.roots(cave_plan,world.cave,residents.chamber)
+		CaveResidents.ask(frame_loader,cave_plan,world.cave,residents.chamber,self,AHEAD_ROLE,residents.on_loaded)
 	elif authority!=null and not authority.state.is_empty() and not authority.companion().is_empty(): _ahead = [Moosling.DATA_ROOT]
-	if not _ahead.is_empty(): frame_loader.request(_ahead,func() -> void: pass,self,AHEAD_ROLE)
+	if world.cave==null and not _ahead.is_empty(): frame_loader.request(_ahead,func() -> void: pass,self,AHEAD_ROLE)
 	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
 	var space := world.get_world_3d()
 	ground = func(x: float, z: float, from_y: float) -> Dictionary:
@@ -256,7 +265,7 @@ func chunk_plan(key: String, coord: ChunkCoord) -> Array[Dictionary]:
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	# A cave holds what its plan names, nothing of the overworld's.
 	if world.cave!=null:
-		fragments.on_cave_resident(key,coord)
+		residents.on_resident(key,coord)
 		return
 	for entry: Dictionary in chunk_plan(key,coord):
 		var spawn: Callable = entry.spawn
@@ -275,8 +284,9 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 ## lets the player in as soon as the cave is ready. `owner` keeps them under
 ## `role` until it drops it (the cave is left) or is freed.
 static func ask_cave_libraries(owner_app: Node, seed: WorldSeed, layout: CaveLayout, owner: Object, role: String) -> void:
-	var roots := FragmentSpawner.plan_roots(CaveSpawns.plan(seed,CaveFinds.create(seed,layout)))
-	if not roots.is_empty(): CreatureFrameLoader.of(owner_app).request(roots,func() -> void: pass,owner,role)
+	var finds := CaveFinds.create(seed,layout)
+	var chamber := CaveChamber.of(seed,finds)
+	CaveResidents.ask(CreatureFrameLoader.of(owner_app),CaveSpawns.plan(seed,finds),layout,chamber,owner,role)
 
 ## The libraries a group of Slimes of these elements needs before it spawns
 ## (the plain Slime's is loaded): each form's, and that of the lump a Slime
@@ -297,7 +307,7 @@ static func group_roots(site: Dictionary, biome: String) -> Array[String]:
 
 ## Whether the libraries asked for at the mounting are loaded.
 func creatures_loaded() -> bool:
-	return _ahead.all(frame_loader.loaded)
+	return _ahead.all(frame_loader.loaded) and (residents==null or residents.loaded)
 
 ## The world start's creature libraries as (done, total): a source of the
 ## load's warm-up phase (App adds the director), so the world is revealed
@@ -499,6 +509,7 @@ func _on_chunk_evicted(key: String) -> void:
 	chunk_spawns.erase(key)
 	celestial_chunks.erase(key)
 	fragments.on_evicted(key)
+	if residents!=null: residents.on_evicted(key)
 	# Its kinds are no longer kept for it; a kind no other chunk plans goes after the grace.
 	CreatureLibraries.disown_role(self,CHUNK_ROLE+key)
 
@@ -571,6 +582,7 @@ func noise(at: Vector3, materials: Array) -> void:
 func clear() -> void:
 	ahead.clear()
 	fragments.clear()
+	if residents!=null: residents.clear()
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.motion.queue_free()
 	brains.clear()

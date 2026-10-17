@@ -73,6 +73,10 @@ var tier := 0
 ## crystals and its creatures (CaveFinds, the cave creatures).
 var id := ""
 var element := ""
+## The rift's ground point in the overworld (x, z in m), set by the space
+## that opens the cave (WorldSpaces); it shapes no rock: a cave slime's level
+## is the one a slime would have there (CaveResidents). Zero when unknown.
+var origin := Vector2.ZERO
 ## [{kind, slot, centre (m), radius (m), level (steps), storey, phase, lobes}]
 ## in build order; rooms[0] is the arrival hall.
 var rooms: Array[Dictionary] = []
