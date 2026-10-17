@@ -6,7 +6,9 @@ extends SceneTree
 ##   chamber_heap   the pillars and the warden resting as a heap (held)
 ##   chamber_close  the same, closer
 ##   chamber_awake  the warden put together, a few seconds after waking
-## Usage: Godot --path game --script res://tests/capture_cave_chamber.gd -- [--element=earth] [--tier=1|2] [--tag=<name>]
+## With --lit an unshadowed review light hangs over the chamber (the cave is
+## near black: the pillars' look reads in it; never part of the game).
+## Usage: Godot --path game --script res://tests/capture_cave_chamber.gd -- [--element=earth] [--tier=1|2] [--lit] [--tag=<name>]
 ## Writes artifacts/caves/<tag>_<shot>.png (1280x800).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
@@ -20,6 +22,10 @@ const CLOSE_ZOOM := 14.5
 ## Seconds the warden takes to put itself together before the last shot.
 const AWAKE_SECONDS := 3.5
 const VISIT_LIFT := 0.2
+## The review light: its height over the chamber's floor (m), reach and energy.
+const LIT_HEIGHT := 5.0
+const LIT_RANGE := 16.0
+const LIT_ENERGY := 2.5
 const VISIT_SECONDS := 60
 
 var app: Node
@@ -32,10 +38,12 @@ func _initialize() -> void:
 func run() -> void:
 	var element := "earth"
 	var tier := 1
+	var lit := false
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--element="): element = argument.trim_prefix("--element=")
 		elif argument.begins_with("--tier="): tier = clampi(int(argument.trim_prefix("--tier=")),1,2)
 		elif argument.begins_with("--tag="): tag = argument.trim_prefix("--tag=")
+		elif argument=="--lit": lit = true
 	root.size = VIEWPORT
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	directory = ProjectSettings.globalize_path("res://../artifacts/caves")
@@ -84,6 +92,13 @@ func run() -> void:
 		hold.call()
 		await physics_frame
 	var warden: Node = residents.warden
+	if lit:
+		var lamp := OmniLight3D.new()
+		lamp.omni_range = LIT_RANGE
+		lamp.light_energy = LIT_ENERGY
+		lamp.shadow_enabled = false
+		lamp.position = Vector3((chamber.centre as Vector2).x,float(chamber.level)*CaveLayout.STEP+LIT_HEIGHT,(chamber.centre as Vector2).y)
+		app.world_root.add_child(lamp)
 	app.focus = Vector3((chamber.centre as Vector2).x,float(chamber.level)*CaveLayout.STEP,(chamber.centre as Vector2).y)
 	await _shoot("chamber_heap")
 	var zoom: float = app.zoom_target
