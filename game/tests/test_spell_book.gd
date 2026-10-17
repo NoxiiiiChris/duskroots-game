@@ -66,6 +66,7 @@ func run() -> void:
 	_check_charge()
 	_check_shield()
 	_check_breath_and_wave()
+	_check_kinds()
 	_check_setting()
 	_check_wheel()
 	_check_hands()
@@ -360,7 +361,25 @@ func _check_breath_and_wave() -> void:
 	var held_s := breath.value("tick_s")*4.0+FRAME+ticks*FRAME
 	check(not spells.holding(ACTOR,id) and absf(held_s-breath.value("max_hold_s"))<=FRAME*1.5,"it runs out after its longest hold (%.2f s)" % held_s)
 	check(spells.cooldown_left(ACTOR,"ember_breath")>0.0,"and cools down")
-	check(spells.take_pulses(ACTOR,id)>0 and spells.take_pulses(ACTOR,id)==0,"the pulses due when it ran out still land, once")
+	var cone := SpellKinds.of(breath) as ConeSpell
+	check(cone.landing(spells,ACTOR,id,Spell.End.BROKEN)>0 and cone.landing(spells,ACTOR,id,Spell.End.BROKEN)==0,"the pulses due when it ran out still land, once")
+	_drain(spells,breath.cooldown_s+FRAME)
+	var vitals := world.player_vitals(ACTOR)
+	var starved := spells.begin(ACTOR,"ember_breath","",Vector3.ZERO,Vector3.RIGHT)
+	var starved_id := int(starved.cast.id)
+	_drain(spells,breath.value("tick_s")*2.0+FRAME)
+	vitals.rift_energy = 0.0
+	spells.tick(ACTOR,breath.value("tick_s"))
+	check(not spells.holding(ACTOR,starved_id) and cone.landing(spells,ACTOR,starved_id,Spell.End.BROKEN)==2,"a tick the pool cannot pay ends it and brings no pulse")
+	vitals.rift_energy = vitals.rift_energy_max
+	_drain(spells,breath.cooldown_s+FRAME)
+	var dropped := spells.begin(ACTOR,"ember_breath","",Vector3.ZERO,Vector3.RIGHT)
+	var dropped_id := int(dropped.cast.id)
+	check(spells.release(ACTOR,dropped_id,Vector3.ZERO,Vector3.RIGHT).reason==SpellAuthority.REFUSED_INVALID and spells.holding(ACTOR,dropped_id),
+		"a breath is lowered, never released, and goes on")
+	_drain(spells,breath.value("tick_s")*2.0+FRAME)
+	cone.drop_cast(spells,ACTOR,dropped_id)
+	check(cone.landing(spells,ACTOR,dropped_id,Spell.End.DROPPED)==0 and spells.take_pulses(ACTOR,dropped_id)==0,"a dropped breath lands no pulse, and its due ones are gone")
 	var wave := SpellBook.spec("break_wave")
 	var far := Vector3(30.0,0.0,0.0)
 	var cast := spells.begin(ACTOR,"break_wave","",Vector3.ZERO,far)
@@ -382,8 +401,29 @@ func _check_breath_and_wave() -> void:
 	spells.retire_dissolve(ACTOR)
 	check(not spells.take_dissolve(ACTOR,"spell_3"),"a retired grant pays nothing (its intent was refused or done)")
 	var flat := func(_column: Vector2i) -> int: return 8
-	var ring := RiftToolMagic.ring_targets(Vector3(10.0,0.0,10.0),wave.value("radius_m"),RiftToolMagic.RING_BAND_M,flat)
+	var ring := RingSpell.ring_targets(Vector3(10.0,0.0,10.0),wave.value("radius_m"),RingSpell.BAND_M,flat)
 	var on_rim := ring.all(func(cell: Array) -> bool:
 		var away := (Vector2(float(cell[0]),float(cell[1]))+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES-Vector2(10.0,10.0)
-		return absf(away.length()-wave.value("radius_m"))<=RiftToolMagic.RING_BAND_M*0.5 and int(cell[2])==7)
+		return absf(away.length()-wave.value("radius_m"))<=RingSpell.BAND_M*0.5 and int(cell[2])==7)
 	check(ring.size()>30 and on_rim,"the furrow is the rim of its circle, one step down (%d columns)" % ring.size())
+
+## The class structure (user 2026-10-17): every kind of the data has its class
+## below Spell, on the right base, and the base decides start cost, cooldown
+## and whether a cast is held or released.
+func _check_kinds() -> void:
+	var bases := {"bolt":InstantSpell,"slam_area":InstantSpell,"ring":InstantSpell,"line":ChargedSpell,"shield":HeldSpell,"cone":HeldSpell}
+	for kind_id: String in SpellSpec.KINDS:
+		check(SpellKinds.has(kind_id),"the kind %s has a behaviour" % kind_id)
+	for id: String in SpellBook.ids():
+		var spec := SpellBook.spec(id)
+		var kind := SpellKinds.of(spec)
+		check(kind!=null and kind.spec==spec and is_instance_of(kind,bases[spec.kind]) and is_instance_of(kind,Spell),"%s behaves as its kind on its base" % id)
+		check(kind==SpellKinds.of(spec),"%s's behaviour is built once and shared" % id)
+		check(kind.held()==(spec.cast=="charge"),"%s is held exactly when it is charged" % id)
+		if is_instance_of(kind,InstantSpell):
+			check(kind.cools_at_start() and kind.start_cost(100.0)>0.0 and kind.releasable(),"%s pays and cools at its start" % id)
+		else:
+			check(not kind.cools_at_start() and kind.start_cost(100.0)==0.0,"%s pays nothing at its start and cools at its end" % id)
+		check(kind.releasable()==not is_instance_of(kind,HeldSpell),"%s is released unless it is held" % id)
+		check(kind.answers_hits()==(spec.kind=="shield"),"only the shield answers hits (%s)" % id)
+	check(SpellKinds.of(null)==null and not SpellKinds.has("meteor"),"no spec or an unknown kind has no behaviour")

@@ -1,0 +1,54 @@
+class_name BoltSpell
+extends InstantSpell
+## A bolt (the element bolt, spells.md §2): a fast single projectile of the
+## cast's element, flown by an ElementBolt from the caster's pool. Its look is
+## the element's core, a runtime export of its own: without it the spell is
+## refused (art fails closed); its library is asked for ahead, owned by the
+## caster's tool, and a bolt flies only once it is loaded and one of the pool
+## is free. The pool is made when the spell is first prepared, never at a
+## contact frame (spells.md §7.1).
+
+## Bolts of a caster's pool: at most this many fly at once.
+const POOL := 8
+## Who owns the bolt's library while the tool may cast it (CreatureLibraries).
+const LIBRARY_ROLE := "spell_bolt"
+
+func blocked(_magic: RiftToolMagic, element: String) -> String:
+	return "" if ElementBolt.available(spec.element_for(element)) else DuskrootLocale.t("SPELL_NO_ART")
+
+func ready(magic: RiftToolMagic, element: String) -> bool:
+	var root := ElementBolt.root_of(spec.element_for(element))
+	var loader := CreatureFrameLoader.of(magic.tool.app)
+	if magic.bolt_library!=root or not loader.loaded(root) or loader.failed(root): return false
+	return magic.bolts.any(func(bolt: ElementBolt) -> bool: return is_instance_valid(bolt) and not bolt.visible)
+
+func prepare(magic: RiftToolMagic, element: String) -> void:
+	var element_id := spec.element_for(element)
+	if not ElementBolt.available(element_id): return
+	if magic.bolts.size()<POOL or not is_instance_valid(magic.bolts[0]): _fill_pool(magic)
+	var root := ElementBolt.root_of(element_id)
+	if magic.bolt_library==root: return
+	if not magic.bolt_library.is_empty(): CreatureLibraries.disown(magic.bolt_library,magic.tool,LIBRARY_ROLE)
+	magic.bolt_library = root
+	var roots: Array[String] = [root]
+	CreatureFrameLoader.of(magic.tool.app).request(roots,func() -> void: pass,magic.tool,LIBRARY_ROLE)
+
+func release(magic: RiftToolMagic, _cast: Dictionary, release: Dictionary) -> void:
+	for bolt: ElementBolt in magic.bolts:
+		if is_instance_valid(bolt) and not bolt.visible:
+			bolt.fire(magic.tool.app.player,release.from,release.heading,spec,str(release.element))
+			return
+
+## The pool's bolts, hidden and still, under the tool's world (again after a
+## world change freed them).
+func _fill_pool(magic: RiftToolMagic) -> void:
+	magic.bolts = magic.bolts.filter(func(bolt: ElementBolt) -> bool: return is_instance_valid(bolt))
+	if magic.tool.world==null: return
+	while magic.bolts.size()<POOL:
+		var fresh := ElementBolt.new()
+		fresh.name = "ElementBolt"
+		fresh.top_level = true
+		magic.tool.world.add_child(fresh)
+		fresh.visible = false
+		fresh.set_physics_process(false)
+		magic.bolts.append(fresh)

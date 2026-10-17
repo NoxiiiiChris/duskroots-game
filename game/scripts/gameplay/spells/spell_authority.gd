@@ -63,7 +63,8 @@ func begin(actor: String, spell_id: String, element: String, origin: Vector3, ta
 	var world := _world.get_ref() as DuskrootWorld
 	if spec==null or world==null: return _refuse(REFUSED_UNKNOWN)
 	if not unlocked: return _refuse(REFUSED_LOCKED)
-	if not spec.implemented(): return _refuse(REFUSED_COMING)
+	var kind := SpellKinds.of(spec)
+	if kind==null: return _refuse(REFUSED_COMING)
 	var vitals := world.player_vitals(actor)
 	if vitals==null or not vitals.alive(): return _refuse(REFUSED_DEAD)
 	if not origin.is_finite() or not target.is_finite(): return _refuse(REFUSED_INVALID)
@@ -75,10 +76,10 @@ func begin(actor: String, spell_id: String, element: String, origin: Vector3, ta
 	if cooldown_left(actor,spell_id)>0.0: return _refuse(REFUSED_COOLDOWN)
 	# A held spell is not dropped by starting another.
 	if bool(_pending.get(actor,{}).get("charge",false)): return _refuse(REFUSED_BUSY)
-	var charged := spec.cast=="charge"
+	var charged := kind.held()
 	if charged and vitals.rift_energy<=0.0: return _refuse(REFUSED_ENERGY)
-	if not world.spend_rift_energy(actor,spec.start_cost(vitals.rift_energy_max)): return _refuse(REFUSED_ENERGY)
-	if not charged: _cool(actor,spec)
+	if not world.spend_rift_energy(actor,kind.start_cost(vitals.rift_energy_max)): return _refuse(REFUSED_ENERGY)
+	if kind.cools_at_start(): cool(actor,spec)
 	var cast := {"id":_next_id,"actor":actor,"spell":spell_id,"element":cast_element,"origin":origin,"target":target,"at":world.elapsed}
 	_next_id += 1
 	_pending[actor] = cast.merged({"charge":charged,"held":0.0,"pulses":0,"pulse_left":spec.value("tick_s")})
@@ -96,28 +97,20 @@ func release(actor: String, cast_id: int, from: Vector3, heading: Vector3) -> Di
 	var flat := Vector3(heading.x,0.0,heading.z)
 	if not from.is_finite() or not flat.is_finite() or flat.length_squared()<=0.0001: return _refuse(REFUSED_INVALID)
 	if world.positions.has(actor) and (world.positions[actor] as Vector3).distance_to(from)>MAX_ORIGIN_OFFSET_M: return _refuse(REFUSED_INVALID)
-	var spec := SpellBook.spec(str(cast.spell))
-	# A shield is lowered, never released (`lower`).
-	if spec==null or spec.kind=="shield": return _refuse(REFUSED_INVALID)
-	var share := 1.0
-	if bool(cast.charge):
-		share = spec.charge_share(float(cast.held))
-		var vitals := world.player_vitals(actor)
-		if vitals==null or not world.spend_rift_energy(actor,spec.full_cost(vitals.rift_energy_max)*share):
-			_pending.erase(actor)
-			return _refuse(REFUSED_ENERGY)
-		_cool(actor,spec)
+	var kind := SpellKinds.of(SpellBook.spec(str(cast.spell)))
+	# A held spell is lowered, never released (`lower`).
+	if kind==null or not kind.releasable(): return _refuse(REFUSED_INVALID)
+	var release := {"id":cast_id,"spell":cast.spell,"element":cast.element,"from":from,"heading":flat.normalized(),"at":world.elapsed,"share":1.0}
+	# The kind settles the rest (a charge's share and cost, a ring's target).
+	var reason := kind.settle_release(self,world,actor,cast,release)
 	_pending.erase(actor)
-	var release := {"id":cast_id,"spell":cast.spell,"element":cast.element,"from":from,"heading":flat.normalized(),"at":world.elapsed,"share":share}
-	if spec.kind=="ring":
-		# Its target as aimed, but never farther than its range from the hand
-		# (spells.md §2: the whole ring within the tool's reach).
-		var aimed: Vector3 = cast.target
-		var offset := Vector3(aimed.x-from.x,0.0,aimed.z-from.z).limit_length(spec.value("target_range_m"))
-		var target := Vector3(from.x+offset.x,aimed.y,from.z+offset.z)
-		release["target"] = target
-		_rings[actor] = cast_id
+	if not reason.is_empty(): return _refuse(reason)
 	return {"ok":true,"release":release}
+
+## A released Bruchwelle `cast_id` of `actor` may have its ring granted
+## (RingSpell.settle_release).
+func note_ring(actor: String, cast_id: int) -> void:
+	_rings[actor] = cast_id
 
 ## The released Bruchwelle `cast_id` of `actor` will dissolve its ring with
 ## the intent `intent_id`: that one intent is granted at the spell's cost.
@@ -190,7 +183,8 @@ func held(actor: String) -> float:
 func guard(actor: String) -> String:
 	var cast: Dictionary = _pending.get(actor,{})
 	var spec := SpellBook.spec(str(cast.get("spell","")))
-	if cast.is_empty() or spec==null or spec.kind!="shield": return GUARD_NONE
+	var kind := SpellKinds.of(spec)
+	if cast.is_empty() or kind==null or not kind.answers_hits(): return GUARD_NONE
 	_end(actor,cast)
 	return GUARD_PARRY if float(cast.held)<=spec.value("parry_window_s") else GUARD_BLOCK
 
@@ -219,20 +213,11 @@ func tick(actor: String, delta: float) -> void:
 	var cast: Dictionary = _pending.get(actor,{})
 	if cast.is_empty() or not bool(cast.charge) or bool(cast.get("frozen",false)): return
 	cast.held = float(cast.held)+delta
-	var spec := SpellBook.spec(str(cast.spell))
+	var kind := SpellKinds.of(SpellBook.spec(str(cast.spell)))
 	var world := _world.get_ref() as DuskrootWorld
-	var vitals := world.player_vitals(actor) if world!=null else null
-	if spec==null or vitals==null: return
-	if spec.hold_casts_per_pool_s>0.0 and not world.spend_rift_energy(actor,spec.hold_cost_per_s(vitals.rift_energy_max)*delta):
-		_end(actor,cast)
-		return
-	if spec.kind=="cone":
-		cast.pulse_left = float(cast.pulse_left)-delta
-		while float(cast.pulse_left)<=0.0:
-			cast.pulses = int(cast.pulses)+1
-			cast.pulse_left = float(cast.pulse_left)+spec.value("tick_s")
-	# A breath runs out after its longest hold.
-	if spec.value("max_hold_s")>0.0 and float(cast.held)>=spec.value("max_hold_s"): _end(actor,cast)
+	if kind==null or world==null: return
+	# The kind holds it on (a shield paid for, a breath's pulses) or ends it.
+	if not kind.tick_cast(self,world,actor,cast,delta): _end(actor,cast)
 
 ## A held spell ends: its cooldown starts; pulses still due are kept for
 ## their one hand-out.
@@ -240,9 +225,11 @@ func _end(actor: String, cast: Dictionary) -> void:
 	_pending.erase(actor)
 	if int(cast.get("pulses",0))>0: _left_pulses[actor] = {"id":int(cast.id),"pulses":int(cast.pulses)}
 	var spec := SpellBook.spec(str(cast.spell))
-	if spec!=null: _cool(actor,spec)
+	if spec!=null: cool(actor,spec)
 
-func _cool(actor: String, spec: SpellSpec) -> void:
+## The cooldown of `spec` starts for `actor` (at a start, a release or an end,
+## as its kind says).
+func cool(actor: String, spec: SpellSpec) -> void:
 	_cooldowns[actor] = _cooldowns.get(actor,{})
 	_cooldowns[actor][spec.id] = spec.cooldown_s
 

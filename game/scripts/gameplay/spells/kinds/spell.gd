@@ -1,0 +1,122 @@
+class_name Spell
+extends RefCounted
+## The base of every spell's behaviour (spells v1, Documentation/plan/spells.md
+## §7; user 2026-10-17: base classes and kinds that inherit them, so a new
+## spell of a known kind is a data entry and a new kind is a subclass).
+## Built once per spell id by SpellKinds and stateless: what a cast holds
+## lives in SpellAuthority's cast (authority side) and the caster's hold
+## (RiftToolMagic); a kind only says what happens.
+##
+## Two sides, kept apart (simulation apart from presentation):
+##   the authority's hooks (no scene): what a cast costs at its start, whether
+##   it cools down then, what a held cast does on each tick, what its release
+##   settles;
+##   the caster's hooks (the scene, through RiftToolMagic): whether it can be
+##   cast now, what a held cast shows each frame, what letting go does, what
+##   the release does in the world, what ends with it.
+## The subclasses: InstantSpell (cast in one go), ChargedSpell (held to charge,
+## released), HeldSpell (held, ends when let go) and one class per kind below
+## them (SpellKinds.script_of).
+
+## How a held cast ended (`ended`): let go by the caster, ended by the
+## authority (a shield caught its hit, a breath ran out, the pool ran dry), or
+## dropped (the tool rests, the mode changed, the body was taken).
+enum End {LET_GO, BROKEN, DROPPED}
+
+var spec: SpellSpec
+
+func _init(spell_spec: SpellSpec) -> void:
+	spec = spell_spec
+
+# --- the authority's side --------------------------------------------------------------
+
+## Whether a cast of it is held after its start (its seconds count on the
+## actor's tick until it is released, lowered or cancelled).
+func held() -> bool:
+	return spec.cast=="charge"
+
+## Rift energy its start takes from a pool of `pool_max`.
+func start_cost(pool_max: float) -> float:
+	return spec.full_cost(pool_max)
+
+## Whether its cooldown starts with its start (else when it ends).
+func cools_at_start() -> bool:
+	return true
+
+## Whether its release is a release (a held spell is lowered instead).
+func releasable() -> bool:
+	return true
+
+## Whether a raised cast of it answers hits (the Rissschild: SpellAuthority.guard).
+func answers_hits() -> bool:
+	return false
+
+## One tick of a held cast (`cast`, the authority's record): false when it
+## ends now (its pool ran dry, its longest hold passed).
+func tick_cast(_spells: SpellAuthority, _world: DuskrootWorld, _actor: String, _cast: Dictionary, _delta: float) -> bool:
+	return true
+
+## What its release settles beyond the event (`release`, filled in place):
+## "" when it may leave, else a refusal (SpellAuthority.REFUSED_*).
+func settle_release(_spells: SpellAuthority, _world: DuskrootWorld, _actor: String, _cast: Dictionary, _release: Dictionary) -> String:
+	return ""
+
+## A cast of it that is dropped before its end: a held spell is lowered (its
+## cooldown starts), anything else cancelled (nothing paid, nothing cools).
+func drop_cast(spells: SpellAuthority, actor: String, cast_id: int) -> void:
+	spells.cancel(actor,cast_id)
+
+# --- the caster's side -----------------------------------------------------------------
+
+## Why it cannot be cast with `element` now beyond the common checks ("" =
+## it can), as a text.
+func blocked(_magic: RiftToolMagic, _element: String) -> String:
+	return ""
+
+## Whether what it needs in the scene is ready (a pool, a loaded library).
+func ready(_magic: RiftToolMagic, _element: String) -> bool:
+	return true
+
+## Asks ahead for what a cast of it with `element` will need (the frame tick in Magie).
+func prepare(_magic: RiftToolMagic, _element: String) -> void:
+	pass
+
+## One frame of a held cast that still holds (what it shows, its pulses).
+func hold_frame(_magic: RiftToolMagic, _cast: Dictionary, _delta: float) -> void:
+	pass
+
+## The use button is let go while it is held: true when the cast ends here
+## (HeldSpell), false when its release clip plays and releases it (ChargedSpell).
+func let_go(_magic: RiftToolMagic, _cast: Dictionary) -> bool:
+	return false
+
+## The release at the body's contact frame: what it does in the world.
+func release(_magic: RiftToolMagic, _cast: Dictionary, _release: Dictionary) -> void:
+	pass
+
+## A held cast ended without its release, `how` (End): what it showed goes.
+## A dropped cast only cleans up; it deals nothing more.
+func ended(_magic: RiftToolMagic, _cast: Dictionary, _how: End) -> void:
+	pass
+
+# --- shared helpers --------------------------------------------------------------------
+
+## A blow of this spell from the caster (`at`, `reach`, plus `extra` fields):
+## on creatures only, its riders landing on them too.
+func blow(magic: RiftToolMagic, element: String, at: Vector3, reach: float, extra: Dictionary = {}) -> Dictionary:
+	var fields := {"at":at,"reach":reach,"damage":spec.value("damage"),"element":element,"push":spec.push_for(element),
+		"effects":spec.riders_for(element),"status_mobs":true,"source":magic.tool.app.player,"player":false,"name":spec.id}
+	fields.merge(extra,true)
+	return fields
+
+## Deals `fields` through WorldImpacts (where there are none, nothing happens).
+func strike(magic: RiftToolMagic, fields: Dictionary) -> void:
+	var impacts := WorldImpacts.dealing(magic.tool)
+	if impacts!=null: impacts.strike(fields)
+
+## A burst of `preset` particles in `element`'s colours at `at`.
+func burst(magic: RiftToolMagic, at: Vector3, element: String, preset: String, scale: float) -> void:
+	var footfalls := Footfalls.of(magic.tool)
+	if footfalls==null or footfalls.particles==null: return
+	var look := RiftFx.style(element)
+	footfalls.particles.emit(preset,at,[look.core,look.mid,look.edge],scale)
