@@ -21,7 +21,9 @@ const BINDINGS := {
 	# the plate's whole group instead of steps.
 	"tool_level_lock":[KEY_Q], "tool_whole":[KEY_SHIFT],
 	# A4.5 QOL (user 2026-09-28): the 0.5 m grid around the cursor.
-	"tool_grid":[KEY_N]
+	"tool_grid":[KEY_N],
+	# The Rissgeflecht (user 2026-10-15); on the pad Back held, see RiftTool.
+	"riftweave":[KEY_K]
 }
 
 ## Ctrl + key (macOS also Cmd + key), matched by the key's label so that
