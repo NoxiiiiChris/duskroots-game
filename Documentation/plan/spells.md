@@ -45,12 +45,22 @@ per full pool like the slash (`RiftToolFight.SLASHES_PER_POOL` = 80).
 | Rissschild | Aura | Held: catches one hit or projectile. Raised at the last moment (parry window): throws the attacker back, sends a projectile back | held: 8 per pool per second · parry window 0.2 s from raising · parry push 8 |
 | Glutatem | Stoß (area) | Channel up to 1.5 s: a cone in front of the figure, ticks damage and burn | 20 per pool per second · cone 3 m, 60° · tick 0.25 s, 6 damage + 1 `burn` stack |
 | Erdstoß | Stoß (area) | Slam: the ground rises in front, creatures are knocked over, the ground dents (`blow.dent`) | 12 per pool · cooldown 3 s · 2 m area 1.5 m ahead · damage 30 · `stagger` 0.8 s |
-| Bruchwelle | Stoß (area) | Slam: a 3 m ring round the target point (within 8 m) staggers creatures and dissolves the ground one step (the existing dissolve) | 12 per pool · cooldown 4 s · damage 18 · `stagger` 0.6 s |
+| Bruchwelle | Stoß (area) | Slam at the target point (within 7 m, so the whole ring lies in the tool's 10 m reach, user 2026-10-17): every creature in the 3 m circle is struck and staggers, only the circle's rim dissolves one step of ground (user 2026-10-17), at the spell's cost, its matter credited | 12 per pool · cooldown 4 s · damage 18 · `stagger` 0.6 s |
 
 **Element riders of the bolt** (start, to confirm): flame `burn` 1 stack,
 frost `chilled`, water `wet`, nature `poisoned` 1 stack, earth a heavier push;
 sun, moon and star keep no rider until A6 (their forms are provisional).
 Riders use `StatusEffects.DEFS`; the simulation draws no random numbers.
+
+**Built in package 6** (2026-10-17): Erdstoß's blow and dent, Bruchwelle's
+circle and its rim dissolved through a normal cut intent whose energy the
+spell pays (a one-use grant bound to that intent id,
+`SpellAuthority.grant_dissolve`/`take_dissolve`, retired after the
+submission; rim columns only at the target's level, never a roof over a
+tunnel), Glutatem as a held cone (a pulse every tick_s counted on the actor
+tick, the last pulses due still land, it cools down however it ends). Its
+shader fire (the elementals' `ElementalFireCard` needs an elemental's heats)
+and the effect clips of package 3 join in the feel pass.
 
 **Not in v1** (a later package of its own): Erdstoß raising a wall, Glutatem
 burning vegetation and hardening clay, Rissentladung's variants per focus

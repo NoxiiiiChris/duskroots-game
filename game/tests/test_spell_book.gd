@@ -65,6 +65,7 @@ func run() -> void:
 	_check_authority()
 	_check_charge()
 	_check_shield()
+	_check_breath_and_wave()
 	_check_setting()
 	_check_wheel()
 	_check_hands()
@@ -131,7 +132,7 @@ func _check_values() -> void:
 	check(discharge.implemented() and discharge.move_in("hold")==SpellSpec.SLOW and discharge.start_cost(100.0)==0.0,"Rissentladung charges walking slowly and pays nothing at its start")
 	check(is_equal_approx(discharge.charge_share(0.0),discharge.value("min_share")) and is_equal_approx(discharge.charge_share(0.5),0.5) and discharge.charge_share(5.0)==1.0,
 		"an early release is a weaker share, a full charge the whole")
-	check(not SpellBook.spec("earth_thrust").implemented(),"the slam spells come with their package")
+	check(SpellBook.ids().all(func(id: String) -> bool: return SpellBook.spec(id).implemented()),"all six spells of v1 can be cast")
 	check(SpellBook.spec("break_wave").riders_for("water")[0].id=="stagger","a rider for every element applies whatever the element")
 
 func _check_authority() -> void:
@@ -143,7 +144,6 @@ func _check_authority() -> void:
 	check(not refused.ok and refused.reason==SpellAuthority.REFUSED_LOCKED,"without the developer switch every spell is locked")
 	spells.unlocked = true
 	check(spells.begin(ACTOR,"meteor","",at,target).reason==SpellAuthority.REFUSED_UNKNOWN,"an unknown spell is refused")
-	check(spells.begin(ACTOR,"earth_thrust","",at,target).reason==SpellAuthority.REFUSED_COMING,"a spell still to be built is refused")
 	check(spells.begin("stranger","element_bolt","",at,target).reason==SpellAuthority.REFUSED_DEAD,"an actor without vitals casts nothing")
 	check(spells.begin(ACTOR,"element_bolt","",Vector3(NAN,0,0),target).reason==SpellAuthority.REFUSED_INVALID,"a broken origin is refused")
 	world.set_position(ACTOR,at)
@@ -227,8 +227,7 @@ func _check_wheel() -> void:
 	tool.dial.sync()
 	check(tool.wheel.locked().is_empty() and tool.dial.spells()==SpellBook.ids() and tool.dial.elements().size()==Entity.all_elements().size(),
 		"with the switch it offers every spell and every element")
-	check(tool.dial.blocked(ModeWheel.SPELLS,"earth_thrust")==DuskrootLocale.t("SPELL_COMING") and tool.dial.blocked(ModeWheel.SPELLS,"discharge").is_empty(),
-		"a spell still to be built is named so; a built one is not")
+	check(tool.dial.blocked(ModeWheel.SPELLS,"discharge").is_empty() and tool.dial.blocked(ModeWheel.SPELLS,"earth_thrust").is_empty(),"a built spell is not refused by the wheel")
 	tool.wheel.choose(ModeWheel.SPELLS,"element_bolt")
 	var art := ElementBolt.available(tool.magic.cast_element())
 	check(tool.dial.refusal()==("" if art else DuskrootLocale.t("SPELL_NO_ART")),"the use button names a bolt without its look")
@@ -341,3 +340,50 @@ func _check_shield() -> void:
 	vitals.rift_energy = 0.001
 	_drain(spells,0.5)
 	check(not spells.holding(ACTOR,int(starved.cast.id)),"a pool that runs dry breaks it")
+
+## Glutatem: held, a pulse every tick_s, out after its longest hold; Bruchwelle:
+## its target within range, its dissolve paid once.
+func _check_breath_and_wave() -> void:
+	var world := DuskrootWorld.new()
+	var spells := world.spells
+	spells.unlocked = true
+	var breath := SpellBook.spec("ember_breath")
+	var begun := spells.begin(ACTOR,"ember_breath","",Vector3.ZERO,Vector3.RIGHT)
+	var id := int(begun.cast.id)
+	check(begun.ok and str(begun.cast.element)=="flame","Glutatem breathes flame whatever the caster's element")
+	_drain(spells,breath.value("tick_s")*4.0+FRAME)
+	check(spells.take_pulses(ACTOR,id)==4 and spells.take_pulses(ACTOR,id)==0,"a pulse every tick_s, each handed out once")
+	var ticks := 0
+	while spells.holding(ACTOR,id) and ticks<roundi(breath.value("max_hold_s")*2.0/FRAME):
+		spells.tick(ACTOR,FRAME)
+		ticks += 1
+	var held_s := breath.value("tick_s")*4.0+FRAME+ticks*FRAME
+	check(not spells.holding(ACTOR,id) and absf(held_s-breath.value("max_hold_s"))<=FRAME*1.5,"it runs out after its longest hold (%.2f s)" % held_s)
+	check(spells.cooldown_left(ACTOR,"ember_breath")>0.0,"and cools down")
+	check(spells.take_pulses(ACTOR,id)>0 and spells.take_pulses(ACTOR,id)==0,"the pulses due when it ran out still land, once")
+	var wave := SpellBook.spec("break_wave")
+	var far := Vector3(30.0,0.0,0.0)
+	var cast := spells.begin(ACTOR,"break_wave","",Vector3.ZERO,far)
+	var left := spells.release(ACTOR,int(cast.cast.id),Vector3.ZERO,Vector3.RIGHT)
+	var target: Vector3 = left.release.target
+	check(left.ok and is_equal_approx(Vector2(target.x,target.z).length(),wave.value("target_range_m")),"a far aim lands at the wave's range (%.2f m)" % Vector2(target.x,target.z).length())
+	var wave_id := int(cast.cast.id)
+	check(not spells.take_dissolve(ACTOR,"tool_1"),"no stroke is paid by a wave before its ring is granted")
+	check(not spells.grant_dissolve(ACTOR,wave_id+1,"spell_1") and spells.grant_dissolve(ACTOR,wave_id,"spell_1"),"the ring is granted to the released wave alone")
+	check(not spells.grant_dissolve(ACTOR,wave_id,"spell_2"),"once")
+	check(not spells.take_dissolve(ACTOR,"tool_9") and spells.take_dissolve(ACTOR,"spell_1") and not spells.take_dissolve(ACTOR,"spell_1"),
+		"only that one intent is paid by the spell, once")
+	var again := spells.begin(ACTOR,"break_wave","",Vector3.ZERO,far)
+	check(again.reason==SpellAuthority.REFUSED_COOLDOWN,"the wave cools down")
+	_drain(spells,wave.cooldown_s+FRAME)
+	var next := spells.begin(ACTOR,"break_wave","",Vector3.ZERO,far)
+	spells.release(ACTOR,int(next.cast.id),Vector3.ZERO,Vector3.RIGHT)
+	spells.grant_dissolve(ACTOR,int(next.cast.id),"spell_3")
+	spells.retire_dissolve(ACTOR)
+	check(not spells.take_dissolve(ACTOR,"spell_3"),"a retired grant pays nothing (its intent was refused or done)")
+	var flat := func(_column: Vector2i) -> int: return 8
+	var ring := RiftToolMagic.ring_targets(Vector3(10.0,0.0,10.0),wave.value("radius_m"),RiftToolMagic.RING_BAND_M,flat)
+	var on_rim := ring.all(func(cell: Array) -> bool:
+		var away := (Vector2(float(cell[0]),float(cell[1]))+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES-Vector2(10.0,10.0)
+		return absf(away.length()-wave.value("radius_m"))<=RiftToolMagic.RING_BAND_M*0.5 and int(cell[2])==7)
+	check(ring.size()>30 and on_rim,"the furrow is the rim of its circle, one step down (%d columns)" % ring.size())

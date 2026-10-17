@@ -9,7 +9,9 @@ extends RefCounted
 ## How a spell takes effect; v1 builds them package by package
 ## (IMPLEMENTED lists the kinds the game can cast today).
 const KINDS: Array[String] = ["bolt","line","shield","cone","slam_area","ring"]
-const IMPLEMENTED: Array[String] = ["bolt","line","shield"]
+const IMPLEMENTED: Array[String] = ["bolt","line","shield","cone","slam_area","ring"]
+## Kinds held while the button is that end when let go (no release clip).
+const HELD_KINDS: Array[String] = ["shield","cone"]
 ## The body clip archetypes of the cast (spells.md §4).
 const CASTS: Array[String] = ["flick","charge","slam"]
 ## How the body may move in a phase of the cast (spells.md §3).

@@ -44,6 +44,13 @@ var _next_id := 1
 var _cooldowns: Dictionary = {}
 ## actor -> the cast begun and not yet released (its event).
 var _pending: Dictionary = {}
+## actor -> the id of a released Bruchwelle whose ring may still be granted.
+var _rings: Dictionary = {}
+## actor -> the intent id of the one ring intent granted at the spell's cost
+## (RiftToolMatter.charge takes it; retired after its submission either way).
+var _dissolve: Dictionary = {}
+## actor -> {id, pulses}: pulses a breath had due when it ended, handed out once.
+var _left_pulses: Dictionary = {}
 
 func _init(authority: DuskrootWorld) -> void:
 	_world = weakref(authority)
@@ -74,7 +81,7 @@ func begin(actor: String, spell_id: String, element: String, origin: Vector3, ta
 	if not charged: _cool(actor,spec)
 	var cast := {"id":_next_id,"actor":actor,"spell":spell_id,"element":cast_element,"origin":origin,"target":target,"at":world.elapsed}
 	_next_id += 1
-	_pending[actor] = cast.merged({"charge":charged,"held":0.0})
+	_pending[actor] = cast.merged({"charge":charged,"held":0.0,"pulses":0,"pulse_left":spec.value("tick_s")})
 	return {"ok":true,"cast":cast}
 
 ## The cast `cast_id` of `actor` leaves the hand at `from` along `heading`
@@ -101,7 +108,52 @@ func release(actor: String, cast_id: int, from: Vector3, heading: Vector3) -> Di
 			return _refuse(REFUSED_ENERGY)
 		_cool(actor,spec)
 	_pending.erase(actor)
-	return {"ok":true,"release":{"id":cast_id,"spell":cast.spell,"element":cast.element,"from":from,"heading":flat.normalized(),"at":world.elapsed,"share":share}}
+	var release := {"id":cast_id,"spell":cast.spell,"element":cast.element,"from":from,"heading":flat.normalized(),"at":world.elapsed,"share":share}
+	if spec.kind=="ring":
+		# Its target as aimed, but never farther than its range from the hand
+		# (spells.md §2: the whole ring within the tool's reach).
+		var aimed: Vector3 = cast.target
+		var offset := Vector3(aimed.x-from.x,0.0,aimed.z-from.z).limit_length(spec.value("target_range_m"))
+		var target := Vector3(from.x+offset.x,aimed.y,from.z+offset.z)
+		release["target"] = target
+		_rings[actor] = cast_id
+	return {"ok":true,"release":release}
+
+## The released Bruchwelle `cast_id` of `actor` will dissolve its ring with
+## the intent `intent_id`: that one intent is granted at the spell's cost.
+## False when no such release waits (once per cast).
+func grant_dissolve(actor: String, cast_id: int, intent_id: String) -> bool:
+	if int(_rings.get(actor,-1))!=cast_id or intent_id.is_empty(): return false
+	_rings.erase(actor)
+	_dissolve[actor] = intent_id
+	return true
+
+## Whether the intent `intent_id` of `actor` is the ring its Bruchwelle paid
+## for; true once (RiftToolMatter.charge: its energy is the spell's).
+func take_dissolve(actor: String, intent_id: String) -> bool:
+	if intent_id.is_empty() or str(_dissolve.get(actor,""))!=intent_id: return false
+	_dissolve.erase(actor)
+	return true
+
+## The ring's submission is over, accepted or not: its grant is gone.
+func retire_dissolve(actor: String) -> void:
+	_dissolve.erase(actor)
+	_rings.erase(actor)
+
+## The pulses a held cone (Glutatem) has due since it was last asked (also
+## those due when it ended): each one is a blow of its breath, counted on the
+## actor's tick every tick_s, handed out once.
+func take_pulses(actor: String, cast_id: int) -> int:
+	var due := 0
+	var left: Dictionary = _left_pulses.get(actor,{})
+	if not left.is_empty() and int(left.id)==cast_id:
+		due += int(left.pulses)
+		_left_pulses.erase(actor)
+	var cast: Dictionary = _pending.get(actor,{})
+	if not cast.is_empty() and int(cast.id)==cast_id:
+		due += int(cast.pulses)
+		cast.pulses = 0
+	return due
 
 ## The held shield `cast_id` of `actor` is lowered (its cooldown starts);
 ## false when it was not raised (it broke already).
@@ -171,11 +223,22 @@ func tick(actor: String, delta: float) -> void:
 	var world := _world.get_ref() as DuskrootWorld
 	var vitals := world.player_vitals(actor) if world!=null else null
 	if spec==null or vitals==null: return
-	if spec.hold_casts_per_pool_s>0.0 and not world.spend_rift_energy(actor,spec.hold_cost_per_s(vitals.rift_energy_max)*delta): _end(actor,cast)
+	if spec.hold_casts_per_pool_s>0.0 and not world.spend_rift_energy(actor,spec.hold_cost_per_s(vitals.rift_energy_max)*delta):
+		_end(actor,cast)
+		return
+	if spec.kind=="cone":
+		cast.pulse_left = float(cast.pulse_left)-delta
+		while float(cast.pulse_left)<=0.0:
+			cast.pulses = int(cast.pulses)+1
+			cast.pulse_left = float(cast.pulse_left)+spec.value("tick_s")
+	# A breath runs out after its longest hold.
+	if spec.value("max_hold_s")>0.0 and float(cast.held)>=spec.value("max_hold_s"): _end(actor,cast)
 
-## A held spell ends: its cooldown starts.
+## A held spell ends: its cooldown starts; pulses still due are kept for
+## their one hand-out.
 func _end(actor: String, cast: Dictionary) -> void:
 	_pending.erase(actor)
+	if int(cast.get("pulses",0))>0: _left_pulses[actor] = {"id":int(cast.id),"pulses":int(cast.pulses)}
 	var spec := SpellBook.spec(str(cast.spell))
 	if spec!=null: _cool(actor,spec)
 
@@ -187,11 +250,17 @@ func _cool(actor: String, spec: SpellSpec) -> void:
 func forget(actor: String) -> void:
 	_cooldowns.erase(actor)
 	_pending.erase(actor)
+	_dissolve.erase(actor)
+	_rings.erase(actor)
+	_left_pulses.erase(actor)
 
 ## Forgets every cooldown (the authority's runtime was reset: a load).
 func clear() -> void:
 	_cooldowns.clear()
 	_pending.clear()
+	_dissolve.clear()
+	_rings.clear()
+	_left_pulses.clear()
 
 func _refuse(reason: String) -> Dictionary:
 	return {"ok":false,"reason":reason}

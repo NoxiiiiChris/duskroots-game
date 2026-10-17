@@ -21,8 +21,20 @@ const REASON_KEYS := {SpellAuthority.REFUSED_LOCKED:"TOOL_LOCKED",SpellAuthority
 	PlayerCast.NOT_NOW:"SPELL_COOLDOWN"}
 ## The phase the locked mode names.
 const MAGIC_PHASE := "A6"
-## How hard the world answers a discharge's line (Footfalls weight).
+## How hard the world answers a discharge's line, a slam and a breath (Footfalls weight).
 const LINE_WEIGHT := 0.6
+const SLAM_WEIGHT := 1.6
+const BREATH_WEIGHT := 0.2
+## Particles of a slam and of a breath (PixelParticles presets, scale, strength).
+const SLAM_PARTICLES := "chunks"
+const SLAM_SCALE := 3.0
+const BREATH_PARTICLES := "embers"
+const BREATH_SCALE := 2.0
+## The width of Bruchwelle's ring furrow, around its radius (m).
+const RING_BAND_M := TerrainEdits.COLUMN_METRES
+## A rim column dissolves only where its ground lies this close to the
+## target's level (m): never the ground over a tunnel or a cave it struck in.
+const RING_LEVEL_SLACK_M := 1.0
 
 var tool: RiftTool
 var _bolts: Array[ElementBolt] = []
@@ -117,11 +129,16 @@ func let_go() -> void:
 	var spec: SpellSpec = _held.spec
 	var body = tool.app.player.cast
 	var spells := authority()
-	if spec.kind=="shield":
+	# A shield or a breath simply ends when let go (no release of its own);
+	# a breath's pulses still due land first.
+	if spec.kind in SpellSpec.HELD_KINDS:
 		_held = {}
+		if spec.kind=="cone" and spells!=null:
+			for pulse in range(spells.take_pulses(tool.actor(),int(cast.id))): _breathe(spec,str(cast.element),body.heading)
 		if spells!=null: spells.lower(tool.actor(),int(cast.id))
 		body.finish()
 		fx.end_shield(false)
+		fx.end_charge()
 		return
 	# The charge stops growing now; the hold stays tracked until the release
 	# resolves at its contact frame (or is cut short: `drop`).
@@ -152,12 +169,18 @@ func tick(delta: float, in_magic: bool) -> void:
 		let_go()
 		return
 	body.aim(tool.target_point-app.player.global_position)
+	if spec.kind=="cone":
+		for pulse in range(spells.take_pulses(tool.actor(),int(cast.id))): _breathe(spec,str(cast.element),body.heading)
 	if not spells.holding(tool.actor(),int(cast.id)):
 		_held = {}
 		fx.end_charge()
 		if spec.kind=="shield":
 			body.let_go(Callable())
 			fx.end_shield(true)
+		elif spec.kind=="cone":
+			# Out of breath: the last pulses due still land.
+			for pulse in range(spells.take_pulses(tool.actor(),int(cast.id))): _breathe(spec,str(cast.element),body.heading)
+			body.finish()
 		return
 	match spec.kind:
 		"line": fx.charge(body.hand_point(),spec.charge_share(spells.held(tool.actor())),str(cast.element))
@@ -174,7 +197,9 @@ func drop() -> void:
 	_held = {}
 	var spells := authority()
 	if spells!=null:
-		if spec.kind=="shield": spells.lower(tool.actor(),int(cast.id))
+		# A shield or a breath ends with its cooldown; a charge not yet
+		# released is cancelled (nothing paid, nothing cools).
+		if spec.kind in SpellSpec.HELD_KINDS: spells.lower(tool.actor(),int(cast.id))
 		else: spells.cancel(tool.actor(),int(cast.id))
 	if tool.app!=null and tool.app.player!=null and tool.app.player.cast.active: tool.app.player.cast.finish()
 	fx.end_charge()
@@ -196,6 +221,8 @@ func _release(_hand: String, spec: SpellSpec, cast: Dictionary) -> void:
 	match spec.kind:
 		"bolt": _fire_bolt(spec,left.release)
 		"line": _discharge(spec,left.release)
+		"slam_area": _earth_thrust(spec,left.release)
+		"ring": _break_wave(spec,left.release,cast)
 
 ## The charged line: every creature within its width over its length (both
 ## by the share it was charged), and its beam.
@@ -214,6 +241,94 @@ func _discharge(spec: SpellSpec, release: Dictionary) -> void:
 	impacts.strike({"at":Vector3(from.x,ground,from.z),"line_to":Vector3(to.x,ground,to.z),"width":spec.value("width_m"),
 		"reach":from.distance_to(to),"damage":spec.value("damage")*share,"element":element,"push":spec.push_for(element)*share,
 		"effects":spec.riders_for(element),"status_mobs":true,"source":player,"player":false,"name":spec.id,"weight":LINE_WEIGHT,"ground":false})
+
+## Erdstoß: the ground ahead rises and falls back: every creature in its
+## reach is struck, knocked and staggers; the ground dents there.
+func _earth_thrust(spec: SpellSpec, release: Dictionary) -> void:
+	var player: Node3D = tool.app.player
+	var element := str(release.element)
+	var ahead: Vector3 = player.global_position+(release.heading as Vector3)*spec.value("ahead_m")
+	var centre := Vector3(ahead.x,player.global_position.y,ahead.z)
+	var blow := {"at":centre,"reach":spec.value("reach_m"),"damage":spec.value("damage"),"element":element,"push":spec.push_for(element),
+		"effects":spec.riders_for(element),"status_mobs":true,"source":player,"player":false,"name":spec.id,"weight":SLAM_WEIGHT,"ground":true}
+	var steps := roundi(spec.value("dent_m")/TerrainEdits.STEP_METRES)
+	if steps>0: blow["dent"] = {"radius":minf(spec.value("reach_m"),WorldImpacts.DENT_MAX_RADIUS),"steps":steps}
+	var impacts := WorldImpacts.dealing(tool)
+	if impacts!=null: impacts.strike(blow)
+	_burst(centre,element,SLAM_PARTICLES,SLAM_SCALE)
+
+## Bruchwelle: every creature inside its circle round the target is struck
+## and staggers; the ground of its rim dissolves one step, at the spell's
+## cost, its matter credited (user 2026-10-17: the circle strikes, the rim
+## dissolves).
+func _break_wave(spec: SpellSpec, release: Dictionary, cast: Dictionary) -> void:
+	var player: Node3D = tool.app.player
+	var element := str(release.element)
+	var target: Vector3 = release.target
+	var radius := spec.value("radius_m")
+	var spells := authority()
+	# A target pulled in to the wave's range lies on the ground there, not at
+	# the height of the far spot aimed at.
+	var aimed: Vector3 = cast.target
+	if tool.world!=null and tool.world.authority!=null and Vector2(aimed.x-target.x,aimed.z-target.z).length()>TerrainEdits.COLUMN_METRES:
+		var column := Vector2i(floori(target.x/TerrainEdits.COLUMN_METRES),floori(target.z/TerrainEdits.COLUMN_METRES))
+		target.y = float(tool.world.authority.height(column))*TerrainEdits.STEP_METRES
+	var impacts := WorldImpacts.dealing(tool)
+	if impacts!=null:
+		impacts.strike({"at":target,"reach":radius,"damage":spec.value("damage"),"element":element,"effects":spec.riders_for(element),
+			"status_mobs":true,"source":player,"player":false,"name":spec.id,"weight":SLAM_WEIGHT,"ground":true})
+	_burst(target,element,SLAM_PARTICLES,SLAM_SCALE)
+	if tool.world==null or tool.world.authority==null or spells==null:
+		if spells!=null: spells.retire_dissolve(tool.actor())
+		return
+	# Only what the tool may edit from where the figure stands (its reach),
+	# and only ground at the target's level (never a roof over a tunnel).
+	var feet := Vector2(player.global_position.x,player.global_position.z)
+	var level := target.y
+	var targets := ring_targets(target,radius,RING_BAND_M,tool.world.authority.height).filter(func(column: Array) -> bool:
+		var place := (Vector2(float(column[0]),float(column[1]))+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+		return feet.distance_to(place)<=TerrainEditAuthority.REACH_METRES and absf((float(column[2])+1.0)*TerrainEdits.STEP_METRES-level)<=RING_LEVEL_SLACK_M)
+	var intent_id := tool.intent_id("spell")
+	if targets.is_empty() or not spells.grant_dissolve(tool.actor(),int(cast.id),intent_id):
+		spells.retire_dissolve(tool.actor())
+		return
+	var centre := [floori(target.x/TerrainEdits.COLUMN_METRES),floori(target.z/TerrainEdits.COLUMN_METRES)]
+	var result: Dictionary = tool.world.submit_edit({"intent_id":intent_id,"actor":tool.actor(),"op":"set","center":centre,
+		"size":1,"style":tool.style,"base_revision":tool.world.authority.revision(),"targets":targets.slice(0,RiftTool.MAX_CELLS),"fit":"cut"})
+	# Accepted or not, the grant is spent with this one intent.
+	spells.retire_dissolve(tool.actor())
+	if result.ok: tool.ledger.effects(result,"cut")
+
+## The columns of a ring of `radius` (m) round `centre`, `band` wide, each one
+## step below its height now (`height`: column -> steps): Bruchwelle's furrow.
+static func ring_targets(centre: Vector3, radius: float, band: float, height: Callable) -> Array:
+	var targets := []
+	var size := TerrainEdits.COLUMN_METRES
+	var reach := ceili((radius+band)/size)
+	var middle := Vector2i(floori(centre.x/size),floori(centre.z/size))
+	for dz in range(-reach,reach+1):
+		for dx in range(-reach,reach+1):
+			var column := middle+Vector2i(dx,dz)
+			var away := Vector2((column.x+0.5)*size-centre.x,(column.y+0.5)*size-centre.z).length()
+			if absf(away-radius)<=band*0.5: targets.append([column.x,column.y,int(height.call(column))-1])
+	return targets
+
+## One pulse of Glutatem: everything in the cone in front of the figure.
+func _breathe(spec: SpellSpec, element: String, heading: Vector3) -> void:
+	var player: Node3D = tool.app.player
+	var impacts := WorldImpacts.dealing(tool)
+	if impacts!=null:
+		impacts.strike({"at":player.global_position,"reach":spec.value("reach_m"),"forward":heading,"arc_cos":cos(deg_to_rad(spec.value("arc_deg")*0.5)),
+			"damage":spec.value("damage"),"element":element,"effects":spec.riders_for(element),"status_mobs":true,"source":player,"player":false,
+			"name":spec.id,"weight":BREATH_WEIGHT,"ground":false})
+	_burst(player.global_position+heading*spec.value("reach_m")*0.5+Vector3.UP*PlayerCast.HAND_M,element,BREATH_PARTICLES,BREATH_SCALE)
+
+## A burst of `preset` particles in `element`'s colours at `at`.
+func _burst(at: Vector3, element: String, preset: String, scale: float) -> void:
+	var footfalls := Footfalls.of(tool)
+	if footfalls==null or footfalls.particles==null: return
+	var look := RiftFx.style(element)
+	footfalls.particles.emit(preset,at,[look.core,look.mid,look.edge],scale)
 
 func _fire_bolt(spec: SpellSpec, release: Dictionary) -> void:
 	var bolt := _free_bolt()
