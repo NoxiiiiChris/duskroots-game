@@ -11,7 +11,7 @@ test, then the alpha release (Steam Playtest app, date open).
 
 - Phases A1 to A4.5 and A4.7 (terrain v6, closed 2026-09-30).
 - Rifthollow: 31 clips plus the movement batch (wade, trudge, stagger,
-  knockback, death, respawn, swim, the way through a rift); planned locomotion, runtime v5.
+  knockback, death, respawn, swim, the way through a rift); planned locomotion; runtime v6 (cast clips, hold walk, hand anchors).
 - World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`, `BlowHold`.
 - Locomotion rework, complete (2026-10-09): foundation, Moosling, Rifthollow, Fadenfuchs,
   Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (hops by a gait table, gel spit, v4;
