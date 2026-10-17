@@ -25,8 +25,10 @@ const BREAK_STRENGTH := 1.0
 ## (character.json fx_bands.rock = stone[7]).
 const FACE_TONE := 7
 
-var material := ShaderMaterial.new()
-var _shown: Texture2D
+## Its body pass (its look's), and the stone ramp it wears (from, to;
+## empty: as rendered) until its look is bound.
+var material: ShaderMaterial
+var worn: Array = []
 
 func _init() -> void:
 	data_root = DATA_ROOT
@@ -59,6 +61,9 @@ func _look_profile() -> CreatureLookProfile:
 func _look_depth() -> float:
 	return hit_reach
 
+func _look_style(style: CreatureLookStyle) -> void:
+	if not worn.is_empty(): style.key_swap(worn[0],worn[1])
+
 ## In the colour of the ground it left.
 func _looked(_data: Dictionary) -> void:
 	material = creature_look.passes[0]
@@ -72,28 +77,12 @@ func _ground_colours() -> void:
 	particle_colours.assign(colours)
 	wear(colours[0])
 
-## Lit like the ground it flies over, in the colour of the ground it left.
-func _dress(_data: Dictionary) -> void:
-	material.shader = FragmentMob.CRACK_SHADER
-	material.set_shader_parameter("crack_glow",0.0)
-	material.set_shader_parameter("depth_radius",hit_reach)
-	visual.material_override = material
-	_ground_colours()
-
 ## Recolours its stone ramp round `ground` as its lit face.
 func wear(ground: Color) -> void:
 	var entry: Dictionary = KeyRamp.table().get(KIND,{})
 	if entry.is_empty(): return
 	var from: Array = entry.ramp
-	var to := KeyRamp.around(ground,FACE_TONE,from.size(),float(entry.light_step))
-	if creature_look!=null:
-		creature_look.style.key_swap(from,to)
-		creature_look.restyle()
-	else: KeyRamp.swap(material,from,to)
-
-func _process(_delta: float) -> void:
-	if creature_look!=null or visual==null or visual.sprite_frames==null: return
-	var texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
-	if texture!=_shown:
-		_shown = texture
-		material.set_shader_parameter("frame_texture",texture)
+	worn = [from,KeyRamp.around(ground,FACE_TONE,from.size(),float(entry.light_step))]
+	if creature_look==null: return
+	creature_look.style.key_swap(worn[0],worn[1])
+	creature_look.restyle()

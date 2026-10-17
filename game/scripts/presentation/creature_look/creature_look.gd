@@ -22,17 +22,6 @@ extends RefCounted
 
 ## The uniform a pass takes its frame's old effect coordinates by (fire).
 const EFFECT_UNIFORM := "effect_origin"
-## The kinds (library.json character) moved onto this look so far, one per
-## commit with its golden trace (tests/trace_creature_look.gd).
-const KINDS: Array[String] = ["glutkaefer","kieselmolch","eisschnepfe","erzknacker","hohlspinne","glimmfalter","eisschnepfe_shard","erzknacker_splinter","hohlspinne_lump","slime_lump"]
-## Temporary, for the window A/B of package 1 (old look against this one in
-## one run, tests/capture_creature_look.gd): on, every kind shows its old
-## look. Goes with the old look once the A/B has passed (user 2026-10-16).
-static var legacy := false
-
-## Whether a kind of `character` shows this look (at its next bind).
-static func serves(character: String) -> bool:
-	return not legacy and KINDS.has(character)
 
 var profile: CreatureLookProfile
 var style := CreatureLookStyle.new()

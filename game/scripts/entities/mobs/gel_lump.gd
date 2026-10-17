@@ -8,7 +8,6 @@ extends MobProjectile
 ## in that colour.
 
 const DATA_ROOT := "res://assets/runtime/creatures/slime_lump/v1/"
-const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
 ## Test values (user 2026-10-09): its pace (m/s), the apex of its throw (m).
 const SPEED := 7.0
 const ARC := 0.9
@@ -30,7 +29,6 @@ const DEPTH_RADIUS := 0.08
 
 ## The Slime's element colour (Entity.ELEMENT_TINTS); set before launch.
 var tint := Color.WHITE
-var material := ShaderMaterial.new()
 
 func _init() -> void:
 	data_root = DATA_ROOT
@@ -64,26 +62,8 @@ func _look_style(style: CreatureLookStyle) -> void:
 	style.tint = tint
 
 func _looked(_data: Dictionary) -> void:
-	material = creature_look.passes[0]
 	_drops()
 
 ## Its drops in its tint's shades.
 func _drops() -> void:
 	particle_colours.assign(DROP_SHADES.map(func(shade: float) -> Color: return Color(tint.r*shade,tint.g*shade,tint.b*shade).clamp()))
-
-func _dress(data: Dictionary) -> void:
-	_drops()
-	material.shader = RAMP_SHADER
-	SlimeMotion.set_ramp(material,data)
-	material.set_shader_parameter("element_tint",tint)
-	material.set_shader_parameter("depth_radius",DEPTH_RADIUS)
-	visual.material_override = material
-	_show_frame()
-
-func _process(_delta: float) -> void:
-	if creature_look==null: _show_frame()
-
-## The ramp shader reads the frame shown as its own texture.
-func _show_frame() -> void:
-	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return
-	material.set_shader_parameter("frame_texture",visual.sprite_frames.get_frame_texture(visual.animation,visual.frame))

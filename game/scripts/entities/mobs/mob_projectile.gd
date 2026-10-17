@@ -7,7 +7,7 @@ extends Node3D
 ## the ground's answer go through WorldImpacts; its look is a small figure of
 ## the Blender pipeline (a runtime export with the clip `fly`), its trail and
 ## its break particles of the one particle engine. A kind sets its values in
-## _init and may dress the sprite (_dress).
+## _init and may give its look a profile and style (_look_profile, _look_style).
 
 const CLIP := "fly"
 ## The frame pixel of its middle (the profile's frame anchor).
@@ -64,8 +64,8 @@ var velocity := Vector3.ZERO
 var age := 0.0
 var trail_in := 0.0
 var visual: AnimatedSprite3D
-## Its look (CreatureLook, for a kind moved onto it: CreatureLook.KINDS);
-## null: the old look (_dress).
+## Its look part (CreatureLook; a kind's profile and style through the
+## _look_* hooks).
 var creature_look: CreatureLook
 
 ## Sets it flying from `from` to `to` (world points; add it to the tree
@@ -84,42 +84,34 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	age = 0.0
 	trail_in = 0.0
 	var library: Dictionary = FragmentMob._library(data_root)
-	if library.frames==null: return
 	if visual==null:
 		visual = AnimatedSprite3D.new()
 		add_child(visual)
-	if creature_look!=null or CreatureLook.serves(str(library.data.get("character",""))):
-		_look(library,size)
-		return
-	visual.sprite_frames = library.frames
-	visual.pixel_size = pixel_size*size
-	visual.scale = CardinalFacing.UPRIGHT_SCALE
-	visual.centered = false
-	visual.offset = Vector2(-ANCHOR.x,-(float(library.data.frame_size[1])-ANCHOR.y))
-	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	visual.shaded = false
-	visual.play(clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south"))
-	_dress(library.data)
+	# Fails closed: one that cannot be shown neither flies nor strikes.
+	var shown := library.get("frames") is SpriteFrames and _look(library,size)
+	visual.visible = shown
+	set_physics_process(shown)
 
 ## Its look part (creature look package 1): bound once, a pooled relaunch
 ## shows the library again on the same sprite in this individual's style.
-func _look(library: Dictionary, size: float) -> void:
+## False when it cannot be shown (a look that failed to bind is bound
+## afresh at the next launch).
+func _look(library: Dictionary, size: float) -> bool:
 	if creature_look==null:
 		creature_look = CreatureLook.new(_look_profile())
 		_look_style(creature_look.style)
 		if not creature_look.bind(self,visual,library,pixel_size*size,_look_depth()):
-			visual.visible = false
-			return
+			creature_look.release()
+			creature_look = null
+			return false
 	else:
-		creature_look.rebind(library)
+		if not creature_look.rebind(library): return false
 		visual.pixel_size = pixel_size*size
 		_look_style(creature_look.style)
 		creature_look.restyle()
-	visual.visible = true
 	visual.play(clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south"))
 	_looked(library.data)
+	return true
 
 ## A kind's look profile (CreatureLook): unlit, the frame's own colours as
 ## the sprite's built-in look showed them, at its anchor.
@@ -137,11 +129,6 @@ func _look_style(_style: CreatureLookStyle) -> void:
 ## What a kind does once its look is shown (its particles' colours); `data`
 ## is its library.json.
 func _looked(_data: Dictionary) -> void:
-	pass
-
-## A kind's own look on the sprite with the old look (a material); `data` is
-## its library.json. Temporary, with the old look.
-func _dress(_data: Dictionary) -> void:
 	pass
 
 func _physics_process(delta: float) -> void:

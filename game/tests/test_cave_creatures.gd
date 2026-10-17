@@ -445,7 +445,7 @@ func _key_ramps() -> void:
 	splinter.form(4)
 	_check(splinter.clip==RockSplinter.FORMS[1] and RockSplinter.available() and WebLump.available(),"thrown objects: three splinter forms and the lump are exported")
 	splinter.wear(Color8(210,184,126))
-	_check(int(splinter.material.get_shader_parameter("swap_count"))==stone.size(),"rock splinter: it wears the ground's colour")
+	_check(splinter.worn.size()==2 and (splinter.worn[1] as Array).size()==stone.size(),"rock splinter: it wears the ground's colour (its look swaps it once bound)")
 	splinter.free()
 
 func run() -> void:

@@ -14,8 +14,6 @@ extends CharacterBody3D
 
 signal defeated(mob: FragmentMob)
 
-const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
-const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const ACCELERATION := 10.0
 ## Ground clips play at the rate that keeps the feet planted (library.json
@@ -90,13 +88,12 @@ var rng_state := 1
 var size_factor := 1.0
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
-var crack_material := ShaderMaterial.new()
-var halo_material := ShaderMaterial.new()
-var contact_shadow: ContactShadow
-var sun_shadow: SpriteSunShadow
-## Its look (CreatureLook, for a kind moved onto it: CreatureLook.KINDS) and
-## what it tells the look each frame; null: the old look (_old_look).
+## Its look part (CreatureLook: crack glow + halo, the shadow twin, the
+## contact shadow), its body pass and its contact shadow (the look's).
 var creature_look: CreatureLook
+var crack_material: ShaderMaterial
+var contact_shadow: ContactShadow
+## What it tells its look each frame (CreatureLook.present).
 var _look_state := CreatureLookState.new()
 var facing := "south"
 ## Sprite lift above the body (m), for fliers (the body stays on the ground).
@@ -142,8 +139,6 @@ var _backwards := false
 var _tick := Callable()
 ## The corpse reported `defeated` (once; queue_free lands at the frame end).
 var _reported := false
-var _shown_texture: Texture2D
-var _shown_tint := Color.TRANSPARENT
 
 ## `at`: where it stands in the world, its home. A spawner places it there
 ## before add_child (FragmentSpawner._spawn); _ready places it there before
@@ -183,19 +178,16 @@ func _ready() -> void:
 	body_height *= size_factor
 	contact_shadow_size *= size_factor
 	push_radius *= size_factor
-	if CreatureLook.serves(str(data.get("character",""))):
-		# Its look part: the sprite, crack glow + halo in its element tint,
-		# the shadow twin and the contact shadow (creature look package 1).
-		creature_look = CreatureLook.new(CreatureLookProfile.crack_halo(glow_colour,glow_strength,HALO_RADIUS))
-		if not creature_look.bind(self,visual,library,pixel_size,body_radius,contact_shadow_size):
-			set_physics_process(false)
-			set_process(false)
-			return
-		crack_material = creature_look.passes[0]
-		halo_material = creature_look.passes[1]
-		sun_shadow = creature_look.sun_shadow
-		contact_shadow = creature_look.contact_shadow
-	else: _old_look(library)
+	# Lit like the ground it stands on; only the glow band shines, in the
+	# creature's element tint (lit pass + additive pixel halo), its look part.
+	creature_look = CreatureLook.new(CreatureLookProfile.crack_halo(glow_colour,glow_strength,HALO_RADIUS))
+	if not creature_look.bind(self,visual,library,pixel_size,body_radius,contact_shadow_size):
+		# Fails closed: a library that cannot be shown leaves an inert body.
+		set_physics_process(false)
+		set_process(false)
+		return
+	crack_material = creature_look.passes[0]
+	contact_shadow = creature_look.contact_shadow
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = body_radius
@@ -214,33 +206,6 @@ func _ready() -> void:
 		stride = FragmentStride.new(self,step_gap_m)
 		walker = stride.walker
 	set_state(_first_state())
-
-## The look before CreatureLook (temporary: the window A/B of package 1
-## draws it beside CreatureLook in one run; it goes once that has passed).
-func _old_look(library: Dictionary) -> void:
-	visual.sprite_frames = library.frames
-	visual.pixel_size = pixel_size
-	visual.scale = CardinalFacing.UPRIGHT_SCALE
-	visual.centered = false
-	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	# Lit like the ground it stands on; only the glow band shines, in the
-	# creature's element tint (lit pass + additive pixel halo).
-	crack_material.shader = CRACK_SHADER
-	halo_material.shader = HALO_SHADER
-	for material: ShaderMaterial in [crack_material,halo_material]:
-		material.set_shader_parameter("crack_colour",glow_colour)
-		material.set_shader_parameter("depth_radius",body_radius)
-	crack_material.set_shader_parameter("crack_glow",glow_strength)
-	halo_material.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))
-	halo_material.set_shader_parameter("halo_radius",HALO_RADIUS)
-	crack_material.next_pass = halo_material
-	visual.material_override = crack_material
-	add_child(visual)
-	sun_shadow = SpriteSunShadow.attach(visual)
-	contact_shadow = ContactShadow.create(contact_shadow_size)
-	add_child(contact_shadow)
 
 ## Whether the runtime export of a creature exists (the spawner fails closed).
 static func library_exists(root: String) -> bool:
@@ -274,10 +239,9 @@ static func adopt_library(root: String, entry: Variant) -> void:
 ## Wears `creature`'s key ramp `variant` (KeyRamp; through its look's style
 ## when it has one, applied whole).
 func dress_key(creature: String, variant: String, glow: float = 0.0) -> void:
-	if creature_look!=null:
-		creature_look.style.key_variant(creature,variant,glow)
-		creature_look.restyle()
-	else: KeyRamp.dress(crack_material,creature,variant,glow)
+	if creature_look==null: return
+	creature_look.style.key_variant(creature,variant,glow)
+	creature_look.restyle()
 
 # --- to override -----------------------------------------------------------------
 
@@ -588,11 +552,7 @@ func shown_clip() -> String:
 
 ## The feet stand on the ground in every direction (library.json pivot_by_direction).
 func _apply_pivot() -> void:
-	if creature_look!=null:
-		creature_look.pivot(facing)
-		return
-	var pivot: Array = data.get("pivot_by_direction",{}).get(facing,data.pivot)
-	visual.offset = Vector2(-float(pivot[0]),-(float(data.frame_size[1])-float(pivot[1])))
+	if creature_look!=null: creature_look.pivot(facing)
 
 # --- clips -----------------------------------------------------------------------
 
@@ -650,24 +610,8 @@ func _process(_delta: float) -> void:
 	var heights: Array = data.get("height_px",{}).get(_clip,[])
 	var frame := visual.frame
 	var lift := CardinalFacing.upright_metres(float(heights[frame]),visual.pixel_size) if frame<heights.size() else 0.0
-	if creature_look!=null:
-		# Lift -> sprite -> twin -> contact shadow, the tint when it changes; the
-		# frame reaches its shaders on the sprite's own signal (FrameReader).
-		_look_state.lift = lift+altitude+contact.lift()
-		_look_state.tint = Entity.ELEMENT_TINTS.get(entity.primary_element if entity!=null else "",Color.WHITE)
-		creature_look.present(_look_state)
-		return
-	visual.position.y = lift+altitude+contact.lift()
-	if sun_shadow!=null: sun_shadow.sync()
-	if contact_shadow!=null: contact_shadow.follow(maxf(0.0,visual.position.y))
-	# The glow shaders read the current frame; parameters change only on change.
-	var texture := visual.sprite_frames.get_frame_texture(visual.animation,frame)
-	if texture!=_shown_texture:
-		_shown_texture = texture
-		crack_material.set_shader_parameter("frame_texture",texture)
-		halo_material.set_shader_parameter("frame_texture",texture)
-	var tint: Color = Entity.ELEMENT_TINTS.get(entity.primary_element if entity!=null else "",Color.WHITE)
-	if tint!=_shown_tint:
-		_shown_tint = tint
-		crack_material.set_shader_parameter("element_tint",tint)
-		halo_material.set_shader_parameter("element_tint",tint)
+	# Lift -> sprite -> twin -> contact shadow, the tint when it changes; the
+	# frame reaches its shaders on the sprite's own signal (FrameReader).
+	_look_state.lift = lift+altitude+contact.lift()
+	_look_state.tint = Entity.ELEMENT_TINTS.get(entity.primary_element if entity!=null else "",Color.WHITE)
+	creature_look.present(_look_state)
