@@ -20,7 +20,7 @@ extends SceneTree
 
 const CANVAS := Vector2i(8,6)
 const KINDS: Array[String] = [Glutkaefer.DATA_ROOT,Kieselmolch.DATA_ROOT,Eisschnepfe.DATA_ROOT,Erzknacker.DATA_ROOT,Hohlspinne.DATA_ROOT,Glimmfalter.DATA_ROOT,
-	IceShard.DATA_ROOT,RockSplinter.DATA_ROOT,WebLump.DATA_ROOT,GelLump.DATA_ROOT]
+	"res://assets/runtime/creatures/eisschnepfe_shard/v1/","res://assets/runtime/creatures/erzknacker_splinter/v1/","res://assets/runtime/creatures/hohlspinne_lump/v1/","res://assets/runtime/creatures/slime_lump/v1/"]
 const EFFECT_SHADER := "shader_type spatial;\n#include \"res://art/shaders/character/dr_frame_texel.gdshaderinc\"\nuniform sampler2D frame_texture;\nuniform vec2 effect_origin;\nvoid fragment() { ALBEDO = dr_frame_read(frame_texture, UV).rgb + vec3(effect_origin, 0.0); }\n"
 
 var checks := 0

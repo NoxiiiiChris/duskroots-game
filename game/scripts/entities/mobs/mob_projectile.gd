@@ -1,13 +1,15 @@
 class_name MobProjectile
 extends Node3D
-## A thing a creature flings at the player (the Eisschnepfe's IceShard, the
-## Slime's GelLump): it flies from where it was flung to the spot on the
+## A thing a creature flings at the player (the Eisschnepfe's ice shard, the
+## Slime's gel lump): it flies from where it was flung to the spot on the
 ## ground it was aimed at, straight or in a throw's arc, hits only the player
 ## (other creatures do not stop it) and breaks where it strikes. The blow and
 ## the ground's answer go through WorldImpacts; its look is a small figure of
-## the Blender pipeline (a runtime export with the clip `fly`), its trail and
-## its break particles of the one particle engine. A kind sets its values in
-## _init and may give its look a profile and style (_look_profile, _look_style).
+## the Blender pipeline (CreatureLook), its trail and its break particles of
+## the one particle engine. Each kind of thing flung is data, a
+## ProjectileSpec (game/data/projectiles; user 2026-10-17): `made` takes one,
+## and the one throw path (Flinging) makes and launches it. A spell's bolt
+## (ElementBolt) sets its values itself until it is a spec too.
 
 const CLIP := "fly"
 ## The frame pixel of its middle (the profile's frame anchor).
@@ -56,6 +58,13 @@ enum Hits {PLAYER, CREATURES}
 var hits := Hits.PLAYER
 ## The push of its blow on what it hits (m/s; 0: its blow carries none).
 var push := 0.0
+## The spec it was made from (null: a kind that sets its values itself).
+var spec: ProjectileSpec
+## The tint it wears where its spec takes its thrower's colour.
+var tint := Color.WHITE
+## The key ramp it wears round the ground's colour (from, to; empty: as
+## rendered), kept until its look is bound.
+var worn: Array = []
 
 var source: Node3D
 var damage := 0.0
@@ -70,6 +79,30 @@ var visual: AnimatedSprite3D
 ## Its look part (CreatureLook; a kind's profile and style through the
 ## _look_* hooks).
 var creature_look: CreatureLook
+
+## A thing flung made from `from_spec`: its form `form_index`, and where its
+## spec takes them from its thrower, the element of its blow and its tint.
+static func made(from_spec: ProjectileSpec, form_index: int = 0, thrower_element: String = "", thrower_tint: Color = Color.WHITE) -> MobProjectile:
+	var thing := MobProjectile.new()
+	thing.spec = from_spec
+	thing.data_root = from_spec.root
+	thing.pixel_size = from_spec.pixel_size
+	thing.clip = from_spec.form(form_index)
+	thing.speed = from_spec.speed
+	thing.arc = from_spec.arc
+	thing.hit_reach = from_spec.hit_reach
+	thing.hit_height = from_spec.hit_height
+	thing.break_weight = from_spec.break_weight
+	thing.break_reach = from_spec.break_reach
+	thing.particle = from_spec.trail_particle
+	thing.particle_colours.assign(from_spec.trail_colours)
+	thing.trail_every = from_spec.trail_every
+	thing.break_scale = from_spec.break_scale
+	thing.break_strength = from_spec.break_strength
+	thing.break_sound = from_spec.break_sound
+	if from_spec.element=="thrower": thing.element = thrower_element
+	thing.tint = thrower_tint
+	return thing
 
 ## Sets it flying from `from` to `to` (world points; add it to the tree
 ## first). `by` deals the blow of `amount` with `status` (StatusEffects
@@ -112,27 +145,57 @@ func _look(library: Dictionary, size: float) -> bool:
 		visual.pixel_size = pixel_size*size
 		_look_style(creature_look.style)
 		creature_look.restyle()
-	visual.play(clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south"))
+	# A clip its export does not have fails closed (a spec's form named wrong).
+	var animation := clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south")
+	if not visual.sprite_frames.has_animation(animation): return false
+	visual.play(animation)
 	_looked(library.data)
 	return true
 
-## A kind's look profile (CreatureLook): unlit, the frame's own colours as
-## the sprite's built-in look showed them, at its anchor.
+## Its look profile (CreatureLook): its spec's, else unlit, the frame's own
+## colours as the sprite's built-in look showed them, at its anchor.
 func _look_profile() -> CreatureLookProfile:
+	if spec!=null: return spec.profile(ANCHOR)
 	return CreatureLookProfile.flung(CreatureLookProfile.Shading.UNLIT,ANCHOR)
 
 ## The depth radius its look's shaders sort by (m).
 func _look_depth() -> float:
-	return 0.0
+	return spec.depth_radius if spec!=null else 0.0
 
-## A kind's own values for its look, set before it is bound or shown again (a tint).
-func _look_style(_style: CreatureLookStyle) -> void:
-	pass
+## Its own values for its look, set before it is bound or shown again: its
+## thrower's tint, the ground's ramp it wears.
+func _look_style(style: CreatureLookStyle) -> void:
+	if spec==null: return
+	if spec.colouring=="thrower_element": style.tint = tint
+	if not worn.is_empty(): style.key_swap(worn[0],worn[1])
 
-## What a kind does once its look is shown (its particles' colours); `data`
-## is its library.json.
+## What it does once its look is shown: its drops in its tint's shades, or
+## its dust and ramp in the colour of the ground it left. `data` is its
+## library.json.
 func _looked(_data: Dictionary) -> void:
-	pass
+	if spec==null: return
+	match spec.colouring:
+		"thrower_element":
+			particle_colours.assign(spec.drop_shades.map(func(shade: float) -> Color: return Color(tint.r*shade,tint.g*shade,tint.b*shade).clamp()))
+		"ground_at_start":
+			var footfalls := Footfalls.of(self)
+			if footfalls==null: return
+			var colours := footfalls.ground_colours(origin)
+			if colours.is_empty(): return
+			particle_colours.assign(colours)
+			wear(colours[0])
+
+## Recolours its spec's key ramp round `ground` as its lit face (its spec's
+## face tone, one light step a tone).
+func wear(ground: Color) -> void:
+	if spec==null: return
+	var entry: Dictionary = KeyRamp.table().get(spec.ramp_creature,{})
+	if entry.is_empty(): return
+	var from: Array = entry.ramp
+	worn = [from,KeyRamp.around(ground,spec.ramp_face_tone,from.size(),float(entry.light_step))]
+	if creature_look==null: return
+	creature_look.style.key_swap(worn[0],worn[1])
+	creature_look.restyle()
 
 func _physics_process(delta: float) -> void:
 	age += delta

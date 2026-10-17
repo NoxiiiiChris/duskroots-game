@@ -157,7 +157,7 @@ func run() -> void:
 		_check(log.has("dive"),"%s: it dives from cruise height" % label)
 		# From a distance it flings its shards in a fan, facing its foe.
 		var salvos: Array = []
-		bird.shards_flung.connect(func(_mob: Eisschnepfe, from: Vector3, targets: Array[Vector3]) -> void: salvos.append([from,targets]))
+		bird.flung.connect(func(launch: ProjectileLaunch) -> void: salvos.append([launch.from,launch.targets]))
 		bird.salvo_cooldown = 0.0
 		bird.attacks_left = Eisschnepfe.MAX_ATTACKS
 		foe.global_position = bird.global_position+east*FOE_SALVO
@@ -165,7 +165,7 @@ func run() -> void:
 		await _steps(14.0,bird,seen,log)
 		_check(log.has("eissplitter") and not salvos.is_empty() and (salvos[0][1] as Array).size()==Eisschnepfe.SALVO_SHARDS,"%s: it flings a salvo of shards (%d)" % [label,salvos.size()])
 		if not salvos.is_empty():
-			var shard := IceShard.new()
+			var shard := MobProjectile.made(ProjectileSpec.of(Eisschnepfe.SHARD_SPEC))
 			root.add_child(shard)
 			var spot: Vector3 = salvos[0][1][0]
 			shard.launch(bird,salvos[0][0],spot,Eisschnepfe.SHARD_DAMAGE,[],"eisschnepfe",size)

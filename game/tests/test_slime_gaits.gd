@@ -199,11 +199,10 @@ func run() -> void:
 				if not spit_at.is_finite(): spit_at = slime.global_position
 				_check_quiet(slime.global_position.distance_to(spit_at)<=SLIDE_EPS,"%s: it stands while it spits" % label)
 			elif spit_at.is_finite(): break
-		_check(GelLump.available() and states.has(SlimeMotion.SPIT) and spits.size()==1,"%s: chasing from a distance it spits once (%d)" % [label,spits.size()])
+		_check(ProjectileSpec.of(MobDirector.SPIT_SPEC).available() and states.has(SlimeMotion.SPIT) and spits.size()==1,"%s: chasing from a distance it spits once (%d)" % [label,spits.size()])
 		brain.set_physics_process(false)
 		if not spits.is_empty():
-			var lump := GelLump.new()
-			lump.tint = slime.element_tint
+			var lump := MobProjectile.made(ProjectileSpec.of(MobDirector.SPIT_SPEC),0,"",slime.element_tint)
 			root.add_child(lump)
 			lump.launch(slime,spits[0],foe.global_position,SlimeBrain.SPIT_DAMAGE,[],"slime",scale)
 			var apex := 0.0
@@ -211,7 +210,7 @@ func run() -> void:
 				await physics_frame
 				if not is_instance_valid(lump): break
 				apex = maxf(apex,lump.global_position.y)
-			_check(apex>spits[0].y+GelLump.ARC*0.5,"%s: the lump is thrown in an arc (%.2f m up)" % [label,apex])
+			_check(apex>spits[0].y+ProjectileSpec.of(MobDirector.SPIT_SPEC).arc*0.5,"%s: the lump is thrown in an arc (%.2f m up)" % [label,apex])
 			_check(not is_instance_valid(lump),"%s: the lump bursts at its spot and is gone" % label)
 		# A blow: on the ground it flinches and goes on, in the air it hops on.
 		foe.global_position = FAR
@@ -340,7 +339,7 @@ func _forms() -> void:
 ## unknown id would only warn once and stay silent in the game).
 func _sounds() -> void:
 	var catalogue: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio/sfx_catalogue.json"))
-	var ids: Array = [SlimeMotion.SOUND_HOP,SlimeMotion.SOUND_LAND,SlimeMotion.SOUND_HURT,SlimeMotion.SOUND_DEATH,SlimeMotion.SOUND_DUCK,GelLump.BURST_SOUND]
+	var ids: Array = [SlimeMotion.SOUND_HOP,SlimeMotion.SOUND_LAND,SlimeMotion.SOUND_HURT,SlimeMotion.SOUND_DEATH,SlimeMotion.SOUND_DUCK,ProjectileSpec.of(MobDirector.SPIT_SPEC).break_sound]
 	for clip: String in SlimeMotion.POSE_SOUNDS: ids.append_array((SlimeMotion.POSE_SOUNDS[clip] as Dictionary).values())
 	ids.append_array(SlimeForm.LAND_SOUNDS.values())
 	var unknown := ids.filter(func(id: StringName) -> bool: return not catalogue.has(str(id)))

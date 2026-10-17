@@ -300,18 +300,22 @@ func _wired(fragments: Node, guard: Erzknacker, lurker: Hohlspinne, ore: String,
 	check(guard.angered and guard.vein.is_empty(),"its vein mined, the Erzknacker has none any more and is angry")
 	var children := fragments.get_child_count()
 	var targets: Array[Vector3] = [guard.global_position+Vector3(2.5,0.0,0.0)]
-	guard.splinters_flung.emit(guard,guard.global_position+Vector3.UP*Erzknacker.SPLINTER_LIFT,targets)
-	var splinter := fragments.get_child(fragments.get_child_count()-1) as RockSplinter
+	guard.fling(ProjectileLaunch.make(Erzknacker.SPLINTER_SPEC,guard,guard.global_position+Vector3.UP*Erzknacker.SPLINTER_LIFT,targets,Erzknacker.SPLINTER_DAMAGE,[],"erzknacker",1.0))
+	var splinter := fragments.get_child(fragments.get_child_count()-1) as MobProjectile
+	var stone := ProjectileSpec.of(Erzknacker.SPLINTER_SPEC)
 	check(fragments.get_child_count()==children+1 and splinter!=null and splinter.visual!=null,"its slam's splinters fly")
 	if splinter!=null:
 		var ground: Color = Footfalls.of(splinter).ground_colours(splinter.origin)[0]
-		var tones: PackedVector3Array = splinter.material.get_shader_parameter("swap_to")
-		check(int(splinter.material.get_shader_parameter("swap_count"))==KeyRamp.ramp(RockSplinter.KIND).size()
-			and tones[RockSplinter.FACE_TONE].distance_to(Vector3(ground.r8,ground.g8,ground.b8))<1.1,"in the colour of the ground they left (%s)" % str(tones[RockSplinter.FACE_TONE]))
+		var body := splinter.creature_look.passes[0]
+		var tones: PackedVector3Array = body.get_shader_parameter("swap_to")
+		check(int(body.get_shader_parameter("swap_count"))==KeyRamp.ramp(stone.ramp_creature).size()
+			and tones[stone.ramp_face_tone].distance_to(Vector3(ground.r8,ground.g8,ground.b8))<1.1,"in the colour of the ground they left (%s)" % str(tones[stone.ramp_face_tone]))
 		splinter.queue_free()
-	lurker.lump_thrown.emit(lurker,lurker.global_position+Vector3.UP,app.player.global_position)
-	var lump := fragments.get_child(fragments.get_child_count()-1) as WebLump
-	check(lump!=null and not lump.effects.is_empty() and str(lump.effects[0].id)==WebLump.EFFECT and lump.damage>0.0,"the Hohlspinne's lump flies with its web")
+	var web := ProjectileSpec.of(Hohlspinne.LUMP_SPEC)
+	var aimed: Array[Vector3] = [app.player.global_position]
+	lurker.fling(ProjectileLaunch.make(Hohlspinne.LUMP_SPEC,lurker,lurker.global_position+Vector3.UP,aimed,web.damage,web.status.duplicate(true),"hohlspinne",1.0))
+	var lump := fragments.get_child(fragments.get_child_count()-1) as MobProjectile
+	check(lump!=null and not lump.effects.is_empty() and str(lump.effects[0].id)==str(web.status[0].id) and lump.damage>0.0,"the Hohlspinne's lump flies with its web")
 	if lump!=null: lump.queue_free()
 	# The flash of the player's blow reaches a hunting spider through the spawner.
 	lurker.set_state("hunt")

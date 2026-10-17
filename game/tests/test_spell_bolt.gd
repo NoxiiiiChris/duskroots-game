@@ -103,19 +103,19 @@ func _check_mob_projectiles() -> void:
 	impacts.player = hero
 	impacts.authority = world
 	var thrower: FakeMob = _mob(Vector3(-1.0,0.0,0.0))
-	var kinds := {"IceShard":IceShard,"GelLump":GelLump,"RockSplinter":RockSplinter,"WebLump":WebLump}
+	# Each mob projectile spec (game/data/projectiles), the thing flung made from it.
+	var kinds := {"IceShard":"ice_shard","GelLump":"gel_lump","RockSplinter":"rock_splinter","WebLump":"web_lump"}
 	var chill := [{"id":"chilled","duration":1.0,"magnitude":0.3}]
 	for label: String in kinds:
-		var kind: GDScript = kinds[label]
-		check(kind.available(),"%s: its runtime export exists" % label)
+		var kind := ProjectileSpec.of(str(kinds[label]))
+		check(kind!=null and kind.available(),"%s: its runtime export exists" % label)
 		for aim: Vector3 in [hero.global_position,Vector3(-4.0,0.0,3.0)]:
 			var bystander: FakeMob = _mob(Vector3(2.0,0.0,0.0) if aim==hero.global_position else Vector3(-2.0,0.0,1.5))
 			world.effects["local"].clear()
 			var vitals := world.player_vitals("local")
 			vitals.health = vitals.health_max
 			var before := vitals.health
-			var projectile: MobProjectile = kind.new()
-			if projectile is RockSplinter: (projectile as RockSplinter).form(0)
+			var projectile := MobProjectile.made(kind,0)
 			root.add_child(projectile)
 			projectile.launch(thrower,Vector3(0.0,1.0,0.0),aim,5.0,chill,"test")
 			projectile.set_physics_process(false)
@@ -312,7 +312,7 @@ func _check_reflect() -> void:
 		check(raised.ok,"the shield is raised (%s)" % answer)
 		if answer==SpellAuthority.GUARD_BLOCK:
 			for tick in range(ceili(1.0/FRAME)): world.spells.tick("local",FRAME)
-		var shard := IceShard.new()
+		var shard := MobProjectile.made(ProjectileSpec.of("ice_shard"))
 		root.add_child(shard)
 		shard.launch(thrower,Vector3(0.0,1.0,0.0),hero.global_position,5.0,[],"test")
 		shard.set_physics_process(false)

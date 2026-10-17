@@ -13,7 +13,9 @@ extends FragmentMob
 ## It walks by its gaits (FragmentStride): creep and scuttle, no step sound
 ## of its own. All values are test values (user 2026-10-10).
 
-signal lump_thrown(mob: Hohlspinne, from: Vector3, target: Vector3)
+## Its web lump is the projectile spec `web_lump` (Creature.fling; the
+## spawner sets it flying), its blow and its hold the spec's.
+const LUMP_SPEC := "web_lump"
 
 const DATA_ROOT := "res://assets/runtime/creatures/hohlspinne/v1/"
 const KIND := "hohlspinne"
@@ -293,7 +295,11 @@ func _enter_web() -> void:
 
 func _tick_web(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
-	if event_now("impact_ms"): lump_thrown.emit(self,stride.marker(MARKER_SPINNERETS),web_at)
+	if event_now("impact_ms"):
+		var lump := ProjectileSpec.of(LUMP_SPEC)
+		if lump!=null:
+			var at: Array[Vector3] = [web_at]
+			fling(ProjectileLaunch.make(LUMP_SPEC,self,stride.marker(MARKER_SPINNERETS),at,lump.damage*size_factor,lump.status.duplicate(true),str(entity.archetype_id),size_factor))
 	if clip_done("web_throw"):
 		web_cooldown = WEB_COOLDOWN
 		set_state("hunt")

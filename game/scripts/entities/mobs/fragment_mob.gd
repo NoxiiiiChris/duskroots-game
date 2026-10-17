@@ -1,11 +1,14 @@
 class_name FragmentMob
-extends CharacterBody3D
+extends Creature
 ## Shared body of the fragment creatures (Glutkaefer, Eisschnepfe, Kiesel-Molch;
 ## user decisions 2026-09-29, Documentation/domains/entities/fragment-mobs-brief.md).
 ## Blender-pipeline sprite set (library.json, eight OctantFacing directions),
 ## lit like the ground with a glowing band (dr_creature_crack_glow + halo in
 ## the fixed element tint), ground footing, health through the Entity record,
 ## a small state machine and clip events. The subclasses hold only their AI.
+## The first child of the thin Creature base (creature-architecture.md 7,
+## user 2026-10-17): body, facing, its kind's traits and its parts' accessors
+## (look, contact, record) are the base's; all of the above stays its own.
 ##
 ## Authority: a mob never touches the world state. Its attacks are blows it
 ## hands to WorldImpacts (damage and status effects on the player through
@@ -72,14 +75,10 @@ var ground_clips: Dictionary = {}
 ## library.json and SpriteFrames per creature, shared by every individual.
 static var _libraries: Dictionary = {}
 
-var entity: Entity
 var player: CharacterBody3D
 var home := Vector3.ZERO
 ## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
 var ground_probe: Callable
-## Its ground, steps, water and lava (the rule of every mob); a creature that
-## burns in lava does not walk in.
-var contact: ActorContact
 ## (point) -> bool: ground a hostile creature keeps out of (A4.5: plots and
 ## 4 m around lights, as MobDirector gives the slimes); unset = none.
 var avoid: Callable
@@ -88,14 +87,12 @@ var rng_state := 1
 var size_factor := 1.0
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
-## Its look part (CreatureLook: crack glow + halo, the shadow twin, the
-## contact shadow), its body pass and its contact shadow (the look's).
-var creature_look: CreatureLook
+## Its look's body pass and contact shadow (the base's creature_look:
+## crack glow + halo, the shadow twin, the contact shadow).
 var crack_material: ShaderMaterial
 var contact_shadow: ContactShadow
 ## What it tells its look each frame (CreatureLook.present).
 var _look_state := CreatureLookState.new()
-var facing := "south"
 ## Sprite lift above the body (m), for fliers (the body stays on the ground).
 var altitude := 0.0
 ## Sounds (A8), set by the subclass in _init: state sounds, steps and idle
@@ -170,6 +167,13 @@ func _ready() -> void:
 	if data.is_empty():
 		# Fails closed without its runtime export (the spawner checks first).
 		push_warning("FragmentMob: no library.json in %s" % data_root)
+		set_physics_process(false)
+		set_process(false)
+		return
+	# Its kind's traits (game/data/creatures/kinds.json); a kind not known there
+	# fails closed like one without its export.
+	take_spec(str(data.get("character","")))
+	if spec==null:
 		set_physics_process(false)
 		set_process(false)
 		return

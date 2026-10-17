@@ -109,7 +109,7 @@ func _erzknacker() -> void:
 		await physics_frame
 	var east := _east()
 	var beetle := _beetle(1.0,CaveFinds.SILVER)
-	beetle.splinters_flung.connect(func(_mob: Erzknacker, _from: Vector3, targets: Array[Vector3]) -> void: flung.append(targets))
+	beetle.flung.connect(func(launch: ProjectileLaunch) -> void: flung.append(launch.targets))
 	_check(int(beetle.crack_material.get_shader_parameter("swap_count"))==KeyRamp.ramp(Erzknacker.KIND).size() and KeyRamp.ramp(Erzknacker.KIND).size()>0,
 		"Erzknacker: its ore wears the vein's variant (%s tones)" % str(beetle.crack_material.get_shader_parameter("swap_count")))
 	var plain := _beetle(1.0,"")
@@ -217,7 +217,7 @@ func _hohlspinne() -> void:
 	# On its thread: unseen above, it comes down when the player is near, lands and hunts.
 	var spider := _spider(1.0,Hohlspinne.LURK_THREAD)
 	root.add_child(spider)
-	spider.lump_thrown.connect(func(_mob: Hohlspinne, _from: Vector3, target: Vector3) -> void: lumps.append(target))
+	spider.flung.connect(func(launch: ProjectileLaunch) -> void: lumps.append(launch.targets[0]))
 	_check(int(spider.crack_material.get_shader_parameter("swap_count"))==KeyRamp.ramp(Hohlspinne.KIND).size() and KeyRamp.ramp(Hohlspinne.KIND).size()>0,
 		"Hohlspinne: its mark wears the rift's element")
 	var foe := _foe(spider.global_position+east*12.0)
@@ -251,11 +251,11 @@ func _hohlspinne() -> void:
 	await _steps(2.5,spider,seen,states)
 	_check(states.has("web") and lumps.size()==1 and (lumps[0] as Vector3).distance_to(aimed)<0.5,"Hohlspinne: it throws its lump at where the player stood %s" % str(lumps))
 	var effects := StatusEffects.new()
-	var caught: Dictionary = WebLump.caught()[0]
-	_check(effects.apply(str(caught.id),float(caught.duration),float(caught.magnitude)) and is_equal_approx(effects.speed_scale(),1.0-WebLump.SLOW),
-		"Hohlspinne: caught in the lump the player is %.0f %% slower (scale %.2f)" % [WebLump.SLOW*100.0,effects.speed_scale()])
-	for step in range(int(WebLump.SLOW_SECONDS*10.0)+1): effects.tick(0.1)
-	_check(not effects.has(WebLump.EFFECT) and is_equal_approx(effects.speed_scale(),1.0),"Hohlspinne: the web lets go after %.0f s" % WebLump.SLOW_SECONDS)
+	var caught: Dictionary = ProjectileSpec.of(Hohlspinne.LUMP_SPEC).status[0]
+	_check(effects.apply(str(caught.id),float(caught.duration),float(caught.magnitude)) and is_equal_approx(effects.speed_scale(),1.0-float(caught.magnitude)),
+		"Hohlspinne: caught in the lump the player is %.0f %% slower (scale %.2f)" % [float(caught.magnitude)*100.0,effects.speed_scale()])
+	for step in range(int(float(caught.duration)*10.0)+1): effects.tick(0.1)
+	_check(not effects.has(str(caught.id)) and is_equal_approx(effects.speed_scale(),1.0),"Hohlspinne: the web lets go after %.0f s" % float(caught.duration))
 	# Light: a player in a light island is not bitten, and it never steps in.
 	var edge := spider.global_position.dot(east)+3.0
 	spider.avoid = func(point: Vector3) -> bool: return point.dot(east)>=edge
@@ -426,24 +426,24 @@ func _glimmfalter() -> void:
 
 func _key_ramps() -> void:
 	var table := KeyRamp.table()
-	_check(table.has(Erzknacker.KIND) and table.has(Hohlspinne.KIND) and table.has(RockSplinter.KIND),"key ramps: the game's table holds the three creatures")
+	var stone_spec := ProjectileSpec.of(Erzknacker.SPLINTER_SPEC)
+	_check(table.has(Erzknacker.KIND) and table.has(Hohlspinne.KIND) and table.has(stone_spec.ramp_creature),"key ramps: the game's table holds the three creatures")
 	for ore: String in Erzknacker.ORE_VARIANTS:
 		_check(table[Erzknacker.KIND].variants.has(Erzknacker.ORE_VARIANTS[ore]),"key ramps: the ore %s has its variant" % ore)
 	for element: String in Entity.all_elements():
 		_check(table[Hohlspinne.KIND].variants.has(element),"key ramps: the mark has the element %s" % element)
 	# A ramp round its own tone is itself: the splinters' stone would not change on its own ground.
-	var entry: Dictionary = table[RockSplinter.KIND]
+	var entry: Dictionary = table[stone_spec.ramp_creature]
 	var stone: Array = entry.ramp
-	var tone: Array = stone[RockSplinter.FACE_TONE]
-	var around := KeyRamp.around(Color8(int(tone[0]),int(tone[1]),int(tone[2])),RockSplinter.FACE_TONE,stone.size(),float(entry.light_step))
-	_check(around.size()==stone.size() and around[RockSplinter.FACE_TONE]==[float(tone[0]),float(tone[1]),float(tone[2])],"key ramps: a ground's ramp keeps the ground's tone as its lit face")
+	var tone: Array = stone[stone_spec.ramp_face_tone]
+	var around := KeyRamp.around(Color8(int(tone[0]),int(tone[1]),int(tone[2])),stone_spec.ramp_face_tone,stone.size(),float(entry.light_step))
+	_check(around.size()==stone.size() and around[stone_spec.ramp_face_tone]==[float(tone[0]),float(tone[1]),float(tone[2])],"key ramps: a ground's ramp keeps the ground's tone as its lit face")
 	var darker := true
 	for index in range(1,around.size()):
 		if float(around[index][0])+float(around[index][1])+float(around[index][2])<float(around[index-1][0])+float(around[index-1][1])+float(around[index-1][2]): darker = false
 	_check(darker,"key ramps: a ground's ramp runs dark to light")
-	var splinter := RockSplinter.new()
-	splinter.form(4)
-	_check(splinter.clip==RockSplinter.FORMS[1] and RockSplinter.available() and WebLump.available(),"thrown objects: three splinter forms and the lump are exported")
+	var splinter := MobProjectile.made(stone_spec,4)
+	_check(splinter.clip==stone_spec.forms[1] and stone_spec.available() and ProjectileSpec.of(Hohlspinne.LUMP_SPEC).available(),"thrown objects: three splinter forms and the lump are exported")
 	splinter.wear(Color8(210,184,126))
 	_check(splinter.worn.size()==2 and (splinter.worn[1] as Array).size()==stone.size(),"rock splinter: it wears the ground's colour (its look swaps it once bound)")
 	splinter.free()

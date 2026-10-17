@@ -1,0 +1,39 @@
+class_name ProjectileLaunch
+extends RefCounted
+## One throw as its thrower resolved it (creature-architecture.md 7.3): the
+## mind keeps where it samples its target and rolls its draws; this carries
+## what came of it to the one throw path (Flinging), which finds the ground
+## and makes and launches each projectile from its spec. Serialisable values
+## only, apart from `thrower` (bound locally, never sent).
+
+## The projectile spec (game/data/projectiles/<id>.json).
+var spec_id := ""
+## Who throws (its blow's source; may be gone by the time it lands).
+var thrower: Node3D
+var from := Vector3.ZERO
+## Where each projectile is aimed (one per projectile, in throw order).
+var targets: Array[Vector3] = []
+## Its blow on the player it meets, and the status effects of that blow.
+var amount := 0.0
+var status: Array = []
+## The blow's name (the thrower's archetype) and the look's size.
+var blow_name := ""
+var size := 1.0
+## The element its blow carries and the tint it wears, where its spec takes
+## them from its thrower ("": none).
+var element := ""
+var tint := Color.WHITE
+## Each projectile's form: the target's index (a spec with several forms).
+var form_by_index := true
+
+static func make(of_spec: String, by: Node3D, at: Vector3, aimed: Array[Vector3], blow: float, effects: Array, as_name: String, scale: float) -> ProjectileLaunch:
+	var launch := ProjectileLaunch.new()
+	launch.spec_id = of_spec
+	launch.thrower = by
+	launch.from = at
+	launch.targets = aimed
+	launch.amount = blow
+	launch.status = effects
+	launch.blow_name = as_name
+	launch.size = scale
+	return launch

@@ -281,12 +281,21 @@ static func ask_cave_libraries(owner_app: Node, seed: WorldSeed, layout: CaveLay
 ## The libraries a group of Slimes of these elements needs before it spawns
 ## (the plain Slime's is loaded): each form's, and that of the lump a Slime
 ## spits (FragmentSpawner.roots has the why).
+## The projectile a Slime spits (game/data/projectiles).
+const SPIT_SPEC := "gel_lump"
+
+## Whether a Slime's spit can be made (its spec read and its export there).
+static func can_spit() -> bool:
+	var lump := ProjectileSpec.of(SPIT_SPEC)
+	return lump!=null and lump.available()
+
 static func slime_roots(elements: Array[String]) -> Array[String]:
 	var roots: Array[String] = []
 	for element: String in elements:
 		var root := SlimeForm.root(SlimeMotion.DATA_ROOT,element)
 		if not roots.has(root): roots.append(root)
-	roots.append(GelLump.DATA_ROOT)
+	var lump := ProjectileSpec.of(SPIT_SPEC)
+	if lump!=null: roots.append(lump.root)
 	return roots
 
 ## slime_roots of the group of a Slime `site` whose spot lies in `biome`.
@@ -540,16 +549,15 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 		"source":slime,"name":"slime","weight":SlimeMotion.WEIGHT*slime.body_scale,"ground":false})
 
 ## A slime's spit left it: the lump flies to the spot its foe stands on
-## (GelLump; it hits only the player).
+## (the projectile spec `gel_lump` through the one throw path, Flinging; it
+## hits only the player), in the Slime's element and colour.
 func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> void:
 	if brain.state==SlimeBrain.State.DEAD or not is_instance_valid(player): return
-	var at := player.global_position
-	var hit := world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
-	var lump := GelLump.new()
-	lump.tint = brain.motion.element_tint
-	lump.element = brain.entity.primary_element
-	add_child(lump)
-	lump.launch(brain.motion,from,hit.position if not hit.is_empty() else at,SlimeBrain.SPIT_DAMAGE*brain.reach(),brain.touch_effects(),"slime",brain.motion.body_scale)
+	var at: Array[Vector3] = [player.global_position]
+	var launch := ProjectileLaunch.make(SPIT_SPEC,brain.motion,from,at,SlimeBrain.SPIT_DAMAGE*brain.reach(),brain.touch_effects(),"slime",brain.motion.body_scale)
+	launch.element = brain.entity.primary_element
+	launch.tint = brain.motion.element_tint
+	Flinging.throw(self,world,launch)
 
 ## A flame slime's lunge landed (the marker its hit window ends on): it
 ## leaves embers there for a moment (a small SlagPuddle).
@@ -575,7 +583,7 @@ func clear() -> void:
 		if is_instance_valid(brain): brain.motion.queue_free()
 	brains.clear()
 	for child: Node in get_children():
-		if child is GelLump or child is SlagPuddle: child.queue_free()
+		if child is MobProjectile or child is SlagPuddle: child.queue_free()
 	for moosling: Moosling in mooslings.values():
 		if is_instance_valid(moosling): moosling.queue_free()
 	mooslings.clear()

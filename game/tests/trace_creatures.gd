@@ -94,16 +94,16 @@ func _spawn(kind: String, index: int) -> FragmentMob:
 			(mob as Glutkaefer).spat.connect(spawner._on_spat)
 		"eisschnepfe":
 			mob = Eisschnepfe.new()
-			(mob as Eisschnepfe).shards_flung.connect(spawner._on_shards_flung)
+			mob.flung.connect(spawner._on_flung)
 		"erzknacker":
 			var beetle := Erzknacker.new()
 			beetle.ore = CaveFinds.SILVER
-			beetle.splinters_flung.connect(spawner._on_splinters_flung)
+			beetle.flung.connect(spawner._on_flung)
 			mob = beetle
 		"hohlspinne":
 			var spider := Hohlspinne.new()
 			spider.lurk = Hohlspinne.LURK_WALL if index==0 else ""
-			spider.lump_thrown.connect(spawner._on_lump_thrown)
+			spider.flung.connect(spawner._on_flung)
 			mob = spider
 		_: mob = Kieselmolch.new()
 	var rule: Dictionary = FragmentSpawner.KINDS[kind]

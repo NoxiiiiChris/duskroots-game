@@ -1,0 +1,17 @@
+{
+	"schema_version": 1,
+	"id": "rock_splinter",
+	"note": "A rock splinter thrown out by the Erzknacker's ground slam (user 2026-10-09/10), in the colour of the ground it left.",
+	"root": "res://assets/runtime/creatures/erzknacker_splinter/v1/",
+	"pixel_size": 0.0079,
+	"look": {"shading": "crack", "glow": 0.0, "depth_radius": "hit_reach"},
+	"forms": ["fly_a", "fly_b", "fly_c"],
+	"flight": {"model": "arc_to_target", "speed": 6.0, "arc": 1.1, "hit_reach": 0.3, "hit_height": 1.5},
+	"ground_query": "top",
+	"trail": {"particle": "dust", "every": 0.12, "colours": []},
+	"break": {"weight": 0.5, "reach": 0.3, "scale": 1.5, "strength": 1.0, "sound": ""},
+	"colouring": "ground_at_start",
+	"ground_ramp": {"creature": "erzknacker_splinter", "face_tone": 7},
+	"element": "none",
+	"hit": {"damage": 0.0, "status": []}
+}

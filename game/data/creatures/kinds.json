@@ -1,0 +1,12 @@
+{
+	"schema_version": 1,
+	"note": "Each kind's traits (Documentation/plan/creature-architecture.md section 5 and 7.3; the user's values of 2026-10-17). They describe and switch nothing by themselves. `throws`: the projectile specs (game/data/projectiles) its attacks name.",
+	"kinds": {
+		"glutkaefer": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": []},
+		"kieselmolch": {"aggression": "neutral", "role": "", "control": "own", "allegiance": "wild", "throws": []},
+		"eisschnepfe": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["ice_shard"]},
+		"erzknacker": {"aggression": "neutral", "role": "", "control": "own", "allegiance": "wild", "throws": ["rock_splinter"]},
+		"hohlspinne": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["web_lump"]},
+		"glimmfalter": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []}
+	}
+}

@@ -18,7 +18,7 @@ extends SceneTree
 
 const ROOTS: Array[String] = [Moosling.DATA_ROOT,Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT,SlimeMotion.DATA_ROOT,
 	Glutkaefer.DATA_ROOT,Eisschnepfe.DATA_ROOT,Kieselmolch.DATA_ROOT,
-	GelLump.DATA_ROOT,IceShard.DATA_ROOT,RockSplinter.DATA_ROOT,WebLump.DATA_ROOT]
+	"res://assets/runtime/creatures/slime_lump/v1/","res://assets/runtime/creatures/eisschnepfe_shard/v1/","res://assets/runtime/creatures/erzknacker_splinter/v1/","res://assets/runtime/creatures/hohlspinne_lump/v1/"]
 ## The scripts that build a library's SpriteFrames: `true` where a creature's
 ## class builds on first use and so must say it to the loader. A new builder
 ## belongs in one of these, or here with its request path. The loader and the
@@ -39,7 +39,7 @@ const BUILD_FUNCTIONS: Array[String] = ["build_library","build_sprite_set","buil
 const BUILT_ON_USE := "CreatureFrameLoader.built_on_use("
 const SCRIPTS := "res://scripts"
 ## The kind that flings each projectile (FragmentSpawner.KINDS).
-const FLUNG := {"eisschnepfe":IceShard.DATA_ROOT,Erzknacker.KIND:RockSplinter.DATA_ROOT,Hohlspinne.KIND:WebLump.DATA_ROOT}
+const FLUNG := {"eisschnepfe":"res://assets/runtime/creatures/eisschnepfe_shard/v1/",Erzknacker.KIND:"res://assets/runtime/creatures/erzknacker_splinter/v1/",Hohlspinne.KIND:"res://assets/runtime/creatures/hohlspinne_lump/v1/"}
 
 var checks := 0
 var failures := 0
@@ -60,14 +60,14 @@ func expect_engine_error(start: String) -> void:
 
 ## A build with no request before it is kept; one after a request is not.
 func guard(loader: CreatureFrameLoader) -> void:
-	if FragmentMob.library_exists(IceShard.DATA_ROOT):
-		check(not CreatureFrameLoader.unannounced.has(IceShard.DATA_ROOT),"a library nobody built is not noted")
-		FragmentMob._library(IceShard.DATA_ROOT)
-		check(CreatureFrameLoader.unannounced.has(IceShard.DATA_ROOT),"a library a class builds with no request before it is kept as unannounced")
-	if FragmentMob.library_exists(WebLump.DATA_ROOT):
-		loader.request([WebLump.DATA_ROOT] as Array[String],func() -> void: pass,self,"guard")
-		FragmentMob._library(WebLump.DATA_ROOT)
-		check(not CreatureFrameLoader.unannounced.has(WebLump.DATA_ROOT) and not CreatureFrameLoader.late.has(WebLump.DATA_ROOT),"a library built after its request is not (a run without threads builds it there)")
+	if FragmentMob.library_exists("res://assets/runtime/creatures/eisschnepfe_shard/v1/"):
+		check(not CreatureFrameLoader.unannounced.has("res://assets/runtime/creatures/eisschnepfe_shard/v1/"),"a library nobody built is not noted")
+		FragmentMob._library("res://assets/runtime/creatures/eisschnepfe_shard/v1/")
+		check(CreatureFrameLoader.unannounced.has("res://assets/runtime/creatures/eisschnepfe_shard/v1/"),"a library a class builds with no request before it is kept as unannounced")
+	if FragmentMob.library_exists("res://assets/runtime/creatures/hohlspinne_lump/v1/"):
+		loader.request(["res://assets/runtime/creatures/hohlspinne_lump/v1/"] as Array[String],func() -> void: pass,self,"guard")
+		FragmentMob._library("res://assets/runtime/creatures/hohlspinne_lump/v1/")
+		check(not CreatureFrameLoader.unannounced.has("res://assets/runtime/creatures/hohlspinne_lump/v1/") and not CreatureFrameLoader.late.has("res://assets/runtime/creatures/hohlspinne_lump/v1/"),"a library built after its request is not (a run without threads builds it there)")
 	var plan: Array[Dictionary] = []
 	for kind: String in FragmentSpawner.KINDS: plan.append({"kind":kind})
 	plan.append({"kind":"none"})
@@ -75,7 +75,7 @@ func guard(loader: CreatureFrameLoader) -> void:
 	var named := true
 	for kind: String in FragmentSpawner.KINDS:
 		for root: String in FragmentSpawner.roots(kind): named = named and needed.count(root)==1
-	check(named and needed.has(RockSplinter.DATA_ROOT) and needed.has(WebLump.DATA_ROOT),"a cave's plan names each kind's library and its fling's once (%d)" % needed.size())
+	check(named and needed.has("res://assets/runtime/creatures/erzknacker_splinter/v1/") and needed.has("res://assets/runtime/creatures/hohlspinne_lump/v1/"),"a cave's plan names each kind's library and its fling's once (%d)" % needed.size())
 
 ## An Ancient's and an Elemental's library: its strips exist, the loader's
 ## builder makes all of it, and a figure then builds nothing.
@@ -436,7 +436,7 @@ func run() -> void:
 			kind+": its library is asked for with that of what it flings (%s)" % str(needed))
 	var slime: Array[String] = ["",""]
 	var slimes := MobDirector.slime_roots(slime)
-	check(slimes==([SlimeMotion.DATA_ROOT,GelLump.DATA_ROOT] as Array[String]),"a Slime group's libraries are each form's once and the lump it spits (%s)" % str(slimes))
+	check(slimes==([SlimeMotion.DATA_ROOT,"res://assets/runtime/creatures/slime_lump/v1/"] as Array[String]),"a Slime group's libraries are each form's once and the lump it spits (%s)" % str(slimes))
 	var loader := CreatureFrameLoader.new()
 	root.add_child(loader)
 	var called := [0]

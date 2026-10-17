@@ -397,7 +397,7 @@ func _physics_process(delta: float) -> void:
 					motion.re_aim(to_target)
 					if cooldown<=0.0 and motion.request_attack(to_target,_lunge_look()): cooldown = ATTACK_COOLDOWN
 			elif spit_cooldown<=0.0 and to_target.length()>=SPIT_NEAR*reach() and to_target.length()<=SPIT_FAR*reach() \
-					and GelLump.available() and motion.request_spit(to_target):
+					and MobDirector.can_spit() and motion.request_spit(to_target):
 				spit_cooldown = SPIT_COOLDOWN
 			else:
 				motion.re_aim(to_target)

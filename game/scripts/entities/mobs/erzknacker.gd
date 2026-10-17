@@ -12,7 +12,9 @@ extends FragmentMob
 ## It walks by its gaits (FragmentStride): the tripod walk and the charge.
 ## All values are test values (user 2026-10-10).
 
-signal splinters_flung(mob: Erzknacker, from: Vector3, targets: Array[Vector3])
+## Its slam's splinters are the projectile spec `rock_splinter` (Creature.fling;
+## the spawner sets them flying).
+const SPLINTER_SPEC := "rock_splinter"
 
 const DATA_ROOT := "res://assets/runtime/creatures/erzknacker/v1/"
 const KIND := "erzknacker"
@@ -399,7 +401,8 @@ func _fling() -> void:
 	for index in range(SPLINTERS):
 		var angle := turn+TAU*(float(index)+roll()*SPLINTER_STRAY)/float(SPLINTERS)
 		targets.append(global_position+Vector3(cos(angle),0.0,sin(angle))*lerpf(SPLINTER_RANGE.x,SPLINTER_RANGE.y,roll())*size_factor)
-	splinters_flung.emit(self,global_position+Vector3.UP*SPLINTER_LIFT*size_factor,targets)
+	fling(ProjectileLaunch.make(SPLINTER_SPEC,self,global_position+Vector3.UP*SPLINTER_LIFT*size_factor,targets,SPLINTER_DAMAGE*size_factor,[],
+		str(entity.archetype_id),size_factor))
 
 ## --- the shell ---
 
