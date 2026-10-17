@@ -136,7 +136,7 @@ static func _load(path: String) -> Texture2D:
 ## packages that repack them.
 static func _sheet_channel(root: String, data: Dictionary, channel: Dictionary) -> Dictionary:
 	# The job chose the sheets before it loaded: the switch acts at the next load.
-	var sheet := CreatureSheets.table(root,data,false)
+	var sheet := CreatureSheets.table(root,data,false,false)
 	if str(channel.role)!=LookContract.BODY or sheet.is_empty():
 		return {"frames":null,"errors":PackedStringArray(["%s: no sheets for channel %s" % [root,str(channel.name)]])}
 	var clips := {}

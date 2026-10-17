@@ -2,8 +2,8 @@ extends SceneTree
 ## A creature's sheets show what its single frames show (performance package
 ## 6s, 2026-10-11), on the imported textures as the game reads them. For the
 ## plain Slime, every form with an export of its own and every other export
-## that holds a sheets table (found by itself; one of a kind that does not
-## read sheets fails):
+## that holds a sheets table (found by itself; a kind that the game does not
+## read from its sheets yet is checked all the same, user 2026-10-17):
 ##  - the library built from the sheets has the same animations, loops,
 ##    speeds, frame counts and durations as the one built from the frames;
 ##  - every frame of every clip and direction, read from its page and laid
@@ -50,8 +50,9 @@ func check(ok: bool, message: String) -> void:
 		print("FAIL: "+message)
 
 ## Every export to check, found by itself (creature look part, package 1):
-## each folder under CREATURES that holds a sheets table, and the plain
-## Slime's export and each form's own, which must have one.
+## each folder under CREATURES that holds a sheets table (any kind: every
+## export is packed, user 2026-10-17), and the plain Slime's export and each
+## form's own, which must have one.
 func _roots() -> Array[String]:
 	var roots: Array[String] = [SlimeMotion.DATA_ROOT]
 	for element: String in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
@@ -84,15 +85,16 @@ func _visible(image: Image) -> PackedByteArray:
 	copy.premultiply_alpha()
 	return copy.get_data()
 
+## An export's library from its single frames, or from its sheets whatever
+## its kind (the one builder given the sheets as its job's backend).
 func _library(data_root: String, sheets: bool) -> Dictionary:
-	CreatureSheets.enabled = sheets
-	var library := FragmentMob.build_library(data_root)
-	CreatureSheets.enabled = true
-	return library
+	return CreatureLibraryBuilder.build_library(data_root,LookContract.Backend.SHEETS if sheets else LookContract.Backend.FRAMES)
 
-## The table of an export's sheets, by its own library.json.
+## The table of an export's sheets, by its own library.json, whatever its kind:
+## every export is packed and checked (user 2026-10-17); only a kind in
+## READERS is read from them in the game.
 func _table(data_root: String) -> Dictionary:
-	return CreatureSheets.table(data_root,JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json")))
+	return CreatureSheets.table(data_root,JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json")),false,false)
 
 func _compare(data_root: String) -> void:
 	var sheet := _table(data_root)
@@ -152,9 +154,13 @@ func _compare(data_root: String) -> void:
 	check(unlike.is_empty(),data_root+": every frame read from the sheets is the single frame, pixel for pixel (%d unlike: %s)" % [unlike.size(),str(unlike.slice(0,5))])
 	check(misplaced.is_empty(),data_root+": every frame keeps its canvas, so its pivot (%d off: %s)" % [misplaced.size(),str(misplaced.slice(0,5))])
 	check(frames>0 and cropped==frames,data_root+": all %d frames are read from the sheets (%d)" % [frames,cropped])
-	# The loader names the pages, and the frames without the sheets.
+	# The loader names the pages of a kind the game reads from its sheets
+	# (CreatureSheets.READERS), the frames of any other, and the frames without the sheets.
 	var named := CreatureFrameLoader.frame_paths(data_root)
-	check(named==CreatureSheets.page_paths(data_root,sheet) and named.size()==pages.size(),data_root+": the loader names the pages the frames read")
+	if CreatureSheets.READERS.has(str(single.data.get("character",""))):
+		check(named==CreatureSheets.page_paths(data_root,sheet) and named.size()==pages.size(),data_root+": the loader names the pages the frames read")
+	else:
+		check(named.size()==frames,data_root+": a kind the game does not read from its sheets yet loads its frames")
 	CreatureSheets.enabled = false
 	check(CreatureFrameLoader.frame_paths(data_root).size()==frames,data_root+": without the sheets the loader names every frame")
 	CreatureSheets.enabled = true
