@@ -20,6 +20,8 @@ extends RefCounted
 const CLIP_FPS := 10.0
 ## A channel's frames per animation at most (SpriteAnimationSystem's limit).
 const MAX_POSES := 256
+## A frame's longest duration (ms; SpriteAnimationSystem's limit).
+const MAX_DURATION_MS := 10000.0
 
 ## The load result of the export in `root`. `with_backend` is the backend the
 ## load job chose before it loaded anything (LookContract.backend); -1 lets the
@@ -40,19 +42,23 @@ static func build_library_from(root: String, data: Dictionary, with_backend: Loo
 	var cycle_seconds := {}
 	for clip: String in data.get("timing_ms",{}):
 		var durations: Variant = data.timing_ms[clip]
-		if durations is Array: cycle_seconds[clip] = (durations as Array).reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
-	var errors := LookContract.channel_errors(channels)
+		# A duration that is no number is refused below; here it counts nothing.
+		if durations is Array: cycle_seconds[clip] = (durations as Array).reduce(func(sum: float, ms: Variant) -> float: return sum+(float(ms)/1000.0 if SpriteAnimationSystem.number(ms) else 0.0),0.0)
+	var errors := LookContract.library_errors(channels,data)
 	if channels.is_empty(): errors.append("no channels in "+root)
 	if not errors.is_empty(): return LookContract.load_result(data,null,cycle_seconds,channels,with_backend,errors)
 	var by_channel := {}
 	var effects := {}
 	for channel: Dictionary in channels:
+		if bool(channel.get(LookContract.PROCEDURAL,false)): continue
 		var built: Dictionary = _sheet_channel(root,data,channel) if with_backend==LookContract.Backend.SHEETS else _frame_channel(data,channel,load_frame)
 		if not built.errors.is_empty():
 			errors.append_array(built.errors)
 			continue
 		by_channel[str(channel.name)] = built.frames
-		if not built.effects.is_empty(): effects[str(channel.name)] = built.effects
+		# The old effect coordinates belong to the poses, whatever backend draws them.
+		var origins := _effects_of(channel)
+		if not origins.is_empty(): effects[str(channel.name)] = origins
 	var body: Variant = by_channel.get(LookContract.BODY)
 	if body==null and errors.is_empty(): errors.append("no body channel in "+root)
 	var result := LookContract.load_result(data,body if errors.is_empty() else null,cycle_seconds,channels,with_backend,errors)
@@ -74,7 +80,6 @@ static func _frame_channel(data: Dictionary, channel: Dictionary, load_frame: Ca
 	var poses: Dictionary = channel.poses
 	var loaded := {}
 	var errors := PackedStringArray()
-	var effects := {}
 	for clip: String in poses:
 		var playback := _clip(data,clip)
 		var durations: Array = playback.frame_durations_ms
@@ -84,10 +89,13 @@ static func _frame_channel(data: Dictionary, channel: Dictionary, load_frame: Ca
 			if row.size()>MAX_POSES or (not durations.is_empty() and durations.size()!=row.size()):
 				errors.append("%s: %d poses for %d durations" % [animation,row.size(),durations.size()])
 				continue
+			var bad: Array = durations.filter(func(ms: Variant) -> bool: return not SpriteAnimationSystem.number(ms) or float(ms)<=0.0 or float(ms)>MAX_DURATION_MS)
+			if not bad.is_empty():
+				errors.append("%s: frame durations out of range %s" % [animation,str(bad)])
+				continue
 			frames.add_animation(animation)
 			frames.set_animation_loop(animation,bool(playback.loop))
 			frames.set_animation_speed(animation,float(playback.fps))
-			var origins := []
 			for index in range(row.size()):
 				var texture: Texture2D = null
 				var entry: Variant = row[index]
@@ -98,9 +106,17 @@ static func _frame_channel(data: Dictionary, channel: Dictionary, load_frame: Ca
 					texture = _frame(LookContract.pose_path(poses[source[0]][source[1]][int(source[2])]),canvas,loader,loaded,errors)
 				var duration := 1.0 if durations.is_empty() else float(durations[index])*frames.get_animation_speed(animation)/1000.0
 				frames.add_frame(animation,texture,duration)
-				origins.append(LookContract.effect_origin(entry))
-			if origins.any(func(origin: Variant) -> bool: return origin!=null): effects[animation] = origins
-	return {"frames":frames,"errors":errors,"effects":effects}
+	return {"frames":frames,"errors":errors}
+
+## Animation -> the effect coordinates of its poses (LookContract.effect_origin,
+## null where a pose has none), for the animations that carry any.
+static func _effects_of(channel: Dictionary) -> Dictionary:
+	var effects := {}
+	for clip: String in channel.poses:
+		for direction: String in channel.poses[clip]:
+			var origins: Array = (channel.poses[clip][direction] as Array).map(func(entry: Variant) -> Variant: return LookContract.effect_origin(entry))
+			if origins.any(func(origin: Variant) -> bool: return origin!=null): effects[clip+"_"+direction] = origins
+	return effects
 
 ## The frame at `path`, loaded once per build; a missing one or one of
 ## another size is an error.
@@ -119,9 +135,10 @@ static func _load(path: String) -> Texture2D:
 ## does not fit fails the build. Layers and effects on pages come with the
 ## packages that repack them.
 static func _sheet_channel(root: String, data: Dictionary, channel: Dictionary) -> Dictionary:
-	var sheet := CreatureSheets.table(root,data)
+	# The job chose the sheets before it loaded: the switch acts at the next load.
+	var sheet := CreatureSheets.table(root,data,false)
 	if str(channel.role)!=LookContract.BODY or sheet.is_empty():
-		return {"frames":null,"errors":PackedStringArray(["%s: no sheets for channel %s" % [root,str(channel.name)]]),"effects":{}}
+		return {"frames":null,"errors":PackedStringArray(["%s: no sheets for channel %s" % [root,str(channel.name)]])}
 	var clips := {}
 	var cells := {}
 	for clip: String in channel.poses:
@@ -131,5 +148,5 @@ static func _sheet_channel(root: String, data: Dictionary, channel: Dictionary) 
 	var canvas := Vector2(float(channel.canvas[0]),float(channel.canvas[1]))
 	var pages := CreatureSheets.pages(root,sheet)
 	var errors := SpriteAnimationSystem.sheet_validation_errors(clips,cells,pages,canvas)
-	if not errors.is_empty(): return {"frames":null,"errors":errors,"effects":{}}
-	return {"frames":SpriteAnimationSystem.build_sheet_sequences(clips,cells,pages,canvas),"errors":PackedStringArray(),"effects":{}}
+	if not errors.is_empty(): return {"frames":null,"errors":errors}
+	return {"frames":SpriteAnimationSystem.build_sheet_sequences(clips,cells,pages,canvas),"errors":PackedStringArray()}

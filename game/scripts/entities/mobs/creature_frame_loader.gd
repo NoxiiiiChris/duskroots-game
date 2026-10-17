@@ -96,9 +96,11 @@ static func frame_paths(root: String) -> PackedStringArray:
 ## job chose (LookContract.backend; -1: chosen here).
 static func frame_paths_of(root: String, data: Dictionary, backend: int = -1) -> PackedStringArray:
 	var paths := PackedStringArray()
-	if not data.get("timing_ms") is Dictionary or not data.get("directions") is Array: return paths
 	var chosen: int = LookContract.backend(root,data) if backend<0 else backend
-	if chosen==LookContract.Backend.SHEETS: return CreatureSheets.page_paths(root,CreatureSheets.table(root,data))
+	if chosen==LookContract.Backend.SHEETS: return CreatureSheets.page_paths(root,CreatureSheets.table(root,data,false))
+	# An export in the look contract's own format names its frames in its channels.
+	if data.get("channels") is Array: return LookContract.frame_paths(LookContract.channels_of(root,data))
+	if not data.get("timing_ms") is Dictionary or not data.get("directions") is Array: return paths
 	for clip: String in data.timing_ms:
 		var durations: Variant = data.timing_ms[clip]
 		if not durations is Array: continue
@@ -150,6 +152,16 @@ func _advance_build(root: String, library: Dictionary) -> void:
 	if not WorkerThreadPool.is_task_completed(int(library.task)): return
 	WorkerThreadPool.wait_for_task_completion(int(library.task))
 	library.task = NO_TASK
+	# A build of the one builder that failed (a frame of another size, a pose
+	# that names nothing) is FAILED as a frame that failed to load is: never
+	# adopted, its spawns skipped (Codex, read q).
+	if not builders.has(root) and int(library.generation)==CreatureLibraries.generation(root) and not (library.built[0] is Dictionary and LookContract.loaded(library.built[0])):
+		library.built = [null]
+		library.failed = true
+		library.ready = true
+		if not failed_roots.has(root): failed_roots.append(root)
+		push_warning("CreatureFrameLoader: the library of %s failed to build; its spawns are skipped" % root)
+		return
 	if int(library.generation)==CreatureLibraries.generation(root):
 		if builders.has(root): (builders[root][1] as Callable).call(root,library.built[0])
 		else: FragmentMob.adopt_library(root,library.built[0])

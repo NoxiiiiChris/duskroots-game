@@ -37,6 +37,8 @@ const LIFT := 0.03
 const PULSE_STEPS := 3
 const PULSE_HZ := 1.5
 const FADE_SECONDS := 0.6
+## The picture's seed reads its place in these units a metre (centimetres).
+const SEED_UNITS_PER_M := 100.0
 const SLAG := Color8(34,26,24)
 const EMBER := Color8(160,50,24)
 const GLOW := Color8(255,140,50)
@@ -65,7 +67,9 @@ func configure(local_player: CharacterBody3D, world_authority: DuskrootWorld, re
 	strength = burn_share
 
 func _ready() -> void:
-	sprite.texture = ImageTexture.create_from_image(_image())
+	# Its picture once its spawner has placed it (the spawners place it right
+	# after it enters): the picture's seed is its place.
+	_paint.call_deferred()
 	sprite.pixel_size = radius*2.0/float(TEXELS)
 	sprite.rotation_degrees = Vector3(-90.0,0.0,0.0)
 	sprite.position.y = LIFT
@@ -83,11 +87,20 @@ func _exit_tree() -> void:
 func _sound_key() -> StringName:
 	return StringName("slag_puddle_%d" % get_instance_id())
 
+func _paint() -> void:
+	sprite.texture = ImageTexture.create_from_image(_image())
+
+## The seed of its picture: where it lies, in whole centimetres (the same on
+## every host and in every run; an instance id moved with every object made
+## before it, user 2026-10-17).
+func picture_seed() -> int:
+	return hash(Vector3i((global_position*SEED_UNITS_PER_M).round()))
+
 ## Round puddle: slag body, ember ring, forked glowing cracks and a hot core.
 func _image() -> Image:
 	var image := Image.create(TEXELS,TEXELS,false,Image.FORMAT_RGBA8)
 	var random := RandomNumberGenerator.new()
-	random.seed = get_instance_id()
+	random.seed = picture_seed()
 	var centre := Vector2(TEXELS,TEXELS)*0.5
 	for y in range(TEXELS):
 		for x in range(TEXELS):

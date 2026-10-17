@@ -24,7 +24,12 @@ extends SceneTree
 ## Scenarios (a fixed seed each, scripted player positions): a calm spell, a
 ## fight with the player circling close, a player's blow that interrupts, a
 ## blow from another creature (a flinch), death and the corpse; two of a kind
-## near each other (a group); the Glimmfalter as a swarm of six.
+## near each other (a group); the Glimmfalter as a swarm of six; each thing
+## flung, one of them launched again mid-flight (pooling).
+## Not covered here: lava and falls (no world), a rock splinter's ground ramp
+## (no Footfalls), the loader's threaded life (test_creature_frame_loader);
+## both looks build their library with the one builder (its equality with the
+## old recipe is test_creature_look_contract's).
 ## Headless, at a fixed step (the sprites' clocks run on the process delta):
 ## Godot --headless --fixed-fps 60 --path game --script res://tests/trace_creature_look.gd [-- --kind=<character>]
 ## `--dump=<folder>` writes both runs of each kind there (<kind>_old.txt, <kind>_look.txt).
@@ -48,6 +53,8 @@ const HIT_PUSH := 2.0
 const CIRCLE_M := 1.6
 const CIRCLE_RATE := 0.9
 const SWARM := 6
+## The tick a flung shard is launched again mid-flight (pooling).
+const RELAUNCH_TICK := 12
 
 var impacts: TraceImpacts
 var foe: CharacterBody3D
@@ -55,6 +62,7 @@ var other: Node3D
 var failures: PackedStringArray = []
 var lagged := 0
 var unhanded := 0
+var relaunched: MobProjectile
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -151,7 +159,7 @@ func _gel_lump() -> MobProjectile:
 
 func _material_line(material: ShaderMaterial) -> String:
 	if material==null: return "none"
-	var keys := ["crack_colour","crack_glow","element_tint","depth_radius","swap_count","swap_glow","halo_radius","texel_size","ramp_lo","ramp_hi"]
+	var keys := ["crack_colour","crack_glow","element_tint","depth_radius","swap_count","swap_glow","swap_from","swap_to","halo_radius","texel_size","ramp_lo","ramp_hi"]
 	var values := PackedStringArray()
 	for key: String in keys:
 		if not FrameReader.takes(material.shader,key): continue
@@ -205,6 +213,7 @@ func _scenario(kind: String, legacy: bool) -> Array[String]:
 	CreatureLook.legacy = legacy
 	var log: Array[String] = []
 	impacts.log = log
+	relaunched = null
 	foe.global_position = Vector3(6.0,0.0,0.0)
 	var mobs: Array[FragmentMob] = []
 	if kind=="glimmfalter": mobs = _swarm()
@@ -222,6 +231,7 @@ func _scenario(kind: String, legacy: bool) -> Array[String]:
 		var shard := IceShard.new()
 		root.add_child(shard)
 		shard.launch(null,Vector3(0.0,1.0,0.0),target,3.0,[],"eisschnepfe",1.1)
+		relaunched = shard
 		var splinter := RockSplinter.new()
 		splinter.form(2)
 		root.add_child(splinter)
@@ -231,6 +241,10 @@ func _scenario(kind: String, legacy: bool) -> Array[String]:
 		lump.launch(null,Vector3(0.0,0.5,0.0),target,3.0,[],"hohlspinne",1.0)
 	var ticks := int(SECONDS*Engine.physics_ticks_per_second)
 	for tick in range(ticks):
+		# A pooled one flies again on the same sprite (MobProjectile.launch reuses it).
+		if tick==RELAUNCH_TICK and is_instance_valid(relaunched):
+			relaunched.launch(null,Vector3(1.0,1.2,-1.0),Vector3(-2.0,0.0,1.0),3.0,[],"eisschnepfe",0.9)
+			log.append("relaunched")
 		var seconds := float(tick)/float(Engine.physics_ticks_per_second)
 		# The player circles the first creature, closer as the fight goes on.
 		if not mobs.is_empty() and is_instance_valid(mobs[0]):
@@ -298,8 +312,10 @@ func run() -> void:
 		if argument.begins_with("--kind="): only = argument.trim_prefix("--kind=")
 		if argument.begins_with("--dump="): dump = argument.trim_prefix("--dump=")
 	var was := CreatureLook.legacy
+	var traced := 0
 	for kind: String in KINDS+["glimmfalter","projectiles"]:
 		if not only.is_empty() and kind!=only: continue
+		traced += 1
 		# Old look, CreatureLook, old look again: the third run shows what two
 		# runs of one look differ by (it must be nothing).
 		var old := await _scenario(kind,true)
@@ -312,6 +328,7 @@ func run() -> void:
 		if not _compare(kind+" (old look twice)",old,again): failures.append(kind+" is not deterministic")
 		elif not _compare(kind,old,new): failures.append(kind)
 	CreatureLook.legacy = was
+	if traced==0: failures.append("no kind named %s" % only)
 	print("TRACE: passes behind the sprite's frame: %d with the old look, %d with CreatureLook" % [lagged,unhanded])
 	if unhanded>0: failures.append("frames not handed")
 	print("TRACE_CREATURE_LOOK %s" % ("PASS" if failures.is_empty() else "FAIL: "+", ".join(failures)))

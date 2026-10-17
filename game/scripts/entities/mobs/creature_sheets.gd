@@ -35,8 +35,10 @@ static var enabled := false
 ## The table of the sheets in `root`, packed from the export `library_data`
 ## ({}: none, switched off, a kind without the reader, another schema, or
 ## another export's).
-static func table(root: String, library_data: Dictionary) -> Dictionary:
-	if not enabled or not READERS.has(str(library_data.get("character",""))) or not FileAccess.file_exists(root+TABLE): return {}
+## `switched` off: read whatever the switch says (a load job that chose the
+## sheets before it loaded keeps them; the switch acts at the next load).
+static func table(root: String, library_data: Dictionary, switched: bool = true) -> Dictionary:
+	if (switched and not enabled) or not READERS.has(str(library_data.get("character",""))) or not FileAccess.file_exists(root+TABLE): return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+TABLE))
 	if not parsed is Dictionary or int(parsed.get("schema_version",0))!=SCHEMA: return {}
 	if not parsed.get("pages") is Array or not parsed.get("frames") is Dictionary: return {}

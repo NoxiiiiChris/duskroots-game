@@ -27,7 +27,13 @@ extends RefCounted
 ##   from a sheet is bound only to a chain whose every pass reads it.
 ##
 ## A library.json without channels (every export of today) is one body
-## channel of its frame_size, pivot and clips: `channels_of`.
+## channel of its frame_size, pivot and clips: `channels_of`. One with
+## channels names the contract's version (SCHEMA_KEY); another version is
+## refused, never read in part.
+##
+## Not yet expressed (for the packages that need them; Codex, read q):
+## content identity of an export, ownership units and page dependencies,
+## and the streaming transitions of several owners.
 
 const SCHEMA := 1
 const BODY := "body"
@@ -40,6 +46,10 @@ const EMPTY := "empty"
 const SOURCE := "source"
 const FRAME := "frame"
 const EFFECT_ORIGIN := "effect_origin"
+## A library.json's key for the version of this contract its channels follow.
+const SCHEMA_KEY := "look_schema"
+## A channel drawn without frames (fire cards: procedural quads): it names no poses.
+const PROCEDURAL := "procedural"
 
 enum Backend {FRAMES,SHEETS}
 enum Pose {FRAME,EMPTY,SOURCE,INVALID}
@@ -99,6 +109,13 @@ static func _source_shape(source: Variant) -> bool:
 	if not source is Array or not (source.size()==2 or source.size()==3): return false
 	return str(source[0])!="" and (source.back() is int or source.back() is float) and int(source.back())>=0
 
+## Everything wrong with the channels of `data` (empty: they hold): another
+## contract version, then `channel_errors`.
+static func library_errors(channels: Array[Dictionary], data: Dictionary) -> PackedStringArray:
+	if data.has("channels") and int(data.get(SCHEMA_KEY,0))!=SCHEMA:
+		return PackedStringArray(["channels of contract version %s, not %d" % [str(data.get(SCHEMA_KEY)),SCHEMA]])
+	return channel_errors(channels)
+
 ## Everything wrong with `channels` (empty: it holds): roles, canvas, pivot,
 ## ground, pose entries, a source that names no frame or names another source.
 static func channel_errors(channels: Array[Dictionary]) -> PackedStringArray:
@@ -109,10 +126,14 @@ static func channel_errors(channels: Array[Dictionary]) -> PackedStringArray:
 		if label.is_empty() or names.has(label): errors.append("a channel without a name of its own")
 		names[label] = true
 		if not ROLES.has(str(entry.get("role",""))): errors.append("%s: role %s is none of %s" % [label,str(entry.get("role","")),str(ROLES)])
-		if not _pair(entry.get("canvas")) or int(entry.canvas[0])<=0 or int(entry.canvas[1])<=0: errors.append("%s: no canvas" % label)
-		if not _pair(entry.get("pivot")): errors.append("%s: no pivot" % label)
+		var procedural := bool(entry.get(PROCEDURAL,false))
+		if not procedural and (not _pair(entry.get("canvas")) or int(entry.canvas[0])<=0 or int(entry.canvas[1])<=0): errors.append("%s: no canvas" % label)
+		if not procedural and not _pair(entry.get("pivot")): errors.append("%s: no pivot" % label)
 		var ground: Variant = entry.get("ground",OWN_GROUND)
 		if not (ground==OWN_GROUND or ground is Array): errors.append("%s: ground is neither its own nor a list of sets" % label)
+		if bool(entry.get(PROCEDURAL,false)):
+			if entry.has("poses"): errors.append("%s: a procedural channel names no poses" % label)
+			continue
 		if not entry.get("poses") is Dictionary:
 			errors.append("%s: no poses" % label)
 			continue
@@ -153,6 +174,22 @@ static func backend(root: String, data: Dictionary) -> Backend:
 	for path: String in paths:
 		if path.is_empty() or not ResourceLoader.exists(path): return Backend.FRAMES
 	return Backend.SHEETS
+
+## The frames the channels of `data` are drawn from, each once (the load
+## job's paths for an export with channels).
+static func frame_paths(channels: Array[Dictionary]) -> PackedStringArray:
+	var paths := PackedStringArray()
+	var seen := {}
+	for channel: Dictionary in channels:
+		if not channel.get("poses") is Dictionary: continue
+		for clip: String in channel.poses:
+			for direction: String in channel.poses[clip]:
+				for entry: Variant in channel.poses[clip][direction]:
+					var path := pose_path(entry)
+					if not path.is_empty() and not seen.has(path):
+						seen[path] = true
+						paths.append(path)
+	return paths
 
 ## A load result (CreatureLibraryBuilder.build_library): the library's data, its
 ## SpriteFrames (null: failed), the seconds a clip lasts, its channels, the

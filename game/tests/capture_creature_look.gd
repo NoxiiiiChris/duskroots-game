@@ -9,9 +9,11 @@ extends "res://tests/capture_prop_stage.gd"
 ## screen pixel a sprite texel. Two passes of different runs differ wherever
 ## the shaders' TIME moves, so all three are drawn here.
 ## Usage: Godot --path game --script res://tests/capture_creature_look.gd
-## Writes artifacts/creature-look/<framing>_<light>_<pass>.png and a
-## difference picture where two passes differ. Exits 1 when the old look and
-## CreatureLook differ in any shot, or the old look differs from itself.
+## A group is one clip of one kind in two poses, facings and sizes side by
+## side, or two of the things flung, so every framing shows its group whole. Writes artifacts/creature-look/<group>_<framing>_<light>_<pass>.png
+## and a difference picture where two passes differ. Exits 1 when the old look
+## and CreatureLook differ in any shot, the old look differs from itself, or a
+## shot does not show its whole group.
 ## Windowed, on the user's word, with the coord lock `measuring`.
 
 const PASSES := [["old",true],["look",false],["old_again",true]]
@@ -50,22 +52,26 @@ func run() -> void:
 	for index in range(PASSES.size()):
 		var pass_name: String = PASSES[index][0]
 		CreatureLook.legacy = bool(PASSES[index][1])
-		_grid()
-		if floor_node==null: _add_floor()
-		for framing: String in framings:
-			forced_size = float(framings[framing])
-			clipped = false
-			_frame_camera()
-			for night: float in [DAY,NIGHT]:
-				_atmosphere(night)
-				var key := "%s_%s" % [framing,"night" if night>0.5 else "day"]
-				var image := await _frame_image()
-				image.save_png("%s/%s_%s.png" % [directory,key,pass_name])
-				if not shots.has(key): shots[key] = {}
-				shots[key][pass_name] = image
-		for node: Node3D in shown_mobs: node.queue_free()
-		shown_mobs.clear()
-		for i in range(4): await process_frame
+		# One group a time (a kind, or the things flung), so every framing shows it whole.
+		for group: String in _look_groups():
+			_grid(group)
+			if floor_node==null: _add_floor()
+			for framing: String in framings:
+				forced_size = float(framings[framing])
+				clipped = false
+				_frame_camera()
+				for night: float in [DAY,NIGHT]:
+					_atmosphere(night)
+					var key := "%s_%s_%s" % [group,framing,"night" if night>0.5 else "day"]
+					# A shot that does not show its whole group proves nothing: the gate fails.
+					if clipped and index==0: differing.append(key+" (clipped)")
+					var image := await _frame_image()
+					image.save_png("%s/%s_%s.png" % [directory,key,pass_name])
+					if not shots.has(key): shots[key] = {}
+					shots[key][pass_name] = image
+			for node: Node3D in shown_mobs: node.queue_free()
+			shown_mobs.clear()
+			for i in range(4): await process_frame
 	for key: String in shots: _compare(key,shots[key])
 	CreatureLook.legacy = was
 	Engine.time_scale = 1.0
@@ -90,52 +96,80 @@ static func _new_kind(character: String) -> FragmentMob:
 
 const ELEMENTS := {"glutkaefer":"flame","kieselmolch":"earth","eisschnepfe":"frost","erzknacker":"earth","hohlspinne":"moon","glimmfalter":"moon"}
 
-## Every kind in its clips (a column each) and poses, then the things flung.
-func _grid() -> void:
-	items.clear()
-	var pitch := CELL_M/sin_e
-	var column := 0
+## The things flung, shown as groups of their own.
+const FLUNG := "flung"
+## Individuals of a group, side by side across the screen (so the texel
+## framing, about 10 m across and 6 m deep, shows them whole).
+const PER_GROUP := 2
+
+## The groups shot one at a time: "<kind>:<clip index>" (a clip in two poses,
+## facings and sizes) for each kind, "flung:<n>" for the things flung.
+func _look_groups() -> Array[String]:
+	var groups: Array[String] = []
 	for character: String in KINDS:
 		var probe := _new_kind(character)
-		var data: Dictionary = FragmentMob._library(probe.data_root).data
+		var count: int = mini(CLIPS_SHOWN,(FragmentMob._library(probe.data_root).data.timing_ms as Dictionary).size())
 		probe.free()
-		var clips: Array = data.timing_ms.keys()
-		clips.sort()
-		for clip_index in range(mini(CLIPS_SHOWN,clips.size())):
-			var clip: String = clips[clip_index*clips.size()/mini(CLIPS_SHOWN,clips.size())]
-			var poses: int = (data.timing_ms[clip] as Array).size()
-			for row in range(2):
-				var mob := _new_kind(character)
-				mob.configure(Entity.create("look@%s%d_%d" % [character,clip_index,row],character,1,str(ELEMENTS.get(character,"")),"wild",100.0),null,
-					Callable(self,"_ground"),7+column*31+row,Vector3.ZERO,1.0+0.15*row)
-				var at := -toward*pitch*row+right*CELL_M*column
-				mob.home = stage.to_global(at)
-				ActorContact.enter(stage,mob,mob.home)
-				mob.set_physics_process(false)
-				var directions: Array = data.directions
-				mob.turn_to(str(directions[(clip_index*3+row*5) % directions.size()]))
-				mob.show_pose(clip,poses/2 if row==0 else poses-1)
-				shown_mobs.append(mob)
-				items.append({"name":character,"kind":"creature","node":mob,"shadow":mob.contact_shadow,"model_m":-1.0,
-					"width_m":CELL_M,"screen_m":CELL_M,"below_m":0.0,"true_m":1.0,"elevation":0.0})
-			column += 1
-	_flung(column)
+		for clip_index in range(count): groups.append("%s:%d" % [character,clip_index])
+	for index in range(ceili(float(FLUNG_COUNT)/PER_GROUP)): groups.append("%s:%d" % [FLUNG,index])
+	return groups
+
+## One group on the stage.
+func _grid(group: String) -> void:
+	items.clear()
+	var character := group.get_slice(":",0)
+	var index := int(group.get_slice(":",1))
+	if character==FLUNG:
+		_flung(index)
+		return
+	var probe := _new_kind(character)
+	var data: Dictionary = FragmentMob._library(probe.data_root).data
+	probe.free()
+	var clips: Array = data.timing_ms.keys()
+	clips.sort()
+	var clip: String = clips[index*clips.size()/mini(CLIPS_SHOWN,clips.size())]
+	var poses: int = (data.timing_ms[clip] as Array).size()
+	for slot in range(PER_GROUP):
+		var mob := _new_kind(character)
+		mob.configure(Entity.create("look@%s%d_%d" % [character,index,slot],character,1,str(ELEMENTS.get(character,"")),"wild",100.0),null,
+			Callable(self,"_ground"),7+index*31+slot,Vector3.ZERO,1.0+0.15*slot)
+		mob.home = stage.to_global(right*CELL_M*slot)
+		ActorContact.enter(stage,mob,mob.home)
+		mob.set_physics_process(false)
+		var directions: Array = data.directions
+		mob.turn_to(str(directions[(index*3+slot*5) % directions.size()]))
+		mob.show_pose(clip,poses/2 if slot==0 else poses-1)
+		shown_mobs.append(mob)
+		items.append({"name":character,"kind":"creature","node":mob,"shadow":mob.contact_shadow,"model_m":-1.0,
+			"width_m":CELL_M,"screen_m":CELL_M,"below_m":0.0,"true_m":1.0,"elevation":0.0})
 
 func _ground(x: float, z: float, _from_y: float = 0.0) -> Dictionary:
 	return {"position":Vector3(x,0.0,z),"normal":Vector3.UP}
 
-## Every thing flung, hanging in its flight (its physics stopped), a column.
-func _flung(column: int) -> void:
-	var lump := GelLump.new()
-	lump.tint = Entity.ELEMENT_TINTS.get("frost",Color.WHITE)
-	var splinter := RockSplinter.new()
-	splinter.form(1)
-	var things: Array[MobProjectile] = [lump,IceShard.new(),splinter,WebLump.new()]
-	for index in range(things.size()):
-		var thing := things[index]
-		var at := stage.to_global(-toward*(CELL_M/sin_e)*index+right*CELL_M*column+Vector3.UP*FLUNG_HEIGHT)
+## How many kinds of things are flung (_flung).
+const FLUNG_COUNT := 4
+
+## The things flung of group `group` (PER_GROUP of them), hanging in their
+## flight (their physics stopped), side by side.
+func _flung(group: int) -> void:
+	for slot in range(PER_GROUP):
+		var kind := group*PER_GROUP+slot
+		if kind>=FLUNG_COUNT: break
+		var thing: MobProjectile
+		match kind:
+			0:
+				var lump := GelLump.new()
+				lump.tint = Entity.ELEMENT_TINTS.get("frost",Color.WHITE)
+				thing = lump
+			1: thing = IceShard.new()
+			2:
+				var splinter := RockSplinter.new()
+				splinter.form(1)
+				thing = splinter
+			_: thing = WebLump.new()
+		var at := stage.to_global(right*CELL_M*slot+Vector3.UP*FLUNG_HEIGHT)
 		stage.add_child(thing)
-		thing.launch(null,at,at+right*FLUNG_REACH,1.0,[],"look",1.0)
+		thing.launch(null,at,at+toward*FLUNG_REACH,1.0,[],"look",1.0)
 		thing.set_physics_process(false)
 		if thing.visual!=null:
 			thing.visual.pause()

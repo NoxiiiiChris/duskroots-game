@@ -288,6 +288,34 @@ func lifetime() -> void:
 		"a build of a released generation is drained, not adopted, and nobody waits for it")
 	loader.queue_free()
 
+## A build of the one builder that fails (here a frame of another size than
+## its canvas) is FAILED: never adopted, its root noted, its spawns skipped
+## (creature look package 1; Codex, read q).
+func failed_build() -> void:
+	var frame := Glimmfalter.DATA_ROOT+"death/south/frame_00.png"
+	if not ResourceLoader.exists(frame): return
+	var probe := "user://creature_build_probe_%d/" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(probe)
+	FileAccess.open(probe+"library.json",FileAccess.WRITE).store_string(JSON.stringify({"character":"build_probe","frame_size":[8,8],"directions":["south"],
+		"timing_ms":{"death":[100]},"loop":{"death":false},"pivot":[4,8],"channels":[{"name":"body","role":"body","canvas":[8,8],"pivot":[4,8],"ground":"own",
+		"poses":{"death":{"south":[frame]}}}],"look_schema":LookContract.SCHEMA}))
+	var loader := CreatureFrameLoader.new()
+	root.add_child(loader)
+	loader.threaded = true
+	var paths := PackedStringArray([frame])
+	loader._libraries[probe] = _loaded_state(probe,paths,[load(frame)])
+	var asker := Node.new()
+	loader.request([probe] as Array[String],func() -> void: pass,asker,"probe")
+	var waited := Time.get_ticks_msec()
+	while not bool(loader._libraries[probe].ready) and Time.get_ticks_msec()-waited<20000: await process_frame
+	check(loader.failed(probe) and CreatureFrameLoader.failed_roots.has(probe) and not FragmentMob._libraries.has(probe),
+		"a build that fails (a frame of another size) is FAILED, not adopted")
+	CreatureFrameLoader.failed_roots.erase(probe)
+	asker.free()
+	loader.queue_free()
+	DirAccess.remove_absolute(probe+"library.json")
+	DirAccess.remove_absolute(probe)
+
 ## A loader taken out of the tree with a load running (a cave parks the
 ## overworld's director with its loader) finishes it once it is back
 ## (Codex, read m): a library.json on a thread, here as its only frame too.
@@ -497,6 +525,7 @@ func run() -> void:
 	sources()
 	await lifetime()
 	await parking()
+	await failed_build()
 	await failed_load()
 	failed_spawns()
 	loader.queue_free()

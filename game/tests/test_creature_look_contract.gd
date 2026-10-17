@@ -59,7 +59,7 @@ func _fixture(body_poses: Dictionary = {}) -> Dictionary:
 		"glow":{"south":[{"frame":"f/glow/0","effect_origin":[320,0]},{"frame":"f/glow/1","effect_origin":[640,0]}]}}
 	var timing := {}
 	for clip: String in poses: timing[clip] = (poses[clip].south as Array).map(func(_pose: Variant) -> int: return 100)
-	return {"character":"fixture","frame_size":[CANVAS.x,CANVAS.y],"directions":["south"],"timing_ms":timing,"loop":{},"pivot":[4,6],
+	return {"character":"fixture","look_schema":LookContract.SCHEMA,"frame_size":[CANVAS.x,CANVAS.y],"directions":["south"],"timing_ms":timing,"loop":{},"pivot":[4,6],
 		"channels":[{"name":"body","role":"body","canvas":[CANVAS.x,CANVAS.y],"pivot":[4,6],"ground":"own","poses":poses}]}
 
 func _channels() -> void:
@@ -71,6 +71,13 @@ func _channels() -> void:
 	check(LookContract.channel(channels,LookContract.FX).is_empty(),"a channel the export does not name is missing, not an error")
 	var fixture := _fixture()
 	check(LookContract.channel_errors(LookContract.channels_of("",fixture)).is_empty(),"the fixture's empty pose, sources and effect coordinates hold the contract")
+	var other_version := _fixture()
+	other_version.look_schema = LookContract.SCHEMA+1
+	check(not LookContract.library_errors(LookContract.channels_of("",other_version),other_version).is_empty(),"channels of another contract version are refused, not read in part")
+	var procedural := _fixture()
+	procedural.channels.append({"name":"fire","role":"fx","procedural":true})
+	var procedural_built := CreatureLibraryBuilder.build_library_from("",procedural,LookContract.Backend.FRAMES,_load)
+	check(LookContract.loaded(procedural_built) and not procedural_built.channel_frames.has("fire"),"a procedural channel (fire cards) names no poses and has no frames")
 	for broken: Dictionary in [{"walk":{"south":[]}},{"walk":{"south":[{"source":["run",0]}]}},{"walk":{"south":["f/a",{"source":["walk",0]},{"source":["walk",1]}]}},
 			{"walk":{"south":[{"frame":"f/a","effect_origin":[1]}]}},{"walk":{"south":[42]}}]:
 		check(not LookContract.channel_errors(LookContract.channels_of("",_fixture(broken))).is_empty(),"a broken pose table is refused: %s" % str(broken))
@@ -91,6 +98,9 @@ func _poses() -> void:
 	check(not LookContract.loaded(missing) and missing.frames==null,"a missing frame fails the build, no frames")
 	var small := CreatureLibraryBuilder.build_library_from("",_fixture({"walk":{"south":["f/small"]}}),LookContract.Backend.FRAMES,_load)
 	check(not LookContract.loaded(small),"a frame of another size than its canvas fails the build")
+	var zero := _fixture({"walk":{"south":["f/walk/0"]}})
+	zero.timing_ms.walk = [0]
+	check(not LookContract.loaded(CreatureLibraryBuilder.build_library_from("",zero,LookContract.Backend.FRAMES,_load)),"a frame duration out of range fails the build")
 
 func _backend() -> void:
 	var was := CreatureSheets.enabled
@@ -132,9 +142,20 @@ func _presenting() -> void:
 	state.ground = "snow"
 	look.present(state)
 	check(look.sprite.sprite_frames==snow and look.ground=="snow","present swaps to the ground set it asks for")
+	check(look.sprite.animation==&"walk_south" and look.sprite.frame==2,"a ground swap keeps the animation and pose the kind shows")
+	look.drop_ground("snow")
+	check(look.sprite.sprite_frames==snow,"a ground set dropped is not swapped away outside a present")
+	look.present(state)
+	check(look.sprite.sprite_frames==library.frames and look.sprite.frame==2,"the next present shows its own frames again, the pose kept")
+	look.hold_ground("snow",snow)
+	look.sprite.play("walk_south")
+	look.present(state)
+	check(look.sprite.sprite_frames==snow and look.sprite.is_playing(),"a playing sprite plays on after a ground swap")
+	look.sprite.pause()
+	look.sprite.frame = 2
 	state.ground = "ash"
 	look.present(state)
-	check(look.sprite.sprite_frames==snow,"a ground set not held keeps the one shown")
+	check(look.sprite.sprite_frames==library.frames,"a ground set not held shows its own frames")
 	state.ground = LookContract.OWN_GROUND
 	look.present(state)
 	check(look.sprite.sprite_frames==library.frames,"back to its own frames")
@@ -152,6 +173,9 @@ func _presenting() -> void:
 	look.sprite.pause()
 	look.sprite.frame = 1
 	check(fire.get_shader_parameter("effect_origin")==Vector2i(640,0),"a pass that takes effect coordinates is handed its frame's (%s)" % str(fire.get_shader_parameter("effect_origin")))
+	look.sprite.play("walk_south")
+	look.sprite.pause()
+	check(fire.get_shader_parameter("effect_origin")==null,"a pose without coordinates leaves none of the earlier pose behind")
 	look.passes.erase(fire)
 	# Style: applied whole; never shared.
 	look.style.key_swap([[1,2,3],[4,5,6]],[[7,8,9],[10,11,12]],0.5)
@@ -160,6 +184,13 @@ func _presenting() -> void:
 	look.style.key_variant("no_such_creature","none")
 	look.restyle()
 	check(int(look.passes[0].get_shader_parameter("swap_count"))==0 and float(look.passes[0].get_shader_parameter("swap_glow"))==0.0,"a style change clears what the earlier dress set")
+	look.style.tint = null
+	look.style.uniforms = {"crack_white":0.5}
+	look.restyle()
+	check(look.passes[0].get_shader_parameter("element_tint")==null and float(look.passes[0].get_shader_parameter("crack_white"))==0.5,"a tint no longer held goes back to the shader's default")
+	look.style.uniforms = {}
+	look.restyle()
+	check(look.passes[0].get_shader_parameter("crack_white")==null,"a uniform no longer held goes back to the shader's default")
 	var other := _look(owner,library,CreatureLookProfile.crack_halo(Vector3(1,2,3),1.4,1.0))
 	check(not other.passes.has(look.passes[0]) and not other.passes.has(look.passes[1]),"two individuals never share a material")
 	# Release: nothing handed any more, the shadows go.
@@ -233,6 +264,26 @@ func _builder() -> void:
 				same = a.get_frame_texture(animation,index)==b.get_frame_texture(animation,index) and a.get_frame_duration(animation,index)==b.get_frame_duration(animation,index)
 		check(same,"%s: every animation, loop, speed, frame and duration as FragmentMob.build_library built it" % label)
 
+## Seeds that a run's other objects cannot move (user 2026-10-17; Codex read
+## q: the look's own objects shifted later instance ids): a slag puddle's
+## picture by its place.
+func _seeds() -> void:
+	var first := SlagPuddle.new()
+	root.add_child(first)
+	first.global_position = Vector3(3.2,0.0,-1.5)
+	var crowd: Array[Node] = []
+	for i in range(5): crowd.append(Node.new())
+	var second := SlagPuddle.new()
+	root.add_child(second)
+	second.global_position = Vector3(3.2,0.0,-1.5)
+	var third := SlagPuddle.new()
+	root.add_child(third)
+	third.global_position = Vector3(3.3,0.0,-1.5)
+	check(first.picture_seed()==second.picture_seed() and first.picture_seed()!=third.picture_seed(),"a slag puddle's picture seed is its place, whatever was made before it")
+	await process_frame
+	check(first.sprite.texture!=null and first.sprite.texture.get_image().get_data()==second.sprite.texture.get_image().get_data(),"two puddles at one place show one picture")
+	for node: Node in crowd+[first,second,third]: node.free()
+
 func run() -> void:
 	_channels()
 	_poses()
@@ -240,6 +291,7 @@ func run() -> void:
 	await _presenting()
 	_chain()
 	_builder()
+	await _seeds()
 	textures.clear()
 	for i in range(3): await process_frame
 	print("CREATURE LOOK CONTRACT: %d checks, %d failures" % [checks,failures])

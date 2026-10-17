@@ -20,6 +20,9 @@ var swap_glow := 0.0
 var key_dressed := false
 ## Further uniforms of this individual: name -> value.
 var uniforms := {}
+## The uniforms the last apply set (tint and further ones): one no longer
+## held goes back to the shader's default at the next apply.
+var _applied := {}
 
 ## Wears `creature`'s key ramp variant (KeyRamp.dress); an unknown variant
 ## wears none (fails closed: never a wrong swap). True when it swaps.
@@ -43,11 +46,16 @@ func key_swap(from: Array, to: Array, glow: float = 0.0) -> void:
 ## Sets every value on each pass whose shader takes it (KeyRamp's swap on the
 ## body pass only, as KeyRamp dressed it).
 func apply(passes: Array[ShaderMaterial]) -> void:
+	var held := uniforms.duplicate()
+	if tint!=null: held["element_tint"] = tint
 	for index in range(passes.size()):
 		var material := passes[index]
-		if tint!=null: material.set_shader_parameter("element_tint",tint)
-		for uniform_name: String in uniforms: material.set_shader_parameter(uniform_name,uniforms[uniform_name])
+		# A value an earlier dress set and this one does not hold: the shader's default (null).
+		for uniform_name: String in _applied:
+			if not held.has(uniform_name): material.set_shader_parameter(uniform_name,null)
+		for uniform_name: String in held: material.set_shader_parameter(uniform_name,held[uniform_name])
 		# A dressed body pass wears its ramp or is cleared; one never dressed keeps the shader's default.
 		if index==0 and key_dressed and FrameReader.takes(material.shader,"swap_count"):
 			if swap_from.is_empty(): KeyRamp.clear(material)
 			else: KeyRamp.swap(material,swap_from,swap_to,swap_glow)
+	_applied = held

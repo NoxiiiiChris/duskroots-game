@@ -108,7 +108,7 @@ func present(state: CreatureLookState) -> void:
 	if state.tint!=null and state.tint!=_shown_tint:
 		_shown_tint = state.tint
 		restyle_tint(state.tint)
-	if state.ground!=ground: _show_ground(state.ground)
+	if state.ground!=ground or (ground!=LookContract.OWN_GROUND and not _ground_sets.has(ground)): _show_ground(state.ground)
 
 ## Sets the tint and applies the whole style.
 func restyle_tint(tint: Color) -> void:
@@ -132,17 +132,32 @@ func pivot(facing: String) -> void:
 func hold_ground(set_name: String, frames: SpriteFrames) -> void:
 	_ground_sets[set_name] = frames
 
+## The owner no longer holds `set_name`: a sprite showing it goes back to its
+## own frames at the next present (never outside one).
 func drop_ground(set_name: String) -> void:
 	_ground_sets.erase(set_name)
-	if ground==set_name: _show_ground(LookContract.OWN_GROUND)
 
+## Shows the ground set `set_name` (its own frames for OWN_GROUND) on the
+## sprite, keeping what the kind plays: animation, pose, progress, direction
+## and whether it plays (a SpriteFrames swap stops the sprite otherwise).
 func _show_ground(set_name: String) -> void:
 	var frames: SpriteFrames = _own_frames if set_name==LookContract.OWN_GROUND else _ground_sets.get(set_name)
 	if frames==null:
 		_note("ground "+set_name,"CreatureLook: ground set %s is not held; %s is shown" % [set_name,ground])
-		return
+		frames = _own_frames
+		set_name = LookContract.OWN_GROUND
 	ground = set_name
-	if sprite.sprite_frames!=frames: sprite.sprite_frames = frames
+	if sprite.sprite_frames==frames: return
+	var animation := sprite.animation
+	var frame := sprite.frame
+	var progress := sprite.frame_progress
+	var playing := sprite.is_playing()
+	# The kind's own playback speed and its sign (play(name, speed) or play_backwards).
+	var custom := sprite.get_playing_speed()/sprite.speed_scale if not is_zero_approx(sprite.speed_scale) else 1.0
+	sprite.sprite_frames = frames
+	if frames.has_animation(animation): sprite.animation = animation
+	if playing: sprite.play(sprite.animation,custom)
+	sprite.set_frame_and_progress(frame,progress)
 
 ## Shows another library on the same sprite (the same kind's next load).
 func rebind(with_library: Dictionary) -> bool:
@@ -172,7 +187,11 @@ func release() -> void:
 func _follow_effects() -> void:
 	_unfollow_effects()
 	_effects = library.get("effects",{}).get(LookContract.BODY,{})
-	if _effects.is_empty(): return
+	if _effects.is_empty():
+		# A library without coordinates leaves none of the one before behind.
+		for material: ShaderMaterial in passes:
+			if FrameReader.takes(material.shader,EFFECT_UNIFORM): material.set_shader_parameter(EFFECT_UNIFORM,null)
+		return
 	sprite.frame_changed.connect(_hand_effects)
 	sprite.animation_changed.connect(_hand_effects)
 	_hand_effects()
@@ -184,8 +203,8 @@ func _unfollow_effects() -> void:
 
 func _hand_effects() -> void:
 	var origins: Array = _effects.get(str(sprite.animation),[])
+	# A pose without coordinates leaves none of an earlier pose behind (the shader's default).
 	var origin: Variant = origins[sprite.frame] if sprite.frame<origins.size() else null
-	if origin==null: return
 	for material: ShaderMaterial in passes:
 		if FrameReader.takes(material.shader,EFFECT_UNIFORM): material.set_shader_parameter(EFFECT_UNIFORM,origin)
 
