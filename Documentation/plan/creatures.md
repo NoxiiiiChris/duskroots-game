@@ -68,7 +68,9 @@ with cave spawns. On the same day the user added **elementals**: floating figure
 all eight elements, each with its lower body in a whirl of its element. They are the caves' **mini bosses**:
 one per element for now (the mage is dropped for the time being), 1.90 m, resting as a heap that puts itself
 together when the player enters its chamber. They are built in their own sessions; look, clip list, the
-fist's behaviour, values, names, drops and the chamber rule were decided on 2026-10-10 (the brief's third table).
+fist's behaviour, values, names, drops and the chamber rule were decided on 2026-10-10 (the brief's third table). Since
+the concept workshop of 2026-10-17 ([dungeons-and-bosses.md](dungeons-and-bosses.md)) only earth and flame come
+into the Alpha, and an elemental calms and comes back after some game days (replacing "it does not come back").
 
 None of them has a Meshy model: they are **self-modelled in Blender** through the pixel pipeline, with no
 triangle limit and at the highest quality. Every decision (looks, sizes, behaviour, clip lists, paces, the
