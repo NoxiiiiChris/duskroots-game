@@ -3,72 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Duskroot · Bau-Umbau (Konzept)</title>
+<title>Duskroot · Bauen (Konzept v2)</title>
 <link rel="stylesheet" href="concept.css">
 </head>
 <body>
 <header>
-  <h1>Bau-Umbau · Konzept A4.8 Teil 8</h1>
-  <div class="group"><span>Szene</span>
-    <button data-scene="surface" class="on">Oberfläche + Klippe</button>
+  <h1>Bauen · Konzept v2</h1>
+  <div class="group">
+    <button data-scene="surface" class="on">Oberfläche</button>
     <button data-scene="tunnel">Tunnel</button>
     <button data-scene="reset">zurücksetzen</button></div>
+  <p class="keys"><kbd>Links</kbd> setzen · <kbd>Rechts</kbd> abbauen · <kbd>halten + ziehen</kbd> malt eine Reihe · <kbd>Mausrad</kbd> wählt · <kbd>Z</kbd> zurück</p>
 </header>
 <main>
-  <div class="layout">
-    <aside id="picker"></aside>
-    <section class="stagebox">
-      <canvas id="stage" width="1200" height="800"></canvas>
-      <div id="status" class="status"></div>
-      <p class="hint">Linke Maustaste auf eine Fläche setzt an (Boden, Plattenoberseite, Wandfläche, Tunnelboden).
-        <b>Klick</b> = eins · <b>gerade ziehen</b> = Linie/Länge · <b>Schleife</b> = Fläche.
-        <kbd>Mausrad</kbd> beim Ziehen: Höhe (bei Treppe/Rampe/Graben: Steigung) · <kbd>[</kbd> <kbd>]</kbd> vor dem Ziehen: Breite ·
-        <kbd>R</kbd> dreht · Rechtsklick/<kbd>Esc</kbd> bricht ab · <kbd>Z</kbd> rückgängig.</p>
-    </section>
-  </div>
-
+  <canvas id="stage" width="1200" height="800"></canvas>
+  <div id="bar"></div>
+  <div id="status" class="status"></div>
   <div class="notes">
     <section>
-      <h2>Eine Grammatik für alles (Vorschlag)</h2>
-      <table>
-        <tr><td>Ansetzen</td><td>Jedes Werk zielt auf die Fläche, auf der der Strich beginnt: Boden, Plattenoberseite, Wandfläche (Klippe, Höhlenwand, gebaute Mauer), Tunnelboden, -wand, -decke. Der Kristall sitzt auf dieser Fläche, zu ihr gedreht – wie bei Graben.</td></tr>
-        <tr><td>Klick</td><td>Ein Stück: eine Säule, ein Bauteil, ein Möbel, eine Säule Material.</td></tr>
-        <tr><td>Gerade ziehen</td><td>Eine gerade Linie vom Ansatz zum Zeiger, Länge = Zug, Breite = <kbd>[</kbd> <kbd>]</kbd>: Mauer, Zaun, Treppe, Rampe, Steg, Gang.</td></tr>
-        <tr><td>Schleife</td><td>Eine Fläche auf der Höhe des Ansatzes: Füllen, Ausheben, Planieren, Platte, Dach, Kammer. Bei der Mauer: ein Mauerring entlang der Schleife.</td></tr>
-        <tr><td>Behalten</td><td>Breite, Höhe und Steigung bleiben für den nächsten Strich (wie bei Graben).</td></tr>
-      </table>
-    </section>
-    <section>
-      <h2>Was sich gegenüber heute ändert</h2>
-      <table>
-        <tr><td>Mauer, Zaun</td><td>heute: Freihandlinie entlang des Pfads → neu: gerade Linie; eine Ecke ist ein zweiter Strich, der am Ende des ersten ansetzt</td></tr>
-        <tr><td>Treppe, Rampe</td><td>heute: Anstieg = Höhe über die Länge → neu: Mausrad stellt die Steigung (5 Stufen wie Graben), die Länge ergibt die Höhe</td></tr>
-        <tr><td>Wandflächen</td><td>heute: kein Ziel (nur Graben) → neu: Formen baut einen Sims/Steg aus der Wand, Leiter hängt an der Fläche, Tür/Fenster setzen sich in die Mauer, Bild hängt an der Wand</td></tr>
-        <tr><td>Bauteile</td><td>heute: Geist am Zeiger, gesetzt am Loslass-Feld → neu: gesetzt am Ansatz-Feld; ein Zug gibt die Richtung (statt <kbd>R</kbd>)</td></tr>
-        <tr><td>Tunnel</td><td>heute: unter einem Dach kein Ziel für Formen/Auflösen/Bauten → neu: Tunnelboden, -wand und -decke sind Ziele</td></tr>
-        <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>heute: Höhe vor dem Strich → neu: Breite vor dem Strich, Höhe mit dem Mausrad beim Ziehen</td></tr>
-      </table>
-    </section>
-    <section>
-      <h2>Bauen im Tunnel (Vorschlag)</h2>
-      <table>
-        <tr><td>Formen</td><td>baut im Tunnel <b>Platten-Säulen im Materiallook</b> (wie auf Platten seit A4.5); bis unter die Decke</td></tr>
-        <tr><td>Auflösen</td><td>nimmt im Tunnel nur Gebautes; Fels weiter nur mit Graben</td></tr>
-        <tr><td>Bauteile, Möbel</td><td>stehen auf dem Tunnelboden; höher als der Tunnel wird abgewiesen (Tür 2 m passt in 2,5 m)</td></tr>
-        <tr><td>Platten</td><td>auf dem Boden und als Zwischenboden; Halt auch an Tunnelwand und -decke</td></tr>
-        <tr><td>Giebel/Walm</td><td>im Tunnel abgewiesen (kein Platz), Flachplatten erlaubt</td></tr>
-        <tr><td>Zuhause</td><td>Höhle: nie. Oberflächentunnel auf dem eigenen Grundstück: <b>offen</b> (Frage)</td></tr>
-      </table>
-    </section>
-    <section>
-      <h2>Höhlen-Gedächtnis für Gebautes</h2>
-      <canvas id="memory" width="560" height="300"></canvas>
-      <div class="group" id="memopts"></div>
-      <p class="hint">Heute leuchten nur Gelände und Bodenbewuchs gesehener Stellen grau nach; Gebautes und Fundstücke verschwinden im Dunkeln.</p>
-    </section>
-    <section class="wide">
-      <h2>Erze → Baustoffe (Vorschlag, Fusion 2 → 1)</h2>
-      <div id="ores"></div>
+      <h2>Wie es gemeint ist</h2>
+      <ul>
+        <li><b>Blöcke</b> (0,5 m) setzt du an die Fläche, auf die du zeigst – oben drauf oder seitlich daneben, wie in Minecraft.</li>
+        <li><b>Stufe und Schräge</b> steigen von der Figur weg an.</li>
+        <li><b>Wand, Tür, Fenster</b> rasten an der nächsten 1-m-Kante ein; auf eine Wand gesetzt, wird es das nächste Stockwerk.</li>
+        <li><b>Boden</b> legt sich auf die Wände darum (Decke), sonst auf den Grund.</li>
+        <li><b>Hammer</b> wertet ein Bauteil auf: Holz → Stein → Eisen.</li>
+        <li><b>Graben</b> zieht wie gehabt einen Gang.</li>
+      </ul>
     </section>
   </div>
 </main>
