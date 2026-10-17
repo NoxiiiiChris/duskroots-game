@@ -11,7 +11,7 @@ Binding product plan (restructured with the user on 2026-09-30). This roadmap ho
 - **Closed Playtest (A9)** (Spring 2027): A private setting: private builds or keys for invited players (for example a beta branch), no public sign-up (user 2026-09-30). Every phase up to A9 comes before it; nothing moves behind it (user 2026-09-30).
 - **Final performance test** (after the closed Playtest): The only performance check (user 2026-09-30): stable 60 fps (no frame over 16.7 ms), an edit visible in 150 ms or less and the world start inside 10 s, measured on the target hardware in the densest scenes (with the visual finish, lava and weather); fixes never cost image quality. Start from Documentation/progress/performance.md. Also open there, carried over from A4.7 and not decided: a material warm-up at world start (the first dig takes about 200 ms while textures load and shaders compile).
 - **Alpha release** (date open): Follows the closed Playtest. Via the Steam Playtest app (free, sign-up, controlled access) with the store page and assets, the AI disclosure and the Valve review, all moved here from A9 with the private-build decision (user 2026-09-30).
-- **After the alpha release** (later): The full resonance system of the Ancients (plan/ancients.md §14.4) and the avatars (plan/avatars.md §17), both moved after the alpha release (user 2026-09-30); farming on the player's plot; the PvP server switch with its fixed rules (plan/combat.md §1.1, user 2026-10-17); the new wild creatures and mounts from the toy research: twelve creatures, the riding system with the Firnhauer, Altkeiler, Schlickschnapper, Schlackwühler and flying mounts, built self-modelled in Blender (domains/entities/new-creatures-brief.md, user 2026-10-16). Open for the avatars at build time: duration, cooldown, key, shrines and barriers, balance, invisibility in co-op.
+- **After the alpha release** (later): The full resonance system of the Ancients (plan/ancients.md §14.4) and the avatars (plan/avatars.md §17), both moved after the alpha release (user 2026-09-30); farming on the player's plot; the PvP server switch with its fixed rules (plan/combat.md §1.1, user 2026-10-17); fishing with the rift thread and equipment for companions (plan/taming.md, user 2026-10-17); the new wild creatures and mounts from the toy research: twelve creatures, the riding system with the Firnhauer, Altkeiler, Schlickschnapper, Schlackwühler and flying mounts, built self-modelled in Blender (domains/entities/new-creatures-brief.md, user 2026-10-16). Open for the avatars at build time: duration, cooldown, key, shrines and barriers, balance, invisibility in co-op.
 
 ## Frame
 
@@ -324,6 +324,10 @@ See: [Progression (§6)](plan/progression.md#6-progression); [The Ancients and e
 
 Ranger-style catching (with element), companion, field abilities, collection (Moosling as a Sylvaroth fragment), the Slime combat test; the Dämmerkodex integration (the animated book as its own menu, pages from the entry data, findings in the save); the creature re-render at the player's texel density (slime, moosling, fox and juvenile, longer walk and flee strides).
 
+Decisions:
+
+- Taming and companions (user 2026-10-17, concept workshop, plan/taming.md): every kind of the Alpha except bosses is catchable, always with Ranger loops in the mode Binden (trust only makes them easier); a broken guard makes the next loops count double; rift energy per loop; the bond shows as a ring on the ground and the line is a rift thread with sparks; the newest catch is the active companion, the others live visibly on the catcher's plot, each in a home of its own (nest, burrow, pond, ember hollow, snow den), and without one they wait in the tool (at most three); companions act on their own and take commands in Binden (follow, stay, attack target, field ability), have a passive and an active field ability, are exhausted but never die, and can be named, petted, taught tricks, given to a partner and released at the core; a new matter Futter comes from harvested plants (fishing with the rift thread after the alpha release) and grows juveniles, builds trust and heals; co-op catching is one player at a time; a Moosling group lives near the start.
+
 Exit criteria:
 
 - Catching works with mouse and controller; the Slime tests the fight mode.
@@ -331,13 +335,13 @@ Exit criteria:
 
 Open questions (ask the user):
 
-- Which species are catchable in the Alpha; field abilities per species.
+- Catchable kinds: decided (plan/taming.md, user 2026-10-17: every kind of the Alpha except bosses). Open: each kind's passive and active field ability and its home on the plot, set with its package.
 - Dämmerkodex: the key that opens the book, pausing in single player (co-op never pauses), page sounds, English texts.
 - How strong the discovery-book hints are.
-- Starter reachability (carried over from the A4.7 spawn check).
+- Starter reachability: decided (plan/taming.md, user 2026-10-17): the world places a Moosling group within 150 m of the start, on grass or forest (start value).
 - Night forms of the fighting kinds and the rift creatures at rifts at night (plan/combat.md §1.1): which kinds get a night form, what rift creatures are and how many kinds the Alpha gets (story and creature topics of the concept workshop, 2026-10-17).
 
-See: [Creatures (§8)](plan/creatures.md#8-creatures); [Dämmerkodex (§15.2)](plan/qol.md#152-dämmerkodex-discovery-book--bestiary-user-2026-09-29).
+See: [Creatures (§8)](plan/creatures.md#8-creatures); [Dämmerkodex (§15.2)](plan/qol.md#152-dämmerkodex-discovery-book--bestiary-user-2026-09-29); [Taming and companions](plan/taming.md).
 
 ### A7.5 Villages and NPCs (planned)
 
