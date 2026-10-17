@@ -11,7 +11,7 @@ Binding product plan (restructured with the user on 2026-09-30). This roadmap ho
 - **Closed Playtest (A9)** (Spring 2027): A private setting: private builds or keys for invited players (for example a beta branch), no public sign-up (user 2026-09-30). Every phase up to A9 comes before it; nothing moves behind it (user 2026-09-30).
 - **Final performance test** (after the closed Playtest): The only performance check (user 2026-09-30): stable 60 fps (no frame over 16.7 ms), an edit visible in 150 ms or less and the world start inside 10 s, measured on the target hardware in the densest scenes (with the visual finish, lava and weather); fixes never cost image quality. Start from Documentation/progress/performance.md. Also open there, carried over from A4.7 and not decided: a material warm-up at world start (the first dig takes about 200 ms while textures load and shaders compile).
 - **Alpha release** (date open): Follows the closed Playtest. Via the Steam Playtest app (free, sign-up, controlled access) with the store page and assets, the AI disclosure and the Valve review, all moved here from A9 with the private-build decision (user 2026-09-30).
-- **After the alpha release** (later): The full resonance system of the Ancients (plan/ancients.md §14.4) and the avatars (plan/avatars.md §17), both moved after the alpha release (user 2026-09-30); farming on the player's plot; the PvP server switch with its fixed rules (plan/combat.md §1.1, user 2026-10-17); fishing with the rift thread and equipment for companions (plan/taming.md, user 2026-10-17); event slimes with a small event system (plan/creatures.md §8.3); the new wild creatures and mounts from the toy research: twelve creatures, the riding system with the Firnhauer, Altkeiler, Schlickschnapper, Schlackwühler and flying mounts, built self-modelled in Blender (domains/entities/new-creatures-brief.md, user 2026-10-16). Open for the avatars at build time: duration, cooldown, key, shrines and barriers, balance, invisibility in co-op.
+- **After the alpha release** (later): The full resonance system of the Ancients (plan/ancients.md §14.4) and the avatars (plan/avatars.md §17), both moved after the alpha release (user 2026-09-30); farming on the player's plot; the PvP server switch with its fixed rules (plan/combat.md §1.1, user 2026-10-17); fishing with the rift thread and equipment for companions (plan/taming.md, user 2026-10-17); event slimes with a small event system (plan/creatures.md §8.3); healing silent rifts with the resonance system (plan/story.md); the new wild creatures and mounts from the toy research: twelve creatures, the riding system with the Firnhauer, Altkeiler, Schlickschnapper, Schlackwühler and flying mounts, built self-modelled in Blender (domains/entities/new-creatures-brief.md, user 2026-10-16). Open for the avatars at build time: duration, cooldown, key, shrines and barriers, balance, invisibility in co-op.
 
 ## Frame
 
@@ -25,6 +25,7 @@ Binding product plan (restructured with the user on 2026-09-30). This roadmap ho
 | Tutorial | Last, once everything else fits (A9). |
 | Alpha content | Build and dig, base and housing, level, energy tree and element, creatures (catching and the Slime combat test), plus everything the phases up to A9 add. |
 | Player character | The Rifthollow through the Blender pixel pipeline under the rules of CLAUDE.md (reviewed clips, the user's approval before any integration, backups). The former rule that agents never change player sprites or animations is dropped (user 2026-09-30). |
+| Story | A quiet arc with loose story quests (user 2026-10-17, concept workshop, plan/story.md): many Rifthollows of five kinds (the breath of their origin; the player's element is their kind) live in villages; quests from villagers and traces stand as notes in the Dämmerkodex's Chronik without markers or obligation; the quiet threat is rifts out of rhythm (silent places, restless rifts that leave rift creatures at night); the game opens with the waking of the saga; healing silent rifts comes with the resonance system after the alpha release. |
 
 ## Core loop
 
@@ -348,11 +349,15 @@ See: [Creatures (§8)](plan/creatures.md#8-creatures); [Dämmerkodex (§15.2)](p
 
 Generated villages with NPCs: houses and market stalls in the C+ look after the user's references, NPC behaviour, dialogue and trade; network-aware.
 
+Decisions:
+
+- Story frame for the villages (user 2026-10-17, plan/story.md): villagers are Rifthollows of five kinds, one per terrestrial force, each with its region and village style; the player's figure gets small features of its kind as an overlay layer with the villages; villagers give loose story quests noted in the Chronik.
+
 Exit criteria:
 
 - Own question round and mockups first.
 
-See: [A4.5 follow-ups (§7.2)](plan/base-and-housing.md#72-a45-decisions-user-2026-09-28).
+See: [A4.5 follow-ups (§7.2)](plan/base-and-housing.md#72-a45-decisions-user-2026-09-28); [Story frame](plan/story.md).
 
 ### A8.5 Visual finish (planned)
 
