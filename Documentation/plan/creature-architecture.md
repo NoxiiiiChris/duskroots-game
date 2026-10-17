@@ -391,3 +391,72 @@ when shots differ (`:104`). Codex's further points, not all re-read here:
    shared builder on today's single frames; the six fragment kinds one by
    one (trace, window A/B, commit) and the projectiles with their makers;
    packing and release per kind afterwards, each on the user's word.
+
+### 6.7 Package 1 as built (2026-10-16/17, branch `claude/compassionate-booth-b12b33`)
+
+- **Contract** (`game/scripts/presentation/creature_look/look_contract.gd`):
+  named channels (body, layer, FX; own ground or ground sets; procedural
+  channels without poses), poses (a frame, an explicit empty pose, a source
+  pose of another clip, the old effect coordinates), the channels' version
+  (`look_schema`), one backend chosen before loading and kept for the whole
+  job (a job that chose sheets keeps them whatever the switch says; the
+  switch acts at the next load), the material chain check before a sheet's
+  frame is bound. A library.json of today is one body channel. Not yet
+  expressed: content identity, ownership units and page dependencies.
+- **Look part:** `CreatureLookProfile` (a kind: shader set crack+halo, crack,
+  ramp or unlit, constants, shadows, anchor), `CreatureLookStyle` (an
+  individual: tint, key ramp, uniforms; applied whole, a value no longer held
+  goes back to the shader's default; a key ramp only once dressed),
+  `CreatureLookState` and `CreatureLook` (bind takes over the sprite a kind
+  plays; present keeps lift -> sprite -> twin -> contact shadow and swaps
+  ground sets there only, keeping the kind's playback; release/rebind; no
+  clock, events, playback or effect lights).
+- **One builder** (`CreatureLibraryBuilder`): frame for frame what
+  `FragmentMob.build_library` built on single frames (test); used by
+  `FragmentMob.build_library` and `CreatureFrameLoader` (the loader keeps
+  the backend chosen at the request; a build that fails is FAILED, never
+  adopted).
+- **Shaders:** `dr_creature_crack_glow` reads through `dr_frame_texel` (the
+  sampler path stays for kinds not moved); `dr_creature_unlit` is the
+  sprite's built-in unshaded look reading the frame (IceShard, WebLump).
+- **Moved:** the six fragment kinds and the four things flung (FragmentMob,
+  MobProjectile with GelLump, RockSplinter, IceShard, WebLump), each with a
+  golden trace old look vs CreatureLook identical (`--fixed-fps 60`, the old
+  look run twice identical) and the window A/B of 2026-10-17: old look,
+  CreatureLook and old look again identical in all 156 shots (26 groups,
+  fit, game zoom and one screen pixel a texel, day and night; reading
+  `~/godot-build/readings/2026-10-17-look/`). The old look, its switch and
+  the two comparison tools were deleted after that (git history:
+  `tests/trace_creature_look.gd`, `tests/capture_creature_look.gd` at
+  eae5b8495, for the next kinds' comparisons).
+- **Found:** the old look handed a frame to its shaders in the owner's
+  `_process`, one render frame after the sprite's own clock moved on (the
+  sprite is the owner's child; INFERRED from the trace's counts);
+  CreatureLook hands it on the sprite's signal.
+- **Gates:** `capture_sheet_compare.gd` exits 1 on a difference;
+  `test_creature_sheets.gd` finds exports with a sheets table by itself.
+- **Codex** read q and its recheck (2026-10-17) found failed builds adopted,
+  ground swaps outside present, a style not reset whole, the sheet job tied
+  to the live switch, unchecked durations and effect coordinates left
+  behind; all fixed with tests. Its P1, later objects' instance ids moved by
+  the look's own objects, led to the user's decision below.
+
+### 6.8 The user's decisions of 2026-10-17 (AskUserQuestion)
+
+1. **Seeds no other object can move, at once:** a slag puddle's picture seed
+   is its place in whole centimetres (this package); the Elemental's entity
+   id, and with it its fight and drop draws, comes from its spawn id or its
+   element and spawn point in whole centimetres (spawn-sites session,
+   `feature/a48-cave-spawn-sites`). This changes those draws once.
+2. **The thin `Creature` base next, then the kinds:** the next package builds
+   the base with its parts (look, contact, life rules; the brain ticked where
+   each kind decides today) and makes `FragmentMob` its first child with its
+   golden trace; Moosling, fox, Slime, Elemental and Ancients follow, each
+   onto base and look in one step.
+3. **Data-driven projectiles in that base package:** one projectile class,
+   each kind of thing flung a `ProjectileSpec` in data (export, look
+   profile, flight, particles, sound, colouring rule: the thrower's
+   element, the ground at the start, fixed; status on a hit); a creature's
+   attack names a spec id, and throwing goes one shared way instead of the
+   spawners' handlers. Golden trace before/after; the throws' random draws
+   stay.
