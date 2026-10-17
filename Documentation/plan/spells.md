@@ -57,7 +57,11 @@ circle and its rim dissolved through a normal cut intent whose energy the
 spell pays (a one-use grant bound to that intent id,
 `SpellAuthority.grant_dissolve`/`take_dissolve`, retired after the
 submission; rim columns only at the target's level, never a roof over a
-tunnel), Glutatem as a held cone (a pulse every tick_s counted on the actor
+tunnel; plots stay protected: the rim is a player's cut intent, so
+TerrainEditAuthority skips every column of a foreign plot or under a piece or
+a prop through `StructureAuthority.terrain_locked`, base-and-housing.md §7.1;
+Erdstoß's dent goes as the world actor, which touches no plot at all),
+Glutatem as a held cone (a pulse every tick_s counted on the actor
 tick, the last pulses due still land, it cools down however it ends). Its
 shader fire (the elementals' `ElementalFireCard` needs an elemental's heats)
 and the effect clips of package 3 join in the feel pass.
