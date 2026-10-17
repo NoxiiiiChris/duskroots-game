@@ -318,6 +318,10 @@ commands = [
     # the props the live scatter places, and a chunk admitted with another
     # shadow step's walls gets its own.
     ('chunk-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_plans.gd']),
+    # Chunks leaving (performance plan section 6, item 3): a leaving body is
+    # out of the tree at once and freed one a frame; a fallback, a shut and
+    # the departures' release free what waits.
+    ('chunk-departure-tests', ['--headless', '--script', 'res://tests/test_chunk_departures.gd']),
     ('stream-cache-tests', ['--headless', '--script', 'res://tests/test_stream_caches.gd']),
     ('world-generation-config-tests', ['--headless', '--script', 'res://tests/test_world_generation_config.gd']),
     ('spawn-search-tests', ['--headless', '--script', 'res://tests/test_spawn_search.gd']),
