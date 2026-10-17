@@ -1,0 +1,338 @@
+extends SceneTree
+## Golden trace of the creatures across commits (Documentation/plan/
+## creature-architecture.md section 4 and 7.3): a refactor without a runtime
+## switch (package 2: the thin Creature base, data-driven projectiles) is
+## proven by recording the same scenarios on the commit before and the one
+## after and comparing the two recordings line by line.
+##
+## It runs the real paths where they need no world: each fragment kind is
+## made, connected and placed in the order FragmentSpawner._spawn does it
+## (its health bar left out), its throws go through FragmentSpawner's own
+## handlers and the Slime's spit through MobDirector's, on a stub world whose
+## ground queries are recorded (TraceWorld); blows are recorded, not dealt
+## (TraceImpacts); at each scenario's end MobDirector.clear() runs and what is
+## left is recorded.
+##
+## A tick records each creature's body (position, velocity, state and its
+## time, clip, animation, frame, progress, playing, speed, facing, random
+## state, health, altitude, the contact's air and lift, the walker's clip),
+## what is drawn (lift, offset, size, scale, visibility, the shadows), its
+## look's values, and in order every ground query, blow, signal, thing flung
+## and where it flies and breaks.
+##
+## Scenarios: per fragment kind two individuals with the player circling,
+## a player's blow, a blow from another creature (a flinch), death and the
+## corpse; the Glimmfalter as a swarm of six; one frost Slime; and provoked,
+## the throws drawn out: the Eisschnepfe's salvo, the Erzknacker's slam at its
+## mined vein, the Slime's spit.
+## Not covered: lava and falls (no world), a rock splinter's ground colour
+## (no Footfalls), the loader's threaded life (test_creature_frame_loader).
+##
+## Usage (headless, fixed step; the sprites' clocks run on the process delta):
+## Godot --headless --fixed-fps 60 --path game --script res://tests/trace_creatures.gd -- --record=<file>
+## Godot --headless --fixed-fps 60 --path game --script res://tests/trace_creatures.gd -- --compare=<file>
+## Record twice on one commit first (A/A) to see that a recording repeats.
+## Exits 1 on the first difference, or without the fixed step.
+
+## Blows are recorded, not dealt (no world).
+class TraceImpacts extends WorldImpacts:
+	var log: Array[String] = []
+	func strike(blow: Dictionary) -> Dictionary:
+		log.append("blow %s %s dmg=%s el=%s push=%s player=%s reach=%s" % [str(blow.get("name","")),str(blow.get("at",Vector3.ZERO)),str(blow.get("damage",0.0)),
+			str(blow.get("element","")),str(blow.get("push",0.0)),str(blow.get("player",false)),str(blow.get("reach",0.0))])
+		return {}
+
+## Flat ground at height 0; every query is recorded with where it started.
+class TraceWorld extends GeneratedWorld:
+	var log: Array[String] = []
+	func terrain_ray(x: float, z: float, _actor: RID = RID(), from: float = RAY_TOP) -> Dictionary:
+		log.append("ray %s %s from %s" % [str(x),str(z),str(from)])
+		return {"position":Vector3(x,0.0,z),"normal":Vector3.UP}
+
+const SECONDS := 9.0
+const HIT_AT := 2.0
+const FLINCH_AT := 3.0
+const DEATH_AT := 6.0
+const HIT_DAMAGE := 6.0
+const HIT_PUSH := 2.0
+const CIRCLE_M := 1.6
+const CIRCLE_RATE := 0.9
+const SWARM := 6
+const SLIME_SECONDS := 12.0
+## The provoked scenarios (a kind's id with this suffix): how long, when the
+## Erzknacker's vein is mined and the Slime chases, where the player stands.
+const PROVOKED := "_provoked"
+const PROVOKED_SECONDS := 14.0
+const DISTURB_AT := 2.0
+const FOE_SALVO := 7.5
+const FOE_NEAR := 1.6
+const VEIN_M := 1.2
+const SPIT_SHARE := 0.4
+## The kinds traced with two individuals each.
+const KINDS: Array[String] = ["glutkaefer","kieselmolch","eisschnepfe","erzknacker","hohlspinne"]
+
+var impacts: TraceImpacts
+var world: TraceWorld
+var director: MobDirector
+var foe: CharacterBody3D
+var other: Node3D
+var log: Array[String] = []
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func _ground(x: float, z: float, _from_y: float = 0.0) -> Dictionary:
+	return {"position":Vector3(x,0.0,z),"normal":Vector3.UP}
+
+## A fragment kind's individual, made and placed as FragmentSpawner._spawn does.
+func _spawn(kind: String, index: int) -> FragmentMob:
+	var spawner := director.fragments
+	var mob: FragmentMob
+	match kind:
+		"glutkaefer":
+			mob = Glutkaefer.new()
+			(mob as Glutkaefer).spat.connect(spawner._on_spat)
+		"eisschnepfe":
+			mob = Eisschnepfe.new()
+			(mob as Eisschnepfe).shards_flung.connect(spawner._on_shards_flung)
+		"erzknacker":
+			var beetle := Erzknacker.new()
+			beetle.ore = CaveFinds.SILVER
+			beetle.splinters_flung.connect(spawner._on_splinters_flung)
+			mob = beetle
+		"hohlspinne":
+			var spider := Hohlspinne.new()
+			spider.lurk = Hohlspinne.LURK_WALL if index==0 else ""
+			spider.lump_thrown.connect(spawner._on_lump_thrown)
+			mob = spider
+		_: mob = Kieselmolch.new()
+	var rule: Dictionary = FragmentSpawner.KINDS[kind]
+	var entity_id := "trace@%s%d#0" % [kind,index]
+	var size := FragmentMob.individual_size(entity_id)
+	var element: String = str({"erzknacker":Erzknacker.ELEMENT,"hohlspinne":"moon"}.get(kind,AncientRegistry.fragment_element(kind)))
+	var record := Entity.create(entity_id,kind,1,str(element),str(rule.faction),float(rule.health)*pow(size,FragmentMob.HEALTH_EXPONENT))
+	var at := Vector3(float(index)*1.2,0.0,float(index)*0.7)
+	mob.configure(record,foe,_ground,7+index*FragmentSpawner.RNG_STEP,at,size)
+	ActorContact.enter(spawner,mob,at)
+	mob.defeated.connect(func(_by: FragmentMob) -> void: log.append("defeated %s" % entity_id))
+	spawner.mobs[entity_id] = mob
+	return mob
+
+## The Glimmfalter swarm, as FragmentSpawner._spawn_swarm places its moths.
+func _swarm() -> Array[FragmentMob]:
+	var data: Dictionary = FragmentMob._library(Glimmfalter.DATA_ROOT).data
+	var swarm := GlimmfalterSwarm.new([Vector3.ZERO,Vector3(3.0,0.0,0.0)],3,float(data.runtime.pace_mps[Glimmfalter.FLUTTER]))
+	var moths: Array[FragmentMob] = []
+	for index in range(SWARM):
+		var moth := Glimmfalter.new()
+		moth.swarm = swarm
+		moth.index = index
+		var entity_id := "trace@falter%d#0" % index
+		moth.configure(Entity.create(entity_id,"glimmfalter",1,"moon","wild",Glimmfalter.MAX_HEALTH),foe,_ground,13+index*FragmentSpawner.RNG_STEP,swarm.place(index,SWARM),1.0)
+		ActorContact.enter(director.fragments,moth,moth.home)
+		moth.defeated.connect(func(_by: FragmentMob) -> void: log.append("defeated %s" % entity_id))
+		swarm.join(moth)
+		director.fragments.mobs[entity_id] = moth
+		moths.append(moth)
+	swarm.timer = 1.0
+	return moths
+
+## One frost Slime, made as MobDirector._spawn_slime does (its spit and its
+## landing's embers through MobDirector's own handlers).
+func _slime() -> SlimeBrain:
+	var entity := Entity.create("trace@slime#0","slime",2,"frost","hostile",SlimeBrain.BASE_HEALTH*float(SlimeBrain.SIZES["normal"].health)*1.1)
+	var slime := SlimeMotion.new()
+	slime.collision_layer = PhysicsLayers.MOBS
+	slime.collision_mask = PhysicsLayers.MOB_MASK
+	ActorContact.enter(director,slime,Vector3(1.0,0.0,-1.0))
+	var brain := SlimeBrain.new()
+	brain.name = "Brain"
+	slime.add_child(brain)
+	brain.configure(slime,entity,"normal",foe,_ground,31)
+	brain.defeated.connect(func(_by: SlimeBrain) -> void: log.append("slime defeated"))
+	slime.spat.connect(director._on_slime_spat.bind(brain))
+	slime.marker_reached.connect(director._on_slime_marker.bind(brain))
+	director.brains["trace@slime"] = brain
+	return brain
+
+func _material_line(material: ShaderMaterial) -> String:
+	if material==null: return "none"
+	var values := PackedStringArray()
+	for key: String in ["crack_colour","crack_glow","element_tint","depth_radius","swap_count","swap_glow","swap_from","swap_to","halo_radius","ramp_lo","ramp_hi"]:
+		if FrameReader.takes(material.shader,key): values.append("%s=%s" % [key,str(material.get_shader_parameter(key))])
+	return " ".join(values)
+
+static func _passes(sprite: AnimatedSprite3D) -> Array[ShaderMaterial]:
+	var passes: Array[ShaderMaterial] = []
+	var material := sprite.material_override as ShaderMaterial if sprite!=null else null
+	while material!=null:
+		passes.append(material)
+		material = material.next_pass as ShaderMaterial
+	return passes
+
+func _sprite_line(sprite: AnimatedSprite3D) -> String:
+	if sprite==null: return "no sprite"
+	return "anim=%s frame=%d progress=%s playing=%s speed=%s pos=%s offset=%s px=%s scale=%s visible=%s look=[%s]" % [sprite.animation,sprite.frame,str(sprite.frame_progress),
+		str(sprite.is_playing()),str(sprite.speed_scale),str(sprite.position),str(sprite.offset),str(sprite.pixel_size),str(sprite.scale),str(sprite.visible),
+		" | ".join(PackedStringArray(_passes(sprite).map(_material_line)))]
+
+func _mob_line(mob: FragmentMob) -> String:
+	return "%s p=%s v=%s state=%s t=%s clip=%s facing=%s rng=%d hp=%s alt=%s air=%d lift=%s walk=%s %s" % [mob.entity.entity_id,str(mob.global_position),str(mob.velocity),mob.state,
+		str(mob.state_time),mob.shown_clip(),mob.facing,mob.rng_state,str(mob.entity.health),str(mob.altitude),mob.contact.air if mob.contact!=null else -1,
+		str(mob.contact.lift()) if mob.contact!=null else "-",mob.walker.clip if mob.walker!=null else "-",_sprite_line(mob.visual)]
+
+func _slime_line(brain: SlimeBrain) -> String:
+	var slime := brain.motion
+	return "slime p=%s v=%s brain=%d motion=%s t=%s facing=%s hp=%s" % [str(slime.global_position),str(slime.velocity),brain.state,slime.state,str(slime.time_ms),
+		slime.facing,str(brain.entity.health)]
+
+## The spec a thing flung was made from (the classes before the specs by their id).
+const SPEC_OF_CLASS := {"IceShard":"ice_shard","RockSplinter":"rock_splinter","WebLump":"web_lump","GelLump":"gel_lump"}
+
+static func _kind_of(node: Node) -> String:
+	var spec: Variant = node.get("spec")
+	if spec is ProjectileSpec: return (spec as ProjectileSpec).id
+	var name := str(node.get_script().get_global_name()) if node.get_script()!=null else node.get_class()
+	return str(SPEC_OF_CLASS.get(name,name))
+
+func _flung_line(thing: MobProjectile) -> String:
+	return "%s p=%s v=%s age=%s clip=%s dmg=%s status=%s el=%s particle=%s %s %s %s every=%s sound=%s reach=%s/%s %s" % [_kind_of(thing),str(thing.global_position),
+		str(thing.velocity),str(thing.age),thing.clip,str(thing.damage),str(thing.effects),thing.element,thing.particle,str(thing.particle_colours),str(thing.break_scale),
+		str(thing.break_strength),str(thing.trail_every),str(thing.break_sound),str(thing.hit_reach),str(thing.break_reach),_sprite_line(thing.visual)]
+
+## The things flung under the spawner and the director, in tree order.
+func _flung() -> Array[MobProjectile]:
+	var found: Array[MobProjectile] = []
+	for parent: Node in [director,director.fragments]:
+		for child: Node in parent.get_children():
+			if child is MobProjectile and not child.is_queued_for_deletion(): found.append(child)
+	return found
+
+func _scenario(kind: String) -> void:
+	log.append("scenario %s" % kind)
+	impacts.log = log
+	world.log = log
+	foe.global_position = Vector3(6.0,0.0,0.0)
+	var mobs: Array[FragmentMob] = []
+	var brain: SlimeBrain = null
+	# A provoked scenario holds the player where its throw is drawn out and
+	# deals no blows (the throws' own paths: salvo, slam, spit).
+	var provoked := kind.ends_with(PROVOKED)
+	var east := CardinalFacing.screen_to_world(OctantFacing.screen_vector("east")).normalized()
+	match kind:
+		"glimmfalter": mobs = _swarm()
+		"slime": brain = _slime()
+		"eisschnepfe"+PROVOKED:
+			var bird := _spawn("eisschnepfe",0) as Eisschnepfe
+			mobs.append(bird)
+			foe.global_position = bird.global_position+east*FOE_SALVO
+			bird.salvo_cooldown = 0.0
+			bird.attacks_left = Eisschnepfe.MAX_ATTACKS
+			bird.set_state("stalk")
+		"erzknacker"+PROVOKED:
+			var beetle := _spawn("erzknacker",0) as Erzknacker
+			mobs.append(beetle)
+			beetle.vein = "vein"
+			beetle.vein_at = beetle.global_position+east*VEIN_M
+			foe.global_position = beetle.global_position+Vector3(0.0,0.0,FOE_NEAR)
+			beetle.set_state("feed")
+		"slime"+PROVOKED:
+			brain = _slime()
+		_:
+			mobs.append(_spawn(kind,0))
+			mobs.append(_spawn(kind,1))
+	var seconds_total := SLIME_SECONDS if brain!=null else (PROVOKED_SECONDS if provoked else SECONDS)
+	for tick in range(int(seconds_total*Engine.physics_ticks_per_second)):
+		var seconds := float(tick)/float(Engine.physics_ticks_per_second)
+		if provoked:
+			if kind=="erzknacker"+PROVOKED and tick==int(DISTURB_AT*Engine.physics_ticks_per_second): (mobs[0] as Erzknacker).disturb((mobs[0] as Erzknacker).vein_at)
+			if brain!=null and tick==int(DISTURB_AT*Engine.physics_ticks_per_second):
+				foe.global_position = brain.motion.global_position-east*lerpf(SlimeBrain.SPIT_NEAR,SlimeBrain.SPIT_FAR,SPIT_SHARE)*brain.reach()
+				brain.home = brain.motion.global_position
+				brain.state = SlimeBrain.State.CHASE
+				brain.spit_cooldown = 0.0
+		else:
+			var centre: Vector3 = mobs[0].home if not mobs.is_empty() and is_instance_valid(mobs[0]) else (brain.motion.global_position if brain!=null and is_instance_valid(brain.motion) else Vector3.ZERO)
+			foe.global_position = centre+Vector3(cos(seconds*CIRCLE_RATE),0.0,sin(seconds*CIRCLE_RATE))*(CIRCLE_M+maxf(0.0,4.0-seconds))
+		if not provoked and not mobs.is_empty() and is_instance_valid(mobs[0]) and mobs[0].alive():
+			if tick==int(HIT_AT*Engine.physics_ticks_per_second): log.append("hit %s" % str(mobs[0].take_hit(HIT_DAMAGE,foe.global_position,"",HIT_PUSH,foe)))
+			if tick==int(FLINCH_AT*Engine.physics_ticks_per_second): log.append("flinch %s" % str(mobs[0].take_hit(HIT_DAMAGE,other.global_position,"",HIT_PUSH,other)))
+			if tick==int(DEATH_AT*Engine.physics_ticks_per_second): log.append("death %s" % str(mobs[0].take_hit(1.0e6,foe.global_position,"",HIT_PUSH,foe)))
+		await physics_frame
+		await process_frame
+		log.append("tick %d foe=%s" % [tick,str(foe.global_position)])
+		for mob: FragmentMob in mobs:
+			if is_instance_valid(mob): log.append(_mob_line(mob))
+		if brain!=null and is_instance_valid(brain) and is_instance_valid(brain.motion): log.append(_slime_line(brain))
+		for thing: MobProjectile in _flung(): log.append(_flung_line(thing))
+	# The clean-up a world left or a director cleared runs.
+	director.clear()
+	await process_frame
+	await process_frame
+	var left := PackedStringArray()
+	for parent: Node in [director,director.fragments]:
+		for child: Node in parent.get_children():
+			if child!=director.fragments: left.append(_kind_of(child))
+	log.append("left after clear: %s" % ", ".join(left))
+
+func run() -> void:
+	# At a fixed step every process frame takes one physics tick's time.
+	await process_frame
+	await process_frame
+	if not is_equal_approx(root.get_process_delta_time(),1.0/float(Engine.physics_ticks_per_second)):
+		print("TRACE: run with --fixed-fps 60 (the sprites' clocks run on the process delta)")
+		quit(1)
+		return
+	var record := ""
+	var compare := ""
+	var only := ""
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--record="): record = argument.trim_prefix("--record=")
+		if argument.begins_with("--compare="): compare = argument.trim_prefix("--compare=")
+		if argument.begins_with("--kind="): only = argument.trim_prefix("--kind=")
+	impacts = TraceImpacts.new()
+	impacts.add_to_group(WorldImpacts.GROUP)
+	root.add_child(impacts)
+	foe = CharacterBody3D.new()
+	root.add_child(foe)
+	impacts.player = foe
+	other = Node3D.new()
+	root.add_child(other)
+	other.position = Vector3(-3.0,0.0,1.0)
+	world = TraceWorld.new()
+	director = MobDirector.new()
+	director.world = world
+	director.player = foe
+	root.add_child(director)
+	director.add_child(director.fragments)
+	director.fragments.configure(director)
+	var traced := 0
+	for kind: String in KINDS+["glimmfalter","slime","eisschnepfe"+PROVOKED,"erzknacker"+PROVOKED,"slime"+PROVOKED]:
+		if not only.is_empty() and kind!=only: continue
+		traced += 1
+		await _scenario(kind)
+	if traced==0:
+		print("TRACE_CREATURES FAIL: no kind named %s" % only)
+		quit(1)
+		return
+	print("TRACE: %d lines" % log.size())
+	if not record.is_empty():
+		FileAccess.open(record,FileAccess.WRITE).store_string("\n".join(PackedStringArray(log)))
+		print("TRACE_CREATURES RECORDED %s" % record)
+	var failed := false
+	if not compare.is_empty():
+		var before := FileAccess.get_file_as_string(compare).split("\n")
+		var at := -1
+		for index in range(mini(before.size(),log.size())):
+			if before[index]!=log[index]:
+				at = index
+				break
+		if at<0 and before.size()!=log.size(): at = mini(before.size(),log.size())
+		if at>=0:
+			failed = true
+			print("TRACE DIFFERS at line %d of %d/%d" % [at,before.size(),log.size()])
+			print("  before: %s" % (before[at] if at<before.size() else "<end>"))
+			print("  now:    %s" % (log[at] if at<log.size() else "<end>"))
+		print("TRACE_CREATURES %s" % ("FAIL" if failed else "PASS: identical to "+compare))
+	world.free()
+	quit(1 if failed else 0)
