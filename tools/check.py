@@ -269,6 +269,10 @@ commands = [
     # A4.8: stepping through a rift in the real app (the cave as the app's
     # world, the parked overworld, the cave's own saved edits, world deletion).
     ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
+    # A4.8: everything drawn in the world goes with the cave view and the
+    # Riss-Sog (world pieces, the particle pool, creatures by their ground,
+    # followed pieces, the creature shaders' raster line).
+    ('cave-view-leftover-tests', ['--headless', '--script', 'res://tests/test_cave_view_leftovers.gd']),
     # A4.8 tunnels, the hollow layer: spans under intact ground, crossing and
     # joining, the break-through rule, validation, the mesh with its collision
     # and the open mouth, save/load exact and failing closed, undo and redo.
