@@ -13,7 +13,8 @@ extends SceneTree
 ##     sun shadow too), holds its sun shadow back beyond the raster's middle,
 ##     hides followed pieces (a find's sign, a damage number) and gives every
 ##     layer back once the views are off; its rule is the shaders' one;
-##   * the cellar's half raster no longer ends the Riss-Sog's composition.
+##   * the cellar's half raster no longer ends the Riss-Sog's composition;
+##   * an interact prompt draws over a rift gate's see-through overlay.
 
 const LookWatch := preload("res://tests/look_watch.gd")
 ## Creature shaders that do not thin on the Riss-Sog themselves: the
@@ -115,6 +116,12 @@ func _pieces() -> void:
 	var decal_material := WorldPieces.ground(null,Color.WHITE,Rect2(0.25,0.5,0.25,0.5))
 	check(_is_piece(decal_material,true) and decal_material.get_shader_parameter(&"specular")==WorldPieces.GROUND_SPECULAR,"a prop's ground piece is lit like the ground")
 	check(decal_material.get_shader_parameter(&"uv1_offset")==Vector2(0.25,0.5) and decal_material.get_shader_parameter(&"uv1_scale")==Vector2(0.25,0.5),"a ground piece shows its atlas region")
+	# An interact prompt draws over a rift gate's overlay (user 2026-10-17).
+	var prompt := InteractPrompt.new()
+	check(prompt.icon.render_priority==Material.RENDER_PRIORITY_MAX and prompt.label.render_priority==Material.RENDER_PRIORITY_MAX,
+		"an interact prompt is drawn after the world's see-through layers (a rift gate's tear)")
+	check(prompt.label.outline_render_priority<prompt.label.render_priority,"its label's outline lies under its letters")
+	prompt.free()
 	await process_frame
 	remnant.queue_free()
 
