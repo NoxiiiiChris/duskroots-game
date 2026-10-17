@@ -30,6 +30,9 @@ User decisions 2026-10-02/04: the paces stay (walk 1.9, run 3.9 m/s); the walk, 
 or more are a hop; the figure moves on with the body between two poses (2026-10-04: standing where the pose
 began read as a jumping camera), the feet's ground contact keeps the planned spots (PlayerStride); a gait
 changes through a clip of its own.
+User decisions 2026-10-16 (spells v1): the hold walk ("cast_hold_walk") walks at about half the walk's pace
+with the arms of the cast's hold pose; it has its loop, start, stops, turns out of every pose and step turns on
+the spot in the hold stance, and changes through a clip with the walk only.
 No leg is stretched or pulled forward (the old walk and run reached
 further than the leg is long): a foot strikes at most REACH ahead of its rest spot and the hips come down
 until every leg reaches its foot (_hip_drop; check() refuses a pose in which one cannot). The legs are too
@@ -74,11 +77,12 @@ DECELERATION = 20.0
 SHALLOW_SHARE = 0.55
 TRUDGE_SHARE = 0.85
 # The hold walk (cast_hold_walk: charging, the shield held, the breath channel) is planned at about half the
-# walk's pace (user 2026-10-16): 0.98 rather than 0.95 m/s, so a foot stands in every pose without both
-# standing at a strike (double support, which the planner's starts, turns and changes do not join). A
-# spell's own slow factor still keeps the feet in step (PlayerStride advances a pose by the way covered),
-# only the beat shifts (0.95 m/s: 103 ms a pose).
-HOLD_SPEED = 0.98
+# walk's pace (user 2026-10-16): 1.0 rather than 0.95 m/s. At 0.95 both feet stand at a strike (double
+# support, which the planner's starts, turns and changes do not join); at 0.98 a foot that has just lifted
+# stands 1.9 mm high at a key pose, counts as planted and drifts (godot_export's check). A spell's own slow
+# factor still keeps the feet in step (PlayerStride advances a pose by the way covered), only the beat
+# shifts (0.95 m/s: 105 ms a pose).
+HOLD_SPEED = 1.0
 REST = ((-pose_kit.FOOT_OUT, 0.0), (pose_kit.FOOT_OUT, 0.0))   # the feet's rest spots (left, right)
 STRIKES = (0.0, 0.5)         # cycle phase of the left and the right foot's strike
 FOOT_NAMES = ("l", "r")

@@ -4,15 +4,19 @@
 
 measure() runs hand_anchors.py inside Blender on the character's master (or a mock copy) and returns
 {clip: {direction: [{hand: [x, y, depth, front]}]}} (see hand_anchors.py for the fields). check() holds them
-against the exported frames (build/sprites/<character>/exports): every anchor lies inside the frame, and a
-hand the camera sees (front 1) lies on the figure: an opaque pixel within REACH_PX of it (the point is the
-middle of the round hand, which the outline and a neighbour's arm may shift by a pixel). document() is the
+against the exported frames (build/sprites/<character>/exports): exactly the clips character.json names, each
+rendered from the action and sample frames the master is measured at (the build's metadata), every pose with
+every hand of "points", every anchor inside its frame, and a hand the camera sees (front 1) on the figure: an
+opaque pixel within REACH_PX of it (the point is the middle of the round hand, which the outline and a
+neighbour's arm may shift by a pixel). The frames carry no hash of the master they came from: render after
+the master is built (like every exported frame). document() is the
 <version>/hands.json the game reads (registry "hand_anchors"): per clip, direction name and runtime frame
 {"left": [x, y, depth, front], "right": [...]}. The command line measures and checks without exporting.
 """
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import math
 import re
@@ -20,14 +24,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image
-
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 SCHEMA = 1
 REACH_PX = 1.5           # a seen hand's anchor lies at most this far from an opaque pixel of its frame
 DIR_NAMES = {"N": "north", "NE": "north-east", "E": "east", "SE": "south-east",
              "S": "south", "SW": "south-west", "W": "west", "NW": "north-west"}
+
+
+def anchored_clips(char: dict) -> list[str]:
+    """The clips character.json hand_anchors names (fnmatch patterns), in the order of its animations."""
+    patterns = char.get("hand_anchors", {}).get("clips", [])
+    return [clip for clip in char["animations"] if any(fnmatch.fnmatchcase(clip, p) for p in patterns)]
 
 
 def measure(character: str, blend: Path | None = None) -> dict:
@@ -43,7 +51,7 @@ def measure(character: str, blend: Path | None = None) -> dict:
     return json.loads(line.split(" ", 1)[1])
 
 
-def _opaque_near(img: Image.Image, x: float, y: float, reach: float) -> bool:
+def _opaque_near(img, x: float, y: float, reach: float) -> bool:
     alpha = img.getchannel("A")
     w, h = img.size
     for py in range(max(0, math.floor(y - reach)), min(h, math.ceil(y + reach) + 1)):
@@ -59,11 +67,23 @@ def _opaque_near(img: Image.Image, x: float, y: float, reach: float) -> bool:
 def check(character: str, anchors: dict, exports: Path) -> list[str]:
     """Faults of measured anchors against the exported frames: a clip, direction or pose count that does not
     match the frames, an anchor outside the frame, a seen hand off the figure."""
+    from PIL import Image
     char = json.loads((TOOLS / "characters" / character / "character.json").read_text())
     prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
-    faults = []
+    hands = sorted(char["hand_anchors"]["points"])
+    wanted = anchored_clips(char)
+    faults = [] if wanted else ["character.json hand_anchors names no clip"]
+    faults += [f"{clip}: no anchors measured" for clip in wanted if clip not in anchors]
+    faults += [f"{clip}: anchored but not named in character.json hand_anchors" for clip in anchors if clip not in wanted]
     for clip, directions in anchors.items():
+        if clip not in wanted:
+            continue
         meta = json.loads((exports / "metadata" / f"{character}_{clip}.json").read_text())
+        spec = char["animations"][clip]
+        if meta["action"] != spec["action"] or meta["sample_frames"] != spec["sample_frames"]:
+            faults.append(f"{clip}: the frames were rendered from {meta['action']} {meta['sample_frames']}, the "
+                          f"master is measured at {spec['action']} {spec['sample_frames']}: render it anew")
+            continue
         if sorted(directions) != sorted(meta["directions"]):
             faults.append(f"{clip}: anchors for {sorted(directions)}, frames for {sorted(meta['directions'])}")
             continue
@@ -73,6 +93,10 @@ def check(character: str, anchors: dict, exports: Path) -> list[str]:
                 continue
             tok = prof["direction_file_tokens"][d]
             for i, pose in enumerate(poses):
+                if sorted(pose) != hands or any(len(v) != 4 or v[3] not in (0, 1) for v in pose.values()):
+                    faults.append(f"{clip} {d} pose {i}: hands {sorted(pose)} with {list(pose.values())}, "
+                                  f"wanted {hands} as [x, y, depth, front]")
+                    continue
                 img = Image.open(exports / "frames" / clip / tok / f"{character}_{clip}_{tok}_{i:03d}.png").convert("RGBA")
                 for hand, (x, y, _depth, front) in pose.items():
                     if not (0.0 <= x < img.width and 0.0 <= y < img.height):

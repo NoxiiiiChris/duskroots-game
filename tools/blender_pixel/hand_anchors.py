@@ -19,7 +19,6 @@ hand_anchor_data.py turns this into <version>/hands.json and checks it against t
 from __future__ import annotations
 
 import argparse
-import fnmatch
 import json
 import sys
 from pathlib import Path
@@ -32,15 +31,10 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import blender_render_rig as br  # noqa: E402
 import creature_rig  # noqa: E402
+from hand_anchor_data import anchored_clips  # noqa: E402
 
 ANCHOR_EPS_PX = 0.05      # the world origin must project this close to the profile's frame anchor
 RAY_REACH_M = 50.0        # the occlusion ray starts this far in front of the point, toward the camera
-
-
-def anchored_clips(char: dict) -> list[str]:
-    """The clips character.json hand_anchors names, in the order of its animations."""
-    patterns = char.get("hand_anchors", {}).get("clips", [])
-    return [clip for clip in char["animations"] if any(fnmatch.fnmatchcase(clip, p) for p in patterns)]
 
 
 def _pixel(scene, cam, profile: dict, point: Vector) -> tuple[float, float, float]:

@@ -2690,7 +2690,7 @@
         "stand_R",
         "stand_R.2"
       ],
-      "frame_count_rationale": "6 poses at the 100 ms beat: 0.98 m/s in the game",
+      "frame_count_rationale": "6 poses at the 100 ms beat: 1 m/s in the game",
       "travel": true
     },
     "cast_hold_walk_start": {
@@ -3849,7 +3849,7 @@
         }
       },
       "cast_hold_walk": {
-        "speed_mps": 0.98,
+        "speed_mps": 1.0,
         "loop": "cast_hold_walk",
         "start": "cast_hold_walk_start",
         "strikes": [
