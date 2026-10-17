@@ -131,11 +131,13 @@ schema with the A6 balancing (the player record has exactly five keys and
 stores no points or nodes: ask before any change); the merge into main.
 
 Open from §6.1 (ask the user): what a lens's "amplified" does in numbers, the respec
-price, the deed per ring and the values of every stage, the fight-mode
-radial in detail (how the four focus forms and the four spell slots share
-it, and whether building spells such as the Rift Bridge are cast from it
-too), the attack chains per focus form, and the confirmation of each node
-and spell on the prototype (A6). Note for A6: "stairs, ramp, wall, pillar"
+price, the deed per ring and the values of every stage, whether building
+spells such as the Rift Bridge are cast in a fight too, and the
+confirmation of each node and spell on the prototype (A6). Decided in
+[combat.md](combat.md) (user 2026-10-17): the attack chains per focus form
+(in rhythm, a finisher socket per form), how forms and spells share the
+fight (keys 1 to 4 cast the equipped spells in Kampf, right click holds the
+Rissschild) and the fists as a fifth entry beside the four forms. Note for A6: "stairs, ramp, wall, pillar"
 are **discovered** shapes (§5.1), not tree unlocks; the tree's Shape branch
 carries reach, lasso size, new templates, plate span and layered strokes
 instead.
