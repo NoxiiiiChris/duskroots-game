@@ -4,7 +4,7 @@ extends SceneTree
 ## `--tier`) cave of `--element` and the player is set into the chamber
 ## (CaveChamber), beside its centre toward the camera.
 ##   chamber_heap   the pillars and the warden resting as a heap (held)
-##   chamber_wide   the same from further out
+##   chamber_close  the same, closer
 ##   chamber_awake  the warden put together, a few seconds after waking
 ## Usage: Godot --path game --script res://tests/capture_cave_chamber.gd -- [--element=earth] [--tier=1|2] [--tag=<name>]
 ## Writes artifacts/caves/<tag>_<shot>.png (1280x800).
@@ -16,7 +16,7 @@ const NOON := 720
 const SEARCH_RINGS := 4
 ## The player stands this far from the chamber's centre toward the camera (m).
 const STAND := 3.2
-const WIDE_ZOOM := 22.0
+const CLOSE_ZOOM := 14.5
 ## Seconds the warden takes to put itself together before the last shot.
 const AWAKE_SECONDS := 3.5
 const VISIT_LIFT := 0.2
@@ -50,8 +50,7 @@ func run() -> void:
 	app.session.time_frozen = true
 	app.session.world.state.minute = NOON
 	app.player.controls_enabled = false
-	for node: Variant in [app.hud,app.tool_hud,app.wheel_hud,app.tool]:
-		if node!=null: node.hide()
+	if app.tool!=null: app.tool.hide()
 	var world: GeneratedWorld = app.world_root
 	var rift := _nearest(world.runtime.generator,app.player.position)
 	if rift.is_empty():
@@ -67,6 +66,7 @@ func run() -> void:
 		return
 	while app.spaces.busy(): await process_frame
 	app.player.controls_enabled = false
+	for layer: Node in app.find_children("*","CanvasLayer",true,false): (layer as CanvasLayer).visible = false
 	var residents: Node = app.mobs.residents
 	var chamber: Dictionary = residents.chamber if residents!=null else {}
 	if chamber.is_empty():
@@ -76,15 +76,19 @@ func run() -> void:
 	print("cave ",through.id," tier ",tier," ",element," chamber room ",chamber.room," radius ",chamber.radius," pillars ",(chamber.pillars as Array).size())
 	var out := CardinalFacing.screen_to_world(Vector2.DOWN)
 	var stand := (chamber.centre as Vector2)+Vector2(out.x,out.z).normalized()*STAND
-	await _visit(stand,int(chamber.level))
-	for i in range(SETTLE_FRAMES): await physics_frame
+	# The heap is held from its first frame on: the player beside it would wake it.
+	var hold := func() -> void:
+		if is_instance_valid(residents.warden): residents.warden.process_mode = Node.PROCESS_MODE_DISABLED
+	await _visit(stand,int(chamber.level),hold)
+	for i in range(SETTLE_FRAMES):
+		hold.call()
+		await physics_frame
 	var warden: Node = residents.warden
-	if is_instance_valid(warden): warden.process_mode = Node.PROCESS_MODE_DISABLED
 	app.focus = Vector3((chamber.centre as Vector2).x,float(chamber.level)*CaveLayout.STEP,(chamber.centre as Vector2).y)
 	await _shoot("chamber_heap")
 	var zoom: float = app.zoom_target
-	app.zoom_target = WIDE_ZOOM
-	await _shoot("chamber_wide")
+	app.zoom_target = CLOSE_ZOOM
+	await _shoot("chamber_close")
 	app.zoom_target = zoom
 	if is_instance_valid(warden):
 		warden.process_mode = Node.PROCESS_MODE_INHERIT
@@ -111,7 +115,7 @@ func _nearest(generator: TerracedWorldGenerator, around: Vector3) -> Dictionary:
 	return best
 
 ## Sets the player onto a floor (no hops) and waits for the ground round it.
-func _visit(centre: Vector2, level: int) -> void:
+func _visit(centre: Vector2, level: int, each: Callable = func() -> void: pass) -> void:
 	var target := Vector3(centre.x,float(level)*CaveLayout.STEP+VISIT_LIFT,centre.y)
 	var world: GeneratedWorld = app.world_root
 	var deadline := Time.get_ticks_msec()+VISIT_SECONDS*1000
@@ -121,6 +125,7 @@ func _visit(centre: Vector2, level: int) -> void:
 		app.player.velocity = Vector3.ZERO
 		app.last_safe_position = target
 		world.set_focus(target)
+		each.call()
 		await physics_frame
 		if world.runtime.settled() and world.jobs_idle() and world.edits_settled(): break
 	app.player.fall_watch.forget()
