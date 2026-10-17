@@ -41,16 +41,30 @@ per full pool like the slash (`RiftToolFight.SLASHES_PER_POOL` = 80).
 | Spell | Form | Combat effect in v1 | Start values (proposal) |
 |---|---|---|---|
 | Element bolt | Stoß | Fast single projectile toward the cursor, element hit | 40 casts per pool · cooldown 0.3 s · damage 14 · 14 m/s · range 9 m · hit reach 0.3 m · push 2 |
-| Rissentladung | Stoß | Hold 1 s, release: a line that pierces every creature over 5 m (the Klinge variant; the other focus forms come with A6) | 10 per pool · cooldown 2 s · damage 45 · line width 0.6 m · push 6 |
+| Rissentladung | Stoß | Hold 1 s, release: a line that pierces every creature over 8 m (user 2026-10-17, was 5 m) (the Klinge variant; the other focus forms come with A6) | 10 per pool · cooldown 2 s · damage 45 · line width 0.6 m · push 6 |
 | Rissschild | Aura | Held: catches one hit or projectile. Raised at the last moment (parry window): throws the attacker back, sends a projectile back | held: 8 per pool per second · parry window 0.2 s from raising · parry push 8 |
 | Glutatem | Stoß (area) | Channel up to 1.5 s: a cone in front of the figure, ticks damage and burn | 20 per pool per second · cone 3 m, 60° · tick 0.25 s, 6 damage + 1 `burn` stack |
 | Erdstoß | Stoß (area) | Slam: the ground rises in front, creatures are knocked over, the ground dents (`blow.dent`) | 12 per pool · cooldown 3 s · 2 m area 1.5 m ahead · damage 30 · `stagger` 0.8 s |
-| Bruchwelle | Stoß (area) | Slam: a 3 m ring round the target point (within 8 m) staggers creatures and dissolves the ground one step (the existing dissolve) | 12 per pool · cooldown 4 s · damage 18 · `stagger` 0.6 s |
+| Bruchwelle | Stoß (area) | Slam at the target point (within 7 m, so the whole ring lies in the tool's 10 m reach, user 2026-10-17): every creature in the 3 m circle is struck and staggers, only the circle's rim dissolves one step of ground (user 2026-10-17), at the spell's cost, its matter credited | 12 per pool · cooldown 4 s · damage 18 · `stagger` 0.6 s |
 
 **Element riders of the bolt** (start, to confirm): flame `burn` 1 stack,
 frost `chilled`, water `wet`, nature `poisoned` 1 stack, earth a heavier push;
 sun, moon and star keep no rider until A6 (their forms are provisional).
 Riders use `StatusEffects.DEFS`; the simulation draws no random numbers.
+
+**Built in package 6** (2026-10-17): Erdstoß's blow and dent, Bruchwelle's
+circle and its rim dissolved through a normal cut intent whose energy the
+spell pays (a one-use grant bound to that intent id,
+`SpellAuthority.grant_dissolve`/`take_dissolve`, retired after the
+submission; rim columns only at the target's level, never a roof over a
+tunnel; plots stay protected: the rim is a player's cut intent, so
+TerrainEditAuthority skips every column of a foreign plot or under a piece or
+a prop through `StructureAuthority.terrain_locked`, base-and-housing.md §7.1;
+Erdstoß's dent goes as the world actor, which touches no plot at all),
+Glutatem as a held cone (a pulse every tick_s counted on the actor
+tick, the last pulses due still land, it cools down however it ends). Its
+shader fire (the elementals' `ElementalFireCard` needs an elemental's heats)
+and the effect clips of package 3 join in the feel pass.
 
 **Not in v1** (a later package of its own): Erdstoß raising a wall, Glutatem
 burning vegetation and hardening clay, Rissentladung's variants per focus
@@ -66,8 +80,14 @@ form, spell levels and ingredients.
 | Glutatem | slow walk while breathing | — |
 | Erdstoß, Bruchwelle | root | root |
 
-`slow` needs the hold walk clip; the speed factor is a named constant per
-spell in the data.
+`slow` needs the hold walk clip. Walking slowly the body goes exactly the
+hold walk's planned pace (the export's `runtime.gaits.cast_hold_walk.speed_mps`,
+1.0 m/s, over the walk speed), so the feet stay planted (user 2026-10-17: the
+spell follows the gait); the spell's `slow_scale` (0.53) stands in where no
+hold walk is planned. Early release of a charge: a weaker, shorter shot by
+the share charged (`min_share` at least, paid at the release); the Rissschild
+catches hits from every side, one hit, then breaks; while charging the figure
+turns in steps toward the aim (user 2026-10-16).
 
 ## 4. Cast clips (Blender pixel pipeline, player `rifthollow`)
 

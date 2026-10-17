@@ -17,6 +17,9 @@ const WAIT_MSEC := 90000
 const SETTLE_TICKS := 10
 const PHASE_TICKS := 120
 const STILL_SPEED := 0.05
+## Ticks of the hold walk before its pace is read, and how far off it may be (m/s).
+const HOLD_WALK_TICKS := 60
+const PACE_SLACK := 0.15
 const HELD_ACTIONS: Array[String] = ["move_left","move_right","move_up","move_down","sprint"]
 
 var checks := 0
@@ -84,12 +87,14 @@ func _check_cast() -> void:
 	var bolt := SpellBook.spec("element_bolt")
 	var ahead: Vector3 = _stage.AHEAD
 	await _place()
-	check(player.cast.ready_for(SpellBook.spec("discharge"),ahead)==PlayerCast.COMING,"a charge the body cannot play yet is refused")
+	check(player.cast.ready_for(SpellBook.spec("earth_thrust"),Vector3.ZERO)!="","a cast without a direction or its clips is refused")
 	check(player.cast.ready_for(bolt,Vector3.ZERO)==PlayerCast.NOT_NOW,"a cast without a direction is refused")
 	var facing: String = player.facing_for_world_direction(ahead)
 	var clips: bool = player.visual.sprite_frames.has_animation(PlayerCast.FLICK+PlayerCast.FIRST_HAND+"_"+facing)
 	if not clips:
 		check(player.cast.ready_for(bolt,ahead)==PlayerCast.NO_CLIP,"without its clips the bolt's cast is refused")
+		check(player.cast.ready_for(SpellBook.spec("discharge"),ahead)==PlayerCast.NO_CLIP and player.cast.ready_for(SpellBook.spec("rift_shield"),ahead)==PlayerCast.NO_CLIP,
+			"so are a charge and a shield without theirs")
 		check(not player.cast.begin(bolt,ahead,_release) and not player.cast.active and not player.action_locked,"and nothing of the body changes")
 		check(player.start_strike(ahead,Callable()),"the strike is unharmed")
 		check(player.cast.ready_for(bolt,ahead)==PlayerCast.NOT_NOW,"while it runs no cast starts")
@@ -112,3 +117,33 @@ func _check_cast() -> void:
 	check(player.cast.hand==PlayerCast.FIRST_HAND and player.cast.next_hand!=PlayerCast.FIRST_HAND,"the flick alternates its hands")
 	player.reset_local_animation_state()
 	check(not player.cast.active and player.cast.next_hand==PlayerCast.FIRST_HAND,"a reset ends the cast and starts over with the first hand")
+	await _check_charge(ahead)
+
+## A charge on the real body (spells.md §3, §4): in, hold, the slow hold walk
+## at its planned pace with the facing kept toward the aim, and the release
+## once after the let-go.
+func _check_charge(ahead: Vector3) -> void:
+	var player = app.player
+	var discharge := SpellBook.spec("discharge")
+	await _place()
+	check(player.cast.ready_for(discharge,ahead).is_empty() and player.cast.begin(discharge,ahead),"with its clips a charge starts")
+	var aimed: String = player.facing
+	check(player.cast.phase==PlayerCast.Phase.IN and not player.action_locked,"it begins with its in clip, the body free to walk slowly")
+	for tick in range(PHASE_TICKS):
+		if player.cast.phase==PlayerCast.Phase.HOLD: break
+		await _tick()
+	check(player.cast.phase==PlayerCast.Phase.HOLD,"then it holds")
+	Input.action_press("move_up")
+	await _tick(HOLD_WALK_TICKS)
+	var pace := _speed()
+	var planned: float = float(player.stride.runtime.gaits[PlayerCast.HOLD_WALK].speed_mps)
+	check(player.cast.active and absf(pace-planned)<PACE_SLACK,"it walks slowly at the hold walk's planned pace (%.2f of %.2f m/s)" % [pace,planned])
+	check(player.facing==aimed,"facing the aim, whatever way it walks (%s)" % player.facing)
+	check(not player.sprinting(),"and never sprints while it holds")
+	_released = 0
+	player.cast.let_go(_release)
+	Input.action_release("move_up")
+	for tick in range(PHASE_TICKS*2):
+		if not player.cast.active: break
+		await _tick()
+	check(_released==1 and not player.cast.active and not player.action_locked,"let go, the release leaves once and hands the body back")

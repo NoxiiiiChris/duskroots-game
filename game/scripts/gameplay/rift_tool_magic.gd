@@ -3,15 +3,16 @@ extends RefCounted
 ## The rift tool's magic mode (spells v1, Documentation/plan/spells.md §7):
 ## the use button casts the spell chosen on the wheel's layer Zauber with the
 ## element of the layer Element. The order is fixed (Codex 2026-10-16): the
-## body and the art are checked first, then the authority decides and takes
-## the cost (SpellAuthority.begin), then the body casts (PlayerCast) and the
-## spell leaves the hand at the clip's contact frame. Nothing here decides a
+## body and the spell's needs are checked first, then the authority decides
+## and takes the cost (SpellAuthority.begin), then the body casts (PlayerCast)
+## and the spell leaves the hand at the clip's contact frame. A held spell
+## lasts while the use button is held: the figure turns to the aim, letting go
+## releases a charge or ends a held spell.
+##
+## The flow here is the same for every spell; what a spell does is its kind's
+## (a class below Spell, SpellKinds: user 2026-10-17). Nothing here decides a
 ## cast or keeps a cooldown of its own.
 
-## A pool of bolts per caster: at most this many fly at once.
-const BOLT_POOL := 8
-## Who owns the bolt's library while the tool may cast it (CreatureLibraries).
-const LIBRARY_ROLE := "spell_bolt"
 ## Translation keys of the authority's and the body's refusals.
 const REASON_KEYS := {SpellAuthority.REFUSED_LOCKED:"TOOL_LOCKED",SpellAuthority.REFUSED_COMING:"SPELL_COMING",
 	SpellAuthority.REFUSED_ELEMENT:"SPELL_ELEMENT_REFUSED",SpellAuthority.REFUSED_COOLDOWN:"SPELL_COOLDOWN",
@@ -21,8 +22,13 @@ const REASON_KEYS := {SpellAuthority.REFUSED_LOCKED:"TOOL_LOCKED",SpellAuthority
 const MAGIC_PHASE := "A6"
 
 var tool: RiftTool
-var _bolts: Array[ElementBolt] = []
-var _requested := ""
+## What casting shows beside the body.
+var fx := SpellFx.new()
+## This caster's bolts and the bolt library it owns now (BoltSpell keeps them).
+var bolts: Array[ElementBolt] = []
+var bolt_library := ""
+## The held cast: {cast: the authority's event, spec, kind[, let_go]}.
+var _held: Dictionary = {}
 
 ## The spell chosen on the wheel ("" for none).
 func spell() -> String:
@@ -43,6 +49,10 @@ func authority() -> SpellAuthority:
 	var world: Variant = session.get("world") if session is Object else null
 	return world.get("spells") as SpellAuthority if world is Object else null
 
+## The body's cast (PlayerCast).
+func body():
+	return tool.app.player.cast
+
 func unlocked() -> bool:
 	var spells := authority()
 	return spells!=null and spells.unlocked
@@ -58,108 +68,124 @@ func cooldown_of(id: String) -> float:
 
 ## Whether the pool holds the start cost of `id` (the wheel's starved disc).
 func can_afford(id: String) -> bool:
-	var spec := SpellBook.spec(id)
+	var kind := SpellKinds.of(SpellBook.spec(id))
 	var spells := authority()
-	if spec==null or spells==null: return false
+	if kind==null or spells==null: return false
 	var vitals: PlayerVitalsState = tool.app.session.world.player_vitals(tool.actor())
-	return vitals!=null and vitals.rift_energy>=spec.start_cost(vitals.rift_energy_max)
+	return vitals!=null and vitals.rift_energy>=kind.start_cost(vitals.rift_energy_max)
 
 ## Why entry `id` of the layer Zauber cannot be cast ("" = it can), as a text.
 func blocked(id: String) -> String:
-	var spec := SpellBook.spec(id)
-	if spec==null or not spec.implemented(): return DuskrootLocale.t("SPELL_COMING")
-	if spec.kind=="bolt" and not ElementBolt.available(spec.element_for(cast_element())): return DuskrootLocale.t("SPELL_NO_ART")
-	return ""
+	var kind := SpellKinds.of(SpellBook.spec(id))
+	if kind==null: return DuskrootLocale.t("SPELL_COMING")
+	return kind.blocked(self,cast_element())
 
 ## The use button: one cast of the chosen spell toward the aimed point.
 func press() -> void:
 	var app: Node = tool.app
 	var spec := SpellBook.spec(spell())
+	var kind := SpellKinds.of(spec)
 	var spells := authority()
-	if spec==null or spells==null: return
+	if kind==null or spells==null: return
 	var toward: Vector3 = tool.target_point-app.player.global_position
 	toward.y = 0.0
 	if toward.length_squared()<0.01: toward = Vector3(1,0,0)
 	var why := blocked(spec.id)
-	if why.is_empty(): why = _reason(app.player.cast.ready_for(spec,toward))
-	# Its library still loads, or every bolt of the pool still flies.
-	if why.is_empty() and spec.kind=="bolt" and not _bolt_ready(spec.element_for(cast_element())): why = DuskrootLocale.t("SPELL_COOLDOWN")
+	if why.is_empty(): why = _reason(body().ready_for(spec,toward))
+	# What it needs in the scene still loads, or is all in use.
+	if why.is_empty() and not kind.ready(self,cast_element()): why = DuskrootLocale.t("SPELL_COOLDOWN")
 	if not why.is_empty():
 		tool.say(why)
 		return
-	var origin: Vector3 = app.player.global_position
-	var decided := spells.begin(tool.actor(),spec.id,cast_element(),origin,tool.target_point)
+	var decided := spells.begin(tool.actor(),spec.id,cast_element(),app.player.global_position,tool.target_point)
 	if not decided.ok:
 		tool.say(_reason(str(decided.reason)))
 		if str(decided.reason)==SpellAuthority.REFUSED_ENERGY and app.audio!=null: app.audio.play(&"sfx_rift_energy_empty")
 		return
 	# The body was checked in this same tick; a spell never leaves without
 	# its cast (no instant fallback, spells.md §7.1).
-	if not app.player.cast.begin(spec,toward,_release.bind(spec,decided.cast)):
+	if kind.held():
+		if body().begin(spec,toward): _held = {"cast":decided.cast,"spec":spec,"kind":kind}
+		else: spells.cancel(tool.actor(),int(decided.cast.id))
+	elif not body().begin(spec,toward,_release.bind(kind,decided.cast)):
 		push_warning("RiftToolMagic: the body refused a cast it had accepted (%s)" % spec.id)
 
-## The spell leaves the hand (PlayerCast's contact frame): the authority
-## settles where and toward where, and the spell follows that release.
-func _release(_hand: String, spec: SpellSpec, cast: Dictionary) -> void:
+## The use button is let go: a held spell ends here (its kind says), a charge
+## stops growing and is released at its release clip's contact frame.
+func let_go() -> void:
+	if _held.is_empty() or bool(_held.get("let_go",false)): return
+	var cast: Dictionary = _held.cast
+	var kind: Spell = _held.kind
 	var spells := authority()
-	var app: Node = tool.app
-	if spells==null: return
-	var left := spells.release(tool.actor(),int(cast.id),app.player.cast.hand_point(),app.player.cast.heading)
-	if not left.ok: return
-	match spec.kind:
-		"bolt": _fire_bolt(spec,left.release)
+	if kind.let_go(self,cast):
+		_held = {}
+		if spells!=null: spells.lower(tool.actor(),int(cast.id))
+		return
+	# The hold stays tracked until the release resolves (or is cut short: `drop`).
+	_held["let_go"] = true
+	if spells!=null: spells.freeze(tool.actor(),int(cast.id))
+	body().let_go(_release.bind(kind,cast))
 
-func _fire_bolt(spec: SpellSpec, release: Dictionary) -> void:
-	var bolt := _free_bolt()
-	if bolt==null: return
-	bolt.fire(tool.app.player,release.from,release.heading,spec,str(release.element))
+## One frame of the tool (RiftTool._process): the chosen spell prepared in
+## Magie, and a held spell kept: the figure turns to the aim and the spell
+## shows itself; a body taken (a stagger, a death), a mode left or a cast the
+## authority ended (a shield broken by its hit, a breath out) ends the hold.
+func tick(delta: float, in_magic: bool) -> void:
+	if fx.world==null and tool!=null: fx.world = tool.world
+	fx.tick(delta)
+	if in_magic: prepare()
+	if _held.is_empty(): return
+	var spells := authority()
+	var cast: Dictionary = _held.cast
+	var kind: Spell = _held.kind
+	if spells==null or not in_magic or not body().active:
+		drop()
+		return
+	if bool(_held.get("let_go",false)): return
+	# A release lost while the tool could not hear it (a pause, a panel) is a let-go.
+	if not Input.is_action_pressed("tool_use"):
+		let_go()
+		return
+	body().aim(tool.target_point-tool.app.player.global_position)
+	if not spells.holding(tool.actor(),int(cast.id)):
+		_held = {}
+		kind.ended(self,cast,Spell.End.BROKEN)
+		return
+	kind.hold_frame(self,cast,delta)
 
-## A bolt of the pool that is not flying, or null.
-func _free_bolt() -> ElementBolt:
-	for bolt: ElementBolt in _bolts:
-		if is_instance_valid(bolt) and not bolt.visible: return bolt
-	return null
+## A held spell ends without its effect (the tool rests, the mode changed, the
+## body was taken): its kind says how (a charge cancelled, a held spell lowered).
+func drop() -> void:
+	if _held.is_empty():
+		fx.clear()
+		return
+	var cast: Dictionary = _held.cast
+	var kind: Spell = _held.kind
+	_held = {}
+	var spells := authority()
+	if spells!=null: kind.drop_cast(spells,tool.actor(),int(cast.id))
+	# With the figure gone (the world closing) only what was shown goes.
+	if tool.app!=null and is_instance_valid(tool.app.player):
+		if body().active: body().finish()
+		kind.ended(self,cast,Spell.End.DROPPED)
+	fx.clear()
 
-## Makes the pool's bolts, hidden and still, under the tool's world (again
-## after a world change freed them).
-func _fill_pool() -> void:
-	_bolts = _bolts.filter(func(bolt: ElementBolt) -> bool: return is_instance_valid(bolt))
-	if tool.world==null: return
-	while _bolts.size()<BOLT_POOL:
-		var fresh := ElementBolt.new()
-		fresh.name = "ElementBolt"
-		fresh.top_level = true
-		tool.world.add_child(fresh)
-		fresh.visible = false
-		fresh.set_physics_process(false)
-		_bolts.append(fresh)
-
-## Asks ahead for the library of the bolt the wheel would cast now, so the
-## first cast finds it loaded (RiftTool._process, in the mode Magie). The
-## tool owns it under LIBRARY_ROLE; another element's takes its place.
+## Asks ahead for what the chosen spell will need (RiftTool._process, in Magie).
 func prepare() -> void:
 	if not unlocked() or tool.app==null: return
-	var spec := SpellBook.spec(spell())
-	if spec==null or spec.kind!="bolt": return
-	var element_id := spec.element_for(cast_element())
-	if not ElementBolt.available(element_id): return
-	# The pool is made here, once, before the first cast: never at a
-	# contact frame (spells.md §7.1).
-	if _bolts.size()<BOLT_POOL or not is_instance_valid(_bolts[0]): _fill_pool()
-	var root := ElementBolt.root_of(element_id)
-	if _requested==root: return
-	if not _requested.is_empty(): CreatureLibraries.disown(_requested,tool,LIBRARY_ROLE)
-	_requested = root
-	var roots: Array[String] = [root]
-	CreatureFrameLoader.of(tool.app).request(roots,func() -> void: pass,tool,LIBRARY_ROLE)
+	var kind := SpellKinds.of(SpellBook.spec(spell()))
+	if kind!=null: kind.prepare(self,cast_element())
 
-## Whether a bolt of `element_id` can fly now: its library loaded (and did
-## not fail) and a bolt of the pool is free.
-func _bolt_ready(element_id: String) -> bool:
-	var root := ElementBolt.root_of(element_id)
-	var loader := CreatureFrameLoader.of(tool.app)
-	if _requested!=root or not loader.loaded(root) or loader.failed(root): return false
-	return _bolts.any(func(bolt: ElementBolt) -> bool: return is_instance_valid(bolt) and not bolt.visible)
+## The spell leaves the hand (PlayerCast's contact frame): the authority
+## settles where and toward where, and the kind follows that release.
+func _release(_hand: String, kind: Spell, cast: Dictionary) -> void:
+	var spells := authority()
+	if not _held.is_empty() and int(_held.cast.id)==int(cast.id): _held = {}
+	var left := spells.release(tool.actor(),int(cast.id),body().hand_point(),body().heading) if spells!=null else {"ok":false}
+	if not left.ok:
+		kind.ended(self,cast,Spell.End.DROPPED)
+		return
+	kind.release(self,cast,left.release)
 
 func _reason(code: String) -> String:
 	if code.is_empty(): return ""

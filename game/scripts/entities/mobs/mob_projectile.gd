@@ -14,6 +14,9 @@ const CLIP := "fly"
 const ANCHOR := Vector2(48.0,64.0)
 ## One that never arrives (no ground under it) is gone after this long (s).
 const MAX_SECONDS := 3.0
+## What stops a projectile on the creatures' side (a bolt, a parried one):
+## the ground, props, cliffs and pieces.
+const SOLID_MASK := PhysicsLayers.GROUND|PhysicsLayers.SOLID_PROPS|PhysicsLayers.CLIFFS|PhysicsLayers.PIECES
 ## A throw's height over the share of its way made: PARABOLA*share*(1-share) is 1 at the middle.
 const PARABOLA := 4.0
 ## What it sheds in flight: the particle preset's own count and strength.
@@ -137,15 +140,60 @@ func _physics_process(delta: float) -> void:
 	var share := age/seconds if seconds>0.0 else 1.0
 	var arrives := share>=1.0 or age>=MAX_SECONDS
 	share = minf(share,1.0)
+	var before := global_position
 	global_position = origin.lerp(target,share)+Vector3.UP*arc*PARABOLA*share*(1.0-share)
 	trail_in -= delta
 	if trail_in<=0.0:
 		trail_in = trail_every
 		_shed(TRAIL_AMOUNT,TRAIL_STRENGTH)
-	if _meets_player():
-		_break(true)
+	if hits==Hits.CREATURES:
+		# Sent back by a parry: what is solid ends its way first, then the
+		# first creature in it.
+		var solid := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(before,global_position,SOLID_MASK))
+		var stop: Vector3 = solid.position if not solid.is_empty() else global_position
+		var body := _first_creature(before,stop)
+		if body!=null: _break_on_body(body)
+		elif not solid.is_empty():
+			global_position = stop
+			_break(false)
+		elif arrives: _break(false)
+	elif _meets_player():
+		_meet_player()
 	elif arrives:
 		_break(false)
+
+## It reached the player: a raised Rissschild answers once (spells.md §7.1)
+## and catches it (it breaks without a hit) or, parried, sends it back; else
+## it strikes the player.
+func _meet_player() -> void:
+	var impacts := WorldImpacts.of(self)
+	var answer := SpellAuthority.GUARD_NONE
+	if impacts!=null and impacts.authority!=null and is_instance_valid(impacts.player):
+		answer = impacts.authority.spells.guard(impacts.player.actor_id)
+	match answer:
+		SpellAuthority.GUARD_PARRY: reflect(impacts.player)
+		SpellAuthority.GUARD_BLOCK: _finish_break()
+		_: _break(true)
+
+## A parry sends it back (spells.md §7.1): as `by`'s now, on the creatures'
+## side, straight toward whoever threw it (where it was thrown from when that
+## one is gone), from where it is; it flies the way anew.
+func reflect(by: Node3D) -> void:
+	var thrower := source
+	var back := origin
+	if is_instance_valid(thrower):
+		var lifted: Variant = thrower.get("altitude")
+		back = thrower.global_position+Vector3.UP*(float(lifted) if lifted is float else 0.0)
+	hits = Hits.CREATURES
+	source = by
+	origin = global_position
+	target = back
+	arc = 0.0
+	age = 0.0
+	velocity = (target-origin).normalized()*speed
+	if visual!=null and visual.sprite_frames!=null:
+		var turned := clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south")
+		if visual.sprite_frames.has_animation(turned): visual.play(turned)
 
 ## The player stands in its way: close on the ground plane, and it is down
 ## at the player's height.

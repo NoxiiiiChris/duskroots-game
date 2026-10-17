@@ -244,8 +244,9 @@ func _apply(step: Dictionary, back: bool) -> Dictionary:
 		builds.terrain.hollows.set_spans(column,step.hollows[column][to],next)
 		hollowed.append(column)
 	var chunks := {}
-	# Columns whose ground or solid pieces changed: the water follows.
-	var ground: Array = changed.duplicate()
+	# Columns whose ground, hollows or solid pieces changed: the water
+	# follows (it walks the hollows too, A4.8 underground water).
+	var ground: Array = changed+hollowed
 	for key: Vector3i in step.plates:
 		var column := Vector2i(key.x,key.z)
 		var goal: Variant = step.plates[key][to]

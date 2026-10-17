@@ -18,6 +18,7 @@ func note(water: TerrainWater, resident: Dictionary) -> void:
 	_hand(_drains,WaterFill.drained(water),resident)
 	water.before.clear()
 	water.dry_before.clear()
+	water.below_before.clear()
 
 ## The chunk's waiting water as {fill, drain}; it waits no longer.
 func take(key: String) -> Dictionary:

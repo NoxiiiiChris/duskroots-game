@@ -6,9 +6,9 @@ extends RefCounted
 ## runtime animation contract stable.
 
 ## Upper bound of image-sequence clips per asset (a sanity guard against
-## broken registry data): the Rifthollow ships 856 (111 clips, most in 8
-## directions).
-const MAX_SEQUENCE_CLIPS := 1024
+## broken registry data): the Rifthollow ships 1096 (141 clips, most in 8
+## directions; raised from 1024 for the spells' cast clips, user 2026-10-16).
+const MAX_SEQUENCE_CLIPS := 2048
 
 static func build_atlas(texture: Texture2D, frame_size: Vector2, clips: Dictionary, atlas_scale: float = 1.0) -> SpriteFrames:
 	var frames := SpriteFrames.new()

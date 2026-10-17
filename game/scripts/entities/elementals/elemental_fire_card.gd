@@ -14,6 +14,8 @@ const FRINGE_SHADER := preload("res://art/shaders/fx/dr_fire_fx_fringe.gdshader"
 const TRAIL := 0
 const EMBER := 1
 const PUDDLE := 2
+## The breath of a spell (spells v1, Glutatem): a jet from seg_a to seg_b.
+const BREATH := 3
 ## The shader's array of heats (DR_FIRE_HEATS).
 const SHADER_HEATS := 6
 ## Upright parts sort this far in front of where they stand (m, the sprite depth rule).
@@ -33,14 +35,26 @@ var _light_energy := 0.0
 static func create(actor: ElementalActor, effect: int, rect: Rect2, light_height: float) -> ElementalFireCard:
 	var card := ElementalFireCard.new()
 	card.name = "FireCard"
-	card._configure(actor,effect,light_height)
+	card._configure(actor.runtime.get(AncientLook.FIRE_HEATS_KEY,[]),float(actor.runtime.get("fire_glow",1.0)),float(actor.data.pixel_size),
+		Color8(int(actor.data.glow_colour[0]),int(actor.data.glow_colour[1]),int(actor.data.glow_colour[2])),float(actor.runtime.light_range_m),
+		float(actor.runtime.light_energy),effect,light_height)
 	card.span(rect)
 	return card
 
-func _configure(actor: ElementalActor, effect: int, light_height: float) -> void:
+## A card of `effect` without an elemental (a spell's fire): its heats (sRGB
+## rim to heart), glow, texel size and light given directly.
+static func create_with(heats: Array, glow: float, texel: float, light_colour: Color, light_range: float, light_energy: float, effect: int,
+		rect: Rect2, light_height: float) -> ElementalFireCard:
+	var card := ElementalFireCard.new()
+	card.name = "FireCard"
+	card._configure(heats,glow,texel,light_colour,light_range,light_energy,effect,light_height)
+	card.span(rect)
+	return card
+
+func _configure(heat_list: Array, glow: float, texel: float, light_colour: Color, light_range: float, light_energy: float, effect: int, light_height: float) -> void:
 	if _quad==null: _quad = QuadMesh.new()
 	var heats := PackedVector3Array()
-	for heat: Array in actor.runtime.get(AncientLook.FIRE_HEATS_KEY,[]): heats.append(Vector3(heat[0],heat[1],heat[2]))
+	for heat: Array in heat_list: heats.append(Vector3(heat[0],heat[1],heat[2]))
 	var count := heats.size()
 	heats.resize(SHADER_HEATS)
 	heart.shader = SHADER
@@ -48,9 +62,9 @@ func _configure(actor: ElementalActor, effect: int, light_height: float) -> void
 	for material: ShaderMaterial in [heart,fringe]:
 		material.set_shader_parameter("fire_heats",heats)
 		material.set_shader_parameter("fire_count",count)
-		material.set_shader_parameter("fire_glow",float(actor.runtime.get("fire_glow",1.0)))
+		material.set_shader_parameter("fire_glow",glow)
 		material.set_shader_parameter("effect",effect)
-		material.set_shader_parameter("texel",float(actor.data.pixel_size))
+		material.set_shader_parameter("texel",texel)
 		material.set_shader_parameter("depth_radius",DEPTH_RADIUS)
 	heart.next_pass = fringe
 	mesh.mesh = _quad
@@ -58,13 +72,13 @@ func _configure(actor: ElementalActor, effect: int, light_height: float) -> void
 	# Fire casts no sun shadow (as the body's effects).
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh)
-	light.light_color = Color8(int(actor.data.glow_colour[0]),int(actor.data.glow_colour[1]),int(actor.data.glow_colour[2]))
-	light.omni_range = float(actor.runtime.light_range_m)
+	light.light_color = light_colour
+	light.omni_range = light_range
 	light.shadow_enabled = false
 	light.position = Vector3(0.0,light_height,0.0)
 	light.visible = false
 	add_child(light)
-	_light_energy = float(actor.runtime.light_energy)
+	_light_energy = light_energy
 
 ## The card spans `rect` (m: right and world up from its node); its bounds for
 ## culling cover every yaw of the camera.

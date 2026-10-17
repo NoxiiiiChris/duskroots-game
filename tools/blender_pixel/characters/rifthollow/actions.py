@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import actions_body  # noqa: E402
+import actions_cast  # noqa: E402
 import actions_life  # noqa: E402
 import actions_moves  # noqa: E402
 import actions_rift  # noqa: E402
@@ -26,7 +27,7 @@ import gaits  # noqa: E402
 import pose_kit  # noqa: E402
 
 # Live MCP authoring re-runs build_master in one Blender session: pick up edits.
-for _module in (pose_kit, actions_moves, actions_life, actions_sit, actions_body, actions_rift, gaits):
+for _module in (pose_kit, actions_moves, actions_life, actions_sit, actions_body, actions_rift, actions_cast, gaits):
     importlib.reload(_module)
 from pose_kit import DEFAULT_STYLE, IDLE_POSES, PELVIS, _arm, _feet, _limb, spaced_keys, stylize  # noqa: E402
 
@@ -261,7 +262,7 @@ _KEYED = {"RIFTHOLLOW_CLIMB": CLIMB_KEYS, "RIFTHOLLOW_CLIMB_EXIT": CLIMB_EXIT_KE
                "RIFTHOLLOW_IDLE": IDLE_KEYS, "RIFTHOLLOW_JUMP": JUMP_KEYS, "RIFTHOLLOW_FALL": FALL_KEYS,
                "RIFTHOLLOW_SPRINT_JUMP": SPRINT_JUMP_KEYS,
                **actions_moves.KEYS, **actions_life.KEYS, **actions_sit.KEYS, **actions_rift.KEYS,
-               **actions_body.KEYS}
+               **actions_body.KEYS, **actions_cast.KEYS}
 # The planned locomotion owns its actions; a keyed action of the same name would hide one.
 _PLANNED = _planned_keys()
 if set(_KEYED) & set(_PLANNED):

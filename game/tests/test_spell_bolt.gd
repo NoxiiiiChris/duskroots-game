@@ -69,6 +69,8 @@ func run() -> void:
 	await _check_sweep()
 	await _check_bolt()
 	await _check_status()
+	await _check_line_and_guard()
+	await _check_reflect()
 	print("SPELL BOLT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -87,8 +89,6 @@ func _clear() -> void:
 func _check_mob_side() -> void:
 	var shard := MobProjectile.new()
 	check(shard.hits==MobProjectile.Hits.PLAYER and shard.push==0.0,"a mob's projectile strikes the player's side and pushes nothing by default")
-	check(not FileAccess.get_file_as_string("res://scripts/entities/mobs/mob_projectile.gd").contains("_first_creature(global_position"),
-		"the mobs' own flight never sweeps for creatures")
 	shard.free()
 	await physics_frame
 
@@ -250,4 +250,83 @@ func _check_status() -> void:
 	var bare := Node3D.new()
 	check(ActorContact.of(mob)==mob.contact and ActorContact.of(bare)==null,"a body names its contact; anything else has none")
 	bare.free()
+	await _clear()
+
+## The discharge's line pierces every creature within its width over its
+## length; a raised Rissschild decides once before any consequence: a parry
+## throws the attacker back, a block just catches, then it is gone.
+func _check_line_and_guard() -> void:
+	var line_hit: FakeMob = _mob(Vector3(2.0,0.0,0.0))
+	var line_far: FakeMob = _mob(Vector3(4.6,0.0,0.0))
+	var beyond: FakeMob = _mob(Vector3(6.0,0.0,0.0))
+	var beside: FakeMob = _mob(Vector3(2.0,0.0,1.5))
+	var report := impacts.strike({"at":Vector3.ZERO,"line_to":Vector3(5.0,0.0,0.0),"width":0.6,"reach":5.0,"damage":10.0,"player":false})
+	check(line_hit.hits.size()==1 and line_far.hits.size()==1 and (report.hit as Array).size()==2,"a line pierces every creature along it")
+	check(beyond.hits.is_empty() and beside.hits.is_empty(),"none past its end or beside its width")
+	await _clear()
+	var world := DuskrootWorld.new()
+	world.spells.unlocked = true
+	var hero := FakeHero.new()
+	root.add_child(hero)
+	hero.global_position = Vector3.ZERO
+	impacts.player = hero
+	impacts.authority = world
+	var attacker: FakeMob = _mob(Vector3(1.0,0.0,0.0))
+	var vitals := world.player_vitals("local")
+	var health := vitals.health
+	world.spells.begin("local","rift_shield","",Vector3.ZERO,Vector3.RIGHT)
+	var bite := {"at":Vector3.ZERO,"reach":1.0,"damage":10.0,"source":attacker,"mobs":false,"name":"bite"}
+	var parried := impacts.strike(bite)
+	check(parried.player and str(parried.get("shield",""))==SpellAuthority.GUARD_PARRY and vitals.health==health,"a parry catches the hit: the player takes nothing")
+	check(attacker.hits.size()==1 and float(attacker.hits[0].amount)==0.0 and is_equal_approx(float(attacker.hits[0].push),SpellBook.spec("rift_shield").value("parry_push"))
+		and attacker.hits[0].attacker==hero,"and throws the attacker back, as the player's")
+	var after := impacts.strike(bite)
+	check(not after.has("shield") and is_equal_approx(health-vitals.health,10.0),"one hit only: the next one lands")
+	for tick in range(ceili((SpellBook.spec("rift_shield").cooldown_s+1.0)/FRAME)): world.spells.tick("local",FRAME)
+	world.spells.begin("local","rift_shield","",Vector3.ZERO,Vector3.RIGHT)
+	for tick in range(ceili(1.0/FRAME)): world.spells.tick("local",FRAME)
+	attacker.hits.clear()
+	var hurt := vitals.health
+	var blocked := impacts.strike(bite)
+	check(str(blocked.get("shield",""))==SpellAuthority.GUARD_BLOCK and vitals.health==hurt and attacker.hits.is_empty(),"after its window it blocks: nothing lands, nobody is thrown")
+	impacts.player = null
+	impacts.authority = null
+	await _clear()
+
+## A mob's projectile meets a raised Rissschild: parried it flies back to its
+## thrower and strikes it as the player's; blocked it breaks on nobody.
+func _check_reflect() -> void:
+	var world := DuskrootWorld.new()
+	world.spells.unlocked = true
+	var hero := FakeHero.new()
+	root.add_child(hero)
+	hero.global_position = Vector3(4.0,0.0,0.0)
+	impacts.player = hero
+	impacts.authority = world
+	var thrower: FakeMob = _mob(Vector3(-1.0,0.0,0.0))
+	var vitals := world.player_vitals("local")
+	for answer: String in [SpellAuthority.GUARD_PARRY,SpellAuthority.GUARD_BLOCK]:
+		thrower.hits.clear()
+		var health := vitals.health
+		var raised := world.spells.begin("local","rift_shield","",hero.global_position,Vector3.ZERO)
+		check(raised.ok,"the shield is raised (%s)" % answer)
+		if answer==SpellAuthority.GUARD_BLOCK:
+			for tick in range(ceili(1.0/FRAME)): world.spells.tick("local",FRAME)
+		var shard := IceShard.new()
+		root.add_child(shard)
+		shard.launch(thrower,Vector3(0.0,1.0,0.0),hero.global_position,5.0,[],"test")
+		shard.set_physics_process(false)
+		var ticks := 0
+		while not shard.is_queued_for_deletion() and ticks<600:
+			shard._physics_process(FRAME)
+			ticks += 1
+		check(vitals.health==health,"%s: the player takes nothing" % answer)
+		if answer==SpellAuthority.GUARD_PARRY:
+			check(thrower.hits.size()==1 and float(thrower.hits[0].amount)==5.0 and thrower.hits[0].attacker==hero,"parried, it flies back and strikes its thrower as the player's")
+		else:
+			check(thrower.hits.is_empty() and shard.is_queued_for_deletion(),"blocked, it breaks on nobody")
+		for tick in range(ceili((SpellBook.spec("rift_shield").cooldown_s+0.1)/FRAME)): world.spells.tick("local",FRAME)
+		await physics_frame
+	impacts.player = null
+	impacts.authority = null
 	await _clear()

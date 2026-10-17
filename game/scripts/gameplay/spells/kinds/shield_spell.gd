@@ -1,0 +1,18 @@
+class_name ShieldSpell
+extends HeldSpell
+## A shield (the Rissschild, spells.md §2): while held a dome of rune cells
+## stands round the figure (user 2026-10-17); it catches the one hit that
+## reaches it from any side (SpellAuthority.guard: a parry inside its window
+## throws the attacker back or sends a projectile back) and breaks.
+
+func answers_hits() -> bool:
+	return true
+
+func hold_frame(magic: RiftToolMagic, cast: Dictionary, _delta: float) -> void:
+	magic.fx.shield(magic.tool.app.player.global_position,str(cast.element),magic.body().heading)
+
+func ended(magic: RiftToolMagic, _cast: Dictionary, how: End) -> void:
+	var broken := how==End.BROKEN
+	if broken: magic.body().let_go(Callable())
+	else: magic.body().finish()
+	magic.fx.end_shield(broken)

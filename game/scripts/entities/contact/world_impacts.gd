@@ -9,6 +9,9 @@ extends Node
 ##   forward  with arc_cos: only bodies inside the arc around it count (a
 ##            blow without them is a full circle); near: closer than this a
 ##            body is hit in any direction
+##   line_to  with width: a line from `at` to this point instead of a circle
+##            (a charged spell that pierces): every body whose edge comes
+##            within width/2 of it
 ##   damage   with element (resistances), effects (status effects on a
 ##            player: [{id, duration, magnitude[, dir]}]) and push (knockback
 ##            away from `at`, m/s: a creature is thrown by its own rule,
@@ -48,6 +51,8 @@ const Player := preload("res://scripts/gameplay/player.gd")
 ## step over NUDGE_SECONDS, the hurt gesture stays).
 const THROW_MIN_PUSH := 5.0
 const NUDGE_SECONDS := 0.15
+## The spell whose parry throws an attacker back (its parry_push).
+const PARRY_SPELL := "rift_shield"
 ## A dent's bowl never spans more than this (m): the square round it stays
 ## inside one intent's area (TerrainEditAuthority.MAX_AREA columns; 7.5 m),
 ## which also lies within an intent's reach from its centre.
@@ -128,7 +133,18 @@ func _reaches(blow: Dictionary, body: Node3D, radius: float) -> bool:
 	# On the same level only (a floor above, a ledge below stay out of it).
 	if absf(offset.y)>MobFooting.CLIMB: return false
 	if Vector2(offset.x,offset.z).length()+radius<float(blow.get("inner",0.0)): return false
+	if blow.has("line_to"): return _near_line(blow,body.global_position,radius)
 	return _in_arc(offset,radius,float(blow.reach),_forward(blow),float(blow.get("arc_cos",-1.0)),float(blow.get("near",0.0)))
+
+## Whether a body at `at` with `radius` lies within the half width of the
+## blow's line (ground plane).
+static func _near_line(blow: Dictionary, at: Vector3, radius: float) -> bool:
+	var to: Vector3 = blow.line_to
+	var from: Vector3 = blow.at
+	var way := Vector2(to.x-from.x,to.z-from.z)
+	var offset := Vector2(at.x-from.x,at.z-from.z)
+	var share := clampf(offset.dot(way)/way.length_squared(),0.0,1.0) if way.length_squared()>0.0 else 0.0
+	return (offset-way*share).length()<=float(blow.get("width",0.0))*0.5+radius
 
 func _forward(blow: Dictionary) -> Vector3:
 	var forward: Vector3 = blow.get("forward",Vector3.ZERO)
@@ -146,6 +162,14 @@ func _away(blow: Dictionary, to: Vector3) -> Vector3:
 func _hit_player(blow: Dictionary, report: Dictionary) -> void:
 	report.player = true
 	if authority==null: return
+	# A raised Rissschild decides once, before any consequence (spells.md
+	# §7.1): it catches the hit, or throws back inside its parry window; the
+	# creatures, the dent and `landed` go on as for any blow.
+	var guard := authority.spells.guard(player.actor_id)
+	if guard!=SpellAuthority.GUARD_NONE:
+		report["shield"] = guard
+		if guard==SpellAuthority.GUARD_PARRY: _throw_back(blow)
+		return
 	var damage := float(blow.get("damage",0.0))
 	if damage>0.0 and authority.damage_player(player.actor_id,damage,str(blow.get("element",""))) and player.has_method("show_hurt"): player.show_hurt(blow.at)
 	var source := str(blow.get("name",""))
@@ -162,6 +186,16 @@ func _hit_player(blow: Dictionary, report: Dictionary) -> void:
 	var dir := Vector2(away.x,away.z)
 	if push>=THROW_MIN_PUSH: authority.apply_effect(player.actor_id,"knockback",ActorContact.PUSH_SECONDS,push,source,dir)
 	else: authority.apply_effect(player.actor_id,"nudge",NUDGE_SECONDS,push,source,dir)
+
+## A parry throws the creature that dealt `blow` back from the player (a
+## push of its own after the blow, the blow itself untouched); an attacker
+## that is not a creature in the world (a trap, a fall) is left alone.
+func _throw_back(blow: Dictionary) -> void:
+	var attacker: Variant = blow.get("source")
+	var spec := SpellBook.spec(PARRY_SPELL)
+	if spec==null or not attacker is Node3D or not is_instance_valid(attacker) or attacker==player: return
+	var body := attacker as Node3D
+	if body.is_in_group(ActorContact.GROUP) and body.has_method("take_hit"): body.take_hit(0.0,player.global_position,"",spec.value("parry_push"),player)
 
 ## A creature in the blow takes the hit by its own rule (take_hit(damage,
 ## from, element, push, attacker): damage by its resistances, its hurt

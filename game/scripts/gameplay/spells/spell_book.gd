@@ -43,6 +43,7 @@ static func reset() -> void:
 	_specs = {}
 	_loaded = false
 	rejected.clear()
+	SpellKinds.reset()
 
 static func _all() -> Dictionary:
 	if not _loaded:

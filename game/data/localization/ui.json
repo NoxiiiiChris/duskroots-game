@@ -27,6 +27,10 @@
   "en": "Quick save",
   "de": "Schnellspeichern"
  },
+ "ACTION_RIFTWEAVE": {
+  "en": "Riftweave",
+  "de": "Rissgeflecht"
+ },
  "ACTION_SIT": {
   "en": "Sit",
   "de": "Sitzen"
@@ -2018,9 +2022,5 @@
  "TOOL_DIG_DOWN": {
   "en": "Down %s m per 0.5 m",
   "de": "Abwärts %s m je 0,5 m"
- },
- "TOOL_DIG_WATER": {
-  "en": "Water stands there: the tunnel stays dry",
-  "de": "Dort steht Wasser: der Tunnel bleibt trocken"
  }
 }
