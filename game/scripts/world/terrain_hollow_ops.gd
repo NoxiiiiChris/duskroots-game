@@ -13,8 +13,10 @@ extends RefCounted
 ## world's bottom are skipped. Where at least TerrainHollows.ROOF of ground
 ## stays above the ceiling the ground is left alone; where less would stay
 ## the column breaks through: its ground falls to the hollow's floor (a hard
-## edit, an open cut). A break-through under water is skipped (tunnels stay
-## dry until the underground water package). The intent may name props
+## edit, an open cut). Water and lava come in where a hollow opens to them
+## (A4.8 underground water: TerrainWater walks the hollows; a break-through
+## under water and a mouth into a lake or a stream are dug like any other).
+## The intent may name props
 ## (keys, as a lasso stroke does; the tool Graben sends those on its cells):
 ## a prop is dissolved when a column it stands on breaks through, the others
 ## stay on the intact ground; a break-through under a prop not named is
@@ -57,14 +59,8 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 		var before := hollows.spans(column)
 		var held := TerrainHollows.carved(before,floor,floor+TerrainHollows.HEIGHT)
 		if held.size()>TerrainHollows.MAX_SPANS*2: continue
-		if _opens_to_water(authority,column,floor+TerrainHollows.HEIGHT):
-			skipped = "water"
-			continue
 		var after: Array = TerrainHollows.settled(held,now)
 		if int(after[0])<now:
-			if wet(authority,column,now):
-				skipped = "water"
-				continue
 			if authority._blocked(column,freeing):
 				skipped = "blocked_prop"
 				continue
@@ -93,7 +89,8 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 	var removed_props := authority.drop_props(props,planned,next,changed)
 	authority.edits.revision = maxi(authority.edits.revision,next)
 	square(authority,str(intent.actor),changed,hollowed,next)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":authority.flow(changed),
+	# The water walks the hollows too: a new tunnel may open to it.
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":authority.flow(changed+hollowed),
 		"matter":matter,"removed_props":removed_props,"actor":intent.actor}
 
 ## The break-through rule for a terrain edit: lowers the planned heights of
@@ -107,10 +104,6 @@ static func settle(authority: TerrainEditAuthority, planned: Dictionary) -> Dict
 		if held.is_empty(): continue
 		var after: Array = TerrainHollows.settled(held,int(planned[column]))
 		if after[1]==held: continue
-		# No break-through up into water (until the underground water package).
-		if wet(authority,column,authority.height(column)):
-			planned.erase(column)
-			continue
 		planned[column] = int(after[0])
 		opened[column] = after[1]
 	return opened
@@ -135,7 +128,7 @@ static func square(authority: TerrainEditAuthority, actor: String, changed: Arra
 		if held.is_empty(): continue
 		for offset: Vector2i in NEIGHBOURS:
 			var other: Vector2i = column+offset
-			if authority.height(other)>=held[held.size()-1] or wet(authority,other,authority.height(other)): continue
+			if authority.height(other)>=held[held.size()-1]: continue
 			if authority.locked.call(actor,column) or authority.locked.call(actor,other): continue
 			for mouth: Vector2i in [column,other]:
 				if authority.edits.has_column(mouth) and authority.edits.column(mouth).y==TerrainEdits.HARD: continue
@@ -143,14 +136,6 @@ static func square(authority: TerrainEditAuthority, actor: String, changed: Arra
 				if listed.has(mouth): continue
 				listed[mouth] = true
 				changed.append(mouth)
-
-## A hollow up to `ceiling` in this column would open to a neighbour's water.
-static func _opens_to_water(authority: TerrainEditAuthority, column: Vector2i, ceiling: int) -> bool:
-	for offset: Vector2i in NEIGHBOURS:
-		var other: Vector2i = column+offset
-		var ground := authority.height(other)
-		if ground<ceiling and wet(authority,other,ground): return true
-	return false
 
 ## "" when every hollow has its roof under the ground as it stands (after a
 ## load: the hollows and the ground are separate files), else what is wrong.
@@ -161,13 +146,6 @@ static func mismatch(authority: TerrainEditAuthority) -> String:
 			if not TerrainHollows.valid(authority.hollows.spans(column),authority.height(column)):
 				return "Hollows do not match the ground at column %d, %d" % [column.x,column.y]
 	return ""
-
-## Water stands on the column's ground (a lake, a flood, the model's pools
-## and streams).
-static func wet(authority: TerrainEditAuthority, column: Vector2i, ground: int) -> bool:
-	var level := authority.water(column)
-	if level!=TerrainEdits.NO_WATER and level>=ground: return true
-	return authority.liquids!=null and authority.liquids.at(column)!=null
 
 ## Steps of hollow air among the levels (low, high] of `held`.
 static func air(held: PackedInt32Array, low: int, high: int) -> int:

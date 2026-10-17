@@ -16,6 +16,8 @@ const CAMERA_MIN_SIZE := 14.5
 const CAMERA_MAX_SIZE := 24.0
 const CAMERA_ZOOM_STEP := 1.2
 const CAMERA_ZOOM_SMOOTHING := 10.0
+## Between the tool layer (110) and the HUD's and menus' (120).
+const RIFTWEAVE_LAYER := 115
 var world_root: WorldRoot
 var player: CharacterBody3D
 ## This machine's movement input, a child of `player` (LocalPlayerInput).
@@ -34,6 +36,12 @@ var fusion: FusionPanel
 var base: BaseController
 var core_panel: CorePanel
 var chest_panel: ChestPanel
+## The Rissgeflecht (plan progression.md §6.2) on a layer of its own between
+## the tool's and the HUD's; while it is open the HUD and the tool layer hide.
+var riftweave: RiftweaveScreen
+var riftweave_layer: CanvasLayer
+## The camera's shift while the Rissgeflecht frames the figure (RiftweaveFraming).
+var camera_shift := Vector3.ZERO
 ## Pixel particle engine of the open world (A3 feedback) and footstep puffs.
 var particles: PixelParticles
 ## The view shakes under heavy footfalls and impacts (Footfalls).
@@ -317,9 +325,9 @@ func set_world_paused(paused: bool) -> void:
 		if node!=null and is_instance_valid(node):
 			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
 
-## True while a tool-owned panel (fusion, core, chest) has the input.
+## True while a tool-owned panel (fusion, core, chest) or the Rissgeflecht has the input.
 func panel_open() -> bool:
-	for panel: Variant in [fusion,core_panel,chest_panel]:
+	for panel: Variant in [fusion,core_panel,chest_panel,riftweave]:
 		if panel!=null and panel.is_open(): return true
 	return false
 
@@ -335,6 +343,10 @@ func close_world(save: bool) -> bool:
 	set_world_paused(false)
 	started = false
 	world_ready = false
+	if riftweave!=null:
+		riftweave.close()   # gives back the tool layer
+		riftweave.configure(self,riftweave.tree,CAMERA_DEFAULT_SIZE)   # the next world starts afresh
+	camera_shift = Vector3.ZERO
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
 	spaces.close()
@@ -512,15 +524,22 @@ func warm_sources() -> Array:
 	return [shared_preload,warmup]
 
 func place_camera() -> void:
-	camera.position = focus + CAMERA_OFFSET
-	camera.look_at(focus,Vector3.UP)
+	camera.position = focus + camera_shift + CAMERA_OFFSET
+	camera.look_at(focus+camera_shift,Vector3.UP)
 
 func _process(delta: float) -> void:
 	if load_job!=null: load_job.poll()
 	_hide_loading_world()
 	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
-		camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
+		if riftweave!=null and riftweave.framing.active():
+			# The Rissgeflecht frames the figure: its zoom and a shift, in steps.
+			camera.size = riftweave.framing.size(zoom_target)
+			var axes := camera.global_transform.basis
+			camera_shift = riftweave.framing.shift(axes.x,axes.y,camera.size,player.position,focus)
+		else:
+			camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
+			camera_shift = Vector3.ZERO
 		place_camera()
 		var trace := AncientTrace.nearest(get_tree(),player.global_position)
 		# Approaching a trace hushes the world for a moment (A8).
@@ -546,6 +565,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if started and not menu_open:
+		if riftweave!=null and riftweave.is_open(): return   # the screen owns the input
+		if event.is_action_pressed("riftweave") and not panel_open():
+			if riftweave!=null and riftweave.open(): get_viewport().set_input_as_handled()
+			return
 		if event.is_action_pressed("jump"):
 			player_input.press(PlayerIntent.JUMP)
 			get_viewport().set_input_as_handled()
@@ -736,6 +759,21 @@ func build_ui() -> void:
 	chest_panel.name = "ChestPanel"
 	tool_layer.add_child(chest_panel)
 	chest_panel.configure(self)
+	riftweave_layer = CanvasLayer.new()
+	riftweave_layer.name = "RiftweaveLayer"
+	riftweave_layer.layer = RIFTWEAVE_LAYER
+	add_child(riftweave_layer)
+	riftweave = RiftweaveScreen.new()
+	riftweave.name = "RiftweaveScreen"
+	riftweave_layer.add_child(riftweave)
+	riftweave.configure(self,RiftweaveTree.load_default(),CAMERA_DEFAULT_SIZE)
+	# The HUD and the tool's layer hide while it is open (user 2026-10-15).
+	riftweave.opened.connect(func() -> void:
+		hud.hide()
+		tool_layer.hide())
+	riftweave.closed.connect(func() -> void:
+		tool_layer.show()
+		if started and not menu_open: hud.show())
 	hud = DuskrootHud.new()
 	hud.name = "DuskrootHud"
 	hud.configure(self,player)
@@ -821,6 +859,7 @@ func menu_button(text: String, callback: Callable) -> MenuEntry:
 	return entry
 
 func show_menu() -> void:
+	if riftweave!=null: riftweave.close()   # a menu never opens over the Rissgeflecht
 	if settings_menu!=null and settings_menu.is_open():
 		settings.revert_pending()
 		settings.cancel_draft()

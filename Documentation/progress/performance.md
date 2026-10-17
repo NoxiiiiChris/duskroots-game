@@ -2837,3 +2837,23 @@ terrain mesh reached by more than 8 omni lights in 129 of 9,002 frames (1.4 %, a
 stage's settle frames (after `app.begin()`, where the figure spawns): the longest 42.1 ms on the
 release template (47.7 ms on the probe build), against 25.6 ms on the flame stage; cause not read,
 handed to the earth session.
+
+**Graben's click-cost fix re-read** (tunnel session, `542ba1991`, now in `main`). MEASURED, release,
+the same full screen, mains power, two runs: the chamber's click frame 34.7 and 33.6 ms (process
+scripts 25.6 and 24.6 ms) against 68.1 ms (57.6) before; still the reading's one frame over 33.3 ms;
+corridor and break-through unchanged within these runs.
+
+**The world start's length with the reveal's wait** (`measure_play.gd` prints each load phase from
+the request, `b7007f535`). MEASURED, release, windowed 1280x800, standing, three alternating pairs,
+thermal level 0 (one start at 1), `--no-kinds-ahead` as the run without the wait (no ring, so
+nothing holds the reveal):
+
+| Run | terrain phase ends | warm-up phase (to the reveal) | ready after the request |
+|---|---|---|---|
+| l1 / l3 / l5, the wait | 7.38 / 5.99 / 5.39 s | 3.83 / 4.15 / 4.36 s | 11.47 / 10.39 / 10.14 s |
+| l2 / l4 / l6, no wait | 4.64 / 5.77 / 4.59 s | 0.30 / 0.37 / 0.42 s | 5.16 / 6.46 / 5.26 s |
+
+The wait for the start's creature libraries adds 3.5 to 4.0 s to the world start (the warm-up
+phases' difference); a world start has no deadline (the user, 2026-10-09). The terrain phase (4.6 to
+7.4 s) is what a chunk cache on disk would shorten (plan section 6, items 3a and 5a, the user's
+decisions of 2026-10-16).

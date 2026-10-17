@@ -268,6 +268,15 @@ func _second_phase() -> void:
 	check(actor.clip.begins_with(ElementalActor.PHASE_TWO),"and plays the second-phase clips")
 	check(states.count("phase_change")==1,"it rears up once, whatever hits it meanwhile")
 	check(is_equal_approx(float(ElementalActor.GLIDE_SPEED[2]),2.3) and int(ElementalArtsEarth.COLUMNS[2])==7,"faster, with seven columns")
+	# Its seven columns stand lit six at a time at most: the creatures' light
+	# budget (EffectLights, user 2026-10-16: 6) never darkens one of them.
+	var column_from := blows.size()
+	_put(4.0)
+	actor.set_state("columns")
+	var lit := await _column_lights()
+	check(_dealt("column",column_from).size()==int(ElementalArtsEarth.COLUMNS[2]) and lit>0 and lit<=EffectLights.MAX_LIGHTS,
+		"a row of seven columns wants at most %d lights at once (%d)" % [EffectLights.MAX_LIGHTS,lit])
+	await _state("ready")
 	var from := states.size()
 	actor.fight.pause_left = 0.0
 	_put(3.0)
@@ -307,6 +316,19 @@ func _home() -> void:
 
 func _columns() -> int:
 	return app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalColumn).size()
+
+## The most columns of one row that wanted their light at once (EffectLights),
+## from its first column until the last has crumbled.
+func _column_lights() -> int:
+	var arts := actor.fight.arts as ElementalArtsEarth
+	await _until(func() -> bool: return arts.row_left>0)
+	var most := 0
+	for frame in range(LIMIT):
+		var wanting: int = app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalColumn and EffectLights._wishes.has((node as ElementalColumn).piece.light.get_instance_id())).size()
+		most = maxi(most,wanting)
+		if arts.row_left==0 and _columns()==0: break
+		await physics_frame
+	return most
 
 func _splinters() -> int:
 	return app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalSplinter).size()

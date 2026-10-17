@@ -148,6 +148,8 @@ var lock_level := 0
 ## short Back opens the fusion panel), the cursor is out of reach.
 var grid_on := false
 const GRID_HOLD := 0.5
+## Pad Back held this long opens the Rissgeflecht (user 2026-10-15).
+const RIFTWEAVE_HOLD := 1.2
 var _back_time := -1.0
 var _back_fired := false
 var _far := false
@@ -518,7 +520,7 @@ static func reason_text(reason: String) -> String:
 		"occupied_structure":"TOOL_OCCUPIED_STRUCTURE","unsupported":"TOOL_UNSUPPORTED","one_core":"TOOL_ONE_CORE","underground":"TOOL_UNDERGROUND",
 		"plot_overlap":"TOOL_PLOT_OVERLAP","uneven":"TOOL_UNEVEN","level":"TOOL_LEVEL","tree":"TOOL_TREE","max_stage":"TOOL_MAX_STAGE",
 		"stale":"TOOL_STALE","no_landing":"TOOL_NO_LANDING",
-		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL","water":"TOOL_DIG_WATER",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING"}.get(reason,"")
+		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
 ## E at an Ancient trace (user 2026-09-26): the next tier-1 line of its
@@ -556,6 +558,10 @@ func _process(delta: float) -> void:
 		if _back_time>=GRID_HOLD and not _back_fired:
 			_back_fired = true
 			toggle_grid()
+		var riftweave: Variant = app.get("riftweave")   # the app wires its screen in with the world
+		if _back_time>=RIFTWEAVE_HOLD and _back_fired and riftweave is RiftweaveScreen and not riftweave.is_open():
+			_back_time = -1.0
+			if riftweave.open(): toggle_grid()   # the grid of the first stage goes back
 	fight.tick(delta)
 	magic.tick(delta,current_mode()==ModeWheel.MAGIC)
 	dial.tick(delta)

@@ -468,8 +468,14 @@ func run() -> void:
 	if root.mode==Window.MODE_WINDOWED: DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	app.developer_seed = "1"
 	app.open_world(null)
+	# The world start's length: each load phase as it finishes, from the request (the warm-up's end is
+	# the reveal).
+	var load_from := Time.get_ticks_usec()
+	var load_phases: Array[String] = []
+	app.load_job.phase_finished.connect(func(id: String) -> void: load_phases.append("%s %.2f s" % [id,(Time.get_ticks_usec()-load_from)/1000000.0]))
 	if not await CaptureStart.wait_ready(self,app):
 		print("PLAY: world fell back"); quit(1); return
+	print("PLAY load: %s; ready %.2f s after the request" % [", ".join(load_phases),(Time.get_ticks_usec()-load_from)/1000000.0])
 	app.begin()
 	app.session.time_frozen = true
 	app.session.world.state.minute = int(_option("minute",str(NOON_MINUTE)))
