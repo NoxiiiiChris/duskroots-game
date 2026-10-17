@@ -460,3 +460,122 @@ when shots differ (`:104`). Codex's further points, not all re-read here:
    attack names a spec id, and throwing goes one shared way instead of the
    spawners' handlers. Golden trace before/after; the throws' random draws
    stay.
+
+## 7. Package 2: the thin `Creature` base and data-driven projectiles (draft, 2026-10-17)
+
+The user's decisions 6.8.2 and 6.8.3. Draft to be read by Codex before it is
+built; open points go to the user.
+
+### 7.1 Where it stands (READ)
+
+- Six bodies extend `CharacterBody3D` side by side: `FragmentMob` (six kinds
+  inherit it), `Moosling`, `Fadenfuchs`, `SlimeMotion`, `ElementalActor`,
+  `AncientActor`; each holds its own entity, contact, look, state and life
+  rules. Shared parts exist: `ActorContact`, `Footfalls`, `WorldImpacts`,
+  `CreatureLook`, `CreatureLibraries`.
+- Things flung: `MobProjectile` and a subclass per kind (`GelLump`,
+  `IceShard`, `WebLump`, `RockSplinter`; `ElementBolt` of the spells branch),
+  the subclasses only setting values plus three rules: the thrower's element
+  tint (GelLump), the ground's colour at the start (RockSplinter), a status on
+  a hit (WebLump `caught`). Throwing is a signal per kind (`shards_flung`,
+  `splinters_flung`, `lump_thrown`, the Slime's `spat`) caught by a handler
+  per kind in `FragmentSpawner` / `MobDirector`, each finding the ground below
+  its target (`terrain_ray`) and making and launching its projectile.
+- The Glutkaefer's `spat` makes a `SlagPuddle` on the ground at once (no
+  flight): a ground effect, not a thing flung.
+
+### 7.2 The design
+
+1. **`Creature` (`extends CharacterBody3D`), thin:** the members every kind
+   has and the parts it is made of: `spec: CreatureSpec` (immutable traits),
+   `entity`, `contact: ActorContact`, `look: CreatureLook`, `facing`, `home`,
+   `altitude`. It owns no tick, no state machine, no `take_hit` (hit route by
+   method stays a capability: reacts to a hit, takes damage, can be pushed),
+   no random draws. Kinds keep their tick order and their construction order
+   (`configure` -> placed -> `add_child` -> `_ready`); the base's helpers are
+   called where the kind does that work today.
+2. **`CreatureSpec` (immutable Resource or RefCounted from data):** the kind's
+   separate traits (aggression passive/neutral/hostile, role, control own/
+   scripted, allegiance wild/companion), its look profile and the projectile
+   spec ids its attacks name. Traits describe and switch nothing by
+   themselves (section 5).
+3. **`FragmentMob extends Creature`:** first child; everything that is the
+   fragment mobs' own (state machine, clips and events, stride, blows, hit
+   and life rules) stays in it. Golden trace before/after per kind (the
+   comparison tool from eae5b8495 brought back for the base: old body vs new
+   body is a refactor without a runtime switch, so the trace compares the
+   recorded run of the commit before with the one after).
+4. **`ProjectileSpec` (data, `game/data/projectiles/<id>.json`):** export root,
+   pixel size, look profile (shading, depth radius), flight (speed, arc, hit
+   reach and height), break (weight, reach, particle preset and colours,
+   scale, strength, sound), element, colouring rule (`fixed`,
+   `thrower_element`, `ground_at_start`), forms (RockSplinter's three clips by
+   index), the default damage and status on a hit (overridable by the
+   throw). One `MobProjectile` class reads it; the four mob subclasses go.
+5. **One throw path:** a creature (and the Slime until it moves) asks to
+   throw: `Creature.fling(spec_id, from, targets, amount, effects)` emits one
+   signal `flung(thrower, spec_id, from, targets, amount, effects)`; one
+   handler (`Flinging`, used by `FragmentSpawner` and `MobDirector`) finds
+   each target's ground and makes and launches the projectile from its spec,
+   in the order the handlers do today (create, add, launch, per target). The
+   mob still never touches the world itself.
+6. **Kept:** each kind's random draws (seed, count, order) and tick order;
+   the throws' targets as each mind computes them today; the projectiles'
+   flight and hits (the trace's projectile lines).
+
+### 7.3 The user's answers and Codex's read s (2026-10-17)
+
+User (AskUserQuestion): the six fragment kinds' traits as proposed
+(hostile: Glutkaefer, Eisschnepfe, Hohlspinne; neutral: Kiesel-Molch,
+Erzknacker; passive: Glimmfalter; no role, own control, wild); the
+`ElementBolt` becomes a spec in this package too; the Slime's spit goes the
+shared throw path now; specs are JSON in `game/data/projectiles/`.
+
+Codex's read s (`~/godot-build/readings/2026-10-17-look/codex_s_out.md`),
+checked here; what changes in 7.2:
+
+- **The base holds less** (READ: the Slime keeps entity and contact in its
+  brain, an Ancient has no entity, health or home, Elemental and Ancient wear
+  `AncientLook`, only fragment mobs have `altitude`): `Creature` holds the
+  body, `facing`, `spec` and optional part accessors (look, contact, entity
+  where a kind has them); life rules, home, flight, brain or command driver,
+  the concrete look and hit rules stay composed per kind. Nothing is built
+  eagerly: the kind calls the base's helpers where it does that work today
+  (the fragment mobs: look -> shape -> contact -> Footfalls -> fall damage ->
+  stride -> first state; the Hohlspinne's thread before).
+- **Throwing keeps each kind's moment and order:** the mind keeps where it
+  samples its target and rolls its draws (the Eisschnepfe's availability
+  gate before its roll, the Erzknacker's eleven draws before the handler's
+  gate); the one throw signal carries the resolved launch: spec id, from,
+  targets, amount, status, blow name, size, element or tint, form index.
+  The handler keeps each spec's ground query (from the target's height plus
+  headroom, or from the top; the miss fallback), per target ray -> make ->
+  add -> launch, the projectiles' parents (spawner, director) and their
+  clean-up paths (a world left, a director cleared).
+- **The ElementBolt is no value case** (READ: a level flight along its
+  heading, a solid ray, a swept creature hit, a range; pooled by
+  `RiftToolMagic`, retired not freed): the spec names a flight model
+  (`arc_to_target`, `level_sweep`), the hit side, the solid mask, range and
+  push; acquiring and retiring stay its caster's (the pool, `SpellAuthority`,
+  library ownership), only the launch is shared. Done with the spells
+  session, which owns those files.
+- **Spec fields made exact:** trail interval, the full look profile, the
+  colouring recipe (the Slime's ramp and drop shades; the ground key ramp with
+  its face tone and light step; fixed), the damage element rule apart from
+  the colour (IceShard, WebLump and RockSplinter deal none of the thrower's
+  element today), `webbed` with its duration and magnitude, and what a throw
+  may override.
+- **Proof without a switch:** a harness fixed on the baseline commit first,
+  through the real spawn, throw and clean-up paths (FragmentSpawner and
+  MobDirector handlers on a stub world), recording ordered queries, draws,
+  signals and results; fresh processes A/A and B/B before A/B, physics 60,
+  `--fixed-fps 60`, loads synchronous, the first difference reported hard.
+- **Not normalised away:** the Elemental's id still comes from
+  `get_instance_id()` on this branch; its stable id is the spawn-sites
+  session's (6.8.1) and is merged before any comparison that holds an
+  Elemental.
+- **Correction to section 4:** the Slime's brain is a child of its motion
+  without another priority, so the motion ticks first, then the brain (READ
+  `mob_director.gd:462`, the engine sorts parents first); kept as it is.
+- **Multiplayer:** specs and states by versioned id, nodes and callables bound
+  locally only, unknown data refused.
