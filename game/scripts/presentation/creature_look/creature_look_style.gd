@@ -15,6 +15,9 @@ var tint: Variant = null
 var swap_from: Array = []
 var swap_to: Array = []
 var swap_glow := 0.0
+## Whether a key ramp was ever dressed (KeyRamp's rule: only a dressed pass
+## has its swap set, to a ramp or cleared).
+var key_dressed := false
 ## Further uniforms of this individual: name -> value.
 var uniforms := {}
 
@@ -31,6 +34,7 @@ func key_variant(creature: String, variant: String, glow: float = 0.0) -> bool:
 ## Swaps the tones `from` for `to` (KeyRamp.swap's rules: equal counts, at
 ## most KeyRamp.MAX_TONES; anything else wears none).
 func key_swap(from: Array, to: Array, glow: float = 0.0) -> void:
+	key_dressed = true
 	var valid := from.size()==to.size() and not from.is_empty() and from.size()<=KeyRamp.MAX_TONES
 	swap_from = from.duplicate() if valid else []
 	swap_to = to.duplicate() if valid else []
@@ -43,8 +47,7 @@ func apply(passes: Array[ShaderMaterial]) -> void:
 		var material := passes[index]
 		if tint!=null: material.set_shader_parameter("element_tint",tint)
 		for uniform_name: String in uniforms: material.set_shader_parameter(uniform_name,uniforms[uniform_name])
-		if index==0 and FrameReader.takes(material.shader,"swap_count"):
-			# Cleared where an earlier dress swapped; a pass never dressed keeps the shader's default.
-			if swap_from.is_empty():
-				if material.get_shader_parameter("swap_count")!=null: KeyRamp.clear(material)
+		# A dressed body pass wears its ramp or is cleared; one never dressed keeps the shader's default.
+		if index==0 and key_dressed and FrameReader.takes(material.shader,"swap_count"):
+			if swap_from.is_empty(): KeyRamp.clear(material)
 			else: KeyRamp.swap(material,swap_from,swap_to,swap_glow)
