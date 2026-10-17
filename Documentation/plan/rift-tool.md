@@ -25,7 +25,7 @@ open details are asked, not decided.
   frost (sun, moon, star as extremely rare evolutions). Proposed examples to
   confirm: Frost freezes water into walkable ice, Nature grows roots/bridges,
   Flame clears vegetation/hardens materials, Earth raises/compacts ground,
-  Water moves/scoops water and softens ground (§13).
+  Water moves/scoops water and softens ground (§13). **Confirmed 2026-10-17** as the five element spells of the prototype, with "builds stay, nature heals" ([progression.md §6.3](progression.md)).
 
 ### 4.1 A2 decisions (user, 2026-09-25)
 
