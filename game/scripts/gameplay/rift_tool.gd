@@ -446,6 +446,7 @@ func _begin() -> void:
 			if app.audio!=null: app.audio.start_loop(&"rift_lasso",&"sfx_rift_lasso_loop")
 
 func _end() -> void:
+	magic.let_go()
 	if using:
 		last_result = {}
 		world.undo.begin(actor())
@@ -546,6 +547,8 @@ func _process(delta: float) -> void:
 		if float(lore_card.time)<=0.0: lore_card = {}
 	if not active:
 		_cancel()
+		# A held spell ends, what it showed goes (a menu, a panel, the world closing).
+		magic.drop()
 		_back_time = -1.0
 		return
 	if _back_time>=0.0:
@@ -554,7 +557,7 @@ func _process(delta: float) -> void:
 			_back_fired = true
 			toggle_grid()
 	fight.tick(delta)
-	if current_mode()==ModeWheel.MAGIC: magic.prepare()
+	magic.tick(delta,current_mode()==ModeWheel.MAGIC)
 	dial.tick(delta)
 	_message_time = maxf(0.0,_message_time-delta)
 	if _message_time<=0.0: message = ""

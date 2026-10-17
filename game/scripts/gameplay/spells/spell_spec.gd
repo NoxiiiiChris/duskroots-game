@@ -9,7 +9,7 @@ extends RefCounted
 ## How a spell takes effect; v1 builds them package by package
 ## (IMPLEMENTED lists the kinds the game can cast today).
 const KINDS: Array[String] = ["bolt","line","shield","cone","slam_area","ring"]
-const IMPLEMENTED: Array[String] = ["bolt"]
+const IMPLEMENTED: Array[String] = ["bolt","line","shield"]
 ## The body clip archetypes of the cast (spells.md §4).
 const CASTS: Array[String] = ["flick","charge","slam"]
 ## How the body may move in a phase of the cast (spells.md §3).
@@ -148,9 +148,22 @@ func riders_for(cast_element: String) -> Array[Dictionary]:
 func push_for(cast_element: String) -> float:
 	return float(element_push.get(cast_element,value("push")))
 
-## Rift energy a cast takes at its start, for a pool of `pool_max`.
+## Rift energy a cast takes at its start, for a pool of `pool_max` (a
+## charged or held spell takes none then: it pays at its release or while
+## it is held).
 func start_cost(pool_max: float) -> float:
+	return 0.0 if cast=="charge" else full_cost(pool_max)
+
+## Rift energy one full cast is worth (casts per pool), for `pool_max`.
+func full_cost(pool_max: float) -> float:
 	return pool_max/casts_per_pool if casts_per_pool>0.0 else 0.0
+
+## The share of its full effect a charge held `held_s` seconds gives
+## (min_share at least; 1 from `charge_s` on).
+func charge_share(held_s: float) -> float:
+	var full := value("charge_s")
+	if full<=0.0: return 1.0
+	return clampf(held_s/full,clampf(value("min_share"),0.0,1.0),1.0)
 
 ## Rift energy holding takes per second, for a pool of `pool_max`.
 func hold_cost_per_s(pool_max: float) -> float:

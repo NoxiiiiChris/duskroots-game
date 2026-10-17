@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Spells v1 (Documentation/plan/spells.md §2-§3): start values, confirmed on the playtest. Costs are casts per full rift-energy pool (the slash: 80); a held spell drains `hold_per_pool_s` pools per second as casts per pool and second. move: root, slow or free per phase. Ids are the spell files of tools/blender_pixel/ui/energy_tree/spells/ except element_bolt (core spell, not in the tree yet).",
+ "note": "Spells v1 (Documentation/plan/spells.md §2-§3): start values, confirmed on the playtest. A charged line pays its cost at the release, by the share it was charged (min_share at least: released early it is a weaker, shorter shot, user 2026-10-16); a shield pays while it is held and breaks on the one hit it catches. Costs are casts per full rift-energy pool (the slash: 80); a held spell drains `hold_per_pool_s` pools per second as casts per pool and second. move: root, slow or free per phase. Ids are the spell files of tools/blender_pixel/ui/energy_tree/spells/ except element_bolt (core spell, not in the tree yet).",
  "spells": {
   "element_bolt": {
    "kind": "bolt", "form": "burst", "element": "own", "cast": "flick",
@@ -17,18 +17,18 @@
   },
   "discharge": {
    "kind": "line", "form": "burst", "element": "own", "cast": "charge",
-   "move": {"hold": "slow", "release": "root"}, "slow_scale": 0.45,
-   "casts_per_pool": 10, "cooldown_s": 2.0, "charge_s": 1.0,
+   "move": {"hold": "slow", "release": "root"}, "slow_scale": 0.53,
+   "casts_per_pool": 10, "cooldown_s": 2.0, "charge_s": 1.0, "min_share": 0.2,
    "damage": 45.0, "length_m": 5.0, "width_m": 0.6, "push": 6.0
   },
   "rift_shield": {
    "kind": "shield", "form": "aura", "element": "own", "cast": "charge",
-   "move": {"hold": "slow", "release": "root"}, "slow_scale": 0.45,
+   "move": {"hold": "slow", "release": "root"}, "slow_scale": 0.53,
    "hold_casts_per_pool_s": 8, "cooldown_s": 0.5, "parry_window_s": 0.2, "parry_push": 8.0
   },
   "ember_breath": {
    "kind": "cone", "form": "burst", "element": "flame", "cast": "charge",
-   "move": {"hold": "slow"}, "slow_scale": 0.45,
+   "move": {"hold": "slow"}, "slow_scale": 0.53,
    "hold_casts_per_pool_s": 20, "cooldown_s": 1.0, "max_hold_s": 1.5,
    "reach_m": 3.0, "arc_deg": 60.0, "tick_s": 0.25, "damage": 6.0,
    "riders": {"*": [{"id": "burn", "duration": 3.0, "magnitude": 4.0}]}

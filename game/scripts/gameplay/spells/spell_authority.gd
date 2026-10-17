@@ -3,9 +3,16 @@ extends RefCounted
 ## The world authority's part of casting (Documentation/plan/spells.md §7,
 ## §7.1): it decides whether an actor may cast, takes the rift energy, keeps
 ## the cooldowns and hands back the cast as a serialisable event
-## {id, actor, spell, element, origin, target}. Whoever shows the cast (the
-## rift tool's magic part, the body's PlayerCast) acts on that event only.
-## Nothing here reads the scene; a client never decides a cast by itself.
+## {id, actor, spell, element, origin, target, at}. Whoever shows the cast
+## (the rift tool's magic part, the body's PlayerCast) acts on that event
+## only. Nothing here reads the scene; a client never decides a cast by
+## itself.
+##
+## A flick pays and cools down at its start. A charged spell (cast "charge")
+## is held: its seconds count on the actor's tick; a charged line pays at its
+## release by the share it was charged (spells.md §2, user 2026-10-16: an
+## early release is a weaker shot); a shield pays while it is held, catches
+## the one hit `guard` answers (a parry inside its window) and breaks.
 
 ## Why a cast is refused (shown through the tool's texts).
 const REFUSED_UNKNOWN := "unknown"
@@ -16,6 +23,12 @@ const REFUSED_COOLDOWN := "cooldown"
 const REFUSED_ENERGY := "energy"
 const REFUSED_INVALID := "invalid"
 const REFUSED_DEAD := "dead"
+const REFUSED_BUSY := "busy"
+## What a raised shield does with a hit (`guard`): nothing raised, it caught
+## the hit, it was raised just in time and throws back.
+const GUARD_NONE := ""
+const GUARD_BLOCK := "block"
+const GUARD_PARRY := "parry"
 ## The farthest a cast's origin may be from where the authority knows the
 ## actor (m); beyond it the cast is refused (a client cannot cast from afar).
 const MAX_ORIGIN_OFFSET_M := 3.0
@@ -53,12 +66,15 @@ func begin(actor: String, spell_id: String, element: String, origin: Vector3, ta
 	var cast_element := allowed_element(world,actor,spec,element)
 	if cast_element.is_empty(): return _refuse(REFUSED_ELEMENT)
 	if cooldown_left(actor,spell_id)>0.0: return _refuse(REFUSED_COOLDOWN)
+	# A held spell is not dropped by starting another.
+	if bool(_pending.get(actor,{}).get("charge",false)): return _refuse(REFUSED_BUSY)
+	var charged := spec.cast=="charge"
+	if charged and vitals.rift_energy<=0.0: return _refuse(REFUSED_ENERGY)
 	if not world.spend_rift_energy(actor,spec.start_cost(vitals.rift_energy_max)): return _refuse(REFUSED_ENERGY)
-	_cooldowns[actor] = _cooldowns.get(actor,{})
-	_cooldowns[actor][spell_id] = spec.cooldown_s
+	if not charged: _cool(actor,spec)
 	var cast := {"id":_next_id,"actor":actor,"spell":spell_id,"element":cast_element,"origin":origin,"target":target,"at":world.elapsed}
 	_next_id += 1
-	_pending[actor] = cast
+	_pending[actor] = cast.merged({"charge":charged,"held":0.0})
 	return {"ok":true,"cast":cast}
 
 ## The cast `cast_id` of `actor` leaves the hand at `from` along `heading`
@@ -73,8 +89,58 @@ func release(actor: String, cast_id: int, from: Vector3, heading: Vector3) -> Di
 	var flat := Vector3(heading.x,0.0,heading.z)
 	if not from.is_finite() or not flat.is_finite() or flat.length_squared()<=0.0001: return _refuse(REFUSED_INVALID)
 	if world.positions.has(actor) and (world.positions[actor] as Vector3).distance_to(from)>MAX_ORIGIN_OFFSET_M: return _refuse(REFUSED_INVALID)
+	var spec := SpellBook.spec(str(cast.spell))
+	# A shield is lowered, never released (`lower`).
+	if spec==null or spec.kind=="shield": return _refuse(REFUSED_INVALID)
+	var share := 1.0
+	if bool(cast.charge):
+		share = spec.charge_share(float(cast.held))
+		var vitals := world.player_vitals(actor)
+		if vitals==null or not world.spend_rift_energy(actor,spec.full_cost(vitals.rift_energy_max)*share):
+			_pending.erase(actor)
+			return _refuse(REFUSED_ENERGY)
+		_cool(actor,spec)
 	_pending.erase(actor)
-	return {"ok":true,"release":{"id":cast_id,"spell":cast.spell,"element":cast.element,"from":from,"heading":flat.normalized(),"at":world.elapsed}}
+	return {"ok":true,"release":{"id":cast_id,"spell":cast.spell,"element":cast.element,"from":from,"heading":flat.normalized(),"at":world.elapsed,"share":share}}
+
+## The held shield `cast_id` of `actor` is lowered (its cooldown starts);
+## false when it was not raised (it broke already).
+func lower(actor: String, cast_id: int) -> bool:
+	var cast: Dictionary = _pending.get(actor,{})
+	if cast.is_empty() or int(cast.id)!=cast_id: return false
+	_end(actor,cast)
+	return true
+
+## A cast of `actor` was cut short before its release (a stagger, a death,
+## the body took over): nothing is paid that was not paid, no cooldown starts.
+func cancel(actor: String, cast_id: int) -> void:
+	if int(_pending.get(actor,{}).get("id",-1))==cast_id: _pending.erase(actor)
+
+## The charge `cast_id` of `actor` was let go: its seconds stop counting
+## (the release clip's lead-in adds no charge, spells.md §7.1).
+func freeze(actor: String, cast_id: int) -> void:
+	var cast: Dictionary = _pending.get(actor,{})
+	if not cast.is_empty() and int(cast.id)==cast_id: cast["frozen"] = true
+
+## Whether the charge or shield `cast_id` of `actor` is still held.
+func holding(actor: String, cast_id: int) -> bool:
+	var cast: Dictionary = _pending.get(actor,{})
+	return not cast.is_empty() and int(cast.id)==cast_id and bool(cast.charge)
+
+## Seconds the actor's running charge or shield has been held (0: none).
+func held(actor: String) -> float:
+	return float(_pending.get(actor,{}).get("held",0.0))
+
+## What `actor`'s raised shield does with the hit that reaches it now, once
+## (spells.md §7.1: one decision before any consequence): GUARD_PARRY inside
+## its window from raising, else GUARD_BLOCK; either way it breaks. GUARD_NONE
+## without a raised shield.
+func guard(actor: String) -> String:
+	var cast: Dictionary = _pending.get(actor,{})
+	var spec := SpellBook.spec(str(cast.get("spell","")))
+	if cast.is_empty() or spec==null or spec.kind!="shield": return GUARD_NONE
+	_end(actor,cast)
+	return GUARD_PARRY if float(cast.held)<=spec.value("parry_window_s") else GUARD_BLOCK
 
 ## The element a cast of `spec` by `actor` carries when `wanted` was chosen,
 ## or "" when that choice is not allowed. A spell of the caster's own element
@@ -90,12 +156,32 @@ func allowed_element(world: DuskrootWorld, actor: String, spec: SpellSpec, wante
 func cooldown_left(actor: String, spell_id: String) -> float:
 	return float(_cooldowns.get(actor,{}).get(spell_id,0.0))
 
-## One physics tick of `actor`'s casting (AuthorityPlayerTick.advance_actor).
+## One physics tick of `actor`'s casting (AuthorityPlayerTick.advance_actor):
+## the cooldowns run off, a held spell counts its seconds, a shield pays for
+## them and breaks when the pool cannot.
 func tick(actor: String, delta: float) -> void:
 	var running: Dictionary = _cooldowns.get(actor,{})
 	for spell_id: String in running.keys():
 		running[spell_id] = float(running[spell_id])-delta
 		if float(running[spell_id])<=0.0: running.erase(spell_id)
+	var cast: Dictionary = _pending.get(actor,{})
+	if cast.is_empty() or not bool(cast.charge) or bool(cast.get("frozen",false)): return
+	cast.held = float(cast.held)+delta
+	var spec := SpellBook.spec(str(cast.spell))
+	var world := _world.get_ref() as DuskrootWorld
+	var vitals := world.player_vitals(actor) if world!=null else null
+	if spec==null or vitals==null: return
+	if spec.hold_casts_per_pool_s>0.0 and not world.spend_rift_energy(actor,spec.hold_cost_per_s(vitals.rift_energy_max)*delta): _end(actor,cast)
+
+## A held spell ends: its cooldown starts.
+func _end(actor: String, cast: Dictionary) -> void:
+	_pending.erase(actor)
+	var spec := SpellBook.spec(str(cast.spell))
+	if spec!=null: _cool(actor,spec)
+
+func _cool(actor: String, spec: SpellSpec) -> void:
+	_cooldowns[actor] = _cooldowns.get(actor,{})
+	_cooldowns[actor][spec.id] = spec.cooldown_s
 
 ## Forgets an actor's cooldowns (respawn, leaving).
 func forget(actor: String) -> void:

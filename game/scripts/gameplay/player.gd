@@ -235,8 +235,8 @@ func play_tool_action(verb: String = "hoe") -> void:
 func _on_animation_finished() -> void:
 	if strike.active and visual.animation==strike.clip():
 		strike.finish()
-	elif cast.active and visual.animation==cast.clip():
-		cast.finish()
+	elif cast.active:
+		cast.clip_finished(visual.animation)
 	elif visual.animation.begins_with("action") or visual.animation.begins_with("gather"):
 		action_locked = false
 
@@ -273,7 +273,7 @@ func start_strike(world_direction: Vector3, release: Callable) -> bool:
 
 ## Raw player intent, before the stamina authority decides.
 func wants_sprint() -> bool:
-	return controls_enabled and intent.sprint and not (action_locked or sitting) \
+	return controls_enabled and intent.sprint and not (action_locked or sitting or (cast!=null and cast.holds_facing())) \
 		and intent.move.length_squared()>0.0001
 
 ## This tick's intent, at the tick's start: its presses act at once, in
@@ -440,7 +440,7 @@ func _read_held_input(delta: float) -> Vector2:
 		direction = intent.move
 	if direction.length_squared()>0.0001:
 		# A one-shot jump keeps its take-off direction until landing.
-		if not jump_active and not jump_landing and not action_locked and not sitting:
+		if not jump_active and not jump_landing and not action_locked and not sitting and not cast.holds_facing():
 			facing = facing_for_input(direction)
 		if sitting:
 			seat.stand()
@@ -453,7 +453,7 @@ func _read_held_input(delta: float) -> Vector2:
 ## Step 2: the ground speed toward the wanted motion.
 func _steer(direction: Vector2, delta: float) -> void:
 	var movement_blocked := action_locked or sitting or status.staggered
-	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())*terrain_speed_scale*status.speed_scale
+	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())*terrain_speed_scale*status.speed_scale*cast.speed_scale()
 	# The arc is committed at take-off: input during the jump steers neither the
 	# sprite nor the body, so a jump cannot be turned mid-air.
 	if jump_active:
@@ -531,8 +531,11 @@ func _show(delta: float) -> void:
 	elif sitting:
 		if not seat.update(delta):
 			sitting = false
-	elif strike.active or cast.active:
-		pass   # the strike or cast clip plays out (PlayerStrike, PlayerCast end it)
+	elif strike.active:
+		pass   # the strike clip plays out (PlayerStrike ends it)
+	elif cast.active:
+		# A charge's hold (and its walk) is shown by the cast; a timed clip plays out.
+		cast.show(delta,global_position-_before,Vector2(_actual.x,_actual.z).length(),_moving and move_input)
 	elif status.staggered and play_directional_state("stagger",1.0):
 		pass   # stunned: the stagger loop (StatusFeedback circles the stars)
 	elif not action_locked:

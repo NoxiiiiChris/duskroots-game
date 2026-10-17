@@ -84,12 +84,14 @@ func _check_cast() -> void:
 	var bolt := SpellBook.spec("element_bolt")
 	var ahead: Vector3 = _stage.AHEAD
 	await _place()
-	check(player.cast.ready_for(SpellBook.spec("discharge"),ahead)==PlayerCast.COMING,"a charge the body cannot play yet is refused")
+	check(player.cast.ready_for(SpellBook.spec("earth_thrust"),Vector3.ZERO)!="","a cast without a direction or its clips is refused")
 	check(player.cast.ready_for(bolt,Vector3.ZERO)==PlayerCast.NOT_NOW,"a cast without a direction is refused")
 	var facing: String = player.facing_for_world_direction(ahead)
 	var clips: bool = player.visual.sprite_frames.has_animation(PlayerCast.FLICK+PlayerCast.FIRST_HAND+"_"+facing)
 	if not clips:
 		check(player.cast.ready_for(bolt,ahead)==PlayerCast.NO_CLIP,"without its clips the bolt's cast is refused")
+		check(player.cast.ready_for(SpellBook.spec("discharge"),ahead)==PlayerCast.NO_CLIP and player.cast.ready_for(SpellBook.spec("rift_shield"),ahead)==PlayerCast.NO_CLIP,
+			"so are a charge and a shield without theirs")
 		check(not player.cast.begin(bolt,ahead,_release) and not player.cast.active and not player.action_locked,"and nothing of the body changes")
 		check(player.start_strike(ahead,Callable()),"the strike is unharmed")
 		check(player.cast.ready_for(bolt,ahead)==PlayerCast.NOT_NOW,"while it runs no cast starts")

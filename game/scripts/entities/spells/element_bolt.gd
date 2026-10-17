@@ -17,8 +17,6 @@ const DATA_ROOT := "res://assets/runtime/spells/bolt_%s/v1/"
 ## World metres a texel of the core shows: the scale of the creature
 ## exports it is rendered with (the fragment mobs' 0.0079).
 const PIXEL_SIZE := 0.0079
-## What stops it.
-const SOLID_MASK := PhysicsLayers.GROUND|PhysicsLayers.SOLID_PROPS|PhysicsLayers.CLIFFS|PhysicsLayers.PIECES
 ## How the ground answers where it breaks (Footfalls weight, m).
 const BREAK_WEIGHT := 0.3
 const BREAK_REACH := 0.3

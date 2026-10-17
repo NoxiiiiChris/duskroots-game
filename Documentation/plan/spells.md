@@ -66,8 +66,14 @@ form, spell levels and ingredients.
 | Glutatem | slow walk while breathing | — |
 | Erdstoß, Bruchwelle | root | root |
 
-`slow` needs the hold walk clip; the speed factor is a named constant per
-spell in the data.
+`slow` needs the hold walk clip. Walking slowly the body goes exactly the
+hold walk's planned pace (the export's `runtime.gaits.cast_hold_walk.speed_mps`,
+1.0 m/s, over the walk speed), so the feet stay planted (user 2026-10-17: the
+spell follows the gait); the spell's `slow_scale` (0.53) stands in where no
+hold walk is planned. Early release of a charge: a weaker, shorter shot by
+the share charged (`min_share` at least, paid at the release); the Rissschild
+catches hits from every side, one hit, then breaks; while charging the figure
+turns in steps toward the aim (user 2026-10-16).
 
 ## 4. Cast clips (Blender pixel pipeline, player `rifthollow`)
 

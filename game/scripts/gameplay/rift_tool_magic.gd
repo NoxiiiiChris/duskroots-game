@@ -5,8 +5,10 @@ extends RefCounted
 ## element of the layer Element. The order is fixed (Codex 2026-10-16): the
 ## body and the art are checked first, then the authority decides and takes
 ## the cost (SpellAuthority.begin), then the body casts (PlayerCast) and the
-## spell leaves the hand at the clip's contact frame. Nothing here decides a
-## cast or keeps a cooldown of its own.
+## spell leaves the hand at the clip's contact frame. A charged spell is held
+## while the use button is: the figure turns to the aim, the focus grows (a
+## line) or the shell stands (a shield), and letting go releases or lowers it.
+## Nothing here decides a cast or keeps a cooldown of its own.
 
 ## A pool of bolts per caster: at most this many fly at once.
 const BOLT_POOL := 8
@@ -19,10 +21,16 @@ const REASON_KEYS := {SpellAuthority.REFUSED_LOCKED:"TOOL_LOCKED",SpellAuthority
 	PlayerCast.NOT_NOW:"SPELL_COOLDOWN"}
 ## The phase the locked mode names.
 const MAGIC_PHASE := "A6"
+## How hard the world answers a discharge's line (Footfalls weight).
+const LINE_WEIGHT := 0.6
 
 var tool: RiftTool
 var _bolts: Array[ElementBolt] = []
 var _requested := ""
+## What casting shows beside the body.
+var fx := SpellFx.new()
+## The charge or shield held now: {cast: the authority's event, spec}.
+var _held: Dictionary = {}
 
 ## The spell chosen on the wheel ("" for none).
 func spell() -> String:
@@ -95,19 +103,117 @@ func press() -> void:
 		return
 	# The body was checked in this same tick; a spell never leaves without
 	# its cast (no instant fallback, spells.md §7.1).
-	if not app.player.cast.begin(spec,toward,_release.bind(spec,decided.cast)):
+	if spec.cast=="charge":
+		if app.player.cast.begin(spec,toward): _held = {"cast":decided.cast,"spec":spec}
+		else: spells.cancel(tool.actor(),int(decided.cast.id))
+	elif not app.player.cast.begin(spec,toward,_release.bind(spec,decided.cast)):
 		push_warning("RiftToolMagic: the body refused a cast it had accepted (%s)" % spec.id)
+
+## The use button is let go: a held line is released (at the release clip's
+## contact frame), a held shield lowered.
+func let_go() -> void:
+	if _held.is_empty() or bool(_held.get("let_go",false)): return
+	var cast: Dictionary = _held.cast
+	var spec: SpellSpec = _held.spec
+	var body = tool.app.player.cast
+	var spells := authority()
+	if spec.kind=="shield":
+		_held = {}
+		if spells!=null: spells.lower(tool.actor(),int(cast.id))
+		body.finish()
+		fx.end_shield(false)
+		return
+	# The charge stops growing now; the hold stays tracked until the release
+	# resolves at its contact frame (or is cut short: `drop`).
+	_held["let_go"] = true
+	if spells!=null: spells.freeze(tool.actor(),int(cast.id))
+	body.let_go(_release.bind(spec,cast))
+
+## One frame of the tool (RiftTool._process): the bolt's library asked ahead
+## in Magie, and a held spell kept: the figure turns to the aim, the focus or
+## the shell follows; a body taken (a stagger, a death), a mode left or a
+## shield broken by the hit it caught ends the hold.
+func tick(delta: float, in_magic: bool) -> void:
+	if fx.world==null and tool!=null: fx.world = tool.world
+	fx.tick(delta)
+	if in_magic: prepare()
+	if _held.is_empty(): return
+	var app: Node = tool.app
+	var spells := authority()
+	var body = app.player.cast
+	var cast: Dictionary = _held.cast
+	var spec: SpellSpec = _held.spec
+	if spells==null or not in_magic or not body.active:
+		drop()
+		return
+	if bool(_held.get("let_go",false)): return
+	# A release lost while the tool could not hear it (a pause, a panel) is a let-go.
+	if not Input.is_action_pressed("tool_use"):
+		let_go()
+		return
+	body.aim(tool.target_point-app.player.global_position)
+	if not spells.holding(tool.actor(),int(cast.id)):
+		_held = {}
+		fx.end_charge()
+		if spec.kind=="shield":
+			body.let_go(Callable())
+			fx.end_shield(true)
+		return
+	match spec.kind:
+		"line": fx.charge(body.hand_point(),spec.charge_share(spells.held(tool.actor())),str(cast.element))
+		"shield": fx.shield(app.player.global_position,str(cast.element))
+
+## A held spell ends without its effect (the tool rests, the mode changed, the
+## body was taken): a charge is cancelled, a shield lowered.
+func drop() -> void:
+	if _held.is_empty():
+		fx.clear()
+		return
+	var cast: Dictionary = _held.cast
+	var spec: SpellSpec = _held.spec
+	_held = {}
+	var spells := authority()
+	if spells!=null:
+		if spec.kind=="shield": spells.lower(tool.actor(),int(cast.id))
+		else: spells.cancel(tool.actor(),int(cast.id))
+	if tool.app!=null and tool.app.player!=null and tool.app.player.cast.active: tool.app.player.cast.finish()
+	fx.end_charge()
+	fx.end_shield(false)
 
 ## The spell leaves the hand (PlayerCast's contact frame): the authority
 ## settles where and toward where, and the spell follows that release.
 func _release(_hand: String, spec: SpellSpec, cast: Dictionary) -> void:
 	var spells := authority()
 	var app: Node = tool.app
-	if spells==null: return
+	if not _held.is_empty() and int(_held.cast.id)==int(cast.id): _held = {}
+	if spells==null:
+		fx.end_charge()
+		return
 	var left := spells.release(tool.actor(),int(cast.id),app.player.cast.hand_point(),app.player.cast.heading)
-	if not left.ok: return
+	if not left.ok:
+		fx.end_charge()
+		return
 	match spec.kind:
 		"bolt": _fire_bolt(spec,left.release)
+		"line": _discharge(spec,left.release)
+
+## The charged line: every creature within its width over its length (both
+## by the share it was charged), and its beam.
+func _discharge(spec: SpellSpec, release: Dictionary) -> void:
+	var player: Node3D = tool.app.player
+	var share := float(release.share)
+	var element := str(release.element)
+	var from: Vector3 = release.from
+	var to: Vector3 = from+(release.heading as Vector3)*spec.value("length_m")*share
+	fx.end_charge()
+	fx.beam(from,to,element)
+	var impacts := WorldImpacts.dealing(tool)
+	if impacts==null: return
+	# The line lies on the ground the figure stands on (blows reach one level).
+	var ground := player.global_position.y
+	impacts.strike({"at":Vector3(from.x,ground,from.z),"line_to":Vector3(to.x,ground,to.z),"width":spec.value("width_m"),
+		"reach":from.distance_to(to),"damage":spec.value("damage")*share,"element":element,"push":spec.push_for(element)*share,
+		"effects":spec.riders_for(element),"status_mobs":true,"source":player,"player":false,"name":spec.id,"weight":LINE_WEIGHT,"ground":false})
 
 func _fire_bolt(spec: SpellSpec, release: Dictionary) -> void:
 	var bolt := _free_bolt()

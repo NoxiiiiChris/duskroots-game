@@ -63,8 +63,11 @@ func run() -> void:
 	_check_bounds()
 	_check_values()
 	_check_authority()
+	_check_charge()
+	_check_shield()
 	_check_setting()
 	_check_wheel()
+	_check_hands()
 	print("SPELL BOOK TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -124,7 +127,11 @@ func _check_values() -> void:
 	check(bolt.riders_for("sun").is_empty(),"sun, moon and star carry no rider until A6")
 	check(bolt.push_for("earth")>bolt.push_for("flame"),"an earth bolt pushes harder")
 	check(is_equal_approx(bolt.start_cost(100.0),100.0/40.0) and bolt.hold_cost_per_s(100.0)==0.0,"the bolt costs a 40th of the pool and nothing held")
-	check(not SpellBook.spec("discharge").implemented() and SpellBook.spec("discharge").move_in("hold")==SpellSpec.SLOW,"Rissentladung charges walking slowly and comes later")
+	var discharge := SpellBook.spec("discharge")
+	check(discharge.implemented() and discharge.move_in("hold")==SpellSpec.SLOW and discharge.start_cost(100.0)==0.0,"Rissentladung charges walking slowly and pays nothing at its start")
+	check(is_equal_approx(discharge.charge_share(0.0),discharge.value("min_share")) and is_equal_approx(discharge.charge_share(0.5),0.5) and discharge.charge_share(5.0)==1.0,
+		"an early release is a weaker share, a full charge the whole")
+	check(not SpellBook.spec("earth_thrust").implemented(),"the slam spells come with their package")
 	check(SpellBook.spec("break_wave").riders_for("water")[0].id=="stagger","a rider for every element applies whatever the element")
 
 func _check_authority() -> void:
@@ -136,7 +143,7 @@ func _check_authority() -> void:
 	check(not refused.ok and refused.reason==SpellAuthority.REFUSED_LOCKED,"without the developer switch every spell is locked")
 	spells.unlocked = true
 	check(spells.begin(ACTOR,"meteor","",at,target).reason==SpellAuthority.REFUSED_UNKNOWN,"an unknown spell is refused")
-	check(spells.begin(ACTOR,"discharge","",at,target).reason==SpellAuthority.REFUSED_COMING,"a spell still to be built is refused")
+	check(spells.begin(ACTOR,"earth_thrust","",at,target).reason==SpellAuthority.REFUSED_COMING,"a spell still to be built is refused")
 	check(spells.begin("stranger","element_bolt","",at,target).reason==SpellAuthority.REFUSED_DEAD,"an actor without vitals casts nothing")
 	check(spells.begin(ACTOR,"element_bolt","",Vector3(NAN,0,0),target).reason==SpellAuthority.REFUSED_INVALID,"a broken origin is refused")
 	world.set_position(ACTOR,at)
@@ -220,7 +227,8 @@ func _check_wheel() -> void:
 	tool.dial.sync()
 	check(tool.wheel.locked().is_empty() and tool.dial.spells()==SpellBook.ids() and tool.dial.elements().size()==Entity.all_elements().size(),
 		"with the switch it offers every spell and every element")
-	check(tool.dial.blocked(ModeWheel.SPELLS,"discharge")==DuskrootLocale.t("SPELL_COMING"),"a spell still to be built is named so")
+	check(tool.dial.blocked(ModeWheel.SPELLS,"earth_thrust")==DuskrootLocale.t("SPELL_COMING") and tool.dial.blocked(ModeWheel.SPELLS,"discharge").is_empty(),
+		"a spell still to be built is named so; a built one is not")
 	tool.wheel.choose(ModeWheel.SPELLS,"element_bolt")
 	var art := ElementBolt.available(tool.magic.cast_element())
 	check(tool.dial.refusal()==("" if art else DuskrootLocale.t("SPELL_NO_ART")),"the use button names a bolt without its look")
@@ -250,3 +258,86 @@ func _check_wheel() -> void:
 		"both Magie layers have a disc")
 	app.get_parent().remove_child(app)
 	app.free()
+
+## The cast clips' hand anchors (hands.json): read when whole, left out else.
+func _check_hands() -> void:
+	var path := "user://duskroot_test_runs/spell_hands.json"
+	DirAccess.make_dir_recursive_absolute("user://duskroot_test_runs")
+	var good := {"schema_version":1,"frame_size":[192,192],"pivot":[96,144],"pixel_size":0.01,"hands":["left","right"],
+		"clips":{"cast_flick_right":{"east":[{"left":[100.5,110.5,-4.0,0],"right":[120.5,100.5,12.0,1]}]}}}
+	var file := FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(JSON.stringify(good))
+	file.close()
+	var read := PlayerCast.parse_hands(path)
+	check(read.has("clips") and (read.clips.cast_flick_right.east as Array).size()==1,"whole hand anchors are read")
+	good.schema_version = 2
+	file = FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(JSON.stringify(good))
+	file.close()
+	check(PlayerCast.parse_hands(path).is_empty() and PlayerCast.parse_hands("user://no_such_hands.json").is_empty(),"another schema or no file leaves the anchors out")
+	DirAccess.remove_absolute(path)
+
+func _drain(spells: SpellAuthority, seconds: float) -> void:
+	for tick in range(roundi(seconds/FRAME)): spells.tick(ACTOR,FRAME)
+
+## A charged line (Rissentladung): held, paid at its release by its share.
+func _check_charge() -> void:
+	var world := DuskrootWorld.new()
+	var spells := world.spells
+	spells.unlocked = true
+	var vitals := world.player_vitals(ACTOR)
+	var spec := SpellBook.spec("discharge")
+	var full := spec.full_cost(vitals.rift_energy_max)
+	var before := vitals.rift_energy
+	var begun := spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT)
+	check(begun.ok and vitals.rift_energy==before and spells.cooldown_left(ACTOR,"discharge")==0.0,"a charge starts without cost or cooldown")
+	var id := int(begun.cast.id)
+	check(spells.holding(ACTOR,id) and spells.begin(ACTOR,"element_bolt","",Vector3.ZERO,Vector3.RIGHT).reason==SpellAuthority.REFUSED_BUSY,
+		"while it is held no other spell starts")
+	_drain(spells,0.5)
+	check(is_equal_approx(spells.held(ACTOR),0.5),"its seconds count on the actor's tick")
+	var early := spells.release(ACTOR,id,Vector3.ZERO,Vector3.RIGHT)
+	check(early.ok and is_equal_approx(float(early.release.share),0.5) and is_equal_approx(before-vitals.rift_energy,full*0.5)
+		and spells.cooldown_left(ACTOR,"discharge")>0.0,"released early it is a half shot for half the cost, and cools down")
+	_drain(spells,spec.cooldown_s+FRAME)
+	vitals.rift_energy = vitals.rift_energy_max
+	var again := spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT)
+	_drain(spells,spec.value("charge_s")*2.0)
+	var whole := spells.release(ACTOR,int(again.cast.id),Vector3.ZERO,Vector3.RIGHT)
+	check(whole.ok and float(whole.release.share)==1.0 and is_equal_approx(vitals.rift_energy_max-vitals.rift_energy,full),"a full charge is the whole shot at the full cost")
+	_drain(spells,spec.cooldown_s+FRAME)
+	var cut := spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT)
+	var left := vitals.rift_energy
+	spells.cancel(ACTOR,int(cut.cast.id))
+	check(not spells.holding(ACTOR,int(cut.cast.id)) and vitals.rift_energy==left and spells.cooldown_left(ACTOR,"discharge")==0.0,"a charge cut short costs nothing and starts no cooldown")
+	vitals.rift_energy = 0.0
+	check(spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT).reason==SpellAuthority.REFUSED_ENERGY,"an empty pool charges nothing")
+
+## The Rissschild: paid while held, it catches one hit and breaks; a parry
+## inside its window.
+func _check_shield() -> void:
+	var world := DuskrootWorld.new()
+	var spells := world.spells
+	spells.unlocked = true
+	var vitals := world.player_vitals(ACTOR)
+	var spec := SpellBook.spec("rift_shield")
+	check(spells.guard(ACTOR)==SpellAuthority.GUARD_NONE,"without a shield nothing is caught")
+	var raised := spells.begin(ACTOR,"rift_shield","",Vector3.ZERO,Vector3.RIGHT)
+	check(raised.ok and spells.guard(ACTOR)==SpellAuthority.GUARD_PARRY,"a hit right after raising it is parried")
+	check(not spells.holding(ACTOR,int(raised.cast.id)) and spells.cooldown_left(ACTOR,"rift_shield")>0.0,"and the shield breaks and cools down")
+	check(spells.guard(ACTOR)==SpellAuthority.GUARD_NONE,"one hit only")
+	_drain(spells,spec.cooldown_s+FRAME)
+	var before := vitals.rift_energy
+	var held := spells.begin(ACTOR,"rift_shield","",Vector3.ZERO,Vector3.RIGHT)
+	_drain(spells,1.0)
+	check(is_equal_approx(before-vitals.rift_energy,spec.hold_cost_per_s(vitals.rift_energy_max)) ,"held it costs its share of the pool every second")
+	check(spells.release(ACTOR,int(held.cast.id),Vector3.ZERO,Vector3.RIGHT).reason==SpellAuthority.REFUSED_INVALID,"a shield is lowered, never released")
+	check(spells.guard(ACTOR)==SpellAuthority.GUARD_BLOCK,"after its window a hit is blocked")
+	_drain(spells,spec.cooldown_s+FRAME)
+	var lowered := spells.begin(ACTOR,"rift_shield","",Vector3.ZERO,Vector3.RIGHT)
+	check(spells.lower(ACTOR,int(lowered.cast.id)) and spells.guard(ACTOR)==SpellAuthority.GUARD_NONE,"lowered it catches nothing")
+	_drain(spells,spec.cooldown_s+FRAME)
+	var starved := spells.begin(ACTOR,"rift_shield","",Vector3.ZERO,Vector3.RIGHT)
+	vitals.rift_energy = 0.001
+	_drain(spells,0.5)
+	check(not spells.holding(ACTOR,int(starved.cast.id)),"a pool that runs dry breaks it")

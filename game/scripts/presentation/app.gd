@@ -310,6 +310,8 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 ## (co-op, A5) the world keeps running.
 func set_world_paused(paused: bool) -> void:
 	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+	# A held spell ends with the pause (its release would be lost meanwhile).
+	if still and tool!=null and is_instance_valid(tool): tool.magic.drop()
 	# A stage keeps its mobs off (AncientStage.attach, ElementalStage.attach).
 	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null and elemental_stage==null else null,base,tool_layer]:
 		if node!=null and is_instance_valid(node):
