@@ -19,7 +19,7 @@ TIERS = {1: 394, 2: 522, 3: 700}
 SEAM_Y, ANCIENT_Y = 612, 884
 COLUMN = 226
 DETAIL_TOP = 1010
-FIGURE = m.ROOT / "game/assets/runtime/characters/rifthollow/v5/animations/idle/south/frame_00.png"
+FIGURE = m.ROOT / "game/assets/runtime/characters/rifthollow/v6/animations/idle/south/frame_00.png"
 
 
 class Roots(r.TexelRoots):

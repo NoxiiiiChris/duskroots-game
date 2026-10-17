@@ -73,11 +73,18 @@ const CAVE_YIELD_STEPS := 8
 var edits: TerrainEdits
 ## Steps one column of an intent costs and yields at most; 0: no cap.
 var yield_cap := 0
-var hollows := TerrainHollows.new()
+## The tunnels; the water model walks them too (TerrainWater.hollows).
+var hollows := TerrainHollows.new():
+	set(value):
+		hollows = value
+		if liquids!=null: liquids.hollows = value
 var natural: TerrainNaturalField
 ## The water model of this world (TerrainWater), or null (tests of the
-## terrain alone).
-var liquids: TerrainWater
+## terrain alone); it is handed this authority's hollows.
+var liquids: TerrainWater:
+	set(value):
+		liquids = value
+		if value!=null: value.hollows = hollows
 ## (column: Vector2i) -> bool: a prop stands on this column.
 var blocked := func(_column: Vector2i) -> bool: return false
 ## () -> Array of {position: Vector3 (feet), radius: float}.

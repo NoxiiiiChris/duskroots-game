@@ -54,6 +54,7 @@
     "core"
    ],
    "icon": "resonance.luck",
+   "disc": "node_resonance_sense",
    "name": {
     "de": "Spürsinn",
     "en": "Tracking Sense"
@@ -107,6 +108,7 @@
     "sense"
    ],
    "icon": "resonance.map",
+   "disc": "node_resonance_view",
    "name": {
     "de": "Weiter Blick",
     "en": "Wide View"
@@ -160,6 +162,7 @@
     "sense"
    ],
    "icon": "resonance.eager",
+   "disc": "node_resonance_eager",
    "name": {
     "de": "Lerneifer",
     "en": "Eager Learner"
@@ -213,6 +216,7 @@
     "view"
    ],
    "icon": "resonance.fusion",
+   "disc": "node_resonance_fusion",
    "name": {
     "de": "Fusionssinn",
     "en": "Fusion Sense"
@@ -256,6 +260,7 @@
     "eager"
    ],
    "icon": "resonance.echo",
+   "disc": "node_resonance_echo",
    "name": {
     "de": "Langes Echo",
     "en": "Long Echo"
@@ -300,6 +305,7 @@
     "eager"
    ],
    "icon": "resonance.sense",
+   "disc": "rift_sight",
    "name": {
     "de": "Rissblick",
     "en": "Rift Sight"
