@@ -2857,3 +2857,65 @@ The wait for the start's creature libraries adds 3.5 to 4.0 s to the world start
 phases' difference); a world start has no deadline (the user, 2026-10-09). The terrain phase (4.6 to
 7.4 s) is what a chunk cache on disk would shorten (plan section 6, items 3a and 5a, the user's
 decisions of 2026-10-16).
+
+## 2026-10-16, night: the terrain edit's swap by part, chunks leaving in two steps, two re-reads
+
+**The terrain edit's swap by part** (plan section 6, item 3; `measure_dig.gd`, release template,
+12 swaps, temporary prints in the swap, not committed). MEASURED: a chunk's swap costs 1.2 to 5.6 ms
+in all; the mesh 0.6 to 3.8 ms, the floor's collision about 0.7 ms a quarter (all four quarters 2.7
+to 2.8 ms, the faces themselves 0.15 to 0.23 ms of it), the sides 0.07 to 1.35 ms, pools, spray,
+steam and the water fill under 0.15 ms. The world step's longest frame 7.8 ms, over its 3 ms budget
+in 11 of 2,700 frames. Codex's read r (READ in the engine's source): a concave shape's BVH is built
+on the main thread whichever thread calls `set_faces` (`PhysicsServer3DWrapMT` with
+`run_on_separate_thread` off), so a worker cannot take it; only spreading a chunk's shape builds
+over earlier frames would. The user kept the swap as it is ("chunks leaving first; the edit swap
+stays as it is").
+
+**Chunks leaving, before** (`x1_detach`, release, exclusive full screen, the walk of 120 s, a
+throwaway probe that took each body out of the tree and freed it at once). MEASURED over 190
+chunks: out of the tree a median 0.016 ms, at most 0.078 ms; freeing a median 0.65 ms, p95 1.69 ms,
+at most 2.39 ms. The ring's trailing row leaves together as the walk crosses a chunk border: 38
+frames lost 4 to 6 chunks at once, and their freeing cost 6.05 to 8.89 ms in the worst frames (the
+world step in those frames a median 4.79 ms, at most 11.78 ms).
+
+**Built (branch `perf/edit-swap`).** `ChunkDepartures` (`game/scripts/world/chunk_departures.gd`):
+`GeneratedWorld._detach` takes a leaving chunk's body out of the tree at once (it leaves every
+group, the physics space and the picture in that frame) and the departures free one body a frame,
+stepped at the top of the world's `_process`, before its fallback return. Fail-safe: a fallback
+and a shut free what waits; the departures free the rest when they are released (a world freed
+while parked); a body freed elsewhere meanwhile is skipped. Codex's read s (node lifetimes): no
+regression; every later reader of a chunk body checks it is still the resident one or looks it up
+by key (rebuilds, water plants, cover, shadows), the eviction's listeners hold their own nodes,
+exit effects (groups, an Area's `body_exited`, particles, the leaf tween) come at once instead of at
+the frame's end with no consumer that minds; `free()` from `_process` on a body out of the tree is
+safe. Its one finding held: the test proved the world's wiring by a search of the source. Now
+`test_chunk_departures` drives a bare `GeneratedWorld`'s own `_detach`, `_process`, `shut` and
+`fail`, and checks that a leaving body's collision leaves the physics space at once (13/0; 6 of
+them red with the old `_detach`'s `queue_free`); `tools/check.py` runs it.
+
+**Chunks leaving, after.** NOT MEASURED yet: the walk of 120 s (release, exclusive full screen,
+as `x1_detach`) waits for an undisturbed window (the user, 2026-10-17).
+
+**Re-reads for other sessions.** The Rissgeflecht screen's glyph fix (`2287c7ee6`, `r3_release`,
+the same full screen): the first detail page 14.9 ms against 22.3 ms (scripts 4.3 against 18.1 ms);
+done. The earth Elemental's stage, a spawn probe (`e3` to `e8`, throwaway prints): adopting the
+earth library 0.01 ms, the stage's build and spawn about 1 ms; neither is the long frame.
+**OPEN POINT** (the earth session asked to record it; the user: no frame probe now, cleared at the
+latest in the reading before the alpha): the stage's settle frame 3, right after `app.begin()`,
+29 to 41 ms (31.4 ms release; the flame stage 25.6 ms), and settle frame 78, 36 to 46 ms on the
+probe build (42.1 ms release, in 4 of 6 runs), about 0.2 s before the earth library is adopted; the
+loader's `_process` under 3 ms in those frames. Cause not read.
+
+**The cave-view leftovers' count run** (2026-10-17, asked for by their session;
+`feature/a48-cave-view-leftovers` `44e8efdbd`: three new spatial shaders, a Riss-Sog discard line in
+the creature shaders and the shader fire, five unused generated looks removed, `CutawayPieces` on
+`frame_pre_draw`). MEASURED, exclusive full screen, picture 3456x2160 at 3D scale 0.50, the probe
+build: the cave passage both ways (`--cave=20,60`) and the flame fight (five loops of its parts,
+`--lights`) compile nothing and bind no version first in the reading (82 versions, all bound before
+it); `EffectLights.shown()` at most 6, a terrain mesh reached by more than 8 omni lights in 1,434 of
+9,002 frames (at most 11). Release, the cave passage: mean 60.0 FPS, the way in and out at most
+26.2 ms (flush 17.8 ms as the cave is freed on the way out); one frame of 69.7 ms (render 64.9 ms)
+9 s after the return with nothing changed in the scene, during a Blender render at 97 % CPU
+(UNVERIFIED as its cause); GPU busy median 84 %. Release, the fight: two runs spoiled (a Blender render
+at 97 % CPU and thermal level 2; then the exclusive full screen lost and input on the machine), not
+counted. Owed: a clean repeat of both release runs.
