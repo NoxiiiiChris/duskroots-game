@@ -89,7 +89,9 @@ def nodes(tree_branches: list[dict]) -> dict:
                 raise ValueError(f"{nid}: duplicate id, unknown kind or ring outside 1..{TREE['rings']}")
             if not n["from"] or n["id"] in n["from"] or any(p != CORE and p not in local for p in n["from"]):
                 raise ValueError(f"{nid}: 'from' must name the core or other nodes of its own branch")
-            out[nid] = {"id": nid, "branch": bi, "kind": n.get("kind", "node"), "ring": n["ring"], "icon": n["icon"],
+            if not isinstance(n.get("disc"), str):
+                raise ValueError(f"{nid}: needs its disc (an id of the ability icon atlas)")
+            out[nid] = {"id": nid, "branch": bi, "kind": n.get("kind", "node"), "ring": n["ring"], "icon": n["icon"], "disc": n["disc"],
                         "angle": bi * sector + n["angle"], "local": n["angle"],
                         "from": [p if p == CORE else f"{branch['id']}.{p}" for p in n["from"]],
                         "name": _localized(n["name"], nid), "hint": _localized(n["hint"], nid), "lore": _localized(n["lore"], nid),
@@ -112,7 +114,9 @@ def nodes(tree_branches: list[dict]) -> dict:
             if not ring:
                 raise ValueError(f"{nid}: branch {tree_branches[k]['id']} has no node on ring {below} to grow from")
             parents.append(f"{tree_branches[k]['id']}.{nearest(ring, key=lambda n: n['angle'])['id']}")
-        out[nid] = {"id": nid, "branches": [a, b], "kind": "seam", "ring": TREE["seam_ring"], "icon": nid,
+        if not isinstance(seam.get("disc"), str):
+            raise ValueError(f"{nid}: needs its disc (an id of the ability icon atlas)")
+        out[nid] = {"id": nid, "branches": [a, b], "kind": "seam", "ring": TREE["seam_ring"], "icon": nid, "disc": seam["disc"],
                     "angle": a * sector + sector / 2, "from": parents,
                     "name": _localized(seam["name"], nid), "hint": _localized(seam["hint"], nid), "lore": _localized(seam["lore"], nid),
                     "stages": _stages(seam, nid)}

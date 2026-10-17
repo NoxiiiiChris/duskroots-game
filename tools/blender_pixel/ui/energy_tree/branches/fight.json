@@ -54,6 +54,7 @@
     "core"
    ],
    "icon": "fight.strike",
+   "disc": "blade",
    "name": {
     "de": "Klinge",
     "en": "Blade"
@@ -93,7 +94,7 @@
       "en": "Gleaming"
      },
      "text": {
-      "de": "Schaden 30, Reichweite 1,9 → 2,3 m.",
+      "de": "Schaden 30, Reichweite von 1,9 auf 2,3 m.",
       "en": "Damage 30, range 1.9 to 2.3 m."
      }
     }
@@ -111,6 +112,7 @@
     "blade"
    ],
    "icon": "fight.force",
+   "disc": "force",
    "name": {
     "de": "Wucht",
     "en": "Force"
@@ -168,6 +170,7 @@
     "blade"
    ],
    "icon": "fight.thread",
+   "disc": "thread",
    "name": {
     "de": "Faden",
     "en": "Thread"
@@ -225,6 +228,7 @@
     "wedge"
    ],
    "icon": "fight.shard",
+   "disc": "shard",
    "name": {
     "de": "Splitter",
     "en": "Shard"
@@ -272,6 +276,7 @@
     "thread"
    ],
    "icon": "fight.breath",
+   "disc": "node_fight_breath",
    "name": {
     "de": "Ruhiger Atem",
     "en": "Steady Breath"
@@ -316,6 +321,7 @@
     "thread"
    ],
    "icon": "fight.blade",
+   "disc": "discharge",
    "name": {
     "de": "Rissentladung",
     "en": "Rift Discharge"

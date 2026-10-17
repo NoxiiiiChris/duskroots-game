@@ -1,0 +1,42 @@
+{
+ "version": 1,
+ "sources": {
+  "roots": {
+   "file": "2026-10-13_codex_tree_roots_R2_r1.png",
+   "sha256": "74b18e55915588b440c5a5fcc1d2e81d71885c8baf02e7ae6bac45f2dbea54be"
+  },
+  "bed": {
+   "file": "2026-10-13_codex_tree_bed_D2_r1.png",
+   "sha256": "3289d21beb499b1db2879e0f0e05464f5aaab75b4c6cd7d5efc3273fe337a444"
+  },
+  "parts": {
+   "file": "2026-10-12_codex_tree_parts_T1_r1.png",
+   "sha256": "66e86280da0e4cd154fc88af5e5aeb236c686af9074ad7049905db05fbc60a2a"
+  },
+  "life": {
+   "file": "2026-10-13_codex_tree_life_L1_r1.png",
+   "sha256": "901443a14272c8229d189802f87209444b3bf26dca5b0066255be28fcdcaea93"
+  },
+  "panel": {
+   "file": "2026-10-12_codex_tree_detail_parts_P3_r1.png",
+   "sha256": "e90fbff9a67d9d56f893d22393a624d99524f02e7cb209a621541cded9901ff1"
+  },
+  "slate": {
+   "file": "2026-10-14_chatgpt_tree_panel_face_S1_r1.png",
+   "sha256": "9082b2466f614f0d7324c90f9ea26613b55e74523366c7ffeb04233fdba8a281"
+  }
+ },
+ "sha256": {
+  "bed.json": "7c871c57b149903e4f01a4c9ef5267f5a4547efccd6a798af3930edc0c4731b4",
+  "bed.png": "fc1c00ccf04356b4788b256138ec7c86c291d75ca560a3becddb0d4576b8b75e",
+  "life.json": "d6bdfd27cdd76e79b05132be87961922031cc4eef2ee0acc8c2e58a08a6b9c4a",
+  "panel_veins.json": "7d5220f37459a4b4b1fd39aa700f60b8a3cc84c1b16e99a3ac7acc009385cd90",
+  "panel_veins_mask.png": "84c616d9cec75927810dd1a30b778165284068ba3aeff22e8fca01241c830f82",
+  "parts.json": "3b1e26bc9d8a3da5077061e5a143a294049e15e66777d229a0733f5fa4f62c19",
+  "parts.png": "56e51d15caed383375ad66e4a9f4a6883e7968d4ffffe30bcc6f2dd683cd4d02",
+  "roots.json": "aac9fe7f827586df6257251820282a851b97df0f364b26235aa0f1611c7695e0",
+  "roots.png": "5866f22dc7a7f02cab6f87d9c492e77e0d4f52d7a4650e01f6bc9a84990927f9",
+  "roots_mask.png": "fd83a7f85828c01a5ce7cc98beb39dd8cab659a1b4dd1250bf2e4fa1f7891b82",
+  "slate.png": "2b7d58f2ff74e386fb6b69667873f773a9a10dc7fd3b5a658354e85d7a3ec71d"
+ }
+}

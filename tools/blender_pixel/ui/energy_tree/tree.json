@@ -12,6 +12,7 @@
     "shape",
     "dissolve"
    ],
+   "disc": "reshape",
    "name": {
     "de": "Umformen",
     "en": "Reshape"
@@ -43,6 +44,7 @@
     "dissolve",
     "fight"
    ],
+   "disc": "seam_shard_burst",
    "name": {
     "de": "Splitterstoß",
     "en": "Shard Burst"
@@ -73,6 +75,7 @@
     "fight",
     "body"
    ],
+   "disc": "rift_shield",
    "name": {
     "de": "Rissschild",
     "en": "Rift Shield"
@@ -104,6 +107,7 @@
     "body",
     "bind"
    ],
+   "disc": "seam_in_step",
    "name": {
     "de": "Gleichschritt",
     "en": "In Step"
@@ -134,6 +138,7 @@
     "bind",
     "resonance"
    ],
+   "disc": "soul_call",
    "name": {
     "de": "Seelenruf",
     "en": "Soul Call"
@@ -165,6 +170,7 @@
     "resonance",
     "shape"
    ],
+   "disc": "imprint",
    "name": {
     "de": "Abdruck",
     "en": "Imprint Seal"
@@ -658,6 +664,94 @@
   "UNKNOWN_find": {
    "de": "Irgendwo in der Welt liegt ein Zaubersplitter.",
    "en": "Somewhere in the world lies a spell shard."
+  },
+  "STRIP_STRAND": {
+   "de": "Strang",
+   "en": "Strand"
+  },
+  "STRIP_TREE": {
+   "de": "zurück zum Baum",
+   "en": "back to the tree"
+  },
+  "STAGES_SPELL": {
+   "de": "Stufen · Zauber",
+   "en": "Stages · Spell"
+  },
+  "SPELL_LEVELS": {
+   "de": "Zauberstufen",
+   "en": "Spell levels"
+  },
+  "SPELL_FORM": {
+   "de": "Zauberform: {form}",
+   "en": "Casting form: {form}"
+  },
+  "COST_FOR": {
+   "de": "Zutat für Stufe {level}:",
+   "en": "Ingredient for level {level}:"
+  },
+  "IMPRINT_HEAD": {
+   "de": "Prägung deines Elements",
+   "en": "Your element's imprint"
+  },
+  "BRANCH_IMPRINT": {
+   "de": "Zweig: {text}",
+   "en": "Branch: {text}"
+  },
+  "DEED_OF": {
+   "de": "Tat des Rings {ring}",
+   "en": "Deed of ring {ring}"
+  },
+  "DONE": {
+   "de": "erfüllt",
+   "en": "done"
+  },
+  "ROOT_WAY": {
+   "de": "Wurzelweg",
+   "en": "Root way"
+  },
+  "GROWS_FROM": {
+   "de": "Wächst aus",
+   "en": "Grows from"
+  },
+  "WAY_THERE": {
+   "de": "Weg dorthin",
+   "en": "The way there"
+  },
+  "TAKE_FIRST": {
+   "de": "zuerst eine Stufe setzen",
+   "en": "set a stage here first"
+  },
+  "IS_SET": {
+   "de": "gesetzt",
+   "en": "set"
+  },
+  "NO_ROOT": {
+   "de": "Noch reicht keine Wurzel hin",
+   "en": "No root reaches it yet"
+  },
+  "TAKE_BACK": {
+   "de": "Stufe zurücknehmen",
+   "en": "Take a stage back"
+  },
+  "TO_BACK": {
+   "de": "Rückseite: Wissen und Herkunft",
+   "en": "Back: lore and origin"
+  },
+  "TO_FRONT": {
+   "de": "Vorderseite: Stufen und Prägung",
+   "en": "Front: stages and imprint"
+  },
+  "RING_CLOSED": {
+   "de": "Ring verschlossen",
+   "en": "Ring closed"
+  },
+  "NOT_DONE": {
+   "de": "noch offen",
+   "en": "still open"
+  },
+  "CORE_RANK_LONG": {
+   "de": "{element} · Kernrang {rank}",
+   "en": "{element} · core rank {rank}"
   }
  }
 }

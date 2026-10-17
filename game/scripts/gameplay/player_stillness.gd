@@ -13,6 +13,7 @@ extends RefCounted
 ## LOADING           -             yes            App.open_world .. the spawn ground is verified
 ## MENU              yes           -              App.show_menu .. App.resume
 ## PANEL             yes           -              ArtefactPanel.open_at .. close
+## RIFTWEAVE         yes           -              RiftweaveScreen.open .. close
 ## TRAVEL            yes           yes            WorldSpaces: between two spaces; the physics
 ##                                                from the arrival, the input once the other
 ##                                                side has opened
@@ -31,6 +32,7 @@ const NOT_STARTED := &"not_started"
 const LOADING := &"loading"
 const MENU := &"menu"
 const PANEL := &"panel"
+const RIFTWEAVE := &"riftweave"
 const TRAVEL := &"travel"
 const RESPAWN := &"respawn"
 const SCRIPTED := &"scripted"
