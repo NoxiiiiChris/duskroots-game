@@ -56,7 +56,7 @@ func _draw() -> void:
 		# Tool put away: only a lore card (read at an Ancient trace).
 		_draw_lore(font,screen)
 		return
-	if tool.terrain_mode() and tool.using and not tool.path.is_empty() and (tool.build=="" or tool.build in RiftTool.LIDS or tool.build=="fence"): _draw_extent()
+	if tool.terrain_mode() and tool.using and not tool.path.is_empty() and (tool.digging() or tool.build=="" or tool.build in RiftTool.LIDS or tool.build=="fence"): _draw_extent()
 	_draw_lore(font,screen)
 	_draw_toast(screen)
 
@@ -68,7 +68,10 @@ func _draw_extent() -> void:
 	if camera==null or camera.is_position_behind(anchor): return
 	var size := Vector2(tool.strokes.stroke_extent())*TerrainEdits.COLUMN_METRES
 	var text := "%s × %s m" % [DuskrootLocale.decimal(size.x,1),DuskrootLocale.decimal(size.y,1)]
-	if tool.build!="fence":
+	if tool.digging():
+		# Graben: the corridor's length and its slope (a chamber: its size).
+		if not tool.digger.chamber(): text = "%s m · %s" % [DuskrootLocale.decimal(tool.digger.length_metres(),1),tool.digger.slope_text()]
+	elif tool.build!="fence":
 		var sign := "+" if tool.current_mode()=="shape" and not tool.swapping() else "−"
 		var steps := tool.steps-(RiftTool.MIN_STEPS if tool.build in RiftTool.LIDS else 0)
 		text += " · %s%s m" % [sign,DuskrootLocale.decimal(steps*TerrainEdits.STEP_METRES,2)]

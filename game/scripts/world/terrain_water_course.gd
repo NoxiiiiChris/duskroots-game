@@ -23,6 +23,10 @@ extends RefCounted
 ## TerrainWater brings a dried one back from there), at the other liquid
 ## still flowing, a lake for lava (meet), or after COURSE_COLUMNS (about
 ## 128 m, like the generator's streams).
+## It walks places (TerrainWaterPlaces: a column's open top and its tunnel
+## hollows, A4.8 underground water): a hollow is dug ground, so a tunnel
+## that leads down from the water fills like a pit, and water that reaches
+## a lower mouth runs out of it on the land.
 ## Reads the terrain through its TerrainWater; pure data, headless.
 
 ## Columns of one flat searched for its way down, columns a dug pit may hold
@@ -57,8 +61,10 @@ const END_MERGE := "merge"
 const END_FULL := "full"
 ## "No arm" (a column no arm has crossed).
 const NO_ARM := -1
-const NONE := TerrainWater.NONE
+const NONE := Vector3i(2147483647,2147483647,2147483647)
 const NO_WATER := TerrainEdits.NO_WATER
+## Offsets to the places round a way (same layer: z unchanged).
+const DIRS3 := [Vector3i(1,0,0),Vector3i(0,1,0),Vector3i(-1,0,0),Vector3i(0,-1,0)]
 
 var water: TerrainWater
 ## The source's result (TerrainWater._blank) the course writes into.
@@ -72,7 +78,7 @@ var lake := NO_WATER
 ## join).
 var own := {}
 var upstream := {}
-## column -> the arm that crossed it last, and -> the arm that wet it first.
+## place -> the arm that crossed it last, and -> the arm that wet it first.
 var _visited := {}
 var _wet_by := {}
 ## The arm being run (its index in `_arms`), the course's arms in the order
@@ -84,8 +90,11 @@ var _arms := []
 var _starts := {}
 var _rejoin := -1
 var _flag := 0
+## The source's pools a fill met at its rim (_push_rim): place -> its
+## surface.
+var _pooled := {}
 
-## Runs one course from `front` (columns) at `level` into `into`. context:
+## Runs one course from `front` (places) at `level` into `into`. context:
 ## {lava, lake, own, upstream} (see the members). Returns the earliest trace
 ## index an arm came back at, or -1.
 static func run(source: TerrainWater, front: Array, level: int, context: Dictionary, into: Dictionary) -> int:
@@ -131,7 +140,7 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 		if not ways.is_empty():
 			# The band along every way, then the dug ground level with it.
 			for way: Dictionary in ways:
-				for column: Vector2i in _band(flat,way.from): _flow(column,way.at,distance+int(depth[column]))
+				for column: Vector3i in _band(flat,way.from): _flow(column,way.at,distance+int(depth[column]))
 			_still(flat,distance)
 			# The first way carries the arm on; every other one starts an arm
 			# or ends there. A pool below rises at most to this flat.
@@ -142,15 +151,15 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 				elif index>0 and not _starts.has(way.at) and _arms.size()<MAX_ARMS:
 					# Once: a flat searched again finds its ways again.
 					_starts[way.at] = true
-					_arms.append([[way.at],water.flow_height(way.at),distance+int(depth[way.from])+1,level])
+					_arms.append([[way.at],TerrainWaterPlaces.ground(water,way.at),distance+int(depth[way.from])+1,level])
 			if str(first.end)!="": return
 			feeders.append([front,level,distance,cap])
 			distance += int(depth[first.from])+1
 			front = [first.at]
 			cap = level
-			level = water.flow_height(first.at)
+			level = TerrainWaterPlaces.ground(water,first.at)
 			continue
-		for column: Vector2i in order: _visited[column] = _arm
+		for column: Vector3i in order: _visited[column] = _arm
 		# A closed flat: a dug pit fills. Where the water cannot rise (a
 		# natural hollow, a pit too large to fill, a flat already level with
 		# what feeds it: full with nothing under the water) the course ends
@@ -161,15 +170,15 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 		var puddle: bool = pool.end==END_CAP or not bool(pool.dug)
 		if not puddle:
 			var under := 0
-			for column: Vector2i in region:
+			for column: Vector3i in region:
 				_visited[column] = _arm
-				var ground := water.flow_height(column)
+				var ground := TerrainWaterPlaces.ground(water,column)
 				if ground>=surface: continue
 				_wet(column,Vector4i(surface,ground,TerrainWater.FLAG_POOL|_flag,distance))
 				under += 1
 			puddle = pool.end==END_FULL and under==0
 		if puddle:
-			for column: Vector2i in order:
+			for column: Vector3i in order:
 				if int(depth[column])<=HOLLOW_REACH: _flow(column,column,distance+int(depth[column]))
 			_end(END_CAP if pool.end==END_CAP else END_HOLLOW,NONE,-1)
 			return
@@ -187,8 +196,8 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 		# The water leaves the pool over the ground level with its surface:
 		# from the pool's edge on, as over a flat (its ways are that flat's).
 		var back: Dictionary = pool.from
-		var edge: Vector2i = pool.spill
-		while back.has(edge) and water.flow_height(back[edge])>=surface: edge = back[edge]
+		var edge: Vector3i = pool.spill
+		while back.has(edge) and TerrainWaterPlaces.ground(water,back[edge])>=surface: edge = back[edge]
 		distance += 1
 		front = [edge]
 		level = surface
@@ -197,22 +206,23 @@ func _run_arm(front: Array, level: int, distance: int, cap: int) -> void:
 ## Notes in the result how a way of the course ended (each kind of end
 ## once), the stream cell it joined, the other liquid's column it met and
 ## the trace index it came back at.
-func _end(end: String, at: Vector2i, rejoin: int) -> void:
+func _end(end: String, at: Vector3i, rejoin: int) -> void:
 	if not (result.ends as Array).has(end): (result.ends as Array).append(end)
-	if end==END_JOIN: result.joins[TerrainWater.cell_of(at)] = true
+	if end==END_JOIN: result.joins[TerrainWater.cell_of(TerrainWaterPlaces.column_of(at))] = true
 	if end==END_MEET and at!=NONE: result.meets[at] = true
 	if rejoin>=0 and (_rejoin<0 or rejoin<_rejoin): _rejoin = rejoin
 
-## Wets a column with water flowing over its ground toward the column
+## Wets a place with water flowing over its ground toward the place
 ## `towards` (itself: still), `distance` columns from the source.
-func _flow(column: Vector2i, towards: Vector2i, distance: int) -> void:
-	var ground := water.flow_height(column)
-	_wet(column,Vector4i(ground,ground,_flag|(TerrainWater.direction_index(Vector2(towards-column))<<TerrainWater.DIR_SHIFT),distance))
+func _flow(column: Vector3i, towards: Vector3i, distance: int) -> void:
+	var ground := TerrainWaterPlaces.ground(water,column)
+	_wet(column,Vector4i(ground,ground,_flag|(TerrainWater.direction_index(Vector2(towards.x-column.x,towards.y-column.y))<<TerrainWater.DIR_SHIFT),distance))
 
 ## The columns of a flat the water covers on its way from the front to
 ## `from` (where it leaves the flat or ends): the way and the flat within
-## STREAM_HALF columns of it, joined to the way (no lone wet column).
-static func _band(flat: Dictionary, from: Vector2i) -> Array:
+## STREAM_HALF columns of it, joined to the way (no lone wet column); the
+## band stays in the way's layer (places of the same z).
+static func _band(flat: Dictionary, from: Vector3i) -> Array:
 	var order: Array = flat.order
 	var parent: Dictionary = flat.parent
 	var depth: Dictionary = flat.depth
@@ -222,21 +232,21 @@ static func _band(flat: Dictionary, from: Vector2i) -> Array:
 		way[at] = true
 		at = parent.get(at,at)
 	var near := {}
-	for column: Vector2i in order:
+	for column: Vector3i in order:
 		for dy in range(-STREAM_HALF,STREAM_HALF+1):
 			for dx in range(-STREAM_HALF,STREAM_HALF+1):
-				if way.has(column+Vector2i(dx,dy)): near[column] = true
+				if way.has(column+Vector3i(dx,dy,0)): near[column] = true
 	var joined := way.duplicate()
 	var queue: Array = way.keys()
 	while not queue.is_empty():
-		var column: Vector2i = queue.pop_back()
-		for step: Vector2i in TerrainWater.DIRS4:
-			var next: Vector2i = column+step
+		var column: Vector3i = queue.pop_back()
+		for step: Vector3i in DIRS3:
+			var next: Vector3i = column+step
 			if joined.has(next) or not near.has(next) or not depth.has(next): continue
 			joined[next] = true
 			queue.append(next)
 	var covered := []
-	for column: Vector2i in order:
+	for column: Vector3i in order:
 		if joined.has(column): covered.append(column)
 	return covered
 
@@ -246,13 +256,12 @@ static func _band(flat: Dictionary, from: Vector2i) -> Array:
 func _still(flat: Dictionary, distance: int) -> void:
 	var depth: Dictionary = flat.depth
 	var queue := []
-	for column: Vector2i in flat.order:
+	for column: Vector3i in flat.order:
 		if result.columns.has(column): queue.append(column)
 	while not queue.is_empty():
-		var column: Vector2i = queue.pop_back()
-		for step: Vector2i in TerrainWater.DIRS4:
-			var next: Vector2i = column+step
-			if not depth.has(next) or result.columns.has(next) or not water.dug(next): continue
+		var column: Vector3i = queue.pop_back()
+		for next: Vector3i in TerrainWaterPlaces.joined(water,column):
+			if not depth.has(next) or result.columns.has(next) or not TerrainWaterPlaces.dug(water,next): continue
 			_flow(next,next,distance+int(depth[next]))
 			queue.append(next)
 
@@ -270,24 +279,23 @@ func _flat(front: Array, level: int) -> Dictionary:
 	var ways: Array = out.ways
 	var taken := {}
 	var queue := []
-	for column: Vector2i in front:
+	for column: Vector3i in front:
 		if depth.has(column): continue
 		depth[column] = 0
 		parent[column] = column
 		queue.append(column)
 	var head := 0
 	while head<queue.size():
-		var at: Vector2i = queue[head]
+		var at: Vector3i = queue[head]
 		head += 1
 		if not ways.is_empty() and int(depth[at])>int(depth[ways[0].from])+SPREAD: break
 		(out.order as Array).append(at)
 		_read(at)
-		for step: Vector2i in TerrainWater.DIRS4:
-			var next: Vector2i = at+step
+		for next: Vector3i in TerrainWaterPlaces.joined(water,at):
 			if depth.has(next) or taken.has(next): continue
 			var end := ""
 			_read(next)
-			var ground := water.flow_height(next)
+			var ground := TerrainWaterPlaces.ground(water,next)
 			# Higher ground is the flat's bank; so is the ground level with a
 			# gate's lake (its shore: only what was dug below it takes the water).
 			if ground>level or (ground==level and level==lake): continue
@@ -314,26 +322,26 @@ func _flat(front: Array, level: int) -> Dictionary:
 			# A way off the flat; beside one already found it is the same way.
 			var known := false
 			for dy in range(-1,2):
-				for dx in range(-1,2): known = known or taken.has(next+Vector2i(dx,dy))
+				for dx in range(-1,2): known = known or taken.has(next+Vector3i(dx,dy,0))
 			taken[next] = true
 			if known or ways.size()>=WAYS: continue
-			ways.append({"at":next,"from":at,"end":end,"rejoin":int(own.get(TerrainWater.cell_of(next),-1)) if end==END_REJOIN else -1})
+			ways.append({"at":next,"from":at,"end":end,"rejoin":int(own.get(TerrainWater.cell_of(TerrainWaterPlaces.column_of(next)),-1)) if end==END_REJOIN else -1})
 	return out
 
 ## The source's result depends on the terrain (and the dry state) of every
 ## cell its course read.
-func _read(column: Vector2i) -> void:
-	result.cells[TerrainWater.cell_of(column)] = true
+func _read(column: Vector3i) -> void:
+	result.cells[TerrainWater.cell_of(TerrainWaterPlaces.column_of(column))] = true
 
 ## Whether the arm being run has crossed a column before, or the column
 ## holds the source's water already (an earlier course of the source counts
 ## as the arm's own).
-func _crossed(column: Vector2i) -> bool:
+func _crossed(column: Vector3i) -> bool:
 	return result.columns.has(column) or int(_visited.get(column,NO_ARM))==_arm
 
 ## Whether a column is the water of a gate's own lake (no way for it).
-func _own_lake(column: Vector2i) -> bool:
-	return lake!=NO_WATER and water.lake_level(column)!=NO_WATER
+func _own_lake(column: Vector3i) -> bool:
+	return lake!=NO_WATER and TerrainWaterPlaces.lake(water,column)!=NO_WATER
 
 ## How a course ends on reaching `column` (its ground at `ground`, at or
 ## below the course's level), "" when it goes on: a lake's water (lava meets
@@ -342,13 +350,15 @@ func _own_lake(column: Vector2i) -> bool:
 ## the diversion (never its cells above it), a generator stream of its liquid
 ## in that stream's bed (never a basin's cell, nor a cell the edits
 ## touched), or the other liquid where it still flows (its dried bed is
-## ground like any other).
-func _ends(column: Vector2i, ground: int) -> String:
-	if water.lake_level(column)!=NO_WATER: return END_MEET if lava else END_MOUTH
+## ground like any other). In a hollow only the other liquid ends it (no
+## lake, stream or trace lies there).
+func _ends(column: Vector3i, ground: int) -> String:
+	if TerrainWaterPlaces.lake(water,column)!=NO_WATER: return END_MEET if lava else END_MOUTH
 	if lava:
-		var held: Variant = water.columns.get(column)
+		var held: Variant = TerrainWaterPlaces.held(water,column)
 		if held!=null and (held as Vector4i).z&TerrainWater.FLAG_LAVA==0: return END_MEET
-	var cell := TerrainWater.cell_of(column)
+	if not TerrainWaterPlaces.is_top(column): return ""
+	var cell := TerrainWater.cell_of(TerrainWaterPlaces.column_of(column))
 	var field := water.field
 	if own.has(cell): return END_REJOIN
 	if upstream.has(cell): return ""
@@ -377,32 +387,48 @@ func _fill(bottom: Array, level: int, cap: int) -> Dictionary:
 	var heights: Array[int] = []
 	var from := {}
 	var submerged := 0
-	var flush: Array[Vector2i] = []
+	var flush: Array[Vector3i] = []
 	# Columns the course crossed before, beside the pit: under the risen
 	# water they are part of it (they are no way out: it came from there).
+	# Its own pools among them are rims like any ground: one under the
+	# water whose own surface stands as high is the same water, it joins the
+	# pit and the pit rises on from its rims (a full pit beyond a bump, a
+	# tunnel's dip: the water stands level through them); one standing lower
+	# drains elsewhere and is crossed ground as before.
 	var crossed := {}
-	for column: Vector2i in bottom:
+	_pooled.clear()
+	for column: Vector3i in bottom:
 		region[column] = true
-		dug = dug or water.dug(column)
-	for column: Vector2i in bottom: _push_rim(column,region,buckets,heights,from,crossed)
+		dug = dug or TerrainWaterPlaces.dug(water,column)
+	for column: Vector3i in bottom: _push_rim(column,region,buckets,heights,from,crossed)
 	var surface := level
 	while not heights.is_empty():
 		var lowest: int = heights[0]
 		var bucket: Array = buckets[lowest]
-		var at: Vector2i = bucket.pop_back()
+		var at: Vector3i = bucket.pop_back()
 		if bucket.is_empty():
 			buckets.erase(lowest)
 			heights.pop_front()
 		if region.has(at): continue
+		if lowest<surface and _pooled.has(at):
+			if int(_pooled[at])<surface:
+				crossed[at] = lowest
+				continue
+			region[at] = true
+			submerged += 1
+			dug = dug or TerrainWaterPlaces.dug(water,at)
+			if submerged>POOL_CAP: return _flooded(region,surface,at,dug,END_CAP,crossed,from)
+			_push_rim(at,region,buckets,heights,from,crossed)
+			continue
 		# Lower than the water: it spills over the column it came from.
-		if lowest<surface or water.lake_level(at)!=NO_WATER: return _flooded(region,surface,from[at],dug,"",crossed,from)
+		if lowest<surface or TerrainWaterPlaces.lake(water,at)!=NO_WATER: return _flooded(region,surface,from[at],dug,"",crossed,from)
 		if lake!=NO_WATER and lowest>=lake: return _flooded(region,lake,at,true,END_LAKE,crossed,from)
 		if lowest>surface:
 			# A pool stands at most level with the flat that feeds it.
 			if lowest>cap: return _flooded(region,cap,NONE,dug,END_FULL,crossed,from)
 			# The water rises: what was level with it is under it now.
 			submerged += flush.size()
-			for column: Vector2i in flush: dug = dug or water.dug(column)
+			for column: Vector3i in flush: dug = dug or TerrainWaterPlaces.dug(water,column)
 			flush.clear()
 			surface = lowest
 		# Risen to a stream (its own bed below the diversion: it comes back
@@ -417,24 +443,28 @@ func _fill(bottom: Array, level: int, cap: int) -> Dictionary:
 
 ## A fill's result; the crossed columns under its surface join its region
 ## (they are flooded too).
-func _flooded(region: Dictionary, surface: int, spill: Vector2i, dug: bool, end: String, crossed: Dictionary, from: Dictionary) -> Dictionary:
-	for column: Vector2i in crossed:
+func _flooded(region: Dictionary, surface: int, spill: Vector3i, dug: bool, end: String, crossed: Dictionary, from: Dictionary) -> Dictionary:
+	for column: Vector3i in crossed:
 		if int(crossed[column])<surface: region[column] = true
 	return {"region":region,"surface":surface,"spill":spill,"dug":dug,"end":end,"from":from}
 
 ## Queues the neighbours of a pit column by height (lowest first); a solid
 ## piece and a gate's own lake are walls (a gate's pits fill up to its
 ## level); columns the arm crossed before (_crossed) are noted in `crossed`
-## (column -> height), not queued.
-func _push_rim(at: Vector2i, region: Dictionary, buckets: Dictionary, heights: Array[int], from: Dictionary, crossed: Dictionary) -> void:
-	for step: Vector2i in TerrainWater.DIRS4:
-		var next: Vector2i = at+step
+## (column -> height), not queued, but for the source's pools (`_pooled`).
+func _push_rim(at: Vector3i, region: Dictionary, buckets: Dictionary, heights: Array[int], from: Dictionary, crossed: Dictionary) -> void:
+	for next: Vector3i in TerrainWaterPlaces.joined(water,at):
 		if region.has(next) or from.has(next) or crossed.has(next): continue
+		var pooled := false
 		if _crossed(next):
-			crossed[next] = water.flow_height(next)
-			continue
-		_read(next)
-		var ground := water.flow_height(next)
+			var held: Variant = result.columns.get(next)
+			if held==null or (held as Vector4i).z&TerrainWater.FLAG_POOL==0:
+				crossed[next] = TerrainWaterPlaces.ground(water,next)
+				continue
+			pooled = true
+			_pooled[next] = (held as Vector4i).x
+		if not pooled: _read(next)
+		var ground := TerrainWaterPlaces.ground(water,next)
 		if ground==TerrainWater.HIGH or _own_lake(next): continue
 		from[next] = at
 		if not buckets.has(ground):
@@ -444,7 +474,7 @@ func _push_rim(at: Vector2i, region: Dictionary, buckets: Dictionary, heights: A
 
 ## Keeps a column's water in the result: a pool over flowing water, the
 ## higher pool, the earlier flow (TerrainWater.wins).
-func _wet(column: Vector2i, value: Vector4i) -> void:
+func _wet(column: Vector3i, value: Vector4i) -> void:
 	var old: Variant = result.columns.get(column)
 	if old==null or TerrainWater.wins(value,old): result.columns[column] = value
 	if not _wet_by.has(column): _wet_by[column] = _arm

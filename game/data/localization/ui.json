@@ -27,6 +27,10 @@
   "en": "Quick save",
   "de": "Schnellspeichern"
  },
+ "ACTION_RIFTWEAVE": {
+  "en": "Riftweave",
+  "de": "Rissgeflecht"
+ },
  "ACTION_SIT": {
   "en": "Sit",
   "de": "Sitzen"
@@ -1918,5 +1922,37 @@
  "WORLD_BROKEN_IDENTITY": {
   "en": "World identity does not match its folder.",
   "de": "Die Weltidentität passt nicht zu ihrem Ordner."
+ },
+ "TOOL_MODE_DIG": {
+  "en": "Dig",
+  "de": "Graben"
+ },
+ "WHEEL_SUB_DIG": {
+  "en": "Dig a tunnel into a wall or the ground",
+  "de": "Gräbt einen Tunnel in Wand oder Boden"
+ },
+ "TOOL_DIG_WIDTH": {
+  "en": "Width %s m",
+  "de": "Breite %s m"
+ },
+ "TOOL_DIG_SLOPE": {
+  "en": "Slope",
+  "de": "Gefälle"
+ },
+ "TOOL_DIG_NOTHING": {
+  "en": "Nothing to dig there: the floor lies in the air",
+  "de": "Dort ist nichts zu graben: der Boden liegt in der Luft"
+ },
+ "TOOL_DIG_LEVEL": {
+  "en": "Level",
+  "de": "Eben"
+ },
+ "TOOL_DIG_UP": {
+  "en": "Up %s m per 0.5 m",
+  "de": "Aufwärts %s m je 0,5 m"
+ },
+ "TOOL_DIG_DOWN": {
+  "en": "Down %s m per 0.5 m",
+  "de": "Abwärts %s m je 0,5 m"
  }
 }

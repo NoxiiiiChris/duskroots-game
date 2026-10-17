@@ -29,12 +29,14 @@ const TRUDGE_BIOMES := ["snow","swamp"]
 const TRUDGE_MATERIALS := ["snow"]
 
 static func at(world: GeneratedWorld, position: Vector3) -> String:
-	# A tunnel's floor is plain dry ground whatever lies on the land above it.
-	if world.ground.roofed(position): return ""
 	var column := TerrainEdits.column_at(position.x,position.z)
 	# The water model's water (TerrainWater, A4.8): a filled pit wades like a
-	# shore, lava like a pond, a course's flowing water like any stream.
-	var liquid: Variant = world.ground.liquid_at(column)
+	# shore, lava like a pond, a course's flowing water like any stream. A
+	# tunnel's floor has only the tunnel's liquid (whatever lies on the land
+	# above it): else it is plain dry ground.
+	var roofed := world.ground.roofed(position)
+	var liquid: Variant = world.ground.hollow_liquid(position) if roofed else world.ground.liquid_at(column)
+	if roofed and liquid==null: return ""
 	if liquid!=null:
 		var flags := (liquid as Vector4i).z
 		if flags&TerrainWater.FLAG_LAVA: return "pond"
@@ -102,7 +104,7 @@ static func on_paving(world: GeneratedWorld, position: Vector3) -> bool:
 ## Water surface height over `position` (NAN without water): a lake's or a
 ## pool's, and a brook's over its bed (TerrainContourStream.surface).
 static func water_level(world: GeneratedWorld, position: Vector3) -> float:
-	if world.ground.roofed(position): return NAN
+	if world.ground.roofed(position): return _hollow_level(world,position,false)
 	var column := TerrainEdits.column_at(position.x,position.z)
 	var liquid: Variant = world.ground.liquid_at(column)
 	var water: int = world.authority.water(column)
@@ -120,10 +122,22 @@ static func water_level(world: GeneratedWorld, position: Vector3) -> float:
 ## Surface height of the lava over `position` (NAN without lava): a lava
 ## pool's or course's of the water model, a lava stream's over its bed.
 static func lava_level(world: GeneratedWorld, position: Vector3) -> float:
-	if world.ground.roofed(position): return NAN
+	if world.ground.roofed(position): return _hollow_level(world,position,true)
 	var liquid: Variant = world.ground.liquid_at(TerrainEdits.column_at(position.x,position.z))
 	if liquid!=null:
 		var value: Vector4i = liquid
 		return TerrainContourStream.surface(value.x) if value.z&TerrainWater.FLAG_LAVA else NAN
 	var cell := world.cell_at(position.x,position.z)
 	return TerrainContourStream.surface(int(cell.level)) if TerrainAsh.live_lava(world,cell) else NAN
+
+## The surface (m) of the tunnel's water (lava: true, its lava) a body at
+## `position` stands in, NAN without: a pool's own level, a course's water
+## over its floor as a stream's over its bed; a full hollow's at its ceiling
+## (the level the model keeps may stand above it).
+static func _hollow_level(world: GeneratedWorld, position: Vector3, lava: bool) -> float:
+	var liquid: Variant = world.ground.hollow_liquid(position)
+	if liquid==null or (((liquid as Vector4i).z&TerrainWater.FLAG_LAVA)!=0)!=lava: return NAN
+	var value: Vector4i = liquid
+	var ceiling := float(world.ground.hollow_at(position)[1])*TerrainEdits.STEP_METRES
+	if value.z&TerrainWater.FLAG_POOL and not lava: return minf(float(value.x)*TerrainEdits.STEP_METRES,ceiling)
+	return minf(TerrainContourStream.surface(value.x),ceiling)

@@ -80,11 +80,17 @@ func charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> Str
 ## At most FX_COLUMNS evenly spread columns per stroke.
 const FX_COLUMNS := 28
 
-func effects(result: Dictionary, fit: String) -> void:
+## `below`: further columns that burst at their own step instead of their
+## top ({column: step}; Graben's new hollows on their floors).
+func effects(result: Dictionary, fit: String, below: Dictionary = {}) -> void:
 	var pool: PixelParticles = tool.app.particles if tool.app!=null else null
 	if pool==null: return
 	var matter: Dictionary = result.get("matter",{})
-	var changed: Array = result.changed
+	var changed: Array = (result.changed as Array).duplicate()
+	var listed := {}
+	for column: Vector2i in changed: listed[column] = true
+	for column: Vector2i in below:
+		if not listed.has(column): changed.append(column)
 	var own := changed.size()
 	var removed: Array = []
 	for id: String in matter.get("dissolved",{}):
@@ -96,7 +102,8 @@ func effects(result: Dictionary, fit: String) -> void:
 		var scale := clampf(6.0/sqrt(float(own)),0.35,1.0)
 		for index in range(0,own,every):
 			var column: Vector2i = changed[index]
-			var top := Vector3((column.x+0.5)*TerrainEdits.COLUMN_METRES,float(tool.world.authority.height(column))*TerrainEdits.STEP_METRES+0.05,
+			var step := int(below[column]) if below.has(column) else tool.world.authority.height(column)
+			var top := Vector3((column.x+0.5)*TerrainEdits.COLUMN_METRES,float(step)*TerrainEdits.STEP_METRES+0.05,
 				(column.y+0.5)*TerrainEdits.COLUMN_METRES)
 			if fit=="fill" or (fit=="level" and not built.is_empty() and removed.is_empty()):
 				pool.emit("place",top,built if not built.is_empty() else [Color("c8b890")],scale)

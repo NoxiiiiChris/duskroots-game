@@ -1,0 +1,64 @@
+{
+ "texels": [
+  700,
+  307
+ ],
+ "screen_pixels_per_texel": 2,
+ "panel_screen": {
+  "x": 20,
+  "size": [
+   1400,
+   614
+  ]
+ },
+ "segments": [
+  {
+   "id": 1,
+   "texels": 299
+  },
+  {
+   "id": 2,
+   "texels": 9
+  },
+  {
+   "id": 3,
+   "texels": 8
+  },
+  {
+   "id": 4,
+   "texels": 11
+  },
+  {
+   "id": 5,
+   "texels": 9
+  },
+  {
+   "id": 6,
+   "texels": 6
+  },
+  {
+   "id": 7,
+   "texels": 299
+  },
+  {
+   "id": 8,
+   "texels": 10
+  },
+  {
+   "id": 9,
+   "texels": 7
+  },
+  {
+   "id": 10,
+   "texels": 9
+  },
+  {
+   "id": 11,
+   "texels": 5
+  },
+  {
+   "id": 12,
+   "texels": 7
+  }
+ ]
+}

@@ -36,6 +36,15 @@ func hollow_at(position: Vector3) -> PackedInt32Array:
 func roofed(position: Vector3) -> bool:
 	return not hollow_at(position).is_empty()
 
+## The liquid in the tunnel a body with its feet at `position` stands in
+## (TerrainWater.below_at, A4.8 underground water: Vector4i), null for none
+## (also on open ground: liquid_at answers there).
+func hollow_liquid(position: Vector3) -> Variant:
+	if world.water==null or world.water.below.is_empty(): return null
+	var span := hollow_at(position)
+	if span.is_empty(): return null
+	return world.water.below_at(TerrainEdits.column_at(position.x,position.z),span[0])
+
 static func create(owner: GeneratedWorld) -> WorldGround:
 	var result := WorldGround.new()
 	result.world = owner
@@ -153,11 +162,12 @@ func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 ## Inside lava: a generated lava stream or lake that still carries it, or a
 ## course of lava (TerrainWater), within TerrainAsh.HEAT_HEIGHT above it.
 func lava_at(position: Vector3) -> bool:
-	if roofed(position): return false
-	var value: Variant = liquid_at(TerrainEdits.column_at(position.x,position.z))
+	var roof := roofed(position)
+	var value: Variant = hollow_liquid(position) if roof else liquid_at(TerrainEdits.column_at(position.x,position.z))
 	if value!=null and (value as Vector4i).z&TerrainWater.FLAG_LAVA:
 		return position.y<=TerrainContourStream.surface((value as Vector4i).x)+TerrainAsh.HEAT_HEIGHT
-	return TerrainAsh.burns(world,world.cell_at(position.x,position.z),position.y)
+	# Under a roof only the tunnel's own lava burns.
+	return not roof and TerrainAsh.burns(world,world.cell_at(position.x,position.z),position.y)
 
 ## Lava ground at x, z at any height (creatures that burn keep out of it).
 func lava_cell(x: float, z: float) -> bool:

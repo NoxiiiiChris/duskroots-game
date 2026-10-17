@@ -27,9 +27,15 @@ const PIECE_LISTS: Array[String] = [TEMPLATE,BUILDS,FURNISH]
 ## Layers only building needs: skipped while dissolving.
 const DISSOLVE_IDLE: Array[String] = [MATERIAL,BUILDS,FURNISH]
 
+## Layers digging leaves without effect: skipped while Graben is chosen
+## (user 2026-10-10; its width and slope are set by the size keys and the
+## mouse wheel, rift-tool.md §4.2 row "Graben").
+const DIG_IDLE: Array[String] = [TEMPLATE,MATERIAL,BUILDS,FURNISH]
+
 const SHAPE := "shape"
 const DISSOLVE := "dissolve"
-const WORKS: Array[String] = [SHAPE,DISSOLVE]
+const DIG := "dig"
+const WORKS: Array[String] = [SHAPE,DISSOLVE,DIG]
 ## Today's attack and the four focus forms A6 brings (shown dimmed until then).
 const STRIKE := "strike"
 const FORMS: Array[String] = [STRIKE,"blade","force","thread","shard"]
@@ -93,15 +99,17 @@ func selected(id: String) -> String:
 func index_of(id: String) -> int:
 	return maxi(0,entries(id).find(selected(id)))
 
-## What the use button does: "shape" or "dissolve" in Bauen, else the mode.
+## What the use button does: "shape", "dissolve" or "dig" in Bauen, else the mode.
 func action() -> String:
 	if mode_id()!=BUILD: return mode_id()
-	return DISSOLVE if str(chosen.get(WORK,SHAPE))==DISSOLVE else SHAPE
+	var work := str(chosen.get(WORK,SHAPE))
+	return work if work in WORKS else SHAPE
 
 ## False for a layer that does nothing right now; it stays in place, dimmed,
 ## and the layer switch skips it.
 func usable(id: String) -> bool:
 	if id in idle or entries(id).is_empty(): return false
+	if id in DIG_IDLE and action()==DIG: return false
 	return not (id in DISSOLVE_IDLE and action()==DISSOLVE)
 
 func touch() -> void:

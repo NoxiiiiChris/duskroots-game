@@ -53,8 +53,8 @@ TAKEN = {
 RING_OPEN = {"shape": 3, "dissolve": 2, "fight": 3, "body": 2, "bind": 2, "resonance": 2}
 SELECTED = "shape.layers"
 
-INDEX = json.loads((UI / "ability_icons/v4/index.json").read_text())
-ATLAS = Image.open(UI / "ability_icons/v4/ability_icons.png").convert("RGBA")
+INDEX = json.loads((UI / "ability_icons/v5/index.json").read_text())
+ATLAS = Image.open(UI / "ability_icons/v5/ability_icons.png").convert("RGBA")
 SOCKET = Image.open(UI / "mode_wheel/v1/socket.png").convert("RGBA")
 CHOSEN = Image.open(UI / "mode_wheel/v1/chosen.png").convert("RGBA")
 HUB = Image.open(UI / "mode_wheel/v1/hub.png").convert("RGBA")

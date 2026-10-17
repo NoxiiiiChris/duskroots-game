@@ -138,6 +138,7 @@ func _ready() -> void:
 	# A cave's rock carries none of the overworld's props.
 	if cave==null: runtime.prop_plan = WorldPropPlan.create(runtime.seed,props,runtime.generator)
 	authority = TerrainEditAuthority.create(edits,TerrainNaturalField.create(runtime.generator))
+	if cave!=null: authority.yield_cap = TerrainEditAuthority.CAVE_YIELD_STEPS
 	authority.blocked = prop_field.blocks
 	authority.prop_keys = prop_field.keys_on
 	authority.prop_info = prop_field.prop_info

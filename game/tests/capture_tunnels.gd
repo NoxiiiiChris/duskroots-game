@@ -15,6 +15,11 @@ extends SceneTree
 ##                    light) the figure walks into a long corridor: walk_0
 ##                    before the mouth, then walk_<columns in>, drawn with
 ##                    the game's own tunnel view and light (no cut, no lamp)
+##   --stage=dig, --stage=cave_dig  (package 3: the tool Graben, driven by
+##                    the real pointer) dig_aim (the crystal on the wall),
+##                    dig_drag (a corridor's preview, sloping down), dig_done,
+##                    dig_chamber (a closed loop's preview), dig_chamber_done;
+##                    "_lit": the same under the plain review lamp
 ## Usage: Godot --path game --script res://tests/capture_tunnels.gd -- --stage=<stage> [--biome=<biome>]
 ## Writes artifacts/tunnels/<shot>.png (1280x800).
 
@@ -63,6 +68,19 @@ const LIGHT_AT := 5
 const LIGHT_LIFT := 1.4
 const LIGHT_RANGE := 9.0
 const LIGHT_ENERGY := 1.6
+## Graben's shots: the aim's height on the wall (m), the corridor's length
+## and the chamber's side (columns), the chamber's offset beside the first
+## corridor (columns), frames the pointer is held for.
+const DIG_AIM_LIFT := 1.2
+const DIG_LENGTH := 10
+const DIG_CHAMBER := 6
+const DIG_CHAMBER_AWAY := 9
+const DIG_POINT_FRAMES := 40
+## Graben's shots: the figure stands DIG_ASIDE columns to one side of the
+## first wall, the corridor and the chamber start DIG_CORRIDOR_AWAY and
+## DIG_CHAMBER_AWAY columns to the other.
+const DIG_ASIDE := 6
+const DIG_CORRIDOR_AWAY := 5
 
 var app: Node
 var world: GeneratedWorld
@@ -109,7 +127,7 @@ func run() -> void:
 		push_error("No rift found")
 		quit(1)
 		return
-	prefix = stage+"_" if stage.ends_with("_walk") else ""
+	prefix = stage+"_" if stage.ends_with("_walk") or stage=="cave_dig" else ""
 	if stage=="surface": await _surface(rift)
 	elif stage=="surface_walk":
 		var cliff := await _cliff(rift,WALK_LENGTH-1)
@@ -117,6 +135,12 @@ func run() -> void:
 	elif stage=="cave_walk":
 		var hall := await _hall(rift)
 		if not hall.is_empty(): await _walk(hall.wall,hall.dir,hall.level)
+	elif stage=="dig":
+		var face := await _cliff(rift,LENGTH-1)
+		if not face.is_empty(): await _dig_shots(face.wall,face.dir,face.level)
+	elif stage=="cave_dig":
+		var room := await _hall(rift)
+		if not room.is_empty(): await _dig_shots(room.wall,room.dir,room.level)
 	else: await _cave(rift)
 	quit(0)
 
@@ -366,12 +390,87 @@ func _visit(centre: Vector2, level: int) -> void:
 	while Time.get_ticks_msec()<deadline:
 		app.player.position = target
 		app.player.velocity = Vector3.ZERO
+		# A teleport: the physics body comes along at once (performance.md
+		# section 8, rule 10).
+		if app.player.is_inside_tree(): ActorContact.hold_body(app.player)
 		app.last_safe_position = target
 		space.set_focus(target)
 		await physics_frame
 		if space.runtime.settled() and space.jobs_idle() and space.edits_settled(): break
 	app.player.fall_watch.forget()
 	app.player.set_physics_process(true)
+
+## Graben through the tool itself: the pointer held on the wall's face, a
+## corridor dragged toward a point DIG_LENGTH columns in with the slope one
+## step down, then a closed loop for a chamber.
+func _dig_shots(wall: Vector2i, dir: Vector2i, level: int) -> void:
+	# The figure stands aside of the walls it aims at: the depth view hides a
+	# band round it, and every work aims through what the view hides.
+	var across := Vector2i(-dir.y,dir.x)
+	var front := wall-dir*STAND
+	var stand := front-across*DIG_ASIDE
+	await _stand(stand,level)
+	level = world.authority.height(stand)
+	_clear((Vector2(stand)+Vector2(0.5,0.5))*COLUMN)
+	wall = _wall_from(front+across*DIG_CORRIDOR_AWAY,dir,level)
+	var tool: RiftTool = app.tool
+	tool.show()
+	tool.aimer.pointer = RiftToolAim.Pointer.HELD
+	tool.set_action(ModeWheel.DIG)
+	var face := (Vector2(wall)+Vector2(0.5,0.5)-Vector2(dir)*0.5)*COLUMN
+	await _point(Vector3(face.x,float(level)*STEP+DIG_AIM_LIFT,face.y))
+	print("dig aim ",tool.digger.aim.get("column")," floor ",tool.digger.aim.get("floor")," wall ",tool.digger.aim.get("wall"))
+	await _shoot("dig_aim")
+	tool._begin()
+	tool.digger.adjust_slope(-1)
+	await _point(_on_floor(wall+dir*DIG_LENGTH,level))
+	print("dig plan ",tool.digger.plan().size()," columns, ",tool.digger.slope_text())
+	await _shoot("dig_drag")
+	var started := Time.get_ticks_usec()
+	tool._end()
+	print("dig result ",tool.last_result.get("ok")," ",tool.last_result.get("reason")," hollowed ",(tool.last_result.get("hollowed",[]) as Array).size(),
+		" submit ",(Time.get_ticks_usec()-started)/1000.0," ms")
+	await _settle()
+	print("edit latency ",world.rebuilds.last_edit_latency_ms," ms")
+	await _shoot("dig_done")
+	var lamp := _light(wall+dir*LIGHT_AT,level)
+	await _shoot("dig_done_lit")
+	lamp.hide()
+	# The chamber starts on the same cliff or hall wall, beside the corridor.
+	var corner := _wall_from(front+across*DIG_CHAMBER_AWAY,dir,level)
+	var side_face := (Vector2(corner)+Vector2(0.5,0.5)-Vector2(dir)*0.5)*COLUMN
+	await _point(Vector3(side_face.x,float(level)*STEP+DIG_AIM_LIFT,side_face.y))
+	print("chamber aim ",tool.digger.aim.get("column")," floor ",tool.digger.aim.get("floor")," wall ",tool.digger.aim.get("wall"))
+	tool._begin()
+	# The loop runs back toward the figure, in reach.
+	var back := -across
+	var loop: Array[Vector2i] = []
+	for along in range(DIG_CHAMBER): loop.append(corner+dir*along)
+	for side in range(1,DIG_CHAMBER): loop.append(corner+dir*(DIG_CHAMBER-1)+back*side)
+	for along in range(DIG_CHAMBER-2,-1,-1): loop.append(corner+dir*along+back*(DIG_CHAMBER-1))
+	for side in range(DIG_CHAMBER-2,0,-1): loop.append(corner+back*side)
+	tool.path = loop
+	await _point(_on_floor(loop[-1],int(tool.base_level)))
+	print("chamber ",tool.digger.chamber()," ",tool.digger.plan().size()," columns")
+	await _shoot("dig_chamber")
+	tool._end()
+	print("chamber result ",tool.last_result.get("ok")," ",tool.last_result.get("reason"))
+	await _settle()
+	await _shoot("dig_chamber_done")
+	lamp.position = _on_floor(corner+dir*(DIG_CHAMBER/2)-across*(DIG_CHAMBER/2),level)+Vector3.UP*LIGHT_LIFT
+	lamp.show()
+	await _shoot("dig_chamber_done_lit")
+
+## The middle of a column's floor at `level` (world metres).
+static func _on_floor(column: Vector2i, level: int) -> Vector3:
+	return Vector3((column.x+0.5)*COLUMN,float(level)*STEP,(column.y+0.5)*COLUMN)
+
+## Holds the pointer over a world point and lets the tool aim.
+func _point(at: Vector3) -> void:
+	# The camera may still move: the point is held on the screen anew each frame.
+	for i in range(DIG_POINT_FRAMES):
+		(app.tool as RiftTool).aimer.held_at = app.camera.unproject_position(at)
+		await process_frame
 
 func _shoot(shot: String) -> void:
 	for i in range(SETTLE_FRAMES): await process_frame
