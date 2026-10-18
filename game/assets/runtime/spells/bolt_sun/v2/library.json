@@ -1,0 +1,208 @@
+{
+ "schema_version": 2,
+ "character": "bolt_sun",
+ "version": "v2",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_96",
+ "kind": "bolt",
+ "element": "sun",
+ "frame_size": [
+  256,
+  192
+ ],
+ "pivot": [
+  128,
+  96
+ ],
+ "pixel_size": 0.0079,
+ "texel": 2,
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "fly": true,
+  "aura": true,
+  "spark_a": false,
+  "spark_b": false,
+  "launch": false
+ },
+ "timing_ms": {
+  "fly": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "aura": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "spark_a": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "spark_b": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "launch": [
+   100,
+   100,
+   100,
+   100,
+   100
+  ]
+ },
+ "height_px": {
+  "fly": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "aura": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "spark_a": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "spark_b": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "launch": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "fly": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "aura": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "spark_a": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "spark_b": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "launch": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "events": {},
+ "frame_semantics": {
+  "fly": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4",
+   "pose_5"
+  ],
+  "aura": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4",
+   "pose_5"
+  ],
+  "spark_a": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3"
+  ],
+  "spark_b": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3"
+  ],
+  "launch": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4"
+  ]
+ },
+ "pose_style": {
+  "fly": "neutral",
+  "aura": "neutral",
+  "spark_a": "neutral",
+  "spark_b": "neutral",
+  "launch": "neutral"
+ },
+ "phases": {},
+ "runtime": {
+  "spark_clips": [
+   "spark_a",
+   "spark_b"
+  ],
+  "spark_step_m": [
+   0.3,
+   0.7
+  ],
+  "spark_side_m": 0.12,
+  "aura_clip": "aura",
+  "aura_alpha": 0.5,
+  "launch_clip": "launch",
+  "note": "fly: the core with its comet tail (ElementBolt; the pivot is the core's middle); aura: a sprite just behind it, drawn half transparent; spark_a/b: loose sparks set down in turn every spark_step_m (a fixed sequence within the range) up to spark_side_m beside the path, each played once where it was left; launch: once at the hand as the bolt leaves it"
+ }
+}

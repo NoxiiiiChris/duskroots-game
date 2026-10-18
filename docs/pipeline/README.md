@@ -1100,6 +1100,46 @@ squashes the others (the round 2 page did, `preview.py` now sizes each cell by i
 or smoke reads as a stone, a checkerboard of it reads as haze; Blender batches spoil the performance contact's
 readings: read the board's locks before a heavy batch.
 
+## Spell effects, feel pass 2 (spells v1, 2026-10-18)
+
+The user's playtest of 2026-10-18 rejected the shader-card fire breath, Erdstoß, Bruchwelle and the bolts' trail
+puffs ("look like snakes, not real pixel-art VFX of indie classics") and gave references
+(`~/Downloads/4b4e5e95992d5d5514909f386e303c6e.jpg`, Rappenem's "how to draw a pixel art flame": base shape,
+sub-shapes, three glow layers, darker shade, colour variation, sparks; `930cf1b7…`, `c8fbce3a…`: Rappenem's spell
+sheets, the fire-breath plume, comets, explosions with smoke and debris; `719d112f…`: projectile trails;
+`8154cdd1…`: painted fire, splash, rock). Decided: fire and earth become Blender flipbooks the game composes
+(this kit), lightning and shield stay geometry (the game). Review pages `~/Downloads/Inspo/spells/feel2_r1/`,
+`feel2_r2/` (`zusammengesetzt.html` plays everything as the game would, `einzelclips.html` every clip in eight
+directions). The user's picks (AskUserQuestion, 2026-10-18): the bolt trail **A** (a short comet tail in the fly
+clip and loose sparks, over a long tail breaking up alone), Erdstoß's stone **with veins of earth light**,
+Glutatem "passt so", the rift smoke and the rim dust "passt"; art gate of round 2: "Ja, exportieren".
+
+| Part | How |
+|---|---|
+| Billows | `billow.py`: a cauliflower of lobes, each hottest (or lit) in its own middle, so the post bands every lobe into its own layers; flame tongues, embers, sprays. New post classes (`look.py`): FIRE (heat bands, a line where a nearer lobe overlaps), FUME / FUME_THIN (warm smoke lit from above in the element's dark ground tones; the thin one a checkerboard without edge), CLOUD / CLOUD_THIN (dust in the element's middle tones), ROCK (stone whose shadow reaches the element's dark ground tone) |
+| Shade | a per-vertex `shade` in `geom.Mesh` darkens a lit part (dirt at a spike's foot, strata); the data render writes light × (1 − shade). The class code is G = class × 8 / 255 (32 classes). Both leave package 3's renders bit-identical (checked on impact_earth hit, bolt_frost and bolt_flame fly and trail) |
+| Glutatem | `glutatem/v1/` (`breath.py`): frame 360 × 288, the hands at (180, 192); `tongue` (6, loop: a white-hot jet cone with licks and billows riding out, 1.25 m), `ball_a/b/c` (10, once: a fire ball growing from a white-hot knot over yellow and orange billows to red, its top lobes cooling to dark red smoke that rises and goes thin, sparks). `runtime`: `fire_heats`, the tongue and ball clips and the stream the user approved (two balls a beat, 0.7 s travel from 0.25 m to 2.6 m eased out, ±25°, each ball drawn in the direction nearest its heading, sorted by ground point, the newer on top) |
+| Erdstoß | `erdstoss_spikes/v2/` (`thrust.py`): frame 256 × 224, the ground centre at (128, 168); `spike_a/b/c` (10, once; phases crack [0], rise [1, 2], stand [3–6], crumble [7–9], the blow at rise[0]): faceted ROCK spikes with a shoulder and a chipped point, dirt at the foot, strata, one darker stone, veins of earth light flaring on the rise and fading as they stand, an overshoot on the rise, thrown stones, dust bursting and rolling out; `cracks` (6, once, 100, 100, 1600, 300, 300, 300 ms): a pit and six cracks with branches and a lit lip, upturned plates |
+| Riss-Rauch | `rift_smoke/v1/` (`smoke.py`): frame 288 × 304, the ground point at (144, 240); `burst` (11, once, the last three 200 ms): a star of rift light and a short column where the line strikes, sparks, a dark teal cloud lit cyan from inside, rolling out and rising into a column, motes, thinning |
+| Bruchwelle | `break_dust/v1/` (`smoke.py`): frame 224 × 208, the ground point at (112, 160); `burst_a` (broad), `burst_b` (tall) (8, once): a crack bursting, stones flying, a dust plume leaning outward, rolling out, thinning |
+| Bolts | `bolt_<element>/v2/` (`comets.py`): frame 256 × 192, the core's middle at (128, 96) (the pivot in library.json; MobProjectile.ANCHOR fixed v1's 48, 64); `fly` (6, loop: package 3's core with a comet tail of its matter 3.2 core radii long, its end breaking into bits), `aura` and `launch` (package 3's, in the larger frame), `spark_a`, `spark_b` (5, once: a loose spark of the element). The trail puffs (`trails.py`) and the flight page (`flight.py`) are gone; `compose.py`'s bolt scene replaces the page. `runtime`: `spark_clips`, `spark_step_m` [0.3, 0.7], `spark_side_m` 0.12, `aura_clip`, `aura_alpha` 0.5, `launch_clip`; flame: `fire_heats` |
+| Review | `compose.py`: one page playing every scene as the game would (the caster's cast clips, hands from hands.json, the stream, the clusters, the rim, the bolt at 14 m/s), the view following each scene |
+
+Every library ships packed sprite sheets (6s schema). Approved v1 libraries stay in place; the bolts' and spikes'
+v1 is backed up in `~/Desktop/Duskroot_Archive/2026-10-18_spells_v1_bolts_and_spikes_before_feel_pass_2.zip`.
+
+Lessons: a single round lump of smoke or dust reads as a stone; a cluster of small lobes, the thin ones drawn as a
+checkerboard without an edge, reads as a cloud. A stream of sprites leaves gaps near the hand if they start small
+and fast: a long jet at the hand and two balls a beat close it. A review page must follow its scene: targets 6 m
+ahead fall off a canvas centred on the caster.
+
+```text
+uv run --with pillow --with numpy python tools/blender_pixel/spells/build.py glutatem erdstoss_spikes rift_smoke break_dust bolt_<element> ... --jobs 4
+uv run --with pillow --with numpy python tools/blender_pixel/spells/compose.py <out.html> build/spells
+uv run --with pillow --with numpy python tools/blender_pixel/spells/export.py bolt_<element> ... erdstoss_spikes --version v2
+uv run --with pillow --with numpy python tools/blender_pixel/spells/export.py glutatem rift_smoke break_dust --version v1
+```
+
 ## World contact of every mob (`ActorContact`, user 2026-10-01)
 
 Work package 2 of the world-contact work (alpha plan, [creatures §8.2](../../Documentation/plan/creatures.md)), committed

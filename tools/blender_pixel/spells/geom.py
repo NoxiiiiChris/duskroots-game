@@ -9,7 +9,9 @@ interpolation). A mesh carries what the data render (render.py) writes and the p
 - per triangle `view`: how much the heat falls off toward the silhouette (0: none, 1: heat times facing), so a
   round glowing body reads hot in its middle from every side;
 - per triangle `lit`: 1 = the pixel takes the toon light of the render rig instead of its heat (solid matter:
-  ice faces, rock, leaves).
+  ice faces, rock, leaves);
+- per vertex `shade` (0..1): how much darker a lit part is there than its light alone (dirt at a rock's foot,
+  strata, a darker stone); 0 everywhere leaves the toon light as it is.
 
 Object space: +Z up, flight (and facing) toward -Y, master metres, the effect's middle at the origin (a bolt) or
 its ground centre at the origin (an impact). The render rig's 25 degree camera and eight directions turn it.
@@ -36,10 +38,12 @@ class Mesh:
     view: list = field(default_factory=list)
     lit: list = field(default_factory=list)
     smooth: list = field(default_factory=list)
+    shade: list = field(default_factory=list)
 
-    def vert(self, co, heat: float = 0.0) -> int:
+    def vert(self, co, heat: float = 0.0, shade: float = 0.0) -> int:
         self.verts.append(tuple(float(c) for c in co))
         self.heat.append(float(heat))
+        self.shade.append(float(shade))
         return len(self.verts) - 1
 
     def tri(self, a: int, b: int, c: int, cls: int, view: float = 0.0, lit: bool = False,
@@ -64,10 +68,11 @@ class Mesh:
         self.view += other.view
         self.lit += other.lit
         self.smooth += other.smooth
+        self.shade += other.shade
 
     def transformed(self, matrix, offset=(0.0, 0.0, 0.0)) -> "Mesh":
         out = Mesh(heat=list(self.heat), tris=list(self.tris), cls=list(self.cls), view=list(self.view),
-                   lit=list(self.lit), smooth=list(self.smooth))
+                   lit=list(self.lit), smooth=list(self.smooth), shade=list(self.shade))
         v = np.asarray(self.verts, dtype=float).reshape(-1, 3) @ np.asarray(matrix, dtype=float).T
         out.verts = [tuple(p) for p in v + np.asarray(offset, dtype=float)]
         return out
