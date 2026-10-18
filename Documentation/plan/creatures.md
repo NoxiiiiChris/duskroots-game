@@ -74,7 +74,11 @@ built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-0
 rigs and all clips are approved and exported as runtime v1 (with the web lump and the rock splinters as small
 figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is built (2026-10-10:
 actors, minds, the key-ramp swap, cave spawns; brief, "The game package as built"; the user's play test is open).
-The cave space and the spawn sites belong to the cave package.
+The cave space and the spawn sites belong to the cave package. The spawn sites were decided and built on
+2026-10-16 (plan/world.md §3.2 row "Caves: creature spawn sites"; brief, "Spawn sites"): the warden's chamber
+in the deepest hall of a medium and a hard cave (protected placeholder pillars; an element whose warden is not
+built leaves it empty), the arrival hall as a shelter, light keeping the Hohlspinne's sites empty, the Erzknacker
+moving to another vein, and slimes of the rift's element in every cave (always there, their level by the rift).
 
 ### 8.1b Twelve new wild creatures (user 2026-10-16)
 
