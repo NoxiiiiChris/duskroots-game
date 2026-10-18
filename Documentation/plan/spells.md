@@ -201,6 +201,16 @@ the spells already have a JSON source and behaviour inside resources breaks
 - **Projectiles**: `MobProjectile` gets a hit side (the player, or creatures
   through `WorldImpacts.bystanders`) instead of a parallel class; `ElementBolt`
   is its subclass with the core per element.
+- **Presentation** (user 2026-10-18: extends cleanly, no monolithic classes):
+  one `SpellFx` per caster owns a presenter per kind under
+  `presentation/spells/` (`LineSpellFx`, `ShieldSpellFx`, `ConeSpellFx`,
+  `RingSpellFx`, `AreaSlamSpellFx`), made on first use; each owns its nodes,
+  sounds and tuning. `SpellSound` holds only the playback and loop mechanics
+  (keys carry the caster's id), `SpellBubbleMesh` the bubble mesh and its
+  passes. `SpellSprites` keeps the pool, playback and burning marks; its
+  `BoltTrailFx` follows bolts. Kinds keep gameplay and library preparation and
+  reach their presenter only through `magic.fx`. A new kind adds its class
+  (SpellKinds) and, when it shows something new, its presenter.
 - **Rissschild**: one hook in `WorldImpacts._hit_player` (block, parry) and one
   in `MobProjectile` (send back). This touches the hit route: a Codex second
   opinion before it is built, and the creature-architecture cautions (hit

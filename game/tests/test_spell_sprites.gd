@@ -72,13 +72,13 @@ func _check_data() -> void:
 			"the %s bolt carries its trail, its looping half see-through aura and its launch" % element)
 		var impact := _data(BoltSpell.IMPACT_ROOT % element)
 		var hit: Dictionary = impact.get("runtime",{})
-		check((impact.get("timing_ms",{}) as Dictionary).has(SpellSprites.HIT_CLIP) and (impact.get("timing_ms",{}) as Dictionary).has(str(hit.get("mark_clip","")))
+		check((impact.get("timing_ms",{}) as Dictionary).has(BoltTrailFx.HIT_CLIP) and (impact.get("timing_ms",{}) as Dictionary).has(str(hit.get("mark_clip","")))
 			and float(hit.get("hit_height_m",0.0))>0.0,"the %s impact carries its hit and its mark" % element)
 	var heats: Array = _data(BoltSpell.IMPACT_ROOT % "flame").get("runtime",{}).get(AncientLook.FIRE_HEATS_KEY,[])
 	check(heats.size()==AncientLook.FIRE_SHADER_HEATS,"the flame's impact carries its heats for the fire pair")
-	var spikes := _data(AreaSlamSpell.SPIKES_ROOT)
+	var spikes := _data(AreaSlamSpellFx.SPIKES_ROOT)
 	var delay := SpellBook.spec("earth_thrust").value("blow_delay_s")
-	for clip: String in AreaSlamSpell.SPIKE_CLIPS:
+	for clip: String in AreaSlamSpellFx.SPIKE_CLIPS:
 		var rise: Array = spikes.get("phases",{}).get(clip,{}).get("rise",[])
 		var timing: Array = spikes.get("timing_ms",{}).get(clip,[])
 		var to_rise := -1.0
@@ -86,14 +86,14 @@ func _check_data() -> void:
 			to_rise = 0.0
 			for frame in range(int(rise[0])): to_rise += float(timing[frame])/1000.0
 		check(delay>0.0 and is_equal_approx(delay,to_rise),"Erdstoß's blow lands as %s rises (%.2f s)" % [clip,to_rise])
-	check((spikes.get("timing_ms",{}) as Dictionary).has(AreaSlamSpell.CRACKS_CLIP),"Erdstoß's library carries its cracks")
+	check((spikes.get("timing_ms",{}) as Dictionary).has(AreaSlamSpellFx.CRACKS_CLIP),"Erdstoß's library carries its cracks")
 
 func _check_spots() -> void:
 	var centre := Vector3(2.0,0.5,3.0)
-	var spots := AreaSlamSpell.spike_spots(centre,Vector3(0.0,0.0,-2.0))
-	check(spots.size()==1+AreaSlamSpell.RING_COUNT and spots[0]==centre,"a cluster in the middle first, then the ring")
+	var spots := AreaSlamSpellFx.spike_spots(centre,Vector3(0.0,0.0,-2.0))
+	check(spots.size()==1+AreaSlamSpellFx.RING_COUNT and spots[0]==centre,"a cluster in the middle first, then the ring")
 	var ring := spots.slice(1)
-	check(ring.all(func(spot: Vector3) -> bool: return is_equal_approx(spot.distance_to(centre),AreaSlamSpell.RING_M) and is_equal_approx(spot.y,centre.y)),
+	check(ring.all(func(spot: Vector3) -> bool: return is_equal_approx(spot.distance_to(centre),AreaSlamSpellFx.RING_M) and is_equal_approx(spot.y,centre.y)),
 		"the ring stands RING_M round the middle")
 	check((spots[1]-centre).normalized().is_equal_approx(Vector3(0.0,0.0,-1.0)),"the ring starts along the heading")
 
@@ -104,8 +104,8 @@ func _check_pool() -> void:
 	var sprites := SpellSprites.of(world,loader)
 	check(sprites!=null and SpellSprites.of(world,loader)==sprites and SpellSprites.of(null,loader)==null,"one per world, none without one")
 	var impact := BoltSpell.IMPACT_ROOT % "frost"
-	check(sprites.play(impact,SpellSprites.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED) and sprites.playing()==1,"a clip plays")
-	var hit := _shown(sprites,SpellSprites.HIT_CLIP)
+	check(sprites.play(impact,BoltTrailFx.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED) and sprites.playing()==1,"a clip plays")
+	var hit := _shown(sprites,BoltTrailFx.HIT_CLIP)
 	var material := hit[0].material_override as ShaderMaterial if hit.size()==1 else null
 	check(material!=null and material.shader==SpellSprites.SHADER and int(material.get_shader_parameter("depth_mode"))==SpellSprites.Depth.GROUNDED
 		and material.get_shader_parameter("frame_texture") is Texture2D,"unshaded, sorted at its base, reading the frame shown")
@@ -127,13 +127,13 @@ func _check_pool() -> void:
 	for index in range(SpellSprites.MAX_SPRITES+4):
 		if sprites.play(trail,"trail_a",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT,false): puffs += 1
 	check(puffs==SpellSprites.MAX_SPRITES and sprites.playing()==SpellSprites.MAX_SPRITES,"puffs give way when the pool is full (%d)" % puffs)
-	check(sprites.play(impact,SpellSprites.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED) and sprites.playing()==SpellSprites.MAX_SPRITES
-		and _shown(sprites,SpellSprites.HIT_CLIP).size()==1,"an impact takes the oldest puff's sprite")
+	check(sprites.play(impact,BoltTrailFx.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED) and sprites.playing()==SpellSprites.MAX_SPRITES
+		and _shown(sprites,BoltTrailFx.HIT_CLIP).size()==1,"an impact takes the oldest puff's sprite")
 	world.queue_free()
 	var later := Node3D.new()
 	root.add_child(later)
 	var waiting := SpellSprites.of(later,loader)
-	check(waiting.play(impact,SpellSprites.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED,true,0.1) and waiting.playing()==0,"a later clip waits")
+	check(waiting.play(impact,BoltTrailFx.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED,true,0.1) and waiting.playing()==0,"a later clip waits")
 	waiting._process(0.05)
 	check(waiting.playing()==0,"until its time")
 	waiting._process(0.06)
@@ -151,8 +151,8 @@ func _check_pool() -> void:
 	waiting._process(2.0)
 	check(waiting._burns.is_empty(),"its light goes when the burning ends")
 	if burning.size()==1: burning[0].animation_finished.emit()
-	check(waiting.play(impact,SpellSprites.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED),"a frost hit plays")
-	var reused := _shown(waiting,SpellSprites.HIT_CLIP)
+	check(waiting.play(impact,BoltTrailFx.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED),"a frost hit plays")
+	var reused := _shown(waiting,BoltTrailFx.HIT_CLIP)
 	check(burning.size()==1 and reused.has(burning[0]) and (burning[0].material_override as ShaderMaterial).shader==SpellSprites.SHADER,
 		"the flame's sprite reused for frost leaves the fire pair")
 	later.queue_free()
@@ -174,13 +174,13 @@ func _check_aura_kept() -> void:
 	var aura := _shown(sprites,"aura")
 	check(aura.size()==1,"a bolt finds a sprite for its aura in a full pool")
 	for index in range(SpellSprites.MAX_SPRITES):
-		sprites.play(BoltSpell.IMPACT_ROOT % "frost",SpellSprites.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED)
+		sprites.play(BoltSpell.IMPACT_ROOT % "frost",BoltTrailFx.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED)
 	bolt.global_position = HAND+Vector3(2.0,0.0,0.0)
 	sprites._process(FRAME)
 	check(aura.size()==1 and aura[0].visible and str(aura[0].animation).begins_with("aura_") and absf(aura[0].global_position.x-2.0)<0.01,
 		"impacts never take it while the bolt flies")
 	world.remove_child(sprites)
-	check(sprites._bolts.is_empty() and not bolt.retired.get_connections().any(func(link: Dictionary) -> bool: return (link.callable as Callable).get_object()==sprites),
+	check(sprites._bolts.is_empty() and not bolt.retired.get_connections().any(func(link: Dictionary) -> bool: return (link.callable as Callable).get_object()==sprites._bolt_trail),
 		"a world that goes lets go of its bolts in flight")
 	sprites.free()
 	world.queue_free()
@@ -190,12 +190,12 @@ func _check_breath() -> void:
 	var world := Node3D.new()
 	root.add_child(world)
 	var sprites := SpellSprites.of(world,CreatureFrameLoader.of(root))
-	var runtime := sprites.runtime_of(SpellFx.BREATH_ROOT)
+	var runtime := sprites.runtime_of(ConeSpellFx.BREATH_ROOT)
 	check(not runtime.is_empty() and int(runtime.get("balls_per_beat",0))>0,"Glutatem's library carries its stream")
 	var fx := SpellFx.new()
 	fx.world = world
 	var hands := Vector3(1.0,1.0,0.0)
-	fx.breath(sprites,hands,Vector3.RIGHT,SpellFx.BREATH_BEAT_S*0.5)
+	fx.breath(sprites,hands,Vector3.RIGHT,ConeSpellFx.BREATH_BEAT_S*0.5)
 	var tongue := _shown(sprites,str(runtime.get("tongue_clip","")))
 	var balls: Array[AnimatedSprite3D] = []
 	for clip: Variant in runtime.get("ball_clips",[]): balls.append_array(_shown(sprites,str(clip)))
@@ -212,7 +212,7 @@ func _check_breath() -> void:
 	sprites._process(float(runtime.get("travel_s",0.0)))
 	check(balls.all(func(ball: AnimatedSprite3D) -> bool: return not ball.visible or is_equal_approx(Vector2(ball.global_position.x-hands.x,ball.global_position.z-hands.z).length(),reach)),
 		"stopping at their reach")
-	fx.breath(sprites,hands+Vector3(0.0,0.0,0.5),Vector3.RIGHT,SpellFx.BREATH_BEAT_S)
+	fx.breath(sprites,hands+Vector3(0.0,0.0,0.5),Vector3.RIGHT,ConeSpellFx.BREATH_BEAT_S)
 	check(tongue.size()==1 and tongue[0].global_position.is_equal_approx(hands+Vector3(0.0,0.0,0.5)),"the tongue follows the hands")
 	fx.end_breath()
 	check(tongue.size()==1 and not tongue[0].visible and fx._tongue==null,"and goes when the breath ends")
@@ -270,7 +270,7 @@ func _check_bolt() -> void:
 	var trail := _shown(sprites,"trail_a").size()+_shown(sprites,"trail_b").size()+_shown(sprites,"trail_c").size()
 	check(not bolt.visible and trail>=expected-2 and trail<=expected,"a puff every trail step of its way (%d of %d)" % [trail,expected])
 	check(_shown(sprites,"aura").is_empty(),"its aura goes with it")
-	var hits := _shown(sprites,SpellSprites.HIT_CLIP)
+	var hits := _shown(sprites,BoltTrailFx.HIT_CLIP)
 	var mark := str(_data(BoltSpell.IMPACT_ROOT % "flame").runtime.mark_clip)
 	check(hits.size()==1 and _shown(sprites,mark).size()==1 and absf(hits[0].global_position.y)<0.01 and absf(hits[0].global_position.x-spec.value("range_m"))<0.3,
 		"where it breaks its impact and mark stand on the ground below")
@@ -283,5 +283,5 @@ func _check_bolt() -> void:
 	while bolt.visible and ticks<240:
 		bolt._physics_process(FRAME)
 		ticks += 1
-	check(not bolt.visible and _shown(sprites,SpellSprites.HIT_CLIP).size()==1,"over no ground no impact shows")
+	check(not bolt.visible and _shown(sprites,BoltTrailFx.HIT_CLIP).size()==1,"over no ground no impact shows")
 	world.queue_free()

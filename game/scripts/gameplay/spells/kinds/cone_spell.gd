@@ -13,14 +13,14 @@ extends HeldSpell
 const WEIGHT := 0.2
 const SPARKS := "sparks"
 const SPARK_SCALE := 1.5
-## Who owns the breath's flipbooks (SpellFx.BREATH_ROOT).
+## Who owns the breath's flipbooks (ConeSpellFx.BREATH_ROOT).
 const BREATH_ROLE := "spell_breath"
 
 func ready(magic: RiftToolMagic, _element: String) -> bool:
-	return magic.library_ready(BREATH_ROLE,SpellFx.BREATH_ROOT)
+	return magic.library_ready(BREATH_ROLE,ConeSpellFx.BREATH_ROOT)
 
 func prepare(magic: RiftToolMagic, _element: String) -> void:
-	magic.own_library(BREATH_ROLE,SpellFx.BREATH_ROOT)
+	magic.own_library(BREATH_ROLE,ConeSpellFx.BREATH_ROOT)
 
 func tick_cast(spells: SpellAuthority, world: DuskrootWorld, actor: String, cast: Dictionary, delta: float) -> bool:
 	# Paid first: a tick the pool cannot pay brings no pulse.

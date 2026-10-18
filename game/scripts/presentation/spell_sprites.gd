@@ -30,14 +30,9 @@ enum Depth {UPRIGHT, GROUNDED, FLAT}
 
 const SHADER := preload("res://art/shaders/fx/dr_fx_spell_sprite.gdshader")
 const NODE_NAME := "SpellSprites"
-## The impact libraries' eruption clip (their mark is runtime.mark_clip).
-const HIT_CLIP := "hit"
 ## At most this many sprites at once. A puff that finds none is left out;
 ## an impact, a mark or a spike takes the oldest puff's sprite.
 const MAX_SPRITES := 96
-## The aura stands this far behind the core, away from the camera, so the
-## opaque core covers it (m).
-const AURA_BEHIND_M := 0.03
 ## The effects stand on their anchor with no body round it (dr_sprite_depth).
 const DEPTH_RADIUS := 0.0
 ## What the ground is for an impact, a mark or a spike, and how far above
@@ -47,10 +42,6 @@ const GROUND_LIFT_M := 0.05
 ## How far under a clip in the air (a puff, a fire ball, the tongue) its
 ## ground is looked for (m); none that near, it goes with its own place.
 const FOOT_BELOW_M := 3.0
-## How much deeper than its flash height (runtime.hit_height_m) the ground
-## may lie under a break for the impact and mark to show (m); deeper, over a
-## gorge, only the bolt's particles show (user 2026-10-17).
-const GROUND_SLACK_M := 1.3
 ## The world's beat (ms): a burning mark burns over its leading poses of one
 ## beat each, before its first held pose.
 const BEAT_MS := 100
@@ -71,9 +62,10 @@ var _made := 0
 var _puffs: Array[AnimatedSprite3D] = []
 ## Clips that start later: {in, root, clip, at, toward, depth, essential}.
 var _waiting: Array[Dictionary] = []
-## Bolts followed: {bolt, root, impact, heading, aura, last, left, step,
-## clips, next, broke (its handler on the bolt's retired)}.
-var _bolts: Array[Dictionary] = []
+var _bolt_trail: BoltTrailFx
+## Read-through view of follows for presentation tests.
+var _bolts: Array[Dictionary]:
+	get: return _bolt_trail._bolts if _bolt_trail!=null else []
 ## Burning marks' lights: {light, left}.
 var _burns: Array[Dictionary] = []
 ## Clips moving along the ground (Glutatem's fire balls, feel pass 2): {sprite,
@@ -101,7 +93,7 @@ func play(root: String, clip: String, at: Vector3, toward: Vector3, depth: Depth
 		if not _ready_clip(root,clip,toward): return false
 		_waiting.append({"in":delay,"root":root,"clip":clip,"at":at,"toward":toward,"depth":depth,"essential":essential})
 		return true
-	return _start(root,clip,at,toward,depth,essential,false)!=null
+	return start_clip(root,clip,at,toward,depth,essential,false)!=null
 
 ## Sends `bolt` off (just fired along `heading`, its look the library
 ## `root`) and follows it until it breaks: its launch burst where it leaves
@@ -110,24 +102,7 @@ func play(root: String, clip: String, at: Vector3, toward: Vector3, depth: Depth
 ## breaks the impact and mark of the library `impact_root` on the ground
 ## below, when the ground lies near (over a gorge only its particles show).
 func follow(bolt: ElementBolt, root: String, impact_root: String, heading: Vector3) -> void:
-	var library := _library(root)
-	if bolt==null or library.is_empty(): return
-	var runtime: Dictionary = library.data.get("runtime",{})
-	var clips: Array = runtime.get("trail_clips",[])
-	var entry := {"bolt":bolt,"root":root,"impact":impact_root,"heading":heading,"aura":null,"last":bolt.global_position,
-		"step":float(runtime.get("trail_step_m",0.0)),"clips":clips,"next":0}
-	entry.left = entry.step
-	var launch := str(runtime.get("launch_clip",""))
-	if not launch.is_empty(): play(root,launch,bolt.global_position,heading,Depth.UPRIGHT)
-	var aura := str(runtime.get("aura_clip",""))
-	if not aura.is_empty():
-		# Essential: no impact takes the sprite of an aura still flying.
-		var sprite := _start(root,aura,bolt.global_position,heading,Depth.UPRIGHT,true,true)
-		if sprite!=null: sprite.modulate.a = float(runtime.get("aura_alpha",1.0))
-		entry.aura = sprite
-	entry.broke = _broke.bind(entry)
-	bolt.retired.connect(entry.broke,CONNECT_ONE_SHOT)
-	_bolts.append(entry)
+	_trails().follow(bolt,root,impact_root,heading)
 
 ## The ground's height under `at` between `above` over it and `below` under
 ## it (m), or NAN where there is none.
@@ -143,7 +118,7 @@ func playing() -> int:
 ## Its world goes: every follow lets go of its bolt and handler (an entry
 ## and its handler hold each other), nothing waits any more.
 func _exit_tree() -> void:
-	for entry: Dictionary in _bolts.duplicate(): _end_follow(entry)
+	if _bolt_trail!=null: _bolt_trail.clear()
 	_waiting.clear()
 	_flung.clear()
 	for burn: Dictionary in _burns.duplicate(): _end_burn(burn)
@@ -153,19 +128,8 @@ func _process(delta: float) -> void:
 		wait.in = float(wait.in)-delta
 		if float(wait.in)>0.0: continue
 		_waiting.erase(wait)
-		_start(str(wait.root),str(wait.clip),wait.at,wait.toward,wait.depth,bool(wait.essential),false)
-	var behind := _behind()
-	for entry: Dictionary in _bolts.duplicate():
-		var bolt: Variant = entry.bolt
-		if not is_instance_valid(bolt) or not (bolt as Node3D).visible:
-			_end_follow(entry)
-			continue
-		var now: Vector3 = (bolt as Node3D).global_position
-		var aura: Variant = entry.aura
-		if is_instance_valid(aura):
-			(aura as Node3D).global_position = now+behind
-			_stand(aura,now+behind,Depth.UPRIGHT)
-		_trail(entry,now)
+		start_clip(str(wait.root),str(wait.clip),wait.at,wait.toward,wait.depth,bool(wait.essential),false)
+	if _bolt_trail!=null: _bolt_trail.tick()
 	for burn: Dictionary in _burns.duplicate():
 		burn.left = float(burn.left)-delta
 		if float(burn.left)<=0.0 or not is_instance_valid(burn.light): _end_burn(burn)
@@ -173,7 +137,7 @@ func _process(delta: float) -> void:
 
 ## The `runtime` table of the loaded library `root` ({} while it is not loaded).
 func runtime_of(root: String) -> Dictionary:
-	var library := _library(root)
+	var library := library_of(root)
 	return library.data.get("runtime",{}) if not library.is_empty() else {}
 
 ## Plays `clip` of `root` once from `from` along `heading` (on the ground
@@ -185,7 +149,7 @@ func fling(root: String, clip: String, from: Vector3, heading: Vector3, start: f
 	var flat := Vector3(heading.x,0.0,heading.z)
 	if flat.length_squared()<0.000001: return false
 	flat = flat.normalized()
-	var sprite := _start(root,clip,from+flat*start,flat,Depth.UPRIGHT,false,false)
+	var sprite := start_clip(root,clip,from+flat*start,flat,Depth.UPRIGHT,false,false)
 	if sprite==null: return false
 	_flung.append({"sprite":sprite,"from":from,"heading":flat,"start":start,"reach":reach,"travel":maxf(travel,0.001),"power":power,"age":0.0})
 	return true
@@ -194,14 +158,14 @@ func fling(root: String, clip: String, from: Vector3, heading: Vector3, start: f
 ## sprite over (null when it cannot play): `steer` moves and turns it,
 ## `let_go` gives it back.
 func loop(root: String, clip: String, at: Vector3, toward: Vector3) -> AnimatedSprite3D:
-	return _start(root,clip,at,toward,Depth.UPRIGHT,true,false)
+	return start_clip(root,clip,at,toward,Depth.UPRIGHT,true,false)
 
 ## A looping `sprite` playing `clip` stands at `at`, facing `toward` (its
 ## octant's animation, its frame kept).
 func steer(sprite: AnimatedSprite3D, clip: String, at: Vector3, toward: Vector3) -> void:
 	if not is_instance_valid(sprite) or not sprite.visible: return
 	sprite.global_position = at
-	_stand(sprite,at,Depth.UPRIGHT)
+	stand(sprite,at,Depth.UPRIGHT)
 	var animation := _animation(clip,toward)
 	if sprite.animation==animation or sprite.sprite_frames==null or not sprite.sprite_frames.has_animation(animation): return
 	var frame := sprite.frame
@@ -221,60 +185,11 @@ func _move_flung(delta: float) -> void:
 		entry.age = float(entry.age)+delta
 		var share := 1.0-pow(1.0-minf(float(entry.age)/float(entry.travel),1.0),float(entry.power))
 		sprite.global_position = (entry.from as Vector3)+(entry.heading as Vector3)*lerpf(float(entry.start),float(entry.reach),share)
-		_stand(sprite,sprite.global_position,Depth.UPRIGHT)
+		stand(sprite,sprite.global_position,Depth.UPRIGHT)
 
-## Puffs along the way since the last frame, every `step` metres.
-func _trail(entry: Dictionary, now: Vector3) -> void:
-	var last: Vector3 = entry.last
-	entry.last = now
-	var step := float(entry.step)
-	var clips: Array = entry.clips
-	if step<=0.0 or clips.is_empty(): return
-	var way := now-last
-	var length := way.length()
-	var left := float(entry.left)-length
-	while left<=0.0:
-		var at := now-way.normalized()*(-left) if length>0.0 else now
-		play(str(entry.root),str(clips[int(entry.next)%clips.size()]),at,entry.heading,Depth.UPRIGHT,false)
-		entry.next = int(entry.next)+1
-		left += step
-	entry.left = left
-
-## The bolt of `entry` broke (ElementBolt.retired): its impact and its mark
-## on the ground below the break.
-func _broke(bolt: ElementBolt, entry: Dictionary) -> void:
-	_end_follow(entry)
-	var library := _library(str(entry.impact))
-	if library.is_empty(): return
-	var runtime: Dictionary = library.data.get("runtime",{})
-	var at := bolt.global_position
-	var ground := ground_at(at,GROUND_LIFT_M,float(runtime.get("hit_height_m",0.0))+GROUND_SLACK_M)
-	if is_nan(ground): return
-	var spot := Vector3(at.x,ground,at.z)
-	play(str(entry.impact),HIT_CLIP,spot,entry.heading,Depth.GROUNDED)
-	var mark := str(runtime.get("mark_clip",""))
-	if not mark.is_empty(): play(str(entry.impact),mark,spot,entry.heading,Depth.FLAT)
-
-func _end_follow(entry: Dictionary) -> void:
-	_bolts.erase(entry)
-	# A follow that ends without the break (the bolt freed or hidden) leaves no handler behind.
-	var bolt: Variant = entry.bolt
-	var broke: Callable = entry.get("broke",Callable())
-	if broke.is_valid() and is_instance_valid(bolt) and (bolt as ElementBolt).retired.is_connected(broke): (bolt as ElementBolt).retired.disconnect(broke)
-	# The handler holds the entry: let go of it, so neither keeps the other.
-	entry.erase("broke")
-	var aura: Variant = entry.aura
-	if is_instance_valid(aura): _give_back(aura)
-	entry.aura = null
-
-## The point just behind a core, away from the camera.
-func _behind() -> Vector3:
-	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
-	return -camera.global_basis.z*AURA_BEHIND_M if camera!=null else Vector3.ZERO
-
-func _start(root: String, clip: String, at: Vector3, toward: Vector3, depth: Depth, essential: bool, see_through: bool) -> AnimatedSprite3D:
+func start_clip(root: String, clip: String, at: Vector3, toward: Vector3, depth: Depth, essential: bool, see_through: bool) -> AnimatedSprite3D:
 	if not _ready_clip(root,clip,toward): return null
-	var library := _library(root)
+	var library := library_of(root)
 	var data: Dictionary = library.data
 	var sprite := _take(essential)
 	if sprite==null: return null
@@ -295,7 +210,7 @@ func _start(root: String, clip: String, at: Vector3, toward: Vector3, depth: Dep
 	else:
 		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sprite.material_override = _plain_material(sprite,depth,float(data.pixel_size))
-	_stand(sprite,at,depth)
+	stand(sprite,at,depth)
 	sprite.visible = true
 	sprite.play(_animation(clip,toward))
 	_show_frame(sprite)
@@ -307,7 +222,7 @@ func _start(root: String, clip: String, at: Vector3, toward: Vector3, depth: Dep
 ## its own place, one in the air the ground under it. CutawayPieces hides it
 ## whole by that ground (also the aura and the fire pair, which have no cut of
 ## their own); a plain clip's shader also thins it on the views' rasters.
-func _stand(sprite: AnimatedSprite3D, at: Vector3, depth: Depth) -> void:
+func stand(sprite: AnimatedSprite3D, at: Vector3, depth: Depth) -> void:
 	var foot := at
 	if depth==Depth.UPRIGHT:
 		var ground := ground_at(at,GROUND_LIFT_M,FOOT_BELOW_M)
@@ -319,7 +234,7 @@ func _stand(sprite: AnimatedSprite3D, at: Vector3, depth: Depth) -> void:
 
 ## Whether `clip` of `root` can play facing `toward` now.
 func _ready_clip(root: String, clip: String, toward: Vector3) -> bool:
-	var library := _library(root)
+	var library := library_of(root)
 	if library.is_empty(): return false
 	var data: Dictionary = library.data
 	if not (data.get("frame_size") is Array and data.get("pivot") is Array and data.has("pixel_size")): return false
@@ -330,7 +245,7 @@ func _animation(clip: String, toward: Vector3) -> String:
 
 ## The loaded library of `root` ({frames, data}), or {} while it is not
 ## loaded (never built here on the main thread ahead of its request).
-func _library(root: String) -> Dictionary:
+func library_of(root: String) -> Dictionary:
 	if root.is_empty() or loader==null or not loader.loaded(root) or loader.failed(root): return {}
 	var library: Dictionary = FragmentMob._library(root)
 	return library if library.get("frames") is SpriteFrames and library.get("data") is Dictionary else {}
@@ -463,3 +378,8 @@ func _burn(sprite: AnimatedSprite3D, data: Dictionary, clip: String) -> void:
 func _end_burn(burn: Dictionary) -> void:
 	_burns.erase(burn)
 	if is_instance_valid(burn.light): EffectLights.want(burn.light,0.0)
+
+## The world keeps one bolt follower beside its existing sprite pool.
+func _trails() -> BoltTrailFx:
+	if _bolt_trail==null: _bolt_trail = BoltTrailFx.new(self)
+	return _bolt_trail

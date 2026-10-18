@@ -18,13 +18,9 @@ const GROUND_BELOW_M := 3.0
 ## A target closer than this to the hand (ground plane, m) gives no way of its
 ## own: the line follows the heading.
 const MIN_AIM_M := 0.5
-## The rift smoke bursting where it strikes the ground, who owns it, its clip.
-const SMOKE_ROOT := "res://assets/runtime/spells/rift_smoke/v1/"
-const SMOKE_ROLE := "spell_smoke"
-const SMOKE_CLIP := "burst"
 
 func prepare(magic: RiftToolMagic, _element: String) -> void:
-	magic.own_library(SMOKE_ROLE,SMOKE_ROOT)
+	magic.own_library(LineSpellFx.SMOKE_ROLE,LineSpellFx.SMOKE_ROOT)
 
 func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> void:
 	var player: Node3D = magic.tool.app.player
@@ -37,7 +33,7 @@ func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> voi
 	var under := sprites.ground_at(to,GROUND_ABOVE_M,GROUND_BELOW_M) if sprites!=null else NAN
 	magic.fx.end_charge()
 	magic.fx.lightning(from,to,element,under)
-	if not is_nan(under): sprites.play(SMOKE_ROOT,SMOKE_CLIP,Vector3(to.x,under,to.z),release.heading,SpellSprites.Depth.GROUNDED)
+	magic.fx.line_smoke(sprites,to,under,release.heading)
 	shake(magic,from,share)
 	# The blow's line runs on the ground under the strike: from the feet to
 	# the ground below its end (the hand's height above it).

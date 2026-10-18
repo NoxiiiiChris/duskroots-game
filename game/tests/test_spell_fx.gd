@@ -115,18 +115,18 @@ func _check_shield() -> void:
 	var centre := bubble.global_position
 	check(not sphere.is_hemisphere and is_equal_approx(sphere.height,sphere.radius*2.0),"it is a whole sphere, not a dome")
 	check(Vector2(centre.x-feet.x,centre.z-feet.z).length()<0.001,"round the figure")
-	check(centre.y-radius>feet.y and centre.y-radius<=feet.y+SpellFx.SHIELD_LIFT+0.001,"its bottom floats just over the ground")
+	check(centre.y-radius>feet.y and centre.y-radius<=feet.y+ShieldSpellFx.SHIELD_LIFT+0.001,"its bottom floats just over the ground")
 	check(centre.y+radius>=feet.y+HEAD_M,"its top stands over the figure's head")
 	# The polygon's nearest face lies half a step in along both its rings and its segments.
 	check(sphere.radius*cos(PI/sphere.radial_segments)*cos(PI/(2.0*sphere.rings))>=radius,"its mesh covers the round outline the shader draws")
 	var far := bubble.material_override as ShaderMaterial
 	var near := far.next_pass as ShaderMaterial
-	check(far.shader==SpellFx.SHIELD_SHADER and near!=null and near.shader==SpellFx.SHIELD_NEAR_SHADER and near.render_priority>far.render_priority
+	check(far.shader==ShieldSpellFx.SHIELD_SHADER and near!=null and near.shader==ShieldSpellFx.SHIELD_NEAR_SHADER and near.render_priority>far.render_priority
 		and float(near.get_shader_parameter("radius"))==radius,"drawn far side first, then its near side")
 	var arcs: SpellLightning = fx._shell_arcs
-	check(arcs!=null and arcs.crackle and is_equal_approx(arcs.shell,SpellFx.SHIELD_RADIUS) and arcs.light==null,"arcs crackle out of it, without a light of their own")
+	check(arcs!=null and arcs.crackle and is_equal_approx(arcs.shell,ShieldSpellFx.SHIELD_RADIUS) and arcs.light==null,"arcs crackle out of it, without a light of their own")
 	# Round the feet (1.25 m below) a sphere of arcs would reach within 0.1 m of the centre.
-	check(arcs!=null and _nearest(arcs,centre)>=SpellFx.SHIELD_RADIUS*0.6,"from its first beat on, out of the bubble (not round the feet)")
+	check(arcs!=null and _nearest(arcs,centre)>=ShieldSpellFx.SHIELD_RADIUS*0.6,"from its first beat on, out of the bubble (not round the feet)")
 	fx.shield(feet+Vector3(1.0,0.0,0.0),"frost",Vector3.FORWARD)
 	check(fx._shell==bubble and bubble.global_position.x>centre.x+0.99 and arcs.from.is_equal_approx(bubble.global_position)
 		and (near.get_shader_parameter("hit_dir") as Vector3).is_equal_approx(far.get_shader_parameter("hit_dir") as Vector3),"it follows the figure, its arcs with it, both passes alike")
@@ -138,21 +138,21 @@ func _check_shield() -> void:
 	fx.end_shield(true)
 	var material := bubble.material_override as ShaderMaterial
 	check(fx._shell==bubble and float(material.get_shader_parameter("flash"))>0.5 and arcs.is_queued_for_deletion(),"broken, it flashes first, its arcs gone")
-	for tick in range(ceili(SpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
+	for tick in range(ceili(ShieldSpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
 	check(fx._shell==null and bubble.is_queued_for_deletion(),"and goes after its break")
 	fx.clear()
 
 func _check_runes() -> void:
 	var least := 0.2
 	check(SpellFx.runes_lit(least,least)==1 and SpellFx.runes_lit(0.39,least)==1 and SpellFx.runes_lit(0.4,least)==2
-		and SpellFx.runes_lit(0.99,least)==SpellFx.RUNES-1 and SpellFx.runes_lit(1.0,least)==SpellFx.RUNES,"the runes: the first at the least share, the last at a full charge")
+		and SpellFx.runes_lit(0.99,least)==LineSpellFx.RUNES-1 and SpellFx.runes_lit(1.0,least)==LineSpellFx.RUNES,"the runes: the first at the least share, the last at a full charge")
 	var fx := SpellFx.new()
 	fx.world = world
 	var feet := Vector3(1.0,0.5,2.0)
 	fx.charge(feet+Vector3(0.3,1.0,0.0),feet,0.5,least,"star")
 	var runes: MeshInstance3D = fx._runes
 	var material: ShaderMaterial = runes.material_override as ShaderMaterial if runes!=null else null
-	check(runes!=null and is_equal_approx(runes.global_position.y,feet.y+SpellFx.RUNES_LIFT) and Vector2(runes.global_position.x-feet.x,runes.global_position.z-feet.z).length()<0.001,
+	check(runes!=null and is_equal_approx(runes.global_position.y,feet.y+LineSpellFx.RUNES_LIFT) and Vector2(runes.global_position.x-feet.x,runes.global_position.z-feet.z).length()<0.001,
 		"a charge shows its runes at the feet")
 	check(material!=null and int(material.get_shader_parameter("lit"))==SpellFx.runes_lit(0.5,least) and float(material.get_shader_parameter("full"))<0.5,"half charged, some glow")
 	fx.charge(feet+Vector3(0.3,1.0,0.0),feet,1.0,least,"star")
@@ -168,22 +168,22 @@ func _check_wave() -> void:
 	fx.break_wave(target,3.0,"flame")
 	var strikes := _strikes()
 	var strike: SpellLightning = strikes[0] if strikes.size()==1 else null
-	check(strike!=null and strike.from.y>=target.y+SpellFx.WAVE_SKY_M-0.001 and strike.to.is_equal_approx(target),"Bruchwelle: a bolt from above into its target")
+	check(strike!=null and strike.from.y>=target.y+RingSpellFx.WAVE_SKY_M-0.001 and strike.to.is_equal_approx(target),"Bruchwelle: a bolt from above into its target")
 	check(strike!=null and is_equal_approx(strike.ring_to,3.0) and is_equal_approx(strike.ground_y,target.y),"its ring runs out on the ground to the circle's rim")
 	check(fx._waves.size()==1,"a pressure wave stands over the circle")
 	var dome: MeshInstance3D = fx._waves[0].dome if fx._waves.size()==1 else null
 	var material: ShaderMaterial = dome.material_override as ShaderMaterial if dome!=null else null
-	check(material!=null and material.shader==SpellFx.DOME_SHADER and dome.global_position.is_equal_approx(target)
-		and float(material.get_shader_parameter("radius"))<3.0*SpellFx.WAVE_FROM+0.001 and dome.scale.x<SpellFx.WAVE_FROM+0.001,
+	check(material!=null and material.shader==RingSpellFx.DOME_SHADER and dome.global_position.is_equal_approx(target)
+		and float(material.get_shader_parameter("radius"))<3.0*RingSpellFx.WAVE_FROM+0.001 and dome.scale.x<RingSpellFx.WAVE_FROM+0.001,
 		"adding light (never darkening the ground), small at first, its mesh too")
-	for tick in range(ceili(SpellFx.WAVE_OPEN_S/FRAME)+1): fx.tick(FRAME)
+	for tick in range(ceili(RingSpellFx.WAVE_OPEN_S/FRAME)+1): fx.tick(FRAME)
 	check(material!=null and is_equal_approx(float(material.get_shader_parameter("radius")),3.0) and is_equal_approx(dome.scale.x,1.0),"it opens to the whole circle")
-	for tick in range(ceili((SpellFx.WAVE_SECONDS-SpellFx.WAVE_OPEN_S)/FRAME)+1): fx.tick(FRAME)
+	for tick in range(ceili((RingSpellFx.WAVE_SECONDS-RingSpellFx.WAVE_OPEN_S)/FRAME)+1): fx.tick(FRAME)
 	check(fx._waves.is_empty() and dome.is_queued_for_deletion(),"and goes after its time")
 	var hail := _strikes().filter(func(bolt: SpellLightning) -> bool: return bolt!=strike)
 	var inside := hail.all(func(bolt: SpellLightning) -> bool:
-		return Vector2(bolt.to.x-target.x,bolt.to.z-target.z).length()<=3.0*SpellFx.WAVE_BOLTS_OUT+0.001 and bolt.from.y>bolt.to.y+1.0 and bolt.light==null)
-	check(hail.size()==SpellFx.WAVE_BOLTS and inside,"a hail of unlit bolts strikes from above inside the circle")
+		return Vector2(bolt.to.x-target.x,bolt.to.z-target.z).length()<=3.0*RingSpellFx.WAVE_BOLTS_OUT+0.001 and bolt.from.y>bolt.to.y+1.0 and bolt.light==null)
+	check(hail.size()==RingSpellFx.WAVE_BOLTS and inside,"a hail of unlit bolts strikes from above inside the circle")
 	fx.clear()
 	var lights := EffectLights.shown()
 	fx.break_wave(target,3.0,"water")
@@ -262,52 +262,52 @@ func _check_sounds() -> void:
 	fx.world = world
 	var feet := Vector3(0.0,0.0,0.0)
 	fx.charge(Vector3(0.3,1.0,0.0),feet,0.2,0.2,"star")
-	check(log.loops.values().has(SpellFx.SOUND_CHARGE) and log.played.count(SpellFx.SOUND_RUNE)==1,"a charge loops and its first rune ticks")
+	check(log.loops.values().has(LineSpellFx.SOUND_CHARGE) and log.played.count(LineSpellFx.SOUND_RUNE)==1,"a charge loops and its first rune ticks")
 	# User 2026-10-18: the loops were hardly heard and "not dynamic enough".
-	check(log.loops.values().has(SpellFx.SOUND_RISER) and float(log.starts[SpellFx.SOUND_CHARGE][0])<=SpellFx.SOUND_FADE_IN_S,
+	check(log.loops.values().has(LineSpellFx.SOUND_RISER) and float(log.starts[LineSpellFx.SOUND_CHARGE][0])<=SpellSound.FADE_IN_S,
 		"its riser starts with it, its loop comes in at once")
 	# Codex 2026-10-18: the crackle's node stays at the origin, its sounds did too.
-	check(log.starts[SpellFx.SOUND_CHARGE][2]==fx._runes and log.starts[SpellFx.SOUND_RISER][2]==fx._runes,"its sounds stand at the caster's feet")
-	var charge_key := StringName(SpellFx.LOOP_CHARGE % fx.get_instance_id())
+	check(log.starts[LineSpellFx.SOUND_CHARGE][2]==fx._runes and log.starts[LineSpellFx.SOUND_RISER][2]==fx._runes,"its sounds stand at the caster's feet")
+	var charge_key := StringName(LineSpellFx.LOOP_CHARGE % fx.get_instance_id())
 	var first: Vector2 = log.shapes[charge_key][-1] if log.shapes.has(charge_key) else Vector2.ZERO
 	for share: float in [0.4,0.6,0.8,1.0]: fx.charge(Vector3(0.3,1.0,0.0),feet,share,0.2,"star")
-	check(log.played.count(SpellFx.SOUND_RUNE)==SpellFx.RUNES-1 and log.played.count(SpellFx.SOUND_FULL)==1,"a tick per rune lit, a chime when full")
+	check(log.played.count(LineSpellFx.SOUND_RUNE)==LineSpellFx.RUNES-1 and log.played.count(LineSpellFx.SOUND_FULL)==1,"a tick per rune lit, a chime when full")
 	var last: Vector2 = log.shapes[charge_key][-1] if log.shapes.has(charge_key) else Vector2.ZERO
-	check(first.y>0.0 and is_equal_approx(last.y,SpellFx.CHARGE_PITCH.y) and last.y>first.y and last.x<=SpellFx.CHARGE_VOLUME_DB.y and last.x>first.x-SpellFx.FULL_TREMOLO_DB,
+	check(first.y>0.0 and is_equal_approx(last.y,LineSpellFx.CHARGE_PITCH.y) and last.y>first.y and last.x<=LineSpellFx.CHARGE_VOLUME_DB.y and last.x>first.x-LineSpellFx.FULL_TREMOLO_DB,
 		"its loop rises in pitch and volume with the charge (%s -> %s)" % [first,last])
 	fx.end_charge()
-	check(not log.loops.values().has(SpellFx.SOUND_CHARGE) and not log.loops.values().has(SpellFx.SOUND_RISER),"the charge's loop and riser stop with it")
+	check(not log.loops.values().has(LineSpellFx.SOUND_CHARGE) and not log.loops.values().has(LineSpellFx.SOUND_RISER),"the charge's loop and riser stop with it")
 	fx.lightning(Vector3.ZERO,Vector3(4.0,0.0,0.0),"star",0.0)
-	check(log.played.has(SpellFx.SOUND_RELEASE),"the discharge strikes")
+	check(log.played.has(LineSpellFx.SOUND_RELEASE),"the discharge strikes")
 	fx.shield(feet,"frost",Vector3.FORWARD)
-	check(log.played.has(SpellFx.SOUND_SHIELD_RAISE) and log.loops.values().has(SpellFx.SOUND_SHIELD_LOOP),"the shield rises and hums")
-	var shield_key := StringName(SpellFx.LOOP_SHIELD % fx.get_instance_id())
+	check(log.played.has(ShieldSpellFx.SOUND_SHIELD_RAISE) and log.loops.values().has(ShieldSpellFx.SOUND_SHIELD_LOOP),"the shield rises and hums")
+	var shield_key := StringName(ShieldSpellFx.LOOP_SHIELD % fx.get_instance_id())
 	fx._shell_arcs.flashes += 1
 	fx.shield(feet,"frost",Vector3.FORWARD)
 	var swelled: Vector2 = log.shapes[shield_key][-1] if log.shapes.has(shield_key) else Vector2.ZERO
-	check(swelled.x>SpellFx.SWELL_DB*0.5 and swelled.y>1.0,"its hum swells with a bright arc (%s)" % swelled)
+	check(swelled.x>SpellSound.SWELL_DB*0.5 and swelled.y>1.0,"its hum swells with a bright arc (%s)" % swelled)
 	fx.end_shield(true,SpellAuthority.GUARD_PARRY)
-	check(log.played.has(SpellFx.SOUND_SHIELD_PARRY) and log.played.has(SpellFx.SOUND_SHIELD_BREAK) and not log.loops.values().has(SpellFx.SOUND_SHIELD_LOOP),
+	check(log.played.has(ShieldSpellFx.SOUND_SHIELD_PARRY) and log.played.has(ShieldSpellFx.SOUND_SHIELD_BREAK) and not log.loops.values().has(ShieldSpellFx.SOUND_SHIELD_LOOP),
 		"a parry rings and the shield breaks, its hum gone")
-	for tick in range(ceili(SpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
+	for tick in range(ceili(ShieldSpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
 	fx.shield(feet,"frost",Vector3.FORWARD)
 	fx.end_shield(true,SpellAuthority.GUARD_BLOCK)
-	check(log.played.has(SpellFx.SOUND_SHIELD_BLOCK),"a block thuds")
-	for tick in range(ceili(SpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
+	check(log.played.has(ShieldSpellFx.SOUND_SHIELD_BLOCK),"a block thuds")
+	for tick in range(ceili(ShieldSpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
 	fx.break_wave(Vector3(2.0,0.0,2.0),3.0,"flame")
-	for tick in range(ceili(SpellFx.WAVE_SECONDS/FRAME)+1): fx.tick(FRAME)
-	check(log.played.has(SpellFx.SOUND_WAVE_STRIKE) and log.played.count(SpellFx.SOUND_WAVE_HAIL)==SpellFx.WAVE_BOLTS,"Bruchwelle strikes, then its hail")
+	for tick in range(ceili(RingSpellFx.WAVE_SECONDS/FRAME)+1): fx.tick(FRAME)
+	check(log.played.has(RingSpellFx.SOUND_WAVE_STRIKE) and log.played.count(RingSpellFx.SOUND_WAVE_HAIL)==RingSpellFx.WAVE_BOLTS,"Bruchwelle strikes, then its hail")
 	fx.clear()
 	check(log.loops.is_empty(),"no loop outlives what it belongs to")
 	# Every id the spells play has its takes in the game's catalogue.
 	var catalogue := SfxCatalogue.new()
-	var ids: Array[StringName] = [SpellFx.SOUND_CHARGE,SpellFx.SOUND_RUNE,SpellFx.SOUND_FULL,SpellFx.SOUND_RELEASE,SpellFx.SOUND_SHIELD_RAISE,
-		SpellFx.SOUND_SHIELD_LOOP,SpellFx.SOUND_SHIELD_PARRY,SpellFx.SOUND_SHIELD_BLOCK,SpellFx.SOUND_SHIELD_BREAK,SpellFx.SOUND_WAVE_STRIKE,
-		SpellFx.SOUND_WAVE_HAIL,SpellFx.SOUND_BREATH_START,SpellFx.SOUND_BREATH_LOOP,SpellFx.SOUND_BREATH_END,AreaSlamSpell.SLAM_SOUND]
+	var ids: Array[StringName] = [LineSpellFx.SOUND_CHARGE,LineSpellFx.SOUND_RUNE,LineSpellFx.SOUND_FULL,LineSpellFx.SOUND_RELEASE,ShieldSpellFx.SOUND_SHIELD_RAISE,
+		ShieldSpellFx.SOUND_SHIELD_LOOP,ShieldSpellFx.SOUND_SHIELD_PARRY,ShieldSpellFx.SOUND_SHIELD_BLOCK,ShieldSpellFx.SOUND_SHIELD_BREAK,RingSpellFx.SOUND_WAVE_STRIKE,
+		RingSpellFx.SOUND_WAVE_HAIL,ConeSpellFx.SOUND_BREATH_START,ConeSpellFx.SOUND_BREATH_LOOP,ConeSpellFx.SOUND_BREATH_END,AreaSlamSpellFx.SLAM_SOUND]
 	for element: String in Entity.all_elements():
 		ids.append(StringName(BoltSpell.CAST_SOUND % element))
 		ids.append(StringName(BoltSpell.HIT_SOUND % element))
-	ids.append(SpellFx.SOUND_RISER)
+	ids.append(LineSpellFx.SOUND_RISER)
 	var missing := ids.filter(func(id: StringName) -> bool: return catalogue.stream(id)==null)
 	check(missing.is_empty(),"every spell sound has its takes (missing: %s)" % [missing])
 	log.free()
@@ -317,7 +317,7 @@ func _check_sounds() -> void:
 ## 2026-10-18: the lightning was cut by the world's origin, its node's place,
 ## and by the Riss-Sog alone).
 func _check_cut() -> void:
-	for shader: Shader in [SpellLightning.SHADER,SpellFx.SHIELD_SHADER,SpellFx.SHIELD_NEAR_SHADER,SpellFx.DOME_SHADER,SpellFx.RUNES_SHADER]:
+	for shader: Shader in [SpellLightning.SHADER,ShieldSpellFx.SHIELD_SHADER,ShieldSpellFx.SHIELD_NEAR_SHADER,RingSpellFx.DOME_SHADER,LineSpellFx.RUNES_SHADER]:
 		var code := _shader_code(shader)
 		check(code.contains("piece_discards(") and not code.contains("sog_discards(NODE_POSITION_WORLD"),"%s cuts by its ground with the views" % shader.resource_path.get_file())
 	var target := Vector3(4.0,1.0,2.0)
@@ -341,7 +341,7 @@ func _check_cut() -> void:
 	while material!=null:
 		passes.append(float(material.get_shader_parameter("foot_below")))
 		material = material.next_pass as ShaderMaterial
-	check(passes.size()==2 and passes.all(func(below: float) -> bool: return is_equal_approx(below,SpellFx.SHIELD_RADIUS+SpellFx.SHIELD_LIFT))
+	check(passes.size()==2 and passes.all(func(below: float) -> bool: return is_equal_approx(below,ShieldSpellFx.SHIELD_RADIUS+ShieldSpellFx.SHIELD_LIFT))
 		and fx._shell_arcs.foot.is_equal_approx(feet),"the shield and its arcs go with the figure's feet under them, in both passes")
 	fx.clear()
 
@@ -362,22 +362,22 @@ func _check_loops() -> void:
 	var anchor := Node3D.new()
 	world.add_child(anchor)
 	var key := &"test_breath"
-	audio.start_loop(key,SpellFx.SOUND_BREATH_LOOP,anchor,0.0,SpellFx.SOUND_FADE_IN_S,SpellFx.BREATH_LOOP_FROM_S)
+	audio.start_loop(key,ConeSpellFx.SOUND_BREATH_LOOP,anchor,0.0,SpellSound.FADE_IN_S,ConeSpellFx.BREATH_LOOP_FROM_S)
 	var players := anchor.get_children().filter(func(node: Node) -> bool: return node is AudioStreamPlayer3D)
 	var player: AudioStreamPlayer3D = players[0] if players.size()==1 else null
-	check(player!=null and player.get_playback_position()>=SpellFx.BREATH_LOOP_FROM_S-0.01,"a loop starts where its take is full (%.2f s)" % (player.get_playback_position() if player!=null else -1.0))
-	OS.delay_msec(ceili(SpellFx.SOUND_FADE_IN_S*1000.0)+20)
+	check(player!=null and player.get_playback_position()>=ConeSpellFx.BREATH_LOOP_FROM_S-0.01,"a loop starts where its take is full (%.2f s)" % (player.get_playback_position() if player!=null else -1.0))
+	OS.delay_msec(ceili(SpellSound.FADE_IN_S*1000.0)+20)
 	audio.shape_loop(key,-6.0,0.8)
-	var gain: float = SfxCatalogue.mix(SpellFx.SOUND_BREATH_LOOP).gain_db
+	var gain: float = SfxCatalogue.mix(ConeSpellFx.SOUND_BREATH_LOOP).gain_db
 	check(player!=null and is_equal_approx(player.volume_db,gain-6.0) and is_equal_approx(player.pitch_scale,0.8),"and takes its shape after its fade-in")
 	# Shaped in the frame it starts (Codex 2026-10-18: it stayed at the floor).
 	var early := &"test_early"
-	audio.start_loop(early,SpellFx.SOUND_CHARGE,anchor,0.0,SpellFx.SOUND_FADE_IN_S)
+	audio.start_loop(early,LineSpellFx.SOUND_CHARGE,anchor,0.0,SpellSound.FADE_IN_S)
 	audio.shape_loop(early,-3.0,1.1)
 	var shaped: AudioStreamPlayer3D = anchor.get_children().filter(func(node: Node) -> bool: return node is AudioStreamPlayer3D and node!=player).front()
 	var since := Time.get_ticks_msec()
-	while Time.get_ticks_msec()-since<int(SpellFx.SOUND_FADE_IN_S*1000.0)+60: await process_frame
-	check(is_equal_approx(shaped.volume_db,SfxCatalogue.mix(SpellFx.SOUND_CHARGE).gain_db-3.0),"a loop shaped as it starts reaches its shape as its fade ends (%.1f dB)" % shaped.volume_db)
+	while Time.get_ticks_msec()-since<int(SpellSound.FADE_IN_S*1000.0)+60: await process_frame
+	check(is_equal_approx(shaped.volume_db,SfxCatalogue.mix(LineSpellFx.SOUND_CHARGE).gain_db-3.0),"a loop shaped as it starts reaches its shape as its fade ends (%.1f dB)" % shaped.volume_db)
 	audio.stop_loop(early)
 	audio.stop_loop(key)
 	anchor.free()
@@ -388,7 +388,7 @@ func _check_loops() -> void:
 	# Its world closed first: out of the tree, it goes at once (Codex 2026-10-18).
 	var parked := Node3D.new()
 	world.add_child(parked)
-	audio.start_loop(key,SpellFx.SOUND_SHIELD_LOOP,parked)
+	audio.start_loop(key,ShieldSpellFx.SOUND_SHIELD_LOOP,parked)
 	var left_out: Node = parked.get_child(0)
 	world.remove_child(parked)
 	audio.stop_loop(key)
