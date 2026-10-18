@@ -12,7 +12,7 @@ extends SceneTree
 ##     the rebindable bindings, and never on the plain wheel;
 ##   * every entry of the old strip, rings and list is reachable on the wheel
 ##     and has a name and an icon; the HUD's lines, stepped opening and
-##     matter flashes;
+##     matter flashes; neither HUD draws the tool of a world that closes;
 ##   * the pointer aims the tool only in the focused window, and a capture
 ##     can park it;
 ##   * nothing of the old selection UI is left.
@@ -105,6 +105,7 @@ func run() -> void:
 	_check_pointer()
 	_check_hud()
 	await _check_draw()
+	await _check_closed_world()
 	_check_sounds()
 	_check_leftovers()
 	print("MODE WHEEL TESTS: %d checks, %d failures" % [checks,failures])
@@ -584,6 +585,39 @@ func _check_draw() -> void:
 	check(hud.draws>=2,"the wheel draws its fight discs (%d draws)" % hud.draws)
 	root.remove_child(hud)
 	hud.free()
+	_drop(tool)
+
+## A closing world (found 2026-10-18): close_world takes the world, and the
+## tool under it, out of the tree; the tool lives on to the frame's end with
+## its world's structures already released (StructureSupply.auth null). Neither
+## HUD draws it then, and a released supply answers that nothing is held.
+func _check_closed_world() -> void:
+	var tool := _tool(true)
+	var wheel_hud := DrawnHud.new()
+	wheel_hud.configure(tool)
+	root.add_child(wheel_hud)
+	var tool_hud := RiftToolHud.new()
+	tool_hud.configure(tool)
+	root.add_child(tool_hud)
+	tool.wheel.touch()
+	for frame in range(DRAW_FRAMES): await process_frame
+	check(wheel_hud.visible and wheel_hud.draws>0 and tool_hud.visible,"both HUDs show the open world's tool")
+	var app := tool.app
+	app.remove_child(tool)
+	wheel_hud.draws = 0
+	for frame in range(DRAW_FRAMES): await process_frame
+	check(is_instance_valid(tool) and tool.visible,"the tool outlives its world's exit")
+	check(not wheel_hud.visible and wheel_hud.draws==0,"the wheel draws nothing of a tool out of the tree (%d draws)" % wheel_hud.draws)
+	check(not tool_hud.visible,"the tool panel hides a tool out of the tree")
+	var supply := StructureSupply.new()
+	var actor := DuskrootSession.SOLO_ACTOR
+	check(supply.available(actor,"earth")==0 and supply.chest_stock(actor).is_empty() \
+		and supply.feeding_chests(actor,Vector3.ZERO).is_empty(),"a released supply holds nothing")
+	check(supply.released(),"a supply without its authority knows it is released")
+	for hud: Node in [wheel_hud,tool_hud]:
+		root.remove_child(hud)
+		hud.free()
+	app.add_child(tool)
 	_drop(tool)
 
 ## The wheel's own sounds (user 2026-10-11): a tick for an entry turned, a cue
