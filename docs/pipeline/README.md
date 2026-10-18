@@ -1049,6 +1049,57 @@ Where each hand is in every exported frame, so the game can set the hand glow an
 | Check | `hand_anchor_data.check` (run by `godot_export.py`, which refuses on a fault, and by `python3 tools/blender_pixel/hand_anchor_data.py <id> [--blend <mock>] [--exports <dir>]`): the anchored clips, directions and pose counts match the exported frames, every anchor lies inside its frame, and a hand the camera sees lies on the figure (an opaque pixel within `REACH_PX` 1.5) |
 | Review | the review sheets of round 1 drew the anchors over the frames (cyan left, magenta right, a ring where hidden); 520 poses of 28 clips, no fault |
 
+## Spell effects (spells v1, package 3, 2026-10-17)
+
+The element effects of the spells (`Documentation/plan/spells.md` §1, §5): an own core per element after the
+concept's candidate 2 (`~/Downloads/Inspo/spells/2026-10-16_codex_spells_A_r1_c2.png`), impacts after sheet B
+(`..._B_r1_c1.png`) in phases like the earth elemental's column, and Erdstoß's earth spikes. Kit
+`tools/blender_pixel/spells/`; review pictures and pages `~/Downloads/Inspo/spells/cores_r1/`, `cores_r2/`,
+`r3/`, `r4_final/`. All approved by the user on 2026-10-17 in four rounds (art gate: "Ja, exportieren").
+
+**Sprite sheets for every animation (binding, user 2026-10-17):** "Das wird dann eine verbindliche Regel für
+alle Animationen, da ich meinen Grafikspeicher nicht fluten will." Every animation export ships packed sheets
+after the Slime 6s schema (`creature_sheets.py`: `sheets.json`, `sheets/page_N.png`, cells cropped to the figure
+with the margin, identical cells once, pages of at most 2048 px, lossless, no mipmaps, `--pin-import` after the
+first import); the single frames stay beside them as their source until the game reads sheets everywhere
+(`CreatureSheets`, switched on per kind on the user's word). The spell libraries are the first exports packed
+so beyond the Slime.
+
+User decisions (2026-10-17, AskUserQuestion): pixel density **chunky** (every texel 2 × 2 creature pixels:
+0.0158 m, about the player's 0.0177 m; at the default zoom a creature texel is about 0.6 screen pixels,
+computed from the camera's 21 m over a 1600 px window); core **40 px** (about 0.32 m); trails are **puffs plus
+the game's particles**, "mehr Variation … Highend-Indie-Niveau, sofern performant" (three puff forms per
+element); every element gets a **launch burst** (stronger, in its own shape), an **impact with its own spark
+crown** (never the elementals' pulse ring), a **ground mark** and a **flight aura** drawn **half transparent**;
+the flame's mark **burns** (real fire like the flame elemental's trail); Erdstoß's spikes in the **earth
+colours**.
+
+| Part | How |
+|---|---|
+| Modelling | each pose is built fresh as triangles by a function of the clip's share (`geom.py` primitives: blobs, swept tubes, crystals, stars, leaves, faceted rocks and spikes, cubes); no rig and no interpolation, so a stepped clip is its poses; loops close on whole symmetry sectors and whole wave periods. Parts that must face the viewer (crescents, glints, the star, the aura's arcs) are built per direction from the view vector (`render.to_camera`) |
+| Data render | `render.py` (Blender, the creature render rig: 25 degree orthographic camera, key and rim light, eight directions) writes no picture but data: R = the heat of a glowing part (times its facing, so a round body is hot in its middle) or the toon light of a solid one, G = the post class, B = the view depth, alpha = coverage (Raw view transform, one sample, no filter). Impacts and spikes hold out what lies below the ground (a holdout plane at z = 0) |
+| Post | `post.py`: 2 × 2 samples to a texel (the nearest opaque one wins), the texel banded into its class's tones of the element's **approved icon ramp** (`tools/ability_icons/ramps.json`: outline, five symbol tones, glint; smoke and ash in its neutral ramp), a dark rim on a silhouette's edge (not on parts too thin to have an inside), a line where a nearer part overlaps, lone texels cleaned, mist and smoke thinned to a checkerboard (see-through without blending), each texel shown 2 × 2. A part reaching the frame's edge fails the build |
+| Classes | `look.py`: GLOW (heat bands, dark rim), LIT (toon light: ice, rock, vine), SPARK (glint), DARK (a body that does not glow), LEAF, DUST, HALO (the aura, no rim), MIST and SMOKE (dithered), ASH; per element its cuts (`LOOKS`) |
+| Bolt libraries | `bolt_<element>/v1/` (eight): frame 96 × 128 round the anchor (48, 64) that `MobProjectile.ANCHOR` fixes (the core in the middle; the game reads the frame's height from library.json); clips `fly` (the core, 6 poses, loop), `aura` (6, loop: arcs of the element's light circling the core with its motes), `trail_a`, `trail_b`, `trail_c` (the puffs, played once), `launch` (5: the element's flash, then its pieces in a cone ahead) |
+| Impact libraries | `impact_<element>/v1/` (eight): frame 192 × 192, the ground centre at (96, 152); `hit` (8: flash at the bolt's height 0.7 m, rise, peak, stand, crumble; phases in library.json) and `mark` (5: held 1.2 s, then four steps of 0.3 s; the flame's 17: it burns 1 s and dies down before its ash fades) |
+| Erdstoß | `erdstoss_spikes/v1/`: the impact's frame; `spike_a`, `spike_b` (clusters of faceted spikes; phases crack, rise, stand, crumble) |
+| library.json | schema 2 as the creature exports (FragmentMob loads it) plus `kind`, `element`, `pixel_size` 0.0079, `texel` 2, `phases`, `runtime` (bolt: `trail_clips`, `trail_step_m` 0.35, `aura_clip`, `aura_alpha` 0.5, `launch_clip`; impact: `hit_height_m`, `mark_clip`; flame: `fire_heats`, its six heat tones from the rim inward, so the game can draw it with the flame elemental's fire shaders: unlit, flickering, see-through rims). A clip's trailing poses that are empty in every direction are not exported |
+| Trail rhythm | proposed to the game: a puff every 0.35 m of the way, the three forms in turn; one every 0.04 s (ElementBolt's particle rhythm) left beads on a string at 14 m/s |
+| Review tools | `preview.py` (a self-contained page: every clip in a chosen direction on grass, cave, snow or sand, all eight directions of one, pause and steps), `flight.py` (the whole spell as the game plays it: the cast, the burst at the hand from `hands.json`, the core at 14 m/s with aura and puffs, the impact and the mark at its range), `stage.py` (sizes beside the player), `review.py` (sheets and GIFs); the user opens the pages with `open` |
+
+```text
+python3 tools/blender_pixel/spells/build.py [library ...] [--clips fly,hit] [--jobs 3]
+python3 tools/blender_pixel/spells/export.py [library ...] --version v1     # frames, library.json, provenance, sheets
+.tools/Godot.app/Contents/MacOS/Godot --path game --headless --editor --import --quit
+python3 tools/blender_pixel/spells/export.py [library ...] --version v1 --pin-import
+```
+
+Lessons: a frame whose height is not the profile's needs its own camera aim (`render.aim`: the orthographic
+scale and the shifts follow the frame's larger side); a review page that draws every build into one canvas size
+squashes the others (the round 2 page did, `preview.py` now sizes each cell by its frames); a solid lump of mist
+or smoke reads as a stone, a checkerboard of it reads as haze; Blender batches spoil the performance contact's
+readings: read the board's locks before a heavy batch.
+
 ## World contact of every mob (`ActorContact`, user 2026-10-01)
 
 Work package 2 of the world-contact work (alpha plan, [creatures §8.2](../../Documentation/plan/creatures.md)), committed
