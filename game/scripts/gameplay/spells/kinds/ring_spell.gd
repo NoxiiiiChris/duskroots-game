@@ -10,7 +10,8 @@ extends SlamSpell
 ## reach; plots stay protected (TerrainEditAuthority skips them). It shows as
 ## a mix (user 2026-10-18): a bolt from above with its ring running out to the
 ## rim, a pressure wave opening over the circle and a hail of bolts striking
-## the ground inside it (SpellFx.break_wave).
+## the ground inside it (SpellFx.break_wave), and dust bursting round the rim
+## as the ring gets there (feel pass 2's flipbook).
 
 ## The width of the rim's furrow round the radius (m), and how close to the
 ## target's level a rim column's ground must lie to dissolve (m).
@@ -20,6 +21,18 @@ const LEVEL_SLACK_M := 1.0
 ## the ground (m).
 const GROUND_ABOVE_M := 2.0
 const GROUND_BELOW_M := 3.0
+## The dust bursting round the rim: its library, who owns it, its clips (in
+## turn), how many round the rim and within how long after the ring gets
+## there they start (s; a fixed spread, no random draw).
+const DUST_ROOT := "res://assets/runtime/spells/break_dust/v1/"
+const DUST_ROLE := "spell_dust"
+const DUST_CLIPS: Array[String] = ["burst_a","burst_b"]
+const DUST_BURSTS := 20
+const DUST_SPREAD_S := 0.1
+const DUST_STAGGER := 0.37
+
+func prepare(magic: RiftToolMagic, _element: String) -> void:
+	magic.own_library(DUST_ROLE,DUST_ROOT)
 
 func settle_release(spells: SpellAuthority, _world: DuskrootWorld, actor: String, cast: Dictionary, release: Dictionary) -> String:
 	var from: Vector3 = release.from
@@ -42,8 +55,10 @@ func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> voi
 	if tool.world!=null and tool.world.authority!=null and Vector2(aimed.x-target.x,aimed.z-target.z).length()>TerrainEdits.COLUMN_METRES:
 		target.y = float(tool.world.authority.height(_column(target)))*TerrainEdits.STEP_METRES
 	var sprites := magic.sprites()
-	magic.fx.break_wave(target,radius,element,func(at: Vector3) -> float:
-		return sprites.ground_at(at,GROUND_ABOVE_M,GROUND_BELOW_M) if sprites!=null else target.y)
+	var ground_at := func(at: Vector3) -> float:
+		return sprites.ground_at(at,GROUND_ABOVE_M,GROUND_BELOW_M) if sprites!=null else target.y
+	magic.fx.break_wave(target,radius,element,ground_at)
+	if sprites!=null: _dust(sprites,target,radius,ground_at)
 	slam(magic,element,target,radius)
 	if spells==null: return
 	if tool.world==null or tool.world.authority==null:
@@ -64,6 +79,17 @@ func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> voi
 	# Accepted or not, the grant is spent with this one intent.
 	spells.retire_dissolve(tool.actor())
 	if result.ok: tool.ledger.effects(result,"cut")
+
+## Dust bursts round the rim of `radius` m round `target` as the ring gets
+## there, each on the ground under it, facing out of the circle.
+func _dust(sprites: SpellSprites, target: Vector3, radius: float, ground_at: Callable) -> void:
+	for burst in range(DUST_BURSTS):
+		var out := Vector3.RIGHT.rotated(Vector3.UP,TAU*burst/DUST_BURSTS)
+		var spot := target+out*radius
+		var ground: float = ground_at.call(spot)
+		if is_nan(ground): continue
+		sprites.play(DUST_ROOT,DUST_CLIPS[burst%DUST_CLIPS.size()],Vector3(spot.x,ground,spot.z),out,SpellSprites.Depth.GROUNDED,false,
+			SpellLightning.RING_RUN_S+fmod(burst*DUST_STAGGER,1.0)*DUST_SPREAD_S)
 
 ## The columns of a ring of `radius` (m) round `centre`, `band` wide, each one
 ## step below its height now (`height`: column -> steps): the rim's furrow.

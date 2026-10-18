@@ -64,6 +64,7 @@ func run() -> void:
 	_check_values()
 	_check_authority()
 	_check_charge()
+	_check_free()
 	_check_shield()
 	_check_breath_and_wave()
 	_check_kinds()
@@ -199,9 +200,9 @@ func _check_setting() -> void:
 	check(adapter.apply({SpellsDevSettingsAdapter.SETTING:true})==OK and session.spells_unlocked,"the setting reaches the session")
 	check(adapter.apply({SpellsDevSettingsAdapter.SETTING:"yes"})==ERR_INVALID_DATA and session.spells_unlocked,"a broken value is refused and changes nothing")
 	session.open(null,null)
-	check(session.world!=null and session.world.spells.unlocked,"the session hands it to the world it opens")
+	check(session.world!=null and session.world.spells.unlocked and session.world.spells.free,"the session hands it to the world it opens, its spells free")
 	adapter.apply({SpellsDevSettingsAdapter.SETTING:false})
-	check(not session.world.spells.unlocked,"and to the open world when it changes")
+	check(not session.world.spells.unlocked and not session.world.spells.free,"and to the open world when it changes")
 	session.close()
 	session.free()
 
@@ -312,6 +313,27 @@ func _check_charge() -> void:
 	check(not spells.holding(ACTOR,int(cut.cast.id)) and vitals.rift_energy==left and spells.cooldown_left(ACTOR,"discharge")==0.0,"a charge cut short costs nothing and starts no cooldown")
 	vitals.rift_energy = 0.0
 	check(spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT).reason==SpellAuthority.REFUSED_ENERGY,"an empty pool charges nothing")
+
+## Endless energy under the developer switch (user 2026-10-18): a start, a
+## charge's release and a hold cost nothing, an empty pool casts; the
+## cooldowns stay.
+func _check_free() -> void:
+	var world := DuskrootWorld.new()
+	var spells := world.spells
+	spells.unlocked = true
+	spells.free = true
+	var vitals := world.player_vitals(ACTOR)
+	vitals.rift_energy = 0.0
+	var bolt := spells.begin(ACTOR,"element_bolt","",Vector3.ZERO,Vector3.RIGHT)
+	check(bolt.ok and vitals.rift_energy==0.0 and spells.cooldown_left(ACTOR,"element_bolt")>0.0,"free: a bolt from an empty pool, its cooldown kept")
+	spells.release(ACTOR,int(bolt.cast.id),Vector3.ZERO,Vector3.RIGHT)
+	var charge := spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT)
+	_drain(spells,SpellBook.spec("discharge").value("charge_s"))
+	var shot := spells.release(ACTOR,int(charge.cast.id),Vector3.ZERO,Vector3.RIGHT) if charge.ok else {"ok":false}
+	check(charge.ok and shot.ok and vitals.rift_energy==0.0,"a full charge released for nothing")
+	var shield := spells.begin(ACTOR,"rift_shield","",Vector3.ZERO,Vector3.RIGHT)
+	_drain(spells,1.0)
+	check(shield.ok and spells.holding(ACTOR,int(shield.cast.id)) and vitals.rift_energy==0.0,"a shield held for nothing")
 
 ## The Rissschild: paid while held, it catches one hit and breaks; a parry
 ## inside its window.

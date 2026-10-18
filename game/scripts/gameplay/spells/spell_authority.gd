@@ -39,6 +39,10 @@ var _world: WeakRef
 ## developer setting (user 2026-10-16); with it every spell and every
 ## element of the bolt may be chosen. The host sets it from its settings.
 var unlocked := false
+## The developer switch's spells cost no rift energy (user 2026-10-18: endless
+## energy for testing them); their cooldowns stay. The host sets it with the
+## switch, apart from `unlocked` (A6 will open Magie without it).
+var free := false
 var _next_id := 1
 ## actor -> {spell id -> seconds left}
 var _cooldowns: Dictionary = {}
@@ -77,13 +81,18 @@ func begin(actor: String, spell_id: String, element: String, origin: Vector3, ta
 	# A held spell is not dropped by starting another.
 	if bool(_pending.get(actor,{}).get("charge",false)): return _refuse(REFUSED_BUSY)
 	var charged := kind.held()
-	if charged and vitals.rift_energy<=0.0: return _refuse(REFUSED_ENERGY)
-	if not world.spend_rift_energy(actor,kind.start_cost(vitals.rift_energy_max)): return _refuse(REFUSED_ENERGY)
+	if charged and vitals.rift_energy<=0.0 and not free: return _refuse(REFUSED_ENERGY)
+	if not pay(world,actor,kind.start_cost(vitals.rift_energy_max)): return _refuse(REFUSED_ENERGY)
 	if kind.cools_at_start(): cool(actor,spec)
 	var cast := {"id":_next_id,"actor":actor,"spell":spell_id,"element":cast_element,"origin":origin,"target":target,"at":world.elapsed}
 	_next_id += 1
 	_pending[actor] = cast.merged({"charge":charged,"held":0.0,"pulses":0,"pulse_left":spec.value("tick_s")})
 	return {"ok":true,"cast":cast}
+
+## Takes `amount` of `actor`'s rift energy for a spell (nothing while `free`):
+## false when the pool cannot pay it.
+func pay(world: DuskrootWorld, actor: String, amount: float) -> bool:
+	return free or world.spend_rift_energy(actor,amount)
 
 ## The cast `cast_id` of `actor` leaves the hand at `from` along `heading`
 ## (the body's contact frame). Returns {"ok": true, "release": {id, spell,

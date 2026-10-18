@@ -16,7 +16,7 @@ func cools_at_start() -> bool:
 func settle_release(spells: SpellAuthority, world: DuskrootWorld, actor: String, cast: Dictionary, release: Dictionary) -> String:
 	var share := spec.charge_share(float(cast.held))
 	var vitals := world.player_vitals(actor)
-	if vitals==null or not world.spend_rift_energy(actor,spec.full_cost(vitals.rift_energy_max)*share): return SpellAuthority.REFUSED_ENERGY
+	if vitals==null or not spells.pay(world,actor,spec.full_cost(vitals.rift_energy_max)*share): return SpellAuthority.REFUSED_ENERGY
 	release["share"] = share
 	spells.cool(actor,spec)
 	return ""

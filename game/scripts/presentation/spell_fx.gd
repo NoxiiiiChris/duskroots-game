@@ -11,9 +11,10 @@ extends RefCounted
 ##     behind the figure shimmering; it bursts from its hit;
 ##   * Bruchwelle: a bolt from above into its target with its ring running out
 ##     to the rim, a pressure wave opening over the circle and a hail of
-##     bolts striking inside it, dust breaking up round the rim;
-##   * Glutatem: the shader fire of the flame elemental (ElementalFireCard,
-##     effect BREATH) until its flipbooks come.
+##     bolts striking inside it (its rim's dust is RingSpell's flipbook);
+##   * Glutatem (feel pass 2's flipbooks, user 2026-10-18): flame tongues
+##     licking at the hands and fire balls rolling out along the aim that
+##     cool to smoke, a few every beat, fanned out in a fixed spread.
 ## Rift energy is geometry with pixel-quantised shaders; what glows gives real
 ## light through EffectLights (the many small bolts give none: the light
 ## budget). Presentation only: nothing here decides a hit. One per caster
@@ -53,22 +54,25 @@ const RUNES_INNER := 0.5
 const RUNES_OUTER := 0.72
 const RUNES_QUAD := 1.6
 const RUNES_LIFT := 0.04
-## The breath's fire: the flame elemental's heats (sRGB rim to heart) and
-## light, its texel size, how far its card reaches beyond the jet (m).
-const BREATH_HEATS := [[150,30,20],[214,52,28],[255,112,36],[255,158,48],[255,196,72]]
-const BREATH_GLOW := 1.0
-const BREATH_TEXEL := 0.0079
+## The breath's flipbooks: their library (its runtime holds the clips and the
+## stream: balls_per_beat, travel_s, start_m, reach_m, spread_deg), a beat
+## (s), the power of the balls' easing (the library's `ease`), the step and
+## start of the fixed spread of their headings (shares of a turn), its light
+## and how far ahead of the hands it stands (m).
+const BREATH_ROOT := "res://assets/runtime/spells/glutatem/v1/"
+const BREATH_BEAT_S := 0.1
+const BREATH_EASE := 1.6
+const BREATH_SPREAD_STEP := 0.618
+const BREATH_SPREAD_FROM := 0.3
 const BREATH_LIGHT := Color8(255,196,72)
 const BREATH_LIGHT_RANGE := 4.0
 const BREATH_LIGHT_ENERGY := 1.3
-const BREATH_MARGIN_M := 0.6
+const BREATH_LIGHT_AHEAD_M := 1.0
 ## Bruchwelle: how high over its target the bolts start (m); its pressure
 ## wave opens from WAVE_FROM of its radius to the whole over WAVE_OPEN_S and
 ## is gone after WAVE_SECONDS; WAVE_BOLTS bolts strike inside the circle (out
 ## to WAVE_BOLTS_OUT of its radius) one every WAVE_BOLT_EVERY_S, each with a
-## small ring of WAVE_BOLT_RING m; dust breaks up round the rim at WAVE_RIM
-## puffs once the main bolt's ring gets there, each this big and strong
-## (PixelParticles dust).
+## small ring of WAVE_BOLT_RING m.
 const WAVE_SKY_M := 7.0
 const WAVE_FROM := 0.15
 const WAVE_OPEN_S := 0.25
@@ -77,11 +81,6 @@ const WAVE_BOLTS := 5
 const WAVE_BOLTS_OUT := 0.8
 const WAVE_BOLT_EVERY_S := 0.06
 const WAVE_BOLT_RING := 0.5
-const WAVE_RIM := 10
-const WAVE_RIM_AT_S := SpellLightning.RING_RUN_S
-const WAVE_DUST := "dust"
-const WAVE_DUST_SCALE := 1.5
-const WAVE_DUST_STRENGTH := 1.3
 
 var world: Node3D
 var _crackle: SpellLightning
@@ -90,9 +89,13 @@ var _shell: MeshInstance3D
 var _shell_light: OmniLight3D
 var _shell_arcs: SpellLightning
 var _breaking := 0.0
-var _breath: ElementalFireCard
-## Bruchwelle's waves on show: {dome, age, radius, centre, element, rim
-## (points), look, dusted, bolts: [{at, ground, time}] still to strike}.
+var _tongue: AnimatedSprite3D
+var _tongue_sprites: SpellSprites
+var _breath_light: OmniLight3D
+var _breath_left := 0.0
+var _balls := 0
+## Bruchwelle's waves on show: {dome, age, radius, element, bolts: [{at,
+## ground, time}] still to strike}.
 var _waves: Array[Dictionary] = []
 ## The strikes on show (the discharge's, Bruchwelle's), so clear() takes them.
 var _strikes: Array[SpellLightning] = []
@@ -177,9 +180,6 @@ func break_wave(target: Vector3, radius: float, element: String, ground_at: Call
 	var dome := _bubble(radius,look,DOME_SHADER)
 	dome.global_position = target
 	_open(dome,radius,WAVE_FROM)
-	var rim: Array[Vector3] = []
-	for index in range(WAVE_RIM):
-		rim.append(target+Vector3.RIGHT.rotated(Vector3.UP,TAU*index/WAVE_RIM)*radius)
 	var bolts: Array[Dictionary] = []
 	for index in range(WAVE_BOLTS):
 		# Spread round the circle (each in its own sector), at a random reach.
@@ -187,36 +187,57 @@ func break_wave(target: Vector3, radius: float, element: String, ground_at: Call
 		var at := target+Vector3.RIGHT.rotated(Vector3.UP,turn)*radius*WAVE_BOLTS_OUT*sqrt(_seed.randf())
 		var ground: float = ground_at.call(at) if ground_at.is_valid() else target.y
 		bolts.append({"at":at,"ground":ground,"time":WAVE_BOLT_EVERY_S*float(index+1)})
-	_waves.append({"dome":dome,"age":0.0,"radius":radius,"element":element,"rim":rim,"look":look,"dusted":false,"bolts":bolts})
+	_waves.append({"dome":dome,"age":0.0,"radius":radius,"element":element,"bolts":bolts})
 
-## Glutatem's fire from `hand` along `heading`, `reach` m long and `arc_deg`
-## wide, while it is breathed.
-func breath(hand: Vector3, heading: Vector3, reach: float, arc_deg: float, ground_y: float) -> void:
-	if world==null: return
-	if not is_instance_valid(_breath):
-		var size := reach+BREATH_MARGIN_M
-		_breath = ElementalFireCard.create_with(BREATH_HEATS,BREATH_GLOW,BREATH_TEXEL,BREATH_LIGHT,BREATH_LIGHT_RANGE,BREATH_LIGHT_ENERGY,
-			ElementalFireCard.BREATH,Rect2(-size,-size,size*2.0,size*2.0+hand.y-ground_y),hand.y-ground_y)
-		_breath.top_level = true
-		world.add_child(_breath)
-		_breath.set_fire(&"seed",_seed.randf_range(0.0,100.0))
-		_breath.shine(1.0)
-	var flat := Vector3(heading.x,0.0,heading.z).normalized()
-	var spread_texels := tan(deg_to_rad(arc_deg*0.5))*reach/BREATH_TEXEL
-	_breath.global_position = Vector3(hand.x,ground_y,hand.z)
-	_breath.set_fire(&"seg_a",hand)
-	_breath.set_fire(&"seg_b",hand+flat*reach)
-	_breath.set_fire(&"spread",spread_texels)
-	_breath.set_fire(&"foot_drop",hand.y-ground_y)
+## Glutatem breathed from `hands` along `heading` for `delta` s more, drawn
+## by `sprites`: the tongue licks at the hands, and on every beat the balls
+## of the beat roll out, the clips in turn. Nothing shows while its library
+## is not loaded.
+func breath(sprites: SpellSprites, hands: Vector3, heading: Vector3, delta: float) -> void:
+	if world==null or sprites==null: return
+	var runtime := sprites.runtime_of(BREATH_ROOT)
+	var flat := Vector3(heading.x,0.0,heading.z)
+	if runtime.is_empty() or flat.length_squared()<0.000001: return
+	flat = flat.normalized()
+	var tongue := str(runtime.get("tongue_clip",""))
+	if is_instance_valid(_tongue) and _tongue.visible: sprites.steer(_tongue,tongue,hands,flat)
+	else:
+		_tongue = sprites.loop(BREATH_ROOT,tongue,hands,flat)
+		_tongue_sprites = sprites
+	if not is_instance_valid(_breath_light):
+		_breath_light = OmniLight3D.new()
+		_breath_light.omni_range = BREATH_LIGHT_RANGE
+		_breath_light.light_color = BREATH_LIGHT
+		_breath_light.shadow_enabled = false
+		world.add_child(_breath_light)
+	_breath_light.global_position = hands+flat*BREATH_LIGHT_AHEAD_M
+	EffectLights.want(_breath_light,BREATH_LIGHT_ENERGY)
+	var clips: Array = runtime.get("ball_clips",[])
+	if clips.is_empty(): return
+	_breath_left -= delta
+	while _breath_left<=0.0:
+		_breath_left += BREATH_BEAT_S
+		for ball in range(int(runtime.get("balls_per_beat",0))):
+			var turn := (fmod(float(_balls)*BREATH_SPREAD_STEP+BREATH_SPREAD_FROM,1.0)*2.0-1.0)*deg_to_rad(float(runtime.get("spread_deg",0.0)))
+			sprites.fling(BREATH_ROOT,str(clips[_balls%clips.size()]),hands,flat.rotated(Vector3.UP,turn),float(runtime.get("start_m",0.0)),
+				float(runtime.get("reach_m",0.0)),float(runtime.get("travel_s",0.0)),BREATH_EASE)
+			_balls += 1
 
+## The breath stops: the tongue goes, its light too; the balls already rolling
+## play out.
 func end_breath() -> void:
-	if is_instance_valid(_breath):
-		_breath.shine(0.0)
-		_breath.queue_free()
-	_breath = null
+	if is_instance_valid(_tongue) and is_instance_valid(_tongue_sprites): _tongue_sprites.let_go(_tongue)
+	_tongue = null
+	_tongue_sprites = null
+	if is_instance_valid(_breath_light):
+		EffectLights.want(_breath_light,0.0)
+		_breath_light.queue_free()
+	_breath_light = null
+	_breath_left = 0.0
+	_balls = 0
 
 ## One frame: a breaking bubble bursts away and goes; Bruchwelle's waves open,
-## their bolts strike, dust breaks up round their rim, and they go.
+## their bolts strike, and they go.
 func tick(delta: float) -> void:
 	_tick_waves(delta)
 	if _breaking<=0.0: return
@@ -315,13 +336,6 @@ func _tick_waves(delta: float) -> void:
 			if bolts.is_empty(): _waves.erase(wave)
 			continue
 		_open(dome,float(wave.radius),lerpf(WAVE_FROM,1.0,clampf(float(wave.age)/WAVE_OPEN_S,0.0,1.0)))
-		if not bool(wave.dusted) and float(wave.age)>=WAVE_RIM_AT_S:
-			wave.dusted = true
-			var footfalls := Footfalls.of(dome)
-			if footfalls!=null and footfalls.particles!=null:
-				var look: Dictionary = wave.look
-				for point: Vector3 in wave.rim:
-					footfalls.particles.emit(WAVE_DUST,point,[look.core,look.mid,look.edge],WAVE_DUST_SCALE,Vector3.ZERO,WAVE_DUST_STRENGTH)
 
 ## Keeps `strike` until it goes by itself (the ones gone are dropped here).
 func _keep(strike: SpellLightning) -> void:

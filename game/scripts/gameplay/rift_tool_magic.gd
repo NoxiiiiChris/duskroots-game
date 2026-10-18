@@ -73,6 +73,7 @@ func can_afford(id: String) -> bool:
 	var kind := SpellKinds.of(SpellBook.spec(id))
 	var spells := authority()
 	if kind==null or spells==null: return false
+	if spells.free: return true
 	var vitals: PlayerVitalsState = tool.app.session.world.player_vitals(tool.actor())
 	return vitals!=null and vitals.rift_energy>=kind.start_cost(vitals.rift_energy_max)
 

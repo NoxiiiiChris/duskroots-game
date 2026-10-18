@@ -12,9 +12,6 @@
 //     running out over the ground and sparks.
 //   effect 2 (PUDDLE): the slag puddle it leaves: crust plates drifting on glowing melt, cracks
 //     and a lip that glow, small flames licking up; at its end the melt cools heat by heat.
-//   effect 3 (BREATH): a fire breathed from seg_a (the hand) to seg_b (spells v1, Glutatem): a
-//     jet on the screen that widens from a few texels at the hand to `spread` at its end, its
-//     flames streaming outward beat by beat and tearing into tongues toward the tip.
 // The including shader decides the pass: the opaque one draws what is opaque and writes the
 // depth, the blended one (DR_FIRE_FRINGE) what is see-through and only tests it.
 
@@ -24,7 +21,6 @@
 const int EFFECT_TRAIL = 0;
 const int EFFECT_EMBER = 1;
 const int EFFECT_PUDDLE = 2;
-const int EFFECT_BREATH = 3;
 // Ground parts stand this far toward the camera (view m), so they never fight the ground.
 const float GROUND_LIFT_M = 0.004;
 // Ground parts sort as if they lay this high above their ground (m): over cover flattened under
@@ -57,13 +53,6 @@ const float SPARK_GRAVITY = 9.0;
 const float PLATE_TEXELS = 26.0;
 const float DRIFT_BEATS = 3.0;
 const int LICKS = 5;
-// The breath: its half width at the hand (texels), how many texels its flames stream out a beat,
-// the size of its noise along and across (texels) and how much its tip frays.
-const float BREATH_ROOT = 2.0;
-const float BREATH_FLOW = 6.0;
-const float BREATH_GRAIN_ALONG = 9.0;
-const float BREATH_GRAIN_ACROSS = 5.0;
-const float BREATH_FRAY = 0.6;
 
 uniform vec3 fire_heats[DR_FIRE_HEATS];
 uniform int fire_count = 0;
@@ -85,10 +74,6 @@ uniform int stage = 0;
 uniform int burst = 8;
 uniform int cooling = 0;
 uniform float reach = 114.0;
-// The breath (seg_a, seg_b are its hand and end): its half width at the end (texels) and how far
-// below its line the ground lies (m, its depth's foot).
-uniform float spread = 0.0;
-uniform float foot_drop = 0.0;
 // The ground parts' own layer (view m nearer): overlapping effects of one kind never fight.
 uniform float layer = 0.0;
 
@@ -160,25 +145,6 @@ void dr_trail(inout DrFire fire, vec3 q, float beat, mat4 view, mat4 inv_view, v
 	float u = dot(g.xz - seg_a.xz, span) / max(dot(span, span), 0.000001);
 	if (u >= 0.0 && u < 1.0 && length(g.xz - (seg_a.xz + span * u)) / texel < SCORCH_TEXELS)
 		dr_lying(fire, SCORCH, SCORCH_ALPHA, false, dr_ground_point(q, anchor, up_view));
-}
-
-void dr_breath(inout DrFire fire, vec3 q, float beat, mat4 view) {
-	vec3 a = (view * vec4(seg_a, 1.0)).xyz;
-	vec3 b = (view * vec4(seg_b, 1.0)).xyz;
-	vec2 axis = b.xy - a.xy;
-	float length_texels = length(axis) / texel;
-	if (length_texels < 1.0) return;
-	vec2 along_dir = normalize(axis);
-	vec2 rel = (q.xy - a.xy) / texel;
-	float along = dot(rel, along_dir);
-	if (along < 0.0 || along > length_texels) return;
-	float across = dot(rel, vec2(-along_dir.y, along_dir.x));
-	float t = along / length_texels;
-	float side = abs(across) / max(mix(BREATH_ROOT, spread, t), 1.0);
-	float flow = dr_fire_noise(vec2((along - beat * BREATH_FLOW) / BREATH_GRAIN_ALONG, across / BREATH_GRAIN_ACROSS + seed));
-	float body = 1.0 - pow(side, 1.4) - pow(t, 2.0) * BREATH_FRAY;
-	float heat = clamp(body + (flow - 0.5) * 0.8 * (0.3 + t), 0.0, 1.0);
-	dr_flame(fire, dr_fire_level(heat), mix(seg_a, seg_b, t) - vec3(0.0, foot_drop, 0.0));
 }
 
 void dr_ember(inout DrFire fire, vec3 q, vec3 anchor, float beat, mat4 inv_view, vec3 up_view, vec3 node) {
@@ -328,7 +294,6 @@ DrFire dr_fire(vec3 vertex, vec3 node, mat4 view, mat4 inv_view, float time) {
 	float beat = floor(time / DR_FIRE_BEAT_S);
 	if (effect == EFFECT_TRAIL) dr_trail(fire, q, beat, view, inv_view, up_view, anchor);
 	else if (effect == EFFECT_EMBER) dr_ember(fire, q, anchor, beat, inv_view, up_view, node);
-	else if (effect == EFFECT_BREATH) dr_breath(fire, q, beat, view);
 	else dr_puddle(fire, q, anchor, beat, inv_view, up_view, node);
 	return fire;
 }

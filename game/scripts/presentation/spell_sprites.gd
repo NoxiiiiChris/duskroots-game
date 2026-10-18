@@ -70,6 +70,9 @@ var _waiting: Array[Dictionary] = []
 var _bolts: Array[Dictionary] = []
 ## Burning marks' lights: {light, left}.
 var _burns: Array[Dictionary] = []
+## Clips moving along the ground (Glutatem's fire balls, feel pass 2): {sprite,
+## from, heading, start, reach, travel, power, age}.
+var _flung: Array[Dictionary] = []
 
 ## The one of `world` (made on first use), reading libraries through
 ## `frame_loader`; null without a world.
@@ -136,6 +139,7 @@ func playing() -> int:
 func _exit_tree() -> void:
 	for entry: Dictionary in _bolts.duplicate(): _end_follow(entry)
 	_waiting.clear()
+	_flung.clear()
 	for burn: Dictionary in _burns.duplicate(): _end_burn(burn)
 
 func _process(delta: float) -> void:
@@ -157,6 +161,57 @@ func _process(delta: float) -> void:
 	for burn: Dictionary in _burns.duplicate():
 		burn.left = float(burn.left)-delta
 		if float(burn.left)<=0.0 or not is_instance_valid(burn.light): _end_burn(burn)
+	_move_flung(delta)
+
+## The `runtime` table of the loaded library `root` ({} while it is not loaded).
+func runtime_of(root: String) -> Dictionary:
+	var library := _library(root)
+	return library.data.get("runtime",{}) if not library.is_empty() else {}
+
+## Plays `clip` of `root` once from `from` along `heading` (on the ground
+## plane, at `from`'s height): it stands `start` m out at first and eases out
+## to `reach` m over `travel` s (the share of its way 1 - (1 - t)^`power`),
+## drawn in the octant of its own heading; a puff (left out when the pool is
+## full). False when it cannot play.
+func fling(root: String, clip: String, from: Vector3, heading: Vector3, start: float, reach: float, travel: float, power: float) -> bool:
+	var flat := Vector3(heading.x,0.0,heading.z)
+	if flat.length_squared()<0.000001: return false
+	flat = flat.normalized()
+	var sprite := _start(root,clip,from+flat*start,flat,Depth.UPRIGHT,false,false)
+	if sprite==null: return false
+	_flung.append({"sprite":sprite,"from":from,"heading":flat,"start":start,"reach":reach,"travel":maxf(travel,0.001),"power":power,"age":0.0})
+	return true
+
+## Starts the looping `clip` of `root` at `at` facing `toward` and hands its
+## sprite over (null when it cannot play): `steer` moves and turns it,
+## `let_go` gives it back.
+func loop(root: String, clip: String, at: Vector3, toward: Vector3) -> AnimatedSprite3D:
+	return _start(root,clip,at,toward,Depth.UPRIGHT,true,false)
+
+## A looping `sprite` playing `clip` stands at `at`, facing `toward` (its
+## octant's animation, its frame kept).
+func steer(sprite: AnimatedSprite3D, clip: String, at: Vector3, toward: Vector3) -> void:
+	if not is_instance_valid(sprite) or not sprite.visible: return
+	sprite.global_position = at
+	var animation := _animation(clip,toward)
+	if sprite.animation==animation or sprite.sprite_frames==null or not sprite.sprite_frames.has_animation(animation): return
+	var frame := sprite.frame
+	sprite.play(animation)
+	sprite.frame = mini(frame,sprite.sprite_frames.get_frame_count(animation)-1)
+
+## A looping sprite goes back to the pool.
+func let_go(sprite: AnimatedSprite3D) -> void:
+	_give_back(sprite)
+
+func _move_flung(delta: float) -> void:
+	for entry: Dictionary in _flung.duplicate():
+		var sprite: AnimatedSprite3D = entry.sprite
+		if not is_instance_valid(sprite) or not sprite.visible:
+			_flung.erase(entry)
+			continue
+		entry.age = float(entry.age)+delta
+		var share := 1.0-pow(1.0-minf(float(entry.age)/float(entry.travel),1.0),float(entry.power))
+		sprite.global_position = (entry.from as Vector3)+(entry.heading as Vector3)*lerpf(float(entry.start),float(entry.reach),share)
 
 ## Puffs along the way since the last frame, every `step` metres.
 func _trail(entry: Dictionary, now: Vector3) -> void:
@@ -293,6 +348,8 @@ func _give_back(sprite: AnimatedSprite3D) -> void:
 			material.set_shader_parameter("frame_texture",null)
 			material = material.next_pass as ShaderMaterial
 	_puffs.erase(sprite)
+	for entry: Dictionary in _flung.duplicate():
+		if entry.sprite==sprite: _flung.erase(entry)
 	for burn: Dictionary in _burns.duplicate():
 		if burn.light==_meta(sprite,LIGHT_META): _end_burn(burn)
 	_free.append(sprite)

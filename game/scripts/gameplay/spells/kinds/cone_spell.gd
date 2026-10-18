@@ -1,30 +1,40 @@
 class_name ConeSpell
 extends HeldSpell
-## A breathed cone (Glutatem, spells.md §2): while held the shader fire
-## streams from the hand (SpellFx.breath; user 2026-10-17), and every tick_s
-## a pulse strikes everything in the cone in front of the figure. The pulses
-## are counted on the actor's tick by the authority (each handed out once,
-## also those due when it ended) and dealt here.
+## A breathed cone (Glutatem, spells.md §2): while held, flame tongues lick
+## at the hands and fire balls roll out along the aim (SpellFx.breath, feel
+## pass 2's flipbooks, user 2026-10-18), and every tick_s a pulse strikes
+## everything in the cone in front of the figure. The pulses are counted on
+## the actor's tick by the authority (each handed out once, also those due
+## when it ended) and dealt here. It is cast only once its flipbooks are
+## loaded (no breath without its look).
 
 ## How hard the world answers a pulse (Footfalls weight), and the sparks off
 ## the fire's tip (PixelParticles preset, scale).
 const WEIGHT := 0.2
 const SPARKS := "sparks"
 const SPARK_SCALE := 1.5
+## Who owns the breath's flipbooks (SpellFx.BREATH_ROOT).
+const BREATH_ROLE := "spell_breath"
 
-func tick_cast(_spells: SpellAuthority, world: DuskrootWorld, actor: String, cast: Dictionary, delta: float) -> bool:
+func ready(magic: RiftToolMagic, _element: String) -> bool:
+	return magic.library_ready(BREATH_ROLE,SpellFx.BREATH_ROOT)
+
+func prepare(magic: RiftToolMagic, _element: String) -> void:
+	magic.own_library(BREATH_ROLE,SpellFx.BREATH_ROOT)
+
+func tick_cast(spells: SpellAuthority, world: DuskrootWorld, actor: String, cast: Dictionary, delta: float) -> bool:
 	# Paid first: a tick the pool cannot pay brings no pulse.
-	if not paid(world,actor,delta): return false
+	if not paid(spells,world,actor,delta): return false
 	cast.pulse_left = float(cast.get("pulse_left",spec.value("tick_s")))-delta
 	while float(cast.pulse_left)<=0.0:
 		cast.pulses = int(cast.get("pulses",0))+1
 		cast.pulse_left = float(cast.pulse_left)+spec.value("tick_s")
 	return within_hold(cast)
 
-func hold_frame(magic: RiftToolMagic, cast: Dictionary, _delta: float) -> void:
+func hold_frame(magic: RiftToolMagic, cast: Dictionary, delta: float) -> void:
 	_breathe_due(magic,cast)
 	var body = magic.body()
-	magic.fx.breath(body.hand_point(),body.heading,spec.value("reach_m"),spec.value("arc_deg"),magic.tool.app.player.global_position.y)
+	magic.fx.breath(magic.sprites(),body.hand_point(),body.heading,delta)
 
 func let_go(magic: RiftToolMagic, cast: Dictionary) -> bool:
 	_breathe_due(magic,cast)

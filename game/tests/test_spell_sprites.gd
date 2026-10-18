@@ -11,10 +11,14 @@ extends SceneTree
 ##     down along its way, and where it breaks over near ground its impact and
 ##     mark (the flame's in the fire pair, its mark with a light while it
 ##     burns); over no ground neither;
-##   * Erdstoß's clusters: the middle, then the ring at its share of the reach;
+##   * Erdstoß's clusters (feel pass 2, user 2026-10-18): the middle, then the
+##     ring RING_M round it; the library carries its cracks under them;
 ##     its delayed blow waits while the world is paused (Spell.later);
 ##   * a flying bolt's aura is never taken for an impact; a resting sprite
-##     keeps no library's textures; a sprite reused changes its material.
+##     keeps no library's textures; a sprite reused changes its material;
+##   * Glutatem (feel pass 2): its tongue loops at the hands while it is
+##     breathed and goes with it; on every beat its balls roll out along the
+##     aim, eased from their start out to their reach, and stop there.
 
 const FRAME := 1.0/60.0
 const ELEMENTS: Array[String] = ["flame","frost","water","earth","nature","sun","moon","star"]
@@ -37,6 +41,7 @@ func run() -> void:
 	_check_spots()
 	_check_pool()
 	_check_aura_kept()
+	_check_breath()
 	await _check_bolt()
 	await _check_later()
 	print("SPELL SPRITES TESTS: %d checks, %d failures" % [checks,failures])
@@ -81,15 +86,15 @@ func _check_data() -> void:
 			to_rise = 0.0
 			for frame in range(int(rise[0])): to_rise += float(timing[frame])/1000.0
 		check(delay>0.0 and is_equal_approx(delay,to_rise),"Erdstoß's blow lands as %s rises (%.2f s)" % [clip,to_rise])
+	check((spikes.get("timing_ms",{}) as Dictionary).has(AreaSlamSpell.CRACKS_CLIP),"Erdstoß's library carries its cracks")
 
 func _check_spots() -> void:
 	var centre := Vector3(2.0,0.5,3.0)
-	var reach := 2.0
-	var spots := AreaSlamSpell.spike_spots(centre,Vector3(0.0,0.0,-2.0),reach)
+	var spots := AreaSlamSpell.spike_spots(centre,Vector3(0.0,0.0,-2.0))
 	check(spots.size()==1+AreaSlamSpell.RING_COUNT and spots[0]==centre,"a cluster in the middle first, then the ring")
 	var ring := spots.slice(1)
-	check(ring.all(func(spot: Vector3) -> bool: return is_equal_approx(spot.distance_to(centre),reach*AreaSlamSpell.RING_SHARE) and is_equal_approx(spot.y,centre.y)),
-		"the ring stands at its share of the reach")
+	check(ring.all(func(spot: Vector3) -> bool: return is_equal_approx(spot.distance_to(centre),AreaSlamSpell.RING_M) and is_equal_approx(spot.y,centre.y)),
+		"the ring stands RING_M round the middle")
 	check((spots[1]-centre).normalized().is_equal_approx(Vector3(0.0,0.0,-1.0)),"the ring starts along the heading")
 
 func _check_pool() -> void:
@@ -178,6 +183,38 @@ func _check_aura_kept() -> void:
 	world.queue_free()
 
 ## Erdstoß's blow waits blow_delay_s of the world's ticks, held by its pause.
+func _check_breath() -> void:
+	var world := Node3D.new()
+	root.add_child(world)
+	var sprites := SpellSprites.of(world,CreatureFrameLoader.of(root))
+	var runtime := sprites.runtime_of(SpellFx.BREATH_ROOT)
+	check(not runtime.is_empty() and int(runtime.get("balls_per_beat",0))>0,"Glutatem's library carries its stream")
+	var fx := SpellFx.new()
+	fx.world = world
+	var hands := Vector3(1.0,1.0,0.0)
+	fx.breath(sprites,hands,Vector3.RIGHT,SpellFx.BREATH_BEAT_S*0.5)
+	var tongue := _shown(sprites,str(runtime.get("tongue_clip","")))
+	var balls: Array[AnimatedSprite3D] = []
+	for clip: Variant in runtime.get("ball_clips",[]): balls.append_array(_shown(sprites,str(clip)))
+	check(tongue.size()==1 and tongue[0].global_position.is_equal_approx(hands),"its tongue licks at the hands")
+	check(balls.size()==int(runtime.get("balls_per_beat",0)),"a beat's balls roll out (%d)" % balls.size())
+	var start := float(runtime.get("start_m",0.0))
+	var reach := float(runtime.get("reach_m",0.0))
+	check(balls.all(func(ball: AnimatedSprite3D) -> bool: return is_equal_approx(Vector2(ball.global_position.x-hands.x,ball.global_position.z-hands.z).length(),start)),"each from its start")
+	sprites._process(float(runtime.get("travel_s",0.0))*0.5)
+	var midway := balls.all(func(ball: AnimatedSprite3D) -> bool:
+		var out := Vector2(ball.global_position.x-hands.x,ball.global_position.z-hands.z).length()
+		return out>start+0.01 and out<reach and is_equal_approx(ball.global_position.y,hands.y) and ball.global_position.x>hands.x)
+	check(midway,"rolling out along the aim at the hands' height")
+	sprites._process(float(runtime.get("travel_s",0.0)))
+	check(balls.all(func(ball: AnimatedSprite3D) -> bool: return not ball.visible or is_equal_approx(Vector2(ball.global_position.x-hands.x,ball.global_position.z-hands.z).length(),reach)),
+		"stopping at their reach")
+	fx.breath(sprites,hands+Vector3(0.0,0.0,0.5),Vector3.RIGHT,SpellFx.BREATH_BEAT_S)
+	check(tongue.size()==1 and tongue[0].global_position.is_equal_approx(hands+Vector3(0.0,0.0,0.5)),"the tongue follows the hands")
+	fx.end_breath()
+	check(tongue.size()==1 and not tongue[0].visible and fx._tongue==null,"and goes when the breath ends")
+	world.queue_free()
+
 func _check_later() -> void:
 	var world := Node3D.new()
 	root.add_child(world)
