@@ -185,9 +185,11 @@ func update(changed: Array) -> Array[Vector2i]:
 			if source.has("gate"):
 				queue[key] = {}
 				for place: Vector3i in source.gate.columns: seeds.append(TerrainWaterPlaces.column_of(place))
+	# A basin beside the change: its trace too (touched_trace).
+	var centres := _basin_centres(cells)
 	for region: Vector2i in regions:
 		for record: Dictionary in generator.stream_network().traces_around(generator,regions[region]):
-			if not queue.has(record.key) and _passes(record,cells): queue[record.key] = {"trace":record}
+			if not queue.has(record.key) and (_passes(record,cells) or _passes(record,centres)): queue[record.key] = {"trace":record}
 	var gates := TerrainWaterGates.near(self,seeds)
 	for key: String in gates: queue[key] = {"gate":gates[key]}
 	for column: Vector2i in _resolve(queue): result.append(column)
@@ -396,6 +398,35 @@ func touched(cell: Vector2i) -> bool:
 			if _changed(Vector2i(x,y)): return true
 	return false
 
+## A trace cell is touched by a change near it or near a basin cell that
+## holds its water (TerrainStreams "centres": a pit dug at the rim of a lava
+## lake, a pond or a plunge pool lets its liquid out; Codex 2026-10-17). A
+## wide stream's side cells (they run "along") are not basins: a change
+## beside them touches the stream as before.
+func touched_trace(cell: Vector2i) -> bool:
+	if touched(cell): return true
+	var reach := TerrainStreams.LAVA_LAKE_CELLS
+	for dy in range(-reach,reach+1):
+		for dx in range(-reach,reach+1):
+			var other := cell+Vector2i(dx,dy)
+			var info := field.stream_info(other.x,other.y)
+			if _basin(info) and (info.centres as Array).has(cell) and touched(other): return true
+	return false
+
+## The stream cells whose basins lie on `cells` (cell -> true).
+func _basin_centres(cells: Dictionary) -> Dictionary:
+	var result := {}
+	for cell: Vector2i in cells:
+		var info := field.stream_info(cell.x,cell.y)
+		if not _basin(info): continue
+		for centre: Vector2i in info.centres: result[centre] = true
+	return result
+
+## Whether a stream cell is a basin's (no trace through it, not a wide
+## stream's side cell).
+static func _basin(info: Dictionary) -> bool:
+	return info.has("centres") and not info.has("along") and TerrainStreams.basin_only(info)
+
 func _changed(column: Vector2i) -> bool:
 	var ground := natural.column(column).x
 	if edits.has_column(column):
@@ -427,13 +458,13 @@ func _trace_source(trace: Dictionary) -> Dictionary:
 	result.trace = trace
 	var index := 0
 	while index<cells.size():
-		if not touched(cells[index]):
+		if not touched_trace(cells[index]):
 			index += 1
 			continue
 		var start: Vector2i = cells[maxi(index-1,0)]
 		var own := {}
 		for k in range(index+1,cells.size()):
-			if not touched(cells[k]): own[cells[k]] = k
+			if not touched_trace(cells[k]): own[cells[k]] = k
 		var upstream := {}
 		for k in range(index): upstream[cells[k]] = true
 		var bed := field.level(start.x,start.y)

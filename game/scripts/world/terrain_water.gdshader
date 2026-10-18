@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_water_surface.gdshaderinc"
 #include "res://scripts/world/terrain_water_fill.gdshaderinc"
@@ -62,6 +63,8 @@ void fragment() {
 	ALBEDO = color;
 	ALPHA = alpha;
 	if (bright) EMISSION = color * shimmer * night_factor;
+	// Seen water keeps the floor's cold memory grey (A4.8 cave waters).
+	EMISSION += cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.2;
 }

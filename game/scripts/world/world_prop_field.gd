@@ -99,11 +99,13 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 		_chunk_keys[key] = []
 		_forget_touch(key)
 	var chunk := Vector2i(coord.x,coord.y)
-	# A cave's rock carries none of the overworld's props, only its finds and
-	# its warden chamber's pillars.
+	# A cave's rock carries none of the overworld's props, only its finds, its
+	# warden chamber's pillars and its lava pools' light.
 	if world.cave!=null:
 		_place_finds(body,key,chunk,only)
-		if only.is_empty(): _place_pillars(body,key,chunk)
+		if only.is_empty():
+			_place_pillars(body,key,chunk)
+			_place_lava_lights(body,key,chunk)
 		return
 	var ruins: Array[Dictionary] = []
 	var sites: Array[Vector2] = []
@@ -236,6 +238,24 @@ func _place_pillars(body: StaticBody3D, key: String, chunk: Vector2i) -> void:
 			var node := CavePillarLook.build(Vector3(spot.x,float(world.authority.height(column))*TerrainEdits.STEP_METRES,spot.y)-body.global_position,index)
 			body.add_child(node)
 			_claim_disc(key,spot,CaveChamber.PILLAR_RADIUS))
+
+## The warm lights of a cave's lava pools (CaveLavaLight) whose melt lies on
+## this chunk, over the pool's floor; each goes with the cave cut by a
+## marker on that floor (CutawayPieces.follow).
+func _place_lava_lights(body: StaticBody3D, key: String, chunk: Vector2i) -> void:
+	if world.cave.waters==null: return
+	for pool: Dictionary in world.cave.waters.pools:
+		var centre: Vector2 = pool.centre
+		if Vector2i(floori(centre.x/CaveFinds.CHUNK),floori(centre.y/CaveFinds.CHUNK))!=chunk: continue
+		world.queue_job("prop",key,func() -> void:
+			var ground := Node3D.new()
+			ground.name = "LavaPool"
+			ground.position = Vector3(centre.x,float(pool.level)*TerrainEdits.STEP_METRES,centre.y)-body.global_position
+			body.add_child(ground)
+			var light := CaveLavaLight.build(pool,world.water)
+			light.position.y = CaveLavaLight.LIFT
+			ground.add_child(light)
+			CutawayPieces.follow(light,ground))
 
 ## Blocks the columns a disc of `radius` round `centre` touches for edits,
 ## as a prop of chunk `key`; returns them.

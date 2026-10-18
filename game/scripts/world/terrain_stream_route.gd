@@ -60,8 +60,10 @@ static func round_share(field: TerracedWorldGenerator.Field, x: int, y: int) -> 
 	return field.owner.depth_sites().round_share(field.owner,x,y,field.depth_sites,ROUND_MARGIN)
 
 ## Whether a liquid may lie on a cell: out of craters and sinkholes, lava on
-## lava ground (TerrainStreams.lava_ground), water off the ash.
+## lava ground (TerrainStreams.lava_ground), water off the ash; in a cave by
+## its waters' zones (CaveWaters: no craters there to ask).
 static func own_ground(field: TerracedWorldGenerator.Field, at: Vector2i, lava: bool) -> bool:
+	if field.owner.cave!=null: return field.waters!=null and (field.waters.lava_ground(at) if lava else field.waters.water_ground(at))
 	if round_share(field,at.x,at.y)>=1.0: return false
 	return TerrainStreams.lava_ground(field,at) if lava else field.climate(at.x,at.y)!=TerrainAsh.BIOME
 
