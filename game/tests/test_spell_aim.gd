@@ -345,7 +345,7 @@ func _check_cursor() -> void:
 	cast = magic._held.cast
 	magic._release("",log,cast)
 	magic.tick(FRAME,true)
-	check(not _shown(),"contact hides the preview through the body's recovery")
+	check(not _shown() and magic.aim_hidden and magic.aim_point==null,"contact hides the preview and the build crystal through the body's recovery")
 	hero.cast.finish()
 	magic.drop()
 	check(magic._held.is_empty() and not hero.cast.active,"drop cancels the tracked charge")
@@ -366,8 +366,14 @@ func _check_preview() -> void:
 		var material := quad.material_override as ShaderMaterial
 		check(material.shader==LineSpellFx.RUNES_SHADER and float(material.get_shader_parameter("lit"))==float(LineSpellFx.RUNES)
 			and float(material.get_shader_parameter("full"))==0.0,"the preview reuses the charge runes, every segment lit")
+		# User 2026-10-18: readable under ground cover, the build crystal over it.
+		var ghost := material.next_pass as ShaderMaterial
+		check(ghost!=null and ghost.shader==SpellAimPreview.GHOST_SHADER and ghost.render_priority<material.render_priority
+			and float(ghost.get_shader_parameter("lit"))==float(LineSpellFx.RUNES),"a ghost pass shows it through what covers it, drawn first")
+		check(magic.aim_point is Vector3 and (magic.aim_point as Vector3).is_equal_approx(quad.global_position-Vector3.UP*SpellAimPreview.LIFT_M)
+			and not magic.aim_hidden,"the build crystal floats over the same point")
 		magic.tick(FRAME,false)
-		check(not _shown(),"%s hides outside Magie" % id)
+		check(not _shown() and magic.aim_point==null and not magic.aim_hidden,"%s hides outside Magie, the crystal back at the hand" % id)
 	for id: String in ["rift_shield","ember_breath","earth_thrust","break_wave"]:
 		tool.wheel.choose(ModeWheel.SPELLS,id)
 		magic.tick(FRAME,true)

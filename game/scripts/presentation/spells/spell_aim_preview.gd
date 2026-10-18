@@ -1,7 +1,11 @@
 class_name SpellAimPreview
 extends RefCounted
-## One small ground rune ring for a caster's predicted impact. The charge's
-## shader already follows piece_discards at the node's ground position.
+## One small ground rune ring for a caster's predicted impact, under the
+## build crystal floating over it (RiftTool; user 2026-10-18). The charge's
+## shader already follows piece_discards at the node's ground position; a
+## second pass (GHOST_SHADER) shows it thinly through what covers it.
+
+const GHOST_SHADER := preload("res://art/shaders/fx/dr_fx_aim_runes_ghost.gdshader")
 
 ## Its own smaller ring, supporting quad and lift above the ground (m).
 const INNER_M := 0.18
@@ -24,25 +28,36 @@ func show_at(world: Node3D, point: Vector3, element: String) -> void:
 		var plane := PlaneMesh.new()
 		plane.size = Vector2(QUAD_M,QUAD_M)
 		quad.mesh = plane
-		var material := ShaderMaterial.new()
-		material.shader = LineSpellFx.RUNES_SHADER
-		material.set_shader_parameter("size",QUAD_M)
-		material.set_shader_parameter("inner",INNER_M)
-		material.set_shader_parameter("outer",OUTER_M)
-		material.set_shader_parameter("texel",SpellBubbleMesh.SHIELD_TEXEL)
-		material.set_shader_parameter("lit",float(LineSpellFx.RUNES))
-		material.set_shader_parameter("full",0.0)
+		var material := _ring_material(LineSpellFx.RUNES_SHADER)
+		# The ghost first, the ring over it where nothing covers it.
+		var ghost := _ring_material(GHOST_SHADER)
+		ghost.render_priority = material.render_priority-1
+		material.next_pass = ghost
 		quad.material_override = material
 		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		quad.top_level = true
 		world.add_child(quad)
 		_element = ""
 	if fresh or _element!=element:
-		var material := quad.material_override as ShaderMaterial
 		var look := RiftFx.style(element)
-		for key: String in ["core","mid","edge"]: material.set_shader_parameter(key,look[key])
+		var material := quad.material_override as ShaderMaterial
+		while material!=null:
+			for key: String in ["core","mid","edge"]: material.set_shader_parameter(key,look[key])
+			material = material.next_pass as ShaderMaterial
 		_element = element
 	quad.global_position = point+Vector3.UP*LIFT_M
+
+## A ring pass with `shader`: every segment lit, no full-charge flash.
+func _ring_material(shader: Shader) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("size",QUAD_M)
+	material.set_shader_parameter("inner",INNER_M)
+	material.set_shader_parameter("outer",OUTER_M)
+	material.set_shader_parameter("texel",SpellBubbleMesh.SHIELD_TEXEL)
+	material.set_shader_parameter("lit",float(LineSpellFx.RUNES))
+	material.set_shader_parameter("full",0.0)
+	return material
 
 ## Hiding retires the quad too; a caster owns none while it aims at nothing.
 func clear() -> void:

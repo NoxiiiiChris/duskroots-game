@@ -33,6 +33,12 @@ var libraries: Dictionary = {}
 var _held: Dictionary = {}
 ## A one-shot from its press until contact (or the body taking it away).
 var _running: Dictionary = {}
+## Where the build crystal floats while a spell with an impact preview is
+## aimed (user 2026-10-18: the crystal over where it lands, the ring under
+## it), or null; `aim_hidden` from its contact frame until the next aim: the
+## crystal goes with the impact (RiftTool places and shows it).
+var aim_point: Variant = null
+var aim_hidden := false
 
 ## The world's spell queries, with this caster excluded from creature hits.
 func queries() -> SpellQueries:
@@ -183,14 +189,20 @@ func _tick_cast(delta: float, in_magic: bool) -> void:
 ## The chosen spell's actual landing point, also during its lead-in. A body
 ## still active after contact is recovering: no next impact is shown yet.
 func _preview_frame(in_magic: bool) -> void:
+	aim_point = null
+	aim_hidden = false
 	if not in_magic or tool==null or tool.app==null or not is_instance_valid(tool.app.player) \
 			or tool.target_column==null or not tool.target_point.is_finite():
 		fx.hide_aim_preview()
 		return
 	var kind := SpellKinds.of(SpellBook.spec(spell()))
 	var running: Dictionary = _held if not _held.is_empty() else _running
-	if kind==null or not kind.has_impact_preview() or (body().active and running.is_empty()) \
-			or (not running.is_empty() and str(running.cast.spell)!=spell()):
+	if kind==null or not kind.has_impact_preview() or (not running.is_empty() and str(running.cast.spell)!=spell()):
+		fx.hide_aim_preview()
+		return
+	if body().active and running.is_empty():
+		# After its contact frame: the crystal and the ring went with the impact.
+		aim_hidden = true
 		fx.hide_aim_preview()
 		return
 	var heading: Vector3 = tool.target_point-tool.app.player.global_position
@@ -208,6 +220,7 @@ func _preview_frame(in_magic: bool) -> void:
 	if point is Vector3:
 		var element: String = str(running.cast.element) if not running.is_empty() else kind.spec.element_for(cast_element())
 		fx.aim_preview(point,element)
+		aim_point = point
 	else: fx.hide_aim_preview()
 
 ## A held spell ends without its effect (the tool rests, the mode changed, the
@@ -271,6 +284,8 @@ func _release(_hand: String, kind: Spell, cast: Dictionary) -> void:
 	if not _running.is_empty() and int(_running.cast.id)==int(cast.id): _running = {}
 	if kind.tracks_release_aim(): body().aim(tool.target_point-tool.app.player.global_position)
 	fx.hide_aim_preview()
+	aim_point = null
+	aim_hidden = kind.has_impact_preview()
 	var left := spells.release(tool.actor(),int(cast.id),body().hand_point(),body().heading,tool.target_point) if spells!=null else {"ok":false}
 	if not left.ok:
 		# A refused release leaves its cast with the authority (it may be

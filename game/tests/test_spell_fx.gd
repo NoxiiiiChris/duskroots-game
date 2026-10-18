@@ -348,7 +348,7 @@ func _check_cut() -> void:
 ## A shader's code with its includes (the cut lies in an include for some).
 func _shader_code(shader: Shader) -> String:
 	var code := shader.code
-	for include: String in ["res://art/shaders/fx/dr_fx_rift_bubble.gdshaderinc"]:
+	for include: String in ["res://art/shaders/fx/dr_fx_rift_bubble.gdshaderinc","res://art/shaders/fx/dr_fx_charge_runes.gdshaderinc"]:
 		if code.contains(include): code += (load(include) as ShaderInclude).code
 	return code
 
