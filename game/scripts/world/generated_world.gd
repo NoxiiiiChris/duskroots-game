@@ -102,6 +102,9 @@ var structure_view: StructurePresenter
 var rebuilds := TerrainRebuilds.new()
 ## Chunks leaving: out of the tree at once, freed one a frame (ChunkDepartures).
 var departures := ChunkDepartures.new()
+## The chunk cache, given before the world enters the tree (WorldSpaces: one
+## for the overworld and its caves); null: the world keeps its own.
+var chunk_cache: ChunkCache
 ## Last edit rebuild: worker ms and submit-to-swap ms (diagnostics/tests).
 var last_rebuild_ms: float:
 	get: return rebuilds.last_rebuild_ms
@@ -121,6 +124,7 @@ func _ready() -> void:
 	if not runtime.failed.is_empty():
 		fail(runtime.failed)
 		return
+	if ChunkCache.enabled: runtime.cache = chunk_cache if chunk_cache!=null else ChunkCache.new()
 	runtime.generator.forced_climate = stage_biome
 	runtime.generator.cave = cave
 	runtime.generator.cave_id = space
@@ -581,4 +585,4 @@ func shut() -> void:
 	prop_field.shut()
 	if cover!=null: cover.clear_queue()
 	if builds!=null: builds.release()
-	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")
+	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed",true)

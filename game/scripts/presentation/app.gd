@@ -252,6 +252,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	# The request counts from here: this is the player's confirmation.
 	load_job = LocalLoadJob.create(world_root,load_epoch,target!=null,warm_sources())
 	if world_root is GeneratedWorld: world_root.behind_loading_screen = true
+	if world_root is GeneratedWorld: world_root.chunk_cache = spaces.chunk_cache
 	quality_adapter.bind(world_root as GeneratedWorld)
 	if world_root is GeneratedWorld and target!=null:
 		world_root.seed_text = target.seed

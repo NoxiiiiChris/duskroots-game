@@ -62,6 +62,10 @@ var _passage := RiftPassage.new()
 ## Left caves with unsaved state: rift id -> {edits, structures, folder,
 ## memory}.
 var _kept := {}
+## The open world's chunk cache (plan item 3a): the overworld and its caves
+## share one budget, so a cave entered again finds its chunks; a closed
+## world's cache goes with it.
+var chunk_cache := ChunkCache.new()
 var _state := IDLE
 var _settle := 0
 ## The running Riss-Sog: its ground centre, its time (s) and what follows
@@ -95,6 +99,7 @@ func close() -> void:
 			(node as Node).queue_free()
 	_overworld = {}
 	_kept.clear()
+	chunk_cache = ChunkCache.new()
 	rift = {}
 	gates = null
 	# A cave closed with its world keeps no creature library either.
@@ -168,6 +173,7 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 	cave.space = id
 	cave.cave = layout
 	cave.edits_folder = cave_folder(id)
+	cave.chunk_cache = chunk_cache
 	memory = CaveMemory.create(layout)
 	memory.load_folder(cave.edits_folder)
 	if _kept.has(id):

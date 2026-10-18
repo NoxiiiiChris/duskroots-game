@@ -205,6 +205,11 @@ var _timed := {}
 var _asked := 0
 var _task_ms := PackedFloat32Array()
 var _wait_ms := PackedFloat32Array()
+## The same for the chunks whose mesh came from the chunk cache (ChunkCache.HIT;
+## counted in the two above as well).
+var _hits := {}
+var _hit_task_ms := PackedFloat32Array()
+var _hit_wait_ms := PackedFloat32Array()
 var _leg := -1
 var _leg_began := 0
 var _checked := 0
@@ -281,12 +286,17 @@ func _follow_chunks(runtime: ChunkRuntimeCoordinator, now: int) -> void:
 			_asked += 1
 		if not _timed.has(key) and WorkerThreadPool.is_task_completed(runtime.jobs[key].task):
 			_timed[key] = true
-			_task_ms.append(float(runtime.jobs[key].out.get("ms",0.0)))
+			var out: Dictionary = runtime.jobs[key].out
+			if out.get(ChunkCache.STATUS)==ChunkCache.HIT: _hits[key] = true
+			_task_ms.append(float(out.get("ms",0.0)))
+			if _hits.has(key): _hit_task_ms.append(float(out.get("ms",0.0)))
 	for key: String in _awaited.keys():
 		if not runtime.residents.has(key): continue
 		_wait_ms.append((now-int(_awaited[key]))/1000.0)
+		if _hits.has(key): _hit_wait_ms.append((now-int(_awaited[key]))/1000.0)
 		_awaited.erase(key)
 		_timed.erase(key)
+		_hits.erase(key)
 
 ## The nodes whose script is called every physics tick and every frame, by
 ## script: "<script> <count>" from the most frequent on.
@@ -760,7 +770,7 @@ func run() -> void:
 		str(CreatureFrameLoader.unannounced),str(CreatureFrameLoader.late)])
 	print("PLAY creature bodies placed or moved after they entered the tree without ActorContact.enter or reset: %s" % str(ActorContact.placed_late))
 	print("PLAY creature libraries released (CreatureLibraries): %s; failed to load: %s" % [str(CreatureLibraries.released),str(CreatureFrameLoader.failed_roots)])
-	_totals()
+	_totals(world)
 	var memory_after := _memory()
 	print("PLAY memory MB: static %.0f -> %.0f, textures %.0f -> %.0f, video %.0f -> %.0f; objects %d -> %d, nodes %d -> %d; live chunks %d -> %d; %.0f m from the start" % [
 		memory_before.heap,memory_after.heap,memory_before.textures,memory_after.textures,memory_before.video,memory_after.video,
@@ -802,7 +812,7 @@ func _line(from: int, to: int) -> String:
 		_at(_slice(_step_ms,from,to),1.0),_over(_step_ms.slice(from,to),STEP_BUDGET_MS),_at(yards,0.5)]
 
 ## The whole reading: frame rates, the busy part of the frame, the phases, the jobs.
-func _totals() -> void:
+func _totals(world: GeneratedWorld) -> void:
 	print("PLAY kinds ahead%s in the reading: %s" % ["" if KindsAhead.enabled else " (OFF)",KindsAhead.report()])
 	var count := _frame_ms.size()
 	var frames := _sorted(_frame_ms)
@@ -848,6 +858,11 @@ func _totals() -> void:
 	print("PLAY streaming: %d chunks asked for, %d resident (%.1f a minute); generation tasks in flight: median %d, most %d; a task's own time ms: median %.0f, p95 %.0f, max %.0f; request to resident ms: median %.0f, p95 %.0f, max %.0f; %d physics ticks in %d frames" % [
 		_asked,waits.size(),60000.0*waits.size()/maxf(_at_ms[count-1],1.0),flights[flights.size()/2] if not flights.is_empty() else 0,flights[flights.size()-1] if not flights.is_empty() else 0,
 		_at(tasks,0.5),_at(tasks,0.95),_at(tasks,1.0),_at(waits,0.5),_at(waits,0.95),_at(waits,1.0),ticks,count])
+	var cache: ChunkCache = world.runtime.cache if world.runtime!=null else null
+	var hit_tasks := _sorted(_hit_task_ms)
+	var hit_waits := _sorted(_hit_wait_ms)
+	print("PLAY chunk cache: %s; of the chunks above %d from the cache: a task's own time ms: median %.0f, p95 %.0f, max %.0f; request to resident ms: median %.0f, p95 %.0f, max %.0f" % [
+		cache.report() if cache!=null else "OFF",hit_waits.size(),_at(hit_tasks,0.5),_at(hit_tasks,0.95),_at(hit_tasks,1.0),_at(hit_waits,0.5),_at(hit_waits,0.95),_at(hit_waits,1.0)])
 
 ## The slowest frames with their parts.
 func _worst() -> void:
