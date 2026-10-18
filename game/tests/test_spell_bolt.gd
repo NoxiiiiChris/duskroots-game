@@ -70,6 +70,7 @@ func run() -> void:
 	await _check_bolt()
 	await _check_status()
 	await _check_line_and_guard()
+	await _check_line_levels()
 	await _check_reflect()
 	print("SPELL BOLT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
@@ -292,6 +293,31 @@ func _check_line_and_guard() -> void:
 	impacts.player = null
 	impacts.authority = null
 	await _clear()
+
+## The Rissentladung aimed down from a ledge (user 2026-10-18): its line
+## slopes to the level below and hits there, not on the ledge's level beyond
+## its start; piercing, each creature after the nearest takes less; the way
+## follows the point aimed at with its height.
+func _check_line_levels() -> void:
+	var near: FakeMob = _mob(Vector3(1.0,-0.4,0.0))
+	var below: FakeMob = _mob(Vector3(5.0,-2.5,0.0))
+	var above: FakeMob = _mob(Vector3(5.0,0.0,0.0))
+	impacts.strike({"at":Vector3.ZERO,"line_to":Vector3(6.0,-3.0,0.0),"width":0.6,"reach":6.0,"damage":10.0,"player":false})
+	check(near.hits.size()==1 and below.hits.size()==1,"a line aimed down hits on its slope, down to the level below")
+	check(above.hits.is_empty(),"not on the ledge's level where the line has gone down")
+	await _clear()
+	var first: FakeMob = _mob(Vector3(1.0,0.0,0.0))
+	var third: FakeMob = _mob(Vector3(3.0,0.0,0.0))
+	var second: FakeMob = _mob(Vector3(2.0,0.0,0.0))
+	impacts.strike({"at":Vector3.ZERO,"line_to":Vector3(5.0,0.0,0.0),"width":0.6,"reach":5.0,"damage":16.0,"falloff":0.25,"player":false})
+	check(first.hits.size()==1 and is_equal_approx(float(first.hits[0].amount),16.0) and is_equal_approx(float(second.hits[0].amount),12.0)
+		and is_equal_approx(float(third.hits[0].amount),9.0),"piercing, the nearest takes it whole, each after it a quarter less")
+	await _clear()
+	var way := LineSpell.aim(Vector3(0.0,1.0,0.0),1.0,Vector3(4.0,-2.0,0.0),Vector3.RIGHT)
+	check(way.is_equal_approx(Vector3(4.0,-2.0,0.0).normalized()),"the discharge aims at the point aimed at, as high over it as the hand")
+	check(LineSpell.aim(Vector3(0.0,1.0,0.0),1.0,null,Vector3.BACK)==Vector3.BACK and LineSpell.aim(Vector3(0.0,1.0,0.0),1.0,Vector3(0.1,0.0,0.0),Vector3.BACK)==Vector3.BACK,
+		"without a target, or one at the hand, it follows the heading")
+	check(SpellBook.spec("discharge").value("pierce_falloff")>0.0 and SpellBook.spec("discharge").value("pierce_falloff")<1.0,"the discharge's falloff is data")
 
 ## A mob's projectile meets a raised Rissschild: parried it flies back to its
 ## thrower and strikes it as the player's; blocked it breaks on nobody.
