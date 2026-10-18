@@ -34,7 +34,9 @@ extends Node
 ##            a player
 ##   weight   how hard the world answers (Footfalls weights); ground: true
 ##            when it strikes the ground (cover, dust or splash, tremor);
-##            shake: props within this radius rock (m)
+##            shake: props within this radius rock (m); glow: false keeps
+##            the world's flash dark (WorldGlows; an ult's many blows)
+##   ult      an ult's own blow: it fills no ult meter (SpellAuthority.credit)
 ##   dent     {radius (m), steps (0.25 m each)}: a heavy blow's bowl in the
 ##            terrain, permanent like a rift edit
 ## Host side: strike() decides who is hit and applies damage, status effects
@@ -103,9 +105,12 @@ static func _in_arc(offset: Vector3, body_radius: float, reach: float, forward: 
 	var distance := flat.length()
 	return distance<=reach+body_radius and (distance<near or arc_cos<=-1.0 or flat.normalized().dot(forward)>=arc_cos)
 
-## Resolves a blow (see the class notes) and reports what it did.
+## Resolves a blow (see the class notes) and reports what it did: whom it
+## hit, whether it reached the player, the health it took from creatures
+## (`dealt`, no more than each had) for the ult meter of its source
+## (SpellAuthority.credit).
 func strike(blow: Dictionary) -> Dictionary:
-	var report := {"hit":[],"player":false}
+	var report := {"hit":[],"player":false,"dealt":0.0}
 	if bool(blow.get("player",true)) and is_instance_valid(player) and _reaches(blow,player,Player.BODY_RADIUS): _hit_player(blow,report)
 	if bool(blow.get("mobs",true)):
 		var bodies := bystanders(blow)
@@ -114,6 +119,7 @@ func strike(blow: Dictionary) -> Dictionary:
 		if falloff>0.0: bodies.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _along(blow,a.global_position)<_along(blow,b.global_position))
 		for index in range(bodies.size()): _hit_body(blow,bodies[index],report,pow(1.0-falloff,index))
 	if blow.has("dent"): _dent(blow.at,blow.dent)
+	if authority!=null and float(report.dealt)>0.0: authority.spells.credit(blow,report)
 	landed.emit(blow,report)
 	return report
 
@@ -227,13 +233,22 @@ func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary, share: float 
 	var damage := float(blow.get("damage",0.0))*share
 	var push := float(blow.get("push",0.0))
 	var dealt := 0.0
+	var before := _health_of(body)
 	if body.has_method("take_hit") and (damage>0.0 or push>0.0): dealt = float(body.take_hit(damage,blow.at,str(blow.get("element","")),push,blow.get("source")))
+	# What the hit took, never more than the creature had (an overkill counts
+	# what was there: the ult meter).
+	report.dealt = float(report.dealt)+clampf(dealt,0.0,before)
 	# Its effects only where the hit itself landed (not on the dead, the
 	# immune or a guarded shell).
 	var effects: Array = blow.get("effects",[])
 	if bool(blow.get("status_mobs",false)) and not effects.is_empty() and (dealt>0.0 or damage<=0.0):
 		var contact := ActorContact.of(body)
 		if contact!=null: contact.take_effects(effects,str(blow.get("name","")),blow.at)
+
+## The health a creature has now (its entity's), INF when it keeps none.
+static func _health_of(body: Node3D) -> float:
+	var entity: Variant = body.get("entity")
+	return (entity as Entity).health if entity is Entity else INF
 
 ## Lowers the terrain round `at` into a bowl (deepest in the middle), where
 ## the ground is not protected or blocked.

@@ -31,9 +31,10 @@ extends SpellLightning
 ##
 ## Every beat (the world's 100 ms) takes new paths; the head moves with its
 ## anchor between beats, the body and the trail are a second mesh in the world
-## (LightningRibbons). The rift lightning shader's Riss-Sog cut reads each
-## node's place; the cave's and a home's cut hide it whole by the ground under
-## it (CutawayPieces). Presentation only: its random draws never decide a hit.
+## (LightningRibbons). It goes with the cave's and a home's cut, the depth
+## views and the Riss-Sog by the ground under its head (`foot`, the rift
+## lightning shader's piece cut, as every spell visual does). Presentation
+## only: its random draws never decide a hit.
 
 enum Phase {FORMING, ROAR, RUSH, BITE, GONE}
 
@@ -145,12 +146,11 @@ const LOUD_LIGHT_ENERGY := 2.6
 const MAX_SECONDS := 14.0
 
 var figure: BeastFigure
-## The figure's height (m), where its origin is (the anchor, world), the way
-## it faces (level) and the ground under it (its cut follows that ground).
+## The figure's height (m), where its origin is (the anchor, world) and the
+## way it faces (level); SpellLightning's `foot` is the ground under it.
 var size_m := 1.0
 var anchor := Vector3.ZERO
 var heading := Vector3.RIGHT
-var foot := Vector3.ZERO
 var phase := Phase.FORMING
 ## The forming's share (0..1), the caster's hand and feet.
 var forming := 0.0
@@ -172,8 +172,7 @@ var _shade := 1.0
 var _sky: Array[Dictionary] = []
 
 ## A figure of `beast_figure`, `height_m` tall, under `parent`, forming at
-## `at` facing `toward`; `lit` gives it a light. It goes with the cave's and
-## a home's cut by the ground under it.
+## `at` facing `toward`; `lit` gives it a light.
 static func forming_at(parent: Node3D, beast_figure: BeastFigure, height_m: float, at: Vector3, toward: Vector3, lit: bool = true) -> FigureLightning:
 	var shown := FigureLightning.new()
 	shown.figure = beast_figure
@@ -184,8 +183,6 @@ static func forming_at(parent: Node3D, beast_figure: BeastFigure, height_m: floa
 	shown._face(toward)
 	parent.add_child(shown)
 	shown.global_position = at
-	CutawayPieces.follow(shown)
-	CutawayPieces.place(shown,at)
 	shown._jump()
 	return shown
 
@@ -318,9 +315,7 @@ func _place(at: Vector3, toward: Vector3, ground: Vector3) -> void:
 	anchor = at
 	foot = ground
 	_face(toward)
-	if is_inside_tree():
-		global_position = at
-		CutawayPieces.place(self,ground)
+	if is_inside_tree(): global_position = at
 
 func _bite_beat() -> int:
 	return mini(floori(_bite_age/BEAT_S+0.001),BITE_BEATS-1)
@@ -387,6 +382,7 @@ func _jump() -> void:
 	if light!=null:
 		light.global_position = anchor+pool
 		EffectLights.want(light,glow*_shade)
+	_material.set_shader_parameter("piece_foot",foot)
 	mesh = LightningRibbons.build(head,facing,Vector3.ZERO,_random)
 	if body.is_empty():
 		_body.mesh = null

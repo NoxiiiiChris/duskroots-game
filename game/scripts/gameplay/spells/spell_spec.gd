@@ -7,7 +7,7 @@ extends RefCounted
 ## closed: `from_data` returns null and the spell is not castable.
 
 ## How a spell takes effect: each kind is a class below Spell (SpellKinds).
-const KINDS: Array[String] = ["bolt","line","shield","cone","slam_area","ring"]
+const KINDS: Array[String] = ["bolt","line","shield","cone","slam_area","ring","beast"]
 ## The body clip archetypes of the cast (spells.md §4).
 const CASTS: Array[String] = ["flick","charge","slam"]
 ## How the body may move in a phase of the cast (spells.md §3).
@@ -19,6 +19,9 @@ const MOVES: Array[String] = [ROOT,SLOW,FREE]
 const PHASES: Array[String] = ["hold","release"]
 ## The element entry of a spell that takes the caster's own element.
 const OWN_ELEMENT := "own"
+## The element entry of a spell of no element: pure rift energy, no element
+## weights and no immunity (the Dragon-Storm, user 2026-10-18).
+const NO_ELEMENT := "none"
 ## A rider list that applies whatever the element.
 const ANY_ELEMENT := "*"
 ## The values each kind cannot work without (present and above zero).
@@ -27,7 +30,17 @@ const REQUIRED := {"bolt":["casts_per_pool","damage","speed_mps","range_m","hit_
 	"shield":["hold_casts_per_pool_s","parry_window_s","parry_push"],
 	"cone":["hold_casts_per_pool_s","damage","max_hold_s","reach_m","arc_deg","tick_s"],
 	"slam_area":["casts_per_pool","damage","reach_m"],
-	"ring":["casts_per_pool","damage","radius_m","target_range_m"]}
+	"ring":["casts_per_pool","damage","radius_m","target_range_m"],
+	"beast":["forming_s","time_scale","speed_mps","range_m","homing_deg","damage","hit_reach_m","bite_s","burst_radius_m","burst_damage",
+		"rise_count","rise_every_s","rise_reach_m","rise_damage","figure_heights"]}
+## Values of a kind that are damage (the bound MAX_DAMAGE), counts (whole
+## numbers up to MAX_COUNT), shares (0..1) and time scales (above 0, up to 1).
+const DAMAGE_KEYS: Array[String] = ["damage","burst_damage","rise_damage","chain_damage"]
+const COUNT_KEYS: Array[String] = ["rise_count","chain_jumps","dent_steps"]
+const SHARE_KEYS: Array[String] = ["pierce_falloff","min_share"]
+const MAX_COUNT := 16
+## The text values a kind needs (present and a valid file name): a beast's figure.
+const REQUIRED_TEXT := {"beast":["figure"]}
 ## Bounds a value of the data must keep (a typo must not make a spell free or deadly).
 const MAX_DAMAGE := 500.0
 const MAX_REACH_M := 30.0
@@ -52,6 +65,8 @@ var cooldown_s := 0.0
 ## Every number of the entry by its key (damage, speed_mps, range_m ...),
 ## read by the kind that uses it.
 var values: Dictionary = {}
+## Text values by key (a beast's figure), read by the kind that uses them.
+var texts: Dictionary = {}
 ## Element (or "*") -> StatusEffects entries {id, duration, magnitude}.
 var riders: Dictionary = {}
 ## Element -> the push that element gives instead of `push`.
@@ -69,7 +84,7 @@ static func from_data(spell_id: String, data: Variant) -> SpellSpec:
 	spec.element = str(entry.get("element",""))
 	spec.cast = str(entry.get("cast",""))
 	if spell_id.is_empty() or not spec.kind in KINDS or not spec.cast in CASTS or spec.form.is_empty(): return null
-	if spec.element!=OWN_ELEMENT and not spec.element in Entity.all_elements(): return null
+	if spec.element!=OWN_ELEMENT and spec.element!=NO_ELEMENT and not spec.element in Entity.all_elements(): return null
 	var stored_moves: Variant = entry.get("move",{})
 	if not stored_moves is Dictionary: return null
 	for phase: Variant in stored_moves:
@@ -86,7 +101,15 @@ static func from_data(spell_id: String, data: Variant) -> SpellSpec:
 	spec.cooldown_s = float(spec.values.get("cooldown_s",0.0))
 	if spec.slow_scale<=0.0 or spec.slow_scale>1.0 or spec.cooldown_s>MAX_SECONDS: return null
 	if spec.casts_per_pool>MAX_CASTS_PER_POOL or spec.hold_casts_per_pool_s>MAX_CASTS_PER_POOL: return null
-	if float(spec.values.get("damage",0.0))>MAX_DAMAGE or float(spec.values.get("speed_mps",0.0))>MAX_SPEED_MPS: return null
+	if float(spec.values.get("speed_mps",0.0))>MAX_SPEED_MPS: return null
+	for key: String in DAMAGE_KEYS:
+		if float(spec.values.get(key,0.0))>MAX_DAMAGE: return null
+	for key: String in COUNT_KEYS:
+		var count := float(spec.values.get(key,0.0))
+		if count>MAX_COUNT or count!=floorf(count): return null
+	for key: String in SHARE_KEYS:
+		if float(spec.values.get(key,0.0))>1.0: return null
+	if spec.values.has("time_scale") and float(spec.values.time_scale)>1.0: return null
 	for key: String in spec.values:
 		if key.ends_with("_m") and float(spec.values[key])>MAX_REACH_M: return null
 		if key.ends_with("_s") and key!="hold_casts_per_pool_s" and float(spec.values[key])>MAX_SECONDS: return null
@@ -94,6 +117,10 @@ static func from_data(spell_id: String, data: Variant) -> SpellSpec:
 	# flies nowhere is a typo, not a design.
 	for key: String in REQUIRED[spec.kind]:
 		if float(spec.values.get(key,0.0))<=0.0: return null
+	for key: String in REQUIRED_TEXT.get(spec.kind,[]):
+		var text := str(entry.get(key,""))
+		if text.is_empty() or not text.is_valid_filename(): return null
+		spec.texts[key] = text
 	if not _read_riders(spec,entry.get("riders",{})): return null
 	var pushes: Variant = entry.get("element_push",{})
 	if not pushes is Dictionary: return null
@@ -125,6 +152,14 @@ func implemented() -> bool:
 ## The element a cast by a caster of `own` element carries.
 func element_for(own: String) -> String:
 	return own if element==OWN_ELEMENT else element
+
+## The element a blow of a cast of `cast_element` carries ("" for no element).
+static func blow_element(cast_element: String) -> String:
+	return "" if cast_element==NO_ELEMENT else cast_element
+
+## A text value of the entry ("" when it has none).
+func text(key: String) -> String:
+	return str(texts.get(key,""))
 
 ## How the body may move in `phase` ("hold" or "release").
 func move_in(phase: String) -> String:

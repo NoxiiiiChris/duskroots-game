@@ -1,0 +1,359 @@
+extends SceneTree
+## Ults (Documentation/plan/ults.md), headless:
+##   * the Dragon-Storm's data validates as a beast below UltimateSpell, a
+##     broken ult entry fails closed (no figure, a broken count, a time scale
+##     above 1, damage out of bounds);
+##   * its figure reads in 3D (mirrored sides, curves through their points,
+##     the jaw turning about its hinge), a broken figure fails closed;
+##   * the ult meter: damage at the streak's multiplier, its cap and window,
+##     spent, forgotten, cleared, an ult's own blows fill nothing;
+##   * the authority's ult: the meter's gate (the developer switch always
+##     full), untouchable and immune while it forms (no damage, no harmful
+##     effect, nothing used up), released only once formed, the meter taken at
+##     the release, a forming never released ends with nothing paid, a death
+##     empties the meter; the Rissschild still catches its one hit;
+##   * the kinds' modes and buttons, the wheel leaving ults out;
+##   * the beast's flight: its roar, its homing within its turn, its range,
+##     the bite at its target, the burst, the rising bolts' pattern and times,
+##     its end, the same events for the same inputs;
+##   * the run's choices among creatures: the lock-on, the chain's nearest,
+##     ties by stable id;
+##   * the tempo: solo slows, resumes, a hit stop ends by itself, the scale
+##     comes back when the node goes.
+
+const ACTOR := "local"
+const ULT := "dragon_storm"
+const FRAME := 1.0/60.0
+
+class FakeSource extends Object:
+	var actor_id := ""
+
+class FakeSession extends RefCounted:
+	var world := DuskrootWorld.new()
+	var actor_id := DuskrootSession.SOLO_ACTOR
+
+class FakeApp extends Node:
+	var session := FakeSession.new()
+	var player: Node3D = null
+	var audio: Node = null
+
+## A creature as the run sees it: a body in the world with its entity.
+class FakeCreature extends Node3D:
+	var entity := Entity.new()
+
+class PlotTool extends RiftTool:
+	func on_own_plot() -> bool:
+		return true
+
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func run() -> void:
+	DuskrootLocale.forced = "en"
+	DuskrootLocale.apply("en")
+	SpellBook.reset()
+	BeastFigure.reset()
+	_check_data()
+	_check_figure()
+	_check_meter()
+	_check_authority()
+	_check_shield_still()
+	_check_kinds()
+	_check_wheel()
+	_check_flight()
+	await _check_choices()
+	await _check_tempo()
+	print("SPELL ULT TESTS: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures>0 else 0)
+
+func _check_data() -> void:
+	var spec := SpellBook.spec(ULT)
+	check(spec!=null and SpellBook.rejected.is_empty(),"the Dragon-Storm validates (rejected: %s)" % [SpellBook.rejected])
+	if spec==null: return
+	var kind := SpellKinds.of(spec)
+	check(kind is BeastSpell and kind is UltimateSpell and kind is Spell,"it is a beast below UltimateSpell below Spell")
+	check(spec.element==SpellSpec.NO_ELEMENT and SpellSpec.blow_element(spec.element)=="","its blows carry no element (pure rift energy)")
+	check(spec.text("figure")=="dragon_head" and BeastFigure.available(spec.text("figure")),"its figure is named and there")
+	check(not DuskrootLocale.t("SPELL_DRAGON_STORM").begins_with("SPELL_"),"it has a name")
+	var entry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SpellBook.PATH)).spells[ULT]
+	for broken: Dictionary in [{"figure":""},{"figure":"../x"},{"rise_count":2.5},{"time_scale":1.5},{"burst_damage":900.0},{"chain_jumps":40}]:
+		var changed := entry.duplicate(true)
+		changed.merge(broken,true)
+		check(SpellSpec.from_data(ULT,changed)==null,"a broken ult entry fails closed (%s)" % [broken])
+	var unbroken := entry.duplicate(true)
+	unbroken.erase("figure")
+	check(SpellSpec.from_data(ULT,unbroken)==null,"an ult entry without its figure fails closed")
+
+func _check_figure() -> void:
+	var figure := BeastFigure.of("dragon_head")
+	check(figure!=null and figure.traced>10 and figure.lines.size()>figure.traced,"the head reads, mirrored lines on both sides")
+	if figure==null: return
+	var mirrored := 0
+	for index in range(figure.lines.size()-1):
+		if figure.order[index]==figure.order[index+1]:
+			var a := figure.lines[index]
+			var b := figure.lines[index+1]
+			if a.size()==b.size() and is_equal_approx(a[0].z,-b[0].z) and is_equal_approx(a[0].x,b[0].x): mirrored += 1
+	check(mirrored>5,"a mirrored line stands on both sides of the head")
+	check(figure.jaw.has(true) and figure.jaw.has(false) and figure.jaw_open>0.0,"its lower jaw turns about a hinge")
+	var tip := Vector3(figure.hinge.x+0.2,figure.hinge.y-0.3,0.1)
+	check(figure.jaw_point(tip,1.0).is_equal_approx(tip),"open as traced, a jaw point stays")
+	check(figure.jaw_point(tip,0.0).y>tip.y and is_equal_approx(figure.jaw_point(tip,0.0).z,tip.z),"shut, it turns up about the hinge on its own side")
+	check(figure.jaw_point(tip,BeastFigure.MAX_GAPE).y<tip.y,"gaping, it turns further down (the roar)")
+	var line := PackedVector3Array([Vector3.ZERO,Vector3(1,1,0),Vector3(2,0,0),Vector3(3,1,0)])
+	var curved := BeastFigure.curve(line,4)
+	check(curved[0]==line[0] and curved[4].is_equal_approx(line[1]) and curved[8].is_equal_approx(line[2]) and curved[curved.size()-1]==line[3],
+		"a curve passes every traced point")
+	var laid := BeastFigure.even(curved,0.3)
+	var longest := 0.0
+	for index in range(laid.size()-1): longest = maxf(longest,laid[index].distance_to(laid[index+1]))
+	check(longest<=0.3+0.001 and laid[laid.size()-1]==line[3],"laid out again, its pieces keep their length and its end")
+	for broken: String in ['{"version":1,"lines":[{"points":[[0,0],[5,0]]}]}','{"version":1,"lines":[{"width":0,"points":[[0,0],[1,0]]}]}',
+			'{"version":1,"lines":[{"rough":2,"points":[[0,0],[1,0]]}]}','{"version":1,"lines":[{"jaw":"yes","points":[[0,0],[1,0]]}]}',
+			'{"version":2,"lines":[{"points":[[0,0],[1,0]]}]}','{"version":1,"lines":[]}']:
+		check(BeastFigure.parse("broken",broken)==null,"a broken figure fails closed: %s" % broken)
+
+func _check_meter() -> void:
+	var meter := UltMeter.new()
+	check(not meter.full(ACTOR) and meter.share(ACTOR)==0.0,"an actor starts empty")
+	meter.credit(ACTOR,100.0)
+	check(is_equal_approx(meter.share(ACTOR),100.0/UltMeter.FULL) and meter.multiplier(ACTOR)==1.0,"a first hit fills by its damage")
+	meter.credit(ACTOR,100.0)
+	check(is_equal_approx(meter.multiplier(ACTOR),1.0+UltMeter.STREAK_STEP) and is_equal_approx(meter.share(ACTOR),(100.0+100.0*(1.0+UltMeter.STREAK_STEP))/UltMeter.FULL),
+		"a hit inside the window raises the streak's multiplier")
+	for hit in range(30): meter.credit(ACTOR,1.0)
+	check(is_equal_approx(meter.multiplier(ACTOR),UltMeter.STREAK_MAX),"the multiplier stops at its most")
+	meter.tick(ACTOR,UltMeter.STREAK_WINDOW_S+0.01)
+	check(meter.multiplier(ACTOR)==1.0,"the streak runs off after its window")
+	meter.credit(ACTOR,UltMeter.FULL*3.0)
+	check(meter.full(ACTOR) and is_equal_approx(meter.share(ACTOR),1.0),"the meter fills to full and no further")
+	meter.spend(ACTOR)
+	check(meter.share(ACTOR)==0.0,"casting empties it")
+	meter.credit(ACTOR,50.0)
+	meter.credit("other",50.0)
+	meter.forget(ACTOR)
+	check(meter.share(ACTOR)==0.0 and meter.share("other")>0.0,"forgetting an actor empties only its meter")
+	meter.clear()
+	check(meter.share("other")==0.0,"a clear empties every meter")
+	for bad: float in [NAN,-5.0,0.0,INF]:
+		meter.credit(ACTOR,bad)
+	check(meter.share(ACTOR)==0.0,"nothing broken fills the meter")
+	var world := DuskrootWorld.new()
+	var source := FakeSource.new()
+	source.actor_id = ACTOR
+	world.spells.credit({"source":source},{"dealt":120.0})
+	check(is_equal_approx(world.spells.meter.share(ACTOR),120.0/UltMeter.FULL),"a blow's dealt damage fills its source's meter")
+	world.spells.credit({"source":source,SpellAuthority.ULT_BLOW:true},{"dealt":400.0})
+	check(is_equal_approx(world.spells.meter.share(ACTOR),120.0/UltMeter.FULL),"an ult's own blow fills nothing")
+	source.free()
+
+func _check_authority() -> void:
+	var world := DuskrootWorld.new()
+	var spells := world.spells
+	var spec := SpellBook.spec(ULT)
+	var at := Vector3(1.0,0.0,2.0)
+	var target := at+Vector3(8.0,0.0,0.0)
+	world.set_position(ACTOR,at)
+	check(spells.begin(ACTOR,ULT,"",at,target).reason==SpellAuthority.REFUSED_LOCKED,"without the developer switch the ult is locked")
+	spells.unlocked = true
+	check(spells.begin(ACTOR,ULT,"",at,target).reason==SpellAuthority.REFUSED_METER,"with an empty meter it is refused")
+	var vitals := world.player_vitals(ACTOR)
+	vitals.rift_energy = 0.0
+	spells.meter.credit(ACTOR,UltMeter.FULL)
+	var begun := spells.begin(ACTOR,ULT,"",at,target)
+	check(begun.ok and vitals.rift_energy==0.0,"with a full meter it starts, rift energy or not")
+	if not begun.ok: return
+	var cast_id := int(begun.cast.id)
+	check(spells.holding(ACTOR,cast_id) and spells.untouchable(ACTOR),"while it forms its cast is held and its caster untouchable")
+	check(spells.guard(ACTOR)==SpellAuthority.GUARD_IMMUNE and spells.holding(ACTOR,cast_id),"a hit reaches nothing and uses nothing up")
+	var health := vitals.health
+	check(not world.damage_player(ACTOR,30.0) and vitals.health==health,"no damage while it forms")
+	check(not world.apply_effect(ACTOR,"burn",3.0,4.0,"test") and not world.player_effects(ACTOR).has("burn"),"no harmful effect while it forms")
+	check(world.apply_effect(ACTOR,"fire_ward",3.0,0.5,"test"),"a buff still takes")
+	check(spells.release(ACTOR,cast_id,at,Vector3.RIGHT).reason==SpellAuthority.REFUSED_INVALID and spells.meter.full(ACTOR),
+		"released before it has formed it is refused and the meter is kept")
+	SpellKinds.of(spec).drop_cast(spells,ACTOR,cast_id)
+	check(not spells.holding(ACTOR,cast_id) and not spells.untouchable(ACTOR),"the refused cast is dropped by its kind: untouchable no more")
+	var again := spells.begin(ACTOR,ULT,"",at,target)
+	check(again.ok,"with the meter kept it starts again")
+	_drain(spells,spec.value("forming_s"))
+	var left := spells.release(ACTOR,int(again.cast.id),at+Vector3(0.3,1.0,0.0),Vector3(1.0,0.4,0.0))
+	check(left.ok and left.release.heading==Vector3.RIGHT and not spells.meter.full(ACTOR) and spells.meter.share(ACTOR)==0.0,
+		"formed, it is released level and takes the whole meter")
+	check(not spells.untouchable(ACTOR) and world.damage_player(ACTOR,1.0),"released, its caster can be hurt again")
+	check(spells.begin(ACTOR,ULT,"",at,target).reason==SpellAuthority.REFUSED_METER,"and the next waits for a full meter")
+	spells.meter.credit(ACTOR,UltMeter.FULL)
+	var stuck := spells.begin(ACTOR,ULT,"",at,target)
+	_drain(spells,spec.value("forming_s")+UltimateSpell.RELEASE_GRACE_S+FRAME*2.0)
+	check(stuck.ok and not spells.holding(ACTOR,int(stuck.cast.id)) and spells.meter.full(ACTOR) and not spells.untouchable(ACTOR),
+		"a forming never released ends by itself, nothing paid")
+	spells.free = true
+	spells.meter.forget(ACTOR)
+	var free := spells.begin(ACTOR,ULT,"",at,target)
+	_drain(spells,spec.value("forming_s"))
+	check(free.ok and spells.release(ACTOR,int(free.cast.id),at,Vector3.RIGHT).ok,"with the developer switch the meter is always full")
+	spells.free = false
+	spells.meter.credit(ACTOR,UltMeter.FULL)
+	world.defeat(ACTOR)
+	check(spells.meter.share(ACTOR)==0.0,"a death empties the meter")
+	spells.meter.credit(ACTOR,UltMeter.FULL)
+	world.reset_runtime()
+	check(spells.meter.share(ACTOR)==0.0,"a reset empties the meter")
+
+## The Rissschild's one decision moved into its kind and still holds.
+func _check_shield_still() -> void:
+	var world := DuskrootWorld.new()
+	var spells := world.spells
+	spells.unlocked = true
+	var raised := spells.begin(ACTOR,"rift_shield","",Vector3.ZERO,Vector3.RIGHT)
+	check(raised.ok and spells.guard(ACTOR)==SpellAuthority.GUARD_PARRY and spells.guarded(ACTOR)==SpellAuthority.GUARD_PARRY,"a raised shield parries")
+	check(not spells.holding(ACTOR,int(raised.cast.id)) and spells.guard(ACTOR)==SpellAuthority.GUARD_NONE,"and breaks on that one hit")
+	check(not spells.untouchable(ACTOR),"a shield makes nobody untouchable")
+
+func _check_kinds() -> void:
+	var bolt := SpellKinds.of(SpellBook.spec("element_bolt"))
+	var ult := SpellKinds.of(SpellBook.spec(ULT))
+	check(bolt.casts_in(ModeWheel.MAGIC) and not bolt.casts_in(ModeWheel.FIGHT) and bolt.follows_button(),"a spell is cast in Magie and follows the button")
+	check(ult.casts_in(ModeWheel.MAGIC) and ult.casts_in(ModeWheel.FIGHT) and not ult.casts_in(ModeWheel.BUILD) and not ult.follows_button(),
+		"an ult is cast in Kampf and Magie and forms by itself")
+	check(not bolt.untouchable({}) and ult.untouchable({}),"only the ult's forming is untouchable")
+
+func _check_wheel() -> void:
+	var app := FakeApp.new()
+	root.add_child(app)
+	var tool := PlotTool.new()
+	tool.app = app
+	tool.dial.tool = tool
+	tool.fight.tool = tool
+	tool.magic.tool = tool
+	app.add_child(tool)
+	tool.set_process(false)
+	tool.set_process_input(false)
+	app.session.world.spells.unlocked = true
+	tool.dial.sync()
+	var listed := tool.dial.spells()
+	check(not listed.is_empty() and not ULT in listed,"the wheel lists the spells without the ult (%s)" % [listed])
+	check(tool.magic.equipped_ult()==ULT,"the ult key holds the Dragon-Storm")
+	app.queue_free()
+
+func _check_flight() -> void:
+	var spec := SpellBook.spec(ULT)
+	var from := Vector3(0.0,2.0,0.0)
+	var flight := BeastFlight.new(spec,from,Vector3.RIGHT)
+	var events := _fly(flight,spec.value("roar_s")-FRAME,Vector3(10,0,0),false,false)
+	check(not _has(events,"roared") and flight.position==from,"it roars where it formed")
+	events = _fly(flight,FRAME*2.0,Vector3(10,0,0),false,false)
+	check(_has(events,"roared") and flight.phase==BeastFlight.Phase.RUSH,"then it rushes")
+	var aim := Vector3(0.0,0.0,10.0)
+	var heading := flight.heading
+	flight.step(FRAME,aim,true,false,0.0,0.0)
+	check(heading.angle_to(flight.heading)<=deg_to_rad(spec.value("homing_deg"))*FRAME+0.0001 and heading.angle_to(flight.heading)>0.0,
+		"it turns toward its aim no faster than its homing")
+	_fly(flight,0.6,aim,true,false)
+	check(flight.position.y<from.y and absf(flight.position.y-spec.value("fly_m"))<0.6,"it sinks to fly low over the ground")
+	var bite := flight.step(FRAME,aim,true,true,0.0,0.0)
+	check(_has(bite,"bite") and flight.phase==BeastFlight.Phase.BITE and flight.bite_at==aim,"touching its target it bites where the target stands")
+	events = _fly(flight,spec.value("bite_s")+FRAME,aim,true,true)
+	check(_has(events,"burst") and flight.burst_at==aim,"its burst follows the bite")
+	events = _fly(flight,spec.value("rise_from_s")+spec.value("rise_every_s")*spec.value("rise_count")+BeastFlight.LINGER_S+0.2,aim,true,true)
+	var rises := events.filter(func(event: Dictionary) -> bool: return event.event=="rise")
+	check(rises.size()==int(spec.value("rise_count")) and _has(events,"done") and flight.phase==BeastFlight.Phase.DONE,"its bolts rise one by one, then it ends")
+	var inside := rises.all(func(event: Dictionary) -> bool: return Vector2(event.at.x-aim.x,event.at.z-aim.z).length()<=spec.value("burst_radius_m")+0.001)
+	check(inside,"every bolt rises within the burst's radius")
+	check(BeastFlight.rise_spot(aim,Vector3.RIGHT,2,6,3.5).is_equal_approx(BeastFlight.rise_spot(aim,Vector3.RIGHT,2,6,3.5)),"the pattern draws nothing at random")
+	var far := BeastFlight.new(spec,Vector3.ZERO,Vector3.RIGHT)
+	var far_events := _fly(far,spec.value("roar_s")+spec.value("range_m")/spec.value("speed_mps")+0.2,Vector3(100,0,0),false,false)
+	check(_has(far_events,"bite") and far.flown<=spec.value("range_m")+0.001,"with nothing to reach it bites at the end of its range")
+	var climb := BeastFlight.new(spec,Vector3(0,spec.value("fly_m"),0),Vector3.RIGHT)
+	_fly(climb,spec.value("roar_s")+FRAME,Vector3(100,0,0),false,false)
+	climb.step(FRAME,Vector3(100,0,0),false,false,0.0,4.0)
+	check(climb.position.y>spec.value("fly_m") and climb.position.y<=spec.value("fly_m")+BeastFlight.CLIMB_MPS*FRAME+0.001,"it rises over what stands ahead, at its climb")
+	var one := BeastFlight.new(spec,from,Vector3.RIGHT)
+	var two := BeastFlight.new(spec,from,Vector3.RIGHT)
+	var a := _fly(one,2.0,Vector3(5,0,6),true,false)
+	var b := _fly(two,2.0,Vector3(5,0,6),true,false)
+	check(str(a)==str(b),"the same inputs fly the same way")
+	var stuck := BeastFlight.new(spec,from,Vector3.RIGHT)
+	check(_has(_fly(stuck,BeastFlight.MAX_SECONDS+0.5,Vector3(1000,0,0),false,false,true),"done"),"a run ends after its longest time whatever happens")
+
+## The run's choices among creatures in a scene: the lock-on and the chain.
+func _check_choices() -> void:
+	var spec := SpellBook.spec(ULT)
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var caster := Node3D.new()
+	stage.add_child(caster)
+	var near_a := _creature(stage,Vector3(10.0,0.0,0.0),"b")
+	var near_b := _creature(stage,Vector3(10.0,0.0,0.0),"a")
+	var far := _creature(stage,Vector3(30.0,0.0,0.0),"c")
+	var side := _creature(stage,Vector3(12.0,0.0,2.0),"d")
+	var beast := LightningBeast.new()
+	stage.add_child(beast)
+	await process_frame
+	beast.caster = caster
+	beast.spec = spec
+	beast._lock(Vector3(10.2,0.0,0.0))
+	check(beast._target_body()==near_b,"it locks on the creature nearest the aim, ties by stable id")
+	beast._lock(Vector3(30.0,0.0,0.0))
+	check(beast._target_body()==null,"never on one beyond its range from its caster")
+	beast._lock(Vector3(20.0,0.0,0.0))
+	check(beast._target_body()==null,"nor on one farther than its lock from the aim")
+	var skip: Array[Node3D] = [near_b]
+	check(beast._nearest(Vector3(10.0,0.0,0.0),spec.value("chain_reach_m"),skip)==near_a,"the chain leaps to the nearest it has not struck")
+	skip.append(near_a)
+	check(beast._nearest(Vector3(10.0,0.0,0.0),spec.value("chain_reach_m"),skip)==side,"then on")
+	skip.append(side)
+	check(beast._nearest(Vector3(10.0,0.0,0.0),spec.value("chain_reach_m"),skip)==null,"never beyond its reach")
+	check(LightningBeast._id_of(far)=="c","a creature's stable id is its entity's")
+	stage.queue_free()
+	await process_frame
+
+func _check_tempo() -> void:
+	var tempo := UltTempo.of(root)
+	check(tempo!=null and UltTempo.solo(tempo),"a game without a network peer plays alone")
+	if tempo==null: return
+	check(tempo.slow(7,0.35) and is_equal_approx(Engine.time_scale,0.35),"solo, the world slows")
+	tempo.resume(7)
+	check(is_equal_approx(Engine.time_scale,1.0),"and runs at its pace again")
+	check(tempo.slow(8,0.0) and is_equal_approx(Engine.time_scale,UltTempo.MIN_SCALE),"never below its least scale")
+	tempo.resume(8)
+	check(tempo.hit_stop(9,0.05) and is_equal_approx(Engine.time_scale,UltTempo.HIT_STOP_SCALE),"a hit stop nearly stops it")
+	OS.delay_msec(80)
+	tempo._apply()
+	check(is_equal_approx(Engine.time_scale,1.0),"and ends by itself after its real time")
+	tempo.slow(10,0.5)
+	tempo.queue_free()
+	await process_frame
+	check(is_equal_approx(Engine.time_scale,1.0),"a tempo that goes leaves the world at its pace")
+	Engine.time_scale = 1.0
+
+func _creature(parent: Node3D, at: Vector3, id: String) -> Node3D:
+	var body := FakeCreature.new()
+	body.name = "Creature_"+id
+	body.entity.entity_id = id
+	body.set_meta(ActorContact.RADIUS_META,0.4)
+	parent.add_child(body)
+	body.position = at
+	body.add_to_group(ActorContact.GROUP)
+	return body
+
+func _fly(flight: BeastFlight, seconds: float, aim: Vector3, aim_body: bool, contact: bool, no_ground: bool = false) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for tick in range(roundi(seconds/FRAME)):
+		events.append_array(flight.step(FRAME,aim,aim_body,contact,NAN if no_ground else 0.0,NAN if no_ground else 0.0))
+	return events
+
+func _has(events: Array[Dictionary], name: String) -> bool:
+	return events.any(func(event: Dictionary) -> bool: return event.event==name)
+
+func _drain(spells: SpellAuthority, seconds: float) -> void:
+	for tick in range(roundi(seconds/FRAME)): spells.tick(ACTOR,FRAME)

@@ -723,6 +723,10 @@
   "en": "Break Wave",
   "de": "Bruchwelle"
  },
+ "SPELL_DRAGON_STORM": {
+  "en": "Dragon-Storm",
+  "de": "Dragon-Storm"
+ },
  "SPELL_COMING": {
   "en": "Still being built",
   "de": "Noch im Bau"
@@ -730,6 +734,10 @@
  "SPELL_COOLDOWN": {
   "en": "Not ready yet",
   "de": "Noch nicht bereit"
+ },
+ "ULT_METER_EMPTY": {
+  "en": "The ult is not charged yet",
+  "de": "Die Ulti ist noch nicht geladen"
  },
  "SPELL_ELEMENT_REFUSED": {
   "en": "This element cannot be cast",

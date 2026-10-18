@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Spells v1 (Documentation/plan/spells.md §2-§3): start values, confirmed on the playtest. A charged line pays its cost at the release, by the share it was charged (min_share at least: released early it is a weaker, shorter shot, user 2026-10-16); a shield pays while it is held and breaks on the one hit it catches. Costs are casts per full rift-energy pool (the slash: 80); a held spell drains `hold_per_pool_s` pools per second as casts per pool and second. move: root, slow or free per phase. shake: how hard the camera kicks (CameraTremor weights; user 2026-10-18). pierce_falloff: a line hits every creature on it, each after the nearest taking this share less than the one before (user 2026-10-18, start value). Ids are the spell files of tools/blender_pixel/ui/energy_tree/spells/ except element_bolt (core spell, not in the tree yet).",
+ "note": "Spells v1 (Documentation/plan/spells.md §2-§3): start values, confirmed on the playtest. A charged line pays its cost at the release, by the share it was charged (min_share at least: released early it is a weaker, shorter shot, user 2026-10-16); a shield pays while it is held and breaks on the one hit it catches. Costs are casts per full rift-energy pool (the slash: 80); a held spell drains `hold_per_pool_s` pools per second as casts per pool and second. move: root, slow or free per phase. shake: how hard the camera kicks (CameraTremor weights; user 2026-10-18). pierce_falloff: a line hits every creature on it, each after the nearest taking this share less than the one before (user 2026-10-18, start value). Ids are the spell files of tools/blender_pixel/ui/energy_tree/spells/ except element_bolt (core spell, not in the tree yet). dragon_storm: the first ult (Documentation/plan/ults.md, user 2026-10-18): kind beast below UltimateSpell, cast with its own key, the whole ult meter at its release, no rift energy, no cooldown; element none (pure rift energy); forming_s while the caster is rooted and untouchable, time_scale the solo slow motion while it forms, the rest the run's start values (BeastFlight, LightningBeast).",
  "spells": {
   "element_bolt": {
    "kind": "bolt", "form": "burst", "element": "own", "cast": "flick",
@@ -46,6 +46,18 @@
    "casts_per_pool": 12, "cooldown_s": 4.0,
    "damage": 18.0, "radius_m": 3.0, "target_range_m": 7.0, "shake": 7.0,
    "riders": {"*": [{"id": "stagger", "duration": 0.6, "magnitude": 1.0}]}
+  },
+  "dragon_storm": {
+   "kind": "beast", "form": "burst", "element": "none", "cast": "charge", "figure": "dragon_head",
+   "move": {"hold": "root", "release": "root"},
+   "forming_s": 0.6, "time_scale": 0.35, "roar_s": 0.3, "figure_heights": 5.0,
+   "speed_mps": 12.0, "homing_deg": 180.0, "range_m": 16.0, "lock_m": 4.0, "fly_m": 0.4,
+   "hit_reach_m": 1.0, "damage": 60.0, "pierce_falloff": 0.25, "push": 4.0,
+   "bite_s": 0.2, "burst_radius_m": 3.5, "burst_damage": 120.0, "burst_push": 9.0, "burst_stagger_s": 1.0,
+   "dent_radius_m": 2.0, "dent_steps": 2,
+   "rise_count": 6, "rise_from_s": 0.3, "rise_every_s": 0.2, "rise_reach_m": 0.8, "rise_damage": 15.0,
+   "chain_jumps": 2, "chain_reach_m": 4.0, "chain_damage": 12.0,
+   "hit_stop_s": 0.09, "shake": 10.0
   }
  }
 }

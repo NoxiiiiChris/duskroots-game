@@ -73,6 +73,8 @@ func _process(delta: float) -> void:
 		if beats>0: light.light_energy = float(FLASH_ENERGY[mini(beats,FLASH_ENERGY.size())-1])
 
 func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
+	# A blow may keep the flash dark (an ult's many blows: one flash, its burst's).
+	if not bool(blow.get("glow",true)): return
 	var flash: Dictionary = _flashes[_next]
 	_next = (_next+1)%FLASHES
 	var light: OmniLight3D = flash.light

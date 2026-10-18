@@ -82,15 +82,18 @@ func _check_data() -> void:
 	SpellBook.reset()
 	var ids := SpellBook.ids()
 	check(SpellBook.rejected.is_empty(),"every spell of the data validates (rejected: %s)" % [SpellBook.rejected])
-	check(ids.size()==6 and ids.has("element_bolt") and ids.has("discharge") and ids.has("rift_shield") and ids.has("ember_breath")
-		and ids.has("earth_thrust") and ids.has("break_wave"),"the six spells of v1 are there (%s)" % [ids])
+	# The ults have their own key and are no spell of the tree (test_spell_ults).
+	var spells: Array[String] = []
+	spells.assign(ids.filter(func(id: String) -> bool: return not SpellKinds.of(SpellBook.spec(id)) is UltimateSpell))
+	check(spells.size()==6 and spells.has("element_bolt") and spells.has("discharge") and spells.has("rift_shield") and spells.has("ember_breath")
+		and spells.has("earth_thrust") and spells.has("break_wave"),"the six spells of v1 are there (%s)" % [spells])
 	var tree := DirAccess.open(ProjectSettings.globalize_path("res://").path_join(TREE_SPELLS))
 	check(tree!=null,"the Rissgeflecht's spell source is readable")
 	if tree==null: return
 	var known: Array[String] = []
 	for file: String in tree.get_files():
 		if file.ends_with(".json"): known.append(file.get_basename())
-	for id: String in ids:
+	for id: String in spells:
 		check(known.has(id) or CORE_SPELLS.has(id),"%s is a spell of the Rissgeflecht or a core spell" % id)
 	for id: String in ids:
 		check(not DuskrootLocale.t("SPELL_"+id.to_upper()).begins_with("SPELL_"),"%s has a name" % id)
@@ -231,8 +234,10 @@ func _check_wheel() -> void:
 	check(tool.wheel.locked()=="A6" and tool.dial.spells().is_empty(),"without the switch the wheel offers no spell")
 	app.session.world.spells.unlocked = true
 	tool.dial.sync()
-	check(tool.wheel.locked().is_empty() and tool.dial.spells()==SpellBook.ids() and tool.dial.elements().size()==Entity.all_elements().size(),
-		"with the switch it offers every spell and every element")
+	var castable: Array[String] = []
+	castable.assign(SpellBook.ids().filter(func(id: String) -> bool: return not SpellKinds.of(SpellBook.spec(id)) is UltimateSpell))
+	check(tool.wheel.locked().is_empty() and tool.dial.spells()==castable and tool.dial.elements().size()==Entity.all_elements().size(),
+		"with the switch it offers every spell (an ult has its own key) and every element")
 	check(tool.dial.blocked(ModeWheel.SPELLS,"discharge").is_empty() and tool.dial.blocked(ModeWheel.SPELLS,"earth_thrust").is_empty(),"a built spell is not refused by the wheel")
 	tool.wheel.choose(ModeWheel.SPELLS,"element_bolt")
 	var art := ElementBolt.available(tool.magic.cast_element())
@@ -449,7 +454,7 @@ func _check_breath_and_wave() -> void:
 ## below Spell, on the right base, and the base decides start cost, cooldown
 ## and whether a cast is held or released.
 func _check_kinds() -> void:
-	var bases := {"bolt":InstantSpell,"slam_area":InstantSpell,"ring":InstantSpell,"line":ChargedSpell,"shield":HeldSpell,"cone":HeldSpell}
+	var bases := {"bolt":InstantSpell,"slam_area":InstantSpell,"ring":InstantSpell,"line":ChargedSpell,"shield":HeldSpell,"cone":HeldSpell,"beast":UltimateSpell}
 	for kind_id: String in SpellSpec.KINDS:
 		check(SpellKinds.has(kind_id),"the kind %s has a behaviour" % kind_id)
 	for id: String in SpellBook.ids():
@@ -463,5 +468,7 @@ func _check_kinds() -> void:
 		else:
 			check(not kind.cools_at_start() and kind.start_cost(100.0)==0.0,"%s pays nothing at its start and cools at its end" % id)
 		check(kind.releasable()==not is_instance_of(kind,HeldSpell),"%s is released unless it is held" % id)
-		check(kind.answers_hits()==(spec.kind=="shield"),"only the shield answers hits (%s)" % id)
+		# A hit is answered by the kind's guard (the shield's in _check_shield,
+		# the ult's in test_spell_ults); only an ult's forming is untouchable.
+		check(kind.untouchable({})==is_instance_of(kind,UltimateSpell),"only an ult's forming is untouchable (%s)" % id)
 	check(SpellKinds.of(null)==null and not SpellKinds.has("meteor"),"no spec or an unknown kind has no behaviour")

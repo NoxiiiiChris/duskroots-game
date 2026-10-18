@@ -8,15 +8,17 @@ extends RefCounted
 ## (RiftToolMagic); a kind only says what happens.
 ##
 ## Two sides, kept apart (simulation apart from presentation):
-##   the authority's hooks (no scene): what a cast costs at its start, whether
-##   it cools down then, what a held cast does on each tick, what its release
-##   settles;
-##   the caster's hooks (the scene, through RiftToolMagic): whether it can be
-##   cast now, what a held cast shows each frame, what letting go does, what
-##   the release does in the world, what ends with it.
+##   the authority's hooks (no scene): whether and what a cast costs at its
+##   start, whether it cools down then, what a held cast does on each tick and
+##   with a hit that reaches its caster, what its release settles;
+##   the caster's hooks (the scene, through RiftToolMagic): in which modes it
+##   is cast, whether it can be cast now, what a held cast shows each frame,
+##   whether letting go of the button ends it, what the release does in the
+##   world, what ends with it.
 ## The subclasses: InstantSpell (cast in one go), ChargedSpell (held to charge,
-## released), HeldSpell (held, ends when let go) and one class per kind below
-## them (SpellKinds.script_of).
+## released), HeldSpell (held, ends when let go), UltimateSpell (an ult: the
+## ult meter's, forming by itself) and one class per kind below them
+## (SpellKinds.script_of).
 
 ## How a held cast ended (`ended`): let go by the caster, ended by the
 ## authority (a shield caught its hit, a breath ran out, the pool ran dry), or
@@ -47,8 +49,23 @@ func cools_at_start() -> bool:
 func releasable() -> bool:
 	return true
 
-## Whether a raised cast of it answers hits (the Rissschild: SpellAuthority.guard).
-func answers_hits() -> bool:
+## Why a cast of it by `actor` cannot start now beyond the common checks
+## ("" = it can, else a SpellAuthority.REFUSED_*): a held spell needs some rift
+## energy in the pool to start (unless the developer switch makes spells free).
+func refuse_start(spells: SpellAuthority, _world: DuskrootWorld, _actor: String, vitals: PlayerVitalsState) -> String:
+	if held() and vitals.rift_energy<=0.0 and not spells.free: return SpellAuthority.REFUSED_ENERGY
+	return ""
+
+## What its pending cast `cast` of `actor` does with a hit that reaches the
+## actor now, decided once before any consequence (spells.md §7.1):
+## SpellAuthority.GUARD_NONE lets it through; a shield catches it
+## (ShieldSpell), an ult's forming lets nothing reach (UltimateSpell).
+func guard(_spells: SpellAuthority, _actor: String, _cast: Dictionary) -> String:
+	return SpellAuthority.GUARD_NONE
+
+## Whether nothing harms the actor while its cast `cast` is pending (an ult
+## forming: no damage, no harmful effect, user 2026-10-18).
+func untouchable(_cast: Dictionary) -> bool:
 	return false
 
 ## One tick of a held cast (`cast`, the authority's record): false when it
@@ -67,6 +84,16 @@ func drop_cast(spells: SpellAuthority, actor: String, cast_id: int) -> void:
 	spells.cancel(actor,cast_id)
 
 # --- the caster's side -----------------------------------------------------------------
+
+## Whether it is cast in the tool's mode `mode` (ModeWheel modes): a spell
+## in Magie; an ult in Kampf and Magie too (UltimateSpell).
+func casts_in(mode: String) -> bool:
+	return mode==ModeWheel.MAGIC
+
+## Whether a held cast of it lasts while the use button is held (letting go
+## ends or releases it); an ult, pressed once, forms by itself.
+func follows_button() -> bool:
+	return true
 
 ## Why it cannot be cast with `element` now beyond the common checks ("" =
 ## it can), as a text.

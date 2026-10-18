@@ -24,11 +24,16 @@ const REFUSED_ENERGY := "energy"
 const REFUSED_INVALID := "invalid"
 const REFUSED_DEAD := "dead"
 const REFUSED_BUSY := "busy"
+## An ult's meter is not full (UltimateSpell).
+const REFUSED_METER := "meter"
 ## What a raised shield does with a hit (`guard`): nothing raised, it caught
 ## the hit, it was raised just in time and throws back.
 const GUARD_NONE := ""
 const GUARD_BLOCK := "block"
 const GUARD_PARRY := "parry"
+## Nothing reaches the actor (an ult forming, UltimateSpell): no damage, no
+## effect, no push; nothing is used up.
+const GUARD_IMMUNE := "immune"
 ## The farthest a cast's origin may be from where the authority knows the
 ## actor (m); beyond it the cast is refused (a client cannot cast from afar).
 const MAX_ORIGIN_OFFSET_M := 3.0
@@ -58,6 +63,8 @@ var _left_pulses: Dictionary = {}
 ## actor -> how its shield answered the last hit it caught (GUARD_PARRY or
 ## GUARD_BLOCK; for what shows and sounds), cleared by the next cast.
 var _guarded: Dictionary = {}
+## The ult meter of every actor (ults, Documentation/plan/ults.md).
+var meter := UltMeter.new()
 
 func _init(authority: DuskrootWorld) -> void:
 	_world = weakref(authority)
@@ -85,7 +92,8 @@ func begin(actor: String, spell_id: String, element: String, origin: Vector3, ta
 	# A held spell is not dropped by starting another.
 	if bool(_pending.get(actor,{}).get("charge",false)): return _refuse(REFUSED_BUSY)
 	var charged := kind.held()
-	if charged and vitals.rift_energy<=0.0 and not free: return _refuse(REFUSED_ENERGY)
+	var refused := kind.refuse_start(self,world,actor,vitals)
+	if not refused.is_empty(): return _refuse(refused)
 	if not pay(world,actor,kind.start_cost(vitals.rift_energy_max)): return _refuse(REFUSED_ENERGY)
 	if kind.cools_at_start(): cool(actor,spec)
 	var cast := {"id":_next_id,"actor":actor,"spell":spell_id,"element":cast_element,"origin":origin,"target":target,"at":world.elapsed}
@@ -189,19 +197,39 @@ func holding(actor: String, cast_id: int) -> bool:
 func held(actor: String) -> float:
 	return float(_pending.get(actor,{}).get("held",0.0))
 
-## What `actor`'s raised shield does with the hit that reaches it now, once
-## (spells.md §7.1: one decision before any consequence): GUARD_PARRY inside
-## its window from raising, else GUARD_BLOCK; either way it breaks. GUARD_NONE
-## without a raised shield.
+## What `actor`'s pending cast does with the hit that reaches it now, once
+## (spells.md §7.1: one decision before any consequence), as its kind says
+## (Spell.guard): a raised shield catches it (GUARD_PARRY inside its window
+## from raising, else GUARD_BLOCK, and breaks), an ult forming lets nothing
+## reach (GUARD_IMMUNE). GUARD_NONE without such a cast.
 func guard(actor: String) -> String:
 	var cast: Dictionary = _pending.get(actor,{})
-	var spec := SpellBook.spec(str(cast.get("spell","")))
-	var kind := SpellKinds.of(spec)
-	if cast.is_empty() or kind==null or not kind.answers_hits(): return GUARD_NONE
+	var kind := SpellKinds.of(SpellBook.spec(str(cast.get("spell",""))))
+	if cast.is_empty() or kind==null: return GUARD_NONE
+	return kind.guard(self,actor,cast)
+
+## A shield's cast `cast` of `actor` caught a hit with `answer`: it ends (its
+## cooldown starts) and the answer is kept for what shows (ShieldSpell.guard).
+func catch(actor: String, cast: Dictionary, answer: String) -> void:
 	_end(actor,cast)
-	var answer := GUARD_PARRY if float(cast.held)<=spec.value("parry_window_s") else GUARD_BLOCK
 	_guarded[actor] = answer
-	return answer
+
+## Whether nothing harms `actor` now (its pending cast says so: an ult forming).
+func untouchable(actor: String) -> bool:
+	var cast: Dictionary = _pending.get(actor,{})
+	var kind := SpellKinds.of(SpellBook.spec(str(cast.get("spell",""))))
+	return not cast.is_empty() and kind!=null and kind.untouchable(cast)
+
+## A blow `blow` was dealt and did `report` (WorldImpacts.strike, where the
+## blows are resolved): the damage its source dealt to creatures fills that
+## actor's ult meter; an ult's own blows fill nothing (`ult` set).
+func credit(blow: Dictionary, report: Dictionary) -> void:
+	if bool(blow.get(ULT_BLOW,false)): return
+	var dealt := float(report.get("dealt",0.0))
+	var source: Variant = blow.get("source")
+	if dealt<=0.0 or not source is Object or not is_instance_valid(source): return
+	var actor: Variant = (source as Object).get("actor_id")
+	if actor is String and not (actor as String).is_empty(): meter.credit(actor,dealt)
 
 ## How `actor`'s shield answered the last hit it caught (GUARD_NONE when none
 ## since its last cast began).
@@ -218,14 +246,19 @@ func allowed_element(world: DuskrootWorld, actor: String, spec: SpellSpec, wante
 	if wanted.is_empty() or wanted==own: return own
 	return wanted if unlocked and wanted in Entity.all_elements() else ""
 
+## The blow key that marks an ult's own blows (they fill no meter).
+const ULT_BLOW := "ult"
+
 ## Seconds until `actor` may cast `spell_id` again.
 func cooldown_left(actor: String, spell_id: String) -> float:
 	return float(_cooldowns.get(actor,{}).get(spell_id,0.0))
 
 ## One physics tick of `actor`'s casting (AuthorityPlayerTick.advance_actor):
-## the cooldowns run off, a held spell counts its seconds, a shield pays for
-## them and breaks when the pool cannot.
+## the cooldowns run off, the ult meter's streak window runs off, a held
+## spell counts its seconds, a shield pays for them and breaks when the pool
+## cannot.
 func tick(actor: String, delta: float) -> void:
+	meter.tick(actor,delta)
 	var running: Dictionary = _cooldowns.get(actor,{})
 	for spell_id: String in running.keys():
 		running[spell_id] = float(running[spell_id])-delta
@@ -253,16 +286,18 @@ func cool(actor: String, spec: SpellSpec) -> void:
 	_cooldowns[actor] = _cooldowns.get(actor,{})
 	_cooldowns[actor][spec.id] = spec.cooldown_s
 
-## Forgets an actor's cooldowns (respawn, leaving).
+## Forgets an actor's cooldowns and ult meter (respawn, leaving).
 func forget(actor: String) -> void:
+	meter.forget(actor)
 	_cooldowns.erase(actor)
 	_pending.erase(actor)
 	_dissolve.erase(actor)
 	_rings.erase(actor)
 	_left_pulses.erase(actor)
 
-## Forgets every cooldown (the authority's runtime was reset: a load).
+## Forgets every cooldown and ult meter (the authority's runtime was reset: a load).
 func clear() -> void:
+	meter.clear()
 	_cooldowns.clear()
 	_pending.clear()
 	_dissolve.clear()

@@ -24,9 +24,9 @@ extends SpellLightning
 ##     (`chain`, the run's blows decide who).
 ## The cracks keep their shape while they glow (fissures, not flicker); the
 ## dome and the flash take new paths on their bright beats. One mesh
-## (LightningRibbons) and one light; its node stands on the ground under the
-## bite (the Riss-Sog cut reads it), the cave's and a home's cut hide it
-## whole by that ground (CutawayPieces). Presentation only: its random draws
+## (LightningRibbons) and one light; it goes with the cave's and a home's
+## cut, the depth views and the Riss-Sog by the ground under the bite (`foot`,
+## the rift lightning shader's piece cut). Presentation only: its random draws
 ## never decide a hit; the blows are the run's.
 
 ## Its look (the figure's).
@@ -103,11 +103,9 @@ static func at(parent: Node3D, bite: Vector3, ground_y: float, burst_radius: flo
 	burst.name = "BeastBurst"
 	burst.centre = bite
 	burst.radius = burst_radius
-	var foot := Vector3(bite.x,ground_y,bite.z)
+	burst.foot = Vector3(bite.x,ground_y,bite.z)
 	parent.add_child(burst)
-	burst.global_position = foot
-	CutawayPieces.follow(burst)
-	CutawayPieces.place(burst,foot)
+	burst.global_position = burst.foot
 	burst._lay_cracks(spots)
 	burst._jump()
 	return burst
@@ -220,6 +218,7 @@ func _jump() -> void:
 		light.global_position = centre+Vector3.UP
 		var wash := 1.0-clampf(_age/LIGHT_FADE_S,0.0,1.0)
 		EffectLights.want(light,BURST_LIGHT_ENERGY*maxf(wash*wash,glow*0.15))
+	_material.set_shader_parameter("piece_foot",foot)
 	mesh = LightningRibbons.build(strips,facing,Vector3.ZERO,_random)
 
 ## The dome's bolts (head-local) from `bite` over a half sphere (a golden
