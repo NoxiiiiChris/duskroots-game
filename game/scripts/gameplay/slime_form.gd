@@ -11,7 +11,6 @@ extends RefCounted
 ## light. An element without a form, or a form whose export is missing, is
 ## the plain Slime (fail closed).
 
-const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
 ## What a halo surrounds: the table's name and dr_creature_crack_halo's halo_source.
 const HALO_SOURCES := {"silhouette":1,"band":2}
 ## What a form adds to the sound of its lunge's landing (by its id): the
@@ -77,37 +76,62 @@ static func root(plain_root: String, of_element: String) -> String:
 static func _colour(rgb: Variant, fallback: Color) -> Color:
 	return Color8(int(rgb[0]),int(rgb[1]),int(rgb[2])) if rgb is Array and (rgb as Array).size()==3 else fallback
 
-## Dresses `slime` (its library is loaded, its ramp material set): the glow
-## band, the ring of light, the real light.
-func dress(slime: SlimeMotion) -> void:
-	var material := slime.eye_material
-	var ramp: Dictionary = slime.data.get("palette_ramp",{})
-	var glows := spec.has("glow") and ramp.has("glow_lo")
-	var glow := _colour(spec.get("glow"),slime.element_tint)
-	# Set either way: a slime dressed anew must not keep the glow of the form before.
+## Its look (CreatureLookProfile), made at each dress from its row and the
+## export's data (`data`; never cached, never changed once bound): the
+## palette ramp with the form's glow band on the body, its ring of light as
+## a second pass of the halo shader, the sprite's alpha cut as the Slime
+## always drew.
+func look_profile(data: Dictionary) -> CreatureLookProfile:
+	var profile := CreatureLookProfile.new()
+	profile.shading = CreatureLookProfile.Shading.RAMP
+	profile.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	profile.body_setup = _setup_body
+	var source := int(HALO_SOURCES.get(str(spec.get("halo",{}).get("source","")),0))
+	if source==HALO_SOURCES.silhouette or (source==HALO_SOURCES.band and _glows(data)): profile.halo_setup = _setup_halo
+	return profile
+
+## Whether its glow band shows: the form has a glow and the export the band.
+func _glows(data: Dictionary) -> bool:
+	return spec.has("glow") and (data.get("palette_ramp",{}) as Dictionary).has("glow_lo")
+
+## The colour of its glow and its ring: the form's, else its element's tint.
+func _glow_colour() -> Color:
+	return _colour(spec.get("glow"),Entity.ELEMENT_TINTS.get(element,Color.WHITE))
+
+## The body pass: the export's palette ramp and the form's glow band (set
+## either way: no glow of another form stays behind).
+func _setup_body(material: ShaderMaterial, data: Dictionary) -> void:
+	SlimeMotion.set_ramp(material,data)
+	var ramp: Dictionary = data.get("palette_ramp",{})
+	var glows := _glows(data)
+	var glow := _glow_colour()
 	material.set_shader_parameter("glow_lo",float(ramp.glow_lo) if glows else NO_GLOW.x)
 	material.set_shader_parameter("glow_hi",float(ramp.glow_hi) if glows else NO_GLOW.y)
 	if glows:
 		material.set_shader_parameter("glow_colour",glow)
 		material.set_shader_parameter("glow_ember",_colour(spec.get("ember"),glow))
 		material.set_shader_parameter("glow_flow",float(spec.get("flow",0.0)))
-	var source := int(HALO_SOURCES.get(str(spec.get("halo",{}).get("source","")),0))
-	if source==HALO_SOURCES.silhouette or (source==HALO_SOURCES.band and glows):
-		halo_material = ShaderMaterial.new()
-		halo_material.shader = HALO_SHADER
-		halo_material.set_shader_parameter("element_tint",glow)
-		halo_material.set_shader_parameter("halo_source",source)
-		halo_material.set_shader_parameter("halo_radius",float(spec.halo.radius))
-		halo_material.set_shader_parameter("halo_strength",float(spec.halo.strength))
-		halo_material.set_shader_parameter("band_lo",float(ramp.get("glow_lo",NO_GLOW.x)))
-		halo_material.set_shader_parameter("band_hi",float(ramp.get("glow_hi",NO_GLOW.y)))
-		material.next_pass = halo_material
-		# Read as the body reads its frame (the slime's FrameReader).
-		if slime.frame_reader!=null: slime.frame_reader.add(halo_material)
+
+## The ring of light: what it surrounds, its radius and strength, the band,
+## in the glow colour (the frame reader hands it the frame and its texel).
+func _setup_halo(material: ShaderMaterial, data: Dictionary) -> void:
+	var ramp: Dictionary = data.get("palette_ramp",{})
+	material.set_shader_parameter("element_tint",_glow_colour())
+	material.set_shader_parameter("halo_source",int(HALO_SOURCES.get(str(spec.halo.source),0)))
+	material.set_shader_parameter("halo_radius",float(spec.halo.radius))
+	material.set_shader_parameter("halo_strength",float(spec.halo.strength))
+	material.set_shader_parameter("band_lo",float(ramp.get("glow_lo",NO_GLOW.x)))
+	material.set_shader_parameter("band_hi",float(ramp.get("glow_hi",NO_GLOW.y)))
+
+## Dresses `slime` (its look bound in this form's profile): notes its ring's
+## pass and lights its real light.
+func dress(slime: SlimeMotion) -> void:
+	var passes := slime.creature_look.passes
+	halo_material = passes[1] if passes.size()>1 else null
 	if spec.has("light"):
 		light = OmniLight3D.new()
 		light.name = "FormLight"
-		light.light_color = glow
+		light.light_color = _glow_colour()
 		light.light_energy = float(spec.light.energy)
 		light.omni_attenuation = LIGHT_ATTENUATION
 		light.shadow_enabled = false
@@ -115,9 +139,9 @@ func dress(slime: SlimeMotion) -> void:
 		slime.add_child(light)
 	fit(slime)
 
-## Its light and its halo at the slime's size (SlimeMotion._apply_body).
+## Its light at the slime's size (SlimeMotion._apply_body; the passes' depth
+## follows through the look's style).
 func fit(slime: SlimeMotion) -> void:
-	if halo_material!=null: halo_material.set_shader_parameter("depth_radius",slime.body_radius)
 	if light!=null:
 		light.omni_range = float(spec.light.range_m)*slime.body_scale
 		light.position = Vector3(0.0,SlimeMotion.BODY_HEIGHT*slime.body_scale*LIGHT_HEIGHT_SHARE,0.0)

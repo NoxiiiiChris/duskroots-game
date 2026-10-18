@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"note": "Each kind's traits (Documentation/plan/creature-architecture.md section 5 and 7.3; the user's values of 2026-10-17 and, for the Moosling and the fox, 2026-10-18; a tamed Moosling's companionship stays on its entity). They describe and switch nothing by themselves. `throws`: the projectile specs (game/data/projectiles) its attacks name.",
+	"note": "Each kind's traits (Documentation/plan/creature-architecture.md section 5 and 7.3; the user's values of 2026-10-17 and, for the Moosling, the fox and the Slime, 2026-10-18; a tamed Moosling's companionship stays on its entity). They describe and switch nothing by themselves. `throws`: the projectile specs (game/data/projectiles) its attacks name.",
 	"kinds": {
 		"glutkaefer": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": []},
 		"kieselmolch": {"aggression": "neutral", "role": "", "control": "own", "allegiance": "wild", "throws": []},
@@ -9,6 +9,7 @@
 		"hohlspinne": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["web_lump"]},
 		"glimmfalter": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
 		"moosling": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
-		"fadenfuchs": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []}
+		"fadenfuchs": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
+		"slime": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["gel_lump"]}
 	}
 }

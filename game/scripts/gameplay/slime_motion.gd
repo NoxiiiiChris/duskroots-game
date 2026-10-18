@@ -1,6 +1,10 @@
 class_name SlimeMotion
-extends CharacterBody3D
-## The Slime's body, sprite and motion; no mind and no damage model (SlimeBrain).
+extends Creature
+## The Slime's body, sprite and motion; no mind and no damage model (SlimeBrain,
+## its composed brain: a child node it wires in `configure`, ticking after the
+## body). A Creature (creature-architecture.md section 9, user 2026-10-18:
+## hostile, wild, it spits `gel_lump`): its record and world contact are the
+## base's, its look is the look part (CreatureLook) in its form's profile.
 ## It has no feet: it hops by its gait table (GaitWalker; locomotion rework,
 ## user 2026-10-09). The way lies in the air alone: on the ground its base
 ## stands, and the body steps on with each pose of a flight. Its facing turns
@@ -13,7 +17,8 @@ signal contact_hit(target: Node3D)
 signal spat(from: Vector3, direction: Vector3)
 
 const DATA_ROOT := "res://assets/runtime/creatures/slime/v4/"
-const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
+## Its kind in game/data/creatures/kinds.json.
+const KIND := "slime"
 ## The player's body radius (contact_reach).
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const IDLE := "idle"
@@ -89,7 +94,6 @@ var data: Dictionary
 var visual := AnimatedSprite3D.new()
 var walker: GaitWalker
 var state := IDLE
-var facing := "south"
 var time_ms := 0.0
 var height_px := 0.0
 var dead := false
@@ -129,13 +133,16 @@ var element := ""
 var element_tint := Color.WHITE
 var form := SlimeForm.new()
 var flash := 0.0
-var eye_material := ShaderMaterial.new()
 var marker_log: Array[String] = []
+## Its look's body pass (the palette ramp), sun shadow twin and contact
+## shadow (the base's creature_look; kept for what reads them).
+var eye_material: ShaderMaterial
 var sun_shadow: SpriteSunShadow
-## Hands its body and its form's halo the frame shown (FrameReader); the
-## shadow twin reads through its own (SpriteSunShadow.read_frames).
-var frame_reader: FrameReader
 var contact_shadow: ContactShadow
+## What it tells its look each frame (CreatureLook.present) and the flash
+## its body pass shows.
+var _look_state := CreatureLookState.new()
+var _shown_flash := 0.0
 var body_scale := 1.0
 ## Set by its driver (SlimeBrain, from the slime's ActorContact): the share of
 ## its speed the ground leaves it (wading) and the sprite's lift over the body
@@ -155,26 +162,15 @@ func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	add_to_group(GaitWalker.GROUP)
-	visual.scale = CardinalFacing.UPRIGHT_SCALE
-	visual.offset = Vector2(0,24)
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	visual.no_depth_test = false
-	add_child(visual)
-	# Upright (Y-axis) billboard like every other world sprite, lit by the
-	# scene so it darkens at night; grey bands map onto the element ramp and
-	# only the eyes keep a faint glow.
-	eye_material.shader = RAMP_SHADER
-	visual.material_override = eye_material
-	frame_reader = FrameReader.attach(visual)
-	frame_reader.add(eye_material)
-	sun_shadow = SpriteSunShadow.attach(visual)
-	sun_shadow.read_frames()
-	contact_shadow = ContactShadow.create(CONTACT_SHADOW_SIZE)
-	add_child(contact_shadow)
+	take_spec(KIND)
 	body_shape.shape = capsule
 	add_child(body_shape)
 	_dress()
+
+## Whether it is dressed and can live: its kind known and its look bound
+## (fails closed: an undressed body is inert, its brain does not start it).
+func dressed() -> bool:
+	return creature_look!=null and not data.is_empty()
 
 ## Its element: the colour of its gel and the form it wears (SlimeForm). Set
 ## while it stands (its spawn): the form brings its own frames.
@@ -192,21 +188,51 @@ static func set_ramp(material: ShaderMaterial, library_data: Dictionary) -> void
 		if ramp.has(key): material.set_shader_parameter(key,float(ramp[key]))
 
 ## Loads the frames of its element's form (one library and one set of frames
-## for every slime of a form: read-only, shared) and dresses it.
+## for every slime of a form: read-only, shared) and dresses it: its look in
+## the form's profile, bound on the first dress, shown anew on the sprite at
+## a later one. Upright (Y-axis) billboard like every other world sprite, lit
+## by the scene so it darkens at night; grey bands map onto the element ramp
+## and only the eyes keep a faint glow. A body whose kind or look cannot be
+## had is left inert (fails closed).
 func _dress() -> void:
 	if form.light!=null: form.light.queue_free()
-	if frame_reader!=null and form.halo_material!=null: frame_reader.remove(form.halo_material)
-	eye_material.next_pass = null
 	element_tint = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
 	form = SlimeForm.new(element,Creature.library_of(DATA_ROOT).data)
 	var library: Dictionary = Creature.library_of(SlimeForm.root(DATA_ROOT,element))
+	if spec==null or not LookContract.loaded(library):
+		_inert()
+		return
+	var profile := form.look_profile(library.data)
+	var radius := BODY_RADIUS*body_scale*form.radius()
+	if creature_look==null:
+		var look := CreatureLook.new(profile)
+		if not look.bind(self,visual,library,PIXEL_SIZE*body_scale,radius,CONTACT_SHADOW_SIZE):
+			_inert()
+			return
+		creature_look = look
+	elif not creature_look.rebind(library,profile,radius):
+		_inert()
+		return
+	eye_material = creature_look.passes[0]
+	sun_shadow = creature_look.sun_shadow
+	contact_shadow = creature_look.contact_shadow
+	# The sprite stands on its pivot pixel, the same in every direction.
+	creature_look.pivot(facing)
 	data = library.data
-	visual.sprite_frames = library.frames
+	creature_look.style.body_uniforms = {"element_tint":element_tint,"flash":flash}
+	_shown_flash = flash
+	creature_look.restyle()
 	walker = GaitWalker.new(data,facing)
-	set_ramp(eye_material,data)
 	form.dress(self)
 	_apply_body()
 	render_pose()
+
+## It cannot be dressed: no tick, nothing shown (its brain sees `dressed`).
+func _inert() -> void:
+	data = {}
+	visual.visible = false
+	set_physics_process(false)
+	set_process(false)
 
 ## Sprite, collision, depth, grass push and contact shadow at one scale
 ## (SlimeBrain size classes). Before _ready it is only stored; _ready applies it.
@@ -222,8 +248,9 @@ func _apply_body() -> void:
 	body_shape.position.y = capsule.height*0.5
 	contact_shadow.base_size = CONTACT_SHADOW_SIZE*body_scale
 	contact_shadow.follow(visual.position.y)
-	# Sprite depth rule (A4): depth from the body capsule's front.
-	eye_material.set_shader_parameter("depth_radius",body_radius)
+	# Sprite depth rule (A4): depth from the body capsule's front, on every pass.
+	creature_look.style.uniforms["depth_radius"] = body_radius
+	creature_look.restyle()
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*body_scale)
 	set_meta(GroundCoverField.SINK_META,capsule.height*COVER_SINK_SHARE if sinks else NO_SINK_M)
@@ -551,18 +578,21 @@ func _sfx(id: StringName) -> void:
 	var audio := AudioDirector.of(self)
 	if audio!=null: audio.play(id,global_position,0.0,pow(body_scale,PITCH_BY_SCALE))
 
+## Its clip and pose on the sprite, then its look: lift -> sprite -> twin ->
+## contact shadow, and the hit flash on its body pass when it changed.
 func render_pose() -> void:
-	if data.is_empty(): return
+	if data.is_empty() or creature_look==null: return
 	var animation := shown_clip()+"_"+facing
 	if not visual.sprite_frames.has_animation(animation): return
 	visual.animation = animation
 	visual.pause()
 	visual.set_frame_and_progress(shown_pose(),0)
-	visual.position.y = CardinalFacing.upright_metres(height_px,visual.pixel_size)+ground_lift
-	if sun_shadow!=null: sun_shadow.sync()
-	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
-	eye_material.set_shader_parameter("element_tint",element_tint)
-	eye_material.set_shader_parameter("flash",flash)
+	_look_state.lift = CardinalFacing.upright_metres(height_px,visual.pixel_size)+ground_lift
+	creature_look.present(_look_state)
+	if flash!=_shown_flash:
+		_shown_flash = flash
+		creature_look.style.body_uniforms["flash"] = flash
+		creature_look.restyle()
 
 func _physics_process(delta: float) -> void:
 	advance(delta)

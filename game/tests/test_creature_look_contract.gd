@@ -13,6 +13,8 @@ extends SceneTree
 ##  - material chain and style: a chain that cannot read a sheet's frame is
 ##    refused; a style change is applied whole; no two individuals share a
 ##    material;
+##  - a kind's own ring pass, alpha cut, body-only uniforms and a rebind in
+##    another profile (the Slime's forms, package 4);
 ##  - the one builder gives the libraries of the six fragment kinds, the
 ##    things flung and the Slime's exports exactly what
 ##    FragmentMob.build_library gave.
@@ -221,6 +223,49 @@ func _chain() -> void:
 	unbound.free()
 	owner.queue_free()
 
+## A kind's own ring of light (halo_setup, the Slime's forms): a second pass
+## of the halo shader after a body of another set; the sprite's alpha cut as
+## the profile says; uniforms on the body pass alone leave the ring's own; a
+## rebind in another profile shows a new chain on the same sprite, shadows
+## and reader, and one whose chain cannot show the library keeps the old.
+func _forms() -> void:
+	var owner := Node3D.new()
+	root.add_child(owner)
+	var library := CreatureLibraryBuilder.build_library_from("",_fixture(),LookContract.Backend.FRAMES,_load)
+	var ringed := CreatureLookProfile.new()
+	ringed.shading = CreatureLookProfile.Shading.RAMP
+	ringed.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	ringed.halo_setup = func(material: ShaderMaterial, _data: Dictionary) -> void: material.set_shader_parameter("element_tint",Color.GOLD)
+	var look := _look(owner,library,ringed)
+	check(look.passes.size()==2 and look.passes[0].shader==CreatureLookProfile.RAMP_SHADER and look.passes[1].shader==CreatureLookProfile.HALO_SHADER
+		and look.passes[0].next_pass==look.passes[1] and look.reader.has(look.passes[1]),"a kind's ring: the halo shader after its body, handed the frame")
+	check(look.sprite.alpha_cut==SpriteBase3D.ALPHA_CUT_DISABLED,"the sprite's alpha cut is the profile's")
+	look.style.body_uniforms = {"element_tint":Color.RED,"flash":1.0}
+	look.restyle()
+	check(look.passes[0].get_shader_parameter("element_tint")==Color.RED and look.passes[1].get_shader_parameter("element_tint")==Color.GOLD
+		and look.passes[1].get_shader_parameter("flash")==null,"body uniforms reach the body pass alone: the ring keeps its colour")
+	look.style.body_uniforms.erase("flash")
+	look.restyle()
+	check(look.passes[0].get_shader_parameter("flash")==null,"a body uniform no longer held goes back to the shader's default")
+	var sprite := look.sprite
+	var twin := look.sun_shadow
+	var shadow := look.contact_shadow
+	var old_body := look.passes[0]
+	check(look.rebind(library,CreatureLookProfile.new(),0.3) and look.sprite==sprite and look.sun_shadow==twin and look.contact_shadow==shadow
+		and look.passes.size()==2 and look.passes[0]!=old_body and look.sprite.material_override==look.passes[0] and not look.reader.has(old_body)
+		and look.reader.has(look.passes[0]) and look.reader.has(look.passes[1]) and look.passes[0].get_shader_parameter("element_tint")==Color.RED
+		and look.sprite.alpha_cut==SpriteBase3D.ALPHA_CUT_DISCARD,"a rebind in another profile: a new chain on the same sprite, shadows and reader, the style kept")
+	var sheet_library := library.duplicate()
+	sheet_library.backend = LookContract.Backend.SHEETS
+	var refusing := CreatureLookProfile.new()
+	refusing.shading = CreatureLookProfile.Shading.CRACK
+	refusing.body_setup = func(material: ShaderMaterial, _data: Dictionary) -> void: material.next_pass = StandardMaterial3D.new()
+	var kept := look.passes[0]
+	check(not look.rebind(sheet_library,refusing,0.3) and look.passes[0]==kept and look.sprite.material_override==kept and look.library.get("backend")==library.get("backend"),
+		"a rebind whose chain cannot show the library is refused and the old look kept")
+	look.release()
+	owner.queue_free()
+
 ## A library as FragmentMob.build_library built it before the one builder
 ## (its single frames; the recipe kept here as the reference).
 static func _old_library(root_path: String) -> Dictionary:
@@ -317,6 +362,7 @@ func run() -> void:
 	_chain()
 	_builder()
 	_parts()
+	_forms()
 	await _seeds()
 	textures.clear()
 	for i in range(3): await process_frame

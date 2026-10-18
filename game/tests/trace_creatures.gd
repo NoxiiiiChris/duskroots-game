@@ -220,7 +220,7 @@ func _slime(element: String = "frost", size: String = "normal", seed_value: int 
 	brain.faded.connect(func(_by: SlimeBrain) -> void:
 		log.append("slime faded")
 		director.brains.erase("trace@slime"))
-	slime.spat.connect(director._on_slime_spat.bind(brain))
+	slime.flung.connect(director._on_slime_flung)
 	slime.marker_reached.connect(director._on_slime_marker.bind(brain))
 	slime.contact_hit.connect(director._on_slime_contact.bind(brain))
 	slime.marker_reached.connect(func(label: String) -> void: log.append("slime marker %s" % label))

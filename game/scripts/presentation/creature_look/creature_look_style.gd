@@ -20,9 +20,13 @@ var swap_glow := 0.0
 var key_dressed := false
 ## Further uniforms of this individual: name -> value.
 var uniforms := {}
+## Uniforms of this individual on its body pass alone (the Slime's tint and
+## hit flash: its form's halo keeps its own colour), with their own record.
+var body_uniforms := {}
 ## The uniforms the last apply set (tint and further ones): one no longer
 ## held goes back to the shader's default at the next apply.
 var _applied := {}
+var _body_applied := {}
 
 ## Wears `creature`'s key ramp variant (KeyRamp.dress); an unknown variant
 ## wears none (fails closed: never a wrong swap). True when it swaps.
@@ -54,8 +58,13 @@ func apply(passes: Array[ShaderMaterial]) -> void:
 		for uniform_name: String in _applied:
 			if not held.has(uniform_name): material.set_shader_parameter(uniform_name,null)
 		for uniform_name: String in held: material.set_shader_parameter(uniform_name,held[uniform_name])
+		if index==0:
+			for uniform_name: String in _body_applied:
+				if not body_uniforms.has(uniform_name): material.set_shader_parameter(uniform_name,null)
+			for uniform_name: String in body_uniforms: material.set_shader_parameter(uniform_name,body_uniforms[uniform_name])
 		# A dressed body pass wears its ramp or is cleared; one never dressed keeps the shader's default.
 		if index==0 and key_dressed and FrameReader.takes(material.shader,"swap_count"):
 			if swap_from.is_empty(): KeyRamp.clear(material)
 			else: KeyRamp.swap(material,swap_from,swap_to,swap_glow)
 	_applied = held
+	_body_applied = body_uniforms.duplicate()

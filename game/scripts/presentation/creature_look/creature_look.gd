@@ -61,7 +61,7 @@ func bind(owner: Node3D, on_sprite: AnimatedSprite3D, with_library: Dictionary, 
 	sprite.centered = false
 	sprite.billboard = profile.billboard
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.alpha_cut = profile.alpha_cut
 	if not profile.shaded: sprite.shaded = false
 	passes = profile.materials(library.data,depth_radius)
 	# A sheet's frame only on a chain whose every pass reads it (fails closed).
@@ -148,13 +148,34 @@ func _show_ground(set_name: String) -> void:
 	if playing: sprite.play(sprite.animation,custom)
 	sprite.set_frame_and_progress(frame,progress)
 
-## Shows another library on the same sprite (the same kind's next load).
-func rebind(with_library: Dictionary) -> bool:
+## Shows another library on the same sprite (the same kind's next load);
+## `with_profile`: in another look of the kind (a Slime's form), its chain
+## made and checked before anything is shown (`depth_radius` this
+## individual's), the old passes out of the reader, every new one handed the
+## frame shown, the style applied. The sprite, its shadows and its reader
+## stay. False, the old look kept, when it cannot be shown.
+func rebind(with_library: Dictionary, with_profile: CreatureLookProfile = null, depth_radius: float = 0.0) -> bool:
 	if sprite==null or not LookContract.loaded(with_library): return false
+	var chain := passes
+	if with_profile!=null:
+		chain = with_profile.materials(with_library.data,depth_radius)
+		if int(with_library.get("backend",LookContract.Backend.FRAMES))==LookContract.Backend.SHEETS:
+			var errors := LookContract.chain_errors(chain[0])
+			if not errors.is_empty():
+				_note("chain","CreatureLook: %s cannot show its sheets (%s)" % [_name(sprite.get_parent()),", ".join(errors)])
+				return false
 	library = with_library
 	_own_frames = library.frames
 	ground = LookContract.OWN_GROUND
 	sprite.sprite_frames = _own_frames
+	if with_profile!=null:
+		profile = with_profile
+		for material: ShaderMaterial in passes: reader.remove(material)
+		passes = chain
+		style.apply(passes)
+		sprite.material_override = passes[0]
+		sprite.alpha_cut = profile.alpha_cut
+		for material: ShaderMaterial in passes: reader.add(material)
 	_follow_effects()
 	return true
 

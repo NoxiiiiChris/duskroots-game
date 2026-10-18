@@ -481,7 +481,10 @@ func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> Slim
 	var brain := SlimeBrain.new()
 	brain.name = "Brain"
 	slime.add_child(brain)
-	brain.configure(slime,entity,spawn.size,player,ground,spawn.rng)
+	# A body that cannot be dressed is not started (fails closed).
+	if not brain.configure(slime,entity,spawn.size,player,ground,spawn.rng):
+		slime.queue_free()
+		return null
 	# It keeps to the biome it was born in and lives by the day's clock.
 	brain.home_biome = biome_at(hit.position)
 	brain.biome_at = biome_at
@@ -492,7 +495,7 @@ func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> Slim
 	brain.faded.connect(_on_faded.bind(id))
 	MobBars.show_creature(entity,slime,SlimeMotion.BODY_HEIGHT*slime.body_scale,brain.fights_player)
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
-	slime.spat.connect(_on_slime_spat.bind(brain))
+	slime.flung.connect(_on_slime_flung)
 	slime.marker_reached.connect(_on_slime_marker.bind(brain))
 	brains[id] = brain
 	if not id in chunk_spawns.get(key,[]): chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
@@ -558,15 +561,10 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 		"effects":brain.touch_effects(),
 		"source":slime,"name":"slime","weight":SlimeMotion.WEIGHT*slime.body_scale,"ground":false})
 
-## A slime's spit left it: the lump flies to the spot its foe stands on
-## (the projectile spec `gel_lump` through the one throw path, Flinging; it
-## hits only the player), in the Slime's element and colour.
-func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> void:
-	if brain.state==SlimeBrain.State.DEAD or not is_instance_valid(player): return
-	var at: Array[Vector3] = [player.global_position]
-	var launch := ProjectileLaunch.make(SPIT_SPEC,brain.motion,from,at,SlimeBrain.SPIT_DAMAGE*brain.reach(),brain.touch_effects(),"slime",brain.motion.body_scale)
-	launch.element = brain.entity.primary_element
-	launch.tint = brain.motion.element_tint
+## A slime flung its spit (SlimeBrain._spit through Creature.fling): the lump
+## flies through the one throw path (Flinging; the spec `gel_lump` hits only
+## the player).
+func _on_slime_flung(launch: ProjectileLaunch) -> void:
 	Flinging.throw(self,world,launch)
 
 ## A flame slime's lunge landed (the marker its hit window ends on): it

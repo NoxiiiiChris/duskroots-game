@@ -245,11 +245,33 @@ func run() -> void:
 		foe.queue_free()
 		await physics_frame
 	await _forms()
+	await _fails_closed()
 	_sounds()
 	_check(looks.missing.is_empty(),"every look the Slimes and their lumps showed is in the catalogue of generated looks (%s)" % looks.named())
 	print("SLIME GAITS: %d checks, %d failures" % [checks,failures.size()])
 	print("SLIME_GAITS %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)
+
+## A Slime whose look cannot be had (its library failed) is an inert body
+## and its brain does not start it: no contact, no spawn, no tick (its
+## spawner frees it; fails closed, creature-architecture.md 9.3).
+func _fails_closed() -> void:
+	var held: Variant = Creature._libraries.get(SlimeMotion.DATA_ROOT)
+	Creature._libraries[SlimeMotion.DATA_ROOT] = {"data":{},"frames":null,"errors":PackedStringArray(["test: a library that failed"])}
+	var foe := CharacterBody3D.new()
+	root.add_child(foe)
+	var slime := SlimeMotion.new()
+	root.add_child(slime)
+	var brain := SlimeBrain.new()
+	slime.add_child(brain)
+	var started := brain.configure(slime,Entity.create("test@inert","slime",1,"frost","hostile",SlimeBrain.BASE_HEALTH),"normal",foe,_ground,7)
+	_check(not started and not slime.dressed() and slime.creature_look==null and slime.contact==null and not slime.is_physics_processing()
+		and not brain.is_physics_processing() and slime.visual.get_parent()==null,"a Slime whose library cannot be shown is inert, shows nothing and is not started")
+	if held!=null: Creature._libraries[SlimeMotion.DATA_ROOT] = held
+	else: Creature._libraries.erase(SlimeMotion.DATA_ROOT)
+	slime.queue_free()
+	foe.queue_free()
+	await physics_frame
 
 ## A Slime wears the form of its element: its own frames with every clip of
 ## the plain Slime and the same gait table, a glow, a ring of light, a real
@@ -269,8 +291,8 @@ func _forms() -> void:
 	_check(plain.form.id().is_empty() and plain.form.light==null and not is_instance_valid(lit) and plain.eye_material.next_pass==null
 		and is_equal_approx(float(plain.eye_material.get_shader_parameter("glow_lo")),SlimeForm.NO_GLOW.x),"forms: an element without a form is the plain Slime, also dressed anew")
 	# Both shaders compile (a headless run checks the shader language) and bring what a form sets.
-	var ramp_uniforms := SlimeMotion.RAMP_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
-	var halo_uniforms := SlimeForm.HALO_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
+	var ramp_uniforms := CreatureLookProfile.RAMP_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
+	var halo_uniforms := CreatureLookProfile.HALO_SHADER.get_shader_uniform_list().map(func(uniform: Dictionary) -> String: return str(uniform.name))
 	_check(["glow_lo","glow_hi","glow_colour","glow_ember","glow_flow","frame_canvas"].all(func(name: String) -> bool: return ramp_uniforms.has(name)),"forms: the ramp shader compiles with its glow band")
 	_check(["halo_source","band_lo","band_hi","halo_radius","halo_strength"].all(func(name: String) -> bool: return halo_uniforms.has(name)),"forms: the halo shader compiles with its sources")
 	var table: Dictionary = plain.data.get("forms",{})

@@ -35,6 +35,13 @@ var sun_shadow := true
 ## A fixed frame anchor (texels from the canvas's left, its top) instead of
 ## the channel's pivot per direction; null: the pivot.
 var anchor: Variant = null
+## The sprite's own alpha cut (SpriteBase3D; the material chain decides what
+## is drawn, the flag is kept as each kind had it).
+var alpha_cut := SpriteBase3D.ALPHA_CUT_DISCARD
+## A ring of light of the halo shader as a second pass, set up by the kind
+## ((material, data) -> void; the Slime's forms): not with CRACK_HALO, which
+## brings its own; unset: none.
+var halo_setup := Callable()
 
 ## The profile of the fragment mobs' body: crack glow + halo in `glow` at `strength`.
 static func crack_halo(glow: Vector3, strength: float, radius: float) -> CreatureLookProfile:
@@ -63,7 +70,7 @@ func materials(data: Dictionary, depth_radius: float) -> Array[ShaderMaterial]:
 		Shading.RAMP: body.shader = RAMP_SHADER
 		Shading.UNLIT: body.shader = UNLIT_SHADER
 	passes.append(body)
-	if shading==Shading.CRACK_HALO:
+	if shading==Shading.CRACK_HALO or halo_setup.is_valid():
 		var halo := ShaderMaterial.new()
 		halo.shader = HALO_SHADER
 		passes.append(halo)
@@ -78,4 +85,7 @@ func materials(data: Dictionary, depth_radius: float) -> Array[ShaderMaterial]:
 		passes[1].set_shader_parameter("halo_radius",halo_radius)
 		body.next_pass = passes[1]
 	if body_setup.is_valid(): body_setup.call(body,data)
+	if shading!=Shading.CRACK_HALO and passes.size()>1:
+		halo_setup.call(passes[1],data)
+		body.next_pass = passes[1]
 	return passes
