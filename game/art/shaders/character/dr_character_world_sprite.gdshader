@@ -7,6 +7,7 @@ render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 
 // The sampler colour space is renderer dependent; the frame is shown as authored.
 uniform sampler2D frame_texture : source_color, filter_nearest;
@@ -17,6 +18,9 @@ void vertex() {
 }
 
 void fragment() {
+	// It goes with the Riss-Sog's raster at its place; its cut is its root's
+	// (CutawayPieces: the sprite stands lifted off the ground).
+	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	vec4 c = texture(frame_texture, UV) * modulate;
 	ALBEDO = c.rgb;
 	DR_SPRITE_WORLD_NORMAL

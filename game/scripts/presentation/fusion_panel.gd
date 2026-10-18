@@ -129,6 +129,8 @@ func _tip(entry: Dictionary) -> String:
 
 func _input(event: InputEvent) -> void:
 	if app==null or not app.started or app.menu_open: return
+	var riftweave: Variant = app.get("riftweave")
+	if riftweave is RiftweaveScreen and riftweave.is_open(): return   # the Rissgeflecht has the input
 	if event.is_action_pressed("tool_fusion") or (is_open() and event.is_action_pressed("tool_back")):
 		toggle()
 		get_viewport().set_input_as_handled()

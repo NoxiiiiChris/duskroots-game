@@ -1,0 +1,1171 @@
+{
+ "texels": [
+  720,
+  480
+ ],
+ "screen_pixels_per_texel": 2,
+ "sockets": {
+  "core": [
+   359,
+   24
+  ],
+  "shape.reach": [
+   74,
+   86
+  ],
+  "dissolve.cut": [
+   187,
+   86
+  ],
+  "fight.blade": [
+   300,
+   86
+  ],
+  "body.pullup": [
+   418,
+   86
+  ],
+  "bind.loop": [
+   532,
+   86
+  ],
+  "resonance.sense": [
+   646,
+   86
+  ],
+  "shape.lasso": [
+   49,
+   160
+  ],
+  "shape.forms": [
+   97,
+   159
+  ],
+  "dissolve.harvest": [
+   162,
+   159
+  ],
+  "dissolve.sieve": [
+   211,
+   159
+  ],
+  "fight.wedge": [
+   277,
+   159
+  ],
+  "fight.thread": [
+   325,
+   159
+  ],
+  "body.step": [
+   393,
+   159
+  ],
+  "body.fall": [
+   441,
+   159
+  ],
+  "bind.quick": [
+   508,
+   159
+  ],
+  "bind.calm": [
+   556,
+   159
+  ],
+  "resonance.view": [
+   622,
+   159
+  ],
+  "resonance.eager": [
+   670,
+   159
+  ],
+  "seam.resonance|shape:west": [
+   19,
+   214
+  ],
+  "seam.shape|dissolve": [
+   131,
+   214
+  ],
+  "seam.dissolve|fight": [
+   244,
+   214
+  ],
+  "seam.fight|body": [
+   358,
+   214
+  ],
+  "seam.body|bind": [
+   476,
+   214
+  ],
+  "seam.bind|resonance": [
+   588,
+   214
+  ],
+  "seam.resonance|shape:east": [
+   700,
+   213
+  ],
+  "shape.span": [
+   36,
+   258
+  ],
+  "shape.bridge": [
+   73,
+   258
+  ],
+  "shape.layers": [
+   110,
+   258
+  ],
+  "dissolve.depth": [
+   149,
+   258
+  ],
+  "dissolve.wave": [
+   186,
+   258
+  ],
+  "dissolve.part": [
+   223,
+   258
+  ],
+  "fight.shard": [
+   263,
+   258
+  ],
+  "fight.discharge": [
+   300,
+   258
+  ],
+  "fight.breath": [
+   337,
+   258
+  ],
+  "body.tough": [
+   378,
+   258
+  ],
+  "body.glide": [
+   417,
+   258
+  ],
+  "body.reserve": [
+   455,
+   258
+  ],
+  "bind.bond": [
+   494,
+   258
+  ],
+  "bind.lure": [
+   532,
+   257
+  ],
+  "bind.gift": [
+   570,
+   258
+  ],
+  "resonance.fusion": [
+   609,
+   258
+  ],
+  "resonance.sight": [
+   646,
+   258
+  ],
+  "resonance.echo": [
+   683,
+   257
+  ],
+  "ancient.0": [
+   71,
+   356
+  ],
+  "ancient.1": [
+   152,
+   356
+  ],
+  "ancient.2": [
+   233,
+   355
+  ],
+  "ancient.3": [
+   318,
+   355
+  ],
+  "ancient.4": [
+   400,
+   355
+  ],
+  "ancient.5": [
+   485,
+   355
+  ],
+  "ancient.6": [
+   568,
+   355
+  ],
+  "ancient.7": [
+   649,
+   355
+  ]
+ },
+ "segments": [
+  {
+   "id": 1,
+   "texels": 110,
+   "roots": [
+    "core>dissolve.cut",
+    "core>shape.reach"
+   ]
+  },
+  {
+   "id": 2,
+   "texels": 157,
+   "roots": [
+    "core>shape.reach"
+   ]
+  },
+  {
+   "id": 3,
+   "texels": 51,
+   "roots": [
+    "core>dissolve.cut"
+   ]
+  },
+  {
+   "id": 4,
+   "texels": 49,
+   "roots": [
+    "core>fight.blade"
+   ]
+  },
+  {
+   "id": 5,
+   "texels": 50,
+   "roots": [
+    "core>body.pullup"
+   ]
+  },
+  {
+   "id": 6,
+   "texels": 112,
+   "roots": [
+    "core>bind.loop",
+    "core>resonance.sense"
+   ]
+  },
+  {
+   "id": 7,
+   "texels": 51,
+   "roots": [
+    "core>bind.loop"
+   ]
+  },
+  {
+   "id": 8,
+   "texels": 159,
+   "roots": [
+    "core>resonance.sense"
+   ]
+  },
+  {
+   "id": 9,
+   "texels": 43,
+   "roots": [
+    "shape.reach>shape.lasso"
+   ]
+  },
+  {
+   "id": 10,
+   "texels": 42,
+   "roots": [
+    "shape.reach>shape.forms"
+   ]
+  },
+  {
+   "id": 11,
+   "texels": 29,
+   "roots": [
+    "shape.lasso>shape.bridge",
+    "shape.lasso>shape.span"
+   ]
+  },
+  {
+   "id": 12,
+   "texels": 37,
+   "roots": [
+    "shape.lasso>shape.span"
+   ]
+  },
+  {
+   "id": 13,
+   "texels": 38,
+   "roots": [
+    "shape.lasso>shape.bridge"
+   ]
+  },
+  {
+   "id": 14,
+   "texels": 25,
+   "roots": [
+    "shape.lasso>seam.resonance|shape:west"
+   ]
+  },
+  {
+   "id": 15,
+   "texels": 31,
+   "roots": [
+    "shape.forms>shape.bridge",
+    "shape.forms>shape.layers"
+   ]
+  },
+  {
+   "id": 16,
+   "texels": 36,
+   "roots": [
+    "shape.forms>shape.layers"
+   ]
+  },
+  {
+   "id": 17,
+   "texels": 37,
+   "roots": [
+    "shape.forms>shape.bridge"
+   ]
+  },
+  {
+   "id": 18,
+   "texels": 26,
+   "roots": [
+    "shape.forms>seam.shape|dissolve"
+   ]
+  },
+  {
+   "id": 19,
+   "texels": 42,
+   "roots": [
+    "dissolve.cut>dissolve.harvest"
+   ]
+  },
+  {
+   "id": 20,
+   "texels": 42,
+   "roots": [
+    "dissolve.cut>dissolve.sieve"
+   ]
+  },
+  {
+   "id": 21,
+   "texels": 30,
+   "roots": [
+    "dissolve.harvest>dissolve.depth",
+    "dissolve.harvest>dissolve.wave"
+   ]
+  },
+  {
+   "id": 22,
+   "texels": 37,
+   "roots": [
+    "dissolve.harvest>dissolve.depth"
+   ]
+  },
+  {
+   "id": 23,
+   "texels": 38,
+   "roots": [
+    "dissolve.harvest>dissolve.wave"
+   ]
+  },
+  {
+   "id": 24,
+   "texels": 25,
+   "roots": [
+    "dissolve.harvest>seam.shape|dissolve"
+   ]
+  },
+  {
+   "id": 25,
+   "texels": 30,
+   "roots": [
+    "dissolve.sieve>dissolve.part",
+    "dissolve.sieve>dissolve.wave"
+   ]
+  },
+  {
+   "id": 26,
+   "texels": 37,
+   "roots": [
+    "dissolve.sieve>dissolve.part"
+   ]
+  },
+  {
+   "id": 27,
+   "texels": 38,
+   "roots": [
+    "dissolve.sieve>dissolve.wave"
+   ]
+  },
+  {
+   "id": 28,
+   "texels": 25,
+   "roots": [
+    "dissolve.sieve>seam.dissolve|fight"
+   ]
+  },
+  {
+   "id": 29,
+   "texels": 41,
+   "roots": [
+    "fight.blade>fight.wedge"
+   ]
+  },
+  {
+   "id": 30,
+   "texels": 41,
+   "roots": [
+    "fight.blade>fight.thread"
+   ]
+  },
+  {
+   "id": 31,
+   "texels": 36,
+   "roots": [
+    "fight.wedge>fight.discharge",
+    "fight.wedge>fight.shard"
+   ]
+  },
+  {
+   "id": 32,
+   "texels": 31,
+   "roots": [
+    "fight.wedge>fight.shard"
+   ]
+  },
+  {
+   "id": 33,
+   "texels": 34,
+   "roots": [
+    "fight.wedge>fight.discharge"
+   ]
+  },
+  {
+   "id": 34,
+   "texels": 25,
+   "roots": [
+    "fight.wedge>seam.dissolve|fight"
+   ]
+  },
+  {
+   "id": 35,
+   "texels": 31,
+   "roots": [
+    "fight.thread>fight.breath",
+    "fight.thread>fight.discharge"
+   ]
+  },
+  {
+   "id": 36,
+   "texels": 36,
+   "roots": [
+    "fight.thread>fight.breath"
+   ]
+  },
+  {
+   "id": 37,
+   "texels": 38,
+   "roots": [
+    "fight.thread>fight.discharge"
+   ]
+  },
+  {
+   "id": 38,
+   "texels": 26,
+   "roots": [
+    "fight.thread>seam.fight|body"
+   ]
+  },
+  {
+   "id": 39,
+   "texels": 41,
+   "roots": [
+    "body.pullup>body.step"
+   ]
+  },
+  {
+   "id": 40,
+   "texels": 42,
+   "roots": [
+    "body.pullup>body.fall"
+   ]
+  },
+  {
+   "id": 41,
+   "texels": 31,
+   "roots": [
+    "body.step>body.glide",
+    "body.step>body.tough"
+   ]
+  },
+  {
+   "id": 42,
+   "texels": 36,
+   "roots": [
+    "body.step>body.tough"
+   ]
+  },
+  {
+   "id": 43,
+   "texels": 37,
+   "roots": [
+    "body.step>body.glide"
+   ]
+  },
+  {
+   "id": 44,
+   "texels": 26,
+   "roots": [
+    "body.step>seam.fight|body"
+   ]
+  },
+  {
+   "id": 45,
+   "texels": 29,
+   "roots": [
+    "body.fall>body.glide",
+    "body.fall>body.reserve"
+   ]
+  },
+  {
+   "id": 46,
+   "texels": 37,
+   "roots": [
+    "body.fall>body.reserve"
+   ]
+  },
+  {
+   "id": 47,
+   "texels": 38,
+   "roots": [
+    "body.fall>body.glide"
+   ]
+  },
+  {
+   "id": 48,
+   "texels": 25,
+   "roots": [
+    "body.fall>seam.body|bind"
+   ]
+  },
+  {
+   "id": 49,
+   "texels": 42,
+   "roots": [
+    "bind.loop>bind.quick"
+   ]
+  },
+  {
+   "id": 50,
+   "texels": 42,
+   "roots": [
+    "bind.loop>bind.calm"
+   ]
+  },
+  {
+   "id": 51,
+   "texels": 30,
+   "roots": [
+    "bind.quick>bind.bond",
+    "bind.quick>bind.lure"
+   ]
+  },
+  {
+   "id": 52,
+   "texels": 37,
+   "roots": [
+    "bind.quick>bind.bond"
+   ]
+  },
+  {
+   "id": 53,
+   "texels": 38,
+   "roots": [
+    "bind.quick>bind.lure"
+   ]
+  },
+  {
+   "id": 54,
+   "texels": 25,
+   "roots": [
+    "bind.quick>seam.body|bind"
+   ]
+  },
+  {
+   "id": 55,
+   "texels": 30,
+   "roots": [
+    "bind.calm>bind.gift",
+    "bind.calm>bind.lure"
+   ]
+  },
+  {
+   "id": 56,
+   "texels": 37,
+   "roots": [
+    "bind.calm>bind.gift"
+   ]
+  },
+  {
+   "id": 57,
+   "texels": 38,
+   "roots": [
+    "bind.calm>bind.lure"
+   ]
+  },
+  {
+   "id": 58,
+   "texels": 25,
+   "roots": [
+    "bind.calm>seam.bind|resonance"
+   ]
+  },
+  {
+   "id": 59,
+   "texels": 42,
+   "roots": [
+    "resonance.sense>resonance.view"
+   ]
+  },
+  {
+   "id": 60,
+   "texels": 42,
+   "roots": [
+    "resonance.sense>resonance.eager"
+   ]
+  },
+  {
+   "id": 61,
+   "texels": 32,
+   "roots": [
+    "resonance.view>resonance.fusion",
+    "resonance.view>resonance.sight"
+   ]
+  },
+  {
+   "id": 62,
+   "texels": 35,
+   "roots": [
+    "resonance.view>resonance.fusion"
+   ]
+  },
+  {
+   "id": 63,
+   "texels": 36,
+   "roots": [
+    "resonance.view>resonance.sight"
+   ]
+  },
+  {
+   "id": 64,
+   "texels": 26,
+   "roots": [
+    "resonance.view>seam.bind|resonance"
+   ]
+  },
+  {
+   "id": 65,
+   "texels": 30,
+   "roots": [
+    "resonance.eager>resonance.echo",
+    "resonance.eager>resonance.sight"
+   ]
+  },
+  {
+   "id": 66,
+   "texels": 37,
+   "roots": [
+    "resonance.eager>resonance.echo"
+   ]
+  },
+  {
+   "id": 67,
+   "texels": 38,
+   "roots": [
+    "resonance.eager>resonance.sight"
+   ]
+  },
+  {
+   "id": 68,
+   "texels": 26,
+   "roots": [
+    "resonance.eager>seam.resonance|shape:east"
+   ]
+  }
+ ],
+ "roots": [
+  {
+   "from": "core",
+   "to": "shape.reach",
+   "segments": [
+    1,
+    2
+   ],
+   "texels": 267
+  },
+  {
+   "from": "core",
+   "to": "dissolve.cut",
+   "segments": [
+    1,
+    3
+   ],
+   "texels": 161
+  },
+  {
+   "from": "core",
+   "to": "fight.blade",
+   "segments": [
+    4
+   ],
+   "texels": 49
+  },
+  {
+   "from": "core",
+   "to": "body.pullup",
+   "segments": [
+    5
+   ],
+   "texels": 50
+  },
+  {
+   "from": "core",
+   "to": "bind.loop",
+   "segments": [
+    6,
+    7
+   ],
+   "texels": 163
+  },
+  {
+   "from": "core",
+   "to": "resonance.sense",
+   "segments": [
+    6,
+    8
+   ],
+   "texels": 271
+  },
+  {
+   "from": "shape.reach",
+   "to": "shape.lasso",
+   "segments": [
+    9
+   ],
+   "texels": 43
+  },
+  {
+   "from": "shape.reach",
+   "to": "shape.forms",
+   "segments": [
+    10
+   ],
+   "texels": 42
+  },
+  {
+   "from": "shape.lasso",
+   "to": "shape.span",
+   "segments": [
+    11,
+    12
+   ],
+   "texels": 66
+  },
+  {
+   "from": "shape.lasso",
+   "to": "shape.bridge",
+   "segments": [
+    11,
+    13
+   ],
+   "texels": 67
+  },
+  {
+   "from": "shape.lasso",
+   "to": "seam.resonance|shape:west",
+   "segments": [
+    14
+   ],
+   "texels": 25
+  },
+  {
+   "from": "shape.forms",
+   "to": "shape.layers",
+   "segments": [
+    15,
+    16
+   ],
+   "texels": 67
+  },
+  {
+   "from": "shape.forms",
+   "to": "shape.bridge",
+   "segments": [
+    15,
+    17
+   ],
+   "texels": 68
+  },
+  {
+   "from": "shape.forms",
+   "to": "seam.shape|dissolve",
+   "segments": [
+    18
+   ],
+   "texels": 26
+  },
+  {
+   "from": "dissolve.cut",
+   "to": "dissolve.harvest",
+   "segments": [
+    19
+   ],
+   "texels": 42
+  },
+  {
+   "from": "dissolve.cut",
+   "to": "dissolve.sieve",
+   "segments": [
+    20
+   ],
+   "texels": 42
+  },
+  {
+   "from": "dissolve.harvest",
+   "to": "dissolve.depth",
+   "segments": [
+    21,
+    22
+   ],
+   "texels": 67
+  },
+  {
+   "from": "dissolve.harvest",
+   "to": "dissolve.wave",
+   "segments": [
+    21,
+    23
+   ],
+   "texels": 68
+  },
+  {
+   "from": "dissolve.harvest",
+   "to": "seam.shape|dissolve",
+   "segments": [
+    24
+   ],
+   "texels": 25
+  },
+  {
+   "from": "dissolve.sieve",
+   "to": "dissolve.part",
+   "segments": [
+    25,
+    26
+   ],
+   "texels": 67
+  },
+  {
+   "from": "dissolve.sieve",
+   "to": "dissolve.wave",
+   "segments": [
+    25,
+    27
+   ],
+   "texels": 68
+  },
+  {
+   "from": "dissolve.sieve",
+   "to": "seam.dissolve|fight",
+   "segments": [
+    28
+   ],
+   "texels": 25
+  },
+  {
+   "from": "fight.blade",
+   "to": "fight.wedge",
+   "segments": [
+    29
+   ],
+   "texels": 41
+  },
+  {
+   "from": "fight.blade",
+   "to": "fight.thread",
+   "segments": [
+    30
+   ],
+   "texels": 41
+  },
+  {
+   "from": "fight.wedge",
+   "to": "fight.shard",
+   "segments": [
+    31,
+    32
+   ],
+   "texels": 67
+  },
+  {
+   "from": "fight.wedge",
+   "to": "fight.discharge",
+   "segments": [
+    31,
+    33
+   ],
+   "texels": 70
+  },
+  {
+   "from": "fight.wedge",
+   "to": "seam.dissolve|fight",
+   "segments": [
+    34
+   ],
+   "texels": 25
+  },
+  {
+   "from": "fight.thread",
+   "to": "fight.breath",
+   "segments": [
+    35,
+    36
+   ],
+   "texels": 67
+  },
+  {
+   "from": "fight.thread",
+   "to": "fight.discharge",
+   "segments": [
+    35,
+    37
+   ],
+   "texels": 69
+  },
+  {
+   "from": "fight.thread",
+   "to": "seam.fight|body",
+   "segments": [
+    38
+   ],
+   "texels": 26
+  },
+  {
+   "from": "body.pullup",
+   "to": "body.step",
+   "segments": [
+    39
+   ],
+   "texels": 41
+  },
+  {
+   "from": "body.pullup",
+   "to": "body.fall",
+   "segments": [
+    40
+   ],
+   "texels": 42
+  },
+  {
+   "from": "body.step",
+   "to": "body.tough",
+   "segments": [
+    41,
+    42
+   ],
+   "texels": 67
+  },
+  {
+   "from": "body.step",
+   "to": "body.glide",
+   "segments": [
+    41,
+    43
+   ],
+   "texels": 68
+  },
+  {
+   "from": "body.step",
+   "to": "seam.fight|body",
+   "segments": [
+    44
+   ],
+   "texels": 26
+  },
+  {
+   "from": "body.fall",
+   "to": "body.reserve",
+   "segments": [
+    45,
+    46
+   ],
+   "texels": 66
+  },
+  {
+   "from": "body.fall",
+   "to": "body.glide",
+   "segments": [
+    45,
+    47
+   ],
+   "texels": 67
+  },
+  {
+   "from": "body.fall",
+   "to": "seam.body|bind",
+   "segments": [
+    48
+   ],
+   "texels": 25
+  },
+  {
+   "from": "bind.loop",
+   "to": "bind.quick",
+   "segments": [
+    49
+   ],
+   "texels": 42
+  },
+  {
+   "from": "bind.loop",
+   "to": "bind.calm",
+   "segments": [
+    50
+   ],
+   "texels": 42
+  },
+  {
+   "from": "bind.quick",
+   "to": "bind.bond",
+   "segments": [
+    51,
+    52
+   ],
+   "texels": 67
+  },
+  {
+   "from": "bind.quick",
+   "to": "bind.lure",
+   "segments": [
+    51,
+    53
+   ],
+   "texels": 68
+  },
+  {
+   "from": "bind.quick",
+   "to": "seam.body|bind",
+   "segments": [
+    54
+   ],
+   "texels": 25
+  },
+  {
+   "from": "bind.calm",
+   "to": "bind.gift",
+   "segments": [
+    55,
+    56
+   ],
+   "texels": 67
+  },
+  {
+   "from": "bind.calm",
+   "to": "bind.lure",
+   "segments": [
+    55,
+    57
+   ],
+   "texels": 68
+  },
+  {
+   "from": "bind.calm",
+   "to": "seam.bind|resonance",
+   "segments": [
+    58
+   ],
+   "texels": 25
+  },
+  {
+   "from": "resonance.sense",
+   "to": "resonance.view",
+   "segments": [
+    59
+   ],
+   "texels": 42
+  },
+  {
+   "from": "resonance.sense",
+   "to": "resonance.eager",
+   "segments": [
+    60
+   ],
+   "texels": 42
+  },
+  {
+   "from": "resonance.view",
+   "to": "resonance.fusion",
+   "segments": [
+    61,
+    62
+   ],
+   "texels": 67
+  },
+  {
+   "from": "resonance.view",
+   "to": "resonance.sight",
+   "segments": [
+    61,
+    63
+   ],
+   "texels": 68
+  },
+  {
+   "from": "resonance.view",
+   "to": "seam.bind|resonance",
+   "segments": [
+    64
+   ],
+   "texels": 26
+  },
+  {
+   "from": "resonance.eager",
+   "to": "resonance.echo",
+   "segments": [
+    65,
+    66
+   ],
+   "texels": 67
+  },
+  {
+   "from": "resonance.eager",
+   "to": "resonance.sight",
+   "segments": [
+    65,
+    67
+   ],
+   "texels": 68
+  },
+  {
+   "from": "resonance.eager",
+   "to": "seam.resonance|shape:east",
+   "segments": [
+    68
+   ],
+   "texels": 26
+  }
+ ]
+}

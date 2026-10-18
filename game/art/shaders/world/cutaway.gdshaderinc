@@ -127,6 +127,12 @@ float sog_threshold(vec2 frag) {
 	return sog_bayer2(floor(cell * 0.5)) * 0.25 + sog_bayer2(cell);
 }
 
+// How far `p` lies beyond the Riss-Sog's reach in widths of its band (0 .. 1
+// over the band; below 0 inside the reach, and while it is off).
+float sog_beyond(vec3 p) {
+	return rift_sog.w > 0.0 ? (length(p.xz - rift_sog.xy) - rift_sog.z) / rift_sog.w : -1.0;
+}
+
 // Beyond the Riss-Sog's reach, or on the discarded part of its raster (an
 // ordered 4x4 raster of 2x2 pixel cells that thins out over the band).
 bool sog_discards(vec3 p, vec2 frag) {
@@ -148,9 +154,25 @@ bool cutaway_view_discards(vec3 p, vec2 frag) {
 }
 
 // Hidden, or on the discarded part of the cellar's, the depth view's or the
-// Riss-Sog's raster.
+// Riss-Sog's raster. The cellar's half raster keeps the others on: a cellar's
+// camera-side ground still goes with a Riss-Sog that closes on a rift beside it.
 bool cutaway_discards(vec3 p, vec2 frag) {
 	if (cutaway_hides(p)) return true;
-	if (cutaway_in(cutaway_fade, p) && p.y > cutaway_floor + 1.0) return cutaway_dither(frag);
+	if (cutaway_in(cutaway_fade, p) && p.y > cutaway_floor + 1.0 && cutaway_dither(frag)) return true;
 	return cutaway_view_discards(p, frag);
+}
+
+// A4.8 (user 2026-10-16: everything drawn in the world goes with the views):
+// a piece standing in the world (a remnant, a cave's find, a decal, a
+// particle) goes with the ground under its `foot` as one piece: hidden by the
+// cave's and the housing's cut, thinned on the depth and tunnel views' and
+// the Riss-Sog's raster by its foot's place. A shadow pass has no screen
+// pixels to thin out on (`shadow`): there a piece casts while its foot lies
+// on the near half of a raster's band. A creature's cut is its root's
+// (CutawayPieces: its sprite stands lifted off the ground), so its shaders
+// take only the Riss-Sog (sog_discards at NODE_POSITION_WORLD: x, z alone).
+bool piece_discards(vec3 foot, vec2 frag, bool shadow) {
+	if (cutaway_hides(foot)) return true;
+	if (!shadow) return cutaway_view_discards(foot, frag);
+	return sog_beyond(foot) >= 0.5 || tunnel_view_beyond(foot) <= 0.5;
 }
