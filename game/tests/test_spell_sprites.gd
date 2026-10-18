@@ -256,6 +256,7 @@ func _check_bolt() -> void:
 	check(_shown(sprites,"launch").size()==1 and aura.size()==1 and sprites.playing()==2,"a bolt sent off shows its launch and its aura")
 	check(aura.size()==1 and is_equal_approx(aura[0].modulate.a,0.5) and aura[0].alpha_cut==SpriteBase3D.ALPHA_CUT_DISABLED and aura[0].material_override==null,
 		"its aura is drawn half see-through")
+	check(aura.size()==1 and GeneratedLooks.unknown_of(aura[0]).is_empty(),"its aura's look is warmed ahead (no compile at the first cast)")
 	var ticks := 0
 	while bolt.visible and ticks<240:
 		bolt._physics_process(FRAME)

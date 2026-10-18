@@ -70,6 +70,8 @@ const LOOKS: Array[Dictionary] = [
 	{"name":"shard sprite and stun star","sprite":{"transparency":SCISSOR,"billboard":FACE,"filter":NEAREST}},
 	{"name":"slag puddle","sprite":{"transparency":BLEND,"filter":NEAREST}},
 	{"name":"projectile","sprite":{"transparency":SCISSOR,"billboard":FACE_Y,"filter":NEAREST}},
+	# A spell bolt's half see-through aura (SpellSprites.follow; spells v1 count run 2026-10-18).
+	{"name":"spell aura","sprite":{"transparency":BLEND,"billboard":FACE_Y,"filter":NEAREST}},
 	{"name":"sprite's sun shadow","sprite":{"transparency":SCISSOR,"filter":NEAREST}},
 	{"name":"prompt label","sprite":{"transparency":BLEND,"billboard":FACE,"no_depth_test":true}},
 	{"name":"cave sign","sprite":{"shaded":true,"transparency":BLEND,"billboard":FACE,"no_depth_test":true}},
