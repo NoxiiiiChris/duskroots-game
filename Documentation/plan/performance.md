@@ -1022,9 +1022,11 @@ Open:
      `perf/edit-swap`: `ChunkDepartures` takes a leaving chunk's body out
      of the tree at once and frees one a frame (before: 4 to 6 freed in one
      frame at a border crossing, 6 to 8.9 ms); Codex's read s found no
-     regression, its test finding is fixed. Owed before the merge into
-     `main`: the effect reading (the walk of 120 s, release, exclusive full
-     screen, as `x1_detach`) in an undisturbed window on the user's word.
+     regression, its test finding is fixed. **Measured** (2026-10-18,
+     release, the walk of 120 s): in the frames where 4 to 6 chunks leave,
+     the world step at most 3.6 ms instead of 11.8 ms and the busy frame at
+     most 13.6 ms instead of 36.4 ms; the reading's longest frame 21.4 ms
+     (36.5 ms before).
   3a. **Chunk cache in memory** (the user, 2026-10-16; decisions in the
      table below). A chunk left behind keeps its generated data in memory,
      so walking back does not generate it again. Start: item 3 in `main`

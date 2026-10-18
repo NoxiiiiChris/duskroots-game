@@ -2893,8 +2893,20 @@ safe. Its one finding held: the test proved the world's wiring by a search of th
 `fail`, and checks that a leaving body's collision leaves the physics space at once (13/0; 6 of
 them red with the old `_detach`'s `queue_free`); `tools/check.py` runs it.
 
-**Chunks leaving, after.** NOT MEASURED yet: the walk of 120 s (release, exclusive full screen,
-as `x1_detach`) waits for an undisturbed window (the user, 2026-10-17).
+**Chunks leaving, after** (`x2_departures`, 2026-10-18, the same walk of 120 s, release template,
+exclusive full screen 3456x2160 at 3D scale 0.50, mains power, thermal level 0 throughout, no other
+heavy process; `x1_detach` ended at thermal level 2 and carried its probe's prints). MEASURED, the 38
+frames in which 4 to 6 chunks left at once (both runs: 200 chunks resident, 38 such frames):
+
+| Run | world step median / p95 / max | process scripts median / p95 / max | busy median / p95 / max |
+|---|---|---|---|
+| x1, freed at once | 4.79 / 11.35 / 11.78 ms | 7.71 / 14.51 / 15.05 ms | 14.25 / 26.35 / 36.39 ms |
+| x2, one a frame | 1.18 / 3.14 / 3.58 ms | 3.41 / 5.05 / 5.55 ms | 9.89 / 12.10 / 13.60 ms |
+
+The freeing moved to the frames after: their process scripts (rows 1 to 8 after a departure) a
+median 2.53 ms against 1.67 ms before, p95 4.82 ms, at most 5.96 ms. The whole reading: mean 60.0
+FPS, 1 % low 52.7 (47.0 before), max 21.4 ms (36.5 before), busy p99 12.72 ms (18.12 before), the
+world step at most 4.9 ms (11.8 before), none over 33.3 ms.
 
 **Re-reads for other sessions.** The Rissgeflecht screen's glyph fix (`2287c7ee6`, `r3_release`,
 the same full screen): the first detail page 14.9 ms against 22.3 ms (scripts 4.3 against 18.1 ms);
@@ -2918,4 +2930,9 @@ it); `EffectLights.shown()` at most 6, a terrain mesh reached by more than 8 omn
 9 s after the return with nothing changed in the scene, during a Blender render at 97 % CPU
 (UNVERIFIED as its cause); GPU busy median 84 %. Release, the fight: two runs spoiled (a Blender render
 at 97 % CPU and thermal level 2; then the exclusive full screen lost and input on the machine), not
-counted. Owed: a clean repeat of both release runs.
+counted. Repeated clean on 2026-10-18 (mains power, thermal level 0, no Blender, no input): the
+cave passage mean 60.0 FPS, 1 % low 54.4, max 20.2 ms, busy p99 10.53 ms, flush at most 10.6 ms (the
+cave freed on the way out), GPU busy median 87 %; the 69.7 ms frame did not come back. The fight
+mean 60.0 FPS, max 21.4 ms, busy p99 7.16 ms, render p99 4.70 ms, GPU busy median 89 % (on `main`
+`4f060e029`, run f4: max 21.5, busy p99 7.41, render p99 4.11, GPU 87 %), textures 2,342 MB against
+2,224 MB; none over 33.3 ms.
