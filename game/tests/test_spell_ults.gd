@@ -5,6 +5,9 @@ extends SceneTree
 ##     above 1, damage out of bounds);
 ##   * its figure reads in 3D (mirrored sides, curves through their points,
 ##     the jaw turning about its hinge), a broken figure fails closed;
+##   * its lightning's beat is built in parts over the frames before it shows,
+##     posed for that moment; what is left is built when it shows; a new
+##     phase shows PHASE_LEAD_S later, the end at once;
 ##   * the ult meter: damage at the streak's multiplier, its cap and window,
 ##     spent, forgotten, cleared, an ult's own blows fill nothing;
 ##   * the authority's ult: the meter's gate (the developer switch always
@@ -64,6 +67,7 @@ func run() -> void:
 	BeastFigure.reset()
 	_check_data()
 	_check_figure()
+	_check_figure_beats()
 	_check_meter()
 	_check_authority()
 	_check_shield_still()
@@ -121,6 +125,36 @@ func _check_figure() -> void:
 			'{"version":1,"lines":[{"rough":2,"points":[[0,0],[1,0]]}]}','{"version":1,"lines":[{"jaw":"yes","points":[[0,0],[1,0]]}]}',
 			'{"version":2,"lines":[{"points":[[0,0],[1,0]]}]}','{"version":1,"lines":[]}']:
 		check(BeastFigure.parse("broken",broken)==null,"a broken figure fails closed: %s" % broken)
+
+func _check_figure_beats() -> void:
+	var world := Node3D.new()
+	root.add_child(world)
+	var head := FigureLightning.forming_at(world,BeastFigure.of("dragon_head"),5.0,Vector3(0,2,0),Vector3.RIGHT,false)
+	head.set_process(false)
+	check(head.mesh!=null and not head._next_beat.planned,"a figure shows its first beat at once")
+	head.show_forming(Vector3(0,2,0),Vector3.RIGHT,1.0,Vector3(-1,1,0),Vector3(-1,0,0))
+	head._advance(FRAME)
+	head._plan()
+	var parts := head._next_beat.left()
+	check(parts>head.figure.lines.size() and is_equal_approx(head._pose_age,head._age+head._beat_left),
+		"the next beat is planned in parts, posed for the moment it shows")
+	head._next_beat.work(0)
+	check(head._next_beat.left()==parts-1,"a frame out of time builds one part")
+	var shown := head.mesh
+	head._show()
+	check(head._next_beat.left()==0 and head.mesh!=null and head.mesh!=shown and not head._next_beat.planned,"showing builds what is left and shows it")
+	head._process(FRAME)
+	check(head._next_beat.planned and head._next_beat.left()<parts,"the frames after it build the next beat")
+	head.roar()
+	check(not head._next_beat.planned and is_equal_approx(head._beat_left,FigureLightning.PHASE_LEAD_S),"a new phase is planned anew and shows a little later")
+	head.release()
+	check(is_equal_approx(head._beat_left,0.0),"the end shows at once")
+	var burst := BeastBurst.at(world,Vector3(0,1.5,0),0.0,3.0,PackedVector3Array([Vector3(2,0,0)]),false)
+	burst.set_process(false)
+	check(burst.mesh!=null and not burst._next_beat.planned,"the burst shows its first beat at once")
+	burst._process(FRAME)
+	check(burst._next_beat.planned and is_equal_approx(burst._pose_age,BeastBurst.BEAT_S),"its next beat is built over the frames before it, posed for its moment")
+	world.free()
 
 func _check_meter() -> void:
 	var meter := UltMeter.new()
