@@ -192,6 +192,8 @@ const REMNANT_SCALE := 1.7
 ## rasterised once into a pixel sprite in the fixed camera projection (user
 ## feedback 2026-09-26: "more pixel-art"): one texel per world art pixel, flat
 ## bands and a dark outline, so their edges step like the props around them.
+## Shards and rune go with the cave view and the Riss-Sog as one piece
+## (WorldPieces; user 2026-10-16).
 static func make_remnant(kind: String, seed_value: int, force: String = "") -> Node3D:
 	var look: Dictionary = REMNANT_STYLES.get(kind,REMNANT_STYLES.cache)
 	var root := Node3D.new()
@@ -205,20 +207,17 @@ static func make_remnant(kind: String, seed_value: int, force: String = "") -> N
 		var rotation := Vector3(random.randf_range(-0.3,0.3),random.randf()*TAU,random.randf_range(-0.3,0.3))
 		shards.append({"radius":0.1 if i==0 else 0.06,"height":height,
 			"transform":Transform3D(Basis.from_euler(rotation),Vector3(0.0,0.3,0.0) if i==0 else Vector3(cos(angle)*0.22,height*0.6,sin(angle)*0.22))})
-	root.add_child(_shard_sprite(shards,look))
+	var shard_sprite := _shard_sprite(shards,look)
+	WorldPieces.dress(shard_sprite)
+	root.add_child(shard_sprite)
 	var rune := MeshInstance3D.new()
 	rune.name = "RuneShard"
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(0.9,0.9)
 	rune.mesh = plane
 	rune.position.y = 0.02
-	var flat := StandardMaterial3D.new()
 	# The rune ring carries the signature (colour + glyph) of an Ancient's force.
-	flat.albedo_texture = _rune_texture(style(force) if not force.is_empty() else look,random,force)
-	flat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	flat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rune.material_override = flat
+	rune.material_override = WorldPieces.material(_rune_texture(style(force) if not force.is_empty() else look,random,force),false)
 	rune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(rune)
 	# Readable from the default zoom without dwarfing props.

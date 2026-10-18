@@ -8,6 +8,7 @@ render_mode blend_add, unshaded, cull_disabled, depth_draw_never, specular_disab
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 #include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 
 // Unset (before the first frame is handed over) it draws nothing, never a white quad.
 uniform sampler2D frame_texture : source_color, filter_nearest, hint_default_transparent;
@@ -60,6 +61,9 @@ void vertex() {
 }
 
 void fragment() {
+	// It goes with the Riss-Sog's raster at its place; its cut is its root's
+	// (CutawayPieces: the sprite stands lifted off the ground).
+	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	vec2 uv = (floor(UV / texel_size) + 0.5) * texel_size;
 	float nearest = halo_radius + 1.0;
 	int r = int(halo_radius);

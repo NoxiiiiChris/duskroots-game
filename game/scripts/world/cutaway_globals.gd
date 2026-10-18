@@ -27,6 +27,12 @@ static func put(name: StringName, value: Variant) -> void:
 	RenderingServer.global_shader_parameter_set(name,value)
 	_values[name] = value
 	if not RenderingServer.frame_pre_draw.is_connected(settle): RenderingServer.frame_pre_draw.connect(settle,CONNECT_ONE_SHOT)
+	# What no shader can cut goes with the views too.
+	CutawayPieces.watch()
+
+## The global `name` as last set, `otherwise` before.
+static func value(name: StringName, otherwise: Variant) -> Variant:
+	return _values.get(name,otherwise)
 
 ## Brings `active` and the ground's shaders in step with the globals as
 ## they stand. A frame does it before it draws; a run that draws nothing

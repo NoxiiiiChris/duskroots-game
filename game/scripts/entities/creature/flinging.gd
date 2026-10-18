@@ -19,6 +19,8 @@ static func throw(parent: Node, world: GeneratedWorld, launch: ProjectileLaunch)
 		var hit := world.terrain_ray(target.x,target.z,RID(),target.y+MobFooting.HEADROOM) if spec.ground_query=="target_headroom" else world.terrain_ray(target.x,target.z)
 		var thing := MobProjectile.made(spec,index if launch.form_by_index else 0,launch.element,launch.tint)
 		parent.add_child(thing)
+		# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
+		CutawayPieces.follow(thing,launch.thrower)
 		thing.launch(launch.thrower,launch.from,hit.position if not hit.is_empty() else target,launch.amount,launch.status,launch.blow_name,launch.size)
 		made.append(thing)
 	return made

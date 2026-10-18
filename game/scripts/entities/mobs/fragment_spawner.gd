@@ -281,6 +281,8 @@ func _on_spat(mob: Glutkaefer, at: Vector3) -> void:
 	add_child(puddle)
 	var hit := director.world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
 	puddle.global_position = hit.position if not hit.is_empty() else at
+	# It goes whole with the cave view and the Riss-Sog (CutawayPieces).
+	CutawayPieces.follow(puddle)
 	puddle.configure(director.player,director.authority)
 	# The slag splats on the ground (the puddle itself burns who stands in it).
 	var impacts := WorldImpacts.of(self)

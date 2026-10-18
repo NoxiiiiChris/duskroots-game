@@ -12,6 +12,7 @@ render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 #include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 
 // Measured 2026-10-03: in the Compatibility renderer the sampler returns the
 // stored sRGB values (with and without source_color) and ALBEDO is read as sRGB.
@@ -58,6 +59,9 @@ void vertex() {
 }
 
 void fragment() {
+	// It goes with the Riss-Sog's raster at its place; its cut is its root's
+	// (CutawayPieces: the sprite stands lifted off the ground).
+	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	// The frame through the one texel reader (dr_frame_texel: a frame of its own or a sheet's cell).
 	vec4 c = dr_frame_read(frame_texture, UV);
 	float g = floor(linear_to_srgb(c.r) * 255.0 + 0.5);

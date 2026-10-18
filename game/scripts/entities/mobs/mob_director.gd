@@ -569,6 +569,8 @@ func _on_slime_marker(label: String, brain: SlimeBrain) -> void:
 	embers.configure(player,authority,SlimeBrain.EMBER_REACH*slime.body_scale,SlimeBrain.EMBER_SECONDS,SlimeBrain.EMBER_BURN_SHARE)
 	add_child(embers)
 	embers.global_position = hit.position if not hit.is_empty() else slime.global_position
+	# It goes whole with the cave view and the Riss-Sog (CutawayPieces).
+	CutawayPieces.follow(embers)
 
 ## Mining noise (the rift tool dissolved `materials` at `at`).
 func noise(at: Vector3, materials: Array) -> void:
