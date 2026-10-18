@@ -24,6 +24,8 @@ const LISTENER_HEIGHT := 1.5
 const LOOP_FADE_IN_S := 0.4
 const LOOP_FADE_OUT_S := 0.6
 const FADE_FLOOR_DB := -60.0
+## The lowest pitch a shaped loop is played at (pitch_scale must stay above 0).
+const MIN_LOOP_PITCH := 0.25
 const GROUP := &"audio_director"
 
 var catalogue: SfxCatalogue
@@ -91,7 +93,9 @@ func play(id: StringName, position: Variant = null, volume_db: float = 0.0, pitc
 		_track_voice(id,player)
 
 ## Starts (or keeps) the loop `key`. `anchor` makes it positional and follows it.
-func start_loop(key: StringName, id: StringName, anchor: Node3D = null, volume_db: float = 0.0) -> void:
+## `fade_in_s` is how long it swells in, `from_s` where in its take it starts
+## (a take whose first seconds are quiet starts where it is full).
+func start_loop(key: StringName, id: StringName, anchor: Node3D = null, volume_db: float = 0.0, fade_in_s: float = LOOP_FADE_IN_S, from_s: float = 0.0) -> void:
 	if _loops.has(key) and is_instance_valid(_loops[key].player): return
 	var stream := _stream_or_warn(id)
 	if stream==null: return
@@ -108,12 +112,27 @@ func start_loop(key: StringName, id: StringName, anchor: Node3D = null, volume_d
 	player.stream = stream
 	player.bus = catalogue.bus(id)
 	player.volume_db = FADE_FLOOR_DB
-	player.play()
+	var length := stream.get_length()
+	player.play(fmod(maxf(from_s,0.0),length) if length>0.0 else 0.0)
 	var target: float = SfxCatalogue.mix(id).gain_db+volume_db
 	# Tweens live on the player, so a freed anchor takes them along.
 	var tween: Tween = player.create_tween()
-	tween.tween_property(player,"volume_db",target,LOOP_FADE_IN_S)
-	_loops[key] = {"player": player, "id": id, "tween": tween}
+	tween.tween_property(player,"volume_db",target,maxf(fade_in_s,0.0))
+	_loops[key] = {"player": player, "id": id, "tween": tween, "started": Time.get_ticks_msec(), "fade_in": maxf(fade_in_s,0.0)}
+
+## Shapes the running loop `key` to what it plays for (a charge rising, a
+## pulse on a beat): `volume_db` over its mix gain and `pitch`. Its fade-in
+## still holds: a shape early in it is reached as the fade ends.
+func shape_loop(key: StringName, volume_db: float, pitch: float = 1.0) -> void:
+	var loop: Dictionary = _loops.get(key,{})
+	var player: Node = loop.get("player")
+	if player==null or not is_instance_valid(player): return
+	var running: Tween = loop.get("tween")
+	if running!=null and running.is_valid(): running.kill()
+	var fade_in: float = loop.get("fade_in",0.0)
+	var faded := clampf((Time.get_ticks_msec()-int(loop.get("started",0)))/1000.0/fade_in,0.0,1.0) if fade_in>0.0 else 1.0
+	player.volume_db = lerpf(FADE_FLOOR_DB,SfxCatalogue.mix(StringName(loop.id)).gain_db+volume_db,faded)
+	player.pitch_scale = maxf(pitch,MIN_LOOP_PITCH)
 
 func stop_loop(key: StringName) -> void:
 	var loop: Dictionary = _loops.get(key,{})
@@ -122,6 +141,9 @@ func stop_loop(key: StringName) -> void:
 	if player==null or not is_instance_valid(player): return
 	var running: Tween = loop.get("tween")
 	if running!=null and running.is_valid(): running.kill()
+	# A positional loop fades out where it stands, also when its anchor goes
+	# now (a spell's crackle freed with its end): the director keeps it.
+	if player is AudioStreamPlayer3D and player.get_parent()!=self: player.reparent(self)
 	var tween: Tween = player.create_tween()
 	tween.tween_property(player,"volume_db",FADE_FLOOR_DB,LOOP_FADE_OUT_S)
 	tween.tween_callback(player.queue_free)

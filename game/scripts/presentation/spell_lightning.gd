@@ -117,6 +117,8 @@ var ground_y := NAN
 var ring_to := RING_RADIUS.y
 ## Its own light (none for the many small ones: the light budget).
 var light: OmniLight3D
+## How many bright beats a crackle has shown (its sound pulses with them).
+var flashes := 0
 var _left := STRIKE_SECONDS
 var _beat_left := 0.0
 var _beat := 0
@@ -202,6 +204,7 @@ func _jump() -> void:
 	var strips: Array = []
 	if crackle:
 		bright = 0.0 if _random.randf()<CRACKLE_DARK else CRACKLE_BRIGHT+CRACKLE_GROW*share
+		if bright>0.0: flashes += 1
 		_bolts.clear()
 		for arc in range(ARCS):
 			var way := Vector3(_random.randf_range(-1.0,1.0),_random.randf_range(ARC_RISE.x,ARC_RISE.y),_random.randf_range(-1.0,1.0)).normalized()

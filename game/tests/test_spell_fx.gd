@@ -30,9 +30,16 @@ extends SceneTree
 ##   * every spell sounds as it shows (sfx-master-plan §4.13): a charge loops
 ##     and ticks per rune, chimes when full; the discharge strikes; the shield
 ##     rises, loops, parries or blocks and breaks; Bruchwelle strikes and its
-##     hail; the loops stop with what they belong to; every id has takes.
+##     hail; the loops stop with what they belong to; every id has takes;
+##   * the loops follow what they sound for (user 2026-10-18): they come in at
+##     once, a charge's rises in pitch and volume beside its riser, the
+##     shield's swells with a bright arc; the director starts a loop where its
+##     take is full, shapes it after its fade-in and lets a loop whose anchor
+##     goes with its stop fade out where it stood.
 
 const FRAME := 1.0/60.0
+## Frames the run waits at its end, so the audio server lets go of its streams.
+const QUIET_FRAMES := 10
 ## The figure's head stands about this high in the world (m).
 const HEAD_M := 2.1
 
@@ -46,12 +53,18 @@ class KickLog extends CameraTremor:
 class SoundLog extends AudioDirector:
 	var played: Array[StringName] = []
 	var loops: Dictionary = {}
+	var starts: Dictionary = {}
+	var shapes: Dictionary = {}
 	func _ready() -> void:
 		add_to_group(GROUP)
 	func play(id: StringName, _position: Variant = null, _volume_db: float = 0.0, _pitch: float = 1.0) -> void:
 		played.append(id)
-	func start_loop(key: StringName, id: StringName, _anchor: Node3D = null, _volume_db: float = 0.0) -> void:
+	func start_loop(key: StringName, id: StringName, _anchor: Node3D = null, _volume_db: float = 0.0, fade_in_s: float = LOOP_FADE_IN_S, from_s: float = 0.0) -> void:
 		loops[key] = id
+		starts[id] = [fade_in_s,from_s]
+	func shape_loop(key: StringName, volume_db: float, pitch: float = 1.0) -> void:
+		if not shapes.has(key): shapes[key] = []
+		shapes[key].append(Vector2(volume_db,pitch))
 	func stop_loop(key: StringName) -> void:
 		loops.erase(key)
 
@@ -81,6 +94,7 @@ func run() -> void:
 	_check_bolt()
 	_check_shake()
 	_check_sounds()
+	await _check_loops()
 	world.free()
 	print("SPELL FX TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
@@ -248,14 +262,27 @@ func _check_sounds() -> void:
 	var feet := Vector3(0.0,0.0,0.0)
 	fx.charge(Vector3(0.3,1.0,0.0),feet,0.2,0.2,"star")
 	check(log.loops.values().has(SpellFx.SOUND_CHARGE) and log.played.count(SpellFx.SOUND_RUNE)==1,"a charge loops and its first rune ticks")
+	# User 2026-10-18: the loops were hardly heard and "not dynamic enough".
+	check(log.loops.values().has(SpellFx.SOUND_RISER) and float(log.starts[SpellFx.SOUND_CHARGE][0])<=SpellFx.SOUND_FADE_IN_S,
+		"its riser starts with it, its loop comes in at once")
+	var charge_key := StringName(SpellFx.LOOP_CHARGE % fx.get_instance_id())
+	var first: Vector2 = log.shapes[charge_key][-1] if log.shapes.has(charge_key) else Vector2.ZERO
 	for share: float in [0.4,0.6,0.8,1.0]: fx.charge(Vector3(0.3,1.0,0.0),feet,share,0.2,"star")
 	check(log.played.count(SpellFx.SOUND_RUNE)==SpellFx.RUNES-1 and log.played.count(SpellFx.SOUND_FULL)==1,"a tick per rune lit, a chime when full")
+	var last: Vector2 = log.shapes[charge_key][-1] if log.shapes.has(charge_key) else Vector2.ZERO
+	check(first.y>0.0 and is_equal_approx(last.y,SpellFx.CHARGE_PITCH.y) and last.y>first.y and last.x<=SpellFx.CHARGE_VOLUME_DB.y and last.x>first.x-SpellFx.FULL_TREMOLO_DB,
+		"its loop rises in pitch and volume with the charge (%s -> %s)" % [first,last])
 	fx.end_charge()
-	check(not log.loops.values().has(SpellFx.SOUND_CHARGE),"the charge's loop stops with it")
+	check(not log.loops.values().has(SpellFx.SOUND_CHARGE) and not log.loops.values().has(SpellFx.SOUND_RISER),"the charge's loop and riser stop with it")
 	fx.lightning(Vector3.ZERO,Vector3(4.0,0.0,0.0),"star",0.0)
 	check(log.played.has(SpellFx.SOUND_RELEASE),"the discharge strikes")
 	fx.shield(feet,"frost",Vector3.FORWARD)
 	check(log.played.has(SpellFx.SOUND_SHIELD_RAISE) and log.loops.values().has(SpellFx.SOUND_SHIELD_LOOP),"the shield rises and hums")
+	var shield_key := StringName(SpellFx.LOOP_SHIELD % fx.get_instance_id())
+	fx._shell_arcs.flashes += 1
+	fx.shield(feet,"frost",Vector3.FORWARD)
+	var swelled: Vector2 = log.shapes[shield_key][-1] if log.shapes.has(shield_key) else Vector2.ZERO
+	check(swelled.x>SpellFx.SWELL_DB*0.5 and swelled.y>1.0,"its hum swells with a bright arc (%s)" % swelled)
 	fx.end_shield(true,SpellAuthority.GUARD_PARRY)
 	check(log.played.has(SpellFx.SOUND_SHIELD_PARRY) and log.played.has(SpellFx.SOUND_SHIELD_BREAK) and not log.loops.values().has(SpellFx.SOUND_SHIELD_LOOP),
 		"a parry rings and the shield breaks, its hum gone")
@@ -277,9 +304,38 @@ func _check_sounds() -> void:
 	for element: String in Entity.all_elements():
 		ids.append(StringName(BoltSpell.CAST_SOUND % element))
 		ids.append(StringName(BoltSpell.HIT_SOUND % element))
+	ids.append(SpellFx.SOUND_RISER)
 	var missing := ids.filter(func(id: StringName) -> bool: return catalogue.stream(id)==null)
 	check(missing.is_empty(),"every spell sound has its takes (missing: %s)" % [missing])
 	log.free()
+
+## The director's loops as the spells use them (user 2026-10-18: a loop
+## hardly heard, cut off at its end): a loop starts where its take is full,
+## takes its shape once its fade-in is through, and fades out where it stood
+## when its anchor goes with its stop.
+func _check_loops() -> void:
+	var audio := AudioDirector.new()
+	root.add_child(audio)
+	var anchor := Node3D.new()
+	world.add_child(anchor)
+	var key := &"test_breath"
+	audio.start_loop(key,SpellFx.SOUND_BREATH_LOOP,anchor,0.0,SpellFx.SOUND_FADE_IN_S,SpellFx.BREATH_LOOP_FROM_S)
+	var players := anchor.get_children().filter(func(node: Node) -> bool: return node is AudioStreamPlayer3D)
+	var player: AudioStreamPlayer3D = players[0] if players.size()==1 else null
+	check(player!=null and player.get_playback_position()>=SpellFx.BREATH_LOOP_FROM_S-0.01,"a loop starts where its take is full (%.2f s)" % (player.get_playback_position() if player!=null else -1.0))
+	OS.delay_msec(ceili(SpellFx.SOUND_FADE_IN_S*1000.0)+20)
+	audio.shape_loop(key,-6.0,0.8)
+	var gain: float = SfxCatalogue.mix(SpellFx.SOUND_BREATH_LOOP).gain_db
+	check(player!=null and is_equal_approx(player.volume_db,gain-6.0) and is_equal_approx(player.pitch_scale,0.8),"and takes its shape after its fade-in")
+	audio.stop_loop(key)
+	anchor.free()
+	check(is_instance_valid(player) and player.get_parent()==audio and player.playing and not player.stream_paused,"stopped as its anchor goes, it keeps playing, fading where it stood")
+	var waited := Time.get_ticks_msec()
+	while is_instance_valid(player) and Time.get_ticks_msec()-waited<int(AudioDirector.LOOP_FADE_OUT_S*1000.0)+500: await process_frame
+	check(not is_instance_valid(player),"and goes once faded")
+	audio.free()
+	# The audio server lets go of a freed player's stream on its next mixes.
+	for frame in range(QUIET_FRAMES): await process_frame
 
 ## How near to `centre` the mesh of `bolt` comes (m).
 func _nearest(bolt: SpellLightning, centre: Vector3) -> float:

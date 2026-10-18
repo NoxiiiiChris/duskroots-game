@@ -40,9 +40,30 @@ const SOUND_WAVE_HAIL := &"sfx_spl_wave_hail"
 const SOUND_BREATH_START := &"sfx_spl_breath_start"
 const SOUND_BREATH_LOOP := &"sfx_spl_breath_loop"
 const SOUND_BREATH_END := &"sfx_spl_breath_end"
+const SOUND_RISER := &"sfx_spl_discharge_riser"
 const LOOP_CHARGE := "spell_charge_%d"
+const LOOP_RISER := "spell_riser_%d"
 const LOOP_SHIELD := "spell_shield_%d"
 const LOOP_BREATH := "spell_breath_%d"
+## The loops follow what they sound for (user 2026-10-18: "not dynamic
+## enough"): they come in at once (SOUND_FADE_IN_S); a charge's loop rises
+## from CHARGE_VOLUME_DB.x and CHARGE_PITCH.x to .y with its share, its riser
+## beside it, and trembles once it is full (FULL_TREMOLO_DB deep at
+## FULL_TREMOLO_HZ); the shield's and the breath's swell by SWELL_DB and
+## SWELL_PITCH with every bright beat of the arcs and every beat of fire
+## balls, settling over SWELL_S.
+const SOUND_FADE_IN_S := 0.05
+const CHARGE_VOLUME_DB := Vector2(-8.0,0.0)
+const CHARGE_PITCH := Vector2(0.85,1.2)
+const FULL_TREMOLO_DB := 4.0
+const FULL_TREMOLO_HZ := 6.0
+const SWELL_DB := 4.0
+const SWELL_PITCH := 0.06
+const SWELL_S := 0.15
+## Where the breath's loop starts in its take (s): the take
+## sfx_spl_breath_loop_01 is quiet for its first 2.5 s (measured 2026-10-18:
+## -28 to -41 dB RMS, -22 dB from 2.75 s on), longer than a breath lasts.
+const BREATH_LOOP_FROM_S := 2.75
 ## The bubble: its radius (m; the figure reads 1.75 m and its head stands
 ## about 2.1 m up in the world), how far its bottom floats over the ground,
 ## the texel it is drawn in (the spell clips' texel: 2 x 0.0079 m), its
@@ -115,6 +136,9 @@ var _tongue_sprites: SpellSprites
 var _breath_light: OmniLight3D
 var _breath_left := 0.0
 var _balls := 0
+var _shield_flashes := 0
+## When each loop last swelled (ms, by its key).
+var _swells := {}
 ## Bruchwelle's waves on show: {dome, age, radius, element, bolts: [{at,
 ## ground, time}] still to strike}.
 var _waves: Array[Dictionary] = []
@@ -137,19 +161,31 @@ func charge(hand: Vector3, feet: Vector3, share: float, least: float, element: S
 	if not is_instance_valid(_crackle):
 		_crackle = SpellLightning.crackling(world,hand,element)
 		var audio := _audio()
-		if audio!=null: audio.start_loop(_loop(LOOP_CHARGE),SOUND_CHARGE,_crackle)
+		if audio!=null:
+			audio.start_loop(_loop(LOOP_CHARGE),SOUND_CHARGE,_crackle,0.0,SOUND_FADE_IN_S)
+			audio.start_loop(_loop(LOOP_RISER),SOUND_RISER,_crackle,0.0,0.0)
 	_crackle.hold(hand,share)
 	if not is_instance_valid(_runes): _runes = _rune_quad(RiftFx.style(element))
 	_runes.global_position = feet+Vector3.UP*RUNES_LIFT
 	var lit := runes_lit(share,least)
 	if lit>_runes_lit: _sound(SOUND_FULL if lit>=RUNES else SOUND_RUNE,feet)
 	_runes_lit = lit
+	_shape_charge(share,lit>=RUNES)
 	var material := _runes.material_override as ShaderMaterial
 	material.set_shader_parameter("lit",float(lit))
 	material.set_shader_parameter("full",1.0 if lit>=RUNES else 0.0)
 
+## The charge's loop rises with its `share` and trembles once it is `full`.
+func _shape_charge(share: float, full: bool) -> void:
+	var audio := _audio()
+	if audio==null: return
+	var volume := lerpf(CHARGE_VOLUME_DB.x,CHARGE_VOLUME_DB.y,share)
+	if full: volume -= FULL_TREMOLO_DB*(0.5+0.5*sin(Time.get_ticks_msec()/1000.0*TAU*FULL_TREMOLO_HZ))
+	audio.shape_loop(_loop(LOOP_CHARGE),volume,lerpf(CHARGE_PITCH.x,CHARGE_PITCH.y,share))
+
 func end_charge() -> void:
 	_stop_loop(LOOP_CHARGE)
+	_stop_loop(LOOP_RISER)
 	_runes_lit = 0
 	if is_instance_valid(_crackle): _crackle.stop()
 	_crackle = null
@@ -180,9 +216,13 @@ func shield(at: Vector3, element: String, heading: Vector3 = Vector3.FORWARD) ->
 		_shell_arcs = SpellLightning.crackling(world,centre,element,SHIELD_RADIUS,false)
 		_sound(SOUND_SHIELD_RAISE,centre)
 		var audio := _audio()
-		if audio!=null: audio.start_loop(_loop(LOOP_SHIELD),SOUND_SHIELD_LOOP,_shell)
+		if audio!=null: audio.start_loop(_loop(LOOP_SHIELD),SOUND_SHIELD_LOOP,_shell,0.0,SOUND_FADE_IN_S)
+		_shield_flashes = _shell_arcs.flashes
 	_shell.global_position = centre
-	if is_instance_valid(_shell_arcs): _shell_arcs.hold(centre,SHIELD_ARCS_SHARE)
+	if is_instance_valid(_shell_arcs):
+		_shell_arcs.hold(centre,SHIELD_ARCS_SHARE)
+		_swell(LOOP_SHIELD,_shell_arcs.flashes!=_shield_flashes)
+		_shield_flashes = _shell_arcs.flashes
 	if heading.length_squared()>0.0001: _paint(_shell,"hit_dir",Vector3(heading.x,0.3,heading.z).normalized())
 
 ## The bubble goes: at once when lowered; broken by a hit, it flashes and
@@ -251,13 +291,14 @@ func breath(sprites: SpellSprites, hands: Vector3, heading: Vector3, delta: floa
 		world.add_child(_breath_light)
 		_sound(SOUND_BREATH_START,hands)
 		var audio := _audio()
-		if audio!=null: audio.start_loop(_loop(LOOP_BREATH),SOUND_BREATH_LOOP,_breath_light)
+		if audio!=null: audio.start_loop(_loop(LOOP_BREATH),SOUND_BREATH_LOOP,_breath_light,0.0,SOUND_FADE_IN_S,BREATH_LOOP_FROM_S)
 	_breath_at = hands
 	_breath_light.global_position = hands+flat*BREATH_LIGHT_AHEAD_M
 	EffectLights.want(_breath_light,BREATH_LIGHT_ENERGY)
 	var clips: Array = runtime.get("ball_clips",[])
 	if clips.is_empty(): return
 	_breath_left -= delta
+	_swell(LOOP_BREATH,_breath_left<=0.0)
 	while _breath_left<=0.0:
 		_breath_left += BREATH_BEAT_S
 		for ball in range(int(runtime.get("balls_per_beat",0))):
@@ -404,8 +445,18 @@ func _loop(key: String) -> StringName:
 	return StringName(key % get_instance_id())
 
 func _stop_loop(key: String) -> void:
+	_swells.erase(key)
 	var audio := _audio()
 	if audio!=null: audio.stop_loop(_loop(key))
+
+## The loop `key` swells now when `kick`, and settles over SWELL_S.
+func _swell(key: String, kick: bool) -> void:
+	var now := Time.get_ticks_msec()
+	if kick: _swells[key] = now
+	var audio := _audio()
+	if audio==null or not _swells.has(key): return
+	var left := clampf(1.0-(now-int(_swells[key]))/1000.0/SWELL_S,0.0,1.0)
+	audio.shape_loop(_loop(key),SWELL_DB*left,1.0+SWELL_PITCH*left)
 
 func _stop_arcs() -> void:
 	if is_instance_valid(_shell_arcs): _shell_arcs.stop()

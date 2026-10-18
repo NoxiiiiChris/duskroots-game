@@ -3237,6 +3237,16 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_spl_discharge_riser": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_discharge_riser/sfx_spl_discharge_riser_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_discharge_riser/sfx_spl_discharge_riser_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_discharge_riser/sfx_spl_discharge_riser_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_spl_discharge_rune": {
   "bus": "SFX",
   "files": [
