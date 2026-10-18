@@ -280,6 +280,11 @@ commands = [
     # A4.8 tunnels, the tool Graben: the work on the wheel, corridor and
     # chamber cells, the aim's floor, the cave cap, props at a break-through.
     ('tunnel-dig-tests', ['--headless', '--script', 'res://tests/test_tunnel_dig.gd']),
+    # A4.8 underground water and lava: the water model walks the tunnels'
+    # hollows (joins by air, a lake's and a stream's water in a corridor, a
+    # dip and a bump, sealed tunnels dry, either order equals a reload), the
+    # mesh draws it, bodies wade in it, the authority digs into water.
+    ('underground-water-tests', ['--headless', '--script', 'res://tests/test_underground_water.gd']),
     # The damage numbers (text, colours, bundles of steady damage, the switch).
     ('damage-number-tests', ['--headless', '--script', 'res://tests/test_damage_numbers.gd']),
     # Water plants (2026-10-08): the scatter's water layer on the natural
@@ -313,6 +318,10 @@ commands = [
     # the props the live scatter places, and a chunk admitted with another
     # shadow step's walls gets its own.
     ('chunk-plan-tests', ['--headless', '--script', 'res://tests/test_chunk_plans.gd']),
+    # Chunks leaving (performance plan section 6, item 3): a leaving body is
+    # out of the tree at once and freed one a frame; a fallback, a shut and
+    # the departures' release free what waits.
+    ('chunk-departure-tests', ['--headless', '--script', 'res://tests/test_chunk_departures.gd']),
     ('stream-cache-tests', ['--headless', '--script', 'res://tests/test_stream_caches.gd']),
     ('world-generation-config-tests', ['--headless', '--script', 'res://tests/test_world_generation_config.gd']),
     ('spawn-search-tests', ['--headless', '--script', 'res://tests/test_spawn_search.gd']),

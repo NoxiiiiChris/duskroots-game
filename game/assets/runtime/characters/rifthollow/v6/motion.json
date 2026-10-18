@@ -1,0 +1,4649 @@
+{
+ "schema_version": 1,
+ "character": "rifthollow",
+ "version": "v6",
+ "frame_size": [
+  192,
+  192
+ ],
+ "pivot": [
+  96,
+  144
+ ],
+ "ground_anchor": [
+  96,
+  144
+ ],
+ "pixel_size": 0.017708333333333333,
+ "camera_elevation_deg": 25.0,
+ "directions": [
+  "north",
+  "north-east",
+  "east",
+  "south-east",
+  "south",
+  "south-west",
+  "west",
+  "north-west"
+ ],
+ "runtime": {
+  "note": "game presentation of the planned locomotion (PlayerStride, exported into motion.json runtime): each foot's own ground contact (push radius in the cover, the trim of the surface's step sound, how close to its rest height a foot of the motion data stands on the ground) and the gait table written by tools/blender_pixel/gait_specs.py from gaits.py (gaits, enters, turns, stand_turns)",
+  "rest_clip": "idle",
+  "foot_radius_m": 0.09,
+  "footfall_surface_db": 0.0,
+  "foot_planted_m": 0.002,
+  "gaits": {
+   "walk": {
+    "speed_mps": 1.9,
+    "loop": "walk",
+    "start": "walk_start",
+    "strikes": [
+     0,
+     3
+    ],
+    "exits": {
+     "0": {
+      "stop": "walk_stop_0",
+      "left": "walk_left_0",
+      "right": "walk_right_0",
+      "to": {
+       "run": "walk_to_run_l",
+       "wade": "walk_to_wade_l",
+       "trudge": "walk_to_trudge_l",
+       "cast_hold_walk": "walk_to_cast_hold_walk_l"
+      }
+     },
+     "1": {
+      "stop": "walk_stop_1"
+     },
+     "2": {
+      "stop": "walk_stop_2"
+     },
+     "3": {
+      "stop": "walk_stop_3",
+      "left": "walk_left_3",
+      "right": "walk_right_3",
+      "to": {
+       "run": "walk_to_run_r",
+       "wade": "walk_to_wade_r",
+       "trudge": "walk_to_trudge_r",
+       "cast_hold_walk": "walk_to_cast_hold_walk_r"
+      }
+     },
+     "4": {
+      "stop": "walk_stop_4"
+     },
+     "5": {
+      "stop": "walk_stop_5"
+     }
+    }
+   },
+   "run": {
+    "speed_mps": 3.9,
+    "loop": "run",
+    "start": "run_start",
+    "strikes": [
+     0,
+     3
+    ],
+    "exits": {
+     "0": {
+      "to": {
+       "walk": "run_to_walk_l",
+       "wade": "run_to_wade_l",
+       "trudge": "run_to_trudge_l"
+      }
+     },
+     "3": {
+      "to": {
+       "walk": "run_to_walk_r",
+       "wade": "run_to_wade_r",
+       "trudge": "run_to_trudge_r"
+      }
+     }
+    },
+    "skid": "run_stop",
+    "reverse": "run_turn",
+    "reverse_enters": 1
+   },
+   "wade": {
+    "speed_mps": 1.045,
+    "loop": "wade",
+    "start": "wade_start",
+    "strikes": [
+     0,
+     3
+    ],
+    "exits": {
+     "0": {
+      "stop": "wade_stop_0",
+      "left": "wade_left_0",
+      "right": "wade_right_0",
+      "to": {
+       "walk": "wade_to_walk_l",
+       "run": "wade_to_run_l",
+       "trudge": "wade_to_trudge_l"
+      }
+     },
+     "1": {
+      "stop": "wade_stop_1",
+      "left": "wade_left_1",
+      "right": "wade_right_1"
+     },
+     "2": {
+      "stop": "wade_stop_2"
+     },
+     "3": {
+      "stop": "wade_stop_3",
+      "left": "wade_left_3",
+      "right": "wade_right_3",
+      "to": {
+       "walk": "wade_to_walk_r",
+       "run": "wade_to_run_r",
+       "trudge": "wade_to_trudge_r"
+      }
+     },
+     "4": {
+      "stop": "wade_stop_4",
+      "left": "wade_left_4",
+      "right": "wade_right_4"
+     },
+     "5": {
+      "stop": "wade_stop_5"
+     }
+    }
+   },
+   "trudge": {
+    "speed_mps": 1.615,
+    "loop": "trudge",
+    "start": "trudge_start",
+    "strikes": [
+     0,
+     3
+    ],
+    "exits": {
+     "0": {
+      "stop": "trudge_stop_0",
+      "left": "trudge_left_0",
+      "right": "trudge_right_0",
+      "to": {
+       "walk": "trudge_to_walk_l",
+       "run": "trudge_to_run_l",
+       "wade": "trudge_to_wade_l"
+      }
+     },
+     "1": {
+      "stop": "trudge_stop_1"
+     },
+     "2": {
+      "stop": "trudge_stop_2"
+     },
+     "3": {
+      "stop": "trudge_stop_3",
+      "left": "trudge_left_3",
+      "right": "trudge_right_3",
+      "to": {
+       "walk": "trudge_to_walk_r",
+       "run": "trudge_to_run_r",
+       "wade": "trudge_to_wade_r"
+      }
+     },
+     "4": {
+      "stop": "trudge_stop_4"
+     },
+     "5": {
+      "stop": "trudge_stop_5"
+     }
+    }
+   },
+   "cast_hold_walk": {
+    "speed_mps": 1.0,
+    "loop": "cast_hold_walk",
+    "start": "cast_hold_walk_start",
+    "strikes": [
+     0,
+     3
+    ],
+    "exits": {
+     "0": {
+      "stop": "cast_hold_walk_stop_0",
+      "left": "cast_hold_walk_left_0",
+      "right": "cast_hold_walk_right_0",
+      "to": {
+       "walk": "cast_hold_walk_to_walk_l"
+      }
+     },
+     "1": {
+      "stop": "cast_hold_walk_stop_1",
+      "left": "cast_hold_walk_left_1",
+      "right": "cast_hold_walk_right_1"
+     },
+     "2": {
+      "stop": "cast_hold_walk_stop_2"
+     },
+     "3": {
+      "stop": "cast_hold_walk_stop_3",
+      "left": "cast_hold_walk_left_3",
+      "right": "cast_hold_walk_right_3",
+      "to": {
+       "walk": "cast_hold_walk_to_walk_r"
+      }
+     },
+     "4": {
+      "stop": "cast_hold_walk_stop_4",
+      "left": "cast_hold_walk_left_4",
+      "right": "cast_hold_walk_right_4"
+     },
+     "5": {
+      "stop": "cast_hold_walk_stop_5"
+     }
+    }
+   }
+  },
+  "enters": {
+   "walk_start": [
+    "walk",
+    0
+   ],
+   "walk_left_0": [
+    "walk",
+    3
+   ],
+   "walk_right_0": [
+    "walk",
+    3
+   ],
+   "walk_left_3": [
+    "walk",
+    0
+   ],
+   "walk_right_3": [
+    "walk",
+    0
+   ],
+   "run_start": [
+    "run",
+    0
+   ],
+   "wade_start": [
+    "wade",
+    0
+   ],
+   "wade_left_0": [
+    "wade",
+    3
+   ],
+   "wade_right_0": [
+    "wade",
+    3
+   ],
+   "wade_left_1": [
+    "wade",
+    3
+   ],
+   "wade_right_1": [
+    "wade",
+    3
+   ],
+   "wade_left_3": [
+    "wade",
+    0
+   ],
+   "wade_right_3": [
+    "wade",
+    0
+   ],
+   "wade_left_4": [
+    "wade",
+    0
+   ],
+   "wade_right_4": [
+    "wade",
+    0
+   ],
+   "trudge_start": [
+    "trudge",
+    0
+   ],
+   "trudge_left_0": [
+    "trudge",
+    3
+   ],
+   "trudge_right_0": [
+    "trudge",
+    3
+   ],
+   "trudge_left_3": [
+    "trudge",
+    0
+   ],
+   "trudge_right_3": [
+    "trudge",
+    0
+   ],
+   "cast_hold_walk_start": [
+    "cast_hold_walk",
+    0
+   ],
+   "cast_hold_walk_left_0": [
+    "cast_hold_walk",
+    3
+   ],
+   "cast_hold_walk_right_0": [
+    "cast_hold_walk",
+    3
+   ],
+   "cast_hold_walk_left_1": [
+    "cast_hold_walk",
+    3
+   ],
+   "cast_hold_walk_right_1": [
+    "cast_hold_walk",
+    3
+   ],
+   "cast_hold_walk_left_3": [
+    "cast_hold_walk",
+    0
+   ],
+   "cast_hold_walk_right_3": [
+    "cast_hold_walk",
+    0
+   ],
+   "cast_hold_walk_left_4": [
+    "cast_hold_walk",
+    0
+   ],
+   "cast_hold_walk_right_4": [
+    "cast_hold_walk",
+    0
+   ],
+   "walk_to_run_l": [
+    "run",
+    3
+   ],
+   "walk_to_run_r": [
+    "run",
+    0
+   ],
+   "walk_to_wade_l": [
+    "wade",
+    3
+   ],
+   "walk_to_wade_r": [
+    "wade",
+    0
+   ],
+   "walk_to_trudge_l": [
+    "trudge",
+    3
+   ],
+   "walk_to_trudge_r": [
+    "trudge",
+    0
+   ],
+   "walk_to_cast_hold_walk_l": [
+    "cast_hold_walk",
+    3
+   ],
+   "walk_to_cast_hold_walk_r": [
+    "cast_hold_walk",
+    0
+   ],
+   "run_to_walk_l": [
+    "walk",
+    3
+   ],
+   "run_to_walk_r": [
+    "walk",
+    0
+   ],
+   "run_to_wade_l": [
+    "wade",
+    3
+   ],
+   "run_to_wade_r": [
+    "wade",
+    0
+   ],
+   "run_to_trudge_l": [
+    "trudge",
+    3
+   ],
+   "run_to_trudge_r": [
+    "trudge",
+    0
+   ],
+   "wade_to_walk_l": [
+    "walk",
+    3
+   ],
+   "wade_to_walk_r": [
+    "walk",
+    0
+   ],
+   "wade_to_run_l": [
+    "run",
+    3
+   ],
+   "wade_to_run_r": [
+    "run",
+    0
+   ],
+   "wade_to_trudge_l": [
+    "trudge",
+    3
+   ],
+   "wade_to_trudge_r": [
+    "trudge",
+    0
+   ],
+   "trudge_to_walk_l": [
+    "walk",
+    3
+   ],
+   "trudge_to_walk_r": [
+    "walk",
+    0
+   ],
+   "trudge_to_run_l": [
+    "run",
+    3
+   ],
+   "trudge_to_run_r": [
+    "run",
+    0
+   ],
+   "trudge_to_wade_l": [
+    "wade",
+    3
+   ],
+   "trudge_to_wade_r": [
+    "wade",
+    0
+   ],
+   "cast_hold_walk_to_walk_l": [
+    "walk",
+    3
+   ],
+   "cast_hold_walk_to_walk_r": [
+    "walk",
+    0
+   ]
+  },
+  "turns": {
+   "walk_left_0": -1,
+   "walk_right_0": 1,
+   "walk_left_3": -1,
+   "walk_right_3": 1,
+   "wade_left_0": -1,
+   "wade_right_0": 1,
+   "wade_left_1": -1,
+   "wade_right_1": 1,
+   "wade_left_3": -1,
+   "wade_right_3": 1,
+   "wade_left_4": -1,
+   "wade_right_4": 1,
+   "trudge_left_0": -1,
+   "trudge_right_0": 1,
+   "trudge_left_3": -1,
+   "trudge_right_3": 1,
+   "cast_hold_walk_left_0": -1,
+   "cast_hold_walk_right_0": 1,
+   "cast_hold_walk_left_1": -1,
+   "cast_hold_walk_right_1": 1,
+   "cast_hold_walk_left_3": -1,
+   "cast_hold_walk_right_3": 1,
+   "cast_hold_walk_left_4": -1,
+   "cast_hold_walk_right_4": 1,
+   "turn_left": -1,
+   "cast_hold_turn_left": -1,
+   "turn_right": 1,
+   "cast_hold_turn_right": 1
+  },
+  "stand_turns": {
+   "left": "turn_left",
+   "right": "turn_right",
+   "hop": "turn_hop",
+   "hop_pose": 1
+  },
+  "held_turns": {
+   "left": "cast_hold_turn_left",
+   "right": "cast_hold_turn_right"
+  },
+  "rest_feet_m": [
+   [
+    0.177,
+    -0.0,
+    0.0
+   ],
+   [
+    -0.177,
+    -0.0,
+    0.0
+   ]
+  ]
+ },
+ "timing_ms": {
+  "walk": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "walk_start": [
+   100,
+   100,
+   100
+  ],
+  "walk_stop_0": [
+   100,
+   100
+  ],
+  "walk_stop_1": [
+   100,
+   100
+  ],
+  "walk_stop_2": [
+   100
+  ],
+  "walk_stop_3": [
+   100,
+   100
+  ],
+  "walk_stop_4": [
+   100,
+   100
+  ],
+  "walk_stop_5": [
+   100
+  ],
+  "walk_left_0": [
+   100,
+   100
+  ],
+  "walk_right_0": [
+   100,
+   100
+  ],
+  "walk_left_3": [
+   100,
+   100
+  ],
+  "walk_right_3": [
+   100,
+   100
+  ],
+  "run": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "run_start": [
+   100,
+   100,
+   100
+  ],
+  "wade": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "wade_start": [
+   100,
+   100,
+   100
+  ],
+  "wade_stop_0": [
+   100,
+   100
+  ],
+  "wade_stop_1": [
+   100,
+   100
+  ],
+  "wade_stop_2": [
+   100,
+   100
+  ],
+  "wade_stop_3": [
+   100,
+   100
+  ],
+  "wade_stop_4": [
+   100,
+   100
+  ],
+  "wade_stop_5": [
+   100,
+   100
+  ],
+  "wade_left_0": [
+   100,
+   100
+  ],
+  "wade_right_0": [
+   100,
+   100
+  ],
+  "wade_left_1": [
+   100
+  ],
+  "wade_right_1": [
+   100
+  ],
+  "wade_left_3": [
+   100,
+   100
+  ],
+  "wade_right_3": [
+   100,
+   100
+  ],
+  "wade_left_4": [
+   100
+  ],
+  "wade_right_4": [
+   100
+  ],
+  "trudge": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "trudge_start": [
+   100,
+   100,
+   100
+  ],
+  "trudge_stop_0": [
+   100
+  ],
+  "trudge_stop_1": [
+   100,
+   100
+  ],
+  "trudge_stop_2": [
+   100
+  ],
+  "trudge_stop_3": [
+   100
+  ],
+  "trudge_stop_4": [
+   100,
+   100
+  ],
+  "trudge_stop_5": [
+   100
+  ],
+  "trudge_left_0": [
+   100,
+   100
+  ],
+  "trudge_right_0": [
+   100,
+   100
+  ],
+  "trudge_left_3": [
+   100,
+   100
+  ],
+  "trudge_right_3": [
+   100,
+   100
+  ],
+  "cast_hold_walk": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "cast_hold_walk_start": [
+   100,
+   100,
+   100
+  ],
+  "cast_hold_walk_stop_0": [
+   100,
+   100
+  ],
+  "cast_hold_walk_stop_1": [
+   100,
+   100
+  ],
+  "cast_hold_walk_stop_2": [
+   100,
+   100
+  ],
+  "cast_hold_walk_stop_3": [
+   100,
+   100
+  ],
+  "cast_hold_walk_stop_4": [
+   100,
+   100
+  ],
+  "cast_hold_walk_stop_5": [
+   100,
+   100
+  ],
+  "cast_hold_walk_left_0": [
+   100,
+   100
+  ],
+  "cast_hold_walk_right_0": [
+   100,
+   100
+  ],
+  "cast_hold_walk_left_1": [
+   100
+  ],
+  "cast_hold_walk_right_1": [
+   100
+  ],
+  "cast_hold_walk_left_3": [
+   100,
+   100
+  ],
+  "cast_hold_walk_right_3": [
+   100,
+   100
+  ],
+  "cast_hold_walk_left_4": [
+   100
+  ],
+  "cast_hold_walk_right_4": [
+   100
+  ],
+  "walk_to_run_l": [
+   100,
+   100
+  ],
+  "walk_to_run_r": [
+   100,
+   100
+  ],
+  "walk_to_wade_l": [
+   100,
+   100
+  ],
+  "walk_to_wade_r": [
+   100,
+   100
+  ],
+  "walk_to_trudge_l": [
+   100,
+   100
+  ],
+  "walk_to_trudge_r": [
+   100,
+   100
+  ],
+  "walk_to_cast_hold_walk_l": [
+   100,
+   100
+  ],
+  "walk_to_cast_hold_walk_r": [
+   100,
+   100
+  ],
+  "run_to_walk_l": [
+   100
+  ],
+  "run_to_walk_r": [
+   100
+  ],
+  "run_to_wade_l": [
+   100
+  ],
+  "run_to_wade_r": [
+   100
+  ],
+  "run_to_trudge_l": [
+   100
+  ],
+  "run_to_trudge_r": [
+   100
+  ],
+  "wade_to_walk_l": [
+   100,
+   100
+  ],
+  "wade_to_walk_r": [
+   100,
+   100
+  ],
+  "wade_to_run_l": [
+   100,
+   100
+  ],
+  "wade_to_run_r": [
+   100,
+   100
+  ],
+  "wade_to_trudge_l": [
+   100,
+   100
+  ],
+  "wade_to_trudge_r": [
+   100,
+   100
+  ],
+  "trudge_to_walk_l": [
+   100,
+   100
+  ],
+  "trudge_to_walk_r": [
+   100,
+   100
+  ],
+  "trudge_to_run_l": [
+   100,
+   100
+  ],
+  "trudge_to_run_r": [
+   100,
+   100
+  ],
+  "trudge_to_wade_l": [
+   100,
+   100
+  ],
+  "trudge_to_wade_r": [
+   100,
+   100
+  ],
+  "cast_hold_walk_to_walk_l": [
+   100,
+   100
+  ],
+  "cast_hold_walk_to_walk_r": [
+   100,
+   100
+  ],
+  "turn_left": [
+   100,
+   100
+  ],
+  "cast_hold_turn_left": [
+   100,
+   100
+  ],
+  "turn_right": [
+   100,
+   100
+  ],
+  "cast_hold_turn_right": [
+   100,
+   100
+  ],
+  "turn_hop": [
+   100,
+   100,
+   100
+  ]
+ },
+ "loop": {
+  "walk": true,
+  "walk_start": false,
+  "walk_stop_0": false,
+  "walk_stop_1": false,
+  "walk_stop_2": false,
+  "walk_stop_3": false,
+  "walk_stop_4": false,
+  "walk_stop_5": false,
+  "walk_left_0": false,
+  "walk_right_0": false,
+  "walk_left_3": false,
+  "walk_right_3": false,
+  "run": true,
+  "run_start": false,
+  "wade": true,
+  "wade_start": false,
+  "wade_stop_0": false,
+  "wade_stop_1": false,
+  "wade_stop_2": false,
+  "wade_stop_3": false,
+  "wade_stop_4": false,
+  "wade_stop_5": false,
+  "wade_left_0": false,
+  "wade_right_0": false,
+  "wade_left_1": false,
+  "wade_right_1": false,
+  "wade_left_3": false,
+  "wade_right_3": false,
+  "wade_left_4": false,
+  "wade_right_4": false,
+  "trudge": true,
+  "trudge_start": false,
+  "trudge_stop_0": false,
+  "trudge_stop_1": false,
+  "trudge_stop_2": false,
+  "trudge_stop_3": false,
+  "trudge_stop_4": false,
+  "trudge_stop_5": false,
+  "trudge_left_0": false,
+  "trudge_right_0": false,
+  "trudge_left_3": false,
+  "trudge_right_3": false,
+  "cast_hold_walk": true,
+  "cast_hold_walk_start": false,
+  "cast_hold_walk_stop_0": false,
+  "cast_hold_walk_stop_1": false,
+  "cast_hold_walk_stop_2": false,
+  "cast_hold_walk_stop_3": false,
+  "cast_hold_walk_stop_4": false,
+  "cast_hold_walk_stop_5": false,
+  "cast_hold_walk_left_0": false,
+  "cast_hold_walk_right_0": false,
+  "cast_hold_walk_left_1": false,
+  "cast_hold_walk_right_1": false,
+  "cast_hold_walk_left_3": false,
+  "cast_hold_walk_right_3": false,
+  "cast_hold_walk_left_4": false,
+  "cast_hold_walk_right_4": false,
+  "walk_to_run_l": false,
+  "walk_to_run_r": false,
+  "walk_to_wade_l": false,
+  "walk_to_wade_r": false,
+  "walk_to_trudge_l": false,
+  "walk_to_trudge_r": false,
+  "walk_to_cast_hold_walk_l": false,
+  "walk_to_cast_hold_walk_r": false,
+  "run_to_walk_l": false,
+  "run_to_walk_r": false,
+  "run_to_wade_l": false,
+  "run_to_wade_r": false,
+  "run_to_trudge_l": false,
+  "run_to_trudge_r": false,
+  "wade_to_walk_l": false,
+  "wade_to_walk_r": false,
+  "wade_to_run_l": false,
+  "wade_to_run_r": false,
+  "wade_to_trudge_l": false,
+  "wade_to_trudge_r": false,
+  "trudge_to_walk_l": false,
+  "trudge_to_walk_r": false,
+  "trudge_to_run_l": false,
+  "trudge_to_run_r": false,
+  "trudge_to_wade_l": false,
+  "trudge_to_wade_r": false,
+  "cast_hold_walk_to_walk_l": false,
+  "cast_hold_walk_to_walk_r": false,
+  "turn_left": false,
+  "cast_hold_turn_left": false,
+  "turn_right": false,
+  "cast_hold_turn_right": false,
+  "turn_hop": false
+ },
+ "frame_semantics": {
+  "walk": [
+   "strike_L",
+   "stand_L",
+   "flight",
+   "strike_R",
+   "stand_R",
+   "flight.2"
+  ],
+  "walk_start": [
+   "stand_R",
+   "stand_R.2",
+   "flight"
+  ],
+  "walk_stop_0": [
+   "stand_R",
+   "stand_LR"
+  ],
+  "walk_stop_1": [
+   "stand_R",
+   "stand_LR"
+  ],
+  "walk_stop_2": [
+   "stand_LR"
+  ],
+  "walk_stop_3": [
+   "stand_L",
+   "stand_LR"
+  ],
+  "walk_stop_4": [
+   "stand_L",
+   "stand_LR"
+  ],
+  "walk_stop_5": [
+   "stand_LR"
+  ],
+  "walk_left_0": [
+   "stand_L",
+   "flight"
+  ],
+  "walk_right_0": [
+   "stand_L",
+   "flight"
+  ],
+  "walk_left_3": [
+   "stand_R",
+   "flight"
+  ],
+  "walk_right_3": [
+   "stand_R",
+   "flight"
+  ],
+  "run": [
+   "strike_L",
+   "flight",
+   "flight.2",
+   "strike_R",
+   "flight.3",
+   "flight.4"
+  ],
+  "run_start": [
+   "stand_R",
+   "flight",
+   "flight.2"
+  ],
+  "wade": [
+   "strike_L",
+   "stand_L",
+   "stand_L.2",
+   "strike_R",
+   "stand_R",
+   "stand_R.2"
+  ],
+  "wade_start": [
+   "stand_R",
+   "stand_R.2",
+   "stand_R.3"
+  ],
+  "wade_stop_0": [
+   "stand_R",
+   "stand_LR"
+  ],
+  "wade_stop_1": [
+   "stand_R",
+   "stand_LR"
+  ],
+  "wade_stop_2": [
+   "stand_R",
+   "stand_LR"
+  ],
+  "wade_stop_3": [
+   "stand_L",
+   "stand_LR"
+  ],
+  "wade_stop_4": [
+   "stand_L",
+   "stand_LR"
+  ],
+  "wade_stop_5": [
+   "stand_L",
+   "stand_LR"
+  ],
+  "wade_left_0": [
+   "stand_L",
+   "stand_L.2"
+  ],
+  "wade_right_0": [
+   "stand_L",
+   "stand_L.2"
+  ],
+  "wade_left_1": [
+   "stand_L"
+  ],
+  "wade_right_1": [
+   "stand_L"
+  ],
+  "wade_left_3": [
+   "stand_R",
+   "stand_R.2"
+  ],
+  "wade_right_3": [
+   "stand_R",
+   "stand_R.2"
+  ],
+  "wade_left_4": [
+   "stand_R"
+  ],
+  "wade_right_4": [
+   "stand_R"
+  ],
+  "trudge": [
+   "strike_L",
+   "stand_L",
+   "flight",
+   "strike_R",
+   "stand_R",
+   "flight.2"
+  ],
+  "trudge_start": [
+   "stand_R",
+   "stand_R.2",
+   "flight"
+  ],
+  "trudge_stop_0": [
+   "stand_LR"
+  ],
+  "trudge_stop_1": [
+   "stand_R",
+   "stand_LR"
+  ],
+  "trudge_stop_2": [
+   "stand_LR"
+  ],
+  "trudge_stop_3": [
+   "stand_LR"
+  ],
+  "trudge_stop_4": [
+   "stand_L",
+   "stand_LR"
+  ],
+  "trudge_stop_5": [
+   "stand_LR"
+  ],
+  "trudge_left_0": [
+   "stand_L",
+   "flight"
+  ],
+  "trudge_right_0": [
+   "stand_L",
+   "flight"
+  ],
+  "trudge_left_3": [
+   "stand_R",
+   "flight"
+  ],
+  "trudge_right_3": [
+   "stand_R",
+   "flight"
+  ],
+  "cast_hold_walk": [
+   "strike_L",
+   "stand_L",
+   "stand_L.2",
+   "strike_R",
+   "stand_R",
+   "stand_R.2"
+  ],
+  "cast_hold_walk_start": [
+   "stand_R",
+   "stand_R.2",
+   "stand_R.3"
+  ],
+  "cast_hold_walk_stop_0": [
+   "stand_R",
+   "stand_LR"
+  ],
+  "cast_hold_walk_stop_1": [
+   "stand_R",
+   "stand_LR"
+  ],
+  "cast_hold_walk_stop_2": [
+   "stand_R",
+   "stand_LR"
+  ],
+  "cast_hold_walk_stop_3": [
+   "stand_L",
+   "stand_LR"
+  ],
+  "cast_hold_walk_stop_4": [
+   "stand_L",
+   "stand_LR"
+  ],
+  "cast_hold_walk_stop_5": [
+   "stand_L",
+   "stand_LR"
+  ],
+  "cast_hold_walk_left_0": [
+   "stand_L",
+   "stand_L.2"
+  ],
+  "cast_hold_walk_right_0": [
+   "stand_L",
+   "stand_L.2"
+  ],
+  "cast_hold_walk_left_1": [
+   "stand_L"
+  ],
+  "cast_hold_walk_right_1": [
+   "stand_L"
+  ],
+  "cast_hold_walk_left_3": [
+   "stand_R",
+   "stand_R.2"
+  ],
+  "cast_hold_walk_right_3": [
+   "stand_R",
+   "stand_R.2"
+  ],
+  "cast_hold_walk_left_4": [
+   "stand_R"
+  ],
+  "cast_hold_walk_right_4": [
+   "stand_R"
+  ],
+  "walk_to_run_l": [
+   "stand_L",
+   "flight"
+  ],
+  "walk_to_run_r": [
+   "stand_R",
+   "flight"
+  ],
+  "walk_to_wade_l": [
+   "stand_L",
+   "stand_L.2"
+  ],
+  "walk_to_wade_r": [
+   "stand_R",
+   "stand_R.2"
+  ],
+  "walk_to_trudge_l": [
+   "stand_L",
+   "flight"
+  ],
+  "walk_to_trudge_r": [
+   "stand_R",
+   "flight"
+  ],
+  "walk_to_cast_hold_walk_l": [
+   "stand_L",
+   "stand_L.2"
+  ],
+  "walk_to_cast_hold_walk_r": [
+   "stand_R",
+   "stand_R.2"
+  ],
+  "run_to_walk_l": [
+   "flight"
+  ],
+  "run_to_walk_r": [
+   "flight"
+  ],
+  "run_to_wade_l": [
+   "stand_L"
+  ],
+  "run_to_wade_r": [
+   "stand_R"
+  ],
+  "run_to_trudge_l": [
+   "flight"
+  ],
+  "run_to_trudge_r": [
+   "flight"
+  ],
+  "wade_to_walk_l": [
+   "stand_L",
+   "flight"
+  ],
+  "wade_to_walk_r": [
+   "stand_R",
+   "flight"
+  ],
+  "wade_to_run_l": [
+   "stand_L",
+   "flight"
+  ],
+  "wade_to_run_r": [
+   "stand_R",
+   "flight"
+  ],
+  "wade_to_trudge_l": [
+   "stand_L",
+   "stand_L.2"
+  ],
+  "wade_to_trudge_r": [
+   "stand_R",
+   "stand_R.2"
+  ],
+  "trudge_to_walk_l": [
+   "stand_L",
+   "flight"
+  ],
+  "trudge_to_walk_r": [
+   "stand_R",
+   "flight"
+  ],
+  "trudge_to_run_l": [
+   "stand_L",
+   "flight"
+  ],
+  "trudge_to_run_r": [
+   "stand_R",
+   "flight"
+  ],
+  "trudge_to_wade_l": [
+   "stand_L",
+   "stand_L.2"
+  ],
+  "trudge_to_wade_r": [
+   "stand_R",
+   "stand_R.2"
+  ],
+  "cast_hold_walk_to_walk_l": [
+   "stand_L",
+   "flight"
+  ],
+  "cast_hold_walk_to_walk_r": [
+   "stand_R",
+   "flight"
+  ],
+  "turn_left": [
+   "stand_R",
+   "stand_L"
+  ],
+  "cast_hold_turn_left": [
+   "stand_R",
+   "stand_L"
+  ],
+  "turn_right": [
+   "stand_L",
+   "stand_R"
+  ],
+  "cast_hold_turn_right": [
+   "stand_L",
+   "stand_R"
+  ],
+  "turn_hop": [
+   "takeoff",
+   "air",
+   "landing"
+  ]
+ },
+ "feet_m": {
+  "walk": [
+   [
+    [
+     0.177,
+     0.166,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0839,
+     0.1024
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0509,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0248,
+     0.1179
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1579,
+     0.0381
+    ],
+    [
+     -0.177,
+     0.1232,
+     0.0774
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0839,
+     0.1024
+    ],
+    [
+     -0.177,
+     0.166,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0248,
+     0.1179
+    ],
+    [
+     -0.177,
+     -0.0509,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1232,
+     0.0774
+    ],
+    [
+     -0.177,
+     -0.1579,
+     0.0381
+    ]
+   ]
+  ],
+  "walk_start": [
+   [
+    [
+     0.177,
+     0.0124,
+     0.0598
+    ],
+    [
+     -0.177,
+     -0.0497,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.083,
+     0.1195
+    ],
+    [
+     -0.177,
+     -0.2055,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1537,
+     0.0598
+    ],
+    [
+     -0.177,
+     -0.1675,
+     0.0748
+    ]
+   ]
+  ],
+  "walk_stop_0": [
+   [
+    [
+     0.177,
+     0.0037,
+     0.1195
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "walk_stop_1": [
+   [
+    [
+     0.177,
+     -0.1047,
+     0.1195
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "walk_stop_2": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "walk_stop_3": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0037,
+     0.1195
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "walk_stop_4": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.1047,
+     0.1195
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "walk_stop_5": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "walk_left_0": [
+   [
+    [
+     0.0252,
+     0.0118,
+     0.0
+    ],
+    [
+     -0.0794,
+     0.0691,
+     0.1179
+    ]
+   ],
+   [
+    [
+     -0.0487,
+     -0.0692,
+     0.0381
+    ],
+    [
+     -0.0295,
+     0.1899,
+     0.0774
+    ]
+   ]
+  ],
+  "walk_right_0": [
+   [
+    [
+     0.329,
+     0.0118,
+     0.0
+    ],
+    [
+     -0.2149,
+     -0.0756,
+     0.1179
+    ]
+   ],
+   [
+    [
+     0.3998,
+     -0.0618,
+     0.0381
+    ],
+    [
+     -0.2341,
+     -0.0284,
+     0.0774
+    ]
+   ]
+  ],
+  "walk_left_3": [
+   [
+    [
+     0.2149,
+     -0.0756,
+     0.1179
+    ],
+    [
+     -0.329,
+     0.0118,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.2341,
+     -0.0284,
+     0.0774
+    ],
+    [
+     -0.3998,
+     -0.0618,
+     0.0381
+    ]
+   ]
+  ],
+  "walk_right_3": [
+   [
+    [
+     0.0794,
+     0.0691,
+     0.1179
+    ],
+    [
+     -0.0252,
+     0.0118,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0295,
+     0.1899,
+     0.0774
+    ],
+    [
+     0.0487,
+     -0.0692,
+     0.0381
+    ]
+   ]
+  ],
+  "run": [
+   [
+    [
+     0.177,
+     0.166,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0396,
+     0.1812
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1701,
+     0.0267
+    ],
+    [
+     -0.177,
+     0.0558,
+     0.1732
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1243,
+     0.1259
+    ],
+    [
+     -0.177,
+     0.1337,
+     0.1049
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0396,
+     0.1812
+    ],
+    [
+     -0.177,
+     0.166,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0558,
+     0.1732
+    ],
+    [
+     -0.177,
+     -0.1701,
+     0.0267
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1337,
+     0.1049
+    ],
+    [
+     -0.177,
+     -0.1243,
+     0.1259
+    ]
+   ]
+  ],
+  "run_start": [
+   [
+    [
+     0.177,
+     0.0124,
+     0.093
+    ],
+    [
+     -0.177,
+     -0.0252,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.083,
+     0.1859
+    ],
+    [
+     -0.177,
+     -0.0432,
+     0.0798
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1537,
+     0.093
+    ],
+    [
+     -0.177,
+     0.0019,
+     0.1607
+    ]
+   ]
+  ],
+  "wade": [
+   [
+    [
+     0.177,
+     0.166,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.1642,
+     0.0518
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0467,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0623,
+     0.2454
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0725,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0886,
+     0.2209
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1642,
+     0.0518
+    ],
+    [
+     -0.177,
+     0.166,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0623,
+     0.2454
+    ],
+    [
+     -0.177,
+     0.0467,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0886,
+     0.2209
+    ],
+    [
+     -0.177,
+     -0.0725,
+     0.0
+    ]
+   ]
+  ],
+  "wade_start": [
+   [
+    [
+     0.177,
+     0.0124,
+     0.1328
+    ],
+    [
+     -0.177,
+     -0.0405,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.083,
+     0.2656
+    ],
+    [
+     -0.177,
+     -0.142,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1537,
+     0.1328
+    ],
+    [
+     -0.177,
+     -0.2543,
+     0.0
+    ]
+   ]
+  ],
+  "wade_stop_0": [
+   [
+    [
+     0.177,
+     0.049,
+     0.2656
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "wade_stop_1": [
+   [
+    [
+     0.177,
+     -0.0106,
+     0.2656
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "wade_stop_2": [
+   [
+    [
+     0.177,
+     -0.0703,
+     0.2656
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "wade_stop_3": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     0.049,
+     0.2656
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "wade_stop_4": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0106,
+     0.2656
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "wade_stop_5": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0703,
+     0.2656
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "wade_left_0": [
+   [
+    [
+     0.0935,
+     0.0811,
+     0.0
+    ],
+    [
+     -0.1235,
+     -0.038,
+     0.2454
+    ]
+   ],
+   [
+    [
+     0.0092,
+     -0.0032,
+     0.0
+    ],
+    [
+     -0.0471,
+     0.1474,
+     0.2209
+    ]
+   ]
+  ],
+  "wade_right_0": [
+   [
+    [
+     0.2606,
+     0.0811,
+     0.0
+    ],
+    [
+     -0.1978,
+     -0.1173,
+     0.2454
+    ]
+   ],
+   [
+    [
+     0.3449,
+     -0.0032,
+     0.0
+    ],
+    [
+     -0.2274,
+     -0.0449,
+     0.2209
+    ]
+   ]
+  ],
+  "wade_left_1": [
+   [
+    [
+     0.0935,
+     -0.0381,
+     0.0
+    ],
+    [
+     -0.0471,
+     0.1474,
+     0.2209
+    ]
+   ]
+  ],
+  "wade_right_1": [
+   [
+    [
+     0.2606,
+     -0.0381,
+     0.0
+    ],
+    [
+     -0.2274,
+     -0.0449,
+     0.2209
+    ]
+   ]
+  ],
+  "wade_left_3": [
+   [
+    [
+     0.1978,
+     -0.1173,
+     0.2454
+    ],
+    [
+     -0.2606,
+     0.0811,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.2274,
+     -0.0449,
+     0.2209
+    ],
+    [
+     -0.3449,
+     -0.0032,
+     0.0
+    ]
+   ]
+  ],
+  "wade_right_3": [
+   [
+    [
+     0.1235,
+     -0.038,
+     0.2454
+    ],
+    [
+     -0.0935,
+     0.0811,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0471,
+     0.1474,
+     0.2209
+    ],
+    [
+     -0.0092,
+     -0.0032,
+     0.0
+    ]
+   ]
+  ],
+  "wade_left_4": [
+   [
+    [
+     0.2274,
+     -0.0449,
+     0.2209
+    ],
+    [
+     -0.2606,
+     -0.0381,
+     0.0
+    ]
+   ]
+  ],
+  "wade_right_4": [
+   [
+    [
+     0.0471,
+     0.1474,
+     0.2209
+    ],
+    [
+     -0.0935,
+     -0.0381,
+     0.0
+    ]
+   ]
+  ],
+  "trudge": [
+   [
+    [
+     0.177,
+     0.166,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.1043,
+     0.1956
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0183,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0092,
+     0.2518
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1676,
+     0.034
+    ],
+    [
+     -0.177,
+     0.1177,
+     0.1723
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1043,
+     0.1956
+    ],
+    [
+     -0.177,
+     0.166,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0092,
+     0.2518
+    ],
+    [
+     -0.177,
+     -0.0183,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1177,
+     0.1723
+    ],
+    [
+     -0.177,
+     -0.1676,
+     0.034
+    ]
+   ]
+  ],
+  "trudge_start": [
+   [
+    [
+     0.177,
+     0.0124,
+     0.1262
+    ],
+    [
+     -0.177,
+     -0.0486,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.083,
+     0.2523
+    ],
+    [
+     -0.177,
+     -0.1894,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1537,
+     0.1262
+    ],
+    [
+     -0.177,
+     -0.2117,
+     0.1234
+    ]
+   ]
+  ],
+  "trudge_stop_0": [
+   [
+    [
+     0.177,
+     -0.0005,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "trudge_stop_1": [
+   [
+    [
+     0.177,
+     -0.0716,
+     0.2523
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "trudge_stop_2": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "trudge_stop_3": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0005,
+     0.0
+    ]
+   ]
+  ],
+  "trudge_stop_4": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0716,
+     0.2523
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "trudge_stop_5": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "trudge_left_0": [
+   [
+    [
+     0.0479,
+     0.0349,
+     0.0
+    ],
+    [
+     -0.087,
+     0.0499,
+     0.2518
+    ]
+   ],
+   [
+    [
+     -0.0572,
+     -0.0716,
+     0.034
+    ],
+    [
+     -0.0323,
+     0.1831,
+     0.1723
+    ]
+   ]
+  ],
+  "trudge_right_0": [
+   [
+    [
+     0.3063,
+     0.0349,
+     0.0
+    ],
+    [
+     -0.212,
+     -0.0834,
+     0.2518
+    ]
+   ],
+   [
+    [
+     0.4109,
+     -0.0703,
+     0.034
+    ],
+    [
+     -0.2332,
+     -0.0312,
+     0.1723
+    ]
+   ]
+  ],
+  "trudge_left_3": [
+   [
+    [
+     0.212,
+     -0.0834,
+     0.2518
+    ],
+    [
+     -0.3063,
+     0.0349,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.2332,
+     -0.0312,
+     0.1723
+    ],
+    [
+     -0.4109,
+     -0.0703,
+     0.034
+    ]
+   ]
+  ],
+  "trudge_right_3": [
+   [
+    [
+     0.087,
+     0.0499,
+     0.2518
+    ],
+    [
+     -0.0479,
+     0.0349,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0323,
+     0.1831,
+     0.1723
+    ],
+    [
+     0.0572,
+     -0.0716,
+     0.034
+    ]
+   ]
+  ],
+  "cast_hold_walk": [
+   [
+    [
+     0.177,
+     0.166,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.1665,
+     0.0076
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0519,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.073,
+     0.0829
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0622,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0834,
+     0.0792
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1665,
+     0.0076
+    ],
+    [
+     -0.177,
+     0.166,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.073,
+     0.0829
+    ],
+    [
+     -0.177,
+     0.0519,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0834,
+     0.0792
+    ],
+    [
+     -0.177,
+     -0.0622,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_start": [
+   [
+    [
+     0.177,
+     0.0124,
+     0.0465
+    ],
+    [
+     -0.177,
+     -0.0394,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.083,
+     0.093
+    ],
+    [
+     -0.177,
+     -0.1373,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1537,
+     0.0465
+    ],
+    [
+     -0.177,
+     -0.2452,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_stop_0": [
+   [
+    [
+     0.177,
+     0.0509,
+     0.093
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_stop_1": [
+   [
+    [
+     0.177,
+     -0.0061,
+     0.093
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_stop_2": [
+   [
+    [
+     0.177,
+     -0.0632,
+     0.093
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_stop_3": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0509,
+     0.093
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_stop_4": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0061,
+     0.093
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_stop_5": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0632,
+     0.093
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_left_0": [
+   [
+    [
+     0.0971,
+     0.0849,
+     0.0
+    ],
+    [
+     -0.1292,
+     -0.0514,
+     0.0829
+    ]
+   ],
+   [
+    [
+     0.0165,
+     0.0041,
+     0.0
+    ],
+    [
+     -0.0498,
+     0.141,
+     0.0792
+    ]
+   ]
+  ],
+  "cast_hold_walk_right_0": [
+   [
+    [
+     0.257,
+     0.0849,
+     0.0
+    ],
+    [
+     -0.1956,
+     -0.1222,
+     0.0829
+    ]
+   ],
+   [
+    [
+     0.3377,
+     0.0041,
+     0.0
+    ],
+    [
+     -0.2263,
+     -0.0473,
+     0.0792
+    ]
+   ]
+  ],
+  "cast_hold_walk_left_1": [
+   [
+    [
+     0.0971,
+     -0.0294,
+     0.0
+    ],
+    [
+     -0.0498,
+     0.141,
+     0.0792
+    ]
+   ]
+  ],
+  "cast_hold_walk_right_1": [
+   [
+    [
+     0.257,
+     -0.0294,
+     0.0
+    ],
+    [
+     -0.2263,
+     -0.0473,
+     0.0792
+    ]
+   ]
+  ],
+  "cast_hold_walk_left_3": [
+   [
+    [
+     0.1956,
+     -0.1222,
+     0.0829
+    ],
+    [
+     -0.257,
+     0.0849,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.2263,
+     -0.0473,
+     0.0792
+    ],
+    [
+     -0.3377,
+     0.0041,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_right_3": [
+   [
+    [
+     0.1292,
+     -0.0514,
+     0.0829
+    ],
+    [
+     -0.0971,
+     0.0849,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.0498,
+     0.141,
+     0.0792
+    ],
+    [
+     -0.0165,
+     0.0041,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_left_4": [
+   [
+    [
+     0.2263,
+     -0.0473,
+     0.0792
+    ],
+    [
+     -0.257,
+     -0.0294,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_right_4": [
+   [
+    [
+     0.0498,
+     0.141,
+     0.0792
+    ],
+    [
+     -0.0971,
+     -0.0294,
+     0.0
+    ]
+   ]
+  ],
+  "walk_to_run_l": [
+   [
+    [
+     0.177,
+     -0.0889,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0248,
+     0.1179
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1389,
+     0.0693
+    ],
+    [
+     -0.177,
+     0.1232,
+     0.0774
+    ]
+   ]
+  ],
+  "walk_to_run_r": [
+   [
+    [
+     0.177,
+     0.0248,
+     0.1179
+    ],
+    [
+     -0.177,
+     -0.0889,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1232,
+     0.0774
+    ],
+    [
+     -0.177,
+     -0.1389,
+     0.0693
+    ]
+   ]
+  ],
+  "walk_to_wade_l": [
+   [
+    [
+     0.177,
+     -0.0345,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0248,
+     0.1179
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.2025,
+     0.0
+    ],
+    [
+     -0.177,
+     0.1232,
+     0.0774
+    ]
+   ]
+  ],
+  "walk_to_wade_r": [
+   [
+    [
+     0.177,
+     0.0248,
+     0.1179
+    ],
+    [
+     -0.177,
+     -0.0345,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1232,
+     0.0774
+    ],
+    [
+     -0.177,
+     -0.2025,
+     0.0
+    ]
+   ]
+  ],
+  "walk_to_trudge_l": [
+   [
+    [
+     0.177,
+     -0.0454,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0248,
+     0.1179
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.182,
+     0.0433
+    ],
+    [
+     -0.177,
+     0.1232,
+     0.0774
+    ]
+   ]
+  ],
+  "walk_to_trudge_r": [
+   [
+    [
+     0.177,
+     0.0248,
+     0.1179
+    ],
+    [
+     -0.177,
+     -0.0454,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1232,
+     0.0774
+    ],
+    [
+     -0.177,
+     -0.182,
+     0.0433
+    ]
+   ]
+  ],
+  "walk_to_cast_hold_walk_l": [
+   [
+    [
+     0.177,
+     -0.0337,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0248,
+     0.1179
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1992,
+     0.0
+    ],
+    [
+     -0.177,
+     0.1232,
+     0.0774
+    ]
+   ]
+  ],
+  "walk_to_cast_hold_walk_r": [
+   [
+    [
+     0.177,
+     0.0248,
+     0.1179
+    ],
+    [
+     -0.177,
+     -0.0337,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1232,
+     0.0774
+    ],
+    [
+     -0.177,
+     -0.1992,
+     0.0
+    ]
+   ]
+  ],
+  "run_to_walk_l": [
+   [
+    [
+     0.177,
+     -0.0826,
+     0.046
+    ],
+    [
+     -0.177,
+     0.1185,
+     0.1255
+    ]
+   ]
+  ],
+  "run_to_walk_r": [
+   [
+    [
+     0.177,
+     0.1185,
+     0.1255
+    ],
+    [
+     -0.177,
+     -0.0826,
+     0.046
+    ]
+   ]
+  ],
+  "run_to_wade_l": [
+   [
+    [
+     0.177,
+     -0.1976,
+     0.0
+    ],
+    [
+     -0.177,
+     0.1185,
+     0.1255
+    ]
+   ]
+  ],
+  "run_to_wade_r": [
+   [
+    [
+     0.177,
+     0.1185,
+     0.1255
+    ],
+    [
+     -0.177,
+     -0.1976,
+     0.0
+    ]
+   ]
+  ],
+  "run_to_trudge_l": [
+   [
+    [
+     0.177,
+     -0.1097,
+     0.0445
+    ],
+    [
+     -0.177,
+     0.1185,
+     0.1255
+    ]
+   ]
+  ],
+  "run_to_trudge_r": [
+   [
+    [
+     0.177,
+     0.1185,
+     0.1255
+    ],
+    [
+     -0.177,
+     -0.1097,
+     0.0445
+    ]
+   ]
+  ],
+  "wade_to_walk_l": [
+   [
+    [
+     0.177,
+     0.0305,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0623,
+     0.2454
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1226,
+     0.01
+    ],
+    [
+     -0.177,
+     0.0886,
+     0.2209
+    ]
+   ]
+  ],
+  "wade_to_walk_r": [
+   [
+    [
+     0.177,
+     -0.0623,
+     0.2454
+    ],
+    [
+     -0.177,
+     0.0305,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0886,
+     0.2209
+    ],
+    [
+     -0.177,
+     -0.1226,
+     0.01
+    ]
+   ]
+  ],
+  "wade_to_run_l": [
+   [
+    [
+     0.177,
+     -0.0076,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0623,
+     0.2454
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1689,
+     0.0564
+    ],
+    [
+     -0.177,
+     0.0886,
+     0.2209
+    ]
+   ]
+  ],
+  "wade_to_run_r": [
+   [
+    [
+     0.177,
+     -0.0623,
+     0.2454
+    ],
+    [
+     -0.177,
+     -0.0076,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0886,
+     0.2209
+    ],
+    [
+     -0.177,
+     -0.1689,
+     0.0564
+    ]
+   ]
+  ],
+  "wade_to_trudge_l": [
+   [
+    [
+     0.177,
+     0.0359,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0623,
+     0.2454
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1158,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0886,
+     0.2209
+    ]
+   ]
+  ],
+  "wade_to_trudge_r": [
+   [
+    [
+     0.177,
+     -0.0623,
+     0.2454
+    ],
+    [
+     -0.177,
+     0.0359,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0886,
+     0.2209
+    ],
+    [
+     -0.177,
+     -0.1158,
+     0.0
+    ]
+   ]
+  ],
+  "trudge_to_walk_l": [
+   [
+    [
+     0.177,
+     -0.0236,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0092,
+     0.2518
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1493,
+     0.0428
+    ],
+    [
+     -0.177,
+     0.1177,
+     0.1723
+    ]
+   ]
+  ],
+  "trudge_to_walk_r": [
+   [
+    [
+     0.177,
+     0.0092,
+     0.2518
+    ],
+    [
+     -0.177,
+     -0.0236,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1177,
+     0.1723
+    ],
+    [
+     -0.177,
+     -0.1493,
+     0.0428
+    ]
+   ]
+  ],
+  "trudge_to_run_l": [
+   [
+    [
+     0.177,
+     -0.0618,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0092,
+     0.2518
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1478,
+     0.0939
+    ],
+    [
+     -0.177,
+     0.1177,
+     0.1723
+    ]
+   ]
+  ],
+  "trudge_to_run_r": [
+   [
+    [
+     0.177,
+     0.0092,
+     0.2518
+    ],
+    [
+     -0.177,
+     -0.0618,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1177,
+     0.1723
+    ],
+    [
+     -0.177,
+     -0.1478,
+     0.0939
+    ]
+   ]
+  ],
+  "trudge_to_wade_l": [
+   [
+    [
+     0.177,
+     -0.0074,
+     0.0
+    ],
+    [
+     -0.177,
+     0.0092,
+     0.2518
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1592,
+     0.0
+    ],
+    [
+     -0.177,
+     0.1177,
+     0.1723
+    ]
+   ]
+  ],
+  "trudge_to_wade_r": [
+   [
+    [
+     0.177,
+     0.0092,
+     0.2518
+    ],
+    [
+     -0.177,
+     -0.0074,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.1177,
+     0.1723
+    ],
+    [
+     -0.177,
+     -0.1592,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_walk_to_walk_l": [
+   [
+    [
+     0.177,
+     0.0348,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.073,
+     0.0829
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.1197,
+     0.0052
+    ],
+    [
+     -0.177,
+     0.0834,
+     0.0792
+    ]
+   ]
+  ],
+  "cast_hold_walk_to_walk_r": [
+   [
+    [
+     0.177,
+     -0.073,
+     0.0829
+    ],
+    [
+     -0.177,
+     0.0348,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0834,
+     0.0792
+    ],
+    [
+     -0.177,
+     -0.1197,
+     0.0052
+    ]
+   ]
+  ],
+  "turn_left": [
+   [
+    [
+     0.1511,
+     -0.0626,
+     0.0664
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1252,
+     -0.1252,
+     0.0
+    ],
+    [
+     -0.1511,
+     0.0626,
+     0.0664
+    ]
+   ]
+  ],
+  "cast_hold_turn_left": [
+   [
+    [
+     0.1511,
+     -0.0626,
+     0.0664
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ],
+   [
+    [
+     0.1252,
+     -0.1252,
+     0.0
+    ],
+    [
+     -0.1511,
+     0.0626,
+     0.0664
+    ]
+   ]
+  ],
+  "turn_right": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.1511,
+     -0.0626,
+     0.0664
+    ]
+   ],
+   [
+    [
+     0.1511,
+     0.0626,
+     0.0664
+    ],
+    [
+     -0.1252,
+     -0.1252,
+     0.0
+    ]
+   ]
+  ],
+  "cast_hold_turn_right": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.1511,
+     -0.0626,
+     0.0664
+    ]
+   ],
+   [
+    [
+     0.1511,
+     0.0626,
+     0.0664
+    ],
+    [
+     -0.1252,
+     -0.1252,
+     0.0
+    ]
+   ]
+  ],
+  "turn_hop": [
+   [
+    [
+     0.177,
+     -0.0,
+     0.0531
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0531
+    ]
+   ],
+   [
+    [
+     0.177,
+     0.0266,
+     0.1328
+    ],
+    [
+     -0.177,
+     0.0266,
+     0.1129
+    ]
+   ],
+   [
+    [
+     0.177,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.177,
+     -0.0,
+     0.0
+    ]
+   ]
+  ]
+ },
+ "travel_m": {
+  "walk": [
+   0.2168,
+   0.2168,
+   0.2168,
+   0.2168,
+   0.2168,
+   0.2168
+  ],
+  "walk_start": [
+   0.1558,
+   0.1922,
+   0.1057
+  ],
+  "walk_stop_0": [
+   0.0,
+   0.0
+  ],
+  "walk_stop_1": [
+   0.0,
+   0.0
+  ],
+  "walk_stop_2": [
+   0.0
+  ],
+  "walk_stop_3": [
+   0.0,
+   0.0
+  ],
+  "walk_stop_4": [
+   0.0,
+   0.0
+  ],
+  "walk_stop_5": [
+   0.0
+  ],
+  "walk_left_0": [
+   0.1533,
+   0.1533
+  ],
+  "walk_right_0": [
+   0.1533,
+   0.1533
+  ],
+  "walk_left_3": [
+   0.1533,
+   0.1533
+  ],
+  "walk_right_3": [
+   0.1533,
+   0.1533
+  ],
+  "run": [
+   0.4451,
+   0.4451,
+   0.4451,
+   0.4451,
+   0.4451,
+   0.4451
+  ],
+  "run_start": [
+   0.1709,
+   0.3128,
+   0.2063
+  ],
+  "wade": [
+   0.1193,
+   0.1193,
+   0.1193,
+   0.1193,
+   0.1193,
+   0.1193
+  ],
+  "wade_start": [
+   0.1015,
+   0.1124,
+   0.0589
+  ],
+  "wade_stop_0": [
+   0.0,
+   0.0
+  ],
+  "wade_stop_1": [
+   0.0,
+   0.0
+  ],
+  "wade_stop_2": [
+   0.0,
+   0.0
+  ],
+  "wade_stop_3": [
+   0.0,
+   0.0
+  ],
+  "wade_stop_4": [
+   0.0,
+   0.0
+  ],
+  "wade_stop_5": [
+   0.0,
+   0.0
+  ],
+  "wade_left_0": [
+   0.0843,
+   0.0843
+  ],
+  "wade_right_0": [
+   0.0843,
+   0.0843
+  ],
+  "wade_left_1": [
+   0.0843
+  ],
+  "wade_right_1": [
+   0.0843
+  ],
+  "wade_left_3": [
+   0.0843,
+   0.0843
+  ],
+  "wade_right_3": [
+   0.0843,
+   0.0843
+  ],
+  "wade_left_4": [
+   0.0843
+  ],
+  "wade_right_4": [
+   0.0843
+  ],
+  "trudge": [
+   0.1843,
+   0.1843,
+   0.1843,
+   0.1843,
+   0.1843,
+   0.1843
+  ],
+  "trudge_start": [
+   0.1407,
+   0.167,
+   0.0902
+  ],
+  "trudge_stop_0": [
+   0.0
+  ],
+  "trudge_stop_1": [
+   0.0,
+   0.0
+  ],
+  "trudge_stop_2": [
+   0.0
+  ],
+  "trudge_stop_3": [
+   0.0
+  ],
+  "trudge_stop_4": [
+   0.0,
+   0.0
+  ],
+  "trudge_stop_5": [
+   0.0
+  ],
+  "trudge_left_0": [
+   0.1303,
+   0.1303
+  ],
+  "trudge_right_0": [
+   0.1303,
+   0.1303
+  ],
+  "trudge_left_3": [
+   0.1303,
+   0.1303
+  ],
+  "trudge_right_3": [
+   0.1303,
+   0.1303
+  ],
+  "cast_hold_walk": [
+   0.1141,
+   0.1141,
+   0.1141,
+   0.1141,
+   0.1141,
+   0.1141
+  ],
+  "cast_hold_walk_start": [
+   0.0979,
+   0.1079,
+   0.0564
+  ],
+  "cast_hold_walk_stop_0": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_walk_stop_1": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_walk_stop_2": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_walk_stop_3": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_walk_stop_4": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_walk_stop_5": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_walk_left_0": [
+   0.0807,
+   0.0807
+  ],
+  "cast_hold_walk_right_0": [
+   0.0807,
+   0.0807
+  ],
+  "cast_hold_walk_left_1": [
+   0.0807
+  ],
+  "cast_hold_walk_right_1": [
+   0.0807
+  ],
+  "cast_hold_walk_left_3": [
+   0.0807,
+   0.0807
+  ],
+  "cast_hold_walk_right_3": [
+   0.0807,
+   0.0807
+  ],
+  "cast_hold_walk_left_4": [
+   0.0807
+  ],
+  "cast_hold_walk_right_4": [
+   0.0807
+  ],
+  "walk_to_run_l": [
+   0.3309,
+   0.407
+  ],
+  "walk_to_run_r": [
+   0.3309,
+   0.407
+  ],
+  "walk_to_wade_l": [
+   0.168,
+   0.1355
+  ],
+  "walk_to_wade_r": [
+   0.168,
+   0.1355
+  ],
+  "walk_to_trudge_l": [
+   0.2006,
+   0.1897
+  ],
+  "walk_to_trudge_r": [
+   0.2006,
+   0.1897
+  ],
+  "walk_to_cast_hold_walk_l": [
+   0.1655,
+   0.1312
+  ],
+  "walk_to_cast_hold_walk_r": [
+   0.1655,
+   0.1312
+  ],
+  "run_to_walk_l": [
+   0.2739
+  ],
+  "run_to_walk_r": [
+   0.2739
+  ],
+  "run_to_wade_l": [
+   0.2007
+  ],
+  "run_to_wade_r": [
+   0.2007
+  ],
+  "run_to_trudge_l": [
+   0.2495
+  ],
+  "run_to_trudge_r": [
+   0.2495
+  ],
+  "wade_to_walk_l": [
+   0.168,
+   0.2006
+  ],
+  "wade_to_walk_r": [
+   0.168,
+   0.2006
+  ],
+  "wade_to_run_l": [
+   0.2821,
+   0.3907
+  ],
+  "wade_to_run_r": [
+   0.2821,
+   0.3907
+  ],
+  "wade_to_trudge_l": [
+   0.1518,
+   0.1735
+  ],
+  "wade_to_trudge_r": [
+   0.1518,
+   0.1735
+  ],
+  "trudge_to_walk_l": [
+   0.2006,
+   0.2114
+  ],
+  "trudge_to_walk_r": [
+   0.2006,
+   0.2114
+  ],
+  "trudge_to_run_l": [
+   0.3147,
+   0.4016
+  ],
+  "trudge_to_run_r": [
+   0.3147,
+   0.4016
+  ],
+  "trudge_to_wade_l": [
+   0.1518,
+   0.1301
+  ],
+  "trudge_to_wade_r": [
+   0.1518,
+   0.1301
+  ],
+  "cast_hold_walk_to_walk_l": [
+   0.1655,
+   0.1997
+  ],
+  "cast_hold_walk_to_walk_r": [
+   0.1655,
+   0.1997
+  ],
+  "turn_left": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_turn_left": [
+   0.0,
+   0.0
+  ],
+  "turn_right": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_turn_right": [
+   0.0,
+   0.0
+  ]
+ },
+ "lead_m": {
+  "walk": [
+   0.0,
+   0.0
+  ],
+  "walk_start": [
+   0.0497,
+   0.0
+  ],
+  "walk_stop_0": [
+   0.2114,
+   0.0
+  ],
+  "walk_stop_1": [
+   0.2114,
+   0.0
+  ],
+  "walk_stop_2": [
+   0.2114,
+   0.0
+  ],
+  "walk_stop_3": [
+   0.2114,
+   0.0
+  ],
+  "walk_stop_4": [
+   0.2114,
+   0.0
+  ],
+  "walk_stop_5": [
+   0.2114,
+   0.0
+  ],
+  "walk_left_0": [
+   0.1542,
+   -0.1519
+  ],
+  "walk_right_0": [
+   0.1542,
+   0.1519
+  ],
+  "walk_left_3": [
+   0.1542,
+   -0.1519
+  ],
+  "walk_right_3": [
+   0.1542,
+   0.1519
+  ],
+  "run": [
+   0.0,
+   0.0
+  ],
+  "run_start": [
+   0.0252,
+   0.0
+  ],
+  "wade": [
+   0.0,
+   0.0
+  ],
+  "wade_start": [
+   0.0405,
+   0.0
+  ],
+  "wade_stop_0": [
+   0.0908,
+   0.0
+  ],
+  "wade_stop_1": [
+   0.0908,
+   0.0
+  ],
+  "wade_stop_2": [
+   0.0908,
+   0.0
+  ],
+  "wade_stop_3": [
+   0.0908,
+   0.0
+  ],
+  "wade_stop_4": [
+   0.0908,
+   0.0
+  ],
+  "wade_stop_5": [
+   0.0908,
+   0.0
+  ],
+  "wade_left_0": [
+   0.0848,
+   -0.0836
+  ],
+  "wade_right_0": [
+   0.0848,
+   0.0836
+  ],
+  "wade_left_1": [
+   0.0848,
+   -0.0836
+  ],
+  "wade_right_1": [
+   0.0848,
+   0.0836
+  ],
+  "wade_left_3": [
+   0.0848,
+   -0.0836
+  ],
+  "wade_right_3": [
+   0.0848,
+   0.0836
+  ],
+  "wade_left_4": [
+   0.0848,
+   -0.0836
+  ],
+  "wade_right_4": [
+   0.0848,
+   0.0836
+  ],
+  "trudge": [
+   0.0,
+   0.0
+  ],
+  "trudge_start": [
+   0.0486,
+   0.0
+  ],
+  "trudge_stop_0": [
+   0.1666,
+   0.0
+  ],
+  "trudge_stop_1": [
+   0.1666,
+   0.0
+  ],
+  "trudge_stop_2": [
+   0.1666,
+   0.0
+  ],
+  "trudge_stop_3": [
+   0.1666,
+   0.0
+  ],
+  "trudge_stop_4": [
+   0.1666,
+   0.0
+  ],
+  "trudge_stop_5": [
+   0.1666,
+   0.0
+  ],
+  "trudge_left_0": [
+   0.1311,
+   -0.1291
+  ],
+  "trudge_right_0": [
+   0.1311,
+   0.1291
+  ],
+  "trudge_left_3": [
+   0.1311,
+   -0.1291
+  ],
+  "trudge_right_3": [
+   0.1311,
+   0.1291
+  ],
+  "cast_hold_walk": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_walk_start": [
+   0.0395,
+   0.0
+  ],
+  "cast_hold_walk_stop_0": [
+   0.0856,
+   0.0
+  ],
+  "cast_hold_walk_stop_1": [
+   0.0856,
+   0.0
+  ],
+  "cast_hold_walk_stop_2": [
+   0.0856,
+   0.0
+  ],
+  "cast_hold_walk_stop_3": [
+   0.0856,
+   0.0
+  ],
+  "cast_hold_walk_stop_4": [
+   0.0856,
+   0.0
+  ],
+  "cast_hold_walk_stop_5": [
+   0.0856,
+   0.0
+  ],
+  "cast_hold_walk_left_0": [
+   0.0812,
+   -0.08
+  ],
+  "cast_hold_walk_right_0": [
+   0.0812,
+   0.08
+  ],
+  "cast_hold_walk_left_1": [
+   0.0812,
+   -0.08
+  ],
+  "cast_hold_walk_right_1": [
+   0.0812,
+   0.08
+  ],
+  "cast_hold_walk_left_3": [
+   0.0812,
+   -0.08
+  ],
+  "cast_hold_walk_right_3": [
+   0.0812,
+   0.08
+  ],
+  "cast_hold_walk_left_4": [
+   0.0812,
+   -0.08
+  ],
+  "cast_hold_walk_right_4": [
+   0.0812,
+   0.08
+  ],
+  "walk_to_run_l": [
+   0.2549,
+   0.0
+  ],
+  "walk_to_run_r": [
+   0.2549,
+   0.0
+  ],
+  "walk_to_wade_l": [
+   0.2006,
+   0.0
+  ],
+  "walk_to_wade_r": [
+   0.2006,
+   0.0
+  ],
+  "walk_to_trudge_l": [
+   0.2114,
+   0.0
+  ],
+  "walk_to_trudge_r": [
+   0.2114,
+   0.0
+  ],
+  "walk_to_cast_hold_walk_l": [
+   0.1997,
+   0.0
+  ],
+  "walk_to_cast_hold_walk_r": [
+   0.1997,
+   0.0
+  ],
+  "run_to_walk_l": [
+   0.388,
+   0.0
+  ],
+  "run_to_walk_r": [
+   0.388,
+   0.0
+  ],
+  "run_to_wade_l": [
+   0.3636,
+   0.0
+  ],
+  "run_to_wade_r": [
+   0.3636,
+   0.0
+  ],
+  "run_to_trudge_l": [
+   0.3799,
+   0.0
+  ],
+  "run_to_trudge_r": [
+   0.3799,
+   0.0
+  ],
+  "wade_to_walk_l": [
+   0.1355,
+   0.0
+  ],
+  "wade_to_walk_r": [
+   0.1355,
+   0.0
+  ],
+  "wade_to_run_l": [
+   0.1735,
+   0.0
+  ],
+  "wade_to_run_r": [
+   0.1735,
+   0.0
+  ],
+  "wade_to_trudge_l": [
+   0.1301,
+   0.0
+  ],
+  "wade_to_trudge_r": [
+   0.1301,
+   0.0
+  ],
+  "trudge_to_walk_l": [
+   0.1897,
+   0.0
+  ],
+  "trudge_to_walk_r": [
+   0.1897,
+   0.0
+  ],
+  "trudge_to_run_l": [
+   0.2278,
+   0.0
+  ],
+  "trudge_to_run_r": [
+   0.2278,
+   0.0
+  ],
+  "trudge_to_wade_l": [
+   0.1735,
+   0.0
+  ],
+  "trudge_to_wade_r": [
+   0.1735,
+   0.0
+  ],
+  "cast_hold_walk_to_walk_l": [
+   0.1312,
+   0.0
+  ],
+  "cast_hold_walk_to_walk_r": [
+   0.1312,
+   0.0
+  ],
+  "turn_left": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_turn_left": [
+   0.0,
+   0.0
+  ],
+  "turn_right": [
+   0.0,
+   0.0
+  ],
+  "cast_hold_turn_right": [
+   0.0,
+   0.0
+  ]
+ },
+ "beat_m": {
+  "walk_start": [
+   0.1217,
+   0.1764,
+   0.2053
+  ],
+  "run_start": [
+   0.092,
+   0.2435,
+   0.3797
+  ],
+  "wade_start": [
+   0.0893,
+   0.1078,
+   0.1161
+  ],
+  "trudge_start": [
+   0.1146,
+   0.1557,
+   0.1763
+  ],
+  "cast_hold_walk_start": [
+   0.0867,
+   0.1037,
+   0.1113
+  ]
+ },
+ "travel_side_m": {
+  "walk_left_0": [
+   -0.1533,
+   -0.1533
+  ],
+  "walk_right_0": [
+   0.1533,
+   0.1533
+  ],
+  "walk_left_3": [
+   -0.1533,
+   -0.1533
+  ],
+  "walk_right_3": [
+   0.1533,
+   0.1533
+  ],
+  "wade_left_0": [
+   -0.0843,
+   -0.0843
+  ],
+  "wade_right_0": [
+   0.0843,
+   0.0843
+  ],
+  "wade_left_1": [
+   -0.0843
+  ],
+  "wade_right_1": [
+   0.0843
+  ],
+  "wade_left_3": [
+   -0.0843,
+   -0.0843
+  ],
+  "wade_right_3": [
+   0.0843,
+   0.0843
+  ],
+  "wade_left_4": [
+   -0.0843
+  ],
+  "wade_right_4": [
+   0.0843
+  ],
+  "trudge_left_0": [
+   -0.1303,
+   -0.1303
+  ],
+  "trudge_right_0": [
+   0.1303,
+   0.1303
+  ],
+  "trudge_left_3": [
+   -0.1303,
+   -0.1303
+  ],
+  "trudge_right_3": [
+   0.1303,
+   0.1303
+  ],
+  "cast_hold_walk_left_0": [
+   -0.0807,
+   -0.0807
+  ],
+  "cast_hold_walk_right_0": [
+   0.0807,
+   0.0807
+  ],
+  "cast_hold_walk_left_1": [
+   -0.0807
+  ],
+  "cast_hold_walk_right_1": [
+   0.0807
+  ],
+  "cast_hold_walk_left_3": [
+   -0.0807,
+   -0.0807
+  ],
+  "cast_hold_walk_right_3": [
+   0.0807,
+   0.0807
+  ],
+  "cast_hold_walk_left_4": [
+   -0.0807
+  ],
+  "cast_hold_walk_right_4": [
+   0.0807
+  ]
+ }
+}
