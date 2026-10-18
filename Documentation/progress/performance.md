@@ -3035,8 +3035,14 @@ higher render median before, an input on the machine and the lost full screen af
   a median 2.76 ms against 2.75 ms in the frames before its press, frame max 19.1 ms. Every
   Bruchwelle's release frame runs physics scripts 5.9 to 7.9 ms (a frame of 21.4 to 23.2 ms, the next
   one's flush 3.4 to 7.3 ms), every Erdstoss's 3.2 to 4.9 ms; cause not read.
-- UNVERIFIED: the shield's GPU cost. GPU busy 86 to 91 % in every 5 s sample, but the shield stands
-  1.5 s a round, so these runs do not isolate it; an A/B (shield held throughout against none) comes
-  with the probe re-read after the aura's fix (the user, 2026-10-18).
+- The re-read on `6fa54500e` (the aura's look in `GeneratedLooks`, the spell sounds). MEASURED,
+  probe build, every spell cast and held: 0 compiles and 0 first binds in play; the first bolt's
+  frame at most 19.4 ms. The Bruchwelle's release frames still read 21.9 to 23.9 ms (physics scripts
+  7.1 to 9.4 ms), with the spells session.
+- The shield's GPU cost, one release pair (the user, 2026-10-18): the shield held in about 95 % of
+  the frames against the same stand without casting. MEASURED: GPU busy 86 % in every 15 s window
+  against 88 to 91 %, render median 2.84 against 2.93 ms, frame max 19.5 against 20.2 ms, none over
+  33.3 ms. The held shield raises nothing measurably at this picture size; the difference lies
+  within the day's spread between runs (85 to 91 %), so its cost is below what the counter separates.
 
 Readings and report: `~/godot-build/readings/2026-10-18/spells-v1-p7/` (`REPORT.md`).
