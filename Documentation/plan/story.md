@@ -64,8 +64,9 @@ given by the user; open details are asked, not decided.
 
 ## 3. Open (asked in their package)
 
-The villagers' looks per kind, names and dialogue (topic NPCs), the village
-styles (topic villages), the sealed place's form (topic "Dungeons & Bosse"),
+The villagers' roles, looks, names and dialogue are decided in
+[villages-and-npcs.md](villages-and-npcs.md) §1. Open: the village styles
+(topic villages), the sealed place's form (topic "Dungeons & Bosse"),
 the frequency of silent and restless rifts, the rift creatures' looks and
 kinds, the Chronik's texts (German and English), the opening scene's details
 with the tutorial (A9). Deliberately open: the cause of the rifts' unrest,

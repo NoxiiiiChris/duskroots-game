@@ -50,8 +50,9 @@ open details are asked, not decided.
 Decided in the concept workshop's question rounds and checked by Codex
 (`gpt-6.1-sol`) before they were written down. They keep §5: no items, no
 slots, no carried objects. The traders are the villagers of
-[story.md](story.md) (Rifthollows of five kinds); the trading panel's look is
-decided with the NPCs (A7.5, mockups first). Values are start values.
+[story.md](story.md) (Rifthollows of five kinds); the villagers and the trading
+panel (an offer list) are decided in
+[villages-and-npcs.md](villages-and-npcs.md) §1. Values are start values.
 
 | Topic | Decision |
 |---|---|
