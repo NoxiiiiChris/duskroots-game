@@ -387,6 +387,9 @@ commands = [
     # swarm led outside a world (paces against their gait tables, only planned
     # clips, their minds, attacks, the thread, the swarm), the key ramps.
     ('cave-creature-tests', ['--headless', '--script', 'res://tests/test_cave_creatures.gd']),
+    # Things flung as data (creature architecture package 2): every projectile
+    # spec read and refused whole when broken, the kinds' traits, the one throw path.
+    ('projectile-spec-tests', ['--headless', '--script', 'res://tests/test_projectile_spec.gd']),
     # Spawn place (regression 2026-10-14): every kind the fragment spawner
     # knows, spawned away from the world origin, stands at its spawn point
     # and home when its first state is entered; its first goals are taken

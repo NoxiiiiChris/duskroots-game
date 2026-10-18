@@ -23,18 +23,17 @@ const ROOTS: Array[String] = [Moosling.DATA_ROOT,Fadenfuchs.DATA_ROOT,Fadenfuchs
 ## class builds on first use and so must say it to the loader. A new builder
 ## belongs in one of these, or here with its request path. The loader and the
 ## director only hand a class's builder on (`false`, like the shared makers).
-const BUILDERS := {"res://scripts/entities/mobs/fragment_mob.gd":true,"res://scripts/entities/mobs/moosling.gd":true,
-	"res://scripts/entities/mobs/fadenfuchs.gd":true,"res://scripts/entities/ancients/ancient_look.gd":true,
+const BUILDERS := {"res://scripts/entities/mobs/fragment_mob.gd":true,"res://scripts/entities/ancients/ancient_look.gd":true,
 	"res://scripts/entities/elementals/elemental_piece.gd":true,"res://scripts/presentation/sprite_animation_system.gd":false,
 	"res://scripts/assets/asset_loader.gd":false,"res://scripts/entities/mobs/creature_frame_loader.gd":false,
 	"res://scripts/entities/mobs/mob_director.gd":false,"res://scripts/presentation/creature_look/creature_library_builder.gd":true}
 ## What makes sprite frames: the shared makers, a class's own builder called,
 ## and one named to be called elsewhere.
 const BUILDER_CALLS: Array[String] = ["SpriteFrames.new(","build_image_sequences(","build_sheet_sequences(","build_atlas(","_add_strip(","layer_frames_of(","fx_frames_of(",
-	"build_library(","build_sprite_set(",".build_library",".build_sprite_set"]
+	"build_library(",".build_library"]
 ## The functions that are a library's build itself: a maker called in one of
 ## them is that build; called in any other function it is a build on use.
-const BUILD_FUNCTIONS: Array[String] = ["build_library","build_sprite_set","build_set","fx_frames_of","layer_frames_of","_add_strip","build_atlas","build_image_sequences","build_sheet_sequences",
+const BUILD_FUNCTIONS: Array[String] = ["build_library","build_set","fx_frames_of","layer_frames_of","_add_strip","build_atlas","build_image_sequences","build_sheet_sequences",
 	"build_library_from","_frame_channel","_sheet_channel"]
 const BUILT_ON_USE := "CreatureFrameLoader.built_on_use("
 const SCRIPTS := "res://scripts"

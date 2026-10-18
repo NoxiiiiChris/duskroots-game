@@ -711,3 +711,48 @@ corrected the draft; what holds is folded in here.
    deleted.
 7. **Not in this package:** sheets (6.3 b/c, the user's word per kind), the
    fox's taming.
+
+### 8.3 As built (2026-10-18, branch `claude/compassionate-booth-b12b33`)
+
+- **Trace first** (aa310b0c4, 33b1d5dd5): `tests/trace_creatures.gd` gained
+  the Moosling (calm approach, trust, taming, following; a sprinting player
+  and two blows) and the fox (adult rests, pounces and wanders; a provoked
+  flight over a step down; the juvenile's sleep with its backwards exit; a
+  hop up a rise), spawned as `MobDirector` spawns them, with a player stub
+  that can sprint. A beast's passes are logged by their effective values (an
+  unset one by its shader's own default; the body pass's texel size only
+  where a column scan reads it). Recorded A/A on the old kinds, identical
+  (`~/godot-build/readings/2026-10-17-look/baseline_pkg3.txt`, 37409 lines).
+- **Builder** (33b1d5dd5): `LookContract.parts_of` / `part_errors` /
+  `frame_maps`: a clip split by its library.json phases (only the fox's sit
+  and sleep today) builds as `<clip>_enter` (once) and `<clip>_loop`
+  (looping) with their own frames' durations; a split naming no frames of
+  its clip is refused; the load result carries `frame_maps`. Every other
+  export builds as before; on the sheets backend a part is no sheet clip
+  and fails closed (the fox has no sheets yet). Proven pixel for pixel
+  against both old builders before they went.
+- **Moosling** (8cab6e50b) and **fox** (23f2c5770) extend `Creature` (kinds
+  `moosling`, `fadenfuchs` in kinds.json) and wear `CreatureLook`:
+  Moosling crack shader defaults and halo radius 2; fox `THREAD_COLOUR`,
+  halo radius 1, its scaled body radius and contact shadow; presented where
+  `_process` presented; the frame handed on the sprite's own signal. Their
+  libraries live in the shared store (`FragmentMob._library`, as the
+  Slime's and the projectiles'); the director's own builder entries,
+  `Moosling.build_library` and `Fadenfuchs.SpriteSet` / `build_sprite_set`
+  are gone, so a failed build is FAILED before adoption and an unloaded
+  library leaves an inert body. Trace identical (the Moosling apart from the
+  raw `halo_radius` it never set: the shader default 2.0 in both).
+- **Window A/B** (`tests/capture_beast_look.gd`): the old look rebuilt from
+  f6eacacf4's code (its builders' frames, sprite values, materials, sun
+  twin without the frame reader, contact shadow) against CreatureLook, old
+  again, in one run with the clocks stopped: PASS on 2026-10-18, all 72
+  shots identical in all three passes (the Moosling, the adult and the
+  juvenile fox, four parts each in two poses, facings and elements; fit,
+  game zoom and one screen pixel a texel; day and night; log
+  `~/godot-build/readings/2026-10-17-look/capture_beast_look.log`).
+- **Codex** reads w (design) and x (diff): crack colour and halo radius per
+  kind, the loader's check for these roots, the A/B's independence from the
+  migrated values and a kind without shots failing the gate, the guard
+  lists' dead builder names; all fixed.
+- **Follow-up:** the shared library store lives in `FragmentMob`; it belongs
+  on `Creature` once the next kinds need it.
