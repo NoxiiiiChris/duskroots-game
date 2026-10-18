@@ -8,7 +8,7 @@ extends SceneTree
 ##   * the PixelParticles pool cuts each particle by the height it rose from,
 ##     and the warm-up draws its shader instanced;
 ##   * every creature shader thins on the Riss-Sog (sog_discards), the
-##     player's own and the ones named in PENDING aside;
+##     player's own, the shadow-only ones and those named in PENDING aside;
 ##   * CutawayPieces hides a creature whole while its ground is cut away (its
 ##     sun shadow too), holds its sun shadow back beyond the raster's middle,
 ##     hides followed pieces (a find's sign, a damage number) and gives every
@@ -22,6 +22,9 @@ const LookWatch := preload("res://tests/look_watch.gd")
 ## the two CreatureLook moves before its merge (their line follows).
 const PLAYER_SHADERS: Array[String] = ["dr_character_sprite.gdshader","dr_character_occluded.gdshader","dr_character_white_glow.gdshader","dr_character_glow.gdshader"]
 const PENDING: Array[String] = ["dr_creature_crack_glow.gdshader","dr_creature_unlit.gdshader"]
+## Shadow-only shaders: CreatureLook's sun-shadow twin (SpriteSunShadow)
+## draws no picture; CutawayPieces holds it back through its layers.
+const SHADOW_ONLY: Array[String] = ["dr_sprite_shadow_twin.gdshader"]
 const SOG_LINE := "sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)"
 const CHARACTER_SHADERS := "res://art/shaders/character"
 const FIND_FOOT := Vector3(4.0,2.0,4.0)
@@ -77,9 +80,9 @@ func _shaders() -> void:
 	check(PixelParticles.SHADER.resource_path in RenderWarmup.INSTANCED,"the warm-up draws the particles' shader instanced")
 	var dir := DirAccess.open(CHARACTER_SHADERS)
 	for file: String in dir.get_files():
-		if not file.ends_with(".gdshader") or file in PLAYER_SHADERS or file in PENDING: continue
+		if not file.ends_with(".gdshader") or file in PLAYER_SHADERS or file in PENDING or file in SHADOW_ONLY: continue
 		var code := FileAccess.get_file_as_string(CHARACTER_SHADERS+"/"+file)
-		check(code.contains(SOG_LINE),"%s thins on the Riss-Sog (or is named as the player's or pending)" % file)
+		check(code.contains(SOG_LINE),"%s thins on the Riss-Sog (or is named as the player's, pending or shadow-only)" % file)
 	for file: String in ["res://art/shaders/fx/dr_fire_fx.gdshader","res://art/shaders/fx/dr_fire_fx_fringe.gdshader"]:
 		check(FileAccess.get_file_as_string(file).contains(SOG_LINE),"%s thins on the Riss-Sog" % file)
 
