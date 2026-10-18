@@ -17,6 +17,8 @@ const TREE_SPELLS := "../tools/blender_pixel/ui/energy_tree/spells"
 const CORE_SPELLS: Array[String] = ["element_bolt"]
 const ACTOR := "local"
 const FRAME := 1.0/60.0
+## How long the breath is held past its old 1.5 s limit (s).
+const BREATH_LONG_S := 3.0
 
 ## The rift tool on the player's own plot, without a scene world.
 class PlotTool extends RiftTool:
@@ -380,7 +382,7 @@ func _check_shield() -> void:
 	_drain(spells,0.5)
 	check(not spells.holding(ACTOR,int(starved.cast.id)),"a pool that runs dry breaks it")
 
-## Glutatem: held, a pulse every tick_s, out after its longest hold; Bruchwelle:
+## Glutatem: held, a pulse every tick_s, as long as the pool pays; Bruchwelle:
 ## its target within range, its dissolve paid once.
 func _check_breath_and_wave() -> void:
 	var world := DuskrootWorld.new()
@@ -392,17 +394,18 @@ func _check_breath_and_wave() -> void:
 	check(begun.ok and str(begun.cast.element)=="flame","Glutatem breathes flame whatever the caster's element")
 	_drain(spells,breath.value("tick_s")*4.0+FRAME)
 	check(spells.take_pulses(ACTOR,id)==4 and spells.take_pulses(ACTOR,id)==0,"a pulse every tick_s, each handed out once")
-	var ticks := 0
-	while spells.holding(ACTOR,id) and ticks<roundi(breath.value("max_hold_s")*2.0/FRAME):
-		spells.tick(ACTOR,FRAME)
-		ticks += 1
-	var held_s := breath.value("tick_s")*4.0+FRAME+ticks*FRAME
-	check(not spells.holding(ACTOR,id) and absf(held_s-breath.value("max_hold_s"))<=FRAME*1.5,"it runs out after its longest hold (%.2f s)" % held_s)
-	check(spells.cooldown_left(ACTOR,"ember_breath")>0.0,"and cools down")
-	var cone := SpellKinds.of(breath) as ConeSpell
-	check(cone.landing(spells,ACTOR,id,Spell.End.BROKEN)>0 and cone.landing(spells,ACTOR,id,Spell.End.BROKEN)==0,"the pulses due when it ran out still land, once")
-	_drain(spells,breath.cooldown_s+FRAME)
+	# User 2026-10-18: it holds as long as the pool pays, no longest hold.
 	var vitals := world.player_vitals(ACTOR)
+	var before := vitals.rift_energy
+	_drain(spells,BREATH_LONG_S)
+	check(breath.value("max_hold_s")==0.0 and spells.holding(ACTOR,id) and vitals.rift_energy<before,"it holds on past its old limit, paid as it goes (%.1f s)" % BREATH_LONG_S)
+	spells.tick(ACTOR,breath.value("tick_s")*0.5)
+	var cone := SpellKinds.of(breath) as ConeSpell
+	cone.drop_cast(spells,ACTOR,id)
+	check(not spells.holding(ACTOR,id) and spells.cooldown_left(ACTOR,"ember_breath")>0.0,"lowered, it ends and cools down")
+	check(cone.landing(spells,ACTOR,id,Spell.End.LET_GO)>0 and cone.landing(spells,ACTOR,id,Spell.End.LET_GO)==0,"the pulses due when it ended land once")
+	_drain(spells,breath.cooldown_s+FRAME)
+	vitals.rift_energy = vitals.rift_energy_max
 	var starved := spells.begin(ACTOR,"ember_breath","",Vector3.ZERO,Vector3.RIGHT)
 	var starved_id := int(starved.cast.id)
 	_drain(spells,breath.value("tick_s")*2.0+FRAME)
