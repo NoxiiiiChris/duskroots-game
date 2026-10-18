@@ -344,7 +344,7 @@ func _sounds() -> void:
 	ids.append_array(SlimeForm.LAND_SOUNDS.values())
 	var unknown := ids.filter(func(id: StringName) -> bool: return not catalogue.has(str(id)))
 	_check(unknown.is_empty(),"sounds: all %d ids are in the catalogue %s" % [ids.size(),str(unknown)])
-	var library: Dictionary = FragmentMob._library(SlimeMotion.DATA_ROOT).data
+	var library: Dictionary = Creature.library_of(SlimeMotion.DATA_ROOT).data
 	var off: Array = []
 	for clip: String in SlimeMotion.POSE_SOUNDS:
 		for pose: int in SlimeMotion.POSE_SOUNDS[clip]:

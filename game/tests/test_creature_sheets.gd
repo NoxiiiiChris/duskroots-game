@@ -104,7 +104,7 @@ func _compare(data_root: String) -> void:
 	var other: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json"))
 	other["variant"] = "none"
 	check(CreatureSheets.table(data_root,other).is_empty(),data_root+": a table packed from another export is refused")
-	var forms: Dictionary = FragmentMob._library(SlimeMotion.DATA_ROOT).data.get("forms",{})
+	var forms: Dictionary = Creature.library_of(SlimeMotion.DATA_ROOT).data.get("forms",{})
 	var widest := 0.0
 	for form: Dictionary in forms.values(): widest = maxf(widest,float(form.get("halo",{}).get("radius",0.0)))
 	check(float(sheet.margin)>=_hint_max(HALO_SHADER,"halo_radius") and float(sheet.margin)>=widest,data_root+": a cell's margin holds the widest halo")
@@ -181,7 +181,7 @@ static func _reads(material: ShaderMaterial, shown: Texture2D) -> bool:
 ## A Slime of every element hands its body, halo and shadow twin the frame it shows.
 func _shown(sheets: bool) -> void:
 	CreatureSheets.enabled = sheets
-	FragmentMob._libraries.clear()
+	Creature._libraries.clear()
 	var slime := SlimeMotion.new()
 	root.add_child(slime)
 	var wrong: Array[String] = []
@@ -198,7 +198,7 @@ func _shown(sheets: bool) -> void:
 	check(wrong.is_empty(),"a Slime's body, halo and shadow twin read the shown frame through the reader %s %s" % [how,str(wrong)])
 	check(read==Entity.BASE_ELEMENTS.size()+Entity.SPECIAL_ELEMENTS.size(),"every element's Slime shows a %s %s" % ["cell of a sheet" if sheets else "frame of its own",how])
 	slime.queue_free()
-	FragmentMob._libraries.clear()
+	Creature._libraries.clear()
 	CreatureSheets.enabled = true
 
 func run() -> void:

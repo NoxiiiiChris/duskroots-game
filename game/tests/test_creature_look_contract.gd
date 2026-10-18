@@ -240,7 +240,7 @@ static func _old_library(root_path: String) -> Dictionary:
 
 ## The one builder against the old recipe of FragmentMob.build_library, frame for frame.
 func _builder() -> void:
-	# The Slime's exports too: FragmentMob.build_library serves them as well.
+	# The Slime's exports too: Creature.build_library serves them as well.
 	var roots: Array[String] = KINDS.duplicate()
 	for element: String in [""]+Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
 		var form := SlimeForm.root(SlimeMotion.DATA_ROOT,element)

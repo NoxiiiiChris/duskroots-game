@@ -27,6 +27,10 @@ var contact: ActorContact
 var entity: Entity
 ## Throws noted as not named by their kind (once each).
 static var _unnamed := {}
+## Every kind's library (the one builder's load result: library.json and
+## its SpriteFrames) by its export root, shared by every individual of every
+## kind and every thing flung; CreatureLibraries owns their lifetime.
+static var _libraries: Dictionary = {}
 
 ## Its kind's traits by its kind's id (read once, shared).
 func take_spec(kind_id: String) -> void:
@@ -44,3 +48,34 @@ func fling(launch: ProjectileLaunch) -> void:
 			push_warning("Creature: a %s throws %s, which its kind does not name; refused" % [kind,launch.spec_id])
 		return
 	flung.emit(launch)
+
+## Whether the runtime export of a creature exists (spawners fail closed).
+static func library_exists(root: String) -> bool:
+	return FileAccess.file_exists(root+"library.json")
+
+## The library of `root`: the one held, else built here at once (the
+## loader builds it ahead on a worker, `adopt_library`).
+static func library_of(root: String) -> Dictionary:
+	if not _libraries.has(root):
+		CreatureFrameLoader.built_on_use(root)
+		_libraries[root] = build_library(root)
+		CreatureLibraries.on_release(root,Callable(Creature,"_drop"))
+	return _libraries[root]
+
+## The library of `root` is no longer owned (CreatureLibraries): dropped.
+static func _drop(root: String) -> void:
+	_libraries.erase(root)
+
+## The library of `root` from its files: touches no shared state, so
+## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
+## The one builder of the creature look part (CreatureLibraryBuilder): its
+## frames from the export's sheets where the job chose them (LookContract.
+## backend), else from its single frames; a library that fails has none.
+static func build_library(root: String) -> Dictionary:
+	return CreatureLibraryBuilder.build_library(root)
+
+## Main thread: takes a library built ahead, unless one is held already.
+static func adopt_library(root: String, entry: Variant) -> void:
+	if entry is Dictionary and not _libraries.has(root):
+		_libraries[root] = entry
+		CreatureLibraries.on_release(root,Callable(Creature,"_drop"))

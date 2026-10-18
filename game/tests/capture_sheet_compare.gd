@@ -67,7 +67,7 @@ func run() -> void:
 		for index in range(PASSES.size()):
 			var pass_name: String = PASSES[index][0]
 			CreatureSheets.enabled = bool(PASSES[index][1])
-			FragmentMob._libraries.clear()
+			Creature._libraries.clear()
 			for i in range(FREE_FRAMES): await process_frame
 			var textures_before := _texture_megabytes()
 			# Read at once: a library nobody owns may be released at any sweep
@@ -102,7 +102,7 @@ func run() -> void:
 			for i in range(4): await process_frame
 		for key: String in shots: _compare(key,shots[key])
 	CreatureSheets.enabled = default_enabled
-	FragmentMob._libraries.clear()
+	Creature._libraries.clear()
 	Engine.time_scale = 1.0
 	print("SHEET_COMPARE %s" % ("PASS" if differing.is_empty() else "FAIL: "+", ".join(differing)))
 	quit(0 if differing.is_empty() else 1)
@@ -110,19 +110,19 @@ func run() -> void:
 static func _texture_megabytes() -> float:
 	return Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)/MEGABYTE
 
-## Builds the plain library and every form's (FragmentMob._library, on the
+## Builds the plain library and every form's (Creature.library_of, on the
 ## main thread): "<folder> <ms> ms, <n> textures" each.
 func _build_forms() -> String:
 	# The plain one first: a form's folder is read from its data.
 	var rows: PackedStringArray = [_build_timed(SlimeMotion.DATA_ROOT)]
 	for element: String in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
 		var form_root := SlimeForm.root(SlimeMotion.DATA_ROOT,element)
-		if not FragmentMob._libraries.has(form_root): rows.append(_build_timed(form_root))
+		if not Creature._libraries.has(form_root): rows.append(_build_timed(form_root))
 	return ", ".join(rows)
 
 func _build_timed(library_root: String) -> String:
 	var began := Time.get_ticks_usec()
-	var library: Dictionary = FragmentMob._library(library_root)
+	var library: Dictionary = Creature.library_of(library_root)
 	var took := (Time.get_ticks_usec()-began)/1000.0
 	return "%s %.0f ms, %d textures" % [library_root.trim_suffix("/").get_file(),took,_textures(library.frames)]
 

@@ -252,7 +252,7 @@ func _animation(clip: String, toward: Vector3) -> String:
 ## loaded (never built here on the main thread ahead of its request).
 func _library(root: String) -> Dictionary:
 	if root.is_empty() or loader==null or not loader.loaded(root) or loader.failed(root): return {}
-	var library: Dictionary = FragmentMob._library(root)
+	var library: Dictionary = Creature.library_of(root)
 	return library if library.get("frames") is SpriteFrames and library.get("data") is Dictionary else {}
 
 ## A free sprite, a new one while the pool is below its size, or for an

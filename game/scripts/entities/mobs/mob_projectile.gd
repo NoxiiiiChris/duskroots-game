@@ -158,7 +158,7 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	# A pooled one flies again from the start.
 	age = 0.0
 	trail_in = 0.0
-	var library: Dictionary = FragmentMob._library(data_root)
+	var library: Dictionary = Creature.library_of(data_root)
 	if visual==null:
 		visual = AnimatedSprite3D.new()
 		add_child(visual)

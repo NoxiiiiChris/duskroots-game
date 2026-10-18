@@ -183,7 +183,7 @@ func _spawn(kind: String, index: int) -> FragmentMob:
 
 ## The Glimmfalter swarm, as FragmentSpawner._spawn_swarm places its moths.
 func _swarm() -> Array[FragmentMob]:
-	var data: Dictionary = FragmentMob._library(Glimmfalter.DATA_ROOT).data
+	var data: Dictionary = Creature.library_of(Glimmfalter.DATA_ROOT).data
 	var swarm := GlimmfalterSwarm.new([Vector3.ZERO,Vector3(3.0,0.0,0.0)],3,float(data.runtime.pace_mps[Glimmfalter.FLUTTER]))
 	var moths: Array[FragmentMob] = []
 	for index in range(SWARM):

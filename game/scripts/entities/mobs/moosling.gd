@@ -163,7 +163,7 @@ func _ready() -> void:
 	# Its kind's traits and its library (the one builder's, shared by every
 	# Moosling); one that cannot be shown leaves an inert body (fails closed).
 	take_spec(KIND)
-	var library := FragmentMob._library(DATA_ROOT)
+	var library := Creature.library_of(DATA_ROOT)
 	if spec==null or not LookContract.loaded(library):
 		set_physics_process(false)
 		set_process(false)

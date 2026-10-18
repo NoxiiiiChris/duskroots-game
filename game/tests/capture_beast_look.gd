@@ -108,8 +108,8 @@ static func _root_of(kind: String) -> String:
 func _look_groups() -> Array[String]:
 	var groups: Array[String] = []
 	for kind: String in KINDS:
-		if not LookContract.loaded(FragmentMob._library(_root_of(kind))): continue
-		var count: int = mini(CLIPS_SHOWN,(FragmentMob._library(_root_of(kind)).frame_maps as Dictionary).size())
+		if not LookContract.loaded(Creature.library_of(_root_of(kind))): continue
+		var count: int = mini(CLIPS_SHOWN,(Creature.library_of(_root_of(kind)).frame_maps as Dictionary).size())
 		for index in range(count): groups.append("%s:%d" % [kind,index])
 	return groups
 
@@ -118,7 +118,7 @@ func _grid(group: String) -> void:
 	items.clear()
 	var kind := group.get_slice(":",0)
 	var index := int(group.get_slice(":",1))
-	var library := FragmentMob._library(_root_of(kind))
+	var library := Creature.library_of(_root_of(kind))
 	var parts: Array = (library.frame_maps as Dictionary).keys()
 	parts.sort()
 	var part: String = parts[index*parts.size()/mini(CLIPS_SHOWN,parts.size())]

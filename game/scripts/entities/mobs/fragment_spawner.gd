@@ -96,11 +96,11 @@ static func failed(kind: String) -> bool:
 
 func plans(coord: ChunkCoord, kind: String) -> bool:
 	if str(KINDS[kind].biome).is_empty(): return false
-	return FragmentMob.library_exists(str(KINDS[kind].root)) and not plan(director.world.runtime.seed,coord,kind).is_empty()
+	return Creature.library_exists(str(KINDS[kind].root)) and not plan(director.world.runtime.seed,coord,kind).is_empty()
 
 ## Spawns the chunk's creatures of one kind.
 func spawn_kind(key: String, coord: ChunkCoord, kind: String) -> void:
-	if not FragmentMob.library_exists(str(KINDS[kind].root)): return
+	if not Creature.library_exists(str(KINDS[kind].root)): return
 	for spawn: Dictionary in plan(director.world.runtime.seed,coord,kind):
 		_spawn(key,kind,spawn)
 
@@ -127,7 +127,7 @@ func on_cave_resident(key: String, coord: ChunkCoord) -> void:
 	for spawn: Dictionary in CaveSpawns.settle(director.cave_plan,world.finds_left(),director.residents.chamber_room() if director.residents!=null else -1):
 		var kind := str(spawn.kind)
 		if not KINDS.has(kind) or CaveSpawns.chunk_of(spawn)!=Vector2i(coord.x,coord.y): continue
-		if not FragmentMob.library_exists(str(KINDS[kind].root)) or failed(kind): continue
+		if not Creature.library_exists(str(KINDS[kind].root)) or failed(kind): continue
 		if kind==Glimmfalter.KIND: _spawn_swarm(key,spawn)
 		else: _spawn(key,kind,spawn)
 
@@ -137,7 +137,7 @@ func _spawn_swarm(key: String, spawn: Dictionary) -> void:
 	# Its library is read below: a failed one stays unread (no build on the main thread).
 	if failed(Glimmfalter.KIND): return
 	var id: String = spawn.spawn_id
-	var library: Dictionary = FragmentMob._library(Glimmfalter.DATA_ROOT).data
+	var library: Dictionary = Creature.library_of(Glimmfalter.DATA_ROOT).data
 	var swarm: GlimmfalterSwarm = swarms.get(id)
 	if swarm==null:
 		swarm = GlimmfalterSwarm.new(_swarm_route(spawn),int(spawn.rng),float(library.get("runtime",{}).get("pace_mps",{}).get(Glimmfalter.FLUTTER,0.0)))

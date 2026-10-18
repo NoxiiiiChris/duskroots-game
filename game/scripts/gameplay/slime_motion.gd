@@ -198,8 +198,8 @@ func _dress() -> void:
 	if frame_reader!=null and form.halo_material!=null: frame_reader.remove(form.halo_material)
 	eye_material.next_pass = null
 	element_tint = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
-	form = SlimeForm.new(element,FragmentMob._library(DATA_ROOT).data)
-	var library: Dictionary = FragmentMob._library(SlimeForm.root(DATA_ROOT,element))
+	form = SlimeForm.new(element,Creature.library_of(DATA_ROOT).data)
+	var library: Dictionary = Creature.library_of(SlimeForm.root(DATA_ROOT,element))
 	data = library.data
 	visual.sprite_frames = library.frames
 	walker = GaitWalker.new(data,facing)

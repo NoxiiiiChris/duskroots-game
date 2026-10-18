@@ -200,7 +200,7 @@ func _physics_process(delta: float) -> void:
 func _loop_event(key: String) -> bool:
 	var times: Variant = data.get("events",{}).get(shown_clip(),{}).get(key)
 	if times==null: return false
-	var cycle := float(_library(data_root).cycle_seconds.get(shown_clip(),0.0))*1000.0
+	var cycle := float(Creature.library_of(data_root).cycle_seconds.get(shown_clip(),0.0))*1000.0
 	if cycle<=0.0: return false
 	var before := fmod(_clip_ms_before,cycle)
 	var now := fmod(clip_ms,cycle)

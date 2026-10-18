@@ -60,7 +60,7 @@ static var failed_roots: PackedStringArray = []
 
 var threaded := threads()
 ## Library root -> [build, adopt] or [build, adopt, paths] for the libraries
-## that are not a FragmentMob's: build(root) runs on a worker, adopt(root,
+## not in the Creature store: build(root) runs on a worker, adopt(root,
 ## built) on the main thread, paths(root, data) names the textures the library
 ## is built from where `frame_paths_of` does not (an Ancient's strips).
 var builders := {}
@@ -88,7 +88,7 @@ func _ready() -> void:
 ## direction. Reads its library.json on the calling thread (tests, tools):
 ## a request names them from the data its thread loaded (`frame_paths_of`).
 static func frame_paths(root: String) -> PackedStringArray:
-	if not FragmentMob.library_exists(root): return PackedStringArray()
+	if not Creature.library_exists(root): return PackedStringArray()
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+LIBRARY_FILE))
 	return frame_paths_of(root,parsed if parsed is Dictionary else {})
 
@@ -164,7 +164,7 @@ func _advance_build(root: String, library: Dictionary) -> void:
 		return
 	if int(library.generation)==CreatureLibraries.generation(root):
 		if builders.has(root): (builders[root][1] as Callable).call(root,library.built[0])
-		else: FragmentMob.adopt_library(root,library.built[0])
+		else: Creature.adopt_library(root,library.built[0])
 		# A library that loads after an earlier failure spawns again (Codex, read m).
 		failed_roots.erase(root)
 	library.built = [null]

@@ -69,10 +69,10 @@ func radius() -> float:
 ## The runtime export an element's Slime shows: its form's own folder beside
 ## the plain one (`plain_root`), or the plain one.
 static func root(plain_root: String, of_element: String) -> String:
-	var form := row(FragmentMob._library(plain_root).data,of_element)
+	var form := row(Creature.library_of(plain_root).data,of_element)
 	if form.is_empty() or bool(form.get("plain",false)): return plain_root
 	var own := plain_root.trim_suffix("/")+"_"+str(form.id)+"/"
-	return own if FragmentMob.library_exists(own) else plain_root
+	return own if Creature.library_exists(own) else plain_root
 
 static func _colour(rgb: Variant, fallback: Color) -> Color:
 	return Color8(int(rgb[0]),int(rgb[1]),int(rgb[2])) if rgb is Array and (rgb as Array).size()==3 else fallback

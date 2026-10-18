@@ -72,8 +72,6 @@ var glow_colour := Vector3.ZERO
 var glow_strength := 1.4
 ## Clips whose playback follows the ground speed -> their rate cap.
 var ground_clips: Dictionary = {}
-## library.json and SpriteFrames per creature, shared by every individual.
-static var _libraries: Dictionary = {}
 
 var player: CharacterBody3D
 var home := Vector3.ZERO
@@ -162,7 +160,7 @@ func _ready() -> void:
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
-	var library := _library(data_root)
+	var library := Creature.library_of(data_root)
 	data = library.data
 	if data.is_empty():
 		# Fails closed without its runtime export (the spawner checks first).
@@ -210,35 +208,6 @@ func _ready() -> void:
 		stride = FragmentStride.new(self,step_gap_m)
 		walker = stride.walker
 	set_state(_first_state())
-
-## Whether the runtime export of a creature exists (the spawner fails closed).
-static func library_exists(root: String) -> bool:
-	return FileAccess.file_exists(root+"library.json")
-
-static func _library(root: String) -> Dictionary:
-	if not _libraries.has(root):
-		CreatureFrameLoader.built_on_use(root)
-		_libraries[root] = build_library(root)
-		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
-	return _libraries[root]
-
-## The library of `root` is no longer owned (CreatureLibraries): dropped.
-static func _drop(root: String) -> void:
-	_libraries.erase(root)
-
-## The library of `root` from its files: touches no shared state, so
-## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
-## The one builder of the creature look part (CreatureLibraryBuilder): its
-## frames from the export's sheets where the job chose them (LookContract.
-## backend), else from its single frames; a library that fails has none.
-static func build_library(root: String) -> Dictionary:
-	return CreatureLibraryBuilder.build_library(root)
-
-## Main thread: takes a library built ahead, unless one is held already.
-static func adopt_library(root: String, entry: Variant) -> void:
-	if entry is Dictionary and not _libraries.has(root):
-		_libraries[root] = entry
-		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
 
 ## Wears `creature`'s key ramp `variant` (KeyRamp; through its look's style
 ## when it has one, applied whole).
@@ -565,7 +534,7 @@ func _apply_pivot() -> void:
 func play_loop(clip: String, ground_speed: float = -1.0) -> void:
 	if _clip!=clip or not visual.is_playing(): _start(clip)
 	if ground_speed>=0.0 and ground_clips.has(clip):
-		var cycle_seconds := float(_library(data_root).cycle_seconds.get(clip,0.0))
+		var cycle_seconds := float(Creature.library_of(data_root).cycle_seconds.get(clip,0.0))
 		var metres := float(data.get("ground_cycle_m",{}).get(clip,0.0))*size_factor
 		visual.speed_scale = clampf(ground_speed/(metres/maxf(MIN_CYCLE_SECONDS,cycle_seconds)),MIN_ANIMATION_RATE,float(ground_clips[clip])) if metres>0.0 else 1.0
 	else:

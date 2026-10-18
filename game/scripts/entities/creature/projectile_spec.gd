@@ -100,7 +100,7 @@ static func of(spec_id: String) -> ProjectileSpec:
 
 ## Whether its export exists (a throw of a spec without one makes nothing).
 func available() -> bool:
-	return not per_element() and FragmentMob.library_exists(root)
+	return not per_element() and Creature.library_exists(root)
 
 ## Whether it has an export for each element (ELEMENT_KEY in its root).
 func per_element() -> bool:
@@ -113,7 +113,7 @@ func root_for(element_id: String) -> String:
 ## Whether its export for `element_id` exists (a known element only).
 func available_for(element_id: String) -> bool:
 	if not per_element(): return available()
-	return element_id in Entity.all_elements() and FragmentMob.library_exists(root_for(element_id))
+	return element_id in Entity.all_elements() and Creature.library_exists(root_for(element_id))
 
 ## Its trail's particle preset in `element_id`.
 func trail_for(element_id: String) -> String:

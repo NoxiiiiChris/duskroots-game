@@ -191,7 +191,7 @@ func _erzknacker() -> void:
 		if beetle.shown_clip()!="feed": continue
 		feeding += 1.0/Engine.physics_ticks_per_second
 		if beetle._loop_event("spark_ms"): sparks += 1
-	var cycle := float(FragmentMob._library(Erzknacker.DATA_ROOT).cycle_seconds.feed)
+	var cycle := float(Creature.library_of(Erzknacker.DATA_ROOT).cycle_seconds.feed)
 	var per_cycle: int = (beetle.data.events.feed.spark_ms as Array).size()
 	_check(feeding>cycle and absf(float(sparks)-feeding/cycle*float(per_cycle))<=float(per_cycle),"Erzknacker: sparks fly %d times a feeding cycle (%d in %.1f s)" % [per_cycle,sparks,feeding])
 	beetle.angered = true
@@ -339,7 +339,7 @@ func _hohlspinne() -> void:
 
 func _glimmfalter() -> void:
 	var east := _east()
-	var library: Dictionary = FragmentMob._library(Glimmfalter.DATA_ROOT).data
+	var library: Dictionary = Creature.library_of(Glimmfalter.DATA_ROOT).data
 	var route: Array[Vector3] = [Vector3(80.0,0.0,0.0),Vector3(80.0,0.0,0.0)+east*3.0]
 	var swarm := GlimmfalterSwarm.new(route,3,float(library.runtime.pace_mps[Glimmfalter.FLUTTER]))
 	var moths: Array[Glimmfalter] = []
