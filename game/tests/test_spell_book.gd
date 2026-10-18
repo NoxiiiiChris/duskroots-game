@@ -10,7 +10,8 @@ extends SceneTree
 ##     be built, the element rule, the cost taken once, the cooldown, a cast
 ##     from afar, an event of plain values;
 ##   * the developer setting reaches the session and every world it opens;
-##   * the wheel: Magie opens with the switch, its lists and a spell's refusal.
+##   * the wheel: Magie opens with the switch, its lists and a spell's refusal;
+##     a release the authority refuses drops its cast there too.
 
 const TREE_SPELLS := "../tools/blender_pixel/ui/energy_tree/spells"
 const CORE_SPELLS: Array[String] = ["element_bolt"]
@@ -35,6 +36,9 @@ class FakeApp extends Node:
 class FakeCast extends RefCounted:
 	var answer := ""
 	var begun := 0
+	var heading := Vector3.RIGHT
+	func hand_point() -> Vector3:
+		return Vector3.ZERO
 	func ready_for(_spec: SpellSpec, _toward: Vector3) -> String:
 		return answer
 	func begin(_spec: SpellSpec, _toward: Vector3, _release: Callable) -> bool:
@@ -257,6 +261,18 @@ func _check_wheel() -> void:
 			"the element %s has a name and a disc" % id)
 	check(AbilityIcons.has(ModeWheelHud.layer_disc(ModeWheel.SPELLS,"flame")) and AbilityIcons.has(ModeWheelHud.layer_disc(ModeWheel.ELEMENT,"flame")),
 		"both Magie layers have a disc")
+	# A release the authority refuses ends the cast there too (the ults
+	# session, 2026-10-18: a refused charge stayed busy for good).
+	var spells: SpellAuthority = app.session.world.spells
+	spells.unlocked = true
+	var charge := spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT)
+	app.session.world.positions[ACTOR] = Vector3(SpellAuthority.MAX_ORIGIN_OFFSET_M+5.0,0.0,0.0)
+	if charge.ok: tool.magic._release("right",SpellKinds.of(SpellBook.spec("discharge")),charge.cast)
+	app.session.world.positions[ACTOR] = Vector3.ZERO
+	check(charge.ok and not spells.holding(ACTOR,int(charge.cast.id)) and spells.held(ACTOR)==0.0
+		and spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT).get("reason","")!=SpellAuthority.REFUSED_BUSY,
+		"a refused release drops its charge: the next cast is not refused as busy")
+	spells.unlocked = false
 	app.get_parent().remove_child(app)
 	app.free()
 

@@ -109,6 +109,9 @@ func _check_pool() -> void:
 	var material := hit[0].material_override as ShaderMaterial if hit.size()==1 else null
 	check(material!=null and material.shader==SpellSprites.SHADER and int(material.get_shader_parameter("depth_mode"))==SpellSprites.Depth.GROUNDED
 		and material.get_shader_parameter("frame_texture") is Texture2D,"unshaded, sorted at its base, reading the frame shown")
+	# User 2026-10-16: everything drawn in the world goes with the views.
+	check(hit.size()==1 and hit[0].has_meta(CutawayPieces.FOLLOWED_META) and (hit[0].get_meta(CutawayPieces.FOOT_META) as Vector3).is_equal_approx(Vector3.ZERO),
+		"it goes with the cave and home cuts and the Riss-Sog by its place")
 	check(not sprites.play(impact,"nothing",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT) and not sprites.play("","hit",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT),
 		"a missing clip or no library plays nothing")
 	if hit.size()==1: hit[0].animation_finished.emit()

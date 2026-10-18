@@ -29,10 +29,16 @@ const float HALO_FAR_COVER = 0.12;
 const float RING_HEART = 0.4;
 const float RING_GLOW = 0.75;
 
+// The ground the lightning goes with in the cave and home cuts, the depth views and the Riss-Sog
+// (user 2026-10-16: everything drawn in the world goes with the views): a strike's ground under its
+// end, a crackle's caster's feet (SpellLightning.foot; the node itself stands at the origin, its
+// vertices are world points).
+uniform vec3 piece_foot = vec3(0.0);
+
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 
 void fragment() {
-	if (sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	if (piece_discards(piece_foot, FRAGCOORD.xy, false)) discard;
 	float half_width = max(UV2.y, texel);
 	// Whole texels from the strip's middle (UV.y: signed metres across), as a share of its half.
 	float across = (floor(abs(UV.y) / texel) + 0.5) * texel / half_width;

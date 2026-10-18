@@ -88,8 +88,12 @@ bool on_arc(vec3 n, float beat, int k, float width) {
 	return abs(dot(n, axis) - jag * 2.0 * ARC_JAG) < width;
 }
 
+// How far under the bubble's centre its ground lies (m): the shield's figure stands under it, the
+// dome's centre is on the ground. It goes with the views by that ground (piece_discards).
+uniform float foot_below = 0.0;
+
 void fragment() {
-	if (sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	if (piece_discards(NODE_POSITION_WORLD - vec3(0.0, foot_below, 0.0), FRAGCOORD.xy, false)) discard;
 	// The texel this fragment falls in, round the bubble's centre in the view plane.
 	vec2 from_centre = VERTEX.xy - NODE_POSITION_VIEW.xy;
 	vec2 texel_id = floor(from_centre / texel);

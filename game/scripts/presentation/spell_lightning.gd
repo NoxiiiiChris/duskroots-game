@@ -117,6 +117,13 @@ var ground_y := NAN
 var ring_to := RING_RADIUS.y
 ## Its own light (none for the many small ones: the light budget).
 var light: OmniLight3D
+## How many bright beats a crackle has shown (its sound pulses with them).
+var flashes := 0
+## The ground it goes with in the cave and home cuts, the depth views and
+## the Riss-Sog (its shader's piece cut; user 2026-10-16): a strike's ground
+## under its end, a crackle's under its point until its owner says where it
+## stands (the caster's feet).
+var foot := Vector3.ZERO
 var _left := STRIKE_SECONDS
 var _beat_left := 0.0
 var _beat := 0
@@ -135,6 +142,7 @@ static func strike(parent: Node3D, from_point: Vector3, to_point: Vector3, eleme
 	bolt.to = to_point
 	bolt.ground_y = ground
 	bolt.ring_to = ring
+	bolt.foot = Vector3(to_point.x,ground,to_point.z) if not is_nan(ground) else to_point
 	parent.add_child(bolt)
 	bolt._jump()
 	if not is_nan(ground): bolt._puff(Vector3(to_point.x,ground,to_point.z),DUST,DUST_SCALE,DUST_STRENGTH)
@@ -148,6 +156,7 @@ static func crackling(parent: Node3D, at: Vector3, element_id: String, shell_rad
 	arcs.crackle = true
 	arcs.from = at
 	arcs.shell = shell_radius
+	arcs.foot = at-Vector3.UP*shell_radius
 	parent.add_child(arcs)
 	arcs._jump()
 	return arcs
@@ -202,6 +211,7 @@ func _jump() -> void:
 	var strips: Array = []
 	if crackle:
 		bright = 0.0 if _random.randf()<CRACKLE_DARK else CRACKLE_BRIGHT+CRACKLE_GROW*share
+		if bright>0.0: flashes += 1
 		_bolts.clear()
 		for arc in range(ARCS):
 			var way := Vector3(_random.randf_range(-1.0,1.0),_random.randf_range(ARC_RISE.x,ARC_RISE.y),_random.randf_range(-1.0,1.0)).normalized()
@@ -225,6 +235,7 @@ func _jump() -> void:
 		if light!=null: light.global_position = from.lerp(to,0.5)
 		_was_bright = bright
 	_material.set_shader_parameter("life",bright)
+	_material.set_shader_parameter("piece_foot",foot)
 	if light!=null: EffectLights.want(light,LIGHT_ENERGY*bright)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)

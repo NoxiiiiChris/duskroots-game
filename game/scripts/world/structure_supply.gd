@@ -130,7 +130,7 @@ func prune_echoes() -> Array[Dictionary]:
 ## actor is trusted on it (not a village's), nearest first.
 func feeding_chests(actor: String, feet: Variant) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if not feet is Vector3: return result
+	if released() or not feet is Vector3: return result
 	var core := auth.plot_at(TerrainEdits.column_at((feet as Vector3).x,(feet as Vector3).z))
 	if core.is_empty() or str(core.owner).begins_with("village:") or not auth.trusted(actor,core): return result
 	for chest: Dictionary in auth.layer.chests():
@@ -141,15 +141,23 @@ func feeding_chests(actor: String, feet: Variant) -> Array[Dictionary]:
 			<(Vector2(b.column)+Vector2(0.5,0.5)).distance_squared_to(at/TerrainEdits.COLUMN_METRES))
 	return result
 
+## True once the world closed (StructureAuthority.release): the reads
+## (feeding_chests, chest_stock, available) then answer that nothing is held,
+## so a reader left over for a frame fails closed.
+func released() -> bool:
+	return auth==null
+
 ## The matter in `actor`'s feeding chests: {material: amount}.
 func chest_stock(actor: String) -> Dictionary:
 	var result := {}
+	if released(): return result
 	for chest: Dictionary in feeding_chests(actor,auth.terrain.actor_position.call(actor)):
 		for id: String in chest.data.matter: result[id] = int(result.get(id,0))+int(chest.data.matter[id])
 	return result
 
 ## What `actor` can build with: the matter memory plus its feeding chests.
 func available(actor: String, id: String) -> int:
+	if released(): return 0
 	return int(auth.amount_of.call(actor,id))+int(chest_stock(actor).get(id,0))
 
 ## Moves `amounts` from the feeding chests into the actor's memory (fusion

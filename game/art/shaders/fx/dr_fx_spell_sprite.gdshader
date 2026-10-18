@@ -13,6 +13,7 @@ render_mode unshaded, cull_disabled, specular_disabled;
 
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 
 const int UPRIGHT = 0;
 const int GROUNDED = 1;
@@ -24,12 +25,17 @@ uniform float texel_world = 0.0;   // world metres of a texel upright (the colum
 uniform int depth_mode = 0;
 uniform int column_scan = 0;
 uniform float depth_bias = 0.0;
+// The ground it goes with in the views (SpellSprites._stand; user 2026-10-16: everything drawn in
+// the world goes with the cave and home cuts, the depth views and the Riss-Sog): thinned on their
+// rasters as one piece by that ground.
+uniform vec3 piece_foot = vec3(0.0);
 
 void vertex() {
 	DR_SPRITE_WORLD_VERTEX
 }
 
 void fragment() {
+	if (piece_discards(piece_foot, FRAGCOORD.xy, false)) discard;
 	vec4 c = texture(frame_texture, UV);
 	ALBEDO = c.rgb;
 	ALPHA = c.a;
