@@ -114,6 +114,28 @@ func strike(magic: RiftToolMagic, fields: Dictionary) -> void:
 	var impacts := WorldImpacts.dealing(magic.tool)
 	if impacts!=null: impacts.strike(fields)
 
+## Runs `action` after `seconds` of play, as long as the caster's world is
+## still the one it was cast in (`later`).
+func after(magic: RiftToolMagic, seconds: float, action: Callable) -> void:
+	var world: Node3D = magic.tool.world if magic.tool!=null else null
+	later(world,seconds,func() -> void:
+		if magic.tool!=null and magic.tool.world==world: action.call())
+
+## Runs `action` after `seconds` of `world`'s physics ticks: a timer under the
+## world, so the world's pause holds it (App.set_world_paused disables the
+## world, the tree is not paused) and a world that goes takes it along.
+static func later(world: Node, seconds: float, action: Callable) -> void:
+	if world==null or not world.is_inside_tree(): return
+	var timer := Timer.new()
+	timer.one_shot = true
+	timer.wait_time = seconds
+	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	timer.timeout.connect(func() -> void:
+		timer.queue_free()
+		action.call())
+	world.add_child(timer)
+	timer.start()
+
 ## A burst of `preset` particles in `element`'s colours at `at`.
 func burst(magic: RiftToolMagic, at: Vector3, element: String, preset: String, scale: float) -> void:
 	var footfalls := Footfalls.of(magic.tool)

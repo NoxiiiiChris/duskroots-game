@@ -1,0 +1,383 @@
+class_name SpellSprites
+extends Node3D
+## The spells' effect clips in the world (spells v1, package 3:
+## Documentation/plan/spells.md §5, docs/pipeline/README.md "Spell effects"):
+## a bolt's launch burst at the hand, the puffs of its trail set down along
+## its way, its half-transparent aura just behind the core, its impact and
+## ground mark where it breaks, and Erdstoß's spike clusters. Each is a clip
+## of a creature-format library (FragmentMob's frames, asked for ahead
+## through CreatureFrameLoader by the spell's kind) played once on a pooled
+## sprite; a library that is not loaded shows nothing (presentation only,
+## never a stall, never a hit decided here). One per world (`of`): it
+## processes on its own, so a panel or a mode change does not freeze a bolt's
+## aura, and it goes with its world.
+##
+## Pattern (GodotPrompter particles-vfx): pooled AnimatedSprite3D flipbooks.
+## Rejected: GPUParticles flipbooks (the game's one particle engine is
+## PixelParticles; GPU particles need their own warm-up in the Compatibility
+## renderer). The frames carry their own tones and light, so they are drawn
+## unshaded like the bolt's core (dr_fx_spell_sprite, with the sprite depth
+## rule); a library with fire_heats (the flame's) wears the flame elemental's
+## fire pair instead: unlit heats that flicker, see-through rims (user
+## 2026-10-17: the flame's mark burns like the elemental's ground fire).
+
+## How a clip takes its depth (dr_fx_spell_sprite's depth_mode): standing in
+## the air, rising from the ground (sorts at its base), lying on the ground.
+enum Depth {UPRIGHT, GROUNDED, FLAT}
+
+const SHADER := preload("res://art/shaders/fx/dr_fx_spell_sprite.gdshader")
+const NODE_NAME := "SpellSprites"
+## The impact libraries' eruption clip (their mark is runtime.mark_clip).
+const HIT_CLIP := "hit"
+## At most this many sprites at once. A puff that finds none is left out;
+## an impact, a mark or a spike takes the oldest puff's sprite.
+const MAX_SPRITES := 96
+## The aura stands this far behind the core, away from the camera, so the
+## opaque core covers it (m).
+const AURA_BEHIND_M := 0.03
+## The effects stand on their anchor with no body round it (dr_sprite_depth).
+const DEPTH_RADIUS := 0.0
+## What the ground is for an impact, a mark or a spike, and how far above
+## the point asked the probe starts (a break right on the ground).
+const GROUND_MASK := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES
+const GROUND_LIFT_M := 0.05
+## How much deeper than its flash height (runtime.hit_height_m) the ground
+## may lie under a break for the impact and mark to show (m); deeper, over a
+## gorge, only the bolt's particles show (user 2026-10-17).
+const GROUND_SLACK_M := 1.3
+## The world's beat (ms): a burning mark burns over its leading poses of one
+## beat each, before its first held pose.
+const BEAT_MS := 100
+## The light of a burning mark (range m, energy, height; what glows gives
+## real light).
+const BURN_LIGHT_RANGE := 2.0
+const BURN_LIGHT_ENERGY := 0.8
+const BURN_LIGHT_HEIGHT := 0.3
+## Meta keys of a pooled sprite: its plain material, its fire pair, its light.
+const PLAIN_META := &"spell_plain"
+const FIRE_META := &"spell_fire"
+const LIGHT_META := &"spell_light"
+
+var loader: CreatureFrameLoader
+var _free: Array[AnimatedSprite3D] = []
+var _made := 0
+## Puffs playing, oldest first (the first given up when the pool is full).
+var _puffs: Array[AnimatedSprite3D] = []
+## Clips that start later: {in, root, clip, at, toward, depth, essential}.
+var _waiting: Array[Dictionary] = []
+## Bolts followed: {bolt, root, impact, heading, aura, last, left, step,
+## clips, next, broke (its handler on the bolt's retired)}.
+var _bolts: Array[Dictionary] = []
+## Burning marks' lights: {light, left}.
+var _burns: Array[Dictionary] = []
+
+## The one of `world` (made on first use), reading libraries through
+## `frame_loader`; null without a world.
+static func of(world: Node3D, frame_loader: CreatureFrameLoader) -> SpellSprites:
+	if world==null: return null
+	var found := world.get_node_or_null(NODE_NAME) as SpellSprites
+	if found==null:
+		found = SpellSprites.new()
+		found.name = NODE_NAME
+		world.add_child(found)
+	found.loader = frame_loader
+	return found
+
+## Plays `clip` of the library `root` once with its pivot at `at`, facing
+## `toward`, with `depth`; `delay` seconds later when given. A clip that is
+## not `essential` (a puff) is left out when the pool is full. False when it
+## cannot play (its library not loaded, the clip missing, no sprite).
+func play(root: String, clip: String, at: Vector3, toward: Vector3, depth: Depth, essential: bool = true, delay: float = 0.0) -> bool:
+	if delay>0.0:
+		if not _ready_clip(root,clip,toward): return false
+		_waiting.append({"in":delay,"root":root,"clip":clip,"at":at,"toward":toward,"depth":depth,"essential":essential})
+		return true
+	return _start(root,clip,at,toward,depth,essential,false)!=null
+
+## Sends `bolt` off (just fired along `heading`, its look the library
+## `root`) and follows it until it breaks: its launch burst where it leaves
+## the hand, its aura just behind the core, a puff of its trail every
+## trail_step_m of its way, the forms in turn (user 2026-10-17), and where it
+## breaks the impact and mark of the library `impact_root` on the ground
+## below, when the ground lies near (over a gorge only its particles show).
+func follow(bolt: ElementBolt, root: String, impact_root: String, heading: Vector3) -> void:
+	var library := _library(root)
+	if bolt==null or library.is_empty(): return
+	var runtime: Dictionary = library.data.get("runtime",{})
+	var clips: Array = runtime.get("trail_clips",[])
+	var entry := {"bolt":bolt,"root":root,"impact":impact_root,"heading":heading,"aura":null,"last":bolt.global_position,
+		"step":float(runtime.get("trail_step_m",0.0)),"clips":clips,"next":0}
+	entry.left = entry.step
+	var launch := str(runtime.get("launch_clip",""))
+	if not launch.is_empty(): play(root,launch,bolt.global_position,heading,Depth.UPRIGHT)
+	var aura := str(runtime.get("aura_clip",""))
+	if not aura.is_empty():
+		# Essential: no impact takes the sprite of an aura still flying.
+		var sprite := _start(root,aura,bolt.global_position,heading,Depth.UPRIGHT,true,true)
+		if sprite!=null: sprite.modulate.a = float(runtime.get("aura_alpha",1.0))
+		entry.aura = sprite
+	entry.broke = _broke.bind(entry)
+	bolt.retired.connect(entry.broke,CONNECT_ONE_SHOT)
+	_bolts.append(entry)
+
+## The ground's height under `at` between `above` over it and `below` under
+## it (m), or NAN where there is none.
+func ground_at(at: Vector3, above: float, below: float) -> float:
+	if not is_inside_tree(): return NAN
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*above,at-Vector3.UP*below,GROUND_MASK))
+	return float((hit.position as Vector3).y) if not hit.is_empty() else NAN
+
+## Sprites playing now (tests, the count run).
+func playing() -> int:
+	return _made-_free.size()
+
+## Its world goes: every follow lets go of its bolt and handler (an entry
+## and its handler hold each other), nothing waits any more.
+func _exit_tree() -> void:
+	for entry: Dictionary in _bolts.duplicate(): _end_follow(entry)
+	_waiting.clear()
+	for burn: Dictionary in _burns.duplicate(): _end_burn(burn)
+
+func _process(delta: float) -> void:
+	for wait: Dictionary in _waiting.duplicate():
+		wait.in = float(wait.in)-delta
+		if float(wait.in)>0.0: continue
+		_waiting.erase(wait)
+		_start(str(wait.root),str(wait.clip),wait.at,wait.toward,wait.depth,bool(wait.essential),false)
+	var behind := _behind()
+	for entry: Dictionary in _bolts.duplicate():
+		var bolt: Variant = entry.bolt
+		if not is_instance_valid(bolt) or not (bolt as Node3D).visible:
+			_end_follow(entry)
+			continue
+		var now: Vector3 = (bolt as Node3D).global_position
+		var aura: Variant = entry.aura
+		if is_instance_valid(aura): (aura as Node3D).global_position = now+behind
+		_trail(entry,now)
+	for burn: Dictionary in _burns.duplicate():
+		burn.left = float(burn.left)-delta
+		if float(burn.left)<=0.0 or not is_instance_valid(burn.light): _end_burn(burn)
+
+## Puffs along the way since the last frame, every `step` metres.
+func _trail(entry: Dictionary, now: Vector3) -> void:
+	var last: Vector3 = entry.last
+	entry.last = now
+	var step := float(entry.step)
+	var clips: Array = entry.clips
+	if step<=0.0 or clips.is_empty(): return
+	var way := now-last
+	var length := way.length()
+	var left := float(entry.left)-length
+	while left<=0.0:
+		var at := now-way.normalized()*(-left) if length>0.0 else now
+		play(str(entry.root),str(clips[int(entry.next)%clips.size()]),at,entry.heading,Depth.UPRIGHT,false)
+		entry.next = int(entry.next)+1
+		left += step
+	entry.left = left
+
+## The bolt of `entry` broke (ElementBolt.retired): its impact and its mark
+## on the ground below the break.
+func _broke(bolt: ElementBolt, entry: Dictionary) -> void:
+	_end_follow(entry)
+	var library := _library(str(entry.impact))
+	if library.is_empty(): return
+	var runtime: Dictionary = library.data.get("runtime",{})
+	var at := bolt.global_position
+	var ground := ground_at(at,GROUND_LIFT_M,float(runtime.get("hit_height_m",0.0))+GROUND_SLACK_M)
+	if is_nan(ground): return
+	var spot := Vector3(at.x,ground,at.z)
+	play(str(entry.impact),HIT_CLIP,spot,entry.heading,Depth.GROUNDED)
+	var mark := str(runtime.get("mark_clip",""))
+	if not mark.is_empty(): play(str(entry.impact),mark,spot,entry.heading,Depth.FLAT)
+
+func _end_follow(entry: Dictionary) -> void:
+	_bolts.erase(entry)
+	# A follow that ends without the break (the bolt freed or hidden) leaves no handler behind.
+	var bolt: Variant = entry.bolt
+	var broke: Callable = entry.get("broke",Callable())
+	if broke.is_valid() and is_instance_valid(bolt) and (bolt as ElementBolt).retired.is_connected(broke): (bolt as ElementBolt).retired.disconnect(broke)
+	# The handler holds the entry: let go of it, so neither keeps the other.
+	entry.erase("broke")
+	var aura: Variant = entry.aura
+	if is_instance_valid(aura): _give_back(aura)
+	entry.aura = null
+
+## The point just behind a core, away from the camera.
+func _behind() -> Vector3:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	return -camera.global_basis.z*AURA_BEHIND_M if camera!=null else Vector3.ZERO
+
+func _start(root: String, clip: String, at: Vector3, toward: Vector3, depth: Depth, essential: bool, see_through: bool) -> AnimatedSprite3D:
+	if not _ready_clip(root,clip,toward): return null
+	var library := _library(root)
+	var data: Dictionary = library.data
+	var sprite := _take(essential)
+	if sprite==null: return null
+	var frame_size: Array = data.frame_size
+	var pivot: Array = data.pivot
+	sprite.sprite_frames = library.frames
+	sprite.pixel_size = float(data.pixel_size)
+	sprite.offset = Vector2(-float(pivot[0]),-(float(frame_size[1])-float(pivot[1])))
+	sprite.global_position = at
+	sprite.modulate = Color.WHITE
+	var runtime: Dictionary = data.get("runtime",{})
+	if see_through:
+		sprite.material_override = null
+		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	elif runtime.has(AncientLook.FIRE_HEATS_KEY):
+		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sprite.material_override = _fire_material(sprite,runtime,depth,float(data.pixel_size))
+	else:
+		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sprite.material_override = _plain_material(sprite,depth,float(data.pixel_size))
+	sprite.visible = true
+	sprite.play(_animation(clip,toward))
+	_show_frame(sprite)
+	if not essential: _puffs.append(sprite)
+	if clip==str(runtime.get("mark_clip","")) and runtime.has(AncientLook.FIRE_HEATS_KEY): _burn(sprite,data,clip)
+	return sprite
+
+## Whether `clip` of `root` can play facing `toward` now.
+func _ready_clip(root: String, clip: String, toward: Vector3) -> bool:
+	var library := _library(root)
+	if library.is_empty(): return false
+	var data: Dictionary = library.data
+	if not (data.get("frame_size") is Array and data.get("pivot") is Array and data.has("pixel_size")): return false
+	return (library.frames as SpriteFrames).has_animation(_animation(clip,toward))
+
+func _animation(clip: String, toward: Vector3) -> String:
+	return clip+"_"+OctantFacing.from_world(Vector3(toward.x,0.0,toward.z),"south")
+
+## The loaded library of `root` ({frames, data}), or {} while it is not
+## loaded (never built here on the main thread ahead of its request).
+func _library(root: String) -> Dictionary:
+	if root.is_empty() or loader==null or not loader.loaded(root) or loader.failed(root): return {}
+	var library: Dictionary = FragmentMob._library(root)
+	return library if library.get("frames") is SpriteFrames and library.get("data") is Dictionary else {}
+
+## A free sprite, a new one while the pool is below its size, or for an
+## `essential` clip the oldest puff's; null when there is none.
+func _take(essential: bool) -> AnimatedSprite3D:
+	if not _free.is_empty(): return _free.pop_back()
+	if _made<MAX_SPRITES: return _make()
+	if essential and not _puffs.is_empty():
+		_give_back(_puffs.front())
+		return _free.pop_back()
+	return null
+
+func _make() -> AnimatedSprite3D:
+	var sprite := AnimatedSprite3D.new()
+	sprite.top_level = true
+	sprite.centered = false
+	sprite.scale = CardinalFacing.UPRIGHT_SCALE
+	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.shaded = false
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sprite.visible = false
+	add_child(sprite)
+	sprite.frame_changed.connect(_show_frame.bind(sprite))
+	sprite.animation_finished.connect(_give_back.bind(sprite))
+	_made += 1
+	return sprite
+
+func _give_back(sprite: AnimatedSprite3D) -> void:
+	if not is_instance_valid(sprite) or not sprite.visible: return
+	sprite.stop()
+	sprite.visible = false
+	# A resting sprite keeps no library alive (CreatureLibraries may let it go).
+	sprite.sprite_frames = null
+	for key: StringName in [PLAIN_META,FIRE_META]:
+		var material: ShaderMaterial = _meta(sprite,key)
+		while material!=null:
+			material.set_shader_parameter("frame_texture",null)
+			material = material.next_pass as ShaderMaterial
+	_puffs.erase(sprite)
+	for burn: Dictionary in _burns.duplicate():
+		if burn.light==_meta(sprite,LIGHT_META): _end_burn(burn)
+	_free.append(sprite)
+
+## A pooled sprite's material or light kept under `key`, or null (get_meta
+## with a null default reports a missing key as an error).
+func _meta(sprite: AnimatedSprite3D, key: StringName) -> Variant:
+	return sprite.get_meta(key) if sprite.has_meta(key) else null
+
+## The shaders read the frame shown (a sheet's cell: its page's texels).
+func _show_frame(sprite: AnimatedSprite3D) -> void:
+	var material := sprite.material_override as ShaderMaterial
+	if material==null or sprite.sprite_frames==null or not sprite.sprite_frames.has_animation(sprite.animation): return
+	var texture := sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
+	if texture==null: return
+	var page: Texture2D = (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
+	var texel := Vector2(1.0/page.get_width(),1.0/page.get_height()) if page!=null else Vector2.ONE
+	while material!=null:
+		material.set_shader_parameter("frame_texture",texture)
+		material.set_shader_parameter("texel_size",texel)
+		material = material.next_pass as ShaderMaterial
+
+func _plain_material(sprite: AnimatedSprite3D, depth: Depth, pixel_size: float) -> ShaderMaterial:
+	var material: ShaderMaterial = _meta(sprite,PLAIN_META)
+	if material==null:
+		material = ShaderMaterial.new()
+		material.shader = SHADER
+		sprite.set_meta(PLAIN_META,material)
+	_set_depth(material,depth,pixel_size)
+	material.set_shader_parameter("depth_mode",int(depth))
+	return material
+
+## The flame elemental's fire pair (AncientLook: the lit pass with its
+## see-through rims in a blended pass after it) in the library's heats.
+func _fire_material(sprite: AnimatedSprite3D, runtime: Dictionary, depth: Depth, pixel_size: float) -> ShaderMaterial:
+	var lit: ShaderMaterial = _meta(sprite,FIRE_META)
+	if lit==null:
+		lit = ShaderMaterial.new()
+		lit.shader = AncientLook.FIRE_SHADER
+		var fringe := ShaderMaterial.new()
+		fringe.shader = AncientLook.FIRE_FRINGE_SHADER
+		lit.next_pass = fringe
+		sprite.set_meta(FIRE_META,lit)
+	var heats := PackedVector3Array()
+	for heat: Variant in runtime[AncientLook.FIRE_HEATS_KEY]:
+		if heat is Array and (heat as Array).size()>=3: heats.append(Vector3(heat[0],heat[1],heat[2]))
+	var count := mini(heats.size(),AncientLook.FIRE_SHADER_HEATS)
+	var hottest := heats[count-1] if count>0 else Vector3.ZERO
+	heats.resize(AncientLook.FIRE_SHADER_HEATS)
+	for material: ShaderMaterial in [lit,lit.next_pass]:
+		material.set_shader_parameter("fire_count",count)
+		material.set_shader_parameter("fire_heats",heats)
+		material.set_shader_parameter("fire_glow",float(runtime.get("fire_glow",1.0)))
+		material.set_shader_parameter("fire_fringe",true)
+		# The hottest heat is the glowing heart (dr_creature_fire_glow).
+		material.set_shader_parameter("crack_colour",hottest)
+		material.set_shader_parameter("ground_depth",depth==Depth.GROUNDED)
+		material.set_shader_parameter("flat_depth",depth==Depth.FLAT)
+		_set_depth(material,depth,pixel_size)
+	return lit
+
+func _set_depth(material: ShaderMaterial, depth: Depth, pixel_size: float) -> void:
+	material.set_shader_parameter("depth_radius",DEPTH_RADIUS)
+	material.set_shader_parameter("depth_bias",AncientLook.FX_DEPTH_BIAS if depth!=Depth.UPRIGHT else 0.0)
+	material.set_shader_parameter("column_scan",AncientLook.FX_COLUMN_SCAN if depth==Depth.GROUNDED else 0)
+	material.set_shader_parameter("texel_world",CardinalFacing.upright_metres(1.0,pixel_size))
+
+## A burning mark gives light while it burns: its leading poses of one beat.
+func _burn(sprite: AnimatedSprite3D, data: Dictionary, clip: String) -> void:
+	var timing: Array = data.get("timing_ms",{}).get(clip,[])
+	var beats := 0
+	while beats<timing.size() and int(timing[beats])==BEAT_MS: beats += 1
+	if beats==0: return
+	var light: OmniLight3D = _meta(sprite,LIGHT_META)
+	if light==null:
+		light = OmniLight3D.new()
+		light.omni_range = BURN_LIGHT_RANGE
+		light.shadow_enabled = false
+		light.position = Vector3.UP*BURN_LIGHT_HEIGHT
+		sprite.add_child(light)
+		sprite.set_meta(LIGHT_META,light)
+	light.light_color = RiftFx.style(str(data.get("element",""))).mid
+	EffectLights.want(light,BURN_LIGHT_ENERGY)
+	_burns.append({"light":light,"left":beats*BEAT_MS/1000.0})
+
+func _end_burn(burn: Dictionary) -> void:
+	_burns.erase(burn)
+	if is_instance_valid(burn.light): EffectLights.want(burn.light,0.0)

@@ -6,37 +6,40 @@ extends InstantSpell
 ## refused (art fails closed); its library is asked for ahead, owned by the
 ## caster's tool, and a bolt flies only once it is loaded and one of the pool
 ## is free. The pool is made when the spell is first prepared, never at a
-## contact frame (spells.md §7.1).
+## contact frame (spells.md §7.1). Its launch burst, aura, trail puffs, impact
+## and ground mark (package 3, user 2026-10-17) are SpellSprites' clips of its
+## own library and of the element's impact library, asked for beside it.
 
 ## Bolts of a caster's pool: at most this many fly at once.
 const POOL := 8
 ## Who owns the bolt's library while the tool may cast it (CreatureLibraries).
 const LIBRARY_ROLE := "spell_bolt"
+## The element's impact library (its eruption and ground mark where a bolt
+## breaks) and who owns it.
+const IMPACT_ROOT := "res://assets/runtime/spells/impact_%s/v1/"
+const IMPACT_ROLE := "spell_impact"
 
 func blocked(_magic: RiftToolMagic, element: String) -> String:
 	return "" if ElementBolt.available(spec.element_for(element)) else DuskrootLocale.t("SPELL_NO_ART")
 
 func ready(magic: RiftToolMagic, element: String) -> bool:
-	var root := ElementBolt.root_of(spec.element_for(element))
-	var loader := CreatureFrameLoader.of(magic.tool.app)
-	if magic.bolt_library!=root or not loader.loaded(root) or loader.failed(root): return false
+	if not magic.library_ready(LIBRARY_ROLE,ElementBolt.root_of(spec.element_for(element))): return false
 	return magic.bolts.any(func(bolt: ElementBolt) -> bool: return is_instance_valid(bolt) and not bolt.visible)
 
 func prepare(magic: RiftToolMagic, element: String) -> void:
 	var element_id := spec.element_for(element)
 	if not ElementBolt.available(element_id): return
 	if magic.bolts.size()<POOL or not is_instance_valid(magic.bolts[0]): _fill_pool(magic)
-	var root := ElementBolt.root_of(element_id)
-	if magic.bolt_library==root: return
-	if not magic.bolt_library.is_empty(): CreatureLibraries.disown(magic.bolt_library,magic.tool,LIBRARY_ROLE)
-	magic.bolt_library = root
-	var roots: Array[String] = [root]
-	CreatureFrameLoader.of(magic.tool.app).request(roots,func() -> void: pass,magic.tool,LIBRARY_ROLE)
+	magic.own_library(LIBRARY_ROLE,ElementBolt.root_of(element_id))
+	magic.own_library(IMPACT_ROLE,IMPACT_ROOT % element_id)
 
 func release(magic: RiftToolMagic, _cast: Dictionary, release: Dictionary) -> void:
 	for bolt: ElementBolt in magic.bolts:
 		if is_instance_valid(bolt) and not bolt.visible:
-			bolt.fire(magic.tool.app.player,release.from,release.heading,spec,str(release.element))
+			var element := str(release.element)
+			bolt.fire(magic.tool.app.player,release.from,release.heading,spec,element)
+			var sprites := magic.sprites()
+			if sprites!=null: sprites.follow(bolt,ElementBolt.root_of(element),IMPACT_ROOT % element,release.heading)
 			return
 
 ## The pool's bolts, hidden and still, under the tool's world (again after a
