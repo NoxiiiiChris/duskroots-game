@@ -1,7 +1,8 @@
 class_name ChargedSpell
 extends Spell
 ## A spell held to charge and released (spells.md §2): nothing is paid at its
-## start; while it is held lightning crackles at the hands; letting go plays
+## start; while it is held lightning crackles at the hands and the charge's
+## runes light up at the feet (user 2026-10-18); letting go plays
 ## the release clip, and the release pays by the share it was charged
 ## (min_share at least: an early release is a weaker shot, user 2026-10-16)
 ## and starts its cooldown. Subclass: LineSpell.
@@ -23,7 +24,8 @@ func settle_release(spells: SpellAuthority, world: DuskrootWorld, actor: String,
 func hold_frame(magic: RiftToolMagic, cast: Dictionary, _delta: float) -> void:
 	var spells := magic.authority()
 	if spells==null: return
-	magic.fx.charge(magic.body().hand_point(),spec.charge_share(spells.held(magic.tool.actor())),str(cast.element))
+	magic.fx.charge(magic.body().hand_point(),magic.tool.app.player.global_position,spec.charge_share(spells.held(magic.tool.actor())),
+		spec.value("min_share"),str(cast.element))
 
 func ended(magic: RiftToolMagic, _cast: Dictionary, _how: End) -> void:
 	magic.fx.end_charge()

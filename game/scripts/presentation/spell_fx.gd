@@ -1,20 +1,28 @@
 class_name SpellFx
 extends RefCounted
 ## What casting shows beside the body (spells v1, Documentation/plan/spells.md
-## §5; the user's look of 2026-10-17): lightning crackling at the hands while
-## a charge is held and the discharge striking as procedural rift lightning
-## (SpellLightning), the Rissschild as a bubble round the whole figure that
-## floats just above the ground (user 2026-10-18) and bursts from its hit, and
-## Glutatem breathed as the shader fire of
-## the flame elemental (ElementalFireCard, effect BREATH), and Bruchwelle as a
-## mix (user 2026-10-18): a thick rift bolt from above, a dome over its circle
-## that flashes and bursts, its ring running out to the rim. Rift energy is
-## geometry with pixel-quantised shaders; what glows gives real light through
-## EffectLights. Presentation only: nothing here decides a hit. One per
-## caster (RiftToolMagic).
+## §5; the user's looks of 2026-10-17/18):
+##   * a charge: lightning crackling at the hand and five rune segments at the
+##     feet lighting up in turn (the first stands for the least share a
+##     release gives), all flashing once it is full;
+##   * the discharge: real rift lightning (SpellLightning);
+##   * the Rissschild: a bubble round the whole figure floating just above the
+##     ground, lightning veins on it and arcs crackling out of it, the air
+##     behind the figure shimmering; it bursts from its hit;
+##   * Bruchwelle: a bolt from above into its target with its ring running out
+##     to the rim, a pressure wave opening over the circle and a hail of
+##     bolts striking inside it, dust breaking up round the rim;
+##   * Glutatem: the shader fire of the flame elemental (ElementalFireCard,
+##     effect BREATH) until its flipbooks come.
+## Rift energy is geometry with pixel-quantised shaders; what glows gives real
+## light through EffectLights (the many small bolts give none: the light
+## budget). Presentation only: nothing here decides a hit. One per caster
+## (RiftToolMagic).
 
 const SHIELD_SHADER := preload("res://art/shaders/fx/dr_fx_rift_shield.gdshader")
+const SHIELD_NEAR_SHADER := preload("res://art/shaders/fx/dr_fx_rift_shield_near.gdshader")
 const DOME_SHADER := preload("res://art/shaders/fx/dr_fx_rift_dome.gdshader")
+const RUNES_SHADER := preload("res://art/shaders/fx/dr_fx_charge_runes.gdshader")
 ## The bubble: its radius (m; the figure reads 1.75 m and its head stands
 ## about 2.1 m up in the world), how far its bottom floats over the ground,
 ## the texel it is drawn in (the spell clips' texel: 2 x 0.0079 m), its
@@ -28,6 +36,8 @@ const SHIELD_RINGS := 12
 const SHIELD_MESH_MARGIN := 1.04
 const SHIELD_LIGHT_RANGE := 2.6
 const SHIELD_LIGHT_ENERGY := 0.8
+## The arcs crackling out of the bubble: how strong (a crackle's share).
+const SHIELD_ARCS_SHARE := 0.45
 ## A break: the whole bubble flashes for the first share, then it bursts
 ## away from the hit over BREAK_SECONDS.
 const BREAK_SECONDS := 0.3
@@ -36,6 +46,13 @@ const BREAK_FLASH := 0.25
 const SPLINTERS := "chunks"
 const SPLINTER_SCALE := 2.5
 const SPLINTER_STRENGTH := 2.0
+## A charge's runes: how many, the ring they lie on (m, inner and outer), the
+## quad that holds them (m), how far over the ground (m).
+const RUNES := 5
+const RUNES_INNER := 0.5
+const RUNES_OUTER := 0.72
+const RUNES_QUAD := 1.6
+const RUNES_LIFT := 0.04
 ## The breath's fire: the flame elemental's heats (sRGB rim to heart) and
 ## light, its texel size, how far its card reaches beyond the jet (m).
 const BREATH_HEATS := [[150,30,20],[214,52,28],[255,112,36],[255,158,48],[255,196,72]]
@@ -45,14 +62,21 @@ const BREATH_LIGHT := Color8(255,196,72)
 const BREATH_LIGHT_RANGE := 4.0
 const BREATH_LIGHT_ENERGY := 1.3
 const BREATH_MARGIN_M := 0.6
-## Bruchwelle: how high over its target the bolt starts (m); its dome shows
-## for WAVE_SECONDS, flashing for the first share, bursting from the top
-## after WAVE_BURST; dust breaks up round the rim at WAVE_RIM puffs once the
-## bolt's ring gets there (s), each this big and strong (PixelParticles dust).
+## Bruchwelle: how high over its target the bolts start (m); its pressure
+## wave opens from WAVE_FROM of its radius to the whole over WAVE_OPEN_S and
+## is gone after WAVE_SECONDS; WAVE_BOLTS bolts strike inside the circle (out
+## to WAVE_BOLTS_OUT of its radius) one every WAVE_BOLT_EVERY_S, each with a
+## small ring of WAVE_BOLT_RING m; dust breaks up round the rim at WAVE_RIM
+## puffs once the main bolt's ring gets there, each this big and strong
+## (PixelParticles dust).
 const WAVE_SKY_M := 7.0
-const WAVE_SECONDS := 0.5
-const WAVE_FLASH := 0.2
-const WAVE_BURST := 0.5
+const WAVE_FROM := 0.15
+const WAVE_OPEN_S := 0.25
+const WAVE_SECONDS := 0.35
+const WAVE_BOLTS := 5
+const WAVE_BOLTS_OUT := 0.8
+const WAVE_BOLT_EVERY_S := 0.06
+const WAVE_BOLT_RING := 0.5
 const WAVE_RIM := 10
 const WAVE_RIM_AT_S := SpellLightning.RING_RUN_S
 const WAVE_DUST := "dust"
@@ -61,25 +85,45 @@ const WAVE_DUST_STRENGTH := 1.3
 
 var world: Node3D
 var _crackle: SpellLightning
+var _runes: MeshInstance3D
 var _shell: MeshInstance3D
 var _shell_light: OmniLight3D
+var _shell_arcs: SpellLightning
 var _breaking := 0.0
 var _breath: ElementalFireCard
-## Bruchwelle's domes on show: {dome, age, rim (points), look, dusted}.
+## Bruchwelle's waves on show: {dome, age, radius, centre, element, rim
+## (points), look, dusted, bolts: [{at, ground, time}] still to strike}.
 var _waves: Array[Dictionary] = []
 ## The strikes on show (the discharge's, Bruchwelle's), so clear() takes them.
 var _strikes: Array[SpellLightning] = []
 var _seed := RandomNumberGenerator.new()
 
-## Lightning crackles round the hand at `at` for a charge of `share` (0..1).
-func charge(at: Vector3, share: float, element: String) -> void:
+## How many of a charge's runes glow at `share` (0..1) when a release gives
+## `least` at least: the first from `least` on, the last at a full charge.
+static func runes_lit(share: float, least: float) -> int:
+	var lit := 0
+	for rune in range(RUNES):
+		if share>=lerpf(least,1.0,float(rune)/float(RUNES-1))-0.0001: lit += 1
+	return lit
+
+## A charge of `share` (0..1; a release gives `least` at least): lightning
+## crackles round the hand at `hand`, the runes glow at the feet at `feet`.
+func charge(hand: Vector3, feet: Vector3, share: float, least: float, element: String) -> void:
 	if world==null: return
-	if not is_instance_valid(_crackle): _crackle = SpellLightning.crackling(world,at,element)
-	_crackle.hold(at,share)
+	if not is_instance_valid(_crackle): _crackle = SpellLightning.crackling(world,hand,element)
+	_crackle.hold(hand,share)
+	if not is_instance_valid(_runes): _runes = _rune_quad(RiftFx.style(element))
+	_runes.global_position = feet+Vector3.UP*RUNES_LIFT
+	var lit := runes_lit(share,least)
+	var material := _runes.material_override as ShaderMaterial
+	material.set_shader_parameter("lit",float(lit))
+	material.set_shader_parameter("full",1.0 if lit>=RUNES else 0.0)
 
 func end_charge() -> void:
 	if is_instance_valid(_crackle): _crackle.stop()
 	_crackle = null
+	if is_instance_valid(_runes): _runes.queue_free()
+	_runes = null
 
 ## The discharge strikes from `from` to `to` as rift lightning, its ring on
 ## the `ground` height under `to` (NAN: none).
@@ -91,27 +135,30 @@ func lightning(from: Vector3, to: Vector3, element: String, ground: float = NAN)
 ## comes from there), in `element`'s colours while raised.
 func shield(at: Vector3, element: String, heading: Vector3 = Vector3.FORWARD) -> void:
 	if world==null or _breaking>0.0: return
+	var centre := at+Vector3.UP*(SHIELD_RADIUS+SHIELD_LIFT)
 	if not is_instance_valid(_shell):
 		var look := RiftFx.style(element)
-		_shell = _bubble(SHIELD_RADIUS,look,SHIELD_SHADER)
+		_shell = _bubble(SHIELD_RADIUS,look,SHIELD_SHADER,SHIELD_NEAR_SHADER)
 		_shell_light = OmniLight3D.new()
 		_shell_light.omni_range = SHIELD_LIGHT_RANGE
 		_shell_light.light_color = look.mid
 		_shell_light.shadow_enabled = false
 		_shell.add_child(_shell_light)
 		EffectLights.want(_shell_light,SHIELD_LIGHT_ENERGY)
-	_shell.global_position = at+Vector3.UP*(SHIELD_RADIUS+SHIELD_LIFT)
-	if heading.length_squared()>0.0001:
-		(_shell.material_override as ShaderMaterial).set_shader_parameter("hit_dir",Vector3(heading.x,0.3,heading.z).normalized())
+		_shell_arcs = SpellLightning.crackling(world,centre,element,SHIELD_RADIUS,false)
+	_shell.global_position = centre
+	if is_instance_valid(_shell_arcs): _shell_arcs.hold(centre,SHIELD_ARCS_SHARE)
+	if heading.length_squared()>0.0001: _paint(_shell,"hit_dir",Vector3(heading.x,0.3,heading.z).normalized())
 
 ## The bubble goes: at once when lowered; broken by a hit, it flashes and
-## bursts away from the hit's side, splinters flying.
+## bursts away from the hit's side, splinters flying. Its arcs stop either way.
 func end_shield(broken: bool) -> void:
 	if not is_instance_valid(_shell): return
+	_stop_arcs()
 	if broken and _breaking<=0.0:
 		_breaking = BREAK_SECONDS
 		var material := _shell.material_override as ShaderMaterial
-		material.set_shader_parameter("flash",1.0)
+		_paint(_shell,"flash",1.0)
 		var footfalls := Footfalls.of(_shell)
 		if footfalls!=null and footfalls.particles!=null:
 			var look := {"core":material.get_shader_parameter("core"),"mid":material.get_shader_parameter("mid"),"edge":material.get_shader_parameter("edge")}
@@ -120,20 +167,27 @@ func end_shield(broken: bool) -> void:
 		return
 	if not broken: _drop_shell()
 
-## Bruchwelle strikes `target` (on the ground) over a circle of `radius` m.
-func break_wave(target: Vector3, radius: float, element: String) -> void:
+## Bruchwelle strikes `target` (on the ground) over a circle of `radius` m;
+## `ground_at` (a point -> the ground's height under it, NAN over a gorge)
+## sets its hail of bolts down on the ground inside the circle.
+func break_wave(target: Vector3, radius: float, element: String, ground_at: Callable = Callable()) -> void:
 	if world==null: return
 	_keep(SpellLightning.strike(world,target+Vector3.UP*WAVE_SKY_M,target,element,target.y,radius))
 	var look := RiftFx.style(element)
 	var dome := _bubble(radius,look,DOME_SHADER)
 	dome.global_position = target
-	var material := dome.material_override as ShaderMaterial
-	material.set_shader_parameter("hit_dir",Vector3.UP)
-	material.set_shader_parameter("flash",1.0)
+	_open(dome,radius,WAVE_FROM)
 	var rim: Array[Vector3] = []
 	for index in range(WAVE_RIM):
 		rim.append(target+Vector3.RIGHT.rotated(Vector3.UP,TAU*index/WAVE_RIM)*radius)
-	_waves.append({"dome":dome,"age":0.0,"rim":rim,"look":look,"dusted":false})
+	var bolts: Array[Dictionary] = []
+	for index in range(WAVE_BOLTS):
+		# Spread round the circle (each in its own sector), at a random reach.
+		var turn := TAU*(float(index)+_seed.randf())/float(WAVE_BOLTS)
+		var at := target+Vector3.RIGHT.rotated(Vector3.UP,turn)*radius*WAVE_BOLTS_OUT*sqrt(_seed.randf())
+		var ground: float = ground_at.call(at) if ground_at.is_valid() else target.y
+		bolts.append({"at":at,"ground":ground,"time":WAVE_BOLT_EVERY_S*float(index+1)})
+	_waves.append({"dome":dome,"age":0.0,"radius":radius,"element":element,"rim":rim,"look":look,"dusted":false,"bolts":bolts})
 
 ## Glutatem's fire from `hand` along `heading`, `reach` m long and `arc_deg`
 ## wide, while it is breathed.
@@ -161,59 +215,17 @@ func end_breath() -> void:
 		_breath.queue_free()
 	_breath = null
 
-## A bubble of rift energy (dr_fx_rift_bubble, drawn by `shader`) of `radius`
-## m in `look`'s tones, in the world: the Rissschild's and Bruchwelle's dome.
-func _bubble(radius: float, look: Dictionary, shader: Shader) -> MeshInstance3D:
-	var bubble := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = radius*SHIELD_MESH_MARGIN
-	sphere.height = radius*SHIELD_MESH_MARGIN*2.0
-	sphere.radial_segments = SHIELD_SEGMENTS
-	sphere.rings = SHIELD_RINGS
-	bubble.mesh = sphere
-	var material := ShaderMaterial.new()
-	material.shader = shader
-	for key: String in ["core","mid","edge"]: material.set_shader_parameter(key,look[key])
-	material.set_shader_parameter("radius",radius)
-	material.set_shader_parameter("texel",SHIELD_TEXEL)
-	bubble.material_override = material
-	bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	bubble.top_level = true
-	world.add_child(bubble)
-	return bubble
-
-## One frame: a breaking bubble bursts away and goes; Bruchwelle's domes
-## flash, burst from the top and go, dust breaking up round their rim.
+## One frame: a breaking bubble bursts away and goes; Bruchwelle's waves open,
+## their bolts strike, dust breaks up round their rim, and they go.
 func tick(delta: float) -> void:
 	_tick_waves(delta)
 	if _breaking<=0.0: return
 	_breaking -= delta
 	if is_instance_valid(_shell):
-		var material := _shell.material_override as ShaderMaterial
 		var done := 1.0-clampf(_breaking/BREAK_SECONDS,0.0,1.0)
-		material.set_shader_parameter("flash",1.0 if done<BREAK_FLASH else 0.0)
-		material.set_shader_parameter("break_t",clampf((done-BREAK_FLASH)/(1.0-BREAK_FLASH),0.0,1.0))
+		_paint(_shell,"flash",1.0 if done<BREAK_FLASH else 0.0)
+		_paint(_shell,"break_t",clampf((done-BREAK_FLASH)/(1.0-BREAK_FLASH),0.0,1.0))
 	if _breaking<=0.0: _drop_shell()
-
-func _tick_waves(delta: float) -> void:
-	for wave: Dictionary in _waves.duplicate():
-		wave.age = float(wave.age)+delta
-		var dome: MeshInstance3D = wave.dome
-		if float(wave.age)>=WAVE_SECONDS or not is_instance_valid(dome):
-			if is_instance_valid(dome): dome.queue_free()
-			_waves.erase(wave)
-			continue
-		var done := float(wave.age)/WAVE_SECONDS
-		var material := dome.material_override as ShaderMaterial
-		material.set_shader_parameter("flash",1.0 if done<WAVE_FLASH else 0.0)
-		material.set_shader_parameter("break_t",clampf((done-WAVE_BURST)/(1.0-WAVE_BURST),0.0,1.0))
-		if not bool(wave.dusted) and float(wave.age)>=WAVE_RIM_AT_S:
-			wave.dusted = true
-			var footfalls := Footfalls.of(dome)
-			if footfalls!=null and footfalls.particles!=null:
-				var look: Dictionary = wave.look
-				for point: Vector3 in wave.rim:
-					footfalls.particles.emit(WAVE_DUST,point,[look.core,look.mid,look.edge],WAVE_DUST_SCALE,Vector3.ZERO,WAVE_DUST_STRENGTH)
 
 ## Everything shown goes at once (the world closes, the tool rests).
 func clear() -> void:
@@ -227,13 +239,102 @@ func clear() -> void:
 		if is_instance_valid(strike) and not strike.is_queued_for_deletion(): strike.stop()
 	_strikes.clear()
 
+## A bubble of rift energy (dr_fx_rift_bubble, drawn by `shader`, then by
+## `near_shader` when given: the Rissschild's far side, then its near side) of
+## `radius` m in `look`'s tones, in the world: the Rissschild and Bruchwelle's
+## wave.
+func _bubble(radius: float, look: Dictionary, shader: Shader, near_shader: Shader = null) -> MeshInstance3D:
+	var bubble := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = radius*SHIELD_MESH_MARGIN
+	sphere.height = radius*SHIELD_MESH_MARGIN*2.0
+	sphere.radial_segments = SHIELD_SEGMENTS
+	sphere.rings = SHIELD_RINGS
+	bubble.mesh = sphere
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	for key: String in ["core","mid","edge"]: material.set_shader_parameter(key,look[key])
+	material.set_shader_parameter("radius",radius)
+	material.set_shader_parameter("texel",SHIELD_TEXEL)
+	if near_shader!=null:
+		var near := material.duplicate() as ShaderMaterial
+		near.shader = near_shader
+		near.render_priority = material.render_priority+1
+		material.next_pass = near
+	bubble.material_override = material
+	bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bubble.top_level = true
+	world.add_child(bubble)
+	return bubble
+
+## Sets the shader parameter `key` of `bubble` on every pass it is drawn in.
+func _paint(bubble: MeshInstance3D, key: StringName, value: Variant) -> void:
+	var material := bubble.material_override as ShaderMaterial
+	while material!=null:
+		material.set_shader_parameter(key,value)
+		material = material.next_pass as ShaderMaterial
+
+## A wave of full `radius` m open to the share `open` of it: the shader's
+## round and the mesh scaled alike, so its depth stays its own.
+func _open(dome: MeshInstance3D, radius: float, open: float) -> void:
+	_paint(dome,"radius",radius*open)
+	dome.scale = Vector3.ONE*open
+
+## The flat quad a charge's runes are drawn on, in `look`'s tones.
+func _rune_quad(look: Dictionary) -> MeshInstance3D:
+	var runes := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(RUNES_QUAD,RUNES_QUAD)
+	runes.mesh = quad
+	var material := ShaderMaterial.new()
+	material.shader = RUNES_SHADER
+	for key: String in ["core","mid","edge"]: material.set_shader_parameter(key,look[key])
+	material.set_shader_parameter("size",RUNES_QUAD)
+	material.set_shader_parameter("inner",RUNES_INNER)
+	material.set_shader_parameter("outer",RUNES_OUTER)
+	material.set_shader_parameter("texel",SHIELD_TEXEL)
+	runes.material_override = material
+	runes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	runes.top_level = true
+	world.add_child(runes)
+	return runes
+
+func _tick_waves(delta: float) -> void:
+	for wave: Dictionary in _waves.duplicate():
+		wave.age = float(wave.age)+delta
+		var dome: MeshInstance3D = wave.dome
+		var bolts: Array[Dictionary] = wave.bolts
+		while not bolts.is_empty() and float(wave.age)>=float(bolts[0].time):
+			var bolt: Dictionary = bolts.pop_front()
+			var at: Vector3 = bolt.at
+			var ground: float = bolt.ground
+			var down := Vector3(at.x,ground if not is_nan(ground) else (dome.global_position.y if is_instance_valid(dome) else at.y),at.z)
+			if world!=null: _keep(SpellLightning.strike(world,down+Vector3.UP*WAVE_SKY_M,down,str(wave.element),ground,WAVE_BOLT_RING,false))
+		if float(wave.age)>=WAVE_SECONDS or not is_instance_valid(dome):
+			if is_instance_valid(dome): dome.queue_free()
+			if bolts.is_empty(): _waves.erase(wave)
+			continue
+		_open(dome,float(wave.radius),lerpf(WAVE_FROM,1.0,clampf(float(wave.age)/WAVE_OPEN_S,0.0,1.0)))
+		if not bool(wave.dusted) and float(wave.age)>=WAVE_RIM_AT_S:
+			wave.dusted = true
+			var footfalls := Footfalls.of(dome)
+			if footfalls!=null and footfalls.particles!=null:
+				var look: Dictionary = wave.look
+				for point: Vector3 in wave.rim:
+					footfalls.particles.emit(WAVE_DUST,point,[look.core,look.mid,look.edge],WAVE_DUST_SCALE,Vector3.ZERO,WAVE_DUST_STRENGTH)
+
 ## Keeps `strike` until it goes by itself (the ones gone are dropped here).
 func _keep(strike: SpellLightning) -> void:
 	for index in range(_strikes.size()-1,-1,-1):
 		if not is_instance_valid(_strikes[index]) or _strikes[index].is_queued_for_deletion(): _strikes.remove_at(index)
 	_strikes.append(strike)
 
+func _stop_arcs() -> void:
+	if is_instance_valid(_shell_arcs): _shell_arcs.stop()
+	_shell_arcs = null
+
 func _drop_shell() -> void:
+	_stop_arcs()
 	if is_instance_valid(_shell_light): EffectLights.want(_shell_light,0.0)
 	if is_instance_valid(_shell): _shell.queue_free()
 	_shell = null

@@ -4,16 +4,27 @@ extends SceneTree
 ## kick (Spell.shake):
 ##   * the Rissschild is a bubble round the whole figure: a whole sphere, its
 ##     bottom floating just over the ground, its top over the head, its mesh
-##     covering the round outline its shader draws; lowered it goes at once,
-##     broken it flashes and goes after its break;
+##     covering the round outline its shader draws, drawn in two passes (its
+##     far side, then its near side: Codex 2026-10-18, the far side's shimmer
+##     must never cover the near side's veins), arcs crackling out of it from
+##     its first beat on (without a light of their own); lowered it goes at
+##     once, broken it flashes and goes after its break, its arcs with it;
+##   * a charge's five runes at the feet: the first glows at the least share,
+##     the last at a full charge, which flashes them all; they go with the
+##     charge;
 ##   * Bruchwelle strikes from above with its ring running out to its
-##     circle's rim, shows a dome over the circle that adds light (never
-##     darkens the ground) and goes after its time, and clear() takes
-##     everything at once, its strikes and their lights too;
-##   * the thick bolt: a ring on the ground only with a ground under its end,
-##     out at its full radius on a beat while its band still shows (Codex
-##     2026-10-18: it had faded before it got there), every swirl streak a
-##     crescent of at most half a turn;
+##     circle's rim, opens a pressure wave over the circle that adds light
+##     (never darkens the ground), its mesh opening with it (its depth its
+##     own), sends a hail of unlit bolts down inside the
+##     circle and goes after its time; clear() takes everything at once, its
+##     strikes and their lights too;
+##   * real lightning (user 2026-10-18): a fractal path from its start to its
+##     end, no piece longer than SEGMENT_M, keeping its way; forks and fibrils
+##     dimmer than the bolt; it flickers (a dark beat, then a new flash on a
+##     new path); a ring on the ground only with a ground under its end, out
+##     at its full radius on a beat while its band still shows, also through
+##     a hitch of 200 ms frames (Codex 2026-10-18: it had faded before it got
+##     there; the beats followed the frames, not the time);
 ##   * a spell with `shake` kicks the camera at its spot, a charge by its
 ##     share; a spell without one, or a caster without a camera, does not.
 
@@ -48,6 +59,7 @@ func run() -> void:
 	world = Node3D.new()
 	root.add_child(world)
 	_check_shield()
+	_check_runes()
 	await _check_wave()
 	_check_bolt()
 	_check_shake()
@@ -74,17 +86,46 @@ func _check_shield() -> void:
 	check(centre.y+radius>=feet.y+HEAD_M,"its top stands over the figure's head")
 	# The polygon's nearest face lies half a step in along both its rings and its segments.
 	check(sphere.radius*cos(PI/sphere.radial_segments)*cos(PI/(2.0*sphere.rings))>=radius,"its mesh covers the round outline the shader draws")
+	var far := bubble.material_override as ShaderMaterial
+	var near := far.next_pass as ShaderMaterial
+	check(far.shader==SpellFx.SHIELD_SHADER and near!=null and near.shader==SpellFx.SHIELD_NEAR_SHADER and near.render_priority>far.render_priority
+		and float(near.get_shader_parameter("radius"))==radius,"drawn far side first, then its near side")
+	var arcs: SpellLightning = fx._shell_arcs
+	check(arcs!=null and arcs.crackle and is_equal_approx(arcs.shell,SpellFx.SHIELD_RADIUS) and arcs.light==null,"arcs crackle out of it, without a light of their own")
+	# Round the feet (1.25 m below) a sphere of arcs would reach within 0.1 m of the centre.
+	check(arcs!=null and _nearest(arcs,centre)>=SpellFx.SHIELD_RADIUS*0.6,"from its first beat on, out of the bubble (not round the feet)")
 	fx.shield(feet+Vector3(1.0,0.0,0.0),"frost",Vector3.FORWARD)
-	check(fx._shell==bubble and bubble.global_position.x>centre.x+0.99,"it follows the figure")
+	check(fx._shell==bubble and bubble.global_position.x>centre.x+0.99 and arcs.from.is_equal_approx(bubble.global_position)
+		and (near.get_shader_parameter("hit_dir") as Vector3).is_equal_approx(far.get_shader_parameter("hit_dir") as Vector3),"it follows the figure, its arcs with it, both passes alike")
 	fx.end_shield(false)
-	check(fx._shell==null and bubble.is_queued_for_deletion(),"lowered, it goes at once")
+	check(fx._shell==null and bubble.is_queued_for_deletion() and arcs.is_queued_for_deletion(),"lowered, it goes at once, its arcs too")
 	fx.shield(feet,"frost",Vector3.FORWARD)
 	bubble = fx._shell
+	arcs = fx._shell_arcs
 	fx.end_shield(true)
 	var material := bubble.material_override as ShaderMaterial
-	check(fx._shell==bubble and float(material.get_shader_parameter("flash"))>0.5,"broken, it flashes first")
+	check(fx._shell==bubble and float(material.get_shader_parameter("flash"))>0.5 and arcs.is_queued_for_deletion(),"broken, it flashes first, its arcs gone")
 	for tick in range(ceili(SpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
 	check(fx._shell==null and bubble.is_queued_for_deletion(),"and goes after its break")
+	fx.clear()
+
+func _check_runes() -> void:
+	var least := 0.2
+	check(SpellFx.runes_lit(least,least)==1 and SpellFx.runes_lit(0.39,least)==1 and SpellFx.runes_lit(0.4,least)==2
+		and SpellFx.runes_lit(0.99,least)==SpellFx.RUNES-1 and SpellFx.runes_lit(1.0,least)==SpellFx.RUNES,"the runes: the first at the least share, the last at a full charge")
+	var fx := SpellFx.new()
+	fx.world = world
+	var feet := Vector3(1.0,0.5,2.0)
+	fx.charge(feet+Vector3(0.3,1.0,0.0),feet,0.5,least,"star")
+	var runes: MeshInstance3D = fx._runes
+	var material: ShaderMaterial = runes.material_override as ShaderMaterial if runes!=null else null
+	check(runes!=null and is_equal_approx(runes.global_position.y,feet.y+SpellFx.RUNES_LIFT) and Vector2(runes.global_position.x-feet.x,runes.global_position.z-feet.z).length()<0.001,
+		"a charge shows its runes at the feet")
+	check(material!=null and int(material.get_shader_parameter("lit"))==SpellFx.runes_lit(0.5,least) and float(material.get_shader_parameter("full"))<0.5,"half charged, some glow")
+	fx.charge(feet+Vector3(0.3,1.0,0.0),feet,1.0,least,"star")
+	check(material!=null and float(material.get_shader_parameter("full"))>0.5,"full, they all flash")
+	fx.end_charge()
+	check(fx._runes==null and runes.is_queued_for_deletion(),"and they go with the charge")
 	fx.clear()
 
 func _check_wave() -> void:
@@ -96,14 +137,20 @@ func _check_wave() -> void:
 	var strike: SpellLightning = strikes[0] if strikes.size()==1 else null
 	check(strike!=null and strike.from.y>=target.y+SpellFx.WAVE_SKY_M-0.001 and strike.to.is_equal_approx(target),"Bruchwelle: a bolt from above into its target")
 	check(strike!=null and is_equal_approx(strike.ring_to,3.0) and is_equal_approx(strike.ground_y,target.y),"its ring runs out on the ground to the circle's rim")
-	check(fx._waves.size()==1,"a dome stands over the circle")
+	check(fx._waves.size()==1,"a pressure wave stands over the circle")
 	var dome: MeshInstance3D = fx._waves[0].dome if fx._waves.size()==1 else null
 	var material: ShaderMaterial = dome.material_override as ShaderMaterial if dome!=null else null
-	check(material!=null and is_equal_approx(float(material.get_shader_parameter("radius")),3.0) and material.shader==SpellFx.DOME_SHADER
-		and dome.global_position.is_equal_approx(target),"over the whole circle, adding light (never darkening the ground)")
-	check(material!=null and float(material.get_shader_parameter("flash"))>0.5,"it flashes first")
-	for tick in range(ceili(SpellFx.WAVE_SECONDS/FRAME)+1): fx.tick(FRAME)
+	check(material!=null and material.shader==SpellFx.DOME_SHADER and dome.global_position.is_equal_approx(target)
+		and float(material.get_shader_parameter("radius"))<3.0*SpellFx.WAVE_FROM+0.001 and dome.scale.x<SpellFx.WAVE_FROM+0.001,
+		"adding light (never darkening the ground), small at first, its mesh too")
+	for tick in range(ceili(SpellFx.WAVE_OPEN_S/FRAME)+1): fx.tick(FRAME)
+	check(material!=null and is_equal_approx(float(material.get_shader_parameter("radius")),3.0) and is_equal_approx(dome.scale.x,1.0),"it opens to the whole circle")
+	for tick in range(ceili((SpellFx.WAVE_SECONDS-SpellFx.WAVE_OPEN_S)/FRAME)+1): fx.tick(FRAME)
 	check(fx._waves.is_empty() and dome.is_queued_for_deletion(),"and goes after its time")
+	var hail := _strikes().filter(func(bolt: SpellLightning) -> bool: return bolt!=strike)
+	var inside := hail.all(func(bolt: SpellLightning) -> bool:
+		return Vector2(bolt.to.x-target.x,bolt.to.z-target.z).length()<=3.0*SpellFx.WAVE_BOLTS_OUT+0.001 and bolt.from.y>bolt.to.y+1.0 and bolt.light==null)
+	check(hail.size()==SpellFx.WAVE_BOLTS and inside,"a hail of unlit bolts strikes from above inside the circle")
 	fx.clear()
 	var lights := EffectLights.shown()
 	fx.break_wave(target,3.0,"water")
@@ -122,14 +169,27 @@ func _check_bolt() -> void:
 	var floating := SpellLightning.strike(world,from,to,"star")
 	check(_kinds(grounded).has(float(SpellLightning.Strip.RING)),"with ground under its end, its ring runs out there")
 	check(not _kinds(floating).has(float(SpellLightning.Strip.RING)),"without, no ring")
-	check(_kinds(floating).has(float(SpellLightning.Strip.STREAK)) and _kinds(floating).has(float(SpellLightning.Strip.BOLT)),"a bolt with swirl streaks round it")
-	var length := from.distance_to(to)
-	var step := length/float(maxi(2,ceili(length/SpellLightning.STREAK_STEP_M)))
-	var half_turns := true
-	var crescents := grounded._swirl(from,to,0.4)
-	for crescent: Array in crescents:
-		half_turns = half_turns and float(crescent.size()-1)*step*SpellLightning.STREAK_TURNS_PER_M*TAU<=PI+0.001
-	check(not crescents.is_empty() and half_turns,"every streak a crescent of at most half a turn")
+	var main: Dictionary = floating._bolts[0]
+	var path: PackedVector3Array = main.points
+	var longest := 0.0
+	var stray := 0.0
+	for index in range(path.size()-1): longest = maxf(longest,path[index].distance_to(path[index+1]))
+	for point: Vector3 in path: stray = maxf(stray,Geometry3D.get_closest_point_to_segment(point,from,to).distance_to(point))
+	check(path[0].is_equal_approx(from) and path[path.size()-1].is_equal_approx(to) and longest<=SpellLightning.SEGMENT_M+0.001
+		and path.size()>=ceili(from.distance_to(to)/SpellLightning.SEGMENT_M),"a fractal path from its start to its end, jagged in short pieces")
+	check(stray<from.distance_to(to)*0.25,"which keeps its way (%.2f m off the line at most)" % stray)
+	var dimmer := floating._bolts.filter(func(strip: Dictionary) -> bool: return float(strip.bright)<1.0)
+	check(floating._bolts.size()>1 and dimmer.size()==floating._bolts.size()-1,"forks and fibrils branch off it, every one dimmer than the bolt")
+	var lives: Array[float] = []
+	var firsts: Array = []
+	for frame in range(ceili(SpellLightning.STRIKE_SECONDS/FRAME)):
+		var before: Mesh = floating.mesh
+		floating._process(FRAME)
+		if floating.is_queued_for_deletion(): break
+		if floating.mesh==before: continue
+		lives.append(float(floating._material.get_shader_parameter("life")))
+		firsts.append((floating._bolts[0].points as PackedVector3Array)[1] if not floating._bolts.is_empty() else Vector3.ZERO)
+	check(lives.size()>=3 and lives[0]==0.0 and lives[1]>0.0 and not (firsts[1] as Vector3).is_equal_approx(path[1]),"it flickers: a dark beat, then a new flash on a new path")
 	grounded.free()
 	floating.free()
 	# The ring on the beats the strike shows: out at full radius while its band still shows.
@@ -143,11 +203,25 @@ func _check_bolt() -> void:
 		if ring.is_queued_for_deletion(): break
 		if ring.mesh==before: continue
 		beats += 1
-		var life := float(ring._material.get_shader_parameter("life"))
-		if _ring_radius(ring,to)>=3.0-0.001 and life*(0.6+0.4*SpellLightning.FLICKER.x)>=smallest: full_and_seen = true
+		var life := float(ring._material.get_shader_parameter("ring_life"))
+		if _ring_radius(ring,to)>=3.0-0.001 and life>=smallest: full_and_seen = true
 	check(beats>=roundi(SpellLightning.STRIKE_SECONDS/SpellLightning.BEAT_S)-1,"a beat every %.1f s, none lost to the frames' rounding" % SpellLightning.BEAT_S)
 	check(full_and_seen,"its ring is out at the full radius on a beat while its band still shows")
 	ring.free()
+	var hitch := SpellLightning.strike(world,from,to,"star",0.0,3.0)
+	var seen_through := false
+	for frame in range(10):
+		hitch._process(SpellLightning.BEAT_S*2.0)
+		if hitch.is_queued_for_deletion(): break
+		if _ring_radius(hitch,to)>=3.0-0.001 and float(hitch._material.get_shader_parameter("ring_life"))>=smallest: seen_through = true
+	check(seen_through,"through a hitch of %.1f s frames too" % (SpellLightning.BEAT_S*2.0))
+	hitch.free()
+
+## How near to `centre` the mesh of `bolt` comes (m).
+func _nearest(bolt: SpellLightning, centre: Vector3) -> float:
+	var nearest := INF
+	for point: Vector3 in (bolt.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: nearest = minf(nearest,point.distance_to(centre))
+	return nearest
 
 ## How far a strike's ring stands from `centre` now (m, to its band's middle).
 func _ring_radius(bolt: SpellLightning, centre: Vector3) -> float:

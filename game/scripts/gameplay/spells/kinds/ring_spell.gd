@@ -8,13 +8,18 @@ extends SlamSpell
 ## its submission either way), its matter credited. Rim columns dissolve only
 ## at the target's level (never a roof over a tunnel) and within the tool's
 ## reach; plots stay protected (TerrainEditAuthority skips them). It shows as
-## a mix (user 2026-10-18): a bolt from above, a dome over the circle, a ring
-## running out to the rim (SpellFx.break_wave).
+## a mix (user 2026-10-18): a bolt from above with its ring running out to the
+## rim, a pressure wave opening over the circle and a hail of bolts striking
+## the ground inside it (SpellFx.break_wave).
 
 ## The width of the rim's furrow round the radius (m), and how close to the
 ## target's level a rim column's ground must lie to dissolve (m).
 const BAND_M := TerrainEdits.COLUMN_METRES
 const LEVEL_SLACK_M := 1.0
+## How far above and below the target's level its hail of bolts looks for
+## the ground (m).
+const GROUND_ABOVE_M := 2.0
+const GROUND_BELOW_M := 3.0
 
 func settle_release(spells: SpellAuthority, _world: DuskrootWorld, actor: String, cast: Dictionary, release: Dictionary) -> String:
 	var from: Vector3 = release.from
@@ -36,7 +41,9 @@ func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> voi
 	var aimed: Vector3 = cast.target
 	if tool.world!=null and tool.world.authority!=null and Vector2(aimed.x-target.x,aimed.z-target.z).length()>TerrainEdits.COLUMN_METRES:
 		target.y = float(tool.world.authority.height(_column(target)))*TerrainEdits.STEP_METRES
-	magic.fx.break_wave(target,radius,element)
+	var sprites := magic.sprites()
+	magic.fx.break_wave(target,radius,element,func(at: Vector3) -> float:
+		return sprites.ground_at(at,GROUND_ABOVE_M,GROUND_BELOW_M) if sprites!=null else target.y)
 	slam(magic,element,target,radius)
 	if spells==null: return
 	if tool.world==null or tool.world.authority==null:
