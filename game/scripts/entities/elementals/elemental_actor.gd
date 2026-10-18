@@ -46,6 +46,11 @@ const GLIDE_SPEED := {1:1.6,2:2.3}
 ## LEASH_M more it lets go. It closes in to APPROACH_M and stops a glide
 ## STOP_LEAD_M before its goal; home counts as reached within HOME_M.
 const CHAMBER_M := 7.0
+## The player counts as in its chamber within this height of its home (m).
+const CHAMBER_RISE_M := 3.0
+## An elemental without a spawn id is named by its element and spawn point.
+const ID_BY_PLACE := "elemental_%s_%d_%d_%d"
+const CENTIMETRES := 100.0
 const LEASH_M := 1.0
 const APPROACH_M := 3.2
 const STOP_LEAD_M := 0.35
@@ -88,7 +93,9 @@ const FLASH_POSES := {"phase_change":7,"death":1,"slam":6}
 const DROP_CORE := "whirl_core_%s"
 const DROP_MATTER := {"earth":["stone"],"flame":["ember_stone","basalt"]}
 const DROP_MATTER_RANGE := [10,14]
-const DROP_ORE := "ore:%s"
+## The ore by the rift's tier (user 2026-10-16: a warden stands in medium and
+## hard caves only).
+const DROP_ORE := {"medium":"silver","hard":"dusk_ore"}
 const DROP_ORE_RANGE := [4,8]
 ## A spawn probes the ground from this far above the given point (m).
 const SPAWN_PROBE_M := 40.0
@@ -98,6 +105,9 @@ const STEP_LOOK_M := 0.3
 const MIN_SLIDE_SHARE := 0.2
 
 var element := "earth"
+## Its individual's id (a cave's warden: from its chamber, the same on every
+## host, so its fight and drops roll the same); "" names it by its place.
+var spawn_id := ""
 ## The rift's tier it guards (its ore drop).
 var tier := "medium"
 var root := ""
@@ -147,10 +157,11 @@ static func when_loaded(app: Node, of_element: String, then: Callable, owner: Ob
 
 ## Adds the elemental to the world as a heap at `at` (ground snapped), its
 ## home; null when its runtime export is missing (fails closed).
-static func spawn(app: Node, of_element: String, at: Vector3, face: String = "south", rift_tier: String = "medium") -> ElementalActor:
+static func spawn(app: Node, of_element: String, at: Vector3, face: String = "south", rift_tier: String = "medium", id: String = "") -> ElementalActor:
 	if not FileAccess.file_exists(data_root(of_element)+"library.json"): return null
 	var actor := ElementalActor.new()
 	actor.element = of_element
+	actor.spawn_id = id
 	actor.tier = rift_tier
 	actor.player = app.player
 	actor.facing = face if face in OctantFacing.DIRECTIONS else "south"
@@ -203,7 +214,12 @@ func _ready() -> void:
 	set_meta(GroundCoverField.OWN_FOOTFALLS_META,true)
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	hands = ElementalHands.new(self)
-	entity = Entity.create("elemental_%s_%d" % [element,get_instance_id()],"elemental_"+element,1,element,"wild",float(MAX_HEALTH[element]))
+	# A cave's warden is named by its chamber; any other by its element and its
+	# spawn point in whole centimetres (user 2026-10-17: never by an instance
+	# id, which other objects shift), so its fight and drops roll the same.
+	var spawned := global_position*CENTIMETRES
+	var id := spawn_id if not spawn_id.is_empty() else ID_BY_PLACE % [element,roundi(spawned.x),roundi(spawned.y),roundi(spawned.z)]
+	entity = Entity.create(id,"elemental_"+element,1,element,"wild",float(MAX_HEALTH[element]))
 	MobBars.show_creature(entity,self,capsule.height,fights_player,true)
 	fight = ElementalFight.new(self,hash(entity.entity_id))
 	set_state("rest")
@@ -556,7 +572,8 @@ static func drops(of_element: String, rift_tier: String, roll_seed: int) -> Dict
 	var matter := random.randi_range(int(DROP_MATTER_RANGE[0]),int(DROP_MATTER_RANGE[1]))
 	for index in range(kinds.size()):
 		gains[str(kinds[index])] = matter/kinds.size()+int(index<matter%kinds.size())
-	gains[DROP_ORE % rift_tier] = random.randi_range(int(DROP_ORE_RANGE[0]),int(DROP_ORE_RANGE[1]))
+	var ore := random.randi_range(int(DROP_ORE_RANGE[0]),int(DROP_ORE_RANGE[1]))
+	if DROP_ORE.has(rift_tier): gains[str(DROP_ORE[rift_tier])] = ore
 	return gains
 
 # --- body --------------------------------------------------------------------------
@@ -564,9 +581,12 @@ static func drops(of_element: String, rift_tier: String, roll_seed: int) -> Dict
 func _flat(offset: Vector3) -> Vector3:
 	return Vector3(offset.x,0.0,offset.z)
 
-## The player stands in its chamber (`leashed`: with the leash it keeps hold by).
+## The player stands in its chamber (`leashed`: with the leash it keeps hold
+## by), on its level: in a cave a player on another storey above or beside
+## the chamber never wakes it (user 2026-10-16).
 func _player_inside(leashed: bool) -> bool:
-	return is_instance_valid(player) and _flat(player.global_position-home).length()<=chamber_m+(LEASH_M if leashed else 0.0)
+	if not is_instance_valid(player) or absf(player.global_position.y-home.y)>CHAMBER_RISE_M: return false
+	return _flat(player.global_position-home).length()<=chamber_m+(LEASH_M if leashed else 0.0)
 
 ## Moves it along the ground on its level and inside its chamber; false when
 ## a step, the chamber's edge or something solid stopped it (`slides`: it

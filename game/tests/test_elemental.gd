@@ -303,7 +303,7 @@ func _dies() -> void:
 	check(not actor.is_in_group(ActorContact.GROUP) and actor.take_hit(50.0,actor.global_position)==0.0,"the heap is no body any more")
 	check(int(gains.get("whirl_core_earth",0))==1,"it leaves its whirl core")
 	check(int(gains.get("stone",0))>=10 and int(gains.get("stone",0))<=14,"10 to 14 stone")
-	check(int(gains.get("ore:medium",0))>=4 and int(gains.get("ore:medium",0))<=8,"4 to 8 ore of the rift's tier")
+	check(int(gains.get("silver",0))>=4 and int(gains.get("silver",0))<=8,"4 to 8 silver, the ore of a medium rift")
 	check(str(actor.as_data().state)=="dead" and actor.pose==actor.data.timing_ms[actor.clip].size()-1,"its heap stays on the last pose")
 	for frame in range(30): await physics_frame
 	check(actor.state=="dead","it does not come back")

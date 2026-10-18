@@ -46,6 +46,8 @@ const VARIANT_CHANCE := 0.5
 const IDLE_VARIANTS := ["idle_scent","idle_whet"]
 const STROLL_CHANCE := 0.4
 const STROLL_RADIUS := 2.5
+## A charge ends this far before ground it keeps out of (m, beyond its body).
+const SHELTER_LEAD_M := 1.5
 ## A stroll leads at least this share of STROLL_RADIUS away.
 const STROLL_NEAR := 0.4
 const ARRIVE_DISTANCE := 0.35
@@ -253,6 +255,8 @@ func _tick_rest(delta: float) -> void:
 func _enter_stroll() -> void:
 	var angle := roll()*TAU
 	stroll_to = home+Vector3(cos(angle),0.0,sin(angle))*STROLL_RADIUS*lerpf(STROLL_NEAR,1.0,roll())
+	# It never strolls into ground it keeps out of (the shelter).
+	if avoid.is_valid() and bool(avoid.call(stroll_to)): stroll_to = home
 	stride.blocked_m = 0.0
 
 func _tick_stroll(delta: float) -> void:
@@ -283,7 +287,9 @@ func _tick_fight(delta: float) -> void:
 	# Out of its reach for good (far away, or on another level) the player is left alone.
 	var level := _player_level()
 	calm_timer = calm_timer+delta if distance>CALM_DISTANCE or not level else 0.0
-	if calm_timer>=CALM_DOWN or not is_instance_valid(player):
+	# A player in ground it keeps out of (a cave's arrival hall, the shelter;
+	# user 2026-10-16) is let go at once.
+	if calm_timer>=CALM_DOWN or not is_instance_valid(player) or player_guarded():
 		angered = false
 		set_state("feed" if has_vein() else "stroll")
 		return
@@ -328,7 +334,8 @@ func _enter_windup() -> void:
 
 func _tick_windup(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
-	if clip_done("ram_windup"): set_state("ram")
+	if player_guarded(): set_state("fight")
+	elif clip_done("ram_windup"): set_state("ram")
 
 func _enter_ram() -> void:
 	var to := to_player()
@@ -343,6 +350,10 @@ func _ram_aim() -> Vector3:
 ## The charge runs along its facing toward where the player stood and
 ## corrects its way an octant at a time, on a tripod's strike.
 func _tick_ram(delta: float) -> void:
+	# Its charge never runs on into ground it keeps out of (the shelter).
+	if avoid.is_valid() and bool(avoid.call(global_position+ram_dir*(body_radius*2.0+SHELTER_LEAD_M))):
+		_end_ram("ram_out")
+		return
 	walk(_ram_aim(),GAIT_CHARGE,delta,Vector3.ZERO,false,false)
 	if player_in_reach(RAM_REACH,RAM_ARC_COS):
 		# On the next tripod's strike the charge ends in its hit.
@@ -365,6 +376,10 @@ func _end_ram(next: String) -> void:
 ## The charge's own end: its stop with the blow laid over it (charge_hit, the
 ## blow at the clip's start).
 func _tick_ram_hit(delta: float) -> void:
+	# A player who reached the shelter meanwhile is let go, unhit.
+	if not _hit_dealt and (player_guarded() or (avoid.is_valid() and bool(avoid.call(global_position+ram_dir*(body_radius*2.0+SHELTER_LEAD_M))))):
+		_end_ram("fight")
+		return
 	# It runs on to the strike its hit starts on; the hit itself ends standing.
 	var walking := walk(Vector3.ZERO if _hit_dealt else _ram_aim(),GAIT_CHARGE,delta,Vector3.ZERO,false,false)
 	if not _hit_dealt and walker.clip.begins_with(HIT_CLIP_PREFIX):
