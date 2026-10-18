@@ -372,13 +372,14 @@ See: [Villages and NPCs](plan/villages-and-npcs.md); [A4.5 follow-ups (§7.2)](p
 
 ### A8.5 Visual finish (planned)
 
-Atmosphere, lighting and real post-processing once the game stands: dusk and moon, mist, cloud shadows, bioluminescence, light shafts, glow for magic, weather and thunderstorms, pixel-style reflections, terrain surfaces, transitions and UI motion, a restrained final grade.
+Atmosphere, lighting and real post-processing once the game stands: dusk and moon, mist, cloud shadows, bioluminescence, light shafts, glow for magic and light sources, weather and thunderstorms, pixel-style reflections, terrain surfaces, transitions and UI motion, a restrained final grade; a look probe sets the style first (user 2026-10-18).
 
 Decisions:
 
 - U3 Respawn gives the respawn screen of A5 its final look (one rift style for every transition); the figure's dissolve into rift pixels and its assembly exist since 2026-10-01.
 - Icon revamp (user 2026-10-09, after the mode wheel): the remaining HUD and wheel icons (modes, templates, materials, builds, furniture, layer icons, padlock) get a revamp to the level of the element and combat symbols; scheduled here, with the post-FX part shortly before the alpha release. New icons are reviewed before integration.
 - Region names (user 2026-10-18, concept workshop, plan/villages-and-npcs.md §2.5): villages name their biome region (each part of a large region takes the nearer village's name), a region without a village shows its biome's name; U6 shows it on entering and the map once the village is known.
+- Look direction (user 2026-10-18, concept workshop, plan/visual-finish.md §16.11): the user's pick in an interactive light lab after three Graytail captures (islands of light, glow on lamps, light shafts with dust, light patterns, mist, rain with wetness and reflections, side-lit figures, soft gradients, no vignette); a look probe now on its own branch (a forest edge by a lake, then a cave), never in the game before A8.5; glow for magic and light sources; soft gradients replace the stepped falloffs, the rift transitions keep their dithered style; normal maps proved on the player first, then every figure, shaping only local lights and the rim; shadow twins of the nearest lights; a world-space light mask for windows, blinds and leaf dapples; the world resolution, the outline and the glow technique decided on the probe's images; the moon gets its own direction and arc; sky events are quiet Ancient teasers; Compatibility stays, shaders first, an engine patch only when needed and asked.
 
 Exit criteria:
 
@@ -386,10 +387,11 @@ Exit criteria:
 
 Open questions (ask the user):
 
-- Ask at the phase start: which tier-1 and tier-2 items first; engine glow or the stepped pixel halo; a separate moon light direction; whether sky events and the giant shadow are Ancient teasers; staying on the Compatibility renderer (recommended: yes); which events and times raise the storm rate; lightning details (damage, fire, strikes on protected plots, the rare material); where snow falls.
-- Carried over from A4.7: a depth-only outline pass.
+- Ask at the phase start: which tier-1 and tier-2 items first after the look probe; which events and times raise the storm rate; lightning details (damage, fire, strikes on protected plots, the rare material); where snow falls.
+- A depth-only outline pass (carried over from A4.7): tested as an A/B in the look probe (user 2026-10-18).
+- Look probe (plan/visual-finish.md §16.11): every parameter, the glow's technique (engine glow or a soft halo of its own), the outline's look and the A/B of the world resolution, decided on its images.
 
-See: [Visual finish (§16)](plan/visual-finish.md#16-visual-finish-user-decision-2026-09-28); [Post-processing rules](domains/art-and-presentation/post-processing.md).
+See: [Visual finish (§16, look direction §16.11)](plan/visual-finish.md#16-visual-finish-user-decision-2026-09-28); [Post-processing rules](domains/art-and-presentation/post-processing.md).
 
 ### A9 Closed Playtest (planned)
 
