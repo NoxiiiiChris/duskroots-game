@@ -325,7 +325,8 @@ func _stand_in(join: Join, indexed: bool = false) -> int:
 		if not built.has(body):
 			var arrays := []
 			arrays.resize(Mesh.ARRAY_MAX)
-			arrays[Mesh.ARRAY_VERTEX] = _cast_faces(body.get_meta("mesh_data",{}),join)
+			# A built body keeps its pieces alone (TerrainMeshData).
+			arrays[Mesh.ARRAY_VERTEX] = _cast_faces(TerrainContourMesher.merge((body.get_meta("mesh_data",{}) as Dictionary).get("pieces",{})),join)
 			var made := ArrayMesh.new()
 			made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 			built[body] = _shared(made) if indexed else made

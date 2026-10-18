@@ -31,13 +31,21 @@ func _start(key: String, body: StaticBody3D) -> void:
 	var data: Dictionary = body.get_meta("mesh_data",{})
 	var out := {}
 	var slack := TerrainShadowMesh.tolerance()
-	_tasks[key] = {"out":out,"data":data,"slack":slack,"task":WorkerThreadPool.add_task(_build.bind(data.surfaces,slack,out))}
+	# The worker gets what it reads, never `data` itself (the main thread
+	# lets its merged copy go, TerrainMeshData): the surfaces while a build
+	# or swap holds them, else the pieces to merge.
+	var surfaces: Dictionary = data.get("surfaces",{})
+	var pieces: Dictionary = {} if data.has("surfaces") else data.get("pieces",{})
+	_tasks[key] = {"out":out,"data":data,"slack":slack,"task":WorkerThreadPool.add_task(_build.bind(surfaces,pieces,slack,out))}
 
 ## Every resident chunk again (the setting changed).
 func refresh_all() -> void:
 	for key: String in world.terrain: refresh(key)
 
-static func _build(surfaces: Dictionary, slack: float, out: Dictionary) -> void:
+## Worker: the walls of `surfaces`, or of `pieces` merged here when a built
+## body kept the pieces alone.
+static func _build(surfaces: Dictionary, pieces: Dictionary, slack: float, out: Dictionary) -> void:
+	if not pieces.is_empty(): surfaces = TerrainContourMesher.merge(pieces).surfaces
 	out["shadow"] = TerrainShadowMesh.walls(surfaces,slack)
 
 ## Takes the finished walls (each frame).
