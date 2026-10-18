@@ -331,6 +331,10 @@ commands = [
     # out of the tree at once and freed one a frame; a fallback, a shut and
     # the departures' release free what waits.
     ('chunk-departure-tests', ['--headless', '--script', 'res://tests/test_chunk_departures.gd']),
+    # The chunk cache in memory (plan item 3a): walking back takes a chunk's
+    # mesh from the cache, a row equal to a fresh one; an entry that does not
+    # fit fails closed into the mesher; the budget's order and lifetime.
+    ('chunk-cache-tests', ['--headless', '--script', 'res://tests/test_chunk_cache.gd']),
     ('stream-cache-tests', ['--headless', '--script', 'res://tests/test_stream_caches.gd']),
     ('world-generation-config-tests', ['--headless', '--script', 'res://tests/test_world_generation_config.gd']),
     ('spawn-search-tests', ['--headless', '--script', 'res://tests/test_spawn_search.gd']),
