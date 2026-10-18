@@ -269,6 +269,11 @@ commands = [
     # A4.8: stepping through a rift in the real app (the cave as the app's
     # world, the parked overworld, the cave's own saved edits, world deletion).
     ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
+    # A4.8: creature spawn sites (the warden's chamber and its pillars, cave
+    # slimes, the arrival hall's shelter, the moving Erzknacker, the slain heap).
+    ('cave-spawn-site-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites.gd']),
+    # A4.8: the spawn sites in the real app (an earth and a frost cave of tier 1).
+    ('cave-spawn-site-app-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites_app.gd']),
     # A4.8: everything drawn in the world goes with the cave view and the
     # Riss-Sog (world pieces, the particle pool, creatures by their ground,
     # followed pieces, the creature shaders' raster line).
