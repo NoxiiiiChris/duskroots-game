@@ -909,3 +909,39 @@ release-time aim). Folded in:
 9. **Window A/B:** the old look rebuilt independently from the code before
    the move (flags, reader, twin, contact shadow, light), old/new/old,
    every form, a missing case fails.
+
+### 9.4 As built (2026-10-18, branch `claude/compassionate-booth-b12b33`)
+
+- **Trace first** (39a0a044f): a Slime's line logs its mind, body and look
+  (every pass by shader with its effective values and whether it reads the
+  frame shown, alpha cut, the drawn rectangle, the twin, the contact shadow
+  and its fade, the form's light); seven new cases (magma fight and
+  embers, puddle ducking, leaf asleep and woken, sun and large star with
+  their light, small moon, earth killed in the air), each failing the run
+  unless what it is for happened. Recorded A/A on the old code, identical
+  (`~/godot-build/readings/2026-10-18-slime/baseline_pkg4.txt`, 52384
+  lines).
+- **Store** (bba9d163b): `Creature._libraries`, `library_of`,
+  `library_exists`, `build_library`, `adopt_library`, `_drop`; every caller
+  moved, `FragmentMob` holds none (590 lines). Trace identical.
+- **The Slime** (83a67f002, 13e606ec3): as 9.2/9.3. Beyond the draft: the
+  spit goes the one throw way (`SlimeBrain._spit` builds the launch, the
+  body flings it, `MobDirector._on_slime_flung` throws it; `kinds.json`
+  names `gel_lump`, so an unnamed throw is refused). Codex's read z
+  (`codex_z_out.md`): an inert Slime keeps its sprite as a hidden child; a
+  body uniform no longer held falls back to what every pass holds; an
+  unlit body's ring takes the depth radius. Trace identical; tests: slime
+  gaits 173, look contract 125, sheets 109, habitat 31, projectile spec
+  56, cave spawn sites 4619, loader 103.
+- **Window A/B** (`tests/capture_slime_look.gd`): the old look rebuilt from
+  39a0a044f's code (old recipe frames from each form's folder, centred
+  sprite with its offset and no alpha cut, ramp and halo materials of its
+  own, the twin reading the frames, the contact shadow at its size class)
+  against CreatureLook, old again, clocks stopped: PASS on 2026-10-18, all
+  48 shots identical in all three passes (the eight forms, two Slimes each
+  in two clips, poses, facings and size classes, one flashing, lights lit;
+  fit, game zoom and one screen pixel a texel; day and night; log
+  `~/godot-build/readings/2026-10-18-slime/capture_slime_look.log`).
+- **Next:** the double lunge marker (9.2.10) as its own fix on the user's
+  word (2026-10-18), then the Elementals (pieces led per tick by a leader),
+  then the Ancients.

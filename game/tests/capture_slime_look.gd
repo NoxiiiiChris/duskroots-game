@@ -1,7 +1,8 @@
 extends "res://tests/capture_beast_look.gd"
 ## The old look against CreatureLook for the Slime (creature-architecture.md
 ## section 9, package 4; the window A/B gate of every kind the look part takes
-## over). Every form (each element's, and the plain Slime) in a group of two:
+## over). Every form (each element's; every element has one, so no Slime
+## wears none) in a group of two:
 ## two clips and poses, two facings, the normal and another size class, one
 ## of them flashing from a blow, its form's light lit; on the prop stage (the
 ## game's camera, sun and atmosphere), drawn in one process with the clocks
@@ -20,7 +21,7 @@ extends "res://tests/capture_beast_look.gd"
 ## Writes artifacts/slime-look/<group>_<framing>_<light>_<pass>.png and a
 ## difference picture where two passes differ. Exits 1 when the old look and
 ## CreatureLook differ in any shot, the old look differs from itself, a shot
-## does not show its whole group, or a form shows nothing.
+## does not show its whole group, or a form does not show both its Slimes.
 ## Windowed, on the user's word, with the coord lock `measuring`.
 
 const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
@@ -37,7 +38,7 @@ const SMALL := "small"
 ## Clips its own (state) shows, two a group, chosen round the list.
 const CLIPS: Array[String] = ["idle","attack","attack_high","spit","hurt","idle_bubble","sleep","attack_low","idle_look","death","spawn"]
 
-## Group -> its element ("" the plain Slime).
+## Group -> its form's element.
 var _elements := {}
 
 func run() -> void:
@@ -101,10 +102,9 @@ func run() -> void:
 static func _plain_data() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(SlimeMotion.DATA_ROOT+"library.json"))
 
-## The groups: the plain Slime and every form of the table, by its element.
+## The groups: every form of the table, by its element.
 func _slime_groups() -> Array[String]:
-	var groups: Array[String] = ["plain"]
-	_elements["plain"] = ""
+	var groups: Array[String] = []
 	var forms: Dictionary = _plain_data().get("forms",{})
 	var ids: Array = forms.keys()
 	ids.sort()
@@ -144,7 +144,9 @@ func _slime_grid(group: String) -> void:
 		brain.name = "Brain"
 		slime.add_child(brain)
 		var record := Entity.create("look@slime_%s%d" % [group,slot],"slime",1,element,"hostile",SlimeBrain.BASE_HEALTH)
-		if not brain.configure(slime,record,size,players[0].node as Node3D,Callable(self,"_ground"),7+slot):
+		if record==null or not brain.configure(slime,record,size,players[0].node as Node3D,Callable(self,"_ground"),7+slot):
+			# A Slime that cannot be made proves nothing: the gate fails.
+			differing.append("%s slot %d (not made)" % [group,slot])
 			slime.queue_free()
 			continue
 		brain.set_physics_process(false)
