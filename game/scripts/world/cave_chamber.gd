@@ -17,6 +17,12 @@ const FROM_TIER := 1
 ## a spot the floor does not carry falls back to the next share of RINGS.
 const PILLARS := Vector2i(4,6)
 const RINGS := [0.6,0.5,0.7]
+## A spot no ring carries is tried this share of the way to its neighbours
+## (either side); below PILLARS.x the gaps between them are filled too.
+const NUDGES := [0.0,0.25,-0.25]
+const GAP := 0.5
+## Two pillars stand at least this far apart (m).
+const PILLAR_APART := 2.0
 ## A pillar keeps this far from every find and from the hall's walls (m).
 const FIND_CLEAR := 1.5
 const WALL_CLEAR := 1.0
@@ -52,14 +58,25 @@ static func of(seed: WorldSeed, finds: CaveFinds) -> Dictionary:
 	var turn := rng.randf_range(0.0,TAU)
 	var pillars: Array[Vector2] = []
 	for index in range(count):
-		var angle := turn+TAU*float(index)/float(count)
-		for share: float in RINGS:
-			var spot := centre+Vector2.from_angle(angle)*float(hall.radius)*share
-			if _stands(layout,finds,spot,int(hall.level)):
-				pillars.append(spot)
-				break
+		_place(pillars,layout,finds,hall,turn,count,index,NUDGES)
+	# Fewer than the least the user named: the gaps between them are tried.
+	for index in range(count):
+		if pillars.size()>=PILLARS.x: break
+		_place(pillars,layout,finds,hall,turn,count,index,[GAP])
 	return {"room":deepest,"centre":centre,"radius":float(hall.radius),"level":int(hall.level),"storey":int(hall.storey),
 		"element":layout.element,"key":SLAIN_KEY % layout.id,"chunk":chunk_of(centre),"pillars":pillars}
+
+## The `index`th of `count` pillars round the hall, at the first of its
+## `nudges` and RINGS that carries one; none where nothing does.
+static func _place(pillars: Array[Vector2], layout: CaveLayout, finds: CaveFinds, hall: Dictionary, turn: float, count: int, index: int, nudges: Array) -> void:
+	var centre: Vector2 = hall.centre
+	for nudge: float in nudges:
+		var angle := turn+TAU*(float(index)+nudge)/float(count)
+		for share: float in RINGS:
+			var spot := centre+Vector2.from_angle(angle)*float(hall.radius)*share
+			if _stands(layout,finds,spot,int(hall.level)) and not pillars.any(func(other: Vector2) -> bool: return other.distance_to(spot)<PILLAR_APART):
+				pillars.append(spot)
+				return
 
 ## Whether a pillar may stand at `spot`: the hall's own floor round it (no
 ## wall within WALL_CLEAR) and no find within FIND_CLEAR.

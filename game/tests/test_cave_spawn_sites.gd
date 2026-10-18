@@ -78,7 +78,10 @@ func _chamber(seed: WorldSeed, finds: CaveFinds, chamber: Dictionary, label: Str
 	check(halls.all(func(other: int) -> bool: return int(layout.rooms[other].level)>=int(chamber.level)),label+": in the deepest hall")
 	check(str(chamber.key)==CaveChamber.SLAIN_KEY % layout.id and chamber.chunk==CaveChamber.chunk_of(chamber.centre),label+": its key and chunk")
 	var pillars: Array = chamber.pillars
-	check(pillars.size()<=CaveChamber.PILLARS.y,label+": at most six pillars (%d)" % pillars.size())
+	check(pillars.size()>=CaveChamber.PILLARS.x and pillars.size()<=CaveChamber.PILLARS.y,label+": four to six pillars (%d)" % pillars.size())
+	for index in range(pillars.size()):
+		for other in range(index+1,pillars.size()):
+			check((pillars[index] as Vector2).distance_to(pillars[other])>=CaveChamber.PILLAR_APART,label+": two pillars stand apart")
 	for spot: Vector2 in pillars:
 		var cell := Vector2i(floori(spot.x/CaveLayout.CELL),floori(spot.y/CaveLayout.CELL))
 		check(layout.carved(cell.x,cell.y) and layout.level(cell.x,cell.y)==int(chamber.level),label+": a pillar on the chamber's floor")
