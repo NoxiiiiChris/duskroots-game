@@ -37,7 +37,7 @@ const vec2 SCREEN_RIGHT = vec2(0.70710678, -0.70710678);
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 
 void fragment() {
-	if (sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	if (piece_discards(NODE_POSITION_WORLD, FRAGCOORD.xy, false)) discard;
 	vec2 at = ((floor((UV - 0.5) * size / texel)) + 0.5) * texel;
 	float r = length(at);
 	if (r < inner || r > outer) discard;

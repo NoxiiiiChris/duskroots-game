@@ -207,6 +207,10 @@ func _release(_hand: String, kind: Spell, cast: Dictionary) -> void:
 	if not _held.is_empty() and int(_held.cast.id)==int(cast.id): _held = {}
 	var left := spells.release(tool.actor(),int(cast.id),body().hand_point(),body().heading) if spells!=null else {"ok":false}
 	if not left.ok:
+		# A refused release leaves its cast with the authority (it may be
+		# released right); this one is over, so its kind drops it there: a
+		# charge would stay busy for good (the ults session, 2026-10-18).
+		if spells!=null: kind.drop_cast(spells,tool.actor(),int(cast.id))
 		kind.ended(self,cast,Spell.End.DROPPED)
 		return
 	kind.release(self,cast,left.release)

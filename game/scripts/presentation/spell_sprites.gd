@@ -20,6 +20,9 @@ extends Node3D
 ## rule); a library with fire_heats (the flame's) wears the flame elemental's
 ## fire pair instead: unlit heats that flicker, see-through rims (user
 ## 2026-10-17: the flame's mark burns like the elemental's ground fire).
+## Every sprite goes with the cave and home cuts and the Riss-Sog as a
+## whole by the ground under it (CutawayPieces; user 2026-10-16: everything
+## drawn in the world goes with the views).
 
 ## How a clip takes its depth (dr_fx_spell_sprite's depth_mode): standing in
 ## the air, rising from the ground (sorts at its base), lying on the ground.
@@ -41,6 +44,9 @@ const DEPTH_RADIUS := 0.0
 ## the point asked the probe starts (a break right on the ground).
 const GROUND_MASK := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES
 const GROUND_LIFT_M := 0.05
+## How far under a clip in the air (a puff, a fire ball, the tongue) its
+## ground is looked for (m); none that near, it goes with its own place.
+const FOOT_BELOW_M := 3.0
 ## How much deeper than its flash height (runtime.hit_height_m) the ground
 ## may lie under a break for the impact and mark to show (m); deeper, over a
 ## gorge, only the bolt's particles show (user 2026-10-17).
@@ -156,7 +162,9 @@ func _process(delta: float) -> void:
 			continue
 		var now: Vector3 = (bolt as Node3D).global_position
 		var aura: Variant = entry.aura
-		if is_instance_valid(aura): (aura as Node3D).global_position = now+behind
+		if is_instance_valid(aura):
+			(aura as Node3D).global_position = now+behind
+			_stand(aura,now+behind,Depth.UPRIGHT)
 		_trail(entry,now)
 	for burn: Dictionary in _burns.duplicate():
 		burn.left = float(burn.left)-delta
@@ -193,6 +201,7 @@ func loop(root: String, clip: String, at: Vector3, toward: Vector3) -> AnimatedS
 func steer(sprite: AnimatedSprite3D, clip: String, at: Vector3, toward: Vector3) -> void:
 	if not is_instance_valid(sprite) or not sprite.visible: return
 	sprite.global_position = at
+	_stand(sprite,at,Depth.UPRIGHT)
 	var animation := _animation(clip,toward)
 	if sprite.animation==animation or sprite.sprite_frames==null or not sprite.sprite_frames.has_animation(animation): return
 	var frame := sprite.frame
@@ -212,6 +221,7 @@ func _move_flung(delta: float) -> void:
 		entry.age = float(entry.age)+delta
 		var share := 1.0-pow(1.0-minf(float(entry.age)/float(entry.travel),1.0),float(entry.power))
 		sprite.global_position = (entry.from as Vector3)+(entry.heading as Vector3)*lerpf(float(entry.start),float(entry.reach),share)
+		_stand(sprite,sprite.global_position,Depth.UPRIGHT)
 
 ## Puffs along the way since the last frame, every `step` metres.
 func _trail(entry: Dictionary, now: Vector3) -> void:
@@ -285,12 +295,27 @@ func _start(root: String, clip: String, at: Vector3, toward: Vector3, depth: Dep
 	else:
 		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sprite.material_override = _plain_material(sprite,depth,float(data.pixel_size))
+	_stand(sprite,at,depth)
 	sprite.visible = true
 	sprite.play(_animation(clip,toward))
 	_show_frame(sprite)
 	if not essential: _puffs.append(sprite)
 	if clip==str(runtime.get("mark_clip","")) and runtime.has(AncientLook.FIRE_HEATS_KEY): _burn(sprite,data,clip)
 	return sprite
+
+## The ground `sprite` at `at` goes with in the views: a clip on the ground
+## its own place, one in the air the ground under it. CutawayPieces hides it
+## whole by that ground (also the aura and the fire pair, which have no cut of
+## their own); a plain clip's shader also thins it on the views' rasters.
+func _stand(sprite: AnimatedSprite3D, at: Vector3, depth: Depth) -> void:
+	var foot := at
+	if depth==Depth.UPRIGHT:
+		var ground := ground_at(at,GROUND_LIFT_M,FOOT_BELOW_M)
+		if not is_nan(ground): foot.y = ground
+	CutawayPieces.follow(sprite)
+	CutawayPieces.place(sprite,foot)
+	var material := sprite.material_override as ShaderMaterial
+	if material!=null and material.shader==SHADER: material.set_shader_parameter("piece_foot",foot)
 
 ## Whether `clip` of `root` can play facing `toward` now.
 func _ready_clip(root: String, clip: String, toward: Vector3) -> bool:

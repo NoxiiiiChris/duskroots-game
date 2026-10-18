@@ -59,9 +59,9 @@ class SoundLog extends AudioDirector:
 		add_to_group(GROUP)
 	func play(id: StringName, _position: Variant = null, _volume_db: float = 0.0, _pitch: float = 1.0) -> void:
 		played.append(id)
-	func start_loop(key: StringName, id: StringName, _anchor: Node3D = null, _volume_db: float = 0.0, fade_in_s: float = LOOP_FADE_IN_S, from_s: float = 0.0) -> void:
+	func start_loop(key: StringName, id: StringName, anchor: Node3D = null, _volume_db: float = 0.0, fade_in_s: float = LOOP_FADE_IN_S, from_s: float = 0.0) -> void:
 		loops[key] = id
-		starts[id] = [fade_in_s,from_s]
+		starts[id] = [fade_in_s,from_s,anchor]
 	func shape_loop(key: StringName, volume_db: float, pitch: float = 1.0) -> void:
 		if not shapes.has(key): shapes[key] = []
 		shapes[key].append(Vector2(volume_db,pitch))
@@ -94,6 +94,7 @@ func run() -> void:
 	_check_bolt()
 	_check_shake()
 	_check_sounds()
+	_check_cut()
 	await _check_loops()
 	world.free()
 	print("SPELL FX TESTS: %d checks, %d failures" % [checks,failures])
@@ -265,6 +266,8 @@ func _check_sounds() -> void:
 	# User 2026-10-18: the loops were hardly heard and "not dynamic enough".
 	check(log.loops.values().has(SpellFx.SOUND_RISER) and float(log.starts[SpellFx.SOUND_CHARGE][0])<=SpellFx.SOUND_FADE_IN_S,
 		"its riser starts with it, its loop comes in at once")
+	# Codex 2026-10-18: the crackle's node stays at the origin, its sounds did too.
+	check(log.starts[SpellFx.SOUND_CHARGE][2]==fx._runes and log.starts[SpellFx.SOUND_RISER][2]==fx._runes,"its sounds stand at the caster's feet")
 	var charge_key := StringName(SpellFx.LOOP_CHARGE % fx.get_instance_id())
 	var first: Vector2 = log.shapes[charge_key][-1] if log.shapes.has(charge_key) else Vector2.ZERO
 	for share: float in [0.4,0.6,0.8,1.0]: fx.charge(Vector3(0.3,1.0,0.0),feet,share,0.2,"star")
@@ -309,6 +312,46 @@ func _check_sounds() -> void:
 	check(missing.is_empty(),"every spell sound has its takes (missing: %s)" % [missing])
 	log.free()
 
+## Everything a spell draws goes with the cave and home cuts, the depth views
+## and the Riss-Sog by the ground under it (user 2026-10-16; the ults session
+## 2026-10-18: the lightning was cut by the world's origin, its node's place,
+## and by the Riss-Sog alone).
+func _check_cut() -> void:
+	for shader: Shader in [SpellLightning.SHADER,SpellFx.SHIELD_SHADER,SpellFx.SHIELD_NEAR_SHADER,SpellFx.DOME_SHADER,SpellFx.RUNES_SHADER]:
+		var code := _shader_code(shader)
+		check(code.contains("piece_discards(") and not code.contains("sog_discards(NODE_POSITION_WORLD"),"%s cuts by its ground with the views" % shader.resource_path.get_file())
+	var target := Vector3(4.0,1.0,2.0)
+	var grounded := SpellLightning.strike(world,Vector3(0.0,6.0,0.0),target,"star",0.25)
+	var floating := SpellLightning.strike(world,Vector3.ZERO,target,"star")
+	check(grounded.foot.is_equal_approx(Vector3(4.0,0.25,2.0)) and floating.foot.is_equal_approx(target)
+		and (grounded._material.get_shader_parameter("piece_foot") as Vector3).is_equal_approx(grounded.foot),
+		"a strike goes with the ground under its end (its end without one)")
+	grounded.free()
+	floating.free()
+	var fx := SpellFx.new()
+	fx.world = world
+	var feet := Vector3(1.0,0.5,-2.0)
+	fx.charge(feet+Vector3(0.3,1.0,0.0),feet,0.5,0.2,"star")
+	check(fx._crackle.foot.is_equal_approx(feet),"a charge's crackle goes with the caster's feet")
+	fx.end_charge()
+	fx.shield(feet,"frost",Vector3.FORWARD)
+	fx.shield(feet,"frost",Vector3.FORWARD)
+	var passes: Array[float] = []
+	var material := fx._shell.material_override as ShaderMaterial
+	while material!=null:
+		passes.append(float(material.get_shader_parameter("foot_below")))
+		material = material.next_pass as ShaderMaterial
+	check(passes.size()==2 and passes.all(func(below: float) -> bool: return is_equal_approx(below,SpellFx.SHIELD_RADIUS+SpellFx.SHIELD_LIFT))
+		and fx._shell_arcs.foot.is_equal_approx(feet),"the shield and its arcs go with the figure's feet under them, in both passes")
+	fx.clear()
+
+## A shader's code with its includes (the cut lies in an include for some).
+func _shader_code(shader: Shader) -> String:
+	var code := shader.code
+	for include: String in ["res://art/shaders/fx/dr_fx_rift_bubble.gdshaderinc"]:
+		if code.contains(include): code += (load(include) as ShaderInclude).code
+	return code
+
 ## The director's loops as the spells use them (user 2026-10-18: a loop
 ## hardly heard, cut off at its end): a loop starts where its take is full,
 ## takes its shape once its fade-in is through, and fades out where it stood
@@ -327,12 +370,30 @@ func _check_loops() -> void:
 	audio.shape_loop(key,-6.0,0.8)
 	var gain: float = SfxCatalogue.mix(SpellFx.SOUND_BREATH_LOOP).gain_db
 	check(player!=null and is_equal_approx(player.volume_db,gain-6.0) and is_equal_approx(player.pitch_scale,0.8),"and takes its shape after its fade-in")
+	# Shaped in the frame it starts (Codex 2026-10-18: it stayed at the floor).
+	var early := &"test_early"
+	audio.start_loop(early,SpellFx.SOUND_CHARGE,anchor,0.0,SpellFx.SOUND_FADE_IN_S)
+	audio.shape_loop(early,-3.0,1.1)
+	var shaped: AudioStreamPlayer3D = anchor.get_children().filter(func(node: Node) -> bool: return node is AudioStreamPlayer3D and node!=player).front()
+	var since := Time.get_ticks_msec()
+	while Time.get_ticks_msec()-since<int(SpellFx.SOUND_FADE_IN_S*1000.0)+60: await process_frame
+	check(is_equal_approx(shaped.volume_db,SfxCatalogue.mix(SpellFx.SOUND_CHARGE).gain_db-3.0),"a loop shaped as it starts reaches its shape as its fade ends (%.1f dB)" % shaped.volume_db)
+	audio.stop_loop(early)
 	audio.stop_loop(key)
 	anchor.free()
 	check(is_instance_valid(player) and player.get_parent()==audio and player.playing and not player.stream_paused,"stopped as its anchor goes, it keeps playing, fading where it stood")
 	var waited := Time.get_ticks_msec()
 	while is_instance_valid(player) and Time.get_ticks_msec()-waited<int(AudioDirector.LOOP_FADE_OUT_S*1000.0)+500: await process_frame
 	check(not is_instance_valid(player),"and goes once faded")
+	# Its world closed first: out of the tree, it goes at once (Codex 2026-10-18).
+	var parked := Node3D.new()
+	world.add_child(parked)
+	audio.start_loop(key,SpellFx.SOUND_SHIELD_LOOP,parked)
+	var left_out: Node = parked.get_child(0)
+	world.remove_child(parked)
+	audio.stop_loop(key)
+	check(left_out.is_queued_for_deletion() and left_out.get_parent()==parked,"a loop out of the tree goes at once, where it was")
+	parked.free()
 	audio.free()
 	# The audio server lets go of a freed player's stream on its next mixes.
 	for frame in range(QUIET_FRAMES): await process_frame

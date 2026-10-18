@@ -122,16 +122,21 @@ func start_loop(key: StringName, id: StringName, anchor: Node3D = null, volume_d
 
 ## Shapes the running loop `key` to what it plays for (a charge rising, a
 ## pulse on a beat): `volume_db` over its mix gain and `pitch`. Its fade-in
-## still holds: a shape early in it is reached as the fade ends.
+## still holds: a shape early in it is reached over the rest of the fade.
 func shape_loop(key: StringName, volume_db: float, pitch: float = 1.0) -> void:
 	var loop: Dictionary = _loops.get(key,{})
 	var player: Node = loop.get("player")
 	if player==null or not is_instance_valid(player): return
 	var running: Tween = loop.get("tween")
 	if running!=null and running.is_valid(): running.kill()
-	var fade_in: float = loop.get("fade_in",0.0)
-	var faded := clampf((Time.get_ticks_msec()-int(loop.get("started",0)))/1000.0/fade_in,0.0,1.0) if fade_in>0.0 else 1.0
-	player.volume_db = lerpf(FADE_FLOOR_DB,SfxCatalogue.mix(StringName(loop.id)).gain_db+volume_db,faded)
+	var target: float = SfxCatalogue.mix(StringName(loop.id)).gain_db+volume_db
+	var left := float(loop.get("fade_in",0.0))-(Time.get_ticks_msec()-int(loop.get("started",0)))/1000.0
+	if left>0.0:
+		# Still fading in: on to the shape over the rest of the fade.
+		var tween: Tween = player.create_tween()
+		tween.tween_property(player,"volume_db",target,left)
+		loop["tween"] = tween
+	else: player.volume_db = target
 	player.pitch_scale = maxf(pitch,MIN_LOOP_PITCH)
 
 func stop_loop(key: StringName) -> void:
@@ -141,6 +146,10 @@ func stop_loop(key: StringName) -> void:
 	if player==null or not is_instance_valid(player): return
 	var running: Tween = loop.get("tween")
 	if running!=null and running.is_valid(): running.kill()
+	# Out of the tree (its world closed first) it goes at once.
+	if not player.is_inside_tree():
+		player.queue_free()
+		return
 	# A positional loop fades out where it stands, also when its anchor goes
 	# now (a spell's crackle freed with its end): the director keeps it.
 	if player is AudioStreamPlayer3D and player.get_parent()!=self: player.reparent(self)

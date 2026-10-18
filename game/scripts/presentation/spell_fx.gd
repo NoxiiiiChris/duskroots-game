@@ -158,15 +158,18 @@ static func runes_lit(share: float, least: float) -> int:
 ## crackles round the hand at `hand`, the runes glow at the feet at `feet`.
 func charge(hand: Vector3, feet: Vector3, share: float, least: float, element: String) -> void:
 	if world==null: return
-	if not is_instance_valid(_crackle):
-		_crackle = SpellLightning.crackling(world,hand,element)
-		var audio := _audio()
-		if audio!=null:
-			audio.start_loop(_loop(LOOP_CHARGE),SOUND_CHARGE,_crackle,0.0,SOUND_FADE_IN_S)
-			audio.start_loop(_loop(LOOP_RISER),SOUND_RISER,_crackle,0.0,0.0)
-	_crackle.hold(hand,share)
 	if not is_instance_valid(_runes): _runes = _rune_quad(RiftFx.style(element))
 	_runes.global_position = feet+Vector3.UP*RUNES_LIFT
+	if not is_instance_valid(_crackle):
+		_crackle = SpellLightning.crackling(world,hand,element)
+		# Its sounds stand with the runes at the caster's feet (the crackle's
+		# node stays at the origin: its vertices are world points).
+		var audio := _audio()
+		if audio!=null:
+			audio.start_loop(_loop(LOOP_CHARGE),SOUND_CHARGE,_runes,0.0,SOUND_FADE_IN_S)
+			audio.start_loop(_loop(LOOP_RISER),SOUND_RISER,_runes,0.0,0.0)
+	_crackle.hold(hand,share)
+	_crackle.foot = feet
 	var lit := runes_lit(share,least)
 	if lit>_runes_lit: _sound(SOUND_FULL if lit>=RUNES else SOUND_RUNE,feet)
 	_runes_lit = lit
@@ -207,6 +210,8 @@ func shield(at: Vector3, element: String, heading: Vector3 = Vector3.FORWARD) ->
 	if not is_instance_valid(_shell):
 		var look := RiftFx.style(element)
 		_shell = _bubble(SHIELD_RADIUS,look,SHIELD_SHADER,SHIELD_NEAR_SHADER)
+		# It goes with the views by the figure's feet under it.
+		_paint(_shell,"foot_below",SHIELD_RADIUS+SHIELD_LIFT)
 		_shell_light = OmniLight3D.new()
 		_shell_light.omni_range = SHIELD_LIGHT_RANGE
 		_shell_light.light_color = look.mid
@@ -221,6 +226,7 @@ func shield(at: Vector3, element: String, heading: Vector3 = Vector3.FORWARD) ->
 	_shell.global_position = centre
 	if is_instance_valid(_shell_arcs):
 		_shell_arcs.hold(centre,SHIELD_ARCS_SHARE)
+		_shell_arcs.foot = at
 		_swell(LOOP_SHIELD,_shell_arcs.flashes!=_shield_flashes)
 		_shield_flashes = _shell_arcs.flashes
 	if heading.length_squared()>0.0001: _paint(_shell,"hit_dir",Vector3(heading.x,0.3,heading.z).normalized())
