@@ -54,6 +54,7 @@
     "core"
    ],
    "icon": "body.pullup",
+   "disc": "node_body_pullup",
    "name": {
     "de": "Klimmzug",
     "en": "Pull-up"
@@ -107,6 +108,7 @@
     "pullup"
    ],
    "icon": "body.foot",
+   "disc": "node_body_step",
    "name": {
     "de": "Fester Tritt",
     "en": "Firm Footing"
@@ -160,6 +162,7 @@
     "pullup"
    ],
    "icon": "body.leap",
+   "disc": "node_body_fall",
    "name": {
     "de": "Weicher Fall",
     "en": "Soft Fall"
@@ -213,6 +216,7 @@
     "step"
    ],
    "icon": "body.tough",
+   "disc": "node_body_tough",
    "name": {
     "de": "Zähigkeit",
     "en": "Toughness"
@@ -256,6 +260,7 @@
     "fall"
    ],
    "icon": "body.reserve",
+   "disc": "node_body_reserve",
    "name": {
     "de": "Tiefe Reserve",
     "en": "Deep Reserve"
@@ -300,6 +305,7 @@
     "fall"
    ],
    "icon": "body.glide",
+   "disc": "glide",
    "name": {
     "de": "Gleiten",
     "en": "Glide"

@@ -27,6 +27,10 @@
   "en": "Quick save",
   "de": "Schnellspeichern"
  },
+ "ACTION_RIFTWEAVE": {
+  "en": "Riftweave",
+  "de": "Rissgeflecht"
+ },
  "ACTION_SIT": {
   "en": "Sit",
   "de": "Sitzen"

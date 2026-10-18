@@ -1014,7 +1014,19 @@ Open:
      Start: tunnel package 3 in `main`, its apply reading taken. **Both
      hold since 2026-10-16** (package 3 in `main` `6e6e3d0b1`; Graben's
      click-cost fix re-read: the chamber's click frame 34.7 and 33.6 ms
-     against 68.1 ms).
+     against 68.1 ms). **Measured and decided (2026-10-16; log "the
+     terrain edit's swap by part"):** a chunk's swap costs 1.2 to 5.6 ms,
+     the mesh and the floor's collision most of it; the BVH is built on
+     the main thread whatever thread asks (Codex's read r). The user:
+     "chunks leaving first; the edit swap stays as it is". **Built** on
+     `perf/edit-swap`: `ChunkDepartures` takes a leaving chunk's body out
+     of the tree at once and frees one a frame (before: 4 to 6 freed in one
+     frame at a border crossing, 6 to 8.9 ms); Codex's read s found no
+     regression, its test finding is fixed. **Measured** (2026-10-18,
+     release, the walk of 120 s): in the frames where 4 to 6 chunks leave,
+     the world step at most 3.6 ms instead of 11.8 ms and the busy frame at
+     most 13.6 ms instead of 36.4 ms; the reading's longest frame 21.4 ms
+     (36.5 ms before).
   3a. **Chunk cache in memory** (the user, 2026-10-16; decisions in the
      table below). A chunk left behind keeps its generated data in memory,
      so walking back does not generate it again. Start: item 3 in `main`

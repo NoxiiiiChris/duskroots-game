@@ -481,6 +481,8 @@ func _make_emitter(kind: String) -> CPUParticles3D:
 	var spec: Dictionary = PARTICLES[kind]
 	var emitter := CPUParticles3D.new()
 	emitter.name = kind.capitalize()
+	# Its engine material cannot cut it: it goes whole with the views (CutawayPieces).
+	CutawayPieces.follow(emitter)
 	emitter.amount = spec.amount
 	emitter.lifetime = spec.seconds
 	emitter.randomness = 1.0

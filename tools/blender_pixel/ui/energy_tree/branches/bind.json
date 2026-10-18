@@ -54,6 +54,7 @@
     "core"
    ],
    "icon": "bind.circle",
+   "disc": "node_bind_loop",
    "name": {
     "de": "Feste Schlinge",
     "en": "Sturdy Loop"
@@ -107,6 +108,7 @@
     "loop"
    ],
    "icon": "bind.quick",
+   "disc": "node_bind_quick",
    "name": {
     "de": "Schnelle Bindung",
     "en": "Quick Binding"
@@ -160,6 +162,7 @@
     "loop"
    ],
    "icon": "bind.calm",
+   "disc": "node_bind_calm",
    "name": {
     "de": "Ruhige Hand",
     "en": "Steady Hand"
@@ -213,6 +216,7 @@
     "quick"
    ],
    "icon": "bind.bond",
+   "disc": "node_bind_bond",
    "name": {
     "de": "Starkes Band",
     "en": "Strong Bond"
@@ -256,6 +260,7 @@
     "calm"
    ],
    "icon": "bind.gift",
+   "disc": "node_bind_gift",
    "name": {
     "de": "Feldgabe",
     "en": "Field Gift"
@@ -300,6 +305,7 @@
     "calm"
    ],
    "icon": "bind.lure",
+   "disc": "lure",
    "name": {
     "de": "Lockruf",
     "en": "Lure"

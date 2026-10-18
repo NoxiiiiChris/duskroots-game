@@ -7,12 +7,16 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled, blend_mix, depth_draw_never;
 
 #include "res://art/shaders/character/dr_creature_fire.gdshaderinc"
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 
 void vertex() {
 	DR_SPRITE_WORLD_VERTEX
 }
 
 void fragment() {
+	// It goes with the Riss-Sog's raster at its place; its cut is its root's
+	// (CutawayPieces: the sprite stands lifted off the ground).
+	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	vec4 c = texture(frame_texture, UV);
 	int heat = dr_creature_heat(c, UV, TIME);
 	if (!fire_fringe || !dr_fire_fringe(heat)) discard;

@@ -27,7 +27,7 @@ const STAGE := "res://tests/fixtures/motion_stage.gd"
 const ASSET_CATALOG := "res://scripts/assets/asset_loader.gd"
 const FIXTURE := "res://tests/fixtures/player_motion_golden.json"
 ## Who released the golden record and why (kept in the fixture's head).
-const RELEASED := "2026-10-10: first record of the unchanged code (player simulation plan, P1); head rewritten the same day for Rifthollow runtime v5 (user release; every row and transition unchanged); 2026-10-13: the flag showcase_active left the head with the animation lab (user: removed completely; every row and transition unchanged)"
+const RELEASED := "2026-10-10: first record of the unchanged code (player simulation plan, P1); head rewritten the same day for Rifthollow runtime v5 (user release; every row and transition unchanged); 2026-10-13: the flag showcase_active left the head with the animation lab (user: removed completely; every row and transition unchanged); 2026-10-17: head rewritten for Rifthollow runtime v6 (spells v1 cast clips and hold walk; user release; every row and transition unchanged)"
 const TICK_RATE := 60
 const FIXED_FPS_FLAG := "--fixed-fps"
 const RECORD_FLAG := "--record"
