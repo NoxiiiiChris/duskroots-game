@@ -1,0 +1,1 @@
+{"v":2,"resource":"cpu@AirvonChristian","mode":"exclusive","holder":"AirvonChristian--10bc3c26-627c-4e43-918f-a6e21cfc9103","machine":"AirvonChristian","reason":"Performance contact: spells v1 package 7 count run for fb0552f0 (import, probe + release run, 150 s each); on the user's word","acquiredAt":1792334188669,"updatedAt":1792334188669,"expiresAt":1792336888669}
