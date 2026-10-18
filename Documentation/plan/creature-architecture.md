@@ -624,3 +624,90 @@ checked here; what changes in 7.2:
   not throw, a form its export lacks fails closed, the spec checks above.
 - **Next:** the other kinds onto the base and the look part, one at a time
   with trace and A/B (Moosling, Fadenfuchs, Slime, Elemental, Ancients).
+
+## 8. Package 3: the Moosling and the Fadenfuchs onto base and look (draft, 2026-10-18)
+
+The user's word (2026-10-18, relayed by the 6s session): the chain goes on
+until every kind is through `CreatureLook` and the base, then into `main`.
+Traits (AskUserQuestion, 2026-10-18): both kinds passive, no role, own
+control; allegiance `wild` for the kind, a tamed Moosling's companionship
+stays on its entity (faction `player_companion`, saved as today).
+
+### 8.1 Where they stand (READ)
+
+- `Moosling` (475 lines) and `Fadenfuchs` (594) extend `CharacterBody3D`,
+  each with its own `entity`, `contact`, `facing`, `visual`, crack + halo
+  materials, `SpriteSunShadow.attach`, `ContactShadow`, and a per-`_process`
+  hand-over of `get_frame_texture(animation, frame)` and the element tint to
+  both passes.
+- Libraries: the Moosling's own `build_library` (static `_library` /
+  `_frames`, one root); the fox's `build_sprite_set` per root (adult,
+  juvenile) splitting a clip with `phases.enter` and `phases.loop` (in its
+  library.json) into `<clip>_enter` / `<clip>_loop` animations and a
+  `frame_maps` part -> [clip, source indices] the feet, heights and air
+  frames read. Both registered as `CreatureFrameLoader` builders by
+  `MobDirector`.
+- Simulation reads the look: `walker.pose` sets `visual.frame`, rest clips
+  play at their own pace, `animation_finished` ends the tame jump, the fox's
+  pounce and rest phases, `height_px` lifts the sprite, `feet_m` per source
+  frame places the feet.
+
+### 8.2 The design (after Codex's read w, 2026-10-18)
+
+Codex's read w (`~/godot-build/readings/2026-10-17-look/codex_w_out.md`)
+corrected the draft; what holds is folded in here.
+
+1. **Both extend `Creature`** with specs `moosling` and `fadenfuchs` in
+   `kinds.json` (the user's traits, no throws). `entity`, `contact`,
+   `facing` move up to the base as with `FragmentMob`; `take_hit`,
+   `EnduringVitals`, taming, the minds, the gaits and every random draw and
+   tick stay in the kind, in their order (the Moosling is configured after
+   it enters the tree, the fox before: kept). A tamed companion's save
+   (`{spawn_id, element}`, faction, revision) and its library ownership
+   under `COMPANION_ROLE` stay as they are.
+2. **Libraries through the one builder.** `CreatureLibraryBuilder` learns
+   the enter/loop split from data the exports already hold: a clip with
+   `phases.<clip>.enter` and `.loop` becomes the parts `<clip>_enter`
+   (one-shot) and `<clip>_loop` (looping), each with its source frames and
+   their own durations from `timing_ms`; the load result carries
+   `frame_maps` (part -> [clip, source indices]; every other clip maps to
+   itself). Empty or out-of-range indices refuse the library. No export
+   changes. The Moosling's `build_library`, the fox's `build_sprite_set` and
+   `SpriteSet` go with their users (the director's builder entries, the
+   loader test, which gains full parity checks for the Moosling, the adult
+   and the juvenile fox). A migrated root's result passes
+   `LookContract.loaded` before it is adopted; a failed one is FAILED and
+   neither a wild spawn nor a companion restore builds in its place.
+3. **Look through `CreatureLook`**, each kind's values as today:
+   the Moosling the crack shader's own colour and strength and halo radius
+   2; the fox `THREAD_COLOUR` on both passes, the shader's strength, halo
+   radius 1; the halo's texel size from the frame size (1/112, 1/128); depth
+   radius `BODY_RADIUS` (fox: `body_radius`, the juvenile's
+   `variant_scale` applied only where it is today); `data.pixel_size` as
+   is; the contact shadow at today's size. The element tint is read where
+   `_process` reads it today and handed to the style only when it changed.
+   `present` is called where `_process` presents (lift -> sprite -> twin ->
+   contact shadow).
+4. **The frame hand-over** moves to the sprite's frame change (FrameReader),
+   as package 1 did for the fragment kinds: today a clip the sprite plays by
+   itself is handed one render frame late (the owner's `_process` runs
+   before its child sprite advances). Package 1's window A/B showed no
+   difference on stills; the trace does not log the bound texture (it would
+   show exactly this lag), the window A/B proves the picture.
+5. **Proof, built first on the old code:** the golden trace gains the
+   Moosling (calm approach, trust, taming, following; a hectic player and
+   two blows) and the fox, adult and juvenile (rests with their enter, loop
+   and backwards exit, a pounce, a hectic player, a step down with its air
+   and landing frames), spawned as the director spawns them, with a player
+   stub that can sprint and a ground with a step. Per tick: the mind
+   (state, timer, trust, rest phase, pounce, rng), the walker (clip, pose),
+   the part and its source frame, air and landing, lift, feet, the sprite
+   (animation, frame, progress, playing speed incl. backwards) and the
+   passes' values (crack colour, tint, depth and halo radius, texel size).
+   A/A on the commit before, identical after each kind moved.
+6. **Order:** trace (A/A) -> builder with the split and its tests ->
+   Moosling -> fox (adult, juvenile) -> window A/B old vs new in one run
+   (a temporary switch, removed once it passed, as in 6.7) -> old builders
+   deleted.
+7. **Not in this package:** sheets (6.3 b/c, the user's word per kind), the
+   fox's taming.
