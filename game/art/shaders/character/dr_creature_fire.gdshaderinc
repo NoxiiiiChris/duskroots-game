@@ -20,6 +20,7 @@ const float MATCH = 2.5;   // how near a pixel must lie to a heat or the crack c
 uniform sampler2D frame_texture : source_color, filter_nearest, hint_default_transparent;
 uniform vec4 element_tint = vec4(1.0);
 uniform bool ground_depth = false;
+uniform bool flat_depth = false;   // lying flat on the ground (dr_sprite_depth_flat): a spell's burning mark
 uniform float depth_bias = 0.0;
 uniform float texel_world = 0.0;
 uniform int column_scan = 0;
@@ -68,6 +69,7 @@ int dr_creature_heat(vec4 c, vec2 uv, float time) {
 }
 
 float dr_creature_depth(vec3 vertex, vec3 node, mat4 view, mat4 inv_view, mat4 projection, vec2 uv) {
+	if (flat_depth) return dr_sprite_depth_flat(vertex, node, view, projection, depth_bias);
 	return ground_depth
 		? dr_sprite_depth_grounded(vertex, node, view, inv_view, projection, depth_radius, 0.0 + depth_bias,
 			dr_column_rows(frame_texture, uv, texel_size, column_scan) * texel_world)

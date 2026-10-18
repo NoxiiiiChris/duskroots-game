@@ -24,9 +24,11 @@ const MAGIC_PHASE := "A6"
 var tool: RiftTool
 ## What casting shows beside the body.
 var fx := SpellFx.new()
-## This caster's bolts and the bolt library it owns now (BoltSpell keeps them).
+## This caster's bolts (BoltSpell keeps them).
 var bolts: Array[ElementBolt] = []
-var bolt_library := ""
+## The libraries the tool owns for its spells now, one per role
+## (CreatureLibraries): role -> library root.
+var libraries: Dictionary = {}
 ## The held cast: {cast: the authority's event, spec, kind[, let_go]}.
 var _held: Dictionary = {}
 
@@ -169,6 +171,27 @@ func drop() -> void:
 		if body().active: body().finish()
 		kind.ended(self,cast,Spell.End.DROPPED)
 	fx.clear()
+
+## The tool owns the library `root` in `role` from now on (asked for ahead,
+## loaded on threads); the one it owned in that role before is let go.
+func own_library(role: String, root: String) -> void:
+	var held := str(libraries.get(role,""))
+	if held==root or tool==null or tool.app==null: return
+	if not held.is_empty(): CreatureLibraries.disown(held,tool,role)
+	libraries[role] = root
+	var roots: Array[String] = [root]
+	CreatureFrameLoader.of(tool.app).request(roots,func() -> void: pass,tool,role)
+
+## Whether the library `root` is owned in `role` and loaded.
+func library_ready(role: String, root: String) -> bool:
+	if tool==null or tool.app==null or str(libraries.get(role,""))!=root: return false
+	var loader := CreatureFrameLoader.of(tool.app)
+	return loader.loaded(root) and not loader.failed(root)
+
+## The world's spell effect clips (SpellSprites), or null without a world.
+func sprites() -> SpellSprites:
+	if tool==null or tool.app==null or tool.world==null: return null
+	return SpellSprites.of(tool.world,CreatureFrameLoader.of(tool.app))
 
 ## Asks ahead for what the chosen spell will need (RiftTool._process, in Magie).
 func prepare() -> void:

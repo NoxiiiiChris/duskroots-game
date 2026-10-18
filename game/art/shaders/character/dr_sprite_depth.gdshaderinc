@@ -71,6 +71,22 @@ float dr_sprite_depth_grounded(vec3 view_pos, vec3 feet, mat4 view, mat4 inv_vie
 	return dr_view_depth(corrected, projection);
 }
 
+// A picture of something lying flat on the ground (a spell's ground mark, spells v1 2026-10-17):
+// every pixel takes the depth of the point where its view ray meets the ground plane through
+// `feet`, both ways along the ray (unlike the rules above, also pushed back), so whatever stands
+// on it, in front of its middle or behind, draws over it; `bias` pulls it toward the camera
+// against the terrain it lies on.
+float dr_sprite_depth_flat(vec3 view_pos, vec3 feet, mat4 view, mat4 projection, float bias) {
+	vec3 ray = dr_view_ray(view_pos, projection);
+	vec3 up = (view * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+	vec3 ground = (view * vec4(feet, 1.0)).xyz;
+	float rise = dot(ray, up);
+	float along = abs(rise) > 0.001 ? dot(ground - view_pos, up) / rise : 0.0;
+	vec3 on_ground = view_pos + ray * along;
+	on_ground.z += bias;
+	return dr_view_depth(on_ground, projection);
+}
+
 // Opaque texels below `uv` in the same texture column, up to `max_rows`
 // (the foot of an effect part; dr_sprite_depth_grounded).
 float dr_column_rows(sampler2D tex, vec2 uv, vec2 texel, int max_rows) {

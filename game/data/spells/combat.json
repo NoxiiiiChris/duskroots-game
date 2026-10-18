@@ -37,7 +37,7 @@
    "kind": "slam_area", "form": "burst", "element": "earth", "cast": "slam",
    "move": {"release": "root"},
    "casts_per_pool": 12, "cooldown_s": 3.0,
-   "damage": 30.0, "reach_m": 2.0, "ahead_m": 1.5, "push": 5.0, "dent_m": 0.25,
+   "damage": 30.0, "reach_m": 2.0, "ahead_m": 1.5, "push": 5.0, "dent_m": 0.25, "blow_delay_s": 0.1,
    "riders": {"*": [{"id": "stagger", "duration": 0.8, "magnitude": 1.0}]}
   },
   "break_wave": {
