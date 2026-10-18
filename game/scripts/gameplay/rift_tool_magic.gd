@@ -31,6 +31,14 @@ var bolts: Array[ElementBolt] = []
 var libraries: Dictionary = {}
 ## The held cast: {cast: the authority's event, spec, kind[, let_go]}.
 var _held: Dictionary = {}
+## A one-shot from its press until contact (or the body taking it away).
+var _running: Dictionary = {}
+
+## The world's spell queries, with this caster excluded from creature hits.
+func queries() -> SpellQueries:
+	if tool==null or not is_instance_valid(tool.world) or not tool.world.is_inside_tree(): return null
+	var player: Node3D = tool.app.player if tool.app!=null else null
+	return SpellQueries.new(tool.world.get_world_3d(),player)
 
 ## The spell chosen on the wheel ("" for none).
 func spell() -> String:
@@ -110,8 +118,12 @@ func press() -> void:
 	if kind.held():
 		if body().begin(spec,toward): _held = {"cast":decided.cast,"spec":spec,"kind":kind}
 		else: spells.cancel(tool.actor(),int(decided.cast.id))
-	elif not body().begin(spec,toward,_release.bind(kind,decided.cast)):
-		push_warning("RiftToolMagic: the body refused a cast it had accepted (%s)" % spec.id)
+	else:
+		if body().begin(spec,toward,_release.bind(kind,decided.cast)):
+			_running = {"cast":decided.cast,"spec":spec,"kind":kind}
+		else:
+			spells.cancel(tool.actor(),int(decided.cast.id))
+			push_warning("RiftToolMagic: the body refused a cast it had accepted (%s)" % spec.id)
 
 ## The use button is let go: a held spell ends here (its kind says), a charge
 ## stops growing and is released at its release clip's contact frame.
@@ -137,6 +149,17 @@ func tick(delta: float, in_magic: bool) -> void:
 	if fx.world==null and tool!=null: fx.world = tool.world
 	fx.tick(delta)
 	if in_magic: prepare()
+	_tick_cast(delta,in_magic)
+	_preview_frame(in_magic)
+
+## Tracks both archetypes until contact; letting go only stops charge growth.
+func _tick_cast(delta: float, in_magic: bool) -> void:
+	if not _running.is_empty():
+		if not in_magic or authority()==null or not body().active:
+			drop()
+			return
+		var running_kind: Spell = _running.kind
+		if running_kind.tracks_release_aim(): body().aim(tool.target_point-tool.app.player.global_position)
 	if _held.is_empty(): return
 	var spells := authority()
 	var cast: Dictionary = _held.cast
@@ -144,21 +167,61 @@ func tick(delta: float, in_magic: bool) -> void:
 	if spells==null or not in_magic or not body().active:
 		drop()
 		return
+	if kind.tracks_release_aim() or not bool(_held.get("let_go",false)):
+		body().aim(tool.target_point-tool.app.player.global_position)
 	if bool(_held.get("let_go",false)): return
 	# A release lost while the tool could not hear it (a pause, a panel) is a let-go.
 	if not Input.is_action_pressed("tool_use"):
 		let_go()
 		return
-	body().aim(tool.target_point-tool.app.player.global_position)
 	if not spells.holding(tool.actor(),int(cast.id)):
 		_held = {}
 		kind.ended(self,cast,Spell.End.BROKEN)
 		return
 	kind.hold_frame(self,cast,delta)
 
+## The chosen spell's actual landing point, also during its lead-in. A body
+## still active after contact is recovering: no next impact is shown yet.
+func _preview_frame(in_magic: bool) -> void:
+	if not in_magic or tool==null or tool.app==null or not is_instance_valid(tool.app.player) \
+			or tool.target_column==null or not tool.target_point.is_finite():
+		fx.hide_aim_preview()
+		return
+	var kind := SpellKinds.of(SpellBook.spec(spell()))
+	var running: Dictionary = _held if not _held.is_empty() else _running
+	if kind==null or not kind.has_impact_preview() or (body().active and running.is_empty()) \
+			or (not running.is_empty() and str(running.cast.spell)!=spell()):
+		fx.hide_aim_preview()
+		return
+	var heading: Vector3 = tool.target_point-tool.app.player.global_position
+	heading.y = 0.0
+	if heading.is_zero_approx():
+		fx.hide_aim_preview()
+		return
+	# The body's aim has just followed the cursor; keep its fallback too
+	# when the cursor is too close to turn it (the release uses this heading).
+	heading = body().heading if not running.is_empty() else heading.normalized()
+	var from: Vector3 = body().hand_point() if not running.is_empty() else tool.app.player.global_position+Vector3.UP*PlayerCast.HAND_M
+	var spells := authority()
+	var share: float = spells.charge_share(tool.actor()) if not _held.is_empty() and spells!=null else kind.charge_share(0.0)
+	var point: Variant = kind.impact_point(queries(),from,tool.target_point,heading,share)
+	if point is Vector3:
+		var element: String = str(running.cast.element) if not running.is_empty() else kind.spec.element_for(cast_element())
+		fx.aim_preview(point,element)
+	else: fx.hide_aim_preview()
+
 ## A held spell ends without its effect (the tool rests, the mode changed, the
 ## body was taken): its kind says how (a charge cancelled, a held spell lowered).
 func drop() -> void:
+	if not _running.is_empty():
+		var running: Dictionary = _running
+		_running = {}
+		var running_spells := authority()
+		var running_kind: Spell = running.kind
+		if running_spells!=null: running_kind.drop_cast(running_spells,tool.actor(),int(running.cast.id))
+		if tool.app!=null and is_instance_valid(tool.app.player):
+			if body().active: body().finish()
+			running_kind.ended(self,running.cast,Spell.End.DROPPED)
 	if _held.is_empty():
 		fx.clear()
 		return
@@ -205,7 +268,10 @@ func prepare() -> void:
 func _release(_hand: String, kind: Spell, cast: Dictionary) -> void:
 	var spells := authority()
 	if not _held.is_empty() and int(_held.cast.id)==int(cast.id): _held = {}
-	var left := spells.release(tool.actor(),int(cast.id),body().hand_point(),body().heading) if spells!=null else {"ok":false}
+	if not _running.is_empty() and int(_running.cast.id)==int(cast.id): _running = {}
+	if kind.tracks_release_aim(): body().aim(tool.target_point-tool.app.player.global_position)
+	fx.hide_aim_preview()
+	var left := spells.release(tool.actor(),int(cast.id),body().hand_point(),body().heading,tool.target_point) if spells!=null else {"ok":false}
 	if not left.ok:
 		# A refused release leaves its cast with the authority (it may be
 		# released right); this one is over, so its kind drops it there: a

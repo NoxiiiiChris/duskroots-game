@@ -26,12 +26,15 @@ const CUT_DELAY_S := SpellLightning.RING_RUN_S
 const GROUND_ABOVE_M := 2.0
 const GROUND_BELOW_M := 3.0
 
+func tracks_release_aim() -> bool:
+	return true
+
 func prepare(magic: RiftToolMagic, _element: String) -> void:
 	magic.own_library(RingSpellFx.DUST_ROLE,RingSpellFx.DUST_ROOT)
 
 func settle_release(spells: SpellAuthority, _world: DuskrootWorld, actor: String, cast: Dictionary, release: Dictionary) -> String:
 	var from: Vector3 = release.from
-	var aimed: Vector3 = cast.target
+	var aimed: Vector3 = release.aim
 	var offset := Vector3(aimed.x-from.x,0.0,aimed.z-from.z).limit_length(spec.value("target_range_m"))
 	release["target"] = Vector3(from.x+offset.x,aimed.y,from.z+offset.z)
 	spells.note_ring(actor,int(cast.id))
@@ -45,7 +48,7 @@ func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> voi
 	var spells := magic.authority()
 	# A target pulled in to the range lies on the ground there, not at the
 	# height of the far spot aimed at.
-	var aimed: Vector3 = cast.target
+	var aimed: Vector3 = release.aim
 	if tool.world!=null and tool.world.authority!=null and Vector2(aimed.x-target.x,aimed.z-target.z).length()>TerrainEdits.COLUMN_METRES:
 		target.y = float(tool.world.authority.height(_column(target)))*TerrainEdits.STEP_METRES
 	var sprites := magic.sprites()

@@ -4,6 +4,7 @@ extends RefCounted
 
 var world: Node3D:
 	set(value):
+		if world!=value: hide_aim_preview()
 		world = value
 		if _sounds!=null: _sounds.world = value
 		if _line!=null: _line.world = value
@@ -16,6 +17,7 @@ var _shield: ShieldSpellFx
 var _cone: ConeSpellFx
 var _ring: RingSpellFx
 var _area_slam: AreaSlamSpellFx
+var _aim_preview: SpellAimPreview
 ## Created with the caster as before; the ring presenter consumes its draws.
 var _seed: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -36,6 +38,14 @@ var _waves: Array[Dictionary]:
 ## How many charge runes glow at this share and least release share.
 static func runes_lit(share: float, least: float) -> int:
 	return LineSpellFx.runes_lit(share,least)
+
+## A small rune ring on the ground where the chosen spell would land.
+func aim_preview(point: Vector3, element: String) -> void:
+	if _aim_preview==null: _aim_preview = SpellAimPreview.new()
+	_aim_preview.show_at(world,point,element)
+
+func hide_aim_preview() -> void:
+	if _aim_preview!=null: _aim_preview.clear()
 
 ## A charge of `share` (0..1; a release gives `least` at least): lightning
 ## crackles round the hand at `hand`, the runes glow at the feet at `feet`.
@@ -100,6 +110,7 @@ func tick(delta: float) -> void:
 
 ## Everything still shown goes at once (the world closes, the tool rests).
 func clear() -> void:
+	hide_aim_preview()
 	end_charge()
 	if _cone!=null: _cone.clear()
 	if _shield!=null: _shield.clear()

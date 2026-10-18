@@ -100,10 +100,11 @@ func pay(world: DuskrootWorld, actor: String, amount: float) -> bool:
 
 ## The cast `cast_id` of `actor` leaves the hand at `from` along `heading`
 ## (the body's contact frame). Returns {"ok": true, "release": {id, spell,
-## element, from, heading, at}} once per cast, or {"ok": false, "reason"}:
+## element, from, heading, aim, at}} once per cast, or {"ok": false, "reason"}:
 ## a cast that was not begun, was released already, or leaves far from where
-## the actor stands.
-func release(actor: String, cast_id: int, from: Vector3, heading: Vector3) -> Dictionary:
+## the actor stands. A finite `target` replaces the begin target as `aim`;
+## null keeps that target, an invalid supplied target leaves the cast pending.
+func release(actor: String, cast_id: int, from: Vector3, heading: Vector3, target: Variant = null) -> Dictionary:
 	var world := _world.get_ref() as DuskrootWorld
 	var cast: Dictionary = _pending.get(actor,{})
 	if world==null or cast.is_empty() or int(cast.id)!=cast_id: return _refuse(REFUSED_INVALID)
@@ -113,7 +114,9 @@ func release(actor: String, cast_id: int, from: Vector3, heading: Vector3) -> Di
 	var kind := SpellKinds.of(SpellBook.spec(str(cast.spell)))
 	# A held spell is lowered, never released (`lower`).
 	if kind==null or not kind.releasable(): return _refuse(REFUSED_INVALID)
-	var release := {"id":cast_id,"spell":cast.spell,"element":cast.element,"from":from,"heading":flat.normalized(),"at":world.elapsed,"share":1.0}
+	if target!=null and (not target is Vector3 or not (target as Vector3).is_finite()): return _refuse(REFUSED_INVALID)
+	var release := {"id":cast_id,"spell":cast.spell,"element":cast.element,"from":from,"heading":flat.normalized(),"at":world.elapsed,"share":1.0,
+		"aim":cast.target if target==null else target}
 	# The kind settles the rest (a charge's share and cost, a ring's target).
 	var reason := kind.settle_release(self,world,actor,cast,release)
 	_pending.erase(actor)
@@ -188,6 +191,13 @@ func holding(actor: String, cast_id: int) -> bool:
 ## Seconds the actor's running charge or shield has been held (0: none).
 func held(actor: String) -> float:
 	return float(_pending.get(actor,{}).get("held",0.0))
+
+## The running cast's share by its kind's rule, including its least share
+## and a frozen charge's held time; whole without a pending cast.
+func charge_share(actor: String) -> float:
+	var cast: Dictionary = _pending.get(actor,{})
+	var kind := SpellKinds.of(SpellBook.spec(str(cast.get("spell",""))))
+	return kind.charge_share(float(cast.get("held",0.0))) if kind!=null else 1.0
 
 ## What `actor`'s raised shield does with the hit that reaches it now, once
 ## (spells.md §7.1: one decision before any consequence): GUARD_PARRY inside

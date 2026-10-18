@@ -41,6 +41,8 @@ class FakeCast extends RefCounted:
 	var heading := Vector3.RIGHT
 	func hand_point() -> Vector3:
 		return Vector3.ZERO
+	func aim(toward: Vector3) -> void:
+		heading = Vector3(toward.x,0.0,toward.z).normalized()
 	func ready_for(_spec: SpellSpec, _toward: Vector3) -> String:
 		return answer
 	func begin(_spec: SpellSpec, _toward: Vector3, _release: Callable) -> bool:

@@ -13,8 +13,11 @@ func start_cost(_pool_max: float) -> float:
 func cools_at_start() -> bool:
 	return false
 
+func charge_share(seconds: float) -> float:
+	return spec.charge_share(seconds)
+
 func settle_release(spells: SpellAuthority, world: DuskrootWorld, actor: String, cast: Dictionary, release: Dictionary) -> String:
-	var share := spec.charge_share(float(cast.held))
+	var share := charge_share(float(cast.held))
 	var vitals := world.player_vitals(actor)
 	if vitals==null or not spells.pay(world,actor,spec.full_cost(vitals.rift_energy_max)*share): return SpellAuthority.REFUSED_ENERGY
 	release["share"] = share
@@ -24,7 +27,7 @@ func settle_release(spells: SpellAuthority, world: DuskrootWorld, actor: String,
 func hold_frame(magic: RiftToolMagic, cast: Dictionary, _delta: float) -> void:
 	var spells := magic.authority()
 	if spells==null: return
-	magic.fx.charge(magic.body().hand_point(),magic.tool.app.player.global_position,spec.charge_share(spells.held(magic.tool.actor())),
+	magic.fx.charge(magic.body().hand_point(),magic.tool.app.player.global_position,spells.charge_share(magic.tool.actor()),
 		spec.value("min_share"),str(cast.element))
 
 func ended(magic: RiftToolMagic, _cast: Dictionary, _how: End) -> void:

@@ -37,7 +37,7 @@ const MAX_SPRITES := 96
 const DEPTH_RADIUS := 0.0
 ## What the ground is for an impact, a mark or a spike, and how far above
 ## the point asked the probe starts (a break right on the ground).
-const GROUND_MASK := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES
+const GROUND_MASK := SpellQueries.SOLID_MASK
 const GROUND_LIFT_M := 0.05
 ## How far under a clip in the air (a puff, a fire ball, the tongue) its
 ## ground is looked for (m); none that near, it goes with its own place.
@@ -108,8 +108,7 @@ func follow(bolt: ElementBolt, root: String, impact_root: String, heading: Vecto
 ## it (m), or NAN where there is none.
 func ground_at(at: Vector3, above: float, below: float) -> float:
 	if not is_inside_tree(): return NAN
-	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*above,at-Vector3.UP*below,GROUND_MASK))
-	return float((hit.position as Vector3).y) if not hit.is_empty() else NAN
+	return SpellQueries.new(get_world_3d()).ground_under(at,above,below)
 
 ## Sprites playing now (tests, the count run).
 func playing() -> int:

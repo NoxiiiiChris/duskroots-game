@@ -89,6 +89,23 @@ the share charged (`min_share` at least, paid at the release); the Rissschild
 catches hits from every side, one hit, then breaks; while charging the figure
 turns in steps toward the aim (user 2026-10-16).
 
+**Release aim (user 2026-10-18):** the element bolt, Rissentladung and
+Bruchwelle follow the cursor until the body's contact frame, including the
+charge release clip after letting go. Their release carries that frame's
+`aim`; Bruchwelle clamps it to its target range. Rissentladung ends at the
+first solid terrain or structure on its line (GROUND|STRUCTURES); its visible
+strike and piercing blow share that endpoint. Creatures still take its
+`pierce_falloff` and never shorten the line.
+
+Only the bolt and Rissentladung show an impact preview in Magie: a small
+ground ring in the cast element's `RiftFx.style` tones, reusing the charge
+runes shader with every segment lit and smaller dimensions. It predicts the
+first impact or the end of reach, projected onto nearby ground. The line's
+reach follows its charge share (at least `min_share`, also before charging);
+the bolt follows its level flight, solid mask and swept creature rule.
+No preview without a valid cursor or supporting ground, on another chosen
+spell, outside Magie, or after contact while the body recovers.
+
 ## 4. Cast clips (Blender pixel pipeline, player `rifthollow`)
 
 One body clip serves many spells; the element effect sits separately at the
@@ -211,6 +228,15 @@ the spells already have a JSON source and behaviour inside resources breaks
   `BoltTrailFx` follows bolts. Kinds keep gameplay and library preparation and
   reach their presenter only through `magic.fx`. A new kind adds its class
   (SpellKinds) and, when it shows something new, its presenter.
+- **Aim queries**: `SpellQueries` owns the solid and ground rays;
+  `SpellSprites.ground_at` delegates to it. `Spell` defaults
+  `tracks_release_aim()`, `has_impact_preview()` and `impact_point(...)`;
+  `LineSpell` shares one private endpoint path between preview and release.
+  Bolt prediction reuses `MobProjectile.first_creature_in` and
+  `ElementBolt.share_to`, stepping by the spec's speed at the physics rate.
+  `SpellAuthority.charge_share` reads the pending kind's share rule, including
+  a frozen charge. `SpellFx` lazily owns one `SpellAimPreview` per caster and
+  clears its quad on hide/drop/clear.
 - **Rissschild**: one hook in `WorldImpacts._hit_player` (block, parry) and one
   in `MobProjectile` (send back). This touches the hit route: a Codex second
   opinion before it is built, and the creature-architecture cautions (hit
