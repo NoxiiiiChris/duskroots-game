@@ -32,7 +32,7 @@ Asked in three rounds on 2026-10-18; every recommendation was taken.
 | Light | **A few light islands** of real lights (braziers, crystals, a light shaft) plus the warden's own glow, within the engine's 8 lights per object, nothing dimmed |
 | Ancients | **Their own rift dungeons** after the canon (remnants of a resonance), each with an arena of 36–42 m and a fight zoom; overworld sanctums show the traces first. Aurelion's dungeon line is still open |
 | Concepts | Each warden's concept is picked **on concept pictures or mockups of its options** before its room is built, not from the table below |
-| When | **A package of its own after the cave waters** (the chamber's pools planned with it), earth and flame first |
+| When | **A package of its own after the cave waters and the global build rework** (A4.8 order, user 2026-10-18: cave waters, build rework, boss rooms, phase end; the chamber's pools planned with it), earth and flame first |
 | Chamber water | User 2026-10-18 (asked by the cave-waters session): the warden chamber's water comes **with the boss-room package**, not with the cave waters. Until then the cave waters leave the deepest hall of a medium and a hard cave (and the arrival hall) **completely dry**, guarded by a test; the boss-room package plans pools, dry lanes, pillars and props together |
 
 ## 1. What stands today (repo)
