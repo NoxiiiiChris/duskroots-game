@@ -36,7 +36,7 @@ Renderer support (Godot 4.6 Compatibility, checked against the 4.6 docs on
 
 | Available | Not available |
 |---|---|
-| Tonemap; adjustments + colour-correction LUT; depth and height fog; glow (simplified: no levels, blend mode or map); SSAO (simplified, new in 4.6: radius + intensity only); custom full-screen passes via a camera-attached quad with `hint_screen_texture` / `hint_depth_texture` (HUD CanvasLayers stay outside by construction) | Volumetric fog, SSIL, SDFGI, SSR, depth-of-field/tilt-shift blur, auto exposure, `CompositorEffect` |
+| Tonemap; adjustments + colour-correction LUT; depth and height fog; glow (simplified: no levels, blend mode or map); SSAO (simplified, new in 4.6: radius + intensity only); custom full-screen passes via a camera-attached quad with `hint_screen_texture` / `hint_depth_texture` (HUD CanvasLayers stay outside by construction) | Volumetric fog, SSIL, SDFGI, SSR, depth-of-field/tilt-shift blur, auto exposure, `CompositorEffect`; light projectors (cookies), decals and the normal-roughness buffer (checked in the patched 4.6 build's source and class docs, 2026-10-18) |
 
 Light budget: at most 8 omni + 8 spot lights per mesh (Rendering > Limits >
 OpenGL), so many world lights need a pool.
@@ -66,7 +66,7 @@ The particle textures and the registry's particle entries are kept.
    two-state lerp; the moon gets its own direction and arc. The authoritative
    clock (`world.state.minute`) stays the only time source.
 2. **Ground mist and haze.** Height fog for depth plus stylised mist layers
-   (noise quads, dithered edges, depth fade) that gather in hollows between
+   (noise quads, soft edges (§16.11), depth fade) that gather in hollows between
    terraces and over water, strongest at dawn and night.
 3. **Cloud shadows.** A drifting world-space noise sampled in the terrain,
    sprite and prop lighting (one global shader uniform); gives weather
@@ -79,18 +79,21 @@ The particle textures and the registry's particle entries are kept.
 ### 16.3 Tier 2: signature effects
 
 5. **Light shafts** through canopies and at Ancient places (mesh god rays:
-   noise, stepped alpha, dust inside). Screen-space rays do not fit: the sun is
+   noise, soft alpha (§16.11), dust inside). Screen-space rays do not fit: the sun is
    never on screen in the iso view.
-6. **Real glow only for magic** (rift, element cracks, fireflies, crystals):
-   engine glow with a high threshold, or the existing stepped pixel halo
-   extended (§13.16).
+6. ~~Real glow only for magic~~, replaced 2026-10-18 (§16.11): **glow for
+   magic and light sources** (rift, element cracks, fireflies, crystals,
+   lanterns, lamps, lit windows, fire); the look probe compares the engine
+   glow with a soft halo of its own.
 7. **One shared wind** (global shader uniform: direction, strength, gusts)
    for props, particles, mist, cloud shadows and water, with visible gusts
    crossing the land. Replaces the unlinked wind concepts and the dead
    `wind_strength`.
-8. **Stepped falloffs + ordered dithering** for every soft gradient (mist,
-   light radii, cones, glow edges): 3–5 bands with Bayer dither, like the
-   3-tone lake shader, so atmosphere stays pixel art.
+8. ~~Stepped falloffs + ordered dithering~~, replaced 2026-10-18 (§16.11):
+   **soft gradients** for light radii, mist, shafts, cones, glow, wet sheen,
+   reflection streaks, rain curtains and the lightning's after-image; sprites
+   and textures stay pixel art, a sprite's glow bands keep their steps, and
+   the rift transitions keep their dithered style.
 9. **SSAO** for contact darkness in terrace joints, walls and roots; check
    the look against the hard pixel shadows (its cost goes into the final
    performance test, §11).
@@ -104,7 +107,8 @@ The particle textures and the registry's particle entries are kept.
     (offsets in whole pixels) and embers.
 12. **Rare sky events** for the celestial Ancients (sun/moon/star): a pale
     moon, star fall, an eclipse, a giant shadow crossing the land (reuses the
-    cloud shadows). Must respect §14 (the Alpha only teases).
+    cloud shadows). Must respect §14 (the Alpha only teases); the user
+    2026-10-18: yes, as quiet teasers (§16.11).
 13. **The world answers the rift tool:** a short real light pulse on
     dissolve; traces glow on.
 
@@ -131,8 +135,8 @@ particles, hidden indoors.
   night: the world never goes black.
 - **W3 Lightning.** Far strikes are sheet lightning: the clouds in the sky
   mirror and the ambient light flicker for 2–3 frames, no bolt. Near strikes
-  draw a pixel bolt (stepped, branching, 2–4 frames, then a dithered
-  after-image) and a 1–2 frame light burst: the directional light turns
+  draw a pixel bolt (stepped, branching, 2–4 frames, then a soft
+  after-image, §16.11) and a 1–2 frame light burst: the directional light turns
   white-blue, a strong omni light sits at the strike point, and every sprite
   shadow snaps away from the strike for that moment. Strikes are
   deterministic (seed + minute) or a host event, so all players see the same
@@ -147,7 +151,7 @@ particles, hidden indoors.
   particles.
 - **W5 Rain done properly.** Rain slants with the shared wind (7), splashes
   pixels on the ground and rings on water, and moves across the land as
-  darker dithered rain curtains; indoors it stays audible and lightning lights
+  darker soft rain curtains (§16.11); indoors it stays audible and lightning lights
   up doors and windows.
 - **W6 After the rain.** The ground is darker and glossy, puddles fill hollows
   and dry over time, mist rises.
@@ -181,8 +185,8 @@ classic pixel art:
   nearest filter), only if R1 + R2 are not enough and only after measuring.
   The user decides once R1 + R2 run in the game ("depends", 2026-09-29).
 - **R4 Wet reflections.** Puddles and wet ground mirror lamps, rift glow and
-  lightning as short stepped streaks (extends the one water surface, `terrain_water_surface.gdshaderinc`);
-  ice mirrors dimmer and dithered.
+  lightning as short soft streaks (§16.11; extends the one water surface, `terrain_water_surface.gdshaderinc`);
+  ice mirrors dimmer and softer.
 - **R5 Glints.** Crystals, ice, wet stone and the rift core catch the sun or
   moon with a stepped pixel glint that moves with the light.
 - **R6 Water interaction.** Ring ripples where the player and creatures wade,
@@ -250,11 +254,13 @@ Last step: a restrained colour grade per time of day (`Environment`
 adjustment LUT), only once 16.2–16.8 carry the mood. Stays out, because it
 reads generic or breaks the pixel art: chromatic aberration, lens flares,
 depth of field/tilt-shift, film grain on sprites, global darkening overlays,
-full-screen white flashes, blur filters.
+full-screen white flashes, blur filters, and a vignette (user 2026-10-18,
+§16.11).
 
 ### 16.10 Order and exit criteria
 
-Suggested order: dusk + moon → mist, cloud shadows, shared wind → weather
+Suggested order: the look probe (§16.11) first, now; then in A8.5 dusk +
+moon → mist, cloud shadows, shared wind → weather
 and storms (W1–W8, built on those three) → sky mirror and reflections →
 bioluminescence + light pool → light shafts + glow → terrain surfaces →
 transitions and UI motion (U1–U8, can run in parallel once the post pass
@@ -278,3 +284,80 @@ vignette; its depth of field is often switched off by players); LUT-based
 day/night grading. Added 2026-09-29: WCAG 2.3.1 (three flashes or below
 threshold) for lightning; Godot 4.6 `ReflectionProbe` support in
 Compatibility.
+
+### 16.11 Look direction and the look probe (user, 2026-10-18)
+
+Decided in the concept workshop after a research pass (the user's three
+captures of *Graytail* by teamconcode, the engine's limits checked in the
+patched 4.6 build, the sources below), an interactive light lab and four
+question rounds, checked by Codex (`gpt-6.1-sol`) before it was written down.
+It sharpens §16.1 to §16.10; where a row says "replaces", the older item is
+superseded and marked there.
+
+| Topic | Decision |
+|---|---|
+| Guiding look | **The user's pick in the light lab**: islands of light (lanterns, lit windows), glow on lamps, light shafts with dust, light patterns (blinds at night, leaf dapples by day), mist and ground fog, rain with wet ground and reflections, figures side-lit by lamps, soft gradients, **no vignette**. Reference: *Graytail*'s light shafts with glinting dust, the stripes of blinds, and a lamp's glow and halo in the rain with a stretched wet reflection |
+| Look probe | **A look probe now, the build stays last**: on a branch of its own, never in the game before A8.5, a reference the user approves, first a **forest edge by a lake** (a house with a window, a lantern, at dusk and at night), then a **cave with lava and crystals**, each with its own approval. It carries the comparisons below. This relaxes §16's "nothing earlier" for the probe alone; everything else stays in A8.5 |
+| Glow | **Magic and light sources**: lanterns, lamps, lit windows and fire glow too; replaces §16.3 item 6. The probe compares the engine glow with a soft halo of its own |
+| Gradients | **Soft** light radii, mist, shafts, cones, glow, wet sheen, reflection streaks, rain curtains and the lightning's after-image; replaces §16.3 item 8. Sprites and textures stay pixel art, a sprite's own glow bands keep their steps at the world's 100 ms beat, and the rift transitions keep their dithered style (§16.8) |
+| Figures' light | **Normal maps, proved first on the player**: the probe gives the Rifthollow a normal pass rendered from Blender (the pipeline props already ship camera-space normals, `_n.png`); if it convinces, every figure and creature follows in its own package (villagers, mobs, Ancients) with its own approval. Sun, moon and ambient keep the ground normal (`dr_lighting_sprite_world.gdshaderinc`, user 2026-09-26); the normal map shapes only local lights and the rim light (§16.3 item 10) |
+| Light shadows | **Shadow twins**: near light sources, figures and props get up to two ground silhouettes of the nearest lights, turned away from them (the *Graveyard Keeper* technique), beside the sun or moon shadow (`SpriteSunShadow`, silhouettes and no blobs, user 2026-09-23) and the `ContactShadow`; no omni-light shadow maps |
+| Light patterns | **A world-space light mask** sampled by the terrain, prop and sprite shaders like the cloud shadows (§16.2 item 3): the stripes of windows and blinds at night, leaf dapples under canopies by day. Compatibility has neither light projectors nor decals |
+| World resolution | **Decided on images**: the probe sets today's picture (the smooth zoom of 14.5 to 24 m and the user's `graphics/render_resolution` steps high, medium and low, scaled up texel by texel by the third engine patch) beside a world buffer locked to the texel grid (nearest upscale, HUD at full resolution, zoom in whole steps) |
+| Outline | **Tested in the probe** (the A4.7 carry-over): a depth-only outline pass as an A/B; Compatibility has no normal buffer |
+| Moon | **Its own direction and arc** (still one `DirectionalLight3D`, with keyframes of its own, §16.2 item 1); night shadows and the rim light come from the moon's side |
+| Sky events | **Quiet teasers of the celestial Ancients** (§16.4 item 12): a pale moon, star fall, an eclipse, a giant shadow crossing the land; nothing manifests (§14) |
+| Renderer | **Compatibility stays**, and the look takes the maximum out of it (the user's words). **Shaders first**: every effect is built with shaders and the techniques of this plan (the light mask instead of projectors, mesh shafts instead of volumetric fog, mirror twins instead of SSR); a rendering patch of the engine comes only when the probe shows that a technique cannot reach the look, and then it is asked and read by Codex like every engine patch |
+
+Binding for the build:
+
+- **In the world shaders first.** Effects live in the existing world
+  shaders (terrain, props, sprites, water) wherever they can: the light
+  mask, cloud shadows, soft falloffs, the rim light. Of our own there is at
+  most **one post pass** (the grade of §16.9, and the outline if it stays);
+  the engine's glow, SSAO, fog and tonemap are counted separately in the
+  final performance test.
+- **Fill rate.** Mist and haze are world-space quads near the focus with a
+  depth fade, never stacked full-screen layers. Every pass runs at the 3D
+  picture's size, which `graphics/render_resolution` sets (on the built-in
+  display "high" is 2940 × 1837).
+- **What performance.md §8 asks of new work holds**: a new full-screen layer
+  is read on the renderer before it stays, `RenderWarmup` draws every new
+  spatial shader before a world's reveal, and the 3D picture's size stays the
+  setting. Beside that, the frames are measured once, in the final test
+  before the alpha release, and image quality is never traded.
+- **One light pool.** Every world light shares one budget under the
+  engine's 8 omni lights per mesh (the pattern of `EffectLights`): start
+  rule, the figure's and the tool's lights first, then the world lights
+  nearest the focus, then the effects by `EffectLights`' own rule; a light
+  left out still glows in its own colour. Only lights the pool keeps real
+  cast shadow twins, and overlapping twins never darken more than one shadow.
+- **Normal maps** cost a second texture per clip, packed into the sprite
+  sheets like the colour frames; the pass is a pipeline change with the art
+  gates of `.claude/rules/art-and-creatures.md`.
+- **Approvals.** Each probe approval and every later integration keeps the
+  rules of [post-processing.md](../domains/art-and-presentation/post-processing.md):
+  `tools/blender_pixel/compare.py` palette checks before and after, the HUD
+  crisp, every parameter a user decision, and the art gates for every
+  sprite change.
+- **Presentation only.** Everything reads the authoritative time and
+  weather; nothing decides an outcome.
+
+Open (asked in the probe and at the phase start): every parameter (light
+colours per time of day, radii, glow strength and threshold, mist density,
+shadow-twin darkness), the glow's technique, the outline's look, the A/B of
+the world resolution, and the A8.5 points still open (which tier-1 and tier-2
+items first after the probe, the storm's triggers, the lightning's details,
+where snow falls).
+
+References (research 2026-10-18): *Graytail* by teamconcode
+(<https://itch.io/t/3706679/graytail>); *Graveyard Keeper*, "How the graphics
+effects are made" (time-of-day gradient, about ten LUTs, sprite normal maps,
+shadow sprites from the nearest lights, layered fog); *Dead Cells* (pixel art
+redrawn as normal maps for dynamic light, 80.lv interview); "Drawing the line
+on 3D pixel art" (outlines from depth and normals on a low-resolution grid);
+Godot 4.6 "Advanced post-processing" (a full-screen quad with the depth
+texture, Compatibility's NDC range); the 4.6 class docs of `Light3D`
+(projectors only in Forward+ and Mobile), `Decal` and `Environment`
+(Compatibility's glow and SSAO); pixelated god-ray shaders and
+`SimplestGodRay3D` (light shafts from quads).

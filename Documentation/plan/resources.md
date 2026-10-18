@@ -44,3 +44,35 @@ open details are asked, not decided.
 | Look (mockup) | **Variant C hybrid** chosen from `artifacts/a3-mockups/material_looks.png`: pack textures for stone/sand/snow (earth = recoloured sand top + grass-bank wall), 16 px patterns for wood/clay/brick/glass/ice, walls split per layer |
 | After the user's test (2026-09-26) | Dissolving **4× cheaper** (a full pool ≈ 600 column steps; fusion keeps ≈ 75 element results per pool). Element recipes added: **sand + earth → stone, clay + earth → brick, earth + water → clay, snow + water → ice** (2 → 1). Glass **slightly translucent** (80 %). **Ghost body preview** of the whole stroke at its target height (translucent material colour, walls to the ground, gold top outline). **No flicker**: wall hits belong to their column, drawing projects onto the start level's plane. **Pixel particle engine** (`PixelParticles`: pooled MultiMesh, texel-snapped quads, presets chunks/dust/place/sparkle/footstep/splash) with dissolve, place, prop and remnant bursts and **footstep puffs** coloured by the ground |
 | Implementation notes (2026-09-26) | Element ingredients are namespaced `element:<id>` and read from `Entity.BASE_ELEMENTS` (palette v2: nature, earth, water, flame, frost). Lake water is scooped at 2–4 units per column and stroke. Remnant rarity: ≈ 1 per 48 chunks (≈ 110 m × 110 m), confirmed by the user 2026-09-26. Glass tops use the translucent look variant (80 % opacity, `MaterialLooks.OPACITY`) |
+
+### 5.2 Trade and economy (user 2026-10-17/18, concept workshop)
+
+Decided in the concept workshop's question rounds and checked by Codex
+(`gpt-6.1-sol`) before they were written down. They keep §5: no items, no
+slots, no carried objects. The traders are the villagers of
+[story.md](story.md) (Rifthollows of five kinds); the villagers and the trading
+panel (an offer list) are decided in
+[villages-and-npcs.md](villages-and-npcs.md) §1. Values are start values.
+
+| Topic | Decision |
+|---|---|
+| Currency | **None: barter in matter.** Each village seeks some matters and offers its region's specialities (an ash village basalt and ember stone, a frost village ice); rare goods (knowledge, rift essence) are also had for matter |
+| Offers | **Knowledge** (recipes, shapes, special furniture, hints to places), rare regional matter, food (Futter, [taming.md](taming.md)) **and services** |
+| Services | All four in the Alpha. **Companion care**: an exhausted or stored companion recovers at once and juveniles grow faster, for matter or food. It also teaches the residents' homes ([villages-and-npcs.md §3](villages-and-npcs.md)). **Teaching a spell level** instead of its rare ingredient, for much matter and rift essence: levels 3 and 4 of every spell and level 5 of the spells without an elemental; level 5 of Erdstoß and Glutatem stays with the Wirbelkern ([dungeons-and-bosses.md](dungeons-and-bosses.md)). **Showing places**: a place (rift, ruin, trace, village) entered on the map or its way told, without revealing area and **never a story quest's goal** (quests keep their hints in words, [story.md](story.md)). **Crafting special pieces**: a craftsman **teaches** a piece or furniture of the village's culture that otherwise comes only from a splinter; it is then built from matter like any piece; at higher reputation the craftsman also teaches blueprints of the village's kind ([villages-and-npcs.md §3](villages-and-npcs.md)) |
+| Rates | **Fixed wishes that change**: each village has a few wishes and offers that change daily; the rate follows a rarity tier per matter; no market reacts to what players sell or buy |
+| Daily amounts | Every rare offer has a **daily amount per player**; what a player took stays taken over saving and reconnecting, and partners take nothing from each other |
+| Reputation | **Per village**: trade, quests and help raise it, and higher reputation opens better knowledge, services and stories; mistakes cost nothing, it only grows |
+| Personal | Knowledge bought and reputation are **per player**, like level, matter and recipes |
+| Between players | **Shared chests** on trusted plots (as today) and **direct giving** of matter while two players stand together (a small panel with the chest's controls) |
+| Sinks | **No new ones**: building, fusion, core stages, spells, homes and trade use matter; refunds (dissolving returns 100 %) and the echo's decay stay as they are; no upkeep, no decay of stored matter |
+| Rift creatures | Defeating one gives **a little rift essence** (credited to every participant under the fight rules, [combat.md](combat.md) §1.5); when one falls apart at dawn nothing is left to gain, so waiting at a rift does not pay |
+
+Binding for the build: a trade, a gift and every service are intents through
+the host's authorities and **atomic**: the payment and every effect
+(matter, knowledge, spell progress, reputation, a companion's recovery or
+growth) happen together or not at all, also when a connection drops in the
+middle. A village's wishes and offers of a day derive on the host from the
+world seed, the village's stable id and the game day; what a player took
+that day and their reputation per village are saved per player (the save's
+schema change is asked when it is built). Giving needs both players near
+each other; nobody can take.

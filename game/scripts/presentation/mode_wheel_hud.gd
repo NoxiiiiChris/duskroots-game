@@ -185,8 +185,14 @@ static func entry_icon(list: String, id: String) -> String:
 func openness() -> float:
 	return _open
 
+## Whether the tool belongs to the open world: a tool outside the tree is a
+## parked or closing world's (it lives until the frame's end, its world's
+## structures already released), and nothing of it is drawn.
+func live() -> bool:
+	return tool!=null and is_instance_valid(tool) and tool.is_inside_tree()
+
 func _process(delta: float) -> void:
-	visible = tool!=null and is_instance_valid(tool) and tool.visible
+	visible = live() and tool.visible
 	if not visible: return
 	_pixel = DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size,AbilityDisc.LEAST_PIXEL)
 	step(delta)
@@ -232,7 +238,8 @@ func centre(screen: Vector2) -> Vector2:
 	return at
 
 func _draw() -> void:
-	if tool==null: return
+	# A redraw queued before the world closed in the same frame draws nothing.
+	if not live(): return
 	var p := float(_pixel)
 	var screen := Vector2(DuskrootUiScale.render_size(get_viewport()))/p
 	draw_set_transform(Vector2.ZERO,0.0,Vector2(p,p))
