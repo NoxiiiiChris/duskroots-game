@@ -579,3 +579,48 @@ checked here; what changes in 7.2:
   `mob_director.gd:462`, the engine sorts parents first); kept as it is.
 - **Multiplayer:** specs and states by versioned id, nodes and callables bound
   locally only, unknown data refused.
+
+### 7.4 Package 2 as built (2026-10-17/18, branch `claude/compassionate-booth-b12b33`)
+
+- **`Creature`** (`game/scripts/entities/creature/creature.gd`, extends
+  `CharacterBody3D`): body, `facing`, the kind's `spec` and the parts'
+  accessors (`creature_look`, `contact`, `entity`); no tick, state machine,
+  `take_hit` or random draws. `fling(launch)` hands a resolved
+  `ProjectileLaunch` on (`flung`), refused when the kind does not name the
+  spec or has no known kind. `FragmentMob` is its first child; a kind
+  missing from `kinds.json` fails closed.
+- **`CreatureSpec`** (`game/data/creatures/kinds.json`): the six fragment
+  kinds' traits as the user confirmed (7.3) and the projectiles each throws.
+- **`ProjectileSpec`** (`game/data/projectiles/<id>.json`: `ice_shard`,
+  `rock_splinter`, `web_lump`, `gel_lump`, `element_bolt`): export (one per
+  element with `{element}` in its root), look, flight model (`arc_to_target`
+  or `level_sweep`), hit side (`player`, `creatures`), ground query (none
+  for a level flight), pooled, light, trail (one particle or one per element
+  with a `fallback`; colours listed or `element_style`), break, colouring
+  rule, damage element, status on a hit. Broken data is refused whole: an
+  unknown model, side, particle preset or colouring, a level flight that
+  hits the player or asks the ground, a non-bool `pooled`, light values not
+  positive. One `MobProjectile` class flies every spec; IceShard,
+  RockSplinter, WebLump, GelLump and ElementBolt are gone.
+- **One throw path** (`Flinging.throw`): per target the spec's ground query,
+  made, added under the spawner or director, launched, in the old handlers'
+  order; a spec without its export throws nothing and asks no ground. Each
+  mind keeps where it samples its target and rolls its draws.
+- **The spell's bolt** (`MobProjectile.fly` / `_sweep` / `_glow` /
+  `_retire`, signal `retired`): `BoltSpell.launch_for` builds the shot from
+  the spell (speed, range, reach, height, damage, riders, push);
+  `BoltSpell` keeps its pool (`RiftToolMagic.bolts: Array[MobProjectile]`),
+  acquiring, library ownership and retiring stay the caster's; a pooled bolt
+  hides, stops and darkens instead of being freed.
+- **Proof:** `tests/trace_creatures.gd` (`--record` / `--compare`,
+  `--fixed-fps 60`) identical before and after: the fragment kinds, swarm,
+  Slime, the provoked salvo and spit (baseline 416478fe6), and the bolt
+  scenario against a recording made on the old `ElementBolt`; before a
+  bolt's first shot the trace logs only the pool's state (a resting bolt
+  held the old class's defaults, now its spec's; both are overwritten when
+  it flies). Readings: `~/godot-build/readings/2026-10-17-look/`.
+- **Codex** reads s (design), t (package) and u/v (the bolt move) fixed: a
+  Slime without its spit spec does not try, a creature of no known kind does
+  not throw, a form its export lacks fails closed, the spec checks above.
+- **Next:** the other kinds onto the base and the look part, one at a time
+  with trace and A/B (Moosling, Fadenfuchs, Slime, Elemental, Ancients).

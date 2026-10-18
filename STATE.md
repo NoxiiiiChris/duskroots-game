@@ -51,7 +51,7 @@ then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures, A7.5 vil
 - Props: slag sounds, world checks, the `ground_cover.gd` split, the magic cover check, a single re-run for `bp_bush_44`; the props queue is paused.
 - Sounds in the backlog: plant/reed/bush rustle, ember crackle, Ancients' blows, fox, newt. Promo clip 03 awaits its capture release.
 - Ancients: Gaiathyr's fight (test values), the 127 MB export in git; splits due with the creature architecture: `ancient_actor.gd` (623 lines), `fragment_mob.gd` (621), `elemental_actor.gd` (604).
-- Creature look package 1 (branch `claude/compassionate-booth-b12b33`, unmerged): look contract, `CreatureLook`, one library builder; the six fragment kinds and the things flung on it, window A/B identical, old look deleted; next: the `Creature` base with data-driven projectiles (`plan/creature-architecture.md` 6.7/6.8).
+- Creature architecture packages 1 and 2 (branch `claude/compassionate-booth-b12b33`, unmerged): `CreatureLook` and one library builder; the thin `Creature` base, kinds' traits in `game/data/creatures/kinds.json`, every thing flung (the spell's bolt too) a `ProjectileSpec` in `game/data/projectiles/` flown by `MobProjectile`, one throw path `Flinging`; golden trace identical; next: the other kinds onto the base (`plan/creature-architecture.md` 7.4).
 - World contact, known limits: ponds slow a body but do not count as water; a 45 degree facing snap at a walk's start.
 
 ## Validation
