@@ -144,6 +144,8 @@ func enter(through: Dictionary) -> bool:
 	var seed := WorldSeed.create(overworld.seed_text)
 	var layout := CaveLayout.create(seed,id,int(through.tier),str(through.get("element","")))
 	if layout==null: return false
+	var origin: Vector3 = through.get("origin",Vector3.ZERO)
+	layout.origin = Vector2(origin.x,origin.z)
 	# The cave's creatures load from the pull on: asked for at the mounting,
 	# the arrival waited 0.9 s for them after the cave was ready (2026-10-14).
 	# The passage keeps them until the cave is left (CreatureLibraries).
@@ -166,6 +168,9 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 	cave.space = id
 	cave.cave = layout
 	cave.edits_folder = cave_folder(id)
+	# One chunk cache for the overworld and its caves (plan item 3a): one
+	# budget, and a cave entered again finds its chunks.
+	cave.chunk_cache = overworld.chunk_cache
 	memory = CaveMemory.create(layout)
 	memory.load_folder(cave.edits_folder)
 	if _kept.has(id):

@@ -25,7 +25,7 @@ open details are asked, not decided.
   frost (sun, moon, star as extremely rare evolutions). Proposed examples to
   confirm: Frost freezes water into walkable ice, Nature grows roots/bridges,
   Flame clears vegetation/hardens materials, Earth raises/compacts ground,
-  Water moves/scoops water and softens ground (§13).
+  Water moves/scoops water and softens ground (§13). **Confirmed 2026-10-17** as the five element spells of the prototype, with "builds stay, nature heals" ([progression.md §6.3](progression.md)).
 
 ### 4.1 A2 decisions (user, 2026-09-25)
 
@@ -34,9 +34,9 @@ open details are asked, not decided.
 | Modes (§13.4) | All five exist as a framework (Shape, Dissolve, Fight, Element, Bind); **Shape, Dissolve and Fight work in A2**, Element (A6) and Bind (A7) dock in later. Regrouped 2026-10-04 by the mode wheel (§4.2) |
 | Names | DE **Formen / Auflösen** (EN Shape / Dissolve); Kampf / Fight |
 | Tool look | **Floating focus**: a small glowing crystal/core hovers beside the player's hand and draws an energy beam to the target; no change to the character sprite |
-| Fight | **Replaces the punch** (the punch animation is dead): an energy slash with effects in a **2D pixel-art look** — built as real geometry with a pixel-quantised shader (keeps the rift-energy "3D + shader" rule) 2026-09-30: the body strikes with a two-hit combo (strike_right/strike_left); the slash and hit leave the hand in the contact frame. |
+| Fight | **Replaces the punch** (the punch animation is dead): an energy slash with effects in a **2D pixel-art look** — built as real geometry with a pixel-quantised shader (keeps the rift-energy "3D + shader" rule) 2026-09-30: the body strikes with a two-hit combo (strike_right/strike_left); the slash and hit leave the hand in the contact frame. **Superseded 2026-10-17** ([combat.md](combat.md), user): today's attack is split into the **fists** (Rissschlag, real melee with punch effects) and the **rift blade** (the form Klinge); the punch comes back |
 | Drawing | **Line** (hold and drag: paint along the path), **Area** (drag a rectangle/ellipse, applied on release), **Body** (area plus height: mouse wheel / shoulder buttons pick 0.25 m steps before release) |
-| Controller | Right stick moves a reticle within tool reach around the player; without input it rests in front |
+| Controller | Right stick moves a reticle within tool reach around the player; without input it rests in front. In fights it aims strikes and spells, and without input a soft aim assist turns it toward the nearest creature in the facing direction ([combat.md](combat.md), user 2026-10-17) |
 | Costs in A2 | Shaping is free until the matter memory (A3) hooks into the cost check; Dissolve and Fight cost rift energy: a full pool ≈ 600 dissolved column steps (`MaterialRegistry.DISSOLVE_STEPS_PER_POOL`) or ≈ 40 hits, full regeneration in ≈ 60 s; empty = the tool stops |
 | Focus form | **Crystal** (octahedron with three orbiting chips), **a little larger** than the spike (`artifacts/a2-mockups/focus_sheet.png`) |
 | Energy colour | Base teal; **follows the player's element** (core and edges) |
@@ -58,7 +58,7 @@ from the repo root by any static file server). Built in phase A4.8.
 |---|---|
 | Replaces | The mode strip (§4.1 UI), the template and material rings (resources §5.1), the ring "Bauten" (base and housing §7.1), the furnishing ring on G / L3 (§7.2) and the permanent matter list. The template "swap" (QOL §15.1) becomes an entry of the layer Vorlage |
 | Modes | **Bauen** (Shape and Dissolve merged), **Kampf**, **Magie**, **Binden** (locked until A7). Supersedes the five-mode strip of §4.1; Element is the layer of that name in Magie |
-| Structure | **Layers inside a mode**. Bauen: Werk (Formen / Auflösen), Vorlage, Material, Bauten, Einrichten. Kampf: focus form (Klinge, Wucht, Faden, Splitter). Magie: Zauber, Element. A structure with one mode per list (nine modes) was tried and dropped |
+| Structure | **Layers inside a mode**. Bauen: Werk (Formen / Auflösen), Vorlage, Material, Bauten, Einrichten. Kampf: focus form (Klinge, Wucht, Faden, Splitter; since 2026-10-17 the fists stand beside them as a fifth entry, [combat.md](combat.md)). Magie: Zauber, Element. A structure with one mode per list (nine modes) was tried and dropped |
 | Shape or Dissolve | Picked on the layer **Werk**, not by a key of its own |
 | Form | **Quarter dial** in the corner: the hub shows the mode with one gem per mode, the band shows the entries of the active layer, the selected entry stays at a fixed pointer with its name beside it. A whole small wheel was tried and dropped |
 | At rest | After 2.5 s the wheel **collapses** to the hub and the selected entry (80 % opacity, like the vitals block) and opens again on input |
@@ -67,10 +67,10 @@ from the repo root by any static file server). Built in phase A4.8.
 | Orientation | After a switch the names of all modes or layers show for about a second, then only icons. Dots along the band mark the position in long lists |
 | Status and cost | Beside the wheel: what the use button does now and **cost / stock** (warning colour when short); it does not repeat the entry's label |
 | Layers without effect | The layer switch **skips** them (Einrichten off the own plot; Material, Bauten and Einrichten while dissolving); their icons stay dimmed in place |
-| Fight mode | Right click stays free; decided with the fight system |
-| Keys (user 2026-10-09) | **Tab** switches to the next mode, **right click** to the next layer, **forward only** (Shift is the sprint and never turns the direction); the **mouse wheel** turns the entries; **G held** shows the full matter list (M stays the map, QOL §15); the number keys 1 to 5 are free; a started stroke is still dropped by right click, Esc or pad B |
+| Fight mode | Right click stays free; decided with the fight system. **Decided 2026-10-17** ([combat.md](combat.md), user): in Kampf right click **holds the Rissschild** in every form (raising it is the parry), the keys **1 to 4** cast the four equipped spells, and **Alt** (pad **B**) is the dodge step |
+| Keys (user 2026-10-09) | **Tab** switches to the next mode, **right click** to the next layer, **forward only** (Shift is the sprint and never turns the direction); the **mouse wheel** turns the entries; **G held** shows the full matter list (M stays the map, QOL §15); the number keys 1 to 5 are free (since 2026-10-17 the keys 1 to 4 cast spells in Kampf, [combat.md](combat.md)); a started stroke is still dropped by right click, Esc or pad B |
 | Gamepad (user 2026-10-09) | **LT** mode, **d-pad up / down** layer, **d-pad left / right** entries, **L3 held** the matter list; the stroke height moves to **LB held + d-pad up / down** (LB + d-pad left / right stays undo / redo) |
-| Before A6 (user 2026-10-09) | **Kampf** shows today's attack (Rissschnitt) as its only entry; the four focus forms stand beside it dimmed with the padlock (user 2026-10-11) and cannot be turned to (a turn names the form and "A6"). **Magie** is shown locked like Binden; its hub carries the player's element symbol |
+| Before A6 (user 2026-10-09) | **Kampf** shows today's attack (Rissschnitt) as its only entry; the four focus forms stand beside it dimmed with the padlock (user 2026-10-11) and cannot be turned to (a turn names the form and "A6"). **Magie** is shown locked like Binden; its hub carries the player's element symbol The combat package before A6 splits that attack into the fists and the rift blade ([combat.md](combat.md), user 2026-10-17) |
 | Rissgeflecht (user 2026-10-09) | **No second radial**: equipped spells are entries of the layer Zauber in Magie; the energy-tree plan changes accordingly |
 | Symbols (user 2026-10-09) | Elements use `ElementSymbols`. The attack and the focus forms are **ability icons**: 48 px discs in the player's element colour with their states drawn by the game (`AbilityIcons`, `AbilityDisc`, `tools/ability_icons/`, v1 approved 2026-10-11; plan `ability-icons.md`). They replace the combat symbols of 2026-10-09, which the user rejected and which are removed. The gem pendants `element_*` and the gem triangle `mode_element*` are deleted. Key hints use `InputIcons` |
 | Spell icons | Direction from the user's references: a round core with a highlight and a trail of pixel clumps, one tonal ramp per element. The concept's icons are drawn in code and are no art. **Superseded 2026-10-10** by the row below |

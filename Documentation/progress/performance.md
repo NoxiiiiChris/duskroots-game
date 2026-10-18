@@ -2857,3 +2857,153 @@ The wait for the start's creature libraries adds 3.5 to 4.0 s to the world start
 phases' difference); a world start has no deadline (the user, 2026-10-09). The terrain phase (4.6 to
 7.4 s) is what a chunk cache on disk would shorten (plan section 6, items 3a and 5a, the user's
 decisions of 2026-10-16).
+
+## 2026-10-16, night: the terrain edit's swap by part, chunks leaving in two steps, two re-reads
+
+**The terrain edit's swap by part** (plan section 6, item 3; `measure_dig.gd`, release template,
+12 swaps, temporary prints in the swap, not committed). MEASURED: a chunk's swap costs 1.2 to 5.6 ms
+in all; the mesh 0.6 to 3.8 ms, the floor's collision about 0.7 ms a quarter (all four quarters 2.7
+to 2.8 ms, the faces themselves 0.15 to 0.23 ms of it), the sides 0.07 to 1.35 ms, pools, spray,
+steam and the water fill under 0.15 ms. The world step's longest frame 7.8 ms, over its 3 ms budget
+in 11 of 2,700 frames. Codex's read r (READ in the engine's source): a concave shape's BVH is built
+on the main thread whichever thread calls `set_faces` (`PhysicsServer3DWrapMT` with
+`run_on_separate_thread` off), so a worker cannot take it; only spreading a chunk's shape builds
+over earlier frames would. The user kept the swap as it is ("chunks leaving first; the edit swap
+stays as it is").
+
+**Chunks leaving, before** (`x1_detach`, release, exclusive full screen, the walk of 120 s, a
+throwaway probe that took each body out of the tree and freed it at once). MEASURED over 190
+chunks: out of the tree a median 0.016 ms, at most 0.078 ms; freeing a median 0.65 ms, p95 1.69 ms,
+at most 2.39 ms. The ring's trailing row leaves together as the walk crosses a chunk border: 38
+frames lost 4 to 6 chunks at once, and their freeing cost 6.05 to 8.89 ms in the worst frames (the
+world step in those frames a median 4.79 ms, at most 11.78 ms).
+
+**Built (branch `perf/edit-swap`).** `ChunkDepartures` (`game/scripts/world/chunk_departures.gd`):
+`GeneratedWorld._detach` takes a leaving chunk's body out of the tree at once (it leaves every
+group, the physics space and the picture in that frame) and the departures free one body a frame,
+stepped at the top of the world's `_process`, before its fallback return. Fail-safe: a fallback
+and a shut free what waits; the departures free the rest when they are released (a world freed
+while parked); a body freed elsewhere meanwhile is skipped. Codex's read s (node lifetimes): no
+regression; every later reader of a chunk body checks it is still the resident one or looks it up
+by key (rebuilds, water plants, cover, shadows), the eviction's listeners hold their own nodes,
+exit effects (groups, an Area's `body_exited`, particles, the leaf tween) come at once instead of at
+the frame's end with no consumer that minds; `free()` from `_process` on a body out of the tree is
+safe. Its one finding held: the test proved the world's wiring by a search of the source. Now
+`test_chunk_departures` drives a bare `GeneratedWorld`'s own `_detach`, `_process`, `shut` and
+`fail`, and checks that a leaving body's collision leaves the physics space at once (13/0; 6 of
+them red with the old `_detach`'s `queue_free`); `tools/check.py` runs it.
+
+**Chunks leaving, after** (`x2_departures`, 2026-10-18, the same walk of 120 s, release template,
+exclusive full screen 3456x2160 at 3D scale 0.50, mains power, thermal level 0 throughout, no other
+heavy process; `x1_detach` ended at thermal level 2 and carried its probe's prints). MEASURED, the 38
+frames in which 4 to 6 chunks left at once (both runs: 200 chunks resident, 38 such frames):
+
+| Run | world step median / p95 / max | process scripts median / p95 / max | busy median / p95 / max |
+|---|---|---|---|
+| x1, freed at once | 4.79 / 11.35 / 11.78 ms | 7.71 / 14.51 / 15.05 ms | 14.25 / 26.35 / 36.39 ms |
+| x2, one a frame | 1.18 / 3.14 / 3.58 ms | 3.41 / 5.05 / 5.55 ms | 9.89 / 12.10 / 13.60 ms |
+
+The freeing moved to the frames after: their process scripts (rows 1 to 8 after a departure) a
+median 2.53 ms against 1.67 ms before, p95 4.82 ms, at most 5.96 ms. The whole reading: mean 60.0
+FPS, 1 % low 52.7 (47.0 before), max 21.4 ms (36.5 before), busy p99 12.72 ms (18.12 before), the
+world step at most 4.9 ms (11.8 before), none over 33.3 ms.
+
+**Re-reads for other sessions.** The Rissgeflecht screen's glyph fix (`2287c7ee6`, `r3_release`,
+the same full screen): the first detail page 14.9 ms against 22.3 ms (scripts 4.3 against 18.1 ms);
+done. The earth Elemental's stage, a spawn probe (`e3` to `e8`, throwaway prints): adopting the
+earth library 0.01 ms, the stage's build and spawn about 1 ms; neither is the long frame.
+**OPEN POINT** (the earth session asked to record it; the user: no frame probe now, cleared at the
+latest in the reading before the alpha): the stage's settle frame 3, right after `app.begin()`,
+29 to 41 ms (31.4 ms release; the flame stage 25.6 ms), and settle frame 78, 36 to 46 ms on the
+probe build (42.1 ms release, in 4 of 6 runs), about 0.2 s before the earth library is adopted; the
+loader's `_process` under 3 ms in those frames. Cause not read.
+
+**The cave-view leftovers' count run** (2026-10-17, asked for by their session;
+`feature/a48-cave-view-leftovers` `44e8efdbd`: three new spatial shaders, a Riss-Sog discard line in
+the creature shaders and the shader fire, five unused generated looks removed, `CutawayPieces` on
+`frame_pre_draw`). MEASURED, exclusive full screen, picture 3456x2160 at 3D scale 0.50, the probe
+build: the cave passage both ways (`--cave=20,60`) and the flame fight (five loops of its parts,
+`--lights`) compile nothing and bind no version first in the reading (82 versions, all bound before
+it); `EffectLights.shown()` at most 6, a terrain mesh reached by more than 8 omni lights in 1,434 of
+9,002 frames (at most 11). Release, the cave passage: mean 60.0 FPS, the way in and out at most
+26.2 ms (flush 17.8 ms as the cave is freed on the way out); one frame of 69.7 ms (render 64.9 ms)
+9 s after the return with nothing changed in the scene, during a Blender render at 97 % CPU
+(UNVERIFIED as its cause); GPU busy median 84 %. Release, the fight: two runs spoiled (a Blender render
+at 97 % CPU and thermal level 2; then the exclusive full screen lost and input on the machine), not
+counted. Repeated clean on 2026-10-18 (mains power, thermal level 0, no Blender, no input): the
+cave passage mean 60.0 FPS, 1 % low 54.4, max 20.2 ms, busy p99 10.53 ms, flush at most 10.6 ms (the
+cave freed on the way out), GPU busy median 87 %; the 69.7 ms frame did not come back. The fight
+mean 60.0 FPS, max 21.4 ms, busy p99 7.16 ms, render p99 4.70 ms, GPU busy median 89 % (on `main`
+`4f060e029`, run f4: max 21.5, busy p99 7.41, render p99 4.11, GPU 87 %), textures 2,342 MB against
+2,224 MB; none over 33.3 ms.
+
+## 2026-10-18: the chunk cache in memory (plan item 3a)
+
+**What a generation task costs, by part** (scratch script, headless, the editor build, seed 1, 50
+chunks: the 25 round the spawn and 25 at x 10 to 14, the generator's caches warm, one thread;
+another session's Godot ran beside it, so the shares are firmer than the milliseconds). MEASURED: a
+task 284 ms a chunk; the contour mesher 214 ms (75.6 %), the props plan 23 ms (8.2 %), the shadow
+walls 19.8 ms (7.0 %), the ring of generator cells 7.6 ms, the chunk state 5.0 ms, the admission's
+fields 4.3 ms, the hash 3.0 ms, the borders 2.8 ms, the shore 1.8 ms, the snapshot 0.9 ms, the
+pools 0.5 ms. In the game (release template, `x2_departures`) a task's own time reads a median
+196 ms, p95 409 ms.
+
+**What a cached chunk holds.** MEASURED (same script): the worker's whole output held live is
+8.5 MB a chunk (static memory); `var_to_bytes` of it a mean 6.5 MB, and not lossless: the props plan
+holds the catalogue's prop dictionaries with their textures (objects keep only their id). The
+mesher's pieces with the ring, the windows and the shadow walls: a mean 3.36 MB as bytes (median
+2.95, max 7.27), with zstd 0.425 MB (12.7 %; pack 5.1 ms, unpack 1.7 ms; FastLZ 0.75 MB, deflate
+0.45 MB at 35 ms a pack). `merge(pieces)` 0.96 ms; the mesh rebuilt from the decoded pieces equals
+the mesher's 50/50, the props plan run again on the decoded ring equals the first 50/50. READ in
+the engine (`cowdata.h`, `variant_call.cpp`): `compress()` leaves its array at 1.5 times its size,
+the blob built from it is allocated at its size, so the budget's count is the memory held.
+
+**Built** (`perf/chunk-cache`, `ChunkCache`; plan section 6, item 3a). Codex's read t of the
+design (READ: no hidden input of the mesher beyond the ring, the origin, the edge seed and the two
+windows; `==` on the windows sound; no shared state off the main thread) and two findings taken: a
+world that closes keeps its entries, the results of released tasks are not stored. Codex's read u
+of the diff: one cache budget per world was in fact two (`WorldSpaces.open()` calls `close()`, which
+replaced the cache after the overworld had taken it; the cache now belongs to the overworld and
+caves get its), misshapen or forged entries could pass (a second checksum over the raw bytes, the
+pieces' shape down to what `merge()` reads, re-read v), and `measure_play.gd` could count a later
+request of a chunk from an earlier one (released requests and a world swap now reset it).
+`test_chunk_cache` (36 checks, in `check.py`) is red without the cache (`--no-chunk-cache`: walking
+back 0 hits); `test_cave_travel` checks that a cave entered again takes its chunks from the
+overworld's cache. The user chose the budget: 128 MB.
+
+**The effect** (`p1` to `p4`, `s1`, `s2`; `run_play.sh`, release, exclusive full screen, picture
+3456x2160 at 3D scale 0.50, cap 60, efficient shadows, 120 s each, mains power, no Blender in the
+runs; a Blender batch of another session before them, so `p1` warmed to thermal level 2). MEASURED,
+the walk turning round every 160 m (`--pace=160`, about 31 % of the chunks asked for come back),
+with and without `--no-chunk-cache` in alternation:
+
+| Run | cache | thermal | chunks asked | hits | a task's own time ms median / p95 / max | request to resident ms median / p95 / max | CPU s a second, whole process | frame max | busy p99 |
+|---|---|---|---|---|---|---|---|---|---|
+| p1 | on | 0 to 2 | 192 | 60 | 180 / 616 / 774 | 267 / 934 / 2902 | 0.877 | 42.1 ms | 15.85 ms |
+| p2 | off | 0 to 1 | 193 | | 208 / 576 / 897 | 367 / 851 / 1049 | 0.936 | 20.8 ms | 11.33 ms |
+| p3 | on | 0 to 1 | 194 | 60 | 171 / 485 / 834 | 266 / 817 / 988 | 0.850 | 21.2 ms | 11.39 ms |
+| p4 | off | 0 to 1 | 193 | | 197 / 586 / 828 | 350 / 833 / 983 | 0.939 | 19.8 ms | 10.81 ms |
+
+The chunks that came from the cache alone: a task's own time a median 49 and 52 ms (p95 69 and 72,
+at most 73 ms) and the way from the request to resident ground a median 150 and 166 ms, at most 267
+and 284 ms. The tail (p95, max) is the fresh chunks'. The cache held 56.9 MB in 153 entries and
+59.0 MB in 157 (0.37 MB a chunk in play). `p1`'s five frames over 33.3 ms (at most 42.1 ms) stand at
+117.7 to 118.3 s with no chunk work in them (no job waiting, the world step 1.5 ms), physics scripts
+14 to 20 ms and render 12 to 13 ms, at thermal level 2; `p3` at the same place read 21.2 ms (LIKELY
+the heat, not the cache). The main thread's share is unchanged (0.390 to 0.398 CPU s a second in
+all four); the whole process used 0.06 to 0.09 CPU s a second less with the cache.
+
+The straight walk (`s1` with, `s2` without; nothing comes back, so every chunk is packed and none
+taken): 200 chunks each; a task's own time 184 / 374 / 605 ms against 170 / 352 / 586 ms, the request
+to resident 285 / 600 / 1518 ms against 281 / 584 / 1451 ms; the whole process 0.942 against 0.921
+CPU s a second (the packing, about 0.02); the cache 62.5 MB in 225 entries (0.28 MB a chunk). `s1`
+has one frame of 73.0 ms at 98.2 s, its render 63.9 ms, with no chunk work, no job, no new texture
+in it: the long render phase seen once before (69.7 ms on 2026-10-17), cause not read (UNVERIFIED;
+no frame probe now). `s2` had an input on the machine about 54 s into it (the HID idle time at its
+end); its frames show no lost full screen.
+
+**A resident chunk's memory** (the user's follow-up, "measure after 3a"). MEASURED (scratch script,
+headless, the editor build, the 25 chunks round the spawn built as the world builds them): a
+resident chunk holds 14.0 MB of static memory (its row's data 9.2 MB, the body with its collision
+and nodes 5.0 MB more); of its metadata `mesh_data` is 7.0 MB as bytes, its per-cell pieces 3.4 MB
+and the merged surfaces 2.8 MB the largest parts.

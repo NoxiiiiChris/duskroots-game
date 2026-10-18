@@ -100,6 +100,12 @@ var undo: WorldUndo
 var structure_view: StructurePresenter
 ## The edit re-mesh pipeline (TerrainRebuilds); bound to this world in _ready.
 var rebuilds := TerrainRebuilds.new()
+## Chunks leaving: out of the tree at once, freed one a frame (ChunkDepartures).
+var departures := ChunkDepartures.new()
+## The chunk cache (plan item 3a): made in _ready unless given before (a
+## cave gets its overworld's, WorldSpaces), so it lives as long as the
+## overworld; null while ChunkCache.enabled is off.
+var chunk_cache: ChunkCache
 ## Last edit rebuild: worker ms and submit-to-swap ms (diagnostics/tests).
 var last_rebuild_ms: float:
 	get: return rebuilds.last_rebuild_ms
@@ -119,6 +125,9 @@ func _ready() -> void:
 	if not runtime.failed.is_empty():
 		fail(runtime.failed)
 		return
+	if ChunkCache.enabled:
+		if chunk_cache==null: chunk_cache = ChunkCache.new()
+		runtime.cache = chunk_cache
 	runtime.generator.forced_climate = stage_biome
 	runtime.generator.cave = cave
 	runtime.generator.cave_id = space
@@ -244,6 +253,7 @@ func prepare_spawn_for(player: CharacterBody3D) -> void:
 	if status=="COLLISION_READY": prepare_spawn(player)
 
 func _process(_delta: float) -> void:
+	departures.step()
 	if status=="FAILED_FALLBACK": return
 	if spawn_search.running():
 		var found := spawn_search.poll()
@@ -324,7 +334,7 @@ func _detach(key: String) -> void:
 	if not terrain.has(key): return
 	var body: StaticBody3D = terrain[key]
 	terrain.erase(key)
-	body.queue_free()
+	departures.leave(self,body)
 	chunk_evicted.emit(key)
 
 ## The ground at x, z met from the height `from` down (the sky: the land's
@@ -546,6 +556,7 @@ func fail(reason: String) -> void:
 	jobs.clear()
 	prop_field.shut()
 	if cover!=null: cover.clear_queue()
+	departures.drain()
 	for body: StaticBody3D in terrain.values():
 		body.collision_layer = 0
 		body.collision_mask = 0
@@ -568,6 +579,7 @@ func _exit_tree() -> void:
 
 ## Ends the world's workers and streaming (leaving the tree, or freed parked).
 func shut() -> void:
+	departures.drain()
 	spawn_search.shut()
 	for key: String in rebuilds.running:
 		_wait(rebuilds.running[key])
@@ -576,4 +588,4 @@ func shut() -> void:
 	prop_field.shut()
 	if cover!=null: cover.clear_queue()
 	if builds!=null: builds.release()
-	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed")
+	if runtime!=null and runtime.failed.is_empty(): runtime.abort("World closed",true)
