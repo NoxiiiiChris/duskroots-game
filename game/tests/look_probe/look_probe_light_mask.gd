@@ -24,6 +24,8 @@ const LAMP_SAMPLES := 4
 ## shares of the tree's sprite height and width.
 const CROWN_HEIGHT := 0.62
 const CROWN_RADIUS := 0.36
+## A dapple is full light out to this share of its radius, then fades.
+const SPOT_CORE := 0.55
 
 var image: Image
 var texture: ImageTexture
@@ -160,8 +162,7 @@ func _add_spot(centre: Vector2, size: float, along: Vector2, stretch: float) -> 
 			var d := _ground(Vector2i(x,y))-centre
 			var r := Vector2(d.dot(along)/stretch,d.dot(across)).length()/size
 			if r>=1.0: continue
-			var lift := 1.0-r*r
-			lift *= lift
+			var lift := 1.0-smoothstep(SPOT_CORE,1.0,r)
 			var texel := image.get_pixel(x,y)
 			var neutral := float(NEUTRAL)/255.0
 			var share := maxf(texel.a,neutral+(1.0-neutral)*lift)

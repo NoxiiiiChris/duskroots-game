@@ -50,6 +50,8 @@ SEARCH = 2
 REVIEW_SCALE = 4
 REVIEW_LIGHT = (255, 196, 128)
 REVIEW_SHARE = 0.75
+# How far a written normal's length may stray from 1 (8-bit rounding stays well inside).
+UNIT_TOLERANCE = 0.02
 
 
 def sha256(path: Path) -> str:
@@ -76,8 +78,8 @@ def decode(px: tuple) -> tuple[float, float, float]:
 
 def reduce(raw: Image.Image, colour: Image.Image, factor: int, threshold: int) -> tuple[Image.Image, list, int]:
     """The normal frame of the logical `colour` frame from its raw normal render; returns it, the opaque texels
-    with no rendered normal near (filled with a camera-facing normal, a QA failure) and the rendered blocks
-    the colour frame leaves transparent."""
+    with no rendered normal near (filled with a camera-facing normal, a QA failure) and the blocks the
+    normal render covers at least half though the colour frame leaves them transparent."""
     raw = raw.convert("RGBA")
     src = raw.load()
     rw, rh = raw.size
@@ -91,8 +93,11 @@ def reduce(raw: Image.Image, colour: Image.Image, factor: int, threshold: int) -
         for x in range(w):
             alpha = col[x, y][3]
             if alpha == 0:
-                if any(src[xx, yy][3] >= threshold for yy in range(y * factor, min(y * factor + factor, rh))
-                       for xx in range(x * factor, min(x * factor + factor, rw))):
+                # The colour post keeps a texel whose block is at least half opaque (pixelpost.pixelize):
+                # a block the colour frame left out though it was, is coverage the normals do not share.
+                opaque = sum(1 for yy in range(y * factor, min(y * factor + factor, rh))
+                             for xx in range(x * factor, min(x * factor + factor, rw)) if src[xx, yy][3] >= threshold)
+                if opaque * 2 >= factor * factor:
                     outside += 1
                 continue
             found = []
@@ -207,10 +212,10 @@ def normal_pass(character: str, clips: list[str], post_only: bool = False) -> di
                 normal, missing, outside = reduce(Image.open(raw_path), colour, factor, int(prof["alpha_threshold"]))
                 entry["missing_texels"] += len(missing)
                 entry["outside_texels"] += outside
-                if [p[3] for p in normal.getdata()] != [p[3] for p in colour.getdata()]:
+                if normal.getchannel("A").tobytes() != colour.getchannel("A").tobytes():
                     entry["alpha_mismatch"].append(res)
-                for px in normal.getdata():
-                    if px[3] and abs(math.sqrt(sum((c / 127.5 - 1.0) ** 2 for c in px[:3])) - 1.0) > 0.02:
+                for px in normal.convert("RGBA").get_flattened_data():
+                    if px[3] and abs(math.sqrt(sum((c / 127.5 - 1.0) ** 2 for c in px[:3])) - 1.0) > UNIT_TOLERANCE:
                         entry["not_unit"].append(res)
                         break
                 final = normal.resize((normal.width * scale, normal.height * scale), Image.NEAREST) if scale > 1 else normal

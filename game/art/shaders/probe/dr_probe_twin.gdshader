@@ -27,6 +27,11 @@ uniform vec2 anchor = vec2(0.5, 1.0);
 uniform bool flip = false;
 // Receivers closer than this (m) behind the card count as the card itself.
 uniform float self_bias = 0.04;
+// The caster's own pixels (a sprite's depth stands an upright plane in front
+// of its feet, dr_sprite_depth): what lies within this reach of the feet and
+// higher than body_lift above them is the caster and stays unshaded.
+uniform float body_radius = 0.9;
+uniform float body_lift = 0.05;
 uniform vec3 box_low = vec3(-1.0);
 uniform vec3 box_high = vec3(1.0);
 uniform float darkness = 0.4;
@@ -41,6 +46,7 @@ void fragment() {
 	view.xyz /= view.w;
 	vec3 world = (INV_VIEW_MATRIX * vec4(view.xyz, 1.0)).xyz;
 	if (any(lessThan(world, box_low)) || any(greaterThan(world, box_high))) discard;
+	if (world.y > foot.y + body_lift && distance(world.xz, foot.xz) < body_radius) discard;
 	vec3 normal = normalize(vec3(-across.z, 0.0, across.x));
 	vec3 ray = world - light_at;
 	float facing = dot(ray, normal);

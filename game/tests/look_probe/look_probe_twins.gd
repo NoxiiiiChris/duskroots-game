@@ -65,6 +65,7 @@ func _twin(caster: Dictionary, light: Dictionary, camera_right: Vector3, look: D
 	material.set_shader_parameter("card_size",size)
 	material.set_shader_parameter("anchor",caster.anchor_uv)
 	material.set_shader_parameter("flip",bool(caster.flip))
+	material.set_shader_parameter("body_radius",float(caster.radius_m))
 	material.set_shader_parameter("box_low",low)
 	material.set_shader_parameter("box_high",high)
 	material.set_shader_parameter("darkness",float(look.twin_darkness))

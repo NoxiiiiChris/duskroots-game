@@ -67,9 +67,9 @@ void fragment() {
 	ALBEDO = color;
 	ALPHA = alpha;
 	if (bright) EMISSION = color * shimmer * night_factor;
-	EMISSION += dr_probe_mirror_streaks(world_pos, VIEW_MATRIX);
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.2;
+	EMISSION += dr_probe_mirror_streaks(world_pos, VIEW_MATRIX);
 }
 
 void light() {

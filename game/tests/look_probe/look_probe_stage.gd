@@ -75,6 +75,10 @@ const LANTERN_SHADE := 0.2
 const LANTERN_SHADE_TOP := 1.62
 const LANTERN_CAP_TOP := 1.67
 const LANTERN_GLOW := Color(1.0,0.74,0.46)
+## The figure's own pixels for its shadow twins: its card's reach round the
+## feet (the sprite depth plane stands 0.35 m before them, the frame 1.7 m
+## wide).
+const FIGURE_REACH := 0.9
 ## Today's lantern light (StructurePieces._light and update_lights): 1.5 m
 ## up, warm, its strength following the night.
 const LANTERN_LIGHT_HEIGHT := 1.5
@@ -222,7 +226,9 @@ func casters() -> Array[Dictionary]:
 	var visual: AnimatedSprite3D = player.visual
 	if visual!=null and visual.sprite_frames!=null and visual.sprite_frames.has_animation(visual.animation):
 		var frame := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
-		result.append(_caster(player.global_position,frame,visual.pixel_size,visual.pixel_size,_figure_anchor(visual,frame)))
+		var figure := _caster(player.global_position,frame,visual.pixel_size,visual.pixel_size,_figure_anchor(visual,frame))
+		figure["radius_m"] = FIGURE_REACH
+		result.append(figure)
 	for i in range(props.size()):
 		var prop := prop_data[i]
 		var texture: Texture2D = prop.texture
@@ -232,6 +238,7 @@ func casters() -> Array[Dictionary]:
 			var anchor: Vector2 = caster.anchor_uv
 			caster["anchor_uv"] = Vector2(1.0-anchor.x,anchor.y)
 		caster["flip"] = flip
+		caster["radius_m"] = maxf(float(prop.get("collision_radius",0.0)),float(caster.size_m.x)*0.5)
 		result.append(caster)
 	return result
 

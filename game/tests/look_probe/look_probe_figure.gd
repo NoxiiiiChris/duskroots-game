@@ -9,22 +9,32 @@ extends RefCounted
 
 const FIGURE_SHADER := preload("res://art/shaders/probe/dr_probe_figure.gdshader")
 const NORMALS := "res://../build/sprites/rifthollow_normals/exports/normals"
+## The figure's own render layer while the probe lights it (its only one):
+## its rift light (PlayerGlow) shines on the world round it, not on its own
+## body; every other light reaches every layer.
+const OWN_LAYER := 1 << 19
 
 var player: CharacterBody3D
 var today: Material
+var today_layers := 1
 var material: ShaderMaterial
 var _normals := {}
 
 func setup(figure: CharacterBody3D) -> void:
 	player = figure
 	today = player.visual.material_override
+	today_layers = player.visual.layers
 	material = ShaderMaterial.new()
 	material.shader = FIGURE_SHADER
 	material.set_shader_parameter("depth_radius",player.SPRITE_DEPTH_RADIUS)
 
 func apply(look: Dictionary) -> void:
 	var visual: AnimatedSprite3D = player.visual
-	if str(look.figure)!="probe":
+	var rift: OmniLight3D = player.glow.light
+	var probe := str(look.figure)=="probe"
+	visual.layers = OWN_LAYER if probe else today_layers
+	if rift!=null: rift.light_cull_mask = (rift.light_cull_mask & ~OWN_LAYER) if probe else (rift.light_cull_mask | OWN_LAYER)
+	if not probe:
 		visual.material_override = today
 		return
 	var clip := str(visual.animation)
