@@ -181,3 +181,33 @@ protected margin, the special villages' share), the villages' name lists,
 each kind's mix of tiers and colours, its culture pieces and its blueprint
 set (on mockups and captures), the projects' costs, and after the alpha
 release the special variants' piece families.
+
+## 3. Houses and building styles (user, 2026-10-18)
+
+The boundary (user): the global build rework (A4.8 part 8) and the house kit
+(A4.85) keep everything about blocks, the band, the kit pieces, drawing
+houses, roofs, tiers, costs and the six library blueprints, including
+A4.85's open points ([rift-tool.md §4.3](rift-tool.md) and
+[base-and-housing.md §7.3](base-and-housing.md), on the build rework's
+branch until it is merged). This section holds only what lies beyond them.
+Home, comfort and the bed stay as decided in
+[base-and-housing.md §7.1 and §7.2](base-and-housing.md); moving into player
+houses after the alpha release is §1.6.
+
+| Topic | Decision |
+|---|---|
+| Styles from the villages | **Culture pieces and village blueprints**: the craftsman teaches the culture pieces of their kind (§2.4, [resources.md §5.2](resources.md)) and, at higher reputation, blueprints from their kind's set (for instance the elder's house), built from matter like the six library blueprints. A player can so build a house in the frost style on their own plot; what a player has learned is personal. Chosen over culture pieces alone and every style from the start |
+| Special forms (after the alpha release) | **Learned in a special village**: the piece family of a special variant (§2.4) can be learned in a special village of that kind at high reputation. Chosen over keeping the forms to the villages |
+| The residents' homes | **Taught by the companion care**: the companion-care specialist teaches the homes of [taming.md §1.3](taming.md) (nest, burrow, pond, ember hollow, snow den), **all of them in every village**; until a home is learned, a creature without one waits in the rift tool (at most three waiting places). **The forest village near the start always has the companion-care specialist**, an exception to the drawn selection of §1.1. Chosen over homes known with the first catch and all homes from the start |
+| Before the villages | Between A7 (creatures and residents) and A7.5 (villages) **every home is known from the start**; from A7.5 the companion care teaches them. Worlds of that time cannot be loaded after A7.5's new world version (§2.5), so nothing is converted |
+
+Binding for the build: learned culture pieces and blueprints are per-player
+knowledge like recipes and shapes ([resources.md §5.1](resources.md),
+persistence), validated and taught through the host's authority as an atomic
+service (§5.2). The kit's catalogue holds each kind's culture pieces and
+blueprint set under stable kind ids, with the records the build rework
+specifies.
+
+Open (asked in their package): the costs of teaching (matter and the
+reputation each piece or blueprint needs) and which blueprints each kind's
+craftsman teaches.

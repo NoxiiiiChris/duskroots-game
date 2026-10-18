@@ -53,7 +53,7 @@ creatures after the alpha release).
 | Topic | Decision |
 |---|---|
 | Where stored creatures live | **Visibly on the catcher's plot**: they roam and rest there; outside only the active companion goes along; a stored creature is swapped in at the rift core |
-| Homes | **One home per resident**: every resident needs a fitting home on the plot, a new furnishing piece per way of life (nest, burrow, pond, ember hollow, snow den); the homes limit the residents |
+| Homes | **One home per resident**: every resident needs a fitting home on the plot, a new furnishing piece per way of life (nest, burrow, pond, ember hollow, snow den); the homes limit the residents. From A7.5 the villages' companion care teaches them, known from the start until then (user 2026-10-18, [villages-and-npcs.md §3](villages-and-npcs.md)) |
 | Without a home | **It waits in the tool**: a creature without a free home (no plot yet, or its home or the core removed) waits in the rift tool without a body in the world, at most three (start value); with every waiting place taken, a new catch is refused with a note. A gift needs a free home or waiting place at the receiver. No creature is ever lost |
 | What residents do | **Their passive field ability on the plot** (Glimmfalter light the base, the Erzknacker shows ore nearby); production (loosening beds, bringing water) comes after the alpha release with farming |
 | While the owner is away | Residents act and grow **only while their plot is simulated** (a player nearby); otherwise they rest, like the world in its idle pause |
