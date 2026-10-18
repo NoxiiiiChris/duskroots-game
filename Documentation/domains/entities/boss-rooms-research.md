@@ -10,14 +10,29 @@ Codex technical read of the cave code (`codex exec -m gpt-6.1-sol`, read-only),
 the inspiration folders `~/Downloads/Inspo/dungeons_caves` and
 `ruins_monuments`, checked by the main session in the code where it says so.
 
-**Nothing here is decided or built.** Values marked *proposal* are open; the
-user's answers are recorded in "Decisions" once given. Tags: *repo* = read in
+**Nothing here is built.** The user's answers stand in "Decisions"; what is
+marked *proposal* below and not named there stays open (each warden's concept
+is picked on pictures later). Tags: *repo* = read in
 the code or docs; *derived* = arithmetic on repo constants; *proposal* = a
 recommendation.
 
 ## Decisions (user)
 
-None yet (questions put on 2026-10-18).
+Asked in three rounds on 2026-10-18; every recommendation was taken.
+
+| Topic | Decision |
+|---|---|
+| Size | Warden rooms **22–26 m** across, through a **boss footprint in the cave layout** (2 × 2 slots reserved with their clearance before the neighbours); the whole room fits the screen at every zoom |
+| Which caves | **Caves never entered** (no `caves/<rift id>/` save yet) get the new room; entered caves keep their layout. A cave layout version is saved when a cave is first entered; missing metadata never means "newest" |
+| How made | **Procedural hall + a hand-authored kit per warden**: a template of prop placements scaled to the hall, 3–4 hero props of its own plus the shared kit |
+| Entry | An **anteroom with a shrine and a seal** that starts the fight and **never traps**: it opens when the warden falls or the player leaves |
+| Wake | The warden wakes when the player **crosses the seal** into the room (the room can be seen from the anteroom first), not at the room's radius |
+| Tall decoration | A **higher cave cut inside the boss room only** (for example 4–5 m, as the tunnel view has its own), so statues, arches and pillars show whole |
+| Destructibility | **The cover pillars stay protected** (the decision of 2026-10-16); rubble, jars, crystals and small decoration break or wobble when hit |
+| Light | **A few light islands** of real lights (braziers, crystals, a light shaft) plus the warden's own glow, within the engine's 8 lights per object, nothing dimmed |
+| Ancients | **Their own rift dungeons** after the canon (remnants of a resonance), each with an arena of 36–42 m and a fight zoom; overworld sanctums show the traces first. Aurelion's dungeon line is still open |
+| Concepts | Each warden's concept is picked **on concept pictures or mockups of its options** before its room is built, not from the table below |
+| When | **A package of its own after the cave waters** (the chamber's pools planned with it), earth and flame first |
 
 ## 1. What stands today (repo)
 
@@ -146,9 +161,10 @@ between visits, then the room; never a boss icon).
 - **Ancients**: `AncientStage` is unsaved; an arena needs identity and
   version, entry and return, encounter state, streaming-safe ownership.
 
-## 8. Open questions
+## 8. The questions put
 
-Put to the user on 2026-10-18 (recommendation first):
+Put to the user on 2026-10-18 (recommendation first; all answered with the
+recommendation, see "Decisions"):
 
 1. Warden room size: 22–26 m through a boss footprint in the layout / ~20 m / stay at 10–16 m and decorate / an arena of its own.
 2. Which caves get the new room: never-entered caves only (entered ones keep theirs) / new worlds only.
