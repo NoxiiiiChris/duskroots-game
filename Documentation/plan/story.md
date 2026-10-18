@@ -34,7 +34,7 @@ given by the user; open details are asked, not decided.
 | The threat in the Alpha | **Rare silent places**: pale land, no sound, no creatures; plus the restless rifts at night. Villagers worry and tell of it. **Nothing spreads**: the world stays as it was generated |
 | Healing silent rifts | **After the alpha release**, with the resonance system ([plan/ancients.md §14.4](ancients.md)) |
 | The rifts | **The story's breathing rifts are the cave entrances** ([world.md](world.md), row "Caves: rift entrances"), and the caves stay open: a restless rift lets rift creatures out at night; a silent rift stays passable, only its glow goes out and the land round it turns pale and quiet; the cave inside stays as it is |
-| Rift creatures | **Unfinished breaths**: when a rift breathes out restlessly and nothing whole takes shape, a rift creature remains: half-formed from rift energy, not evil but restless and hungry for form. At dawn they fall apart into rift essence. They **cannot be caught** (they hold no form). The mirror image of the Rifthollows' own origin. They are the rift creatures of the night ([combat.md](combat.md) §1.1) |
+| Rift creatures | **Unfinished breaths**: when a rift breathes out restlessly and nothing whole takes shape, a rift creature remains: half-formed from rift energy, not evil but restless and hungry for form. At dawn they fall apart into rift essence that sinks back into the rift (only defeating one leaves essence to gain, [resources.md §5.2](resources.md)). They **cannot be caught** (they hold no form). The mirror image of the Rifthollows' own origin. They are the rift creatures of the night ([combat.md](combat.md) §1.1) |
 
 ### 1.3 The beginning
 

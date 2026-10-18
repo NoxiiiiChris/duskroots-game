@@ -352,12 +352,13 @@ Generated villages with NPCs: houses and market stalls in the C+ look after the 
 Decisions:
 
 - Story frame for the villages (user 2026-10-17, plan/story.md): villagers are Rifthollows of five kinds, one per terrestrial force, each with its region and village style; the player's figure gets small features of its kind as an overlay layer with the villages; villagers give loose story quests noted in the Chronik.
+- Trade (user 2026-10-17/18, concept workshop, plan/resources.md §5.2): no currency, barter in matter; villages offer knowledge, regional matter, food and four services (companion care, teaching spell levels up to 4 and level 5 where no elemental exists, showing places but never quest goals, teaching special pieces); fixed wishes that change daily with daily amounts per player; reputation per village and player; matter can be given between players; no new sinks.
 
 Exit criteria:
 
 - Own question round and mockups first.
 
-See: [A4.5 follow-ups (§7.2)](plan/base-and-housing.md#72-a45-decisions-user-2026-09-28); [Story frame](plan/story.md).
+See: [A4.5 follow-ups (§7.2)](plan/base-and-housing.md#72-a45-decisions-user-2026-09-28); [Story frame](plan/story.md); [Trade and economy (§5.2)](plan/resources.md).
 
 ### A8.5 Visual finish (planned)
 
