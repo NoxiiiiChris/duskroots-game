@@ -112,10 +112,8 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 		residents.configure(self)
 		add_child(residents)
 	frame_loader.name = "FrameLoader"
-	# The Moosling's library comes through the one builder (CreatureLibraryBuilder):
-	# checked before it is adopted, a failed one is FAILED.
-	for fox_root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
-		frame_loader.builders[fox_root] = [Fadenfuchs.build_sprite_set,Fadenfuchs.adopt_sprite_set]
+	# The Moosling's and the fox's libraries come through the one builder
+	# (CreatureLibraryBuilder): checked before they are adopted, a failed one is FAILED.
 	add_child(frame_loader)
 	# What spawns in the tick it is called for is loaded from the mounting
 	# on: a cave's whole plan (WorldSpaces waits for it before the player is

@@ -1,5 +1,5 @@
 class_name Fadenfuchs
-extends CharacterBody3D
+extends Creature
 ## Fadenfuchs: shy wild fox (Blender-pipeline creature, user decisions
 ## 2026-09-26, tools/blender_pixel/characters/fadenfuchs/character.json).
 ## Wanders, rests (sit, sleep), pounces at mice, comes closer to a calm player,
@@ -18,14 +18,19 @@ extends CharacterBody3D
 ## Taming comes later as its own mechanic (user decision 2026-09-26); with it
 ## the companion behaviour (follow, attack against slimes, the tame clip). The
 ## clips are exported already and stay unused until then.
+## A Creature (creature-architecture.md section 8, user 2026-10-18: passive,
+## wild): its look is the look part (CreatureLook) on the one builder's
+## library, whose sit and sleep play as their enter and loop parts.
 
 enum State { IDLE, WANDER, CURIOUS, WARY, REST, POUNCE }
 const STATE_NAMES := ["IDLE","WANDER","CURIOUS","WARY","REST","POUNCE"]
 const DATA_ROOT := "res://assets/runtime/creatures/fadenfuchs/v2/"
 ## Uniformly smaller render of the same master (70 %, user decision).
 const JUVENILE_DATA_ROOT := "res://assets/runtime/creatures/fadenfuchs/v2_juvenile/"
-const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
-const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
+## Its kind in game/data/creatures/kinds.json.
+const KIND := "fadenfuchs"
+## Its halo's radius (texels).
+const HALO_RADIUS := 1.0
 ## character.json bands.thread (sRGB): the cream thread lines glow.
 const THREAD_COLOUR := Vector3(250.0,242.0,214.0)
 ## Its gaits by what it does (library.json runtime.gaits, user 2026-10-04):
@@ -74,16 +79,6 @@ const CONTACT_SHADOW_SIZE := Vector2(0.28,0.13)
 ## Grass push radius: the default 0.5 m x the body's size ratio (0.395).
 const PUSH_RADIUS := 0.2
 
-## One sprite set (the adult's or the juvenile's), shared by every fox that
-## wears it (read only): its library, frames and the clip parts.
-class SpriteSet extends RefCounted:
-	var data: Dictionary
-	var frames: SpriteFrames
-	## animation name -> [clip, source frame indices] (sit/sleep split into enter/loop)
-	var frame_maps: Dictionary = {}
-
-static var _sets: Dictionary = {}
-var entity: Entity
 ## Its health: hurt by blows, never defeated, recovering (simulation).
 var vitals: EnduringVitals
 var juvenile := false
@@ -96,7 +91,6 @@ var _voice := CreatureVoice.new({"WARY": &"sfx_cr_fox_flee", "CURIOUS": &"sfx_cr
 	&"sfx_cr_fox_step",0.0,&"sfx_cr_fox_idle",PackedStringArray(["IDLE","WANDER"]),14.0,30.0)
 ## Its yelp when a blow takes health (user 2026-10-15).
 const HURT_SOUND := &"sfx_cr_fox_hurt"
-var facing := "south"
 ## Its walk by the gaits and its paws on the ground.
 var walker: GaitWalker
 var feet: ActorFeet
@@ -112,10 +106,13 @@ var wander_gait := GAIT_WALK
 ## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
 var ground_probe: Callable
 var rng_state := 1
-var crack_material := ShaderMaterial.new()
-var halo_material := ShaderMaterial.new()
+## Its look's body pass and contact shadow (the base's creature_look).
+var crack_material: ShaderMaterial
 var contact_shadow: ContactShadow
-var sun_shadow: SpriteSunShadow
+## What it tells its look each frame (CreatureLook.present).
+var _look_state := CreatureLookState.new()
+## animation part -> [clip, source frame indices] (its library's frame_maps:
+## sit and sleep split into enter and loop).
 var frame_maps: Dictionary = {}
 ## Rest: "sit" or "sleep"; phase "enter" -> "loop" -> "exit" (enter backwards).
 var rest_kind := "sit"
@@ -126,7 +123,6 @@ var pounce_frame := -1
 ## fox shows its own clips: the jump clip's phases while it hops, the fall
 ## clip from that clip's min_height, then the landing frames of `landing`
 ## ("jump" or "fall", "" when none play).
-var contact: ActorContact
 var landing := ""
 var land_frames: Array = []
 var land_elapsed := 0.0
@@ -156,48 +152,13 @@ func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, 
 func _show_health() -> void:
 	MobBars.show_creature(entity,self,BODY_HEIGHT*size,Callable())
 
-static func sprite_set(root: String) -> SpriteSet:
-	if not _sets.has(root):
-		CreatureFrameLoader.built_on_use(root)
-		_sets[root] = build_sprite_set(root)
-		CreatureLibraries.on_release(root,Callable(Fadenfuchs,"_drop"))
-	return _sets[root]
-
-## Main thread: takes a sprite set built ahead, unless one is held already.
-static func adopt_sprite_set(root: String, built: Variant) -> void:
-	if built is SpriteSet and not _sets.has(root):
-		_sets[root] = built
-		CreatureLibraries.on_release(root,Callable(Fadenfuchs,"_drop"))
-
-## The sprite set of `root` is no longer owned (CreatureLibraries): dropped.
-static func _drop(root: String) -> void:
-	_sets.erase(root)
-
-## The sprite set of `root` from its files: touches no shared state, so
-## CreatureFrameLoader builds it on a worker and hands it to adopt_sprite_set.
-static func build_sprite_set(root: String) -> SpriteSet:
-	var sprites := SpriteSet.new()
-	sprites.data = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json"))
-	var clips := {}
-	var paths := {}
-	for clip: String in sprites.data.timing_ms:
-		var durations: Array = sprites.data.timing_ms[clip]
-		var phases: Dictionary = sprites.data.get("phases",{}).get(clip,{})
-		var parts := {}
-		if phases.has("enter") and phases.has("loop"):
-			parts[clip+"_enter"] = [phases.enter,false]
-			parts[clip+"_loop"] = [phases.loop,true]
-		else:
-			parts[clip] = [range(durations.size()),bool(sprites.data.get("loop",{}).get(clip,true))]
-		for part: String in parts:
-			var indices: Array = parts[part][0]
-			sprites.frame_maps[part] = [clip,indices]
-			for direction: String in sprites.data.directions:
-				var key := part+"_"+direction
-				clips[key] = {"fps":10.0,"loop":parts[part][1],"frame_durations_ms":indices.map(func(i: Variant) -> int: return int(durations[int(i)]))}
-				paths[key] = indices.map(func(i: Variant) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % int(i))
-	sprites.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(sprites.data.frame_size[0],sprites.data.frame_size[1]))
-	return sprites
+## Its look: crack glow and halo, the thread lines in THREAD_COLOUR at the
+## shader's own strength, a halo of HALO_RADIUS (CreatureLookProfile).
+static func look_profile() -> CreatureLookProfile:
+	var profile := CreatureLookProfile.new()
+	profile.glow_colour = THREAD_COLOUR
+	profile.halo_radius = HALO_RADIUS
+	return profile
 
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
@@ -205,45 +166,38 @@ func _ready() -> void:
 	add_to_group(GaitWalker.GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
-	var sprites := sprite_set(JUVENILE_DATA_ROOT if juvenile else DATA_ROOT)
-	data = sprites.data
-	frame_maps = sprites.frame_maps
-	visual.sprite_frames = sprites.frames
-	visual.pixel_size = float(data.pixel_size)
-	visual.scale = CardinalFacing.UPRIGHT_SCALE
-	visual.centered = false
-	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	# Lit like the ground it stands on (WorldSpriteLight rule); only the thread
-	# lines glow in the element tint (lit pass + additive pixel halo).
-	crack_material.shader = CRACK_SHADER
-	halo_material.shader = HALO_SHADER
-	for material: ShaderMaterial in [crack_material,halo_material]:
-		material.set_shader_parameter("crack_colour",THREAD_COLOUR)
-	halo_material.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))
-	halo_material.set_shader_parameter("halo_radius",1.0)
-	crack_material.next_pass = halo_material
-	visual.material_override = crack_material
-	add_child(visual)
-	sun_shadow = SpriteSunShadow.attach(visual)
+	# Its kind's traits and its library (the one builder's, shared by every fox
+	# of its age); one that cannot be shown leaves an inert body (fails closed).
+	take_spec(KIND)
+	var library := FragmentMob._library(JUVENILE_DATA_ROOT if juvenile else DATA_ROOT)
+	if spec==null or not LookContract.loaded(library):
+		set_physics_process(false)
+		set_process(false)
+		return
+	data = library.data
+	frame_maps = library.frame_maps
 	size = float(data.get("variant_scale",1.0))
-	contact_shadow = ContactShadow.create(CONTACT_SHADOW_SIZE*size)
-	add_child(contact_shadow)
+	body_radius = BODY_RADIUS*size
+	# Lit like the ground it stands on (WorldSpriteLight rule); only the thread
+	# lines glow in the element tint (lit pass + additive pixel halo), its look
+	# part; depth from the body capsule's front (A4).
+	creature_look = CreatureLook.new(look_profile())
+	if not creature_look.bind(self,visual,library,float(data.pixel_size),body_radius,CONTACT_SHADOW_SIZE*size):
+		set_physics_process(false)
+		set_process(false)
+		return
+	crack_material = creature_look.passes[0]
+	contact_shadow = creature_look.contact_shadow
 	visual.animation_finished.connect(_on_animation_finished)
 	_play("idle")
 	# The sprite stands on its pivot pixel, the same in every direction (user
-	# 2026-10-04: its paws keep their place through a turn; Sprite3D offsets
-	# use +y up).
-	visual.offset = Vector2(-float(data.pivot[0]),-(float(data.frame_size[1])-float(data.pivot[1])))
+	# 2026-10-04: its paws keep their place through a turn).
+	creature_look.pivot(facing)
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	body_radius = BODY_RADIUS*size
 	capsule.radius = body_radius
 	capsule.height = maxf(body_radius*2.0,BODY_HEIGHT*size)
-	# Sprite depth rule (A4): depth from the body capsule's front; the ground
-	# cover yields around the same radius.
-	for material: ShaderMaterial in [crack_material,halo_material]: material.set_shader_parameter("depth_radius",body_radius)
+	# The ground cover yields around the depth radius.
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,body_radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS*size)
 	shape.shape = capsule
@@ -565,20 +519,17 @@ func _place_feet(heading: Vector3) -> void:
 	if contact.air==ActorContact.Air.NONE and lift<=ActorFeet.PLANTED_M: _set_down = false
 
 func _process(_delta: float) -> void:
-	if data.is_empty() or visual.sprite_frames==null: return
+	if data.is_empty() or creature_look==null or visual.sprite_frames==null: return
 	var clip: String = frame_maps.get(shown_clip,[shown_clip,[]])[0]
 	# The game lifts the sprite for the pounce and the hop turn (library.json height_px, game pixels).
 	var heights: Array = data.get("height_px",{}).get(clip,[])
 	var source := _source_frame()
-	visual.position.y = (CardinalFacing.upright_metres(float(heights[source]),visual.pixel_size) if _on_ground() and source<heights.size() else 0.0)+contact.lift()
-	if sun_shadow!=null: sun_shadow.sync()
-	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
-	var texture := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
+	# Lift -> sprite -> twin -> contact shadow, the tint when it changes; the
+	# frame reaches its shaders on the sprite's own signal (FrameReader).
+	_look_state.lift = (CardinalFacing.upright_metres(float(heights[source]),visual.pixel_size) if _on_ground() and source<heights.size() else 0.0)+contact.lift()
 	var element := entity.primary_element if entity!=null else "nature"
-	var tint: Color = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
-	for material: ShaderMaterial in [crack_material,halo_material]:
-		material.set_shader_parameter("frame_texture",texture)
-		material.set_shader_parameter("element_tint",tint)
+	_look_state.tint = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
+	creature_look.present(_look_state)
 
 func _on_animation_finished() -> void:
 	if state==State.REST and shown_clip==rest_kind+"_enter":

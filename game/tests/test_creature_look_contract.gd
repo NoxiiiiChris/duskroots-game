@@ -300,31 +300,14 @@ func _parts() -> void:
 		var wrong := data.duplicate(true)
 		wrong.phases.sit.loop = broken
 		check(not LookContract.part_errors(wrong).is_empty() and not LookContract.parts_of(wrong).has("sit_loop"),"a split naming %s is refused" % str(broken))
+	# The fox's rest clips in its export (its own builder gave the same, pixel
+	# for pixel, before it was retired: 33b1d5dd5).
 	for root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
 		var built := CreatureLibraryBuilder.build_library(root,LookContract.Backend.FRAMES)
-		var old := Fadenfuchs.build_sprite_set(root)
-		var same: bool = LookContract.loaded(built) and built.frame_maps.size()==old.frame_maps.size()
-		for part: String in old.frame_maps:
-			same = same and built.frame_maps.has(part) and built.frame_maps[part][0]==old.frame_maps[part][0] and (built.frame_maps[part][1] as Array).map(func(i: Variant) -> int: return int(i))==(old.frame_maps[part][1] as Array).map(func(i: Variant) -> int: return int(i))
-		same = same and _same_frames(built.frames,old.frames)
-		check(same,"the one builder gives the fox of %s what its own builder gave" % root)
-
-## Whether `frames` hold what `old` held: names, counts, loops, speeds,
-## durations and every frame's pixels.
-func _same_frames(frames: SpriteFrames, old: SpriteFrames) -> bool:
-	if frames==null or old==null: return false
-	var names := Array(old.get_animation_names())
-	names.sort()
-	var new_names := Array(frames.get_animation_names())
-	new_names.sort()
-	if names!=new_names: return false
-	for animation: String in names:
-		if frames.get_frame_count(animation)!=old.get_frame_count(animation) or frames.get_animation_loop(animation)!=old.get_animation_loop(animation) \
-			or not is_equal_approx(frames.get_animation_speed(animation),old.get_animation_speed(animation)): return false
-		for index in range(frames.get_frame_count(animation)):
-			if not is_equal_approx(frames.get_frame_duration(animation,index),old.get_frame_duration(animation,index)): return false
-			if frames.get_frame_texture(animation,index).get_image().get_data()!=old.get_frame_texture(animation,index).get_image().get_data(): return false
-	return true
+		var frames: SpriteFrames = built.get("frames")
+		check(LookContract.loaded(built) and built.frame_maps.sit_enter==["sit",[0,1,2,3]] and built.frame_maps.sleep_loop==["sleep",[6,7,8,9]]
+			and frames.has_animation("sit_enter_south") and not frames.get_animation_loop("sit_enter_south") and frames.get_animation_loop("sleep_loop_south")
+			and not frames.has_animation("sit_south") and frames.get_frame_count("sleep_enter_south")==6,"the fox of %s plays sit and sleep as their enter and loop parts" % root)
 
 func run() -> void:
 	_channels()

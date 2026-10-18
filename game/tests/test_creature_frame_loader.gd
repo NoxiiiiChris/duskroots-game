@@ -507,16 +507,15 @@ func run() -> void:
 	while not gone[0] and Time.get_ticks_msec()-waited<20000: await process_frame
 	check(gone[0] and loader.failed(nowhere) and CreatureFrameLoader.failed_roots.has(nowhere),"a library without its library.json fails, and the call that waited runs")
 	CreatureFrameLoader.failed_roots.erase(nowhere)
-	# The Moosling's library is the one builder's (no builder of its own), and
-	# the fox's builder gives what its class holds.
+	# The Moosling's and the fox's libraries are the one builder's (no builder of their own).
 	var moosling := CreatureLibraryBuilder.build_library(Moosling.DATA_ROOT)
 	var counted := 0
 	for animation: StringName in (moosling.frames as SpriteFrames).get_animation_names(): counted += (moosling.frames as SpriteFrames).get_frame_count(animation)
 	check(LookContract.loaded(moosling) and counted==CreatureFrameLoader.frame_paths(Moosling.DATA_ROOT).size(),"the Moosling's library is the one builder's and takes every named frame")
-	var fox := Fadenfuchs.build_sprite_set(Fadenfuchs.DATA_ROOT)
-	Fadenfuchs.adopt_sprite_set(Fadenfuchs.DATA_ROOT,fox)
-	check(Fadenfuchs.sprite_set(Fadenfuchs.DATA_ROOT)==fox and fox.frames.get_animation_names().size()>0,"the fox's class holds an adopted sprite set")
-	check(loader.held(Fadenfuchs.DATA_ROOT),"a builder's root counts as held once its class took it: no loader loads it again")
+	var fox := CreatureLibraryBuilder.build_library(Fadenfuchs.DATA_ROOT)
+	FragmentMob.adopt_library(Fadenfuchs.DATA_ROOT,fox)
+	check(FragmentMob._library(Fadenfuchs.DATA_ROOT)==fox and LookContract.loaded(fox),"the fox's library is held once adopted")
+	check(loader.held(Fadenfuchs.DATA_ROOT),"an adopted root counts as held: no loader loads it again")
 	# The paths a request names from its thread's library.json are the ones the file names.
 	for named_root: String in [Kieselmolch.DATA_ROOT,Moosling.DATA_ROOT,SlimeMotion.DATA_ROOT]:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(named_root+"library.json"))
