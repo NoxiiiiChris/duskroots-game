@@ -393,7 +393,7 @@ func failed_spawns() -> void:
 	director.authority.set_companion("moosling@1,1:0",Entity.BASE_ELEMENTS[0])
 	director.player = CharacterBody3D.new()
 	director.restore_companion()
-	check(director.companion==null and director.get_child_count()==0 and Moosling._library.is_empty(),"a saved companion whose library failed does not rejoin, and nothing is built")
+	check(director.companion==null and director.get_child_count()==0 and not FragmentMob._libraries.has(Moosling.DATA_ROOT),"a saved companion whose library failed does not rejoin, and nothing is built")
 	check(not director.authority.companion().is_empty(),"its save is left as it is")
 	CreatureFrameLoader.failed_roots.erase(Moosling.DATA_ROOT)
 	director.player.free()
@@ -507,11 +507,12 @@ func run() -> void:
 	while not gone[0] and Time.get_ticks_msec()-waited<20000: await process_frame
 	check(gone[0] and loader.failed(nowhere) and CreatureFrameLoader.failed_roots.has(nowhere),"a library without its library.json fails, and the call that waited runs")
 	CreatureFrameLoader.failed_roots.erase(nowhere)
-	# The Moosling's and the fox's builders give what their classes hold.
-	var moosling: Array = Moosling.build_library(Moosling.DATA_ROOT)
+	# The Moosling's library is the one builder's (no builder of its own), and
+	# the fox's builder gives what its class holds.
+	var moosling := CreatureLibraryBuilder.build_library(Moosling.DATA_ROOT)
 	var counted := 0
-	for animation: StringName in (moosling[1] as SpriteFrames).get_animation_names(): counted += (moosling[1] as SpriteFrames).get_frame_count(animation)
-	check(counted==CreatureFrameLoader.frame_paths(Moosling.DATA_ROOT).size(),"the Moosling's builder takes every named frame")
+	for animation: StringName in (moosling.frames as SpriteFrames).get_animation_names(): counted += (moosling.frames as SpriteFrames).get_frame_count(animation)
+	check(LookContract.loaded(moosling) and counted==CreatureFrameLoader.frame_paths(Moosling.DATA_ROOT).size(),"the Moosling's library is the one builder's and takes every named frame")
 	var fox := Fadenfuchs.build_sprite_set(Fadenfuchs.DATA_ROOT)
 	Fadenfuchs.adopt_sprite_set(Fadenfuchs.DATA_ROOT,fox)
 	check(Fadenfuchs.sprite_set(Fadenfuchs.DATA_ROOT)==fox and fox.frames.get_animation_names().size()>0,"the fox's class holds an adopted sprite set")

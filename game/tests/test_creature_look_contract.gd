@@ -326,12 +326,6 @@ func _same_frames(frames: SpriteFrames, old: SpriteFrames) -> bool:
 			if frames.get_frame_texture(animation,index).get_image().get_data()!=old.get_frame_texture(animation,index).get_image().get_data(): return false
 	return true
 
-## The one builder gives the Moosling what its own builder gave (while that exists).
-func _moosling_parity() -> void:
-	var built := CreatureLibraryBuilder.build_library(Moosling.DATA_ROOT,LookContract.Backend.FRAMES)
-	var old: Array = Moosling.build_library(Moosling.DATA_ROOT)
-	check(LookContract.loaded(built) and _same_frames(built.frames,old[1]),"the one builder gives the Moosling what its own builder gave")
-
 func run() -> void:
 	_channels()
 	_poses()
@@ -340,7 +334,6 @@ func run() -> void:
 	_chain()
 	_builder()
 	_parts()
-	_moosling_parity()
 	await _seeds()
 	textures.clear()
 	for i in range(3): await process_frame

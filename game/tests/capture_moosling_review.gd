@@ -91,7 +91,7 @@ func run() -> void:
 			moosling.prompt.visible = false
 			moosling.visual.material_override = moosling.crack_material if not (ab and i>=1) else null
 			# glow A/B: 0 = lit pass + halo, 1 = lit pass only, 2 = plain lit sprite
-			moosling.crack_material.next_pass = null if glow_ab and i==1 else moosling.halo_material
+			moosling.crack_material.next_pass = null if glow_ab and i==1 else moosling.creature_look.passes[1]
 			if glow_ab and i==2: moosling.visual.material_override = null
 			if ab and i==2:
 				var old := SpriteFrames.new()

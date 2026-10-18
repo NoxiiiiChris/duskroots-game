@@ -1,5 +1,5 @@
 class_name Moosling
-extends CharacterBody3D
+extends Creature
 ## Friendly M4 reference Entity: curious, cautious, tameable companion.
 ## Trust grows from calm proximity; E (interact) tames it once it trusts
 ## the player; a tamed Moosling follows. No attack; a blow hurts it, but it
@@ -20,9 +20,15 @@ const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 ## it is in a hurry), all at the world's 100 ms beat; its feet stay planted
 ## and each has its own ground contact (ActorFeet). The gaits' paces come
 ## with the clips (library.json runtime.gaits).
+## A Creature (creature-architecture.md section 8, user 2026-10-18: passive,
+## wild; a tamed one's companionship stays on its entity): its look is the
+## look part (CreatureLook) on the one builder's library.
 const DATA_ROOT := "res://assets/runtime/creatures/moosling/v4/"
-const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
-const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
+## Its kind in game/data/creatures/kinds.json.
+const KIND := "moosling"
+## Its halo's radius (texels; the halo shader's own, the Moosling never set
+## another).
+const HALO_RADIUS := 2.0
 ## Its gaits by what it does (library.json runtime.gaits, user 2026-10-02:
 ## the paces stay): wandering and stepping up to the player, fleeing a
 ## hectic one, following a tamed player and catching up with a running one.
@@ -81,10 +87,6 @@ const CONTACT_SHADOW_SIZE := Vector2(0.29,0.15)
 const PUSH_RADIUS := 0.26
 const PROMPT_HEIGHT := 1.3
 
-## Every Moosling shares the library and its frames (read only).
-static var _library: Dictionary = {}
-static var _frames: SpriteFrames
-var entity: Entity
 ## Its health: hurt by blows, never defeated, recovering (simulation).
 var vitals: EnduringVitals
 var data: Dictionary
@@ -96,7 +98,6 @@ var _voice := CreatureVoice.new({"WARY": &"sfx_cr_moos_startle", "CURIOUS": &"sf
 	&"sfx_cr_moos_walk",0.0,&"sfx_cr_moos_idle",PackedStringArray(["IDLE","WANDER"]),8.0,18.0)
 ## Its whimper when a blow takes health (user 2026-10-15).
 const HURT_SOUND := &"sfx_cr_moos_hurt"
-var facing := "south"
 ## Its walk by the gaits and its feet on the ground.
 var walker: GaitWalker
 var feet: ActorFeet
@@ -109,8 +110,6 @@ var home := Vector3.ZERO
 var trust := 0.0
 var timer := 1.0
 var wander_to := Vector3.ZERO
-## Its ground, steps, water and lava (the rule of every mob).
-var contact: ActorContact
 var rng_state := 1
 var stuck_time := 0.0
 var wait_time := 0.0
@@ -122,10 +121,11 @@ var _set_down := true
 var _way := Vector3.ZERO
 var _look := Vector3.ZERO
 var _gait := GAIT_WANDER
-var crack_material := ShaderMaterial.new()
-var halo_material := ShaderMaterial.new()
+## Its look's body pass and contact shadow (the base's creature_look).
+var crack_material: ShaderMaterial
 var contact_shadow: ContactShadow
-var sun_shadow: SpriteSunShadow
+## What it tells its look each frame (CreatureLook.present).
+var _look_state := CreatureLookState.new()
 ## One-shot joy jump after taming (clip "tame"); the body stays put meanwhile.
 var tame_playing := false
 
@@ -145,33 +145,12 @@ func configure(record: Entity, local_player: CharacterBody3D, ground: Callable, 
 func _show_health() -> void:
 	MobBars.show_creature(entity,self,BODY_HEIGHT,Callable())
 
-## The library and its SpriteFrames from the files, as [data, frames]:
-## touches no shared state, so CreatureFrameLoader builds it on a worker and
-## hands it to adopt_library.
-static func build_library(root: String) -> Array:
-	var loaded: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json"))
-	var clips := {}
-	var paths := {}
-	for clip: String in loaded.timing_ms:
-		for direction: String in loaded.directions:
-			var key := clip+"_"+direction
-			clips[key] = {"fps":10.0,"loop":bool(loaded.get("loop",{}).get(clip,true)),"frame_durations_ms":loaded.timing_ms[clip]}
-			paths[key] = []
-			for i in loaded.timing_ms[clip].size():
-				paths[key].append(root+clip+"/"+direction+"/frame_%02d.png" % i)
-	return [loaded,SpriteAnimationSystem.build_image_sequences(clips,paths,Vector2(loaded.frame_size[0],loaded.frame_size[1]))]
-
-## Main thread: takes a library built ahead, unless one is held already.
-static func adopt_library(_root: String, built: Variant) -> void:
-	if not _library.is_empty() or not built is Array: return
-	_library = built[0]
-	_frames = built[1]
-	CreatureLibraries.on_release(DATA_ROOT,Callable(Moosling,"_drop"))
-
-## The library is no longer owned (CreatureLibraries): dropped.
-static func _drop(_root: String) -> void:
-	_library = {}
-	_frames = null
+## Its look: crack glow and halo in the crack shader's own colour and
+## strength, the halo's radius its own (CreatureLookProfile).
+static func look_profile() -> CreatureLookProfile:
+	var profile := CreatureLookProfile.new()
+	profile.halo_radius = HALO_RADIUS
+	return profile
 
 func _ready() -> void:
 	# Stands in the ground cover (pushes and tramples it).
@@ -181,36 +160,29 @@ func _ready() -> void:
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
-	if _library.is_empty():
-		CreatureFrameLoader.built_on_use(DATA_ROOT)
-		adopt_library(DATA_ROOT,build_library(DATA_ROOT))
-	data = _library
-	visual.sprite_frames = _frames
-	visual.pixel_size = float(data.pixel_size)
-	visual.scale = CardinalFacing.UPRIGHT_SCALE
-	visual.centered = false
-	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	# Its kind's traits and its library (the one builder's, shared by every
+	# Moosling); one that cannot be shown leaves an inert body (fails closed).
+	take_spec(KIND)
+	var library := FragmentMob._library(DATA_ROOT)
+	if spec==null or not LookContract.loaded(library):
+		set_physics_process(false)
+		set_process(false)
+		return
+	data = library.data
 	# Lit like the ground it stands on (WorldSpriteLight rule): at night the body
 	# darkens; only the cracks glow in the element tint (lit pass + additive pixel
-	# halo as next pass).
-	crack_material.shader = CRACK_SHADER
-	halo_material.shader = HALO_SHADER
-	halo_material.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))
-	crack_material.next_pass = halo_material
-	# Sprite depth rule (A4): depth from the body capsule's front.
-	for pass_material: ShaderMaterial in [crack_material,halo_material]: pass_material.set_shader_parameter("depth_radius",BODY_RADIUS)
-	visual.material_override = crack_material
-	add_child(visual)
-	sun_shadow = SpriteSunShadow.attach(visual)
-	contact_shadow = ContactShadow.create(CONTACT_SHADOW_SIZE)
-	add_child(contact_shadow)
+	# halo), its look part; depth from the body capsule's front (A4).
+	creature_look = CreatureLook.new(look_profile())
+	if not creature_look.bind(self,visual,library,float(data.pixel_size),BODY_RADIUS,CONTACT_SHADOW_SIZE):
+		set_physics_process(false)
+		set_process(false)
+		return
+	crack_material = creature_look.passes[0]
+	contact_shadow = creature_look.contact_shadow
 	visual.animation_finished.connect(_on_animation_finished)
 	visual.play("idle_south")
-	# The sprite stands on its pivot pixel, the same in every direction
-	# (Sprite3D offsets use +y up).
-	visual.offset = Vector2(-float(data.pivot[0]),-(float(data.frame_size[1])-float(data.pivot[1])))
+	# The sprite stands on its pivot pixel, the same in every direction.
+	creature_look.pivot(facing)
 	walker = GaitWalker.new(data,facing)
 	depth_share = GaitMotion.depth_share(float(data.camera_elevation_deg))
 	# Each foot lands by itself (the print, the dust, the step); the body's
@@ -455,20 +427,16 @@ func _place_feet(heading: Vector3) -> void:
 	if contact.air==ActorContact.Air.NONE and lift<=ActorFeet.PLANTED_M: _set_down = false
 
 func _process(_delta: float) -> void:
-	if data.is_empty() or visual.sprite_frames==null: return
-	var clip := visual.animation
+	if data.is_empty() or creature_look==null or visual.sprite_frames==null: return
 	# The game lifts the sprite for jumps (library.json height_px, game pixels).
 	var heights: Array = data.get("height_px",{}).get(shown_clip,[])
 	var jump := CardinalFacing.upright_metres(float(heights[visual.frame]),visual.pixel_size) if visual.frame<heights.size() else 0.0
-	visual.position.y = jump+(contact.lift() if contact!=null else 0.0)
-	if sun_shadow!=null: sun_shadow.sync()
-	if contact_shadow!=null: contact_shadow.follow(visual.position.y)
-	var texture := visual.sprite_frames.get_frame_texture(clip,visual.frame)
+	# Lift -> sprite -> twin -> contact shadow, the tint when it changes; the
+	# frame reaches its shaders on the sprite's own signal (FrameReader).
+	_look_state.lift = jump+(contact.lift() if contact!=null else 0.0)
 	var element := entity.primary_element if entity!=null else "nature"
-	var tint: Color = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
-	for material in [crack_material,halo_material]:
-		material.set_shader_parameter("frame_texture",texture)
-		material.set_shader_parameter("element_tint",tint)
+	_look_state.tint = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
+	creature_look.present(_look_state)
 
 func _on_animation_finished() -> void:
 	if shown_clip=="tame":

@@ -112,7 +112,8 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 		residents.configure(self)
 		add_child(residents)
 	frame_loader.name = "FrameLoader"
-	frame_loader.builders[Moosling.DATA_ROOT] = [Moosling.build_library,Moosling.adopt_library]
+	# The Moosling's library comes through the one builder (CreatureLibraryBuilder):
+	# checked before it is adopted, a failed one is FAILED.
 	for fox_root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
 		frame_loader.builders[fox_root] = [Fadenfuchs.build_sprite_set,Fadenfuchs.adopt_sprite_set]
 	add_child(frame_loader)
