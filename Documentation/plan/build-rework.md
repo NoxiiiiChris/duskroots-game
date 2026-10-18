@@ -10,9 +10,10 @@ built ("Nur Vorarbeiten ohne Code"). The binding decisions are the user's of
 cave waters are in `main`.
 
 Labels: **READ** (from the code at `fbbc63d3a`, with anchors under
-`game/scripts/`), **PROPOSED** (this design), **ASK** (open for the user, §6).
-The inventory behind it is two explorer reads of 2026-10-18, checked against
-the code by the orchestrator; Codex's control read (§5) changed §2 and §3.
+`game/scripts/`), **PROPOSED** (this design), **DECIDED** (the user's answers
+of 2026-10-18 to its open points, §6). The inventory behind it is two
+explorer reads of 2026-10-18, checked against the code by the orchestrator;
+Codex's control read (§5) changed §2 and §3.
 
 ## 1. Where building stands (READ)
 
@@ -173,9 +174,10 @@ support, occupants, costs) and never trusts the client's result.
 names every entry of the band by a stable namespaced id: `block:<material>`
 for each buildable material known and in stock (as today's material layer),
 `shape:half`, `shape:stair`, `shape:slope` (they take the last chosen block's
-material, as in the concept, `works.js:5-41`), `piece:<kind>`, `furn:<kind>`
-(own plot only, dimmed elsewhere as today), `tool:dig` and, if the swap
-stays, `tool:swap` (ASK §6.7). It also names each entry's icon, label and
+material, as in the concept, `works.js:5-41`), `piece:<kind>` (core, door,
+window, fence, chest, stairs and ladder; §6.1), `furn:<kind>` (own plot only,
+dimmed elsewhere as today) and `tool:dig`. The swap goes (§6.7). It also
+names each entry's icon, label and
 stock source, which the wheel and its HUD read instead of their layer
 dispatch. A4.85 adds `tool:hammer`, `tool:roof_brush` and the kit's pieces,
 whose definitions (meshes, sockets, tiers) are Resources registered under the
@@ -231,7 +233,9 @@ which buys nothing once a new material locks older builds out anyway.
   from the side by anything solid beside its band; a stroke's own cells pass
   support on only where they touch (beside each other at an overlapping band,
   or stacked). The highest-only `piece_top` gives way to the piece spans of
-  the band. How far the 6 m count reaches is ASK §6.4.
+  the band. The 6 m count stays as today, through one stroke (§6.4): a
+  dragged row ends 12 columns from its support, a clicked block holds beside
+  any block.
 - Cost: one unit of the material per step and column, as plates today (a
   block costs two).
 
@@ -248,8 +252,9 @@ change (Codex 2026-10-18, 15).
 
 - **A placed block or plate** (structure intent `break`): the band `[low,
   high)` leaves the plate; a thicker plate splits into what lies below and
-  above it, both keeping material, group and flags. The steps come back whole
-  (free of rift energy, ASK §6.5).
+  above it, both keeping material, group and flags. Each step costs rift
+  energy as a plate step does today, and the material comes back whole
+  (§6.5).
 - **A piece**: removed and refunded as today.
 - **A natural top band** (terrain intent, a new `break` key next to `set`, not
   `cut`): the column's top falls to the band's low step; matter and rift energy
@@ -324,11 +329,9 @@ tunnels count as surface). Caves keep neither core nor home
 
 **Roof refusal** (Codex 2026-10-18, 16): today's gable and hip roofs are plain
 plate cells, so no authority can tell them apart. They leave the band with
-part 8 (ASK §6.1); the kit's roofs of A4.85 are records of their own kind,
-which the authority refuses under rock (a cave world, or a hollow ceiling or
-ground above any of their columns). Flat plates and blocks stay allowed
-(user). Should the old roof forms stay in the band, their intent gets a kind
-of its own first.
+part 8 (§6.1); the kit's roofs of A4.85 are records of their own kind, which
+the authority refuses under rock (a cave world, or a hollow ceiling or ground
+above any of their columns). Flat plates and blocks stay allowed (user).
 
 ### 2.7 Water, cover, props, tunnels
 
@@ -401,8 +404,13 @@ of its own first.
   chords and the layer assertions of `test_mode_wheel.gd` change with it
   (`rift_tool.gd:238, 284`, `rift_tool_wheel.gd:90, 130`,
   `rift_tool_pick.gd:53`, `presentation/mode_wheel_hud.gd:376, 428`).
-- The other keys of today's Bauen are ASK §6.2, the pad's break button ASK
-  §6.3.
+- Today's other keys of Bauen go (§6.2): the Q lock and its pad R3, H, Shift's
+  whole group and the pad's LB for it; `[ ]` and the pad's LB + d-pad up and
+  down serve Graben's width and slope only.
+- Pad (§6.3): RT places, LT breaks in Bauen and holds the Rissschild in Kampf
+  (the twin of the right mouse button); the mode switch moves from LT to d-pad
+  up and the layer switch to d-pad down, in every mode and forward only, as
+  Tab and right click are on the keyboard.
 - Files: `input_bindings.gd`, `rift_tool_wheel.gd`, `mode_wheel.gd`,
   `mode_wheel_hud.gd` (592 lines, split first) and `rift_tool.gd` (597, split
   first). The spells v1 package worked in the wheel's files on 2026-10-18:
@@ -431,13 +439,17 @@ button, which could consume one press twice.
 ### 2.12 What is built already
 
 Every built piece, plate and roof lid keeps loading, drawing and breaking
-(with its refund). Which old pieces stay in the band until the kit is ASK
-§6.1.
+(with its refund). Door, window, stairs, ladder, fence and chest stay entries
+of the band until the kit of A4.85 replaces them; the plate and the gable and
+hip roofs leave the band with part 8 (§6.1).
 
 ### 2.13 Ores
 
-- Four buildable materials are appended, one per ore (names and recipes ASK
-  §6.6), each with its look (`MaterialLooks` palette and pattern), its icon
+- Four buildable materials are appended, one per ore (§6.6): `copper_block`,
+  `iron_block` and `silver_block` (DE Kupferblock, Eisenblock, Silberblock)
+  from two of their ore each, and `dusk_stone` (Dämmerstein) from Dämmererz
+  and crystal stone; fusion recipes 2 -> 1 like the planks. Each gets its look
+  (`MaterialLooks` palette and pattern), its icon
   `mat_<id>` through the `duskroot-icons` skill (sheets approved by the user)
   and a place sound family (noted for the phase end's audio check).
 - The Dämmerstein's veins cast real light: one light per lit cluster inside
@@ -517,33 +529,16 @@ identity before an authority can refuse them (§2.6); a structure shader of
 its own instead of the terrain shaders (§2.8); bounded `WorldJobs` stages and
 the twins and warm-up registered (§2.9); the band's full reach into the
 wheel, HUD and tests (§2.10); the new package order (§3). Codex also read
-"support as today" as the per-stroke count; §6.4 asks the user.
+"support as today" as the per-stroke count; the user kept it so (§6.4).
 
-## 6. Open points for the user (ASK)
+## 6. The user's answers (DECIDED, 2026-10-18, AskUserQuestion)
 
-1. **Old house pieces in the band until the kit.** Door, window, stairs,
-   ladder, fence and chest stay entries of the band until A4.85 replaces
-   them; the plate and the gable and hip roofs leave now, because the lasso
-   that drew them goes. Without a door no home could be built until A4.85.
-2. **The other keys of today's Bauen.** Proposed: the Q lock goes (a row keeps
-   its start band, side faces bridge gaps), H goes (blocks are cubes; natural
-   ground keeps its style), `[ ]` serve Graben only, Shift's whole group goes
-   (one block per click, a drag for a row).
-3. **The pad's break button.** Proposed: LT breaks in Bauen and holds the
-   Rissschild in Kampf (the twin of the right mouse button); the mode switch
-   moves from LT to d-pad up in every mode and the layer switch to d-pad down.
-4. **Support.** "As today" counts the 6 m through one stroke: a dragged row
-   stops 6 m from its support, but a block clicked beside another always
-   holds, so a bridge built block by block never ends (as in Minecraft or
-   Terraria). Proposed: keep it so; the alternative counts the 6 m through
-   every block already built and refuses a click past it.
-5. **Breaking a placed block.** Proposed: free of rift energy, all material
-   back (as Shift's whole group today); natural ground costs rift energy as
-   Dissolve does.
-6. **Ore blocks.** Proposed: copper block, iron block and silver block from two
-   ore each (2 -> 1 like planks), the Dämmerstein from Dämmererz and crystal
-   stone.
-7. **Material swap** (qol.md §15.1, a template today, which goes with the
-   templates). Proposed: a band tool; a click turns the aimed block into the
-   last chosen material (a drag a row), the old material comes back 1:1, no
-   rift energy, natural ground counted like breaking.
+| # | Topic | Decision |
+|---|---|---|
+| 1 | Old house pieces | **Stay in the band until A4.85**: door, window, stairs, ladder, fence and chest remain entries until the kit replaces them, so a home with a door can still be built; the plate and the gable and hip roofs leave with part 8, because the lasso that drew them goes. What is built keeps loading |
+| 2 | Today's other keys of Bauen | **Cleared up**: the Q lock goes (a row keeps its start band, side faces bridge gaps), H goes (blocks are cubes; natural ground keeps its style), `[ ]` serve Graben only, Shift's whole group goes (one block per click, a drag for a row) |
+| 3 | Pad | **LT breaks** in Bauen and holds the Rissschild in Kampf, the twin of the right mouse button; the mode switch moves from LT to **d-pad up** and the layer switch to **d-pad down**, in every mode |
+| 4 | Support | **As today**: the 6 m count runs through one stroke; a dragged row ends 6 m from its support, a block clicked beside another always holds (a bridge built block by block never ends, as in Minecraft or Terraria) |
+| 5 | Breaking a placed block | **Rift energy as today**: each step costs as a plate step does; the material comes back whole. Natural ground costs as Dissolve does |
+| 6 | Ore blocks | **2 ore -> 1 block**: copper block, iron block and silver block from two of their ore each (like planks from wood); the Dämmerstein from Dämmererz and crystal stone |
+| 7 | Material swap | **Goes** with the templates: breaking and placing again replaces it (supersedes qol.md §15.1 row "Material swap" for Bauen) |
