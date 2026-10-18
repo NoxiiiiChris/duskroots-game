@@ -3007,3 +3007,36 @@ headless, the editor build, the 25 chunks round the spawn built as the world bui
 resident chunk holds 14.0 MB of static memory (its row's data 9.2 MB, the body with its collision
 and nodes 5.0 MB more); of its metadata `mesh_data` is 7.0 MB as bytes, its per-cell pieces 3.4 MB
 and the merged surfaces 2.8 MB the largest parts.
+
+## 2026-10-18, evening: the count run of spells v1 package 7
+
+Asked for by the spells session (`feature/spells-v1` `a1ab8bf1f`: lightning ribbons with an
+`EffectLights` light a strike, the Rissschild in two passes with a `hint_screen_texture` shimmer,
+the Bruchwelle's pressure wave, the charge runes, Glutatem flipbooks, Erdstoss v2, rift_smoke,
+break_dust). A throwaway driver (`spells_count.gd`, measure_play.gd standing at the start) cast every
+v1 spell in turn through `RiftToolMagic.press` / `let_go` with the use action held and the developer
+switch on: the bolt in all eight elements, the discharge charged 75 frames, the shield held 90, the
+breath held 80, Erdstoss, Bruchwelle; three to four rounds in 150 s. Exclusive full screen, picture
+3456x2160 at 3D scale 0.50, cap 60, efficient shadows, mains power, thermal level 0, no Blender.
+A first pair of runs did not hold the held spells (`RiftToolMagic.tick` lets go while `tool_use` is
+not held; the driver's fault, fixed); the second release run is clean from 30 to 133 s only (a
+higher render median before, an input on the machine and the lost full screen after).
+
+- MEASURED, probe build, both runs: one compile and first bind in play, the same program, an
+  engine-written material (unshaded, vertex colour, UV, both sides, no alpha scissor) 7 to 8 frames
+  after the first bolt's press, never again; that frame 89.9 ms on the probe build, 21.1 to 23.4 ms
+  on the release template. LIKELY the bolt's aura: `SpellSprites.follow()` starts it see-through,
+  drawn with the sprite's own material (blend, Y billboard, nearest), a combination
+  `GeneratedLooks.LOOKS` lacks (READ; section 8 rule 2); handed to the spells session.
+  Nothing else compiles: the shield with its screen texture, lightning, runes, flipbooks, wave.
+- MEASURED: `EffectLights.shown()` at most 1, visible omni lights at most 2, a terrain mesh reached
+  by at most 2.
+- MEASURED, release: median 16.67 ms, p99 18.6 ms, none over 33.3 ms; the held shield's render phase
+  a median 2.76 ms against 2.75 ms in the frames before its press, frame max 19.1 ms. Every
+  Bruchwelle's release frame runs physics scripts 5.9 to 7.9 ms (a frame of 21.4 to 23.2 ms, the next
+  one's flush 3.4 to 7.3 ms), every Erdstoss's 3.2 to 4.9 ms; cause not read.
+- UNVERIFIED: the shield's GPU cost. GPU busy 86 to 91 % in every 5 s sample, but the shield stands
+  1.5 s a round, so these runs do not isolate it; an A/B (shield held throughout against none) comes
+  with the probe re-read after the aura's fix (the user, 2026-10-18).
+
+Readings and report: `~/godot-build/readings/2026-10-18/spells-v1-p7/` (`REPORT.md`).
