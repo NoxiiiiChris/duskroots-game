@@ -9,7 +9,10 @@ per file and registers the character in game/assets/registry/assets.json
 (--activate also makes it the active player asset). The planned locomotion
 (characters/<character>/gaits.py, clips with "travel") brings its motion data
 as <version>/motion.json (registry "motion"): each foot and the body's way per
-pose and the gait table the game walks by, see _motion. Nothing else is touched.
+pose and the gait table the game walks by, see _motion. The clips character.json
+"hand_anchors" names bring each hand's pixel per direction and frame as
+<version>/hands.json (registry "hand_anchors", hand_anchor_data.py; checked
+against the exported frames). Nothing else is touched.
 """
 from __future__ import annotations
 
@@ -23,6 +26,7 @@ from pathlib import Path
 
 import creature_export
 import gait_specs
+import hand_anchor_data
 
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
@@ -39,11 +43,14 @@ CLIPS_2026_09_30 = ["run_turn", "run_stop", "strike_right", "strike_left", "idle
 CLIPS_2026_10_01_BODY = ["wade_idle", "stagger", "knockback", "death", "respawn", "swim", "swim_idle"]
 # Stepping through a rift (A4.8 caves; user pose approval 2026-10-10): drawn in, thrown out.
 CLIPS_2026_10_10_RIFT = ["rift_pull", "rift_throw"]
+# Spells v1 cast clips (user decisions 2026-10-16); the hold walk is planned (gaits.py "cast_hold_walk").
+CLIPS_2026_10_16_CAST = ["cast_flick_right", "cast_flick_left", "cast_charge_in", "cast_charge_hold",
+                         "cast_charge_release", "cast_slam"]
 # The keyed clips (approved pose by pose); the planned locomotion comes from gaits.py (PLANNED).
 KEYED_ANIMATIONS = ["idle", "jump", "sprint_jump", "fall",
                     # A4.5 (user pose approval 2026-09-28, review round 5): four directions each
                     "climb", "climb_exit", "lie_down", "sleep", "get_up", *CLIPS_2026_09_30,
-                    *CLIPS_2026_10_01_BODY, *CLIPS_2026_10_10_RIFT]
+                    *CLIPS_2026_10_01_BODY, *CLIPS_2026_10_10_RIFT, *CLIPS_2026_10_16_CAST]
 GAITS = gait_specs.load_gaits("rifthollow")
 PLANNED = list(GAITS.CLIPS)
 # The physics' paces the registry hands to player.gd: the ones the gaits are planned for.
@@ -67,6 +74,12 @@ for _date, _clips in (("2026-09-30", CLIPS_2026_09_30), ("2026-10-01", CLIPS_202
 CLIP_APPROVALS.update({name: "User pose approval 2026-10-10 (genie drawn into its lamp, eight directions, style neutral)"
                        for name in CLIPS_2026_10_10_RIFT})
 CLIP_APPROVALS.update({name: PLANNED_APPROVAL for name in PLANNED})
+CLIP_APPROVALS.update({name: "User pose approval 2026-10-16 (spells v1 cast clips, review round 1, eight directions, "
+                             "style deutlich)" for name in CLIPS_2026_10_16_CAST})
+# The hold walk's planned clips (its loop, start, stops and turns, the changes with the walk, the held step turns).
+HOLD_WALK_CLIPS = [name for name, clip in GAITS.CLIPS.items() if "cast_hold_walk" in (clip.gait, clip.into) or clip.held]
+CLIP_APPROVALS.update({name: "User approval 2026-10-16 (spells v1 hold walk: planned at 1.0 m/s, the hold pose's arms, "
+                             "changes with the walk only, review round 2)" for name in HOLD_WALK_CLIPS})
 
 
 def sha256(path: Path) -> str:
@@ -134,6 +147,17 @@ def export(character: str, version: str, activate: bool) -> dict:
     src = REPO / "build" / "sprites" / character / "exports"
     rel_root = f"assets/runtime/characters/{character}/{version}/animations"
     dst_root = GAME / rel_root
+    # Everything that can refuse runs before a file of the version is touched: render QA, the motion data's
+    # planted-foot drift (measured on the master) and the hand anchors against the built frames.
+    for anim in EXPORT_ANIMATIONS:
+        qa = json.loads((src / "metadata" / f"{character}_{anim}_qa.json").read_text())
+        if not qa["ok"]:
+            raise SystemExit(f"QA failed for {anim}: {qa['errors'][:3]}")
+    motion = _motion(character, version, char, prof)
+    anchors = hand_anchor_data.measure(character)
+    faults = hand_anchor_data.check(character, anchors, src)
+    if faults:
+        raise SystemExit("hand anchors do not fit the frames:\n" + "\n".join(faults[:20]))
     # PNGs are overwritten in place and stale frames removed individually, so the
     # Godot .import files (and their UIDs) of surviving frames stay stable.
     existing = {p for p in dst_root.rglob("*.png")} if dst_root.exists() else set()
@@ -142,9 +166,6 @@ def export(character: str, version: str, activate: bool) -> dict:
     frame_size = None
     for anim in EXPORT_ANIMATIONS:
         meta = json.loads((src / "metadata" / f"{character}_{anim}.json").read_text())
-        qa = json.loads((src / "metadata" / f"{character}_{anim}_qa.json").read_text())
-        if not qa["ok"]:
-            raise SystemExit(f"QA failed for {anim}: {qa['errors'][:3]}")
         frame_size = meta["frame_size"]
         n = meta["frames_per_direction"]
         durations = meta.get("frame_durations_ms") or [round(1000 / meta["fps"])] * n
@@ -176,8 +197,9 @@ def export(character: str, version: str, activate: bool) -> dict:
         if imp.exists():
             imp.unlink()
     motion_path = GAME / "assets" / "runtime" / "characters" / character / version / "motion.json"
-    motion = _motion(character, version, char, prof)
     motion_path.write_text(json.dumps(motion, indent=1) + "\n")
+    hands_path = GAME / "assets" / "runtime" / "characters" / character / version / "hands.json"
+    hands_path.write_text(hand_anchor_data.dumps(hand_anchor_data.document(character, version, anchors)))
     blend = REPO / char["blend"]
     provenance = {
         "provider": "duskroot_blender_pixel_pipeline",
@@ -192,6 +214,7 @@ def export(character: str, version: str, activate: bool) -> dict:
         "build": "python3 tools/blender_pixel/gait_specs.py rifthollow; python3 tools/blender_pixel/build.py rifthollow "
                  "static " + " ".join(EXPORT_ANIMATIONS),
         "motion_sha256": sha256(motion_path),
+        "hands_sha256": sha256(hands_path),
         "clip_approvals": CLIP_APPROVALS,
         "activation_authorization": "Explicit user request 2026-09-24: Rifthollow is the binding player character; everything old is archived",
         "files": files,
@@ -209,6 +232,7 @@ def export(character: str, version: str, activate: bool) -> dict:
         "clips": clips,
         "animations": animations,
         "clip_phases": phases,
+        "hand_anchors": f"res://assets/runtime/characters/{character}/{version}/hands.json",
         "sequenceRoot": rel_root,
         "provenance": {"provider": provenance["provider"], "manifest": f"res://assets/runtime/characters/{character}/{version}/provenance.json",
                        "source_blend": char["blend"], "pipeline_commit": provenance["pipeline_commit"]},

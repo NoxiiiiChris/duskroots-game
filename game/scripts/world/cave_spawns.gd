@@ -9,7 +9,8 @@ extends RefCounted
 ##
 ## A spawn's id carries its cave: `<kind>@<rift id>:<index>`, so it never
 ## meets an overworld spawn (`<kind>@<chunk>:<index>`) in the cooldowns the
-## authority keeps. The arrival hall holds no creature.
+## authority keeps. The arrival hall holds no creature, and the warden's
+## chamber (CaveChamber) none but its warden (user 2026-10-16).
 
 const Clock = preload("res://scripts/gameplay/time_system.gd")
 
@@ -17,6 +18,10 @@ const KIESELMOLCH := "kieselmolch"
 const ERZKNACKER := "erzknacker"
 const HOHLSPINNE := "hohlspinne"
 const GLIMMFALTER := "glimmfalter"
+## Slimes in the form of the rift's element (user 2026-10-16): a group of one
+## to three near the middle of a hall or side chamber, planned last so the
+## other kinds keep their sites.
+const SLIME := "slime"
 ## kind -> creatures (a Glimmfalter: swarms) per cave by tier (from, to), in
 ## planning order.
 const COUNTS := {
@@ -24,6 +29,7 @@ const COUNTS := {
 	ERZKNACKER:[Vector2i(0,1),Vector2i(1,2),Vector2i(2,4)],
 	HOHLSPINNE:[Vector2i(0,0),Vector2i(2,3),Vector2i(4,6)],
 	GLIMMFALTER:[Vector2i(1,1),Vector2i(1,2),Vector2i(2,3)],
+	SLIME:[Vector2i(0,1),Vector2i(1,1),Vector2i(1,2)],
 }
 ## Moths of one Glimmfalter swarm.
 const SWARM := Vector2i(5,8)
@@ -36,22 +42,29 @@ const ROOM_SHARE := 0.4
 const VEIN_OUT := 1.2
 const ID := "%s@%s:%d"
 const ARRIVAL_ROOM := 0
+## The arrival hall is a shelter (user 2026-10-16): hunters break off at its
+## edge, wild creatures do not wander in. It reaches this share beyond its
+## radius (the rock's lobes) and this far above and below its floor (m).
+const SHELTER_REACH := 1.0+CaveLayout.WOBBLE
+const SHELTER_RISE := 3.0
 
 ## The spawns of the cave `finds` belongs to: [{spawn_id, kind, x, z (m),
 ## room, storey, rng, count (a swarm's moths, else 1), find (the key of the
 ## vein an Erzknacker lives at or the find a swarm starts from, else ""),
 ## ore (an Erzknacker's), wall (the CaveFinds wall spot a Hohlspinne lurks
-## on, else {}), thread (the thread spot it hangs over, else {})}].
+## on, else {}), thread (the thread spot it hangs over, else {}), digest (a
+## slime group's rolls for SlimeHabitat.group, else "")}].
 static func plan(seed: WorldSeed, finds: CaveFinds) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if seed==null or finds==null: return result
 	var layout := finds.layout
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed.domain_hash("cave-spawns","%s|%d" % [layout.id,layout.tier]).substr(0,15).hex_to_int()
+	var chamber := int(CaveChamber.of(seed,finds).get("room",-1))
 	var rooms: Array[int] = []
 	for index in range(layout.rooms.size()):
-		if index!=ARRIVAL_ROOM and int(layout.rooms[index].kind)!=CaveLayout.LANDING: rooms.append(index)
-	var beyond := func(site: Dictionary) -> bool: return int(site.room)!=ARRIVAL_ROOM
+		if index!=ARRIVAL_ROOM and index!=chamber and int(layout.rooms[index].kind)!=CaveLayout.LANDING: rooms.append(index)
+	var beyond := func(site: Dictionary) -> bool: return int(site.room)!=ARRIVAL_ROOM and int(site.room)!=chamber
 	var veins: Array = finds.finds.filter(func(find: Dictionary) -> bool: return str(find.kind)==CaveFinds.ORE and beyond.call(find))
 	var stops: Array = finds.finds.filter(beyond)
 	var lights := finds.lights(null)
@@ -60,11 +73,13 @@ static func plan(seed: WorldSeed, finds: CaveFinds) -> Array[Dictionary]:
 			return (island.centre as Vector2).distance_to(Vector2(site.x,site.z))<=float(island.radius))
 	var walls: Array = finds.walls.filter(dark)
 	var threads: Array = finds.threads.filter(dark)
+	# A slime group takes a room no Kiesel-Molch took, while there is one.
+	var slime_rooms: Array[int] = rooms.duplicate()
 	for kind: String in COUNTS:
 		var range_of: Vector2i = COUNTS[kind][layout.tier]
 		for index in range(rng.randi_range(range_of.x,range_of.y)):
 			var roll := rng.randi()
-			var spawn := {"spawn_id":ID % [kind,layout.id,index],"kind":kind,"rng":rng.randi()|1,"count":1,"find":"","ore":"","wall":{},"thread":{}}
+			var spawn := {"spawn_id":ID % [kind,layout.id,index],"kind":kind,"rng":rng.randi()|1,"count":1,"find":"","ore":"","wall":{},"thread":{},"digest":""}
 			var angle := rng.randf_range(0.0,TAU)
 			var share := rng.randf_range(0.0,ROOM_SHARE)
 			var moths := rng.randi_range(SWARM.x,SWARM.y)
@@ -73,6 +88,15 @@ static func plan(seed: WorldSeed, finds: CaveFinds) -> Array[Dictionary]:
 					if rooms.is_empty(): continue
 					var room_index: int = rooms.pop_at(roll%rooms.size())
 					var room: Dictionary = layout.rooms[room_index]
+					_site(spawn,(room.centre as Vector2)+Vector2.from_angle(angle)*float(room.radius)*share,room_index,int(room.storey))
+				SLIME:
+					if slime_rooms.is_empty(): continue
+					var free: Array = slime_rooms.filter(func(room_index: int) -> bool: return rooms.has(room_index))
+					var pool: Array = free if not free.is_empty() else slime_rooms
+					var room_index: int = pool[roll%pool.size()]
+					slime_rooms.erase(room_index)
+					var room: Dictionary = layout.rooms[room_index]
+					spawn.digest = seed.domain_hash("cave-slimes",str(spawn.spawn_id))
 					_site(spawn,(room.centre as Vector2)+Vector2.from_angle(angle)*float(room.radius)*share,room_index,int(room.storey))
 				ERZKNACKER:
 					if veins.is_empty(): continue
@@ -95,6 +119,56 @@ static func plan(seed: WorldSeed, finds: CaveFinds) -> Array[Dictionary]:
 					spawn.count = moths
 					_site(spawn,Vector2(stop.x,stop.z),int(stop.room),int(stop.storey))
 			result.append(spawn)
+	return result
+
+## Whether `point` lies in the arrival hall of `layout`, the shelter.
+static func in_arrival(layout: CaveLayout, point: Vector3) -> bool:
+	if layout==null or layout.rooms.is_empty(): return false
+	var hall: Dictionary = layout.rooms[ARRIVAL_ROOM]
+	var floor := float(hall.level)*CaveLayout.STEP
+	return absf(point.y-floor)<=SHELTER_RISE and Vector2(point.x,point.z).distance_to(hall.centre)<=float(hall.radius)*SHELTER_REACH
+
+## Whether the way from `from` to `to` (m) on the arrival's storey leads
+## through the arrival hall (the shelter): a swarm takes no such leg.
+static func through_arrival(layout: CaveLayout, from: Vector2, to: Vector2) -> bool:
+	if layout==null or layout.rooms.is_empty(): return false
+	var hall: Dictionary = layout.rooms[ARRIVAL_ROOM]
+	var nearest := Geometry2D.get_closest_point_to_segment(hall.centre,from,to)
+	return nearest.distance_to(hall.centre)<=float(hall.radius)*SHELTER_REACH
+
+## The plan as it stands with the veins still `left` (CaveFinds.left): an
+## Erzknacker whose vein was mined moves to the nearest vein of its storey
+## that still stands and no other Erzknacker lives at (user 2026-10-16),
+## never into the arrival hall or the warden's chamber (`chamber`: its room,
+## -1 without one), and carries that vein's ore; with none left it stays
+## away. Plan order decides who moves first, so every host settles the same.
+## Other spawns pass as they are.
+static func settle(plan: Array[Dictionary], left: Array, chamber := -1) -> Array[Dictionary]:
+	var standing := {}
+	for find: Dictionary in left:
+		if str(find.kind)!=CaveFinds.ORE: continue
+		if int(find.room)!=ARRIVAL_ROOM and int(find.room)!=chamber: standing[str(find.key)] = find
+	var taken := {}
+	for spawn: Dictionary in plan:
+		if str(spawn.kind)==ERZKNACKER and standing.has(str(spawn.find)): taken[str(spawn.find)] = true
+	var result: Array[Dictionary] = []
+	for spawn: Dictionary in plan:
+		if str(spawn.kind)!=ERZKNACKER or standing.has(str(spawn.find)):
+			result.append(spawn)
+			continue
+		var from := Vector2(spawn.x,spawn.z)
+		var nearest: Dictionary = {}
+		for key: String in standing:
+			var vein: Dictionary = standing[key]
+			if taken.has(key) or int(vein.storey)!=int(spawn.storey): continue
+			if nearest.is_empty() or from.distance_to(Vector2(vein.x,vein.z))<from.distance_to(Vector2(nearest.x,nearest.z)): nearest = vein
+		if nearest.is_empty(): continue
+		taken[str(nearest.key)] = true
+		var moved := spawn.duplicate()
+		moved.find = nearest.key
+		moved.ore = nearest.ore
+		_site(moved,Vector2(nearest.x,nearest.z)+(nearest.normal as Vector2)*VEIN_OUT,int(nearest.room),int(nearest.storey))
+		result.append(moved)
 	return result
 
 static func _site(spawn: Dictionary, at: Vector2, room: int, storey: int) -> void:

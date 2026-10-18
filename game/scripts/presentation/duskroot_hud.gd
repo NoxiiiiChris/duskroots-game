@@ -25,7 +25,7 @@ const FACING_LABELS := {
 const BAR_COLOURS := [Color("d93b55"),Color("26c7a3"),Color("587fff")]
 enum Corner { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 ## The portrait's clips and where the face lies in a frame of the figure
-## (texels from the frame's corner; Rifthollow runtime v5, 192 px frames).
+## (texels from the frame's corner; Rifthollow runtime v6, 192 px frames).
 const PORTRAIT_CLIP := "idle_south"
 const HURT_CLIP := "hurt_south"
 ## The medallion shows FACE_TEXELS of the frame across (head and shoulders;

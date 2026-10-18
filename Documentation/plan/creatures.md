@@ -80,7 +80,11 @@ built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-0
 rigs and all clips are approved and exported as runtime v1 (with the web lump and the rock splinters as small
 figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is built (2026-10-10:
 actors, minds, the key-ramp swap, cave spawns; brief, "The game package as built"; the user's play test is open).
-The cave space and the spawn sites belong to the cave package.
+The cave space and the spawn sites belong to the cave package. The spawn sites were decided and built on
+2026-10-16 (plan/world.md §3.2 row "Caves: creature spawn sites"; brief, "Spawn sites"): the warden's chamber
+in the deepest hall of a medium and a hard cave (protected placeholder pillars; an element whose warden is not
+built leaves it empty), the arrival hall as a shelter, light keeping the Hohlspinne's sites empty, the Erzknacker
+moving to another vein, and slimes of the rift's element in every cave (always there, their level by the rift).
 
 ### 8.1b Twelve new wild creatures (user 2026-10-16)
 
@@ -494,7 +498,9 @@ limits: a gait pair without its own change clip goes through stop and start
 not curve (octant hysteresis); the mobs not reworked yet keep their
 per-direction pivot until their turn.
 
-Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v5/` since 2026-10-10, which adds the two rift clips to v4; approved
+Rifthollow (runtime `game/assets/runtime/characters/rifthollow/v6/` since 2026-10-16, which adds the spells' cast clips and
+the planned hold walk `cast_hold_walk` (1.0 m/s, the hold pose's arms, changes with the walk only) to v5, v5 the two rift
+clips to v4; approved
 2026-10-03/04, merged into main 2026-10-04): paces stay (walk 1.9, run 3.9 m/s; physics, movement and input
 untouched). The legs are short, so every planned gait strikes at most 0.125
 master m ahead of the rest spot and the hips drop until each leg reaches its

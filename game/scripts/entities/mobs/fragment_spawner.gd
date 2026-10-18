@@ -12,7 +12,10 @@ extends Node3D
 ## The cave creatures (Erzknacker, Hohlspinne, Glimmfalter; user 2026-10-10)
 ## have no biome: they stand only where a cave's plan names them (CaveSpawns),
 ## the Erzknacker at its vein, the Hohlspinne at its wall or thread spot, the
-## Glimmfalter as a swarm of moths at a find.
+## Glimmfalter as a swarm of moths at a find. In a cave (user 2026-10-16) a
+## Hohlspinne's site in a built light stays empty while the light stands, an
+## Erzknacker whose vein was mined moves to another (CaveSpawns.settle), and
+## the arrival hall is a shelter every cave creature keeps out of (`avoid`).
 
 ## kind -> spawn rule: the chunk biome at the spawn point, chance per chunk,
 ## group size range, the Entity faction and health, what it leaves and where
@@ -112,13 +115,13 @@ static func plan_roots(plan: Array[Dictionary]) -> Array[String]:
 			if not needed.has(root): needed.append(root)
 	return needed
 
-## A cave chunk's planned creatures (CaveSpawns).
+## A cave chunk's planned creatures (CaveSpawns), as the cave stands now.
 func on_cave_resident(key: String, coord: ChunkCoord) -> void:
 	var world := director.world
 	if not world.find_mined.is_connected(_on_find_mined): world.find_mined.connect(_on_find_mined)
 	var impacts := WorldImpacts.of(self)
 	if impacts!=null and not impacts.landed.is_connected(_on_blow_landed): impacts.landed.connect(_on_blow_landed)
-	for spawn: Dictionary in director.cave_plan:
+	for spawn: Dictionary in CaveSpawns.settle(director.cave_plan,world.finds_left(),director.residents.chamber_room() if director.residents!=null else -1):
 		var kind := str(spawn.kind)
 		if not KINDS.has(kind) or CaveSpawns.chunk_of(spawn)!=Vector2i(coord.x,coord.y): continue
 		if not FragmentMob.library_exists(str(KINDS[kind].root)) or failed(kind): continue
@@ -145,19 +148,50 @@ func _spawn_swarm(key: String, spawn: Dictionary) -> void:
 ## from the one it starts at, each time on to the nearest not yet visited.
 func _swarm_route(spawn: Dictionary) -> Array[Vector3]:
 	var world := director.world
-	var left: Array = world.finds_left().filter(func(find: Dictionary) -> bool: return int(find.storey)==int(spawn.storey))
+	# Wild creatures do not wander into the arrival hall (the shelter), and a
+	# swarm never rests in the warden's chamber (it may fly through it).
+	var chamber := director.residents.chamber_room() if director.residents!=null else -1
+	var left: Array = world.finds_left().filter(func(find: Dictionary) -> bool:
+		return int(find.storey)==int(spawn.storey) and int(find.room)!=CaveSpawns.ARRIVAL_ROOM and int(find.room)!=chamber)
 	var route: Array[Vector3] = []
 	var at := Vector2(spawn.x,spawn.z)
+	# On the arrival's storey no leg the swarm flies leads through the arrival
+	# hall (the shelter): each is checked from the stop it flies from.
+	var sheltered := int(spawn.storey)==int(world.cave.rooms[CaveSpawns.ARRIVAL_ROOM].storey) if world.cave!=null else false
+	var flown := at
 	while not left.is_empty():
-		var nearest := 0
-		for index in range(left.size()):
-			if at.distance_to(Vector2(left[index].x,left[index].z))<at.distance_to(Vector2(left[nearest].x,left[nearest].z)): nearest = index
-		var find: Dictionary = left.pop_at(nearest)
-		at = Vector2(find.x,find.z)
-		# A find stands on its wall: the swarm rests on the open floor before it.
-		var before := at+(find.normal as Vector2)*SWARM_BEFORE
-		var hit := world.terrain_ray(before.x,before.y)
-		if not hit.is_empty(): route.append(hit.position)
+		var order := range(left.size())
+		order.sort_custom(func(a: int, b: int) -> bool: return at.distance_to(Vector2(left[a].x,left[a].z))<at.distance_to(Vector2(left[b].x,left[b].z)))
+		var taken := -1
+		var stop := Vector3.ZERO
+		var lost: Array[int] = []
+		for index: int in order:
+			var find: Dictionary = left[index]
+			# A find stands on its wall: the swarm rests on the open floor before it.
+			var before := Vector2(find.x,find.z)+(find.normal as Vector2)*SWARM_BEFORE
+			var hit := world.terrain_ray(before.x,before.y)
+			if hit.is_empty():
+				lost.append(index)
+				continue
+			if sheltered and CaveSpawns.through_arrival(world.cave,flown,Vector2(hit.position.x,hit.position.z)): continue
+			taken = index
+			stop = hit.position
+			break
+		if taken<0: break
+		at = Vector2(left[taken].x,left[taken].z)
+		flown = Vector2(stop.x,stop.z)
+		route.append(stop)
+		# A find with no ground before it never becomes a stop.
+		lost.append(taken)
+		lost.sort()
+		lost.reverse()
+		for index: int in lost: left.remove_at(index)
+	# The swarm goes round its stops: a way back from the last to the first
+	# through the shelter turns into the same legs flown backwards.
+	if sheltered and route.size()>2 and CaveSpawns.through_arrival(world.cave,Vector2(route[-1].x,route[-1].z),Vector2(route[0].x,route[0].z)):
+		var back := route.slice(1,route.size()-1)
+		back.reverse()
+		route.append_array(back)
 	if route.is_empty():
 		var home := world.terrain_ray(spawn.x,spawn.z)
 		route.append(home.position if not home.is_empty() else Vector3(spawn.x,0.0,spawn.z))
@@ -179,6 +213,9 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	if not planned and str(world.cell_at(spot.x,spot.z).get("biome",""))!=str(KINDS[kind].biome): return null
 	var hit := world.terrain_ray(spot.x,spot.z)
 	if hit.is_empty(): return null
+	# A Hohlspinne's dark site lit by a built light stays empty while it stands
+	# (its planned site: the plan keeps it out of the cave's own lights).
+	if planned and kind==Hohlspinne.KIND and world.builds.near_light(Vector3(spawn.x,hit.position.y,spawn.z)): return null
 	var mob: FragmentMob
 	match kind:
 		"glutkaefer":
@@ -224,7 +261,8 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	mob.name = kind.capitalize()+"_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
 	mob.configure(record,director.player,director.ground,int(spawn.rng),hit.position,size)
 	if str(rule.faction)=="hostile":
-		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.builds.near_light(point)
+		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.builds.near_light(point) or CaveSpawns.in_arrival(world.cave,point)
+	elif planned: mob.avoid = func(point: Vector3) -> bool: return CaveSpawns.in_arrival(world.cave,point)
 	# Placed before it comes into the world (ActorContact.enter): its first
 	# state reads its place, and its physics body is registered there.
 	ActorContact.enter(self,mob,hit.position)
@@ -278,6 +316,8 @@ func _on_spat(mob: Glutkaefer, at: Vector3) -> void:
 	add_child(puddle)
 	var hit := director.world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
 	puddle.global_position = hit.position if not hit.is_empty() else at
+	# It goes whole with the cave view and the Riss-Sog (CutawayPieces).
+	CutawayPieces.follow(puddle)
 	puddle.configure(director.player,director.authority)
 	# The slag splats on the ground (the puddle itself burns who stands in it).
 	var impacts := WorldImpacts.of(self)
@@ -290,6 +330,8 @@ func _on_shards_flung(mob: Eisschnepfe, from: Vector3, targets: Array[Vector3]) 
 		var hit := director.world.terrain_ray(target.x,target.z,RID(),target.y+MobFooting.HEADROOM)
 		var shard := IceShard.new()
 		add_child(shard)
+		# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
+		CutawayPieces.follow(shard,mob)
 		shard.launch(mob,from,hit.position if not hit.is_empty() else target,Eisschnepfe.SHARD_DAMAGE*mob.size_factor,
 			[{"id":"chilled","duration":Eisschnepfe.SHARD_CHILL_SECONDS,"magnitude":Eisschnepfe.CHILL_SLOW}],str(mob.entity.archetype_id),mob.size_factor)
 
@@ -301,6 +343,8 @@ func _on_splinters_flung(mob: Erzknacker, from: Vector3, targets: Array[Vector3]
 		var splinter := RockSplinter.new()
 		splinter.form(index)
 		add_child(splinter)
+		# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
+		CutawayPieces.follow(splinter,mob)
 		splinter.launch(mob,from,hit.position if not hit.is_empty() else targets[index],Erzknacker.SPLINTER_DAMAGE*mob.size_factor,[],
 			str(mob.entity.archetype_id),mob.size_factor)
 
@@ -310,6 +354,8 @@ func _on_lump_thrown(mob: Hohlspinne, from: Vector3, target: Vector3) -> void:
 	var hit := director.world.terrain_ray(target.x,target.z)
 	var lump := WebLump.new()
 	add_child(lump)
+	# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
+	CutawayPieces.follow(lump,mob)
 	lump.launch(mob,from,hit.position if not hit.is_empty() else target,WebLump.DAMAGE*mob.size_factor,WebLump.caught(),
 		str(mob.entity.archetype_id),mob.size_factor)
 
