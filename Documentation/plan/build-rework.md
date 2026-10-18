@@ -413,9 +413,11 @@ above any of their columns). Flat plates and blocks stay allowed (user).
   Tab and right click are on the keyboard.
 - Files: `input_bindings.gd`, `rift_tool_wheel.gd`, `mode_wheel.gd`,
   `mode_wheel_hud.gd` (592 lines, split first) and `rift_tool.gd` (597, split
-  first). The spells v1 package worked in the wheel's files on 2026-10-18:
-  the input package reads the coordination board and settles the files with
-  that session first.
+  first). Spells v1 holds none of them (its answer of 2026-10-18); its
+  Rissschild is held through `RiftToolMagic.press` / `let_go` on `tool_use`,
+  so the pad's LT only has to reach that path. The ults session
+  (`feature/spells-ults`) adds an ult key in `input_bindings.gd` and
+  `rift_tool.gd`: whichever lands second merges the other first.
 - Physics, movement and the input outside Bauen stay as they are; fight's
   right click (the Rissschild, combat.md) is not touched.
 
@@ -509,8 +511,9 @@ Then the docs in one pass and the phase end's audio check.
 - **Splits** come before a file grows past ~600 lines.
 - **Other sessions' files**: the look probe session works in
   `terrain_side.gdshader`, `terrain_top.gdshader` and `terrain_cliff.gdshader`
-  (A8.5 look work, 2026-10-18), the spells v1 session in the wheel's files;
-  each package reads the board first.
+  (A8.5 look work, 2026-10-18), the ults session in `input_bindings.gd` and
+  `rift_tool.gd` (package 1 splits the latter); each package reads the board
+  first.
 
 ## 5. Codex's control read (2026-10-18)
 
