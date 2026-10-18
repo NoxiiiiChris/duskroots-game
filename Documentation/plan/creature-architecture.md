@@ -756,3 +756,156 @@ corrected the draft; what holds is folded in here.
   lists' dead builder names; all fixed.
 - **Follow-up:** the shared library store lives in `FragmentMob`; it belongs
   on `Creature` once the next kinds need it.
+
+## 9. Package 4: the Slime onto base and look (draft, 2026-10-18)
+
+The user's answers (AskUserQuestion, 2026-10-18): the kind's traits as
+today (hostile, no role, own control, wild, throws `gel_lump`); body and
+brain stay split, but cleanly part of the creature system; the shared
+library store moves onto `Creature` in this package. (A suspected wrong
+halo texel size was asked too; the trace showed the frame reader sets it
+from the frame, 1/96: nothing to fix.)
+
+### 9.1 Where it stands (READ)
+
+- `SlimeMotion` (569 lines, extends `CharacterBody3D`): body, sprite and
+  motion (hops by `GaitWalker`, its own clips on its own time: lunges, spit,
+  idle variants, hurt, duck, sleep, death and the fall of one killed in the
+  air), its own `facing`, a palette ramp material (`eye_material`) with a
+  `FrameReader`, `SpriteSunShadow`, `ContactShadow`, size classes
+  (`set_body_scale`: pixel size, capsule, depth radius, contact shadow,
+  cover metas), `render_pose` from the physics tick (animation and pose
+  set, the sprite paused, lift, twin, contact shadow, `element_tint` and
+  `flash` on the body pass every call).
+- `SlimeBrain` (424 lines, a `Node` child of the body, configured by
+  `MobDirector._spawn_slime` / `CaveResidents` after the body entered the
+  tree): the mind, `entity`, `contact` (ActorContact), size class, the
+  group, habitat and clock, every random draw (one xorshift `rng_state`).
+  The body's `_physics_process` runs before the brain's (tree order).
+- `SlimeForm` per element: its own export folder (`v4_<form>`) or the plain
+  frames, the glow band on the body pass (`glow_lo/hi`, colour, ember,
+  flow), a halo pass of `dr_creature_crack_halo` (`halo_source` band or
+  silhouette, radius, strength, `band_lo/hi`, `element_tint` = the form's
+  glow colour, not the element tint; `texel_size` handed by the frame
+  reader from the frame's size), a real `OmniLight3D` near the camera.
+- The body is dressed twice: in `_ready` as the plain Slime, again when the
+  brain sets its element. Every export of the Slime shares the palette
+  ramp, frame size 96, pivot [48, 72] and pixel size, so the second dress
+  overwrites everything the first set.
+- The sprite stands `centered` with `offset (0, 24)`: the same rectangle as
+  the pivot [48, 72] with `centered = false`.
+
+### 9.2 The design
+
+1. **Library store onto `Creature`** (first, own commit): `_libraries`,
+   `library_of(root)` (was `FragmentMob._library`), `library_exists`,
+   `adopt_library`, `build_library` and `_drop` move to `Creature`; every
+   caller (kinds, `SlimeForm`, `MobProjectile`, `SpellSprites`, loader,
+   spawner, projectile specs, tests) reads there. A pure move: trace
+   identical.
+2. **`SlimeMotion extends Creature`**, spec `slime` in `kinds.json`.
+   `facing`, `entity` and `contact` are the base's: the brain's `configure`
+   puts the record and the `ActorContact` it makes on its body, and reads
+   them through its body (`entity` / `contact` on the brain become
+   read-only accessors, so the director, the bars and the tests are
+   unchanged). The brain stays a composed part: a `Node` child wired by
+   `configure`, ticking after the body; its draws, their order and the
+   body's tick are untouched. A body whose spec is missing or whose
+   library cannot be shown is inert (its and its brain's processing off;
+   the director only spawns after the library is loaded, so this is the
+   fail-closed path only).
+3. **Look through `CreatureLook`, one profile per form** (built and cached
+   made by `SlimeForm` at each dress, never changed after binding):
+   shading `RAMP`, the body
+   setup = the export's palette ramp (`SlimeMotion.set_ramp`) plus the
+   form's glow band (or none: `NO_GLOW`); a halo pass where the form has
+   one. `CreatureLookProfile` gains `halo_setup` ((material, data) -> void,
+   unset: no such pass): a second pass of the halo shader set up by the
+   form (source, radius, strength, band, its glow colour; `texel_size`
+   from the reader as today), chained and handed the frame by the look's
+   reader like the crack halo.
+4. **Individual values on the body pass only.** `CreatureLookStyle` gains
+   `body_uniforms` (set on pass 0 alone, cleared like `uniforms` when no
+   longer held): the Slime's `element_tint` (the form's halo keeps its own
+   colour) and `flash` (restyled only when it changed; today it is set
+   every tick to the same value). `depth_radius` follows the size class on
+   every pass through `uniforms` (today `_apply_body` and `SlimeForm.fit`
+   set it on both).
+5. **The second dress** keeps the sprite, its shadows and its reader:
+   `CreatureLook.rebind(library, profile)` with a profile builds the new
+   pass chain (the old passes leave the reader), applies the style and
+   shows the library; without a profile it stays as today. The form's
+   light stays the form's (the look registers no lights).
+6. **Presenting stays where it is** (`render_pose`, called from the physics
+   tick, `begin` and the dress): the kind sets animation and pose and
+   pauses the sprite, then `present` with lift = the hop's height + the
+   contact's lift; the pivot from the export (`creature_look.pivot`)
+   reproduces the old rectangle. The death fall keeps setting only the
+   sprite's height (the twin follows by its own `_process`, the contact
+   shadow does not today; noted below, not changed). `ContactShadow.follow`
+   treats a negative lift as 0, so `present`'s clamp changes nothing.
+7. **Proof, built first on the old code:** the trace's Slime line gains its
+   sprite (animation, pose, lift, pixel size, offset), the passes'
+   effective values (ramp, glow band, tint, flash, depth radius, halo
+   source, radius, strength, band, texel size), the contact shadow, the
+   form's light and body radius, and new scenarios: a magma Slime in a
+   fight (lunges, a blow's flash, its embers), a puddle Slime ducking, a
+   leaf Slime lying down at night and woken, a sun Slime (silhouette halo,
+   light), a small and a large one, one killed in the air. A/A on the
+   commit before, identical after each step.
+8. **Window A/B** (`tests/capture_slime_look.gd`, after
+   `capture_beast_look.gd`): the old look rebuilt from the code before the
+   move against `CreatureLook` and old again in one run, clocks stopped,
+   every form in two poses, facings, size classes, a flash, day and night;
+   on the user's word with the lock `measuring`.
+9. **Order:** trace (A/A) -> store onto `Creature` -> profile, style and
+   rebind extensions with their tests -> the Slime moved -> window A/B.
+10. **Noted, not changed here** (the user decides): the contact shadow of
+    a Slime killed in the air keeps the size it had where it died until it
+    lands; a lunge's event is emitted twice when a tick's float sum ends
+    less than `TIME_EPS` short of it (`_advance_own`: the next tick's first
+    step lands exactly on it again), so a flame Slime leaves two ember
+    puddles per landing and `impact` / `active_start` fire twice (seen in
+    the trace on the old code).
+
+### 9.3 Codex's read y and what it changes (2026-10-18, `~/godot-build/readings/2026-10-18-slime/codex_y_out.md`)
+
+The core holds (thin base without `take_hit`, `ActorContact.of` by meta,
+the bars handed the record, body before brain, the draws, the spit's
+release-time aim). Folded in:
+
+1. **Fail closed at configure:** `SlimeBrain.configure` returns false when
+   its body could not be dressed (no spec, no showable library) before it
+   makes a contact, plays the spawn or is registered; `MobDirector` and
+   `CaveResidents` then free the body and spawn nothing.
+2. **The library store** keeps one dictionary on `Creature` and registers
+   `Callable(Creature, "_drop")` from both insertion paths (built on use,
+   adopted); the inherited unqualified `_library` calls (`FragmentMob`,
+   `Glutkaefer`, `Erzknacker`) move too; workers stay on the pure builder,
+   adoption on the main thread; the loader tests move with it.
+3. **Sprite flags:** `CreatureLookProfile.alpha_cut` (default discard, as
+   every kind so far); the Slime's profile keeps it disabled as today.
+   `centered` + offset becomes the pivot: the same rectangle, logged as
+   `get_item_rect()`.
+4. **`body_uniforms`** keep their own record of what they set (pass 0
+   only); the Slime leaves `style.tint` and the present's tint unset, so
+   the halo keeps its form colour.
+5. **`rebind` with a profile** builds and checks the new chain (the sheets
+   check as in `bind`) before it is shown, takes the old passes out of the
+   reader, adds every new one (handed the current frame at once), applies
+   the style; a failure leaves the old look and is reported.
+6. **Accessors kept** for the consumers: `eye_material`, `sun_shadow`,
+   `contact_shadow` (`GroundCoverField` reads it), `form.halo_material`,
+   refreshed after each rebind; `facing` inherited, not redeclared.
+7. **No cached profiles:** `SlimeForm` makes its profile at each dress from
+   its row; light, its timer and the materials stay individual.
+8. **Trace:** shader identity per pass, alpha cut, the twin's visibility,
+   the contact shadow's material (fade), the light's attenuation and
+   shadow flag, contact hits wired as the director wires them; each case
+   checks that what it is for happened (a duck, a sleep and its waking, a
+   death in the air, a lit light, a lit death) or the run fails. The
+   reader check compares a sheet frame's page (sheets stay off for the
+   Slime).
+9. **Window A/B:** the old look rebuilt independently from the code before
+   the move (flags, reader, twin, contact shadow, light), old/new/old,
+   every form, a missing case fails.

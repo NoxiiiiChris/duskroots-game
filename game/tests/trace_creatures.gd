@@ -24,7 +24,12 @@ extends SceneTree
 ## a player's blow, a blow from another creature (a flinch), death and the
 ## corpse; the Glimmfalter as a swarm of six; one frost Slime; and provoked,
 ## the throws drawn out: the Eisschnepfe's salvo, the Erzknacker's slam at its
-## mined vein, the Slime's spit.
+## mined vein, the Slime's spit. The Slime's forms and sizes (package 4,
+## SLIME_CASES): a magma Slime in a fight (its embers), a puddle Slime
+## ducking the player's blows, a leaf Slime asleep at night and woken by a
+## noise, a sun Slime and a large star Slime with their light, a small moon
+## Slime, an earth Slime killed in the air; a Slime's line holds its mind,
+## its body and what it shows (passes, twin, contact shadow, light).
 ## Not covered: lava and falls (no world), a rock splinter's ground colour
 ## (no Footfalls), the loader's threaded life (test_creature_frame_loader).
 ##
@@ -65,6 +70,27 @@ const CIRCLE_M := 1.6
 const CIRCLE_RATE := 0.9
 const SWARM := 6
 const SLIME_SECONDS := 12.0
+## The Slime's forms and sizes (package 4): element, size class, the clock
+## (minute of the day; -1: none), the player's blows (s), a player far away
+## and a noise at `noise` (s), the player's blows whenever it stands on the
+## ground free to duck (`duck_hits` of them, DUCK_GAP apart, from HIT_AT), a
+## camera beside it (its form's light shines only near one), a deadly blow
+## the first time it is in the air after `air_death` (s).
+const NIGHT_MINUTE := 0
+const SLIME_CASES := {
+	"slime_magma":{"element":"flame","hits":[2.0],"expect":["embers"]},
+	"slime_puddle":{"element":"water","far":true,"duck_hits":8,"expect":["duck"]},
+	"slime_sleep":{"element":"nature","clock":NIGHT_MINUTE,"far":true,"noise":6.0,"expect":["sleep","wake"]},
+	"slime_sun":{"element":"sun","clock":SlimeHabitat.DAY_FROM+30,"camera":true,"hits":[3.0],"death":9.0,"expect":["light","lit_death"]},
+	"slime_small":{"element":"moon","size":"small","hits":[2.0]},
+	"slime_large":{"element":"star","size":"large","camera":true,"camera_away":8.0,"expect":["light","light_off"]},
+	"slime_air_death":{"element":"earth","air_death":3.0,"expect":["air_death"]},
+}
+## Where the camera goes at `camera_away` (s): beyond its form light's sight.
+const CAMERA_AWAY := Vector3(0.0,6.0,60.0)
+const FAR_FOE := Vector3(-20.0,0.0,0.0)
+const DUCK_GAP := 0.5
+const CAMERA_AT := Vector3(0.0,6.0,8.0)
 ## The provoked scenarios (a kind's id with this suffix): how long, when the
 ## Erzknacker's vein is mined and the Slime chases, where the player stands.
 const PROVOKED := "_provoked"
@@ -174,10 +200,10 @@ func _swarm() -> Array[FragmentMob]:
 	swarm.timer = 1.0
 	return moths
 
-## One frost Slime, made as MobDirector._spawn_slime does (its spit and its
-## landing's embers through MobDirector's own handlers).
-func _slime() -> SlimeBrain:
-	var entity := Entity.create("trace@slime#0","slime",2,"frost","hostile",SlimeBrain.BASE_HEALTH*float(SlimeBrain.SIZES["normal"].health)*1.1)
+## One Slime (frost unless named), made as MobDirector._spawn_slime does
+## (its spit and its landing's embers through MobDirector's own handlers).
+func _slime(element: String = "frost", size: String = "normal", seed_value: int = 31, clock: int = -1) -> SlimeBrain:
+	var entity := Entity.create("trace@slime#0","slime",2,element,"hostile",SlimeBrain.BASE_HEALTH*float(SlimeBrain.SIZES[size].health)*1.1)
 	var slime := SlimeMotion.new()
 	slime.collision_layer = PhysicsLayers.MOBS
 	slime.collision_mask = PhysicsLayers.MOB_MASK
@@ -185,12 +211,36 @@ func _slime() -> SlimeBrain:
 	var brain := SlimeBrain.new()
 	brain.name = "Brain"
 	slime.add_child(brain)
-	brain.configure(slime,entity,"normal",foe,_ground,31)
-	brain.defeated.connect(func(_by: SlimeBrain) -> void: log.append("slime defeated"))
+	brain.configure(slime,entity,size,foe,_ground,seed_value)
+	if clock>=0: brain.clock = func() -> int: return clock
+	# Gone from the director's brains as MobDirector._on_defeated / _on_faded take it.
+	brain.defeated.connect(func(_by: SlimeBrain) -> void:
+		log.append("slime defeated")
+		director.brains.erase("trace@slime"))
+	brain.faded.connect(func(_by: SlimeBrain) -> void:
+		log.append("slime faded")
+		director.brains.erase("trace@slime"))
 	slime.spat.connect(director._on_slime_spat.bind(brain))
 	slime.marker_reached.connect(director._on_slime_marker.bind(brain))
+	slime.contact_hit.connect(director._on_slime_contact.bind(brain))
+	slime.marker_reached.connect(func(label: String) -> void: log.append("slime marker %s" % label))
 	director.brains["trace@slime"] = brain
 	return brain
+
+## A case never showed what it is for (the run fails).
+var coverage_failed := false
+
+## Notes what a Slime shows this tick for its case's expectations.
+func _see(slime: SlimeMotion, seen: Dictionary, died_in_air: bool) -> void:
+	if slime.ducking: seen["duck"] = true
+	if slime.asleep: seen["sleep"] = true
+	elif seen.has("sleep") and not slime.dead: seen["wake"] = true
+	if died_in_air: seen["air_death"] = true
+	var light := slime.form.light
+	var lit := light!=null and is_instance_valid(light) and light.visible
+	if lit and not slime.dead: seen["light"] = true
+	if seen.has("light") and not lit and not slime.dead: seen["light_off"] = true
+	if seen.has("light") and slime.dead and not lit: seen["lit_death"] = true
 
 func _material_line(material: ShaderMaterial) -> String:
 	if material==null: return "none"
@@ -220,8 +270,69 @@ func _mob_line(mob: FragmentMob) -> String:
 
 func _slime_line(brain: SlimeBrain) -> String:
 	var slime := brain.motion
-	return "slime p=%s v=%s brain=%d motion=%s t=%s facing=%s hp=%s" % [str(slime.global_position),str(slime.velocity),brain.state,slime.state,str(slime.time_ms),
+	var line := "slime p=%s v=%s brain=%d motion=%s t=%s facing=%s hp=%s" % [str(slime.global_position),str(slime.velocity),brain.state,slime.state,str(slime.time_ms),
 		slime.facing,str(brain.entity.health)]
+	var walker := slime.walker
+	line += " mind=[timer=%s cd=%s spit=%s rng=%d variant=%s/%s flash=%s abroad=%s awake=%s gave_up=%s]" % [str(brain.timer),str(brain.cooldown),str(brain.spit_cooldown),
+		brain.rng_state,str(brain.variant_in),brain.variant,str(brain.flash),str(brain.abroad),str(brain.awake),str(brain.gave_up)]
+	line += " body=[pending=%s aim=%s asleep=%s duck=%s dead=%s fall=%s/%s h=%s lift=%s pace=%s radius=%s scale=%s form=%s walker=%s/%d/%s air=%d clift=%s capsule=%s/%s/%s metas=%s/%s/%s]" % [
+		slime.pending,str(slime.aim),str(slime.asleep),str(slime.ducking),str(slime.dead),str(slime.falling_after_death),str(slime.fall_speed),str(slime.height_px),
+		str(slime.ground_lift),str(slime.pace),str(slime.body_radius),str(slime.body_scale),slime.form.id(),walker.clip if walker!=null else "-",walker.pose if walker!=null else -1,
+		walker.gait if walker!=null else "-",brain.contact.air,str(brain.contact.lift()),str(slime.capsule.radius),str(slime.capsule.height),str(slime.body_shape.position),
+		str(slime.get_meta(GroundCoverField.DEPTH_RADIUS_META,null)),str(slime.get_meta(GroundCoverField.PUSH_RADIUS_META,null)),str(slime.get_meta(GroundCoverField.SINK_META,null))]
+	line += " " + _slime_look_line(slime)
+	return line
+
+## Its keys on a Slime's passes (the ramp, the form's glow band and halo).
+const SLIME_KEYS: Array[String] = ["element_tint","flash","eye_glow","ramp_lo","ramp_hi","ramp_dark","ramp_mid","ramp_white","outline_max","eye_min","glow_lo","glow_hi",
+	"glow_colour","glow_ember","glow_flow","glow_wave_texels","glow_steps","depth_radius","halo_source","band_lo","band_hi","texel_size","halo_radius","halo_strength","halo_steps",
+	"crack_colour","crack_glow"]
+
+## What a Slime shows: its sprite (the rectangle it draws, not how it gets
+## it), every pass's effective values and whether it reads the frame shown,
+## the sun shadow twin, the contact shadow and the form's light.
+func _slime_look_line(slime: SlimeMotion) -> String:
+	var sprite := slime.visual
+	var shown: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame) if sprite.sprite_frames!=null and sprite.sprite_frames.has_animation(sprite.animation) else null
+	var passes := PackedStringArray()
+	for material: ShaderMaterial in _passes(sprite):
+		var values := PackedStringArray()
+		for key: String in SLIME_KEYS:
+			if FrameReader.takes(material.shader,key): values.append("%s=%s" % [key,str(_effective(material,key))])
+		values.append("reads=%s" % str(_reads_shown(material,shown)))
+		passes.append(" ".join(PackedStringArray([material.shader.resource_path])+values))
+	var twin: SpriteSunShadow = slime.get("sun_shadow")
+	var twin_line := "-"
+	if twin!=null:
+		var twin_material := twin.material_override as ShaderMaterial
+		twin_line = "anim=%s frame=%d xf=%s rect=%s visible=%s cast=%d reads=%s" % [twin.animation,twin.frame,str(twin.transform),str(twin.get_item_rect()),
+			str(twin.visible),twin.cast_shadow,str(_reads_shown(twin_material,shown)) if twin_material!=null else "-"]
+	var shadow: ContactShadow = slime.get("contact_shadow")
+	var light := slime.form.light
+	return "sprite=[anim=%s frame=%d progress=%s playing=%s pos=%s rect=%s px=%s scale=%s visible=%s billboard=%d filter=%d shaded=%s depth_test=%s alpha_cut=%d cast=%d] look=[%s] twin=[%s] shadow=[%s] light=[%s]" % [
+		sprite.animation,sprite.frame,str(sprite.frame_progress),str(sprite.is_playing()),str(sprite.position),str(sprite.get_item_rect()),str(sprite.pixel_size),str(sprite.scale),
+		str(sprite.visible),sprite.billboard,sprite.texture_filter,str(sprite.shaded),str(sprite.no_depth_test),sprite.alpha_cut,sprite.cast_shadow," | ".join(passes),twin_line,
+		("%s %s %s visible=%s strong=%s fade=%d" % [str(shadow.position),str(shadow.scale),str(shadow.base_size),str(shadow.visible),str(shadow.strong),_shadow_fade(shadow)]) if shadow!=null else "-",
+		("%s %s %s %s %s att=%s shadow=%s" % [str(light.visible),str(light.light_energy),str(light.omni_range),str(light.position),str(light.light_color),str(light.omni_attenuation),
+			str(light.shadow_enabled)]) if light!=null and is_instance_valid(light) else "-"]
+
+## Whether `material` reads the frame shown (a sheet's frame: its page).
+static func _reads_shown(material: ShaderMaterial, shown: Texture2D) -> bool:
+	var expected: Texture2D = (shown as SheetFrame).page if shown is SheetFrame else shown
+	return material.get_shader_parameter("frame_texture")==expected
+
+## Which of ContactShadow's fades the contact shadow wears (-1: none of them).
+static func _shadow_fade(shadow: ContactShadow) -> int:
+	for fade in range(3):
+		if shadow.material_override==ContactShadow.material(shadow.strong,fade): return fade
+	return -1
+
+## The ember puddles a flame Slime left under the director, in tree order.
+func _embers_line() -> String:
+	var found := PackedStringArray()
+	for child: Node in director.get_children():
+		if child is SlagPuddle and not child.is_queued_for_deletion(): found.append(str((child as Node3D).global_position))
+	return "embers n=%d at=[%s]" % [found.size(),", ".join(found)]
 
 ## The spec a thing flung was made from (the classes before the specs by their id).
 const SPEC_OF_CLASS := {"IceShard":"ice_shard","RockSplinter":"rock_splinter","WebLump":"web_lump","GelLump":"gel_lump","ElementBolt":"element_bolt"}
@@ -286,6 +397,21 @@ func _scenario(kind: String) -> void:
 	# deals no blows (the throws' own paths: salvo, slam, spit).
 	var provoked := kind.ends_with(PROVOKED)
 	var east := CardinalFacing.screen_to_world(OctantFacing.screen_vector("east")).normalized()
+	var slime_case: Dictionary = SLIME_CASES.get(kind,{})
+	var camera: Camera3D = null
+	var died_in_air := false
+	var duck_hits := int(slime_case.get("duck_hits",0))
+	var duck_last := -INF
+	# What the case is for, seen happen (SLIME_CASES expect).
+	var seen := {}
+	var from_line := log.size()
+	if not slime_case.is_empty():
+		brain = _slime(str(slime_case.element),str(slime_case.get("size","normal")),31,int(slime_case.get("clock",-1)))
+		if bool(slime_case.get("camera",false)):
+			camera = Camera3D.new()
+			root.add_child(camera)
+			camera.global_position = brain.motion.global_position+CAMERA_AT
+			camera.current = true
 	match kind:
 		"glimmfalter": mobs = _swarm()
 		"slime": brain = _slime()
@@ -309,8 +435,9 @@ func _scenario(kind: String) -> void:
 			mobs.append(_spawn("glutkaefer",0))
 			mobs[0].global_position = Vector3(BOLT_TARGET_M,0.0,0.0)
 		_:
-			mobs.append(_spawn(kind,0))
-			mobs.append(_spawn(kind,1))
+			if slime_case.is_empty():
+				mobs.append(_spawn(kind,0))
+				mobs.append(_spawn(kind,1))
 	var seconds_total := SLIME_SECONDS if brain!=null else (PROVOKED_SECONDS if provoked else SECONDS)
 	var bolt: Node3D = _bolt() if kind=="bolt" else null
 	if kind=="bolt" and bolt==null:
@@ -335,6 +462,11 @@ func _scenario(kind: String) -> void:
 				brain.home = brain.motion.global_position
 				brain.state = SlimeBrain.State.CHASE
 				brain.spit_cooldown = 0.0
+		elif bool(slime_case.get("far",false)):
+			foe.global_position = FAR_FOE
+			if slime_case.has("noise") and tick==int(float(slime_case.noise)*Engine.physics_ticks_per_second) and is_instance_valid(brain):
+				log.append("noise")
+				brain.hear(brain.motion.global_position)
 		else:
 			var centre: Vector3 = mobs[0].home if not mobs.is_empty() and is_instance_valid(mobs[0]) else (brain.motion.global_position if brain!=null and is_instance_valid(brain.motion) else Vector3.ZERO)
 			foe.global_position = centre+Vector3(cos(seconds*CIRCLE_RATE),0.0,sin(seconds*CIRCLE_RATE))*(CIRCLE_M+maxf(0.0,4.0-seconds))
@@ -342,15 +474,42 @@ func _scenario(kind: String) -> void:
 			if tick==int(HIT_AT*Engine.physics_ticks_per_second): log.append("hit %s" % str(mobs[0].take_hit(HIT_DAMAGE,foe.global_position,"",HIT_PUSH,foe)))
 			if tick==int(FLINCH_AT*Engine.physics_ticks_per_second): log.append("flinch %s" % str(mobs[0].take_hit(HIT_DAMAGE,other.global_position,"",HIT_PUSH,other)))
 			if tick==int(DEATH_AT*Engine.physics_ticks_per_second): log.append("death %s" % str(mobs[0].take_hit(1.0e6,foe.global_position,"",HIT_PUSH,foe)))
+		if not slime_case.is_empty() and is_instance_valid(brain) and brain.state!=SlimeBrain.State.DEAD:
+			for at: float in slime_case.get("hits",[]):
+				if tick==int(at*Engine.physics_ticks_per_second): log.append("slime hit %s" % str(brain.motion.take_hit(HIT_DAMAGE,foe.global_position,"",HIT_PUSH,foe)))
+			var motion := brain.motion
+			if duck_hits>0 and seconds>=HIT_AT and seconds-duck_last>=DUCK_GAP and motion.height_px<=SlimeMotion.GROUND_PX and not motion.acting() and not motion.busy():
+				duck_hits -= 1
+				duck_last = seconds
+				log.append("slime duck hit %s" % str(motion.take_hit(HIT_DAMAGE,foe.global_position,"",HIT_PUSH,foe)))
+			if slime_case.has("death") and tick==int(float(slime_case.death)*Engine.physics_ticks_per_second):
+				log.append("slime death %s" % str(motion.take_hit(1.0e6,foe.global_position,"",HIT_PUSH,foe)))
+			if slime_case.has("air_death") and not died_in_air and seconds>=float(slime_case.air_death) and brain.motion.height_px>SlimeMotion.GROUND_PX:
+				died_in_air = true
+				log.append("slime air death %s" % str(brain.motion.take_hit(1.0e6,foe.global_position,"",HIT_PUSH,foe)))
 		await physics_frame
 		await process_frame
 		log.append("tick %d foe=%s" % [tick,str(foe.global_position)])
 		for mob: FragmentMob in mobs:
 			if is_instance_valid(mob): log.append(_mob_line(mob))
-		if brain!=null and is_instance_valid(brain) and is_instance_valid(brain.motion): log.append(_slime_line(brain))
+		if camera!=null and slime_case.has("camera_away") and tick==int(float(slime_case.camera_away)*Engine.physics_ticks_per_second):
+			camera.global_position = brain.motion.global_position+CAMERA_AWAY
+		if brain!=null and is_instance_valid(brain) and is_instance_valid(brain.motion):
+			log.append(_slime_line(brain))
+			if not slime_case.is_empty(): _see(brain.motion,seen,died_in_air)
+		if not slime_case.is_empty(): log.append(_embers_line())
 		for thing: MobProjectile in _flung(): log.append(_flung_line(thing))
 		if bolt!=null: log.append(_bolt_line(bolt,bolt_fired))
 	if bolt!=null: bolt.free()
+	if camera!=null: camera.free()
+	if not slime_case.is_empty():
+		for at in range(from_line,log.size()):
+			if log[at].begins_with("embers n=") and not log[at].begins_with("embers n=0"): seen["embers"] = true
+		for wanted: String in slime_case.get("expect",[]):
+			if seen.has(wanted): continue
+			log.append("MISSING %s" % wanted)
+			push_error("TRACE_CREATURES: %s never showed %s" % [kind,wanted])
+			coverage_failed = true
 	# The clean-up a world left or a director cleared runs.
 	director.clear()
 	await process_frame
@@ -533,7 +692,7 @@ func run() -> void:
 	director.add_child(director.fragments)
 	director.fragments.configure(director)
 	var traced := 0
-	for kind: String in KINDS+["glimmfalter","slime","eisschnepfe"+PROVOKED,"erzknacker"+PROVOKED,"slime"+PROVOKED,"bolt"]:
+	for kind: String in KINDS+["glimmfalter","slime","eisschnepfe"+PROVOKED,"erzknacker"+PROVOKED,"slime"+PROVOKED,"bolt"]+SLIME_CASES.keys():
 		if not only.is_empty() and kind!=only: continue
 		traced += 1
 		await _scenario(kind)
@@ -565,4 +724,5 @@ func run() -> void:
 			print("  now:    %s" % (log[at] if at<log.size() else "<end>"))
 		print("TRACE_CREATURES %s" % ("FAIL" if failed else "PASS: identical to "+compare))
 	world.free()
-	quit(1 if failed or bolt_refused else 0)
+	if coverage_failed: print("TRACE_CREATURES FAIL: a case never showed what it is for (MISSING in the log)")
+	quit(1 if failed or bolt_refused or coverage_failed else 0)
