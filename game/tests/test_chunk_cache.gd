@@ -102,6 +102,15 @@ func tasks() -> void:
 	entry = ChunkCache.unpack(blob)
 	(entry.pieces[(entry.pieces.keys()[0])] as Dictionary).erase("floor")
 	check(_task(coord,plain_windows,ChunkCache.pack(entry)).get(ChunkCache.STATUS)==ChunkCache.REFUSED+"shape","an entry with a misshapen piece is refused")
+	entry = ChunkCache.unpack(blob)
+	entry.pieces[entry.pieces.keys()[0]].rails = []
+	check(_task(coord,plain_windows,ChunkCache.pack(entry)).get(ChunkCache.STATUS)==ChunkCache.REFUSED+"shape","an entry with a piece's rail sets missing is refused")
+	entry = ChunkCache.unpack(blob)
+	var drawn_piece: Dictionary = {}
+	for at: Vector2i in entry.pieces:
+		if not (entry.pieces[at].surfaces as Dictionary).is_empty(): drawn_piece = entry.pieces[at]
+	(drawn_piece.surfaces.values()[0] as Dictionary).erase("normals")
+	check(not drawn_piece.is_empty() and _task(coord,plain_windows,ChunkCache.pack(entry)).get(ChunkCache.STATUS)==ChunkCache.REFUSED+"shape","an entry with a surface's array missing is refused")
 	# Bytes no encoder wrote, behind a valid outer checksum: the raw checksum
 	# stops them before the decoder (which would print an engine error).
 	var garbage := PackedByteArray()

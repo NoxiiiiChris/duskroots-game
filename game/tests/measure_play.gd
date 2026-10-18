@@ -208,6 +208,8 @@ var _wait_ms := PackedFloat32Array()
 ## The same for the chunks whose mesh came from the chunk cache (ChunkCache.HIT;
 ## counted in the two above as well).
 var _hits := {}
+## The runtime whose chunks are followed.
+var _followed: ChunkRuntimeCoordinator
 var _hit_task_ms := PackedFloat32Array()
 var _hit_wait_ms := PackedFloat32Array()
 var _leg := -1
@@ -280,6 +282,12 @@ func _memory() -> Dictionary:
 ## Notes when a chunk is first seen as a generation task, its task's own
 ## time once the task has ended, and when the chunk is resident.
 func _follow_chunks(runtime: ChunkRuntimeCoordinator, now: int) -> void:
+	# A passage swaps the world: its runtime's keys are another space's.
+	if runtime!=_followed:
+		_followed = runtime
+		_awaited.clear()
+		_timed.clear()
+		_hits.clear()
 	for key: String in runtime.jobs:
 		if not _awaited.has(key):
 			_awaited[key] = now

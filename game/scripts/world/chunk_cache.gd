@@ -58,6 +58,9 @@ const SHAPE := {"format":TYPE_INT,"coord":TYPE_VECTOR2I,"ring":TYPE_DICTIONARY,"
 ## Every field of a cell's piece and its type (TerrainContourMesher._build).
 const PIECE := {"surfaces":TYPE_DICTIONARY,"floor":TYPE_PACKED_VECTOR3_ARRAY,"steps":TYPE_PACKED_VECTOR3_ARRAY,
 	"walls":TYPE_PACKED_VECTOR3_ARRAY,"rails":TYPE_ARRAY,"falls":TYPE_ARRAY}
+## Every array of a piece's surface and its type (what TerrainContourMesher.merge reads).
+const SURFACE := {"vertices":TYPE_PACKED_VECTOR3_ARRAY,"normals":TYPE_PACKED_VECTOR3_ARRAY,"colors":TYPE_PACKED_COLOR_ARRAY,
+	"uvs":TYPE_PACKED_VECTOR2_ARRAY,"uv2s":TYPE_PACKED_VECTOR2_ARRAY}
 ## Values bytes cannot carry back (var_to_bytes keeps an object's id only).
 const UNPLAIN: Array[int] = [TYPE_OBJECT,TYPE_CALLABLE,TYPE_SIGNAL,TYPE_RID]
 
@@ -200,7 +203,8 @@ static func refusal(entry: Dictionary, coord: ChunkCoord, chunk_cells: int, ring
 	return ""
 
 ## True when `pieces` holds a piece of the mesher's shape for each of the
-## chunk's cells and nothing else.
+## chunk's cells and nothing else: every field, a rail set for each of
+## CliffRails.SETS, every surface with its arrays (what merge() reads).
 static func _pieces_whole(pieces: Dictionary, coord: ChunkCoord, chunk_cells: int) -> bool:
 	if pieces.size()!=chunk_cells*chunk_cells: return false
 	for y in range(coord.y*chunk_cells,(coord.y+1)*chunk_cells):
@@ -209,6 +213,13 @@ static func _pieces_whole(pieces: Dictionary, coord: ChunkCoord, chunk_cells: in
 			if not piece is Dictionary: return false
 			for field: String in PIECE:
 				if typeof(piece.get(field))!=PIECE[field]: return false
+			if (piece.rails as Array).size()!=CliffRails.SETS: return false
+			for rails: Variant in piece.rails:
+				if typeof(rails)!=TYPE_PACKED_VECTOR3_ARRAY: return false
+			for surface: Variant in (piece.surfaces as Dictionary).values():
+				if not surface is Dictionary: return false
+				for array: String in SURFACE:
+					if typeof(surface.get(array))!=SURFACE[array]: return false
 	return true
 
 ## True when no value inside `value` is one bytes cannot carry back.
