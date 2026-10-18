@@ -147,7 +147,7 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 		# The mesh is merge(pieces) (TerrainContourMesher.mesh), so a fitting
 		# entry gives exactly what the mesher would.
 		var entry := ChunkCache.unpack(cached)
-		var refused := ChunkCache.refusal(entry,coord,ring,windows)
+		var refused := ChunkCache.refusal(entry,coord,size,ring,windows)
 		out[ChunkCache.STATUS] = ChunkCache.HIT if refused.is_empty() else ChunkCache.REFUSED+refused
 		if refused.is_empty():
 			mesh = TerrainContourMesher.merge(entry.pieces)

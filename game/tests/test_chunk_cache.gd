@@ -20,6 +20,9 @@ const EDIT_HEIGHT := 40
 const EDIT_REVISION := 1
 ## How long a streaming visit may take before the test gives up (s).
 const VISIT_SECONDS := 120
+## Raw bytes no encoder wrote (an invalid Variant type in every word).
+const GARBAGE_BYTES := 64
+const GARBAGE_BYTE := 0xff
 
 var checks := 0
 var failures: Array[String] = []
@@ -94,6 +97,23 @@ func tasks() -> void:
 	entry.erase("pieces")
 	check(_task(coord,plain_windows,ChunkCache.pack(entry)).get(ChunkCache.STATUS)==ChunkCache.REFUSED+"shape","an entry missing a field is refused")
 	entry = ChunkCache.unpack(blob)
+	entry.pieces = {}
+	check(_task(coord,plain_windows,ChunkCache.pack(entry)).get(ChunkCache.STATUS)==ChunkCache.REFUSED+"shape","an entry without the chunk's pieces is refused")
+	entry = ChunkCache.unpack(blob)
+	(entry.pieces[(entry.pieces.keys()[0])] as Dictionary).erase("floor")
+	check(_task(coord,plain_windows,ChunkCache.pack(entry)).get(ChunkCache.STATUS)==ChunkCache.REFUSED+"shape","an entry with a misshapen piece is refused")
+	# Bytes no encoder wrote, behind a valid outer checksum: the raw checksum
+	# stops them before the decoder (which would print an engine error).
+	var garbage := PackedByteArray()
+	garbage.resize(GARBAGE_BYTES)
+	garbage.fill(GARBAGE_BYTE)
+	var body := garbage.compress(ChunkCache.COMPRESSION)
+	var forged := blob.slice(0,ChunkCache.HEADER)
+	forged.encode_u32(ChunkCache.AT_RAW_SIZE,garbage.size())
+	forged.encode_u32(ChunkCache.AT_BODY_HASH,hash(body))
+	forged.append_array(body)
+	check(ChunkCache.unpack(forged).is_empty() and _task(coord,plain_windows,forged).get(ChunkCache.STATUS)==ChunkCache.REFUSED+"damaged","raw bytes that fail their checksum are never decoded")
+	entry = ChunkCache.unpack(blob)
 	entry.pieces[cell] = {"probe":Node.new()}
 	var probe: Node = entry.pieces[cell].probe
 	check(ChunkCache.pack(entry).is_empty() and not ChunkCache.plain(entry),"an entry holding an object makes no blob")
@@ -124,6 +144,19 @@ func budget() -> void:
 	cache.settle("e",refused,true)
 	check(cache.has("e") and int(cache.counts.get(ChunkCache.REFUSED+"windows",0))==1,"a refused entry is counted and replaced by the task's fresh blob")
 
+## The cache keys of the radius-1 area round `centre`.
+static func _area_keys(identity: String, centre: Vector2i) -> Array[String]:
+	var keys: Array[String] = []
+	for y in range(centre.y-1,centre.y+2):
+		for x in range(centre.x-1,centre.x+2): keys.append(ChunkCache.key_of(identity,ChunkRuntimeCoordinator.key_for(ChunkCoord.create(x,y))))
+	return keys
+
+## A row without what belongs to its request alone.
+static func _content(row: Dictionary) -> Dictionary:
+	var content := row.duplicate()
+	content.erase("token")
+	return content
+
 ## Streams a radius-1 area round `centre` until it is resident; the rows by key.
 func _visit(runtime: ChunkRuntimeCoordinator, centre: Vector2i) -> Dictionary:
 	var rows := {}
@@ -145,11 +178,11 @@ func streaming() -> void:
 	var first: Dictionary = await _visit(runtime,HOME)
 	check(runtime.settled() and first.size()==9,"the home area streams in (%d chunks)" % first.size())
 	var identity := runtime.generator.identity()
-	var home_key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(HOME.x,HOME.y))
+	var home := _area_keys(identity,HOME)
 	var cache := runtime.cache
-	check(cache!=null and cache.size()==9 and cache.pinned(ChunkCache.key_of(identity,home_key)),"every chunk of the area is cached and pinned while resident")
+	check(cache!=null and cache.size()==9 and home.all(func(key: String) -> bool: return cache.pinned(key)),"every chunk of the area is cached and pinned while resident")
 	await _visit(runtime,AWAY)
-	check(cache!=null and cache.has(ChunkCache.key_of(identity,home_key)) and not cache.pinned(ChunkCache.key_of(identity,home_key)),"a chunk left behind keeps its entry, unpinned")
+	check(cache!=null and home.all(func(key: String) -> bool: return cache.has(key) and not cache.pinned(key)) and _area_keys(identity,AWAY).all(func(key: String) -> bool: return cache.pinned(key)),"the chunks left behind keep their entries, unpinned; the new area's are pinned")
 	var hits_before := int(cache.counts.get(ChunkCache.HIT,0)) if cache!=null else 0
 	var back: Dictionary = await _visit(runtime,HOME)
 	var hits := (int(cache.counts.get(ChunkCache.HIT,0)) if cache!=null else 0)-hits_before
@@ -157,8 +190,8 @@ func streaming() -> void:
 	var same := back.size()==first.size()
 	for key: String in first:
 		if not same: break
-		same = back.has(key) and back[key].mesh==first[key].mesh and back[key].chunk_hash==first[key].chunk_hash and back[key].props==first[key].props
-	check(same,"the rows walking back equal the first visit's")
+		same = back.has(key) and _content(back[key])==_content(first[key])
+	check(same,"the rows walking back equal the first visit's, field by field")
 	check(cache==null or not cache.counts.keys().any(func(what: String) -> bool: return what.begins_with(ChunkCache.REFUSED)),"no entry was refused on the clean walk")
 	# A closing world keeps its entries for the next visit; a failing one drops them.
 	var world := GeneratedWorld.new()
@@ -168,7 +201,17 @@ func streaming() -> void:
 	world.add_child(bootstrap)
 	world.runtime = runtime
 	world.shut()
-	check(cache!=null and cache.size()==18 and not cache.pinned(ChunkCache.key_of(identity,home_key)),"a world that closes keeps its entries, none pinned")
+	var all_keys := home+_area_keys(identity,AWAY)
+	check(cache!=null and cache.size()==18 and all_keys.all(func(key: String) -> bool: return not cache.pinned(key)),"a world that closes keeps its entries, none pinned")
+	# Closed with tasks in flight: what they took is let go too.
+	var closing := ChunkRuntimeCoordinator.new(ChunkManager.new(settings),SEED)
+	closing.cache = cache
+	closing.update(ChunkCoord.create(HOME.x,HOME.y))
+	var taken := home.filter(func(key: String) -> bool: return cache!=null and cache.pinned(key)).size()
+	var in_flight := closing.jobs.size()
+	closing.abort("chunk cache test",true)
+	check(taken>0 and taken==in_flight,"each request in flight pins its entry (%d of %d)" % [taken,in_flight])
+	check(cache!=null and all_keys.all(func(key: String) -> bool: return not cache.pinned(key)) and cache.size()==18,"closing with tasks in flight unpins what they took and keeps the entries")
 	var failing := ChunkRuntimeCoordinator.new(ChunkManager.new(settings),SEED)
 	failing.cache = cache
 	world.runtime = failing

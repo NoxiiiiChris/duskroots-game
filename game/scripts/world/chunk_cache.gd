@@ -9,8 +9,11 @@ extends RefCounted
 ## windows), compressed. Everything else of a task runs on every visit, so the
 ## admission check stays the one on a freshly generated chunk state.
 ##
-## Fail closed: a worker uses an entry only when its checksum holds and its
-## coordinate, ring and windows equal the task's own (`refusal`); otherwise
+## Fail closed: a worker uses an entry only when its two checksums hold (the
+## compressed bytes before they are unpacked, the raw bytes before they are
+## decoded, so no damaged byte reaches the decoder), its shape is the
+## mesher's (a piece for each of the chunk's cells) and its coordinate, ring
+## and windows equal the task's own (`refusal`); otherwise
 ## the mesher runs and the fresh blob replaces the entry. The key holds the
 ## generator's identity, so one world's entries never serve another. A world
 ## that fails drops its entries; one that closes keeps them for its next visit.
@@ -31,8 +34,13 @@ const BUDGET_MB := 128
 const MEGABYTE := 1048576
 ## The blob's layout; a blob of another format is refused unread.
 const FORMAT := 1
-## Format, raw size and the checksum of the compressed rest (u32 each).
-const HEADER := 12
+## Format, raw size, the checksum of the compressed rest and the checksum of
+## the raw bytes (u32 each, at these offsets).
+const HEADER := 16
+const AT_FORMAT := 0
+const AT_RAW_SIZE := 4
+const AT_BODY_HASH := 8
+const AT_RAW_HASH := 12
 const COMPRESSION := FileAccess.COMPRESSION_ZSTD
 ## A larger raw size is refused unread (the largest measured: 7.3 MB).
 const RAW_LIMIT := 64*MEGABYTE
@@ -47,6 +55,9 @@ const UNPACKABLE := "unpackable"
 ## Every field of an entry and its type.
 const SHAPE := {"format":TYPE_INT,"coord":TYPE_VECTOR2I,"ring":TYPE_DICTIONARY,"edits":TYPE_DICTIONARY,
 	"water":TYPE_DICTIONARY,"pieces":TYPE_DICTIONARY,"shadow":TYPE_PACKED_VECTOR3_ARRAY,"shadow_slack":TYPE_FLOAT}
+## Every field of a cell's piece and its type (TerrainContourMesher._build).
+const PIECE := {"surfaces":TYPE_DICTIONARY,"floor":TYPE_PACKED_VECTOR3_ARRAY,"steps":TYPE_PACKED_VECTOR3_ARRAY,
+	"walls":TYPE_PACKED_VECTOR3_ARRAY,"rails":TYPE_ARRAY,"falls":TYPE_ARRAY}
 ## Values bytes cannot carry back (var_to_bytes keeps an object's id only).
 const UNPLAIN: Array[int] = [TYPE_OBJECT,TYPE_CALLABLE,TYPE_SIGNAL,TYPE_RID]
 
@@ -155,35 +166,50 @@ static func pack(entry: Dictionary) -> PackedByteArray:
 	var body := raw.compress(COMPRESSION)
 	var blob := PackedByteArray()
 	blob.resize(HEADER)
-	blob.encode_u32(0,FORMAT)
-	blob.encode_u32(4,raw.size())
-	blob.encode_u32(8,hash(body))
+	blob.encode_u32(AT_FORMAT,FORMAT)
+	blob.encode_u32(AT_RAW_SIZE,raw.size())
+	blob.encode_u32(AT_BODY_HASH,hash(body))
+	blob.encode_u32(AT_RAW_HASH,hash(raw))
 	blob.append_array(body)
 	return blob
 
 ## Worker: the entry of a blob, or {} when the blob is not one this format
-## wrote whole (format, size or checksum: nothing is decoded then).
+## wrote whole (format, size or a checksum: nothing is unpacked or decoded
+## then, so the engine prints no error).
 static func unpack(blob: PackedByteArray) -> Dictionary:
-	if blob.size()<=HEADER or blob.decode_u32(0)!=FORMAT: return {}
-	var raw_size := blob.decode_u32(4)
+	if blob.size()<=HEADER or blob.decode_u32(AT_FORMAT)!=FORMAT: return {}
+	var raw_size := blob.decode_u32(AT_RAW_SIZE)
 	if raw_size<=0 or raw_size>RAW_LIMIT: return {}
 	var body := blob.slice(HEADER)
-	if hash(body)!=blob.decode_u32(8): return {}
+	if hash(body)!=blob.decode_u32(AT_BODY_HASH): return {}
 	var raw := body.decompress(raw_size,COMPRESSION)
-	if raw.size()!=raw_size: return {}
+	if raw.size()!=raw_size or hash(raw)!=blob.decode_u32(AT_RAW_HASH): return {}
 	var value: Variant = bytes_to_var(raw)
 	return value if value is Dictionary else {}
 
-## Worker: "" when `entry` is the mesher's result for this coordinate, ring
-## and windows; otherwise why it is refused.
-static func refusal(entry: Dictionary, coord: ChunkCoord, ring: Dictionary, windows: Dictionary) -> String:
+## Worker: "" when `entry` is the mesher's result for this coordinate (of
+## `chunk_cells` cells a side), ring and windows; otherwise why it is refused.
+static func refusal(entry: Dictionary, coord: ChunkCoord, chunk_cells: int, ring: Dictionary, windows: Dictionary) -> String:
 	if entry.is_empty(): return "damaged"
 	for field: String in SHAPE:
 		if not entry.has(field) or typeof(entry[field])!=SHAPE[field]: return "shape"
 	if entry.format!=FORMAT or entry.coord!=Vector2i(coord.x,coord.y): return "coord"
+	if not _pieces_whole(entry.pieces,coord,chunk_cells): return "shape"
 	if entry.ring!=ring: return "ring"
 	if entry.edits!=windows.get("edits",{}) or entry.water!=windows.get("water",{}): return "windows"
 	return ""
+
+## True when `pieces` holds a piece of the mesher's shape for each of the
+## chunk's cells and nothing else.
+static func _pieces_whole(pieces: Dictionary, coord: ChunkCoord, chunk_cells: int) -> bool:
+	if pieces.size()!=chunk_cells*chunk_cells: return false
+	for y in range(coord.y*chunk_cells,(coord.y+1)*chunk_cells):
+		for x in range(coord.x*chunk_cells,(coord.x+1)*chunk_cells):
+			var piece: Variant = pieces.get(Vector2i(x,y))
+			if not piece is Dictionary: return false
+			for field: String in PIECE:
+				if typeof(piece.get(field))!=PIECE[field]: return false
+	return true
 
 ## True when no value inside `value` is one bytes cannot carry back.
 static func plain(value: Variant) -> bool:

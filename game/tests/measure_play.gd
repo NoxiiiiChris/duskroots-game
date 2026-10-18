@@ -291,6 +291,12 @@ func _follow_chunks(runtime: ChunkRuntimeCoordinator, now: int) -> void:
 			_task_ms.append(float(out.get("ms",0.0)))
 			if _hits.has(key): _hit_task_ms.append(float(out.get("ms",0.0)))
 	for key: String in _awaited.keys():
+		# Released before it was resident: a later request is followed afresh.
+		if not (runtime.jobs.has(key) or runtime.pending.has(key) or runtime.residents.has(key)):
+			_awaited.erase(key)
+			_timed.erase(key)
+			_hits.erase(key)
+			continue
 		if not runtime.residents.has(key): continue
 		_wait_ms.append((now-int(_awaited[key]))/1000.0)
 		if _hits.has(key): _hit_wait_ms.append((now-int(_awaited[key]))/1000.0)
