@@ -245,12 +245,25 @@ func _forms() -> void:
 	check(look.passes[0].get_shader_parameter("element_tint")==Color.RED and look.passes[1].get_shader_parameter("element_tint")==Color.GOLD
 		and look.passes[1].get_shader_parameter("flash")==null,"body uniforms reach the body pass alone: the ring keeps its colour")
 	look.style.body_uniforms.erase("flash")
+	look.style.uniforms["element_tint"] = Color.GREEN
 	look.restyle()
-	check(look.passes[0].get_shader_parameter("flash")==null,"a body uniform no longer held goes back to the shader's default")
+	look.style.body_uniforms.erase("element_tint")
+	look.restyle()
+	check(look.passes[0].get_shader_parameter("flash")==null and look.passes[0].get_shader_parameter("element_tint")==Color.GREEN,
+		"a body uniform no longer held goes back to what every pass holds, else the shader's default")
+	look.style.uniforms.erase("element_tint")
+	look.style.body_uniforms["element_tint"] = Color.RED
+	look.restyle()
 	var sprite := look.sprite
 	var twin := look.sun_shadow
 	var shadow := look.contact_shadow
 	var old_body := look.passes[0]
+	var unlit := CreatureLookProfile.new()
+	unlit.shading = CreatureLookProfile.Shading.UNLIT
+	unlit.halo_setup = func(_material: ShaderMaterial, _data: Dictionary) -> void: pass
+	var unlit_passes := unlit.materials(library.data,0.25)
+	check(unlit_passes.size()==2 and unlit_passes[0].get_shader_parameter("depth_radius")==null and is_equal_approx(float(unlit_passes[1].get_shader_parameter("depth_radius")),0.25),
+		"an unlit body's ring still takes the depth radius")
 	check(look.rebind(library,CreatureLookProfile.new(),0.3) and look.sprite==sprite and look.sun_shadow==twin and look.contact_shadow==shadow
 		and look.passes.size()==2 and look.passes[0]!=old_body and look.sprite.material_override==look.passes[0] and not look.reader.has(old_body)
 		and look.reader.has(look.passes[0]) and look.reader.has(look.passes[1]) and look.passes[0].get_shader_parameter("element_tint")==Color.RED

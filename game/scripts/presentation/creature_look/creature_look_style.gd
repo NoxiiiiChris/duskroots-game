@@ -59,8 +59,9 @@ func apply(passes: Array[ShaderMaterial]) -> void:
 			if not held.has(uniform_name): material.set_shader_parameter(uniform_name,null)
 		for uniform_name: String in held: material.set_shader_parameter(uniform_name,held[uniform_name])
 		if index==0:
+			# One no longer held on the body: what every pass holds, else the shader's default.
 			for uniform_name: String in _body_applied:
-				if not body_uniforms.has(uniform_name): material.set_shader_parameter(uniform_name,null)
+				if not body_uniforms.has(uniform_name): material.set_shader_parameter(uniform_name,held.get(uniform_name))
 			for uniform_name: String in body_uniforms: material.set_shader_parameter(uniform_name,body_uniforms[uniform_name])
 		# A dressed body pass wears its ramp or is cleared; one never dressed keeps the shader's default.
 		if index==0 and key_dressed and FrameReader.takes(material.shader,"swap_count"):

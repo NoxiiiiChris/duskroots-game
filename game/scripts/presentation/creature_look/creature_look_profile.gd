@@ -75,7 +75,8 @@ func materials(data: Dictionary, depth_radius: float) -> Array[ShaderMaterial]:
 		halo.shader = HALO_SHADER
 		passes.append(halo)
 	for material: ShaderMaterial in passes:
-		if shading==Shading.UNLIT: continue
+		# The unlit body takes no crack colour and no depth; a ring after it does.
+		if shading==Shading.UNLIT and material==body: continue
 		if glow_colour!=null and shading!=Shading.RAMP: material.set_shader_parameter("crack_colour",glow_colour)
 		material.set_shader_parameter("depth_radius",depth_radius)
 	if glow_strength!=null: body.set_shader_parameter("crack_glow",glow_strength)

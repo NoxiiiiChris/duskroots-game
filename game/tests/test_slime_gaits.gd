@@ -266,7 +266,7 @@ func _fails_closed() -> void:
 	slime.add_child(brain)
 	var started := brain.configure(slime,Entity.create("test@inert","slime",1,"frost","hostile",SlimeBrain.BASE_HEALTH),"normal",foe,_ground,7)
 	_check(not started and not slime.dressed() and slime.creature_look==null and slime.contact==null and not slime.is_physics_processing()
-		and not brain.is_physics_processing() and slime.visual.get_parent()==null,"a Slime whose library cannot be shown is inert, shows nothing and is not started")
+		and not brain.is_physics_processing() and not slime.visual.visible and slime.visual.get_parent()==slime,"a Slime whose library cannot be shown is inert, shows nothing and is not started")
 	if held!=null: Creature._libraries[SlimeMotion.DATA_ROOT] = held
 	else: Creature._libraries.erase(SlimeMotion.DATA_ROOT)
 	slime.queue_free()

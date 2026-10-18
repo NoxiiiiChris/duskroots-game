@@ -227,10 +227,12 @@ func _dress() -> void:
 	_apply_body()
 	render_pose()
 
-## It cannot be dressed: no tick, nothing shown (its brain sees `dressed`).
+## It cannot be dressed: no tick, nothing shown (its brain sees `dressed`);
+## its sprite goes with the body (it was never bound to a look).
 func _inert() -> void:
 	data = {}
 	visual.visible = false
+	if visual.get_parent()==null: add_child(visual)
 	set_physics_process(false)
 	set_process(false)
 
