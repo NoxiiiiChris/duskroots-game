@@ -6,6 +6,8 @@ render_mode cull_disabled;
 #include "res://scripts/world/terrain_moss.gdshaderinc"
 #include "res://scripts/world/terrain_stone_moss.gdshaderinc"
 #include "res://scripts/world/terrain_ash_cracks.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_wet.gdshaderinc"
 // Terrace tops with blended biomes (v2, 2026-09-23). Every biome has a
 // seamless 256 px pixel-art base tile (8 m) plus a motif overlay that each
 // 8 m block shows rotated, mirrored or not at all, and large stepped
@@ -281,8 +283,16 @@ void fragment() {
 			EMISSION = glow_color * crack_glow * mix(0.45, 1.0, pulse) * (1.0 + heat * heat_glow);
 		}
 	}
+	// Look probe (visual-finish.md §16.11): wet ground, the light mask's
+	// pattern, the wet streaks and splashes; nothing while its switches are off.
+	albedo = dr_probe_wet_tone(albedo);
 	ALBEDO = albedo;
 	EMISSION += cave_memory_emission(albedo, world_pos.xz, FRAGCOORD.xy);
-	ROUGHNESS = 1.0;
-	SPECULAR = 0.0;
+	EMISSION += dr_probe_mask_emission(albedo, world_pos.xz) + dr_probe_wet_emission(albedo, world_pos, VIEW_MATRIX, 1.0, TIME);
+	ROUGHNESS = dr_probe_wet_roughness(1.0);
+	SPECULAR = dr_probe_wet_specular(0.0);
+}
+
+void light() {
+	DR_PROBE_LIGHT(world_pos.xz, dr_probe_wet_specular(0.0), false)
 }

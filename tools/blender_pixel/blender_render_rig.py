@@ -26,6 +26,12 @@ DATA_MATERIAL = "DUSKROOT_PASS_data"
 DATA_LIGHT_SPAN = 1.25     # key + rim light on the toon albedo reach ~1.16
 DATA_DEPTH_SPAN_M = 24.0   # camera distance -/+ 12 m: the FX canvas sees ground from ~7 m before to ~11 m behind
 BYTE = 255.0
+# Normal pass (opt-in, the look probe of visual-finish.md §16.11): one Raw render per frame after the colour
+# frame, every surface's normal in the render camera's space packed as RGB = n * 0.5 + 0.5 (the shader camera
+# space looks along +Z; normal_pass.py turns it to the sprite convention, z toward the viewer). The colour
+# frames are rendered exactly as without it.
+NORMAL_SUFFIX = "_normal"
+NORMAL_MATERIAL = "DUSKROOT_PASS_normal"
 
 
 def load_profile(name: str = "duskroot_pixel") -> dict:
@@ -170,6 +176,40 @@ def render_data(scene, profile: dict, path: Path) -> Path:
         vl.material_override, scene.view_settings.view_transform = saved
 
 
+def normal_material() -> bpy.types.Material:
+    """The normal pass override (see NORMAL_SUFFIX): the geometry normal in camera space, packed to 0..1."""
+    mat = bpy.data.materials.get(NORMAL_MATERIAL)
+    if mat:
+        return mat
+    from master_common import emission_override
+    mat, nt, emit = emission_override(NORMAL_MATERIAL)
+    geometry = nt.nodes.new("ShaderNodeNewGeometry")
+    to_camera = nt.nodes.new("ShaderNodeVectorTransform")
+    to_camera.vector_type = "NORMAL"
+    to_camera.convert_from = "WORLD"
+    to_camera.convert_to = "CAMERA"
+    pack = nt.nodes.new("ShaderNodeVectorMath")
+    pack.operation = "MULTIPLY_ADD"
+    pack.inputs[1].default_value = (0.5, 0.5, 0.5)
+    pack.inputs[2].default_value = (0.5, 0.5, 0.5)
+    nt.links.new(geometry.outputs["Normal"], to_camera.inputs["Vector"])
+    nt.links.new(to_camera.outputs["Vector"], pack.inputs[0])
+    nt.links.new(pack.outputs["Vector"], emit.inputs["Color"])
+    return mat
+
+
+def render_normal(scene, path: Path) -> Path:
+    """The normal pass of the current frame: every surface with the normal override, the Raw view transform."""
+    vl = bpy.context.view_layer
+    saved = (vl.material_override, scene.view_settings.view_transform)
+    vl.material_override = normal_material()
+    scene.view_settings.view_transform = "Raw"
+    try:
+        return render_raw(scene, path)
+    finally:
+        vl.material_override, scene.view_settings.view_transform = saved
+
+
 def flat_light(scene) -> float:
     """The toon light input of an unshadowed face looking straight up (the flat ground): the C+ base-tone
     reference. A diffuse face of albedo a under a white sun of strength E reads a * E / pi times the cosine."""
@@ -186,11 +226,12 @@ def flat_light(scene) -> float:
 
 
 def render_character(character: str, animation: str | None, out_dir: Path, profile_name: str = "duskroot_pixel",
-                     directions: list[str] | None = None, fx_ground: str | None = None) -> dict:
+                     directions: list[str] | None = None, fx_ground: str | None = None, normals: bool = False) -> dict:
     """Render raw logical frames for one animation (or the static rest pose) in all directions.
 
     Returns a manifest {direction: [raw frame paths]} plus the resolved sampling. fx_ground: render only the FX
     layer again with its ground parts in that terrain set (creature_fx.set_ground), as "<animation>_ground_<set>".
+    normals: also render the normal pass of every character frame (NORMAL_SUFFIX, manifest "normals").
     """
     profile = load_profile(profile_name)
     char = load_character(character)
@@ -242,13 +283,16 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
     parts = {layer: [bpy.data.objects[o] for o in entry["objects"]] for layer, entry in char.get("layers", {}).items()}
     layered = [obj for objs in parts.values() for obj in objs]
     # layer suffix -> {direction: paths}
-    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}, ABOVE_WATER_SUFFIX: {},
+    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}, ABOVE_WATER_SUFFIX: {}, NORMAL_SUFFIX: {},
               **{f"_{layer}{tail}": {} for layer in parts for tail in ("", DATA_SUFFIX)}}
 
     def render_layer(suffix: str, direction: str, i: int) -> None:
         tok = profile["direction_file_tokens"][direction]
         path = out_dir / f"{name}{suffix}" / tok / f"{character}_{name}{suffix}_{tok}_{i:03d}.png"
-        render = render_data(scene, profile, path) if suffix.endswith(DATA_SUFFIX) else render_raw(scene, path)
+        if suffix == NORMAL_SUFFIX:
+            render = render_normal(scene, path)
+        else:
+            render = render_data(scene, profile, path) if suffix.endswith(DATA_SUFFIX) else render_raw(scene, path)
         layers[suffix].setdefault(direction, []).append(str(render))
 
     for d in directions:
@@ -260,6 +304,8 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
                 _show(layered, False)
                 for suffix in ("", DATA_SUFFIX) if data else ("",):
                     render_layer(suffix, d, i)
+                if normals:
+                    render_layer(NORMAL_SUFFIX, d, i)
                 _show(layered, True)
                 for layer, objs in parts.items():
                     with held_out(char, objs):
@@ -277,6 +323,8 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
     for obj in extras:
         bpy.data.objects.remove(obj, do_unlink=True)
     result = {"character": character, "animation": name, "spec": spec, "frames": manifest}
+    if normals:
+        result["normals"] = layers[NORMAL_SUFFIX]
     if data:
         result["data"] = {"frames": layers[DATA_SUFFIX], "profile": profile_name, "light_span": DATA_LIGHT_SPAN,
                           "depth_near_m": profile["camera_distance"] - DATA_DEPTH_SPAN_M / 2,

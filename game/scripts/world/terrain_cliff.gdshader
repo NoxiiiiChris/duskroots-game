@@ -34,6 +34,8 @@ render_mode cull_disabled, shadows_disabled;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_moss.gdshaderinc"
 #include "res://scripts/world/terrain_stone_moss.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_wet.gdshaderinc"
 
 // Face kinds (TerrainCliffRelief enum) and the code layout.
 const int KIND_CAP = 0;
@@ -233,11 +235,18 @@ void fragment() {
 			colour = rock_tones[rock * TONES + step] * terrain_steps(n, rock_macro_strength);
 		}
 	}
+	// Look probe (visual-finish.md §16.11): wet rock; nothing while its
+	// switches are off.
+	colour = dr_probe_wet_tone(colour);
 	ALBEDO = colour;
 	EMISSION = cave_memory_emission(colour, world_pos.xz, FRAGCOORD.xy);
-	ROUGHNESS = 1.0;
+	ROUGHNESS = dr_probe_wet_roughness(1.0);
 	METALLIC = 0.0;
-	SPECULAR = 0.0;
+	SPECULAR = dr_probe_wet_specular(0.0);
 	// Lit like the flat ground around it (stylised wall light).
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+}
+
+void light() {
+	DR_PROBE_LIGHT(world_pos.xz, dr_probe_wet_specular(0.0), false)
 }

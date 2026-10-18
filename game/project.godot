@@ -132,3 +132,55 @@ world_rain={
 "type": "float",
 "value": 0.0
 }
+probe_light={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+light_mask={
+"type": "sampler2D",
+"value": ""
+}
+light_mask_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_wet={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_streak_light0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_streak_light1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_streak_light2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_streak_light3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_streak_colour0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_streak_colour1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_streak_colour2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_streak_colour3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+probe_mirror={
+"type": "float",
+"value": 0.0
+}

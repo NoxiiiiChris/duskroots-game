@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/wind_gusts.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
 // Upright (Y-billboard) pixel-art prop with wind sway. Geometry never bends:
 // each texel row is shifted by a whole number of texels, more towards the
 // top (trunks stay planted), on stepped time, so the sprite keeps crisp
@@ -258,6 +259,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
+	EMISSION += dr_probe_mask_emission(ALBEDO, NODE_POSITION_WORLD.xz);
 }
 
 void light() {
@@ -268,5 +270,8 @@ void light() {
 	// under the terrain (always in its shadow); they sit on the ground in
 	// front (fragment DEPTH), so the sun reaches them like that ground.
 	float attenuation = (LIGHT_IS_DIRECTIONAL && local_height < 0.0) ? 1.0 : ATTENUATION;
+	// Look probe (visual-finish.md §16.11): the soft islands and the light
+	// mask at the prop's foot; the same light while its switches are off.
+	attenuation = dr_probe_attenuation(attenuation, LIGHT_IS_DIRECTIONAL, MODEL_MATRIX[3].xz);
 	DIFFUSE_LIGHT += ndl * attenuation * LIGHT_COLOR / PI;
 }
