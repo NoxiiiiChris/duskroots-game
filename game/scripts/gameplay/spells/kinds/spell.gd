@@ -136,6 +136,15 @@ static func later(world: Node, seconds: float, action: Callable) -> void:
 	world.add_child(timer)
 	timer.start()
 
+## The view kicks at `at` by the spell's `shake` (CameraTremor weights) times
+## `share` (user 2026-10-18: Erdstoß, Bruchwelle and the Rissentladung shake
+## the camera). Presentation only, the local camera; nothing without one.
+func shake(magic: RiftToolMagic, at: Vector3, share: float = 1.0) -> void:
+	var weight := spec.value("shake")*share
+	if weight<=0.0 or magic.tool==null or magic.tool.app==null: return
+	var tremor: CameraTremor = magic.tool.app.tremor
+	if tremor!=null: tremor.kick(at,weight)
+
 ## A burst of `preset` particles in `element`'s colours at `at`.
 func burst(magic: RiftToolMagic, at: Vector3, element: String, preset: String, scale: float) -> void:
 	var footfalls := Footfalls.of(magic.tool)

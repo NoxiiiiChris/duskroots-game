@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Spells v1 (Documentation/plan/spells.md §2-§3): start values, confirmed on the playtest. A charged line pays its cost at the release, by the share it was charged (min_share at least: released early it is a weaker, shorter shot, user 2026-10-16); a shield pays while it is held and breaks on the one hit it catches. Costs are casts per full rift-energy pool (the slash: 80); a held spell drains `hold_per_pool_s` pools per second as casts per pool and second. move: root, slow or free per phase. Ids are the spell files of tools/blender_pixel/ui/energy_tree/spells/ except element_bolt (core spell, not in the tree yet).",
+ "note": "Spells v1 (Documentation/plan/spells.md §2-§3): start values, confirmed on the playtest. A charged line pays its cost at the release, by the share it was charged (min_share at least: released early it is a weaker, shorter shot, user 2026-10-16); a shield pays while it is held and breaks on the one hit it catches. Costs are casts per full rift-energy pool (the slash: 80); a held spell drains `hold_per_pool_s` pools per second as casts per pool and second. move: root, slow or free per phase. shake: how hard the camera kicks (CameraTremor weights; user 2026-10-18, strength to be tuned on the playtest). Ids are the spell files of tools/blender_pixel/ui/energy_tree/spells/ except element_bolt (core spell, not in the tree yet).",
  "spells": {
   "element_bolt": {
    "kind": "bolt", "form": "burst", "element": "own", "cast": "flick",
@@ -19,7 +19,7 @@
    "kind": "line", "form": "burst", "element": "own", "cast": "charge",
    "move": {"hold": "slow", "release": "root"}, "slow_scale": 0.53,
    "casts_per_pool": 10, "cooldown_s": 2.0, "charge_s": 1.0, "min_share": 0.2,
-   "damage": 45.0, "length_m": 8.0, "width_m": 0.6, "push": 6.0
+   "damage": 45.0, "length_m": 8.0, "width_m": 0.6, "push": 6.0, "shake": 5.0
   },
   "rift_shield": {
    "kind": "shield", "form": "aura", "element": "own", "cast": "charge",
@@ -37,14 +37,14 @@
    "kind": "slam_area", "form": "burst", "element": "earth", "cast": "slam",
    "move": {"release": "root"},
    "casts_per_pool": 12, "cooldown_s": 3.0,
-   "damage": 30.0, "reach_m": 2.0, "ahead_m": 1.5, "push": 5.0, "dent_m": 0.25, "blow_delay_s": 0.1,
+   "damage": 30.0, "reach_m": 2.0, "ahead_m": 1.5, "push": 5.0, "dent_m": 0.25, "blow_delay_s": 0.1, "shake": 6.0,
    "riders": {"*": [{"id": "stagger", "duration": 0.8, "magnitude": 1.0}]}
   },
   "break_wave": {
    "kind": "ring", "form": "burst", "element": "own", "cast": "slam",
    "move": {"release": "root"},
    "casts_per_pool": 12, "cooldown_s": 4.0,
-   "damage": 18.0, "radius_m": 3.0, "target_range_m": 7.0,
+   "damage": 18.0, "radius_m": 3.0, "target_range_m": 7.0, "shake": 7.0,
    "riders": {"*": [{"id": "stagger", "duration": 0.6, "magnitude": 1.0}]}
   }
  }

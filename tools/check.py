@@ -401,6 +401,7 @@ commands = [
     ('spell-bolt-tests', ['--headless', '--script', 'res://tests/test_spell_bolt.gd']),
     ('spell-cast-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_spell_cast.gd']),
     ('spell-sprites-tests', ['--headless', '--script', 'res://tests/test_spell_sprites.gd']),
+    ('spell-fx-tests', ['--headless', '--script', 'res://tests/test_spell_fx.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
     # The hint over something to use: the interact input's icon, per device.

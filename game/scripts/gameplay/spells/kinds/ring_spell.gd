@@ -7,7 +7,9 @@ extends SlamSpell
 ## energy the spell pays (one grant bound to that intent id, retired after
 ## its submission either way), its matter credited. Rim columns dissolve only
 ## at the target's level (never a roof over a tunnel) and within the tool's
-## reach; plots stay protected (TerrainEditAuthority skips them).
+## reach; plots stay protected (TerrainEditAuthority skips them). It shows as
+## a mix (user 2026-10-18): a bolt from above, a dome over the circle, a ring
+## running out to the rim (SpellFx.break_wave).
 
 ## The width of the rim's furrow round the radius (m), and how close to the
 ## target's level a rim column's ground must lie to dissolve (m).
@@ -34,6 +36,7 @@ func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> voi
 	var aimed: Vector3 = cast.target
 	if tool.world!=null and tool.world.authority!=null and Vector2(aimed.x-target.x,aimed.z-target.z).length()>TerrainEdits.COLUMN_METRES:
 		target.y = float(tool.world.authority.height(_column(target)))*TerrainEdits.STEP_METRES
+	magic.fx.break_wave(target,radius,element)
 	slam(magic,element,target,radius)
 	if spells==null: return
 	if tool.world==null or tool.world.authority==null:

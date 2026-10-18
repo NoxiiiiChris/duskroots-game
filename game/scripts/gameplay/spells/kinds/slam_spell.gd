@@ -18,3 +18,4 @@ func slam(magic: RiftToolMagic, element: String, centre: Vector3, reach: float, 
 	fields.merge(extra,true)
 	strike(magic,blow(magic,element,centre,reach,fields))
 	burst(magic,centre,element,PARTICLES,PARTICLE_SCALE)
+	shake(magic,centre)
