@@ -106,4 +106,6 @@ kind's passive and active field ability, its home's look and cost, and
 which plants carry food (with the creature and prop packages). The input
 that harvests and the gamepad mapping of the Binden entries. The
 Dämmerkodex texts and the chapter "Gefährten". Fishing and companion
-equipment after the alpha release.
+equipment after the alpha release; the equipment's frame (imprints instead
+of items) and riding the active companion are in
+[after-alpha.md](after-alpha.md) (user 2026-10-18).
