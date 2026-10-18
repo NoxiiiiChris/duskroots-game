@@ -11,18 +11,21 @@ extends Node3D
 ## Simulation: BeastFlight decides the way and the moments on the physics
 ## tick; this node gives it the aim (the locked creature while it lives, its
 ## last place after, else the point aimed at), whether the head touches it and
-## the ground (rays on the ground, cliffs and builds: it rises over them and
-## passes props), and resolves each moment as blows through WorldImpacts: a
-## blow per creature it pierces (`only`/`sure`, nearest first, each after
-## the nearest weaker by pierce_falloff, never twice), the burst (circle, its
-## stagger, its dent as the world actor: never on a plot, under a prop or a
-## build), a rising bolt's blow and its chain's. Its blows carry `ult` (they
-## fill no ult meter) and only the burst flashes the world's glow. Ties go by
-## a creature's stable id (its entity id), never by the scene's order, and no
-## random draw decides anything. What is seen is its BeastLook's.
+## the ground (rays on the ground, cliffs and builds under it and at its steps
+## ahead: it rises over them and passes props), and resolves each moment as
+## blows through WorldImpacts: a blow per creature it pierces (`only`/`sure`,
+## within the head's height, nearest first, each after the nearest weaker by
+## pierce_falloff, never twice), the burst (circle, its stagger, its dent as
+## the world actor: never on a plot, under a prop or a build; the target it
+## bit struck for sure), a rising bolt's blow on the ground at its spot and
+## its chain's. Its blows carry `ult` (they fill no ult meter) and only the
+## burst flashes the world's glow. Ties go by a creature's stable id (its
+## entity id, or its owner's and its part's), never by the scene's order, and
+## no random draw decides anything. What is seen is its BeastLook's.
 ##
-## Fail-safe: a world that goes, a caster that is gone or a run past its
-## longest time end it; its moment (UltTempo, UltCinema) always ends with it.
+## Fail-safe: a world that goes (its look goes at once), a load that resets
+## the authority's runtime (a new epoch), a caster that is gone or a run past
+## its longest time end it; its moment (UltTempo, UltCinema) always ends with it.
 
 enum State {IDLE, FORMING, RUNNING}
 
@@ -30,12 +33,15 @@ enum State {IDLE, FORMING, RUNNING}
 ## 3.4 m reads ~1.75 m): a figure is figure_heights of it.
 const CASTER_READS_M := 1.75
 ## Rays for the ground: what it flies over (the ground, builds, cliffs, solid
-## pieces; props it passes), how far above and below its anchor they look (m),
-## how far ahead it looks for what stands in its way (m).
+## pieces; props it passes), how far above and below its anchor they look (m;
+## where it looks ahead is BeastFlight's).
 const GROUND_MASK := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES|PhysicsLayers.CLIFFS|PhysicsLayers.PIECES
 const RAY_ABOVE_M := 12.0
 const RAY_BELOW_M := 20.0
-const AHEAD_M := 2.5
+## A rising bolt's spot finds its ground this far above and below the
+## burst's ground (m; a terrace up or down, never the land over a tunnel).
+const SPOT_ABOVE_M := 2.5
+const SPOT_BELOW_M := 4.0
 ## Its head touches its target this close (m, level, beside both radii).
 const CONTACT_M := 0.6
 ## How hard the world answers the burst and a rising bolt (Footfalls weights),
@@ -62,6 +68,11 @@ var _last_aim := Vector3.ZERO
 var _target := Vector3.ZERO
 var _pierced: Array[String] = []
 var _tremor: CameraTremor
+## The rising bolts' spots on the ground, found at the burst.
+var _rise_spots := PackedVector3Array()
+## The authority's spells part it was cast under and its epoch then.
+var _spells: WeakRef
+var _epoch := ""
 
 ## A beast of `beast_spec`'s height (m).
 static func height_of(beast_spec: SpellSpec) -> float:
@@ -87,18 +98,21 @@ func form(id: int, beast_spec: SpellSpec, at: Vector3, heading: Vector3, share: 
 	spec = beast_spec
 	look.form(beast_spec,at,heading,share,hand,feet)
 
-## The release `release_event` of `beast_spec` by `by` (the actor `by_actor`)
-## lets it loose from `from` (where it formed) toward `target` (the point
-## aimed at): it locks on, roars and hunts. `tremor` kicks the caster's view,
-## `sprites` plays its smoke.
-func launch(by: Node3D, by_actor: String, beast_spec: SpellSpec, release_event: Dictionary, target: Vector3, from: Vector3, tremor: CameraTremor, sprites: SpellSprites) -> void:
+## The release `release_event` of `beast_spec` by `by` (the actor `by_actor`,
+## under the authority's `spells`) lets it loose from `from` (where it formed)
+## toward `target` (the point aimed at): it locks on, roars and hunts.
+## `tremor` kicks the caster's view, `sprites` plays its smoke.
+func launch(by: Node3D, by_actor: String, spells: SpellAuthority, beast_spec: SpellSpec, release_event: Dictionary, target: Vector3, from: Vector3, tremor: CameraTremor, sprites: SpellSprites) -> void:
 	caster = by
 	actor = by_actor
+	_spells = weakref(spells) if spells!=null else null
+	_epoch = spells.epoch() if spells!=null else ""
 	spec = beast_spec
 	cast_id = int(release_event.id)
 	_tremor = tremor
 	_target = target
 	_pierced.clear()
+	_rise_spots = PackedVector3Array()
 	var heading: Vector3 = release_event.heading
 	flight = BeastFlight.new(spec,from,heading)
 	_lock(target)
@@ -114,16 +128,18 @@ func abort() -> void:
 
 func _physics_process(delta: float) -> void:
 	if state!=State.RUNNING or flight==null: return
-	if caster==null or not is_instance_valid(caster):
+	if caster==null or not is_instance_valid(caster) or not _same_runtime():
 		_end()
 		return
 	var body := _target_body()
 	var aim := body.global_position if body!=null else (_last_aim if not _locked_id.is_empty() else _target)
 	if body!=null: _last_aim = aim
 	var ground := _ground_at(flight.position)
-	var ahead := _ground_at(flight.position+flight.heading*AHEAD_M)
+	var ahead := PackedFloat32Array()
+	for step in range(BeastFlight.AHEAD_STEPS): ahead.append(_ground_at(flight.position+flight.heading*BeastFlight.AHEAD_M*float(step+1)))
 	var contact := body!=null and _touches(body)
-	for event: Dictionary in flight.step(delta,aim,body!=null or not _locked_id.is_empty(),contact,ground,ahead):
+	# A target lost (gone, dead) is hunted as the point where it was last.
+	for event: Dictionary in flight.step(delta,aim,body!=null,contact,ground,ahead):
 		_on(event,body)
 	if state==State.RUNNING:
 		global_position = flight.position
@@ -135,8 +151,8 @@ func _on(event: Dictionary, body: Node3D) -> void:
 		"roared": look.roared()
 		"moved": _pierce(event.from,event.to,body)
 		"bite": look.bite()
-		"burst": _burst(event.at,body)
-		"rise": _rise(int(event.index),event.at)
+		"burst": _burst(event.at,body if flight.bit_target else null)
+		"rise": _rise(int(event.index),_rise_spots[int(event.index)] if int(event.index)<_rise_spots.size() else event.at)
 		"done": _end()
 
 ## Every creature within reach of this tick's way is struck once, nearest
@@ -150,7 +166,7 @@ func _pierce(from: Vector3, to: Vector3, target: Node3D) -> void:
 		var along := _along(from,to,body.global_position)
 		var closest := from.lerp(to,along)
 		if Vector2(body.global_position.x-closest.x,body.global_position.z-closest.z).length()>reach+radius: continue
-		if not _within_height(body): continue
+		if not _within_height(body,closest.y): continue
 		found.append({"body":body,"along":along,"at":closest,"id":_id_of(body)})
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.along<b.along if not is_equal_approx(a.along,b.along) else str(a.id)<str(b.id))
 	for hit: Dictionary in found:
@@ -161,7 +177,8 @@ func _pierce(from: Vector3, to: Vector3, target: Node3D) -> void:
 			"damage":spec.value("damage")*falloff,"push":spec.push_for(""),"weight":0.0,"glow":false})
 
 ## The burst at `at` (the ground where it bit): the area blow with its
-## stagger and dent; the target it bit is struck even aloft.
+## stagger and dent; the `target` it bit (null: it bit nothing) is struck even
+## aloft. The rising bolts' spots are found on the ground round it.
 func _burst(at: Vector3, target: Node3D) -> void:
 	var radius := spec.value("burst_radius_m")
 	var blow := {"at":at,"reach":radius,"damage":spec.value("burst_damage"),"push":spec.value("burst_push"),
@@ -170,7 +187,8 @@ func _burst(at: Vector3, target: Node3D) -> void:
 	if target!=null: blow["sure"] = [target]
 	if spec.value("dent_steps")>0.0: blow["dent"] = {"radius":spec.value("dent_radius_m"),"steps":int(spec.value("dent_steps"))}
 	_strike(blow)
-	look.burst(at,radius,_spots(at),cast_id,spec.value("hit_stop_s"))
+	_rise_spots = _spots(at)
+	look.burst(at,radius,_rise_spots,cast_id,spec.value("hit_stop_s"))
 	if _tremor!=null: _tremor.kick(at,spec.value("shake"))
 
 ## Rising bolt `index` at `spot`: its blow, then its chain leaping on.
@@ -198,11 +216,16 @@ func _strike(extra: Dictionary) -> void:
 	blow.merge(extra,true)
 	impacts.strike(blow)
 
-## The rising bolts' spots round `centre` (BeastFlight's pattern).
+## The rising bolts' spots round `centre` (BeastFlight's pattern), each on
+## the ground there (a terrace up or down; none found: the burst's height).
 func _spots(centre: Vector3) -> PackedVector3Array:
 	var spots := PackedVector3Array()
 	var count := int(spec.value("rise_count"))
-	for index in range(count): spots.append(BeastFlight.rise_spot(centre,flight.launch_heading,index,count,spec.value("burst_radius_m")))
+	for index in range(count):
+		var spot := BeastFlight.rise_spot(centre,flight.launch_heading,index,count,spec.value("burst_radius_m"))
+		var ground := _ground_between(spot,centre.y+SPOT_ABOVE_M,centre.y-SPOT_BELOW_M)
+		if not is_nan(ground): spot.y = ground
+		spots.append(spot)
 	return spots
 
 ## It locks on the creature nearest `target` within lock_m of it and within
@@ -258,20 +281,26 @@ func _creatures() -> Array[Node3D]:
 		result.append(body)
 	return result
 
-## Whether a creature (a flier aloft too) is within the head's height.
-func _within_height(body: Node3D) -> bool:
+## Whether a creature (a flier at its altitude) is within the height of the
+## head flying with its anchor at `head_y`: from the ground under it (a
+## step's tolerance below) to the figure's top; a floor above or a ledge
+## below stays out of it.
+func _within_height(body: Node3D, head_y: float) -> bool:
 	var altitude: Variant = body.get("altitude")
-	var aloft := float(altitude) if altitude is float or altitude is int else 0.0
-	return aloft<=height_of(spec)
+	var at := body.global_position.y+(float(altitude) if altitude is float or altitude is int else 0.0)
+	return at>=head_y-spec.value("fly_m")-MobFooting.CLIMB and at<=head_y+height_of(spec)
 
-## A creature's stable id: its entity's id, its spawn id, else its name.
+## A creature's stable id: its entity's id, its spawn id, for a part that
+## hands its hits on (a fist) its owner's id and its name, else its path.
 static func _id_of(body: Node3D) -> String:
 	if body==null: return ""
 	var entity: Variant = body.get("entity")
 	if entity is Entity and not (entity as Entity).entity_id.is_empty(): return (entity as Entity).entity_id
 	var spawn: Variant = body.get("spawn_id")
 	if spawn is String and not (spawn as String).is_empty(): return spawn
-	return str(body.name)
+	var owner_entity := WorldImpacts.health_entity(body)
+	if owner_entity!=null and not owner_entity.entity_id.is_empty(): return owner_entity.entity_id+"/"+str(body.name)
+	return str(body.get_path()) if body.is_inside_tree() else str(body.name)
 
 ## How far along from `from` to `to` the point nearest `at` lies (0..1, level).
 static func _along(from: Vector3, to: Vector3, at: Vector3) -> float:
@@ -281,9 +310,20 @@ static func _along(from: Vector3, to: Vector3, at: Vector3) -> float:
 
 ## The ground's height under `at` (rays on what it flies over), NAN without.
 func _ground_at(at: Vector3) -> float:
+	return _ground_between(at,at.y+RAY_ABOVE_M,at.y-RAY_BELOW_M)
+
+## The highest ground over `at` between the heights `top` and `bottom`, NAN without.
+func _ground_between(at: Vector3, top: float, bottom: float) -> float:
 	if not is_inside_tree(): return NAN
-	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*RAY_ABOVE_M,at-Vector3.UP*RAY_BELOW_M,GROUND_MASK))
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x,top,at.z),Vector3(at.x,bottom,at.z),GROUND_MASK))
 	return float((hit.position as Vector3).y) if not hit.is_empty() else NAN
+
+## Whether the authority still keeps the runtime it was cast under (a load
+## resets it: a new epoch).
+func _same_runtime() -> bool:
+	if _spells==null: return true
+	var spells := _spells.get_ref() as SpellAuthority
+	return spells!=null and spells.epoch()==_epoch
 
 ## The run is over: its moment ends, its look winds down, it waits again.
 func _end() -> void:
@@ -296,6 +336,9 @@ func _rest() -> void:
 	flight = null
 	set_physics_process(false)
 
+## Its world goes (a swap parks it, or it is freed): its moment ends and
+## everything it shows goes at once, never to show again on its return.
 func _exit_tree() -> void:
 	if state!=State.IDLE: UltimateSpell.finish_moment(self,cast_id)
+	look.drop()
 	_rest()

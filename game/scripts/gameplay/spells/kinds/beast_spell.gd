@@ -47,7 +47,7 @@ func unleash(magic: RiftToolMagic, cast: Dictionary, release_event: Dictionary) 
 	if beast==null: return
 	var player: Node3D = magic.tool.app.player
 	var target: Variant = cast.get("target")
-	beast.launch(player,magic.tool.actor(),spec,release_event,target if target is Vector3 else player.global_position+Vector3(release_event.heading)*spec.value("range_m"),
+	beast.launch(player,magic.tool.actor(),magic.authority(),spec,release_event,target if target is Vector3 else player.global_position+Vector3(release_event.heading)*spec.value("range_m"),
 		forming_point(spec,player.global_position,release_event.heading),magic.tool.app.get("tremor") as CameraTremor,magic.sprites())
 
 func abandon(magic: RiftToolMagic, _cast: Dictionary) -> void:

@@ -295,6 +295,12 @@ func forget(actor: String) -> void:
 	_rings.erase(actor)
 	_left_pulses.erase(actor)
 
+## The epoch of the authority's runtime (a load starts a new one; an ult's
+## run cast under an older one ends), empty without a world.
+func epoch() -> String:
+	var world := _world.get_ref() as DuskrootWorld if _world!=null else null
+	return world.epoch if world!=null else ""
+
 ## Forgets every cooldown and ult meter (the authority's runtime was reset: a load).
 func clear() -> void:
 	meter.clear()

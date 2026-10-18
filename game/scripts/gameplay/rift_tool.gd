@@ -444,8 +444,12 @@ func ult_mode() -> bool:
 func _veto_sprint() -> void:
 	var player: Variant = app.get("player") if app!=null else null
 	var input := (player as Node).get_node_or_null(LocalPlayerInput.NODE_NAME) as LocalPlayerInput if player is Node and is_instance_valid(player) else null
-	if input!=null and not input.sprint_veto.is_valid():
-		input.sprint_veto = func() -> bool: return is_instance_valid(self) and is_inside_tree() and Input.is_action_pressed("tool_chord") and ult_mode()
+	# The tool at work claims it (a cave's tool from the parked overworld's).
+	if input!=null and input.sprint_veto.get_object()!=self: input.sprint_veto = _sprint_vetoed
+
+## Whether the pad's ult chord holds the sprint back (LB+RB in Fight and Magic).
+func _sprint_vetoed() -> bool:
+	return is_inside_tree() and Input.is_action_pressed("tool_chord") and ult_mode()
 
 func _begin() -> void:
 	var why := dial.refusal()

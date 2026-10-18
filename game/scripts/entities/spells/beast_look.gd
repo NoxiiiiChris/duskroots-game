@@ -123,6 +123,14 @@ func clear() -> void:
 	if figure!=null and is_instance_valid(figure): figure.stop()
 	figure = null
 
+## Its world went: everything it shows (the head, the burst, the rising and
+## leaping strikes) goes at once.
+func drop() -> void:
+	for child: Node in get_children():
+		if child is SpellLightning: (child as SpellLightning).stop()
+	figure = null
+	burst_shown = null
+
 ## Dust rolls out in a ring, debris and sparks fly from the middle, the rift
 ## smoke bursts.
 func _world_answers(at: Vector3, radius: float) -> void:

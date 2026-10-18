@@ -233,11 +233,12 @@ func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary, share: float 
 	var damage := float(blow.get("damage",0.0))*share
 	var push := float(blow.get("push",0.0))
 	var dealt := 0.0
-	var before := _health_of(body)
+	var health := health_entity(body)
+	var before := health.health if health!=null else INF
 	if body.has_method("take_hit") and (damage>0.0 or push>0.0): dealt = float(body.take_hit(damage,blow.at,str(blow.get("element","")),push,blow.get("source")))
-	# What the hit took, never more than the creature had (an overkill counts
-	# what was there: the ult meter).
-	report.dealt = float(report.dealt)+clampf(dealt,0.0,before)
+	# What the hit took from the health it lowers (an overkill counts what was
+	# there: the ult meter); a body without one counts what it says it took.
+	report.dealt = float(report.dealt)+(clampf(before-health.health,0.0,before) if health!=null else maxf(dealt,0.0))
 	# Its effects only where the hit itself landed (not on the dead, the
 	# immune or a guarded shell).
 	var effects: Array = blow.get("effects",[])
@@ -245,10 +246,17 @@ func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary, share: float 
 		var contact := ActorContact.of(body)
 		if contact!=null: contact.take_effects(effects,str(blow.get("name","")),blow.at)
 
-## The health a creature has now (its entity's), INF when it keeps none.
-static func _health_of(body: Node3D) -> float:
+## The entity whose health a hit on `body` lowers: its own, or the one it
+## hands its hits to (a slime's body its brain's, an elemental's fist its
+## elemental's); null when it keeps none.
+static func health_entity(body: Node3D) -> Entity:
 	var entity: Variant = body.get("entity")
-	return (entity as Entity).health if entity is Entity else INF
+	if entity is Entity: return entity
+	var handler: Variant = body.get("hit_handler")
+	var keeper: Variant = (handler as Callable).get_object() if handler is Callable and (handler as Callable).is_valid() else body.get("actor")
+	if not keeper is Object or not is_instance_valid(keeper): return null
+	var kept: Variant = (keeper as Object).get("entity")
+	return kept if kept is Entity else null
 
 ## Lowers the terrain round `at` into a bowl (deepest in the middle), where
 ## the ground is not protected or blocked.

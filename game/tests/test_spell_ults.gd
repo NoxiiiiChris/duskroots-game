@@ -17,10 +17,15 @@ extends SceneTree
 ##     empties the meter; the Rissschild still catches its one hit;
 ##   * the kinds' modes and buttons, the wheel leaving ults out;
 ##   * the beast's flight: its roar, its homing within its turn, its range,
-##     the bite at its target, the burst, the rising bolts' pattern and times,
-##     its end, the same events for the same inputs;
+##     the bite at its target (only a touch counts as biting it), the burst,
+##     the rising bolts' pattern and times, slowing where it could not climb
+##     over a wall ahead in time, its end, the same events for the same inputs;
 ##   * the run's choices among creatures: the lock-on, the chain's nearest,
-##     ties by stable id;
+##     ties by stable id (a fist by its owner's), the head's height (no floor
+##     above, a flier aloft within it), the rising bolts on the ground of a
+##     terrace, a load's new epoch ending the run, a world that goes taking
+##     its look along; the health a hit lowers found behind a body that hands
+##     its hits on (the ult meter's overkill);
 ##   * the tempo: solo slows, resumes, a hit stop ends by itself, the scale
 ##     comes back when the node goes.
 
@@ -43,6 +48,18 @@ class FakeApp extends Node:
 ## A creature as the run sees it: a body in the world with its entity.
 class FakeCreature extends Node3D:
 	var entity := Entity.new()
+
+## A body that hands its hits on: to its brain (a slime's) or its actor (a fist's).
+class FakeBrain extends RefCounted:
+	var entity := Entity.new()
+	func take_hit(_amount: float, _from: Vector3, _element: String, _push: float, _attacker: Node) -> float:
+		return 0.0
+
+class FakeSlimeBody extends Node3D:
+	var hit_handler := Callable()
+
+class FakeFist extends Node3D:
+	var actor: FakeCreature
 
 class PlotTool extends RiftTool:
 	func on_own_plot() -> bool:
@@ -289,13 +306,13 @@ func _check_flight() -> void:
 	check(_has(events,"roared") and flight.phase==BeastFlight.Phase.RUSH,"then it rushes")
 	var aim := Vector3(0.0,0.0,10.0)
 	var heading := flight.heading
-	flight.step(FRAME,aim,true,false,0.0,0.0)
+	flight.step(FRAME,aim,true,false,0.0,_level_ahead())
 	check(heading.angle_to(flight.heading)<=deg_to_rad(spec.value("homing_deg"))*FRAME+0.0001 and heading.angle_to(flight.heading)>0.0,
 		"it turns toward its aim no faster than its homing")
 	_fly(flight,0.6,aim,true,false)
 	check(flight.position.y<from.y and absf(flight.position.y-spec.value("fly_m"))<0.6,"it sinks to fly low over the ground")
-	var bite := flight.step(FRAME,aim,true,true,0.0,0.0)
-	check(_has(bite,"bite") and flight.phase==BeastFlight.Phase.BITE and flight.bite_at==aim,"touching its target it bites where the target stands")
+	var bite := flight.step(FRAME,aim,true,true,0.0,_level_ahead())
+	check(_has(bite,"bite") and flight.phase==BeastFlight.Phase.BITE and flight.bite_at==aim and flight.bit_target,"touching its target it bites where the target stands")
 	events = _fly(flight,spec.value("bite_s")+FRAME,aim,true,true)
 	check(_has(events,"burst") and flight.burst_at==aim,"its burst follows the bite")
 	events = _fly(flight,spec.value("rise_from_s")+spec.value("rise_every_s")*spec.value("rise_count")+BeastFlight.LINGER_S+0.2,aim,true,true)
@@ -307,10 +324,26 @@ func _check_flight() -> void:
 	var far := BeastFlight.new(spec,Vector3.ZERO,Vector3.RIGHT)
 	var far_events := _fly(far,spec.value("roar_s")+spec.value("range_m")/spec.value("speed_mps")+0.2,Vector3(100,0,0),false,false)
 	check(_has(far_events,"bite") and far.flown<=spec.value("range_m")+0.001,"with nothing to reach it bites at the end of its range")
+	var escaped := BeastFlight.new(spec,Vector3.ZERO,Vector3.RIGHT)
+	_fly(escaped,spec.value("roar_s")+spec.value("range_m")/spec.value("speed_mps")+0.2,Vector3(100,0,0),true,false)
+	check(escaped.phase!=BeastFlight.Phase.RUSH and not escaped.bit_target,"a target it never touched is not bitten at the end of its range")
 	var climb := BeastFlight.new(spec,Vector3(0,spec.value("fly_m"),0),Vector3.RIGHT)
 	_fly(climb,spec.value("roar_s")+FRAME,Vector3(100,0,0),false,false)
-	climb.step(FRAME,Vector3(100,0,0),false,false,0.0,4.0)
+	var x_before := climb.position.x
+	climb.step(FRAME,Vector3(100,0,0),false,false,0.0,PackedFloat32Array([4.0,4.0,4.0]))
 	check(climb.position.y>spec.value("fly_m") and climb.position.y<=spec.value("fly_m")+BeastFlight.CLIMB_MPS*FRAME+0.001,"it rises over what stands ahead, at its climb")
+	check(climb.position.x-x_before<spec.value("speed_mps")*FRAME-0.001,"it slows before a wall it could not climb in time")
+	var wall := BeastFlight.new(spec,Vector3(0,spec.value("fly_m"),0),Vector3.RIGHT)
+	_fly(wall,spec.value("roar_s")+FRAME,Vector3(100,0,0),false,false)
+	var wall_x := wall.position.x+BeastFlight.AHEAD_M*BeastFlight.AHEAD_STEPS
+	var wall_top := 10.0
+	var through := false
+	for tick in range(roundi(2.0/FRAME)):
+		var ahead := PackedFloat32Array()
+		for step in range(BeastFlight.AHEAD_STEPS): ahead.append(wall_top if wall.position.x+BeastFlight.AHEAD_M*float(step+1)>=wall_x else 0.0)
+		wall.step(FRAME,Vector3(100,0,0),false,false,wall_top if wall.position.x>=wall_x else 0.0,ahead)
+		if wall.position.x>=wall_x and wall.position.y<wall_top: through = true
+	check(not through and wall.position.x>wall_x,"it never passes through a wall: it is over it before it gets there")
 	var one := BeastFlight.new(spec,from,Vector3.RIGHT)
 	var two := BeastFlight.new(spec,from,Vector3.RIGHT)
 	var a := _fly(one,2.0,Vector3(5,0,6),true,false)
@@ -348,6 +381,53 @@ func _check_choices() -> void:
 	skip.append(side)
 	check(beast._nearest(Vector3(10.0,0.0,0.0),spec.value("chain_reach_m"),skip)==null,"never beyond its reach")
 	check(LightningBeast._id_of(far)=="c","a creature's stable id is its entity's")
+	var fist := FakeFist.new()
+	fist.name = "Fist_left"
+	fist.actor = far
+	stage.add_child(fist)
+	check(LightningBeast._id_of(fist)=="c/Fist_left","a fist's id is its owner's and its own")
+	check(WorldImpacts.health_entity(fist)==far.entity,"a hit on a fist lowers its owner's health")
+	var brain := FakeBrain.new()
+	var slime := FakeSlimeBody.new()
+	slime.hit_handler = brain.take_hit
+	stage.add_child(slime)
+	check(WorldImpacts.health_entity(slime)==brain.entity,"a hit on a slime's body lowers its brain's health")
+	var ground := _creature(stage,Vector3(10.0,0.0,0.0),"g")
+	var above := _creature(stage,Vector3(10.0,spec.value("fly_m")+LightningBeast.height_of(spec)+2.0,0.0),"u")
+	check(beast._within_height(ground,spec.value("fly_m")) and not beast._within_height(above,spec.value("fly_m")),"it pierces on its own level, not a floor above its head")
+	var world := DuskrootWorld.new()
+	beast._spells = weakref(world.spells)
+	beast._epoch = world.spells.epoch()
+	check(not beast._epoch.is_empty() and beast._same_runtime(),"its run goes on in the runtime it was cast in")
+	world.reset_runtime()
+	check(not beast._same_runtime(),"a load's new epoch ends it")
+	beast._spells = null
+	var terrace := StaticBody3D.new()
+	terrace.collision_layer = PhysicsLayers.GROUND
+	var box := CollisionShape3D.new()
+	box.shape = BoxShape3D.new()
+	(box.shape as BoxShape3D).size = Vector3(20.0,1.5,20.0)
+	terrace.add_child(box)
+	stage.add_child(terrace)
+	terrace.global_position = Vector3(10.0,0.75,-10.0)
+	beast.flight = BeastFlight.new(spec,Vector3.ZERO,Vector3.RIGHT)
+	await physics_frame
+	await physics_frame
+	var on_terrace := 0
+	var seen := 0
+	var right := 0
+	for spot: Vector3 in beast._spots(Vector3(10.0,0.0,0.0)):
+		# A spot on the terrace's edge could go either way.
+		if absf(spot.z)<0.05: continue
+		seen += 1
+		on_terrace += int(spot.z<0.0)
+		right += int(is_equal_approx(spot.y,1.5 if spot.z<0.0 else 0.0))
+	check(on_terrace>0 and on_terrace<seen and right==seen,"a rising bolt stands on the ground of its spot, a terrace up too")
+	var shown := FigureLightning.forming_at(beast.look,BeastFigure.of("dragon_head"),5.0,Vector3(10,2,0),Vector3.RIGHT,false)
+	beast.look.figure = shown
+	stage.remove_child(beast)
+	check(shown.is_queued_for_deletion() and beast.look.figure==null,"a world that goes takes its look along")
+	beast.free()
 	stage.queue_free()
 	await process_frame
 
@@ -383,8 +463,14 @@ func _creature(parent: Node3D, at: Vector3, id: String) -> Node3D:
 func _fly(flight: BeastFlight, seconds: float, aim: Vector3, aim_body: bool, contact: bool, no_ground: bool = false) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	for tick in range(roundi(seconds/FRAME)):
-		events.append_array(flight.step(FRAME,aim,aim_body,contact,NAN if no_ground else 0.0,NAN if no_ground else 0.0))
+		events.append_array(flight.step(FRAME,aim,aim_body,contact,NAN if no_ground else 0.0,_level_ahead(no_ground)))
 	return events
+
+## The ground ahead of a flight over level ground at 0 (or none found).
+func _level_ahead(no_ground: bool = false) -> PackedFloat32Array:
+	var ahead := PackedFloat32Array()
+	for step in range(BeastFlight.AHEAD_STEPS): ahead.append(NAN if no_ground else 0.0)
+	return ahead
 
 func _has(events: Array[Dictionary], name: String) -> bool:
 	return events.any(func(event: Dictionary) -> bool: return event.event==name)
