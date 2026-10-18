@@ -316,6 +316,8 @@ func _on_spat(mob: Glutkaefer, at: Vector3) -> void:
 	add_child(puddle)
 	var hit := director.world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
 	puddle.global_position = hit.position if not hit.is_empty() else at
+	# It goes whole with the cave view and the Riss-Sog (CutawayPieces).
+	CutawayPieces.follow(puddle)
 	puddle.configure(director.player,director.authority)
 	# The slag splats on the ground (the puddle itself burns who stands in it).
 	var impacts := WorldImpacts.of(self)
@@ -328,6 +330,8 @@ func _on_shards_flung(mob: Eisschnepfe, from: Vector3, targets: Array[Vector3]) 
 		var hit := director.world.terrain_ray(target.x,target.z,RID(),target.y+MobFooting.HEADROOM)
 		var shard := IceShard.new()
 		add_child(shard)
+		# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
+		CutawayPieces.follow(shard,mob)
 		shard.launch(mob,from,hit.position if not hit.is_empty() else target,Eisschnepfe.SHARD_DAMAGE*mob.size_factor,
 			[{"id":"chilled","duration":Eisschnepfe.SHARD_CHILL_SECONDS,"magnitude":Eisschnepfe.CHILL_SLOW}],str(mob.entity.archetype_id),mob.size_factor)
 
@@ -339,6 +343,8 @@ func _on_splinters_flung(mob: Erzknacker, from: Vector3, targets: Array[Vector3]
 		var splinter := RockSplinter.new()
 		splinter.form(index)
 		add_child(splinter)
+		# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
+		CutawayPieces.follow(splinter,mob)
 		splinter.launch(mob,from,hit.position if not hit.is_empty() else targets[index],Erzknacker.SPLINTER_DAMAGE*mob.size_factor,[],
 			str(mob.entity.archetype_id),mob.size_factor)
 
@@ -348,6 +354,8 @@ func _on_lump_thrown(mob: Hohlspinne, from: Vector3, target: Vector3) -> void:
 	var hit := director.world.terrain_ray(target.x,target.z)
 	var lump := WebLump.new()
 	add_child(lump)
+	# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
+	CutawayPieces.follow(lump,mob)
 	lump.launch(mob,from,hit.position if not hit.is_empty() else target,WebLump.DAMAGE*mob.size_factor,WebLump.caught(),
 		str(mob.entity.archetype_id),mob.size_factor)
 
