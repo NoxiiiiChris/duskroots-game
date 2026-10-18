@@ -215,6 +215,7 @@ func _check_bolt() -> void:
 	var smallest := 0.5*SpellLightning.TEXEL/(SpellLightning.RING_WIDTH*0.5)
 	var full_and_seen := false
 	var beats := 0
+	var first_full := -1.0
 	for frame in range(ceili(SpellLightning.STRIKE_SECONDS/FRAME)+2):
 		var before: Mesh = ring.mesh
 		ring._process(FRAME)
@@ -223,8 +224,12 @@ func _check_bolt() -> void:
 		beats += 1
 		var life := float(ring._material.get_shader_parameter("ring_life"))
 		if _ring_radius(ring,to)>=3.0-0.001 and life>=smallest: full_and_seen = true
+		if _ring_radius(ring,to)>=3.0-0.001 and first_full<0.0: first_full = (frame+1)*FRAME
 	check(beats>=roundi(SpellLightning.STRIKE_SECONDS/SpellLightning.BEAT_S)-1,"a beat every %.1f s, none lost to the frames' rounding" % SpellLightning.BEAT_S)
 	check(full_and_seen,"its ring is out at the full radius on a beat while its band still shows")
+	# Count run 2026-10-18: Bruchwelle's rim is cut as its ring gets there, out of the release frame.
+	check(first_full>0.0 and absf(first_full-RingSpell.CUT_DELAY_S)<=FRAME+0.001,
+		"Bruchwelle cuts its rim as the ring gets there (%.2f s), not in the release frame (ring out at %.2f s)" % [RingSpell.CUT_DELAY_S,first_full])
 	ring.free()
 	var hitch := SpellLightning.strike(world,from,to,"star",0.0,3.0)
 	var seen_through := false
