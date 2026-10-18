@@ -97,3 +97,87 @@ Each kind's body shape and colour variants (on mockups), the villager clips
 needed beyond the player's Actions (wave, talk, work at a stall), the name
 lists, the dialogue texts and topics in German and English, the trader's
 closing hour, the panels' final pixel look in the HUD style, the murmurs.
+
+## 2. Villages (user, 2026-10-18)
+
+### 2.1 Size, frequency and place
+
+| Topic | Decision |
+|---|---|
+| Size | **Different sizes, generated as in Minecraft** (the user's own answer): **3 to 12 houses**, the size drawn per village from the seed, the houses along generated paths. Every village has the elder and the trader (§1.1); bigger villages have two specialists instead of one, more stalls and more residents without a role. Chosen over 3 to 25 houses and a size range per kind |
+| Frequency | **About every 1 to 1.5 km**: at most one village per world cell of about 1.2 km (start value), on suitable ground, so not every biome region has one; at the player's run (3.9 m/s) a kilometre takes a little over four minutes. Chosen over every 3 to 5 km and every 400 to 600 m |
+| Start village | **A forest village near the start**, on green land, in sight of the opening rift or found soon ([story.md §1.3](story.md): waking in wet grass); the generator makes sure there is green land near the start. Chosen over a village of the host player's kind |
+| Where the kinds live | **After the game's biome-to-force map** (`BIOME_FORCE` in `game/scripts/world/props/world_remnants.gd`): forest villages on grass, grove, forest and swamp; stone villages in the stone mountains; water villages on the beach, the banks of open water (frozen banks stay snow); ash villages in ash fields and desert; frost villages in snow. The magic biome is not generated yet and gets none for now |
+
+### 2.2 Protection and the night
+
+| Topic | Decision |
+|---|---|
+| Protection | **Like a plot, but threatened at night**: a village core `village:<id>` ([base-and-housing.md §7.1](base-and-housing.md)) with the plot rules: no player breaks or builds inside the village, and other wild creatures keep away as from a plot. Villagers are never hurt (§1.1). Chosen over full plot protection without a threat and an open village as in Minecraft |
+| Rift creatures | **Only villages with a restless rift nearby** (the distance is a start value) are visited: its rift creatures are drawn by the village's life ([story.md](story.md): hungry for form). As the one exception to the plot rule they may enter the **unlit** parts of the village ground; the light of the fire and the lanterns stays closed to them (lamp light keeps rift creatures away, 4 m, [combat.md](combat.md) §1.1). They hurt no villager and damage no house; when they come close the villagers go inside and the night stall closes. Chosen over rare restless nights for every village and a few every night |
+| Defending | **They lurk at the edges**: defeating one gives the usual little rift essence ([resources.md §5.2](resources.md)) and raises the reputation at the village it was drawn to; undefended they fall apart at dawn and nothing is lost. Chosen over rift creatures that close the whole village |
+
+### 2.3 Village projects
+
+| Topic | Decision |
+|---|---|
+| Projects | **Village projects in A7.5 with a short list** (more kinds after the alpha release), chosen over no building in villages and a building lot for players: players give matter to a project: **lanterns** (they light the edges, so rift creatures stay out), a **palisade**, a **bridge**, a **well**, and **new houses** from the kind's blueprint set up to the size cap of 12, on lots the village's layout planned from the seed. **A new house brings a new resident**, and **a workshop can bring a specialist with a further service**; this extends the one or two specialists of a generated village (§1.1) |
+| Shared | A project is **shared world state**: every player can give to it, the finished project stands for everyone, and **reputation rises per player** by what they gave |
+
+### 2.4 Looks
+
+| Topic | Decision |
+|---|---|
+| Style per kind | **The house kit plus culture pieces**. The house kit ([base-and-housing.md §7.3](base-and-housing.md), on the build rework's branch until it is merged) and its blueprints also generate the village houses. Each kind uses the kit's wall and roof tiers in a mix and colours of its own (the sketch: forest half-timbered with moss roofs, stone with slate against the cliffs, water on stilts with reed roofs, ash of basalt with ember cracks and shed roofs, frost with snow roofs) and adds **three to five culture pieces** (for instance a root arch, stilts and a boardwalk, a rock portal, an ember lantern, an ice window). The craftsman's service teaches exactly these culture pieces ([resources.md §5.2](resources.md)) |
+| House forms | **A blueprint set per kind**, built from the kit: about six to eight blueprints (a small and a large dwelling, the elder's house, the stall, the workshop, storage, and one culture building of kit and culture pieces such as a stilt hall). The generator picks and places them along the paths by size and roles, as Minecraft assembles its villages; each blueprint is reviewed once. This answers the A4.85 open point "the A7.5 footprint generator". Chosen over generated footprints and a mix of both |
+| Special variants (after the alpha release; frame) | **Pieces of their own per kind besides the kit** (the user's own answer): **rare special villages** (start value: about every fifth village of a kind) **and single special buildings** in normal villages, each from a piece family of its own: igloos in frost villages, tree houses in the swamp (forest kind), cave dwellings in the stone mountains; for water and ash a mix of a raft and stilt village out on a lake, houses behind and beside a waterfall, a village in an extinct crater (volcano craters belong to the ash biome, [world.md](world.md)) and dwellings carved into basalt columns. They come **after the alpha release**; A7.5 builds the kit villages in all five styles |
+
+### 2.5 Names and worlds
+
+| Topic | Decision |
+|---|---|
+| Region names | **Villages name their region**, which answers the A8.5 open point "who names the regions and how": every village has a name from its kind's name list (§1.3); the biome region holding a village carries its name, and where two villages share a large region each part carries the nearer village's name; a region without a village shows its biome's name. The name appears on entering (A8.5, U6 in [visual-finish.md](visual-finish.md)) and on the map once the player has found the village or heard of it (the service "showing places"). Chosen over generated names for every region and names given by players |
+| Existing worlds | **A new world version, as before**: villages come with a new world generator version; earlier worlds are listed as unsupported and left untouched, as with the rifts and caves on 2026-10-09 (`WorldDescriptor` accepts only the current version; CLAUDE.md, saves). Chosen over loading the previous version without villages |
+
+### 2.6 Binding for the build
+
+- **Generation.** Villages are an authoritative generation decision and, like
+  every one, integer-deterministic
+  ([coop-and-servers.md §10.2](coop-and-servers.md)): the cell, the spot, the
+  kind (the surface biome at the village's centre after `BIOME_FORCE`), the
+  size, the paths, the blueprints, the lots for projects, the roles and the
+  villagers derive from the world seed and the village's stable id. Placement
+  keeps clear of landmarks, protected ruins, rift sites, cave entrances and
+  the sealed grove ([dungeons-and-bosses.md](dungeons-and-bosses.md)); a cell
+  without a free spot has no village; the start village is placed first.
+  Nothing is rerolled during streaming, revisit, reconnect or save/load
+  (CLAUDE.md, world data).
+- **Protected area.** A village core protects the village's whole planned
+  layout (houses, paths and the lots for projects) plus a margin (start
+  value) from the start; player plots keep the 4 m separation from it
+  ([base-and-housing.md §7.1](base-and-housing.md)).
+- **Houses.** Village houses are records of the kit's structure layer
+  (integer placements with stable ids, base-and-housing.md §7.3) owned by the
+  village core; rooms, doors and the cutaway work in them as in player
+  houses, so villagers sleep indoors.
+- **Projects.** A contribution is an intent through the host's authority and
+  atomic: the host takes contributions in the order they arrive and accepts
+  at most what a project still lacks; the rest stays with the player, and
+  reputation follows the accepted amount. A finished project builds on its
+  planned lot or spot; its records and the new residents are the village's
+  saved world state (the schema change is asked when it is built).
+- **Night.** The rift creatures' attraction, their way to a village and the
+  light that keeps them out are host rules; the reputation for a defence goes
+  to every participant under the fight rules ([combat.md](combat.md) §1.5).
+- **Performance.** Villages, villagers and the night's rift creatures enter
+  through the shared body entry and keep what
+  [performance.md §8](performance.md) asks of other sessions' work; a large
+  village with its residents is read once in the final performance test.
+
+### 2.7 Open (asked in their package)
+
+The start values (the cell size, the distance to a restless rift, the
+protected margin, the special villages' share), the villages' name lists,
+each kind's mix of tiers and colours, its culture pieces and its blueprint
+set (on mockups and captures), the projects' costs, and after the alpha
+release the special variants' piece families.
