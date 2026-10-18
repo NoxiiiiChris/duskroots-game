@@ -144,6 +144,8 @@ func enter(through: Dictionary) -> bool:
 	var seed := WorldSeed.create(overworld.seed_text)
 	var layout := CaveLayout.create(seed,id,int(through.tier),str(through.get("element","")))
 	if layout==null: return false
+	var origin: Vector3 = through.get("origin",Vector3.ZERO)
+	layout.origin = Vector2(origin.x,origin.z)
 	# The cave's creatures load from the pull on: asked for at the mounting,
 	# the arrival waited 0.9 s for them after the cave was ready (2026-10-14).
 	# The passage keeps them until the cave is left (CreatureLibraries).
