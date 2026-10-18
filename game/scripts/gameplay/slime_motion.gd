@@ -525,6 +525,7 @@ func _advance_own(delta: float) -> void:
 		if step_ms<=0: break
 		var active := hit_window(time_ms)
 		var before := global_position
+		var start_ms := time_ms
 		# Exactly onto the boundary reached: a float sum just short of a pose's
 		# end would show that pose again and make its way twice.
 		time_ms = boundary if step_ms>=boundary-time_ms else time_ms+step_ms
@@ -538,8 +539,11 @@ func _advance_own(delta: float) -> void:
 					register_hit(target)
 					if dead: return
 		if not dead:
+			# An event fires in the one step that crosses it by the boundaries' TIME_EPS (one at the
+			# play's start with its first step), not again where the next tick lands exactly on it.
 			for key: String in events:
-				if is_equal_approx(time_ms,float(events[key])) and key!="anticipation": emit_marker(key)
+				var moment := float(events[key])
+				if key!="anticipation" and (start_ms<moment-TIME_EPS or start_ms==0.0) and time_ms>=moment-TIME_EPS: emit_marker(key)
 			if frame_at(time_ms)!=pose: _pose_sound(frame_at(time_ms))
 		_set_height(float(data.height_px[state][frame_at(time_ms)]))
 

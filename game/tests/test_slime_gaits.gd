@@ -29,6 +29,15 @@ const FOE_SHARE := 0.95
 const FORM_ELEMENTS := ["nature","flame","water","frost","earth","star","moon"]
 ## No element: the plain Slime (every element has its form since 2026-10-09).
 const PLAIN_ELEMENT := ""
+## How far short of each event of an own clip a step ends before the next
+## lands on it (ms): played at the physics rate alone, within TIME_EPS, and
+## beyond it but within is_equal_approx's tolerance (creature-architecture.md 9.2.10).
+const EVENT_GAPS_MS: Array[float] = [0.0,1e-9,1e-4]
+## The rate the events are stepped at: the golden trace's fixed step
+## (trace_creatures.gd, --fixed-fps 60).
+const EVENT_RATE := 60.0
+## Steps a play of an own clip may take before the test gives up on it.
+const EVENT_STEPS_MAX := 200
 var failures: Array[String] = []
 ## Checks made (the full suite reads the summary line, tools/check.py).
 var checks := 0
@@ -245,12 +254,79 @@ func run() -> void:
 		foe.queue_free()
 		await physics_frame
 	await _forms()
+	await _events_once()
 	await _fails_closed()
 	_sounds()
 	_check(looks.missing.is_empty(),"every look the Slimes and their lumps showed is in the catalogue of generated looks (%s)" % looks.named())
 	print("SLIME GAITS: %d checks, %d failures" % [checks,failures.size()])
 	print("SLIME_GAITS %s" % ("PASS" if failures.is_empty() else "FAIL: "+"; ".join(failures)))
 	quit(0 if failures.is_empty() else 1)
+
+## Every event of its own clips (the lunges, the spit) fires once a play,
+## also where a tick's float sum ends just short of it and the next tick's
+## step lands on it exactly (creature-architecture.md 9.2.10); at the
+## trace's rate on the tick that reaches it, and one at the play's start
+## with its first step. A flame Slime's landing, the marker its embers come
+## with (MobDirector), comes once a lunge. Stepped by hand, its mind and its
+## own tick off.
+func _events_once() -> void:
+	var foe := CharacterBody3D.new()
+	root.add_child(foe)
+	foe.global_position = FAR
+	var slime := SlimeMotion.new()
+	root.add_child(slime)
+	var brain := SlimeBrain.new()
+	brain.name = "Brain"
+	slime.add_child(brain)
+	brain.configure(slime,Entity.create("test@embers","slime",1,"flame","hostile",SlimeBrain.BASE_HEALTH),"normal",foe,_ground,7)
+	brain.set_physics_process(false)
+	slime.set_physics_process(false)
+	var fired := {}
+	slime.marker_reached.connect(func(label: String) -> void: fired[label] = int(fired.get(label,0))+1)
+	var library: Dictionary = slime.data
+	# A copy whose first lunge has events at its start (none of the exports has one).
+	var at_start: Dictionary = library.duplicate(true)
+	(at_start.events[SlimeMotion.LUNGES[0]] as Dictionary).merge({"at_start":0.0,"near_start":SlimeMotion.TIME_EPS*0.5})
+	var plays: Array[Dictionary] = []
+	for clip: String in SlimeMotion.LUNGES+[SlimeMotion.SPIT]:
+		for gap: float in EVENT_GAPS_MS: plays.append({"data":library,"clip":clip,"gap":gap,"what":"gap %s ms" % str(gap)})
+	plays.append({"data":at_start,"clip":SlimeMotion.LUNGES[0],"gap":0.0,"what":"events at its start"})
+	var tick := 1.0/EVENT_RATE
+	for play: Dictionary in plays:
+		slime.data = play.data
+		var clip: String = play.clip
+		var gap: float = play.gap
+		var events: Dictionary = slime.data.events[clip]
+		var moments: Array[float] = []
+		for moment: Variant in events.values(): moments.append(float(moment))
+		moments.sort()
+		fired.clear()
+		var fired_on := {}
+		slime.aim = Vector3.LEFT
+		slime.begin(clip)
+		var steps := 0
+		while slime.state==clip and steps<EVENT_STEPS_MAX:
+			steps += 1
+			var step := tick
+			if gap>0.0:
+				for moment: float in moments:
+					if moment-gap-slime.time_ms>SlimeMotion.TIME_EPS:
+						step = minf(step,(moment-gap-slime.time_ms)/1000.0)
+						break
+			slime.advance(step)
+			for label: String in fired:
+				if not fired_on.has(label): fired_on[label] = steps
+		var counts := events.keys().map(func(key: String) -> int: return int(fired.get(key,0)))
+		_check(slime.state!=clip and counts.all(func(count: int) -> bool: return count==1),"events: %s fires each of its events once a play (%s) %s" % [clip,play.what,str(fired)])
+		if is_same(slime.data,library) and gap==0.0:
+			var late := events.keys().filter(func(key: String) -> bool: return key!="anticipation" and int(fired_on.get(key,-1))!=ceili((float(events[key])-SlimeMotion.TIME_EPS)*EVENT_RATE/1000.0))
+			_check(late.is_empty(),"events: %s fires each event on the tick that reaches it (%d Hz) %s" % [clip,int(EVENT_RATE),str(fired_on)])
+		if is_same(slime.data,library) and clip in SlimeMotion.LUNGES:
+			_check(brain.leaves_embers() and int(fired.get(MobDirector.SLIME_LANDING,0))==1,"events: a flame Slime's %s leaves one ember marker a landing (%s)" % [clip,play.what])
+	slime.data = library
+	slime.queue_free()
+	foe.queue_free()
+	await physics_frame
 
 ## A Slime whose look cannot be had (its library failed) is an inert body
 ## and its brain does not start it: no contact, no spawn, no tick (its

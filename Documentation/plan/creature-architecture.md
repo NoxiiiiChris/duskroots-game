@@ -866,7 +866,8 @@ from the frame, 1/96: nothing to fix.)
     less than `TIME_EPS` short of it (`_advance_own`: the next tick's first
     step lands exactly on it again), so a flame Slime leaves two ember
     puddles per landing and `impact` / `active_start` fire twice (seen in
-    the trace on the old code).
+    the trace on the old code). The double marker is fixed in package 5
+    (9.4, user 2026-10-18); the shadow stays as it is.
 
 ### 9.3 Codex's read y and what it changes (2026-10-18, `~/godot-build/readings/2026-10-18-slime/codex_y_out.md`)
 
@@ -942,6 +943,30 @@ release-time aim). Folded in:
   in two clips, poses, facings and size classes, one flashing, lights lit;
   fit, game zoom and one screen pixel a texel; day and night; log
   `~/godot-build/readings/2026-10-18-slime/capture_slime_look.log`).
-- **Next:** the double lunge marker (9.2.10) as its own fix on the user's
-  word (2026-10-18), then the Elementals (pieces led per tick by a leader),
-  then the Ancients.
+- **Package 5, the double lunge marker** (9.2.10, its own fix on the user's
+  word of 2026-10-18): every event of the Slime's library sits on a pose's
+  end, and at 60 Hz a tick's float sum can end 1e-13 short of it; the old
+  `is_equal_approx` test fired the event there, and the next tick's step
+  onto the pose's end fired it again (the stepping takes a pose's end
+  unfiltered). `SlimeMotion._advance_own` now fires an event in the one
+  step that crosses `moment - TIME_EPS`, the boundaries' own epsilon, so
+  each event fires once a play, on the same tick as its first emission
+  before. Codex's read (`codex_marker_out.md`): holds (once a play, the
+  60 Hz ticks 24/36/42/48/66 and 30/60 kept, no consumer wants the
+  duplicate); folded in: an event at a play's start (0 to `TIME_EPS`,
+  none of the exports has one) fires with its first step instead of never,
+  and the test checks the tick. Regression test `test_slime_gaits.gd`
+  `_events_once` (the lunges and the spit at the trace's 60 Hz, on the
+  tick that reaches each event, and with steps ending 1e-9 ms and 1e-4 ms
+  short of each event; a copy with events at a lunge's start; on the old
+  code 21 of its checks fail, among them a doubled `release`, the
+  spit thrown twice): 199 checks.
+  Trace on purpose changed and explained line by line against
+  `baseline_pkg4.txt` (`pkg5_diff.txt`): 87 duplicate markers gone (29
+  lunges, `active_start`, `impact`, `active_end` each), the second ember
+  puddle of the 5 magma landings gone (its ground query and 455 `embers`
+  lines without it), nothing else; A/A identical, and identical again on
+  the code after Codex's read. New baseline
+  `~/godot-build/readings/2026-10-18-slime/baseline_pkg5.txt` (52292 lines).
+- **Next:** the Elementals (pieces led per tick by a leader), then the
+  Ancients.
