@@ -394,14 +394,28 @@ func _fox(index: int, at: Vector3, juvenile: bool, ground: Callable = _step_grou
 	director.foxes[spawn_id] = fox
 	return fox
 
+## The passes' effective values (an unset one is its shader's default). The
+## body pass's texel size is left out: the crack shader reads it only for a
+## ground-depth column scan (column_scan), which these kinds never set.
 func _pass_values(sprite: AnimatedSprite3D) -> String:
 	var values := PackedStringArray()
-	for material: ShaderMaterial in _passes(sprite):
+	var passes := _passes(sprite)
+	for index in range(passes.size()):
+		var material := passes[index]
 		var pass_values := PackedStringArray()
 		for key: String in BEAST_KEYS:
-			if FrameReader.takes(material.shader,key): pass_values.append("%s=%s" % [key,str(material.get_shader_parameter(key))])
+			if index==0 and key=="texel_size" and str(_effective(material,"column_scan")) in ["0","<null>"]: continue
+			if FrameReader.takes(material.shader,key): pass_values.append("%s=%s" % [key,str(_effective(material,key))])
 		values.append(" ".join(pass_values))
 	return " | ".join(values)
+
+## Its value, or the default its shader's own code gives it (as written
+## there; a headless run has no renderer to ask).
+static func _effective(material: ShaderMaterial, key: String) -> Variant:
+	var value: Variant = material.get_shader_parameter(key)
+	if value!=null: return value
+	var found := RegEx.create_from_string("uniform\\s+\\w+\\s+"+key+"\\s*(?::[^=;]*)?=\\s*([^;]+);").search(material.shader.code)
+	return found.get_string(1).strip_edges() if found!=null else null
 
 func _feet_line(feet: ActorFeet) -> String:
 	if feet==null: return "-"

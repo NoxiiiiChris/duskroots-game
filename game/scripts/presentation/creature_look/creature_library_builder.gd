@@ -66,8 +66,13 @@ static func build_library_from(root: String, data: Dictionary, with_backend: Loo
 	result["effects"] = effects
 	return result
 
-## A clip's playback as SpriteAnimationSystem reads it.
+## An animation's playback as SpriteAnimationSystem reads it: a part of a
+## split clip (LookContract.parts_of) its own frames' durations and its loop.
 static func _clip(data: Dictionary, clip: String) -> Dictionary:
+	var parts := LookContract.parts_of(data)
+	if parts.has(clip) and str(parts[clip].clip)!=clip:
+		var durations: Array = data.timing_ms[parts[clip].clip]
+		return {"fps":CLIP_FPS,"loop":bool(parts[clip].loop),"frame_durations_ms":(parts[clip].frames as Array).map(func(index: int) -> Variant: return durations[index])}
 	return {"fps":CLIP_FPS,"loop":bool(data.get("loop",{}).get(clip,true)),"frame_durations_ms":data.get("timing_ms",{}).get(clip,[])}
 
 ## A channel from frames of their own: each pose its frame, an empty pose

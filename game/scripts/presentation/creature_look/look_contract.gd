@@ -51,6 +51,10 @@ const SCHEMA_KEY := "look_schema"
 ## A channel drawn without frames (fire cards: procedural quads): it names no poses.
 const PROCEDURAL := "procedural"
 
+## A clip split into its parts (library.json phases.<clip>.enter and .loop,
+## the fox's rest clips): <clip>_enter plays once, <clip>_loop loops.
+const PHASE_ENTER := "enter"
+const PHASE_LOOP := "loop"
 enum Backend {FRAMES,SHEETS}
 enum Pose {FRAME,EMPTY,SOURCE,INVALID}
 
@@ -64,16 +68,66 @@ static func channels_of(root: String, data: Dictionary) -> Array[Dictionary]:
 		return channels
 	if not data.get("timing_ms") is Dictionary or not data.get("directions") is Array or not data.get("frame_size") is Array: return channels
 	var poses := {}
-	for clip: String in data.timing_ms:
-		var durations: Variant = data.timing_ms[clip]
-		if not durations is Array: continue
+	var parts := parts_of(data)
+	for part: String in parts:
+		var clip: String = parts[part].clip
 		var by_direction := {}
 		for direction: Variant in data.directions:
-			by_direction[str(direction)] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+str(direction)+"/frame_%02d.png" % i)
-		poses[clip] = by_direction
+			by_direction[str(direction)] = (parts[part].frames as Array).map(func(i: int) -> String: return root+clip+"/"+str(direction)+"/frame_%02d.png" % i)
+		poses[part] = by_direction
 	channels.append({"name":BODY,"role":BODY,"canvas":data.frame_size,"pivot":data.get("pivot",[0,0]),
 		"pivot_by_direction":data.get("pivot_by_direction",{}),"ground":OWN_GROUND,"poses":poses})
 	return channels
+
+## The animations a library of today plays, by name: each clip whole, or a
+## clip split by its phases into `<clip>_enter` (once) and `<clip>_loop`
+## (looping): {"clip", "frames" (its source frames), "loop"}. A split whose
+## frames are not whole indices of its clip's frames is left out here and
+## refused by `part_errors`.
+static func parts_of(data: Dictionary) -> Dictionary:
+	var parts := {}
+	var timing: Dictionary = data.get("timing_ms",{}) if data.get("timing_ms") is Dictionary else {}
+	var phases: Dictionary = data.get("phases",{}) if data.get("phases") is Dictionary else {}
+	var loops: Dictionary = data.get("loop",{}) if data.get("loop") is Dictionary else {}
+	for clip: String in timing:
+		if not timing[clip] is Array: continue
+		var count := (timing[clip] as Array).size()
+		var phase: Variant = phases.get(clip)
+		if phase is Dictionary and (phase as Dictionary).has(PHASE_ENTER) and (phase as Dictionary).has(PHASE_LOOP):
+			for key: String in [PHASE_ENTER,PHASE_LOOP]:
+				var frames := _indices(phase[key],count)
+				if not frames.is_empty(): parts[clip+"_"+key] = {"clip":clip,"frames":frames,"loop":key==PHASE_LOOP}
+		else: parts[clip] = {"clip":clip,"frames":range(count),"loop":bool(loops.get(clip,true))}
+	return parts
+
+## Everything wrong with a library's split clips (empty: they hold).
+static func part_errors(data: Dictionary) -> PackedStringArray:
+	var errors := PackedStringArray()
+	var timing: Dictionary = data.get("timing_ms",{}) if data.get("timing_ms") is Dictionary else {}
+	var phases: Dictionary = data.get("phases",{}) if data.get("phases") is Dictionary else {}
+	for clip: String in phases:
+		var phase: Variant = phases[clip]
+		if not (phase is Dictionary and (phase as Dictionary).has(PHASE_ENTER) and (phase as Dictionary).has(PHASE_LOOP)): continue
+		var count := (timing[clip] as Array).size() if timing.get(clip) is Array else 0
+		for key: String in [PHASE_ENTER,PHASE_LOOP]:
+			if _indices(phase[key],count).is_empty(): errors.append("%s: its %s frames %s are no frames of its %d" % [clip,key,str(phase[key]),count])
+	return errors
+
+## Part -> [clip, its source frames] (what a kind reads a part's source frame by).
+static func frame_maps(data: Dictionary) -> Dictionary:
+	var maps := {}
+	var parts := parts_of(data)
+	for part: String in parts: maps[part] = [parts[part].clip,parts[part].frames]
+	return maps
+
+## `value` as whole frame indices below `count`; empty when any is not one.
+static func _indices(value: Variant, count: int) -> Array:
+	if not value is Array or (value as Array).is_empty(): return []
+	var frames := []
+	for entry: Variant in value:
+		if not (entry is int or entry is float) or float(entry)!=floorf(float(entry)) or int(entry)<0 or int(entry)>=count: return []
+		frames.append(int(entry))
+	return frames
 
 ## The channel named `channel_name` ({} when the export has none: missing).
 static func channel(channels: Array[Dictionary], channel_name: String) -> Dictionary:
@@ -114,7 +168,9 @@ static func _source_shape(source: Variant) -> bool:
 static func library_errors(channels: Array[Dictionary], data: Dictionary) -> PackedStringArray:
 	if data.has("channels") and int(data.get(SCHEMA_KEY,0))!=SCHEMA:
 		return PackedStringArray(["channels of contract version %s, not %d" % [str(data.get(SCHEMA_KEY)),SCHEMA]])
-	return channel_errors(channels)
+	var errors := channel_errors(channels)
+	if not data.has("channels"): errors.append_array(part_errors(data))
+	return errors
 
 ## Everything wrong with `channels` (empty: it holds): roles, canvas, pivot,
 ## ground, pose entries, a source that names no frame or names another source.
@@ -195,7 +251,7 @@ static func frame_paths(channels: Array[Dictionary]) -> PackedStringArray:
 ## SpriteFrames (null: failed), the seconds a clip lasts, its channels, the
 ## backend it was built with and why it failed.
 static func load_result(data: Dictionary, frames: SpriteFrames, cycle_seconds: Dictionary, channels: Array[Dictionary], with_backend: Backend, errors: PackedStringArray) -> Dictionary:
-	return {"data":data,"frames":frames,"cycle_seconds":cycle_seconds,"channels":channels,"backend":with_backend,"errors":errors}
+	return {"data":data,"frames":frames,"cycle_seconds":cycle_seconds,"channels":channels,"backend":with_backend,"errors":errors,"frame_maps":frame_maps(data)}
 
 ## Whether a load result can be shown.
 static func loaded(result: Dictionary) -> bool:

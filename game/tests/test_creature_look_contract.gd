@@ -284,6 +284,54 @@ func _seeds() -> void:
 	check(first.sprite.texture!=null and first.sprite.texture.get_image().get_data()==second.sprite.texture.get_image().get_data(),"two puddles at one place show one picture")
 	for node: Node in crowd+[first,second,third]: node.free()
 
+## A clip split by its phases (the fox's rest clips): its parts play their
+## own source frames at their own durations, once and looping; every other
+## clip is itself; a split that names no frames of its clip is refused. The
+## one builder gives the fox what its own builder gave (while that exists).
+func _parts() -> void:
+	var data := {"timing_ms":{"sit":[100,110,120,130,300,310],"walk":[80,80]},"phases":{"sit":{"enter":[0,1,2,3],"loop":[4,5]},"jump":{"apex":2}},"loop":{"walk":false}}
+	var parts := LookContract.parts_of(data)
+	check(parts.keys()==["sit_enter","sit_loop","walk"] and parts.sit_enter.frames==[0,1,2,3] and not parts.sit_enter.loop and parts.sit_loop.frames==[4,5] and parts.sit_loop.loop
+		and parts.walk.frames==[0,1] and not parts.walk.loop,"a split clip becomes its enter and loop parts, the rest stay whole (%s)" % str(parts))
+	check(CreatureLibraryBuilder._clip(data,"sit_loop").frame_durations_ms==[300,310] and not CreatureLibraryBuilder._clip(data,"sit_enter").loop,"a part plays its own frames' durations")
+	check(LookContract.frame_maps(data).sit_loop==["sit",[4,5]] and LookContract.frame_maps(data).walk==["walk",[0,1]],"a part maps to its clip's source frames")
+	check(LookContract.part_errors(data).is_empty(),"a split within its clip holds")
+	for broken: Variant in [[],[4,9],[1.5],["a"],null]:
+		var wrong := data.duplicate(true)
+		wrong.phases.sit.loop = broken
+		check(not LookContract.part_errors(wrong).is_empty() and not LookContract.parts_of(wrong).has("sit_loop"),"a split naming %s is refused" % str(broken))
+	for root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
+		var built := CreatureLibraryBuilder.build_library(root,LookContract.Backend.FRAMES)
+		var old := Fadenfuchs.build_sprite_set(root)
+		var same: bool = LookContract.loaded(built) and built.frame_maps.size()==old.frame_maps.size()
+		for part: String in old.frame_maps:
+			same = same and built.frame_maps.has(part) and built.frame_maps[part][0]==old.frame_maps[part][0] and (built.frame_maps[part][1] as Array).map(func(i: Variant) -> int: return int(i))==(old.frame_maps[part][1] as Array).map(func(i: Variant) -> int: return int(i))
+		same = same and _same_frames(built.frames,old.frames)
+		check(same,"the one builder gives the fox of %s what its own builder gave" % root)
+
+## Whether `frames` hold what `old` held: names, counts, loops, speeds,
+## durations and every frame's pixels.
+func _same_frames(frames: SpriteFrames, old: SpriteFrames) -> bool:
+	if frames==null or old==null: return false
+	var names := Array(old.get_animation_names())
+	names.sort()
+	var new_names := Array(frames.get_animation_names())
+	new_names.sort()
+	if names!=new_names: return false
+	for animation: String in names:
+		if frames.get_frame_count(animation)!=old.get_frame_count(animation) or frames.get_animation_loop(animation)!=old.get_animation_loop(animation) \
+			or not is_equal_approx(frames.get_animation_speed(animation),old.get_animation_speed(animation)): return false
+		for index in range(frames.get_frame_count(animation)):
+			if not is_equal_approx(frames.get_frame_duration(animation,index),old.get_frame_duration(animation,index)): return false
+			if frames.get_frame_texture(animation,index).get_image().get_data()!=old.get_frame_texture(animation,index).get_image().get_data(): return false
+	return true
+
+## The one builder gives the Moosling what its own builder gave (while that exists).
+func _moosling_parity() -> void:
+	var built := CreatureLibraryBuilder.build_library(Moosling.DATA_ROOT,LookContract.Backend.FRAMES)
+	var old: Array = Moosling.build_library(Moosling.DATA_ROOT)
+	check(LookContract.loaded(built) and _same_frames(built.frames,old[1]),"the one builder gives the Moosling what its own builder gave")
+
 func run() -> void:
 	_channels()
 	_poses()
@@ -291,6 +339,8 @@ func run() -> void:
 	await _presenting()
 	_chain()
 	_builder()
+	_parts()
+	_moosling_parity()
 	await _seeds()
 	textures.clear()
 	for i in range(3): await process_frame
