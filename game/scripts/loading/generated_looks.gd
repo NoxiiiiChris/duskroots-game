@@ -60,7 +60,6 @@ const LOOKS: Array[Dictionary] = [
 	{"name":"structure glass","set":{"transparency":BLEND,"texture_filter":NEAREST,"cull_mode":BOTH_SIDES}},
 	{"name":"rift ghost","set":{"shading_mode":UNSHADED,"vertex_color_use_as_albedo":true,"transparency":BLEND,"cull_mode":BOTH_SIDES}},
 	{"name":"rift ghost, seen through","set":{"shading_mode":UNSHADED,"vertex_color_use_as_albedo":true,"transparency":BLEND,"cull_mode":BOTH_SIDES,"no_depth_test":true}},
-	{"name":"web thread","set":{"shading_mode":UNSHADED}},
 	{"name":"cover particles","instanced":true,"set":{"transparency":SCISSOR,"texture_filter":NEAREST,"billboard_mode":PARTICLE,"vertex_color_use_as_albedo":true,"cull_mode":BOTH_SIDES}},
 	{"name":"cover sparks","instanced":true,"set":{"shading_mode":UNSHADED,"transparency":SCISSOR,"texture_filter":NEAREST,"billboard_mode":PARTICLE,"vertex_color_use_as_albedo":true,"cull_mode":BOTH_SIDES}},
 	{"name":"element motes","instanced":true,"set":{"shading_mode":UNSHADED,"texture_filter":NEAREST,"billboard_mode":PARTICLE}},

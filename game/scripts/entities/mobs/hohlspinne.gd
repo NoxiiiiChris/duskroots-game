@@ -116,10 +116,7 @@ func _init() -> void:
 ## It walks only by its gaits: without them in its export it fails closed.
 func _ready() -> void:
 	var mesh := BoxMesh.new()
-	var look := StandardMaterial3D.new()
-	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	look.albedo_color = THREAD_COLOUR
-	mesh.material = look
+	mesh.material = thread_look()
 	thread.mesh = mesh
 	thread.visible = false
 	add_child(thread)
@@ -175,6 +172,14 @@ func _in_light(point: Vector3) -> bool:
 
 func _sees_player() -> bool:
 	return player_distance()<=SIGHT_RADIUS and _player_level()
+
+## Its thread's look: unshaded silk that goes with the Riss-Sog's raster
+## (A4.8, user 2026-10-16: everything drawn in the world); its cave cut is
+## the spider's own, CutawayPieces hides it with its root (WorldPieces).
+static func thread_look() -> ShaderMaterial:
+	var look := WorldPieces.material(null,false,THREAD_COLOUR)
+	look.set_shader_parameter(&"sog_only",true)
+	return look
 
 ## The thread from its spinnerets upward, while it hangs on it.
 func _draw_thread() -> void:

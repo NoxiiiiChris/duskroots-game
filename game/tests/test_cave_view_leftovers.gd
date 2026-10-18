@@ -4,11 +4,11 @@ extends SceneTree
 ##   * the world pieces' shaders cut by piece_discards; a remnant's shards and
 ##     rune, a cave find's shards and a prop's decal, nest and lying quad draw
 ##     with them, and nothing they show is a generated look the catalogue
-##     lacks;
+##     lacks; the Hohlspinne's thread draws with them on the Riss-Sog only;
 ##   * the PixelParticles pool cuts each particle by the height it rose from,
 ##     and the warm-up draws its shader instanced;
 ##   * every creature shader thins on the Riss-Sog (sog_discards), the
-##     player's own, the shadow-only ones and those named in PENDING aside;
+##     player's own and the shadow-only ones aside;
 ##   * CutawayPieces hides a creature whole while its ground is cut away (its
 ##     sun shadow too), holds its sun shadow back beyond the raster's middle,
 ##     hides followed pieces (a find's sign, a damage number) and gives every
@@ -18,10 +18,8 @@ extends SceneTree
 
 const LookWatch := preload("res://tests/look_watch.gd")
 ## Creature shaders that do not thin on the Riss-Sog themselves: the
-## player's figure (RiftPassage draws it in before the raster runs) and
-## the two CreatureLook moves before its merge (their line follows).
+## player's figure (RiftPassage draws it in before the raster runs).
 const PLAYER_SHADERS: Array[String] = ["dr_character_sprite.gdshader","dr_character_occluded.gdshader","dr_character_white_glow.gdshader","dr_character_glow.gdshader"]
-const PENDING: Array[String] = ["dr_creature_crack_glow.gdshader","dr_creature_unlit.gdshader"]
 ## Shadow-only shaders: CreatureLook's sun-shadow twin (SpriteSunShadow)
 ## draws no picture; CutawayPieces holds it back through its layers.
 const SHADOW_ONLY: Array[String] = ["dr_sprite_shadow_twin.gdshader"]
@@ -80,9 +78,9 @@ func _shaders() -> void:
 	check(PixelParticles.SHADER.resource_path in RenderWarmup.INSTANCED,"the warm-up draws the particles' shader instanced")
 	var dir := DirAccess.open(CHARACTER_SHADERS)
 	for file: String in dir.get_files():
-		if not file.ends_with(".gdshader") or file in PLAYER_SHADERS or file in PENDING or file in SHADOW_ONLY: continue
+		if not file.ends_with(".gdshader") or file in PLAYER_SHADERS or file in SHADOW_ONLY: continue
 		var code := FileAccess.get_file_as_string(CHARACTER_SHADERS+"/"+file)
-		check(code.contains(SOG_LINE),"%s thins on the Riss-Sog (or is named as the player's, pending or shadow-only)" % file)
+		check(code.contains(SOG_LINE),"%s thins on the Riss-Sog (or is named as the player's or shadow-only)" % file)
 	for file: String in ["res://art/shaders/fx/dr_fire_fx.gdshader","res://art/shaders/fx/dr_fire_fx_fringe.gdshader"]:
 		check(FileAccess.get_file_as_string(file).contains(SOG_LINE),"%s thins on the Riss-Sog" % file)
 
@@ -119,6 +117,10 @@ func _pieces() -> void:
 	var decal_material := WorldPieces.ground(null,Color.WHITE,Rect2(0.25,0.5,0.25,0.5))
 	check(_is_piece(decal_material,true) and decal_material.get_shader_parameter(&"specular")==WorldPieces.GROUND_SPECULAR,"a prop's ground piece is lit like the ground")
 	check(decal_material.get_shader_parameter(&"uv1_offset")==Vector2(0.25,0.5) and decal_material.get_shader_parameter(&"uv1_scale")==Vector2(0.25,0.5),"a ground piece shows its atlas region")
+	# The Hohlspinne's thread: its cave cut is the spider's (CutawayPieces), the Riss-Sog its own.
+	var thread := Hohlspinne.thread_look()
+	check(_is_piece(thread,false) and bool(thread.get_shader_parameter(&"sog_only")) and thread.get_shader_parameter(&"albedo")==Hohlspinne.THREAD_COLOUR,
+		"the Hohlspinne's thread is an unshaded world piece in its silk colour that goes with the Riss-Sog only")
 	# An interact prompt draws over a rift gate's overlay (user 2026-10-17).
 	var prompt := InteractPrompt.new()
 	check(prompt.icon.render_priority==Material.RENDER_PRIORITY_MAX and prompt.label.render_priority==Material.RENDER_PRIORITY_MAX,
