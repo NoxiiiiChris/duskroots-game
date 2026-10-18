@@ -100,7 +100,7 @@ func play(root: String, clip: String, at: Vector3, toward: Vector3, depth: Depth
 ## trail_step_m of its way, the forms in turn (user 2026-10-17), and where it
 ## breaks the impact and mark of the library `impact_root` on the ground
 ## below, when the ground lies near (over a gorge only its particles show).
-func follow(bolt: ElementBolt, root: String, impact_root: String, heading: Vector3) -> void:
+func follow(bolt: MobProjectile, root: String, impact_root: String, heading: Vector3) -> void:
 	var library := _library(root)
 	if bolt==null or library.is_empty(): return
 	var runtime: Dictionary = library.data.get("runtime",{})
@@ -175,9 +175,9 @@ func _trail(entry: Dictionary, now: Vector3) -> void:
 		left += step
 	entry.left = left
 
-## The bolt of `entry` broke (ElementBolt.retired): its impact and its mark
+## The bolt of `entry` broke (MobProjectile.retired): its impact and its mark
 ## on the ground below the break.
-func _broke(bolt: ElementBolt, entry: Dictionary) -> void:
+func _broke(bolt: MobProjectile, entry: Dictionary) -> void:
 	_end_follow(entry)
 	var library := _library(str(entry.impact))
 	if library.is_empty(): return
@@ -195,7 +195,7 @@ func _end_follow(entry: Dictionary) -> void:
 	# A follow that ends without the break (the bolt freed or hidden) leaves no handler behind.
 	var bolt: Variant = entry.bolt
 	var broke: Callable = entry.get("broke",Callable())
-	if broke.is_valid() and is_instance_valid(bolt) and (bolt as ElementBolt).retired.is_connected(broke): (bolt as ElementBolt).retired.disconnect(broke)
+	if broke.is_valid() and is_instance_valid(bolt) and (bolt as MobProjectile).retired.is_connected(broke): (bolt as MobProjectile).retired.disconnect(broke)
 	# The handler holds the entry: let go of it, so neither keeps the other.
 	entry.erase("broke")
 	var aura: Variant = entry.aura

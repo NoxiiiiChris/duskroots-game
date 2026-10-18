@@ -25,6 +25,14 @@ var element := ""
 var tint := Color.WHITE
 ## Each projectile's form: the target's index (a spec with several forms).
 var form_by_index := true
+## A level flight's own values (a spell's bolt): its heading on the ground
+## plane, range, speed, hit reach and height, and the push of its blow.
+var heading := Vector3.ZERO
+var range_m := 0.0
+var speed := 0.0
+var hit_reach := 0.0
+var hit_height := 0.0
+var push := 0.0
 
 static func make(of_spec: String, by: Node3D, at: Vector3, aimed: Array[Vector3], blow: float, effects: Array, as_name: String, scale: float) -> ProjectileLaunch:
 	var launch := ProjectileLaunch.new()

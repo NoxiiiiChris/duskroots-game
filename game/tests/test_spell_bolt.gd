@@ -83,7 +83,7 @@ func _mob(at: Vector3, kind: GDScript = null) -> CharacterBody3D:
 
 func _clear() -> void:
 	for node: Node in root.get_children():
-		if node is CharacterBody3D or node is ElementBolt or node is StaticBody3D: node.free()
+		if node is CharacterBody3D or node is MobProjectile or node is StaticBody3D: node.free()
 	await physics_frame
 
 func _check_mob_side() -> void:
@@ -163,14 +163,14 @@ func _check_sweep() -> void:
 
 func _check_bolt() -> void:
 	var spec := SpellBook.spec("element_bolt")
-	check(not ElementBolt.available("void") and ElementBolt.root_of("frost")=="res://assets/runtime/spells/bolt_frost/v1/","the bolt's look is per element and an unknown one is not there")
+	check(not BoltSpell.available("void") and BoltSpell.root_of("frost")=="res://assets/runtime/spells/bolt_frost/v1/","the bolt's look is per element and an unknown one is not there")
 	var caster: FakeMob = _mob(Vector3.ZERO)
 	var target: FakeMob = _mob(Vector3(5.0,0.0,0.0))
-	var bolt := ElementBolt.new()
+	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
 	root.add_child(bolt)
 	var retired: Array = []
-	bolt.retired.connect(func(which: ElementBolt) -> void: retired.append(which))
-	bolt.fire(caster,Vector3(0.0,0.55,0.0),Vector3(1.0,0.0,0.0),spec,"flame")
+	bolt.retired.connect(func(which: MobProjectile) -> void: retired.append(which))
+	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(0.0,0.55,0.0),Vector3(1.0,0.0,0.0),"flame"))
 	bolt.set_physics_process(false)
 	check(bolt.hits==MobProjectile.Hits.CREATURES and bolt.element=="flame" and bolt.damage==spec.value("damage") and bolt.effects.size()==1,
 		"a fired bolt strikes creatures with the spell's damage and its element's rider")
@@ -196,7 +196,7 @@ func _check_bolt() -> void:
 	wall.global_position = Vector3(-3.0,0.0,0.0)
 	await physics_frame
 	await physics_frame
-	bolt.fire(caster,Vector3(0.0,0.55,0.0),Vector3(-1.0,0.0,0.0),spec,"frost")
+	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(0.0,0.55,0.0),Vector3(-1.0,0.0,0.0),"frost"))
 	bolt.set_physics_process(false)
 	check(bolt.age==0.0 and bolt.flown==0.0 and bolt.element=="frost","a pooled bolt flies again from the start")
 	ticks = 0
@@ -205,7 +205,7 @@ func _check_bolt() -> void:
 		ticks += 1
 	check(not bolt.visible and bolt.global_position.x>-3.0 and bolt.global_position.x<-2.5,"what is solid stops it")
 	# Nothing in its way: it breaks at its range.
-	bolt.fire(caster,Vector3(0.0,0.55,0.0),Vector3(0.0,0.0,1.0),spec,"water")
+	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(0.0,0.55,0.0),Vector3(0.0,0.0,1.0),"water"))
 	bolt.set_physics_process(false)
 	ticks = 0
 	while bolt.visible and ticks<240:

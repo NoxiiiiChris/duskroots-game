@@ -11,10 +11,23 @@ extends RefCounted
 const FOLDER := "res://data/projectiles/"
 const SCHEMA := 1
 const SHADINGS := {"crack":CreatureLookProfile.Shading.CRACK,"ramp":CreatureLookProfile.Shading.RAMP,"unlit":CreatureLookProfile.Shading.UNLIT}
-const FLIGHTS: Array[String] = ["arc_to_target"]
+## How it flies: to its target on the ground in a throw's arc (the mobs'), or
+## level along a heading, what is solid and the first creature in its swept
+## way ending it, up to a range (a spell's bolt; its speed, range, reach,
+## height and push come with the throw).
+const FLIGHTS: Array[String] = ["arc_to_target","level_sweep"]
+## Whom it hits: the player (every mob's), or creatures (a spell's).
+const SIDES: Array[String] = ["player","creatures"]
 ## Where a throw's ground query starts: the target's height plus
-## MobFooting.HEADROOM, or the world's top (GeneratedWorld.RAY_TOP).
-const GROUND_QUERIES: Array[String] = ["target_headroom","top"]
+## MobFooting.HEADROOM, or the world's top (GeneratedWorld.RAY_TOP); none for
+## a level flight.
+const GROUND_QUERIES: Array[String] = ["target_headroom","top","none"]
+## The placeholder of a root per element (a spell's core of each element).
+const ELEMENT_KEY := "{element}"
+## Trail colours from the element's style (RiftFx.style: core, mid, edge).
+const ELEMENT_STYLE := "element_style"
+## The key of a per-element trail map's particle for any other element.
+const FALLBACK := "fallback"
 ## How it is coloured: as rendered, in its thrower's element (the Slime's
 ## palette ramp), or in the ground's colour where it starts (a key ramp).
 const COLOURINGS: Array[String] = ["fixed","thrower_element","ground_at_start"]
@@ -25,6 +38,7 @@ static var _specs := {}
 static var _refused := {}
 
 var id := ""
+## Its export; with ELEMENT_KEY, one per element (root_for).
 var root := ""
 var pixel_size := 0.0
 var shading := CreatureLookProfile.Shading.UNLIT
@@ -36,12 +50,21 @@ var depth_from_reach := false
 ## Its clips: one, or several forms picked by a throw's form index.
 var forms: Array[String] = []
 var flight := "arc_to_target"
+var hits := "player"
+## It goes back to its caster's pool when it breaks (retired), it is not freed.
+var pooled := false
+## Its light while it flies (what glows gives real light; EffectLights), 0: none.
+var light_range := 0.0
+var light_energy := 0.0
 var speed := 0.0
 var arc := 0.0
 var hit_reach := 0.0
 var hit_height := 0.0
 var ground_query := "top"
 var trail_particle := ""
+## element -> its trail's particle preset (a per-element trail; FALLBACK for the rest).
+var trail_particles := {}
+var trail_from_style := false
 var trail_every := 0.0
 var trail_colours: Array[Color] = []
 var break_weight := 0.0
@@ -77,7 +100,32 @@ static func of(spec_id: String) -> ProjectileSpec:
 
 ## Whether its export exists (a throw of a spec without one makes nothing).
 func available() -> bool:
-	return FragmentMob.library_exists(root)
+	return not per_element() and FragmentMob.library_exists(root)
+
+## Whether it has an export for each element (ELEMENT_KEY in its root).
+func per_element() -> bool:
+	return root.contains(ELEMENT_KEY)
+
+## Its export for `element_id` (its one root when it has no per-element ones).
+func root_for(element_id: String) -> String:
+	return root.replace(ELEMENT_KEY,element_id)
+
+## Whether its export for `element_id` exists (a known element only).
+func available_for(element_id: String) -> bool:
+	if not per_element(): return available()
+	return element_id in Entity.all_elements() and FragmentMob.library_exists(root_for(element_id))
+
+## Its trail's particle preset in `element_id`.
+func trail_for(element_id: String) -> String:
+	if trail_particles.is_empty(): return trail_particle
+	return str(trail_particles.get(element_id,trail_particles.get(FALLBACK,"")))
+
+## Its trail's colours in `element_id`.
+func colours_for(element_id: String) -> Array[Color]:
+	if not trail_from_style: return trail_colours
+	var style := RiftFx.style(element_id)
+	var colours: Array[Color] = [style.core,style.mid,style.edge]
+	return colours
 
 ## The clip of form `index` (wraps round its forms).
 func form(index: int) -> String:
@@ -110,17 +158,40 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	var flies: Dictionary = data.get("flight",{}) if data.get("flight") is Dictionary else {}
 	flight = str(flies.get("model",""))
 	if not FLIGHTS.has(flight): errors.append("flight %s" % flight)
-	speed = _positive(flies,"speed",errors)
+	# A level flight takes its speed, reach and height from its throw.
+	if flight=="arc_to_target":
+		speed = _positive(flies,"speed",errors)
+		hit_reach = _positive(flies,"hit_reach",errors)
+		hit_height = _positive(flies,"hit_height",errors)
 	arc = float(flies.get("arc",0.0))
-	hit_reach = _positive(flies,"hit_reach",errors)
-	hit_height = _positive(flies,"hit_height",errors)
+	hits = str(data.get("hits","player"))
+	if not SIDES.has(hits): errors.append("hits %s" % hits)
+	# A level flight sweeps for creatures only (a spell's bolt).
+	if flight=="level_sweep" and hits!="creatures": errors.append("a level flight hits creatures, not %s" % hits)
+	var pools: Variant = data.get("pooled",false)
+	if pools is bool: pooled = pools
+	else: errors.append("pooled %s" % str(pools))
+	if data.has("light"):
+		var lights: Dictionary = data.light if data.light is Dictionary else {}
+		light_range = _positive(lights,"range",errors)
+		light_energy = _positive(lights,"energy",errors)
 	if depth_from_reach: depth_radius = hit_reach
 	ground_query = str(data.get("ground_query",""))
-	if not GROUND_QUERIES.has(ground_query): errors.append("ground query %s" % ground_query)
+	if not GROUND_QUERIES.has(ground_query) or (ground_query=="none")!=(flight=="level_sweep"): errors.append("ground query %s for flight %s" % [ground_query,flight])
 	var trail: Dictionary = data.get("trail",{}) if data.get("trail") is Dictionary else {}
-	trail_particle = str(trail.get("particle",""))
+	if trail.get("particle") is Dictionary:
+		for key: Variant in trail.particle:
+			trail_particles[str(key)] = str(trail.particle[key])
+			if not PixelParticles.PRESETS.has(trail_particles[str(key)]): errors.append("trail particle %s" % trail_particles[str(key)])
+		if not trail_particles.has(FALLBACK): errors.append("a trail per element without its %s" % FALLBACK)
+	else:
+		trail_particle = str(trail.get("particle",""))
+		if not PixelParticles.PRESETS.has(trail_particle): errors.append("trail particle %s" % trail_particle)
 	trail_every = _positive(trail,"every",errors)
-	for colour: Variant in trail.get("colours",[]):
+	var colours: Variant = trail.get("colours",[])
+	trail_from_style = colours is String and colours==ELEMENT_STYLE
+	if not trail_from_style and not colours is Array: errors.append("trail colours %s" % str(colours))
+	for colour: Variant in (colours if colours is Array else []):
 		if colour is Array and (colour as Array).size()==3: trail_colours.append(Color8(int(colour[0]),int(colour[1]),int(colour[2])))
 		else: errors.append("trail colour %s" % str(colour))
 	var breaks: Dictionary = data.get("break",{}) if data.get("break") is Dictionary else {}
@@ -139,9 +210,9 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	if colouring=="ground_at_start" and ramp_creature.is_empty(): errors.append("a ground colour without its key ramp")
 	element = str(data.get("element",""))
 	if not ELEMENTS.has(element): errors.append("element %s" % element)
-	var hits: Dictionary = data.get("hit",{}) if data.get("hit") is Dictionary else {}
-	damage = float(hits.get("damage",0.0))
-	for entry: Variant in hits.get("status",[]):
+	var blow: Dictionary = data.get("hit",{}) if data.get("hit") is Dictionary else {}
+	damage = float(blow.get("damage",0.0))
+	for entry: Variant in blow.get("status",[]):
 		if entry is Dictionary and entry.has("id") and entry.has("duration") and entry.has("magnitude"): status.append((entry as Dictionary).duplicate())
 		else: errors.append("status %s" % str(entry))
 	return errors

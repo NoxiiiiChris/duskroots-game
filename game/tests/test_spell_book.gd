@@ -230,7 +230,7 @@ func _check_wheel() -> void:
 		"with the switch it offers every spell and every element")
 	check(tool.dial.blocked(ModeWheel.SPELLS,"discharge").is_empty() and tool.dial.blocked(ModeWheel.SPELLS,"earth_thrust").is_empty(),"a built spell is not refused by the wheel")
 	tool.wheel.choose(ModeWheel.SPELLS,"element_bolt")
-	var art := ElementBolt.available(tool.magic.cast_element())
+	var art := BoltSpell.available(tool.magic.cast_element())
 	check(tool.dial.refusal()==("" if art else DuskrootLocale.t("SPELL_NO_ART")),"the use button names a bolt without its look")
 	# A refused cast takes nothing: no look, a body that cannot, a locked mode.
 	var body := FakeBody.new()

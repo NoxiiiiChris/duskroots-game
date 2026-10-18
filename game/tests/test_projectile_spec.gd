@@ -9,7 +9,10 @@ extends SceneTree
 ##    the projectile made, added and launched, in that order; a spec without
 ##    its export throws nothing before any query; forms by the target's index;
 ##    the thrower's element and tint only where the spec takes them;
-##  - a creature throws only what its kind names.
+##  - a creature throws only what its kind names;
+##  - the spell's bolt (element_bolt): one export per known element, a level
+##    flight that asks no ground, hits creatures, pooled, with light and its
+##    element's trail.
 ## Headless: Godot --headless --path game --script res://tests/test_projectile_spec.gd
 
 class StubWorld extends GeneratedWorld:
@@ -56,6 +59,33 @@ func _specs() -> void:
 		check(not ProjectileSpec.new()._read(broken,"ice_shard").is_empty(),"a spec without its %s is refused" % key)
 	check(ProjectileSpec.of("no_such_projectile")==null,"a spec that does not exist is null")
 
+func _bolt() -> void:
+	var bolt := ProjectileSpec.of("element_bolt")
+	check(bolt!=null and bolt.per_element() and bolt.flight=="level_sweep" and bolt.ground_query=="none" and bolt.hits=="creatures" and bolt.pooled,
+		"element bolt: one export per element, a level flight with no ground query, hits creatures, pooled")
+	if bolt==null: return
+	for element_id: String in Entity.all_elements():
+		check(bolt.root_for(element_id)=="res://assets/runtime/spells/bolt_%s/v1/" % element_id and bolt.available_for(element_id),"element bolt: the export of %s" % element_id)
+	check(not bolt.available() and not bolt.available_for("") and not bolt.available_for("no_such_element"),"element bolt: no export without a known element")
+	check(bolt.trail_for("flame")=="embers" and bolt.trail_for("frost")=="rime" and bolt.trail_for("no_such_element")=="sparkle","element bolt: its trail per element, sparkle for the rest")
+	var flame := RiftFx.style("flame")
+	check(bolt.colours_for("flame")==([flame.core,flame.mid,flame.edge] as Array[Color]),"element bolt: its trail in the element's style")
+	check(bolt.light_range>0.0 and bolt.light_energy>0.0,"element bolt: what glows gives real light")
+	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectileSpec.FOLDER+"element_bolt.json"))
+	var asks := good.duplicate(true)
+	asks.ground_query = "top"
+	check(not ProjectileSpec.new()._read(asks,"element_bolt").is_empty(),"a level flight with a ground query is refused")
+	var arc_without := good.duplicate(true)
+	arc_without.flight = {"model":"arc_to_target","speed":1.0,"hit_reach":0.3,"hit_height":0.3}
+	check(not ProjectileSpec.new()._read(arc_without,"element_bolt").is_empty(),"an arc with no ground query is refused")
+	for broken: Array in [["hits","everyone"],["hits","player"],["pooled","false"],["light",{"range":-1.0,"energy":0.9}],["light",{"range":2.4}],
+			["trail",{"particle":{"flame":"embers"},"every":0.04,"colours":"element_style"}],["trail",{"particle":{"flame":"no_such_particle","fallback":"sparkle"},"every":0.04,"colours":"element_style"}],
+			["trail",{"particle":{"fallback":"sparkle"},"every":0.04,"colours":"element_stlye"}]]:
+		var wrong := good.duplicate(true)
+		wrong[broken[0]] = broken[1]
+		check(not ProjectileSpec.new()._read(wrong,"element_bolt").is_empty(),"a bolt with %s %s is refused" % [str(broken[0]),str(broken[1])])
+	check(ProjectileSpec.new()._read(good,"element_bolt").is_empty(),"the bolt's own data reads clean")
+
 func _kinds() -> void:
 	for kind: String in TRAITS:
 		var spec := CreatureSpec.of(kind)
@@ -97,6 +127,9 @@ func _throwing() -> void:
 	world.asked.clear()
 	check(Flinging.throw(parent,world,ProjectileLaunch.make("no_such_projectile",by,Vector3.UP,shard_targets,1.0,[],"x",1.0)).is_empty() and world.asked.is_empty(),
 		"a throw of a spec that cannot be made makes nothing and asks no ground")
+	world.asked.clear()
+	check(Flinging.throw(parent,world,ProjectileLaunch.make("element_bolt",by,Vector3.UP,shard_targets,1.0,[],"x",1.0)).is_empty() and world.asked.is_empty(),
+		"the bolt is not thrown at targets: a throw of it makes nothing and asks no ground")
 	# A creature throws only what its kind names.
 	var beetle := Creature.new()
 	beetle.take_spec("glutkaefer")
@@ -121,6 +154,7 @@ func _throwing() -> void:
 
 func run() -> void:
 	_specs()
+	_bolt()
 	_kinds()
 	await _throwing()
 	print("PROJECTILE SPEC: %d checks, %d failures" % [checks,failures])

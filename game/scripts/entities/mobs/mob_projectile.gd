@@ -9,7 +9,8 @@ extends Node3D
 ## the one particle engine. Each kind of thing flung is data, a
 ## ProjectileSpec (game/data/projectiles; user 2026-10-17): `made` takes one,
 ## and the one throw path (Flinging) makes and launches it. A spell's bolt
-## (ElementBolt) sets its values itself until it is a spec too.
+## is a spec too: it flies level along its heading (`fly`) and goes back to
+## its caster's pool when it breaks (`retired`).
 
 const CLIP := "fly"
 ## The frame pixel of its middle (the profile's frame anchor).
@@ -58,8 +59,17 @@ enum Hits {PLAYER, CREATURES}
 var hits := Hits.PLAYER
 ## The push of its blow on what it hits (m/s; 0: its blow carries none).
 var push := 0.0
-## The spec it was made from (null: a kind that sets its values itself).
+## A pooled one went back to its pool (its spec's `pooled`).
+signal retired(thing: MobProjectile)
+
+## The spec it was made from.
 var spec: ProjectileSpec
+## A level flight's heading, range and way flown so far (`fly`).
+var heading := Vector3.ZERO
+var range_m := 0.0
+var flown := 0.0
+## Its light while it flies (its spec's; EffectLights).
+var light: OmniLight3D
 ## The tint it wears where its spec takes its thrower's colour.
 var tint := Color.WHITE
 ## The key ramp it wears round the ground's colour (from, to; empty: as
@@ -102,7 +112,36 @@ static func made(from_spec: ProjectileSpec, form_index: int = 0, thrower_element
 	thing.break_sound = from_spec.break_sound
 	if from_spec.element=="thrower": thing.element = thrower_element
 	thing.tint = thrower_tint
+	if from_spec.hits=="creatures": thing.hits = Hits.CREATURES
 	return thing
+
+## Sends a level flight (a spell's bolt) of `shot`: from its `from` along
+## its heading, with the shot's speed, range, reach, height, blow and push,
+## in its element's core, trail and light. A pooled one flies again from the
+## start. Add it to the tree first.
+func fly(shot: ProjectileLaunch) -> void:
+	hits = Hits.CREATURES if spec.hits=="creatures" else Hits.PLAYER
+	element = shot.element
+	data_root = spec.root_for(shot.element)
+	pixel_size = spec.pixel_size
+	speed = shot.speed
+	range_m = shot.range_m
+	hit_reach = shot.hit_reach
+	hit_height = shot.hit_height
+	push = shot.push
+	break_weight = spec.break_weight
+	break_reach = spec.break_reach
+	trail_every = spec.trail_every
+	break_scale = spec.break_scale
+	break_strength = spec.break_strength
+	particle = spec.trail_for(shot.element)
+	particle_colours.assign(spec.colours_for(shot.element))
+	heading = Vector3(shot.heading.x,0.0,shot.heading.z).normalized()
+	flown = 0.0
+	visible = true
+	set_physics_process(true)
+	launch(shot.thrower,shot.from,shot.from+heading*range_m,shot.amount,shot.status,shot.blow_name,shot.size)
+	if spec.light_range>0.0 and particle_colours.size()>1: _glow(particle_colours[1])
 
 ## Sets it flying from `from` to `to` (world points; add it to the tree
 ## first). `by` deals the blow of `amount` with `status` (StatusEffects
@@ -198,6 +237,9 @@ func wear(ground: Color) -> void:
 	creature_look.restyle()
 
 func _physics_process(delta: float) -> void:
+	if spec!=null and spec.flight=="level_sweep":
+		_sweep(delta)
+		return
 	age += delta
 	var seconds := origin.distance_to(target)/maxf(speed,0.001)
 	var share := age/seconds if seconds>0.0 else 1.0
@@ -327,9 +369,58 @@ func _finish_break() -> void:
 	if audio!=null and break_sound!=&"": audio.play(break_sound,global_position)
 	_retire()
 
-## It leaves the world (a pooled kind goes back to its pool instead).
+## A level flight's step: what is solid ends its way first (no creature
+## behind a wall is hit), then the first creature in its swept way, then its
+## range.
+func _sweep(delta: float) -> void:
+	age += delta
+	var step := minf(speed*delta,range_m-flown)
+	var from := global_position
+	var next := from+heading*step
+	var solid := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,next,SOLID_MASK))
+	var stop: Vector3 = solid.position if not solid.is_empty() else next
+	var body := _first_creature(from,stop)
+	if body!=null:
+		global_position = from.lerp(stop,_share_to(from,stop,body))
+		_break_on_body(body)
+		return
+	if not solid.is_empty():
+		global_position = stop
+		_break(false)
+		return
+	global_position = next
+	flown += step
+	trail_in -= delta
+	if trail_in<=0.0:
+		trail_in = trail_every
+		_shed(TRAIL_AMOUNT,TRAIL_STRENGTH)
+	if flown>=range_m or age>=MAX_SECONDS: _break(false)
+
+## How far along from `from` to `next` it meets `body` (0..1).
+func _share_to(from: Vector3, next: Vector3, body: Node3D) -> float:
+	var way := Vector2(next.x-from.x,next.z-from.z)
+	if way.length_squared()<=0.0: return 0.0
+	return clampf(Vector2(body.global_position.x-from.x,body.global_position.z-from.z).dot(way)/way.length_squared(),0.0,1.0)
+
+## Its light in `colour` (what glows gives real light; EffectLights).
+func _glow(colour: Color) -> void:
+	if light==null:
+		light = OmniLight3D.new()
+		light.omni_range = spec.light_range
+		light.shadow_enabled = false
+		add_child(light)
+	light.light_color = colour
+	EffectLights.want(light,spec.light_energy)
+
+## It leaves the world, or a pooled one goes back to its pool: hidden, still, dark.
 func _retire() -> void:
-	queue_free()
+	if spec==null or not spec.pooled:
+		queue_free()
+		return
+	if light!=null: EffectLights.want(light,0.0)
+	visible = false
+	set_physics_process(false)
+	retired.emit(self)
 
 func _shed(amount: float, strength: float) -> void:
 	var footfalls := Footfalls.of(self)

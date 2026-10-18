@@ -56,7 +56,7 @@ func _shown(sprites: SpellSprites, clip: String) -> Array[AnimatedSprite3D]:
 
 func _check_data() -> void:
 	for element: String in ELEMENTS:
-		var bolt := _data(ElementBolt.root_of(element))
+		var bolt := _data(BoltSpell.root_of(element))
 		var runtime: Dictionary = bolt.get("runtime",{})
 		var timing: Dictionary = bolt.get("timing_ms",{})
 		var named: Array = (runtime.get("trail_clips",[]) as Array).duplicate()
@@ -114,7 +114,7 @@ func _check_pool() -> void:
 	var lying := _shown(sprites,frost_mark)
 	check(lying.size()==1 and int((lying[0].material_override as ShaderMaterial).get_shader_parameter("depth_mode"))==SpellSprites.Depth.FLAT,"a mark lies flat on the ground")
 	if lying.size()==1: lying[0].animation_finished.emit()
-	var trail := ElementBolt.root_of("frost")
+	var trail := BoltSpell.root_of("frost")
 	var puffs := 0
 	for index in range(SpellSprites.MAX_SPRITES+4):
 		if sprites.play(trail,"trail_a",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT,false): puffs += 1
@@ -154,13 +154,13 @@ func _check_aura_kept() -> void:
 	var world := Node3D.new()
 	root.add_child(world)
 	var sprites := SpellSprites.of(world,CreatureFrameLoader.of(root))
-	var trail := ElementBolt.root_of("frost")
+	var trail := BoltSpell.root_of("frost")
 	for index in range(SpellSprites.MAX_SPRITES): sprites.play(trail,"trail_a",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT,false)
 	var caster := Node3D.new()
 	world.add_child(caster)
-	var bolt := ElementBolt.new()
+	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
 	world.add_child(bolt)
-	bolt.fire(caster,HAND,Vector3.RIGHT,SpellBook.spec("element_bolt"),"frost")
+	bolt.fly(BoltSpell.launch_for(SpellBook.spec("element_bolt"),caster,HAND,Vector3.RIGHT,"frost"))
 	bolt.set_physics_process(false)
 	sprites.follow(bolt,trail,BoltSpell.IMPACT_ROOT % "frost",Vector3.RIGHT)
 	var aura := _shown(sprites,"aura")
@@ -209,12 +209,12 @@ func _check_bolt() -> void:
 	var sprites := SpellSprites.of(world,CreatureFrameLoader.of(root))
 	var caster := Node3D.new()
 	world.add_child(caster)
-	var bolt := ElementBolt.new()
+	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
 	world.add_child(bolt)
 	var spec := SpellBook.spec("element_bolt")
-	bolt.fire(caster,HAND,Vector3.RIGHT,spec,"flame")
+	bolt.fly(BoltSpell.launch_for(spec,caster,HAND,Vector3.RIGHT,"flame"))
 	bolt.set_physics_process(false)
-	sprites.follow(bolt,ElementBolt.root_of("flame"),BoltSpell.IMPACT_ROOT % "flame",Vector3.RIGHT)
+	sprites.follow(bolt,BoltSpell.root_of("flame"),BoltSpell.IMPACT_ROOT % "flame",Vector3.RIGHT)
 	var aura := _shown(sprites,"aura")
 	check(_shown(sprites,"launch").size()==1 and aura.size()==1 and sprites.playing()==2,"a bolt sent off shows its launch and its aura")
 	check(aura.size()==1 and is_equal_approx(aura[0].modulate.a,0.5) and aura[0].alpha_cut==SpriteBase3D.ALPHA_CUT_DISABLED and aura[0].material_override==null,
@@ -224,7 +224,7 @@ func _check_bolt() -> void:
 		bolt._physics_process(FRAME)
 		if bolt.visible: sprites._process(FRAME)
 		ticks += 1
-	var step := float(_data(ElementBolt.root_of("flame")).runtime.trail_step_m)
+	var step := float(_data(BoltSpell.root_of("flame")).runtime.trail_step_m)
 	var expected := floori(spec.value("range_m")/step)
 	var trail := _shown(sprites,"trail_a").size()+_shown(sprites,"trail_b").size()+_shown(sprites,"trail_c").size()
 	check(not bolt.visible and trail>=expected-2 and trail<=expected,"a puff every trail step of its way (%d of %d)" % [trail,expected])
@@ -235,9 +235,9 @@ func _check_bolt() -> void:
 		"where it breaks its impact and mark stand on the ground below")
 	check(hits.size()==1 and (hits[0].material_override as ShaderMaterial).shader==AncientLook.FIRE_SHADER,"the flame's impact burns in the fire pair")
 	# Over no ground (beyond the floor) neither shows.
-	bolt.fire(caster,Vector3(40.0,0.7,0.0),Vector3.RIGHT,spec,"frost")
+	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(40.0,0.7,0.0),Vector3.RIGHT,"frost"))
 	bolt.set_physics_process(false)
-	sprites.follow(bolt,ElementBolt.root_of("frost"),BoltSpell.IMPACT_ROOT % "frost",Vector3.RIGHT)
+	sprites.follow(bolt,BoltSpell.root_of("frost"),BoltSpell.IMPACT_ROOT % "frost",Vector3.RIGHT)
 	ticks = 0
 	while bolt.visible and ticks<240:
 		bolt._physics_process(FRAME)

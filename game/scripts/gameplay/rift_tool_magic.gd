@@ -25,7 +25,7 @@ var tool: RiftTool
 ## What casting shows beside the body.
 var fx := SpellFx.new()
 ## This caster's bolts (BoltSpell keeps them).
-var bolts: Array[ElementBolt] = []
+var bolts: Array[MobProjectile] = []
 ## The libraries the tool owns for its spells now, one per role
 ## (CreatureLibraries): role -> library root.
 var libraries: Dictionary = {}

@@ -68,6 +68,14 @@ const FOE_SALVO := 7.5
 const FOE_NEAR := 1.6
 const VEIN_M := 1.2
 const SPIT_SHARE := 0.4
+## The bolt scenario: the old bolt's class (before it became a spec), where it
+## leaves the hand, the creature it is fired at, and its shots by tick:
+## [heading, element].
+const OLD_BOLT := "res://scripts/entities/spells/element_bolt.gd"
+const BOLT_FROM := Vector3(0.0,0.55,0.0)
+const BOLT_TARGET_M := 5.0
+const BOLT_SECONDS := 3.0
+const BOLT_SHOTS := {5:[Vector3(1.0,0.0,0.0),"flame"],60:[Vector3(0.0,0.0,1.0),"frost"],120:[Vector3(-1.0,0.0,0.0),"water"]}
 ## The kinds traced with two individuals each.
 const KINDS: Array[String] = ["glutkaefer","kieselmolch","eisschnepfe","erzknacker","hohlspinne"]
 
@@ -187,7 +195,7 @@ func _slime_line(brain: SlimeBrain) -> String:
 		slime.facing,str(brain.entity.health)]
 
 ## The spec a thing flung was made from (the classes before the specs by their id).
-const SPEC_OF_CLASS := {"IceShard":"ice_shard","RockSplinter":"rock_splinter","WebLump":"web_lump","GelLump":"gel_lump"}
+const SPEC_OF_CLASS := {"IceShard":"ice_shard","RockSplinter":"rock_splinter","WebLump":"web_lump","GelLump":"gel_lump","ElementBolt":"element_bolt"}
 
 static func _kind_of(node: Node) -> String:
 	var spec: Variant = node.get("spec")
@@ -207,6 +215,36 @@ func _flung() -> Array[MobProjectile]:
 		for child: Node in parent.get_children():
 			if child is MobProjectile and not child.is_queued_for_deletion(): found.append(child)
 	return found
+
+## A spell's bolt, the old class or the spec (whichever this commit has),
+## fired by the player along `heading` in `element`, pooled: one bolt flies
+## three times.
+## The bolt scenario found neither the spec nor the old class (the run fails).
+var bolt_refused := false
+
+func _bolt() -> Node3D:
+	var spec := ProjectileSpec.of("element_bolt")
+	if spec==null and not ResourceLoader.exists(OLD_BOLT): return null
+	var bolt: Node3D = load(OLD_BOLT).new() if spec==null else MobProjectile.made(spec)
+	root.add_child(bolt)
+	bolt.visible = false
+	bolt.set_physics_process(false)
+	return bolt
+
+func _fire(bolt: Node3D, heading: Vector3, element: String) -> void:
+	var spell := SpellBook.spec("element_bolt")
+	if ProjectileSpec.of("element_bolt")==null: bolt.call("fire",foe,BOLT_FROM,heading,spell,element)
+	else: bolt.call("fly",Callable(BoltSpell,"launch_for").call(spell,foe,BOLT_FROM,heading,element))
+	log.append("fired %s %s" % [element,str(heading)])
+
+## Before its first shot only the pool's state: a resting bolt's values are
+## the old class's defaults or its spec's, both overwritten when it flies.
+## (A recording made before this rule is compared after its resting lines
+## are cut to "bolt visible=false physics=false resting".)
+func _bolt_line(bolt: Node3D, fired: bool) -> String:
+	if not fired: return "bolt visible=%s physics=%s resting" % [str(bolt.visible),str(bolt.is_physics_processing())]
+	return "bolt visible=%s physics=%s flown=%s lights=%d %s" % [str(bolt.visible),str(bolt.is_physics_processing()),str(bolt.get("flown")),EffectLights.shown(),
+		_flung_line(bolt as MobProjectile)]
 
 func _scenario(kind: String) -> void:
 	log.append("scenario %s" % kind)
@@ -238,13 +276,30 @@ func _scenario(kind: String) -> void:
 			beetle.set_state("feed")
 		"slime"+PROVOKED:
 			brain = _slime()
+		"bolt":
+			mobs.append(_spawn("glutkaefer",0))
+			mobs[0].global_position = Vector3(BOLT_TARGET_M,0.0,0.0)
 		_:
 			mobs.append(_spawn(kind,0))
 			mobs.append(_spawn(kind,1))
 	var seconds_total := SLIME_SECONDS if brain!=null else (PROVOKED_SECONDS if provoked else SECONDS)
+	var bolt: Node3D = _bolt() if kind=="bolt" else null
+	if kind=="bolt" and bolt==null:
+		log.append("bolt refused: neither the spec element_bolt nor %s" % OLD_BOLT)
+		push_error("TRACE_CREATURES: the bolt scenario has neither the spec element_bolt nor the old class")
+		bolt_refused = true
+		seconds_total = 0.0
+	var bolt_fired := false
+	if bolt!=null: seconds_total = BOLT_SECONDS
 	for tick in range(int(seconds_total*Engine.physics_ticks_per_second)):
 		var seconds := float(tick)/float(Engine.physics_ticks_per_second)
-		if provoked:
+		if bolt!=null:
+			foe.global_position = Vector3.ZERO
+			var heading: Variant = BOLT_SHOTS.get(tick)
+			if heading!=null:
+				_fire(bolt,heading[0],heading[1])
+				bolt_fired = true
+		elif provoked:
 			if kind=="erzknacker"+PROVOKED and tick==int(DISTURB_AT*Engine.physics_ticks_per_second): (mobs[0] as Erzknacker).disturb((mobs[0] as Erzknacker).vein_at)
 			if brain!=null and tick==int(DISTURB_AT*Engine.physics_ticks_per_second):
 				foe.global_position = brain.motion.global_position-east*lerpf(SlimeBrain.SPIT_NEAR,SlimeBrain.SPIT_FAR,SPIT_SHARE)*brain.reach()
@@ -254,7 +309,7 @@ func _scenario(kind: String) -> void:
 		else:
 			var centre: Vector3 = mobs[0].home if not mobs.is_empty() and is_instance_valid(mobs[0]) else (brain.motion.global_position if brain!=null and is_instance_valid(brain.motion) else Vector3.ZERO)
 			foe.global_position = centre+Vector3(cos(seconds*CIRCLE_RATE),0.0,sin(seconds*CIRCLE_RATE))*(CIRCLE_M+maxf(0.0,4.0-seconds))
-		if not provoked and not mobs.is_empty() and is_instance_valid(mobs[0]) and mobs[0].alive():
+		if bolt==null and not provoked and not mobs.is_empty() and is_instance_valid(mobs[0]) and mobs[0].alive():
 			if tick==int(HIT_AT*Engine.physics_ticks_per_second): log.append("hit %s" % str(mobs[0].take_hit(HIT_DAMAGE,foe.global_position,"",HIT_PUSH,foe)))
 			if tick==int(FLINCH_AT*Engine.physics_ticks_per_second): log.append("flinch %s" % str(mobs[0].take_hit(HIT_DAMAGE,other.global_position,"",HIT_PUSH,other)))
 			if tick==int(DEATH_AT*Engine.physics_ticks_per_second): log.append("death %s" % str(mobs[0].take_hit(1.0e6,foe.global_position,"",HIT_PUSH,foe)))
@@ -265,6 +320,8 @@ func _scenario(kind: String) -> void:
 			if is_instance_valid(mob): log.append(_mob_line(mob))
 		if brain!=null and is_instance_valid(brain) and is_instance_valid(brain.motion): log.append(_slime_line(brain))
 		for thing: MobProjectile in _flung(): log.append(_flung_line(thing))
+		if bolt!=null: log.append(_bolt_line(bolt,bolt_fired))
+	if bolt!=null: bolt.free()
 	# The clean-up a world left or a director cleared runs.
 	director.clear()
 	await process_frame
@@ -307,7 +364,7 @@ func run() -> void:
 	director.add_child(director.fragments)
 	director.fragments.configure(director)
 	var traced := 0
-	for kind: String in KINDS+["glimmfalter","slime","eisschnepfe"+PROVOKED,"erzknacker"+PROVOKED,"slime"+PROVOKED]:
+	for kind: String in KINDS+["glimmfalter","slime","eisschnepfe"+PROVOKED,"erzknacker"+PROVOKED,"slime"+PROVOKED,"bolt"]:
 		if not only.is_empty() and kind!=only: continue
 		traced += 1
 		await _scenario(kind)
@@ -335,4 +392,4 @@ func run() -> void:
 			print("  now:    %s" % (log[at] if at<log.size() else "<end>"))
 		print("TRACE_CREATURES %s" % ("FAIL" if failed else "PASS: identical to "+compare))
 	world.free()
-	quit(1 if failed else 0)
+	quit(1 if failed or bolt_refused else 0)
