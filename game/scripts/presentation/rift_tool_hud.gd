@@ -37,8 +37,13 @@ func configure(owner_tool: RiftTool) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
+## Whether the tool belongs to the open world: a tool outside the tree is a
+## parked or closing world's (ModeWheelHud.live), and nothing of it is drawn.
+func live() -> bool:
+	return tool!=null and is_instance_valid(tool) and tool.is_inside_tree()
+
 func _process(_delta: float) -> void:
-	visible = tool!=null and is_instance_valid(tool) and (tool.visible or not tool.lore_card.is_empty())
+	visible = live() and (tool.visible or not tool.lore_card.is_empty())
 	if not visible: return
 	_pixel = DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size)
 	queue_redraw()
@@ -47,7 +52,7 @@ func _text(at: Vector2, value: String, align: int, width: float, size: float, co
 	RiftUiArt.text(self,font,at,value,align,width,size,colour,float(_pixel))
 
 func _draw() -> void:
-	if tool==null: return
+	if not live(): return
 	var p := float(_pixel)
 	var screen := Vector2(DuskrootUiScale.render_size(get_viewport()))/p
 	draw_set_transform(Vector2.ZERO,0.0,Vector2(p,p))
