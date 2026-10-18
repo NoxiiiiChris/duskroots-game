@@ -26,6 +26,8 @@ var clearings: Array = []
 ## Columns solid props block (count per column) and per chunk key.
 var _prop_columns := {}
 var _chunk_props := {}
+## A cave's warden chamber, planned once per cave: {cave, of: CaveChamber.of}.
+var _chamber := {}
 ## Dissolvable props and rift remnants (A3): key -> {key, node, prop, chunk,
 ## columns, remnant, and for an ore vein its yield}; column -> keys standing
 ## on it; chunk key -> keys.
@@ -97,9 +99,11 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 		_chunk_keys[key] = []
 		_forget_touch(key)
 	var chunk := Vector2i(coord.x,coord.y)
-	# A cave's rock carries none of the overworld's props, only its finds.
+	# A cave's rock carries none of the overworld's props, only its finds and
+	# its warden chamber's pillars.
 	if world.cave!=null:
 		_place_finds(body,key,chunk,only)
+		if only.is_empty(): _place_pillars(body,key,chunk)
 		return
 	var ruins: Array[Dictionary] = []
 	var sites: Array[Vector2] = []
@@ -213,6 +217,42 @@ func _place_finds(body: StaticBody3D, key: String, chunk: Vector2i, only: Dictio
 			if str(find.kind)!=CaveFinds.ORE: return
 			_register_prop(key,{"key":find_key,"node":node,"prop":{"category":CaveFinds.ORE},"chunk":chunk,"columns":[column],
 				"remnant":{},"yield":{str(find.ore):int(find.units)}}))
+
+## The pillars of a cave's warden chamber (CaveChamber) that stand on this
+## chunk, on the ground as it is: protected like ruins (they block the
+## columns under them and never dissolve; user 2026-10-16), none under a
+## plate.
+func _place_pillars(body: StaticBody3D, key: String, chunk: Vector2i) -> void:
+	if world.finds==null: return
+	if _chamber.is_empty() or _chamber.get("cave")!=world.cave: _chamber = {"cave":world.cave,"of":CaveChamber.of(world.runtime.seed,world.finds)}
+	var chamber: Dictionary = _chamber.of
+	var pillars: Array = chamber.get("pillars",[])
+	for index in range(pillars.size()):
+		var spot: Vector2 = pillars[index]
+		if CaveChamber.chunk_of(spot)!=chunk: continue
+		world.queue_job("prop",key,func() -> void:
+			var column := TerrainEdits.column_at(spot.x,spot.y)
+			if not world.structures.plate_levels(column).is_empty(): return
+			var node := CavePillarLook.build(Vector3(spot.x,float(world.authority.height(column))*TerrainEdits.STEP_METRES,spot.y)-body.global_position,index)
+			body.add_child(node)
+			_claim_disc(key,spot,CaveChamber.PILLAR_RADIUS))
+
+## Blocks the columns a disc of `radius` round `centre` touches for edits,
+## as a prop of chunk `key`; returns them.
+func _claim_disc(key: String, centre: Vector2, radius: float) -> Array:
+	var claimed := []
+	var low := TerrainEdits.column_at(centre.x-radius,centre.y-radius)
+	var high := TerrainEdits.column_at(centre.x+radius,centre.y+radius)
+	for y in range(low.y,high.y+1):
+		for x in range(low.x,high.x+1):
+			var corner := Vector2(x,y)*TerrainEdits.COLUMN_METRES
+			var nearest := Vector2(clampf(centre.x,corner.x,corner.x+TerrainEdits.COLUMN_METRES),clampf(centre.y,corner.y,corner.y+TerrainEdits.COLUMN_METRES))
+			if nearest.distance_to(centre)>=radius: continue
+			var column := Vector2i(x,y)
+			_prop_columns[column] = int(_prop_columns.get(column,0))+1
+			_chunk_props[key].append(column)
+			claimed.append(column)
+	return claimed
 
 ## The terrain hit under (x, z) where something may stand on this chunk:
 ## open ground outside the clearings, on the chunk's own body and, with
@@ -330,19 +370,7 @@ func _claim_prop_columns(key: String, candidate: Dictionary) -> Array:
 	radius = maxf(radius,MIN_PROP_RADIUS)
 	var offset := WorldPropScatter.footprint_offset(prop,candidate.flip)
 	var shift := Vector3(offset.x,0.0,offset.y).rotated(Vector3.UP,CardinalFacing.SCREEN_YAW)
-	var centre := Vector2(candidate.x+shift.x,candidate.z+shift.z)
-	var low := TerrainEdits.column_at(centre.x-radius,centre.y-radius)
-	var high := TerrainEdits.column_at(centre.x+radius,centre.y+radius)
-	for y in range(low.y,high.y+1):
-		for x in range(low.x,high.x+1):
-			var corner := Vector2(x,y)*TerrainEdits.COLUMN_METRES
-			var nearest := Vector2(clampf(centre.x,corner.x,corner.x+TerrainEdits.COLUMN_METRES),clampf(centre.y,corner.y,corner.y+TerrainEdits.COLUMN_METRES))
-			if nearest.distance_to(centre)>=radius: continue
-			var column := Vector2i(x,y)
-			_prop_columns[column] = int(_prop_columns.get(column,0))+1
-			_chunk_props[key].append(column)
-			claimed.append(column)
-	return claimed
+	return _claim_disc(key,Vector2(candidate.x+shift.x,candidate.z+shift.z),radius)
 
 ## Notes a placed prop a passing body touches (WorldPropScatter.touch_of).
 func _note_touch(chunk_key: String, node: Node3D, prop: Dictionary) -> void:

@@ -70,6 +70,8 @@ static func build(find: Dictionary) -> Node3D:
 	var sprite := RiftFx._shard_sprite(shards,colours)
 	# What does not glow is seen by the light that falls on it.
 	sprite.shaded = float(find.light)<=0.0
+	# It goes with the cave view and the Riss-Sog as one piece (WorldPieces).
+	WorldPieces.dress(sprite)
 	sprite.scale = Vector3.ONE*SCALE
 	root.add_child(sprite)
 	var sign := Label3D.new()
@@ -86,6 +88,8 @@ static func build(find: Dictionary) -> Node3D:
 	sign.text = DuskrootLocale.t(name_key(find))
 	sign.position.y = SIGN_HEIGHT
 	root.add_child(sign)
+	# A label has no shader to cut it: it goes whole with its find's ground.
+	CutawayPieces.follow(sign,root)
 	if float(find.light)>0.0:
 		var light := OmniLight3D.new()
 		light.name = "Glow"

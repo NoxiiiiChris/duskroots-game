@@ -5,7 +5,10 @@ extends Node3D
 ## simulated on the CPU (a few hundred live particles cost well under 1 ms).
 ## Sizes are whole texels (1/32 m) and shrink in steps; positions snap to the
 ## texel grid, so particles read as pixel art. Opaque, unshaded, no shadows:
-## no sorting, cheap in the Compatibility renderer.
+## no sorting, cheap in the Compatibility renderer. Each particle goes with
+## the cave view and the Riss-Sog as one piece with the ground it rose from
+## (SHADER; user 2026-10-16): its custom data holds the height it was
+## emitted at.
 ## Use: emit(preset, position, colours[, amount scale, direction]). Presets
 ## live in PRESETS (chunks, dust, place, sparkle, footstep, stomp, splash, embers,
 ## rime, ripple, wake, trail_ring, bow, displace, crust); new
@@ -13,6 +16,7 @@ extends Node3D
 
 const MAX_PARTICLES := 1536
 const TEXEL := 1.0/32.0
+const SHADER := preload("res://art/shaders/world/dr_world_pixel_particles.gdshader")
 ## count, speed [min, max], up [min, max], gravity (m/s², negative floats
 ## up), drag (1/s), life [min, max] s, size [min, max] texels, shade:
 ## brighten (+) or darken (-); optional: spread (share of the speed thrown
@@ -60,26 +64,27 @@ var _size := PackedFloat32Array()
 var _gravity := PackedFloat32Array()
 var _drag := PackedFloat32Array()
 var _colour := PackedColorArray()
+## The height each particle was emitted at (its foot's, for the views).
+var _ground := PackedFloat32Array()
 var _random := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	name = "PixelParticles"
 	top_level = true
 	for array: Variant in [_position,_velocity]: (array as Variant).resize(MAX_PARTICLES)
-	for array: Variant in [_life,_span,_size,_gravity,_drag]: (array as Variant).resize(MAX_PARTICLES)
+	for array: Variant in [_life,_span,_size,_gravity,_drag,_ground]: (array as Variant).resize(MAX_PARTICLES)
 	_colour.resize(MAX_PARTICLES)
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
+	multimesh.use_custom_data = true
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	multimesh.mesh = quad
 	multimesh.instance_count = MAX_PARTICLES
 	multimesh.visible_instance_count = 0
-	var look := StandardMaterial3D.new()
-	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	look.vertex_color_use_as_albedo = true
-	look.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var look := ShaderMaterial.new()
+	look.shader = SHADER
 	quad.material = look
 	var node := MultiMeshInstance3D.new()
 	node.name = "Pool"
@@ -105,6 +110,7 @@ func emit(preset: String, at: Vector3, colours: Array, scale: float = 1.0, direc
 		var speed := _random.randf_range(spec.speed[0],spec.speed[1])
 		var flat := Vector3(cos(angle),0.0,sin(angle))*speed*float(spec.get("spread",1.0))+direction*speed
 		var jitter := float(spec.get("jitter",JITTER))
+		_ground[k] = at.y
 		_position[k] = at+Vector3(_random.randf_range(-jitter,jitter),_random.randf_range(0.0,0.08) if jitter>=JITTER else 0.0,_random.randf_range(-jitter,jitter))
 		_velocity[k] = flat+Vector3.UP*_random.randf_range(spec.up[0],spec.up[1])
 		_span[k] = _random.randf_range(spec.life[0],spec.life[1])*strength
@@ -139,6 +145,7 @@ func _process(delta: float) -> void:
 		var at := (_position[k]/TEXEL).floor()*TEXEL
 		multimesh.set_instance_transform(k,Transform3D(basis.scaled(Vector3.ONE*texels*TEXEL),at))
 		multimesh.set_instance_color(k,_colour[k])
+		multimesh.set_instance_custom_data(k,Color(_ground[k],0.0,0.0,0.0))
 		k += 1
 	multimesh.visible_instance_count = active
 
@@ -154,3 +161,4 @@ func _kill(k: int) -> void:
 	_gravity[k] = _gravity[active]
 	_drag[k] = _drag[active]
 	_colour[k] = _colour[active]
+	_ground[k] = _ground[active]

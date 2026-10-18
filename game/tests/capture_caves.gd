@@ -18,7 +18,10 @@ extends SceneTree
 ## With --finds only the cave's finds are shot (CaveFinds): the player
 ## stands beside one find of each ore and kind the cave holds.
 ##   find_<ore or kind>
-## Usage: Godot --path game --script res://tests/capture_caves.gd -- [--tier=0|1|2] [--mount=ground|wall] [--biome=<biome>] [--tag=<name>] [--memory=1,2,4] [--finds]
+## With --pieces the creatures stay in the picture and rift remnants and
+## pixel particles stand round the rift at PIECE_RINGS, so the passage's
+## shots show them going with the Riss-Sog (A4.8, user 2026-10-16).
+## Usage: Godot --path game --script res://tests/capture_caves.gd -- [--tier=0|1|2] [--mount=ground|wall] [--biome=<biome>] [--tag=<name>] [--memory=1,2,4] [--finds] [--pieces]
 ## Writes artifacts/caves/<tag>_<shot>.png (1280x800).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
@@ -45,10 +48,19 @@ const FIND_STAND := 1.6
 const FIND_ZOOM := 9.0
 ## Looks at a find's place until its ground is there.
 const FIND_VISITS := 20
+## --pieces: remnants this far (m) from the rift, on the screen's left and
+## right, and the particles' colours and preset, emitted every frame there.
+const PIECE_RINGS: Array[float] = [4.0,8.0,12.0,16.0]
+const PIECE_COLOURS: Array[Color] = [Color("f6e7b8"),Color("8fe07a")]
+const PIECE_PARTICLES := "sparkle"
+## Height (m) over the rift the ground under a piece is searched from.
+const PIECE_RAY_LIFT := 40.0
 
 var app: Node
 var directory := ""
 var tag := "cave"
+## --pieces: the ground points round the rift where particles rise.
+var piece_spots: Array[Vector3] = []
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -59,12 +71,14 @@ func run() -> void:
 	var memory := PackedFloat64Array()
 	var biome := "grass"
 	var finds := false
+	var pieces := false
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--tier="): tier = int(argument.trim_prefix("--tier="))
 		elif argument.begins_with("--mount="): mount = argument.trim_prefix("--mount=")
 		elif argument.begins_with("--biome="): biome = argument.trim_prefix("--biome=")
 		elif argument.begins_with("--tag="): tag = argument.trim_prefix("--tag=")
 		elif argument=="--finds": finds = true
+		elif argument=="--pieces": pieces = true
 		elif argument.begins_with("--memory="): memory = argument.trim_prefix("--memory=").split_floats(",")
 	root.size = VIEWPORT
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
@@ -82,7 +96,7 @@ func run() -> void:
 	app.player.controls_enabled = false
 	for node: Variant in [app.hud,app.tool_hud,app.tool]:
 		if node!=null: node.hide()
-	if app.mobs!=null: app.mobs.visible = false
+	if app.mobs!=null and not pieces: app.mobs.visible = false
 	var world: GeneratedWorld = app.world_root
 	var rift := _find(world.runtime.generator,app.player.position,tier,mount)
 	if rift.is_empty():
@@ -98,6 +112,7 @@ func run() -> void:
 	# where the rift lies low.
 	await _visit({"centre":Vector2(origin.x+side.x,origin.z+side.z),"level":foot/CaveLayout.STEP})
 	app.focus = app.player.position
+	if pieces: _place_pieces(world,origin)
 	var passage := memory.is_empty() and not finds
 	if passage:
 		await _shoot("rift_day")
@@ -236,10 +251,25 @@ func _visit(room: Dictionary) -> void:
 	app.player.set_physics_process(true)
 
 ## Shoots the running Riss-Sog at SOG_SHOTS while the spaces are in `state`.
+## --pieces: remnants round the rift on the screen's left and right.
+func _place_pieces(world: GeneratedWorld, rift: Vector3) -> void:
+	for side: Vector2 in [Vector2.LEFT,Vector2.RIGHT]:
+		var way := CardinalFacing.screen_to_world(side)
+		for index in range(PIECE_RINGS.size()):
+			var at := rift+Vector3(way.x,0.0,way.z).normalized()*PIECE_RINGS[index]
+			var hit := world.terrain_ray(at.x,at.z,RID(),rift.y+PIECE_RAY_LIFT)
+			if hit.is_empty(): continue
+			var remnant := RiftFx.make_remnant("cache",index+1,"earth")
+			world.add_child(remnant)
+			remnant.global_position = hit.position
+			piece_spots.append(hit.position)
+
 func _sog(shot: String, state: int) -> void:
 	var started := Time.get_ticks_msec()
 	for index in range(SOG_SHOTS.size()):
-		while app.spaces._state==state and (Time.get_ticks_msec()-started)/1000.0<float(SOG_SHOTS[index]): await process_frame
+		while app.spaces._state==state and (Time.get_ticks_msec()-started)/1000.0<float(SOG_SHOTS[index]):
+			for spot: Vector3 in piece_spots: app.particles.emit(PIECE_PARTICLES,spot,PIECE_COLOURS)
+			await process_frame
 		if app.spaces._state!=state: return
 		await _save("%s_%d" % [shot,index+1])
 

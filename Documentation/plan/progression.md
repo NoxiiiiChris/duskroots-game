@@ -131,11 +131,56 @@ schema with the A6 balancing (the player record has exactly five keys and
 stores no points or nodes: ask before any change); the merge into main.
 
 Open from §6.1 (ask the user): what a lens's "amplified" does in numbers, the respec
-price, the deed per ring and the values of every stage, the fight-mode
-radial in detail (how the four focus forms and the four spell slots share
-it, and whether building spells such as the Rift Bridge are cast from it
-too), the attack chains per focus form, and the confirmation of each node
-and spell on the prototype (A6). Note for A6: "stairs, ramp, wall, pillar"
+price, the deed per ring and the values of every stage, whether building
+spells such as the Rift Bridge are cast in a fight too, and the
+confirmation of each node and spell on the prototype (A6). Decided in
+[combat.md](combat.md) (user 2026-10-17): the attack chains per focus form
+(in rhythm, a finisher socket per form), how forms and spells share the
+fight (keys 1 to 4 cast the equipped spells in Kampf, right click holds the
+Rissschild) and the fists as a fifth entry beside the four forms. Note for A6: "stairs, ramp, wall, pillar"
 are **discovered** shapes (§5.1), not tree unlocks; the tree's Shape branch
 carries reach, lasso size, new templates, plate span and layered strokes
 instead.
+
+### 6.3 Concept workshop decisions (user 2026-10-17)
+
+Decided in question rounds of the concept workshop and checked by Codex
+(`gpt-6.1-sol`) before they were written down. Values are start values for
+the A6 balancing; the prototype's nodes, deeds and imprints stay start values
+to be confirmed on the prototype (§6.1).
+
+| Topic | Decision |
+|---|---|
+| What a level gives | Besides a tree point every second level (kept), **each level raises health and rift energy a little** (start value +1 % per level), and levels unlock steps such as the plot's core stages. The user picked this over "points and unlocks only" |
+| Exploring XP | **New places**: the first entry of a biome, special places (summits, cave chambers, lakes, rift sites, traces of the Ancients) and newly revealed map area in small steps. **Only the player's own steps count**: area taken over from a map table (qol.md §15.3) gives no XP; walking it later still does, once |
+| Combat XP | **By the creature's level**: creatures far below the player's own level give hardly any XP; the first encounter with a kind gives extra discovery XP (the Dämmerkodex). In co-op every participant gets the full amount ([combat.md](combat.md) §1.5) with the correction for their own level |
+| Second element | Chosen by the user over a fixed element: **from a late rank of the element core** (start value 55 stages set) **and a found trace of that element's Ancient**, the player picks a second base element. **Both imprints always apply**; the focus forms' attacks, the spells and the element ability use the **active element**, which a key switches with a short cooldown (the key is asked at build time); the fists stay without an element (combat.md). If a refund drops the rank below the threshold, the second element **rests** until the rank is back, as spell slots do today. Sun, moon and star stay the rare evolutions bound to lore (after the alpha release) |
+| Element abilities | **One per element, as in the prototype**: Wurzelgriff (nature), Erdstoß (earth), Schöpfen (water), Glutatem (flame), Eishauch (frost); they grow through the spell levels 2 to 5, and more come later through finds and the Ancients. This answers the examples "to confirm" of rift-tool.md §4 |
+| Terrain rule | **Builds stay, nature heals**: what an element ability builds stays like a stroke (protection, trust, undo); what it does to nature heals after a while and is never saved (wetness, burnt cover, melted ice) |
+| Wurzelgriff | The **root walkway** over a gap is a build of wood: it stays like a piece and costs wood and fibre (start value 1 wood per 0.5 m); dissolving returns everything. The vines that hold creatures heal at once. The Rissbrücke (20 s, energy only) stays the fleeting counterpart |
+| Erdstoß | A **raised wall** stays like shaped terrain and costs earth matter 1:1, as shaping does. **Compacting** turns soft ground hard for good (the hard style of building, H), for energy only, as a stroke with undo. Spells v1 builds only its combat part |
+| Glutatem | **Hardens built clay into brick** in place, 1:1, for rift energy: no clay comes back and no brick is needed. A new way to brick, the flame's own; the fusion keeps 2 clay + earth → 1 and stone + wood → 1. Burnt cover grows back |
+| Schöpfen | **Only temporary**: it douses, softens ground and pushes water briefly along a line; then the water model holds again. Lasting water routing stays with digging (world.md: digging diverts streams, pits fill, no damming) |
+| Eishauch | Frozen water **melts** after a while (the terrain rule) |
+
+Binding for the build:
+
+- XP is granted on the host. Found places, the area that counted for
+  exploring XP (kept apart from the map's reveal), the second element and
+  the active element are per-player state in the player's save; the schema
+  change is asked when it is built (§6.2: the record has exactly five keys).
+- The level's growth derives the maximum health and rift energy from the
+  level; it adds no saved value.
+- Healing effects are transient host state, replicated while they last and
+  never saved (like the new creatures' temporary terrain changes,
+  `domains/entities/new-creatures-brief.md`).
+- Lasting element builds go through the existing authorities with costs,
+  protection, trust and undo: Erdstoß's wall and compacting through the
+  terrain authority's stroke path, Glutatem's brick as an in-place material
+  change of built columns and plates, Wurzelgriff's walkway as a structure
+  piece.
+
+Open (asked in their package): the values (growth per level, XP amounts and
+curves, cooldowns, healing times, costs), the key that switches the active
+element, which deeds and traces count, and how the second element shows on
+the figure.

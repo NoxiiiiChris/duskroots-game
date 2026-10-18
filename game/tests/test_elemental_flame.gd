@@ -243,7 +243,7 @@ func _dies() -> void:
 	check(int(gains.get("whirl_core_flame",0))==1,"it leaves its whirl core")
 	var matter := int(gains.get("ember_stone",0))+int(gains.get("basalt",0))
 	check(matter>=10 and matter<=14 and absi(int(gains.get("ember_stone",0))-int(gains.get("basalt",0)))<=1,"10 to 14 ember stone and basalt, in equal shares")
-	check(int(gains.get("ore:medium",0))>=4 and int(gains.get("ore:medium",0))<=8,"4 to 8 ore of the rift's tier")
+	check(int(gains.get("silver",0))>=4 and int(gains.get("silver",0))<=8,"4 to 8 silver, the ore of a medium rift")
 
 func _home() -> void:
 	actor.global_position = actor.home

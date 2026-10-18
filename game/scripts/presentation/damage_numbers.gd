@@ -132,7 +132,7 @@ func hurt(target: Node3D, head: float, amount: float, element: String = "", on_p
 	if steady:
 		_bundle(_steady,"%d|%s" % [target.get_instance_id(),element],STEADY_WINDOW_SECONDS,target,head,amount,element,on_player)
 		return
-	_show(_head_position(target,head),text_of(amount,false),fill_colour(element,on_player))
+	_show(_head_position(target,head),text_of(amount,false),fill_colour(element,on_player),target.global_position)
 
 ## `target` gains `amount` health: healing is summed per target and shown once
 ## per HEAL_WINDOW_SECONDS.
@@ -256,11 +256,14 @@ func _flush(book: Dictionary, delta: float, healing: bool) -> void:
 		var target := instance_from_id(bundle.target_id) as Node3D
 		if target==null or not target.is_inside_tree(): continue
 		var at := _head_position(target,bundle.head)
-		if healing: _show(at,text_of(bundle.amount,true),HEAL_FILL)
-		else: _show(at,text_of(bundle.amount,false),fill_colour(bundle.element,bundle.on_player))
+		if healing: _show(at,text_of(bundle.amount,true),HEAL_FILL,target.global_position)
+		else: _show(at,text_of(bundle.amount,false),fill_colour(bundle.element,bundle.on_player),target.global_position)
 
-func _show(at: Vector3, text: String, fill: Color) -> void:
+## `foot`: the target's place, the ground the number goes with in the
+## cave view and the Riss-Sog (CutawayPieces).
+func _show(at: Vector3, text: String, fill: Color, foot: Vector3) -> void:
 	var slot := _take_slot()
+	CutawayPieces.place(slot.sprite,foot)
 	slot.busy = true
 	slot.age = 0.0
 	slot.origin = at
@@ -300,6 +303,7 @@ func _take_slot() -> Slot:
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sprite.visible = false
 	add_child(sprite)
+	CutawayPieces.follow(sprite)
 	created.sprite = sprite
 	_slots.append(created)
 	return created

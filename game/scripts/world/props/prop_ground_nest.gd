@@ -143,17 +143,10 @@ static func _quad(top_left: Vector2, size: Vector2) -> ArrayMesh:
 		tool.add_vertex(corners[i])
 	return tool.commit()
 
-static func _material(texture: Texture2D, tint: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = texture
-	material.albedo_color = tint
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.alpha_scissor_threshold = 0.5
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.roughness = 1.0
-	material.metallic_specular = 0.0
-	return material
+## Lit like the ground; it goes with the cave view and the Riss-Sog as one
+## piece (WorldPieces).
+static func _material(texture: Texture2D, tint: Color) -> ShaderMaterial:
+	return WorldPieces.ground(texture,tint)
 
 ## Paints the nest in sprite pixel coordinates (canvas = sprite - top/left).
 class _Painter:

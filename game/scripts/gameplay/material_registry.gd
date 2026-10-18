@@ -26,11 +26,15 @@ const FUSION_RESULTS_PER_POOL := 75.0
 ## Caves (user 2026-10-10) append the four ores of their veins (CaveFinds):
 ## ingredients for now, what they fuse into is decided later.
 ## Cave creatures (user 2026-10-10) append the Glimmfalter's glow dust and the
-## Hohlspinne's spider silk, ingredients too.
+## Hohlspinne's spider silk, ingredients too. The cave wardens (user
+## 2026-10-16) append their Wirbelkern, one per element, in Entity's order
+## (ElementalActor.DROP_CORE): ingredients whose use is decided later.
 const IDS := ["","earth","stone","sand","snow","wood","water","glass","clay","ice","brick",
 	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
 	"ember_stone","obsidian","essence","fibre","basalt","glimmer_shard","frost_down","sediment_core",
-	"copper","iron","silver","dusk_ore","glow_dust","spider_silk"]
+	"copper","iron","silver","dusk_ore","glow_dust","spider_silk",
+	"whirl_core_nature","whirl_core_earth","whirl_core_water","whirl_core_flame","whirl_core_frost",
+	"whirl_core_sun","whirl_core_moon","whirl_core_star"]
 ## Materials that can be built into terrain columns (water, essence and the
 ## fragment ingredients are ingredients).
 const BUILDABLE := ["earth","stone","sand","snow","wood","glass","clay","ice","brick",
@@ -46,7 +50,10 @@ const COLOURS := {"earth":Color("7e583a"),"stone":Color("8a8e96"),"sand":Color("
 	"crystal_stone":Color("76a0b0"),"ember_stone":Color("6e4a3c"),"obsidian":Color("2a2040"),"essence":Color("3fc9b8"),
 	"fibre":Color("b8a468"),"basalt":Color("3a3c44"),"glimmer_shard":Color("ff9a3c"),"frost_down":Color("bfe8ff"),
 	"sediment_core":Color("a88a5c"),"copper":Color("c8743a"),"iron":Color("8a6a5e"),"silver":Color("b4c0d2"),
-	"dusk_ore":Color("8a5cd8"),"glow_dust":Color("faecbe"),"spider_silk":Color("e8dec4")}
+	"dusk_ore":Color("8a5cd8"),"glow_dust":Color("faecbe"),"spider_silk":Color("e8dec4"),
+	"whirl_core_nature":Color("78c460"),"whirl_core_earth":Color("b08a5a"),"whirl_core_water":Color("4a9ad6"),
+	"whirl_core_flame":Color("e8704a"),"whirl_core_frost":Color("9ad6ec"),"whirl_core_sun":Color("f5bc45"),
+	"whirl_core_moon":Color("cfd0ea"),"whirl_core_star":Color("e6d2ff")}
 const BIOME_MATERIAL := {"grass":"earth","grove":"earth","forest":"earth","swamp":"earth","magic":"earth",
 	"stone":"stone","desert":"sand","beach":"sand","snow":"snow","water":"sand","ice":"snow","ash":"basalt"}
 ## Natural ground keeps its biome material this many 0.25 m steps deep.

@@ -67,6 +67,8 @@ static func _create(at: Vector3) -> MeetSteam:
 	var emitter := MeetSteam.new()
 	emitter.name = "Steam"
 	emitter.add_to_group(GROUP)
+	# Its engine material cannot cut it: it goes whole with the views (CutawayPieces).
+	CutawayPieces.follow(emitter)
 	emitter.mesh = _quad()
 	emitter.amount = AMOUNT
 	emitter.lifetime = LIFETIME

@@ -109,6 +109,8 @@ static func _create(foot: Dictionary) -> WaterfallSpray:
 	var emitter := WaterfallSpray.new()
 	emitter.name = "Spray"
 	emitter.add_to_group(GROUP)
+	# Its engine material cannot cut it: it goes whole with the views (CutawayPieces).
+	CutawayPieces.follow(emitter)
 	emitter.mesh = _quad(lava)
 	emitter.amount = clampi(roundi(width*PER_METRE*strength*(EMBER_SHARE if lava else 1.0)),COUNT.x,COUNT.y)
 	emitter.lifetime = LIFETIME

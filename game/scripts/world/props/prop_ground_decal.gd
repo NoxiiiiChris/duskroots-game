@@ -71,20 +71,13 @@ static func create(prop: Dictionary, biome: String, key: String) -> MeshInstance
 	decal.position.y = LIFT
 	return decal
 
-static func _material(entry: Dictionary, region: Array, tint: Color) -> StandardMaterial3D:
+## Lit like the ground, its atlas region; it goes with the cave view and the
+## Riss-Sog as one piece (WorldPieces).
+static func _material(entry: Dictionary, region: Array, tint: Color) -> ShaderMaterial:
 	var key := "%s/%s/%s" % [entry.texture,str(region),tint.to_html()]
 	if _materials.has(key): return _materials[key]
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = load(entry.texture)
-	material.albedo_color = tint
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.alpha_scissor_threshold = 0.5
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.roughness = 1.0
-	material.metallic_specular = 0.0
 	var size := Vector2(entry.size[0],entry.size[1])
-	material.uv1_scale = Vector3(float(region[2])/size.x,float(region[3])/size.y,1.0)
-	material.uv1_offset = Vector3(float(region[0])/size.x,float(region[1])/size.y,0.0)
+	var part := Rect2(float(region[0])/size.x,float(region[1])/size.y,float(region[2])/size.x,float(region[3])/size.y)
+	var material := WorldPieces.ground(load(entry.texture),tint,part)
 	_materials[key] = material
 	return material

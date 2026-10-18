@@ -35,6 +35,8 @@ const GAIT_RAM := "ram"
 ## there (user 2026-10-06; print, dust and splash fall with every foot).
 const CREEP_STRIDE := 0.6
 const WANDER_RADIUS := 5.0
+## A charge ends this far before ground it keeps out of (m, beyond its body).
+const SHELTER_LEAD_M := 1.5
 ## Calm spells (s, min..max) and the chance of the rock pose.
 const CALM_SECONDS := Vector2(4.0,10.0)
 const STILL_CHANCE := 0.25
@@ -150,6 +152,8 @@ func _enter_calm() -> void:
 	dwell = lerpf(CALM_SECONDS.x,CALM_SECONDS.y,roll())
 	var angle := roll()*TAU
 	wander_to = home+Vector3(cos(angle),0.0,sin(angle))*WANDER_RADIUS*roll()
+	# It never wanders into ground it keeps out of (a cave's arrival hall).
+	if avoid.is_valid() and bool(avoid.call(wander_to)): wander_to = home
 
 func _tick_calm(delta: float) -> void:
 	var to := wander_to-global_position
@@ -192,7 +196,9 @@ func _tick_still(delta: float) -> void:
 func _tick_fight(delta: float) -> void:
 	var distance := player_distance()
 	calm_timer = calm_timer+delta if distance>CALM_DISTANCE else 0.0
-	if calm_timer>=CALM_DOWN:
+	# A player in ground it keeps out of (a cave's arrival hall, the shelter;
+	# user 2026-10-16) is let go at once.
+	if calm_timer>=CALM_DOWN or player_guarded():
 		set_state("calm")
 		return
 	var stomping := player_near(STOMP_RADIUS) and stomp_cooldown<=0.0
@@ -215,7 +221,8 @@ func _enter_windup() -> void:
 
 func _tick_windup(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
-	if clip_done("ram_windup"): set_state("ram")
+	if player_guarded(): set_state("fight")
+	elif clip_done("ram_windup"): set_state("ram")
 
 func _enter_ram() -> void:
 	var to := to_player()
@@ -228,6 +235,10 @@ func _enter_ram() -> void:
 func _tick_ram(delta: float) -> void:
 	var aim := ram_target+ram_dir*(RAM_OVERSHOOT+RAM_AIM_BEYOND)-global_position
 	aim.y = 0.0
+	# Its charge never runs on into ground it keeps out of (the shelter).
+	if avoid.is_valid() and bool(avoid.call(global_position+ram_dir*(body_radius*2.0+SHELTER_LEAD_M))):
+		_end_ram()
+		return
 	walk(aim,GAIT_RAM,delta,Vector3.ZERO,false,false)
 	if player_in_reach(RAM_REACH,RAM_ARC_COS):
 		var push := Vector2(ram_dir.x,ram_dir.z)

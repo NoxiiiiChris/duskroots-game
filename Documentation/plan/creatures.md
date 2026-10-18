@@ -27,6 +27,10 @@ open details are asked, not decided.
   exist). Catching a second animal swaps the active companion; the previous one
   is **not released** but stored, later parked in the base. Juveniles are
   catchable and grow up later. Details: `docs/pipeline/README.md` "Fadenfuchs".
+- **Taming, companions, residents, combat and variants** (user 2026-10-17,
+  concept workshop): catching, companions and residents in
+  [taming.md](taming.md); guards, night forms and fights in
+  [combat.md](combat.md); the rare variants in §8.3.
 
 ### 8.1 Fragment mobs (user 2026-09-29)
 
@@ -64,7 +68,9 @@ with cave spawns. On the same day the user added **elementals**: floating figure
 all eight elements, each with its lower body in a whirl of its element. They are the caves' **mini bosses**:
 one per element for now (the mage is dropped for the time being), 1.90 m, resting as a heap that puts itself
 together when the player enters its chamber. They are built in their own sessions; look, clip list, the
-fist's behaviour, values, names, drops and the chamber rule were decided on 2026-10-10 (the brief's third table).
+fist's behaviour, values, names, drops and the chamber rule were decided on 2026-10-10 (the brief's third table). Since
+the concept workshop of 2026-10-17 ([dungeons-and-bosses.md](dungeons-and-bosses.md)) only earth and flame come
+into the Alpha, and an elemental calms and comes back after some game days (replacing "it does not come back").
 
 None of them has a Meshy model: they are **self-modelled in Blender** through the pixel pipeline, with no
 triangle limit and at the highest quality. Every decision (looks, sizes, behaviour, clip lists, paces, the
@@ -74,7 +80,11 @@ built is in `docs/pipeline/README.md` "Self-modelled creatures". State 2026-10-0
 rigs and all clips are approved and exported as runtime v1 (with the web lump and the rock splinters as small
 figures; `docs/pipeline/README.md` "Cave creatures: rigs, gaits and clips"); the game side is built (2026-10-10:
 actors, minds, the key-ramp swap, cave spawns; brief, "The game package as built"; the user's play test is open).
-The cave space and the spawn sites belong to the cave package.
+The cave space and the spawn sites belong to the cave package. The spawn sites were decided and built on
+2026-10-16 (plan/world.md §3.2 row "Caves: creature spawn sites"; brief, "Spawn sites"): the warden's chamber
+in the deepest hall of a medium and a hard cave (protected placeholder pillars; an element whose warden is not
+built leaves it empty), the arrival hall as a shelter, light keeping the Hohlspinne's sites empty, the Erzknacker
+moving to another vein, and slimes of the rift's element in every cave (always there, their level by the rift).
 
 ### 8.1b Twelve new wild creatures (user 2026-10-16)
 
@@ -534,3 +544,36 @@ pounce's stepped leap, the hop turn out of a rest, landings on steps, the one
 pivot against the old standing position. Open question (audio, asked, not
 decided): own sounds for the hop turn and the gallop. Details:
 [docs/pipeline/README.md](../../docs/pipeline/README.md) "Fadenfuchs (runtime v2".
+
+### 8.3 Rare variants (user 2026-10-17)
+
+Decided in the concept workshop's question rounds (with a sketch of the
+shimmer looks) and checked by Codex (`gpt-6.1-sol`) before they were written
+down. Values are start values. Night forms ([combat.md](combat.md)) follow
+their own rules beside these variants: only wild fighting kinds turn at
+night, tamed creatures never ([taming.md](taming.md)).
+
+| Topic | Decision |
+|---|---|
+| Kinds in the Alpha | **All four**: leaders (elders for solitary kinds), shimmer variants, size outliers and element deviants. **Bosses have none**: elementals and Ancients stay unique |
+| Leaders and elders | A larger, stronger animal leads a group: one level higher, a mark (mane, crown, scars) and better loot; caught, it is a special companion. **Every kind** has them: solitary kinds get an **elder** with the same advantages. The fragment mobs' old animal (5 %, size up to 1.3, fragment-mobs-brief.md) **becomes their elder** and keeps its size effects |
+| Shimmer | **An own palette** with a few sparkle pixels (sketch A), look only, recoloured through the tone maps. The user (2026-10-17): "Ein Mix aus beidem. Frostmamut kann beispielsweise auch schwarz/dunkel sein - wie Shiny formen bei Pokemon": the body's palette may leave the element's colours (a dark Firnhauer), while the element stays readable on its element-bound parts (ice tusks, magma cracks, glowing veins) and the symbol at the bar |
+| Size outliers | Rare **giants and tiny ones** widen the size range (beyond 1.3, below 0.85) with the size effects the fragment mobs already have (reach, damage, health, loot); tiny ones are quicker too |
+| Element deviants | An animal carries **another element** than its kind or its place gives it, with that element's colours. In the Alpha: the **cave creatures** (an element other than their rift's; today Hohlspinne and Glimmfalter always follow the rift), after the alpha release the new creatures (new-creatures-brief.md). Never the Moosling or the fragment creatures (their element is their Ancient's), and not the slimes and the Fadenfuchs, whose element varies already (their forms, the celestial share and its time windows stay) |
+| Effect | **Look plus small advantages**: leaders and elders one level higher with better loot, deviants fight with their element, giants have more health and tiny ones are quicker, shimmer is look only. Catching needs **one loop more per variant** (a double variant two); a caught creature keeps its variants |
+| Rarity | **Noticeably rare**: a leader in about every tenth group, an elder in about every twentieth solitary animal, size outliers 3 %, element deviants 2 %, shimmer 1 in 400 |
+| Combination | Variants **can combine**; double variants are extremely rare finds |
+| Groups | Slime groups keep "one element, one level, at most one large", but **a variant may break it for itself**: the leader is the group's one large slime and one level higher, and a deviant may stand in a group of another element |
+| Noticing | **A quiet sign**: every rare animal gives a short sound and a sparkle when it first comes into view (per player, not saved); the Dämmerkodex enters a variant of a kind the first time in a row of its own |
+| Event slimes | **After the alpha release**, in a package of their own with a small event system (seasons or holidays); the forms put back on 2026-10-09 (pumpkin face, layered) wait for it |
+
+Binding for the build: a variant belongs to an individual's identity and is
+rolled from that identity (the spawn and its generation) in a random stream
+of its own, so each kind's existing draws (seed, count, order) do not move
+([creature-architecture.md](creature-architecture.md) §5) and an individual
+that refills a spawn place rolls anew, while the same individual keeps its
+variants on every revisit; a caught creature keeps them in its saved record
+([taming.md](taming.md) §2). Every variant's effect is host state, independent
+of sprites and clips. Marks, deviant colours and shimmer palettes are art per
+kind under the art gate. Seen variants are personal Dämmerkodex findings
+(the save's schema change is asked when it is built).

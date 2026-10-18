@@ -261,6 +261,29 @@ ingredients have placeholder icons (`tools/cave_ui_icons.py`) and no recipe yet.
 | Glimmfalter | `glimmfalter.gd` (one moth, `FragmentFlight`) and `GlimmfalterSwarm` (the swarm's mind, plain data stepped once per physics frame): rest (8 to 15 s, every moth sits), wander to the next find of its storey (the nearest not yet visited, 1 m before it on the open floor) at 0.5 m/s so every moth keeps up at its 0.7 (the smallest at 0.6), scatter (3.0 m/s for 2 s, then milling) and gather after 6 s. A moth flies 0.7 m high, so a blow reaches it; struck it falls, its swarm scatters, and it leaves glow dust (particles in the rift's tint, one `glow_dust`). Each moth has its own spawn id (`<swarm id>/<n>`): a fallen one stays away like any defeated creature |
 | Checked | headless `game/tests/test_cave_creatures.gd` (117 checks: paces against both gait tables at sizes 1.0 and 1.25, only planned clips, the minds above with every shell phase, the sparks' moments, the thread, a blow on the thread, the way home, a player on another level, the web's slow, the swarm incl. a light blow, a freed moth and a swarm without a route, the key ramps) and in `test_cave_travel.gd` (111 checks) the spawner's wiring in a real cave: the planned creatures at their sites in the rift's element with every moth's own id, an Erzknacker and a Hohlspinne put at a vein, the mined vein angering the beetle, splinters in the ground's colour, the lump with its web, the flash of the player's blow, a defeat's ore in the matter memory. Reviewed twice: by the reviewer agent (fixed: freed moths after a chunk's eviction, a blow on the thread left the spider hanging, a stale hit exit after a ram, no calming for a player on another level, unchecked export keys, the spider's unset glow band, the swarm's pace for small moths) and, for the regression tests, by Codex through its CLI (fixed: the spider hunted a player on another level for good, a swarm without a route faulted after a scare; added: the wiring checks above). Not seen in the game: everything (no Godot window); the swap's colours on screen, the thread's look (unshaded), the wall facing against a real wall, all values. The full suite was not run on this state (a Godot window was open; the user's wish of 2026-10-10 not to rerun it for every part) |
 
+## Spawn sites (user 2026-10-16, built the same day)
+
+Asked in two rounds as the A4.8 item "creature spawn sites"; plan/world.md §3.2 row "Caves: creature spawn
+sites" has the technical side.
+
+| Topic | Decision |
+|---|---|
+| Chamber | The **deepest hall** of a medium and a hard cave becomes the warden's chamber; the rock is not changed (existing caves keep loading as they are), so it is as large as its hall (10 to 16 m) |
+| Elements without a warden | The chamber stands **empty with its pillars**; the warden comes when its element is built (today earth and flame), with no change to the cave |
+| Pillars | Four to six **placeholders**, at least 2 m apart (gaps filled when a ring carries fewer than four), look passed by the user on a capture (2026-10-18, `capture_cave_chamber.gd`); **protected** like ruins: no edit under them, they never dissolve |
+| Boss rooms later | User 2026-10-18: the chambers become **larger, decorated rooms fitted to their warden**, not mini rooms: 22–26 m through a boss footprint in never-entered caves, a kit per warden, anteroom and seal, a higher cave cut in the room; a package of its own after the cave waters and the global build rework (user 2026-10-18). Research and decisions: [boss-rooms-research.md](boss-rooms-research.md) |
+| The chamber's peace | **Only the warden** spawns there; Glimmfalter may fly through on their way |
+| Drops | The **Wirbelkern** is matter now: eight ingredients `whirl_core_<element>`, placeholder icons, use open; the ore by tier: **medium silver, hard Dämmererz** |
+| Arrival hall | A **shelter**: hunters break off at its edge, wild creatures do not wander in (a swarm skips its finds) |
+| Light | A Hohlspinne's site in a **built light stays empty** while the light stands |
+| Erzknacker | Its vein mined, it comes back at the **nearest standing vein of its storey** no other one lives at; none left, it stays away |
+| Slimes | **Slimes of the rift's element** in caves: 0-1 / 1 / 1-2 groups of one to three by tier, in halls and side chambers; level as at the rift outside plus 0 / 1 / 2; **always there** (no time of day, no night rest) |
+| Tunnels | **No spawn sites in tunnels**; pathing into tunnels comes with the creature brain (A7) |
+| Further kinds | None (the four cave kinds and the slimes) |
+
+The slain warden's heap stays for good: its key `warden@<rift id>` joins its chamber chunk's removed set, saved
+with the cave's edits; a later visit finds the heap dead.
+
 ## Open points of the cave creatures
 
 The play test of all three (values, the looks named under "Checked"), recipes for glow dust and spider

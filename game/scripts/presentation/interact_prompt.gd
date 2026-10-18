@@ -47,6 +47,10 @@ func _init() -> void:
 	icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	icon.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	icon.no_depth_test = true
+	# Drawn after every see-through layer of the world (a rift gate's tear lies
+	# as an overlay on its ground and covered the key, user 2026-10-17), as the
+	# damage numbers are; a number, no new look.
+	icon.render_priority = Material.RENDER_PRIORITY_MAX
 	icon.shaded = false
 	icon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(icon)
@@ -58,6 +62,8 @@ func _init() -> void:
 	label.outline_size = LABEL_OUTLINE
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
+	label.render_priority = Material.RENDER_PRIORITY_MAX
+	label.outline_render_priority = Material.RENDER_PRIORITY_MAX-1
 	label.modulate = LABEL_COLOUR
 	label.visible = false
 	add_child(label)

@@ -6,7 +6,9 @@ Like the fragment-mob placeholders (tools/fragment_ui_icons.py, whose drawing it
 ore lump with the navy outline in each ore's colours, scaled with nearest neighbour to the
 rift-tool icon sizes, until the user's own icons are reviewed. Copper, iron, silver and
 Dämmererz (user 2026-10-10: the ores of a cave's veins, ingredients for now), and what the cave
-creatures leave: glow dust and spider silk.
+creatures leave: glow dust and spider silk. The cave wardens' Wirbelkern, one per element (user
+2026-10-16: ingredients with placeholder icons, their use open): a glowing core in a ring of its
+whirl, in the element's tint (Entity.ELEMENT_TINTS) and the particle tint (ElementMatrix) as glint.
 """
 from __future__ import annotations
 
@@ -84,6 +86,41 @@ DROPS = {
     ]),
 }
 
+# a: dark rim, b: whirl band, c: core, d: core glint (the element's colours below).
+WHIRL = [
+    "................",
+    "......bbbb......",
+    "....bb....bb....",
+    "...b..aaaa..b...",
+    "..b..accdca..b..",
+    "..b.acccddca.b..",
+    ".b..acccdcca..b.",
+    ".b..accccccca.b.",
+    ".b..accccccca.b.",
+    ".b..aacccccaa.b.",
+    "..b..aaccaa..b..",
+    "..b...aaaa...b..",
+    "...b........b...",
+    "....bb....bb....",
+    "......bbbb......",
+    "................",
+]
+# element -> (tint, glint): Entity.ELEMENT_TINTS and ElementMatrix.PARTICLES.
+ELEMENT_COLOURS = {
+    "nature": ((120, 196, 96), (158, 224, 122)),
+    "earth": ((176, 138, 90), (200, 160, 112)),
+    "water": ((74, 154, 214), (138, 200, 248)),
+    "flame": ((232, 112, 74), (255, 154, 85)),
+    "frost": ((154, 214, 236), (223, 246, 255)),
+    "sun": ((245, 188, 69), (255, 217, 120)),
+    "moon": ((207, 208, 234), (228, 230, 255)),
+    "star": ((230, 210, 255), (242, 228, 255)),
+}
+
+
+def _darker(colour: tuple[int, int, int], share: float) -> tuple[int, int, int]:
+    return tuple(int(channel * share) for channel in colour)
+
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
@@ -92,6 +129,10 @@ def main() -> None:
     for name, (colours, rows) in DROPS.items():
         assert len(rows) == SIZE and all(len(row) == SIZE for row in rows), name
         icons[name] = icon(colours, rows)
+    assert len(WHIRL) == SIZE and all(len(row) == SIZE for row in WHIRL)
+    for element, (tint, glint) in ELEMENT_COLOURS.items():
+        colours = {"a": _darker(tint, 0.45), "b": _darker(tint, 0.8), "c": tint, "d": glint}
+        icons[f"whirl_core_{element}"] = icon(colours, WHIRL)
     for name, base in icons.items():
         for suffix, size in SCALES.items():
             base.resize((size, size), Image.NEAREST).save(OUT / f"mat_{name}{suffix}.png")
