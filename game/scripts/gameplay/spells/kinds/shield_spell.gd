@@ -15,4 +15,5 @@ func ended(magic: RiftToolMagic, _cast: Dictionary, how: End) -> void:
 	var broken := how==End.BROKEN
 	if broken: magic.body().let_go(Callable())
 	else: magic.body().finish()
-	magic.fx.end_shield(broken)
+	var spells := magic.authority()
+	magic.fx.end_shield(broken,spells.guarded(magic.tool.actor()) if spells!=null else SpellAuthority.GUARD_NONE)

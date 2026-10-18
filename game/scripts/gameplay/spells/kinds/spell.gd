@@ -145,6 +145,12 @@ func shake(magic: RiftToolMagic, at: Vector3, share: float = 1.0) -> void:
 	var tremor: CameraTremor = magic.tool.app.tremor
 	if tremor!=null: tremor.kick(at,weight)
 
+## Plays the sound `id` at `at` in the caster's world (spells' sounds,
+## Documentation/audio/sfx-master-plan.md §4.13); nothing without a director.
+func sound(magic: RiftToolMagic, id: StringName, at: Vector3) -> void:
+	var audio := AudioDirector.of(magic.tool) if magic.tool!=null else null
+	if audio!=null: audio.play(id,at)
+
 ## A burst of `preset` particles in `element`'s colours at `at`.
 func burst(magic: RiftToolMagic, at: Vector3, element: String, preset: String, scale: float) -> void:
 	var footfalls := Footfalls.of(magic.tool)

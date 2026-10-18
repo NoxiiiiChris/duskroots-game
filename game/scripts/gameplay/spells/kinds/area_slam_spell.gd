@@ -23,6 +23,8 @@ const RING_DELAY_S := 0.1
 ## How far above and below the slam's level a cluster looks for its ground (m).
 const GROUND_ABOVE_M := 1.0
 const GROUND_BELOW_M := 2.0
+## Its sound as the spikes break out.
+const SLAM_SOUND := &"sfx_spl_thrust_slam"
 
 func prepare(magic: RiftToolMagic, _element: String) -> void:
 	magic.own_library(SPIKES_ROLE,SPIKES_ROOT)
@@ -36,6 +38,7 @@ func release(magic: RiftToolMagic, _cast: Dictionary, release: Dictionary) -> vo
 	var steps := roundi(spec.value("dent_m")/TerrainEdits.STEP_METRES)
 	if steps>0: extra["dent"] = {"radius":minf(spec.value("reach_m"),WorldImpacts.DENT_MAX_RADIUS),"steps":steps}
 	_spikes(magic,centre,heading)
+	sound(magic,SLAM_SOUND,centre)
 	var hit := slam.bind(magic,str(release.element),centre,spec.value("reach_m"),extra)
 	if spec.value("blow_delay_s")>0.0: after(magic,spec.value("blow_delay_s"),hit)
 	else: hit.call()

@@ -17,13 +17,32 @@ extends RefCounted
 ##     cool to smoke, a few every beat, fanned out in a fixed spread.
 ## Rift energy is geometry with pixel-quantised shaders; what glows gives real
 ## light through EffectLights (the many small bolts give none: the light
-## budget). Presentation only: nothing here decides a hit. One per caster
-## (RiftToolMagic).
+## budget). Each sounds as it shows (Documentation/audio/sfx-master-plan.md
+## §4.13; loops keyed per caster). Presentation only: nothing here decides a
+## hit. One per caster (RiftToolMagic).
 
 const SHIELD_SHADER := preload("res://art/shaders/fx/dr_fx_rift_shield.gdshader")
 const SHIELD_NEAR_SHADER := preload("res://art/shaders/fx/dr_fx_rift_shield_near.gdshader")
 const DOME_SHADER := preload("res://art/shaders/fx/dr_fx_rift_dome.gdshader")
 const RUNES_SHADER := preload("res://art/shaders/fx/dr_fx_charge_runes.gdshader")
+## The sounds and the loops (their keys get this caster's id).
+const SOUND_CHARGE := &"sfx_spl_discharge_charge"
+const SOUND_RUNE := &"sfx_spl_discharge_rune"
+const SOUND_FULL := &"sfx_spl_discharge_full"
+const SOUND_RELEASE := &"sfx_spl_discharge_release"
+const SOUND_SHIELD_RAISE := &"sfx_spl_shield_raise"
+const SOUND_SHIELD_LOOP := &"sfx_spl_shield_loop"
+const SOUND_SHIELD_PARRY := &"sfx_spl_shield_parry"
+const SOUND_SHIELD_BLOCK := &"sfx_spl_shield_block"
+const SOUND_SHIELD_BREAK := &"sfx_spl_shield_break"
+const SOUND_WAVE_STRIKE := &"sfx_spl_wave_strike"
+const SOUND_WAVE_HAIL := &"sfx_spl_wave_hail"
+const SOUND_BREATH_START := &"sfx_spl_breath_start"
+const SOUND_BREATH_LOOP := &"sfx_spl_breath_loop"
+const SOUND_BREATH_END := &"sfx_spl_breath_end"
+const LOOP_CHARGE := "spell_charge_%d"
+const LOOP_SHIELD := "spell_shield_%d"
+const LOOP_BREATH := "spell_breath_%d"
 ## The bubble: its radius (m; the figure reads 1.75 m and its head stands
 ## about 2.1 m up in the world), how far its bottom floats over the ground,
 ## the texel it is drawn in (the spell clips' texel: 2 x 0.0079 m), its
@@ -85,6 +104,8 @@ const WAVE_BOLT_RING := 0.5
 var world: Node3D
 var _crackle: SpellLightning
 var _runes: MeshInstance3D
+var _runes_lit := 0
+var _breath_at := Vector3.ZERO
 var _shell: MeshInstance3D
 var _shell_light: OmniLight3D
 var _shell_arcs: SpellLightning
@@ -113,16 +134,23 @@ static func runes_lit(share: float, least: float) -> int:
 ## crackles round the hand at `hand`, the runes glow at the feet at `feet`.
 func charge(hand: Vector3, feet: Vector3, share: float, least: float, element: String) -> void:
 	if world==null: return
-	if not is_instance_valid(_crackle): _crackle = SpellLightning.crackling(world,hand,element)
+	if not is_instance_valid(_crackle):
+		_crackle = SpellLightning.crackling(world,hand,element)
+		var audio := _audio()
+		if audio!=null: audio.start_loop(_loop(LOOP_CHARGE),SOUND_CHARGE,_crackle)
 	_crackle.hold(hand,share)
 	if not is_instance_valid(_runes): _runes = _rune_quad(RiftFx.style(element))
 	_runes.global_position = feet+Vector3.UP*RUNES_LIFT
 	var lit := runes_lit(share,least)
+	if lit>_runes_lit: _sound(SOUND_FULL if lit>=RUNES else SOUND_RUNE,feet)
+	_runes_lit = lit
 	var material := _runes.material_override as ShaderMaterial
 	material.set_shader_parameter("lit",float(lit))
 	material.set_shader_parameter("full",1.0 if lit>=RUNES else 0.0)
 
 func end_charge() -> void:
+	_stop_loop(LOOP_CHARGE)
+	_runes_lit = 0
 	if is_instance_valid(_crackle): _crackle.stop()
 	_crackle = null
 	if is_instance_valid(_runes): _runes.queue_free()
@@ -133,6 +161,7 @@ func end_charge() -> void:
 func lightning(from: Vector3, to: Vector3, element: String, ground: float = NAN) -> void:
 	if world==null: return
 	_keep(SpellLightning.strike(world,from,to,element,ground))
+	_sound(SOUND_RELEASE,from)
 
 ## The bubble round the figure standing at `at`, facing `heading` (its break
 ## comes from there), in `element`'s colours while raised.
@@ -149,16 +178,25 @@ func shield(at: Vector3, element: String, heading: Vector3 = Vector3.FORWARD) ->
 		_shell.add_child(_shell_light)
 		EffectLights.want(_shell_light,SHIELD_LIGHT_ENERGY)
 		_shell_arcs = SpellLightning.crackling(world,centre,element,SHIELD_RADIUS,false)
+		_sound(SOUND_SHIELD_RAISE,centre)
+		var audio := _audio()
+		if audio!=null: audio.start_loop(_loop(LOOP_SHIELD),SOUND_SHIELD_LOOP,_shell)
 	_shell.global_position = centre
 	if is_instance_valid(_shell_arcs): _shell_arcs.hold(centre,SHIELD_ARCS_SHARE)
 	if heading.length_squared()>0.0001: _paint(_shell,"hit_dir",Vector3(heading.x,0.3,heading.z).normalized())
 
 ## The bubble goes: at once when lowered; broken by a hit, it flashes and
-## bursts away from the hit's side, splinters flying. Its arcs stop either way.
-func end_shield(broken: bool) -> void:
+## bursts away from the hit's side, splinters flying, sounding as it answered
+## the hit (`answer`: SpellAuthority.GUARD_PARRY or GUARD_BLOCK; none when
+## the pool ran dry). Its arcs stop either way.
+func end_shield(broken: bool, answer: String = "") -> void:
 	if not is_instance_valid(_shell): return
 	_stop_arcs()
+	_stop_loop(LOOP_SHIELD)
 	if broken and _breaking<=0.0:
+		if answer==SpellAuthority.GUARD_PARRY: _sound(SOUND_SHIELD_PARRY,_shell.global_position)
+		elif answer==SpellAuthority.GUARD_BLOCK: _sound(SOUND_SHIELD_BLOCK,_shell.global_position)
+		_sound(SOUND_SHIELD_BREAK,_shell.global_position)
 		_breaking = BREAK_SECONDS
 		var material := _shell.material_override as ShaderMaterial
 		_paint(_shell,"flash",1.0)
@@ -176,6 +214,7 @@ func end_shield(broken: bool) -> void:
 func break_wave(target: Vector3, radius: float, element: String, ground_at: Callable = Callable()) -> void:
 	if world==null: return
 	_keep(SpellLightning.strike(world,target+Vector3.UP*WAVE_SKY_M,target,element,target.y,radius))
+	_sound(SOUND_WAVE_STRIKE,target)
 	var look := RiftFx.style(element)
 	var dome := _bubble(radius,look,DOME_SHADER)
 	dome.global_position = target
@@ -210,6 +249,10 @@ func breath(sprites: SpellSprites, hands: Vector3, heading: Vector3, delta: floa
 		_breath_light.light_color = BREATH_LIGHT
 		_breath_light.shadow_enabled = false
 		world.add_child(_breath_light)
+		_sound(SOUND_BREATH_START,hands)
+		var audio := _audio()
+		if audio!=null: audio.start_loop(_loop(LOOP_BREATH),SOUND_BREATH_LOOP,_breath_light)
+	_breath_at = hands
 	_breath_light.global_position = hands+flat*BREATH_LIGHT_AHEAD_M
 	EffectLights.want(_breath_light,BREATH_LIGHT_ENERGY)
 	var clips: Array = runtime.get("ball_clips",[])
@@ -226,6 +269,9 @@ func breath(sprites: SpellSprites, hands: Vector3, heading: Vector3, delta: floa
 ## The breath stops: the tongue goes, its light too; the balls already rolling
 ## play out.
 func end_breath() -> void:
+	if is_instance_valid(_breath_light):
+		_stop_loop(LOOP_BREATH)
+		_sound(SOUND_BREATH_END,_breath_at)
 	if is_instance_valid(_tongue) and is_instance_valid(_tongue_sprites): _tongue_sprites.let_go(_tongue)
 	_tongue = null
 	_tongue_sprites = null
@@ -330,7 +376,9 @@ func _tick_waves(delta: float) -> void:
 			var at: Vector3 = bolt.at
 			var ground: float = bolt.ground
 			var down := Vector3(at.x,ground if not is_nan(ground) else (dome.global_position.y if is_instance_valid(dome) else at.y),at.z)
-			if world!=null: _keep(SpellLightning.strike(world,down+Vector3.UP*WAVE_SKY_M,down,str(wave.element),ground,WAVE_BOLT_RING,false))
+			if world==null: continue
+			_keep(SpellLightning.strike(world,down+Vector3.UP*WAVE_SKY_M,down,str(wave.element),ground,WAVE_BOLT_RING,false))
+			_sound(SOUND_WAVE_HAIL,down)
 		if float(wave.age)>=WAVE_SECONDS or not is_instance_valid(dome):
 			if is_instance_valid(dome): dome.queue_free()
 			if bolts.is_empty(): _waves.erase(wave)
@@ -343,12 +391,29 @@ func _keep(strike: SpellLightning) -> void:
 		if not is_instance_valid(_strikes[index]) or _strikes[index].is_queued_for_deletion(): _strikes.remove_at(index)
 	_strikes.append(strike)
 
+## The director of the caster's world (null without one: tests, tools).
+func _audio() -> AudioDirector:
+	return AudioDirector.of(world) if world!=null else null
+
+func _sound(id: StringName, at: Vector3) -> void:
+	var audio := _audio()
+	if audio!=null: audio.play(id,at)
+
+## This caster's key of the loop `key` (another caster's loops are its own).
+func _loop(key: String) -> StringName:
+	return StringName(key % get_instance_id())
+
+func _stop_loop(key: String) -> void:
+	var audio := _audio()
+	if audio!=null: audio.stop_loop(_loop(key))
+
 func _stop_arcs() -> void:
 	if is_instance_valid(_shell_arcs): _shell_arcs.stop()
 	_shell_arcs = null
 
 func _drop_shell() -> void:
 	_stop_arcs()
+	_stop_loop(LOOP_SHIELD)
 	if is_instance_valid(_shell_light): EffectLights.want(_shell_light,0.0)
 	if is_instance_valid(_shell): _shell.queue_free()
 	_shell = null

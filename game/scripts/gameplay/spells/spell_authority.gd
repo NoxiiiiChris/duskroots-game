@@ -55,6 +55,9 @@ var _rings: Dictionary = {}
 var _dissolve: Dictionary = {}
 ## actor -> {id, pulses}: pulses a breath had due when it ended, handed out once.
 var _left_pulses: Dictionary = {}
+## actor -> how its shield answered the last hit it caught (GUARD_PARRY or
+## GUARD_BLOCK; for what shows and sounds), cleared by the next cast.
+var _guarded: Dictionary = {}
 
 func _init(authority: DuskrootWorld) -> void:
 	_world = weakref(authority)
@@ -72,6 +75,7 @@ func begin(actor: String, spell_id: String, element: String, origin: Vector3, ta
 	var vitals := world.player_vitals(actor)
 	if vitals==null or not vitals.alive(): return _refuse(REFUSED_DEAD)
 	if not origin.is_finite() or not target.is_finite(): return _refuse(REFUSED_INVALID)
+	_guarded.erase(actor)
 	if world.positions.has(actor):
 		var known: Variant = world.positions[actor]
 		if known is Vector3 and (known as Vector3).distance_to(origin)>MAX_ORIGIN_OFFSET_M: return _refuse(REFUSED_INVALID)
@@ -195,7 +199,14 @@ func guard(actor: String) -> String:
 	var kind := SpellKinds.of(spec)
 	if cast.is_empty() or kind==null or not kind.answers_hits(): return GUARD_NONE
 	_end(actor,cast)
-	return GUARD_PARRY if float(cast.held)<=spec.value("parry_window_s") else GUARD_BLOCK
+	var answer := GUARD_PARRY if float(cast.held)<=spec.value("parry_window_s") else GUARD_BLOCK
+	_guarded[actor] = answer
+	return answer
+
+## How `actor`'s shield answered the last hit it caught (GUARD_NONE when none
+## since its last cast began).
+func guarded(actor: String) -> String:
+	return str(_guarded.get(actor,GUARD_NONE))
 
 ## The element a cast of `spec` by `actor` carries when `wanted` was chosen,
 ## or "" when that choice is not allowed. A spell of the caster's own element

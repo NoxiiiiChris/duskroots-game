@@ -26,7 +26,11 @@ extends SceneTree
 ##     a hitch of 200 ms frames (Codex 2026-10-18: it had faded before it got
 ##     there; the beats followed the frames, not the time);
 ##   * a spell with `shake` kicks the camera at its spot, a charge by its
-##     share; a spell without one, or a caster without a camera, does not.
+##     share; a spell without one, or a caster without a camera, does not;
+##   * every spell sounds as it shows (sfx-master-plan §4.13): a charge loops
+##     and ticks per rune, chimes when full; the discharge strikes; the shield
+##     rises, loops, parries or blocks and breaks; Bruchwelle strikes and its
+##     hail; the loops stop with what they belong to; every id has takes.
 
 const FRAME := 1.0/60.0
 ## The figure's head stands about this high in the world (m).
@@ -37,6 +41,19 @@ class KickLog extends CameraTremor:
 	var kicks: Array = []
 	func kick(at: Vector3, weight: float) -> void:
 		kicks.append([at,weight])
+
+## A director that records what it is asked to play.
+class SoundLog extends AudioDirector:
+	var played: Array[StringName] = []
+	var loops: Dictionary = {}
+	func _ready() -> void:
+		add_to_group(GROUP)
+	func play(id: StringName, _position: Variant = null, _volume_db: float = 0.0, _pitch: float = 1.0) -> void:
+		played.append(id)
+	func start_loop(key: StringName, id: StringName, _anchor: Node3D = null, _volume_db: float = 0.0) -> void:
+		loops[key] = id
+	func stop_loop(key: StringName) -> void:
+		loops.erase(key)
 
 ## The app as a spell's kick reaches it.
 class StubApp extends Node:
@@ -63,6 +80,7 @@ func run() -> void:
 	await _check_wave()
 	_check_bolt()
 	_check_shake()
+	_check_sounds()
 	world.free()
 	print("SPELL FX TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
@@ -216,6 +234,47 @@ func _check_bolt() -> void:
 		if _ring_radius(hitch,to)>=3.0-0.001 and float(hitch._material.get_shader_parameter("ring_life"))>=smallest: seen_through = true
 	check(seen_through,"through a hitch of %.1f s frames too" % (SpellLightning.BEAT_S*2.0))
 	hitch.free()
+
+func _check_sounds() -> void:
+	var log := SoundLog.new()
+	root.add_child(log)
+	var fx := SpellFx.new()
+	fx.world = world
+	var feet := Vector3(0.0,0.0,0.0)
+	fx.charge(Vector3(0.3,1.0,0.0),feet,0.2,0.2,"star")
+	check(log.loops.values().has(SpellFx.SOUND_CHARGE) and log.played.count(SpellFx.SOUND_RUNE)==1,"a charge loops and its first rune ticks")
+	for share: float in [0.4,0.6,0.8,1.0]: fx.charge(Vector3(0.3,1.0,0.0),feet,share,0.2,"star")
+	check(log.played.count(SpellFx.SOUND_RUNE)==SpellFx.RUNES-1 and log.played.count(SpellFx.SOUND_FULL)==1,"a tick per rune lit, a chime when full")
+	fx.end_charge()
+	check(not log.loops.values().has(SpellFx.SOUND_CHARGE),"the charge's loop stops with it")
+	fx.lightning(Vector3.ZERO,Vector3(4.0,0.0,0.0),"star",0.0)
+	check(log.played.has(SpellFx.SOUND_RELEASE),"the discharge strikes")
+	fx.shield(feet,"frost",Vector3.FORWARD)
+	check(log.played.has(SpellFx.SOUND_SHIELD_RAISE) and log.loops.values().has(SpellFx.SOUND_SHIELD_LOOP),"the shield rises and hums")
+	fx.end_shield(true,SpellAuthority.GUARD_PARRY)
+	check(log.played.has(SpellFx.SOUND_SHIELD_PARRY) and log.played.has(SpellFx.SOUND_SHIELD_BREAK) and not log.loops.values().has(SpellFx.SOUND_SHIELD_LOOP),
+		"a parry rings and the shield breaks, its hum gone")
+	for tick in range(ceili(SpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
+	fx.shield(feet,"frost",Vector3.FORWARD)
+	fx.end_shield(true,SpellAuthority.GUARD_BLOCK)
+	check(log.played.has(SpellFx.SOUND_SHIELD_BLOCK),"a block thuds")
+	for tick in range(ceili(SpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
+	fx.break_wave(Vector3(2.0,0.0,2.0),3.0,"flame")
+	for tick in range(ceili(SpellFx.WAVE_SECONDS/FRAME)+1): fx.tick(FRAME)
+	check(log.played.has(SpellFx.SOUND_WAVE_STRIKE) and log.played.count(SpellFx.SOUND_WAVE_HAIL)==SpellFx.WAVE_BOLTS,"Bruchwelle strikes, then its hail")
+	fx.clear()
+	check(log.loops.is_empty(),"no loop outlives what it belongs to")
+	# Every id the spells play has its takes in the game's catalogue.
+	var catalogue := SfxCatalogue.new()
+	var ids: Array[StringName] = [SpellFx.SOUND_CHARGE,SpellFx.SOUND_RUNE,SpellFx.SOUND_FULL,SpellFx.SOUND_RELEASE,SpellFx.SOUND_SHIELD_RAISE,
+		SpellFx.SOUND_SHIELD_LOOP,SpellFx.SOUND_SHIELD_PARRY,SpellFx.SOUND_SHIELD_BLOCK,SpellFx.SOUND_SHIELD_BREAK,SpellFx.SOUND_WAVE_STRIKE,
+		SpellFx.SOUND_WAVE_HAIL,SpellFx.SOUND_BREATH_START,SpellFx.SOUND_BREATH_LOOP,SpellFx.SOUND_BREATH_END,AreaSlamSpell.SLAM_SOUND]
+	for element: String in Entity.all_elements():
+		ids.append(StringName(BoltSpell.CAST_SOUND % element))
+		ids.append(StringName(BoltSpell.HIT_SOUND % element))
+	var missing := ids.filter(func(id: StringName) -> bool: return catalogue.stream(id)==null)
+	check(missing.is_empty(),"every spell sound has its takes (missing: %s)" % [missing])
+	log.free()
 
 ## How near to `centre` the mesh of `bolt` comes (m).
 func _nearest(bolt: SpellLightning, centre: Vector3) -> float:

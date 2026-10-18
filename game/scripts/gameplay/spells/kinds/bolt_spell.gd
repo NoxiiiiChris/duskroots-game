@@ -18,6 +18,9 @@ const LIBRARY_ROLE := "spell_bolt"
 ## breaks) and who owns it.
 const IMPACT_ROOT := "res://assets/runtime/spells/impact_%s/v1/"
 const IMPACT_ROLE := "spell_impact"
+## Its sounds per element: leaving the hand and breaking.
+const CAST_SOUND := "sfx_spl_bolt_%s_cast"
+const HIT_SOUND := "sfx_spl_bolt_%s_hit"
 
 func blocked(_magic: RiftToolMagic, element: String) -> String:
 	return "" if ElementBolt.available(spec.element_for(element)) else DuskrootLocale.t("SPELL_NO_ART")
@@ -38,6 +41,8 @@ func release(magic: RiftToolMagic, _cast: Dictionary, release: Dictionary) -> vo
 		if is_instance_valid(bolt) and not bolt.visible:
 			var element := str(release.element)
 			bolt.fire(magic.tool.app.player,release.from,release.heading,spec,element)
+			sound(magic,StringName(CAST_SOUND % element),release.from)
+			bolt.retired.connect(func(which: ElementBolt) -> void: sound(magic,StringName(HIT_SOUND % element),which.global_position),CONNECT_ONE_SHOT)
 			var sprites := magic.sprites()
 			if sprites!=null: sprites.follow(bolt,ElementBolt.root_of(element),IMPACT_ROOT % element,release.heading)
 			return
