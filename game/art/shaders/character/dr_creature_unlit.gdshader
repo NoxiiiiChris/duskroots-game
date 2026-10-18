@@ -7,6 +7,7 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specular_schlick_ggx, unshaded;
 
 #include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 
 uniform sampler2D frame_texture : source_color, filter_nearest, repeat_disable, hint_default_transparent;
 // SpriteBase3D's alpha_scissor_threshold default.
@@ -36,6 +37,9 @@ void vertex() {
 }
 
 void fragment() {
+	// It goes with the Riss-Sog's raster at its place; as a thrown thing its
+	// cut is its thrower's ground (CutawayPieces.follow in Flinging.throw).
+	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	vec4 albedo_tex = dr_frame_read(frame_texture, UV);
 	albedo_tex *= COLOR;
 	ALBEDO = albedo_tex.rgb;
