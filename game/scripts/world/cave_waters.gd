@@ -51,7 +51,8 @@ var lake_water := {}
 var lake_beds := {}
 ## The cells a liquid may reach: lava (its trace cells grown by the lava
 ## lake's reach, and the floor behind it), water (the lakes, the streams'
-## cells grown by their side cells' reach), and the ash ring round the lava.
+## cells grown by their side cells' reach); the ash ring round the lava (a
+## cell round its planned cells, ash climate).
 var lava_zone := {}
 var water_zone := {}
 var ash_ring := {}
@@ -88,9 +89,9 @@ func frozen(cell: Vector2i) -> bool:
 func lava_ground(cell: Vector2i) -> bool:
 	return _carved.has(cell) and not water_zone.has(cell)
 
-## Whether water may lie on a cell: carved floor off the lava and its ash.
+## Whether water may lie on a cell: carved floor off the lava's zone.
 func water_ground(cell: Vector2i) -> bool:
-	return _carved.has(cell) and not ash_ring.has(cell)
+	return _carved.has(cell) and not lava_zone.has(cell)
 
 ## Whether a cell lies in the ash ring round cave lava (its climate is ash).
 func ash(cell: Vector2i) -> bool:
@@ -100,7 +101,7 @@ func ash(cell: Vector2i) -> bool:
 ## its ash ring, the floor behind the lava): finds, spawn sites and the
 ## chamber's pillars keep off.
 func wet(cell: Vector2i) -> bool:
-	return water_zone.has(cell) or ash_ring.has(cell)
+	return water_zone.has(cell) or lava_zone.has(cell) or ash_ring.has(cell)
 
 ## Whether a point (m) lies on a wet cell.
 func wet_at(point: Vector2) -> bool:

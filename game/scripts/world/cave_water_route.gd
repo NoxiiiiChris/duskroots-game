@@ -65,6 +65,21 @@ static func tail_of(record: Dictionary, cell: Vector2i) -> Array[Vector2i]:
 	for index in range(cells.find(cell)+1,cells.size()): result.append(cells[index])
 	return result
 
+## `feet` furthest (Chebyshev cells) from the `ends` (cell -> room) of their
+## room (`rooms`: cell -> room) first, then in cell order.
+static func far_first(feet: Array[Vector2i], ends: Dictionary, rooms: Dictionary) -> Array[Vector2i]:
+	var reach := {}
+	for foot: Vector2i in feet:
+		var nearest := 2147483647
+		for cell: Vector2i in ends:
+			if int(ends[cell])==int(rooms.get(foot,-1)): nearest = mini(nearest,maxi(absi(cell.x-foot.x),absi(cell.y-foot.y)))
+		reach[foot] = nearest
+	var result := feet.duplicate()
+	result.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if int(reach[a])!=int(reach[b]): return int(reach[a])>int(reach[b])
+		return a.x<b.x or (a.x==b.x and a.y<b.y))
+	return result
+
 ## The carved cells walked to from the arrival over cells off `closed`: a
 ## neighbour at most CaveLayout.WALK_STEPS above or below, by each cell's
 ## level in `over` or else in `floors` (cell -> steps). Cell -> true.

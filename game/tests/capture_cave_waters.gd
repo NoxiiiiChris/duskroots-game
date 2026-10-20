@@ -10,6 +10,7 @@ extends "res://tests/capture_tunnels.gd"
 ##   spring_shore, spring_lit    a spring at a wall's foot and its brook
 ##   lava_shore, lava_far        a lava pool with its own warm light and the
 ##                               ash round it; from further off its island
+##   lava_unlit                  lava_shore without the pool's own light
 ##   lava_lit                    the same under the review lamp
 ##   lava_spring                 a flame cave's lava spring into its pool
 ## "_lit": under a plain white review lamp (not the game's look). The shots
@@ -24,12 +25,14 @@ const RIFT_RINGS := 14
 ## middle; a lava shot stands LAVA_CELLS off the pool's well.
 const SHORE_CELLS := 1
 const FAR_CELLS := Vector2i(4,6)
-const LAVA_CELLS := Vector2i(3,5)
+const LAVA_CELLS := Vector2i(2,5)
 const SPRING_CELLS := 2
 ## The review lamp over a pool (m).
 const REVIEW_LIFT := 5.0
 const REVIEW_RANGE := 16.0
 const NO_CELL := Vector2i(2147483647,2147483647)
+## A stand behind the liquid scores past every one in front of it.
+const FAR_SCORE := 1000.0
 const OTHER := "other"
 const OWN_ELEMENTS := [CaveWaters.WATER,CaveWaters.FLAME,CaveWaters.FROST]
 
@@ -134,6 +137,7 @@ func _springs(waters: CaveWaters, lamp: OmniLight3D) -> void:
 		if bool(record.lava) or (record.cells as Array).size()<2: continue
 		var cells := {}
 		for cell: Vector2i in record.cells: cells[cell] = true
+		print("spring from ",record.cells[0]," to ",record.cells[-1]," cells ",(record.cells as Array).size())
 		if await _stand_cell(_beside(cells,SPRING_CELLS,SPRING_CELLS+2)):
 			await _shoot("spring_shore")
 			await _lit(lamp,_middle(cells),field.level(record.cells[0].x,record.cells[0].y),"spring_lit")
@@ -146,8 +150,26 @@ func _lava(waters: CaveWaters, lamp: OmniLight3D) -> void:
 	var pool: Dictionary = waters.pools[0]
 	var well := {pool.cell:true}
 	print("lava lights in the world: ",_lights())
-	if await _stand_cell(_beside(well,LAVA_CELLS.x,LAVA_CELLS.x+1)):
+	var rings := []
+	for ring in range(1,6):
+		var counts := Vector3i.ZERO
+		for dy in range(-ring,ring+1):
+			for dx in range(-ring,ring+1):
+				if maxi(absi(dx),absi(dy))!=ring: continue
+				var at: Vector2i = (pool.cell as Vector2i)+Vector2i(dx,dy)
+				counts += Vector3i(int(world.cave.carved(at.x,at.y)),int(_bare(at)),int(_dry(at)))
+		rings.append(counts)
+	print("lava ring cells (carved, bare, dry) by distance 1..5: ",rings)
+	if await _stand_cell(_beside(well,LAVA_CELLS.x,LAVA_CELLS.x+2)):
+		print("lava lights beside the pool: ",_lights())
 		await _shoot("lava_shore")
+		# The same without the pool's own light: what the light adds.
+		var lights := _lava_lights()
+		for light: CaveLavaLight in lights:
+			light.set_process(false)
+			light.visible = false
+		await _shoot("lava_unlit")
+		for light: CaveLavaLight in lights: light.set_process(true)
 		await _lit(lamp,pool.centre,int(pool.level),"lava_lit")
 	if await _stand_cell(_beside(well,LAVA_CELLS.y,LAVA_CELLS.y+2)): await _shoot("lava_far")
 	for record: Dictionary in waters.traces:
@@ -159,28 +181,35 @@ func _lava(waters: CaveWaters, lamp: OmniLight3D) -> void:
 
 ## The cave's lava lights standing in the world.
 func _lights() -> int:
-	var count := 0
+	return _lava_lights().size()
+
+func _lava_lights() -> Array[CaveLavaLight]:
+	var found: Array[CaveLavaLight] = []
 	var open: Array[Node] = [world]
 	while not open.is_empty():
 		var node: Node = open.pop_back()
-		if node is CaveLavaLight: count += 1
+		if node is CaveLavaLight: found.append(node)
 		open.append_array(node.get_children())
-	return count
+	return found
 
-## A dry floor cell `from` to `to` cells (Chebyshev) off `cells`, the one
-## furthest toward the camera; NO_CELL without one.
+## A dry floor cell `from` to `to` cells (Chebyshev) off `cells` on the
+## camera's side of their middle (the liquid lies behind the figure, in
+## view), the one nearest that middle; else the one furthest toward the
+## camera; NO_CELL without one.
 func _beside(cells: Dictionary, from: int, to: int) -> Vector2i:
 	var middle := _middle(cells)
 	var best := NO_CELL
-	var best_side := -INF
+	var best_score := INF
 	for cell: Vector2i in cells:
 		for dy in range(-to,to+1):
 			for dx in range(-to,to+1):
 				var at := cell+Vector2i(dx,dy)
 				if cells.has(at) or not _dry(at) or _distance(at,cells)<from: continue
-				var side := ((Vector2(at)+Vector2(0.5,0.5))*CaveLayout.CELL-middle).dot(camera_side)
-				if side>best_side:
-					best_side = side
+				var offset := (Vector2(at)+Vector2(0.5,0.5))*CaveLayout.CELL-middle
+				var side := offset.dot(camera_side)
+				var score := offset.length() if side>0.0 else FAR_SCORE-side
+				if score<best_score:
+					best_score = score
 					best = at
 	return best
 
@@ -190,11 +219,13 @@ static func _distance(cell: Vector2i, cells: Dictionary) -> int:
 	return nearest
 
 ## Whether the figure may stand on a cell: carved, no liquid on it or its
-## four neighbours, none of them higher or lower than a step up.
+## four neighbours, none of the carved ones higher or lower than a step up
+## (rock beside it is fine).
 func _dry(cell: Vector2i) -> bool:
 	if not _bare(cell): return false
 	for side: Vector2i in DIRS:
 		var next: Vector2i = cell+side
+		if not world.cave.carved(next.x,next.y): continue
 		if not _bare(next) or absi(field.level(next.x,next.y)-field.level(cell.x,cell.y))>CaveLayout.WALK_STEPS: return false
 	return true
 
@@ -213,6 +244,8 @@ func _stand_cell(cell: Vector2i) -> bool:
 		print("no dry floor to stand on")
 		return false
 	var column := TerrainEdits.column_at((float(cell.x)+0.5)*CaveLayout.CELL,(float(cell.y)+0.5)*CaveLayout.CELL)
+	# Twice: the first stand loads the ground round it, the second stands on it.
+	await _stand(column,world.authority.height(column))
 	await _stand(column,world.authority.height(column))
 	return true
 

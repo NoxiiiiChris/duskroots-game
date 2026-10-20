@@ -47,8 +47,9 @@ const LAKE_GAP := 4
 ## BANK_REACH further, so a trace keeps GUARD cells off the dry rooms.
 const REACH := TerrainStreamWidth.REACH
 const GUARD := REACH+TerrainStreams.BANK_REACH
-## The ash ring round cave lava (cells), and the cells kept between a water
-## zone and a lava zone (no natural contact: no crust, no steam).
+## The ash ring round cave lava (cells round its planned cells, as the
+## cracked ash round the ash fields' lava), and the cells kept between a
+## water zone and a lava zone (no natural contact: no crust, no steam).
 const ASH_RING := 1
 const ZONE_GAP := 2
 ## No liquid within this many metres of the arrival and the way back.
@@ -430,7 +431,7 @@ func _place_lava(cells: Array[Vector2i], kind: String, room: int) -> bool:
 	var zone := _grow(_as_set(cells),REACH)
 	zone.merge(behind)
 	var shared := ends_in(end,true)
-	_items.append({"record":_record(kind,cells,true,true),"kind":kind,"zone":zone,"closed":closed,"over":over})
+	_items.append({"record":_record(kind,cells,true,true),"kind":kind,"zone":zone,"closed":closed,"over":over,"lava":beds})
 	if not shared:
 		var lake := (float(LAVA_LAKE.x)+0.5)*CaveLayout.CELL
 		waters.pools.append({"room":room,"cell":end,"centre":(Vector2(end)+Vector2(0.5,0.5))*CaveLayout.CELL,
@@ -451,18 +452,20 @@ func _closed_with(extra: Dictionary) -> Dictionary:
 ## floor to a lake or a pool, onto an earlier trace or into a pond.
 func _add_spring(rng: RandomNumberGenerator, lava: bool) -> void:
 	var all := _wall_feet(lava,false)
-	var near := _wall_feet(lava,true)
+	var near := _far_first(_wall_feet(lava,true),lava)
 	for attempt in range(SPRING_TRIES):
-		var feet := near if attempt<SPRING_TRIES/2 and not near.is_empty() else all
-		if feet.is_empty(): return
-		var start: Vector2i = feet[rng.randi_range(0,feet.size()-1)]
+		# The first tries take the feet furthest from their room's lake or
+		# pool (the longest brook across the floor), the rest are rolled.
+		var from_near := attempt<SPRING_TRIES/2 and attempt<near.size()
+		if not from_near and all.is_empty(): return
+		var start: Vector2i = near[attempt] if from_near else all[rng.randi_range(0,all.size()-1)]
 		var cells := CaveWaterRoute.way(self,start,lava)
 		if cells.size()<(LAVA_SPRING_CELLS if lava else LAKE_SPRING_CELLS): continue
 		if lava:
 			if ends_in(cells[-1],true) and _place_lava(cells,LAVA_SPRING,int(_room_of.get(start,-1))): return
 			continue
 		var lake := waters.lake_water.has(cells[-1])
-		if (feet==near and not lake) or (not lake and (cells.size()<TerrainStreams.MIN_CELLS or low_near(cells[-1],false,TerrainStreams.BASIN_CELLS))): continue
+		if (from_near and not lake) or (not lake and (cells.size()<TerrainStreams.MIN_CELLS or low_near(cells[-1],false,TerrainStreams.BASIN_CELLS))): continue
 		# The walk wades the brook's bed a step down.
 		var over := {}
 		for cell: Vector2i in cells:
@@ -495,6 +498,16 @@ func _wall_feet(lava: bool, near: bool) -> Array[Vector2i]:
 	result.sort()
 	return result
 
+## `feet` furthest from the lake (water) or pool (lava) of their room first.
+func _far_first(feet: Array[Vector2i], lava: bool) -> Array[Vector2i]:
+	var ends := {}
+	if lava:
+		for pool: Dictionary in waters.pools: ends[pool.cell] = int(pool.room)
+	else:
+		for lake: Dictionary in waters.lakes:
+			for cell: Vector2i in lake.cells: ends[cell] = int(lake.room)
+	return CaveWaterRoute.far_first(feet,ends,_room_of)
+
 ## A TerrainStreams trace record (the network's _run format): the floors are
 ## the cells' own (a way on level floor cuts no rise).
 func _record(kind: String, cells: Array[Vector2i], lava: bool, hollow: bool) -> Dictionary:
@@ -509,6 +522,7 @@ func _record(kind: String, cells: Array[Vector2i], lava: bool, hollow: bool) -> 
 func _index() -> void:
 	waters.lava_zone = {}
 	waters.behind = {}
+	waters.ash_ring = {}
 	_lava_closed = {}
 	waters.water_zone = waters.lake_water.duplicate()
 	_over = {}
@@ -520,10 +534,11 @@ func _index() -> void:
 		if bool(record.lava):
 			waters.lava_zone.merge(item.zone)
 			waters.behind.merge(item.closed)
+			waters.ash_ring.merge(_grow(item.lava,ASH_RING))
+			waters.ash_ring.merge(item.closed)
 			_lava_closed.merge(item.closed)
 		else: waters.water_zone.merge(item.zone)
-	waters.ash_ring = _grow(waters.lava_zone,ASH_RING)
-	_off_lava = _grow(waters.ash_ring,REACH+ZONE_GAP)
+	_off_lava = _grow(waters.lava_zone,REACH+ZONE_GAP)
 	_off_water = _grow(waters.water_zone,REACH+ZONE_GAP)
 
 # --- the floor the generator makes of it -------------------------------------
