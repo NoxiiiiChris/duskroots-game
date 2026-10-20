@@ -15,10 +15,12 @@ extends Spell
 ## it go at its contact frame once it has formed. A forming that is never
 ## released ends after RELEASE_GRACE_S with nothing paid (the meter stays).
 ## The moment is staged round it on the caster's machine: the world slows
-## while it forms when nobody plays along (UltTempo, `time_scale`), cinema
-## bars frame it and the HUD fades (UltCinema), and the camera keeps what the
-## kind names (`framing_points`) in the picture (UltFraming) until its run is
-## over.
+## while it forms when nobody plays along (UltTempo, `time_scale`) and its
+## sounds go muffled and lower meanwhile (UltHush), cinema
+## bars frame it and the HUD fades (UltCinema), the world's light dims by
+## `storm_dark` until its impact (WorldLightDip), and the camera keeps what
+## the kind names (`framing_points`) in the picture (UltFraming), punching in
+## by `punch_share` at its impact (`at_impact`), until its run is over.
 ## Subclass: BeastSpell (a figure of lightning that hunts its target).
 
 ## A forming lasts at most this much longer than its forming_s (s) before the
@@ -101,6 +103,8 @@ func let_go(_magic: RiftToolMagic, _cast: Dictionary) -> bool:
 func release(magic: RiftToolMagic, cast: Dictionary, release_event: Dictionary) -> void:
 	var tempo := UltTempo.of(magic.tool)
 	if tempo!=null: tempo.resume(int(cast.id))
+	var hush := UltHush.of(magic.tool,false)
+	if hush!=null: hush.release(int(cast.id))
 	unleash(magic,cast,release_event)
 
 ## It ended without its release: the moment is over, what it showed goes.
@@ -113,10 +117,26 @@ func ended(magic: RiftToolMagic, cast: Dictionary, _how: End) -> void:
 static func finish_moment(node: Node, cast_id: int) -> void:
 	var tempo := UltTempo.of(node)
 	if tempo!=null: tempo.resume(cast_id)
+	var hush := UltHush.of(node,false)
+	if hush!=null: hush.release(cast_id)
 	var cinema := UltCinema.of(node)
 	if cinema!=null: cinema.close(cast_id)
 	var framing := UltFraming.of(node,false)
 	if framing!=null: framing.close(cast_id)
+	var dip := WorldLightDip.of(node,false)
+	if dip!=null: dip.lift(dark_source(cast_id))
+
+## Cast `cast_id` of `ult_spec` struck home: the world's light comes back and
+## the camera punches in.
+static func at_impact(node: Node, cast_id: int, ult_spec: SpellSpec) -> void:
+	var dip := WorldLightDip.of(node,false)
+	if dip!=null: dip.lift(dark_source(cast_id))
+	var framing := UltFraming.of(node,false)
+	if framing!=null and ult_spec!=null: framing.punch(cast_id,ult_spec.value("punch_share"))
+
+## The source a cast's darkening of the world goes by.
+static func dark_source(cast_id: int) -> StringName:
+	return StringName("ult_%d" % cast_id)
 
 # --- what a kind of ult adds -----------------------------------------------------------
 
@@ -138,13 +158,18 @@ func abandon(_magic: RiftToolMagic, _cast: Dictionary) -> void:
 	pass
 
 ## The moment is staged once per cast: the world slows (solo), the bands
-## slide in, the HUD fades and the camera frames what the kind names.
+## slide in, the HUD fades, the light dims and the camera frames what the
+## kind names.
 func _stage(magic: RiftToolMagic, cast: Dictionary) -> void:
 	if bool(cast.get("staged",false)): return
 	cast["staged"] = true
 	var tempo := UltTempo.of(magic.tool)
-	if tempo!=null and spec.value("time_scale")>0.0: tempo.slow(int(cast.id),spec.value("time_scale"))
+	if tempo!=null and spec.value("time_scale")>0.0 and tempo.slow(int(cast.id),spec.value("time_scale")):
+		var hush := UltHush.of(magic.tool)
+		if hush!=null: hush.hush(int(cast.id))
 	var cinema := UltCinema.of(magic.tool)
 	if cinema!=null: cinema.open(int(cast.id),magic.tool.app)
 	var framing := UltFraming.of(magic.tool)
 	if framing!=null: framing.open(int(cast.id),framing_points.bind(magic))
+	var dip := WorldLightDip.of(magic.tool) if spec.value("storm_dark")>0.0 else null
+	if dip!=null: dip.want(dark_source(int(cast.id)),1.0-spec.value("storm_dark"))

@@ -343,6 +343,8 @@ func close_world(save: bool) -> bool:
 	set_world_paused(false)
 	started = false
 	world_ready = false
+	var dip := WorldLightDip.of(self,false)
+	if dip!=null: dip.clear()
 	if riftweave!=null:
 		riftweave.close()   # gives back the tool layer
 		riftweave.configure(self,riftweave.tree,CAMERA_DEFAULT_SIZE)   # the next world starts afresh
@@ -693,6 +695,9 @@ func apply_atmosphere(night_factor: float) -> void:
 		player.glow.set_depth(dark)
 	if world_root != null:
 		world_root.set_night_factor(night_factor)
+	# A moment's darkening (an ult's storm) dims what this set (WorldLightDip).
+	var dip := WorldLightDip.of(self,false)
+	if dip!=null: dip.apply(environment_settings,sun)
 
 func panel_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

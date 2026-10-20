@@ -73,6 +73,11 @@ const SEQ_LIFT_M := 3.0
 const SEQ_FORMING_BEATS := 6
 const SEQ_RUSH_BEATS := 9
 const SEQ_IMPACT_BEATS := 30
+## The spell's look values the stills follow: the world's light taken while
+## it forms, the burn's radius (m) and time (s).
+const STORM_DARK := 0.45
+const BURN_RADIUS_M := 2.6
+const BURN_S := 12.0
 ## The game's camera (App): its picture height at the default zoom (m) and
 ## where it looks (the figure's feet, this far screen-up of them).
 const GAME_CAMERA_SIZE := 21.0
@@ -99,6 +104,8 @@ var world: Node3D
 var camera: Camera3D
 var figure: BeastFigure
 var shown: Array[Node] = []
+var environment_shown: Environment
+var sun_shown: DirectionalLight3D
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -130,6 +137,21 @@ func run() -> void:
 			head.show_forming(forming_at,RIGHT,share*float(beat+1)/4.0,_hand(caster,RIGHT),caster)
 			head._jump()
 		await _save("1_forming_%d.png" % roundi(share*100.0))
+		if share>=1.0:
+			# The world dims while it forms (WorldLightDip, the spell's storm_dark).
+			var energy := sun_shown.light_energy
+			var ambient := environment_shown.ambient_light_energy
+			var colours := [sun_shown.light_color,environment_shown.ambient_light_color,environment_shown.background_color]
+			var dip := WorldLightDip.new()
+			dip._dips[&"capture"] = {"kept":1.0-STORM_DARK,"goal":1.0-STORM_DARK,"until_ms":0}
+			dip.apply(environment_shown,sun_shown)
+			dip.free()
+			await _save("1_forming_dark.png")
+			sun_shown.light_energy = energy
+			environment_shown.ambient_light_energy = ambient
+			sun_shown.light_color = colours[0]
+			environment_shown.ambient_light_color = colours[1]
+			environment_shown.background_color = colours[2]
 		if share>=1.0:
 			head.roar()
 			head._advance(FigureLightning.BEAT_S)
@@ -174,6 +196,10 @@ func run() -> void:
 		var burst := _impact(bite,spots)
 		burst._age = age
 		burst._jump()
+		var burn := BurnMark.at(world,target,BURN_RADIUS_M,BURN_S)
+		burn.set_process(false)
+		burn._process(age)
+		shown.append(burn)
 		if age>RISE_FROM_S and age<1.0:
 			for index in range(3): _held(burst.rise(spots[index]),0.1*float(2-index))
 			var leap_from: Vector3 = spots[CHAIN_FROM[0]]+Vector3.UP*1.2
@@ -390,6 +416,7 @@ func _set_scene() -> void:
 	world.add_child(camera)
 	var environment := WorldEnvironment.new()
 	environment.environment = Environment.new()
+	environment_shown = environment.environment
 	environment.environment.background_mode = Environment.BG_COLOR
 	environment.environment.background_color = GROUND_DARK
 	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -397,6 +424,7 @@ func _set_scene() -> void:
 	world.add_child(environment)
 	var sun := DirectionalLight3D.new()
 	sun.light_energy = 0.7
+	sun_shown = sun
 	world.add_child(sun)
 	sun.look_at_from_position(Vector3(4,10,6),Vector3.ZERO,Vector3.UP)
 	_ground(Vector3.ZERO,90.0,GROUND)

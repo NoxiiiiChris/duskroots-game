@@ -6,7 +6,10 @@ extends Node
 ## and its impact in the picture between the cinema bands. It shifts first,
 ## only as far as something would leave the picture, and draws back only when
 ## all of it no longer fits at the player's zoom; it glides there and back in
-## real time (an ult's slow motion does not slow it). What reaches into the sky
+## real time (an ult's slow motion does not slow it); at its impact it
+## punches in (`punch`: the picture a share smaller for a blink, gliding back
+## over PUNCH_OUT_S; the A9 switch "screen shake off" is to quiet it with the
+## tremor). What reaches into the sky
 ## on purpose (the pillar, the sky's bolts) is not framed. This device's
 ## camera only: only the caster's view follows.
 ##
@@ -28,10 +31,16 @@ const MAX_OPEN_S := 10.0
 const BACK_M := 0.02
 ## The longest step one frame glides by (real s: a hitch does not jump it).
 const MAX_STEP_S := 0.1
+## A punch comes in over PUNCH_IN_S and goes over PUNCH_OUT_S (real s).
+const PUNCH_IN_S := 0.05
+const PUNCH_OUT_S := 0.35
 
-## The camera's picture height and its shift on the screen's plane now.
+## The camera's picture height (its punch in it) and its shift on the screen's plane now.
 var size := 0.0
 var shift := Vector3.ZERO
+var _glided := 0.0
+var _punch := 0.0
+var _punch_ms := 0
 var _owner := -1
 var _points := Callable()
 var _until_ms := 0
@@ -65,7 +74,20 @@ func close(owner: int) -> void:
 
 ## Whether it still frames or glides back (the app keeps asking).
 func active() -> bool:
-	return _open or size>0.0
+	return _open or _glided>0.0
+
+## `owner`'s moment struck home: the picture punches in by `share` (0..1).
+func punch(owner: int, share: float) -> void:
+	if owner!=_owner or not _open or share<=0.0: return
+	_punch = clampf(share,0.0,1.0)
+	_punch_ms = Time.get_ticks_msec()
+
+## How far the punch has the picture in now (share), `now` ms.
+func punched(now: int) -> float:
+	if _punch<=0.0: return 0.0
+	var since := float(now-_punch_ms)/1000.0
+	if since<PUNCH_IN_S: return _punch*since/PUNCH_IN_S
+	return _punch*(1.0-clampf((since-PUNCH_IN_S)/PUNCH_OUT_S,0.0,1.0))
 
 ## One frame of the camera at the player's zoom `zoom` (picture height, m),
 ## its axes `right` and `up`, looking at `focus`, a picture `aspect` wide per
@@ -74,7 +96,7 @@ func frame(zoom: float, right: Vector3, up: Vector3, focus: Vector3, aspect: flo
 	var now := Time.get_ticks_msec()
 	var step := clampf(float(now-_last_ms)/1000.0,0.0,MAX_STEP_S) if _last_ms>0 else 0.0
 	_last_ms = now
-	if size<=0.0: size = zoom
+	if _glided<=0.0: _glided = zoom
 	var goal_size := zoom
 	var goal_shift := Vector3.ZERO
 	if _open and now>=_until_ms: _open = false
@@ -88,9 +110,13 @@ func frame(zoom: float, right: Vector3, up: Vector3, focus: Vector3, aspect: flo
 			goal_size = goal[0]
 			goal_shift = goal[1]
 	var glide := 1.0-exp(-GLIDE_RATE*step)
-	size = lerpf(size,goal_size,glide)
+	_glided = lerpf(_glided,goal_size,glide)
 	shift = shift.lerp(goal_shift,glide)
-	if not _open and absf(size-zoom)<BACK_M and shift.length()<BACK_M:
+	var punch_now := punched(now)
+	if _punch>0.0 and float(now-_punch_ms)/1000.0>=PUNCH_IN_S+PUNCH_OUT_S: _punch = 0.0
+	size = _glided*(1.0-punch_now)
+	if not _open and _punch<=0.0 and absf(_glided-zoom)<BACK_M and shift.length()<BACK_M:
+		_glided = 0.0
 		size = 0.0
 		shift = Vector3.ZERO
 		_last_ms = 0

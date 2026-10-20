@@ -31,7 +31,12 @@ extends SceneTree
 ##   * the framing: what fits stays as the player has it, one side sticking
 ##     out shifts only as far as it takes, what is too wide draws the camera
 ##     back, the cinema bands count, it glides back and ends; a provider with
-##     nothing ends it.
+##     nothing ends it; the impact's punch narrows the picture for a blink;
+##   * the moment's look and sound: the world's light dims by source to its
+##     share and comes back, the ambient never below its floor, a closed world
+##     clears it; the world's buses go muffled and come back untouched, the
+##     clear bus there; a burn mark chars and goes after its time; the spec
+##     bounds its shares.
 
 const ACTOR := "local"
 const ULT := "dragon_storm"
@@ -98,6 +103,7 @@ func run() -> void:
 	await _check_choices()
 	await _check_tempo()
 	_check_framing()
+	await _check_moment_look()
 	print("SPELL ULT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -488,7 +494,81 @@ func _check_framing() -> void:
 	framing.open(7,func() -> PackedVector3Array: return PackedVector3Array())
 	framing.frame(zoom,right,up,Vector3.ZERO,aspect)
 	check(not framing._open,"a moment that names nothing ends its framing")
+	framing.open(8,func() -> PackedVector3Array: return PackedVector3Array([Vector3.ZERO]))
+	framing.frame(zoom,right,up,Vector3.ZERO,aspect)
+	framing.punch(8,0.1)
+	framing._punch_ms -= int(UltFraming.PUNCH_IN_S*1000.0)
+	framing.frame(zoom,right,up,Vector3.ZERO,aspect)
+	check(framing.size<zoom*0.95,"the impact's punch narrows the picture")
+	framing._punch_ms -= int((UltFraming.PUNCH_IN_S+UltFraming.PUNCH_OUT_S)*1000.0)
+	framing.frame(zoom,right,up,Vector3.ZERO,aspect)
+	check(is_equal_approx(framing.size,framing._glided),"and lets it go again")
 	framing.free()
+
+func _check_moment_look() -> void:
+	var dip := WorldLightDip.new()
+	dip.want(&"a",0.55)
+	for frame in range(30):
+		dip._last_ms = Time.get_ticks_msec()-100
+		dip._process(0.0)
+	check(is_equal_approx(dip.kept(),0.55),"the world's light dims to its share")
+	var environment := Environment.new()
+	environment.ambient_light_energy = 0.5
+	environment.ambient_light_color = Color.WHITE
+	var sun := DirectionalLight3D.new()
+	sun.light_energy = 0.58
+	dip.apply(environment,sun)
+	check(is_equal_approx(sun.light_energy,0.58*0.55) and environment.ambient_light_energy>=WorldLightDip.AMBIENT_FLOOR-0.0001
+		and environment.ambient_light_color!=Color.WHITE,"the sun dims, the ambient keeps its floor, both turn toward slate")
+	dip.want(&"b",0.5)
+	for frame in range(30):
+		dip._last_ms = Time.get_ticks_msec()-100
+		dip._process(0.0)
+	check(is_equal_approx(dip.kept(),0.275),"dips of two sources stack")
+	dip.lift(&"a")
+	dip.lift(&"b")
+	for frame in range(30):
+		dip._last_ms = Time.get_ticks_msec()-100
+		dip._process(0.0)
+	check(is_equal_approx(dip.kept(),1.0) and dip._dips.is_empty(),"lifted, the light comes back and the dips go")
+	dip.want(&"c",0.4)
+	dip.clear()
+	check(is_equal_approx(dip.kept(),1.0),"a closed world clears them")
+	sun.free()
+	dip.free()
+	var hush := UltHush.new()
+	root.add_child(hush)
+	var sfx := AudioServer.get_bus_index(&"SFX")
+	var effects := AudioServer.get_bus_effect_count(sfx)
+	var volume := AudioServer.get_bus_volume_db(sfx)
+	hush.hush(4)
+	hush._last_ms = Time.get_ticks_msec()-1000
+	hush._process(0.0)
+	check(AudioServer.get_bus_index(UltHush.CLEAR_BUS)>=0 and AudioServer.get_bus_effect_count(sfx)==effects+3 and hush.depth()>0.0,
+		"the world's sounds go muffled, the ult's clear bus is there")
+	hush.release(4)
+	for frame in range(10):
+		hush._last_ms = Time.get_ticks_msec()-200
+		hush._process(0.0)
+	check(AudioServer.get_bus_effect_count(sfx)==effects and is_equal_approx(AudioServer.get_bus_volume_db(sfx),volume),
+		"and come back untouched, the player's volume never changed")
+	hush.queue_free()
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var mark := BurnMark.at(stage,Vector3(1,0,1),2.0,1.0)
+	check(mark.material_override is ShaderMaterial and (mark.material_override as ShaderMaterial).shader==BurnMark.SHADER
+		and is_equal_approx(mark.global_transform.basis.get_scale().x,4.0),"a burn mark chars a box over its ground")
+	mark._process(0.8)
+	check(float((mark.material_override as ShaderMaterial).get_shader_parameter("life"))<1.0,"it fades after its hold")
+	mark._process(0.3)
+	check(mark.is_queued_for_deletion(),"and goes after its time")
+	stage.queue_free()
+	await process_frame
+	var entry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SpellBook.PATH)).spells[ULT]
+	for broken: Dictionary in [{"storm_dark":1.5},{"punch_share":2.0},{"burn_s":900.0}]:
+		var changed := entry.duplicate(true)
+		changed.merge(broken,true)
+		check(SpellSpec.from_data(ULT,changed)==null,"an ult's look out of bounds fails closed (%s)" % [broken])
 
 func _creature(parent: Node3D, at: Vector3, id: String) -> Node3D:
 	var body := FakeCreature.new()

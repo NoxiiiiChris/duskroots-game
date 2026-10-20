@@ -37,7 +37,7 @@ const REQUIRED := {"bolt":["casts_per_pool","damage","speed_mps","range_m","hit_
 ## numbers up to MAX_COUNT), shares (0..1) and time scales (above 0, up to 1).
 const DAMAGE_KEYS: Array[String] = ["damage","burst_damage","rise_damage","chain_damage"]
 const COUNT_KEYS: Array[String] = ["rise_count","chain_jumps","dent_steps"]
-const SHARE_KEYS: Array[String] = ["pierce_falloff","min_share"]
+const SHARE_KEYS: Array[String] = ["pierce_falloff","min_share","storm_dark","punch_share"]
 const MAX_COUNT := 16
 ## The text values a kind needs (present and a valid file name): a beast's figure.
 const REQUIRED_TEXT := {"beast":["figure"]}

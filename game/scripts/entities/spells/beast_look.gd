@@ -6,9 +6,10 @@ extends Node3D
 ## rushes with its body back along the way it flew to the caster's hand and
 ## its trail glowing out, bites; the impact (BeastBurst) flashes, raises its
 ## dome and pillar, sends its shockwave and cracks out, the rising bolts and
-## the chain's leaps strike from it. The world answers with dust, debris,
-## sparks and the rift smoke; the view kicks; at the burst the world stops for
-## a hit stop when nobody plays along (UltTempo), else the picture holds.
+## the chain's leaps strike from it, and the ground under it is charred for
+## burn_s (BurnMark). The world answers with dust, debris, sparks and the rift
+## smoke; the view kicks; at the burst the world stops for a hit stop when
+## nobody plays along (UltTempo), else the picture holds.
 ## Nothing here decides a hit; a run that ends winds its look down, and what
 ## it leaves (the trail, the cracks) glows out on its own.
 
@@ -93,6 +94,7 @@ func burst(at: Vector3, radius: float, spots: PackedVector3Array, cast_id: int, 
 		bite = figure.bite_point()
 		figure.release()
 	burst_shown = BeastBurst.at(self,bite,at.y,radius,spots)
+	if _spec!=null and _spec.value("burn_s")>0.0: BurnMark.at(self,at,_spec.value("burn_radius_m"),_spec.value("burn_s"))
 	var tempo := UltTempo.of(self)
 	if tempo==null or not tempo.hit_stop(cast_id,hit_stop):
 		burst_shown.freeze(hit_stop)
@@ -124,10 +126,11 @@ func clear() -> void:
 	figure = null
 
 ## Its world went: everything it shows (the head, the burst, the rising and
-## leaping strikes) goes at once.
+## leaping strikes, the burn) goes at once.
 func drop() -> void:
 	for child: Node in get_children():
 		if child is SpellLightning: (child as SpellLightning).stop()
+		elif child is BurnMark: child.queue_free()
 	figure = null
 	burst_shown = null
 

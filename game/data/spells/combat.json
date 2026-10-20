@@ -57,7 +57,7 @@
    "dent_radius_m": 2.0, "dent_steps": 2,
    "rise_count": 6, "rise_from_s": 0.3, "rise_every_s": 0.2, "rise_reach_m": 0.8, "rise_damage": 15.0,
    "chain_jumps": 2, "chain_reach_m": 4.0, "chain_damage": 12.0,
-   "hit_stop_s": 0.09, "shake": 10.0
+   "hit_stop_s": 0.09, "shake": 10.0, "storm_dark": 0.45, "punch_share": 0.08, "burn_s": 12.0, "burn_radius_m": 2.6
   }
  }
 }

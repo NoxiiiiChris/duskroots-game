@@ -192,6 +192,7 @@ func _burst(at: Vector3, target: Node3D) -> void:
 	_strike(blow)
 	_rise_spots = _spots(at)
 	look.burst(at,radius,_rise_spots,cast_id,spec.value("hit_stop_s"))
+	UltimateSpell.at_impact(self,cast_id,spec)
 	if _tremor!=null: _tremor.kick(at,spec.value("shake"))
 
 ## Rising bolt `index` at `spot`: its blow, then its chain leaping on.
