@@ -71,8 +71,9 @@ static func place(auth: StructureAuthority, intent: Dictionary, feet: Vector3) -
 				if anchors.size()==1: return StructureAuthority.reject("no_wall")
 				continue
 		var height := int(spec.height)
-		if level+height>TerrainEdits.MAX_HEIGHT:
+		if level+height>TerrainEdits.MAX_HEIGHT or _in_rock(auth,columns,level,level+height):
 			if anchors.size()==1: return StructureAuthority.reject("bounds")
+			skipped = "bounds"
 			continue
 		var blocked := false
 		for column: Vector2i in columns:
@@ -125,6 +126,8 @@ static func _place_rising(auth: StructureAuthority, intent: Dictionary, feet: Ve
 		# Every step stands on floor no higher than the foot of the stairs.
 		if int(auth.surface(column,level+1).top)>level: return StructureAuthority.reject("uneven")
 		var span := StructureLayer.piece_span(value,column)
+		# Never up through the rock over a tunnel (A4.8 part 8).
+		if _in_rock(auth,[column],span.x,span.y): return StructureAuthority.reject("no_landing")
 		if auth.layer.occupied(column,span.x,span.y): return StructureAuthority.reject("occupied_structure")
 	if kind=="stairs":
 		for column: Vector2i in columns:
@@ -170,6 +173,8 @@ static func _lintel(auth: StructureAuthority, actor: String, value: Dictionary, 
 		tops.append(int(there.top) if not there.gap else int(value.level))
 	var wall := mini(tops[0],tops[1])
 	var thickness := mini(wall-top,StructureLayer.MAX_THICKNESS)
+	# In a tunnel the lintel ends at the rock of its ceiling (A4.8 part 8).
+	for column: Vector2i in columns: thickness = mini(thickness,auth.space.ground_ceiling(column,top)-top)
 	if thickness<1: return []
 	for column: Vector2i in columns:
 		if auth.layer.occupied(column,top,top+thickness): return []
@@ -180,6 +185,14 @@ static func _lintel(auth: StructureAuthority, actor: String, value: Dictionary, 
 		auth.layer.put_plate(column,top,StructureLayer.make_plate(MaterialRegistry.index_of(material),thickness,at_revision),at_revision)
 		keys.append(Vector3i(column.x,top,column.y))
 	return keys
+
+## True when a piece's steps [low, high) reach into the ground on any of its
+## columns (a tunnel's floor, walls or ceiling; A4.8 part 8, Codex
+## 2026-10-18). A piece without height still needs the air of its own step.
+static func _in_rock(auth: StructureAuthority, columns: Array, low: int, high: int) -> bool:
+	for column: Vector2i in columns:
+		if auth.space.in_ground(column,low,maxi(high,low+1)): return true
+	return false
 
 ## Range, staleness, protection and props for the columns of one piece.
 static func _check_columns(auth: StructureAuthority, intent: Dictionary, feet: Vector3, columns: Array[Vector2i]) -> String:

@@ -292,6 +292,11 @@ commands = [
     # A4.8 tunnels, the tool Graben: the work on the wheel, corridor and
     # chamber cells, the aim's floor, the cave cap, props at a break-through.
     ('tunnel-dig-tests', ['--headless', '--script', 'res://tests/test_tunnel_dig.gd']),
+    # A4.8 part 8, the build rework: the one occupancy query (the ground with
+    # its hollows cut out, plates, solid pieces, a step's prospective state)
+    # and undo / redo of building checked on the state a step leaves.
+    ('build-space-tests', ['--headless', '--script', 'res://tests/test_build_space.gd']),
+    ('build-undo-tests', ['--headless', '--script', 'res://tests/test_build_undo.gd']),
     # A4.8 underground water and lava: the water model walks the tunnels'
     # hollows (joins by air, a lake's and a stream's water in a corridor, a
     # dip and a bump, sealed tunnels dry, either order equals a reload), the

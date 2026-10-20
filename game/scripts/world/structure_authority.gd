@@ -107,8 +107,11 @@ var element_of := func(_actor: String) -> String: return "nature"
 var minutes := func() -> int: return 0
 var gate := IntentGate.new()
 ## A cave's structures (A4.8, user 2026-10-09): everything but a home, so no
-## rift core stands here.
-var underground := false
+## rift core stands here. The occupancy query takes it along (under rock).
+var underground := false:
+	set(value):
+		underground = value
+		if space!=null: space.underground = value
 ## () -> [{centre, radius, source}]: the light islands the world itself
 ## holds (a cave's finds and gate, CaveFinds.lights).
 var natural_lights := func() -> Array[Dictionary]:
@@ -118,12 +121,16 @@ var natural_lights := func() -> Array[Dictionary]:
 ## placement is StructurePieceOps (static, split in A4.8 part 8).
 var plate_ops := StructurePlateOps.new()
 var supply := StructureSupply.new()
+## The one occupancy query (A4.8 part 8, build-rework.md §2.6): the ground
+## with its hollows cut out, the plates and the solid pieces.
+var space: BuildSpace
 
 static func create(source: StructureLayer, terrain_authority: TerrainEditAuthority) -> StructureAuthority:
 	if source==null or terrain_authority==null: return null
 	var authority := StructureAuthority.new()
 	authority.layer = source
 	authority.terrain = terrain_authority
+	authority.space = BuildSpace.of(source,terrain_authority)
 	authority.plate_ops.auth = authority
 	authority.supply.auth = authority
 	return authority
@@ -185,37 +192,20 @@ func respawn_core(actor: String) -> Dictionary:
 
 # --- Levels (A4.5) ------------------------------------------------------------------
 
-## Solid runs of a column from low to high: the terrain from far below up
-## to its height, then the plates, touching or overlapping spans joined.
-## [Vector2i(bottom, top), ...] in steps (top exclusive).
+## Solid runs of a column from low to high: the ground with its hollows cut
+## out (A4.8 part 8), then the plates, touching or overlapping spans joined.
+## [Vector2i(bottom, top), ...] in steps (top exclusive). See BuildSpace.
 func runs(column: Vector2i) -> Array[Vector2i]:
-	var spans: Array[Vector2i] = [Vector2i(TerrainEdits.MIN_HEIGHT-1,terrain.height(column))]
-	for bottom: int in layer.plate_levels(column): spans.append(Vector2i(bottom,bottom+layer.plate(column,bottom).y))
-	spans.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x<b.x)
-	var result: Array[Vector2i] = []
-	for span: Vector2i in spans:
-		if not result.is_empty() and span.x<=result[-1].y: result[-1] = Vector2i(result[-1].x,maxi(result[-1].y,span.y))
-		else: result.append(span)
-	return result
+	return space.runs(column)
 
 ## What a stroke or piece on surface step `level` meets on a column:
 ## {top: the top of the solid run holding step level - 1, else of the
 ## highest run below `level`; gap: true in the second case; run: that run;
 ## ceiling: the bottom of the next run above it (MAX_HEIGHT + 1 if none);
-## terrain: true when `top` is the terrain surface (no plate on it)}.
+## terrain: true when `top` is a surface of the ground (its top or a
+## hollow's floor, no plate on it)}. See BuildSpace.
 func surface(column: Vector2i, level: int) -> Dictionary:
-	var all := runs(column)
-	var index := -1
-	var gap := true
-	for i in range(all.size()):
-		if all[i].x<=level-1 and level-1<all[i].y:
-			index = i
-			gap = false
-			break
-		if all[i].y<level: index = i
-	var run: Vector2i = all[maxi(index,0)]
-	var above := all[index+1].x if index+1<all.size() else TerrainEdits.MAX_HEIGHT+1
-	return {"top":run.y,"gap":gap,"run":run,"ceiling":above,"terrain":run.y==terrain.height(column)}
+	return space.surface(column,level)
 
 ## Material id of the step just below `top` on a column: a plate ending
 ## there, else the terrain's.
@@ -223,6 +213,8 @@ func top_material(column: Vector2i, top: int) -> String:
 	for bottom: int in layer.plate_levels(column):
 		var value := layer.plate(column,bottom)
 		if bottom+value.y==top: return MaterialRegistry.id_of(value.x)
+	# A hollow's floor (A4.8 part 8): the material of the level ending there.
+	if top!=terrain.height(column): return terrain.material_at(column,top)
 	var id := terrain.edits.top_material(column)
 	return MaterialRegistry.id_of(id) if id>0 else MaterialRegistry.natural(terrain.natural.biome(column),terrain.natural.column(column).x,top)
 
