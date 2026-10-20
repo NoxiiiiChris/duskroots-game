@@ -27,11 +27,11 @@ test, then the alpha release (Steam Playtest app, date open).
 
 - A4.8: caves with discovery, the way through a rift, finds (placeholders), light islands, wall spots and own mobs
   built (world.md §3.2), the earth and the flame elemental on their test stage (v1 each; flame with shader fire, play test passed 2026-10-15), three cave creatures in the game (play test open); tunnels: hollow layer, bodies, view, light and the tool Graben built (3 of 3; Graben accepted with its apply frame read and in `main` since 2026-10-16); underground water and lava in tunnels in `main` since 2026-10-16 (`e9a17a122`: the water model walks the hollows, looks and rules approved on captures); creature spawn sites in `main` since 2026-10-18 (warden chamber in the deepest hall with four to six protected pillars, cave slimes, arrival hall shelter); order (user 2026-10-16/18): cave waters (building), the global build rework (part 8), the large decorated boss rooms (`boss-rooms-research.md`), the phase end; the Riss-Sog leftovers (everything drawn in the world goes with the cave view and the Riss-Sog: `piece_discards`, `WorldPieces`, `CutawayPieces`) in `main` since 2026-10-18 (looks approved 2026-10-17, count run clean); `dr_creature_crack_glow`, `dr_creature_unlit` and the Hohlspinne's thread follow CreatureLook's merge.
-- A4.95 menu codex: menus, settings, loading, element symbols in `main`
-  (2026-10-09); open: controls (after the wheel), world prewarm, final check.
-- Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await
-  the play test. `test_eisschnepfe_gaits` wobbles (touch pose height, 3 of 6 runs red).
+- A4.95 menu codex: menus, settings, loading, element symbols in `main` (2026-10-09); open: controls (after the wheel), world prewarm, final check.
+- Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await the play test. `test_eisschnepfe_gaits` wobbles (touch pose height, 3 of 6 runs red).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
+- Spells v1 (`plan/spells.md`, `feature/spells-v1`, unmerged): the element bolt and five spells with cast clips, effect flipbooks, real lightning, the shield sphere, sounds, aim at the release with an impact preview (build crystal and rune ring), a presenter per kind; played and approved, count run clean (2026-10-18).
+  Open: the bolt v2 once CreatureLook is in `main`, then the merge on the user's word. Variants and ultimates on `feature/spells-ults` (Dragon-Storm).
 - Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
 - Ability icons, player HUD, status effects (schema 9), creature bars, world cold: in `main` (2026-10-11); `plan/ability-icons.md`; later effect sounds, effects on mobs. UI polish in
