@@ -349,7 +349,6 @@ static func build_visual(row: Dictionary) -> StaticBody3D:
 	body.set_meta("chunk_key",row.request.chunk_key)
 	body.set_meta("mesh_data",data)
 	body.set_meta("depths",depths)
-	body.set_meta("faces",data.floor)
 	# Owned cells plus the neighbour ring, so edge queries never need a neighbour chunk.
 	body.set_meta("cells",cells)
 	body.set_meta("pools",pools)
@@ -396,10 +395,12 @@ static func attach_floor(body: StaticBody3D, part: int) -> void:
 	collision.shape = shape
 	body.add_child(collision)
 
-## Stage 3: climbable step faces, cliff walls and their rails (own
-## bodies/layers).
+## Stage 3, the last of a build and a swap: climbable step faces, cliff
+## walls and their rails (own bodies/layers); then the body's mesh data
+## lets its merged copy go (TerrainMeshData).
 static func attach_sides(body: StaticBody3D) -> void:
-	var data: Dictionary = body.get_meta("mesh_data")
+	var held: Dictionary = body.get_meta("mesh_data")
+	var data := TerrainMeshData.merged_of(held)
 	var cells: Dictionary = body.get_meta("cells")
 	var key: String = body.get_meta("chunk_key")
 	var origin := _origin(key)
@@ -449,6 +450,7 @@ static func attach_sides(body: StaticBody3D) -> void:
 		rail_collision.shape = rail_shape
 		rail.add_child(rail_collision)
 		body.add_child(rail)
+	TerrainMeshData.keep_pieces(held)
 
 ## Atomic rebuild swap (edits): new mesh and all collision faces replace the
 ## old ones in the same frame, so there is never a hole or a flicker. `flows`
@@ -463,7 +465,6 @@ static func swap(body: StaticBody3D, data: Dictionary, edits: Dictionary = {}, c
 	var meets: Dictionary = flows.get("meets",{})
 	var mesh := array_mesh(data,cells,body.get_meta("depths"),origin.x,origin.y,meets)
 	body.set_meta("mesh_data",data)
-	body.set_meta("faces",data.floor)
 	(body.get_node("GroundMesh") as MeshInstance3D).mesh = mesh
 	var parts := {}
 	for at: Vector2i in changed_cells: parts[_part_of(at)] = true

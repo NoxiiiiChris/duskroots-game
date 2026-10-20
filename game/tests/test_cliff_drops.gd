@@ -122,7 +122,9 @@ func _chunk(data: Dictionary, cells: Dictionary, at: Vector2i) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.collision_layer = PhysicsLayers.GROUND
 	body.collision_mask = 0
-	body.set_meta("mesh_data",data)
+	# A copy: the built body lets its merged faces go (TerrainMeshData), the
+	# checks read the mesher's own.
+	body.set_meta("mesh_data",data.duplicate())
 	body.set_meta("cells",cells)
 	body.set_meta("chunk_key","overworld/%d,%d" % [at.x,at.y])
 	for part in range(TerrainPresenter.FLOOR_PARTS): TerrainPresenter.attach_floor(body,part)

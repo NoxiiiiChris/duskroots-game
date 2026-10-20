@@ -1066,10 +1066,48 @@ Open:
      per-cell pieces 3.4 MB and the merged surfaces 2.8 MB: the same
      geometry twice (the surfaces feed the ground mesh's build and the
      shadow walls, the pieces the edit rebuilds and the floor's collision
-     parts); 25 to 35 chunks are resident in play. First step: read and
-     measure what uses each part once the body is built (the edit swap,
-     the rebuilds, the shadow refresh, the terrain queries), in play too;
-     then a design for the user. Start: 3a in `main`.
+     parts); 25 to 35 chunks are resident in play. **Read and measured**
+     (2026-10-18, log "a resident chunk's memory"; Codex's read w found no
+     reader missed): the merged copy is read only while a body is built or
+     swapped (the ground mesh, `attach_sides`) and by the shadow walls'
+     worker when the walls are missing; the merged floor and the meta
+     `faces` by nothing; the pieces and the ring by the edit rebuilds, the
+     floor's collision parts and the waterfalls; the terrain queries read
+     the meta `cells` and physics. Taken off part by part a resident chunk
+     held: the merged surfaces 3.40 MB, the merged floor 0.50 MB, the
+     pieces 4.28 MB, the ring 0.15 MB, the shadow walls 0.29 MB, the
+     collision 2.94 MB (the shapes keep their faces beside the physics
+     server's copy). **The user's choice** (2026-10-18): the merged copy
+     goes once a body is built; the shadow walls stay; the collision's
+     copies are a package of their own, later, on the user's word (physics).
+     **The collision's copies, measured** (2026-10-20, headless, the 25
+     chunks round the spawn; log "the collision's copies"): of a chunk's
+     2.94 MB the physics server (GodotPhysics3D, the setting DEFAULT) holds
+     2.165 MB of its own (17,186 triangles, 132 bytes a triangle: vertices,
+     faces, BVH), the shape resources' `faces` arrays 0.738 MB, the nodes
+     0.036 MB. Only the resources' copy can go: by server-only shapes
+     (Codex's read y: `CollisionObject3D` counts shapes by index, so a body
+     could then never take a node shape again, and the RIDs need an owner)
+     or by an engine patch (no debug view, no saving or navigation baking
+     from the shapes, guarded update paths); with Jolt the server keeps the
+     same array, so neither would save anything there. **The user's
+     choice** (2026-10-20): left as it is.
+     **Built** (`perf/resident-chunk-memory`, `TerrainMeshData`, Codex's read
+     x): `attach_sides`, the last stage of the streamed build, of
+     `TerrainPresenter.build` and of an edit's swap, lets the copy go; a
+     later reader on the main thread takes `merged_of` (made again from the
+     pieces, counted in `remerged`); the walls' worker gets the surfaces or
+     the pieces bound on the main thread and merges them itself; the meta
+     `faces` is gone; `--keep-mesh-copy` keeps the copy for a reading's
+     comparison. `test_resident_chunk_memory` (in `check.py`) is red
+     without it. **Measured** (2026-10-20, the editor build, exclusive full
+     screen, the walk of 120 s): at the world start (25 chunks) 536 MB of
+     static memory against 634 MB with the copy, 3.9 MB a chunk, as headless
+     (14.4 to 10.5 MB a chunk); at the walk's end 666 to 667 MB with 35
+     chunks against 740 MB with 34. Open: the release reading of the frames
+     and of the edit swap's frame (the runs of 2026-10-20 were disturbed by
+     other sessions' Godot and input on the machine). After an edit's swap
+     the walls' worker merges the pieces first (about 1 ms, on a worker).
   4. The creature architecture, kind by kind (`creature-architecture.md`,
      section 5). Start: the flame elemental and the fragment follow-up in
      `main`, package 6s's Slime readings taken and the user's word on sheets
@@ -1443,6 +1481,18 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    generator's cells or `identity()`, or the cache serves the mesh from
    before it. A new kind of world gets its own identity (`identity()`
    names the stage climate and the cave).
+12. **A built chunk keeps its mesher's pieces alone** (item 3b, since
+   2026-10-20). Once `TerrainPresenter.attach_sides` has run, a body's
+   meta `mesh_data` holds `pieces`, `ring`, `shadow` and `shadow_slack`,
+   no merged `surfaces`, `floor`, `steps`, `walls` or `rails`. New code
+   that needs the merged geometry of a built chunk takes
+   `TerrainMeshData.merged_of(data)` on the main thread (it counts in
+   `remerged`, which `test_resident_chunk_memory` refuses on the build and
+   swap paths), or binds `data.pieces` on the main thread and merges them
+   on its worker (as `TerrainShadowField` does); a worker never gets the
+   body's `mesh_data` dictionary itself, which the main thread changes.
+   A new build stage after `attach_sides` comes before its
+   `TerrainMeshData.keep_pieces`.
 
 ## 9. What the clean-up taught (the résumé of 2026-10-15)
 

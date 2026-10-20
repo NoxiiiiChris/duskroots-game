@@ -28,10 +28,13 @@ extends SceneTree
 ## stream. And on the depth forms that hold water (FORM_SEED, the nearest
 ## of each within FORM_REGIONS regions of the spawn): a crater lake, a
 ## closed mountain lake, a mountain lake with an outflow, and the groundwater
-## in a shaft and in a spiral sinkhole.
-## Usage: Godot --headless --path game --script res://tests/test_water_fit.gd -- [--seeds=1,2] [--chunks=N] [--list] [--edits] [--forms]
+## in a shaft and in a spiral sinkhole. And in caves (A4.8 cave waters,
+## CAVE_SEED): every chunk holding a cave's lake, brook or lava, of CAVE_IDS
+## caves per tier and element.
+## Usage: Godot --headless --path game --script res://tests/test_water_fit.gd -- [--seeds=1,2] [--chunks=N] [--list] [--edits] [--forms] [--caves] [--cave-ids=N]
 ## --list prints every fault's place (for captures); --edits and --forms
-## skip the seeds' audit.
+## skip the seeds' audit; --caves runs the caves' audit alone (--cave-ids:
+## that many caves per tier and element).
 
 const SEEDS := ["1","2","3"]
 ## The edit scenes' seed and their shapes: the stream cells edited (indices
@@ -45,6 +48,11 @@ const GATE := Vector2i(8,4)
 ## are searched.
 const FORM_SEED := "1"
 const FORM_REGIONS := 10
+## The caves' seed, how many caves per tier and element the suite audits,
+## and the rift elements with waters of their own (CaveWaters).
+const CAVE_SEED := "1"
+const CAVE_IDS := 1
+const CAVE_ELEMENTS := ["",CaveWaters.WATER,CaveWaters.FLAME,CaveWaters.FROST]
 ## Chunks audited per seed: a square of this radius (chunks) round the spawn
 ## (the suite's size; --chunks=8 is the wide run of a water change).
 const CHUNKS := 4
@@ -137,11 +145,20 @@ func run() -> void:
 	var seeds: Array = SEEDS
 	var radius := CHUNKS
 	var list := false
+	var caves_only := false
+	var cave_ids := CAVE_IDS
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seeds="): seeds = argument.trim_prefix("--seeds=").split(",")
 		elif argument.begins_with("--chunks="): radius = int(argument.trim_prefix("--chunks="))
 		elif argument=="--list": list = true
 		elif argument=="--edits" or argument=="--forms": seeds = []
+		elif argument=="--caves": caves_only = true
+		elif argument.begins_with("--cave-ids="): cave_ids = int(argument.trim_prefix("--cave-ids="))
+	if caves_only:
+		_caves(list,cave_ids)
+		print("WATER FIT TESTS: %d checks, %d failures" % [checks,failures])
+		quit(1 if failures else 0)
+		return
 	for seed_text: String in seeds:
 		var generator := TerracedWorldGenerator.create(WorldSeed.create(seed_text),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
 		var home := ChunkRuntimeCoordinator.coord_for_position(TerracedWorldGenerator.SPAWN)
@@ -158,6 +175,7 @@ func run() -> void:
 		_print(faults,"seed "+seed_text,list)
 	_edited(list)
 	_forms(list)
+	_caves(list,cave_ids)
 	print("WATER FIT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -252,6 +270,37 @@ func _forms(list: bool) -> void:
 		check(judged.x>=MIN_EDGES,"Forms, %s: liquid to measure (%d outer edges)" % [name,judged.x])
 		check(total==0,"Forms, %s at %s: every liquid edge and fall fits (%d faults on %d outer edges and %d falls: %s)" % [name,centre,total,judged.x,judged.y,_summary(faults)])
 		_print(faults,name,list)
+
+## The caves' waters: per tier and element `count` caves of CAVE_SEED, every
+## chunk within a ring of one holding a lake, a brook or lava audited.
+func _caves(list: bool, count: int) -> void:
+	var seed := WorldSeed.create(CAVE_SEED)
+	for element: String in CAVE_ELEMENTS:
+		for tier in range(CaveLayout.TIER_COUNT):
+			var faults := {}
+			var judged := Vector2i.ZERO
+			var liquid := 0
+			for index in range(count):
+				var id := "r.%d.%d" % [index*3+1,-index]
+				var cave := CaveLayout.create(seed,id,tier,element)
+				if cave==null or cave.waters==null: continue
+				var generator := TerracedWorldGenerator.create(seed,WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+				generator.cave = cave
+				generator.cave_id = id
+				var cells := cave.waters.lake_water.keys()
+				for record: Dictionary in cave.waters.traces: cells.append_array(record.cells)
+				liquid += cells.size()
+				var chunks := {}
+				for cell: Vector2i in cells:
+					for dy in range(-1,2):
+						for dx in range(-1,2): chunks[Vector2i(floori(float(cell.x)/CHUNK_CELLS)+dx,floori(float(cell.y)/CHUNK_CELLS)+dy)] = true
+				for chunk: Vector2i in chunks: judged += _audit(generator,ChunkCoord.create(chunk.x,chunk.y),faults)
+			var total := 0
+			for kind: String in faults: total += (faults[kind] as Array).size()
+			var name := "Caves, tier %d element '%s'" % [tier,element]
+			if liquid>0: check(judged.x>=MIN_EDGES,name+": liquid to measure (%d outer edges)" % judged.x)
+			check(total==0,name+": every liquid edge and fall fits (%d faults on %d outer edges and %d falls: %s)" % [total,judged.x,judged.y,_summary(faults)])
+			_print(faults,name,list)
 
 ## The faults as "kind count, ...".
 static func _summary(faults: Dictionary) -> String:
