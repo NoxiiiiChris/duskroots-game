@@ -146,6 +146,8 @@ static func spawn(app: Node, of_element: String, at: Vector3, face: String = "so
 	actor.player = app.player
 	actor.facing = face if face in OctantFacing.DIRECTIONS else "south"
 	actor.name = "Elemental_"+of_element
+	# Its throws go the one way (Flinging), under where it stands: the spawner's part.
+	actor.flung.connect(func(launch: ProjectileLaunch) -> void: Flinging.throw(actor.get_parent(),app.world_root as GeneratedWorld,launch))
 	# Its body enters at the spawn point; the snap to the ground below moves it up or down only.
 	ActorContact.enter(app.world_root,actor,Vector3(at.x,maxf(at.y,0.0),at.z))
 	if actor.data.is_empty():

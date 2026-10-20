@@ -13,6 +13,7 @@ extends Node3D
 ## its caster's pool when it breaks (`retired`).
 
 const CLIP := "fly"
+const PlayerScript := preload("res://scripts/gameplay/player.gd")
 ## The frame pixel of its middle (the profile's frame anchor).
 const ANCHOR := Vector2(48.0,64.0)
 ## One that never arrives (no ground under it) is gone after this long (s).
@@ -22,6 +23,11 @@ const MAX_SECONDS := 3.0
 const SOLID_MASK := PhysicsLayers.GROUND|PhysicsLayers.SOLID_PROPS|PhysicsLayers.CLIFFS|PhysicsLayers.PIECES
 ## A throw's height over the share of its way made: PARABOLA*share*(1-share) is 1 at the middle.
 const PARABOLA := 4.0
+## What ends a ground flight at its height: props, cliffs and pieces (it
+## follows the ground below).
+const SKIM_SOLID_MASK := PhysicsLayers.SOLID_PROPS|PhysicsLayers.CLIFFS|PhysicsLayers.PIECES
+## A ground flight's picture faces its first heading from here (OctantFacing).
+const SKIM_FACING := "south"
 ## What it sheds in flight: the particle preset's own count and strength.
 const TRAIL_AMOUNT := 1.0
 const TRAIL_STRENGTH := 1.0
@@ -64,10 +70,17 @@ signal retired(thing: MobProjectile)
 
 ## The spec it was made from.
 var spec: ProjectileSpec
-## A level flight's heading, range and way flown so far (`fly`).
+## A level flight's heading, range and way flown so far (`fly`, `skim`).
 var heading := Vector3.ZERO
 var range_m := 0.0
 var flown := 0.0
+## A ground flight's height above the ground (m), the height its picture
+## shows (m) and the way it settles over (m); its export's library.json.
+var height := 0.0
+var picture := 0.0
+var settle_m := 0.0
+var _data: Dictionary = {}
+var _skim_state: CreatureLookState
 ## Its light while it flies (its spec's; EffectLights).
 var light: OmniLight3D
 ## The tint it wears where its spec takes its thrower's colour.
@@ -95,7 +108,7 @@ var creature_look: CreatureLook
 static func made(from_spec: ProjectileSpec, form_index: int = 0, thrower_element: String = "", thrower_tint: Color = Color.WHITE) -> MobProjectile:
 	var thing := MobProjectile.new()
 	thing.spec = from_spec
-	thing.data_root = from_spec.root
+	thing.data_root = from_spec.root_for(thrower_element) if from_spec.per_element() else from_spec.root
 	thing.pixel_size = from_spec.pixel_size
 	thing.clip = from_spec.form(form_index)
 	thing.speed = from_spec.speed
@@ -141,7 +154,31 @@ func fly(shot: ProjectileLaunch) -> void:
 	visible = true
 	set_physics_process(true)
 	launch(shot.thrower,shot.from,shot.from+heading*range_m,shot.amount,shot.status,shot.blow_name,shot.size)
-	if spec.light_range>0.0 and particle_colours.size()>1: _glow(particle_colours[1])
+	if spec.light_range>0.0 and particle_colours.size()>1: _glow(particle_colours[1],spec.light_range,spec.light_energy)
+
+## Sends a ground flight of `shot` toward `to` (its spec's speed, range,
+## reach and settling; the shot's ground point, the height it is let go at,
+## its blow, status and element): along the ground, its picture lifted as
+## its height settles to its picture's. Add it to the tree first.
+func skim(shot: ProjectileLaunch, to: Vector3) -> void:
+	hits = Hits.PLAYER
+	element = shot.element
+	speed = spec.speed
+	range_m = spec.range_m
+	hit_reach = spec.hit_reach
+	hit_height = spec.hit_height
+	settle_m = spec.settle_m
+	push = spec.push
+	heading = Vector3(to.x-shot.from.x,0.0,to.z-shot.from.z).normalized()
+	flown = 0.0
+	height = shot.height
+	launch(shot.thrower,shot.from,shot.from+heading*range_m,shot.amount,shot.status,shot.blow_name,shot.size)
+	if not is_physics_processing(): return
+	picture = float((_data.get("runtime",{}) as Dictionary).get(spec.settle_to,height))
+	if spec.light_from_export>0.0:
+		var runtime: Dictionary = _data.runtime
+		_glow(_band(),float(runtime.light_range_m),float(runtime.light_energy)*spec.light_from_export)
+	_show_skim()
 
 ## Sets it flying from `from` to `to` (world points; add it to the tree
 ## first). `by` deals the blow of `amount` with `status` (StatusEffects
@@ -172,8 +209,10 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 ## False when it cannot be shown (a look that failed to bind is bound
 ## afresh at the next launch).
 func _look(library: Dictionary, size: float) -> bool:
+	_data = library.data
 	if creature_look==null:
 		creature_look = CreatureLook.new(_look_profile())
+		if spec!=null: creature_look.channel = spec.channel
 		_look_style(creature_look.style)
 		if not creature_look.bind(self,visual,library,pixel_size*size,_look_depth()):
 			creature_look.release()
@@ -185,8 +224,10 @@ func _look(library: Dictionary, size: float) -> bool:
 		_look_style(creature_look.style)
 		creature_look.restyle()
 	# A clip its export does not have fails closed (a spec's form named wrong).
-	var animation := clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),"south")
+	var animation := clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),SKIM_FACING)
 	if not visual.sprite_frames.has_animation(animation): return false
+	# An export's own look stands on its channel's pivot in its figure's glow.
+	if spec!=null and spec.export_look: creature_look.pivot(SKIM_FACING)
 	visual.play(animation)
 	_looked(library.data)
 	return true
@@ -194,17 +235,19 @@ func _look(library: Dictionary, size: float) -> bool:
 ## Its look profile (CreatureLook): its spec's, else unlit, the frame's own
 ## colours as the sprite's built-in look showed them, at its anchor.
 func _look_profile() -> CreatureLookProfile:
-	if spec!=null: return spec.profile(ANCHOR)
+	if spec!=null: return spec.profile(ANCHOR,_data)
 	return CreatureLookProfile.flung(CreatureLookProfile.Shading.UNLIT,ANCHOR)
 
 ## The depth radius its look's shaders sort by (m).
 func _look_depth() -> float:
+	if spec!=null and spec.export_look: return float((_data.get("runtime",{}) as Dictionary).get("body_radius_m",0.0))
 	return spec.depth_radius if spec!=null else 0.0
 
 ## Its own values for its look, set before it is bound or shown again: its
 ## thrower's tint, the ground's ramp it wears.
 func _look_style(style: CreatureLookStyle) -> void:
 	if spec==null: return
+	if spec.export_look: style.tint = _band()
 	if spec.colouring=="thrower_element": style.tint = tint
 	if not worn.is_empty(): style.key_swap(worn[0],worn[1])
 
@@ -237,6 +280,10 @@ func wear(ground: Color) -> void:
 	creature_look.restyle()
 
 func _physics_process(delta: float) -> void:
+	# A parried ground flight flies back straight, on the creatures' side (below).
+	if spec!=null and spec.flight=="level_ground" and hits==Hits.PLAYER:
+		_skim(delta)
+		return
 	if spec!=null and spec.flight=="level_sweep":
 		_sweep(delta)
 		return
@@ -286,6 +333,11 @@ func _meet_player() -> void:
 func reflect(by: Node3D) -> void:
 	var thrower := source
 	var back := origin
+	# A ground flight flies back from where it is seen: its picture's lift goes into its place.
+	if spec!=null and spec.flight=="level_ground" and visual!=null:
+		global_position.y += visual.position.y
+		if light!=null: light.position.y -= visual.position.y
+		visual.position.y = 0.0
 	if is_instance_valid(thrower):
 		var lifted: Variant = thrower.get("altitude")
 		back = thrower.global_position+Vector3.UP*(float(lifted) if lifted is float else 0.0)
@@ -319,7 +371,13 @@ func _break(on_player: bool) -> void:
 		if on_player:
 			blow["damage"] = damage
 			blow["effects"] = effects
+			# A ground flight pushes the player along its way.
+			if push>0.0:
+				blow["push"] = push
+				blow["forward"] = heading
 		impacts.strike(blow)
+		# Its thrower is heard where it met the player (an Elemental's voice).
+		if on_player and spec!=null and not spec.hit_voice.is_empty() and is_instance_valid(source) and source.has_method("sound"): source.call("sound",spec.hit_voice,at)
 	_finish_break()
 
 ## It breaks on the creature `body` (the creatures' side): the blow lands on
@@ -402,15 +460,80 @@ func _share_to(from: Vector3, next: Vector3, body: Node3D) -> float:
 	if way.length_squared()<=0.0: return 0.0
 	return clampf(Vector2(body.global_position.x-from.x,body.global_position.z-from.z).dot(way)/way.length_squared(),0.0,1.0)
 
-## Its light in `colour` (what glows gives real light; EffectLights).
-func _glow(colour: Color) -> void:
+## Its light in `colour` reaching `reach` m at `energy` (what glows gives
+## real light; EffectLights).
+func _glow(colour: Color, reach: float, energy: float) -> void:
 	if light==null:
 		light = OmniLight3D.new()
-		light.omni_range = spec.light_range
+		light.omni_range = reach
 		light.shadow_enabled = false
 		add_child(light)
 	light.light_color = colour
-	EffectLights.want(light,spec.light_energy)
+	EffectLights.want(light,energy)
+
+## The band colour of its export's glow (library.json glow_colour).
+func _band() -> Color:
+	var colour: Array = _data.get("glow_colour",[255,255,255])
+	return Color8(int(colour[0]),int(colour[1]),int(colour[2]))
+
+## A ground flight's step (the Elemental's splinter): along its heading, its
+## height settling to its picture's as it goes, the ground below followed;
+## what is solid at its height breaks it, the player on its level within its
+## reach meets it (`_meet_player`: the Rissschild's answer, else its blow),
+## at its range it breaks.
+func _skim(delta: float) -> void:
+	age += delta
+	var step := speed*delta
+	var from := global_position
+	var next := from+heading*step
+	var at_height := Vector3.UP*height
+	var exclude: Array[RID] = []
+	if is_instance_valid(source) and source is CollisionObject3D: exclude.append((source as CollisionObject3D).get_rid())
+	var solid := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from+at_height,next+at_height,SKIM_SOLID_MASK,exclude))
+	# What is solid in its way ends it there, before anyone behind it.
+	if not solid.is_empty():
+		var wall: Vector3 = solid.position
+		global_position = Vector3(wall.x,from.y,wall.z)
+		_break(false)
+		return
+	flown += step
+	height = lerpf(height,picture,clampf(step/settle_m,0.0,1.0))
+	var ground := MobFooting.probe(get_world_3d().direct_space_state,next.x,next.z,from.y)
+	global_position = Vector3(next.x,float(ground.position.y) if ground.has("position") else from.y,next.z)
+	if _skims_player():
+		_meet_player()
+		return
+	if flown>=range_m:
+		_break(false)
+		return
+	trail_in -= delta
+	if trail_in<=0.0:
+		trail_in = trail_every
+		_shed(TRAIL_AMOUNT,TRAIL_STRENGTH)
+	_show_skim()
+
+## The player stands in a ground flight's way: within its reach of the
+## player's edge on the ground plane, on its level.
+func _skims_player() -> bool:
+	var impacts := WorldImpacts.of(self)
+	if impacts==null or not is_instance_valid(impacts.player): return false
+	var to: Vector3 = impacts.player.global_position-global_position
+	return absf(to.y)<=MobFooting.CLIMB and Vector2(to.x,to.z).length()<=hit_reach+PlayerScript.BODY_RADIUS
+
+## A ground flight's picture: lifted as far as its height stands above its
+## picture's, its light at its picture's height over that, its glow whole.
+func _show_skim() -> void:
+	if creature_look==null: return
+	var lift := CreatureLook.picture_rise(_data,height-picture)
+	if _skim_state==null:
+		_skim_state = CreatureLookState.new()
+		_skim_state.channel = spec.channel
+		var runtime: Dictionary = _data.get("runtime",{})
+		var share := float(spec.glow) if spec.glow!=null else 1.0
+		_skim_state.pass_values = [{"crack_glow":float(runtime.get("glow_strength",1.0))*share},{"halo_strength":float(runtime.get("halo_strength",0.0))*share}]
+	_skim_state.lift = lift
+	creature_look.present(_skim_state)
+	if light!=null: light.position = Vector3(0.0,lift+picture,0.0)
 
 ## It leaves the world, or a pooled one goes back to its pool: hidden, still, dark.
 func _retire() -> void:

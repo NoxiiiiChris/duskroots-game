@@ -1311,5 +1311,30 @@ instead of a class.
   the actor); `AncientLook._drop` without the piece cache; `CaveResidents`
   and `when_loaded` ask the loader's default builder.
 - **Proof:** the trace identical to the baseline for every kind (the
-  Elementals and all older cases); tests: look contract 144, frame reader
-  21, frame loader 99, elemental 98, elemental flame 62.
+  Elementals and all older cases); tests: look contract 146, frame reader
+  21, frame loader 99, elemental 98, elemental flame 62, cave spawn sites
+  4619, spell sprites 53. Codex's diff read (`codex_c_out.md`) and its
+  verdict folded in (a parried splinter's height, wall before player, the
+  FX sprite's shadow through the profile's `casts_shadow`, a sourced cell, a
+  missing direction of a strips export fails closed). Commit 6ba389214.
+- **Step B, the splinter a mob's projectile** (10.5, the user's rules
+  10.4.3): spec `elemental_splinter` (`level_ground`: along the ground,
+  settling to `runtime.splinter_height_m`, what is solid at its height
+  first, the player within 0.18 m of its edge on its level; its export's
+  glow look on the effects channel, its light from the export at 0.45, hit
+  push 3 along its way, its thrower's voice `splinter_hit`); `MobProjectile`
+  `skim` / `_skim` (a parried one flies back from where it is seen),
+  `Flinging` throws a ground flight per element without a ground query (a
+  level sweep, the bolt, stays its caster's), `ProjectileLaunch.height`,
+  `ElementalFight._throw` flings one launch of three, `ElementalActor.spawn`
+  hands its `flung` to `Flinging`, `kinds.json` names the spec, a spec's
+  trail optional; `ElementalSplinter` gone. Trace changed on purpose and
+  explained (`pkg6_b_diff.txt`): identical up to the first splinter and in
+  every older case; the 730 splinter lines are 730 projectile lines with
+  the same path (heading from the target's direction: at most 1e-5 m apart),
+  light and pass values (the same six), the clip played on the sprite's own
+  clock (a tick's phase); the 4 player hits are blows at the player's place,
+  8 more blows are the breaks on the ground through `WorldImpacts` (before:
+  a footfall), the 4 `struck` of the actor are gone, the 4 hit sounds stay.
+  A/A identical; new baseline `baseline_pkg6_b.txt` (156742 lines). Tests:
+  projectile spec 75, elemental 98, elemental flame 62.

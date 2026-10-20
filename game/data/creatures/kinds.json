@@ -11,6 +11,6 @@
 		"moosling": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
 		"fadenfuchs": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
 		"slime": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["gel_lump"]},
-		"elemental": {"aggression": "hostile", "role": "boss", "control": "own", "allegiance": "wild", "throws": []}
+		"elemental": {"aggression": "hostile", "role": "boss", "control": "own", "allegiance": "wild", "throws": ["elemental_splinter"]}
 	}
 }

@@ -33,6 +33,9 @@ var speed := 0.0
 var hit_reach := 0.0
 var hit_height := 0.0
 var push := 0.0
+## A ground flight's height above the ground where it is let go (m; an
+## Elemental's hand); `from` is the ground point under it.
+var height := 0.0
 
 static func make(of_spec: String, by: Node3D, at: Vector3, aimed: Array[Vector3], blow: float, effects: Array, as_name: String, scale: float) -> ProjectileLaunch:
 	var launch := ProjectileLaunch.new()

@@ -11,11 +11,19 @@ extends RefCounted
 const FOLDER := "res://data/projectiles/"
 const SCHEMA := 1
 const SHADINGS := {"crack":CreatureLookProfile.Shading.CRACK,"ramp":CreatureLookProfile.Shading.RAMP,"unlit":CreatureLookProfile.Shading.UNLIT}
-## How it flies: to its target on the ground in a throw's arc (the mobs'), or
+## The look of its export's own figure (CreatureLookProfile.layered, a
+## channel of a layered export: an Elemental's splinter in its glow).
+const EXPORT_GLOW := "glow"
+## How it flies: to its target on the ground in a throw's arc (the mobs'),
 ## level along a heading, what is solid and the first creature in its swept
 ## way ending it, up to a range (a spell's bolt; its speed, range, reach,
-## height and push come with the throw).
-const FLIGHTS: Array[String] = ["arc_to_target","level_sweep"]
+## height and push come with the throw), or along the ground on its heading,
+## settling from the height it was let go at to its picture's, what is solid
+## at its height or the player on its level ending it (an Elemental's
+## splinter; its values are the spec's).
+const FLIGHTS: Array[String] = ["arc_to_target","level_sweep","level_ground"]
+## The flights that need no ground query (they find no target on the ground).
+const LEVEL_FLIGHTS: Array[String] = ["level_sweep","level_ground"]
 ## Whom it hits: the player (every mob's), or creatures (a spell's).
 const SIDES: Array[String] = ["player","creatures"]
 ## Where a throw's ground query starts: the target's height plus
@@ -42,7 +50,11 @@ var id := ""
 var root := ""
 var pixel_size := 0.0
 var shading := CreatureLookProfile.Shading.UNLIT
-## Glow of a crack look (null: the shader's own).
+## It wears its export's own figure look (EXPORT_GLOW) on `channel`.
+var export_look := false
+var channel := LookContract.BODY
+## Glow of a crack look (null: the shader's own); of an export's look, the
+## share of its figure's glow and halo strength.
 var glow: Variant = null
 ## The depth radius its look sorts by (m); `depth_from_reach`: its hit reach.
 var depth_radius := 0.0
@@ -56,7 +68,14 @@ var pooled := false
 ## Its light while it flies (what glows gives real light; EffectLights), 0: none.
 var light_range := 0.0
 var light_energy := 0.0
+## A light of its export's (colour, range, this share of its energy; 0: none).
+var light_from_export := 0.0
 var speed := 0.0
+## A ground flight's range (m), the way it settles over (m) and the runtime
+## key of its export that names the height its picture shows (m).
+var range_m := 0.0
+var settle_m := 0.0
+var settle_to := ""
 var arc := 0.0
 var hit_reach := 0.0
 var hit_height := 0.0
@@ -82,6 +101,10 @@ var element := "none"
 ## What it does to the player it meets unless a throw says otherwise.
 var damage := 0.0
 var status: Array = []
+## The push of its blow on the player along its way (m/s; 0: none), and its
+## thrower's sound event heard where it meets the player ("": none).
+var push := 0.0
+var hit_voice := ""
 
 ## The spec of `spec_id` (null, said once, when it is missing or refused).
 static func of(spec_id: String) -> ProjectileSpec:
@@ -131,8 +154,10 @@ func colours_for(element_id: String) -> Array[Color]:
 func form(index: int) -> String:
 	return forms[posmod(index,forms.size())]
 
-## Its look profile (CreatureLook) at `anchor`.
-func profile(anchor: Vector2) -> CreatureLookProfile:
+## Its look profile (CreatureLook) at `anchor`; an export's own look from
+## its library.json `data` at its channel's pivot.
+func profile(anchor: Vector2, data: Dictionary = {}) -> CreatureLookProfile:
+	if export_look: return CreatureLookProfile.layered(data,channel==LookContract.FX)
 	var look := CreatureLookProfile.flung(shading,anchor)
 	if glow!=null: look.glow_strength = glow
 	if shading==CreatureLookProfile.Shading.RAMP: look.body_setup = Callable(SlimeMotion,"set_ramp")
@@ -148,7 +173,11 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	if not root.begins_with("res://") or not root.ends_with("/"): errors.append("no export root")
 	pixel_size = _positive(data,"pixel_size",errors)
 	var look: Dictionary = data.get("look",{}) if data.get("look") is Dictionary else {}
-	if not SHADINGS.has(str(look.get("shading",""))): errors.append("look shading %s" % str(look.get("shading","")))
+	export_look = str(look.get("shading",""))==EXPORT_GLOW
+	if export_look:
+		channel = str(look.get("channel",LookContract.BODY))
+		if channel.is_empty(): errors.append("an export's look on no channel")
+	elif not SHADINGS.has(str(look.get("shading",""))): errors.append("look shading %s" % str(look.get("shading","")))
 	else: shading = SHADINGS[str(look.shading)]
 	if look.has("glow"): glow = float(look.glow)
 	depth_from_reach = str(look.get("depth_radius",""))=="hit_reach"
@@ -159,27 +188,39 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	flight = str(flies.get("model",""))
 	if not FLIGHTS.has(flight): errors.append("flight %s" % flight)
 	# A level flight takes its speed, reach and height from its throw.
-	if flight=="arc_to_target":
+	if flight=="arc_to_target" or flight=="level_ground":
 		speed = _positive(flies,"speed",errors)
 		hit_reach = _positive(flies,"hit_reach",errors)
 		hit_height = _positive(flies,"hit_height",errors)
+	if flight=="level_ground":
+		range_m = _positive(flies,"range",errors)
+		settle_m = _positive(flies,"settle",errors)
+		settle_to = str(flies.get("settle_to",""))
+		if settle_to.is_empty(): errors.append("a ground flight without the height its picture shows")
 	arc = float(flies.get("arc",0.0))
 	hits = str(data.get("hits","player"))
 	if not SIDES.has(hits): errors.append("hits %s" % hits)
-	# A level flight sweeps for creatures only (a spell's bolt).
+	# A level flight sweeps for creatures only (a spell's bolt); a ground flight is a mob's, at the player.
 	if flight=="level_sweep" and hits!="creatures": errors.append("a level flight hits creatures, not %s" % hits)
+	if flight=="level_ground" and hits!="player": errors.append("a ground flight hits the player, not %s" % hits)
 	var pools: Variant = data.get("pooled",false)
 	if pools is bool: pooled = pools
 	else: errors.append("pooled %s" % str(pools))
+	if flight=="level_ground" and pooled: errors.append("a ground flight is not pooled")
 	if data.has("light"):
 		var lights: Dictionary = data.light if data.light is Dictionary else {}
-		light_range = _positive(lights,"range",errors)
-		light_energy = _positive(lights,"energy",errors)
+		if lights.has("from_export"): light_from_export = _positive(lights,"from_export",errors)
+		else:
+			light_range = _positive(lights,"range",errors)
+			light_energy = _positive(lights,"energy",errors)
+		if light_from_export>0.0 and not export_look: errors.append("a light of its export without its export's look")
 	if depth_from_reach: depth_radius = hit_reach
 	ground_query = str(data.get("ground_query",""))
-	if not GROUND_QUERIES.has(ground_query) or (ground_query=="none")!=(flight=="level_sweep"): errors.append("ground query %s for flight %s" % [ground_query,flight])
+	if not GROUND_QUERIES.has(ground_query) or (ground_query=="none")!=(flight in LEVEL_FLIGHTS): errors.append("ground query %s for flight %s" % [ground_query,flight])
 	var trail: Dictionary = data.get("trail",{}) if data.get("trail") is Dictionary else {}
-	if trail.get("particle") is Dictionary:
+	# A spec without a trail sheds nothing in flight.
+	if not data.has("trail"): pass
+	elif trail.get("particle") is Dictionary:
 		for key: Variant in trail.particle:
 			trail_particles[str(key)] = str(trail.particle[key])
 			if not PixelParticles.PRESETS.has(trail_particles[str(key)]): errors.append("trail particle %s" % trail_particles[str(key)])
@@ -187,7 +228,7 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	else:
 		trail_particle = str(trail.get("particle",""))
 		if not PixelParticles.PRESETS.has(trail_particle): errors.append("trail particle %s" % trail_particle)
-	trail_every = _positive(trail,"every",errors)
+	if data.has("trail"): trail_every = _positive(trail,"every",errors)
 	var colours: Variant = trail.get("colours",[])
 	trail_from_style = colours is String and colours==ELEMENT_STYLE
 	if not trail_from_style and not colours is Array: errors.append("trail colours %s" % str(colours))
@@ -212,6 +253,9 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	if not ELEMENTS.has(element): errors.append("element %s" % element)
 	var blow: Dictionary = data.get("hit",{}) if data.get("hit") is Dictionary else {}
 	damage = float(blow.get("damage",0.0))
+	push = float(blow.get("push",0.0))
+	if push<0.0: errors.append("hit push %s" % str(push))
+	hit_voice = str(blow.get("voice",""))
 	for entry: Variant in blow.get("status",[]):
 		if entry is Dictionary and entry.has("id") and entry.has("duration") and entry.has("magnitude"): status.append((entry as Dictionary).duplicate())
 		else: errors.append("status %s" % str(entry))

@@ -53,10 +53,15 @@ func _specs() -> void:
 		var spec := ProjectileSpec.new()
 		check(not spec._read(broken,"x").is_empty(),"broken spec data is refused: %s" % str(broken))
 	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectileSpec.FOLDER+"ice_shard.json"))
-	for key: String in ["look","flight","trail","break"]:
+	for key: String in ["look","flight","break"]:
 		var broken := good.duplicate(true)
 		broken.erase(key)
 		check(not ProjectileSpec.new()._read(broken,"ice_shard").is_empty(),"a spec without its %s is refused" % key)
+	# A trail is optional since package 6 (the Elemental's splinter sheds nothing in flight).
+	var bare := good.duplicate(true)
+	bare.erase("trail")
+	var trailless := ProjectileSpec.new()
+	check(trailless._read(bare,"ice_shard").is_empty() and trailless.trail_particle.is_empty(),"a spec without a trail reads clean and sheds nothing")
 	check(ProjectileSpec.of("no_such_projectile")==null,"a spec that does not exist is null")
 
 func _bolt() -> void:
@@ -86,7 +91,67 @@ func _bolt() -> void:
 		check(not ProjectileSpec.new()._read(wrong,"element_bolt").is_empty(),"a bolt with %s %s is refused" % [str(broken[0]),str(broken[1])])
 	check(ProjectileSpec.new()._read(good,"element_bolt").is_empty(),"the bolt's own data reads clean")
 
+## An Elemental's splinter (package 6, user 2026-10-20): a ground flight of
+## one export per element in its thrower's own look, a mob's projectile.
+func _ground_flight() -> void:
+	var splinter := ProjectileSpec.of("elemental_splinter")
+	check(splinter!=null and splinter.per_element() and splinter.flight=="level_ground" and splinter.ground_query=="none" and splinter.hits=="player" and not splinter.pooled
+		and splinter.export_look and splinter.channel==LookContract.FX,"elemental splinter: one export per element, a ground flight at the player, no ground query, its export's look on its effects")
+	if splinter==null: return
+	check(splinter.available_for("earth") and splinter.available_for("flame") and not splinter.available_for("frost") and not splinter.available(),"elemental splinter: the export of each element there is")
+	check(is_equal_approx(splinter.speed,9.0) and is_equal_approx(splinter.range_m,12.0) and is_equal_approx(splinter.hit_reach,0.18) and is_equal_approx(splinter.settle_m,2.0)
+		and splinter.settle_to=="splinter_height_m" and is_equal_approx(splinter.damage,16.0) and is_equal_approx(splinter.push,3.0) and splinter.hit_voice=="splinter_hit"
+		and is_equal_approx(splinter.light_from_export,0.45) and splinter.trail_particle.is_empty(),"elemental splinter: the user's values (9 m/s, 12 m, 16, a push of 3), its light and voice, no trail")
+	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectileSpec.FOLDER+"elemental_splinter.json"))
+	check(ProjectileSpec.new()._read(good,"elemental_splinter").is_empty(),"the splinter's own data reads clean")
+	for broken: Array in [["hits","creatures"],["ground_query","top"],["pooled",true],["flight",{"model":"level_ground","speed":9.0,"hit_reach":0.18,"hit_height":1.5}],
+			["look",{"shading":"crack"}],["look",{"shading":"glow","channel":""}],["hit",{"damage":16.0,"push":-1.0}]]:
+		var wrong := good.duplicate(true)
+		wrong[broken[0]] = broken[1]
+		check(not ProjectileSpec.new()._read(wrong,"elemental_splinter").is_empty(),"a ground flight with %s %s is refused" % [str(broken[0]),str(broken[1])])
+
+## Thrown the one way: no ground asked, each along its heading from the
+## hand's ground point at the hand's height, in its export's effects, lit,
+## settling as it flies, gone at its range.
+func _ground_throw() -> void:
+	var world := StubWorld.new()
+	var parent := Node3D.new()
+	root.add_child(parent)
+	var by := Node3D.new()
+	parent.add_child(by)
+	var from := Vector3(0.0,0.0,0.0)
+	var targets: Array[Vector3] = [Vector3(12.0,0.0,0.0),Vector3(0.0,0.0,12.0)]
+	var launch := ProjectileLaunch.make("elemental_splinter",by,from,targets,16.0,[],"elemental_earth",1.0)
+	launch.element = "earth"
+	launch.height = 1.6
+	launch.form_by_index = false
+	var made := Flinging.throw(parent,world,launch)
+	var data: Dictionary = Creature.library_of(ElementalActor.data_root("earth")).data
+	check(made.size()==2 and world.asked.is_empty() and made.all(func(thing: MobProjectile) -> bool: return thing.is_physics_processing() and thing.data_root==ElementalActor.data_root("earth")),
+		"two splinters fly, of the earth's export, and no ground was asked (%s)" % str(world.asked))
+	if made.size()!=2: return
+	var first := made[0]
+	check(first.heading.is_equal_approx(Vector3.RIGHT) and made[1].heading.is_equal_approx(Vector3.BACK) and is_equal_approx(first.height,1.6) and is_equal_approx(first.picture,float(data.runtime.splinter_height_m)),
+		"each along its own heading, let go at the hand's height, settling to its picture's")
+	var channel_frames: Dictionary = Creature.library_of(ElementalActor.data_root("earth")).channel_frames
+	check(first.visual.sprite_frames==channel_frames.fx and first.visual.offset==Vector2(-384.0,-284.0) and str(first.visual.animation).begins_with("splinter_"),"drawn from its thrower's effects, on their pivot")
+	check(first.light!=null and is_equal_approx(first.light.light_energy,float(data.runtime.light_energy)*0.45) and is_equal_approx(first.light.omni_range,float(data.runtime.light_range_m)),
+		"its light is its thrower's, at the spec's share")
+	check(is_equal_approx(first.visual.position.y,CreatureLook.picture_rise(data,first.height-first.picture)),"its picture lifted as far as its height stands over its picture's")
+	var height := first.height
+	for tick in range(30): await physics_frame
+	check(is_instance_valid(first) and first.global_position.x>3.0 and first.height<height,"it flies along the ground and settles (%s, %s)" % [str(first.global_position) if is_instance_valid(first) else "gone",str(first.height) if is_instance_valid(first) else "-"])
+	for tick in range(90): await physics_frame
+	await process_frame
+	check(not is_instance_valid(first) or first.is_queued_for_deletion(),"at its range it breaks and is gone")
+	parent.queue_free()
+	world.free()
+	await process_frame
+
 func _kinds() -> void:
+	var elemental := CreatureSpec.of(ElementalActor.KIND)
+	check(elemental!=null and elemental.aggression=="hostile" and elemental.role=="boss" and elemental.control=="own" and elemental.allegiance=="wild"
+		and elemental.throws==(["elemental_splinter"] as Array[String]),"the Elementals: one kind, hostile, a boss, own control, wild, throwing their splinter (user 2026-10-20)")
 	for kind: String in TRAITS:
 		var spec := CreatureSpec.of(kind)
 		check(spec!=null and spec.aggression==TRAITS[kind] and spec.role=="" and spec.control=="own" and spec.allegiance=="wild","%s: the user's traits" % kind)
@@ -155,7 +220,9 @@ func _throwing() -> void:
 func run() -> void:
 	_specs()
 	_bolt()
+	_ground_flight()
 	_kinds()
 	await _throwing()
+	await _ground_throw()
 	print("PROJECTILE SPEC: %d checks, %d failures" % [checks,failures])
 	quit(0 if failures==0 else 1)

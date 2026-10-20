@@ -304,11 +304,13 @@ func _effect_lines() -> void:
 			_seen["column"] = true
 			var column := child as ElementalColumn
 			log.append("column at=%s pose=%d pms=%s volley=%d %s" % [str(column.global_position),column.pose,str(column.pose_ms),column.volley.size(),_piece_line(column.piece,"piece")])
-		elif child is ElementalSplinter:
-			_seen["splinter"] = true
-			var splinter := child as ElementalSplinter
-			log.append("splinter at=%s heading=%s flown=%s height=%s pose=%d pms=%s %s" % [str(splinter.global_position),str(splinter.heading),str(splinter.flown),str(splinter.height),
-				splinter.pose,str(splinter.pose_ms),_piece_line(splinter.piece,"piece")])
+		elif child is MobProjectile:
+			# A thrown splinter: a mob's projectile of its spec (package 6, step B).
+			var thing := child as MobProjectile
+			if thing.spec!=null and thing.spec.id==ElementalFight.SPLINTER_SPEC: _seen["splinter"] = true
+			log.append("flung %s at=%s v=%s heading=%s flown=%s height=%s picture=%s age=%s hits=%d dmg=%s status=%s el=%s physics=%s light=[%s] visual=[%s]" % [
+				thing.spec.id if thing.spec!=null else "-",str(thing.global_position),str(thing.velocity),str(thing.heading),str(thing.flown),str(thing.height),str(thing.picture),
+				str(thing.age),thing.hits,str(thing.damage),str(thing.effects),thing.element,str(thing.is_physics_processing()),_light_line(thing.light),_sprite_line(thing.visual)])
 		elif child is ElementalEmber:
 			_seen["ember"] = true
 			var ember := child as ElementalEmber

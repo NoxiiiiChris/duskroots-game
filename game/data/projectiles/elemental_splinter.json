@@ -1,0 +1,17 @@
+{
+	"schema_version": 1,
+	"id": "elemental_splinter",
+	"note": "A splinter an Elemental throws (user 2026-10-10: 9 m/s, a fan of 12 degrees, pillars stop it), a mob's projectile like every other since 2026-10-20 (creature-architecture.md 10.4.3): it hits the player only, the Rissschild blocks or parries it, it breaks through WorldImpacts. It flies along the ground from its thrower's hand, settling to the height its picture shows; drawn from the thrower's own export (its effects channel, its glow), with the thrower's light and voice. Its root follows ElementalActor.VERSIONS.",
+	"root": "res://assets/runtime/creatures/elemental_{element}/v1/",
+	"pixel_size": 0.0079,
+	"look": {"shading": "glow", "channel": "fx", "glow": 1.0},
+	"forms": ["splinter"],
+	"flight": {"model": "level_ground", "speed": 9.0, "range": 12.0, "hit_reach": 0.18, "hit_height": 1.5, "settle": 2.0, "settle_to": "splinter_height_m"},
+	"hits": "player",
+	"ground_query": "none",
+	"break": {"weight": 0.3, "reach": 0.18, "scale": 1.0, "strength": 1.0, "sound": ""},
+	"light": {"from_export": 0.45},
+	"colouring": "fixed",
+	"element": "thrower",
+	"hit": {"damage": 16.0, "push": 3.0, "voice": "splinter_hit", "status": []}
+}

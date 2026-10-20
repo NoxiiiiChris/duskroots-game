@@ -32,6 +32,8 @@ var app: Node
 var actor: ElementalActor
 var states: Array[String] = []
 var blows: Array = []
+## The sound events it was heard by (its cues), in order.
+var heard: Array[StringName] = []
 var gains := {}
 
 func _initialize() -> void:
@@ -110,6 +112,7 @@ func _open() -> void:
 	if actor==null: return
 	actor.state_changed.connect(func(next: String) -> void: states.append(next))
 	actor.struck.connect(func(blow: Dictionary, report: Dictionary) -> void: blows.append({"blow":blow,"report":report}))
+	actor.cue.connect(func(id: String, _at: Vector3) -> void: heard.append(StringName(id)))
 	actor.defeated.connect(func(_who: ElementalActor, drops: Dictionary) -> void: gains = drops)
 
 ## Sets the player `ahead` m in front of the elemental (`side` m to its left).
@@ -207,8 +210,8 @@ func _attacks() -> void:
 		most[0] = maxi(most[0],_splinters())
 		return actor.state=="ready" and _splinters()==0)
 	check(most[0]==ElementalFight.SPLINTERS,"three splinters fly")
-	var chips := _dealt("splinter",from)
-	check(_hits(chips)>=1 and float(chips[0].blow.damage)==16.0,"a splinter hits the player with 16")
+	# A mob's projectile now (package 6): its blow its spec's 16, its hit heard as its thrower's voice.
+	check(int(heard.count(ElementalVoice.id("earth","splinter_hit")))>=1 and is_equal_approx(ProjectileSpec.of(ElementalFight.SPLINTER_SPEC).damage,16.0),"a splinter hits the player with 16")
 	from = blows.size()
 	_home()
 	_put(3.0)
@@ -334,7 +337,12 @@ func _column_lights() -> int:
 	return most
 
 func _splinters() -> int:
-	return app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalSplinter).size()
+	return app.world_root.get_children().filter(_is_splinter).size()
+
+## A splinter in flight: a mob's projectile of the Elemental's splinter spec.
+static func _is_splinter(node: Node) -> bool:
+	var thing := node as MobProjectile
+	return thing!=null and not thing.is_queued_for_deletion() and thing.spec!=null and thing.spec.id==ElementalFight.SPLINTER_SPEC
 
 func _flat(offset: Vector3) -> Vector3:
 	return Vector3(offset.x,0.0,offset.z)
