@@ -1338,3 +1338,23 @@ instead of a class.
   a footfall), the 4 `struck` of the actor are gone, the 4 hit sounds stay.
   A/A identical; new baseline `baseline_pkg6_b.txt` (156742 lines). Tests:
   projectile spec 75, elemental 98, elemental flame 62.
+- **Window A/B** (`tests/capture_elemental_look.gd`): the old look rebuilt
+  from `AncientLook` (still the Ancients') on its own library build, the
+  old piece's `show_part` and the old glow, flash and rise formulas, the
+  fire passes in the shaders of 2c1984a8b (frozen in
+  `tests/look_ab/elemental_old`), against the new look, old again, clocks
+  stopped, each scene at a fire time of its own: both elements in six scenes
+  (hovering, a second phase's slam and dying in a burst's flash, putting
+  itself together from an empty effects pose, a heap at rest, a slain heap),
+  each with a hand over the body, a free fist, the column (earth) and a
+  splinter (the projectile against the old piece); fit, game zoom and a
+  texel a pixel, day and night. With the column's and the splinter's lights
+  lit, single pixels round by one step from pass to pass in the earth scenes
+  (the old look against itself too, at fixed pixels per run; the renderer's
+  order of lights), one of them between the new look and both old passes;
+  with those lights dark (`--no-effect-lights`; their values are the
+  trace's): PASS on 2026-10-20 under the lock `measuring`, all 72 shots
+  identical in all three passes (log
+  `~/godot-build/readings/2026-10-20-elementals/capture_elemental_look_pass.log`).
+- **Next:** package 6b (ground effects, 10.4.6), then package 7 (the
+  Ancients, with the strips' repack of both, 10.4.2).
