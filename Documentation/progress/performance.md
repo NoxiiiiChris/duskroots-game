@@ -3172,3 +3172,52 @@ way out, not the first 20 s in the overworld (`p2` did not count: its window sto
 Every run of this window had a side log of the processes and the input idle time; input on the
 machine spoiled `r3`, `p2` and parts of `c4`, `d2` and `p1`, and a locked session stops a reading
 (`run_play.sh` refuses it; `c3` began before the lock and its frames do not count).
+
+## 2026-10-20, evening: Graben's chamber click and the lake gate search
+
+The chamber's click frame (the authority's submit of 1,024 hollow columns, `measure_dig.gd`) read
+247 to 290 ms in the afternoon window against 34.7 and 33.6 ms on 2026-10-16; the corridor's and the
+break-through's process scripts read 13 to 19 ms against 4.9 and 8.8 ms.
+
+**The cause.** READ (git): `e0fdaa94e` (underground water, in `main` through `e9a17a122` on
+2026-10-16 at 23:06, after the re-read on `542ba1991`) made `TerrainHollowOps.submit` hand
+`changed+hollowed` to the water model instead of `changed` (empty for the chamber, so the model
+returned at once), and `WorldUndo` the same. MEASURED (headless, editor build, `main` `1beef7a89`, a
+scratch driver running the click's calls one by one with a timer round each; three runs): the click
+241 to 254 ms, of it the authority's submit without the water 21 ms and the water's update 223 to
+228 ms, nearly all of it `TerrainWaterGates.near` (217 to 225 ms, 0 gates found): every seed's 3x3
+neighbourhood read in full, 9,216 visits of 1,251 columns, each place through `level_at` (the
+changed test with `mouth()`, heights through the `blocked` test). The undo of the chamber 70 ms
+(the search 60 to 64 ms). The physics phases of the click row (15 to 25 ms) are the catch-up after
+the long frame: the row's `ticks` read 8 against 2 on 2026-10-16. Codex's read (codex-peer ask):
+both shortcuts exact, nothing else on the click's path grew by a like amount; the other callers of
+the search are area edits, structure footprints, undo and a world's load (`solve_all`).
+
+**Built** (`perf/graben-chamber-click` `5fe345350`, the user's choice of both measured options:
+each column once took the search to 26.6 ms, beside a lake only to 1.45 ms). `near()` reads each
+column round the seeds once; `level_at` (the gates' flood too) answers at once where
+`TerrainWaterGates.beside_lake` finds no natural lake water on a DIRS4 neighbour (plan section 8,
+rule 14). `test_underground_water` 50/0: the gates equal the full search's for a trench and a tunnel
+dug from a lake's shore, the tunnel's seeds given twice and a chamber far from any lake; red before
+the change in two checks (the doubled seeds 431 reads against 221, the far chamber 114,872 reads
+against none). `test_water_model` 77/0, `test_water_fit` 60/0. Headless after (other sessions'
+Godot and Blender beside it): the click 29.8 ms (the search 1.66 ms), its undo 9.8 ms, the corridor
+4.1 ms, the break-through 5.9 ms.
+
+**The re-read.** MEASURED, release template, exclusive full screen, picture 3456x2160 at 3D scale
+0.50 (as in the 34.7 ms run of 2026-10-16; the afternoon window's 247 to 290 ms were read at 2940x1837 and 1.00), cap
+60, efficient shadows, thermal level 0, **battery power** (the earlier readings on mains), no other
+Godot at either run's start or end, no input during the strokes. `g2` is clean in its side log; in
+`g1` another session's Godot (the editor build, 21 % CPU) stood beside the reading at 22:11:45, near
+the chamber's stroke, so `g1` does not count as undisturbed:
+
+| Run | corridor click (scripts) | chamber click (scripts) | break-through click (scripts) | chamber: frames to the last swap |
+|---|---|---|---|---|
+| g1 (a foreign Godot beside it) | 17.1 ms (5.3) | 33.7 ms (24.9) | 17.1 ms (7.0) | 9 |
+| g2 | 16.0 ms (5.8) | 34.7 ms (25.6) | 18.3 ms (7.2) | 9 |
+
+The chamber's click is back at the 34.7 and 33.6 ms of 2026-10-16 (the first at the same picture,
+the second at 3353x2096, both at 3D scale 0.50 and on mains power),
+and as then the one frame of each reading over 33.3 ms (the authority's own submit, 21 ms of it
+headless). Readings and the scratch drivers:
+`~/godot-build/readings/2026-10-20/graben-click/`.
