@@ -80,7 +80,7 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 	for column: Vector2i in dug:
 		if planned.has(column):
 			var top: int = planned[column]
-			var runs := authority._next_layers(column,authority.height(column),top,"")
+			var runs := TerrainMatter.next_layers(authority,column,authority.height(column),top,"")
 			authority.edits.set_column(column,Vector3i(top,TerrainEdits.HARD,authority.water(column)),next)
 			authority.edits.set_layers(column,runs,next)
 			changed.append(column)
@@ -164,11 +164,11 @@ static func matter_of(authority: TerrainEditAuthority, planned: Dictionary, dug:
 		var before := authority.hollows.spans(column)
 		var after: PackedInt32Array = dug[column]
 		var gone: Array[String] = []
-		if planned.has(column): gone = authority._cut_materials(column,now,int(planned[column]))
+		if planned.has(column): gone = TerrainMatter.cut_materials(authority,column,now,int(planned[column]))
 		# Top first, so a cap keeps the upper levels.
 		for i in range(after.size()-2,-1,-2):
 			if air(before,after[i],after[i+1])==after[i+1]-after[i]: continue
-			gone.append_array(authority._cut_materials(column,now,after[i],after[i+1]))
+			gone.append_array(TerrainMatter.cut_materials(authority,column,now,after[i],after[i+1]))
 		for id: String in authority.capped(gone):
 			dissolved[id] = int(dissolved.get(id,0))+1
 			if id!="essence": removed += 1

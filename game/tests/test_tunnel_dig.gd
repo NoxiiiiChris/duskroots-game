@@ -369,7 +369,7 @@ func _cuts(origin: Vector2i) -> void:
 		var top := authority.height(column)
 		for target: int in [top-1,top-5,deep,deep-6,TerrainEdits.MIN_HEIGHT]:
 			for below: int in [TerrainEdits.MAX_HEIGHT,top,top-3,deep+HEIGHT,deep+2,deep-2,target-1]:
-				if authority._cut_materials(column,top,target,below)!=_old_cut(authority,column,top,target,below): same = false
+				if TerrainMatter.cut_materials(authority,column,top,target,below)!=_old_cut(authority,column,top,target,below): same = false
 	check(same,"The cut's materials match the old level by level walk")
 	_release(world)
 

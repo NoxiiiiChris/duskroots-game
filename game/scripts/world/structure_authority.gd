@@ -114,7 +114,8 @@ var underground := false
 var natural_lights := func() -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	return none
-## Plate intents and the matter held by structures (split in A4.5).
+## Plate intents and the matter held by structures (split in A4.5); piece
+## placement is StructurePieceOps (static, split in A4.8 part 8).
 var plate_ops := StructurePlateOps.new()
 var supply := StructureSupply.new()
 
@@ -240,7 +241,7 @@ func submit(intent: Variant) -> Dictionary:
 	var feet: Variant = terrain.actor_position.call(actor)
 	if not feet is Vector3: return reject("unknown_actor")
 	match str(intent.op):
-		"place": return _place(intent,feet)
+		"place": return StructurePieceOps.place(self,intent,feet)
 		"plates": return plate_ops.plates(intent,feet)
 		"remove": return _remove(intent,feet)
 		"cut","swap": return plate_ops.carve(intent,feet)
@@ -256,158 +257,13 @@ func submit(intent: Variant) -> Dictionary:
 static func piece_cost(kind: String, data: Dictionary = {}) -> Dictionary:
 	if FURNITURE_COSTS.has(kind): return FURNITURE_COSTS[kind]
 	match kind:
-		"stairs": return _scaled(STAIRS_COST,ceili(float(data.get("rise",2))/2.0))
-		"ladder": return _scaled(LADDER_COST,ceili(float(data.get("rise",2))/2.0))
+		"stairs": return scaled(STAIRS_COST,ceili(float(data.get("rise",2))/2.0))
+		"ladder": return scaled(LADDER_COST,ceili(float(data.get("rise",2))/2.0))
 	return COSTS.get(kind,{})
 
-## The rise (steps) of stairs or a ladder placed at `anchor` on `level`
-## facing DIRS[rot] (A4.5, user 2026-09-28 "automatic"): stairs climb to the
-## first surface ahead they reach at 0.5 m per column (a floor edge, a
-## terrace); a ladder to the top of the wall or floor edge it hangs on.
-## `fallback` (the tool's height) where nothing is reached; 0 = none.
+## The rise (steps) of stairs or a ladder (StructurePieceOps.rise_for).
 func rise_for(kind: String, anchor: Vector2i, level: int, rot: int, fallback: int = 0) -> int:
-	var dir: Vector2i = StructureLayer.DIRS[rot%4]
-	if kind=="stairs":
-		for n in range(1,(StructureLayer.MAX_STAIRS_RISE>>1)+1):
-			var ahead: Vector2i = anchor+dir*n
-			for run: Vector2i in runs(ahead):
-				if run.y>level+2*(n-1) and run.y<=level+2*n: return run.y-level
-			# Something in the way of the next step: no landing on this line.
-			if int(surface(anchor+dir*(n-1),level+1).top)>level: break
-		return clampi(fallback,0,StructureLayer.MAX_STAIRS_RISE)
-	var side: Vector2i = anchor+dir
-	for run: Vector2i in runs(side):
-		if run.y>level+1:
-			var rise := run.y-level
-			if rise>=2 and rise<=StructureLayer.MAX_LADDER_RISE: return rise
-			break
-	return clampi(fallback,0,StructureLayer.MAX_LADDER_RISE)
-
-## Stairs and ladder: the rise decides the footprint.
-func _place_rising(intent: Dictionary, feet: Vector3) -> Dictionary:
-	var kind: String = intent.kind
-	var actor: String = intent.actor
-	var anchor := Vector2i(int(intent.column[0]),int(intent.column[1]))
-	var rot := int(intent.rot)
-	var level := int(surface(anchor,int(intent.level)).top) if intent.has("level") else terrain.height(anchor)
-	var rise := rise_for(kind,anchor,level,rot,int(intent.get("rise",0)))
-	if rise<1: return reject("no_landing")
-	var value := {"id":"%s:%d:%d:%d" % [kind,anchor.x,level,anchor.y],"kind":kind,"column":anchor,"level":level,"rot":rot,
-		"owner":actor,"data":{"rise":rise}}
-	var columns := StructureLayer.piece_footprint(value)
-	var why := _check_columns(intent,feet,columns)
-	if not why.is_empty(): return reject(why)
-	if level+rise>TerrainEdits.MAX_HEIGHT: return reject("bounds")
-	for column: Vector2i in columns:
-		# Every step stands on floor no higher than the foot of the stairs.
-		if int(surface(column,level+1).top)>level: return reject("uneven")
-		var span := StructureLayer.piece_span(value,column)
-		if layer.occupied(column,span.x,span.y): return reject("occupied_structure")
-	if kind=="stairs":
-		for column: Vector2i in columns:
-			var span := StructureLayer.piece_span(value,column)
-			if buries([column],span.x,span.y): return reject("occupied")
-	if not layer.piece(value.id).is_empty(): return reject("occupied_structure")
-	var costs := piece_cost(kind,value.data)
-	if not supply.pay(actor,costs): return reject("material")
-	var next := revision()+1
-	layer.put_piece(value,next)
-	terrain.edits.revision = maxi(terrain.edits.revision,next)
-	return accept(next,{"placed":[value.id],"costs":costs,"piece":layer.piece(value.id)})
-
-func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
-	var kind: String = intent.kind
-	if kind in ["stairs","ladder"]: return _place_rising(intent,feet)
-	var actor: String = intent.actor
-	var anchors: Array[Vector2i] = []
-	if intent.has("cells"):
-		if kind!="fence": return reject("invalid")
-		for entry: Array in intent.cells: anchors.append(Vector2i(int(entry[0]),int(entry[1])))
-	else:
-		anchors.append(Vector2i(int(intent.column[0]),int(intent.column[1])))
-	var spec: Dictionary = StructureLayer.KINDS[kind]
-	var placed := []
-	var skipped := ""
-	var seen := {}
-	for anchor: Vector2i in anchors:
-		if seen.has(anchor): continue
-		seen[anchor] = true
-		var columns := StructureLayer.footprint(kind,anchor,int(intent.rot))
-		var why := _check_columns(intent,feet,columns)
-		if why.is_empty() and kind in StructureLayer.FURNITURE: why = _furnish_rule(actor,kind,columns)
-		if not why.is_empty():
-			if anchors.size()==1: return reject(why)
-			skipped = why
-			continue
-		# The piece stands on the highest ground of its footprint; the core
-		# needs even ground (one step of play at most). With an aimed level
-		# (A4.5) that ground is the surface there: terrain or a plate top.
-		var level := -2147483648
-		var low := 2147483647
-		for column: Vector2i in columns:
-			var ground := int(surface(column,int(intent.level)).top) if intent.has("level") else terrain.height(column)
-			level = maxi(level,ground)
-			low = mini(low,ground)
-		if level-low>1: return reject("uneven")
-		# A picture hangs on the wall it faces (A4.5).
-		if kind=="picture":
-			var wall := surface(anchor+StructureLayer.DIRS[int(intent.rot)%4],level+1)
-			if bool(wall.gap) or int(wall.top)<level+6:
-				if anchors.size()==1: return reject("no_wall")
-				continue
-		var height := int(spec.height)
-		if level+height>TerrainEdits.MAX_HEIGHT:
-			if anchors.size()==1: return reject("bounds")
-			continue
-		var blocked := false
-		for column: Vector2i in columns:
-			if layer.occupied(column,level,level+height): blocked = true
-		if blocked:
-			if anchors.size()==1: return reject("occupied_structure")
-			skipped = "occupied_structure"
-			continue
-		if buries(columns,level,level+height):
-			if anchors.size()==1: return reject("occupied")
-			skipped = "occupied"
-			continue
-		placed.append({"anchor":anchor,"level":level})
-	if placed.is_empty(): return reject(skipped if not skipped.is_empty() else "bounds")
-	if kind=="core":
-		if underground: return reject("underground")
-		if not layer.core_of(actor).is_empty(): return reject("one_core")
-		if not plot_free(placed[0].anchor,STAGE_HALF[0]): return reject("plot_overlap")
-	var costs := _scaled(piece_cost(kind),placed.size())
-	if not supply.pay(actor,costs): return reject("material")
-	var next := revision()+1
-	var ids := []
-	var plates := []
-	for entry: Dictionary in placed:
-		var anchor: Vector2i = entry.anchor
-		var value := {"id":"%s:%d:%d:%d" % [kind,anchor.x,int(entry.level),anchor.y],"kind":kind,"column":anchor,
-			"level":int(entry.level),"rot":int(intent.rot),"owner":actor,"data":_fresh_data(kind,costs,str(element_of.call(actor)))}
-		layer.put_piece(value,next)
-		ids.append(value.id)
-		if kind in ["door","window"]: plates.append_array(_lintel(actor,value,next))
-	terrain.edits.revision = maxi(terrain.edits.revision,next)
-	return accept(next,{"placed":ids,"plates":plates,"costs":costs,"piece":layer.piece(ids[0])})
-
-static func _fresh_data(kind: String, costs: Dictionary, element: String = "nature") -> Dictionary:
-	match kind:
-		"core": return {"stage":1,"paid":costs.duplicate(),"distrust":[]}
-		"door": return {"open":false}
-		"chest": return {"matter":{}}
-		"bed": return {"respawn":[]}
-		"crystal_lamp": return {"element":element}
-	return {}
-
-## Furniture stands only on a plot the actor owns (A4.5, the ring shows only
-## there); special pieces must be learned first.
-func _furnish_rule(actor: String, kind: String, columns: Array[Vector2i]) -> String:
-	for column: Vector2i in columns:
-		var core := plot_at(column)
-		if core.is_empty() or core.owner!=actor: return "own_plot"
-	if kind in MaterialRegistry.SPECIAL_PIECES and not knows_piece.call(actor,kind): return "unknown_piece"
-	return ""
+	return StructurePieceOps.rise_for(self,kind,anchor,level,rot,fallback)
 
 ## The light islands of this world: [{centre (m), radius (m), source}], the
 ## built lights (source: the piece's id, LIGHT_RADIUS) and the world's own
@@ -458,40 +314,6 @@ func _bed(intent: Dictionary, feet: Vector3) -> Dictionary:
 	layer.touch_piece(target.id,next)
 	terrain.edits.revision = maxi(terrain.edits.revision,next)
 	return accept(next,{"piece":target})
-
-## Door and window lintel: when both neighbours along the wall rise above
-## the piece, the gap over every column of it is closed with a plate of the
-## wall's top material (charged; skipped when the actor lacks it). The wall
-## is the solid run standing on the piece's level (terrain or plates, A4.5).
-func _lintel(actor: String, value: Dictionary, at_revision: int) -> Array:
-	var along := StructureLayer.along(int(value.rot))
-	var columns := StructureLayer.piece_footprint(value)
-	var top := int(value.level)+int(StructureLayer.KINDS[value.kind].height)
-	var tops: Array[int] = []
-	for side: Vector2i in [columns[-1]+along,columns[0]-along]:
-		var there := surface(side,int(value.level)+1)
-		tops.append(int(there.top) if not there.gap else int(value.level))
-	var wall := mini(tops[0],tops[1])
-	var thickness := mini(wall-top,StructureLayer.MAX_THICKNESS)
-	if thickness<1: return []
-	for column: Vector2i in columns:
-		if layer.occupied(column,top,top+thickness): return []
-	var material := top_material(columns[-1]+along,tops[0])
-	if not MaterialRegistry.buildable(material) or not supply.pay(actor,{material:thickness*columns.size()}): return []
-	var keys := []
-	for column: Vector2i in columns:
-		layer.put_plate(column,top,StructureLayer.make_plate(MaterialRegistry.index_of(material),thickness,at_revision),at_revision)
-		keys.append(Vector3i(column.x,top,column.y))
-	return keys
-
-## Range, staleness, protection and props for the columns of one piece.
-func _check_columns(intent: Dictionary, feet: Vector3, columns: Array[Vector2i]) -> String:
-	for column: Vector2i in columns:
-		if not in_reach(feet,column): return "range"
-		if stale(intent,column): return "stale"
-		if not may_build(intent.actor,column): return "protected"
-		if prop_blocked.call(column): return "blocked_prop"
-	return ""
 
 ## Top step of the highest solid piece on a column (plates rest on it).
 func piece_top(column: Vector2i) -> int:
@@ -639,7 +461,7 @@ func buries(columns: Array, low: int, high: int) -> bool:
 			if bottom<feet.y+PLAYER_HEIGHT and top>feet.y+TerrainEditAuthority.OCCUPANT_CLEARANCE: return true
 	return false
 
-static func _scaled(costs: Dictionary, count: int) -> Dictionary:
+static func scaled(costs: Dictionary, count: int) -> Dictionary:
 	var result := {}
 	for id: String in costs: result[id] = int(costs[id])*count
 	return result
