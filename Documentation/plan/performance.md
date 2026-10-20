@@ -1493,6 +1493,17 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    body's `mesh_data` dictionary itself, which the main thread changes.
    A new build stage after `attach_sides` comes before its
    `TerrainMeshData.keep_pieces`.
+13. **A cave's plan is made on a worker** (since 2026-10-20, the user's
+   decision: on the main thread it held the rift key's frame for 52.1 ms in
+   the release build, 42.1 ms of it scripts). `WorldSpaces.enter` starts a
+   `CavePlan.Job` and the pull and the closing Riss-Sog cover it; whatever a
+   cave plans at its entry (its layout and waters, finds, chamber, spawns,
+   and anything new beside them) goes into `CavePlan.make`, which runs on
+   the worker pool: it reads the seed, the rift and its own containers only
+   (no static var, node, loader, file or setting) and is read-only once
+   handed over; what needs the main thread (the creature loader) follows
+   in `WorldSpaces._take_plan`. `test_cave_plan` compares a worker's plan
+   with the main thread's: a new part of the plan goes into its summary.
 
 ## 9. What the clean-up taught (the résumé of 2026-10-15)
 
