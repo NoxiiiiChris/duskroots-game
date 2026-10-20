@@ -1080,6 +1080,18 @@ Open:
      server's copy). **The user's choice** (2026-10-18): the merged copy
      goes once a body is built; the shadow walls stay; the collision's
      copies are a package of their own, later, on the user's word (physics).
+     **The collision's copies, measured** (2026-10-20, headless, the 25
+     chunks round the spawn; log "the collision's copies"): of a chunk's
+     2.94 MB the physics server (GodotPhysics3D, the setting DEFAULT) holds
+     2.165 MB of its own (17,186 triangles, 132 bytes a triangle: vertices,
+     faces, BVH), the shape resources' `faces` arrays 0.738 MB, the nodes
+     0.036 MB. Only the resources' copy can go: by server-only shapes
+     (Codex's read y: `CollisionObject3D` counts shapes by index, so a body
+     could then never take a node shape again, and the RIDs need an owner)
+     or by an engine patch (no debug view, no saving or navigation baking
+     from the shapes, guarded update paths); with Jolt the server keeps the
+     same array, so neither would save anything there. **The user's
+     choice** (2026-10-20): left as it is.
      **Built** (`perf/resident-chunk-memory`, `TerrainMeshData`, Codex's read
      x): `attach_sides`, the last stage of the streamed build, of
      `TerrainPresenter.build` and of an edit's swap, lets the copy go; a

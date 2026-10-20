@@ -3091,3 +3091,23 @@ thermal level 2. The release reading of the frames and of the edit swap's frame 
 window; the user chose memory only for 2026-10-20).
 
 Readings: `~/godot-build/readings/2026-10-20/3b/`.
+
+## 2026-10-20: the collision's copies (the follow-up of plan item 3b)
+
+MEASURED (scratch script, headless, the editor build, the 25 chunks round the spawn built the staged
+way after item 3b; static memory): a chunk's collision holds 2.94 MB in 7.7 shapes and 17,186
+triangles (the floor 12,005, the steps 2,445, the cliffs 1,368, the rails 1,368). The same faces given
+to server-only shapes take 2.165 MB (132 bytes a triangle; made in 4.83 ms a chunk); freeing the
+collision nodes while the faces arrays are still held frees 2.202 MB (0.036 MB beside the server's
+data); letting the arrays go frees 0.738 MB more (their payload 0.590 MB). READ: the server
+(GodotPhysics3D: the setting DEFAULT resolves to it, Codex's read y) builds its own vertices, faces
+and BVH from the array (`godot_shape_3d.cpp:1597`), the resource keeps the array
+(`concave_polygon_shape_3d.h:40`); in the game only tests read the terrain shapes' faces.
+
+Codex's read y of the two ways to drop the resources' copy: server-only shapes on a chunk body's RID
+would have to stay the only shapes of that body for good (`CollisionObject3D` addresses its node
+shapes by an index it counts itself, `collision_object_3d.cpp:617-685`), a body's freeing does not
+free their RIDs, and a populated shape set to empty keeps its old data; an engine patch dropping the
+array after the upload loses the debug view, the gizmos, saving and navigation baking from the shapes
+and needs the setters that resend the faces guarded; with Jolt the server keeps the same array, so
+neither saves anything there. The user (2026-10-20): left as it is.
