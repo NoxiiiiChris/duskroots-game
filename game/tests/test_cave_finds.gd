@@ -95,11 +95,12 @@ func _finds() -> void:
 					hard_caves += 1
 					if dusk>0: dusk_caves += 1
 					check(dusk<=CaveFinds.DUSK_VEINS.y,label+": at most two veins of Dämmererz")
-				# Light islands: the gate and what glows; a mined vein's is gone.
+				# Light islands: the gate, the lava pools and what glows; a mined
+				# vein's is gone.
 				var edits := TerrainEdits.new()
 				var lights := finds.lights(edits)
 				var glowing := finds.finds.filter(func(find: Dictionary) -> bool: return float(find.light)>0.0)
-				check(lights.size()==glowing.size()+1 and str(lights[0].source)==CaveFinds.GATE and (lights[0].centre as Vector2)==layout.exit_centre,label+": the gate and every glowing find are light islands")
+				check(lights.size()==glowing.size()+1+layout.waters.pools.size() and str(lights[0].source)==CaveFinds.GATE and (lights[0].centre as Vector2)==layout.exit_centre,label+": the gate, the lava pools and every glowing find are light islands")
 				if not finds.finds.is_empty():
 					var gone: Dictionary = finds.finds[0]
 					edits.remove(CaveFinds.chunk_of(gone),str(gone.key),1)
