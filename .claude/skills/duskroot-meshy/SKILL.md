@@ -38,7 +38,7 @@ Meshy only delivers **raw models**. The Duskroot look comes from the Blender pix
   - The image is a single figure in three-quarter front view on a neutral flat background, without text, made from the stylized mockup round (stylized, never chibi).
   - Two to four views of the same figure go to multi-image to 3D automatically.
   - Reference images live in the repo (`art/blender/creatures/<id>/reference/`), in `~/Downloads/Inspo/` or in the archive. Images elsewhere are refused.
-- **Props and trees** use the same path, or the user's web-UI downloads through the intake.
+- **Props, building pieces, portals and small nature props: Meshy is inspiration only** (user 2026-10-20). The user's downloads did not fit the Duskroot ambience (materials, colours, a generic fantasy look). The game's versions are self-modelled in Blender (`props/model_kit.py`, like the ruins and the furniture). The intake and the split preview stay useful for looking at such packs; generate props through the API only when the user asks for it.
 - **Kinds** set the defaults (`meshy_prices.py`):
 
   | Kind | Polygon target | Rig |
@@ -73,8 +73,8 @@ python3 -m unittest discover -s tools/meshy -p "test_*.py"
 2. **Creature.**
    - Copy the GLB into `art/blender/creatures/<id>/source/` (LFS) and set `character.json` `source_model`: `file`, `sha256`, `object`, the exact `drop_objects`, `facing`, and `real_scale` (metres per GLB unit from the real size; Meshy normalises to about 2 units).
    - Then `build_master.py` through `creature_master`, following `duskroot-blender-sprites` §4B. The gates go in order: clay and toon turnaround next to the mockup, rig, 8 directions, clips with sheets.
-3. **Props and trees.**
-   - A sheet or pack with many pieces gets a spec in `tools/blender_pixel/props/split_sources.py` (split per object, decimated to the cap) and then the C+ render in `world_props.py`.
+3. **Props and trees** (only where the user wants a Meshy model as the source).
+   - A sheet or pack with many pieces gets a spec in `tools/blender_pixel/props/split_sources.py` (split per object, decimated to the cap). `preview_sheet.py --split` shows each piece. Then comes the C+ render in `world_props.py`.
    - It is reviewed on the prop stage, never in full-world captures.
 4. **Record the source.** Add the row to `SOURCE_MODELS.md` with the archive path, sha256, Meshy task ids or the download name, and the role.
 
