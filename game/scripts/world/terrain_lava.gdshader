@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_water_fill.gdshaderinc"
 // Pixel-art lava of the ash fields (fragment mobs, user 2026-09-29/30), the
@@ -224,5 +225,7 @@ void fragment() {
 	}
 	ALBEDO = color;
 	EMISSION = color * glow * emit;
+	// Seen lava keeps the floor's cold memory grey (A4.8 cave waters).
+	EMISSION += cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 0.9;
 }

@@ -79,11 +79,13 @@ static func _place(pillars: Array[Vector2], layout: CaveLayout, finds: CaveFinds
 				return
 
 ## Whether a pillar may stand at `spot`: the hall's own floor round it (no
-## wall within WALL_CLEAR) and no find within FIND_CLEAR.
+## wall within WALL_CLEAR, no liquid's reach: CaveWaters.wet) and no find
+## within FIND_CLEAR.
 static func _stands(layout: CaveLayout, finds: CaveFinds, spot: Vector2, floor: int) -> bool:
 	for offset: Vector2 in [Vector2.ZERO,Vector2(WALL_CLEAR,0.0),Vector2(-WALL_CLEAR,0.0),Vector2(0.0,WALL_CLEAR),Vector2(0.0,-WALL_CLEAR)]:
 		var cell := Vector2i(floori((spot.x+offset.x)/CaveLayout.CELL),floori((spot.y+offset.y)/CaveLayout.CELL))
 		if not layout.carved(cell.x,cell.y) or layout.level(cell.x,cell.y)!=floor: return false
+		if layout.waters!=null and layout.waters.wet(cell): return false
 	return not finds.finds.any(func(find: Dictionary) -> bool: return Vector2(find.x,find.z).distance_to(spot)<FIND_CLEAR)
 
 ## The edit chunk of `point` (the removed set's, TerrainEdits).

@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
 #include "res://scripts/world/terrain_ash_cracks.gdshaderinc"
@@ -133,6 +134,8 @@ void fragment() {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(1.0, 0.0, 1.0);
 	}
+	// Seen ground keeps its cold memory grey in a cave (CaveMemory).
+	else EMISSION = cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
 	// The layer in front of an actor's feet (between them and its sprite plane)
 	// is drawn nearer, so the feet sink into it (as the standing cover).
 	if (bias > 0.0) {
