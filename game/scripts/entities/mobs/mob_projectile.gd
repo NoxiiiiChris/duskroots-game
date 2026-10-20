@@ -206,22 +206,28 @@ func _break_on_body(body: Node3D) -> void:
 ## swept segment on the ground plane at a height it can strike, nearest to
 ## `from`. A swept segment, so it cannot pass a body between two ticks.
 func _first_creature(from: Vector3, to: Vector3) -> Node3D:
+	return first_creature_in(get_tree(),source,from,to,hit_reach,hit_height)
+
+## Shared with the bolt's aim prediction: the very same swept creature
+## rule, without launching a projectile or changing a body.
+static func first_creature_in(tree: SceneTree, by: Node3D, from: Vector3, to: Vector3, reach_m: float, height_m: float) -> Node3D:
+	if tree==null: return null
 	var way := Vector2(to.x-from.x,to.z-from.z)
 	var length_sq := way.length_squared()
 	var best: Node3D = null
 	var best_share := INF
-	for node: Node in get_tree().get_nodes_in_group(ActorContact.GROUP):
+	for node: Node in tree.get_nodes_in_group(ActorContact.GROUP):
 		var body := node as Node3D
-		if body==null or body==source or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
-		if body.has_method("spared_by") and body.spared_by(source): continue
+		if body==null or body==by or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
+		if body.has_method("spared_by") and body.spared_by(by): continue
 		var offset := Vector2(body.global_position.x-from.x,body.global_position.z-from.z)
 		var share := clampf(offset.dot(way)/length_sq,0.0,1.0) if length_sq>0.0 else 0.0
-		var reach := hit_reach+float(body.get_meta(ActorContact.RADIUS_META,0.0))
+		var reach := reach_m+float(body.get_meta(ActorContact.RADIUS_META,0.0))
 		if (offset-way*share).length()>reach: continue
 		# A flier's body stands on the ground under its picture (FragmentMob.altitude).
 		var lifted: Variant = body.get("altitude")
 		var above := lerpf(from.y,to.y,share)-body.global_position.y-(float(lifted) if lifted is float else 0.0)
-		if above<-hit_reach or above>hit_height: continue
+		if above<-reach_m or above>height_m: continue
 		if share<best_share:
 			best_share = share
 			best = body

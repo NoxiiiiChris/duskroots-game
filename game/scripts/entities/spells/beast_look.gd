@@ -28,7 +28,7 @@ const SPARKS_STRENGTH := 2.5
 ## Dust where a bolt rises and where the chain strikes.
 const RISE_DUST_SCALE := 1.5
 ## The rift smoke's flipbook clip at the burst (the Rissentladung's).
-const SMOKE_CLIP := LineSpell.SMOKE_CLIP
+const SMOKE_CLIP := LineSpellFx.SMOKE_CLIP
 
 var figure: FigureLightning
 var burst_shown: BeastBurst
@@ -150,7 +150,7 @@ func _world_answers(at: Vector3, radius: float) -> void:
 		_puff("dust",at+out*radius*DUST_RING,DUST_SCALE,DUST_STRENGTH,out)
 	_puff("chunks",at,CHUNKS_SCALE,CHUNKS_STRENGTH,Vector3.ZERO)
 	_puff("sparks",at+Vector3.UP,SPARKS_SCALE,SPARKS_STRENGTH,Vector3.ZERO)
-	if _sprites!=null and is_instance_valid(_sprites): _sprites.play(LineSpell.SMOKE_ROOT,SMOKE_CLIP,at,_heading,SpellSprites.Depth.GROUNDED,false)
+	if _sprites!=null and is_instance_valid(_sprites): _sprites.play(LineSpellFx.SMOKE_ROOT,SMOKE_CLIP,at,_heading,SpellSprites.Depth.GROUNDED,false)
 
 func _puff(preset: String, at: Vector3, scale: float, strength: float, direction: Vector3) -> void:
 	var footfalls := Footfalls.of(self)

@@ -624,9 +624,16 @@ func _process(delta: float) -> void:
 		var lift := FOCUS_HOVER+0.04*sin(time*2.2)
 		focus.global_position = Vector3((cell.x+0.5)*TerrainEdits.COLUMN_METRES,float(target_level)*TerrainEdits.STEP_METRES+lift,
 			(cell.y+0.5)*TerrainEdits.COLUMN_METRES)
+	elif magic.aim_point is Vector3:
+		# A spell aimed in Magie: the crystal floats over where it lands, its
+		# rune ring under it (user 2026-10-18; RiftToolMagic._preview_frame).
+		focus.basis = Basis.from_scale(Vector3.ONE*RiftFx.FOCUS_SCALE)
+		focus.global_position = (magic.aim_point as Vector3)+Vector3.UP*(FOCUS_HOVER+0.04*sin(time*2.2))
 	else:
 		focus.basis = Basis.from_scale(Vector3.ONE*RiftFx.FOCUS_SCALE)
 		focus.global_position = hand
+	# It goes with a spell's impact until the next aim.
+	focus.visible = not magic.aim_hidden
 	(focus.get_node("Orbit") as Node3D).rotation.y = time*1.6
 	(focus.get_node("Crystal") as Node3D).rotation.y = time*0.7
 	beam.visible = using and terrain_mode()

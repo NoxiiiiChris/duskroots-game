@@ -34,7 +34,7 @@ func ready(magic: RiftToolMagic, _element: String) -> bool:
 
 func prepare(magic: RiftToolMagic, _element: String) -> void:
 	if magic.beasts.size()<POOL or not is_instance_valid(magic.beasts[0]): _fill_pool(magic)
-	magic.own_library(SMOKE_ROLE,LineSpell.SMOKE_ROOT)
+	magic.own_library(SMOKE_ROLE,LineSpellFx.SMOKE_ROOT)
 
 ## The head forms where it will roar, the caster's hand and feet feeding it.
 func form_frame(magic: RiftToolMagic, cast: Dictionary, share: float) -> void:

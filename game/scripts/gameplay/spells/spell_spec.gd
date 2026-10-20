@@ -28,7 +28,7 @@ const ANY_ELEMENT := "*"
 const REQUIRED := {"bolt":["casts_per_pool","damage","speed_mps","range_m","hit_reach_m","hit_height_m"],
 	"line":["casts_per_pool","damage","charge_s","length_m","width_m"],
 	"shield":["hold_casts_per_pool_s","parry_window_s","parry_push"],
-	"cone":["hold_casts_per_pool_s","damage","max_hold_s","reach_m","arc_deg","tick_s"],
+	"cone":["hold_casts_per_pool_s","damage","reach_m","arc_deg","tick_s"],
 	"slam_area":["casts_per_pool","damage","reach_m"],
 	"ring":["casts_per_pool","damage","radius_m","target_range_m"],
 	"beast":["forming_s","time_scale","speed_mps","range_m","homing_deg","damage","hit_reach_m","bite_s","burst_radius_m","burst_damage",

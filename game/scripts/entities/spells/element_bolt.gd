@@ -84,7 +84,7 @@ func _physics_process(delta: float) -> void:
 	var stop: Vector3 = solid.position if not solid.is_empty() else next
 	var body := _first_creature(from,stop)
 	if body!=null:
-		global_position = from.lerp(stop,_share_to(from,stop,body))
+		global_position = from.lerp(stop,share_to(from,stop,body))
 		_break_on_body(body)
 		return
 	if not solid.is_empty():
@@ -100,7 +100,7 @@ func _physics_process(delta: float) -> void:
 	if flown>=range_m or age>=MAX_SECONDS: _break(false)
 
 ## How far along from `from` to `next` it meets `body` (0..1).
-func _share_to(from: Vector3, next: Vector3, body: Node3D) -> float:
+static func share_to(from: Vector3, next: Vector3, body: Node3D) -> float:
 	var way := Vector2(next.x-from.x,next.z-from.z)
 	if way.length_squared()<=0.0: return 0.0
 	return clampf(Vector2(body.global_position.x-from.x,body.global_position.z-from.z).dot(way)/way.length_squared(),0.0,1.0)

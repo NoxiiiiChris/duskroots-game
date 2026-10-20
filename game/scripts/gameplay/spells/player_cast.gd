@@ -65,6 +65,8 @@ var _elapsed := 0.0
 var _release := Callable()
 var _contact_at := 0.0
 var _cancel_at := 0.0
+## The contact callback may take one last facing sample in this same frame.
+var _contacting: bool = false
 
 func _init(owner: CharacterBody3D, character: String) -> void:
 	player = owner
@@ -123,21 +125,26 @@ func let_go(release: Callable) -> void:
 		return
 	_begin_release()
 
-## The figure turns toward `world_direction` while it charges (in steps, with
-## the facing's hysteresis); the cast's heading follows.
+## The figure turns toward `world_direction` until contact (in steps, with
+## the facing's hysteresis); the cast's heading follows, its time stays.
 func aim(world_direction: Vector3) -> void:
-	if not active or not phase in [Phase.IN,Phase.HOLD,Phase.STOPPING]: return
+	if not active: return
+	if phase in [Phase.ONCE,Phase.RELEASE]:
+		if not _contacting and (not _release.is_valid() or _elapsed>=_contact_at): return
+	elif not phase in [Phase.IN,Phase.HOLD,Phase.STOPPING]: return
 	if not world_direction.is_finite() or Vector2(world_direction.x,world_direction.z).length_squared()<=0.0001: return
 	heading = Vector3(world_direction.x,0.0,world_direction.z).normalized()
 	var facing: String = player.facing_for_world_direction(world_direction)
 	if facing==direction: return
+	var shown := clip()
 	direction = facing
 	player.facing = facing
 	# Standing, the pose shown turns at once; walking, the stride turns it.
-	if player.visual.animation.begins_with(CHARGE_IN) or player.visual.animation.begins_with(CHARGE_HOLD):
+	if player.visual.animation==shown:
 		var frame: int = player.visual.frame
+		var progress: float = player.visual.frame_progress
 		player.visual.play(clip())
-		player.visual.set_frame_and_progress(mini(frame,player.visual.sprite_frames.get_frame_count(clip())-1),0)
+		player.visual.set_frame_and_progress(mini(frame,player.visual.sprite_frames.get_frame_count(clip())-1),progress)
 
 ## Before the "cancel" frame the cast holds the body (when it roots).
 func locked() -> bool:
@@ -173,7 +180,9 @@ func update(delta: float, move_input: bool) -> void:
 	if _release.is_valid() and _elapsed>=_contact_at:
 		var release := _release
 		_release = Callable()
+		_contacting = true
 		release.call(hand)
+		_contacting = false
 	if not locked():
 		player.action_locked = false
 		if move_input: finish()

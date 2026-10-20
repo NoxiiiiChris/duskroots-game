@@ -37,6 +37,10 @@ func _init(spell_spec: SpellSpec) -> void:
 func held() -> bool:
 	return spec.cast=="charge"
 
+## The share a running cast releases by its held seconds (uncharged: whole).
+func charge_share(_seconds: float) -> float:
+	return 1.0
+
 ## Rift energy its start takes from a pool of `pool_max`.
 func start_cost(pool_max: float) -> float:
 	return spec.full_cost(pool_max)
@@ -94,6 +98,18 @@ func casts_in(mode: String) -> bool:
 ## ends or releases it); an ult, pressed once, forms by itself.
 func follows_button() -> bool:
 	return true
+
+## Whether the body follows the cursor until this cast's contact frame.
+func tracks_release_aim() -> bool:
+	return false
+
+## Whether the chosen spell shows where its next release will land.
+func has_impact_preview() -> bool:
+	return false
+
+## The ground point under its predicted impact, or null without one.
+func impact_point(_queries: SpellQueries, _from: Vector3, _target: Vector3, _heading: Vector3, _share: float) -> Variant:
+	return null
 
 ## Why it cannot be cast with `element` now beyond the common checks ("" =
 ## it can), as a text.

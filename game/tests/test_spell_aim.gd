@@ -1,0 +1,400 @@
+class_name SpellAimTests
+extends SceneTree
+## Release-time aiming, shared impact queries and the chosen spell's preview
+## (user 2026-10-18). Built here for the user's Godot run.
+
+## The authority's local actor, one physics beat and the fixture's hand lift.
+const ACTOR := "local"
+const FRAME := 1.0/60.0
+const HAND_M := 0.55
+## Ground and wall fixtures (m): a wall's front at x=3, beyond a half charge.
+const FLOOR_SIZE := Vector3(40.0,0.2,40.0)
+const FLOOR_AT := Vector3(0.0,-0.1,0.0)
+const WALL_SIZE := Vector3(0.5,2.0,4.0)
+const WALL_AT := Vector3(3.25,0.0,0.0)
+const WALL_FRONT_M := 3.0
+## A cursor beyond both spells' reach, its replacement, and a creature's radius.
+const FAR_AIM := Vector3(20.0,0.0,0.0)
+const NEW_AIM := Vector3(0.0,0.0,4.0)
+const MOB_RADIUS_M := 0.4
+## A partial charge kept below the wall and a longer charge before contact (s).
+const PART_SHARE := 0.25
+const CHARGE_S := 0.6
+## The shown pose and sub-frame progress kept while turning a timed clip.
+const POSE_COUNT := 3
+const POSE_INDEX := 1
+const POSE_PROGRESS := 0.4
+const CONTACT_S := 1.0
+
+class PlotTool extends RiftTool:
+	func on_own_plot() -> bool:
+		return true
+
+class FakeSession extends RefCounted:
+	var world: DuskrootWorld = DuskrootWorld.new()
+	var actor_id: String = ACTOR
+
+class FakeApp extends Node:
+	var session: FakeSession = FakeSession.new()
+	var player: Node3D
+	var audio: Node
+	var tremor: CameraTremor
+
+class FakeCast extends RefCounted:
+	var active: bool = false
+	var heading: Vector3 = Vector3.RIGHT
+	var callback: Callable = Callable()
+	var aims: int = 0
+	func hand_point() -> Vector3:
+		return Vector3.UP*HAND_M
+	func ready_for(_spec: SpellSpec, _toward: Vector3) -> String:
+		return ""
+	func begin(_spec: SpellSpec, toward: Vector3, release: Callable = Callable()) -> bool:
+		active = true
+		heading = toward.normalized()
+		callback = release
+		return true
+	func aim(toward: Vector3) -> void:
+		heading = Vector3(toward.x,0.0,toward.z).normalized()
+		aims += 1
+	func let_go(release: Callable) -> void:
+		callback = release
+	func finish() -> void:
+		active = false
+		callback = Callable()
+
+class FakeBody extends Node3D:
+	var cast: FakeCast = FakeCast.new()
+
+## Only the fields PlayerCast.aim reads; no movement or physics is stepped.
+class TurningBody extends CharacterBody3D:
+	var visual: AnimatedSprite3D = AnimatedSprite3D.new()
+	var facing: String = "east"
+	var action_locked: bool = false
+	func facing_for_world_direction(toward: Vector3) -> String:
+		return "north" if toward.z<0.0 else "east"
+
+## Uses a small scene world, avoiding GeneratedWorld's generation and libraries.
+class TestMagic extends RiftToolMagic:
+	var scene: Node3D
+	func prepare() -> void:
+		pass
+	func queries() -> SpellQueries:
+		return SpellQueries.new(scene.get_world_3d(),tool.app.player)
+	func sprites() -> SpellSprites:
+		return null
+
+class ReleaseLog extends Spell:
+	var left: Dictionary = {}
+	func tracks_release_aim() -> bool:
+		return true
+	func release(_magic: RiftToolMagic, _cast: Dictionary, event: Dictionary) -> void:
+		left = event
+
+class LineLog extends LineSpell:
+	var hit: Dictionary = {}
+	func strike(_magic: RiftToolMagic, fields: Dictionary) -> void:
+		hit = fields
+
+## Keeps the real preview owner but records a line's visible endpoint.
+class FxLog extends SpellFx:
+	var end: Vector3 = Vector3.ZERO
+	var ground_y: float = NAN
+	func lightning(_from: Vector3, to: Vector3, _element: String, ground: float = NAN) -> void:
+		end = to
+		ground_y = ground
+	func line_smoke(_sprites: SpellSprites, _to: Vector3, _ground: float, _heading: Vector3) -> void:
+		pass
+
+class FakeMob extends Node3D:
+	var altitude: float = 0.0
+	var spared: bool = false
+	func spared_by(_source: Node3D) -> bool:
+		return spared
+
+var checks: int = 0
+var failures: int = 0
+var scene: Node3D
+var floor_body: StaticBody3D
+var app: FakeApp
+var tool: PlotTool
+var hero: FakeBody
+var magic: TestMagic
+var fx: FxLog
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func run() -> void:
+	_setup()
+	await physics_frame
+	_check_authority()
+	_check_turning()
+	await _check_impacts()
+	_check_cursor()
+	await _check_preview()
+	magic.drop()
+	app.free()
+	scene.free()
+	await process_frame
+	print("SPELL AIM TESTS: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures>0 else 0)
+
+func _setup() -> void:
+	scene = Node3D.new()
+	root.add_child(scene)
+	floor_body = _solid(FLOOR_SIZE,FLOOR_AT,PhysicsLayers.GROUND)
+	app = FakeApp.new()
+	root.add_child(app)
+	hero = FakeBody.new()
+	scene.add_child(hero)
+	app.player = hero
+	tool = PlotTool.new()
+	tool.app = app
+	tool.set_process(false)
+	tool.set_process_input(false)
+	app.add_child(tool)
+	magic = TestMagic.new()
+	magic.tool = tool
+	magic.scene = scene
+	fx = FxLog.new()
+	fx.world = scene
+	magic.fx = fx
+	tool.magic = magic
+	tool.dial.tool = tool
+	app.session.world.spells.unlocked = true
+	app.session.world.spells.free = true
+	tool.dial.sync()
+	tool.wheel.set_mode(ModeWheel.MODES.find(ModeWheel.MAGIC))
+	tool.target_column = Vector2i.ZERO
+	tool.target_point = FAR_AIM
+
+func _solid(size: Vector3, at: Vector3, layer: int) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = layer
+	body.collision_mask = 0
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	scene.add_child(body)
+	body.global_position = at
+	return body
+
+func _check_authority() -> void:
+	var spells := app.session.world.spells
+	var from := hero.cast.hand_point()
+	var cast := spells.begin(ACTOR,"discharge","",Vector3.ZERO,FAR_AIM)
+	var left := spells.release(ACTOR,int(cast.cast.id),from,Vector3.RIGHT,NEW_AIM)
+	check(left.ok and left.release.aim==NEW_AIM,"a release carries its current aim")
+	spells.clear()
+	cast = spells.begin(ACTOR,"discharge","",Vector3.ZERO,FAR_AIM)
+	left = spells.release(ACTOR,int(cast.cast.id),from,Vector3.RIGHT)
+	check(left.ok and left.release.aim==FAR_AIM,"an omitted aim falls back to the begin target")
+	spells.clear()
+	cast = spells.begin(ACTOR,"discharge","",Vector3.ZERO,FAR_AIM)
+	for invalid: Variant in [Vector3(INF,0.0,0.0),Vector3(0.0,NAN,0.0),"cursor",Vector2.ZERO]:
+		left = spells.release(ACTOR,int(cast.cast.id),from,Vector3.RIGHT,invalid)
+		check(not left.ok and left.reason==SpellAuthority.REFUSED_INVALID and spells.holding(ACTOR,int(cast.cast.id)),
+			"an invalid aim is refused and leaves the cast pending (%s)" % str(invalid))
+	check(is_equal_approx(spells.charge_share(ACTOR),SpellBook.spec("discharge").value("min_share")),"a fresh charge previews its least share")
+	spells.tick(ACTOR,CHARGE_S)
+	var share := spells.charge_share(ACTOR)
+	spells.freeze(ACTOR,int(cast.cast.id))
+	spells.tick(ACTOR,CHARGE_S)
+	left = spells.release(ACTOR,int(cast.cast.id),from,Vector3.RIGHT,NEW_AIM)
+	check(left.ok and is_equal_approx(share,float(left.release.share)),"the read-only share follows the kind and freezes at let-go")
+	spells.clear()
+	cast = spells.begin(ACTOR,"break_wave","",Vector3.ZERO,FAR_AIM)
+	left = spells.release(ACTOR,int(cast.cast.id),from,Vector3.RIGHT,NEW_AIM)
+	check(left.ok and left.release.aim==NEW_AIM and (left.release.target as Vector3).is_equal_approx(NEW_AIM),"Bruchwelle settles the release aim, not its begin target")
+	spells.clear()
+
+func _check_impacts() -> void:
+	var queries := magic.queries()
+	var from := hero.cast.hand_point()
+	var line := LineLog.new(SpellBook.spec("discharge"))
+	var bolt := BoltSpell.new(SpellBook.spec("element_bolt"))
+	var wall := _solid(WALL_SIZE,WALL_AT,PhysicsLayers.STRUCTURES)
+	await physics_frame
+	var event := {"from":from,"heading":Vector3.RIGHT,"aim":FAR_AIM,"share":1.0,"element":"star"}
+	line.release(magic,{"target":NEW_AIM},event)
+	check(is_equal_approx(fx.end.x,WALL_FRONT_M),"the visible discharge stops at the first STRUCTURES wall")
+	check(is_equal_approx((line.hit.line_to as Vector3).x,WALL_FRONT_M) and is_equal_approx(float(line.hit.falloff),line.spec.value("pierce_falloff")),
+		"its piercing blow ends at the same wall and keeps its falloff")
+	var point: Variant = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0)
+	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,fx.ground_y,fx.end.z)),"line preview equals the ground under the release's end")
+	event.share = PART_SHARE
+	line.release(magic,{},event)
+	check(is_equal_approx(fx.end.x,line.spec.value("length_m")*PART_SHARE),"the discharge's length scales with its share before the wall")
+	point = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,PART_SHARE)
+	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,fx.ground_y,fx.end.z)),"the partial charge's preview and release agree")
+	wall.free()
+	await physics_frame
+	event.share = 1.0
+	line.release(magic,{},event)
+	check(is_equal_approx(from.distance_to(fx.end),line.spec.value("length_m")),"without a wall the line reaches its full length")
+	point = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0)
+	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,0.0,fx.end.z)),"the unobstructed preview and release agree too")
+	# The bolt's real solid mask includes PIECES; STRUCTURES alone is not
+	# in that mask. Real structure pieces wear both bits.
+	wall = _solid(WALL_SIZE,WALL_AT,PhysicsLayers.STRUCTURES|PhysicsLayers.PIECES)
+	await physics_frame
+	point = bolt.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0)
+	check(point is Vector3 and is_equal_approx((point as Vector3).x,WALL_FRONT_M),"the level bolt predicts its first solid impact")
+	wall.free()
+	await physics_frame
+	point = bolt.impact_point(queries,from,NEW_AIM,Vector3.RIGHT,1.0)
+	check(point is Vector3 and is_equal_approx((point as Vector3).x,bolt.spec.value("range_m")),"without a hit the bolt predicts its range, along its heading")
+	var mob := FakeMob.new()
+	scene.add_child(mob)
+	mob.global_position = NEW_AIM.length()*Vector3.RIGHT
+	mob.add_to_group(ActorContact.GROUP)
+	mob.set_meta(ActorContact.RADIUS_META,MOB_RADIUS_M)
+	var predicted := queries.bolt_end(from,Vector3.RIGHT,bolt.spec)
+	var live := ElementBolt.new()
+	scene.add_child(live)
+	live.fire(hero,from,Vector3.RIGHT,bolt.spec,"star")
+	live.set_physics_process(false)
+	while live.visible: live._physics_process(1.0/float(Engine.physics_ticks_per_second))
+	check(predicted.is_equal_approx(live.global_position),"prediction uses the live bolt's step, radius, height and centre projection")
+	live.free()
+	mob.spared = true
+	check(is_equal_approx(queries.bolt_end(from,Vector3.RIGHT,bolt.spec).x,bolt.spec.value("range_m")),"a creature spared by the caster does not stop the preview")
+	mob.spared = false
+	mob.altitude = WALL_SIZE.y
+	check(is_equal_approx(queries.bolt_end(from,Vector3.RIGHT,bolt.spec).x,bolt.spec.value("range_m")),"a creature above the flight does not stop the preview")
+	mob.free()
+
+func _check_turning() -> void:
+	var player := TurningBody.new()
+	player.add_child(player.visual)
+	scene.add_child(player)
+	var cast := PlayerCast.new(player,"")
+	var frames := SpriteFrames.new()
+	for state: String in [PlayerCast.SLAM,PlayerCast.CHARGE_RELEASE]:
+		for direction: String in ["east","north"]:
+			var clip := state+"_"+direction
+			frames.add_animation(clip)
+			for _frame: int in range(POSE_COUNT): frames.add_frame(clip,PlaceholderTexture2D.new())
+	player.visual.sprite_frames = frames
+	for phase: PlayerCast.Phase in [PlayerCast.Phase.ONCE,PlayerCast.Phase.RELEASE]:
+		cast.active = true
+		cast.phase = phase
+		cast._state = PlayerCast.SLAM if phase==PlayerCast.Phase.ONCE else PlayerCast.CHARGE_RELEASE
+		cast.direction = "east"
+		cast._elapsed = 0.0
+		cast._contact_at = CONTACT_S
+		cast._release = func(_hand: String) -> void: pass
+		player.visual.play(cast.clip())
+		player.visual.set_frame_and_progress(POSE_INDEX,POSE_PROGRESS)
+		cast.aim(Vector3.FORWARD)
+		check(cast.direction=="north" and cast.heading==Vector3.FORWARD and player.visual.animation==cast.clip()
+			and player.visual.frame==POSE_INDEX and is_equal_approx(player.visual.frame_progress,POSE_PROGRESS) and cast._elapsed==0.0,
+			"a timed phase turns the current clip, preserving its pose and time (%s)" % phase)
+		cast._release = Callable()
+		cast.aim(Vector3.RIGHT)
+		check(cast.direction=="north","the timed phase stops turning after contact (%s)" % phase)
+		cast._contacting = true
+		cast.aim(Vector3.RIGHT)
+		cast._contacting = false
+		check(cast.direction=="east","the contact callback may sample the final cursor (%s)" % phase)
+	cast.finish()
+	player.free()
+
+func _check_cursor() -> void:
+	var spells := app.session.world.spells
+	spells.clear()
+	tool.target_point = FAR_AIM
+	tool.wheel.choose(ModeWheel.SPELLS,"break_wave")
+	magic.press()
+	check(not magic._running.is_empty(),"a non-held slam is tracked from its press")
+	tool.target_point = NEW_AIM
+	magic.tick(FRAME,ModeWheel.MAGIC)
+	check(hero.cast.heading.is_equal_approx(NEW_AIM.normalized()),"the running slam follows a moved cursor")
+	var log := ReleaseLog.new(SpellBook.spec("break_wave"))
+	var cast: Dictionary = magic._running.cast
+	magic._release("right",log,cast)
+	check(log.left.get("aim")==NEW_AIM and (log.left.heading as Vector3).is_equal_approx(NEW_AIM.normalized()) and magic._running.is_empty(),
+		"RiftToolMagic._release passes the current cursor and heading and stops tracking at contact")
+	hero.cast.finish()
+	spells.clear()
+	tool.wheel.choose(ModeWheel.SPELLS,"discharge")
+	magic.press()
+	spells.tick(ACTOR,CHARGE_S)
+	magic.let_go()
+	tool.target_point = FAR_AIM
+	var aims := hero.cast.aims
+	magic.tick(FRAME,ModeWheel.MAGIC)
+	check(hero.cast.aims>aims and hero.cast.heading==Vector3.RIGHT,"a charge keeps aiming after let-go until its callback")
+	check(_shown() and is_equal_approx(fx._aim_preview.quad.global_position.x,SpellBook.spec("discharge").value("length_m")*spells.charge_share(ACTOR)),
+		"the release lead-in still previews its frozen charge share")
+	tool.wheel.choose(ModeWheel.SPELLS,"element_bolt")
+	magic.tick(FRAME,ModeWheel.MAGIC)
+	check(not _shown(),"choosing another spell hides the running cast's preview")
+	tool.wheel.choose(ModeWheel.SPELLS,"discharge")
+	magic.tick(FRAME,ModeWheel.MAGIC)
+	log = ReleaseLog.new(SpellBook.spec("discharge"))
+	cast = magic._held.cast
+	magic._release("",log,cast)
+	magic.tick(FRAME,ModeWheel.MAGIC)
+	check(not _shown() and magic.aim_hidden and magic.aim_point==null,"contact hides the preview and the build crystal through the body's recovery")
+	hero.cast.finish()
+	magic.drop()
+	check(magic._held.is_empty() and not hero.cast.active,"drop cancels the tracked charge")
+	spells.clear()
+
+func _shown() -> bool:
+	return fx._aim_preview!=null and is_instance_valid(fx._aim_preview.quad) and fx._aim_preview.quad.visible
+
+func _check_preview() -> void:
+	tool.target_point = FAR_AIM
+	for id: String in ["element_bolt","discharge"]:
+		tool.wheel.choose(ModeWheel.SPELLS,id)
+		magic.tick(FRAME,ModeWheel.MAGIC)
+		check(_shown(),"%s shows its impact in Magie" % id)
+		var quad := fx._aim_preview.quad
+		magic.tick(FRAME,ModeWheel.MAGIC)
+		check(quad==fx._aim_preview.quad,"a caster reuses one preview quad")
+		var material := quad.material_override as ShaderMaterial
+		check(material.shader==LineSpellFx.RUNES_SHADER and float(material.get_shader_parameter("lit"))==float(LineSpellFx.RUNES)
+			and float(material.get_shader_parameter("full"))==0.0,"the preview reuses the charge runes, every segment lit")
+		# User 2026-10-18: readable under ground cover, the build crystal over it.
+		var ghost := material.next_pass as ShaderMaterial
+		check(ghost!=null and ghost.shader==SpellAimPreview.GHOST_SHADER and ghost.render_priority<material.render_priority
+			and float(ghost.get_shader_parameter("lit"))==float(LineSpellFx.RUNES),"a ghost pass shows it through what covers it, drawn first")
+		check(magic.aim_point is Vector3 and (magic.aim_point as Vector3).is_equal_approx(quad.global_position-Vector3.UP*SpellAimPreview.LIFT_M)
+			and not magic.aim_hidden,"the build crystal floats over the same point")
+		magic.tick(FRAME,ModeWheel.BUILD)
+		check(not _shown() and magic.aim_point==null and not magic.aim_hidden,"%s hides outside Magie, the crystal back at the hand" % id)
+	for id: String in ["rift_shield","ember_breath","earth_thrust","break_wave"]:
+		tool.wheel.choose(ModeWheel.SPELLS,id)
+		magic.tick(FRAME,ModeWheel.MAGIC)
+		check(not _shown(),"%s has no impact preview" % id)
+	tool.wheel.choose(ModeWheel.SPELLS,"element_bolt")
+	tool.target_column = null
+	magic.tick(FRAME,ModeWheel.MAGIC)
+	check(not _shown(),"no valid cursor hides the preview")
+	tool.target_column = Vector2i.ZERO
+	magic.tick(FRAME,ModeWheel.MAGIC)
+	var look := RiftFx.style(magic.cast_element())
+	var tone_material := fx._aim_preview.quad.material_override as ShaderMaterial
+	check((tone_material.get_shader_parameter("mid") as Color).is_equal_approx(look.mid),"the preview carries the cast element's tones")
+	magic.drop()
+	check(not _shown(),"drop clears the preview")
+	magic.tick(FRAME,ModeWheel.MAGIC)
+	fx.clear()
+	check(not _shown(),"SpellFx.clear clears the preview")
+	floor_body.free()
+	await physics_frame
+	magic.tick(FRAME,ModeWheel.MAGIC)
+	check(not _shown(),"no ground under the impact hides the preview")
+	check(SpellKinds.of(SpellBook.spec("element_bolt")).impact_point(SpellQueries.new(null),Vector3.UP*HAND_M,FAR_AIM,Vector3.RIGHT,1.0)==null,
+		"queries without a world give no preview point")

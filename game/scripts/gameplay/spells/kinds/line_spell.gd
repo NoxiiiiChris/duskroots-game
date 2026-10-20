@@ -18,26 +18,43 @@ const GROUND_BELOW_M := 3.0
 ## A target closer than this to the hand (ground plane, m) gives no way of its
 ## own: the line follows the heading.
 const MIN_AIM_M := 0.5
-## The rift smoke bursting where it strikes the ground, who owns it, its clip.
-const SMOKE_ROOT := "res://assets/runtime/spells/rift_smoke/v1/"
-const SMOKE_ROLE := "spell_smoke"
-const SMOKE_CLIP := "burst"
+
+func tracks_release_aim() -> bool:
+	return true
+
+func has_impact_preview() -> bool:
+	return true
+
+func impact_point(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float) -> Variant:
+	if queries==null: return null
+	var to := _end_point(queries,from,target,heading,share)
+	var ground := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M)
+	return Vector3(to.x,ground,to.z) if is_finite(ground) else null
+
+## One path for preview and release: the hand-height aim, charged length,
+## and the first solid surface. Creatures never shorten this piercing line.
+func _end_point(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float) -> Vector3:
+	var lift := queries.hand_lift(from,GROUND_ABOVE_M,GROUND_BELOW_M) if queries!=null else PlayerCast.HAND_M
+	var to := from+aim(from,lift,target,heading)*spec.value("length_m")*share
+	var hit: Variant = queries.first_solid(from,to) if queries!=null else null
+	return hit as Vector3 if hit is Vector3 else to
 
 func prepare(magic: RiftToolMagic, _element: String) -> void:
-	magic.own_library(SMOKE_ROLE,SMOKE_ROOT)
+	magic.own_library(LineSpellFx.SMOKE_ROLE,LineSpellFx.SMOKE_ROOT)
 
-func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> void:
+func release(magic: RiftToolMagic, _cast: Dictionary, release: Dictionary) -> void:
 	var player: Node3D = magic.tool.app.player
 	var share := float(release.share)
 	var element := str(release.element)
 	var from: Vector3 = release.from
 	var ground := player.global_position.y
-	var to: Vector3 = from+aim(from,from.y-ground,cast.get("target"),release.heading)*spec.value("length_m")*share
+	var queries := magic.queries()
+	var to := _end_point(queries,from,release.aim,release.heading,share)
 	var sprites := magic.sprites()
-	var under := sprites.ground_at(to,GROUND_ABOVE_M,GROUND_BELOW_M) if sprites!=null else NAN
+	var under := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M) if queries!=null else NAN
 	magic.fx.end_charge()
 	magic.fx.lightning(from,to,element,under)
-	if not is_nan(under): sprites.play(SMOKE_ROOT,SMOKE_CLIP,Vector3(to.x,under,to.z),release.heading,SpellSprites.Depth.GROUNDED)
+	magic.fx.line_smoke(sprites,to,under,release.heading)
 	shake(magic,from,share)
 	# The blow's line runs on the ground under the strike: from the feet to
 	# the ground below its end (the hand's height above it).

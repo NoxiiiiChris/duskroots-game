@@ -22,6 +22,22 @@ const IMPACT_ROLE := "spell_impact"
 const CAST_SOUND := "sfx_spl_bolt_%s_cast"
 const HIT_SOUND := "sfx_spl_bolt_%s_hit"
 
+## The ground probe under a level bolt's predicted stop (m).
+const GROUND_ABOVE_M := 0.05
+const GROUND_BELOW_M := 3.0
+
+func tracks_release_aim() -> bool:
+	return true
+
+func has_impact_preview() -> bool:
+	return true
+
+func impact_point(queries: SpellQueries, from: Vector3, _target: Vector3, heading: Vector3, _share: float) -> Variant:
+	if queries==null: return null
+	var to := queries.bolt_end(from,heading,spec)
+	var ground := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M)
+	return Vector3(to.x,ground,to.z) if is_finite(ground) else null
+
 func blocked(_magic: RiftToolMagic, element: String) -> String:
 	return "" if ElementBolt.available(spec.element_for(element)) else DuskrootLocale.t("SPELL_NO_ART")
 

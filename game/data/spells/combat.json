@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Spells v1 (Documentation/plan/spells.md §2-§3): start values, confirmed on the playtest. A charged line pays its cost at the release, by the share it was charged (min_share at least: released early it is a weaker, shorter shot, user 2026-10-16); a shield pays while it is held and breaks on the one hit it catches. Costs are casts per full rift-energy pool (the slash: 80); a held spell drains `hold_per_pool_s` pools per second as casts per pool and second. move: root, slow or free per phase. shake: how hard the camera kicks (CameraTremor weights; user 2026-10-18). pierce_falloff: a line hits every creature on it, each after the nearest taking this share less than the one before (user 2026-10-18, start value). Ids are the spell files of tools/blender_pixel/ui/energy_tree/spells/ except element_bolt (core spell, not in the tree yet). dragon_storm: the first ult (Documentation/plan/ults.md, user 2026-10-18): kind beast below UltimateSpell, cast with its own key, the whole ult meter at its release, no rift energy, no cooldown; element none (pure rift energy); forming_s while the caster is rooted and untouchable, time_scale the solo slow motion while it forms, the rest the run's start values (BeastFlight, LightningBeast).",
+ "note": "Spells v1 (Documentation/plan/spells.md §2-§3): start values, confirmed on the playtest. A charged line pays its cost at the release, by the share it was charged (min_share at least: released early it is a weaker, shorter shot, user 2026-10-16); a shield pays while it is held and breaks on the one hit it catches. Costs are casts per full rift-energy pool (the slash: 80); a held spell drains `hold_per_pool_s` pools per second as casts per pool and second. move: root, slow or free per phase. shake: how hard the camera kicks (CameraTremor weights; user 2026-10-18). pierce_falloff: a line hits every creature on it, each after the nearest taking this share less than the one before (user 2026-10-18, start value). A held spell without max_hold_s holds as long as its pool pays (Glutatem, user 2026-10-18); the discharge cools 1.2 s (user 2026-10-18). Ids are the spell files of tools/blender_pixel/ui/energy_tree/spells/ except element_bolt (core spell, not in the tree yet). dragon_storm: the first ult (Documentation/plan/ults.md, user 2026-10-18): kind beast below UltimateSpell, cast with its own key, the whole ult meter at its release, no rift energy, no cooldown; element none (pure rift energy); forming_s while the caster is rooted and untouchable, time_scale the solo slow motion while it forms, the rest the run's start values (BeastFlight, LightningBeast).",
  "spells": {
   "element_bolt": {
    "kind": "bolt", "form": "burst", "element": "own", "cast": "flick",
@@ -18,7 +18,7 @@
   "discharge": {
    "kind": "line", "form": "burst", "element": "own", "cast": "charge",
    "move": {"hold": "slow", "release": "root"}, "slow_scale": 0.53,
-   "casts_per_pool": 10, "cooldown_s": 2.0, "charge_s": 1.0, "min_share": 0.2,
+   "casts_per_pool": 10, "cooldown_s": 1.2, "charge_s": 1.0, "min_share": 0.2,
    "damage": 45.0, "length_m": 8.0, "width_m": 0.6, "push": 6.0, "shake": 5.0, "pierce_falloff": 0.25
   },
   "rift_shield": {
@@ -29,7 +29,7 @@
   "ember_breath": {
    "kind": "cone", "form": "burst", "element": "flame", "cast": "charge",
    "move": {"hold": "slow"}, "slow_scale": 0.53,
-   "hold_casts_per_pool_s": 20, "cooldown_s": 1.0, "max_hold_s": 1.5,
+   "hold_casts_per_pool_s": 20, "cooldown_s": 1.0,
    "reach_m": 3.0, "arc_deg": 60.0, "tick_s": 0.25, "damage": 6.0,
    "riders": {"*": [{"id": "burn", "duration": 3.0, "magnitude": 4.0}]}
   },
