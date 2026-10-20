@@ -108,6 +108,9 @@ const LAVA_MAX_CELLS := 40
 const LAVA_LAKE_CELLS := 2
 const LAVA_LAKE_REACH_SQ := 5
 const LAVA_LAKE_THIN := 0.35
+## A trace record may carry its own lava lake as "lake": Vector2i(cells,
+## reach squared) (a cave's pools, CaveWaterPlan); without it the above.
+const LAVA_LAKE := Vector2i(LAVA_LAKE_CELLS,LAVA_LAKE_REACH_SQ)
 ## Lava keeps this far (m) from the world's spawn: no spring there, and a
 ## trace ends before it (a new player never starts beside lava).
 const LAVA_SPAWN_CLEAR := 48.0
@@ -239,8 +242,10 @@ func _region(generator: TerracedWorldGenerator, region: Vector2i) -> Dictionary:
 
 ## The traces that can reach a region: of the springs within REACH regions
 ## (water, lava, depth forms) and of the torrents within TORRENT_REACH
-## torrent regions, empty ones left out.
+## torrent regions, empty ones left out; in a cave every trace of its waters
+## (CaveWaters.traces, planned and read-only before the first query).
 func _reaching(generator: TerracedWorldGenerator, region: Vector2i) -> Array:
+	if generator.cave!=null: return generator.cave.waters.traces if generator.cave.waters!=null else []
 	var result := []
 	for dy in range(-REACH,REACH+1):
 		for dx in range(-REACH,REACH+1):
@@ -261,7 +266,8 @@ func _reaching(generator: TerracedWorldGenerator, region: Vector2i) -> Array:
 func _basins(field: TerracedWorldGenerator.Field, records: Array, traced: Dictionary, area: Rect2i, result: Dictionary) -> void:
 	for record: Dictionary in records:
 		var lava := bool(record.lava)
-		var near := area.grow(LAVA_LAKE_CELLS if lava else BASIN_CELLS)
+		var size := lake_of(record)
+		var near := area.grow(size.x if lava else BASIN_CELLS)
 		var cells: Array = record.cells
 		var floors: Array = record.floors
 		var reaches := false
@@ -283,7 +289,7 @@ func _basins(field: TerracedWorldGenerator.Field, records: Array, traced: Dictio
 			var stack_foot := stacked>=FALL_BASIN_STEPS and floor-_floor(traced,cells[onward],floors[onward])<FALL_STEPS
 			var lake := last and (lava or bool(record.hollow))
 			var pool := (drop>=FALL_BASIN_STEPS or stack_foot or lake) and not field.is_water(cell.x,cell.y)
-			if pool and near.has_point(cell): _basin(field,cell,floor,cell-above,pooled,lava,lake and lava,area,result)
+			if pool and near.has_point(cell): _basin(field,cell,floor,cell-above,pooled,lava,size if lake and lava else Vector2i.ZERO,area,result)
 			pooled = pool
 
 ## The ground level a trace cell's bed is cut from: the lowest of all its
@@ -298,17 +304,18 @@ static func _floor(traced: Dictionary, cell: Vector2i, own: int) -> int:
 ## cell above has its own) the basin keeps off the cells beside that pool,
 ## so the upper pool's water has a bank there and falls over its lip only.
 ## Lava basins lie on lava ground
-## only (lava_ground), water basins never on ash; a lava lake (`lake`) is
-## wider and rounded.
-func _basin(field: TerracedWorldGenerator.Field, centre: Vector2i, floor: int, pour: Vector2i, under_pool: bool, lava: bool, lake: bool, area: Rect2i, result: Dictionary) -> void:
+## only (lava_ground), water basins never on ash; a lava lake (`lake`: its
+## cells and reach squared, ZERO for none) is wider and rounded.
+func _basin(field: TerracedWorldGenerator.Field, centre: Vector2i, floor: int, pour: Vector2i, under_pool: bool, lava: bool, size: Vector2i, area: Rect2i, result: Dictionary) -> void:
 	var bed := floor-(TerracedWorldGenerator.LAVA_BED_STEPS if lava else TerracedWorldGenerator.BED_STEPS)
-	var reach := LAVA_LAKE_CELLS if lake else BASIN_CELLS
+	var lake := size!=Vector2i.ZERO
+	var reach := size.x if lake else BASIN_CELLS
 	for dy in range(-reach,reach+1):
 		for dx in range(-reach,reach+1):
 			var at := centre+Vector2i(dx,dy)
 			if not area.has_point(at) or field.is_water(at.x,at.y): continue
 			if under_pool and at!=centre and maxi(absi(dx+pour.x),absi(dy+pour.y))<=1: continue
-			if not TerrainStreamRoute.own_ground(field,at,lava) or (lake and not _lake_cell(dx,dy,at)): continue
+			if not TerrainStreamRoute.own_ground(field,at,lava) or (lake and not _lake_cell(dx,dy,at,size.y)): continue
 			var level := field.terrain_level(at.x,at.y)
 			if level<floor or level>floor+BASIN_RISE: continue
 			var info: Dictionary = result.get(at,{"count":1,"out":{},"in":{}})
@@ -330,11 +337,17 @@ static func basin_only(info: Dictionary) -> bool:
 	return (info.in as Dictionary).is_empty() and (info.out as Dictionary).is_empty()
 
 ## Whether offset (dx, dy) of a lava lake's centre (cell `at`) belongs to the
-## lake: inside the rounded outline, the outermost ring thinned by hash.
-func _lake_cell(dx: int, dy: int, at: Vector2i) -> bool:
+## lake reaching `reach_sq`: inside the rounded outline, the outermost ring
+## thinned by hash.
+func _lake_cell(dx: int, dy: int, at: Vector2i, reach_sq: int = LAVA_LAKE_REACH_SQ) -> bool:
 	var reach := dx*dx+dy*dy
-	if reach>LAVA_LAKE_REACH_SQ: return false
-	return reach<LAVA_LAKE_REACH_SQ or hash01(at,_salt^LAVA_SALT)>=LAVA_LAKE_THIN
+	if reach>reach_sq: return false
+	return reach<reach_sq or hash01(at,_salt^LAVA_SALT)>=LAVA_LAKE_THIN
+
+## A trace's lava lake: Vector2i(cells, reach squared) (LAVA_LAKE unless the
+## record names its own).
+static func lake_of(record: Dictionary) -> Vector2i:
+	return record.get("lake",LAVA_LAKE)
 
 ## The trace of a region's water (or `lava`) spring: cells from the spring
 ## down, empty without one. The last cell is a lake cell, a hollow, the edge
@@ -454,7 +467,6 @@ func _run(field: TerracedWorldGenerator.Field, spring: Vector2i, lava: bool, blo
 ## within reach: water, lava, depth forms and torrents), empty ones left out:
 ## [{key, cells, hollow, lava, ...}, ...] (TerrainWater re-routes them).
 func traces_around(generator: TerracedWorldGenerator, at: Vector2i) -> Array:
-	if generator.cave!=null: return []
 	return _reaching(generator,region_of(at))
 
 ## A region's water spring (SPRING_TRIES cells, high enough, not in

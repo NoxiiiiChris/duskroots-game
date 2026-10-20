@@ -3046,3 +3046,129 @@ higher render median before, an input on the machine and the lost full screen af
   within the day's spread between runs (85 to 91 %), so its cost is below what the counter separates.
 
 Readings and report: `~/godot-build/readings/2026-10-18/spells-v1-p7/` (`REPORT.md`).
+
+## 2026-10-18 to 20: a resident chunk's memory (plan item 3b)
+
+**What each part holds and who reads it** (scratch script, headless, the editor build, seed 1, the
+25 chunks round the spawn built as the world builds them, efficient shadows; each part taken off
+in turn, the drop of the static memory a chunk). MEASURED: a resident chunk 14.4 MB; the merged
+surfaces 3.40 MB, the merged floor with the meta `faces` (one buffer) 0.50 MB, the merged steps,
+walls and rails 0.00 MB (a packed array's `duplicate()` shares its buffer until a write, so the
+shapes hold the same ones), the shadow walls 0.29 MB, the pieces 4.28 MB, the ring 0.15 MB, the
+meta `cells` 0.07 MB, the props plan 0.015 MB, the other metadata 0.13 MB, the ground mesh 1.99 MB
+and the shadow walls' mesh 0.25 MB (the headless renderer's copies; READ: the GL renderer keeps no
+vertex data, `drivers/gles3/storage/mesh_storage.h`, and neither does `ArrayMesh`), the floor's
+collision 2.05 MB, the step, cliff and rail collision 0.89 MB (READ: `ConcavePolygonShape3D` keeps
+its `faces` beside the physics server's copy). The uses' costs a chunk: `merge(pieces)` 1.0 to
+1.4 ms, the shadow walls 21.7 to 25.9 ms, zstd packing of the pieces and the ring 6.4 to 7.4 ms
+(3.42 to 0.43 MB), unpacking 2.7 to 3.0 ms. READ (Codex's read w found no reader missed): the
+merged copy is read only while a body is built or swapped and by the shadow walls' worker when the
+walls are missing (a changed setting); the merged floor and `faces` by nothing; the pieces and the
+ring by the edit rebuilds, the floor's collision parts and the waterfalls.
+
+**The user's choice** (2026-10-18, asked with the alternatives: the pieces kept only as the chunk
+cache's blob, one copy with a cell index): the merged copy goes once a body is built; the shadow
+walls stay; the collision's copies are a package of their own, later (physics, on the user's word).
+
+**Built** (`perf/resident-chunk-memory`, `TerrainMeshData`; plan section 6, item 3b, section 8
+rule 12). Codex's read x of the diff: no production regression; its two test gaps were fixed (the
+waits fail when the world does not settle, the cliff collision is compared face for face, every
+chunk an edit reaches must have swapped). `test_resident_chunk_memory` (25 checks) is red without
+the change and with `--keep-mesh-copy`; `test_cliff_drops` 31/0, `test_chunk_plans` 22/0,
+`test_cave_travel` 112/0. Headless after the change: 10.5 MB a chunk.
+
+**In a window** (`run_play.sh`'s state and samples, a throwaway driver printing the footprint and the
+bodies holding the copy after the reading; the editor build, exclusive full screen, picture
+2940x1837 at 3D scale 1.00, cap 60, efficient shadows, the walk of 120 s, 468 m, mains power).
+MEASURED: at the world start (25 chunks) 536 MB of static memory with the change (`t1`, `t1b`)
+against 634 MB with the copy (`t2`), 98 MB or 3.9 MB a chunk; at the walk's end 666 and 667 MB with
+35 chunks (none holding the copy, `remerged` 0) against 740 MB with 34 (all holding it); the
+process footprint at the end 4,482 and 4,648 MB against 4,779 MB. The frames of these runs do not
+count: in `t1` the window drew nothing (render 0) with input on the machine, in `t1b` and `t2`
+another session's Godot ran beside them (a side log of the processes every 5 s; the session was
+listed under the other machine name, which the lock does not refuse) and `t2` had input and
+thermal level 2. The release reading of the frames and of the edit swap's frame is owed (a quiet
+window; the user chose memory only for 2026-10-20).
+
+Readings: `~/godot-build/readings/2026-10-20/3b/`.
+
+## 2026-10-20: the collision's copies (the follow-up of plan item 3b)
+
+MEASURED (scratch script, headless, the editor build, the 25 chunks round the spawn built the staged
+way after item 3b; static memory): a chunk's collision holds 2.94 MB in 7.7 shapes and 17,186
+triangles (the floor 12,005, the steps 2,445, the cliffs 1,368, the rails 1,368). The same faces given
+to server-only shapes take 2.165 MB (132 bytes a triangle; made in 4.83 ms a chunk); freeing the
+collision nodes while the faces arrays are still held frees 2.202 MB (0.036 MB beside the server's
+data); letting the arrays go frees 0.738 MB more (their payload 0.590 MB). READ: the server
+(GodotPhysics3D: the setting DEFAULT resolves to it, Codex's read y) builds its own vertices, faces
+and BVH from the array (`godot_shape_3d.cpp:1597`), the resource keeps the array
+(`concave_polygon_shape_3d.h:40`); in the game only tests read the terrain shapes' faces.
+
+Codex's read y of the two ways to drop the resources' copy: server-only shapes on a chunk body's RID
+would have to stay the only shapes of that body for good (`CollisionObject3D` addresses its node
+shapes by an index it counts itself, `collision_object_3d.cpp:617-685`), a body's freeing does not
+free their RIDs, and a populated shape set to empty keeps its old data; an engine patch dropping the
+array after the upload loses the debug view, the gizmos, saving and navigation baking from the shapes
+and needs the setters that resend the faces guarded; with Jolt the server keeps the same array, so
+neither saves anything there. The user (2026-10-20): left as it is.
+
+## 2026-10-20, afternoon: the count run of the cave waters, the release reading of item 3b
+
+One window on the user's word, other sessions paused, a side log of the processes and the input
+idle time every 5 s beside every run (`run_play.sh`'s states and samples; exclusive full screen,
+picture 2940x1837 at 3D scale 1.00, cap 60, efficient shadows, mains power).
+
+**The cave waters' count run** (`feature/a48-cave-waters` `d65feafd7`, run in its own worktree; a
+throwaway driver on `measure_play.gd`'s passage `--cave=20,100` through rift r.-2.4, flame, tier 2,
+two lava pools, 1,360 m from the start, which puts the body beside the first pool once the cave is
+ready). MEASURED, probe build (`c3`, clean): 0 compiles and 0 first binds in play through the way
+in, the stand by the lava pool with its `CaveLavaLight` shown, and the way out; visible omni lights
+at most 7, per terrain mesh at most 4 reaching it (the engine's 8), one lava light. Release (`c4`,
+clean up to about 95 s): the entry frame (the way in asked, the cave's plan on the main thread)
+52.1 ms with process scripts 42.1 ms, the arrival 43.2 ms (process scripts 28.7, render 13.1, the
+cave's textures +66 MB), the stay by the pool no frame over 19.2 ms; `world_wind` 0 in every frame
+inside the cave after the first and easing back outside. The cave session took the entry frame
+into a package of its own (the plan on a worker). The probe build showed one render phase of
+78.0 ms where the body was put by the pool (a jump: four new draws, +574 KB of buffers, no compile);
+the release run had no such frame. Two earlier probe runs did not count: in `c1` the counter did
+not run (a passage is a stand, which calls no `_steer`), in `c2` the driver read a global shader
+uniform every frame, which only an editor may.
+
+**Item 3b, release** (`--keep-mesh-copy` against the change, in alternation; the walk of 120 s;
+`r3` was spoiled by input and taken again as `r3b`). MEASURED:
+
+| Run | copy | process footprint at the end (35 chunks) | FPS | busy median / p95 / p99 | 0-45 s busy median | 45-120 s busy median | slowest sides job |
+|---|---|---|---|---|---|---|---|
+| r1 | dropped | 4,653 MB | 55.0 | 13.18 / 27.93 / 36.11 ms | 6.89 ms | 16.74 ms | 3.0 ms |
+| r2 | kept | 4,786 MB | 56.7 | 11.81 / 24.72 / 33.30 ms | 6.30 ms | 15.27 ms | 3.0 ms |
+| r3b | dropped | 4,611 MB | 52.6 | 12.63 / 31.19 / 39.69 ms | 6.80 ms | 17.81 ms | 3.2 ms |
+| r4 | kept | 4,763 MB | 56.8 | 11.17 / 24.05 / 32.45 ms | 6.46 ms | 15.56 ms | 3.1 ms |
+
+The footprint is 133 and 152 MB lower with the change, 3.8 and 4.3 MB a chunk. All four runs hold 60
+FPS for 45 s and then turn bound by the graphics chip and the heat (render 6 to 9 ms, idle about 0,
+thermal level 2 at every end). In the cool part the change's runs read a busy median 0.3 to 0.6 ms
+higher with the same render phase; in the hot part every phase is higher in them, the render phase
+too. READ: the change adds no work a frame (it erases five keys at the end of a chunk's last build
+stage); the cause of the gap is UNVERIFIED (the heat state between runs is not measured finer than
+the thermal level). The edit swap (`measure_dig.gd`, `d1` with the change, `d2` without, `d2` with
+input during its chamber stroke): every swap job 1.7 to 7.7 ms against 1.5 to 6.0 ms, the strokes
+5, 8 and 6 frames from the click to the last swap against 6, 8 and 6. The chamber's click frame read
+289.8 ms (process scripts 244.1 ms) and 246.8 ms (213.9 ms) in both: not the change, and far above
+the 34.7 ms of 2026-10-16 (cause not read).
+
+Readings: `~/godot-build/readings/2026-10-20/cave-waters/` and `.../3b/`.
+
+**The cave plan on a worker, its count run** (asked by the cave-plan package, branch
+`claude/elegant-northcutt-03fd67` `5f6ed0782`: `WorldSpaces.enter` starts a `CavePlan.Job` on the
+worker pool instead of `CaveLayout.create` with the finds, chamber and spawns in the key's frame;
+the same rift, driver and window as `c4`). MEASURED, release (`p1`, input on the machine at about
+the entry): no frame over 18.2 ms round the way in (`c4`: 52.1 ms), the passage from 19.9 to 32 s at
+most 21.7 ms against `c4`'s 52.1 and the 43.2 ms arrival; closing to loading 0.90 s as in `c4`, so
+the raster did not wait for the plan. Probe build (`p2b`): 0 compiles and 0 first binds in play; its
+window drew from 20.9 s on only, so the proof covers the passage, the stand by the lava pool and the
+way out, not the first 20 s in the overworld (`p2` did not count: its window stopped drawing at
+10.5 s). Readings: `~/godot-build/readings/2026-10-20/cave-plan/`.
+
+Every run of this window had a side log of the processes and the input idle time; input on the
+machine spoiled `r3`, `p2` and parts of `c4`, `d2` and `p1`, and a locked session stops a reading
+(`run_play.sh` refuses it; `c3` began before the lock and its frames do not count).

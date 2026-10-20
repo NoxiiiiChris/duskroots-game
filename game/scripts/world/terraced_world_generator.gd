@@ -108,8 +108,9 @@ var _rifts := TerrainRifts.new()
 ## biome ("" = the normal climate rules); set before the first chunk.
 var forced_climate := ""
 ## A cave's space (A4.8, user 2026-10-09): the cells are this layout's floors
-## in solid rock, with no lakes, streams, forms or landmarks ("" and null:
-## the overworld); set before the first chunk.
+## in solid rock, with no forms or landmarks; its lakes, streams and lava are
+## its own (CaveWaters, the layout's; "" and null: the overworld); set before
+## the first chunk.
 var cave: CaveLayout
 var cave_id := ""
 
@@ -135,7 +136,7 @@ func valid() -> bool:
 func identity() -> String:
 	if not valid(): return ""
 	var stage := "" if forced_climate.is_empty() else "|climate:"+forced_climate
-	if cave!=null: stage += "|cave:%s|%d" % [cave_id,cave.tier]
+	if cave!=null: stage += "|cave:%s|%d|w%d" % [cave_id,cave.tier,CaveWaters.VERSION]
 	return _seed.domain_hash("generator",CONTRACT+"|"+str(VERSION)+"|"+_world+"|"+_config.identity()+stage)
 
 static func _noise(seed_value: int, frequency: float, octaves: int) -> FastNoiseLite:
@@ -195,6 +196,8 @@ class Field:
 	var river_warp: FastNoiseLite
 	var river_bed: FastNoiseLite
 	var river_cuts := {}
+	## A cave's waters (null: none, or the overworld).
+	var waters: CaveWaters
 	var shapes := {}
 	var reliefs := {}
 	## The mountain per cell (TerrainRelief._relief) and the summits per grid
@@ -224,6 +227,7 @@ class Field:
 
 	func _init(generator: TerracedWorldGenerator) -> void:
 		owner = generator
+		waters = generator.cave.waters if generator.cave!=null else null
 		metres = generator._metres
 		offset = generator._offset
 		for layer: String in LAYERS:
@@ -288,7 +292,6 @@ class Field:
 	## Height in 0.25 m steps with the stream beds cut in
 	## (TerrainStreams.level_of).
 	func level(x: int, y: int) -> int:
-		if owner.cave!=null: return owner.cave.level(x,y)
 		var key := Vector2i(x,y)
 		var cached: Variant = beds.get(key)
 		if cached!=null: return cached
@@ -303,7 +306,6 @@ class Field:
 
 	## The cell's stream data (TerrainStreams.region_cells), empty without.
 	func stream_info(x: int, y: int) -> Dictionary:
-		if owner.cave!=null: return {}
 		return TerrainStreams.cells_of(self,x,y).get(Vector2i(x,y),{})
 
 	## Height in 0.25 m steps before the depth forms: one-cell spikes, pits,
@@ -350,8 +352,9 @@ class Field:
 	## The level (steps) water fills a cell's ground up to: a crater or
 	## mountain lake's own, else the lakes' (groundwater).
 	func water_table(x: int, y: int) -> int:
-		# A cave holds no groundwater: its table lies under every floor.
-		if owner.cave!=null: return TerrainEdits.MIN_HEIGHT
+		# A cave holds no groundwater: its table lies under every floor but
+		# its lakes' (CaveWaters).
+		if owner.cave!=null: return waters.water_at(Vector2i(x,y)) if waters!=null else TerrainEdits.MIN_HEIGHT
 		var own := form_at(x,y).z
 		return own if own!=TerrainDepths.NO_TABLE else WATER_LEVEL
 
@@ -399,7 +402,8 @@ class Field:
 	func climate(x: int, y: int) -> String:
 		var key := Vector2i(x,y)
 		if biomes.has(key): return biomes[key]
-		if owner.cave!=null: return CaveLayout.BIOME
+		# A cave's rock, cracked ash round its lava (CaveWaters.ash).
+		if owner.cave!=null: return TerrainAsh.BIOME if waters!=null and waters.ash(key) else CaveLayout.BIOME
 		if not owner.forced_climate.is_empty():
 			biomes[key] = owner.forced_climate
 			return owner.forced_climate
@@ -441,7 +445,7 @@ class Field:
 	## smooth across a lake, so the mesher draws the ice's edge between the
 	## cells (TerrainContourField "frost").
 	func frost(x: int, y: int) -> float:
-		if owner.cave!=null: return -FROZEN
+		if owner.cave!=null: return FROZEN if waters!=null and waters.frozen(Vector2i(x,y)) else -FROZEN
 		if not owner.forced_climate.is_empty(): return FROZEN if owner.forced_climate=="snow" else -FROZEN
 		var surface := float(water_table(x,y))*STEP_METRES
 		if surface>SNOW_METRES: return FROZEN
@@ -450,8 +454,9 @@ class Field:
 		return cold if surface>STONE_METRES else minf(cold,shape(x,y).y-STONE_MASK)
 
 	## Dry ground beside open water (not frozen, and no snow ground), at most
-	## BANK_STEPS above it: a lake's bank.
+	## BANK_STEPS above it: a lake's bank. A cave's shore stays its rock.
 	func bank(x: int, y: int) -> bool:
+		if owner.cave!=null: return false
 		if is_water(x,y) or climate(x,y)=="snow" or terrain_level(x,y)>water_table(x,y)+BANK_STEPS: return false
 		for dir: String in DIRS:
 			var other: Vector2i = Vector2i(x,y)+DIRS[dir]
@@ -471,8 +476,8 @@ class Field:
 			result["climate"] = climate(x,y)
 			result["water"] = water_table(x,y)
 			result["frost"] = frost(x,y)
-			# A river's open water flows (TerrainRivers.current).
-			if kind=="water_shallow" or kind=="water_deep":
+			# A river's open water flows (TerrainRivers.current); a cave has none.
+			if owner.cave==null and (kind=="water_shallow" or kind=="water_deep"):
 				var current := TerrainRivers.current(self,x,y)
 				if current!=Vector2.ZERO: result["current"] = current
 		if stream(x,y)>0:

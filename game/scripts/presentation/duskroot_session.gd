@@ -31,6 +31,9 @@ var actor_id := SOLO_ACTOR
 ## a change takes; the eased values.
 const WIND_BY_WEATHER := {"clear":1.0,"cloudy":1.5,"rain":1.8}
 const WIND_EASE := 4.0
+## No wind reaches a cave (user 2026-10-18: its cover, the ash ring's too,
+## stands still).
+const CAVE_WIND := 0.0
 ## The climate whose water and open air chill (TerracedWorldGenerator.BIOMES).
 const COLD_CLIMATE := "snow"
 var _wind := 1.0
@@ -142,9 +145,11 @@ func _process(delta: float) -> void:
 ## The weather moves the wind (user 2026-10-08: props answer the weather):
 ## the global shader uniforms world_wind and world_rain
 ## (wind_gusts.gdshaderinc: cover, props and floating leaves sway by them)
-## ease to the day's weather over WIND_EASE seconds.
+## ease to the day's weather over WIND_EASE seconds; in a cave the wind is
+## CAVE_WIND at once (its cover never sways on), back outside it eases in.
 func _blow(weather: String, delta: float) -> void:
-	_wind = move_toward(_wind,float(WIND_BY_WEATHER.get(weather,1.0)),delta/WIND_EASE)
+	if app.spaces!=null and app.spaces.in_cave(): _wind = CAVE_WIND
+	else: _wind = move_toward(_wind,float(WIND_BY_WEATHER.get(weather,1.0)),delta/WIND_EASE)
 	_rain = move_toward(_rain,1.0 if weather=="rain" else 0.0,delta/WIND_EASE)
 	RenderingServer.global_shader_parameter_set(&"world_wind",_wind)
 	RenderingServer.global_shader_parameter_set(&"world_rain",_rain)
