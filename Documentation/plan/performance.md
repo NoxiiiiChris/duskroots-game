@@ -1104,9 +1104,16 @@ Open:
      screen, the walk of 120 s): at the world start (25 chunks) 536 MB of
      static memory against 634 MB with the copy, 3.9 MB a chunk, as headless
      (14.4 to 10.5 MB a chunk); at the walk's end 666 to 667 MB with 35
-     chunks against 740 MB with 34. Open: the release reading of the frames
-     and of the edit swap's frame (the runs of 2026-10-20 were disturbed by
-     other sessions' Godot and input on the machine). After an edit's swap
+     chunks against 740 MB with 34. **Release** (2026-10-20, afternoon, two
+     pairs with `--keep-mesh-copy` in alternation, the walk of 120 s; log
+     "the release reading of item 3b"): the process footprint at the end
+     (35 chunks) 133 and 152 MB lower; the edit swap's jobs 1.7 to 7.7 ms
+     against 1.5 to 6.0 ms, the same frames from the click to the last
+     swap; the frames: all four runs hold 60 FPS for 45 s, then turn bound
+     by the graphics chip and the heat, and the change's runs read a busy
+     median 0.3 to 0.6 ms higher in the cool part (the render phase the
+     same) and every phase higher in the hot part; the change adds no work
+     a frame (READ), the gap's cause is UNVERIFIED. After an edit's swap
      the walls' worker merges the pieces first (about 1 ms, on a worker).
   4. The creature architecture, kind by kind (`creature-architecture.md`,
      section 5). Start: the flame elemental and the fragment follow-up in
