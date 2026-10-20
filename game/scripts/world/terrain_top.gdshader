@@ -288,7 +288,7 @@ void fragment() {
 	albedo = dr_probe_wet_tone(albedo);
 	ALBEDO = albedo;
 	EMISSION += cave_memory_emission(albedo, world_pos.xz, FRAGCOORD.xy);
-	EMISSION += dr_probe_mask_emission(albedo, world_pos.xz) + dr_probe_wet_emission(albedo, world_pos, VIEW_MATRIX, 1.0, TIME);
+	EMISSION += dr_probe_mask_ground(albedo, world_pos.xz) + dr_probe_wet_emission(albedo, world_pos, VIEW_MATRIX, 1.0, TIME);
 	ROUGHNESS = dr_probe_wet_roughness(1.0);
 	SPECULAR = dr_probe_wet_specular(0.0);
 }

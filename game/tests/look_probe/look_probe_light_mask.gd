@@ -11,7 +11,9 @@ extends RefCounted
 ## distance). A is the sun and moon's share: MASK_NEUTRAL keeps them, leaf
 ## dapples lift it toward full light inside a crown's shadow. Built once per
 ## shot on the CPU into an ImageTexture: a canvas render target cannot hold
-## independent RGBA data channels (Codex, 2026-10-18).
+## independent RGBA data channels (Codex, 2026-10-18). In the cave (scene 2)
+## RGB is glowing moss instead, a glow of the ground itself
+## (dr_probe_mask_ground with probe_light.z).
 
 ## The mask's square on the ground round the stage centre, and its texels.
 const SIZE_METRES := 32.0
@@ -26,6 +28,16 @@ const CROWN_HEIGHT := 0.62
 const CROWN_RADIUS := 0.36
 ## A dapple is full light out to this share of its radius, then fades.
 const SPOT_CORE := 0.55
+## Moss: its clumps' noise (features per metre, octaves), the noise band that
+## turns into moss (low, high) and the share of a patch's radius it covers
+## fully; inside a clump the share of texels that glow as specks, and the dim
+## glow of the clump between them.
+const MOSS_FREQUENCY := 1.6
+const MOSS_OCTAVES := 3
+const MOSS_BAND := Vector2(0.42,0.62)
+const MOSS_CORE := 0.45
+const MOSS_SPECKS := 0.38
+const MOSS_BASE := 0.18
 
 var image: Image
 var texture: ImageTexture
@@ -34,7 +46,11 @@ var origin := Vector2.ZERO
 func _init() -> void:
 	var side := int(SIZE_METRES*PX_PER_METRE)
 	image = Image.create(side,side,false,Image.FORMAT_RGBA8)
-	origin = Vector2(LookProbeStage.CENTRE.x,LookProbeStage.CENTRE.z)-Vector2.ONE*SIZE_METRES*0.5
+	centre_on(LookProbeStage.CENTRE)
+
+## Lays the mask's square round `centre` (a stage's centre).
+func centre_on(centre: Vector3) -> void:
+	origin = Vector2(centre.x,centre.z)-Vector2.ONE*SIZE_METRES*0.5
 
 func clear() -> void:
 	image.fill(Color8(0,0,0,NEUTRAL))
@@ -101,6 +117,36 @@ func dapples(tree: Node3D, travel: Vector3, count: int, spot: float, seed: int) 
 		offset += along*offset.dot(along)*(stretch-1.0)
 		var size := spot*rng.randf_range(0.5,1.2)
 		_add_spot(Vector2(centre.x,centre.z)+offset,size,along,stretch)
+
+## Glowing moss: clumps in round patches (ground x, z and radius, m),
+## thinning out toward a patch's rim (value noise, seeded by `seed`), each a
+## dim glow of `colour` with single texels glowing fully as specks; the
+## shader gives them their energy.
+func moss(patches: Array[Vector3], colour: Color, seed: int) -> void:
+	var noise := FastNoiseLite.new()
+	noise.seed = seed
+	noise.noise_type = FastNoiseLite.TYPE_VALUE
+	noise.frequency = MOSS_FREQUENCY
+	noise.fractal_octaves = MOSS_OCTAVES
+	var specks := RandomNumberGenerator.new()
+	specks.seed = seed
+	var side := image.get_width()
+	for patch: Vector3 in patches:
+		var centre := Vector2(patch.x,patch.y)
+		var low := _pixel(centre-Vector2.ONE*patch.z)
+		var high := _pixel(centre+Vector2.ONE*patch.z)
+		for y in range(maxi(floori(low.y),0),mini(ceili(high.y),side-1)+1):
+			for x in range(maxi(floori(low.x),0),mini(ceili(high.x),side-1)+1):
+				var ground := _ground(Vector2i(x,y))
+				var r := ground.distance_to(centre)/patch.z
+				if r>=1.0: continue
+				var value := (noise.get_noise_2d(ground.x,ground.y)+1.0)*0.5
+				var amount := smoothstep(MOSS_BAND.x,MOSS_BAND.y,value*(1.0-smoothstep(MOSS_CORE,1.0,r)))
+				var speck := specks.randf()
+				if amount<=0.0: continue
+				var shade := 1.0 if speck<amount*MOSS_SPECKS else amount*MOSS_BASE
+				var texel := image.get_pixel(x,y)
+				image.set_pixel(x,y,Color(maxf(texel.r,colour.r*shade),maxf(texel.g,colour.g*shade),maxf(texel.b,colour.b*shade),texel.a))
 
 ## Gaps between the blinds' slats (low, high), in the window opening.
 static func _gaps(house: LookProbeHouse) -> Array[Vector2]:

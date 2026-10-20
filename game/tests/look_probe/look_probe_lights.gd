@@ -15,6 +15,8 @@ const HALO_SHADER := preload("res://art/shaders/probe/dr_probe_halo.gdshader")
 const POOL := 8
 ## The window light stands this far outside the pane (m).
 const WINDOW_OUT := 0.45
+## The figure's rift light's own attenuation (PlayerGlow).
+const RIFT_DECAY := 1.8
 
 var stage: LookProbeStage
 var window_light: OmniLight3D
@@ -39,15 +41,7 @@ func setup(probe_stage: LookProbeStage) -> void:
 	pane_material = ShaderMaterial.new()
 	pane_material.shader = GLOW_SHADER
 	for key: String in ["lantern","window","rift"]:
-		var halo := MeshInstance3D.new()
-		halo.name = "Halo_"+key
-		var quad := QuadMesh.new()
-		quad.size = Vector2.ONE
-		halo.mesh = quad
-		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var material := ShaderMaterial.new()
-		material.shader = HALO_SHADER
-		halo.material_override = material
+		var halo := halo_node(key)
 		add_child(halo)
 		halos[key] = halo
 
@@ -70,7 +64,7 @@ func apply(look: Dictionary, night: float, lamps: float) -> void:
 	window_light.omni_attenuation = 0.0 if soft else LookProbeStage.LANTERN_DECAY
 	var rift: OmniLight3D = stage.player.glow.light
 	if rift!=null:
-		rift.omni_attenuation = 0.0 if soft else 1.8
+		rift.omni_attenuation = 0.0 if soft else RIFT_DECAY
 		rift.omni_range = float(look.rift_range)
 	_glow(look,night,lit)
 	_pool()
@@ -102,7 +96,28 @@ func _glow(look: Dictionary, night: float, lit: bool) -> void:
 		rift.global_position if rift!=null else Vector3.ZERO,rift.light_color if rift!=null else Color.WHITE,look,float(look.halo_rift_share))
 
 func _halo(key: String, on: bool, at: Vector3, colour: Color, look: Dictionary, share: float) -> void:
-	var halo: MeshInstance3D = halos[key]
+	show_halo(halos[key],on,at,colour,look,share)
+
+## A soft halo of its own (dr_probe_halo.gdshader) on a camera-facing quad,
+## hidden until show_halo places it.
+static func halo_node(key: String) -> MeshInstance3D:
+	var halo := MeshInstance3D.new()
+	halo.name = "Halo_"+key
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	halo.mesh = quad
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := ShaderMaterial.new()
+	material.shader = HALO_SHADER
+	halo.material_override = material
+	halo.visible = false
+	return halo
+
+## Shows `halo` round a light at `at` in `colour`, `share` of the variant's
+## halo size across (look: halo_size, halo_strength, halo_softness); hides it
+## with `on` false. It stands half its size before the light toward the
+## camera, so only what stands in front of the light hides it.
+static func show_halo(halo: MeshInstance3D, on: bool, at: Vector3, colour: Color, look: Dictionary, share: float) -> void:
 	halo.visible = on
 	if not on: return
 	var size := float(look.halo_size)*share
@@ -120,17 +135,62 @@ func _environment() -> Environment:
 
 ## The pool: the figure's light first, then the lights nearest the focus.
 func _pool() -> void:
-	pooled.clear()
+	var world: Array[OmniLight3D] = [stage.lantern_light,window_light]
+	pooled = pool(stage.player.glow.light,world,LookProbeStage.CENTRE)
+
+## One light pool under the engine's 8 omni lights per mesh (§16.11): `first`
+## (the figure's light), then the lights of `world` nearest `focus`; those
+## past POOL are hidden. A light counts while it is visible and shines, so a
+## caller sets each light's own visibility before every pooling. Returns the
+## kept lights: position, colour, energy, range (rain streaks, shadow twins).
+static func pool(first: OmniLight3D, world: Array[OmniLight3D], focus: Vector3) -> Array[Dictionary]:
 	var lights: Array[OmniLight3D] = []
-	var rift: OmniLight3D = stage.player.glow.light
-	if rift!=null and rift.visible and rift.light_energy>0.0: lights.append(rift)
-	var world: Array[OmniLight3D] = []
-	for light: OmniLight3D in [stage.lantern_light,window_light]:
-		if light.visible and light.light_energy>0.0: world.append(light)
-	world.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool:
-		return a.global_position.distance_squared_to(LookProbeStage.CENTRE)<b.global_position.distance_squared_to(LookProbeStage.CENTRE))
-	lights.append_array(world)
+	if first!=null and first.visible and first.light_energy>0.0: lights.append(first)
+	var shining: Array[OmniLight3D] = []
+	for light: OmniLight3D in world:
+		if light.visible and light.light_energy>0.0: shining.append(light)
+	shining.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool:
+		return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
+	lights.append_array(shining)
+	var kept: Array[Dictionary] = []
 	for index in range(lights.size()):
 		var light := lights[index]
 		light.visible = index<POOL
-		if index<POOL: pooled.append({"position":light.global_position,"colour":light.light_color,"energy":light.light_energy,"range":light.omni_range})
+		if index<POOL: kept.append(_record(light))
+	return kept
+
+## The pool per mesh: the lights in pool()'s order, each kept while every
+## mesh of `meshes` its range reaches holds fewer than POOL kept ones (the
+## engine's own limit is 8 omni lights per mesh), so far apart lights all
+## shine. Returns the kept lights as pool() does.
+static func pool_by_mesh(first: OmniLight3D, world: Array[OmniLight3D], focus: Vector3, meshes: Array[MeshInstance3D]) -> Array[Dictionary]:
+	var order: Array[OmniLight3D] = []
+	if first!=null and first.visible and first.light_energy>0.0: order.append(first)
+	var shining: Array[OmniLight3D] = []
+	for light: OmniLight3D in world:
+		if light.visible and light.light_energy>0.0: shining.append(light)
+	shining.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool:
+		return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
+	order.append_array(shining)
+	var boxes: Array[AABB] = []
+	for mesh: MeshInstance3D in meshes: boxes.append(mesh.global_transform*mesh.get_aabb())
+	var counts := PackedInt32Array()
+	counts.resize(boxes.size())
+	var kept: Array[Dictionary] = []
+	for light: OmniLight3D in order:
+		# The engine pairs a light with a mesh by their boxes (the light's a cube
+		# round its range), not by its sphere.
+		var reached: Array[int] = []
+		var reach := Vector3.ONE*light.omni_range
+		var cube := AABB(light.global_position-reach,reach*2.0)
+		for i in range(boxes.size()):
+			if boxes[i].intersects(cube): reached.append(i)
+		var fits := reached.all(func(i: int) -> bool: return counts[i]<POOL)
+		light.visible = fits
+		if not fits: continue
+		for i: int in reached: counts[i] += 1
+		kept.append(_record(light))
+	return kept
+
+static func _record(light: OmniLight3D) -> Dictionary:
+	return {"position":light.global_position,"colour":light.light_color,"energy":light.light_energy,"range":light.omni_range}

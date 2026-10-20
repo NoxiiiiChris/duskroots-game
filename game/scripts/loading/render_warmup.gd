@@ -58,7 +58,7 @@ const CANVAS_UNDRAWN: Array[String] = ["clip_children","CanvasGroup","BackBuffer
 ## Shaders the world draws through a MultiMesh (their own program variant).
 ## The look probe's dust and rain (visual-finish.md §16.11) are MultiMeshes too.
 const INSTANCED: Array[String] = ["res://scripts/world/cover/ground_cover.gdshader","res://art/shaders/world/dr_world_pixel_particles.gdshader",
-	"res://art/shaders/probe/dr_probe_dust.gdshader","res://art/shaders/probe/dr_probe_rain.gdshader"]
+	"res://art/shaders/probe/dr_probe_dust.gdshader","res://art/shaders/probe/dr_probe_rain.gdshader","res://art/shaders/probe/dr_probe_ember.gdshader"]
 const VIEW_PIXELS := 64
 ## Draws per material: without and with the lamp.
 const PASSES := 2

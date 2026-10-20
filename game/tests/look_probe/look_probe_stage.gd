@@ -15,6 +15,8 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 ## widest zoom (24 m) round the centre.
 const CHUNKS := 5
 const SEED := 1
+## The ice depths TerrainPresenter.array_mesh reads per chunk (9 x 9; no ice here).
+const ICE_DEPTH_SAMPLES := 81
 const CELL_METRES := 2.0
 ## The view's centre in every shot (app.focus).
 const CENTRE := Vector3(CHUNKS*8*CELL_METRES*0.5,0.0,CHUNKS*8*CELL_METRES*0.5)
@@ -116,15 +118,20 @@ func build() -> void:
 	house.position = ground_at(HOUSE_AT)
 	add_child(house)
 	house.build()
-	player = PlayerScript.new()
-	add_child(player)
-	player.set_physics_process(false)
-	player.controls_enabled = false
-	player.position = ground_at(FIGURE_AT)
-	# One still frame for every variant and shot (the probe's materials take
-	# the frame once; the body's physics tick, which updates its own, is off).
-	player.visual.stop()
-	player.visual.frame = 0
+	player = still_figure(self,ground_at(FIGURE_AT))
+
+## The Rifthollow standing still at `at` under `parent`: one frame for every
+## variant and shot (the probe's materials take the frame once; the body's
+## physics tick, which updates its own, is off).
+static func still_figure(parent: Node3D, at: Vector3) -> CharacterBody3D:
+	var figure: CharacterBody3D = PlayerScript.new()
+	parent.add_child(figure)
+	figure.set_physics_process(false)
+	figure.controls_enabled = false
+	figure.position = at
+	figure.visual.stop()
+	figure.visual.frame = 0
+	return figure
 
 ## Cells of the whole stage (every chunk sees all of them, so the seams agree
 ## as in the game).
@@ -150,17 +157,26 @@ func _cells() -> Dictionary:
 
 ## One visual mesh per chunk (the cliff stage's path; no collision).
 func _build_terrain() -> void:
+	terrain_chunks(self,cells,CHUNKS)
+
+## The ground of `cells` as one visual mesh per chunk of a `chunks` square
+## under `parent`; `water` (TerrainWater's window: "columns") lays its pools
+## in as flood columns, lava pools drawn by the lava shader. Returns the
+## chunks' meshes.
+static func terrain_chunks(parent: Node3D, of_cells: Dictionary, chunks: int, water: Dictionary = {}) -> Array[MeshInstance3D]:
 	var depths := PackedFloat32Array()
-	depths.resize(81)
-	var edits := TerrainEdits.new()
-	for cy in range(CHUNKS):
-		for cx in range(CHUNKS):
-			var window := edits.window(Vector2i(cx,cy),ChunkRuntimeCoordinator.EDIT_MARGIN)
-			var data := TerrainContourMesher.mesh(cells,cx*8,cy*8,SEED,window)
+	depths.resize(ICE_DEPTH_SAMPLES)
+	var edits := TerrainWater.merge_pools({},water)
+	var meshes: Array[MeshInstance3D] = []
+	for cy in range(chunks):
+		for cx in range(chunks):
+			var data := TerrainContourMesher.mesh(of_cells,cx*8,cy*8,SEED,edits,[],water)
 			var visual := MeshInstance3D.new()
 			visual.name = "Chunk_%d_%d" % [cx,cy]
-			visual.mesh = TerrainPresenter.array_mesh(data,cells,depths,cx*8,cy*8)
-			add_child(visual)
+			visual.mesh = TerrainPresenter.array_mesh(data,of_cells,depths,cx*8,cy*8)
+			parent.add_child(visual)
+			meshes.append(visual)
+	return meshes
 
 func _build_props() -> void:
 	var catalog := WorldPropCatalog.shared()
@@ -169,11 +185,7 @@ func _build_props() -> void:
 		if prop.is_empty():
 			push_warning("Look probe: no catalogue prop "+str(entry[0]))
 			continue
-		var node := Node3D.new()
-		node.name = str(entry[0])
-		var flip := bool(entry[2])
-		node.add_child(WorldPropScatter.sprite(prop,flip))
-		for contact: Node3D in WorldPropScatter.contact_shadows(prop,flip): node.add_child(contact)
+		var node := prop_node(prop,bool(entry[2]))
 		node.position = ground_at(entry[1] as Vector2)
 		add_child(node)
 		props.append(node)
@@ -223,24 +235,38 @@ func set_night(night: float) -> void:
 ## place in it and its standing height.
 func casters() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var visual: AnimatedSprite3D = player.visual
-	if visual!=null and visual.sprite_frames!=null and visual.sprite_frames.has_animation(visual.animation):
-		var frame := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
-		var figure := _caster(player.global_position,frame,visual.pixel_size,visual.pixel_size,_figure_anchor(visual,frame))
-		figure["radius_m"] = FIGURE_REACH
-		result.append(figure)
-	for i in range(props.size()):
-		var prop := prop_data[i]
-		var texture: Texture2D = prop.texture
-		var flip := bool(PROPS[i][2])
-		var caster := _caster(props[i].global_position,texture,float(prop.pixel_size),float(prop.pixel_size),prop.anchor)
-		if flip:
-			var anchor: Vector2 = caster.anchor_uv
-			caster["anchor_uv"] = Vector2(1.0-anchor.x,anchor.y)
-		caster["flip"] = flip
-		caster["radius_m"] = maxf(float(prop.get("collision_radius",0.0)),float(caster.size_m.x)*0.5)
-		result.append(caster)
+	var figure := figure_caster(player)
+	if not figure.is_empty(): result.append(figure)
+	for i in range(props.size()): result.append(prop_caster(props[i],prop_data[i],bool(PROPS[i][2])))
 	return result
+
+## A catalogue prop as a node: its sprite (`element` tints its crystal
+## texels, WorldPropScatter) and its contact shadows.
+static func prop_node(prop: Dictionary, flip: bool, element: String = "") -> Node3D:
+	var node := Node3D.new()
+	node.name = str(prop.id)
+	node.add_child(WorldPropScatter.sprite(prop,flip,element))
+	for contact: Node3D in WorldPropScatter.contact_shadows(prop,flip): node.add_child(contact)
+	return node
+
+## The figure at its current frame as a shadow twins' caster ({} without one).
+static func figure_caster(figure: CharacterBody3D) -> Dictionary:
+	var visual: AnimatedSprite3D = figure.visual
+	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return {}
+	var frame := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
+	var caster := _caster(figure.global_position,frame,visual.pixel_size,visual.pixel_size,_figure_anchor(visual,frame))
+	caster["radius_m"] = FIGURE_REACH
+	return caster
+
+## A catalogue prop standing at `node` as a shadow twins' caster.
+static func prop_caster(node: Node3D, prop: Dictionary, flip: bool) -> Dictionary:
+	var caster := _caster(node.global_position,prop.texture,float(prop.pixel_size),float(prop.pixel_size),prop.anchor)
+	if flip:
+		var anchor: Vector2 = caster.anchor_uv
+		caster["anchor_uv"] = Vector2(1.0-anchor.x,anchor.y)
+	caster["flip"] = flip
+	caster["radius_m"] = maxf(float(prop.get("collision_radius",0.0)),float(caster.size_m.x)*0.5)
+	return caster
 
 ## The figure's feet in its frame (pixels): AssetCatalog.apply_pivot's
 ## offset (centred; a sprite's offset runs up in y).

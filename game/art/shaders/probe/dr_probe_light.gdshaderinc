@@ -12,6 +12,9 @@
 //     below it and lifts them toward full light above it (leaf dapples inside
 //     a crown's shadow); its colour is light falling in a pattern (window
 //     stripes), added in the fragment (dr_probe_mask_emission).
+//   * probe_light.z > 0 (scene 2): the mask's colour glows by itself on the
+//     ground at that energy (glowing moss, dr_probe_mask_ground) instead of
+//     falling on what stands there.
 // The probe's local lights are unshadowed omni lights (the warm-up's light
 // set-up); spot lights would add their cone and are not used.
 //
@@ -48,9 +51,19 @@ vec4 dr_probe_mask(vec2 ground) {
 
 // The pattern's light on a surface of `albedo` at a ground point: an
 // emission term (the Compatibility renderer limits the lights per mesh).
+// Nothing while the pattern glows by itself (probe_light.z > 0): a sprite
+// standing on glowing moss does not take its glow.
 vec3 dr_probe_mask_emission(vec3 albedo, vec2 ground) {
-	if (light_mask_rect.z <= 0.0) return vec3(0.0);
+	if (light_mask_rect.z <= 0.0 || probe_light.z > 0.0) return vec3(0.0);
 	return albedo * dr_probe_mask(ground).rgb;
+}
+
+// The pattern on the ground itself: light falling on it, or its own glow at
+// probe_light.z (glowing moss).
+vec3 dr_probe_mask_ground(vec3 albedo, vec2 ground) {
+	if (light_mask_rect.z <= 0.0) return vec3(0.0);
+	vec3 pattern = dr_probe_mask(ground).rgb;
+	return probe_light.z > 0.0 ? pattern * probe_light.z : albedo * pattern;
 }
 
 // The sun or moon's attenuation (its shadow included) under the mask.

@@ -21,6 +21,11 @@ const KEYS := {
 		"ambient":Color("41558f"),"ambient_energy":0.42,"background":Color("080d20"),"night":1.0,"lamps":1.0},
 	"rain":{"light":Color("8ea2cc"),"energy":0.12,"pitch":-42.0,"yaw":180.0,
 		"ambient":Color("3c4c7c"),"ambient_energy":0.4,"background":Color("070b18"),"night":1.0,"lamps":1.0},
+	# Underground (scene 2): App.apply_atmosphere's cave (A4.8, user
+	# 2026-10-09): near black, the sun gone, night for every glow. Its
+	# CAVE_* values; LookProbeCaveLook passes the App's own on top.
+	"cave":{"light":Color("9fb4e6"),"energy":0.0,"pitch":-42.0,"yaw":180.0,
+		"ambient":Color("0d1018"),"ambient_energy":0.06,"background":Color("050608"),"night":1.0,"lamps":1.0},
 }
 
 ## Sets the App's sun and environment to `key` (KEYS) with `overrides`

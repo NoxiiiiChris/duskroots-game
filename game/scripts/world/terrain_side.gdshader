@@ -28,7 +28,7 @@ void fragment() {
 	ALBEDO = dr_probe_wet_tone(tex.rgb * albedo.rgb * COLOR.rgb);
 	float up = clamp((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.0, 1.0);
 	EMISSION = cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
-	EMISSION += dr_probe_mask_emission(ALBEDO, world_pos.xz) * up + dr_probe_wet_emission(ALBEDO, world_pos, VIEW_MATRIX, up, TIME);
+	EMISSION += dr_probe_mask_ground(ALBEDO, world_pos.xz) * up + dr_probe_wet_emission(ALBEDO, world_pos, VIEW_MATRIX, up, TIME);
 	ROUGHNESS = dr_probe_wet_roughness(1.0);
 	METALLIC = 0.0;
 	SPECULAR = dr_probe_wet_specular(0.0);
