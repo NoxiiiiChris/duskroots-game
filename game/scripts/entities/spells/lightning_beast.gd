@@ -66,6 +66,8 @@ var _locked: WeakRef
 var _locked_id := ""
 var _last_aim := Vector3.ZERO
 var _target := Vector3.ZERO
+## The caster's feet while it forms (its caster is known from the launch on).
+var _feet := Vector3.ZERO
 var _pierced: Array[String] = []
 var _tremor: CameraTremor
 ## The rising bolts' spots on the ground, found at the burst.
@@ -96,6 +98,7 @@ func form(id: int, beast_spec: SpellSpec, at: Vector3, heading: Vector3, share: 
 	state = State.FORMING
 	cast_id = id
 	spec = beast_spec
+	_feet = feet
 	look.form(beast_spec,at,heading,share,hand,feet)
 
 ## The release `release_event` of `beast_spec` by `by` (the actor `by_actor`,
@@ -324,6 +327,20 @@ func _same_runtime() -> bool:
 	if _spells==null: return true
 	var spells := _spells.get_ref() as SpellAuthority
 	return spells!=null and spells.epoch()==_epoch
+
+## The world points its caster's camera keeps in the picture (UltFraming):
+## its caster, its figure as it stands, its target while it hunts, its impact
+## once it burst; nothing once it waits again.
+func frame_points() -> PackedVector3Array:
+	if state==State.IDLE: return PackedVector3Array()
+	var points := look.frame_points()
+	var feet := caster.global_position if caster!=null and is_instance_valid(caster) and state==State.RUNNING else _feet
+	points.append(feet)
+	points.append(feet+Vector3.UP*CASTER_READS_M)
+	if state==State.RUNNING and flight!=null and flight.phase==BeastFlight.Phase.RUSH:
+		var body := _target_body()
+		points.append(body.global_position if body!=null else (_last_aim if not _locked_id.is_empty() else _target))
+	return points
 
 ## The run is over: its moment ends, its look winds down, it waits again.
 func _end() -> void:

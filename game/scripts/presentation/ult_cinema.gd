@@ -69,6 +69,13 @@ func close(owner: int) -> void:
 func showing() -> bool:
 	return _share>0.0
 
+## The share of the picture's height the bands of `node`'s tree cover (where
+## they are or are heading, whichever covers more), 0 without them.
+static func covered(node: Node) -> float:
+	if node==null or not node.is_inside_tree(): return 0.0
+	var cinema := node.get_tree().root.get_node_or_null(NODE_NAME) as UltCinema
+	return 2.0*BAR_SHARE*maxf(cinema._share,cinema._goal) if cinema!=null else 0.0
+
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	var step := float(now-_last_ms)/1000.0

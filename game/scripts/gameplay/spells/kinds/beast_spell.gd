@@ -1,8 +1,9 @@
 class_name BeastSpell
 extends UltimateSpell
 ## A beast ult (ults, Documentation/plan/ults.md; user 2026-10-18: the
-## Dragon-Storm): a figure of lightning (its data's `figure`, five caster
-## heights) forms above and in front of its caster in a storm, roars, hunts
+## Dragon-Storm): a figure of lightning (its data's `figure`, four caster
+## heights: user 2026-10-20, five left it out of the picture) forms above and
+## in front of its caster in a storm, roars, hunts
 ## the creature nearest the point aimed at, piercing every creature on its way
 ## with falling damage, bites shut at its target and bursts there (area
 ## damage, knock-back, a stagger, a flat dent in the ground), and then bolts
@@ -53,6 +54,11 @@ func unleash(magic: RiftToolMagic, cast: Dictionary, release_event: Dictionary) 
 func abandon(magic: RiftToolMagic, _cast: Dictionary) -> void:
 	var beast := _beast(magic)
 	if beast!=null: beast.abort()
+
+## Its caster, its figure, its target and its impact stay in the picture.
+func framing_points(magic: RiftToolMagic) -> PackedVector3Array:
+	var beast := _beast(magic)
+	return beast.frame_points() if beast!=null else PackedVector3Array()
 
 ## Where a beast of `beast_spec` forms for a caster standing at `feet` facing
 ## `heading`: above and in front of the caster, its jaws toward the heading.

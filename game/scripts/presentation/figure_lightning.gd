@@ -2,7 +2,8 @@ class_name FigureLightning
 extends SpellLightning
 ## A figure built of lightning (ults, Documentation/plan/ults.md; user
 ## 2026-10-18: the Dragon-Storm's western horned head as an outline of many
-## jagged bolts, rift white-violet, five caster heights; perspectively right
+## jagged bolts, rift white-violet, its height the spell's (four caster
+## heights since 2026-10-20); perspectively right
 ## for the way it faces, built only of lightning, organic, its bolts the
 ## spells' detailed lightning; epic: a storm while it forms, a roar before it
 ## rushes, a serpent's body, a glowing trail, its jaw biting shut at the
@@ -216,6 +217,16 @@ static func split(path: PackedVector3Array, step: float) -> PackedVector3Array:
 		var to := path[index]
 		var pieces := maxi(1,ceili(from.distance_to(to)/step))
 		for piece in range(1,pieces+1): result.append(from.lerp(to,float(piece)/pieces))
+	return result
+
+## The corners of the box round its figure as it stands (world), for framing it.
+func corners() -> PackedVector3Array:
+	var frame := axes(heading,size_m)
+	var box := figure.bounds
+	var result := PackedVector3Array()
+	for corner in range(8):
+		var point := box.get_endpoint(corner)
+		result.append(anchor+_local(frame,point))
 	return result
 
 ## The bite's point (world): the front of the shut jaws after the dive.

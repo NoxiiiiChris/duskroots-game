@@ -59,6 +59,8 @@ var neck := Vector3.ZERO
 ## from shut (radians, about the side axis).
 var hinge := Vector3.ZERO
 var jaw_open := 0.0
+## The box round its lines (figure heights), for framing it.
+var bounds := AABB()
 
 static var _read: Dictionary = {}
 
@@ -123,6 +125,9 @@ static func parse(figure_id: String, text: String) -> BeastFigure:
 	if hinge.size()!=1 or is_nan(opened) or opened<0.0 or opened>MAX_JAW_DEG: return null
 	figure.hinge = hinge[0]
 	figure.jaw_open = deg_to_rad(opened)
+	figure.bounds = AABB(figure.lines[0][0],Vector3.ZERO)
+	for line: PackedVector3Array in figure.lines:
+		for point: Vector3 in line: figure.bounds = figure.bounds.expand(point)
 	return figure
 
 ## A Catmull-Rom curve through `points` (it passes every point), `samples`

@@ -131,6 +131,17 @@ func drop() -> void:
 	figure = null
 	burst_shown = null
 
+## Where the figure stands (its box's corners) and the impact's ground round
+## the bite, for the caster's camera (UltFraming; the pillar and the sky's
+## bolts reach into the sky on purpose and are not among them).
+func frame_points() -> PackedVector3Array:
+	var points := PackedVector3Array()
+	if figure!=null and is_instance_valid(figure) and figure.phase!=FigureLightning.Phase.GONE: points.append_array(figure.corners())
+	if burst_shown!=null and is_instance_valid(burst_shown) and burst_shown.showing():
+		var ground := burst_shown.foot
+		for way: Vector3 in [Vector3.RIGHT,Vector3.LEFT,Vector3.FORWARD,Vector3.BACK]: points.append(ground+way*burst_shown.radius)
+	return points
+
 ## Dust rolls out in a ring, debris and sparks fly from the middle, the rift
 ## smoke bursts.
 func _world_answers(at: Vector3, radius: float) -> void:

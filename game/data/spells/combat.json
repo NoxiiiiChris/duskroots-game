@@ -50,7 +50,7 @@
   "dragon_storm": {
    "kind": "beast", "form": "burst", "element": "none", "cast": "charge", "figure": "dragon_head",
    "move": {"hold": "root", "release": "root"},
-   "forming_s": 0.6, "time_scale": 0.35, "roar_s": 0.3, "figure_heights": 5.0,
+   "forming_s": 0.6, "time_scale": 0.35, "roar_s": 0.3, "figure_heights": 4.0,
    "speed_mps": 12.0, "homing_deg": 180.0, "range_m": 16.0, "lock_m": 4.0, "fly_m": 0.4,
    "hit_reach_m": 1.0, "damage": 60.0, "pierce_falloff": 0.25, "push": 4.0,
    "bite_s": 0.2, "burst_radius_m": 3.5, "burst_damage": 120.0, "burst_push": 9.0, "burst_stagger_s": 1.0,

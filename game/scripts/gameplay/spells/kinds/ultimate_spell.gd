@@ -16,7 +16,9 @@ extends Spell
 ## released ends after RELEASE_GRACE_S with nothing paid (the meter stays).
 ## The moment is staged round it on the caster's machine: the world slows
 ## while it forms when nobody plays along (UltTempo, `time_scale`), cinema
-## bars frame it and the HUD fades (UltCinema) until its run is over.
+## bars frame it and the HUD fades (UltCinema), and the camera keeps what the
+## kind names (`framing_points`) in the picture (UltFraming) until its run is
+## over.
 ## Subclass: BeastSpell (a figure of lightning that hunts its target).
 
 ## A forming lasts at most this much longer than its forming_s (s) before the
@@ -113,8 +115,15 @@ static func finish_moment(node: Node, cast_id: int) -> void:
 	if tempo!=null: tempo.resume(cast_id)
 	var cinema := UltCinema.of(node)
 	if cinema!=null: cinema.close(cast_id)
+	var framing := UltFraming.of(node,false)
+	if framing!=null: framing.close(cast_id)
 
 # --- what a kind of ult adds -----------------------------------------------------------
+
+## The world points its caster's camera keeps in the picture while its moment
+## lasts (none: the camera stays as the player has it).
+func framing_points(_magic: RiftToolMagic) -> PackedVector3Array:
+	return PackedVector3Array()
 
 ## What it shows while it forms, `share` (0..1) formed.
 func form_frame(_magic: RiftToolMagic, _cast: Dictionary, _share: float) -> void:
@@ -129,7 +138,7 @@ func abandon(_magic: RiftToolMagic, _cast: Dictionary) -> void:
 	pass
 
 ## The moment is staged once per cast: the world slows (solo), the bands
-## slide in and the HUD fades.
+## slide in, the HUD fades and the camera frames what the kind names.
 func _stage(magic: RiftToolMagic, cast: Dictionary) -> void:
 	if bool(cast.get("staged",false)): return
 	cast["staged"] = true
@@ -137,3 +146,5 @@ func _stage(magic: RiftToolMagic, cast: Dictionary) -> void:
 	if tempo!=null and spec.value("time_scale")>0.0: tempo.slow(int(cast.id),spec.value("time_scale"))
 	var cinema := UltCinema.of(magic.tool)
 	if cinema!=null: cinema.open(int(cast.id),magic.tool.app)
+	var framing := UltFraming.of(magic.tool)
+	if framing!=null: framing.open(int(cast.id),framing_points.bind(magic))

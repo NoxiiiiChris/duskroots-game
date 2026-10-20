@@ -27,7 +27,11 @@ extends SceneTree
 ##     its look along; the health a hit lowers found behind a body that hands
 ##     its hits on (the ult meter's overkill);
 ##   * the tempo: solo slows, resumes, a hit stop ends by itself, the scale
-##     comes back when the node goes.
+##     comes back when the node goes;
+##   * the framing: what fits stays as the player has it, one side sticking
+##     out shifts only as far as it takes, what is too wide draws the camera
+##     back, the cinema bands count, it glides back and ends; a provider with
+##     nothing ends it.
 
 const ACTOR := "local"
 const ULT := "dragon_storm"
@@ -93,6 +97,7 @@ func run() -> void:
 	_check_flight()
 	await _check_choices()
 	await _check_tempo()
+	_check_framing()
 	print("SPELL ULT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -449,6 +454,41 @@ func _check_tempo() -> void:
 	await process_frame
 	check(is_equal_approx(Engine.time_scale,1.0),"a tempo that goes leaves the world at its pace")
 	Engine.time_scale = 1.0
+
+func _check_framing() -> void:
+	var right := Vector3.RIGHT
+	var up := Vector3.UP
+	var zoom := 20.0
+	var aspect := 2.0
+	var inside := UltFraming.keep(PackedVector3Array([Vector3(3,2,0),Vector3(-4,-3,0)]),zoom,right,up,Vector3.ZERO,aspect,1.0)
+	check(is_equal_approx(float(inside[0]),zoom) and (inside[1] as Vector3).is_zero_approx(),"what fits stays as the player has it")
+	var top := UltFraming.keep(PackedVector3Array([Vector3(0,12,0),Vector3(0,-2,0)]),zoom,right,up,Vector3.ZERO,aspect,1.0)
+	var lift := zoom*0.5-UltFraming.MARGIN_M
+	check(is_equal_approx(float(top[0]),zoom) and (top[1] as Vector3).is_equal_approx(Vector3.UP*(12.0-lift)),"one side sticking out shifts only as far as it takes")
+	var tall := UltFraming.keep(PackedVector3Array([Vector3(0,15,0),Vector3(0,-15,0)]),zoom,right,up,Vector3.ZERO,aspect,1.0)
+	check(is_equal_approx(float(tall[0]),30.0+UltFraming.MARGIN_M*2.0) and (tall[1] as Vector3).is_zero_approx(),"what is too tall draws the camera back, centred")
+	var banded := UltFraming.keep(PackedVector3Array([Vector3(0,8.5,0)]),zoom,right,up,Vector3.ZERO,aspect,0.8)
+	check((banded[1] as Vector3).y>0.0,"between the cinema bands the picture is lower")
+	var far := UltFraming.keep(PackedVector3Array([Vector3(0,500,0),Vector3(0,-500,0)]),zoom,right,up,Vector3.ZERO,aspect,1.0)
+	check(is_equal_approx(float(far[0]),UltFraming.MAX_SIZE),"it never draws back beyond its farthest")
+	var framing := UltFraming.new()
+	var points := PackedVector3Array([Vector3(0,14,0)])
+	framing.open(5,func() -> PackedVector3Array: return points)
+	for frame in range(30):
+		framing._last_ms = Time.get_ticks_msec()-100
+		framing.frame(zoom,right,up,Vector3.ZERO,aspect)
+	check(framing.active() and framing.shift.y>3.0 and is_equal_approx(framing.size,zoom),"the camera glides over to keep it in")
+	framing.close(6)
+	check(framing._open,"another moment's end leaves it be")
+	framing.close(5)
+	for frame in range(60):
+		framing._last_ms = Time.get_ticks_msec()-100
+		framing.frame(zoom,right,up,Vector3.ZERO,aspect)
+	check(not framing.active() and framing.shift.is_zero_approx(),"closed, it glides back and ends")
+	framing.open(7,func() -> PackedVector3Array: return PackedVector3Array())
+	framing.frame(zoom,right,up,Vector3.ZERO,aspect)
+	check(not framing._open,"a moment that names nothing ends its framing")
+	framing.free()
 
 func _creature(parent: Node3D, at: Vector3, id: String) -> Node3D:
 	var body := FakeCreature.new()
