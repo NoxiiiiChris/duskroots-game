@@ -68,22 +68,24 @@ with a `SHA256SUMS` file.
 Made by the user in the Meshy web UI on a paid plan (the user owns them).
 Read as data and archived unchanged by `tools/meshy/meshy_intake.py` into
 `~/Desktop/Duskroot_Archive/source_models/2026-10-20_intake_downloads/`
-(`intake.json`, `SHA256SUMS`, preview sheets in `preview/`). Roles were picked by the user on
-2026-10-20. The kits were split per object by `tools/blender_pixel/props/split_sources.py`
-into `art/blender/props/<set>/source/<set>_split.glb` (LFS). Each piece was reduced to 10k
-triangles; portals, gateway and forge were reduced to 20k. The C+ render and the placement are
-still open (separate package).
+(`intake.json`, `SHA256SUMS`, preview sheets in `preview/`, one sheet per split piece in
+`preview/split_v2` and `split_v3`). **The props, building pieces, portals and nature relics are
+inspiration only** (user 2026-10-20). Their materials, colours and generic fantasy look do not fit
+Duskroot, so the Duskroot versions are self-modelled in Blender like the ruins, and the element
+portals come first. `tools/blender_pixel/props/split_sources.py` keeps their split specs, so a split
+can be repeated from the archive at any time; the split GLBs are not kept in the repo. The creature
+rows are candidates whose role is still open.
 
-| Original file | sha256 | Size | Split set | Role |
+| Original file | sha256 | Size | Split (pieces) | Role |
 |---|---|---|---|---|
-| `Meshy_AI_Nature_Relics_Pack_1020130238_texture.glb` | `f13fe655a6a528f1bab851284c0976532e6d8d1e9233902dde1a0227acc800fe` | 56 MB | `nature_relics` (65) | small nature props: mushrooms, stones, bones, fossils, flowers, ferns, moss, twigs |
-| `Meshy_AI_Arcane_Workshop_Asset_1020125401_texture.glb` | `18676f3500b99f9a7bdfed6c91d582312be1863638b32639050a0fc25a932284` | 71 MB | `arcane_workshop` (72) | interior and craft: lanterns, torches, barrels, crates, pillars, doors, machines |
-| `Meshy_AI_Rustic_Timber_Stone_1020125347_texture.glb` | `6b30eb4d6748a39f0b78565fa0d3fbe70604e903d2dbbf12f2521ea25f52ed4d` | 57 MB | `timber_stone` (45) | village and house kit: fences, palisades, crates, barrels, wells, posts, plants |
-| `Meshy_AI_Violet_Stone_Dungeon__1020125418_texture.glb` | `78345acf8ab29c7d89ea6a5a69fcf8a57f02b1b39e776a2fcd8550a708f6578d` | 51 MB | `violet_dungeon` (17) | boss rooms and dungeons: arch, pillars, obelisk, altar, throne, chest, well, walls |
-| `Meshy_AI_Eight_Elemental_Porta_1020125134_texture.glb` | `5a621b401d981c6096b051a7ce47abc461c2942c7d0a41a8a3e69a5852607e1e` | 32 MB | `element_portals` (8) | rift and dungeon entrances, one per element (what a portal does is the user's later decision) |
-| `Meshy_AI_The_Arcane_Gateway_1020042759_texture.glb` | `c7c4fb50334d29dcbd683614006a0878535fc93ef11d296f7c866c4358f2f887` | 83 MB | `arcane_gateway` (1) | rift and dungeon entrance |
-| `Meshy_AI_Blacksmith_Bench_T3_1020025139_image-to-3d-texture.glb` | `61e2979ce91b6025026996a4aff949917d65878ea04bd37843e1a1268e7950c8` | 66 MB | `blacksmith_forge` (1) | workshop or forge landmark |
-| `Meshy_AI__1020030842_texture.glb` | `b3070da898e0e3f2aac708ade3eb87b9adc0e51d9a55b2ceabad811bd195fedc` | 23 MB | `dark_crystal` (1) | cave or find prop (dark crystal cluster) |
+| `Meshy_AI_Nature_Relics_Pack_1020130238_texture.glb` | `f13fe655a6a528f1bab851284c0976532e6d8d1e9233902dde1a0227acc800fe` | 56 MB | `nature_relics` (65) | inspiration: small nature props: mushrooms, stones, bones, fossils, flowers, ferns, moss, twigs |
+| `Meshy_AI_Arcane_Workshop_Asset_1020125401_texture.glb` | `18676f3500b99f9a7bdfed6c91d582312be1863638b32639050a0fc25a932284` | 71 MB | `arcane_workshop` (72) | inspiration: interior and craft: lanterns, torches, barrels, crates, pillars, doors, machines |
+| `Meshy_AI_Rustic_Timber_Stone_1020125347_texture.glb` | `6b30eb4d6748a39f0b78565fa0d3fbe70604e903d2dbbf12f2521ea25f52ed4d` | 57 MB | `timber_stone` (45) | inspiration: village and house kit: fences, palisades, crates, barrels, wells, posts, plants |
+| `Meshy_AI_Violet_Stone_Dungeon__1020125418_texture.glb` | `78345acf8ab29c7d89ea6a5a69fcf8a57f02b1b39e776a2fcd8550a708f6578d` | 51 MB | `violet_dungeon` (17) | inspiration: boss rooms and dungeons: arch, pillars, obelisk, altar, throne, chest, well, walls |
+| `Meshy_AI_Eight_Elemental_Porta_1020125134_texture.glb` | `5a621b401d981c6096b051a7ce47abc461c2942c7d0a41a8a3e69a5852607e1e` | 32 MB | `element_portals` (8) | inspiration: rift and dungeon entrances, one per element (what a portal does is the user's later decision) |
+| `Meshy_AI_The_Arcane_Gateway_1020042759_texture.glb` | `c7c4fb50334d29dcbd683614006a0878535fc93ef11d296f7c866c4358f2f887` | 83 MB | `arcane_gateway` (1) | inspiration: rift and dungeon entrance |
+| `Meshy_AI_Blacksmith_Bench_T3_1020025139_image-to-3d-texture.glb` | `61e2979ce91b6025026996a4aff949917d65878ea04bd37843e1a1268e7950c8` | 66 MB | `blacksmith_forge` (1) | inspiration: workshop or forge landmark |
+| `Meshy_AI__1020030842_texture.glb` | `b3070da898e0e3f2aac708ade3eb87b9adc0e51d9a55b2ceabad811bd195fedc` | 23 MB | `dark_crystal` (1) | inspiration: cave or find prop (dark crystal cluster) |
 | `Meshy_AI_Glacial_Fury_1020125100_texture.glb` | `6a3b5d312c28d8721e48b555dd5e8efb1efbeefc616d22fae9754b05a7c60a58` | 8 MB | archive only | creature candidate: frost lizard (11k triangles) |
 | `Meshy_AI_ruby_stone_scuttler_3_1018122808_image-to-3d-texture.glb` | `fcaabc80f8233e446e64f144400fb2e47d515758b1abd794b2554fa198ea30a2` | 51 MB | archive only | creature candidate: ruby crystal crab, cave mob (not a replacement for the Erzknacker) |
 | `Pig.glb` | `ce7bc60360f7f81ff95f4bba7be5ea9ffd66c4bbb0e0370be636b26519d0166b` | 13 MB | archive only | creature candidate, rigged (28 joints); very cute, needs a style rework (never chibi) |
