@@ -3046,3 +3046,68 @@ higher render median before, an input on the machine and the lost full screen af
   within the day's spread between runs (85 to 91 %), so its cost is below what the counter separates.
 
 Readings and report: `~/godot-build/readings/2026-10-18/spells-v1-p7/` (`REPORT.md`).
+
+## 2026-10-18 to 20: a resident chunk's memory (plan item 3b)
+
+**What each part holds and who reads it** (scratch script, headless, the editor build, seed 1, the
+25 chunks round the spawn built as the world builds them, efficient shadows; each part taken off
+in turn, the drop of the static memory a chunk). MEASURED: a resident chunk 14.4 MB; the merged
+surfaces 3.40 MB, the merged floor with the meta `faces` (one buffer) 0.50 MB, the merged steps,
+walls and rails 0.00 MB (a packed array's `duplicate()` shares its buffer until a write, so the
+shapes hold the same ones), the shadow walls 0.29 MB, the pieces 4.28 MB, the ring 0.15 MB, the
+meta `cells` 0.07 MB, the props plan 0.015 MB, the other metadata 0.13 MB, the ground mesh 1.99 MB
+and the shadow walls' mesh 0.25 MB (the headless renderer's copies; READ: the GL renderer keeps no
+vertex data, `drivers/gles3/storage/mesh_storage.h`, and neither does `ArrayMesh`), the floor's
+collision 2.05 MB, the step, cliff and rail collision 0.89 MB (READ: `ConcavePolygonShape3D` keeps
+its `faces` beside the physics server's copy). The uses' costs a chunk: `merge(pieces)` 1.0 to
+1.4 ms, the shadow walls 21.7 to 25.9 ms, zstd packing of the pieces and the ring 6.4 to 7.4 ms
+(3.42 to 0.43 MB), unpacking 2.7 to 3.0 ms. READ (Codex's read w found no reader missed): the
+merged copy is read only while a body is built or swapped and by the shadow walls' worker when the
+walls are missing (a changed setting); the merged floor and `faces` by nothing; the pieces and the
+ring by the edit rebuilds, the floor's collision parts and the waterfalls.
+
+**The user's choice** (2026-10-18, asked with the alternatives: the pieces kept only as the chunk
+cache's blob, one copy with a cell index): the merged copy goes once a body is built; the shadow
+walls stay; the collision's copies are a package of their own, later (physics, on the user's word).
+
+**Built** (`perf/resident-chunk-memory`, `TerrainMeshData`; plan section 6, item 3b, section 8
+rule 12). Codex's read x of the diff: no production regression; its two test gaps were fixed (the
+waits fail when the world does not settle, the cliff collision is compared face for face, every
+chunk an edit reaches must have swapped). `test_resident_chunk_memory` (25 checks) is red without
+the change and with `--keep-mesh-copy`; `test_cliff_drops` 31/0, `test_chunk_plans` 22/0,
+`test_cave_travel` 112/0. Headless after the change: 10.5 MB a chunk.
+
+**In a window** (`run_play.sh`'s state and samples, a throwaway driver printing the footprint and the
+bodies holding the copy after the reading; the editor build, exclusive full screen, picture
+2940x1837 at 3D scale 1.00, cap 60, efficient shadows, the walk of 120 s, 468 m, mains power).
+MEASURED: at the world start (25 chunks) 536 MB of static memory with the change (`t1`, `t1b`)
+against 634 MB with the copy (`t2`), 98 MB or 3.9 MB a chunk; at the walk's end 666 and 667 MB with
+35 chunks (none holding the copy, `remerged` 0) against 740 MB with 34 (all holding it); the
+process footprint at the end 4,482 and 4,648 MB against 4,779 MB. The frames of these runs do not
+count: in `t1` the window drew nothing (render 0) with input on the machine, in `t1b` and `t2`
+another session's Godot ran beside them (a side log of the processes every 5 s; the session was
+listed under the other machine name, which the lock does not refuse) and `t2` had input and
+thermal level 2. The release reading of the frames and of the edit swap's frame is owed (a quiet
+window; the user chose memory only for 2026-10-20).
+
+Readings: `~/godot-build/readings/2026-10-20/3b/`.
+
+## 2026-10-20: the collision's copies (the follow-up of plan item 3b)
+
+MEASURED (scratch script, headless, the editor build, the 25 chunks round the spawn built the staged
+way after item 3b; static memory): a chunk's collision holds 2.94 MB in 7.7 shapes and 17,186
+triangles (the floor 12,005, the steps 2,445, the cliffs 1,368, the rails 1,368). The same faces given
+to server-only shapes take 2.165 MB (132 bytes a triangle; made in 4.83 ms a chunk); freeing the
+collision nodes while the faces arrays are still held frees 2.202 MB (0.036 MB beside the server's
+data); letting the arrays go frees 0.738 MB more (their payload 0.590 MB). READ: the server
+(GodotPhysics3D: the setting DEFAULT resolves to it, Codex's read y) builds its own vertices, faces
+and BVH from the array (`godot_shape_3d.cpp:1597`), the resource keeps the array
+(`concave_polygon_shape_3d.h:40`); in the game only tests read the terrain shapes' faces.
+
+Codex's read y of the two ways to drop the resources' copy: server-only shapes on a chunk body's RID
+would have to stay the only shapes of that body for good (`CollisionObject3D` addresses its node
+shapes by an index it counts itself, `collision_object_3d.cpp:617-685`), a body's freeing does not
+free their RIDs, and a populated shape set to empty keeps its old data; an engine patch dropping the
+array after the upload loses the debug view, the gizmos, saving and navigation baking from the shapes
+and needs the setters that resend the faces guarded; with Jolt the server keeps the same array, so
+neither saves anything there. The user (2026-10-20): left as it is.

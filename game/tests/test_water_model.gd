@@ -121,7 +121,7 @@ func _pit(trace: Array) -> void:
 	# The cells the edit lies beside carry the course's water on their columns.
 	var dry_below := 0
 	for k in range(FIRST_PIT+2,TRACE_CELLS):
-		if water.dry.has(trace[k]) and not water.touched(trace[k]): dry_below += 1
+		if water.dry.has(trace[k]) and not water.touched_trace(trace[k]): dry_below += 1
 	check(dry_below==0,"The stream comes back to its bed below the pit (%d cells dry)" % dry_below)
 	check(_ended(water,TerrainWaterCourse.END_REJOIN),"The pit's course ends by coming back to its bed (%s)" % str(water.ends().values()))
 	# The fill animation: the pit's pool was dry before and rises as one
@@ -410,7 +410,7 @@ func _lava() -> void:
 	check(pools==changed.size(),"A pit dug into a lava stream's bed fills with lava (%d of %d columns)" % [pools,changed.size()])
 	var dry_below := 0
 	for k in range(at+2,trace.size()):
-		if water.dry.has(trace[k]) and not water.touched(trace[k]): dry_below += 1
+		if water.dry.has(trace[k]) and not water.touched_trace(trace[k]): dry_below += 1
 	check(dry_below==0,"The lava stream comes back to its bed below the pit (%d cells dry, courses end %s)" % [dry_below,str(water.ends().values())])
 	_never_climbs(water,"lava pit")
 	_fresh(water,edits,"lava pit")

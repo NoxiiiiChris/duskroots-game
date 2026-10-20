@@ -96,10 +96,13 @@ func left(edits: TerrainEdits) -> Array[Dictionary]:
 		if edits==null or not edits.is_removed(chunk_of(find),str(find.key)): result.append(find)
 	return result
 
-## The cave's light islands: [{centre (m), radius (m), source (a find's key
-## or GATE)}], of the finds still standing and the way back's gate.
+## The cave's light islands: [{centre (m), radius (m), source (a find's key,
+## GATE or a lava pool's key)}], of the finds still standing, the way back's
+## gate and the lava pools' light (CaveWaters.pools).
 func lights(edits: TerrainEdits) -> Array[Dictionary]:
 	var result: Array[Dictionary] = [{"centre":layout.exit_centre,"radius":GATE_LIGHT,"source":GATE}]
+	if layout.waters!=null:
+		for pool: Dictionary in layout.waters.pools: result.append({"centre":pool.centre,"radius":float(pool.radius),"source":str(pool.key)})
 	for find: Dictionary in left(edits):
 		if float(find.light)>0.0: result.append({"centre":Vector2(find.x,find.z),"radius":float(find.light),"source":str(find.key)})
 	return result
@@ -131,7 +134,11 @@ func _build(rng: RandomNumberGenerator) -> void:
 		var rooms: Array = by_storey.get(storey,[])
 		if rooms.is_empty(): continue
 		var units := rng.randi_range(UNITS.x,UNITS.y)
-		_at_wall(rng,int(rooms[rng.randi_range(0,rooms.size()-1)]),edges,taken,ORE,ore,units,DUSK_LIGHT if ore==DUSK_ORE else 0.0)
+		# A room whose walls are taken (a lake's, a stream's or the lava's
+		# reach) passes the vein to the next of its storey.
+		var first := rng.randi_range(0,rooms.size()-1)
+		for offset in range(rooms.size()):
+			if _at_wall(rng,int(rooms[(first+offset)%rooms.size()]),edges,taken,ORE,ore,units,DUSK_LIGHT if ore==DUSK_ORE else 0.0): break
 	# Light islands: a crystal at a wall, a fungus or a plant on open floor.
 	for index: int in edges:
 		var room: Dictionary = layout.rooms[index]
@@ -156,8 +163,9 @@ func _build(rng: RandomNumberGenerator) -> void:
 			var middle := (Vector2(cell)+Vector2(0.5,0.5))*CaveLayout.CELL
 			threads.append({"x":middle.x,"z":middle.y,"cell":cell,"level":layout.level(cell.x,cell.y),"room":index,"storey":int(room.storey)})
 
-## Sorts a room's floor cells (those on its own level) into the ones at a
-## wall and the open ones, row by row.
+## Sorts a room's floor cells (those on its own level, off every liquid's
+## reach: CaveWaters.wet) into the ones at a wall and the open ones, row by
+## row.
 func _survey(index: int, room: Dictionary, edges: Dictionary, open: Dictionary) -> void:
 	edges[index] = []
 	open[index] = []
@@ -168,6 +176,7 @@ func _survey(index: int, room: Dictionary, edges: Dictionary, open: Dictionary) 
 	for y in range(low.y,high.y+1):
 		for x in range(low.x,high.x+1):
 			if not layout.carved(x,y) or layout.level(x,y)!=int(room.level): continue
+			if layout.waters!=null and layout.waters.wet(Vector2i(x,y)): continue
 			var middle := (Vector2(x,y)+Vector2(0.5,0.5))*CaveLayout.CELL
 			if middle.distance_to(centre)>reach: continue
 			if middle.distance_to(layout.exit_centre)<ARRIVAL_CLEAR or middle.distance_to(layout.arrival)<ARRIVAL_CLEAR: continue
@@ -182,9 +191,9 @@ func _survey(index: int, room: Dictionary, edges: Dictionary, open: Dictionary) 
 			if level: (open[index] as Array).append(Vector2i(x,y))
 
 ## A find at the foot of one of the room's walls that face the view
-## (TerrainRifts.VIEW_SIDE; user 2026-10-10), none when every such cell is
-## taken.
-func _at_wall(rng: RandomNumberGenerator, index: int, edges: Dictionary, taken: Dictionary, kind: String, ore: String, units: int, light: float) -> void:
+## (TerrainRifts.VIEW_SIDE; user 2026-10-10), none (false) when every such
+## cell is taken.
+func _at_wall(rng: RandomNumberGenerator, index: int, edges: Dictionary, taken: Dictionary, kind: String, ore: String, units: int, light: float) -> bool:
 	var free: Array = []
 	for entry: Array in edges[index]:
 		var at_cell: Vector2i = entry[0]
@@ -195,12 +204,13 @@ func _at_wall(rng: RandomNumberGenerator, index: int, edges: Dictionary, taken: 
 				free.append([at_cell,wall])
 				break
 	var roll := rng.randi()
-	if free.is_empty(): return
+	if free.is_empty(): return false
 	var entry: Array = free[roll%free.size()]
 	var cell: Vector2i = entry[0]
 	var side: Vector2i = entry[1]
 	var at := (Vector2(cell)+Vector2(0.5,0.5))*CaveLayout.CELL+Vector2(side)*(CaveLayout.CELL*0.5-WALL_INSET)
 	_add(rng,index,cell,taken,kind,ore,units,light,at,-Vector2(side))
+	return true
 
 func _on_floor(rng: RandomNumberGenerator, index: int, open: Dictionary, taken: Dictionary, kind: String) -> void:
 	var free: Array = (open[index] as Array).filter(func(cell: Vector2i) -> bool: return not taken.has(cell))

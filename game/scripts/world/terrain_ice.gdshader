@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_shore.gdshaderinc"
 #include "res://scripts/world/terrain_pool_outline.gdshaderinc"
@@ -71,6 +72,8 @@ void fragment() {
 	float sweep = mod(floor(TIME * 2.0) * 2.0, 160.0);
 	if (d >= snow_metres && abs(mod(row, 160.0) - sweep) < 1.0 && terrain_hash(vec2(floor((px.x - px.y) / 10.0), 7.0)) < 0.5) color = sheen_color;
 	ALBEDO = color;
+	// Seen ice keeps the floor's cold memory grey (A4.8 cave waters).
+	EMISSION = cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 0.35;
 	SPECULAR = 0.45;
 }
