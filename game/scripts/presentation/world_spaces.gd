@@ -23,7 +23,10 @@ extends Node
 ## held meanwhile. One after the other (user 2026-10-09): first the rift
 ## draws the figure in, then the raster closes; on the other side the raster
 ## opens, then the rift throws the figure out (RiftPassage). Without the
-## figure's clips the raster alone is the way through.
+## figure's clips the raster alone is the way through. The cave's plan
+## (CavePlan) is made on a worker from the key on (user 2026-10-20): the
+## pull and the closing raster cover it, and a raster that has closed before
+## the plan stands stays closed until it does.
 ##
 ## Local host only for now: the swap is the presentation of "this player is
 ## in that space". A5 replicates spaces server-side (the layout, the rifts
@@ -71,6 +74,10 @@ var _sog_time := 0.0
 var _after_close := Callable()
 ## Where the figure lands on the other side.
 var _landing := Vector3.ZERO
+## The plan of the cave being entered while a worker makes it (null once it
+## is taken), and the plan taken, kept until the cave is swapped in.
+var _planning: CavePlan.Job
+var _plan: CavePlan
 
 static func create(owner_app: Node3D) -> WorldSpaces:
 	var result := WorldSpaces.new()
@@ -97,6 +104,7 @@ func close() -> void:
 	_kept.clear()
 	rift = {}
 	gates = null
+	_drop_plan()
 	# A cave closed with its world keeps no creature library either.
 	CreatureLibraries.disown_role(self,CAVE_ROLE)
 	_forget()
@@ -142,20 +150,43 @@ func enter(through: Dictionary) -> bool:
 	var id := str(through.get("id",""))
 	if TerrainRifts.region_from_id(id)==null: return false
 	var seed := WorldSeed.create(overworld.seed_text)
-	var layout := CaveLayout.create(seed,id,int(through.tier),str(through.get("element","")))
-	if layout==null: return false
+	var tier := int(through.tier)
+	if not CaveLayout.can_create(seed,id,tier): return false
 	var origin: Vector3 = through.get("origin",Vector3.ZERO)
-	layout.origin = Vector2(origin.x,origin.z)
-	# The cave's creatures load from the pull on: asked for at the mounting,
-	# the arrival waited 0.9 s for them after the cave was ready (2026-10-14).
-	# The passage keeps them until the cave is left (CreatureLibraries).
-	MobDirector.ask_cave_libraries(app,seed,layout,self,CAVE_ROLE)
+	# On the main thread the plan held this frame for 42 ms (2026-10-20).
+	_planning = CavePlan.Job.start(seed,id,tier,str(through.get("element","")),Vector2(origin.x,origin.z))
 	_return_position = app.player.position
 	_hold_player()
-	_depart(through.origin,_swap_in.bind(through,layout))
+	_depart(through.origin,_swap_in.bind(through))
 	return true
 
-func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
+## Takes the worker's plan over once it is done. The cave's creatures load
+## from then on, during the pull: asked for at the mounting, the arrival
+## waited 0.9 s for them after the cave was ready (2026-10-14). The passage
+## keeps them until the cave is left (CreatureLibraries).
+func _take_plan() -> void:
+	if not _planning.done(): return
+	_plan = _planning.take()
+	_planning = null
+	if _plan!=null: MobDirector.ask_cave_libraries(app,_plan,self,CAVE_ROLE)
+
+## Ends a plan still being made (waiting for its worker) and drops one taken.
+func _drop_plan() -> void:
+	if _planning!=null: _planning.shut()
+	_planning = null
+	_plan = null
+
+func _swap_in(through: Dictionary) -> void:
+	var plan := _plan
+	_plan = null
+	if plan==null:
+		# No cave could be made of the rift: the overworld, never left, opens
+		# again round it.
+		_gate = through.get("origin",_return_position)
+		_settle = SETTLE_FRAMES
+		_state = RETURNING
+		return
+	var layout := plan.layout
 	var overworld := app.world_root as GeneratedWorld
 	var id := str(through.id)
 	_leave_screen(overworld)
@@ -272,6 +303,7 @@ func _physics_process(_delta: float) -> void:
 		_arrive(world.ready_spawn)
 
 func _process(delta: float) -> void:
+	if _planning!=null: _take_plan()
 	if _state==CLOSING or _state==OPENING: _run_sog(delta)
 	elif _state==PULLING or _state==THROWING: _run_passage()
 	# The tool's crystal floats at the figure's hand: gone with it in a rift.
@@ -313,7 +345,8 @@ func _run_sog(delta: float) -> void:
 	if _state==CLOSING:
 		var left := 1.0-clampf(beat/SOG_CLOSE_SECONDS,0.0,1.0)
 		_set_sog(lerpf(-SOG_BAND,SOG_REACH,left))
-		if _sog_time>=SOG_CLOSE_SECONDS:
+		# Closed, it waits in the dark for a cave's plan still being made.
+		if _sog_time>=SOG_CLOSE_SECONDS and _planning==null:
 			var then := _after_close
 			_after_close = Callable()
 			then.call()
@@ -391,6 +424,10 @@ func _furnish(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> RiftGate
 	world.add_child(result)
 	world.add_child(WorldGlows.create(app,world))
 	return result
+
+func _exit_tree() -> void:
+	# Every pool task is waited for.
+	_drop_plan()
 
 ## Frees the open cave's world; what it holds unsaved is kept.
 func _drop_cave() -> void:
