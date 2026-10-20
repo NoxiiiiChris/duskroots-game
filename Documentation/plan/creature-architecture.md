@@ -970,3 +970,215 @@ release-time aim). Folded in:
   `~/godot-build/readings/2026-10-18-slime/baseline_pkg5.txt` (52292 lines).
 - **Next:** the Elementals (pieces led per tick by a leader), then the
   Ancients.
+
+## 10. Package 6: the Elementals onto base and look (draft, 2026-10-20)
+
+The user's order (2026-10-18): the Elementals next, then the Ancients; the
+branch goes into `main` only when every kind is through. Behaviour and
+picture stay identical; what changes them is asked and built on its own.
+
+### 10.1 Where they stand (READ, branch at 4d5a6b612)
+
+- **`ElementalActor`** (647 lines, extends `CharacterBody3D`): body, its
+  own `entity`, `contact`, `facing`; a stepped clock on the physics tick
+  (`_step_clip` at the 100 ms beat), the states (`_enter_`/`_tick_`/`_end_`),
+  `take_hit` / `take_steady` / `fist_hit`, `strike` through `WorldImpacts`,
+  sounds, drops, `as_data` / `restore`. Its draws: `ElementalFight.random`
+  seeded by `hash(entity_id)` (the spawn id or element and place in whole
+  centimetres, 6.8.1), the blow's side, the drops by the same seed. Its
+  physics tick runs the state, the clip, the fight, the hands, the contact;
+  its `_process` lifts and presents the look and the hands.
+- **Look: `AncientLook`** (the node "Look", shared with the Ancients): a
+  body and an FX sprite on the **cropped strips** of a layered export
+  (library.json schema 3, `layout` `layered_strips`, `crop_margin` 3): each
+  pose an `AtlasTexture` of its strip's cell whose margin restores the
+  canvas (body 384, FX 768 with `fx.offset`); the glow chain crack + halo
+  (earth) or fire + halo + fringe (flame, `runtime.fire_heats`); the FX
+  layer's ground depth (`ground_depth`, `depth_bias`, `column_scan`); the
+  chest light; the sun twin on the body (no frame reader). Each present
+  hands every pass the cell (`frame_texture`, the sampler path) and the
+  **strip's** texel size; crack glow and halo strength follow the glow per
+  present. One ground set (`stone`) for both elements.
+- **Library:** in `AncientLook`'s own store (body, the default ground set,
+  the layers `hand_l`, `hand_r`), loaded ahead by `AncientLook.announce`
+  (`ElementalActor.when_loaded`), owned under the role `figure`.
+- **Pieces:** `ElementalPiece extends AncientLook` (top level, its own
+  light through `EffectLights`): the hands (a layer and its FX, led by the
+  actor's `_process` through `ElementalHands.present`: over the body the
+  body clip's layer, free its own clips), the earth's columns and both
+  elements' splinters (FX only, led by their own physics ticks). Embers,
+  puddles and the ground fire are shader fire (`ElementalFireCard`:
+  procedural quads, no frames; spells v1 holds that file).
+- **The strips and the one texel reader:** `FrameReader` /
+  `SpriteAnimationSystem.read_frame` take a frame drawn on its whole canvas
+  (a texture of its own or a `SheetFrame`). A cropped `AtlasTexture` draws a
+  quad of its region only and its UV are the strip's, so read through
+  `dr_frame_texel` it fetches wrong texels; the fire's flicker counts the
+  strip's texels (6.5). The halo's ring is clipped to the cell's quad today
+  (the crop margin, 3, is wider than its radius, 1).
+- **Who reads it:** `CaveResidents` (spawns the warden through `spawn`,
+  loads through `when_loaded`), `ElementalStage` (F9 walks the passes by
+  `AncientLook.FIRE_SHADER`), `MobBars` (a boss bar), spells
+  (`AncientLook.FIRE_SHADER` / `FIRE_FRINGE_SHADER` for the flame impact),
+  tests (`test_elemental`, `test_elemental_flame`,
+  `test_creature_frame_loader`, `test_cave_spawn_sites`,
+  `measure_figure_library`, `capture_elemental_stage`).
+
+### 10.2 The design
+
+1. **`ElementalActor extends Creature`**, spec `elemental` in
+   `kinds.json` (one kind for every element, as the Slime; traits asked).
+   `entity`, `contact`, `facing` are the base's. `take_hit`,
+   `take_steady`, `fist_hit`, the clock, the states, the fight and its arts,
+   the hands' simulation, every random draw and the tick order stay as they
+   are. A body whose spec is missing or whose library cannot be shown is
+   inert, as one without layers is today.
+2. **The library through the one builder.** `LookContract.channels_of`
+   reads a `layered_strips` export as channels: `body` (frame_size, pivot),
+   `fx` (fx.canvas_size, pivot + fx.offset, the strips of its default
+   ground set, the only set an Elemental has), and one `layer` channel per
+   `layers.names` (frame_size, pivot, only the clips that show it). A new
+   pose kind, a **cell of a strip** (`{"strip": path, "cell": [x, ox, oy,
+   w, h]}`), is built as today's cropped `AtlasTexture`
+   (`SpriteAnimationSystem.cropped_frame`), each strip loaded once; an
+   empty cell is an explicit empty pose; `frame_paths` names each strip
+   once. The library lives in `Creature`'s store, owned under `figure`,
+   loaded by `CreatureFrameLoader`'s default builder (`when_loaded` keeps
+   its signature; no `AncientLook.announce` for an Elemental's root). On
+   the sheets backend a strips export fails closed (it has no pages).
+   `AncientLook` keeps its own path for the Ancients (package 7).
+3. **Strips through the reader, as they are drawn today:** a frame that is a
+   cell of a strip (`AtlasTexture`) is handed on the sampler path
+   (`frame_reader` off, `frame_texture` the cell, `texel_size` the strip's),
+   one rule in `read_frame` / `FrameReader` for every sprite and twin. It is
+   AncientLook's `_show_texture` by construction and goes when the strips
+   are repacked (6.2.1).
+4. **One `CreatureLook` per channel.** `CreatureLook` gains `channel`
+   (default `body`): it binds that channel's frames, canvas, pivot and
+   effect coordinates, and `present(state)` serves that channel.
+   `CreatureLookProfile` gains the shading `FIRE` (fire glow + halo +
+   fringe, the fire uniforms from `runtime.fire_heats`, the same shader
+   resources as `AncientLook`'s constants so the stage's F9 and the spells
+   still find them) and `pass_setup` (a kind's constants on every pass:
+   `texel_world`, the ground depth, depth bias, column scan).
+   `CreatureLookState` gains `pass_values` (uniforms per pass for this
+   present, set when they change: crack glow on the head, halo strength on
+   the halo).
+5. **`ElementalFigure`** (new, the node "Look", in place of `AncientLook`
+   for the Elemental): the body and FX sprites, each bound by its
+   `CreatureLook` (the body with its sun twin, the FX without one and
+   casting no shadow), and the chest light; `present(clip, facing, pose,
+   shown, glow, pulse)` as `AncientLook.present`; the actor lifts the node
+   as today. **`ElementalPiece extends ElementalFigure`**: a layer channel
+   and the FX channel at its own place, its light through `EffectLights` in
+   today's order; `show_part` / `hide_part` unchanged for its leaders (the
+   actor for the hands, the columns and splinters for themselves).
+   Accessors kept: `look`, `visual`, `fx_visual`, `light`.
+6. **Kept as they are:** the fire cards, embers, puddles, the ground fire,
+   splinters and columns as actors of their own; `EffectLights`' wishes.
+7. **The split due** (`elemental_actor.gd` 647 lines): the glow and flash
+   go to the figure, the drops (`drops`, the crediting) to `ElementalDrops`.
+8. **Proof, built first on the old code:** `tests/trace_creatures.gd` gains
+   Elemental cases (earth and flame) on a small physical world (a floor and
+   pillars, as the stage), spawned as `CaveResidents` spawns the warden,
+   with a player stub that walks in: rest, assemble, every attack (the blow
+   with its free fist: flight, strike, sticking, a hit on it, pull, return,
+   catch; slam; rush; throw; the columns and the shell; the ember rain and
+   the trail), a flinch, the second phase, the player leaving (home, fall
+   apart, whole again), death and the dead heap, a dead one restored. Per
+   tick: its mind (state and time, phase, clip, pose and its time, the
+   flinch wait, leaving, the fight's clock, pause, attacks, last, rush and
+   random state, the hands' `as_data`), its body (position, velocity,
+   facing, health, collision mask, contact air and lift), its look (each
+   sprite's animation, frame, visibility, place, drawn rectangle, pixel
+   size; the frame's strip and region; every pass by shader with its
+   effective values; the twin; the chest light), each piece (place,
+   sprites, passes, light and its wish), the effect actors, blows, cues and
+   drops. Each case fails the run unless what it is for happened. A/A on the
+   commit before the move; every older case identical to
+   `baseline_pkg5.txt`.
+9. **Window A/B** (`tests/capture_elemental_look.gd`, after
+   `capture_slime_look.gd`): the old look rebuilt from `AncientLook` (still
+   in the tree) and the old piece code against the new, old again, in one
+   run with the clocks stopped: both elements, body clips in both phases,
+   poses and facings, the FX layer, the hands over the body and free, a
+   column, a splinter, glow and flash, the lights; fit, game zoom and one
+   screen pixel a texel; day and night; under the lock `measuring`.
+10. **Order:** trace (A/A) -> contract and builder (strip channels, the
+    cell pose, the loader) with tests -> the reader's strip rule with tests
+    -> a look per channel, `FIRE`, `pass_setup`, `pass_values` with tests ->
+    figure and piece -> the actor onto `Creature`, the split -> trace
+    identical -> window A/B -> docs.
+11. **Not in this package:** the strips' repack into the one format (pages,
+    effect coordinates; with the Ancients' repack, on the user's word),
+    sheets, splinters or embers as `ProjectileSpec`s (a change of
+    behaviour).
+
+### 10.3 Codex's read and what it changes (2026-10-20, `~/godot-build/readings/2026-10-20-elementals/codex_design_out.md`)
+
+The core holds (point 3 is sound for the strips' cells: an `AtlasTexture`
+hands its strip, its quad and UV are the cell's; the twin through the
+reader then samples the strip as the built-in twin did). Folded in:
+
+1. **The fire passes cannot be handed frames:** `dr_creature_fire_glow` and
+   `dr_creature_fire_fringe` sample directly and declare no `frame_reader`,
+   so `FrameReader.add` refuses them. `dr_creature_fire.gdshaderinc` reads
+   through `dr_frame_texel` (off: the sampler as before, so the spells'
+   flame impact, which sets its frame itself, is unchanged).
+2. **`read_frame` and `FrameReader` change together** for a strip's cell
+   (the reader's texel size is the strip's, not the canvas'); ordinary
+   frames and `SheetFrame`s keep their path; an atlas-less or null frame
+   hands nothing; `test_frame_reader` gains the cell and the transitions
+   between kinds of frames.
+3. **Lift once:** the actor lifts the figure and a piece places itself as
+   today; their looks present with lift 0. The FX sprite casts no shadow,
+   set explicitly. Pivots are applied at bind and after a rebind (body and
+   layers `(-192, -92)`, FX `(-384, -284)` for both exports).
+4. **The profile reproduces the whole old chain:** tint, crack colour,
+   `crack_white` 0, depth radius, ground depth, depth bias, column scan,
+   `texel_world` on every pass, halo radius, the fire arrays, in the chain
+   order lit -> halo (-> fringe).
+5. **Glow:** the body's crack glow and halo strength carry the pulse, the
+   pieces' the glow alone; the chest light keeps its own height and energy.
+   `pass_values` are replayed after a rebind.
+6. **The loader:** `frame_paths_of` reads the channels of any export the
+   contract reads (today only one naming `channels`), and both
+   announcements go (`ElementalActor.when_loaded`, `CaveResidents`); the
+   FX channel takes each clip's strip in the default ground set, or its
+   own key where it tears none; a strip a cell names that is missing fails
+   the build, a cell outside its strip too.
+7. **Release:** `AncientLook._drop` no longer calls `ElementalPiece._drop`;
+   the guards and the tests that read the Elemental through `AncientLook`
+   move (`test_creature_frame_loader`, `test_elemental`,
+   `test_elemental_flame`, `measure_figure_library`).
+8. **Trace:** `TraceImpacts` answers an Elemental's blow as `WorldImpacts`
+   would for the player (its reach rule), so rams, volleys and splinters
+   meet the player; the Elemental's lines are taken after its presentation
+   and the light budget of the same frame (a node processed last), by
+   stable labels; frames are logged by what they sample (strip, region,
+   margin; empty), defaults read through includes, the twin by what it
+   casts.
+9. **Window A/B:** the old side keeps the shaders and helpers of the
+   commit before the move (frozen copies where this package changes them),
+   and covers empty poses, several fire times and occlusion.
+
+### 10.4 The user's answers (2026-10-20, AskUserQuestion)
+
+1. **Traits:** one kind `elemental` for every element: hostile, role boss
+   (its boss bar as today), own control, wild; it throws
+   `elemental_splinter` (point 3).
+2. **The strips stay in this package** (the bridge of 10.2.3), and they go
+   into the one system of the other mobs **together with the Ancients**
+   ("muss dann gemeinsam mit den Ancients in das gleiche System wie die
+   bisherigen Mobs eingebaut werden"): package 7 repacks both.
+3. **The splinters become a `ProjectileSpec` now, by the rules of every
+   mob's projectile:** they hit the player only (no other creature any
+   more), the Rissschild blocks or parries them (parried, one flies back and
+   hits creatures), they break through `WorldImpacts` as every projectile;
+   their flight (9 m/s, 12 m, along the ground, sinking to the picture's
+   height), damage 16, the flame's burn, light, picture and hit sound stay.
+   The trace changes there on purpose and is explained line by line.
+4. **The ember rain stays an effect**, and gets a clean system that later
+   mobs extend ("muss dann aber auch ein sauberes, erweiterbares System für
+   spätere Mobs bekommen"): drafted in 10.6, asked before it is built.
+5. **The window A/B** takes the lock `measuring` itself, announced to all.

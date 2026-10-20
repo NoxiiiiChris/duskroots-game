@@ -38,14 +38,20 @@ extends SceneTree
 ## Godot --headless --fixed-fps 60 --path game --script res://tests/trace_creatures.gd -- --compare=<file>
 ## Record twice on one commit first (A/A) to see that a recording repeats.
 ## Exits 1 on the first difference, or without the fixed step.
+## The Elementals' cases (package 6) live in tests/trace_elementals.gd.
 
-## Blows are recorded, not dealt (no world).
+const ElementalTrace := preload("res://tests/trace_elementals.gd")
+
+## Blows are recorded, not dealt (no world). An Elemental's blow is answered
+## as WorldImpacts answers it for the player (its reach rule; nobody else is
+## hit), so its rams, volleys and splinters meet the player.
 class TraceImpacts extends WorldImpacts:
 	var log: Array[String] = []
 	func strike(blow: Dictionary) -> Dictionary:
 		log.append("blow %s %s dmg=%s el=%s push=%s player=%s reach=%s" % [str(blow.get("name","")),str(blow.get("at",Vector3.ZERO)),str(blow.get("damage",0.0)),
 			str(blow.get("element","")),str(blow.get("push",0.0)),str(blow.get("player",false)),str(blow.get("reach",0.0))])
-		return {}
+		if not str(blow.get("name","")).begins_with(ElementalTrace.BLOW_PREFIX): return {}
+		return {"hit":[],"player":bool(blow.get("player",true)) and is_instance_valid(player) and _reaches(blow,player,Player.BODY_RADIUS)}
 
 ## Flat ground at height 0; every query is recorded with where it started.
 class TraceWorld extends GeneratedWorld:
@@ -700,6 +706,14 @@ func run() -> void:
 		if not only.is_empty() and kind!=only: continue
 		traced += 1
 		await _beast_scenario(kind)
+	# The Elementals last (package 6), so every older case keeps its lines.
+	var elementals := ElementalTrace.new(self,log,foe)
+	for kind: String in ElementalTrace.CASES:
+		if not only.is_empty() and kind!=only: continue
+		traced += 1
+		impacts.log = log
+		await elementals.run(kind)
+	if elementals.failed: coverage_failed = true
 	if traced==0:
 		print("TRACE_CREATURES FAIL: no kind named %s" % only)
 		quit(1)
