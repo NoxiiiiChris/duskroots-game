@@ -477,8 +477,8 @@ func _add_spring(rng: RandomNumberGenerator, lava: bool) -> void:
 
 ## Floor cells at the foot of a wall in a hall or side chamber, off the dry
 ## rooms, with no lower ground beside them: for lava in a room holding a
-## pool (its ash ring too), for water off every liquid (`near`: in a room
-## holding a lake). In order, so a roll picks the same on every host.
+## pool (its ash ring too), for water off every liquid and clear of the lava
+## (`near`: in a room holding a lake). In order, so a roll picks the same on every host.
 func _wall_feet(lava: bool, near: bool) -> Array[Vector2i]:
 	var rooms := {}
 	for lake: Dictionary in waters.lakes: rooms[int(lake.room)] = true
@@ -489,7 +489,7 @@ func _wall_feet(lava: bool, near: bool) -> Array[Vector2i]:
 		var room := int(_room_of[cell])
 		if int(layout.rooms[room].kind)==CaveLayout.LANDING or _guard.has(cell) or low_near(cell,lava,0): continue
 		if (lava and not lava_rooms.has(room)) or (not lava and near and not rooms.has(room)): continue
-		if (waters.water_zone.has(cell) or _lava_closed.has(cell)) if lava else waters.wet(cell): continue
+		if (waters.water_zone.has(cell) or _lava_closed.has(cell)) if lava else (waters.wet(cell) or _off_lava.has(cell)): continue
 		for side: Vector2i in CaveLayout.DIRS:
 			var other := cell+side
 			if not _floors.has(other) or int(_floors[other])-floor_of(cell)>=CaveLayout.WALL_STEPS:
