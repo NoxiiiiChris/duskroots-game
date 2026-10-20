@@ -234,7 +234,7 @@ func _place_pillars(body: StaticBody3D, key: String, chunk: Vector2i) -> void:
 		if CaveChamber.chunk_of(spot)!=chunk: continue
 		world.queue_job("prop",key,func() -> void:
 			var column := TerrainEdits.column_at(spot.x,spot.y)
-			if not world.structures.plate_levels(column).is_empty(): return
+			if _plated(column): return
 			var node := CavePillarLook.build(Vector3(spot.x,float(world.authority.height(column))*TerrainEdits.STEP_METRES,spot.y)-body.global_position,index)
 			body.add_child(node)
 			_claim_disc(key,spot,CaveChamber.PILLAR_RADIUS))
@@ -274,12 +274,23 @@ func _claim_disc(key: String, centre: Vector2, radius: float) -> Array:
 			claimed.append(column)
 	return claimed
 
+## True when a plate lies on or over a column's ground (nothing grows or
+## stands there); a block in a tunnel under the land leaves its props alone
+## (A4.8 part 8, build-rework.md §2.6).
+func _plated(column: Vector2i) -> bool:
+	var levels: Array = world.structures.plate_levels(column)
+	if levels.is_empty(): return false
+	var ground := world.authority.height(column) if world.authority!=null else TerrainEdits.MIN_HEIGHT
+	for bottom: int in levels:
+		if bottom>=ground: return true
+	return false
+
 ## The terrain hit under (x, z) where something may stand on this chunk:
 ## open ground outside the clearings, on the chunk's own body and, with
 ## `plates`, not under a plate (nothing grows there). {} elsewhere.
 func _standing_hit(body: StaticBody3D, x: float, z: float, plates := true) -> Dictionary:
 	if in_clearing(x,z) or _on_rift(body,x,z) or not world.is_open_ground(x,z): return {}
-	if plates and not world.structures.plate_levels(TerrainEdits.column_at(x,z)).is_empty(): return {}
+	if plates and _plated(TerrainEdits.column_at(x,z)): return {}
 	var hit := world.terrain_ray(x,z)
 	return hit if not hit.is_empty() and hit.collider==body else {}
 
@@ -335,7 +346,7 @@ func _place_water(body: StaticBody3D, key: String, chunk: Vector2i, candidate: D
 	if world.edits.is_removed(chunk,str(candidate.key)) or in_clearing(candidate.x,candidate.z) or _on_rift(body,candidate.x,candidate.z): return
 	if RuinSites.keeps_clear(sites,ruins,candidate.x,candidate.z): return
 	var column := TerrainEdits.column_at(candidate.x,candidate.z)
-	if not world.structures.plate_levels(column).is_empty(): return
+	if _plated(column): return
 	var y := WorldWaterPlants.surface_y(candidate.water)
 	if str(candidate.habitat)!=WorldWaterPlants.AFLOAT:
 		var hit := world.terrain_ray(candidate.x,candidate.z)

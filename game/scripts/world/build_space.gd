@@ -185,7 +185,11 @@ func ceiling_above(column: Vector2i, at: int) -> int:
 ## True when the level ending at step `at` of a column lies under rock: in a
 ## cave world, or inside a hollow span (ground above it).
 func under_rock(column: Vector2i, at: int) -> bool:
-	if underground: return true
+	return underground or in_hollow(column,at)
+
+## True when the level ending at step `at` of a column lies inside one of its
+## hollow spans (a tunnel, a niche), cave or not.
+func in_hollow(column: Vector2i, at: int) -> bool:
 	var held := spans(column)
 	for i in range(0,held.size(),2):
 		if at>held[i] and at<=held[i+1]: return true

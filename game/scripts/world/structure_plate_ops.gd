@@ -28,8 +28,11 @@ func plates(intent: Dictionary, feet: Vector3) -> Dictionary:
 		if not auth.may_build(actor,column):
 			skipped = "protected"
 			continue
-		# A plate lies on or above the ground, never inside it or a piece.
-		if bottom<auth.terrain.height(column) or bottom+thickness>TerrainEdits.MAX_HEIGHT or auth.layer.occupied(column,bottom,bottom+thickness) or auth.prop_blocked.call(column):
+		# A plate lies in air, never inside the ground (a tunnel's air counts,
+		# A4.8 part 8) or a piece; a prop on the land blocks what is built on
+		# the land, not a block in a tunnel under it.
+		var prop_here: bool = auth.prop_blocked.call(column) and not auth.space.in_hollow(column,bottom+1)
+		if auth.space.in_ground(column,bottom,bottom+thickness) or bottom+thickness>TerrainEdits.MAX_HEIGHT or auth.layer.occupied(column,bottom,bottom+thickness) or prop_here:
 			skipped = "occupied_structure"
 			continue
 		wanted[column] = Vector2i(bottom,thickness)
@@ -86,23 +89,28 @@ func _supported(wanted: Dictionary) -> Dictionary:
 		if distance>=StructureAuthority.MAX_OVERHANG: continue
 		for step: Vector2i in StructureAuthority.NEIGHBOURS:
 			var next: Vector2i = column+step
-			if wanted.has(next) and (not result.has(next) or int(result[next])>distance+1):
+			# Support passes on only where two cells of the stroke touch.
+			if wanted.has(next) and _touches(wanted[column],wanted[next]) and (not result.has(next) or int(result[next])>distance+1):
 				result[next] = distance+1
 				queue.append(next)
 	return result
 
-## 0: resting on something, 1: held from the side, -1: not held.
+## True when two cells' steps [bottom, bottom + thickness] touch or overlap.
+static func _touches(a: Vector2i, b: Vector2i) -> bool:
+	return a.x<=b.x+b.y and b.x<=a.x+a.y
+
+## 0: resting on something (a solid run ends at its bottom) or hanging under
+## it (one starts at its top); 1: held from the side (a neighbour's solid run
+## meets its steps, touching counts); -1: not held. Solid runs are the ground
+## with its hollows cut out, the plates and the solid pieces (BuildSpace,
+## A4.8 part 8): a block holds in a tunnel as it does on the land.
 func _held(column: Vector2i, bottom: int, thickness: int) -> int:
-	if auth.terrain.height(column)>=bottom or auth.piece_top(column)==bottom: return 0
-	for other: int in auth.layer.plate_levels(column):
-		var slab := auth.layer.plate(column,other)
-		if other+slab.y==bottom or other==bottom+thickness: return 0
+	var top := bottom+thickness
+	for run: Vector2i in auth.space.solid(column):
+		if run.y==bottom or run.x==top: return 0
 	for step: Vector2i in StructureAuthority.NEIGHBOURS:
-		var side: Vector2i = column+step
-		if auth.terrain.height(side)>=bottom: return 1
-		for other: int in auth.layer.plate_levels(side):
-			var slab := auth.layer.plate(side,other)
-			if other<=bottom+thickness and other+slab.y>=bottom: return 1
+		for run: Vector2i in auth.space.solid(column+step):
+			if run.x<=top and run.y>=bottom: return 1
 	return -1
 
 ## Partial dissolve (A4.5): the plate steps inside [low, high) of every

@@ -423,6 +423,20 @@ func terrain_locked(actor: String, column: Vector2i) -> bool:
 	if actor==TerrainEditAuthority.WORLD_ACTOR and not plot_at(column).is_empty(): return true
 	return not may_build(actor,column) or layer.anchors(column)
 
+## Plot protection alone for a terrain edit (TerrainEditAuthority.guarded): a
+## hollow that leaves the ground over it intact may pass under a solid piece
+## (A4.8 part 8, build-rework.md §2.5); breaking through asks terrain_locked.
+func terrain_guarded(actor: String, column: Vector2i) -> bool:
+	if actor==TerrainEditAuthority.WORLD_ACTOR and not plot_at(column).is_empty(): return true
+	return not may_build(actor,column)
+
+## True when a solid piece stands on step `top` of a column
+## (TerrainEditAuthority.bears): a hollow never takes that floor (A4.8 part 8).
+func terrain_bears(column: Vector2i, top: int) -> bool:
+	for value: Dictionary in layer.pieces_at(column):
+		if StructureLayer.KINDS[value.kind].solid and int(value.level)==top: return true
+	return false
+
 ## Highest height terrain may be raised to on a column (just below the
 ## lowest structure above its current ground).
 func terrain_ceiling(column: Vector2i, from: int) -> int:

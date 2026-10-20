@@ -110,6 +110,18 @@ var prop_info := func(_key: String) -> Dictionary: return {}
 ## strokes, refused for brushes. (column, from) -> int: the highest height
 ## ground may rise to (the lowest structure above).
 var locked := func(_actor: String, _column: Vector2i) -> bool: return false
+## (actor, column) -> bool: plot protection alone, without the ground under a
+## solid piece (A4.8 part 8, build-rework.md §2.5): a hollow that leaves the
+## ground over it intact asks only this (`guards`), so a niche may pass under
+## a house. Unset (a world that never wires it) `guards` asks `locked`, as
+## every hollow did before; an empty Callable, so the authority holds no
+## lambda of its own that would keep it alive.
+var guarded := Callable()
+## (column, top) -> bool: a solid piece stands on step `top` of the column
+## (StructureAuthority.terrain_bears): a hollow never takes that floor, be it
+## the land's top at a break-through or a tunnel's floor (A4.8 part 8). Unset,
+## a hollow that takes a floor asks `locked`, as before.
+var bears := Callable()
 var ceiling := func(_column: Vector2i, _from: int) -> int: return TerrainEdits.MAX_HEIGHT
 var gate := IntentGate.new()
 
@@ -122,6 +134,11 @@ static func create(source_edits: TerrainEdits, source_natural: TerrainNaturalFie
 
 func revision() -> int:
 	return edits.revision
+
+## True when plot protection keeps `actor` off `column` for an edit that
+## leaves the ground over it intact (`guarded`, else `locked`).
+func guards(actor: String, column: Vector2i) -> bool:
+	return bool(guarded.call(actor,column)) if guarded.is_valid() else bool(locked.call(actor,column))
 
 ## The world revision of a chunk's last change, ground or hollows.
 func chunk_revision(chunk: Vector2i) -> int:
@@ -430,9 +447,13 @@ func _schema(intent: Variant) -> String:
 		var targets: Array = intent.targets
 		if targets.is_empty() or targets.size()>MAX_AREA: return "invalid"
 		for entry: Variant in targets:
-			if typeof(entry)!=TYPE_ARRAY or (entry as Array).size()!=3: return "invalid"
+			if typeof(entry)!=TYPE_ARRAY: return "invalid"
+			# A hollow may name its ceiling (A4.8 part 8, a niche): [x, z, floor, ceiling].
+			var size := (entry as Array).size()
+			if size!=3 and not (size==4 and intent.op==TerrainHollowOps.OP): return "invalid"
 			for value: Variant in entry:
 				if typeof(value)!=TYPE_INT or absi(int(value))>1000000000: return "invalid"
+			if size==4 and (int(entry[3])<=int(entry[2]) or int(entry[3])-int(entry[2])>TerrainHollows.HEIGHT): return "invalid"
 	if typeof(intent.size)!=TYPE_INT or int(intent.size)<1 or int(intent.size)>MAX_SIZE: return "invalid"
 	if typeof(intent.base_revision)!=TYPE_INT or int(intent.base_revision)<0: return "invalid"
 	var center: Variant = intent.center

@@ -6,8 +6,11 @@ extends RefCounted
 ## by walls (terrain, plates or a window reaching head height WALL steps
 ## above the floor) and doors. A room is a home when it has a door, or when
 ## it connects through stairs, a ladder or an opening in its floor to a room
-## that is one (upper floors, cellars). Pure data (terrain heights, the
-## structure layer and the structure authority's plots): runs headless.
+## that is one (upper floors, cellars). A surface tunnel counts as surface
+## (A4.8 part 8, user 2026-10-17): its floor is a floor, its rock walls are
+## walls (the runs know the hollows) and its rock a ceiling; caves hold no
+## plot and so no home. Pure data (terrain heights, the structure layer and
+## the structure authority's plots): runs headless.
 
 ## A wall rises this many 0.25 m steps above the floor; a ceiling leaves this
 ## much headroom.
@@ -47,15 +50,14 @@ static func _key(room: Dictionary) -> String:
 static func enclosure(builds: StructureAuthority, column: Vector2i, floor: int) -> Dictionary:
 	var core := builds.plot_at(column)
 	if core.is_empty(): return {}
-	var layer := builds.layer
-	if _boundary(builds,column,floor)!="" or _ceiling(layer,column,floor)==2147483647: return {}
+	if _boundary(builds,column,floor)!="" or _ceiling(builds,column,floor)==2147483647: return {}
 	var seen := {column:true}
 	var cells: Array[Vector2i] = [column]
 	var queue: Array[Vector2i] = [column]
 	var doors := {}
 	var low := column
 	var high := column
-	var ceiling := _ceiling(layer,column,floor)
+	var ceiling := _ceiling(builds,column,floor)
 	while not queue.is_empty():
 		var cell: Vector2i = queue.pop_front()
 		for step: Vector2i in NEIGHBOURS:
@@ -66,7 +68,7 @@ static func enclosure(builds: StructureAuthority, column: Vector2i, floor: int) 
 				doors[boundary] = true
 				continue
 			if boundary=="wall": continue
-			var above := _ceiling(layer,next,floor)
+			var above := _ceiling(builds,next,floor)
 			if above==2147483647: return {}
 			ceiling = mini(ceiling,above)
 			seen[next] = true
@@ -90,12 +92,14 @@ static func _boundary(builds: StructureAuthority, column: Vector2i, floor: int) 
 		if run.x<floor+WALL and run.y>=floor+WALL: return "wall"
 	return ""
 
-## Bottom step of the lowest plate at least HEADROOM over the floor, or
-## 2147483647 (open sky).
-static func _ceiling(layer: StructureLayer, column: Vector2i, floor: int) -> int:
+## Bottom step of the lowest plate or tunnel rock at least HEADROOM over the
+## floor, or 2147483647 (open sky).
+static func _ceiling(builds: StructureAuthority, column: Vector2i, floor: int) -> int:
 	var result := 2147483647
-	for bottom: int in layer.plate_levels(column):
+	for bottom: int in builds.layer.plate_levels(column):
 		if bottom>=floor+HEADROOM: result = mini(result,bottom)
+	var rock := builds.space.ground_ceiling(column,floor)
+	if rock!=BuildSpace.NO_CEILING and rock>=floor+HEADROOM: result = mini(result,rock)
 	return result
 
 ## Rooms a room reaches: stairs and ladders on or next to its cells (up from
@@ -120,13 +124,11 @@ static func _links(builds: StructureAuthority, cells: Array[Vector2i], floor: in
 		if below<=floor-OPENING: result.append({"column":cell,"floor":below})
 	return result
 
-## The floor a player standing at `feet` is on (terrain or a plate top).
+## The floor a player standing at `feet` is on: the ground, a tunnel's floor
+## or a plate top on either (the runs know the hollows since A4.8 part 8, so a
+## floor built in a tunnel counts; Codex 2026-10-20).
 static func floor_at(builds: StructureAuthority, feet: Vector3) -> int:
 	var column := TerrainEdits.column_at(feet.x,feet.z)
-	# In a tunnel its floor (A4.8: a hollow lies under intact ground, so the
-	# column's solid runs do not know it).
-	var hollow := builds.terrain.hollows.span_at(column,roundi(feet.y/TerrainEdits.STEP_METRES),WorldGround.HOLLOW_SUNK)
-	if not hollow.is_empty(): return hollow[0]
 	return int(builds.surface(column,roundi(feet.y/TerrainEdits.STEP_METRES)+1).top)
 
 ## Every home on a core's plot, one per floor (for the core panel).
@@ -139,9 +141,12 @@ static func rooms_in(builds: StructureAuthority, core: Dictionary) -> Array[Dict
 		for x in range(at.x-half,at.x+half):
 			var column := Vector2i(x,z)
 			var tops: Array[int] = builds.layer.plate_tops(column)
-			if tops.is_empty(): continue
-			# Candidate floors: the ground and every plate top on the column.
+			var held := builds.terrain.hollows.spans(column)
+			if tops.is_empty() and held.is_empty(): continue
+			# Candidate floors: the ground, every plate top and every tunnel
+			# floor on the column (A4.8 part 8).
 			tops.append(builds.terrain.height(column))
+			for i in range(0,held.size(),2): tops.append(held[i])
 			for floor: int in tops:
 				if taken.has(Vector3i(x,floor,z)): continue
 				var room := room_at(builds,column,floor)

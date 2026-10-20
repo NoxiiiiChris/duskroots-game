@@ -166,6 +166,8 @@ func _ready() -> void:
 		if finds!=null: builds.natural_lights = func() -> Array[Dictionary]: return finds.lights(edits)
 	undo = WorldUndo.create(builds)
 	authority.locked = builds.terrain_locked
+	authority.guarded = builds.terrain_guarded
+	authority.bears = builds.terrain_bears
 	authority.ceiling = builds.terrain_ceiling
 	water = TerrainWater.create(runtime.generator,authority.natural,edits)
 	water.blocked = structures.blocks_ground
