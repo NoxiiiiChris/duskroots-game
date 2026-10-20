@@ -19,13 +19,14 @@ const CLEAR_BUS := &"UltClear"
 const CLEAR_FOLLOWS := &"SFX"
 ## At its deepest: the low-pass's cutoff (Hz), the pitch, the volume taken
 ## (dB); the cutoff where it is open (Hz), how fast it comes and goes (share
-## of the way a second, real time), the longest it stays (real s).
+## of the way a second, real time: it lets go with the release's snap of
+## time, within about a tenth of a second), the longest it stays (real s).
 const CUTOFF_HZ := 900.0
 const OPEN_HZ := 20000.0
 const PITCH := 0.92
 const QUIETER_DB := -3.0
 const IN_RATE := 4.0
-const OUT_RATE := 2.0
+const OUT_RATE := 8.0
 const MAX_S := 8.0
 
 var _owner := -1
@@ -46,6 +47,13 @@ static func of(node: Node, make: bool = true) -> UltHush:
 		found.name = NODE_NAME
 		root.add_child(found)
 	return found
+
+## The bus an ult's own sound plays on now in `node`'s tree: the clear one
+## while a hush lasts, else none (its catalogue's).
+static func bus_now(node: Node) -> StringName:
+	if node==null or not node.is_inside_tree(): return &""
+	var hush := node.get_tree().root.get_node_or_null(NODE_NAME) as UltHush
+	return CLEAR_BUS if hush!=null and (hush._goal>0.0 or hush._depth>0.0) else &""
 
 ## The bus an ult's own sounds stay clear on (made beside the others on first use).
 static func clear_bus() -> StringName:

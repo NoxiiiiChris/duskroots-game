@@ -36,7 +36,10 @@ extends SceneTree
 ##     share and comes back, the ambient never below its floor, a closed world
 ##     clears it; the world's buses go muffled and come back untouched, the
 ##     clear bus there; a burn mark chars and goes after its time; the spec
-##     bounds its shares.
+##     bounds its shares;
+##   * its sounds: every id has its takes; each part sounds where it happens,
+##     the forming on the clear bus while the world is hushed, the rush's
+##     loop from the first stride to the bite, none outliving the run.
 
 const ACTOR := "local"
 const ULT := "dragon_storm"
@@ -69,6 +72,23 @@ class FakeSlimeBody extends Node3D:
 
 class FakeFist extends Node3D:
 	var actor: FakeCreature
+
+## A director that records what it is asked to play.
+class UltSoundLog extends AudioDirector:
+	var played: Array[StringName] = []
+	var buses: Dictionary = {}
+	var loops: Dictionary = {}
+	func _ready() -> void:
+		add_to_group(GROUP)
+	func play(id: StringName, _position: Variant = null, _volume_db: float = 0.0, _pitch: float = 1.0, bus: StringName = &"") -> void:
+		played.append(id)
+		buses[id] = bus
+	func start_loop(key: StringName, id: StringName, _anchor: Node3D = null, _volume_db: float = 0.0, _fade_in_s: float = LOOP_FADE_IN_S, _from_s: float = 0.0) -> void:
+		loops[key] = id
+	func is_looping(key: StringName) -> bool:
+		return loops.has(key)
+	func stop_loop(key: StringName) -> void:
+		loops.erase(key)
 
 class PlotTool extends RiftTool:
 	func on_own_plot() -> bool:
@@ -104,6 +124,7 @@ func run() -> void:
 	await _check_tempo()
 	_check_framing()
 	await _check_moment_look()
+	await _check_sounds()
 	print("SPELL ULT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -569,6 +590,52 @@ func _check_moment_look() -> void:
 		var changed := entry.duplicate(true)
 		changed.merge(broken,true)
 		check(SpellSpec.from_data(ULT,changed)==null,"an ult's look out of bounds fails closed (%s)" % [broken])
+
+func _check_sounds() -> void:
+	var catalogue := SfxCatalogue.new()
+	var ids: Array[StringName] = [BeastLook.SOUND_FORM,BeastLook.SOUND_ROAR,BeastLook.SOUND_RUSH,BeastLook.SOUND_BITE,BeastLook.SOUND_BURST,BeastLook.SOUND_RISE,BeastLook.SOUND_CHAIN]
+	var missing := ids.filter(func(id: StringName) -> bool: return catalogue.stream(id)==null)
+	check(missing.is_empty(),"every Dragon-Storm sound has its takes (missing: %s)" % [missing])
+	var log := UltSoundLog.new()
+	root.add_child(log)
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var look := BeastLook.new()
+	stage.add_child(look)
+	var spec := SpellBook.spec(ULT)
+	var hush := UltHush.of(stage)
+	hush.hush(9)
+	look.form(spec,Vector3(4,2,0),Vector3.RIGHT,0.2,Vector3(1,1,0),Vector3.ZERO)
+	look.form(spec,Vector3(4,2,0),Vector3.RIGHT,0.6,Vector3(1,1,0),Vector3.ZERO)
+	check(log.played.count(BeastLook.SOUND_FORM)==1 and log.buses[BeastLook.SOUND_FORM]==UltHush.CLEAR_BUS,"the forming sounds once, clear while the world is hushed")
+	hush._last_ms = Time.get_ticks_msec()-1000
+	hush._process(0.0)
+	hush.release(9)
+	look.launch(spec,Vector3(4,2,0),Vector3.RIGHT,null,9)
+	check(hush.depth()>0.0 and log.played.has(BeastLook.SOUND_ROAR) and log.buses[BeastLook.SOUND_ROAR]==UltHush.CLEAR_BUS,
+		"the roar as the hush lets go sounds clear too")
+	look.rush(Vector3(5,0.4,0),Vector3.RIGHT,Vector3(5,0,0),true,Vector3.ZERO)
+	check(log.loops.is_empty(),"the rush's loop waits while anything of the hush is left")
+	hush._last_ms = Time.get_ticks_msec()-int(1000.0/UltHush.OUT_RATE)-20
+	hush._process(0.0)
+	look.rush(Vector3(5.2,0.4,0),Vector3.RIGHT,Vector3(5.2,0,0),true,Vector3.ZERO)
+	check(hush.depth()<=0.0 and log.loops.values().has(BeastLook.SOUND_RUSH),"then it rides with the head, the world's sound whole again")
+	look.bite()
+	check(log.loops.is_empty() and log.played.has(BeastLook.SOUND_BITE),"the bite ends the loop and snaps")
+	look.burst(Vector3(6,0,0),3.0,PackedVector3Array([Vector3(7,0,0)]),9,0.0)
+	look.rise(0,Vector3(7,0,0))
+	look.chain(Vector3(7,1.2,0),Vector3(8,0.8,0))
+	check(log.played.has(BeastLook.SOUND_BURST) and log.played.has(BeastLook.SOUND_RISE) and log.played.has(BeastLook.SOUND_CHAIN),"the burst, a rising bolt and a leap each sound")
+	var cut_short := BeastLook.new()
+	stage.add_child(cut_short)
+	cut_short.launch(spec,Vector3(4,2,0),Vector3.RIGHT,null,10)
+	cut_short.rush(Vector3(5,0.4,0),Vector3.RIGHT,Vector3(5,0,0),true,Vector3.ZERO)
+	cut_short.finish()
+	check(log.loops.is_empty(),"no loop outlives the run, even one cut short")
+	Engine.time_scale = 1.0
+	stage.queue_free()
+	log.queue_free()
+	await process_frame
 
 func _creature(parent: Node3D, at: Vector3, id: String) -> Node3D:
 	var body := FakeCreature.new()

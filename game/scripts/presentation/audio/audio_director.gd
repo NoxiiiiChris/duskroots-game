@@ -76,20 +76,23 @@ func _process(_delta: float) -> void:
 	if _listener_target==null or not is_instance_valid(_listener_target) or _camera==null: return
 	_listener.global_transform = Transform3D(_camera.global_basis,_listener_target.global_position+Vector3.UP*LISTENER_HEIGHT)
 
-func play(id: StringName, position: Variant = null, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+func play(id: StringName, position: Variant = null, volume_db: float = 0.0, pitch: float = 1.0, bus: StringName = &"") -> void:
 	var stream := _stream_or_warn(id)
 	if stream==null: return
 	if position is Vector3 and _out_of_earshot(position): return
 	if not _may_play(id): return
 	var gain: float = SfxCatalogue.mix(id).gain_db+volume_db
+	# Another bus than its catalogue's: an ult's own sound kept clear while
+	# the world is muffled (UltHush).
+	var on_bus := catalogue.bus(id) if bus.is_empty() else bus
 	if position is Vector3:
 		var player := _take_3d()
 		player.global_position = position
-		_start(player,stream,catalogue.bus(id),gain,pitch)
+		_start(player,stream,on_bus,gain,pitch)
 		_track_voice(id,player)
 	else:
 		var player := _take_2d()
-		_start(player,stream,catalogue.bus(id),gain,pitch)
+		_start(player,stream,on_bus,gain,pitch)
 		_track_voice(id,player)
 
 ## Starts (or keeps) the loop `key`. `anchor` makes it positional and follows it.

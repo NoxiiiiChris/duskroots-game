@@ -31,7 +31,7 @@ test, then the alpha release (Steam Playtest app, date open).
 - Slime: habitat and all eight forms in `main` (2026-10-10); the five reworked mobs await the play test. `test_eisschnepfe_gaits` wobbles (touch pose height, 3 of 6 runs red).
 - Nerevyth (water, the third Ancient): phase 1 in its own session.
 - Spells v1 (`plan/spells.md`, `feature/spells-v1`, unmerged): the element bolt and five spells with cast clips, effect flipbooks, real lightning, the shield sphere, sounds, aim at the release with an impact preview (build crystal and rune ring), a presenter per kind; played and approved, count run clean (2026-10-18).
-  Open: the bolt v2 once CreatureLook is in `main`, then the merge on the user's word. Variants and ultimates on `feature/spells-ults` (Dragon-Storm).
+  Open: the bolt v2 once CreatureLook is in `main`, then the merge on the user's word. Variants and ultimates (`plan/ults.md`, `feature/spells-ults`, unmerged): the Dragon-Storm built and approved (look, size, moment, sounds); merge after spells v1.
 - Player simulation, in `main` (2026-10-10): intent, actor id, stillness, phases, `player.gd`
   split, authority tick; `Documentation/plan/player-simulation.md`. A5 builds on it.
 - Ability icons, player HUD, status effects (schema 9), creature bars, world cold: in `main` (2026-10-11); `plan/ability-icons.md`; later effect sounds, effects on mobs. UI polish in

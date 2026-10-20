@@ -527,10 +527,25 @@ Queue:
 
 - The bolt v2 once CreatureLook (creature packages) is in main: comet tail and sparks, aim at the 3D point (down from a ledge), piercing with falloff; its prediction moves onto MobProjectile.
 - The merge of spells v1 into main on the user's word.
-- Spell variants and ultimates (user 2026-10-18), an own package on feature/spells-ults: the first ultimate Dragon-Storm (a horned head drawn by lightning, ult meter and key), boss ultimates later.
+- Spell variants and ultimates: see their own track (ults).
 - Spell levels and the Rissgeflecht's rules with A6 (Glutatem grows with its level; the focus forms' variants of the rift spells).
 
 See: [Spells v1](plan/spells.md); [Combat](plan/combat.md).
+
+### Spell variants & ultimates
+
+Session: Ults (feature/spells-ults).
+
+Status: The first ultimate, the Dragon-Storm (user 2026-10-18/20), built on feature/spells-ults (unmerged; after spells v1, on the user's word): a horned head of rift lightning, four caster heights, cast with its own key (X, the pad's LB+RB) in Kampf and Magie from a full ult meter (damage dealt at a streak's multiplier; the developer switch keeps it full); it forms in a storm in a solo slow motion between cinema bands (the HUD fades, the world darkens to about 55 % and sounds muffled), roars, rushes along the ground with its serpent body and glowing trail, pierces with falloff, bites its target, bursts (dome, pillar, shockwave, cracks, a burn mark that fades), and bolts rise round it, leaping on as chain lightning; the camera keeps the whole spell in the picture and punches in at the impact; 7 sounds (a dragon's voice under thunder). Code: Spell -> UltimateSpell -> BeastSpell, the dragon a data entry; the run on the host (BeastFlight, LightningBeast), the look built over the frames before each beat. Look, size and moment approved by the user on the flame elemental's stage, the sounds on the listening page.
+
+Queue:
+
+- The merge into main after spells v1, on the user's word.
+- The HUD's fourth vial for the ult meter, a fitting symbol per ult (user 2026-10-20: later, built to scale).
+- The A9 switch 'screen shake off' also quiets the ult's punch.
+- Later (decided): an own cast clip, chains between spells, the unlock through the Rissgeflecht (A6), boss ultimates.
+
+See: [Ults](plan/ults.md); [Spells v1](plan/spells.md).
 
 ## Rules
 

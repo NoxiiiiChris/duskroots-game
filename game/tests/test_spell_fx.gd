@@ -57,7 +57,7 @@ class SoundLog extends AudioDirector:
 	var shapes: Dictionary = {}
 	func _ready() -> void:
 		add_to_group(GROUP)
-	func play(id: StringName, _position: Variant = null, _volume_db: float = 0.0, _pitch: float = 1.0) -> void:
+	func play(id: StringName, _position: Variant = null, _volume_db: float = 0.0, _pitch: float = 1.0, _bus: StringName = &"") -> void:
 		played.append(id)
 	func start_loop(key: StringName, id: StringName, anchor: Node3D = null, _volume_db: float = 0.0, fade_in_s: float = LOOP_FADE_IN_S, from_s: float = 0.0) -> void:
 		loops[key] = id
