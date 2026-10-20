@@ -96,7 +96,7 @@ var _levels := {}
 ## The cave of `id` (the rift's id, RiftSites) at `tier`, or null for
 ## arguments no cave can be made of.
 static func create(seed: WorldSeed, id: String, cave_tier: int, of_element: String = "") -> CaveLayout:
-	if seed==null or id.is_empty() or cave_tier<0 or cave_tier>=TIER_COUNT: return null
+	if not can_create(seed,id,cave_tier): return null
 	for roll in range(ATTEMPTS+1):
 		var layout := CaveLayout.new()
 		layout.tier = cave_tier
@@ -113,6 +113,11 @@ static func create(seed: WorldSeed, id: String, cave_tier: int, of_element: Stri
 		layout.waters = CaveWaters.create(seed,layout)
 		return layout
 	return null
+
+## Whether `create` takes these arguments (it is then null only when no roll
+## and not even the fallback walks, which a hall alone always does).
+static func can_create(seed: WorldSeed, id: String, cave_tier: int) -> bool:
+	return seed!=null and not id.is_empty() and cave_tier>=0 and cave_tier<TIER_COUNT
 
 ## The floor level (steps) of a cell: a carved cell's (a lake's bed where
 ## one lies, CaveWaters), else the solid rock's.

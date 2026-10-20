@@ -269,6 +269,9 @@ commands = [
     # A4.8: stepping through a rift in the real app (the cave as the app's
     # world, the parked overworld, the cave's own saved edits, world deletion).
     ('cave-travel-tests', ['--headless', '--script', 'res://tests/test_cave_travel.gd']),
+    # A4.8: the cave plan made on a worker at the rift's key is the main
+    # thread's (layout, waters, finds, chamber, spawns), refused arguments.
+    ('cave-plan-tests', ['--headless', '--script', 'res://tests/test_cave_plan.gd']),
     # A4.8: creature spawn sites (the warden's chamber and its pillars, cave
     # slimes, the arrival hall's shelter, the moving Erzknacker, the slain heap).
     ('cave-spawn-site-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites.gd']),
