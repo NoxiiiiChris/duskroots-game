@@ -3111,3 +3111,64 @@ free their RIDs, and a populated shape set to empty keeps its old data; an engin
 array after the upload loses the debug view, the gizmos, saving and navigation baking from the shapes
 and needs the setters that resend the faces guarded; with Jolt the server keeps the same array, so
 neither saves anything there. The user (2026-10-20): left as it is.
+
+## 2026-10-20, afternoon: the count run of the cave waters, the release reading of item 3b
+
+One window on the user's word, other sessions paused, a side log of the processes and the input
+idle time every 5 s beside every run (`run_play.sh`'s states and samples; exclusive full screen,
+picture 2940x1837 at 3D scale 1.00, cap 60, efficient shadows, mains power).
+
+**The cave waters' count run** (`feature/a48-cave-waters` `d65feafd7`, run in its own worktree; a
+throwaway driver on `measure_play.gd`'s passage `--cave=20,100` through rift r.-2.4, flame, tier 2,
+two lava pools, 1,360 m from the start, which puts the body beside the first pool once the cave is
+ready). MEASURED, probe build (`c3`, clean): 0 compiles and 0 first binds in play through the way
+in, the stand by the lava pool with its `CaveLavaLight` shown, and the way out; visible omni lights
+at most 7, per terrain mesh at most 4 reaching it (the engine's 8), one lava light. Release (`c4`,
+clean up to about 95 s): the entry frame (the way in asked, the cave's plan on the main thread)
+52.1 ms with process scripts 42.1 ms, the arrival 43.2 ms (process scripts 28.7, render 13.1, the
+cave's textures +66 MB), the stay by the pool no frame over 19.2 ms; `world_wind` 0 in every frame
+inside the cave after the first and easing back outside. The cave session took the entry frame
+into a package of its own (the plan on a worker). The probe build showed one render phase of
+78.0 ms where the body was put by the pool (a jump: four new draws, +574 KB of buffers, no compile);
+the release run had no such frame. Two earlier probe runs did not count: in `c1` the counter did
+not run (a passage is a stand, which calls no `_steer`), in `c2` the driver read a global shader
+uniform every frame, which only an editor may.
+
+**Item 3b, release** (`--keep-mesh-copy` against the change, in alternation; the walk of 120 s;
+`r3` was spoiled by input and taken again as `r3b`). MEASURED:
+
+| Run | copy | process footprint at the end (35 chunks) | FPS | busy median / p95 / p99 | 0-45 s busy median | 45-120 s busy median | slowest sides job |
+|---|---|---|---|---|---|---|---|
+| r1 | dropped | 4,653 MB | 55.0 | 13.18 / 27.93 / 36.11 ms | 6.89 ms | 16.74 ms | 3.0 ms |
+| r2 | kept | 4,786 MB | 56.7 | 11.81 / 24.72 / 33.30 ms | 6.30 ms | 15.27 ms | 3.0 ms |
+| r3b | dropped | 4,611 MB | 52.6 | 12.63 / 31.19 / 39.69 ms | 6.80 ms | 17.81 ms | 3.2 ms |
+| r4 | kept | 4,763 MB | 56.8 | 11.17 / 24.05 / 32.45 ms | 6.46 ms | 15.56 ms | 3.1 ms |
+
+The footprint is 133 and 152 MB lower with the change, 3.8 and 4.3 MB a chunk. All four runs hold 60
+FPS for 45 s and then turn bound by the graphics chip and the heat (render 6 to 9 ms, idle about 0,
+thermal level 2 at every end). In the cool part the change's runs read a busy median 0.3 to 0.6 ms
+higher with the same render phase; in the hot part every phase is higher in them, the render phase
+too. READ: the change adds no work a frame (it erases five keys at the end of a chunk's last build
+stage); the cause of the gap is UNVERIFIED (the heat state between runs is not measured finer than
+the thermal level). The edit swap (`measure_dig.gd`, `d1` with the change, `d2` without, `d2` with
+input during its chamber stroke): every swap job 1.7 to 7.7 ms against 1.5 to 6.0 ms, the strokes
+5, 8 and 6 frames from the click to the last swap against 6, 8 and 6. The chamber's click frame read
+289.8 ms (process scripts 244.1 ms) and 246.8 ms (213.9 ms) in both: not the change, and far above
+the 34.7 ms of 2026-10-16 (cause not read).
+
+Readings: `~/godot-build/readings/2026-10-20/cave-waters/` and `.../3b/`.
+
+**The cave plan on a worker, its count run** (asked by the cave-plan package, branch
+`claude/elegant-northcutt-03fd67` `5f6ed0782`: `WorldSpaces.enter` starts a `CavePlan.Job` on the
+worker pool instead of `CaveLayout.create` with the finds, chamber and spawns in the key's frame;
+the same rift, driver and window as `c4`). MEASURED, release (`p1`, input on the machine at about
+the entry): no frame over 18.2 ms round the way in (`c4`: 52.1 ms), the passage from 19.9 to 32 s at
+most 21.7 ms against `c4`'s 52.1 and the 43.2 ms arrival; closing to loading 0.90 s as in `c4`, so
+the raster did not wait for the plan. Probe build (`p2b`): 0 compiles and 0 first binds in play; its
+window drew from 20.9 s on only, so the proof covers the passage, the stand by the lava pool and the
+way out, not the first 20 s in the overworld (`p2` did not count: its window stopped drawing at
+10.5 s). Readings: `~/godot-build/readings/2026-10-20/cave-plan/`.
+
+Every run of this window had a side log of the processes and the input idle time; input on the
+machine spoiled `r3`, `p2` and parts of `c4`, `d2` and `p1`, and a locked session stops a reading
+(`run_play.sh` refuses it; `c3` began before the lock and its frames do not count).
