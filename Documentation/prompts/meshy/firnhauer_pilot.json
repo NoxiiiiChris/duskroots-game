@@ -1,0 +1,23 @@
+{
+  "batch": "firnhauer_pilot",
+  "date": "2026-10-20",
+  "note": "Pilot of the Meshy raw-model path (user 2026-10-20): the Firnhauer of the new-creatures brief, variant B (tusks of clear glacier ice, frost crystal clusters on the spine, less shaggy than a woolly mammoth). The reference images are single-figure Codex views made from the stylized mockup round (one animal, three-quarter front view, neutral flat background, no text); they do not exist yet, so a run fails closed until they do.",
+  "items": [
+    {
+      "id": "firnhauer_adult",
+      "kind": "creature",
+      "images": ["art/blender/creatures/firnhauer/reference/firnhauer_adult_ref.png"],
+      "variants": 2,
+      "height_m": 2.6,
+      "note": "2.6 m at the shoulder; herd animal, neutral"
+    },
+    {
+      "id": "firnhauer_calf",
+      "kind": "creature",
+      "images": ["art/blender/creatures/firnhauer/reference/firnhauer_calf_ref.png"],
+      "variants": 1,
+      "height_m": 1.1,
+      "note": "1.1 m at the shoulder; ice tusk stubs, the crystals just starting on its back"
+    }
+  ]
+}

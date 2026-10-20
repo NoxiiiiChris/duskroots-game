@@ -447,6 +447,16 @@ python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites
 python3 tools/blender_pixel/creature_export.py <id> --version v1
 ```
 
+## Meshy raw models through the API (user 2026-10-20, branch `feature/meshy-pipeline`)
+
+Meshy delivers only the raw model; the look comes from this pipeline (toon material on the base colour, palette, pixelize, outline). The new creatures, the flying mounts and NPCs get their raw models this way (the Firnhauer is the pilot); the cave creatures and the elementals stay self-modelled. The workflow, the commands and the rules are in the skill `.claude/skills/duskroot-meshy/SKILL.md`.
+
+- `tools/meshy/meshy_generate.py`: a batch plan (`Documentation/prompts/meshy/<batch>.json`) → image to 3D from a Codex mockup, **mesh only** per variant → contact sheet → the user's `--pick` → retexture of the pick (base colour 2k, no PBR) → for humanoids optionally Meshy's auto-rig as a joint guide. Each sending run needs `--max-credits` and is refused over the cap or the balance; the task id is saved before polling (a resume never pays twice).
+- `tools/meshy/meshy_intake.py`: supplied GLBs (web-UI downloads, attachments) are read as data, described (triangles, rig, size) and archived unchanged with `SHA256SUMS`.
+- `tools/meshy/preview_sheet.py`: six Blender Workbench views per GLB (four sides, the three-quarter view textured and as clay) on one contact sheet.
+- Originals: `~/Desktop/Duskroot_Archive/source_models/<date>_meshy_<batch>/` and `<date>_intake_<batch>/`. After the user's pick, a creature's GLB goes into `art/blender/creatures/<id>/source/` (LFS) with a `source_model` block in `character.json`, and enters the shared creature kit like the fragment mobs; quadrupeds get the pipeline's own rig from `guide_points`. A prop pack gets a spec in `props/split_sources.py`, then the C+ render in `world_props.py`.
+- Meshy GLBs are normalised to about 2 units: `real_scale` comes from the real size. Web-UI downloads hold 0.8–4.5 M triangles and are decimated locally.
+
 ## Self-modelled creatures (cave creatures, branch `feature/a48-cave-creatures`, 2026-10-09)
 
 User decision 2026-10-09: the cave creatures (Hohlspinne, Glimmfalter, Erzknacker) and the elementals have no
