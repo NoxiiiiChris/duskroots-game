@@ -12,9 +12,11 @@ PAD_PX = 8
 BACKGROUND = (28, 30, 36)
 CELL_BACKGROUND = (44, 47, 56)
 TEXT = (230, 230, 230)
+CAPTION_PX = 14
 
 
-def build_sheet(rows: list[tuple[str, list[Path]]], out: Path) -> Path:
+def build_sheet(rows: list[tuple[str, list[Path]]], out: Path, captions: list[list[str]] | None = None) -> Path:
+    """`captions` (optional, per row and cell) are drawn under each cell's image."""
     columns = max((len(paths) for _, paths in rows), default=1)
     width = LABEL_PX + columns * (CELL_PX + PAD_PX) + PAD_PX
     height = max(1, len(rows)) * (CELL_PX + PAD_PX) + PAD_PX
@@ -31,6 +33,8 @@ def build_sheet(rows: list[tuple[str, list[Path]]], out: Path) -> Path:
                 image = image.convert("RGBA")
                 image.thumbnail((CELL_PX, CELL_PX))
                 cell.paste(image, ((CELL_PX - image.width) // 2, (CELL_PX - image.height) // 2), image)
+            if captions:
+                ImageDraw.Draw(cell).text((4, CELL_PX - CAPTION_PX), captions[r][c], fill=TEXT)
             sheet.paste(cell, (left, top))
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out)

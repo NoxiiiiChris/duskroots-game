@@ -1,0 +1,25 @@
+{
+  "source": "2026-10-20_intake_downloads/Meshy_AI_The_Arcane_Gateway_1020042759_texture.glb",
+  "tool": "tools/blender_pixel/props/split_sources.py",
+  "cell": 0.004,
+  "dilate": null,
+  "x_splits": null,
+  "merged_specks": 0,
+  "objects": [
+    {
+      "id": "arcane_gateway_00",
+      "faces_source": 1831098,
+      "faces": 51904,
+      "size": [
+        1.8846,
+        1.7241,
+        1.4463
+      ],
+      "base": [
+        0.006,
+        -0.0001,
+        -0.724
+      ]
+    }
+  ]
+}

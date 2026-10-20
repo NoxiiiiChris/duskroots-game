@@ -27,6 +27,34 @@ TOOLS = Path(__file__).resolve().parent
 BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
 RENDER_TIMEOUT_S = 15 * 60
 SAFE_STEM = re.compile(r"[^A-Za-z0-9_.-]+")
+SPLIT_COLUMNS = 8
+
+
+def split_sheets(files: list[Path], out: Path) -> int:
+    """A split set's sheet: every object alone in the game view, captioned with its id."""
+    failures = 0
+    for path in (p.expanduser() for p in files):
+        views_dir = out / SAFE_STEM.sub("_", path.stem)[:80]
+        command = [BLENDER, "--background", "--factory-startup", "--python", str(TOOLS / "preview_render.py"),
+                   "--", str(path), str(views_dir), "--objects"]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=RENDER_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            print(f"FAIL {path.name}: Blender took longer than {RENDER_TIMEOUT_S} s")
+            failures += 1
+            continue
+        pieces = sorted(d for d in views_dir.iterdir() if (d / "game.png").exists()) if views_dir.exists() else []
+        if result.returncode != 0 or not pieces:
+            print(f"FAIL {path.name}: Blender exit {result.returncode}\n{result.stderr[-600:]}")
+            failures += 1
+            continue
+        rows, captions = [], []
+        for start in range(0, len(pieces), SPLIT_COLUMNS):
+            chunk = pieces[start:start + SPLIT_COLUMNS]
+            rows.append((f"{path.stem}\n{start}-{start + len(chunk) - 1}", [d / "game.png" for d in chunk]))
+            captions.append([d.name for d in chunk])
+        print(f"sheet: {build_sheet(rows, out / f'{views_dir.name}_pieces.png', captions)} ({len(pieces)} objects)")
+    return 1 if failures else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,8 +62,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("files", nargs="+", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--name", default="preview", help="sheet file name stem")
+    parser.add_argument("--split", action="store_true", help="one cell per object of a split set (game view)")
     args = parser.parse_args(argv)
     out = args.out.expanduser()
+    if args.split:
+        return split_sheets(args.files, out)
 
     rows, failures = [], 0
     for path in (p.expanduser() for p in args.files):

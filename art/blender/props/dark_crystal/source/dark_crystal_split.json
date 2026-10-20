@@ -1,0 +1,25 @@
+{
+  "source": "2026-10-20_intake_downloads/Meshy_AI__1020030842_texture.glb",
+  "tool": "tools/blender_pixel/props/split_sources.py",
+  "cell": 0.004,
+  "dilate": null,
+  "x_splits": null,
+  "merged_specks": 0,
+  "objects": [
+    {
+      "id": "dark_crystal_00",
+      "faces_source": 1514,
+      "faces": 1514,
+      "size": [
+        1.6641,
+        1.668,
+        2.0
+      ],
+      "base": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    }
+  ]
+}
