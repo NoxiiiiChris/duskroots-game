@@ -1030,7 +1030,46 @@ Open:
   3a. **Chunk cache in memory** (the user, 2026-10-16; decisions in the
      table below). A chunk left behind keeps its generated data in memory,
      so walking back does not generate it again. Start: item 3 in `main`
-     (the cache hands its chunks to the same swap).
+     (the cache hands its chunks to the same swap). **Measured (2026-10-18,
+     log "the chunk cache in memory"):** the contour mesher is three
+     quarters of a generation task (214 of 284 ms on one thread); its
+     pieces with the ring, the windows and the shadow walls compress to a
+     mean 0.43 MB a chunk (the worker's whole output holds 8.5 MB live and
+     its props plan holds textures, so it is not cached). The user's
+     budget: 128 MB (2026-10-18). **Built** on `perf/chunk-cache`
+     (`ChunkCache`, Codex's reads t, u and v): one blob a chunk with the
+     mesher's result and the inputs it was made from; a worker uses it
+     only when its checksum holds and the coordinate, ring and windows equal
+     its own task's, otherwise the mesher runs and the fresh blob replaces
+     it; the rest of the task (the chunk state with the admission check, the
+     props plan) runs on every visit. The map lives on the main thread; the
+     chunks a runtime holds are pinned, the longest unvisited leave first;
+     one cache for the open world's spaces (`WorldSpaces`), so a cave
+     entered again finds its chunks; a world that closes keeps its entries,
+     one that fails drops them; `--no-chunk-cache` leaves it out.
+     `test_chunk_cache` (in `check.py`) is red without it. **Measured**
+     (2026-10-18, release, a walk turning round every 160 m, two pairs in
+     alternation): about 31 % of the chunks come back and all of them from
+     the cache; their task a median 49 to 52 ms instead of 197 to 208 ms,
+     their way from the request to resident ground a median 150 to 166 ms
+     and at most 284 ms; all chunks' median 266 to 267 ms instead of 350 to
+     367 ms (the tail is the fresh chunks'); the whole process 0.06 to 0.09
+     CPU s a second less; the main thread and the frames unchanged. A
+     straight walk (nothing comes back) pays the packing, about 0.02 CPU s
+     a second, with the same streaming times. In play a chunk holds 0.28 to
+     0.38 MB of the cache.
+  3b. **A resident chunk's memory** (the user, 2026-10-18: planned after
+     3a, built on the user's word). **Measured** (2026-10-18, headless,
+     the editor build, the 25 chunks round the spawn built as the world
+     builds them; log "the chunk cache in memory"): a resident chunk holds
+     14.0 MB of static memory, its `mesh_data` 7.0 MB as bytes, of it the
+     per-cell pieces 3.4 MB and the merged surfaces 2.8 MB: the same
+     geometry twice (the surfaces feed the ground mesh's build and the
+     shadow walls, the pieces the edit rebuilds and the floor's collision
+     parts); 25 to 35 chunks are resident in play. First step: read and
+     measure what uses each part once the body is built (the edit swap,
+     the rebuilds, the shadow refresh, the terrain queries), in play too;
+     then a design for the user. Start: 3a in `main`.
   4. The creature architecture, kind by kind (`creature-architecture.md`,
      section 5). Start: the flame elemental and the fragment follow-up in
      `main`, package 6s's Slime readings taken and the user's word on sheets
@@ -1070,9 +1109,10 @@ Open:
   their revision in the key or not at all, measured first; a cached
   chunk passes the same admission check as a generated one
   (`generation_identity`), so a wrong cache fails closed into a fresh
-  generation. Open, measured in 3a: the size of a cached chunk in memory,
-  which parts pay (the generator's 190 ms, the mesher's share), and the
-  budget.
+  generation. Measured in 3a (2026-10-18, item 3a above): the mesher's
+  result is what pays and what is kept (0.43 MB a chunk), the windows
+  travel inside the entry and are compared whole; the budget is the
+  user's 128 MB.
 - **9. End of the plan:** `main` merged again, the full suite once,
   `STATE.md`, the roadmap if a phase changes, then the user decides on the
   merge into `main`.
@@ -1392,6 +1432,17 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    body (an NPC) gets an `ActorContact` like every creature (it follows the
    watcher through it); a body without one is followed with
    `PlacementWatch.follow`.
+11. **The mesher's inputs travel in the ring or the windows** (the chunk
+   cache, item 3a, since 2026-10-18). `ChunkCache` gives a chunk the
+   contour mesher's earlier result when the generator's identity, the
+   coordinate, the ring of generator cells and the edit and water windows
+   (`ChunkRuntimeCoordinator.windows`, hollows included) are the same as
+   then. Whatever else a new change lets `TerrainContourMesher.mesh` or the
+   pieces depend on (a setting, a static switch, a new argument) is
+   something the cache cannot see: it goes into the windows, the
+   generator's cells or `identity()`, or the cache serves the mesh from
+   before it. A new kind of world gets its own identity (`identity()`
+   names the stage climate and the cave).
 
 ## 9. What the clean-up taught (the résumé of 2026-10-15)
 

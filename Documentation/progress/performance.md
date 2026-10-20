@@ -2936,3 +2936,113 @@ cave freed on the way out), GPU busy median 87 %; the 69.7 ms frame did not come
 mean 60.0 FPS, max 21.4 ms, busy p99 7.16 ms, render p99 4.70 ms, GPU busy median 89 % (on `main`
 `4f060e029`, run f4: max 21.5, busy p99 7.41, render p99 4.11, GPU 87 %), textures 2,342 MB against
 2,224 MB; none over 33.3 ms.
+
+## 2026-10-18: the chunk cache in memory (plan item 3a)
+
+**What a generation task costs, by part** (scratch script, headless, the editor build, seed 1, 50
+chunks: the 25 round the spawn and 25 at x 10 to 14, the generator's caches warm, one thread;
+another session's Godot ran beside it, so the shares are firmer than the milliseconds). MEASURED: a
+task 284 ms a chunk; the contour mesher 214 ms (75.6 %), the props plan 23 ms (8.2 %), the shadow
+walls 19.8 ms (7.0 %), the ring of generator cells 7.6 ms, the chunk state 5.0 ms, the admission's
+fields 4.3 ms, the hash 3.0 ms, the borders 2.8 ms, the shore 1.8 ms, the snapshot 0.9 ms, the
+pools 0.5 ms. In the game (release template, `x2_departures`) a task's own time reads a median
+196 ms, p95 409 ms.
+
+**What a cached chunk holds.** MEASURED (same script): the worker's whole output held live is
+8.5 MB a chunk (static memory); `var_to_bytes` of it a mean 6.5 MB, and not lossless: the props plan
+holds the catalogue's prop dictionaries with their textures (objects keep only their id). The
+mesher's pieces with the ring, the windows and the shadow walls: a mean 3.36 MB as bytes (median
+2.95, max 7.27), with zstd 0.425 MB (12.7 %; pack 5.1 ms, unpack 1.7 ms; FastLZ 0.75 MB, deflate
+0.45 MB at 35 ms a pack). `merge(pieces)` 0.96 ms; the mesh rebuilt from the decoded pieces equals
+the mesher's 50/50, the props plan run again on the decoded ring equals the first 50/50. READ in
+the engine (`cowdata.h`, `variant_call.cpp`): `compress()` leaves its array at 1.5 times its size,
+the blob built from it is allocated at its size, so the budget's count is the memory held.
+
+**Built** (`perf/chunk-cache`, `ChunkCache`; plan section 6, item 3a). Codex's read t of the
+design (READ: no hidden input of the mesher beyond the ring, the origin, the edge seed and the two
+windows; `==` on the windows sound; no shared state off the main thread) and two findings taken: a
+world that closes keeps its entries, the results of released tasks are not stored. Codex's read u
+of the diff: one cache budget per world was in fact two (`WorldSpaces.open()` calls `close()`, which
+replaced the cache after the overworld had taken it; the cache now belongs to the overworld and
+caves get its), misshapen or forged entries could pass (a second checksum over the raw bytes, the
+pieces' shape down to what `merge()` reads, re-read v), and `measure_play.gd` could count a later
+request of a chunk from an earlier one (released requests and a world swap now reset it).
+`test_chunk_cache` (36 checks, in `check.py`) is red without the cache (`--no-chunk-cache`: walking
+back 0 hits); `test_cave_travel` checks that a cave entered again takes its chunks from the
+overworld's cache. The user chose the budget: 128 MB.
+
+**The effect** (`p1` to `p4`, `s1`, `s2`; `run_play.sh`, release, exclusive full screen, picture
+3456x2160 at 3D scale 0.50, cap 60, efficient shadows, 120 s each, mains power, no Blender in the
+runs; a Blender batch of another session before them, so `p1` warmed to thermal level 2). MEASURED,
+the walk turning round every 160 m (`--pace=160`, about 31 % of the chunks asked for come back),
+with and without `--no-chunk-cache` in alternation:
+
+| Run | cache | thermal | chunks asked | hits | a task's own time ms median / p95 / max | request to resident ms median / p95 / max | CPU s a second, whole process | frame max | busy p99 |
+|---|---|---|---|---|---|---|---|---|---|
+| p1 | on | 0 to 2 | 192 | 60 | 180 / 616 / 774 | 267 / 934 / 2902 | 0.877 | 42.1 ms | 15.85 ms |
+| p2 | off | 0 to 1 | 193 | | 208 / 576 / 897 | 367 / 851 / 1049 | 0.936 | 20.8 ms | 11.33 ms |
+| p3 | on | 0 to 1 | 194 | 60 | 171 / 485 / 834 | 266 / 817 / 988 | 0.850 | 21.2 ms | 11.39 ms |
+| p4 | off | 0 to 1 | 193 | | 197 / 586 / 828 | 350 / 833 / 983 | 0.939 | 19.8 ms | 10.81 ms |
+
+The chunks that came from the cache alone: a task's own time a median 49 and 52 ms (p95 69 and 72,
+at most 73 ms) and the way from the request to resident ground a median 150 and 166 ms, at most 267
+and 284 ms. The tail (p95, max) is the fresh chunks'. The cache held 56.9 MB in 153 entries and
+59.0 MB in 157 (0.37 MB a chunk in play). `p1`'s five frames over 33.3 ms (at most 42.1 ms) stand at
+117.7 to 118.3 s with no chunk work in them (no job waiting, the world step 1.5 ms), physics scripts
+14 to 20 ms and render 12 to 13 ms, at thermal level 2; `p3` at the same place read 21.2 ms (LIKELY
+the heat, not the cache). The main thread's share is unchanged (0.390 to 0.398 CPU s a second in
+all four); the whole process used 0.06 to 0.09 CPU s a second less with the cache.
+
+The straight walk (`s1` with, `s2` without; nothing comes back, so every chunk is packed and none
+taken): 200 chunks each; a task's own time 184 / 374 / 605 ms against 170 / 352 / 586 ms, the request
+to resident 285 / 600 / 1518 ms against 281 / 584 / 1451 ms; the whole process 0.942 against 0.921
+CPU s a second (the packing, about 0.02); the cache 62.5 MB in 225 entries (0.28 MB a chunk). `s1`
+has one frame of 73.0 ms at 98.2 s, its render 63.9 ms, with no chunk work, no job, no new texture
+in it: the long render phase seen once before (69.7 ms on 2026-10-17), cause not read (UNVERIFIED;
+no frame probe now). `s2` had an input on the machine about 54 s into it (the HID idle time at its
+end); its frames show no lost full screen.
+
+**A resident chunk's memory** (the user's follow-up, "measure after 3a"). MEASURED (scratch script,
+headless, the editor build, the 25 chunks round the spawn built as the world builds them): a
+resident chunk holds 14.0 MB of static memory (its row's data 9.2 MB, the body with its collision
+and nodes 5.0 MB more); of its metadata `mesh_data` is 7.0 MB as bytes, its per-cell pieces 3.4 MB
+and the merged surfaces 2.8 MB the largest parts.
+
+## 2026-10-18, evening: the count run of spells v1 package 7
+
+Asked for by the spells session (`feature/spells-v1` `a1ab8bf1f`: lightning ribbons with an
+`EffectLights` light a strike, the Rissschild in two passes with a `hint_screen_texture` shimmer,
+the Bruchwelle's pressure wave, the charge runes, Glutatem flipbooks, Erdstoss v2, rift_smoke,
+break_dust). A throwaway driver (`spells_count.gd`, measure_play.gd standing at the start) cast every
+v1 spell in turn through `RiftToolMagic.press` / `let_go` with the use action held and the developer
+switch on: the bolt in all eight elements, the discharge charged 75 frames, the shield held 90, the
+breath held 80, Erdstoss, Bruchwelle; three to four rounds in 150 s. Exclusive full screen, picture
+3456x2160 at 3D scale 0.50, cap 60, efficient shadows, mains power, thermal level 0, no Blender.
+A first pair of runs did not hold the held spells (`RiftToolMagic.tick` lets go while `tool_use` is
+not held; the driver's fault, fixed); the second release run is clean from 30 to 133 s only (a
+higher render median before, an input on the machine and the lost full screen after).
+
+- MEASURED, probe build, both runs: one compile and first bind in play, the same program, an
+  engine-written material (unshaded, vertex colour, UV, both sides, no alpha scissor) 7 to 8 frames
+  after the first bolt's press, never again; that frame 89.9 ms on the probe build, 21.1 to 23.4 ms
+  on the release template. LIKELY the bolt's aura: `SpellSprites.follow()` starts it see-through,
+  drawn with the sprite's own material (blend, Y billboard, nearest), a combination
+  `GeneratedLooks.LOOKS` lacks (READ; section 8 rule 2); handed to the spells session.
+  Nothing else compiles: the shield with its screen texture, lightning, runes, flipbooks, wave.
+- MEASURED: `EffectLights.shown()` at most 1, visible omni lights at most 2, a terrain mesh reached
+  by at most 2.
+- MEASURED, release: median 16.67 ms, p99 18.6 ms, none over 33.3 ms; the held shield's render phase
+  a median 2.76 ms against 2.75 ms in the frames before its press, frame max 19.1 ms. Every
+  Bruchwelle's release frame runs physics scripts 5.9 to 7.9 ms (a frame of 21.4 to 23.2 ms, the next
+  one's flush 3.4 to 7.3 ms), every Erdstoss's 3.2 to 4.9 ms; cause not read.
+- The re-read on `6fa54500e` (the aura's look in `GeneratedLooks`, the spell sounds). MEASURED,
+  probe build, every spell cast and held: 0 compiles and 0 first binds in play; the first bolt's
+  frame at most 19.4 ms. The Bruchwelle's release frames still read 21.9 to 23.9 ms (physics scripts
+  7.1 to 9.4 ms), with the spells session.
+- The shield's GPU cost, one release pair (the user, 2026-10-18): the shield held in about 95 % of
+  the frames against the same stand without casting. MEASURED: GPU busy 86 % in every 15 s window
+  against 88 to 91 %, render median 2.84 against 2.93 ms, frame max 19.5 against 20.2 ms, none over
+  33.3 ms. The held shield raises nothing measurably at this picture size; the difference lies
+  within the day's spread between runs (85 to 91 %), so its cost is below what the counter separates.
+
+Readings and report: `~/godot-build/readings/2026-10-18/spells-v1-p7/` (`REPORT.md`).

@@ -42,6 +42,9 @@ var _backlog := true
 var prop_plan: WorldPropPlan
 ## Tasks of chunks released before their mesh arrived, until they end.
 var _dropped: Array[int] = []
+## The chunk cache this runtime asks and fills (ChunkCache, plan item 3a;
+## null: none). Set by the world before the first update.
+var cache: ChunkCache
 
 func _init(owner_manager: ChunkManager, seed_text: String = "1") -> void:
 	manager = owner_manager
@@ -94,7 +97,8 @@ func update(new_center: ChunkCoord) -> Array[String]:
 			return evicted
 		var out := {}
 		var window := windows(coord)
-		var task := WorkerThreadPool.add_task(_generate.bind(generator,generation_config,coord,out,window,config,TerrainShadowMesh.tolerance(),prop_plan))
+		var cached := cache.take(ChunkCache.key_of(generator.identity(),key)) if cache!=null else PackedByteArray()
+		var task := WorkerThreadPool.add_task(_generate.bind(generator,generation_config,coord,out,window,config,TerrainShadowMesh.tolerance(),prop_plan,cached,cache!=null))
 		jobs[key] = {"coord":coord,"token":token,"task":task,"out":out,"edits":window.edits,"flows":window.water}
 	return evicted
 
@@ -120,7 +124,10 @@ func _distance(key: String) -> int:
 ## `windows`: see windows() (empty: no edits). `slack`: the terrain shadow
 ## step's (TerrainShadowMesh.tolerance, read when the task is made; negative:
 ## no walls). `planner`: plans the chunk's scatter props here (null: none).
-static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary, windows: Dictionary = {}, accept: WorldGenerationConfig = null, slack: float = -1.0, planner: WorldPropPlan = null) -> void:
+## `cached`: the chunk's ChunkCache blob (empty: none), used in place of the
+## mesher only when it fits this task (ChunkCache.refusal); `caching`: a
+## fresh mesher run leaves its blob in out[ChunkCache.BLOB].
+static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationConfig, coord: ChunkCoord, out: Dictionary, windows: Dictionary = {}, accept: WorldGenerationConfig = null, slack: float = -1.0, planner: WorldPropPlan = null, cached: PackedByteArray = PackedByteArray(), caching: bool = false) -> void:
 	var started := Time.get_ticks_usec()
 	var chunk := source.generate(coord)
 	var borders := {}
@@ -135,13 +142,31 @@ static func _generate(source: TerracedWorldGenerator, settings: WorldGenerationC
 	# Contoured terrace/shore geometry is pure data: build it off the main thread.
 	var size := 8
 	var ring := source.cells_around(coord,3)
-	out["mesh"] = TerrainContourMesher.mesh(ring,coord.x*size,coord.y*size,source.edge_seed(),windows.get("edits",{}),[],windows.get("water",{}))
+	var mesh := {}
+	if not cached.is_empty():
+		# The mesh is merge(pieces) (TerrainContourMesher.mesh), so a fitting
+		# entry gives exactly what the mesher would.
+		var entry := ChunkCache.unpack(cached)
+		var refused := ChunkCache.refusal(entry,coord,size,ring,windows)
+		out[ChunkCache.STATUS] = ChunkCache.HIT if refused.is_empty() else ChunkCache.REFUSED+refused
+		if refused.is_empty():
+			mesh = TerrainContourMesher.merge(entry.pieces)
+			mesh["pieces"] = entry.pieces
+			if slack>=0.0 and entry.shadow_slack==slack:
+				mesh["shadow"] = entry.shadow
+				mesh["shadow_slack"] = slack
+	if mesh.is_empty(): mesh = TerrainContourMesher.mesh(ring,coord.x*size,coord.y*size,source.edge_seed(),windows.get("edits",{}),[],windows.get("water",{}))
+	out["mesh"] = mesh
 	# Kept with the chunk: edit rebuilds re-mesh cells from it on many workers.
-	out["mesh"]["ring"] = ring
+	mesh["ring"] = ring
 	# A setting changed meanwhile is caught by TerrainShadowField.admitted.
-	if slack>=0.0:
-		out["mesh"]["shadow"] = TerrainShadowMesh.walls(out["mesh"].surfaces,slack)
-		out["mesh"]["shadow_slack"] = slack
+	if slack>=0.0 and not mesh.has("shadow"):
+		mesh["shadow"] = TerrainShadowMesh.walls(mesh.surfaces,slack)
+		mesh["shadow_slack"] = slack
+	if caching and out.get(ChunkCache.STATUS)!=ChunkCache.HIT:
+		var blob := ChunkCache.pack(ChunkCache.entry_of(coord,windows,mesh))
+		if blob.is_empty(): out[ChunkCache.STATUS] = ChunkCache.UNPACKABLE
+		else: out[ChunkCache.BLOB] = blob
 	# The scatter's plan reads the seed, the catalogue and the natural terrain
 	# alone; the live tests follow when the chunk is resident (WorldPropPlan).
 	if planner!=null: out["props"] = planner.plan(coord,ring)
@@ -175,6 +200,7 @@ func collect() -> Array[Dictionary]:
 		if chunk==null or chunk.generation_identity!=generator.identity() or not accepted:
 			abort("Generated chunk rejected: "+key)
 			return []
+		if cache!=null: cache.settle(ChunkCache.key_of(generator.identity(),key),job.out,true)
 		generated += 1
 		peak_ms = maxf(peak_ms,float(job.out.ms))
 		pending[key] = {"coord":job.coord,"token":job.token}
@@ -233,6 +259,7 @@ func settled() -> bool:
 	return true
 
 func release(key: String) -> void:
+	if cache!=null: cache.release(ChunkCache.key_of(generator.identity(),key))
 	var token := 0
 	if residents.has(key):
 		token = manager_token(key)
@@ -258,7 +285,14 @@ func _reap() -> void:
 func manager_token(key: String) -> int:
 	return manager.token_for(key)
 
-func abort(reason: String) -> void:
+## Ends the streaming: `closing` (the world leaves) keeps its cached chunks
+## for a later visit, a failure drops them.
+func abort(reason: String, closing: bool = false) -> void:
+	if cache!=null and generator!=null:
+		var identity := generator.identity()
+		if not closing: cache.drop(identity)
+		else:
+			for key: String in residents.keys()+pending.keys()+jobs.keys(): cache.release(ChunkCache.key_of(identity,key))
 	failed = reason
 	for task: int in _dropped: WorkerThreadPool.wait_for_task_completion(task)
 	_dropped.clear()

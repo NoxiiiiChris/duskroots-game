@@ -159,6 +159,8 @@ func _travels() -> void:
 	way = await _travel()
 	check(not way.hidden and app.player.visible and app.player.controls_enabled,"and the figure is never hidden")
 	cave = app.world_root
+	var chunks := overworld.chunk_cache
+	check(not ChunkCache.enabled or (chunks!=null and cave.chunk_cache==chunks and cave.runtime.cache==chunks and int(chunks.counts.get(ChunkCache.HIT,0))>0),"the cave shares the overworld's chunk cache and, entered again, takes chunks from it (%s)" % (chunks.report() if chunks!=null else "off"))
 	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and cave.edits.has_column(home+EDIT_OFFSETS[1]),"the cave kept its saved and its unsaved edits")
 	check(spaces.memory.seen_at(saved_mark)>0.0 and spaces.memory.seen_at(unsaved_mark)>0.0,"and what was seen of it")
 	app.session.load_session()

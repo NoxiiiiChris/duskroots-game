@@ -168,6 +168,9 @@ func _swap_in(through: Dictionary, layout: CaveLayout) -> void:
 	cave.space = id
 	cave.cave = layout
 	cave.edits_folder = cave_folder(id)
+	# One chunk cache for the overworld and its caves (plan item 3a): one
+	# budget, and a cave entered again finds its chunks.
+	cave.chunk_cache = overworld.chunk_cache
 	memory = CaveMemory.create(layout)
 	memory.load_folder(cave.edits_folder)
 	if _kept.has(id):
