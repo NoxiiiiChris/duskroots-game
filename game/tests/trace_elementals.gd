@@ -340,10 +340,13 @@ func _card_line(card: ElementalFireCard) -> String:
 ## A sprite: what it plays and where it is drawn, the frame shown, its passes
 ## ("same" when equal to its tick before) and its sun twin.
 func _sprite_line(sprite: AnimatedSprite3D) -> String:
-	if sprite==null or not is_instance_valid(sprite): return "-"
+	# A piece of an effect alone has no part sprite (once a hidden one): it shows nothing.
+	if sprite==null or not is_instance_valid(sprite): return "hidden"
 	# A hidden sprite shows nothing (its values are logged once it shows again).
 	if not sprite.is_visible_in_tree(): return "hidden"
 	var shown := FrameReader.shown_by(sprite)
+	# Nor does an empty pose (an atlas-less cell or none): what it plays only.
+	if _frame_id(shown)=="empty": return "anim=%s frame=%d visible=true shown=empty" % [sprite.animation,sprite.frame]
 	var line := "anim=%s frame=%d visible=%s at=%s rect=%s offset=%s px=%s scale=%s billboard=%d filter=%d shaded=%s alpha_cut=%d cast=%d shown=%s" % [sprite.animation,sprite.frame,
 		str(sprite.is_visible_in_tree()),str(sprite.global_position),str(sprite.get_item_rect()),str(sprite.offset),str(sprite.pixel_size),str(sprite.scale),sprite.billboard,
 		sprite.texture_filter,str(sprite.shaded),sprite.alpha_cut,sprite.cast_shadow,_frame_id(shown)]
@@ -353,8 +356,9 @@ func _sprite_line(sprite: AnimatedSprite3D) -> String:
 		var values := PackedStringArray([material.shader.resource_path.get_file()])
 		for key: String in PASS_KEYS:
 			if FrameReader.takes(material.shader,key): values.append("%s=%s" % [key,str(_effective(material,key))])
-		# An empty frame draws nothing: what its passes hold then is not shown.
-		values.append("frame=%s" % ("-" if _frame_id(shown)=="empty" else _frame_id(material.get_shader_parameter("frame_texture"))))
+			# A shader without the texel reader samples its frame as the reader does when off.
+			elif key==FrameReader.READER_UNIFORM: values.append("%s=false" % key)
+		values.append("frame=%s" % _frame_id(material.get_shader_parameter("frame_texture")))
 		passes.append(" ".join(values))
 		material = material.next_pass as ShaderMaterial
 	var text := " | ".join(passes)

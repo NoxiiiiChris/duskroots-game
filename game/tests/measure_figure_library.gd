@@ -1,8 +1,8 @@
 extends SceneTree
 ## What an Ancient's or an Elemental's library costs where it is built (a
-## tool, not a test; Documentation/plan/performance.md): the body's
-## SpriteFrames by AncientLook.library, the FX frames of every ground set
-## and, for an Elemental, its parts' layers.
+## tool, not a test; Documentation/plan/performance.md): an Ancient's body
+## SpriteFrames by AncientLook.library and the FX frames of every ground set;
+## an Elemental's every channel by the one builder (CreatureLibraryBuilder).
 ## Without an option every strip is loaded first, so the times are the
 ## assembly alone: what a spawn still does on the main thread once
 ## CreatureFrameLoader has loaded the strips. With `--cold` nothing is
@@ -17,8 +17,8 @@ func _initialize() -> void:
 	var cold := "--cold" in OS.get_cmdline_user_args()
 	var figures := {}
 	for id: String in AncientActor.VERSIONS: figures["ancient "+id] = [AncientActor.data_root(id),AncientActor.SCHEMA]
-	for element: String in ElementalActor.VERSIONS: figures["elemental "+element] = [ElementalActor.data_root(element),ElementalActor.SCHEMA]
 	print("FIGURE run: %s" % ("cold, the strips read in the build" if cold else "the strips loaded before the build"))
+	for element: String in ElementalActor.VERSIONS: _elemental(element,cold)
 	for name: String in figures:
 		var root: String = figures[name][0]
 		var paths := AncientLook.strip_paths(root)
@@ -46,11 +46,23 @@ func _initialize() -> void:
 		if entry.data.has("layers"):
 			for clip_key: String in entry.data.layers.frames:
 				for layer: String in entry.data.layers.frames[clip_key]: layers[layer] = true
-		began = Time.get_ticks_usec()
-		for layer: String in layers: ElementalPiece._frames_of(root,entry.data,layer)
-		var layers_ms := (Time.get_ticks_usec()-began)/MS
-		print("FIGURE %s: %d strips; loading them %.1f ms; then the body %.1f ms, the FX of %d ground sets %.1f ms, %d layers %.1f ms" % [
-			name,paths.size(),loaded_ms,body_ms,grounds.size(),fx_ms,layers.size(),layers_ms])
+		print("FIGURE %s: %d strips; loading them %.1f ms; then the body %.1f ms, the FX of %d ground sets %.1f ms, %d layers" % [
+			name,paths.size(),loaded_ms,body_ms,grounds.size(),fx_ms,layers.size()])
 		for node: Node in [look.visual,look.fx_visual,look.light]: node.free()
 		look.free()
 	quit()
+
+## An Elemental's library by the one builder: its strips loaded first (or not, `cold`), then every channel built.
+func _elemental(element: String, cold: bool) -> void:
+	var root := ElementalActor.data_root(element)
+	var paths := CreatureFrameLoader.frame_paths(root)
+	var kept: Array[Resource] = []
+	var began := Time.get_ticks_usec()
+	if not cold:
+		for path: String in paths: kept.append(load(path))
+	var loaded_ms := (Time.get_ticks_usec()-began)/MS
+	began = Time.get_ticks_usec()
+	var built := CreatureLibraryBuilder.build_library(root)
+	var built_ms := (Time.get_ticks_usec()-began)/MS
+	print("FIGURE elemental %s: %d strips; loading them %.1f ms; then its %d channels %.1f ms%s" % [element,paths.size(),loaded_ms,(built.get("channel_frames",{}) as Dictionary).size(),built_ms,
+		"" if LookContract.loaded(built) else " (FAILED: %s)" % ", ".join(built.get("errors",PackedStringArray()))])

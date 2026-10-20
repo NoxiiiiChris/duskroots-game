@@ -28,7 +28,7 @@ const FUSION_RESULTS_PER_POOL := 75.0
 ## Cave creatures (user 2026-10-10) append the Glimmfalter's glow dust and the
 ## Hohlspinne's spider silk, ingredients too. The cave wardens (user
 ## 2026-10-16) append their Wirbelkern, one per element, in Entity's order
-## (ElementalActor.DROP_CORE): ingredients whose use is decided later.
+## (ElementalDrops.CORE): ingredients whose use is decided later.
 const IDS := ["","earth","stone","sand","snow","wood","water","glass","clay","ice","brick",
 	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
 	"ember_stone","obsidian","essence","fibre","basalt","glimmer_shard","frost_down","sediment_core",

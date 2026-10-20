@@ -5,6 +5,9 @@
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 #include "res://art/shaders/fx/dr_fire_heat.gdshaderinc"
+// The frame through the one texel reader (off, its default: the sampler, as the flame impact of the
+// spells and a layered figure's strips are handed it; creature-architecture.md 10.3.1).
+#include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
 
 const int MAX_HEATS = 6;
 // The noise: its cells (texels: upright streaks), how many texels it rises per beat, the beat (s)

@@ -14,3 +14,6 @@ var tint: Variant = null
 ## The ground set the channel should show (LookContract.OWN_GROUND: its own
 ## frames); swapped here only, never while loading or building.
 var ground := LookContract.OWN_GROUND
+## Uniforms this present sets per pass, head first (name -> value; a layered
+## figure's glow and halo strength of its pose); set at every present.
+var pass_values: Array[Dictionary] = []

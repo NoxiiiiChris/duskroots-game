@@ -1182,3 +1182,134 @@ reader then samples the strip as the built-in twin did). Folded in:
    mobs extend ("muss dann aber auch ein sauberes, erweiterbares System für
    spätere Mobs bekommen"): drafted in 10.6, asked before it is built.
 5. **The window A/B** takes the lock `measuring` itself, announced to all.
+6. **Ground effects (10.6), the user's answers:** the four of the Elementals
+   (ember, column, puddle, ground fire) **and the slag puddles of the
+   Glutkäfer and the magma Slime** (SlagPuddle) go into the one system; it is
+   **its own package 6b**, right after this one and before the Ancients;
+   the effects' blows hit **as today per effect** (the ember and the column
+   the player and creatures, the ground fire the player only).
+
+### 10.5 The splinter as a `ProjectileSpec` (draft, after 10.4.3)
+
+1. **Spec `elemental_splinter`** (`game/data/projectiles/`): the thrower's
+   export (`root` with `{element}`: the Elemental's library, held under its
+   `figure` role), look `glow` on its `fx` channel (the export's own glow
+   profile of 10.2.4 at glow 1.0, the channel's pivot), form `splinter`
+   (its looping clip, played by the sprite at its library's 100 ms beats),
+   flight `level_ground` (speed 9, range 12, hit reach 0.18 to the player's
+   edge, settling from the height it is let go at to its picture's height,
+   `runtime.splinter_height_m`, over 2 m), hits `player`, ground query
+   `none`, light from the export (its glow colour and range, 0.45 of its
+   energy, at the picture's height), no trail, a break of weight 0.3,
+   element and status from the thrower (the flame's burn), damage 16, push 3
+   along its way, the hit heard as its thrower's voice event `splinter_hit`.
+2. **`level_ground` in `MobProjectile`:** each physics step it moves along
+   its heading, follows the ground below (MobFooting) and keeps its height
+   settling as today; what is solid at its height (props, cliffs, pieces)
+   breaks it; the player within reach on its level meets it
+   (`_meet_player`: the Rissschild's block or parry, else the blow); a
+   parried one flies straight back at its thrower on the creatures' side
+   (`reflect`, as every projectile). Its sprite is lifted by the picture's
+   rise as today's piece. New spec vocabulary, refused whole when wrong:
+   the model, `look.channel`, `look.shading` `glow`, `light.from_export`,
+   `hit.push`, `hit.voice`, a trail of none.
+3. **One throw path:** `ElementalFight._throw` keeps its aim and fan and
+   flings one `ProjectileLaunch` (the three targets along their headings,
+   the hand's height); `ElementalActor.spawn` hands its `flung` to
+   `Flinging.throw` under the actor's parent; a level spec flies (`fly`) per
+   target without a ground query. `kinds.json` names `elemental_splinter`.
+   `ElementalSplinter` goes.
+4. **Trace:** the splinter's lines change on purpose (a projectile's line
+   instead of the piece's; no hit on a creature, a break through
+   `WorldImpacts`, the blow at the player's place); everything else stays
+   identical, explained line by line.
+
+### 10.6 Ground effects: one data-driven system (draft, after 10.4.4)
+
+What a creature leaves or calls up on the ground at a spot, as data, played
+by one actor class, placed through one path, so a later mob adds a spec
+instead of a class.
+
+1. **`GroundEffectSpec`** (`game/data/effects/<id>.json`, schema 1,
+   immutable, refused whole when wrong):
+   - **timeline:** a clip of its owner's export (its beats and named
+     phases: the ember's mark and burst, the column's rise and stand) or
+     seconds (the puddle's 6 s and its fade, the ground fire's 5 s and its
+     five burning-down beats);
+   - **blows:** at a phase's beat (the burst, the break-out) or recurring
+     while it lasts (the ground fire's crossing), each with reach, damage,
+     push, weight, shake, ground, whom it hits as today (the ember and the
+     column the player and creatures, the ground fire the player only), a
+     spare shared by its group (the column row's volley, the ring's second);
+   - **leaves:** another effect at its spot at a phase (the ember's puddle);
+   - **hazard:** a lingering area (the slag rule: burn, slow, refresh,
+     radius), SlagPuddle's rule as data;
+   - **look:** `frames` (a clip of the owner's FX channel through
+     CreatureLook: the column), `fire` (ElementalFireCard as it is: its
+     effect, rect per phase, parameters from the timeline) or `slag`
+     (SlagPuddle's generated picture);
+   - **light:** gains per phase or beat, height, colour, range and energy
+     from the owner's export, shared lights in a group (one in three of a
+     ring), all through `EffectLights` as today;
+   - **sound:** its owner's voice events, or a catalogue loop (the sizzle).
+2. **`GroundEffect`**, one actor for every spec: placed before it enters
+   (`ActorContact.enter`) under its owner's parent by one path
+   (`GroundEffects.leave(owner, spec_id, at, group)`), ticking on the
+   physics step, striking through its owner's blow rules where it has them
+   (an Elemental's `strike`: its spared fists, its burn, its cues) and
+   `WorldImpacts` otherwise, drawn by its look.
+3. **Moved:** the Elementals' ember, column, puddle and ground fire become
+   specs; `ElementalEmber`, `ElementalColumn`, `ElementalPuddle`,
+   `ElementalGroundFire` go; the arts call the one path. Behaviour and
+   picture identical: trace identical, the column in the window A/B; the
+   fire cards stay the code they are (spells v1's file).
+4. **Open for the user:** which effects (the four of the Elementals; also
+   the slag puddles of the Glutkäfer and the magma Slime), when (in this
+   package before the window A/B, or a package of its own before the
+   Ancients), whom the effects' blows hit (as today per effect, or the
+   player only like the projectiles).
+
+### 10.7 As built (2026-10-20, branch `claude/compassionate-booth-b12b33`)
+
+- **Trace first** (2c1984a8b): `tests/trace_elementals.gd` traces the earth
+  and the flame warden on a floor with the stage's pillars (spawned as
+  `CaveResidents` spawns a warden): at rest, woken, a stretch of their own
+  choices in every distance band, each attack once more in each phase (the
+  blow with its free fist and a hit on it, slam, rush, throw, the element's
+  two), a flinch, the shell's guarded hit, the second phase, the player
+  leaving (home, fall apart, whole again), slain, a restored heap; their
+  lines are taken after the frame's presentation and light budget (a node
+  processed last), frames logged by what they sample (strip, region,
+  margin), an empty pose by what it plays only, a shader without the texel
+  reader as reading with it off. `TraceImpacts` answers an Elemental's blow
+  by the player reach rule. A/A identical on the old code, every older case
+  byte-identical to `baseline_pkg5.txt`; baseline
+  `~/godot-build/readings/2026-10-20-elementals/baseline_pkg6.txt` (156738
+  lines).
+- **The move:** `LookContract.layered` / `layered_channels` read a
+  `layered_strips` export (schema 3) as its channels (body, its effects in
+  their default ground set, one layer channel per hand), each pose a
+  `strip`'s `cell`; `CreatureLibraryBuilder._cell` builds it as the old
+  cropped `AtlasTexture`, a missing strip or a cell outside its strip or
+  canvas fails the build; `CreatureFrameLoader.frame_paths_of` names each
+  strip once; `SpriteAnimationSystem.read_frame` and `FrameReader._hand`
+  hand a strip's cell on the sampler path in the strip's texels (an
+  atlas-less one nothing); the fire shaders read through `dr_frame_texel`
+  (off: as before). `CreatureLook` binds a `channel` (frames, canvas, pivot,
+  effect coordinates; the bound channel kept) and sets a
+  `CreatureLookState`'s `pass_values` at each present;
+  `CreatureLookProfile.layered` (crack + halo, or `FIRE`: fire + halo +
+  fringe with the heats) with `pass_setup` (ground depth, depth bias,
+  column scan, texel scale on every pass) and `crack_white` 0;
+  `CreatureLook.picture_rise` (was `ElementalPiece.rise`).
+  `ElementalActor extends Creature` (kind `elemental`: hostile, boss, own,
+  wild), its library from `Creature.library_of`, inert when its kind or
+  library cannot be shown; `ElementalFigure` (the node "Look": body and FX
+  looks, the chest light, the glow and flash of a pose) and
+  `ElementalPiece extends ElementalFigure` (a layer and the effects, or the
+  effects alone without a part sprite); `ElementalDrops` (600 lines left in
+  the actor); `AncientLook._drop` without the piece cache; `CaveResidents`
+  and `when_loaded` ask the loader's default builder.
+- **Proof:** the trace identical to the baseline for every kind (the
+  Elementals and all older cases); tests: look contract 144, frame reader
+  21, frame loader 99, elemental 98, elemental flame 62.

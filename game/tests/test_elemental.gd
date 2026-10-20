@@ -60,9 +60,12 @@ func run() -> void:
 
 func _library() -> void:
 	var root := ElementalActor.data_root("earth")
-	var data: Dictionary = AncientLook.library(root,ElementalActor.SCHEMA).data
+	var library := Creature.library_of(root)
+	var data: Dictionary = library.data
 	check(not data.is_empty(),"the layered library loads")
 	if data.is_empty(): return
+	check(LookContract.loaded(library) and Array(["body","fx"]+data.layers.names).all(func(channel: String) -> bool: return library.channel_frames.get(channel) is SpriteFrames),
+		"the one builder shows it: the body, its effects and each hand (%s)" % ", ".join(library.get("errors",PackedStringArray())))
 	check(data.layers.names==["hand_l","hand_r"],"both hands are layers")
 	check(data.only_fx==["column","splinter"],"columns and splinters are effects of their own")
 	var missing := 0

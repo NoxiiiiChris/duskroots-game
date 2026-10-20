@@ -37,7 +37,7 @@ static func raise(owner_actor: ElementalActor, at: Vector3, row_volley: Array) -
 	column.name = "ElementalColumn"
 	# Placed before it enters, like every spawn (ActorContact.enter).
 	ActorContact.enter(owner_actor.get_parent() as Node3D,column,at)
-	column.piece = ElementalPiece.create(owner_actor.root,owner_actor.entry)
+	column.piece = ElementalPiece.create(owner_actor.library)
 	column.piece.light_height = LIGHT_HEIGHT
 	column.add_child(column.piece)
 	column._phases = owner_actor.data.phases[CLIP]

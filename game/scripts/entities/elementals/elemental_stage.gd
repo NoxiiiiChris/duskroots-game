@@ -88,7 +88,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	_fire_alive = not _fire_alive
 	for sprite: Node in app.world_root.find_children("*","AnimatedSprite3D",true,false):
 		var material := (sprite as AnimatedSprite3D).material_override as ShaderMaterial
-		if material==null or material.shader!=AncientLook.FIRE_SHADER: continue
+		if material==null or material.shader!=CreatureLookProfile.FIRE_SHADER: continue
 		# Every pass of a figure of fire reads the living noise (lit and see-through).
 		while material!=null:
 			material.set_shader_parameter("fire_alive",_fire_alive)

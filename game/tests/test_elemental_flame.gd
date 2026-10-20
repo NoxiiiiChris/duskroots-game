@@ -66,7 +66,7 @@ func _load() -> void:
 	check(bool(loaded[0]) and not CreatureFrameLoader.failed_roots.has(ElementalActor.data_root(ELEMENT)),"its library loads through the loader")
 
 func _library() -> void:
-	var data: Dictionary = AncientLook.library(ElementalActor.data_root(ELEMENT),ElementalActor.SCHEMA).data
+	var data: Dictionary = Creature.library_of(ElementalActor.data_root(ELEMENT)).data
 	check(not data.is_empty(),"the layered library loads")
 	if data.is_empty(): return
 	check(data.layers.names==["hand_l","hand_r"],"both hands are layers")

@@ -42,7 +42,7 @@ static func throw(owner_actor: ElementalActor, from: Vector3, from_height: float
 	splinter.name = "ElementalSplinter"
 	# Placed before it enters, like every spawn (ActorContact.enter).
 	ActorContact.enter(owner_actor.get_parent() as Node3D,splinter,from)
-	splinter.piece = ElementalPiece.create(owner_actor.root,owner_actor.entry)
+	splinter.piece = ElementalPiece.create(owner_actor.library)
 	splinter.piece.light_height = splinter._picture
 	splinter.add_child(splinter.piece)
 	splinter._show()
@@ -73,4 +73,4 @@ func _physics_process(delta: float) -> void:
 	_show()
 
 func _show() -> void:
-	piece.show_part(global_position,ElementalPiece.rise(actor.data,height-_picture),"",CLIP,facing,pose,1.0,LIGHT_GAIN)
+	piece.show_part(global_position,CreatureLook.picture_rise(actor.data,height-_picture),"",CLIP,facing,pose,1.0,LIGHT_GAIN)

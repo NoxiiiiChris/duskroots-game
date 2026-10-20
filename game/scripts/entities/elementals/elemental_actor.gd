@@ -1,5 +1,5 @@
 class_name ElementalActor
-extends CharacterBody3D
+extends Creature
 ## An elemental, the mini boss that guards its chamber (user 2026-10-09/10;
 ## earth: the Geröllwächter / Rubble Warden). It rests as a heap, puts itself
 ## together when the player enters its chamber, fights until the player
@@ -16,8 +16,11 @@ extends CharacterBody3D
 ## body stands in the world through ActorContact, its whirl's contact is
 ## seen and heard through Footfalls, every attack is a blow through
 ## WorldImpacts. Its hands are actors of their own (ElementalHands).
-## Presentation: AncientLook shows the body, its effects, the glow and the
-## amber light at its core; an ElementalPiece shows each hand.
+## A Creature of the kind `elemental` (game/data/creatures/kinds.json):
+## its record, contact and facing are the base's.
+## Presentation: ElementalFigure shows the body, its effects, the glow and the
+## light at its core (a CreatureLook a channel of its layered export, from the
+## one library store); an ElementalPiece shows each hand.
 
 ## One of its blows was resolved (WorldImpacts: its data and what it met).
 signal struck(blow: Dictionary, report: Dictionary)
@@ -32,7 +35,7 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const DATA_ROOT := "res://assets/runtime/creatures/elemental_%s/%s/"
 ## The runtime export each element is shown from (one without is not in the game yet).
 const VERSIONS := {"earth":"v1","flame":"v1"}
-const SCHEMA := 3
+const KIND := "elemental"
 ## The role under which a figure keeps its own library while it exists (CreatureLibraries).
 const BASE_ROLE := "figure"
 const PHASE_TWO := "p2_"
@@ -78,25 +81,6 @@ const WHIRL_RADIUS_M := 0.45
 ## Life clips whose stones meet the ground: clip -> the poses a footfall
 ## falls on and its weight.
 const GROUND_POSES := {"assemble":[[2,6,10],1.0],"fall_apart":[[4,8,12],1.5],"death":[[7,10,13],3.0]}
-## Glow (user rule: what glows emits real light, stepped where it lives):
-## the breath of eyes, core and light from pose to pose, its strength as a
-## heap, slain and in the second phase, and the flash of a burst over the
-## poses after it (clip -> its first pose).
-const BREATH := [1.0,1.06,1.12,1.06,1.0,0.94,0.88,0.94]
-const REST_GLOW := 0.35
-const DEAD_GLOW := 0.15
-const PHASE_TWO_GLOW := 1.35
-const FLASH := [1.0,0.6,0.3,0.1]
-const FLASH_POSES := {"phase_change":7,"death":1,"slam":6}
-## Drops (user 2026-10-10): always a Wirbelkern of its element, 10-14 of its
-## matter (flame: ember stone and basalt mixed), 4-8 ore by the rift's tier.
-const DROP_CORE := "whirl_core_%s"
-const DROP_MATTER := {"earth":["stone"],"flame":["ember_stone","basalt"]}
-const DROP_MATTER_RANGE := [10,14]
-## The ore by the rift's tier (user 2026-10-16: a warden stands in medium and
-## hard caves only).
-const DROP_ORE := {"medium":"silver","hard":"dusk_ore"}
-const DROP_ORE_RANGE := [4,8]
 ## A spawn probes the ground from this far above the given point (m).
 const SPAWN_PROBE_M := 40.0
 ## How far ahead of its edge it looks for a step that is a wall for it (m).
@@ -111,19 +95,17 @@ var spawn_id := ""
 ## The rift's tier it guards (its ore drop).
 var tier := "medium"
 var root := ""
-var entry: Dictionary
+## Its library (the one builder's load result: its channels' frames) and its library.json.
+var library: Dictionary
 var data: Dictionary
 var runtime: Dictionary
-var look: AncientLook
+var look: ElementalFigure
 var visual: AnimatedSprite3D
-var contact: ActorContact
-var entity: Entity
 var fight: ElementalFight
 var player: CharacterBody3D
 var hands: ElementalHands
 var home := Vector3.ZERO
 var chamber_m := CHAMBER_M
-var facing := "south"
 var state := ""
 var state_time := 0.0
 var phase := 1
@@ -151,9 +133,7 @@ static func when_loaded(app: Node, of_element: String, then: Callable, owner: Ob
 	if library_root.is_empty():
 		then.call()
 		return
-	var loader := CreatureFrameLoader.of(app)
-	AncientLook.announce(loader,library_root,SCHEMA)
-	loader.request([library_root] as Array[String],then,owner,role)
+	CreatureFrameLoader.of(app).request([library_root] as Array[String],then,owner,role)
 
 ## Adds the elemental to the world as a heap at `at` (ground snapped), its
 ## home; null when its runtime export is missing (fails closed).
@@ -181,22 +161,22 @@ func _ready() -> void:
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
 	root = data_root(element)
-	entry = AncientLook.library(root,SCHEMA)
+	take_spec(KIND)
+	library = Creature.library_of(root)
 	# The figure keeps its library while it exists, whoever asked for it: the
-	# pieces it shows (hands, embers, burning ground) are built from it.
+	# pieces it shows (hands, columns, splinters) are shown from it.
 	CreatureLibraries.own(root,self,BASE_ROLE)
-	data = entry.data
-	if data.is_empty() or not data.has("layers"):
+	data = library.data
+	look = ElementalFigure.new()
+	add_child(look)
+	# Fails closed: a kind it does not know or a library it cannot show leaves it inert.
+	if spec==null or not LookContract.loaded(library) or not data.has("layers") or not look.configure(library):
 		push_warning("ElementalActor: no layered library for "+element)
 		data = {}
 		set_process(false)
 		set_physics_process(false)
 		return
 	runtime = data.runtime
-	look = AncientLook.new()
-	add_child(look)
-	look.configure(root,entry)
-	look.wear_ground("")
 	visual = look.visual
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -341,18 +321,9 @@ func _process(_delta: float) -> void:
 	if data.is_empty() or clip.is_empty(): return
 	var lift := contact.lift()
 	look.position.y = lift
-	var glow := _glow()
-	look.present(clip,facing,pose,true,glow,_flash())
+	var glow := ElementalFigure.glow_of(self)
+	look.present(clip,facing,pose,true,glow,ElementalFigure.flash_of(self))
 	hands.present(lift,glow)
-
-func _glow() -> float:
-	if state=="dead": return DEAD_GLOW
-	var breath: float = BREATH[pose%BREATH.size()] if state!="rest" else BREATH[int(state_time*1000.0/(BEAT_MS*4.0))%BREATH.size()]
-	return breath*(REST_GLOW if state=="rest" else (PHASE_TWO_GLOW if phase==2 else 1.0))
-
-func _flash() -> float:
-	var since: int = pose-int(FLASH_POSES.get(plain(),fight.arts.flash_poses().get(plain(),pose+1)))
-	return float(FLASH[since]) if since>=0 and since<FLASH.size() else 0.0
 
 func set_state(next: String) -> void:
 	state = next
@@ -550,31 +521,13 @@ func _enter_death() -> void:
 	contact.leave()
 	play("death")
 	sound("death",global_position)
-	var gains := drops(element,tier,hash(entity.entity_id))
-	var known := {}
-	for id: String in gains:
-		if id in MaterialRegistry.IDS: known[id] = gains[id]
-	var impacts := WorldImpacts.of(self)
-	if impacts!=null and impacts.authority!=null and is_instance_valid(player) and not known.is_empty(): impacts.authority.credit_matter(str(player.actor_id),known)
+	# What it leaves (ElementalDrops), rolled from its record's id.
+	var gains := ElementalDrops.of(element,tier,hash(entity.entity_id))
+	ElementalDrops.credit(self,player,gains)
 	defeated.emit(self,gains)
 
 func _end_death() -> void:
 	set_state("dead")
-
-## What an elemental of `of_element` guarding a rift of `rift_tier` leaves;
-## `roll_seed` makes it the same on every host.
-static func drops(of_element: String, rift_tier: String, roll_seed: int) -> Dictionary:
-	var random := RandomNumberGenerator.new()
-	random.seed = roll_seed
-	var gains := {DROP_CORE % of_element:1}
-	# Its matter in equal shares (the first kinds take what is left over).
-	var kinds: Array = DROP_MATTER[of_element]
-	var matter := random.randi_range(int(DROP_MATTER_RANGE[0]),int(DROP_MATTER_RANGE[1]))
-	for index in range(kinds.size()):
-		gains[str(kinds[index])] = matter/kinds.size()+int(index<matter%kinds.size())
-	var ore := random.randi_range(int(DROP_ORE_RANGE[0]),int(DROP_ORE_RANGE[1]))
-	if DROP_ORE.has(rift_tier): gains[str(DROP_ORE[rift_tier])] = ore
-	return gains
 
 # --- body --------------------------------------------------------------------------
 

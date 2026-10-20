@@ -63,6 +63,40 @@ func _sprite(page: Texture2D) -> AnimatedSprite3D:
 	sprite.animation = "own"
 	return sprite
 
+## A strip's cells (the Elementals' layered exports, creature-architecture.md
+## 10.2.3): handed on the sampler path in the strip's texels, an atlas-less
+## one not at all, and every move between a cell, a sheet's frame and a frame
+## of its own hands the reader's switch with it.
+func _cells(page: Texture2D) -> void:
+	var strip := ImageTexture.create_from_image(Image.create_empty(40,10,false,Image.FORMAT_RGBA8))
+	var sprite := _sprite(page)
+	sprite.sprite_frames.add_animation("cells")
+	sprite.sprite_frames.add_frame("cells",SpriteAnimationSystem.cropped_frame(strip,Rect2(0,0,6,5),Vector2(3,4),Vector2(CANVAS)))
+	sprite.sprite_frames.add_frame("cells",SpriteAnimationSystem.cropped_frame(strip,Rect2(9,0,7,6),Vector2(2,1),Vector2(CANVAS)))
+	sprite.sprite_frames.add_frame("cells",AtlasTexture.new())
+	var reader := FrameReader.attach(sprite)
+	var body := _material(RAMP_SHADER)
+	var halo := _material(HALO_SHADER)
+	reader.add(body)
+	reader.add(halo)
+	sprite.animation = "sheet"
+	check(_holds(body,FrameReader.shown_by(sprite)),"a sheet's frame first")
+	sprite.animation = "cells"
+	var first := FrameReader.shown_by(sprite)
+	check(body.get_shader_parameter("frame_reader")==false and body.get_shader_parameter("frame_texture")==first and halo.get_shader_parameter("frame_texture")==first,
+		"a strip's cell is handed on the sampler path, the reader switched off")
+	check(halo.get_shader_parameter("texel_size")==Vector2.ONE/Vector2(40.0,10.0),"a halo is handed the strip's texel size, not the canvas'")
+	sprite.frame = 1
+	check(body.get_shader_parameter("frame_texture")==FrameReader.shown_by(sprite),"the next cell is handed when the frame changes")
+	var held: Variant = body.get_shader_parameter("frame_texture")
+	sprite.frame = 2
+	check(body.get_shader_parameter("frame_texture")==held and body.get_shader_parameter("frame_reader")==false,"an atlas-less cell hands nothing")
+	sprite.animation = "own"
+	check(_holds(body,FrameReader.shown_by(sprite)) and halo.get_shader_parameter("texel_size")==Vector2.ONE/Vector2(CANVAS),"a frame of its own after a cell switches the reader on again")
+	var direct := _material(RAMP_SHADER)
+	SpriteAnimationSystem.read_frame(direct,AtlasTexture.new())
+	check(direct.get_shader_parameter("frame_texture")==null and direct.get_shader_parameter("frame_reader")==null,"read_frame hands an atlas-less cell nothing")
+
 func run() -> void:
 	var page := ImageTexture.create_from_image(Image.create_empty(32,8,false,Image.FORMAT_RGBA8))
 	var sprite := _sprite(page)
@@ -91,6 +125,7 @@ func run() -> void:
 	var plain := Shader.new()
 	plain.code = "shader_type spatial;\nuniform sampler2D frame_texture;\nvoid fragment() { ALBEDO = texture(frame_texture, UV).rgb; }\n"
 	check(not reader.add(_material(plain)),"a shader that does not read through the reader is refused")
+	_cells(page)
 
 	# The guard: a body that can read but was never handed the frame is healed.
 	var forgotten := _sprite(page)

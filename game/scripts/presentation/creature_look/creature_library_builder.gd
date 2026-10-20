@@ -108,7 +108,11 @@ static func _frame_channel(data: Dictionary, channel: Dictionary, load_frame: Ca
 				if kind==LookContract.Pose.FRAME: texture = _frame(LookContract.pose_path(entry),canvas,loader,loaded,errors)
 				elif kind==LookContract.Pose.SOURCE:
 					var source := LookContract.pose_source(entry,direction)
-					texture = _frame(LookContract.pose_path(poses[source[0]][source[1]][int(source[2])]),canvas,loader,loaded,errors)
+					var target: Variant = poses[source[0]][source[1]][int(source[2])]
+					# The pose it plays, built as what it is (a frame of its own or a strip's cell).
+					if LookContract.pose_kind(target)==LookContract.Pose.CELL: texture = _cell(target,canvas,loader,loaded,errors)
+					else: texture = _frame(LookContract.pose_path(target),canvas,loader,loaded,errors)
+				elif kind==LookContract.Pose.CELL: texture = _cell(entry,canvas,loader,loaded,errors)
 				var duration := 1.0 if durations.is_empty() else float(durations[index])*frames.get_animation_speed(animation)/1000.0
 				frames.add_frame(animation,texture,duration)
 	return {"frames":frames,"errors":errors}
@@ -132,6 +136,24 @@ static func _frame(path: String, canvas: Vector2, loader: Callable, loaded: Dict
 	elif texture.get_size()!=canvas: errors.append("frame %s is %s, not its canvas %s" % [path,str(texture.get_size()),str(canvas)])
 	loaded[path] = texture
 	return texture
+
+## A cell of a strip as the layered exports were always drawn
+## (AncientLook._add_strip): an AtlasTexture of its region whose margin
+## restores the canvas; the strip loaded once per build. A strip that is
+## missing, or a cell outside its strip or its canvas, is an error.
+static func _cell(entry: Dictionary, canvas: Vector2, loader: Callable, loaded: Dictionary, errors: PackedStringArray) -> Texture2D:
+	var path := LookContract.pose_path(entry)
+	if not loaded.has(path):
+		loaded[path] = loader.call(path)
+		if loaded[path]==null: errors.append("missing strip "+path)
+	var strip: Texture2D = loaded[path]
+	if strip==null: return null
+	var region := LookContract.cell_region(entry)
+	var at := LookContract.cell_at(entry)
+	if region.end.x>float(strip.get_width()) or region.end.y>float(strip.get_height()) or at.x+region.size.x>canvas.x or at.y+region.size.y>canvas.y:
+		errors.append("a cell of %s at %s is outside its strip or its canvas %s" % [path,str(region),str(canvas)])
+		return null
+	return SpriteAnimationSystem.cropped_frame(strip,region,at,canvas)
 
 static func _load(path: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null

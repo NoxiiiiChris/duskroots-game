@@ -367,8 +367,92 @@ func _parts() -> void:
 			and frames.has_animation("sit_enter_south") and not frames.get_animation_loop("sit_enter_south") and frames.get_animation_loop("sleep_loop_south")
 			and not frames.has_animation("sit_south") and frames.get_frame_count("sleep_enter_south")==6,"the fox of %s plays sit and sleep as their enter and loop parts" % root)
 
+## A layered export of strips (package 6): body, effects and a hand's layer
+## as channels, each pose a cell of its strip.
+func _layered_fixture(schema: int = LookContract.LAYERED_SCHEMA) -> Dictionary:
+	return {"schema_version":schema,"layout":LookContract.LAYERED_STRIPS,"frame_size":[CANVAS.x,CANVAS.y],"pivot":[4,5],"directions":["south","east"],"pixel_size":0.01,
+		"timing_ms":{"idle":[100,100],"blow":[100,100]},"loop":{},
+		"body":{"idle":{"south":[[0,1,1,4,4],null],"east":[[5,0,0,8,6],[14,2,2,3,3]]},"blow":{"south":[[0,0,0,2,2],[3,0,0,2,2]],"east":[[0,0,0,2,2],null]}},
+		"fx":{"canvas_size":[16,12],"offset":[4,6],"default_ground":"stone","grounds":["stone"],
+			"clips":{"blow":{"frames":{"stone":{"south":[[0,1,1,9,9],null],"east":[null,[10,0,0,16,12]]}}},"spark":{"frames":{"own":{"south":[[0,0,0,2,2],[2,0,0,2,2]],"east":[null,null]}}}}},
+		"layers":{"names":["hand_l"],"frames":{"blow":{"hand_l":{"south":[[0,2,2,3,3],[4,2,2,3,3]]}}}}}
+
+## The strips of the layered fixture (wider than their cells; "missing" ones are not there).
+func _strip(path: String) -> Texture2D:
+	if path.contains("missing"): return null
+	if not textures.has(path): textures[path] = ImageTexture.create_from_image(Image.create_empty(32,12,false,Image.FORMAT_RGBA8))
+	return textures[path]
+
+func _layered() -> void:
+	var data := _layered_fixture()
+	var channels := LookContract.channels_of("r/",data)
+	var names := PackedStringArray(channels.map(func(channel: Dictionary) -> String: return "%s:%s" % [channel.name,channel.role]))
+	check(LookContract.layered(data) and names==PackedStringArray(["body:body","fx:fx","hand_l:layer"]),"a layered export is its body, its effects and a channel per layer (%s)" % ", ".join(names))
+	var fx := LookContract.channel(channels,LookContract.FX)
+	check(fx.canvas==[16,12] and fx.pivot==[8.0,11.0] and (fx.poses as Dictionary).keys()==["blow","spark"],"the effects' canvas and the pivot moved by their offset; every clip of theirs")
+	check(fx.poses.blow.south[0][LookContract.STRIP]=="r/fx/blow/stone/south.png" and fx.poses.spark.south[0][LookContract.STRIP]=="r/fx/spark/own/south.png",
+		"an effect in the default ground set, one that tears none in its own key")
+	var body := LookContract.channel(channels,LookContract.BODY)
+	check(LookContract.pose_kind(body.poses.idle.south[0])==LookContract.Pose.CELL and LookContract.pose_kind(body.poses.idle.south[1])==LookContract.Pose.EMPTY,"a cell is a cell, an empty one an empty pose")
+	check((LookContract.channel(channels,"hand_l").poses as Dictionary).keys()==["blow"] and (LookContract.channel(channels,"hand_l").poses.blow as Dictionary).keys()==["south"],
+		"a layer holds only the clips and directions that show it")
+	var paths := LookContract.frame_paths(channels)
+	check(paths.size()==8 and paths.has("r/idle/east.png") and paths.has("r/layers/hand_l/blow/south.png") and not paths.has("r/fx/spark/own/east.png"),"each strip named once, none without a cell (%d)" % paths.size())
+	var built := CreatureLibraryBuilder.build_library_from("r/",data,LookContract.Backend.FRAMES,_strip)
+	check(LookContract.loaded(built),"the one builder shows it (%s)" % ", ".join(built.errors))
+	if not LookContract.loaded(built): return
+	var east := (built.frames as SpriteFrames).get_frame_texture("idle_east",1) as AtlasTexture
+	check(east!=null and east.atlas==textures["r/idle/east.png"] and east.region==Rect2(14,0,3,3) and east.margin==Rect2(2,2,5,3),"a cell is its strip's region with the margin that restores the canvas")
+	check((built.frames as SpriteFrames).get_frame_texture("idle_south",1)==null,"an empty cell shows nothing")
+	check((built.channel_frames.fx as SpriteFrames).has_animation("blow_east") and (built.channel_frames.hand_l as SpriteFrames).get_animation_names()==PackedStringArray(["blow_south"]),"every channel built")
+	var lacking_body := _layered_fixture()
+	(lacking_body.body.idle as Dictionary).erase("east")
+	var lacking_fx := _layered_fixture()
+	(lacking_fx.fx.clips.blow.frames.stone as Dictionary).erase("south")
+	check(not LookContract.loaded(CreatureLibraryBuilder.build_library_from("r/",lacking_body,LookContract.Backend.FRAMES,_strip))
+		and not LookContract.loaded(CreatureLibraryBuilder.build_library_from("r/",lacking_fx,LookContract.Backend.FRAMES,_strip)),"a body or effects clip without one of its directions fails the build (Codex's verdict)")
+	var outside := _layered_fixture()
+	outside.body.idle.south[0] = [30,0,0,4,4]
+	check(not LookContract.loaded(CreatureLibraryBuilder.build_library_from("r/",outside,LookContract.Backend.FRAMES,_strip)),"a cell outside its strip fails the build")
+	check(not LookContract.loaded(CreatureLibraryBuilder.build_library_from("missing/",data,LookContract.Backend.FRAMES,_strip)),"a missing strip fails the build")
+	check(not LookContract.loaded(CreatureLibraryBuilder.build_library_from("r/",_layered_fixture(2),LookContract.Backend.FRAMES,_strip)),"layered strips of another schema are refused")
+	# A pose in the contract's own format that plays a strip's cell (Codex's read c).
+	var sourced := {"look_schema":LookContract.SCHEMA,"frame_size":[CANVAS.x,CANVAS.y],"directions":["south"],"timing_ms":{"a":[100],"b":[100]},"loop":{},"pivot":[4,6],
+		"channels":[{"name":"body","role":"body","canvas":[CANVAS.x,CANVAS.y],"pivot":[4,6],"ground":"own",
+			"poses":{"a":{"south":[{LookContract.STRIP:"s/a.png",LookContract.CELL:[3,1,1,4,4]}]},"b":{"south":[{"source":["a",0]}]}}}]}
+	var played := CreatureLibraryBuilder.build_library_from("",sourced,LookContract.Backend.FRAMES,_strip)
+	var cell := (played.frames as SpriteFrames).get_frame_texture("b_south",0) as AtlasTexture if LookContract.loaded(played) else null
+	check(cell!=null and cell.region==Rect2(3,0,4,4) and cell.margin==Rect2(1,1,4,2),"a source that names a strip's cell plays that cell")
+	# A look of the effects channel: its frames, its canvas and pivot; its pass values each present.
+	var owner := Node3D.new()
+	root.add_child(owner)
+	var look := CreatureLook.new(CreatureLookProfile.layered({"glow_colour":[255,184,77],"pixel_size":0.01,"runtime":{"halo_radius_px":1}},true))
+	look.channel = LookContract.FX
+	var sprite := AnimatedSprite3D.new()
+	check(look.bind(owner,sprite,built,0.01,0.5) and sprite.sprite_frames==built.channel_frames.fx,"a look binds its channel's frames")
+	look.pivot("south")
+	check(sprite.offset==Vector2(-8.0,-1.0),"at its channel's pivot on its channel's canvas (%s)" % str(sprite.offset))
+	check(look.passes.size()==2 and bool(look.passes[0].get_shader_parameter("ground_depth")) and int(look.passes[1].get_shader_parameter("column_scan"))==CreatureLookProfile.LAYERED_FX_SCAN,
+		"the layered profile sets the effects' ground depth on every pass")
+	var state := CreatureLookState.new()
+	state.channel = LookContract.FX
+	state.pass_values = [{"crack_glow":0.7},{"halo_strength":0.2}]
+	look.present(state)
+	check(is_equal_approx(float(look.passes[0].get_shader_parameter("crack_glow")),0.7) and is_equal_approx(float(look.passes[1].get_shader_parameter("halo_strength")),0.2),"a present sets its pass values")
+	state.channel = LookContract.BODY
+	state.pass_values = [{"crack_glow":0.1}]
+	look.present(state)
+	check(is_equal_approx(float(look.passes[0].get_shader_parameter("crack_glow")),0.7),"a state of another channel shows nothing on it")
+	var fire := CreatureLookProfile.layered({"glow_colour":[255,196,72],"pixel_size":0.01,"runtime":{"fire_heats":[[1,2,3],[4,5,6]],"fire_glow":0.8}},false).materials({"frame_size":[8,6]},0.5)
+	check(fire.size()==3 and fire[0].shader==CreatureLookProfile.FIRE_SHADER and fire[2].shader==CreatureLookProfile.FIRE_FRINGE_SHADER and fire[0].next_pass==fire[1] and fire[1].next_pass==fire[2]
+		and int(fire[2].get_shader_parameter("fire_count"))==2 and (fire[0].get_shader_parameter("fire_heats") as PackedVector3Array).size()==CreatureLookProfile.FIRE_SHADER_HEATS
+		and fire[1].get_shader_parameter("fire_heats")==null,"a figure of fire: fire glow, halo, fringe, the heats on the fire passes only")
+	look.release()
+	owner.free()
+
 func run() -> void:
 	_channels()
+	_layered()
 	_poses()
 	_backend()
 	await _presenting()

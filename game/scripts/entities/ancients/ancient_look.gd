@@ -109,15 +109,13 @@ static func library(data_root: String, schema: int) -> Dictionary:
 	return _libraries[data_root]
 
 ## A key of a figure's library is no longer owned (CreatureLibraries): the
-## base drops the whole library, with the parts' layers an ElementalPiece
-## built for it; a ground set's part drops that set (never the default one,
-## which is the base's).
+## base drops the whole library; a ground set's part drops that set (never
+## the default one, which is the base's).
 static func _drop(key: String) -> void:
 	var data_root := CreatureLibraries.root_of(key)
 	if key==data_root:
 		_libraries.erase(data_root)
 		_pending_sets.erase(data_root)
-		ElementalPiece._drop(data_root)
 		return
 	var held: Dictionary = _libraries.get(data_root,{})
 	var ground := key.get_slice(CreatureLibraries.PART,1).trim_prefix(SET_PART)

@@ -29,7 +29,11 @@ extends RefCounted
 ## A library.json without channels (every export of today) is one body
 ## channel of its frame_size, pivot and clips: `channels_of`. One with
 ## channels names the contract's version (SCHEMA_KEY); another version is
-## refused, never read in part.
+## refused, never read in part. A layered export of cropped strips (the
+## Elementals, `layout` LAYERED_STRIPS; package 6) is read as its channels as
+## it stands: the body, its effects in their default ground set and one
+## layer channel per part, each pose a cell of its clip's strip (until the
+## strips are repacked with the Ancients', the user 2026-10-20).
 ##
 ## Not yet expressed (for the packages that need them; Codex, read q):
 ## content identity of an export, ownership units and page dependencies,
@@ -46,6 +50,13 @@ const EMPTY := "empty"
 const SOURCE := "source"
 const FRAME := "frame"
 const EFFECT_ORIGIN := "effect_origin"
+## A cell of a strip: its strip's path and [x, frame_x, frame_y, w, h] (the
+## cell's left in the strip, where it lies on the canvas, its size).
+const STRIP := "strip"
+const CELL := "cell"
+## A layered export of cropped strips (library.json `layout`, schema_version).
+const LAYERED_STRIPS := "layered_strips"
+const LAYERED_SCHEMA := 3
 ## A library.json's key for the version of this contract its channels follow.
 const SCHEMA_KEY := "look_schema"
 ## A channel drawn without frames (fire cards: procedural quads): it names no poses.
@@ -56,16 +67,18 @@ const PROCEDURAL := "procedural"
 const PHASE_ENTER := "enter"
 const PHASE_LOOP := "loop"
 enum Backend {FRAMES,SHEETS}
-enum Pose {FRAME,EMPTY,SOURCE,INVALID}
+enum Pose {FRAME,EMPTY,SOURCE,CELL,INVALID}
 
-## The channels of a library: its own `channels` (schema SCHEMA), or the one
-## body channel of a library of today, its poses the single frames under `root`.
+## The channels of a library: its own `channels` (schema SCHEMA), a layered
+## export's (`layered_channels`), or the one body channel of a library of
+## today, its poses the single frames under `root`.
 static func channels_of(root: String, data: Dictionary) -> Array[Dictionary]:
 	var channels: Array[Dictionary] = []
 	if data.get("channels") is Array:
 		for channel: Variant in data.channels:
 			if channel is Dictionary: channels.append(channel)
 		return channels
+	if layered(data): return layered_channels(root,data)
 	if not data.get("timing_ms") is Dictionary or not data.get("directions") is Array or not data.get("frame_size") is Array: return channels
 	var poses := {}
 	var parts := parts_of(data)
@@ -78,6 +91,59 @@ static func channels_of(root: String, data: Dictionary) -> Array[Dictionary]:
 	channels.append({"name":BODY,"role":BODY,"canvas":data.frame_size,"pivot":data.get("pivot",[0,0]),
 		"pivot_by_direction":data.get("pivot_by_direction",{}),"ground":OWN_GROUND,"poses":poses})
 	return channels
+
+## Whether `data` is a layered export of cropped strips this contract reads.
+static func layered(data: Dictionary) -> bool:
+	return str(data.get("layout",""))==LAYERED_STRIPS and int(data.get("schema_version",0))==LAYERED_SCHEMA
+
+## A layered export's channels, read as AncientLook built them: the body
+## (frame_size, pivot), its effects (fx.canvas_size, the pivot moved by
+## fx.offset; each clip's strip in the default ground set, or in its own key
+## where it tears none) and one layer channel per `layers.names` (frame_size,
+## pivot, only the clips and directions that show it); each pose a cell of
+## its clip's strip, an empty cell an explicit empty pose.
+static func layered_channels(root: String, data: Dictionary) -> Array[Dictionary]:
+	var channels: Array[Dictionary] = []
+	if not (data.get("body") is Dictionary and data.get("directions") is Array and _pair(data.get("frame_size")) and _pair(data.get("pivot"))): return channels
+	var directions: Array = data.directions
+	var body := {}
+	for clip: String in data.body: body[clip] = _strip_poses(data.body[clip],directions,root+clip+"/",true)
+	channels.append({"name":BODY,"role":BODY,"canvas":data.frame_size,"pivot":data.pivot,"ground":OWN_GROUND,"poses":body})
+	var fx: Variant = data.get("fx")
+	if fx is Dictionary and (fx as Dictionary).get("clips") is Dictionary and _pair(fx.get("canvas_size")) and _pair(fx.get("offset")):
+		var ground := str(fx.get("default_ground",""))
+		var effects := {}
+		for clip: String in fx.clips:
+			var sets: Dictionary = fx.clips[clip].get("frames",{}) if fx.clips[clip] is Dictionary else {}
+			if sets.is_empty(): continue
+			var key: String = ground if sets.has(ground) else str(sets.keys()[0])
+			effects[clip] = _strip_poses(sets[key],directions,root+"fx/"+clip+"/"+key+"/",true)
+		channels.append({"name":FX,"role":FX,"canvas":fx.canvas_size,"pivot":[float(data.pivot[0])+float(fx.offset[0]),float(data.pivot[1])+float(fx.offset[1])],
+			"ground":OWN_GROUND,"poses":effects})
+	var layers: Variant = data.get("layers")
+	if layers is Dictionary and (layers as Dictionary).get("names") is Array and layers.get("frames") is Dictionary:
+		for layer: Variant in layers.names:
+			var poses := {}
+			for clip: String in layers.frames:
+				var cells: Variant = layers.frames[clip].get(str(layer)) if layers.frames[clip] is Dictionary else null
+				if cells is Dictionary: poses[clip] = _strip_poses(cells,(cells as Dictionary).keys(),root+"layers/"+str(layer)+"/"+clip+"/",false)
+			channels.append({"name":str(layer),"role":LAYER,"canvas":data.frame_size,"pivot":data.pivot,"ground":OWN_GROUND,"poses":poses})
+	return channels
+
+## A clip's poses by direction from its strips' cells (null: an empty pose).
+## A direction it must have (`required`: the body's and the effects' every
+## direction) and does not is a row of no poses, which the channel check
+## refuses: a missing clip fails closed (a layer shows only some directions).
+static func _strip_poses(cells: Variant, directions: Array, prefix: String, required: bool) -> Dictionary:
+	var by_direction := {}
+	for direction: Variant in directions:
+		var row: Variant = cells.get(str(direction)) if cells is Dictionary else null
+		if not row is Array:
+			if required: by_direction[str(direction)] = []
+			continue
+		var path := prefix+str(direction)+".png"
+		by_direction[str(direction)] = (row as Array).map(func(cell: Variant) -> Dictionary: return {EMPTY:true} if cell==null else {STRIP:path,CELL:cell})
+	return by_direction
 
 ## The animations a library of today plays, by name: each clip whole, or a
 ## clip split by its phases into `<clip>_enter` (once) and `<clip>_loop`
@@ -141,13 +207,34 @@ static func pose_kind(entry: Variant) -> Pose:
 	if not entry is Dictionary: return Pose.INVALID
 	if bool(entry.get(EMPTY,false)): return Pose.EMPTY
 	if entry.has(SOURCE): return Pose.SOURCE if _source_shape(entry[SOURCE]) else Pose.INVALID
+	if entry.has(STRIP): return Pose.CELL if _cell_shape(entry) else Pose.INVALID
 	if entry.get(FRAME) is String and not str(entry[FRAME]).is_empty(): return Pose.FRAME
 	return Pose.INVALID
 
-## The frame path of a FRAME entry ("" for any other).
+## The file of a FRAME entry, or a CELL entry's strip ("" for any other).
 static func pose_path(entry: Variant) -> String:
 	if entry is String: return entry
-	return str(entry.get(FRAME,"")) if entry is Dictionary and pose_kind(entry)==Pose.FRAME else ""
+	if not entry is Dictionary: return ""
+	match pose_kind(entry):
+		Pose.FRAME: return str(entry[FRAME])
+		Pose.CELL: return str(entry[STRIP])
+	return ""
+
+## A CELL entry's region in its strip and where it lies on the canvas.
+static func cell_region(entry: Dictionary) -> Rect2:
+	var cell: Array = entry[CELL]
+	return Rect2(float(cell[0]),0.0,float(cell[3]),float(cell[4]))
+
+static func cell_at(entry: Dictionary) -> Vector2:
+	var cell: Array = entry[CELL]
+	return Vector2(float(cell[1]),float(cell[2]))
+
+static func _cell_shape(entry: Dictionary) -> bool:
+	var cell: Variant = entry.get(CELL)
+	if not (entry[STRIP] is String and not str(entry[STRIP]).is_empty() and cell is Array and (cell as Array).size()==5): return false
+	for value: Variant in cell:
+		if not (value is int or value is float) or float(value)<0.0 or float(value)!=floorf(float(value)): return false
+	return float(cell[3])>0.0 and float(cell[4])>0.0
 
 ## [clip, direction, pose] a SOURCE entry plays (its direction defaults to `direction`).
 static func pose_source(entry: Variant, direction: String) -> Array:
@@ -168,6 +255,8 @@ static func _source_shape(source: Variant) -> bool:
 static func library_errors(channels: Array[Dictionary], data: Dictionary) -> PackedStringArray:
 	if data.has("channels") and int(data.get(SCHEMA_KEY,0))!=SCHEMA:
 		return PackedStringArray(["channels of contract version %s, not %d" % [str(data.get(SCHEMA_KEY)),SCHEMA]])
+	if str(data.get("layout",""))==LAYERED_STRIPS and not layered(data):
+		return PackedStringArray(["layered strips of schema %s, not %d" % [str(data.get("schema_version")),LAYERED_SCHEMA]])
 	var errors := channel_errors(channels)
 	if not data.has("channels"): errors.append_array(part_errors(data))
 	return errors
@@ -207,7 +296,7 @@ static func channel_errors(channels: Array[Dictionary]) -> PackedStringArray:
 					var pose: Variant = row[index]
 					var at := "%s/%s/%s/%d" % [label,clip,direction,index]
 					match pose_kind(pose):
-						Pose.INVALID: errors.append(at+": not a frame, an empty pose or a source")
+						Pose.INVALID: errors.append(at+": not a frame, an empty pose, a source or a strip's cell")
 						Pose.SOURCE:
 							var source := pose_source(pose,direction)
 							var target: Variant = poses.get(source[0],{}).get(source[1])

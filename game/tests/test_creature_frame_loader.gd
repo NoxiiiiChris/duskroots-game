@@ -7,8 +7,9 @@ extends SceneTree
 ## The rule for every creature (user 2026-10-13): a library comes through a
 ## request. A class's own build on the main thread is noted, a root no
 ## request named is kept as unannounced; a cave's plan names every kind's
-## library and its fling's; an Ancient's and an Elemental's library is
-## built whole by the loader's builder (every ground set, every layer); and
+## library and its fling's; an Ancient's library is built whole by its
+## builder (every ground set, every layer), an Elemental's by the one builder
+## (every channel); and
 ## no script outside the known builders makes sprite frames of its own.
 ## Since 2026-10-15 every request names its owner and a library has one
 ## lifetime (CreatureLibraries): kept while owned, released after the grace;
@@ -24,7 +25,7 @@ const ROOTS: Array[String] = [Moosling.DATA_ROOT,Fadenfuchs.DATA_ROOT,Fadenfuchs
 ## belongs in one of these, or here with its request path. The loader and the
 ## director only hand a class's builder on (`false`, like the shared makers).
 const BUILDERS := {"res://scripts/entities/creature/creature.gd":true,"res://scripts/entities/ancients/ancient_look.gd":true,
-	"res://scripts/entities/elementals/elemental_piece.gd":true,"res://scripts/presentation/sprite_animation_system.gd":false,
+	"res://scripts/presentation/sprite_animation_system.gd":false,
 	"res://scripts/assets/asset_loader.gd":false,"res://scripts/entities/mobs/creature_frame_loader.gd":false,
 	"res://scripts/entities/mobs/mob_director.gd":false,"res://scripts/presentation/creature_look/creature_library_builder.gd":true}
 ## What makes sprite frames: the shared makers, a class's own builder called,
@@ -76,12 +77,37 @@ func guard(loader: CreatureFrameLoader) -> void:
 		for root: String in FragmentSpawner.roots(kind): named = named and needed.count(root)==1
 	check(named and needed.has("res://assets/runtime/creatures/erzknacker_splinter/v1/") and needed.has("res://assets/runtime/creatures/hohlspinne_lump/v1/"),"a cave's plan names each kind's library and its fling's once (%d)" % needed.size())
 
-## An Ancient's and an Elemental's library: its strips exist, the loader's
-## builder makes all of it, and a figure then builds nothing.
+## An Elemental's library (package 6): the loader names each of its strips
+## once and every one exists, the one builder makes every channel (the body,
+## its effects in their default ground set, each hand's layer) with every
+## clip in every direction it has, and a figure then builds nothing.
+func elementals() -> void:
+	for element: String in ElementalActor.VERSIONS:
+		var root := ElementalActor.data_root(element)
+		if not Creature.library_exists(root): continue
+		var paths := CreatureFrameLoader.frame_paths(root)
+		check(not paths.is_empty() and Array(paths).all(func(path: String) -> bool: return path.begins_with(root) and ResourceLoader.exists(path))
+			and Array(paths).all(func(path: String) -> bool: return paths.count(path)==1),root+": its strips are named once each and exist (%d)" % paths.size())
+		var built := CreatureLibraryBuilder.build_library(root)
+		var data: Dictionary = built.data
+		check(LookContract.loaded(built),root+": the one builder shows it (%s)" % ", ".join(built.get("errors",PackedStringArray())))
+		if not LookContract.loaded(built): continue
+		var wanted := {"body":(data.body as Dictionary).size()*(data.directions as Array).size(),"fx":(data.fx.clips as Dictionary).size()*(data.directions as Array).size()}
+		for layer: String in data.layers.names:
+			wanted[layer] = 0
+			for clip: String in data.layers.frames: wanted[layer] += (data.layers.frames[clip].get(layer,{}) as Dictionary).size()
+		var counts := {}
+		for channel: String in wanted: counts[channel] = (built.channel_frames[channel] as SpriteFrames).get_animation_names().size() if built.channel_frames.get(channel) is SpriteFrames else -1
+		check(counts==wanted,root+": every channel holds its clips in every direction (%s, wanted %s)" % [str(counts),str(wanted)])
+		Creature.adopt_library(root,built)
+		check(Creature.library_of(root)==built and not CreatureFrameLoader.unannounced.has(root),root+": a figure takes the adopted library and builds nothing itself")
+		Creature._drop(root)
+
+## An Ancient's library: its strips exist, the loader's builder makes all of
+## it, and a figure then builds nothing.
 func figures() -> void:
 	var roots := {}
 	for id: String in AncientActor.VERSIONS: roots[AncientActor.data_root(id)] = AncientActor.SCHEMA
-	for element: String in ElementalActor.VERSIONS: roots[ElementalActor.data_root(element)] = ElementalActor.SCHEMA
 	for root: String in roots:
 		if not FileAccess.file_exists(root+"library.json"): continue
 		var paths := AncientLook.strip_paths(root)
@@ -110,9 +136,7 @@ func figures() -> void:
 			root+": the base loads no strip of a further ground set (%d strips)" % base.size())
 		AncientLook.adopt_library(root,built)
 		var held := AncientLook.library(root,int(roots[root]))
-		var shown := true
-		for layer: String in layers: shown = shown and ElementalPiece._frames_of(root,data,layer)==built.layers[layer]
-		check(held==built and shown and not CreatureFrameLoader.unannounced.has(root),root+": a figure takes the adopted library and builds nothing itself")
+		check(held==built and not CreatureFrameLoader.unannounced.has(root),root+": a figure takes the adopted library and builds nothing itself")
 		# A figure that spawned past the loader holds the body alone and builds
 		# each ground set where it first stands: both are noted, and a library
 		# built ahead completes the one held.
@@ -521,6 +545,7 @@ func run() -> void:
 		check(CreatureFrameLoader.frame_paths_of(named_root,parsed)==CreatureFrameLoader.frame_paths(named_root),named_root+": the paths from the loaded data are the file's")
 	guard(loader)
 	figures()
+	elementals()
 	sources()
 	await lifetime()
 	await parking()

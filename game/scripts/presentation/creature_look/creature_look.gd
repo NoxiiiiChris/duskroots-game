@@ -25,6 +25,10 @@ const EFFECT_UNIFORM := "effect_origin"
 
 var profile: CreatureLookProfile
 var style := CreatureLookStyle.new()
+## The channel of the export it shows (LookContract: the body, an effects or
+## a layer channel), set before `bind`: a figure of several sprites holds a
+## look per channel (package 6, the Elementals).
+var channel := LookContract.BODY
 var library: Dictionary = {}
 var sprite: AnimatedSprite3D
 ## The body's material chain, head first (never shared with another individual).
@@ -40,6 +44,8 @@ var _noted := {}
 ## Animation -> the effect coordinates of its poses (LookContract.effect_origin).
 var _effects := {}
 var _shown_tint: Variant = null
+## The bound library's entry of its channel (_channel).
+var _bound := {}
 
 func _init(with_profile: CreatureLookProfile) -> void:
 	profile = with_profile
@@ -51,10 +57,14 @@ func _init(with_profile: CreatureLookProfile) -> void:
 func bind(owner: Node3D, on_sprite: AnimatedSprite3D, with_library: Dictionary, pixel_size: float, depth_radius: float, shadow_size: Vector2 = Vector2.ZERO) -> bool:
 	sprite = on_sprite
 	library = with_library
+	_bound = {}
 	if not LookContract.loaded(library):
 		_note("library","CreatureLook: the library of %s cannot be shown (%s)" % [_name(owner),", ".join(library.get("errors",PackedStringArray()))])
 		return false
-	_own_frames = library.frames
+	_own_frames = _frames_of(library)
+	if _own_frames==null:
+		_note("channel","CreatureLook: the library of %s has no channel %s" % [_name(owner),channel])
+		return false
 	sprite.sprite_frames = _own_frames
 	sprite.pixel_size = pixel_size
 	sprite.scale = CardinalFacing.UPRIGHT_SCALE
@@ -63,6 +73,7 @@ func bind(owner: Node3D, on_sprite: AnimatedSprite3D, with_library: Dictionary, 
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.alpha_cut = profile.alpha_cut
 	if not profile.shaded: sprite.shaded = false
+	if not profile.casts_shadow: sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	passes = profile.materials(library.data,depth_radius)
 	# A sheet's frame only on a chain whose every pass reads it (fails closed).
 	if int(library.get("backend",LookContract.Backend.FRAMES))==LookContract.Backend.SHEETS:
@@ -73,7 +84,7 @@ func bind(owner: Node3D, on_sprite: AnimatedSprite3D, with_library: Dictionary, 
 	style.apply(passes)
 	sprite.material_override = passes[0]
 	if profile.anchor!=null:
-		sprite.offset = Vector2(-float(profile.anchor.x),-(float(library.data.frame_size[1])-float(profile.anchor.y)))
+		sprite.offset = Vector2(-float(profile.anchor.x),-(float(_canvas()[1])-float(profile.anchor.y)))
 	if sprite.get_parent()==null: owner.add_child(sprite)
 	if profile.sun_shadow:
 		sun_shadow = SpriteSunShadow.attach(sprite)
@@ -90,14 +101,24 @@ func bind(owner: Node3D, on_sprite: AnimatedSprite3D, with_library: Dictionary, 
 ## shadow follow; the tint and the ground set when they changed. A channel
 ## the export does not have is missing: nothing happens.
 func present(state: CreatureLookState) -> void:
-	if sprite==null or state.channel!=LookContract.BODY: return
+	if sprite==null or state.channel!=channel: return
 	sprite.position.y = state.lift
+	for index in range(mini(state.pass_values.size(),passes.size())):
+		for uniform_name: String in state.pass_values[index]: passes[index].set_shader_parameter(uniform_name,state.pass_values[index][uniform_name])
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(maxf(0.0,sprite.position.y))
 	if state.tint!=null and state.tint!=_shown_tint:
 		_shown_tint = state.tint
 		restyle_tint(state.tint)
 	if state.ground!=ground or (ground!=LookContract.OWN_GROUND and not _ground_sets.has(ground)): _show_ground(state.ground)
+
+## World metres a figure's picture stands higher for `up` metres more in its
+## picture (its sprites are rendered at a flatter angle than the game looks
+## at them; library.json camera_elevation_deg): an Elemental's free hand, a
+## thrown splinter.
+static func picture_rise(data: Dictionary, up: float) -> float:
+	var rows := up*cos(deg_to_rad(float(data.camera_elevation_deg)))/float(data.pixel_size)
+	return CardinalFacing.upright_metres(rows,float(data.pixel_size))
 
 ## Sets the tint and applies the whole style.
 func restyle_tint(tint: Color) -> void:
@@ -112,9 +133,9 @@ func restyle() -> void:
 ## (library.json pivot_by_direction, else pivot), its feet on the ground.
 func pivot(facing: String) -> void:
 	if sprite==null or profile.anchor!=null: return
-	var data: Dictionary = library.data
-	var point: Array = data.get("pivot_by_direction",{}).get(facing,data.pivot)
-	sprite.offset = Vector2(-float(point[0]),-(float(data.frame_size[1])-float(point[1])))
+	var bound := _channel()
+	var point: Array = bound.get("pivot_by_direction",{}).get(facing,bound.get("pivot",library.data.get("pivot",[0,0])))
+	sprite.offset = Vector2(-float(point[0]),-(float(_canvas()[1])-float(point[1])))
 
 ## The owner holds the ground set `set_name` for this look (loaded and owned
 ## by the owner); it is shown at a present that asks for it.
@@ -164,8 +185,10 @@ func rebind(with_library: Dictionary, with_profile: CreatureLookProfile = null, 
 			if not errors.is_empty():
 				_note("chain","CreatureLook: %s cannot show its sheets (%s)" % [_name(sprite.get_parent()),", ".join(errors)])
 				return false
+	if _frames_of(with_library)==null: return false
 	library = with_library
-	_own_frames = library.frames
+	_bound = {}
+	_own_frames = _frames_of(library)
 	ground = LookContract.OWN_GROUND
 	sprite.sprite_frames = _own_frames
 	if with_profile!=null:
@@ -196,7 +219,7 @@ func release() -> void:
 ## Hands the frame's effect coordinates to the passes that take them.
 func _follow_effects() -> void:
 	_unfollow_effects()
-	_effects = library.get("effects",{}).get(LookContract.BODY,{})
+	_effects = library.get("effects",{}).get(channel,{})
 	if _effects.is_empty():
 		# A library without coordinates leaves none of the one before behind.
 		for material: ShaderMaterial in passes:
@@ -217,6 +240,24 @@ func _hand_effects() -> void:
 	var origin: Variant = origins[sprite.frame] if sprite.frame<origins.size() else null
 	for material: ShaderMaterial in passes:
 		if FrameReader.takes(material.shader,EFFECT_UNIFORM): material.set_shader_parameter(EFFECT_UNIFORM,origin)
+
+## The frames of its channel in a load result (null: the export has none).
+func _frames_of(result: Dictionary) -> SpriteFrames:
+	if channel==LookContract.BODY: return result.get("frames") as SpriteFrames
+	return (result.get("channel_frames",{}) as Dictionary).get(channel) as SpriteFrames
+
+## Its channel's entry in the bound library (LookContract.channel), kept
+## at each bind (`pivot` runs every present), and its canvas.
+func _channel() -> Dictionary:
+	if _bound.is_empty():
+		var channels: Array[Dictionary] = []
+		channels.assign(library.get("channels",[]))
+		_bound = LookContract.channel(channels,channel)
+	return _bound
+
+func _canvas() -> Array:
+	var bound := _channel()
+	return bound.canvas if bound.get("canvas") is Array else library.data.frame_size
 
 func _note(key: String, message: String) -> void:
 	if _noted.has(key): return

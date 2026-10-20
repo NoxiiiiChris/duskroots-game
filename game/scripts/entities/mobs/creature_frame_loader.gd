@@ -98,8 +98,9 @@ static func frame_paths_of(root: String, data: Dictionary, backend: int = -1) ->
 	var paths := PackedStringArray()
 	var chosen: int = LookContract.backend(root,data) if backend<0 else backend
 	if chosen==LookContract.Backend.SHEETS: return CreatureSheets.page_paths(root,CreatureSheets.table(root,data,false))
-	# An export in the look contract's own format names its frames in its channels.
-	if data.get("channels") is Array: return LookContract.frame_paths(LookContract.channels_of(root,data))
+	# An export in the look contract's own format, or a layered one of strips,
+	# names its frames (each strip once) in its channels.
+	if data.get("channels") is Array or LookContract.layered(data): return LookContract.frame_paths(LookContract.channels_of(root,data))
 	if not data.get("timing_ms") is Dictionary or not data.get("directions") is Array: return paths
 	for clip: String in data.timing_ms:
 		var durations: Variant = data.timing_ms[clip]
