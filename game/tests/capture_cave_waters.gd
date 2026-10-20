@@ -31,6 +31,8 @@ const SPRING_CELLS := 2
 const REVIEW_LIFT := 5.0
 const REVIEW_RANGE := 16.0
 const NO_CELL := Vector2i(2147483647,2147483647)
+## Frames a far stand waits for its chunk at most.
+const RESIDENT_FRAMES := 1200
 ## A stand behind the liquid scores past every one in front of it.
 const FAR_SCORE := 1000.0
 const OTHER := "other"
@@ -244,7 +246,15 @@ func _stand_cell(cell: Vector2i) -> bool:
 		print("no dry floor to stand on")
 		return false
 	var column := TerrainEdits.column_at((float(cell.x)+0.5)*CaveLayout.CELL,(float(cell.y)+0.5)*CaveLayout.CELL)
-	# Twice: the first stand loads the ground round it, the second stands on it.
+	# The ground under the stand is resident first (a far jump: the runtime
+	# reads settled before it has asked for the chunks round it).
+	var at := Vector3((float(cell.x)+0.5)*CaveLayout.CELL,0.0,(float(cell.y)+0.5)*CaveLayout.CELL)
+	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(at))
+	for frame in range(RESIDENT_FRAMES):
+		if world.terrain.has(key): break
+		app.player.position = Vector3(at.x,app.player.position.y,at.z)
+		world.set_focus(app.player.position)
+		await process_frame
 	await _stand(column,world.authority.height(column))
 	await _stand(column,world.authority.height(column))
 	return true
