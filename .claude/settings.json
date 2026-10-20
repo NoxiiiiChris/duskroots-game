@@ -15,9 +15,20 @@
     ]
   },
   "extraKnownMarketplaces": {
-    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail" } }
+    "ponytail-pinned": {
+      "source": {
+        "source": "settings",
+        "name": "ponytail-pinned",
+        "plugins": [
+          {
+            "name": "ponytail",
+            "source": { "source": "github", "repo": "DietrichGebert/ponytail", "sha": "09c434ab73ca43761c5d8b0c5d341926c2fba710" }
+          }
+        ]
+      }
+    }
   },
   "enabledPlugins": {
-    "ponytail@ponytail": true
+    "ponytail@ponytail-pinned": true
   }
 }
