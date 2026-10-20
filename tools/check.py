@@ -335,6 +335,9 @@ commands = [
     # mesh from the cache, a row equal to a fresh one; an entry that does not
     # fit fails closed into the mesher; the budget's order and lifetime.
     ('chunk-cache-tests', ['--headless', '--script', 'res://tests/test_chunk_cache.gd']),
+    # A resident chunk's memory (plan item 3b): a built, swapped or re-cast
+    # chunk keeps its mesher's pieces alone, never the merged copy.
+    ('resident-chunk-memory-tests', ['--headless', '--script', 'res://tests/test_resident_chunk_memory.gd']),
     ('stream-cache-tests', ['--headless', '--script', 'res://tests/test_stream_caches.gd']),
     ('world-generation-config-tests', ['--headless', '--script', 'res://tests/test_world_generation_config.gd']),
     ('spawn-search-tests', ['--headless', '--script', 'res://tests/test_spawn_search.gd']),
