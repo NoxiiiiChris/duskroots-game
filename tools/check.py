@@ -297,6 +297,9 @@ commands = [
     # and undo / redo of building checked on the state a step leaves.
     ('build-space-tests', ['--headless', '--script', 'res://tests/test_build_space.gd']),
     ('build-undo-tests', ['--headless', '--script', 'res://tests/test_build_undo.gd']),
+    # Block shapes (stair step, slope): plate flags, the region codec's
+    # version 3, the plates op and cuts, the shapes' boxes and wedge.
+    ('build-shape-tests', ['--headless', '--script', 'res://tests/test_build_shapes.gd']),
     # A4.8 underground water and lava: the water model walks the tunnels'
     # hollows (joins by air, a lake's and a stream's water in a corridor, a
     # dip and a bump, sealed tunnels dry, either order equals a reload), the

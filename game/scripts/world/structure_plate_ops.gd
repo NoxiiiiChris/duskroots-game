@@ -13,12 +13,15 @@ func plates(intent: Dictionary, feet: Vector3) -> Dictionary:
 	var index := MaterialRegistry.index_of(material)
 	var soft := str(intent.get("style","hard"))=="soft"
 	var wanted := {}
+	# A block shape and its direction per column (A4.8 part 8): Vector2i(shape, dir).
+	var shapes := {}
 	var order: Array[Vector2i] = []
 	var skipped := ""
 	for entry: Array in intent.cells:
 		var column := Vector2i(int(entry[0]),int(entry[1]))
 		var bottom := int(entry[2])
 		var thickness := int(entry[3])
+		var shape := Vector2i(int(entry[4]),int(entry[5])) if entry.size()==6 else Vector2i(StructureLayer.SHAPE_NONE,0)
 		if wanted.has(column): continue
 		if not auth.in_reach(feet,column): return StructureAuthority.reject("range")
 		if auth.stale(intent,column): return StructureAuthority.reject("stale")
@@ -30,6 +33,7 @@ func plates(intent: Dictionary, feet: Vector3) -> Dictionary:
 			skipped = "occupied_structure"
 			continue
 		wanted[column] = Vector2i(bottom,thickness)
+		shapes[column] = shape
 		order.append(column)
 	var supported := _supported(wanted)
 	var cells: Array[Vector2i] = []
@@ -57,7 +61,8 @@ func plates(intent: Dictionary, feet: Vector3) -> Dictionary:
 	var keys := []
 	for column: Vector2i in built:
 		var slab: Vector2i = wanted[column]
-		auth.layer.put_plate(column,slab.x,StructureLayer.make_plate(index,slab.y,next,soft),next)
+		var shape: Vector2i = shapes[column]
+		auth.layer.put_plate(column,slab.x,StructureLayer.make_plate(index,slab.y,next,soft,shape.x,shape.y),next)
 		keys.append(Vector3i(column.x,slab.x,column.y))
 	auth.terrain.edits.revision = maxi(auth.terrain.edits.revision,next)
 	return auth.accept(next,{"plates":keys,"costs":{material:cost},"partial":built.size()<order.size(),"skipped":skipped})
@@ -159,14 +164,16 @@ func carve(intent: Dictionary, feet: Vector3) -> Dictionary:
 		var to: int = cut[3]
 		var value := auth.layer.remove_plate(column,bottom,next)
 		keys.append(Vector3i(column.x,bottom,column.y))
-		if from>bottom: auth.layer.put_plate(column,bottom,Vector4i(value.x,from-bottom,value.z,value.w),next)
+		# A shaped block cut or swapped in part leaves plain plates (A4.8 part 8).
+		var flags := value.w if from==bottom and to==bottom+value.y else StructureLayer.unshaped(value).w
+		if from>bottom: auth.layer.put_plate(column,bottom,Vector4i(value.x,from-bottom,value.z,flags),next)
 		if not swap.is_empty():
 			# The new steps are built: same group and look, no longer natural.
 			var index := MaterialRegistry.index_of(swap)
-			auth.layer.put_plate(column,from,Vector4i(index,to-from,value.z,value.w&~StructureLayer.FLAG_NATURAL),next)
+			auth.layer.put_plate(column,from,Vector4i(index,to-from,value.z,flags&~StructureLayer.FLAG_NATURAL),next)
 			if from>bottom: keys.append(Vector3i(column.x,from,column.y))
 		if to<bottom+value.y:
-			auth.layer.put_plate(column,to,Vector4i(value.x,bottom+value.y-to,value.z,value.w),next)
+			auth.layer.put_plate(column,to,Vector4i(value.x,bottom+value.y-to,value.z,flags),next)
 			keys.append(Vector3i(column.x,to,column.y))
 	auth.terrain.edits.revision = maxi(auth.terrain.edits.revision,next)
 	auth.credit.call(actor,gains)

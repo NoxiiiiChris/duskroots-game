@@ -21,6 +21,10 @@ func build(boxes: StructureBoxes, body: StaticBody3D, plates: Dictionary, layer:
 	var spans := {}
 	var rows := {}
 	for key: Vector3i in plates:
+		# Stair steps and slopes have bodies of their own (A4.8 part 8).
+		if StructureLayer.shape_of(plates[key])!=StructureLayer.SHAPE_NONE:
+			_shaped_body(boxes,body,key,plates[key])
+			continue
 		var span := _visible_span(layer,key,spans)
 		var row := Vector3i(key.z,span.x,span.y-span.x)
 		if not rows.has(row): rows[row] = []
@@ -44,6 +48,9 @@ func build(boxes: StructureBoxes, body: StaticBody3D, plates: Dictionary, layer:
 			StructureBoxes.collide(body,low,high)
 			start = x
 			last = x
+
+## A stair step's riser stands this far along its cell (unit cell).
+const STAIR_SPLIT := 0.5
 
 ## Unit-cell corners in outline order; side k runs from corner k - 1 to k.
 const CORNERS := [Vector2(1,0),Vector2(1,1),Vector2(0,1),Vector2(0,0)]
@@ -77,6 +84,8 @@ func _plate_body(boxes: StructureBoxes, layer: StructureLayer, key: Vector3i, va
 		var taken: Array[Vector2i] = []
 		var meets := false
 		for bottom: int in layer.plate_levels(other):
+			# A shaped block covers no neighbour's side and meets no top.
+			if StructureLayer.shape_of(layer.plate(other,bottom))!=StructureLayer.SHAPE_NONE: continue
 			var near := _drawn(layer,Vector3i(other.x,bottom,other.y),spans)
 			if near.y>near.x: taken.append(near)
 			if near.y==top: meets = true
@@ -190,3 +199,74 @@ func _drawn(layer: StructureLayer, key: Vector3i, spans: Dictionary) -> Vector2i
 	var span := _visible_span(layer,key,spans)
 	var limit := view.cutaway.cut_top(Vector2i(key.x,key.z))
 	return Vector2i(span.x,mini(span.y,limit))
+
+## A stair step or a slope (A4.8 part 8, build-rework.md §2.3, §2.9): faces
+## and collision of its own, kept out of the slab rows and its neighbours'
+## cover. Drawn only while the home cutaway leaves it whole; collision stays.
+func _shaped_body(boxes: StructureBoxes, body: StaticBody3D, key: Vector3i, value: Vector4i) -> void:
+	var id := MaterialRegistry.id_of(value.x)
+	var top_key := "top:"+id
+	var side_key := "side:"+id
+	var drawn := view.cutaway.cut_top(Vector2i(key.x,key.z))>=key.y+value.y
+	if StructureLayer.shape_of(value)==StructureLayer.SHAPE_STAIR:
+		for part: AABB in stair_boxes(key,value):
+			if drawn: boxes.box(part.position,part.end,top_key,side_key)
+			StructureBoxes.collide(body,part.position,part.end)
+		return
+	StructureBoxes.collide_hull(body,slope_points(key,value))
+	if not drawn: return
+	for face: Array in slope_faces(key,value):
+		var points: Array[Vector3] = []
+		points.assign(face[0])
+		boxes.face(top_key if face[2] else side_key,points,face[1])
+
+## The two boxes of a stair step: the low half (half the block) on the side
+## away from its rise, the high half (the whole block) toward it.
+static func stair_boxes(key: Vector3i, value: Vector4i) -> Array[AABB]:
+	var corner := Vector3(key.x*COLUMN,key.y*STEP,key.z*COLUMN)
+	var rise := StructureLayer.dir_of(value)
+	var full := value.y*STEP
+	var result: Array[AABB] = []
+	for part: Vector3 in [Vector3(0.0,STAIR_SPLIT,full*0.5),Vector3(STAIR_SPLIT,1.0,full)]:
+		var a := _cell_point(corner,rise,part.x,0.0,0.0)
+		var b := _cell_point(corner,rise,part.y,1.0,part.z)
+		var low := Vector3(minf(a.x,b.x),minf(a.y,b.y),minf(a.z,b.z))
+		var high := Vector3(maxf(a.x,b.x),maxf(a.y,b.y),maxf(a.z,b.z))
+		result.append(AABB(low,high-low))
+	return result
+
+## The six corners of a slope rising toward its direction: the bottom (the
+## low edge, then the high edge) and the high edge's top.
+static func slope_points(key: Vector3i, value: Vector4i) -> PackedVector3Array:
+	var corner := Vector3(key.x*COLUMN,key.y*STEP,key.z*COLUMN)
+	var rise := StructureLayer.dir_of(value)
+	var full := value.y*STEP
+	return PackedVector3Array([_cell_point(corner,rise,0.0,0.0,0.0),_cell_point(corner,rise,0.0,1.0,0.0),
+		_cell_point(corner,rise,1.0,1.0,0.0),_cell_point(corner,rise,1.0,0.0,0.0),
+		_cell_point(corner,rise,1.0,1.0,full),_cell_point(corner,rise,1.0,0.0,full)])
+
+## The faces of a slope: [points, outward normal, true for its top]. The
+## points are wound as Godot's front faces (clockwise seen from outside, as
+## StructureBoxes' boxes are): a face wound the other way is a back face, and
+## the renderer turns its lighting normal inward (Codex 2026-10-18).
+static func slope_faces(key: Vector3i, value: Vector4i) -> Array:
+	var wedge := slope_points(key,value)
+	var dir: Vector2i = StructureLayer.DIRS[StructureLayer.dir_of(value)]
+	var across: Vector2i = StructureLayer.DIRS[(StructureLayer.dir_of(value)+1)%4]
+	var rise := value.y*STEP/COLUMN
+	return [[[wedge[0],wedge[5],wedge[4],wedge[1]],Vector3(-dir.x*rise,1.0,-dir.y*rise).normalized(),true],
+		[[wedge[3],wedge[2],wedge[4],wedge[5]],Vector3(dir.x,0.0,dir.y),false],
+		[[wedge[0],wedge[3],wedge[5]],Vector3(-across.x,0.0,-across.y),false],
+		[[wedge[1],wedge[4],wedge[2]],Vector3(across.x,0.0,across.y),false],
+		[[wedge[0],wedge[1],wedge[2],wedge[3]],Vector3.DOWN,false]]
+
+## A point of a block's cell given along its rise (u: 0 the low side, 1 the
+## high side) and across it (v), at height `y` over its bottom.
+static func _cell_point(corner: Vector3, rise: int, u: float, v: float, y: float) -> Vector3:
+	var at: Vector2
+	match rise:
+		0: at = Vector2(u,v)
+		1: at = Vector2(1.0-v,u)
+		2: at = Vector2(1.0-u,1.0-v)
+		_: at = Vector2(v,1.0-u)
+	return corner+Vector3(at.x*COLUMN,y,at.y*COLUMN)

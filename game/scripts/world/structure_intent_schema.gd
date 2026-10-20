@@ -50,7 +50,13 @@ static func check(intent: Variant) -> String:
 			if intent.has("style") and not intent.style in ["soft","hard"]: return "invalid"
 			if typeof(intent.cells)!=TYPE_ARRAY or (intent.cells as Array).is_empty() or (intent.cells as Array).size()>StructureAuthority.MAX_CELLS: return "invalid"
 			for entry: Variant in intent.cells:
-				if not _ints(entry,4) or int(entry[3])<1 or int(entry[3])>StructureLayer.MAX_THICKNESS: return "invalid"
+				# [x, z, bottom, thickness] or with a block shape and its
+				# direction (A4.8 part 8): [..., shape, dir], hard only.
+				if not (_ints(entry,4) or _ints(entry,6)) or int(entry[3])<1 or int(entry[3])>StructureLayer.MAX_THICKNESS: return "invalid"
+				if (entry as Array).size()==6:
+					var shape := int(entry[4])
+					if not shape in StructureLayer.SHAPES or int(entry[5])<0 or int(entry[5])>=StructureLayer.DIRS.size(): return "invalid"
+					if shape!=StructureLayer.SHAPE_NONE and (int(entry[3])!=StructureLayer.SHAPE_THICKNESS or str(intent.get("style","hard"))=="soft"): return "invalid"
 		"cut","swap":
 			if intent.op=="swap" and not MaterialRegistry.buildable(intent.material): return "invalid"
 			if typeof(intent.cells)!=TYPE_ARRAY or (intent.cells as Array).is_empty() or (intent.cells as Array).size()>StructureAuthority.MAX_CELLS: return "invalid"
