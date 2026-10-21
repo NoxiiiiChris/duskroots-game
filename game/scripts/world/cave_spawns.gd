@@ -47,6 +47,8 @@ const ARRIVAL_ROOM := 0
 ## radius (the rock's lobes) and this far above and below its floor (m).
 const SHELTER_REACH := 1.0+CaveLayout.WOBBLE
 const SHELTER_RISE := 3.0
+## No dry floor for a spawn (dry_spot).
+const NO_SPOT := Vector2(INF,INF)
 
 ## The spawns of the cave `finds` belongs to: [{spawn_id, kind, x, z (m),
 ## room, storey, rng, count (a swarm's moths, else 1), find (the key of the
@@ -86,18 +88,23 @@ static func plan(seed: WorldSeed, finds: CaveFinds) -> Array[Dictionary]:
 			match kind:
 				KIESELMOLCH:
 					if rooms.is_empty(): continue
-					var room_index: int = rooms.pop_at(roll%rooms.size())
+					var dry: Array = rooms.filter(func(room_index: int) -> bool: return dry_middle(layout,room_index))
+					var choice: Array = dry if not dry.is_empty() else rooms
+					var room_index: int = choice[roll%choice.size()]
+					rooms.erase(room_index)
 					var room: Dictionary = layout.rooms[room_index]
-					_site(spawn,(room.centre as Vector2)+Vector2.from_angle(angle)*float(room.radius)*share,room_index,int(room.storey))
+					if not _site(spawn,(room.centre as Vector2)+Vector2.from_angle(angle)*float(room.radius)*share,room_index,int(room.storey),layout): continue
 				SLIME:
 					if slime_rooms.is_empty(): continue
 					var free: Array = slime_rooms.filter(func(room_index: int) -> bool: return rooms.has(room_index))
 					var pool: Array = free if not free.is_empty() else slime_rooms
+					var dry: Array = pool.filter(func(room_index: int) -> bool: return dry_middle(layout,room_index))
+					if not dry.is_empty(): pool = dry
 					var room_index: int = pool[roll%pool.size()]
 					slime_rooms.erase(room_index)
 					var room: Dictionary = layout.rooms[room_index]
 					spawn.digest = seed.domain_hash("cave-slimes",str(spawn.spawn_id))
-					_site(spawn,(room.centre as Vector2)+Vector2.from_angle(angle)*float(room.radius)*share,room_index,int(room.storey))
+					if not _site(spawn,(room.centre as Vector2)+Vector2.from_angle(angle)*float(room.radius)*share,room_index,int(room.storey),layout): continue
 				ERZKNACKER:
 					if veins.is_empty(): continue
 					var vein: Dictionary = veins.pop_at(roll%veins.size())
@@ -171,11 +178,48 @@ static func settle(plan: Array[Dictionary], left: Array, chamber := -1) -> Array
 		result.append(moved)
 	return result
 
-static func _site(spawn: Dictionary, at: Vector2, room: int, storey: int) -> void:
-	spawn["x"] = at.x
-	spawn["z"] = at.y
+## A spawn's site at `at` (m); with `layout` moved off a liquid's reach
+## (dry_spot), false where its room has no dry floor (the spawn is left
+## out). An Erzknacker's stands in its vein's cell, which is dry (CaveFinds),
+## as do a Hohlspinne's wall and thread spots and a swarm's find.
+static func _site(spawn: Dictionary, at: Vector2, room: int, storey: int, layout: CaveLayout = null) -> bool:
+	var dry := at if layout==null else dry_spot(layout,at,room)
+	if not dry.is_finite(): return false
+	spawn["x"] = dry.x
+	spawn["z"] = dry.y
 	spawn["room"] = room
 	spawn["storey"] = storey
+	return true
+
+## Whether room `index` has dry floor within ROOM_SHARE of its radius round
+## its middle (no lake, stream or lava there; CaveWaters.wet).
+static func dry_middle(layout: CaveLayout, index: int) -> bool:
+	return layout.waters==null or dry_spot(layout,layout.rooms[index].centre,index).is_finite()
+
+## `at` (m), or where a liquid may reach it (CaveWaters.wet) the middle of
+## the nearest dry cell on the floor of room `room` within ROOM_SHARE of its
+## radius round its middle (the first in row order on a tie), so no creature
+## stands in a lake or the lava and a group stays near the middle; NO_SPOT
+## without one.
+static func dry_spot(layout: CaveLayout, at: Vector2, room: int) -> Vector2:
+	var waters := layout.waters
+	if waters==null or not waters.wet_at(at): return at
+	if room<0 or room>=layout.rooms.size(): return NO_SPOT
+	var hall: Dictionary = layout.rooms[room]
+	var reach := float(hall.radius)*(1.0+CaveLayout.WOBBLE)
+	var low := CaveLayout.cell_at((hall.centre as Vector2)-Vector2(reach,reach))
+	var high := CaveLayout.cell_at((hall.centre as Vector2)+Vector2(reach,reach))
+	var best := NO_SPOT
+	var nearest := INF
+	for y in range(low.y,high.y+1):
+		for x in range(low.x,high.x+1):
+			if not layout.carved(x,y) or layout.level(x,y)!=int(hall.level) or waters.wet(Vector2i(x,y)): continue
+			var middle := (Vector2(x,y)+Vector2(0.5,0.5))*CaveLayout.CELL
+			if middle.distance_to(hall.centre)>float(hall.radius)*ROOM_SHARE: continue
+			if middle.distance_to(at)<nearest:
+				nearest = middle.distance_to(at)
+				best = middle
+	return best
 
 static func chunk_of(spawn: Dictionary) -> Vector2i:
 	return Vector2i(floori(float(spawn.x)/ChunkRuntimeCoordinator.CHUNK_METRES),floori(float(spawn.z)/ChunkRuntimeCoordinator.CHUNK_METRES))

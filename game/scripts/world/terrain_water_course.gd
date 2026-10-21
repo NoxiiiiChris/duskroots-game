@@ -349,9 +349,9 @@ func _own_lake(column: Vector3i) -> bool:
 ## if the lava were not there and the lava ends on it), its own trace below
 ## the diversion (never its cells above it), a generator stream of its liquid
 ## in that stream's bed (never a basin's cell, nor a cell the edits
-## touched), or the other liquid where it still flows (its dried bed is
-## ground like any other). In a hollow only the other liquid ends it (no
-## lake, stream or trace lies there).
+## touched, TerrainWater.touched_trace), or the other liquid where it still
+## flows (its dried bed is ground like any other). In a hollow only the
+## other liquid ends it (no lake, stream or trace lies there).
 func _ends(column: Vector3i, ground: int) -> String:
 	if TerrainWaterPlaces.lake(water,column)!=NO_WATER: return END_MEET if lava else END_MOUTH
 	if lava:
@@ -363,7 +363,7 @@ func _ends(column: Vector3i, ground: int) -> String:
 	if own.has(cell): return END_REJOIN
 	if upstream.has(cell): return ""
 	var info := field.stream_info(cell.x,cell.y)
-	if info.is_empty() or water.touched(cell) or TerrainStreams.basin_only(info): return ""
+	if info.is_empty() or TerrainStreams.basin_only(info) or water.touched_trace(cell): return ""
 	if info.has("lava")!=lava: return "" if water.dry.has(cell) else END_MEET
 	return END_JOIN if ground<=field.level(cell.x,cell.y) else ""
 

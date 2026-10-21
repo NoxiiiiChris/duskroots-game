@@ -90,6 +90,7 @@ func _travels() -> void:
 	check(tool.dial.refusal().is_empty(),"a roof can be built in the overworld")
 	var overworld_mobs: Node = app.mobs
 	check(spaces.enter(rift),"the player steps into the rift")
+	check(spaces.get("_planning")!=null and spaces.get("_plan")==null,"the key's frame leaves the cave's plan to a worker (CavePlan.Job)")
 	check(spaces.busy() and not app.player.controls_enabled,"the player is held between the spaces")
 	check(app.player.scripted and str(app.player.visual.animation).begins_with(PULL_CLIP),"the rift draws the figure in first (%s)" % app.player.visual.animation)
 	check(is_zero_approx(spaces.darkness()),"the raster waits for the figure")

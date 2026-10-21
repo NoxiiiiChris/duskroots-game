@@ -88,12 +88,15 @@ var exit_along := Vector2.RIGHT
 ## The carved cells' area and the attempt that stood (ATTEMPTS: the fallback).
 var bounds := Rect2i()
 var attempt := 0
+## The cave's lakes, streams and lava (CaveWaters), planned once the layout
+## stands; its lakes' beds are part of the floor (level).
+var waters: CaveWaters
 var _levels := {}
 
 ## The cave of `id` (the rift's id, RiftSites) at `tier`, or null for
 ## arguments no cave can be made of.
 static func create(seed: WorldSeed, id: String, cave_tier: int, of_element: String = "") -> CaveLayout:
-	if seed==null or id.is_empty() or cave_tier<0 or cave_tier>=TIER_COUNT: return null
+	if not can_create(seed,id,cave_tier): return null
 	for roll in range(ATTEMPTS+1):
 		var layout := CaveLayout.new()
 		layout.tier = cave_tier
@@ -105,15 +108,41 @@ static func create(seed: WorldSeed, id: String, cave_tier: int, of_element: Stri
 		if roll==ATTEMPTS: layout._fallback()
 		elif not layout._plan(rng): continue
 		layout._carve(rng)
-		if layout.connected(): return layout
+		if not layout.connected(): continue
+		layout._levels.make_read_only()
+		layout.waters = CaveWaters.create(seed,layout)
+		return layout
 	return null
 
-## The floor level (steps) of a cell: a carved cell's, else the solid rock's.
+## Whether `create` takes these arguments (it is then null only when no roll
+## and not even the fallback walks, which a hall alone always does).
+static func can_create(seed: WorldSeed, id: String, cave_tier: int) -> bool:
+	return seed!=null and not id.is_empty() and cave_tier>=0 and cave_tier<TIER_COUNT
+
+## The floor level (steps) of a cell: a carved cell's (a lake's bed where
+## one lies, CaveWaters), else the solid rock's.
 func level(x: int, y: int) -> int:
+	var own := int(_levels.get(Vector2i(x,y),ROCK_STEPS))
+	return own if waters==null else waters.bed(Vector2i(x,y),own)
+
+## The floor level (steps) of a cell as carved, before the waters.
+func carved_level(x: int, y: int) -> int:
 	return int(_levels.get(Vector2i(x,y),ROCK_STEPS))
 
 func carved(x: int, y: int) -> bool:
 	return _levels.has(Vector2i(x,y))
+
+## The carved cells, in carving order.
+func cells() -> Array:
+	return _levels.keys()
+
+## Carved cell -> its floor as carved (read-only once the layout stands).
+func floors() -> Dictionary:
+	return _levels
+
+## The cell holding a point (m).
+static func cell_at(point: Vector2) -> Vector2i:
+	return Vector2i(floori(point.x/CELL),floori(point.y/CELL))
 
 ## The sides (DIRS) on which a carved cell meets a wall: solid rock, or a
 ## floor at least WALL_STEPS higher. Empty for a cell that is not carved.
