@@ -10,15 +10,20 @@ extends RefCounted
 ## lake's level (open tops, and hollows whose mouth opens onto the lake),
 ## joined into gates (key -> {columns: places, level}), each keyed by its
 ## smallest place so the same terrain gives the same gates (an open top's
-## key names its column, as before tunnels).
+## key names its column, as before tunnels). Each column round the seeds is
+## read once (a lasso chamber's 1,024 seeds share most of their neighbours:
+## 217 ms of Graben's click, 2026-10-20).
 static func near(water: TerrainWater, seeds: Array) -> Dictionary:
-	var levels := {}
+	var round_seeds := {}
 	for column: Vector2i in seeds:
 		for dy in range(-1,2):
-			for dx in range(-1,2):
-				for at: Vector3i in TerrainWaterPlaces.of(water,column+Vector2i(dx,dy)):
-					var level := level_at(water,at)
-					if level!=TerrainEdits.NO_WATER: levels[at] = level
+			for dx in range(-1,2): round_seeds[column+Vector2i(dx,dy)] = true
+	var levels := {}
+	for column: Vector2i in round_seeds:
+		if not beside_lake(water,column): continue
+		for at: Vector3i in TerrainWaterPlaces.of(water,column):
+			var level := level_at(water,at)
+			if level!=TerrainEdits.NO_WATER: levels[at] = level
 	var result := {}
 	var seen := {}
 	var sorted := levels.keys()
@@ -46,6 +51,7 @@ static func near(water: TerrainWater, seeds: Array) -> Dictionary:
 ## lake's columns, a hollow whose mouth opens onto them), else NO_WATER.
 static func level_at(water: TerrainWater, place: Vector3i) -> int:
 	var column := TerrainWaterPlaces.column_of(place)
+	if not beside_lake(water,column): return TerrainEdits.NO_WATER
 	var own := place.z
 	if TerrainWaterPlaces.is_top(place):
 		if not water._changed(column) or water.lake_level(column)!=TerrainEdits.NO_WATER: return TerrainEdits.NO_WATER
@@ -59,6 +65,14 @@ static func level_at(water: TerrainWater, place: Vector3i) -> int:
 		var level := water.lake_level(TerrainWaterPlaces.column_of(next))
 		if level!=TerrainEdits.NO_WATER and own<level: return level
 	return TerrainEdits.NO_WATER
+
+## Whether natural lake water lies on a neighbour (DIRS4) of `column`: the
+## only columns level_at takes a level from (TerrainWater.lake_level of a
+## neighbour's top), so a column without it holds no gate's place.
+static func beside_lake(water: TerrainWater, column: Vector2i) -> bool:
+	for step: Vector2i in TerrainWater.DIRS4:
+		if water.natural.column(column+step).y!=TerrainEdits.NO_WATER: return true
+	return false
 
 ## A lake gate: the lake's water enters its columns at the lake's level.
 static func source(water: TerrainWater, gate: Dictionary) -> Dictionary:
