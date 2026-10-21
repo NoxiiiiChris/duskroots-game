@@ -73,7 +73,8 @@ The particle textures and the registry's particle entries are kept.
    `cloudy` its look.
 4. **Bioluminescence.** Glowing fungi, moss, crystal veins and Ancient traces
    as real lights (no shadows) plus emissive pixels, coloured from palette v2.
-   A light pool keeps the nearest N lights real and the rest emissive only.
+   A light budget keeps the nearest lights real, 8 per terrain chunk
+   (§16.11, 2026-10-21), and the rest emissive only.
    Night becomes islands of light.
 
 ### 16.3 Tier 2: signature effects
@@ -83,8 +84,8 @@ The particle textures and the registry's particle entries are kept.
    never on screen in the iso view.
 6. ~~Real glow only for magic~~, replaced 2026-10-18 (§16.11): **glow for
    magic and light sources** (rift, element cracks, fireflies, crystals,
-   lanterns, lamps, lit windows, fire); the look probe compares the engine
-   glow with a soft halo of its own.
+   lanterns, lamps, lit windows, fire); the look probe picked a soft halo
+   of its own over the engine glow (user 2026-10-18, §16.11).
 7. **One shared wind** (global shader uniform: direction, strength, gusts)
    for props, particles, mist, cloud shadows and water, with visible gusts
    crossing the land. Replaces the unlinked wind concepts and the dead
@@ -298,13 +299,13 @@ superseded and marked there.
 |---|---|
 | Guiding look | **The user's pick in the light lab**: islands of light (lanterns, lit windows), glow on lamps, light shafts with dust, light patterns (blinds at night, leaf dapples by day), mist and ground fog, rain with wet ground and reflections, figures side-lit by lamps, soft gradients, **no vignette**. Reference: *Graytail*'s light shafts with glinting dust, the stripes of blinds, and a lamp's glow and halo in the rain with a stretched wet reflection |
 | Look probe | **A look probe now, the build stays last**: on a branch of its own, never in the game before A8.5, a reference the user approves, first a **forest edge by a lake** (a house with a window, a lantern, at dusk and at night), then a **cave with lava and crystals**, each with its own approval. It carries the comparisons below. This relaxes §16's "nothing earlier" for the probe alone; everything else stays in A8.5 |
-| Glow | **Magic and light sources**: lanterns, lamps, lit windows and fire glow too; replaces §16.3 item 6. The probe compares the engine glow with a soft halo of its own |
+| Glow | **Magic and light sources**: lanterns, lamps, lit windows and fire glow too; replaces §16.3 item 6. The probe compared the engine glow with a soft halo of its own: **the halo** (user 2026-10-18, scene 1 below) |
 | Gradients | **Soft** light radii, mist, shafts, cones, glow, wet sheen, reflection streaks, rain curtains and the lightning's after-image; replaces §16.3 item 8. Sprites and textures stay pixel art, a sprite's own glow bands keep their steps at the world's 100 ms beat, and the rift transitions keep their dithered style (§16.8) |
-| Figures' light | **Normal maps, proved first on the player**: the probe gives the Rifthollow a normal pass rendered from Blender (the pipeline props already ship camera-space normals, `_n.png`); if it convinces, every figure and creature follows in its own package (villagers, mobs, Ancients) with its own approval. Sun, moon and ambient keep the ground normal (`dr_lighting_sprite_world.gdshaderinc`, user 2026-09-26); the normal map shapes only local lights and the rim light (§16.3 item 10) |
+| Figures' light | **Lit by the local lights, without normal maps** (the probe's pick, user 2026-10-18, scene 1 below): the workshop's plan, a normal pass rendered from Blender and proved first on the player, then every figure in its own package, was built in the probe and passed its checks; the user chose the figure without it, so no figure gets normal maps in A8.5. The local lights and the rim light (§16.3 item 10) light a figure on the ground normal; sun, moon and ambient keep it as today (`dr_lighting_sprite_world.gdshaderinc`, user 2026-09-26) |
 | Light shadows | **Shadow twins**: near light sources, figures and props get up to two ground silhouettes of the nearest lights, turned away from them (the *Graveyard Keeper* technique), beside the sun or moon shadow (`SpriteSunShadow`, silhouettes and no blobs, user 2026-09-23) and the `ContactShadow`; no omni-light shadow maps |
 | Light patterns | **A world-space light mask** sampled by the terrain, prop and sprite shaders like the cloud shadows (§16.2 item 3): the stripes of windows and blinds at night, leaf dapples under canopies by day. Compatibility has neither light projectors nor decals |
-| World resolution | **Decided on images**: the probe sets today's picture (the smooth zoom of 14.5 to 24 m and the user's `graphics/render_resolution` steps high, medium and low, scaled up texel by texel by the third engine patch) beside a world buffer locked to the texel grid (nearest upscale, HUD at full resolution, zoom in whole steps) |
-| Outline | **Tested in the probe** (the A4.7 carry-over): a depth-only outline pass as an A/B; Compatibility has no normal buffer |
+| World resolution | **Decided on images**: the probe set today's picture (the smooth zoom of 14.5 to 24 m and the user's `graphics/render_resolution` steps high, medium and low, scaled up texel by texel by the third engine patch) beside a world buffer locked to the texel grid (nearest upscale, HUD at full resolution, zoom in whole steps): **today's picture stays** (user 2026-10-18, scene 1 below) |
+| Outline | **None**: the probe's A/B of a depth-only outline pass (the A4.7 carry-over; Compatibility has no normal buffer) went to the picture without it (user 2026-10-18, scene 1 below); the carry-over is closed |
 | Moon | **Its own direction and arc** (still one `DirectionalLight3D`, with keyframes of its own, §16.2 item 1); night shadows and the rim light come from the moon's side |
 | Sky events | **Quiet teasers of the celestial Ancients** (§16.4 item 12): a pale moon, star fall, an eclipse, a giant shadow crossing the land; nothing manifests (§14) |
 | Renderer | **Compatibility stays**, and the look takes the maximum out of it (the user's words). **Shaders first**: every effect is built with shaders and the techniques of this plan (the light mask instead of projectors, mesh shafts instead of volumetric fog, mirror twins instead of SSR); a rendering patch of the engine comes only when the probe shows that a technique cannot reach the look, and then it is asked and read by Codex like every engine patch |
@@ -314,7 +315,7 @@ Binding for the build:
 - **In the world shaders first.** Effects live in the existing world
   shaders (terrain, props, sprites, water) wherever they can: the light
   mask, cloud shadows, soft falloffs, the rim light. Of our own there is at
-  most **one post pass** (the grade of §16.9, and the outline if it stays);
+  most **one post pass** (the grade of §16.9; the outline is dropped);
   the engine's glow, SSAO, fog and tonemap are counted separately in the
   final performance test.
 - **Fill rate.** Mist and haze are world-space quads near the focus with a
@@ -326,15 +327,22 @@ Binding for the build:
   spatial shader before a world's reveal, and the 3D picture's size stays the
   setting. Beside that, the frames are measured once, in the final test
   before the alpha release, and image quality is never traded.
-- **One light pool.** Every world light shares one budget under the
-  engine's 8 omni lights per mesh (the pattern of `EffectLights`): start
-  rule, the figure's and the tool's lights first, then the world lights
-  nearest the focus, then the effects by `EffectLights`' own rule; a light
-  left out still glows in its own colour. Only lights the pool keeps real
-  cast shadow twins, and overlapping twins never darken more than one shadow.
-- **Normal maps** cost a second texture per clip, packed into the sprite
-  sheets like the colour frames; the pass is a pipeline change with the art
-  gates of `.claude/rules/art-and-creatures.md`.
+- **A light budget per mesh** (changed by the probe's scene 2, user
+  2026-10-21; before: one pool for every light). The engine pairs at most 8
+  omni lights with a mesh, and with every visible light whose box reaches
+  it, one without energy too. Each terrain chunk keeps its own budget of 8:
+  the figure's and the tool's lights first, then the world lights nearest
+  the focus, then the effects by `EffectLights`' own rule, each light kept
+  while every chunk it reaches has a place left; lights the budget does not
+  manage count first (the figure's `CharacterLight` stands visible with no
+  energy and still takes a place). A light left out still glows in its own
+  colour. Only lights the budget keeps real cast shadow twins, and
+  overlapping twins never darken more than one shadow.
+- **No normal maps for figures** (the probe's pick). The normal pass stays
+  a tool on the probe's branch (`tools/blender_pixel/normal_pass.py`,
+  `blender_entry.py --normals`); should a figure ever need it, it is asked
+  first, costs a second texture per clip packed into the sprite sheets, and
+  passes the art gates of `.claude/rules/art-and-creatures.md`.
 - **Approvals.** Each probe approval and every later integration keeps the
   rules of [post-processing.md](../domains/art-and-presentation/post-processing.md):
   `tools/blender_pixel/compare.py` palette checks before and after, the HUD
@@ -343,12 +351,78 @@ Binding for the build:
 - **Presentation only.** Everything reads the authoritative time and
   weather; nothing decides an outcome.
 
-Open (asked in the probe and at the phase start): every parameter (light
-colours per time of day, radii, glow strength and threshold, mist density,
-shadow-twin darkness), the glow's technique, the outline's look, the A/B of
-the world resolution, and the A8.5 points still open (which tier-1 and tier-2
-items first after the probe, the storm's triggers, the lightning's details,
-where snow falls).
+**Look probe scene 1, the forest edge by a lake: the user's picks
+(2026-10-18).** Built on the branch `claude/angry-banach-b4dd8d`, never
+merged before A8.5: the stage, its lights and effects in
+`game/tests/look_probe/`, their shaders in `game/art/shaders/probe/`, opt-in
+hooks in the terrain, water and prop shaders that leave today's picture
+exact while the probe is off, the captures by
+`game/tests/capture_look_probe.gd`. Shot at dusk, at night, at night in the
+rain and by day and decided on comparison sheets in four rounds; A8.5 builds
+these values into the game's own systems (§16.10) as its start values.
+
+| Topic | Decision |
+|---|---|
+| Stage | The light lab's layout: the forest edge, the house with a lit window and blinds, the build kit's lantern on a post, the figure beside it, the lake; dusk is the **blue hour** |
+| Glow | **A soft halo of its own** per light, not the engine glow: at dusk and at night a camera-facing additive quad in a soft radial gradient (2.2 m across, strength 0.5, exponent 2.2; the window's 0.8 of that size), standing half its size before the light so only what stands in front of it hides it; the lamp's shade and the window pane drawn in an emissive glow material; no blur, so the pixel art beside it stays exact. The figure's rift light has no halo (it greyed the figure). The engine glow, read beside it (in Compatibility it shows only above its threshold: intensity 2.0, threshold 0.9), was not taken, so the glow adds no full-screen pass |
+| Light islands | **Medium soft falloff**: a local light fades over its range on (1 − t²)², t the share of the range; the lantern (1.0, 0.72, 0.42) at 1.6 over 6.5 m, the window (1.0, 0.78, 0.5) at 0.55 over 3.5 m from 0.45 m before the pane, the rift light over 5 m |
+| Moon | **Its own direction**: from the upper right, so the night's shadows fall to the lower left (yaw 180°, pitch −42°); the sun keeps today's direction |
+| Times of day | Dusk: light `7287e6` at 0.26 and −24°, ambient `5465a6` at 0.72, sky `1b2547`, lamps at 0.85. Night: moon `9fb4e6` at 0.26, ambient `41558f` at 0.42, sky `080d20`, lamps full. Night in the rain: moon `8ea2cc` at 0.12, ambient `3c4c7c` at 0.4, sky `070b18`. Day: sun `ffd8ad` at 0.58 and −62°, ambient `87959b` at 0.5, sky `687b78` |
+| Light shafts | **Stronger, with dust**: soft mesh shafts through the canopy, 0.6 by day, 0.25 at dusk, 0.12 at night, none in the rain, 0.9 m wide; dust motes at 0.8 drift and twinkle at the world's 100 ms beat |
+| Light mask | A 32 m square round the focus at the terrain's 32 texels per metre. **The blinds' stripes stronger** at night (energy 40, the lamp 6 cm across, so the slats of 5.5 cm with 6.5 cm gaps stay sharp); **leaf dapples** by day as proposed: 150 spots of 0.22 m under the crowns, full light out to 55 % of their radius |
+| Mist | As proposed: 0.08 by day, 0.32 at dusk, 0.28 at night, 0.38 in the rain, two and a half times as thick over the lake (1.5 added, full within 0.6 of its radius and gone at 1.25); three world planes (0.06, 0.3 and 0.62 m up) of drifting noise (0.18 features per metre) within 14 m of the focus, thinning out over 8 m and fading into what they meet; lamps light it fully, sun and moon at half |
+| Rain | As proposed: the ground wet at 0.85 (darker and glossier), the lights' reflection streaks 1.4 m long and 0.22 m wide at 0.5, the water's mirror at 0.35 at dusk, 0.45 at night and 0.6 in the rain, rings and splashes, 2500 drops |
+| Shadow twins | As proposed: darkness 0.45, up to two per caster from the two nearest lights the pool keeps, overlapping twins no darker than one shadow (a stencil), beside `SpriteSunShadow` and `ContactShadow` |
+| Figures' light | **Lit without normal maps** (the user's pick; the recommendation was the normal pass): the frame keeps its authored look as its own light, the local lights add diffuse light and a glint (0.5, roughness 0.45) on the ground normal; the figure's own rift light lights the world round it, not its body. The rim terms (0.6, width 0.4, the moon's at half) need a shape normal: on the ground normal, which meets the iso camera at sin 35.26° (0.58), they stay at zero, so the probe shows no rim and the rim light's look (§16.3 item 10) is still open. The Rifthollow's normal pass (idle, all eight directions) had passed its checks: 48 of 48 colour frames byte-identical to the active ones and to their recorded hashes, no texel missing or outside the frame |
+| World resolution | **Today's picture stays**: the texel-locked buffer, compared on stills and on pans, was not taken. Locked to the terrain's 32 texels per metre at the display's 2940 × 1837 it shows one fixed view of 19.1 m (a twofold lock only 14.3 m), the figure (56.5 texels per metre) and the props (24) lose or double texels, and the terrain's rows (1/0.8165 more per metre than its columns) never lock with them |
+| Outline | **None**: the depth-only pass (inner and outer edges, one and three pixels wide) was not taken |
+
+Checks of scene 1: none of the picks adds a full-screen layer (the halo
+instead of the engine glow, no outline, no world buffer), so the HUD's path
+is untouched and performance.md §8 has no new layer to read; `RenderWarmup`
+draws the probe's shaders from `res://art/shaders` (the dust and the rain as
+instanced ones); the probe changes no sprite, palette or glow shader of a
+figure (the inputs of `tools/blender_pixel/compare.py` are unchanged on the
+branch, and the normal pass proved the colour frames byte-identical).
+
+**Look probe scene 2, the cave with lava and crystals: the user's picks
+(2026-10-18 and 2026-10-21).** On the same branch: the hall in
+`game/tests/look_probe/look_probe_cave.gd`, its variants in
+`look_probe_cave_look.gd`, the embers in `look_probe_embers.gd` and
+`dr_probe_ember.gdshader`, captured by `capture_look_probe.gd --scene=cave`.
+The hall is real terrain (a stone floor, rock the cave view cuts at 1.5 m,
+the pool laid in as the water model's pool columns and drawn by the lava
+shader, its ash ring), catalogue crystals and fungi, the game's rift gate
+(`RiftGates`' own overlay, light and chips) and Glimmfalter held in flight,
+the cave memory and today's lights of the finds. Decided on a sketch of three
+layouts (round 0) and six comparison sheets (round 1); the techniques are
+scene 1's (soft islands, own halos, shadow twins, the figure lit without
+normal maps).
+
+| Topic | Decision |
+|---|---|
+| Stage | **One hall**: the lava pool with its ash ring, frost crystals at a wall with a Glimmfalter swarm, glowing fungi and moss, the rift gate as the way back, the figure at the lava's shore between warm and cold; the cave's element (frost) tints the crystals and the rift. Shots: the whole hall at today's zoom (21 m) and close at the lava and at the crystals (14.5 m) |
+| What glows | Besides the lava, the crystals and the rift: **glowing fungi, glowing moss, the Glimmfalter (with a small light of its own) and embers over the lava**, each with a real light |
+| Lava light | **As the cave-waters package sets it** (`CaveLavaLight`, the values the user chose there): colour (1.0, 0.52, 0.2), energy 1.6, 1 m over the pool's floor, reaching the pool's radius and 4 m beyond, a stepped flicker of ±18 % at the 100 ms beat; on the probe's soft falloff |
+| Crystals | **Today's light of a crystal find** (energy 1.3, 4 m, the element's mid tone) on the soft falloff |
+| Fungi | **Both colours usable**: a teal bioluminescence (the probe's tint (0.35, 0.95, 0.72), glow 0.9, light 0.8 over 3 m) and the catalogue fungi's own warm glow with a warm light (1.0, 0.45, 0.22) |
+| Moss | **As proposed**: dim clumps on the ground with single texels glowing as specks (the light mask, a glow of the ground itself at 0.9, the moss green (0.32, 0.9, 0.62)), a weak light per patch (0.35, the patch's radius and 1 m) |
+| Halos | **A soft halo round every light that glows** (lava, crystals, fungi, swarm, rift), scene 1's halo; none on the moss and the embers |
+| Embers | **160** over the pool, 5 cm, rising 1.6 m while they cool from (1.0, 0.62, 0.22) to (0.62, 0.14, 0.04), at the 100 ms beat, with one weak light (0.5, 4 m, 1.4 m up) |
+| Rift gate | **Both places possible**: in a wall (where the 1.5 m cave cut may clip its top) and on the floor, as a cave's way back lies today |
+| Darkness | **As today**: the cave's ambient light (0.06) and background; between the light islands only the memory grey |
+| Memory grey | **Kept as today**: seen ground stays a faint cold grey |
+| Light budget | **Per terrain chunk** (8 each), not one pool of 8: in the whole hall the one pool dropped distant lights (a crystal, the lava in the close shots); the binding item above is changed accordingly |
+
+Checks of scene 2: the probe's scene 1 stills are unchanged after the shared
+code was split out (only what animates differs); the budget has a test
+(`test_look_probe_pool.gd`); a window run found the figure's light dropped in
+one chunk, because the figure's `CharacterLight` stands visible with no
+energy and the engine pairs it (counted since). The figure is lit by the lava
+only faintly: its light hangs low and the figure takes the ground normal.
+
+Open (asked at the phase start): which tier-1 and tier-2 items first after
+the probe, the storm's triggers, the lightning's details, where snow falls.
 
 References (research 2026-10-18): *Graytail* by teamconcode
 (<https://itch.io/t/3706679/graytail>); *Graveyard Keeper*, "How the graphics
