@@ -7,8 +7,8 @@ extends SceneTree
 ##     unshaded outline and glow), made once per key;
 ##   * the structure shaders discard per fragment behind CUTAWAY_APPLIES and
 ##     the lit ones take the cave memory's grey; the discard holds the cave's
-##     cut and the views' rasters, but not the home's own cut and its
-##     cellar's dither, which stay CPU geometry with its caps
+##     cut, the depth and tunnel views and the Riss-Sog's raster, but not the
+##     home's own cut (a cellar's too), which stays CPU geometry with its caps
 ##     (StructureCutaway.cut_top);
 ##   * TerrainCastShaders holds the materials: their twins come with a cut
 ##     and go with it;
@@ -86,8 +86,8 @@ func _shaders() -> void:
 	var start := include.find("bool structure_discards(")
 	var discard := include.substr(start,include.find("\n}",start)-start)
 	check(start>=0 and discard.contains("cave_cut") and discard.contains("cutaway_view_discards("),
-		"the discard holds the cave's cut and the views' and the Riss-Sog's rasters")
-	for home: String in ["cutaway_rect","cutaway_near_row","cutaway_near_col","cutaway_outer","cutaway_fade","cutaway_in_cut(","cutaway_hides(","cutaway_discards("]:
+		"the discard holds the cave's cut, the depth and tunnel views and the Riss-Sog's raster")
+	for home: String in ["cutaway_rect","cutaway_near_row","cutaway_near_col","cutaway_outer","cutaway_in_cut(","cutaway_hides(","cutaway_discards("]:
 		check(not discard.contains(home),"the home's own cut stays CPU geometry: the discard leaves %s alone" % home)
 	for path: String in [SURFACE,GLASS,FLAT]:
 		var code := (load(path) as Shader).code

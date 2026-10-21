@@ -2,10 +2,9 @@
 // merged boxes of pieces (StructureLooks: a 16 px pattern or a pack tile on
 // box UVs, a flat colour, glass), plus per fragment, as the ground has them,
 // the cave view, the depth and tunnel views and the Riss-Sog of
-// cutaway.gdshaderinc, and the cave memory's grey. The home's own cut is
-// CPU geometry with real caps and whole collision (StructureCutaway.cut_top),
-// so it is left out here, its cellar's dither too: its rect holds the
-// cellar's room, whose furniture stays whole.
+// cutaway.gdshaderinc, and the cave memory's grey. The home's own cut (a
+// cellar's too) is CPU geometry with real caps and whole collision
+// (StructureCutaway.cut_top), so it is left out here.
 // dr_world_structure.gdshader draws a face lit and opaque, _glass lit and
 // see-through, _flat unshaded (the outline, lamp shades and crystals).
 #include "res://art/shaders/world/cutaway.gdshaderinc"
@@ -28,8 +27,8 @@ void vertex() {
 	UV = UV * uv1_scale;
 }
 
-// Hidden by the cave view, or on the discarded part of the depth and tunnel
-// views' or the Riss-Sog's raster (frag: FRAGCOORD.xy).
+// Hidden by the cave, depth or tunnel view, or on the discarded part of the
+// Riss-Sog's raster (frag: FRAGCOORD.xy).
 bool structure_discards(vec3 at, vec2 frag) {
 	vec3 p = at - vec3(0.0, STRUCTURE_CUT_SLACK, 0.0);
 	if (p.y > cave_cut) return true;

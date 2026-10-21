@@ -19,7 +19,7 @@ extends SceneTree
 ##                    remembered grey)
 ## surface_tunnel_lit and cave_blocks_lit: the same under a plain review
 ## lamp (tunnels and caves are near black; never part of the game).
-## The home's cut, the cellar's dither and the lamps at night are shown by
+## The home's cut, a cellar's cut and the lamps at night are the subject of
 ## capture_a45_review.gd.
 ## Usage: Godot --path game --script res://tests/capture_build_looks.gd -- --stage=<stage> [--biome=<biome>]
 ## Writes artifacts/build_rework/<stage>_<shot>.png (1280x800).

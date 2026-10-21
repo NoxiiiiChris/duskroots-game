@@ -200,6 +200,22 @@ func _ground_top(column: Vector2i, top: int) -> bool:
 		if run.y==top: return true
 	return false
 
+## True when one of `runs` is solid across step `at` (from it upward).
+static func covers(runs: Array[Vector2i], at: int) -> bool:
+	for run: Vector2i in runs:
+		if run.x<=at and run.y>at: return true
+	return false
+
+## The steps from `from` upward where runs of both `a` and `b` are solid.
+static func common(a: Array[Vector2i], b: Array[Vector2i], from: int) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for one: Vector2i in a:
+		for other: Vector2i in b:
+			var bottom := maxi(from,maxi(one.x,other.x))
+			var top := mini(one.y,other.y)
+			if top>bottom: result.append(Vector2i(bottom,top))
+	return result
+
 ## The parts of the runs `a` that no run of `b` covers.
 static func minus(a: Array[Vector2i], b: Array[Vector2i]) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []

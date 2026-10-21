@@ -306,6 +306,9 @@ commands = [
     # The looks of blocks and plates: the structure shaders with the cave
     # cut, the views' rasters and the cave memory, their twins and warm-up.
     ('build-look-tests', ['--headless', '--script', 'res://tests/test_build_looks.gd']),
+    # The home's cut (a cellar's over the ground in front of it) and the
+    # depth and tunnel views hide with a hard edge: no see-through raster.
+    ('structure-cutaway-tests', ['--headless', '--script', 'res://tests/test_structure_cutaway.gd']),
     # A4.8 underground water and lava: the water model walks the tunnels'
     # hollows (joins by air, a lake's and a stream's water in a corridor, a
     # dip and a bump, sealed tunnels dry, either order equals a reload), the

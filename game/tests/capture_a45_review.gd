@@ -3,7 +3,7 @@ extends SceneTree
 ## two-storey house (stone brick walls, plank middle
 ## floor, flat roof) with a rope ladder up, a cellar with a ladder down, all
 ## furniture, open stairs to a terrace with a soft overhang (plate look B);
-## the per-floor cutaway, the cellar dither, lights at night, the Rifthollow
+## the per-floor cutaway, the cellar's cut, lights at night, the Rifthollow
 ## climbing and asleep, and the QOL tools (swap template, stroke dimensions,
 ## grid, reach ring, quick-store sockets, undo). 1280x800.
 ## Godot --path game --script res://tests/capture_a45_review.gd -- [tag]
@@ -48,6 +48,9 @@ func run() -> void:
 	var gains := {}
 	for id: String in MaterialRegistry.IDS.slice(1): gains[id] = 2000
 	authority.credit_matter("local",gains)
+	# Review edits cost no rift energy (the site's levelling outruns a fresh
+	# world's supply).
+	world.authority.cost_check = func(_intent: Dictionary, _planned: Dictionary, _matter: Dictionary) -> String: return ""
 	for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES: authority.learn_shape("local",shape)
 	for piece: String in MaterialRegistry.SPECIAL_PIECES: authority.learn_piece("local",piece)
 	app.zoom_target = 12.0
@@ -198,10 +201,10 @@ func _inside_shots() -> void:
 	print("upper home ",app.base.at_home," room ",app.base.room.get("cells",[]).size())
 	_diagnose(home+Vector2i(6,5),floor+11)
 	await _shot("06_upper_floor")
-	# Cellar: the camera-side ground dithered.
+	# Cellar: cut like a room, over the ground in front of it too.
 	await _stand_on(home+Vector2i(10,4),floor-12)
 	print("cellar home ",app.base.at_home," room ",app.base.room.get("cells",[]).size())
-	await _shot("07_cellar_dither")
+	await _shot("07_cellar_cut")
 	# Climbing the rope ladder up.
 	await _stand(home+Vector2i(2,3))
 	var up := _piece_at(home+Vector2i(3,3),"ladder")
@@ -309,7 +312,7 @@ func _diagnose(column: Vector2i, level: int) -> void:
 			seen[next] = true
 			var boundary := HousingRooms._boundary(world.builds,next,level)
 			if not boundary.is_empty(): continue
-			if HousingRooms._ceiling(world.builds.layer,next,level)==2147483647:
+			if HousingRooms._ceiling(world.builds,next,level)==2147483647:
 				print("  open at ",next-home," from ",cell-home," runs ",world.builds.runs(next)," floor ",floor)
 				return
 			queue.append(next)

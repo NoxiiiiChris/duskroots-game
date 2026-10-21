@@ -153,8 +153,10 @@ void vertex() {
 }
 
 void fragment() {
-	// A prop standing in the depth view's dithered ground dithers whole.
-	if (cutaway_view_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	// A prop goes whole with the ground under its foot: hidden by the cave's
+	// and a home's cut (a cellar's over the ground in front of it) and the
+	// depth and tunnel views, thinned only on the Riss-Sog's raster.
+	if (piece_discards(NODE_POSITION_WORLD, FRAGCOORD.xy, IN_SHADOW_PASS)) discard;
 	float padded = tex_width + 2.0 * pad;
 	float tx = floor(UV.x * padded) - pad;
 	float ty = floor(UV.y * tex_height);
