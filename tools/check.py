@@ -303,6 +303,9 @@ commands = [
     # Building and breaking in tunnels: blocks on floors and under ceilings,
     # support by contact, niches and their locks, a home under a tunnel's rock.
     ('build-tunnel-tests', ['--headless', '--script', 'res://tests/test_build_tunnel.gd']),
+    # The looks of blocks and plates: the structure shaders with the cave
+    # cut, the views' rasters and the cave memory, their twins and warm-up.
+    ('build-look-tests', ['--headless', '--script', 'res://tests/test_build_looks.gd']),
     # A4.8 underground water and lava: the water model walks the tunnels'
     # hollows (joins by air, a lake's and a stream's water in a corridor, a
     # dip and a bump, sealed tunnels dry, either order equals a reload), the

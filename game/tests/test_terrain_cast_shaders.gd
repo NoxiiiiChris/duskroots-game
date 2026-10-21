@@ -34,11 +34,13 @@ func _all_off() -> void:
 	CutawayGlobals.settle()
 
 func run() -> void:
+	# The ground's discard (cutaway_discards) or the blocks' (structure_discards).
+	var behind := RegEx.create_from_string("CUTAWAY_APPLIES && [a-z_]+_discards\\(")
 	for path: String in TerrainCastShaders.SOURCES:
 		var source := load(path) as Shader
 		check(source!=null,"%s loads" % path)
 		if source==null: continue
-		check(source.code.contains("CUTAWAY_APPLIES && cutaway_discards("),"%s cuts through CUTAWAY_APPLIES" % path)
+		check(behind.search(source.code)!=null,"%s cuts through CUTAWAY_APPLIES" % path)
 		var twin := TerrainCastShaders.twin(source)
 		check(twin!=source and twin.code!=source.code and twin.code.contains(TerrainCastShaders.DEFINE),"%s has a twin with the define" % path)
 		check(TerrainCastShaders.twin(source)==twin,"%s's twin is made once" % path)

@@ -14,6 +14,12 @@ const BRONZE := Color("c88a4a")
 const SAPPHIRE := Color("2f7fff")
 const RIFT := Color("3fc9b8")
 const WOOD := "planks"
+const GLASS := Color(0.72,0.9,0.94,0.55)
+## The structure shaders (dr_world_structure.gdshaderinc): lit, lit and
+## see-through, unshaded.
+const SURFACE_SHADER := preload("res://art/shaders/world/dr_world_structure.gdshader")
+const GLASS_SHADER := preload("res://art/shaders/world/dr_world_structure_glass.gdshader")
+const FLAT_SHADER := preload("res://art/shaders/world/dr_world_structure_flat.gdshader")
 
 static var _materials := {}
 
@@ -105,47 +111,47 @@ static func line_material(colour: Color = RIFT) -> StandardMaterial3D:
 	return material
 
 ## Surface material by key: "top:<id>"/"side:<id>" (16 px pattern, 0.5 m per
-## tile), "glass", "flat:<hex>", "outline".
+## tile), "ntop:"/"nside:" (natural plates), "glass", "flat:<hex>",
+## "glow:<hex>", "outline". A ShaderMaterial of the structure shaders (A4.8
+## part 8, build-rework.md §2.8): the look of the StandardMaterial3D it
+## replaced, with the cave view, the views' rasters and the cave memory. Kept
+## for the app's life and given through TerrainCastShaders, which swaps in
+## the shadow twin while a cut is on.
 static func material(key: String) -> Material:
 	if _materials.has(key): return _materials[key]
-	var result := StandardMaterial3D.new()
-	result.roughness = 1.0
-	result.metallic_specular = 0.0
-	result.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	# Both sides: the box faces are wound like the terrain walls.
-	result.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var result := ShaderMaterial.new()
+	var shader := SURFACE_SHADER
 	if key=="outline":
-		result.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		result.albedo_color = NAVY
+		shader = FLAT_SHADER
+		result.set_shader_parameter(&"albedo",NAVY)
 	elif key=="glass":
-		result.albedo_color = Color(0.72,0.9,0.94,0.55)
-		result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		result.cull_mode = BaseMaterial3D.CULL_DISABLED
+		shader = GLASS_SHADER
+		result.set_shader_parameter(&"albedo",GLASS)
 	elif key.begins_with("flat:"):
-		result.albedo_color = Color(key.trim_prefix("flat:"))
+		result.set_shader_parameter(&"albedo",Color(key.trim_prefix("flat:")))
 	elif key.begins_with("glow:"):
 		# Lamp shades and crystals: unshaded, they shine in the dark.
-		result.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		result.albedo_color = Color(key.trim_prefix("glow:"))
+		shader = FLAT_SHADER
+		result.set_shader_parameter(&"albedo",Color(key.trim_prefix("glow:")))
 	elif key.begins_with("ntop:") or key.begins_with("nside:"):
 		# Natural plates (A4.5): the terrain pack art at the terrain's scale
 		# (tops 256 px over 8 m, sides one tile per 2 m; box UVs are per 0.5 m).
 		var top := key.begins_with("ntop:")
 		var texture_set := key.get_slice(":",1)
-		result.albedo_texture = load(TerrainPresenter.PACK_DIR+texture_set+("_top.png" if top else "_side.png"))
+		result.set_shader_parameter(&"albedo_texture",load(TerrainPresenter.PACK_DIR+texture_set+("_top.png" if top else "_side.png")))
 		var scale := COLUMN/(TerrainPresenter.TOP_TILE_METRES if top else TerrainPresenter.CELL_METRES)
-		result.uv1_scale = Vector3(scale,scale,1.0)
-		result.texture_repeat = true
+		result.set_shader_parameter(&"uv1_scale",Vector2(scale,scale))
 		# An optional third slice is the biome tone (TerrainPresenter.SURFACES).
 		var tone := Color(key.get_slice(":",2)) if key.get_slice_count(":")>2 else Color.WHITE
-		result.albedo_color = tone if top else tone.darkened(0.08)
+		result.set_shader_parameter(&"albedo",tone if top else tone.darkened(0.08))
 	else:
 		var parts := key.split(":")
 		var id := parts[1]
-		result.albedo_texture = _look_texture(id,parts[0])
+		result.set_shader_parameter(&"albedo_texture",_look_texture(id,parts[0]))
 		if MaterialLooks.OPACITY.has(id):
-			result.albedo_color = Color(1,1,1,float(MaterialLooks.OPACITY[id]))
-			result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			shader = GLASS_SHADER
+			result.set_shader_parameter(&"albedo",Color(1,1,1,float(MaterialLooks.OPACITY[id])))
+	TerrainCastShaders.give(result,shader)
 	_materials[key] = result
 	return result
 
