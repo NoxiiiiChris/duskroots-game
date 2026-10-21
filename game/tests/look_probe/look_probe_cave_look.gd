@@ -24,12 +24,17 @@ const DEFAULTS := {
 	"halos":true,"halo_size":2.2,"halo_strength":0.5,"halo_softness":2.2,
 	"halo_lava":1.6,"halo_crystal":1.0,"halo_fungus":0.6,"halo_moth":0.45,"halo_gate":1.2,
 	"embers":160,"ember_colour":Color(1.0,0.62,0.22),"ember_cool":Color(0.62,0.14,0.04),"ember_strength":1.6,
-	"ember_size":0.05,"ember_rise":1.6,"pool":"one",
+	"ember_size":0.05,"ember_rise":1.6,"pool":"mesh",
 	"memory":1.0,
 	"twins":true,"twin_darkness":0.45,"twin_reach":1.0,"twin_tint":Color(0.04,0.05,0.09),
 	"figure":"probe","figure_normals":false,"figure_diffuse":1.0,"figure_glint":0.5,"figure_glint_roughness":0.45,
 	"figure_rim":0.6,"figure_rim_width":0.4,"figure_moon_rim":true,
 }
+## The user's picks (round 1, 2026-10-21): the lava light as the cave waters
+## set it, the crystals as today, the fungi in both colours (teal and their
+## own warm glow), moss, halos and 160 embers as proposed, the gate in the
+## back wall or on the floor, today's darkness and memory grey, and the light
+## budget per terrain chunk (pool "mesh").
 ## Named variants: overrides of DEFAULTS.
 const VARIANTS := {
 	"probe":{},
@@ -37,10 +42,11 @@ const VARIANTS := {
 	"lava_strong":{"lava_energy":2.6},
 	"lava_wide":{"lava_reach":6.0},
 	"lava_high":{"lava_lift":2.6},
-	"pool_mesh":{"pool":"mesh"},
+	"pool_one":{"pool":"one"},
 	"crystal_soft":{"crystal_energy":0.8},
 	"crystal_strong":{"crystal_energy":2.0,"crystal_range":5.0},
 	"fungus_own":{"fungus":"own"},
+	"fungus_own_untwinned":{"fungus":"own","twins":false},
 	"moss_off":{"moss":false},
 	"moss_strong":{"moss_glow":1.6,"moss_energy":0.6},
 	"halos_off":{"halos":false},
@@ -169,8 +175,12 @@ func _lights(look: Dictionary, today: bool) -> void:
 		return
 	# One pool for every light (§16.11), or the budget per terrain chunk (the
 	# engine's own limit is per mesh).
-	if str(look.pool)=="mesh": pooled = LookProbeLights.pool_by_mesh(rift,stage.world_lights(),_focus_now(),stage.chunks)
-	else: pooled = LookProbeLights.pool(rift,stage.world_lights(),_focus_now())
+	var world := stage.world_lights()
+	var managed: Array[OmniLight3D] = [rift]
+	managed.append_array(world)
+	var fixed := LookProbeLights.unmanaged(get_tree().root,stage.get_world_3d(),managed)
+	if str(look.pool)=="mesh": pooled = LookProbeLights.pool_by_mesh(rift,world,_focus_now(),stage.chunks,fixed)
+	else: pooled = LookProbeLights.pool(rift,world,_focus_now(),fixed)
 
 static func _shine(light: OmniLight3D, colour: Color, energy: float, reach: float, decay: float) -> void:
 	light.light_color = colour

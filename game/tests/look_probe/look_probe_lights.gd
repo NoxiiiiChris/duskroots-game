@@ -140,10 +140,11 @@ func _pool() -> void:
 
 ## One light pool under the engine's 8 omni lights per mesh (§16.11): `first`
 ## (the figure's light), then the lights of `world` nearest `focus`; those
-## past POOL are hidden. A light counts while it is visible and shines, so a
+## past POOL, less the visible lights of `fixed` (lights the pool does not
+## manage), are hidden. A light counts while it is visible and shines, so a
 ## caller sets each light's own visibility before every pooling. Returns the
 ## kept lights: position, colour, energy, range (rain streaks, shadow twins).
-static func pool(first: OmniLight3D, world: Array[OmniLight3D], focus: Vector3) -> Array[Dictionary]:
+static func pool(first: OmniLight3D, world: Array[OmniLight3D], focus: Vector3, fixed: Array[OmniLight3D] = []) -> Array[Dictionary]:
 	var lights: Array[OmniLight3D] = []
 	if first!=null and first.visible and first.light_energy>0.0: lights.append(first)
 	var shining: Array[OmniLight3D] = []
@@ -152,18 +153,21 @@ static func pool(first: OmniLight3D, world: Array[OmniLight3D], focus: Vector3) 
 	shining.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool:
 		return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
 	lights.append_array(shining)
+	var budget := POOL-fixed.filter(func(light: OmniLight3D) -> bool: return light.is_visible_in_tree()).size()
 	var kept: Array[Dictionary] = []
 	for index in range(lights.size()):
 		var light := lights[index]
-		light.visible = index<POOL
-		if index<POOL: kept.append(_record(light))
+		light.visible = index<budget
+		if index<budget: kept.append(_record(light))
 	return kept
 
 ## The pool per mesh: the lights in pool()'s order, each kept while every
 ## mesh of `meshes` its range reaches holds fewer than POOL kept ones (the
 ## engine's own limit is 8 omni lights per mesh), so far apart lights all
-## shine. Returns the kept lights as pool() does.
-static func pool_by_mesh(first: OmniLight3D, world: Array[OmniLight3D], focus: Vector3, meshes: Array[MeshInstance3D]) -> Array[Dictionary]:
+## shine. The visible lights of `fixed` (lights the pool does not manage)
+## count first: the engine pairs a visible light with no energy too. Returns
+## the kept lights as pool() does.
+static func pool_by_mesh(first: OmniLight3D, world: Array[OmniLight3D], focus: Vector3, meshes: Array[MeshInstance3D], fixed: Array[OmniLight3D] = []) -> Array[Dictionary]:
 	var order: Array[OmniLight3D] = []
 	if first!=null and first.visible and first.light_energy>0.0: order.append(first)
 	var shining: Array[OmniLight3D] = []
@@ -176,21 +180,38 @@ static func pool_by_mesh(first: OmniLight3D, world: Array[OmniLight3D], focus: V
 	for mesh: MeshInstance3D in meshes: boxes.append(mesh.global_transform*mesh.get_aabb())
 	var counts := PackedInt32Array()
 	counts.resize(boxes.size())
+	for light: OmniLight3D in fixed:
+		if not light.is_visible_in_tree(): continue
+		for i: int in _reached(light,boxes): counts[i] += 1
 	var kept: Array[Dictionary] = []
 	for light: OmniLight3D in order:
-		# The engine pairs a light with a mesh by their boxes (the light's a cube
-		# round its range), not by its sphere.
-		var reached: Array[int] = []
-		var reach := Vector3.ONE*light.omni_range
-		var cube := AABB(light.global_position-reach,reach*2.0)
-		for i in range(boxes.size()):
-			if boxes[i].intersects(cube): reached.append(i)
+		var reached := _reached(light,boxes)
 		var fits := reached.all(func(i: int) -> bool: return counts[i]<POOL)
 		light.visible = fits
 		if not fits: continue
 		for i: int in reached: counts[i] += 1
 		kept.append(_record(light))
 	return kept
+
+## Every other omni light under `root` in `world` (the figure's warm light):
+## the engine pairs them with the meshes too, even with no energy. Lights of
+## another world (a SubViewport's own, as the warm-up's) reach none of ours.
+static func unmanaged(root: Node, world: World3D, managed: Array[OmniLight3D]) -> Array[OmniLight3D]:
+	var result: Array[OmniLight3D] = []
+	for node: Node in root.find_children("*","OmniLight3D",true,false):
+		var light := node as OmniLight3D
+		if light.get_world_3d()==world and not managed.has(light): result.append(light)
+	return result
+
+## The meshes (indices of `boxes`) a light is paired with: the engine pairs
+## them by their boxes (the light's a cube round its range), not its sphere.
+static func _reached(light: OmniLight3D, boxes: Array[AABB]) -> Array[int]:
+	var reached: Array[int] = []
+	var reach := Vector3.ONE*light.omni_range
+	var cube := AABB(light.global_position-reach,reach*2.0)
+	for i in range(boxes.size()):
+		if boxes[i].intersects(cube): reached.append(i)
+	return reached
 
 static func _record(light: OmniLight3D) -> Dictionary:
 	return {"position":light.global_position,"colour":light.light_color,"energy":light.light_energy,"range":light.omni_range}
