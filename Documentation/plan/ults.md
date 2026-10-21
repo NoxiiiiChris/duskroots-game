@@ -124,7 +124,14 @@ from its first stride after the hush to the bite.
 
 ## 7. Open
 
-- **HUD vial**: a symbol per ult from its data, scalable; asked later.
+- **HUD vial** (user 2026-10-20: later): the meter has no HUD yet. Planned:
+  a fourth vial on the vitals panel's chain after stamina
+  (`ability-icons.md` §10), its liquid following `UltMeter.share`, full when
+  the ult can be cast (the developer switch shows it full), its symbol from
+  the equipped ult's data, a fitting one for every ult, built to scale.
+  Asked when it is built: each ult's symbol (icon pipeline, the user's art
+  gate), the liquid's colour, the full state (a glow or pulse, a sound), the
+  socket's place. A proposal for its own session is waiting.
 - **Screen shake off (A9)**: the accessibility switch is to quiet the punch
   with the tremor (no switch exists yet).
 - **Tunnels**: the ground rays start 12 m above the head; under a tunnel's

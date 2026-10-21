@@ -295,6 +295,16 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   amount as text under it. Level and experience under the portrait. The
   liquid is a shader (`dr_ui_vial`): a stepped surface that rocks and ripples,
   stirred when the amount changes or the body moves, flashing when low.
+- **Fourth vial, the ult meter (planned; user 2026-10-18 and 2026-10-20,
+  open):** a fourth socket on the chain after stamina shows the ult meter
+  (`SpellAuthority.meter`, `UltMeter.share`): its liquid fills with the damage
+  dealt and is full when the ult can be cast (the developer switch shows it
+  full). Its symbol comes from the equipped ult's data, a fitting one for
+  every ult, built to scale for the ults to come. Asked when it is built:
+  each ult's symbol (a new one through the icon pipeline and the user's art
+  gate), the liquid's colour, the full state (a glow or pulse, a sound), the
+  socket's place in the panel. The meter is on `feature/spells-ults`; the
+  spec is `Documentation/plan/ults.md` §7.
 - **Status effects** stand under the vials as free icons (thick dark
   outline, drop shadow, about 22 texels, two screen pixels per texel); the
   share of time gone darkens an icon from its top; a stack above one shows

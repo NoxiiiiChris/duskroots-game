@@ -543,7 +543,7 @@ Status: The first ultimate, the Dragon-Storm (user 2026-10-18/20), built on feat
 Queue:
 
 - The merge into main after spells v1, on the user's word.
-- The HUD's fourth vial for the ult meter, a fitting symbol per ult (user 2026-10-20: later, built to scale).
+- The HUD's fourth vial for the ult meter (user 2026-10-20: later): a fourth socket after stamina, its liquid following the meter, a fitting symbol for every ult from its data, built to scale; asked when built: the symbols, the liquid's colour, the full state, the socket's place (ults.md section 7, ability-icons.md section 10).
 - The A9 switch 'screen shake off' also quiets the ult's punch.
 - Later (decided): an own cast clip, chains between spells, the unlock through the Rissgeflecht (A6), boss ultimates.
 
