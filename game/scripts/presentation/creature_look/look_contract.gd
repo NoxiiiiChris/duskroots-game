@@ -309,8 +309,10 @@ static func _pair(value: Variant) -> bool:
 	return value is Array and (value as Array).size()==2
 
 ## The backend of one load job, chosen before anything is loaded: SHEETS only
-## when the export has its table (CreatureSheets: switched on, a reading kind,
-## its own table) and every page it names exists; else FRAMES.
+## when the export has its table (CreatureSheets: switched on, released with
+## this very table and library, or on trial, its own table) and every page it
+## names exists; else FRAMES. The job keeps it whatever is switched or
+## released while it loads.
 static func backend(root: String, data: Dictionary) -> Backend:
 	var sheet := CreatureSheets.table(root,data)
 	if sheet.is_empty(): return Backend.FRAMES

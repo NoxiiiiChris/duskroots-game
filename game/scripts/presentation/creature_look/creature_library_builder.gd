@@ -158,22 +158,53 @@ static func _cell(entry: Dictionary, canvas: Vector2, loader: Callable, loaded: 
 static func _load(path: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
-## The body channel from the export's sheets (CreatureSheets): a cell that
-## does not fit fails the build. Layers and effects on pages come with the
-## packages that repack them.
+## The body channel from the export's sheets (CreatureSheets): each pose the
+## cell of the frame it shows, a part of a split clip or a source the cell
+## of the frame it names, so the sheets build what the single frames build.
+## A pose the table holds no cell of (an empty pose, a strip's cell, a frame
+## not packed) or a cell that does not fit fails the build. Layers and
+## effects on pages come with the packages that repack them.
 static func _sheet_channel(root: String, data: Dictionary, channel: Dictionary) -> Dictionary:
 	# The job chose the sheets before it loaded: the switch acts at the next load.
 	var sheet := CreatureSheets.table(root,data,false,false)
 	if str(channel.role)!=LookContract.BODY or sheet.is_empty():
 		return {"frames":null,"errors":PackedStringArray(["%s: no sheets for channel %s" % [root,str(channel.name)]])}
+	var by_path := _cells_by_path(root,sheet)
+	var poses: Dictionary = channel.poses
 	var clips := {}
 	var cells := {}
-	for clip: String in channel.poses:
-		for direction: String in channel.poses[clip]:
-			clips[clip+"_"+direction] = _clip(data,clip)
-			cells[clip+"_"+direction] = CreatureSheets.cells(sheet,clip,direction)
+	var errors := PackedStringArray()
+	for clip: String in poses:
+		for direction: String in poses[clip]:
+			var animation := clip+"_"+direction
+			clips[animation] = _clip(data,clip)
+			var row := []
+			for entry: Variant in poses[clip][direction]:
+				var shown: Variant = entry
+				if LookContract.pose_kind(entry)==LookContract.Pose.SOURCE:
+					var source := LookContract.pose_source(entry,direction)
+					shown = poses[source[0]][source[1]][int(source[2])]
+				var cell: Variant = by_path.get(LookContract.pose_path(shown)) if LookContract.pose_kind(shown)==LookContract.Pose.FRAME else null
+				if cell==null: errors.append("%s: a pose of %s has no cell in the sheets" % [root,animation])
+				row.append(cell)
+			cells[animation] = row
+	if not errors.is_empty(): return {"frames":null,"errors":errors}
 	var canvas := Vector2(float(channel.canvas[0]),float(channel.canvas[1]))
 	var pages := CreatureSheets.pages(root,sheet)
-	var errors := SpriteAnimationSystem.sheet_validation_errors(clips,cells,pages,canvas)
+	errors = SpriteAnimationSystem.sheet_validation_errors(clips,cells,pages,canvas)
 	if not errors.is_empty(): return {"frames":null,"errors":errors}
 	return {"frames":SpriteAnimationSystem.build_sheet_sequences(clips,cells,pages,canvas),"errors":PackedStringArray()}
+
+## Frame path (as LookContract.channels_of names an export's frames) -> its
+## cell, for every pose the table packed.
+static func _cells_by_path(root: String, sheet: Dictionary) -> Dictionary:
+	var by_path := {}
+	for clip: String in sheet.frames:
+		var by_direction: Variant = sheet.frames[clip]
+		if not by_direction is Dictionary: continue
+		for direction: String in by_direction:
+			var row: Variant = by_direction[direction]
+			if not row is Array: continue
+			for index in range((row as Array).size()):
+				by_path[root+clip+"/"+direction+"/frame_%02d.png" % index] = row[index]
+	return by_path

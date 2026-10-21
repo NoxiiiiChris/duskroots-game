@@ -554,7 +554,7 @@ func run() -> void:
 	print("PLAY engine: %s (%s), %s, %s; %s; %s" % [version["string"],str(version["hash"]).left(9),"editor build" if OS.has_feature("editor") else "export template",
 		"debug" if OS.is_debug_build() else "release",RenderingServer.get_video_adapter_name(),OS.get_executable_path()])
 	print("PLAY screens: "+_screens())
-	print("PLAY creature frames: %s" % ("from their sprite sheets where an export has them" if CreatureSheets.enabled else "from their single frames"))
+	print("PLAY creature frames: from %s" % CreatureSheets.summary())
 	# The picture's own pixels (a headless run has none).
 	var picture := root.get_texture().get_image()
 	print("PLAY window: mode %d on screen %d, size %s, picture %s, 3D scale %.2f, vsync mode %d, cap %d, terrain shadows %s" % [root.mode,root.current_screen,str(root.size),

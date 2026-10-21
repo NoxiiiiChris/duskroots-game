@@ -19,8 +19,10 @@ extends SceneTree
 ##    twin the frame it shows through the one texel reader
 ##    (SpriteAnimationSystem.read_frame): a sheet's page and cell, or the frame
 ##    itself with the sheets off;
-##  - only kinds whose code reads frames that way read sheets
-##    (CreatureSheets.READERS).
+##  - only a released export is read from its sheets, and only with the
+##    sheets.json and library.json it was released with; a row that no
+##    longer holds fails here, the switch stops them all, and only the tests
+##    and tools put an export on trial (sheet system S1, user 2026-10-21).
 ## What a headless run cannot show is the picture itself (the sprite's quad,
 ## the halo and the shadow): that is compared in a window
 ## (tests/capture_sheet_compare.gd).
@@ -28,8 +30,9 @@ extends SceneTree
 
 const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
-## Where the creature exports lie, and the folder a table keeps its pages in.
-const CREATURES := "res://assets/runtime/creatures/"
+## Where the exports of this format lie (tools/blender_pixel/creature_sheets.py
+## KINDS_UNDER), and the folder a table keeps its pages in.
+const RUNTIME_FOLDERS: Array[String] = ["res://assets/runtime/creatures/","res://assets/runtime/ancients/","res://assets/runtime/spells/"]
 const SHEETS_FOLDER := "sheets"
 const READER_UNIFORMS: Array[String] = ["frame_texture","frame_reader","frame_canvas","frame_page_origin","frame_cell"]
 ## The size every GLES3 / WebGL2 device takes (tools/blender_pixel/creature_sheets.py PAGE).
@@ -50,15 +53,21 @@ func check(ok: bool, message: String) -> void:
 		print("FAIL: "+message)
 
 ## Every export to check, found by itself (creature look part, package 1):
-## each folder under CREATURES that holds a sheets table (any kind: every
-## export is packed, user 2026-10-17), and the plain Slime's export and each
-## form's own, which must have one.
+## each folder under RUNTIME_FOLDERS that holds a sheets table (any kind:
+## every export is packed, user 2026-10-17), and the plain Slime's export and
+## each form's own, which must have one.
 func _roots() -> Array[String]:
+	var roots := _slime_roots()
+	for folder: String in RUNTIME_FOLDERS:
+		for root: String in _tables(folder):
+			if not roots.has(root): roots.append(root)
+	return roots
+
+## The plain Slime's export and each form's own.
+static func _slime_roots() -> Array[String]:
 	var roots: Array[String] = [SlimeMotion.DATA_ROOT]
 	for element: String in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
 		var root := SlimeForm.root(SlimeMotion.DATA_ROOT,element)
-		if not roots.has(root): roots.append(root)
-	for root: String in _tables(CREATURES):
 		if not roots.has(root): roots.append(root)
 	return roots
 
@@ -90,9 +99,9 @@ func _visible(image: Image) -> PackedByteArray:
 func _library(data_root: String, sheets: bool) -> Dictionary:
 	return CreatureLibraryBuilder.build_library(data_root,LookContract.Backend.SHEETS if sheets else LookContract.Backend.FRAMES)
 
-## The table of an export's sheets, by its own library.json, whatever its kind:
-## every export is packed and checked (user 2026-10-17); only a kind in
-## READERS is read from them in the game.
+## The table of an export's sheets, by its own library.json, released or not:
+## every export is packed and checked (user 2026-10-17); only a released one
+## is read from them in the game.
 func _table(data_root: String) -> Dictionary:
 	return CreatureSheets.table(data_root,JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json")),false,false)
 
@@ -154,16 +163,17 @@ func _compare(data_root: String) -> void:
 	check(unlike.is_empty(),data_root+": every frame read from the sheets is the single frame, pixel for pixel (%d unlike: %s)" % [unlike.size(),str(unlike.slice(0,5))])
 	check(misplaced.is_empty(),data_root+": every frame keeps its canvas, so its pivot (%d off: %s)" % [misplaced.size(),str(misplaced.slice(0,5))])
 	check(frames>0 and cropped==frames,data_root+": all %d frames are read from the sheets (%d)" % [frames,cropped])
-	# The loader names the pages of a kind the game reads from its sheets
-	# (CreatureSheets.READERS), the frames of any other, and the frames without the sheets.
+	# The loader names the pages of an export the game reads from its sheets
+	# (released, or on trial), the frames of any other, and the frames without the sheets.
+	if not CreatureSheets.holds(data_root):
+		check(CreatureFrameLoader.frame_paths(data_root).size()==frames,data_root+": an export not released loads its frames")
+	CreatureSheets.trial[data_root] = true
 	var named := CreatureFrameLoader.frame_paths(data_root)
-	if CreatureSheets.READERS.has(str(single.data.get("character",""))):
-		check(named==CreatureSheets.page_paths(data_root,sheet) and named.size()==pages.size(),data_root+": the loader names the pages the frames read")
-	else:
-		check(named.size()==frames,data_root+": a kind the game does not read from its sheets yet loads its frames")
+	check(named==CreatureSheets.page_paths(data_root,sheet) and named.size()==pages.size(),data_root+": the loader names the pages the frames read")
 	CreatureSheets.enabled = false
 	check(CreatureFrameLoader.frame_paths(data_root).size()==frames,data_root+": without the sheets the loader names every frame")
 	CreatureSheets.enabled = true
+	CreatureSheets.trial.erase(data_root)
 	print("%s: %d frames, %d pages" % [data_root,frames,pages.size()])
 
 ## Whether `material` reads `shown` through the reader as read_frame hands it:
@@ -181,6 +191,8 @@ static func _reads(material: ShaderMaterial, shown: Texture2D) -> bool:
 ## A Slime of every element hands its body, halo and shadow twin the frame it shows.
 func _shown(sheets: bool) -> void:
 	CreatureSheets.enabled = sheets
+	var candidates := _slime_roots()
+	for candidate: String in candidates: CreatureSheets.trial[candidate] = true
 	Creature._libraries.clear()
 	var slime := SlimeMotion.new()
 	root.add_child(slime)
@@ -200,6 +212,99 @@ func _shown(sheets: bool) -> void:
 	slime.queue_free()
 	Creature._libraries.clear()
 	CreatureSheets.enabled = true
+	for candidate: String in candidates: CreatureSheets.trial.erase(candidate)
+
+## The release (sheet system S1): every row holds (a re-pack or a changed
+## library after the release fails here until it is released again); an
+## export is read from its sheets only released with its very table and
+## library, or on trial, and never with the switch off; only tests and tools
+## put an export on trial, switch or reset the release.
+func _release() -> void:
+	for root_path: String in CreatureSheets.rows():
+		check(FileAccess.file_exists(root_path+CreatureSheets.TABLE) and Creature.library_exists(root_path),root_path+": a release names an export with its sheets")
+		check(CreatureSheets.holds(root_path),root_path+": its release holds the sheets.json and library.json it was released with")
+	check(ProjectSettings.has_setting(CreatureSheets.SWITCH_SETTING) and ProjectSettings.get_setting(CreatureSheets.SWITCH_SETTING) is bool,"the emergency stop is a project setting")
+	var root_path := SlimeMotion.DATA_ROOT
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root_path+"library.json"))
+	var real := {"sheets_sha256":FileAccess.get_sha256(root_path+CreatureSheets.TABLE),"library_sha256":FileAccess.get_sha256(root_path+"library.json")}
+	var cases := [[{},false,false,"not released"],[{root_path:real},true,true,"released"],[{root_path:real},false,false,"released, the switch off"],
+		[{root_path:{"sheets_sha256":"0".repeat(64),"library_sha256":real.library_sha256}},true,false,"released with another table (a re-pack)"],
+		[{root_path:{"sheets_sha256":real.sheets_sha256,"library_sha256":"0".repeat(64)}},true,false,"released with another library"]]
+	for case: Array in cases:
+		CreatureSheets.reset(case[0])
+		CreatureSheets.enabled = case[1]
+		check((LookContract.backend(root_path,data)==LookContract.Backend.SHEETS)==bool(case[2]),"%s: the job's backend is %s" % [case[3],"sheets" if case[2] else "frames"])
+	CreatureSheets.reset({})
+	CreatureSheets.enabled = true
+	CreatureSheets.trial[root_path] = true
+	check(LookContract.backend(root_path,data)==LookContract.Backend.SHEETS,"on trial: the sheets without a release")
+	CreatureSheets.enabled = false
+	check(LookContract.backend(root_path,data)==LookContract.Backend.FRAMES,"on trial, the switch off: the frames")
+	CreatureSheets.trial.erase(root_path)
+	CreatureSheets.enabled = true
+	CreatureSheets.reset()
+	# The game never puts an export on trial, switches or resets the release.
+	var setters := RegEx.create_from_string("CreatureSheets\\.(trial\\b|reset\\(|enabled\\s*=[^=])")
+	var found: Array[String] = []
+	for path: String in _scripts("res://scripts/"):
+		if setters.search(FileAccess.get_file_as_string(path))!=null: found.append(path)
+	check(found.is_empty(),"no game script puts an export on trial, switches or resets the sheets (%s)" % str(found))
+	var packer := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../tools/blender_pixel/creature_sheets.py"))
+	check(packer.contains('RELEASE_FILE = GAME / "data" / "creatures" / "sheet_release.json"') and CreatureSheets.RELEASE_FILE=="res://data/creatures/sheet_release.json","the packer writes the release file the game reads")
+
+## A part of a split clip (the fox's sit and sleep) and a source pose show on
+## the sheets the cell of the frame they name, as on the frames; a pose the
+## sheets hold no cell of fails the build (sheet system S1; before it a part
+## was looked up as a sheet clip of its own and failed).
+func _parts_and_sources() -> void:
+	var root_path := SlimeMotion.DATA_ROOT
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root_path+"library.json"))
+	var clip := "idle"
+	var count: int = (data.timing_ms[clip] as Array).size()
+	data["phases"] = {clip:{"enter":[0],"loop":range(1,count)}}
+	var sheet := CreatureSheets.table(root_path,data,false,false)
+	var built := CreatureLibraryBuilder.build_library_from(root_path,data,LookContract.Backend.SHEETS)
+	check(LookContract.loaded(built),"a clip split into parts builds on the sheets (%s)" % str(built.errors))
+	if not LookContract.loaded(built): return
+	var single := CreatureLibraryBuilder.build_library_from(root_path,data,LookContract.Backend.FRAMES)
+	var ours := built.frames as SpriteFrames
+	var wrong: Array[String] = []
+	for part: String in ["enter","loop"]:
+		var indices: Array = data.phases[clip][part]
+		for direction: String in data.directions:
+			var animation := "%s_%s_%s" % [clip,part,direction]
+			if not ours.has_animation(animation) or ours.get_frame_count(animation)!=indices.size() or ours.get_animation_loop(animation)!=(part=="loop"):
+				wrong.append(animation)
+				continue
+			for index in range(indices.size()):
+				var cell := ours.get_frame_texture(animation,index) as SheetFrame
+				var packed: Array = sheet.frames[clip][direction][int(indices[index])]
+				if cell==null or cell.region!=Rect2i(int(packed[1]),int(packed[2]),int(packed[3]),int(packed[4])) or cell.at!=Vector2i(int(packed[5]),int(packed[6])) \
+						or not is_equal_approx(ours.get_frame_duration(animation,index),(single.frames as SpriteFrames).get_frame_duration(animation,index)):
+					wrong.append("%s/%d" % [animation,index])
+	check(wrong.is_empty(),"every part's pose is its clip's cell, with its duration (%s)" % str(wrong.slice(0,5)))
+	# An export of the contract's own channels: a source pose and an empty one.
+	var channel: Dictionary = LookContract.channels_of(root_path,data)[0].duplicate(true)
+	channel.poses[clip+"_enter"]["south"][0] = {LookContract.SOURCE:[clip+"_loop",0]}
+	var own := data.duplicate(true)
+	own["channels"] = [channel]
+	own[LookContract.SCHEMA_KEY] = LookContract.SCHEMA
+	built = CreatureLibraryBuilder.build_library_from(root_path,own,LookContract.Backend.SHEETS)
+	var shown: SheetFrame = (built.frames as SpriteFrames).get_frame_texture(clip+"_enter_south",0) as SheetFrame if LookContract.loaded(built) else null
+	var named: Array = sheet.frames[clip]["south"][1]
+	check(shown!=null and shown.region.position==Vector2i(int(named[1]),int(named[2])),"a source pose shows the cell of the frame it names (%s)" % str(built.errors))
+	channel.poses[clip+"_enter"]["west"][0] = {LookContract.EMPTY:true}
+	built = CreatureLibraryBuilder.build_library_from(root_path,own,LookContract.Backend.SHEETS)
+	check(not LookContract.loaded(built) and LookContract.loaded(CreatureLibraryBuilder.build_library_from(root_path,own,LookContract.Backend.FRAMES)),
+		"an empty pose has no cell: the sheets fail, the frames build")
+
+## The GDScript files under `folder` (and below).
+static func _scripts(folder: String) -> Array[String]:
+	var found: Array[String] = []
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"): found.append(folder+file)
+	for child: String in DirAccess.get_directories_at(folder): found.append_array(_scripts(folder+child+"/"))
+	return found
 
 func run() -> void:
 	var default_enabled := CreatureSheets.enabled
@@ -215,16 +320,8 @@ func run() -> void:
 	SpriteAnimationSystem.read_frame(probe,cell)
 	check(cell.get_size()==Vector2(32,32) and probe.get_shader_parameter("frame_texture")==page and probe.get_shader_parameter("frame_page_origin")==Vector2i(-7,-18) \
 		and probe.get_shader_parameter("frame_cell")==Vector4i(10,20,4,3),"a sheet's frame keeps its canvas and is read from its page's cell")
-	# The packer packs only the kinds the game reads sheets of.
-	var packer := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../tools/blender_pixel/creature_sheets.py"))
-	var packed_kinds := RegEx.create_from_string("SHEET_READERS = \\{([^}]*)\\}").search(packer)
-	var kinds: Array[String] = []
-	if packed_kinds!=null:
-		for kind: String in packed_kinds.get_string(1).split(",",false): kinds.append(kind.strip_edges().trim_prefix("\"").trim_suffix("\""))
-	kinds.sort()
-	var readers := CreatureSheets.READERS.duplicate()
-	readers.sort()
-	check(not kinds.is_empty() and kinds==readers,"the packer packs the kinds the game reads sheets of (%s, %s)" % [str(kinds),str(readers)])
+	_release()
+	_parts_and_sources()
 	for root_path: String in _roots(): _compare(root_path)
 	_shown(true)
 	_shown(false)

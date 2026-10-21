@@ -81,7 +81,7 @@ func _guard() -> void:
 		return
 	if _healed==null and not _noted:
 		_noted = true
-		push_error("SpriteSunShadow: %s shows a sheet's frame but its body cannot read it (CreatureSheets.READERS lists a kind whose shaders do not read through dr_frame_texel)" % _source_name())
+		push_error("SpriteSunShadow: %s shows a sheet's frame but its body cannot read it (a released export of a kind whose shaders do not read through dr_frame_texel)" % _source_name())
 
 func _process(_delta: float) -> void:
 	sync()

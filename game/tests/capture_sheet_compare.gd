@@ -4,7 +4,9 @@ extends "res://tests/capture_prop_stage.gd"
 ## Slime of every element in several clips, poses and facings on the prop
 ## stage (the game's camera, sun and atmosphere), drawn in one process with
 ## the clocks stopped, first from the sheets, then from the single frames,
-## then from the sheets again, by day and by night. The third pass shows what
+## then from the sheets again, by day and by night. The candidates are read
+## from their sheets on trial (CreatureSheets.trial), released or not, and a
+## pass that shows another backend than its own fails. The third pass shows what
 ## two passes of the same kind differ by; with the clocks stopped that should
 ## be nothing, and what the frames then differ by is the sheets' own.
 ##
@@ -58,6 +60,11 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(directory)
 	var game_size: float = app.camera.size
 	var default_enabled := CreatureSheets.enabled
+	# The candidate is read from its sheets whether released or not (its gate).
+	var candidates: Array[String] = [SlimeMotion.DATA_ROOT]
+	for element: String in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
+		if not candidates.has(SlimeForm.root(SlimeMotion.DATA_ROOT,element)): candidates.append(SlimeForm.root(SlimeMotion.DATA_ROOT,element))
+	for candidate: String in candidates: CreatureSheets.trial[candidate] = true
 	for i in range(SETTLE_FRAMES): await process_frame
 	# The clocks stand from here on: the shaders' TIME and every node's delta.
 	Engine.time_scale = 0.0
@@ -81,6 +88,9 @@ func run() -> void:
 			for slime: SlimeMotion in slimes:
 				if slime.visual.sprite_frames.get_frame_texture(slime.visual.animation,slime.visual.frame) is SheetFrame: cells += 1
 			print("SHEET COMPARE %s, pass %s: %d slimes, %d show a cell of a sheet" % [layout,pass_name,slimes.size(),cells])
+			# A pass that does not show what it compares fails (three passes of
+			# frames would match each other).
+			if slimes.is_empty() or cells!=(slimes.size() if bool(PASSES[index][1]) else 0): differing.append("%s_%s shows the wrong backend" % [layout,pass_name])
 			for framing: String in framings:
 				forced_size = float(framings[framing])
 				clipped = false
@@ -102,6 +112,7 @@ func run() -> void:
 			for i in range(4): await process_frame
 		for key: String in shots: _compare(key,shots[key])
 	CreatureSheets.enabled = default_enabled
+	for candidate: String in candidates: CreatureSheets.trial.erase(candidate)
 	Creature._libraries.clear()
 	Engine.time_scale = 1.0
 	print("SHEET_COMPARE %s" % ("PASS" if differing.is_empty() else "FAIL: "+", ".join(differing)))

@@ -435,8 +435,10 @@ func run() -> void:
 			if not ResourceLoader.exists(path): missing += 1
 		check(missing==0,root+": every named frame exists (%d missing)" % missing)
 	# The textures a library builds from are the ones the loader names: the
-	# pages of its sheets (package 6s), and a file a frame without them.
+	# pages of its sheets (package 6s; on trial, released or not), and a file
+	# a frame without them.
 	var default_enabled := CreatureSheets.enabled
+	CreatureSheets.trial[SlimeMotion.DATA_ROOT] = true
 	for sheets: bool in [true,false]:
 		CreatureSheets.enabled = sheets
 		var library: Dictionary = Creature.build_library(SlimeMotion.DATA_ROOT)
@@ -452,6 +454,7 @@ func run() -> void:
 			"the slime's library builds from the named textures (%s)" % ("its sheets" if sheets else "its single frames"))
 		check((named.size()<built)==sheets,"the loader names %s" % ("pages, fewer than the frames" if sheets else "a file a frame"))
 	CreatureSheets.enabled = default_enabled
+	CreatureSheets.trial.erase(SlimeMotion.DATA_ROOT)
 	check(CreatureFrameLoader.frame_paths("res://assets/runtime/creatures/none/").is_empty(),"a missing library names no frames")
 	for kind: String in FragmentSpawner.KINDS:
 		var needed := FragmentSpawner.roots(kind)

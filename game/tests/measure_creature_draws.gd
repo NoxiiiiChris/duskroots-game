@@ -83,7 +83,7 @@ func run() -> void:
 	process_frame.connect(loading)
 	if not await CaptureStart.wait_ready(self,app):
 		print("DRAWS: world fell back"); quit(1); return
-	print("DRAWS %s%s%s%s: ready after %d ms, texture memory %.0f MB" % ["sheets" if CreatureSheets.enabled else "single frames",
+	print("DRAWS %s%s%s%s: ready after %d ms, texture memory %.0f MB" % ["frames from "+CreatureSheets.summary(),
 		" predraw" if predraw!=null else ""," no-lights" if args.has("--no-lights") else ""," no-halo" if args.has("--no-halo") else "",
 		Time.get_ticks_msec()-opened,_megabytes()])
 	app.begin()

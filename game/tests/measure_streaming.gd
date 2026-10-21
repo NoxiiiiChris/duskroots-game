@@ -50,7 +50,7 @@ func run() -> void:
 	if not await CaptureStart.wait_ready(self,app):
 		print("MEASURE: world fell back"); quit(1); return
 	print("MEASURE start: ready after %d ms (world %.0f ms)" % [Time.get_ticks_msec()-opened,app.world_root.ready_msec])
-	print("MEASURE creatures %s, texture memory at the reveal %.0f MB" % ["from sheets" if CreatureSheets.enabled else "from single frames",_texture_megabytes()])
+	print("MEASURE creatures from %s, texture memory at the reveal %.0f MB" % [CreatureSheets.summary(),_texture_megabytes()])
 	app.begin()
 	# `-- --no-spawns`: no creature is spawned during the walk (is a spike
 	# theirs?).

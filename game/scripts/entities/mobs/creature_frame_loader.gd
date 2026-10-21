@@ -97,7 +97,8 @@ static func frame_paths(root: String) -> PackedStringArray:
 static func frame_paths_of(root: String, data: Dictionary, backend: int = -1) -> PackedStringArray:
 	var paths := PackedStringArray()
 	var chosen: int = LookContract.backend(root,data) if backend<0 else backend
-	if chosen==LookContract.Backend.SHEETS: return CreatureSheets.page_paths(root,CreatureSheets.table(root,data,false))
+	# A job that chose the sheets names their pages, whatever was released since.
+	if chosen==LookContract.Backend.SHEETS: return CreatureSheets.page_paths(root,CreatureSheets.table(root,data,false,false))
 	# An export in the look contract's own format, or a layered one of strips,
 	# names its frames (each strip once) in its channels.
 	if data.get("channels") is Array or LookContract.layered(data): return LookContract.frame_paths(LookContract.channels_of(root,data))

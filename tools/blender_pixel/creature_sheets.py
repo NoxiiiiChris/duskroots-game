@@ -25,12 +25,20 @@ of new pages, `--pin-import` switches off the editor's 3D detection in their .im
 (detect_3d/compress_to=0): it would reimport a texture it sees in a 3D material with VRAM compression and
 mipmaps. The game's test refuses a page imported otherwise.
 
-`--forms` packs the plain export and every form folder beside it (library.json "forms"). Only a kind whose
-game code reads its frames through the one texel reader may be packed (SHEET_READERS).
+`--forms` packs the plain export and every form folder beside it (library.json "forms"). Every export may be
+packed (user 2026-10-17); the game reads an export's sheets only once it is released (sheet system S1, user
+2026-10-21): `--release GATE` checks the sheets as `--check` does and writes the export's row in
+game/data/creatures/sheet_release.json, pinning the sha256 of its sheets.json and library.json, with GATE (the
+window comparison that passed: what ran and its counts). A re-pack, or a library changed after the release,
+leaves the row unheld and the game reads the single frames until it is released again. Run it only after the
+export's window A/B (game/tests/capture_sheet_compare.gd) was identical in every pass.
+
+    python3 tools/blender_pixel/creature_sheets.py slime --version v4 --forms --release "capture_sheet_compare 2026-10-21: 0 of 72 differ"
 """
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 from pathlib import Path
@@ -46,10 +54,13 @@ SCHEMA = 1
 MARGIN = 4
 # The widest and tallest a page gets: the size every GLES3 / WebGL2 device takes.
 PAGE = 2048
-# Kinds whose game code reads every shown frame through SpriteAnimationSystem.read_frame (body, halo and
-# shadow twin on the frame's whole canvas; the game's CreatureSheets.READERS). A kind joins with that change,
-# never before.
-SHEET_READERS = {"slime"}
+# The folders under game/assets/runtime/ that hold exports of this format.
+KINDS_UNDER = ("creatures", "ancients", "spells")
+# The releases the game reads (CreatureSheets.RELEASE_FILE) and their schema.
+RELEASE_FILE = GAME / "data" / "creatures" / "sheet_release.json"
+RELEASE_SCHEMA = 1
+# The layout of the Ancients' and Elementals' exports of cropped strips (LookContract.LAYERED_STRIPS).
+LAYERED_STRIPS = "layered_strips"
 
 
 def _cells(root: Path, library: dict) -> tuple[list, dict]:
@@ -217,8 +228,25 @@ def pin_import(root: Path) -> int:
     return changed
 
 
-def _roots(creature: str, version: str, variant: str | None, forms: bool) -> list[Path]:
-    base = GAME / "assets" / "runtime" / "creatures" / creature
+def release(root: Path, gate: str) -> str:
+    """Writes the release row of the export in `root` (its sheets checked first); returns its key."""
+    library = json.loads((root / "library.json").read_text())
+    faults = _faults(root, library, json.loads((root / "sheets.json").read_text()), root)
+    if faults:
+        raise SystemExit(f"{root.relative_to(REPO)}: not released, the sheets differ from the frames: {faults[:5]}")
+    releases = json.loads(RELEASE_FILE.read_text()) if RELEASE_FILE.exists() else {"schema_version": RELEASE_SCHEMA, "released": {}}
+    if releases.get("schema_version") != RELEASE_SCHEMA or not isinstance(releases.get("released"), dict):
+        raise SystemExit(f"{RELEASE_FILE.relative_to(REPO)}: not schema {RELEASE_SCHEMA}")
+    key = f"res://{root.relative_to(GAME).as_posix()}/"
+    releases["released"][key] = {"sheets_sha256": sha256(root / "sheets.json"), "library_sha256": sha256(root / "library.json"),
+                                 "date": datetime.date.today().isoformat(), "gate": gate}
+    releases["released"] = dict(sorted(releases["released"].items()))
+    RELEASE_FILE.write_text(json.dumps(releases, indent="\t") + "\n")
+    return key
+
+
+def _roots(creature: str, version: str, variant: str | None, forms: bool, under: str = "creatures") -> list[Path]:
+    base = GAME / "assets" / "runtime" / under / creature
     if variant:
         return [base / f"{version}_{variant}"]
     roots = [base / version]
@@ -238,12 +266,20 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="compare the existing sheets with the frames, write nothing")
     parser.add_argument("--pin-import", action="store_true", help="after Godot's first import: 3D detection off in the pages' .import files")
     parser.add_argument("--out", type=Path, help="a trial: write <out>/<folder>/ in place of the export's folder")
+    parser.add_argument("--under", choices=KINDS_UNDER, default="creatures", help="the runtime folder the export lies in")
+    parser.add_argument("--release", metavar="GATE", help="check the sheets, then release them to the game with the passed window comparison GATE")
     args = parser.parse_args()
-    if args.creature not in SHEET_READERS:
-        raise SystemExit(f"{args.creature}: its game code does not read sheets yet (SHEET_READERS)")
     failed = False
-    for root in _roots(args.creature, args.version, args.variant, args.forms):
+    for root in _roots(args.creature, args.version, args.variant, args.forms, args.under):
+        library = json.loads((root / "library.json").read_text())
+        if library.get("layout") == LAYERED_STRIPS or "timing_ms" not in library:
+            raise SystemExit(f"{root.relative_to(REPO)}: a layered export of strips; its repack is creature package 7")
         out = args.out / root.name if args.out else root
+        if args.release is not None:
+            if args.out or not args.release.strip():
+                raise SystemExit("--release takes the export's own folder and the window comparison that passed")
+            print(f"{root.relative_to(REPO)}: released as {release(root, args.release.strip())}")
+            continue
         if args.pin_import:
             print(f"{root.relative_to(REPO)}: {pin_import(root)} .import files changed")
             continue
