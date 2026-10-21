@@ -17,7 +17,17 @@ extends SceneTree
 ##     reload), the hollows filled in again bring the old water back;
 ##   * the mesher draws the corridor's water inside it;
 ##   * the authority digs a corridor into a lake's water (no refusal), its
-##     result names the water moved; a body in the corridor wades in it.
+##     result names the water moved; a body in the corridor wades in it;
+##   * the lake gates found near changed columns (TerrainWaterGates.near;
+##     Graben's chamber click read 217 ms in it, 2026-10-20) are the same as
+##     the search that read every seed's 3x3 neighbourhood in full
+##     (`_full_near`) for an open trench and a tunnel dug from the shore, the
+##     tunnel's seeds given twice and a chamber far from any lake; each column
+##     round the seeds is read once (the seeds given twice cost no more reads)
+##     and a column with no natural lake water beside it not at all (the
+##     chamber of CHAMBER x CHAMBER hollow columns costs no read; a read is a
+##     call of the water model's `blocked` test, which every height the
+##     search asks for goes through).
 
 const SEED := "1"
 ## The mound raised over a corridor (steps above the water's level), the
@@ -41,6 +51,16 @@ const COLUMN := TerrainEdits.COLUMN_METRES
 const NEAR := 0.05
 const ACTOR := "digger"
 const TICK := 100
+## The gates' trench from the shore: columns long, steps below the lake's
+## level; the chamber away from the lakes: columns square, the dry margin
+## round it (columns), the steps of SEARCH_STEP columns searched inland.
+const TRENCH_GATE := 6
+const TRENCH_GATE_STEPS := 2
+const CHAMBER := 32
+const DRY_MARGIN := 2
+const CHAMBER_SEARCH := 40
+const SEARCH_STEP := 16
+const ROOF := TerrainHollows.ROOF
 
 var checks := 0
 var failures := 0
@@ -68,6 +88,9 @@ func run() -> void:
 		_lake_tunnel(shore)
 		_bend(shore)
 		_authority(shore)
+		_gate_trench(shore)
+		_gate_tunnel(shore)
+		_gate_chamber(shore)
 	var trace := scenes.trace()
 	check(not trace.is_empty(),"Seed %s: a stream near the spawn" % SEED)
 	if not trace.is_empty():
@@ -358,3 +381,135 @@ func _authority(shore: Dictionary) -> void:
 	check(bool(result.ok),"A corridor dug into a lake's water is not refused (%s)" % str(result.get("reason","")))
 	if not bool(result.ok): return
 	check((result.flowed as Array).has(start) and water.below.size()==CORRIDOR,"Its result names the water it moved, the corridor holds the lake's water (%d places)" % water.below.size())
+
+## An open trench dug from the shore below the lake's level: one gate, the
+## same as the full search finds.
+func _gate_trench(shore: Dictionary) -> void:
+	var edits := TerrainEdits.new()
+	var seeds := WaterScenes.apply(edits,WaterScenes.gate_plan(shore,TRENCH_GATE,TRENCH_GATE_STEPS))
+	var water := _water(edits,TerrainHollows.new())
+	var gates := TerrainWaterGates.near(water,seeds)
+	check(not gates.is_empty(),"A trench dug from a lake below its level is a lake gate (%d gates)" % gates.size())
+	check(gates==_full_near(water,seeds),"The trench's gates are the full search's (%s)" % str(gates.keys()))
+
+## A tunnel dug from the shore under a mound, below the lake's level: its
+## gate is the full search's; the seeds given twice cost no more reads.
+func _gate_tunnel(shore: Dictionary) -> void:
+	var edits := TerrainEdits.new()
+	var hollows := TerrainHollows.new()
+	var level: int = shore.level
+	var floors := []
+	for i in range(CORRIDOR): floors.append(level-GATE_DEPTH)
+	var places := _corridor(edits,hollows,shore.column,shore.inland,floors,level+MOUND)
+	var seeds := []
+	for place: Vector3i in places: seeds.append(TerrainWaterPlaces.column_of(place))
+	var water := _water(edits,hollows)
+	var reads := _counted(water)
+	var gates := TerrainWaterGates.near(water,seeds)
+	var once: int = reads[0]
+	check(not gates.is_empty() and not TerrainWaterPlaces.is_top((gates.values()[0].columns as Array)[0]),"A tunnel dug from a lake below its level is a lake gate in its hollows (%s)" % str(gates.keys()))
+	check(gates==_full_near(water,seeds),"The tunnel's gates are the full search's")
+	reads[0] = 0
+	var twice := TerrainWaterGates.near(water,seeds+seeds)
+	var doubled: int = reads[0]
+	check(twice==gates and _full_near(water,seeds+seeds)==gates,"The seeds given twice find the same gates")
+	check(doubled==once,"The seeds given twice cost no more reads than once (%d against %d)" % [doubled,once])
+
+## A chamber of hollows far from any lake: no gate, as in the full search,
+## and no read.
+func _gate_chamber(shore: Dictionary) -> void:
+	var corner := _dry_site(shore)
+	check(corner!=Vector2i.MAX,"A dry place of %d columns square inland of the shore" % CHAMBER)
+	if corner==Vector2i.MAX: return
+	var edits := TerrainEdits.new()
+	var hollows := TerrainHollows.new()
+	var low := 2147483647
+	for y in range(CHAMBER):
+		for x in range(CHAMBER): low = mini(low,scenes.natural.column(corner+Vector2i(x,y)).x)
+	var floor := low-HEIGHT-ROOF
+	var seeds := []
+	for y in range(CHAMBER):
+		for x in range(CHAMBER):
+			var column := corner+Vector2i(x,y)
+			hollows.set_spans(column,PackedInt32Array([floor,floor+HEIGHT]),REVISION)
+			seeds.append(column)
+	var water := _water(edits,hollows)
+	var reads := _counted(water)
+	var gates := TerrainWaterGates.near(water,seeds)
+	check(gates.is_empty() and _full_near(water,seeds).is_empty(),"A chamber far from any lake is no gate (%d gates)" % gates.size())
+	reads[0] = 0
+	TerrainWaterGates.near(water,seeds)
+	check(reads[0]==0,"A chamber of %d hollow columns far from any lake costs no read (%d reads)" % [seeds.size(),reads[0]])
+
+## The corner of a CHAMBER-column square inland of the shore whose columns
+## and DRY_MARGIN round them hold no natural lake water; Vector2i.MAX if none.
+func _dry_site(shore: Dictionary) -> Vector2i:
+	for ring in range(1,CHAMBER_SEARCH):
+		var corner: Vector2i = (shore.column as Vector2i)+(shore.inland as Vector2i)*ring*SEARCH_STEP
+		var dry := true
+		for y in range(-DRY_MARGIN,CHAMBER+DRY_MARGIN):
+			for x in range(-DRY_MARGIN,CHAMBER+DRY_MARGIN):
+				if scenes.natural.column(corner+Vector2i(x,y)).y!=TerrainEdits.NO_WATER: dry = false
+		if dry: return corner
+	return Vector2i.MAX
+
+## Counts the reads of the water model's `blocked` test: [count].
+static func _counted(water: TerrainWater) -> Array:
+	var reads := [0]
+	var inner: Callable = water.blocked
+	water.blocked = func(column: Vector2i, ground: int) -> bool:
+		reads[0] += 1
+		return inner.call(column,ground)
+	return reads
+
+## The search before 2026-10-20: every place of every seed's 3x3
+## neighbourhood read through TerrainWaterGates.level_at, then the same
+## joining into gates.
+static func _full_near(water: TerrainWater, seeds: Array) -> Dictionary:
+	var levels := {}
+	for column: Vector2i in seeds:
+		for dy in range(-1,2):
+			for dx in range(-1,2):
+				for at: Vector3i in TerrainWaterPlaces.of(water,column+Vector2i(dx,dy)):
+					var level := _full_level_at(water,at)
+					if level!=TerrainEdits.NO_WATER: levels[at] = level
+	var result := {}
+	var seen := {}
+	var sorted := levels.keys()
+	sorted.sort()
+	for start: Vector3i in sorted:
+		if seen.has(start): continue
+		var level: int = levels[start]
+		var members := [start]
+		var queue := [start]
+		seen[start] = true
+		while not queue.is_empty():
+			var at: Vector3i = queue.pop_back()
+			for next: Vector3i in TerrainWaterPlaces.joined(water,at):
+				if seen.has(next) or _full_level_at(water,next)!=level: continue
+				seen[next] = true
+				members.append(next)
+				queue.append(next)
+		members.sort()
+		var first: Vector3i = members[0]
+		var name := "%d,%d" % [first.x,first.y] if TerrainWaterPlaces.is_top(first) else "%d,%d,%d" % [first.x,first.y,first.z]
+		result[TerrainWater.GATE_PREFIX+name] = {"columns":members,"level":level}
+	return result
+
+## TerrainWaterGates.level_at before 2026-10-20 (no test of the neighbours'
+## natural lake water first).
+static func _full_level_at(water: TerrainWater, place: Vector3i) -> int:
+	var column := TerrainWaterPlaces.column_of(place)
+	var own := place.z
+	if TerrainWaterPlaces.is_top(place):
+		if not water._changed(column) or water.lake_level(column)!=TerrainEdits.NO_WATER: return TerrainEdits.NO_WATER
+		own = water.height(column)
+		for step: Vector2i in TerrainWater.DIRS4:
+			var level := water.lake_level(column+step)
+			if level!=TerrainEdits.NO_WATER and own<level: return level
+		return TerrainEdits.NO_WATER
+	for next: Vector3i in TerrainWaterPlaces.joined(water,place):
+		if not TerrainWaterPlaces.is_top(next): continue
+		var level := water.lake_level(TerrainWaterPlaces.column_of(next))
+		if level!=TerrainEdits.NO_WATER and own<level: return level
+	return TerrainEdits.NO_WATER
