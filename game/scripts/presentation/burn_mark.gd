@@ -6,8 +6,9 @@ extends MeshInstance3D
 ## saved). A box over the ground draws dr_fx_burn_mark, which chars the
 ## ground it finds in it from the depth texture (no Decal node in GL
 ## Compatibility); it holds for HOLD_SHARE of its time, then fades texel by
-## texel and goes. Its age runs in the world's time (an ult's slow motion
-## slows it with the world).
+## texel and goes (user 2026-10-21: this dissolve stays beside the rule of no
+## see-through dithering: nothing turns see-through). Its age runs in the
+## world's time (an ult's slow motion slows it with the world).
 
 const SHADER := preload("res://art/shaders/fx/dr_fx_burn_mark.gdshader")
 ## The box's height (m): how far above and below its ground it chars (a

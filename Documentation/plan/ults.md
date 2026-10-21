@@ -37,6 +37,7 @@ full-frame flash) and §16.11 (look direction), combat.md, rift-tool.md §4.2
 | Moment (2026-10-20) | The **burn fades after seconds** (presentation, never saved); the world at **about 55 % of its light** from the forming to the impact; a **punch at the impact**; while the slow motion lasts the world sounds **muffled, the ult clear**. Approved on the stage: "passen im Spiel" |
 | Roar (2026-10-18) | **A dragon's voice under thunder** ("Drachenstimme + Donner"); all seven sound rows now |
 | HUD vial (2026-10-20) | Later: **a fitting symbol for every ult**, built to scale for future ults |
+| Burn's fade (2026-10-21) | The burn mark **may crumble texel by texel** beside the rule of no see-through dithering (nothing turns see-through; the mark itself goes in whole texels) |
 
 ## 2. The Dragon-Storm (`game/data/spells/combat.json`, `dragon_storm`)
 

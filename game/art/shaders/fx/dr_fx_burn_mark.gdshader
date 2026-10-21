@@ -7,7 +7,9 @@ render_mode unshaded, blend_mul, cull_front, depth_test_disabled, depth_draw_nev
 // scaled to the mark; a fragment finds the opaque ground behind it, keeps to the box and to faces
 // that look up (a figure or a cliff face standing in it is never charred), and multiplies it
 // darker in whole terrain texels (TerrainTexel, 32 a metre): a charred core, a scorched ring and
-// speckles at its ragged rim. `life` (1 fresh .. 0 gone) dithers it away texel by texel. It goes
+// speckles at its ragged rim. `life` (1 fresh .. 0 gone) dithers it away texel by texel (user
+// 2026-10-21: allowed beside the rule of no see-through dithering, nothing turns see-through, the
+// mark itself crumbles in whole texels). It goes
 // with the cave and home cuts, the depth views and the Riss-Sog by its ground (`piece_foot`).
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform float life : hint_range(0.0, 1.0) = 1.0;
