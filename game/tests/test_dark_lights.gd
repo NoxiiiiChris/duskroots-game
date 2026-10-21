@@ -10,12 +10,19 @@ extends SceneTree
 ##     and shines at night;
 ##   * an Ancient's chest light (Sylvaroth's export) is hidden while the
 ##     figure is hidden between pulses and with no glow, and shines with the
-##     energy it had while it is shown or pulses.
+##     energy it had while it is shown or pulses;
+##   * the sun (App.apply_atmosphere) is hidden in a cave, where its energy is
+##     0 (a visible sun draws its shadow map and a light pass anyway), and
+##     shines by day and by night outside.
 
 const CharacterLight := preload("res://scripts/presentation/character_light.gd")
+const App := preload("res://scripts/presentation/app.gd")
 const HEIGHT := 1.9
 ## An actor's light (SpriteActor's for animals).
 const ACTOR_ENERGY := 0.40
+## Night factors: noon and full night.
+const NOON := 0.0
+const NIGHT := 1.0
 const ANCIENT_ID := "sylvaroth"
 const CLIP := "emerge"
 const FACING := "south"
@@ -37,6 +44,7 @@ func run() -> void:
 	_character_light()
 	_rift_light()
 	_ancient_light()
+	_sun()
 	print("DARK LIGHT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -94,3 +102,20 @@ func _ancient_light() -> void:
 	check(not look.light.visible,"a shown Ancient with no glow hides its chest light")
 	look.free()
 	CreatureLibraries.clear()
+
+func _sun() -> void:
+	var app := App.new()
+	app.environment_settings = Environment.new()
+	app.sun = DirectionalLight3D.new()
+	app.spaces = WorldSpaces.new()
+	app.apply_atmosphere(NOON)
+	check(app.sun.visible and app.sun.light_energy>0.0,"the sun shines by day (%.2f)" % app.sun.light_energy)
+	app.spaces.rift = {"id":"probe"}
+	app.apply_atmosphere(NOON)
+	check(not app.sun.visible and app.sun.light_energy==0.0,"the sun is hidden in a cave")
+	app.spaces.rift = {}
+	app.apply_atmosphere(NIGHT)
+	check(app.sun.visible and app.sun.light_energy>0.0,"the moon shines out of the cave at night (%.2f)" % app.sun.light_energy)
+	app.sun.free()
+	app.spaces.free()
+	app.free()
