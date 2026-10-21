@@ -247,6 +247,23 @@ static func _scripts(folder: String) -> PackedStringArray:
 	for sub: String in DirAccess.get_directories_at(folder): found.append_array(_scripts(folder+"/"+sub))
 	return found
 
+## Whether two shown frames are the same: one texture, or two sheet frames
+## of one page, cell and canvas (each build makes its own SheetFrames).
+static func _same_frame(a: Texture2D, b: Texture2D) -> bool:
+	if a is SheetFrame and b is SheetFrame:
+		return (a as SheetFrame).page==(b as SheetFrame).page and (a as SheetFrame).region==(b as SheetFrame).region \
+			and (a as SheetFrame).at==(b as SheetFrame).at and a.get_size()==b.get_size()
+	return a==b
+
+## The distinct textures `frames` are drawn from: a sheet frame's page, or each frame.
+static func _drawn_from(frames: SpriteFrames) -> int:
+	var textures := {}
+	for animation: StringName in frames.get_animation_names():
+		for index in range(frames.get_frame_count(animation)):
+			var texture := frames.get_frame_texture(animation,index)
+			textures[(texture as SheetFrame).page if texture is SheetFrame else texture] = true
+	return textures.size()
+
 ## A loader's state for `root` whose library.json and frames are loaded, as
 ## its threads leave it.
 func _loaded_state(root: String, paths: PackedStringArray, kept: Array) -> Dictionary:
@@ -495,7 +512,7 @@ func run() -> void:
 	for animation: StringName in ours.get_animation_names():
 		same = same and theirs.has_animation(animation) and theirs.get_frame_count(animation)==ours.get_frame_count(animation)
 		for index in range(ours.get_frame_count(animation)):
-			same = same and theirs.get_frame_texture(animation,index)==ours.get_frame_texture(animation,index) and is_equal_approx(theirs.get_frame_duration(animation,index),ours.get_frame_duration(animation,index))
+			same = same and _same_frame(theirs.get_frame_texture(animation,index),ours.get_frame_texture(animation,index)) and is_equal_approx(theirs.get_frame_duration(animation,index),ours.get_frame_duration(animation,index))
 	check(same,"the worker's library equals one built on the main thread, frame for frame")
 	Creature.adopt_library(Kieselmolch.DATA_ROOT,direct)
 	check(Creature.library_of(Kieselmolch.DATA_ROOT)==worker_built,"a library held already is not replaced")
@@ -535,9 +552,7 @@ func run() -> void:
 	CreatureFrameLoader.failed_roots.erase(nowhere)
 	# The Moosling's and the fox's libraries are the one builder's (no builder of their own).
 	var moosling := CreatureLibraryBuilder.build_library(Moosling.DATA_ROOT)
-	var counted := 0
-	for animation: StringName in (moosling.frames as SpriteFrames).get_animation_names(): counted += (moosling.frames as SpriteFrames).get_frame_count(animation)
-	check(LookContract.loaded(moosling) and counted==CreatureFrameLoader.frame_paths(Moosling.DATA_ROOT).size(),"the Moosling's library is the one builder's and takes every named frame")
+	check(LookContract.loaded(moosling) and _drawn_from(moosling.frames)==CreatureFrameLoader.frame_paths(Moosling.DATA_ROOT).size(),"the Moosling's library is the one builder's and takes every named texture (its frames or its pages)")
 	var fox := CreatureLibraryBuilder.build_library(Fadenfuchs.DATA_ROOT)
 	Creature.adopt_library(Fadenfuchs.DATA_ROOT,fox)
 	check(Creature.library_of(Fadenfuchs.DATA_ROOT)==fox and LookContract.loaded(fox),"the fox's library is held once adopted")

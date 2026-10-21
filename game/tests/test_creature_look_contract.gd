@@ -109,8 +109,11 @@ func _backend() -> void:
 	CreatureSheets.enabled = false
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Glutkaefer.DATA_ROOT+"library.json"))
 	check(LookContract.backend(Glutkaefer.DATA_ROOT,data)==LookContract.Backend.FRAMES,"sheets off: the job's backend is frames")
-	var sheets := CreatureLibraryBuilder.build_library(Glutkaefer.DATA_ROOT,LookContract.Backend.SHEETS)
-	check(not LookContract.loaded(sheets) and sheets.backend==LookContract.Backend.SHEETS,"a job given sheets without a table fails; it does not fall back to frames")
+	# A table packed from another export (here: another variant) is not its own.
+	var other := data.duplicate(true)
+	other["variant"] = "none"
+	var sheets := CreatureLibraryBuilder.build_library_from(Glutkaefer.DATA_ROOT,other,LookContract.Backend.SHEETS)
+	check(not LookContract.loaded(sheets) and sheets.backend==LookContract.Backend.SHEETS,"a job given sheets without its table fails; it does not fall back to frames")
 	CreatureSheets.enabled = was
 
 func _look(owner: Node3D, library: Dictionary, profile: CreatureLookProfile) -> CreatureLook:
@@ -298,6 +301,9 @@ static func _old_library(root_path: String) -> Dictionary:
 
 ## The one builder against the old recipe of FragmentMob.build_library, frame for frame.
 func _builder() -> void:
+	# On single frames, whatever is released (the sheets are test_creature_sheets.gd's).
+	var was := CreatureSheets.enabled
+	CreatureSheets.enabled = false
 	# The Slime's exports too: Creature.build_library serves them as well.
 	var roots: Array[String] = KINDS.duplicate()
 	for element: String in [""]+Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
@@ -321,6 +327,7 @@ func _builder() -> void:
 				if not same: break
 				same = a.get_frame_texture(animation,index)==b.get_frame_texture(animation,index) and a.get_frame_duration(animation,index)==b.get_frame_duration(animation,index)
 		check(same,"%s: every animation, loop, speed, frame and duration as FragmentMob.build_library built it" % label)
+	CreatureSheets.enabled = was
 
 ## A clip split by its phases (the fox's rest clips): its parts play their
 ## own source frames at their own durations, once and looping; every other

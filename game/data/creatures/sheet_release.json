@@ -1,4 +1,131 @@
 {
 	"schema_version": 1,
-	"released": {}
+	"released": {
+		"res://assets/runtime/creatures/eisschnepfe/v2/": {
+			"sheets_sha256": "25d366c5647f702d559244347b3ed5157e49659c533e67350f8238f2fdc6025c",
+			"library_sha256": "6b3d090c5e4c6b7a4e5011617f2121af3ac02464f555ca4dbb8c356d0f81ad7d",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=eisschnepfe 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/eisschnepfe_shard/v1/": {
+			"sheets_sha256": "f676d0d6bf9d150e5d28884fd1f9779f9acb211d9ca77af657cf64445a75ed83",
+			"library_sha256": "dfff081c06e8de93d6802d4e2def7f0f4202245e874ea4e12ca6a02fdb884132",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=ice_shard 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 6 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/erzknacker/v1/": {
+			"sheets_sha256": "8e232c1d7f0419e80047295757fa17c2adb37613bc65d0694834660ab02df2fa",
+			"library_sha256": "cd8bd230f26c32e35874eadc8b4048e994f95944d10ddfc03c75808ecff85444",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=erzknacker 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/erzknacker_splinter/v1/": {
+			"sheets_sha256": "cf30f00c3c6b613937de24857aff9a47f7158f3281c2b59a5112b0c9d8b2faf5",
+			"library_sha256": "c1000fa66137666a10505c88156559d18450c0f6bf9f4cc3e8a264f81bfb5709",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=rock_splinter 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 6 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fadenfuchs/v2/": {
+			"sheets_sha256": "c30bab3076bb465257d125a8f99f5fbb967aa26cee4229063c4091d45489f62f",
+			"library_sha256": "7113aeefd5f203e67d555cb6a25a50ea877093f929a19ad219fa4e899adfb246",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=fadenfuchs 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 8 groups (the four split parts among them), 48 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fadenfuchs/v2_juvenile/": {
+			"sheets_sha256": "efc507489445ce29f801f6f48de85bcbc88920eea41c118e7428177c4647755a",
+			"library_sha256": "b8de11f6a2d9b4ebb79b7a77d74880d9dd35b660398ddc08b87cd1ffc562f1ab",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=fadenfuchs_juvenile 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 8 groups (the four split parts among them), 48 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/glimmfalter/v1/": {
+			"sheets_sha256": "e63f463ccc3b1216df21905410406244e396561ded24d6bbd361bda1c874494f",
+			"library_sha256": "c09bd18e058d4461ec8848cc008f25ef5f8219f9ed1c086fdb0416cd619e84a5",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=glimmfalter 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/glutkaefer/v2/": {
+			"sheets_sha256": "8ddd8bc9afbdb0a61f132c062afbb451e882c88f42c9cdf6fc43453b3d6ab1b9",
+			"library_sha256": "be36794d9e9154eff8225da39c674799a07cdf0573305b9cfdee96154cd66c8e",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=glutkaefer 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/hohlspinne/v1/": {
+			"sheets_sha256": "b0a55a86e657e5c7dad1019dd96f10a02efb70ec848e54dc2ece0661336ed691",
+			"library_sha256": "58e98222092b640198273c6bdd48441cbc80230d4c10719ffbd383a98d2cc676",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=hohlspinne 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/hohlspinne_lump/v1/": {
+			"sheets_sha256": "e63ffded58003512a4f515ae89ef6e14153eebae66d964d7547c73f484846048",
+			"library_sha256": "ec1df89db8225b62758a27d4c532a903a0754bb016e93e262f3285f77d69822e",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=web_lump 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 6 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/kieselmolch/v2/": {
+			"sheets_sha256": "728607f043332fe90cec038ec6ee2d2509d1ff775a9a4143a89373597fb1344a",
+			"library_sha256": "726ee38c7ebdd04ba824c19de50b41a61a8c97c0f244f8878cf832ebe6ef8ff5",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=kieselmolch 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/moosling/v4/": {
+			"sheets_sha256": "2d4b9f260aaea9dea3d280229045b35f4c8e05e844bed65e139e485621714be1",
+			"library_sha256": "b32aaf7d86ec986cde2cac6080543569e92f23d1267104474f90bbfa5ebf7dba",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=moosling 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/slime/v4/": {
+			"sheets_sha256": "c4f255d7472836054af2c98a414953001ce61f64977de74697cdc49baaf02664",
+			"library_sha256": "117442241c930bad86a51bf588268893abac8ac71fca33caa9586ef075761828",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare (Slime layouts) 2026-10-21 (reviewed tool): 54 slimes of every form, 16 shots (4 mixed, 12 in six unclipped texel views), sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/slime/v4_core/": {
+			"sheets_sha256": "3bbd468b3ffbde7ebe2435f8114670c67167e8854080a41fb73dad6daa26b100",
+			"library_sha256": "ab7d72942ef6a5fa52ee5d41bc10d5d2ebcf55a896ac8bef1c28cf320dc65413",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare (Slime layouts) 2026-10-21 (reviewed tool): 54 slimes of every form, 16 shots (4 mixed, 12 in six unclipped texel views), sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/slime/v4_crystal/": {
+			"sheets_sha256": "ed57467a3d7ea97d2aa8fca9cb0d2bad93a19bf673f3834d3f184f2a156efeaf",
+			"library_sha256": "1c70c6b0125e098fee97cb0ccc8e1d717f7fe56c523611d08e6a4b472754e629",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare (Slime layouts) 2026-10-21 (reviewed tool): 54 slimes of every form, 16 shots (4 mixed, 12 in six unclipped texel views), sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/slime/v4_magma/": {
+			"sheets_sha256": "5b3ca61366119120d101c0f79826d3959fef625c43abd0b4e47866fb3bf09cdc",
+			"library_sha256": "3a1896d7e30320e0b7a22771876a3204c505e311bfcfcb5d6821395d7fa5b224",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare (Slime layouts) 2026-10-21 (reviewed tool): 54 slimes of every form, 16 shots (4 mixed, 12 in six unclipped texel views), sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/slime/v4_puddle/": {
+			"sheets_sha256": "32fb4e6bede69e85a73d7392003bf2b5f05d2dec51bb494ef2bfa6598387d3f6",
+			"library_sha256": "007b0d7c6d70eafe62bf73110a535c25029849f07a5d14603917b54ce072d4a5",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare (Slime layouts) 2026-10-21 (reviewed tool): 54 slimes of every form, 16 shots (4 mixed, 12 in six unclipped texel views), sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/slime/v4_spikes/": {
+			"sheets_sha256": "f6bc6bd4dcbc85c64236b489372f49e5565d3dbaa452fd3328564cdcde6350a3",
+			"library_sha256": "8679a23217412cdfeb4a8135c4aae2be69f6c953b201cca95c244c58d69ffb17",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare (Slime layouts) 2026-10-21 (reviewed tool): 54 slimes of every form, 16 shots (4 mixed, 12 in six unclipped texel views), sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/slime/v4_sprout/": {
+			"sheets_sha256": "c8381c4ab31e912ab0e85dfb51341199125e693418379f454adaec452ff7e701",
+			"library_sha256": "e062694bdce1163bb3b897b4899c52c1c0518916d13b2876db684603dd5966ad",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare (Slime layouts) 2026-10-21 (reviewed tool): 54 slimes of every form, 16 shots (4 mixed, 12 in six unclipped texel views), sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/slime/v4_stone/": {
+			"sheets_sha256": "4d459ef51b1a8a292338143a9bf03a11308d6ce65d33bb24e463ccb083ec4a69",
+			"library_sha256": "40422f7ec422973f37a9e932d8ee7883a5ec07063fc19e8fdb119d796a75da7f",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare (Slime layouts) 2026-10-21 (reviewed tool): 54 slimes of every form, 16 shots (4 mixed, 12 in six unclipped texel views), sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/slime_lump/v1/": {
+			"sheets_sha256": "db6d7877861c0429ce93e4796a7e63bd3ec71cfb5ad1b3f7dc4b1d0556938b07",
+			"library_sha256": "24b36a219110a9468244b5480507812e74f4df09fd641a07781529d2614aa001",
+			"date": "2026-10-21",
+			"gate": "capture_sheet_compare --kind=gel_lump 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 6 shots, sheets/frames/sheets identical"
+		}
+	}
 }
