@@ -42,6 +42,8 @@ Prop table, id -> spec:
              True: under every cap of the prop; a list: under these caps only
   dust_free  dusted plants: [sRGB, ...], flat colours the cap leaves free
              too (blossoms)
+  veil       True: faces in VEIL_KEY are a portal's opening; they become the
+             `_veil.png` mask the prop shader fills with the animated veil
   glow       {"colours": [sRGB, ...], "strength": s}: the faces in these
              flat colours keep their colour and glow (`_glow.png`, catalogue
              `glow_mask`, `glow_strength`: a plant's blossoms, slag's
@@ -91,6 +93,7 @@ the magic cover's tips).
 from __future__ import annotations
 
 import colorsys
+from collections import Counter
 import itertools
 import json
 import math
@@ -113,6 +116,16 @@ KEY_MIN = 0.7             # saturation and value above this
 EDGE_HUE = (0.425, 0.59)  # blended edges of a glow face: towards the stone's blue ...
 EDGE_SAT = 0.3            # ... but clearly off the stone's own hue
 STRAY_KEY = (96, 100, 112)  # a key pixel outside the mask without a neighbour to copy
+# A veil (a portal's opening, prop spec `veil`): faces in VEIL_KEY become the
+# `_veil.png` mask the prop shader fills with the element's animated veil; the
+# sprite keeps VEIL_FILL there (user 2026-10-20: the gate's veil is a shader).
+# Blended edge pixels count while their hue stays magenta (no stone, plant or
+# magic moss tone comes near that hue) and they keep some saturation and value.
+VEIL_KEY = (255, 0, 255)
+VEIL_HUE = (0.78, 0.92)
+VEIL_SAT = 0.2
+VEIL_VALUE = 0.15
+VEIL_FILL = (34, 38, 58)
 # The magic biome's cap: violet moss on stone, violet plants, pale blossoms.
 # Leaves take the magic ground's hue (tile_pack/terrain_art.py, 4a3a82) and
 # LEAF_SAT, LEAF_VALUE of their own saturation and value (lighter than the
@@ -225,6 +238,35 @@ def leaf_pattern(base, salt: str, size: int):
 def is_key(colour) -> bool:
     h, s, v = colorsys.rgb_to_hsv(*(c / 255.0 for c in colour))
     return KEY_HUE[0] <= h <= KEY_HUE[1] and s > KEY_MIN and v > KEY_MIN
+
+
+def is_veil(colour) -> bool:
+    h, sat, v = colorsys.rgb_to_hsv(*(c / 255.0 for c in colour))
+    return VEIL_HUE[0] <= h <= VEIL_HUE[1] and sat > VEIL_SAT and v > VEIL_VALUE
+
+
+def take_veil(px: dict, spec: dict) -> set:
+    """A `veil` prop's opening: its pixels, whose albedo becomes the prop's
+    commonest colour before the look (a colour its clusters already have, so
+    no fold, line or cluster carries the key colour into the stone). A prop
+    without `veil` keeps its pixels untouched and has no opening."""
+    if not spec.get("veil"):
+        return set()
+    veil = {p for p, v in px.items() if is_veil(v["albedo"])}
+    common = Counter(tuple(v["albedo"]) for p, v in px.items() if p not in veil).most_common(1)
+    for p in veil:
+        px[p]["albedo"] = common[0][0] if common else VEIL_FILL
+    return veil
+
+
+def mask_image(pixels: set, size: tuple, box: tuple):
+    """A sprite mask (`_glow.png`, `_veil.png`): white on the pixels, cropped
+    like the sprite itself."""
+    from PIL import Image
+    mask = Image.new("L", size, 0)
+    for p in pixels:
+        mask.putpixel(p, 255)
+    return mask.crop(box)
 
 
 def key_edge(colour) -> bool:
@@ -420,11 +462,13 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
             name = obj + render
             info, height = meta[name], index[obj]["height"]
             glow, crystal, strength = set(), set(), spec.get("glow", {}).get("strength", 0.0)
+            veil = set()
             if "look" in spec:
                 px = wp.load_passes(name, info["size"], pset.build_dir)
                 art = tree_look.stylise(px, info["size"], info["depth_m"], height, spec["look"])
             else:
                 px = passes(pset, name, info["size"], spec, cap)
+                veil = take_veil(px, spec)
                 # A magic plant's blossoms glow (before the look recolours
                 # them); elsewhere a plant's own `glow` colours.
                 if cap == MAGIC and spec["stylise"] != "rock":
@@ -436,6 +480,8 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
             if spec.get("glow", {}).get("unlit"):
                 for p in glow:
                     art.putpixel(p, tuple(px[p]["albedo"]) + (255,))
+            for p in veil:
+                art.putpixel(p, VEIL_FILL + (255,))
             foot = {p for p, v in px.items() if v["height"] * height < wp.FOOT_M}
             final, normal, mask, box = wp.outline_and_crop(art, px, crystal, foot)
             stem = f"{pset.prefix}_{prop_id}{turn}" + (f"_{cap}" if cap else "")
@@ -444,10 +490,9 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
             if mask is not None:
                 mask.save(folder / f"{stem}_crystal.png")
             if glow:
-                glow_mask = Image.new("L", art.size, 0)
-                for p in glow:
-                    glow_mask.putpixel(p, 255)
-                glow_mask.crop(box).save(folder / f"{stem}_glow.png")
+                mask_image(glow, art.size, box).save(folder / f"{stem}_glow.png")
+            if veil:
+                mask_image(veil, art.size, box).save(folder / f"{stem}_veil.png")
             measured = info["footprint"]
             if spec["category"] == "tree":
                 measured = wp.trunk_footprint(px, measured, final.size[0] / wp.PX_PER_METRE)
@@ -455,7 +500,7 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
             built[stem] = {"prop": prop_id, "spec": spec, "cap": cap, "object": obj, "yaw": yaw, "size": final.size,
                            "anchor": [round(info["anchor"][0] - box[0], 1), round(info["anchor"][1] - box[1], 1)],
                            "footprint": spec.get("footprint", measured), "colliders": colliders(spec, yaw),
-                           "mask": mask is not None, "glow": bool(glow), "glow_strength": strength,
+                           "mask": mask is not None, "glow": bool(glow), "glow_strength": strength, "veil": bool(veil),
                            "path": folder / f"{stem}.png", "height": height,
                            "depth": wp.depth_fields(px, info, height)}
         print("built", prop_id, len(spec.get("caps", [None])) * len(turns_of(spec)))
@@ -610,7 +655,8 @@ def build(pset: PropSet, table: dict, tool_file: str, write_textures) -> None:
         # Sprites of props and turns that no longer exist go with their
         # imports; the others keep theirs (and their UIDs).
         kept = {f"{stem}{suffix}.png" for stem, b in built.items()
-                for suffix, written in (("", True), ("_n", True), ("_crystal", b["mask"]), ("_glow", b["glow"])) if written}
+                for suffix, written in (("", True), ("_n", True), ("_crystal", b["mask"]), ("_glow", b["glow"]),
+                                                          ("_veil", b.get("veil", False))) if written}
         for old in folder.glob("*.png"):
             if old.name not in kept:
                 old.unlink()

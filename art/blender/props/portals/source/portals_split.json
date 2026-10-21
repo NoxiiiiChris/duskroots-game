@@ -1,0 +1,24 @@
+{
+  "objects": [
+    {
+      "id": "portals_earth",
+      "size": [
+        5.794,
+        2.687,
+        4.642
+      ],
+      "height": 4.611,
+      "triangles": 9776
+    },
+    {
+      "id": "portals_flame",
+      "size": [
+        5.679,
+        2.664,
+        4.666
+      ],
+      "height": 4.65,
+      "triangles": 9976
+    }
+  ]
+}
