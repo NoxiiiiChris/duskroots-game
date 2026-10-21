@@ -3,7 +3,8 @@ extends RefCounted
 ## One small ground rune ring for a caster's predicted impact, under the
 ## build crystal floating over it (RiftTool; user 2026-10-18). The charge's
 ## shader already follows piece_discards at the node's ground position; a
-## second pass (GHOST_SHADER) shows it thinly through what covers it.
+## second pass (GHOST_SHADER) shows it faintly through what covers it, plainly
+## translucent (user 2026-10-21: no see-through dithering).
 
 const GHOST_SHADER := preload("res://art/shaders/fx/dr_fx_aim_runes_ghost.gdshader")
 
