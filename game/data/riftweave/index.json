@@ -1,6 +1,6 @@
 {
  "data": "riftweave.json",
- "sha256": "810237727b11cbcae154d745dade51409bf99723c7323f5d2ccfc93c8a898451",
+ "sha256": "bb559c734e5c6a268606b8669e8fa165929e4aa4191e769dc018492208bd5458",
  "art": {
   "file": "game/assets/runtime/ui/riftweave/v1/roots.json",
   "sha256": "aac9fe7f827586df6257251820282a851b97df0f364b26235aa0f1611c7695e0"
@@ -13,8 +13,8 @@
   "tools/blender_pixel/ui/energy_tree/branches/fight.json": "c50e8b5716879308f346d41e2753e19e7748d49d810efc695f17d415fc52247a",
   "tools/blender_pixel/ui/energy_tree/branches/resonance.json": "6a64d2ebc7f7e2dc77e50ee404baaf3037f27776c40b7c0db6a6ecb20bc39236",
   "tools/blender_pixel/ui/energy_tree/branches/shape.json": "3dc332dd4c1dac2c3c615a2253f0cb2e3c7239c549f426dafa92506a817ec9a7",
-  "tools/blender_pixel/ui/energy_tree/spells/break_wave.json": "423fc29fbf766463f4fb0326d3c0e0c38d9b2fcd92892e5e2dfaeec20cae1d6e",
-  "tools/blender_pixel/ui/energy_tree/spells/discharge.json": "0a3436467988c55bb7c098127d9d4bef788bcbe84b1d3d456b36878c2c62a166",
+  "tools/blender_pixel/ui/energy_tree/spells/break_wave.json": "1d03fb3600fd9708e2d75a5234b66fa15a0483fc8264a2e13440c9f1e70c5ce0",
+  "tools/blender_pixel/ui/energy_tree/spells/discharge.json": "bf90fd64492f05892a306f852a56ac4d9b09c3e9e9f64780ed9376dfa911584f",
   "tools/blender_pixel/ui/energy_tree/spells/earth_thrust.json": "87145153305813e1809f30cf686ddb22e5135849b072063047ecc7ba41d8a227",
   "tools/blender_pixel/ui/energy_tree/spells/ember_breath.json": "7565ffd83d135c0b4910cd2d90290120f38c4d6e4d956d60e7db351f429257d1",
   "tools/blender_pixel/ui/energy_tree/spells/frost_breath.json": "abb7859af4c5566710c8f759e6d4689c9d343f99e97a2ee66cc1388703fa1104",

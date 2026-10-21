@@ -179,7 +179,7 @@ func handle(event: InputEvent) -> bool:
 func _say_fixed(id: String) -> void:
 	var list := state.list()
 	if id.is_empty() or not id in state.fixed.get(list,[]): return
-	tool.say("%s · %s" % [entry_name(list,id),blocked(list,id)])
+	tool.say("%s · %s" % [entry_name(list,id,tool.magic.cast_element()),blocked(list,id)])
 	_sound(SOUND_REFUSE)
 
 ## One of the wheel's own sounds (user 2026-10-11: wood and leather); silent
@@ -188,14 +188,25 @@ func _sound(id: StringName) -> void:
 	var audio: Variant = tool.app.get("audio") if tool.app!=null else null
 	if audio!=null: audio.play(id)
 
-## Display name of entry `id` of list `list`.
-static func entry_name(list: String, id: String) -> String:
+## Display name of entry `id` of list `list`; a spell cast with `element`
+## takes that element's name when it has one (`spell_name`).
+static func entry_name(list: String, id: String, element: String = "") -> String:
 	match list:
 		ModeWheel.WORK: return DuskrootLocale.t("TOOL_MODE_"+id.to_upper())
 		ModeWheel.TEMPLATE: return DuskrootLocale.t(str(TEMPLATE_KEYS.get(id,"")))
 		ModeWheel.MATERIAL: return DuskrootLocale.t("MAT_"+id.to_upper())
 		ModeWheel.BUILDS, ModeWheel.FURNISH: return RiftTool.build_name(id)
 		ModeWheel.FORM: return DuskrootLocale.t("WHEEL_FORM_"+id.to_upper())
-		ModeWheel.SPELLS: return DuskrootLocale.t("SPELL_"+id.to_upper())
+		ModeWheel.SPELLS: return spell_name(id,element)
 		ModeWheel.ELEMENT: return DuskrootLocale.t("ELEMENT_"+id.to_upper())
 	return ""
+
+## A spell's name, the element's own where the texts hold one ("SPELL_<ID>_<ELEMENT>";
+## user 2026-10-21: the element bolt is named per element, Glutkugel ... Sternsplitter).
+static func spell_name(id: String, element: String = "") -> String:
+	var key := "SPELL_"+id.to_upper()
+	if not element.is_empty():
+		var own_key := key+"_"+element.to_upper()
+		var own := DuskrootLocale.t(own_key)
+		if own!=own_key: return own
+	return DuskrootLocale.t(key)

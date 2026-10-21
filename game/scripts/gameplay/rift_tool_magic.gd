@@ -13,11 +13,13 @@ extends RefCounted
 ## (a class below Spell, SpellKinds: user 2026-10-17). Nothing here decides a
 ## cast or keeps a cooldown of its own.
 
-## Translation keys of the authority's and the body's refusals.
+## Translation keys of the authority's, the body's and the scene's refusals
+## (user 2026-10-21: a clear reason each; the body busy and a held spell
+## pending share PlayerCast.NOT_NOW's code).
 const REASON_KEYS := {SpellAuthority.REFUSED_LOCKED:"TOOL_LOCKED",SpellAuthority.REFUSED_COMING:"SPELL_COMING",
 	SpellAuthority.REFUSED_ELEMENT:"SPELL_ELEMENT_REFUSED",SpellAuthority.REFUSED_COOLDOWN:"SPELL_COOLDOWN",
 	SpellAuthority.REFUSED_ENERGY:"TOOL_NO_ENERGY",PlayerCast.NO_CLIP:"SPELL_NO_ART",
-	PlayerCast.NOT_NOW:"SPELL_COOLDOWN"}
+	PlayerCast.NOT_NOW:"SPELL_BUSY",Spell.UNREADY_LOADING:"SPELL_LOADING",Spell.UNREADY_IN_FLIGHT:"SPELL_ALL_FLYING"}
 ## The phase the locked mode names.
 const MAGIC_PHASE := "A6"
 
@@ -73,18 +75,24 @@ func unlocked() -> bool:
 	var spells := authority()
 	return spells!=null and spells.unlocked
 
+## The spec this caster casts `id` with now (its focus form and modifiers,
+## SpellAuthority.spec_for), the spell's data without a world.
+func spec_of(id: String) -> SpellSpec:
+	var spells := authority()
+	return spells.spec_for(tool.actor(),id) if spells!=null else SpellBook.spec(id)
+
 ## Seconds until `id` may be cast again (the wheel's veil).
 func cooldown_left(id: String) -> float:
 	var spells := authority()
 	return spells.cooldown_left(tool.actor(),id) if spells!=null else 0.0
 
 func cooldown_of(id: String) -> float:
-	var spec := SpellBook.spec(id)
+	var spec := spec_of(id)
 	return spec.cooldown_s if spec!=null else 0.0
 
 ## Whether the pool holds the start cost of `id` (the wheel's starved disc).
 func can_afford(id: String) -> bool:
-	var kind := SpellKinds.of(SpellBook.spec(id))
+	var kind := SpellKinds.of(spec_of(id))
 	var spells := authority()
 	if kind==null or spells==null: return false
 	if spells.free: return true
@@ -100,9 +108,9 @@ func blocked(id: String) -> String:
 ## The use button: one cast of the chosen spell toward the aimed point.
 func press() -> void:
 	var app: Node = tool.app
-	var spec := SpellBook.spec(spell())
-	var kind := SpellKinds.of(spec)
 	var spells := authority()
+	var spec := spec_of(spell())
+	var kind := SpellKinds.of(spec)
 	if kind==null or spells==null: return
 	var toward: Vector3 = tool.target_point-app.player.global_position
 	toward.y = 0.0
@@ -110,7 +118,7 @@ func press() -> void:
 	var why := blocked(spec.id)
 	if why.is_empty(): why = _reason(body().ready_for(spec,toward))
 	# What it needs in the scene still loads, or is all in use.
-	if why.is_empty() and not kind.ready(self,cast_element()): why = DuskrootLocale.t("SPELL_COOLDOWN")
+	if why.is_empty(): why = _reason(kind.unready(self,cast_element()))
 	if not why.is_empty():
 		tool.say(why)
 		return
@@ -119,6 +127,9 @@ func press() -> void:
 		tool.say(_reason(str(decided.reason)))
 		if str(decided.reason)==SpellAuthority.REFUSED_ENERGY and app.audio!=null: app.audio.play(&"sfx_rift_energy_empty")
 		return
+	# The cast keeps what the authority resolved for it to its end.
+	kind = spells.kind_of(decided.cast)
+	spec = kind.spec
 	# The body was checked in this same tick; a spell never leaves without
 	# its cast (no instant fallback, spells.md §7.1).
 	if kind.held():
@@ -195,8 +206,8 @@ func _preview_frame(in_magic: bool) -> void:
 			or tool.target_column==null or not tool.target_point.is_finite():
 		fx.hide_aim_preview()
 		return
-	var kind := SpellKinds.of(SpellBook.spec(spell()))
 	var running: Dictionary = _held if not _held.is_empty() else _running
+	var kind: Spell = running.kind if not running.is_empty() else SpellKinds.of(spec_of(spell()))
 	if kind==null or not kind.has_impact_preview() or (not running.is_empty() and str(running.cast.spell)!=spell()):
 		fx.hide_aim_preview()
 		return
@@ -273,7 +284,7 @@ func sprites() -> SpellSprites:
 ## Asks ahead for what the chosen spell will need (RiftTool._process, in Magie).
 func prepare() -> void:
 	if not unlocked() or tool.app==null: return
-	var kind := SpellKinds.of(SpellBook.spec(spell()))
+	var kind := SpellKinds.of(spec_of(spell()))
 	if kind!=null: kind.prepare(self,cast_element())
 
 ## The spell leaves the hand (PlayerCast's contact frame): the authority

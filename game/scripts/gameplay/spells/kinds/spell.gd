@@ -23,6 +23,10 @@ extends RefCounted
 ## dropped (the tool rests, the mode changed, the body was taken).
 enum End {LET_GO, BROKEN, DROPPED}
 
+## Why a spell is not ready in the scene (`unready`).
+const UNREADY_LOADING := "loading"
+const UNREADY_IN_FLIGHT := "in_flight"
+
 var spec: SpellSpec
 
 func _init(spell_spec: SpellSpec) -> void:
@@ -92,6 +96,12 @@ func blocked(_magic: RiftToolMagic, _element: String) -> String:
 ## Whether what it needs in the scene is ready (a pool, a loaded library).
 func ready(_magic: RiftToolMagic, _element: String) -> bool:
 	return true
+
+## Why what it needs in the scene is not ready ("" = it is), for the refusal
+## the caster shows (user 2026-10-21: a clear reason, not always the
+## cooldown's): its look still loads, or every projectile of its pool flies.
+func unready(magic: RiftToolMagic, element: String) -> String:
+	return "" if ready(magic,element) else UNREADY_LOADING
 
 ## Asks ahead for what a cast of it with `element` will need (the frame tick in Magie).
 func prepare(_magic: RiftToolMagic, _element: String) -> void:

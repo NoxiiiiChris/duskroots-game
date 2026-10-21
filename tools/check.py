@@ -421,6 +421,8 @@ commands = [
     # Status effects: stacks, elements, pair rules, records and the 8 -> 9 reader.
     ('status-effect-tests', ['--headless', '--script', 'res://tests/test_status_effects.gd']),
     ('spell-book-tests', ['--headless', '--script', 'res://tests/test_spell_book.gd']),
+    # The spell resolver: focus-form shapes, modifiers, a cast's snapshot, spell numbers in texts.
+    ('spell-resolver-tests', ['--headless', '--script', 'res://tests/test_spell_resolver.gd']),
     ('spell-bolt-tests', ['--headless', '--script', 'res://tests/test_spell_bolt.gd']),
     ('spell-cast-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_spell_cast.gd']),
     ('spell-sprites-tests', ['--headless', '--script', 'res://tests/test_spell_sprites.gd']),

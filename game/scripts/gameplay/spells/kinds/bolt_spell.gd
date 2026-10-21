@@ -42,8 +42,11 @@ func blocked(_magic: RiftToolMagic, element: String) -> String:
 	return "" if ElementBolt.available(spec.element_for(element)) else DuskrootLocale.t("SPELL_NO_ART")
 
 func ready(magic: RiftToolMagic, element: String) -> bool:
-	if not magic.library_ready(LIBRARY_ROLE,ElementBolt.root_of(spec.element_for(element))): return false
-	return magic.bolts.any(func(bolt: ElementBolt) -> bool: return is_instance_valid(bolt) and not bolt.visible)
+	return unready(magic,element).is_empty()
+
+func unready(magic: RiftToolMagic, element: String) -> String:
+	if magic.bolts.is_empty() or not magic.library_ready(LIBRARY_ROLE,ElementBolt.root_of(spec.element_for(element))): return UNREADY_LOADING
+	return "" if magic.bolts.any(func(bolt: ElementBolt) -> bool: return is_instance_valid(bolt) and not bolt.visible) else UNREADY_IN_FLIGHT
 
 func prepare(magic: RiftToolMagic, element: String) -> void:
 	var element_id := spec.element_for(element)

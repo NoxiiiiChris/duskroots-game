@@ -56,6 +56,19 @@ var values: Dictionary = {}
 var riders: Dictionary = {}
 ## Element -> the push that element gives instead of `push`.
 var element_push: Dictionary = {}
+## Focus form -> the part of the entry that form's shape changes (merged over
+## the rest by SpellResolver; spells improvement plan, user 2026-10-21: the
+## rift spells take the focus form's shape, only the Klinge filled for now).
+## Empty for a spell without shapes and for a resolved spec.
+var shapes: Dictionary = {}
+## The focus form whose shape this spec took ("": the data's own).
+var shape := ""
+## Who granted what a resolved spec changes (levels, imprints, sockets:
+## SpellResolver); empty for a spell's own data.
+var sources: Array[String] = []
+## The data entry it was built from: SpellResolver merges onto a copy of it,
+## and a cast's snapshot carries it (SpellResolver.snapshot).
+var entry: Dictionary = {}
 
 ## The spell `spell_id` from its data entry, or null when the entry is not
 ## complete or breaks a bound.
@@ -100,7 +113,34 @@ static func from_data(spell_id: String, data: Variant) -> SpellSpec:
 	for key: Variant in pushes:
 		if not str(key) in Entity.all_elements() or not (pushes[key] is float or pushes[key] is int): return null
 		spec.element_push[str(key)] = clampf(float(pushes[key]),0.0,float(StatusEffects.KIND_LIMITS.push.y))
+	if not _read_shapes(spec,entry.get("shapes",{}),entry): return null
+	spec.shape = str(entry.get("shape",""))
+	if not spec.shape.is_empty() and not spec.shape in shape_forms(): return null
+	var granted: Variant = entry.get("sources",[])
+	if not granted is Array: return null
+	for source: Variant in granted: spec.sources.append(str(source))
+	spec.entry = entry.duplicate(true)
 	return spec
+
+## The focus forms a spell may have a shape for: the wheel's forms but
+## today's strike (ModeWheel.FORMS).
+static func shape_forms() -> Array:
+	return ModeWheel.FORMS.filter(func(form: String) -> bool: return form!=ModeWheel.STRIKE)
+
+## Each focus form's shape is a part of an entry that, merged over the rest of
+## it, still makes a valid spell: checked here, so a broken shape fails when
+## the data loads, never at a cast.
+static func _read_shapes(spec: SpellSpec, data: Variant, entry: Dictionary) -> bool:
+	if not data is Dictionary: return false
+	for form: Variant in data:
+		var part: Variant = data[form]
+		if not str(form) in shape_forms() or not part is Dictionary or (part as Dictionary).has("shapes"): return false
+		var merged := entry.duplicate(true)
+		merged.erase("shapes")
+		merged.merge(part,true)
+		if from_data(spec.id,merged)==null: return false
+		spec.shapes[str(form)] = (part as Dictionary).duplicate(true)
+	return true
 
 static func _read_riders(spec: SpellSpec, data: Variant) -> bool:
 	if not data is Dictionary: return false
