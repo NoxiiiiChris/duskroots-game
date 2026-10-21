@@ -1358,3 +1358,330 @@ instead of a class.
   `~/godot-build/readings/2026-10-20-elementals/capture_elemental_look_pass.log`).
 - **Next:** package 6b (ground effects, 10.4.6), then package 7 (the
   Ancients, with the strips' repack of both, 10.4.2).
+
+## 11. Package 6b: ground effects as one data-driven system (draft, 2026-10-21)
+
+The user's order (2026-10-20, 10.4.4 and 10.4.6): what a creature leaves or
+calls up on the ground becomes data played by one actor class and placed
+through one path, so a later mob adds a spec instead of a class: the
+Elementals' ember, column, puddle and ground fire and the slag puddles of the
+Glutkaefer and the magma Slime. The blows hit as today per effect; behaviour
+and picture stay identical (trace identical, window A/B). Section 10.6 is the
+first sketch; this section replaces it.
+
+### 11.1 Where they stand (READ, branch at 66cdd3c99)
+
+Five classes, each its own actor with its own clock, blow, light and picture:
+
+- **`ElementalEmber`** (80 lines): placed by `ElementalArtsFlame._next_ember`
+  (`mark`: `ActorContact.enter` under its owner's parent). Clock: the owner's
+  clip `ember`, 100 ms beats on the physics delta, every crossed beat handled;
+  it is freed when its pose reaches the clip's pose count (checked before the
+  beat's event). The owner is checked first each tick (gone: freed). At
+  `phases.ember.burst[0]`: the owner's `strike` (attack `ember`: reach 0.9,
+  damage 24, push 4, weight 2, ground, shake 2; the owner adds source, name,
+  its element, its burn, its spared fists, the cue `ember_hit`, `struck`),
+  then an `ElementalPuddle` at its spot (reach 0.9, 6 s). Look: an
+  `ElementalFireCard` `EMBER`, set once with `burst`, `reach` (in texels) and
+  `seed` (`fposmod(x*13.1+z*7.7, 100)` of its place); presented at placing and
+  after each tick: `stage` = pose, the rect by phase (mark; the fall in the
+  4 beats before the burst; the burst), light gain 0.25 before the burst,
+  `[1.0, 0.7, 0.4, 0.2]` from it, then 0.
+- **`ElementalColumn`** (67): placed by `ElementalArtsEarth._next_column`
+  (`raise(actor, at, row_volley)`). Clock: the only_fx clip `column` as the
+  ember's. At `phases.column.rise[0]`: the owner's `strike` (attack `column`:
+  reach 0.6, damage 26, the owner's element, push 6, weight 2, ground,
+  shake 3, `spare` a copy of the row's volley); then the hit bodies, and the
+  player when hit, join the volley: one Array the arts hold for the row,
+  shared by identity. Look: an `ElementalPiece` of the owner's library (the
+  effects alone), `show_part(place, 0, "", "column", "south", pose, glow 1,
+  gain)` at placing and after each tick, the gain `[0.55, 0.7, 0.6, 0.75]` by
+  the absolute pose mod 4 while `rise[0] <= pose <= stand[1]`, else 0; its
+  light 0.9 m up. Its tick reads the owner's data before any check: with the
+  owner freed (the warden on `CaveResidents.clear`) every tick errors.
+- **`ElementalPuddle`** (`extends SlagPuddle`, 56): placed by the ember
+  (`configure(owner.player, WorldImpacts.of(owner).authority, 0.9, 6.0)`,
+  then `ActorContact.enter`). SlagPuddle's rule, sizzle and lifetime; the slag
+  sprite painted and hidden. Look: an `ElementalFireCard` `PUDDLE`, its rect
+  from the reach (card margin 1.1, flame room 0.4 m), `reach` and `seed` as
+  the ember's, `layer` = (puddles left so far in the run mod 8) * 0.002 (a
+  static count); presented in `_process`: `stage` = beat of its age,
+  `cooling` 0, in the last 0.6 s the beats into it + 1 capped at 6; gain
+  `[0.5, 0.6, 0.5, 0.4]` by beat times (1 - cooling/6). It needs nothing of
+  its owner once placed.
+- **`ElementalGroundFire`** (91): placed by `ElementalArtsFlame.tick` every
+  0.8 m of the whirl (`light(actor, at, along, ring)`). The ring: one
+  Dictionary the arts make at the trail's start, holding `until` (the owner's
+  fight clock from which it may burn again), `laid` (stretches so far),
+  `last` (the last stretch's spot), `arc` (texels so far) and `seed` (by the
+  first stretch's place); a stretch lights when `laid % 3 == 1` (range 1.5x);
+  its segment runs from `last` (the first: 0.8 m back along `along`). Clock:
+  age in seconds on the physics delta; freed with its owner or at 5 s plus 5
+  beats. Each tick while age < 5 s and the owner's `fight.clock >= until`:
+  the owner's `strike` (attack `trail`: reach 0.55, damage 18, mobs false,
+  `probe`: only when the player (reach plus body radius, its level) or a
+  bystander is within: `_somebody_in` asks for bystanders even for mobs
+  false), and when the report says the player was met `until = clock + 1`.
+  Presented at placing and after each tick: `wall` 85 texels, after 5 s a
+  step lower each beat over 5 beats; gain `[0.45, 0.6, 0.5, 0.65]` by beat
+  when lit and not burning down, else 0.
+- **`SlagPuddle`** (146): placed by `FragmentSpawner._on_spat` (added, then
+  set on the ground under the spit spot, `CutawayPieces.follow`,
+  `configure(director.player, director.authority)` after it entered, then the
+  spawner's own splat through `WorldImpacts`: reach 1.1, source the mob,
+  player and mobs false, element flame, weight 1.5, ground) and by
+  `MobDirector._on_slime_marker` (configured before it enters: reach
+  0.5 x body scale, 2 s, burn share 0.6; added, set on the ground,
+  `CutawayPieces.follow`). Its rule on the physics tick: age; freed at its
+  seconds; the sizzle loop stops 0.6 s before; `refresh_in` counts down and
+  at <= 0 a player within its radius (flat) on its level (`MobFooting.CLIMB`)
+  gets `burn` (0.5 s, 6.5 x share) and `slag` (0.5 s, slow 0.4) from the
+  authority, `refresh_in` 0.25. Its picture: a 36-texel image seeded by its
+  place in whole centimetres (painted deferred, after it is placed), a flat
+  sprite 0.03 m up; in `_process` a stepped pulse (3 steps, 1.5 Hz) and the
+  fade of its last 0.6 s. No light. The sizzle loop from `_ready` on.
+  `FragmentSpawner.clear` and `MobDirector.clear` free it.
+- **Who reads them:** `trace_elementals.gd` (by class), `trace_creatures.gd`
+  (slag puddles under the director by place only; the Glutkaefer never spits
+  in the trace; no authority, so the slag rule runs in no trace),
+  `test_elemental` (columns, their lights), `test_elemental_flame` (the
+  ember's timing, embers, puddles, the ring's lights and joins),
+  `test_creature_look_contract` (the slag seed), `capture_elemental_stage`
+  (completion), `capture_elemental_look` (the column and the old piece), the
+  two `clear()`s. `ElementalFireCard` is also spells v1's (`create_with`, the
+  breath).
+
+### 11.2 The design
+
+Pattern (GodotPrompter `resource-pattern`): the spec is JSON read into an
+immutable RefCounted, read once per id, shared, refused whole when wrong, as
+`ProjectileSpec` and `CreatureSpec`; rejected: a `.tres` Resource with
+`@export`s (a second data format beside the project's JSON specs; a `.tres`
+can carry script). Logic in the actor, data in the spec, the mutable state of
+one attack's effects in a group object, never on the shared spec. Codex's
+read b: a fixed set of playback modes with their numbers in data and explicit
+group state; no general timeline or expression language (asked, 11.4.1).
+
+1. **`GroundEffectSpec`** (`game/data/effects/<id>.json`, schema 1; specs
+   `elemental_ember`, `elemental_column`, `elemental_puddle`,
+   `elemental_ground_fire`, `slag_puddle`, `slime_embers`):
+   - **`clock`**: `clip` (the owner's export clip `clip`: its pose count
+     from `timing_ms`, its phases from `phases`; `beat_ms` 100; every crossed
+     beat handled in order; it ends when its pose reaches the count, checked
+     before that beat's events) or `seconds` (age on the physics delta:
+     `seconds`, plus `end_beats` beats of `beat_ms` it burns down after them
+     (the ground fire), or `fade_s`, the last seconds inside them it fades
+     (the puddles)).
+   - **`events`**: an ordered list, each at `start` (once placed) or at a
+     phase's edge (`{"phase": "burst", "edge": 0}`: the pose
+     `phases[phase][edge]`), doing a `blow` or a `leave` (another spec at its
+     spot; its spec must exist and be refused with it when not). Events of
+     one beat run in list order (the ember: the blow, then the puddle).
+   - **`crossing`**: a blow each physics tick while age < its `until_s` and
+     its cooldown is over; the cooldown (`spare_s`) is the group's (one
+     crossing of the ring is one hit), counted on the owner's clock
+     (`clock: "owner"`: the Elemental's `fight.clock`, through a method the
+     owner offers; a spec naming it is refused on an owner without one) and
+     set only when the report says the player was met.
+   - **a blow**: reach, damage, push, weight, shake, ground, player and mobs
+     (default true, as `WorldImpacts`), probe, element (`owner`, a named one,
+     or none), the attack's label, `spare: "group"` (the group's volley as a
+     copy, then its hits and the player join it), and `via`: `owner` (the
+     owner's `strike(blow, attack)`: its source, name, burn, spared fists,
+     probe, cue, `struck`; refused on an owner without `strike`) or `world`
+     (`WorldImpacts` with the owner as the source: the slag's splat).
+   - **`hazard`**: a lingering area as one named rule, `slag` (radius,
+     burn DPS, slow, refresh 0.5 s renewed at half, its level by
+     `MobFooting.CLIMB`, the status source `slag_puddle`), with `share` (the
+     slime's 0.6); the player and the authority are resolved once at placing.
+   - **`look`**, one of three modes: `frames` (the owner's figure piece:
+     clip, facing, glow, light height; today an `ElementalPiece`, effects
+     alone), `fire` (an `ElementalFireCard` with a named program, `ember`,
+     `puddle` or `trail`: the card's setup and its values per present, the
+     numbers in data, the formula in code) or `slag` (the generated picture,
+     its numbers in data, its pulse and fade). And `present`: `tick` (at
+     placing and after each physics tick: ember, column, ground fire) or
+     `frame` (in `_process`: the puddles), as today: EffectLights ranks the
+     first positive wish, and the trace reads after the frame.
+   - **`light`**: gains (a list), indexed by `pose` or `beat`, cycling or
+     not (past the list: 0), a window (from one phase edge to another,
+     inclusive) with a gain outside it before and after, dark while burning
+     down, dimmed by the fade (`cooling`), a share in the group (`every`,
+     `slot`, `range` factor: separate lights, one in three lit); colour,
+     range and energy from the owner's export as today; through
+     `EffectLights`. The slag specs have none (asked, 11.4.3).
+   - **`sound`**: a catalogue loop anchored to it (the sizzle) and the time
+     before its end it stops; the blows' sounds are the owner's cues.
+   - **`owner`**: `ends_with` (freed on the first tick its owner is gone:
+     ember, ground fire, and the column, whose tick errors today; a fix with
+     a regression test, by the fail-safe rule) or `outlives` (the puddles).
+   - **`cutaway`**: whether it goes whole with the cave view and the
+     Riss-Sog (`CutawayPieces.follow`): the slag specs yes, the Elementals'
+     no, as today (asked, 11.4.2).
+2. **`GroundEffect`** (`extends Node3D`), one actor for every spec: its
+   spec, owner, group, scale (the slime's body), clock (pose, pose time,
+   age), its look part and its light share. Its physics tick in today's
+   order: the owner check (`ends_with`), the clock (per crossed beat: the end,
+   then that beat's events), the time's end, the crossing, the hazard, the
+   sizzle's stop, then the `tick` look; `_process` presents a `frame` look
+   and the slag picture's pulse and fade. `as_data()` (spec id, place, clock,
+   scale, the group's id) keeps it serialisable for a host; nothing in the
+   simulation reads the look.
+3. **`GroundEffectGroup`** (RefCounted): the state one attack's effects
+   share, made by the attack and handed to each: `volley` (the row's hit
+   bodies), `until` (the crossing's cooldown), `laid`, `last`, `arc`, `seed`
+   (the ring's segments and its one seed); `as_data()`. Each field is set
+   and read as today's Array and Dictionary were.
+4. **The one path:** `GroundEffect.leave(owner, spec_id, at, options)`
+   (`at` the ground point the caller found, as today: the owner's contact or
+   the world ray; `options`: `group`, `from` (a segment's start when the
+   group has none), `scale`). The spec must be one the owner's kind names
+   (`CreatureSpec.leaves` in `kinds.json`, as `throws`; an effect's own
+   `leave` needs no kind) and must suit the owner (`via: owner`, `clock:
+   owner`, a `frames` or `fire` look need an Elemental today); otherwise
+   refused, said once, nothing placed. Placed under the owner's parent before
+   it enters (`ActorContact.enter`; the slag puddles too, which were added
+   and then moved: the picture's seed is read after it entered either way),
+   followed by the cutaway when its spec says so, its player and authority
+   taken from `WorldImpacts.of(owner)` (the director's are the same in the
+   game and in the trace), its `start` events, then the first `tick` look.
+5. **Moved:** `ElementalArtsEarth` and `ElementalArtsFlame` make a
+   `GroundEffectGroup` where they made the volley and the ring and call the
+   one path; the ember's puddle is its `leave` event; `FragmentSpawner._on_spat`
+   and `MobDirector._on_slime_marker` call the one path (the splat becomes the
+   `slag_puddle` spec's `start` blow; `SlimeBrain.EMBER_*` move into
+   `slime_embers`, the body scale stays the call's); both `clear()`s free
+   `GroundEffect`s. `ElementalEmber`, `ElementalColumn`, `ElementalPuddle`,
+   `ElementalGroundFire` and `SlagPuddle` go. `ElementalFireCard` stays the
+   code it is (spells v1's). Files: `game/scripts/entities/effects/`
+   (`ground_effect.gd`, `ground_effect_spec.gd`, `ground_effect_group.gd`,
+   `ground_fire_look.gd` with the three programs, `slag_look.gd`).
+6. **Proof, built first on the old code:**
+   - **Trace (A/A on the commit before the move):** the effect lines of
+     `trace_elementals.gd` read through one adapter by a stable label
+     (`ember`, `column`, `puddle`, `ground_fire`; the old classes now, the
+     spec ids after the move) with today's fields, plus the group's state
+     (the row's volley, the ring's `until`, `laid`, `last`, `arc`, `seed`)
+     and each puddle's rule (age, seconds, radius, share, `refresh_in`); a
+     `TraceAuthority` (a `DuskrootWorld` recording `apply_effect`) on the
+     impacts and the director, so the slag rule runs and is logged (the foe
+     gets an `actor_id`); a sound stub recording the sizzle's start and stop;
+     `trace_creatures.gd` gains a provoked Glutkaefer that spits (wounded
+     below half, the player in its spit range) and logs every slag puddle
+     (place, age, seconds, radius, share, `refresh_in`, the sprite's size,
+     lift, modulate and the picture's hash, the loop). Every older line
+     stays; new baseline `baseline_pkg6b.txt`.
+   - **After the move:** the trace identical to it; tests: a new
+     `test_ground_effect.gd` (spec reading and refusals, the clocks' edges,
+     the burst before the leave, the group's share and cooldown, the owner's
+     lifetime with the column's fix as a regression, the kind's `leaves`, the
+     slag seed by place, moved from `test_creature_look_contract`);
+     `test_elemental`, `test_elemental_flame`, `capture_elemental_stage` and
+     `capture_elemental_look` read effects by spec id.
+   - **Window A/B** (`tests/capture_ground_effects_look.gd`, after
+     `capture_elemental_look.gd`): the five old classes frozen as scripts
+     without `class_name` (`tests/look_ab/ground_effects_old/`) against the
+     new, old again, in one run, clocks stopped at chosen poses and ages: the
+     ember marked, falling, bursting and after; the column rising, standing,
+     crumbling; a puddle at a beat and cooling, overlapping puddles (layers);
+     a ring (joins, the lit share, burning down); the Glutkaefer's slag and a
+     small slime's embers (picture, a pulse step, the fade); fit, game zoom,
+     a texel a pixel; day and night; the effect lights lit and dark (6's
+     rounding of lit lights); under the lock `measuring`.
+7. **Order:** trace extended and A/A (commit) -> spec, group, actor, looks,
+   the path with their tests -> the callers moved, the old classes gone ->
+   trace identical -> window A/B -> docs (this section, STATE.md).
+8. **Not in this package:** what 11.4.2 and 11.4.3 decide for later, whom
+   the blows hit, the slag's picture as shader fire, the hazard for every
+   player of a host (today the local one), package 7.
+
+### 11.3 Codex's read d and what it changes (2026-10-21, `~/godot-build/readings/2026-10-21-ground-effects/codex_d_out.md`)
+
+It holds what 11.2 answers of read b (accumulated beats, the end before the
+beat's event, burst before puddle, the column's inclusive window and absolute
+cycle, the group's identity, the ring's seed and cooldown clock, frame versus
+tick presentation, the puddles' own lifetime, the probe quirk). Folded in:
+
+1. **The slag's tick keeps its order:** age, its end, the sizzle's stop,
+   `refresh_in` counted down (also without an authority or player, left
+   negative while nobody stands in it), then the rule. Generally: each
+   model's tick is today's sequence, not a common one reordered (11.2.2).
+2. **Placement, an explained exception:** a slag puddle is placed before it
+   enters (the spawn rule, `ActorContact.enter`); before, the Glutkaefer's
+   was added at the spawner's origin, started its sizzle there and was moved
+   in the same frame. The picture (its seed read after it is placed) and the
+   trace's rays are unchanged; the loop starts at its place.
+3. **The column's owner, an explained exception:** it ends with its owner
+   (today every tick errors once the owner is freed); a regression test.
+4. **The vocabulary says what each value is counted from:** the ember's
+   light by the pose minus its burst (a list, not cycling, 0.25 before), the
+   column's by the absolute pose mod 4 inside `rise[0]..stand[1]`, the
+   puddle's by the beat of its age dimmed by `cooling` (its first cooling
+   beat already one heat cooler), the ring's share by the count laid before
+   it; a segment's ends and arc are the stretch's own snapshot at placing
+   (the ring keeps only `last`, `arc`, `seed`), its arc in texels of the 3D
+   distance, the first from the call's `from`; the puddles' layers are one
+   count over all Elemental puddles of the run, at creation (a presentation
+   counter, outside the simulation); the slime's scale multiplies the radius
+   and the sprite's size only; a frame look draws nothing before its first
+   frame; the seeds (`fposmod(x*13.1+z*7.7, 100)`, the slag's hash of its
+   place in whole centimetres and its draw order) stay the code's. Codex's
+   six candidate specs are the starting point.
+5. **Context:** the player and the authority are taken from
+   `WorldImpacts.of(owner)` as one rule; the app configures impacts and
+   director with the same ones (`app.gd`), the trace too. Without impacts
+   the hazard is inert (as with a null authority today); a test.
+6. **Validation:** unknown keys refused, finite numbers in their ranges,
+   the phases a spec names checked against the owner's clip at placing
+   (refused, said once), incompatible combinations (a `crossing` needs a
+   seconds clock, `spare: group` a group), a `leave` chain without a cycle.
+7. **Serialisable, JSON-safe:** `as_data()` names the owner and the bodies
+   of a volley by entity id (the player as such), a group by an id from its
+   owner's entity id and attack, the clock, scale, the hazard's
+   `refresh_in`, a segment's snapshot; restoring effects is A5's (nothing
+   restores them today).
+8. **Proof, sharper:** the big traces change only where they must (the
+   effect lines through one adapter that names no effect class, so the same
+   trace file runs on the commit before and after; every blow line gains its
+   source, weight, ground and target flags, the old part of each line
+   projected and compared with `baseline_pkg6_b.txt` before the extended A/A
+   becomes the baseline). A third part, `tests/trace_ground_effects.gd`
+   (preloaded by `trace_creatures.gd` like the Elementals', which is at 742
+   lines already), with its stubs only inside its own scenarios: a recording
+   authority, a recording sound director (every public call of
+   `AudioDirector`, instance keys normalised), an impacts stub that reports
+   chosen creatures and the player as hit; the Glutkaefer's spit through its
+   spawner (it must spit once, one splat, one puddle, the foe kept inside:
+   the refreshes); then effects placed directly by a real Elemental through
+   a driver that loads the old classes by path where they exist and the one
+   path otherwise: two columns of one row and one of another (shared and
+   separate volleys, a creature and the player hit), two rings with
+   overlapping stretches, an ember and its puddle, puddle layers of two
+   owners, the slag's edges (radius, level, leaving and coming back, the
+   refresh's timing, the end), the slime's scale, an owner freed under an
+   ember and a ring; the sizzle's start, stop and exit. Statuses the
+   authority accepts are a test's (`test_ground_effect`), not the trace's.
+9. **Window A/B, wider:** the frozen old scripts (no `class_name`, a test
+   fixture: an exception to the typed-code rule) bind each other by path (the
+   ember its puddle, the puddle its slag); the layer count is set to the same
+   value before each pass; besides the stopped poses a few consecutive frames
+   per effect, a camera turn and an occluder, more lights than the budget's
+   six (EffectLights orders a wish anew when it comes back after a dark
+   stretch), the cave cut and the Riss-Sog as today.
+10. **Simpler alternative (asked, 11.4.1):** four whole behaviour modes
+    (clip burst and leave, clip volley, ring crossing, slag hazard) with typed
+    parameter blocks instead of composable parts.
+
+### 11.4 The user's answers (2026-10-21, AskUserQuestion)
+
+1. **Composable parts** (clock, events, crossing, hazard, look, light) with
+   their numbers in data: a later mob's effect is a spec combining them; only
+   a new kind of part is code (11.2 as drafted, with 11.3).
+2. **The cave cut:** 6b stays identical; right after it, every ground
+   effect follows the cave cut and the Riss-Sog (a switch per spec, the
+   Elementals' turned on), a step of its own with its own window A/B.
+3. **A real light for the slag puddles** after 6b (the Glutkaefer's and the
+   magma Slime's, in the shared budget, stepped like their glow), a step of
+   its own with its own window A/B.
+4. **The slag's picture as shader fire** later (like the Elemental's
+   puddle), a step of its own with a look review; 6b changes no picture.

@@ -22,6 +22,7 @@ extends RefCounted
 ## happened (MISSING in the log).
 
 const FloorLayer := PhysicsLayers.GROUND
+const GroundTrace := preload("res://tests/trace_ground_effects.gd")
 const CASES: Array[String] = ["elemental_earth","elemental_flame"]
 const SECONDS_LIMIT := 150.0
 ## The player's distance from the warden by band (m): its near, middle and far
@@ -296,14 +297,18 @@ func _actor_lines(actor: ElementalActor, label: String) -> void:
 	for index in range(pieces.size()):
 		log.append("%s %s" % [label,_piece_line(pieces[index],"hand_"+str(index))])
 
+## The effect actors under the world in tree order. A ground effect is read
+## by its label (GroundTrace: the old classes or the specs) and the fields
+## both have; what package 6b added follows on "+ " lines (the group's
+## state, a puddle's rule).
 func _effect_lines() -> void:
 	if not is_instance_valid(_app): return
 	for child: Node in _app.world_root.get_children():
 		if child.is_queued_for_deletion(): continue
-		if child is ElementalColumn:
-			_seen["column"] = true
-			var column := child as ElementalColumn
-			log.append("column at=%s pose=%d pms=%s volley=%d %s" % [str(column.global_position),column.pose,str(column.pose_ms),column.volley.size(),_piece_line(column.piece,"piece")])
+		var label := GroundTrace.label_of(child)
+		if not label.is_empty():
+			_seen[label] = true
+			_ground_lines(child as Node3D,label)
 		elif child is MobProjectile:
 			# A thrown splinter: a mob's projectile of its spec (package 6, step B).
 			var thing := child as MobProjectile
@@ -311,18 +316,27 @@ func _effect_lines() -> void:
 			log.append("flung %s at=%s v=%s heading=%s flown=%s height=%s picture=%s age=%s hits=%d dmg=%s status=%s el=%s physics=%s light=[%s] visual=[%s]" % [
 				thing.spec.id if thing.spec!=null else "-",str(thing.global_position),str(thing.velocity),str(thing.heading),str(thing.flown),str(thing.height),str(thing.picture),
 				str(thing.age),thing.hits,str(thing.damage),str(thing.effects),thing.element,str(thing.is_physics_processing()),_light_line(thing.light),_sprite_line(thing.visual)])
-		elif child is ElementalEmber:
-			_seen["ember"] = true
-			var ember := child as ElementalEmber
-			log.append("ember at=%s pose=%d pms=%s %s" % [str(ember.global_position),ember.pose,str(ember.pose_ms),_card_line(ember.card)])
-		elif child is ElementalPuddle:
-			_seen["puddle"] = true
-			var puddle := child as ElementalPuddle
-			log.append("puddle at=%s age=%s seconds=%s %s" % [str(puddle.global_position),str(puddle.age),str(puddle.seconds),_card_line(puddle.card)])
-		elif child is ElementalGroundFire:
-			_seen["ground_fire"] = true
-			var fire := child as ElementalGroundFire
-			log.append("ground_fire at=%s age=%s lit=%s %s" % [str(fire.global_position),str(fire.age),str(fire.lit),_card_line(fire.card)])
+
+func _ground_lines(effect: Node3D, label: String) -> void:
+	var group := GroundTrace.group_of(effect)
+	var card := GroundTrace.part_of(effect,"card") as ElementalFireCard
+	match label:
+		"column":
+			var volley: Array = group.get("volley",[])
+			log.append("column at=%s pose=%d pms=%s volley=%d %s" % [str(effect.global_position),int(effect.get("pose")),str(effect.get("pose_ms")),volley.size(),
+				_piece_line(GroundTrace.part_of(effect,"piece") as Node3D,"piece")])
+			log.append("+ volley [%s]" % GroundTrace.ids_of(volley,foe))
+		"ember":
+			log.append("ember at=%s pose=%d pms=%s %s" % [str(effect.global_position),int(effect.get("pose")),str(effect.get("pose_ms")),_card_line(card)])
+		"puddle":
+			log.append("puddle at=%s age=%s seconds=%s %s" % [str(effect.global_position),str(effect.get("age")),str(effect.get("seconds")),_card_line(card)])
+			log.append("+ rule radius=%s share=%s refresh=%s" % [str(effect.get("radius")),str(effect.get("strength")),str(effect.get("refresh_in"))])
+		"ground_fire":
+			log.append("ground_fire at=%s age=%s lit=%s %s" % [str(effect.global_position),str(effect.get("age")),str(effect.get("lit")),_card_line(card)])
+			log.append("+ ring until=%s laid=%s last=%s arc=%s seed=%s" % [str(group.get("until")),str(group.get("laid")),str(group.get("last")),str(group.get("arc")),
+				str(group.get("seed"))])
+		_:
+			log.append("+ "+GroundTrace.slag_line(effect))
 
 func _piece_line(piece: Node3D, label: String) -> String:
 	if piece==null or not is_instance_valid(piece): return label+" none"

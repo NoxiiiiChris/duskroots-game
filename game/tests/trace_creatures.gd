@@ -41,17 +41,31 @@ extends SceneTree
 ## The Elementals' cases (package 6) live in tests/trace_elementals.gd.
 
 const ElementalTrace := preload("res://tests/trace_elementals.gd")
+const GroundTrace := preload("res://tests/trace_ground_effects.gd")
 
 ## Blows are recorded, not dealt (no world). An Elemental's blow is answered
 ## as WorldImpacts answers it for the player (its reach rule; nobody else is
 ## hit), so its rams, volleys and splinters meet the player.
+## Each blow's other fields follow on a line of their own ("+ blow", package
+## 6b). The ground effects' cases name creatures an Elemental's blow meets
+## (flat, within its reach, not spared; none elsewhere).
 class TraceImpacts extends WorldImpacts:
 	var log: Array[String] = []
+	var creatures: Array[Node3D] = []
 	func strike(blow: Dictionary) -> Dictionary:
 		log.append("blow %s %s dmg=%s el=%s push=%s player=%s reach=%s" % [str(blow.get("name","")),str(blow.get("at",Vector3.ZERO)),str(blow.get("damage",0.0)),
 			str(blow.get("element","")),str(blow.get("push",0.0)),str(blow.get("player",false)),str(blow.get("reach",0.0))])
+		log.append("+ blow src=%s attack=%s weight=%s ground=%s mobs=%s shake=%s probe=%s spare=[%s] effects=%s" % [GroundTrace.body_id(blow.get("source"),player),
+			str(blow.get("attack","")),str(blow.get("weight",0.0)),str(blow.get("ground",false)),str(blow.get("mobs",true)),str(blow.get("shake",0.0)),
+			str(blow.get("probe",false)),GroundTrace.ids_of(blow.get("spare",[]),player),str(blow.get("effects",[]))])
 		if not str(blow.get("name","")).begins_with(ElementalTrace.BLOW_PREFIX): return {}
-		return {"hit":[],"player":bool(blow.get("player",true)) and is_instance_valid(player) and _reaches(blow,player,Player.BODY_RADIUS)}
+		var hit: Array = []
+		var spare: Array = blow.get("spare",[])
+		var at: Vector3 = blow.get("at",Vector3.ZERO)
+		for body: Node3D in creatures:
+			if bool(blow.get("mobs",true)) and is_instance_valid(body) and not spare.has(body) and Vector2(body.global_position.x-at.x,body.global_position.z-at.z).length()<=float(blow.get("reach",0.0)):
+				hit.append(body)
+		return {"hit":hit,"player":bool(blow.get("player",true)) and is_instance_valid(player) and _reaches(blow,player,Player.BODY_RADIUS)}
 
 ## Flat ground at height 0; every query is recorded with where it started.
 class TraceWorld extends GeneratedWorld:
@@ -63,6 +77,8 @@ class TraceWorld extends GeneratedWorld:
 ## The player: it can sprint (a hectic player for the Moosling and the fox).
 class TraceFoe extends CharacterBody3D:
 	var sprint := false
+	## The id the authority knows it by (the ground effects' status effects).
+	var actor_id := "trace@foe"
 	func sprinting() -> bool:
 		return sprint
 
@@ -337,13 +353,15 @@ static func _shadow_fade(shadow: ContactShadow) -> int:
 func _embers_line() -> String:
 	var found := PackedStringArray()
 	for child: Node in director.get_children():
-		if child is SlagPuddle and not child.is_queued_for_deletion(): found.append(str((child as Node3D).global_position))
+		if GroundTrace.label_of(child)=="slag" and not child.is_queued_for_deletion(): found.append(str((child as Node3D).global_position))
 	return "embers n=%d at=[%s]" % [found.size(),", ".join(found)]
 
 ## The spec a thing flung was made from (the classes before the specs by their id).
 const SPEC_OF_CLASS := {"IceShard":"ice_shard","RockSplinter":"rock_splinter","WebLump":"web_lump","GelLump":"gel_lump","ElementBolt":"element_bolt"}
 
 static func _kind_of(node: Node) -> String:
+	# A slag puddle by its old class's name (a ground effect's spec since package 6b).
+	if GroundTrace.label_of(node)=="slag": return "SlagPuddle"
 	var spec: Variant = node.get("spec")
 	if spec is ProjectileSpec: return (spec as ProjectileSpec).id
 	var name := str(node.get_script().get_global_name()) if node.get_script()!=null else node.get_class()
@@ -504,6 +522,8 @@ func _scenario(kind: String) -> void:
 			log.append(_slime_line(brain))
 			if not slime_case.is_empty(): _see(brain.motion,seen,died_in_air)
 		if not slime_case.is_empty(): log.append(_embers_line())
+		for parent: Node in [director,director.fragments]:
+			for puddle: Node3D in GroundTrace.slag_under(parent): log.append("+ "+GroundTrace.slag_line(puddle))
 		for thing: MobProjectile in _flung(): log.append(_flung_line(thing))
 		if bolt!=null: log.append(_bolt_line(bolt,bolt_fired))
 	if bolt!=null: bolt.free()
@@ -714,6 +734,14 @@ func run() -> void:
 		impacts.log = log
 		await elementals.run(kind)
 	if elementals.failed: coverage_failed = true
+	# The ground effects' own cases after them (package 6b), so every older case keeps its lines.
+	var grounds := GroundTrace.new(self,log,foe)
+	for kind: String in GroundTrace.CASES:
+		if not only.is_empty() and kind!=only: continue
+		traced += 1
+		impacts.log = log
+		await grounds.run(kind)
+	if grounds.failed: coverage_failed = true
 	if traced==0:
 		print("TRACE_CREATURES FAIL: no kind named %s" % only)
 		quit(1)
