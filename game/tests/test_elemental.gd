@@ -321,7 +321,10 @@ func _home() -> void:
 	actor.contact.reset()
 
 func _columns() -> int:
-	return app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalColumn).size()
+	return app.world_root.get_children().filter(_is_column).size()
+
+func _is_column(node: Node) -> bool:
+	return node is GroundEffect and (node as GroundEffect).spec.id==ElementalArtsEarth.COLUMN_EFFECT and not node.is_queued_for_deletion()
 
 ## The most columns of one row that wanted their light at once (EffectLights),
 ## from its first column until the last has crumbled.
@@ -330,7 +333,7 @@ func _column_lights() -> int:
 	await _until(func() -> bool: return arts.row_left>0)
 	var most := 0
 	for frame in range(LIMIT):
-		var wanting: int = app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalColumn and EffectLights._wishes.has((node as ElementalColumn).piece.light.get_instance_id())).size()
+		var wanting: int = app.world_root.get_children().filter(func(node: Node) -> bool: return _is_column(node) and EffectLights._wishes.has(((node as GroundEffect).look as GroundFramesLook).piece.light.get_instance_id())).size()
 		most = maxi(most,wanting)
 		if arts.row_left==0 and _columns()==0: break
 		await physics_frame

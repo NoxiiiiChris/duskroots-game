@@ -25,6 +25,9 @@ var facing := "south"
 var creature_look: CreatureLook
 var contact: ActorContact
 var entity: Entity
+## The ground effects it has left on a group of their own so far (GroundEffect:
+## that group's id counts them, the same on every host).
+var effect_groups := 0
 ## Throws noted as not named by their kind (once each).
 static var _unnamed := {}
 ## Every kind's library (the one builder's load result: library.json and

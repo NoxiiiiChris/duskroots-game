@@ -37,6 +37,8 @@ const FADENFUCHS_CHANCE := 0.08
 const FADENFUCHS_JUVENILE_CHANCE := 0.3
 ## The marker of a slime's lunge on which it lands (its hit window's end).
 const SLIME_LANDING := "active_end"
+## The embers a flame slime's lunge leaves there (a ground effect, game/data/effects).
+const SLIME_EMBERS_EFFECT := "slime_embers"
 ## Two slimes of a group that were shifted onto one open cell stand this far
 ## apart in it (m).
 const SLIME_APART := 0.8
@@ -567,17 +569,13 @@ func _on_slime_flung(launch: ProjectileLaunch) -> void:
 	Flinging.throw(self,world,launch)
 
 ## A flame slime's lunge landed (the marker its hit window ends on): it
-## leaves embers there for a moment (a small SlagPuddle).
+## leaves embers there for a moment (the ground effect `slime_embers`, its
+## reach by the slime's size).
 func _on_slime_marker(label: String, brain: SlimeBrain) -> void:
 	if label!=SLIME_LANDING or brain.state==SlimeBrain.State.DEAD or not brain.leaves_embers(): return
 	var slime := brain.motion
 	var hit := world.terrain_ray(slime.global_position.x,slime.global_position.z,RID(),slime.global_position.y+MobFooting.HEADROOM)
-	var embers := SlagPuddle.new()
-	embers.configure(player,authority,SlimeBrain.EMBER_REACH*slime.body_scale,SlimeBrain.EMBER_SECONDS,SlimeBrain.EMBER_BURN_SHARE)
-	add_child(embers)
-	embers.global_position = hit.position if not hit.is_empty() else slime.global_position
-	# It goes whole with the cave view and the Riss-Sog (CutawayPieces).
-	CutawayPieces.follow(embers)
+	GroundEffect.leave(slime,SLIME_EMBERS_EFFECT,hit.position if not hit.is_empty() else slime.global_position,{GroundEffect.SCALE:slime.body_scale})
 
 ## Mining noise (the rift tool dissolved `materials` at `at`).
 func noise(at: Vector3, materials: Array) -> void:
@@ -593,7 +591,7 @@ func clear() -> void:
 		if is_instance_valid(brain): brain.motion.queue_free()
 	brains.clear()
 	for child: Node in get_children():
-		if child is MobProjectile or child is SlagPuddle: child.queue_free()
+		if child is MobProjectile or child is GroundEffect: child.queue_free()
 	for moosling: Moosling in mooslings.values():
 		if is_instance_valid(moosling): moosling.queue_free()
 	mooslings.clear()

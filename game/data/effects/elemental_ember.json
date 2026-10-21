@@ -1,0 +1,15 @@
+{
+	"schema_version": 1,
+	"id": "elemental_ember",
+	"note": "One ember of the flame elemental's ember rain (user 2026-10-09/10: lobbed embers land on marked spots and leave slag puddles; damage 24). Timed by its export's clip `ember` (mark, burst), drawn as shader fire (user 2026-10-15): a smouldering ring tightening round where it will land, the ember falling, a dome and a column of fire with sparks. On its burst its owner strikes there, then it leaves a puddle.",
+	"clock": {"model": "clip", "clip": "ember", "beat_ms": 100.0},
+	"events": [
+		{"at": {"phase": "burst", "edge": 0}, "blow": {"via": "owner", "attack": "ember", "reach": 0.9, "damage": 24.0, "push": 4.0, "weight": 2.0, "ground": true, "shake": 2.0}},
+		{"at": {"phase": "burst", "edge": 0}, "leave": "elemental_puddle"}
+	],
+	"look": {"mode": "fire", "program": "ember", "present": "tick", "light_height": 0.4, "reach": 0.9, "burst_phase": "burst", "fall_beats": 4,
+		"mark_rect": [-1.0, -0.75, 2.0, 1.5], "fall_rect": [-1.0, -0.75, 2.0, 4.9], "burst_rect": [-1.6, -0.8, 3.2, 3.1]},
+	"light": {"index": "pose_since", "from": ["burst", 0], "gains": [1.0, 0.7, 0.4, 0.2], "cycle": false, "before": 0.25, "after": 0.0},
+	"owner": "ends_with",
+	"cutaway": false
+}

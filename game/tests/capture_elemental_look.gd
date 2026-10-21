@@ -193,14 +193,17 @@ func _scene(group: String) -> bool:
 	# A column (earth): the actor's piece of it, lit as it stands.
 	var beside := actor.global_position-right*PIECE_SIDE_M
 	if element=="earth":
+		# Its values are the column's ground effect spec's (package 6b; the old ElementalColumn's).
+		var shown := GroundEffectSpec.of(ElementalArtsEarth.COLUMN_EFFECT).look
+		var gains: Array[float] = GroundEffectSpec.of(ElementalArtsEarth.COLUMN_EFFECT).light.gains
 		var column := ElementalPiece.create(actor.library)
-		column.light_height = ElementalColumn.LIGHT_HEIGHT
+		column.light_height = float(shown.light_height)
 		stage.add_child(column)
 		var old_column := _old_piece(root_path,entry,"")
 		stage.add_child(old_column)
-		var gain := 0.0 if _dark else float(ElementalColumn.LIGHT_GAINS[COLUMN_POSE%ElementalColumn.LIGHT_GAINS.size()])
-		column.show_part(beside,0.0,"",ElementalColumn.CLIP,ElementalColumn.FACING,COLUMN_POSE,1.0,gain)
-		_old_show_part(old_column,beside,0.0,"",ElementalColumn.CLIP,ElementalColumn.FACING,COLUMN_POSE,1.0,gain,ElementalColumn.LIGHT_HEIGHT)
+		var gain := 0.0 if _dark else gains[COLUMN_POSE%gains.size()]
+		column.show_part(beside,0.0,"",str(shown.clip),str(shown.facing),COLUMN_POSE,1.0,gain)
+		_old_show_part(old_column,beside,0.0,"",str(shown.clip),str(shown.facing),COLUMN_POSE,1.0,gain,float(shown.light_height))
 		new_nodes.append(column)
 		old_nodes.append(old_column)
 	# A splinter in flight: a projectile of its spec, held still where it was let go.

@@ -1,0 +1,12 @@
+{
+	"schema_version": 1,
+	"id": "elemental_puddle",
+	"note": "The slag puddle an ember of the flame elemental leaves (user 2026-10-10: 6 s, it burns and slows by the Glutkaefer's rule). Drawn as shader fire (user 2026-10-15): crust plates drifting on glowing melt, small flames licking up, cooling heat by heat in its last 0.6 s, with a real light that dims as it cools; it sizzles while it lies.",
+	"clock": {"model": "seconds", "seconds": 6.0, "fade_s": 0.6, "beat_ms": 100.0},
+	"hazard": {"rule": "slag", "radius": 0.9, "burn_dps": 6.5, "slow": 0.4, "refresh_s": 0.5, "renew_share": 0.5, "share": 1.0, "source": "slag_puddle"},
+	"look": {"mode": "fire", "program": "puddle", "present": "frame", "light_height": 0.3, "card_margin": 1.1, "flame_room_m": 0.4, "layers": 8, "layer_m": 0.002},
+	"light": {"index": "beat", "gains": [0.5, 0.6, 0.5, 0.4], "cycle": true, "dim_cooling": true},
+	"sound": {"loop": "sfx_cr_glut_puddle_loop", "key": "slag_puddle", "stop_before_end_s": 0.6},
+	"owner": "outlives",
+	"cutaway": false
+}

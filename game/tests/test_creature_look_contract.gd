@@ -322,26 +322,6 @@ func _builder() -> void:
 				same = a.get_frame_texture(animation,index)==b.get_frame_texture(animation,index) and a.get_frame_duration(animation,index)==b.get_frame_duration(animation,index)
 		check(same,"%s: every animation, loop, speed, frame and duration as FragmentMob.build_library built it" % label)
 
-## Seeds that a run's other objects cannot move (user 2026-10-17; Codex read
-## q: the look's own objects shifted later instance ids): a slag puddle's
-## picture by its place.
-func _seeds() -> void:
-	var first := SlagPuddle.new()
-	root.add_child(first)
-	first.global_position = Vector3(3.2,0.0,-1.5)
-	var crowd: Array[Node] = []
-	for i in range(5): crowd.append(Node.new())
-	var second := SlagPuddle.new()
-	root.add_child(second)
-	second.global_position = Vector3(3.2,0.0,-1.5)
-	var third := SlagPuddle.new()
-	root.add_child(third)
-	third.global_position = Vector3(3.3,0.0,-1.5)
-	check(first.picture_seed()==second.picture_seed() and first.picture_seed()!=third.picture_seed(),"a slag puddle's picture seed is its place, whatever was made before it")
-	await process_frame
-	check(first.sprite.texture!=null and first.sprite.texture.get_image().get_data()==second.sprite.texture.get_image().get_data(),"two puddles at one place show one picture")
-	for node: Node in crowd+[first,second,third]: node.free()
-
 ## A clip split by its phases (the fox's rest clips): its parts play their
 ## own source frames at their own durations, once and looping; every other
 ## clip is itself; a split that names no frames of its clip is refused. The
@@ -460,7 +440,6 @@ func run() -> void:
 	_builder()
 	_parts()
 	_forms()
-	await _seeds()
 	textures.clear()
 	for i in range(3): await process_frame
 	print("CREATURE LOOK CONTRACT: %d checks, %d failures" % [checks,failures])

@@ -48,6 +48,8 @@ const SPAWN_MARGIN := 3.0
 const SPAWN_SPAN := 10.0
 ## The Eisschnepfe hears smashed ice, snow and crystal; the Glutkaefer any mining.
 const FROST_NOISES := ["ice","snow","crystal_stone","crystal_grass","glass"]
+## The Glutkaefer's spit leaves this ground effect (game/data/effects).
+const SLAG_EFFECT := "slag_puddle"
 
 var director: MobDirector
 var mobs: Dictionary = {}        # spawn_id -> FragmentMob
@@ -302,7 +304,7 @@ func clear() -> void:
 	chunk_spawns.clear()
 	swarms.clear()
 	for child: Node in get_children():
-		if child is SlagPuddle or child is MobProjectile: child.queue_free()
+		if child is GroundEffect or child is MobProjectile: child.queue_free()
 
 ## Mining noise at `at` (the dissolved materials): beetles hear any mining,
 ## the Eisschnepfe smashed ice, snow and crystal.
@@ -315,17 +317,10 @@ func noise(at: Vector3, materials: Array) -> void:
 		elif mob is Eisschnepfe and frosty: (mob as Eisschnepfe).hear_noise(at)
 
 func _on_spat(mob: Glutkaefer, at: Vector3) -> void:
-	var puddle := SlagPuddle.new()
-	add_child(puddle)
+	# Its slag puddle on the ground under the spit (the spec: it splats there,
+	# lies, burns who stands in it, goes with the cave view and the Riss-Sog).
 	var hit := director.world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
-	puddle.global_position = hit.position if not hit.is_empty() else at
-	# It goes whole with the cave view and the Riss-Sog (CutawayPieces).
-	CutawayPieces.follow(puddle)
-	puddle.configure(director.player,director.authority)
-	# The slag splats on the ground (the puddle itself burns who stands in it).
-	var impacts := WorldImpacts.of(self)
-	if impacts!=null: impacts.strike({"at":puddle.global_position,"reach":SlagPuddle.RADIUS,"source":mob,"player":false,"mobs":false,
-		"element":"flame","weight":SlagPuddle.SPLAT_WEIGHT,"ground":true})
+	GroundEffect.leave(mob,SLAG_EFFECT,hit.position if not hit.is_empty() else at)
 
 ## A creature's throw (Creature.fling): each projectile flies to the ground
 ## below its target, made from its spec under this spawner (Flinging; the

@@ -53,9 +53,9 @@ const SPIT_COOLDOWN := 5.0
 const SPIT_FIRST := Vector2(1.0,3.0)
 ## What an element's Slime does beside its look (user 2026-10-09: light
 ## effects, test values). Frost: its touch and its spit chill (the share of
-## the pace taken, seconds). Flame: its lunge leaves embers where it lands (a
-## small SlagPuddle: reach in m times its size, seconds, share of the slag's
-## burn). The puddle form (water) runs flat under this share of the player's
+## the pace taken, seconds). Flame: its lunge leaves embers where it lands
+## (the ground effect `slime_embers`, game/data/effects: its reach times the
+## slime's size). The puddle form (water) runs flat under this share of the player's
 ## blows on the ground and takes nothing from them.
 const CHILL_SLOW := 0.35
 const CHILL_SECONDS := 1.0
@@ -63,9 +63,6 @@ const CHILL_SECONDS := 1.0
 ## 2026-10-11, test values).
 const POISON_DPS := 1.5
 const POISON_SECONDS := 8.0
-const EMBER_REACH := 0.5
-const EMBER_SECONDS := 2.0
-const EMBER_BURN_SHARE := 0.6
 const DUCK_FORM := "puddle"
 const DUCK_CHANCE := 0.35
 ## In a pause it shows an idle variant this often, after this many seconds (from, to).

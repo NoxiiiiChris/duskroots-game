@@ -1,0 +1,14 @@
+{
+	"schema_version": 1,
+	"id": "slag_puddle",
+	"note": "The burning slag puddle of the Glutkaefer's Magma-Ausschuettung (user decisions 2026-09-29, values 'haerter'): the slag splats on the ground where it lands, lies 4 s, a player inside burns and is slowed, refreshed while they stand in it. A flat pixel picture generated from its place (dark slag rim, glowing cracks that pulse in steps); it sizzles while it lies (A8).",
+	"clock": {"model": "seconds", "seconds": 4.0, "fade_s": 0.6},
+	"events": [
+		{"at": "start", "blow": {"via": "world", "reach": 1.1, "player": false, "mobs": false, "element": "flame", "weight": 1.5, "ground": true}}
+	],
+	"hazard": {"rule": "slag", "radius": 1.1, "burn_dps": 6.5, "slow": 0.4, "refresh_s": 0.5, "renew_share": 0.5, "share": 1.0, "source": "slag_puddle"},
+	"look": {"mode": "slag", "present": "frame", "picture": "slag"},
+	"sound": {"loop": "sfx_cr_glut_puddle_loop", "key": "slag_puddle", "stop_before_end_s": 0.6},
+	"owner": "outlives",
+	"cutaway": true
+}

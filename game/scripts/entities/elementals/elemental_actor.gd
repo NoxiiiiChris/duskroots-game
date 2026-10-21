@@ -269,6 +269,10 @@ func _somebody_in(impacts: WorldImpacts, blow: Dictionary) -> bool:
 		if absf(offset.y)<=MobFooting.CLIMB and Vector2(offset.x,offset.z).length()<=float(blow.reach)+PlayerScript.BODY_RADIUS: return true
 	return not impacts.bystanders(blow).is_empty()
 
+## The clock its ground effects' crossings count on (its fight's; GroundEffect).
+func effect_clock() -> float:
+	return fight.clock
+
 ## Plays a sound event of its element where it happens (ElementalVoice).
 func sound(event: String, at: Vector3) -> void:
 	cue.emit(String(ElementalVoice.play(self,event,at)),at)

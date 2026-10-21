@@ -1,0 +1,13 @@
+{
+	"schema_version": 1,
+	"id": "elemental_column",
+	"note": "One rock column of the earth elemental's columns attack (user 2026-10-09: a row of them breaks out of the ground toward the player). Its export's only_fx clip `column` (crack, rise, stand, crumble): it strikes as it breaks out (its row hits each body once: the group's volley), its amber crystals light the ground while it stands, then it crumbles.",
+	"clock": {"model": "clip", "clip": "column", "beat_ms": 100.0},
+	"events": [
+		{"at": {"phase": "rise", "edge": 0}, "blow": {"via": "owner", "attack": "column", "reach": 0.6, "damage": 26.0, "element": "owner", "push": 6.0, "weight": 2.0, "ground": true, "shake": 3.0, "spare": "group"}}
+	],
+	"look": {"mode": "frames", "present": "tick", "clip": "column", "facing": "south", "glow": 1.0, "light_height": 0.9},
+	"light": {"index": "pose", "from": ["rise", 0], "to": ["stand", 1], "gains": [0.55, 0.7, 0.6, 0.75], "cycle": true, "before": 0.0, "after": 0.0},
+	"owner": "ends_with",
+	"cutaway": false
+}

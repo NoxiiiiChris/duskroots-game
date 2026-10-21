@@ -2,7 +2,8 @@ class_name CreatureSpec
 extends RefCounted
 ## A kind's immutable traits (Documentation/plan/creature-architecture.md
 ## section 5 and 7.3, `game/data/creatures/kinds.json`): aggression, role,
-## control, allegiance, and the projectile specs its attacks name. They
+## control, allegiance, the projectile specs its attacks name and the ground
+## effects it leaves (GroundEffectSpec, package 6b). They
 ## describe and switch nothing by themselves: behaviour stays in each kind's
 ## own parts. What changes (owner, faction, state) is the individual's. Read
 ## once and shared; a kind missing or with an unknown value is refused whole
@@ -27,6 +28,9 @@ var control := "own"
 var allegiance := "wild"
 ## The projectile spec ids its attacks name (ProjectileSpec).
 var throws: Array[String] = []
+## The ground effect spec ids it leaves (GroundEffectSpec; what an effect
+## leaves in turn is that effect's spec's, not its kind's).
+var leaves: Array[String] = []
 
 ## The spec of `kind_id` (null, said once, when it is missing or refused).
 static func of(kind_id: String) -> CreatureSpec:
@@ -52,6 +56,10 @@ static func _kinds() -> Dictionary:
 func throws_spec(spec_id: String) -> bool:
 	return throws.has(spec_id)
 
+## Whether it leaves the ground effect spec `spec_id`.
+func leaves_spec(spec_id: String) -> bool:
+	return leaves.has(spec_id)
+
 func _read(entry: Dictionary, kind_id: String) -> PackedStringArray:
 	if entry.is_empty(): return PackedStringArray(["no entry"])
 	var errors := PackedStringArray()
@@ -67,4 +75,7 @@ func _read(entry: Dictionary, kind_id: String) -> PackedStringArray:
 	for spec_id: Variant in entry.get("throws",[]):
 		if ProjectileSpec.of(str(spec_id))==null: errors.append("throws %s, no such projectile" % str(spec_id))
 		else: throws.append(str(spec_id))
+	for spec_id: Variant in entry.get("leaves",[]):
+		if GroundEffectSpec.of(str(spec_id))==null: errors.append("leaves %s, no such ground effect" % str(spec_id))
+		else: leaves.append(str(spec_id))
 	return errors

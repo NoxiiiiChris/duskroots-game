@@ -1,0 +1,11 @@
+{
+	"schema_version": 1,
+	"id": "elemental_ground_fire",
+	"note": "A stretch of the burning trail the flame elemental's whirl draws (user 2026-10-10: a ring of fire round the player that burns 5 s; walking through it costs 18 and sets alight). Shader fire (user 2026-10-15): a wall of tongues on its segment of the ring, from the stretch laid before it to its own spot, scorched ground under it; the stretches of a ring (its group) join into one wall and share who they burned (one crossing is one hit) and their lights (one in three, user 2026-10-15).",
+	"clock": {"model": "seconds", "seconds": 5.0, "end_beats": 5, "beat_ms": 100.0},
+	"crossing": {"until_s": 5.0, "spare_s": 1.0, "clock": "owner", "blow": {"via": "owner", "attack": "trail", "reach": 0.55, "damage": 18.0, "mobs": false, "probe": true}},
+	"look": {"mode": "fire", "program": "trail", "present": "tick", "light_height": 0.4, "rect": [-0.9, -0.7, 1.8, 2.1], "wall_texels": 85.0},
+	"light": {"index": "beat", "gains": [0.45, 0.6, 0.5, 0.65], "cycle": true, "dark_ending": true, "share": {"every": 3, "slot": 1, "range": 1.5}},
+	"owner": "ends_with",
+	"cutaway": false
+}
