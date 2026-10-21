@@ -199,11 +199,13 @@ func update_light() -> void:
 	# smoothstep keeps the ground dark through dusk; the raw night factor would
 	# already be pooling light under the farmer in the late afternoon.
 	var shaped := smoothstep(0.18,0.90,night_factor)
-	light.visible = shaped>0.002
 	# The light trails the sprite a little so the world reads as lit by the
 	# character instead of the two blinking in lockstep.
 	var light_pulse := 1.0+(pulse_value(elapsed-PULSE_LIGHT_LAG)-1.0)*PULSE_LIGHT_GAIN
 	light.light_energy = RIFT_LIGHT_ENERGY*float(tuning.light_power)*shaped*light_pulse*lerpf(1.0,CAVE_LIGHT_GAIN,depth)
+	# A visible light takes one of a mesh's 8 light slots, energy or not
+	# (a light power tuned to 0).
+	light.visible = shaped>0.002 and light.light_energy>0.0
 
 # This is an overlay, never a second interpretation of the authored sprite.
 # Copy every geometric Sprite3D property so both billboards share the exact
