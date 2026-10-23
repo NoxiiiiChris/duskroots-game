@@ -265,14 +265,20 @@ func cooling() -> int:
 	if spec.fade_s<=0.0 or age<seconds-spec.fade_s: return 0
 	return mini(int((age-(seconds-spec.fade_s))*1000.0/spec.beat_ms)+1,spec.cooling_beats())
 
-## The gain of its light now (0: dark): by its pose, its pose since a phase or
-## its beat, inside its window, dark while burning down, dimmed as it cools.
+## How much of it is left in its fade over its last fade_s (1: before it, 0: gone).
+func fade() -> float:
+	return clampf((seconds-age)/spec.fade_s,0.0,1.0)
+
+## The gain of its light now (0: dark): by its pose, its pose since a phase,
+## its beat or its picture's pulse step, inside its window, dark while burning
+## down, dimmed as it cools or fades.
 func light_gain() -> float:
 	var shines := spec.light
 	if shines.is_empty() or not lit: return 0.0
 	if bool(shines.dark_ending) and burning_down(): return 0.0
 	var index := 0
 	if str(shines.index)=="beat": index = beat()
+	elif str(shines.index)=="pulse": index = GroundSlagLook.pulse_step(age)
 	else:
 		if shines.has("from") and pose<edge(shines.from): return float(shines.before)
 		if shines.has("to") and pose>edge(shines.to): return float(shines.after)
@@ -280,6 +286,7 @@ func light_gain() -> float:
 	var gains: Array[float] = shines.gains
 	var gain: float = gains[index%gains.size()] if bool(shines.cycle) else (gains[index] if index<gains.size() else float(shines.after))
 	if bool(shines.dim_cooling): gain *= 1.0-float(cooling())/float(spec.cooling_beats())
+	if bool(shines.dim_fade): gain *= fade()
 	return gain
 
 ## Its state as plain data (a host hands it to a client; restoring it is

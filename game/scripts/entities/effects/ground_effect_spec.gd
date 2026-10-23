@@ -37,8 +37,9 @@ const FIRE_PROGRAMS: Array[String] = ["ember","puddle","trail"]
 const PICTURES: Array[String] = ["slag"]
 ## When it is drawn: at placing and after each physics tick, or each frame.
 const PRESENTS: Array[String] = ["tick","frame"]
-## What its light's gains are counted by: its pose, its pose since `from`, its beat.
-const LIGHT_INDEXES: Array[String] = ["pose","pose_since","beat"]
+## What its light's gains are counted by: its pose, its pose since `from`, its
+## beat, or its picture's pulse step (a slag picture's).
+const LIGHT_INDEXES: Array[String] = ["pose","pose_since","beat","pulse"]
 ## It ends with its owner, or outlives it.
 const OWNERS: Array[String] = ["ends_with","outlives"]
 
@@ -55,14 +56,19 @@ const LOOK_KEYS := {
 	"frames":["mode","present","clip","facing","glow","light_height"],
 	"fire":["mode","present","program","light_height","reach","burst_phase","fall_beats","mark_rect","fall_rect","burst_rect","card_margin","flame_room_m","layers",
 		"layer_m","rect","wall_texels"],
-	"slag":["mode","present","picture"],
+	"slag":["mode","present","picture","light_height"],
 }
 const FIRE_KEYS := {
 	"ember":["reach","burst_phase","fall_beats","mark_rect","fall_rect","burst_rect"],
 	"puddle":["card_margin","flame_room_m","layers","layer_m"],
 	"trail":["rect","wall_texels"],
 }
-const LIGHT_KEYS: Array[String] = ["index","from","to","gains","cycle","before","after","dark_ending","dim_cooling","share"]
+const LIGHT_KEYS: Array[String] = ["index","from","to","gains","cycle","before","after","dark_ending","dim_cooling","dim_fade","share","colour","range","energy"]
+## A light of its own (a look without an owner's export to take it from):
+## its colour, its range at the owner's size 1 (m) and its energy.
+const OWN_LIGHT_KEYS: Array[String] = ["colour","range","energy"]
+## A colour's channel in whole steps up to this.
+const COLOUR_MAX := 255
 const SHARE_KEYS: Array[String] = ["every","slot","range"]
 const SOUND_KEYS: Array[String] = ["loop","key","stop_before_end_s"]
 
@@ -306,6 +312,7 @@ func _read_look(table: Dictionary, errors: PackedStringArray) -> void:
 			if not PICTURES.has(str(look.picture)): errors.append("look picture %s" % str(look.picture))
 			if hazard.is_empty(): errors.append("a slag picture without a hazard (its radius)")
 			if str(look.present)!="frame": errors.append("a slag picture is drawn each frame")
+			if table.has("light_height"): look["light_height"] = _number(table,"light_height",errors,-INF,INF,true)
 
 func _read_fire(table: Dictionary, errors: PackedStringArray) -> void:
 	var program := str(table.get("program",""))
@@ -338,9 +345,21 @@ func _read_fire(table: Dictionary, errors: PackedStringArray) -> void:
 
 func _read_light(table: Dictionary, errors: PackedStringArray) -> void:
 	_known(table,LIGHT_KEYS,"light ",errors)
-	if not str(look.get("mode","")) in ["frames","fire"]: errors.append("a light without a look that shines")
+	var mode := str(look.get("mode",""))
+	if not LOOKS.has(mode): errors.append("a light without a look that shines")
+	# A slag picture has no export to take its light from: it brings its own (user 2026-10-23).
+	var own := mode=="slag"
+	for key: String in OWN_LIGHT_KEYS:
+		if table.has(key)!=own: errors.append("light %s: %s" % [key,"a light of its own needs it" if own else "it is its owner's export's"])
+	if own:
+		light["colour"] = _colour(table,"colour",errors)
+		light["range"] = _number(table,"range",errors,0.0,INF,false)
+		light["energy"] = _number(table,"energy",errors,0.0,INF,false)
+		if not look.has("light_height"): errors.append("a light of its own without its height")
 	light["index"] = str(table.get("index",""))
 	if not LIGHT_INDEXES.has(str(light.index)): errors.append("light index %s" % str(light.index))
+	elif str(light.index)=="pulse":
+		if not own: errors.append("a light by pulse without a pulsing picture")
 	elif str(light.index)!="beat" and clock_model!=CLIP: errors.append("a light by pose without a clip clock")
 	elif str(light.index)=="beat" and beat_ms<=0.0: errors.append("a light by beat without a beat")
 	for key: String in ["from","to"]:
@@ -357,12 +376,16 @@ func _read_light(table: Dictionary, errors: PackedStringArray) -> void:
 	gains.make_read_only()
 	light["gains"] = gains
 	light["cycle"] = _flag(table,"cycle",errors)
+	if str(light.index)=="pulse" and not bool(light.cycle) and gains.size()<=GroundSlagLook.PULSE_STEPS:
+		errors.append("a light by pulse without a gain for each step")
 	light["before"] = _number(table,"before",errors,0.0,INF,true) if table.has("before") else 0.0
 	light["after"] = _number(table,"after",errors,0.0,INF,true) if table.has("after") else 0.0
 	light["dark_ending"] = _flag(table,"dark_ending",errors)
 	if bool(light.dark_ending) and end_beats<=0: errors.append("dark while burning down without beats to burn down")
 	light["dim_cooling"] = _flag(table,"dim_cooling",errors)
 	if bool(light.dim_cooling) and (fade_s<=0.0 or beat_ms<=0.0): errors.append("dimmed by its cooling without a fade")
+	light["dim_fade"] = _flag(table,"dim_fade",errors)
+	if bool(light.dim_fade) and fade_s<=0.0: errors.append("dimmed by its fade without a fade")
 	if table.has("share"):
 		var share := _table(table,"share",errors,true)
 		_known(share,SHARE_KEYS,"light share ",errors)
@@ -415,6 +438,14 @@ static func _flag(table: Dictionary, key: String, errors: PackedStringArray) -> 
 	if value is bool: return value
 	errors.append("%s %s" % [key,str(value)])
 	return false
+
+## [red, green, blue] in whole steps 0..255 as a Color.
+static func _colour(table: Dictionary, key: String, errors: PackedStringArray) -> Color:
+	var value: Variant = table.get(key)
+	if not value is Array or (value as Array).size()!=3 or not (value as Array).all(func(part: Variant) -> bool: return _whole(part,0,COLOUR_MAX)):
+		errors.append("%s %s" % [key,str(value)])
+		return Color.WHITE
+	return Color8(int(value[0]),int(value[1]),int(value[2]))
 
 ## [left, bottom, width, height] (m) as a Rect2, its size positive.
 static func _rect(table: Dictionary, key: String, errors: PackedStringArray) -> Rect2:

@@ -3,7 +3,10 @@ extends GroundEffectLook
 ## A slag puddle's picture (look mode `slag`; the Glutkaefer's slag, user
 ## 2026-09-29, and a flame Slime's embers): a flat pixel sprite generated from
 ## its place (a dark slag rim, an ember ring, forked glowing cracks and a hot
-## core), its cracks pulsing in steps, fading out in its last seconds.
+## core), its cracks pulsing in steps, fading out in its last seconds. Its
+## light, where its spec gives one (user 2026-10-23: in its glow's colour,
+## stepped with its pulse, fading with it, its reach growing with its
+## owner's size), shines through the effects' light budget (EffectLights).
 
 const TEXELS := 36
 ## The ragged rim (radius share, wobble, lobes, jitter), the ember ring width
@@ -36,6 +39,8 @@ const GLOW := Color8(255,140,50)
 const CORE := Color8(255,214,120)
 
 var sprite := Sprite3D.new()
+## Its light (null: its spec gives none).
+var light: OmniLight3D
 
 func setup(effect: GroundEffect) -> void:
 	# Its picture once it is placed (it is placed before it enters): the picture's seed is its place.
@@ -47,11 +52,24 @@ func setup(effect: GroundEffect) -> void:
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	sprite.shaded = false
 	effect.add_child(sprite)
+	var shines := effect.spec.light
+	if shines.is_empty(): return
+	light = OmniLight3D.new()
+	light.light_color = shines.colour
+	light.omni_range = float(shines.range)*effect.size_scale
+	light.shadow_enabled = false
+	light.position.y = float(effect.spec.look.light_height)
+	light.visible = false
+	effect.add_child(light)
 
 func present(effect: GroundEffect) -> void:
-	var pulse := floorf((0.5+0.5*sin(effect.age*TAU*PULSE_HZ))*PULSE_STEPS)/PULSE_STEPS
-	var fade := clampf((effect.seconds-effect.age)/effect.spec.fade_s,0.0,1.0)
-	sprite.modulate = Color(1.0+PULSE_RED*pulse,1.0+PULSE_GREEN*pulse,1.0,fade)
+	var pulse := float(pulse_step(effect.age))/PULSE_STEPS
+	sprite.modulate = Color(1.0+PULSE_RED*pulse,1.0+PULSE_GREEN*pulse,1.0,effect.fade())
+	if light!=null: EffectLights.want(light,float(effect.spec.light.energy)*effect.light_gain())
+
+## The pulse's step at `age` (0 .. PULSE_STEPS).
+static func pulse_step(age: float) -> int:
+	return int(floorf((0.5+0.5*sin(age*TAU*PULSE_HZ))*PULSE_STEPS))
 
 func _paint(effect: GroundEffect) -> void:
 	if not is_instance_valid(effect): return

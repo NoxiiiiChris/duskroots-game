@@ -19,14 +19,18 @@ extends "res://tests/capture_beast_look.gd"
 ## slag whole beyond its middle), and the cave's cut over every other effect
 ## raised a level (the slag goes with it on every side; the Elementals'
 ## effects now go with it too, so GroundEffect differs from the old classes
-## there by design, kept for review with a difference picture).
+## there by design, kept for review with a difference picture). The slag's
+## light (step 2) changes the slag's shots with lit lights the same way; with
+## `--no-effect-lights` they stay the old ones.
 ## Usage: Godot --path game --script res://tests/capture_ground_effects_look.gd [-- --no-effect-lights]
 ## `--no-effect-lights` keeps the effects' lights dark on every side (their
-## values are the golden trace's).
+## values are the golden trace's): the strict gate, since lit lights may round
+## single pixels a step by their order, the old classes against themselves too
+## (package 6; the embers' in step 2).
 ## Writes artifacts/ground-effects-look/<group>_<framing>_<light>_<pass>.png
 ## and a difference picture where two passes differ. Exits 1 when the old
 ## effects and GroundEffect differ in any shot but the cave cut's of an
-## Elemental's group, are the same in one of those, the old ones differ from
+## Elemental's group and the lit slag's, are the same in one of those, the old ones differ from
 ## themselves, a shot does not show its whole group, or a group could not be made.
 ## Windowed, on the user's word, with the coord lock `measuring`.
 
@@ -82,6 +86,10 @@ const SOG_BAND_M := 4.0
 const RAISE_M := 1.5
 const CUT_AT_M := 0.75
 const CUT_CHANGES: Array[String] = ["embers","columns","puddles","ring","lights"]
+## The groups whose GroundEffect shots change with lit lights (step 2 after
+## 6b, user 2026-10-23: the slag lights the ground; the old classes had no
+## light): kept for review; with `--no-effect-lights` the same as the old.
+const LIGHT_CHANGES: Array[String] = ["slag"]
 
 ## A creature of a kind and nothing else (the slag's owners).
 class StubCreature extends Creature:
@@ -155,7 +163,9 @@ func run() -> void:
 			await _free(made)
 		for marker: Node3D in markers: marker.queue_free()
 	for key: String in _shots:
-		if key.get_slice("_",1)==CUT: _compare_cut(key,_shots[key])
+		var group := key.get_slice("_",0)
+		var changes := (key.get_slice("_",1)==CUT and group in CUT_CHANGES) or (not _dark and group in LIGHT_CHANGES)
+		if changes or key.get_slice("_",1)==CUT: _compare_expected(key,_shots[key],changes)
 		else: _compare(key,_shots[key])
 	for group: String in GROUPS:
 		if int(_compared.get(group,0))==0: differing.append(group+" (no shot)")
@@ -202,18 +212,18 @@ func _free(made: Array[Node]) -> void:
 		if is_instance_valid(node): node.queue_free()
 	for i in range(BUILD_FRAMES): await process_frame
 
-## A cave cut's shot: the old classes the same as themselves; GroundEffect
-## other than them where the cut newly takes an Elemental's effects, the
-## same where it took them before (the slag). Its difference picture kept.
-func _compare_cut(key: String, passes: Dictionary) -> void:
+## A shot the steps after 6b may change: the old classes the same as
+## themselves; GroundEffect other than them where a step changed it (`changes`:
+## the cut newly takes an Elemental's effects, the slag's light), the same
+## elsewhere (the slag went with the cut before). Its difference picture kept.
+func _compare_expected(key: String, passes: Dictionary, changes: bool) -> void:
 	var old: Image = passes["old"]
-	var changes := key.get_slice("_",0) in CUT_CHANGES
 	var before := differing.size()
 	_compare(key,passes)
 	differing.resize(before)
 	if old.get_data()!=(passes["old_again"] as Image).get_data(): differing.append(key+" (old against itself)")
 	elif (old.get_data()!=(passes["look"] as Image).get_data())!=changes:
-		differing.append(key+(" (the cut took nothing more)" if changes else " (changed)"))
+		differing.append(key+(" (unchanged where a step changes it)" if changes else " (changed)"))
 
 ## The effects of `group` on one side (`old`: the frozen classes), their
 ## clocks set and shown, their owners hidden; every node made (empty: failed).
@@ -391,3 +401,5 @@ func _darken(effect: Node3D, old: bool) -> void:
 	for part: String in ["card","piece"]:
 		var holder: Variant = effect.get(part) if old else ((look as Object).get(part) if look is Object else null)
 		if holder is Node and (holder as Node).get("light") is OmniLight3D: EffectLights.want((holder as Node).get("light"),0.0)
+	# A slag picture's own light (step 2 after 6b).
+	if look is GroundSlagLook and (look as GroundSlagLook).light!=null: EffectLights.want((look as GroundSlagLook).light,0.0)

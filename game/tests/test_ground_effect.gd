@@ -29,6 +29,11 @@ const FOE_ID := "local"
 ## One physics step (s), and the steps until a slag's refresh is half through (0.25 s).
 const STEP := 1.0/60.0
 const REFRESH_TICKS := 15
+## How far beside the slag case its fading puddle lies (m); a large Slime's size.
+const FADING_M := 5.0
+const SLIME_SCALE := 1.45
+## A fire puddle's look (its light comes from its owner's export).
+const FIRE_PUDDLE := {"mode":"fire","program":"puddle","present":"frame","light_height":0.3,"card_margin":1.1,"flame_room_m":0.4,"layers":8,"layer_m":0.002}
 ## Where the views' effects lie (m), a step apart, and the cave's cut above
 ## and below their ground; the Riss-Sog far off (its middle long passed).
 const VIEWS_AT := Vector3(20.0,2.0,-6.0)
@@ -124,6 +129,10 @@ func _specs() -> void:
 		check(str(slag.events[0].at)==GroundEffectSpec.START and str(slag.events[0].blow.via)=="world" and float(slag.events[0].blow.values.weight)==1.5,"it splats once it lies (weight 1.5)")
 	var embers := GroundEffectSpec.of("slime_embers")
 	if embers!=null: check(embers.seconds==2.0 and float(embers.hazard.radius)==0.5 and float(embers.hazard.share)==0.6,"a Slime's embers: 2 s, 0.5 m by its size, 0.6 of the burn")
+	if slag!=null and embers!=null:
+		check(str(slag.light.index)=="pulse" and slag.light.colour==Color8(255,140,50) and float(slag.light.range)==2.5 and bool(slag.light.dim_fade)
+			and float(embers.light.range)==1.2 and embers.light.colour==slag.light.colour,
+			"the slag's light (user 2026-10-23): its glow's orange by its pulse, fading, 2.5 m; a Slime's embers 1.2 m by its size")
 	for kind: String in LEAVES:
 		var traits := CreatureSpec.of(kind)
 		check(traits!=null and traits.leaves==Array(LEAVES[kind],TYPE_STRING,"",null),"the %s leaves %s" % [kind,str(LEAVES[kind])])
@@ -147,7 +156,23 @@ func _refusals() -> void:
 		"a fade longer than its life":{"clock":{"model":"seconds","seconds":2.0,"fade_s":3.0}},
 		"an unknown owner rule":{"owner":"sometimes"},
 		"a slag picture drawn each tick":{"look":{"mode":"slag","present":"tick","picture":"slag"}},
+		"a slag light without its own colour, range and energy":{"look":{"mode":"slag","present":"frame","picture":"slag","light_height":0.3},
+			"light":{"index":"pulse","gains":[0.4,0.45,0.5,0.5],"cycle":false}},
+		"a slag light without its height":{"light":{"index":"pulse","gains":[0.4,0.45,0.5,0.5],"cycle":false,"colour":[255,140,50],"range":2.0,"energy":1.0}},
+		"a light colour beyond 255":{"look":{"mode":"slag","present":"frame","picture":"slag","light_height":0.3},
+			"light":{"index":"pulse","gains":[0.4,0.45,0.5,0.5],"cycle":false,"colour":[300,140,50],"range":2.0,"energy":1.0}},
+		"a pulse light without a gain for each step":{"look":{"mode":"slag","present":"frame","picture":"slag","light_height":0.3},
+			"light":{"index":"pulse","gains":[0.5],"cycle":false,"colour":[255,140,50],"range":2.0,"energy":1.0}},
+		"a fire look's light naming its own colour":{"clock":{"model":"seconds","seconds":2.0,"fade_s":0.6,"beat_ms":100.0},"look":FIRE_PUDDLE,
+			"light":{"index":"beat","gains":[0.5],"cycle":true,"colour":[255,140,50]}},
 	}
+	var shining: Dictionary = good.duplicate(true)
+	shining.merge({"look":{"mode":"slag","present":"frame","picture":"slag","light_height":0.3},
+		"light":{"index":"pulse","gains":[0.4,0.45,0.5,0.5],"cycle":false,"dim_fade":true,"colour":[255,140,50],"range":2.0,"energy":1.0}},true)
+	check(GroundEffectSpec.new()._read(shining,"probe").is_empty(),"a slag picture with a light of its own is read")
+	var fire_lit: Dictionary = good.duplicate(true)
+	fire_lit.merge({"clock":{"model":"seconds","seconds":2.0,"fade_s":0.6,"beat_ms":100.0},"look":FIRE_PUDDLE,"light":{"index":"beat","gains":[0.5],"cycle":true}},true)
+	check(GroundEffectSpec.new()._read(fire_lit,"probe").is_empty(),"a fire look's light from its owner's export is read")
 	for why: String in broken:
 		var data: Dictionary = good.duplicate(true)
 		data.merge(broken[why],true)
@@ -196,6 +221,13 @@ func _slag() -> void:
 	check(audio.running.size()==1,"it sizzles")
 	# Its ticks by hand, one physics step each (a headless frame may run several).
 	puddle.set_physics_process(false)
+	# Its light (user 2026-10-23): its glow's colour, stepped with its pulse.
+	var slag_look := puddle.look as GroundSlagLook
+	check(slag_look.light!=null and slag_look.light.light_color==Color8(255,140,50) and is_equal_approx(slag_look.light.omni_range,2.5)
+		and not slag_look.light.shadow_enabled,"it lights the ground in its glow's colour, 2.5 m")
+	slag_look.present(puddle)
+	var stepped: float = puddle.spec.light.gains[GroundSlagLook.pulse_step(puddle.age)]
+	check(is_equal_approx(slag_look.light.light_energy,stepped) and stepped>=0.4 and stepped<=0.5,"its light steps with its pulse (%s)" % str(slag_look.light.light_energy))
 	_step(puddle,1)
 	var running: StatusEffects = authority.effects.get(FOE_ID)
 	check(running!=null and running.has("burn") and running.has("slag"),"a player inside burns and is slowed (accepted by the authority)")
@@ -222,6 +254,25 @@ func _slag() -> void:
 		"its sizzle stops %.1f s before it is gone (%s)" % [spec.sound_stop_before,str(audio.stopped)])
 	await process_frame
 	check(not is_instance_valid(puddle),"it is gone after its seconds")
+	# Its light fades with its picture and goes dark at its end; a Slime's embers light as far as the slime is large.
+	var fading := GroundEffect.leave(beetle,"slag_puddle",PLACE+Vector3(FADING_M,0.0,0.0))
+	fading.set_physics_process(false)
+	fading.age = fading.seconds-fading.spec.fade_s*0.5
+	var fading_look := fading.look as GroundSlagLook
+	fading_look.present(fading)
+	var halved: float = 0.5*float(fading.spec.light.gains[GroundSlagLook.pulse_step(fading.age)])
+	var wish := fading_look.light.get_instance_id()
+	check(is_equal_approx(fading_look.light.light_energy,halved) and EffectLights._wishes.has(wish),
+		"halfway through its fade its light is half as bright (%s)" % str(fading_look.light.light_energy))
+	fading.age = fading.seconds
+	fading_look.present(fading)
+	check(is_zero_approx(fading.light_gain()) and not EffectLights._wishes.has(wish) and not fading_look.light.visible,"at its end its light is dark, out of the budget")
+	var slime := StubCreature.new("slime")
+	floor.add_child(slime)
+	var grown := GroundEffect.leave(slime,"slime_embers",PLACE-Vector3(FADING_M,0.0,0.0),{GroundEffect.SCALE:SLIME_SCALE})
+	check(grown!=null and is_equal_approx((grown.look as GroundSlagLook).light.omni_range,1.2*SLIME_SCALE),"a large Slime's embers light %.2f m" % (1.2*SLIME_SCALE))
+	for node: Node in [fading,grown,slime]:
+		if is_instance_valid(node): node.free()
 	# Without a world's impacts it lies inert.
 	impacts.remove_from_group(WorldImpacts.GROUP)
 	var inert := GroundEffect.leave(beetle,"slag_puddle",PLACE)

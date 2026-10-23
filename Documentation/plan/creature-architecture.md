@@ -1789,6 +1789,38 @@ tick presentation, the puddles' own lifetime, the probe quirk). Folded in:
   raised effects and their light, the slag's unchanged (it went with the cut
   before).
 
+### 11.7 Step 2: a real light for the slag puddles (2026-10-23)
+
+- **The user's answers** (AskUserQuestion): smaller than the Elemental's
+  puddle (0.4 to 0.5 a pulse step, about 2.5 m), the slag's glow orange
+  (255, 140, 50), a Slime's embers' reach growing with the slime's size;
+  stepped like the glow (11.4.3). The values approved on the window A/B's
+  pictures.
+- **As built:** a slag picture's light is its own (no export to take it
+  from): the spec's `light` names `colour`, `range` (at size 1) and
+  `energy`, the look its `light_height`; refused when a slag light lacks
+  them or a frames or fire look names them (its owner's export's). The new
+  index `pulse` counts the gains by the picture's pulse step
+  (`GroundSlagLook.pulse_step`, the picture's own formula; a gain for each
+  step unless they cycle), `dim_fade`
+  dims it with the picture's fade (`GroundEffect.fade`). `GroundSlagLook`
+  makes the light (no shadow, range times the owner's size) and wants it
+  through `EffectLights` each frame. `slag_puddle`: gains 0.4, 0.45, 0.5,
+  0.5, 2.5 m at 0.3 m; `slime_embers` the same at 1.2 m.
+- **Proof:** the golden trace byte-identical to step 1's (`step2_a.txt`;
+  the light is presentation, the trace counts effect lights in the
+  Elementals' cases only). Tests: ground effect 107 (+13: the values, five
+  refusals, a light of its own and a fire look's export light read, the
+  light's colour, reach, pulse step, half at half its fade, dark and out of
+  the budget at its end, a large Slime's reach). A reviewer subagent read
+  the diff (pass; its test points taken in).
+  Window A/B with the effects' lights dark PASS (the slag's picture the old
+  one in all 10 shots; 50 identical, the Elementals' 10 cave-cut shots as in
+  step 1); with them lit the slag's 10 shots differ by its light, kept for
+  the review. Lit, single pixels round a step by the lights' order in any
+  pass, the old classes against themselves too (the embers', as in
+  package 6): the dark run is the gate.
+
 ## 12. The sheet system: a release per export (2026-10-21)
 
 The user (2026-10-21): the mobs' move into the sheet system is to be
