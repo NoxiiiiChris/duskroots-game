@@ -427,6 +427,10 @@ commands = [
     ('spell-cast-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_spell_cast.gd']),
     ('spell-sprites-tests', ['--headless', '--script', 'res://tests/test_spell_sprites.gd']),
     ('spell-fx-tests', ['--headless', '--script', 'res://tests/test_spell_fx.gd']),
+    # The rift lightning: its look, its leader, beats built ahead, steady past the flash budget.
+    ('spell-lightning-tests', ['--headless', '--script', 'res://tests/test_spell_lightning.gd']),
+    # At most three bright flashes a second on screen, shared by every source.
+    ('flash-limiter-tests', ['--headless', '--script', 'res://tests/test_flash_limiter.gd']),
     ('spell-aim-tests', ['--headless', '--script', 'res://tests/test_spell_aim.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),

@@ -6,7 +6,7 @@ extends SlamSpell
 ## the ground of its rim dissolves one step through a normal cut intent whose
 ## energy the spell pays (one grant bound to that intent id, retired after
 ## its submission either way), its matter credited; the cut waits until the
-## ring gets to the rim (CUT_DELAY_S), out of the release frame (count run
+## ring gets to the rim (SpellLightning.ring_out_s), out of the release frame (count run
 ## 2026-10-18: the terrain submit was most of it). Rim columns dissolve only
 ## at the target's level (never a roof over a tunnel) and within the tool's
 ## reach; plots stay protected (TerrainEditAuthority skips them). It shows as
@@ -19,8 +19,6 @@ extends SlamSpell
 ## target's level a rim column's ground must lie to dissolve (m).
 const BAND_M := TerrainEdits.COLUMN_METRES
 const LEVEL_SLACK_M := 1.0
-## When after the release the rim is cut (s): as the ring gets there.
-const CUT_DELAY_S := SpellLightning.RING_RUN_S
 ## How far above and below the target's level its hail of bolts looks for
 ## the ground (m).
 const GROUND_ABOVE_M := 2.0
@@ -61,11 +59,12 @@ func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> voi
 	if tool.world==null or tool.world.authority==null:
 		spells.retire_dissolve(tool.actor())
 		return
-	# The rim dissolves as the ring gets there: its cut leaves the release
-	# frame (count run 2026-10-18, user: "Schnitt mit dem Ring").
+	# The rim dissolves as the ring gets there (after the strike's leader):
+	# its cut leaves the release frame (count run 2026-10-18, user: "Schnitt
+	# mit dem Ring").
 	var world: Node3D = tool.world
 	var actor := tool.actor()
-	later(world,CUT_DELAY_S,func() -> void:
+	later(world,SpellLightning.ring_out_s(),func() -> void:
 		if magic.tool!=null and magic.tool.world==world: _cut(magic,int(cast.id),target,radius)
 		else: spells.retire_dissolve(actor))
 

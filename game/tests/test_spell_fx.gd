@@ -18,13 +18,6 @@ extends SceneTree
 ##     own), sends a hail of unlit bolts down inside the
 ##     circle and goes after its time; clear() takes everything at once, its
 ##     strikes and their lights too;
-##   * real lightning (user 2026-10-18): a fractal path from its start to its
-##     end, no piece longer than SEGMENT_M, keeping its way; forks and fibrils
-##     dimmer than the bolt; it flickers (a dark beat, then a new flash on a
-##     new path); a ring on the ground only with a ground under its end, out
-##     at its full radius on a beat while its band still shows, also through
-##     a hitch of 200 ms frames (Codex 2026-10-18: it had faded before it got
-##     there; the beats followed the frames, not the time);
 ##   * a spell with `shake` kicks the camera at its spot, a charge by its
 ##     share; a spell without one, or a caster without a camera, does not;
 ##   * every spell sounds as it shows (sfx-master-plan §4.13): a charge loops
@@ -91,7 +84,6 @@ func run() -> void:
 	_check_shield()
 	_check_runes()
 	await _check_wave()
-	_check_bolt()
 	_check_shake()
 	_check_sounds()
 	_check_cut()
@@ -126,7 +118,8 @@ func _check_shield() -> void:
 	var arcs: SpellLightning = fx._shell_arcs
 	check(arcs!=null and arcs.crackle and is_equal_approx(arcs.shell,ShieldSpellFx.SHIELD_RADIUS) and arcs.light==null,"arcs crackle out of it, without a light of their own")
 	# Round the feet (1.25 m below) a sphere of arcs would reach within 0.1 m of the centre.
-	check(arcs!=null and _nearest(arcs,centre)>=ShieldSpellFx.SHIELD_RADIUS*0.6,"from its first beat on, out of the bubble (not round the feet)")
+	if arcs!=null: arcs._process(FRAME)
+	check(arcs!=null and _nearest(arcs,centre)>=ShieldSpellFx.SHIELD_RADIUS*0.6,"from its first beat on (the frame after it was made), out of the bubble (not round the feet)")
 	fx.shield(feet+Vector3(1.0,0.0,0.0),"frost",Vector3.FORWARD)
 	check(fx._shell==bubble and bubble.global_position.x>centre.x+0.99 and arcs.from.is_equal_approx(bubble.global_position)
 		and (near.get_shader_parameter("hit_dir") as Vector3).is_equal_approx(far.get_shader_parameter("hit_dir") as Vector3),"it follows the figure, its arcs with it, both passes alike")
@@ -194,66 +187,6 @@ func _check_wave() -> void:
 	check(fx._waves.is_empty() and dome.is_queued_for_deletion() and _strikes().is_empty(),"clear() takes a dome and the strikes at once")
 	check(EffectLights.shown()==lights,"and gives their lights back")
 	await process_frame
-
-func _check_bolt() -> void:
-	var from := Vector3(0.0,1.0,0.0)
-	var to := Vector3(6.0,1.0,2.0)
-	var grounded := SpellLightning.strike(world,from,to,"star",0.0)
-	var floating := SpellLightning.strike(world,from,to,"star")
-	check(_kinds(grounded).has(float(SpellLightning.Strip.RING)),"with ground under its end, its ring runs out there")
-	check(not _kinds(floating).has(float(SpellLightning.Strip.RING)),"without, no ring")
-	var main: Dictionary = floating._bolts[0]
-	var path: PackedVector3Array = main.points
-	var longest := 0.0
-	var stray := 0.0
-	for index in range(path.size()-1): longest = maxf(longest,path[index].distance_to(path[index+1]))
-	for point: Vector3 in path: stray = maxf(stray,Geometry3D.get_closest_point_to_segment(point,from,to).distance_to(point))
-	check(path[0].is_equal_approx(from) and path[path.size()-1].is_equal_approx(to) and longest<=SpellLightning.SEGMENT_M+0.001
-		and path.size()>=ceili(from.distance_to(to)/SpellLightning.SEGMENT_M),"a fractal path from its start to its end, jagged in short pieces")
-	check(stray<from.distance_to(to)*0.25,"which keeps its way (%.2f m off the line at most)" % stray)
-	var dimmer := floating._bolts.filter(func(strip: Dictionary) -> bool: return float(strip.bright)<1.0)
-	check(floating._bolts.size()>1 and dimmer.size()==floating._bolts.size()-1,"forks and fibrils branch off it, every one dimmer than the bolt")
-	var lives: Array[float] = []
-	var firsts: Array = []
-	for frame in range(ceili(SpellLightning.STRIKE_SECONDS/FRAME)):
-		var before: Mesh = floating.mesh
-		floating._process(FRAME)
-		if floating.is_queued_for_deletion(): break
-		if floating.mesh==before: continue
-		lives.append(float(floating._material.get_shader_parameter("life")))
-		firsts.append((floating._bolts[0].points as PackedVector3Array)[1] if not floating._bolts.is_empty() else Vector3.ZERO)
-	check(lives.size()>=3 and lives[0]==0.0 and lives[1]>0.0 and not (firsts[1] as Vector3).is_equal_approx(path[1]),"it flickers: a dark beat, then a new flash on a new path")
-	grounded.free()
-	floating.free()
-	# The ring on the beats the strike shows: out at full radius while its band still shows.
-	var ring := SpellLightning.strike(world,from,to,"star",0.0,3.0)
-	var smallest := 0.5*SpellLightning.TEXEL/(SpellLightning.RING_WIDTH*0.5)
-	var full_and_seen := false
-	var beats := 0
-	var first_full := -1.0
-	for frame in range(ceili(SpellLightning.STRIKE_SECONDS/FRAME)+2):
-		var before: Mesh = ring.mesh
-		ring._process(FRAME)
-		if ring.is_queued_for_deletion(): break
-		if ring.mesh==before: continue
-		beats += 1
-		var life := float(ring._material.get_shader_parameter("ring_life"))
-		if _ring_radius(ring,to)>=3.0-0.001 and life>=smallest: full_and_seen = true
-		if _ring_radius(ring,to)>=3.0-0.001 and first_full<0.0: first_full = (frame+1)*FRAME
-	check(beats>=roundi(SpellLightning.STRIKE_SECONDS/SpellLightning.BEAT_S)-1,"a beat every %.1f s, none lost to the frames' rounding" % SpellLightning.BEAT_S)
-	check(full_and_seen,"its ring is out at the full radius on a beat while its band still shows")
-	# Count run 2026-10-18: Bruchwelle's rim is cut as its ring gets there, out of the release frame.
-	check(first_full>0.0 and absf(first_full-RingSpell.CUT_DELAY_S)<=FRAME+0.001,
-		"Bruchwelle cuts its rim as the ring gets there (%.2f s), not in the release frame (ring out at %.2f s)" % [RingSpell.CUT_DELAY_S,first_full])
-	ring.free()
-	var hitch := SpellLightning.strike(world,from,to,"star",0.0,3.0)
-	var seen_through := false
-	for frame in range(10):
-		hitch._process(SpellLightning.BEAT_S*2.0)
-		if hitch.is_queued_for_deletion(): break
-		if _ring_radius(hitch,to)>=3.0-0.001 and float(hitch._material.get_shader_parameter("ring_life"))>=smallest: seen_through = true
-	check(seen_through,"through a hitch of %.1f s frames too" % (SpellLightning.BEAT_S*2.0))
-	hitch.free()
 
 func _check_sounds() -> void:
 	var log := SoundLog.new()
@@ -323,6 +256,7 @@ func _check_cut() -> void:
 	var target := Vector3(4.0,1.0,2.0)
 	var grounded := SpellLightning.strike(world,Vector3(0.0,6.0,0.0),target,"star",0.25)
 	var floating := SpellLightning.strike(world,Vector3.ZERO,target,"star")
+	grounded._process(FRAME)
 	check(grounded.foot.is_equal_approx(Vector3(4.0,0.25,2.0)) and floating.foot.is_equal_approx(target)
 		and (grounded._material.get_shader_parameter("piece_foot") as Vector3).is_equal_approx(grounded.foot),
 		"a strike goes with the ground under its end (its end without one)")
@@ -398,31 +332,12 @@ func _check_loops() -> void:
 	# The audio server lets go of a freed player's stream on its next mixes.
 	for frame in range(QUIET_FRAMES): await process_frame
 
-## How near to `centre` the mesh of `bolt` comes (m).
+## How near to `centre` the mesh of `bolt` comes (m; a crackle's mesh stands
+## round its point).
 func _nearest(bolt: SpellLightning, centre: Vector3) -> float:
 	var nearest := INF
-	for point: Vector3 in (bolt.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: nearest = minf(nearest,point.distance_to(centre))
+	for point: Vector3 in (bolt.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: nearest = minf(nearest,(bolt.global_transform*point).distance_to(centre))
 	return nearest
-
-## How far a strike's ring stands from `centre` now (m, to its band's middle).
-func _ring_radius(bolt: SpellLightning, centre: Vector3) -> float:
-	var arrays := (bolt.mesh as ArrayMesh).surface_get_arrays(0)
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var kinds: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
-	var outer := 0.0
-	for index in range(points.size()):
-		if kinds[index].x==float(SpellLightning.Strip.RING):
-			outer = maxf(outer,Vector2(points[index].x-centre.x,points[index].z-centre.z).length())
-	return outer-SpellLightning.RING_WIDTH*0.5
-
-## The strip kinds (UV2.x) of a strike's mesh.
-func _kinds(bolt: SpellLightning) -> Array:
-	var kinds := []
-	var mesh := bolt.mesh as ArrayMesh
-	if mesh==null or mesh.get_surface_count()==0: return kinds
-	for uv: Vector2 in mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]:
-		if not kinds.has(uv.x): kinds.append(uv.x)
-	return kinds
 
 func _check_shake() -> void:
 	var magic := RiftToolMagic.new()
