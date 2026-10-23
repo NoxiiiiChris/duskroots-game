@@ -22,10 +22,6 @@ var _reservation := NONE
 func dim() -> float:
 	return FlashLimiter.DIMMED if steady else 1.0
 
-## Whether a flash is reserved and not shown yet.
-func granted() -> bool:
-	return _reservation!=NONE
-
 ## The coming flash, showing `in_s` from now, reserved ahead (before the dark
 ## beat it follows, or as a strike's leader starts to grow) in `node`'s tree:
 ## past the budget the source stays steady from now on.

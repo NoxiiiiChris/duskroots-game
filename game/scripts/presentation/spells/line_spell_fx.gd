@@ -90,8 +90,10 @@ func end_charge() -> void:
 ## the `ground` height under `to` (NAN: none).
 func lightning(from: Vector3, to: Vector3, element: String, ground: float = NAN) -> void:
 	if world==null: return
-	_keep(SpellLightning.strike(world,from,to,element,ground))
-	_sounds.play(SOUND_RELEASE,from)
+	var strike := SpellLightning.strike(world,from,to,element,ground)
+	_keep(strike)
+	# It sounds with its return stroke, after its leader (user 2026-10-23).
+	strike.struck.connect(_sounds.play.bind(SOUND_RELEASE,from),CONNECT_ONE_SHOT)
 
 ## The flat quad a charge's runes are drawn on, in `look`'s tones.
 func _rune_quad(look: Dictionary) -> MeshInstance3D:

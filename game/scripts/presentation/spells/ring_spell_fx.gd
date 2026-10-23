@@ -43,8 +43,10 @@ func _init(sounds: SpellSound, seed: RandomNumberGenerator) -> void:
 ## sets its hail of bolts down on the ground inside the circle.
 func break_wave(target: Vector3, radius: float, element: String, ground_at: Callable = Callable()) -> void:
 	if world==null: return
-	_keep(SpellLightning.strike(world,target+Vector3.UP*WAVE_SKY_M,target,element,target.y,radius))
-	_sounds.play(SOUND_WAVE_STRIKE,target)
+	var strike := SpellLightning.strike(world,target+Vector3.UP*WAVE_SKY_M,target,element,target.y,radius)
+	_keep(strike)
+	# Its strike and its hail sound with their return strokes (user 2026-10-23).
+	strike.struck.connect(_sounds.play.bind(SOUND_WAVE_STRIKE,target),CONNECT_ONE_SHOT)
 	var look := RiftFx.style(element)
 	var dome := SpellBubbleMesh.make_bubble(world,radius,look,DOME_SHADER)
 	dome.global_position = target
@@ -70,8 +72,9 @@ func tick(delta: float) -> void:
 			var ground: float = bolt.ground
 			var down := Vector3(at.x,ground if not is_nan(ground) else (dome.global_position.y if is_instance_valid(dome) else at.y),at.z)
 			if world==null: continue
-			_keep(SpellLightning.strike(world,down+Vector3.UP*WAVE_SKY_M,down,str(wave.element),ground,WAVE_BOLT_RING,false))
-			_sounds.play(SOUND_WAVE_HAIL,down)
+			var hail := SpellLightning.strike(world,down+Vector3.UP*WAVE_SKY_M,down,str(wave.element),ground,WAVE_BOLT_RING,false)
+			_keep(hail)
+			hail.struck.connect(_sounds.play.bind(SOUND_WAVE_HAIL,down),CONNECT_ONE_SHOT)
 		if float(wave.age)>=WAVE_SECONDS or not is_instance_valid(dome):
 			if is_instance_valid(dome): dome.queue_free()
 			if bolts.is_empty(): _waves.erase(wave)

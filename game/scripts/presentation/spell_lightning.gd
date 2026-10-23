@@ -25,10 +25,11 @@ extends MeshInstance3D
 ## leader growing at the start of a strike's first beat before its return
 ## stroke, forks crawling on its later flashes, an after-image of a flash, and
 ## the shader's pixel bands with a soft halo. Its default is the approved
-## lightning. Every flash asks the shared FlashLimiter (at most three a second
-## on screen, whatever its size or light) before it shows, a flash after a
-## dark beat before that dark beat: past the budget it stays steady, dimmed
-## and without dark beats, never on and off. Each beat is planned for the
+## lightning. Every flash of a strike asks the shared FlashLimiter (at most
+## three flash moments a second on screen, whatever its size or light) before
+## it shows, a flash after a dark beat before that dark beat: past the budget
+## it stays steady, dimmed and without dark beats, never on and off. A
+## crackle's small arcs never count (user 2026-10-23). Each beat is planned for the
 ## moment it shows and built over the frames before it (LightningBeat,
 ## LightningRibbons; the performance contact 2026-10-21: no frame carries a
 ## whole rebuild): one made in play shows its first beat in the frame after.
@@ -145,6 +146,11 @@ var flashes := 0
 var foot := Vector3.ZERO
 ## How it looks beyond the constants (the approved lightning by default).
 var look := LightningLook.standard()
+## A strike's return stroke shows (its first bright beat after its leader; a
+## late first frame on its dark beat waits for the next flash, Codex): its
+## strike's sound goes with it (user 2026-10-23).
+signal struck
+var _struck := false
 var _left := STRIKE_SECONDS
 var _beat_left := 0.0
 var _beat := 0
@@ -286,22 +292,16 @@ func _plan_beat(ahead: float) -> void:
 	_coming.start(facing,from if crackle else Vector3.ZERO,_random)
 	_coming_lead = false
 	_coming_ring = -1.0
-	if crackle: _plan_crackle(facing,ahead)
+	if crackle: _plan_crackle(facing)
 	elif not _plan_lead(facing,ahead): _plan_strike(facing,ahead)
 	_coming_dim = _gate.dim()
 
-## A crackle's beat, showing `ahead` s from now: dark now and then, else
-## brighter with the charge; new arcs from its point or its sphere every beat.
-func _plan_crackle(facing: Vector3, ahead: float) -> void:
-	var dark := _random.randf()<CRACKLE_DARK
-	# The flash after a dark beat is reserved before it, for the beat after it
-	# (which then flashes): past the budget the dark beat goes and the crackle
-	# stays steady.
-	if _gate.granted(): dark = false
-	elif dark and _was_bright>0.0 and not _gate.steady: _gate.ask_ahead(self,ahead+BEAT_S)
-	_coming_bright = 0.0 if dark and not _gate.steady else CRACKLE_BRIGHT+CRACKLE_GROW*share
-	_coming_starts = _coming_bright>0.0 and _was_bright<=0.0
-	if _coming_starts: _gate.ask_start(self,ahead)
+## A crackle's beat: dark now and then, else brighter with the charge; new
+## arcs from its point or its sphere every beat.
+func _plan_crackle(facing: Vector3) -> void:
+	# Its small arcs never ask the flash budget (user 2026-10-23).
+	_coming_bright = 0.0 if _random.randf()<CRACKLE_DARK else CRACKLE_BRIGHT+CRACKLE_GROW*share
+	_coming_starts = false
 	_bolts.clear()
 	for arc in range(ARCS):
 		var way := Vector3(_random.randf_range(-1.0,1.0),_random.randf_range(ARC_RISE.x,ARC_RISE.y),_random.randf_range(-1.0,1.0)).normalized()
@@ -401,6 +401,9 @@ func _show_beat() -> void:
 	if light!=null:
 		light.global_position = from if crackle else _coming_light
 		EffectLights.want(light,LIGHT_ENERGY*bright*_coming_dim)
+	if not crackle and not _coming_lead and not _struck and bright>0.0:
+		_struck = true
+		struck.emit()
 	_was_bright = bright
 	if crackle:
 		_beat_left += BEAT_S
