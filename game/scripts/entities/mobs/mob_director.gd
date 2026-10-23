@@ -279,14 +279,13 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 			if CreatureFrameLoader.failed_roots.has(SlimeMotion.DATA_ROOT) or world==null or not world.terrain.has(key): return
 			_spawn_loaded(key,group_roots(site,biome_at(Vector3(site.x,0.0,site.z))),spawn))
 
-## Asks the app's loader for the libraries of a cave's whole plan before the
-## cave is mounted (WorldSpaces.enter), so its director finds them held and
-## lets the player in as soon as the cave is ready. `owner` keeps them under
-## `role` until it drops it (the cave is left) or is freed.
-static func ask_cave_libraries(owner_app: Node, seed: WorldSeed, layout: CaveLayout, owner: Object, role: String) -> void:
-	var finds := CaveFinds.create(seed,layout)
-	var chamber := CaveChamber.of(seed,finds)
-	CaveResidents.ask(CreatureFrameLoader.of(owner_app),CaveSpawns.plan(seed,finds),layout,chamber,owner,role)
+## Asks the app's loader for the libraries of a cave's whole plan (CavePlan,
+## made on a worker while the rift draws the player in) before the cave is
+## mounted (WorldSpaces), so its director finds them held and lets the
+## player in as soon as the cave is ready. `owner` keeps them under `role`
+## until it drops it (the cave is left) or is freed.
+static func ask_cave_libraries(owner_app: Node, plan: CavePlan, owner: Object, role: String) -> void:
+	CaveResidents.ask(CreatureFrameLoader.of(owner_app),plan.spawns,plan.layout,plan.chamber,owner,role)
 
 ## The libraries a group of Slimes of these elements needs before it spawns
 ## (the plain Slime's is loaded): each form's, and that of the lump a Slime

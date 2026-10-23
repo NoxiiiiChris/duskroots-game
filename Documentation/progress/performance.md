@@ -3091,3 +3091,133 @@ thermal level 2. The release reading of the frames and of the edit swap's frame 
 window; the user chose memory only for 2026-10-20).
 
 Readings: `~/godot-build/readings/2026-10-20/3b/`.
+
+## 2026-10-20: the collision's copies (the follow-up of plan item 3b)
+
+MEASURED (scratch script, headless, the editor build, the 25 chunks round the spawn built the staged
+way after item 3b; static memory): a chunk's collision holds 2.94 MB in 7.7 shapes and 17,186
+triangles (the floor 12,005, the steps 2,445, the cliffs 1,368, the rails 1,368). The same faces given
+to server-only shapes take 2.165 MB (132 bytes a triangle; made in 4.83 ms a chunk); freeing the
+collision nodes while the faces arrays are still held frees 2.202 MB (0.036 MB beside the server's
+data); letting the arrays go frees 0.738 MB more (their payload 0.590 MB). READ: the server
+(GodotPhysics3D: the setting DEFAULT resolves to it, Codex's read y) builds its own vertices, faces
+and BVH from the array (`godot_shape_3d.cpp:1597`), the resource keeps the array
+(`concave_polygon_shape_3d.h:40`); in the game only tests read the terrain shapes' faces.
+
+Codex's read y of the two ways to drop the resources' copy: server-only shapes on a chunk body's RID
+would have to stay the only shapes of that body for good (`CollisionObject3D` addresses its node
+shapes by an index it counts itself, `collision_object_3d.cpp:617-685`), a body's freeing does not
+free their RIDs, and a populated shape set to empty keeps its old data; an engine patch dropping the
+array after the upload loses the debug view, the gizmos, saving and navigation baking from the shapes
+and needs the setters that resend the faces guarded; with Jolt the server keeps the same array, so
+neither saves anything there. The user (2026-10-20): left as it is.
+
+## 2026-10-20, afternoon: the count run of the cave waters, the release reading of item 3b
+
+One window on the user's word, other sessions paused, a side log of the processes and the input
+idle time every 5 s beside every run (`run_play.sh`'s states and samples; exclusive full screen,
+picture 2940x1837 at 3D scale 1.00, cap 60, efficient shadows, mains power).
+
+**The cave waters' count run** (`feature/a48-cave-waters` `d65feafd7`, run in its own worktree; a
+throwaway driver on `measure_play.gd`'s passage `--cave=20,100` through rift r.-2.4, flame, tier 2,
+two lava pools, 1,360 m from the start, which puts the body beside the first pool once the cave is
+ready). MEASURED, probe build (`c3`, clean): 0 compiles and 0 first binds in play through the way
+in, the stand by the lava pool with its `CaveLavaLight` shown, and the way out; visible omni lights
+at most 7, per terrain mesh at most 4 reaching it (the engine's 8), one lava light. Release (`c4`,
+clean up to about 95 s): the entry frame (the way in asked, the cave's plan on the main thread)
+52.1 ms with process scripts 42.1 ms, the arrival 43.2 ms (process scripts 28.7, render 13.1, the
+cave's textures +66 MB), the stay by the pool no frame over 19.2 ms; `world_wind` 0 in every frame
+inside the cave after the first and easing back outside. The cave session took the entry frame
+into a package of its own (the plan on a worker). The probe build showed one render phase of
+78.0 ms where the body was put by the pool (a jump: four new draws, +574 KB of buffers, no compile);
+the release run had no such frame. Two earlier probe runs did not count: in `c1` the counter did
+not run (a passage is a stand, which calls no `_steer`), in `c2` the driver read a global shader
+uniform every frame, which only an editor may.
+
+**Item 3b, release** (`--keep-mesh-copy` against the change, in alternation; the walk of 120 s;
+`r3` was spoiled by input and taken again as `r3b`). MEASURED:
+
+| Run | copy | process footprint at the end (35 chunks) | FPS | busy median / p95 / p99 | 0-45 s busy median | 45-120 s busy median | slowest sides job |
+|---|---|---|---|---|---|---|---|
+| r1 | dropped | 4,653 MB | 55.0 | 13.18 / 27.93 / 36.11 ms | 6.89 ms | 16.74 ms | 3.0 ms |
+| r2 | kept | 4,786 MB | 56.7 | 11.81 / 24.72 / 33.30 ms | 6.30 ms | 15.27 ms | 3.0 ms |
+| r3b | dropped | 4,611 MB | 52.6 | 12.63 / 31.19 / 39.69 ms | 6.80 ms | 17.81 ms | 3.2 ms |
+| r4 | kept | 4,763 MB | 56.8 | 11.17 / 24.05 / 32.45 ms | 6.46 ms | 15.56 ms | 3.1 ms |
+
+The footprint is 133 and 152 MB lower with the change, 3.8 and 4.3 MB a chunk. All four runs hold 60
+FPS for 45 s and then turn bound by the graphics chip and the heat (render 6 to 9 ms, idle about 0,
+thermal level 2 at every end). In the cool part the change's runs read a busy median 0.3 to 0.6 ms
+higher with the same render phase; in the hot part every phase is higher in them, the render phase
+too. READ: the change adds no work a frame (it erases five keys at the end of a chunk's last build
+stage); the cause of the gap is UNVERIFIED (the heat state between runs is not measured finer than
+the thermal level). The edit swap (`measure_dig.gd`, `d1` with the change, `d2` without, `d2` with
+input during its chamber stroke): every swap job 1.7 to 7.7 ms against 1.5 to 6.0 ms, the strokes
+5, 8 and 6 frames from the click to the last swap against 6, 8 and 6. The chamber's click frame read
+289.8 ms (process scripts 244.1 ms) and 246.8 ms (213.9 ms) in both: not the change, and far above
+the 34.7 ms of 2026-10-16 (cause not read).
+
+Readings: `~/godot-build/readings/2026-10-20/cave-waters/` and `.../3b/`.
+
+**The cave plan on a worker, its count run** (asked by the cave-plan package, branch
+`claude/elegant-northcutt-03fd67` `5f6ed0782`: `WorldSpaces.enter` starts a `CavePlan.Job` on the
+worker pool instead of `CaveLayout.create` with the finds, chamber and spawns in the key's frame;
+the same rift, driver and window as `c4`). MEASURED, release (`p1`, input on the machine at about
+the entry): no frame over 18.2 ms round the way in (`c4`: 52.1 ms), the passage from 19.9 to 32 s at
+most 21.7 ms against `c4`'s 52.1 and the 43.2 ms arrival; closing to loading 0.90 s as in `c4`, so
+the raster did not wait for the plan. Probe build (`p2b`): 0 compiles and 0 first binds in play; its
+window drew from 20.9 s on only, so the proof covers the passage, the stand by the lava pool and the
+way out, not the first 20 s in the overworld (`p2` did not count: its window stopped drawing at
+10.5 s). Readings: `~/godot-build/readings/2026-10-20/cave-plan/`.
+
+Every run of this window had a side log of the processes and the input idle time; input on the
+machine spoiled `r3`, `p2` and parts of `c4`, `d2` and `p1`, and a locked session stops a reading
+(`run_play.sh` refuses it; `c3` began before the lock and its frames do not count).
+
+## 2026-10-20, evening: Graben's chamber click and the lake gate search
+
+The chamber's click frame (the authority's submit of 1,024 hollow columns, `measure_dig.gd`) read
+247 to 290 ms in the afternoon window against 34.7 and 33.6 ms on 2026-10-16; the corridor's and the
+break-through's process scripts read 13 to 19 ms against 4.9 and 8.8 ms.
+
+**The cause.** READ (git): `e0fdaa94e` (underground water, in `main` through `e9a17a122` on
+2026-10-16 at 23:06, after the re-read on `542ba1991`) made `TerrainHollowOps.submit` hand
+`changed+hollowed` to the water model instead of `changed` (empty for the chamber, so the model
+returned at once), and `WorldUndo` the same. MEASURED (headless, editor build, `main` `1beef7a89`, a
+scratch driver running the click's calls one by one with a timer round each; three runs): the click
+241 to 254 ms, of it the authority's submit without the water 21 ms and the water's update 223 to
+228 ms, nearly all of it `TerrainWaterGates.near` (217 to 225 ms, 0 gates found): every seed's 3x3
+neighbourhood read in full, 9,216 visits of 1,251 columns, each place through `level_at` (the
+changed test with `mouth()`, heights through the `blocked` test). The undo of the chamber 70 ms
+(the search 60 to 64 ms). The physics phases of the click row (15 to 25 ms) are the catch-up after
+the long frame: the row's `ticks` read 8 against 2 on 2026-10-16. Codex's read (codex-peer ask):
+both shortcuts exact, nothing else on the click's path grew by a like amount; the other callers of
+the search are area edits, structure footprints, undo and a world's load (`solve_all`).
+
+**Built** (`perf/graben-chamber-click` `5fe345350`, the user's choice of both measured options:
+each column once took the search to 26.6 ms, beside a lake only to 1.45 ms). `near()` reads each
+column round the seeds once; `level_at` (the gates' flood too) answers at once where
+`TerrainWaterGates.beside_lake` finds no natural lake water on a DIRS4 neighbour (plan section 8,
+rule 14). `test_underground_water` 50/0: the gates equal the full search's for a trench and a tunnel
+dug from a lake's shore, the tunnel's seeds given twice and a chamber far from any lake; red before
+the change in two checks (the doubled seeds 431 reads against 221, the far chamber 114,872 reads
+against none). `test_water_model` 77/0, `test_water_fit` 60/0. Headless after (other sessions'
+Godot and Blender beside it): the click 29.8 ms (the search 1.66 ms), its undo 9.8 ms, the corridor
+4.1 ms, the break-through 5.9 ms.
+
+**The re-read.** MEASURED, release template, exclusive full screen, picture 3456x2160 at 3D scale
+0.50 (as in the 34.7 ms run of 2026-10-16; the afternoon window's 247 to 290 ms were read at 2940x1837 and 1.00), cap
+60, efficient shadows, thermal level 0, **battery power** (the earlier readings on mains), no other
+Godot at either run's start or end, no input during the strokes. `g2` is clean in its side log; in
+`g1` another session's Godot (the editor build, 21 % CPU) stood beside the reading at 22:11:45, near
+the chamber's stroke, so `g1` does not count as undisturbed:
+
+| Run | corridor click (scripts) | chamber click (scripts) | break-through click (scripts) | chamber: frames to the last swap |
+|---|---|---|---|---|
+| g1 (a foreign Godot beside it) | 17.1 ms (5.3) | 33.7 ms (24.9) | 17.1 ms (7.0) | 9 |
+| g2 | 16.0 ms (5.8) | 34.7 ms (25.6) | 18.3 ms (7.2) | 9 |
+
+The chamber's click is back at the 34.7 and 33.6 ms of 2026-10-16 (the first at the same picture,
+the second at 3353x2096, both at 3D scale 0.50 and on mains power),
+and as then the one frame of each reading over 33.3 ms (the authority's own submit, 21 ms of it
+headless). Readings and the scratch drivers:
+`~/godot-build/readings/2026-10-20/graben-click/`.

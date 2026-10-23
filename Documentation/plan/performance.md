@@ -1014,7 +1014,10 @@ Open:
      Start: tunnel package 3 in `main`, its apply reading taken. **Both
      hold since 2026-10-16** (package 3 in `main` `6e6e3d0b1`; Graben's
      click-cost fix re-read: the chamber's click frame 34.7 and 33.6 ms
-     against 68.1 ms). **Measured and decided (2026-10-16; log "the
+     against 68.1 ms; the underground water, `e0fdaa94e`, then let the
+     lake gate search read every hollowed column, 247 to 290 ms, until it
+     read each column once and only beside a lake on 2026-10-20: 34.7 ms
+     again in a clean release run, rule 14 of section 8). **Measured and decided (2026-10-16; log "the
      terrain edit's swap by part"):** a chunk's swap costs 1.2 to 5.6 ms,
      the mesh and the floor's collision most of it; the BVH is built on
      the main thread whatever thread asks (Codex's read r). The user:
@@ -1080,6 +1083,18 @@ Open:
      server's copy). **The user's choice** (2026-10-18): the merged copy
      goes once a body is built; the shadow walls stay; the collision's
      copies are a package of their own, later, on the user's word (physics).
+     **The collision's copies, measured** (2026-10-20, headless, the 25
+     chunks round the spawn; log "the collision's copies"): of a chunk's
+     2.94 MB the physics server (GodotPhysics3D, the setting DEFAULT) holds
+     2.165 MB of its own (17,186 triangles, 132 bytes a triangle: vertices,
+     faces, BVH), the shape resources' `faces` arrays 0.738 MB, the nodes
+     0.036 MB. Only the resources' copy can go: by server-only shapes
+     (Codex's read y: `CollisionObject3D` counts shapes by index, so a body
+     could then never take a node shape again, and the RIDs need an owner)
+     or by an engine patch (no debug view, no saving or navigation baking
+     from the shapes, guarded update paths); with Jolt the server keeps the
+     same array, so neither would save anything there. **The user's
+     choice** (2026-10-20): left as it is.
      **Built** (`perf/resident-chunk-memory`, `TerrainMeshData`, Codex's read
      x): `attach_sides`, the last stage of the streamed build, of
      `TerrainPresenter.build` and of an edit's swap, lets the copy go; a
@@ -1092,9 +1107,16 @@ Open:
      screen, the walk of 120 s): at the world start (25 chunks) 536 MB of
      static memory against 634 MB with the copy, 3.9 MB a chunk, as headless
      (14.4 to 10.5 MB a chunk); at the walk's end 666 to 667 MB with 35
-     chunks against 740 MB with 34. Open: the release reading of the frames
-     and of the edit swap's frame (the runs of 2026-10-20 were disturbed by
-     other sessions' Godot and input on the machine). After an edit's swap
+     chunks against 740 MB with 34. **Release** (2026-10-20, afternoon, two
+     pairs with `--keep-mesh-copy` in alternation, the walk of 120 s; log
+     "the release reading of item 3b"): the process footprint at the end
+     (35 chunks) 133 and 152 MB lower; the edit swap's jobs 1.7 to 7.7 ms
+     against 1.5 to 6.0 ms, the same frames from the click to the last
+     swap; the frames: all four runs hold 60 FPS for 45 s, then turn bound
+     by the graphics chip and the heat, and the change's runs read a busy
+     median 0.3 to 0.6 ms higher in the cool part (the render phase the
+     same) and every phase higher in the hot part; the change adds no work
+     a frame (READ), the gap's cause is UNVERIFIED. After an edit's swap
      the walls' worker merges the pieces first (about 1 ms, on a worker).
   4. The creature architecture, kind by kind (`creature-architecture.md`,
      section 5). Start: the flame elemental and the fragment follow-up in
@@ -1481,6 +1503,29 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    body's `mesh_data` dictionary itself, which the main thread changes.
    A new build stage after `attach_sides` comes before its
    `TerrainMeshData.keep_pieces`.
+13. **A cave's plan is made on a worker** (since 2026-10-20, the user's
+   decision: on the main thread it held the rift key's frame for 52.1 ms in
+   the release build, 42.1 ms of it scripts). `WorldSpaces.enter` starts a
+   `CavePlan.Job` and the pull and the closing Riss-Sog cover it; whatever a
+   cave plans at its entry (its layout and waters, finds, chamber, spawns,
+   and anything new beside them) goes into `CavePlan.make`, which runs on
+   the worker pool: it reads the seed, the rift and its own containers only
+   (no static var, node, loader, file or setting) and is read-only once
+   handed over; what needs the main thread (the creature loader) follows
+   in `WorldSpaces._take_plan`. `test_cave_plan` compares a worker's plan
+   with the main thread's: a new part of the plan goes into its summary.
+14. **The lake gates are looked for beside natural lake water only**
+   (since 2026-10-20: Graben's lasso chamber hands 1,024 hollowed columns
+   to the water model, whose gate search read every place of every seed's
+   3x3 neighbourhood: 217 ms of a 247 to 290 ms click). `TerrainWaterGates.near`
+   reads each column round the seeds once, and `level_at` answers at once
+   where `beside_lake` finds no natural lake water (`natural.column(c).y`)
+   on a DIRS4 neighbour, the one place `TerrainWater.lake_level` takes a
+   level from. A lake level from anywhere else (a cave's or a built lake in
+   `lake_level`) is a source `beside_lake` cannot see: it goes into
+   `beside_lake` too, or its gates are never found. `test_underground_water`
+   compares the gates with the full search (`_full_near`) and counts the
+   reads a far chamber and doubled seeds cost.
 
 ## 9. What the clean-up taught (the résumé of 2026-10-15)
 
