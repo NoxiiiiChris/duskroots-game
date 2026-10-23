@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weltmaterie Mockups</title>
+<style>
+:root {
+  --bg: #f3f1ec; --card: #ffffff; --ink: #24222a; --muted: #6b6874; --line: #d9d5cc;
+  --accent: #3d6fb4; --accent-ink: #ffffff; --scene: #1d1c22;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17161b; --card: #222128; --ink: #ecebf0; --muted: #a3a1ad; --line: #34323b;
+    --accent: #6f9be0; --accent-ink: #101014;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17161b; --card: #222128; --ink: #ecebf0; --muted: #a3a1ad; --line: #34323b;
+  --accent: #6f9be0; --accent-ink: #101014;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 0 0 4px; }
+p { margin: 0 0 10px; color: var(--muted); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 16px; margin: 18px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 14px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg span { padding: 0 10px; font-size: 13px; color: var(--muted); align-self: center; }
+.seg button { border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink);
+  padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button.on { background: var(--accent); color: var(--accent-ink); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 14px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-width: 0; }
+.card h3 { font-size: 15px; margin: 0 0 2px; }
+.card p { font-size: 13px; margin: 0 0 8px; }
+.stage { background: var(--scene); border-radius: 6px; display: flex; justify-content: center; overflow: hidden; }
+canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; max-width: 100%; }
+.tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 10px;
+  border: 1px solid var(--line); color: var(--muted); margin-left: 6px; vertical-align: 2px; }
+.note { font-size: 13px; margin-top: 10px; }
+small { color: var(--muted); }
+@media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Weltmaterie: lose Masse und Wasser</h1>
+  <p>Konzeptbilder zu W5 (<code>Documentation/plan/world-matter.md</code>), kein Spiel-Rendering.
+  Eine Spalte ist 0,5 m breit, eine Stufe 0,25 m hoch. Alle Szenen laufen in Schleife und rechnen mit den
+  Regeln des Konzepts (Schieben an den Rand, Schüttwinkel, Kante hält etwas, Reichweite, Masse bleibt erhalten).</p>
+
+  <section id="p1">
+    <h2>1 · Körner beim Rutschen <span class="tag">G4 Dicke · G5 Körner</span></h2>
+    <p>Eine 2 x 2 m Grube wird 0,5 m tief gegraben. Das Werkzeug schiebt die Schicht der Grube an den Rand;
+    was dort über dem Schüttwinkel liegt, rutscht zurück hinein. Die Figur (1,75 m) zeigt, wie tief Füße einsinken.</p>
+    <div class="controls">
+      <div class="seg" data-key="mat"><span>Material</span>
+        <button data-v="snow" class="on">Schnee</button><button data-v="sand">Sand</button><button data-v="ash">Asche</button></div>
+      <div class="seg" data-key="thick"><span>Dicke</span>
+        <button data-v="thin">Dünner</button><button data-v="today" class="on">Wie heute</button><button data-v="thick">Dicker</button></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>A · Feine Körner</h3><p>Einzelne Pixel in zwei Tönen rieseln über die Kante, die Schicht fließt stetig nach.</p><div class="stage"><canvas id="g1a"></canvas></div></div>
+      <div class="card"><h3>B · Klumpen und Staub</h3><p>Wenige 2 x 2-Klumpen, beim Aufprall ein kleiner Staubhauch.</p><div class="stage"><canvas id="g1b"></canvas></div></div>
+      <div class="card"><h3>C · Stufen-Rutsch</h3><p>Die Schicht rückt in drei harten Schritten nach (wie gestufte Animation), nur einzelne Körner an der Kante.</p><div class="stage"><canvas id="g1c"></canvas></div></div>
+    </div>
+    <p class="note" id="t1"></p>
+  </section>
+
+  <section id="p2">
+    <h2>2 · Sand-Säulen und Rutschweite <span class="tag">G3 Reichweite</span></h2>
+    <p>Schnitt durch eine Düne im Schüttwinkel. Am Fuß wird ein Graben 1 m tief gezogen; Sand-Säulen geben Stufe um
+    Stufe (0,25 m) nach, bis die Hänge wieder stehen. Rechts liegt Fels, unter 1 m Sand liegt Stein: beides rutscht nicht.
+    Hell markierte Stufen sind gerutschter Sand: wer sie abträgt, bekommt genau diesen Sand. Die rote Linie ist die Reichweite:
+    dahinter bleibt alles stehen, die Stufe an der Grenze darf steiler bleiben, nichts geht verloren.</p>
+    <div class="controls">
+      <div class="seg" data-key="reach"><span>Reichweite</span>
+        <button data-v="4">2 m</button><button data-v="8" class="on">4 m</button><button data-v="16">8 m</button><button data-v="later">Unbegrenzt, läuft später weiter</button></div>
+    </div>
+    <div class="card"><div class="stage"><canvas id="g2"></canvas></div><p class="note" id="t2"></p></div>
+  </section>
+
+  <section id="p3">
+    <h2>3 · Wasser füllt eine Grube <span class="tag">G6 Fluss</span></h2>
+    <p>Links fließt ein Bach. Ein frisch gezogener Kanal verbindet ihn mit einer 3 x 3 m Grube (0,75 m tief).
+    Das Ende ist immer exakt der berechnete Wasserstand; nur der Weg dorthin unterscheidet sich. Im Spiel ist die
+    schräge Oberfläche beim Füllen glatt (zwischen den Spalten gefiltert), hier zeigen die Stufen nur die Höhen je Spalte.</p>
+    <div class="controls">
+      <div class="seg" data-key="src"><span>Quelle</span>
+        <button data-v="brook" class="on">Bach (begrenzter Zufluss)</button><button data-v="lake">See-Kanal (unbegrenzt)</button></div>
+      <div class="seg" data-key="tmax"><span>Längste Fülldauer</span>
+        <button data-v="2">2 s</button><button data-v="4" class="on">4 s</button><button data-v="8">8 s</button></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Heute · gleichmäßig</h3><p>Die Grube steigt als eine Fläche, immer in gut einer Sekunde.</p><div class="stage"><canvas id="g3a"></canvas></div></div>
+      <div class="card"><h3>A · Front vom Zulauf</h3><p>Ein Film läuft vom Einlauf über den Boden, dann steigt der Spiegel; die Dauer folgt dem Zufluss.</p><div class="stage"><canvas id="g3b"></canvas></div></div>
+      <div class="card"><h3>B · A mit Schaum und Gischt</h3><p>Dazu eine Schaumkante an der Front und Gischt unter dem Einlauf.</p><div class="stage"><canvas id="g3c"></canvas></div></div>
+    </div>
+    <p class="note" id="t3"></p>
+  </section>
+  <p><small>Zahlen sind Vorschläge des Konzepts: Schüttwinkel Schnee 40°, Sand 33°, Asche 35°; eine Kante hält
+  Schnee 9 cm, Sand 2 cm, Asche 3 cm; Sand-Säulen stehen mit höchstens einer Stufe Unterschied je Spalte.
+  Wasserfarben aus <code>terrain_water_surface.gdshaderinc</code>, Körnerfarben aus <code>ground_cover_styles.gd</code>.</small></p>
+</main>
+
+<script>
+"use strict";
+// ---------- shared ---------------------------------------------------------------
+const UNITS = 32, SH = 6, UNIT_PX = SH / UNITS;   // 1 unit = 1/32 of a 0.25 m step
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+function mulberry(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hash(x, z, s) {
+  let h = (x * 374761393 + z * 668265263 + s * 974634163) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function vnoise(x, z, s) {
+  const x0 = Math.floor(x), z0 = Math.floor(z), fx = x - x0, fz = z - z0;
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = hash(x0, z0, s), b = hash(x0 + 1, z0, s), c = hash(x0, z0 + 1, s), d = hash(x0 + 1, z0 + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, z, s) { return vnoise(x, z, s) * 0.6 + vnoise(x * 2.1, z * 2.1, s + 7) * 0.3 + vnoise(x * 4.3, z * 4.3, s + 13) * 0.1; }
+const ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+
+const COVER = {
+  snow: { top: "#f4f7fd", dot: "#e2e9f6", left: "#dbe3f1", right: "#bccadf", edge: "#ffffff",
+    grains: ["#f6f9fe", "#a9bbdd"], dust: "#cbd8ee", drop: 53, keep: 12 },
+  sand: { top: "#e6c98b", dot: "#d6b778", left: "#d3b276", right: "#b39257", edge: "#f6e2ae",
+    grains: ["#f2cf93", "#c28a4a"], dust: "#f8e2b0", drop: 41, keep: 2 },
+  ash: { top: "#5e5c66", dot: "#4f4d57", left: "#4c4a54", right: "#3a3842", edge: "#7a7882",
+    grains: ["#4a4852", "#2c2a32"], dust: "#8a8892", drop: 44, keep: 4 },
+};
+const GROUND = {
+  snow: { top: "#b9c5d8", dot: "#aab7cc", left: "#9aa8bf", right: "#7d8aa2", line: "#6e7a91" },
+  sand: { top: "#c9a86a", dot: "#bb9b5f", left: "#b18f55", right: "#8f7143", line: "#7a5f37" },
+  ash: { top: "#37353d", dot: "#2f2d35", left: "#2c2a31", right: "#212026", line: "#18171c" },
+  grass: { top: "#5f8a3a", dot: "#557d33", left: "#7a5537", right: "#5e412a", line: "#4a3321" },
+  earth: { top: "#6f4e33", dot: "#62452d", left: "#7a5537", right: "#5e412a", line: "#4a3321" },
+};
+const THICK = {
+  thin: { snow: [0.08, 0.27], sand: [0.03, 0.08], ash: [0.02, 0.05] },
+  today: { snow: [0.14, 0.38], sand: [0.05, 0.12], ash: [0.04, 0.07] },
+  thick: { snow: [0.22, 0.45], sand: [0.10, 0.20], ash: [0.06, 0.10] },
+};
+const THICK_LABEL = { thin: "dünner", today: "wie heute", thick: "dicker" };
+const HILL_SCALE = { snow: 2.2, sand: 4.0, ash: 3.0 };
+
+function setupCanvas(id, w, h) {
+  const c = document.getElementById(id);
+  c.width = w; c.height = h;
+  const fit = () => {
+    const room = c.parentElement.clientWidth || w;
+    const scale = Math.max(1, Math.floor(room / w * 2) / 2);
+    c.style.width = (w * scale) + "px"; c.style.height = (h * scale) + "px";
+  };
+  fit(); new ResizeObserver(fit).observe(c.parentElement);
+  const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = false;
+  return ctx;
+}
+
+// ---------- isometric pixel columns (2:1, a column 14 x 7 px, steps of 6 px) ------------
+// Top vertex of column (x, z) at height h px: (OX + (x - z) * 8, OY + (x + z) * 4 - h).
+const half = r => r < 4 ? 2 * r + 1 : 15 - 2 * r;
+function diamond(ctx, cx, cy, col) { ctx.fillStyle = col; for (let r = 0; r < 8; r++) ctx.fillRect(cx - half(r), cy + r, 2 * half(r), 1); }
+function faceTopLeft(d) { return Math.floor((15 - d) / 2) + 1; }      // d = cx - px, 1..7
+function faceTopRight(e) { return Math.ceil((15 - e) / 2); }         // e = px - cx, 0..6
+function faces(ctx, cx, cy, hf, left, right, line, lineEvery, lineOffset) {
+  if (hf <= 0) return;
+  for (let d = 1; d <= 7; d++) {
+    const y = cy + faceTopLeft(d);
+    ctx.fillStyle = left; ctx.fillRect(cx - d, y, 1, hf);
+    if (line) { ctx.fillStyle = line; for (let k = lineOffset; k < hf; k += lineEvery) ctx.fillRect(cx - d, y + k, 1, 1); }
+  }
+  for (let e = 0; e <= 6; e++) {
+    const y = cy + faceTopRight(e);
+    ctx.fillStyle = right; ctx.fillRect(cx + e, y, 1, hf);
+    if (line) { ctx.fillStyle = line; for (let k = lineOffset; k < hf; k += lineEvery) ctx.fillRect(cx + e, y + k, 1, 1); }
+  }
+}
+function speckle(ctx, cx, cy, x, z, col, n, seed) {
+  ctx.fillStyle = col;
+  for (let k = 0; k < n; k++) {
+    const r = 1 + Math.floor(hash(x, z, k + seed) * 6);
+    const w = half(r) * 2 - 2;
+    ctx.fillRect(cx - half(r) + 1 + Math.floor(hash(x, z, k + seed + 40) * w), cy + r, 2, 1);
+  }
+}
+function shade(ctx, cx, cy, alpha) {
+  if (alpha <= 0) return;
+  ctx.globalAlpha = alpha; diamond(ctx, cx, cy, "#0b0c1a"); ctx.globalAlpha = 1;
+}
+
+// One column: ground prism down to `base`, cover prism, liquid prism.
+function isoColumn(ctx, S, x, z, gSteps, coverPx, gp, cp, water) {
+  const hG = Math.round(gSteps * SH);
+  const cx = S.OX + (x - z) * 8, cyOf = h => S.OY + (x + z) * 4 - h;
+  const base = S.base;
+  faces(ctx, cx, cyOf(hG), hG - base, gp.left, gp.right, gp.line, SH, SH);
+  let top = hG;
+  if (coverPx > 0 && cp) {
+    faces(ctx, cx, cyOf(hG + coverPx), coverPx, cp.left, cp.right, null);
+    top = hG + coverPx;
+    diamond(ctx, cx, cyOf(top), cp.top);
+    speckle(ctx, cx, cyOf(top), x, z, cp.dot, 3, 11);
+    ctx.fillStyle = cp.edge; for (let r = 0; r < 4; r++) ctx.fillRect(cx - half(r), cyOf(top) + r, 2, 1);
+  } else {
+    diamond(ctx, cx, cyOf(top), gp.top);
+    speckle(ctx, cx, cyOf(top), x, z, gp.dot, 3, 5);
+  }
+  shade(ctx, cx, cyOf(top), Math.min(0.42, Math.max(0, -top / 40)));
+  if (water && water.level !== null) {
+    const hw = Math.round(water.level * SH);
+    if (hw > top) {
+      const depth = water.level - gSteps;
+      ctx.globalAlpha = 0.55; faces(ctx, cx, cyOf(hw), hw - top, "#3f8fb0", "#1f5f86", null); ctx.globalAlpha = 1;
+      diamond(ctx, cx, cyOf(hw), depth < 1.2 ? "#66c7d1" : depth < 2.4 ? "#2b85b3" : "#1d64a0");
+      if (water.glint) { ctx.fillStyle = "#d8f4ee"; ctx.fillRect(cx - 3 + water.glint[0], cyOf(hw) + 2 + water.glint[1], 3, 1); }
+      if (water.foam) speckle(ctx, cx, cyOf(hw), x, z + water.foamSeed, "#e2f2ea", 5, 61);
+    }
+  }
+}
+
+// ---------- the settle of the concept (sections 5.1-5.3) ------------------------------
+function makeGrid(nx, nz) {
+  return { nx, nz, idx: (x, z) => z * nx + x, inside: (x, z) => x >= 0 && z >= 0 && x < nx && z < nz,
+    xy: i => [i % nx, Math.floor(i / nx)] };
+}
+function neighbours(G, i) {
+  const [x, z] = G.xy(i); const out = [];
+  for (const [dx, dz] of DIRS) if (G.inside(x + dx, z + dz)) out.push(G.idx(x + dx, z + dz));
+  return out;
+}
+// 5.1: the dug footprint's mass goes to the nearest open supports outside it, split evenly.
+function pushToRim(G, m, footprint) {
+  const inFoot = new Set(footprint); const moves = [];
+  for (const f of footprint) {
+    if (m[f] <= 0) continue;
+    const seen = new Set([f]); let ring = [f]; let rim = [];
+    while (ring.length && !rim.length) {
+      const next = [];
+      for (const c of ring) for (const n of neighbours(G, c)) {
+        if (seen.has(n)) continue; seen.add(n);
+        (inFoot.has(n) ? next : rim).push(n);
+      }
+      ring = next;
+    }
+    rim.sort((a, b) => a - b);
+    const each = Math.floor(m[f] / rim.length); let rest = m[f] - each * rim.length;
+    for (const r of rim) { const u = each + (rest-- > 0 ? 1 : 0); if (u > 0) moves.push({ from: f, to: r, units: u }); }
+    m[f] = 0;
+  }
+  for (const mv of moves) m[mv.to] += mv.units;
+  return moves;
+}
+// 5.2: highest unstable giver first, floor(excess / (k + 1)) >= 1 to each lower partner, KEEP on an edge.
+function settleCover(G, g, m, mat, start) {
+  const P = COVER[mat], s = i => g[i] * UNITS + m[i];
+  const active = new Set(); const wake = i => { active.add(i); neighbours(G, i).forEach(n => active.add(n)); };
+  start.forEach(wake);
+  const last = new Map(); const transfers = [];
+  const partners = i => { const out = []; let edge = false;
+    for (const j of neighbours(G, i)) { const e = s(i) - s(j) - P.drop; if (e > 0) { out.push([j, e]); if (g[j] < g[i]) edge = true; } }
+    return { out, edge }; };
+  for (let guard = 0; guard < 8192; guard++) {
+    let best = -1;
+    for (const i of active) {
+      if (m[i] <= 0) continue;
+      const { out, edge } = partners(i);
+      if (!out.length || m[i] <= (edge ? P.keep : 0)) continue;
+      if (best < 0 || s(i) > s(best) || (s(i) === s(best) && i < best)) best = i;
+    }
+    if (best < 0) break;
+    const { out, edge } = partners(best);
+    let movable = m[best] - (edge ? P.keep : 0);
+    const depth = (last.get(best) || 0) + 1;
+    for (const [j, e] of out) {
+      const u = Math.min(Math.max(1, Math.floor(e / (out.length + 1))), movable);
+      if (u <= 0) break;
+      m[best] -= u; m[j] += u; movable -= u;
+      transfers.push({ from: best, to: j, units: u, depth });
+      last.set(j, Math.max(last.get(j) || 0, depth)); wake(j);
+    }
+    last.set(best, Math.max(last.get(best) || 0, depth)); wake(best);
+  }
+  return transfers;
+}
+
+// ---------- controls ------------------------------------------------------------------
+const state = { mat: "snow", thick: "today", reach: "8", src: "brook", tmax: "4" };
+const listeners = [];
+document.querySelectorAll(".seg").forEach(seg => {
+  seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    seg.querySelectorAll("button").forEach(o => o.classList.toggle("on", o === b));
+    state[seg.dataset.key] = b.dataset.v; listeners.forEach(f => f(seg.dataset.key));
+  }));
+});
+
+// ---------- panel 1: cover grains -------------------------------------------------------
+const G1 = makeGrid(14, 11);
+const S1 = { W: 216, H: 150, OX: 96, OY: 34, base: -40 };
+const ctx1 = ["g1a", "g1b", "g1c"].map(id => setupCanvas(id, S1.W, S1.H));
+const FOOT = []; for (let z = 3; z <= 6; z++) for (let x = 6; x <= 9; x++) FOOT.push(G1.idx(x, z));
+const FIG = [3, 7];
+let sim1 = null;
+
+function buildSim1() {
+  const mat = state.mat, [base, hill] = THICK[state.thick][mat], n = G1.nx * G1.nz;
+  const g0 = new Array(n).fill(0), m0 = new Array(n).fill(0);
+  for (let z = 0; z < G1.nz; z++) for (let x = 0; x < G1.nx; x++) {
+    const v = fbm((x + 0.5) * 0.5 / HILL_SCALE[mat] + 3.1, (z + 0.5) * 0.5 / HILL_SCALE[mat] + 1.7, 5);
+    m0[G1.idx(x, z)] = Math.round((base + hill * Math.pow(v, 1.6)) * 128);
+  }
+  const g1 = g0.slice(); FOOT.forEach(i => g1[i] = -2);
+  const m1 = m0.slice(); const pushes = pushToRim(G1, m1, FOOT);
+  const m2 = m1.slice(); const transfers = settleCover(G1, g1, m2, mat, FOOT);
+  const maxDepth = transfers.reduce((a, t) => Math.max(a, t.depth), 1);
+  const step = Math.min(0.08, 1.2 / maxDepth);
+  transfers.forEach((t, k) => { t.start = 1.3 + (t.depth - 1) * step; t.key = k; });
+  const sum = a => a.reduce((s, v) => s + v, 0);
+  let floor = 0; FOOT.forEach(i => floor += m2[i]);
+  sim1 = { mat, g0, m0, g1, m1, pushes, transfers, t0: performance.now(), parts: [[], [], []], spawned: [new Set(), new Set(), new Set()], pushed: [false, false, false] };
+  document.getElementById("t1").textContent =
+    `Gerechnet (${THICK_LABEL[state.thick]}): ${pushes.length} Anteile an den Rand geschoben, ${transfers.length} Rutsch-Übergaben, ` +
+    `danach liegen im Grubenboden im Mittel ${(floor / FOOT.length / 128 * 100).toFixed(0)} cm. ` +
+    `Masse vorher ${sum(m0)}, nachher ${sum(m2)} Einheiten: erhalten.`;
+}
+
+function massAt1(t, variant) {
+  const m = (t < 0.8 ? sim1.m0 : sim1.m1).slice();
+  if (t >= 0.8 && t < 1.15) for (const mv of sim1.pushes) m[mv.to] -= mv.units;
+  for (const tr of sim1.transfers) {
+    if (t < tr.start) continue;
+    let f = Math.min(1, (t - tr.start) / 0.16);
+    if (variant === 2) f = Math.floor(f * 3) / 3;
+    m[tr.from] -= tr.units * f; m[tr.to] += tr.units * f;
+  }
+  return m;
+}
+function surfacePoint(S, G, i, g, m) {
+  const [x, z] = G.xy(i);
+  return [S.OX + (x - z) * 8, S.OY + (x + z) * 4 - Math.round(g[i] * SH) - Math.round(m[i] * UNIT_PX) + 3];
+}
+function spawnGrains(v, from, to, g, m, t, count, size, seed) {
+  const P = COVER[sim1.mat];
+  const [sx0, sy0] = surfacePoint(S1, G1, from, g, m), [ex0, ey0] = surfacePoint(S1, G1, to, g, m);
+  const sx = sx0 + (ex0 - sx0) * 0.45, sy = sy0 + (ey0 - sy0) * 0.45 - 1;
+  const rnd = mulberry(from * 131 + to * 7 + seed);
+  for (let k = 0; k < count; k++) {
+    sim1.parts[v].push({ sx: sx + (rnd() - 0.5) * 5, sy, ex: ex0 + (rnd() - 0.5) * 7, ey: ey0 + (rnd() - 0.3) * 3,
+      t0: t + rnd() * 0.2, life: 0.22 + rnd() * 0.18, arc: 1 + rnd() * 4, size, col: P.grains[k % 2], dust: v === 1 });
+  }
+}
+
+function frame1() {
+  if (!sim1) buildSim1();
+  const t = ((performance.now() - sim1.t0) / 1000) % 6.0;
+  if (t < 0.05) { sim1.parts = [[], [], []]; sim1.spawned = [new Set(), new Set(), new Set()]; sim1.pushed = [false, false, false]; }
+  const P = COVER[sim1.mat], GP = GROUND[sim1.mat];
+  const g = t < 0.8 ? sim1.g0 : t < 0.9 ? sim1.g0.map((v, i) => FOOT.includes(i) ? -1 : v) : sim1.g1;
+  const order = [];
+  for (let z = 0; z < G1.nz; z++) for (let x = 0; x < G1.nx; x++) order.push([x, z]);
+  order.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+  for (let v = 0; v < 3; v++) {
+    const ctx = ctx1[v], m = massAt1(t, v);
+    ctx.fillStyle = "#1d1c22"; ctx.fillRect(0, 0, S1.W, S1.H);
+    for (const [x, z] of order) {
+      const i = G1.idx(x, z);
+      isoColumn(ctx, S1, x, z, g[i], Math.round(m[i] * UNIT_PX), GP, P, null);
+      if (x === FIG[0] && z === FIG[1]) drawFigure(ctx, S1, x, z, g[i], Math.round(m[i] * UNIT_PX), P);
+    }
+    if (t >= 0.8 && !sim1.pushed[v]) {
+      sim1.pushed[v] = true;
+      for (const mv of sim1.pushes) spawnGrains(v, mv.from, mv.to, sim1.g1, sim1.m1, 0.82, v === 0 ? 2 : 1, v === 1 ? 2 : 1, 1);
+    }
+    for (const tr of sim1.transfers) {
+      if (t < tr.start || sim1.spawned[v].has(tr.key)) continue;
+      sim1.spawned[v].add(tr.key);
+      if (v === 0) spawnGrains(v, tr.from, tr.to, g, m, t, Math.min(10, Math.max(1, Math.round(tr.units / 2))), 1, tr.key);
+      else if (v === 1) spawnGrains(v, tr.from, tr.to, g, m, t, Math.min(3, Math.max(1, Math.round(tr.units / 8))), 2, tr.key);
+      else if (tr.units >= 4) spawnGrains(v, tr.from, tr.to, g, m, t, 1, 1, tr.key);
+    }
+    const alive = [];
+    for (const p of sim1.parts[v]) {
+      const u = (t - p.t0) / p.life;
+      if (u < 0) { alive.push(p); continue; }
+      if (p.phase === "dust") {
+        if (u > 1) continue;
+        ctx.fillStyle = u < 0.5 ? P.dust : P.grains[1];
+        ctx.fillRect(Math.round(p.sx), Math.round(p.sy - u * 5), 1, 1); alive.push(p); continue;
+      }
+      if (u >= 1) {
+        if (p.dust) for (let k = 0; k < 3; k++) alive.push({ phase: "dust", sx: p.ex + k * 2 - 2, sy: p.ey - 1, t0: t, life: 0.45 });
+        continue;
+      }
+      ctx.fillStyle = p.col;
+      ctx.fillRect(Math.round(p.sx + (p.ex - p.sx) * u), Math.round(p.sy + (p.ey - p.sy) * u * u - p.arc * 4 * u * (1 - u)), p.size, p.size);
+      alive.push(p);
+    }
+    sim1.parts[v] = alive;
+  }
+}
+// A 1.75 m figure (42 px) on the ground of its column; the layer closes round its legs up to a quarter of its height.
+function drawFigure(ctx, S, x, z, gSteps, coverPx, cp) {
+  const cx = S.OX + (x - z) * 8, feet = S.OY + (x + z) * 4 - Math.round(gSteps * SH) + 4;
+  const parts = [[-3, 0, 3, 13, "#2b2740"], [1, 0, 3, 13, "#2b2740"], [-4, 13, 9, 17, "#4a3f6b"], [-3, 30, 7, 7, "#e0c8a8"], [-3, 35, 7, 4, "#3a2c22"]];
+  const sink = Math.min(coverPx, 10), rim = feet - sink;
+  // the bowl the body presses into the layer, its shade behind the legs
+  if (sink > 0) { ctx.fillStyle = cp.right; ctx.fillRect(cx - 5, rim - 2, 11, 3); ctx.fillRect(cx - 3, rim - 3, 7, 1); }
+  for (const [bx, by, bw, bh, col] of parts) { ctx.fillStyle = col; ctx.fillRect(cx + bx, feet - by - bh, bw, bh); }
+  // the layer's front lip closes over the legs up to the sink depth
+  if (sink > 0) {
+    ctx.fillStyle = cp.top; ctx.fillRect(cx - 6, rim, 13, sink);
+    ctx.fillStyle = cp.left; ctx.fillRect(cx - 6, rim, 13, 1); ctx.fillRect(cx - 7, rim + 1, 1, 1); ctx.fillRect(cx + 7, rim + 1, 1, 1);
+  }
+}
+listeners.push(k => { if (k === "mat" || k === "thick") sim1 = null; });
+
+// ---------- panel 2: sand columns in section -----------------------------------------
+const S2 = { W: 276, H: 186, CW: 9, SH: 6, Y0: 128, X0: 12 };
+const ctx2 = setupCanvas("g2", S2.W, S2.H);
+const N2 = 28, TRENCH = [18, 19], ROCK_FROM = 20, DEEP = -8;
+let sim2 = null;
+// A column is a stack of steps from DEEP up: "stone", "sand" (natural) or "slid" (built sand).
+function natural2(x) { return x < 18 ? 17 - x : 0; }
+function columns0() {
+  const cols = [];
+  for (let x = 0; x < N2; x++) {
+    const top = natural2(x), stack = [];
+    for (let h = DEEP; h < top; h++) stack.push(x >= ROCK_FROM ? "stone" : h >= top - 4 ? "sand" : "stone");
+    cols.push(stack);
+  }
+  return cols;
+}
+const height2 = c => c.length + DEEP;
+// 5.3 in one row: the highest unstable sand column gives its top step to its steepest lower neighbour.
+function settle2(cols, start, frozen) {
+  const active = new Set(); const wake = i => [i - 1, i, i + 1].forEach(j => { if (j >= 0 && j < N2) active.add(j); });
+  start.forEach(wake);
+  const last = new Map(), steps = [];
+  for (let guard = 0; guard < 4096; guard++) {
+    let best = -1, to = -1;
+    for (const i of active) {
+      if (frozen(i) || cols[i].length === 0) continue;
+      const topMat = cols[i][cols[i].length - 1]; if (topMat === "stone") continue;
+      let t = -1, drop = 1;
+      for (const j of [i - 1, i + 1]) { if (j < 0 || j >= N2 || frozen(j)) continue;
+        if (height2(cols[i]) - height2(cols[j]) > drop) { drop = height2(cols[i]) - height2(cols[j]); t = j; } }
+      if (t < 0) continue;
+      if (best < 0 || height2(cols[i]) > height2(cols[best]) || (height2(cols[i]) === height2(cols[best]) && i < best)) { best = i; to = t; }
+    }
+    if (best < 0) break;
+    const depth = (last.get(best) || 0) + 1;
+    cols[best].pop(); cols[to].push("slid");
+    steps.push({ from: best, to, depth });
+    last.set(best, depth); last.set(to, Math.max(last.get(to) || 0, depth)); wake(best); wake(to);
+  }
+  return steps;
+}
+function buildSim2() {
+  const before = columns0();
+  for (const x of TRENCH) before[x] = before[x].slice(0, -4 - DEEP > 0 ? before[x].length - 4 : 0);
+  for (const x of TRENCH) { before[x] = []; for (let h = DEEP; h < -4; h++) before[x].push("stone"); }
+  const cols = before.map(c => c.slice());
+  let steps = [], note = "";
+  if (state.reach === "later") {
+    const first = settle2(cols, TRENCH, i => i < TRENCH[0] - 8);
+    first.forEach(s => s.start = 1.0 + (s.depth - 1) * 0.07);
+    const end1 = first.reduce((a, s) => Math.max(a, s.start), 1.0);
+    const second = settle2(cols, [TRENCH[0] - 8, TRENCH[0] - 9], () => false);
+    second.forEach(s => s.start = end1 + 1.2 + (s.depth - 1) * 0.07);
+    steps = first.concat(second);
+    note = `Erst bis 4 m (${first.length} Stufen), dann eine Folge-Transaktion der Welt (${second.length} Stufen), die niemand ausgelöst hat. ` +
+      `Nachteil: offener Zustand in der Welt, und das Rückgängig des Spielerschritts wird danach verweigert.`;
+  } else {
+    const reach = +state.reach;
+    steps = settle2(cols, TRENCH, i => i < TRENCH[0] - reach);
+    steps.forEach(s => s.start = 1.0 + (s.depth - 1) * 0.07);
+    note = `${steps.length} Stufen-Übergaben, Reichweite ${reach / 2} m. Sand-Stufen vorher ${before.flat().filter(v => v !== "stone").length}, ` +
+      `nachher ${cols.flat().filter(v => v !== "stone").length}: erhalten.`;
+  }
+  document.getElementById("t2").textContent = note;
+  sim2 = { natural: columns0(), before, steps, t0: performance.now(), parts: [], spawned: new Set() };
+}
+const MAT2 = { stone: ["#7f838c", "#62656e"], sand: ["#c9a86a", "#a3814a"], slid: ["#ecd29a", "#c9a86a"] };
+function frame2() {
+  if (!sim2) buildSim2();
+  const last = sim2.steps.reduce((a, s) => Math.max(a, s.start), 1.0);
+  const loop = last + 2.6;
+  const t = ((performance.now() - sim2.t0) / 1000) % loop;
+  if (t < 0.05) { sim2.parts = []; sim2.spawned = new Set(); }
+  const cols = (t < 0.6 ? sim2.natural : sim2.before).map(c => c.slice());
+  const flying = [];
+  sim2.steps.forEach((s, k) => {
+    if (t < s.start) return;
+    const u = (t - s.start) / 0.22;
+    const mat = cols[s.from].pop();
+    if (u >= 1) cols[s.to].push("slid"); else flying.push({ s, u, mat });
+    if (!sim2.spawned.has(k)) {
+      sim2.spawned.add(k);
+      const rnd = mulberry(k * 97 + 3);
+      for (let n = 0; n < 5; n++) sim2.parts.push({ x0: S2.X0 + s.from * S2.CW + rnd() * S2.CW, y0: S2.Y0 - height2(cols[s.from]) * S2.SH,
+        x1: S2.X0 + s.to * S2.CW + rnd() * S2.CW, y1: S2.Y0 - (height2(cols[s.to]) + 1) * S2.SH - 1, t0: t + rnd() * 0.12, life: 0.25 + rnd() * 0.2,
+        col: ["#f2cf93", "#c28a4a"][n % 2] });
+    }
+  });
+  const ctx = ctx2;
+  ctx.fillStyle = "#1d1c22"; ctx.fillRect(0, 0, S2.W, S2.H);
+  for (let x = 0; x < N2; x++) {
+    const px = S2.X0 + x * S2.CW;
+    cols[x].forEach((mat, k) => {
+      const y = S2.Y0 - (k + DEEP + 1) * S2.SH;
+      if (y > S2.H) return;
+      ctx.fillStyle = MAT2[mat][0]; ctx.fillRect(px, y, S2.CW, S2.SH);
+      ctx.fillStyle = MAT2[mat][1]; ctx.fillRect(px, y + S2.SH - 1, S2.CW, 1); ctx.fillRect(px + S2.CW - 1, y, 1, S2.SH);
+    });
+  }
+  for (const f of flying) {
+    const ax = S2.X0 + f.s.from * S2.CW, ay = S2.Y0 - (height2(cols[f.s.from]) + 1) * S2.SH;
+    const bx = S2.X0 + f.s.to * S2.CW, by = S2.Y0 - (height2(cols[f.s.to]) + 1) * S2.SH;
+    const u = Math.floor(f.u * 4) / 4;
+    ctx.fillStyle = MAT2.slid[0]; ctx.fillRect(Math.round(ax + (bx - ax) * u), Math.round(ay + (by - ay) * u * u - 4 * u * (1 - u)), S2.CW, S2.SH);
+  }
+  const reachCols = state.reach === "later" ? (t > (sim2.steps.find(s => s.start > 1.0 + 1.2 && s.from < TRENCH[0] - 8) || { start: 1e9 }).start ? 99 : 8) : +state.reach;
+  if (TRENCH[0] - reachCols >= 0) {
+    const bx = S2.X0 + (TRENCH[0] - reachCols) * S2.CW;
+    ctx.fillStyle = "#e0457b"; for (let y = 6; y < S2.H - 4; y += 4) ctx.fillRect(bx, y, 1, 2);
+  }
+  const alive = [];
+  for (const p of sim2.parts) {
+    const u = (t - p.t0) / p.life;
+    if (u < 0) { alive.push(p); continue; }
+    if (u >= 1) continue;
+    ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x0 + (p.x1 - p.x0) * u), Math.round(p.y0 + (p.y1 - p.y0) * u * u - 10 * u * (1 - u)), 1, 1);
+    alive.push(p);
+  }
+  sim2.parts = alive;
+}
+listeners.push(k => { if (k === "reach") sim2 = null; });
+
+// ---------- panel 3: water filling a pit -------------------------------------------------
+const G3 = makeGrid(14, 11);
+const S3 = { W: 216, H: 150, OX: 96, OY: 40, base: -40 };
+const ctx3 = ["g3a", "g3b", "g3c"].map(id => setupCanvas(id, S3.W, S3.H));
+const TARGET = -1, STREAM_X = [1, 2];
+const BED = new Array(G3.nx * G3.nz).fill(0), FRESH = [];
+for (let z = 0; z < G3.nz; z++) for (const x of STREAM_X) BED[G3.idx(x, z)] = -2;
+for (let z = 4; z <= 5; z++) for (let x = 3; x <= 5; x++) { BED[G3.idx(x, z)] = -2; FRESH.push(G3.idx(x, z)); }
+for (let z = 2; z <= 7; z++) for (let x = 6; x <= 11; x++) { BED[G3.idx(x, z)] = -3; FRESH.push(G3.idx(x, z)); }
+const FRESH_SET = new Set(FRESH);
+const INLET = [G3.idx(3, 4), G3.idx(3, 5)], POUR = [G3.idx(6, 4), G3.idx(6, 5)];
+let sim3 = null;
+
+function buildSim3() {
+  const tmax = +state.tmax, lake = state.src === "lake";
+  // today: front by distance (>= 24 columns/s, all within 1 s), then each column rises 0.6 s from the pool's base
+  const dist = new Map(); let ring = INLET.slice(); ring.forEach(i => dist.set(i, 0));
+  while (ring.length) { const next = [];
+    for (const c of ring) for (const n of neighbours(G3, c)) { if (!FRESH_SET.has(n) || dist.has(n)) continue; dist.set(n, dist.get(c) + 1); next.push(n); }
+    ring = next; }
+  const dmax = Math.max(...dist.values()), speed = Math.max(24, dmax / 1.0);
+  const today = new Map(); FRESH.forEach(i => today.set(i, dist.get(i) / speed));
+  // A/B: a target-bound virtual-pipe flow (a worker in the game), timing per column
+  const level = new Map(); FRESH.forEach(i => level.set(i, BED[i]));
+  const wet = new Map(), full = new Map();
+  const dt = 1 / 120, K = 7, Q = lake ? 400 : 26;    // inflow in column-steps per second
+  let t = 0, inflowEnd = 0;
+  while (t < tmax && full.size < FRESH.length) {
+    let room = 0; INLET.forEach(i => room += Math.max(0, TARGET - level.get(i)));
+    const add = Math.min(room, Q * dt);
+    if (add > 1e-6) { inflowEnd = t; INLET.forEach(i => level.set(i, Math.min(TARGET, level.get(i) + add / INLET.length))); }
+    const delta = new Map(); FRESH.forEach(i => delta.set(i, 0));
+    for (const i of FRESH) {
+      const li = level.get(i), depth = li - BED[i]; if (depth <= 1e-6) continue;
+      const outs = [];
+      for (const j of neighbours(G3, i)) { if (!FRESH_SET.has(j)) continue; const lj = Math.max(level.get(j), BED[j]); if (li > lj) outs.push([j, li - lj]); }
+      let total = 0; outs.forEach(o => total += o[1] * K * dt * 0.25);
+      const scale = total > depth * 0.5 ? depth * 0.5 / total : 1;
+      for (const [j, h] of outs) { const f = h * K * dt * 0.25 * scale; delta.set(i, delta.get(i) - f); delta.set(j, delta.get(j) + f); }
+    }
+    for (const i of FRESH) {
+      level.set(i, Math.min(TARGET, level.get(i) + delta.get(i)));
+      if (!wet.has(i) && level.get(i) - BED[i] > 0.1) wet.set(i, t);
+      if (!full.has(i) && level.get(i) >= TARGET - 0.06) full.set(i, t);
+    }
+    t += dt;
+  }
+  const CORR = 0.3, reached = full.size === FRESH.length;
+  FRESH.forEach(i => { if (!wet.has(i)) wet.set(i, Math.min(t, tmax)); if (!full.has(i)) full.set(i, tmax + CORR); });
+  const end = Math.max(...full.values());
+  sim3 = { today, wet, full, end, inflowEnd: Math.min(inflowEnd, end), t0: performance.now(), parts: [[], [], []] };
+  document.getElementById("t3").textContent =
+    `${lake ? "See-Kanal" : "Bach"}: der Fluss braucht ${Math.min(t, tmax).toFixed(1)} s` +
+    (reached ? ", Spiegel erreicht." : `, dann setzt die Schlusskorrektur in ${CORR} s auf den berechneten Spiegel.`) +
+    ` Heute: ${(dmax / speed + 0.6).toFixed(1)} s, für jede Grube gleich.`;
+}
+
+function frame3() {
+  if (!sim3) buildSim3();
+  const loop = 0.8 + Math.max(sim3.end, 1.7) + 1.8;
+  const t = ((performance.now() - sim3.t0) / 1000) % loop - 0.8;
+  const order = [];
+  for (let z = 0; z < G3.nz; z++) for (let x = 0; x < G3.nx; x++) order.push([x, z]);
+  order.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+  const now = performance.now();
+  for (let v = 0; v < 3; v++) {
+    const ctx = ctx3[v];
+    ctx.fillStyle = "#1d1c22"; ctx.fillRect(0, 0, S3.W, S3.H);
+    const levelOf = i => {
+      if (STREAM_X.includes(G3.xy(i)[0])) return TARGET;
+      if (!FRESH_SET.has(i) || t <= 0) return null;
+      if (v === 0) { const u = (t - sim3.today.get(i)) / 0.6; return u > 0 ? -3 + (TARGET + 3) * ease(u) : null; }
+      const w = sim3.wet.get(i), f = sim3.full.get(i);
+      return t >= w ? BED[i] + (TARGET - BED[i]) * ease((t - w) / Math.max(0.05, f - w)) : null;
+    };
+    for (const [x, z] of order) {
+      const i = G3.idx(x, z), L = levelOf(i);
+      const phase = Math.floor(now / 110 + x * 5 + z * 3) % 9;
+      const water = L === null ? null : { level: L,
+        foam: v === 2 && FRESH_SET.has(i) && t >= sim3.wet.get(i) && t < sim3.wet.get(i) + 0.5,
+        foamSeed: Math.floor(now / 150) % 5,
+        glint: STREAM_X.includes(x) && phase < 2 ? [(z * 3) % 5, phase] : null };
+      isoColumn(ctx, S3, x, z, BED[i], 0, FRESH_SET.has(i) ? GROUND.earth : GROUND.grass, null, water);
+      if (v > 0 && POUR.includes(i) && t > 0 && t < sim3.inflowEnd + 0.25) {
+        const Lp = L === null ? BED[i] : L;
+        const cx = S3.OX + (x - z) * 8 - 6, top = S3.OY + (x + z) * 4 - (-2 * SH) + 1, bot = S3.OY + (x + z) * 4 - Math.round(Lp * SH) + 3;
+        if (bot > top + 1) {
+          ctx.fillStyle = "#66c7d1"; ctx.fillRect(cx, top, 3, bot - top);
+          ctx.fillStyle = "#e2f2ea"; ctx.fillRect(cx + 1, top + (Math.floor(now / 70) % Math.max(1, bot - top - 1)), 1, 2);
+          if (v === 2) { const rnd = mulberry(Math.floor(now / 40) + z);
+            for (let k = 0; k < 2; k++) sim3.parts[v].push({ x: cx + 1 + (rnd() - 0.3) * 5, y: bot, vx: (rnd() - 0.1) * 26, vy: -14 - rnd() * 18, age: 0, life: 0.35 }); }
+        }
+      }
+    }
+    const alive = [];
+    for (const p of sim3.parts[v]) {
+      p.age += 1 / 60; if (p.age > p.life) continue;
+      p.x += p.vx / 60; p.y += p.vy / 60; p.vy += 90 / 60;
+      ctx.fillStyle = p.age < p.life * 0.6 ? "#e2f2ea" : "#9fd8de"; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+      alive.push(p);
+    }
+    sim3.parts[v] = alive.slice(-140);
+  }
+}
+listeners.push(k => { if (k === "src" || k === "tmax") sim3 = null; });
+
+function tick() { frame1(); frame2(); frame3(); requestAnimationFrame(tick); }
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
