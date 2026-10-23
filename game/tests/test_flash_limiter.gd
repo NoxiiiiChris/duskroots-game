@@ -4,6 +4,8 @@ extends SceneTree
 ##   * at most three bright flashes in any second, overlapping sources share
 ##     the budget, and a flash past it shows dimmed instead of flashing;
 ##   * the window slides: a second after the first, a flash is granted again;
+##   * flashes starting within a beat of a flash moment ride on it: three
+##     moments a second, each with its riders (user 2026-10-23);
 ##   * a flash reserved ahead counts when it shows, not when it asked, also
 ##     with sources asking out of order; confirmed as it really shows, a late
 ##     one counts from then on, and one without room left by then does not
@@ -16,6 +18,8 @@ extends SceneTree
 ## when one reserved for 60 ms shows after a hitch (ms).
 const RESERVED_SHOW_MS := 267
 const LATE_SHOW_MS := 260
+## A flash this soon after a flash moment's first (ms, within a beat).
+const RIDER_MS := 50
 
 var checks := 0
 var failures := 0
@@ -43,8 +47,8 @@ func run() -> void:
 	check(limiter.flash(start) and limiter.flash(start+100) and limiter.flash(start+250),"three flashes in a second are granted")
 	check(not limiter.flash(start+400) and not limiter.flash(start+999),"a fourth within the second is not")
 	check(is_equal_approx(limiter.brightness(1.0,start+500),FlashLimiter.DIMMED),"past the budget a flash shows dimmed, not flashing")
-	check(limiter.flash(start+FlashLimiter.WINDOW_MS) and not limiter.flash(start+FlashLimiter.WINDOW_MS+50),
-		"the window slides: a second after the first one more is granted, then the budget is full again")
+	check(limiter.flash(start+FlashLimiter.WINDOW_MS) and limiter.flash(start+FlashLimiter.WINDOW_MS+RIDER_MS),
+		"the window slides: a second after the first one more is granted, and one within a beat of it rides on it")
 	check(is_equal_approx(limiter.brightness(0.8,start+5000),0.8),"after a quiet second a flash is whole again")
 	limiter.off = true
 	check(not limiter.flash(start+20000) and is_equal_approx(limiter.brightness(1.0,start+20000),FlashLimiter.DIMMED),"with flashes off none is granted")
@@ -60,6 +64,11 @@ func run() -> void:
 	check(mixed.flash(base+900) and mixed.flash(base+100) and mixed.flash(base+500) and not mixed.flash(base+300)
 		and mixed.flash(base+100+FlashLimiter.WINDOW_MS),"sources reserving out of order keep the budget by when their flashes show")
 	mixed.free()
+	var grouped := FlashLimiter.new()
+	check(grouped.flash(base) and grouped.flash(base+40) and grouped.flash(base+90) and grouped.flash(base+300) and grouped.flash(base+600)
+		and grouped.flash(base+650) and not grouped.flash(base+900) and grouped.flash(base+620),
+		"flashes within a beat of a flash moment ride on it: three moments a second, each with its riders")
+	grouped.free()
 	var late := FlashLimiter.new()
 	var first := late.reserve(base+60)
 	check(first>0 and late.flash(base+500) and late.flash(base+1000) and late.confirm(first,base+LATE_SHOW_MS)

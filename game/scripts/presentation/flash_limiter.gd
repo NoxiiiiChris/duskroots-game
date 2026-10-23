@@ -3,8 +3,10 @@ extends Node
 ## At most MAX_FLASHES bright flashes a second on screen (spells improvement
 ## plan, package 3; user 2026-10-21: one shared limiter now, A9's "flash off"
 ## uses it; visual-finish.md §16.5: at most three flashes a second, no
-## full-screen flash). A spell's bright flash (a strike's flash, a crackle's
-## light pulse, a hail bolt, a launch flash, a blow's glow) asks `flash` first,
+## full-screen flash; user 2026-10-23: flashes starting within a beat of a
+## flash moment are part of it, one flash on screen, and a crackle's small arcs
+## never count). A spell's bright flash (a strike's flash, a hail bolt, a
+## launch flash, a blow's glow) asks `flash` first,
 ## or `reserve`s the moment it will show and `confirm`s it as it shows (it
 ## counts from the moment it really shows; Codex 2026-10-23); past the budget
 ## its source shows it without flashing: steady at DIMMED of
@@ -19,6 +21,9 @@ const MAX_FLASHES := 3
 ## place when it is confirmed).
 const LATE_MS := 50
 const WINDOW_MS := 1000+LATE_MS
+## Flashes starting within this of a flash moment's first are part of it (ms;
+## a beat of the world): one flash on screen.
+const GROUP_MS := 100
 ## The share of its brightness a flash past the budget keeps.
 const DIMMED := 0.35
 
@@ -47,7 +52,8 @@ func flash(at_ms: int = -1) -> bool:
 
 ## A bright flash that will show at `at_ms` (the engine's clock; now when
 ## negative) reserved: its id, or 0 past the budget (never more than
-## MAX_FLASHES within a window, with A9's "flash off" none). It counts at that
+## MAX_FLASHES flash moments within a window, with A9's "flash off" none). It
+## counts at that
 ## moment until `confirm` moves it to when it really shows.
 func reserve(at_ms: int = -1) -> int:
 	var at := _at(at_ms)
@@ -84,14 +90,19 @@ func _forget(at: int) -> void:
 	for id: int in _shows.keys():
 		if int(_shows[id])<=horizon: _shows.erase(id)
 
-## Whether a flash at `at` fits beside the others (`skip`: its own id, moved).
+## Whether a flash at `at` fits beside the others (`skip`: its own id, moved):
+## the flashes make moments (each its first flash and those within GROUP_MS
+## of it), and no window holds more than MAX_FLASHES of them.
 func _fits(at: int, skip: int) -> bool:
 	var times: Array[int] = [at]
 	for id: int in _shows:
 		if id!=skip: times.append(int(_shows[id]))
 	times.sort()
-	for index in range(times.size()-MAX_FLASHES):
-		if times[index+MAX_FLASHES]-times[index]<WINDOW_MS: return false
+	var moments: Array[int] = []
+	for time: int in times:
+		if moments.is_empty() or time-moments[moments.size()-1]>=GROUP_MS: moments.append(time)
+	for index in range(moments.size()-MAX_FLASHES):
+		if moments[index+MAX_FLASHES]-moments[index]<WINDOW_MS: return false
 	return true
 
 ## The brightness a flash of `bright` shows at `now_ms`: whole when it is

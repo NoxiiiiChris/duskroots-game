@@ -15,9 +15,11 @@ extends SceneTree
 ##     way; its strike's time (its ring, Bruchwelle's cut) starts after the
 ##     leader; a flash lingers one dark beat as an after-image of its trunk;
 ##     a later flash keeps its trunk while its forks crawl; past the shared
-##     flash budget every lightning (lit or not, a crackle, Bruchwelle's hail)
-##     shows steady: dimmed apart from its width, no dark beat (a flash after
-##     a dark beat is asked for before it), its light never out; after a hitch
+##     flash budget every strike (lit or not, Bruchwelle's hail) shows steady:
+##     dimmed apart from its width, no dark beat (a flash after a dark beat is
+##     asked for before it), its light never out; a crackle's small arcs never
+##     count (user 2026-10-23); a strike's sound waits for its return stroke
+##     (`struck`); after a hitch
 ##     a beat planned before it is planned anew for the time now; a
 ##     path already cut into short pieces (a figure's teeth) stays straight;
 ##     the bands are at least the look's pixels wide on screen;
@@ -188,7 +190,7 @@ func _check_look() -> void:
 	# (Codex 2026-10-23).
 	FlashLimiter.of(world).free()
 	var limiter := FlashLimiter.of(world)
-	for flash in range(FlashLimiter.MAX_FLASHES): limiter.flash()
+	_spend(limiter,FlashLimiter.MAX_FLASHES)
 	var lit := SpellLightning.strike(world,from,to,"star")
 	var unlit := SpellLightning.strike(world,from,to,"star",NAN,SpellLightning.RING_RADIUS.y,false)
 	var whole_life := 2+SpellLightning.STROBE.size()
@@ -203,12 +205,34 @@ func _check_look() -> void:
 	# dark beat, the dark beat goes and it stays steady.
 	FlashLimiter.of(world).free()
 	limiter = FlashLimiter.of(world)
-	for flash in range(FlashLimiter.MAX_FLASHES-1): limiter.flash()
+	_spend(limiter,FlashLimiter.MAX_FLASHES-1)
 	var once := SpellLightning.strike(world,from,to,"star")
 	_past_leader(once)
 	var whole := is_equal_approx(float(once._material.get_shader_parameter("dim")),1.0)
 	check(whole and _steady_through(once)>=SpellLightning.STROBE.size()-1,"granted its first flash only, it flashes whole once, then stays steady instead of going dark")
 	once.free()
+	# Its sound goes with its return stroke, once (user 2026-10-23).
+	var heard := [0]
+	var sounding := SpellLightning.strike(world,from,to,"star")
+	sounding.struck.connect(func() -> void: heard[0] += 1)
+	var early: int = heard[0]
+	_past_leader(sounding)
+	var on_stroke: int = heard[0]
+	while not sounding.is_queued_for_deletion(): sounding._process(FRAME)
+	check(early==0 and on_stroke==1 and heard[0]==1,"a strike's `struck` comes with its return stroke, once, never with its leader")
+	sounding.free()
+	# A first frame late past its leader onto its dark beat: no sound until a
+	# beat flashes (Codex 2026-10-23).
+	FlashLimiter.of(world).free()
+	var late_heard := [0]
+	var late_start := SpellLightning.strike(world,from,to,"star")
+	late_start.struck.connect(func() -> void: late_heard[0] += 1)
+	late_start._process(SpellLightning.BEAT_S*2.0)
+	var on_dark: int = late_heard[0]
+	var dark_life := float(late_start._material.get_shader_parameter("life"))
+	while late_heard[0]==0 and not late_start.is_queued_for_deletion(): late_start._process(FRAME)
+	check(on_dark==0 and is_zero_approx(dark_life) and late_heard[0]==1,"a strike whose first frame lands on its dark beat sounds with its next flash, not before")
+	late_start.free()
 	# A strike reserves its first flash for its return stroke, not for when it asks.
 	FlashLimiter.of(world).free()
 	var asked := Time.get_ticks_msec()
@@ -219,8 +243,15 @@ func _check_look() -> void:
 	timed.free()
 	limiter = FlashLimiter.of(world)
 	limiter.off = true
+	# A crackle's small arcs never count (user 2026-10-23): with flashes off it
+	# crackles on whole, the budget untouched.
+	var reserved := limiter._shows.size()
 	var arcs := SpellLightning.crackling(world,from,"star")
-	check(_steady_through(arcs,STEADY_BEATS)>=STEADY_BEATS/2,"a crackle past the budget crackles on steady, never dark")
+	var whole_arcs := true
+	for frame in range(ceili(float(STEADY_BEATS)*SpellLightning.BEAT_S/FRAME)):
+		arcs._process(FRAME)
+		whole_arcs = whole_arcs and is_equal_approx(float(arcs._material.get_shader_parameter("dim")),1.0)
+	check(whole_arcs and limiter._shows.size()==reserved,"a crackle's small arcs never ask the flash budget: with flashes off they crackle on whole")
 	arcs.free()
 	var fx := SpellFx.new()
 	fx.world = world
@@ -269,6 +300,12 @@ func _steady_through(bolt: SpellLightning, beats: int = -1) -> int:
 		if life<=0.0 or not is_equal_approx(float(bolt._material.get_shader_parameter("dim")),FlashLimiter.DIMMED) or (bolt.light!=null and bolt.light.light_energy<=0.0): return -1
 		shown += 1
 	return shown
+
+## `moments` flash moments spent in the last beats before now (each its own,
+## a beat apart), so a strike's flash ahead makes a moment of its own.
+func _spend(limiter: FlashLimiter, moments: int) -> void:
+	var now := Time.get_ticks_msec()
+	for index in range(moments): limiter.flash(now-(index+1)*FlashLimiter.GROUP_MS)
 
 ## Frames of the strike `bolt` until its leader has grown and its return
 ## stroke flashes.

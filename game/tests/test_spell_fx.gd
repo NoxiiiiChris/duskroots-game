@@ -23,7 +23,7 @@ extends SceneTree
 ##   * every spell sounds as it shows (sfx-master-plan §4.13): a charge loops
 ##     and ticks per rune, chimes when full; the discharge strikes; the shield
 ##     rises, loops, parries or blocks and breaks; Bruchwelle strikes and its
-##     hail; the loops stop with what they belong to; every id has takes;
+##     hail (each strike with its return stroke, after its leader); the loops stop with what they belong to; every id has takes;
 ##   * the loops follow what they sound for (user 2026-10-18): they come in at
 ##     once, a charge's rises in pitch and volume beside its riser, the
 ##     shield's swells with a bright arc; the director starts a loop where its
@@ -94,6 +94,11 @@ func run() -> void:
 
 func _strikes() -> Array:
 	return world.get_children().filter(func(node: Node) -> bool: return node is SpellLightning and not node.is_queued_for_deletion())
+
+## Every strike on show runs past its leader to its return stroke (its sound).
+func _strike_out() -> void:
+	for strike: SpellLightning in _strikes():
+		while not strike.crackle and not strike._struck and not strike.is_queued_for_deletion(): strike._process(FRAME)
 
 func _check_shield() -> void:
 	var fx := SpellFx.new()
@@ -211,7 +216,11 @@ func _check_sounds() -> void:
 	fx.end_charge()
 	check(not log.loops.values().has(LineSpellFx.SOUND_CHARGE) and not log.loops.values().has(LineSpellFx.SOUND_RISER),"the charge's loop and riser stop with it")
 	fx.lightning(Vector3.ZERO,Vector3(4.0,0.0,0.0),"star",0.0)
-	check(log.played.has(LineSpellFx.SOUND_RELEASE),"the discharge strikes")
+	var before_stroke := log.played.has(LineSpellFx.SOUND_RELEASE)
+	var leader_crackles := log.played.has(SpellSound.LIGHTNING_LEADER)
+	_strike_out()
+	check(not before_stroke and leader_crackles and log.played.has(LineSpellFx.SOUND_RELEASE),
+		"the discharge's leader crackles, it strikes with its return stroke (user 2026-10-23)")
 	fx.shield(feet,"frost",Vector3.FORWARD)
 	check(log.played.has(ShieldSpellFx.SOUND_SHIELD_RAISE) and log.loops.values().has(ShieldSpellFx.SOUND_SHIELD_LOOP),"the shield rises and hums")
 	var shield_key := StringName(ShieldSpellFx.LOOP_SHIELD % fx.get_instance_id())
@@ -229,14 +238,16 @@ func _check_sounds() -> void:
 	for tick in range(ceili(ShieldSpellFx.BREAK_SECONDS/FRAME)+1): fx.tick(FRAME)
 	fx.break_wave(Vector3(2.0,0.0,2.0),3.0,"flame")
 	for tick in range(ceili(RingSpellFx.WAVE_SECONDS/FRAME)+1): fx.tick(FRAME)
-	check(log.played.has(RingSpellFx.SOUND_WAVE_STRIKE) and log.played.count(RingSpellFx.SOUND_WAVE_HAIL)==RingSpellFx.WAVE_BOLTS,"Bruchwelle strikes, then its hail")
+	_strike_out()
+	check(log.played.has(RingSpellFx.SOUND_WAVE_STRIKE) and log.played.count(RingSpellFx.SOUND_WAVE_HAIL)==RingSpellFx.WAVE_BOLTS
+		and log.played.count(SpellSound.LIGHTNING_LEADER)==2,"Bruchwelle strikes, then its hail, each with its return stroke; only its strike's leader crackles")
 	fx.clear()
 	check(log.loops.is_empty(),"no loop outlives what it belongs to")
 	# Every id the spells play has its takes in the game's catalogue.
 	var catalogue := SfxCatalogue.new()
 	var ids: Array[StringName] = [LineSpellFx.SOUND_CHARGE,LineSpellFx.SOUND_RUNE,LineSpellFx.SOUND_FULL,LineSpellFx.SOUND_RELEASE,ShieldSpellFx.SOUND_SHIELD_RAISE,
 		ShieldSpellFx.SOUND_SHIELD_LOOP,ShieldSpellFx.SOUND_SHIELD_PARRY,ShieldSpellFx.SOUND_SHIELD_BLOCK,ShieldSpellFx.SOUND_SHIELD_BREAK,RingSpellFx.SOUND_WAVE_STRIKE,
-		RingSpellFx.SOUND_WAVE_HAIL,ConeSpellFx.SOUND_BREATH_START,ConeSpellFx.SOUND_BREATH_LOOP,ConeSpellFx.SOUND_BREATH_END,AreaSlamSpellFx.SLAM_SOUND]
+		RingSpellFx.SOUND_WAVE_HAIL,SpellSound.LIGHTNING_LEADER,ConeSpellFx.SOUND_BREATH_START,ConeSpellFx.SOUND_BREATH_LOOP,ConeSpellFx.SOUND_BREATH_END,AreaSlamSpellFx.SLAM_SOUND]
 	for element: String in Entity.all_elements():
 		ids.append(StringName(BoltSpell.CAST_SOUND % element))
 		ids.append(StringName(BoltSpell.HIT_SOUND % element))
