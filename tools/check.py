@@ -432,6 +432,8 @@ commands = [
     # At most three bright flashes a second on screen, shared by every source.
     ('flash-limiter-tests', ['--headless', '--script', 'res://tests/test_flash_limiter.gd']),
     ('spell-aim-tests', ['--headless', '--script', 'res://tests/test_spell_aim.gd']),
+    # Where an attack is aimed: the creature under the pointer, a wall's foot, a prop's ground; hit marks.
+    ('combat-aim-tests', ['--headless', '--script', 'res://tests/test_combat_aim.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
     # The hint over something to use: the interact input's icon, per device.

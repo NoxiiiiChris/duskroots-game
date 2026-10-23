@@ -16,9 +16,13 @@ const LIFT_M := 0.04
 
 var quad: MeshInstance3D
 var _element: String = ""
+var _lit := -1
 
-## Every segment stays lit in the cast element's tones; no full-charge flash.
-func show_at(world: Node3D, point: Vector3, element: String) -> void:
+## In the cast element's tones, every segment lit when the spell may be cast;
+## while it cools down the segments light up in turn by `ready` (its share
+## cooled down; user 2026-10-21: the cooldown at the cursor). No full-charge
+## flash.
+func show_at(world: Node3D, point: Vector3, element: String, ready: float = 1.0) -> void:
 	if not is_instance_valid(world) or not world.is_inside_tree() or not point.is_finite():
 		clear()
 		return
@@ -39,6 +43,7 @@ func show_at(world: Node3D, point: Vector3, element: String) -> void:
 		quad.top_level = true
 		world.add_child(quad)
 		_element = ""
+		_lit = -1
 	if fresh or _element!=element:
 		var look := RiftFx.style(element)
 		var material := quad.material_override as ShaderMaterial
@@ -46,7 +51,18 @@ func show_at(world: Node3D, point: Vector3, element: String) -> void:
 			for key: String in ["core","mid","edge"]: material.set_shader_parameter(key,look[key])
 			material = material.next_pass as ShaderMaterial
 		_element = element
+	var lit := lit_segments(ready)
+	if lit!=_lit:
+		var material := quad.material_override as ShaderMaterial
+		while material!=null:
+			material.set_shader_parameter("lit",float(lit))
+			material = material.next_pass as ShaderMaterial
+		_lit = lit
 	quad.global_position = point+Vector3.UP*LIFT_M
+
+## The segments lit at `ready` (0..1): all only once it is whole.
+static func lit_segments(ready: float) -> int:
+	return clampi(floori(clampf(ready,0.0,1.0)*LineSpellFx.RUNES),0,LineSpellFx.RUNES)
 
 ## A ring pass with `shader`: every segment lit, no full-charge flash.
 func _ring_material(shader: Shader) -> ShaderMaterial:
@@ -67,3 +83,4 @@ func clear() -> void:
 		quad.queue_free()
 	quad = null
 	_element = ""
+	_lit = -1

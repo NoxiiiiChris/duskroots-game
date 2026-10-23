@@ -45,6 +45,12 @@ var _running: Dictionary = {}
 ## crystal goes with the impact (RiftTool places and shows it).
 var aim_point: Variant = null
 var aim_hidden := false
+## Where the next attack goes, picked each frame in Magie (CombatAim; user
+## 2026-10-21): a creature under the pointer or the ground there; not ok
+## without either (then the build aim's target stands in, `target`).
+var aim: Dictionary = {"ok":false}
+## Which creatures the hit marker marks (drawn by the creature's look).
+var marks := HitMarks.new()
 
 ## The world's spell queries, with this caster excluded from creature hits.
 func queries() -> SpellQueries:
@@ -94,6 +100,20 @@ func cooldown_of(id: String) -> float:
 	var spec := spec_of(id)
 	return spec.cooldown_s if spec!=null else 0.0
 
+## How far `id` has cooled down: 1 when it may be cast, 0 right after a cast.
+func ready_share(id: String) -> float:
+	var whole := cooldown_of(id)
+	return 1.0 if whole<=0.0 else clampf(1.0-cooldown_left(id)/whole,0.0,1.0)
+
+## The point the chosen spell aims at: CombatAim's pick, the build aim's
+## target without one (no camera, as in a test).
+func target() -> Vector3:
+	return aim.point if bool(aim.get("ok",false)) else tool.target_point
+
+## Whether anything is aimed at now (a pick, or the build aim's target).
+func aiming() -> bool:
+	return bool(aim.get("ok",false)) or (tool.target_column!=null and tool.target_point.is_finite())
+
 ## Whether the pool holds the start cost of `id` (the wheel's starved disc).
 func can_afford(id: String) -> bool:
 	var kind := SpellKinds.of(spec_of(id))
@@ -112,11 +132,12 @@ func blocked(id: String) -> String:
 ## The use button: one cast of the chosen spell toward the aimed point.
 func press() -> void:
 	var app: Node = tool.app
+	aim = _pick()
 	var spells := authority()
 	var spec := spec_of(spell())
 	var kind := SpellKinds.of(spec)
 	if kind==null or spells==null: return
-	var toward: Vector3 = tool.target_point-app.player.global_position
+	var toward: Vector3 = target()-app.player.global_position
 	toward.y = 0.0
 	if toward.length_squared()<0.01: toward = Vector3(1,0,0)
 	var why := blocked(spec.id)
@@ -128,7 +149,7 @@ func press() -> void:
 	if not why.is_empty():
 		_refuse(why,code)
 		return
-	var decided := spells.begin(tool.actor(),spec.id,cast_element(),app.player.global_position,tool.target_point)
+	var decided := spells.begin(tool.actor(),spec.id,cast_element(),app.player.global_position,target())
 	if not decided.ok:
 		_refuse(_reason(str(decided.reason)),str(decided.reason))
 		return
@@ -171,8 +192,40 @@ func tick(delta: float, in_magic: bool) -> void:
 	if fx.world==null and tool!=null: fx.world = tool.world
 	fx.tick(delta)
 	if in_magic: prepare()
+	_aim_frame(in_magic)
 	_tick_cast(delta,in_magic)
 	_preview_frame(in_magic)
+
+## This frame's pick (CombatAim), in Magie only; the creature picked is the
+## hit marker's hover. The tool's frame runs before its build aim follows the
+## pointer, so a press and a release pick again (`_pick`) instead of trusting it.
+func _aim_frame(in_magic: bool) -> void:
+	aim = _pick() if in_magic else {"ok":false}
+	marks.hover = aim.get("body") as Node3D if bool(aim.get("ok",false)) else null
+	var impacts := WorldImpacts.of(tool) if tool!=null and tool.is_inside_tree() else null
+	if impacts!=null and not impacts.landed.is_connected(_on_landed): impacts.landed.connect(_on_landed)
+
+## The pick through where the pointer aims now (CombatAim): {"ok": false}
+## without a camera, a world, a figure or a point on screen.
+func _pick() -> Dictionary:
+	var app: Node = tool.app if tool!=null else null
+	var camera := app.get("camera") as Camera3D if app!=null else null
+	if camera==null or tool.world==null or not is_instance_valid(app.player): return {"ok":false}
+	var screen: Variant = _screen(camera)
+	return CombatAim.pick(camera,screen,app.player,tool.aimer.ray) if screen is Vector2 else {"ok":false}
+
+## Where the aim lies on screen: the mouse itself or the pad's reticle where
+## the stick lays it now (RiftToolAim.pointer_screen: also where the build aim
+## finds no target, a tunnel's floor), else the build aim's target (a parked
+## pointer's captures); null without any.
+func _screen(camera: Camera3D) -> Variant:
+	var pointed: Variant = tool.aimer.pointer_screen()
+	if pointed is Vector2: return pointed
+	return camera.unproject_position(tool.target_point) if tool.target_column!=null and tool.target_point.is_finite() else null
+
+## The caster's own blows mark the creatures they hit a moment (HitMarks).
+func _on_landed(blow: Dictionary, report: Dictionary) -> void:
+	if tool!=null and tool.app!=null and blow.get("source")==tool.app.player: marks.landed(blow,report,Time.get_ticks_msec())
 
 ## Tracks both archetypes until contact; letting go only stops charge growth.
 func _tick_cast(delta: float, in_magic: bool) -> void:
@@ -181,7 +234,7 @@ func _tick_cast(delta: float, in_magic: bool) -> void:
 			drop()
 			return
 		var running_kind: Spell = _running.kind
-		if running_kind.tracks_release_aim(): body().aim(tool.target_point-tool.app.player.global_position)
+		if running_kind.tracks_release_aim(): body().aim(target()-tool.app.player.global_position)
 	if _held.is_empty(): return
 	var spells := authority()
 	var cast: Dictionary = _held.cast
@@ -190,7 +243,7 @@ func _tick_cast(delta: float, in_magic: bool) -> void:
 		drop()
 		return
 	if kind.tracks_release_aim() or not bool(_held.get("let_go",false)):
-		body().aim(tool.target_point-tool.app.player.global_position)
+		body().aim(target()-tool.app.player.global_position)
 	if bool(_held.get("let_go",false)): return
 	# A release lost while the tool could not hear it (a pause, a panel) is a let-go.
 	if not Input.is_action_pressed("tool_use"):
@@ -202,26 +255,33 @@ func _tick_cast(delta: float, in_magic: bool) -> void:
 		return
 	kind.hold_frame(self,cast,delta)
 
-## The chosen spell's actual landing point, also during its lead-in. A body
-## still active after contact is recovering: no next impact is shown yet.
+## The chosen spell's actual landing point, also during its lead-in, its ring
+## filling while the spell cools down; a spell without an impact preview shows
+## that ring at its aim only while it cools down (user 2026-10-21: the
+## cooldown at the cursor). A body still active after contact is recovering:
+## no next impact is shown yet.
 func _preview_frame(in_magic: bool) -> void:
 	aim_point = null
 	aim_hidden = false
-	if not in_magic or tool==null or tool.app==null or not is_instance_valid(tool.app.player) \
-			or tool.target_column==null or not tool.target_point.is_finite():
+	if not in_magic or tool==null or tool.app==null or not is_instance_valid(tool.app.player) or not aiming():
 		fx.hide_aim_preview()
 		return
 	var running: Dictionary = _held if not _held.is_empty() else _running
 	var kind: Spell = running.kind if not running.is_empty() else SpellKinds.of(spec_of(spell()))
-	if kind==null or not kind.has_impact_preview() or (not running.is_empty() and str(running.cast.spell)!=spell()):
+	if kind==null or (not running.is_empty() and str(running.cast.spell)!=spell()):
 		fx.hide_aim_preview()
 		return
 	if body().active and running.is_empty():
 		# After its contact frame: the crystal and the ring went with the impact.
-		aim_hidden = true
+		aim_hidden = kind.has_impact_preview()
 		fx.hide_aim_preview()
 		return
-	var heading: Vector3 = tool.target_point-tool.app.player.global_position
+	var ready := ready_share(spell())
+	if not kind.has_impact_preview():
+		if ready<1.0: fx.aim_preview(target(),kind.spec.element_for(cast_element()),ready)
+		else: fx.hide_aim_preview()
+		return
+	var heading: Vector3 = target()-tool.app.player.global_position
 	heading.y = 0.0
 	if heading.is_zero_approx():
 		fx.hide_aim_preview()
@@ -232,10 +292,10 @@ func _preview_frame(in_magic: bool) -> void:
 	var from: Vector3 = body().hand_point() if not running.is_empty() else tool.app.player.global_position+Vector3.UP*PlayerCast.HAND_M
 	var spells := authority()
 	var share: float = spells.charge_share(tool.actor()) if not _held.is_empty() and spells!=null else kind.charge_share(0.0)
-	var point: Variant = kind.impact_point(queries(),from,tool.target_point,heading,share)
+	var point: Variant = kind.impact_point(queries(),from,target(),heading,share)
 	if point is Vector3:
 		var element: String = str(running.cast.element) if not running.is_empty() else kind.spec.element_for(cast_element())
-		fx.aim_preview(point,element)
+		fx.aim_preview(point,element,ready)
 		aim_point = point
 	else: fx.hide_aim_preview()
 
@@ -296,13 +356,14 @@ func prepare() -> void:
 ## settles where and toward where, and the kind follows that release.
 func _release(_hand: String, kind: Spell, cast: Dictionary) -> void:
 	var spells := authority()
+	aim = _pick()
 	if not _held.is_empty() and int(_held.cast.id)==int(cast.id): _held = {}
 	if not _running.is_empty() and int(_running.cast.id)==int(cast.id): _running = {}
-	if kind.tracks_release_aim(): body().aim(tool.target_point-tool.app.player.global_position)
+	if kind.tracks_release_aim(): body().aim(target()-tool.app.player.global_position)
 	fx.hide_aim_preview()
 	aim_point = null
 	aim_hidden = kind.has_impact_preview()
-	var left := spells.release(tool.actor(),int(cast.id),body().hand_point(),body().heading,tool.target_point) if spells!=null else {"ok":false}
+	var left := spells.release(tool.actor(),int(cast.id),body().hand_point(),body().heading,target()) if spells!=null else {"ok":false}
 	if not left.ok:
 		# A refused release leaves its cast with the authority (it may be
 		# released right); this one is over, so its kind drops it there: a

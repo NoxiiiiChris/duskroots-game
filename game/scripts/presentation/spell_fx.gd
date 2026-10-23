@@ -40,9 +40,11 @@ static func runes_lit(share: float, least: float) -> int:
 	return LineSpellFx.runes_lit(share,least)
 
 ## A small rune ring on the ground where the chosen spell would land.
-func aim_preview(point: Vector3, element: String) -> void:
+## The aim's ring at `point`, its segments lit by `ready` (how far the chosen
+## spell has cooled down: all lit when it may be cast).
+func aim_preview(point: Vector3, element: String, ready: float = 1.0) -> void:
 	if _aim_preview==null: _aim_preview = SpellAimPreview.new()
-	_aim_preview.show_at(world,point,element)
+	_aim_preview.show_at(world,point,element,ready)
 
 func hide_aim_preview() -> void:
 	if _aim_preview!=null: _aim_preview.clear()
