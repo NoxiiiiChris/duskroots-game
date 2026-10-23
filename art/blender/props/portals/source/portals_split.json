@@ -1,0 +1,84 @@
+{
+  "objects": [
+    {
+      "id": "portals_earth",
+      "size": [
+        5.794,
+        2.69,
+        4.791
+      ],
+      "height": 4.761,
+      "triangles": 9680
+    },
+    {
+      "id": "portals_flame",
+      "size": [
+        5.742,
+        2.701,
+        4.781
+      ],
+      "height": 4.765,
+      "triangles": 9928
+    },
+    {
+      "id": "portals_nature",
+      "size": [
+        5.691,
+        2.698,
+        4.841
+      ],
+      "height": 4.764,
+      "triangles": 11176
+    },
+    {
+      "id": "portals_water",
+      "size": [
+        5.831,
+        2.635,
+        4.795
+      ],
+      "height": 4.763,
+      "triangles": 9752
+    },
+    {
+      "id": "portals_frost",
+      "size": [
+        5.818,
+        2.673,
+        5.005
+      ],
+      "height": 4.963,
+      "triangles": 9444
+    },
+    {
+      "id": "portals_sun",
+      "size": [
+        5.601,
+        2.653,
+        4.785
+      ],
+      "height": 4.762,
+      "triangles": 8816
+    },
+    {
+      "id": "portals_moon",
+      "size": [
+        5.797,
+        2.731,
+        4.795
+      ],
+      "height": 4.763,
+      "triangles": 9292
+    },
+    {
+      "id": "portals_star",
+      "size": [
+        5.812,
+        2.702,
+        4.903
+      ],
+      "height": 4.865,
+      "triangles": 9712
+    }
+  ]
+}
