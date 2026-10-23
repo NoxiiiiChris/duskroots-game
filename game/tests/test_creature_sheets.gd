@@ -188,6 +188,10 @@ static func _reads(material: ShaderMaterial, shown: Texture2D) -> bool:
 	return material.get_shader_parameter("frame_texture")==texture and material.get_shader_parameter("frame_canvas")==Vector2(canvas) \
 		and material.get_shader_parameter("frame_page_origin")==origin and material.get_shader_parameter("frame_cell")==cell
 
+## The frame readers that follow `sprite` (one per sprite: its look's).
+static func _readers(sprite: AnimatedSprite3D) -> int:
+	return sprite.frame_changed.get_connections().filter(func(connection: Dictionary) -> bool: return (connection.callable as Callable).get_object() is FrameReader).size()
+
 ## A Slime of every element hands its body, halo and shadow twin the frame it shows.
 func _shown(sheets: bool) -> void:
 	CreatureSheets.enabled = sheets
@@ -205,9 +209,11 @@ func _shown(sheets: bool) -> void:
 		var ok := _reads(slime.eye_material,shown) and slime.sun_shadow.reads_frames() and _reads(slime.sun_shadow.material_override as ShaderMaterial,shown)
 		if slime.form.halo_material!=null:
 			ok = ok and _reads(slime.form.halo_material,shown) and slime.form.halo_material.get_shader_parameter("texel_size")==Vector2.ONE/shown.get_size()
+		# Handed by its look's one reader from the start: the twin's guard heals nothing.
+		ok = ok and _readers(slime.visual)==1 and slime.sun_shadow._healed==null
 		if not ok: wrong.append(element)
 	var how := "with the sheets" if sheets else "without the sheets"
-	check(wrong.is_empty(),"a Slime's body, halo and shadow twin read the shown frame through the reader %s %s" % [how,str(wrong)])
+	check(wrong.is_empty(),"a Slime's body, halo and shadow twin read the shown frame through its look's one reader %s %s" % [how,str(wrong)])
 	check(read==Entity.BASE_ELEMENTS.size()+Entity.SPECIAL_ELEMENTS.size(),"every element's Slime shows a %s %s" % ["cell of a sheet" if sheets else "frame of its own",how])
 	slime.queue_free()
 	Creature._libraries.clear()

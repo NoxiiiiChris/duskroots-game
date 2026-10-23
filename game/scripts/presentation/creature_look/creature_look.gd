@@ -86,14 +86,14 @@ func bind(owner: Node3D, on_sprite: AnimatedSprite3D, with_library: Dictionary, 
 	if profile.anchor!=null:
 		sprite.offset = Vector2(-float(profile.anchor.x),-(float(_canvas()[1])-float(profile.anchor.y)))
 	if sprite.get_parent()==null: owner.add_child(sprite)
-	if profile.sun_shadow:
-		sun_shadow = SpriteSunShadow.attach(sprite)
-		sun_shadow.read_frames()
+	# The passes are handed the frame before the twin's first look at it, so
+	# a sheet's frame is read from the start (the twin's guard heals nothing).
+	reader = FrameReader.attach(sprite)
+	for material: ShaderMaterial in passes: reader.add(material)
+	if profile.sun_shadow: sun_shadow = SpriteSunShadow.attach(sprite,true)
 	if shadow_size!=Vector2.ZERO:
 		contact_shadow = ContactShadow.create(shadow_size)
 		owner.add_child(contact_shadow)
-	reader = FrameReader.attach(sprite)
-	for material: ShaderMaterial in passes: reader.add(material)
 	_follow_effects()
 	return true
 

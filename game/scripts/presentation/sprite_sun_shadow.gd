@@ -27,7 +27,9 @@ var _healed: FrameReader
 var _guarded: Texture2D
 var _noted := false
 
-static func attach(sprite: AnimatedSprite3D) -> SpriteSunShadow:
+## `reading`: the twin reads through the frame reader from its first frame
+## (read_frames before its first sync; a look that shows sheets).
+static func attach(sprite: AnimatedSprite3D, reading: bool = false) -> SpriteSunShadow:
 	var twin := SpriteSunShadow.new()
 	twin.name = "SunShadow"
 	twin.source = sprite
@@ -37,6 +39,7 @@ static func attach(sprite: AnimatedSprite3D) -> SpriteSunShadow:
 	twin.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sprite.get_parent().add_child(twin)
+	if reading: twin.read_frames()
 	twin.sync()
 	return twin
 
