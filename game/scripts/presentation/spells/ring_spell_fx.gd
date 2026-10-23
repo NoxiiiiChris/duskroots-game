@@ -45,7 +45,9 @@ func break_wave(target: Vector3, radius: float, element: String, ground_at: Call
 	if world==null: return
 	var strike := SpellLightning.strike(world,target+Vector3.UP*WAVE_SKY_M,target,element,target.y,radius)
 	_keep(strike)
-	# Its strike and its hail sound with their return strokes (user 2026-10-23).
+	# Its strike's leader crackles (the hail's do not), and its strike and its
+	# hail sound with their return strokes (user 2026-10-23).
+	_sounds.play(SpellSound.LIGHTNING_LEADER,target,SpellSound.LEADER_DB)
 	strike.struck.connect(_sounds.play.bind(SOUND_WAVE_STRIKE,target),CONNECT_ONE_SHOT)
 	var look := RiftFx.style(element)
 	var dome := SpellBubbleMesh.make_bubble(world,radius,look,DOME_SHADER)

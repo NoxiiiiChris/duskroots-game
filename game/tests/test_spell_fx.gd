@@ -217,8 +217,10 @@ func _check_sounds() -> void:
 	check(not log.loops.values().has(LineSpellFx.SOUND_CHARGE) and not log.loops.values().has(LineSpellFx.SOUND_RISER),"the charge's loop and riser stop with it")
 	fx.lightning(Vector3.ZERO,Vector3(4.0,0.0,0.0),"star",0.0)
 	var before_stroke := log.played.has(LineSpellFx.SOUND_RELEASE)
+	var leader_crackles := log.played.has(SpellSound.LIGHTNING_LEADER)
 	_strike_out()
-	check(not before_stroke and log.played.has(LineSpellFx.SOUND_RELEASE),"the discharge strikes with its return stroke, not with its leader (user 2026-10-23)")
+	check(not before_stroke and leader_crackles and log.played.has(LineSpellFx.SOUND_RELEASE),
+		"the discharge's leader crackles, it strikes with its return stroke (user 2026-10-23)")
 	fx.shield(feet,"frost",Vector3.FORWARD)
 	check(log.played.has(ShieldSpellFx.SOUND_SHIELD_RAISE) and log.loops.values().has(ShieldSpellFx.SOUND_SHIELD_LOOP),"the shield rises and hums")
 	var shield_key := StringName(ShieldSpellFx.LOOP_SHIELD % fx.get_instance_id())
@@ -237,14 +239,15 @@ func _check_sounds() -> void:
 	fx.break_wave(Vector3(2.0,0.0,2.0),3.0,"flame")
 	for tick in range(ceili(RingSpellFx.WAVE_SECONDS/FRAME)+1): fx.tick(FRAME)
 	_strike_out()
-	check(log.played.has(RingSpellFx.SOUND_WAVE_STRIKE) and log.played.count(RingSpellFx.SOUND_WAVE_HAIL)==RingSpellFx.WAVE_BOLTS,"Bruchwelle strikes, then its hail, each with its return stroke")
+	check(log.played.has(RingSpellFx.SOUND_WAVE_STRIKE) and log.played.count(RingSpellFx.SOUND_WAVE_HAIL)==RingSpellFx.WAVE_BOLTS
+		and log.played.count(SpellSound.LIGHTNING_LEADER)==2,"Bruchwelle strikes, then its hail, each with its return stroke; only its strike's leader crackles")
 	fx.clear()
 	check(log.loops.is_empty(),"no loop outlives what it belongs to")
 	# Every id the spells play has its takes in the game's catalogue.
 	var catalogue := SfxCatalogue.new()
 	var ids: Array[StringName] = [LineSpellFx.SOUND_CHARGE,LineSpellFx.SOUND_RUNE,LineSpellFx.SOUND_FULL,LineSpellFx.SOUND_RELEASE,ShieldSpellFx.SOUND_SHIELD_RAISE,
 		ShieldSpellFx.SOUND_SHIELD_LOOP,ShieldSpellFx.SOUND_SHIELD_PARRY,ShieldSpellFx.SOUND_SHIELD_BLOCK,ShieldSpellFx.SOUND_SHIELD_BREAK,RingSpellFx.SOUND_WAVE_STRIKE,
-		RingSpellFx.SOUND_WAVE_HAIL,ConeSpellFx.SOUND_BREATH_START,ConeSpellFx.SOUND_BREATH_LOOP,ConeSpellFx.SOUND_BREATH_END,AreaSlamSpellFx.SLAM_SOUND]
+		RingSpellFx.SOUND_WAVE_HAIL,SpellSound.LIGHTNING_LEADER,ConeSpellFx.SOUND_BREATH_START,ConeSpellFx.SOUND_BREATH_LOOP,ConeSpellFx.SOUND_BREATH_END,AreaSlamSpellFx.SLAM_SOUND]
 	for element: String in Entity.all_elements():
 		ids.append(StringName(BoltSpell.CAST_SOUND % element))
 		ids.append(StringName(BoltSpell.HIT_SOUND % element))

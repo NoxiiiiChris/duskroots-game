@@ -9,6 +9,10 @@ const SWELL_DB := 4.0
 const SWELL_PITCH := 0.06
 const SWELL_S := 0.15
 const MSEC_PER_S := 1000.0
+## A rift strike's leader crackles under its strike, this much under the
+## spells' mix (dB; user 2026-10-23: a quiet crackle before the main stroke).
+const LIGHTNING_LEADER := &"sfx_spl_lightning_leader"
+const LEADER_DB := -8.0
 
 var world: Node3D
 var _owner_id: int
@@ -22,9 +26,10 @@ func _init(owner_id: int) -> void:
 func _audio() -> AudioDirector:
 	return AudioDirector.of(world) if world!=null else null
 
-func play(id: StringName, at: Vector3) -> void:
+## `id` at `at` in the world, `volume_db` above or under its mix.
+func play(id: StringName, at: Vector3, volume_db: float = 0.0) -> void:
 	var audio := _audio()
-	if audio!=null: audio.play(id,at)
+	if audio!=null: audio.play(id,at,volume_db)
 
 ## This caster's key of the loop `key` (another caster's loops are its own).
 func loop_key(key: String) -> StringName:

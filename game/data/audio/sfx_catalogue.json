@@ -3257,6 +3257,17 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_spl_lightning_leader": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_lightning_leader/sfx_spl_lightning_leader_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_lightning_leader/sfx_spl_lightning_leader_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_lightning_leader/sfx_spl_lightning_leader_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_lightning_leader/sfx_spl_lightning_leader_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_spl_refuse_busy": {
   "bus": "SFX",
   "files": [
