@@ -1758,3 +1758,96 @@ tick presentation, the puddles' own lifetime, the probe quirk). Folded in:
   first old pass differed from itself in one floor texel by one green step
   (night, embers; `GroundEffect` equal to the second old pass); the repeat
   was identical.
+
+## 12. The sheet system: a release per export (2026-10-21)
+
+The user (2026-10-21): the mobs' move into the sheet system is to be
+finished. Plan and Codex's read: the side-session notes
+`sheet-system-plan.md` and `codex-sheet-plan-read.md`; this section keeps
+what binds.
+
+### 12.1 The user's answers (2026-10-21, AskUserQuestion)
+
+1. **A window A/B releases a kind:** identical in all three passes (sheets,
+   frames, sheets again) is the release, the Elementals and Ancients after
+   their repack too; the user gets the counts, no single review.
+2. **The emergency stop is a project setting** (`duskroot/creatures/sheets`,
+   developers only), acting at the next load of a library.
+3. **The spells chain migrates `SpellSprites` itself**; the sampler path in
+   `read_frame` stays until the spells read through the texel reader.
+4. **Order:** S1 the release, S2 pack, compare and release the CreatureLook
+   kinds, S3 package 7 (the Ancients onto CreatureLook, the strips of
+   Elementals and Ancients repacked as new export versions, the bridge
+   removed), S4 the merge on the user's word.
+
+### 12.2 S1 as built (9195b07ae)
+
+- `CreatureSheets.READERS` and the packer's `SHEET_READERS` went (6.5,
+  Codex p). An export is read from its sheets only with a row in
+  `game/data/creatures/sheet_release.json` that pins the sha256 of its
+  `sheets.json` (every page's sha256 and every cell) and of its
+  `library.json`; a re-pack or a changed library reads the single frames,
+  noted once, and `test_creature_sheets.gd` fails until it is released
+  again. Hashed once per export and process, under a mutex (a loader's
+  worker may ask).
+- The release is decided once per load job (`LookContract.backend`); the
+  builder and the loader's page list read the table of the job's choice.
+- `CreatureSheets.trial`: tests and tools read a candidate's sheets before
+  its release; no game script may set it, switch or reset (a source test).
+- The sheet channel maps every pose to the cell of the frame it names, so
+  split clips (the fox's sit and sleep) and source poses build on pages; a
+  pose without a cell fails the build.
+- Packer: every export may be packed, `--under creatures|ancients|spells`,
+  `--release GATE` writes the row after its own pixel check; layered strips
+  are refused (package 7). The gate checks every packed export under the
+  three runtime folders (the spells' 17 too).
+
+### 12.3 S2 as built (eb36d4ca7, 467044256)
+
+- `capture_sheet_compare.gd --kind=<id>`: any fragment mob, the Moosling,
+  the fox (adult, juvenile) or a thing flung by its spec; each group
+  spawned afresh per pass on libraries of that pass's backend, the
+  candidates on trial; a pass showing another backend, a clipped shot or a
+  kind without a shot fails; every split part is a group of its own; one
+  screen pixel a texel of the kind's own sprite. The Slime's texel layout
+  is shot in six views of nine and fails on a clipped one.
+- Packed beside the approved frames, which stay untouched as the source
+  (13 exports, 47 pages, imports pinned lossless): the four projectile
+  exports, the six fragment mobs, the Moosling and both foxes; the Slime's
+  pages of 6s kept.
+- Window A/B 2026-10-21 (re-run on the tool as reviewed), effect lights
+  lit: every shot identical in all three passes. Projectiles 6 shots each;
+  fragment mobs and the Moosling 4 groups, 24 shots each; the foxes 8
+  groups, 48 shots each (the four split parts among them); the Slime 54
+  slimes of every form in 16 shots. Released: 21 exports.
+- Read in the Slime's run (one run, labelled): its eight forms built on
+  the main thread in 24-34 ms each and 165 MB of texture memory from
+  pages, 226-739 ms each and 495 MB from single frames.
+- Tests that assumed single frames: the look contract's builder check runs
+  on frames and its no-table case uses another export's table; the loader
+  compares sheet frames by page, cell and canvas.
+- Found by the review: every spawn on sheets took the shadow twin's heal
+  path (two warnings, a second FrameReader), because the look attached the
+  twin before its own reader. The look now hands its passes the frame
+  first and the twin reads through its reader from its attach (467044256,
+  with a test).
+- Codex was at its usage limit for eb36d4ca7: committed with the gate
+  skipped on the user's word, a reviewer subagent read the diff (holds).
+
+### 12.4 Left
+
+- S3, package 7 (after the ground effects' cave cut and slag light, user
+  2026-10-23): the Ancients onto CreatureLook; the strips of the Elementals
+  (and `elemental_splinter`'s root) and the Ancients repacked as new export
+  versions with layered channels on pages and every frame's old effect
+  coordinates (6.6.1), a dated backup outside `game/`; loader
+  registration, ownership and page dependencies per unit for the Ancients'
+  ground sets; `dr_column_rows` (also in `dr_creature_fire.gdshaderinc`)
+  through the bounded reader; the bridge (Pose.CELL, cropped frames) and
+  the frozen shaders in `tests/look_ab` go; then their release.
+- The spells' migration (spells chain); then the sampler path in
+  `read_frame` goes.
+- The review's coverage note: a kind's A/B shows up to four of its clips
+  (and every split part), two poses and two facings; the pixel test checks
+  every frame of every packed export.
+- S4: the merge into main when every kind is through, on the user's word.
