@@ -24,7 +24,7 @@ full-frame flash) and §16.11 (look direction), combat.md, rift-tool.md §4.2
 | Slow motion | **Real when solo** (Engine.time_scale), **picture only in co-op** (the picture holds, the world runs on) |
 | Framing | **Cinema bands**, the HUD fades out meanwhile (bands are not a screen filter: two black bars, no post effect) |
 | Cast clip | The **charge** clip now, an own clip later |
-| Target | The creature **nearest the cursor** (lock), else the point aimed at |
+| Target | The creature **nearest the cursor** (lock), else the point aimed at (since 2026-10-23 through CombatAim's pick, below) |
 | Caster | **Rooted and invulnerable** while it forms (no damage, no harmful effect, nothing used up; a guard is immune) |
 | Obstacles | It **follows the ground and rises over** what stands in its way |
 | Unlock | The developer switch now, the Rissgeflecht (A6) later |
@@ -38,6 +38,8 @@ full-frame flash) and §16.11 (look direction), combat.md, rift-tool.md §4.2
 | Roar (2026-10-18) | **A dragon's voice under thunder** ("Drachenstimme + Donner"); all seven sound rows now |
 | HUD vial (2026-10-20) | Later: **a fitting symbol for every ult**, built to scale for future ults |
 | Burn's fade (2026-10-21) | The burn mark **may crumble texel by texel** beside the rule of no see-through dithering (nothing turns see-through; the mark itself goes in whole texels) |
+| Lightning look B (2026-10-23) | The spells' organic lightning (spells improvement package 3: wilder kinks, a living width, a soft halo) is the Dragon-Storm's too: shown on stills, **approved** ("passt") |
+| Aim (2026-10-21/23) | The spells' aim (CombatAim, spells improvement package 2) picks its target: the creature under the pointer at the release when the run may strike it within its range, else the nearest within lock_m of the picked point |
 
 ## 2. The Dragon-Storm (`game/data/spells/combat.json`, `dragon_storm`)
 
@@ -133,6 +135,11 @@ from its first stride after the hush to the bite.
   Asked when it is built: each ult's symbol (icon pipeline, the user's art
   gate), the liquid's colour, the full state (a glow or pulse, a sound), the
   socket's place. A proposal for its own session is waiting.
+- **Flash limit**: the spells' shared flash limit (FlashLimiter, at most three
+  flashes in any 1.05 s) does not yet cover the figure's sky bolts nor the
+  burst's dome and pillar (their own beats); they join it through a
+  FlashGate once spells improvement 3b (flashes within one beat count as
+  one) is in. The rising and chain strikes already count.
 - **Screen shake off (A9)**: the accessibility switch is to quiet the punch
   with the tremor (no switch exists yet).
 - **Tunnels**: the ground rays start 12 m above the head; under a tunnel's
