@@ -296,6 +296,7 @@ func freeze(seconds: float) -> void:
 
 func _setup(element_id: String, lit: bool) -> void:
 	super._setup(element_id,lit)
+	_apply_look()
 	name = "FigureLightning"
 	top_level = true
 	for key: String in ["core","mid","edge"]: _material.set_shader_parameter(key,LOOK[key])
@@ -422,7 +423,7 @@ func _show() -> void:
 	else:
 		var origin: Vector3 = (body[0].points as PackedVector3Array)[0]
 		_body.global_position = origin
-		_body.mesh = LightningRibbons.build(body,facing,origin,_random)
+		_body.mesh = LightningRibbons.build(looked(self,body),facing,origin,_random)
 
 ## How much of line `index` is lit at `share` of the forming (0..1; they
 ## light up in their order, both sides of a line together).
@@ -435,36 +436,51 @@ func _line_lit(index: int, share: float) -> float:
 func _line_job(index: int, share: float) -> Array:
 	var strips: Array = []
 	_figure_line(strips,_pose_frame,_pose_facing,index,_line_lit(index,share),jaw_open())
-	return strips
+	return looked(self,strips)
 
 ## A job: the web across the head and the eyes.
 func _web_job(share: float) -> Array:
 	var strips: Array = []
 	_web(strips,_next_lines,_pose_facing)
 	if share>=1.0-LINE_FORM*0.5: _eyes(strips,_pose_frame)
-	return strips
+	return looked(self,strips)
 
 ## Jobs: the forming's arcs, the storm's beat with its tear `open` (0..1),
 ## the roar's bolts, the sky's bolts.
 func _arcs_job() -> Array:
 	var strips: Array = []
 	storm.arcs_into(self,strips,_pose_frame,_pose_facing,_pose_forming)
-	return strips
+	return looked(self,strips)
 
 func _storm_job(open: float) -> Array:
 	var strips: Array = []
 	storm.storm_into(self,strips,_pose_frame,_pose_facing,_pose_right,open,phase==Phase.FORMING,_pose_forming)
-	return strips
+	return looked(self,strips)
 
 func _roar_job() -> Array:
 	var strips: Array = []
 	_roar_into(strips,_pose_frame,_pose_facing)
-	return strips
+	return looked(self,strips)
 
 func _sky_job() -> Array:
 	var strips: Array = []
 	storm.sky_into(self,strips,_pose_facing)
-	return strips
+	return looked(self,strips)
+
+## `strips` as the lightning's look draws them (SpellLightning.look: a living
+## width and the soft halo's reach, spells improvement package 3): each gets
+## its half widths by `owner` unless it carries its own already.
+static func looked(owner: SpellLightning, strips: Array) -> Array:
+	var reach := maxf(owner.look.halo_reach,1.0)
+	var result: Array = []
+	for strip: Dictionary in strips:
+		if strip.has(LightningRibbons.HALVES):
+			result.append(strip)
+			continue
+		var ribbon := strip.duplicate()
+		ribbon[LightningRibbons.HALVES] = owner.half_widths(strip,reach)
+		result.append(ribbon)
+	return result
 
 ## A figure point (figure heights) in the head's frame, relative to its anchor.
 static func _local(frame: Array[Vector3], point: Vector3) -> Vector3:

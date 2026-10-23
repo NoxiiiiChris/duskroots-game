@@ -103,9 +103,10 @@ func form(id: int, beast_spec: SpellSpec, at: Vector3, heading: Vector3, share: 
 
 ## The release `release_event` of `beast_spec` by `by` (the actor `by_actor`,
 ## under the authority's `spells`) lets it loose from `from` (where it formed)
-## toward `target` (the point aimed at): it locks on, roars and hunts.
-## `tremor` kicks the caster's view, `sprites` plays its smoke.
-func launch(by: Node3D, by_actor: String, spells: SpellAuthority, beast_spec: SpellSpec, release_event: Dictionary, target: Vector3, from: Vector3, tremor: CameraTremor, sprites: SpellSprites) -> void:
+## toward `target` (the point aimed at), on `picked` (the creature the aim
+## picked, CombatAim; null: none): it locks on, roars and hunts. `tremor`
+## kicks the caster's view, `sprites` plays its smoke.
+func launch(by: Node3D, by_actor: String, spells: SpellAuthority, beast_spec: SpellSpec, release_event: Dictionary, target: Vector3, from: Vector3, tremor: CameraTremor, sprites: SpellSprites, picked: Node3D = null) -> void:
 	caster = by
 	actor = by_actor
 	_spells = weakref(spells) if spells!=null else null
@@ -118,7 +119,7 @@ func launch(by: Node3D, by_actor: String, spells: SpellAuthority, beast_spec: Sp
 	_rise_spots = PackedVector3Array()
 	var heading: Vector3 = release_event.heading
 	flight = BeastFlight.new(spec,from,heading)
-	_lock(target)
+	_lock(target,picked)
 	state = State.RUNNING
 	global_position = from
 	look.launch(spec,from,heading,sprites,cast_id)
@@ -232,14 +233,23 @@ func _spots(centre: Vector3) -> PackedVector3Array:
 		spots.append(spot)
 	return spots
 
-## It locks on the creature nearest `target` within lock_m of it and within
-## range_m of its caster (ties by stable id); none: it hunts the point.
-func _lock(target: Vector3) -> void:
+## It locks on `picked` (the creature the aim picked: CombatAim, spells
+## improvement package 2) when it may strike it within range_m of its caster;
+## else on the creature nearest `target` within lock_m of it and within
+## range_m (ties by stable id); none: it hunts the point.
+func _lock(target: Vector3, picked: Node3D = null) -> void:
 	_locked = null
 	_locked_id = ""
+	var creatures := _creatures()
+	if picked!=null and is_instance_valid(picked) and picked in creatures \
+			and Vector2(picked.global_position.x-caster.global_position.x,picked.global_position.z-caster.global_position.z).length()<=spec.value("range_m"):
+		_locked = weakref(picked)
+		_locked_id = _id_of(picked)
+		_last_aim = picked.global_position
+		return
 	var best: Node3D
 	var best_key := INF
-	for body: Node3D in _creatures():
+	for body: Node3D in creatures:
 		var to_target := Vector2(body.global_position.x-target.x,body.global_position.z-target.z).length()
 		var to_caster := Vector2(body.global_position.x-caster.global_position.x,body.global_position.z-caster.global_position.z).length()
 		if to_target>spec.value("lock_m") or to_caster>spec.value("range_m"): continue

@@ -43,13 +43,18 @@ func form_frame(magic: RiftToolMagic, cast: Dictionary, share: float) -> void:
 	var player: Node3D = magic.tool.app.player
 	beast.form(int(cast.id),spec,forming_point(spec,player.global_position,magic.body().heading),magic.body().heading,share,magic.body().hand_point(),player.global_position)
 
+## It is let loose on what the aim picks at the release (CombatAim: the
+## creature under the pointer, else its point; RiftToolMagic picks again at
+## the release), else on the point aimed at when it began.
 func unleash(magic: RiftToolMagic, cast: Dictionary, release_event: Dictionary) -> void:
 	var beast := _beast(magic)
 	if beast==null: return
 	var player: Node3D = magic.tool.app.player
-	var target: Variant = cast.get("target")
+	var picked := bool(magic.aim.get("ok",false))
+	var target: Variant = magic.aim.get("point") if picked else cast.get("target")
 	beast.launch(player,magic.tool.actor(),magic.authority(),spec,release_event,target if target is Vector3 else player.global_position+Vector3(release_event.heading)*spec.value("range_m"),
-		forming_point(spec,player.global_position,release_event.heading),magic.tool.app.get("tremor") as CameraTremor,magic.sprites())
+		forming_point(spec,player.global_position,release_event.heading),magic.tool.app.get("tremor") as CameraTremor,magic.sprites(),
+		magic.aim.get("body") as Node3D if picked else null)
 
 func abandon(magic: RiftToolMagic, _cast: Dictionary) -> void:
 	var beast := _beast(magic)

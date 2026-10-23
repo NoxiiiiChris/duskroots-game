@@ -20,7 +20,8 @@ extends SceneTree
 ##     the bite at its target (only a touch counts as biting it), the burst,
 ##     the rising bolts' pattern and times, slowing where it could not climb
 ##     over a wall ahead in time, its end, the same events for the same inputs;
-##   * the run's choices among creatures: the lock-on, the chain's nearest,
+##   * the run's choices among creatures: the lock-on (the aim's pick first,
+##     within range), the chain's nearest,
 ##     ties by stable id (a fist by its owner's), the head's height (no floor
 ##     above, a flier aloft within it), the rising bolts on the ground of a
 ##     terrace, a load's new epoch ending the run, a world that goes taking
@@ -406,6 +407,10 @@ func _check_choices() -> void:
 	check(beast._target_body()==null,"never on one beyond its range from its caster")
 	beast._lock(Vector3(20.0,0.0,0.0))
 	check(beast._target_body()==null,"nor on one farther than its lock from the aim")
+	beast._lock(Vector3(10.2,0.0,0.0),side)
+	check(beast._target_body()==side,"it locks on the creature the aim picked (CombatAim) before the nearest")
+	beast._lock(Vector3(10.2,0.0,0.0),far)
+	check(beast._target_body()==near_b,"a pick beyond its range falls back to the nearest at the aim")
 	var skip: Array[Node3D] = [near_b]
 	check(beast._nearest(Vector3(10.0,0.0,0.0),spec.value("chain_reach_m"),skip)==near_a,"the chain leaps to the nearest it has not struck")
 	skip.append(near_a)

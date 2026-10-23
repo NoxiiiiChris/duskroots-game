@@ -145,6 +145,7 @@ func freeze(seconds: float) -> void:
 
 func _setup(element_id: String, lit: bool) -> void:
 	super._setup(element_id,lit)
+	_apply_look()
 	top_level = true
 	for key: String in ["core","mid","edge"]: _material.set_shader_parameter(key,LOOK[key])
 	if light!=null:
@@ -185,7 +186,8 @@ func _lay_cracks(spots: PackedVector3Array) -> void:
 			var points: PackedVector3Array = strip.points
 			for index in range(points.size()): points[index] = Vector3(points[index].x,CRACK_LIFT,points[index].z)
 			strip.points = points
-		_cracks.append({"strips":strips,"spot":end[1],"flare":-1.0})
+		# A crack keeps its width as it keeps its shape (a fissure, no flicker).
+		_cracks.append({"strips":FigureLightning.looked(self,strips),"spot":end[1],"flare":-1.0})
 
 ## One beat at once: planned, built and shown (its first, a capture's).
 func _jump() -> void:
@@ -241,27 +243,27 @@ func _flash_job(ray: int, bite: Vector3) -> Array:
 	var strips: Array = []
 	var out := Vector3.RIGHT.rotated(_pose_facing.normalized(),TAU*(float(ray)+_random.randf())/FLASH_RAYS)
 	_bolt(PackedVector3Array([bite,bite+out*_random.randf_range(FLASH_LENGTH.x,FLASH_LENGTH.y)]),FLASH_WIDTH,1.0,_pose_facing,FORK_DEPTH-1,strips,FORK_TIP)
-	return strips
+	return FigureLightning.looked(self,strips)
 
 func _dome_job(index: int, turn: float, bite: Vector3, bright: float) -> Array:
 	var bolts: Array = []
 	_dome_bolt(bolts,index,turn,bite,_pose_facing)
 	_dome.append_array(bolts)
-	return _brightened(bolts,bright)
+	return FigureLightning.looked(self,_brightened(bolts,bright))
 
 func _pillar_job(index: int, bite: Vector3, bright: float) -> Array:
 	var bolts: Array = []
 	_pillar_bolt(bolts,index,bite,_pose_facing)
 	_dome.append_array(bolts)
-	return _brightened(bolts,bright)
+	return FigureLightning.looked(self,_brightened(bolts,bright))
 
 func _shown_dome_job(first: int, bright: float) -> Array:
-	return _brightened(_dome.slice(first,first+DOME_STRIPS_A_JOB),bright)
+	return FigureLightning.looked(self,_brightened(_dome.slice(first,first+DOME_STRIPS_A_JOB),bright))
 
 func _shock_job(run: float) -> Array:
 	var strips: Array = []
 	_shock_into(strips,_pose_facing,run)
-	return strips
+	return FigureLightning.looked(self,strips)
 
 func _crack_job(index: int) -> Array:
 	var strips: Array = []
@@ -278,9 +280,11 @@ func _crack_job(index: int) -> Array:
 		if points.size()<2: continue
 		var shown := strip.duplicate()
 		shown.points = points
+		var halves: PackedFloat32Array = strip.get(LightningRibbons.HALVES,PackedFloat32Array())
+		if halves.size()>=points.size(): shown[LightningRibbons.HALVES] = halves.slice(0,points.size())
 		shown.bright = float(strip.bright)*shine
 		strips.append(shown)
-	return strips
+	return FigureLightning.looked(self,strips)
 
 ## Copies of `strips` `bright` as bright as they are.
 static func _brightened(strips: Array, bright: float) -> Array:
