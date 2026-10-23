@@ -3257,6 +3257,42 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_spl_refuse_busy": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_refuse_busy/sfx_spl_refuse_busy_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_refuse_busy/sfx_spl_refuse_busy_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_spl_refuse_cooldown": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_refuse_cooldown/sfx_spl_refuse_cooldown_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_refuse_cooldown/sfx_spl_refuse_cooldown_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_spl_refuse_in_flight": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_refuse_in_flight/sfx_spl_refuse_in_flight_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_refuse_in_flight/sfx_spl_refuse_in_flight_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_spl_refuse_loading": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_refuse_loading/sfx_spl_refuse_loading_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_refuse_loading/sfx_spl_refuse_loading_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_spl_shield_block": {
   "bus": "SFX",
   "files": [

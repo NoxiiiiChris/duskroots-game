@@ -20,6 +20,10 @@ const REASON_KEYS := {SpellAuthority.REFUSED_LOCKED:"TOOL_LOCKED",SpellAuthority
 	SpellAuthority.REFUSED_ELEMENT:"SPELL_ELEMENT_REFUSED",SpellAuthority.REFUSED_COOLDOWN:"SPELL_COOLDOWN",
 	SpellAuthority.REFUSED_ENERGY:"TOOL_NO_ENERGY",PlayerCast.NO_CLIP:"SPELL_NO_ART",
 	PlayerCast.NOT_NOW:"SPELL_BUSY",Spell.UNREADY_LOADING:"SPELL_LOADING",Spell.UNREADY_IN_FLIGHT:"SPELL_ALL_FLYING"}
+## The sound of a refusal (user 2026-10-21: one per reason, rift energy that
+## does not catch; an empty pool keeps the rift tool's own).
+const REASON_SOUNDS := {SpellAuthority.REFUSED_ENERGY:&"sfx_rift_energy_empty",SpellAuthority.REFUSED_COOLDOWN:&"sfx_spl_refuse_cooldown",
+	PlayerCast.NOT_NOW:&"sfx_spl_refuse_busy",Spell.UNREADY_LOADING:&"sfx_spl_refuse_loading",Spell.UNREADY_IN_FLIGHT:&"sfx_spl_refuse_in_flight"}
 ## The phase the locked mode names.
 const MAGIC_PHASE := "A6"
 
@@ -116,16 +120,17 @@ func press() -> void:
 	toward.y = 0.0
 	if toward.length_squared()<0.01: toward = Vector3(1,0,0)
 	var why := blocked(spec.id)
-	if why.is_empty(): why = _reason(body().ready_for(spec,toward))
+	var code := ""
+	if why.is_empty(): code = body().ready_for(spec,toward)
 	# What it needs in the scene still loads, or is all in use.
-	if why.is_empty(): why = _reason(kind.unready(self,cast_element()))
+	if why.is_empty() and code.is_empty(): code = kind.unready(self,cast_element())
+	if why.is_empty(): why = _reason(code)
 	if not why.is_empty():
-		tool.say(why)
+		_refuse(why,code)
 		return
 	var decided := spells.begin(tool.actor(),spec.id,cast_element(),app.player.global_position,tool.target_point)
 	if not decided.ok:
-		tool.say(_reason(str(decided.reason)))
-		if str(decided.reason)==SpellAuthority.REFUSED_ENERGY and app.audio!=null: app.audio.play(&"sfx_rift_energy_empty")
+		_refuse(_reason(str(decided.reason)),str(decided.reason))
 		return
 	# The cast keeps what the authority resolved for it to its end.
 	kind = spells.kind_of(decided.cast)
@@ -306,6 +311,13 @@ func _release(_hand: String, kind: Spell, cast: Dictionary) -> void:
 		kind.ended(self,cast,Spell.End.DROPPED)
 		return
 	kind.release(self,cast,left.release)
+
+## Says why a cast was refused (`why`) and sounds its reason `code`.
+func _refuse(why: String, code: String) -> void:
+	tool.say(why)
+	var sound: StringName = REASON_SOUNDS.get(code,&"")
+	var audio: Variant = tool.app.get("audio") if tool.app!=null else null
+	if not sound.is_empty() and audio!=null: audio.play(sound)
 
 func _reason(code: String) -> String:
 	if code.is_empty(): return ""

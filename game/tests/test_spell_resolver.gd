@@ -10,7 +10,7 @@ extends SceneTree
 ##   * a cast keeps its snapshot to its end, no caster's values reach another's
 ##     cast or the shared behaviour, modifiers that break a bound refuse it;
 ##   * spell numbers in texts (SpellText); names per element; each refusal
-##     names its own reason.
+##     names its own reason and sounds it.
 
 const ACTOR := "local"
 const FRAME := 1.0/60.0
@@ -182,3 +182,10 @@ func _check_names_and_reasons() -> void:
 		"each refusal names its own reason")
 	check(DuskrootLocale.t("SPELL_LOADING")!=DuskrootLocale.t("SPELL_COOLDOWN") and DuskrootLocale.t("SPELL_BUSY")!=DuskrootLocale.t("SPELL_COOLDOWN"),
 		"loading and busy are no cooldown")
+	# Each reason sounds its own (user 2026-10-21: rift energy that does not catch).
+	var catalogue := SfxCatalogue.new()
+	var sounds: Array = RiftToolMagic.REASON_SOUNDS.values()
+	check(sounds.size()==5 and sounds.all(func(id: StringName) -> bool: return catalogue.has(id) and catalogue.stream(id)!=null),
+		"every refusal's sound is in the catalogue and plays")
+	check(RiftToolMagic.REASON_SOUNDS.has(Spell.UNREADY_LOADING) and RiftToolMagic.REASON_SOUNDS.has(Spell.UNREADY_IN_FLIGHT)
+		and RiftToolMagic.REASON_SOUNDS.has(PlayerCast.NOT_NOW) and RiftToolMagic.REASON_SOUNDS.has(SpellAuthority.REFUSED_COOLDOWN),"the four new reasons sound")
