@@ -1,0 +1,1 @@
+{"v":2,"resource":"cpu@AirvonChristian","mode":"exclusive","holder":"AirvonChristian--2d7512b8-f8ae-4c4e-91fe-f3dd0c9d4fe0","machine":"AirvonChristian","reason":"Creature package 7a: windowed A/B of the Ancients' look (tests/capture_ancient_look.gd), old AncientLook vs CreatureLook","acquiredAt":1792781252978,"updatedAt":1792781252978,"expiresAt":1792783052978}
