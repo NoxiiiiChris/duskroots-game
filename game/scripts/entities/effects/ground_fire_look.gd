@@ -57,6 +57,10 @@ func setup(effect: GroundEffect) -> void:
 			card.set_fire(&"seed",effect.segment.seed)
 	effect.add_child(card)
 
+## The card's shaders thin on the Riss-Sog (dr_fire_fx, sog_discards).
+func thins_on_sog() -> bool:
+	return true
+
 func present(effect: GroundEffect) -> void:
 	var shown := effect.spec.look
 	match str(shown.program):

@@ -1759,6 +1759,36 @@ tick presentation, the puddles' own lifetime, the probe quirk). Folded in:
   (night, embers; `GroundEffect` equal to the second old pass); the repeat
   was identical.
 
+### 11.6 Step 1: every ground effect with the views (2026-10-23)
+
+- **The user's answers** (AskUserQuestion): the Elementals' four effects go
+  whole with the cuts (the cave's cut, a home's cut, the tunnel's window) as
+  a creature does; on the Riss-Sog they keep their shaders' raster as their
+  owner does (the slag, without a shader of its own, still goes whole beyond
+  the middle); a light the views hide gives its place in the effects' light
+  budget up.
+- **As built:** the four specs `cutaway: true`.
+  `CutawayPieces.follow(node, ground, own_sog)`: a followed piece whose own
+  shaders thin it on the Riss-Sog goes whole by the cut only.
+  `GroundEffectLook.thins_on_sog()` tells it (the fire card's and the
+  piece's shaders: yes; the slag's picture: no); the follow comes after the
+  effect's begin, where its look exists (presentation only, no simulation
+  reads it). `EffectLights` gives a light without a render layer no place
+  (every light in its budget: the creatures' effects, their projectiles and
+  the spells; when the cut lifts, it lights again from the budget's next
+  decision, a frame later). The effects' lights on the Riss-Sog stay as their owner's.
+- **Proof:** the golden trace byte-identical to 6b's (`step1_a.txt` =
+  `new_2.txt`, 195821 lines). Tests: ground effect 94 (+30: each effect with
+  the cave's cut and beyond the Riss-Sog's middle, a hidden light's place),
+  cave view leftovers 66 (+3: a followed piece with its own raster),
+  elemental 98, elemental flame 62, spell bolt 69. Window A/B PASS, 60 shots:
+  the 36 with the views off and 12 with the Riss-Sog across each group
+  identical across the old classes, `GroundEffect` and the old classes again;
+  12 with the cave's cut over every other effect raised a level, the old
+  classes the same as themselves, `GroundEffect` without the Elementals'
+  raised effects and their light, the slag's unchanged (it went with the cut
+  before).
+
 ## 12. The sheet system: a release per export (2026-10-21)
 
 The user (2026-10-21): the mobs' move into the sheet system is to be

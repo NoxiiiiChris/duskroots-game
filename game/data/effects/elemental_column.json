@@ -9,5 +9,5 @@
 	"look": {"mode": "frames", "present": "tick", "clip": "column", "facing": "south", "glow": 1.0, "light_height": 0.9},
 	"light": {"index": "pose", "from": ["rise", 0], "to": ["stand", 1], "gains": [0.55, 0.7, 0.6, 0.75], "cycle": true, "before": 0.0, "after": 0.0},
 	"owner": "ends_with",
-	"cutaway": false
+	"cutaway": true
 }

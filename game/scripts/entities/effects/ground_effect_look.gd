@@ -10,3 +10,9 @@ func setup(_effect: GroundEffect) -> void:
 
 func present(_effect: GroundEffect) -> void:
 	pass
+
+## Whether its own shaders thin it on the Riss-Sog's raster (sog_discards),
+## as a creature's do: the views then hide it whole by their cut only
+## (CutawayPieces.follow, user 2026-10-23).
+func thins_on_sog() -> bool:
+	return false

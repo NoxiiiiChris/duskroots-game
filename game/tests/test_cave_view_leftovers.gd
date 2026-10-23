@@ -11,7 +11,8 @@ extends SceneTree
 ##     player's own and the shadow-only ones aside;
 ##   * CutawayPieces hides a creature whole while its ground is cut away (its
 ##     sun shadow too), holds its sun shadow back beyond the raster's middle,
-##     hides followed pieces (a find's sign, a damage number) and gives every
+##     hides followed pieces (a find's sign, a damage number; one whose own
+##     shaders thin it on the Riss-Sog by the cut only) and gives every
 ##     layer back once the views are off; its rule is the shaders' one;
 ##   * the cellar's half raster no longer ends the Riss-Sog's composition;
 ##   * an interact prompt draws over a rift gate's see-through overlay.
@@ -246,6 +247,24 @@ func _watcher() -> void:
 		var before := CutawayPieces._followed.size()
 		CutawayPieces.follow(number,target)
 		check(CutawayPieces._followed.size()==before,"a node followed again (a pooled projectile) is not listed twice")
+	# A followed piece whose own shaders thin it on the Riss-Sog (an
+	# Elemental's ground effect, user 2026-10-23) goes whole by the cut only.
+	var own := Sprite3D.new()
+	own.material_override = WorldPieces.material(null,false)
+	root.add_child(own)
+	own.global_position = Vector3(-20.0,2.0,-20.0)
+	CutawayPieces.follow(own,null,true)
+	var own_sog := Vector4(own.global_position.x-10.0,own.global_position.z,10.0-3.0,4.0)
+	_put(CutawayGlobals.RIFT_SOG,own_sog)
+	check(own.layers==1,"a followed piece with its own Riss-Sog raster stays beyond the band's middle")
+	_put(CutawayGlobals.CAVE_CUT,own.global_position.y-CUT_BELOW)
+	check(own.layers==0,"and goes whole with the cave's cut")
+	_all_off()
+	CutawayPieces.follow(own)
+	_put(CutawayGlobals.RIFT_SOG,own_sog)
+	check(own.layers==0,"followed again without its raster, it goes whole beyond the middle")
+	_all_off()
+	own.queue_free()
 	# A thrower freed in flight leaves its ground behind; a creature that left
 	# the group (dying) is still cut.
 	var thrower := Node3D.new()

@@ -13,7 +13,11 @@ extends SceneTree
 ##  - an effect that ends with its owner is gone with it (the column used to
 ##    fail every tick), one that outlives it stays;
 ##  - an effect's and a group's state as plain data: one group by one id,
-##    a stretch's segment as laid, its owner's id after the owner is gone.
+##    a stretch's segment as laid, its owner's id after the owner is gone;
+##  - every effect goes whole with the cave's cut; beyond the Riss-Sog's
+##    middle the slag goes whole and an Elemental's effects are left to their
+##    shaders' raster, as their owner (user 2026-10-23); a light the views
+##    hide gives its place in the effects' light budget up.
 ## Headless: Godot --headless --path game --script res://tests/test_ground_effect.gd
 
 const SPECS: Array[String] = ["elemental_ember","elemental_column","elemental_puddle","elemental_ground_fire","slag_puddle","slime_embers"]
@@ -25,6 +29,13 @@ const FOE_ID := "local"
 ## One physics step (s), and the steps until a slag's refresh is half through (0.25 s).
 const STEP := 1.0/60.0
 const REFRESH_TICKS := 15
+## Where the views' effects lie (m), a step apart, and the cave's cut above
+## and below their ground; the Riss-Sog far off (its middle long passed).
+const VIEWS_AT := Vector3(20.0,2.0,-6.0)
+const VIEWS_STEP_M := 1.5
+const CUT_ABOVE_M := 1.5
+const CUT_BELOW_M := 0.5
+const SOG_FAR := Vector4(-10.0,-6.0,10.0,4.0)
 
 ## A world's impacts that records each blow it is asked to deal.
 class StubImpacts extends WorldImpacts:
@@ -87,8 +98,8 @@ func _specs() -> void:
 	for spec_id: String in SPECS: check(GroundEffectSpec.of(spec_id)!=null,"the spec %s is read" % spec_id)
 	var ember := GroundEffectSpec.of("elemental_ember")
 	if ember!=null:
-		check(ember.clock_model==GroundEffectSpec.CLIP and ember.clip=="ember" and ember.beat_ms==100.0 and ember.ends_with_owner and not ember.follows_cutaway,
-			"an ember: the clip ember at 100 ms beats, gone with its owner, not with the cave cut")
+		check(ember.clock_model==GroundEffectSpec.CLIP and ember.clip=="ember" and ember.beat_ms==100.0 and ember.ends_with_owner and ember.follows_cutaway,
+			"an ember: the clip ember at 100 ms beats, gone with its owner, with the cave cut")
 		check(ember.events.size()==2 and ember.events[0].has("blow") and str(ember.events[1].get("leave",""))=="elemental_puddle","its burst strikes, then it leaves its puddle")
 		var burst: Dictionary = ember.events[0].blow
 		check(float(burst.values.reach)==0.9 and float(burst.values.damage)==24.0 and float(burst.values.push)==4.0 and float(burst.values.shake)==2.0 and str(burst.attack)=="ember",
@@ -293,6 +304,85 @@ func _owners() -> void:
 	for node: Node in [app,app.world_root,foe]: node.queue_free()
 	await process_frame
 
+## Every effect goes with the views (user 2026-10-23): whole by the cave's
+## cut, the slag also beyond the Riss-Sog's middle, an Elemental's effects
+## there left to their shaders' raster as their owner is; a light the views
+## hide gives its place in the budget up.
+func _views() -> void:
+	var app := StubApp.new()
+	app.world_root = Node3D.new()
+	foe = StubFoe.new()
+	app.player = foe
+	root.add_child(app)
+	root.add_child(app.world_root)
+	root.add_child(foe)
+	foe.global_position = Vector3(40.0,0.0,0.0)
+	var earth := ElementalActor.spawn(app,"earth",VIEWS_AT+Vector3(0.0,0.0,8.0),"south","medium","test@views_earth")
+	var flame := ElementalActor.spawn(app,"flame",VIEWS_AT+Vector3(0.0,0.0,12.0),"south","medium","test@views_flame")
+	var beetle := StubCreature.new("glutkaefer")
+	app.world_root.add_child(beetle)
+	check(earth!=null and flame!=null,"two Elementals to leave effects in the views")
+	if earth==null or flame==null: return
+	var at := func(step: int) -> Vector3: return VIEWS_AT+Vector3(VIEWS_STEP_M*float(step),0.0,0.0)
+	var effects := {
+		"elemental_column":GroundEffect.leave(earth,"elemental_column",at.call(0)),
+		"elemental_ember":GroundEffect.leave(flame,"elemental_ember",at.call(1)),
+		"elemental_ground_fire":GroundEffect.leave(flame,"elemental_ground_fire",at.call(2),{GroundEffect.GROUP:GroundEffectGroup.new(),GroundEffect.FROM:at.call(2)-Vector3(0.8,0.0,0.0)}),
+		"elemental_puddle":GroundEffect._place(flame,GroundEffectSpec.of("elemental_puddle"),at.call(3),{}),
+		"slag_puddle":GroundEffect.leave(beetle,"slag_puddle",at.call(4)),
+	}
+	for spec_id: String in effects: check(effects[spec_id]!=null,"%s is placed for the views" % spec_id)
+	if effects.values().has(null): return
+	_views_put(CutawayGlobals.CAVE_CUT,VIEWS_AT.y+CUT_ABOVE_M)
+	for spec_id: String in effects: check(_drawn(effects[spec_id],true),"%s shows while its ground is below the cave's cut" % spec_id)
+	_views_put(CutawayGlobals.CAVE_CUT,VIEWS_AT.y-CUT_BELOW_M)
+	for spec_id: String in effects: check(_drawn(effects[spec_id],false),"%s goes whole while its ground is above the cave's cut" % spec_id)
+	_views_off()
+	for spec_id: String in effects: check(_drawn(effects[spec_id],true),"%s comes back with the views off" % spec_id)
+	_views_put(CutawayGlobals.RIFT_SOG,SOG_FAR)
+	check(CutawayPieces.sog_beyond(VIEWS_AT)>=CutawayPieces.HALF,"the effects lie beyond the Riss-Sog's middle")
+	for spec_id: String in effects:
+		var own := (effects[spec_id] as GroundEffect).look.thins_on_sog()
+		check(own==spec_id.begins_with("elemental_") and _drawn(effects[spec_id],own),
+			"beyond the Riss-Sog's middle %s %s" % [spec_id,"is left to its shaders' raster" if own else "goes whole"])
+	_views_off()
+	# A light the views hide (no render layer) lights nothing and gives its place up.
+	var lights: Array[OmniLight3D] = []
+	for index in range(EffectLights.MAX_LIGHTS+1):
+		var light := OmniLight3D.new()
+		app.world_root.add_child(light)
+		EffectLights.want(light,1.0)
+		lights.append(light)
+	var budget := EffectLights.new()
+	budget._process(0.0)
+	check(not lights[0].visible and lights.slice(1).all(func(light: OmniLight3D) -> bool: return light.visible),"the oldest of seven lights waits dark")
+	CutawayPieces.follow(lights[EffectLights.MAX_LIGHTS])
+	lights[EffectLights.MAX_LIGHTS].global_position = VIEWS_AT
+	_views_put(CutawayGlobals.CAVE_CUT,VIEWS_AT.y-CUT_BELOW_M)
+	budget._process(0.0)
+	check(lights[EffectLights.MAX_LIGHTS].layers==0 and not lights[EffectLights.MAX_LIGHTS].visible and lights[0].visible,
+		"a light the cave's cut hides gives its place to the one waiting")
+	_views_off()
+	budget._process(0.0)
+	check(lights[EffectLights.MAX_LIGHTS].visible and not lights[0].visible,"with the views off it takes its place back")
+	budget.free()
+	for node: Node in [app,app.world_root,foe]: node.queue_free()
+	await process_frame
+
+func _views_put(name: StringName, value: Variant) -> void:
+	CutawayGlobals.put(name,value)
+	CutawayPieces.tick()
+
+func _views_off() -> void:
+	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)
+	CutawayGlobals.put(CutawayGlobals.RIFT_SOG,Vector4.ZERO)
+	CutawayPieces.tick()
+
+## Whether everything `effect` draws is on a render layer (`shown`) or on none.
+func _drawn(effect: GroundEffect, shown: bool) -> bool:
+	var drawn := effect.find_children("*","VisualInstance3D",true,false)
+	return not drawn.is_empty() and drawn.all(func(node: Node) -> bool: return ((node as VisualInstance3D).layers!=0)==shown)
+
 ## `ticks` physics steps of `effect`, by hand.
 func _step(effect: GroundEffect, ticks: int) -> void:
 	for tick in range(ticks):
@@ -304,5 +394,6 @@ func run() -> void:
 	await _slag()
 	_seeds()
 	await _owners()
+	await _views()
 	print("GROUND EFFECT: %d checks, %d failures" % [checks,failures])
 	quit(0 if failures==0 else 1)

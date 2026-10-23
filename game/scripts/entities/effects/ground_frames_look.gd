@@ -12,6 +12,10 @@ func setup(effect: GroundEffect) -> void:
 	piece.light_height = float(effect.spec.look.light_height)
 	effect.add_child(piece)
 
+## The piece's shaders are its owner's (CreatureLook): they thin on the Riss-Sog.
+func thins_on_sog() -> bool:
+	return true
+
 func present(effect: GroundEffect) -> void:
 	var shown := effect.spec.look
 	piece.show_part(effect.global_position,0.0,"",str(shown.clip),str(shown.facing),effect.pose,float(shown.glow),effect.light_gain())

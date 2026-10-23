@@ -76,9 +76,11 @@ static func _place(by: Creature, effect_spec: GroundEffectSpec, at: Vector3, opt
 	effect._configure(by,effect_spec,at,options)
 	# Placed before it enters, like every spawn (ActorContact.enter).
 	ActorContact.enter(by.get_parent() as Node3D,effect,at)
-	# It goes whole with the cave view and the Riss-Sog where its spec says so.
-	if effect_spec.follows_cutaway: CutawayPieces.follow(effect)
 	effect._begin(options)
+	# It goes whole with the cave view and the Riss-Sog where its spec says so;
+	# a look whose shaders thin it on the Riss-Sog keeps that raster (user
+	# 2026-10-23: like a creature).
+	if effect_spec.follows_cutaway: CutawayPieces.follow(effect,null,effect.look.thins_on_sog())
 	return effect
 
 static func _refuse(by: Creature, spec_id: String, why: String) -> void:

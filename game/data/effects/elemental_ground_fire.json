@@ -7,5 +7,5 @@
 	"look": {"mode": "fire", "program": "trail", "present": "tick", "light_height": 0.4, "rect": [-0.9, -0.7, 1.8, 2.1], "wall_texels": 85.0},
 	"light": {"index": "beat", "gains": [0.45, 0.6, 0.5, 0.65], "cycle": true, "dark_ending": true, "share": {"every": 3, "slot": 1, "range": 1.5}},
 	"owner": "ends_with",
-	"cutaway": false
+	"cutaway": true
 }

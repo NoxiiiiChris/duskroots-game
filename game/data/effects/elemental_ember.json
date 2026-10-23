@@ -11,5 +11,5 @@
 		"mark_rect": [-1.0, -0.75, 2.0, 1.5], "fall_rect": [-1.0, -0.75, 2.0, 4.9], "burst_rect": [-1.6, -0.8, 3.2, 3.1]},
 	"light": {"index": "pose_since", "from": ["burst", 0], "gains": [1.0, 0.7, 0.4, 0.2], "cycle": false, "before": 0.25, "after": 0.0},
 	"owner": "ends_with",
-	"cutaway": false
+	"cutaway": true
 }
