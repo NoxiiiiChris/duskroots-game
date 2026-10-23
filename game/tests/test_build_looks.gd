@@ -165,10 +165,8 @@ func _pieces() -> void:
 	pieces.view = presenter
 	var holder := Node3D.new()
 	root.add_child(holder)
-	var body := StaticBody3D.new()
-	holder.add_child(body)
 	var base := Vector3(TerrainEdits.COLUMN_METRES,float(PIECE_LEVEL)*TerrainEdits.STEP_METRES,TerrainEdits.COLUMN_METRES)
-	pieces._core(holder,body,_value("core",{"stage":2,"paid":{},"distrust":[]}),base)
+	pieces._core(holder,_value("core",{"stage":2,"paid":{},"distrust":[]}),base)
 	pieces._echo(holder,_value("echo",{"matter":{"stone":3}}),base)
 	for name: String in ["Core","Echo"]:
 		var node := holder.get_node(name) as Node3D

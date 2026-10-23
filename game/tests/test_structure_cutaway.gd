@@ -8,11 +8,14 @@ extends SceneTree
 ##     over the ground in front of it; doors in its camera-side walls clip
 ##     like a room's; nothing is left for a raster (no cutaway_fade);
 ##   * hides (the rift tool's rays) agrees with cut_top;
+##   * a solid piece on the ground cut in front of a cellar keeps its
+##     collision, only its look goes (Codex 2026-10-23);
 ##   * the caps follow the ground with its hollows (caps_of): a room on open
 ##     ground is crowned where its walls rise over the cut; a room in a
 ##     tunnel under rock, whose cut lies in the hollow's air, gets no crown
 ##     over its floor, only its rock walls and the ground cut in front of it
 ##     (Codex 2026-10-21), and faces only where both columns stand solid;
+##     a terrain swap under an open cut rebuilds them (Codex 2026-10-23);
 ##   * the depth view's band and the tunnel view's window hide with a hard
 ##     edge (DepthCutaway.band_hides, the shaders' rule).
 
@@ -30,6 +33,9 @@ const LAND := 40
 const WALL_RISE := 10
 const TUNNEL_CEILING := 30
 const GROUND_MARGIN := 20
+## Chunks past a cut's last one where a terrain swap leaves its caps
+## (StructureCutaway.chunks_of reaches one chunk round the cut).
+const BEYOND_CHUNKS := 2
 const SEED := "1"
 
 var checks := 0
@@ -47,7 +53,9 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	_room()
 	_cellar()
+	_pieces()
 	_caps()
+	_caps_follow()
 	_views()
 	print("STRUCTURE CUTAWAY TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
@@ -112,6 +120,44 @@ func _cellar() -> void:
 	check(is_equal_approx(row.w,(HIGH.y+2)*column+StructureCutaway.EDGE),"the corner strip stays one wall wide (the cut beside the reach stays whole)")
 	cutaway.free()
 
+## Every solid piece standing on the ground cut in front of a cellar keeps
+## its collision: the cut hides its look only (Codex 2026-10-23: a chest
+## there lost its body, and mobs walked through it while the player stood
+## in the cellar).
+func _pieces() -> void:
+	var presenter := StructurePresenter.new()
+	var cutaway := StructureCutaway.new()
+	presenter.cutaway = cutaway
+	cutaway.view = presenter
+	var pieces := StructurePieces.new()
+	pieces.view = presenter
+	var reach := StructureCutaway.cellar_reach(CELLAR_DEPTH)
+	var front := HIGH+Vector2i.ONE*(1+reach)
+	var level := FLOOR+CELLAR_DEPTH
+	var layer := StructureLayer.new()
+	for value: Dictionary in [_piece("fence",front,level,{}),_piece("chest",front,level,{}),_piece("core",front,level,{"stage":1,"paid":{},"distrust":[]}),
+			_piece("stairs",front,level,{"rise":4}),_piece("table",front,level,{}),_piece("lantern",front,level,{})]:
+		var shapes: Array[int] = []
+		var drawn: Array[int] = []
+		for area: Dictionary in [_area(reach),{}]:
+			cutaway.cut = area
+			var holder := Node3D.new()
+			var body := StaticBody3D.new()
+			holder.add_child(body)
+			var boxes := StructureBoxes.new()
+			pieces.build(holder,body,boxes,value,layer)
+			shapes.append(body.get_child_count())
+			drawn.append(holder.get_child_count()-1+boxes.surfaces.size())
+			holder.free()
+		check(shapes[0]>0 and shapes[0]==shapes[1],"a %s in the cut in front of a cellar keeps its collision: %s" % [value.kind,shapes])
+		check(drawn[0]==0 and drawn[1]>0,"and only its look goes with the cut: %s" % [drawn])
+	cutaway.free()
+	presenter.free()
+
+## A piece's value as the structure layer holds it.
+static func _piece(kind: String, column: Vector2i, level: int, data: Dictionary) -> Dictionary:
+	return {"id":"%s:%d:%d:%d" % [kind,column.x,level,column.y],"kind":kind,"column":column,"level":level,"rot":0,"owner":"tester","data":data}
+
 ## A terrain authority over `columns` (column -> height) with `spans`
 ## (column -> hollow [floor, ceiling]) laid straight into its stores.
 static func _space(columns: Dictionary, spans: Dictionary) -> BuildSpace:
@@ -172,6 +218,51 @@ func _caps() -> void:
 		if column==Vector2i(LOW.x,LOW.y+1) and face.side==Vector2i(-1,0) and int(face.bottom)==TUNNEL_CEILING and int(face.top)==LAND: over_hollow = true
 	check(not plan.faces.is_empty() and bare,"faces stand only where both columns are solid above the cut")
 	check(over_hollow,"the far wall shows a face where the hidden rock over the hollow met it")
+
+## The caps follow the ground under an open cut: a pit dug in front of a
+## cellar takes its crown away once the terrain swaps the pit in, a swap
+## beyond the cut's chunks leaves the caps as they are (Codex 2026-10-23:
+## the crown stood on in the pit's air).
+func _caps_follow() -> void:
+	var world := GeneratedWorld.new()
+	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var authority := TerrainEditAuthority.create(world.edits,TerrainNaturalField.create(generator))
+	var ground := _ground(LAND,FLOOR)
+	for column: Vector2i in ground: authority.edits.set_column(column,Vector3i(int(ground[column]),TerrainEdits.HARD,TerrainEdits.NO_WATER),1)
+	world.authority = authority
+	world.builds = StructureAuthority.create(world.structures,authority)
+	var presenter := StructurePresenter.new()
+	presenter.world = world
+	var cutaway := StructureCutaway.new()
+	cutaway.view = presenter
+	presenter.cutaway = cutaway
+	cutaway.set_room({"low":LOW,"high":HIGH,"floor":FLOOR})
+	var front := HIGH+Vector2i.ONE*(1+int(cutaway.cut.get("reach",0)))
+	var top := float(FLOOR+StructureCutaway.CUT_STEPS)*TerrainEdits.STEP_METRES
+	var before := cutaway._caps
+	check(before!=null and _crown_at(before,front,top),"the land cut in front of the cellar is crowned")
+	authority.edits.set_column(front,Vector3i(FLOOR,TerrainEdits.HARD,TerrainEdits.NO_WATER),2)
+	cutaway.ground_swapped(StructureLayer.chunk_of(front)+Vector2i.ONE*BEYOND_CHUNKS)
+	check(cutaway._caps==before,"a swap beyond the cut's chunks leaves its caps")
+	cutaway.ground_swapped(StructureLayer.chunk_of(front))
+	check(cutaway._caps!=null and cutaway._caps!=before and not _crown_at(cutaway._caps,front,top),"the pit's swap takes its crown away")
+	cutaway.set_room({})
+	check(cutaway._caps==null,"and the caps go with the cut")
+	cutaway.free()
+	presenter.free()
+	world.builds.release()
+	world.free()
+
+## Whether `caps` crown a column at height `y`: its centre vertex, facing up.
+static func _crown_at(caps: MeshInstance3D, column: Vector2i, y: float) -> bool:
+	var centre := Vector3((column.x+0.5)*TerrainEdits.COLUMN_METRES,y,(column.y+0.5)*TerrainEdits.COLUMN_METRES)
+	for surface in range(caps.mesh.get_surface_count()):
+		var arrays := caps.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for index in range(points.size()):
+			if normals[index].y>0.5 and points[index].distance_to(centre)<HAIR*2.0: return true
+	return false
 
 func _views() -> void:
 	var floor := 0.0

@@ -223,6 +223,14 @@ func set_room(room: Dictionary) -> void:
 	else: _build_caps(next)
 	for chunk: Vector2i in touched: view.rebuild_if_resident(chunk)
 
+## The terrain swapped in new ground for the structure chunk `chunk` (an
+## edit, an undo, its hollows): the caps follow the ground under the cut,
+## rebuilt with the chunk's new mesh (Codex 2026-10-23: a pit dug in front
+## of an open cellar left its crown standing in the air).
+func ground_swapped(chunk: Vector2i) -> void:
+	if cut.is_empty() or not chunks_of(cut).has(chunk): return
+	_build_caps(cut)
+
 ## Columns of ground cut in front of a cellar `depth` steps deep, on each
 ## axis: as far as the view ray from its floor runs toward the camera while
 ## rising so high (it rises one column per column across and along), at most
