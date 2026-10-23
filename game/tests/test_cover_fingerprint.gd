@@ -17,7 +17,7 @@ const SETTLE_FRAMES := 30
 ## Places are compared on this grid (units per metre).
 const SNAP := 1000.0
 const TINT_STEPS := 255.0
-const EXPECTED := "4d0d2a8c897abd6b"
+const EXPECTED := "1b0b49a1ba368118"
 
 var checks := 0
 var failures := 0
@@ -81,10 +81,11 @@ func _signatures() -> void:
 		if layered.is_empty() and GroundCover.has_layer(texture_set): layered = texture_set
 	check(not tufted.is_empty() and not layered.is_empty(),"the styles hold a tufted set and a layered one")
 	var size := GroundCoverField.QUADRANT_METRES
-	var n := int(size)+2*int(GroundCover.GRID_PAD)+1
-	var grid := PackedFloat32Array()
-	grid.resize(n*n)
-	grid.fill(1.0)
+	var nodes := GroundCover.grid_nodes(size)
+	var heights := PackedFloat32Array()
+	heights.resize(nodes*nodes)
+	heights.fill(1.0)
+	var grid := {"heights":heights,"nodes":nodes,"first":-Vector2.ONE*GroundCover.GRID_PAD,"step":GroundCover.GRID_STEP}
 	var cells := []
 	var bare := []
 	for index in range(16):
@@ -92,16 +93,26 @@ func _signatures() -> void:
 		bare.append(null)
 	var base := {"grid":grid,"near":[],"paving":[],"cells":cells,"pools":[],"bare_cells":bare}
 	var plain := GroundCoverInputs.signature(size,base)
+	var inside := GroundCover.inner_nodes(size)
+	var low := inside.x
+	var high := inside.x+inside.y-1
+	var rim_heights := heights.duplicate()
+	# The ring of nodes just outside the quadrant (tufts there read their own).
+	rim_heights[(low-1)*nodes+low-1] = NAN
+	rim_heights[(high+1)*nodes+high] = NAN
 	var rim_grid := grid.duplicate()
-	rim_grid[0] = NAN
+	rim_grid["heights"] = rim_heights
 	var rim := base.duplicate()
 	rim["grid"] = rim_grid
 	check(GroundCoverInputs.signature(size,rim)==plain,"tufts: the grid's padded rim is no part of the signature")
-	var inner_grid := grid.duplicate()
-	inner_grid[n+1] = 2.0
-	var inner := base.duplicate()
-	inner["grid"] = inner_grid
-	check(GroundCoverInputs.signature(size,inner)!=plain,"the ground inside the quadrant is part of it")
+	for corner: Vector2i in [Vector2i(low,low),Vector2i(high,high)]:
+		var inner_heights := heights.duplicate()
+		inner_heights[corner.y*nodes+corner.x] = 2.0
+		var inner_grid := grid.duplicate()
+		inner_grid["heights"] = inner_heights
+		var inner := base.duplicate()
+		inner["grid"] = inner_grid
+		check(GroundCoverInputs.signature(size,inner)!=plain,"the ground inside the quadrant is part of it (node %s)" % corner)
 	var pooled := base.duplicate()
 	pooled["pools"] = [{"x":3.0,"z":4.0,"radius":1.5,"kind":"pond"}]
 	check(GroundCoverInputs.signature(size,pooled)!=plain,"a neighbour's pool is part of it")

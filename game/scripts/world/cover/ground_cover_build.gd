@@ -8,9 +8,10 @@ extends RefCounted
 ##     a layer's surface, from the plan alone;
 ##   * finish (main thread): the nodes.
 ## What does not change per tuft is looked up once in the plan: the 2 m
-## ground cells (covered set, tint), the chunk's edited columns, and the
-## props near the quadrant sorted into 1 m buckets, so each tuft tests only
-## the few props reaching its bucket.
+## ground cells (covered set, tint), the chunk's edited columns, the props
+## near the quadrant sorted into 1 m buckets, so each tuft tests only the
+## few props reaching its bucket, and the height grid's nodes on untouched
+## columns (tufts root by them, never by a dug floor or a raised top).
 ##
 ## A quadrant with structures or paving in reach is grown on the main thread
 ## (`threaded` false): their lookups read the live structure layer.
@@ -58,7 +59,9 @@ static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 	for cz in range(first.y,last.y+1):
 		for cx in range(first.x,last.x+1):
 			if world.ground.liquid_at(Vector2i(cx,cz))!=null: liquid[Vector2i(cx,cz)] = true
-	return {"origin":origin,"size":size,"offset":offset,"grid":read.grid,"from":from,"stands":stands,"paving":paving,
+	var ground: Dictionary = read.grid
+	return {"origin":origin,"size":size,"offset":offset,"grid":ground,"stands":stands,"paving":paving,
+		"support":GroundCover.node_support(ground,func(column: Vector2i) -> bool: return not world.edits.has_column(column)),
 		"buckets":GroundCoverProps.buckets(origin-Vector2(offset.x,offset.z),size,GroundCoverProps.solids(near,body,world.props)+paving,stands,GroundCoverProps.contacts(near,body)),
 		"cells":cells,"edited":((world.edits.chunks.get(chunk,{}) as Dictionary).get("columns",{}) as Dictionary).duplicate(),
 		"edited_base":chunk*TerrainEdits.CHUNK_COLUMNS,"structures":world.structures,"built":built,"present":present,
@@ -73,9 +76,8 @@ static func grow(plan: Dictionary) -> Dictionary:
 	var origin: Vector2 = plan.origin
 	var size: float = plan.size
 	var offset: Vector3 = plan.offset
-	var grid: PackedFloat32Array = plan.grid
-	var n := int(size+2.0*GroundCover.GRID_PAD)+1
-	var from: Vector2 = plan.from
+	var ground: Dictionary = plan.grid
+	var support: PackedByteArray = plan.support
 	var stands: Array = plan.stands
 	var paving: Array = plan.paving
 	var buckets: Array = plan.buckets
@@ -98,7 +100,7 @@ static func grow(plan: Dictionary) -> Dictionary:
 		if GroundCover.has_layer(texture_set):
 			# A continuous layer (snow, sand) under or instead of the tufts.
 			var blocked := Callable() if built.is_empty() and paving.is_empty() else func(x: float, z: float, y: float) -> bool: return GroundCover._blocks(structures,built,x,z,y,reach) or GroundCoverProps.inside_solid(paving,Vector3(x-offset.x,0.0,z-offset.z),GroundCoverLayer.STEP)
-			var surface: Variant = GroundCoverLayer.surface(style,origin,size,{"grid":grid,"n":n,"from":from},plan.covered[texture_set],blocked)
+			var surface: Variant = GroundCoverLayer.surface(style,origin,size,ground,plan.covered[texture_set],blocked)
 			if surface!=null: layers[texture_set] = surface
 		if not GroundCover.has_tufts(texture_set): continue
 		var spacing: float = style.spacing
@@ -135,13 +137,13 @@ static func grow(plan: Dictionary) -> Dictionary:
 				var column := TerrainEdits.column_at(x,z)
 				if GroundCoverClear.in_pool(pools,x,z) or liquid.has(column): continue
 				if not edited.is_empty() and edited.has(column-edited_base): continue
-				var y := GroundCover.height_at(grid,n,x-from.x,z-from.y)
+				var y := GroundCover.height_in(ground,origin,size,x,z,support)
 				if is_nan(y): continue
 				if GroundCover._blocks(structures,built,x,z,y,reach): continue
 				if TerrainRifts.clears(rifts,x,z): continue
 				# Rooted on a layer's surface (sand), not under it (the prop
 				# tests below use x and z only).
-				if layers.has(texture_set): y += GroundCoverLayer.depth_at(layers[texture_set],x,z)
+				if layers.has(texture_set): y = GroundCoverLayer.top_at(layers[texture_set],x,z,y)
 				var local := Vector3(x-offset.x,y-offset.y,z-offset.z)
 				var bucket: Array = buckets[GroundCoverProps.bucket_of(origin,size,x,z)]
 				if GroundCoverProps.inside_solid(bucket[0],local): continue
@@ -197,10 +199,10 @@ static func grow(plan: Dictionary) -> Dictionary:
 			var column := TerrainEdits.column_at(world_at.x,world_at.z)
 			if liquid.has(column): continue
 			if not edited.is_empty() and edited.has(column-edited_base): continue
-			var y := GroundCover.height_at(grid,n,world_at.x-from.x,world_at.z-from.y)
+			var y := GroundCover.height_in(ground,origin,size,world_at.x,world_at.z,support)
 			if is_nan(y): continue
 			if GroundCover._blocks(structures,built,world_at.x,world_at.z,y,GroundCover.cover_height(cell[0])) or GroundCoverProps.inside_solid(paving,local): continue
-			if layers.has(cell[0]): y += GroundCoverLayer.depth_at(layers[cell[0]],world_at.x,world_at.z)
+			if layers.has(cell[0]): y = GroundCoverLayer.top_at(layers[cell[0]],world_at.x,world_at.z,y)
 			local.y = y-offset.y
 			var pick := GroundCover._hash(index,roundi(world_at.x*8.0),roundi(world_at.z*8.0))
 			var variant := int(pick*GroundCover.SHORT_VARIANTS) if bool(stand.low) else GroundCover.SHORT_VARIANTS/2+int(pick*GroundCover.SHORT_VARIANTS)

@@ -11,10 +11,12 @@ extends SceneTree
 ## another covered set, ground tiles included (a biome the world does not
 ## generate yet, e.g. magic on grass). COVER_NIGHT=1 adds a close-up at night,
 ## COVER_DROP=1 a shot just after the player lands from a fall.
+## COVER_DIG=1 first digs PITS beside the player through the real edit
+## authority (a layer must follow the dug ground, not float over it).
 ## Usage: COVER_BIOME=swamp [COVER_LOOKS=/path/looks.json] [COVER_POND=1]
-##   [COVER_AS=magic] [COVER_NIGHT=1] [COVER_DROP=1]
+##   [COVER_AS=magic] [COVER_NIGHT=1] [COVER_DROP=1] [COVER_DIG=1]
 ##   Godot --path game --script res://tests/capture_cover_looks.gd
-## Writes artifacts/cover-looks/<set>[_pond]_<look>_<zoom|night>.png
+## Writes artifacts/cover-looks/<set>[_pond][_dug]_<look>_<zoom|night>.png
 ## (1280x800; <set> is the stand-in when COVER_AS is given).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
@@ -31,6 +33,18 @@ const DROP_FRAMES := 120
 const LANDED_SECONDS := 0.15
 const NOON := 720
 const NIGHT := 1380
+## COVER_DIG=1: pits left of the player (clear of what stands round it),
+## [screen offset of the first column (m: right, toward the camera),
+## columns across and down, steps deep, style]: a deep pit, a lone deep
+## column and a shallow soft dent.
+const PITS := [
+	[Vector2(-6.0,-1.2),Vector2i(3,3),4,"hard"],
+	[Vector2(-3.4,-1.6),Vector2i(1,1),2,"hard"],
+	[Vector2(-4.2,0.8),Vector2i(2,2),1,"soft"],
+]
+const DIG_ENERGY := 100.0
+const DIG_FRAMES := 600
+var serial := 0
 
 var app: Node
 var world: GeneratedWorld
@@ -75,6 +89,8 @@ func run() -> void:
 		return
 	if pond: await CoverSpot.go(self,app,spot)
 	while not world.jobs_idle(): await process_frame
+	var dug := OS.get_environment("COVER_DIG")=="1"
+	if dug: await _dig(spot)
 	if not stand_in.is_empty(): CoverSpot.show_as(root,TerrainPresenter.SURFACES[biome][0],stand_in)
 	for look: String in looks:
 		# Creatures stand still in the cover (and never hunt the player away).
@@ -114,7 +130,7 @@ func run() -> void:
 			app.camera.size = zoom
 			for i in range(SETTLE_FRAMES): await process_frame
 			await RenderingServer.frame_post_draw
-			var file := "%s/%s%s_%s_%d.png" % [directory,texture_set,"_pond" if pond else "",look,roundi(zoom)]
+			var file := "%s/%s%s%s_%s_%d.png" % [directory,texture_set,"_pond" if pond else "","_dug" if dug else "",look,roundi(zoom)]
 			root.get_texture().get_image().save_png(file)
 			print("Captured ",file)
 		if OS.get_environment("COVER_NIGHT")=="1":
@@ -127,6 +143,29 @@ func run() -> void:
 			app.session.world.state.minute = NOON
 	GroundCover.try_look(texture_set,{})
 	quit(0)
+
+## Digs PITS before `spot` as the rift tool sends them (one stroke each),
+## each from the ground at its first column down, and waits for the swap.
+func _dig(spot: Vector3) -> void:
+	for pit: Array in PITS:
+		var offset: Vector2 = pit[0]
+		var corner := Vector3(spot)+CardinalFacing.screen_to_world(offset)
+		var first := TerrainEdits.column_at(corner.x,corner.z)
+		var hit := world.terrain_ray((first.x+0.5)*TerrainEdits.COLUMN_METRES,(first.y+0.5)*TerrainEdits.COLUMN_METRES)
+		if hit.is_empty(): continue
+		var level := roundi(hit.position.y/TerrainEdits.STEP_METRES)-int(pit[2])
+		var targets := []
+		var span: Vector2i = pit[1]
+		for dz in range(span.y):
+			for dx in range(span.x): targets.append([first.x+dx,first.y+dz,level])
+		app.session.world.player_vitals("local").rift_energy = DIG_ENERGY
+		serial += 1
+		var result := world.submit_edit({"intent_id":"cover-looks:%d" % serial,"actor":"local","op":"set","center":[first.x,first.y],"size":1,
+			"style":pit[3],"base_revision":world.authority.revision(),"targets":targets,"fit":"cut"})
+		print("pit %s at %s: %s %s, %d columns" % [span,first,result.ok,result.reason,(result.changed as Array).size()])
+		for i in range(DIG_FRAMES):
+			await process_frame
+			if world.edits_settled() and world.jobs_idle(): break
 
 ## A look from JSON: the cell back to a Vector2i, shader lists to vectors.
 func _style(entry: Dictionary) -> Dictionary:

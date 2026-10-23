@@ -15,8 +15,9 @@ extends RefCounted
 ## (GroundCoverLayer) instead; one with a layer and tufts (desert) roots its
 ## tufts on the layer's surface.
 ##
-## Heights come from a 1 m ray grid over the chunk; tufts skip water, ponds
-## and puddles, edited columns (they show the biome's bare material), steep
+## Heights come from one ray per 0.5 m terrain column (heights); tufts skip
+## water, ponds and puddles, edited columns (they show the biome's bare
+## material) and root by the untouched columns' ground beside them, steep
 ## spots (terrace edges), a style's free ground texels (the swamp's wet
 ## patches), its clearings (user 2026-09-29: free spots, grown naturally),
 ## the tops' bare ground and the ground in front of a pool a tuft would hide
@@ -65,10 +66,17 @@ const STRAY_SALT := 67
 ## lone pebble (GroundCoverAtlas PEBBLE_ALONE_PX).
 const STRAY_VARIANT := SHORT_VARIANTS-1
 const SHORT_PATCH_SALT := 73
-## The height grid's margin round a quadrant (m).
-const GRID_PAD := 1.0
-## A 1 m height cell steeper than this carries no tufts (terrace edges).
+## The height grid (heights, 2026-10-23: a 1 m grid ran over the 0.5 m dug
+## columns, so layers floated over them): one node per terrain column, at
+## its centre, GRID_STEP apart; its outermost nodes lie GRID_PAD past the
+## quadrant, round the layer's padded grid (GroundCoverLayer.REACH).
+const GRID_STEP := TerrainEdits.COLUMN_METRES
+const GRID_PAD := 1.25
+## A height cell (between four nodes) rising more than this carries no
+## cover (terrace edges).
 const MAX_RISE := 0.3
+## Below this summed weight a supported lookup (height_at) has no ground.
+const SUPPORT_EPSILON := 0.0001
 const NAME := "GroundCover"
 ## Generator cells of streams carry this key (A4.7 terrain session).
 const STREAM_KEY := "stream"
@@ -214,18 +222,42 @@ static func _hash_bits(x: int, y: int, z: int = 11) -> int:
 	h = ((h ^ (h >> 13))*1274126177) & 0xFFFFFFFF
 	return (h ^ (h >> 16)) & 0xFFFFFF
 
-## Heights on a 1 m grid over one chunk quadrant (world metres), from rays
-## that hit terrain ground (this chunk or, on its border, the neighbour's).
-## NAN where nothing was hit.
-static func heights(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float) -> PackedFloat32Array:
-	var n := int(size)+1
+## The height grid of the quadrant at `origin`: {heights, nodes, first,
+## step}, `nodes` x `nodes` column centres `step` apart from `first` (the
+## outermost, GRID_PAD past the quadrant), so spacing and size travel with
+## the heights. From rays that hit terrain ground (this chunk or, past its
+## border, the neighbour's); NAN where nothing was hit.
+static func heights(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float) -> Dictionary:
+	var nodes := grid_nodes(size)
+	var first := origin-Vector2.ONE*GRID_PAD
 	var result := PackedFloat32Array()
-	result.resize(n*n)
-	for j in range(n):
-		for i in range(n):
-			var hit := world.terrain_ray(origin.x+i,origin.y+j)
+	result.resize(nodes*nodes)
+	for j in range(nodes):
+		for i in range(nodes):
+			var hit := world.terrain_ray(first.x+i*GRID_STEP,first.y+j*GRID_STEP)
 			var ground: bool = not hit.is_empty() and (hit.collider==body or (hit.collider as Node).has_meta("chunk_key"))
-			result[j*n+i] = hit.position.y if ground else NAN
+			result[j*nodes+i] = hit.position.y if ground else NAN
+	return {"heights":result,"nodes":nodes,"first":first,"step":GRID_STEP}
+
+## Nodes per side of the height grid of a quadrant of `size` m.
+static func grid_nodes(size: float) -> int:
+	return roundi((size+2.0*GRID_PAD)/GRID_STEP)+1
+
+## The nodes of the height grid inside a quadrant of `size` m: the index of
+## the first one and how many lie across it.
+static func inner_nodes(size: float) -> Vector2i:
+	return Vector2i(roundi((GRID_PAD+GRID_STEP*0.5)/GRID_STEP),roundi(size/GRID_STEP))
+
+## A byte per node of the height grid `ground`: 1 where `holds` (a
+## Callable(column) -> bool) says the node's column holds the cover.
+static func node_support(ground: Dictionary, holds: Callable) -> PackedByteArray:
+	var nodes: int = ground.nodes
+	var first: Vector2 = ground.first
+	var step: float = ground.step
+	var result := PackedByteArray()
+	result.resize(nodes*nodes)
+	for j in range(nodes):
+		for i in range(nodes): result[j*nodes+i] = 1 if bool(holds.call(TerrainEdits.column_at(first.x+i*step,first.y+j*step))) else 0
 	return result
 
 ## Builds the cover for one quadrant of a chunk (a child of the chunk body,
@@ -295,15 +327,15 @@ static func _cell_at(cells: Array, origin: Vector2, size: float, x: float, z: fl
 	var count := int(ceilf(size/2.0))
 	return cells[clampi(floori((z-origin.y)/2.0),0,count-1)*count+clampi(floori((x-origin.x)/2.0),0,count-1)]
 
-## The columns of set `texture_set` round a quadrant (the layer's padded
-## grid, GroundCoverLayer.REACH) that carry its layer: covered ground, not
+## The columns of set `texture_set` round a quadrant (as far as its height
+## grid's nodes, GRID_PAD) that carry its layer: covered ground, not
 ## edited, not under the water model's water (a course, a filled pit) and
 ## not in a pond or puddle (an oasis in the sand, a frozen pond in the snow,
 ## A4.8):
 ## the layer tapers to them. One lookup per column instead of per layer
 ## vertex.
 static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: Vector2, size: float) -> Dictionary:
-	var reach := GroundCoverLayer.REACH
+	var reach := GRID_PAD
 	var pools := GroundCoverClear.pools_near(world,origin,size,reach)
 	var first := TerrainEdits.column_at(origin.x-reach,origin.y-reach)
 	var last := TerrainEdits.column_at(origin.x+size+reach,origin.y+size+reach)
@@ -342,19 +374,50 @@ static func _near_lava(world: GeneratedWorld, x: float, z: float, reach: float, 
 			if nearest.distance_to(Vector2(x,z))<=reach: return true
 	return world.ground.lava_near(x,z,reach)
 
-## Bilinear height inside the grid; NAN on steep or unhit spots.
-static func height_at(grid: PackedFloat32Array, n: int, lx: float, lz: float) -> float:
-	var i := clampi(floori(lx),0,n-2)
-	var j := clampi(floori(lz),0,n-2)
-	var a := grid[j*n+i]
-	var b := grid[j*n+i+1]
-	var c := grid[(j+1)*n+i]
-	var d := grid[(j+1)*n+i+1]
-	if is_nan(a) or is_nan(b) or is_nan(c) or is_nan(d): return NAN
-	if maxf(maxf(a,b),maxf(c,d))-minf(minf(a,b),minf(c,d))>MAX_RISE: return NAN
-	var tx := lx-i
-	var tz := lz-j
-	return lerpf(lerpf(a,b,tx),lerpf(c,d,tx),tz)
+## Bilinear height at world (x, z) in the height grid `ground` (heights);
+## NAN on steep or unhit spots (of the nodes with weight there). With
+## `support` (node_support) only the nodes it marks count, weighted afresh:
+## next to a dug or raised column the cover reads the ground it stands on,
+## not the hole's floor or the raised top beside it (NAN where no marked
+## node has weight).
+static func height_at(ground: Dictionary, x: float, z: float, support: PackedByteArray = PackedByteArray()) -> float:
+	var grid: PackedFloat32Array = ground.heights
+	var nodes: int = ground.nodes
+	var step: float = ground.step
+	var first: Vector2 = ground.first
+	var fx := (x-first.x)/step
+	var fz := (z-first.y)/step
+	var i := clampi(floori(fx),0,nodes-2)
+	var j := clampi(floori(fz),0,nodes-2)
+	var tx := fx-i
+	var tz := fz-j
+	var at := j*nodes+i
+	var total := 0.0
+	var weights := 0.0
+	var low := INF
+	var high := -INF
+	for corner in range(4):
+		var node := at+(corner & 1)+(corner >> 1)*nodes
+		var weight := (tx if (corner & 1)==1 else 1.0-tx)*(tz if (corner >> 1)==1 else 1.0-tz)
+		# A node without weight is not read (a point on a node line, a
+		# quadrant's outermost column centre: never the rim beyond it).
+		if weight<=0.0 or (not support.is_empty() and support[node]==0): continue
+		var y := grid[node]
+		if is_nan(y): return NAN
+		total += weight*y
+		weights += weight
+		low = minf(low,y)
+		high = maxf(high,y)
+	if weights<SUPPORT_EPSILON or high-low>MAX_RISE: return NAN
+	return total/weights
+
+## height_at for a point of the quadrant at `origin` from its own nodes only
+## (clamped to its outermost column centres): tufts root inside the
+## quadrant, so they never read the grid's rim, which changes with every
+## neighbour that arrives (GroundCoverInputs.signature).
+static func height_in(ground: Dictionary, origin: Vector2, size: float, x: float, z: float, support: PackedByteArray) -> float:
+	var half := float(ground.step)*0.5
+	return height_at(ground,clampf(x,origin.x+half,origin.x+size-half),clampf(z,origin.y+half,origin.y+size-half),support)
 
 ## Smooth value noise in [0, 1] over `metres` cells (tall patches,
 ## clearings; `salt` keeps them apart); `corners` caches the corner values
