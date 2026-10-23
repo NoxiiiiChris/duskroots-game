@@ -44,8 +44,8 @@ extends RefCounted
 ## `columns` as before, the hollows' is `below`.
 ## Main-thread owned (TerrainNaturalField); pure data, headless.
 
-## A trace cell counts as touched when a changed column lies within this
-## many columns of it.
+## A changed column within this many columns of a trace cell may reach its
+## water (touched, TerrainWaterReach).
 const NEAR := 1
 const CELL_COLUMNS := TerrainContourMesher.CELL_COLUMNS
 ## A column's water, Vector4i(level, ground, flags, distance): flowing water
@@ -127,6 +127,8 @@ var _meet_marks := {}
 var _trace_cells := {}
 ## cell -> whether it was dry before the source being resolved changed it.
 var _dry_was := {}
+## cell -> touched (memo of one update: the terrain does not change in it).
+var _touched := {}
 
 static func create(source: TerracedWorldGenerator, natural_field: TerrainNaturalField, terrain_edits: TerrainEdits) -> TerrainWater:
 	if source==null or natural_field==null or terrain_edits==null: return null
@@ -162,6 +164,7 @@ func update(changed: Array) -> Array[Vector2i]:
 	before.clear()
 	dry_before.clear()
 	below_before.clear()
+	_touched.clear()
 	if changed.is_empty(): return result
 	field = TerracedWorldGenerator.Field.new(generator)
 	var cells := {}
@@ -173,10 +176,12 @@ func update(changed: Array) -> Array[Vector2i]:
 				var cell := home+Vector2i(dx,dy)
 				cells[cell] = true
 				regions[TerrainStreams.region_of(cell)] = cell
-	# Sources whose course read these cells, traces passing them, lake gates.
+	# Sources whose course read these cells or a stream cell whose basin lies
+	# on them (it read touched_trace there), traces passing them, lake gates.
 	var queue := {}
 	var seeds := changed.duplicate()
-	for cell: Vector2i in cells:
+	var centres := TerrainWaterReach.centres(self,cells)
+	for cell: Vector2i in cells.merged(centres):
 		for key: String in _by_cell.get(cell,{}):
 			var source: Dictionary = _sources[key]
 			queue[key] = _definition(source)
@@ -186,7 +191,6 @@ func update(changed: Array) -> Array[Vector2i]:
 				queue[key] = {}
 				for place: Vector3i in source.gate.columns: seeds.append(TerrainWaterPlaces.column_of(place))
 	# A basin beside the change: its trace too (touched_trace).
-	var centres := _basin_centres(cells)
 	for region: Vector2i in regions:
 		for record: Dictionary in generator.stream_network().traces_around(generator,regions[region]):
 			if not queue.has(record.key) and (_passes(record,cells) or _passes(record,centres)): queue[record.key] = {"trace":record}
@@ -389,51 +393,34 @@ func lake_level(column: Vector2i) -> int:
 func dug(column: Vector2i) -> bool:
 	return edits.has_column(column) and edits.column(column).x<natural.column(column).x
 
-## A cell with a changed column (an edit to another height, or a solid
-## piece) within NEAR of its own.
+## A stream cell whose generated water a change reaches
+## (TerrainWaterReach.reached: a change beside it that leaves its water
+## alone does not), memoised for the update.
 func touched(cell: Vector2i) -> bool:
-	var low := cell*CELL_COLUMNS-Vector2i(NEAR,NEAR)
-	for y in range(low.y,low.y+CELL_COLUMNS+2*NEAR):
-		for x in range(low.x,low.x+CELL_COLUMNS+2*NEAR):
-			if _changed(Vector2i(x,y)): return true
-	return false
+	var known: Variant = _touched.get(cell)
+	if known==null:
+		known = TerrainWaterReach.reached(self,cell)
+		_touched[cell] = known
+	return known
 
-## A trace cell is touched by a change near it or near a basin cell that
-## holds its water (TerrainStreams "centres": a pit dug at the rim of a lava
-## lake, a pond or a plunge pool lets its liquid out; Codex 2026-10-17). A
-## wide stream's side cells (they run "along") are not basins: a change
-## beside them touches the stream as before.
+## A trace cell is touched by a change that reaches its water or the water
+## of a basin cell that holds it (TerrainWaterReach.basin_reached).
 func touched_trace(cell: Vector2i) -> bool:
-	if touched(cell): return true
-	var reach := TerrainStreams.LAVA_LAKE_CELLS
-	for dy in range(-reach,reach+1):
-		for dx in range(-reach,reach+1):
-			var other := cell+Vector2i(dx,dy)
-			var info := field.stream_info(other.x,other.y)
-			if _basin(info) and (info.centres as Array).has(cell) and touched(other): return true
-	return false
+	return touched(cell) or TerrainWaterReach.basin_reached(self,cell)
 
-## The stream cells whose basins lie on `cells` (cell -> true).
-func _basin_centres(cells: Dictionary) -> Dictionary:
-	var result := {}
-	for cell: Vector2i in cells:
-		var info := field.stream_info(cell.x,cell.y)
-		if not _basin(info): continue
-		for centre: Vector2i in info.centres: result[centre] = true
-	return result
-
-## Whether a stream cell is a basin's (no trace through it, not a wide
-## stream's side cell).
-static func _basin(info: Dictionary) -> bool:
-	return info.has("centres") and not info.has("along") and TerrainStreams.basin_only(info)
-
+## A column with another ground than the natural, a solid piece, or a
+## tunnel's mouth (`_moved` or TerrainWaterPlaces.mouth).
 func _changed(column: Vector2i) -> bool:
+	return _moved(column) or TerrainWaterPlaces.mouth(self,column)
+
+## A column with another ground than the natural, or a solid piece.
+func _moved(column: Vector2i) -> bool:
 	var ground := natural.column(column).x
 	if edits.has_column(column):
 		var own := edits.column(column).x
 		if own!=ground: return true
 		ground = own
-	return blocked.call(column,ground) or TerrainWaterPlaces.mouth(self,column)
+	return blocked.call(column,ground)
 
 ## Whether a trace passes one of `cells`.
 static func _passes(trace: Dictionary, cells: Dictionary) -> bool:

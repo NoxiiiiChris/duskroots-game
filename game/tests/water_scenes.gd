@@ -46,6 +46,12 @@ const JOIN_BLOCK := 4
 const MEET_CELLS := 10
 const MEET_DROP := 2
 const MEET_CLEAR := 3
+## Edits beside water with no way to it (W2, user 2026-10-23): a bank
+## column stands at least BANK_STEPS above its cell's bed (dug a step it
+## stays above the water); pond cells are searched within POND_SEARCH cells
+## of the spawn.
+const BANK_STEPS := 2
+const POND_SEARCH := 96
 ## Edit revision of the scenes' columns.
 const REVISION := 1
 
@@ -164,6 +170,61 @@ func open_side(cell: Vector2i) -> Vector2i:
 			open = open and field.stream_info(other.x,other.y).is_empty() and not field.is_water(other.x,other.y)
 		if open: return dir
 	return Vector2i.ZERO
+
+## The banks beside the water of `cells` (stream or pond cells): per cell
+## and side the column just outside the cell in the middle of that side, on
+## dry land (no stream or lake in its cell), beside a column of the cell
+## its water lies on (natural ground at or below the bed) and at least
+## BANK_STEPS above the bed: [{column, dir (unit step away from the cell),
+## bed}], in the cells' order.
+func banks(cells: Array) -> Array:
+	var result := []
+	for cell: Vector2i in cells:
+		var bed := field.level(cell.x,cell.y)
+		for dir: Vector2i in TerrainWater.DIRS4:
+			var inner := cell*TerrainContourMesher.CELL_COLUMNS+MIDDLE+dir*(1 if dir.x+dir.y>0 else 2)
+			var column := inner+dir
+			if natural.low(inner)>bed or not _bank(column,bed): continue
+			result.append({"column":column,"dir":dir,"bed":bed})
+	return result
+
+## A pit of 2 x 2 columns beside a bank (see banks) from `apart` columns
+## off the cell on (1: from the bank column on; 2: the bank row left between
+## it and the water), its floor at `floor`; {} where it or the bank row
+## before it is not all bank.
+func bank_pit(bank: Dictionary, apart: int, floor: int) -> Dictionary:
+	var dir: Vector2i = bank.dir
+	var across := Vector2i(absi(dir.y),absi(dir.x))
+	var plan := {}
+	for i in range(apart+1):
+		for k in range(2):
+			var column: Vector2i = (bank.column as Vector2i)+dir*i+across*k
+			if not _bank(column,int(bank.bed)): return {}
+			if i>=apart-1: plan[column] = floor
+	return plan
+
+## Dry land at least BANK_STEPS above `bed`.
+func _bank(column: Vector2i, bed: int) -> bool:
+	var home := TerrainWater.cell_of(column)
+	return field.stream_info(home.x,home.y).is_empty() and not field.holds_lake(home.x,home.y) and natural.low(column)>=bed+BANK_STEPS
+
+## Pond cells near the spawn, nearest first, at most `count`: the cells of
+## a basin round a stream cell (a plunge pool, a stream's end pond) with no
+## trace through them, not a wide stream's side cell, water (not lava), not
+## at a lake's level.
+func ponds(count: int) -> Array:
+	var result := []
+	var centre := Vector2i(floori(TerracedWorldGenerator.SPAWN.x/generator.cell_metres()),floori(TerracedWorldGenerator.SPAWN.z/generator.cell_metres()))
+	for ring in range(POND_SEARCH):
+		for dy in range(-ring,ring+1):
+			for dx in range(-ring,ring+1):
+				if maxi(absi(dx),absi(dy))!=ring: continue
+				var at := centre+Vector2i(dx,dy)
+				var info := field.stream_info(at.x,at.y)
+				if not info.has("centres") or info.has("along") or info.has("lava") or not TerrainStreams.basin_only(info) or field.holds_lake(at.x,at.y): continue
+				result.append(at)
+				if result.size()>=count: return result
+	return result
 
 ## A trench one column wide from a shore (see shore) inland, `columns` long,
 ## its floor `steps` below the lake's level.
