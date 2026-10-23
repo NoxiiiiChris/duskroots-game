@@ -205,7 +205,8 @@ Bruchwelle's target and Erdstoß's front; fire is shader fire
 - **Rift energy**: own shaders under `game/art/shaders/fx/`:
   `dr_fx_rift_lightning` (premultiplied ribbons), the bubble include with its
   wrappers (shield far and near, Bruchwelle's dome) and the runes include with
-  its wrappers (the charge runes, the impact ring's ghost pass).
+  its wrappers (the charge runes, the impact ring's ghost pass, plainly
+  translucent: no see-through dithering, user 2026-10-21).
 - **Light**: creature-side and spell effect lights only through
   `EffectLights.want()` (at most 6 at once); a blow's flash through
   `WorldGlows` (its own pool of 4). What glows gives real light.
@@ -276,9 +277,13 @@ the spells already have a JSON source and behaviour inside resources breaks
   each presenter owns its ids and loop tuning, `AudioDirector` gives a loop a
   fade-in, a start in its take and a shape (`shape_loop`) and lets it fade
   where it stood when its anchor goes.
-- **Release refusals**: the authority keeps a refused release's cast pending
-  (a corrected release may follow, a held shield is lowered); the caster drops
-  it through its kind (`RiftToolMagic._release`).
+- **Release refusals**: an early refusal (no such cast, non-finite input, far
+  from the actor, a kind that is lowered rather than released, an invalid aim)
+  keeps the cast pending: a corrected release may follow, a held shield is
+  lowered; the caster drops a dead one through its kind
+  (`RiftToolMagic._release`). A refusal by the kind's settlement (the charge
+  cannot pay at its release: `REFUSED_ENERGY`) is final and ends the cast;
+  nothing was paid.
 - **Rissschild**: one hook in `WorldImpacts._hit_player` (block, parry) and one
   in `MobProjectile` (send back). This touches the hit route: a Codex second
   opinion before it is built, and the creature-architecture cautions (hit

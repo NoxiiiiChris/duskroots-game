@@ -281,6 +281,9 @@ commands = [
     # Riss-Sog (world pieces, the particle pool, creatures by their ground,
     # followed pieces, the creature shaders' raster line).
     ('cave-view-leftover-tests', ['--headless', '--script', 'res://tests/test_cave_view_leftovers.gd']),
+    # Dark lights stay hidden (2026-10-21): the farmer's CharacterLight, the
+    # rift light, an Ancient's chest light and the sun with no energy.
+    ('dark-light-tests', ['--headless', '--script', 'res://tests/test_dark_lights.gd']),
     # A4.8 tunnels, the hollow layer: spans under intact ground, crossing and
     # joining, the break-through rule, validation, the mesh with its collision
     # and the open mouth, save/load exact and failing closed, undo and redo.
@@ -421,11 +424,19 @@ commands = [
     # Status effects: stacks, elements, pair rules, records and the 8 -> 9 reader.
     ('status-effect-tests', ['--headless', '--script', 'res://tests/test_status_effects.gd']),
     ('spell-book-tests', ['--headless', '--script', 'res://tests/test_spell_book.gd']),
+    # The spell resolver: focus-form shapes, modifiers, a cast's snapshot, spell numbers in texts.
+    ('spell-resolver-tests', ['--headless', '--script', 'res://tests/test_spell_resolver.gd']),
     ('spell-bolt-tests', ['--headless', '--script', 'res://tests/test_spell_bolt.gd']),
     ('spell-cast-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_spell_cast.gd']),
     ('spell-sprites-tests', ['--headless', '--script', 'res://tests/test_spell_sprites.gd']),
     ('spell-fx-tests', ['--headless', '--script', 'res://tests/test_spell_fx.gd']),
+    # The rift lightning: its look, its leader, beats built ahead, steady past the flash budget.
+    ('spell-lightning-tests', ['--headless', '--script', 'res://tests/test_spell_lightning.gd']),
+    # At most three bright flashes a second on screen, shared by every source.
+    ('flash-limiter-tests', ['--headless', '--script', 'res://tests/test_flash_limiter.gd']),
     ('spell-aim-tests', ['--headless', '--script', 'res://tests/test_spell_aim.gd']),
+    # Where an attack is aimed: the creature under the pointer, a wall's foot, a prop's ground; hit marks.
+    ('combat-aim-tests', ['--headless', '--script', 'res://tests/test_combat_aim.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
     # The hint over something to use: the interact input's icon, per device.

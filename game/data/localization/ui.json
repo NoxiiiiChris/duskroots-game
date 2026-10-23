@@ -700,8 +700,40 @@
   "de": "Element"
  },
  "SPELL_ELEMENT_BOLT": {
-  "en": "Element Bolt",
-  "de": "Elementbolzen"
+  "en": "Element Shot",
+  "de": "Elementgeschoss"
+ },
+ "SPELL_ELEMENT_BOLT_FLAME": {
+  "en": "Ember Orb",
+  "de": "Glutkugel"
+ },
+ "SPELL_ELEMENT_BOLT_FROST": {
+  "en": "Frost Shard",
+  "de": "Frostsplitter"
+ },
+ "SPELL_ELEMENT_BOLT_WATER": {
+  "en": "Water Pearl",
+  "de": "Wasserperle"
+ },
+ "SPELL_ELEMENT_BOLT_EARTH": {
+  "en": "Earth Chunk",
+  "de": "Erdbrocken"
+ },
+ "SPELL_ELEMENT_BOLT_NATURE": {
+  "en": "Vine Seed",
+  "de": "Rankensame"
+ },
+ "SPELL_ELEMENT_BOLT_SUN": {
+  "en": "Sun Spark",
+  "de": "Sonnenfunke"
+ },
+ "SPELL_ELEMENT_BOLT_MOON": {
+  "en": "Moon Sickle",
+  "de": "Mondsichel"
+ },
+ "SPELL_ELEMENT_BOLT_STAR": {
+  "en": "Star Shard",
+  "de": "Sternsplitter"
  },
  "SPELL_DISCHARGE": {
   "en": "Rift Discharge",
@@ -738,6 +770,18 @@
  "ULT_METER_EMPTY": {
   "en": "The ult is not charged yet",
   "de": "Die Ulti ist noch nicht geladen"
+ },
+ "SPELL_BUSY": {
+  "en": "Not now",
+  "de": "Nicht jetzt"
+ },
+ "SPELL_LOADING": {
+  "en": "Still loading",
+  "de": "Lädt noch"
+ },
+ "SPELL_ALL_FLYING": {
+  "en": "All projectiles in flight",
+  "de": "Alle Geschosse unterwegs"
  },
  "SPELL_ELEMENT_REFUSED": {
   "en": "This element cannot be cast",

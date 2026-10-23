@@ -15,6 +15,10 @@ extends RefCounted
 
 ## The strip key that lays it flat on the ground.
 const FLAT := "flat"
+## The strip key with its half widths, one a point (SpellLightning's look: a
+## living width and a halo's reach, spells improvement package 3); without it
+## the width runs from its start's to its end's, wavering when it wavers.
+const HALVES := "halves"
 
 ## A mesh built up from strips added in parts, relative to `origin`, seen along `facing`.
 class Builder extends RefCounted:
@@ -71,7 +75,9 @@ class Builder extends RefCounted:
 			if count<2: continue
 			var kind := float(strip.kind)
 			var shade := Color(1.0,1.0,1.0,float(strip.bright))
-			var wavers := bool(strip.wavers)
+			var halves: PackedFloat32Array = strip.get(HALVES,PackedFloat32Array())
+			var given := halves.size()==count
+			var wavers := bool(strip.wavers) and not given
 			var flat := int(strip.kind)==SpellLightning.Strip.RING or bool(strip.get(FLAT,false))
 			var normal := Vector3.UP if flat else view
 			var first := v
@@ -79,7 +85,7 @@ class Builder extends RefCounted:
 				var across := (points[mini(index+1,count-1)]-points[maxi(index-1,0)]).cross(normal)
 				across = across.normalized() if across.length_squared()>0.0000001 else Vector3.UP
 				var u := float(index)/float(count-1)
-				var half := lerpf(float(strip.from),float(strip.to),u)*0.5
+				var half := halves[index] if given else lerpf(float(strip.from),float(strip.to),u)*0.5
 				if wavers: half *= 1.0+draws.randf_range(-SpellLightning.WAVER,SpellLightning.WAVER)
 				var at := points[index]-from
 				at_positions[v] = at-across*half

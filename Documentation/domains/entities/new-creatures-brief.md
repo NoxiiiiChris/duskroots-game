@@ -25,7 +25,7 @@ is built; values marked *proposal* are open and asked in the build session.
 | Topic | Decision |
 |---|---|
 | When | **After the alpha release**: only this brief exists until then; a post-alpha entry on the roadmap points here |
-| Technique | **Self-modelled in Blender** like the cave creatures (no Meshy, no triangle limit, highest quality), the Codex mockups as the look reference |
+| Technique | **Meshy raw model, then the Blender pixel pipeline** (user 2026-10-20, replacing "self-modelled, no Meshy" of 2026-10-16): image to 3D from a single-figure Codex view of the stylized mockups, mesh first and the picked variant textured, through `tools/meshy/` (skill `duskroot-meshy`); the Duskroot look, the rig and every gate come from the pipeline as before. The **Firnhauer is the pilot**; the other creatures and the flying mounts follow after the user's review of it |
 | Style | **Stylized, not realistic, and never chibi**: bold readable silhouettes, the signature feature exaggerated as a clear shape, the element built into the body as a material, adult proportions (no oversized heads or baby eyes). The first mockups (sheets A to D) were too realistic; sheets E to G are the stylized round |
 | Terrain changes | **Only temporary**: what a creature does to the ground (Schlackwühler tunnels, Furchenassel grooves, Knollenkeiler rooting, Firnhauer snow paths, frozen puddles) heals by itself after a while and is never saved; world data and the player's builds stay untouched |
 | Element | **Fixed per kind with rare deviants**: about **2 %** of the individuals carry another element and its colours (a collector's lure) |

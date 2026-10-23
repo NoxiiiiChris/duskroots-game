@@ -12,6 +12,7 @@ extends SceneTree
 ##   * the developer setting reaches the session and every world it opens;
 ##   * the wheel: Magie opens with the switch, its lists and a spell's refusal;
 ##     a release the authority refuses drops its cast there too.
+## The resolver and what came with it: test_spell_resolver.gd.
 
 const TREE_SPELLS := "../tools/blender_pixel/ui/energy_tree/spells"
 const CORE_SPELLS: Array[String] = ["element_bolt"]
@@ -51,6 +52,7 @@ class FakeCast extends RefCounted:
 
 class FakeBody extends Node3D:
 	var cast := FakeCast.new()
+
 
 var checks := 0
 var failures := 0

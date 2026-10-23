@@ -455,7 +455,7 @@ func _draw_label(c: Vector2, wheel: ModeWheel, list: String, items: Array, chose
 		return
 	var id := str(items[chosen])
 	var why: String = tool.dial.blocked(list,id)
-	var title := RiftToolWheel.entry_name(list,id)
+	var title := RiftToolWheel.entry_name(list,id,tool.magic.cast_element())
 	var sub := why
 	if list==ModeWheel.TEMPLATE and not why.is_empty(): title = DuskrootLocale.t("WHEEL_UNKNOWN_SHAPE")
 	elif why.is_empty() and list==ModeWheel.MATERIAL: sub = DuskrootLocale.t("WHEEL_STOCK") % _short(_stock(id))

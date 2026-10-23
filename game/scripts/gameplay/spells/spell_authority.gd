@@ -13,6 +13,13 @@ extends RefCounted
 ## release by the share it was charged (spells.md §2, user 2026-10-16: an
 ## early release is a weaker shot); a shield pays while it is held, catches
 ## the one hit `guard` answers (a parry inside its window) and breaks.
+##
+## What a cast does is resolved once at its start from the spell's data, the
+## caster's focus form and modifiers (SpellResolver; spells improvement plan,
+## package 1) and stays with the cast to its end: its cost, hold, release,
+## cooldown and whatever runs on after it read that spec (`kind_of`). A cast
+## that differs from its spell's data carries the resolved entry as its
+## `snapshot` (plain values), so a peer never resolves bonuses of its own.
 
 ## Why a cast is refused (shown through the tool's texts).
 const REFUSED_UNKNOWN := "unknown"
@@ -65,18 +72,55 @@ var _left_pulses: Dictionary = {}
 var _guarded: Dictionary = {}
 ## The ult meter of every actor (ults, Documentation/plan/ults.md).
 var meter := UltMeter.new()
+## The caster's Rissgeflecht state for a spell: Callable(actor: String,
+## spell_id: String) -> {"focus": a focus form, "mods": SpellResolver's
+## modifiers}. A6 sets it from the player's progress; until then nobody has
+## any and every cast takes its spell's data as it is.
+var loadout := Callable()
+## actor -> {id, spec, kind} of its last cast that differs from its spell's
+## data (rebuilt from the cast's snapshot when missing); one per actor,
+## replaced by its next such cast.
+var _resolved: Dictionary = {}
 
 func _init(authority: DuskrootWorld) -> void:
 	_world = weakref(authority)
+
+## The spec `actor` casts `spell_id` with now: the spell's data with the
+## actor's focus form and modifiers (`loadout`), the data itself without them;
+## null for an unknown spell or modifiers that break its bounds.
+func spec_for(actor: String, spell_id: String) -> SpellSpec:
+	var base := SpellBook.spec(spell_id)
+	if base==null or not loadout.is_valid(): return base
+	var state: Variant = loadout.call(actor,spell_id)
+	if not state is Dictionary: return base
+	var mods: Variant = state.get("mods",[])
+	return SpellResolver.resolve(base,str(state.get("focus","")),mods if mods is Array else [])
+
+## The behaviour of the cast `cast` (an event or a pending record): its
+## snapshot's, else its spell's own.
+func kind_of(cast: Dictionary) -> Spell:
+	if not cast.has("snapshot"): return SpellKinds.of(SpellBook.spec(str(cast.get("spell",""))))
+	var actor := str(cast.get("actor",""))
+	var known: Dictionary = _resolved.get(actor,{})
+	if not known.is_empty() and int(known.id)==int(cast.get("id",-1)): return known.kind
+	var kind := SpellKinds.of(SpellResolver.from_snapshot(str(cast.get("spell","")),cast.snapshot))
+	if kind!=null: _resolved[actor] = {"id":int(cast.get("id",-1)),"spec":kind.spec,"kind":kind}
+	return kind
+
+## The spec the cast `cast` was begun with (`kind_of`), or null.
+func spec_of(cast: Dictionary) -> SpellSpec:
+	var kind := kind_of(cast)
+	return kind.spec if kind!=null else null
 
 ## Starts a cast of `spell_id` by `actor` with `element` from `origin` toward
 ## `target` (world points). Returns {"ok": true, "cast": event} or
 ## {"ok": false, "reason": REFUSED_*}. The cost is taken only when it is ok.
 func begin(actor: String, spell_id: String, element: String, origin: Vector3, target: Vector3) -> Dictionary:
-	var spec := SpellBook.spec(spell_id)
 	var world := _world.get_ref() as DuskrootWorld
-	if spec==null or world==null: return _refuse(REFUSED_UNKNOWN)
+	if SpellBook.spec(spell_id)==null or world==null: return _refuse(REFUSED_UNKNOWN)
 	if not unlocked: return _refuse(REFUSED_LOCKED)
+	var spec := spec_for(actor,spell_id)
+	if spec==null: return _refuse(REFUSED_INVALID)
 	var kind := SpellKinds.of(spec)
 	if kind==null: return _refuse(REFUSED_COMING)
 	var vitals := world.player_vitals(actor)
@@ -97,6 +141,9 @@ func begin(actor: String, spell_id: String, element: String, origin: Vector3, ta
 	if not pay(world,actor,kind.start_cost(vitals.rift_energy_max)): return _refuse(REFUSED_ENERGY)
 	if kind.cools_at_start(): cool(actor,spec)
 	var cast := {"id":_next_id,"actor":actor,"spell":spell_id,"element":cast_element,"origin":origin,"target":target,"at":world.elapsed}
+	if spec!=SpellBook.spec(spell_id):
+		cast["snapshot"] = SpellResolver.snapshot(spec)
+		_resolved[actor] = {"id":_next_id,"spec":spec,"kind":kind}
 	_next_id += 1
 	_pending[actor] = cast.merged({"charge":charged,"held":0.0,"pulses":0,"pulse_left":spec.value("tick_s")})
 	return {"ok":true,"cast":cast}
@@ -119,7 +166,7 @@ func release(actor: String, cast_id: int, from: Vector3, heading: Vector3, targe
 	var flat := Vector3(heading.x,0.0,heading.z)
 	if not from.is_finite() or not flat.is_finite() or flat.length_squared()<=0.0001: return _refuse(REFUSED_INVALID)
 	if world.positions.has(actor) and (world.positions[actor] as Vector3).distance_to(from)>MAX_ORIGIN_OFFSET_M: return _refuse(REFUSED_INVALID)
-	var kind := SpellKinds.of(SpellBook.spec(str(cast.spell)))
+	var kind := kind_of(cast)
 	# A held spell is lowered, never released (`lower`).
 	if kind==null or not kind.releasable(): return _refuse(REFUSED_INVALID)
 	if target!=null and (not target is Vector3 or not (target as Vector3).is_finite()): return _refuse(REFUSED_INVALID)
@@ -204,7 +251,7 @@ func held(actor: String) -> float:
 ## and a frozen charge's held time; whole without a pending cast.
 func charge_share(actor: String) -> float:
 	var cast: Dictionary = _pending.get(actor,{})
-	var kind := SpellKinds.of(SpellBook.spec(str(cast.get("spell",""))))
+	var kind := kind_of(cast)
 	return kind.charge_share(float(cast.get("held",0.0))) if kind!=null else 1.0
 
 ## What `actor`'s pending cast does with the hit that reaches it now, once
@@ -214,7 +261,7 @@ func charge_share(actor: String) -> float:
 ## reach (GUARD_IMMUNE). GUARD_NONE without such a cast.
 func guard(actor: String) -> String:
 	var cast: Dictionary = _pending.get(actor,{})
-	var kind := SpellKinds.of(SpellBook.spec(str(cast.get("spell",""))))
+	var kind := kind_of(cast)
 	if cast.is_empty() or kind==null: return GUARD_NONE
 	return kind.guard(self,actor,cast)
 
@@ -227,7 +274,7 @@ func catch(actor: String, cast: Dictionary, answer: String) -> void:
 ## Whether nothing harms `actor` now (its pending cast says so: an ult forming).
 func untouchable(actor: String) -> bool:
 	var cast: Dictionary = _pending.get(actor,{})
-	var kind := SpellKinds.of(SpellBook.spec(str(cast.get("spell",""))))
+	var kind := kind_of(cast)
 	return not cast.is_empty() and kind!=null and kind.untouchable(cast)
 
 ## A blow `blow` was dealt and did `report` (WorldImpacts.strike, where the
@@ -276,7 +323,7 @@ func tick(actor: String, delta: float) -> void:
 	var cast: Dictionary = _pending.get(actor,{})
 	if cast.is_empty() or not bool(cast.charge) or bool(cast.get("frozen",false)): return
 	cast.held = float(cast.held)+delta
-	var kind := SpellKinds.of(SpellBook.spec(str(cast.spell)))
+	var kind := kind_of(cast)
 	var world := _world.get_ref() as DuskrootWorld
 	if kind==null or world==null: return
 	# The kind holds it on (a shield paid for, a breath's pulses) or ends it.
@@ -287,7 +334,7 @@ func tick(actor: String, delta: float) -> void:
 func _end(actor: String, cast: Dictionary) -> void:
 	_pending.erase(actor)
 	if int(cast.get("pulses",0))>0: _left_pulses[actor] = {"id":int(cast.id),"pulses":int(cast.pulses)}
-	var spec := SpellBook.spec(str(cast.spell))
+	var spec := spec_of(cast)
 	if spec!=null: cool(actor,spec)
 
 ## The cooldown of `spec` starts for `actor` (at a start, a release or an end,
@@ -304,6 +351,7 @@ func forget(actor: String) -> void:
 	_dissolve.erase(actor)
 	_rings.erase(actor)
 	_left_pulses.erase(actor)
+	_resolved.erase(actor)
 
 ## The epoch of the authority's runtime (a load starts a new one; an ult's
 ## run cast under an older one ends), empty without a world.
@@ -319,6 +367,7 @@ func clear() -> void:
 	_dissolve.clear()
 	_rings.clear()
 	_left_pulses.clear()
+	_resolved.clear()
 
 func _refuse(reason: String) -> Dictionary:
 	return {"ok":false,"reason":reason}

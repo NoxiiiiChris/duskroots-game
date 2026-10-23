@@ -1,4 +1,5 @@
-"""Test: the tree data tool refuses art that does not match the tree (2026-10-15).
+"""Test: the tree data tool refuses art that does not match the tree (2026-10-15) and spell texts
+that name numbers their combat data lacks (2026-10-21).
 
 Run: python3 tools/riftweave/test_tree_data.py
 """
@@ -40,6 +41,20 @@ def main() -> None:
     for name, (tree, expected) in {"the approved discs": (TREE, False), "a disc the atlas lacks": (stray_disc, True)}.items():
         try:
             tree_data.check_discs(tree, icons)
+            got = False
+        except SystemExit:
+            got = True
+        if got != expected:
+            wrong.append(name)
+    combat = json.loads(tree_data.COMBAT.read_text(encoding="utf-8"))
+    unknown_key = copy.deepcopy(TREE)
+    unknown_key["spells"]["discharge"]["text"]["de"] += " {no_such_value}"
+    no_entry = copy.deepcopy(TREE)
+    no_entry["spells"]["glide"]["text"]["en"] += " {length_m}"
+    for name, (tree, expected) in {"the approved numbers": (TREE, False), "a number the combat data lacks": (unknown_key, True),
+                                   "a number of a spell without combat data": (no_entry, True)}.items():
+        try:
+            tree_data.check_numbers(tree, combat)
             got = False
         except SystemExit:
             got = True

@@ -1014,7 +1014,10 @@ Open:
      Start: tunnel package 3 in `main`, its apply reading taken. **Both
      hold since 2026-10-16** (package 3 in `main` `6e6e3d0b1`; Graben's
      click-cost fix re-read: the chamber's click frame 34.7 and 33.6 ms
-     against 68.1 ms). **Measured and decided (2026-10-16; log "the
+     against 68.1 ms; the underground water, `e0fdaa94e`, then let the
+     lake gate search read every hollowed column, 247 to 290 ms, until it
+     read each column once and only beside a lake on 2026-10-20: 34.7 ms
+     again in a clean release run, rule 14 of section 8). **Measured and decided (2026-10-16; log "the
      terrain edit's swap by part"):** a chunk's swap costs 1.2 to 5.6 ms,
      the mesh and the floor's collision most of it; the BVH is built on
      the main thread whatever thread asks (Codex's read r). The user:
@@ -1511,6 +1514,18 @@ read its strips on the main thread for 133 to 1,078 ms (headless).
    handed over; what needs the main thread (the creature loader) follows
    in `WorldSpaces._take_plan`. `test_cave_plan` compares a worker's plan
    with the main thread's: a new part of the plan goes into its summary.
+14. **The lake gates are looked for beside natural lake water only**
+   (since 2026-10-20: Graben's lasso chamber hands 1,024 hollowed columns
+   to the water model, whose gate search read every place of every seed's
+   3x3 neighbourhood: 217 ms of a 247 to 290 ms click). `TerrainWaterGates.near`
+   reads each column round the seeds once, and `level_at` answers at once
+   where `beside_lake` finds no natural lake water (`natural.column(c).y`)
+   on a DIRS4 neighbour, the one place `TerrainWater.lake_level` takes a
+   level from. A lake level from anywhere else (a cave's or a built lake in
+   `lake_level`) is a source `beside_lake` cannot see: it goes into
+   `beside_lake` too, or its gates are never found. `test_underground_water`
+   compares the gates with the full search (`_full_near`) and counts the
+   reads a far chamber and doubled seeds cost.
 
 ## 9. What the clean-up taught (the résumé of 2026-10-15)
 

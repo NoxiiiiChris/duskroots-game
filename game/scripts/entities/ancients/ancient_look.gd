@@ -419,6 +419,9 @@ func present(clip: String, facing: String, pose: int, shown: bool, glow: float, 
 	var forward := CardinalFacing.screen_to_world(OctantFacing.screen_vector(facing)).normalized()*float(runtime.chest_forward_m)
 	light.position = Vector3(forward.x,chest,forward.z)
 	light.light_energy = float(runtime.light_energy)*light_boost
+	# Hidden between pulses it has no energy; a visible light would still
+	# take one of a mesh's 8 light slots.
+	light.visible = light.light_energy>0.0
 
 ## The glow shaders read the frame shown; the halo samples in strip texels.
 func _show_texture(sprite: AnimatedSprite3D, materials: Array[ShaderMaterial]) -> void:

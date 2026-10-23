@@ -93,7 +93,7 @@ func dust(sprites: SpellSprites, target: Vector3, radius: float, ground_at: Call
 		var ground: float = ground_at.call(spot)
 		if is_nan(ground): continue
 		sprites.play(DUST_ROOT,DUST_CLIPS[burst%DUST_CLIPS.size()],Vector3(spot.x,ground,spot.z),out,SpellSprites.Depth.GROUNDED,false,
-			SpellLightning.RING_RUN_S+fmod(burst*DUST_STAGGER,1.0)*DUST_SPREAD_S)
+			SpellLightning.ring_out_s()+fmod(burst*DUST_STAGGER,1.0)*DUST_SPREAD_S)
 
 ## The waves and every strike still on show go at once.
 func clear() -> void:

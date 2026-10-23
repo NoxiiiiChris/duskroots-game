@@ -677,6 +677,10 @@ func apply_atmosphere(night_factor: float) -> void:
 	environment_settings.ambient_light_color = NIGHT_AMBIENT.lerp(Color("87959b"),daylight)
 	environment_settings.ambient_light_energy = lerpf(NIGHT_AMBIENT_ENERGY,0.5,daylight)
 	sun.light_energy = lerpf(MOON_ENERGY,0.58,daylight)*(1.0-dark)
+	# A visible sun draws its shadow map and a light pass over every mesh
+	# each frame, energy or not: in full dark (a cave, deep in a tunnel) it
+	# is hidden. The shader variants stay the same (it is shadowed).
+	sun.visible = sun.light_energy>0.0
 	if dark>0.0:
 		environment_settings.background_color = environment_settings.background_color.lerp(CAVE_BACKGROUND,dark)
 		environment_settings.ambient_light_color = environment_settings.ambient_light_color.lerp(CAVE_AMBIENT,dark)

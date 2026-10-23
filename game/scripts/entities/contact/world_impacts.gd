@@ -215,11 +215,12 @@ func _hit_player(blow: Dictionary, report: Dictionary) -> void:
 	else: authority.apply_effect(player.actor_id,"nudge",NUDGE_SECONDS,push,source,dir)
 
 ## A parry throws the creature that dealt `blow` back from the player (a
-## push of its own after the blow, the blow itself untouched); an attacker
-## that is not a creature in the world (a trap, a fall) is left alone.
+## push of its own after the blow, the blow itself untouched) as hard as the
+## player's own shield says (its focus form and modifiers); an attacker that
+## is not a creature in the world (a trap, a fall) is left alone.
 func _throw_back(blow: Dictionary) -> void:
 	var attacker: Variant = blow.get("source")
-	var spec := SpellBook.spec(PARRY_SPELL)
+	var spec := authority.spells.spec_for(player.actor_id,PARRY_SPELL) if authority!=null else SpellBook.spec(PARRY_SPELL)
 	if spec==null or not attacker is Node3D or not is_instance_valid(attacker) or attacker==player: return
 	var body := attacker as Node3D
 	if body.is_in_group(ActorContact.GROUP) and body.has_method("take_hit"): body.take_hit(0.0,player.global_position,"",spec.value("parry_push"),player)

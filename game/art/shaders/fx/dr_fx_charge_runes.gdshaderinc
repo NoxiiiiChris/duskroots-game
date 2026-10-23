@@ -7,9 +7,9 @@
 // top of the screen (the camera looks along -(1, 1, 1)) and they run clockwise. `lit` segments
 // glow in the element's tones, the rest show dim; `full` flashes them all on the world's beat.
 // Shared by the charge runes (dr_fx_charge_runes) and a spell's impact ring (SpellAimPreview), whose
-// second pass (dr_fx_aim_runes_ghost, AIM_GHOST) draws it thinly over what covers it (grass, cover;
-// user 2026-10-18: the aim must stay readable under ground cover): every other 2x2 texel block, at
-// GHOST_ALPHA.
+// second pass (dr_fx_aim_runes_ghost, AIM_GHOST) draws it faintly over what covers it (grass, cover;
+// user 2026-10-18: the aim must stay readable under ground cover): plainly translucent at
+// GHOST_ALPHA, never a see-through raster (user 2026-10-21: no see-through dithering anywhere).
 uniform vec3 core : source_color = vec3(0.86, 1.0, 0.96);
 uniform vec3 mid : source_color = vec3(0.33, 0.86, 0.80);
 uniform vec3 edge : source_color = vec3(0.10, 0.36, 0.48);
@@ -35,9 +35,8 @@ const float HEART_BAND = 0.34;
 // The top of the screen and its right on the ground (x, z).
 const vec2 SCREEN_TOP = vec2(-0.70710678, -0.70710678);
 const vec2 SCREEN_RIGHT = vec2(0.70710678, -0.70710678);
-// The ghost pass: its alpha and the texel blocks of its checker.
-const float GHOST_ALPHA = 0.45;
-const float GHOST_BLOCK_TEXELS = 2.0;
+// The ghost pass's alpha over what covers the ring.
+const float GHOST_ALPHA = 0.3;
 
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 
@@ -55,10 +54,6 @@ void fragment() {
 	if (abs(within - 0.5) < NOTCH * 0.5 && band < NOTCH_DEPTH) discard;
 	bool stroke = r - inner < STROKE_TEXELS * texel;
 	bool on = segment < lit;
-#ifdef AIM_GHOST
-	vec2 block = floor(at / (texel * GHOST_BLOCK_TEXELS));
-	if (mod(block.x + block.y, 2.0) > 0.5) discard;
-#endif
 	if (full > 0.5) {
 		bool bright = mod(floor(TIME * beat_hz), 2.0) < 1.0;
 		ALBEDO = bright ? core : mid;
