@@ -42,6 +42,9 @@ Prop table, id -> spec:
              True: under every cap of the prop; a list: under these caps only
   dust_free  dusted plants: [sRGB, ...], flat colours the cap leaves free
              too (blossoms)
+  decal      {"image": png path, "glow": bool}: faces in DECAL_KEY mark where
+             the image is pasted 1:1 (a keystone's element symbol); with glow
+             its pixels join the glow mask
   veil       True: faces in VEIL_KEY are a portal's opening; they become the
              `_veil.png` mask the prop shader fills with the animated veil
   glow       {"colours": [sRGB, ...], "strength": s}: the faces in these
@@ -126,6 +129,14 @@ VEIL_HUE = (0.78, 0.92)
 VEIL_SAT = 0.2
 VEIL_VALUE = 0.15
 VEIL_FILL = (34, 38, 58)
+# A decal (prop spec `decal`: {"image": png path, "glow": bool}): faces in
+# DECAL_KEY mark where a hand-drawn pixel image goes; the post pastes it 1:1,
+# centred on the marked pixels (user 2026-10-21: the portals' keystone
+# symbols in the detail of the UI's element symbols). The marked pixels are
+# stone before the look, like the veil's.
+DECAL_KEY = (255, 255, 0)
+DECAL_ALPHA = 128
+DECAL_RIM = 2             # px round the mark that are neutralised with it (its blended edge)
 # The magic biome's cap: violet moss on stone, violet plants, pale blossoms.
 # Leaves take the magic ground's hue (tile_pack/terrain_art.py, 4a3a82) and
 # LEAF_SAT, LEAF_VALUE of their own saturation and value (lighter than the
@@ -252,11 +263,49 @@ def take_veil(px: dict, spec: dict) -> set:
     without `veil` keeps its pixels untouched and has no opening."""
     if not spec.get("veil"):
         return set()
-    veil = {p for p, v in px.items() if is_veil(v["albedo"])}
-    common = Counter(tuple(v["albedo"]) for p, v in px.items() if p not in veil).most_common(1)
-    for p in veil:
+    return neutralise(px, {p for p, v in px.items() if is_veil(v["albedo"])})
+
+
+def take_decal(px: dict, spec: dict) -> set:
+    """A `decal` prop's marked pixels (DECAL_KEY), neutralised like a veil."""
+    if not spec.get("decal"):
+        return set()
+    marked = {p for p, v in px.items() if flat_match(v["albedo"], (DECAL_KEY,))}
+    if not marked:
+        return set()
+    # The mark's blended rim goes too (it lies under the pasted image): the box grown by DECAL_RIM.
+    xs, ys = [p[0] for p in marked], [p[1] for p in marked]
+    box = {(x, y) for x in range(min(xs) - DECAL_RIM, max(xs) + DECAL_RIM + 1)
+           for y in range(min(ys) - DECAL_RIM, max(ys) + DECAL_RIM + 1) if (x, y) in px}
+    return neutralise(px, box)
+
+
+def neutralise(px: dict, marked: set) -> set:
+    """Gives the marked pixels the prop's commonest other colour (or VEIL_FILL)."""
+    common = Counter(tuple(v["albedo"]) for p, v in px.items() if p not in marked).most_common(1)
+    for p in marked:
         px[p]["albedo"] = common[0][0] if common else VEIL_FILL
-    return veil
+    return marked
+
+
+def paste_decal(art, marked: set, image) -> set:
+    """Pastes `image` (RGBA) 1:1, centred on the marked pixels' box; returns
+    the pixels it covered (alpha at or above DECAL_ALPHA). Nothing is pasted
+    outside the sprite."""
+    if not marked:
+        return set()
+    xs, ys = [p[0] for p in marked], [p[1] for p in marked]
+    left = (min(xs) + max(xs) + 1 - image.width) // 2
+    top = (min(ys) + max(ys) + 1 - image.height) // 2
+    covered = set()
+    for y in range(image.height):
+        for x in range(image.width):
+            colour = image.getpixel((x, y))
+            at = (left + x, top + y)
+            if colour[3] >= DECAL_ALPHA and 0 <= at[0] < art.width and 0 <= at[1] < art.height:
+                art.putpixel(at, tuple(colour[:3]) + (255,))
+                covered.add(at)
+    return covered
 
 
 def mask_image(pixels: set, size: tuple, box: tuple):
@@ -462,13 +511,14 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
             name = obj + render
             info, height = meta[name], index[obj]["height"]
             glow, crystal, strength = set(), set(), spec.get("glow", {}).get("strength", 0.0)
-            veil = set()
+            veil, decal = set(), set()
             if "look" in spec:
                 px = wp.load_passes(name, info["size"], pset.build_dir)
                 art = tree_look.stylise(px, info["size"], info["depth_m"], height, spec["look"])
             else:
                 px = passes(pset, name, info["size"], spec, cap)
                 veil = take_veil(px, spec)
+                decal = take_decal(px, spec)
                 # A magic plant's blossoms glow (before the look recolours
                 # them); elsewhere a plant's own `glow` colours.
                 if cap == MAGIC and spec["stylise"] != "rock":
@@ -482,6 +532,12 @@ def post(pset: PropSet, table: dict, folder: Path) -> dict:
                     art.putpixel(p, tuple(px[p]["albedo"]) + (255,))
             for p in veil:
                 art.putpixel(p, VEIL_FILL + (255,))
+            if decal:
+                from PIL import Image as _Image
+                with _Image.open(spec["decal"]["image"]) as image:
+                    pasted = paste_decal(art, decal, image.convert("RGBA"))
+                if spec["decal"].get("glow"):
+                    glow |= pasted
             foot = {p for p, v in px.items() if v["height"] * height < wp.FOOT_M}
             final, normal, mask, box = wp.outline_and_crop(art, px, crystal, foot)
             stem = f"{pset.prefix}_{prop_id}{turn}" + (f"_{cap}" if cap else "")

@@ -62,5 +62,30 @@ class MaskImageTests(unittest.TestCase):
         self.assertEqual(mask.getpixel((0, 0)), 0)
 
 
+class DecalTests(unittest.TestCase):
+    def test_marked_pixels_are_neutralised_and_the_image_centred(self):
+        from PIL import Image
+        px = pixels({(x, y): STONE for x in range(10) for y in range(10)})
+        for p in ((4, 4), (5, 4), (4, 5), (5, 5)):
+            px[p]["albedo"] = prop_sets.DECAL_KEY
+        marked = prop_sets.take_decal(px, {"decal": {"image": "x.png"}})
+        rim = prop_sets.DECAL_RIM
+        self.assertEqual(marked, {(x, y) for x in range(4 - rim, 6 + rim) for y in range(4 - rim, 6 + rim)})
+        self.assertTrue(all(px[p]["albedo"] == STONE for p in marked))
+        art = Image.new("RGBA", (10, 10), STONE + (255,))
+        image = Image.new("RGBA", (4, 4), (0, 0, 0, 0))
+        image.putpixel((0, 0), (255, 0, 0, 255))
+        image.putpixel((3, 3), (0, 255, 0, 255))
+        covered = prop_sets.paste_decal(art, marked, image)
+        self.assertEqual(covered, {(3, 3), (6, 6)})   # centred on the mark's box, the rim does not shift it
+        self.assertEqual(art.getpixel((3, 3)), (255, 0, 0, 255))
+        self.assertEqual(art.getpixel((6, 6)), (0, 255, 0, 255))
+
+    def test_without_decal_nothing_changes(self):
+        px = pixels({(0, 0): prop_sets.DECAL_KEY})
+        self.assertEqual(prop_sets.take_decal(px, {}), set())
+        self.assertEqual(px[(0, 0)]["albedo"], prop_sets.DECAL_KEY)
+
+
 if __name__ == "__main__":
     unittest.main()
