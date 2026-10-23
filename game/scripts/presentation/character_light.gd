@@ -54,6 +54,9 @@ func apply_settings() -> void:
 	if omni!=null:
 		omni.position = Vector3(0,target_height*0.56,0)
 		omni.light_energy = light_energy
+		# The renderer pairs every visible light with the meshes it reaches,
+		# energy or not (8 a mesh): a dark one stays hidden (the farmer's).
+		omni.visible = light_energy>0.0
 		omni.omni_range = 3.2*height_scale
 	if halo!=null:
 		halo.position = Vector3(0,target_height*0.54,0)
