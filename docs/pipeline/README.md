@@ -449,7 +449,7 @@ python3 tools/blender_pixel/creature_export.py <id> --version v1
 
 ## Meshy raw models through the API (user 2026-10-20, branch `feature/meshy-pipeline`)
 
-Meshy delivers only the raw model; the look comes from this pipeline (toon material on the base colour, palette, pixelize, outline). The new creatures, the flying mounts and NPCs get their raw models this way (the Firnhauer is the pilot); the cave creatures and the elementals stay self-modelled. Props, building pieces, portals and small nature props are self-modelled in Blender; Meshy models of them are inspiration only (user 2026-10-20: the downloaded packs did not fit the Duskroot ambience). The workflow, the commands and the rules are in the skill `.claude/skills/duskroot-meshy/SKILL.md`.
+Meshy delivers only the raw model; the look comes from this pipeline (toon material on the base colour, palette, pixelize, outline). The new creatures, the flying mounts and NPCs get their raw models this way (the Firnhauer is the pilot); the cave creatures and the elementals stay self-modelled. Props, building pieces, portals and small nature props are self-modelled in Blender; Meshy models of them are inspiration only (user 2026-10-20: the downloaded packs did not fit the Duskroot ambience; the first such set: "Element portals" below). The workflow, the commands and the rules are in the skill `.claude/skills/duskroot-meshy/SKILL.md`.
 
 - `tools/meshy/meshy_generate.py`: a batch plan (`Documentation/prompts/meshy/<batch>.json`) → image to 3D from a Codex mockup, **mesh only** per variant → contact sheet → the user's `--pick` → retexture of the pick (base colour 2k, no PBR) → for humanoids optionally Meshy's auto-rig as a joint guide. Each sending run needs `--max-credits` and is refused over the cap or the balance; the task id is saved before polling (a resume never pays twice).
 - `tools/meshy/meshy_intake.py`: supplied GLBs (web-UI downloads, attachments) are read as data, described (triangles, rig, size) and archived unchanged with `SHA256SUMS`.
@@ -1530,6 +1530,60 @@ into a rock. Decisions:
 Checked without a game start: the catalogue loads headless (1107 props), the
 seat check above. Not yet done (no game start released): the prop stage size
 check, the cover check, the in-game look, the night glow.
+
+### Element portals (2026-10-20/21, approved, not placed)
+
+One portal per element as a dungeon entrance after the alpha release (user
+2026-10-20; concept sheet r2 in
+`~/Downloads/Inspo/ruins_monuments/element_portals_2026-10-20/` is the
+reference). Each is the ruins' rune gate grown to about 5 × 4.75 m: two posts
+with glyph panels, a lintel and a raised keystone on a two-step plinth, with
+the element grown into the stone. Self-modelled in Blender, at most 20,000
+triangles each (the user doubled the props' limit for them); the Meshy portal
+pack is inspiration only. Earth and flame were the pilots (`7766d7db6`); all
+eight were approved on 2026-10-21 (`f3893da05`, branch `feature/meshy-pipeline`).
+
+| File | Role |
+|---|---|
+| `tools/blender_pixel/props/portal_props.py` | Set tool: prop table (one prop per element, two post colliders), decor patterns, the keystone symbols, the colour guard. Builds only `--review-only` until the placement package |
+| `portal_models.py` | The portals' Blender models: plinth, posts, glyph panels, lintel, keystone, veil face and the element decor (veins, crystals, roots, moss, shells, icicles, snow, straw, vines, flowers); per element `LOOKS`, `TEXTURED`, `clusters()`, `glow_colours()` |
+| `test_portal_props.py`, `test_prop_veil.py` | 13 checks without Blender: no element colour looks like a shader key, every element has its veil, decal and clusters, every textured part has a pattern, the symbols are the UI's at their size; the veil and decal steps of `prop_sets.py` |
+| `art/blender/props/portals/source/` | `portals_split.glb` + `.json` (8 objects, 8,816 to 11,176 triangles) and the patterns in `tex/` |
+
+The look (user decisions 2026-10-20/21):
+
+- **Shaders do the element colour, in the prop's own sprite (one draw).** The
+  posts' glyphs are clean mitred outlines in `prop_sets.KEY`, the crystal mask
+  the prop shader tints. The opening is one face in `VEIL_KEY`: prop spec
+  `veil` turns it into a `_veil.png` mask beside the sprite, and the sprite
+  keeps `VEIL_FILL` there for the shader's animated veil.
+- **The keystone carries the real UI element symbol**
+  (`game/assets/runtime/ui/element_symbols/v1`, size `large`, the title book's
+  detail), cut 1:1 into `tex/symbol_<element>.png`. Prop spec `decal`: faces in
+  `DECAL_KEY` mark the place, `take_decal` neutralises the mark with a 2 px rim,
+  and `paste_decal` pastes the image centred on it after the look; with
+  `"glow": true` its pixels join the glow mask.
+- **Dense, textured decor.** Stone, bark and leaf patterns per element
+  (`TEXTURED`); the crystals take the basalt facet pattern. Only the veins glow
+  flat (unlit, `_glow.png`); the crystals shine by the real light of the
+  placement.
+- **Colour guard.** `portal_props.key_like_colours` checks every pixel of
+  every pattern against the shader keys, the decal key and the vein colours;
+  a build stops on a clash (the first water blue lost its drips to `key_edge`).
+- **C+ clusters per portal**: 4 stone tones, the element's own colours and 1
+  for the symbol (spec key `clusters`), the star 2 more (`EXTRA_CLUSTERS`).
+  Trap: median cut sorts brightness-normalised colours, so a dark violet-navy
+  rock and violet crystals fall into one box; the star's rock is a neutral
+  grey for that reason.
+
+```text
+python3 tools/blender_pixel/props/portal_props.py build --review-only
+python3 -m unittest discover -s tools/blender_pixel/props -p "test_p*.py"
+```
+
+Sprites and the sheet go to `build/props/portals/review/` only. Open, each
+the user's call: the placement in the game with the veil shader, the glyph
+tint and a real light (hidden while it is off), and what a portal does.
 
 ### Title scene models (2026-10-15, built, unused)
 

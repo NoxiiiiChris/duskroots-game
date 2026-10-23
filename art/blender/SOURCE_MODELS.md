@@ -46,13 +46,14 @@ the pipeline) like the slime; verify on the first clay turnaround.
 
 World props batch 1 (user 2026-10-01/02) is modelled in Blender from
 primitives, so there is no original file in the archive and no Meshy credits
-were spent. Both GLBs are in Git LFS, each with `<set>_split.json` and pattern
+were spent. The GLBs are in Git LFS, each with `<set>_split.json` and pattern
 textures in `source/tex/`; a rebuild writes them again from the tools below.
 
 | GLB | sha256 | Size | Objects | Built by | Used for |
 |---|---|---|---|---|---|
 | `art/blender/props/ruins/source/ruins_split.glb` | `277fa704278018e45f8b694070fedc49d1904f0745e016501074176726556766` | 2.9 MB | 29 (at most 4,858 triangles each) | `tools/blender_pixel/props/ruin_props.py` with `ruin_models.py` | pillar kit, rubble, arch, rune gate, plaza, pedestal and wall pieces (`ruin_*` props) |
 | `art/blender/props/flora/source/flora_split.glb` | `8d4947c7c22464d4de431cc307e47a353e787898a457b9a661397de9bc922926` | 1.7 MB | 29 (at most 3,360 triangles each) | `tools/blender_pixel/props/flora_props.py` with `flora_bare.py` | flower clumps, ferns, leafy plants and round bushes, and the plants of the bare biomes stone, snow, desert and ash (`flora_*` props) |
+| `art/blender/props/portals/source/portals_split.glb` | `6b97c79045d06538193081de95a02c655d5dd5482ea211098cb63ea2da00f3ef` | 6.1 MB | 8 (at most 11,176 triangles each) | `tools/blender_pixel/props/portal_props.py` with `portal_models.py` | the eight element portals (2026-10-21, approved, not placed; the Meshy portal pack below was inspiration only) |
 
 The furniture GLB (`art/blender/props/furniture/source/furniture_split.glb`) is
 built the same way, with the shared modelling kit
