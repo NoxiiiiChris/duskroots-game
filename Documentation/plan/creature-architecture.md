@@ -1685,3 +1685,76 @@ tick presentation, the puddles' own lifetime, the probe quirk). Folded in:
    its own with its own window A/B.
 4. **The slag's picture as shader fire** later (like the Elemental's
    puddle), a step of its own with a look review; 6b changes no picture.
+5. **The order** (2026-10-23): the cave cut (2) and the slag's light (3)
+   right after 6b, then package 7 (the Ancients with the strips' repack),
+   then the slag's shader fire (4).
+
+### 11.5 As built (2026-10-21, branch `claude/compassionate-booth-b12b33`)
+
+- **Trace first** (5b2251ffb): the effect lines of both traces read through
+  one adapter that names no effect class (`tests/trace_ground_effects.gd`:
+  the old classes by path, the specs by id), so the same trace file runs
+  before and after the move; "+ " lines add each blow's other fields (source,
+  attack, weight, ground, targets, spared bodies, status), the groups' state
+  (a row's volley, a ring's cooldown, count, last spot, arc, seed), the
+  puddles' rule and every slag puddle (place, age, radius, share, refresh,
+  its sprite and picture hash). Three new cases after every older one, with
+  a recording authority and sound director inside them only: the
+  Glutkaefer's spit through its spawner (one spit, one splat, one puddle, the
+  player kept inside, beyond its edge, at it, above it), a large flame
+  Slime's embers (the slime gone once they lie), and the Elementals' effects
+  placed directly (two columns of one row and one of another with a creature
+  and the player hit, two rings crossed by the player, embers and puddles of
+  two owners, an owner freed under an ember and a stretch). Projected onto
+  `baseline_pkg6_b.txt` the old part is identical; A/A identical; baseline
+  `~/godot-build/readings/2026-10-21-ground-effects/baseline_pkg6b.txt`
+  (195822 lines).
+- **The system** (`game/scripts/entities/effects/`): `GroundEffectSpec`
+  (`game/data/effects/<id>.json`, schema 1, read once, read-only, refused
+  whole: unknown keys, numbers out of range, parts that do not fit the
+  clock, a `leave` chain that comes back); `GroundEffect` (one actor: the
+  clip or seconds clock in each model's old order, events, crossing, the
+  slag hazard, sound loop, owner lifetime, `as_data`: its owner's id kept
+  after the owner is gone, its group by its id, a stretch's segment as laid);
+  `GroundEffectGroup` (an id the same on every host: an attack names it by
+  its owner, the attack and the fight's count, `ElementalArts.group_id`,
+  else its first effect's owner, spec and the owner's count of such groups,
+  `Creature.effect_groups`; volley, cooldown, count,
+  last spot, arc, seed); the looks
+  `GroundFramesLook` (an Elemental's piece), `GroundFireLook` (the card's
+  programs `ember`, `puddle`, `trail`; the puddles' layer count) and
+  `GroundSlagLook` (the generated picture, pulse, fade). One path,
+  `GroundEffect.leave(owner, spec_id, at, {group, from, scale})`: the kind
+  must name the spec (`kinds.json` `leaves`, `CreatureSpec.leaves_spec`),
+  the owner must suit it (its clip and phases, its own `strike`, its
+  `effect_clock`, an Elemental for a frames or fire look), placed under the
+  owner's parent before it enters. Specs: `elemental_ember`,
+  `elemental_column`, `elemental_puddle`, `elemental_ground_fire`,
+  `slag_puddle` (its splat a start event dealt in the world), `slime_embers`
+  (the slime's size scales its reach and picture).
+- **Moved:** the arts make a group per row and ring and call the one path;
+  `FragmentSpawner._on_spat` and `MobDirector._on_slime_marker` too; both
+  `clear()`s free `GroundEffect`s; `SlimeBrain.EMBER_*` live in the spec;
+  `ElementalActor.effect_clock`. `ElementalEmber`, `ElementalColumn`,
+  `ElementalPuddle`, `ElementalGroundFire` and `SlagPuddle` are gone.
+- **Proof:** the trace identical to the baseline but for the explained
+  exception (11.3.2): the sizzle of the Glutkaefer's slag and of a Slime's
+  embers starts at the puddle's place instead of its spawner's origin, the
+  Glutkaefer's after the ground ray (`pkg6b_diff.txt`: 3 blocks of 195822
+  lines). Tests: ground effect 64 (new; the slag seed moved there from the
+  look contract), elemental 98, elemental flame 62, projectile spec 75, cave
+  spawn sites 4603.
+- **Window A/B** (2026-10-23, `tests/capture_ground_effects_look.gd`; the
+  five old classes frozen in `tests/look_ab/ground_effects_old/` as 5b2251f
+  had them, without `class_name`, bound to each other by path): six groups
+  built afresh per pass, in rows of four with the player behind (embers at
+  five poses round the burst, columns at five phase edges, puddles at a beat,
+  the next and cooling with two overlapping, a ring of eight stretches behind
+  a pillar, the Glutkaefer's slag at three ages and a large flame Slime's
+  embers, eight lit effects for the budget's six), by day and by night, at
+  the fitting scale, the game's zoom and one screen pixel a texel, the
+  effects' lights lit: all 36 shots pixel-identical across the old classes,
+  `GroundEffect` and the old classes again (PASS). In one run before, the
+  first old pass differed from itself in one floor texel by one green step
+  (night, embers; `GroundEffect` equal to the second old pass); the repeat
+  was identical.
