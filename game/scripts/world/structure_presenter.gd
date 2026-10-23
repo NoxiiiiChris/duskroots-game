@@ -192,6 +192,8 @@ func _pylon(corner: Vector2i) -> Node3D:
 	shadow.material_override = StructureLooks.flat(Color(0,0,0,0.28),true)
 	node.add_child(shadow)
 	hovering.append(float_part)
+	# The pylon goes with the cuts as one by its foot on the ground.
+	CutawayPieces.follow(node)
 	return node
 
 ## Boundary line of each plot (and of a core being placed), on the ground.

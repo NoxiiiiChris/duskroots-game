@@ -13,7 +13,11 @@ extends SceneTree
 ##   * TerrainCastShaders holds the materials: their twins come with a cut
 ##     and go with it;
 ##   * the warm-up draws each structure shader and its twin, no generated look
-##     is kept for them, and a chunk's merged mesh holds none.
+##     is kept for them, and a chunk's merged mesh holds none;
+##   * package 5b: a core and an echo go with the cuts as one piece by their
+##     foot (CutawayPieces), and a cave remembers finds and built furniture:
+##     the lit world pieces (but a creature's parts) and the prop sprites
+##     take the memory's grey.
 
 const SURFACE := "res://art/shaders/world/dr_world_structure.gdshader"
 const GLASS := "res://art/shaders/world/dr_world_structure_glass.gdshader"
@@ -22,6 +26,9 @@ const INCLUDE := "res://art/shaders/world/dr_world_structure.gdshaderinc"
 const TWIN_SUFFIX := " (cut in the shadow passes)"
 ## A cave cut over some floor (world y, m) for the twins' check.
 const SOME_CUT := 5.0
+## A piece's level (steps) and how far under its foot a cave's cut lies (m).
+const PIECE_LEVEL := 40
+const CUT_BELOW_FOOT := 0.5
 
 var checks := 0
 var failures := 0
@@ -41,6 +48,8 @@ func run() -> void:
 	_twins()
 	_warmup()
 	_mesh()
+	_memory()
+	await _pieces()
 	print("BUILD LOOKS TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -139,3 +148,40 @@ func _mesh() -> void:
 	for index in range(mesh.get_surface_count()): sources[_source(mesh.surface_get_material(index))] = true
 	check(sources.keys().all(func(path: String) -> bool: return path in [SURFACE,GLASS,FLAT]) and sources.size()==3,"every surface is drawn by a structure shader: %s" % [sources.keys()])
 	node.free()
+
+func _memory() -> void:
+	var lit := FileAccess.get_file_as_string(WorldPieces.LIT.resource_path)
+	check(lit.contains("cave_memory.gdshaderinc") and lit.contains("if (!sog_only) EMISSION = cave_memory_emission("),"a lit world piece (a find) takes the memory's grey, a creature's part does not")
+	var props := FileAccess.get_file_as_string(WorldPropScatter.WIND_SHADER)
+	check(props.contains("cave_memory.gdshaderinc") and props.contains("EMISSION += cave_memory_emission("),"a prop sprite (built furniture) takes the memory's grey")
+
+## A piece's value as the structure layer holds it.
+static func _value(kind: String, data: Dictionary) -> Dictionary:
+	return {"id":"%s:1:%d:1" % [kind,PIECE_LEVEL],"kind":kind,"column":Vector2i.ONE,"level":PIECE_LEVEL,"rot":0,"owner":"tester","data":data}
+
+func _pieces() -> void:
+	var presenter := StructurePresenter.new()
+	var pieces := StructurePieces.new()
+	pieces.view = presenter
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var body := StaticBody3D.new()
+	holder.add_child(body)
+	var base := Vector3(TerrainEdits.COLUMN_METRES,float(PIECE_LEVEL)*TerrainEdits.STEP_METRES,TerrainEdits.COLUMN_METRES)
+	pieces._core(holder,body,_value("core",{"stage":2,"paid":{},"distrust":[]}),base)
+	pieces._echo(holder,_value("echo",{"matter":{"stone":3}}),base)
+	for name: String in ["Core","Echo"]:
+		var node := holder.get_node(name) as Node3D
+		check(node!=null and node.has_meta(CutawayPieces.FOLLOWED_META),"a %s goes with the cuts as one piece" % name)
+	var plinth: MeshInstance3D = null
+	for child: Node in holder.get_node("Core").get_children():
+		if child is MeshInstance3D and plinth==null: plinth = child
+	await process_frame
+	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,base.y-CUT_BELOW_FOOT)
+	CutawayPieces.tick()
+	check(plinth!=null and plinth.layers==0,"its plinth is hidden while its foot lies above the cave's cut")
+	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)
+	CutawayPieces.tick()
+	check(plinth!=null and plinth.layers!=0,"and shows again with the cut off")
+	holder.queue_free()
+	presenter.free()

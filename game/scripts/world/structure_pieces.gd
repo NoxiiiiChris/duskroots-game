@@ -339,6 +339,8 @@ func _core(root: Node3D, body: StaticBody3D, value: Dictionary, base: Vector3) -
 	view.hovering.append(crystal)
 	node.set_meta("core_id",value.id)
 	root.add_child(node)
+	# Plinth, rings and crystal go with the cuts as one by the core's foot.
+	CutawayPieces.follow(node)
 	StructureBoxes.collide(body,centre-Vector3(0.55,0,0.55),centre+Vector3(0.55,0.55,0.55))
 
 ## Matter echo: small material cubes circling a spark over a glowing ring.
@@ -371,3 +373,5 @@ func _echo(root: Node3D, value: Dictionary, base: Vector3) -> void:
 	view.hovering.append(orbit)
 	node.set_meta("echo_id",value.id)
 	root.add_child(node)
+	# Ring, cubes and spark go with the cuts as one by the echo's foot.
+	CutawayPieces.follow(node)
