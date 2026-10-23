@@ -95,6 +95,9 @@ Dämmermaki and Rankenschlund. All except the rooted Rankenschlund are catchable
 normal companions; of the Firnhauer only the calf is catchable, grows up and is planned as a mount. Nothing is built
 yet; looks, distance rules, Codex mockups and the open points are in
 [domains/entities/new-creatures-brief.md](../domains/entities/new-creatures-brief.md).
+Their raw models come from Meshy (user 2026-10-20: image to 3D from the Codex mockups, `tools/meshy/`, skill
+`duskroot-meshy`), turned into the Duskroot look by the Blender pixel pipeline; the Firnhauer is the pilot. The cave
+creatures and the elementals stay self-modelled.
 
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
 
