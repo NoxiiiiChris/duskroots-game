@@ -1881,3 +1881,191 @@ what binds.
   (and every split part), two poses and two facings; the pixel test checks
   every frame of every packed export.
 - S4: the merge into main when every kind is through, on the user's word.
+
+## 13. Package 7: the Ancients onto base and look, the strips onto pages (draft, 2026-10-23)
+
+The last kinds: the Ancients (Sylvaroth v2, Gaiathyr v1) onto `Creature`
+and `CreatureLook`, and the layered strips of the Ancients and the
+Elementals into the one page format (10.4.2, 12.4). Built after the ground
+effects' cave cut and the slag's light (user 2026-10-23).
+
+### 13.1 Where they stand (READ, explorer inventory, branch at 929a6b707)
+
+- **AncientActor** (623 lines, over the guideline) extends
+  `CharacterBody3D`, not `Creature`; no kind in `kinds.json`. It drives
+  `AncientLook` (432 lines) from `_process` (lift, then `present`).
+- **AncientLook** keeps a library store of its own (`_libraries`, beside
+  `Creature._libraries`), builds a body channel and an FX channel of cropped
+  strip cells (`cropped_frame`), registers custom loader builders for the
+  base and for each ground set (`root#set:<ground>`, owner roles `figure`
+  and `ground:<g>`; Gaiathyr's sets 489 MB of textures each), swaps only the
+  FX sprite's frames to the wanted set, hands frames on the sampler path
+  (`_show_texture`: strip texels, no `frame_reader`), crack glow + halo on
+  both sprites, FX passes with `ground_depth` and `column_scan`, a chest
+  light (hidden at no energy, main's fix), a sun twin copying frames (not
+  reading them), contact shadows through `ActorFeet`. No layers.
+- **Exports** (schema 3, layered strips, 8 directions; a strip a clip and
+  direction, a cell `[x, at_x, at_y, w, h]`): Sylvaroth 224 body + 280 FX
+  strips (47 MB), Gaiathyr 312 + 656 (131 MB), five ground sets each; the
+  Elementals 344/376 body, 192/256 FX (stone only), 736/808 layer strips
+  (hands). Cells are 3 texels apart and keep 3 transparent texels round
+  their figure (`crop_margin` 3, measured on 2,696 body cells), except where
+  the export cut them at the canvas: some Ancient FX cells have none at the
+  canvas's sides, some Elemental body cells one or two at its top (Codex's
+  read, 13.4).
+- **The single frames are gone:** the build's intermediate frames
+  (`build/sprites/`) are not on disk; the strips are the only copy. Their
+  Blender sources and `provenance.json` (sha256 of every strip) are.
+- **The bridge draws a cell as a quad of its region** (`AtlasTexture` with
+  a margin) in the strip's UV. Measured in 6s (2026-10-16): a cropped quad's
+  shadow twin rasterises differently from a full-canvas frame, and its float
+  UVs pick the neighbouring texel at texel edges below one screen pixel a
+  texel. So strips (cropped) against pages (full canvas) cannot be
+  identical by construction.
+- **Fire counts strip texels:** `dr_creature_heat` takes `floor(uv /
+  texel_size)` in the strip (the flame Elemental; the spells' flame impact
+  has its own pair). No export carries effect coordinates yet
+  (`effect_origin` is in the contract, 6.6.1, without data).
+- **`dr_column_rows`** (`dr_sprite_depth.gdshaderinc:92`) samples the bound
+  texture with raw UVs: on a page it would count the page's texels at canvas
+  positions (also via `dr_creature_fire.gdshaderinc:78`).
+- **Other readers:** `elemental_splinter.json` (the Elemental export's FX
+  channel, root pinned to `/v1/`); `spell_sprites.gd` and
+  `dr_fx_spell_sprite` (raw sampling, the spells chain's, 12.1.3);
+  `capture_elemental_look.gd` with `tests/look_ab/elemental_old`.
+- **No golden trace of an Ancient exists**; the Ancient captures drive
+  gaits and blows, no test does.
+
+### 13.2 The design (draft)
+
+**7a. The Ancients onto base and look (no picture change).**
+- `AncientActor extends Creature`, kind `ancient` in `kinds.json` (traits:
+  13.3), split by responsibility under 600 lines (body and gaits, fight and
+  blows, the look's driving).
+- `AncientLook` goes: `CreatureLook` per channel (body; FX with the ground
+  sets through `hold_ground`/`drop_ground`, swapped at `present` only, as
+  6.5 asks), `CreatureLookProfile.layered` (crack + halo; FX with ground
+  depth and column scan), the chest light kept by the actor (a light is not
+  the look's, 6.7), the twin reading frames (467044256's order).
+- One library store (`Creature.library_of`); the loader keeps the units
+  (base, `#set:<ground>`) and their owner roles; `AncientGround` stays the
+  set's owner.
+- Proof: a golden trace `trace_ancients.gd` recorded on the old code
+  (idle, gaits, a blow volley, a hit, ground set swaps, the light), the same
+  after; window A/B old look (AncientLook frozen in `tests/look_ab`) against
+  CreatureLook in one run, identical.
+
+**7b. Strips through the texel reader (the one picture change).**
+- A strip's cell becomes a `SheetFrame` whose page is the strip (region =
+  the cell, `at` = its place on the canvas): drawn on the full canvas and
+  read through `dr_frame_texel` like every other kind; the `AtlasTexture`
+  path in `read_frame`, `FrameReader._hand` and `cropped_frame` stay only
+  for the spells (12.1.3).
+- Every pose of a fire export carries its effect coordinates: the strip
+  texel its canvas began on (`x - at_x`, `-at_y`); `dr_creature_heat` adds
+  them, so the flicker counts the same texels as before (6.6.1).
+- `dr_column_rows` gets a reader twin for creature shaders: it walks canvas
+  rows through the bounded reader (cell bounds read as transparent, as the
+  strip's gap did); the raw one stays for the spells.
+- Proof: tests per shader (heat and column rows on a strip cell and on its
+  `SheetFrame` equal); trace unchanged but for the frame's identity; window
+  A/B old (cropped) against new (full canvas) for the Elementals and both
+  Ancients with a difference picture per shot; expected differences only
+  where 6s measured them (the twin's raster, texel edges): the user's look
+  decision (13.3).
+
+**7c. The strips repacked into pages (identical by construction).**
+- The packer reads a layered export: every cell of the body, of each layer
+  and of each FX ground set, cut from its strip with MARGIN round the
+  figure (the strips' 6 transparent texels cover it), packed per ownership
+  unit: the base (body, layers, the default ground's FX) and each further
+  ground set its own table, so a set's pages load and drop with its unit.
+  The pixel check rebuilds every cell from its page against its strip.
+- New export versions (Elementals v2, Sylvaroth v3, Gaiathyr v2):
+  `library.json` in the contract's channel format with the effect
+  coordinates and the pages, no strips; the old version folder stays the
+  source the pixel test reads (13.3), with a dated backup outside `game/`.
+  `VERSIONS`, the Elementals' root and `elemental_splinter.json` move.
+- Proof: window A/B strips (7b's look) against pages per kind, identical in
+  all three passes: the release rows (12.1.1).
+
+**7d. The bridge goes.** `Pose.CELL`, `layered_channels`' strip poses, the
+builder's `_cell` and the frozen shaders in `tests/look_ab` go once nothing
+reads strips; the sampler path in `read_frame` waits for the spells.
+
+### 13.3 Open (for Codex's read and the user; answered in 13.5)
+
+1. 7b's picture change (cropped quads to full canvas) for the Elementals
+   and the Ancients: the user sees the difference pictures, or the 6s
+   finding counts as accepted.
+2. The old strip folders after the repack: kept in `game/` as the pages'
+   source (unread by the game, left out of the export), or moved to the
+   dated backup outside `game/` (the pixel test then reads the backup or
+   the strips' sha256 only).
+3. The Ancients' traits in `kinds.json` (aggression hostile/neutral/
+   passive, role boss or none).
+
+### 13.4 Codex's read and what it changes (2026-10-23, `~/godot-build/readings/2026-10-23-package7-codex_out.md`)
+
+The order 7a -> 7b -> 7c -> 7d holds; a strip's cell as a `SheetFrame` on
+the strip holds; `effect_origin = (x - at_x, -at_y)` keeps the fire's whole
+texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
+
+1. **(P1) The emergency stop needs a source:** with pages only, a kind
+   switched off or with a page missing has no frames to read. A repacked
+   export keeps a loadable fallback (its strips, read as in 7b) with its
+   mapping, shipped with the game, until the user decides otherwise.
+2. **Several tables a folder are a contract of their own:** unit, channel
+   and ground per table, canvas and pivot per channel, unique pose ids,
+   empty and source poses, page dependencies, effect origins; `holds` pins
+   every table of a released export; `backend` and the loader choose per
+   job and unit; an FX shared across sets names its dependency.
+3. **The loader's migration is a work package:** the Ancients' custom
+   builders skip the shared result check; a set may arrive before its base.
+   One unit result with the error check, adoption by generation, waiting
+   sets and separate releases; no further ground's pages with the base.
+4. **Margins:** the packer rebuilds every cell on its own canvas, pads it
+   and handles cells at the canvas edge and empty poses (its refusal of
+   both today does not fit layered exports).
+5. **Column scan:** the reader twin's step, centring and bounds are tested
+   against the strip scan for every caller (crack, halo, fire depth), not
+   assumed equal.
+6. **7b's differences are not only 6s's:** nearest filter and the alpha
+   cut of 0.5 stay; the halo at cell bounds, the FX's depth and the larger
+   quad's bounds (light pairing, culling) can change too; the difference
+   pictures cover them; 6s is no release.
+7. **Ground sets:** `CreatureLook` falls back to its own frames when a set
+   is missing, `AncientLook` keeps the set it wears; the look keeps worn and
+   wanted apart and swaps frames, pose and metadata at `present` at once;
+   ownership stays with the actor through `AncientGround`.
+8. **Transform contract (7a):** the actor lifts the look's parent today and
+   `visual.position.y` stays 0 (GroundCoverField reads it); the chest light
+   keeps its world place with the lift; lift -> pose -> twin order kept;
+   `ActorFeet` in its physics tick, no extra contact shadow.
+9. **Proof:** the golden trace takes both Ancients, gait start, loop and
+   stop, turns, blocks, teleport and hold, cue and signal order, volley
+   de-duplication, light, heavy and held-off hits, feet and cover, hidden
+   pulses and late ground swaps; streaming cases (cold load, failure,
+   release while loading, re-entry, several owners); the sheets gate learns
+   layers, FX, ground sets and the splinter; changed baseline shaders frozen
+   with their includes.
+10. **Before 7d:** `spell_sprites.gd` and `elemental_fire_card.gd` read
+    `AncientLook`'s constants, `ground_frames_look.gd` and the Elementals'
+    hands and pieces read the exports; the spells keep the sampler path,
+    which does not keep `cropped_frame` or `Pose.CELL`: cleanup by use.
+11. **A strip's sha256 is no pixel source:** the pixel test needs the strips
+    themselves or verified cell digests.
+12. **Traits:** every trait needs a value (aggression, role, control,
+    allegiance); `take_spec("ancient")` called; `facing`/`contact` not
+    redeclared.
+
+### 13.5 The user's answers (2026-10-23, AskUserQuestion)
+
+1. **7b's picture change is shown:** the comparison and difference
+   pictures old (cropped) against new (full canvas) per kind go to the
+   user; 7b goes in only on the user's word.
+2. **The strips stay in the game:** the old version folders stay in
+   `game/` and ship, the source of the emergency stop and of the pixel test
+   (13.4.1, 13.4.11); a dated backup outside `game/` besides.
+3. **The Ancients' traits:** `aggression` neutral, `role` boss, `control`
+   own, `allegiance` wild.
