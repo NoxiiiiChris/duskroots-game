@@ -9,7 +9,7 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## Done and in `main`
 
-- Phases A1 to A4.5 and A4.7 (terrain v6, closed 2026-09-30).
+- Phases A1 to A4.5 and A4.7 (terrain v6, closed 2026-09-30); edge cues W3 (2026-10-24): foot shadow, strong rim incl. 0.25 m steps, player-relative height tint (`world.md`, `TerrainEdgeHeights`).
 - Rifthollow: 31 clips plus the movement batch (wade, trudge, stagger,
   knockback, death, respawn, swim, the way through a rift); planned locomotion; runtime v6 (cast clips, hold walk, hand anchors).
 - World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`, `BlowHold`.
