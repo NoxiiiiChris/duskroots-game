@@ -123,6 +123,9 @@ const MAX_SECONDS := 14.0
 ## A new phase shows this long after it began (s; built over the frames
 ## between); the end shows at once (it builds next to nothing).
 const PHASE_LEAD_S := 0.05
+## How often a beat is planned anew at most as it shows, a sky bolt refused
+## each time (each time one more stays steady; one is all a refusal needs).
+const REPLANS := 3
 
 var figure: BeastFigure
 ## The figure's height (m), where its origin is (the anchor, world) and the
@@ -289,6 +292,11 @@ func jaw_open() -> float:
 func roared() -> bool:
 	return phase==Phase.ROAR and _roar_age>=ROAR_BEATS*BEAT_S
 
+## It goes: its sky's bolts give back what they held of the flash budget.
+func stop() -> void:
+	storm.drop(self)
+	super.stop()
+
 ## The picture holds for `seconds` of real time (a hit stop while the world
 ## runs on: co-op, user 2026-10-18).
 func freeze(seconds: float) -> void:
@@ -389,7 +397,16 @@ func _plan(lead: float = -1.0) -> void:
 ## built now, its light and meshes are set.
 func _show() -> void:
 	if not _next_beat.planned: _plan(0.0)
+	# A sky bolt built bright and refused as it shows (a hitch past the
+	# budget's room, A9's "flash off"): the beat is planned anew for now, the
+	# bolt steady and dimmed (never more than REPLANS times).
+	_next_beat.work(-1)
+	for replan in range(REPLANS):
+		if storm.confirm(self): break
+		_plan(0.0)
+		_next_beat.work(-1)
 	mesh = _next_beat.finish()
+	storm.shown(self)
 	_beat_left += BEAT_S
 	if _beat_left<=0.0: _beat_left = BEAT_S
 	var frame := _pose_frame
@@ -464,7 +481,7 @@ func _roar_job() -> Array:
 
 func _sky_job() -> Array:
 	var strips: Array = []
-	storm.sky_into(self,strips,_pose_facing)
+	storm.sky_into(self,strips,_pose_facing,maxf(_pose_age-_age,0.0))
 	return looked(self,strips)
 
 ## `strips` as the lightning's look draws them (SpellLightning.look: a living

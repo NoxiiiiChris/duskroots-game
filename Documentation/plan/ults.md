@@ -93,7 +93,18 @@ snakes back along its way with a fine strand to the hand and a trail of
 cracks glows out; it dives and bites shut in stepped beats. The world's 100 ms
 beat throughout; the cave cut and the Riss-Sog by the ground under it
 (`foot`). Photosensitivity: the pillar's light dies away smoothly (no strobe of
-the light), no full-frame flash. While it forms the world darkens toward slate
+the light), no full-frame flash, and every flash takes its share of the
+spells' shared flash limit (FlashLimiter: at most three flash moments in any
+1.05 s, flashes within a beat of one counting as one; spells improvement 3b):
+the burst (its flash and the dome's and pillar's re-flash) and each sky bolt
+reserve their flash through a FlashGate before the dark beat it follows and
+confirm it as it shows, past the budget they stay steady at its dimmed
+brightness, never on and off (a flash built bright and refused only as it
+shows, after a hitch or by A9's "flash off", has its beat planned anew for
+that moment, dimmed only where it flashes; a sky bolt goes only after the
+beat built with it has shown; Codex 2026-10-24); the rising and chain
+strikes are spell strikes
+and count by themselves, their sounds come as they strike (`struck`). While it forms the world darkens toward slate
 so the figure stands out; at the impact the ground under the glowing cracks is
 charred (a core, a scorched ring, a ragged speckled rim) and dithers away
 after its hold; figures standing in it are never charred. Stills:
@@ -135,11 +146,6 @@ from its first stride after the hush to the bite.
   Asked when it is built: each ult's symbol (icon pipeline, the user's art
   gate), the liquid's colour, the full state (a glow or pulse, a sound), the
   socket's place. A proposal for its own session is waiting.
-- **Flash limit**: the spells' shared flash limit (FlashLimiter, at most three
-  flashes in any 1.05 s) does not yet cover the figure's sky bolts nor the
-  burst's dome and pillar (their own beats); they join it through a
-  FlashGate once spells improvement 3b (flashes within one beat count as
-  one) is in. The rising and chain strikes already count.
 - **Screen shake off (A9)**: the accessibility switch is to quiet the punch
   with the tremor (no switch exists yet).
 - **Tunnels**: the ground rays start 12 m above the head; under a tunnel's

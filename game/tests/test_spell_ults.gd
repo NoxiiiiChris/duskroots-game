@@ -38,13 +38,26 @@ extends SceneTree
 ##     clears it; the world's buses go muffled and come back untouched, the
 ##     clear bus there; a burn mark chars and goes after its time; the spec
 ##     bounds its shares;
-##   * its sounds: every id has its takes; each part sounds where it happens,
+##   * the shared flash limit: past it the burst and a sky bolt stay steady
+##     and dimmed (FlashGate), within it they flash whole;
+##   * its sounds: every id has its takes; each part sounds where it happens
+##     (a rising bolt and a leap as they strike),
 ##     the forming on the clear bus while the world is hushed, the rush's
 ##     loop from the first stride to the bite, none outliving the run.
 
 const ACTOR := "local"
 const ULT := "dragon_storm"
 const FRAME := 1.0/60.0
+## The engine clock (ms) the flash-limit check waits for: its three earlier
+## flashes lie up to 600 ms back.
+const FLASH_FILL_MS := 1000
+## Above this (m over the burst's ground) a burst shows only its flash, dome
+## and pillar (the bite stands 1.5 m up); above SKY_ABOVE_M (m over a 5 m
+## head's anchor, its tear to 1.55 of it) a head only its sky's bolts; below
+## CRACKS_BELOW_M a burst only its cracks and shockwave (flat on the ground).
+const FLASH_ABOVE_M := 1.0
+const SKY_ABOVE_M := 12.0
+const CRACKS_BELOW_M := 0.2
 
 class FakeSource extends Object:
 	var actor_id := ""
@@ -126,6 +139,7 @@ func run() -> void:
 	_check_framing()
 	await _check_moment_look()
 	await _check_sounds()
+	await _check_flash_limit()
 	print("SPELL ULT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -630,7 +644,11 @@ func _check_sounds() -> void:
 	look.burst(Vector3(6,0,0),3.0,PackedVector3Array([Vector3(7,0,0)]),9,0.0)
 	look.rise(0,Vector3(7,0,0))
 	look.chain(Vector3(7,1.2,0),Vector3(8,0.8,0))
-	check(log.played.has(BeastLook.SOUND_BURST) and log.played.has(BeastLook.SOUND_RISE) and log.played.has(BeastLook.SOUND_CHAIN),"the burst, a rising bolt and a leap each sound")
+	check(log.played.has(BeastLook.SOUND_BURST) and not log.played.has(BeastLook.SOUND_RISE) and not log.played.has(BeastLook.SOUND_CHAIN),
+		"the burst sounds at once, a rising bolt and a leap wait for their stroke")
+	for child: Node in look.get_children():
+		if child is SpellLightning and not child is BeastBurst and not child is FigureLightning: (child as SpellLightning).struck.emit()
+	check(log.played.has(BeastLook.SOUND_RISE) and log.played.has(BeastLook.SOUND_CHAIN),"they sound as they strike")
 	var cut_short := BeastLook.new()
 	stage.add_child(cut_short)
 	cut_short.launch(spec,Vector3(4,2,0),Vector3.RIGHT,null,10)
@@ -641,6 +659,110 @@ func _check_sounds() -> void:
 	stage.queue_free()
 	log.queue_free()
 	await process_frame
+
+func _check_flash_limit() -> void:
+	var stage := Node3D.new()
+	root.add_child(stage)
+	# A fresh limiter: the strikes of the checks before left their flashes in
+	# the shared one, and a flash within GROUP_MS of one joins its moment.
+	var used := root.get_node_or_null(FlashLimiter.NODE_NAME)
+	if used!=null: used.free()
+	while Time.get_ticks_msec()<FLASH_FILL_MS: await process_frame
+	var limiter := FlashLimiter.of(stage)
+	var now := Time.get_ticks_msec()
+	for back: int in [600,400,200]: limiter.flash(now-back)
+	var burst := BeastBurst.at(stage,Vector3(0,1.5,0),0.0,3.0,PackedVector3Array(),false)
+	burst.set_process(false)
+	check(burst._flash_gate.steady and _brightest(burst,FLASH_ABOVE_M,INF)<=FlashLimiter.DIMMED+0.001,"past the flash budget the burst's flash stays steady and dimmed")
+	burst.free()
+	var head := FigureLightning.forming_at(stage,BeastFigure.of("dragon_head"),5.0,Vector3(0,2,0),Vector3.RIGHT,false)
+	head.set_process(false)
+	head.storm.sky.append({"to":Vector3.ZERO,"age":0.0,"path":PackedVector3Array(),"was_bright":0.0,"gate":FlashGate.new(),"flashing":false,"starts":false,"planned_dim":1.0})
+	var strips: Array = []
+	head.storm.sky_into(head,strips,Vector3.BACK,0.0)
+	var dimmest := 1.0
+	for strip: Dictionary in strips: dimmest = minf(dimmest,float(strip.bright))
+	check(not strips.is_empty() and float(strips[0].bright)<=FlashLimiter.DIMMED+0.001,"past the budget a sky bolt stays steady and dimmed")
+	limiter.free()
+	var free_burst := BeastBurst.at(stage,Vector3(0,1.5,0),0.0,3.0,PackedVector3Array(),false)
+	free_burst.set_process(false)
+	check(not free_burst._flash_gate.steady and _brightest(free_burst,FLASH_ABOVE_M,INF)>FlashLimiter.DIMMED+0.001,"within the budget the burst flashes whole")
+	free_burst.free()
+	_check_late_refusal(stage,head)
+	head.storm.drop(head)
+	stage.queue_free()
+	await process_frame
+
+## A flash granted as its beat is built but refused as it shows (A9's "flash
+## off" switched on between; Codex 2026-10-24): the beat is planned anew,
+## dimmed only where it flashes (the rest never dips and comes back), and so
+## are the beats after it; a sky bolt a long frame spends before its built
+## beat shows still confirms the flash it was built with, then goes.
+func _check_late_refusal(stage: Node3D, head: FigureLightning) -> void:
+	var used := root.get_node_or_null(FlashLimiter.NODE_NAME)
+	if used!=null: used.free()
+	var late := BeastBurst.at(stage,Vector3(0,1.5,0),0.0,3.0,PackedVector3Array(),false)
+	late.set_process(false)
+	late._age = SpellLightning.BEAT_S
+	late._plan(0.0)
+	late._show()
+	late._age = SpellLightning.BEAT_S*2.0
+	late._plan(0.0)
+	var limiter := FlashLimiter.of(stage)
+	limiter.off = true
+	late._show()
+	check(late._flash_gate.steady and _brightest(late,FLASH_ABOVE_M,INF)<=FlashLimiter.DIMMED+0.001 and _whole(late._material),
+		"a burst's re-flash refused as it shows is built anew, dimmed only where it flashes")
+	late._age = SpellLightning.BEAT_S*3.0
+	late._plan(0.0)
+	late._show()
+	check(_brightest(late,FLASH_ABOVE_M,INF)<=FlashLimiter.DIMMED+0.001 and _brightest(late,-INF,CRACKS_BELOW_M)>FlashLimiter.DIMMED and _whole(late._material),
+		"the beat after it stays dimmed where it flashes, its cracks keep their glow")
+	late.free()
+	limiter.off = false
+	head.storm.drop(head)
+	head._plan(0.0)
+	var bolt := {"to":Vector3.ZERO,"age":0.0,"path":PackedVector3Array(),"was_bright":0.0,"gate":FlashGate.new(),"flashing":false,"starts":false,"planned_dim":1.0}
+	head.storm.sky.append(bolt)
+	head._next_beat.work(-1)
+	limiter.off = true
+	head._show()
+	check((bolt.gate as FlashGate).steady and is_equal_approx(float(bolt.planned_dim),FlashLimiter.DIMMED) and _brightest(head,SKY_ABOVE_M,INF)<=FlashLimiter.DIMMED+0.001 and _whole(head._material),
+		"a sky bolt refused as it shows is built anew, steady and dimmed, the head whole")
+	limiter.free()
+	head.storm.drop(head)
+	var spent := {"to":Vector3.ZERO,"age":0.0,"path":PackedVector3Array(),"was_bright":0.0,"gate":FlashGate.new(),"flashing":false,"starts":false,"planned_dim":1.0}
+	head.storm.sky.append(spent)
+	var strips: Array = []
+	head.storm.sky_into(head,strips,Vector3.BACK,0.0)
+	head.storm.advance(SpellLightning.STRIKE_SECONDS+FRAME)
+	var counted := head.storm.confirm(head)
+	var fresh := FlashLimiter.of(stage)
+	check(counted and not (spent.gate as FlashGate).steady and fresh._shows.size()==1,"a bolt a long frame spent still confirms the flash it was built with")
+	head.storm.shown(head)
+	check(head.storm.sky.is_empty(),"then it goes")
+	fresh.free()
+
+## Whether `material` shows its whole strips undimmed (the burst and the head
+## dim only what flashes, in the strips they build).
+func _whole(material: ShaderMaterial) -> bool:
+	var dim: Variant = material.get_shader_parameter("dim")
+	return dim==null or is_equal_approx(float(dim),1.0)
+
+## The brightest strip of `shown`'s beat between `low` and `high` m (its own
+## frame): above FLASH_ABOVE_M a burst shows only its flash, dome and pillar,
+## above SKY_ABOVE_M a head only its sky's bolts, below CRACKS_BELOW_M a burst
+## its cracks and shockwave.
+func _brightest(shown: MeshInstance3D, low: float, high: float) -> float:
+	var brightest := 0.0
+	var built := shown.mesh as ArrayMesh
+	for surface in range(built.get_surface_count() if built!=null else 0):
+		var arrays := built.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for index in range(mini(points.size(),colours.size())):
+			if points[index].y>low and points[index].y<high: brightest = maxf(brightest,colours[index].a)
+	return brightest
 
 func _creature(parent: Node3D, at: Vector3, id: String) -> Node3D:
 	var body := FakeCreature.new()

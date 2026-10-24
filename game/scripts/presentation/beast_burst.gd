@@ -28,7 +28,11 @@ extends SpellLightning
 ## later one is built over the frames before it (LightningBeat), posed for the
 ## moment it shows. It goes with the cave's and a home's
 ## cut, the depth views and the Riss-Sog by the ground under the bite (`foot`,
-## the rift lightning shader's piece cut). Presentation only: its random draws
+## the rift lightning shader's piece cut). Its flash and the dome's and the
+## pillar's re-flash take their share of the shared flash budget (FlashGate:
+## past it they stay steady, dimmed, without their dark beat, while the cracks
+## and the shockwave keep their glow; visual-finish §16.5, at most three
+## flashes a second). Presentation only: its random draws
 ## never decide a hit; the blows are the run's.
 
 ## Its look (the figure's).
@@ -93,6 +97,14 @@ var _age := 0.0
 var _closing := false
 var _hold_until_ms := 0
 var _dome_was_bright := 0.0
+## Its share of the flash budget, whether it showed bright last, whether the
+## beat being built starts a flash, that beat's brightness and the gate's
+## intensity it was built with.
+var _flash_gate := FlashGate.new()
+var _burst_flashing := false
+var _burst_starts := false
+var _coming_flash := 0.0
+var _planned_dim := 1.0
 var _dome: Array = []
 ## The next beat being built and the moment it shows (its age then), the view then.
 var _next_beat := LightningBeat.new()
@@ -133,6 +145,11 @@ func chain(from: Vector3, to: Vector3) -> SpellLightning:
 ## Nothing more comes: it goes once what shows has run out.
 func close() -> void:
 	_closing = true
+
+## It goes: its reserved flash gives its place back.
+func stop() -> void:
+	_flash_gate.drop(self)
+	super.stop()
 
 ## Whether anything still shows or may come.
 func showing() -> bool:
@@ -205,17 +222,30 @@ func _plan(lead: float = -1.0) -> void:
 	_next_beat.start(_pose_facing,Vector3.ZERO,_random)
 	var bite := centre-global_position
 	var beat := mini(floori(_pose_age/BEAT_S+0.001),STROBE.size()-1)
-	var bright := STROBE[beat] if _pose_age<STRIKE_SECONDS else 0.0
+	var ahead := maxf(_pose_age-_age,0.0)
+	var bright := _flash_gate.strobe_at(STROBE,beat) if _pose_age<STRIKE_SECONDS else 0.0
+	# The re-flash after the dark beat is reserved before it; past the budget
+	# the dark beat goes and the burst stays steady.
+	var again := FlashGate.next_flash(STROBE,beat)
+	if _pose_age<STRIKE_SECONDS and bright<=0.0 and _burst_flashing and not _flash_gate.steady and again>=0:
+		_flash_gate.ask_ahead(self,BEAT_S*float(again)-_pose_age+ahead)
+		bright = _flash_gate.strobe_at(STROBE,beat)
+	_burst_starts = bright>0.0 and not _burst_flashing
+	if _burst_starts: _flash_gate.ask_start(self,ahead)
+	_coming_flash = bright
+	# Past the budget only what flashes is dimmed.
+	var dim := _flash_gate.dim()
+	_planned_dim = dim
 	if beat==0:
-		for ray in range(FLASH_RAYS): _next_beat.add(_flash_job.bind(ray,bite))
+		for ray in range(FLASH_RAYS): _next_beat.add(_flash_job.bind(ray,bite,dim))
 	if bright>0.0:
 		if _dome.is_empty() or _dome_was_bright<=0.0:
 			_dome = []
 			var turn := _random.randf()*TAU
-			for index in range(DOME_BOLTS): _next_beat.add(_dome_job.bind(index,turn,bite,bright))
-			for index in range(PILLAR_BOLTS): _next_beat.add(_pillar_job.bind(index,bite,bright))
+			for index in range(DOME_BOLTS): _next_beat.add(_dome_job.bind(index,turn,bite,bright*dim))
+			for index in range(PILLAR_BOLTS): _next_beat.add(_pillar_job.bind(index,bite,bright*dim))
 		else:
-			for first in range(0,_dome.size(),DOME_STRIPS_A_JOB): _next_beat.add(_shown_dome_job.bind(first,bright))
+			for first in range(0,_dome.size(),DOME_STRIPS_A_JOB): _next_beat.add(_shown_dome_job.bind(first,bright*dim))
 	_dome_was_bright = bright
 	if _pose_age<SHOCK_S: _next_beat.add(_shock_job.bind(clampf(_pose_age/SHOCK_S,0.0,1.0)))
 	for index in range(_cracks.size()): _next_beat.add(_crack_job.bind(index))
@@ -223,26 +253,35 @@ func _plan(lead: float = -1.0) -> void:
 ## The beat shows: what is left of it is built, its light and mesh are set.
 func _show() -> void:
 	if not _next_beat.planned: _plan(0.0)
+	if _burst_starts: _flash_gate.shows(self)
+	# Its flash built bright and refused as it shows (a hitch past the
+	# budget's room, A9's "flash off"): the beat is planned anew for now,
+	# steady and dimmed where it flashes (the dome on new paths).
+	if _flash_gate.dim()<_planned_dim:
+		_dome_was_bright = 0.0
+		_plan(0.0)
 	mesh = _next_beat.finish()
 	_beat_left += BEAT_S
 	if _beat_left<=0.0: _beat_left = BEAT_S
+	_burst_starts = false
+	_burst_flashing = _coming_flash>0.0
 	if light!=null:
 		light.global_position = centre+Vector3.UP
 		var wash := 1.0-clampf(_pose_age/LIGHT_FADE_S,0.0,1.0)
-		EffectLights.want(light,BURST_LIGHT_ENERGY*maxf(wash*wash,_glow(_pose_age)*0.15))
+		EffectLights.want(light,BURST_LIGHT_ENERGY*maxf(wash*wash*_flash_gate.dim(),_glow(_pose_age)*0.15))
 	_material.set_shader_parameter("piece_foot",foot)
 
 ## How bright the cracks still glow at `age` (1 while they run, 0 once glowed out).
 static func _glow(age: float) -> float:
 	return 1.0-clampf((age-CRACK_RUN_S)/CRACK_GLOW_S,0.0,1.0)
 
-## Jobs of a beat: a ray of the flash; a bolt of the dome or the pillar on new
+## Jobs of a beat: a ray of the flash, `bright` (dimmed past the budget); a bolt of the dome or the pillar on new
 ## paths (kept for the dome's next beats), `bright` on this one; a part of the
 ## dome on its paths again; the shockwave's front at `run` (0..1); a crack.
-func _flash_job(ray: int, bite: Vector3) -> Array:
+func _flash_job(ray: int, bite: Vector3, bright: float) -> Array:
 	var strips: Array = []
 	var out := Vector3.RIGHT.rotated(_pose_facing.normalized(),TAU*(float(ray)+_random.randf())/FLASH_RAYS)
-	_bolt(PackedVector3Array([bite,bite+out*_random.randf_range(FLASH_LENGTH.x,FLASH_LENGTH.y)]),FLASH_WIDTH,1.0,_pose_facing,FORK_DEPTH-1,strips,FORK_TIP)
+	_bolt(PackedVector3Array([bite,bite+out*_random.randf_range(FLASH_LENGTH.x,FLASH_LENGTH.y)]),FLASH_WIDTH,bright,_pose_facing,FORK_DEPTH-1,strips,FORK_TIP)
 	return FigureLightning.looked(self,strips)
 
 func _dome_job(index: int, turn: float, bite: Vector3, bright: float) -> Array:

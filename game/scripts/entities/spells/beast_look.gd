@@ -10,7 +10,8 @@ extends Node3D
 ## burn_s (BurnMark). The world answers with dust, debris, sparks and the rift
 ## smoke; the view kicks; at the burst the world stops for a hit stop when
 ## nobody plays along (UltTempo), else the picture holds. Each part sounds
-## where it happens (sfx-master-plan §4.14), on the clear bus while anything
+## where it happens (sfx-master-plan §4.14; a rising bolt and a leap of the
+## chain as they strike, after their leader), on the clear bus while anything
 ## of the slow motion's hush is left (UltHush: the forming, the roar as it
 ## lets go); the rush's loop rides with the head, starting once the hush is
 ## gone (a loop keeps its catalogue's bus).
@@ -130,16 +131,16 @@ func burst(at: Vector3, radius: float, spots: PackedVector3Array, cast_id: int, 
 ## Bolt `index` rises at `spot`.
 func rise(_index: int, spot: Vector3) -> void:
 	if burst_shown==null or not is_instance_valid(burst_shown): return
-	burst_shown.rise(spot)
+	var bolt := burst_shown.rise(spot)
 	_puff("dust",spot,RISE_DUST_SCALE,1.0,Vector3.ZERO)
-	_sound(SOUND_RISE,spot)
+	_on_struck(bolt,SOUND_RISE,spot)
 
 ## The chain leaps from `from` to `to`.
 func chain(from: Vector3, to: Vector3) -> void:
 	if burst_shown==null or not is_instance_valid(burst_shown): return
-	burst_shown.chain(from,to)
+	var bolt := burst_shown.chain(from,to)
 	_puff("sparks",to,1.0,SPARKS_STRENGTH,Vector3.ZERO)
-	_sound(SOUND_CHAIN,to)
+	_on_struck(bolt,SOUND_CHAIN,to)
 
 ## The run is over: what it left glows out by itself.
 func finish() -> void:
@@ -190,6 +191,14 @@ func _world_answers(at: Vector3, radius: float) -> void:
 func _sound(id: StringName, at: Vector3, bus: StringName = &"") -> void:
 	var audio := AudioDirector.of(self)
 	if audio!=null: audio.play(id,at,0.0,1.0,bus)
+
+## Sound `id` at `at` as `bolt` strikes (its return stroke after its leader:
+## SpellLightning.struck), at once without a bolt.
+func _on_struck(bolt: SpellLightning, id: StringName, at: Vector3) -> void:
+	if bolt==null or not is_instance_valid(bolt):
+		_sound(id,at)
+		return
+	bolt.struck.connect(_sound.bind(id,at,&""),CONNECT_ONE_SHOT)
 
 func _stop_rush() -> void:
 	var audio := AudioDirector.of(self)

@@ -6,10 +6,11 @@ extends RefCounted
 ## Arcs crackle up from the caster's hand and the ground round the caster
 ## into the lines lit so far; now and then a bolt strikes down from the sky
 ## into the figure or the ground round the caster, each on the strike's
-## STROBE; a rift tears open in the air behind the head and closes again as
-## it roars. Presentation only: it fills strips for its FigureLightning (in
-## the head's frame, drawn with its fractal bolts) and keeps nothing but the
-## sky's bolts.
+## STROBE and each its own share of the shared flash budget (FlashGate: past
+## it a bolt stays steady and dimmed, never on and off); a rift tears open in
+## the air behind the head and closes again as it roars. Presentation only: it
+## fills strips for its FigureLightning (in the head's frame, drawn with its
+## fractal bolts) and keeps nothing but the sky's bolts.
 
 ## Arcs per beat from the hand and from the ground round the caster (within
 ## GROUND_ARC_SPREAD m of it, at least GROUND_ARC_NEAR m), their width (m)
@@ -44,7 +45,10 @@ const TEAR_INNER_WIDTH := 0.15
 const TEAR_INNER_SPAN := Vector2(0.2,0.8)
 const TEAR_POINTS := 7
 
-## Bolts from the sky: {to (head-local), age, path, was_bright}.
+## Bolts from the sky: {to (head-local), age, path, was_bright, gate (its
+## FlashGate), flashing (it showed bright last), starts (its flash starts on
+## the beat being built), planned_dim (its gate's intensity as that beat was
+## built)}.
 var sky: Array[Dictionary] = []
 
 ## How wide the tear is open at `share` of the forming (0..1).
@@ -59,9 +63,36 @@ static func lit_lines(figure: BeastFigure, share: float) -> Array[int]:
 		if figure.order[index]<lit: lines.append(index)
 	return lines
 
-## The sky's bolts age by `delta` s; the spent ones go.
+## The sky's bolts age by `delta` s (the spent ones go once the beat built
+## with them has shown: `shown`).
 func advance(delta: float) -> void:
 	for bolt: Dictionary in sky: bolt.age = float(bolt.age)+delta
+
+## Every bolt gives back what it held of the flash budget (its figure goes).
+func drop(owner: Node) -> void:
+	for bolt: Dictionary in sky: (bolt.gate as FlashGate).drop(owner)
+	sky.clear()
+
+## The beat built is about to show: the bolts whose flash starts on it
+## confirm it. False when one built bright on it was refused as it shows (a
+## hitch past the budget's room, A9's "flash off"): the beat is to be planned
+## anew, that bolt steady and dimmed.
+func confirm(owner: Node) -> bool:
+	var kept := true
+	for bolt: Dictionary in sky:
+		var gate: FlashGate = bolt.gate
+		if bool(bolt.starts): gate.shows(owner)
+		if float(bolt.was_bright)>0.0 and gate.dim()<float(bolt.planned_dim): kept = false
+	return kept
+
+## The beat built has shown: each bolt remembers whether it showed bright,
+## and the spent ones go, giving back what they still held of the flash
+## budget in `owner`'s tree.
+func shown(owner: Node) -> void:
+	for bolt: Dictionary in sky:
+		bolt.starts = false
+		bolt.flashing = float(bolt.was_bright)>0.0
+		if float(bolt.age)>=SpellLightning.STRIKE_SECONDS: (bolt.gate as FlashGate).drop(owner)
 	sky = sky.filter(func(bolt: Dictionary) -> bool: return float(bolt.age)<SpellLightning.STRIKE_SECONDS)
 
 ## The arcs into `strips` (head-local; `owner`'s pose `frame`, seen along
@@ -81,7 +112,7 @@ func storm_into(owner: FigureLightning, strips: Array, frame: Array[Vector3], fa
 	if strikes and owner._random.randf()<SKY_CHANCE:
 		var to := _round_caster(owner)-owner.anchor
 		if owner._random.randf()>=SKY_TO_GROUND: to = _figure_point(owner,frame,lit_lines(owner.figure,share))
-		sky.append({"to":to,"age":0.0,"path":PackedVector3Array(),"was_bright":0.0})
+		sky.append({"to":to,"age":0.0,"path":PackedVector3Array(),"was_bright":0.0,"gate":FlashGate.new(),"flashing":false,"starts":false,"planned_dim":1.0})
 	if open<=0.0: return
 	var top := frame[1]*TEAR_TOP-frame[0]*TEAR_BACK
 	var bottom := frame[1]*TEAR_BOTTOM-frame[0]*TEAR_BACK
@@ -97,12 +128,30 @@ func storm_into(owner: FigureLightning, strips: Array, frame: Array[Vector3], fa
 		var at := top.lerp(bottom,t)
 		owner._bolt(PackedVector3Array([at-width*sin(PI*t),at+width*sin(PI*t)]),TEAR_INNER_WIDTH,open,facing,1,strips,SpellLightning.TIP)
 
-## The sky's bolts into `strips` (head-local), each on its own strobe; a bolt
-## takes a new path each time it flashes up again.
-func sky_into(owner: SpellLightning, strips: Array, facing: Vector3) -> void:
+## The sky's bolts into `strips` (head-local) for the beat showing `ahead` s
+## from now, each on its own strobe; a bolt takes a new path each time it
+## flashes up again; a bolt spent by then shows nothing. Each flash is
+## reserved with the shared budget (before the dark beat it follows, or as it
+## starts) and confirmed as it shows (`confirm`); past the budget the bolt
+## stays steady at its dimmed brightness.
+func sky_into(owner: SpellLightning, strips: Array, facing: Vector3, ahead: float) -> void:
 	for bolt: Dictionary in sky:
-		var beat := mini(floori(float(bolt.age)/SpellLightning.BEAT_S+0.001),SpellLightning.STROBE.size()-1)
-		var bright: float = SpellLightning.STROBE[beat]
+		var at_show := float(bolt.age)+ahead
+		if at_show>=SpellLightning.STRIKE_SECONDS:
+			bolt.starts = false
+			bolt.was_bright = 0.0
+			continue
+		var beat := mini(floori(at_show/SpellLightning.BEAT_S+0.001),SpellLightning.STROBE.size()-1)
+		var gate: FlashGate = bolt.gate
+		var bright := gate.strobe_at(SpellLightning.STROBE,beat)
+		var again := FlashGate.next_flash(SpellLightning.STROBE,beat)
+		if bright<=0.0 and bool(bolt.flashing) and not gate.steady and again>=0:
+			gate.ask_ahead(owner,SpellLightning.BEAT_S*float(again)-at_show+ahead)
+			bright = gate.strobe_at(SpellLightning.STROBE,beat)
+		bolt.starts = bright>0.0 and not bool(bolt.flashing)
+		if bool(bolt.starts): gate.ask_start(owner,ahead)
+		bolt.planned_dim = gate.dim()
+		bright *= gate.dim()
 		var to: Vector3 = bolt.to
 		if bright>0.0 and ((bolt.path as PackedVector3Array).is_empty() or float(bolt.was_bright)<=0.0):
 			var from := to+Vector3(owner._random.randf_range(-SKY_STRAY_M,SKY_STRAY_M),SKY_HEIGHT_M,owner._random.randf_range(-SKY_STRAY_M,SKY_STRAY_M))
