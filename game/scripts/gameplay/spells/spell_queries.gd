@@ -30,12 +30,12 @@ func ground_under(at: Vector3, above: float, below: float) -> float:
 
 ## A bolt's way under gravity without a projectile (BallisticFlight.trace:
 ## the very steps, pieces and solid mask of its flight): {"end", "solid",
-## "points"}, from `from` toward `aim` in `element` (its speed and gravity),
-## `heading` its way when the aim gives none. Creatures never end it (it
-## pierces them), so it ends where the bolt breaks in this scene.
+## "points"}, from `from` toward `aim` in `element` (its speed, gravity,
+## hops and roll), `heading` its way when the aim gives none. Creatures never
+## end it (it pierces them), so it ends where the bolt breaks in this scene.
 func bolt_way(from: Vector3, aim: Vector3, heading: Vector3, spec: SpellSpec, element: String) -> Dictionary:
 	var flight := BallisticFlight.aimed(from,aim,spec.for_element("speed_mps",element),spec.for_element("gravity_mps2",element),spec.value("range_m"),
-		spec.value("pierce_falloff"),heading)
+		spec.value("pierce_falloff"),heading,int(spec.for_element("bounces",element)),spec.for_element("roll_m",element))
 	return flight.trace(_world.direct_space_state if _world!=null else null,1.0/float(Engine.physics_ticks_per_second),MobProjectile.SOLID_MASK)
 
 ## The caster's ground reference for the sloping line (rays alone use the

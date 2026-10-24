@@ -27,8 +27,9 @@ var tint := Color.WHITE
 var form_by_index := true
 ## A flight under gravity's own values (a spell's bolt): the point aimed at,
 ## its heading on the ground plane (its way when the aim gives none), range,
-## speed, gravity (m/s²), hit reach and height, the push of its blow and how
-## much less each creature it pierces takes than the one before.
+## speed, gravity (m/s²), hit reach and height, the push of its blow, how
+## much less each creature it pierces takes than the one before, and where it
+## meets the ground how often it hops on and how far it then rolls.
 var aim := Vector3.ZERO
 var heading := Vector3.ZERO
 var range_m := 0.0
@@ -38,6 +39,8 @@ var hit_reach := 0.0
 var hit_height := 0.0
 var push := 0.0
 var pierce_falloff := 0.0
+var bounces := 0
+var roll_m := 0.0
 ## A ground flight's height above the ground where it is let go (m; an
 ## Elemental's hand); `from` is the ground point under it.
 var height := 0.0

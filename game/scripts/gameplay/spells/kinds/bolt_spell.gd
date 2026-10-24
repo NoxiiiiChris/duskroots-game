@@ -71,7 +71,8 @@ static func root_of(element_id: String) -> String:
 ## The shot of a bolt `spell` cast by `by` from `from` at `aim` (its way
 ## along `heading` when the aim gives none) in `cast_element`: the spell's
 ## speed and gravity of that element, range, reach, height, damage, riders,
-## push and pierce falloff (spells.md §2, SpellSpec).
+## push, pierce falloff, and that element's hops and roll on the ground
+## (spells.md §2, SpellSpec).
 static func launch_for(spell: SpellSpec, by: Node3D, from: Vector3, heading: Vector3, aim: Vector3, cast_element: String) -> ProjectileLaunch:
 	var none: Array[Vector3] = []
 	var shot := ProjectileLaunch.make(BOLT_SPEC,by,from,none,spell.value("damage"),spell.riders_for(cast_element),spell.id,1.0)
@@ -82,6 +83,8 @@ static func launch_for(spell: SpellSpec, by: Node3D, from: Vector3, heading: Vec
 	shot.speed = spell.for_element("speed_mps",cast_element)
 	shot.gravity = spell.for_element("gravity_mps2",cast_element)
 	shot.pierce_falloff = spell.value("pierce_falloff")
+	shot.bounces = int(spell.for_element("bounces",cast_element))
+	shot.roll_m = spell.for_element("roll_m",cast_element)
 	shot.hit_reach = spell.value("hit_reach_m")
 	shot.hit_height = spell.value("hit_height_m")
 	shot.push = spell.push_for(cast_element)

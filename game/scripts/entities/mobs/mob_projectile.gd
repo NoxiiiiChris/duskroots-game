@@ -158,7 +158,7 @@ func fly(shot: ProjectileLaunch) -> void:
 	particle_colours.assign(spec.colours_for(shot.element))
 	heading = BallisticPath.ground_way(shot.aim-shot.from if not shot.aim.is_equal_approx(shot.from) else shot.heading)
 	flown = 0.0
-	arc_flight = BallisticFlight.aimed(shot.from,shot.aim,shot.speed,shot.gravity,shot.range_m,shot.pierce_falloff,heading)
+	arc_flight = BallisticFlight.aimed(shot.from,shot.aim,shot.speed,shot.gravity,shot.range_m,shot.pierce_falloff,heading,shot.bounces,shot.roll_m)
 	visible = true
 	set_physics_process(true)
 	launch(shot.thrower,shot.from,arc_flight.aim,shot.amount,shot.status,shot.blow_name,shot.size)

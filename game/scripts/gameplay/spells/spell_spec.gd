@@ -36,13 +36,16 @@ const MAX_SECONDS := 30.0
 const MAX_CASTS_PER_POOL := 1000.0
 ## The longest hit stop a spell may name (s): a beat or a few, never a pause.
 const MAX_HIT_STOP_S := 0.5
-## The strongest gravity a thrown spell may fall by (m/s²).
+## The strongest gravity a thrown spell may fall by (m/s²), and the most hops
+## it may take off the ground.
 const MAX_GRAVITY_MPS2 := 50.0
+const MAX_BOUNCES := 3
 ## The values a spell may give per element instead of its own (entry key
 ## "element_<key>": element -> number): a bolt's speed and gravity (bolt v2,
 ## user 2026-10-24: earth heavy, flame light, sun, moon and star nearly
-## straight).
-const ELEMENT_VALUES: Array[String] = ["speed_mps","gravity_mps2"]
+## straight) and where it meets the ground its hops and roll (user
+## 2026-10-21: earth bounces once and rolls about 1.5 m).
+const ELEMENT_VALUES: Array[String] = ["speed_mps","gravity_mps2","bounces","roll_m"]
 
 var id := ""
 var kind := ""
@@ -217,6 +220,8 @@ static func _read_element_values(spec: SpellSpec, entry: Dictionary) -> bool:
 			if not str(element_id) in Entity.all_elements() or not (number is float or number is int) or not is_finite(float(number)) or float(number)<0.0: return false
 			if key=="speed_mps" and (float(number)<=0.0 or float(number)>MAX_SPEED_MPS): return false
 			if key=="gravity_mps2" and float(number)>MAX_GRAVITY_MPS2: return false
+			if key=="bounces" and (float(number)>MAX_BOUNCES or float(number)!=floorf(float(number))): return false
+			if key=="roll_m" and float(number)>MAX_REACH_M: return false
 			read[str(element_id)] = float(number)
 		spec.element_values[key] = read
 	return true

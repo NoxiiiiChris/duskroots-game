@@ -13,7 +13,8 @@ extends SceneTree
 ##     pierces every creature on its way once, each after the first taking
 ##     pierce_falloff less, breaks on what is solid (no creature behind a wall
 ##     is hit), on the ground it was aimed at (also down from a ledge) or at
-##     its range, ends a fall with no ground under it, lands where its preview
+##     its range, earth hops once and rolls on (striking on its way), ends a
+##     fall with no ground under it, lands where its preview
 ##     (SpellQueries.bolt_way) says, and goes back to its pool dark and still;
 ##   * a creature takes a spell's status by its own rule (ActorContact): its
 ##     pace slows, a stagger holds it, damage over time goes through
@@ -210,6 +211,11 @@ func _check_bolt() -> void:
 	check(spec.for_element("gravity_mps2","earth")>spec.for_element("gravity_mps2","frost") and spec.for_element("gravity_mps2","frost")>spec.for_element("gravity_mps2","flame")
 		and spec.for_element("gravity_mps2","flame")>spec.for_element("gravity_mps2","star") and spec.for_element("speed_mps","flame")>spec.for_element("speed_mps","earth")
 		and is_equal_approx(spec.value("pierce_falloff"),0.4),"earth falls heaviest, flame light and fast, the star nearly straight; it pierces with 0.4 falloff (user 2026-10-24)")
+	check(int(spec.for_element("bounces","earth"))==1 and spec.for_element("roll_m","earth")>0.0 and spec.for_element("bounces","frost")==0.0 and spec.for_element("roll_m","frost")==0.0,
+		"only earth hops and rolls on the ground (user 2026-10-21)")
+	var entry: Dictionary = spec.entry.duplicate(true)
+	entry["element_bounces"] = {"earth":1.5}
+	check(SpellSpec.from_data("element_bolt",entry)==null,"a hop count that is no whole number is refused")
 	var caster: FakeMob = _mob(Vector3.ZERO)
 	var target: FakeMob = _mob(Vector3(5.0,0.0,0.0))
 	var behind: FakeMob = _mob(Vector3(7.0,0.0,0.0))
@@ -255,7 +261,7 @@ func _check_bolt() -> void:
 	await physics_frame
 	await physics_frame
 	var queries := SpellQueries.new(root.get_world_3d())
-	for shot: Array in [["earth",hand,Vector3(4.0,0.0,1.0)],["star",hand,Vector3(-6.0,0.0,-3.0)],["nature",Vector3(0.0,3.55,0.0),Vector3(3.0,0.0,-1.0)]]:
+	for shot: Array in [["frost",hand,Vector3(4.0,0.0,1.0)],["star",hand,Vector3(-6.0,0.0,-3.0)],["nature",Vector3(0.0,3.55,0.0),Vector3(3.0,0.0,-1.0)]]:
 		var from: Vector3 = shot[1]
 		var aim: Vector3 = shot[2]
 		var heading := Vector3(aim.x-from.x,0.0,aim.z-from.z).normalized()
@@ -265,6 +271,19 @@ func _check_bolt() -> void:
 		_fly(bolt)
 		check(not bolt.visible and bolt.global_position.distance_to(aim)<0.05 and bool(way.solid) and (way.end as Vector3).distance_to(bolt.global_position)<0.0001,
 			"the %s bolt from %s lands on the ground it was aimed at, where its preview said (%s, %s)" % [shot[0],str(from),str(bolt.global_position),str(way.end)])
+	# Earth hops once where it meets the ground and rolls on, striking what it rolls over (user 2026-10-21).
+	var landing := Vector3(3.0,0.0,0.0)
+	var rolled_over: FakeMob = _mob(Vector3(4.8,0.0,0.0))
+	var rolled_way := queries.bolt_way(hand,landing,Vector3.RIGHT,spec,"earth")
+	bolt.fly(BoltSpell.launch_for(spec,caster,hand,Vector3.RIGHT,landing,"earth"))
+	bolt.set_physics_process(false)
+	_fly(bolt)
+	check(not bolt.visible and bolt.arc_flight.bounces==0 and bolt.arc_flight.rolling and is_equal_approx(bolt.arc_flight.rolled_m,spec.for_element("roll_m","earth"))
+		and bolt.global_position.x>landing.x+spec.for_element("roll_m","earth") and absf(bolt.global_position.y-BallisticFlight.ROLL_LIFT_M)<0.01,
+		"earth hops once off the ground it was aimed at and rolls on %.1f m to a stop (%s)" % [spec.for_element("roll_m","earth"),str(bolt.global_position)])
+	check((rolled_way.end as Vector3).distance_to(bolt.global_position)<0.0001 and bool(rolled_way.solid)==false,"its preview lands where its roll ends (%s)" % str(rolled_way.end))
+	check(rolled_over.hits.size()==1 and is_equal_approx(float(rolled_over.hits[0].amount),spec.value("damage")),"it strikes the creature it rolls over, once")
+	rolled_over.free()
 	ground.free()
 	await physics_frame
 	# Straight down with no ground under it: its fall ends too.
