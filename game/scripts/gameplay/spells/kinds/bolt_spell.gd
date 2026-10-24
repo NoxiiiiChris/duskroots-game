@@ -45,11 +45,14 @@ func tracks_release_aim() -> bool:
 func has_impact_preview() -> bool:
 	return true
 
-func impact_point(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, _share: float, element: String) -> Variant:
-	if queries==null: return null
-	var to: Vector3 = queries.bolt_way(from,target,heading,spec,element).end
+## Where the bolt breaks (its very flight traced, SpellQueries.bolt_way) and
+## its arc there, for the dotted arc (spells improvement plan, user 2026-10-21).
+func impact(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float, element: String) -> Dictionary:
+	if queries==null: return super(queries,from,target,heading,share,element)
+	var way := queries.bolt_way(from,target,heading,spec,element)
+	var to: Vector3 = way.end
 	var ground := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M)
-	return Vector3(to.x,ground,to.z) if is_finite(ground) else null
+	return {"point":Vector3(to.x,ground,to.z) if is_finite(ground) else null,"path":way.points}
 
 ## The bolt's spec (null: refused, said by ProjectileSpec).
 static func bolt_spec() -> ProjectileSpec:

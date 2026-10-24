@@ -231,31 +231,38 @@ func _check_impacts() -> void:
 	check(is_equal_approx(fx.end.x,WALL_FRONT_M),"the visible discharge stops at the first STRUCTURES wall")
 	check(is_equal_approx((line.hit.line_to as Vector3).x,WALL_FRONT_M) and is_equal_approx(float(line.hit.falloff),line.spec.value("pierce_falloff")),
 		"its piercing blow ends at the same wall and keeps its falloff")
-	var point: Variant = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star")
+	var point: Variant = line.impact(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star").point
 	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,fx.ground_y,fx.end.z)),"line preview equals the ground under the release's end")
 	event.share = PART_SHARE
 	line.release(magic,{},event)
 	check(is_equal_approx(fx.end.x,line.spec.value("length_m")*PART_SHARE),"the discharge's length scales with its share before the wall")
-	point = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,PART_SHARE,"star")
+	point = line.impact(queries,from,FAR_AIM,Vector3.RIGHT,PART_SHARE,"star").point
 	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,fx.ground_y,fx.end.z)),"the partial charge's preview and release agree")
 	wall.free()
 	await physics_frame
 	event.share = 1.0
 	line.release(magic,{},event)
 	check(is_equal_approx(from.distance_to(fx.end),line.spec.value("length_m")),"without a wall the line reaches its full length")
-	point = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star")
+	point = line.impact(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star").point
 	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,0.0,fx.end.z)),"the unobstructed preview and release agree too")
 	# The bolt's real solid mask includes PIECES; STRUCTURES alone is not
 	# in that mask. Real structure pieces wear both bits.
 	wall = _solid(WALL_SIZE,WALL_AT,PhysicsLayers.STRUCTURES|PhysicsLayers.PIECES)
 	await physics_frame
-	point = bolt.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star")
+	point = bolt.impact(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star").point
 	check(point is Vector3 and is_equal_approx((point as Vector3).x,WALL_FRONT_M),"the bolt predicts its first solid impact on its arc")
 	wall.free()
 	await physics_frame
-	point = bolt.impact_point(queries,from,NEW_AIM,Vector3.RIGHT,1.0,"star")
+	var preview := bolt.impact(queries,from,NEW_AIM,Vector3.RIGHT,1.0,"star")
+	point = preview.point
+	var path: PackedVector3Array = preview.path
 	check(point is Vector3 and (point as Vector3).distance_to(NEW_AIM)<0.01,"aimed at the ground it predicts that point (%s)" % str(point))
-	point = bolt.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"earth")
+	check(path.size()>2 and path[0]==from and path[path.size()-1].distance_to(NEW_AIM)<0.01,"with its way there from the hand, a point a step")
+	var straight := PackedVector3Array([Vector3.ZERO,Vector3(1.5,0.0,0.0),Vector3(3.0,0.0,0.0)])
+	var dots := SpellArcPreview.dots(straight)
+	check(dots.size()==8 and dots[0].is_equal_approx(Vector3(SpellArcPreview.DOT_START_M,0.0,0.0)) and dots[7].is_equal_approx(Vector3(2.5,0.0,0.0)),
+		"its dots lie every 0.3 m of the way, 0.4 m past the hand to 0.3 m short of the end (%s)" % str(dots))
+	point = bolt.impact(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"earth").point
 	check(point is Vector3 and is_equal_approx((point as Vector3).x,bolt.spec.value("range_m")) and is_zero_approx((point as Vector3).y),
 		"aimed beyond its range it predicts the ground under its range along the aim")
 	# It pierces: a creature on its way never ends it, and the preview lands where the live bolt does.
@@ -359,6 +366,10 @@ func _check_cursor() -> void:
 func _shown() -> bool:
 	return fx._aim_preview!=null and is_instance_valid(fx._aim_preview.quad) and fx._aim_preview.quad.visible
 
+## Whether the dotted arc shows (SpellArcPreview).
+func _arc_shown() -> bool:
+	return fx._arc_preview!=null and is_instance_valid(fx._arc_preview.node) and fx._arc_preview.node.visible
+
 func _check_preview() -> void:
 	tool.target_point = FAR_AIM
 	for id: String in ["element_bolt","discharge"]:
@@ -377,8 +388,13 @@ func _check_preview() -> void:
 			and float(ghost.get_shader_parameter("lit"))==float(LineSpellFx.RUNES),"a ghost pass shows it through what covers it, drawn first")
 		check(magic.aim_point is Vector3 and (magic.aim_point as Vector3).is_equal_approx(quad.global_position-Vector3.UP*SpellAimPreview.LIFT_M)
 			and not magic.aim_hidden,"the build crystal floats over the same point")
+		# The bolt's way is a dotted arc (spells improvement plan, user 2026-10-21); the discharge has none.
+		var points := fx._arc_preview._path.size() if id=="element_bolt" and _arc_shown() else 0
+		check(_arc_shown()==(id=="element_bolt") and (id!="element_bolt" or (points>2 and fx._arc_preview._mesh.get_surface_count()==1
+			and (fx._arc_preview._mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()==SpellArcPreview.dots(fx._arc_preview._path).size()*SpellArcPreview.CORNERS.size())),
+			"%s %s" % [id,"shows its dotted arc, a quad a dot" if id=="element_bolt" else "shows no arc"])
 		magic.tick(FRAME,false)
-		check(not _shown() and magic.aim_point==null and not magic.aim_hidden,"%s hides outside Magie, the crystal back at the hand" % id)
+		check(not _shown() and not _arc_shown() and magic.aim_point==null and not magic.aim_hidden,"%s hides outside Magie, the crystal back at the hand" % id)
 	for id: String in ["rift_shield","ember_breath","earth_thrust","break_wave"]:
 		tool.wheel.choose(ModeWheel.SPELLS,id)
 		magic.tick(FRAME,true)
@@ -393,7 +409,7 @@ func _check_preview() -> void:
 	var tone_material := fx._aim_preview.quad.material_override as ShaderMaterial
 	check((tone_material.get_shader_parameter("mid") as Color).is_equal_approx(look.mid),"the preview carries the cast element's tones")
 	magic.drop()
-	check(not _shown(),"drop clears the preview")
+	check(not _shown() and not _arc_shown(),"drop clears the preview and its arc")
 	magic.tick(FRAME,true)
 	fx.clear()
 	check(not _shown(),"SpellFx.clear clears the preview")
@@ -401,5 +417,5 @@ func _check_preview() -> void:
 	await physics_frame
 	magic.tick(FRAME,true)
 	check(not _shown(),"no ground under the impact hides the preview")
-	check(SpellKinds.of(SpellBook.spec("element_bolt")).impact_point(SpellQueries.new(null),Vector3.UP*HAND_M,FAR_AIM,Vector3.RIGHT,1.0,"star")==null,
+	check(SpellKinds.of(SpellBook.spec("element_bolt")).impact(SpellQueries.new(null),Vector3.UP*HAND_M,FAR_AIM,Vector3.RIGHT,1.0,"star").point==null,
 		"queries without a world give no preview point")

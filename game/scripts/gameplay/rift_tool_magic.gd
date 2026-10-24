@@ -294,9 +294,10 @@ func _preview_frame(in_magic: bool) -> void:
 	var spells := authority()
 	var share: float = spells.charge_share(tool.actor()) if not _held.is_empty() and spells!=null else kind.charge_share(0.0)
 	var element: String = str(running.cast.element) if not running.is_empty() else kind.spec.element_for(cast_element())
-	var point: Variant = kind.impact_point(queries(),from,target(),heading,share,element)
+	var preview := kind.impact(queries(),from,target(),heading,share,element)
+	var point: Variant = preview.point
 	if point is Vector3:
-		fx.aim_preview(point,element,ready)
+		fx.aim_preview(point,element,ready,preview.path)
 		aim_point = point
 	else: fx.hide_aim_preview()
 

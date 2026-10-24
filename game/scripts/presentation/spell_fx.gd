@@ -20,6 +20,7 @@ var _ring: RingSpellFx
 var _area_slam: AreaSlamSpellFx
 var _bolt: BoltLaunchFx
 var _aim_preview: SpellAimPreview
+var _arc_preview: SpellArcPreview
 ## Created with the caster as before; the ring presenter consumes its draws.
 var _seed: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -43,13 +44,19 @@ static func runes_lit(share: float, least: float) -> int:
 
 ## A small rune ring on the ground where the chosen spell would land.
 ## The aim's ring at `point`, its segments lit by `ready` (how far the chosen
-## spell has cooled down: all lit when it may be cast).
-func aim_preview(point: Vector3, element: String, ready: float = 1.0) -> void:
+## spell has cooled down: all lit when it may be cast), and a thrown spell's
+## dotted way there along `path` (none without one).
+func aim_preview(point: Vector3, element: String, ready: float = 1.0, path: PackedVector3Array = PackedVector3Array()) -> void:
 	if _aim_preview==null: _aim_preview = SpellAimPreview.new()
 	_aim_preview.show_at(world,point,element,ready)
+	if path.size()>=2:
+		if _arc_preview==null: _arc_preview = SpellArcPreview.new()
+		_arc_preview.show_on(world,path,element,ready)
+	elif _arc_preview!=null: _arc_preview.clear()
 
 func hide_aim_preview() -> void:
 	if _aim_preview!=null: _aim_preview.clear()
+	if _arc_preview!=null: _arc_preview.clear()
 
 ## A charge of `share` (0..1; a release gives `least` at least): lightning
 ## crackles round the hand at `hand`, the runes glow at the feet at `feet`.

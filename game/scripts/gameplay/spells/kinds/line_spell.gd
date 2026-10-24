@@ -27,11 +27,11 @@ func tracks_release_aim() -> bool:
 func has_impact_preview() -> bool:
 	return true
 
-func impact_point(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float, _element: String) -> Variant:
-	if queries==null: return null
+func impact(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float, _element: String) -> Dictionary:
+	if queries==null: return super(queries,from,target,heading,share,_element)
 	var to := _end_point(queries,from,target,heading,share)
 	var ground := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M)
-	return Vector3(to.x,ground,to.z) if is_finite(ground) else null
+	return {"point":Vector3(to.x,ground,to.z) if is_finite(ground) else null,"path":PackedVector3Array()}
 
 ## One path for preview and release: the hand-height aim, charged length,
 ## and the first solid surface. Creatures never shorten this piercing line.
