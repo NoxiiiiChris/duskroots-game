@@ -17,18 +17,19 @@ extends RefCounted
 ## names that tile's set as "tile" (ash on the stone set); its layer keeps
 ## "lava_clear_metres" off lava (the dense hot cracks at its rim stay open).
 const STYLES := {
-	# Grass (user pick 2026-10-24, look A4 + B3): six short and six tall
-	# heights, meadow zones about 18 m across, thinning over 1 m toward what
-	# it gives way to; low moss cushions and a few dry, low blades on moss
-	# and trampled spots.
+	# Grass (user pick 2026-10-24, looks A4 + B3 + D5): six short and six
+	# tall heights, meadow zones about 18 m across, thinning over 1 m toward
+	# what it gives way to; dense lime-green moss cushions on moss spots, a
+	# few flat, dry blades on trampled ones (their ground wears through,
+	# TerrainBare.SPOTS).
 	"grass":{"cell":Vector2i(18,22),"spacing":0.33,"tall_share":0.3,
 		"short":{"painter":"tuft","px":[4,5,6,7,8,9]},"tall":{"painter":"tuft","px":[11,12,14,15,17,19]},
 		"meadow":{"metres":18.0,"low":0.4,"high":0.6,"blend":0.1,"tall":[0.0,0.8]},
 		"transition":{"metres":1.0,"keep":0.3},
-		"spots":{"moss":{"painter":"moss","stiff":true,"px":[2,3,3,4],"density":0.9,
-				"tones":{"outline":TerrainPresenter.STONE_MOSS[0],"shade":TerrainPresenter.STONE_MOSS[1],"base":TerrainPresenter.STONE_MOSS[2],"light":TerrainPresenter.STONE_MOSS[3],"high":TerrainPresenter.STONE_MOSS[4]}},
-			"trampled":{"painter":"tuft","px":[3,3,4,5],"density":0.5,
-				"tones":{"outline":"4a4a26","shade":"6b6a35","base":"8a8642","light":"a6a052","high":"c2b866"}}},
+		"spots":{"moss":{"painter":"moss","stiff":true,"px":[3,4,5,6],"density":1.0,
+				"tones":{"outline":"3a4a1a","shade":"5c7622","base":"80a02c","light":"a4c23c","high":"c6dc5e"}},
+			"trampled":{"painter":"tuft","px":[2,3,3,4],"density":0.35,
+				"tones":{"outline":"5a5426","shade":"7d7434","base":"9c9140","light":"b8ab52","high":"d2c46c"}}},
 		"bits":["8cb45a","6c9745"],"shader":{}},
 	# Swamp heights and zones (user pick 2026-10-24, look C2): the reeds keep
 	# growing to the water's edge (user 2026-09-29), the transition gives way
