@@ -10,15 +10,18 @@ extends RefCounted
 ## releases a charge or ends a held spell.
 ##
 ## The flow here is the same for every spell; what a spell does is its kind's
-## (a class below Spell, SpellKinds: user 2026-10-17). Nothing here decides a
-## cast or keeps a cooldown of its own.
+## (a class below Spell, SpellKinds: user 2026-10-17). The ult key casts the
+## equipped ult through the same flow (`ult`; ults, Documentation/plan/
+## ults.md): in Kampf and Magie, pressed once, forming by itself (its kind's
+## casts_in and follows_button). Nothing here decides a cast or keeps a
+## cooldown of its own.
 
 ## Translation keys of the authority's, the body's and the scene's refusals
 ## (user 2026-10-21: a clear reason each; the body busy and a held spell
 ## pending share PlayerCast.NOT_NOW's code).
 const REASON_KEYS := {SpellAuthority.REFUSED_LOCKED:"TOOL_LOCKED",SpellAuthority.REFUSED_COMING:"SPELL_COMING",
 	SpellAuthority.REFUSED_ELEMENT:"SPELL_ELEMENT_REFUSED",SpellAuthority.REFUSED_COOLDOWN:"SPELL_COOLDOWN",
-	SpellAuthority.REFUSED_ENERGY:"TOOL_NO_ENERGY",PlayerCast.NO_CLIP:"SPELL_NO_ART",
+	SpellAuthority.REFUSED_ENERGY:"TOOL_NO_ENERGY",SpellAuthority.REFUSED_METER:"ULT_METER_EMPTY",PlayerCast.NO_CLIP:"SPELL_NO_ART",
 	PlayerCast.NOT_NOW:"SPELL_BUSY",Spell.UNREADY_LOADING:"SPELL_LOADING",Spell.UNREADY_IN_FLIGHT:"SPELL_ALL_FLYING"}
 ## The sound of a refusal (user 2026-10-21: one per reason, rift energy that
 ## does not catch; an empty pool keeps the rift tool's own).
@@ -30,13 +33,16 @@ const MAGIC_PHASE := "A6"
 var tool: RiftTool
 ## What casting shows beside the body.
 var fx := SpellFx.new()
-## This caster's bolts (BoltSpell keeps them).
+## This caster's bolts (BoltSpell keeps them) and beasts (BeastSpell keeps them).
 var bolts: Array[MobProjectile] = []
+var beasts: Array[LightningBeast] = []
 ## The libraries the tool owns for its spells now, one per role
 ## (CreatureLibraries): role -> library root.
 var libraries: Dictionary = {}
 ## The held cast: {cast: the authority's event, spec, kind[, let_go]}.
 var _held: Dictionary = {}
+## The tool's mode on the last frame (a held cast ends when it may not be cast there).
+var _mode := ""
 ## A one-shot from its press until contact (or the body taking it away).
 var _running: Dictionary = {}
 ## Where the build crystal floats while a spell with an impact preview is
@@ -61,6 +67,13 @@ func queries() -> SpellQueries:
 ## The spell chosen on the wheel ("" for none).
 func spell() -> String:
 	return tool.wheel.selected(ModeWheel.SPELLS) if tool!=null else ""
+
+## The ult on the ult key: until A6 opens how ults are won and equipped, the
+## first ult of the spell book (user 2026-10-18: the developer switch).
+func equipped_ult() -> String:
+	for id: String in SpellBook.ids():
+		if SpellKinds.of(SpellBook.spec(id)) is UltimateSpell: return id
+	return ""
 
 ## The element the next cast carries: the Element layer's choice, the
 ## player's own element without one.
@@ -131,10 +144,24 @@ func blocked(id: String) -> String:
 
 ## The use button: one cast of the chosen spell toward the aimed point.
 func press() -> void:
+	_cast(spell())
+
+## The ult key: one cast of the equipped ult toward the aimed point, in the
+## modes it may be cast in.
+func ult() -> void:
+	var id := equipped_ult()
+	var kind := SpellKinds.of(spec_of(id))
+	if kind==null or tool==null: return
+	if not kind.casts_in(tool.current_mode()): return
+	_cast(id)
+
+## One cast of `id` toward the aimed point: the body and the spell's needs
+## first, then the authority decides and takes the cost, then the body casts.
+func _cast(id: String) -> void:
 	var app: Node = tool.app
 	aim = _pick()
 	var spells := authority()
-	var spec := spec_of(spell())
+	var spec := spec_of(id)
 	var kind := SpellKinds.of(spec)
 	if kind==null or spells==null: return
 	var toward: Vector3 = target()-app.player.global_position
@@ -169,11 +196,14 @@ func press() -> void:
 			push_warning("RiftToolMagic: the body refused a cast it had accepted (%s)" % spec.id)
 
 ## The use button is let go: a held spell ends here (its kind says), a charge
-## stops growing and is released at its release clip's contact frame.
-func let_go() -> void:
+## stops growing and is released at its release clip's contact frame. A
+## spell that does not follow the button (an ult) is let go by itself only
+## (`by_itself`, its kind once it has formed).
+func let_go(by_itself: bool = false) -> void:
 	if _held.is_empty() or bool(_held.get("let_go",false)): return
 	var cast: Dictionary = _held.cast
 	var kind: Spell = _held.kind
+	if not by_itself and not kind.follows_button(): return
 	var spells := authority()
 	if kind.let_go(self,cast):
 		_held = {}
@@ -184,16 +214,20 @@ func let_go() -> void:
 	if spells!=null: spells.freeze(tool.actor(),int(cast.id))
 	body().let_go(_release.bind(kind,cast))
 
-## One frame of the tool (RiftTool._process): the chosen spell prepared in
-## Magie, and a held spell kept: the figure turns to the aim and the spell
-## shows itself; a body taken (a stagger, a death), a mode left or a cast the
-## authority ended (a shield broken by its hit, a breath out) ends the hold.
-func tick(delta: float, in_magic: bool) -> void:
+## One frame of the tool (RiftTool._process) in the tool's `mode`: the
+## chosen spell prepared in Magie and the equipped ult where it may be cast,
+## and a held spell kept: the figure turns to the aim and the spell shows
+## itself; a body taken (a stagger, a death), a mode it may not be cast in or
+## a cast the authority ended (a shield broken by its hit, a breath out, an
+## ult never released) ends the hold.
+func tick(delta: float, mode: String) -> void:
 	if fx.world==null and tool!=null: fx.world = tool.world
 	fx.tick(delta)
-	if in_magic: prepare()
+	_mode = mode
+	var in_magic := mode==ModeWheel.MAGIC
+	prepare()
 	_aim_frame(in_magic)
-	_tick_cast(delta,in_magic)
+	_tick_cast(delta,mode)
 	_preview_frame(in_magic)
 
 ## This frame's pick (CombatAim), in Magie only; the creature picked is the
@@ -227,27 +261,29 @@ func _screen(camera: Camera3D) -> Variant:
 func _on_landed(blow: Dictionary, report: Dictionary) -> void:
 	if tool!=null and tool.app!=null and blow.get("source")==tool.app.player: marks.landed(blow,report,Time.get_ticks_msec())
 
-## Tracks both archetypes until contact; letting go only stops charge growth.
-func _tick_cast(delta: float, in_magic: bool) -> void:
+## Tracks both archetypes until contact in the tool's `mode`; letting go only
+## stops charge growth (a spell that follows the button).
+func _tick_cast(delta: float, mode: String) -> void:
 	if not _running.is_empty():
-		if not in_magic or authority()==null or not body().active:
+		var running_kind: Spell = _running.kind
+		if not running_kind.casts_in(mode) or authority()==null or not body().active:
 			drop()
 			return
-		var running_kind: Spell = _running.kind
 		if running_kind.tracks_release_aim(): body().aim(target()-tool.app.player.global_position)
 		running_kind.run_frame(self,_running.cast)
 	if _held.is_empty(): return
 	var spells := authority()
 	var cast: Dictionary = _held.cast
 	var kind: Spell = _held.kind
-	if spells==null or not in_magic or not body().active:
+	if spells==null or not kind.casts_in(mode) or not body().active:
 		drop()
 		return
 	if kind.tracks_release_aim() or not bool(_held.get("let_go",false)):
 		body().aim(target()-tool.app.player.global_position)
 	if bool(_held.get("let_go",false)): return
-	# A release lost while the tool could not hear it (a pause, a panel) is a let-go.
-	if not Input.is_action_pressed("tool_use"):
+	# A release lost while the tool could not hear it (a pause, a panel) is a
+	# let-go (only for a spell that follows the button).
+	if kind.follows_button() and not Input.is_action_pressed("tool_use"):
 		let_go()
 		return
 	if not spells.holding(tool.actor(),int(cast.id)):
@@ -348,11 +384,14 @@ func sprites() -> SpellSprites:
 	if tool==null or tool.app==null or tool.world==null: return null
 	return SpellSprites.of(tool.world,CreatureFrameLoader.of(tool.app))
 
-## Asks ahead for what the chosen spell will need (RiftTool._process, in Magie).
+## Asks ahead for what the chosen spell (in Magie) and the equipped ult
+## (where it may be cast) will need (RiftTool._process).
 func prepare() -> void:
 	if not unlocked() or tool.app==null: return
 	var kind := SpellKinds.of(spec_of(spell()))
-	if kind!=null: kind.prepare(self,cast_element())
+	if kind!=null and kind.casts_in(_mode): kind.prepare(self,cast_element())
+	var ult_kind := SpellKinds.of(spec_of(equipped_ult()))
+	if ult_kind!=null and ult_kind.casts_in(_mode): ult_kind.prepare(self,cast_element())
 
 ## The spell leaves the hand (PlayerCast's contact frame): the authority
 ## settles where and toward where, and the kind follows that release.

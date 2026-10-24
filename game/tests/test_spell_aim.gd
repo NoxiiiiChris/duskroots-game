@@ -329,7 +329,7 @@ func _check_cursor() -> void:
 	magic.press()
 	check(not magic._running.is_empty(),"a non-held slam is tracked from its press")
 	tool.target_point = NEW_AIM
-	magic.tick(FRAME,true)
+	magic.tick(FRAME,ModeWheel.MAGIC)
 	check(hero.cast.heading.is_equal_approx(NEW_AIM.normalized()),"the running slam follows a moved cursor")
 	var log := ReleaseLog.new(SpellBook.spec("break_wave"))
 	var cast: Dictionary = magic._running.cast
@@ -344,19 +344,19 @@ func _check_cursor() -> void:
 	magic.let_go()
 	tool.target_point = FAR_AIM
 	var aims := hero.cast.aims
-	magic.tick(FRAME,true)
+	magic.tick(FRAME,ModeWheel.MAGIC)
 	check(hero.cast.aims>aims and hero.cast.heading==Vector3.RIGHT,"a charge keeps aiming after let-go until its callback")
 	check(_shown() and is_equal_approx(fx._aim_preview.quad.global_position.x,SpellBook.spec("discharge").value("length_m")*spells.charge_share(ACTOR)),
 		"the release lead-in still previews its frozen charge share")
 	tool.wheel.choose(ModeWheel.SPELLS,"element_bolt")
-	magic.tick(FRAME,true)
+	magic.tick(FRAME,ModeWheel.MAGIC)
 	check(not _shown(),"choosing another spell hides the running cast's preview")
 	tool.wheel.choose(ModeWheel.SPELLS,"discharge")
-	magic.tick(FRAME,true)
+	magic.tick(FRAME,ModeWheel.MAGIC)
 	log = ReleaseLog.new(SpellBook.spec("discharge"))
 	cast = magic._held.cast
 	magic._release("",log,cast)
-	magic.tick(FRAME,true)
+	magic.tick(FRAME,ModeWheel.MAGIC)
 	check(not _shown() and magic.aim_hidden and magic.aim_point==null,"contact hides the preview and the build crystal through the body's recovery")
 	hero.cast.finish()
 	magic.drop()
@@ -374,10 +374,10 @@ func _check_preview() -> void:
 	tool.target_point = FAR_AIM
 	for id: String in ["element_bolt","discharge"]:
 		tool.wheel.choose(ModeWheel.SPELLS,id)
-		magic.tick(FRAME,true)
+		magic.tick(FRAME,ModeWheel.MAGIC)
 		check(_shown(),"%s shows its impact in Magie" % id)
 		var quad := fx._aim_preview.quad
-		magic.tick(FRAME,true)
+		magic.tick(FRAME,ModeWheel.MAGIC)
 		check(quad==fx._aim_preview.quad,"a caster reuses one preview quad")
 		var material := quad.material_override as ShaderMaterial
 		check(material.shader==LineSpellFx.RUNES_SHADER and float(material.get_shader_parameter("lit"))==float(LineSpellFx.RUNES)
@@ -393,29 +393,29 @@ func _check_preview() -> void:
 		check(_arc_shown()==(id=="element_bolt") and (id!="element_bolt" or (points>2 and fx._arc_preview._mesh.get_surface_count()==1
 			and (fx._arc_preview._mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()==SpellArcPreview.dots(fx._arc_preview._path).size()*SpellArcPreview.CORNERS.size())),
 			"%s %s" % [id,"shows its dotted arc, a quad a dot" if id=="element_bolt" else "shows no arc"])
-		magic.tick(FRAME,false)
+		magic.tick(FRAME,ModeWheel.BUILD)
 		check(not _shown() and not _arc_shown() and magic.aim_point==null and not magic.aim_hidden,"%s hides outside Magie, the crystal back at the hand" % id)
 	for id: String in ["rift_shield","ember_breath","earth_thrust","break_wave"]:
 		tool.wheel.choose(ModeWheel.SPELLS,id)
-		magic.tick(FRAME,true)
+		magic.tick(FRAME,ModeWheel.MAGIC)
 		check(not _shown(),"%s has no impact preview" % id)
 	tool.wheel.choose(ModeWheel.SPELLS,"element_bolt")
 	tool.target_column = null
-	magic.tick(FRAME,true)
+	magic.tick(FRAME,ModeWheel.MAGIC)
 	check(not _shown(),"no valid cursor hides the preview")
 	tool.target_column = Vector2i.ZERO
-	magic.tick(FRAME,true)
+	magic.tick(FRAME,ModeWheel.MAGIC)
 	var look := RiftFx.style(magic.cast_element())
 	var tone_material := fx._aim_preview.quad.material_override as ShaderMaterial
 	check((tone_material.get_shader_parameter("mid") as Color).is_equal_approx(look.mid),"the preview carries the cast element's tones")
 	magic.drop()
 	check(not _shown() and not _arc_shown(),"drop clears the preview and its arc")
-	magic.tick(FRAME,true)
+	magic.tick(FRAME,ModeWheel.MAGIC)
 	fx.clear()
 	check(not _shown(),"SpellFx.clear clears the preview")
 	floor_body.free()
 	await physics_frame
-	magic.tick(FRAME,true)
+	magic.tick(FRAME,ModeWheel.MAGIC)
 	check(not _shown(),"no ground under the impact hides the preview")
 	check(SpellKinds.of(SpellBook.spec("element_bolt")).impact(SpellQueries.new(null),Vector3.UP*HAND_M,FAR_AIM,Vector3.RIGHT,1.0,"star").point==null,
 		"queries without a world give no preview point")

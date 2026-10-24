@@ -259,19 +259,19 @@ func _check_caster() -> void:
 	tool.target_column = Vector2i.ZERO
 	tool.target_point = _ground_behind(_middle(mob))
 	_point_at(tool,_middle(mob))
-	magic.tick(0.0,true)
+	magic.tick(0.0,ModeWheel.MAGIC)
 	check(bool(magic.aim.ok) and magic.aim.body==mob and magic.target().is_equal_approx(mob.global_position) and magic.marks.hover==mob,
 		"in Magie the caster aims at the creature under the pointer, its hover marked")
 	var bare := Vector3(1.0,0.0,-1.0)
 	_point_at(tool,bare)
-	magic.tick(0.0,true)
+	magic.tick(0.0,ModeWheel.MAGIC)
 	check(bool(magic.aim.ok) and magic.aim.body==null and magic.target().distance_to(bare)<0.01 and magic.marks.hover==null,
 		"on bare ground through the build aim's own ray")
 	# A tunnel's floor: the build aim drops it (no target), the pointer still
 	# picks there (Codex 2026-10-23).
 	tool.target_column = null
 	_point_at(tool,_middle(mob))
-	magic.tick(0.0,true)
+	magic.tick(0.0,ModeWheel.MAGIC)
 	check(magic.aiming() and magic.aim.body==mob,"without a build target the pointer still picks (a tunnel's floor)")
 	tool.target_column = Vector2i.ZERO
 	# The tool's frame runs before its build aim follows the pointer: a press
@@ -280,7 +280,7 @@ func _check_caster() -> void:
 	tool.dial.tool = tool
 	tool.dial.sync()
 	tool.wheel.set_mode(ModeWheel.MODES.find(ModeWheel.MAGIC))
-	magic.tick(0.0,true)
+	magic.tick(0.0,ModeWheel.MAGIC)
 	spells.unlocked = true
 	spells.free = true
 	tool.dial.sync()
@@ -291,11 +291,11 @@ func _check_caster() -> void:
 	check(not pending.is_empty() and (pending.target as Vector3).distance_to(bare)<0.01,"a press aims where the pointer is now, not where it was a frame ago")
 	magic.drop()
 	spells.unlocked = false
-	magic.tick(0.0,false)
+	magic.tick(0.0,ModeWheel.BUILD)
 	check(not bool(magic.aim.ok) and magic.target()==tool.target_point and magic.marks.hover==null,"outside Magie the build aim's target stands")
 	tool.aimer.pointer = RiftToolAim.Pointer.PARKED
 	tool.target_column = null
-	magic.tick(0.0,true)
+	magic.tick(0.0,ModeWheel.MAGIC)
 	check(not magic.aiming(),"a parked pointer and no build target: nothing is aimed at")
 	# The pad: its reticle where the stick lays it, whatever the build aim made
 	# of it (a tunnel's floor drops it) and before the build aim follows the
@@ -304,7 +304,7 @@ func _check_caster() -> void:
 	tool.aimer.pointer = RiftToolAim.Pointer.LIVE
 	tool.target_column = null
 	tool.aimer.held_stick = _stick_to(mob.global_position)
-	magic.tick(0.0,true)
+	magic.tick(0.0,ModeWheel.MAGIC)
 	check(magic.aim.body==mob,"the pad's reticle picks the creature it lies on, also without a build target (a tunnel's floor)")
 	tool.target_column = Vector2i.ZERO
 	tool.target_point = mob.global_position

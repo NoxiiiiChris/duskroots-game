@@ -5,8 +5,12 @@ extends HeldSpell
 ## reaches it from any side (SpellAuthority.guard: a parry inside its window
 ## throws the attacker back or sends a projectile back) and breaks.
 
-func answers_hits() -> bool:
-	return true
+## The hit is caught: a parry inside the window from raising, else a block;
+## either way the shield breaks (SpellAuthority.catch ends it atomically).
+func guard(spells: SpellAuthority, actor: String, cast: Dictionary) -> String:
+	var answer := SpellAuthority.GUARD_PARRY if float(cast.held)<=spec.value("parry_window_s") else SpellAuthority.GUARD_BLOCK
+	spells.catch(actor,cast,answer)
+	return answer
 
 func hold_frame(magic: RiftToolMagic, cast: Dictionary, _delta: float) -> void:
 	magic.fx.shield(magic.tool.app.player.global_position,str(cast.element),magic.body().heading)

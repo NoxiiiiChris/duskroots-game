@@ -65,10 +65,11 @@ func sync() -> void:
 	apply()
 
 ## The spells on the layer Zauber: every spell of v1 while the developer
-## switch is on (spells.md §1), none before A6 without it.
+## switch is on (spells.md §1), none before A6 without it; never an ult (it
+## has its own key: ults, Documentation/plan/ults.md).
 func spells() -> Array[String]:
 	var result: Array[String] = []
-	if tool.magic.unlocked(): result = SpellBook.ids()
+	if tool.magic.unlocked(): result.assign(SpellBook.ids().filter(func(id: String) -> bool: return not SpellKinds.of(SpellBook.spec(id)) is UltimateSpell))
 	return result
 
 ## The elements on the layer Element: every one with the developer switch,
