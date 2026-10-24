@@ -307,11 +307,16 @@ commands = [
     # support by contact, niches and their locks, a home under a tunnel's rock.
     ('build-tunnel-tests', ['--headless', '--script', 'res://tests/test_build_tunnel.gd']),
     # The looks of blocks and plates: the structure shaders with the cave
-    # cut, the views' rasters and the cave memory, their twins and warm-up.
+    # cut, the hard-edged views and the cave memory, their twins and warm-up;
+    # cores and echoes go with the cuts, finds and furniture take the grey.
     ('build-look-tests', ['--headless', '--script', 'res://tests/test_build_looks.gd']),
     # The home's cut (a cellar's over the ground in front of it) and the
     # depth and tunnel views hide with a hard edge: no see-through raster.
     ('structure-cutaway-tests', ['--headless', '--script', 'res://tests/test_structure_cutaway.gd']),
+    # Structure chunks through the world's jobs: built in bounded steps off
+    # the tree and swapped in whole, walkable only once in, a cut's chunks
+    # and globals in one frame, an edit's reach, builds held while doors swing.
+    ('structure-chunk-tests', ['--headless', '--script', 'res://tests/test_structure_chunks.gd']),
     # A4.8 underground water and lava: the water model walks the tunnels'
     # hollows (joins by air, a lake's and a stream's water in a corridor, a
     # dip and a bump, sealed tunnels dry, either order equals a reload), the
