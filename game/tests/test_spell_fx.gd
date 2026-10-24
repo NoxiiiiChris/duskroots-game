@@ -250,6 +250,7 @@ func _check_sounds() -> void:
 		RingSpellFx.SOUND_WAVE_HAIL,SpellSound.LIGHTNING_LEADER,ConeSpellFx.SOUND_BREATH_START,ConeSpellFx.SOUND_BREATH_LOOP,ConeSpellFx.SOUND_BREATH_END,AreaSlamSpellFx.SLAM_SOUND]
 	for element: String in Entity.all_elements():
 		ids.append(StringName(BoltSpell.CAST_SOUND % element))
+		ids.append(StringName(BoltSpell.MUZZLE_SOUND % element))
 		ids.append(StringName(BoltSpell.HIT_SOUND % element))
 	ids.append(LineSpellFx.SOUND_RISER)
 	var missing := ids.filter(func(id: StringName) -> bool: return catalogue.stream(id)==null)
@@ -370,7 +371,12 @@ func _check_shake() -> void:
 	SpellKinds.of(discharge).shake(magic,at,0.5)
 	check(kicks.kicks.size()==1 and is_equal_approx(float(kicks.kicks[0][1]),discharge.value("shake")*0.5),"a discharge by the share it was charged")
 	kicks.kicks.clear()
-	SpellKinds.of(SpellBook.spec("element_bolt")).shake(magic,at)
+	var bolt := SpellBook.spec("element_bolt")
+	SpellKinds.of(bolt).shake(magic,at)
+	check(kicks.kicks.size()==1 and is_equal_approx(float(kicks.kicks[0][1]),bolt.value("shake")) and bolt.value("shake")<discharge.value("shake"),
+		"the element bolt kicks the camera lightly as it leaves the hand (package 4a)")
+	kicks.kicks.clear()
+	SpellKinds.of(SpellBook.spec("rift_shield")).shake(magic,at)
 	check(kicks.kicks.is_empty(),"a spell without a shake leaves the camera still")
 	app.tremor = null
 	SpellKinds.of(SpellBook.spec("earth_thrust")).shake(magic,at)

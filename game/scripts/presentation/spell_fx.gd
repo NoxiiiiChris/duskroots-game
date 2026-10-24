@@ -11,12 +11,14 @@ var world: Node3D:
 		if _shield!=null: _shield.world = value
 		if _cone!=null: _cone.world = value
 		if _ring!=null: _ring.world = value
+		if _bolt!=null: _bolt.world = value
 var _sounds: SpellSound
 var _line: LineSpellFx
 var _shield: ShieldSpellFx
 var _cone: ConeSpellFx
 var _ring: RingSpellFx
 var _area_slam: AreaSlamSpellFx
+var _bolt: BoltLaunchFx
 var _aim_preview: SpellAimPreview
 ## Created with the caster as before; the ring presenter consumes its draws.
 var _seed: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -100,6 +102,21 @@ func line_smoke(sprites: SpellSprites, to: Vector3, ground: float, heading: Vect
 func ring_dust(sprites: SpellSprites, target: Vector3, radius: float, ground_at: Callable) -> void:
 	_ring_fx().dust(sprites,target,radius,ground_at)
 
+## A projectile's cast `cast_id` of `element` winds up, `share` of the way to
+## its contact: its ring draws in round the hand (`hand`, `foot`: Callables ->
+## Vector3). Every frame of the wind-up.
+func bolt_charge(cast_id: int, element: String, hand: Callable, foot: Callable, share: float) -> void:
+	_bolt_fx().charge(cast_id,element,hand,foot,share)
+
+## The projectile of `cast_id` leaves the hand at `at` along `heading`: its
+## launch kit (BoltLaunchFx; `ground_at`: a point -> the ground's height).
+func bolt_launch(cast_id: int, element: String, at: Vector3, heading: Vector3, ground_at: Callable = Callable()) -> void:
+	_bolt_fx().launch(cast_id,element,at,heading,ground_at)
+
+## The wind-up of `cast_id` ends without a launch.
+func bolt_cancel(cast_id: int) -> void:
+	if _bolt!=null: _bolt.cancel(cast_id)
+
 ## Erdstoß's middle cluster and its ring, with their ground cracks.
 func area_spikes(sprites: SpellSprites, centre: Vector3, heading: Vector3) -> void:
 	if _area_slam==null: _area_slam = AreaSlamSpellFx.new()
@@ -109,6 +126,7 @@ func area_spikes(sprites: SpellSprites, centre: Vector3, heading: Vector3) -> vo
 func tick(delta: float) -> void:
 	if _ring!=null: _ring.tick(delta)
 	if _shield!=null: _shield.tick(delta)
+	if _bolt!=null: _bolt.tick(delta)
 
 ## Everything still shown goes at once (the world closes, the tool rests).
 func clear() -> void:
@@ -118,6 +136,7 @@ func clear() -> void:
 	if _shield!=null: _shield.clear()
 	if _ring!=null: _ring.clear()
 	if _line!=null: _line.clear()
+	if _bolt!=null: _bolt.clear()
 
 ## Shared sound service, with this owner's identity rather than a helper's.
 func _sound_service() -> SpellSound:
@@ -143,6 +162,12 @@ func _cone_fx() -> ConeSpellFx:
 		_cone = ConeSpellFx.new(_sound_service())
 		_cone.world = world
 	return _cone
+
+func _bolt_fx() -> BoltLaunchFx:
+	if _bolt==null:
+		_bolt = BoltLaunchFx.new()
+		_bolt.world = world
+	return _bolt
 
 func _ring_fx() -> RingSpellFx:
 	if _ring==null:

@@ -437,6 +437,12 @@ commands = [
     ('spell-aim-tests', ['--headless', '--script', 'res://tests/test_spell_aim.gd']),
     # Where an attack is aimed: the creature under the pointer, a wall's foot, a prop's ground; hit marks.
     ('combat-aim-tests', ['--headless', '--script', 'res://tests/test_combat_aim.gd']),
+    # The bolt's launch kit: the charge at the hand, its light, puff, ground answer and after-glow.
+    ('bolt-launch-tests', ['--headless', '--script', 'res://tests/test_bolt_launch.gd']),
+    # PixelParticles' spell options: colour and size stepped on the beat, the ramp, the gather.
+    ('pixel-particles-tests', ['--headless', '--script', 'res://tests/test_pixel_particles.gd']),
+    # The figure's optical recoil: whole texels against the shot, home on the beat.
+    ('player-recoil-tests', ['--headless', '--script', 'res://tests/test_player_recoil.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
     # The hint over something to use: the interact input's icon, per device.

@@ -15,14 +15,24 @@ extends SceneTree
 ##     ring RING_M round it; the library carries its cracks under them;
 ##     its delayed blow waits while the world is paused (Spell.later);
 ##   * a flying bolt's aura is never taken for an impact; a resting sprite
-##     keeps no library's textures; a sprite reused changes its material;
+##     keeps no library's textures and the pool's own scale; a sprite reused
+##     changes its material;
 ##   * Glutatem (feel pass 2): its tongue loops at the hands while it is
 ##     breathed and goes with it; on every beat its balls roll out along the
-##     aim, eased from their start out to their reach, and stop there.
+##     aim, eased from their start out to their reach, and stop there; they
+##     fall from the hands to the ground and lie on its slope (user
+##     2026-10-24).
 
 const FRAME := 1.0/60.0
 const ELEMENTS: Array[String] = ["flame","frost","water","earth","nature","sun","moon","star"]
 const HAND := Vector3(0.0,0.7,0.0)
+## What a borrower made of a lent sprite's scale.
+const BORROWED_SCALE := 0.3
+## The ground under Glutatem's breath: a slab tilted this much (degrees),
+## rising along the aim, and how high over it the ground is looked for.
+const SLOPE_DEG := 8.0
+const SLOPE_SIZE := Vector3(12.0,1.0,12.0)
+const PROBE_M := 10.0
 
 var checks := 0
 var failures := 0
@@ -41,7 +51,7 @@ func run() -> void:
 	_check_spots()
 	_check_pool()
 	_check_aura_kept()
-	_check_breath()
+	await _check_breath()
 	await _check_bolt()
 	await _check_later()
 	print("SPELL SPRITES TESTS: %d checks, %d failures" % [checks,failures])
@@ -114,8 +124,11 @@ func _check_pool() -> void:
 		"it goes with the cave and home cuts and the Riss-Sog by its place")
 	check(not sprites.play(impact,"nothing",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT) and not sprites.play("","hit",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT),
 		"a missing clip or no library plays nothing")
-	if hit.size()==1: hit[0].animation_finished.emit()
+	if hit.size()==1:
+		hit[0].scale = Vector3.ONE*BORROWED_SCALE
+		hit[0].animation_finished.emit()
 	check(hit.size()==1 and sprites.playing()==0 and not hit[0].visible,"a played clip goes back to the pool")
+	check(hit.size()==1 and hit[0].scale.is_equal_approx(SpellSprites.REST_SCALE),"it comes back at the pool's own scale, whatever its borrower made of it")
 	check(hit.size()==1 and hit[0].sprite_frames==null and material.get_shader_parameter("frame_texture")==null,"resting, it keeps no library's frames")
 	var frost_mark := str(_data(impact).runtime.mark_clip)
 	check(sprites.play(impact,frost_mark,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.FLAT),"a mark plays")
@@ -189,6 +202,18 @@ func _check_aura_kept() -> void:
 func _check_breath() -> void:
 	var world := Node3D.new()
 	root.add_child(world)
+	var slope := StaticBody3D.new()
+	slope.collision_layer = PhysicsLayers.GROUND
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = SLOPE_SIZE
+	shape.shape = box
+	slope.add_child(shape)
+	slope.position = Vector3(1.0,-SLOPE_SIZE.y*0.5,0.0)
+	slope.rotation = Vector3(0.0,0.0,deg_to_rad(SLOPE_DEG))
+	world.add_child(slope)
+	await physics_frame
+	await physics_frame
 	var sprites := SpellSprites.of(world,CreatureFrameLoader.of(root))
 	var runtime := sprites.runtime_of(ConeSpellFx.BREATH_ROOT)
 	check(not runtime.is_empty() and int(runtime.get("balls_per_beat",0))>0,"Glutatem's library carries its stream")
@@ -207,11 +232,14 @@ func _check_breath() -> void:
 	sprites._process(float(runtime.get("travel_s",0.0))*0.5)
 	var midway := balls.all(func(ball: AnimatedSprite3D) -> bool:
 		var out := Vector2(ball.global_position.x-hands.x,ball.global_position.z-hands.z).length()
-		return out>start+0.01 and out<reach and is_equal_approx(ball.global_position.y,hands.y) and ball.global_position.x>hands.x)
-	check(midway,"rolling out along the aim at the hands' height")
+		return out>start+0.01 and out<reach and ball.global_position.y<hands.y and ball.global_position.x>hands.x)
+	check(midway,"rolling out along the aim, falling from the hands")
 	sprites._process(float(runtime.get("travel_s",0.0)))
-	check(balls.all(func(ball: AnimatedSprite3D) -> bool: return not ball.visible or is_equal_approx(Vector2(ball.global_position.x-hands.x,ball.global_position.z-hands.z).length(),reach)),
-		"stopping at their reach")
+	var lying := func(ball: AnimatedSprite3D) -> bool:
+		var at := ball.global_position
+		var ground := sprites.ground_at(Vector3(at.x,PROBE_M,at.z),0.0,PROBE_M*2.0)
+		return is_equal_approx(Vector2(at.x-hands.x,at.z-hands.z).length(),reach) and is_equal_approx(at.y,ground+ConeSpellFx.BREATH_REST_M)
+	check(balls.all(func(ball: AnimatedSprite3D) -> bool: return not ball.visible or lying.call(ball)),"stopping at their reach, lying on the slope under them")
 	fx.breath(sprites,hands+Vector3(0.0,0.0,0.5),Vector3.RIGHT,ConeSpellFx.BREATH_BEAT_S)
 	check(tongue.size()==1 and tongue[0].global_position.is_equal_approx(hands+Vector3(0.0,0.0,0.5)),"the tongue follows the hands")
 	fx.end_breath()

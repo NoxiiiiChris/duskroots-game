@@ -33,12 +33,22 @@ const NODE_NAME := "SpellSprites"
 ## At most this many sprites at once. A puff that finds none is left out;
 ## an impact, a mark or a spike takes the oldest puff's sprite.
 const MAX_SPRITES := 96
+## Every pooled sprite's own scale (upright rows, CardinalFacing); a sprite
+## comes back to it whatever its borrower made of it.
+const REST_SCALE := CardinalFacing.UPRIGHT_SCALE
 ## The effects stand on their anchor with no body round it (dr_sprite_depth).
 const DEPTH_RADIUS := 0.0
 ## What the ground is for an impact, a mark or a spike, and how far above
 ## the point asked the probe starts (a break right on the ground).
 const GROUND_MASK := SpellQueries.SOLID_MASK
 const GROUND_LIFT_M := 0.05
+## A flung clip (Glutatem's balls) hops up FLING_LIFT_MPS (m/s) and falls by
+## FLING_GRAVITY (m/s²) to the ground under its way, then rolls on it, up and
+## down its slope, the ground looked for from FLING_PROBE_ABOVE_M over it
+## (user 2026-10-24: they fall and roll).
+const FLING_GRAVITY := 9.0
+const FLING_LIFT_MPS := 0.6
+const FLING_PROBE_ABOVE_M := 0.6
 ## How far under a clip in the air (a puff, a fire ball, the tongue) its
 ## ground is looked for (m); none that near, it goes with its own place.
 const FOOT_BELOW_M := 3.0
@@ -140,17 +150,19 @@ func runtime_of(root: String) -> Dictionary:
 	return library.data.get("runtime",{}) if not library.is_empty() else {}
 
 ## Plays `clip` of `root` once from `from` along `heading` (on the ground
-## plane, at `from`'s height): it stands `start` m out at first and eases out
-## to `reach` m over `travel` s (the share of its way 1 - (1 - t)^`power`),
-## drawn in the octant of its own heading; a puff (left out when the pool is
-## full). False when it cannot play.
-func fling(root: String, clip: String, from: Vector3, heading: Vector3, start: float, reach: float, travel: float, power: float) -> bool:
+## plane): it stands `start` m out at first and eases out to `reach` m over
+## `travel` s (the share of its way 1 - (1 - t)^`power`), drawn in the octant
+## of its own heading; from `from`'s height it falls to the ground under its
+## way and rolls on it, its pivot `rest` m over the ground; a puff (left out
+## when the pool is full). False when it cannot play.
+func fling(root: String, clip: String, from: Vector3, heading: Vector3, start: float, reach: float, travel: float, power: float, rest: float = 0.0) -> bool:
 	var flat := Vector3(heading.x,0.0,heading.z)
 	if flat.length_squared()<0.000001: return false
 	flat = flat.normalized()
 	var sprite := start_clip(root,clip,from+flat*start,flat,Depth.UPRIGHT,false,false)
 	if sprite==null: return false
-	_flung.append({"sprite":sprite,"from":from,"heading":flat,"start":start,"reach":reach,"travel":maxf(travel,0.001),"power":power,"age":0.0})
+	_flung.append({"sprite":sprite,"from":from,"heading":flat,"start":start,"reach":reach,"travel":maxf(travel,0.001),"power":power,"age":0.0,
+		"rest":rest,"y":from.y,"rise":FLING_LIFT_MPS})
 	return true
 
 ## Starts the looping `clip` of `root` at `at` facing `toward` and hands its
@@ -183,7 +195,16 @@ func _move_flung(delta: float) -> void:
 			continue
 		entry.age = float(entry.age)+delta
 		var share := 1.0-pow(1.0-minf(float(entry.age)/float(entry.travel),1.0),float(entry.power))
-		sprite.global_position = (entry.from as Vector3)+(entry.heading as Vector3)*lerpf(float(entry.start),float(entry.reach),share)
+		var way := (entry.from as Vector3)+(entry.heading as Vector3)*lerpf(float(entry.start),float(entry.reach),share)
+		# It falls, and on the ground it rolls up and down the slope under it.
+		entry.rise = float(entry.rise)-FLING_GRAVITY*delta
+		var height := float(entry.y)+float(entry.rise)*delta
+		var ground := ground_at(Vector3(way.x,maxf(height,float(entry.y)),way.z),FLING_PROBE_ABOVE_M,FOOT_BELOW_M)
+		if not is_nan(ground) and height<=ground+float(entry.rest):
+			height = ground+float(entry.rest)
+			entry.rise = 0.0
+		entry.y = height
+		sprite.global_position = Vector3(way.x,height,way.z)
 		stand(sprite,sprite.global_position,Depth.UPRIGHT)
 
 func start_clip(root: String, clip: String, at: Vector3, toward: Vector3, depth: Depth, essential: bool, see_through: bool) -> AnimatedSprite3D:
@@ -263,7 +284,7 @@ func _make() -> AnimatedSprite3D:
 	var sprite := AnimatedSprite3D.new()
 	sprite.top_level = true
 	sprite.centered = false
-	sprite.scale = CardinalFacing.UPRIGHT_SCALE
+	sprite.scale = REST_SCALE
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.shaded = false
@@ -279,6 +300,7 @@ func _give_back(sprite: AnimatedSprite3D) -> void:
 	if not is_instance_valid(sprite) or not sprite.visible: return
 	sprite.stop()
 	sprite.visible = false
+	sprite.scale = REST_SCALE
 	# A resting sprite keeps no library alive (CreatureLibraries may let it go).
 	sprite.sprite_frames = null
 	for key: StringName in [PLAIN_META,FIRE_META]:

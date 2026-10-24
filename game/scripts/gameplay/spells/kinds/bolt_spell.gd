@@ -8,7 +8,12 @@ extends InstantSpell
 ## is free. The pool is made when the spell is first prepared, never at a
 ## contact frame (spells.md §7.1). Its launch burst, aura, trail puffs, impact
 ## and ground mark (package 3, user 2026-10-17) are SpellSprites' clips of its
-## own library and of the element's impact library, asked for beside it.
+## own library and of the element's impact library, asked for beside it. Its
+## launch kit (spells improvement plan, package 4a): a ring drawing in round
+## the hand while it winds up, and as the bolt leaves the hand a light, a
+## puff, the ground's answer, an after-glow (BoltLaunchFx), a small kick of
+## the camera (its `shake`) and the figure's drawing jolting back
+## (PlayerFigure.recoil).
 
 ## Bolts of a caster's pool: at most this many fly at once.
 const POOL := 8
@@ -18,8 +23,10 @@ const LIBRARY_ROLE := "spell_bolt"
 ## breaks) and who owns it.
 const IMPACT_ROOT := "res://assets/runtime/spells/impact_%s/v1/"
 const IMPACT_ROLE := "spell_impact"
-## Its sounds per element: leaving the hand and breaking.
+## Its sounds per element: leaving the hand (its whoosh and, under it, its
+## muzzle bang; spells improvement plan, package 4a) and breaking.
 const CAST_SOUND := "sfx_spl_bolt_%s_cast"
+const MUZZLE_SOUND := "sfx_spl_bolt_%s_muzzle"
 const HIT_SOUND := "sfx_spl_bolt_%s_hit"
 
 ## The ground probe under a level bolt's predicted stop (m).
@@ -55,16 +62,37 @@ func prepare(magic: RiftToolMagic, element: String) -> void:
 	magic.own_library(LIBRARY_ROLE,ElementBolt.root_of(element_id))
 	magic.own_library(IMPACT_ROLE,IMPACT_ROOT % element_id)
 
-func release(magic: RiftToolMagic, _cast: Dictionary, release: Dictionary) -> void:
+## Its wind-up: a ring draws in round the casting hand (drawn in front of the
+## body while the hand is seen), by how far the body wound up to its contact.
+func run_frame(magic: RiftToolMagic, cast: Dictionary) -> void:
+	var body: Variant = magic.body()
+	var player: Node3D = magic.tool.app.player
+	magic.fx.bolt_charge(int(cast.id),spec.element_for(str(cast.element)),body.held_point,
+		func() -> Vector3: return player.global_position,body.windup_share())
+
+## Dropped before its contact: its charge goes.
+func ended(magic: RiftToolMagic, cast: Dictionary, _how: End) -> void:
+	magic.fx.bolt_cancel(int(cast.id))
+
+func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> void:
 	for bolt: ElementBolt in magic.bolts:
 		if is_instance_valid(bolt) and not bolt.visible:
 			var element := str(release.element)
 			bolt.fire(magic.tool.app.player,release.from,release.heading,spec,element)
 			sound(magic,StringName(CAST_SOUND % element),release.from)
+			sound(magic,StringName(MUZZLE_SOUND % element),release.from)
 			bolt.retired.connect(func(which: ElementBolt) -> void: sound(magic,StringName(HIT_SOUND % element),which.global_position),CONNECT_ONE_SHOT)
 			var sprites := magic.sprites()
 			if sprites!=null: sprites.follow(bolt,ElementBolt.root_of(element),IMPACT_ROOT % element,release.heading)
+			# Its launch at the hand, only for a bolt that really leaves (Codex 2026-10-23).
+			var ground_at := func(at: Vector3) -> float:
+				return sprites.ground_at(at,GROUND_ABOVE_M,BoltLaunchFx.GROUND_BELOW_M) if sprites!=null else NAN
+			magic.fx.bolt_launch(int(cast.id),element,release.from,release.heading,ground_at)
+			var figure: Variant = magic.tool.app.player.get("figure")
+			if figure is PlayerFigure: (figure as PlayerFigure).recoil(release.heading)
+			shake(magic,release.from)
 			return
+	magic.fx.bolt_cancel(int(cast.id))
 
 ## The pool's bolts, hidden and still, under the tool's world (again after a
 ## world change freed them).

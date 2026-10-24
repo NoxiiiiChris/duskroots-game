@@ -111,6 +111,11 @@ func prepare(_magic: RiftToolMagic, _element: String) -> void:
 func hold_frame(_magic: RiftToolMagic, _cast: Dictionary, _delta: float) -> void:
 	pass
 
+## One frame of a running cast before its contact (a flick winding up): what
+## it shows meanwhile (spells improvement plan, package 4a).
+func run_frame(_magic: RiftToolMagic, _cast: Dictionary) -> void:
+	pass
+
 ## The use button is let go while it is held: true when the cast ends here
 ## (HeldSpell), false when its release clip plays and releases it (ChargedSpell).
 func let_go(_magic: RiftToolMagic, _cast: Dictionary) -> bool:

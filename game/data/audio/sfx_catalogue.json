@@ -3028,6 +3028,17 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_spl_bolt_earth_muzzle": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_earth_muzzle/sfx_spl_bolt_earth_muzzle_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_earth_muzzle/sfx_spl_bolt_earth_muzzle_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_earth_muzzle/sfx_spl_bolt_earth_muzzle_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_earth_muzzle/sfx_spl_bolt_earth_muzzle_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_spl_bolt_flame_cast": {
   "bus": "SFX",
   "files": [
@@ -3046,6 +3057,17 @@
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_flame_hit/sfx_spl_bolt_flame_hit_02.ogg",
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_flame_hit/sfx_spl_bolt_flame_hit_03.ogg",
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_flame_hit/sfx_spl_bolt_flame_hit_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_spl_bolt_flame_muzzle": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_flame_muzzle/sfx_spl_bolt_flame_muzzle_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_flame_muzzle/sfx_spl_bolt_flame_muzzle_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_flame_muzzle/sfx_spl_bolt_flame_muzzle_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_flame_muzzle/sfx_spl_bolt_flame_muzzle_04.ogg"
   ],
   "loop": false,
   "prio": "P"
@@ -3072,6 +3094,17 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_spl_bolt_frost_muzzle": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_frost_muzzle/sfx_spl_bolt_frost_muzzle_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_frost_muzzle/sfx_spl_bolt_frost_muzzle_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_frost_muzzle/sfx_spl_bolt_frost_muzzle_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_frost_muzzle/sfx_spl_bolt_frost_muzzle_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_spl_bolt_moon_cast": {
   "bus": "SFX",
   "files": [
@@ -3090,6 +3123,17 @@
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_moon_hit/sfx_spl_bolt_moon_hit_02.ogg",
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_moon_hit/sfx_spl_bolt_moon_hit_03.ogg",
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_moon_hit/sfx_spl_bolt_moon_hit_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_spl_bolt_moon_muzzle": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_moon_muzzle/sfx_spl_bolt_moon_muzzle_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_moon_muzzle/sfx_spl_bolt_moon_muzzle_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_moon_muzzle/sfx_spl_bolt_moon_muzzle_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_moon_muzzle/sfx_spl_bolt_moon_muzzle_04.ogg"
   ],
   "loop": false,
   "prio": "P"
@@ -3116,6 +3160,17 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_spl_bolt_nature_muzzle": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_nature_muzzle/sfx_spl_bolt_nature_muzzle_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_nature_muzzle/sfx_spl_bolt_nature_muzzle_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_nature_muzzle/sfx_spl_bolt_nature_muzzle_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_nature_muzzle/sfx_spl_bolt_nature_muzzle_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_spl_bolt_star_cast": {
   "bus": "SFX",
   "files": [
@@ -3134,6 +3189,17 @@
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_star_hit/sfx_spl_bolt_star_hit_02.ogg",
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_star_hit/sfx_spl_bolt_star_hit_03.ogg",
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_star_hit/sfx_spl_bolt_star_hit_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_spl_bolt_star_muzzle": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_star_muzzle/sfx_spl_bolt_star_muzzle_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_star_muzzle/sfx_spl_bolt_star_muzzle_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_star_muzzle/sfx_spl_bolt_star_muzzle_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_star_muzzle/sfx_spl_bolt_star_muzzle_04.ogg"
   ],
   "loop": false,
   "prio": "P"
@@ -3160,6 +3226,17 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_spl_bolt_sun_muzzle": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_sun_muzzle/sfx_spl_bolt_sun_muzzle_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_sun_muzzle/sfx_spl_bolt_sun_muzzle_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_sun_muzzle/sfx_spl_bolt_sun_muzzle_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_sun_muzzle/sfx_spl_bolt_sun_muzzle_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_spl_bolt_water_cast": {
   "bus": "SFX",
   "files": [
@@ -3178,6 +3255,17 @@
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_water_hit/sfx_spl_bolt_water_hit_02.ogg",
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_water_hit/sfx_spl_bolt_water_hit_03.ogg",
    "res://assets/runtime/audio/sfx/sfx_spl_bolt_water_hit/sfx_spl_bolt_water_hit_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_spl_bolt_water_muzzle": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_water_muzzle/sfx_spl_bolt_water_muzzle_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_water_muzzle/sfx_spl_bolt_water_muzzle_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_water_muzzle/sfx_spl_bolt_water_muzzle_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_bolt_water_muzzle/sfx_spl_bolt_water_muzzle_04.ogg"
   ],
   "loop": false,
   "prio": "P"

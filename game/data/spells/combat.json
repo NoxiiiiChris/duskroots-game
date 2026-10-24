@@ -6,7 +6,7 @@
    "kind": "bolt", "form": "burst", "element": "own", "cast": "flick",
    "move": {"release": "root"},
    "casts_per_pool": 40, "cooldown_s": 0.3,
-   "damage": 14.0, "speed_mps": 14.0, "range_m": 9.0, "hit_reach_m": 0.3, "hit_height_m": 1.5, "push": 2.0,
+   "damage": 14.0, "speed_mps": 14.0, "range_m": 9.0, "hit_reach_m": 0.3, "hit_height_m": 1.5, "push": 2.0, "shake": 1.5,
    "riders": {
     "flame": [{"id": "burn", "duration": 3.0, "magnitude": 4.0}],
     "frost": [{"id": "chilled", "duration": 2.0, "magnitude": 0.35}],

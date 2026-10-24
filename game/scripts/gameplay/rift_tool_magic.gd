@@ -235,6 +235,7 @@ func _tick_cast(delta: float, in_magic: bool) -> void:
 			return
 		var running_kind: Spell = _running.kind
 		if running_kind.tracks_release_aim(): body().aim(target()-tool.app.player.global_position)
+		running_kind.run_frame(self,_running.cast)
 	if _held.is_empty(): return
 	var spells := authority()
 	var cast: Dictionary = _held.cast

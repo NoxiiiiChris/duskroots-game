@@ -45,6 +45,9 @@ const HAND_AHEAD_M := 0.35
 ## a file that is missing or of another schema leaves the fallback above.
 const HANDS_KEY := "hand_anchors"
 const HANDS_SCHEMA := 1
+## How far in front of the body's depth plane what a seen hand holds is
+## drawn (m; held_point).
+const HELD_FRONT_M := 0.05
 static var _hands: Dictionary = {}
 static var _hands_read := false
 
@@ -223,6 +226,13 @@ func clip_finished(animation: String) -> void:
 	elif phase in [Phase.ONCE,Phase.RELEASE] and animation==clip():
 		finish()
 
+## How far a one-shot cast has wound up to its contact frame (0..1; whole
+## without a contact time, and for any other phase): read-only, for what
+## shows meanwhile (spells improvement plan, package 4a).
+func windup_share() -> float:
+	if not active or phase!=Phase.ONCE or _contact_at<=0.0: return 1.0
+	return clampf(_elapsed/_contact_at,0.0,1.0)
+
 ## The world point the spell leaves the body from: the casting hand of the
 ## frame shown (both hands' middle for a two-handed cast), placed on the
 ## billboard as the camera sees it; without anchors or a camera a point
@@ -238,9 +248,27 @@ func hand_point() -> Vector3:
 	var basis := camera.global_basis
 	return player.visual.global_position+basis.x*(float(pixel[0])-pivot.x)*size+basis.y*(pivot.y-float(pixel[1]))*size+basis.z*float(pixel[2])*size
 
-## The anchor [x, y, depth] of the casting hand in the frame shown ([] when
-## the clip shown has none): the clip and direction are read from the
-## animation's name (`<clip>_<direction>`), so the hold walk's anchors count.
+## Where what the casting hand holds is drawn (a charge gathering at it): its
+## point, moved along the view toward the camera to just in front of the
+## body's depth plane (Player.SPRITE_DEPTH_RADIUS, dr_sprite_depth) while the
+## hand is seen, the same spot on screen; the body would hide it otherwise
+## (spells improvement plan, package 4a). A covered hand's stays behind it.
+func held_point() -> Vector3:
+	var at := hand_point()
+	var pixel := hand_pixel()
+	var camera: Camera3D = player.get_viewport().get_camera_3d() if player.is_inside_tree() else null
+	if pixel.is_empty() or float(pixel[3])<=0.0 or camera==null: return at
+	var back := camera.global_basis.z
+	var level := Vector2(back.x,back.z).length()
+	if level<=0.001: return at
+	var ahead: float = (at-player.global_position).dot(Vector3(back.x,0.0,back.z)/level)
+	var short: float = player.SPRITE_DEPTH_RADIUS+HELD_FRONT_M-ahead
+	return at+back*(short/level) if short>0.0 else at
+
+## The anchor [x, y, depth, seen] of the casting hand in the frame shown ([]
+## when the clip shown has none; seen 1.0 or 0.0, for both hands only when
+## both are seen): the clip and direction are read from the animation's name
+## (`<clip>_<direction>`), so the hold walk's anchors count.
 func hand_pixel() -> Array:
 	var data := hands()
 	if not active or data.is_empty() or player.visual==null: return []
@@ -253,11 +281,13 @@ func hand_pixel() -> Array:
 	var both: Dictionary = frames[frame]
 	var picks: Array = [both.get(hand)] if not hand.is_empty() else [both.get("left"),both.get("right")]
 	var sum := Vector3.ZERO
+	var seen := 1.0
 	for pick: Variant in picks:
 		if not pick is Array or (pick as Array).size()<3: return []
 		sum += Vector3(float(pick[0]),float(pick[1]),float(pick[2]))
+		if (pick as Array).size()>3 and int(pick[3])==0: seen = 0.0
 	sum /= float(picks.size())
-	return [sum.x,sum.y,sum.z]
+	return [sum.x,sum.y,sum.z,seen]
 
 ## The hands.json of the character's export ({} when missing or invalid).
 func hands() -> Dictionary:

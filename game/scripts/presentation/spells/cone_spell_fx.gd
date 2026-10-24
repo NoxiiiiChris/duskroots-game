@@ -9,6 +9,9 @@ const BREATH_BEAT_S := 0.1
 const BREATH_EASE := 1.6
 const BREATH_SPREAD_STEP := 0.618
 const BREATH_SPREAD_FROM := 0.3
+## A ball's pivot over the ground as it rolls (m: its clips draw the ball's
+## foot about 12 texels under the pivot; user 2026-10-24: they fall and roll).
+const BREATH_REST_M := 0.12
 ## What glows gives real light, this far ahead of the hands (m).
 const BREATH_LIGHT := Color8(255,196,72)
 const BREATH_LIGHT_RANGE := 4.0
@@ -70,7 +73,7 @@ func breath(sprites: SpellSprites, hands: Vector3, heading: Vector3, delta: floa
 		for ball in range(int(runtime.get("balls_per_beat",0))):
 			var turn := (fmod(float(_balls)*BREATH_SPREAD_STEP+BREATH_SPREAD_FROM,1.0)*2.0-1.0)*deg_to_rad(float(runtime.get("spread_deg",0.0)))
 			sprites.fling(BREATH_ROOT,str(clips[_balls%clips.size()]),hands,flat.rotated(Vector3.UP,turn),float(runtime.get("start_m",0.0)),
-				float(runtime.get("reach_m",0.0)),float(runtime.get("travel_s",0.0)),BREATH_EASE)
+				float(runtime.get("reach_m",0.0)),float(runtime.get("travel_s",0.0)),BREATH_EASE,BREATH_REST_M)
 			_balls += 1
 
 ## The breath stops: the tongue goes, its light too; the balls already rolling

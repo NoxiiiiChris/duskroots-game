@@ -113,6 +113,7 @@ func _check_cast() -> void:
 		return
 	_released = 0
 	check(player.cast.ready_for(bolt,ahead).is_empty() and player.cast.begin(bolt,ahead,_release),"with its clips the bolt's cast starts")
+	_check_held(player)
 	Input.action_press("move_right")
 	await _tick(3)
 	check(player.cast.active and player.action_locked and _speed()<STILL_SPEED,"the cast roots the body against the held key")
@@ -137,6 +138,26 @@ func _check_cast() -> void:
 	player.reset_local_animation_state()
 	check(not player.cast.active and player.cast.next_hand==PlayerCast.FIRST_HAND,"a reset ends the cast and starts over with the first hand")
 	await _check_charge(ahead)
+
+## What the casting hand holds while the flick winds up (its charge, package
+## 4a): drawn in front of the body's depth plane while the hand is seen (the
+## body hid it), on the hand's own spot on screen.
+func _check_held(player) -> void:
+	var camera: Camera3D = player.get_viewport().get_camera_3d()
+	var pixel: Array = player.cast.hand_pixel()
+	if camera==null or pixel.is_empty():
+		print("SPELL CAST TESTS: no camera or no hand anchor on this stage, the held point is not checked")
+		return
+	var held: Vector3 = player.cast.held_point()
+	var hand: Vector3 = player.cast.hand_point()
+	var back := camera.global_basis.z
+	var level := Vector3(back.x,0.0,back.z).normalized()
+	var ahead: float = (held-player.global_position).dot(level)
+	var same_spot := camera.unproject_position(held).distance_to(camera.unproject_position(hand))<0.5
+	if float(pixel[3])>0.0:
+		check(ahead>=player.SPRITE_DEPTH_RADIUS and same_spot,"what the seen hand holds is drawn in front of the body, on the hand's spot (%.2f m)" % ahead)
+	else:
+		check(held.is_equal_approx(hand),"what a covered hand holds stays at the hand")
 
 ## A charge on the real body (spells.md §3, §4): in, hold, the slow hold walk
 ## at its planned pace with the facing kept toward the aim, and the release
