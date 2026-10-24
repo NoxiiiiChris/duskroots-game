@@ -33,8 +33,7 @@ signal cue(id: String, at: Vector3)
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const DATA_ROOT := "res://assets/runtime/creatures/elemental_%s/%s/"
-## The runtime export each element is shown from (one without is not in the game yet):
-## since package 7c the versions on pages, their strips in v1 (library.json `strips`).
+## The runtime export each element is shown from (none: not in the game yet; on pages, strips in v1).
 const VERSIONS := {"earth":"v2","flame":"v2"}
 const KIND := "elemental"
 ## The role under which a figure keeps its own library while it exists (CreatureLibraries).

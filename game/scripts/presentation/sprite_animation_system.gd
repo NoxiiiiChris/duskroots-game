@@ -56,33 +56,15 @@ static func build_image_sequences(clips: Dictionary, paths_by_animation: Diction
 			frames.add_frame(animation_name,load(frame_paths[index]) as Texture2D,duration)
 	return frames
 
-## A frame cropped to its figure: `region` of `sheet` shown at `at` inside a
-## canvas of `canvas` texels. The margin restores the canvas, so the frame's
-## size, pivot and offset are the uncropped frame's.
-static func cropped_frame(sheet: Texture2D, region: Rect2, at: Vector2, canvas: Vector2) -> AtlasTexture:
-	var frame := AtlasTexture.new()
-	frame.atlas = sheet
-	frame.region = region
-	frame.margin = Rect2(at,canvas-region.size)
-	return frame
-
 ## Hands `material` the frame `texture` through the one texel reader
 ## (dr_frame_texel.gdshaderinc): a SheetFrame's page and cell, or a frame of its
 ## own as its whole texture, on the frame's canvas either way. Every shader of a
-## creature that shows sheets (body, halo, shadow twin) is handed its frame
-## here (performance package 6s). A cell of a cropped strip (an AtlasTexture:
-## the layered exports until their repack) is drawn as a quad of its region
-## with the strip's UV, so it is handed on the sampler path, the strip's own
-## texels, as AncientLook handed it before package 7 (creature-architecture.md
-## 10.2.3); an atlas-less one is handed nothing.
+## creature (body, halo, shadow twin) is handed its frame here (performance
+## package 6s). A cropped AtlasTexture is no creature frame since package 7b
+## (a strip's cell is a SheetFrame on its strip; the bridge that handed one on
+## the sampler path went with package 7d): it is handed nothing (fails closed).
 static func read_frame(material: ShaderMaterial, texture: Texture2D) -> void:
-	if material==null or texture==null: return
-	var cell := texture as AtlasTexture
-	if cell!=null:
-		if cell.atlas==null: return
-		material.set_shader_parameter("frame_reader",false)
-		material.set_shader_parameter("frame_texture",cell)
-		return
+	if material==null or texture==null or texture is AtlasTexture: return
 	var canvas := Vector2i(texture.get_size())
 	var sheet := texture as SheetFrame
 	material.set_shader_parameter("frame_reader",true)

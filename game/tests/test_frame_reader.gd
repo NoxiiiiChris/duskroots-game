@@ -63,16 +63,19 @@ func _sprite(page: Texture2D) -> AnimatedSprite3D:
 	sprite.animation = "own"
 	return sprite
 
-## A strip's cells (the Elementals' layered exports, creature-architecture.md
-## 10.2.3): handed on the sampler path in the strip's texels, an atlas-less
-## one not at all, and every move between a cell, a sheet's frame and a frame
-## of its own hands the reader's switch with it.
+## A cropped AtlasTexture is no creature frame since package 7b (a strip's
+## cell is a SheetFrame on its strip): it is handed nothing, the frame shown
+## before stays with the passes, and a frame after it is handed as ever
+## (creature-architecture.md 13.2, package 7d).
 func _cells(page: Texture2D) -> void:
 	var strip := ImageTexture.create_from_image(Image.create_empty(40,10,false,Image.FORMAT_RGBA8))
 	var sprite := _sprite(page)
 	sprite.sprite_frames.add_animation("cells")
-	sprite.sprite_frames.add_frame("cells",SpriteAnimationSystem.cropped_frame(strip,Rect2(0,0,6,5),Vector2(3,4),Vector2(CANVAS)))
-	sprite.sprite_frames.add_frame("cells",SpriteAnimationSystem.cropped_frame(strip,Rect2(9,0,7,6),Vector2(2,1),Vector2(CANVAS)))
+	var cropped := AtlasTexture.new()
+	cropped.atlas = strip
+	cropped.region = Rect2(0,0,6,5)
+	cropped.margin = Rect2(3,4,CANVAS.x-6,CANVAS.y-5)
+	sprite.sprite_frames.add_frame("cells",cropped)
 	sprite.sprite_frames.add_frame("cells",AtlasTexture.new())
 	var reader := FrameReader.attach(sprite)
 	var body := _material(RAMP_SHADER)
@@ -80,22 +83,17 @@ func _cells(page: Texture2D) -> void:
 	reader.add(body)
 	reader.add(halo)
 	sprite.animation = "sheet"
-	check(_holds(body,FrameReader.shown_by(sprite)),"a sheet's frame first")
+	var sheet := FrameReader.shown_by(sprite)
+	check(_holds(body,sheet),"a sheet's frame first")
 	sprite.animation = "cells"
-	var first := FrameReader.shown_by(sprite)
-	check(body.get_shader_parameter("frame_reader")==false and body.get_shader_parameter("frame_texture")==first and halo.get_shader_parameter("frame_texture")==first,
-		"a strip's cell is handed on the sampler path, the reader switched off")
-	check(halo.get_shader_parameter("texel_size")==Vector2.ONE/Vector2(40.0,10.0),"a halo is handed the strip's texel size, not the canvas'")
+	check(_holds(body,sheet) and _holds(halo,sheet) and halo.get_shader_parameter("texel_size")==Vector2.ONE/Vector2(CANVAS),"a cropped cell is handed nothing")
 	sprite.frame = 1
-	check(body.get_shader_parameter("frame_texture")==FrameReader.shown_by(sprite),"the next cell is handed when the frame changes")
-	var held: Variant = body.get_shader_parameter("frame_texture")
-	sprite.frame = 2
-	check(body.get_shader_parameter("frame_texture")==held and body.get_shader_parameter("frame_reader")==false,"an atlas-less cell hands nothing")
+	check(_holds(body,sheet),"nor is an atlas-less one")
 	sprite.animation = "own"
-	check(_holds(body,FrameReader.shown_by(sprite)) and halo.get_shader_parameter("texel_size")==Vector2.ONE/Vector2(CANVAS),"a frame of its own after a cell switches the reader on again")
+	check(_holds(body,FrameReader.shown_by(sprite)) and halo.get_shader_parameter("texel_size")==Vector2.ONE/Vector2(CANVAS),"a frame of its own after them is handed")
 	var direct := _material(RAMP_SHADER)
-	SpriteAnimationSystem.read_frame(direct,AtlasTexture.new())
-	check(direct.get_shader_parameter("frame_texture")==null and direct.get_shader_parameter("frame_reader")==null,"read_frame hands an atlas-less cell nothing")
+	SpriteAnimationSystem.read_frame(direct,cropped)
+	check(direct.get_shader_parameter("frame_texture")==null and direct.get_shader_parameter("frame_reader")==null,"read_frame hands a cropped cell nothing")
 
 func run() -> void:
 	var page := ImageTexture.create_from_image(Image.create_empty(32,8,false,Image.FORMAT_RGBA8))

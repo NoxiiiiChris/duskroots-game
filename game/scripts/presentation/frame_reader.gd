@@ -101,13 +101,10 @@ static func shown_by(of_sprite: AnimatedSprite3D) -> Texture2D:
 	return frames.get_frame_texture(of_sprite.animation,of_sprite.frame)
 
 func _hand(material: ShaderMaterial, texture: Texture2D) -> void:
-	if texture==null: return
-	# A strip's cell is read in its strip's texels (read_frame), an atlas-less one not at all.
-	var cell := texture as AtlasTexture
-	if cell!=null and cell.atlas==null: return
+	# A cropped AtlasTexture is no creature frame (read_frame refuses it, package 7d).
+	if texture==null or texture is AtlasTexture: return
 	SpriteAnimationSystem.read_frame(material,texture)
-	var texels: Texture2D = cell.atlas if cell!=null else texture
-	if _sized.get(material,false): material.set_shader_parameter(TEXEL_UNIFORM,Vector2.ONE/texels.get_size())
+	if _sized.get(material,false): material.set_shader_parameter(TEXEL_UNIFORM,Vector2.ONE/texture.get_size())
 
 func _sprite_name() -> String:
 	return str(sprite.get_path()) if is_instance_valid(sprite) and sprite.is_inside_tree() else "a sprite"

@@ -1898,8 +1898,8 @@ what binds.
 
 ### 12.4 Left
 
-- S3, package 7 (after the ground effects' cave cut and slag light, user
-  2026-10-23): the Ancients onto CreatureLook; the strips of the Elementals
+- S3, package 7, built 2026-10-24 (13.6 to 13.9; after the ground effects'
+  cave cut and slag light, user 2026-10-23): the Ancients onto CreatureLook; the strips of the Elementals
   (and `elemental_splinter`'s root) and the Ancients repacked as new export
   versions with layered channels on pages and every frame's old effect
   coordinates (6.6.1), a dated backup outside `game/`; loader
@@ -1914,7 +1914,7 @@ what binds.
   every frame of every packed export.
 - S4: the merge into main when every kind is through, on the user's word.
 
-## 13. Package 7: the Ancients onto base and look, the strips onto pages (draft, 2026-10-23)
+## 13. Package 7: the Ancients onto base and look, the strips onto pages (2026-10-23, built 2026-10-24)
 
 The last kinds: the Ancients (Sylvaroth v2, Gaiathyr v1) onto `Creature`
 and `CreatureLook`, and the layered strips of the Ancients and the
@@ -1992,7 +1992,7 @@ effects' cave cut and the slag's light (user 2026-10-23).
   the cell, `at` = its place on the canvas): drawn on the full canvas and
   read through `dr_frame_texel` like every other kind; the `AtlasTexture`
   path in `read_frame`, `FrameReader._hand` and `cropped_frame` stay only
-  for the spells (12.1.3).
+  for the spells (12.1.3; superseded by 13.9: the spells never used it).
 - Every pose of a fire export carries its effect coordinates: the strip
   texel its canvas began on (`x - at_x`, `-at_y`); `dr_creature_heat` adds
   them, so the flicker counts the same texels as before (6.6.1).
@@ -2023,7 +2023,8 @@ effects' cave cut and the slag's light (user 2026-10-23).
 
 **7d. The bridge goes.** `Pose.CELL`, `layered_channels`' strip poses, the
 builder's `_cell` and the frozen shaders in `tests/look_ab` go once nothing
-reads strips; the sampler path in `read_frame` waits for the spells.
+reads strips; the sampler path in `read_frame` waits for the spells (as
+built in 13.9: the strips stay, the cropped path went by its use).
 
 ### 13.3 Open (for Codex's read and the user; answered in 13.5)
 
@@ -2101,3 +2102,135 @@ texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
    (13.4.1, 13.4.11); a dated backup outside `game/` besides.
 3. **The Ancients' traits:** `aggression` neutral, `role` boss, `control`
    own, `allegiance` wild.
+
+### 13.6 7a as built (adf8508c2, 2026-10-24)
+
+- `AncientActor extends Creature` (kind `ancient`; `facing`, `contact`
+  the base's, `entity` null), inert when its kind or library cannot be
+  shown. The walk moved into `AncientWalk` (phase, way, gait and strides,
+  stepped by the actor's clock; the actor 623 -> 438 lines; `start_clip`
+  and `gain_of` its interface). `AncientLook` is gone: `LayeredFigure`
+  (from `ElementalFigure`: body and FX looks, the light, glow and pulse;
+  a light without energy hidden) with `ElementalFigure` (its glow and
+  flash) and `AncientFigure` (worn and wanted ground set kept apart, the
+  FX look holds the worn set's frames until another is worn, the swap at
+  present) on it. The lift stays on the figure node (`visual.position.y`
+  0), the light a child of the figure, lift -> pose -> twin kept.
+- One library store: a further ground set is a load unit of the one
+  builder (`LookContract.set_key`, `channels_of(key)` names its effects
+  channel in that set, `unit_channel`; `Creature.held_library`); the
+  loader has no custom builders, every unit takes the result check;
+  `AncientGround` owns its sets as before and builds one on use through
+  `Creature.library_of(key)` where the loader has no threads.
+- The fire constants are read from `CreatureLookProfile` (the spells'
+  flame impact, the fire card); `AncientLook` frozen in
+  `tests/look_ab/ancient_old` for the window A/Bs.
+- Proof: `tests/trace_ancients.gd` (13.4.9: both Ancients, a cold load
+  through a loader answering a fixed number of ticks later, hidden pulses,
+  light, heavy and held-off hits, hold and freeze, every gait with turns,
+  start, loop and stop, a path, a block, teleports, every blow clip with
+  its volleys meeting a bystander and the player once, the travel clip,
+  speed and glow, a late set swap, a second owner, a set released while
+  loading and asked again, a failed set, the submersion) recorded on the
+  old code, A/A identical, identical after: 337,635 lines with every older
+  kind (`~/godot-build/readings/2026-10-23-package7/baseline_pkg7a.txt`).
+  Window A/B `tests/capture_ancient_look.gd`: 108 shots identical in all
+  three passes. The one change, the user's answer of 2026-10-23: at an
+  empty body pose the old sun twin kept casting the last frame it showed
+  (its mesh kept, the cell atlas-less), the new one casts nothing (a check
+  in `test_ancient_ground`); that scene is compared with the old twin's
+  casting off. Codex's first verdict (split the scene) folded in, then
+  pass.
+
+### 13.7 7b as built (589826759, 2026-10-24)
+
+- A strip's cell is a `SheetFrame` on its strip (builder `_cell`): drawn
+  on the canvas, read through `dr_frame_texel`. Every strip pose carries
+  `effect_origin` (x - at_x, -at_y), handed by `CreatureLook` to the
+  passes that take it; the fire counts its noise texels by
+  `dr_creature_heat_texel` (reader on: the canvas texel plus the origin;
+  off: the strip's, as the spells hand it). `dr_frame_column_rows` scans
+  canvas rows through the reader (cell bounds transparent); crack glow,
+  halo and fire depth take it with the reader on, the strip scan off.
+- Proof: trace identical but for `frame_reader` and `texel_size` in 8,888
+  lines (frames written as the strip cells they stand for);
+  `tests/test_frame_twins.gd` on the GPU: rows and noise texels equal at
+  every texel of 104 cells of the four exports, canvas edges included (a
+  wrong origin fails it); `test_elemental_flame` checks the fire passes'
+  origin. Window A/B old (cropped) against new for both Ancients and both
+  Elementals: differences at texel edges at one screen pixel a texel (up
+  to 6,524 of 1,024,000 pixels), the twin's raster and the earth slam's
+  dust over its column (the old drew stripes there); shown to the user
+  (`artifacts/review-7b/`) and approved on 2026-10-23.
+
+### 13.8 7c as built (029df35da, 2026-10-24)
+
+- `tools/blender_pixel/layered_sheets.py` (`creature_sheets.py
+  --layered-to`): a layered export is packed as a new version beside it,
+  Sylvaroth v3, Gaiathyr v2, the Elementals v2. Its `library.json` is the
+  source's with its version and `strips`, the source folder its poses'
+  strips lie in (they stay in `game/` and ship: the emergency stop's
+  frames and the pixel source, user 2026-10-23); a table per load unit
+  (`sheets.json` the base, `sheets_set_<ground>.json` each further set,
+  the clips that tear no ground copied into each set so a set names no
+  page of another unit), schema 2: each strip cell (its path below the
+  strips folder and its x) -> its page cell, the strip cell's size and
+  place, MARGIN round it, identical cells once. The packer rebuilds every
+  cell from its page against its strip. Kept as the layered layout
+  rather than written as `channels`: the figures, pieces and stages read
+  `body`, `fx` and `layers`; the effect coordinates follow from the cells.
+- `CreatureSheets.table(key)` per unit (its file, schema 2, its unit),
+  a release row pins every unit's table (`tables`); `LookContract.
+  strips_of`; the builder reads a released unit's cells from its pages
+  (`_layered_pages`, `_page_cell`, fails closed on a missing cell or page),
+  the same poses, sources and empty poses as on strips. `VERSIONS` and
+  `elemental_splinter`'s root moved; the dated backup of the source
+  folders: `~/Desktop/Duskroot_Archive/2026-10-23_layered_strips_before_package7c.zip`.
+- Read from the textures' sizes (RGBA8, not measured in the game): the
+  pages take 7 to 21 % less texture memory than the strips (Gaiathyr's
+  base 1,517 MB of pages against 1,642 MB of strips, a set 427 against
+  504; Sylvaroth's base 250 against 317).
+- Proof: `test_creature_sheets` reads every unit of the four from its
+  pages and its strips on the imported textures, pixel for pixel equal
+  (imports lossless, 3D detection off); window A/B
+  `tests/capture_layered_sheets.gd` (pages, strips, pages; both Ancients
+  in their nine scenes and ground sets, both Elementals with hands,
+  column and splinter, the pieces lit as the game lights them, only the
+  shown side in the light budget): after Codex's review (the game zoom was
+  read after the previous framing, the pieces' lights were dark) with the
+  effect lights dark 156 shots identical in all three passes; lit, 154
+  identical and 2 earth shots 4 pixels off in the pages pass against
+  itself as against the strips (the renderer's order of lights, as in the
+  Elementals' A/B of 2026-10-20); then released. The trace on the released pages: identical
+  but for where a frame's texels lie (52,263 lines) and 14 lines where two
+  pixel-identical cells share one page region (the trace's "same").
+
+### 13.9 7d as built (2026-10-24)
+
+- The bridge goes by its use (13.4.10): no creature frame is a cropped
+  `AtlasTexture` since 7b, and `SpellSprites` hands its frames itself
+  (it never called `read_frame`). `SpriteAnimationSystem.read_frame` and
+  `FrameReader` hand a cropped cell nothing (fails closed);
+  `cropped_frame` is gone; the frozen old looks and shaders
+  (`tests/look_ab/ancient_old`, `tests/look_ab/elemental_old`) and their
+  two A/B tools (`capture_ancient_look.gd`, `capture_elemental_look.gd`,
+  git history at 029df35da) went with them; the Ancients' scenes live on
+  in `capture_layered_sheets.gd`, the layered exports' gate.
+- Kept: `Pose.CELL`, the strips' channels and the builder's `_cell` (a
+  `SheetFrame` on its strip): the strips are the frames read without a
+  release or with the emergency stop (13.5.2); the shaders' sampler
+  branch (`frame_reader` off) for the spells' own frames.
+- Proof: trace identical to 7c's on the released pages; frame reader,
+  look contract and sheets tests.
+
+### 13.10 Left
+
+- Codex's read of 7c (its second verdict waited for its usage limit; a
+  reviewer subagent read it on the user's word) and of 7d.
+- The spells chain moves `SpellSprites` onto the texel reader itself
+  (12.1.3); the shaders' sampler branch goes then.
+- Found on the way, not package 7's: `test_spawn_place` fails for the
+  Hohlspinne (its stub world has no `builds`, main's cave spawn code);
+  `test_ground_effect` prints a deferred `_paint` error from
+  `ground_slag_look.gd` (step 2).
+- S4: the merge into main, every kind through, on the user's word.
