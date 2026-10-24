@@ -247,7 +247,7 @@ func _preview_world(world_id: String) -> void:
 		selected = descriptor
 		message = ""
 		preview.show_world(descriptor)
-		# The veins brighten briefly when another world takes the orbit.
+		# The ring flashes briefly when another world takes the orbit.
 		if orbit!=null and is_instance_valid(orbit): orbit.pulse()
 		if _world_caption!=null and is_instance_valid(_world_caption): _world_caption.text = descriptor.display_name
 		if _world_seed!=null and is_instance_valid(_world_seed): _world_seed.text = _t("WORLD_SEED") % descriptor.seed
@@ -474,9 +474,8 @@ func show_loading(descriptor: WorldDescriptor) -> void:
 	# A new world's planet is still flying in: the screen waits for it.
 	var flown := flight!=null
 	if not flown: preview.show_world(descriptor)
-	loading_screen = LoadingScreen.open(app.menu_items,descriptor.display_name,null if flown else preview,app.load_job,_planet_scale(),back)
+	loading_screen = LoadingScreen.open(app.menu_items,descriptor.display_name,null if flown else preview,app.load_job,_planet_scale())
 	MenuLayout.hints(app.menu_items,HintLine.loading())
-	loading_screen.cancel.grab_focus()
 	app.request_pixel_ui_layout()
 
 func show_failed(descriptor: WorldDescriptor, reason: String) -> void:

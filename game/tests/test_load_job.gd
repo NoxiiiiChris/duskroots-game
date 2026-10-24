@@ -306,7 +306,7 @@ func reveal_forms() -> void:
 func scripted() -> void:
 	var weights := 0.0
 	for id: String in LoadJob.PHASES: weights += float(LoadJob.WEIGHTS[id])
-	check(is_equal_approx(weights,1.0) and LoadJob.WEIGHTS.size()==LoadJob.PHASES.size(),"the phase weights cover the bar")
+	check(is_equal_approx(weights,1.0) and LoadJob.WEIGHTS.size()==LoadJob.PHASES.size(),"the phase weights cover the ring")
 	var job := ScriptedJob.new(7,123)
 	var finished := [0]
 	var ended: Array[String] = []
@@ -386,8 +386,8 @@ func real_load() -> void:
 	# The loading screen reads the job alone.
 	var screen: LoadingScreen = app.world_menu.loading_screen
 	check(screen!=null and screen.job==job and app.world_menu.preview.get_parent()==screen.orbit,"the loading screen shows the world's planet in the orbit")
-	check(is_equal_approx(screen.orbit.speed,LoadingScreen.ORBIT_SPEED) and screen.bar.mark_columns().size()==LoadJob.PHASES.size()-1,"the crystal circles and the bar marks the phase borders")
-	var bar_follows := true
+	check(is_equal_approx(screen.orbit.speed,LoadingScreen.ORBIT_SPEED) and (screen.orbit.state().borders as PackedFloat32Array).size()==LoadJob.PHASES.size()-1,"the glint circles and the ring marks the phase borders")
+	var ring_follows := true
 	var last := 0.0
 	var monotonic := true
 	var early_play := false
@@ -406,7 +406,7 @@ func real_load() -> void:
 		if job.progress()<last: monotonic = false
 		last = job.progress()
 		if app.started and not job.done(): early_play = true
-		if is_instance_valid(screen) and not is_equal_approx(screen.bar.value,job.progress()): bar_follows = false
+		if is_instance_valid(screen) and job.progress()>0.0 and not is_equal_approx(float(screen.orbit.state().progress),job.progress()): ring_follows = false
 		if job.done() and not (app.warmup.finished() and app.shared_preload.finished()): early_play = true
 		# A phase is finished only when the world's own state says so.
 		if job.phase_done(LoadJob.TERRAIN) and world.status=="LOADING": phase_rules = false
@@ -414,7 +414,7 @@ func real_load() -> void:
 		if app.world_ready: break
 	check(job.done() and app.world_ready,"the load finishes (state %d, phase '%s', world %s)" % [job.state,job.phase(),world.status])
 	check(monotonic and is_equal_approx(job.progress(),1.0),"the progress rises monotonically to one")
-	check(bar_follows,"the load bar shows the job's progress")
+	check(ring_follows,"the ring shows the job's progress")
 	check(app.world_menu.loading_screen==null and app.menu_items.find_child("LoadingScreen",true,false)==null,"the loading screen is gone after the reveal")
 	check(phase_rules,"terrain and spawn end at the world's real state")
 	check(seen.pending==0,"the surroundings end with nothing pending in the visible ring (%d)" % seen.pending)
