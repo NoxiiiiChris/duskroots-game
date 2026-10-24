@@ -35,9 +35,19 @@ const PALETTES := {
 	"obsidian":[Color8(18,14,28),Color8(38,30,56),Color8(66,54,96),Color8(170,150,240)],
 	# Fragment mobs (2026-09-29): basalt, the Glutkaefer's matter; column tops, columns on the walls.
 	"basalt":[Color8(34,35,42),Color8(58,60,70),Color8(86,90,102)],
+	# Ore blocks (A4.8 part 8, proposal for the user's review): copper with
+	# verdigris, iron with rust, silver with a shine, the Dämmerstein's veins.
+	"copper_block":[Color8(104,50,28),Color8(174,92,46),Color8(220,142,82),Color8(84,170,140)],
+	"iron_block":[Color8(42,42,48),Color8(88,90,98),Color8(128,132,142),Color8(146,82,50)],
+	"silver_block":[Color8(108,116,132),Color8(164,174,192),Color8(214,222,234),Color8(248,250,255)],
+	"dusk_stone":[Color8(26,20,40),Color8(50,38,74),Color8(76,60,108),Color8(180,124,255)],
 }
 ## Glass lets a little of the world through (user: "not overdone").
 const OPACITY := {"glass":0.8}
+## Materials whose accent pixels glow, and how strongly (emission over their
+## colour; A4.8 part 8: the Dämmerstein's veins, pulsing in steps, user
+## 2026-10-23; glow_mask, StructureLooks.pulse).
+const GLOWS := {"dusk_stone":1.6}
 const PATTERN_PX := 16
 ## A tile's mean channel counts at least this much for a tint (_tint).
 const MEAN_FLOOR := 0.02
@@ -202,6 +212,41 @@ static func pattern(id: String, face: String) -> ImageTexture:
 						if x%4==3: image.set_pixel(x,y,dark)
 						elif x%4==0: image.set_pixel(x,y,light)
 						elif posmod(hash(Vector2i(x/4,y)),13)==0: image.set_pixel(x,y,dark)
+				"copper_block":
+					# Hammered plates of 8 px: dark seams with a little verdigris,
+					# a lit upper and left bevel.
+					if x%8==7 or y%8==7: image.set_pixel(x,y,accent if random.randf()<0.18 else dark)
+					elif x%8==0 or y%8==0 or random.randf()<0.06: image.set_pixel(x,y,light)
+				"iron_block":
+					# Riveted plates of 8 px, a few rust specks.
+					if x%8==7 or y%8==7: image.set_pixel(x,y,dark)
+					elif (x%8==1 or x%8==5) and (y%8==1 or y%8==5): image.set_pixel(x,y,light)
+					elif random.randf()<0.05: image.set_pixel(x,y,accent)
+					elif random.randf()<0.08: image.set_pixel(x,y,dark)
+				"silver_block":
+					# Polished plates of 8 px: a fine seam, a diagonal shine.
+					if x%8==7 or y%8==7: image.set_pixel(x,y,dark)
+					elif posmod(x-y,8)==0: image.set_pixel(x,y,accent)
+					elif posmod(x-y,8)==1: image.set_pixel(x,y,light)
+				"dusk_stone":
+					# Dark stone with violet veins.
+					if posmod(x*2+y,13)==0 or posmod(x-y*3,17)==0: image.set_pixel(x,y,accent)
+					elif random.randf()<0.12: image.set_pixel(x,y,dark)
+					elif random.randf()<0.06: image.set_pixel(x,y,light)
 	var texture := ImageTexture.create_from_image(image)
 	_cache[key] = texture
+	if GLOWS.has(id): _cache["glowmask:"+id+":"+face] = _accent_mask(image,accent)
 	return texture
+
+## A glowing material's mask for a face: white where its pattern shows the
+## accent (the Dämmerstein's veins), black elsewhere.
+static func glow_mask(id: String, face: String) -> Texture2D:
+	pattern(id,face)
+	return _cache.get("glowmask:"+id+":"+face)
+
+static func _accent_mask(image: Image, accent: Color) -> ImageTexture:
+	var mask := Image.create(PATTERN_PX,PATTERN_PX,false,Image.FORMAT_L8)
+	for y in range(PATTERN_PX):
+		for x in range(PATTERN_PX):
+			mask.set_pixel(x,y,Color.WHITE if image.get_pixel(x,y).is_equal_approx(accent) else Color.BLACK)
+	return ImageTexture.create_from_image(mask)

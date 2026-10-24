@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duskroot · Hausbau (Konzept)</title>
+<link rel="stylesheet" href="concept.css">
+<style>
+  #view { position: relative; }
+  #house { display: block; width: 100%; aspect-ratio: 3 / 2; border: 1px solid var(--line); background: #0a0d18; cursor: crosshair; }
+  #house.pixel { image-rendering: pixelated; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>Hausbau · Konzept (echte Baukasten-Module)</h1>
+  <div class="group">
+    <button id="pixel" class="on">Pixel-Vorschau</button>
+    <button id="reset">zurücksetzen</button></div>
+  <p class="keys"><kbd>Links</kbd> setzen · <kbd>Rechts</kbd> abbauen · <kbd>Mausrad</kbd> wählt · <kbd>Q</kbd> <kbd>E</kbd> dreht die Kamera · <kbd>Z</kbd> zurück</p>
+</header>
+<main>
+  <div id="view"><canvas id="house"></canvas><div id="loading">Module laden …</div></div>
+  <div id="bar"></div>
+  <div id="status" class="status"></div>
+  <div class="notes">
+    <section>
+      <h2>Wie es gemeint ist</h2>
+      <ul>
+        <li><b>Grundriss</b>: Rechteck ziehen = Fundament, Boden und Wände ringsum. Über ein bestehendes Haus gezogen = nächstes Stockwerk.</li>
+        <li><b>Tür / Fenster</b>: eine Wand anklicken tauscht sie; <b>Wand</b> malt einzelne Wände entlang der 2-m-Kanten.</li>
+        <li><b>Dach</b>: ein Haus anklicken – Giebel, First und Traufe entstehen von selbst (Satteldach mit den echten Modulen; Walm- und Pultdach hier nur als Form).</li>
+        <li><b>Hammer</b>: wertet auf – Wände Bretter → Fachwerk → Stein, Dächer Stroh → Schindel → Ziegel.</li>
+        <li>Die Module sind noch im alten glatten Look; für Duskroot werden sie in Blender im Pixel-Look neu gebaut.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script type="module" src="house.js"></script>
+</body>
+</html>

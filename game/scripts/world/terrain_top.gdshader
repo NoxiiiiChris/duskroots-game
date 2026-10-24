@@ -3,6 +3,7 @@ render_mode cull_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
+#include "res://scripts/world/terrain_bare.gdshaderinc"
 #include "res://scripts/world/terrain_moss.gdshaderinc"
 #include "res://scripts/world/terrain_stone_moss.gdshaderinc"
 #include "res://scripts/world/terrain_ash_cracks.gdshaderinc"
@@ -248,6 +249,8 @@ void fragment() {
 		bare = bare_field + bare_jitter > 1.0 - bare_share[biome];
 		if (!bare && real_edge_metres + bare_jitter < edge_band)
 			bare = terrain_value_noise(p / bare_edge_gap_metres + bare_gap_shift) > bare_edge_gaps;
+		// The spots of a drawn kind (terrain_bare.gdshaderinc).
+		if (!bare) { int spot = terrain_bare_spot(biome, p, bare_jitter); if (spot >= 0) { bare = true; bare_slot = spot; } }
 		if (bare) color = texture(bare_atlas, terrain_atlas_uv(bare_slot, sp / tile_metres, bare_slots)).rgb;
 	}
 	if (!bare && set == moss_slot && biome != ash_biome) color = terrain_stone_moss(color, px, p);

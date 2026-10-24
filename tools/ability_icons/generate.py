@@ -30,6 +30,9 @@ ANCHOR = "anchor_S0.png"
 REFERENCES = ("ref_6.jpg", "ref_3.jpg", "ref_4.jpg", "ref_7.jpg", "ref_5.jpg", "ref_1.jpg")
 MOCKUP = "wheel_mockup_standin_48.png"
 CODEX_TIMEOUT_S = 1500
+# Every Codex call runs on this model (user 2026-10-15: "nicht 6-sol sondern
+# 6.1-sol"); the CLI's own default differs.
+MODEL = "gpt-6.1-sol"
 ERROR_TAIL = 3000
 
 ANCHOR_LINE = ("the first (A) is the approved anchor sheet of this icon set and the style target: match its pixel size, "
@@ -100,7 +103,7 @@ def main() -> int:
     target = f"{dt.date.today().isoformat()}_codex_{args.sheet}_r{args.round}_g{args.canvas}_c{args.candidate}.png"
     instruction = WRAPPER.format(anchor_note="" if args.no_anchor else ANCHOR_NOTE, cols=cols, rows=rows,
                                  target=target, prompt=prompt)
-    command = ["codex", "exec", "--skip-git-repo-check", "-s", "workspace-write", "-C", str(OUT_DIR)]
+    command = ["codex", "exec", "-m", MODEL, "--skip-git-repo-check", "-s", "workspace-write", "-C", str(OUT_DIR)]
     for image in images:
         command += ["-i", str(image)]
     command += ["--", instruction]

@@ -12,8 +12,12 @@ extends SceneTree
 ##   * CutawayPieces hides a creature whole while its ground is cut away (its
 ##     sun shadow too), holds its sun shadow back beyond the raster's middle,
 ##     hides followed pieces (a find's sign, a damage number) and gives every
-##     layer back once the views are off; its rule is the shaders' one;
-##   * the cellar's half raster no longer ends the Riss-Sog's composition;
+##     layer back once the views are off; its rule is the shaders' one (the
+##     depth view's band and the tunnel window hide whole);
+##   * no see-through raster is left (user 2026-10-21): the home's cut, the
+##     depth view and the tunnel window hide with a hard edge, only the
+##     Riss-Sog thins, and a cut keeps the views and the Riss-Sog on; props,
+##     water plants and contact shadows go with every cut by their foot;
 ##   * an interact prompt draws over a rift gate's see-through overlay.
 
 const LookWatch := preload("res://tests/look_watch.gd")
@@ -70,7 +74,14 @@ func run() -> void:
 func _shaders() -> void:
 	var include := FileAccess.get_file_as_string("res://art/shaders/world/cutaway.gdshaderinc")
 	check(include.contains("bool piece_discards(vec3 foot, vec2 frag, bool shadow)"),"the include holds the pieces' rule")
-	check(include.contains("cutaway_dither(frag)) return true;\n\treturn cutaway_view_discards(p, frag);"),"the cellar's half raster keeps the views and the Riss-Sog on")
+	for raster: String in ["cutaway_fade","cutaway_dither(","cutaway_view_dither(","tunnel_view_beyond("]:
+		check(not include.contains(raster),"no see-through raster is left in the include: %s" % raster)
+	check(include.contains("return cutaway_hides(p) || cutaway_view_discards(p, frag);"),"a cut keeps the views and the Riss-Sog on")
+	check(include.contains("return depth_view_hides(p) || tunnel_view_hides(p) || sog_discards(p, frag);"),"the views hide, only the Riss-Sog thins")
+	# Props, water plants and contact shadows go whole with their foot's
+	# ground, the home's cut included (a cellar's reaches over the land).
+	for path: String in ["res://scripts/world/props/world_prop_wind.gdshader","res://scripts/world/props/world_prop_afloat.gdshader","res://art/shaders/world/dr_world_contact_shadow.gdshader"]:
+		check(FileAccess.get_file_as_string(path).contains("piece_discards("),"%s goes with every cut by its foot" % path)
 	var piece := FileAccess.get_file_as_string("res://art/shaders/world/dr_world_piece.gdshaderinc")
 	check(piece.contains("piece_discards(at, frag, shadow)") and piece.contains("MAIN_CAM_INV_VIEW_MATRIX"),"a world piece cuts as one and faces the main camera in the shadow passes")
 	for path: String in [WorldPieces.UNSHADED.resource_path,WorldPieces.LIT.resource_path]:
@@ -211,11 +222,17 @@ func _watcher() -> void:
 	check(deep.layers==1,"and given back with the raster off")
 	figure.queue_free()
 	# The rule is the shaders' one.
-	_put(CutawayGlobals.VIEW_BAND,Vector4(0.0,0.0,6.0,-2.0))
+	_put(CutawayGlobals.VIEW_BAND,Vector4(0.0,0.0,DepthCutaway.TUNNEL_METRES,DepthCutaway.TUNNEL_BAND))
 	_put(&"cutaway_view_floor",0.0)
-	check(CutawayPieces.tunnel_beyond(Vector3(0.0,0.5,0.0))==1.0,"below the tunnel's cut nothing is in the window")
-	check(CutawayPieces.tunnel_beyond(Vector3(0.0,DepthCutaway.CAVE_CUT_METRES+0.5,0.0))<=0.0,"over the feet above the cut it is hidden")
-	check(CutawayPieces.tunnel_beyond(Vector3(20.0,DepthCutaway.CAVE_CUT_METRES+0.5,20.0))>=1.0,"far off it is outside the window")
+	check(not CutawayPieces.cut(Vector3(0.0,0.5,0.0)),"below the tunnel's cut nothing is in the window")
+	check(CutawayPieces.cut(Vector3(0.0,DepthCutaway.CAVE_CUT_METRES+0.5,0.0)),"over the feet above the cut it is hidden")
+	check(not CutawayPieces.cut(Vector3(20.0,DepthCutaway.CAVE_CUT_METRES+0.5,20.0)),"far off it is outside the window")
+	# A creature standing in the depth view's band in front of the feet goes
+	# whole (user 2026-10-21: no raster in front of the player).
+	var toward := Vector2(DepthCutaway.TOWARD).normalized()*CUT_ABOVE
+	_put(CutawayGlobals.VIEW_BAND,Vector4(0.0,0.0,DepthCutaway.SIDE_METRES,DepthCutaway.MAX_RISE/DepthCutaway.VIEW_RISE))
+	check(CutawayPieces.cut(Vector3(toward.x,CUT_ABOVE,toward.y)),"in the depth view's band a creature's ground is hidden")
+	check(not CutawayPieces.cut(Vector3(-toward.x,CUT_ABOVE,-toward.y)),"behind the feet it is not")
 	_all_off()
 	_put(&"cutaway_floor",2.0)
 	_put(&"cutaway_rect",Vector4(0.0,0.0,4.0,4.0))

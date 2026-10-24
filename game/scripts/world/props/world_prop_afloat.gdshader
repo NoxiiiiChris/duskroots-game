@@ -39,8 +39,9 @@ void vertex() {
 void fragment() {
 	vec4 texel = texture(albedo_tex, UV);
 	if (texel.a < 0.5) discard;
-	// A plant goes with the water it lies on (depth view, Riss-Sog).
-	if (cutaway_view_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	// A plant goes whole with the water it lies on (the cuts, the depth and
+	// tunnel views, the Riss-Sog).
+	if (piece_discards(NODE_POSITION_WORLD, FRAGCOORD.xy, IN_SHADOW_PASS)) discard;
 	ALBEDO = texel.rgb;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

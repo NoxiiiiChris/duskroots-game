@@ -10,7 +10,7 @@ extends RefCounted
 ## This device's picture only, never world state. Main thread only.
 
 ## The globals that are a rectangle (world x0, z0, x1, z1): on while x1 > x0.
-const RECTS: Array[StringName] = [&"cutaway_rect",&"cutaway_near_row",&"cutaway_near_col",&"cutaway_outer",&"cutaway_fade"]
+const RECTS: Array[StringName] = [&"cutaway_rect",&"cutaway_near_row",&"cutaway_near_col",&"cutaway_outer"]
 const CAVE_CUT := &"cave_cut"
 const VIEW_BAND := &"cutaway_view_band"
 const RIFT_SOG := &"rift_sog"

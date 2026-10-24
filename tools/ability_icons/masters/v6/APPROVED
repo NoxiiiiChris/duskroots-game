@@ -1,0 +1,11 @@
+Approved by the user on 2026-10-24: the 132 icons of v5 unchanged (verified
+byte-identical), and the four ore block icons of the build rework (A4.8 part
+8, package 7): mat_copper_block (sheet M7 take 1: hammered copper plates with
+bright green patina in the seams), mat_iron_block (sheet M7 take 4: dark iron
+plates with a large rivet in each corner), mat_silver_block (sheet M6 take 3:
+polished silver plates with a diagonal shine) and mat_dusk_stone (sheet M6
+take 4: dark stone with glowing violet veins across its faces). Picked from
+the snapped sheets (M6's copper lost its patina and its iron most rivets on
+the 48 grid, so both were generated again as M7) and approved as discs in
+their own colours at the real size beside their ores
+(review 2026-10-24_review_v6_ore_blocks_own.png).

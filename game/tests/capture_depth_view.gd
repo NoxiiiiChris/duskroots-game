@@ -5,7 +5,7 @@ extends SceneTree
 ##         player standing in the cover: the see-through silhouette shows
 ##         the whole body behind it (user 2026-10-08), the feet in the open
 ##         cover never shine through;
-##   pit   a 3 m pit dug round the player: the depth view dithers the
+##   pit   a 3 m pit dug round the player: the depth view hides the
 ##         ground in front of them (DepthCutaway), shot with the view on
 ##         and off.
 ## Usage: COVER_BIOME=grass Godot --path game --script res://tests/capture_depth_view.gd

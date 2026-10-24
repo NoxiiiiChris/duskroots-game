@@ -1755,6 +1755,22 @@
   "en": "Spider Silk",
   "de": "Spinnseide"
  },
+ "MAT_COPPER_BLOCK": {
+  "en": "Copper Block",
+  "de": "Kupferblock"
+ },
+ "MAT_IRON_BLOCK": {
+  "en": "Iron Block",
+  "de": "Eisenblock"
+ },
+ "MAT_SILVER_BLOCK": {
+  "en": "Silver Block",
+  "de": "Silberblock"
+ },
+ "MAT_DUSK_STONE": {
+  "en": "Dusk Stone",
+  "de": "Dämmerstein"
+ },
  "FIND_CRYSTAL": {
   "en": "Crystal",
   "de": "Kristall"
