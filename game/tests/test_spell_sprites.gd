@@ -69,8 +69,8 @@ func _check_data() -> void:
 		var hit: Dictionary = impact.get("runtime",{})
 		check((impact.get("timing_ms",{}) as Dictionary).has(SpellSprites.HIT_CLIP) and (impact.get("timing_ms",{}) as Dictionary).has(str(hit.get("mark_clip","")))
 			and float(hit.get("hit_height_m",0.0))>0.0,"the %s impact carries its hit and its mark" % element)
-	var heats: Array = _data(BoltSpell.IMPACT_ROOT % "flame").get("runtime",{}).get(AncientLook.FIRE_HEATS_KEY,[])
-	check(heats.size()==AncientLook.FIRE_SHADER_HEATS,"the flame's impact carries its heats for the fire pair")
+	var heats: Array = _data(BoltSpell.IMPACT_ROOT % "flame").get("runtime",{}).get(CreatureLookProfile.FIRE_HEATS_KEY,[])
+	check(heats.size()==CreatureLookProfile.FIRE_SHADER_HEATS,"the flame's impact carries its heats for the fire pair")
 	var spikes := _data(AreaSlamSpell.SPIKES_ROOT)
 	var delay := SpellBook.spec("earth_thrust").value("blow_delay_s")
 	for clip: String in AreaSlamSpell.SPIKE_CLIPS:
@@ -135,9 +135,9 @@ func _check_pool() -> void:
 	check(waiting.play(flame,mark,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.FLAT),"the flame's mark plays")
 	var burning := _shown(waiting,mark)
 	var fire := burning[0].material_override as ShaderMaterial if burning.size()==1 else null
-	check(fire!=null and fire.shader==AncientLook.FIRE_SHADER and fire.next_pass is ShaderMaterial and (fire.next_pass as ShaderMaterial).shader==AncientLook.FIRE_FRINGE_SHADER
+	check(fire!=null and fire.shader==CreatureLookProfile.FIRE_SHADER and fire.next_pass is ShaderMaterial and (fire.next_pass as ShaderMaterial).shader==CreatureLookProfile.FIRE_FRINGE_SHADER
 		and bool(fire.get_shader_parameter("flat_depth")) and not bool(fire.get_shader_parameter("ground_depth"))
-		and bool((fire.next_pass as ShaderMaterial).get_shader_parameter("flat_depth")) and int(fire.get_shader_parameter("fire_count"))==AncientLook.FIRE_SHADER_HEATS,
+		and bool((fire.next_pass as ShaderMaterial).get_shader_parameter("flat_depth")) and int(fire.get_shader_parameter("fire_count"))==CreatureLookProfile.FIRE_SHADER_HEATS,
 		"the flame's mark wears the flame elemental's fire pair, lying flat on the ground")
 	check(waiting._burns.size()==1,"and gives light while it burns")
 	waiting._process(2.0)
@@ -233,7 +233,7 @@ func _check_bolt() -> void:
 	var mark := str(_data(BoltSpell.IMPACT_ROOT % "flame").runtime.mark_clip)
 	check(hits.size()==1 and _shown(sprites,mark).size()==1 and absf(hits[0].global_position.y)<0.01 and absf(hits[0].global_position.x-spec.value("range_m"))<0.3,
 		"where it breaks its impact and mark stand on the ground below")
-	check(hits.size()==1 and (hits[0].material_override as ShaderMaterial).shader==AncientLook.FIRE_SHADER,"the flame's impact burns in the fire pair")
+	check(hits.size()==1 and (hits[0].material_override as ShaderMaterial).shader==CreatureLookProfile.FIRE_SHADER,"the flame's impact burns in the fire pair")
 	# Over no ground (beyond the floor) neither shows.
 	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(40.0,0.7,0.0),Vector3.RIGHT,"frost"))
 	bolt.set_physics_process(false)

@@ -3,6 +3,7 @@ extends SceneTree
 ## round the figure, released by owner counting; Codex's read l: no empty
 ## frame, the change made inside present). Headless, Sylvaroth's export (its
 ## base and its stone set), no world:
+##   * an empty body pose draws nothing and its sun twin casts nothing;
 ##   * a wanted set that is not held leaves the figure in the set it wears;
 ##   * once held, present changes frames, pose and textures at once (a change
 ##     of SpriteFrames would stop the sprite at frame 0);
@@ -14,7 +15,10 @@ extends SceneTree
 ##     and stays while one of them does (Codex, read m);
 ##   * every terrain cell within reach is read, and a chunk that comes in
 ##     within reach is read while the figure stands (Codex, read m);
-##   * a set that came before its base waits for it;
+##   * a set is a load unit of the one builder: its paths name its own
+##     strips only, it builds the effects channel in its set, and a base names
+##     no strip of a further set (creature-architecture.md 13.4.3);
+##   * a set held before its base is shown once the base comes;
 ##   * a spawn's set is the further set of the biome at its spot.
 
 const ID := "sylvaroth"
@@ -62,14 +66,24 @@ class RecordingLoader extends CreatureFrameLoader:
 			CreatureLibraries.own(key,owner,role)
 		then.call()
 
-func _look(root: String, entry: Dictionary) -> AncientLook:
-	var look := AncientLook.new()
+func _look(root: String, entry: Dictionary) -> AncientFigure:
+	var look := AncientFigure.new()
+	look.root = root
 	root_node().add_child(look)
-	look.configure(root,entry)
+	look.configure(entry)
 	return look
 
 func root_node() -> Node:
 	return root
+
+## The first pose whose body cell is empty: [clip, direction, pose], or [].
+static func _empty_body_pose(data: Dictionary) -> Array:
+	for clip: String in data.body:
+		for direction: String in data.body[clip]:
+			var cells: Array = data.body[clip][direction]
+			for index in range(cells.size()):
+				if cells[index]==null: return [clip,direction,index]
+	return []
 
 func run() -> void:
 	var library_root := AncientActor.data_root(ID)
@@ -78,42 +92,52 @@ func run() -> void:
 		quit(0)
 		return
 	CreatureLibraries.clear()
-	var built := AncientLook.build_library(library_root,AncientActor.SCHEMA,true)
-	AncientLook.adopt_library(library_root,built)
-	var entry: Dictionary = AncientLook._libraries[library_root]
+	var built := CreatureLibraryBuilder.build_library(library_root)
+	Creature.adopt_library(library_root,built)
+	var entry := Creature.held_library(library_root)
 	var default_ground := str(entry.data.fx.default_ground)
 	var look := _look(library_root,entry)
 	look.present(CLIP,FACING,POSE,true,1.0,0.0)
 	var default_frames := look.fx_visual.sprite_frames
-	check(look.ground_set==default_ground and default_frames==entry.fx[default_ground],"a figure starts in its default set (%s)" % look.ground_set)
+	check(look.ground_set==default_ground and default_frames==entry.channel_frames[LookContract.FX],"a figure starts in its default set (%s)" % look.ground_set)
+	# An empty body pose (the figure under the soil) draws nothing and its sun
+	# twin casts nothing: the old look kept casting the last shown frame's
+	# shadow there (package 7a, the user's answer of 2026-10-23).
+	var empty := _empty_body_pose(entry.data)
+	if not empty.is_empty():
+		look.present(str(empty[0]),str(empty[1]),int(empty[2]),true,1.0,0.0)
+		check(FrameReader.shown_by(look.visual)==null and look.body_look.sun_shadow!=null and FrameReader.shown_by(look.body_look.sun_shadow)==null,
+			"an empty body pose (%s) draws nothing and casts no shadow" % str(empty))
+		look.present(CLIP,FACING,POSE,true,1.0,0.0)
 	# Wanted but not held: it keeps the set it wears.
 	check(not look.wear_ground("stone") and look.wanted_set=="stone","stone is wanted and not held")
 	look.present(CLIP,FACING,POSE,true,1.0,0.0)
 	check(look.ground_set==default_ground and look.fx_visual.sprite_frames==default_frames and look.fx_visual.frame==POSE,"a set not held leaves the figure in the one it wears, at its pose")
 	# Held: the next present changes frames, pose and textures at once.
-	var key := AncientLook.set_key(library_root,"stone")
-	var stone: Variant = AncientLook.build_set(key,AncientActor.SCHEMA)
-	AncientLook.adopt_set(key,stone)
-	check(look.held_set("stone") and CreatureLibraries.held(key),"the stone set's part is held once adopted")
+	var key := LookContract.set_key(library_root,"stone")
+	var stone := CreatureLibraryBuilder.build_library(key)
+	var stone_frames: SpriteFrames = stone.channel_frames.get(LookContract.FX)
+	Creature.adopt_library(key,stone)
+	check(look.held_set("stone") and CreatureLibraries.held(key),"the stone set's unit is held once adopted")
 	look.present(CLIP,FACING,POSE,true,1.0,0.0)
 	var shown: Texture2D = (look.fx_visual.sprite_frames as SpriteFrames).get_frame_texture(CLIP+"_"+FACING,POSE)
-	check(look.ground_set=="stone" and look.fx_visual.sprite_frames==stone and look.fx_visual.animation==CLIP+"_"+FACING and look.fx_visual.frame==POSE
-		and look._fx_materials[0].get_shader_parameter("frame_texture")==shown,"present changes the set with its pose and texture in one step")
+	check(look.ground_set=="stone" and look.fx_visual.sprite_frames==stone_frames and look.fx_visual.animation==CLIP+"_"+FACING and look.fx_visual.frame==POSE
+		and look.fx_look.passes[0].get_shader_parameter("frame_texture")==shown,"present changes the set with its pose and texture in one step")
 	# Released while worn: still shown, never an empty frame.
 	CreatureLibraries.release(key)
 	look.present(CLIP,FACING,POSE+1,true,1.0,0.0)
 	var after: Texture2D = (look.fx_visual.sprite_frames as SpriteFrames).get_frame_texture(CLIP+"_"+FACING,POSE+1)
-	check(not look.held_set("stone") and look.fx_visual.sprite_frames==stone and after!=null and (after as AtlasTexture).atlas!=null,"a set released while worn is still shown")
+	check(not look.held_set("stone") and look.fx_visual.sprite_frames==stone_frames and after!=null and (after as AtlasTexture).atlas!=null,"a set released while worn is still shown")
 	# Two figures of one library, two grounds.
-	AncientLook.adopt_set(key,stone)
+	Creature.adopt_library(key,stone)
 	var other := _look(library_root,entry)
 	other.wear_ground("grass")
 	other.present(CLIP,FACING,POSE,true,1.0,0.0)
 	look.wear_ground("stone")
 	look.present(CLIP,FACING,POSE,true,1.0,0.0)
-	check(other.fx_visual.sprite_frames==entry.fx[default_ground] and look.fx_visual.sprite_frames==entry.fx["stone"],"two figures of one library wear their own sets")
+	check(other.fx_visual.sprite_frames==entry.channel_frames[LookContract.FX] and look.fx_visual.sprite_frames==stone_frames,"two figures of one library wear their own sets")
 	# The sets round a figure: owned within RADIUS_M, kept within the hysteresis, let go beyond.
-	(entry.fx as Dictionary).erase("stone")
+	Creature._drop(key)
 	var world := FakeWorld.new()
 	root.add_child(world)
 	var actor := Node3D.new()
@@ -123,7 +147,7 @@ func run() -> void:
 	var loader := RecordingLoader.new()
 	root.add_child(loader)
 	loader.threaded = true
-	var ground := AncientGround.new(actor,look,loader,AncientActor.SCHEMA)
+	var ground := AncientGround.new(actor,look,loader)
 	look.wear_ground("grass")
 	look.present(CLIP,FACING,POSE,true,1.0,0.0)
 	var near := Vector3(STONE_FROM_X-AncientGround.RADIUS_M+AncientGround.LOOK_M,0.0,0.0)
@@ -139,12 +163,12 @@ func run() -> void:
 	check(not ground.owned().has("stone"),"beyond the hysteresis it is let go")
 	# A set held already is owned by the figure that wears it, without a new
 	# load, and by every figure near it: it stays while one of them does.
-	AncientLook.adopt_set(key,stone)
+	Creature.adopt_library(key,stone)
 	var asked_before := loader.asked_keys.size()
 	var second_actor := Node3D.new()
 	root.add_child(second_actor)
 	CreatureLibraries.own(library_root,second_actor,AncientActor.BASE_ROLE)
-	var second := AncientGround.new(second_actor,other,loader,AncientActor.SCHEMA)
+	var second := AncientGround.new(second_actor,other,loader)
 	second_actor.global_position = Vector3(STONE_FROM_X+1.0,0.0,0.0)
 	second.pick(world)
 	check(second.owned().has("stone") and CreatureLibraries.owners(key)==1 and loader.asked_keys.size()==asked_before,"a held set is owned by the figure that wears it, without a new load")
@@ -170,7 +194,7 @@ func run() -> void:
 	var third_look := _look(library_root,entry)
 	var third_actor := Node3D.new()
 	root.add_child(third_actor)
-	var third := AncientGround.new(third_actor,third_look,loader,AncientActor.SCHEMA)
+	var third := AncientGround.new(third_actor,third_look,loader)
 	third.look_round(strip)
 	check(third.owned().has("stone"),"a biome one terrain cell wide within the radius is owned")
 	# A chunk that comes in within reach is read while the figure stands; one
@@ -181,7 +205,7 @@ func run() -> void:
 	var fourth_look := _look(library_root,entry)
 	var fourth_actor := Node3D.new()
 	root.add_child(fourth_actor)
-	var fourth := AncientGround.new(fourth_actor,fourth_look,loader,AncientActor.SCHEMA)
+	var fourth := AncientGround.new(fourth_actor,fourth_look,loader)
 	fourth_actor.global_position = Vector3(STONE_FROM_X-AncientGround.LOOK_M,0.0,0.0)
 	fourth.look_round(growing)
 	check(not fourth.owned().has("stone"),"ground not resident yet is not read")
@@ -192,16 +216,29 @@ func run() -> void:
 	growing.chunk_resident.emit("near",ChunkCoord.create(0,0))
 	fourth.look_round(growing)
 	check(fourth.owned().has("stone"),"a chunk within reach that comes in is read while the figure stands")
-	# A set that came before its base waits for it.
-	AncientLook._libraries.erase(library_root)
-	AncientLook.adopt_set(key,stone)
-	check(not AncientLook._libraries.has(library_root),"a set alone holds no library")
-	AncientLook.adopt_library(library_root,built)
-	check((AncientLook._libraries[library_root].fx as Dictionary).has("stone"),"a set that came before its base joins it")
+	# A set is a unit of the one builder: its own strips, its effects channel.
+	var data: Dictionary = entry.data
+	var set_paths := CreatureFrameLoader.frame_paths(key)
+	var base_paths := CreatureFrameLoader.frame_paths(library_root)
+	check(not set_paths.is_empty() and Array(set_paths).all(func(path: String) -> bool: return ResourceLoader.exists(path) and path.contains("/fx/") and (path.contains("/stone/") or path.contains("/own/")))
+		and LookContract.loaded(stone) and LookContract.unit_channel(key)==LookContract.FX and stone_frames.get_animation_names().size()==(data.fx.clips as Dictionary).size()*(data.directions as Array).size(),
+		"a set's unit names its own strips (%d) and builds every effects clip in its set" % set_paths.size())
+	check(not Array(base_paths).any(func(path: String) -> bool: return path.contains("/fx/") and not path.contains("/"+default_ground+"/") and not path.contains("/own/")),
+		"the base names no strip of a further set (%d strips)" % base_paths.size())
+	check(LookContract.set_of_key(key)=="stone" and LookContract.set_of_key(library_root).is_empty() and LookContract.unit_channel(library_root)==LookContract.BODY,"a key names its set, a root none")
+	# A set held before its base is shown once the base comes.
+	Creature._drop(library_root)
+	Creature.adopt_library(key,stone)
+	check(Creature.held_library(library_root).is_empty() and not Creature.held_library(key).is_empty(),"a set is held on its own, without its base")
+	Creature.adopt_library(library_root,built)
+	var late := _look(library_root,Creature.held_library(library_root))
+	late.wear_ground("stone")
+	late.present(CLIP,FACING,POSE,true,1.0,0.0)
+	check(late.ground_set=="stone" and late.fx_visual.sprite_frames==stone_frames,"a set held before its base is worn once the base comes")
 	# A spawn's set: the further set of the biome at its spot.
 	check(AncientGround.spawn_set(world,library_root,Vector3(STONE_FROM_X+1.0,0.0,0.0))=="stone" and AncientGround.spawn_set(world,library_root,Vector3(0.0,0.0,0.0)).is_empty()
 		and AncientGround.spawn_set(world,library_root,Vector3.INF).is_empty(),"a spawn asks for the set of its spot, none for the default one")
 	await process_frame
-	for node: Node in [look,other,world,actor,loader,strip,third_look,third_actor,growing,fourth_look,fourth_actor]: node.free()
+	for node: Node in [look,other,world,actor,loader,strip,third_look,third_actor,growing,fourth_look,fourth_actor,late]: node.free()
 	print("ANCIENT GROUND: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)

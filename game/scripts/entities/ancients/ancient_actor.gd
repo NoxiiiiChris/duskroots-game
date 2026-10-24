@@ -1,5 +1,5 @@
 class_name AncientActor
-extends CharacterBody3D
+extends Creature
 ## An Ancient on its test stage (user 2026-09-30; alpha-plan §14.3: no Ancient
 ## appears in normal play). A stepped clock driven only by the physics step
 ## plays its clips at the world's 100 ms beat (deterministic under
@@ -17,8 +17,12 @@ extends CharacterBody3D
 ## stands in the world by the rule
 ## of every mob (ActorContact). Its clips act on the world: the blows of a
 ## pose (library.json abilities) go through WorldImpacts, the rule of every
-## ability (AncientBlows). AncientLook shows it. Never an Entity with health
-## (AncientRegistry): a presence; a blow makes it flinch, nothing more.
+## ability (AncientBlows). It walks by AncientWalk. A Creature of the kind
+## `ancient` (game/data/creatures/kinds.json; creature-architecture.md 13.2):
+## its facing and contact are the base's; AncientFigure shows it (a
+## CreatureLook a channel of its layered export, from the one library store).
+## Never an Entity with health (AncientRegistry): a presence; a blow makes it
+## flinch, nothing more.
 
 ## A one-shot clip played by play() reached its last pose (a quarter turn has
 ## turned by then).
@@ -40,7 +44,7 @@ const DATA_ROOT := "res://assets/runtime/ancients/%s/%s/"
 ## The runtime export each Ancient is shown from (an Ancient without one is
 ## not in the game yet).
 const VERSIONS := {"sylvaroth":"v2","gaiathyr":"v1"}
-const SCHEMA := 3
+const KIND := "ancient"
 ## The role under which a figure owns its base while it exists (CreatureLibraries).
 const BASE_ROLE := "figure"
 ## A frame showing less of the figure than this share of its stance (emerge,
@@ -51,36 +55,19 @@ const PULSE_RISE_S := 0.12
 const PULSE_FALL_S := 0.7
 ## A spawn probes the ground from this far above the given point (m).
 const SPAWN_PROBE_M := 40.0
-## Distance (m) at which a walk point counts as reached.
-const ARRIVE_M := 0.02
-## A walk shorter than this (m) is no step: the Ancient stays.
-const MIN_WALK_M := 0.15
-## A walk fits its strides to the distance: every stride may stretch by at
-## most this factor before another half cycle is added, and shrink to no less
-## than MIN_STRIDE before a gait with a shorter start and stop is taken (the
-## feet slide by what the stride differs from 1).
-const MAX_STRIDE_STRETCH := 1.3
-const MIN_STRIDE := 0.75
-## Shortest pose time the pace of a pose divides by (s).
-const MIN_POSE_S := 0.001
 const DEFAULT_GLOW := 1.0
-## Walk phases: turning toward the way, the gait's start, its loop, its stop.
-enum Walk {NONE, TURN, START, LOOP, STOP}
 
 var ancient_id := ""
 var data: Dictionary
 var runtime: Dictionary
-var look: AncientLook
+var look: AncientFigure
 ## The ground sets it wears and keeps; the app's loader that loads them (spawn).
 var ground: AncientGround
 var loader: CreatureFrameLoader
 var feet: ActorFeet
-## Its ground, steps and falls (the rule of every mob).
-var contact: ActorContact
 ## The body sprite (what reads an actor's sprite: the size check, the cover field).
 var visual: AnimatedSprite3D
 var world: Node
-var facing := "south"
 var clip := ""
 ## Playback rate of clips and walks (1 = as authored).
 var speed := 1.0
@@ -96,14 +83,8 @@ var ground_set: String:
 var _pose_ms := 0.0
 var _held := -1
 var _done := false
-var _walk := Walk.NONE
-var _path: Array[Vector3] = []
-var _after_walk := ""
-var _gait_name := ""
-var _gait: Dictionary = {}
-var _loop_left := 0
-var _stride := 1.0
-var _heading := Vector3.ZERO
+## Its walk: phase, way, gait and strides.
+var walk := AncientWalk.new(self)
 var _pulses_left := 0
 var _pulse_interval := 0.0
 var _pulse_clock := 0.0
@@ -132,16 +113,15 @@ static func when_loaded(app: Node, id: String, then: Callable, owner: Object, ro
 		then.call()
 		return
 	var loader := CreatureFrameLoader.of(app)
-	AncientLook.announce(loader,library_root,SCHEMA)
 	# Its base first; then the ground set it stands on at `at`, so it comes
 	# out of the ground in the right soil (none asked for at a default one).
+	# Both are units of the one builder (LookContract.set_key).
 	loader.request([library_root] as Array[String],func() -> void:
 		var ground := AncientGround.spawn_set(app.world_root,library_root,at)
 		if ground.is_empty():
 			if then.is_valid(): then.call()
 			return
-		AncientLook.announce_set(loader,library_root,SCHEMA,ground)
-		loader.request([AncientLook.set_key(library_root,ground)] as Array[String],func() -> void:
+		loader.request([LookContract.set_key(library_root,ground)] as Array[String],func() -> void:
 			if then.is_valid(): then.call(),owner,role),owner,role)
 
 ## Adds the Ancient to the world at `at` (ground snapped) facing `face`
@@ -170,21 +150,25 @@ func _ready() -> void:
 	# What stops a mob stops it too (the walk tests each stride against it),
 	# but not the player: the player has to step aside.
 	collision_mask = PhysicsLayers.MOB_MASK&~PhysicsLayers.PLAYER
-	var entry := AncientLook.library(data_root(ancient_id),SCHEMA)
+	take_spec(KIND)
+	var root := data_root(ancient_id)
+	var library := Creature.library_of(root)
 	# The figure keeps its base while it exists, whoever asked for it.
-	CreatureLibraries.own(data_root(ancient_id),self,BASE_ROLE)
-	data = entry.data
-	if data.is_empty():
+	CreatureLibraries.own(root,self,BASE_ROLE)
+	data = library.data
+	look = AncientFigure.new()
+	look.root = root
+	add_child(look)
+	# Fails closed: a kind it does not know or a library it cannot show leaves it inert.
+	if spec==null or not LookContract.loaded(library) or not look.configure(library):
 		push_warning("AncientActor: no layered library for "+ancient_id)
+		data = {}
 		set_process(false)
 		set_physics_process(false)
 		return
 	runtime = data.runtime
 	_depth_share = GaitMotion.depth_share(float(data.camera_elevation_deg))
-	look = AncientLook.new()
-	add_child(look)
-	look.configure(data_root(ancient_id),entry)
-	ground = AncientGround.new(self,look,loader,SCHEMA)
+	ground = AncientGround.new(self,look,loader)
 	visual = look.visual
 	feet = ActorFeet.new()
 	add_child(feet)
@@ -233,10 +217,8 @@ func clip_seconds(clip_name: String) -> float:
 ## (without `arrived`). False for an unknown clip.
 func play(clip_name: String) -> bool:
 	if data.is_empty() or not data.timing_ms.has(clip_name): return false
-	_walk = Walk.NONE
-	_path.clear()
-	_stand()
-	_start(clip_name)
+	walk.halt()
+	start_clip(clip_name)
 	return true
 
 ## Turns to an OctantFacing direction, keeping clip and pose.
@@ -260,15 +242,15 @@ func is_done() -> bool:
 	return _done
 
 func is_walking() -> bool:
-	return _walk!=Walk.NONE
+	return walk.walking()
 
 ## A blow met him (WorldImpacts). He has no health (a presence, alpha-plan
 ## §14.3) and is not thrown back, but standing free (no walk, no held pose)
 ## he shows it: a flinch, or a stagger under a blow of runtime.stagger_damage
 ## or more. Returns the damage dealt: none.
 func take_hit(amount: float, _from: Vector3, _element: String = "", _push: float = 0.0, _attacker: Node = null) -> float:
-	if amount>0.0 and shown and _walk==Walk.NONE and _held<0 and clip in [str(runtime.rest_clip),str(runtime.idle_clip)]:
-		_start(str(runtime.stagger_clip) if amount>=float(runtime.stagger_damage) else str(runtime.hit_clip))
+	if amount>0.0 and shown and not walk.walking() and _held<0 and clip in [str(runtime.rest_clip),str(runtime.idle_clip)]:
+		start_clip(str(runtime.stagger_clip) if amount>=float(runtime.stagger_damage) else str(runtime.hit_clip))
 		_reacting = true
 	return 0.0
 
@@ -291,12 +273,8 @@ func walk_to(target: Vector3, then: String = "", gait: String = "") -> void:
 ## too short to walk). A new walk replaces a running one (without `arrived`).
 func walk_path(points: Array, then: String = "", gait: String = "") -> void:
 	if points.is_empty() or data.is_empty(): return
-	_path.clear()
-	for point: Vector3 in points: _path.append(point)
-	_after_walk = then if data.timing_ms.has(then) else str(runtime.idle_clip)
-	_gait_name = gait if runtime.gaits.has(gait) else str(runtime.default_gait)
 	shown = true
-	_set_out()
+	walk.begin(points,then,gait)
 
 ## `count` crystal pulses `interval_s` apart, the first at once: the glow and
 ## the chest light swell like a heartbeat, each with its sound cue.
@@ -324,9 +302,9 @@ func _process(delta: float) -> void:
 	look.position.y = contact.lift()
 	look.present(clip,facing,pose,shown,glow,_pulse)
 
-## `carry` keeps the time left over from the pose before (a walk's next
-## phase stays on the beat).
-func _start(clip_name: String, carry: bool = false) -> void:
+## Starts a clip from its first pose (`carry` keeps the time left over from
+## the pose before: a walk's next phase stays on the beat).
+func start_clip(clip_name: String, carry: bool = false) -> void:
 	clip = clip_name
 	if not carry: _pose_ms = 0.0
 	_held = -1
@@ -355,13 +333,9 @@ func _step_clip(delta: float) -> void:
 ## The pose's time is up: the body travels what its planted foot did in it,
 ## then the next pose, the loop's first, the walk's next phase or the end.
 func _leave_pose() -> void:
-	if _walk in [Walk.START,Walk.LOOP,Walk.STOP]: _travel(GaitMotion.pose_travel(data,clip,pose).y)
-	elif clip in runtime.get("travel_clips",[]): _carry(GaitMotion.pose_travel(data,clip,pose).y)
-	if _walk==Walk.LOOP:
-		_loop_left -= 1
-		if _loop_left<=0:
-			_leave_loop()
-			return
+	if walk.phase in [AncientWalk.Phase.START,AncientWalk.Phase.LOOP,AncientWalk.Phase.STOP]: walk.travel(GaitMotion.pose_travel(data,clip,pose).y)
+	elif clip in runtime.get("travel_clips",[]): walk.carry(GaitMotion.pose_travel(data,clip,pose).y)
+	if walk.phase==AncientWalk.Phase.LOOP and walk.loop_pose_done(): return
 	var last: bool = pose+1>=data.timing_ms[clip].size()
 	if last and not bool(data.loop.get(clip,false)):
 		_finish()
@@ -385,13 +359,13 @@ func _finish() -> void:
 		clip = str(runtime.rest_clip)
 		pose = 0
 		_pose_ms = 0.0
-	match _walk:
-		Walk.TURN: _set_out()
-		Walk.START: _enter_loop()
-		Walk.STOP: _arrive()
+	match walk.phase:
+		AncientWalk.Phase.TURN: walk.set_out()
+		AncientWalk.Phase.START: walk.enter_loop()
+		AncientWalk.Phase.STOP: walk.arrive()
 		_:
 			if _reacting:
-				_start(str(runtime.idle_clip))
+				start_clip(str(runtime.idle_clip))
 				return
 			_done = true
 			clip_finished.emit(finished)
@@ -431,170 +405,11 @@ func _step_pulse(delta: float) -> void:
 
 # --- walking ---------------------------------------------------------------------
 
-## Faces the way (quarter turns while it is two or more octants off), then
-## starts the gait with its strides fitted to the distance.
-func _set_out() -> void:
-	var to := _path[0]-global_position
-	to.y = 0.0
-	var wanted := OctantFacing.from_world(to,facing) if to.length()>ARRIVE_M else facing
-	var count := OctantFacing.DIRECTIONS.size()
-	var off := posmod(OctantFacing.DIRECTIONS.find(wanted)-OctantFacing.DIRECTIONS.find(facing)+count/2,count)-count/2
-	# The widest turn clip that does not turn past the way.
-	var turn := ""
-	for candidate: String in runtime.turns:
-		var steps := int(runtime.turns[candidate])
-		if absi(off)>=absi(steps) and signi(off)==signi(steps) and (turn.is_empty() or absi(steps)>absi(int(runtime.turns[turn]))): turn = candidate
-	if not turn.is_empty():
-		_walk = Walk.TURN
-		_start(turn)
-		return
-	facing = wanted
-	var needed := _way_travel()
-	if needed<MIN_WALK_M or not _fit_gait(needed):
-		_arrive()
-		return
-	if _gait.has("start"):
-		_walk = Walk.START
-		_start(str(_gait.start))
-	else: _enter_loop()
-
-## Picks the gait for a way of `needed` stride metres and fits its strides:
-## the wanted gait, or for a way too short for its start and stop the gait
-## whose start and stop are shortest. False when no gait travels.
-func _fit_gait(needed: float) -> bool:
-	var names: Array = runtime.gaits.keys()
-	names.sort_custom(func(a: String, b: String) -> bool: return _edges_travel(runtime.gaits[a])<_edges_travel(runtime.gaits[b]))
-	names.push_front(_gait_name)
-	var fitted := false
-	for gait_name: String in names:
-		var gait: Dictionary = runtime.gaits[gait_name]
-		var half := _clip_travel(str(gait.loop))*0.5
-		if half<=0.0: continue
-		var edges := _edges_travel(gait)
-		var halves := maxi(0 if edges>0.0 else 1,floori((needed-edges)/half))
-		if needed/(edges+half*halves)>MAX_STRIDE_STRETCH: halves += 1
-		var stride := needed/(edges+half*halves)
-		# The first gait that fits; else the one that shrinks least.
-		if fitted and stride<=_stride: continue
-		fitted = true
-		_gait = gait
-		_stride = stride
-		_loop_left = halves*int(data.timing_ms[str(gait.loop)].size()*0.5)
-		if stride>=MIN_STRIDE: break
-	return fitted
-
-## Stride metres of a gait's start and stop together.
-func _edges_travel(gait: Dictionary) -> float:
-	var stops: Array = gait.get("stops",[])
-	return _clip_travel(str(gait.get("start","")))+(_clip_travel(str(stops[0])) if not stops.is_empty() else 0.0)
-
-func _enter_loop() -> void:
-	if _loop_left<=0:
-		_leave_loop()
-		return
-	_walk = Walk.LOOP
-	_start(str(_gait.loop),true)
-
-## Out of the loop after its last half cycle: the stop that begins on the
-## strike the loop would show next, else the walk ends there.
-func _leave_loop() -> void:
-	var loop := str(_gait.loop)
-	var next: int = (pose+1)%data.timing_ms[loop].size() if clip==loop else 0
-	var strike := str(data.frame_semantics[loop][next])
-	for stop: String in _gait.get("stops",[]):
-		if str(data.frame_semantics[stop][0])==strike:
-			_walk = Walk.STOP
-			_start(stop,true)
-			return
-	_arrive()
-
-func _arrive() -> void:
-	if not _path.is_empty():
-		var goal := _path[_path.size()-1]
-		global_position = Vector3(goal.x,global_position.y,goal.z)
-		_path.clear()
-	_walk = Walk.NONE
-	_stand()
-	_start(_after_walk)
-	# Deferred: a walk too short to take ends inside walk_path, before the
-	# caller awaits the signal.
-	arrived.emit.call_deferred()
-
-## Whether something solid stands in the way of `stride`; the walk then ends
-## where the Ancient stands, through the gait's stop.
-func _blocked(stride: Vector3) -> bool:
-	if stride.is_zero_approx() or not test_move(global_transform,stride): return false
-	_path.assign([global_position])
-	# In place up to the next foot strike, where the stop begins.
-	var half := maxi(1,int(data.timing_ms[clip].size()*0.5))
-	_loop_left = half-pose%half if _walk==Walk.LOOP else 0
-	_stand()
-	blocked.emit.call_deferred(global_position)
-	return true
-
-func _stand() -> void:
-	velocity = Vector3.ZERO
-	_heading = Vector3.ZERO
-
-## Moves the body `metres` of stride along the way; the facing follows it.
-func _travel(metres: float) -> void:
-	var left := metres*_stride
-	var before := global_position
-	while left>0.0 and not _path.is_empty():
-		var to := _path[0]-global_position
-		to.y = 0.0
-		if to.length()>ARRIVE_M: facing = OctantFacing.from_world(to,facing)
-		var reach := left*_ground_gain()
-		if to.length()<=reach+ARRIVE_M:
-			if _blocked(to): return
-			global_position = Vector3(_path[0].x,global_position.y,_path[0].z)
-			left -= to.length()/_ground_gain()
-			# The last point is kept for the arrival.
-			if _path.size()>1: _path.pop_front()
-			else: left = 0.0
-		else:
-			var stride := to.normalized()*reach
-			if _blocked(stride): return
-			global_position += stride
-			left = 0.0
-	_heading = global_position-before
-	_heading.y = 0.0
-	# The pace of this pose, for what reads an actor's speed (cover particles).
-	velocity = _heading/maxf(float(data.timing_ms[clip][pose])/1000.0,MIN_POSE_S)
-
-## A played clip that carries the body (runtime.travel_clips: a leap) moves
-## it `metres` the way it faces; something solid in the way keeps it there.
-func _carry(metres: float) -> void:
-	var stride := ground_offset(0.0,metres)
-	if stride.is_zero_approx() or test_move(global_transform,stride): return
-	global_position += stride
-	# The way it lands along (its limbs' footfalls).
-	_heading = stride
-
-## Stride metres the way to the last point needs.
-func _way_travel() -> float:
-	var needed := 0.0
-	var from := global_position
-	var heading := facing
-	for point: Vector3 in _path:
-		var to := point-from
-		to.y = 0.0
-		heading = OctantFacing.from_world(to,heading)
-		needed += to.length()/_gain_of(heading)
-		from = point
-	return needed
-
-func _clip_travel(clip_name: String) -> float:
-	return GaitMotion.clip_travel(data,clip_name)
-
 ## World metres the body moves per metre its planted foot slides in the
 ## sprite: the sprites show depth flatter than the game's view, so a stride
 ## toward or away from the camera covers less ground (the feet stay planted
 ## on screen in every direction).
-func _ground_gain() -> float:
-	return _gain_of(facing)
-
-func _gain_of(direction: String) -> float:
+func gain_of(direction: String) -> float:
 	return GaitMotion.gain(direction,_depth_share)
 
 ## Where a point `left` m to the figure's left and `forward` m ahead of its
@@ -617,7 +432,7 @@ func _pick_ground() -> void:
 func _place_feet() -> void:
 	# Out of the ground far enough to stand on it (emerge, submerge).
 	var standing := shown and look.share(clip,facing,pose)>=CONTACT_MIN_SHARE
-	feet.place(GaitMotion.foot_spots(data.feet_m[clip][pose],facing,global_position,_depth_share),contact.ground_y,_heading,standing,_teleported)
+	feet.place(GaitMotion.foot_spots(data.feet_m[clip][pose],facing,global_position,_depth_share),contact.ground_y,walk.heading,standing,_teleported)
 	_teleported = false
 	if standing and not is_in_group(GroundCoverField.ACTOR_GROUP): add_to_group(GroundCoverField.ACTOR_GROUP)
 	elif not standing and is_in_group(GroundCoverField.ACTOR_GROUP): remove_from_group(GroundCoverField.ACTOR_GROUP)

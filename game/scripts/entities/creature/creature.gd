@@ -31,8 +31,9 @@ var effect_groups := 0
 ## Throws noted as not named by their kind (once each).
 static var _unnamed := {}
 ## Every kind's library (the one builder's load result: library.json and
-## its SpriteFrames) by its export root, shared by every individual of every
-## kind and every thing flung; CreatureLibraries owns their lifetime.
+## its SpriteFrames) by its export root, or by its load unit's key (an
+## Ancient's ground set), shared by every individual of every kind and every
+## thing flung; CreatureLibraries owns their lifetime.
 static var _libraries: Dictionary = {}
 
 ## Its kind's traits by its kind's id (read once, shared).
@@ -64,6 +65,13 @@ static func library_of(root: String) -> Dictionary:
 		_libraries[root] = build_library(root)
 		CreatureLibraries.on_release(root,Callable(Creature,"_drop"))
 	return _libraries[root]
+
+## The library held for `key` when it can be shown, else {}: a unit someone
+## else loads (an Ancient's ground set, LookContract.set_key) is read here,
+## never built.
+static func held_library(key: String) -> Dictionary:
+	var held: Dictionary = _libraries.get(key,{})
+	return held if LookContract.loaded(held) else {}
 
 ## The library of `root` is no longer owned (CreatureLibraries): dropped.
 static func _drop(root: String) -> void:

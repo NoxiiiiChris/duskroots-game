@@ -132,7 +132,7 @@ func _wakes() -> void:
 	var lit := actor.visual.material_override as ShaderMaterial
 	var last := lit
 	while last.next_pass!=null: last = last.next_pass as ShaderMaterial
-	check(lit.shader==AncientLook.FIRE_SHADER and last.shader==AncientLook.FIRE_FRINGE_SHADER and bool(last.get_shader_parameter("fire_fringe")),
+	check(lit.shader==CreatureLookProfile.FIRE_SHADER and last.shader==CreatureLookProfile.FIRE_FRINGE_SHADER and bool(last.get_shader_parameter("fire_fringe")),
 		"its body's rim heats are see-through, in a last pass of their own")
 
 func _choice() -> void:

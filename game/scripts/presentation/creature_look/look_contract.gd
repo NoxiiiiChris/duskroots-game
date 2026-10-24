@@ -30,14 +30,20 @@ extends RefCounted
 ## channel of its frame_size, pivot and clips: `channels_of`. One with
 ## channels names the contract's version (SCHEMA_KEY); another version is
 ## refused, never read in part. A layered export of cropped strips (the
-## Elementals, `layout` LAYERED_STRIPS; package 6) is read as its channels as
-## it stands: the body, its effects in their default ground set and one
-## layer channel per part, each pose a cell of its clip's strip (until the
-## strips are repacked with the Ancients', the user 2026-10-20).
+## Elementals and the Ancients, `layout` LAYERED_STRIPS; packages 6 and 7)
+## is read as its channels as it stands: the body, its effects in their
+## default ground set and one layer channel per part, each pose a cell of its
+## clip's strip (until the strips are repacked, the user 2026-10-20).
+##
+## - **Load units.** A library loads, lives and goes as units: its root (the
+##   base: every channel, the effects in their default ground set) and, for
+##   a layered export with further ground sets (an Ancient's), one unit a set
+##   (`set_key`: the effects channel in that set alone), each a key of its own
+##   in CreatureLibraries, built by the one builder and checked like every
+##   library (Codex, read 13.4.3). A set's unit names only its own strips.
 ##
 ## Not yet expressed (for the packages that need them; Codex, read q):
-## content identity of an export, ownership units and page dependencies,
-## and the streaming transitions of several owners.
+## content identity of an export and page dependencies.
 
 const SCHEMA := 1
 const BODY := "body"
@@ -59,6 +65,8 @@ const LAYERED_STRIPS := "layered_strips"
 const LAYERED_SCHEMA := 3
 ## A library.json's key for the version of this contract its channels follow.
 const SCHEMA_KEY := "look_schema"
+## The part name of a further ground set's unit (set_key).
+const SET_PART := "set:"
 ## A channel drawn without frames (fire cards: procedural quads): it names no poses.
 const PROCEDURAL := "procedural"
 
@@ -71,9 +79,15 @@ enum Pose {FRAME,EMPTY,SOURCE,CELL,INVALID}
 
 ## The channels of a library: its own `channels` (schema SCHEMA), a layered
 ## export's (`layered_channels`), or the one body channel of a library of
-## today, its poses the single frames under `root`.
+## today, its poses the single frames under `root`. A ground set's unit key
+## (`set_key`) has its effects channel in that set alone.
 static func channels_of(root: String, data: Dictionary) -> Array[Dictionary]:
 	var channels: Array[Dictionary] = []
+	var ground := set_of_key(root)
+	if not ground.is_empty():
+		var effects := _fx_channel(CreatureLibraries.root_of(root),data,ground) if layered(data) else {}
+		if not effects.is_empty(): channels.append(effects)
+		return channels
 	if data.get("channels") is Array:
 		for channel: Variant in data.channels:
 			if channel is Dictionary: channels.append(channel)
@@ -96,10 +110,9 @@ static func channels_of(root: String, data: Dictionary) -> Array[Dictionary]:
 static func layered(data: Dictionary) -> bool:
 	return str(data.get("layout",""))==LAYERED_STRIPS and int(data.get("schema_version",0))==LAYERED_SCHEMA
 
-## A layered export's channels, read as AncientLook built them: the body
-## (frame_size, pivot), its effects (fx.canvas_size, the pivot moved by
-## fx.offset; each clip's strip in the default ground set, or in its own key
-## where it tears none) and one layer channel per `layers.names` (frame_size,
+## A layered export's channels, read as AncientLook built them (before
+## package 7): the body (frame_size, pivot), its effects (_fx_channel in the
+## default ground set) and one layer channel per `layers.names` (frame_size,
 ## pivot, only the clips and directions that show it); each pose a cell of
 ## its clip's strip, an empty cell an explicit empty pose.
 static func layered_channels(root: String, data: Dictionary) -> Array[Dictionary]:
@@ -110,16 +123,8 @@ static func layered_channels(root: String, data: Dictionary) -> Array[Dictionary
 	for clip: String in data.body: body[clip] = _strip_poses(data.body[clip],directions,root+clip+"/",true)
 	channels.append({"name":BODY,"role":BODY,"canvas":data.frame_size,"pivot":data.pivot,"ground":OWN_GROUND,"poses":body})
 	var fx: Variant = data.get("fx")
-	if fx is Dictionary and (fx as Dictionary).get("clips") is Dictionary and _pair(fx.get("canvas_size")) and _pair(fx.get("offset")):
-		var ground := str(fx.get("default_ground",""))
-		var effects := {}
-		for clip: String in fx.clips:
-			var sets: Dictionary = fx.clips[clip].get("frames",{}) if fx.clips[clip] is Dictionary else {}
-			if sets.is_empty(): continue
-			var key: String = ground if sets.has(ground) else str(sets.keys()[0])
-			effects[clip] = _strip_poses(sets[key],directions,root+"fx/"+clip+"/"+key+"/",true)
-		channels.append({"name":FX,"role":FX,"canvas":fx.canvas_size,"pivot":[float(data.pivot[0])+float(fx.offset[0]),float(data.pivot[1])+float(fx.offset[1])],
-			"ground":OWN_GROUND,"poses":effects})
+	var effects := _fx_channel(root,data,str(fx.get("default_ground","")) if fx is Dictionary else "")
+	if not effects.is_empty(): channels.append(effects)
 	var layers: Variant = data.get("layers")
 	if layers is Dictionary and (layers as Dictionary).get("names") is Array and layers.get("frames") is Dictionary:
 		for layer: Variant in layers.names:
@@ -129,6 +134,39 @@ static func layered_channels(root: String, data: Dictionary) -> Array[Dictionary
 				if cells is Dictionary: poses[clip] = _strip_poses(cells,(cells as Dictionary).keys(),root+"layers/"+str(layer)+"/"+clip+"/",false)
 			channels.append({"name":str(layer),"role":LAYER,"canvas":data.frame_size,"pivot":data.pivot,"ground":OWN_GROUND,"poses":poses})
 	return channels
+
+## A layered export's effects channel in the ground set `ground`: each
+## clip's strip in that set, or in its own key where it tears none ({}: the
+## export has no effects).
+static func _fx_channel(root: String, data: Dictionary, ground: String) -> Dictionary:
+	var fx: Variant = data.get("fx")
+	if not (fx is Dictionary and (fx as Dictionary).get("clips") is Dictionary and _pair(fx.get("canvas_size")) and _pair(fx.get("offset"))
+			and data.get("directions") is Array and _pair(data.get("pivot"))): return {}
+	var effects := {}
+	for clip: String in fx.clips:
+		var sets: Dictionary = fx.clips[clip].get("frames",{}) if fx.clips[clip] is Dictionary else {}
+		if sets.is_empty(): continue
+		var key: String = ground if sets.has(ground) else str(sets.keys()[0])
+		effects[clip] = _strip_poses(sets[key],data.directions,root+"fx/"+clip+"/"+key+"/",true)
+	return {"name":FX,"role":FX,"canvas":fx.canvas_size,"pivot":[float(data.pivot[0])+float(fx.offset[0]),float(data.pivot[1])+float(fx.offset[1])],
+		"ground":OWN_GROUND,"poses":effects}
+
+## The key of the unit of `root`'s further ground set `ground`: it loads,
+## lives and goes on its own (the user, 2026-10-15: only the sets of the
+## biomes round the figure; Gaiathyr's five sets are 489.3 MB each, the figure
+## wears one at a time).
+static func set_key(root: String, ground: String) -> String:
+	return CreatureLibraries.part(root,SET_PART+ground)
+
+## The ground set a key's unit holds ("" for a base, or any other key).
+static func set_of_key(key: String) -> String:
+	var prefix := CreatureLibraries.root_of(key)+CreatureLibraries.PART+SET_PART
+	return key.trim_prefix(prefix) if key.begins_with(prefix) else ""
+
+## The channel a unit's load result shows first (its `frames`): a base's
+## body, a ground set's effects.
+static func unit_channel(key: String) -> String:
+	return BODY if set_of_key(key).is_empty() else FX
 
 ## A clip's poses by direction from its strips' cells (null: an empty pose).
 ## A direction it must have (`required`: the body's and the effects' every
@@ -338,9 +376,10 @@ static func frame_paths(channels: Array[Dictionary]) -> PackedStringArray:
 						paths.append(path)
 	return paths
 
-## A load result (CreatureLibraryBuilder.build_library): the library's data, its
-## SpriteFrames (null: failed), the seconds a clip lasts, its channels, the
-## backend it was built with and why it failed.
+## A load result (CreatureLibraryBuilder.build_library): the library's data, the
+## SpriteFrames of its unit's first channel (unit_channel; null: failed), the
+## seconds a clip lasts, its channels, the backend it was built with and why
+## it failed.
 static func load_result(data: Dictionary, frames: SpriteFrames, cycle_seconds: Dictionary, channels: Array[Dictionary], with_backend: Backend, errors: PackedStringArray) -> Dictionary:
 	return {"data":data,"frames":frames,"cycle_seconds":cycle_seconds,"channels":channels,"backend":with_backend,"errors":errors,"frame_maps":frame_maps(data)}
 

@@ -12,7 +12,7 @@ const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ra
 const UNLIT_SHADER := preload("res://art/shaders/character/dr_creature_unlit.gdshader")
 ## A figure of fire (library.json runtime "fire_heats", the flame Elemental):
 ## its lit pass unlit and alive, its see-through rim heats in a last, blended
-## pass (the same resources as AncientLook's constants).
+## pass (the stage's F9 and the spells' flame impact read these constants).
 const FIRE_SHADER := preload("res://art/shaders/character/dr_creature_fire_glow.gdshader")
 const FIRE_FRINGE_SHADER := preload("res://art/shaders/character/dr_creature_fire_fringe.gdshader")
 const FIRE_HEATS_KEY := "fire_heats"
@@ -85,10 +85,11 @@ static func flung(with_shading: Shading, at_anchor: Vector2) -> CreatureLookProf
 	profile.anchor = at_anchor
 	return profile
 
-## The profile of a layered figure's channel (the Elementals; AncientLook's
-## chain): crack glow and its halo, or fire where its library.json runtime
-## names fire heats; its glow colour, halo radius and, on every pass, its
-## texel scale and the FX layer's ground depth (`effects`: the FX channel).
+## The profile of a layered figure's channel (the Elementals and the
+## Ancients; the chain AncientLook drew them with before package 7): crack
+## glow and its halo, or fire where its library.json runtime names fire
+## heats; its glow colour, halo radius and, on every pass, its texel scale
+## and the FX layer's ground depth (`effects`: the FX channel).
 ## Its glow and halo strength come with each present (CreatureLookState).
 static func layered(data: Dictionary, effects: bool) -> CreatureLookProfile:
 	var profile := CreatureLookProfile.new()

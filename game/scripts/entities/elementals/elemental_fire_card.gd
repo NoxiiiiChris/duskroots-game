@@ -35,7 +35,7 @@ var _light_energy := 0.0
 static func create(actor: ElementalActor, effect: int, rect: Rect2, light_height: float) -> ElementalFireCard:
 	var card := ElementalFireCard.new()
 	card.name = "FireCard"
-	card._configure(actor.runtime.get(AncientLook.FIRE_HEATS_KEY,[]),float(actor.runtime.get("fire_glow",1.0)),float(actor.data.pixel_size),
+	card._configure(actor.runtime.get(CreatureLookProfile.FIRE_HEATS_KEY,[]),float(actor.runtime.get("fire_glow",1.0)),float(actor.data.pixel_size),
 		Color8(int(actor.data.glow_colour[0]),int(actor.data.glow_colour[1]),int(actor.data.glow_colour[2])),float(actor.runtime.light_range_m),
 		float(actor.runtime.light_energy),effect,light_height)
 	card.span(rect)

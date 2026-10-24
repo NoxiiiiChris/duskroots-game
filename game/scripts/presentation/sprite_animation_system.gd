@@ -71,9 +71,9 @@ static func cropped_frame(sheet: Texture2D, region: Rect2, at: Vector2, canvas: 
 ## own as its whole texture, on the frame's canvas either way. Every shader of a
 ## creature that shows sheets (body, halo, shadow twin) is handed its frame
 ## here (performance package 6s). A cell of a cropped strip (an AtlasTexture:
-## the Elementals' layered exports until their repack) is drawn as a quad of
-## its region with the strip's UV, so it is handed on the sampler path, the
-## strip's own texels, as AncientLook handed it (creature-architecture.md
+## the layered exports until their repack) is drawn as a quad of its region
+## with the strip's UV, so it is handed on the sampler path, the strip's own
+## texels, as AncientLook handed it before package 7 (creature-architecture.md
 ## 10.2.3); an atlas-less one is handed nothing.
 static func read_frame(material: ShaderMaterial, texture: Texture2D) -> void:
 	if material==null or texture==null: return

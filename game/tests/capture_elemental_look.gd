@@ -11,9 +11,9 @@ extends "res://tests/capture_beast_look.gd"
 ## then with the old look again, by day and by night, at the fitting scale, the
 ## game's zoom and one screen pixel a sprite texel.
 ## The old look is rebuilt here as the Elemental drew itself before the move
-## (2c1984a8b), independent of the look part: AncientLook (still the Ancients'
-## look) on its own library build, the old piece's show_part on AncientLook
-## pieces, the splinter as such a piece of its effect, the fire passes in the
+## (2c1984a8b), independent of the look part: AncientLook (as it was before
+## package 7, frozen in tests/look_ab/ancient_old) on its own library build,
+## the old piece's show_part on such pieces, the splinter as such a piece of its effect, the fire passes in the
 ## shaders of that commit (frozen in tests/look_ab/elemental_old).
 ## Usage: Godot --path game --script res://tests/capture_elemental_look.gd [-- --no-effect-lights]
 ## `--no-effect-lights` keeps the column's and the splinter's lights dark on
@@ -28,6 +28,7 @@ extends "res://tests/capture_beast_look.gd"
 
 const FROZEN_FIRE := preload("res://tests/look_ab/elemental_old/dr_creature_fire_glow.gdshader")
 const FROZEN_FRINGE := preload("res://tests/look_ab/elemental_old/dr_creature_fire_fringe.gdshader")
+const OldLook := preload("res://tests/look_ab/ancient_old/ancient_look.gd")
 const ELEMENTS_SHOWN: Array[String] = ["earth","flame"]
 ## The scenes: the body's clip (its second phase's where the phase is 2), its
 ## pose (from the clip's end where negative), facing, phase, state and its
@@ -167,8 +168,9 @@ func _scene(group: String) -> bool:
 	var old_glow := _old_glow(actor)
 	var old_flash := _old_flash(actor)
 	var root_path := actor.root
-	var entry := AncientLook.library(root_path,LookContract.LAYERED_SCHEMA)
-	var old_body := AncientLook.new()
+	var entry: Dictionary = OldLook.library(root_path,LookContract.LAYERED_SCHEMA)
+	# Untyped: the frozen look has no class name.
+	var old_body = OldLook.new()
 	stage.add_child(old_body)
 	old_body.configure(root_path,entry)
 	old_body.wear_ground("")
@@ -184,7 +186,7 @@ func _scene(group: String) -> bool:
 	var free_at := actor.global_position+right*FREE_SIDE_M
 	var old_over := _old_piece(root_path,entry,"hand_l")
 	var old_free := _old_piece(root_path,entry,"hand_r")
-	for piece: AncientLook in [old_over,old_free]: stage.add_child(piece)
+	for piece: Node3D in [old_over,old_free]: stage.add_child(piece)
 	old_nodes.append_array([old_over,old_free])
 	(pieces[0] as ElementalPiece).show_part(actor.global_position+over,0.0,actor.clip,"",actor.facing,actor.pose,glow)
 	_old_show_part(old_over,actor.global_position+over,0.0,actor.clip,"",actor.facing,actor.pose,old_glow)
@@ -251,15 +253,15 @@ static func _old_rise(data: Dictionary, up: float) -> float:
 	var rows := up*cos(deg_to_rad(float(data.camera_elevation_deg)))/float(data.pixel_size)
 	return CardinalFacing.upright_metres(rows,float(data.pixel_size))
 
-## A piece as ElementalPiece made it before the move (an AncientLook of the
+## A piece as ElementalPiece made it before the move (an old look of the
 ## figure's library, top level, its layer's frames or an effect alone, dark).
-func _old_piece(root_path: String, entry: Dictionary, layer: String) -> AncientLook:
-	var piece := AncientLook.new()
+func _old_piece(root_path: String, entry: Dictionary, layer: String) -> Node3D:
+	var piece = OldLook.new()
 	piece.configure(root_path,entry)
 	piece.name = "OldPiece_"+(layer if not layer.is_empty() else "fx")
 	piece.top_level = true
 	if layer.is_empty(): piece.visual.visible = false
-	else: piece.visual.sprite_frames = AncientLook.layer_frames_of(root_path,entry.data,layer)
+	else: piece.visual.sprite_frames = OldLook.layer_frames_of(root_path,entry.data,layer)
 	piece.wear_ground("")
 	piece.light.light_energy = 0.0
 	piece.light.visible = false
@@ -268,7 +270,7 @@ func _old_piece(root_path: String, entry: Dictionary, layer: String) -> AncientL
 	return piece
 
 ## ElementalPiece.show_part as it was before the move.
-func _old_show_part(piece: AncientLook, at: Vector3, lift: float, part_clip: String, fx_clip: String, facing: String, pose: int, glow: float, light_gain: float = 0.0, light_height: float = 0.0) -> void:
+func _old_show_part(piece, at: Vector3, lift: float, part_clip: String, fx_clip: String, facing: String, pose: int, glow: float, light_gain: float = 0.0, light_height: float = 0.0) -> void:
 	piece._show_ground()
 	piece.global_position = at+Vector3.UP*lift
 	var layer := str(piece.get_meta("layer"))
@@ -295,9 +297,9 @@ func _old_show_part(piece: AncientLook, at: Vector3, lift: float, part_clip: Str
 
 ## The old look's fire passes in the shaders of the commit before the move
 ## (their uniforms kept): the shaders this package changed are compared too.
-func _freeze(look: AncientLook) -> void:
+func _freeze(look) -> void:
 	for material: ShaderMaterial in look._materials+look._fx_materials:
-		var frozen: Shader = FROZEN_FIRE if material.shader==AncientLook.FIRE_SHADER else (FROZEN_FRINGE if material.shader==AncientLook.FIRE_FRINGE_SHADER else null)
+		var frozen: Shader = FROZEN_FIRE if material.shader==OldLook.FIRE_SHADER else (FROZEN_FRINGE if material.shader==OldLook.FIRE_FRINGE_SHADER else null)
 		if frozen==null: continue
 		var values := {}
 		for uniform: Dictionary in material.shader.get_shader_uniform_list(): values[str(uniform.name)] = material.get_shader_parameter(str(uniform.name))

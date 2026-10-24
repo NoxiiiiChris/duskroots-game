@@ -224,7 +224,7 @@ func _start(root: String, clip: String, at: Vector3, toward: Vector3, depth: Dep
 	if see_through:
 		sprite.material_override = null
 		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-	elif runtime.has(AncientLook.FIRE_HEATS_KEY):
+	elif runtime.has(CreatureLookProfile.FIRE_HEATS_KEY):
 		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		sprite.material_override = _fire_material(sprite,runtime,depth,float(data.pixel_size))
 	else:
@@ -234,7 +234,7 @@ func _start(root: String, clip: String, at: Vector3, toward: Vector3, depth: Dep
 	sprite.play(_animation(clip,toward))
 	_show_frame(sprite)
 	if not essential: _puffs.append(sprite)
-	if clip==str(runtime.get("mark_clip","")) and runtime.has(AncientLook.FIRE_HEATS_KEY): _burn(sprite,data,clip)
+	if clip==str(runtime.get("mark_clip","")) and runtime.has(CreatureLookProfile.FIRE_HEATS_KEY): _burn(sprite,data,clip)
 	return sprite
 
 ## Whether `clip` of `root` can play facing `toward` now.
@@ -325,23 +325,23 @@ func _plain_material(sprite: AnimatedSprite3D, depth: Depth, pixel_size: float) 
 	material.set_shader_parameter("depth_mode",int(depth))
 	return material
 
-## The flame elemental's fire pair (AncientLook: the lit pass with its
+## The flame elemental's fire pair (CreatureLookProfile: the lit pass with its
 ## see-through rims in a blended pass after it) in the library's heats.
 func _fire_material(sprite: AnimatedSprite3D, runtime: Dictionary, depth: Depth, pixel_size: float) -> ShaderMaterial:
 	var lit: ShaderMaterial = _meta(sprite,FIRE_META)
 	if lit==null:
 		lit = ShaderMaterial.new()
-		lit.shader = AncientLook.FIRE_SHADER
+		lit.shader = CreatureLookProfile.FIRE_SHADER
 		var fringe := ShaderMaterial.new()
-		fringe.shader = AncientLook.FIRE_FRINGE_SHADER
+		fringe.shader = CreatureLookProfile.FIRE_FRINGE_SHADER
 		lit.next_pass = fringe
 		sprite.set_meta(FIRE_META,lit)
 	var heats := PackedVector3Array()
-	for heat: Variant in runtime[AncientLook.FIRE_HEATS_KEY]:
+	for heat: Variant in runtime[CreatureLookProfile.FIRE_HEATS_KEY]:
 		if heat is Array and (heat as Array).size()>=3: heats.append(Vector3(heat[0],heat[1],heat[2]))
-	var count := mini(heats.size(),AncientLook.FIRE_SHADER_HEATS)
+	var count := mini(heats.size(),CreatureLookProfile.FIRE_SHADER_HEATS)
 	var hottest := heats[count-1] if count>0 else Vector3.ZERO
-	heats.resize(AncientLook.FIRE_SHADER_HEATS)
+	heats.resize(CreatureLookProfile.FIRE_SHADER_HEATS)
 	for material: ShaderMaterial in [lit,lit.next_pass]:
 		material.set_shader_parameter("fire_count",count)
 		material.set_shader_parameter("fire_heats",heats)
@@ -356,8 +356,8 @@ func _fire_material(sprite: AnimatedSprite3D, runtime: Dictionary, depth: Depth,
 
 func _set_depth(material: ShaderMaterial, depth: Depth, pixel_size: float) -> void:
 	material.set_shader_parameter("depth_radius",DEPTH_RADIUS)
-	material.set_shader_parameter("depth_bias",AncientLook.FX_DEPTH_BIAS if depth!=Depth.UPRIGHT else 0.0)
-	material.set_shader_parameter("column_scan",AncientLook.FX_COLUMN_SCAN if depth==Depth.GROUNDED else 0)
+	material.set_shader_parameter("depth_bias",CreatureLookProfile.LAYERED_FX_BIAS if depth!=Depth.UPRIGHT else 0.0)
+	material.set_shader_parameter("column_scan",CreatureLookProfile.LAYERED_FX_SCAN if depth==Depth.GROUNDED else 0)
 	material.set_shader_parameter("texel_world",CardinalFacing.upright_metres(1.0,pixel_size))
 
 ## A burning mark gives light while it burns: its leading poses of one beat.

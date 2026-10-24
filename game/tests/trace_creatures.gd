@@ -38,14 +38,17 @@ extends SceneTree
 ## Godot --headless --fixed-fps 60 --path game --script res://tests/trace_creatures.gd -- --compare=<file>
 ## Record twice on one commit first (A/A) to see that a recording repeats.
 ## Exits 1 on the first difference, or without the fixed step.
-## The Elementals' cases (package 6) live in tests/trace_elementals.gd.
+## The Elementals' cases (package 6) live in tests/trace_elementals.gd, the
+## Ancients' (package 7) in tests/trace_ancients.gd.
 
 const ElementalTrace := preload("res://tests/trace_elementals.gd")
 const GroundTrace := preload("res://tests/trace_ground_effects.gd")
+const AncientTrace := preload("res://tests/trace_ancients.gd")
 
 ## Blows are recorded, not dealt (no world). An Elemental's blow is answered
 ## as WorldImpacts answers it for the player (its reach rule; nobody else is
-## hit), so its rams, volleys and splinters meet the player.
+## hit), so its rams, volleys and splinters meet the player; an Ancient's
+## blow (named by its id) is answered by the same rule.
 ## Each blow's other fields follow on a line of their own ("+ blow", package
 ## 6b). The ground effects' cases name creatures an Elemental's blow meets
 ## (flat, within its reach, not spared; none elsewhere).
@@ -58,7 +61,7 @@ class TraceImpacts extends WorldImpacts:
 		log.append("+ blow src=%s attack=%s weight=%s ground=%s mobs=%s shake=%s probe=%s spare=[%s] effects=%s" % [GroundTrace.body_id(blow.get("source"),player),
 			str(blow.get("attack","")),str(blow.get("weight",0.0)),str(blow.get("ground",false)),str(blow.get("mobs",true)),str(blow.get("shake",0.0)),
 			str(blow.get("probe",false)),GroundTrace.ids_of(blow.get("spare",[]),player),str(blow.get("effects",[]))])
-		if not str(blow.get("name","")).begins_with(ElementalTrace.BLOW_PREFIX): return {}
+		if not str(blow.get("name","")).begins_with(ElementalTrace.BLOW_PREFIX) and not AncientTrace.CASES.has(str(blow.get("name",""))): return {}
 		var hit: Array = []
 		var spare: Array = blow.get("spare",[])
 		var at: Vector3 = blow.get("at",Vector3.ZERO)
@@ -742,6 +745,14 @@ func run() -> void:
 		impacts.log = log
 		await grounds.run(kind)
 	if grounds.failed: coverage_failed = true
+	# The Ancients after them (package 7), so every older case keeps its lines.
+	var ancients := AncientTrace.new(self,log,foe)
+	for kind: String in AncientTrace.CASES:
+		if not only.is_empty() and kind!=only: continue
+		traced += 1
+		impacts.log = log
+		await ancients.run(kind)
+	if ancients.failed: coverage_failed = true
 	if traced==0:
 		print("TRACE_CREATURES FAIL: no kind named %s" % only)
 		quit(1)

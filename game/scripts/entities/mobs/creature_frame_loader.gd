@@ -59,12 +59,8 @@ static var late: PackedStringArray = []
 static var failed_roots: PackedStringArray = []
 
 var threaded := threads()
-## Library root -> [build, adopt] or [build, adopt, paths] for the libraries
-## not in the Creature store: build(root) runs on a worker, adopt(root,
-## built) on the main thread, paths(root, data) names the textures the library
-## is built from where `frame_paths_of` does not (an Ancient's strips).
-var builders := {}
-## Library root -> {generation, data, paths, next, kept, open, failed, task,
+## Library key (a root, or a unit of one: an Ancient's ground set) ->
+## {generation, data, paths, next, kept, open, failed, task,
 ## built, ready}: the key's generation at the request, its library.json's data
 ## (null before it is loaded), its frame paths, the next one to request, the
 ## loaded frames, the requests still running, whether a frame failed, the
@@ -85,11 +81,12 @@ func _ready() -> void:
 
 ## The textures a library builds from: the pages of its sheets
 ## (CreatureSheets), or every frame its json names, its clips in each
-## direction. Reads its library.json on the calling thread (tests, tools):
-## a request names them from the data its thread loaded (`frame_paths_of`).
+## direction; a unit's (LookContract.set_key) only its own. Reads its
+## library.json on the calling thread (tests, tools): a request names them
+## from the data its thread loaded (`frame_paths_of`).
 static func frame_paths(root: String) -> PackedStringArray:
-	if not Creature.library_exists(root): return PackedStringArray()
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+LIBRARY_FILE))
+	if not Creature.library_exists(CreatureLibraries.root_of(root)): return PackedStringArray()
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CreatureLibraries.root_of(root)+LIBRARY_FILE))
 	return frame_paths_of(root,parsed if parsed is Dictionary else {})
 
 ## `frame_paths` from the parsed library.json `data`, for the backend a load
@@ -148,7 +145,7 @@ func _advance_build(root: String, library: Dictionary) -> void:
 		push_warning("CreatureFrameLoader: the library of %s failed to load; its spawns are skipped" % root)
 		return
 	if int(library.task)==NO_TASK:
-		var build: Callable = builders[root][0] if builders.has(root) else Callable(CreatureLibraryBuilder,"build_library").bind(int(library.get("backend",-1)))
+		var build := Callable(CreatureLibraryBuilder,"build_library").bind(int(library.get("backend",-1)))
 		library.task = WorkerThreadPool.add_task(_build.bind(root,build,library.built),false,"Creature library")
 		return
 	if not WorkerThreadPool.is_task_completed(int(library.task)): return
@@ -156,8 +153,9 @@ func _advance_build(root: String, library: Dictionary) -> void:
 	library.task = NO_TASK
 	# A build of the one builder that failed (a frame of another size, a pose
 	# that names nothing) is FAILED as a frame that failed to load is: never
-	# adopted, its spawns skipped (Codex, read q).
-	if not builders.has(root) and int(library.generation)==CreatureLibraries.generation(root) and not (library.built[0] is Dictionary and LookContract.loaded(library.built[0])):
+	# adopted, its spawns skipped (Codex, read q). Every unit takes this one
+	# path, an Ancient's ground set too (Codex, read 13.4.3).
+	if int(library.generation)==CreatureLibraries.generation(root) and not (library.built[0] is Dictionary and LookContract.loaded(library.built[0])):
 		library.built = [null]
 		library.failed = true
 		library.ready = true
@@ -165,8 +163,7 @@ func _advance_build(root: String, library: Dictionary) -> void:
 		push_warning("CreatureFrameLoader: the library of %s failed to build; its spawns are skipped" % root)
 		return
 	if int(library.generation)==CreatureLibraries.generation(root):
-		if builders.has(root): (builders[root][1] as Callable).call(root,library.built[0])
-		else: Creature.adopt_library(root,library.built[0])
+		Creature.adopt_library(root,library.built[0])
 		# A library that loads after an earlier failure spawns again (Codex, read m).
 		failed_roots.erase(root)
 	library.built = [null]
@@ -233,8 +230,6 @@ func _json_of(file: String) -> Variant:
 ## chosen here for its whole job: its build reads what was loaded, never the
 ## other backend (the creature look's contract; Codex, read p).
 func _paths_of(root: String, data: Dictionary) -> PackedStringArray:
-	var builder: Array = builders.get(root,[])
-	if builder.size()>2: return (builder[2] as Callable).call(root,data)
 	var library: Dictionary = _libraries.get(root,{})
 	var backend := LookContract.backend(root,data)
 	if not library.is_empty(): library.backend = backend

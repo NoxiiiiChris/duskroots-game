@@ -23,16 +23,19 @@ const MAX_POSES := 256
 ## A frame's longest duration (ms; SpriteAnimationSystem's limit).
 const MAX_DURATION_MS := 10000.0
 
-## The load result of the export in `root`. `with_backend` is the backend the
-## load job chose before it loaded anything (LookContract.backend); -1 lets the
-## builder choose it here (a build on use, a tool). `load_frame` (path ->
-## Texture2D) is the frame source; fixtures hand their own.
+## The load result of the export in `root`, or of one of its load units (a
+## ground set's key, LookContract.set_key: its library.json is its root's).
+## `with_backend` is the backend the load job chose before it loaded anything
+## (LookContract.backend); -1 lets the builder choose it here (a build on use,
+## a tool). `load_frame` (path -> Texture2D) is the frame source; fixtures
+## hand their own.
 static func build_library(root: String, with_backend: int = -1, load_frame: Callable = Callable()) -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+CreatureFrameLoader.LIBRARY_FILE)) if FileAccess.file_exists(root+CreatureFrameLoader.LIBRARY_FILE) else null
+	var file := CreatureLibraries.root_of(root)+CreatureFrameLoader.LIBRARY_FILE
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(file)) if FileAccess.file_exists(file) else null
 	var data: Dictionary = parsed if parsed is Dictionary else {}
 	if data.is_empty():
 		var none: Array[Dictionary] = []
-		return LookContract.load_result(data,null,{},none,LookContract.Backend.FRAMES,PackedStringArray(["no library.json in "+root]))
+		return LookContract.load_result(data,null,{},none,LookContract.Backend.FRAMES,PackedStringArray(["no library.json in "+CreatureLibraries.root_of(root)]))
 	var chosen: LookContract.Backend = LookContract.backend(root,data) if with_backend<0 else with_backend as LookContract.Backend
 	return build_library_from(root,data,chosen,load_frame)
 
@@ -59,8 +62,9 @@ static func build_library_from(root: String, data: Dictionary, with_backend: Loo
 		# The old effect coordinates belong to the poses, whatever backend draws them.
 		var origins := _effects_of(channel)
 		if not origins.is_empty(): effects[str(channel.name)] = origins
-	var body: Variant = by_channel.get(LookContract.BODY)
-	if body==null and errors.is_empty(): errors.append("no body channel in "+root)
+	# A unit's first channel: a base's body, a ground set's effects.
+	var body: Variant = by_channel.get(LookContract.unit_channel(root))
+	if body==null and errors.is_empty(): errors.append("no %s channel in %s" % [LookContract.unit_channel(root),root])
 	var result := LookContract.load_result(data,body if errors.is_empty() else null,cycle_seconds,channels,with_backend,errors)
 	result["channel_frames"] = by_channel
 	result["effects"] = effects
@@ -138,7 +142,7 @@ static func _frame(path: String, canvas: Vector2, loader: Callable, loaded: Dict
 	return texture
 
 ## A cell of a strip as the layered exports were always drawn
-## (AncientLook._add_strip): an AtlasTexture of its region whose margin
+## (AncientLook._add_strip before package 7): an AtlasTexture of its region whose margin
 ## restores the canvas; the strip loaded once per build. A strip that is
 ## missing, or a cell outside its strip or its canvas, is an error.
 static func _cell(entry: Dictionary, canvas: Vector2, loader: Callable, loaded: Dictionary, errors: PackedStringArray) -> Texture2D:
