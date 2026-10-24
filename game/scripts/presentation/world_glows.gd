@@ -4,7 +4,9 @@ extends Node3D
 ##   * the build cursor glows lightly while the rift tool builds (its focus
 ##     crystal carries a small light in the tool's element);
 ##   * every attack emits light: each blow WorldImpacts resolves flashes in
-##     its element where it lands, for FLASH_BEATS of the world's beat.
+##     its element where it lands, a beat per FLASH_ENERGY step; every
+##     blow's flash asks the shared FlashLimiter, past its budget it glows at
+##     FlashLimiter.DIMMED (user 2026-10-24: spells, melee and creatures alike).
 ## They replace the flashlight cone, which is gone; the figure's own night
 ## glow (Player) is its light in the dark, also underground. One per world,
 ## presentation only.
@@ -26,7 +28,7 @@ const BEAT_SECONDS := 0.1
 var app: Node3D
 var world: GeneratedWorld
 var _cursor: OmniLight3D
-## [{light, left (s)}]
+## [{light, left (s), dim (the share of its energy it shows)}]
 var _flashes: Array[Dictionary] = []
 var _next := 0
 
@@ -39,7 +41,7 @@ static func create(owner_app: Node3D, owner_world: GeneratedWorld) -> WorldGlows
 
 func _ready() -> void:
 	_cursor = _light(CURSOR_RANGE)
-	for index in range(FLASHES): _flashes.append({"light":_light(FLASH_RANGE),"left":0.0})
+	for index in range(FLASHES): _flashes.append({"light":_light(FLASH_RANGE),"left":0.0,"dim":1.0})
 	for child: Node in world.get_children():
 		if child is WorldImpacts: (child as WorldImpacts).landed.connect(_on_blow)
 
@@ -70,7 +72,7 @@ func _process(delta: float) -> void:
 		var light: OmniLight3D = flash.light
 		var beats := ceili(float(flash.left)/BEAT_SECONDS)
 		light.visible = beats>0
-		if beats>0: light.light_energy = float(FLASH_ENERGY[mini(beats,FLASH_ENERGY.size())-1])
+		if beats>0: light.light_energy = float(FLASH_ENERGY[mini(beats,FLASH_ENERGY.size())-1])*float(flash.dim)
 
 func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 	var flash: Dictionary = _flashes[_next]
@@ -79,4 +81,6 @@ func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 	light.global_position = (blow.at as Vector3)+Vector3.UP*FLASH_HEIGHT
 	light.light_color = RiftFx.style(str(blow.get("element",""))).mid
 	light.omni_range = FLASH_RANGE+float(blow.get("reach",0.0))
+	var limiter := FlashLimiter.of(self)
+	flash.dim = 1.0 if limiter==null or limiter.flash() else FlashLimiter.DIMMED
 	flash.left = BEAT_SECONDS*FLASH_ENERGY.size()

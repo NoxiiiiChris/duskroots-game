@@ -52,9 +52,9 @@ func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> voi
 	var sprites := magic.sprites()
 	var ground_at := func(at: Vector3) -> float:
 		return sprites.ground_at(at,GROUND_ABOVE_M,GROUND_BELOW_M) if sprites!=null else target.y
-	magic.fx.break_wave(target,radius,element,ground_at)
+	var shown := magic.fx.break_wave(target,radius,element,ground_at)
 	if sprites!=null: magic.fx.ring_dust(sprites,target,radius,ground_at)
-	slam(magic,element,target,radius)
+	slam(magic,element,target,radius,{},shown)
 	if spells==null: return
 	if tool.world==null or tool.world.authority==null:
 		spells.retire_dissolve(tool.actor())

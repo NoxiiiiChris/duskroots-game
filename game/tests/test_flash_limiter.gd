@@ -12,7 +12,9 @@ extends SceneTree
 ##     count (its source shows it steady); a cancelled one gives its place
 ##     back (Codex 2026-10-23);
 ##   * A9's "flash off" grants none;
-##   * one limiter per scene tree, none outside one.
+##   * one limiter per scene tree, none outside one;
+##   * every blow's glow (WorldGlows) asks the same budget: whole within it,
+##     dimmed past it beside other sources' flashes (user 2026-10-24).
 
 ## When a re-flash reserved early shows (ms after the first flash's ask), and
 ## when one reserved for 60 ms shows after a hitch (ms).
@@ -20,6 +22,14 @@ const RESERVED_SHOW_MS := 267
 const LATE_SHOW_MS := 260
 ## A flash this soon after a flash moment's first (ms, within a beat).
 const RIDER_MS := 50
+## Other sources' flashes reserved ahead of a blow (ms after it, each its own
+## moment), and a frame (s).
+const AHEAD_MS: Array[int] = [200,400,700]
+const FRAME := 0.05
+
+## The app a world's glows read: no tool in hand.
+class BareApp extends Node3D:
+	var tool: RiftTool = null
 
 var checks := 0
 var failures := 0
@@ -86,5 +96,34 @@ func run() -> void:
 	holder.free()
 	other.free()
 	limiter.free()
+	_check_glows()
 	print("FLASH LIMITER TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
+
+## Every blow's glow asks the shared budget (user 2026-10-24: spells, melee
+## and creatures alike): within it whole, past it dimmed beside the other
+## sources' flashes.
+func _check_glows() -> void:
+	var app := BareApp.new()
+	root.add_child(app)
+	var world := GeneratedWorld.new()
+	var glows := WorldGlows.create(app,world)
+	app.add_child(glows)
+	glows.set_process(false)
+	var blow := {"at":Vector3.ZERO,"element":"flame","reach":1.0}
+	var whole := float(WorldGlows.FLASH_ENERGY[WorldGlows.FLASH_ENERGY.size()-1])
+	glows._on_blow(blow,{})
+	glows._process(FRAME)
+	var first: OmniLight3D = glows._flashes[0].light
+	check(first.visible and is_equal_approx(first.light_energy,whole),"a blow's glow within the budget shows whole")
+	FlashLimiter.of(glows).free()
+	var busy := FlashLimiter.of(glows)
+	var now := Time.get_ticks_msec()
+	for ahead: int in AHEAD_MS: check(busy.flash(now+ahead),"other sources reserve their flashes")
+	glows._on_blow(blow,{})
+	glows._process(FRAME)
+	var second: OmniLight3D = glows._flashes[1].light
+	check(second.visible and is_equal_approx(second.light_energy,whole*FlashLimiter.DIMMED),"past the budget a blow's glow shows dimmed")
+	busy.free()
+	app.free()
+	world.free()

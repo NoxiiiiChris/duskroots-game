@@ -16,4 +16,7 @@ func ended(magic: RiftToolMagic, _cast: Dictionary, how: End) -> void:
 	if broken: magic.body().let_go(Callable())
 	else: magic.body().finish()
 	var spells := magic.authority()
-	magic.fx.end_shield(broken,spells.guarded(magic.tool.actor()) if spells!=null else SpellAuthority.GUARD_NONE)
+	var answer: String = spells.guarded(magic.tool.actor()) if spells!=null else SpellAuthority.GUARD_NONE
+	magic.fx.end_shield(broken,answer)
+	# A parry is a strong hit: the world holds a beat (user 2026-10-24).
+	if broken and answer==SpellAuthority.GUARD_PARRY: hold_hit(magic)

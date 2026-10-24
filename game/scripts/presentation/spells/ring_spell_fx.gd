@@ -40,9 +40,10 @@ func _init(sounds: SpellSound, seed: RandomNumberGenerator) -> void:
 
 ## Bruchwelle strikes `target` (on the ground) over a circle of `radius` m;
 ## `ground_at` (a point -> the ground's height under it, NAN over a gorge)
-## sets its hail of bolts down on the ground inside the circle.
-func break_wave(target: Vector3, radius: float, element: String, ground_at: Callable = Callable()) -> void:
-	if world==null: return
+## sets its hail of bolts down on the ground inside the circle. Its strike's
+## return stroke's signal (a null signal without a world).
+func break_wave(target: Vector3, radius: float, element: String, ground_at: Callable = Callable()) -> Signal:
+	if world==null: return Signal()
 	var strike := SpellLightning.strike(world,target+Vector3.UP*WAVE_SKY_M,target,element,target.y,radius)
 	_keep(strike)
 	# Its strike's leader crackles (the hail's do not), and its strike and its
@@ -61,6 +62,7 @@ func break_wave(target: Vector3, radius: float, element: String, ground_at: Call
 		var ground: float = ground_at.call(at) if ground_at.is_valid() else target.y
 		bolts.append({"at":at,"ground":ground,"time":WAVE_BOLT_EVERY_S*float(index+1)})
 	_waves.append({"dome":dome,"age":0.0,"radius":radius,"element":element,"bolts":bolts})
+	return strike.struck
 
 ## Waves open, their remaining bolts strike, and the domes go on time.
 func tick(delta: float) -> void:

@@ -109,6 +109,8 @@ func _entry(changes: Dictionary) -> Dictionary:
 
 func _check_bounds() -> void:
 	check(SpellSpec.from_data("test",_entry({}))!=null,"a complete entry builds")
+	check(SpellSpec.from_data("test",_entry({"hit_stop_s":SpellSpec.MAX_HIT_STOP_S})).value("hit_stop_s")==SpellSpec.MAX_HIT_STOP_S,
+		"a hit stop up to its bound builds (package 5)")
 	var broken := {"an unknown kind":{"kind":"meteor"},"an unknown cast":{"cast":"dance"},"an unknown element":{"element":"void"},
 		"a negative value":{"damage":-1.0},"damage beyond the bound":{"damage":SpellSpec.MAX_DAMAGE+1.0},
 		"a reach beyond the bound":{"range_m":SpellSpec.MAX_REACH_M+1.0},"a speed beyond the bound":{"speed_mps":SpellSpec.MAX_SPEED_MPS+1.0},
@@ -117,7 +119,8 @@ func _check_bounds() -> void:
 		"an unknown rider":{"riders":{"flame":[{"id":"cursed","duration":1.0,"magnitude":1.0}]}},
 		"a rider of an unknown element":{"riders":{"void":[{"id":"burn","duration":1.0,"magnitude":1.0}]}},
 		"a rider without a duration":{"riders":{"*":[{"id":"burn","duration":0.0,"magnitude":1.0}]}},
-		"a slow factor above one":{"slow_scale":1.5},"an infinite value":{"damage":INF}}
+		"a slow factor above one":{"slow_scale":1.5},"an infinite value":{"damage":INF},
+		"a hit stop beyond the bound":{"hit_stop_s":SpellSpec.MAX_HIT_STOP_S+0.1}}
 	for what: String in broken:
 		check(SpellSpec.from_data("test",_entry(broken[what]))==null,"%s fails closed" % what)
 	check(SpellSpec.from_data("",_entry({}))==null and SpellSpec.from_data("test","bolt")==null,"no id or no entry fails closed")

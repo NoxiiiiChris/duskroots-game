@@ -140,10 +140,34 @@ func blow(magic: RiftToolMagic, element: String, at: Vector3, reach: float, extr
 	fields.merge(extra,true)
 	return fields
 
-## Deals `fields` through WorldImpacts (where there are none, nothing happens).
-func strike(magic: RiftToolMagic, fields: Dictionary) -> void:
+## Deals `fields` through WorldImpacts (where there are none, nothing
+## happens) and reports what it did ({hit, player}; {} without impacts).
+func strike(magic: RiftToolMagic, fields: Dictionary) -> Dictionary:
 	var impacts := WorldImpacts.dealing(magic.tool)
-	if impacts!=null: impacts.strike(fields)
+	return impacts.strike(fields) if impacts!=null else {}
+
+## A strong hit holds the world a beat (spells improvement plan, package 5;
+## user 2026-10-24: the full Rissentladung, Erdstoß, Bruchwelle and the
+## Rissschild's parry, 100 ms): when this spell names a hit stop
+## (`hit_stop_s`) and its blow's `report` hit someone, as the blow shows: at
+## once, or when `shown` comes (a strike's return stroke, SpellLightning.
+## struck: the stop falls on its bright stroke however its picture was held;
+## Codex 2026-10-24). A stroke that never shows holds nothing.
+func hit_stop(magic: RiftToolMagic, report: Dictionary, shown: Signal = Signal()) -> void:
+	if spec.value("hit_stop_s")<=0.0 or (report.get("hit",[]) as Array).is_empty(): return
+	if shown.is_null(): hold_hit(magic)
+	else: shown.connect(hold_hit.bind(magic),CONNECT_ONE_SHOT)
+
+## The hit stop now, whoever was hit (a parry): alone the world nearly stops
+## (UltTempo), in co-op only the picture holds (PictureHold); nothing when the
+## spell names none.
+func hold_hit(magic: RiftToolMagic) -> void:
+	var seconds := spec.value("hit_stop_s")
+	if seconds<=0.0 or not is_instance_valid(magic.tool): return
+	var tempo := UltTempo.of(magic.tool)
+	if tempo!=null and tempo.hit_stop(spec.id.hash(),seconds): return
+	var hold := PictureHold.of(magic.tool)
+	if hold!=null: hold.hold(seconds)
 
 ## Runs `action` after `seconds` of play, as long as the caster's world is
 ## still the one it was cast in (`later`).

@@ -34,6 +34,8 @@ const MAX_REACH_M := 30.0
 const MAX_SPEED_MPS := 60.0
 const MAX_SECONDS := 30.0
 const MAX_CASTS_PER_POOL := 1000.0
+## The longest hit stop a spell may name (s): a beat or a few, never a pause.
+const MAX_HIT_STOP_S := 0.5
 
 var id := ""
 var kind := ""
@@ -103,6 +105,7 @@ static func from_data(spell_id: String, data: Variant) -> SpellSpec:
 	for key: String in spec.values:
 		if key.ends_with("_m") and float(spec.values[key])>MAX_REACH_M: return null
 		if key.ends_with("_s") and key!="hold_casts_per_pool_s" and float(spec.values[key])>MAX_SECONDS: return null
+	if spec.value("hit_stop_s")>MAX_HIT_STOP_S: return null
 	# Each kind's own values must be there: a spell that costs nothing or
 	# flies nowhere is a typo, not a design.
 	for key: String in REQUIRED[spec.kind]:

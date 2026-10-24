@@ -60,9 +60,10 @@ func end_charge() -> void:
 	if _line!=null: _line.end_charge()
 
 ## The discharge strikes from `from` to `to` as rift lightning, its ring on
-## the `ground` height under `to` (NAN: none).
-func lightning(from: Vector3, to: Vector3, element: String, ground: float = NAN) -> void:
-	_line_fx().lightning(from,to,element,ground)
+## the `ground` height under `to` (NAN: none); its return stroke's signal
+## (SpellLightning.struck; a null signal when nothing shows).
+func lightning(from: Vector3, to: Vector3, element: String, ground: float = NAN) -> Signal:
+	return _line_fx().lightning(from,to,element,ground)
 
 ## The bubble round the figure standing at `at`, facing `heading` (its break
 ## comes from there), in `element`'s colours while raised.
@@ -78,9 +79,10 @@ func end_shield(broken: bool, answer: String = "") -> void:
 
 ## Bruchwelle strikes `target` (on the ground) over a circle of `radius` m;
 ## `ground_at` (a point -> the ground's height under it, NAN over a gorge)
-## sets its hail of bolts down on the ground inside the circle.
-func break_wave(target: Vector3, radius: float, element: String, ground_at: Callable = Callable()) -> void:
-	_ring_fx().break_wave(target,radius,element,ground_at)
+## sets its hail of bolts down on the ground inside the circle. Its strike's
+## return stroke's signal (a null signal when nothing shows).
+func break_wave(target: Vector3, radius: float, element: String, ground_at: Callable = Callable()) -> Signal:
+	return _ring_fx().break_wave(target,radius,element,ground_at)
 
 ## Glutatem breathed from `hands` along `heading` for `delta` s more, drawn
 ## by `sprites`: the tongue licks at the hands, and on every beat the balls
@@ -122,8 +124,10 @@ func area_spikes(sprites: SpellSprites, centre: Vector3, heading: Vector3) -> vo
 	if _area_slam==null: _area_slam = AreaSlamSpellFx.new()
 	_area_slam.spikes(sprites,centre,heading)
 
-## One frame: waves open and strike before the shield's break advances.
+## One frame: waves open and strike before the shield's break advances;
+## nothing advances while a strong hit's picture holds in co-op (PictureHold).
 func tick(delta: float) -> void:
+	if PictureHold.held(world): return
 	if _ring!=null: _ring.tick(delta)
 	if _shield!=null: _shield.tick(delta)
 	if _bolt!=null: _bolt.tick(delta)

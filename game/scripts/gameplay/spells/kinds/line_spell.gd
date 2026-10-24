@@ -18,6 +18,8 @@ const GROUND_BELOW_M := 3.0
 ## A target closer than this to the hand (ground plane, m) gives no way of its
 ## own: the line follows the heading.
 const MIN_AIM_M := 0.5
+## The share of a full charge (a hit stop needs it).
+const FULL_SHARE := 1.0
 
 func tracks_release_aim() -> bool:
 	return true
@@ -53,14 +55,16 @@ func release(magic: RiftToolMagic, _cast: Dictionary, release: Dictionary) -> vo
 	var sprites := magic.sprites()
 	var under := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M) if queries!=null else NAN
 	magic.fx.end_charge()
-	magic.fx.lightning(from,to,element,under)
+	var shown := magic.fx.lightning(from,to,element,under)
 	magic.fx.line_smoke(sprites,to,under,release.heading)
 	shake(magic,from,share)
 	# The blow's line runs on the ground under the strike: from the feet to
 	# the ground below its end (the hand's height above it).
-	strike(magic,blow(magic,element,Vector3(from.x,ground,from.z),from.distance_to(to),{"line_to":Vector3(to.x,to.y-(from.y-ground),to.z),
+	var report := strike(magic,blow(magic,element,Vector3(from.x,ground,from.z),from.distance_to(to),{"line_to":Vector3(to.x,to.y-(from.y-ground),to.z),
 		"width":spec.value("width_m"),"damage":spec.value("damage")*share,"push":spec.push_for(element)*share,"falloff":spec.value("pierce_falloff"),
 		"weight":WEIGHT,"ground":false}))
+	# Only a full charge's hit holds the world (user 2026-10-24).
+	if share>=FULL_SHARE: hit_stop(magic,report,shown)
 
 ## The way from the hand at `from` (`lift` m above its ground) toward the
 ## point `target` aimed at, as high over it as the hand is over its own

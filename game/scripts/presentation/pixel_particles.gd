@@ -182,19 +182,22 @@ func _process(delta: float) -> void:
 		return
 	var camera := get_viewport().get_camera_3d()
 	var basis := camera.global_transform.basis if camera!=null else Basis.IDENTITY
+	# A strong hit's picture holds in co-op (PictureHold): what is out stands
+	# still, what comes out meanwhile shows where it starts.
+	var step := 0.0 if PictureHold.held(self) else delta
 	var k := 0
 	while k<active:
-		_life[k] -= delta
+		_life[k] -= step
 		if _life[k]<=0.0:
 			_kill(k)
 			continue
 		var velocity := _velocity[k]
-		velocity.y -= _gravity[k]*delta
-		velocity *= maxf(0.0,1.0-_drag[k]*delta)
-		var position := _position[k]+velocity*delta
+		velocity.y -= _gravity[k]*step
+		velocity *= maxf(0.0,1.0-_drag[k]*step)
+		var position := _position[k]+velocity*step
 		if not is_nan(_floor[k]) and position.y<=_floor[k] and velocity.y<=0.0:
 			position.y = _floor[k]
-			velocity = _land(k,velocity,delta)
+			velocity = _land(k,velocity,step)
 		_velocity[k] = velocity
 		_position[k] = position
 		# Shrink in whole texels over the last half of the life; a stepped

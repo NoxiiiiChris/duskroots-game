@@ -12,10 +12,11 @@ const PARTICLES := "chunks"
 const PARTICLE_SCALE := 3.0
 
 ## Strikes the ground at `centre` with this spell's blow over `reach` (plus
-## `extra` fields) and throws earth up there.
-func slam(magic: RiftToolMagic, element: String, centre: Vector3, reach: float, extra: Dictionary = {}) -> void:
+## `extra` fields) and throws earth up there; a hit holds the world a beat
+## (hit_stop) as the blow shows: at once, or when `shown` comes.
+func slam(magic: RiftToolMagic, element: String, centre: Vector3, reach: float, extra: Dictionary = {}, shown: Signal = Signal()) -> void:
 	var fields := {"weight":WEIGHT,"ground":true}
 	fields.merge(extra,true)
-	strike(magic,blow(magic,element,centre,reach,fields))
+	hit_stop(magic,strike(magic,blow(magic,element,centre,reach,fields)),shown)
 	burst(magic,centre,element,PARTICLES,PARTICLE_SCALE)
 	shake(magic,centre)

@@ -81,6 +81,8 @@ var _burns: Array[Dictionary] = []
 ## Clips moving along the ground (Glutatem's fire balls, feel pass 2): {sprite,
 ## from, heading, start, reach, travel, power, age}.
 var _flung: Array[Dictionary] = []
+## Whether its clips held their picture last frame (PictureHold).
+var _held := false
 
 ## The one of `world` (made on first use), reading libraries through
 ## `frame_loader`; null without a world.
@@ -133,16 +135,31 @@ func _exit_tree() -> void:
 	for burn: Dictionary in _burns.duplicate(): _end_burn(burn)
 
 func _process(delta: float) -> void:
+	# A strong hit's picture holds in co-op (PictureHold): the clips stand on
+	# their frames and what waits, burns or falls stands still; the bolts it
+	# follows fly on (the game runs on).
+	var step := 0.0 if _hold_picture() else delta
 	for wait: Dictionary in _waiting.duplicate():
-		wait.in = float(wait.in)-delta
+		wait.in = float(wait.in)-step
 		if float(wait.in)>0.0: continue
 		_waiting.erase(wait)
 		start_clip(str(wait.root),str(wait.clip),wait.at,wait.toward,wait.depth,bool(wait.essential),false)
 	if _bolt_trail!=null: _bolt_trail.tick()
 	for burn: Dictionary in _burns.duplicate():
-		burn.left = float(burn.left)-delta
+		burn.left = float(burn.left)-step
 		if float(burn.left)<=0.0 or not is_instance_valid(burn.light): _end_burn(burn)
-	_move_flung(delta)
+	_move_flung(step)
+
+## Whether a strong hit's picture holds now (PictureHold): every clip stands
+## on its frame meanwhile (its sprite does not process) and plays on after.
+func _hold_picture() -> bool:
+	var held := PictureHold.held(self)
+	if held or _held:
+		var mode := Node.PROCESS_MODE_DISABLED if held else Node.PROCESS_MODE_INHERIT
+		for child: Node in get_children():
+			if child is AnimatedSprite3D: child.process_mode = mode
+	_held = held
+	return held
 
 ## The `runtime` table of the loaded library `root` ({} while it is not loaded).
 func runtime_of(root: String) -> Dictionary:

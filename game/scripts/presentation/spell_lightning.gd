@@ -259,6 +259,8 @@ func _setup(element_id: String, lit: bool) -> void:
 	add_child(light)
 
 func _process(delta: float) -> void:
+	# A strong hit's picture holds in co-op (PictureHold).
+	if PictureHold.held(self): return
 	_beat_left -= delta
 	if not crackle:
 		_left -= delta

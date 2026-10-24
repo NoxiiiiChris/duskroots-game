@@ -93,16 +93,18 @@ class ReleaseLog extends Spell:
 
 class LineLog extends LineSpell:
 	var hit: Dictionary = {}
-	func strike(_magic: RiftToolMagic, fields: Dictionary) -> void:
+	func strike(_magic: RiftToolMagic, fields: Dictionary) -> Dictionary:
 		hit = fields
+		return {}
 
 ## Keeps the real preview owner but records a line's visible endpoint.
 class FxLog extends SpellFx:
 	var end: Vector3 = Vector3.ZERO
 	var ground_y: float = NAN
-	func lightning(_from: Vector3, to: Vector3, _element: String, ground: float = NAN) -> void:
+	func lightning(_from: Vector3, to: Vector3, _element: String, ground: float = NAN) -> Signal:
 		end = to
 		ground_y = ground
+		return Signal()
 	func line_smoke(_sprites: SpellSprites, _to: Vector3, _ground: float, _heading: Vector3) -> void:
 		pass
 
