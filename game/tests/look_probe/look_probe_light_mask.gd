@@ -55,13 +55,20 @@ func centre_on(centre: Vector3) -> void:
 func clear() -> void:
 	image.fill(Color8(0,0,0,NEUTRAL))
 
-## The global uniforms that show the mask (or hide it: `on` false).
-func show(on: bool) -> void:
+## The global uniforms that show the mask (or hide it: `on` false). With
+## `keep` the square stays laid while the mask is off (its image cleared to
+## neutral by the caller): the water map (LookProbeWater) lies on the same
+## square, so caustics and mirror twins go on without the mask's light.
+func show(on: bool, keep: bool = false) -> void:
 	if texture==null: texture = ImageTexture.create_from_image(image)
 	else: texture.update(image)
 	LookProbeLook.set_global("light_mask",texture)
-	var rect := Vector4(origin.x,origin.y,1.0/SIZE_METRES,1.0/SIZE_METRES) if on else Vector4.ZERO
-	LookProbeLook.set_global("light_mask_rect",rect)
+	LookProbeLook.set_global("light_mask_rect",rect(origin,on or keep))
+
+## The mask's square for the shaders (x, y the low corner, z, w one over the
+## side), or none (zero: every hook off).
+static func rect(low: Vector2, laid: bool) -> Vector4:
+	return Vector4(low.x,low.y,1.0/SIZE_METRES,1.0/SIZE_METRES) if laid else Vector4.ZERO
 
 ## The window's light through its blinds: every gap between the slats seen
 ## from LAMP_SAMPLES^2 points of the lamp (`lamp_size` m wide) projected

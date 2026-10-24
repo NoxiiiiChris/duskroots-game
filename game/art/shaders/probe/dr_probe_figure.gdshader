@@ -10,9 +10,13 @@ render_mode cull_disabled, depth_prepass_alpha, ambient_light_disabled;
 // normal pass rendered from Blender, tilted from the render camera's
 // elevation to the game's). Without a normal map they light it with the
 // ground normal (dr_lighting_sprite_world). The moon's rim (§16.3 item 10)
-// comes from the directional light when `moon_rim` is on.
+// comes from the directional light when `moon_rim` is on. Without normal
+// maps the rim comes from the frame's silhouette (dr_probe_rim, probe_rim.x):
+// a line of texels on the side facing each light. Under a cloud's shadow
+// the frame's own light dims by `cloud_share` of what the ground loses.
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 #include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_rim.gdshaderinc"
 
 uniform sampler2D sprite_texture : source_color, filter_nearest;
 uniform sampler2D normal_texture : filter_nearest;
@@ -29,6 +33,7 @@ uniform float rim = 0.6;
 uniform float rim_width = 0.4;
 uniform bool moon_rim = true;
 uniform float moon_rim_share = 0.5;
+uniform float cloud_share = 0.0;
 varying vec3 shape_normal;
 // The glint's share of the GGX highlight (it is added without the albedo).
 const float GLINT_SCALE = 0.25;
@@ -58,7 +63,7 @@ void fragment() {
 	float order = (DISSOLVE_ORDER[texel.x & 3][texel.y & 3] + 0.5) / 16.0;
 	ALPHA = c.a * COLOR.a * step(dissolve, order);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	EMISSION = colour;
+	EMISSION = colour * mix(1.0, dr_probe_cloud_light(NODE_POSITION_WORLD.xz), cloud_share);
 	ALBEDO = colour * diffuse_share;
 	ROUGHNESS = glint_roughness;
 	vec3 ground = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
@@ -76,6 +81,7 @@ void fragment() {
 
 void light() {
 	float att = dr_probe_attenuation(ATTENUATION, LIGHT_IS_DIRECTIONAL, MODEL_MATRIX[3].xz);
+	if (probe_rim.x > 0.0) SPECULAR_LIGHT += dr_probe_rim(probe_rim.x, dr_probe_rim_edge(sprite_texture, UV, vec2(textureSize(sprite_texture, 0)), false, LIGHT), LIGHT_COLOR, att, LIGHT_IS_DIRECTIONAL);
 	float edge = smoothstep(1.0 - rim_width, 1.0, 1.0 - clamp(dot(shape_normal, VIEW), 0.0, 1.0));
 	float toward = clamp(dot(shape_normal, LIGHT), 0.0, 1.0);
 	if (LIGHT_IS_DIRECTIONAL) {

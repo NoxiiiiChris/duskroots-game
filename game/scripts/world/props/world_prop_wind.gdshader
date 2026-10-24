@@ -3,6 +3,7 @@ render_mode cull_disabled, depth_draw_opaque;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/wind_gusts.gdshaderinc"
 #include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_sprite.gdshaderinc"
 // Upright (Y-billboard) pixel-art prop with wind sway. Geometry never bends:
 // each texel row is shifted by a whole number of texels, more towards the
 // top (trunks stay planted), on stepped time, so the sprite keeps crisp
@@ -89,6 +90,10 @@ uniform float shake_hz = 5.0;
 uniform float shake_px = 4.0;
 uniform float stiff_share = 0.3;
 uniform bool mirrored = false;
+// Look probe (visual-finish.md §16.11): 1 on stone props, whose grey texels
+// glint when wet, 2 on crystal props, which glitter all over
+// (dr_probe_sprite.gdshaderinc); 0 everywhere else.
+uniform float probe_stone = 0.0;
 // Yaw of the (fixed) game camera, CardinalFacing.SCREEN_YAW. The quad faces
 // this yaw in EVERY pass: a view-derived billboard would turn toward the sun
 // in the shadow pass and shade half of its own visible sprite.
@@ -119,6 +124,8 @@ varying vec3 lit_normal;
 varying vec3 right_axis;
 varying vec3 facing_axis;
 varying float local_height;
+// The look probe's texel (UV, glint share, glint kind) for light().
+varying vec4 probe_texel;
 
 void vertex() {
 	vec3 right = vec3(cos(view_yaw), 0.0, -sin(view_yaw));
@@ -176,7 +183,9 @@ void fragment() {
 	vec4 texel = texture(albedo_tex, texel_uv);
 	if (texel.a < 0.5) discard;
 	ALBEDO = texel.rgb;
-	if (has_crystal && texture(crystal_tex, texel_uv).r > 0.5) {
+	bool crystal = has_crystal && texture(crystal_tex, texel_uv).r > 0.5;
+	probe_texel = vec4(texel_uv, dr_probe_texel_glint(texel.rgb, crystal, probe_stone), dr_probe_texel_facet(crystal, probe_stone));
+	if (crystal) {
 		float grey = dot(texel.rgb, vec3(0.3, 0.59, 0.11));
 		ALBEDO = crystal_tint * (0.35 + 1.1 * grey);
 		EMISSION = crystal_tint * grey * crystal_glow;
@@ -274,4 +283,6 @@ void light() {
 	// mask at the prop's foot; the same light while its switches are off.
 	attenuation = dr_probe_attenuation(attenuation, LIGHT_IS_DIRECTIONAL, MODEL_MATRIX[3].xz);
 	DIFFUSE_LIGHT += ndl * attenuation * LIGHT_COLOR / PI;
+	// The rim, the glints and the water's thrown-back light; nothing while off.
+	DR_PROBE_SPRITE_LIGHT(albedo_tex, probe_texel, vec2(tex_width, tex_height), mirrored, attenuation)
 }

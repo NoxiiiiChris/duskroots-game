@@ -6,18 +6,26 @@ extends SceneTree
 ## size (default 2940x1837, the step High there) and saved per shot. A small
 ## window stays on top (a covered window stops drawing on macOS).
 ## Shots (user 2026-10-18): scene 1 dusk (the blue hour), night, rain (night
-## with rain) and day (the leaf dapples), variants LookProbeLook; scene 2
-## wide, lava and crystals (LookProbeCave.SHOTS, each its own focus and
-## zoom), variants LookProbeCaveLook. "today" is the game as it stands.
+## with rain) and day (the leaf dapples), and since 2026-10-23 the shore at
+## dusk and at night (the mirror twins) and the storm by day and at night
+## (LookProbeLook.SHOTS, some with their own focus and zoom), variants
+## LookProbeLook; scene 2 wide, lava and crystals (LookProbeCave.SHOTS, each
+## its own focus and zoom), variants LookProbeCaveLook. "today" is the game
+## as it stands. Stills stand on the probe's pinned clocks; --frames=<n>
+## lets them run and saves n frames per shot and variant (run Godot with
+## --fixed-fps <fps> for an even clock).
 ## Usage: Godot --path game --script res://tests/capture_look_probe.gd --
 ##   [--scene=cave] [--shots=dusk,night,rain,day] [--variants=today,probe]
 ##   [--tag=<name>] [--size=2940x1837] [--zoom=21] [--pan=<frames>]
 ##   [--plan=night:today,probe;dusk:probe] (each shot its own variants)
+##   [--frames=<n>] [--from=<s>] (a sequence from the clocks' time s)
 ## Writes artifacts/look-probe/<tag>/<shot>_<variant>.png; with --pan the
 ## camera also glides PAN_METRES to the right over that many frames, saved
 ## as <shot>_<variant>_pan/frame_NNN.png (the shimmer A/B 1 is about).
 
 const SHOTS: Array[String] = ["dusk","night","rain","day"]
+## A still's clocks (clouds, caustics: s; the storm keeps its variant's moment).
+const STILL_TIME := 0.0
 const PICTURE := Vector2i(2940,1837)
 const WINDOW := Vector2i(480,300)
 const ZOOM := 21.0
@@ -39,7 +47,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var in_cave := OS.get_cmdline_user_args().has("--scene=cave")
-	var known: Array = LookProbeCave.SHOTS.keys() if in_cave else SHOTS
+	var known: Array = LookProbeCave.SHOTS.keys() if in_cave else LookProbeLook.SHOTS.keys()
 	var shots: Array[String] = []
 	shots.assign(known)
 	var variants: Array[String] = VARIANTS.duplicate()
@@ -48,6 +56,8 @@ func run() -> void:
 	var zoom := ZOOM
 	var zoomed := false
 	var pan := 0
+	var frames := 0
+	var from := 0.0
 	var plan := {}
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--shots="):
@@ -64,6 +74,8 @@ func run() -> void:
 			zoom = float(argument.trim_prefix("--zoom="))
 			zoomed = true
 		elif argument.begins_with("--pan="): pan = int(argument.trim_prefix("--pan="))
+		elif argument.begins_with("--frames="): frames = int(argument.trim_prefix("--frames="))
+		elif argument.begins_with("--from="): from = float(argument.trim_prefix("--from="))
 		elif argument.begins_with("--plan="):
 			# shot:variant,variant;shot:variant,... (each shot its own variants)
 			plan.clear()
@@ -87,12 +99,14 @@ func run() -> void:
 	if plan.is_empty():
 		for shot: String in shots: plan[shot] = variants
 	for shot: String in plan:
-		var centre := LookProbeCave.focus(shot) if in_cave else LookProbeStage.CENTRE
-		var shot_zoom := zoom if zoomed or not in_cave else float(LookProbeCave.SHOTS[shot]["zoom"])
+		var centre := LookProbeCave.focus(shot) if in_cave else LookProbeLook.focus(shot)
+		var own_zoom := float(LookProbeCave.SHOTS[shot]["zoom"]) if in_cave else LookProbeLook.zoom(shot)
+		var shot_zoom := zoom if zoomed or own_zoom<=0.0 else own_zoom
 		for name: String in plan[shot]:
 			app.focus = centre
 			app.place_camera()
 			app.camera.size = shot_zoom
+			_pin(in_cave,STILL_TIME,false)
 			view.apply(picture,cave_look.apply(shot,name) if in_cave else look.apply(shot,name))
 			for i in range(SETTLE_FRAMES):
 				_follow_camera()
@@ -102,7 +116,26 @@ func run() -> void:
 			picture.get_texture().get_image().save_png(path)
 			print("Captured ",path)
 			if pan>0: await _pan("%s/%s_%s_pan" % [directory,shot,name],pan,centre)
+			if frames>0: await _sequence("%s/%s_%s_frames" % [directory,shot,name],frames,in_cave,from)
 	quit(0)
+
+## Pins the probe's clocks at `time` (or lets them run from it).
+func _pin(in_cave: bool, time: float, running: bool) -> void:
+	if in_cave: cave_look.pin(time,running)
+	else: look.pin(time,running)
+
+## `count` frames of the running clocks from `from` s, saved as
+## frame_NNN.png (the storm's timeline, the clouds, the caustics, the gusts).
+func _sequence(directory: String, count: int, in_cave: bool, from: float) -> void:
+	DirAccess.make_dir_recursive_absolute(directory)
+	_pin(in_cave,from,true)
+	for i in range(count):
+		_follow_camera()
+		await process_frame
+		await RenderingServer.frame_post_draw
+		picture.get_texture().get_image().save_png("%s/frame_%03d.png" % [directory,i])
+	_pin(in_cave,STILL_TIME,false)
+	print("Captured frames ",directory)
 
 func _build_forest(tag: String) -> void:
 	stage = LookProbeStage.new()

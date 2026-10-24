@@ -8,6 +8,7 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
 #include "res://scripts/world/terrain_pool_outline.gdshaderinc"
 #include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
 #include "res://art/shaders/probe/dr_probe_wet.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_water.gdshaderinc"
 // Still water (A4.8; user 2026-10-01: clear, no blotches but its bed's,
 // with normal and height maps; 2026-10-04: one water everywhere): lakes,
 // the pools of the water model, flood water, and as flat decals the ponds
@@ -62,9 +63,11 @@ void fragment() {
 	vec3 color = water_surface(px, at, water_carried(dir, speed, t), depth, t, alpha, bright);
 	water_streaks(at, dir, speed, bin, t, color, alpha);
 	water_shore(shore, true, color, alpha, bright);
-	// Look probe (visual-finish.md §16.11): rain rings and the pooled
-	// lights' soft streaks on the water; nothing while its switches are off.
+	// Look probe (visual-finish.md §16.11): rain rings, the sky mirror, the
+	// gusts and the pooled lights' soft streaks on the water; nothing while
+	// its switches are off.
 	color = mix(color, glint_color, dr_probe_rain_rings(at, TIME) * RING_GLINT);
+	vec3 probe_sky_light = dr_probe_water(color, alpha, at, t, INV_VIEW_MATRIX, TIME);
 	ALBEDO = color;
 	ALPHA = alpha;
 	if (bright) EMISSION = color * shimmer * night_factor;
@@ -72,7 +75,7 @@ void fragment() {
 	EMISSION += cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.2;
-	EMISSION += dr_probe_mirror_streaks(world_pos, VIEW_MATRIX);
+	EMISSION += dr_probe_mirror_streaks(world_pos, VIEW_MATRIX) + probe_sky_light;
 }
 
 void light() {

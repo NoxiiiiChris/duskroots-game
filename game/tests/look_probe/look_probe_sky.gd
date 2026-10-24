@@ -21,6 +21,13 @@ const KEYS := {
 		"ambient":Color("41558f"),"ambient_energy":0.42,"background":Color("080d20"),"night":1.0,"lamps":1.0},
 	"rain":{"light":Color("8ea2cc"),"energy":0.12,"pitch":-42.0,"yaw":180.0,
 		"ambient":Color("3c4c7c"),"ambient_energy":0.4,"background":Color("070b18"),"night":1.0,"lamps":1.0},
+	# The thunderstorm (§16.5 W2, user 2026-10-23: by day and at night): the
+	# light drops and shifts to slate and green-grey, the background darkens,
+	# never black (the readability floor of the night).
+	"storm_day":{"light":Color("b8c4c0"),"energy":0.3,"pitch":-55.0,"yaw":-90.0,
+		"ambient":Color("5c6966"),"ambient_energy":0.55,"background":Color("3a4442"),"night":0.3,"lamps":0.6},
+	"storm_night":{"light":Color("8a9cc0"),"energy":0.08,"pitch":-42.0,"yaw":180.0,
+		"ambient":Color("2f3a52"),"ambient_energy":0.38,"background":Color("05080f"),"night":1.0,"lamps":1.0},
 	# Underground (scene 2): App.apply_atmosphere's cave (A4.8, user
 	# 2026-10-09): near black, the sun gone, night for every glow. Its
 	# CAVE_* values; LookProbeCaveLook passes the App's own on top.

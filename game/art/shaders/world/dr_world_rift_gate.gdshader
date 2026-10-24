@@ -13,6 +13,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 //           (hard rifts)
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://scripts/world/terrain_texel.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_glint.gdshaderinc"
 
 // Centre (world), the tear's long axis and its projection axis (unit), half
 // length and half width (m), the seed of its zigzag.
@@ -123,6 +124,10 @@ void fragment() {
 	// Risers and rock faces under a lying rift carry the tear, not its glow.
 	bool steep = facing.y < steep_below;
 	vec4 result = vec4(0.0);
+	// The tear's opening below its bright rim and its texel on the rift's
+	// plane (the look probe's sparkle).
+	bool core = false;
+	vec2 spark = px;
 	// One pass of a loop, so a finished fragment leaves it with break.
 	for (int once = 0; once < 1; once++) {
 		vec3 normal = rift_normal;
@@ -157,6 +162,8 @@ void fragment() {
 		if (inside < rim_texels * texel) color = rim_color;
 		else if (inside < (rim_texels + light_texels) * texel) color = light_color;
 		else {
+			core = true;
+			spark = floor(q * TERRAIN_TEXELS);
 			// The view ray below the rift's plane: per metre of depth it moves
 			// this far in the plane.
 			float sink = max(-dot(VIEW_DIRECTION, normal), 0.2);
@@ -171,6 +178,9 @@ void fragment() {
 		result = vec4(color, 1.0);
 	}
 	if (result.a <= 0.0) discard;
+	// Look probe (visual-finish.md §16.6 R5, §16.11): stepped sparkles in
+	// the tear's opening; nothing while its switch is off.
+	if (core && probe_glint.w > 0.0) result.rgb = mix(result.rgb, rim_color * (1.0 + probe_glint.w), dr_probe_sparkle(spark, TIME));
 	ALBEDO = result.rgb;
 	ALPHA = result.a;
 }

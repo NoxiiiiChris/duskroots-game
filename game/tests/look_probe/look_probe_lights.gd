@@ -26,6 +26,8 @@ var pane_material: ShaderMaterial
 ## The lights the pool keeps: position, colour, energy, range (rain
 ## streaks, shadow twins).
 var pooled: Array[Dictionary] = []
+## Further world lights the pool picks among (the storm's strike light).
+var extra: Array[OmniLight3D] = []
 
 func setup(probe_stage: LookProbeStage) -> void:
 	stage = probe_stage
@@ -136,7 +138,12 @@ func _environment() -> Environment:
 ## The pool: the figure's light first, then the lights nearest the focus.
 func _pool() -> void:
 	var world: Array[OmniLight3D] = [stage.lantern_light,window_light]
+	world.append_array(extra)
 	pooled = pool(stage.player.glow.light,world,LookProbeStage.CENTRE)
+
+## The pool laid again with the lights as they shine now (a strike's burst).
+func repool() -> void:
+	_pool()
 
 ## One light pool under the engine's 8 omni lights per mesh (§16.11): `first`
 ## (the figure's light), then the lights of `world` nearest `focus`; those

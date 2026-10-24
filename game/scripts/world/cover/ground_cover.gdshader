@@ -5,6 +5,7 @@ render_mode cull_disabled;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
 #include "res://scripts/world/wind_gusts.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
 // Standing ground cover (user 2026-09-28): upright pixel tufts that
 // everything standing in the grass really stands in (depth-correct: tufts in
 // front of a foot cover it). Each instance is one tuft facing the screen,
@@ -182,4 +183,14 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	// Look probe (visual-finish.md §16.11): the light mask's pattern at the
+	// root; nothing while its switches are off.
+	EMISSION += dr_probe_mask_emission(ALBEDO, root.xz);
+}
+
+void light() {
+	// Look probe (visual-finish.md §16.11): the engine's own light while the
+	// probe is off; its soft islands, clouds and caustics at the root while
+	// it is on.
+	DR_PROBE_LIGHT(root.xz, 0.0, false)
 }

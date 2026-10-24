@@ -256,6 +256,7 @@ static func figure_caster(figure: CharacterBody3D) -> Dictionary:
 	var frame := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame)
 	var caster := _caster(figure.global_position,frame,visual.pixel_size,visual.pixel_size,_figure_anchor(visual,frame))
 	caster["radius_m"] = FIGURE_REACH
+	caster["figure"] = true
 	return caster
 
 ## A catalogue prop standing at `node` as a shadow twins' caster.
@@ -266,6 +267,8 @@ static func prop_caster(node: Node3D, prop: Dictionary, flip: bool) -> Dictionar
 		caster["anchor_uv"] = Vector2(1.0-anchor.x,anchor.y)
 	caster["flip"] = flip
 	caster["radius_m"] = maxf(float(prop.get("collision_radius",0.0)),float(caster.size_m.x)*0.5)
+	var sprite := node.get_child(0) as GeometryInstance3D
+	if sprite!=null: caster["material"] = sprite.material_override
 	return caster
 
 ## The figure's feet in its frame (pixels): AssetCatalog.apply_pivot's

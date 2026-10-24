@@ -20,17 +20,23 @@ var today_layers := 1
 var material: ShaderMaterial
 var _normals := {}
 
+## A creature's sprite depth radius when it has none of its own (m).
+const CREATURE_DEPTH_RADIUS := 0.35
+
 func setup(figure: CharacterBody3D) -> void:
 	player = figure
 	today = player.visual.material_override
 	today_layers = player.visual.layers
 	material = ShaderMaterial.new()
 	material.shader = FIGURE_SHADER
-	material.set_shader_parameter("depth_radius",player.SPRITE_DEPTH_RADIUS)
+	var depth_radius: Variant = player.get("SPRITE_DEPTH_RADIUS")
+	material.set_shader_parameter("depth_radius",float(depth_radius) if depth_radius!=null else CREATURE_DEPTH_RADIUS)
 
 func apply(look: Dictionary) -> void:
 	var visual: AnimatedSprite3D = player.visual
-	var rift: OmniLight3D = player.glow.light
+	# A creature (scene 2's Glimmfalter) has no rift light of its own.
+	var glow: Variant = player.get("glow")
+	var rift: OmniLight3D = (glow as PlayerGlow).light if glow is PlayerGlow else null
 	var probe := str(look.figure)=="probe"
 	visual.layers = OWN_LAYER if probe else today_layers
 	if rift!=null: rift.light_cull_mask = (rift.light_cull_mask & ~OWN_LAYER) if probe else (rift.light_cull_mask | OWN_LAYER)
@@ -49,6 +55,7 @@ func apply(look: Dictionary) -> void:
 	material.set_shader_parameter("rim_width",float(look.figure_rim_width))
 	material.set_shader_parameter("moon_rim",bool(look.figure_moon_rim))
 	material.set_shader_parameter("diffuse_share",float(look.figure_diffuse))
+	material.set_shader_parameter("cloud_share",float(look.get("cloud_figure",0.0)))
 	visual.material_override = material
 
 ## The normal frame of `clip` ("idle_south") at `index`, or null.

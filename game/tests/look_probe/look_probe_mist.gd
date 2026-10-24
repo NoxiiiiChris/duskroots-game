@@ -10,6 +10,9 @@ const MIST_SHADER := preload("res://art/shaders/probe/dr_probe_mist.gdshader")
 const LAYERS := [Vector3(0.06,1.0,1.0),Vector3(0.3,0.7,0.8),Vector3(0.62,0.45,0.6)]
 ## The planes' side (m) round the focus.
 const SIDE := 46.0
+## The mist's own drift (m/s, dr_probe_mist.gdshader's), while the probe's
+## shared wind is off.
+const TODAY_DRIFT := Vector2(0.06,0.025)
 
 var planes: Array[MeshInstance3D] = []
 

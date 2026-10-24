@@ -35,6 +35,18 @@ const LAVA_LEVEL := -1
 const LAVA_AT := Vector2(5.5,-2.0)
 const LAVA_RADIUS := 3.0
 const ASH_RADIUS := 6.0
+## A pool of water by the upper left wall and a frozen pool before the
+## crystals (user 2026-10-23: caustics on the walls, a dimmer mirror on ice):
+## their places (screen), radii (m), the level of their surfaces and of
+## their beds.
+const WATER_AT := Vector2(-9.6,-3.4)
+const WATER_RADIUS := 2.8
+const ICE_AT := Vector2(-7.4,2.1)
+const ICE_RADIUS := 2.2
+const POOL_LEVEL := -1
+const POOL_BED_LEVEL := -3
+## The pools' surface (m).
+const POOL_HEIGHT := float(POOL_LEVEL)*0.25
 ## Where things stand (screen metres right and down of the centre).
 const FIGURE_AT := Vector2(2.6,-0.2)
 const MOTHS_AT := Vector2(-7.4,-0.6)
@@ -96,10 +108,13 @@ const MOTH_ROLE := "look_probe"
 ## Shots (user 2026-10-18): the whole hall at today's zoom, and close at the
 ## lava's shore and at the crystals (the game's nearest zoom): the focus
 ## (screen place) and the camera's size (m).
+## Since 2026-10-23 also close at the pools by the crystals, with the
+## figure on the frozen pool's far rim (its mirror on the ice).
 const SHOTS := {
 	"wide":{"at":Vector2(0.0,0.0),"zoom":21.0},
 	"lava":{"at":Vector2(3.4,-1.0),"zoom":14.5},
 	"crystals":{"at":Vector2(-7.2,-0.4),"zoom":14.5},
+	"pools":{"at":Vector2(-8.0,-0.8),"zoom":14.5,"figure_at":Vector2(-7.6,0.75)},
 }
 
 var cells := {}
@@ -169,6 +184,8 @@ func _cells() -> Dictionary:
 	var result := {}
 	var side := CHUNKS*8
 	var pool := ground_at(LAVA_AT)
+	var water_at := ground_at(WATER_AT)
+	var ice_at := ground_at(ICE_AT)
 	for y in range(side):
 		for x in range(side):
 			var centre := (Vector2(x,y)+Vector2(0.5,0.5))*CELL_METRES
@@ -181,6 +198,11 @@ func _cells() -> Dictionary:
 					cell["level"] = PIT_LEVEL
 					# Biome map B: a cell holding lava; the ash beside it cracks densely.
 					cell["lava"] = true
+				# The pools as small lakes (a frost cave's are ice).
+				if centre.distance_to(Vector2(water_at.x,water_at.z))<WATER_RADIUS:
+					cell = {"level":POOL_BED_LEVEL,"kind":"water_shallow","biome":"water","water":POOL_LEVEL,"climate":"stone","frost":0.0}
+				elif centre.distance_to(Vector2(ice_at.x,ice_at.z))<ICE_RADIUS:
+					cell = {"level":POOL_BED_LEVEL,"kind":"ice","biome":"ice","water":POOL_LEVEL,"climate":"snow","frost":1.0}
 			result[Vector2i(x,y)] = cell
 	return result
 

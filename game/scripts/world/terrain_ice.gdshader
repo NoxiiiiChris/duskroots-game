@@ -5,6 +5,8 @@ render_mode cull_disabled, specular_schlick_ggx;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/terrain_shore.gdshaderinc"
 #include "res://scripts/world/terrain_pool_outline.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
+#include "res://art/shaders/probe/dr_probe_glint.gdshaderinc"
 // Pixel-art ice for frozen lakes (snow biome), on the lake water's rounded
 // shoreline: a snow-dusted rim and pale ice along the bank (the mesh's
 // shore distance, exact near the shore), blue ice further out and clear
@@ -32,6 +34,10 @@ uniform float pale_metres = 0.6;
 uniform float pale_blend = 0.3;
 uniform float deep_metres = 3.6;
 uniform float deep_blend = 2.4;
+
+// The ice's gloss (the light() body passes its SPECULAR on).
+const float ICE_ROUGHNESS = 0.35;
+const float ICE_SPECULAR = 0.45;
 
 varying vec3 world_pos;
 // Distance to the contoured shoreline (metres, from the mesh; 2 = open ice).
@@ -74,6 +80,14 @@ void fragment() {
 	ALBEDO = color;
 	// Seen ice keeps the floor's cold memory grey (A4.8 cave waters).
 	EMISSION = cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
-	ROUGHNESS = 0.35;
-	SPECULAR = 0.45;
+	ROUGHNESS = ICE_ROUGHNESS;
+	SPECULAR = ICE_SPECULAR;
+}
+
+void light() {
+	// Look probe (visual-finish.md §16.11): the engine's own light while the
+	// probe is off; its soft islands, clouds and caustics, and the ice's
+	// stepped glints (R5) while it is on.
+	DR_PROBE_LIGHT(world_pos.xz, ICE_SPECULAR, false)
+	if (probe_glint.z > 0.0) SPECULAR_LIGHT += LIGHT_COLOR * dr_att * probe_glint.z * dr_probe_glint(floor(world_pos.xz * px_per_metre), NORMAL, LIGHT, VIEW, TIME, 1.0);
 }
