@@ -170,7 +170,7 @@ func _sheltered_here() -> bool:
 	var world_here := app.world_root as GeneratedWorld
 	if world_here==null: return true
 	var feet: Vector3 = app.player.global_position
-	return world_here.ground.roofed(feet) or (world_here.builds!=null and world_here.builds.near_light(feet))
+	return world_here.ground.roofed(feet) or world_here.near_built_light(feet)
 
 func _physics_process(delta: float) -> void:
 	if app==null or app.player==null or world==null:

@@ -220,7 +220,7 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	if hit.is_empty(): return null
 	# A Hohlspinne's dark site lit by a built light stays empty while it stands
 	# (its planned site: the plan keeps it out of the cave's own lights).
-	if planned and kind==Hohlspinne.KIND and world.builds.near_light(Vector3(spawn.x,hit.position.y,spawn.z)): return null
+	if planned and kind==Hohlspinne.KIND and world.near_built_light(Vector3(spawn.x,hit.position.y,spawn.z)): return null
 	var mob: FragmentMob
 	match kind:
 		"glutkaefer":
@@ -266,7 +266,7 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	mob.name = kind.capitalize()+"_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
 	mob.configure(record,director.player,director.ground,int(spawn.rng),hit.position,size)
 	if str(rule.faction)=="hostile":
-		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.builds.near_light(point) or CaveSpawns.in_arrival(world.cave,point)
+		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.near_built_light(point) or CaveSpawns.in_arrival(world.cave,point)
 	elif planned: mob.avoid = func(point: Vector3) -> bool: return CaveSpawns.in_arrival(world.cave,point)
 	# Placed before it comes into the world (ActorContact.enter): its first
 	# state reads its place, and its physics body is registered there.
