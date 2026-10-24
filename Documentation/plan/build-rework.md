@@ -153,7 +153,8 @@ Over the ~600-line rule: `structure_authority.gd` 657,
 `presentation/mode_wheel_hud.gd` 592, `generated_world.gd` 591.
 
 BUILT: package 1 moved piece placement into `StructurePieceOps` and the column
-materials into `TerrainMatter` (485 and 478 lines on 2026-10-24).
+materials into `TerrainMatter`; on 2026-10-24 `structure_authority.gd` has 514
+lines and `terrain_edit_authority.gd` 478.
 `generated_world.gd` is at 606 since package 5c (the structures' admission,
 §2.9), a due split; `rift_tool.gd` and `mode_wheel_hud.gd` are split with
 package 6.
