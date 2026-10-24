@@ -43,7 +43,7 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## Next
 
-A4.9 (rest of the magic and ash biomes, mockups first), the movement package (swim, pull-up, glide) after A4.8,
+A4.9 (rest of the magic and ash biomes, mockups first), the movement package (swim, pull-up, glide) after A4.8, world matter W6 after the build rework and before A5 (real sand/snow/ash mass, livelier water; concept and user answers `plan/world-matter.md`),
 then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Open points

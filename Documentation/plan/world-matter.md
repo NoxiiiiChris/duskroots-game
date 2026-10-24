@@ -602,7 +602,9 @@ its curve re-based on its current level.
   state too.
 
 The "unconnected" reactions are a model bug, fixed in W2 with regression
-tests; the transient only shows what the model decided.
+tests (in `main` since 2026-10-23, `4f45f1db1`: only a change that reaches
+the water diverts it, `TerrainWaterReach`); the transient only shows what
+the model decided.
 
 ## 8. Saving and world compatibility
 
@@ -686,7 +688,11 @@ tests; the transient only shows what the model decided.
   `GRAIN_BUDGET` (192 per group) against the shared pool. The layer's
   thickness change plays with them as a per-chunk mask (before/after, like
   the water fill) in stepped frames (12 fps); a sand step changes at the
-  commit at once with a slump burst (stepped look, no tween).
+  commit at once with a slump burst (stepped look, no tween). Dust that
+  drifts with the air reads the one shared wind (`WorldWind`, the shader
+  globals `world_wind_dir` and `world_gust`, in `main` since 2026-10-24)
+  and keeps no wind of its own and no gust uniform (guarded by
+  `test_world_wind.gd`).
 - **Prints and sinking** read the real thickness: an actor sinks by
   `min(thickness, today's cap)`; prints stay the client-side trail that
   drifts shut (G1: walking moves no mass). All mobs share it (the mob
