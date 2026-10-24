@@ -2,8 +2,8 @@ class_name SpellSprites
 extends Node3D
 ## The spells' effect clips in the world (spells v1, package 3:
 ## Documentation/plan/spells.md §5, docs/pipeline/README.md "Spell effects"):
-## a bolt's launch burst at the hand, the puffs of its trail set down along
-## its way, its half-transparent aura just behind the core, its impact and
+## a bolt's launch burst at the hand, the sparks set down along its way,
+## its half-transparent aura just behind the core, its impact and
 ## ground mark where it breaks, and Erdstoß's spike clusters. Each is a clip
 ## of a creature-format library (FragmentMob's frames, asked for ahead
 ## through CreatureFrameLoader by the spell's kind) played once on a pooled
@@ -121,9 +121,8 @@ func play(root: String, clip: String, at: Vector3, toward: Vector3, depth: Depth
 	return start_clip(root,clip,at,toward,depth,essential,false)!=null
 
 ## Sends `bolt` off (just fired along `heading`, its look the library
-## `root`) and follows it until it breaks: its launch burst where it leaves
-## the hand, its aura just behind the core, a puff of its trail every
-## trail_step_m of its way, the forms in turn (user 2026-10-17), and where it
+## `root`) and follows it until it breaks (BoltTrailFx): its launch burst,
+## its aura just behind the core, its sparks along the way, and where it
 ## breaks the impact and mark of the library `impact_root` on the ground
 ## below, when the ground lies near (over a gorge only its particles show).
 func follow(bolt: MobProjectile, root: String, impact_root: String, heading: Vector3) -> void:

@@ -10,9 +10,12 @@ extends SceneTree
 ##    its export throws nothing before any query; forms by the target's index;
 ##    the thrower's element and tint only where the spec takes them;
 ##  - a creature throws only what its kind names;
-##  - the spell's bolt (element_bolt): one export per known element, a level
-##    flight that asks no ground, hits creatures, pooled, with light and its
-##    element's trail.
+##  - the spell's bolt (element_bolt): one export per known element (bolt
+##    v2), a level flight that asks no ground, hits creatures, pooled, with
+##    light and its element's trail;
+##  - the bolt stands on its export's pivot (look anchor "pivot", bolt v2
+##    step 3), after its first launch and a pooled relaunch in another
+##    element; a mob's thing flung keeps the fixed anchor.
 ## Headless: Godot --headless --path game --script res://tests/test_projectile_spec.gd
 
 class StubWorld extends GeneratedWorld:
@@ -70,7 +73,8 @@ func _bolt() -> void:
 		"element bolt: one export per element, a level flight with no ground query, hits creatures, pooled")
 	if bolt==null: return
 	for element_id: String in Entity.all_elements():
-		check(bolt.root_for(element_id)=="res://assets/runtime/spells/bolt_%s/v1/" % element_id and bolt.available_for(element_id),"element bolt: the export of %s" % element_id)
+		check(bolt.root_for(element_id)=="res://assets/runtime/spells/bolt_%s/v2/" % element_id and bolt.available_for(element_id),"element bolt: the export of %s" % element_id)
+	check(bolt.anchor_pivot and not ProjectileSpec.of("ice_shard").anchor_pivot,"element bolt: its look stands on its export's pivot, a mob's does not")
 	check(not bolt.available() and not bolt.available_for("") and not bolt.available_for("no_such_element"),"element bolt: no export without a known element")
 	check(bolt.trail_for("flame")=="embers" and bolt.trail_for("frost")=="rime" and bolt.trail_for("no_such_element")=="sparkle","element bolt: its trail per element, sparkle for the rest")
 	var flame := RiftFx.style("flame")
@@ -85,7 +89,8 @@ func _bolt() -> void:
 	check(not ProjectileSpec.new()._read(arc_without,"element_bolt").is_empty(),"an arc with no ground query is refused")
 	for broken: Array in [["hits","everyone"],["hits","player"],["pooled","false"],["light",{"range":-1.0,"energy":0.9}],["light",{"range":2.4}],
 			["trail",{"particle":{"flame":"embers"},"every":0.04,"colours":"element_style"}],["trail",{"particle":{"flame":"no_such_particle","fallback":"sparkle"},"every":0.04,"colours":"element_style"}],
-			["trail",{"particle":{"fallback":"sparkle"},"every":0.04,"colours":"element_stlye"}]]:
+			["trail",{"particle":{"fallback":"sparkle"},"every":0.04,"colours":"element_stlye"}],["look",{"shading":"unlit","depth_radius":0.0,"anchor":"middle"}],
+			["look",{"shading":ProjectileSpec.EXPORT_GLOW,"channel":"fx","anchor":ProjectileSpec.ANCHOR_PIVOT}]]:
 		var wrong := good.duplicate(true)
 		wrong[broken[0]] = broken[1]
 		check(not ProjectileSpec.new()._read(wrong,"element_bolt").is_empty(),"a bolt with %s %s is refused" % [str(broken[0]),str(broken[1])])
@@ -217,9 +222,36 @@ func _throwing() -> void:
 	await process_frame
 	await process_frame
 
+## A look's anchor: the bolt's at its export's pivot, a mob's thing at the
+## fixed one.
+func _anchors() -> void:
+	var parent := Node3D.new()
+	root.add_child(parent)
+	var by := Node3D.new()
+	parent.add_child(by)
+	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
+	parent.add_child(bolt)
+	for element_id: String in ["flame","frost"]:
+		bolt.fly(BoltSpell.launch_for(SpellBook.spec("element_bolt"),by,Vector3.UP,Vector3.RIGHT,element_id))
+		bolt.set_physics_process(false)
+		var data: Dictionary = Creature.library_of(BoltSpell.root_of(element_id)).data
+		var pivot := Vector2(float(data.pivot[0]),float(data.pivot[1]))
+		check(bolt.visual!=null and bolt.visual.visible and bolt.visual.offset==Vector2(-pivot.x,-(float(data.frame_size[1])-pivot.y)),
+			"the %s bolt stands on its export's pivot (%s)" % [element_id,str(bolt.visual.offset if bolt.visual!=null else Vector2.INF)])
+	var targets: Array[Vector3] = [Vector3(2,0,2)]
+	var world := StubWorld.new()
+	var shards := Flinging.throw(parent,world,ProjectileLaunch.make("ice_shard",by,Vector3.UP,targets,1.0,[],"eisschnepfe",1.0))
+	var canvas: Array = Creature.library_of(ProjectileSpec.of("ice_shard").root).data.frame_size if not shards.is_empty() else [0,0]
+	check(shards.size()==1 and shards[0].visual.offset==Vector2(-MobProjectile.ANCHOR.x,-(float(canvas[1])-MobProjectile.ANCHOR.y)),
+		"a mob's thing flung keeps the fixed anchor")
+	parent.queue_free()
+	world.free()
+	await process_frame
+
 func run() -> void:
 	_specs()
 	_bolt()
+	await _anchors()
 	_ground_flight()
 	_kinds()
 	await _throwing()

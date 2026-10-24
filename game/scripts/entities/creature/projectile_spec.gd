@@ -14,6 +14,10 @@ const SHADINGS := {"crack":CreatureLookProfile.Shading.CRACK,"ramp":CreatureLook
 ## The look of its export's own figure (CreatureLookProfile.layered, a
 ## channel of a layered export: an Elemental's splinter in its glow).
 const EXPORT_GLOW := "glow"
+## A look's anchor at its export's pivot (library.json) instead of the fixed
+## flung anchor (MobProjectile.ANCHOR): a spell's bolt v2, whose canvas and
+## pivot are its own (bolt v2 plan, step 3).
+const ANCHOR_PIVOT := "pivot"
 ## How it flies: to its target on the ground in a throw's arc (the mobs'),
 ## level along a heading, what is solid and the first creature in its swept
 ## way ending it, up to a range (a spell's bolt; its speed, range, reach,
@@ -53,6 +57,8 @@ var shading := CreatureLookProfile.Shading.UNLIT
 ## It wears its export's own figure look (EXPORT_GLOW) on `channel`.
 var export_look := false
 var channel := LookContract.BODY
+## Its look stands on its export's pivot (ANCHOR_PIVOT), not the fixed anchor.
+var anchor_pivot := false
 ## Glow of a crack look (null: the shader's own); of an export's look, the
 ## share of its figure's glow and halo strength.
 var glow: Variant = null
@@ -154,11 +160,13 @@ func colours_for(element_id: String) -> Array[Color]:
 func form(index: int) -> String:
 	return forms[posmod(index,forms.size())]
 
-## Its look profile (CreatureLook) at `anchor`; an export's own look from
-## its library.json `data` at its channel's pivot.
+## Its look profile (CreatureLook) at `anchor`, or at its export's pivot
+## (anchor_pivot); an export's own look from its library.json `data` at its
+## channel's pivot.
 func profile(anchor: Vector2, data: Dictionary = {}) -> CreatureLookProfile:
 	if export_look: return CreatureLookProfile.layered(data,channel==LookContract.FX)
 	var look := CreatureLookProfile.flung(shading,anchor)
+	if anchor_pivot: look.anchor = null
 	if glow!=null: look.glow_strength = glow
 	if shading==CreatureLookProfile.Shading.RAMP: look.body_setup = Callable(SlimeMotion,"set_ramp")
 	return look
@@ -180,6 +188,10 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	elif not SHADINGS.has(str(look.get("shading",""))): errors.append("look shading %s" % str(look.get("shading","")))
 	else: shading = SHADINGS[str(look.shading)]
 	if look.has("glow"): glow = float(look.glow)
+	if look.has("anchor"):
+		anchor_pivot = str(look.anchor)==ANCHOR_PIVOT
+		if not anchor_pivot: errors.append("look anchor %s" % str(look.anchor))
+		elif export_look: errors.append("an export's look stands on its pivot already")
 	depth_from_reach = str(look.get("depth_radius",""))=="hit_reach"
 	if not depth_from_reach: depth_radius = float(look.get("depth_radius",0.0))
 	for clip: Variant in data.get("forms",[]): forms.append(str(clip))

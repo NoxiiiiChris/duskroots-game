@@ -226,8 +226,10 @@ func _look(library: Dictionary, size: float) -> bool:
 	# A clip its export does not have fails closed (a spec's form named wrong).
 	var animation := clip+"_"+OctantFacing.from_world(Vector3(velocity.x,0.0,velocity.z),SKIM_FACING)
 	if not visual.sprite_frames.has_animation(animation): return false
-	# An export's own look stands on its channel's pivot in its figure's glow.
-	if spec!=null and spec.export_look: creature_look.pivot(SKIM_FACING)
+	# An export's own look stands on its channel's pivot in its figure's glow;
+	# a spec's look at its export's pivot as well (after every pooled rebind:
+	# another element's export may have another canvas).
+	if spec!=null and (spec.export_look or spec.anchor_pivot): creature_look.pivot(SKIM_FACING)
 	visual.play(animation)
 	_looked(library.data)
 	return true

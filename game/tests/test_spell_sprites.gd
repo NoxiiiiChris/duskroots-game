@@ -38,6 +38,8 @@ const BORROWED_SCALE := 0.3
 const SLOPE_DEG := 8.0
 const SLOPE_SIZE := Vector3(12.0,1.0,12.0)
 const PROBE_M := 10.0
+## How far a spark may lie off its exact spot (m, the frame's step).
+const SPARK_SLACK_M := 0.02
 
 var checks := 0
 var failures := 0
@@ -80,12 +82,14 @@ func _check_data() -> void:
 		var bolt := _data(BoltSpell.root_of(element))
 		var runtime: Dictionary = bolt.get("runtime",{})
 		var timing: Dictionary = bolt.get("timing_ms",{})
-		var named: Array = (runtime.get("trail_clips",[]) as Array).duplicate()
+		var named: Array = (runtime.get("spark_clips",[]) as Array).duplicate()
 		named.append(str(runtime.get("aura_clip","")))
 		named.append(str(runtime.get("launch_clip","")))
-		check(named.size()>2 and named.all(func(clip: Variant) -> bool: return timing.has(str(clip))) and float(runtime.get("trail_step_m",0.0))>0.0
+		var spacing: Array = runtime.get("spark_step_m",[])
+		check(named.size()>2 and named.all(func(clip: Variant) -> bool: return timing.has(str(clip))) and spacing.size()==2 and float(spacing[0])>0.0
+			and float(spacing[0])<=float(spacing[1]) and float(runtime.get("spark_side_m",-1.0))>=0.0
 			and bool(bolt.get("loop",{}).get(str(runtime.get("aura_clip","")),false)) and is_equal_approx(float(runtime.get("aura_alpha",0.0)),0.5),
-			"the %s bolt carries its trail, its looping half see-through aura and its launch" % element)
+			"the %s bolt carries its sparks, its looping half see-through aura and its launch" % element)
 		var impact := _data(BoltSpell.IMPACT_ROOT % element)
 		var hit: Dictionary = impact.get("runtime",{})
 		check((impact.get("timing_ms",{}) as Dictionary).has(BoltTrailFx.HIT_CLIP) and (impact.get("timing_ms",{}) as Dictionary).has(str(hit.get("mark_clip","")))
@@ -144,7 +148,7 @@ func _check_pool() -> void:
 	var trail := BoltSpell.root_of("frost")
 	var puffs := 0
 	for index in range(SpellSprites.MAX_SPRITES+4):
-		if sprites.play(trail,"trail_a",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT,false): puffs += 1
+		if sprites.play(trail,"spark_a",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT,false): puffs += 1
 	check(puffs==SpellSprites.MAX_SPRITES and sprites.playing()==SpellSprites.MAX_SPRITES,"puffs give way when the pool is full (%d)" % puffs)
 	check(sprites.play(impact,BoltTrailFx.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED) and sprites.playing()==SpellSprites.MAX_SPRITES
 		and _shown(sprites,BoltTrailFx.HIT_CLIP).size()==1,"an impact takes the oldest puff's sprite")
@@ -182,7 +186,7 @@ func _check_aura_kept() -> void:
 	root.add_child(world)
 	var sprites := SpellSprites.of(world,CreatureFrameLoader.of(root))
 	var trail := BoltSpell.root_of("frost")
-	for index in range(SpellSprites.MAX_SPRITES): sprites.play(trail,"trail_a",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT,false)
+	for index in range(SpellSprites.MAX_SPRITES): sprites.play(trail,"spark_a",Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT,false)
 	var caster := Node3D.new()
 	world.add_child(caster)
 	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
@@ -367,10 +371,25 @@ func _check_bolt() -> void:
 		bolt._physics_process(FRAME)
 		if bolt.visible: sprites._process(FRAME)
 		ticks += 1
-	var step := float(_data(BoltSpell.root_of("flame")).runtime.trail_step_m)
-	var expected := floori(spec.value("range_m")/step)
-	var trail := _shown(sprites,"trail_a").size()+_shown(sprites,"trail_b").size()+_shown(sprites,"trail_c").size()
-	check(not bolt.visible and trail>=expected-2 and trail<=expected,"a puff every trail step of its way (%d of %d)" % [trail,expected])
+	var runtime: Dictionary = _data(BoltSpell.root_of("flame")).runtime
+	var spacing: Array = runtime.spark_step_m
+	var side := float(runtime.spark_side_m)
+	# Its way from the hand to its range, the sparks the fixed spread sets on it.
+	var expected := 0
+	var way := BoltTrailFx.spark_spacing(spacing,0)
+	while way<=spec.value("range_m")+SPARK_SLACK_M:
+		expected += 1
+		way += BoltTrailFx.spark_spacing(spacing,expected)
+	var sparks: Array[AnimatedSprite3D] = _shown(sprites,"spark_a")+_shown(sprites,"spark_b")
+	check(not bolt.visible and sparks.size()>=expected-1 and sparks.size()<=expected,"a spark every 0.3 to 0.7 m of its way, the last stretch's too (%d of %d)" % [sparks.size(),expected])
+	sparks.sort_custom(func(a: AnimatedSprite3D, b: AnimatedSprite3D) -> bool: return a.global_position.x<b.global_position.x)
+	var spaced := true
+	for index in range(1,sparks.size()):
+		var gap := sparks[index].global_position.x-sparks[index-1].global_position.x
+		spaced = spaced and gap>=float(spacing[0])-SPARK_SLACK_M and gap<=float(spacing[1])+SPARK_SLACK_M
+	check(spaced and sparks.all(func(spark: AnimatedSprite3D) -> bool: return absf(spark.global_position.z)<=side+SPARK_SLACK_M)
+		and sparks.any(func(spark: AnimatedSprite3D) -> bool: return absf(spark.global_position.z)>side*0.5),
+		"each lies its spacing after the one before, up to its side offset beside the way, not all on it")
 	check(_shown(sprites,"aura").is_empty(),"its aura goes with it")
 	var hits := _shown(sprites,BoltTrailFx.HIT_CLIP)
 	var mark := str(_data(BoltSpell.IMPACT_ROOT % "flame").runtime.mark_clip)

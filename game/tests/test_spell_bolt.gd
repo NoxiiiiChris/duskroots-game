@@ -164,7 +164,7 @@ func _check_sweep() -> void:
 
 func _check_bolt() -> void:
 	var spec := SpellBook.spec("element_bolt")
-	check(not BoltSpell.available("void") and BoltSpell.root_of("frost")=="res://assets/runtime/spells/bolt_frost/v1/","the bolt's look is per element and an unknown one is not there")
+	check(not BoltSpell.available("void") and BoltSpell.root_of("frost")=="res://assets/runtime/spells/bolt_frost/v2/","the bolt's look is per element (bolt v2) and an unknown one is not there")
 	var caster: FakeMob = _mob(Vector3.ZERO)
 	var target: FakeMob = _mob(Vector3(5.0,0.0,0.0))
 	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
