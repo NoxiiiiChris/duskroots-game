@@ -3423,6 +3423,17 @@
   "loop": true,
   "prio": "P"
  },
+ "sfx_spl_storm_thunder": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_spl_storm_thunder/sfx_spl_storm_thunder_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_storm_thunder/sfx_spl_storm_thunder_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_storm_thunder/sfx_spl_storm_thunder_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_spl_storm_thunder/sfx_spl_storm_thunder_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_spl_thrust_slam": {
   "bus": "SFX",
   "files": [

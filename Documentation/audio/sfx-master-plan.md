@@ -610,10 +610,11 @@ spell kinds) through `AudioDirector`, in the world at the spell.
 The Dragon-Storm (Documentation/plan/ults.md): a head of lightning five
 caster heights tall forms in a storm, roars, rushes along the ground and
 bites, the impact bursts and bolts rise from the ground round it, leaping on
-to creatures near them. Its family is the rift spells' (a deep hum, crackling
+to creatures near them; a thunderclap rolls over the whole scene at the
+impact (user 2026-10-23). Its family is the rift spells' (a deep hum, crackling
 arcs, thunder; no glass, no crystal), bigger and heavier; the roar is a
 dragon's voice under thunder and electric discharge (user 2026-10-18: all
-seven rows now, "Drachenstimme + Donner"). While its moment slows the world,
+seven rows then, the thunder's row 2026-10-23, "Drachenstimme + Donner"). While its moment slows the world,
 the world sounds muffled and lower and the ult's own sounds stay clear (user
 2026-10-18). Played by its look (BeastLook) through `AudioDirector`, in the
 world where each part happens; the rush loop rides with the head.
@@ -625,6 +626,7 @@ world where each part happens; the rush loop rides with the head.
 | `sfx_spl_storm_rush` | the head rushes along the ground (loop while it flies) | 1 | 6 | yes | 0.4 | SFX | P | A huge serpent of lightning rushing through the air, continuous roaring electric surge, deep humming buzz with rushing crackle and rolling thunder, warm and heavy, no glass, no crystal, no high-pitched scratching, continuous, clearly audible, full and present, no music, no voices |
 | `sfx_spl_storm_bite` | the jaws bite shut at the target | 3 | 0.8 | no | 0.5 | SFX | P | Giant jaws of lightning snapping shut, a heavy deep electric snap with a crunching thunder clap, immediate attack, warm and powerful, no glass, no crystal, no high-pitched tones, short, dry |
 | `sfx_spl_storm_burst` | the impact bursts (flash, dome, pillar, shockwave) | 4 | 3 | no | 0.5 | SFX | P | Massive lightning explosion, an enormous electric detonation with a deep thunder boom, a shockwave rumbling outward and crackling discharge dying away, warm and powerful, no glass, no crystal, no high-pitched scratching, dry |
+| `sfx_spl_storm_thunder` | the impact's thunderclap, heard over the whole scene with the burst (not positional) | 4 | 3 | no | 0.5 | SFX | P | A huge thunderclap right overhead, a sharp splitting crack of thunder exploding into a deep heavy boom, then a long rolling rumble of thunder rolling away over two seconds, warm and powerful, no glass, no crystal, no high-pitched scratching, clearly audible, full and present, dry |
 | `sfx_spl_storm_rise` | a bolt rises from the ground round the impact | 4 | 1 | no | 0.5 | SFX | P | Lightning bolt bursting up out of the ground, a deep heavy thunder thump with a low rumbling electric crackle, warm and dark, no glass, no crystal, no sizzle, no high-pitched tones, short, dry |
 | `sfx_spl_storm_chain` | lightning leaps on from a rising bolt to a creature | 4 | 0.6 | no | 0.5 | SFX | P | Lightning arc jumping to a target, a short deep electric crackle with a low thump, warm and dark, no glass, no crystal, no sizzle, no high-pitched tones, very short, dry |
 

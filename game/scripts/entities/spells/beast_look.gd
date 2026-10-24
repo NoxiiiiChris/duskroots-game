@@ -11,7 +11,8 @@ extends Node3D
 ## smoke; the view kicks; at the burst the world stops for a hit stop when
 ## nobody plays along (UltTempo), else the picture holds. Each part sounds
 ## where it happens (sfx-master-plan §4.14; a rising bolt and a leap of the
-## chain as they strike, after their leader), on the clear bus while anything
+## chain as they strike, after their leader; the impact's thunderclap over
+## the whole scene, user 2026-10-23), on the clear bus while anything
 ## of the slow motion's hush is left (UltHush: the forming, the roar as it
 ## lets go); the rush's loop rides with the head, starting once the hush is
 ## gone (a loop keeps its catalogue's bus).
@@ -44,6 +45,7 @@ const SOUND_BITE := &"sfx_spl_storm_bite"
 const SOUND_BURST := &"sfx_spl_storm_burst"
 const SOUND_RISE := &"sfx_spl_storm_rise"
 const SOUND_CHAIN := &"sfx_spl_storm_chain"
+const SOUND_THUNDER := &"sfx_spl_storm_thunder"
 const RUSH_FADE_IN_S := 0.15
 
 var figure: FigureLightning
@@ -121,6 +123,9 @@ func burst(at: Vector3, radius: float, spots: PackedVector3Array, cast_id: int, 
 		figure.release()
 	burst_shown = BeastBurst.at(self,bite,at.y,radius,spots)
 	_sound(SOUND_BURST,at)
+	# Its thunder rolls over the whole scene (not positional).
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.play(SOUND_THUNDER)
 	if _spec!=null and _spec.value("burn_s")>0.0: BurnMark.at(self,at,_spec.value("burn_radius_m"),_spec.value("burn_s"))
 	var tempo := UltTempo.of(self)
 	if tempo==null or not tempo.hit_stop(cast_id,hit_stop):

@@ -91,12 +91,14 @@ class FakeFist extends Node3D:
 class UltSoundLog extends AudioDirector:
 	var played: Array[StringName] = []
 	var buses: Dictionary = {}
+	var positions: Dictionary = {}
 	var loops: Dictionary = {}
 	func _ready() -> void:
 		add_to_group(GROUP)
-	func play(id: StringName, _position: Variant = null, _volume_db: float = 0.0, _pitch: float = 1.0, bus: StringName = &"") -> void:
+	func play(id: StringName, position: Variant = null, _volume_db: float = 0.0, _pitch: float = 1.0, bus: StringName = &"") -> void:
 		played.append(id)
 		buses[id] = bus
+		positions[id] = position
 	func start_loop(key: StringName, id: StringName, _anchor: Node3D = null, _volume_db: float = 0.0, _fade_in_s: float = LOOP_FADE_IN_S, _from_s: float = 0.0) -> void:
 		loops[key] = id
 	func is_looping(key: StringName) -> bool:
@@ -612,7 +614,7 @@ func _check_moment_look() -> void:
 
 func _check_sounds() -> void:
 	var catalogue := SfxCatalogue.new()
-	var ids: Array[StringName] = [BeastLook.SOUND_FORM,BeastLook.SOUND_ROAR,BeastLook.SOUND_RUSH,BeastLook.SOUND_BITE,BeastLook.SOUND_BURST,BeastLook.SOUND_RISE,BeastLook.SOUND_CHAIN]
+	var ids: Array[StringName] = [BeastLook.SOUND_FORM,BeastLook.SOUND_ROAR,BeastLook.SOUND_RUSH,BeastLook.SOUND_BITE,BeastLook.SOUND_BURST,BeastLook.SOUND_THUNDER,BeastLook.SOUND_RISE,BeastLook.SOUND_CHAIN]
 	var missing := ids.filter(func(id: StringName) -> bool: return catalogue.stream(id)==null)
 	check(missing.is_empty(),"every Dragon-Storm sound has its takes (missing: %s)" % [missing])
 	var log := UltSoundLog.new()
@@ -646,6 +648,7 @@ func _check_sounds() -> void:
 	look.chain(Vector3(7,1.2,0),Vector3(8,0.8,0))
 	check(log.played.has(BeastLook.SOUND_BURST) and not log.played.has(BeastLook.SOUND_RISE) and not log.played.has(BeastLook.SOUND_CHAIN),
 		"the burst sounds at once, a rising bolt and a leap wait for their stroke")
+	check(log.played.has(BeastLook.SOUND_THUNDER) and log.positions[BeastLook.SOUND_THUNDER]==null,"its thunder rolls with it over the whole scene (not positional)")
 	for child: Node in look.get_children():
 		if child is SpellLightning and not child is BeastBurst and not child is FigureLightning: (child as SpellLightning).struck.emit()
 	check(log.played.has(BeastLook.SOUND_RISE) and log.played.has(BeastLook.SOUND_CHAIN),"they sound as they strike")

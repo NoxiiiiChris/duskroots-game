@@ -127,14 +127,18 @@ the hit stop. The image is unchanged (stills compared).
 
 Family of the rift spells, bigger and heavier, the roar a dragon's voice under
 thunder; rows in `Documentation/audio/sfx-master-plan.md` §4.14 (form, roar,
-rush loop, bite, burst, rise, chain; the standard counts). 22 takes generated
-2026-10-20 (about 480 credits by the measured rate, the rise and chain rows
-sharpened once after the review page flagged them bright), approved by the
+rush loop, bite, burst, rise, chain, and the thunder since 2026-10-23; the
+standard counts). The first seven rows' 22 takes generated 2026-10-20 (about
+480 credits by the measured rate, the rise and chain rows sharpened once
+after the review page flagged them bright), approved by the
 user ("alle passen"), imported and wired in BeastLook: each part sounds where
 it happens, the forming and the roar on the runtime bus `UltClear` while
 anything of the hush is left (`AudioDirector.play`'s optional last argument
 `bus`; the hush lets go within about 0.1 s of the release), the rush's loop
-from its first stride after the hush to the bite.
+from its first stride after the hush to the bite. The impact's thunderclap
+(user 2026-10-23: a layer over the burst, heard over the whole scene, with
+the impact) plays not positional; 4 takes (about 120 credits), all approved,
+some fit later weather thunder (user).
 
 ## 7. Open
 
