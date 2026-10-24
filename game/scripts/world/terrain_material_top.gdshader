@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://art/shaders/world/cave_memory.gdshaderinc"
+#include "res://scripts/world/terrain_edge_cues.gdshaderinc"
 // Built terrain tops per material (A3, look variant C, user decision
 // 2026-09-26): one pixel-art tile (a pack texture, optionally recoloured,
 // or a 16 px material pattern) snapped to the 32 px/m texel grid, with the
@@ -29,19 +30,21 @@ void vertex() {
 }
 
 void fragment() {
+	// Before the discard: the rim's facing comes from screen derivatives.
+	float rim_far = edge_cue_far_share(edge_metres, world_pos.xz);
 	if (CUTAWAY_APPLIES && cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec2 px = floor(world_pos.xz * px_per_metre);
 	vec2 p = (px + 0.5) / px_per_metre;
 	vec3 color = texture(tile, fract(p / tile_metres)).rgb;
 	float grey = dot(color, vec3(0.299, 0.587, 0.114));
 	color = mix(color, recolour.rgb * (0.45 + 0.9 * grey), recolour.a);
-	float edge = floor(edge_metres * px_per_metre + 0.5) / px_per_metre;
-	float shade = 1.0;
-	if (edge < outline_metres) shade = outline_dark;
-	else if (edge < lip_metres) shade = lip_light;
+	// Built tops draw every step's rim (UV2.y) as a real edge's, stronger
+	// where the drop faces away (terrain_edge_cues.gdshaderinc).
+	float shade = edge_cue_rim(edge_metres, edge_metres, rim_far, px_per_metre, outline_metres, lip_metres, outline_dark, lip_light);
 	float foot = foot_metres_left;
 	if (foot < foot_metres * 0.45) shade *= 1.0 - foot_shade;
 	else if (foot < foot_metres) shade *= 1.0 - foot_shade * 0.5;
+	shade *= edge_cue_foot_shadow(p, world_pos.y, FRAGCOORD.xy) * edge_cue_tint(world_pos.y, CAMERA_POSITION_WORLD.y);
 	ALBEDO = color * COLOR.rgb * shade;
 	EMISSION = cave_memory_emission(ALBEDO, world_pos.xz, FRAGCOORD.xy);
 	ROUGHNESS = 1.0;
