@@ -230,23 +230,17 @@ func _own_rooms() -> void:
 		(_room_cells[index] as Array).append(cell)
 
 ## Whether no liquid may change a cell: the arrival hall, the warden's
-## chamber and the ground round the arrival and the way back.
+## chamber and a boss hall's anteroom (its waters come with the room plan),
+## and the ground round the arrival and the way back.
 func _protected(cell: Vector2i) -> bool:
 	var room := int(_room_of.get(cell,-1))
-	if room==CaveSpawns.ARRIVAL_ROOM or (room>=0 and room==_warden): return true
+	if room==CaveSpawns.ARRIVAL_ROOM or (room>=0 and (room==_warden or room==layout.ante)): return true
 	var at := (Vector2(cell)+Vector2(0.5,0.5))*CaveLayout.CELL
 	return at.distance_to(layout.arrival)<ARRIVAL_CLEAR or at.distance_to(layout.exit_centre)<ARRIVAL_CLEAR
 
-## The warden's chamber (CaveChamber.of: the deepest hall of a medium or hard
-## cave beyond the arrival), -1 without one.
+## The warden's chamber (CaveLayout.chamber_room), -1 without one.
 func _warden_room() -> int:
-	if layout.tier<CaveChamber.FROM_TIER: return -1
-	var deepest := -1
-	for index in range(layout.rooms.size()):
-		var room: Dictionary = layout.rooms[index]
-		if index==CaveSpawns.ARRIVAL_ROOM or int(room.kind)!=CaveLayout.HALL: continue
-		if deepest<0 or int(room.level)<int(layout.rooms[deepest].level): deepest = index
-	return deepest
+	return layout.chamber_room()
 
 ## Rooms of `kind` a liquid may take: not the arrival hall, the warden's
 ## chamber or a room already holding one.

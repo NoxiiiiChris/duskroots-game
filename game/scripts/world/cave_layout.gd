@@ -18,8 +18,19 @@ extends RefCounted
 ## ENTRANCE_STEPS and the cave goes down from there, so the deepest floor
 ## (DEPTH_STEPS below) and what is dug under it stay inside the edit limits
 ## (TerrainEdits.MIN_HEIGHT .. MAX_HEIGHT) without moving them.
+##
+## Versions (A4.8 boss rooms, user 2026-10-18): a cave is built at the layout
+## version saved with it (CaveVersion). Version 1 is the layout from before
+## the boss rooms and is kept exactly as it was; from BOSS_VERSION on, a cave
+## that holds a warden's chamber (CaveChamber.FROM_TIER) ends in a boss hall
+## 22 to 26 m across in a block of slots of its own, entered only through an
+## anteroom and the seal across its neck.
 
 const TIER_COUNT := 3
+## The newest layout version, the first one, and the first with boss halls.
+const VERSION := 2
+const FIRST_VERSION := 1
+const BOSS_VERSION := 2
 ## The arrival floor, the solid rock's top and the deepest floor a cave may
 ## reach below the arrival (user 2026-09-30: about -48 m), in steps.
 const ENTRANCE_STEPS := 160
@@ -65,9 +76,40 @@ const SLOT_TRIES := 8
 const DIRS := [Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
 ## A neighbouring cell this much higher is a wall (1.5 m, the cliff rule).
 const WALL_STEPS := 6
-enum {HALL, LANDING, SIDE}
+## From BOSS_VERSION on: the boss hall stands at the middle of a block of
+## BOSS_SLOTS x BOSS_SLOTS free slots reserved beside the last hall of the
+## last storey before that storey's side chambers (user 2026-10-18: 22-26 m
+## across, a boss footprint with its clearance): its radius (m), outline
+## wobble and lobes, and how many steps its floor lies under the storey's
+## lowest hall (from, to; at least HALL_WANDER, so no side chamber of the
+## storey lies deeper). Its own random domain (BOSS_DOMAIN).
+const BOSS_SLOTS := 2
+const BOSS_RADIUS := Vector2(11.5,12.5)
+const BOSS_WOBBLE := 0.04
+const BOSS_LOBES := Vector2i(3,5)
+const BOSS_DROP := Vector2i(HALL_WANDER,HALL_WANDER+2)
+const BOSS_DOMAIN := "cave-layout-boss"
+## Its anteroom (radius, m) on the side of that last hall, at the boss hall's
+## level, joined to it by a straight neck NECK_RADIUS either side of its axis
+## and NECK_METRES long between the two rims; the seal lies across the neck on
+## the boss hall's rim.
+const ANTE_RADIUS := Vector2(3.0,3.4)
+const NECK_RADIUS := 1.6
+const NECK_METRES := 2.0
+enum {HALL, LANDING, SIDE, BOSS, ANTE}
 
 var tier := 0
+## The layout version it was built at (CaveVersion: the one saved with the
+## cave, the newest for a cave never saved).
+var version := VERSION
+## From BOSS_VERSION on, with a chamber: the boss hall's and its anteroom's
+## room indices (-1 without), and the seal across the neck: its centre on the
+## boss hall's rim (m), the way along it and the way into the hall.
+var boss := -1
+var ante := -1
+var seal_centre := Vector2.ZERO
+var seal_along := Vector2.RIGHT
+var seal_inward := Vector2.UP
 ## The rift this cave lies behind and that rift's element (TerrainRifts
 ## .ELEMENTS; "" unknown). The element shapes no rock: it colours the cave's
 ## crystals and its creatures (CaveFinds, the cave creatures).
@@ -93,31 +135,36 @@ var attempt := 0
 var waters: CaveWaters
 var _levels := {}
 
-## The cave of `id` (the rift's id, RiftSites) at `tier`, or null for
-## arguments no cave can be made of.
-static func create(seed: WorldSeed, id: String, cave_tier: int, of_element: String = "") -> CaveLayout:
-	if not can_create(seed,id,cave_tier): return null
+## The cave of `id` (the rift's id, RiftSites) at `tier`, built at
+## `layout_version`, or null for arguments no cave can be made of.
+static func create(seed: WorldSeed, id: String, cave_tier: int, of_element: String = "", layout_version: int = VERSION) -> CaveLayout:
+	if not can_create(seed,id,cave_tier,layout_version): return null
+	var with_boss := layout_version>=BOSS_VERSION and cave_tier>=CaveChamber.FROM_TIER
 	for roll in range(ATTEMPTS+1):
 		var layout := CaveLayout.new()
 		layout.tier = cave_tier
 		layout.id = id
 		layout.element = of_element
+		layout.version = layout_version
 		layout.attempt = roll
 		var rng := RandomNumberGenerator.new()
-		rng.seed = seed.domain_hash("cave-layout","%s|%d|%d" % [id,cave_tier,roll]).substr(0,15).hex_to_int()
-		if roll==ATTEMPTS: layout._fallback()
-		elif not layout._plan(rng): continue
+		rng.seed = seed.domain_hash(BOSS_DOMAIN if with_boss else "cave-layout","%s|%d|%d" % [id,cave_tier,roll]).substr(0,15).hex_to_int()
+		if roll==ATTEMPTS:
+			if with_boss: layout._fallback_boss(rng)
+			else: layout._fallback()
+		elif not (layout._plan_boss(rng) if with_boss else layout._plan(rng)): continue
 		layout._carve(rng)
-		if not layout.connected(): continue
+		if not layout.connected() or (with_boss and not layout.sealed()): continue
 		layout._levels.make_read_only()
 		layout.waters = CaveWaters.create(seed,layout)
 		return layout
 	return null
 
 ## Whether `create` takes these arguments (it is then null only when no roll
-## and not even the fallback walks, which a hall alone always does).
-static func can_create(seed: WorldSeed, id: String, cave_tier: int) -> bool:
-	return seed!=null and not id.is_empty() and cave_tier>=0 and cave_tier<TIER_COUNT
+## and not even the fallback walks, which a hall alone always does): a known
+## layout version among them.
+static func can_create(seed: WorldSeed, id: String, cave_tier: int, layout_version: int = VERSION) -> bool:
+	return seed!=null and not id.is_empty() and cave_tier>=0 and cave_tier<TIER_COUNT and layout_version>=FIRST_VERSION and layout_version<=VERSION
 
 ## The floor level (steps) of a cell: a carved cell's (a lake's bed where
 ## one lies, CaveWaters), else the solid rock's.
@@ -162,9 +209,44 @@ func storey_of(steps: int) -> int:
 static func depth_metres(steps: int) -> float:
 	return float(ENTRANCE_STEPS-steps)*STEP
 
+## The room of the warden's chamber (A4.8): the boss hall where there is one,
+## else the deepest hall beyond the arrival of a version 1 cave from
+## CaveChamber.FROM_TIER on; -1 without a chamber.
+func chamber_room() -> int:
+	if boss>=0: return boss
+	if tier<CaveChamber.FROM_TIER or version>=BOSS_VERSION: return -1
+	var deepest := -1
+	for index in range(rooms.size()):
+		var room: Dictionary = rooms[index]
+		if index==CaveSpawns.ARRIVAL_ROOM or int(room.kind)!=HALL: continue
+		if deepest<0 or int(room.level)<int(rooms[deepest].level): deepest = index
+	return deepest
+
+## Whether a point (m) lies in the boss hall: past the seal, inside the
+## hall's rim. False without a boss hall.
+func in_boss(point: Vector2) -> bool:
+	if boss<0: return false
+	var room: Dictionary = rooms[boss]
+	var offset := point-(room.centre as Vector2)
+	return offset.length()<rim_of(room,offset)
+
+## A room's radius (m) toward `direction` from its centre, with its outline's
+## wobble (as _disc carves it).
+static func rim_of(room: Dictionary, direction: Vector2) -> float:
+	if int(room.lobes)==0: return float(room.radius)
+	var wobble := BOSS_WOBBLE if int(room.kind)==BOSS else WOBBLE
+	return float(room.radius)*(1.0+wobble*sin(direction.angle()*int(room.lobes)+float(room.phase)))
+
 ## One hall with the arrival in it.
 func _fallback() -> void:
 	rooms = [_room(HALL,Vector2i.ZERO,Vector2.ZERO,HALL_RADIUS.x,ENTRANCE_STEPS,0,0.0,LOBES.x,-1)]
+
+## The arrival hall with the boss hall's block beside it (a cave that holds a
+## chamber keeps one when no roll stood).
+func _fallback_boss(rng: RandomNumberGenerator) -> void:
+	_fallback()
+	var halls: Array[int] = [0]
+	_add_boss(rng,{Vector2i.ZERO:true},0,halls,0)
 
 ## Rolls the rooms: a self-avoiding walk over the slots. False when it ran
 ## into itself.
@@ -201,6 +283,91 @@ func _plan(rng: RandomNumberGenerator) -> bool:
 			previous = _add(rng,taken,LANDING,at,LANDING_RADIUS,floor,storey,previous)
 	return floor>=ENTRANCE_STEPS-DEPTH_STEPS
 
+## The walk of _plan from BOSS_VERSION on: the boss hall follows the last
+## storey's halls, its block reserved beside the last of them ahead of the
+## storey's side chambers (which keep to the other halls). False when the walk
+## ran into itself or no block beside that hall was free.
+func _plan_boss(rng: RandomNumberGenerator) -> bool:
+	var spec: Dictionary = TIERS[tier]
+	var taken := {}
+	var at := Vector2i.ZERO
+	var heading := rng.randi_range(0,DIRS.size()-1)
+	var floor := ENTRANCE_STEPS
+	var previous := -1
+	var last := int(spec.storeys)-1
+	for storey in range(int(spec.storeys)):
+		var halls: Array[int] = []
+		for hall in range(rng.randi_range(spec.halls.x,spec.halls.y)):
+			if previous>=0:
+				var next := _free_slot(rng,taken,at,heading)
+				if next.z<0: return false
+				at = Vector2i(next.x,next.y)
+				heading = next.z
+			var own := floor if previous<0 else floor-rng.randi_range(0,HALL_WANDER)
+			previous = _add(rng,taken,HALL,at,HALL_RADIUS,own,storey,previous)
+			halls.append(previous)
+		if storey==last and not _add_boss(rng,taken,previous,halls,storey): return false
+		for side in range(rng.randi_range(spec.sides.x,spec.sides.y)):
+			var from: int = halls[rng.randi_range(0,halls.size()-1)]
+			var spot := _free_slot(rng,taken,rooms[from].slot,rng.randi_range(0,DIRS.size()-1))
+			if spot.z<0: continue
+			_add(rng,taken,SIDE,Vector2i(spot.x,spot.y),SIDE_RADIUS,int(rooms[from].level)-rng.randi_range(0,HALL_WANDER),storey,from)
+		if storey==last: break
+		for landing in range(int(spec.landings)):
+			var next := _free_slot(rng,taken,at,heading)
+			if next.z<0: return false
+			at = Vector2i(next.x,next.y)
+			heading = next.z
+			floor -= int(spec.drop)
+			previous = _add(rng,taken,LANDING,at,LANDING_RADIUS,floor,storey,previous)
+	return floor>=ENTRANCE_STEPS-DEPTH_STEPS
+
+## Reserves a free block of BOSS_SLOTS x BOSS_SLOTS slots beside the slot of
+## room `previous` and adds the boss hall at its middle (under the lowest of
+## `halls`) and its anteroom toward `previous`, joined to it by its passage.
+## False when every block beside it is taken.
+func _add_boss(rng: RandomNumberGenerator, taken: Dictionary, previous: int, halls: Array[int], storey: int) -> bool:
+	var blocks := _free_blocks(taken,rooms[previous].slot)
+	if blocks.is_empty(): return false
+	var origin: Vector2i = blocks[rng.randi_range(0,blocks.size()-1)]
+	for dy in range(BOSS_SLOTS):
+		for dx in range(BOSS_SLOTS):
+			taken[origin+Vector2i(dx,dy)] = true
+	var lowest := ENTRANCE_STEPS
+	for index: int in halls: lowest = mini(lowest,int(rooms[index].level))
+	var centre := (Vector2(origin)+Vector2.ONE*BOSS_SLOTS*0.5)*SLOT_CELLS*CELL
+	var toward := ((rooms[previous].centre as Vector2)-centre).normalized()
+	var hall := _room(BOSS,origin,centre,rng.randf_range(BOSS_RADIUS.x,BOSS_RADIUS.y),lowest-rng.randi_range(BOSS_DROP.x,BOSS_DROP.y),storey,
+		rng.randf_range(0.0,TAU),rng.randi_range(BOSS_LOBES.x,BOSS_LOBES.y),-1)
+	var rim := rim_of(hall,toward)
+	var ante_radius := rng.randf_range(ANTE_RADIUS.x,ANTE_RADIUS.y)
+	rooms.append(_room(ANTE,origin,centre+toward*(rim+NECK_METRES+ante_radius),ante_radius,int(hall.level),storey,
+		rng.randf_range(0.0,TAU),rng.randi_range(LOBES.x,LOBES.y),previous))
+	ante = rooms.size()-1
+	hall.from = ante
+	rooms.append(hall)
+	boss = rooms.size()-1
+	seal_centre = centre+toward*rim
+	seal_inward = -toward
+	seal_along = toward.orthogonal()
+	return true
+
+## The origins of the blocks of BOSS_SLOTS x BOSS_SLOTS free slots that touch
+## slot `at` on one of its sides, in a fixed order.
+static func _free_blocks(taken: Dictionary, at: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for side: Vector2i in DIRS:
+		for shift in range(BOSS_SLOTS):
+			var across := Vector2i(absi(side.y),absi(side.x))
+			var ahead := side if side.x+side.y>0 else side*BOSS_SLOTS
+			var origin: Vector2i = at+ahead-across*shift
+			var free := true
+			for dy in range(BOSS_SLOTS):
+				for dx in range(BOSS_SLOTS):
+					if taken.has(origin+Vector2i(dx,dy)): free = false
+			if free: result.append(origin)
+	return result
+
 ## A free slot beside `at`, straight on from `heading` or turned: Vector3i
 ## (slot x, slot y, heading), heading -1 when every side is taken.
 func _free_slot(rng: RandomNumberGenerator, taken: Dictionary, at: Vector2i, heading: int) -> Vector3i:
@@ -227,11 +394,12 @@ static func _room(kind: int, slot: Vector2i, centre: Vector2, radius: float, flo
 func _carve(rng: RandomNumberGenerator) -> void:
 	var scores := {}
 	for room: Dictionary in rooms:
-		_disc(scores,room.centre,float(room.radius),int(room.level),float(room.phase),int(room.lobes))
+		_disc(scores,room.centre,float(room.radius),int(room.level),float(room.phase),int(room.lobes),BOSS_WOBBLE if int(room.kind)==BOSS else WOBBLE)
 	for room: Dictionary in rooms:
 		if int(room.from)<0: continue
 		var other: Dictionary = rooms[int(room.from)]
-		_passage(rng,scores,other,room)
+		if int(room.kind)==BOSS: _neck(scores,other,room)
+		else: _passage(rng,scores,other,room)
 	var first: Dictionary = rooms[0]
 	# The way back lies off the hall's centre, the body arrives beside it.
 	var side := Vector2.from_angle(rng.randf_range(0.0,TAU))
@@ -264,19 +432,44 @@ func _passage(rng: RandomNumberGenerator, scores: Dictionary, a: Dictionary, b: 
 		var fall := clampf((share-leave)/maxf(enter-leave,0.001),0.0,1.0)
 		_disc(scores,point,radius,roundi(lerpf(float(a.level),float(b.level),fall)),0.0,0)
 
-func _disc(scores: Dictionary, centre: Vector2, radius: float, floor: int, phase: float, lobes: int) -> void:
-	var reach := radius*(1.0+WOBBLE)
+## The boss hall's straight neck from its anteroom `a` to `hall`'s seal and
+## a little past it, at the hall's level.
+func _neck(scores: Dictionary, a: Dictionary, hall: Dictionary) -> void:
+	var from: Vector2 = a.centre
+	var to := seal_centre+seal_inward*NECK_RADIUS
+	var samples := ceili(from.distance_to(to)/SAMPLE_METRES)
+	for index in range(samples+1):
+		_disc(scores,from.lerp(to,float(index)/samples),NECK_RADIUS,int(hall.level),0.0,0)
+
+func _disc(scores: Dictionary, centre: Vector2, radius: float, floor: int, phase: float, lobes: int, wobble: float = WOBBLE) -> void:
+	var reach := radius*(1.0+wobble)
 	var low := Vector2i(floori((centre.x-reach)/CELL),floori((centre.y-reach)/CELL))
 	var high := Vector2i(floori((centre.x+reach)/CELL),floori((centre.y+reach)/CELL))
 	for y in range(low.y,high.y+1):
 		for x in range(low.x,high.x+1):
 			var offset := (Vector2(x,y)+Vector2(0.5,0.5))*CELL-centre
-			var rim := radius if lobes==0 else radius*(1.0+WOBBLE*sin(offset.angle()*lobes+phase))
+			var rim := radius if lobes==0 else radius*(1.0+wobble*sin(offset.angle()*lobes+phase))
 			var score := offset.length()/rim
 			var cell := Vector2i(x,y)
 			if score>=1.0 or score>=float(scores.get(cell,2.0)): continue
 			scores[cell] = score
 			_levels[cell] = floor
+
+## Whether the boss hall is walked into only through its neck: every step
+## between a cell of the hall and a carved cell outside it comes from the
+## neck (the anteroom's side of the seal). True without a boss hall.
+func sealed() -> bool:
+	if boss<0: return true
+	var from: Vector2 = rooms[ante].centre
+	for cell: Vector2i in _levels:
+		if not in_boss((Vector2(cell)+Vector2(0.5,0.5))*CELL): continue
+		for step: Vector2i in DIRS:
+			var next := cell+step
+			if not _levels.has(next) or absi(int(_levels[next])-int(_levels[cell]))>WALK_STEPS: continue
+			var at := (Vector2(next)+Vector2(0.5,0.5))*CELL
+			if in_boss(at): continue
+			if Geometry2D.get_closest_point_to_segment(at,from,seal_centre).distance_to(at)>NECK_RADIUS+CELL: return false
+	return true
 
 ## Whether every carved cell is walked to from the arrival (and so back:
 ## the step rule is the same both ways).

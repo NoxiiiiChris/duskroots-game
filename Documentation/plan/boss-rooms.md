@@ -114,10 +114,12 @@ window), the far walls rise. Shaders read it from new globals beside
   players are targets (the nearest occupant); a companion's hit counts for
   its owner.
 - **Calming instead of death**: at zero health it calms into its heap for
-  3 game days (saved by the cave and the chamber key with the game time in
-  the cave's `cave.json`, never a float position); a running fight is never
-  saved (after a load it rests whole). A key of the old rule in the removed
-  set reads as calmed from the first load.
+  3 game days, saved by its chamber key (`warden@<rift id>`) with the game
+  minute of its return in the world's list of defeated spawns, as a cave
+  creature's (`DuskrootWorld.mark_defeated`: no new save data, never a float
+  position); a running fight is never saved (after a load it rests whole). A
+  key of the old rule in the removed set reads as calmed from the first load
+  (a marker key beside it records that it was read).
 - **Rewards**: every participant gets the one deterministic drop (later
   victories half matter and ore, the Wirbelkern always) and, once per
   element, the first victory (XP 400 / 800 by tier, recorded in the

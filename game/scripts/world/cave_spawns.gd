@@ -62,10 +62,10 @@ static func plan(seed: WorldSeed, finds: CaveFinds) -> Array[Dictionary]:
 	var layout := finds.layout
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed.domain_hash("cave-spawns","%s|%d" % [layout.id,layout.tier]).substr(0,15).hex_to_int()
-	var chamber := int(CaveChamber.of(seed,finds).get("room",-1))
+	var chamber := layout.chamber_room()
 	var rooms: Array[int] = []
 	for index in range(layout.rooms.size()):
-		if index!=ARRIVAL_ROOM and index!=chamber and int(layout.rooms[index].kind)!=CaveLayout.LANDING: rooms.append(index)
+		if index!=ARRIVAL_ROOM and index!=chamber and not int(layout.rooms[index].kind) in [CaveLayout.LANDING,CaveLayout.ANTE]: rooms.append(index)
 	var beyond := func(site: Dictionary) -> bool: return int(site.room)!=ARRIVAL_ROOM and int(site.room)!=chamber
 	var veins: Array = finds.finds.filter(func(find: Dictionary) -> bool: return str(find.kind)==CaveFinds.ORE and beyond.call(find))
 	var stops: Array = finds.finds.filter(beyond)

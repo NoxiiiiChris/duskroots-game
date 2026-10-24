@@ -25,9 +25,10 @@ var spawns: Array[Dictionary] = []
 var on_worker := false
 
 ## The plan of the cave behind the rift `id` at `tier`, its rift standing at
-## `origin` (x, z in m) in the overworld; null when no cave can be made of it.
-static func make(seed: WorldSeed, id: String, tier: int, element: String, origin: Vector2) -> CavePlan:
-	var cave := CaveLayout.create(seed,id,tier,element)
+## `origin` (x, z in m) in the overworld, at the layout version saved with
+## the cave (CaveVersion); null when no cave can be made of it.
+static func make(seed: WorldSeed, id: String, tier: int, element: String, origin: Vector2, version: int = CaveLayout.VERSION) -> CavePlan:
+	var cave := CaveLayout.create(seed,id,tier,element,version)
 	if cave==null: return null
 	# Set before the finds, as the space set it before asking for them.
 	cave.origin = origin
@@ -39,8 +40,8 @@ static func make(seed: WorldSeed, id: String, tier: int, element: String, origin
 	plan.on_worker = OS.get_thread_caller_id()!=OS.get_main_thread_id()
 	return plan
 
-static func _make_into(seed: WorldSeed, id: String, tier: int, element: String, origin: Vector2, into: Array) -> void:
-	into.append(make(seed,id,tier,element,origin))
+static func _make_into(seed: WorldSeed, id: String, tier: int, element: String, origin: Vector2, version: int, into: Array) -> void:
+	into.append(make(seed,id,tier,element,origin,version))
 
 ## A plan being made on a worker, polled by its owner every frame (as
 ## SpawnSearch is) and waited for when the owner closes.
@@ -50,9 +51,9 @@ class Job:
 	## The worker's plan once it is done: [CavePlan or null].
 	var _made: Array = []
 
-	static func start(seed: WorldSeed, id: String, tier: int, element: String, origin: Vector2) -> Job:
+	static func start(seed: WorldSeed, id: String, tier: int, element: String, origin: Vector2, version: int = CaveLayout.VERSION) -> Job:
 		var job := Job.new()
-		job._task = WorkerThreadPool.add_task(CavePlan._make_into.bind(seed,id,tier,element,origin,job._made),true,"Cave plan")
+		job._task = WorkerThreadPool.add_task(CavePlan._make_into.bind(seed,id,tier,element,origin,version,job._made),true,"Cave plan")
 		return job
 
 	## Whether the worker is done (the plan is then taken with `take`).

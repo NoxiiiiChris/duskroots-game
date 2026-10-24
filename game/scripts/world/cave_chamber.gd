@@ -39,16 +39,13 @@ const TIER_NAMES := {1:"medium",2:"hard"}
 ## The chamber of the cave `finds` belongs to, or {} for an easy cave or one
 ## without a hall beyond the arrival: {room, centre (m), radius (m), level
 ## (steps), storey, element, key (SLAIN_KEY), chunk (of its centre), pillars
-## (Array[Vector2], m)}.
+## (Array[Vector2], m)}; a boss hall (CaveLayout.BOSS_VERSION on) adds its
+## anteroom's room (ante) and the seal (seal: its centre, inward: the way
+## into the hall, along: the way across the neck).
 static func of(seed: WorldSeed, finds: CaveFinds) -> Dictionary:
 	if seed==null or finds==null or finds.layout==null: return {}
 	var layout := finds.layout
-	if layout.tier<FROM_TIER: return {}
-	var deepest := -1
-	for index in range(layout.rooms.size()):
-		var room: Dictionary = layout.rooms[index]
-		if index==CaveSpawns.ARRIVAL_ROOM or int(room.kind)!=CaveLayout.HALL: continue
-		if deepest<0 or int(room.level)<int(layout.rooms[deepest].level): deepest = index
+	var deepest := layout.chamber_room()
 	if deepest<0: return {}
 	var hall: Dictionary = layout.rooms[deepest]
 	var centre: Vector2 = hall.centre
@@ -63,8 +60,10 @@ static func of(seed: WorldSeed, finds: CaveFinds) -> Dictionary:
 	for index in range(count):
 		if pillars.size()>=PILLARS.x: break
 		_place(pillars,layout,finds,hall,turn,count,index,[GAP])
-	return {"room":deepest,"centre":centre,"radius":float(hall.radius),"level":int(hall.level),"storey":int(hall.storey),
+	var chamber := {"room":deepest,"centre":centre,"radius":float(hall.radius),"level":int(hall.level),"storey":int(hall.storey),
 		"element":layout.element,"key":SLAIN_KEY % layout.id,"chunk":chunk_of(centre),"pillars":pillars}
+	if layout.boss==deepest: chamber.merge({"ante":layout.ante,"seal":layout.seal_centre,"inward":layout.seal_inward,"along":layout.seal_along})
+	return chamber
 
 ## The `index`th of `count` pillars round the hall, at the first of its
 ## `nudges` and RINGS that carries one; none where nothing does.

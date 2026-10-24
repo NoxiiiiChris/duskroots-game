@@ -151,10 +151,13 @@ func enter(through: Dictionary) -> bool:
 	if TerrainRifts.region_from_id(id)==null: return false
 	var seed := WorldSeed.create(overworld.seed_text)
 	var tier := int(through.tier)
-	if not CaveLayout.can_create(seed,id,tier): return false
+	# A cave is built at the layout version saved with it (CaveVersion); one
+	# this game does not know is refused (CaveVersion.UNKNOWN fails can_create).
+	var version := CaveVersion.of(cave_folder(id))
+	if not CaveLayout.can_create(seed,id,tier,version): return false
 	var origin: Vector3 = through.get("origin",Vector3.ZERO)
 	# On the main thread the plan held this frame for 42 ms (2026-10-20).
-	_planning = CavePlan.Job.start(seed,id,tier,str(through.get("element","")),Vector2(origin.x,origin.z))
+	_planning = CavePlan.Job.start(seed,id,tier,str(through.get("element","")),Vector2(origin.x,origin.z),version)
 	_return_position = app.player.position
 	_hold_player()
 	_depart(through.origin,_swap_in.bind(through))
@@ -255,7 +258,12 @@ func flush_all() -> Dictionary:
 	if _overworld.has("world"): worlds.append(_overworld.world)
 	for world: Variant in worlds:
 		if not world is GeneratedWorld: continue
-		var flushed: Dictionary = (world as GeneratedWorld).flush_edits()
+		# A cave's layout version goes first: nothing of it is saved without it.
+		var cave := world as GeneratedWorld
+		if cave.cave!=null:
+			var versioned := CaveVersion.write(cave.edits_folder,cave.cave.version)
+			if not versioned.ok: return versioned
+		var flushed: Dictionary = cave.flush_edits()
 		if not flushed.ok: return flushed
 	if memory!=null:
 		var remembered := memory.flush((app.world_root as GeneratedWorld).edits_folder)
@@ -263,6 +271,8 @@ func flush_all() -> Dictionary:
 	for id: String in _kept:
 		var entry: Dictionary = _kept[id]
 		if str(entry.folder).is_empty(): continue
+		var versioned := CaveVersion.write(entry.folder,int(entry.version))
+		if not versioned.ok: return versioned
 		var flushed := RegionCommit.save(entry.folder,[entry.edits,entry.structures,entry.hollows])
 		if flushed.ok: flushed = (entry.memory as CaveMemory).flush(entry.folder)
 		if not flushed.ok: return flushed
@@ -432,7 +442,7 @@ func _exit_tree() -> void:
 ## Frees the open cave's world; what it holds unsaved is kept.
 func _drop_cave() -> void:
 	var cave := app.world_root as GeneratedWorld
-	_kept[cave.space] = {"edits":cave.edits,"structures":cave.structures,"hollows":cave.hollows,"folder":cave.edits_folder,"memory":memory}
+	_kept[cave.space] = {"edits":cave.edits,"structures":cave.structures,"hollows":cave.hollows,"folder":cave.edits_folder,"memory":memory,"version":cave.cave.version}
 	_forget()
 	for node: Variant in [app.base,app.mobs,cave]:
 		if node!=null and is_instance_valid(node):
