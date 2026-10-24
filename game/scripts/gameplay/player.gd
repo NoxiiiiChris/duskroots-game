@@ -31,15 +31,10 @@ const GRAVITY := 24.0
 ## A4.8: dug pits and depth forms reach 16 m below the lakes) by this much
 ## (m), the player has left the world and goes back to the spawn.
 const FALL_GUARD_METRES := 4.0
-## Sprinting shows the run once the body is this much faster than a walk
-## (and from a stand, and for as long as the run is shown).
-const RUN_FROM_PACE := 1.15
 ## No sitting down in water.
 const NO_SIT_GAITS := ["swim"]
 ## Gaits in which the feet touch no ground.
 const NO_FEET_GAITS := ["swim"]
-## How far off the ground the feet count while the body is in the air (m).
-const AIR_FEET_LIFT := 1.0
 # The Rifthollow faces all eight directions (user decision 2026-09-24).
 const DIRECTIONS := OctantFacing.DIRECTIONS
 ## Why the body's input is blocked and why its physics rests.
@@ -149,8 +144,6 @@ var visual_assets_ready := false
 var _before := Vector3.ZERO
 var _actual := Vector3.ZERO
 var _moving := false
-# The feet were off the ground last step (they set down again without a footfall).
-var _feet_lifted := true
 static var _frames: SpriteFrames
 
 func _ready() -> void:
@@ -198,6 +191,7 @@ func _ready() -> void:
 	steps = PlayerStep.new(self,CHARACTER_ID)
 	unstuck = PlayerUnstuck.new(self)
 	swim = PlayerSwim.new(self)
+	showing = PlayerShow.new(self)
 	jump = PlayerJump.new(self,CHARACTER_ID)
 	figure.build_outline()
 	visual.frame_changed.connect(figure.sync_occlusion)
@@ -355,6 +349,8 @@ var steps: PlayerStep
 var unstuck: PlayerUnstuck
 ## Swimming in deep water (PlayerSwim).
 var swim: PlayerSwim
+## Who owns the sprite each tick, and the feet (PlayerShow).
+var showing: PlayerShow
 ## The scripted moves (PlayerScriptedMoves).
 var moves: PlayerScriptedMoves
 
@@ -439,12 +435,12 @@ func _physics_process(delta: float) -> void:
 	fall_watch.watch()
 	if not visual_assets_ready:
 		return
-	_show(delta)
+	showing.sprite(delta,global_position-_before,_actual,_moving)
 	figure.breathe(delta,not action_locked and not _moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting)
 	# The edge sit moves the figure onto the lip; swimming floats it at the
 	# surface.
 	figure.place(seat.offset if sitting else clips.update_float())
-	_place_feet()
+	showing.feet()
 	figure.sync_outline()
 	glow.sync_geometry()
 
@@ -538,65 +534,6 @@ func _move(delta: float) -> void:
 		fall_watch.forget()
 	_actual = (global_position-_before)/delta if kept or unstuck.hopping() else get_real_velocity()
 	_moving = Vector2(_actual.x,_actual.z).length_squared()>0.01
-
-## Step 6: who owns the sprite this tick.
-func _show(delta: float) -> void:
-	# Jumps, falls, hops, sleep and sitting own the sprite: the clip
-	# layer starts fresh when locomotion returns.
-	if jump_active or jump_landing or fall_active or fall_landing or step_hop_active \
-			or step_land_active or sitting or action_locked or status.staggered:
-		clips.interrupt()
-	if fate.active():
-		fate.update(delta)
-	elif tumble.active():
-		tumble.update(delta)
-	elif jump_active or jump_landing:
-		air_poses.jump(delta)
-	elif fall_active or fall_landing:
-		air_poses.fall(delta)
-	elif step_hop_active or step_land_active:
-		air_poses.step(delta)
-	elif sitting:
-		if not seat.update(delta):
-			sitting = false
-	elif strike.active:
-		pass   # the strike clip plays out (PlayerStrike ends it)
-	elif cast.active:
-		# A charge's hold (and its walk) is shown by the cast; a timed clip plays out.
-		cast.show(delta,global_position-_before,Vector2(_actual.x,_actual.z).length(),_moving and move_input)
-	elif status.staggered and play_directional_state("stagger",1.0):
-		pass   # stunned: the stagger loop (StatusFeedback circles the stars)
-	elif not action_locked:
-		# The gait under the feet while the key is held and the body moves. A
-		# sprint out of a walk shows the run only once the body is actually
-		# faster than a walk; a reversal or a slowed body keeps the run.
-		var pace := Vector2(_actual.x,_actual.z).length()
-		var fast := sprinting() and (pace>walk_speed()*RUN_FROM_PACE or stride.state()!="walk")
-		var role := clips.gait_state(gait,fast) if _moving and move_input else ""
-		var walking := stride.walk(delta,global_position-_before,role,facing,pace)
-		var state: String = stride.state() if walking else (role if not role.is_empty() else clips.idle_state(gait))
-		# An overlay (a gesture, an idle variant) shows over the figure's gait or stance.
-		if not clips.present(state,delta) and not walking:
-			var animation := directional_animation(state)
-			if visual.animation!=animation or not visual.is_playing():
-				visual.play(animation)
-			visual.speed_scale = 1.0
-
-## The feet where the pose shown has them: each sets down by itself (its
-## print, its dust or splash, the surface's step). In the air, seated or
-## afloat they touch nothing, and they come back down without a footfall
-## (the landing has its own sound, FootstepDust).
-func _place_feet() -> void:
-	if feet==null: return
-	var airborne := not grounded() or jump_active or step_hop_active
-	var standing := visual.visible and not sitting and not gait in NO_FEET_GAITS
-	var heading := CardinalFacing.screen_to_world(OctantFacing.screen_vector(stride.shown_facing))
-	feet.place(stride.foot_spots(),_floor_y,heading,standing,_feet_lifted,AIR_FEET_LIFT if airborne else 0.0)
-	_feet_lifted = airborne or not standing
-
-## The ground under a foot: the floor the body stands on (the feet are a step apart at most).
-func _floor_y(_x: float, _z: float) -> float:
-	return global_position.y
 
 func clip_frame_seconds(clip: String, index: int) -> float:
 	return visual.sprite_frames.get_frame_duration(clip,index)/visual.sprite_frames.get_animation_speed(clip)

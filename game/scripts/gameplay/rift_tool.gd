@@ -458,7 +458,7 @@ func _end() -> void:
 	if using:
 		last_result = {}
 		world.undo.begin(actor())
-		_finish()
+		strokes.finish()
 		world.undo.end()
 		_result_sound()
 	_cancel()
@@ -479,33 +479,6 @@ func _result_sound() -> void:
 	elif str(last_result.get("reason",""))=="energy": app.audio.play(&"sfx_rift_energy_empty")
 	else: app.audio.play(&"sfx_bld_invalid")
 
-## Submits the drawn stroke, placement or removal (one undo step).
-func _finish() -> void:
-	if digging():
-		digger.submit()
-		return
-	if current_mode()=="shape" and build!="" and not path.is_empty():
-		strokes.submit_build()
-		return
-	if current_mode()=="dissolve" and not removing.is_empty():
-		if removing==target_structure: strokes.submit_removal(removing)
-		return
-	if swapping() and not path.is_empty():
-		strokes.submit_swap(strokes.stroke_cells())
-		return
-	if not path.is_empty():
-		var targets := strokes.plan()
-		if not targets.is_empty():
-			var fit := "level" if current_template()=="level" else ("fill" if current_mode()=="shape" else "cut")
-			var look := style
-			if current_template()=="ramp": look = "soft"
-			elif current_template() in ["stairs","wall","pillar"]: look = "hard"
-			var cells := strokes.stroke_cells()
-			var keys: Array[String] = []
-			if current_mode()=="dissolve": keys = world.prop_field.props_on(cells)
-			strokes.submit_stroke(targets,fit,look,keys)
-			if last_result.get("ok",false) and current_mode()=="shape" and current_template()=="free": ledger.discover(cells)
-
 ## Takes over what `other`, the tool of the space the player comes from, had
 ## chosen (WorldSpaces: every space has its own tool).
 func take_over(other: RiftTool) -> void:
@@ -517,16 +490,6 @@ func take_over(other: RiftTool) -> void:
 	digger.width = other.digger.width
 	digger.slope = other.digger.slope
 	dial.sync()
-
-## Extends the stroke to `column` along a grid line (no gaps between cells).
-func _extend(column: Vector2i) -> void:
-	if path.is_empty() or path[-1]==column or path.size()>=MAX_CELLS: return
-	var from: Vector2i = path[-1]
-	var delta := column-from
-	var count := maxi(absi(delta.x),absi(delta.y))
-	for i in range(1,count+1):
-		var cell := from+Vector2i(roundi(float(delta.x)*i/count),roundi(float(delta.y)*i/count))
-		if cell!=path[-1]: path.append(cell)
 
 static func reason_text(reason: String) -> String:
 	var key: String = {"energy":"TOOL_NO_ENERGY","blocked_prop":"TOOL_BLOCKED_PROP","occupied":"TOOL_OCCUPIED","range":"TOOL_RANGE",
@@ -591,7 +554,7 @@ func _process(delta: float) -> void:
 	if out_of_reach()!=_far:
 		_far = not _far
 		RiftFx.recolor_focus(focus,RiftFx.OUT_OF_REACH if _far else element)
-	if using and target_column!=null: _extend(target_column)
+	if using and target_column!=null: strokes.extend(target_column)
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
 	right = Vector3(right.x,0.0,right.z).normalized()

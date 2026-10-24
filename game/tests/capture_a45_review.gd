@@ -325,7 +325,7 @@ func _stroke(start: Vector2i, size: Vector2i) -> void:
 	tool.target_level = world.authority.height(start)
 	tool._begin()
 	for y in range(size.y):
-		for x in range(size.x): tool._extend(start+Vector2i(x if y%2==0 else size.x-1-x,y))
+		for x in range(size.x): tool.strokes.extend(start+Vector2i(x if y%2==0 else size.x-1-x,y))
 	_point_at(_centre(start+size-Vector2i.ONE))
 	tool.ghosts.clear()
 	for i in range(4): await process_frame
