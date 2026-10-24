@@ -10,6 +10,10 @@ extends SceneTree
 ##     its time and ends once with a pulse; the pulse fades; the rest state
 ##     (not breathing) stands still, shows the progress at once and skips the
 ##     birth; the shader gets the values the state reports.
+##   * PlanetLayers: both planet kinds get their look layers in order (the
+##     glint only over open sea), copy the land's and clouds' uniforms, take
+##     their clock, are the same for the same world, and a planet without
+##     land or clouds gets none.
 ##   * BarParts: the experience bar's art (bars/v1) is there and its fill has
 ##     its track.
 
@@ -46,6 +50,7 @@ func run() -> void:
 	_test_orbit_birth()
 	_test_orbit_pulse_and_rest()
 	_test_orbit_shader_feed()
+	_test_planet_layers()
 	_test_bar_parts()
 	print("MENU PARTS TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
@@ -322,6 +327,65 @@ func _test_orbit_shader_feed() -> void:
 	orbit.begin_birth()
 	check(is_zero_approx(float(material.get_shader_parameter("birth"))),"the shader starts the birth at zero")
 	orbit.free()
+
+# --- planet layers -----------------------------------------------------------
+
+## A preview of the first test world whose planet is of `type`.
+func _preview_of(type: String) -> PlanetPreview:
+	for index: int in 64:
+		var descriptor := WorldDescriptor.create("Layers %d" % index,str(1000+index))
+		if PlanetPreview.parameters_for(descriptor).type!=type: continue
+		var preview := PlanetPreview.new()
+		preview.show_world(descriptor)
+		return preview
+	return null
+
+func _layer_names(planet: Control) -> Array[String]:
+	var names: Array[String] = []
+	for child: Node in planet.get_children(): names.append(String(child.name))
+	return names
+
+func _test_planet_layers() -> void:
+	var sea := _preview_of("land_masses")
+	var rivers := _preview_of("rivers")
+	check(sea!=null and rivers!=null,"test worlds of both planet kinds are found")
+	if sea==null or rivers==null: return
+	check(sea.layers!=null and rivers.layers!=null,"both planet kinds get their look layers")
+	check(_layer_names(sea.planet)==["Water","Glint","Land","CloudShadow","Cloud","Night","Rim","PlanetLayers"],"open sea: glint over the water, shadows under the clouds, night and rim on top (%s)" % [_layer_names(sea.planet)])
+	check(_layer_names(rivers.planet)==["Land","CloudShadow","Cloud","Night","Rim","PlanetLayers"],"a river world has no sea glint (%s)" % [_layer_names(rivers.planet)])
+	var land := rivers.planet.get_node("Land").material as ShaderMaterial
+	var cloud := rivers.planet.get_node("Cloud").material as ShaderMaterial
+	var shadow := rivers.layers.cloud_shadow.material as ShaderMaterial
+	var night := rivers.layers.night.material as ShaderMaterial
+	check(shadow.get_shader_parameter("seed")==cloud.get_shader_parameter("seed") and shadow.get_shader_parameter("cloud_cover")==cloud.get_shader_parameter("cloud_cover") and shadow.get_shader_parameter("rotation")==cloud.get_shader_parameter("rotation"),"the cloud shadows take the clouds' uniforms")
+	check(night.get_shader_parameter("rotation")==land.get_shader_parameter("rotation") and night.get_shader_parameter("size")==land.get_shader_parameter("size") and night.get_shader_parameter("night_border")==land.get_shader_parameter("light_border_2"),"the night side takes the land's uniforms and last light border")
+	# Regression (Codex 2026-10-24): each land shader measures its light in
+	# its own projection; the night border must follow it.
+	check(night.get_shader_parameter("sphere_first")==true and (sea.layers.night.material as ShaderMaterial).get_shader_parameter("sphere_first")==false,"the night side measures the light like its planet's land (rivers on the sphere, land masses flat)")
+	check((rivers.layers.rim.material as ShaderMaterial).get_shader_parameter("light_origin")==rivers.parameters.light,"the rim is lit from the planet's light")
+	var glint := sea.layers.glint.material as ShaderMaterial
+	check(glint.get_shader_parameter("light_origin")==sea.parameters.light and float(glint.get_shader_parameter("pixels"))==float(PlanetPreview.PIXELS),"the glint sits at the planet's light, on its pixel grid")
+	check(rivers.layers.night.size==Vector2.ONE*PlanetPreview.PIXELS,"a layer covers the whole planet")
+	land.set_shader_parameter("time",12.5)
+	cloud.set_shader_parameter("time",3.25)
+	rivers.layers.sync()
+	check(is_equal_approx(float(night.get_shader_parameter("time")),12.5) and is_equal_approx(float(shadow.get_shader_parameter("time")),3.25),"the layers keep the land's and the clouds' clock")
+	var again := PlanetPreview.new()
+	var descriptor := WorldDescriptor.create("Layers same","4711")
+	again.show_world(descriptor)
+	var vein_seed: Variant = (again.layers.night.material as ShaderMaterial).get_shader_parameter("vein_seed")
+	again.show_world(descriptor)
+	check((again.layers.night.material as ShaderMaterial).get_shader_parameter("vein_seed")==vein_seed,"the same world gets the same vein net")
+	var small := PlanetPreview.new()
+	small.set_resolution(InkPlanet.DEFAULT_PIXELS)
+	small.show_world(descriptor)
+	check(float((small.layers.rim.material as ShaderMaterial).get_shader_parameter("pixels"))==float(InkPlanet.DEFAULT_PIXELS) and small.layers.rim.size==Vector2.ONE*InkPlanet.DEFAULT_PIXELS,"a smaller planet's layers follow its resolution")
+	var bare := Control.new()
+	check(PlanetLayers.attach(bare,"rivers",PlanetPreview.PIXELS,1)==null and bare.get_child_count()==0,"a planet without land or clouds gets no layers")
+	bare.free()
+	for preview: PlanetPreview in [sea,rivers,again,small]:
+		preview.clear()
+		preview.free()
 
 # --- bar parts ---------------------------------------------------------------
 
