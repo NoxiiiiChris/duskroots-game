@@ -28,9 +28,6 @@ extends RefCounted
 const SHADER := "res://scripts/world/cover/ground_cover.gdshader"
 ## Props' pixel grid.
 const PX_PER_METRE := 24.0
-## Short and tall variants per atlas (GroundCoverAtlas).
-const SHORT_VARIANTS := 4
-const TALL_VARIANTS := 4
 ## The covers' styles (GroundCoverStyles): per texture set, or per biome
 ## with a cover of its own on another biome's ground tile ("tile").
 const STYLES := GroundCoverStyles.STYLES
@@ -62,10 +59,9 @@ const CLEARING_SALT := 53
 const CLEARING_JITTER_SALT := 59
 const DENSITY_SALT := 61
 const STRAY_SALT := 67
-## The variant a stray lies as: the last (largest) short one, the stone's
-## lone pebble (GroundCoverAtlas PEBBLE_ALONE_PX).
-const STRAY_VARIANT := SHORT_VARIANTS-1
 const SHORT_PATCH_SALT := 73
+## Hash salt of a spot kind's density (TerrainBare spots, "spots").
+const SPOT_SALT := 101
 ## The height grid (heights, 2026-10-23: a 1 m grid ran over the 0.5 m dug
 ## columns, so layers floated over them): one node per terrain column, at
 ## its centre, GRID_STEP apart; its outermost nodes lie GRID_PAD past the
@@ -269,6 +265,36 @@ static func build(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, si
 	var plan := GroundCoverBuild.plan(world,body,origin,size,given)
 	return GroundCoverBuild.finish(plan,GroundCoverBuild.grow(plan))
 
+## A style's short and tall variants (GroundCoverAtlas: a cell each, the
+## short ones first, lowest first), one per height of its kinds' "px". A
+## stray lies as the last (largest) short one, the stone's lone pebble
+## (GroundCoverAtlas PEBBLE_ALONE_PX).
+static func variant_counts(style: Dictionary) -> Vector2i:
+	return Vector2i((style.short.px as Array).size(),(style.tall.px as Array).size())
+
+## The variant kinds of a style in atlas order: short, tall, then its spot
+## kinds ("spots", TerrainBare.spot_at: what grows on a moss or trampled
+## spot), each [kind, its first variant].
+static func variant_kinds(style: Dictionary) -> Array:
+	var counts := variant_counts(style)
+	var result: Array = [[style.short,0],[style.tall,counts.x]]
+	var first := counts.x+counts.y
+	for spot: String in style.get("spots",{}):
+		var kind: Dictionary = style.spots[spot]
+		result.append([kind,first])
+		first += (kind.px as Array).size()
+	return result
+
+## A style's spot kinds: spot -> Vector2i(first variant, variants).
+static func spot_variants(style: Dictionary) -> Dictionary:
+	var result := {}
+	var kinds := variant_kinds(style)
+	var index := 2
+	for spot: String in style.get("spots",{}):
+		result[spot] = Vector2i(int(kinds[index][1]),(style.spots[spot].px as Array).size())
+		index += 1
+	return result
+
 ## Tall variants a low prop's stand keeps: the leading ones no taller than
 ## the tallest short one (stone's small moss cushions; none for grass).
 static func _low_tall(style: Dictionary) -> int:
@@ -279,12 +305,14 @@ static func _low_tall(style: Dictionary) -> int:
 		result += 1
 	return result
 
-## 1 for a variant of a stiff kind (moss, gravel: no bend, no sway in the
-## shader), else 0.
-static func _stiffness(texture_set: String, variant: int) -> float:
-	var style := style_of(texture_set)
-	var kind: Dictionary = style.tall if variant>=SHORT_VARIANTS else style.short
-	return 1.0 if bool(kind.get("stiff",false)) else 0.0
+## Per variant of a set: 1 for a stiff kind (moss, gravel: no bend, no
+## sway in the shader), else 0.
+static func _stiffness(texture_set: String) -> PackedFloat32Array:
+	var result := PackedFloat32Array()
+	for entry: Array in variant_kinds(style_of(texture_set)):
+		var kind: Dictionary = entry[0]
+		for variant in range((kind.px as Array).size()): result.append(1.0 if bool(kind.get("stiff",false)) else 0.0)
+	return result
 
 static func _add(spots: Dictionary, texture_set: String, spot: Array) -> void:
 	if not spots.has(texture_set): spots[texture_set] = []

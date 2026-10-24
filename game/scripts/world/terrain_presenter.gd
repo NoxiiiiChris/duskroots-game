@@ -221,6 +221,7 @@ static func _bare_parameters(result: ShaderMaterial) -> void:
 	result.set_shader_parameter("bare_edge_gap_metres",TerrainBare.EDGE_GAP_METRES)
 	result.set_shader_parameter("bare_gap_shift",TerrainBare.GAP_SHIFT)
 	result.set_shader_parameter("bare_dither",TerrainBare.DITHER)
+	TerrainBare.spot_parameters(result)
 
 static var _atlases: Dictionary = {}
 ## One texture holding a 256 px tile per set side by side (`sets` order,

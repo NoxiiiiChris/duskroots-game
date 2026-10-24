@@ -496,11 +496,11 @@ func blocks(column: Vector2i) -> bool:
 	return _prop_columns.has(column)
 
 ## Biome of open ground for props, "" where none may stand: bare patches
-## stay free of props (TerrainBare, "never at props").
+## and spots stay free of props (TerrainBare, "never at props").
 func _prop_biome(x: float, z: float) -> String:
 	if not world.is_open_ground(x,z): return ""
 	var biome := str(world.cell_at(x,z).get("biome",""))
-	return "" if TerrainBare.bare_at(biome,x,z) else biome
+	return "" if TerrainBare.clear_at(biome,x,z) else biome
 
 ## Biome from the deterministic terrain field alone (no chunk residency), so
 ## prop spacing against neighbouring chunks never depends on load order.

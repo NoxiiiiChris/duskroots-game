@@ -13,10 +13,14 @@ extends SceneTree
 ## COVER_DROP=1 a shot just after the player lands from a fall.
 ## COVER_DIG=1 first digs PITS beside the player through the real edit
 ## authority (a layer must follow the dug ground, not float over it).
+## COVER_SPOTS=/path/<name>.json tries bare spots for the whole run
+## (TerrainBare.try_spots: {biome: [share, [[kind, weight], ...]]}; set
+## before the world opens, so every chunk's top takes them).
 ## Usage: COVER_BIOME=swamp [COVER_LOOKS=/path/looks.json] [COVER_POND=1]
 ##   [COVER_AS=magic] [COVER_NIGHT=1] [COVER_DROP=1] [COVER_DIG=1]
+##   [COVER_SPOTS=/path/name.json]
 ##   Godot --path game --script res://tests/capture_cover_looks.gd
-## Writes artifacts/cover-looks/<set>[_pond][_dug]_<look>_<zoom|night>.png
+## Writes artifacts/cover-looks/<set>[_pond][_dug][_<spots name>]_<look>_<zoom|night>.png
 ## (1280x800; <set> is the stand-in when COVER_AS is given).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
@@ -63,6 +67,9 @@ func run() -> void:
 	if not path.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		for name: String in parsed: looks[name] = _style(parsed[name])
+	var spots_path := OS.get_environment("COVER_SPOTS")
+	var spots_name := "" if spots_path.is_empty() else "_"+spots_path.get_file().get_basename()
+	if not spots_path.is_empty(): TerrainBare.try_spots(JSON.parse_string(FileAccess.get_file_as_string(spots_path)))
 	root.size = Vector2i(1280,800)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	var directory := ProjectSettings.globalize_path("res://../artifacts/cover-looks")
@@ -130,7 +137,7 @@ func run() -> void:
 			app.camera.size = zoom
 			for i in range(SETTLE_FRAMES): await process_frame
 			await RenderingServer.frame_post_draw
-			var file := "%s/%s%s%s_%s_%d.png" % [directory,texture_set,"_pond" if pond else "","_dug" if dug else "",look,roundi(zoom)]
+			var file := "%s/%s%s%s%s_%s_%d.png" % [directory,texture_set,"_pond" if pond else "","_dug" if dug else "",spots_name,look,roundi(zoom)]
 			root.get_texture().get_image().save_png(file)
 			print("Captured ",file)
 		if OS.get_environment("COVER_NIGHT")=="1":
@@ -142,6 +149,7 @@ func run() -> void:
 			print("Captured ",night)
 			app.session.world.state.minute = NOON
 	GroundCover.try_look(texture_set,{})
+	TerrainBare.try_spots({})
 	quit(0)
 
 ## Digs PITS before `spot` as the rift tool sends them (one stroke each),

@@ -332,6 +332,9 @@ commands = [
     # Snow, sand and ash layers follow dug terrain: no layer over a dug or
     # raised column, the edge on the ground beside it, quadrants meet.
     ('cover-dug-tests', ['--headless', '--script', 'res://tests/test_cover_dug.gd']),
+    # The cover's picked looks: meadow zones, transitions and their open map,
+    # the bare spots (drawn and cover kinds, props kept off), the atlas cells.
+    ('cover-zones-tests', ['--headless', '--script', 'res://tests/test_cover_zones.gd']),
     # What a chunk brings from its generation task: the scatter's plan places
     # the props the live scatter places, and a chunk admitted with another
     # shadow step's walls gets its own.

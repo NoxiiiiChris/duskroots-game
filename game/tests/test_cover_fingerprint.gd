@@ -17,7 +17,7 @@ const SETTLE_FRAMES := 30
 ## Places are compared on this grid (units per metre).
 const SNAP := 1000.0
 const TINT_STEPS := 255.0
-const EXPECTED := "1b0b49a1ba368118"
+const EXPECTED := "ed18e8bf0dc03c24"
 
 var checks := 0
 var failures := 0

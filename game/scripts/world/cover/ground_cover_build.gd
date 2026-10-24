@@ -60,9 +60,10 @@ static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 		for cx in range(first.x,last.x+1):
 			if world.ground.liquid_at(Vector2i(cx,cz))!=null: liquid[Vector2i(cx,cz)] = true
 	var ground: Dictionary = read.grid
-	return {"origin":origin,"size":size,"offset":offset,"grid":ground,"stands":stands,"paving":paving,
+	var solid_list := GroundCoverProps.solids(near,body,world.props)+paving
+	return {"origin":origin,"size":size,"offset":offset,"grid":ground,"stands":stands,"paving":paving,"solids":solid_list,
 		"support":GroundCover.node_support(ground,func(column: Vector2i) -> bool: return not world.edits.has_column(column)),
-		"buckets":GroundCoverProps.buckets(origin-Vector2(offset.x,offset.z),size,GroundCoverProps.solids(near,body,world.props)+paving,stands,GroundCoverProps.contacts(near,body)),
+		"buckets":GroundCoverProps.buckets(origin-Vector2(offset.x,offset.z),size,solid_list,stands,GroundCoverProps.contacts(near,body)),
 		"cells":cells,"edited":((world.edits.chunks.get(chunk,{}) as Dictionary).get("columns",{}) as Dictionary).duplicate(),
 		"edited_base":chunk*TerrainEdits.CHUNK_COLUMNS,"structures":world.structures,"built":built,"present":present,
 		"pools":read.pools,"bare_cells":read.bare_cells,
@@ -118,6 +119,13 @@ static func grow(plan: Dictionary) -> Dictionary:
 		var texels := bound or not free_mask.is_empty()
 		var stray := float(style.get("stray",0.0))
 		var low_tall := GroundCover._low_tall(style)
+		var counts := GroundCover.variant_counts(style)
+		var spot_ranges := GroundCover.spot_variants(style)
+		# How far every spot lies from what the cover gives way to (the
+		# style's "transition", GroundCoverZones).
+		var open_map := GroundCoverZones.open_map(plan,style)
+		var meadow_corners := {}
+		var meadow_details := {}
 		var clearings := {}
 		var hidden := GroundCoverClear.hidden(reach)
 		# The last row and column may start inside and jitter out: kept only
@@ -151,16 +159,32 @@ static func grow(plan: Dictionary) -> Dictionary:
 				var px := TerrainTexel.texel(x,z) if texels else Vector2.ZERO
 				# Free ground, the tops' bare ground, clearings and the ground in
 				# front of a pool stay bare, except in a prop's tussock.
+				var bare_cell: Variant = GroundCover._cell_at(bare_cells,origin,size,x,z)
 				var bare := GroundCoverMasks.at(free_mask,px) or (clearing>0.0 and GroundCover._noise(x,z,GroundCover.CLEARING_METRES,GroundCover.CLEARING_SALT,clearings)<clearing+GroundCover.CLEARING_FADE*GroundCover._hash(seed_x+i,seed_z+j,GroundCover.CLEARING_JITTER_SALT)) \
-					or (density<1.0 and GroundCover._hash(seed_x+i,seed_z+j,GroundCover.DENSITY_SALT)>=density) or GroundCoverClear.bare(natural,GroundCover._cell_at(bare_cells,origin,size,x,z),x,z) \
+					or (density<1.0 and GroundCover._hash(seed_x+i,seed_z+j,GroundCover.DENSITY_SALT)>=density) or GroundCoverClear.bare(natural,bare_cell,x,z) \
 					or GroundCoverClear.hides_pool(pools,x,z,hidden)
 				var tussock := GroundCoverProps.in_tussock(bucket[1],local)
 				if bare and not tussock: continue
-				var tall := tall_share>0.0 and GroundCover._noise(x,z,GroundCover.PATCH_METRES,GroundCover.PATCH_SALT,patches)>1.0-tall_share
+				# A moss or trampled spot (TerrainBare.spot_at) grows its own
+				# kind instead of the field's (only with the style's "spots").
+				var spot := "" if spot_ranges.is_empty() or bare_cell==null or tussock else TerrainBare.spot_at(str(bare_cell[0]),x,z)
+				if spot_ranges.has(spot):
+					if GroundCover._hash(seed_x+i,seed_z+j,GroundCover.SPOT_SALT)>=float(style.spots[spot].get("density",1.0)): continue
+					var kinds: Vector2i = spot_ranges[spot]
+					var own := kinds.x+mini(floori(float((bits >> 16) & 0x7F)/128.0*kinds.y),kinds.y-1)
+					GroundCover._add(spots,texture_set,[local,own,float((bits >> 23) & 1),0.0,(cell[1] as Color)*GroundCoverProps.contact_shade(bucket[2],local)])
+					continue
+				# A meadow's zone and the thinning toward what the cover gives
+				# way to (GroundCoverZones; neither without its style key).
+				var lean := GroundCoverZones.meadow(style,x,z,GroundCover._hash(seed_x+i,seed_z+j,GroundCoverZones.BORDER_SALT),meadow_corners,meadow_details)
+				var open := GroundCoverZones.open_at(style,open_map,x,z)
+				if not tussock and not GroundCoverZones.grows(style,open,GroundCover._hash(seed_x+i,seed_z+j,GroundCoverZones.THIN_SALT)): continue
+				var share := (tall_share if lean<0.0 else GroundCoverZones.tall_share(style,lean))*open
+				var tall := share>0.0 and GroundCover._noise(x,z,GroundCover.PATCH_METRES,GroundCover.PATCH_SALT,patches)>1.0-share
 				var pick := float((bits >> 16) & 0x7F)/128.0
 				var stray_pebble := false
 				var low := GroundCoverProps.in_low_stand(bucket[1],local)
-				var tall_count := GroundCover.TALL_VARIANTS
+				var tall_count := counts.y
 				if bound:
 					# Kinds bound to the ground (stone: moss cushions on the
 					# world moss, gravel in the joints of its scree patches);
@@ -179,7 +203,7 @@ static func grow(plan: Dictionary) -> Dictionary:
 						tall = false
 					else: continue
 				elif low: tall = false
-				var variant := GroundCover.SHORT_VARIANTS+int(pick*tall_count) if tall else (GroundCover.STRAY_VARIANT if stray_pebble else int(pick*GroundCover.SHORT_VARIANTS))
+				var variant := counts.x+GroundCoverZones.pick_variant(tall_count,pick,lean,open) if tall else (counts.x-1 if stray_pebble else GroundCoverZones.pick_variant(counts.x,pick,lean,open))
 				# Field tufts stand where they grow; only the rim (below) grows
 				# over a prop's base.
 				GroundCover._add(spots,texture_set,[local,variant,float((bits >> 23) & 1),0.0,(cell[1] as Color)*GroundCoverProps.contact_shade(bucket[2],local)])
@@ -205,7 +229,8 @@ static func grow(plan: Dictionary) -> Dictionary:
 			if layers.has(cell[0]): y = GroundCoverLayer.top_at(layers[cell[0]],world_at.x,world_at.z,y)
 			local.y = y-offset.y
 			var pick := GroundCover._hash(index,roundi(world_at.x*8.0),roundi(world_at.z*8.0))
-			var variant := int(pick*GroundCover.SHORT_VARIANTS) if bool(stand.low) else GroundCover.SHORT_VARIANTS/2+int(pick*GroundCover.SHORT_VARIANTS)
+			var short := GroundCover.variant_counts(GroundCover.style_of(cell[0])).x
+			var variant := int(pick*short) if bool(stand.low) else short/2+int(pick*short)
 			var bucket: Array = buckets[GroundCoverProps.bucket_of(origin,size,world_at.x,world_at.z)]
 			GroundCover._add(spots,cell[0],[local,variant,1.0 if pick<0.5 else 0.0,GroundCoverProps.RIM_BIAS,(cell[1] as Color)*GroundCoverProps.contact_shade(bucket[2],local)])
 	var tufts := {}
@@ -216,6 +241,7 @@ static func grow(plan: Dictionary) -> Dictionary:
 ## data: variant, mirror, depth bias, stiffness).
 static func _buffer(texture_set: String, list: Array) -> PackedFloat32Array:
 	var basis := Basis(Vector3.UP,CardinalFacing.SCREEN_YAW)
+	var stiffness := GroundCover._stiffness(texture_set)
 	var buffer := PackedFloat32Array()
 	buffer.resize(list.size()*INSTANCE_FLOATS)
 	var at := 0
@@ -235,7 +261,7 @@ static func _buffer(texture_set: String, list: Array) -> PackedFloat32Array:
 		buffer[at+4] = float(spot[1])
 		buffer[at+5] = float(spot[2])
 		buffer[at+6] = float(spot[3])
-		buffer[at+7] = GroundCover._stiffness(texture_set,int(spot[1]))
+		buffer[at+7] = stiffness[int(spot[1])]
 		at += 8
 	return buffer
 
