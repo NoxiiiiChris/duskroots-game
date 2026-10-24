@@ -447,6 +447,16 @@ python3 tools/blender_pixel/compare.py --creature <id>           # build/sprites
 python3 tools/blender_pixel/creature_export.py <id> --version v1
 ```
 
+## Meshy raw models through the API (user 2026-10-20, branch `feature/meshy-pipeline`)
+
+Meshy delivers only the raw model; the look comes from this pipeline (toon material on the base colour, palette, pixelize, outline). The new creatures, the flying mounts and NPCs get their raw models this way (the Firnhauer is the pilot); the cave creatures and the elementals stay self-modelled. Props, building pieces, portals and small nature props are self-modelled in Blender; Meshy models of them are inspiration only (user 2026-10-20: the downloaded packs did not fit the Duskroot ambience; the first such set: "Element portals" below). The workflow, the commands and the rules are in the skill `.claude/skills/duskroot-meshy/SKILL.md`.
+
+- `tools/meshy/meshy_generate.py`: a batch plan (`Documentation/prompts/meshy/<batch>.json`) → image to 3D from a Codex mockup, **mesh only** per variant → contact sheet → the user's `--pick` → retexture of the pick (base colour 2k, no PBR) → for humanoids optionally Meshy's auto-rig as a joint guide. Each sending run needs `--max-credits` and is refused over the cap or the balance; the task id is saved before polling (a resume never pays twice).
+- `tools/meshy/meshy_intake.py`: supplied GLBs (web-UI downloads, attachments) are read as data, described (triangles, rig, size) and archived unchanged with `SHA256SUMS`.
+- `tools/meshy/preview_sheet.py`: six Blender Workbench views per GLB (four sides, the three-quarter view textured and as clay) on one contact sheet.
+- Originals: `~/Desktop/Duskroot_Archive/source_models/<date>_meshy_<batch>/` and `<date>_intake_<batch>/`. After the user's pick, a creature's GLB goes into `art/blender/creatures/<id>/source/` (LFS) with a `source_model` block in `character.json`, and enters the shared creature kit like the fragment mobs; quadrupeds get the pipeline's own rig from `guide_points`. A prop pack gets a spec in `props/split_sources.py`, then the C+ render in `world_props.py`.
+- Meshy GLBs are normalised to about 2 units: `real_scale` comes from the real size. Web-UI downloads hold 0.8–4.5 M triangles and are decimated locally.
+
 ## Self-modelled creatures (cave creatures, branch `feature/a48-cave-creatures`, 2026-10-09)
 
 User decision 2026-10-09: the cave creatures (Hohlspinne, Glimmfalter, Erzknacker) and the elementals have no
@@ -1571,6 +1581,97 @@ into a rock. Decisions:
 Checked without a game start: the catalogue loads headless (1107 props), the
 seat check above. Not yet done (no game start released): the prop stage size
 check, the cover check, the in-game look, the night glow.
+
+### Element portals (2026-10-20/21, approved, not placed)
+
+One portal per element as a dungeon entrance after the alpha release (user
+2026-10-20; concept sheet r2 in
+`~/Downloads/Inspo/ruins_monuments/element_portals_2026-10-20/` is the
+reference). Each is the ruins' rune gate grown to about 5 × 4.75 m: two posts
+with glyph panels, a lintel and a raised keystone on a two-step plinth, with
+the element grown into the stone. Self-modelled in Blender, at most 20,000
+triangles each (the user doubled the props' limit for them); the Meshy portal
+pack is inspiration only. Earth and flame were the pilots (`7766d7db6`); all
+eight were approved on 2026-10-21 (`f3893da05`, branch `feature/meshy-pipeline`).
+
+| File | Role |
+|---|---|
+| `tools/blender_pixel/props/portal_props.py` | Set tool: prop table (one prop per element, two post colliders), decor patterns, the keystone symbols, the colour guard. Builds only `--review-only` until the placement package |
+| `portal_models.py` | The portals' Blender models: plinth, posts, glyph panels, lintel, keystone, veil face and the element decor (veins, crystals, roots, moss, shells, icicles, snow, straw, vines, flowers); per element `LOOKS`, `TEXTURED`, `clusters()`, `glow_colours()` |
+| `test_portal_props.py`, `test_prop_veil.py` | 13 checks without Blender: no element colour looks like a shader key, every element has its veil, decal and clusters, every textured part has a pattern, the symbols are the UI's at their size; the veil and decal steps of `prop_sets.py` |
+| `art/blender/props/portals/source/` | `portals_split.glb` + `.json` (8 objects, 8,816 to 11,176 triangles) and the patterns in `tex/` |
+
+The look (user decisions 2026-10-20/21):
+
+- **Shaders do the element colour, in the prop's own sprite (one draw).** The
+  posts' glyphs are clean mitred outlines in `prop_sets.KEY`, the crystal mask
+  the prop shader tints. The opening is one face in `VEIL_KEY`: prop spec
+  `veil` turns it into a `_veil.png` mask beside the sprite, and the sprite
+  keeps `VEIL_FILL` there for the shader's animated veil.
+- **The keystone carries the real UI element symbol**
+  (`game/assets/runtime/ui/element_symbols/v1`, size `large`, the title book's
+  detail), cut 1:1 into `tex/symbol_<element>.png`. Prop spec `decal`: faces in
+  `DECAL_KEY` mark the place, `take_decal` neutralises the mark with a 2 px rim,
+  and `paste_decal` pastes the image centred on it after the look; with
+  `"glow": true` its pixels join the glow mask.
+- **Dense, textured decor.** Stone, bark and leaf patterns per element
+  (`TEXTURED`); the crystals take the basalt facet pattern. Only the veins glow
+  flat (unlit, `_glow.png`); the crystals shine by the real light of the
+  placement.
+- **Colour guard.** `portal_props.key_like_colours` checks every pixel of
+  every pattern against the shader keys, the decal key and the vein colours;
+  a build stops on a clash (the first water blue lost its drips to `key_edge`).
+- **C+ clusters per portal**: 4 stone tones, the element's own colours and 1
+  for the symbol (spec key `clusters`), the star 2 more (`EXTRA_CLUSTERS`).
+  Trap: median cut sorts brightness-normalised colours, so a dark violet-navy
+  rock and violet crystals fall into one box; the star's rock is a neutral
+  grey for that reason.
+
+```text
+python3 tools/blender_pixel/props/portal_props.py build --review-only
+python3 -m unittest discover -s tools/blender_pixel/props -p "test_p*.py"
+```
+
+Sprites and the sheet go to `build/props/portals/review/` only. Open, each
+the user's call: the placement in the game with the veil shader, the glyph
+tint and a real light (hidden while it is off), and what a portal does.
+
+### Fish palette (2026-10-23, models and clips approved, review only, not in the game)
+
+User request 2026-10-23: a larger palette of fish with colour and shape variety for water life, self-modelled
+in Blender, "no AI slop". Decided in three question rounds and the review (memory
+`project_duskroot_fish_palette`): 13 kinds with 2-4 colour morphs each (30 morphs) for fresh water, caves and
+the magic biome; sizes readable-exaggerated (small kinds 35 cm, middle 40-70 cm, large 1-1.5 m) at the
+player's sprite density (0.0177 m per px); animated swimmers (stills first, then a stepped swim cycle in
+eight directions with 6s-schema sheets); schools, jumpers and bottom fish planned in; fetched CC0 models
+were reference only (`art/blender/SOURCE_MODELS.md`). After the first round looked "too normal, the Duskroot
+touch is missing", the user picked direction D on a mock-up: like the new creatures, each kind is stylised
+(signature exaggerated, never chibi) and carries ONE element built into the body as a material; only flame,
+frost, sun, moon and star glow. The palette, its names and the clips were approved ("Freigegeben").
+
+| Kind | Species | Element | Morphs (real variant) |
+|---|---|---|---|
+| Glutforelle | trout | flame | Schlacke (brown trout), Funkenband (rainbow), Goldglut (golden trout) |
+| Schieferbarsch | perch | earth | Schiefer (perch), Sandstein (golden perch) |
+| Frosthecht | pike | frost | Raureif (spotted), Eisband (barred), Gletscher (silver pike) |
+| Moosrücken | carp | nature | Moos (wild), Steinspiegel (mirror), Herbstkoi (Kohaku), Goldlaub (Yamabuki) |
+| Nebelwels | wels catfish | water | Tiefe (marbled), Nebel (leucistic) |
+| Sonnensegel | grayling | sun | Abendrot (spawning male), Mittag (silver) |
+| Mohnfeder | rudd | nature | Mohn (wild), Goldmohn (golden rudd) |
+| Mondsteinstör | sterlet | moon | Nacht (grey), Mondbleich (albino) |
+| Kieselgroppe | bullhead | earth | Bachkiesel (mottled), Kies (pale gravel) |
+| Kristallsalmler | blind cave tetra | frost | Rosenquarz (pink), Perlquarz (pearl) |
+| Tropfsteinschmerle | Danube cave loach | earth | Rosensinter (rose), Ockersinter (ochre) |
+| Mondschleier | veiltail betta | moon | Nachtblau (royal blue), Mondweiß (platinum) |
+| Sternlaterne | lanternfish | star | Nachthimmel (blue), Silberlicht (silver) |
+
+| Part | What |
+|---|---|
+| Tools | `tools/blender_pixel/fish/`: `anatomy.py` (plain Python geometry: a loft of superellipse sections from the dorsal, ventral and width curves over the standard length; fins built from their rays, so a forked, rounded, sail or veil fin is the same code; eyes, barbels, growth rows), `species.py` (the 13 real anatomies: body depth, head length, fin positions as shares of SL), `duskroot.py` (the kinds: `stylise` = deeper body, thinner peduncle, longer fins, plus each kind's signature and element growths: slag, slate, ice crystals, moss, pebbles, moonstone scutes, dripstone, crystals in the cave tetra's orbits), `looks.py` (markings placed by anatomy: zones, spots with halos, bars, bands, koi patches, mottling, mirror scales, photophores, fin rays, rims, blotches), `morphs.py` (the morphs' flat colours; glow colours from `ElementMatrix.PALETTES`), `character.py` (the pipeline values of a morph: profile per size, toon light, bands, C+ settings; the energy band is the one tone named `glow`), `preview.py` (a quick clay or colour preview without Blender), `swim.py` (the clips as stepped key poses: each pose bends the rest mesh along the body axis by a travelling wave per swimming style, a C-bend, yaw, pitch and fanned pectorals; no armature), `render_blender.py` (Blender: flat colours as a corner colour attribute on `creature_material.build_material`, the profile's camera and light rig, toon frame + data pass per direction and pose; kinds of 1 m and more in `duskroot_pixel_creature_192`, the rest in `_128`, one density), `review.py` (the creatures' C+ post: `creature_cplus.Frame` and `Look` with the morph's colours as materials and cuts from the morph's own eight rest views, kept for its clips; the still sheets), `review_clips.py` (the clips' C+ post, a review export in the runtime layout packed by `creature_sheets.pack` into 6s sheets, the clip sheet, the GIFs and their page `clips.html`). The render driver writes only under `build/fish/` (it refuses any other `--out`) |
+| Clips | the locomotion rule read for fish (user 2026-10-23): glide + stepped poses, as the Eisschnepfe flies: the body glides on at its pace, the poses change on the 100 ms beat. Every kind: `swim` (6 x 100 ms, loop), `sprint` (4 x 100 ms, loop), `hover` (4 x 200 ms, fanning pectorals), `swim_start`, `swim_stop`, `turn_left` / `turn_right` (45 degrees, 3 poses each), `snap`; the jumpers (Glutforelle, Sonnensegel, Mondschleier) `jump` with the phases takeoff, rise_hold, apex, fall_hold, entry (in place, the game lifts the body); the bottom fish (Nebelwels, Mondsteinstör, Kieselgroppe, Tropfsteinschmerle) `rest` (4 x 300 ms). Paces in body lengths per second per swimming style (`swim.Style`). All 30 morphs: 7,496 frames, one 6s page per morph |
+| Commands | `Blender --background --factory-startup --python tools/blender_pixel/fish/render_blender.py -- --kind <kind> --out build/fish/raw [--morph <m>] [--clips]` (one kind per run; read the coord board before each), then `python3 tools/blender_pixel/fish/review.py post [<kind>] [--morph <m>]` and `... sheets`, then `python3 tools/blender_pixel/fish/review_clips.py <kind> [--morph <m> | --all-morphs]`; checks without Blender: `python3 -m unittest discover -s tools/blender_pixel/fish -p "test_fish.py"` |
+| Output | `build/fish/pixel/<kind>/<morph>/` (rest frames and `clips/<clip>/<dir>_<i>.png`), `build/fish/export/<kind>/<morph>/` (`<clip>/<direction>/frame_NN.png`, `library.json` with timings, loops, paces, phases, turns; `sheets/page_0.png` + `sheets.json`), `build/fish/sheets/<kind>.png` (eight directions on a mid and a dark ground), `<kind>_clips.png`, `gif/<kind>_<clip>.gif`, `clips.html` and `overview.png` (every morph at game size beside the Rifthollow and the water plants) |
+| Not done | the game integration (catalogue and runtime export under `game/`, spawning in water and schools as game logic, the glide driven by the clips' paces, the real light of the glowing kinds, the underwater look through `pixelpost.submerge`) is its own package after the user's word |
 
 ### Title scene models (2026-10-15, built, unused)
 

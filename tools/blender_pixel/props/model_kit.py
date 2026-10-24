@@ -384,6 +384,21 @@ def whorl(piece: Piece, rnd: random.Random, at, count: int, length: float, width
                         fold=fold), mat)
 
 
+def slab(points, y0: float, y1: float) -> bmesh.types.BMesh:
+    """An upright plate: a polygon in the x/z plane (`points` as (x, z)),
+    extruded from y0 to y1 (a panel, a glyph stroke, a veil)."""
+    bm = bmesh.new()
+    front = [bm.verts.new((x, y0, z)) for x, z in points]
+    back = [bm.verts.new((x, y1, z)) for x, z in points]
+    n = len(points)
+    bm.faces.new(front)
+    bm.faces.new(tuple(reversed(back)))
+    for i in range(n):
+        bm.faces.new((front[i], back[i], back[(i + 1) % n], front[(i + 1) % n]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
 def crystal(base, radius: float, height: float, rnd: random.Random, lean=(0.0, 0.0), sides: int = 6,
             tip: float = 0.3):
     """A crystal prism with a pointed tip; `lean` shifts the top (m)."""

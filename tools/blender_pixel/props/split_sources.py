@@ -8,7 +8,9 @@ the ground plane), `ancient_traces` (the six Ancient traces side by side,
 already in the repo; split at fixed x positions, left to right, in the order
 of `ancient_traces.TRACES`). Each original is one merged mesh (user decision
 2026-09-27: split per object, reduce, commit to Git LFS; the untouched
-originals stay in the archive, `art/blender/SOURCE_MODELS.md`).
+originals stay in the archive, `art/blender/SOURCE_MODELS.md`). The Meshy
+kits of 2026-10-20 (`nature_relics` ... `dark_crystal`) are read from their
+archive intake folder (`tools/meshy/meshy_intake.py`).
 
 Method: every vertex is rasterised onto the layout plane (x/z for trees,
 x/y for rocks), the occupancy grid is dilated (rocks only; the tree crowns
@@ -32,6 +34,9 @@ from mathutils import Matrix, Vector
 
 REPO = Path(__file__).resolve().parents[3]
 ARCHIVE = Path.home() / "Desktop/Duskroot_Archive/source_models/2026-09-25_user_attachments"
+MESHY_INTAKE = Path.home() / "Desktop/Duskroot_Archive/source_models/2026-10-20_intake_downloads"
+KIT_FACES = 10000        # kit pieces: the props' triangle cap
+LANDMARK_FACES = 20000   # portals, the gateway and the forge stand as landmarks
 SETS = {
     # The tree crowns nearly touch: no dilation (every vertex is rasterised).
     "trees": {"file": "Trees.glb", "plane": (0, 2), "faces": 60000, "min_cells": 200, "dilate": 0},
@@ -39,8 +44,34 @@ SETS = {
     # Split x positions between the traces (model units, A3 2026-09-26).
     "ancient_traces": {"path": REPO / "art/blender/props/ancient_traces/source/ancient_traces_source.glb",
                        "x_splits": [-0.50, -0.205, 0.035, 0.36, 0.595], "faces": 30000},
+    # Meshy web-UI downloads of 2026-10-20 (user picks: kits split into single props, the portals as
+    # rift/dungeon entrances, the dark crystal as a cave prop). Upright sheets lie in x/z, ground layouts in x/y.
+    "nature_relics": {"path": MESHY_INTAKE / "Meshy_AI_Nature_Relics_Pack_1020130238_texture.glb",
+                      "plane": (0, 2), "faces": KIT_FACES, "min_cells": 12, "dilate": 2},
+    "arcane_workshop": {"path": MESHY_INTAKE / "Meshy_AI_Arcane_Workshop_Asset_1020125401_texture.glb",
+                        "plane": (0, 2), "faces": KIT_FACES, "min_cells": 12, "dilate": 0},
+    "timber_stone": {"path": MESHY_INTAKE / "Meshy_AI_Rustic_Timber_Stone_1020125347_texture.glb",
+                     "plane": (0, 1), "faces": KIT_FACES, "min_cells": 12, "dilate": 1},
+    "violet_dungeon": {"path": MESHY_INTAKE / "Meshy_AI_Violet_Stone_Dungeon__1020125418_texture.glb",
+                       "plane": (0, 1), "faces": KIT_FACES, "min_cells": 12, "dilate": 2},
+    "element_portals": {"path": MESHY_INTAKE / "Meshy_AI_Eight_Elemental_Porta_1020125134_texture.glb",
+                        "plane": (0, 2), "faces": LANDMARK_FACES, "min_cells": 200, "dilate": 3},
+    "arcane_gateway": {"path": MESHY_INTAKE / "Meshy_AI_The_Arcane_Gateway_1020042759_texture.glb",
+                       "whole": True, "faces": LANDMARK_FACES},
+    "blacksmith_forge": {"path": MESHY_INTAKE / "Meshy_AI_Blacksmith_Bench_T3_1020025139_image-to-3d-texture.glb",
+                         "whole": True, "faces": LANDMARK_FACES},
+    "dark_crystal": {"path": MESHY_INTAKE / "Meshy_AI__1020030842_texture.glb",
+                     "whole": True, "faces": KIT_FACES},
 }
 CELL = 0.004   # model units per raster cell (the layouts span ~1.9 units)
+
+
+def source_label(spec: dict) -> str:
+    """The source as recorded in the index: repo-relative, or archive folder and file name."""
+    if "path" not in spec:
+        return f"{ARCHIVE.name}/{spec['file']}"
+    path = spec["path"]
+    return str(path.relative_to(REPO)) if path.is_relative_to(REPO) else f"{path.parent.name}/{path.name}"
 
 
 def label_grid(occupied: np.ndarray, dilate: int) -> tuple[np.ndarray, int]:
@@ -96,6 +127,10 @@ def main() -> None:
     mesh.uv_layers[0].data.foreach_get("uv", uv)
     uv = uv.reshape(-1, 2)
 
+    if spec.get("whole"):
+        # One model per file: no split, only the reduction and the base-centre origin.
+        write_parts(name, spec, source, co, loop_start, loop_total, loop_vert, uv, [np.arange(n_polys)], 0)
+        return
     if "x_splits" in spec:
         split_by_x(name, spec, source, co, loop_start, loop_total, loop_vert, uv)
         return
@@ -189,7 +224,7 @@ def write_parts(name, spec, source, co, loop_start, loop_total, loop_vert, uv, p
     bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True,
                               export_image_format="AUTO", export_yup=True)
     (out / f"{name}_split.json").write_text(json.dumps(
-        {"source": str(spec["path"].relative_to(REPO)) if "path" in spec else f"{ARCHIVE.name}/{spec['file']}", "tool": "tools/blender_pixel/props/split_sources.py",
+        {"source": source_label(spec), "tool": "tools/blender_pixel/props/split_sources.py",
          "cell": CELL, "dilate": spec.get("dilate"), "x_splits": spec.get("x_splits"), "merged_specks": dropped, "objects": index}, indent=2) + "\n")
     print(f"DONE {name}: {len(objects)} objects, {dropped} specks merged -> {glb}")
 

@@ -46,13 +46,14 @@ the pipeline) like the slime; verify on the first clay turnaround.
 
 World props batch 1 (user 2026-10-01/02) is modelled in Blender from
 primitives, so there is no original file in the archive and no Meshy credits
-were spent. Both GLBs are in Git LFS, each with `<set>_split.json` and pattern
+were spent. The GLBs are in Git LFS, each with `<set>_split.json` and pattern
 textures in `source/tex/`; a rebuild writes them again from the tools below.
 
 | GLB | sha256 | Size | Objects | Built by | Used for |
 |---|---|---|---|---|---|
 | `art/blender/props/ruins/source/ruins_split.glb` | `277fa704278018e45f8b694070fedc49d1904f0745e016501074176726556766` | 2.9 MB | 29 (at most 4,858 triangles each) | `tools/blender_pixel/props/ruin_props.py` with `ruin_models.py` | pillar kit, rubble, arch, rune gate, plaza, pedestal and wall pieces (`ruin_*` props) |
 | `art/blender/props/flora/source/flora_split.glb` | `8d4947c7c22464d4de431cc307e47a353e787898a457b9a661397de9bc922926` | 1.7 MB | 29 (at most 3,360 triangles each) | `tools/blender_pixel/props/flora_props.py` with `flora_bare.py` | flower clumps, ferns, leafy plants and round bushes, and the plants of the bare biomes stone, snow, desert and ash (`flora_*` props) |
+| `art/blender/props/portals/source/portals_split.glb` | `6b97c79045d06538193081de95a02c655d5dd5482ea211098cb63ea2da00f3ef` | 6.1 MB | 8 (at most 11,176 triangles each) | `tools/blender_pixel/props/portal_props.py` with `portal_models.py` | the eight element portals (2026-10-21, approved, not placed; the Meshy portal pack below was inspiration only) |
 
 The furniture GLB (`art/blender/props/furniture/source/furniture_split.glb`) is
 built the same way, with the shared modelling kit
@@ -62,3 +63,52 @@ The user's four reference images for this batch (third-party style and shape
 references only: nothing copied, traced or shipped) are archived read-only in
 `~/Desktop/Duskroot_Archive/source_models/2026-10-01_world_props_references/`
 with a `SHA256SUMS` file.
+
+## Meshy downloads of 2026-10-20 (web UI, the user's paid plan)
+
+Made by the user in the Meshy web UI on a paid plan (the user owns them).
+Read as data and archived unchanged by `tools/meshy/meshy_intake.py` into
+`~/Desktop/Duskroot_Archive/source_models/2026-10-20_intake_downloads/`
+(`intake.json`, `SHA256SUMS`, preview sheets in `preview/`, one sheet per split piece in
+`preview/split_v2` and `split_v3`). **The props, building pieces, portals and nature relics are
+inspiration only** (user 2026-10-20). Their materials, colours and generic fantasy look do not fit
+Duskroot, so the Duskroot versions are self-modelled in Blender like the ruins, and the element
+portals come first. `tools/blender_pixel/props/split_sources.py` keeps their split specs, so a split
+can be repeated from the archive at any time; the split GLBs are not kept in the repo. The creature
+rows are candidates whose role is still open.
+
+| Original file | sha256 | Size | Split (pieces) | Role |
+|---|---|---|---|---|
+| `Meshy_AI_Nature_Relics_Pack_1020130238_texture.glb` | `f13fe655a6a528f1bab851284c0976532e6d8d1e9233902dde1a0227acc800fe` | 56 MB | `nature_relics` (65) | inspiration: small nature props: mushrooms, stones, bones, fossils, flowers, ferns, moss, twigs |
+| `Meshy_AI_Arcane_Workshop_Asset_1020125401_texture.glb` | `18676f3500b99f9a7bdfed6c91d582312be1863638b32639050a0fc25a932284` | 71 MB | `arcane_workshop` (72) | inspiration: interior and craft: lanterns, torches, barrels, crates, pillars, doors, machines |
+| `Meshy_AI_Rustic_Timber_Stone_1020125347_texture.glb` | `6b30eb4d6748a39f0b78565fa0d3fbe70604e903d2dbbf12f2521ea25f52ed4d` | 57 MB | `timber_stone` (45) | inspiration: village and house kit: fences, palisades, crates, barrels, wells, posts, plants |
+| `Meshy_AI_Violet_Stone_Dungeon__1020125418_texture.glb` | `78345acf8ab29c7d89ea6a5a69fcf8a57f02b1b39e776a2fcd8550a708f6578d` | 51 MB | `violet_dungeon` (17) | inspiration: boss rooms and dungeons: arch, pillars, obelisk, altar, throne, chest, well, walls |
+| `Meshy_AI_Eight_Elemental_Porta_1020125134_texture.glb` | `5a621b401d981c6096b051a7ce47abc461c2942c7d0a41a8a3e69a5852607e1e` | 32 MB | `element_portals` (8) | inspiration: rift and dungeon entrances, one per element (what a portal does is the user's later decision) |
+| `Meshy_AI_The_Arcane_Gateway_1020042759_texture.glb` | `c7c4fb50334d29dcbd683614006a0878535fc93ef11d296f7c866c4358f2f887` | 83 MB | `arcane_gateway` (1) | inspiration: rift and dungeon entrance |
+| `Meshy_AI_Blacksmith_Bench_T3_1020025139_image-to-3d-texture.glb` | `61e2979ce91b6025026996a4aff949917d65878ea04bd37843e1a1268e7950c8` | 66 MB | `blacksmith_forge` (1) | inspiration: workshop or forge landmark |
+| `Meshy_AI__1020030842_texture.glb` | `b3070da898e0e3f2aac708ade3eb87b9adc0e51d9a55b2ceabad811bd195fedc` | 23 MB | `dark_crystal` (1) | inspiration: cave or find prop (dark crystal cluster) |
+| `Meshy_AI_Glacial_Fury_1020125100_texture.glb` | `6a3b5d312c28d8721e48b555dd5e8efb1efbeefc616d22fae9754b05a7c60a58` | 8 MB | archive only | creature candidate: frost lizard (11k triangles) |
+| `Meshy_AI_ruby_stone_scuttler_3_1018122808_image-to-3d-texture.glb` | `fcaabc80f8233e446e64f144400fb2e47d515758b1abd794b2554fa198ea30a2` | 51 MB | archive only | creature candidate: ruby crystal crab, cave mob (not a replacement for the Erzknacker) |
+| `Pig.glb` | `ce7bc60360f7f81ff95f4bba7be5ea9ffd66c4bbb0e0370be636b26519d0166b` | 13 MB | archive only | creature candidate, rigged (28 joints); very cute, needs a style rework (never chibi) |
+| `Milo_Dog.glb` | `c65130a864e030f073f968b83d980fcf6de76783560bb0fe7ab4866968b8c9ef` | 15 MB | archive only | creature candidate, rigged (37 joints); same note |
+| `Monkey_Boss.glb` | `0c9d7a73691c225962074f912a2a2807920f9efd6ecdd90e459cda432f145336` | 15 MB | archive only | creature candidate, rigged (66 joints); same note |
+
+Still downloading at intake time (not archived yet): `Meshy_AI_Norway_Spruce_1_1020130350_texture.glb`
+(4.5 M triangles, a tree) and `Meshy_AI_Verdant_Sentinel_1019164025_texture.glb` (1.9 M triangles).
+
+## Fish references of 2026-10-23 (CC0, reference only)
+
+Fetched for the fish palette (user 2026-10-23: "fetch fitting models from the internet"; downloads approved
+in the question round, CC0/CC-BY base meshes allowed). Both are low-poly game fish, so they served only as a
+reference for proportions and swim timing; every fish is self-modelled by code
+(`tools/blender_pixel/fish/`, see `docs/pipeline/README.md` "Fish palette"). Nothing of them is in the
+repository or the game.
+
+**Immutable originals** (read-only, with `SHA256SUMS`):
+`~/Desktop/Duskroot_Archive/source_models/2026-10-23_fish_references/`
+
+| Original file | Source | License | sha256 | Size | Content |
+|---|---|---|---|---|---|
+| `Animated Fish Pack by @Quaternius.zip` | Quaternius, opengameart.org/content/animated-fish | CC0 1.0 (`License.txt` in the zip) | `c56a4bf3468e900ed9d881037334152dc203f93b656373347c8a7fc3dedb1855` | 1.0 MB | seven animated low-poly sea animals (three generic fish, dolphin, manta ray, shark, whale) as Blend, FBX and OBJ; the Blend files were never opened |
+| `catfish_obj.zip` | gfroad, opengameart.org/content/3d-low-poly-catfish | CC0 1.0 | `e806ffd9f5eaa5731ed93ce4fe9abb9685ad870abd408cc7333217f815e90ea5` | 6 KB | a 284-polygon catfish (OBJ, no rig) |
+| `catfish.png` | same | CC0 1.0 | `93eadacd983fe8013e4d050d259e1f312c39d468a4ffe4a3331690073e689f62` | 0.8 MB | its 1024² texture |
