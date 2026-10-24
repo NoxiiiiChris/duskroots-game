@@ -229,12 +229,13 @@ func fuse(player_id: String, a: String, b: String, stock: Dictionary = {}, draw:
 func player_vitals(player_id: String) -> PlayerVitalsState:
 	return vitals.get(player_id)
 
-## Sprint intent for one physics step; returns whether sprinting is authorized.
-func exert(player_id: String, delta: float, wants_sprint: bool) -> bool:
+## Sprint intent for one physics step (`swimming`: the fast swim, which
+## costs stamina); returns whether sprinting is authorized.
+func exert(player_id: String, delta: float, wants_sprint: bool, swimming: bool = false) -> bool:
 	var owner: PlayerVitalsState = vitals.get(player_id)
 	if owner==null: return false
 	var revision := owner.revision
-	var allowed := owner.exert(delta,wants_sprint)
+	var allowed := owner.exert(delta,wants_sprint,swimming)
 	if owner.revision!=revision: state.players[player_id].vitals = owner.as_data()
 	return allowed
 

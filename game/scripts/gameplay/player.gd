@@ -193,6 +193,8 @@ func _ready() -> void:
 	seat = PlayerSeat.new(self,CHARACTER_ID)
 	moves = PlayerScriptedMoves.new(self)
 	steps = PlayerStep.new(self,CHARACTER_ID)
+	unstuck = PlayerUnstuck.new(self)
+	swim = PlayerSwim.new(self)
 	jump = PlayerJump.new(self,CHARACTER_ID)
 	figure.build_outline()
 	visual.frame_changed.connect(figure.sync_occlusion)
@@ -276,7 +278,9 @@ func wants_sprint() -> bool:
 func receive_intent(value: PlayerIntent) -> void:
 	intent = value
 	for action: StringName in value.actions:
-		if action==PlayerIntent.JUMP: jump.start()
+		if action==PlayerIntent.JUMP:
+			if swim.active: swim.kick()
+			else: jump.start()
 		elif action==PlayerIntent.SIT: toggle_sit()
 
 func sprinting() -> bool:
@@ -304,9 +308,14 @@ func has_directional_clip(state: String) -> bool:
 ## capsule (A4, user 2026-09-27: never get stuck in a hole). Each rim alone is
 ## steeper than the floor angle, but their contacts together carry the body.
 var wedged := false
+## Held over a gap narrower than the body on the level it walked from
+## (`support_y`, NAN while unknown; user 2026-10-23: walked over like solid
+## ground, PlayerStep.update_bridged).
+var bridged := false
+var support_y := NAN
 
 func grounded() -> bool:
-	return is_on_floor() or wedged
+	return is_on_floor() or wedged or bridged or (swim!=null and swim.active)
 
 ## Sit key: sits down (ground, rest or edge, PlayerSeat) or stands up again.
 func toggle_sit() -> bool:
@@ -337,6 +346,10 @@ var scripted := false
 var jump: PlayerJump
 ## Climbing a terrain step: the lift or the hop onto it (PlayerStep).
 var steps: PlayerStep
+## The hop out of a place the body is caught in (PlayerUnstuck).
+var unstuck: PlayerUnstuck
+## Swimming in deep water (PlayerSwim).
+var swim: PlayerSwim
 ## The scripted moves (PlayerScriptedMoves).
 var moves: PlayerScriptedMoves
 
@@ -348,7 +361,7 @@ func reset_local_animation_state() -> void:
 	if seat!=null: seat.clear()
 	if clips!=null: clips.interrupt()
 	jump_phase = PlayerPhases.Jump.NONE
-	reset_fall_state()
+	fall_watch.reset_state()
 	jump_pose_elapsed = 0.0
 	action_locked = false
 	jump_motion = Vector3.ZERO
@@ -396,17 +409,20 @@ func run_speed() -> float:
 
 ## One physics tick of the body, in this order (the order matters):
 ##   the intent's presses have acted before it (receive_intent);
+##   0. whether the body swims (PlayerSwim);
 ##   1. the held input: facing, standing up from a sit, the strike;
 ##   2. the ground speed: the wanted motion, its easing, a landing's stop,
 ##      a shove on top;
-##   3. the jump's crouch and impulse, then gravity;
-##   4. the move: rails, move_and_slide, the wedge, a step, the bounds;
+##   3. the jump's crouch and impulse, then gravity (afloat: the float);
+##   4. the move: rails, move_and_slide, the travel kept, a gap walked
+##      over, the wedge, a step, a caught body's hop, the bounds;
 ##   5. what the move did: the shadow, the ledge fall, the jump's landing,
 ##      the fall's report;
 ##   6. the figure: who owns the sprite, the breathing, its place, the
 ##      feet, the outline, the glow.
 func _physics_process(delta: float) -> void:
 	jump_cooldown = maxf(0.0,jump_cooldown-delta)
+	swim.update()
 	_steer(_read_held_input(delta),delta)
 	jump.wind_up(delta)
 	_apply_gravity(delta)
@@ -446,7 +462,7 @@ func _read_held_input(delta: float) -> Vector2:
 ## Step 2: the ground speed toward the wanted motion.
 func _steer(direction: Vector2, delta: float) -> void:
 	var movement_blocked := action_locked or sitting or status.staggered
-	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting())*terrain_speed_scale*status.speed_scale
+	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting() and not swim.active)*terrain_speed_scale*status.speed_scale
 	# The arc is committed at take-off: input during the jump steers neither the
 	# sprite nor the body, so a jump cannot be turned mid-air.
 	if jump_active:
@@ -477,7 +493,11 @@ func _steer(direction: Vector2, delta: float) -> void:
 
 ## Step 3 (after the jump's crouch): the vertical speed.
 func _apply_gravity(delta: float) -> void:
-	if is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
+	if swim.active:
+		velocity.y = swim.vertical_speed()
+	elif is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
+		velocity.y = 0.0
+	elif bridged and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		velocity.y = 0.0
 	elif wedged and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		# Keep pressing onto the rims (contacts stay) without building up speed.
@@ -488,20 +508,28 @@ func _apply_gravity(delta: float) -> void:
 ## Step 4: the body moves; `_before`, `_actual` and `_moving` tell step 6
 ## what the move did.
 func _move(delta: float) -> void:
-	# A cliff's rail holds the body only from below: it drops from every edge.
-	velocity = CliffRails.hold(self,velocity,delta)
-	var horizontal := Vector3(velocity.x,0.0,velocity.z)
 	_before = global_position
-	move_and_slide()
-	steps.update_wedged()
-	steps.update(horizontal*delta,delta)
+	var kept := false
+	if unstuck.hopping():
+		# A caught body hops out along its arc instead of moving itself.
+		unstuck.fly(delta)
+	else:
+		velocity = steps.rails(velocity,delta)
+		var horizontal := Vector3(velocity.x,0.0,velocity.z)
+		move_and_slide()
+		kept = steps.keep_travel(_before,horizontal*delta)
+		if not swim.active:
+			steps.update_bridged()
+			steps.update_wedged()
+			steps.update(horizontal*delta,delta)
+		unstuck.watch(_before,delta)
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	position.z = clampf(position.z, bounds.z, bounds.w)
 	if position.y < float(TerrainEdits.MIN_HEIGHT)*TerrainEdits.STEP_METRES-FALL_GUARD_METRES:
 		position = safe_spawn
 		velocity = Vector3.ZERO
 		fall_watch.forget()
-	_actual = get_real_velocity()
+	_actual = (global_position-_before)/delta if kept or unstuck.hopping() else get_real_velocity()
 	_moving = Vector2(_actual.x,_actual.z).length_squared()>0.01
 
 ## Step 6: who owns the sprite this tick.
@@ -568,12 +596,4 @@ func phase_seconds(clip: String, span: Array) -> float:
 	for index in range(int(span[0]),int(span[1])+1):
 		seconds += clip_frame_seconds(clip,index)
 	return seconds
-
-func reset_fall_state() -> void:
-	step_phase = PlayerPhases.Step.NONE
-	fall_phase = PlayerPhases.Fall.NONE
-	fall_heavy = false
-	fall_airborne = 0.0
-	fall_elapsed = 0.0
-	fall_land_elapsed = 0.0
 

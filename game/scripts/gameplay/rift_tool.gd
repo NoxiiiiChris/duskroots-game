@@ -329,6 +329,7 @@ func rotate_build() -> void:
 ## player's newest tool step (WorldUndo intent).
 func step_back(back: bool) -> void:
 	if using or world.undo==null: return
+	if _swim_refused(): return
 	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":actor(),
 		"op":"undo" if back else "redo"})
 	if app.audio!=null:
@@ -426,6 +427,7 @@ func _begin() -> void:
 	if not why.is_empty():
 		say(why)
 		return
+	if _swim_refused(): return
 	match current_mode():
 		"fight":
 			fight.slash()
@@ -444,6 +446,10 @@ func _begin() -> void:
 			if app.audio!=null: app.audio.start_loop(&"rift_lasso",&"sfx_rift_lasso_loop")
 
 func _end() -> void:
+	# A stroke begun ashore and let go while swimming is no stroke.
+	if using and _swim_refused():
+		_cancel()
+		return
 	if using:
 		last_result = {}
 		world.undo.begin(actor())
@@ -451,6 +457,14 @@ func _end() -> void:
 		world.undo.end()
 		_result_sound()
 	_cancel()
+
+## True (and said) while the body swims and the tool rests in deep water:
+## everything is allowed there with the tread-water clips, which come first
+## (user 2026-10-23, PlayerSwim.TOOL_IN_WATER).
+func _swim_refused() -> bool:
+	if PlayerSwim.TOOL_IN_WATER or app==null or app.player==null or not app.player.swim.active: return false
+	say(DuskrootLocale.t("TOOL_SWIMMING"))
+	return true
 
 ## Confirm chime for an accepted stroke, a refusal knock otherwise (the
 ## edit itself sounds through WorldSounds).

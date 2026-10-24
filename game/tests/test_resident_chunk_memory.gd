@@ -75,10 +75,10 @@ func _on_data() -> void:
 	check(is_same(data,mesh),"the body keeps the worker's own dictionary (the shadow field compares it)")
 	check(_keeps_pieces_alone(data) and data.has("shadow") and data.has("shadow_slack"),"a built body keeps the pieces, the ring and the shadow walls, no merged copy")
 	check(not body.has_meta("faces"),"and no floor faces of its own")
-	var cliffs: PackedVector3Array = (copy.walls as PackedVector3Array).duplicate()
-	cliffs.append_array(copy.rails[CliffRails.CLOSED])
-	cliffs.append_array(TerrainPresenter._deep_lids(body.get_meta("cells"),coord.x*8,coord.y*8))
-	check(_faces(body,"StepCollision")==copy.steps and _faces(body,"Cliffs/CliffCollision")==cliffs,"its step and cliff collision are the merged copy's, face for face")
+	var deep: PackedVector3Array = (copy.rails[CliffRails.CLOSED] as PackedVector3Array).duplicate()
+	deep.append_array(TerrainPresenter._deep_lids(body.get_meta("cells"),coord.x*8,coord.y*8))
+	check(_faces(body,"StepCollision")==copy.steps and _faces(body,"Cliffs/CliffCollision")==copy.walls
+		and _faces(body,"DeepWater/DeepCollision")==deep,"its step, cliff and deep-water collision are the merged copy's, face for face")
 	var rails_same := true
 	for side in range(CliffRails.SIDES.size()):
 		var faces: PackedVector3Array = copy.rails[side]
