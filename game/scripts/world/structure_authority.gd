@@ -117,6 +117,10 @@ var underground := false:
 var natural_lights := func() -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	return none
+## The light islands of the light-casting blocks per chunk, while its plates
+## stay the same: chunk -> {plates (the layer's own Dictionary), revision,
+## islands}.
+var _block_islands := {}
 ## Plate intents and the matter held by structures (split in A4.5); piece
 ## placement is StructurePieceOps (static, split in A4.8 part 8).
 var plate_ops := StructurePlateOps.new()
@@ -258,14 +262,39 @@ func rise_for(kind: String, anchor: Vector2i, level: int, rot: int, fallback: in
 	return StructurePieceOps.rise_for(self,kind,anchor,level,rot,fallback)
 
 ## The light islands of this world: [{centre (m), radius (m), source}], the
-## built lights (source: the piece's id, LIGHT_RADIUS) and the world's own
-## (`natural_lights`: a cave's crystals, fungi, glowing ore and its gate).
+## built lights (source: the piece's id, LIGHT_RADIUS), the clusters of
+## light-casting blocks (source: their material, LIGHT_RADIUS: like a lamp,
+## user 2026-10-24) and the world's own (`natural_lights`: a cave's crystals,
+## fungi, glowing ore and its gate).
 func light_islands() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for light: Dictionary in layer.lights():
 		var column: Vector2i = light.column
 		result.append({"centre":(Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES,"radius":LIGHT_RADIUS,"source":str(light.get("id",""))})
+	result.append_array(_block_lights())
 	result.append_array(natural_lights.call())
+	return result
+
+## One light island per cluster of light-casting blocks within a chunk
+## (GlowClusters, as the chunk's look lights them), worked out again only
+## when the chunk's plates changed.
+func _block_lights() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for chunk: Vector2i in layer.chunks:
+		var plates := layer.plates_in(chunk)
+		var revision := layer.chunk_revision(chunk)
+		var known: Dictionary = _block_islands.get(chunk,{})
+		if known.is_empty() or not is_same(known.plates,plates) or int(known.revision)!=revision:
+			var islands: Array[Dictionary] = []
+			for cluster: Dictionary in GlowClusters.all(plates):
+				islands.append({"centre":(cluster.middle as Vector2)*TerrainEdits.COLUMN_METRES,"radius":LIGHT_RADIUS,"source":MaterialRegistry.id_of(int(cluster.material))})
+			known = {"plates":plates,"revision":revision,"islands":islands}
+			_block_islands[chunk] = known
+		result.append_array(known.islands)
+	# A chunk the layer no longer holds leaves the cache.
+	if _block_islands.size()>layer.chunks.size():
+		for chunk: Vector2i in _block_islands.keys():
+			if not layer.chunks.has(chunk): _block_islands.erase(chunk)
 	return result
 
 ## The light island `point` stands in ({}: it stands in none), the one it

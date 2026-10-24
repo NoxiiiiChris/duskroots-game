@@ -47,6 +47,11 @@ const BUILDABLE := ["earth","stone","sand","snow","wood","glass","clay","ice","b
 	"ember_stone","obsidian","basalt","copper_block","iron_block","silver_block","dusk_stone"]
 ## Every material the dissolving of natural ground can teach.
 const BASE := ["earth","stone","sand","snow","wood","water"]
+## Blocks that cast light (A4.8 part 8, the Dämmerstein's veins, user
+## 2026-10-23): a cluster of them touching (GlowClusters) is lit by one light
+## and is a light island like a lamp (user 2026-10-24). How strongly their
+## look glows is MaterialLooks.GLOWS.
+const LIGHT_CASTING := ["dusk_stone"]
 ## HUD/icon colours (placeholder until the material look is final).
 const COLOURS := {"earth":Color("7e583a"),"stone":Color("8a8e96"),"sand":Color("d2b87e"),"snow":Color("e6ecf6"),
 	"wood":Color("8c5c34"),"water":Color("4f8fd0"),"glass":Color("96dce6"),"clay":Color("be6a46"),"ice":Color("96c8f0"),
@@ -144,6 +149,9 @@ static func valid(id: String) -> bool:
 
 static func buildable(id: String) -> bool:
 	return id in BUILDABLE
+
+static func casts_light(id: String) -> bool:
+	return id in LIGHT_CASTING
 
 ## Material of a natural-ground step at `step` (the step spanning step-1..step)
 ## for a column whose natural surface is `surface` in `biome`.

@@ -2,7 +2,8 @@ class_name StructureChunkBuild
 extends RefCounted
 ## One structure chunk built in bounded steps through the world's jobs (A4.8
 ## part 8, build-rework.md §2.9, performance rule 7): its plates, its pieces,
-## the lights of its glowing blocks (a cluster a step), the cut's caps over
+## the lights of its glowing blocks (a cluster grown a few blocks a step,
+## GlowClusters.GROW_BLOCKS), the cut's caps over
 ## its columns and its merged meshes' surfaces go one by one into a root
 ## outside the tree, each step until its slice of the frame is spent (one
 ## item at least), and the finished root comes in whole
@@ -19,8 +20,6 @@ const CAPS_NODE := "CutCaps"
 const CUT_META := &"cut"
 ## A glowing cluster's light stands this far over its top (m).
 const GLOW_LIGHT_LIFT := 0.5
-## A column and its four neighbours, where a glowing cluster grows.
-const CLUSTER_COLUMNS: Array[Vector2i] = [Vector2i.ZERO,Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
 
 ## Builds that swap in together, then `apply` (a new cut: its chunks and its
 ## shader globals change in one frame). A build holds its batch, the batch
@@ -55,10 +54,13 @@ var _rows := PlateLook.Pass.new()
 var _row_order: Array = []
 var _plates: Dictionary
 var _order: Array
-## Its glowing blocks not lit yet (MaterialLooks.GLOWS): key -> true, and by
-## column (Vector2i -> Array of keys).
+## Its light-casting blocks not lit yet, over the steps the home's cut leaves
+## drawn (GlowClusters.note: key -> steps, and by step cell), in the order
+## they came, and the cluster growing (null between clusters).
 var _glowing := {}
-var _glow_columns := {}
+var _glow_cells := {}
+var _glow_order: Array[Vector3i] = []
+var _growth: GlowClusters.Growth = null
 var _pieces: Array[Dictionary]
 ## The cut its caps follow and the columns they may stand on ([first, last]).
 var _cut: Dictionary
@@ -123,8 +125,8 @@ func read_caps() -> bool:
 	return not _span.is_empty() and (_stage>Stage.CAPS or (_stage==Stage.CAPS and _cursor>0))
 
 ## One item of the stage it stands at: a plate, a row of the plates'
-## collision, a piece, a row of caps, a surface; or the step to the next
-## stage.
+## collision, a piece, a few blocks of a glowing cluster, a row of caps, a
+## surface; or the step to the next stage.
 func _advance() -> void:
 	var layer := view.world.structures
 	match _stage:
@@ -137,12 +139,12 @@ func _advance() -> void:
 			_cursor += 1
 			if not _plates.has(at): return
 			view.plate_look.plate(_rows,_boxes,_body,at,_plates[at],layer)
-			# A glowing block the home's cut leaves (partly) drawn lights.
-			if MaterialLooks.GLOWS.has(MaterialRegistry.id_of((_plates[at] as Vector4i).x)) and view.cutaway.cut_top(Vector2i(at.x,at.z))>at.y:
-				_glowing[at] = true
-				var column := Vector2i(at.x,at.z)
-				if not _glow_columns.has(column): _glow_columns[column] = []
-				(_glow_columns[column] as Array).append(at)
+			# A glowing block lights over the steps the home's cut leaves drawn.
+			if GlowClusters.casts(_plates[at]):
+				var drawn := view.plate_look.drawn_steps(layer,at,_plates[at],_rows.spans)
+				if drawn.y>drawn.x:
+					GlowClusters.note(at,drawn,_glowing,_glow_cells)
+					_glow_order.append(at)
 		Stage.ROWS:
 			if _cursor>=_row_order.size():
 				_next(Stage.PIECES)
@@ -156,10 +158,15 @@ func _advance() -> void:
 			view.piece_view.build(root,_solid,_boxes,_pieces[_cursor],layer)
 			_cursor += 1
 		Stage.LIGHTS:
-			if _glowing.is_empty():
-				_next(Stage.CAPS)
-				return
-			_light_cluster(_glowing.keys()[0])
+			if _growth==null:
+				while _cursor<_glow_order.size() and not _glowing.has(_glow_order[_cursor]): _cursor += 1
+				if _cursor>=_glow_order.size():
+					_next(Stage.CAPS)
+					return
+				_growth = GlowClusters.start(_glow_order[_cursor],_plates,_glowing)
+			if GlowClusters.advance(_growth,_plates,_glowing,_glow_cells,GlowClusters.GROW_BLOCKS):
+				_light(_growth.result())
+				_growth = null
 		Stage.CAPS:
 			if _span.is_empty() or _span[0].y+_cursor>_span[1].y:
 				_begin_surfaces()
@@ -177,36 +184,13 @@ func _advance() -> void:
 			if commit[0]: StructureCutaway.commit_cap(_caps,_cap_surfaces,commit[1])
 			else: _boxes.commit_into(_mesh,commit[1])
 
-## The glowing blocks of one material that touch `first` (stacked, or side by
-## side with overlapping steps) leave `_glowing` as one cluster, lit by one
-## pulsing light over its top in the material's accent colour (A4.8 part 8:
-## the Dämmerstein's veins, user 2026-10-23).
-func _light_cluster(first: Vector3i) -> void:
-	var material := (_plates[first] as Vector4i).x
-	var cluster: Array[Vector3i] = [first]
-	_glowing.erase(first)
-	var index := 0
-	var middle := Vector2.ZERO
-	var top := -2147483648
-	while index<cluster.size():
-		var at := cluster[index]
-		index += 1
-		var high := at.y+(_plates[at] as Vector4i).y
-		middle += Vector2(at.x+0.5,at.z+0.5)
-		top = maxi(top,high)
-		for offset: Vector2i in CLUSTER_COLUMNS:
-			for other: Vector3i in _glow_columns.get(Vector2i(at.x,at.z)+offset,[]):
-				if not _glowing.has(other) or (_plates[other] as Vector4i).x!=material: continue
-				var other_high := other.y+(_plates[other] as Vector4i).y
-				# Stacked blocks touch; side by side their steps overlap.
-				var meets := (other.y<=high and other_high>=at.y) if offset==Vector2i.ZERO else (other.y<high and other_high>at.y)
-				if not meets: continue
-				_glowing.erase(other)
-				cluster.append(other)
-	middle /= float(cluster.size())
-	var id := MaterialRegistry.id_of(material)
-	var colour: Color = (MaterialLooks.PALETTES[id] as Array)[3]
-	var position := Vector3(middle.x*TerrainEdits.COLUMN_METRES,float(top)*TerrainEdits.STEP_METRES+GLOW_LIGHT_LIFT,middle.y*TerrainEdits.COLUMN_METRES)
+## A whole cluster (GlowClusters.Growth.result) is lit by one pulsing light
+## over its top in the material's accent colour (A4.8 part 8: the
+## Dämmerstein's veins, user 2026-10-23).
+func _light(cluster: Dictionary) -> void:
+	var middle: Vector2 = cluster.middle
+	var colour: Color = (MaterialLooks.PALETTES[MaterialRegistry.id_of(int(cluster.material))] as Array)[3]
+	var position := Vector3(middle.x*TerrainEdits.COLUMN_METRES,float(cluster.top)*TerrainEdits.STEP_METRES+GLOW_LIGHT_LIFT,middle.y*TerrainEdits.COLUMN_METRES)
 	view.piece_view.add_light(root,position,colour,true)
 
 func _next(stage: Stage) -> void:

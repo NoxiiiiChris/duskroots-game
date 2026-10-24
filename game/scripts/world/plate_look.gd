@@ -209,6 +209,18 @@ func _drawn(layer: StructureLayer, key: Vector3i, spans: Dictionary) -> Vector2i
 	var limit := view.cutaway.cut_top(Vector2i(key.x,key.z))
 	return Vector2i(span.x,mini(span.y,limit))
 
+## The steps of the plate `value` at `key` the home's cut leaves drawn, as
+## [x, y) (empty when it is hidden): a stair step or a slope only whole, a
+## plain plate from its visible span up to the cut. A glowing block lights
+## over these steps (StructureChunkBuild).
+func drawn_steps(layer: StructureLayer, key: Vector3i, value: Vector4i, spans: Dictionary) -> Vector2i:
+	if StructureLayer.shape_of(value)==StructureLayer.SHAPE_NONE: return _drawn(layer,key,spans)
+	return Vector2i(key.y,key.y+value.y) if _shown_whole(key,value) else Vector2i(key.y,key.y)
+
+## A stair step or a slope is drawn only while the home's cut leaves it whole.
+func _shown_whole(key: Vector3i, value: Vector4i) -> bool:
+	return view.cutaway.cut_top(Vector2i(key.x,key.z))>=key.y+value.y
+
 ## A stair step or a slope (A4.8 part 8, build-rework.md §2.3, §2.9): faces
 ## and collision of its own, kept out of the slab rows and its neighbours'
 ## cover. Drawn only while the home cutaway leaves it whole; collision stays.
@@ -216,7 +228,7 @@ func _shaped_body(boxes: StructureBoxes, body: StaticBody3D, key: Vector3i, valu
 	var id := MaterialRegistry.id_of(value.x)
 	var top_key := "top:"+id
 	var side_key := "side:"+id
-	var drawn := view.cutaway.cut_top(Vector2i(key.x,key.z))>=key.y+value.y
+	var drawn := _shown_whole(key,value)
 	if StructureLayer.shape_of(value)==StructureLayer.SHAPE_STAIR:
 		for part: AABB in stair_boxes(key,value):
 			if drawn: boxes.box(part.position,part.end,top_key,side_key)

@@ -5,8 +5,8 @@ extends RefCounted
 ## spells, the wheel's modes, layers, works, templates, building pieces and
 ## furniture, the materials and the Rissgeflecht's node symbols, as 48 px
 ## discs of pixel art. The approved
-## atlas in `assets/runtime/ui/ability_icons/v5` (built by
-## tools/ability_icons/export.py) has a column per icon and a row per
+## atlas in FOLDER (built by tools/ability_icons/export.py, whose SHIPPED
+## names the same version) has a column per icon and a row per
 ## element's colour, in bands. An icon follows the player's element unless it
 ## is bound to one colour row: an element-bound spell to its element, a
 ## material, which keeps its own colours, to the first. A missing index, atlas
