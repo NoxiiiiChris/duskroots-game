@@ -54,6 +54,10 @@ const JOIN_TRIES := 24
 const PIT_APART := 6
 ## The pieces of the dam check stand this many columns apart.
 const DAM_SPACING := 4
+## Edits beside water with no way to it (W2): the banks edited beside a
+## stream's and beside ponds' water, and the pond cells searched for them.
+const APART_BANKS := 4
+const APART_PONDS := 24
 const TRACE_CELLS := WaterScenes.TRACE_CELLS
 const REVISION := WaterScenes.REVISION
 
@@ -86,6 +90,7 @@ func run() -> void:
 		_fence(trace)
 		_save_load(trace)
 		_ways(trace)
+		_apart(trace)
 		_brook_steps(trace)
 	_gate()
 	_join()
@@ -327,6 +332,54 @@ func _ways(trace: Array) -> void:
 		_fresh(water,solved.edits,case.name)
 	var apart := _solved([scenes.pit_plan(cell,dir*PIT_APART)])
 	check((apart.water as TerrainWater).columns.is_empty() and (apart.water as TerrainWater).dry.is_empty(),"A pit with a bank left between it and the bed stays dry (%d columns wet)" % (apart.water as TerrainWater).columns.size())
+
+## Water reacts only to what reaches it (W2, user 2026-10-23: a pit beside
+## water with no connection changed it, a stream took another way after an
+## edit that did not reach it). Beside a stream's and ponds' water
+## (WaterScenes.banks): the bank raised, dug a step, under a solid piece, a
+## pit right beside the water whose floor stays above it, and a deep pit
+## with a bank row left between leave the water as generated (no course, no
+## dry cell); so does a pit with the dry shore left between it and a lake.
+func _apart(trace: Array) -> void:
+	for kind: String in ["stream","pond"]:
+		var cells: Array = trace.slice(1,TRACE_CELLS) if kind=="stream" else scenes.ponds(APART_PONDS)
+		var banks := scenes.banks(cells).slice(0,APART_BANKS)
+		check(banks.size()==APART_BANKS,"%s: %d banks beside its water to edit (%d found)" % [kind,APART_BANKS,banks.size()])
+		var wrong := []
+		var pits := 0
+		var solid := {}
+		for bank: Dictionary in banks:
+			var column: Vector2i = bank.column
+			var ground := natural.column(column).x
+			var plans := {"raised":{column:ground+WaterScenes.FILL_STEPS},"dug a step":{column:ground-1},
+				"shallow pit":scenes.bank_pit(bank,1,int(bank.bed)+1),"pit apart":scenes.bank_pit(bank,2,int(bank.bed)-WaterScenes.PIT_STEPS)}
+			for name: String in plans:
+				if (plans[name] as Dictionary).is_empty(): continue
+				if name.contains("pit"): pits += 1
+				var water: TerrainWater = _solved([plans[name]]).water
+				if not water.columns.is_empty() or not water.dry.is_empty(): wrong.append("%s at %s" % [name,column])
+			solid[column] = true
+		var edits := TerrainEdits.new()
+		var water := scenes.water(edits)
+		water.blocked = func(column: Vector2i, _ground: int) -> bool: return solid.has(column)
+		water.blockers = func() -> Array: return solid.keys()
+		water.update(solid.keys())
+		if not water.columns.is_empty() or not water.dry.is_empty(): wrong.append("pieces")
+		check(pits>=APART_BANKS,"%s: pits beside its water to dig (%d)" % [kind,pits])
+		check(wrong.is_empty(),"%s: edits beside its water with no way to it leave it as generated (changed by %s)" % [kind,str(wrong)])
+	var shore: Variant = scenes.shore()
+	if shore==null: return
+	var step: Vector2i = shore.inland
+	var across := Vector2i(absi(step.y),absi(step.x))
+	# The pit's columns with no lake water beside them (the shore bends).
+	var plan := {}
+	var plain := scenes.water(TerrainEdits.new())
+	for i in range(1,GATE_COLUMNS):
+		for k in range(2):
+			var column: Vector2i = (shore.column as Vector2i)+step*i+across*k
+			if not TerrainWaterGates.beside_lake(plain,column): plan[column] = int(shore.level)-GATE_STEPS
+	var lake: TerrainWater = _solved([plan]).water
+	check(plan.size()>GATE_COLUMNS and natural.column(shore.column).x>=int(shore.level) and lake.columns.is_empty() and lake.dry.is_empty(),"A pit with the dry shore left between it and a lake stays dry (%d of %d columns wet)" % [lake.columns.size(),plan.size()])
 
 ## A trench dug from a lake's shore inland below its level fills to it, and
 ## keeps its water when the ground beside its inland end is dug later.

@@ -27,17 +27,11 @@ const HEAD_METRES := 2.3
 ## SOLO_ACTOR; A5 sets it from the authenticated session binding.
 const SOLO_ACTOR := "local"
 var actor_id := SOLO_ACTOR
-## The wind's strength per weather (1: a clear day's breeze) and the seconds
-## a change takes; the eased values.
-const WIND_BY_WEATHER := {"clear":1.0,"cloudy":1.5,"rain":1.8}
-const WIND_EASE := 4.0
-## No wind reaches a cave (user 2026-10-18: its cover, the ash ring's too,
-## stands still).
-const CAVE_WIND := 0.0
 ## The climate whose water and open air chill (TerracedWorldGenerator.BIOMES).
 const COLD_CLIMATE := "snow"
-var _wind := 1.0
-var _rain := 0.0
+## The wind shown here (WorldWind): eased towards what the authority's seed,
+## minute and weather ask for; scripts that move with the air read it here.
+var wind := WorldWind.new()
 ## Burn embers, rime and slag flecks on the player figure (fragment mobs).
 var status_feedback := StatusFeedback.new()
 
@@ -129,16 +123,15 @@ func _process(delta: float) -> void:
 	_blow(str(world.state.weather),delta)
 
 ## The weather moves the wind (user 2026-10-08: props answer the weather):
-## the global shader uniforms world_wind and world_rain
-## (wind_gusts.gdshaderinc: cover, props and floating leaves sway by them)
-## ease to the day's weather over WIND_EASE seconds; in a cave the wind is
-## CAVE_WIND at once (its cover never sways on), back outside it eases in.
+## the shown wind eases to what the world's seed, the minute and the day's
+## weather ask for (WorldWind.target) and goes to the global shader uniforms
+## (wind_gusts.gdshaderinc: cover, props and floating leaves sway by them);
+## in a cave it is still at once (its cover never sways on), back outside it
+## eases in.
 func _blow(weather: String, delta: float) -> void:
-	if app.spaces!=null and app.spaces.in_cave(): _wind = CAVE_WIND
-	else: _wind = move_toward(_wind,float(WIND_BY_WEATHER.get(weather,1.0)),delta/WIND_EASE)
-	_rain = move_toward(_rain,1.0 if weather=="rain" else 0.0,delta/WIND_EASE)
-	RenderingServer.global_shader_parameter_set(&"world_wind",_wind)
-	RenderingServer.global_shader_parameter_set(&"world_rain",_rain)
+	var in_cave: bool = app.spaces!=null and app.spaces.in_cave()
+	wind.follow(WorldWind.target(int(world.state.seed),float(world.state.minute),weather,in_cave),delta)
+	wind.publish()
 
 ## Heartbeat loop while health is low (the HUD bar pulses from the same line).
 func _watch_health() -> void:

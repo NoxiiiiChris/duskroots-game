@@ -3,13 +3,17 @@ extends RefCounted
 ## Keeps the resident chunks' shadow casting in step with the setting
 ## (TerrainShadowMesh.mode): a chunk whose mesh data has no walls yet
 ## (an edit swapped its mesh, or the setting changed) gets them from a worker.
+## It also keeps the ground's heights for the foot shadow the edge cues draw
+## behind edges facing away from the camera (`edges`, W3, 2026-10-23).
 
 var world: GeneratedWorld
 ## Chunk key -> {task, out, data}: walls being built for that mesh data.
 var _tasks := {}
+var edges: TerrainEdgeHeights
 
 func _init(owner: GeneratedWorld) -> void:
 	world = owner
+	edges = TerrainEdgeHeights.new(owner)
 
 ## Sets a chunk's casting after its mesh was built or swapped.
 func refresh(key: String) -> void:
@@ -48,8 +52,9 @@ static func _build(surfaces: Dictionary, pieces: Dictionary, slack: float, out: 
 	if not pieces.is_empty(): surfaces = TerrainContourMesher.merge(pieces).surfaces
 	out["shadow"] = TerrainShadowMesh.walls(surfaces,slack)
 
-## Takes the finished walls (each frame).
+## Takes the finished walls and keeps the foot shadow's heights (each frame).
 func collect() -> void:
+	edges.collect()
 	for key: String in _tasks.keys():
 		var job: Dictionary = _tasks[key]
 		if not WorkerThreadPool.is_task_completed(job.task): continue
@@ -68,3 +73,4 @@ func collect() -> void:
 func shut() -> void:
 	for key: String in _tasks: WorkerThreadPool.wait_for_task_completion(_tasks[key].task)
 	_tasks.clear()
+	edges.shut()
