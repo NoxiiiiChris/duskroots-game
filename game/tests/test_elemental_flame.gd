@@ -20,6 +20,8 @@ const QUIET_FRAMES := 30
 const LIMIT := 1500
 const NEAR := 0.05
 const ELEMENT := "flame"
+## The puddle each ember leaves (its spec's `leave`).
+const PUDDLE_EFFECT := "elemental_puddle"
 const LookWatch := preload("res://tests/look_watch.gd")
 ## Who keeps the library in this test (CreatureLibraries).
 const ROLE := "test"
@@ -66,7 +68,7 @@ func _load() -> void:
 	check(bool(loaded[0]) and not CreatureFrameLoader.failed_roots.has(ElementalActor.data_root(ELEMENT)),"its library loads through the loader")
 
 func _library() -> void:
-	var data: Dictionary = AncientLook.library(ElementalActor.data_root(ELEMENT),ElementalActor.SCHEMA).data
+	var data: Dictionary = Creature.library_of(ElementalActor.data_root(ELEMENT)).data
 	check(not data.is_empty(),"the layered library loads")
 	if data.is_empty(): return
 	check(data.layers.names==["hand_l","hand_r"],"both hands are layers")
@@ -75,7 +77,7 @@ func _library() -> void:
 	for clip: String in ["rest","ember_rain","trail_start","trail","trail_stop","p2_ember_rain","p2_trail"]:
 		check(data.timing_ms.has(clip),"the clip "+clip)
 	check(bool(data.loop.get("rest",false)),"its ember bed is a loop")
-	check(int(data.phases.ember.burst[0])*int(ElementalEmber.BEAT_MS)==800,"an ember lands 0.8 s after its mark shows")
+	check(int(data.phases.ember.burst[0])*int(GroundEffectSpec.of(ElementalArtsFlame.EMBER_EFFECT).beat_ms)==800,"an ember lands 0.8 s after its mark shows")
 
 func _open() -> void:
 	app = load("res://scenes/main.tscn").instantiate()
@@ -130,8 +132,20 @@ func _wakes() -> void:
 	var lit := actor.visual.material_override as ShaderMaterial
 	var last := lit
 	while last.next_pass!=null: last = last.next_pass as ShaderMaterial
-	check(lit.shader==AncientLook.FIRE_SHADER and last.shader==AncientLook.FIRE_FRINGE_SHADER and bool(last.get_shader_parameter("fire_fringe")),
+	check(lit.shader==CreatureLookProfile.FIRE_SHADER and last.shader==CreatureLookProfile.FIRE_FRINGE_SHADER and bool(last.get_shader_parameter("fire_fringe")),
 		"its body's rim heats are see-through, in a last pass of their own")
+	# Its strips' cells drawn on the canvas (package 7b): each fire pass reads
+	# the frame through the reader and counts the noise's texels from the
+	# strip texel its canvas began on.
+	# Its origin is the strip cell's (x - at_x, -at_y), on its strip or on its page alike.
+	var shown := FrameReader.shown_by(actor.visual) as SheetFrame
+	var parts := str(actor.visual.animation).rsplit("_",true,1)
+	var cell: Variant = actor.data.body.get(parts[0],{}).get(parts[1] if parts.size()>1 else "",[]).get(actor.visual.frame) if parts.size()>1 else null
+	var origin := Vector2i(int(cell[0])-int(cell[1]),-int(cell[2])) if cell is Array else Vector2i(-1,-1)
+	var counted := shown!=null and cell is Array
+	for material: ShaderMaterial in [lit,last]:
+		counted = counted and material.get_shader_parameter("frame_reader")==true and material.get_shader_parameter("effect_origin")==origin
+	check(counted,"its fire passes count the strip's texels from the frame's place (%s)" % str(origin))
 
 func _choice() -> void:
 	for band: Array in [[1.5,"trail",["slam","blow"]],[4.0,"ember_rain",["blow","rush"]],[8.0,"ember_rain",["throw","rush"]]]:
@@ -152,28 +166,28 @@ func _ember_rain() -> void:
 	var from := blows.size()
 	actor.set_state("ember_rain")
 	var arts := actor.fight.arts as ElementalArtsFlame
-	await _until(func() -> bool: return _count(ElementalEmber)==int(ElementalArtsFlame.EMBERS[1]))
-	var marks: Array = app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalEmber)
+	await _until(func() -> bool: return _count(ElementalArtsFlame.EMBER_EFFECT)==int(ElementalArtsFlame.EMBERS[1]))
+	var marks := _effects(ElementalArtsFlame.EMBER_EFFECT)
 	check(marks.size()==5,"five spots are marked")
-	check(marks.all(func(mark: ElementalEmber) -> bool: return mark.card.heart.shader==ElementalFireCard.SHADER),"each mark is shader fire")
+	check(marks.all(func(mark: GroundEffect) -> bool: return _card(mark).heart.shader==ElementalFireCard.SHADER),"each mark is shader fire")
 	check(marks.any(func(mark: Node3D) -> bool: return _flat(mark.global_position-stood).length()<=NEAR),"one where the player stood")
 	check(marks.all(func(mark: Node3D) -> bool: return _flat(mark.global_position-stood).length()<=ElementalArtsFlame.EMBER_SCATTER_M+NEAR),"the others within 3 m of the player")
 	# The bursts and their puddles: the effects' lights stay within one budget (EffectLights).
 	var most := [0]
 	await _until(func() -> bool:
 		most[0] = maxi(most[0],EffectLights.shown())
-		return _count(ElementalPuddle)>=5)
+		return _count(PUDDLE_EFFECT)>=5)
 	check(most[0]>0 and most[0]<=EffectLights.MAX_LIGHTS,"its effects light the ground, at most %d lights at once (%d)" % [EffectLights.MAX_LIGHTS,most[0]])
-	await _until(func() -> bool: return arts.embers_left==0 and _count(ElementalEmber)==0)
+	await _until(func() -> bool: return arts.embers_left==0 and _count(ElementalArtsFlame.EMBER_EFFECT)==0)
 	var bursts := _dealt("ember",from)
 	check(bursts.size()==5 and float(bursts[0].blow.damage)==24.0,"five bursts of 24")
 	check(_hits(bursts)>=1,"the ember on the player's spot hits them")
-	check(_count(ElementalPuddle)==5,"each leaves a slag puddle")
-	var puddle: ElementalPuddle = app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalPuddle)[0]
+	check(_count(PUDDLE_EFFECT)==5,"each leaves a slag puddle")
+	var puddle: GroundEffect = _effects(PUDDLE_EFFECT)[0]
 	check(is_equal_approx(puddle.seconds,6.0) and is_equal_approx(puddle.radius,0.9),"a puddle lies 6 s, 0.9 m wide")
 	check(await _state("ready"),"the ember rain ends in the hover")
 	_put(20.0,20.0)
-	check(await _until(func() -> bool: return _count(ElementalPuddle)==0,LIMIT),"the puddles cool and are gone")
+	check(await _until(func() -> bool: return _count(PUDDLE_EFFECT)==0,LIMIT),"the puddles cool and are gone")
 	_put(3.0)
 
 func _fire_trail() -> void:
@@ -198,30 +212,31 @@ func _fire_trail() -> void:
 	check(absf(farthest[0]-ElementalArtsFlame.TRAIL_RADIUS_M)<=0.5 and nearest[0]>=1.2,
 		"it circles at about 3 m and passes a pillar on the inside (%.2f to %.2f)" % [nearest[0],farthest[0]])
 	check((actor.fight.arts as ElementalArtsFlame).trail_turned>=TAU,"once all the way round")
-	var fires: Array = app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalGroundFire)
+	var fires := _effects(ElementalArtsFlame.GROUND_FIRE_EFFECT)
+	var share: Dictionary = GroundEffectSpec.of(ElementalArtsFlame.GROUND_FIRE_EFFECT).light.share
 	check(fires.size()>=int(TAU*ElementalArtsFlame.TRAIL_RADIUS_M/ElementalArtsFlame.TRAIL_GAP_M)-6,"a ring of burning ground lies round the player (%d stretches)" % fires.size())
 	check(_hits(_dealt("trail",from))==0,"inside the ring nothing burns the player")
-	var lit := fires.filter(func(fire: ElementalGroundFire) -> bool: return fire.lit).size()
-	var shining := fires.filter(func(fire: ElementalGroundFire) -> bool: return fire.card.light.visible).size()
-	check(lit==int(ceil((fires.size()-ElementalGroundFire.LIGHT_SLOT)/float(ElementalGroundFire.LIGHT_EVERY))) and shining<=lit,
+	var lit := fires.filter(func(fire: GroundEffect) -> bool: return fire.lit).size()
+	var shining := fires.filter(func(fire: GroundEffect) -> bool: return _card(fire).light.visible).size()
+	check(lit==int(ceil((fires.size()-int(share.slot))/float(int(share.every)))) and shining<=lit,
 		"its stretches share their lights: one in three (%d of %d lit, %d shining)" % [lit,fires.size(),shining])
-	check(fires.all(func(fire: ElementalGroundFire) -> bool: return fire.card.heart.shader==ElementalFireCard.SHADER and fire.card.heart.next_pass==fire.card.fringe),
+	check(fires.all(func(fire: GroundEffect) -> bool: return _card(fire).heart.shader==ElementalFireCard.SHADER and _card(fire).heart.next_pass==_card(fire).fringe),
 		"the ring is shader fire: an opaque pass and a see-through one")
 	var joined := 0
 	for index in range(1,fires.size()):
-		var before: ElementalGroundFire = fires[index-1]
-		var after: ElementalGroundFire = fires[index]
-		if (after.card.heart.get_shader_parameter("seg_a") as Vector3).is_equal_approx(before.global_position) and is_equal_approx(float(after.card.heart.get_shader_parameter("arc_a")),float(before.card.heart.get_shader_parameter("arc_b"))): joined += 1
+		var before: GroundEffect = fires[index-1]
+		var after: GroundEffect = fires[index]
+		if (_card(after).heart.get_shader_parameter("seg_a") as Vector3).is_equal_approx(before.global_position) and is_equal_approx(float(_card(after).heart.get_shader_parameter("arc_a")),float(_card(before).heart.get_shader_parameter("arc_b"))): joined += 1
 	check(joined==fires.size()-1,"each stretch takes up the ring where the one before ends (%d of %d joined)" % [joined,fires.size()-1])
 	if not fires.is_empty():
-		var fire: ElementalGroundFire = fires[fires.size()/2]
+		var fire: GroundEffect = fires[fires.size()/2]
 		app.player.global_position = fire.global_position
 		for frame in range(40): await physics_frame
 		var crossings := _dealt("trail",from)
 		check(_hits(crossings)==1 and float(crossings[0].blow.damage)==18.0,"a crossing costs 18, once (%d hits)" % _hits(crossings))
 		check((crossings[0].blow.effects as Array).any(func(effect: Dictionary) -> bool: return str(effect.id)=="burn"),"and sets alight")
 	app.player.global_position = middle
-	check(await _until(func() -> bool: return _count(ElementalGroundFire)==0,LIMIT),"the ring burns down (5 s)")
+	check(await _until(func() -> bool: return _count(ElementalArtsFlame.GROUND_FIRE_EFFECT)==0,LIMIT),"the ring burns down (5 s)")
 
 func _sets_alight() -> void:
 	_home()
@@ -250,8 +265,15 @@ func _home() -> void:
 	actor.facing = "south"
 	actor.contact.reset()
 
-func _count(kind: Variant) -> int:
-	return app.world_root.get_children().filter(func(node: Node) -> bool: return is_instance_of(node,kind)).size()
+## The ground effects of spec `spec_id` under the world, in tree order.
+func _effects(spec_id: String) -> Array:
+	return app.world_root.get_children().filter(func(node: Node) -> bool: return node is GroundEffect and (node as GroundEffect).spec.id==spec_id and not node.is_queued_for_deletion())
+
+func _count(spec_id: String) -> int:
+	return _effects(spec_id).size()
+
+func _card(effect: GroundEffect) -> ElementalFireCard:
+	return (effect.look as GroundFireLook).card
 
 func _flat(offset: Vector3) -> Vector3:
 	return Vector3(offset.x,0.0,offset.z)

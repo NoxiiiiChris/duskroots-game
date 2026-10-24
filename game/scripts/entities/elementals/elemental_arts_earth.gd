@@ -24,6 +24,8 @@ const SHELL_WEIGHT := 3.0
 const SHELL_SHAKE_M := 5.0
 const SHELL_GUARDED := ["pull","hold"]
 const SHELL_FLASH_POSE := 11
+## Each column is this ground effect (game/data/effects).
+const COLUMN_EFFECT := "elemental_column"
 
 ## The columns still to break out: the row's next spot, direction and timer.
 var row_left := 0
@@ -31,7 +33,8 @@ var row_at := Vector3.ZERO
 var row_along := Vector3.ZERO
 var row_follows := false
 var row_wait := 0.0
-var _row_volley: Array = []
+## The row's columns share whom they hit (each body once a row).
+var _row := GroundEffectGroup.new()
 
 func near() -> String:
 	return "shell"
@@ -87,12 +90,12 @@ func _start_row() -> void:
 	row_left = int(COLUMNS[actor.phase])
 	row_follows = fight.random.randf()<COLUMN_FOLLOW_CHANCE
 	row_wait = 0.0
-	_row_volley = []
+	_row = GroundEffectGroup.new(group_id("columns"))
 
 func _next_column() -> void:
 	row_left -= 1
 	var at := Vector3(row_at.x,actor.contact.ground_y(row_at.x,row_at.z),row_at.z)
-	ElementalColumn.raise(actor,at,_row_volley)
+	GroundEffect.leave(actor,COLUMN_EFFECT,at,{GroundEffect.GROUP:_row})
 	if row_follows:
 		var wanted := actor.target_point()-row_at
 		wanted.y = 0.0

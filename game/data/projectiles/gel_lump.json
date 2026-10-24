@@ -1,0 +1,17 @@
+{
+	"schema_version": 1,
+	"id": "gel_lump",
+	"note": "The lump of gel a Slime spits (user 2026-10-09), its own gel in its element's colour through the palette ramp.",
+	"root": "res://assets/runtime/creatures/slime_lump/v1/",
+	"pixel_size": 0.0144,
+	"look": {"shading": "ramp", "depth_radius": 0.08},
+	"forms": ["fly"],
+	"flight": {"model": "arc_to_target", "speed": 7.0, "arc": 0.9, "hit_reach": 0.4, "hit_height": 1.5},
+	"ground_query": "target_headroom",
+	"trail": {"particle": "splash", "every": 0.09, "colours": []},
+	"break": {"weight": 0.3, "reach": 0.35, "scale": 2.5, "strength": 1.6, "sound": "sfx_cr_slime_lump_hit"},
+	"colouring": "thrower_element",
+	"drop_shades": [1.35, 1.0, 0.6],
+	"element": "thrower",
+	"hit": {"damage": 0.0, "status": []}
+}

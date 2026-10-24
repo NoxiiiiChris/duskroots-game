@@ -31,6 +31,10 @@ window/stretch/mode="canvas_items"
 
 project/assembly_name="Duskroot"
 
+[duskroot]
+
+creatures/sheets=true
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/SpritesheetGenerator/plugin.cfg")

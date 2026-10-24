@@ -1,0 +1,73 @@
+class_name RingSpell
+extends SlamSpell
+## A slam round a target (Bruchwelle, spells.md §2; user 2026-10-17): the
+## target is clamped to its range (target_range_m, so the whole ring lies in
+## the tool's reach); every creature inside its circle is struck and staggers;
+## the ground of its rim dissolves one step through a normal cut intent whose
+## energy the spell pays (one grant bound to that intent id, retired after
+## its submission either way), its matter credited. Rim columns dissolve only
+## at the target's level (never a roof over a tunnel) and within the tool's
+## reach; plots stay protected (TerrainEditAuthority skips them).
+
+## The width of the rim's furrow round the radius (m), and how close to the
+## target's level a rim column's ground must lie to dissolve (m).
+const BAND_M := TerrainEdits.COLUMN_METRES
+const LEVEL_SLACK_M := 1.0
+
+func settle_release(spells: SpellAuthority, _world: DuskrootWorld, actor: String, cast: Dictionary, release: Dictionary) -> String:
+	var from: Vector3 = release.from
+	var aimed: Vector3 = cast.target
+	var offset := Vector3(aimed.x-from.x,0.0,aimed.z-from.z).limit_length(spec.value("target_range_m"))
+	release["target"] = Vector3(from.x+offset.x,aimed.y,from.z+offset.z)
+	spells.note_ring(actor,int(cast.id))
+	return ""
+
+func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> void:
+	var tool := magic.tool
+	var player: Node3D = tool.app.player
+	var element := str(release.element)
+	var target: Vector3 = release.target
+	var radius := spec.value("radius_m")
+	var spells := magic.authority()
+	# A target pulled in to the range lies on the ground there, not at the
+	# height of the far spot aimed at.
+	var aimed: Vector3 = cast.target
+	if tool.world!=null and tool.world.authority!=null and Vector2(aimed.x-target.x,aimed.z-target.z).length()>TerrainEdits.COLUMN_METRES:
+		target.y = float(tool.world.authority.height(_column(target)))*TerrainEdits.STEP_METRES
+	slam(magic,element,target,radius)
+	if spells==null: return
+	if tool.world==null or tool.world.authority==null:
+		spells.retire_dissolve(tool.actor())
+		return
+	var feet := Vector2(player.global_position.x,player.global_position.z)
+	var level := target.y
+	var targets := ring_targets(target,radius,BAND_M,tool.world.authority.height).filter(func(column: Array) -> bool:
+		var place := (Vector2(float(column[0]),float(column[1]))+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+		return feet.distance_to(place)<=TerrainEditAuthority.REACH_METRES and absf((float(column[2])+1.0)*TerrainEdits.STEP_METRES-level)<=LEVEL_SLACK_M)
+	var intent_id := tool.intent_id("spell")
+	if targets.is_empty() or not spells.grant_dissolve(tool.actor(),int(cast.id),intent_id):
+		spells.retire_dissolve(tool.actor())
+		return
+	var centre := _column(target)
+	var result: Dictionary = tool.world.submit_edit({"intent_id":intent_id,"actor":tool.actor(),"op":"set","center":[centre.x,centre.y],
+		"size":1,"style":tool.style,"base_revision":tool.world.authority.revision(),"targets":targets.slice(0,RiftTool.MAX_CELLS),"fit":"cut"})
+	# Accepted or not, the grant is spent with this one intent.
+	spells.retire_dissolve(tool.actor())
+	if result.ok: tool.ledger.effects(result,"cut")
+
+## The columns of a ring of `radius` (m) round `centre`, `band` wide, each one
+## step below its height now (`height`: column -> steps): the rim's furrow.
+static func ring_targets(centre: Vector3, radius: float, band: float, height: Callable) -> Array:
+	var targets := []
+	var size := TerrainEdits.COLUMN_METRES
+	var reach := ceili((radius+band)/size)
+	var middle := _column(centre)
+	for dz in range(-reach,reach+1):
+		for dx in range(-reach,reach+1):
+			var column := middle+Vector2i(dx,dz)
+			var away := Vector2((column.x+0.5)*size-centre.x,(column.y+0.5)*size-centre.z).length()
+			if absf(away-radius)<=band*0.5: targets.append([column.x,column.y,int(height.call(column))-1])
+	return targets
+
+static func _column(at: Vector3) -> Vector2i:
+	return Vector2i(floori(at.x/TerrainEdits.COLUMN_METRES),floori(at.z/TerrainEdits.COLUMN_METRES))

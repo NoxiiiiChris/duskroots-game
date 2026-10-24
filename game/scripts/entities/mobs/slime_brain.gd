@@ -53,9 +53,9 @@ const SPIT_COOLDOWN := 5.0
 const SPIT_FIRST := Vector2(1.0,3.0)
 ## What an element's Slime does beside its look (user 2026-10-09: light
 ## effects, test values). Frost: its touch and its spit chill (the share of
-## the pace taken, seconds). Flame: its lunge leaves embers where it lands (a
-## small SlagPuddle: reach in m times its size, seconds, share of the slag's
-## burn). The puddle form (water) runs flat under this share of the player's
+## the pace taken, seconds). Flame: its lunge leaves embers where it lands
+## (the ground effect `slime_embers`, game/data/effects: its reach times the
+## slime's size). The puddle form (water) runs flat under this share of the player's
 ## blows on the ground and takes nothing from them.
 const CHILL_SLOW := 0.35
 const CHILL_SECONDS := 1.0
@@ -63,9 +63,6 @@ const CHILL_SECONDS := 1.0
 ## 2026-10-11, test values).
 const POISON_DPS := 1.5
 const POISON_SECONDS := 8.0
-const EMBER_REACH := 0.5
-const EMBER_SECONDS := 2.0
-const EMBER_BURN_SHARE := 0.6
 const DUCK_FORM := "puddle"
 const DUCK_CHANCE := 0.35
 ## In a pause it shows an idle variant this often, after this many seconds (from, to).
@@ -88,7 +85,10 @@ const NOISE_RADIUS := 12.0
 const WAKE_PAUSE := 1.0
 const AWAKE_SECONDS := 20.0
 
-var entity: Entity
+## Its record (Entity) and its world contact (ActorContact) are its body's,
+## the Creature's: read through it.
+var entity: Entity:
+	get: return motion.entity if motion!=null else null
 var size_class := "normal"
 var motion: SlimeMotion
 var target: Node3D
@@ -104,7 +104,8 @@ var wander_to := Vector3.ZERO
 var flash := 0.0
 ## Its ground, steps, water and lava (the rule of every mob): it keeps out of
 ## lava and burns in it, a flame slime less (the player's rule).
-var contact: ActorContact
+var contact: ActorContact:
+	get: return motion.contact if motion!=null else null
 ## Where the body stood after the last footing pass (guards its next move).
 var footing := Vector3.INF
 ## Its lunge waits while another creature stands in its lane (BlowHold).
@@ -134,9 +135,12 @@ var awake := 0.0
 ## It melts away (its time of day is over) instead of dying.
 var fading := false
 
-func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D, ground: Callable, seed_value: int) -> void:
+## Wires it to its body and starts it. False, and it stays idle, when its
+## body could not be dressed (fails closed: no contact, no spawn; its spawner
+## frees the body).
+func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D, ground: Callable, seed_value: int) -> bool:
 	motion = slime
-	entity = record
+	motion.entity = record
 	size_class = size if SIZES.has(size) else "normal"
 	target = player
 	home = slime.global_position
@@ -145,16 +149,22 @@ func configure(slime: SlimeMotion, record: Entity, size: String, player: Node3D,
 	var homely: Array = SlimeHabitat.AT_EASE.get(entity.primary_element,[])
 	motion.sinks = not ActorContact.SNOW in homely
 	motion.set_element(entity.primary_element)
+	if not motion.dressed():
+		set_physics_process(false)
+		return false
 	motion.set_body_scale(float(SIZES[size_class].scale))
 	motion.lunge_scale = reach()
-	contact = ActorContact.new(motion,motion.body_radius,ground)
+	motion.contact = ActorContact.new(motion,motion.body_radius,ground)
 	contact.at_ease.assign(homely)
 	motion.hit_handler = take_hit
+	motion.steady_handler = take_steady
 	Footfalls.follow(motion,contact,motion.footfall_weight())
 	contact.touched_down.connect(_on_touched_down)
 	motion.play_spawn()
 	motion.contact_targets = [player] as Array[Node3D]
+	motion.spat.connect(_spit)
 	timer = 1.0+_roll()*2.0
+	return true
 
 func reach() -> float:
 	return float(SIZES[size_class].reach)
@@ -192,6 +202,18 @@ func touch_effects() -> Array:
 		"nature": return [{"id":"poisoned","duration":POISON_SECONDS,"magnitude":POISON_DPS}]
 	return []
 
+## Its spit left its body (`spat`): the lump flies to the spot its foe
+## stands on, the projectile spec MobDirector.SPIT_SPEC thrown through its
+## body (Creature.fling; the director throws it, Flinging), in its element
+## and colour.
+func _spit(from: Vector3, _direction: Vector3) -> void:
+	if state==State.DEAD or not is_instance_valid(target): return
+	var at: Array[Vector3] = [target.global_position]
+	var launch := ProjectileLaunch.make(MobDirector.SPIT_SPEC,motion,from,at,SPIT_DAMAGE*reach(),touch_effects(),"slime",motion.body_scale)
+	launch.element = entity.primary_element
+	launch.tint = motion.element_tint
+	motion.fling(launch)
+
 ## Whether its lunge leaves embers where it lands.
 func leaves_embers() -> bool:
 	return entity.primary_element=="flame"
@@ -202,6 +224,11 @@ func _lane(to_target: Vector3) -> Dictionary:
 
 ## It dies and melts where it stands; `away`: nobody killed it, its time of
 ## day is over (it melts quietly and tells `faded`).
+## Damage over time from its status (ActorContact): no hurt reaction.
+func take_steady(amount: float, element: String) -> void:
+	if state==State.DEAD: return
+	if entity.damage(amount,element,true): _die()
+
 func _die(away: bool = false) -> void:
 	fading = away
 	state = State.DEAD
@@ -391,7 +418,7 @@ func _physics_process(delta: float) -> void:
 					motion.re_aim(to_target)
 					if cooldown<=0.0 and motion.request_attack(to_target,_lunge_look()): cooldown = ATTACK_COOLDOWN
 			elif spit_cooldown<=0.0 and to_target.length()>=SPIT_NEAR*reach() and to_target.length()<=SPIT_FAR*reach() \
-					and GelLump.available() and motion.request_spit(to_target):
+					and MobDirector.can_spit() and motion.request_spit(to_target):
 				spit_cooldown = SPIT_COOLDOWN
 			else:
 				motion.re_aim(to_target)

@@ -7,8 +7,9 @@ extends SceneTree
 ## The rule for every creature (user 2026-10-13): a library comes through a
 ## request. A class's own build on the main thread is noted, a root no
 ## request named is kept as unannounced; a cave's plan names every kind's
-## library and its fling's; an Ancient's and an Elemental's library is
-## built whole by the loader's builder (every ground set, every layer); and
+## library and its fling's; an Elemental's and an Ancient's library is
+## built by the one builder (every channel; an Ancient's further ground sets
+## as units of their own, package 7); and
 ## no script outside the known builders makes sprite frames of its own.
 ## Since 2026-10-15 every request names its owner and a library has one
 ## lifetime (CreatureLibraries): kept while owned, released after the grace;
@@ -18,27 +19,27 @@ extends SceneTree
 
 const ROOTS: Array[String] = [Moosling.DATA_ROOT,Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT,SlimeMotion.DATA_ROOT,
 	Glutkaefer.DATA_ROOT,Eisschnepfe.DATA_ROOT,Kieselmolch.DATA_ROOT,
-	GelLump.DATA_ROOT,IceShard.DATA_ROOT,RockSplinter.DATA_ROOT,WebLump.DATA_ROOT]
+	"res://assets/runtime/creatures/slime_lump/v1/","res://assets/runtime/creatures/eisschnepfe_shard/v1/","res://assets/runtime/creatures/erzknacker_splinter/v1/","res://assets/runtime/creatures/hohlspinne_lump/v1/"]
 ## The scripts that build a library's SpriteFrames: `true` where a creature's
 ## class builds on first use and so must say it to the loader. A new builder
 ## belongs in one of these, or here with its request path. The loader and the
 ## director only hand a class's builder on (`false`, like the shared makers).
-const BUILDERS := {"res://scripts/entities/mobs/fragment_mob.gd":true,"res://scripts/entities/mobs/moosling.gd":true,
-	"res://scripts/entities/mobs/fadenfuchs.gd":true,"res://scripts/entities/ancients/ancient_look.gd":true,
-	"res://scripts/entities/elementals/elemental_piece.gd":true,"res://scripts/presentation/sprite_animation_system.gd":false,
+const BUILDERS := {"res://scripts/entities/creature/creature.gd":true,
+	"res://scripts/presentation/sprite_animation_system.gd":false,
 	"res://scripts/assets/asset_loader.gd":false,"res://scripts/entities/mobs/creature_frame_loader.gd":false,
-	"res://scripts/entities/mobs/mob_director.gd":false}
+	"res://scripts/entities/mobs/mob_director.gd":false,"res://scripts/presentation/creature_look/creature_library_builder.gd":true}
 ## What makes sprite frames: the shared makers, a class's own builder called,
 ## and one named to be called elsewhere.
 const BUILDER_CALLS: Array[String] = ["SpriteFrames.new(","build_image_sequences(","build_sheet_sequences(","build_atlas(","_add_strip(","layer_frames_of(","fx_frames_of(",
-	"build_library(","build_sprite_set(",".build_library",".build_sprite_set"]
+	"build_library(",".build_library"]
 ## The functions that are a library's build itself: a maker called in one of
 ## them is that build; called in any other function it is a build on use.
-const BUILD_FUNCTIONS: Array[String] = ["build_library","build_sprite_set","build_set","fx_frames_of","layer_frames_of","_add_strip","build_atlas","build_image_sequences","build_sheet_sequences"]
+const BUILD_FUNCTIONS: Array[String] = ["build_library","build_set","fx_frames_of","layer_frames_of","_add_strip","build_atlas","build_image_sequences","build_sheet_sequences",
+	"build_library_from","_frame_channel","_sheet_channel"]
 const BUILT_ON_USE := "CreatureFrameLoader.built_on_use("
 const SCRIPTS := "res://scripts"
 ## The kind that flings each projectile (FragmentSpawner.KINDS).
-const FLUNG := {"eisschnepfe":IceShard.DATA_ROOT,Erzknacker.KIND:RockSplinter.DATA_ROOT,Hohlspinne.KIND:WebLump.DATA_ROOT}
+const FLUNG := {"eisschnepfe":"res://assets/runtime/creatures/eisschnepfe_shard/v1/",Erzknacker.KIND:"res://assets/runtime/creatures/erzknacker_splinter/v1/",Hohlspinne.KIND:"res://assets/runtime/creatures/hohlspinne_lump/v1/"}
 
 var checks := 0
 var failures := 0
@@ -59,14 +60,14 @@ func expect_engine_error(start: String) -> void:
 
 ## A build with no request before it is kept; one after a request is not.
 func guard(loader: CreatureFrameLoader) -> void:
-	if FragmentMob.library_exists(IceShard.DATA_ROOT):
-		check(not CreatureFrameLoader.unannounced.has(IceShard.DATA_ROOT),"a library nobody built is not noted")
-		FragmentMob._library(IceShard.DATA_ROOT)
-		check(CreatureFrameLoader.unannounced.has(IceShard.DATA_ROOT),"a library a class builds with no request before it is kept as unannounced")
-	if FragmentMob.library_exists(WebLump.DATA_ROOT):
-		loader.request([WebLump.DATA_ROOT] as Array[String],func() -> void: pass,self,"guard")
-		FragmentMob._library(WebLump.DATA_ROOT)
-		check(not CreatureFrameLoader.unannounced.has(WebLump.DATA_ROOT) and not CreatureFrameLoader.late.has(WebLump.DATA_ROOT),"a library built after its request is not (a run without threads builds it there)")
+	if Creature.library_exists("res://assets/runtime/creatures/eisschnepfe_shard/v1/"):
+		check(not CreatureFrameLoader.unannounced.has("res://assets/runtime/creatures/eisschnepfe_shard/v1/"),"a library nobody built is not noted")
+		Creature.library_of("res://assets/runtime/creatures/eisschnepfe_shard/v1/")
+		check(CreatureFrameLoader.unannounced.has("res://assets/runtime/creatures/eisschnepfe_shard/v1/"),"a library a class builds with no request before it is kept as unannounced")
+	if Creature.library_exists("res://assets/runtime/creatures/hohlspinne_lump/v1/"):
+		loader.request(["res://assets/runtime/creatures/hohlspinne_lump/v1/"] as Array[String],func() -> void: pass,self,"guard")
+		Creature.library_of("res://assets/runtime/creatures/hohlspinne_lump/v1/")
+		check(not CreatureFrameLoader.unannounced.has("res://assets/runtime/creatures/hohlspinne_lump/v1/") and not CreatureFrameLoader.late.has("res://assets/runtime/creatures/hohlspinne_lump/v1/"),"a library built after its request is not (a run without threads builds it there)")
 	var plan: Array[Dictionary] = []
 	for kind: String in FragmentSpawner.KINDS: plan.append({"kind":kind})
 	plan.append({"kind":"none"})
@@ -74,60 +75,80 @@ func guard(loader: CreatureFrameLoader) -> void:
 	var named := true
 	for kind: String in FragmentSpawner.KINDS:
 		for root: String in FragmentSpawner.roots(kind): named = named and needed.count(root)==1
-	check(named and needed.has(RockSplinter.DATA_ROOT) and needed.has(WebLump.DATA_ROOT),"a cave's plan names each kind's library and its fling's once (%d)" % needed.size())
+	check(named and needed.has("res://assets/runtime/creatures/erzknacker_splinter/v1/") and needed.has("res://assets/runtime/creatures/hohlspinne_lump/v1/"),"a cave's plan names each kind's library and its fling's once (%d)" % needed.size())
 
-## An Ancient's and an Elemental's library: its strips exist, the loader's
-## builder makes all of it, and a figure then builds nothing.
-func figures() -> void:
-	var roots := {}
-	for id: String in AncientActor.VERSIONS: roots[AncientActor.data_root(id)] = AncientActor.SCHEMA
-	for element: String in ElementalActor.VERSIONS: roots[ElementalActor.data_root(element)] = ElementalActor.SCHEMA
-	for root: String in roots:
-		if not FileAccess.file_exists(root+"library.json"): continue
-		var paths := AncientLook.strip_paths(root)
-		check(not paths.is_empty() and Array(paths).all(func(path: String) -> bool: return ResourceLoader.exists(path)),root+": its strips are named and exist (%d)" % paths.size())
-		var built := AncientLook.build_library(root,int(roots[root]),true)
+## An Elemental's library (package 6): the loader names each of its strips
+## once and every one exists, the one builder makes every channel (the body,
+## its effects in their default ground set, each hand's layer) with every
+## clip in every direction it has, and a figure then builds nothing.
+func elementals() -> void:
+	for element: String in ElementalActor.VERSIONS:
+		var root := ElementalActor.data_root(element)
+		if not Creature.library_exists(root): continue
+		var paths := CreatureFrameLoader.frame_paths(root)
+		# Its strips lie in its source version (library.json `strips`, package 7c), its pages in its own folder.
+		var source := LookContract.strips_of(root,JSON.parse_string(FileAccess.get_file_as_string(root+CreatureFrameLoader.LIBRARY_FILE)))
+		check(not paths.is_empty() and Array(paths).all(func(path: String) -> bool: return (path.begins_with(source) or path.begins_with(root)) and ResourceLoader.exists(path))
+			and Array(paths).all(func(path: String) -> bool: return paths.count(path)==1),root+": its strips or pages are named once each and exist (%d)" % paths.size())
+		var built := CreatureLibraryBuilder.build_library(root)
 		var data: Dictionary = built.data
-		var grounds: Array = data.fx.grounds
-		var layers := {}
-		if data.has("layers"):
-			for clip_key: String in data.layers.frames:
-				for layer: String in data.layers.frames[clip_key]: layers[layer] = true
+		check(LookContract.loaded(built),root+": the one builder shows it (%s)" % ", ".join(built.get("errors",PackedStringArray())))
+		if not LookContract.loaded(built): continue
+		var wanted := {"body":(data.body as Dictionary).size()*(data.directions as Array).size(),"fx":(data.fx.clips as Dictionary).size()*(data.directions as Array).size()}
+		for layer: String in data.layers.names:
+			wanted[layer] = 0
+			for clip: String in data.layers.frames: wanted[layer] += (data.layers.frames[clip].get(layer,{}) as Dictionary).size()
+		var counts := {}
+		for channel: String in wanted: counts[channel] = (built.channel_frames[channel] as SpriteFrames).get_animation_names().size() if built.channel_frames.get(channel) is SpriteFrames else -1
+		check(counts==wanted,root+": every channel holds its clips in every direction (%s, wanted %s)" % [str(counts),str(wanted)])
+		Creature.adopt_library(root,built)
+		check(Creature.library_of(root)==built and not CreatureFrameLoader.unannounced.has(root),root+": a figure takes the adopted library and builds nothing itself")
+		Creature._drop(root)
+
+## An Ancient's library (package 7): the one builder makes its base (the
+## body and its effects in the default ground set) from strips the loader
+## names once each, every further ground set is a unit of its own that names
+## and builds its set alone (the base loads none of its strips), a figure
+## then builds nothing, and one built on use is noted, its set too.
+func figures() -> void:
+	for id: String in AncientActor.VERSIONS:
+		var root := AncientActor.data_root(id)
+		if not Creature.library_exists(root): continue
+		var paths := CreatureFrameLoader.frame_paths(root)
+		# Its strips lie in its source version (library.json `strips`, package 7c), its pages in its own folder.
+		var source := LookContract.strips_of(root,JSON.parse_string(FileAccess.get_file_as_string(root+CreatureFrameLoader.LIBRARY_FILE)))
+		check(not paths.is_empty() and Array(paths).all(func(path: String) -> bool: return (path.begins_with(source) or path.begins_with(root)) and ResourceLoader.exists(path))
+			and Array(paths).all(func(path: String) -> bool: return paths.count(path)==1),root+": its strips or pages are named once each and exist (%d)" % paths.size())
+		var built := CreatureLibraryBuilder.build_library(root)
+		check(LookContract.loaded(built),root+": the one builder shows it (%s)" % ", ".join(built.get("errors",PackedStringArray())))
+		if not LookContract.loaded(built): continue
+		var data: Dictionary = built.data
 		var default_ground := str(data.fx.default_ground)
-		check(built.body!=null and built.fx.size()==1 and built.fx.has(default_ground) and built.layers.size()==layers.size(),
-			root+": the loader's builder makes the base: the body, the default ground set and every layer (%d, %d)" % [built.fx.size(),built.layers.size()])
-		# Every further ground set is a part of its own (2026-10-15): its paths
-		# name what its build reads, and its build makes every FX clip.
-		for ground: Variant in grounds:
+		var clips := (data.fx.clips as Dictionary).size()*(data.directions as Array).size()
+		check((built.channel_frames as Dictionary).size()==2 and (built.frames as SpriteFrames).get_animation_names().size()==(data.body as Dictionary).size()*(data.directions as Array).size()
+			and (built.channel_frames[LookContract.FX] as SpriteFrames).get_animation_names().size()==clips,root+": its base holds the body and its effects in every clip and direction")
+		check(not Array(paths).any(func(path: String) -> bool: return path.contains("/fx/") and not path.contains("/"+default_ground+"/") and not path.contains("/own/")),
+			root+": the base loads no strip of a further ground set")
+		check(not Array(paths).any(func(path: String) -> bool: return path.contains("/sheets/set_")),root+": the base loads no page of a further ground set")
+		for ground: Variant in data.fx.grounds:
 			if str(ground)==default_ground: continue
-			var key := AncientLook.set_key(root,str(ground))
-			var set_frames: Variant = AncientLook.build_set(key,int(roots[root]))
-			var set_paths := AncientLook.set_paths_of(key,data)
-			check(set_frames is SpriteFrames and (set_frames as SpriteFrames).get_animation_names().size()==(data.fx.clips as Dictionary).size()*(data.directions as Array).size()
-				and not set_paths.is_empty() and Array(set_paths).all(func(path: String) -> bool: return ResourceLoader.exists(path)),key+": a ground set's part names its strips and builds every FX clip")
-		var base := AncientLook.base_paths_of(root,data)
-		check(not base.is_empty() and Array(base).all(func(path: String) -> bool: return not path.begins_with(root+"fx/") or not grounds.any(func(ground: Variant) -> bool: return str(ground)!=default_ground and path.contains("/"+str(ground)+"/"))),
-			root+": the base loads no strip of a further ground set (%d strips)" % base.size())
-		AncientLook.adopt_library(root,built)
-		var held := AncientLook.library(root,int(roots[root]))
-		var shown := true
-		for layer: String in layers: shown = shown and ElementalPiece._frames_of(root,data,layer)==built.layers[layer]
-		check(held==built and shown and not CreatureFrameLoader.unannounced.has(root),root+": a figure takes the adopted library and builds nothing itself")
-		# A figure that spawned past the loader holds the body alone and builds
-		# each ground set where it first stands: both are noted, and a library
-		# built ahead completes the one held.
-		AncientLook._libraries.erase(root)
-		var partial := AncientLook.library(root,int(roots[root]))
-		var first_use := _noted(root)
-		var look := AncientLook.new()
-		look.root = root
-		look.data = partial.data
-		look._fx_frames(str(grounds[0]) if not grounds.is_empty() else str(data.fx.default_ground))
-		for part: Node in [look.visual,look.fx_visual,look.light,look]: part.free()
-		check(first_use and partial.fx.size()==1 and _noted(root),root+": a library built on first use and a ground set built after it are both noted")
-		AncientLook.adopt_library(root,built)
-		check(AncientLook.library(root,int(roots[root]))==partial and partial.fx.size()==built.fx.size() and partial.layers.size()==built.layers.size(),
-			root+": a library built ahead completes the one a figure holds (%d, %d)" % [partial.fx.size(),partial.layers.size()])
+			var key := LookContract.set_key(root,str(ground))
+			var set_paths := CreatureFrameLoader.frame_paths(key)
+			var unit := CreatureLibraryBuilder.build_library(key)
+			check(LookContract.loaded(unit) and (unit.frames as SpriteFrames).get_animation_names().size()==clips and not set_paths.is_empty()
+				and Array(set_paths).all(func(path: String) -> bool: return ResourceLoader.exists(path) and ((path.contains("/fx/") and (path.contains("/"+str(ground)+"/") or path.contains("/own/")))
+					or path.contains("/sheets/set_"+str(ground)+"/"))),
+				key+": a ground set's unit names its strips and builds every effects clip")
+		Creature.adopt_library(root,built)
+		check(Creature.library_of(root)==built and not CreatureFrameLoader.unannounced.has(root),root+": a figure takes the adopted library and builds nothing itself")
+		Creature._drop(root)
+		# Built on use (a figure spawned past the loader, a set where it first stands): noted.
+		Creature.library_of(root)
+		var key := LookContract.set_key(root,str((data.fx.grounds as Array).filter(func(ground: Variant) -> bool: return str(ground)!=default_ground)[0]))
+		Creature.library_of(key)
+		check(_noted(root) and _noted(key),root+": a library built on use and a ground set built after it are both noted")
+		Creature._drop(root)
+		Creature._drop(key)
 
 ## Whether `root` is on the list of builds with no request before them; taken off it.
 func _noted(root: String) -> bool:
@@ -223,6 +244,23 @@ static func _scripts(folder: String) -> PackedStringArray:
 	for sub: String in DirAccess.get_directories_at(folder): found.append_array(_scripts(folder+"/"+sub))
 	return found
 
+## Whether two shown frames are the same: one texture, or two sheet frames
+## of one page, cell and canvas (each build makes its own SheetFrames).
+static func _same_frame(a: Texture2D, b: Texture2D) -> bool:
+	if a is SheetFrame and b is SheetFrame:
+		return (a as SheetFrame).page==(b as SheetFrame).page and (a as SheetFrame).region==(b as SheetFrame).region \
+			and (a as SheetFrame).at==(b as SheetFrame).at and a.get_size()==b.get_size()
+	return a==b
+
+## The distinct textures `frames` are drawn from: a sheet frame's page, or each frame.
+static func _drawn_from(frames: SpriteFrames) -> int:
+	var textures := {}
+	for animation: StringName in frames.get_animation_names():
+		for index in range(frames.get_frame_count(animation)):
+			var texture := frames.get_frame_texture(animation,index)
+			textures[(texture as SheetFrame).page if texture is SheetFrame else texture] = true
+	return textures.size()
+
 ## A loader's state for `root` whose library.json and frames are loaded, as
 ## its threads leave it.
 func _loaded_state(root: String, paths: PackedStringArray, kept: Array) -> Dictionary:
@@ -265,7 +303,7 @@ func lifetime() -> void:
 	chunk_owner.free()
 	# A build of a released generation is drained, never adopted; whoever
 	# waited for the released key no longer waits.
-	if not FragmentMob.library_exists(Glimmfalter.DATA_ROOT) or CreatureLibraries.held(Glimmfalter.DATA_ROOT): return
+	if not Creature.library_exists(Glimmfalter.DATA_ROOT) or CreatureLibraries.held(Glimmfalter.DATA_ROOT): return
 	var loader := CreatureFrameLoader.new()
 	root.add_child(loader)
 	loader.threaded = true
@@ -283,24 +321,51 @@ func lifetime() -> void:
 	var waited := Time.get_ticks_msec()
 	while not loader._draining.is_empty() and Time.get_ticks_msec()-waited<20000: await process_frame
 	for frame in range(3): await process_frame
-	check(started and not loader._libraries.has(Glimmfalter.DATA_ROOT) and loader._draining.is_empty() and not FragmentMob._libraries.has(Glimmfalter.DATA_ROOT) and not answered[0],
+	check(started and not loader._libraries.has(Glimmfalter.DATA_ROOT) and loader._draining.is_empty() and not Creature._libraries.has(Glimmfalter.DATA_ROOT) and not answered[0],
 		"a build of a released generation is drained, not adopted, and nobody waits for it")
 	loader.queue_free()
 
-## A loader taken out of the tree with a load running (a cave parks the
-## overworld's director with its loader) finishes it once it is back
-## (Codex, read m): a library.json on a thread, here as its only frame too.
-func parking() -> void:
-	var probe := Erzknacker.DATA_ROOT
-	if not FragmentMob.library_exists(probe): return
-	CreatureLibraries.release(probe)
-	var adopted: Array = []
+## A build of the one builder that fails (here a frame of another size than
+## its canvas) is FAILED: never adopted, its root noted, its spawns skipped
+## (creature look package 1; Codex, read q).
+func failed_build() -> void:
+	var frame := Glimmfalter.DATA_ROOT+"death/south/frame_00.png"
+	if not ResourceLoader.exists(frame): return
+	var probe := "user://creature_build_probe_%d/" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(probe)
+	FileAccess.open(probe+"library.json",FileAccess.WRITE).store_string(JSON.stringify({"character":"build_probe","frame_size":[8,8],"directions":["south"],
+		"timing_ms":{"death":[100]},"loop":{"death":false},"pivot":[4,8],"channels":[{"name":"body","role":"body","canvas":[8,8],"pivot":[4,8],"ground":"own",
+		"poses":{"death":{"south":[frame]}}}],"look_schema":LookContract.SCHEMA}))
 	var loader := CreatureFrameLoader.new()
 	root.add_child(loader)
 	loader.threaded = true
-	loader.builders[probe] = [func(_built_root: String) -> Variant: return {"built":true},
-		func(_built_root: String, built: Variant) -> void: adopted.append(built),
-		func(_built_root: String, _data: Dictionary) -> PackedStringArray: return PackedStringArray([probe+CreatureFrameLoader.LIBRARY_FILE])]
+	var paths := PackedStringArray([frame])
+	loader._libraries[probe] = _loaded_state(probe,paths,[load(frame)])
+	var asker := Node.new()
+	loader.request([probe] as Array[String],func() -> void: pass,asker,"probe")
+	var waited := Time.get_ticks_msec()
+	while not bool(loader._libraries[probe].ready) and Time.get_ticks_msec()-waited<20000: await process_frame
+	check(loader.failed(probe) and CreatureFrameLoader.failed_roots.has(probe) and not Creature._libraries.has(probe),
+		"a build that fails (a frame of another size) is FAILED, not adopted")
+	CreatureFrameLoader.failed_roots.erase(probe)
+	asker.free()
+	loader.queue_free()
+	DirAccess.remove_absolute(probe+"library.json")
+	DirAccess.remove_absolute(probe)
+
+## A loader taken out of the tree with a load running (a cave parks the
+## overworld's director with its loader) finishes it once it is back
+## (Codex, read m): a library.json on a thread, of a library that names no
+## frame (so it settles as FAILED once its json is in, with no texture loaded
+## on a thread).
+func parking() -> void:
+	var probe := "user://creature_parking_probe_%d/" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(probe)
+	FileAccess.open(probe+CreatureFrameLoader.LIBRARY_FILE,FileAccess.WRITE).store_string(JSON.stringify({"character":"parking_probe","frame_size":[8,8],"directions":["south"],
+		"timing_ms":{},"pivot":[4,8]}))
+	var loader := CreatureFrameLoader.new()
+	root.add_child(loader)
+	loader.threaded = true
 	var asker := Node.new()
 	var answered := [false]
 	loader.request([probe] as Array[String],func() -> void: answered[0] = true,asker,"probe")
@@ -312,11 +377,14 @@ func parking() -> void:
 	root.add_child(loader)
 	waited = Time.get_ticks_msec()
 	while not answered[0] and Time.get_ticks_msec()-waited<20000: await process_frame
-	check(flying>0 and answered[0] and adopted.size()==1 and loader.loaded(probe) and not loader.failed(probe) and loader._flying.is_empty(),
+	check(flying>0 and answered[0] and loader.loaded(probe) and loader.failed(probe) and loader._flying.is_empty(),
 		"a loader parked with a load running finishes it once it is back")
+	CreatureFrameLoader.failed_roots.erase(probe)
 	asker.free()
 	loader.queue_free()
 	CreatureLibraries.release(probe)
+	DirAccess.remove_absolute(probe+CreatureFrameLoader.LIBRARY_FILE)
+	DirAccess.remove_absolute(probe)
 
 ## A load that fails on its thread is taken all the same (its token goes only
 ## with the get, Codex read m); the library is FAILED and its failure goes with
@@ -354,7 +422,7 @@ func failed_spawns() -> void:
 	CreatureFrameLoader.failed_roots.append(Glimmfalter.DATA_ROOT)
 	var spawner := FragmentSpawner.new()
 	spawner._spawn_swarm("probe",{"spawn_id":"glimmfalter@0,0:0","count":2,"rng":7,"x":0.0,"z":0.0})
-	check(not FragmentMob._libraries.has(Glimmfalter.DATA_ROOT) and spawner.swarms.is_empty(),"a swarm whose library failed reads it not and spawns nothing")
+	check(not Creature._libraries.has(Glimmfalter.DATA_ROOT) and spawner.swarms.is_empty(),"a swarm whose library failed reads it not and spawns nothing")
 	spawner.free()
 	CreatureFrameLoader.failed_roots.erase(Glimmfalter.DATA_ROOT)
 	CreatureLibraries.release(Moosling.DATA_ROOT)
@@ -364,7 +432,7 @@ func failed_spawns() -> void:
 	director.authority.set_companion("moosling@1,1:0",Entity.BASE_ELEMENTS[0])
 	director.player = CharacterBody3D.new()
 	director.restore_companion()
-	check(director.companion==null and director.get_child_count()==0 and Moosling._library.is_empty(),"a saved companion whose library failed does not rejoin, and nothing is built")
+	check(director.companion==null and director.get_child_count()==0 and not Creature._libraries.has(Moosling.DATA_ROOT),"a saved companion whose library failed does not rejoin, and nothing is built")
 	check(not director.authority.companion().is_empty(),"its save is left as it is")
 	CreatureFrameLoader.failed_roots.erase(Moosling.DATA_ROOT)
 	director.player.free()
@@ -375,7 +443,7 @@ func failed_spawns() -> void:
 
 func run() -> void:
 	for root: String in ROOTS:
-		if not FragmentMob.library_exists(root): continue
+		if not Creature.library_exists(root): continue
 		var paths := CreatureFrameLoader.frame_paths(root)
 		check(not paths.is_empty(),root+": the library names frames")
 		var missing := 0
@@ -383,23 +451,26 @@ func run() -> void:
 			if not ResourceLoader.exists(path): missing += 1
 		check(missing==0,root+": every named frame exists (%d missing)" % missing)
 	# The textures a library builds from are the ones the loader names: the
-	# pages of its sheets (package 6s), and a file a frame without them.
+	# pages of its sheets (package 6s; on trial, released or not), and a file
+	# a frame without them.
 	var default_enabled := CreatureSheets.enabled
+	CreatureSheets.trial[SlimeMotion.DATA_ROOT] = true
 	for sheets: bool in [true,false]:
 		CreatureSheets.enabled = sheets
-		var library: Dictionary = FragmentMob.build_library(SlimeMotion.DATA_ROOT)
+		var library: Dictionary = Creature.build_library(SlimeMotion.DATA_ROOT)
 		var built := 0
 		var read := {}
 		for animation: StringName in (library.frames as SpriteFrames).get_animation_names():
 			for index in range((library.frames as SpriteFrames).get_frame_count(animation)):
 				built += 1
 				var texture := (library.frames as SpriteFrames).get_frame_texture(animation,index)
-				read[(texture as AtlasTexture).atlas.resource_path if texture is AtlasTexture else texture.resource_path] = true
+				read[(texture as SheetFrame).page.resource_path if texture is SheetFrame else texture.resource_path] = true
 		var named := CreatureFrameLoader.frame_paths(SlimeMotion.DATA_ROOT)
 		check(built>0 and named.size()==read.size() and Array(named).all(func(path: String) -> bool: return read.has(path)),
 			"the slime's library builds from the named textures (%s)" % ("its sheets" if sheets else "its single frames"))
 		check((named.size()<built)==sheets,"the loader names %s" % ("pages, fewer than the frames" if sheets else "a file a frame"))
 	CreatureSheets.enabled = default_enabled
+	CreatureSheets.trial.erase(SlimeMotion.DATA_ROOT)
 	check(CreatureFrameLoader.frame_paths("res://assets/runtime/creatures/none/").is_empty(),"a missing library names no frames")
 	for kind: String in FragmentSpawner.KINDS:
 		var needed := FragmentSpawner.roots(kind)
@@ -407,7 +478,7 @@ func run() -> void:
 			kind+": its library is asked for with that of what it flings (%s)" % str(needed))
 	var slime: Array[String] = ["",""]
 	var slimes := MobDirector.slime_roots(slime)
-	check(slimes==([SlimeMotion.DATA_ROOT,GelLump.DATA_ROOT] as Array[String]),"a Slime group's libraries are each form's once and the lump it spits (%s)" % str(slimes))
+	check(slimes==([SlimeMotion.DATA_ROOT,"res://assets/runtime/creatures/slime_lump/v1/"] as Array[String]),"a Slime group's libraries are each form's once and the lump it spits (%s)" % str(slimes))
 	var loader := CreatureFrameLoader.new()
 	root.add_child(loader)
 	var called := [0]
@@ -421,29 +492,29 @@ func run() -> void:
 	var kept := []
 	var named := CreatureFrameLoader.frame_paths(Kieselmolch.DATA_ROOT)
 	for path: String in named: kept.append(load(path))
-	check(not FragmentMob._libraries.has(Kieselmolch.DATA_ROOT),"the Kieselmolch's library is not built yet")
+	check(not Creature._libraries.has(Kieselmolch.DATA_ROOT),"the Kieselmolch's library is not built yet")
 	loader.threaded = true
 	loader._libraries[Kieselmolch.DATA_ROOT] = _loaded_state(Kieselmolch.DATA_ROOT,named,kept)
 	var ran := [false,false]
 	loader.request([Kieselmolch.DATA_ROOT],func() -> void:
 		ran[0] = true
-		ran[1] = FragmentMob._libraries.has(Kieselmolch.DATA_ROOT),self,"run")
+		ran[1] = Creature._libraries.has(Kieselmolch.DATA_ROOT),self,"run")
 	check(not ran[0],"the call waits for the library's build")
 	var waited := Time.get_ticks_msec()
 	while not ran[0] and Time.get_ticks_msec()-waited<20000: await process_frame
 	check(ran[0] and ran[1],"the call runs once the library is adopted")
-	var worker_built: Dictionary = FragmentMob._library(Kieselmolch.DATA_ROOT)
-	var direct: Dictionary = FragmentMob.build_library(Kieselmolch.DATA_ROOT)
+	var worker_built: Dictionary = Creature.library_of(Kieselmolch.DATA_ROOT)
+	var direct: Dictionary = Creature.build_library(Kieselmolch.DATA_ROOT)
 	var theirs := worker_built.frames as SpriteFrames
 	var ours := direct.frames as SpriteFrames
 	var same: bool = worker_built.data==direct.data and worker_built.cycle_seconds==direct.cycle_seconds and theirs.get_animation_names()==ours.get_animation_names()
 	for animation: StringName in ours.get_animation_names():
 		same = same and theirs.has_animation(animation) and theirs.get_frame_count(animation)==ours.get_frame_count(animation)
 		for index in range(ours.get_frame_count(animation)):
-			same = same and theirs.get_frame_texture(animation,index)==ours.get_frame_texture(animation,index) and is_equal_approx(theirs.get_frame_duration(animation,index),ours.get_frame_duration(animation,index))
+			same = same and _same_frame(theirs.get_frame_texture(animation,index),ours.get_frame_texture(animation,index)) and is_equal_approx(theirs.get_frame_duration(animation,index),ours.get_frame_duration(animation,index))
 	check(same,"the worker's library equals one built on the main thread, frame for frame")
-	FragmentMob.adopt_library(Kieselmolch.DATA_ROOT,direct)
-	check(FragmentMob._library(Kieselmolch.DATA_ROOT)==worker_built,"a library held already is not replaced")
+	Creature.adopt_library(Kieselmolch.DATA_ROOT,direct)
+	check(Creature.library_of(Kieselmolch.DATA_ROOT)==worker_built,"a library held already is not replaced")
 	# A library a class holds already is neither loaded nor built again: a
 	# cave's director finds what the app's loader brought in during the
 	# passage, and lets the player in at once (2026-10-14).
@@ -465,7 +536,7 @@ func run() -> void:
 	loader.request([Glutkaefer.DATA_ROOT],func() -> void: left[0] = true,self,"run")
 	waited = Time.get_ticks_msec()
 	while not left[0] and Time.get_ticks_msec()-waited<20000: await process_frame
-	check(left[0] and int(loader._libraries[Glutkaefer.DATA_ROOT].task)==CreatureFrameLoader.NO_TASK and not FragmentMob._libraries.has(Glutkaefer.DATA_ROOT)
+	check(left[0] and int(loader._libraries[Glutkaefer.DATA_ROOT].task)==CreatureFrameLoader.NO_TASK and not Creature._libraries.has(Glutkaefer.DATA_ROOT)
 		and loader.failed(Glutkaefer.DATA_ROOT) and CreatureFrameLoader.failed_roots.has(Glutkaefer.DATA_ROOT),"a library with a failed frame is FAILED: no build, its spawns skipped")
 	CreatureFrameLoader.failed_roots.erase(Glutkaefer.DATA_ROOT)
 	# A library whose library.json is missing fails too, from its thread's
@@ -478,24 +549,24 @@ func run() -> void:
 	while not gone[0] and Time.get_ticks_msec()-waited<20000: await process_frame
 	check(gone[0] and loader.failed(nowhere) and CreatureFrameLoader.failed_roots.has(nowhere),"a library without its library.json fails, and the call that waited runs")
 	CreatureFrameLoader.failed_roots.erase(nowhere)
-	# The Moosling's and the fox's builders give what their classes hold.
-	var moosling: Array = Moosling.build_library(Moosling.DATA_ROOT)
-	var counted := 0
-	for animation: StringName in (moosling[1] as SpriteFrames).get_animation_names(): counted += (moosling[1] as SpriteFrames).get_frame_count(animation)
-	check(counted==CreatureFrameLoader.frame_paths(Moosling.DATA_ROOT).size(),"the Moosling's builder takes every named frame")
-	var fox := Fadenfuchs.build_sprite_set(Fadenfuchs.DATA_ROOT)
-	Fadenfuchs.adopt_sprite_set(Fadenfuchs.DATA_ROOT,fox)
-	check(Fadenfuchs.sprite_set(Fadenfuchs.DATA_ROOT)==fox and fox.frames.get_animation_names().size()>0,"the fox's class holds an adopted sprite set")
-	check(loader.held(Fadenfuchs.DATA_ROOT),"a builder's root counts as held once its class took it: no loader loads it again")
+	# The Moosling's and the fox's libraries are the one builder's (no builder of their own).
+	var moosling := CreatureLibraryBuilder.build_library(Moosling.DATA_ROOT)
+	check(LookContract.loaded(moosling) and _drawn_from(moosling.frames)==CreatureFrameLoader.frame_paths(Moosling.DATA_ROOT).size(),"the Moosling's library is the one builder's and takes every named texture (its frames or its pages)")
+	var fox := CreatureLibraryBuilder.build_library(Fadenfuchs.DATA_ROOT)
+	Creature.adopt_library(Fadenfuchs.DATA_ROOT,fox)
+	check(Creature.library_of(Fadenfuchs.DATA_ROOT)==fox and LookContract.loaded(fox),"the fox's library is held once adopted")
+	check(loader.held(Fadenfuchs.DATA_ROOT),"an adopted root counts as held: no loader loads it again")
 	# The paths a request names from its thread's library.json are the ones the file names.
 	for named_root: String in [Kieselmolch.DATA_ROOT,Moosling.DATA_ROOT,SlimeMotion.DATA_ROOT]:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(named_root+"library.json"))
 		check(CreatureFrameLoader.frame_paths_of(named_root,parsed)==CreatureFrameLoader.frame_paths(named_root),named_root+": the paths from the loaded data are the file's")
 	guard(loader)
 	figures()
+	elementals()
 	sources()
 	await lifetime()
 	await parking()
+	await failed_build()
 	await failed_load()
 	failed_spawns()
 	loader.queue_free()

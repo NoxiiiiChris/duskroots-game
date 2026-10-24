@@ -73,11 +73,9 @@ static func warden_root(layout: CaveLayout, of_chamber: Dictionary) -> String:
 	return ElementalActor.data_root(layout.element)
 
 ## Asks `loader` for the libraries of a cave's plan and chamber in both
-## rounds (the warden's announced first), kept by `owner` under `role`;
-## `then` once all are loaded.
+## rounds (the warden's through the one builder like every creature's), kept
+## by `owner` under `role`; `then` once all are loaded.
 static func ask(loader: CreatureFrameLoader, plan: Array[Dictionary], layout: CaveLayout, of_chamber: Dictionary, owner: Object, role: String, then: Callable = func() -> void: pass) -> void:
-	var root := warden_root(layout,of_chamber)
-	if not root.is_empty(): AncientLook.announce(loader,root,ElementalActor.SCHEMA)
 	loader.request(roots(plan,layout,of_chamber),func() -> void:
 		if not is_instance_valid(owner) or not is_instance_valid(loader): return
 		var forms: Array[String] = []

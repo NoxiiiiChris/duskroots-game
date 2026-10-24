@@ -60,7 +60,7 @@ func _rest_clips() -> void:
 	var roots := {"plain":SlimeMotion.DATA_ROOT}
 	for of_element: String in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS: roots[of_element] = SlimeForm.root(SlimeMotion.DATA_ROOT,of_element)
 	for who: String in roots:
-		var library: Dictionary = FragmentMob._library(roots[who])
+		var library: Dictionary = Creature.library_of(roots[who])
 		for clip: String in SlimeMotion.SLEEP_CLIPS:
 			if not library.data.timing_ms.has(clip) or not library.frames.has_animation(clip+"_south"): missing.append(who+"/"+clip)
 		if bool(library.data.loop.get(SlimeMotion.SLEEP,false))!=true or bool(library.data.loop.get(SlimeMotion.SLEEP_START,true)): missing.append(who+"/loop")

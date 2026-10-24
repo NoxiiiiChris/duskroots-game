@@ -15,7 +15,9 @@ extends RefCounted
 ## Followed pieces (`follow`: damage numbers, a find's sign, projectiles,
 ## slag, particle emitters) have no shader of their own that could cut them:
 ## hidden whole by the same cut and also beyond the Riss-Sog's middle (user
-## 2026-10-16: no raster pattern on them).
+## 2026-10-16: no raster pattern on them). A followed piece whose own shaders
+## thin it on the Riss-Sog (an Elemental's ground effects, user 2026-10-23)
+## goes whole by the cut only, like a creature.
 ##
 ## A hidden node draws on no render layer (VisualInstance3D.layers 0: no
 ## camera, light or shadow pass takes it, Codex 2026-10-16), so its owner
@@ -32,6 +34,8 @@ const FOOT_META := &"cutaway_foot"
 const GROUND_META := &"cutaway_ground"
 ## A followed node (a pooled projectile is followed again at each launch).
 const FOLLOWED_META := &"cutaway_followed"
+## A followed node whose own shaders thin it on the Riss-Sog.
+const OWN_SOG_META := &"cutaway_own_sog"
 ## A piece goes at the middle of a raster's band.
 const HALF := 0.5
 ## Freed pieces leave the list once it has grown to twice its size since
@@ -55,11 +59,15 @@ static var _watching := false
 static var _sweep_at := SWEEP_AT
 
 ## Hides `node` as a whole while the ground under it is cut away or beyond
-## the Riss-Sog's middle. The ground is `ground`'s place while it stands (a
-## projectile's thrower, a number's target), else the point `place` gave,
-## else the node's own. Following a node again only sets its ground.
-static func follow(node: Node3D, ground: Node3D = null) -> void:
+## the Riss-Sog's middle (`own_sog`: its own shaders thin it on the Riss-Sog,
+## so only the cut hides it). The ground is `ground`'s place while it stands
+## (a projectile's thrower, a number's target), else the point `place` gave,
+## else the node's own. Following a node again only sets its ground and
+## whether the Riss-Sog is its own.
+static func follow(node: Node3D, ground: Node3D = null, own_sog: bool = false) -> void:
 	if node==null: return
+	if own_sog: node.set_meta(OWN_SOG_META,true)
+	elif node.has_meta(OWN_SOG_META): node.remove_meta(OWN_SOG_META)
 	if ground!=null:
 		node.set_meta(GROUND_META,weakref(ground))
 		if ground.is_inside_tree(): node.set_meta(FOOT_META,ground.global_position)
@@ -122,7 +130,8 @@ static func tick() -> void:
 		kept.append(held)
 		if not piece.is_inside_tree(): continue
 		var foot := _foot(piece)
-		_show(piece,not (on and (cut(foot) or (sog and sog_beyond(foot)>=HALF))))
+		var beyond_sog := sog and not piece.has_meta(OWN_SOG_META) and sog_beyond(foot)>=HALF
+		_show(piece,not (on and (cut(foot) or beyond_sog)))
 	_followed = kept
 	# What left the tree hidden comes back whole when its views are off.
 	for id: int in _hidden.keys():

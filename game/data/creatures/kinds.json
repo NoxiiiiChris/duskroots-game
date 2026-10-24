@@ -1,0 +1,18 @@
+{
+	"schema_version": 1,
+	"note": "Each kind's traits (Documentation/plan/creature-architecture.md section 5 and 7.3; the user's values of 2026-10-17 and, for the Moosling, the fox and the Slime, 2026-10-18, for the Elementals (one kind for every element, a mini boss), 2026-10-20, for the Ancients (one kind for both, a neutral boss presence), 2026-10-23; a tamed Moosling's companionship stays on its entity). They describe and switch nothing by themselves. `throws`: the projectile specs (game/data/projectiles) its attacks name; `leaves`: the ground effects (game/data/effects, package 6b) it leaves.",
+	"kinds": {
+		"glutkaefer": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": [], "leaves": ["slag_puddle"]},
+		"kieselmolch": {"aggression": "neutral", "role": "", "control": "own", "allegiance": "wild", "throws": []},
+		"eisschnepfe": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["ice_shard"]},
+		"erzknacker": {"aggression": "neutral", "role": "", "control": "own", "allegiance": "wild", "throws": ["rock_splinter"]},
+		"hohlspinne": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["web_lump"]},
+		"glimmfalter": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
+		"moosling": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
+		"fadenfuchs": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
+		"slime": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["gel_lump"], "leaves": ["slime_embers"]},
+		"elemental": {"aggression": "hostile", "role": "boss", "control": "own", "allegiance": "wild", "throws": ["elemental_splinter"],
+			"leaves": ["elemental_ember", "elemental_column", "elemental_ground_fire"]},
+		"ancient": {"aggression": "neutral", "role": "boss", "control": "own", "allegiance": "wild", "throws": []}
+	}
+}
