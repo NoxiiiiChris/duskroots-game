@@ -1673,6 +1673,18 @@ frost, sun, moon and star glow. The palette, its names and the clips were approv
 | Output | `build/fish/pixel/<kind>/<morph>/` (rest frames and `clips/<clip>/<dir>_<i>.png`), `build/fish/export/<kind>/<morph>/` (`<clip>/<direction>/frame_NN.png`, `library.json` with timings, loops, paces, phases, turns; `sheets/page_0.png` + `sheets.json`), `build/fish/sheets/<kind>.png` (eight directions on a mid and a dark ground), `<kind>_clips.png`, `gif/<kind>_<clip>.gif`, `clips.html` and `overview.png` (every morph at game size beside the Rifthollow and the water plants) |
 | Not done | the game integration (catalogue and runtime export under `game/`, spawning in water and schools as game logic, the glide driven by the clips' paces, the real light of the glowing kinds, the underwater look through `pixelpost.submerge`) is its own package after the user's word |
 
+### Speech and emote bubbles (2026-10-24, review pending, not in the game)
+
+Plan and decisions: `Documentation/plan/speech-bubbles.md`. The look of a third-party reference sheet
+(kept outside the repository, never copied) rebuilt as geometry in the HUD's colours.
+
+| Part | State |
+|---|---|
+| Tools | `tools/blender_pixel/bubbles/`: `bubbles.json` (grid: 0.01 m per px, supersample 8; the HUD ramps per material; glyph parts, grow scales, loop frames; the emote bubble and the 9-slice template), `outlines.py` (plain Python geometry in px: outlines, tubes, the crystal mesh, `cells` for letters under 6 px that need whole-pixel strokes), `shapes.py` (Blender: a flat outline is a slab whose front edge a Bevel modifier rounds, so the silhouette stays the outline and sharp tips stay sharp; flat shading keeps one light along a straight edge), `render.py` (Blender: the shared render rig with the camera at elevation 0, the key turned to the upper left as the HUD's parts are lit, no rim light, no cast shadows; per piece an id pass and the shared data pass), `post.py` (majority material, tone from the light against a face looking at the camera, lone tones folded, `pixelpost.outer_outline`: near-black round glyphs, the light paper round the bubbles; the 9-slice cut with checks that its edges repeat and the tail ends in plain edge; the packed sheet + runtime manifest), `review.py` (the review sheet, composed as the game will: glyphs in the field, the 9-slice grown round Pixelify text in both languages, the interact key in the small bubble) |
+| Command | `python3 tools/blender_pixel/bubbles/build.py [--only <glyph> ...] [--no-render]` (read the coord board first) |
+| Output | `build/bubbles/raw/`, `frames/`, `sheet.png` + `manifest.json` (the runtime format), `review.png` |
+| Not done | the user's review; approved art goes to `game/assets/runtime/ui/bubbles/v1/` with a dated backup outside `game/` |
+
 ### Title scene models (2026-10-15, built, unused)
 
 The scene of the user's ChatGPT title mockup was rebuilt in Blender for more
