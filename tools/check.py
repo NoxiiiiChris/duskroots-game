@@ -346,6 +346,14 @@ commands = [
     # single frame pixel for pixel, on the same canvas.
     ('creature-sheet-tests', ['--headless', '--script', 'res://tests/test_creature_sheets.gd']),
     ('frame-reader-tests', ['--headless', '--script', 'res://tests/test_frame_reader.gd']),
+    # The creature look part (creature-architecture.md sections 6, 12, 13):
+    # the contract's channels, poses and backends, the one builder.
+    ('creature-look-contract-tests', ['--headless', '--script', 'res://tests/test_creature_look_contract.gd']),
+    # Ground effects as data (section 11): specs, placing, groups, looks,
+    # the cave cut and the slag's light.
+    ('ground-effect-tests', ['--headless', '--script', 'res://tests/test_ground_effect.gd']),
+    # An Ancient's ground sets: owning, the release radius, a set before its base.
+    ('ancient-ground-tests', ['--headless', '--script', 'res://tests/test_ancient_ground.gd']),
     # The terrain's shadow walls: one under each rim of the flat tops, and
     # the thinned rims of the fast step within their slack.
     ('terrain-shadow-mesh-tests', ['--headless', '--script', 'res://tests/test_terrain_shadow_mesh.gd']),
