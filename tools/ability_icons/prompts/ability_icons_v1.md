@@ -578,6 +578,53 @@ cube; the user picks one take.
    circle.
 ```
 
+The build rework's ore blocks (A4.8 part 8, build-rework.md §2.13; their looks
+approved in the game, user 2026-10-23): a block of each ore for free building,
+drawn like the cubes of M2.
+
+**M6 ore blocks (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Copper block [warm copper orange with green patina]: one cube of hammered
+   copper plates seen at an angle, green patina in the seams.
+2. Iron block [dark grey with rust]: one cube of dark iron plates with a rivet
+   at each plate's corner, a few rust specks.
+3. Silver block [pale cool silver-white]: one cube of polished silver plates
+   with a bright diagonal shine on each face.
+4. Dusk stone [very dark violet with bright violet veins]: one cube of dark
+   stone with glowing violet veins running across its faces.
+5. Copper block, a second take [warm copper orange with green patina]: one
+   cube of copper bricks, patina along their edges.
+6. Dusk stone, a second take [very dark violet with bright violet veins]: one
+   rough-hewn dark stone cube, its veins glowing brightest at its edges.
+```
+
+The silver block (picture 3) and the Dämmerstein with veins across its faces
+(picture 4) are approved (user 2026-10-24). On the 48 grid with eight colours
+the copper block lost its patina and the iron block most of its rivets; both
+are generated again with larger accents:
+
+**M7 copper and iron block again (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Copper block [warm copper orange with bright green patina]: one cube of
+   hammered copper plates seen at an angle, wide bands of bright green patina
+   filling the seams between the plates.
+2. Copper block, a second take [warm copper orange with bright green patina]:
+   one copper cube whose lower half is crusted with thick bright green
+   patina, its upper half shiny orange.
+3. Copper block, a third take [warm copper orange with bright green patina]:
+   one cube of four large copper plates per face, each plate with a broad
+   bright green patina border.
+4. Iron block [dark grey with rust]: one cube of dark iron plates with one
+   large round rivet in each corner of every face, each rivet three pixels
+   wide with a bright highlight.
+5. Iron block, a second take [dark grey with rust]: one dark iron cube held by
+   a broad band round its middle, five large bright rivets on the band.
+6. Iron block, a third take [dark grey with rust]: one dark iron cube with
+   thick edges studded with large bright rivets, rust streaks below them.
+```
+
 ## A sheet is generated again, not repaired, when
 
 - the pictures are not equal squares on the template's grid, or the pixel

@@ -78,6 +78,19 @@ const MAX_THICKNESS := 16
 const FLAG_SOFT := 1
 const FLAG_NATURAL := 2
 const FLAGS := FLAG_SOFT|FLAG_NATURAL
+## Block shapes (A4.8 part 8, build-rework.md §2.3), two more fields of the
+## flags: the shape (none, stair step, slope) and the direction it rises
+## toward (a DIRS index). A shaped plate is a hard, built block of
+## SHAPE_THICKNESS steps; a cut through part of it leaves plain plates.
+const SHAPE_NONE := 0
+const SHAPE_STAIR := 1
+const SHAPE_SLOPE := 2
+const SHAPES := [SHAPE_NONE,SHAPE_STAIR,SHAPE_SLOPE]
+const SHAPE_SHIFT := 2
+const DIR_SHIFT := 4
+const SHAPE_BITS := 3<<SHAPE_SHIFT
+const DIR_BITS := 3<<DIR_SHIFT
+const SHAPE_THICKNESS := 2
 const MAX_ID := 96
 const MAX_TRUST := 64
 const MAX_AMOUNT := 2147483647
@@ -134,9 +147,29 @@ static func footprint(kind: String, column: Vector2i, rot: int = 0, data: Dictio
 static func along(rot: int) -> Vector2i:
 	return Vector2i(1,0) if rot%2==0 else Vector2i(0,1)
 
-## A plate value (A4.5 v2).
-static func make_plate(material: int, thickness: int, group: int, soft: bool = false) -> Vector4i:
-	return Vector4i(material,thickness,group,FLAG_SOFT if soft else 0)
+## A plate value (A4.5 v2; a block shape and its direction since A4.8 part 8).
+static func make_plate(material: int, thickness: int, group: int, soft: bool = false, shape: int = SHAPE_NONE, dir: int = 0) -> Vector4i:
+	var flags := FLAG_SOFT if soft else 0
+	if shape!=SHAPE_NONE: flags |= (shape<<SHAPE_SHIFT)|((dir&3)<<DIR_SHIFT)
+	return Vector4i(material,thickness,group,flags)
+
+static func shape_of(value: Vector4i) -> int:
+	return (value.w&SHAPE_BITS)>>SHAPE_SHIFT
+
+static func dir_of(value: Vector4i) -> int:
+	return (value.w&DIR_BITS)>>DIR_SHIFT
+
+## The plate without its shape (what a cut leaves of part of a shaped block).
+static func unshaped(value: Vector4i) -> Vector4i:
+	return Vector4i(value.x,value.y,value.z,value.w&~(SHAPE_BITS|DIR_BITS))
+
+## True for a plate whose shape fields are well formed: none without a
+## direction, or a hard built block of SHAPE_THICKNESS steps.
+static func valid_shape(value: Vector4i) -> bool:
+	var shape := shape_of(value)
+	if not shape in SHAPES: return false
+	if shape==SHAPE_NONE: return dir_of(value)==0
+	return value.y==SHAPE_THICKNESS and not is_soft(value) and not is_natural(value)
 
 static func is_soft(value: Vector4i) -> bool:
 	return value.w&FLAG_SOFT!=0
@@ -326,16 +359,6 @@ func touched_columns(result: Dictionary, with_data: bool) -> Array[Vector2i]:
 	var result_columns: Array[Vector2i] = []
 	result_columns.assign(touched.keys())
 	return result_columns
-
-## The chunks a structures_changed result touched (touched_columns with data
-## changes, plus the whole chunks of an undo).
-func touched_chunks(result: Dictionary) -> Array[Vector2i]:
-	var touched := {}
-	for column: Vector2i in touched_columns(result,true): touched[chunk_of(column)] = true
-	for extra: Vector2i in result.get("chunks",[]): touched[extra] = true
-	var chunks_touched: Array[Vector2i] = []
-	chunks_touched.assign(touched.keys())
-	return chunks_touched
 
 ## Whether a plate or a damming piece (KINDS "dams") stands on a column's
 ## ground (TerrainWater `blocked`: the water flows round it; a plate with a

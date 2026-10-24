@@ -112,7 +112,10 @@ func collect() -> void:
 			body.set_meta("flows",job.flows)
 			world.prop_field.hide_cover(body)
 			if not dirty.has(key) and not running.has(key): world.prop_field.regrow(key,body)
-			world.cover.queue(body,ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD))
+			var coord := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
+			world.cover.queue(body,coord)
+			# A home's cut caps the new ground with it.
+			if world.structure_view!=null: world.structure_view.cutaway.ground_swapped(Vector2i(coord.x,coord.y))
 			if edit_started.has(key):
 				last_edit_latency_ms = (Time.get_ticks_usec()-int(edit_started[key]))/1000.0
 				edit_started.erase(key),true)

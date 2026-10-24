@@ -64,11 +64,11 @@ func plan(coord: ChunkCoord, cells: Dictionary) -> Dictionary:
 		SITES:RuinSites.sites_near(_seed,field,catalog,coord)}
 
 ## The biome a prop finds at (x, z) on open ground: the generated cell's,
-## "" on a bare patch (TerrainBare, "never at props").
+## "" on a bare patch or spot (TerrainBare, "never at props").
 static func generated_biome(cells: Dictionary, x: float, z: float) -> String:
 	var cell: Dictionary = cells.get(Vector2i(floori(x/TerrainPresenter.CELL_METRES),floori(z/TerrainPresenter.CELL_METRES)),{})
 	var biome := str(cell.get("biome",""))
-	return "" if TerrainBare.bare_at(biome,x,z) else biome
+	return "" if TerrainBare.clear_at(biome,x,z) else biome
 
 ## The biome the spacing rule reads at (x, z), from the natural terrain
 ## alone (no chunk residency, so spacing never depends on the load order):

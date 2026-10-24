@@ -377,7 +377,7 @@ func _sog_off() -> void:
 ## `world` is about to leave the screen: its views let go of the shaders.
 func _leave_screen(world: GeneratedWorld) -> void:
 	if world==null or world.structure_view==null: return
-	world.structure_view.cutaway.set_room({})
+	world.structure_view.cutaway.set_room({},true)
 	world.structure_view.depth_view.forget()
 
 func _arrive(position: Vector3) -> void:

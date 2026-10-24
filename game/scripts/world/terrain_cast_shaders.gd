@@ -15,7 +15,8 @@ extends RefCounted
 ## ground's materials are made when a chunk is shown, never on a worker.
 
 ## The ground's shaders (RenderWarmup draws their twins too, so the first
-## cut does not compile on sight).
+## cut does not compile on sight), and since A4.8 part 8 the blocks' and
+## plates' (StructureLooks), which discard the same way.
 const SOURCES: Array[String] = [
 	"res://scripts/world/terrain_top.gdshader",
 	"res://scripts/world/terrain_material_top.gdshader",
@@ -23,6 +24,9 @@ const SOURCES: Array[String] = [
 	"res://scripts/world/terrain_cliff.gdshader",
 	"res://scripts/world/terrain_ice.gdshader",
 	"res://scripts/world/terrain_lava.gdshader",
+	"res://art/shaders/world/dr_world_structure.gdshader",
+	"res://art/shaders/world/dr_world_structure_glass.gdshader",
+	"res://art/shaders/world/dr_world_structure_flat.gdshader",
 ]
 ## A twin is its file's code with this define after the head.
 const HEAD := "shader_type spatial;"

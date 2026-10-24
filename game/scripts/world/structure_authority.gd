@@ -107,22 +107,34 @@ var element_of := func(_actor: String) -> String: return "nature"
 var minutes := func() -> int: return 0
 var gate := IntentGate.new()
 ## A cave's structures (A4.8, user 2026-10-09): everything but a home, so no
-## rift core stands here.
-var underground := false
+## rift core stands here. The occupancy query takes it along (under rock).
+var underground := false:
+	set(value):
+		underground = value
+		if space!=null: space.underground = value
 ## () -> [{centre, radius, source}]: the light islands the world itself
 ## holds (a cave's finds and gate, CaveFinds.lights).
 var natural_lights := func() -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	return none
-## Plate intents and the matter held by structures (split in A4.5).
+## The light islands of the light-casting blocks per chunk, while its plates
+## stay the same: chunk -> {plates (the layer's own Dictionary), revision,
+## islands}.
+var _block_islands := {}
+## Plate intents and the matter held by structures (split in A4.5); piece
+## placement is StructurePieceOps (static, split in A4.8 part 8).
 var plate_ops := StructurePlateOps.new()
 var supply := StructureSupply.new()
+## The one occupancy query (A4.8 part 8, build-rework.md §2.6): the ground
+## with its hollows cut out, the plates and the solid pieces.
+var space: BuildSpace
 
 static func create(source: StructureLayer, terrain_authority: TerrainEditAuthority) -> StructureAuthority:
 	if source==null or terrain_authority==null: return null
 	var authority := StructureAuthority.new()
 	authority.layer = source
 	authority.terrain = terrain_authority
+	authority.space = BuildSpace.of(source,terrain_authority)
 	authority.plate_ops.auth = authority
 	authority.supply.auth = authority
 	return authority
@@ -184,37 +196,20 @@ func respawn_core(actor: String) -> Dictionary:
 
 # --- Levels (A4.5) ------------------------------------------------------------------
 
-## Solid runs of a column from low to high: the terrain from far below up
-## to its height, then the plates, touching or overlapping spans joined.
-## [Vector2i(bottom, top), ...] in steps (top exclusive).
+## Solid runs of a column from low to high: the ground with its hollows cut
+## out (A4.8 part 8), then the plates, touching or overlapping spans joined.
+## [Vector2i(bottom, top), ...] in steps (top exclusive). See BuildSpace.
 func runs(column: Vector2i) -> Array[Vector2i]:
-	var spans: Array[Vector2i] = [Vector2i(TerrainEdits.MIN_HEIGHT-1,terrain.height(column))]
-	for bottom: int in layer.plate_levels(column): spans.append(Vector2i(bottom,bottom+layer.plate(column,bottom).y))
-	spans.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x<b.x)
-	var result: Array[Vector2i] = []
-	for span: Vector2i in spans:
-		if not result.is_empty() and span.x<=result[-1].y: result[-1] = Vector2i(result[-1].x,maxi(result[-1].y,span.y))
-		else: result.append(span)
-	return result
+	return space.runs(column)
 
 ## What a stroke or piece on surface step `level` meets on a column:
 ## {top: the top of the solid run holding step level - 1, else of the
 ## highest run below `level`; gap: true in the second case; run: that run;
 ## ceiling: the bottom of the next run above it (MAX_HEIGHT + 1 if none);
-## terrain: true when `top` is the terrain surface (no plate on it)}.
+## terrain: true when `top` is a surface of the ground (its top or a
+## hollow's floor, no plate on it)}. See BuildSpace.
 func surface(column: Vector2i, level: int) -> Dictionary:
-	var all := runs(column)
-	var index := -1
-	var gap := true
-	for i in range(all.size()):
-		if all[i].x<=level-1 and level-1<all[i].y:
-			index = i
-			gap = false
-			break
-		if all[i].y<level: index = i
-	var run: Vector2i = all[maxi(index,0)]
-	var above := all[index+1].x if index+1<all.size() else TerrainEdits.MAX_HEIGHT+1
-	return {"top":run.y,"gap":gap,"run":run,"ceiling":above,"terrain":run.y==terrain.height(column)}
+	return space.surface(column,level)
 
 ## Material id of the step just below `top` on a column: a plate ending
 ## there, else the terrain's.
@@ -222,6 +217,8 @@ func top_material(column: Vector2i, top: int) -> String:
 	for bottom: int in layer.plate_levels(column):
 		var value := layer.plate(column,bottom)
 		if bottom+value.y==top: return MaterialRegistry.id_of(value.x)
+	# A hollow's floor (A4.8 part 8): the material of the level ending there.
+	if top!=terrain.height(column): return terrain.material_at(column,top)
 	var id := terrain.edits.top_material(column)
 	return MaterialRegistry.id_of(id) if id>0 else MaterialRegistry.natural(terrain.natural.biome(column),terrain.natural.column(column).x,top)
 
@@ -240,7 +237,7 @@ func submit(intent: Variant) -> Dictionary:
 	var feet: Variant = terrain.actor_position.call(actor)
 	if not feet is Vector3: return reject("unknown_actor")
 	match str(intent.op):
-		"place": return _place(intent,feet)
+		"place": return StructurePieceOps.place(self,intent,feet)
 		"plates": return plate_ops.plates(intent,feet)
 		"remove": return _remove(intent,feet)
 		"cut","swap": return plate_ops.carve(intent,feet)
@@ -256,168 +253,48 @@ func submit(intent: Variant) -> Dictionary:
 static func piece_cost(kind: String, data: Dictionary = {}) -> Dictionary:
 	if FURNITURE_COSTS.has(kind): return FURNITURE_COSTS[kind]
 	match kind:
-		"stairs": return _scaled(STAIRS_COST,ceili(float(data.get("rise",2))/2.0))
-		"ladder": return _scaled(LADDER_COST,ceili(float(data.get("rise",2))/2.0))
+		"stairs": return scaled(STAIRS_COST,ceili(float(data.get("rise",2))/2.0))
+		"ladder": return scaled(LADDER_COST,ceili(float(data.get("rise",2))/2.0))
 	return COSTS.get(kind,{})
 
-## The rise (steps) of stairs or a ladder placed at `anchor` on `level`
-## facing DIRS[rot] (A4.5, user 2026-09-28 "automatic"): stairs climb to the
-## first surface ahead they reach at 0.5 m per column (a floor edge, a
-## terrace); a ladder to the top of the wall or floor edge it hangs on.
-## `fallback` (the tool's height) where nothing is reached; 0 = none.
+## The rise (steps) of stairs or a ladder (StructurePieceOps.rise_for).
 func rise_for(kind: String, anchor: Vector2i, level: int, rot: int, fallback: int = 0) -> int:
-	var dir: Vector2i = StructureLayer.DIRS[rot%4]
-	if kind=="stairs":
-		for n in range(1,(StructureLayer.MAX_STAIRS_RISE>>1)+1):
-			var ahead: Vector2i = anchor+dir*n
-			for run: Vector2i in runs(ahead):
-				if run.y>level+2*(n-1) and run.y<=level+2*n: return run.y-level
-			# Something in the way of the next step: no landing on this line.
-			if int(surface(anchor+dir*(n-1),level+1).top)>level: break
-		return clampi(fallback,0,StructureLayer.MAX_STAIRS_RISE)
-	var side: Vector2i = anchor+dir
-	for run: Vector2i in runs(side):
-		if run.y>level+1:
-			var rise := run.y-level
-			if rise>=2 and rise<=StructureLayer.MAX_LADDER_RISE: return rise
-			break
-	return clampi(fallback,0,StructureLayer.MAX_LADDER_RISE)
-
-## Stairs and ladder: the rise decides the footprint.
-func _place_rising(intent: Dictionary, feet: Vector3) -> Dictionary:
-	var kind: String = intent.kind
-	var actor: String = intent.actor
-	var anchor := Vector2i(int(intent.column[0]),int(intent.column[1]))
-	var rot := int(intent.rot)
-	var level := int(surface(anchor,int(intent.level)).top) if intent.has("level") else terrain.height(anchor)
-	var rise := rise_for(kind,anchor,level,rot,int(intent.get("rise",0)))
-	if rise<1: return reject("no_landing")
-	var value := {"id":"%s:%d:%d:%d" % [kind,anchor.x,level,anchor.y],"kind":kind,"column":anchor,"level":level,"rot":rot,
-		"owner":actor,"data":{"rise":rise}}
-	var columns := StructureLayer.piece_footprint(value)
-	var why := _check_columns(intent,feet,columns)
-	if not why.is_empty(): return reject(why)
-	if level+rise>TerrainEdits.MAX_HEIGHT: return reject("bounds")
-	for column: Vector2i in columns:
-		# Every step stands on floor no higher than the foot of the stairs.
-		if int(surface(column,level+1).top)>level: return reject("uneven")
-		var span := StructureLayer.piece_span(value,column)
-		if layer.occupied(column,span.x,span.y): return reject("occupied_structure")
-	if kind=="stairs":
-		for column: Vector2i in columns:
-			var span := StructureLayer.piece_span(value,column)
-			if buries([column],span.x,span.y): return reject("occupied")
-	if not layer.piece(value.id).is_empty(): return reject("occupied_structure")
-	var costs := piece_cost(kind,value.data)
-	if not supply.pay(actor,costs): return reject("material")
-	var next := revision()+1
-	layer.put_piece(value,next)
-	terrain.edits.revision = maxi(terrain.edits.revision,next)
-	return accept(next,{"placed":[value.id],"costs":costs,"piece":layer.piece(value.id)})
-
-func _place(intent: Dictionary, feet: Vector3) -> Dictionary:
-	var kind: String = intent.kind
-	if kind in ["stairs","ladder"]: return _place_rising(intent,feet)
-	var actor: String = intent.actor
-	var anchors: Array[Vector2i] = []
-	if intent.has("cells"):
-		if kind!="fence": return reject("invalid")
-		for entry: Array in intent.cells: anchors.append(Vector2i(int(entry[0]),int(entry[1])))
-	else:
-		anchors.append(Vector2i(int(intent.column[0]),int(intent.column[1])))
-	var spec: Dictionary = StructureLayer.KINDS[kind]
-	var placed := []
-	var skipped := ""
-	var seen := {}
-	for anchor: Vector2i in anchors:
-		if seen.has(anchor): continue
-		seen[anchor] = true
-		var columns := StructureLayer.footprint(kind,anchor,int(intent.rot))
-		var why := _check_columns(intent,feet,columns)
-		if why.is_empty() and kind in StructureLayer.FURNITURE: why = _furnish_rule(actor,kind,columns)
-		if not why.is_empty():
-			if anchors.size()==1: return reject(why)
-			skipped = why
-			continue
-		# The piece stands on the highest ground of its footprint; the core
-		# needs even ground (one step of play at most). With an aimed level
-		# (A4.5) that ground is the surface there: terrain or a plate top.
-		var level := -2147483648
-		var low := 2147483647
-		for column: Vector2i in columns:
-			var ground := int(surface(column,int(intent.level)).top) if intent.has("level") else terrain.height(column)
-			level = maxi(level,ground)
-			low = mini(low,ground)
-		if level-low>1: return reject("uneven")
-		# A picture hangs on the wall it faces (A4.5).
-		if kind=="picture":
-			var wall := surface(anchor+StructureLayer.DIRS[int(intent.rot)%4],level+1)
-			if bool(wall.gap) or int(wall.top)<level+6:
-				if anchors.size()==1: return reject("no_wall")
-				continue
-		var height := int(spec.height)
-		if level+height>TerrainEdits.MAX_HEIGHT:
-			if anchors.size()==1: return reject("bounds")
-			continue
-		var blocked := false
-		for column: Vector2i in columns:
-			if layer.occupied(column,level,level+height): blocked = true
-		if blocked:
-			if anchors.size()==1: return reject("occupied_structure")
-			skipped = "occupied_structure"
-			continue
-		if buries(columns,level,level+height):
-			if anchors.size()==1: return reject("occupied")
-			skipped = "occupied"
-			continue
-		placed.append({"anchor":anchor,"level":level})
-	if placed.is_empty(): return reject(skipped if not skipped.is_empty() else "bounds")
-	if kind=="core":
-		if underground: return reject("underground")
-		if not layer.core_of(actor).is_empty(): return reject("one_core")
-		if not plot_free(placed[0].anchor,STAGE_HALF[0]): return reject("plot_overlap")
-	var costs := _scaled(piece_cost(kind),placed.size())
-	if not supply.pay(actor,costs): return reject("material")
-	var next := revision()+1
-	var ids := []
-	var plates := []
-	for entry: Dictionary in placed:
-		var anchor: Vector2i = entry.anchor
-		var value := {"id":"%s:%d:%d:%d" % [kind,anchor.x,int(entry.level),anchor.y],"kind":kind,"column":anchor,
-			"level":int(entry.level),"rot":int(intent.rot),"owner":actor,"data":_fresh_data(kind,costs,str(element_of.call(actor)))}
-		layer.put_piece(value,next)
-		ids.append(value.id)
-		if kind in ["door","window"]: plates.append_array(_lintel(actor,value,next))
-	terrain.edits.revision = maxi(terrain.edits.revision,next)
-	return accept(next,{"placed":ids,"plates":plates,"costs":costs,"piece":layer.piece(ids[0])})
-
-static func _fresh_data(kind: String, costs: Dictionary, element: String = "nature") -> Dictionary:
-	match kind:
-		"core": return {"stage":1,"paid":costs.duplicate(),"distrust":[]}
-		"door": return {"open":false}
-		"chest": return {"matter":{}}
-		"bed": return {"respawn":[]}
-		"crystal_lamp": return {"element":element}
-	return {}
-
-## Furniture stands only on a plot the actor owns (A4.5, the ring shows only
-## there); special pieces must be learned first.
-func _furnish_rule(actor: String, kind: String, columns: Array[Vector2i]) -> String:
-	for column: Vector2i in columns:
-		var core := plot_at(column)
-		if core.is_empty() or core.owner!=actor: return "own_plot"
-	if kind in MaterialRegistry.SPECIAL_PIECES and not knows_piece.call(actor,kind): return "unknown_piece"
-	return ""
+	return StructurePieceOps.rise_for(self,kind,anchor,level,rot,fallback)
 
 ## The light islands of this world: [{centre (m), radius (m), source}], the
-## built lights (source: the piece's id, LIGHT_RADIUS) and the world's own
-## (`natural_lights`: a cave's crystals, fungi, glowing ore and its gate).
+## built lights (source: the piece's id, LIGHT_RADIUS), the clusters of
+## light-casting blocks (source: their material, LIGHT_RADIUS: like a lamp,
+## user 2026-10-24) and the world's own (`natural_lights`: a cave's crystals,
+## fungi, glowing ore and its gate).
 func light_islands() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for light: Dictionary in layer.lights():
 		var column: Vector2i = light.column
 		result.append({"centre":(Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES,"radius":LIGHT_RADIUS,"source":str(light.get("id",""))})
+	result.append_array(_block_lights())
 	result.append_array(natural_lights.call())
+	return result
+
+## One light island per cluster of light-casting blocks within a chunk
+## (GlowClusters, as the chunk's look lights them), worked out again only
+## when the chunk's plates changed.
+func _block_lights() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for chunk: Vector2i in layer.chunks:
+		var plates := layer.plates_in(chunk)
+		var revision := layer.chunk_revision(chunk)
+		var known: Dictionary = _block_islands.get(chunk,{})
+		if known.is_empty() or not is_same(known.plates,plates) or int(known.revision)!=revision:
+			var islands: Array[Dictionary] = []
+			for cluster: Dictionary in GlowClusters.all(plates):
+				islands.append({"centre":(cluster.middle as Vector2)*TerrainEdits.COLUMN_METRES,"radius":LIGHT_RADIUS,"source":MaterialRegistry.id_of(int(cluster.material))})
+			known = {"plates":plates,"revision":revision,"islands":islands}
+			_block_islands[chunk] = known
+		result.append_array(known.islands)
+	# A chunk the layer no longer holds leaves the cache.
+	if _block_islands.size()>layer.chunks.size():
+		for chunk: Vector2i in _block_islands.keys():
+			if not layer.chunks.has(chunk): _block_islands.erase(chunk)
 	return result
 
 ## The light island `point` stands in ({}: it stands in none), the one it
@@ -458,40 +335,6 @@ func _bed(intent: Dictionary, feet: Vector3) -> Dictionary:
 	layer.touch_piece(target.id,next)
 	terrain.edits.revision = maxi(terrain.edits.revision,next)
 	return accept(next,{"piece":target})
-
-## Door and window lintel: when both neighbours along the wall rise above
-## the piece, the gap over every column of it is closed with a plate of the
-## wall's top material (charged; skipped when the actor lacks it). The wall
-## is the solid run standing on the piece's level (terrain or plates, A4.5).
-func _lintel(actor: String, value: Dictionary, at_revision: int) -> Array:
-	var along := StructureLayer.along(int(value.rot))
-	var columns := StructureLayer.piece_footprint(value)
-	var top := int(value.level)+int(StructureLayer.KINDS[value.kind].height)
-	var tops: Array[int] = []
-	for side: Vector2i in [columns[-1]+along,columns[0]-along]:
-		var there := surface(side,int(value.level)+1)
-		tops.append(int(there.top) if not there.gap else int(value.level))
-	var wall := mini(tops[0],tops[1])
-	var thickness := mini(wall-top,StructureLayer.MAX_THICKNESS)
-	if thickness<1: return []
-	for column: Vector2i in columns:
-		if layer.occupied(column,top,top+thickness): return []
-	var material := top_material(columns[-1]+along,tops[0])
-	if not MaterialRegistry.buildable(material) or not supply.pay(actor,{material:thickness*columns.size()}): return []
-	var keys := []
-	for column: Vector2i in columns:
-		layer.put_plate(column,top,StructureLayer.make_plate(MaterialRegistry.index_of(material),thickness,at_revision),at_revision)
-		keys.append(Vector3i(column.x,top,column.y))
-	return keys
-
-## Range, staleness, protection and props for the columns of one piece.
-func _check_columns(intent: Dictionary, feet: Vector3, columns: Array[Vector2i]) -> String:
-	for column: Vector2i in columns:
-		if not in_reach(feet,column): return "range"
-		if stale(intent,column): return "stale"
-		if not may_build(intent.actor,column): return "protected"
-		if prop_blocked.call(column): return "blocked_prop"
-	return ""
 
 ## Top step of the highest solid piece on a column (plates rest on it).
 func piece_top(column: Vector2i) -> int:
@@ -609,6 +452,20 @@ func terrain_locked(actor: String, column: Vector2i) -> bool:
 	if actor==TerrainEditAuthority.WORLD_ACTOR and not plot_at(column).is_empty(): return true
 	return not may_build(actor,column) or layer.anchors(column)
 
+## Plot protection alone for a terrain edit (TerrainEditAuthority.guarded): a
+## hollow that leaves the ground over it intact may pass under a solid piece
+## (A4.8 part 8, build-rework.md §2.5); breaking through asks terrain_locked.
+func terrain_guarded(actor: String, column: Vector2i) -> bool:
+	if actor==TerrainEditAuthority.WORLD_ACTOR and not plot_at(column).is_empty(): return true
+	return not may_build(actor,column)
+
+## True when a solid piece stands on step `top` of a column
+## (TerrainEditAuthority.bears): a hollow never takes that floor (A4.8 part 8).
+func terrain_bears(column: Vector2i, top: int) -> bool:
+	for value: Dictionary in layer.pieces_at(column):
+		if StructureLayer.KINDS[value.kind].solid and int(value.level)==top: return true
+	return false
+
 ## Highest height terrain may be raised to on a column (just below the
 ## lowest structure above its current ground).
 func terrain_ceiling(column: Vector2i, from: int) -> int:
@@ -639,7 +496,7 @@ func buries(columns: Array, low: int, high: int) -> bool:
 			if bottom<feet.y+PLAYER_HEIGHT and top>feet.y+TerrainEditAuthority.OCCUPANT_CLEARANCE: return true
 	return false
 
-static func _scaled(costs: Dictionary, count: int) -> Dictionary:
+static func scaled(costs: Dictionary, count: int) -> Dictionary:
 	var result := {}
 	for id: String in costs: result[id] = int(costs[id])*count
 	return result

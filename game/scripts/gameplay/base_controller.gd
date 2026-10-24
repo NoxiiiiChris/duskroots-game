@@ -291,7 +291,7 @@ func _update_home(delta: float) -> void:
 		if world.structure_view!=null: world.structure_view.cutaway.set_room(room)
 	# The depth view looks out of gorges, craters and pits (A4.8); a home's
 	# own cutaway shows its rooms. In water its surface is the floor (a lake
-	# in a crater is seen whole, its banks dither only where they rise).
+	# in a crater is seen whole, its banks hidden only where they rise).
 	if world.structure_view!=null:
 		var water := world.water_level_at(feet)
 		var view_floor := floor if is_nan(water) else maxi(floor,floori(water/TerrainEdits.STEP_METRES))

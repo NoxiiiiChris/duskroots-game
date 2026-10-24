@@ -7,11 +7,15 @@ extends RefCounted
 ## Vector4i plates and a per-chunk "natural" mark from the removed generator
 ## plates (A4.7, user 2026-09-29: the stacked natural rock forms are gone;
 ## plates stored with FLAG_NATURAL keep their terrain look); VERSION 1 files (Vector3i plates, all hard and built by players)
-## still load. Pure data, runs headless.
+## still load. VERSION 3 (A4.8 part 8, build-rework.md §2.3) lets a plate carry
+## a block shape and its direction in its flags; each version reads only the
+## flag bits it was written with (`allowed_flags`), so a version 2 file never
+## carries a shape. A region is written in the current version only when it
+## changed. Pure data, runs headless.
 
 const MAGIC := "DKST"
-const VERSION := 2
-const VERSIONS := [1,2]
+const VERSION := 3
+const VERSIONS := [1,2,3]
 const MAX_FILE_BYTES := 16777216
 
 static func region_name(region: Vector2i) -> String:
@@ -88,13 +92,23 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 			var key: Vector3i = cell[0]
 			# Version 1 plates are hard and built by players.
 			var slab: Vector4i = Vector4i(cell[1].x,cell[1].y,cell[1].z,0) if version==1 else cell[1]
-			if slab.w<0 or slab.w&~StructureLayer.FLAGS!=0: return {}
+			if slab.w<0 or slab.w&~allowed_flags(version)!=0: return {}
+			if version>=3 and not StructureLayer.valid_shape(slab): return {}
 			if StructureLayer.chunk_of(Vector2i(key.x,key.z))!=owner or chunk.plates.has(key): return {}
 			if key.y<TerrainEdits.MIN_HEIGHT or key.y>TerrainEdits.MAX_HEIGHT or not MaterialRegistry.buildable(MaterialRegistry.id_of(slab.x)): return {}
 			if slab.y<1 or slab.y>StructureLayer.MAX_THICKNESS or key.y+slab.y>TerrainEdits.MAX_HEIGHT: return {}
 			chunk.plates[key] = slab
 		result[owner] = chunk
 	return {"region":region,"chunks":result}
+
+## The plate flag bits a file of `version` may carry, frozen with the version
+## (Codex 2026-10-18): version 1 none, 2 soft and natural, 3 also a block's
+## shape and direction.
+static func allowed_flags(version: int) -> int:
+	match version:
+		2: return StructureLayer.FLAG_SOFT|StructureLayer.FLAG_NATURAL
+		3: return StructureLayer.FLAG_SOFT|StructureLayer.FLAG_NATURAL|StructureLayer.SHAPE_BITS|StructureLayer.DIR_BITS
+	return 0
 
 ## Strict piece schema (also used for decoded files).
 static func valid_piece(value: Variant) -> bool:

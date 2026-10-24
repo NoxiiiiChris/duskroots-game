@@ -1,44 +1,43 @@
 // A4 housing cutaway (alpha-plan §7.1), per floor since A4.5 (§7.2, 3A):
 // while the player stands in a home, terrain and structures inside
 // `cutaway_rect` (world x0, z0, x1, z1; empty when x1 <= x0: the room and
-// its camera-side walls) are hidden above `cutaway_floor` + 1 m, and inside
-// `cutaway_outer` (the room with all its walls) above `cutaway_ceiling`, so
-// the far walls end at the ceiling and every floor above disappears. In a
-// cellar the camera-side terrain is not cut: inside `cutaway_fade` it is
-// drawn half-transparent (a hard 50 % pixel dither, no blending) where it
-// stands above the cellar floor + 1 m. Set by StructureCutaway.set_room.
+// its camera-side walls; for a cellar also the ground in front of it out to
+// where the view ray from its floor meets the ground) are hidden above
+// `cutaway_floor` + 1 m, and inside `cutaway_outer` (the room with all its
+// walls) above `cutaway_ceiling`, so the far walls end at the ceiling and
+// every floor above disappears. Set by StructureCutaway.set_room.
 // The two corner columns where a far wall meets a camera-side wall are cut
 // with the camera-side wall (user 2026-09-29): `cutaway_near_row` and
 // `cutaway_near_col` are the camera-side wall strips reaching out to those
 // corners (StructureCutaway._in_cut).
+// No cut or view thins what hides the player on a pixel raster (user
+// 2026-10-21): it is hidden with a hard edge. Only the Riss-Sog keeps its
+// raster.
 global uniform vec4 cutaway_rect;
 global uniform float cutaway_floor;
 global uniform vec4 cutaway_outer;
 global uniform float cutaway_ceiling;
-global uniform vec4 cutaway_fade;
 global uniform vec4 cutaway_near_row;
 global uniform vec4 cutaway_near_col;
-// A4.8 depth view (user 2026-10-01, 2026-10-08): while the player stands
-// low in a gorge, crater, sinkhole or dug pit and the ground on the camera
-// side hides them, what stands in front of them is dithered: a hard pixel
-// raster like the cellar's, but only one pixel of each 2x2 cell is kept
-// (user 2026-10-08: the cellar's half raster read as a glaring grid over
-// snow), inside the band `cutaway_view_band` (the feet's world x, z, the
-// band's half width across the view and its reach toward the camera, m;
-// off when the reach is 0) where it stands more than 1 m over
+// A4.8 depth view (user 2026-10-01, 2026-10-08; hidden instead of dithered,
+// 2026-10-21): while the player stands low in a gorge, crater, sinkhole or
+// dug pit and the ground on the camera side hides them, what stands in front
+// of them is hidden inside the band `cutaway_view_band` (the feet's world x,
+// z, the band's half width across the view and its reach toward the camera,
+// m; off when the reach is 0) where it stands more than 1 m over
 // `cutaway_view_floor` and above the view ray from that floor (so open
 // ground that hides nothing stays whole). Props, ground cover and liquids
-// standing there dither with it. Set by DepthCutaway.
+// standing there go with it. Set by DepthCutaway.
 global uniform vec4 cutaway_view_band;
 global uniform float cutaway_view_floor;
 // A4.8 tunnel view (user 2026-10-10: the cave view locally round a figure in
 // a tunnel on the surface): the same two globals with a negative reach.
 // `cutaway_view_band` is then the feet's world x, z, the radius of the
-// opened view (m) and -(the width of its rim, m, plus 1); what stands more
-// than 1.5 m over `cutaway_view_floor` is hidden where the view line through
-// it meets that height within the radius of the feet, so the opening is a
-// round window on the screen and the land beside it stays whole. Over the
-// rim the window thins out on the Riss-Sog's raster. Set by DepthCutaway.
+// opened view (m) and -1; what stands more than 1.5 m over
+// `cutaway_view_floor` is hidden where the view line through it meets that
+// height within the radius of the feet, so the opening is a round window on
+// the screen with a hard edge and the land beside it stays whole. Set by
+// DepthCutaway.
 const float TUNNEL_CUT = 1.5;
 // A4.8 cave view (user 2026-10-01: the void): in a cave everything that
 // stands above `cave_cut` (world y: the player's floor plus the cut height;
@@ -81,27 +80,17 @@ bool cutaway_hides(vec3 p) {
 	return p.y > cave_cut || (cutaway_in_cut(p) && p.y > cutaway_floor + 1.0) || (cutaway_in(cutaway_outer, p) && p.y > cutaway_ceiling);
 }
 
-// How far `p` lies inside the tunnel view's window: below 0 hidden, 0 .. 1
-// over its rim, 1 and more outside it (and while the view is off).
-float tunnel_view_beyond(vec3 p) {
-	if (cutaway_view_band.w >= 0.0) return 1.0;
+// Inside the tunnel view's window (DepthCutaway; never while it is off).
+bool tunnel_view_hides(vec3 p) {
+	if (cutaway_view_band.w >= 0.0) return false;
 	float cut = cutaway_view_floor + TUNNEL_CUT;
-	if (p.y <= cut) return 1.0;
+	if (p.y <= cut) return false;
 	vec2 at_cut = p.xz - CUTAWAY_VIEW_TOWARD * (p.y - cut) / CUTAWAY_VIEW_RISE;
-	float rim = -cutaway_view_band.w - 1.0;
-	float beyond = length(at_cut - cutaway_view_band.xy) - cutaway_view_band.z;
-	return rim > 0.0 ? beyond / rim + 1.0 : (beyond < 0.0 ? -1.0 : 1.0);
+	return length(at_cut - cutaway_view_band.xy) < cutaway_view_band.z;
 }
 
-// The discarded half of the cellar's hard 50 % pixel dither (frag:
-// FRAGCOORD.xy).
-bool cutaway_dither(vec2 frag) {
-	ivec2 cell = ivec2(floor(frag * 0.5));
-	return (cell.x + cell.y) % 2 == 0;
-}
-
-// Standing in the depth view's dithered ground (DepthCutaway).
-bool cutaway_view_fades(vec3 p) {
+// Standing in the depth view's hidden ground (DepthCutaway).
+bool depth_view_hides(vec3 p) {
 	if (cutaway_view_band.w <= 0.0) return false;
 	vec2 from_feet = p.xz - cutaway_view_band.xy;
 	float along = dot(from_feet, CUTAWAY_VIEW_TOWARD);
@@ -110,18 +99,12 @@ bool cutaway_view_fades(vec3 p) {
 	return p.y > cutaway_view_floor + max(1.0, along * CUTAWAY_VIEW_RISE);
 }
 
-// The discarded three quarters of the depth view's raster.
-bool cutaway_view_dither(vec2 frag) {
-	ivec2 cell = ivec2(floor(frag * 0.5));
-	return cell.x % 2 != 0 || cell.y % 2 != 0;
-}
-
 float sog_bayer2(vec2 a) {
 	return fract(a.x * 0.5 + a.y * a.y * 0.75);
 }
 
-// The ordered 4x4 raster of 2x2 pixel cells the Riss-Sog and the tunnel
-// view thin out on: a pixel's threshold, 0 .. 1.
+// The ordered 4x4 raster of 2x2 pixel cells the Riss-Sog thins out on: a
+// pixel's threshold, 0 .. 1.
 float sog_threshold(vec2 frag) {
 	vec2 cell = floor(frag * 0.5);
 	return sog_bayer2(floor(cell * 0.5)) * 0.25 + sog_bayer2(cell);
@@ -143,36 +126,29 @@ bool sog_discards(vec3 p, vec2 frag) {
 	return sog_threshold(frag) < beyond;
 }
 
-// On the discarded part of the depth view's raster: for things standing on
-// the ground (props, tufts), `p` is their foot, so they dither as a whole.
+// Hidden by the depth or the tunnel view, or on the discarded part of the
+// Riss-Sog's raster: for things standing on the ground (props, tufts), `p` is
+// their foot, so they go as a whole.
 bool cutaway_view_discards(vec3 p, vec2 frag) {
-	if (sog_discards(p, frag) || (cutaway_view_fades(p) && cutaway_view_dither(frag))) return true;
-	float beyond = tunnel_view_beyond(p);
-	if (beyond >= 1.0) return false;
-	if (beyond <= 0.0) return true;
-	return sog_threshold(frag) >= beyond;
+	return depth_view_hides(p) || tunnel_view_hides(p) || sog_discards(p, frag);
 }
 
-// Hidden, or on the discarded part of the cellar's, the depth view's or the
-// Riss-Sog's raster. The cellar's half raster keeps the others on: a cellar's
-// camera-side ground still goes with a Riss-Sog that closes on a rift beside it.
+// Hidden by a cut or a view, or on the discarded part of the Riss-Sog's
+// raster.
 bool cutaway_discards(vec3 p, vec2 frag) {
-	if (cutaway_hides(p)) return true;
-	if (cutaway_in(cutaway_fade, p) && p.y > cutaway_floor + 1.0 && cutaway_dither(frag)) return true;
-	return cutaway_view_discards(p, frag);
+	return cutaway_hides(p) || cutaway_view_discards(p, frag);
 }
 
 // A4.8 (user 2026-10-16: everything drawn in the world goes with the views):
 // a piece standing in the world (a remnant, a cave's find, a decal, a
 // particle) goes with the ground under its `foot` as one piece: hidden by the
-// cave's and the housing's cut, thinned on the depth and tunnel views' and
+// cave's and the housing's cut and by the depth and tunnel views, thinned on
 // the Riss-Sog's raster by its foot's place. A shadow pass has no screen
 // pixels to thin out on (`shadow`): there a piece casts while its foot lies
-// on the near half of a raster's band. A creature's cut is its root's
+// on the near half of the raster's band. A creature's cut is its root's
 // (CutawayPieces: its sprite stands lifted off the ground), so its shaders
 // take only the Riss-Sog (sog_discards at NODE_POSITION_WORLD: x, z alone).
 bool piece_discards(vec3 foot, vec2 frag, bool shadow) {
-	if (cutaway_hides(foot)) return true;
-	if (!shadow) return cutaway_view_discards(foot, frag);
-	return sog_beyond(foot) >= 0.5 || tunnel_view_beyond(foot) <= 0.5;
+	if (cutaway_hides(foot) || depth_view_hides(foot) || tunnel_view_hides(foot)) return true;
+	return shadow ? sog_beyond(foot) >= 0.5 : sog_discards(foot, frag);
 }

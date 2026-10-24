@@ -12,19 +12,51 @@ var view: StructurePresenter
 func build(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: Dictionary, layer: StructureLayer) -> void:
 	var column: Vector2i = value.column
 	var base := Vector3(column.x*COLUMN,int(value.level)*STEP,column.y*COLUMN)
-	# Pieces standing in the cut (above the player's floor) are not drawn;
-	# doors and windows clip themselves and keep their collision.
-	if not value.kind in ["door","window"] and view.cutaway.clip(value,base)<=0.0: return
+	# Doors and windows clip themselves and keep their collision.
 	match str(value.kind):
-		"door": _door(root,body,boxes,value,base)
-		"window": _window(body,boxes,value,base)
-		"fence": _fence(body,boxes,value,base,layer)
-		"chest": _chest(root,body,value,base)
-		"core": _core(root,body,value,base)
+		"door":
+			_door(root,body,boxes,value,base)
+			return
+		"window":
+			_window(body,boxes,value,base)
+			return
+	# Every other piece keeps its collision too: a view never changes what
+	# bodies meet (Codex 2026-10-23: a chest on the ground cut in front of a
+	# cellar). Pieces standing in the cut (above the player's floor) are not
+	# drawn.
+	_collide(body,value,base)
+	if view.cutaway.clip(value,base)<=0.0: return
+	match str(value.kind):
+		"fence": _fence(boxes,value,base,layer)
+		"chest": _chest(root,value,base)
+		"core": _core(root,value,base)
 		"echo": _echo(root,value,base)
-		"stairs": _stairs(body,boxes,value)
-		_ when value.kind in StructureLayer.FURNITURE: _furniture(root,body,boxes,value)
+		"stairs": _stairs(boxes,value)
+		_ when value.kind in StructureLayer.FURNITURE: _furniture(root,boxes,value)
 		"ladder": _ladder(boxes,value,base)
+
+## The collision of a piece but a door or a window, whatever the cut hides
+## of it: a fence, a chest and a core as one box, stairs a box per tread
+## (_stair_box), solid furniture its footprint up to its height.
+func _collide(body: StaticBody3D, value: Dictionary, base: Vector3) -> void:
+	match str(value.kind):
+		"fence": StructureBoxes.collide(body,base+Vector3(0.1,0,0.1),base+Vector3(COLUMN-0.1,0.8,COLUMN-0.1))
+		"chest": StructureBoxes.collide(body,base+Vector3(0.05,0,0.05),base+Vector3(COLUMN-0.05,0.4,COLUMN-0.05))
+		"core":
+			var centre := base+Vector3(COLUMN*0.5,0,COLUMN*0.5)
+			StructureBoxes.collide(body,centre-Vector3(0.55,0,0.55),centre+Vector3(0.55,0.55,0.55))
+		"stairs":
+			for column: Vector2i in StructureLayer.piece_footprint(value):
+				var tread := _stair_box(value,column)
+				StructureBoxes.collide(body,tread.position,tread.end)
+		_ when value.kind in StructureLayer.FURNITURE:
+			var spec: Dictionary = StructureLayer.KINDS[value.kind]
+			if not spec.solid: return
+			var size: Vector2i = spec.get("size",Vector2i.ONE)
+			var at := _frame(value)
+			var p: Vector3 = at.call(0.0,0.0,0.0)
+			var q: Vector3 = at.call(size.x*COLUMN,size.y*COLUMN,float(spec.height)*STEP)
+			StructureBoxes.collide(body,Vector3(minf(p.x,q.x),p.y,minf(p.z,q.z)),Vector3(maxf(p.x,q.x),q.y,maxf(p.z,q.z)))
 
 ## Door: slate posts on both wall sides, one plank leaf on a stepped hinge
 ## across the door's width (two columns).
@@ -91,20 +123,18 @@ func _window(body: StaticBody3D, boxes: StructureBoxes, value: Dictionary, base:
 
 ## Stairs (A4.5, user look B "open wooden stairs"): per 0.5 m column a
 ## plank tread, a dark riser under its uphill edge and two stepped dark
-## stringers along the sides, open underneath. Collision: each tread with
-## its stringer depth, so the player walks up the 0.5 m steps (STEP_UP) and
-## the space under the stairs stays free.
+## stringers along the sides, open underneath.
 const TREAD := 0.1
 const STRINGER := 0.45
-func _stairs(body: StaticBody3D, boxes: StructureBoxes, value: Dictionary) -> void:
+func _stairs(boxes: StructureBoxes, value: Dictionary) -> void:
 	var dir: Vector2i = StructureLayer.DIRS[int(value.rot)%4]
 	for column: Vector2i in StructureLayer.piece_footprint(value):
-		var span := StructureLayer.piece_span(value,column)
-		var top := span.y*STEP
-		var floor_y := span.x*STEP
+		var tread := _stair_box(value,column)
+		var top := tread.end.y
+		var floor_y := StructureLayer.piece_span(value,column).x*STEP
 		var low := Vector3(column.x*COLUMN,0,column.y*COLUMN)
 		var high := low+Vector3(COLUMN,0,COLUMN)
-		var bottom := maxf(floor_y,top-STRINGER)
+		var bottom := tread.position.y
 		var cut := func(a: Vector3, b: Vector3, y0: float, y1: float) -> void:
 			boxes.box(Vector3(a.x,y0,a.z),Vector3(b.x,y1,b.z),"top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD)
 		var dark := func(a: Vector3, b: Vector3, y0: float, y1: float) -> void:
@@ -119,7 +149,15 @@ func _stairs(body: StaticBody3D, boxes: StructureBoxes, value: Dictionary) -> vo
 		var riser_low := low+side if uphill.x+uphill.z<0 else low+side+Vector3(maxf(uphill.x,0.0),0,maxf(uphill.z,0.0))*(COLUMN-0.06)
 		var riser_high := riser_low+Vector3(0.06 if dir.x!=0 else COLUMN-0.2,0,0.06 if dir.y!=0 else COLUMN-0.2)
 		if top-TREAD-0.25>floor_y: dark.call(riser_low,riser_high,maxf(floor_y,top-0.35),top-TREAD)
-		StructureBoxes.collide(body,Vector3(low.x,bottom,low.z),Vector3(high.x,top,high.z))
+
+## A stair column's tread with its stringers' depth, its collision: the
+## player walks up the 0.5 m steps (STEP_UP) and the space under the stairs
+## stays free.
+static func _stair_box(value: Dictionary, column: Vector2i) -> AABB:
+	var span := StructureLayer.piece_span(value,column)
+	var top := span.y*STEP
+	var bottom := maxf(span.x*STEP,top-STRINGER)
+	return AABB(Vector3(column.x*COLUMN,bottom,column.y*COLUMN),Vector3(COLUMN,top-bottom,COLUMN))
 
 ## Rope ladder (A4.5, user look L2): two ropes hooked over the edge toward
 ## DIRS[rot] with plank rungs every 0.32 m; no collision (it is climbed).
@@ -152,6 +190,8 @@ const WARM_LIGHT := Color(1.0,0.72,0.42)
 ## Real lights at once (user 2026-09-28: the 8 nearest the player).
 const LIGHT_BUDGET := 8
 const LIGHT_RANGE := 5.0
+## A light that follows the glow's pulse (add_light).
+const PULSE_META := &"pulsing"
 var _light_nodes: Array[OmniLight3D] = []
 var _light_timer := 0.0
 
@@ -175,7 +215,7 @@ static func _fbox(boxes: StructureBoxes, at: Callable, a0: float, l0: float, y0:
 	var q: Vector3 = at.call(a1,l1,y1)
 	boxes.box(Vector3(minf(p.x,q.x),minf(p.y,q.y),minf(p.z,q.z)),Vector3(maxf(p.x,q.x),maxf(p.y,q.y),maxf(p.z,q.z)),top,side if not side.is_empty() else top)
 
-func _furniture(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: Dictionary) -> void:
+func _furniture(root: Node3D, boxes: StructureBoxes, value: Dictionary) -> void:
 	var at := _frame(value)
 	var size: Vector2i = StructureLayer.KINDS[value.kind].get("size",Vector2i.ONE)
 	var width := size.x*COLUMN
@@ -193,11 +233,6 @@ func _furniture(root: Node3D, body: StaticBody3D, boxes: StructureBoxes, value: 
 		root.add_child(contact)
 	else:
 		_furniture_blocks(boxes,value,at,width,length)
-	var spec: Dictionary = StructureLayer.KINDS[value.kind]
-	if spec.solid:
-		var p: Vector3 = at.call(0.0,0.0,0.0)
-		var q: Vector3 = at.call(width,length,float(spec.height)*STEP)
-		StructureBoxes.collide(body,Vector3(minf(p.x,q.x),p.y,minf(p.z,q.z)),Vector3(maxf(p.x,q.x),q.y,maxf(p.z,q.z)))
 	if value.kind in StructureLayer.LIGHTS: _light(root,value,at)
 
 ## Block look of a piece without a C+ sprite yet (A4.5 placeholders).
@@ -237,42 +272,59 @@ func _furniture_blocks(boxes: StructureBoxes, value: Dictionary, at: Callable, w
 static func _element_colour(element: String) -> Color:
 	return (RiftFx.STYLES.get(element,RiftFx.STYLES[""]) as Dictionary).mid
 
-## A real light for a lamp, lantern or crystal lamp; the budget below keeps
-## only the nearest LIGHT_BUDGET switched on.
+## A real light for a lamp, lantern or crystal lamp.
 func _light(root: Node3D, value: Dictionary, at: Callable) -> void:
+	var height := {"lamp":1.3,"lantern":1.5,"crystal_lamp":0.4}[str(value.kind)] as float
+	add_light(root,at.call(0.25,0.25,height),_element_colour(str(value.data.element)) if value.kind=="crystal_lamp" else WARM_LIGHT)
+
+## A real light in a chunk's root at `position`: a lamp's, or a cluster of
+## glowing blocks' (A4.8 part 8, the Dämmerstein: `pulsing` follows the glow's
+## steps, StructureLooks.pulse). The budget below keeps only the nearest
+## LIGHT_BUDGET switched on.
+func add_light(root: Node3D, position: Vector3, colour: Color, pulsing: bool = false) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.name = "Light"
-	var height := {"lamp":1.3,"lantern":1.5,"crystal_lamp":0.4}[str(value.kind)] as float
-	light.position = at.call(0.25,0.25,height)
-	light.light_color = _element_colour(str(value.data.element)) if value.kind=="crystal_lamp" else WARM_LIGHT
+	light.position = position
+	light.light_color = colour
 	light.omni_range = LIGHT_RANGE
 	light.omni_attenuation = 1.6
 	light.shadow_enabled = false
 	light.visible = false
+	if pulsing: light.set_meta(PULSE_META,true)
 	root.add_child(light)
 	_light_nodes.append(light)
 	_light_timer = 0.0
+	return light
 
 ## Switches on the LIGHT_BUDGET lights nearest the focus; their strength
-## follows the night (a faint glow by day).
-func update_lights(delta: float) -> void:
+## follows the night (a faint glow by day), a pulsing one's also the glow's
+## step (`share`, StructureLooks.pulse).
+func update_lights(delta: float, share: float = 1.0) -> void:
 	# Lights of rebuilt or evicted chunks are freed: drop them untyped first.
+	# Those of a chunk still being built wait outside the tree (A4.8 part 8).
 	var alive: Array[OmniLight3D] = []
+	var shown: Array[OmniLight3D] = []
 	for node: Variant in _light_nodes:
-		if is_instance_valid(node) and (node as OmniLight3D).is_inside_tree(): alive.append(node)
+		if not is_instance_valid(node): continue
+		alive.append(node)
+		if (node as OmniLight3D).is_inside_tree(): shown.append(node)
 	_light_nodes = alive
 	_light_timer -= delta
 	var strength := lerpf(0.15,1.4,clampf(view.world.night_factor,0.0,1.0))
-	for node: OmniLight3D in _light_nodes: node.light_energy = strength
+	for node: OmniLight3D in shown: node.light_energy = strength*(share if node.has_meta(PULSE_META) else 1.0)
 	if _light_timer>0.0: return
 	_light_timer = 0.5
 	var focus: Vector3 = view.world.focus
-	var sorted := _light_nodes.duplicate()
-	sorted.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool: return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
-	for index in range(sorted.size()): (sorted[index] as OmniLight3D).visible = index<LIGHT_BUDGET
+	shown.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool: return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
+	for index in range(shown.size()): shown[index].visible = index<LIGHT_BUDGET
+
+## A chunk's root swapped in or out: the budget picks its lights again at
+## the next update.
+func lights_moved() -> void:
+	_light_timer = 0.0
 
 ## Fence: a post per column and two rails toward fenced neighbours.
-func _fence(body: StaticBody3D, boxes: StructureBoxes, value: Dictionary, base: Vector3, layer: StructureLayer) -> void:
+func _fence(boxes: StructureBoxes, value: Dictionary, base: Vector3, layer: StructureLayer) -> void:
 	var column: Vector2i = value.column
 	var centre := base+Vector3(COLUMN*0.5,0,COLUMN*0.5)
 	boxes.box(centre-Vector3(0.06,0,0.06),centre+Vector3(0.06,0.8,0.06),"top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD)
@@ -286,10 +338,9 @@ func _fence(body: StaticBody3D, boxes: StructureBoxes, value: Dictionary, base: 
 			var a := centre+Vector3(0,y,0)
 			var b := a+reach
 			boxes.box(Vector3(minf(a.x,b.x)-0.03,a.y,minf(a.z,b.z)-0.03),Vector3(maxf(a.x,b.x)+0.03,a.y+0.07,maxf(a.z,b.z)+0.03),"top:"+StructureLooks.WOOD,"side:"+StructureLooks.WOOD)
-	StructureBoxes.collide(body,base+Vector3(0.1,0,0.1),base+Vector3(COLUMN-0.1,0.8,COLUMN-0.1))
 
 ## Chest: planks with bronze bands, a sapphire lock and a lid on a stepped hinge.
-func _chest(root: Node3D, body: StaticBody3D, value: Dictionary, base: Vector3) -> void:
+func _chest(root: Node3D, value: Dictionary, base: Vector3) -> void:
 	var node := Node3D.new()
 	node.name = "Chest"
 	node.position = base+Vector3(COLUMN*0.5,0,COLUMN*0.5)
@@ -313,11 +364,10 @@ func _chest(root: Node3D, body: StaticBody3D, value: Dictionary, base: Vector3) 
 	node.add_child(lid)
 	node.set_meta("chest_id",value.id)
 	root.add_child(node)
-	StructureBoxes.collide(body,base+Vector3(0.05,0,0.05),base+Vector3(COLUMN-0.05,0.4,COLUMN-0.05))
 
 ## Rift core: octagonal slate plinth (one teal inlay ring per stage) and the
 ## tool's crystal floating above it (stepped hover).
-func _core(root: Node3D, body: StaticBody3D, value: Dictionary, base: Vector3) -> void:
+func _core(root: Node3D, value: Dictionary, base: Vector3) -> void:
 	var centre := base+Vector3(COLUMN*0.5,0,COLUMN*0.5)
 	var node := Node3D.new()
 	node.name = "Core"
@@ -339,7 +389,8 @@ func _core(root: Node3D, body: StaticBody3D, value: Dictionary, base: Vector3) -
 	view.hovering.append(crystal)
 	node.set_meta("core_id",value.id)
 	root.add_child(node)
-	StructureBoxes.collide(body,centre-Vector3(0.55,0,0.55),centre+Vector3(0.55,0.55,0.55))
+	# Plinth, rings and crystal go with the cuts as one by the core's foot.
+	CutawayPieces.follow(node)
 
 ## Matter echo: small material cubes circling a spark over a glowing ring.
 func _echo(root: Node3D, value: Dictionary, base: Vector3) -> void:
@@ -371,3 +422,5 @@ func _echo(root: Node3D, value: Dictionary, base: Vector3) -> void:
 	view.hovering.append(orbit)
 	node.set_meta("echo_id",value.id)
 	root.add_child(node)
+	# Ring, cubes and spark go with the cuts as one by the echo's foot.
+	CutawayPieces.follow(node)

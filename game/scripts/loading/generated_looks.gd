@@ -54,10 +54,6 @@ const LOOKS: Array[Dictionary] = [
 	{"name":"flat, see-through","set":{"transparency":BLEND,"cull_mode":BOTH_SIDES}},
 	{"name":"glow","set":{"shading_mode":UNSHADED,"cull_mode":BOTH_SIDES}},
 	{"name":"line","set":{"shading_mode":UNSHADED,"transparency":BLEND,"cull_mode":BOTH_SIDES}},
-	# Also the natural plates: a material repeats its texture unless told not to.
-	{"name":"structure surface","set":{"texture_filter":NEAREST,"cull_mode":BOTH_SIDES}},
-	{"name":"structure outline","set":{"shading_mode":UNSHADED,"texture_filter":NEAREST,"cull_mode":BOTH_SIDES}},
-	{"name":"structure glass","set":{"transparency":BLEND,"texture_filter":NEAREST,"cull_mode":BOTH_SIDES}},
 	{"name":"rift ghost","set":{"shading_mode":UNSHADED,"vertex_color_use_as_albedo":true,"transparency":BLEND,"cull_mode":BOTH_SIDES}},
 	{"name":"rift ghost, seen through","set":{"shading_mode":UNSHADED,"vertex_color_use_as_albedo":true,"transparency":BLEND,"cull_mode":BOTH_SIDES,"no_depth_test":true}},
 	{"name":"web thread","set":{"shading_mode":UNSHADED}},

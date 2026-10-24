@@ -8,6 +8,10 @@ extends RefCounted
 ## A hollow intent is a terrain intent (TerrainEditAuthority.KEYS) with
 ## op "hollow" and targets [[column x, column z, floor], ...]: every target
 ## column gets a hollow from `floor` (0.25 m steps) up TerrainHollows.HEIGHT.
+## A target may name its ceiling, [x, z, floor, ceiling] (A4.8 part 8,
+## build-rework.md §2.5): a niche broken out of a face, a tunnel's floor
+## lowered or its ceiling raised by a block. Plot protection holds for every
+## column; the floor of a solid piece is never taken (`_takes_floor`).
 ## Per column, as lasso strokes do: beyond reach or stale refuses the intent;
 ## a protected column, a floor at or above the ground, a floor below the
 ## world's bottom are skipped. Where at least TerrainHollows.ROOF of ground
@@ -46,10 +50,11 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 		if Vector2(feet.x,feet.z).distance_to(middle)>TerrainEditAuthority.REACH_METRES: return TerrainEditAuthority._reject("range")
 		if authority.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return TerrainEditAuthority._reject("stale")
 		if dug.has(column): continue
-		if authority.locked.call(intent.actor,column):
+		if authority.guards(intent.actor,column):
 			skipped = "protected"
 			continue
 		var floor := int(entry[2])
+		var ceiling := int(entry[3]) if entry.size()>3 else floor+TerrainHollows.HEIGHT
 		var now := authority.height(column)
 		if floor<TerrainEdits.MIN_HEIGHT: continue
 		if floor>=now:
@@ -57,9 +62,13 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 			if skipped=="bounds": skipped = NOTHING
 			continue
 		var before := hollows.spans(column)
-		var held := TerrainHollows.carved(before,floor,floor+TerrainHollows.HEIGHT)
+		var held := TerrainHollows.carved(before,floor,ceiling)
 		if held.size()>TerrainHollows.MAX_SPANS*2: continue
 		var after: Array = TerrainHollows.settled(held,now)
+		# The floor of a solid piece never goes (Codex 2026-10-20).
+		if _takes_floor(authority,str(intent.actor),column,before,now,after[1],int(after[0])):
+			skipped = "protected"
+			continue
 		if int(after[0])<now:
 			if authority._blocked(column,freeing):
 				skipped = "blocked_prop"
@@ -80,7 +89,7 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 	for column: Vector2i in dug:
 		if planned.has(column):
 			var top: int = planned[column]
-			var runs := authority._next_layers(column,authority.height(column),top,"")
+			var runs := TerrainMatter.next_layers(authority,column,authority.height(column),top,"")
 			authority.edits.set_column(column,Vector3i(top,TerrainEdits.HARD,authority.water(column)),next)
 			authority.edits.set_layers(column,runs,next)
 			changed.append(column)
@@ -92,6 +101,23 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 	# The water walks the hollows too: a new tunnel may open to it.
 	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":authority.flow(changed+hollowed),
 		"matter":matter,"removed_props":removed_props,"actor":intent.actor}
+
+## True when the hollow takes a ground top a solid piece stands on: a top of
+## the ground before (a span's floor, the land's top) that is gone after (A4.8
+## part 8: a niche under a chest on a tunnel's floor, a break-through under a
+## piece on the land). Without `bears` any taken top asks `locked`.
+static func _takes_floor(authority: TerrainEditAuthority, actor: String, column: Vector2i, before: PackedInt32Array, top: int, after: PackedInt32Array, top_after: int) -> bool:
+	var kept := {top_after:true}
+	for i in range(0,after.size(),2): kept[after[i]] = true
+	var taken: Array[int] = []
+	if not kept.has(top): taken.append(top)
+	for i in range(0,before.size(),2):
+		if not kept.has(before[i]): taken.append(before[i])
+	if taken.is_empty(): return false
+	if not authority.bears.is_valid(): return bool(authority.locked.call(actor,column))
+	for floor: int in taken:
+		if bool(authority.bears.call(column,floor)): return true
+	return false
 
 ## The break-through rule for a terrain edit: lowers the planned heights of
 ## columns whose hollows would be left under less than ROOF of ground to
@@ -164,11 +190,11 @@ static func matter_of(authority: TerrainEditAuthority, planned: Dictionary, dug:
 		var before := authority.hollows.spans(column)
 		var after: PackedInt32Array = dug[column]
 		var gone: Array[String] = []
-		if planned.has(column): gone = authority._cut_materials(column,now,int(planned[column]))
+		if planned.has(column): gone = TerrainMatter.cut_materials(authority,column,now,int(planned[column]))
 		# Top first, so a cap keeps the upper levels.
 		for i in range(after.size()-2,-1,-2):
 			if air(before,after[i],after[i+1])==after[i+1]-after[i]: continue
-			gone.append_array(authority._cut_materials(column,now,after[i],after[i+1]))
+			gone.append_array(TerrainMatter.cut_materials(authority,column,now,after[i],after[i+1]))
 		for id: String in authority.capped(gone):
 			dissolved[id] = int(dissolved.get(id,0))+1
 			if id!="essence": removed += 1

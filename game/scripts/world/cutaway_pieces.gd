@@ -7,10 +7,11 @@ extends RefCounted
 ## Creatures (every body of ActorContact.GROUP but the player): the ground
 ## under a creature is its node's place; its sprite stands lifted off it
 ## (flight, a hop, a thread). It is hidden whole while that ground is cut
-## away (the cave's cut over the player's floor, a home's cut) or lies in the
-## tunnel view's window. Its own shaders thin it on the Riss-Sog's raster
-## (sog_discards); its sun shadow (SpriteSunShadow, an engine material) goes
-## at the raster's middle.
+## away (the cave's cut over the player's floor, a home's cut), stands in the
+## depth view's band or lies in the tunnel view's window (user 2026-10-21:
+## nothing in front of the player thins on a raster). Its own shaders thin
+## it on the Riss-Sog's raster (sog_discards); its sun shadow
+## (SpriteSunShadow, an engine material) goes at the raster's middle.
 ## Followed pieces (`follow`: damage numbers, a find's sign, projectiles,
 ## slag, particle emitters) have no shader of their own that could cut them:
 ## hidden whole by the same cut and also beyond the Riss-Sog's middle (user
@@ -134,8 +135,9 @@ static func tick() -> void:
 		elif not sog: _cast(creature,true)
 
 ## Whether the ground at `foot` is cut away: above the cave's cut, in a
-## home's cut, or in the tunnel view's window (cutaway_hides and the
-## window's middle, as the shaders decide).
+## home's cut, in the depth view's band or the tunnel view's window
+## (cutaway_hides, depth_view_hides and tunnel_view_hides, as the shaders
+## decide).
 static func cut(foot: Vector3) -> bool:
 	if foot.y>float(CutawayGlobals.value(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)): return true
 	var floor := float(CutawayGlobals.value(&"cutaway_floor",0.0))
@@ -143,7 +145,7 @@ static func cut(foot: Vector3) -> bool:
 		for rect: StringName in [&"cutaway_rect",&"cutaway_near_row",&"cutaway_near_col"]:
 			if _in(CutawayGlobals.value(rect,Vector4.ZERO),foot): return true
 	if foot.y>float(CutawayGlobals.value(&"cutaway_ceiling",0.0)) and _in(CutawayGlobals.value(&"cutaway_outer",Vector4.ZERO),foot): return true
-	return tunnel_beyond(foot)<=HALF
+	return DepthCutaway.band_hides(CutawayGlobals.value(CutawayGlobals.VIEW_BAND,Vector4.ZERO),float(CutawayGlobals.value(&"cutaway_view_floor",0.0)),foot)
 
 ## How far `foot` lies beyond the Riss-Sog's reach in widths of its band
 ## (sog_beyond): below 0 inside it, and while it is off.
@@ -151,19 +153,6 @@ static func sog_beyond(foot: Vector3) -> float:
 	var sog: Vector4 = CutawayGlobals.value(CutawayGlobals.RIFT_SOG,Vector4.ZERO)
 	if sog.w<=0.0: return -1.0
 	return (Vector2(foot.x,foot.z).distance_to(Vector2(sog.x,sog.y))-sog.z)/sog.w
-
-## How far `foot` lies inside the tunnel view's window (tunnel_view_beyond):
-## below 0 hidden, 0 .. 1 over its rim, 1 outside it and while it is off.
-static func tunnel_beyond(foot: Vector3) -> float:
-	var band: Vector4 = CutawayGlobals.value(CutawayGlobals.VIEW_BAND,Vector4.ZERO)
-	if band.w>=0.0: return 1.0
-	var height := float(CutawayGlobals.value(&"cutaway_view_floor",0.0))+DepthCutaway.CAVE_CUT_METRES
-	if foot.y<=height: return 1.0
-	var at_cut := Vector2(foot.x,foot.z)-Vector2(DepthCutaway.TOWARD).normalized()*(foot.y-height)/DepthCutaway.VIEW_RISE
-	var rim := -band.w-1.0
-	var beyond := at_cut.distance_to(Vector2(band.x,band.y))-band.z
-	if rim>0.0: return beyond/rim+1.0
-	return -1.0 if beyond<0.0 else 1.0
 
 static func _sog_on() -> bool:
 	return (CutawayGlobals.value(CutawayGlobals.RIFT_SOG,Vector4.ZERO) as Vector4).w>0.0

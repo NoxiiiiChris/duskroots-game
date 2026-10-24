@@ -7,16 +7,36 @@ extends RefCounted
 ## particle tones per GroundCoverField.PARTICLES kind and shader overrides
 ## (ground_cover.gdshader). A layer (GroundCoverLayer) has its depth, hills,
 ## print refill ("drift_seconds") and depth ("print_depth") and its own
-## shader overrides ("layer_shader", ground_layer.gdshader). A biome with a
+## shader overrides ("layer_shader", ground_layer.gdshader). A "meadow" lays
+## zones of short, middling and high cover, a "transition" thins and lowers
+## it toward edges, rocks, water and bare ground (GroundCoverZones), and
+## "spots" are the kinds a moss or trampled spot grows (TerrainBare.SPOTS,
+## GroundCoverBuild; user pick 2026-10-24: all three for grass, grove and
+## forest, meadow and transition for the swamp and the desert). A biome with a
 ## cover of its own on another biome's ground tile is keyed by its biome and
 ## names that tile's set as "tile" (ash on the stone set); its layer keeps
 ## "lava_clear_metres" off lava (the dense hot cracks at its rim stay open).
 const STYLES := {
-	"grass":{"cell":Vector2i(18,16),"spacing":0.33,"tall_share":0.3,
-		"short":{"painter":"tuft","px":[6,7,8,9]},"tall":{"painter":"tuft","px":[11,13,13,15]},
+	# Grass (user pick 2026-10-24, look A4 + B3): six short and six tall
+	# heights, meadow zones about 18 m across, thinning over 1 m toward what
+	# it gives way to; low moss cushions and a few dry, low blades on moss
+	# and trampled spots.
+	"grass":{"cell":Vector2i(18,22),"spacing":0.33,"tall_share":0.3,
+		"short":{"painter":"tuft","px":[4,5,6,7,8,9]},"tall":{"painter":"tuft","px":[11,12,14,15,17,19]},
+		"meadow":{"metres":18.0,"low":0.4,"high":0.6,"blend":0.1,"tall":[0.0,0.8]},
+		"transition":{"metres":1.0,"keep":0.3},
+		"spots":{"moss":{"painter":"moss","stiff":true,"px":[2,3,3,4],"density":0.9,
+				"tones":{"outline":TerrainPresenter.STONE_MOSS[0],"shade":TerrainPresenter.STONE_MOSS[1],"base":TerrainPresenter.STONE_MOSS[2],"light":TerrainPresenter.STONE_MOSS[3],"high":TerrainPresenter.STONE_MOSS[4]}},
+			"trampled":{"painter":"tuft","px":[3,3,4,5],"density":0.5,
+				"tones":{"outline":"4a4a26","shade":"6b6a35","base":"8a8642","light":"a6a052","high":"c2b866"}}},
 		"bits":["8cb45a","6c9745"],"shader":{}},
+	# Swamp heights and zones (user pick 2026-10-24, look C2): the reeds keep
+	# growing to the water's edge (user 2026-09-29), the transition gives way
+	# to edges, rocks and bare ground only.
 	"swamp":{"cell":Vector2i(18,32),"spacing":0.34,"tall_share":0.35,
-		"short":{"painter":"tuft","px":[7,8,9,10]},"tall":{"painter":"reed","head":"cattail","px":[19,21,23,25]},
+		"short":{"painter":"tuft","px":[5,6,7,8,9,10,11]},"tall":{"painter":"reed","head":"cattail","px":[16,18,20,22,24,26,28]},
+		"meadow":{"metres":14.0,"low":0.4,"high":0.6,"blend":0.1,"tall":[0.05,0.85]},
+		"transition":{"metres":1.0,"keep":0.3,"toward":["edges","rocks","bare"]},
 		"free_tones":["2c3d33","3f5b4a"],"clearing":0.12,
 		"bits":["8b9a3a","6f7a2c"],"drops":["3f5b4a","2c3d33"],
 		# Swamp liveliness (user 2026-09-29, "sumpfig"): a wet, darker root
@@ -46,7 +66,10 @@ const STYLES := {
 	"desert":{"layer":true,"base_metres":0.05,"hill_metres":0.12,"hill_scale":4.0,"drift_seconds":30.0,"print_depth":0.9,
 		"layer_shader":{"dent_metres":0.03,"edge_metres":0.01,"edge_fray":0.005,"dent_tint":Vector3(0.9,0.84,0.78)},
 		"cell":Vector2i(18,16),"spacing":0.33,"tall_share":0.3,"clearing":0.6,"density":0.3,
-		"short":{"painter":"tuft","px":[5,6,7,8]},"tall":{"painter":"tuft","px":[9,10,11,12]},
+		"short":{"painter":"tuft","px":[3,4,5,6,7,8]},"tall":{"painter":"tuft","px":[9,10,11,12,14]},
+		# Heights and zones (user pick 2026-10-24).
+		"meadow":{"metres":14.0,"low":0.4,"high":0.6,"blend":0.1,"tall":[0.0,0.6]},
+		"transition":{"metres":1.0,"keep":0.3},
 		"tones":{"outline":"6e5832","shade":"927a44","base":"ad9150","light":"c6a860","high":"dcc27e"},
 		"grains":["f2cf93","c28a4a"],"burst":["f8e2b0","b77e40"],"particle_lift":0.08,
 		"shader":{"dry_share":0.5,"root_px":1.0}},

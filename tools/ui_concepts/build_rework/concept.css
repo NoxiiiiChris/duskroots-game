@@ -1,0 +1,31 @@
+@font-face { font-family: "Rubik"; src: url("../../../game/art/fonts/Rubik.ttf"); font-weight: 300 900; }
+
+:root {
+  --bg: #0d1020; --panel: #161a2c; --line: #2a3150; --text: #e1dccb; --dim: #9a96a8;
+  --accent: #e1c682; --teal: #3fc9b8; --warn: #e0705a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 "Rubik", system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0 12px 0 0; font-size: 16px; color: var(--accent); }
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.keys { margin: 0; color: var(--dim); }
+button { background: #20263e; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; }
+button:hover { border-color: var(--teal); }
+button.on { border-color: var(--accent); color: var(--accent); }
+kbd { background: #20263e; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; font: inherit; }
+
+main { padding: 12px 16px 32px; max-width: 1232px; margin: 0 auto; }
+#stage { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: #0a0d18; cursor: crosshair; }
+#bar { display: flex; gap: 4px; overflow-x: auto; padding: 8px 0 4px; }
+#bar button { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 68px; padding: 6px 2px; }
+#bar small { font-size: 11px; color: var(--dim); white-space: nowrap; }
+#bar button.on small { color: var(--accent); }
+.sw { display: inline-block; width: 22px; height: 22px; border-radius: 3px; border: 1px solid #0006; }
+.ic { display: inline-block; width: 22px; height: 22px; line-height: 22px; font-size: 18px; text-align: center; color: var(--teal); }
+.status { min-height: 24px; margin-top: 4px; color: var(--text); }
+.status .warn { color: var(--warn); }
+.notes { margin-top: 12px; }
+.notes section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+h2 { margin: 0 0 8px; font-size: 14px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+ul { margin: 0; padding-left: 18px; }

@@ -105,8 +105,8 @@ func _dropped(point: Vector3, drop: Dictionary) -> Variant:
 static func pointer_in_window(focused: bool, mouse: Vector2, view: Rect2) -> bool:
 	return focused and view.has_point(mouse)
 
-## A physics ray that passes through geometry the housing cutaway hides or
-## the depth view dithers.
+## A physics ray that passes through geometry the housing cutaway or the
+## depth view hides.
 func _ray(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
 	var view: StructurePresenter = tool.world.structure_view
 	var space := tool.get_world_3d().direct_space_state
