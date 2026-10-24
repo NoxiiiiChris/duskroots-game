@@ -232,7 +232,7 @@ func _check_impacts() -> void:
 	check(is_equal_approx((line.hit.line_to as Vector3).x,WALL_FRONT_M) and is_equal_approx(float(line.hit.falloff),line.spec.value("pierce_falloff")),
 		"its piercing blow ends at the same wall and keeps its falloff")
 	var point: Variant = line.impact(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star").point
-	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,fx.ground_y,fx.end.z)),"line preview equals the ground under the release's end")
+	check(point is Vector3 and (point as Vector3).is_equal_approx(fx.end),"line preview equals the release's end, on the wall it meets")
 	event.share = PART_SHARE
 	line.release(magic,{},event)
 	check(is_equal_approx(fx.end.x,line.spec.value("length_m")*PART_SHARE),"the discharge's length scales with its share before the wall")
@@ -249,8 +249,22 @@ func _check_impacts() -> void:
 	# in that mask. Real structure pieces wear both bits.
 	wall = _solid(WALL_SIZE,WALL_AT,PhysicsLayers.STRUCTURES|PhysicsLayers.PIECES)
 	await physics_frame
-	point = bolt.impact(queries,from,Vector3(WALL_FRONT_M,0.5,0.0),Vector3.RIGHT,1.0,"star").point
-	check(point is Vector3 and is_equal_approx((point as Vector3).x,WALL_FRONT_M),"aimed at a wall the bolt predicts its impact there")
+	var on_wall := bolt.impact(queries,from,Vector3(WALL_FRONT_M,0.5,0.0),Vector3.RIGHT,1.0,"star")
+	point = on_wall.point
+	check(point is Vector3 and is_equal_approx((point as Vector3).x,WALL_FRONT_M) and (point as Vector3).y>0.1 and (on_wall.normal as Vector3).is_equal_approx(Vector3.LEFT),
+		"aimed at a wall the bolt predicts its impact on the wall, the ring on its face (user 2026-10-24: no jump to its foot)")
+	var wall_basis := SpellAimPreview.box_basis(on_wall.normal)
+	check(wall_basis.y.normalized().is_equal_approx(Vector3.LEFT) and is_zero_approx(wall_basis.x.normalized().y) and absf(wall_basis.determinant())>0.0,
+		"on a wall its box's up axis is the wall's, its across axis level")
+	# 0.25 m before the floor's edge (x = 20) the translucent ring's outer edge would reach 0.03 m past it: the
+	# sectors that would are let go (user 2026-10-24: nothing stands over; Codex 2026-10-24).
+	var near_edge := SpellAimPreview.held_sectors(scene.get_world_3d().direct_space_state,Vector3(FLOOR_SIZE.x*0.5-0.25,0.0,0.0),SpellAimPreview.face_axes(Vector3.UP))
+	check(near_edge==0b0011111111111100,"near an edge the sectors whose rim would pass it are let go (%s)" % String.num_int64(near_edge,2))
+	check(SpellAimPreview.held_sectors(scene.get_world_3d().direct_space_state,Vector3(0.0,0.0,2.0),SpellAimPreview.face_axes(Vector3.UP))==SpellAimPreview.ALL_HELD,
+		"on open ground every sector is held")
+	var line_wall := line.impact(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star")
+	check(line_wall.point is Vector3 and is_equal_approx((line_wall.point as Vector3).x,WALL_FRONT_M) and (line_wall.normal as Vector3).is_equal_approx(Vector3.LEFT),
+		"the discharge ending on a wall rings on its face too")
 	point = bolt.impact(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star").point
 	check(point is Vector3 and (point as Vector3).x>WALL_FRONT_M+1.0,"aimed past a wall its arc lifts over it (user 2026-10-24; %s)" % str(point))
 	wall.free()
@@ -382,13 +396,17 @@ func _check_preview() -> void:
 		magic.tick(FRAME,ModeWheel.MAGIC)
 		check(quad==fx._aim_preview.quad,"a caster reuses one preview quad")
 		var material := quad.material_override as ShaderMaterial
-		check(material.shader==LineSpellFx.RUNES_SHADER and float(material.get_shader_parameter("lit"))==float(LineSpellFx.RUNES)
-			and float(material.get_shader_parameter("full"))==0.0,"the preview reuses the charge runes, every segment lit")
-		# User 2026-10-18: readable under ground cover, the build crystal over it.
-		var ghost := material.next_pass as ShaderMaterial
-		check(ghost!=null and ghost.shader==SpellAimPreview.GHOST_SHADER and ghost.render_priority<material.render_priority
-			and float(ghost.get_shader_parameter("lit"))==float(LineSpellFx.RUNES),"a ghost pass shows it through what covers it, drawn first")
-		check(magic.aim_point is Vector3 and (magic.aim_point as Vector3).is_equal_approx(quad.global_position-Vector3.UP*SpellAimPreview.LIFT_M)
+		check(material.shader==SpellAimPreview.SHADER and float(material.get_shader_parameter("lit"))==float(LineSpellFx.RUNES)
+			and float(material.get_shader_parameter("full"))==0.0 and material.next_pass==null,"the preview projects the charge runes, every segment lit, in one pass")
+		# User 2026-10-24: projected onto the surface it meets (on the ground here), the build crystal over it.
+		check(quad.mesh is BoxMesh and quad.global_basis.y.normalized().is_equal_approx(Vector3.UP) and is_equal_approx(quad.global_basis.x.length(),SpellAimPreview.QUAD_M),
+			"its box stands on the ground, its up axis the ground's")
+		var ghost := fx._aim_preview.ghost.material_override as ShaderMaterial
+		check(ghost.shader==SpellAimPreview.GHOST_SHADER and ghost.render_priority<material.render_priority
+			and int(ghost.get_shader_parameter("sectors_held"))==SpellAimPreview.ALL_HELD,
+			"a translucent ring shows it through what covers it, drawn first, every sector held on open ground")
+		var on_face := quad.global_position-quad.global_basis.y.normalized()*(SpellAimPreview.ABOVE_M-SpellAimPreview.BELOW_M)*0.5
+		check(magic.aim_point is Vector3 and (magic.aim_point as Vector3).is_equal_approx(on_face)
 			and not magic.aim_hidden,"the build crystal floats over the same point")
 		# The bolt's way is a dotted arc (spells improvement plan, user 2026-10-21); the discharge has none.
 		var points := fx._arc_preview._path.size() if id=="element_bolt" and _arc_shown() else 0

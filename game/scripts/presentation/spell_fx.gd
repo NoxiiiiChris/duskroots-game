@@ -44,11 +44,12 @@ static func runes_lit(share: float, least: float) -> int:
 
 ## A small rune ring on the ground where the chosen spell would land.
 ## The aim's ring at `point`, its segments lit by `ready` (how far the chosen
-## spell has cooled down: all lit when it may be cast), and a thrown spell's
-## dotted way there along `path` (none without one).
-func aim_preview(point: Vector3, element: String, ready: float = 1.0, path: PackedVector3Array = PackedVector3Array()) -> void:
+## spell has cooled down: all lit when it may be cast) on the face there
+## (`normal`), and a thrown spell's dotted way there along `path` (none
+## without one).
+func aim_preview(point: Vector3, element: String, ready: float = 1.0, path: PackedVector3Array = PackedVector3Array(), normal: Vector3 = Vector3.UP) -> void:
 	if _aim_preview==null: _aim_preview = SpellAimPreview.new()
-	_aim_preview.show_at(world,point,element,ready)
+	_aim_preview.show_at(world,point,element,ready,normal)
 	if path.size()>=2:
 		if _arc_preview==null: _arc_preview = SpellArcPreview.new()
 		_arc_preview.show_on(world,path,element,ready)

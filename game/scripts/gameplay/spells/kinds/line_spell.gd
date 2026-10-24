@@ -29,17 +29,24 @@ func has_impact_preview() -> bool:
 
 func impact(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float, _element: String) -> Dictionary:
 	if queries==null: return super(queries,from,target,heading,share,_element)
-	var to := _end_point(queries,from,target,heading,share)
+	var end := _end_hit(queries,from,target,heading,share)
+	var to: Vector3 = end.at
+	# Ended on a face (a wall), the ring lies on it there; else on the ground under its end.
+	if end.has("normal"): return {"point":to,"normal":end.normal,"path":PackedVector3Array()}
 	var ground := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M)
-	return {"point":Vector3(to.x,ground,to.z) if is_finite(ground) else null,"path":PackedVector3Array()}
+	return {"point":Vector3(to.x,ground,to.z) if is_finite(ground) else null,"normal":Vector3.UP,"path":PackedVector3Array()}
 
 ## One path for preview and release: the hand-height aim, charged length,
 ## and the first solid surface. Creatures never shorten this piercing line.
 func _end_point(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float) -> Vector3:
+	return _end_hit(queries,from,target,heading,share).at
+
+## Its end as {"at", and "normal" where it ends on a face}.
+func _end_hit(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float) -> Dictionary:
 	var lift := queries.hand_lift(from,GROUND_ABOVE_M,GROUND_BELOW_M) if queries!=null else PlayerCast.HAND_M
 	var to := from+aim(from,lift,target,heading)*spec.value("length_m")*share
-	var hit: Variant = queries.first_solid(from,to) if queries!=null else null
-	return hit as Vector3 if hit is Vector3 else to
+	var hit := queries.first_hit(from,to,SpellQueries.SOLID_MASK,[]) if queries!=null else {}
+	return {"at":hit.position,"normal":hit.normal} if not hit.is_empty() else {"at":to}
 
 func prepare(magic: RiftToolMagic, _element: String) -> void:
 	magic.own_library(LineSpellFx.SMOKE_ROLE,LineSpellFx.SMOKE_ROOT)

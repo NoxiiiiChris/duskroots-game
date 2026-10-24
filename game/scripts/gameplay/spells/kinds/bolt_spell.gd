@@ -51,8 +51,11 @@ func impact(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vect
 	if queries==null: return super(queries,from,target,heading,share,element)
 	var way := queries.bolt_way(from,target,heading,spec,element)
 	var to: Vector3 = way.end
+	# Where it meets a face (a floor, a wall, an edge), the ring lies on that face there.
+	var face: Vector3 = way.get("normal",Vector3.ZERO)
+	if face!=Vector3.ZERO: return {"point":to,"normal":face,"path":way.points}
 	var ground := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M)
-	return {"point":Vector3(to.x,ground,to.z) if is_finite(ground) else null,"path":way.points}
+	return {"point":Vector3(to.x,ground,to.z) if is_finite(ground) else null,"normal":Vector3.UP,"path":way.points}
 
 ## The bolt's spec (null: refused, said by ProjectileSpec).
 static func bolt_spec() -> ProjectileSpec:

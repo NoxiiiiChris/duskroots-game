@@ -345,7 +345,7 @@ func _preview_frame(in_magic: bool) -> void:
 	var preview := kind.impact(queries(),from,aim_of(kind),heading,share,element)
 	var point: Variant = preview.point
 	if point is Vector3:
-		fx.aim_preview(point,element,ready,preview.path)
+		fx.aim_preview(point,element,ready,preview.path,preview.get("normal",Vector3.UP))
 		aim_point = point
 	else: fx.hide_aim_preview()
 

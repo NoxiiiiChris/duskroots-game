@@ -13,11 +13,6 @@ func _init(world: World3D, caster: Node3D = null) -> void:
 	_world = world
 	_caster = caster
 
-## The first solid point along the strike, or null without a hit.
-func first_solid(from: Vector3, to: Vector3) -> Variant:
-	var hit := first_hit(from,to,SOLID_MASK,[])
-	return hit.position if not hit.is_empty() else null
-
 ## The first physics body along a ray; areas never stop a spell.
 func first_hit(from: Vector3, to: Vector3, mask: int, exclude: Array[RID]) -> Dictionary:
 	if _world==null or not from.is_finite() or not to.is_finite() or from.is_equal_approx(to): return {}

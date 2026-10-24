@@ -117,11 +117,12 @@ func has_impact_preview() -> bool:
 func aims_at_ground() -> bool:
 	return false
 
-## Its predicted impact cast in `element`: {"point": the ground point under
-## it, or null without one; "path": its way there (a thrown spell's, for the
-## dotted arc; empty for one that shows none)}.
+## Its predicted impact cast in `element`: {"point": where it lands (on the
+## face it meets, or the ground under it), or null without one; "normal": the
+## face's there (its ring lies on it); "path": its way there (a thrown
+## spell's, for the dotted arc; empty for one that shows none)}.
 func impact(_queries: SpellQueries, _from: Vector3, _target: Vector3, _heading: Vector3, _share: float, _element: String) -> Dictionary:
-	return {"point":null,"path":PackedVector3Array()}
+	return {"point":null,"normal":Vector3.UP,"path":PackedVector3Array()}
 
 ## Why it cannot be cast with `element` now beyond the common checks ("" =
 ## it can), as a text.

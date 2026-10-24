@@ -138,7 +138,8 @@ func velocity() -> Vector3:
 
 ## One step of `delta` seconds in `space` (null: nothing is solid):
 ## {"at": where it is after it, "ended": whether it ends there, "solid":
-## whether something solid ended it, "struck": [{body, at, share}], the
+## whether something solid ended it, "normal": the face it ended on (zero
+## without one), "struck": [{body, at, share}], the
 ## creatures it met on the way in the order met, where, and the share of its
 ## blow each takes}. `creatures`: (from, to) -> the creatures on that piece
 ## in the order met (an empty Callable: none).
@@ -173,7 +174,7 @@ func advance(space: PhysicsDirectSpaceState3D, delta: float, solid_mask: int, cr
 			if ends: return {"at":stop,"ended":true,"solid":false,"struck":met}
 			continue
 		var normal: Vector3 = solid.normal
-		if normal.y<GROUND_NORMAL_Y: return {"at":stop,"ended":true,"solid":true,"struck":met}
+		if normal.y<GROUND_NORMAL_Y: return {"at":stop,"ended":true,"solid":true,"normal":normal,"struck":met}
 		grounded = true
 		# On the ground it hops on or rolls, where its element does.
 		var share := from.distance_to(stop)/from.distance_to(to) if not from.is_equal_approx(to) else 0.0
@@ -187,7 +188,7 @@ func advance(space: PhysicsDirectSpaceState3D, delta: float, solid_mask: int, cr
 			seconds = 0.0
 			return {"at":start,"ended":false,"solid":false,"struck":met}
 		var way := Vector3(along.x,0.0,along.z)
-		if roll_m<=0.0 or way.length()<=BallisticPath.EPSILON: return {"at":stop,"ended":true,"solid":true,"struck":met}
+		if roll_m<=0.0 or way.length()<=BallisticPath.EPSILON: return {"at":stop,"ended":true,"solid":true,"normal":normal,"struck":met}
 		rolling = true
 		at = stop+Vector3.UP*ROLL_LIFT_M
 		roll_way = way.normalized()
@@ -199,6 +200,7 @@ func advance(space: PhysicsDirectSpaceState3D, delta: float, solid_mask: int, cr
 
 ## Its whole way in `space`, steps of `tick_s`, with nothing but what is
 ## solid: {"end": where it ends, "solid": whether something solid ends it,
+## "normal": the face it ends on (zero in the air; a roll's end its ground's),
 ## "points": where it is at its start and after each step}. Changes this
 ## flight (trace a fresh one).
 func trace(space: PhysicsDirectSpaceState3D, tick_s: float, solid_mask: int) -> Dictionary:
@@ -206,8 +208,8 @@ func trace(space: PhysicsDirectSpaceState3D, tick_s: float, solid_mask: int) -> 
 	for step in range(MAX_TRACE_STEPS):
 		var moved := advance(space,tick_s,solid_mask,Callable())
 		points.append(moved.at)
-		if moved.ended: return {"end":moved.at,"solid":moved.solid,"points":points}
-	return {"end":points[points.size()-1],"solid":false,"points":points}
+		if moved.ended: return {"end":moved.at,"solid":moved.solid,"normal":moved.get("normal",Vector3.ZERO),"points":points}
+	return {"end":points[points.size()-1],"solid":false,"normal":Vector3.ZERO,"points":points}
 
 ## A rolling step: along its way on the ground, slowing evenly to a stop
 ## after roll_m, its middle ROLL_LIFT_M over the ground found under each
@@ -239,7 +241,8 @@ func _roll(space: PhysicsDirectSpaceState3D, delta: float, solid_mask: int, crea
 	path_m += from.distance_to(stop)
 	rolled_m = reached
 	at = stop
-	return {"at":stop,"ended":ends or not wall.is_empty(),"solid":not wall.is_empty(),"struck":met}
+	var face: Vector3 = wall.normal if not wall.is_empty() else (ground.normal as Vector3)
+	return {"at":stop,"ended":ends or not wall.is_empty(),"solid":not wall.is_empty(),"normal":face if ends or not wall.is_empty() else Vector3.ZERO,"struck":met}
 
 ## The creatures on the piece from `from` to `stop` it did not strike yet,
 ## added to `met` in the order met with the share each takes.
