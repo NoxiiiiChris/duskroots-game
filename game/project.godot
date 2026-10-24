@@ -112,6 +112,14 @@ cave_memory_glow={
 "type": "float",
 "value": 0.0
 }
+terrain_edge_heights={
+"type": "sampler2D",
+"value": ""
+}
+terrain_edge_texels={
+"type": "float",
+"value": 0.0
+}
 sun_direction={
 "type": "vec3",
 "value": Vector3(-0.574, 0.819, 0)
