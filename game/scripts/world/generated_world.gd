@@ -412,6 +412,11 @@ func is_open_ground(x: float, z: float) -> bool:
 func open_spot_near(x: float, z: float, rings: int = 3) -> Dictionary:
 	return ground.open_spot_near(x,z,rings)
 
+## Whether a built light stands near `point` (StructureAuthority.near_light);
+## false while the world has no builds (a bare world, a test stage).
+func near_built_light(point: Vector3) -> bool:
+	return builds!=null and builds.near_light(point)
+
 func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
 	return ground.pool_at(x,z,margin)
 

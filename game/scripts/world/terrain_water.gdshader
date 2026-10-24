@@ -42,14 +42,15 @@ void fragment() {
 	vec2 px = floor(world_pos.xz * px_per_metre);
 	vec2 at = (px + 0.5) / px_per_metre;
 	if (water_fill_hidden(px, px_per_metre)) discard;
-	float depth;
+	// The water over the scene under the fragment (a decal's bed is drawn by
+	// its slope, but a figure standing in it is cut by it all the same).
+	float under = water_depth(texture(depth_texture, SCREEN_UV).r, SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, world_pos.y);
+	float depth = under;
 	float shore = shore_distance;
 	if (pool_radius > 0.0) {
 		shore = pool_inside(at);
 		if (shore < 0.0) discard;
 		depth = shore * pool_slope;
-	} else {
-		depth = water_depth(texture(depth_texture, SCREEN_UV).r, SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, world_pos.y);
 	}
 	float alpha;
 	bool bright;
@@ -59,7 +60,9 @@ void fragment() {
 	vec2 dir = water_current(current, px, speed, bin);
 	vec3 color = water_surface(px, at, water_carried(dir, speed, t), depth, t, alpha, bright);
 	water_streaks(at, dir, speed, bin, t, color, alpha);
+	water_waterline(at, dir * speed, color, alpha, bright);
 	water_shore(shore, true, color, alpha, bright);
+	if (water_contact(at, under, SCREEN_UV, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, color, alpha, bright)) discard;
 	ALBEDO = color;
 	ALPHA = alpha;
 	if (bright) EMISSION = color * shimmer * night_factor;

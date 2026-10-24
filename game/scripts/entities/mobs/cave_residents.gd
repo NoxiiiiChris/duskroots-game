@@ -142,7 +142,7 @@ func _spawn_slimes(key: String, spawn: Dictionary) -> void:
 			if brain!=null:
 				brain.clock = func() -> int: return NO_CLOCK
 				brain.avoid = func(point: Vector3) -> bool:
-					return director.on_plot(point) or director.world.builds.near_light(point) or CaveSpawns.in_arrival(director.world.cave,point)
+					return director.on_plot(point) or director.world.near_built_light(point) or CaveSpawns.in_arrival(director.world.cave,point)
 		if brain==null: continue
 		pack.append(brain)
 		stood.append(Vector2(brain.home.x,brain.home.z))

@@ -491,7 +491,7 @@ func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> Slim
 	brain.biome_at = biome_at
 	brain.clock = minute_of_day
 	# Hostile mobs keep out of plots and 4 m around lights (A4.5).
-	brain.avoid = func(point: Vector3) -> bool: return on_plot(point) or world.builds.near_light(point)
+	brain.avoid = func(point: Vector3) -> bool: return on_plot(point) or world.near_built_light(point)
 	brain.defeated.connect(_on_defeated.bind(id))
 	brain.faded.connect(_on_faded.bind(id))
 	MobBars.show_creature(entity,slime,SlimeMotion.BODY_HEIGHT*slime.body_scale,brain.fights_player)

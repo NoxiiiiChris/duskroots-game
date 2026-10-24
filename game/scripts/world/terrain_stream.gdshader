@@ -108,9 +108,11 @@ void fragment() {
 			vec2 drawn = water_current(dir * mix(slow_share, 1.0, smoothstep(0.0, fast_metres, bank)), px, speed, bin);
 			color = water_surface(px, at, water_carried(drawn, speed, t), depth, t, alpha, bright);
 			water_streaks(at, drawn, speed, bin, t, color, alpha);
+			water_waterline(at, drawn * speed, color, alpha, bright);
 			water_shore(bank, false, color, alpha, bright);
 			// Fallen water foams on, thinning out downstream.
 			if (foam < 1.0 && bayer4(px) > foam) { color = foam_color; alpha = foam_alpha; bright = true; }
+			if (water_contact(at, depth, SCREEN_UV, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, color, alpha, bright)) discard;
 		}
 	}
 	ALBEDO = color;

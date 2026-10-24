@@ -170,7 +170,7 @@ func _sheltered_here() -> bool:
 	var world_here := app.world_root as GeneratedWorld
 	if world_here==null: return true
 	var feet: Vector3 = app.player.global_position
-	return world_here.ground.roofed(feet) or (world_here.builds!=null and world_here.builds.near_light(feet))
+	return world_here.ground.roofed(feet) or world_here.near_built_light(feet)
 
 func _physics_process(delta: float) -> void:
 	if app==null or app.player==null or world==null:
@@ -191,7 +191,8 @@ func _physics_process(delta: float) -> void:
 	# Cold (user 2026-10-11): the snow climate's water, and its open air away
 	# from every shelter; the authority adds the weather and the hour.
 	var snow: bool = app.started and _snow_here()
-	app.player.sprint_allowed = tick.advance_actor(actor_id,delta,wants,app.started,in_lava,in_water,snow and in_water,snow and not in_water and not _sheltered_here())
+	app.player.sprint_allowed = tick.advance_actor(actor_id,delta,wants,app.started,in_lava,in_water,snow and in_water,snow and not in_water and not _sheltered_here(),
+		app.player.swim.active)
 	app.player.status.read(world.player_effects(actor_id))
 	match tick.fate_step(actor_id,delta):
 		AuthorityPlayerTick.Fate.FELL:

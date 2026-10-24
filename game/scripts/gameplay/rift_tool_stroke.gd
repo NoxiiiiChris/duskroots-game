@@ -1,8 +1,9 @@
 class_name RiftToolStroke
 extends RefCounted
-## The rift tool's stroke (split out of RiftTool in A4.5): the drawn cells
-## (a closed loop fills its inside), their target heights per template, and
-## every world intent the stroke, a placement or a removal becomes: terrain
+## The rift tool's stroke (split out of RiftTool in A4.5; its extending and
+## its finish since 2026-10-24): the drawn cells (a closed loop fills its
+## inside), their target heights per template, and every world intent the
+## stroke, a placement or a removal becomes: terrain
 ## columns to the TerrainEditAuthority, plate tops and cuts, material swaps,
 ## pieces, fences, lids and removals to the StructureAuthority.
 
@@ -17,6 +18,47 @@ func stroke_extent() -> Vector2i:
 		low = Vector2i(mini(low.x,cell.x),mini(low.y,cell.y))
 		high = Vector2i(maxi(high.x,cell.x),maxi(high.y,cell.y))
 	return high-low+Vector2i.ONE
+
+## Extends the stroke to `column` along a grid line (no gaps between cells).
+func extend(column: Vector2i) -> void:
+	var path := tool.path
+	if path.is_empty() or path[-1]==column or path.size()>=RiftTool.MAX_CELLS: return
+	var from: Vector2i = path[-1]
+	var delta := column-from
+	var count := maxi(absi(delta.x),absi(delta.y))
+	for i in range(1,count+1):
+		var cell := from+Vector2i(roundi(float(delta.x)*i/count),roundi(float(delta.y)*i/count))
+		if cell!=path[-1]: path.append(cell)
+
+## Submits the drawn stroke, placement or removal (one undo step: RiftTool
+## opens and closes it around this).
+func finish() -> void:
+	if tool.digging():
+		tool.digger.submit()
+		return
+	var mode := tool.current_mode()
+	if mode=="shape" and tool.build!="" and not tool.path.is_empty():
+		submit_build()
+		return
+	if mode=="dissolve" and not tool.removing.is_empty():
+		if tool.removing==tool.target_structure: submit_removal(tool.removing)
+		return
+	if tool.swapping() and not tool.path.is_empty():
+		submit_swap(stroke_cells())
+		return
+	if tool.path.is_empty(): return
+	var targets := plan()
+	if targets.is_empty(): return
+	var template := tool.current_template()
+	var fit := "level" if template=="level" else ("fill" if mode=="shape" else "cut")
+	var look := tool.style
+	if template=="ramp": look = "soft"
+	elif template in ["stairs","wall","pillar"]: look = "hard"
+	var cells := stroke_cells()
+	var keys: Array[String] = []
+	if mode=="dissolve": keys = tool.world.prop_field.props_on(cells)
+	submit_stroke(targets,fit,look,keys)
+	if tool.last_result.get("ok",false) and mode=="shape" and template=="free": tool.ledger.discover(cells)
 
 ## A stroke is closed when it ends next to where it started.
 func closed() -> bool:

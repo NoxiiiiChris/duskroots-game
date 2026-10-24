@@ -86,8 +86,8 @@ func run() -> void:
 	if tool.target_column!=null:
 		var start: Vector2i = tool.target_column
 		tool._begin()
-		for x in range(5): tool._extend(start+Vector2i(x,0))
-		for y in range(4): tool._extend(start+Vector2i(4,y))
+		for x in range(5): tool.strokes.extend(start+Vector2i(x,0))
+		for y in range(4): tool.strokes.extend(start+Vector2i(4,y))
 		await _shot("07_strich_hoehe",HINT_FRAMES)
 		tool.drop_stroke()
 	# Matter: the held full list.

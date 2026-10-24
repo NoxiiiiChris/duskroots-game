@@ -104,7 +104,7 @@ func _stroke(mode: int, template: String, steps: int, cells: Array[Vector2i], na
 	for shift: Vector2i in [Vector2i.ZERO,Vector2i(0,4),Vector2i(0,-4),Vector2i(4,0),Vector2i(-4,0),Vector2i(4,4),Vector2i(-4,-4),Vector2i(4,-4),Vector2i(-4,4)]:
 		tool.target_column = cells[0]+shift
 		tool._begin()
-		for cell: Vector2i in cells.slice(1): tool._extend(cell+shift)
+		for cell: Vector2i in cells.slice(1): tool.strokes.extend(cell+shift)
 		started = Time.get_ticks_usec()
 		tool._end()
 		if tool.last_result.get("ok",false): break

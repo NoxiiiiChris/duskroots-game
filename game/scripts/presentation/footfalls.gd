@@ -48,6 +48,8 @@ const CREATURE_STEP_DB := -6.0
 ## Particle colours of water, of its rings and of the biomes' ground.
 const WATER_COLOURS := [Color("4f8fd0"),Color("a8d4f0")]
 const RIPPLE_COLOURS := [Color("a8d4f0"),Color("e6f4fa")]
+## A splash into water starts a wave this many times the body's weight (W0).
+const SPLASH_WAVE := 1.6
 const LAVA_COLOURS := [Color8(255,140,50),Color8(255,214,120),Color8(200,70,30)]
 const BIOME_COLOURS := {"grass":[Color("5f8a34"),Color("6d5a3c")],"grove":[Color("7a8a3c"),Color("6d5a3c")],
 	"forest":[Color("4d7433"),Color("5a4a32")],"stone":[Color("8a8e96"),Color("6c6f76")],"snow":[Color("e6ecf6"),Color("c8d2e2")],
@@ -130,15 +132,32 @@ func step_sound(gait: String, at: Vector3, volume_db: float) -> void:
 	app.audio.play(id,at,volume_db)
 
 ## A water ring round `at` at the water surface there (at `at` itself
-## without one).
+## without one); on water it also starts a wave on the surface (LiquidWake).
 func ripple(at: Vector3, scale: float) -> void:
-	var level: float = app.world_root.water_level_at(at) if app.world_root!=null else NAN
-	particles.emit("ripple",Vector3(at.x,(at.y if is_nan(level) else level)+LIFT_M,at.z),RIPPLE_COLOURS,scale)
+	var level := _surface(at)
+	var surface := Vector3(at.x,(at.y if is_nan(level) else level)+LIFT_M,at.z)
+	particles.emit("ripple",surface,RIPPLE_COLOURS,scale)
+	if not is_nan(level): _wave(surface,scale)
 
-## A body of `weight` steps from dry ground into water at `at`.
+## A body of `weight` steps from dry ground into water at `at`: a splash and
+## a wave SPLASH_WAVE times its weight.
 func splash(at: Vector3, weight: float) -> void:
 	if app.audio!=null: app.audio.play(SPLASH_ENTER,at)
-	particles.emit("splash",at+Vector3.UP*LIFT_M,WATER_COLOURS,clampf(weight,MIN_SCALE,MAX_SCALE))
+	var scale := clampf(weight,MIN_SCALE,MAX_SCALE)
+	particles.emit("splash",at+Vector3.UP*LIFT_M,WATER_COLOURS,scale)
+	var level := _surface(at)
+	if not is_nan(level): _wave(Vector3(at.x,level+LIFT_M,at.z),scale*SPLASH_WAVE)
+
+## The water's surface at `at` (NAN without water), an open pond's too
+## (LiquidWake.surface_at).
+func _surface(at: Vector3) -> float:
+	var world := app.world_root as GeneratedWorld
+	if world!=null: return LiquidWake.surface_at(world,at)
+	return app.world_root.water_level_at(at) if app.world_root!=null else NAN
+
+func _wave(surface: Vector3, scale: float) -> void:
+	var wake := LiquidWake.of(get_tree())
+	if wake!=null: wake.wave(surface,scale)
 
 ## Shows and sounds what a creature's world contact reports: its landings
 ## (heavier the farther it fell) and its first step into water; its trail

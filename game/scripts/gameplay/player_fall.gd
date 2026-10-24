@@ -24,9 +24,26 @@ func _init(owner: CharacterBody3D) -> void:
 	player = owner
 
 ## The body was moved by something other than its own motion (a respawn, a
-## ladder, a bed, the streaming guard): its time in the air does not count.
+## ladder, a bed, the streaming guard, a passage): its time in the air does
+## not count, nor its stand over a gap (PlayerStep), a rescue hop it was in
+## (PlayerUnstuck) or its swim (PlayerSwim: the next tick reads the water
+## anew).
 func forget() -> void:
 	_top = NAN
+	player.bridged = false
+	player.support_y = NAN
+	if player.unstuck!=null: player.unstuck.reset()
+	if player.swim!=null: player.swim.leave()
+
+## Ends the ledge fall's and the step hop's phases (moved out of player.gd,
+## movement package II): the body stands as if it had never left the ground.
+func reset_state() -> void:
+	player.step_phase = PlayerPhases.Step.NONE
+	player.fall_phase = PlayerPhases.Fall.NONE
+	player.fall_heavy = false
+	player.fall_airborne = 0.0
+	player.fall_elapsed = 0.0
+	player.fall_land_elapsed = 0.0
 
 ## Called every physics frame after the body has moved.
 func watch() -> void:
@@ -43,7 +60,7 @@ func watch() -> void:
 # the landing strength follows the drop height. Jumps never enter this path.
 func update(delta: float) -> void:
 	if player.jump_active or player.jump_landing or player.step_hop_active or not player.has_directional_clip("fall"):
-		if player.fall_active or player.fall_landing: player.reset_fall_state()
+		if player.fall_active or player.fall_landing: reset_state()
 		return
 	var phases := AssetCatalog.clip_phases("characters",player.CHARACTER_ID,"fall")
 	if phases.is_empty():
