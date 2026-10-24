@@ -109,10 +109,14 @@ func begin(cast_spec: SpellSpec, world_direction: Vector3, release: Callable = C
 		player.action_locked = cast_spec.move_in("hold")==SpellSpec.ROOT
 		_play(CHARGE_IN)
 		return true
+	# The flick's clip is the hand's the spell leaves from (the user's play
+	# test 2026-10-23: the other hand's clip played, the spell left from the
+	# hand held back); the next flick takes the other hand.
 	hand = next_hand if cast_spec.cast=="flick" else ""
+	var state := _state_for(cast_spec)
 	if cast_spec.cast=="flick": next_hand = "left" if next_hand=="right" else "right"
 	phase = Phase.ONCE
-	_start_timed(_state_for(cast_spec),release)
+	_start_timed(state,release)
 	return true
 
 ## The held charge is let go: the release plays (after the hold walk's stop
@@ -178,6 +182,11 @@ func update(delta: float, move_input: bool) -> void:
 		return
 	_elapsed += delta
 	if _release.is_valid() and _elapsed>=_contact_at:
+		# The sprite shows the contact frame as the spell leaves the hand: this
+		# tick runs before the sprite steps on in the frame, which read the
+		# hand still held back.
+		var contact := int(_phases(_state).get("contact",0))
+		if player.visual.frame<contact: player.visual.set_frame_and_progress(contact,0.0)
 		var release := _release
 		_release = Callable()
 		_contacting = true
