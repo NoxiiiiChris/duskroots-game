@@ -1585,6 +1585,43 @@ Sprites and the sheet go to `build/props/portals/review/` only. Open, each
 the user's call: the placement in the game with the veil shader, the glyph
 tint and a real light (hidden while it is off), and what a portal does.
 
+### Fish palette (2026-10-23, models and clips approved, review only, not in the game)
+
+User request 2026-10-23: a larger palette of fish with colour and shape variety for water life, self-modelled
+in Blender, "no AI slop". Decided in three question rounds and the review (memory
+`project_duskroot_fish_palette`): 13 kinds with 2-4 colour morphs each (30 morphs) for fresh water, caves and
+the magic biome; sizes readable-exaggerated (small kinds 35 cm, middle 40-70 cm, large 1-1.5 m) at the
+player's sprite density (0.0177 m per px); animated swimmers (stills first, then a stepped swim cycle in
+eight directions with 6s-schema sheets); schools, jumpers and bottom fish planned in; fetched CC0 models
+were reference only (`art/blender/SOURCE_MODELS.md`). After the first round looked "too normal, the Duskroot
+touch is missing", the user picked direction D on a mock-up: like the new creatures, each kind is stylised
+(signature exaggerated, never chibi) and carries ONE element built into the body as a material; only flame,
+frost, sun, moon and star glow. The palette, its names and the clips were approved ("Freigegeben").
+
+| Kind | Species | Element | Morphs (real variant) |
+|---|---|---|---|
+| Glutforelle | trout | flame | Schlacke (brown trout), Funkenband (rainbow), Goldglut (golden trout) |
+| Schieferbarsch | perch | earth | Schiefer (perch), Sandstein (golden perch) |
+| Frosthecht | pike | frost | Raureif (spotted), Eisband (barred), Gletscher (silver pike) |
+| Moosrücken | carp | nature | Moos (wild), Steinspiegel (mirror), Herbstkoi (Kohaku), Goldlaub (Yamabuki) |
+| Nebelwels | wels catfish | water | Tiefe (marbled), Nebel (leucistic) |
+| Sonnensegel | grayling | sun | Abendrot (spawning male), Mittag (silver) |
+| Mohnfeder | rudd | nature | Mohn (wild), Goldmohn (golden rudd) |
+| Mondsteinstör | sterlet | moon | Nacht (grey), Mondbleich (albino) |
+| Kieselgroppe | bullhead | earth | Bachkiesel (mottled), Kies (pale gravel) |
+| Kristallsalmler | blind cave tetra | frost | Rosenquarz (pink), Perlquarz (pearl) |
+| Tropfsteinschmerle | Danube cave loach | earth | Rosensinter (rose), Ockersinter (ochre) |
+| Mondschleier | veiltail betta | moon | Nachtblau (royal blue), Mondweiß (platinum) |
+| Sternlaterne | lanternfish | star | Nachthimmel (blue), Silberlicht (silver) |
+
+| Part | What |
+|---|---|
+| Tools | `tools/blender_pixel/fish/`: `anatomy.py` (plain Python geometry: a loft of superellipse sections from the dorsal, ventral and width curves over the standard length; fins built from their rays, so a forked, rounded, sail or veil fin is the same code; eyes, barbels, growth rows), `species.py` (the 13 real anatomies: body depth, head length, fin positions as shares of SL), `duskroot.py` (the kinds: `stylise` = deeper body, thinner peduncle, longer fins, plus each kind's signature and element growths: slag, slate, ice crystals, moss, pebbles, moonstone scutes, dripstone, crystals in the cave tetra's orbits), `looks.py` (markings placed by anatomy: zones, spots with halos, bars, bands, koi patches, mottling, mirror scales, photophores, fin rays, rims, blotches), `morphs.py` (the morphs' flat colours; glow colours from `ElementMatrix.PALETTES`), `character.py` (the pipeline values of a morph: profile per size, toon light, bands, C+ settings; the energy band is the one tone named `glow`), `preview.py` (a quick clay or colour preview without Blender), `swim.py` (the clips as stepped key poses: each pose bends the rest mesh along the body axis by a travelling wave per swimming style, a C-bend, yaw, pitch and fanned pectorals; no armature), `render_blender.py` (Blender: flat colours as a corner colour attribute on `creature_material.build_material`, the profile's camera and light rig, toon frame + data pass per direction and pose; kinds of 1 m and more in `duskroot_pixel_creature_192`, the rest in `_128`, one density), `review.py` (the creatures' C+ post: `creature_cplus.Frame` and `Look` with the morph's colours as materials and cuts from the morph's own eight rest views, kept for its clips; the still sheets), `review_clips.py` (the clips' C+ post, a review export in the runtime layout packed by `creature_sheets.pack` into 6s sheets, the clip sheet, the GIFs and their page `clips.html`). The render driver writes only under `build/fish/` (it refuses any other `--out`) |
+| Clips | the locomotion rule read for fish (user 2026-10-23): glide + stepped poses, as the Eisschnepfe flies: the body glides on at its pace, the poses change on the 100 ms beat. Every kind: `swim` (6 x 100 ms, loop), `sprint` (4 x 100 ms, loop), `hover` (4 x 200 ms, fanning pectorals), `swim_start`, `swim_stop`, `turn_left` / `turn_right` (45 degrees, 3 poses each), `snap`; the jumpers (Glutforelle, Sonnensegel, Mondschleier) `jump` with the phases takeoff, rise_hold, apex, fall_hold, entry (in place, the game lifts the body); the bottom fish (Nebelwels, Mondsteinstör, Kieselgroppe, Tropfsteinschmerle) `rest` (4 x 300 ms). Paces in body lengths per second per swimming style (`swim.Style`). All 30 morphs: 7,496 frames, one 6s page per morph |
+| Commands | `Blender --background --factory-startup --python tools/blender_pixel/fish/render_blender.py -- --kind <kind> --out build/fish/raw [--morph <m>] [--clips]` (one kind per run; read the coord board before each), then `python3 tools/blender_pixel/fish/review.py post [<kind>] [--morph <m>]` and `... sheets`, then `python3 tools/blender_pixel/fish/review_clips.py <kind> [--morph <m> | --all-morphs]`; checks without Blender: `python3 -m unittest discover -s tools/blender_pixel/fish -p "test_fish.py"` |
+| Output | `build/fish/pixel/<kind>/<morph>/` (rest frames and `clips/<clip>/<dir>_<i>.png`), `build/fish/export/<kind>/<morph>/` (`<clip>/<direction>/frame_NN.png`, `library.json` with timings, loops, paces, phases, turns; `sheets/page_0.png` + `sheets.json`), `build/fish/sheets/<kind>.png` (eight directions on a mid and a dark ground), `<kind>_clips.png`, `gif/<kind>_<clip>.gif`, `clips.html` and `overview.png` (every morph at game size beside the Rifthollow and the water plants) |
+| Not done | the game integration (catalogue and runtime export under `game/`, spawning in water and schools as game logic, the glide driven by the clips' paces, the real light of the glowing kinds, the underwater look through `pixelpost.submerge`) is its own package after the user's word |
+
 ### Title scene models (2026-10-15, built, unused)
 
 The scene of the user's ChatGPT title mockup was rebuilt in Blender for more
