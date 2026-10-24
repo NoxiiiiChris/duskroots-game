@@ -319,11 +319,12 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   colour), with hand repairs as data. Game side: `DuskrootHud`,
   `HudVitalsArt`, `HudClockPlaque`, `HudParts`; drawn in HUD units scaled by
   the HUD factor like the wheel, without the old low-resolution viewport.
-- **Bars** (user 2026-10-14/15): the experience bar under the level and the
-  loading screen's bar are Codex art, `game/assets/runtime/ui/bars/v1`
-  (variant A of both: bronze frames with diamond caps; the loading bar's
-  rift crystal at the head of the fill and phase marks on the frame, lit once
-  passed). Sheets L1 and X1 by `tools/ability_icons/panel_sheet.py` from
+- **Bars** (user 2026-10-14/15): the experience bar under the level is
+  Codex art, `game/assets/runtime/ui/bars/v1` (variant A: bronze frame with
+  diamond caps). The loading screen's bar of the same sheet set is retired
+  (user 2026-10-24): the loading screen shows its progress as the rift ring
+  round the planet (`MedallionOrbit`, `dr_ui_load_ring`), and the `load_*`
+  parts stay in the folder unused. Sheets L1 and X1 by `tools/ability_icons/panel_sheet.py` from
   `prompts/hud_bars_v1.md`, cut by `bar_parts.py` at each sheet's own pitch
   with magenta as the only key (backup
   `~/Desktop/Duskroot_Archive/2026-10-15_hud_bars_v1.zip`). The fills are a
@@ -331,8 +332,8 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   swirls, rising bubbles, sparkles on the loading bar, on the 8-steps beat on
   the GPU; the experience bar's silver takes the element's colour and is
   stirred by experience gained and by moving). Game side: `BarParts`,
-  `LoadBar`, `HudVitalsArt.xp_fill_rect`, `DuskrootHud.xp_fill`; the loading
-  screen loads every bar part, so the HUD reads none in play.
+  `HudVitalsArt.xp_fill_rect`, `DuskrootHud.xp_fill`; the loading screen
+  loads every bar part, so the HUD reads none in play.
 - **Effects and rules** (`StatusEffects`, save schema 9):
 
   | Effect | Does | Source | Repeat |

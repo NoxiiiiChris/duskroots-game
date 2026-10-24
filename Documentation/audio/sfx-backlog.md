@@ -67,7 +67,7 @@ Also on 2026-10-10 (caves: finds, light islands, cave mobs: two rows listed, not
 | A9 closed Playtest | tutorial prompt, bug-report key confirm | new | UI bus, warm style |
 | More music from the user | playlist per context (menu, day, night, biome, caves) | todo | `MusicDirector.PHASE_THEMES` becomes lists; music is the user's own |
 | Animals exhausted (UI polish, 2026-10-15) | Moosling: a tired, breathy whimper as it sinks into exhaustion at 0 health; Fadenfuchs: short panting with a thin whine | new | User 2026-10-15: into the backlog, generated with a later audio package. Wire where `EnduringVitals.take` leaves the Entity exhausted (the animal's `take_hit`, through its `CreatureVoice`); recovering needs no sound of its own (not asked yet) |
-| A4.95 loading screen | a soft tone when a phase mark lights up teal; with it the open loading sounds of A4.95 (page turns, the planet flight, the ring) | new | User 2026-10-15: asked together with the A4.95 sounds; UI bus, warm style. Wire in `LoadBar._show_value` where `_passed` grows |
+| A4.95 loading screen | a soft tone when a phase mark lights up teal; with it the open loading sounds of A4.95 (page turns, the planet flight, the ring) | new | User 2026-10-15: asked together with the A4.95 sounds; UI bus, warm style. Since 2026-10-24 the marks are the ring's notches: wire in `MedallionOrbit.advance` where the shown progress passes a border of `_borders` |
 
 ## 2. Technical follow-ups
 
