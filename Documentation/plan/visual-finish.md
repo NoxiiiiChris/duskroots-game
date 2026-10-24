@@ -439,8 +439,46 @@ one chunk, because the figure's `CharacterLight` stands visible with no
 energy and the engine pairs it (counted since). The figure is lit by the lava
 only faintly: its light hangs low and the figure takes the ground normal.
 
+**Look probe, six blocks: the user's picks (2026-10-23).** On the same
+branch, asked by the user on 2026-10-23 (liquid reflections and cloud
+shadows, then a rim light at night, a thunderstorm, one shared wind and
+water caustics from the suggestions): set up in round 0, decided on nine
+comparison sheets and five short clips in one round; reference sheet
+`artifacts/look-probe/sheets/bloecke_referenz.png`. The pieces live in
+`game/tests/look_probe/` (`LookProbeWind`, `LookProbeClouds`,
+`LookProbeMirrors`, `LookProbeWater`, `LookProbeShine`, `LookProbeStorm`) and
+their shaders in `game/art/shaders/probe/`; opt-in hooks in the terrain water
+and ice, ground cover, prop and rift-gate shaders leave today's picture as it
+is while the probe's globals are off, and the wind is the world's one wind
+(`WorldWind`, set to the variant's values). Every block works with the techniques decided above.
+
+| Topic | Decision |
+|---|---|
+| Setup | Scene 1 gains a shore shot at dusk and at night (the figure on the lake's far bank, 14.5 m) and a storm by day and at night (the whole stage); scene 2 gains a water pool at the hall's left wall and a frozen pool before the crystals with the figure on its rim (14.5 m); the game's own grass grows on scene 1's meadow. **Lava does not mirror, ice does.** House and lantern are build-kit meshes: their mirror is R3 (a reflection camera, decided only after a measurement in the game); their light mirrors as streaks (R4) |
+| Mirror twins (R1) | **As proposed**: a sprite (figure, creature, prop) whose flipped image falls on visible water gets a twin hanging from the mirror image of its feet, lit where the caster stands; opacity 0.75 at the feet, fading by 0.4 toward the far end, darkened by 0.2 and tinted 0.2 toward the water's mid colour, broken by the ripples into rows shifted by one whole texel per two rows at the water's 4 steps a second; what glows on a prop glows in its image. Drawn after the water and under mist and rain; it reads the depth texture the water already reads, no screen copy, and only casters whose image reaches the water get one. **Ice** mirrors dimmer and softer: 0.3, each texel 0.6 toward its neighbours' mean, no ripples |
+| Sky mirror (R2) | **As proposed**: the water shows the sky at 0.2 by day, 0.45 at dusk, 0.5 at night (0.35 in the rain and the day storm, 0.4 in the night storm). The camera is orthographic, so every water texel looks along one reflected ray: the clouds are the cloud shadows' layer (60 m up) where that ray meets it, in the time's cloud colour; stars on 0.6 % of the water texels at night (0.15 % at dusk); the sun's (day) or moon's (night) disc of 0.3 m radius, stretched into a tall oval, on the water where its light stands; the ripples shift the sky by up to 0.35 m, so the disc breaks into a glitter path |
+| Cloud shadows | **As proposed**: one cloud layer drifting with the shared wind, cover 0.45 by day and 0.4 at dusk (none at night, 0.85 in the rain, 0.95 in the storm), clouds about 12 m across, a cloud takes 0.55 of the sun or moon (0.45 at dusk, 0.6 in the rain, 0.75 and 0.7 in the storms) with soft edges (0.12 of the noise range); terrain, water, props, grass and mist take it; **the figure loses half** of what the ground under it loses. One tiling noise texture (equalised, so the cover is the share of the sky), one read per pixel |
+| Rim light | **Figures and creatures only** (the user's pick; props without): one texel on the side facing a light, found from the sprite's silhouette (the neighbour toward the light on screen is empty), so no normal maps; strength 1.6 at night and in the rain, none by day and at dusk; the moon's full share. In A8.5 it lives in the shared sprite lighting (the probe drew the Glimmfalter's as an overlay pass, their shaders being another package's) |
+| Glints (R5) | **Sparser than proposed** (the user's pick, cut 0.85): stepped one-texel glints on wet stone (1.6, times the wetness; moss and lichen stay matt), on crystals (1.2, a glitter that jumps with the light's direction, since a sprite has no faces of its own), on ice (1.2, facets mirroring the lights) and in the rift's opening (0.6, sparkles); a third of them dark at each 100 ms beat |
+| Thunderstorm | **As proposed**: own sky keys by day (light `b8c4c0` at 0.3 and −55°, ambient `5c6966` at 0.55, background `3a4442`) and at night (`8a9cc0` at 0.08, ambient `2f3a52` at 0.38, background `05080f`), wind 2.6, heavy rain, full cloud cover. A near strike draws a stepped, branching pixel bolt (24 texels per metre) on the far bank for two strokes (0.05 s, then 0.1 s at 0.7), then a soft after-image (0.8, fading over 0.7 s); a light burst at the strike (white-blue, 5.0 over 14 m, in the light budget, so the shadow twins snap away from it and the lake mirrors bolt and light); the sun or moon turns white-blue and 1.5 times brighter for the burst. Sheet lightning lifts the ambient light by 0.8 and the mirrored clouds by 1.5 for two frames. At most three flashes in any second. **"Flash off"** (A9): a soft rise to 30 % over 0.3 s and a fall over 0.7 s, the bolt dimmed, no sheet lightning |
+| Shared wind | **As proposed**: one direction (the game's gust direction 0.94, 0.33) and one field of gust bands (the game's own: every 11 m, 2.4 m/s, 20 % wide) for grass, props, water, clouds, mist and rain; strength day 1.0, dusk 0.8, night 0.6, rain 1.6, storm 2.6; a gust ruffles and darkens the water in patches (0.18); the clouds drift with the air (3 m/s by day, 2 at dusk, 1.5 at night, 4 in the rain, 9 in the storm), the mist at 4 % of it, the rain slants with it; the game's grass stays. The probe sets these on the world's one wind (`WorldWind`, pulled forward as a foundation, §16.3 item 7), whose strength in the game follows the weather only until A8.5 brings these strengths by time of day and storm |
+| Caustics | **As proposed**: a drifting web of light on the bed under open water (strength 0.8 by day, 0.45 at dusk, 0.3 at night, 0.8 in the cave; between its lines the light falls to 0.55, on them it rises to 2.4) and the light the water throws back onto banks, walls and rocks up to 0.6 m over it (0.8 m in the cave); 0.9 cells per metre (1.2 in the cave), drifting at 0.25 m/s (0.2); from every light, so in the cave from its own; a water map over the light mask's square marks open water, the band beside it and ice |
+
+Checks of the six blocks: none adds a full-screen layer or a screen copy;
+the cloud shadows read one texture, the caustics only what lies over the
+water map; the hooks in the game's shaders keep today's picture while the
+probe's globals are off (a multiplication by one, an addition of zero);
+`test_look_probe_blocks.gd` checks the storm's timeline (never more than
+three flashes in a second), "flash off", the water map and that a variant
+without the light mask keeps its water features; the pool test passes;
+Codex read the diff and its four findings were fixed (the mask's switch took
+the water features along, the clouds came before the leaf dapples, the
+creatures' rim pass had no depth test, a test was missing).
+
 Open (asked at the phase start): which tier-1 and tier-2 items first after
-the probe, the storm's triggers, the lightning's details, where snow falls.
+the probe, the storm's triggers, the lightning's gameplay (damage, fire,
+strikes on protected plots, the rare material; its look is decided above),
+R3 for structures after a measurement in the game, where snow falls.
 
 References (research 2026-10-18): *Graytail* by teamconcode
 (<https://itch.io/t/3706679/graytail>); *Graveyard Keeper*, "How the graphics
