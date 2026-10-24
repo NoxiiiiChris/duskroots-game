@@ -6,8 +6,12 @@ extends SceneTree
 ##     beside it still, farther not; the nearest of two; a creature behind a
 ##     wall, the caster and one it spares are never picked; a flier is picked
 ##     at its altitude;
-##   * without a creature: the ground under the pointer, a wall's foot in
-##     front of its face, the ground under a prop;
+##   * a real creature (the Moosling) is picked anywhere on its drawn figure,
+##     not only on its small body, and one picked is kept a little farther
+##     beside it (user 2026-10-24);
+##   * without a creature: the ground under the pointer, a wall's face where
+##     the pointer meets it (its ground the floor at its foot), the ground
+##     under a prop;
 ##   * the caster's aim follows the pick and falls back to the build aim's
 ##     target without one; with the pad its reticle where the stick lays it,
 ##     also on a tunnel's floor (no build target) and as it moves just before
@@ -126,6 +130,7 @@ func run() -> void:
 	await physics_frame
 	await physics_frame
 	_check_creatures()
+	await _check_figures()
 	_check_surfaces()
 	await _check_caster()
 	_check_ring()
@@ -219,15 +224,42 @@ func _cave_cut(height: float) -> void:
 	CutawayGlobals.put(CutawayGlobals.CAVE_CUT,height)
 	CutawayGlobals.settle()
 
+## A creature as it is drawn: the Moosling's head is far above its small body.
+func _check_figures() -> void:
+	var moosling := Moosling.new()
+	var at := Vector3(4.0,0.0,-3.0)
+	ActorContact.enter(scene,moosling,at)
+	moosling.configure(Entity.create("aim_moosling","moosling",1,"nature","wild",40.0),null,
+		func(x: float, z: float, _from_y: float = 0.0) -> Dictionary: return {"position":Vector3(x,0.0,z),"normal":Vector3.UP},7)
+	moosling.set_physics_process(false)
+	await physics_frame
+	var figure: Variant = CombatAim.figure_rect(camera,moosling)
+	check(figure is Rect2 and (figure as Rect2).size.y>(camera.unproject_position(at)-camera.unproject_position(at+Vector3.UP*CombatAim.height_of(moosling))).y*1.5,
+		"the Moosling's drawn figure stands well above its small body on screen")
+	if figure is Rect2:
+		var rect: Rect2 = figure
+		var head := Vector2(rect.get_center().x,rect.position.y+rect.size.y*0.15)
+		var picked := CombatAim.pick(camera,head,caster,_ray)
+		check(picked.ok and picked.body==moosling and (picked.point as Vector3).is_equal_approx(moosling.global_position),"pointing at its head picks it, at its feet")
+		var beside := Vector2(rect.end.x+(CombatAim.SNAP_PX+CombatAim.KEEP_PX)*0.5,rect.get_center().y)
+		check(CombatAim.pick(camera,beside,caster,_ray).body!=moosling and CombatAim.pick(camera,beside,caster,_ray,moosling).body==moosling,
+			"a little beside its figure a new pick passes it, one already picked keeps it")
+		check(CombatAim.pick(camera,rect.end+Vector2.ONE*(CombatAim.KEEP_PX+4.0),caster,_ray,moosling).body!=moosling,"farther beside it lets go")
+	moosling.free()
+	await physics_frame
+
 func _check_surfaces() -> void:
 	var ground := Vector3(1.0,0.0,-1.0)
 	var on_ground := _pick(ground)
 	check(on_ground.ok and on_ground.body==null and (on_ground.point as Vector3).distance_to(ground)<0.01,"the ground under the pointer")
 	var face := Vector3(-6.0,1.0,0.0)
 	var on_wall := _pick(face)
-	var foot: Vector3 = on_wall.get("point",Vector3.INF)
-	check(on_wall.ok and absf(foot.y)<0.01 and foot.z>0.0 and foot.z<=CombatAim.FOOT_OUT_M+0.01 and (on_wall.surface as Vector3).distance_to(face)<0.05,
-		"a wall's face stands for the ground at its foot in front of it")
+	var foot: Vector3 = on_wall.get("ground",Vector3.INF)
+	check(on_wall.ok and (on_wall.point as Vector3).distance_to(face)<0.05 and (on_wall.surface as Vector3).distance_to(face)<0.05,
+		"a wall's face is aimed at where the pointer meets it (user 2026-10-24: no jump to its foot)")
+	check(absf(foot.y)<0.01 and foot.z>0.0 and foot.z<=CombatAim.FOOT_OUT_M+0.01,"its ground is the floor at its foot in front of it")
+	var higher := _pick(face+Vector3.UP*1.5)
+	check(higher.ok and (higher.point as Vector3).y>(on_wall.point as Vector3).y+1.0,"pointing up the wall the aim climbs it")
 	var side := PROP_AT+Vector3(0.0,0.0,PROP_SIZE.z*0.5)
 	var on_prop := _pick(side)
 	var under: Vector3 = on_prop.get("point",Vector3.INF)
@@ -262,6 +294,12 @@ func _check_caster() -> void:
 	magic.tick(0.0,ModeWheel.MAGIC)
 	check(bool(magic.aim.ok) and magic.aim.body==mob and magic.target().is_equal_approx(mob.global_position) and magic.marks.hover==mob,
 		"in Magie the caster aims at the creature under the pointer, its hover marked")
+	# The hovered creature goes (Codex 2026-10-24): the next pick neither keeps nor trips over it.
+	var gone := _mob(Vector3(3.0,0.0,1.0))
+	magic.marks.hover = gone
+	gone.free()
+	magic.tick(0.0,ModeWheel.MAGIC)
+	check(bool(magic.aim.ok) and magic.aim.body==mob and magic.marks.hover==mob,"a hovered creature that went is let go, the one under the pointer picked")
 	var bare := Vector3(1.0,0.0,-1.0)
 	_point_at(tool,bare)
 	magic.tick(0.0,ModeWheel.MAGIC)

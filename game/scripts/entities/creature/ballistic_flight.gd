@@ -12,9 +12,12 @@ extends RefCounted
 ## 2026-10-21: earth bounces once and rolls about 1.5 m, striking on its way):
 ## `bounces` more hops, then it rolls `roll_m` along the ground, up and down
 ## its slope, slowing to a stop; once it met the ground its range no longer
-## ends it. `trace` takes the very same steps without a projectile and
-## without creatures (they never end a piercing flight): the preview lands
-## where the flight ends for the same scene. Serialisable values only.
+## ends it. Where its flat arc would be stopped short of its aim by
+## something solid (an edge it grazes), it takes the lowest arc that clears,
+## slower and higher, still meeting the aim (`cleared`; user 2026-10-24).
+## `trace` takes the very same steps without a projectile and without
+## creatures (they never end a piercing flight): the preview lands where the
+## flight ends for the same scene. Serialisable values only.
 
 ## The longest straight piece of the arc one swept test takes (m).
 const SEGMENT_M := 0.25
@@ -39,6 +42,12 @@ const MIN_ROLL_MPS := 0.5
 const HOP_LIFT_M := 0.01
 const ROLL_LIFT_M := 0.12
 const ROLL_PROBE_M := 0.4
+## A flat arc ending more than CLEAR_SLACK_M short of its aim on the ground
+## plane counts as stopped short; a lifted arc rises LIFT_STEP_DEG at a time
+## from the flat one's angle, up to LIFT_MOST_DEG.
+const CLEAR_SLACK_M := 0.25
+const LIFT_STEP_DEG := 3.0
+const LIFT_MOST_DEG := 75.0
 
 ## Its hand: its range is measured from here.
 var hand := Vector3.ZERO
@@ -89,6 +98,38 @@ static func aimed(from: Vector3, aim: Vector3, speed: float, gravity_mps2: float
 	var velocity: Variant = BallisticPath.launch_velocity(from,flight.aim,speed,gravity_mps2,fallback)
 	flight.launch = velocity if velocity is Vector3 else BallisticPath.ground_way(fallback)*speed
 	return flight
+
+## As `aimed`, in `space` (steps of `tick_s`, `solid_mask` solid): where the
+## flat arc would be stopped short of its aim, the lowest lifted arc that
+## reaches it (none that does: the flat arc, which then meets what stops it).
+## A flight and its preview both take it, so they agree for the same scene.
+static func cleared(space: PhysicsDirectSpaceState3D, tick_s: float, solid_mask: int, from: Vector3, aim: Vector3, speed: float, gravity_mps2: float,
+		range_metres: float, pierce_falloff: float, fallback: Vector3, hops: int = 0, roll_metres: float = 0.0) -> BallisticFlight:
+	var flight := aimed(from,aim,speed,gravity_mps2,range_metres,pierce_falloff,fallback,hops,roll_metres)
+	var across := Vector2(flight.aim.x-from.x,flight.aim.z-from.z).length()
+	if space==null or gravity_mps2<=BallisticPath.EPSILON or across<=CLEAR_SLACK_M or not flight._stopped_short(flight.launch,space,tick_s,solid_mask,across): return flight
+	var angle := atan2(flight.launch.y,Vector2(flight.launch.x,flight.launch.z).length())+deg_to_rad(LIFT_STEP_DEG)
+	while angle<=deg_to_rad(LIFT_MOST_DEG):
+		var lifted: Variant = BallisticPath.launch_at(from,flight.aim,angle,gravity_mps2)
+		if lifted is Vector3 and not flight._stopped_short(lifted,space,tick_s,solid_mask,across):
+			flight.launch = lifted
+			return flight
+		angle += deg_to_rad(LIFT_STEP_DEG)
+	return flight
+
+## Whether an arc from its hand launched at `velocity`, traced without hops
+## or roll, ends on something solid more than CLEAR_SLACK_M short of
+## `across` (its aim on the ground plane).
+func _stopped_short(velocity: Vector3, space: PhysicsDirectSpaceState3D, tick_s: float, solid_mask: int, across: float) -> bool:
+	var probe := BallisticFlight.new()
+	probe.hand = hand
+	probe.start = hand
+	probe.aim = aim
+	probe.gravity = gravity
+	probe.range_m = range_m
+	probe.launch = velocity
+	var way := probe.trace(space,tick_s,solid_mask)
+	return bool(way.solid) and probe._across(way.end)<across-CLEAR_SLACK_M
 
 ## Its velocity now.
 func velocity() -> Vector3:

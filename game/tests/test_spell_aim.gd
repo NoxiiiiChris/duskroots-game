@@ -249,8 +249,10 @@ func _check_impacts() -> void:
 	# in that mask. Real structure pieces wear both bits.
 	wall = _solid(WALL_SIZE,WALL_AT,PhysicsLayers.STRUCTURES|PhysicsLayers.PIECES)
 	await physics_frame
+	point = bolt.impact(queries,from,Vector3(WALL_FRONT_M,0.5,0.0),Vector3.RIGHT,1.0,"star").point
+	check(point is Vector3 and is_equal_approx((point as Vector3).x,WALL_FRONT_M),"aimed at a wall the bolt predicts its impact there")
 	point = bolt.impact(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star").point
-	check(point is Vector3 and is_equal_approx((point as Vector3).x,WALL_FRONT_M),"the bolt predicts its first solid impact on its arc")
+	check(point is Vector3 and (point as Vector3).x>WALL_FRONT_M+1.0,"aimed past a wall its arc lifts over it (user 2026-10-24; %s)" % str(point))
 	wall.free()
 	await physics_frame
 	var preview := bolt.impact(queries,from,NEW_AIM,Vector3.RIGHT,1.0,"star")

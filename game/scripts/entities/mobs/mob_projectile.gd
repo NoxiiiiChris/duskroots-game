@@ -158,7 +158,9 @@ func fly(shot: ProjectileLaunch) -> void:
 	particle_colours.assign(spec.colours_for(shot.element))
 	heading = BallisticPath.ground_way(shot.aim-shot.from if not shot.aim.is_equal_approx(shot.from) else shot.heading)
 	flown = 0.0
-	arc_flight = BallisticFlight.aimed(shot.from,shot.aim,shot.speed,shot.gravity,shot.range_m,shot.pierce_falloff,heading,shot.bounces,shot.roll_m)
+	# Over an edge its flat arc would graze, the lowest arc that clears (as its preview: SpellQueries.bolt_way).
+	arc_flight = BallisticFlight.cleared(get_world_3d().direct_space_state if is_inside_tree() else null,1.0/float(Engine.physics_ticks_per_second),SOLID_MASK,
+		shot.from,shot.aim,shot.speed,shot.gravity,shot.range_m,shot.pierce_falloff,heading,shot.bounces,shot.roll_m)
 	visible = true
 	set_physics_process(true)
 	launch(shot.thrower,shot.from,arc_flight.aim,shot.amount,shot.status,shot.blow_name,shot.size)

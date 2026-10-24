@@ -123,6 +123,15 @@ func ready_share(id: String) -> float:
 func target() -> Vector3:
 	return aim.point if bool(aim.get("ok",false)) else tool.target_point
 
+## The floor there (a wall's foot in front of its face), for a spell that
+## lies on the ground; the build aim's target without a pick.
+func ground_target() -> Vector3:
+	return aim.get("ground",aim.point) if bool(aim.get("ok",false)) else tool.target_point
+
+## Where `kind` is aimed: the floor for one that lies on it, else the point.
+func aim_of(kind: Spell) -> Vector3:
+	return ground_target() if kind!=null and kind.aims_at_ground() else target()
+
 ## Whether anything is aimed at now (a pick, or the build aim's target).
 func aiming() -> bool:
 	return bool(aim.get("ok",false)) or (tool.target_column!=null and tool.target_point.is_finite())
@@ -176,7 +185,7 @@ func _cast(id: String) -> void:
 	if not why.is_empty():
 		_refuse(why,code)
 		return
-	var decided := spells.begin(tool.actor(),spec.id,cast_element(),app.player.global_position,target())
+	var decided := spells.begin(tool.actor(),spec.id,cast_element(),app.player.global_position,aim_of(kind))
 	if not decided.ok:
 		_refuse(_reason(str(decided.reason)),str(decided.reason))
 		return
@@ -231,7 +240,8 @@ func tick(delta: float, mode: String) -> void:
 	_preview_frame(in_magic)
 
 ## This frame's pick (CombatAim), in Magie only; the creature picked is the
-## hit marker's hover. The tool's frame runs before its build aim follows the
+## hit marker's hover, kept a little longer than a new one is picked (user
+## 2026-10-24). The tool's frame runs before its build aim follows the
 ## pointer, so a press and a release pick again (`_pick`) instead of trusting it.
 func _aim_frame(in_magic: bool) -> void:
 	aim = _pick() if in_magic else {"ok":false}
@@ -246,7 +256,9 @@ func _pick() -> Dictionary:
 	var camera := app.get("camera") as Camera3D if app!=null else null
 	if camera==null or tool.world==null or not is_instance_valid(app.player): return {"ok":false}
 	var screen: Variant = _screen(camera)
-	return CombatAim.pick(camera,screen,app.player,tool.aimer.ray) if screen is Vector2 else {"ok":false}
+	# The creature picked before keeps a little longer, while it still exists.
+	var kept: Node3D = marks.hover if is_instance_valid(marks.hover) else null
+	return CombatAim.pick(camera,screen,app.player,tool.aimer.ray,kept) if screen is Vector2 else {"ok":false}
 
 ## Where the aim lies on screen: the mouse itself or the pad's reticle where
 ## the stick lays it now (RiftToolAim.pointer_screen: also where the build aim
@@ -315,7 +327,7 @@ func _preview_frame(in_magic: bool) -> void:
 		return
 	var ready := ready_share(spell())
 	if not kind.has_impact_preview():
-		if ready<1.0: fx.aim_preview(target(),kind.spec.element_for(cast_element()),ready)
+		if ready<1.0: fx.aim_preview(ground_target(),kind.spec.element_for(cast_element()),ready)
 		else: fx.hide_aim_preview()
 		return
 	var heading: Vector3 = target()-tool.app.player.global_position
@@ -330,7 +342,7 @@ func _preview_frame(in_magic: bool) -> void:
 	var spells := authority()
 	var share: float = spells.charge_share(tool.actor()) if not _held.is_empty() and spells!=null else kind.charge_share(0.0)
 	var element: String = str(running.cast.element) if not running.is_empty() else kind.spec.element_for(cast_element())
-	var preview := kind.impact(queries(),from,target(),heading,share,element)
+	var preview := kind.impact(queries(),from,aim_of(kind),heading,share,element)
 	var point: Variant = preview.point
 	if point is Vector3:
 		fx.aim_preview(point,element,ready,preview.path)
@@ -404,7 +416,7 @@ func _release(_hand: String, kind: Spell, cast: Dictionary) -> void:
 	fx.hide_aim_preview()
 	aim_point = null
 	aim_hidden = kind.has_impact_preview()
-	var left := spells.release(tool.actor(),int(cast.id),body().hand_point(),body().heading,target()) if spells!=null else {"ok":false}
+	var left := spells.release(tool.actor(),int(cast.id),body().hand_point(),body().heading,aim_of(kind)) if spells!=null else {"ok":false}
 	if not left.ok:
 		# A refused release leaves its cast with the authority (it may be
 		# released right); this one is over, so its kind drops it there: a

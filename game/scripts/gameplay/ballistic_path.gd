@@ -34,6 +34,21 @@ static func launch_velocity(from: Vector3, aim: Vector3, speed: float, gravity: 
 	var angle := atan((speed_sq-sqrt(room))/(gravity*across))
 	return flat/across*speed*cos(angle)+Vector3.UP*speed*sin(angle)
 
+## The launch velocity at `angle` (radians over the ground plane) from `from`
+## whose arc under `gravity` meets `aim`, its speed solved (a lifted arc is
+## slower and higher; user 2026-10-24), or null when no arc at that angle
+## meets it (the aim straight above or below, or above the angle's line).
+static func launch_at(from: Vector3, aim: Vector3, angle: float, gravity: float) -> Variant:
+	var offset := aim-from
+	var flat := Vector3(offset.x,0.0,offset.z)
+	var across := flat.length()
+	if across<=EPSILON or gravity<=EPSILON: return null
+	var lean := cos(angle)
+	var room := 2.0*lean*lean*(across*tan(angle)-offset.y)
+	if room<=EPSILON: return null
+	var speed := sqrt(gravity*across*across/room)
+	return flat/across*speed*lean+Vector3.UP*speed*sin(angle)
+
 ## The point aimed at, kept within `range_m` on the ground plane and within
 ## the reach of an arc at `speed` under `gravity`, along the aim's line from
 ## `from` (user 2026-10-21: beyond reach it is pulled in to the greatest reach

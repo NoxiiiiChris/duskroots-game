@@ -111,6 +111,12 @@ func tracks_release_aim() -> bool:
 func has_impact_preview() -> bool:
 	return false
 
+## Whether it is aimed at the floor (it lies on the ground: a wall's foot in
+## front of its face) rather than at the point under the pointer (a wall
+## there itself; user 2026-10-24).
+func aims_at_ground() -> bool:
+	return false
+
 ## Its predicted impact cast in `element`: {"point": the ground point under
 ## it, or null without one; "path": its way there (a thrown spell's, for the
 ## dotted arc; empty for one that shows none)}.

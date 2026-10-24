@@ -13,7 +13,8 @@ extends SceneTree
 ##     pierces every creature on its way once, each after the first taking
 ##     pierce_falloff less, breaks on what is solid (no creature behind a wall
 ##     is hit), on the ground it was aimed at (also down from a ledge) or at
-##     its range, earth hops once and rolls on (striking on its way), ends a
+##     its range, over an edge it would graze takes the lowest arc that
+##     clears, earth hops once and rolls on (striking on its way), ends a
 ##     fall with no ground under it, lands where its preview
 ##     (SpellQueries.bolt_way) says, and goes back to its pool dark and still;
 ##   * a creature takes a spell's status by its own rule (ActorContact): its
@@ -244,7 +245,8 @@ func _check_bolt() -> void:
 	var walled: FakeMob = _mob(Vector3(-4.0,0.0,0.0))
 	await physics_frame
 	await physics_frame
-	bolt.fly(BoltSpell.launch_for(spec,caster,hand,Vector3.LEFT,Vector3(-5.0,0.55,0.0),"frost"))
+	# Aimed at the wall itself (aimed past it, the arc would lift over it; below).
+	bolt.fly(BoltSpell.launch_for(spec,caster,hand,Vector3.LEFT,Vector3(-2.8,0.55,0.0),"frost"))
 	bolt.set_physics_process(false)
 	check(bolt.age==0.0 and bolt.flown==0.0 and bolt.element=="frost" and bolt.arc_flight.struck.is_empty(),"a pooled bolt flies again from the start")
 	_fly(bolt)
@@ -284,6 +286,33 @@ func _check_bolt() -> void:
 	check((rolled_way.end as Vector3).distance_to(bolt.global_position)<0.0001 and bool(rolled_way.solid)==false,"its preview lands where its roll ends (%s)" % str(rolled_way.end))
 	check(rolled_over.hits.size()==1 and is_equal_approx(float(rolled_over.hits[0].amount),spec.value("damage")),"it strikes the creature it rolls over, once")
 	rolled_over.free()
+	# Aimed onto a higher level just behind its edge, the flat arc would graze the edge: the lowest arc
+	# that clears lands on the level, and the preview says so (user 2026-10-24).
+	var plateau := _body(PhysicsLayers.GROUND,Vector3(6.0,2.0,6.0),Vector3(0.0,1.0,-6.0))
+	await physics_frame
+	await physics_frame
+	var low_hand := Vector3(0.0,0.55,1.0)
+	var on_top := Vector3(-0.3,2.0,-3.3)
+	var up_heading := Vector3(on_top.x-low_hand.x,0.0,on_top.z-low_hand.z).normalized()
+	var flat: Variant = BallisticPath.launch_velocity(low_hand,on_top,spec.for_element("speed_mps","frost"),spec.for_element("gravity_mps2","frost"),up_heading)
+	var flat_way := BallisticFlight.aimed(low_hand,on_top,spec.for_element("speed_mps","frost"),spec.for_element("gravity_mps2","frost"),spec.value("range_m"),0.0,up_heading)
+	var grazed := flat_way.trace(root.get_world_3d().direct_space_state,FRAME,MobProjectile.SOLID_MASK)
+	check(bool(grazed.solid) and (grazed.end as Vector3).z>-3.01 and (grazed.end as Vector3).y<2.0,"its flat arc would meet the edge's face (%s)" % str(grazed.end))
+	var lifted_way := queries.bolt_way(low_hand,on_top,up_heading,spec,"frost")
+	bolt.fly(BoltSpell.launch_for(spec,caster,low_hand,up_heading,on_top,"frost"))
+	bolt.set_physics_process(false)
+	var lifted_launch := bolt.arc_flight.launch
+	_fly(bolt)
+	var angle_of := func(velocity: Vector3) -> float: return atan2(velocity.y,Vector2(velocity.x,velocity.z).length())
+	check(flat is Vector3 and float(angle_of.call(lifted_launch))>float(angle_of.call(flat))+0.01 and lifted_launch.length()<=spec.for_element("speed_mps","frost")+0.001,
+		"it takes a steeper, slower arc")
+	check(not bolt.visible and bolt.global_position.distance_to(on_top)<0.05 and (lifted_way.end as Vector3).distance_to(bolt.global_position)<0.0001,
+		"it lands on the level where it was aimed, where its preview said (%s, %s)" % [str(bolt.global_position),str(lifted_way.end)])
+	var steep: Variant = BallisticPath.launch_at(low_hand,on_top,deg_to_rad(40.0),9.0)
+	var steep_s := Vector2(on_top.x-low_hand.x,on_top.z-low_hand.z).length()/Vector2(steep.x,steep.z).length() if steep is Vector3 else 0.0
+	check(steep is Vector3 and BallisticPath.at(low_hand,steep,9.0,steep_s).distance_to(on_top)<0.001 and BallisticPath.launch_at(low_hand,on_top,deg_to_rad(5.0),9.0)==null,
+		"an arc at a given angle meets the aim at its solved speed; one too flat to rise to it has none")
+	plateau.free()
 	ground.free()
 	await physics_frame
 	# Straight down with no ground under it: its fall ends too.

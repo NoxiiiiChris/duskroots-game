@@ -27,6 +27,10 @@ const GROUND_BELOW_M := 3.0
 func tracks_release_aim() -> bool:
 	return true
 
+## Its ring lies on the ground: aimed at a wall, at the floor in front of it.
+func aims_at_ground() -> bool:
+	return true
+
 func prepare(magic: RiftToolMagic, _element: String) -> void:
 	magic.own_library(RingSpellFx.DUST_ROLE,RingSpellFx.DUST_ROOT)
 
