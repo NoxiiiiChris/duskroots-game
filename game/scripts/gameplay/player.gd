@@ -193,6 +193,7 @@ func _ready() -> void:
 	seat = PlayerSeat.new(self,CHARACTER_ID)
 	moves = PlayerScriptedMoves.new(self)
 	steps = PlayerStep.new(self,CHARACTER_ID)
+	unstuck = PlayerUnstuck.new(self)
 	jump = PlayerJump.new(self,CHARACTER_ID)
 	figure.build_outline()
 	visual.frame_changed.connect(figure.sync_occlusion)
@@ -304,9 +305,14 @@ func has_directional_clip(state: String) -> bool:
 ## capsule (A4, user 2026-09-27: never get stuck in a hole). Each rim alone is
 ## steeper than the floor angle, but their contacts together carry the body.
 var wedged := false
+## Held over a gap narrower than the body on the level it walked from
+## (`support_y`, NAN while unknown; user 2026-10-23: walked over like solid
+## ground, PlayerStep.update_bridged).
+var bridged := false
+var support_y := NAN
 
 func grounded() -> bool:
-	return is_on_floor() or wedged
+	return is_on_floor() or wedged or bridged
 
 ## Sit key: sits down (ground, rest or edge, PlayerSeat) or stands up again.
 func toggle_sit() -> bool:
@@ -337,6 +343,8 @@ var scripted := false
 var jump: PlayerJump
 ## Climbing a terrain step: the lift or the hop onto it (PlayerStep).
 var steps: PlayerStep
+## The hop out of a place the body is caught in (PlayerUnstuck).
+var unstuck: PlayerUnstuck
 ## The scripted moves (PlayerScriptedMoves).
 var moves: PlayerScriptedMoves
 
@@ -400,7 +408,8 @@ func run_speed() -> float:
 ##   2. the ground speed: the wanted motion, its easing, a landing's stop,
 ##      a shove on top;
 ##   3. the jump's crouch and impulse, then gravity;
-##   4. the move: rails, move_and_slide, the wedge, a step, the bounds;
+##   4. the move: rails, move_and_slide, the travel kept, a gap walked
+##      over, the wedge, a step, a caught body's hop, the bounds;
 ##   5. what the move did: the shadow, the ledge fall, the jump's landing,
 ##      the fall's report;
 ##   6. the figure: who owns the sprite, the breathing, its place, the
@@ -479,6 +488,8 @@ func _steer(direction: Vector2, delta: float) -> void:
 func _apply_gravity(delta: float) -> void:
 	if is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		velocity.y = 0.0
+	elif bridged and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
+		velocity.y = 0.0
 	elif wedged and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		# Keep pressing onto the rims (contacts stay) without building up speed.
 		velocity.y = -1.0
@@ -488,20 +499,27 @@ func _apply_gravity(delta: float) -> void:
 ## Step 4: the body moves; `_before`, `_actual` and `_moving` tell step 6
 ## what the move did.
 func _move(delta: float) -> void:
-	# A cliff's rail holds the body only from below: it drops from every edge.
-	velocity = CliffRails.hold(self,velocity,delta)
-	var horizontal := Vector3(velocity.x,0.0,velocity.z)
 	_before = global_position
-	move_and_slide()
-	steps.update_wedged()
-	steps.update(horizontal*delta,delta)
+	var kept := false
+	if unstuck.hopping():
+		# A caught body hops out along its arc instead of moving itself.
+		unstuck.fly(delta)
+	else:
+		velocity = steps.rails(velocity,delta)
+		var horizontal := Vector3(velocity.x,0.0,velocity.z)
+		move_and_slide()
+		kept = steps.keep_travel(_before,horizontal*delta)
+		steps.update_bridged()
+		steps.update_wedged()
+		steps.update(horizontal*delta,delta)
+		unstuck.watch(_before,delta)
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	position.z = clampf(position.z, bounds.z, bounds.w)
 	if position.y < float(TerrainEdits.MIN_HEIGHT)*TerrainEdits.STEP_METRES-FALL_GUARD_METRES:
 		position = safe_spawn
 		velocity = Vector3.ZERO
 		fall_watch.forget()
-	_actual = get_real_velocity()
+	_actual = (global_position-_before)/delta if kept or unstuck.hopping() else get_real_velocity()
 	_moving = Vector2(_actual.x,_actual.z).length_squared()>0.01
 
 ## Step 6: who owns the sprite this tick.

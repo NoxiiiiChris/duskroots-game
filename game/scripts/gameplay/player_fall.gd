@@ -24,9 +24,15 @@ func _init(owner: CharacterBody3D) -> void:
 	player = owner
 
 ## The body was moved by something other than its own motion (a respawn, a
-## ladder, a bed, the streaming guard): its time in the air does not count.
+## ladder, a bed, the streaming guard, a passage): its time in the air does
+## not count, nor its stand over a gap (PlayerStep) or a rescue hop it was in
+## (PlayerUnstuck).
 func forget() -> void:
 	_top = NAN
+	player.bridged = false
+	player.support_y = NAN
+	if player.unstuck!=null: player.unstuck.reset()
+
 
 ## Called every physics frame after the body has moved.
 func watch() -> void:
