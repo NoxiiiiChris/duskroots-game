@@ -98,8 +98,10 @@ Keeper, Terraria, Rust and Garry's Mod, with little text. For the mode Bauen it
 supersedes the layers and the right-click layer switch of §4.2, the templates
 and the lasso of §4.1, the row "building as a whole is reworked the way Graben
 works" of 2026-10-09 and the first concept's grammar of the same morning. Fight,
-magic and binding keep §4.2. Built in A4.8 part 8; the house kit is the phase
-A4.85 (base and housing §7.3).
+magic and binding keep §4.2. Built in A4.8 part 8 (build-rework.md §3:
+packages 1 to 5c and 7 are built; the input, the band and the previews,
+package 6, wait until spells v1 and the ults are in `main`); the house kit is
+the phase A4.85 (base and housing §7.3).
 
 | Topic | Decision |
 |---|---|

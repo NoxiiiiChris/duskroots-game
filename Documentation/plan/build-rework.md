@@ -1,4 +1,4 @@
-# Build rework (A4.8 part 8): technical design (DRAFT before the build)
+# Build rework (A4.8 part 8): technical design and what is built
 
 Draft of 2026-10-18 (build rework session local_a89dac83), on the user's word
 of that day: preparatory work without game code while the cave waters are
@@ -6,14 +6,16 @@ built ("Nur Vorarbeiten ohne Code"). The binding decisions are the user's of
 2026-10-17: [rift-tool.md §4.3](rift-tool.md) and the roadmap's A4.8 decision
 "Global build rework". The house kit (phase A4.85,
 [base-and-housing.md §7.3](base-and-housing.md)) appears here only where part
-8 must leave room for it. Nothing here is built; game code starts after the
-cave waters are in `main`.
+8 must leave room for it. Packages 1 to 5c and 7 are built on
+`feature/a48-build-rework` (2026-10-20 to 2026-10-24, §3; not merged into
+`main`); package 6 waits until spells v1 and the ults are in `main`.
 
 Labels: **READ** (from the code at `fbbc63d3a`, with anchors under
 `game/scripts/`), **PROPOSED** (this design), **DECIDED** (the user's answers
-of 2026-10-18 to its open points, §6). The inventory behind it is two
-explorer reads of 2026-10-18, checked against the code by the orchestrator;
-Codex's control read (§5) changed §2 and §3.
+of 2026-10-18 to its open points, §6), **BUILT** (as the packages made it,
+§3; where a built section names no change, the design held). The inventory
+behind it is two explorer reads of 2026-10-18, checked against the code by
+the orchestrator; Codex's control read (§5) changed §2 and §3.
 
 ## 1. Where building stands (READ)
 
@@ -149,6 +151,12 @@ Codex's control read (§5) changed §2 and §3.
 Over the ~600-line rule: `structure_authority.gd` 657,
 `terrain_edit_authority.gd` 608. At the edge: `rift_tool.gd` 597,
 `presentation/mode_wheel_hud.gd` 592, `generated_world.gd` 591.
+
+BUILT: package 1 moved piece placement into `StructurePieceOps` and the column
+materials into `TerrainMatter` (485 and 478 lines on 2026-10-24).
+`generated_world.gd` is at 606 since package 5c (the structures' admission,
+§2.9), a due split; `rift_tool.gd` and `mode_wheel_hud.gd` are split with
+package 6.
 
 ## 2. The design (PROPOSED)
 
@@ -369,6 +377,37 @@ above any of their columns). Flat plates and blocks stay allowed (user).
   COLOR) and ties the blocks to the terrain shaders the A8.5 look work is
   changing.
 
+BUILT (packages 5a to 5c, 2026-10-21 to 2026-10-24, looks approved by the
+user 2026-10-23; changed by the user's word of 2026-10-21 that nothing hides
+the player on a see-through raster):
+
+- `dr_world_structure.gdshaderinc` keeps the StandardMaterial3D look (pattern
+  or pack tile on box UVs, tint, the natural plates' scale) in three forms
+  (lit, glass, unshaded); `StructureLooks.material` gives one ShaderMaterial
+  per key through `TerrainCastShaders` (the twins with a cut, both forms in
+  the warm-up), and the structure entries left `GeneratedLooks`. The shader
+  discards for the cave view, the depth and tunnel views and the Riss-Sog;
+  the lit forms take the memory grey.
+- No see-through raster (user 2026-10-21): the depth view and the tunnel
+  window (5.5 m round the feet) hide with a hard edge and the cellar's half
+  raster is gone; the Riss-Sog's raster and the memory's stepped rim stay.
+  `DepthCutaway.band_hides` is the one CPU form of both views (the tool's
+  rays, `CutawayPieces`).
+- A cellar is cut like a room (`StructureCutaway`): over the ground in front
+  of it out to `cellar_reach` (the view ray from its floor, at most the depth
+  view's 16 m), with caps and its doors clipped. The caps follow the ground
+  with its hollows (`caps_in` over `BuildSpace.ground_runs`), lie in each
+  chunk's root (`CutCaps`, §2.9) and are rebuilt with a terrain swap under the
+  cut (`ground_swapped`, from `TerrainRebuilds`' swap job).
+- Every piece keeps its collision in a cut (`StructurePieces._collide` before
+  the cut is asked; doors and windows keep their own paths): a view never
+  changes what bodies meet.
+- Rift cores, matter echoes and a plot's pylons follow `CutawayPieces`; cave
+  finds (the lit world piece shader) and built furniture (the prop sprite
+  shader) take the memory grey.
+- Tests: `test_build_looks.gd`, `test_structure_cutaway.gd`,
+  `test_cave_view_leftovers.gd`; review tool `capture_build_looks.gd`.
+
 ### 2.9 Looks, collision and jobs
 
 - Full and half blocks go through `PlateLook` as plates do, merged per chunk
@@ -387,6 +426,42 @@ above any of their columns). Flat plates and blocks stay allowed (user).
   stages, because `WorldJobs` checks its budget only between calls
   (`world/world_jobs.gd:68`); a chunk's new visuals and collision swap in
   together.
+
+BUILT (package 3, 2026-10-20; package 5c, 2026-10-24):
+
+- Shapes: a stair step is drawn and collides as two boxes, a slope as a wedge
+  (its faces wound as Godot's front faces) colliding as a convex hull
+  (`StructureBoxes.face`, `collide_hull`); both stay out of the slab rows and
+  out of their neighbours' cover.
+- A structure chunk is built off the tree item by item (`StructureChunkBuild`:
+  the plates, one collision row, one piece, one light cluster, one row of the
+  cut's caps, one surface per step), each step until `SLICE_USEC`, a third of
+  `WorldJobs.FRAME_BUDGET_USEC`. Its new root (looks, bodies, caps in
+  `CutCaps`, lights) swaps in whole, and the old root leaves the tree in the
+  same call. `StructurePresenter` requests a build for first residency, an
+  edit, a door's swing, a reload and a cut change through
+  `world.queue_job("structures", key, …)`; a continuation goes first, a newer
+  request discards a build on its way, an eviction frees it.
+- Residency waits for the structures: `StructurePresenter.admit` runs in
+  `GeneratedWorld`'s visual job right after the terrain's body is staged,
+  `_settled_chunk` holds the collision check back while the chunk's build is
+  on its way (so `chunk_resident` comes after its structures), and `_detach`
+  calls `evicted`.
+- A new cut swaps all its chunks and its shader globals in one job
+  (`rebuild_together`; `set_room(room, at_once)` swaps at once when the world
+  leaves the screen): the screen never shows half a cut. `cancel_together`
+  re-requests the builds a cancelled batch parked.
+- An edit rebuilds the chunks within `LOOK_REACH` (`MAX_OVERHANG + 2` columns)
+  of its touched columns, an undo's whole chunks with the ring round them
+  (`StructureLayer.touched_chunks` went); `rebuild_all` requests every
+  resident chunk, so a reload also reaches a chunk that had no root.
+- A door's build waits while the door swings (`held`) and completes when the
+  swing's timer ends; a terrain swap under a shown cut rebuilds that chunk's
+  caps in the call (`recap`, to the cut the root was built to).
+- Lamps built off the tree stay in the light list; `lights_moved` picks the
+  eight nearest again at a swap.
+- Tests: `test_structure_chunks.gd`, `test_structure_cutaway.gd`,
+  `test_build_shapes.gd`.
 
 ### 2.10 Input and the band
 
@@ -459,6 +534,49 @@ hip roofs leave the band with part 8 (§6.1).
   base-and-housing.md §7.2 row "Lights", and the effect light budget), read
   on the renderer before the merge (user).
 
+BUILT (package 7, 2026-10-24, `19c60ab3a`; committed without a Codex verdict
+on the user's word, Codex reads it afterwards):
+
+- `MaterialRegistry` appends the four after `whirl_core_star`, buildable, with
+  their fusion recipes; their names in `ui.json`.
+- Looks (approved by the user on the close-up 2026-10-23): `MaterialLooks`
+  palettes and 16 px patterns, copper plates with verdigris seams, riveted
+  iron with rust, polished silver with a shine, dark stone with violet veins.
+- The veins glow and pulse in hard steps (user 2026-10-23):
+  `MaterialLooks.GLOWS` and `glow_mask` (the pattern's accent pixels), the lit
+  structure shader's `glow_mask` and `glow` (zero for every other material, so
+  no new shader variant), `StructureLooks.pulse` six steps three times a
+  second, driven by the presenter once a frame from the clock.
+- The light: `StructureChunkBuild` lights each cluster of touching Dämmerstein
+  blocks with one unshadowed OmniLight in the veins' colour 0.5 m over its top
+  (a stage of the build), through `StructurePieces.add_light` (the lamps' path
+  too), pulsing with the glow inside the eight-nearest budget; approved by the
+  user on the renderer in the cave capture (2026-10-24).
+- After Codex's read of the package (2026-10-24, follow-up `deda0cef5`): a block
+  lights over the steps the home's cut leaves drawn (`PlateLook.drawn_steps`:
+  a stair step or a slope cut through stays dark, a block cut through lights
+  at the cut), and a cluster grows `GlowClusters.GROW_BLOCKS` blocks per item
+  of the build's step, its blocks indexed by step so a tall column costs no
+  more per block. A cluster across a chunk border is lit, and is a light
+  island, once per chunk part (user 2026-10-24: the parts of a large build
+  each light for themselves, at the cost of a light slot per extra part).
+- Each cluster is also a light island like a lamp (user 2026-10-24, in the
+  follow-up `deda0cef5`): `StructureAuthority.light_islands` takes one per
+  cluster within a chunk at `LIGHT_RADIUS` (hostile mobs keep 4 m away, the
+  cold does not reach it), worked out again only when the chunk's plates
+  change. `GlowClusters` grows the clusters for both, the light and the
+  island; `MaterialRegistry.LIGHT_CASTING` names the materials that cast
+  light (their look's glow strength stays `MaterialLooks.GLOWS`).
+- Icons (`duskroot-icons`): `mat_copper_block`, `mat_iron_block`,
+  `mat_silver_block`, `mat_dusk_stone` from sheets M6 and M7, picked and
+  approved by the user; masters and runtime atlas v6 (ability-icons.md §9).
+- The place sounds wait for the phase end's audio check.
+- Tests: `test_ore_blocks.gd` (indices, recipes and unique pairs, names, a
+  build round trip with the matter back, glow mask and pulse, one light and
+  one light island per cluster, the home's cut, a large cluster over several
+  items, a chunk border); review tool `capture_build_looks.gd` (the surface row, the
+  close-up `surface_ores`, a Dämmerstein pillar in the cave).
+
 ### 2.14 Multiplayer
 
 Intents carry anchors and cells; the authority re-derives occupancy, support,
@@ -496,6 +614,25 @@ records next to their presentation (Codex 2026-10-18, 17).
    Tests: unique recipe pairs, buildable round trip.
 
 Then the docs in one pass and the phase end's audio check.
+
+BUILT on `feature/a48-build-rework`, each with its tests in the suite and a
+Codex gate pass unless named (the user's order of 2026-10-23: 7 before 6, and
+6 only once `feature/spells-v1` and `feature/spells-ults` are in `main`, since
+both change `rift_tool.gd`, `rift_tool_wheel.gd`, `mode_wheel.gd` and
+`mode_wheel_hud.gd`):
+
+| Package | Commit | What it made |
+|---|---|---|
+| 1 Splits | `386f0a6be` | `StructurePieceOps`, `TerrainMatter` (static, no behaviour change); `rift_tool.gd` waits for 6 |
+| 2 Space and undo | `b4c7223eb` | `BuildSpace` (ground minus hollows plus plates and solid pieces, a prospective view); `WorldUndo` checks the state a step leaves; pieces never reach into rock, stairs and ladders never climb through a tunnel's ceiling |
+| 3 Shapes | `1111422c6` | stair step and slope in two flag fields, codec version 3 reading 1 to 3 with frozen masks (§2.9 BUILT) |
+| 4 Authority | `34bd5abce` | plates in air, support through the occupancy query, hollow targets that name their ceiling (niche, floor lowered, ceiling raised), plot protection per column (`guarded`), no hollow under a solid piece (`bears`), rooms under tunnel rock |
+| 5a Looks and memory | `0bef1dc9d` | the structure shaders (§2.8 BUILT) |
+| – No see-through raster | `a5af58c91`, `5ad844644` | the user's word of 2026-10-21 (§2.8 BUILT); committed without a Codex verdict on the user's word, Codex's two blockers fixed in the follow-up |
+| 5b Pieces and finds | `51f332566` | cores, echoes and pylons follow the cuts; finds and furniture take the memory grey |
+| 5c Jobs | `9e6455110` | structure chunks through `WorldJobs` (§2.9 BUILT) |
+| 7 Ores | `19c60ab3a`, `deda0cef5` | §2.13 BUILT; committed without a Codex verdict on the user's word, Codex's three majors and a minor fixed in the follow-up (Codex pass), the Dämmerstein a light island |
+| 6 Input, band, previews | – | waits (above) |
 
 ## 4. Risks and what must hold
 
