@@ -102,10 +102,11 @@ func _judge(candidate: Dictionary, water: Dictionary, place: String, shore: bool
 			check(water.kind=="lake" and not water.frozen,place+": stands under open water of a lake or river")
 	if water.frozen:
 		check(candidate.habitat==WorldWaterPlants.BANK and water.biome==WorldWaterPlants.FROZEN_BIOME,place+": frozen water carries the snow's bank plants only")
-	# How the water moves it: the swell under water, the current in running water, else the wind.
+	# How the water moves it: the swell under water, the current in running
+	# water, the surface waves in still open water (W0), else the wind.
 	var motion := WorldWaterPlants.motion_of(candidate)
-	var running: bool = depth>0.0 and not water.still and not water.frozen
-	var wanted := WorldWaterPlants.SWELL if candidate.habitat==WorldWaterPlants.BED else (WorldWaterPlants.FLOW if running else "")
+	var open: bool = depth>0.0 and not water.frozen
+	var wanted := WorldWaterPlants.SWELL if candidate.habitat==WorldWaterPlants.BED else ("" if not open else (WorldWaterPlants.WAVES if water.still else WorldWaterPlants.FLOW))
 	check(motion==wanted,place+": moved by '%s'" % wanted)
 
 ## A pond's floating leaves lie wholly on its water and clear of each

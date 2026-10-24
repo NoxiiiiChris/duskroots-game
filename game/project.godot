@@ -116,6 +116,14 @@ cave_memory_glow={
 "type": "float",
 "value": 0.0
 }
+liquid_waves={
+"type": "sampler2D",
+"value": ""
+}
+liquid_waves_now={
+"type": "float",
+"value": 0.0
+}
 terrain_edge_heights={
 "type": "sampler2D",
 "value": ""

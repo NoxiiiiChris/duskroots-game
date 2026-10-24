@@ -564,6 +564,10 @@ static func _edge(at: Vector2i, side: String) -> Array:
 		"w": return [nw,Vector2(nw.x,se.y)]
 	return [Vector2(se.x,nw.y),se]
 
+## The height (m) a pond's or puddle's decal is drawn at: its water's surface.
+static func pool_surface(pool: Dictionary) -> float:
+	return float(pool.level)*STEP_METRES+POOL_SURFACE_METRES
+
 ## Flat decal for a pond or puddle; the shader cuts the rounded outline.
 static func _pool(pool: Dictionary, index: int) -> MeshInstance3D:
 	var plane := PlaneMesh.new()
@@ -575,7 +579,7 @@ static func _pool(pool: Dictionary, index: int) -> MeshInstance3D:
 	var look := str(pool.get("look",""))
 	instance.material_override = pool_material("water",look if look in ["murky","frozen"] else "")
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	instance.position = Vector3(float(pool.x),float(pool.level)*STEP_METRES+POOL_SURFACE_METRES,float(pool.z))
+	instance.position = Vector3(float(pool.x),pool_surface(pool),float(pool.z))
 	instance.set_instance_shader_parameter("pool_center",Vector2(float(pool.x),float(pool.z)))
 	instance.set_instance_shader_parameter("pool_radius",float(pool.radius))
 	instance.set_instance_shader_parameter("pool_phase",pool.phase)

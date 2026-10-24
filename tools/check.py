@@ -305,6 +305,9 @@ commands = [
     # Water plants (2026-10-08): the scatter's water layer on the natural
     # terrain (determinism, habitats, depth ranges, special and frozen water).
     ('water-plant-tests', ['--headless', '--script', 'res://tests/test_water_plants.gd']),
+    # Reactive water (W0, 2026-10-24): the wave sources' slots and layout,
+    # rings while standing, waterlines, and the water shaders compiling.
+    ('liquid-ripple-tests', ['--headless', '--script', 'res://tests/test_liquid_ripples.gd']),
     # Props answer passing bodies (2026-10-08): who is touched and how, soft
     # bushes, the touched props round a body, the shader's shake slots.
     ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),

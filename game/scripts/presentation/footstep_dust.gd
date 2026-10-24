@@ -5,9 +5,9 @@ extends Node
 ## Player's ActorFeet since the locomotion rework 2026-10-02): watches the
 ## player from outside (position, velocity, floor contact, gait) and reports
 ## each landing to Footfalls, a stroke every so far while swimming (no foot
-## touches ground there), a ring now and then while standing in water and
-## the splash of wading from dry ground into water. Gaits come from
-## Player.gait.
+## touches ground there), the idle sound of staying on the spot in water
+## (its ring is LiquidWake's, for every body, since W0 2026-10-24) and the
+## splash of wading from dry ground into water. Gaits come from Player.gait.
 
 ## Way between two strokes of a gait without footfalls (m; Player.NO_FEET_GAITS).
 const STROKE := 0.62
@@ -19,10 +19,8 @@ const LAND_STEP_DB := 4.0
 ## A jump in position larger than this is a teleport (spawn, respawn), not a fall.
 const TELEPORT_M := 2.0
 const SPLASH_COOLDOWN_S := 1.0
-## Rings now and then while standing in water, and the sound of staying on
-## the spot in a gait.
-const RIPPLE_IDLE_SECONDS := 1.1
-const RIPPLE_IDLE_SCALE := 0.6
+## The sound of staying on the spot in a gait, now and then.
+const IDLE_SOUND_SECONDS := 1.1
 const GAIT_IDLE_SOUNDS := {"swim":&"sfx_step_tread"}
 
 var app: Node
@@ -33,7 +31,7 @@ var _last := Vector3.INF
 var _air_time := 0.0
 var _in_water := false
 var _splash_wait := 0.0
-var _ripple_wait := 0.0
+var _idle_wait := 0.0
 
 static func create(owner_app: Node, falls: Footfalls) -> FootstepDust:
 	var dust := FootstepDust.new()
@@ -59,7 +57,7 @@ func _physics_process(delta: float) -> void:
 	var flat := Vector2(feet.x-_last.x,feet.z-_last.z)
 	_last = feet
 	var speed := Vector2(player.velocity.x,player.velocity.z).length()
-	if gait in Footfalls.WATER_GAITS and speed<MIN_SPEED: _idle_ripples(gait,feet,delta)
+	if gait in Footfalls.WATER_GAITS and speed<MIN_SPEED: _idle_sound(gait,feet,delta)
 	if not gait in player.NO_FEET_GAITS or speed<MIN_SPEED or flat.length()>1.0: return
 	_travel += flat.length()
 	if _travel<STROKE: return
@@ -69,11 +67,10 @@ func _physics_process(delta: float) -> void:
 	var side := along.cross(Vector3.UP)*(SIDE_OFFSET if _left else -SIDE_OFFSET)
 	footfalls.land(feet+side,1.0,0.0,along,0.0,1.0,gait)
 
-func _idle_ripples(gait: String, feet: Vector3, delta: float) -> void:
-	_ripple_wait -= delta
-	if _ripple_wait>0.0: return
-	_ripple_wait = RIPPLE_IDLE_SECONDS
-	footfalls.ripple(feet,RIPPLE_IDLE_SCALE)
+func _idle_sound(gait: String, feet: Vector3, delta: float) -> void:
+	_idle_wait -= delta
+	if _idle_wait>0.0: return
+	_idle_wait = IDLE_SOUND_SECONDS
 	if GAIT_IDLE_SOUNDS.has(gait) and app.audio!=null: app.audio.play(GAIT_IDLE_SOUNDS[gait],feet)
 
 ## Wading from dry ground into water splashes once.

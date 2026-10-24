@@ -571,7 +571,10 @@ The liquid shaders (`terrain_water_fill.gdshaderinc`) move each place
 along an eased curve between `t_wet` and `t_full`; texture filtering
 gives a sloped surface between columns; foam rides the rising places.
 Source places emit splash grains through `PixelParticles` while their
-inflow runs. Per frame only the clock advances.
+inflow runs. Per frame only the clock advances. The front's and the
+inlet's surface unrest goes through the reactive water's wave field (W0,
+`LiquidWake.wave`, `LiquidRipples`; world.md "Reactive water"): rings from
+there, no surface unrest of its own.
 
 **Fill or drain is decided per place from the shown start and the new
 target**, not from the model's before and after: water that the model
