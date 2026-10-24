@@ -4,8 +4,9 @@ extends SceneTree
 ## the structure shaders (dr_world_structure.gdshaderinc), for the user's
 ## review of the look.
 ##   --stage=surface  surface_blocks (a wall, a tower, glass, a stair step,
-##                    a slope, a half block and a row of materials on open
-##                    land at noon: the look as before), surface_sog (the
+##                    a slope, a half block, a row of materials and the four
+##                    ore blocks on open land at noon), surface_ores (the
+##                    ore blocks close up), surface_sog (the
 ##                    Riss-Sog's raster closing round the figure, set as
 ##                    WorldSpaces sets it), surface_tunnel (a tunnel dug
 ##                    under the land with blocks in it, opened by a pit at
@@ -13,7 +14,8 @@ extends SceneTree
 ##                    game's own tunnel view through the land and the tower
 ##                    over it)
 ##   --stage=cave     cave_blocks (blocks in a corridor dug from a cave's
-##                    first hall, the figure beside them: the cave cut 1.5 m
+##                    first hall, a Dämmerstein pillar glowing and lighting
+##                    among them, the figure beside them: the cave cut 1.5 m
 ##                    over its floor), cave_memory (the figure back in the
 ##                    hall, out of its light's reach: the blocks in the
 ##                    remembered grey)
@@ -42,6 +44,10 @@ const DIRS: Array[Vector2i] = [Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector
 ## The camera's size for the shots, and for the shot from the hall.
 const ZOOM := 11.0
 const FAR_ZOOM := 14.0
+## The ore blocks' close-up: the camera's size and the figure's row (columns
+## from the site's back edge, in front of the ore blocks).
+const ORE_ZOOM := 5.0
+const ORE_STAND := 8
 ## A block is a plate two steps thick, a half block one (build-rework.md §2.3).
 const BLOCK := 2
 const HALF := 1
@@ -152,8 +158,18 @@ func _surface() -> void:
 	await _layer([site+Vector2i(0,3)],"cobblestone",HALF)
 	var row := ["stone","cobblestone","dark_planks","birch_planks","sandstone","crystal_stone","basalt","brick","ice"]
 	for index in range(row.size()): await _layer([site+Vector2i(index,6)],str(row[index]),BLOCK)
+	# The ore blocks (package 7), two high behind the row.
+	var ores := ["copper_block","iron_block","silver_block","dusk_stone"]
+	for index in range(ores.size()): await _stack([site+Vector2i(1+index*2,5)],str(ores[index]),2)
 	await _settle()
 	await _shoot("blocks")
+	# The ore blocks close up, the figure in front of them.
+	var near := site+Vector2i(4,ORE_STAND)
+	await _stand(near,world.authority.height(near))
+	app.zoom_target = ORE_ZOOM
+	await _shoot("ores")
+	app.zoom_target = ZOOM
+	await _stand(stand,world.authority.height(stand))
 	var at: Vector3 = app.player.position
 	CutawayGlobals.put(CutawayGlobals.RIFT_SOG,Vector4(at.x,at.z,SOG_REACH,WorldSpaces.SOG_BAND))
 	await _shoot("sog")
@@ -296,6 +312,8 @@ func _cave() -> void:
 	await _stack([blocks+across],"glass",1,level)
 	await _shaped(blocks+across*2,"stone",StructureLayer.SHAPE_STAIR,0,level)
 	await _shaped(blocks+across*2+dir,"cobblestone",StructureLayer.SHAPE_SLOPE,1,level)
+	# A pillar of Dämmerstein, two high: its veins glow and light (package 7).
+	await _stack([blocks+dir*2],"dusk_stone",2,level)
 	await _settle()
 	await _shoot("blocks")
 	var lamp := _lamp(_on_floor(blocks-dir,level))

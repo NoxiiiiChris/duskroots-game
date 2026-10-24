@@ -12,7 +12,7 @@ extends RefCounted
 ## material, which keeps its own colours, to the first. A missing index, atlas
 ## or icon fails closed: null.
 
-const FOLDER := "res://assets/runtime/ui/ability_icons/v5/"
+const FOLDER := "res://assets/runtime/ui/ability_icons/v6/"
 const INDEX_FILE := "index.json"
 const ATLAS_FILE := "ability_icons.png"
 ## The colour of a player without an element, and of an unknown one.

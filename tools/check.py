@@ -317,6 +317,9 @@ commands = [
     # the tree and swapped in whole, walkable only once in, a cut's chunks
     # and globals in one frame, an edit's reach, builds held while doors swing.
     ('structure-chunk-tests', ['--headless', '--script', 'res://tests/test_structure_chunks.gd']),
+    # The ore blocks (package 7): appended materials, 2 -> 1 recipes, names,
+    # a build round trip, the Dämmerstein's glowing veins and their lights.
+    ('ore-block-tests', ['--headless', '--script', 'res://tests/test_ore_blocks.gd']),
     # A4.8 underground water and lava: the water model walks the tunnels'
     # hollows (joins by air, a lake's and a stream's water in a corridor, a
     # dip and a bump, sealed tunnels dry, either order equals a reload), the

@@ -462,7 +462,8 @@ func _process(delta: float) -> void:
 		elif node.has_node("Orbit"): (node.get_node("Orbit") as Node3D).rotation.y = float(frame%18)*TAU/18.0
 	_update_lines()
 	_update_preview()
-	piece_view.update_lights(delta)
+	# The glowing blocks pulse in hard steps; their lights with them.
+	piece_view.update_lights(delta,StructureLooks.pulse(float(Time.get_ticks_msec())/1000.0))
 
 var _preview_key := ""
 func _update_preview() -> void:

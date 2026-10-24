@@ -2,9 +2,10 @@ class_name StructureChunkBuild
 extends RefCounted
 ## One structure chunk built in bounded steps through the world's jobs (A4.8
 ## part 8, build-rework.md §2.9, performance rule 7): its plates, its pieces,
-## the cut's caps over its columns and its merged meshes' surfaces go one by
-## one into a root outside the tree, each step until its slice of the frame
-## is spent (one item at least), and the finished root comes in whole
+## the lights of its glowing blocks (a cluster a step), the cut's caps over
+## its columns and its merged meshes' surfaces go one by one into a root
+## outside the tree, each step until its slice of the frame is spent (one
+## item at least), and the finished root comes in whole
 ## (StructurePresenter._swap): its visuals and its collision together. What
 ## it builds from is taken when it is asked for: an edit of the chunk asks
 ## for a new build, which discards this one.
@@ -16,6 +17,10 @@ const SLICE_USEC := WorldJobs.FRAME_BUDGET_USEC/3
 const CAPS_NODE := "CutCaps"
 ## A chunk's root keeps the cut it was built to (its caps follow that cut).
 const CUT_META := &"cut"
+## A glowing cluster's light stands this far over its top (m).
+const GLOW_LIGHT_LIFT := 0.5
+## A column and its four neighbours, where a glowing cluster grows.
+const CLUSTER_COLUMNS: Array[Vector2i] = [Vector2i.ZERO,Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
 
 ## Builds that swap in together, then `apply` (a new cut: its chunks and its
 ## shader globals change in one frame). A build holds its batch, the batch
@@ -30,7 +35,7 @@ class Batch:
 	## False once it swapped in or a newer cut closed it.
 	var open := true
 
-enum Stage {PLATES, ROWS, PIECES, CAPS, SURFACES, DONE}
+enum Stage {PLATES, ROWS, PIECES, LIGHTS, CAPS, SURFACES, DONE}
 
 var view: StructurePresenter
 var chunk: Vector2i
@@ -50,6 +55,10 @@ var _rows := PlateLook.Pass.new()
 var _row_order: Array = []
 var _plates: Dictionary
 var _order: Array
+## Its glowing blocks not lit yet (MaterialLooks.GLOWS): key -> true, and by
+## column (Vector2i -> Array of keys).
+var _glowing := {}
+var _glow_columns := {}
 var _pieces: Array[Dictionary]
 ## The cut its caps follow and the columns they may stand on ([first, last]).
 var _cut: Dictionary
@@ -126,7 +135,14 @@ func _advance() -> void:
 				return
 			var at: Vector3i = _order[_cursor]
 			_cursor += 1
-			if _plates.has(at): view.plate_look.plate(_rows,_boxes,_body,at,_plates[at],layer)
+			if not _plates.has(at): return
+			view.plate_look.plate(_rows,_boxes,_body,at,_plates[at],layer)
+			# A glowing block the home's cut leaves (partly) drawn lights.
+			if MaterialLooks.GLOWS.has(MaterialRegistry.id_of((_plates[at] as Vector4i).x)) and view.cutaway.cut_top(Vector2i(at.x,at.z))>at.y:
+				_glowing[at] = true
+				var column := Vector2i(at.x,at.z)
+				if not _glow_columns.has(column): _glow_columns[column] = []
+				(_glow_columns[column] as Array).append(at)
 		Stage.ROWS:
 			if _cursor>=_row_order.size():
 				_next(Stage.PIECES)
@@ -135,10 +151,15 @@ func _advance() -> void:
 			_cursor += 1
 		Stage.PIECES:
 			if _cursor>=_pieces.size():
-				_next(Stage.CAPS)
+				_next(Stage.LIGHTS)
 				return
 			view.piece_view.build(root,_solid,_boxes,_pieces[_cursor],layer)
 			_cursor += 1
+		Stage.LIGHTS:
+			if _glowing.is_empty():
+				_next(Stage.CAPS)
+				return
+			_light_cluster(_glowing.keys()[0])
 		Stage.CAPS:
 			if _span.is_empty() or _span[0].y+_cursor>_span[1].y:
 				_begin_surfaces()
@@ -155,6 +176,38 @@ func _advance() -> void:
 			_cursor += 1
 			if commit[0]: StructureCutaway.commit_cap(_caps,_cap_surfaces,commit[1])
 			else: _boxes.commit_into(_mesh,commit[1])
+
+## The glowing blocks of one material that touch `first` (stacked, or side by
+## side with overlapping steps) leave `_glowing` as one cluster, lit by one
+## pulsing light over its top in the material's accent colour (A4.8 part 8:
+## the Dämmerstein's veins, user 2026-10-23).
+func _light_cluster(first: Vector3i) -> void:
+	var material := (_plates[first] as Vector4i).x
+	var cluster: Array[Vector3i] = [first]
+	_glowing.erase(first)
+	var index := 0
+	var middle := Vector2.ZERO
+	var top := -2147483648
+	while index<cluster.size():
+		var at := cluster[index]
+		index += 1
+		var high := at.y+(_plates[at] as Vector4i).y
+		middle += Vector2(at.x+0.5,at.z+0.5)
+		top = maxi(top,high)
+		for offset: Vector2i in CLUSTER_COLUMNS:
+			for other: Vector3i in _glow_columns.get(Vector2i(at.x,at.z)+offset,[]):
+				if not _glowing.has(other) or (_plates[other] as Vector4i).x!=material: continue
+				var other_high := other.y+(_plates[other] as Vector4i).y
+				# Stacked blocks touch; side by side their steps overlap.
+				var meets := (other.y<=high and other_high>=at.y) if offset==Vector2i.ZERO else (other.y<high and other_high>at.y)
+				if not meets: continue
+				_glowing.erase(other)
+				cluster.append(other)
+	middle /= float(cluster.size())
+	var id := MaterialRegistry.id_of(material)
+	var colour: Color = (MaterialLooks.PALETTES[id] as Array)[3]
+	var position := Vector3(middle.x*TerrainEdits.COLUMN_METRES,float(top)*TerrainEdits.STEP_METRES+GLOW_LIGHT_LIFT,middle.y*TerrainEdits.COLUMN_METRES)
+	view.piece_view.add_light(root,position,colour,true)
 
 func _next(stage: Stage) -> void:
 	_stage = stage

@@ -190,6 +190,8 @@ const WARM_LIGHT := Color(1.0,0.72,0.42)
 ## Real lights at once (user 2026-09-28: the 8 nearest the player).
 const LIGHT_BUDGET := 8
 const LIGHT_RANGE := 5.0
+## A light that follows the glow's pulse (add_light).
+const PULSE_META := &"pulsing"
 var _light_nodes: Array[OmniLight3D] = []
 var _light_timer := 0.0
 
@@ -270,25 +272,34 @@ func _furniture_blocks(boxes: StructureBoxes, value: Dictionary, at: Callable, w
 static func _element_colour(element: String) -> Color:
 	return (RiftFx.STYLES.get(element,RiftFx.STYLES[""]) as Dictionary).mid
 
-## A real light for a lamp, lantern or crystal lamp; the budget below keeps
-## only the nearest LIGHT_BUDGET switched on.
+## A real light for a lamp, lantern or crystal lamp.
 func _light(root: Node3D, value: Dictionary, at: Callable) -> void:
+	var height := {"lamp":1.3,"lantern":1.5,"crystal_lamp":0.4}[str(value.kind)] as float
+	add_light(root,at.call(0.25,0.25,height),_element_colour(str(value.data.element)) if value.kind=="crystal_lamp" else WARM_LIGHT)
+
+## A real light in a chunk's root at `position`: a lamp's, or a cluster of
+## glowing blocks' (A4.8 part 8, the Dämmerstein: `pulsing` follows the glow's
+## steps, StructureLooks.pulse). The budget below keeps only the nearest
+## LIGHT_BUDGET switched on.
+func add_light(root: Node3D, position: Vector3, colour: Color, pulsing: bool = false) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.name = "Light"
-	var height := {"lamp":1.3,"lantern":1.5,"crystal_lamp":0.4}[str(value.kind)] as float
-	light.position = at.call(0.25,0.25,height)
-	light.light_color = _element_colour(str(value.data.element)) if value.kind=="crystal_lamp" else WARM_LIGHT
+	light.position = position
+	light.light_color = colour
 	light.omni_range = LIGHT_RANGE
 	light.omni_attenuation = 1.6
 	light.shadow_enabled = false
 	light.visible = false
+	if pulsing: light.set_meta(PULSE_META,true)
 	root.add_child(light)
 	_light_nodes.append(light)
 	_light_timer = 0.0
+	return light
 
 ## Switches on the LIGHT_BUDGET lights nearest the focus; their strength
-## follows the night (a faint glow by day).
-func update_lights(delta: float) -> void:
+## follows the night (a faint glow by day), a pulsing one's also the glow's
+## step (`share`, StructureLooks.pulse).
+func update_lights(delta: float, share: float = 1.0) -> void:
 	# Lights of rebuilt or evicted chunks are freed: drop them untyped first.
 	# Those of a chunk still being built wait outside the tree (A4.8 part 8).
 	var alive: Array[OmniLight3D] = []
@@ -300,7 +311,7 @@ func update_lights(delta: float) -> void:
 	_light_nodes = alive
 	_light_timer -= delta
 	var strength := lerpf(0.15,1.4,clampf(view.world.night_factor,0.0,1.0))
-	for node: OmniLight3D in shown: node.light_energy = strength
+	for node: OmniLight3D in shown: node.light_energy = strength*(share if node.has_meta(PULSE_META) else 1.0)
 	if _light_timer>0.0: return
 	_light_timer = 0.5
 	var focus: Vector3 = view.world.focus

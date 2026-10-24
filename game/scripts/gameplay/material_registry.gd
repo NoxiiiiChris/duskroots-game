@@ -29,17 +29,22 @@ const FUSION_RESULTS_PER_POOL := 75.0
 ## Hohlspinne's spider silk, ingredients too. The cave wardens (user
 ## 2026-10-16) append their Wirbelkern, one per element, in Entity's order
 ## (ElementalActor.DROP_CORE): ingredients whose use is decided later.
+## The build rework (A4.8 part 8, user 2026-10-18, build-rework.md §2.13)
+## appends a block per ore, buildable: the copper, iron and silver block
+## from two of their ore each, the Dämmerstein from Dämmererz and crystal
+## stone.
 const IDS := ["","earth","stone","sand","snow","wood","water","glass","clay","ice","brick",
 	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
 	"ember_stone","obsidian","essence","fibre","basalt","glimmer_shard","frost_down","sediment_core",
 	"copper","iron","silver","dusk_ore","glow_dust","spider_silk",
 	"whirl_core_nature","whirl_core_earth","whirl_core_water","whirl_core_flame","whirl_core_frost",
-	"whirl_core_sun","whirl_core_moon","whirl_core_star"]
+	"whirl_core_sun","whirl_core_moon","whirl_core_star",
+	"copper_block","iron_block","silver_block","dusk_stone"]
 ## Materials that can be built into terrain columns (water, essence and the
 ## fragment ingredients are ingredients).
 const BUILDABLE := ["earth","stone","sand","snow","wood","glass","clay","ice","brick",
 	"planks","birch_planks","dark_planks","cobblestone","stone_brick","sandstone","crystal_grass","crystal_stone",
-	"ember_stone","obsidian","basalt"]
+	"ember_stone","obsidian","basalt","copper_block","iron_block","silver_block","dusk_stone"]
 ## Every material the dissolving of natural ground can teach.
 const BASE := ["earth","stone","sand","snow","wood","water"]
 ## HUD/icon colours (placeholder until the material look is final).
@@ -53,7 +58,8 @@ const COLOURS := {"earth":Color("7e583a"),"stone":Color("8a8e96"),"sand":Color("
 	"dusk_ore":Color("8a5cd8"),"glow_dust":Color("faecbe"),"spider_silk":Color("e8dec4"),
 	"whirl_core_nature":Color("78c460"),"whirl_core_earth":Color("b08a5a"),"whirl_core_water":Color("4a9ad6"),
 	"whirl_core_flame":Color("e8704a"),"whirl_core_frost":Color("9ad6ec"),"whirl_core_sun":Color("f5bc45"),
-	"whirl_core_moon":Color("cfd0ea"),"whirl_core_star":Color("e6d2ff")}
+	"whirl_core_moon":Color("cfd0ea"),"whirl_core_star":Color("e6d2ff"),
+	"copper_block":Color("d07a40"),"iron_block":Color("6e7078"),"silver_block":Color("c6d0de"),"dusk_stone":Color("5a3e94")}
 const BIOME_MATERIAL := {"grass":"earth","grove":"earth","forest":"earth","swamp":"earth","magic":"earth",
 	"stone":"stone","desert":"sand","beach":"sand","snow":"snow","water":"sand","ice":"snow","ash":"basalt"}
 ## Natural ground keeps its biome material this many 0.25 m steps deep.
@@ -92,6 +98,11 @@ const RECIPES := {
 	"obsidian_glimmer":{"result":"obsidian","pair":["glimmer_shard","basalt"],"amounts":{"glimmer_shard":1,"basalt":4},"element":false,"yield":4},
 	"crystal_frost":{"result":"crystal_stone","pair":["frost_down","water"],"amounts":{"frost_down":1,"water":4},"element":false,"yield":4},
 	"sandstone_sediment":{"result":"sandstone","pair":["sediment_core","sand"],"amounts":{"sediment_core":1,"sand":4},"element":false,"yield":4},
+	# Ore blocks (A4.8 part 8, user 2026-10-18), all 2 -> 1.
+	"copper_block":{"result":"copper_block","pair":["copper","copper"],"amounts":{"copper":2},"element":false},
+	"iron_block":{"result":"iron_block","pair":["iron","iron"],"amounts":{"iron":2},"element":false},
+	"silver_block":{"result":"silver_block","pair":["silver","silver"],"amounts":{"silver":2},"element":false},
+	"dusk_stone":{"result":"dusk_stone","pair":["dusk_ore","crystal_stone"],"amounts":{"dusk_ore":1,"crystal_stone":1},"element":false},
 }
 ## Fragment mob drops (user 2026-09-29, "scarce"): their matter, DROP_AMOUNT
 ## units (inclusive range), and one ingredient with DROP_INGREDIENT_CHANCE.

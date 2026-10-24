@@ -22,6 +22,16 @@ const GLASS_SHADER := preload("res://art/shaders/world/dr_world_structure_glass.
 const FLAT_SHADER := preload("res://art/shaders/world/dr_world_structure_flat.gdshader")
 
 static var _materials := {}
+## The materials whose accent pixels glow (MaterialLooks.GLOWS): material ->
+## its glow at the pulse's full step.
+static var _glowing := {}
+## The pulse's step the glowing materials show.
+static var _pulse_step := 0
+
+## The Dämmerstein's glow pulses in hard steps (user 2026-10-23: "stufig
+## pulsierend"): the glow's share at each step, steps a second.
+const GLOW_PULSE := [0.6,0.75,0.9,1.0,0.9,0.75]
+const GLOW_PULSE_FPS := 3.0
 
 ## Stacked octagonal (or `sides`-gon) prisms: [[radius, bottom, top, colour], ...].
 static func prism_mesh(tiers: Array, sides: int = 8) -> ArrayMesh:
@@ -151,9 +161,23 @@ static func material(key: String) -> Material:
 		if MaterialLooks.OPACITY.has(id):
 			shader = GLASS_SHADER
 			result.set_shader_parameter(&"albedo",Color(1,1,1,float(MaterialLooks.OPACITY[id])))
+		elif MaterialLooks.GLOWS.has(id):
+			result.set_shader_parameter(&"glow_mask",MaterialLooks.glow_mask(id,parts[0]))
+			_glowing[result] = float(MaterialLooks.GLOWS[id])
+			result.set_shader_parameter(&"glow",float(_glowing[result])*float(GLOW_PULSE[_pulse_step]))
 	TerrainCastShaders.give(result,shader)
 	_materials[key] = result
 	return result
+
+## The pulse's step at `seconds` (GLOW_PULSE); the glowing materials take
+## it when it changes. Returns its share (the Dämmerstein's lights follow it).
+static func pulse(seconds: float) -> float:
+	var step := posmod(int(floorf(seconds*GLOW_PULSE_FPS)),GLOW_PULSE.size())
+	if step!=_pulse_step:
+		_pulse_step = step
+		for material: ShaderMaterial in _glowing:
+			material.set_shader_parameter(&"glow",float(_glowing[material])*float(GLOW_PULSE[step]))
+	return float(GLOW_PULSE[step])
 
 ## The built-terrain look of a material as a plain texture (pack tiles for
 ## stone/sand/snow/earth, the 16 px patterns for the rest).
