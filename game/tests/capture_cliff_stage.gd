@@ -132,6 +132,11 @@ func run() -> void:
 	var started := Time.get_ticks_msec()
 	var built := _build_terrain(stage,cells,edits,collision)
 	print("Cliff stage meshed in %d ms" % (Time.get_ticks_msec()-started))
+	# The foot shadow's heights (a world keeps them itself, TerrainEdgeHeights).
+	var levels := {}
+	for coord: Vector2i in built:
+		levels[coord] = TerrainEdgeHeights.levels_of(built[coord].pieces,PackedVector3Array(),Vector2(coord)*ChunkRuntimeCoordinator.CHUNK_METRES)
+	TerrainEdgeHeights.show(self,levels)
 	if verify: _verify(cells,edits,changed,built)
 	player = PlayerScript.new()
 	stage.add_child(player)
