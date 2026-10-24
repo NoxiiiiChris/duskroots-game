@@ -326,6 +326,9 @@ commands = [
     # The ground's shaders leave the cutaway out of the sun's shadow passes
     # and take their twins while a cut, a view or the raster is on.
     ('terrain-cast-shader-tests', ['--headless', '--script', 'res://tests/test_terrain_cast_shaders.gd']),
+    # The edge cues' view and level constants, the floors' levels per chunk
+    # and the wrapped height map the foot shadow reads (W3).
+    ('terrain-edge-cue-tests', ['--headless', '--script', 'res://tests/test_terrain_edge_cues.gd']),
     # The ground cover round the spawn of seed 1 stays tuft for tuft what it
     # was, however its build is moved (rays, workers, queueing).
     ('cover-fingerprint-tests', ['--headless', '--script', 'res://tests/test_cover_fingerprint.gd']),

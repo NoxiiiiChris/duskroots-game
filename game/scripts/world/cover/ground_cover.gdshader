@@ -5,6 +5,7 @@ render_mode cull_disabled;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
 #include "res://scripts/world/wind_gusts.gdshaderinc"
+#include "res://scripts/world/terrain_edge_cues.gdshaderinc"
 // Standing ground cover (user 2026-09-28): upright pixel tufts that
 // everything standing in the grass really stands in (depth-correct: tufts in
 // front of a foot cover it). Each instance is one tuft facing the screen,
@@ -169,6 +170,8 @@ void fragment() {
 	if (tip) tone *= tip_light;
 	if (gust > 0.5 && (tip || up > 0.6)) tone *= gust_light;
 	ALBEDO = tone * COLOR.rgb * shade;
+	// The ground's foot shadow and height tint at the tuft's root (W3).
+	ALBEDO *= edge_cue_foot_shadow(root.xz, root.y, FRAGCOORD.xy) * edge_cue_tint(root.y, CAMERA_POSITION_WORLD.y);
 	// A tuft is remembered with its ground (cave discovery).
 	EMISSION = cave_memory_emission(ALBEDO, root.xz, FRAGCOORD.xy);
 	if (tip && glowing > 0.5) {

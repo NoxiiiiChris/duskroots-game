@@ -4,6 +4,7 @@ shader_type spatial;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
 #include "res://scripts/world/terrain_ash_cracks.gdshaderinc"
+#include "res://scripts/world/terrain_edge_cues.gdshaderinc"
 // A continuous ground layer: thick snow, desert sand (user 2026-09-29:
 // natural snow, small hills, tracks that stay for a while and drift shut,
 // feet sink in). The mesh (GroundCoverLayer) lifts the ground by the
@@ -67,6 +68,9 @@ varying float baked;
 varying vec3 slope;
 // How far the layer is lowered round sinking actors (actor_cap, m).
 varying float capped;
+// The ground's height under the layer, taken before prints and sinking
+// actors lower it (the edge cues read the ground, W3).
+varying float ground_y;
 
 // The trail map texel under world texel w: remaining depth share (0..1).
 float print_at(vec2 w) {
@@ -91,6 +95,7 @@ float dent_at(vec2 p) {
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	depth = UV.x;
+	ground_y = world_pos.y - depth;
 	baked = COLOR.r;
 	slope = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float dent = min(dent_at(world_pos.xz), depth);
@@ -130,6 +135,8 @@ void fragment() {
 	float bias = actor_depth_bias(world_pos, view_yaw);
 	float shade = bias > 0.0 ? 1.0 : actor_shade(p, view_yaw);
 	ALBEDO = colour * tint * terrain_macro(ground) * step_shade * baked * shade * mix(vec3(1.0), dent_tint, step(0.5, fresh));
+	// The foot shadow and height tint of the ground under the layer (W3).
+	ALBEDO *= edge_cue_foot_shadow(ground, ground_y, FRAGCOORD.xy) * edge_cue_tint(ground_y, CAMERA_POSITION_WORLD.y);
 	if (debug_flat) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(1.0, 0.0, 1.0);
