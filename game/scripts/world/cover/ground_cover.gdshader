@@ -5,6 +5,7 @@ render_mode cull_disabled;
 #include "res://scripts/world/terrain_texel.gdshaderinc"
 #include "res://scripts/world/cover/ground_cover_actors.gdshaderinc"
 #include "res://scripts/world/wind_gusts.gdshaderinc"
+#include "res://scripts/world/terrain_edge_cues.gdshaderinc"
 #include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
 // Standing ground cover (user 2026-09-28): upright pixel tufts that
 // everything standing in the grass really stands in (depth-correct: tufts in
@@ -112,7 +113,7 @@ void vertex() {
 	float wave = 0.65 * sin(stepped * 1.3 + phase) + 0.35 * sin(stepped * 2.9 + phase * 1.7);
 	// A gust band passes: its front travels with the wind, its edge frayed
 	// by noise across it, so it never reads as a straight line.
-	vec2 along = normalize(gust_dir);
+	vec2 along = wind_along();
 	float fray = terrain_value_noise(vec2(dot(origin.xz, vec2(-along.y, along.x)), stepped * 0.3) / 3.0) * 0.35;
 	gust = wind_gust(origin.xz, stepped, fray) * min(wind_px, 1.0);
 	float with_wind = wind_side(right);
@@ -170,6 +171,8 @@ void fragment() {
 	if (tip) tone *= tip_light;
 	if (gust > 0.5 && (tip || up > 0.6)) tone *= gust_light;
 	ALBEDO = tone * COLOR.rgb * shade;
+	// The ground's foot shadow and height tint at the tuft's root (W3).
+	ALBEDO *= edge_cue_foot_shadow(root.xz, root.y, FRAGCOORD.xy) * edge_cue_tint(root.y, CAMERA_POSITION_WORLD.y);
 	// A tuft is remembered with its ground (cave discovery).
 	EMISSION = cave_memory_emission(ALBEDO, root.xz, FRAGCOORD.xy);
 	if (tip && glowing > 0.5) {

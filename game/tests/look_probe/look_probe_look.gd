@@ -37,13 +37,13 @@ const DEFAULTS := {
 	"figure_rim":0.6,"figure_rim_width":0.4,"figure_moon_rim":true,
 	"buffer":"today","render_step":"high","texel_k":3,"texel_m":1.0,
 	"outline":false,"outline_jump":0.35,"outline_darkness":0.45,"outline_thickness":1.0,"outline_inner":true,
-	# One shared wind (§16.3 item 7): its direction (ground x z; the game's
-	# own gust direction), strength (world_wind), the air's drift (m/s) and
-	# the gust bands (the game's own), the cat's paws on the water, the grass.
-	"wind":true,"wind_dir":Vector2(0.94,0.33),
+	# One shared wind (§16.3 item 7, WorldWind): its direction (ground x z),
+	# strength (world_wind), the air's drift (m/s) and the gust bands (the
+	# world's own), the cat's paws on the water, the grass.
+	"wind":true,"wind_dir":WorldWind.DIRECTION,
 	"wind_strength":{"day":1.0,"dusk":0.8,"night":0.6,"rain":1.6,"storm_day":2.6,"storm_night":2.6},
 	"wind_speed":{"day":3.0,"dusk":2.0,"night":1.5,"rain":4.0,"storm_day":9.0,"storm_night":9.0},
-	"gust_metres":11.0,"gust_speed":2.4,"gust_width":0.2,"gust_water":0.18,"grass":true,
+	"gust_metres":WorldWind.GUST_METRES,"gust_speed":WorldWind.GUST_SPEED,"gust_width":WorldWind.GUST_WIDTH,"gust_water":0.18,"grass":true,
 	# Clouds (§16.2 item 3): their cover, size (m a feature), height (m),
 	# the shadow's darkness and edge, the figure's share of it.
 	"clouds":true,"cloud_cover":{"day":0.45,"dusk":0.4,"night":0.0,"rain":0.85,"storm_day":0.95,"storm_night":0.95},

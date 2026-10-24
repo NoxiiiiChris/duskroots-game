@@ -1,6 +1,6 @@
 // Look probe (visual-finish.md §16.6 R2, §16.3 item 7, §16.5 W2/W3,
 // §16.11): what the open water shows of the sky and the wind. Off while
-// probe_sky.a and probe_gust.w are zero, so the water stays today's.
+// probe_sky.a and probe_paws are zero, so the water stays today's.
 //   * The sky mirror (R2): water is the window to a sky the iso camera never
 //     shows. The camera is orthographic, so every texel looks along the same
 //     reflected ray: the sky is a layer over the water, read where that ray
@@ -11,10 +11,12 @@
 //     texel's sky point along the view, so the mirror breaks into rows and
 //     the disc into a glitter path. A sheet lightning's flash lights the
 //     clouds (probe_sky_cloud.a).
-//   * Gusts (cat's paws): the shared wind's gust bands (wind_gusts.gdshaderinc,
-//     the bands that bend the grass) ruffle the water as they cross it:
-//     darker, with less mirror and a wider wobble.
+//   * Gusts (cat's paws): the world's one wind's gust bands (WorldWind
+//     through wind_gusts.gdshaderinc, the bands that bend the grass) ruffle
+//     the water as they cross it: darker, with less mirror and a wider
+//     wobble.
 // Set by LookProbeClouds and LookProbeWind:
+//   probe_paws: how much a gust darkens and ruffles the water (0: none).
 //   probe_sky: rgb the sky's colour in the mirror, a the mirror's share.
 //   probe_sky_cloud: rgb the clouds' colour, a a flash's brightness on them.
 //   probe_sky_disc: rgb the disc's colour, a its radius (m; 0 none).
@@ -26,6 +28,7 @@
 // terrain_water_surface.gdshaderinc and dr_probe_light.gdshaderinc.
 #include "res://scripts/world/wind_gusts.gdshaderinc"
 
+global uniform float probe_paws;
 global uniform vec4 probe_sky;
 global uniform vec4 probe_sky_cloud;
 global uniform vec4 probe_sky_disc;
@@ -72,16 +75,16 @@ vec3 dr_probe_sky(vec2 p, vec3 forward, vec2 away) {
 // texel shows (1 - share) of the water as it was and share of the sky.
 vec3 dr_probe_water(inout vec3 color, inout float alpha, vec2 at, float stepped, mat4 inv_view, float time) {
 	float gust = 0.0;
-	if (probe_gust.w > 0.0 && probe_wind.w > 0.0) {
+	if (probe_paws > 0.0) {
 		float stepped = floor(time * SKY_BEAT) / SKY_BEAT;
 		float fray = (terrain_value_noise(at * SKY_FRAY_SCALE) - 0.5) * SKY_FRAY;
 		// The band breaks into patches that travel with it (cat's paws).
-		vec2 along = probe_wind.xy * probe_gust.y * stepped;
+		vec2 along = wind_along() * world_gust.y * stepped;
 		float patch = smoothstep(SKY_PAW_EDGE.x, SKY_PAW_EDGE.y, terrain_value_noise((at - along) * SKY_PAW_SCALE));
 		gust = wind_gust(at, stepped, fray) * patch;
-		color *= 1.0 - probe_gust.w * gust;
+		color *= 1.0 - probe_paws * gust;
 	}
-	float share = probe_sky.a * (1.0 - gust * min(probe_gust.w * 2.0, 1.0));
+	float share = probe_sky.a * (1.0 - gust * min(probe_paws * 2.0, 1.0));
 	if (share <= 0.0) return vec3(0.0);
 	vec3 forward = -normalize(inv_view[2].xyz);
 	vec2 away = normalize(forward.xz + vec2(1e-5));

@@ -39,7 +39,6 @@ global uniform sampler2D light_mask : filter_linear, repeat_disable;
 // x, y: the mask's low corner on the ground (m); z, w: one over its size
 // (m); off while z is 0.
 global uniform vec4 light_mask_rect;
-#include "res://art/shaders/probe/dr_probe_wind.gdshaderinc"
 // Clouds: xy the field's drift now (m, added to a ground point), z its
 // features per metre, w the cover (0: no clouds, 1: overcast). Their
 // shadow: x how much a cloud takes of the sun or moon, y the edges'

@@ -89,7 +89,25 @@ The particle textures and the registry's particle entries are kept.
 7. **One shared wind** (global shader uniform: direction, strength, gusts)
    for props, particles, mist, cloud shadows and water, with visible gusts
    crossing the land. Replaces the unlinked wind concepts and the dead
-   `wind_strength`.
+   `wind_strength`. **Pulled forward as a foundation (user 2026-10-23),
+   picture unchanged:** `WorldWind` (`game/scripts/world/world_wind.gd`)
+   is the one source. `target(seed, minute, weather, in_cave)` is a pure
+   function of the authority's state, so every co-op client computes the
+   same wind and nothing about it is sent or saved; `follow()` eases the
+   shown wind (one unit per 4 s, a cave's still air at once); `publish()`
+   writes the global shader uniforms `world_wind_dir` (vec2, the direction
+   on the ground, normalised by the reader), `world_wind` (strength by
+   weather), `world_gust` (vec3: band spacing m, speed m/s, width share)
+   and `world_rain`, read through `wind_gusts.gdshaderinc` (`wind_along`,
+   `wind_gust`, `wind_side`); scripts read `DuskrootSession.wind`. The start
+   values are the old material defaults (0.94/0.33, 11 m, 2.4 m/s, 0.2), so
+   the cover, props and floating leaves look as before. Every later reader
+   (the waterfall spray in `WindParticles`, rain, mist, cloud shadows, water
+   ripples, the loose mass of world matter W5, the look probe's wind block)
+   reads this source and keeps no wind of its own; the wind's turning by
+   seed and minute, the air's drift and the cat's paws on water join it in
+   A8.5. `test_world_wind.gd` guards the start values, the determinism and
+   that no shader declares a gust uniform of its own again.
 8. ~~Stepped falloffs + ordered dithering~~, replaced 2026-10-18 (§16.11):
    **soft gradients** for light radii, mist, shafts, cones, glow, wet sheen,
    reflection streaks, rain curtains and the lightning's after-image; sprites
@@ -430,9 +448,9 @@ comparison sheets and five short clips in one round; reference sheet
 `game/tests/look_probe/` (`LookProbeWind`, `LookProbeClouds`,
 `LookProbeMirrors`, `LookProbeWater`, `LookProbeShine`, `LookProbeStorm`) and
 their shaders in `game/art/shaders/probe/`; opt-in hooks in the terrain water
-and ice, ground cover, prop and rift-gate shaders and in
-`wind_gusts.gdshaderinc` leave today's picture as it is while the probe's
-globals are off. Every block works with the techniques decided above.
+and ice, ground cover, prop and rift-gate shaders leave today's picture as it
+is while the probe's globals are off, and the wind is the world's one wind
+(`WorldWind`, set to the variant's values). Every block works with the techniques decided above.
 
 | Topic | Decision |
 |---|---|
@@ -443,7 +461,7 @@ globals are off. Every block works with the techniques decided above.
 | Rim light | **Figures and creatures only** (the user's pick; props without): one texel on the side facing a light, found from the sprite's silhouette (the neighbour toward the light on screen is empty), so no normal maps; strength 1.6 at night and in the rain, none by day and at dusk; the moon's full share. In A8.5 it lives in the shared sprite lighting (the probe drew the Glimmfalter's as an overlay pass, their shaders being another package's) |
 | Glints (R5) | **Sparser than proposed** (the user's pick, cut 0.85): stepped one-texel glints on wet stone (1.6, times the wetness; moss and lichen stay matt), on crystals (1.2, a glitter that jumps with the light's direction, since a sprite has no faces of its own), on ice (1.2, facets mirroring the lights) and in the rift's opening (0.6, sparkles); a third of them dark at each 100 ms beat |
 | Thunderstorm | **As proposed**: own sky keys by day (light `b8c4c0` at 0.3 and −55°, ambient `5c6966` at 0.55, background `3a4442`) and at night (`8a9cc0` at 0.08, ambient `2f3a52` at 0.38, background `05080f`), wind 2.6, heavy rain, full cloud cover. A near strike draws a stepped, branching pixel bolt (24 texels per metre) on the far bank for two strokes (0.05 s, then 0.1 s at 0.7), then a soft after-image (0.8, fading over 0.7 s); a light burst at the strike (white-blue, 5.0 over 14 m, in the light budget, so the shadow twins snap away from it and the lake mirrors bolt and light); the sun or moon turns white-blue and 1.5 times brighter for the burst. Sheet lightning lifts the ambient light by 0.8 and the mirrored clouds by 1.5 for two frames. At most three flashes in any second. **"Flash off"** (A9): a soft rise to 30 % over 0.3 s and a fall over 0.7 s, the bolt dimmed, no sheet lightning |
-| Shared wind | **As proposed**: one direction (the game's gust direction 0.94, 0.33) and one field of gust bands (the game's own: every 11 m, 2.4 m/s, 20 % wide) for grass, props, water, clouds, mist and rain; strength day 1.0, dusk 0.8, night 0.6, rain 1.6, storm 2.6; a gust ruffles and darkens the water in patches (0.18); the clouds drift with the air (3 m/s by day, 2 at dusk, 1.5 at night, 4 in the rain, 9 in the storm), the mist at 4 % of it, the rain slants with it; the game's grass stays. The game's own shared wind (WorldWind, pulled forward on its own branch, §16.3 item 7) carries direction and bands as globals and follows the weather only; the probe moves onto them once they are in main, and these strengths by time of day and storm come with A8.5 |
+| Shared wind | **As proposed**: one direction (the game's gust direction 0.94, 0.33) and one field of gust bands (the game's own: every 11 m, 2.4 m/s, 20 % wide) for grass, props, water, clouds, mist and rain; strength day 1.0, dusk 0.8, night 0.6, rain 1.6, storm 2.6; a gust ruffles and darkens the water in patches (0.18); the clouds drift with the air (3 m/s by day, 2 at dusk, 1.5 at night, 4 in the rain, 9 in the storm), the mist at 4 % of it, the rain slants with it; the game's grass stays. The probe sets these on the world's one wind (`WorldWind`, pulled forward as a foundation, §16.3 item 7), whose strength in the game follows the weather only until A8.5 brings these strengths by time of day and storm |
 | Caustics | **As proposed**: a drifting web of light on the bed under open water (strength 0.8 by day, 0.45 at dusk, 0.3 at night, 0.8 in the cave; between its lines the light falls to 0.55, on them it rises to 2.4) and the light the water throws back onto banks, walls and rocks up to 0.6 m over it (0.8 m in the cave); 0.9 cells per metre (1.2 in the cave), drifting at 0.25 m/s (0.2); from every light, so in the cave from its own; a water map over the light mask's square marks open water, the band beside it and ice |
 
 Checks of the six blocks: none adds a full-screen layer or a screen copy;

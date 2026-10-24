@@ -6,6 +6,7 @@ render_mode cull_disabled;
 #include "res://scripts/world/terrain_moss.gdshaderinc"
 #include "res://scripts/world/terrain_stone_moss.gdshaderinc"
 #include "res://scripts/world/terrain_ash_cracks.gdshaderinc"
+#include "res://scripts/world/terrain_edge_cues.gdshaderinc"
 #include "res://art/shaders/probe/dr_probe_light.gdshaderinc"
 #include "res://art/shaders/probe/dr_probe_wet.gdshaderinc"
 // Terrace tops with blended biomes (v2, 2026-09-23). Every biome has a
@@ -83,9 +84,11 @@ uniform float blend_metres = 0.9;
 uniform float jitter = 0.32;
 // Edge readability (2026-09-24): a dark outline where the terrace drops
 // away, a light lip just inside it, and a stepped contact shade at the foot
-// of the next wall up. Only real edges (a drop of 0.5 m or more) draw them
-// (user 2026-10-07: the single 0.25 m steps of a slope drew a line each).
-// Distances come from the contour mesher (metres).
+// of the next wall up, for real edges (a drop of 0.5 m or more); the edge
+// cues (W3, terrain_edge_cues.gdshaderinc) strengthen the rim where its
+// drop faces away and give single 0.25 m steps a softer one (user
+// 2026-10-23, after 2026-10-07 had taken their lines away). Distances come
+// from the contour mesher (metres).
 uniform float outline_metres = 0.07;
 uniform float lip_metres = 0.14;
 uniform float outline_dark = 0.5;
@@ -124,6 +127,9 @@ uniform float crack_pulse_steps = 3.0;
 varying float foot_metres_left;
 // Distance to the nearest real edge (a drop of 0.5 m or more).
 varying float real_edge_metres;
+// Distance to this top's own drop edge, a single 0.25 m step too (the edge
+// cues, terrain_edge_cues.gdshaderinc).
+varying float step_edge_metres;
 
 vec3 base_color(int set, vec2 uv) {
 	return texture(base_atlas, terrain_atlas_uv(set, uv, atlas_slots)).rgb;
@@ -138,9 +144,12 @@ void vertex() {
 	surface_level = UV2.x;
 	foot_metres_left = COLOR.a;
 	real_edge_metres = UV.x;
+	step_edge_metres = UV2.y;
 }
 
 void fragment() {
+	// Before the discard: the rim's facing comes from screen derivatives.
+	float rim_far = edge_cue_far_share(min(real_edge_metres, step_edge_metres), world_pos.xz);
 	if (CUTAWAY_APPLIES && cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	// Screen-aligned texel grid (terrain_texel.gdshaderinc); drawn motifs
 	// (grass blades) stand upright on screen.
@@ -255,19 +264,19 @@ void fragment() {
 		if (over.a > 0.5) color = over.rgb;
 	}
 	float macro = terrain_macro(p);
-	// Edges on whole texels: the outline and lip read as pixel lines.
-	float edge = floor(real_edge_metres * TERRAIN_TEXELS + 0.5) / TERRAIN_TEXELS;
 	float shade = 1.0;
 	// Flooded ground keeps no outline/lip: it would shine through the water.
 	// Neither does the lake's own bed, nor a stream's where the lake holds
 	// its water.
-	if (bed || (own_biome == bed_biome && abs(own.g - own_level) < 0.001) || (on_bed && lake_water)) shade = 1.0;
-	else if (edge < outline_metres) shade = outline_dark;
-	else if (edge < lip_metres) shade = lip_light;
+	bool under_water = bed || (own_biome == bed_biome && abs(own.g - own_level) < 0.001) || (on_bed && lake_water);
+	// The rim's outline and lip on whole texels, so they read as pixel lines;
+	// stronger where the drop faces away (terrain_edge_cues.gdshaderinc).
+	if (!under_water) shade = edge_cue_rim(real_edge_metres, step_edge_metres, rim_far, TERRAIN_TEXELS, outline_metres, lip_metres, outline_dark, lip_light);
 	// Two-step contact shade toward the foot of a higher wall.
 	float foot = foot_metres_left;
 	if (foot < foot_metres * 0.45) shade *= 1.0 - foot_shade;
 	else if (foot < foot_metres) shade *= 1.0 - foot_shade * 0.5;
+	if (!under_water) shade *= edge_cue_foot_shadow(p, world_pos.y, FRAGCOORD.xy) * edge_cue_tint(world_pos.y, CAMERA_POSITION_WORLD.y);
 	vec3 albedo = color * tint_of[biome] * COLOR.rgb * macro * shade;
 	if (biome == ash_biome && !bed) {
 		float grey = dot(color, vec3(0.299, 0.587, 0.114));

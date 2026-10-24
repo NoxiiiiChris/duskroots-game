@@ -2,18 +2,16 @@ class_name LookProbeWind
 extends Node3D
 ## One shared wind for the look probe (visual-finish.md §16.3 item 7,
 ## §16.11): one direction, strength and field of gust bands for the grass,
-## the props, the water, the clouds, the mist and the rain. The game's own
-## wind (wind_gusts.gdshaderinc: world_wind and its gust bands) takes the
-## probe's direction and bands through probe_wind and probe_gust, so the
-## grass and the props sway with the same gusts that ruffle the lake
-## (dr_probe_water.gdshaderinc) and the clouds and mist drift the same way.
+## the props, the water, the clouds, the mist and the rain. The variant's
+## wind is the world's one wind (WorldWind, published to world_wind_dir,
+## world_wind and world_gust for wind_gusts.gdshaderinc), so the grass and
+## the props sway with the same gusts that ruffle the lake (probe_paws,
+## dr_probe_water.gdshaderinc) and the clouds and mist drift the same way.
 ## The game's standing grass (ground cover) grows on scene 1's meadow round
 ## the focus, so the gusts can be seen crossing it; it is grown from the
 ## stage's own cells (GroundCoverBuild's grow and finish steps, with the
 ## plan read from the stage instead of a world).
 
-## The game's own wind strength in clear weather (project.godot world_wind).
-const TODAY_STRENGTH := 1.0
 ## Grass grows in 8 m quadrants within this reach of the focus (m), where
 ## the quadrant and its pad lie on level ground away from water.
 const QUADRANT := 8.0
@@ -85,17 +83,22 @@ static func _plan(cells: Dictionary, origin: Vector2) -> Dictionary:
 		"liquid":{},"rifts":[],"threaded":false}
 
 ## The variant's wind (`look`: wind, wind_dir, wind_strength, wind_speed,
-## gust_*, grass) on the probe's mist planes and rain; returns the wind's
-## direction and the air's drift (m/s) for the clouds. Off: the game's own
-## wind (world_wind 1, every material's own bands) and the mist's own drift.
+## gust_*, grass) as the world's wind, and on the probe's mist planes and
+## rain; returns the wind's direction and the air's drift (m/s) for the
+## clouds. Off: today's wind (WorldWind's clear day) and the mist's own
+## drift. World_rain stays as the probe always had it (dry).
 func apply(look: Dictionary, mist: LookProbeMist, rain_material: ShaderMaterial) -> Array:
 	var on := bool(look.wind)
-	var direction := (look.wind_dir as Vector2).normalized()
-	var strength := float(look.wind_strength) if on else TODAY_STRENGTH
+	var wind := WorldWind.target(0,0.0,"clear",false)
+	if on:
+		wind.direction = look.wind_dir
+		wind.strength = float(look.wind_strength)
+		wind.gust = Vector3(float(look.gust_metres),float(look.gust_speed),float(look.gust_width))
+	wind.publish()
+	LookProbeLook.set_global("probe_paws",float(look.gust_water) if on else 0.0)
+	var direction := wind.along()
+	var strength := wind.strength
 	var speed := float(look.wind_speed) if on else 0.0
-	LookProbeLook.set_global("world_wind",strength)
-	LookProbeLook.set_global("probe_wind",Vector4(direction.x,direction.y,speed,1.0) if on else Vector4.ZERO)
-	LookProbeLook.set_global("probe_gust",Vector4(float(look.gust_metres),float(look.gust_speed),float(look.gust_width),float(look.gust_water)) if on else Vector4.ZERO)
 	if grass!=null: grass.visible = bool(look.grass)
 	if mist!=null:
 		for plane: MeshInstance3D in mist.planes:
