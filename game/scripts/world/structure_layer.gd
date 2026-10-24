@@ -360,16 +360,6 @@ func touched_columns(result: Dictionary, with_data: bool) -> Array[Vector2i]:
 	result_columns.assign(touched.keys())
 	return result_columns
 
-## The chunks a structures_changed result touched (touched_columns with data
-## changes, plus the whole chunks of an undo).
-func touched_chunks(result: Dictionary) -> Array[Vector2i]:
-	var touched := {}
-	for column: Vector2i in touched_columns(result,true): touched[chunk_of(column)] = true
-	for extra: Vector2i in result.get("chunks",[]): touched[extra] = true
-	var chunks_touched: Array[Vector2i] = []
-	chunks_touched.assign(touched.keys())
-	return chunks_touched
-
 ## Whether a plate or a damming piece (KINDS "dams") stands on a column's
 ## ground (TerrainWater `blocked`: the water flows round it; a plate with a
 ## gap beneath lets it pass, and so does every other piece).

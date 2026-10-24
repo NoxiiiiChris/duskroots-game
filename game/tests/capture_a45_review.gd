@@ -357,7 +357,7 @@ func _structure(op: String, fields: Dictionary) -> Dictionary:
 func _settle() -> void:
 	for i in range(600):
 		await process_frame
-		if world.edits_settled(): break
+		if world.edits_settled() and world.jobs_idle(): break
 
 static func _centre(column: Vector2i) -> Vector3:
 	return Vector3((column.x+0.5)*TerrainEdits.COLUMN_METRES,0,(column.y+0.5)*TerrainEdits.COLUMN_METRES)

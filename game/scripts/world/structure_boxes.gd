@@ -92,10 +92,14 @@ func edge(low: Vector3, side: Array, size: float, y: float, width: float) -> voi
 func commit() -> ArrayMesh:
 	if surfaces.is_empty(): return null
 	var mesh := ArrayMesh.new()
-	for key: String in surfaces:
-		(surfaces[key] as SurfaceTool).commit(mesh)
-		mesh.surface_set_material(mesh.get_surface_count()-1,StructureLooks.material(key))
+	for key: String in surfaces: commit_into(mesh,key)
 	return mesh
+
+## Commits the faces of one material key into `mesh` as a surface of its
+## own (a chunk's merged mesh comes one surface per step, StructureChunkBuild).
+func commit_into(mesh: ArrayMesh, key: String) -> void:
+	(surfaces[key] as SurfaceTool).commit(mesh)
+	mesh.surface_set_material(mesh.get_surface_count()-1,StructureLooks.material(key))
 
 ## A box collision shape from `low` to `high` on `body`.
 static func collide(body: StaticBody3D, low: Vector3, high: Vector3) -> CollisionShape3D:

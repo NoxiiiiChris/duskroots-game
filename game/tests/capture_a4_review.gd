@@ -174,7 +174,7 @@ func _structure(op: String, fields: Dictionary) -> Dictionary:
 func _settle() -> void:
 	for i in range(600):
 		await process_frame
-		if world.edits_settled(): break
+		if world.edits_settled() and world.jobs_idle(): break
 
 ## Puts the player on a column's ground and lets the camera follow.
 func _stand(column: Vector2i) -> void:

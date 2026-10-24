@@ -2,8 +2,9 @@ class_name StructureCutaway
 extends Node3D
 ## Housing cutaway of the structure layer (A4, per floor A4.5 3A; split out
 ## of StructurePresenter): the room it opens, the shader globals of
-## cutaway.gdshaderinc, the cut caps as real geometry, and what it hides
-## (plates are drawn up to cut_top, doors and windows clip).
+## cutaway.gdshaderinc, the cut caps as real geometry (planned here, built
+## with each structure chunk, StructureChunkBuild), and what it hides (plates
+## are drawn up to cut_top, doors and windows clip).
 
 const COLUMN := TerrainEdits.COLUMN_METRES
 const STEP := TerrainEdits.STEP_METRES
@@ -11,18 +12,25 @@ const STEP := TerrainEdits.STEP_METRES
 var view: StructurePresenter
 ## The home room's bounding box {low, high, floor, ceiling, reach} or {}:
 ## `reach` columns of ground in front of a cellar are cut with it (0 for a
-## room, set_room).
+## room, set_room). The chunks build to it.
 var cut := {}
-var _caps: MeshInstance3D
+## The cut the picture shows: its globals are set and its chunks swapped in
+## (a new cut waits for its chunks, StructurePresenter.rebuild_together).
+var _shown := {}
 
-## Highest step the cutaway leaves visible on a column (2147483647: all).
+## Highest step the cutaway leaves visible on a column (2147483647: all),
+## of the cut the chunks build to.
 func cut_top(column: Vector2i) -> int:
-	if cut.is_empty(): return 2147483647
-	var low: Vector2i = cut.low
-	var high: Vector2i = cut.high
+	return top_of(cut,column)
+
+## Highest step a cut `area` leaves visible on a column (2147483647: all).
+static func top_of(area: Dictionary, column: Vector2i) -> int:
+	if area.is_empty(): return 2147483647
+	var low: Vector2i = area.low
+	var high: Vector2i = area.high
 	var result := 2147483647
-	if column.x>=low.x-1 and column.x<=high.x+1 and column.y>=low.y-1 and column.y<=high.y+1: result = int(cut.ceiling)
-	if _in_cut(column,cut): result = mini(result,int(cut.floor)+CUT_STEPS)
+	if column.x>=low.x-1 and column.x<=high.x+1 and column.y>=low.y-1 and column.y<=high.y+1: result = int(area.ceiling)
+	if _in_cut(column,area): result = mini(result,int(area.floor)+CUT_STEPS)
 	return result
 
 ## Columns cut at floor + 1 m: the room, its camera-side walls, and the two
@@ -55,16 +63,13 @@ func clip(value: Dictionary, base: Vector3) -> float:
 	return float(cut_top(column))*STEP-base.y
 
 ## The cut surfaces of the home cutaway as real geometry (A4, user
-## 2026-09-28: no dark holes, no see-through faces), as caps_of plans them:
-## crowns in the material's top look with outline and lip toward open air,
-## faces in the outer column's side look. Lit and shadowed like any terrain.
-func _build_caps(area: Dictionary) -> void:
-	_drop_caps()
-	var authority := view.world.authority
+## 2026-09-28: no dark holes, no see-through faces), as caps_in plans them,
+## added to `surfaces` (material key -> SurfaceTool): crowns in the
+## material's top look with outline and lip toward open air, faces in the
+## outer column's side look. Lit and shadowed like any terrain.
+static func draw_caps(plan: Dictionary, area: Dictionary, authority: TerrainEditAuthority, surfaces: Dictionary) -> void:
 	var level := int(area.floor)+CUT_STEPS
 	var top := float(level)*STEP-0.002
-	var plan := caps_of(area,view.world.builds.space)
-	var surfaces := {}
 	for crown: Dictionary in plan.crowns:
 		var column: Vector2i = crown.column
 		_cap_crown(_cap_surface(surfaces,"mtop:"+authority.material_at(column,level+1)),column,top,crown.open)
@@ -73,15 +78,49 @@ func _build_caps(area: Dictionary) -> void:
 		var side: Vector2i = face.side
 		var bottom := top if int(face.bottom)==level else float(face.bottom)*STEP
 		_cap_face(_cap_surface(surfaces,"mside:"+authority.material_at(column+side,int(face.bottom)+1)),column,side,bottom,float(face.top)*STEP)
-	if surfaces.is_empty(): return
+
+## Commits the caps of one material key into `mesh` as a surface of its own.
+static func commit_cap(mesh: ArrayMesh, surfaces: Dictionary, key: String) -> void:
+	(surfaces[key] as SurfaceTool).commit(mesh)
+	mesh.surface_set_material(mesh.get_surface_count()-1,MaterialLooks.material(key))
+
+## The caps of `area`'s cut over the columns of `chunk` in one go (null
+## where none stand): a chunk under the cut whose ground the terrain just
+## swapped (StructurePresenter.recap).
+func caps_mesh(area: Dictionary, chunk: Vector2i) -> ArrayMesh:
+	var span := cap_span(area,chunk)
+	if span.is_empty(): return null
+	var surfaces := {}
+	draw_caps(caps_in(area,view.world.builds.space,span[0],span[1],{}),area,view.world.authority,surfaces)
+	if surfaces.is_empty(): return null
 	var mesh := ArrayMesh.new()
-	for key: String in surfaces:
-		(surfaces[key] as SurfaceTool).commit(mesh)
-		mesh.surface_set_material(mesh.get_surface_count()-1,MaterialLooks.material(key))
-	_caps = MeshInstance3D.new()
-	_caps.name = "CutCaps"
-	_caps.mesh = mesh
-	add_child(_caps)
+	for key: String in surfaces: commit_cap(mesh,surfaces,key)
+	return mesh
+
+## The columns [first, last] of `chunk` (both ends in) that `area`'s caps
+## may stand on; [] where the chunk lies beside the cut.
+static func cap_span(area: Dictionary, chunk: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if area.is_empty(): return result
+	var size := StructureLayer.CHUNK_COLUMNS
+	var low: Vector2i = (area.low as Vector2i)-Vector2i.ONE
+	var far := _far(area)
+	var first := Vector2i(maxi(low.x,chunk.x*size),maxi(low.y,chunk.y*size))
+	var last := Vector2i(mini(far.x,chunk.x*size+size-1),mini(far.y,chunk.y*size+size-1))
+	if first.x>last.x or first.y>last.y: return result
+	result.append(first)
+	result.append(last)
+	return result
+
+## The chunks `area`'s caps may stand on.
+static func cap_chunks(area: Dictionary) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if area.is_empty(): return result
+	var first := StructureLayer.chunk_of((area.low as Vector2i)-Vector2i.ONE)
+	var last := StructureLayer.chunk_of(_far(area))
+	for cy in range(first.y,last.y+1):
+		for cx in range(first.x,last.x+1): result.append(Vector2i(cx,cy))
+	return result
 
 ## The caps of `area`'s cut over the ground of `space` (the terrain with its
 ## hollows cut out, BuildSpace.ground_runs): a crown on every column of the
@@ -93,21 +132,24 @@ func _build_caps(area: Dictionary) -> void:
 ## crown closes it (Codex 2026-10-21). {crowns: [{column, open}], faces:
 ## [{column, side, bottom, top}]} (steps).
 static func caps_of(area: Dictionary, space: BuildSpace) -> Dictionary:
+	return caps_in(area,space,(area.low as Vector2i)-Vector2i.ONE,_far(area),{})
+
+## caps_of over the columns [first, last] (both ends in) alone: a chunk's
+## caps, row by row (StructureChunkBuild). `memo` keeps the ground runs read
+## (column -> runs) for the next call of the same chunk.
+static func caps_in(area: Dictionary, space: BuildSpace, first: Vector2i, last: Vector2i, memo: Dictionary) -> Dictionary:
 	var crowns: Array[Dictionary] = []
 	var faces: Array[Dictionary] = []
 	var level := int(area.floor)+CUT_STEPS
-	var low: Vector2i = area.low
-	var far := _far(area)
-	var runs := {}
-	for z in range(low.y-1,far.y+1):
-		for x in range(low.x-1,far.x+1):
+	for z in range(first.y,last.y+1):
+		for x in range(first.x,last.x+1):
 			var column := Vector2i(x,z)
 			if not _in_cut(column,area): continue
-			var own := _runs_of(space,column,runs)
+			var own := _runs_of(space,column,memo)
 			var open: Array[bool] = []
 			for side: Vector2i in CAP_SIDES:
 				var other := column+side
-				var theirs := _runs_of(space,other,runs)
+				var theirs := _runs_of(space,other,memo)
 				open.append(not BuildSpace.covers(theirs,level))
 				if _in_cut(other,area): continue
 				for part: Vector2i in BuildSpace.common(own,theirs,level):
@@ -120,10 +162,6 @@ static func caps_of(area: Dictionary, space: BuildSpace) -> Dictionary:
 static func _runs_of(space: BuildSpace, column: Vector2i, memo: Dictionary) -> Array[Vector2i]:
 	if not memo.has(column): memo[column] = space.ground_runs(column)
 	return memo[column]
-
-func _drop_caps() -> void:
-	if _caps!=null and is_instance_valid(_caps): _caps.queue_free()
-	_caps = null
 
 static func _cap_surface(surfaces: Dictionary, key: String) -> SurfaceTool:
 	if not surfaces.has(key):
@@ -201,7 +239,12 @@ const CELLAR_REACH_MAX := int(DepthCutaway.MAX_RISE/COLUMN)
 ## where the view ray from its floor meets the ground, with caps like a
 ## room's (user 2026-10-21: no raster; a 1 m cut of its walls alone would
 ## leave the ground in front hiding its floor).
-func set_room(room: Dictionary) -> void:
+## A new cut shows once its chunks are rebuilt (A4.8 part 8, performance
+## rule 7): their plates, pieces and caps and the shader globals change in
+## one frame (StructurePresenter.rebuild_together). `at_once` shows it in
+## this call (the world leaves the screen: the next world draws with the
+## globals); its chunks follow as their jobs run.
+func set_room(room: Dictionary, at_once: bool = false) -> void:
 	var next := {}
 	if not room.is_empty():
 		var low: Vector2i = room.low
@@ -212,24 +255,45 @@ func set_room(room: Dictionary) -> void:
 		var cellar := outside>=floor+HousingRooms.WALL
 		next = {"low":low,"high":high,"floor":floor,"ceiling":int(room.get("ceiling",floor+HousingRooms.HEADROOM)),
 			"reach":cellar_reach(outside-floor) if cellar else 0}
-	if next==cut: return
+	if next==cut and (not at_once or next==_shown): return
 	var touched := {}
 	for area: Dictionary in [cut,next]:
 		for chunk: Vector2i in chunks_of(area): touched[chunk] = true
 	cut = next
-	var globals := globals_of(next)
-	for name: StringName in globals: CutawayGlobals.put(name,globals[name])
-	if next.is_empty(): _drop_caps()
-	else: _build_caps(next)
+	if not at_once:
+		var chunks: Array[Vector2i] = []
+		chunks.assign(touched.keys())
+		view.rebuild_together(chunks,_show.bind(next))
+		return
+	for chunk: Vector2i in view.cancel_together(): touched[chunk] = true
+	_show(next)
 	for chunk: Vector2i in touched: view.rebuild_if_resident(chunk)
 
+## The picture takes the cut `area` (its chunks are swapped in, or follow):
+## the shader globals of cutaway.gdshaderinc.
+func _show(area: Dictionary) -> void:
+	_shown = area
+	var globals := globals_of(area)
+	for name: StringName in globals: CutawayGlobals.put(name,globals[name])
+
 ## The terrain swapped in new ground for the structure chunk `chunk` (an
-## edit, an undo, its hollows): the caps follow the ground under the cut,
-## rebuilt with the chunk's new mesh (Codex 2026-10-23: a pit dug in front
-## of an open cellar left its crown standing in the air).
+## edit, an undo, its hollows): the caps the picture shows follow it at once,
+## with the chunk's new mesh (Codex 2026-10-23: a pit dug in front of an open
+## cellar left its crown standing in the air). A cap reads its column's
+## ground and its four neighbours', so the caps one column beyond the chunk
+## follow too. While a new cut waits for its chunks, those already built to
+## it follow it.
 func ground_swapped(chunk: Vector2i) -> void:
-	if cut.is_empty() or not chunks_of(cut).has(chunk): return
-	_build_caps(cut)
+	var size := StructureLayer.CHUNK_COLUMNS
+	var low := chunk*size-Vector2i.ONE
+	var high := chunk*size+Vector2i.ONE*size
+	var seen := {}
+	for area: Dictionary in [_shown,cut]:
+		for capped: Vector2i in cap_chunks(area):
+			var span := cap_span(area,capped)
+			if seen.has(capped) or span.is_empty() or span[0].x>high.x or span[1].x<low.x or span[0].y>high.y or span[1].y<low.y: continue
+			seen[capped] = true
+			view.recap(capped,_shown)
 
 ## Columns of ground cut in front of a cellar `depth` steps deep, on each
 ## axis: as far as the view ray from its floor runs toward the camera while
@@ -275,9 +339,10 @@ static func globals_of(area: Dictionary) -> Dictionary:
 	}
 
 ## True when the housing cutaway hides a world point (cutaway.gdshaderinc
-## and cut_top). The rift tool's rays pass through what the player cannot
-## see (A4.5).
+## and top_of) in the picture as it stands: the rift tool's rays pass
+## through what the player cannot see (A4.5), also while a new cut waits
+## for its chunks (Codex 2026-10-23).
 func hides(point: Vector3, _structure: bool = false) -> bool:
-	if cut.is_empty(): return false
+	if _shown.is_empty(): return false
 	var column := TerrainEdits.column_at(point.x,point.z)
-	return point.y>float(cut_top(column))*STEP-0.001
+	return point.y>float(top_of(_shown,column))*STEP-0.001

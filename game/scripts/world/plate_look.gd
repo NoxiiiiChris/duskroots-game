@@ -8,6 +8,13 @@ const OUTLINE_WIDTH := 0.035
 
 var view: StructurePresenter
 
+## A chunk's plates on their way, one at a time (StructureChunkBuild, A4.8
+## part 8): the visible spans read so far and the collision rows,
+## Vector3i(z, bottom, height) -> the columns' x.
+class Pass:
+	extends RefCounted
+	var spans := {}
+	var rows := {}
 
 ## Plate look B (A4.5, alpha-plan §7.2 "stepped rock nose"): a soft plate
 ## rounds every convex corner of its outline (a quarter circle of half a
@@ -16,38 +23,40 @@ var view: StructurePresenter
 ## square box. Side faces are drawn only where no neighbouring plate or
 ## ground covers them, so stacked and joined plates read as one body with
 ## the stepped nose; the navy outline runs where the top meets no equal top.
-## Collision follows the visible (stepped) body.
-func build(boxes: StructureBoxes, body: StaticBody3D, plates: Dictionary, layer: StructureLayer) -> void:
-	var spans := {}
-	var rows := {}
-	for key: Vector3i in plates:
-		# Stair steps and slopes have bodies of their own (A4.8 part 8).
-		if StructureLayer.shape_of(plates[key])!=StructureLayer.SHAPE_NONE:
-			_shaped_body(boxes,body,key,plates[key])
-			continue
-		var span := _visible_span(layer,key,spans)
-		var row := Vector3i(key.z,span.x,span.y-span.x)
-		if not rows.has(row): rows[row] = []
-		(rows[row] as Array).append(key.x)
-		var drawn := _drawn(layer,key,spans)
-		if drawn.y<=drawn.x: continue
-		_plate_body(boxes,layer,key,plates[key],drawn,spans)
-	# Collision: runs of equal visible slabs along x become one box.
-	for row: Vector3i in rows:
-		var xs: Array = rows[row]
-		xs.sort()
-		var start: int = xs[0]
-		var last: int = xs[0]
-		for index in range(1,xs.size()+1):
-			var x: int = xs[index] if index<xs.size() else 2147483647
-			if x==last+1:
-				last = x
-				continue
-			var low := Vector3(start*COLUMN,row.y*STEP,row.x*COLUMN)
-			var high := Vector3((last+1)*COLUMN,(row.y+row.z)*STEP,(row.x+1)*COLUMN)
-			StructureBoxes.collide(body,low,high)
-			start = x
+## Collision follows the visible (stepped) body: one plate of a chunk goes
+## into `run` here, its rows collide once the chunk's plates are in
+## (collide_row).
+func plate(run: Pass, boxes: StructureBoxes, body: StaticBody3D, key: Vector3i, value: Vector4i, layer: StructureLayer) -> void:
+	# Stair steps and slopes have bodies of their own (A4.8 part 8).
+	if StructureLayer.shape_of(value)!=StructureLayer.SHAPE_NONE:
+		_shaped_body(boxes,body,key,value)
+		return
+	var span := _visible_span(layer,key,run.spans)
+	var row := Vector3i(key.z,span.x,span.y-span.x)
+	if not run.rows.has(row): run.rows[row] = []
+	(run.rows[row] as Array).append(key.x)
+	var drawn := _drawn(layer,key,run.spans)
+	if drawn.y<=drawn.x: return
+	_plate_body(boxes,layer,key,value,drawn,run.spans)
+
+## The collision of one row of a chunk's plates, once all are in
+## (StructureChunkBuild, a row a step): runs of equal visible slabs along x
+## become one box.
+static func collide_row(run: Pass, body: StaticBody3D, row: Vector3i) -> void:
+	var xs: Array = run.rows[row]
+	xs.sort()
+	var start: int = xs[0]
+	var last: int = xs[0]
+	for index in range(1,xs.size()+1):
+		var x: int = xs[index] if index<xs.size() else 2147483647
+		if x==last+1:
 			last = x
+			continue
+		var low := Vector3(start*COLUMN,row.y*STEP,row.x*COLUMN)
+		var high := Vector3((last+1)*COLUMN,(row.y+row.z)*STEP,(row.x+1)*COLUMN)
+		StructureBoxes.collide(body,low,high)
+		start = x
+		last = x
 
 ## A stair step's riser stands this far along its cell (unit cell).
 const STAIR_SPLIT := 0.5

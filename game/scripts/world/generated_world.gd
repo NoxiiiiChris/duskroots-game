@@ -312,6 +312,11 @@ func _admit(row: Dictionary) -> void:
 		add_child(body)
 		terrain[key] = body
 		shadows.admitted(key)
+		# Its structures build once its ground shows: their floors and walls
+		# are part of its ground (_settled_chunk).
+		if structure_view!=null:
+			var at := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
+			structure_view.admit(Vector2i(at.x,at.y),key)
 		for part in range(TerrainPresenter.FLOOR_PARTS):
 			queue_job("floor",key,func() -> void: TerrainPresenter.attach_floor(body,part))
 		queue_job("sides",key,func() -> void:
@@ -333,6 +338,7 @@ func _detach(key: String) -> void:
 	rebuilds.forget(key)
 	prop_field.detach(key)
 	cover.forget(key)
+	if structure_view!=null: structure_view.evicted(key)
 	if not terrain.has(key): return
 	var body: StaticBody3D = terrain[key]
 	terrain.erase(key)
@@ -352,7 +358,7 @@ func _physics_process(_delta: float) -> void:
 	for key: String in runtime.pending.keys():
 		if not terrain.has(key): continue
 		var body: StaticBody3D = terrain[key]
-		if body.get_meta("staging",true): continue
+		if not _settled_chunk(key,body): continue
 		if Engine.get_physics_frames()<=int(body.get_meta("attached_frame"))+1: continue
 		var coord: ChunkCoord = runtime.pending[key].coord
 		var hit := terrain_ray(coord.x*16.0+8.0,coord.y*16.0+8.0)
@@ -378,6 +384,13 @@ func _physics_process(_delta: float) -> void:
 	if status=="LOADING" and runtime.settled():
 		status = "COLLISION_READY"
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0
+
+## Whether an admitted chunk is built in full and may become resident: its
+## terrain's stages done and its structures (floors, walls) swapped in, so
+## nothing walks it before its built ground is there.
+func _settled_chunk(key: String, body: StaticBody3D) -> bool:
+	if body.get_meta("staging",true): return false
+	return structure_view==null or not structure_view.building(key)
 
 ## Semantic terrain cell (level, kind, dir, biome) under a resident point.
 func cell_at(x: float, z: float) -> Dictionary:

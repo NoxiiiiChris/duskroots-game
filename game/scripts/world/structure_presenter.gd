@@ -14,6 +14,10 @@ extends Node3D
 ## StructureBoxes (box meshes, collision), PlateLook (plate look B),
 ## StructurePieces (pieces, furniture, lights) and StructureCutaway (the
 ## home cutaway).
+## A4.8 part 8 (performance rule 7): a chunk is built through the world's
+## jobs in bounded steps (StructureChunkBuild) outside the tree, at its first
+## residency, after an edit and for a new cut, and comes in whole: its
+## visuals and its collision change in one call.
 
 const COLUMN := TerrainEdits.COLUMN_METRES
 const STEP := TerrainEdits.STEP_METRES
@@ -22,13 +26,29 @@ const TEXEL := 1.0/32.0
 ## Stepped motion: frames per second and the hover offsets (texels) of one loop.
 const STEP_FPS := 6.0
 const HOVER := [0,1,2,2,1,0,-1,-1]
+## The name a chunk's build steps run under in the world's jobs.
+const JOB := "structures"
+## How far (columns) a structure's look reads beside it: a plate's sides
+## read its neighbours' visible spans, and a soft plate's stepped underside
+## looks MAX_OVERHANG columns along the plates it joins, each asking its own
+## neighbours. An edit rebuilds the chunks within this reach of it.
+const LOOK_REACH := StructureAuthority.MAX_OVERHANG+2
 
 var world: GeneratedWorld
 ## Plot boundary lines are shown while this is true (tool in Shape/Dissolve).
 var show_lines := false
 ## Extra plot preview while placing a core: {column, half, ok} or {}.
 var preview_plot := {}
+## A build step's slice of the frame (µs; tests take 0: one item a step).
+var slice_usec := StructureChunkBuild.SLICE_USEC
+## The chunks' roots in the tree: chunk key -> Node3D.
 var _chunks := {}
+## The builds on their way: chunk key -> StructureChunkBuild.
+var _builds := {}
+## The newest batch of builds that swap in together (a cut's), or null.
+var _batch: StructureChunkBuild.Batch
+## The newest door swing of a chunk still playing: chunk key -> serial.
+var _swings := {}
 var _plots := {}
 var _lines := {}
 var _preview_line: MeshInstance3D
@@ -44,8 +64,6 @@ var _time := 0.0
 
 func configure(owner_world: GeneratedWorld) -> void:
 	world = owner_world
-	world.chunk_resident.connect(func(key: String, coord: ChunkCoord) -> void: _build_chunk(Vector2i(coord.x,coord.y),key))
-	world.chunk_evicted.connect(_drop_chunk)
 	world.structures_changed.connect(_on_changed)
 	plate_look.view = self
 	piece_view.view = self
@@ -61,11 +79,35 @@ func configure(owner_world: GeneratedWorld) -> void:
 	_preview_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_preview_line)
 
-## Rebuilds every resident chunk and every plot (after "load last save").
+## A chunk is admitted (GeneratedWorld._admit): its structures build beside
+## its terrain's stages, and it is walkable (resident) only once they are in
+## (building; Codex 2026-10-23: floors and walls of a chunk streamed in were
+## missing for the frames between).
+func admit(chunk: Vector2i, key: String) -> void:
+	# One that arrives while a new cut waits for its chunks joins them: it
+	# builds to that cut and comes in with it (Codex 2026-10-23).
+	var waiting := _batch!=null and _batch.open and _batch.chunks.has(chunk)
+	_request(chunk,key,false,_batch if waiting else null)
+
+## True while a build of the chunk is on its way.
+func building(key: String) -> bool:
+	return _builds.has(key)
+
+## A chunk leaves (GeneratedWorld._detach, also before its terrain came in):
+## its build on its way and its root go.
+func evicted(key: String) -> void:
+	var build: StructureChunkBuild = _builds.get(key)
+	if build!=null:
+		_discard(build)
+		_leave(build)
+	_drop_shown(key)
+
+## Rebuilds every resident chunk and every plot (after "load last save"):
+## a chunk the save gives structures may have held none before.
 func rebuild_all() -> void:
-	for key: String in _chunks.keys():
-		var chunk: Vector2i = _chunks[key].get_meta("chunk")
-		_build_chunk(chunk,key)
+	for key: String in world.terrain.keys():
+		var coord := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
+		_request(Vector2i(coord.x,coord.y),key,true)
 	_rebuild_plots()
 
 func _on_changed(result: Dictionary) -> void:
@@ -78,60 +120,226 @@ func _on_changed(result: Dictionary) -> void:
 			var along: bool = hinge.get_meta("along",true)
 			swing(hinge,(-PI*0.5 if along else PI*0.5) if door.data.open else 0.0)
 			var chunk := StructureLayer.chunk_of(door.column)
-			get_tree().create_timer(SWING_SECONDS+0.02).timeout.connect(func() -> void: rebuild_if_resident(chunk))
+			# A build of the chunk on its way may hold the door as it was: it
+			# is built again (in its batch). Every build of the chunk is held
+			# back until the swing has played (_request), so neither the old
+			# door nor the end of the swing jumps in.
+			var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(chunk.x,chunk.y))
+			# Only the newest swing of a chunk lets go (two doors, or one swung
+			# twice, within a swing).
+			var serial := int(_swings.get(key,0))+1
+			_swings[key] = serial
+			if _builds.has(key): _request(chunk,key,true)
+			get_tree().create_timer(SWING_SECONDS+0.02).timeout.connect(_swung.bind(chunk,serial))
 			return
-	for chunk: Vector2i in world.structures.touched_chunks(result):
-		# Fences join their neighbours across a chunk edge: rebuild around.
-		for dy in range(-1,2):
-			for dx in range(-1,2): rebuild_if_resident(chunk+Vector2i(dx,dy))
+	for chunk: Vector2i in _reach(result): rebuild_if_resident(chunk)
 	_rebuild_plots()
 
-func rebuild_if_resident(chunk: Vector2i) -> void:
-	var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(chunk.x,chunk.y))
-	if world.terrain.has(key): _build_chunk(chunk,key)
+## The chunks a structures_changed result reaches, in build order: each
+## chunk within LOOK_REACH columns of a column it touched, and the 3 x 3
+## round a whole chunk an undo names; the touched chunks come last, so they
+## build first (an edit's job goes before the waiting ones, the newest first).
+func _reach(result: Dictionary) -> Array[Vector2i]:
+	var touched := {}
+	var near := {}
+	for column: Vector2i in world.structures.touched_columns(result,true):
+		touched[StructureLayer.chunk_of(column)] = true
+		# LOOK_REACH is less than a chunk: the corners of the reach's square
+		# lie in every chunk it overlaps.
+		for corner: Vector2i in [Vector2i(-1,-1),Vector2i(1,-1),Vector2i(-1,1),Vector2i(1,1)]:
+			near[StructureLayer.chunk_of(column+corner*LOOK_REACH)] = true
+	for whole: Vector2i in result.get("chunks",[]):
+		touched[whole] = true
+		for dy in range(-1,2):
+			for dx in range(-1,2): near[whole+Vector2i(dx,dy)] = true
+	var order: Array[Vector2i] = []
+	for chunk: Vector2i in near:
+		if not touched.has(chunk): order.append(chunk)
+	for chunk: Vector2i in touched: order.append(chunk)
+	return order
 
-func _drop_chunk(key: String) -> void:
+## Rebuilds a resident chunk, or one whose first build is on its way,
+## before the jobs that wait (an edit, a cut, a door's swing); `batch` swaps
+## it in with others.
+func rebuild_if_resident(chunk: Vector2i, batch: StructureChunkBuild.Batch = null) -> void:
+	var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(chunk.x,chunk.y))
+	if world.terrain.has(key) or _builds.has(key): _request(chunk,key,true,batch)
+
+## Rebuilds `chunks` and swaps them in together, then calls `apply` (a new
+## cut: its chunks and its globals change in one frame). A batch still open
+## is closed and its chunks join this one: what it would have swapped in is
+## built again.
+func rebuild_together(chunks: Array[Vector2i], apply: Callable) -> void:
+	var all := {}
+	for chunk: Vector2i in chunks: all[chunk] = true
+	for chunk: Vector2i in cancel_together(): all[chunk] = true
+	var batch := StructureChunkBuild.Batch.new()
+	batch.apply = apply
+	batch.chunks.assign(all.keys())
+	_batch = batch
+	for chunk: Vector2i in batch.chunks: rebuild_if_resident(chunk,batch)
+	if batch.pending==0: _finish(batch)
+
+## Closes the batch still open (a newer cut): its `apply` never runs and
+## what it holds built is built again (for the cut it was built to is gone;
+## a chunk not resident yet must not be left without a build). Returns its
+## chunks, which the caller rebuilds.
+func cancel_together() -> Array[Vector2i]:
+	var chunks: Array[Vector2i] = []
+	if _batch==null or not _batch.open: return chunks
+	_batch.open = false
+	chunks = _batch.chunks
+	for build: StructureChunkBuild in _builds.values():
+		if build.batch==_batch and build.parked: _request(build.chunk,build.key,true)
+	return chunks
+
+## Starts the build of a chunk (`first`: before the waiting jobs); a build
+## of it on its way is discarded, and the new one takes its place in its
+## batch unless `batch` names one. While a door of the chunk swings it is
+## held back (_swung; Codex 2026-10-23).
+func _request(chunk: Vector2i, key: String, first: bool, batch: StructureChunkBuild.Batch = null) -> void:
+	var inherited := false
+	var old: StructureChunkBuild = _builds.get(key)
+	if old!=null:
+		_discard(old)
+		if old.batch!=null and old.batch.open and (batch==null or batch==old.batch):
+			inherited = true
+			batch = old.batch
+			if old.parked: batch.pending += 1
+		else: _leave(old)
+	var build := StructureChunkBuild.create(self,chunk,key,batch)
+	build.held = _swings.has(key)
+	_builds[key] = build
+	if batch!=null and not inherited: batch.pending += 1
+	world.queue_job(JOB,key,_step.bind(build),first)
+
+## One bounded step of a build; the next goes before the waiting jobs, so a
+## build on its way finishes first. A finished build swaps in, or waits for
+## its batch or a door's swing.
+func _step(build: StructureChunkBuild) -> void:
+	if _builds.get(build.key)!=build: return
+	if not build.step(slice_usec):
+		world.queue_job(JOB,build.key,_step.bind(build),true)
+		return
+	if not build.held: _complete(build)
+
+func _complete(build: StructureChunkBuild) -> void:
+	if build.batch!=null and build.batch.open:
+		build.parked = true
+		build.batch.pending -= 1
+		if build.batch.pending==0: _finish(build.batch)
+		return
+	_builds.erase(build.key)
+	_swap(build)
+
+## A door's swing `serial` has played: unless a newer swing of the chunk
+## plays on, a build held back for it comes in (or goes on and comes in when
+## done); without one the chunk is built again, its collision following the
+## door.
+func _swung(chunk: Vector2i, serial: int) -> void:
+	var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(chunk.x,chunk.y))
+	if int(_swings.get(key,0))!=serial: return
+	_swings.erase(key)
+	var build: StructureChunkBuild = _builds.get(key)
+	if build==null:
+		rebuild_if_resident(chunk)
+		return
+	if not build.held: return
+	build.held = false
+	if build.done(): _complete(build)
+
+## A batch's last build is done: all of them swap in, then its `apply`.
+func _finish(batch: StructureChunkBuild.Batch) -> void:
+	batch.open = false
+	for build: StructureChunkBuild in _builds.values():
+		if build.batch==batch and build.parked:
+			_builds.erase(build.key)
+			_swap(build)
+	batch.apply.call()
+
+## A build leaves its batch unfinished (evicted, or discarded for another
+## batch's build): the batch waits for it no longer.
+func _leave(build: StructureChunkBuild) -> void:
+	var batch := build.batch
+	if batch==null or not batch.open: return
+	if not build.parked: batch.pending -= 1
+	if batch.pending==0: _finish(batch)
+
+## Frees a build on its way and what hovers in it.
+func _discard(build: StructureChunkBuild) -> void:
+	if _builds.get(build.key)==build: _builds.erase(build.key)
+	if build.root!=null and is_instance_valid(build.root):
+		_forget_hovering(build.root)
+		build.root.free()
+	build.root = null
+
+## A finished build comes in: the chunk's old root leaves the tree and the
+## new one enters it in this call, so its visuals and collision change
+## together (and the old lamps leave the light budget at once).
+func _swap(build: StructureChunkBuild) -> void:
+	_drop_shown(build.key)
+	var root := build.root
+	build.root = null
+	if build.empty():
+		root.free()
+		return
+	add_child(root)
+	_chunks[build.key] = root
+	piece_view.lights_moved()
+
+## Rebuilds the caps over a shown chunk in this call: the terrain swapped
+## new ground in under the cut (StructureCutaway.ground_swapped), and the
+## caps change with its mesh. A root keeps to the cut it was built to; a
+## chunk without one takes `area`, the cut shown.
+func recap(chunk: Vector2i, area: Dictionary) -> void:
+	var key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(chunk.x,chunk.y))
+	# A build on its way that read the old ground for its caps is built
+	# again (in its batch; Codex 2026-10-23).
+	var going: StructureChunkBuild = _builds.get(key)
+	if going!=null and going.read_caps(): _request(chunk,key,true)
+	if not world.terrain.has(key): return
+	var root: Node3D = _chunks.get(key)
+	var own: Dictionary = root.get_meta(StructureChunkBuild.CUT_META,area) if root!=null else area
+	var mesh := cutaway.caps_mesh(own,chunk)
+	if root!=null and root.has_node(StructureChunkBuild.CAPS_NODE):
+		var old := root.get_node(StructureChunkBuild.CAPS_NODE)
+		root.remove_child(old)
+		old.queue_free()
+	if mesh==null: return
+	if root==null:
+		root = new_root(chunk,key)
+		root.set_meta(StructureChunkBuild.CUT_META,own)
+		add_child(root)
+		_chunks[key] = root
+	var caps := MeshInstance3D.new()
+	caps.name = StructureChunkBuild.CAPS_NODE
+	caps.mesh = mesh
+	root.add_child(caps)
+
+func _drop_shown(key: String) -> void:
 	if not _chunks.has(key): return
 	var node: Node3D = _chunks[key]
 	_chunks.erase(key)
 	_forget_hovering(node)
+	remove_child(node)
 	node.queue_free()
 
 func _forget_hovering(root: Node) -> void:
 	hovering = hovering.filter(func(node: Node3D) -> bool: return is_instance_valid(node) and not root.is_ancestor_of(node))
 
-func _build_chunk(chunk: Vector2i, key: String) -> void:
-	_drop_chunk(key)
-	var layer := world.structures
-	var pieces := layer.pieces_in(chunk)
-	var plates := layer.plates_in(chunk)
-	if pieces.is_empty() and plates.is_empty(): return
+func _notification(what: int) -> void:
+	# Builds on their way hold roots outside the tree.
+	if what!=NOTIFICATION_PREDELETE: return
+	for build: StructureChunkBuild in _builds.values():
+		if build.root!=null and is_instance_valid(build.root): build.root.free()
+	_builds.clear()
+
+## A chunk's root, outside the tree: its name and its chunk.
+static func new_root(chunk: Vector2i, key: String) -> Node3D:
 	var root := Node3D.new()
 	root.name = "S_"+key.replace(",","_").replace("-","n")
 	root.set_meta("chunk",chunk)
-	# Plates are walked on (mobs through MobFooting); pieces also block mobs.
-	var body := _body(root,"Body",PhysicsLayers.STRUCTURES,chunk)
-	var solid := _body(root,"Pieces",PhysicsLayers.STRUCTURES|PhysicsLayers.PIECES,chunk)
-	var boxes := StructureBoxes.new()
-	plate_look.build(boxes,body,plates,layer)
-	for value: Dictionary in pieces: piece_view.build(root,solid,boxes,value,layer)
-	var mesh := boxes.commit()
-	if mesh!=null:
-		var instance := MeshInstance3D.new()
-		instance.name = "Mesh"
-		instance.mesh = mesh
-		root.add_child(instance)
-	add_child(root)
-	_chunks[key] = root
-
-static func _body(root: Node3D, body_name: String, layer: int, chunk: Vector2i) -> StaticBody3D:
-	var body := StaticBody3D.new()
-	body.name = body_name
-	body.collision_layer = layer
-	body.collision_mask = 0
-	body.set_meta("structure_chunk",chunk)
-	root.add_child(body)
-	return body
+	return root
 
 # --- Plots ---------------------------------------------------------------------------
 

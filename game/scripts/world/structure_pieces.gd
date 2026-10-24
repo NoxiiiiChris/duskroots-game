@@ -290,19 +290,27 @@ func _light(root: Node3D, value: Dictionary, at: Callable) -> void:
 ## follows the night (a faint glow by day).
 func update_lights(delta: float) -> void:
 	# Lights of rebuilt or evicted chunks are freed: drop them untyped first.
+	# Those of a chunk still being built wait outside the tree (A4.8 part 8).
 	var alive: Array[OmniLight3D] = []
+	var shown: Array[OmniLight3D] = []
 	for node: Variant in _light_nodes:
-		if is_instance_valid(node) and (node as OmniLight3D).is_inside_tree(): alive.append(node)
+		if not is_instance_valid(node): continue
+		alive.append(node)
+		if (node as OmniLight3D).is_inside_tree(): shown.append(node)
 	_light_nodes = alive
 	_light_timer -= delta
 	var strength := lerpf(0.15,1.4,clampf(view.world.night_factor,0.0,1.0))
-	for node: OmniLight3D in _light_nodes: node.light_energy = strength
+	for node: OmniLight3D in shown: node.light_energy = strength
 	if _light_timer>0.0: return
 	_light_timer = 0.5
 	var focus: Vector3 = view.world.focus
-	var sorted := _light_nodes.duplicate()
-	sorted.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool: return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
-	for index in range(sorted.size()): (sorted[index] as OmniLight3D).visible = index<LIGHT_BUDGET
+	shown.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool: return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
+	for index in range(shown.size()): shown[index].visible = index<LIGHT_BUDGET
+
+## A chunk's root swapped in or out: the budget picks its lights again at
+## the next update.
+func lights_moved() -> void:
+	_light_timer = 0.0
 
 ## Fence: a post per column and two rails toward fenced neighbours.
 func _fence(boxes: StructureBoxes, value: Dictionary, base: Vector3, layer: StructureLayer) -> void:

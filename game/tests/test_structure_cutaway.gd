@@ -15,7 +15,7 @@ extends SceneTree
 ##     tunnel under rock, whose cut lies in the hollow's air, gets no crown
 ##     over its floor, only its rock walls and the ground cut in front of it
 ##     (Codex 2026-10-21), and faces only where both columns stand solid;
-##     a terrain swap under an open cut rebuilds them (Codex 2026-10-23);
+##     a chunk's caps alone (cap_span) are the whole plan's within it;
 ##   * the depth view's band and the tunnel view's window hide with a hard
 ##     edge (DepthCutaway.band_hides, the shaders' rule).
 
@@ -33,10 +33,11 @@ const LAND := 40
 const WALL_RISE := 10
 const TUNNEL_CEILING := 30
 const GROUND_MARGIN := 20
-## Chunks past a cut's last one where a terrain swap leaves its caps
-## (StructureCutaway.chunks_of reaches one chunk round the cut).
-const BEYOND_CHUNKS := 2
 const SEED := "1"
+## A room moved so its cut, reaching ACROSS_REACH columns, crosses the
+## chunks' edge at x = 32 (columns).
+const ACROSS := Vector2i(16,0)
+const ACROSS_REACH := 4
 
 var checks := 0
 var failures := 0
@@ -55,7 +56,6 @@ func run() -> void:
 	_cellar()
 	_pieces()
 	_caps()
-	_caps_follow()
 	_views()
 	print("STRUCTURE CUTAWAY TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
@@ -107,7 +107,9 @@ func _cellar() -> void:
 		"and the ground in front of it out to its reach")
 	check(cutaway.cut_top(front+Vector2i.ONE)==2147483647 and cutaway.cut_top(Vector2i(LOW.x-1,front.y))==2147483647,"beyond the reach and beside it the ground stays whole")
 	check(cutaway.cut_top(Vector2i(LOW.x-1,LOW.y+1))==CEILING,"its far walls end at the ceiling")
-	check(cutaway.hides(_over(front,cut,HAIR)) and not cutaway.hides(_over(front,cut,-HAIR)),"the rift tool's rays pass through what the cut hides, not below it")
+	check(not cutaway.hides(_over(front,cut,HAIR)),"the rift tool's rays meet what a cut not shown yet would hide")
+	cutaway._shown = cutaway.cut
+	check(cutaway.hides(_over(front,cut,HAIR)) and not cutaway.hides(_over(front,cut,-HAIR)),"they pass through what the shown cut hides, not below it")
 	var door := {"column":Vector2i(HIGH.x+1,LOW.y+1)}
 	var base := _over(door.column,FLOOR,0.0)
 	check(is_equal_approx(cutaway.clip(door,base),1.0),"a door in a cellar's camera-side wall is clipped at 1 m like a room's: %f" % cutaway.clip(door,base))
@@ -218,51 +220,22 @@ func _caps() -> void:
 		if column==Vector2i(LOW.x,LOW.y+1) and face.side==Vector2i(-1,0) and int(face.bottom)==TUNNEL_CEILING and int(face.top)==LAND: over_hollow = true
 	check(not plan.faces.is_empty() and bare,"faces stand only where both columns are solid above the cut")
 	check(over_hollow,"the far wall shows a face where the hidden rock over the hollow met it")
-
-## The caps follow the ground under an open cut: a pit dug in front of a
-## cellar takes its crown away once the terrain swaps the pit in, a swap
-## beyond the cut's chunks leaves the caps as they are (Codex 2026-10-23:
-## the crown stood on in the pit's air).
-func _caps_follow() -> void:
-	var world := GeneratedWorld.new()
-	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
-	var authority := TerrainEditAuthority.create(world.edits,TerrainNaturalField.create(generator))
-	var ground := _ground(LAND,FLOOR)
-	for column: Vector2i in ground: authority.edits.set_column(column,Vector3i(int(ground[column]),TerrainEdits.HARD,TerrainEdits.NO_WATER),1)
-	world.authority = authority
-	world.builds = StructureAuthority.create(world.structures,authority)
-	var presenter := StructurePresenter.new()
-	presenter.world = world
-	var cutaway := StructureCutaway.new()
-	cutaway.view = presenter
-	presenter.cutaway = cutaway
-	cutaway.set_room({"low":LOW,"high":HIGH,"floor":FLOOR})
-	var front := HIGH+Vector2i.ONE*(1+int(cutaway.cut.get("reach",0)))
-	var top := float(FLOOR+StructureCutaway.CUT_STEPS)*TerrainEdits.STEP_METRES
-	var before := cutaway._caps
-	check(before!=null and _crown_at(before,front,top),"the land cut in front of the cellar is crowned")
-	authority.edits.set_column(front,Vector3i(FLOOR,TerrainEdits.HARD,TerrainEdits.NO_WATER),2)
-	cutaway.ground_swapped(StructureLayer.chunk_of(front)+Vector2i.ONE*BEYOND_CHUNKS)
-	check(cutaway._caps==before,"a swap beyond the cut's chunks leaves its caps")
-	cutaway.ground_swapped(StructureLayer.chunk_of(front))
-	check(cutaway._caps!=null and cutaway._caps!=before and not _crown_at(cutaway._caps,front,top),"the pit's swap takes its crown away")
-	cutaway.set_room({})
-	check(cutaway._caps==null,"and the caps go with the cut")
-	cutaway.free()
-	presenter.free()
-	world.builds.release()
-	world.free()
-
-## Whether `caps` crown a column at height `y`: its centre vertex, facing up.
-static func _crown_at(caps: MeshInstance3D, column: Vector2i, y: float) -> bool:
-	var centre := Vector3((column.x+0.5)*TerrainEdits.COLUMN_METRES,y,(column.y+0.5)*TerrainEdits.COLUMN_METRES)
-	for surface in range(caps.mesh.get_surface_count()):
-		var arrays := caps.mesh.surface_get_arrays(surface)
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		for index in range(points.size()):
-			if normals[index].y>0.5 and points[index].distance_to(centre)<HAIR*2.0: return true
-	return false
+	# A cut across a chunk's edge: each chunk's caps (caps_in over its
+	# cap_span, as its build plans them) add up to the whole plan.
+	var across := {"low":LOW+ACROSS,"high":HIGH+ACROSS,"floor":FLOOR,"ceiling":CEILING,"reach":ACROSS_REACH}
+	var whole := StructureCutaway.caps_of(across,open_room)
+	var crowned := 0
+	var faced := 0
+	var chunks := 0
+	for chunk: Vector2i in StructureCutaway.cap_chunks(across):
+		var span := StructureCutaway.cap_span(across,chunk)
+		if span.is_empty(): continue
+		chunks += 1
+		var part := StructureCutaway.caps_in(across,open_room,span[0],span[1],{})
+		crowned += part.crowns.size()
+		faced += part.faces.size()
+	check(chunks>1 and crowned==whole.crowns.size() and faced==whole.faces.size(),
+		"a cut across %d chunks: their caps add up to the whole plan (%d/%d crowns, %d/%d faces)" % [chunks,crowned,whole.crowns.size(),faced,whole.faces.size()])
 
 func _views() -> void:
 	var floor := 0.0
