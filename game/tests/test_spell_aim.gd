@@ -231,48 +231,51 @@ func _check_impacts() -> void:
 	check(is_equal_approx(fx.end.x,WALL_FRONT_M),"the visible discharge stops at the first STRUCTURES wall")
 	check(is_equal_approx((line.hit.line_to as Vector3).x,WALL_FRONT_M) and is_equal_approx(float(line.hit.falloff),line.spec.value("pierce_falloff")),
 		"its piercing blow ends at the same wall and keeps its falloff")
-	var point: Variant = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0)
+	var point: Variant = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star")
 	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,fx.ground_y,fx.end.z)),"line preview equals the ground under the release's end")
 	event.share = PART_SHARE
 	line.release(magic,{},event)
 	check(is_equal_approx(fx.end.x,line.spec.value("length_m")*PART_SHARE),"the discharge's length scales with its share before the wall")
-	point = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,PART_SHARE)
+	point = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,PART_SHARE,"star")
 	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,fx.ground_y,fx.end.z)),"the partial charge's preview and release agree")
 	wall.free()
 	await physics_frame
 	event.share = 1.0
 	line.release(magic,{},event)
 	check(is_equal_approx(from.distance_to(fx.end),line.spec.value("length_m")),"without a wall the line reaches its full length")
-	point = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0)
+	point = line.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star")
 	check(point is Vector3 and (point as Vector3).is_equal_approx(Vector3(fx.end.x,0.0,fx.end.z)),"the unobstructed preview and release agree too")
 	# The bolt's real solid mask includes PIECES; STRUCTURES alone is not
 	# in that mask. Real structure pieces wear both bits.
 	wall = _solid(WALL_SIZE,WALL_AT,PhysicsLayers.STRUCTURES|PhysicsLayers.PIECES)
 	await physics_frame
-	point = bolt.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0)
-	check(point is Vector3 and is_equal_approx((point as Vector3).x,WALL_FRONT_M),"the level bolt predicts its first solid impact")
+	point = bolt.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"star")
+	check(point is Vector3 and is_equal_approx((point as Vector3).x,WALL_FRONT_M),"the bolt predicts its first solid impact on its arc")
 	wall.free()
 	await physics_frame
-	point = bolt.impact_point(queries,from,NEW_AIM,Vector3.RIGHT,1.0)
-	check(point is Vector3 and is_equal_approx((point as Vector3).x,bolt.spec.value("range_m")),"without a hit the bolt predicts its range, along its heading")
+	point = bolt.impact_point(queries,from,NEW_AIM,Vector3.RIGHT,1.0,"star")
+	check(point is Vector3 and (point as Vector3).distance_to(NEW_AIM)<0.01,"aimed at the ground it predicts that point (%s)" % str(point))
+	point = bolt.impact_point(queries,from,FAR_AIM,Vector3.RIGHT,1.0,"earth")
+	check(point is Vector3 and is_equal_approx((point as Vector3).x,bolt.spec.value("range_m")) and is_zero_approx((point as Vector3).y),
+		"aimed beyond its range it predicts the ground under its range along the aim")
+	# It pierces: a creature on its way never ends it, and the preview lands where the live bolt does.
 	var mob := FakeMob.new()
 	scene.add_child(mob)
 	mob.global_position = NEW_AIM.length()*Vector3.RIGHT
 	mob.add_to_group(ActorContact.GROUP)
 	mob.set_meta(ActorContact.RADIUS_META,MOB_RADIUS_M)
-	var predicted := queries.bolt_end(from,Vector3.RIGHT,bolt.spec)
+	var aim := Vector3(6.0,0.0,0.0)
+	var predicted: Vector3 = queries.bolt_way(from,aim,Vector3.RIGHT,bolt.spec,"star").end
 	var live := MobProjectile.made(BoltSpell.bolt_spec())
 	scene.add_child(live)
-	live.fly(BoltSpell.launch_for(bolt.spec,hero,from,Vector3.RIGHT,"star"))
+	var pierced: Array = []
+	live.pierced.connect(func(_which: MobProjectile, body: Node3D) -> void: pierced.append(body))
+	live.fly(BoltSpell.launch_for(bolt.spec,hero,from,Vector3.RIGHT,aim,"star"))
 	live.set_physics_process(false)
 	while live.visible: live._physics_process(1.0/float(Engine.physics_ticks_per_second))
-	check(predicted.is_equal_approx(live.global_position),"prediction uses the live bolt's step, radius, height and centre projection")
+	check(pierced==[mob] and predicted.is_equal_approx(live.global_position) and predicted.distance_to(aim)<0.05,
+		"the live bolt pierces the creature and breaks where the preview said (%s, %s)" % [str(predicted),str(live.global_position)])
 	live.free()
-	mob.spared = true
-	check(is_equal_approx(queries.bolt_end(from,Vector3.RIGHT,bolt.spec).x,bolt.spec.value("range_m")),"a creature spared by the caster does not stop the preview")
-	mob.spared = false
-	mob.altitude = WALL_SIZE.y
-	check(is_equal_approx(queries.bolt_end(from,Vector3.RIGHT,bolt.spec).x,bolt.spec.value("range_m")),"a creature above the flight does not stop the preview")
 	mob.free()
 
 func _check_turning() -> void:
@@ -398,5 +401,5 @@ func _check_preview() -> void:
 	await physics_frame
 	magic.tick(FRAME,true)
 	check(not _shown(),"no ground under the impact hides the preview")
-	check(SpellKinds.of(SpellBook.spec("element_bolt")).impact_point(SpellQueries.new(null),Vector3.UP*HAND_M,FAR_AIM,Vector3.RIGHT,1.0)==null,
+	check(SpellKinds.of(SpellBook.spec("element_bolt")).impact_point(SpellQueries.new(null),Vector3.UP*HAND_M,FAR_AIM,Vector3.RIGHT,1.0,"star")==null,
 		"queries without a world give no preview point")

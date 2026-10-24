@@ -24,8 +24,8 @@ const SIDE_SPREAD := 0.754878
 
 var _sprites: SpellSprites
 ## Bolts followed: {bolt, root, impact, heading, across, aura, last, left,
-## spacing ([least, most] m), side, clips, next, broke (its handler on the
-## bolt's retired)}.
+## spacing ([least, most] m), side, clips, next, pierces, broke and pierce
+## (its handlers on the bolt's retired and pierced)}.
 var _bolts: Array[Dictionary] = []
 
 func _init(sprites: SpellSprites) -> void:
@@ -35,9 +35,10 @@ func _init(sprites: SpellSprites) -> void:
 ## `root`) and follows it until it breaks: its launch burst where it leaves
 ## the hand, its aura just behind the core, loose sparks set down along its
 ## way (spark_clips in turn, spark_step_m apart, up to spark_side_m beside
-## it; bolt v2, user 2026-10-18), and where it breaks the impact and mark of
-## the library `impact_root` on the ground below, when the ground lies near
-## (over a gorge only its particles show).
+## it; bolt v2, user 2026-10-18), a spark where it pierces a creature (its
+## hit marker is the caster's HitMarks; user 2026-10-21), and where it breaks
+## the impact and mark of the library `impact_root` on the ground below,
+## when the ground lies near (over a gorge only its particles show).
 func follow(bolt: MobProjectile, root: String, impact_root: String, heading: Vector3) -> void:
 	var library := _sprites.library_of(root)
 	if bolt==null or library.is_empty(): return
@@ -47,7 +48,7 @@ func follow(bolt: MobProjectile, root: String, impact_root: String, heading: Vec
 	var entry := {"bolt":bolt,"root":root,"impact":impact_root,"heading":heading,"aura":null,"last":bolt.global_position,
 		"spacing":spacing if spacing.size()==2 else [0.0,0.0],"side":float(runtime.get("spark_side_m",0.0)),
 		"across":flat.cross(Vector3.UP).normalized() if flat.length_squared()>0.000001 else Vector3.ZERO,
-		"clips":runtime.get("spark_clips",[]),"next":0}
+		"clips":runtime.get("spark_clips",[]),"next":0,"pierces":0}
 	entry.left = spark_spacing(entry.spacing,0)
 	var launch := str(runtime.get("launch_clip",""))
 	if not launch.is_empty(): _sprites.play(root,launch,bolt.global_position,heading,SpellSprites.Depth.UPRIGHT)
@@ -59,6 +60,8 @@ func follow(bolt: MobProjectile, root: String, impact_root: String, heading: Vec
 		entry.aura = sprite
 	entry.broke = _broke.bind(entry)
 	bolt.retired.connect(entry.broke,CONNECT_ONE_SHOT)
+	entry.pierce = _pierced.bind(entry)
+	bolt.pierced.connect(entry.pierce)
 	_bolts.append(entry)
 
 ## The way before spark `index` (m): its share of `spacing` ([least, most]).
@@ -88,6 +91,14 @@ func _trail(entry: Dictionary, now: Vector3) -> void:
 		left += spark_spacing(spacing,index+1)
 	entry.left = left
 
+## The bolt of `entry` pierced `_body` where it is now: a spark there (one
+## of its spark clips in turn; essential, so a full pool gives way to it).
+func _pierced(bolt: MobProjectile, _body: Node3D, entry: Dictionary) -> void:
+	var clips: Array = entry.clips
+	if clips.is_empty(): return
+	_sprites.play(str(entry.root),str(clips[int(entry.pierces)%clips.size()]),bolt.global_position,entry.heading,SpellSprites.Depth.UPRIGHT)
+	entry.pierces = int(entry.pierces)+1
+
 ## The bolt of `entry` broke (MobProjectile.retired): its impact and its mark
 ## on the ground below the break.
 func _broke(bolt: MobProjectile, entry: Dictionary) -> void:
@@ -111,8 +122,11 @@ func _end_follow(entry: Dictionary) -> void:
 	var bolt: Variant = entry.bolt
 	var broke: Callable = entry.get("broke",Callable())
 	if broke.is_valid() and is_instance_valid(bolt) and (bolt as MobProjectile).retired.is_connected(broke): (bolt as MobProjectile).retired.disconnect(broke)
-	# The handler holds the entry: let go of it, so neither keeps the other.
+	var pierce: Callable = entry.get("pierce",Callable())
+	if pierce.is_valid() and is_instance_valid(bolt) and (bolt as MobProjectile).pierced.is_connected(pierce): (bolt as MobProjectile).pierced.disconnect(pierce)
+	# The handlers hold the entry: let go of them, so neither keeps the other.
 	entry.erase("broke")
+	entry.erase("pierce")
 	var aura: Variant = entry.aura
 	if is_instance_valid(aura): _sprites.let_go(aura)
 	entry.aura = null

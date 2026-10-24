@@ -36,6 +36,13 @@ const MAX_SECONDS := 30.0
 const MAX_CASTS_PER_POOL := 1000.0
 ## The longest hit stop a spell may name (s): a beat or a few, never a pause.
 const MAX_HIT_STOP_S := 0.5
+## The strongest gravity a thrown spell may fall by (m/s²).
+const MAX_GRAVITY_MPS2 := 50.0
+## The values a spell may give per element instead of its own (entry key
+## "element_<key>": element -> number): a bolt's speed and gravity (bolt v2,
+## user 2026-10-24: earth heavy, flame light, sun, moon and star nearly
+## straight).
+const ELEMENT_VALUES: Array[String] = ["speed_mps","gravity_mps2"]
 
 var id := ""
 var kind := ""
@@ -58,6 +65,9 @@ var values: Dictionary = {}
 var riders: Dictionary = {}
 ## Element -> the push that element gives instead of `push`.
 var element_push: Dictionary = {}
+## Value key (ELEMENT_VALUES) -> element -> that element's value instead of
+## the entry's own.
+var element_values: Dictionary = {}
 ## Focus form -> the part of the entry that form's shape changes (merged over
 ## the rest by SpellResolver; spells improvement plan, user 2026-10-21: the
 ## rift spells take the focus form's shape, only the Klinge filled for now).
@@ -105,7 +115,7 @@ static func from_data(spell_id: String, data: Variant) -> SpellSpec:
 	for key: String in spec.values:
 		if key.ends_with("_m") and float(spec.values[key])>MAX_REACH_M: return null
 		if key.ends_with("_s") and key!="hold_casts_per_pool_s" and float(spec.values[key])>MAX_SECONDS: return null
-	if spec.value("hit_stop_s")>MAX_HIT_STOP_S: return null
+	if spec.value("hit_stop_s")>MAX_HIT_STOP_S or spec.value("gravity_mps2")>MAX_GRAVITY_MPS2 or spec.value("pierce_falloff")>1.0: return null
 	# Each kind's own values must be there: a spell that costs nothing or
 	# flies nowhere is a typo, not a design.
 	for key: String in REQUIRED[spec.kind]:
@@ -116,6 +126,7 @@ static func from_data(spell_id: String, data: Variant) -> SpellSpec:
 	for key: Variant in pushes:
 		if not str(key) in Entity.all_elements() or not (pushes[key] is float or pushes[key] is int): return null
 		spec.element_push[str(key)] = clampf(float(pushes[key]),0.0,float(StatusEffects.KIND_LIMITS.push.y))
+	if not _read_element_values(spec,entry): return null
 	if not _read_shapes(spec,entry.get("shapes",{}),entry): return null
 	spec.shape = str(entry.get("shape",""))
 	if not spec.shape.is_empty() and not spec.shape in shape_forms(): return null
@@ -188,6 +199,27 @@ func riders_for(cast_element: String) -> Array[Dictionary]:
 ## The push a hit of element `cast_element` gives.
 func push_for(cast_element: String) -> float:
 	return float(element_push.get(cast_element,value("push")))
+
+## The value `key` (ELEMENT_VALUES) of element `cast_element`: its own where
+## the entry gives one, else the entry's.
+func for_element(key: String, cast_element: String) -> float:
+	return float((element_values.get(key,{}) as Dictionary).get(cast_element,value(key)))
+
+## Each element's own values (ELEMENT_VALUES) within the bounds of the
+## entry's: a known element, a number, a speed above zero.
+static func _read_element_values(spec: SpellSpec, entry: Dictionary) -> bool:
+	for key: String in ELEMENT_VALUES:
+		var given: Variant = entry.get("element_"+key,{})
+		if not given is Dictionary: return false
+		var read := {}
+		for element_id: Variant in given:
+			var number: Variant = given[element_id]
+			if not str(element_id) in Entity.all_elements() or not (number is float or number is int) or not is_finite(float(number)) or float(number)<0.0: return false
+			if key=="speed_mps" and (float(number)<=0.0 or float(number)>MAX_SPEED_MPS): return false
+			if key=="gravity_mps2" and float(number)>MAX_GRAVITY_MPS2: return false
+			read[str(element_id)] = float(number)
+		spec.element_values[key] = read
+	return true
 
 ## Rift energy a cast takes at its start, for a pool of `pool_max` (a
 ## charged or held spell takes none then: it pays at its release or while

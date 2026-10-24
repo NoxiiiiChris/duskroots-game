@@ -191,7 +191,7 @@ func _check_aura_kept() -> void:
 	world.add_child(caster)
 	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
 	world.add_child(bolt)
-	bolt.fly(BoltSpell.launch_for(SpellBook.spec("element_bolt"),caster,HAND,Vector3.RIGHT,"frost"))
+	bolt.fly(BoltSpell.launch_for(SpellBook.spec("element_bolt"),caster,HAND,Vector3.RIGHT,HAND+Vector3.RIGHT*2.0,"frost"))
 	bolt.set_physics_process(false)
 	sprites.follow(bolt,trail,BoltSpell.IMPACT_ROOT % "frost",Vector3.RIGHT)
 	var aura := _shown(sprites,"aura")
@@ -357,7 +357,7 @@ func _check_bolt() -> void:
 	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
 	world.add_child(bolt)
 	var spec := SpellBook.spec("element_bolt")
-	bolt.fly(BoltSpell.launch_for(spec,caster,HAND,Vector3.RIGHT,"flame"))
+	bolt.fly(BoltSpell.launch_for(spec,caster,HAND,Vector3.RIGHT,HAND+Vector3.RIGHT*spec.value("range_m"),"flame"))
 	bolt.set_physics_process(false)
 	sprites.follow(bolt,BoltSpell.root_of("flame"),BoltSpell.IMPACT_ROOT % "flame",Vector3.RIGHT)
 	var aura := _shown(sprites,"aura")
@@ -374,10 +374,10 @@ func _check_bolt() -> void:
 	var runtime: Dictionary = _data(BoltSpell.root_of("flame")).runtime
 	var spacing: Array = runtime.spark_step_m
 	var side := float(runtime.spark_side_m)
-	# Its way from the hand to its range, the sparks the fixed spread sets on it.
+	# Its way along its arc from the hand to its range, the sparks the fixed spread sets on it.
 	var expected := 0
 	var way := BoltTrailFx.spark_spacing(spacing,0)
-	while way<=spec.value("range_m")+SPARK_SLACK_M:
+	while way<=bolt.arc_flight.path_m+SPARK_SLACK_M:
 		expected += 1
 		way += BoltTrailFx.spark_spacing(spacing,expected)
 	var sparks: Array[AnimatedSprite3D] = _shown(sprites,"spark_a")+_shown(sprites,"spark_b")
@@ -397,7 +397,7 @@ func _check_bolt() -> void:
 		"where it breaks its impact and mark stand on the ground below")
 	check(hits.size()==1 and (hits[0].material_override as ShaderMaterial).shader==CreatureLookProfile.FIRE_SHADER,"the flame's impact burns in the fire pair")
 	# Over no ground (beyond the floor) neither shows.
-	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(40.0,0.7,0.0),Vector3.RIGHT,"frost"))
+	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(40.0,0.7,0.0),Vector3.RIGHT,Vector3(40.0+spec.value("range_m"),0.7,0.0),"frost"))
 	bolt.set_physics_process(false)
 	sprites.follow(bolt,BoltSpell.root_of("frost"),BoltSpell.IMPACT_ROOT % "frost",Vector3.RIGHT)
 	ticks = 0

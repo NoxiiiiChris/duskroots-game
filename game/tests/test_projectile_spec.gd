@@ -11,7 +11,7 @@ extends SceneTree
 ##    the thrower's element and tint only where the spec takes them;
 ##  - a creature throws only what its kind names;
 ##  - the spell's bolt (element_bolt): one export per known element (bolt
-##    v2), a level flight that asks no ground, hits creatures, pooled, with
+##    v2), a flight under gravity that asks no ground, hits creatures, pooled, with
 ##    light and its element's trail;
 ##  - the bolt stands on its export's pivot (look anchor "pivot", bolt v2
 ##    step 3), after its first launch and a pooled relaunch in another
@@ -69,8 +69,8 @@ func _specs() -> void:
 
 func _bolt() -> void:
 	var bolt := ProjectileSpec.of("element_bolt")
-	check(bolt!=null and bolt.per_element() and bolt.flight=="level_sweep" and bolt.ground_query=="none" and bolt.hits=="creatures" and bolt.pooled,
-		"element bolt: one export per element, a level flight with no ground query, hits creatures, pooled")
+	check(bolt!=null and bolt.per_element() and bolt.flight=="ballistic" and bolt.ground_query=="none" and bolt.hits=="creatures" and bolt.pooled,
+		"element bolt: one export per element, a flight under gravity with no ground query, hits creatures, pooled")
 	if bolt==null: return
 	for element_id: String in Entity.all_elements():
 		check(bolt.root_for(element_id)=="res://assets/runtime/spells/bolt_%s/v2/" % element_id and bolt.available_for(element_id),"element bolt: the export of %s" % element_id)
@@ -83,7 +83,7 @@ func _bolt() -> void:
 	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectileSpec.FOLDER+"element_bolt.json"))
 	var asks := good.duplicate(true)
 	asks.ground_query = "top"
-	check(not ProjectileSpec.new()._read(asks,"element_bolt").is_empty(),"a level flight with a ground query is refused")
+	check(not ProjectileSpec.new()._read(asks,"element_bolt").is_empty(),"a flight under gravity with a ground query is refused")
 	var arc_without := good.duplicate(true)
 	arc_without.flight = {"model":"arc_to_target","speed":1.0,"hit_reach":0.3,"hit_height":0.3}
 	check(not ProjectileSpec.new()._read(arc_without,"element_bolt").is_empty(),"an arc with no ground query is refused")
@@ -232,7 +232,7 @@ func _anchors() -> void:
 	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
 	parent.add_child(bolt)
 	for element_id: String in ["flame","frost"]:
-		bolt.fly(BoltSpell.launch_for(SpellBook.spec("element_bolt"),by,Vector3.UP,Vector3.RIGHT,element_id))
+		bolt.fly(BoltSpell.launch_for(SpellBook.spec("element_bolt"),by,Vector3.UP,Vector3.RIGHT,Vector3.UP+Vector3.RIGHT*3.0,element_id))
 		bolt.set_physics_process(false)
 		var data: Dictionary = Creature.library_of(BoltSpell.root_of(element_id)).data
 		var pivot := Vector2(float(data.pivot[0]),float(data.pivot[1]))

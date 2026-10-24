@@ -5,8 +5,16 @@ extends SceneTree
 ##     looks for creatures;
 ##   * the creatures' sweep: the first body along the way, its edge within
 ##     reach, at a height it can strike, never the source, also a flier;
-##   * the bolt flies level, hits the first creature, breaks on what is solid
-##     or at its range, and goes back to its pool dark and still;
+##   * BallisticPath: the low root at a speed meets the point aimed at (a
+##     flat arc), straight up and down, without gravity a line; beyond its
+##     range or its reach the point is pulled in along the aim; the arc's
+##     pieces are no longer than asked;
+##   * the bolt (bolt v2) flies on that arc under its element's gravity,
+##     pierces every creature on its way once, each after the first taking
+##     pierce_falloff less, breaks on what is solid (no creature behind a wall
+##     is hit), on the ground it was aimed at (also down from a ledge) or at
+##     its range, ends a fall with no ground under it, lands where its preview
+##     (SpellQueries.bolt_way) says, and goes back to its pool dark and still;
 ##   * a creature takes a spell's status by its own rule (ActorContact): its
 ##     pace slows, a stagger holds it, damage over time goes through
 ##     take_steady, an immune element and a push bring none, a body without
@@ -67,6 +75,7 @@ func run() -> void:
 	await _check_mob_side()
 	await _check_mob_projectiles()
 	await _check_sweep()
+	_check_path()
 	await _check_bolt()
 	await _check_status()
 	await _check_line_and_guard()
@@ -157,63 +166,134 @@ func _check_sweep() -> void:
 	high.position = Vector3(1.0,0.2,0.0)
 	high.aloft = true
 	check(probe._first_creature(from,Vector3(6.0,0.5,0.0))==high,"a flier low enough in its way is met")
+	# Two met past a short piece's end are struck in the order met, whatever the group's order (Codex 2026-10-24).
+	var later: FakeMob = _mob(Vector3(10.5,0.0,-0.4))
+	var sooner: FakeMob = _mob(Vector3(10.4,0.0,0.4))
+	check(MobProjectile.creatures_in(self,source,Vector3(10.0,0.5,0.0),Vector3(10.1,0.5,0.0),0.3,1.5)==([sooner,later] as Array[Node3D]),
+		"two creatures met past a short piece's end keep the order they are met in")
+	later.free()
+	sooner.free()
 	probe._break_on_body(high)
 	check(high.hits.size()==1 and float(high.hits[0].amount)==1.0 and high.hits[0].attacker==source,"a blow aimed at a flier reaches it aloft, from the source")
 	check(beside.hits.is_empty() and far.hits.is_empty(),"a body hit by a projectile takes the blow alone")
 	await _clear()
 
+## The arc's own rules, pure (no scene).
+func _check_path() -> void:
+	var from := Vector3(0.0,0.5,0.0)
+	for case: Array in [[Vector3(6.0,0.5,2.0),14.0,8.0],[Vector3(4.0,-2.0,0.0),11.0,12.0],[Vector3(-3.0,1.5,5.0),16.0,4.0]]:
+		var aim: Vector3 = case[0]
+		var velocity: Variant = BallisticPath.launch_velocity(from,aim,float(case[1]),float(case[2]),Vector3.RIGHT)
+		var flat := Vector2(aim.x-from.x,aim.z-from.z)
+		var seconds := flat.length()/Vector2(velocity.x,velocity.z).length() if velocity is Vector3 else 0.0
+		check(velocity is Vector3 and is_equal_approx((velocity as Vector3).length(),float(case[1])) and BallisticPath.at(from,velocity,float(case[2]),seconds).distance_to(aim)<0.001
+			and (velocity as Vector3).y<Vector2(velocity.x,velocity.z).length(),"the low root at %.0f m/s meets %s on a flat arc" % [float(case[1]),str(aim)])
+	check(BallisticPath.launch_velocity(from,from+Vector3.UP*2.0,11.0,12.0,Vector3.RIGHT)==Vector3.UP*11.0 and BallisticPath.launch_velocity(from,from+Vector3.DOWN*2.0,11.0,12.0,Vector3.RIGHT)==Vector3.DOWN*11.0
+		and BallisticPath.launch_velocity(from,from+Vector3.UP*20.0,11.0,12.0,Vector3.RIGHT)==null,"straight up within its reach, straight down, too high: none")
+	check(BallisticPath.launch_velocity(from,Vector3(3.0,4.5,0.0),10.0,0.0,Vector3.RIGHT)==Vector3(0.6,0.8,0.0)*10.0 and BallisticPath.launch_velocity(from,from,10.0,8.0,Vector3.BACK)==Vector3.BACK*10.0,
+		"without gravity a line; an aim on the hand flies along its fallback")
+	var far := BallisticPath.reachable(from,Vector3(20.0,0.5,0.0),14.0,8.0,9.0)
+	check(far.is_equal_approx(Vector3(9.0,0.5,0.0)),"beyond its range the point is pulled in to it along the aim (%s)" % str(far))
+	var high := BallisticPath.reachable(from,Vector3(5.0,20.0,0.0),11.0,12.0,9.0)
+	var along := (high-from).normalized().dot((Vector3(5.0,20.0,0.0)-from).normalized())
+	check(BallisticPath.launch_velocity(from,high,11.0,12.0,Vector3.RIGHT)!=null and is_equal_approx(along,1.0) and high.y<20.0 and high.y>from.y,
+		"beyond its reach it is pulled in to the greatest reach along the aim (%s)" % str(high))
+	var points := BallisticPath.pieces(from,Vector3(14.0,1.0,0.0),8.0,0.0,0.1,0.25)
+	var longest := 0.0
+	for index in range(1,points.size()): longest = maxf(longest,points[index].distance_to(points[index-1]))
+	check(points.size()>2 and longest<=0.25 and points[0]==from and points[points.size()-1].is_equal_approx(BallisticPath.at(from,Vector3(14.0,1.0,0.0),8.0,0.1)),
+		"the arc's pieces are no longer than asked and run from the start to the end of the step")
+
 func _check_bolt() -> void:
 	var spec := SpellBook.spec("element_bolt")
 	check(not BoltSpell.available("void") and BoltSpell.root_of("frost")=="res://assets/runtime/spells/bolt_frost/v2/","the bolt's look is per element (bolt v2) and an unknown one is not there")
+	check(spec.for_element("gravity_mps2","earth")>spec.for_element("gravity_mps2","frost") and spec.for_element("gravity_mps2","frost")>spec.for_element("gravity_mps2","flame")
+		and spec.for_element("gravity_mps2","flame")>spec.for_element("gravity_mps2","star") and spec.for_element("speed_mps","flame")>spec.for_element("speed_mps","earth")
+		and is_equal_approx(spec.value("pierce_falloff"),0.4),"earth falls heaviest, flame light and fast, the star nearly straight; it pierces with 0.4 falloff (user 2026-10-24)")
 	var caster: FakeMob = _mob(Vector3.ZERO)
 	var target: FakeMob = _mob(Vector3(5.0,0.0,0.0))
+	var behind: FakeMob = _mob(Vector3(7.0,0.0,0.0))
+	var hand := Vector3(0.0,0.55,0.0)
 	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
 	root.add_child(bolt)
 	var retired: Array = []
+	var pierced: Array = []
 	bolt.retired.connect(func(which: MobProjectile) -> void: retired.append(which))
-	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(0.0,0.55,0.0),Vector3(1.0,0.0,0.0),"flame"))
+	bolt.pierced.connect(func(_which: MobProjectile, body: Node3D) -> void: pierced.append(body))
+	bolt.fly(BoltSpell.launch_for(spec,caster,hand,Vector3.RIGHT,Vector3(5.0,0.55,0.0),"flame"))
 	bolt.set_physics_process(false)
 	check(bolt.hits==MobProjectile.Hits.CREATURES and bolt.element=="flame" and bolt.damage==spec.value("damage") and bolt.effects.size()==1,
 		"a fired bolt strikes creatures with the spell's damage and its element's rider")
+	var ticks := _fly(bolt)
+	check(target.hits.size()==1 and float(target.hits[0].amount)==spec.value("damage") and target.hits[0].element=="flame"
+		and target.hits[0].attacker==caster and is_equal_approx(float(target.hits[0].push),spec.push_for("flame")),"it hits the creature it was aimed at once, as its caster")
+	check(behind.hits.size()==1 and is_equal_approx(float(behind.hits[0].amount),spec.value("damage")*(1.0-spec.value("pierce_falloff"))) and pierced==[target,behind],
+		"it pierces on to the one behind, which takes pierce_falloff less, in the order met")
+	check(caster.hits.is_empty(),"never its caster")
+	check(target.contact.status.has("burn") and behind.contact.status.has("burn"),"its rider burns each creature it hit")
+	check(not bolt.visible and not bolt.is_physics_processing() and retired==[bolt] and EffectLights.shown()==0,"it goes back to its pool dark and still")
+	check(absf(bolt.flown-spec.value("range_m"))<0.001 and bolt.global_position.y<hand.y-0.1,"with nothing solid it breaks at its range, fallen under its gravity (%.2f m)" % bolt.global_position.y)
+	# A wall stops it, and no creature behind it is hit.
+	var wall := _body(PhysicsLayers.SOLID_PROPS,Vector3(0.4,3.0,3.0),Vector3(-3.0,0.0,0.0))
+	var walled: FakeMob = _mob(Vector3(-4.0,0.0,0.0))
+	await physics_frame
+	await physics_frame
+	bolt.fly(BoltSpell.launch_for(spec,caster,hand,Vector3.LEFT,Vector3(-5.0,0.55,0.0),"frost"))
+	bolt.set_physics_process(false)
+	check(bolt.age==0.0 and bolt.flown==0.0 and bolt.element=="frost" and bolt.arc_flight.struck.is_empty(),"a pooled bolt flies again from the start")
+	_fly(bolt)
+	check(not bolt.visible and bolt.global_position.x>-3.0 and bolt.global_position.x<-2.5 and walled.hits.is_empty(),"what is solid stops it, and no creature behind it is hit")
+	wall.free()
+	walled.free()
+	# Nothing in its way: it breaks at its range.
+	bolt.fly(BoltSpell.launch_for(spec,caster,hand,Vector3.BACK,Vector3(0.0,0.55,9.0),"water"))
+	bolt.set_physics_process(false)
+	_fly(bolt)
+	check(not bolt.visible and absf(bolt.flown-spec.value("range_m"))<0.001,"it breaks at its range")
+	# The ground it was aimed at ends it where its preview lands, also down from a ledge.
+	var ground := _body(PhysicsLayers.GROUND,Vector3(40.0,1.0,40.0),Vector3(0.0,-0.5,0.0))
+	await physics_frame
+	await physics_frame
+	var queries := SpellQueries.new(root.get_world_3d())
+	for shot: Array in [["earth",hand,Vector3(4.0,0.0,1.0)],["star",hand,Vector3(-6.0,0.0,-3.0)],["nature",Vector3(0.0,3.55,0.0),Vector3(3.0,0.0,-1.0)]]:
+		var from: Vector3 = shot[1]
+		var aim: Vector3 = shot[2]
+		var heading := Vector3(aim.x-from.x,0.0,aim.z-from.z).normalized()
+		var way := queries.bolt_way(from,aim,heading,spec,str(shot[0]))
+		bolt.fly(BoltSpell.launch_for(spec,caster,from,heading,aim,str(shot[0])))
+		bolt.set_physics_process(false)
+		_fly(bolt)
+		check(not bolt.visible and bolt.global_position.distance_to(aim)<0.05 and bool(way.solid) and (way.end as Vector3).distance_to(bolt.global_position)<0.0001,
+			"the %s bolt from %s lands on the ground it was aimed at, where its preview said (%s, %s)" % [shot[0],str(from),str(bolt.global_position),str(way.end)])
+	ground.free()
+	await physics_frame
+	# Straight down with no ground under it: its fall ends too.
+	bolt.fly(BoltSpell.launch_for(spec,caster,hand,Vector3.RIGHT,hand+Vector3.DOWN*5.0,"earth"))
+	bolt.set_physics_process(false)
+	ticks = _fly(bolt,2000)
+	check(not bolt.visible and bolt.arc_flight.path_m<=spec.value("range_m")*BallisticFlight.MAX_PATH_SHARE+0.001,"a fall with no ground under it ends after %.0f m (%d ticks)" % [bolt.arc_flight.path_m,ticks])
+	await _clear()
+
+## Flies `bolt` tick by tick until it breaks (at most `most` ticks); the ticks flown.
+func _fly(bolt: MobProjectile, most: int = 240) -> int:
 	var ticks := 0
-	while bolt.visible and ticks<240:
+	while bolt.visible and ticks<most:
 		bolt._physics_process(FRAME)
 		ticks += 1
-	check(target.hits.size()==1 and float(target.hits[0].amount)==spec.value("damage") and target.hits[0].element=="flame"
-		and target.hits[0].attacker==caster and is_equal_approx(float(target.hits[0].push),spec.push_for("flame")),"it hits the creature in its way once, as its caster")
-	check(caster.hits.is_empty(),"never its caster")
-	check(target.contact.status.has("burn"),"its rider burns the creature it hit")
-	check(not bolt.visible and not bolt.is_physics_processing() and retired==[bolt] and EffectLights.shown()==0,"it goes back to its pool dark and still")
-	check(absf(bolt.global_position.y-0.55)<0.001,"it flew level at the height it left the hand")
-	# A wall stops it.
-	var wall := StaticBody3D.new()
-	wall.collision_layer = PhysicsLayers.SOLID_PROPS
+	return ticks
+
+## A box `size` of `layer` standing at `at`.
+func _body(layer: int, size: Vector3, at: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = layer
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.4,3.0,3.0)
+	box.size = size
 	shape.shape = box
-	wall.add_child(shape)
-	root.add_child(wall)
-	wall.global_position = Vector3(-3.0,0.0,0.0)
-	await physics_frame
-	await physics_frame
-	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(0.0,0.55,0.0),Vector3(-1.0,0.0,0.0),"frost"))
-	bolt.set_physics_process(false)
-	check(bolt.age==0.0 and bolt.flown==0.0 and bolt.element=="frost","a pooled bolt flies again from the start")
-	ticks = 0
-	while bolt.visible and ticks<240:
-		bolt._physics_process(FRAME)
-		ticks += 1
-	check(not bolt.visible and bolt.global_position.x>-3.0 and bolt.global_position.x<-2.5,"what is solid stops it")
-	# Nothing in its way: it breaks at its range.
-	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(0.0,0.55,0.0),Vector3(0.0,0.0,1.0),"water"))
-	bolt.set_physics_process(false)
-	ticks = 0
-	while bolt.visible and ticks<240:
-		bolt._physics_process(FRAME)
-		ticks += 1
-	check(not bolt.visible and is_equal_approx(bolt.flown,spec.value("range_m")),"it breaks at its range")
-	await _clear()
+	body.add_child(shape)
+	root.add_child(body)
+	body.global_position = at
+	return body
 
 func _check_status() -> void:
 	var mob: FakeMob = _mob(Vector3.ZERO)

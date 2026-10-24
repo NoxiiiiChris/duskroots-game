@@ -19,20 +19,21 @@ const EXPORT_GLOW := "glow"
 ## pivot are its own (bolt v2 plan, step 3).
 const ANCHOR_PIVOT := "pivot"
 ## How it flies: to its target on the ground in a throw's arc (the mobs'),
-## level along a heading, what is solid and the first creature in its swept
-## way ending it, up to a range (a spell's bolt; its speed, range, reach,
-## height and push come with the throw), or along the ground on its heading,
+## under gravity on the low arc that meets its aim, piercing every creature
+## on its way, what is solid or its range ending it (a spell's bolt,
+## BallisticFlight; its speed, gravity, range, reach, height, push and pierce
+## falloff come with the throw), or along the ground on its heading,
 ## settling from the height it was let go at to its picture's, what is solid
 ## at its height or the player on its level ending it (an Elemental's
 ## splinter; its values are the spec's).
-const FLIGHTS: Array[String] = ["arc_to_target","level_sweep","level_ground"]
+const FLIGHTS: Array[String] = ["arc_to_target","ballistic","level_ground"]
 ## The flights that need no ground query (they find no target on the ground).
-const LEVEL_FLIGHTS: Array[String] = ["level_sweep","level_ground"]
+const LEVEL_FLIGHTS: Array[String] = ["ballistic","level_ground"]
 ## Whom it hits: the player (every mob's), or creatures (a spell's).
 const SIDES: Array[String] = ["player","creatures"]
 ## Where a throw's ground query starts: the target's height plus
 ## MobFooting.HEADROOM, or the world's top (GeneratedWorld.RAY_TOP); none for
-## a level flight.
+## a flight that finds no target on the ground (LEVEL_FLIGHTS).
 const GROUND_QUERIES: Array[String] = ["target_headroom","top","none"]
 ## The placeholder of a root per element (a spell's core of each element).
 const ELEMENT_KEY := "{element}"
@@ -199,7 +200,7 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	var flies: Dictionary = data.get("flight",{}) if data.get("flight") is Dictionary else {}
 	flight = str(flies.get("model",""))
 	if not FLIGHTS.has(flight): errors.append("flight %s" % flight)
-	# A level flight takes its speed, reach and height from its throw.
+	# A flight under gravity takes its speed, reach and height from its throw.
 	if flight=="arc_to_target" or flight=="level_ground":
 		speed = _positive(flies,"speed",errors)
 		hit_reach = _positive(flies,"hit_reach",errors)
@@ -212,8 +213,8 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	arc = float(flies.get("arc",0.0))
 	hits = str(data.get("hits","player"))
 	if not SIDES.has(hits): errors.append("hits %s" % hits)
-	# A level flight sweeps for creatures only (a spell's bolt); a ground flight is a mob's, at the player.
-	if flight=="level_sweep" and hits!="creatures": errors.append("a level flight hits creatures, not %s" % hits)
+	# A flight under gravity sweeps for creatures only (a spell's bolt); a ground flight is a mob's, at the player.
+	if flight=="ballistic" and hits!="creatures": errors.append("a flight under gravity hits creatures, not %s" % hits)
 	if flight=="level_ground" and hits!="player": errors.append("a ground flight hits the player, not %s" % hits)
 	var pools: Variant = data.get("pooled",false)
 	if pools is bool: pooled = pools

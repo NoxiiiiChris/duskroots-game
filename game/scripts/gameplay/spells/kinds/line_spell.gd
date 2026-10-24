@@ -27,7 +27,7 @@ func tracks_release_aim() -> bool:
 func has_impact_preview() -> bool:
 	return true
 
-func impact_point(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float) -> Variant:
+func impact_point(queries: SpellQueries, from: Vector3, target: Vector3, heading: Vector3, share: float, _element: String) -> Variant:
 	if queries==null: return null
 	var to := _end_point(queries,from,target,heading,share)
 	var ground := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M)

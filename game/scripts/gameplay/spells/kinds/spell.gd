@@ -84,8 +84,9 @@ func tracks_release_aim() -> bool:
 func has_impact_preview() -> bool:
 	return false
 
-## The ground point under its predicted impact, or null without one.
-func impact_point(_queries: SpellQueries, _from: Vector3, _target: Vector3, _heading: Vector3, _share: float) -> Variant:
+## The ground point under its predicted impact, or null without one, cast
+## in `element`.
+func impact_point(_queries: SpellQueries, _from: Vector3, _target: Vector3, _heading: Vector3, _share: float, _element: String) -> Variant:
 	return null
 
 ## Why it cannot be cast with `element` now beyond the common checks ("" =

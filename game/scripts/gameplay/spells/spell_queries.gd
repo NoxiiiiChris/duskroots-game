@@ -1,19 +1,17 @@
 class_name SpellQueries
 extends RefCounted
 ## Scene queries shared by spell gameplay and its predicted impact. The
-## optional caster supplies its ground reference and creature exemptions.
+## optional caster supplies its ground reference.
 
 ## What is solid to a discharge, and supports a ground mark (SpellSprites).
 const SOLID_MASK := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES
 
 var _world: World3D
 var _caster: Node3D
-var _tree: SceneTree
 
 func _init(world: World3D, caster: Node3D = null) -> void:
 	_world = world
 	_caster = caster
-	_tree = caster.get_tree() if is_instance_valid(caster) and caster.is_inside_tree() else Engine.get_main_loop() as SceneTree
 
 ## The first solid point along the strike, or null without a hit.
 func first_solid(from: Vector3, to: Vector3) -> Variant:
@@ -30,32 +28,15 @@ func ground_under(at: Vector3, above: float, below: float) -> float:
 	var hit := first_hit(at+Vector3.UP*above,at-Vector3.UP*below,SOLID_MASK,[])
 	return float((hit.position as Vector3).y) if not hit.is_empty() else NAN
 
-## The level bolt's first stop: its own solid mask, then the same swept
-## creature selection and centre projection used in the bolt's flight (MobProjectile).
-func bolt_end(from: Vector3, heading: Vector3, spec: SpellSpec) -> Vector3:
-	var flat := Vector3(heading.x,0.0,heading.z).normalized()
-	var to := from+flat*spec.value("range_m")
-	var hit := first_hit(from,to,MobProjectile.SOLID_MASK,[])
-	var stop: Vector3 = hit.position if not hit.is_empty() else to
-	var caster: Node3D = _caster if is_instance_valid(_caster) else null
-	# The live bolt sweeps one speed-sized physics step at a time. Sweeping
-	# the whole range at once would project a creature to its centre even
-	# when the live bolt breaks earlier, within its hit reach of that centre.
-	var seconds := 1.0/float(Engine.physics_ticks_per_second)
-	var step := spec.value("speed_mps")*seconds
-	var reach := from.distance_to(stop)
-	var flown := 0.0
-	var age := 0.0
-	var before := from
-	while flown<reach:
-		age += seconds
-		flown = minf(flown+step,reach)
-		var next := from+flat*flown
-		var body := MobProjectile.first_creature_in(_tree,caster,before,next,spec.value("hit_reach_m"),spec.value("hit_height_m"))
-		if body!=null: return before.lerp(next,MobProjectile.share_to(before,next,body))
-		if age>=MobProjectile.MAX_SECONDS: return next
-		before = next
-	return stop
+## A bolt's way under gravity without a projectile (BallisticFlight.trace:
+## the very steps, pieces and solid mask of its flight): {"end", "solid",
+## "points"}, from `from` toward `aim` in `element` (its speed and gravity),
+## `heading` its way when the aim gives none. Creatures never end it (it
+## pierces them), so it ends where the bolt breaks in this scene.
+func bolt_way(from: Vector3, aim: Vector3, heading: Vector3, spec: SpellSpec, element: String) -> Dictionary:
+	var flight := BallisticFlight.aimed(from,aim,spec.for_element("speed_mps",element),spec.for_element("gravity_mps2",element),spec.value("range_m"),
+		spec.value("pierce_falloff"),heading)
+	return flight.trace(_world.direct_space_state if _world!=null else null,1.0/float(Engine.physics_ticks_per_second),MobProjectile.SOLID_MASK)
 
 ## The caster's ground reference for the sloping line (rays alone use the
 ## ground below the hand; no nearby ground keeps the usual hand lift).

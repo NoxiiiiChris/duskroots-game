@@ -160,7 +160,7 @@ func _flight(holder: Node3D, library_root: String) -> Array[AnimatedSprite3D]:
 		var bolt := MobProjectile.made(BoltSpell.bolt_spec())
 		holder.add_child(bolt)
 		var heading := toward.rotated(Vector3.UP,TAU*float(slot*FACING_SLOT_STEP)/float(OctantFacing.DIRECTIONS.size()))
-		bolt.fly(BoltSpell.launch_for(SpellBook.spec("element_bolt"),holder,at,heading,element))
+		bolt.fly(BoltSpell.launch_for(SpellBook.spec("element_bolt"),holder,at,heading,at+heading*KIND_CELL_M,element))
 		bolt.set_physics_process(false)
 		if bolt.visual!=null and bolt.visual.sprite_frames!=null:
 			bolt.visual.pause()

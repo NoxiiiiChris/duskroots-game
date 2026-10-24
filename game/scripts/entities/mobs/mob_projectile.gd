@@ -67,13 +67,19 @@ var hits := Hits.PLAYER
 var push := 0.0
 ## A pooled one went back to its pool (its spec's `pooled`).
 signal retired(thing: MobProjectile)
+## A flight under gravity struck `body` on its way and flies on (it
+## pierces; the presentation sets its spark there).
+signal pierced(thing: MobProjectile, body: Node3D)
 
 ## The spec it was made from.
 var spec: ProjectileSpec
-## A level flight's heading, range and way flown so far (`fly`, `skim`).
+## A flight's heading on the ground, its range and, along the ground, the
+## way flown so far (`fly`, `skim`).
 var heading := Vector3.ZERO
 var range_m := 0.0
 var flown := 0.0
+## A flight under gravity (`fly`): its arc, its pierced creatures, its range.
+var arc_flight: BallisticFlight
 ## A ground flight's height above the ground (m), the height its picture
 ## shows (m) and the way it settles over (m); its export's library.json.
 var height := 0.0
@@ -128,9 +134,10 @@ static func made(from_spec: ProjectileSpec, form_index: int = 0, thrower_element
 	if from_spec.hits=="creatures": thing.hits = Hits.CREATURES
 	return thing
 
-## Sends a level flight (a spell's bolt) of `shot`: from its `from` along
-## its heading, with the shot's speed, range, reach, height, blow and push,
-## in its element's core, trail and light. A pooled one flies again from the
+## Sends a flight under gravity (a spell's bolt) of `shot`: from its `from`
+## on the low arc that meets its aim (BallisticFlight), with the shot's
+## speed, gravity, range, reach, height, blow, push and pierce falloff, in
+## its element's core, trail and light. A pooled one flies again from the
 ## start. Add it to the tree first.
 func fly(shot: ProjectileLaunch) -> void:
 	hits = Hits.CREATURES if spec.hits=="creatures" else Hits.PLAYER
@@ -149,11 +156,13 @@ func fly(shot: ProjectileLaunch) -> void:
 	break_strength = spec.break_strength
 	particle = spec.trail_for(shot.element)
 	particle_colours.assign(spec.colours_for(shot.element))
-	heading = Vector3(shot.heading.x,0.0,shot.heading.z).normalized()
+	heading = BallisticPath.ground_way(shot.aim-shot.from if not shot.aim.is_equal_approx(shot.from) else shot.heading)
 	flown = 0.0
+	arc_flight = BallisticFlight.aimed(shot.from,shot.aim,shot.speed,shot.gravity,shot.range_m,shot.pierce_falloff,heading)
 	visible = true
 	set_physics_process(true)
-	launch(shot.thrower,shot.from,shot.from+heading*range_m,shot.amount,shot.status,shot.blow_name,shot.size)
+	launch(shot.thrower,shot.from,arc_flight.aim,shot.amount,shot.status,shot.blow_name,shot.size)
+	velocity = arc_flight.launch
 	if spec.light_range>0.0 and particle_colours.size()>1: _glow(particle_colours[1],spec.light_range,spec.light_energy)
 
 ## Sends a ground flight of `shot` toward `to` (its spec's speed, range,
@@ -286,8 +295,8 @@ func _physics_process(delta: float) -> void:
 	if spec!=null and spec.flight=="level_ground" and hits==Hits.PLAYER:
 		_skim(delta)
 		return
-	if spec!=null and spec.flight=="level_sweep":
-		_sweep(delta)
+	if spec!=null and spec.flight=="ballistic":
+		_arc(delta)
 		return
 	age += delta
 	var seconds := origin.distance_to(target)/maxf(speed,0.001)
@@ -296,10 +305,7 @@ func _physics_process(delta: float) -> void:
 	share = minf(share,1.0)
 	var before := global_position
 	global_position = origin.lerp(target,share)+Vector3.UP*arc*PARABOLA*share*(1.0-share)
-	trail_in -= delta
-	if trail_in<=0.0:
-		trail_in = trail_every
-		_shed(TRAIL_AMOUNT,TRAIL_STRENGTH)
+	_trail(delta)
 	if hits==Hits.CREATURES:
 		# Sent back by a parry: what is solid ends its way first, then the
 		# first creature in it.
@@ -385,16 +391,19 @@ func _break(on_player: bool) -> void:
 ## It breaks on the creature `body` (the creatures' side): the blow lands on
 ## that body only, whatever stands beside it.
 func _break_on_body(body: Node3D) -> void:
-	var impacts := WorldImpacts.of(self)
-	if impacts!=null:
-		# It lands where the projectile is (the push leads away from there) and
-		# on that body only, not on whoever stands beside it.
-		var blow := {"at":global_position,"reach":hit_reach,"source":source if is_instance_valid(source) else null,"name":blow_name,
-			"mobs":true,"player":false,"sure":[body],"only":[body],"weight":break_weight,"ground":false,"damage":damage,"effects":effects,"status_mobs":true}
-		if push>0.0: blow["push"] = push
-		if not element.is_empty(): blow["element"] = element
-		impacts.strike(blow)
+	_strike_body(body,1.0)
 	_finish_break()
+
+## Its blow on the creature `body` alone, `share` of its damage, where it is
+## now (the push leads away from there), not on whoever stands beside it.
+func _strike_body(body: Node3D, share: float) -> void:
+	var impacts := WorldImpacts.of(self)
+	if impacts==null: return
+	var blow := {"at":global_position,"reach":hit_reach,"source":source if is_instance_valid(source) else null,"name":blow_name,
+		"mobs":true,"player":false,"sure":[body],"only":[body],"weight":break_weight,"ground":false,"damage":damage*share,"effects":effects,"status_mobs":true}
+	if push>0.0: blow["push"] = push
+	if not element.is_empty(): blow["element"] = element
+	impacts.strike(blow)
 
 ## The first creature its way from `from` to `to` meets (the creatures'
 ## side), or null: the body whose edge comes within `hit_reach` of the
@@ -403,14 +412,23 @@ func _break_on_body(body: Node3D) -> void:
 func _first_creature(from: Vector3, to: Vector3) -> Node3D:
 	return first_creature_in(get_tree(),source,from,to,hit_reach,hit_height)
 
-## Shared with the bolt's aim prediction: the very same swept creature
-## rule, without launching a projectile or changing a body.
+## The swept creature rule without launching a projectile or changing a
+## body: the first creature on the way.
 static func first_creature_in(tree: SceneTree, by: Node3D, from: Vector3, to: Vector3, reach_m: float, height_m: float) -> Node3D:
-	if tree==null: return null
+	var met := creatures_in(tree,by,from,to,reach_m,height_m)
+	return met[0] if not met.is_empty() else null
+
+## Every creature its way from `from` to `to` meets, in the order met along
+## its way (by the unclamped share, so two met past the segment's end keep
+## their order; Codex 2026-10-24): each body whose edge comes within
+## `reach_m` of the swept segment on the ground plane at a height it can
+## strike (up to `height_m` above it), not `by` nor one that spares it.
+static func creatures_in(tree: SceneTree, by: Node3D, from: Vector3, to: Vector3, reach_m: float, height_m: float) -> Array[Node3D]:
+	var met: Array[Node3D] = []
+	if tree==null: return met
 	var way := Vector2(to.x-from.x,to.z-from.z)
 	var length_sq := way.length_squared()
-	var best: Node3D = null
-	var best_share := INF
+	var shares := {}
 	for node: Node in tree.get_nodes_in_group(ActorContact.GROUP):
 		var body := node as Node3D
 		if body==null or body==by or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
@@ -423,10 +441,10 @@ static func first_creature_in(tree: SceneTree, by: Node3D, from: Vector3, to: Ve
 		var lifted: Variant = body.get("altitude")
 		var above := lerpf(from.y,to.y,share)-body.global_position.y-(float(lifted) if lifted is float else 0.0)
 		if above<-reach_m or above>height_m: continue
-		if share<best_share:
-			best_share = share
-			best = body
-	return best
+		shares[body] = offset.dot(way)/length_sq if length_sq>0.0 else 0.0
+		met.append(body)
+	met.sort_custom(func(a: Node3D, b: Node3D) -> bool: return float(shares[a])<float(shares[b]))
+	return met
 
 ## What every break does after its blow: the particles, the sound, and it is gone.
 func _finish_break() -> void:
@@ -435,39 +453,37 @@ func _finish_break() -> void:
 	if audio!=null and break_sound!=&"": audio.play(break_sound,global_position)
 	_retire()
 
-## A level flight's step: what is solid ends its way first (no creature
-## behind a wall is hit), then the first creature in its swept way, then its
-## range.
-func _sweep(delta: float) -> void:
+## A flight under gravity's step (BallisticFlight): every creature it met
+## on the way is struck once with its share of the blow and flies on; what
+## is solid, or its range, ends it with its full break.
+func _arc(delta: float) -> void:
 	age += delta
-	var step := minf(speed*delta,range_m-flown)
-	var from := global_position
-	var next := from+heading*step
-	var solid := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,next,SOLID_MASK))
-	var stop: Vector3 = solid.position if not solid.is_empty() else next
-	var body := _first_creature(from,stop)
-	if body!=null:
-		global_position = from.lerp(stop,_share_to(from,stop,body))
-		_break_on_body(body)
-		return
-	if not solid.is_empty():
-		global_position = stop
-		_break(false)
-		return
-	global_position = next
-	flown += step
+	var step := arc_flight.advance(get_world_3d().direct_space_state,delta,SOLID_MASK,
+		func(from: Vector3, to: Vector3) -> Array[Node3D]: return creatures_in(get_tree(),source,from,to,hit_reach,hit_height))
+	for met: Dictionary in step.struck:
+		if not is_instance_valid(met.body): continue
+		global_position = met.at
+		_strike_body(met.body,float(met.share))
+		pierced.emit(self,met.body)
+	global_position = step.at
+	velocity = arc_flight.velocity()
+	flown = Vector2(global_position.x-origin.x,global_position.z-origin.z).length()
+	_trail(delta)
+	if step.ended: _break(false)
+
+## Its trail sheds its particles every trail_every seconds of its flight.
+func _trail(delta: float) -> void:
 	trail_in -= delta
 	if trail_in<=0.0:
 		trail_in = trail_every
 		_shed(TRAIL_AMOUNT,TRAIL_STRENGTH)
-	if flown>=range_m or age>=MAX_SECONDS: _break(false)
 
 ## How far along from `from` to `next` it meets `body` (0..1).
 func _share_to(from: Vector3, next: Vector3, body: Node3D) -> float:
 	return share_to(from,next,body)
 
-## Shared with the bolt's aim prediction (SpellQueries.bolt_end): the very
-## same share, without a projectile.
+## Shared with a flight under gravity (BallisticFlight): the very same
+## share, without a projectile.
 static func share_to(from: Vector3, next: Vector3, body: Node3D) -> float:
 	var way := Vector2(next.x-from.x,next.z-from.z)
 	if way.length_squared()<=0.0: return 0.0
