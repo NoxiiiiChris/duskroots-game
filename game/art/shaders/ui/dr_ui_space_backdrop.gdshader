@@ -5,6 +5,11 @@ shader_type canvas_item;
 // (`grid` = screen / pixel scale) and derived from TIME only.
 // Nebula (menu codex mockup v3, user 2026-10-07): purple fbm clouds behind
 // the stars, with a checker dither on their thin outer edge.
+// Distant bodies (user 2026-10-25): now and then a small far world drifts
+// through the top or bottom band of the sky, never across the middle where
+// the menus' planet stands: an ice or desert world, a lava world, a ringed
+// gas giant, a cratered moon or a tumbling asteroid, lit from the upper left
+// in three steps and dimmed toward the sky by the distance.
 
 uniform vec2 grid = vec2(480.0, 300.0);
 uniform vec4 sky_top : source_color = vec4(0.020, 0.024, 0.060, 1.0);
@@ -26,6 +31,20 @@ const float NEBULA_LEVEL = 0.5;
 const float NEBULA_GAIN = 2.2;
 const float NEBULA_CAP = 0.55;
 const vec2 NEBULA_DITHER_BAND = vec2(0.02, 0.05);
+// Bodies: BODY_SLOTS crossings at once at most; a slot's period and the
+// share of it a crossing takes; radius range in grid pixels (asteroids
+// smaller); how much of the sky shows through them.
+const float BODY_SLOTS = 2.0;
+const float BODY_PERIOD = 70.0;
+const float BODY_CROSSING = 0.75;
+const vec2 BODY_RADIUS = vec2(3.0, 6.0);
+const vec2 ASTEROID_RADIUS = vec2(1.5, 2.5);
+const float BODY_DIM = 0.45;
+// Bands of the sky (share of its height) a body may cross.
+const vec2 TOP_BAND = vec2(0.06, 0.2);
+const vec2 BOTTOM_BAND = vec2(0.8, 0.94);
+const vec2 BODY_LIGHT = vec2(-0.6, -0.8);
+const float BODY_KINDS = 6.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -89,6 +108,57 @@ float meteor(vec2 px, float slot, float t) {
 	return (1.0 - along / tail) * fade;
 }
 
+// Three lit steps of a body's colour from its surface value and its light.
+vec3 body_shade(vec3 light, vec3 mid, vec3 dark, float lit) {
+	return lit > 0.35 ? light : (lit > -0.25 ? mid : dark);
+}
+
+// One crossing slot: rgb and coverage of a distant body at `px`.
+vec4 body(vec2 px, float slot, float t) {
+	float shifted = t + slot * BODY_PERIOD * 0.5 + 13.0;
+	float index = floor(shifted / BODY_PERIOD);
+	float phase = (shifted - index * BODY_PERIOD) / (BODY_PERIOD * BODY_CROSSING);
+	if (phase > 1.0) return vec4(0.0);
+	vec2 key = vec2(index, slot * 7.0 + 1.0);
+	float kind = floor(hash(key) * BODY_KINDS);
+	bool asteroid = kind > 4.5;
+	vec2 range = asteroid ? ASTEROID_RADIUS : BODY_RADIUS;
+	float radius = floor(mix(range.x, range.y, hash(key + 2.0)) + 0.5);
+	vec2 band = hash(key + 3.0) < 0.5 ? TOP_BAND : BOTTOM_BAND;
+	float y = floor(mix(band.x, band.y, hash(key + 4.0)) * grid.y);
+	bool leftward = hash(key + 5.0) < 0.5;
+	float margin = radius * 3.0;
+	float x = floor(mix(-margin, grid.x + margin, leftward ? 1.0 - phase : phase));
+	vec2 rel = px - vec2(x, y) + 0.5;
+	vec2 n = rel / radius;
+	float d = length(n);
+	float edge = 1.0;
+	if (asteroid) edge = 0.7 + 0.45 * noise(vec2(atan(n.y, n.x) * 1.6 + t * 0.4, index));
+	float lit = dot(n, normalize(BODY_LIGHT)) * 0.8 + (1.0 - d) * 0.3;
+	// A gas giant's tilted ring: the half in front over the disc, the back half behind it.
+	if (kind > 2.5 && kind < 3.5) {
+		vec2 r = vec2(rel.x * 0.9 + rel.y * 0.4, rel.y * 0.9 - rel.x * 0.4) / radius;
+		float e = length(r / vec2(1.9, 0.45));
+		bool on_ring = e > 0.88 && e < 1.08;
+		if (on_ring && (r.y > 0.0 || d >= 1.0)) return vec4(vec3(0.78, 0.70, 0.55), 1.0);
+	}
+	if (d >= edge) return vec4(0.0);
+	float surface = noise(n * 2.6 + vec2(index * 3.1, slot));
+	vec3 colour;
+	if (kind < 0.5) colour = body_shade(vec3(0.86, 0.94, 1.0), vec3(0.55, 0.70, 0.86), vec3(0.24, 0.30, 0.46), lit - (surface > 0.6 ? 0.3 : 0.0));
+	else if (kind < 1.5) colour = body_shade(vec3(0.93, 0.74, 0.46), vec3(0.74, 0.50, 0.30), vec3(0.36, 0.22, 0.18), lit - (surface > 0.62 ? 0.3 : 0.0));
+	else if (kind < 2.5) {
+		colour = body_shade(vec3(0.42, 0.30, 0.30), vec3(0.26, 0.18, 0.22), vec3(0.12, 0.08, 0.12), lit);
+		if (abs(surface - 0.5) < 0.04) colour = vec3(1.0, 0.55, 0.2);
+	} else if (kind < 3.5) {
+		float stripe = floor(fract(n.y * 2.2 + surface * 0.4) * 3.0);
+		vec3 tone = stripe < 0.5 ? vec3(0.86, 0.72, 0.56) : (stripe < 1.5 ? vec3(0.70, 0.54, 0.44) : vec3(0.80, 0.64, 0.50));
+		colour = body_shade(tone, tone * 0.72, tone * 0.38, lit);
+	} else if (kind < 4.5) colour = body_shade(vec3(0.80, 0.80, 0.78), vec3(0.54, 0.54, 0.56), vec3(0.24, 0.24, 0.28), lit - (surface > 0.58 ? 0.35 : 0.0));
+	else colour = body_shade(vec3(0.62, 0.56, 0.50), vec3(0.42, 0.37, 0.34), vec3(0.20, 0.18, 0.18), lit);
+	return vec4(colour, 1.0);
+}
+
 void fragment() {
 	vec2 px = floor(UV * grid);
 	float t = TIME;
@@ -101,6 +171,10 @@ void fragment() {
 	for (float layer = 0.0; layer < 3.0; layer += 1.0) {
 		vec4 s = stars(px, 5.0 + layer * 4.0, 0.34 - layer * 0.08, drift * (0.35 + layer * 0.45), layer, t);
 		col = mix(col, s.rgb, s.a);
+	}
+	for (float slot = 0.0; slot < BODY_SLOTS; slot += 1.0) {
+		vec4 b = body(px, slot, t);
+		col = mix(col, mix(b.rgb, col, BODY_DIM), b.a);
 	}
 	float m = 0.0;
 	for (float slot = 0.0; slot < 2.0; slot += 1.0) m = max(m, meteor(px, slot, t));
